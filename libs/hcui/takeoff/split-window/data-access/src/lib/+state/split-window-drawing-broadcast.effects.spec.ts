@@ -2,10 +2,9 @@ import { TestBed } from '@angular/core/testing';
 import { CoreTakeoffAction } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { AnnotationCommands, AnnotationEvents } from '@hcworkspace/shared/estimating/annotations/api';
 import {
-  ActionType,
   AnnotationGroup,
   AnnotationGroupSaveObject,
-  CrudOperation,
+  CrudOperation
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
@@ -202,7 +201,7 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
       ];
 
       const action = SplitWindowDrawingActions.updateLineItemsByChangingAnnotationGroups({
-        batchToSend: batchToSend
+        batchToSend: batchToSend,
       });
 
       actions$ = hot('-a', { a: action });
@@ -211,7 +210,7 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
       expect(actions$).toSatisfyOnFlush(() => {
         expect(broadcastService.publish).toHaveBeenCalledWith(
           SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemsByChangingAnnotationGroups({
-            batchToSend: batchToSend
+            batchToSend: batchToSend,
           })
         );
       });
@@ -228,7 +227,7 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
       };
 
       const action = SplitWindowDrawingActions.updateTakeoffWithSaga({
-        updateTakeoffInformation
+        updateTakeoffInformation,
       });
 
       actions$ = hot('-a', { a: action });
@@ -237,7 +236,7 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
       expect(actions$).toSatisfyOnFlush(() => {
         expect(broadcastService.publish).toHaveBeenCalledWith(
           SplitWindowDrawingBroadcastActions.broadcastUpdateTakeoffWithSaga({
-            updateTakeoffInformation
+            updateTakeoffInformation,
           })
         );
       });
@@ -430,7 +429,7 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
       effects.broadcastCommitTakeoff$.subscribe();
       expect(actions$).toSatisfyOnFlush(() => {
         expect(broadcastService.publish).toHaveBeenCalledWith(
-          SplitWindowDrawingBroadcastActions.broadcastCommitTakeoffFromSplitDrawing(annotationGroups)
+          SplitWindowDrawingBroadcastActions.broadcastCommitTakeoffFromSplitDrawing()
         );
       });
     });

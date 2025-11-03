@@ -5,13 +5,13 @@ import { ActionType, AnnotationGroup } from '@hcworkspace/shared/estimating/anno
 import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { Actions } from '@ngrx/effects';
+import { Store } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
 import { EMPTY, Subject, of } from 'rxjs';
 import * as AnnotationActions from '../+state/annotations.actions';
 import { AnnotationsFacade } from '../+state/annotations.facade';
 import { AnnotationsApiService } from './annotations-api.service';
-import { Store } from '@ngrx/store';
 
 describe('AnnotationsApiService', () => {
   let annotationsFacade: AnnotationsFacade;
@@ -27,6 +27,7 @@ describe('AnnotationsApiService', () => {
       },
       currentAdderOrElevationValue$: of(12345),
       currentAdderOrElevationValue: signal(12345),
+      annotationGroupsBeingSaved: signal([]),
       get currentAnnotation$() {
         return of(undefined);
       },
@@ -121,6 +122,20 @@ describe('AnnotationsApiService', () => {
       const api = TestBed.inject(AnnotationsApiService);
 
       expect(api.currentAdderOrElevationValue()).toEqual(12345);
+    });
+  });
+
+  describe('annotationGroupsBeingSaved', () => {
+    it('should return the annotation groups being saved signal', () => {
+      const annotationGroups = [
+        { id: 'group1', estimateId: 'estimate1' } as AnnotationGroup,
+        { id: 'group2', estimateId: 'estimate1' } as AnnotationGroup,
+      ];
+      jest.spyOn(annotationsFacade, 'annotationGroupsBeingSaved').mockImplementation(signal(annotationGroups));
+
+      const api = TestBed.inject(AnnotationsApiService);
+
+      expect(api.annotationGroupsBeingSaved()).toEqual(annotationGroups);
     });
   });
 
@@ -507,6 +522,24 @@ describe('AnnotationsApiService', () => {
       TestBed.inject(AnnotationsApiService).linkAnnotationGroup('annotation-group-id', 'takeoff-id');
 
       expect(annotationsFacade.linkAnnotationGroup).toHaveBeenCalledWith('annotation-group-id', 'takeoff-id');
+    });
+  });
+
+  describe('commitPendingLinkedAnnotationGroups', () => {
+    it('should commit pending linked annotation groups', () => {
+      const api = TestBed.inject(AnnotationsApiService);
+      const commitPendingLinkedAnnotationGroupsSpy = jest.spyOn(
+        annotationsFacade,
+        'commitPendingLinkedAnnotationGroups'
+      );
+      const annotationGroups = [
+        { id: 'group1', drawingId: 'drawing1', annotations: [] } as AnnotationGroup,
+        { id: 'group2', drawingId: 'drawing1', annotations: [] } as AnnotationGroup,
+      ];
+
+      api.commitPendingLinkedAnnotationGroups(annotationGroups);
+
+      expect(commitPendingLinkedAnnotationGroupsSpy).toHaveBeenCalledWith(annotationGroups);
     });
   });
 });

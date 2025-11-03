@@ -64,7 +64,7 @@ export class GenerateLineItemOrchestratorEffects {
               const measurementId = firstAnnotationGroup?.multiPageId || firstAnnotationGroup?.id;
 
               action.estimateLineItem.drawingId = firstAnnotationGroup?.drawingId; // In MPR we give the line item the drawingId of the first annotation group
-              ``;
+
               const partialEstimateLineItem: Partial<EstimateLineItem> = {
                 ...action.estimateLineItem,
                 ...this.lineItemMapper.mapToEstimateLineItem(

@@ -1,4 +1,3 @@
-import { Component, Input } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
@@ -6,13 +5,12 @@ import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffMeasureFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { ActiveTakeoff, TakeoffMeasure } from '@hcworkspace/hcui/takeoff/core/model';
 import { ClearButtonDirective } from '@hcworkspace/shared/legacy/ui';
-import { NgSelectComponent } from '@ng-select/ng-select';
 import { TranslocoTestingModule } from '@jsverse/transloco';
+import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
 import { DxNumberBoxComponent } from 'devextreme-angular';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, Subject, of } from 'rxjs';
 import { TakeoffMeasureComponent } from './takeoff-measure.component';
-import { NgSelectModule } from '@ng-select/ng-select';
 
 describe('TakeoffMeasureComponent', () => {
   let component: TakeoffMeasureComponent;
@@ -171,7 +169,7 @@ describe('TakeoffMeasureComponent', () => {
           const measureTypeSelect = fixture.debugElement
             .query(By.css(`[data-test-select='measureType']`))
             .injector.get(NgSelectComponent);
-          expect(measureTypeSelect.readonly()).toBe(testCase.updatedReadOnlyState);
+          expect(measureTypeSelect.readonly).toBe(testCase.updatedReadOnlyState);
         });
       });
 
@@ -187,7 +185,7 @@ describe('TakeoffMeasureComponent', () => {
         const measureTypeSelect = fixture.debugElement
           .query(By.css(`[data-test-select='measureType']`))
           .injector.get(NgSelectComponent);
-        expect(measureTypeSelect.readonly()).toBe(true);
+        expect(measureTypeSelect.readonly).toBe(true);
       });
 
       it('should set the measure type control to writable if the isMeasureTypeReadOnly input is false and isTakeoffMeasureReadOnly$ is false', () => {
@@ -202,7 +200,7 @@ describe('TakeoffMeasureComponent', () => {
         const measureTypeSelect = fixture.debugElement
           .query(By.css(`[data-test-select='measureType']`))
           .injector.get(NgSelectComponent);
-        expect(measureTypeSelect.readonly()).toBe(false);
+        expect(measureTypeSelect.readonly).toBe(false);
       });
     });
 

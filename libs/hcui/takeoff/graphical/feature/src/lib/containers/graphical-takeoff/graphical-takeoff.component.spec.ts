@@ -17,6 +17,7 @@ import {
   ActionType,
   AnnotationGroup,
   AnnotationGroupType,
+  CrudOperation,
   DescriptionByTakeoffIds,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationQuantityProcessor, Quantities } from '@hcworkspace/shared/estimating/annotations/util';
@@ -227,6 +228,7 @@ describe('GraphicalTakeoffComponent', () => {
     annotationsApi = MockService(AnnotationsApi, {
       clearSelectedAnnotations: jest.fn(),
       persistGroups: jest.fn(),
+      commitPendingLinkedAnnotationGroups: jest.fn(),
       linkedAnnotationGroupsPersistenceRequiresHandling$: new Subject<AnnotationGroupPersistenceData>(),
       linkedAnnotationGroupsDeletionRequiresHandling$: new Subject<AnnotationGroup>(),
     });
@@ -1491,13 +1493,16 @@ describe('GraphicalTakeoffComponent', () => {
             annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$ as Subject<AnnotationGroupPersistenceData>;
 
           jest.spyOn(coreTakeoffFacade, 'commitTakeoff');
+          jest.spyOn(annotationsApi, 'commitPendingLinkedAnnotationGroups');
 
           createComponent();
 
           linkedAnnotationGroupsPersistenceRequiresHandling$.next(annotationGroupPersistenceData);
 
+          expect(annotationsApi.commitPendingLinkedAnnotationGroups).toHaveBeenCalledTimes(1);
+          expect(annotationsApi.commitPendingLinkedAnnotationGroups).toHaveBeenCalledWith([annotationGroup]);
           expect(coreTakeoffFacade.commitTakeoff).toHaveBeenCalledTimes(1);
-          expect(coreTakeoffFacade.commitTakeoff).toHaveBeenCalledWith([annotationGroup]);
+          expect(coreTakeoffFacade.commitTakeoff).toHaveBeenCalledWith();
         });
       });
 
@@ -1929,7 +1934,16 @@ describe('GraphicalTakeoffComponent', () => {
                 count: 5,
               },
             ],
-            annotationGroups: [...linkedAnnotationGroupsToCreate, ...linkedAnnotationGroupsToUpdate],
+            annotationGroups: [
+              ...linkedAnnotationGroupsToCreate.map((group) => ({
+                annotationGroup: group,
+                crudOperation: CrudOperation.save,
+              })),
+              ...linkedAnnotationGroupsToUpdate.map((group) => ({
+                annotationGroup: group,
+                crudOperation: CrudOperation.save,
+              })),
+            ],
           } as UpdateTakeoffSagaRequest;
           estimatesApi.selectedEstimateId = signal('estimate1Id');
           jest

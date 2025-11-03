@@ -1344,31 +1344,93 @@ describe('Annotations Reducer', () => {
     });
   });
 
-  describe('commitPendingAnnotationGroups', () => {
-    it('should remove pending groups and  add it to annotationGroupsBeingSaved', () => {
-      const pendingGroup1 = { id: 'pending-group-1', drawingId: 'drawing-1' } as AnnotationGroup;
-      const pendingGroup2 = { id: 'pending-group-2', drawingId: 'drawing-2' } as AnnotationGroup;
+  describe('commitPendingAnnotationGroups, commitPendingLinkedAnnotationGroups, and AnnotationCommands.commitPendingLinkedAnnotationGroups', () => {
+    [
+      annotationsActions.commitPendingAnnotationGroups,
+      annotationsActions.commitPendingLinkedAnnotationGroups,
+      AnnotationCommands.commitPendingLinkedAnnotationGroups,
+    ].forEach((actionCreator) => {
+      it(`should remove pending groups and add them to annotationGroupsBeingSaved for ${actionCreator.type}`, () => {
+        const pendingGroup1 = { id: 'pending-group-1', drawingId: 'drawing-1' } as AnnotationGroup;
+        const pendingGroup2 = { id: 'pending-group-2', drawingId: 'drawing-2' } as AnnotationGroup;
 
-      const state: AnnotationsState = {
-        ...initialState,
-        annotationGroupsBeingSaved: [],
-        pendingAnnotationGroupsById: {
-          [pendingGroup1.id]: pendingGroup1,
-          [pendingGroup2.id]: pendingGroup2,
-        },
-      } as AnnotationsState;
+        const state: AnnotationsState = {
+          ...initialState,
+          annotationGroupsBeingSaved: [],
+          pendingAnnotationGroupsById: {
+            [pendingGroup1.id]: pendingGroup1,
+            [pendingGroup2.id]: pendingGroup2,
+          },
+        } as AnnotationsState;
 
-      const groupsToCommit = [
-        { ...pendingGroup1, description: 'committed version of group 1' },
-        { ...pendingGroup2, description: 'committed version of group 2' },
-      ] as AnnotationGroup[];
+        const groupsToCommit = [
+          { ...pendingGroup1, description: 'committed version of group 1' },
+          { ...pendingGroup2, description: 'committed version of group 2' },
+        ] as AnnotationGroup[];
 
-      const action = annotationsActions.commitPendingAnnotationGroups(groupsToCommit);
-      const result: AnnotationsState = annotationsReducer(state, action);
+        const action = actionCreator(groupsToCommit);
+        const result: AnnotationsState = annotationsReducer(state, action);
 
-      expect(result.pendingAnnotationGroupsById).toEqual({});
-      expect(result.annotationGroupsBeingSaved).toEqual(groupsToCommit);
-      expect(result.annotationGroupsBeingSaved).toHaveLength(2);
+        expect(result.pendingAnnotationGroupsById).toEqual({});
+        expect(result.annotationGroupsBeingSaved).toEqual(groupsToCommit);
+        expect(result.annotationGroupsBeingSaved).toHaveLength(2);
+      });
+
+      it(`should handle duplicate groups by overwriting in annotationGroupsBeingSaved for ${actionCreator.type}`, () => {
+        const existingGroup = { id: 'existing-group', drawingId: 'drawing-1', description: 'old' } as AnnotationGroup;
+        const pendingGroup = { id: 'pending-group', drawingId: 'drawing-2' } as AnnotationGroup;
+
+        const state: AnnotationsState = {
+          ...initialState,
+          annotationGroupsBeingSaved: [existingGroup],
+          pendingAnnotationGroupsById: {
+            [pendingGroup.id]: pendingGroup,
+            [existingGroup.id]: { ...existingGroup, description: 'updated pending' } as AnnotationGroup,
+          },
+        } as AnnotationsState;
+
+        const groupsToCommit = [
+          { ...existingGroup, description: 'updated committed' },
+          pendingGroup,
+        ] as AnnotationGroup[];
+
+        const action = actionCreator(groupsToCommit);
+        const result: AnnotationsState = annotationsReducer(state, action);
+
+        expect(result.pendingAnnotationGroupsById).toEqual({});
+        expect(result.annotationGroupsBeingSaved).toHaveLength(2);
+        expect(result.annotationGroupsBeingSaved.find((g) => g.id === 'existing-group')?.description).toBe(
+          'updated committed'
+        );
+        expect(result.annotationGroupsBeingSaved.find((g) => g.id === 'pending-group')).toEqual(pendingGroup);
+      });
+
+      it(`should preserve other pending groups not being committed for ${actionCreator.type}`, () => {
+        const pendingGroup1 = { id: 'pending-group-1', drawingId: 'drawing-1' } as AnnotationGroup;
+        const pendingGroup2 = { id: 'pending-group-2', drawingId: 'drawing-2' } as AnnotationGroup;
+        const pendingGroup3 = { id: 'pending-group-3', drawingId: 'drawing-3' } as AnnotationGroup;
+
+        const state: AnnotationsState = {
+          ...initialState,
+          annotationGroupsBeingSaved: [],
+          pendingAnnotationGroupsById: {
+            [pendingGroup1.id]: pendingGroup1,
+            [pendingGroup2.id]: pendingGroup2,
+            [pendingGroup3.id]: pendingGroup3,
+          },
+        } as AnnotationsState;
+
+        const groupsToCommit = [pendingGroup1, pendingGroup2] as AnnotationGroup[];
+
+        const action = actionCreator(groupsToCommit);
+        const result: AnnotationsState = annotationsReducer(state, action);
+
+        expect(result.pendingAnnotationGroupsById).toEqual({
+          [pendingGroup3.id]: pendingGroup3,
+        });
+        expect(result.annotationGroupsBeingSaved).toEqual(groupsToCommit);
+        expect(result.annotationGroupsBeingSaved).toHaveLength(2);
+      });
     });
   });
 
