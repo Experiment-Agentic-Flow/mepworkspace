@@ -1040,7 +1040,7 @@ describe('Drawings Reducer', () => {
     });
 
     describe('loadDrawings', () => {
-      it('should clear the selected scale id and drawings list', () => {
+      it('should not clear drawingsList when estimate is the same', () => {
         const drawings = [
           { id: 'drawing-1', order: 1, rotation: 0 },
           { id: 'drawing-2', order: 2, rotation: 0 },
@@ -1059,7 +1059,7 @@ describe('Drawings Reducer', () => {
         };
         const result = drawingsReducer(<any>state, loadDrawings({ estimateId: 'estimate-id' }));
 
-        expect(result.drawingsList).toEqual([]);
+        expect(result.drawingsList).toEqual(drawings);
         expect(result.selectedDrawingIds).toEqual([]);
         expect(result.totalDrawingsToConvert).toEqual(2);
         expect(result.convertingList).toEqual(convertingList);

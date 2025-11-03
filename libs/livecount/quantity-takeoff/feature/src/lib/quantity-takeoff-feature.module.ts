@@ -41,7 +41,6 @@ import { AddTakeoffItemDetailsComponent } from './components/add-takeoff-item-de
 import { DefineTakeoffItemsComponent } from './components/define-takeoff-items/define-takeoff-items.component';
 import { TakeoffElementGridComponent } from './components/takeoff-item-grid/quantity-takeoff-element-grid/quantity-takeoff-element-grid.component';
 import { TakeoffItemGridComponent } from './components/takeoff-item-grid/quantity-takeoff-item-grid.component';
-import { CellValidationEditTemplateComponent } from './components/takeoff-item-grid/templates/cell-validation-edit-template/cell-validation-edit-template.component';
 import { CellValidationComponent } from './components/takeoff-item-grid/templates/cell-validation/cell-validation.component';
 import { CustomCellTemplateComponent } from './components/takeoff-item-grid/templates/custom-cell-template/custom-cell-template.component';
 import { ItemTypeCellTemplateComponent } from './components/takeoff-item-grid/templates/item-type-cell-template/item-type-cell-template.component';
@@ -109,7 +108,6 @@ export const takeoffRoutes: Route[] = [
     TakeoffPanelComponent,
     AddTakeoffItemDetailsComponent,
     CellValidationComponent,
-    CellValidationEditTemplateComponent,
     TakeoffElementGridComponent,
     DefineTakeoffItemsComponent,
     CustomCellTemplateComponent,

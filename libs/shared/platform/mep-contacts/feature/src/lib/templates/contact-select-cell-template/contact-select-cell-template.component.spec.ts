@@ -424,6 +424,44 @@ describe('ContactSelectCellTemplateComponent', () => {
       expect(stopPropagationSpy).toHaveBeenCalled();
       expect(component.focusNextCell).toHaveBeenCalledWith(mockCell);
     });
+
+    it('should navigate to previous cell when Shift+Tab is pressed', () => {
+      const mockCell = {
+        component: {
+          cellValue: jest.fn(),
+          columnCount: jest.fn().mockReturnValue(5),
+          getVisibleRows: jest.fn().mockReturnValue([{}, {}, {}]),
+          getCellElement: jest.fn().mockReturnValue({}),
+          focus: jest.fn(),
+          columnOption: jest.fn().mockReturnValue({ allowEditing: true }),
+          editCell: jest.fn()
+        },
+        rowIndex: 0,
+        columnIndex: 0,
+        column: { dataField: 'supplier' },
+        data: { supplier: null },
+        key: 'cell-1'
+      };
+
+      const shiftTabEvent = new KeyboardEvent('keydown', { key: 'Tab', shiftKey: true });
+      const preventDefaultSpy = jest.spyOn(shiftTabEvent, 'preventDefault');
+      const stopPropagationSpy = jest.spyOn(shiftTabEvent, 'stopPropagation');
+
+      const mockDropdown = {
+        isOpen: true,
+        close: jest.fn()
+      };
+
+      component.activeDropdownCellId = 'cell-1';
+      jest.spyOn(component as any, 'getDropdownForActiveCell').mockReturnValue(mockDropdown);
+      jest.spyOn(component, 'focusPreviousCell').mockImplementation(() => {});
+
+      component.onSearchInputKeyDown(shiftTabEvent, mockCell);
+
+      expect(preventDefaultSpy).toHaveBeenCalled();
+      expect(stopPropagationSpy).toHaveBeenCalled();
+      expect(component.focusPreviousCell).toHaveBeenCalledWith(mockCell);
+    });
   });
 
   describe('onAddSearchTermAsContact', () => {
@@ -816,6 +854,106 @@ describe('ContactSelectCellTemplateComponent', () => {
       component.focusNextCell(mockCell);
       
       expect(mockCell.component.getCellElement).toHaveBeenCalledWith(1, 3);
+      expect(mockCell.component.focus).not.toHaveBeenCalled();
+      expect(mockCell.component.editCell).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('focusPreviousCell', () => {
+    let mockDropdown;
+
+    beforeEach(() => {
+      mockDropdown = {
+        isOpen: true,
+        close: jest.fn()
+      };
+      component.searchTerm = 'test';
+      component.updateSearch = jest.fn();
+      component.activeDropdownCellId = 'cell-123';
+      jest.spyOn(component as any, 'getDropdownForActiveCell').mockReturnValue(mockDropdown);
+    });
+
+    it('should close any open dropdown and reset search state', () => {
+      const mockCell = {
+        component: {
+          columnCount: jest.fn().mockReturnValue(5),
+          getVisibleRows: jest.fn().mockReturnValue([{}, {}, {}]),
+          getCellElement: jest.fn().mockReturnValue({}),
+          focus: jest.fn(),
+          columnOption: jest.fn().mockReturnValue({ allowEditing: true }),
+          editCell: jest.fn()
+        },
+        rowIndex: 1,
+        columnIndex: 2
+      };
+
+      component.focusPreviousCell(mockCell);
+
+      expect(mockDropdown.close).toHaveBeenCalled();
+      expect(component.searchTerm).toBe('');
+      expect(component.updateSearch).toHaveBeenCalledWith('');
+      expect(component.activeDropdownCellId).toBeNull();
+    });
+
+    it('should navigate to the previous cell in the same row', () => {
+      const mockCell = {
+        component: {
+          columnCount: jest.fn().mockReturnValue(5),
+          getVisibleRows: jest.fn().mockReturnValue([{}, {}, {}]),
+          getCellElement: jest.fn().mockReturnValue({}),
+          focus: jest.fn(),
+          columnOption: jest.fn().mockReturnValue({ allowEditing: true }),
+          editCell: jest.fn()
+        },
+        rowIndex: 1,
+        columnIndex: 2
+      };
+
+      component.focusPreviousCell(mockCell);
+
+      expect(mockCell.component.getCellElement).toHaveBeenCalledWith(1, 1);
+      expect(mockCell.component.focus).toHaveBeenCalled();
+      expect(mockCell.component.editCell).toHaveBeenCalledWith(1, 1);
+    });
+
+    it('should navigate to the last cell of the previous row if at the start of current row', () => {
+      const mockCell = {
+        component: {
+          columnCount: jest.fn().mockReturnValue(3),
+          getVisibleRows: jest.fn().mockReturnValue([{}, {}, {}]),
+          getCellElement: jest.fn().mockReturnValue({}),
+          focus: jest.fn(),
+          columnOption: jest.fn().mockReturnValue({ allowEditing: true }),
+          editCell: jest.fn()
+        },
+        rowIndex: 1,
+        columnIndex: 0
+      };
+
+      component.focusPreviousCell(mockCell);
+
+      expect(mockCell.component.getCellElement).toHaveBeenCalledWith(0, 2);
+      expect(mockCell.component.focus).toHaveBeenCalled();
+      expect(mockCell.component.editCell).toHaveBeenCalledWith(0, 2);
+    });
+
+    it('should not navigate if at the first cell of the first row', () => {
+      const mockCell = {
+        component: {
+          columnCount: jest.fn().mockReturnValue(3),
+          getVisibleRows: jest.fn().mockReturnValue([{}, {}]),
+          getCellElement: jest.fn(),
+          focus: jest.fn(),
+          columnOption: jest.fn(),
+          editCell: jest.fn()
+        },
+        rowIndex: 0,
+        columnIndex: 0
+      };
+
+      component.focusPreviousCell(mockCell);
+
+      expect(mockCell.component.getCellElement).not.toHaveBeenCalled();
       expect(mockCell.component.focus).not.toHaveBeenCalled();
       expect(mockCell.component.editCell).not.toHaveBeenCalled();
     });
