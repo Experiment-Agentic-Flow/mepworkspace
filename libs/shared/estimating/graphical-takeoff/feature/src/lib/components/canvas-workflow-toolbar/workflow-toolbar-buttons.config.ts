@@ -55,6 +55,7 @@ export class WorkflowToolbarButtonsConfig {
     isDisabled$: this.canDrawAnnotations$.pipe(map((canDraw) => !canDraw)),
     tooltipText$: of(this.translocoService.translate('sharedAnnotations.annotationDetails.annotationDetails')),
     icon$: of({ svgSrc: this.assetPath('annotation-details.svg') }),
+    id: 'annotationDetails',
     dataTestId: 'annotationDetails',
     dataProductId: 'annotationDetailsToolbarButton',
   };
@@ -76,6 +77,7 @@ export class WorkflowToolbarButtonsConfig {
     ]).pipe(map(([canDraw, takeoffEditingDisabled]) => !canDraw || takeoffEditingDisabled)),
     tooltipText$: of(this.translocoService.translate('sharedGraphicalTakeoffFeature.canvas.drawingCompare')),
     icon$: of({ svgSrc: this.assetPath('drawing_compare.svg') }),
+    id: 'canvasDrawingCompare',
     dataTestId: 'canvasDrawingCompare',
     dataProductId: 'drawingCompareToolbarButton',
   };
@@ -92,6 +94,7 @@ export class WorkflowToolbarButtonsConfig {
     isDisabled$: this.canDrawAnnotations$.pipe(map((canDraw) => !canDraw)),
     tooltipText$: of(this.translocoService.translate('sharedGraphicalTakeoffFeature.canvas.renameDrawing')),
     icon$: of({ svgSrc: this.assetPath('rename-drawing.svg') }),
+    id: 'canvasRenameCurrentDrawing',
     dataTestId: 'canvasRenameCurrentDrawing',
     dataProductId: 'renameCurrentDrawingToolbarButton',
   };
@@ -104,6 +107,7 @@ export class WorkflowToolbarButtonsConfig {
     isDisabled$: of(false),
     tooltipText$: of(this.translocoService.translate('layersFeature.layerSection.manageLayer')),
     icon$: of({ svgSrc: this.assetPath('manage-layers.svg') }),
+    id: 'manageLayers',
     dataTestId: 'manageLayers',
     dataProductId: 'manageLayersToolbarButton',
   };

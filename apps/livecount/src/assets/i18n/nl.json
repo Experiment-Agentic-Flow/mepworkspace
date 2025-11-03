@@ -109,7 +109,8 @@
       "home": "Home",
       "help": "Help",
       "profile": "Profiel",
-      "mcaaTokenExpired": "MCAA token verlopen"
+      "mcaaTokenExpired": "MCAA token verlopen",
+      "trimbleAssistant":"Trimble Assistant"
     },
     "companySettings": "Bedrijfsinstellingen",
     "inviteOthersToThisProject": "Anderen uitnodigen voor dit project",
