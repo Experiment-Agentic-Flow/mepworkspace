@@ -1,20 +1,16 @@
 import { effect, Injectable } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import * as AnnotationsActions from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationSerializer } from '@hcworkspace/shared/estimating/annotations/util';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { SharedGraphicalTakeoffSettingsApi } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
-import {
-  KeyboardShortcutTriggerOption,
-  verticalLength,
-} from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { verticalLength } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { ExportService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@jsverse/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import * as _ from 'lodash';
+import _ from 'lodash';
 import { firstValueFrom, tap } from 'rxjs';
 import { filter, map, take, throttleTime, withLatestFrom } from 'rxjs/operators';
 import { SharedGraphicalTakeoffActions } from '../../+state/shared-graphical-takeoff.actions';

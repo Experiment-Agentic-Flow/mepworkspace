@@ -14,7 +14,7 @@ export abstract class TakeoffOrchestratorApi {
   abstract deleteErrorInformation$: Observable<{ errorMessage?: string }>;
   abstract unlinkErrorInformation$: Observable<{ errorMessage?: string }>;
   abstract updateTakeoffByScaleChangeSuccess$: Observable<{ drawingId: string }>;
-  abstract isChangeScaleInProgress$: Observable<boolean>;
+  abstract isChangeScaleInProgress: Signal<boolean>;
   abstract updateTakeoffSuccess$: Observable<{ estimateLineItemIds: string[] }>;
 
   abstract createTakeoffHubConnection(estimateId: string, userId: string, transactionId: string);

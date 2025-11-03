@@ -8,8 +8,7 @@
     title="{{ isNewJob ? t('mepEstimates.estimates.createEstimate') : t('mepEstimates.estimates.editEstimate')}}"
     [tabIndex]="-1"
     id="jobPopup"
-    [showCloseButton]="false"
-    (onHidden)="closePopUp()"
+    [showCloseButton]="false"    
     (onShowing)="onShowing()"
     (onShown)="onShown()"
     [wrapperAttr]="{ class: 'job-hidden-overflow' }"
@@ -35,12 +34,16 @@
             mepClearButton
             (ngModelChange)="onNameChanged()"
           />
-          <label class="theme-input-error-message" *ngIf="showErrorForWhitespaceInvalidJobName">
-            {{ t('mepEstimates.estimates.nameRequired') }}
-          </label>
-          <label class="theme-input-error-message" *ngIf="showErrorForInvalidCharactersInJobName">
-            {{ t('mepEstimates.estimates.invalidCharactersInEstimateName') }}
-          </label>
+          @if (showErrorForWhitespaceInvalidJobName) {
+            <label class="theme-input-error-message">
+              {{ t('mepEstimates.estimates.nameRequired') }}
+            </label>
+          }
+          @if (showErrorForInvalidCharactersInJobName) {
+            <label class="theme-input-error-message">
+              {{ t('mepEstimates.estimates.invalidCharactersInEstimateName') }}
+            </label>
+          }
         </div>
 
         <div class="form-group">
@@ -123,14 +126,16 @@
           </div>
         }
 
-        <div class="form-group" *ngIf="isNoProjectSelected">
-          <label class="theme-input-label">{{ t('mepEstimates.projectPlaceholder') }}</label>
-          <mep-select-project
-            [selectedProject]="selectedProject"
-            (newProjectOptionClicked)="onCreateNewProjectOptionClicked()"
-            (selectionChanged)="onSelectionChanged($event)"
-          ></mep-select-project>
-        </div>
+        @if (isTrimbleConnectProjectsFeatureEnabled) {
+          <div class="form-group">
+            <label class="theme-input-label">{{ t('mepEstimates.projectPlaceholder') }}</label>
+            <mep-select-project
+              [selectedProject]="selectedProject"
+              (newProjectOptionClicked)="onCreateNewProjectOptionClicked()"
+              (selectionChanged)="onSelectionChanged($event)"
+            ></mep-select-project>
+          </div>
+        }
 
         <footer>
           <button class="theme-button-secondary" id="btnCancelNewJob" (click)="closePopUp()">

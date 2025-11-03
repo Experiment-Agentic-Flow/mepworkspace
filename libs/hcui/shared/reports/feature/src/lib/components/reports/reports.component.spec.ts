@@ -1,6 +1,12 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { ActivatedRoute } from '@angular/router';
+import { BreakdownType } from '@hcworkspace/hcui/closeout/data-access';
 import { ReportsFacade } from '@hcworkspace/hcui/shared/reports/data-access';
 import { EmbedToken, ReportConfiguration } from '@hcworkspace/hcui/shared/reports/model';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
+import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
@@ -10,18 +16,17 @@ import { Action } from '@ngrx/store';
 import { MockService } from 'ng-mocks';
 import * as pbi from 'powerbi-client';
 import { IPaginatedReportLoadConfiguration } from 'powerbi-models';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, Subject } from 'rxjs';
 import { ReportsComponent } from './reports.component';
-import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
-import { signal } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
-import { BreakdownType } from '@hcworkspace/hcui/closeout/data-access';
 
 describe('ReportsComponent', () => {
   let component: ReportsComponent;
   let reportsFacade: ReportsFacade;
   let estimatesApi: EstimatesApi;
   let activatedRoute: ActivatedRoute;
+  let authenticateApi: AuthenticateApi;
+  let applicationSettingsApi: ApplicationSettingsApi;
+  let tokenRefreshSubject: Subject<void>;
 
   beforeEach(() => {
     reportsFacade = MockService(ReportsFacade);
@@ -36,12 +41,16 @@ describe('ReportsComponent', () => {
 
     estimatesApi = MockService(EstimatesApi);
     estimatesApi.selectedEstimate$ = new BehaviorSubject<Estimate>(null);
+    tokenRefreshSubject = new Subject<void>();
 
-    const authenticateApi = {
-      get accessToken() {
-        return signal('mock-access-token');
-      },
-    };
+    authenticateApi = MockService(AuthenticateApi, {
+      accessToken: signal('mock-access-token'),
+    });
+    authenticateApi.tokenRefreshSuccess$ = tokenRefreshSubject.asObservable();
+
+    applicationSettingsApi = MockService(ApplicationSettingsApi, {
+      applicationSettings: signal({ tenant: 'test-customer-id' } as ApplicationSettings),
+    });
 
     activatedRoute = {
       queryParams: new BehaviorSubject({}),
@@ -63,7 +72,7 @@ describe('ReportsComponent', () => {
         { provide: EstimatesApi, useValue: estimatesApi },
         { provide: AuthenticateApi, useValue: authenticateApi },
         { provide: ActivatedRoute, useValue: activatedRoute },
-
+        { provide: ApplicationSettingsApi, useValue: applicationSettingsApi },
       ],
     }).compileComponents();
     component = TestBed.inject(ReportsComponent);
@@ -131,6 +140,7 @@ describe('ReportsComponent', () => {
         { name: 'TotalPrice', value: '100' },
         { name: 'EstimateName', value: 'test' },
         { name: 'WbsCategory', value: null },
+        { name: 'CustomerId', value: 'test-customer-id' },
       ]);
       expect(component.reportConfiguration.accessToken).toEqual('token');
     });
@@ -140,11 +150,15 @@ describe('ReportsComponent', () => {
         beforeEach(() => {
           TestBed.resetTestingModule();
 
-          const authenticateApi = {
-            get accessToken() {
-              return signal('mock-access-token');
-            },
-          };
+          authenticateApi = MockService(AuthenticateApi, {
+            accessToken: signal('mock-access-token'),
+          });
+          authenticateApi.tokenRefreshSuccess$ = new Subject<void>();
+
+          applicationSettingsApi = MockService(ApplicationSettingsApi, {
+            applicationSettings: signal({ tenant: 'test-customer-id' } as ApplicationSettings),
+          });
+
           TestBed.configureTestingModule({
             imports: [
               TranslocoTestingModule.forRoot({
@@ -161,6 +175,7 @@ describe('ReportsComponent', () => {
               { provide: EstimatesApi, useValue: estimatesApi },
               { provide: AuthenticateApi, useValue: authenticateApi },
               { provide: ActivatedRoute, useValue: activatedRoute },
+              { provide: ApplicationSettingsApi, useValue: applicationSettingsApi },
             ],
           }).compileComponents();
         });
@@ -195,6 +210,7 @@ describe('ReportsComponent', () => {
             { name: 'TotalPrice', value: '100' },
             { name: 'EstimateName', value: 'test' },
             { name: 'WbsCategory', value: null },
+            { name: 'CustomerId', value: 'test-customer-id' },
           ]);
         });
       });
@@ -427,5 +443,87 @@ describe('ReportsComponent', () => {
     (reportsFacade.closeoutFinalPrice$ as BehaviorSubject<number>).next(100);
 
     expect(authenticateApi.accessToken).toHaveBeenCalled();
+  });
+
+  describe('mepAuthenticateApi.tokenRefreshSuccess$', () => {
+    let mockReset;
+    let mockEmbed;
+    beforeEach(() => {
+      component.reportConfiguration = {
+        type: 'report',
+        embedUrl: 'https://example.com/embed',
+        tokenType: 1,
+        accessToken: 'old-token',
+        id: 'report-id-123',
+        parameterValues: [
+          { name: 'Language', value: 'en-US' },
+          { name: 'EstimateId', value: 'estimate-123' },
+          { name: 'AccessToken', value: 'old-access-token' },
+          { name: 'Currency', value: '$' },
+        ],
+      };
+      const mockContainer = document.createElement('div');
+      mockContainer.id = 'embedPaginatedReport';
+      document.body.appendChild(mockContainer);
+      mockReset = jest.fn();
+      mockEmbed = jest.fn();
+
+      const mockedService = {
+        reset: mockReset,
+        embed: mockEmbed,
+      };
+      jest.clearAllMocks();
+
+      const mockElement = {
+        remove: jest.fn(),
+      };
+      document.getElementById = jest.fn().mockReturnValue(mockElement);
+
+      Object.defineProperty(component, 'powerBi', {
+        get: jest.fn().mockReturnValue(mockedService),
+      });
+    });
+
+    afterEach(() => {
+      const container = document.getElementById('embedPaginatedReport');
+      if (container) {
+        container.remove();
+      }
+    });
+
+    it('should update AccessToken parameter when token refresh succeeds', () => {
+      const newAccessToken = 'new-access-token-456';
+      authenticateApi.accessToken = signal(newAccessToken);
+
+      tokenRefreshSubject.next();
+
+      const accessTokenParam = component.reportConfiguration.parameterValues?.find(
+        (param) => param.name === 'AccessToken'
+      );
+      expect(accessTokenParam?.value).toBe(newAccessToken);
+    });
+
+    it('should call resetAndEmbedReport with reset and embed when reportContainer exists', () => {
+      jest.spyOn(component as any, 'resetAndEmbedReport');
+      const newAccessToken = 'new-access-token-456';
+      authenticateApi.accessToken = signal(newAccessToken);
+      tokenRefreshSubject.next();
+      // Assertions
+      expect(component['resetAndEmbedReport']).toHaveBeenCalledTimes(1);
+      expect(document.getElementById).toHaveBeenCalledWith('embedPaginatedReport');
+      expect(mockReset).toHaveBeenCalledTimes(1);
+      expect(mockEmbed).toHaveBeenCalledTimes(1);
+    });
+
+    it('should not call reset and embed when reportContainer does not exist', () => {
+      document.getElementById = jest.fn().mockReturnValue(null);
+      const newAccessToken = 'new-access-token-456';
+      authenticateApi.accessToken = signal(newAccessToken);
+      tokenRefreshSubject.next();
+
+      expect(document.getElementById).toHaveBeenCalledWith('embedPaginatedReport');
+      expect(mockReset).toHaveBeenCalledTimes(0);
+      expect(mockEmbed).toHaveBeenCalledTimes(0);
+    });
   });
 });

@@ -9,6 +9,7 @@ import { QuantityTakeoffItem, QuantityTakeoffItemType } from '@hcworkspace/livec
 import { Model3D } from '@hcworkspace/livecount/models/model';
 import { QuantityTakeoffService } from '../../services/quantity-takeoff.service';
 import { ChangeSetUpdateRequest } from '../../models/change-set-details';
+import { Objects3DIdentifier } from '../../models/objects-3D-Identifier';
 
 describe('QuantityTakeoffManagerFacade', () => {
   let actions$: ReplaySubject<any>;
@@ -63,6 +64,18 @@ describe('QuantityTakeoffManagerFacade', () => {
       subject.rowSelected(row);
 
       expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.rowSelected({ value: row }));
+    });
+  });
+
+  describe('clearRowSelection', () => {
+    it('should dispatch clearRowSelection action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
+
+      const subject = TestBed.inject(QuantityTakeoffManagerFacade);
+      subject.clearRowSelection();
+
+      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.clearRowSelection());
     });
   });
 
@@ -126,7 +139,10 @@ describe('QuantityTakeoffManagerFacade', () => {
     it('should dispatch set3DObjectsToHighlight action', () => {
       const storeMock = TestBed.inject(MockStore);
       const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
-      const value = [1, 2, 3];
+      const value: Objects3DIdentifier = {
+        referenceId: 'test-reference-id',
+        modelIndices: [1, 2, 3],
+      };
 
       const subject = TestBed.inject(QuantityTakeoffManagerFacade);
       subject.set3DObjectsToHighlight(value);

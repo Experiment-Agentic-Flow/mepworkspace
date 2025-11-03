@@ -1,0 +1,10 @@
+<div class="chip-container">
+  <span
+    class="chip"
+    *ngFor="let chip of chips"
+    [class.selected]="chip.value === selectedValue"
+    (click)="selectContext(chip)"
+  >
+    {{ chip.label }}
+  </span>
+</div>

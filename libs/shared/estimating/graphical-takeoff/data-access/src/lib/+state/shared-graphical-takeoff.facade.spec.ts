@@ -846,7 +846,6 @@ describe('SharedGraphicalTakeoffFacade', () => {
         itemDescription: 'Test Description',
         annotationGroupType: AnnotationGroupType.lengthTakeoff,
         isLinkToEstimatingStep: false,
-        canDraw: true,
         presentation: 'primary',
       };
       subject.startTakeoff(takeoff);
@@ -881,7 +880,6 @@ describe('SharedGraphicalTakeoffFacade', () => {
         itemDescription: 'Test Description',
         annotationGroupType: AnnotationGroupType.lengthTakeoff,
         isLinkToEstimatingStep: true,
-        canDraw: true,
         presentation: 'primary',
       };
       subject.startTakeoff(takeoff);
@@ -1570,7 +1568,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
 
   describe('waitDrawingLoadedForAnnotations', () => {
     it('should return true if there are NO annotations', async () => {
-      const annotations = [] as UngroupedAnnotation[];
+      const annotations = [] as AnnotationGroup[];
       const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
       facade.loadedDrawingId$ = EMPTY;
       const drawingLoaded = await facade.waitDrawingLoadedForAnnotations(annotations);
@@ -1592,7 +1590,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
           id: 'circle-id-2',
           drawingId: 'drawing-id',
         },
-      ] as UngroupedAnnotation[];
+      ] as AnnotationGroup[];
 
       const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
       facade.loadedDrawingId$ = of('drawing-id');
@@ -1616,7 +1614,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
           id: 'circle-id-2',
           drawingId: 'drawing-a',
         },
-      ] as UngroupedAnnotation[];
+      ] as AnnotationGroup[];
 
       const loadedDrawingIdSubject = new Subject<string>();
       const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
@@ -1656,7 +1654,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
           id: 'circle-id-2',
           drawingId: 'drawing-id',
         },
-      ] as UngroupedAnnotation[];
+      ] as AnnotationGroup[];
 
       const loadedDrawingIdSubject = new Subject<string>();
       const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
@@ -2089,13 +2087,13 @@ describe('SharedGraphicalTakeoffFacade', () => {
   });
 
   describe('endPoints()', () => {
-    it('should return endPoints', () => {
+    it('should return endPoints sorted by name', () => {
       const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
       jest.spyOn(facade, 'loadedAnnotations').mockImplementation(() => {
         return [
-          { id: 'endpoint-1', endPoint: { name: 'Endpoint 1' } } as UngroupedAnnotation,
           { id: 'endpoint-2' } as UngroupedAnnotation,
           { id: 'endpoint-3', endPoint: { name: 'Endpoint 3' } } as UngroupedAnnotation,
+          { id: 'endpoint-1', endPoint: { name: 'Endpoint 1' } } as UngroupedAnnotation,
         ];
       });
       expect(facade.endPoints()).toEqual([

@@ -4,7 +4,7 @@
     <h2>Feed Me</h2>
     <div class="uploads-actions">
       <mep-refresh-uploads [lastLoadedAt]="lastLoadedAt" (reload)="reloadUploads()"></mep-refresh-uploads>
-      <mep-upload-documents [isFileUploading]="isFileUploading"></mep-upload-documents>
+      <mep-upload-documents [areFilesUploading]="areFilesUploading"></mep-upload-documents>
     </div>
   </div>
   <div>
@@ -12,7 +12,7 @@
       <mep-uploads-grid (totalResultCountChange)="setTotalResultCount($event)"></mep-uploads-grid>
 
       <ng-container *ngIf="!totalResultCount && !loading">
-        <mep-empty-page [isFileUploading]="isFileUploading"></mep-empty-page>
+        <mep-empty-page [areFilesUploading]="areFilesUploading"></mep-empty-page>
       </ng-container>
     </div>
   </div>

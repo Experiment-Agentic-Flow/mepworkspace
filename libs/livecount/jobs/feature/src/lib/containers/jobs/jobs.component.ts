@@ -14,6 +14,7 @@ import { AllJobsPageConfig } from './configuration/all-jobs-page-config';
 import { JobsPageConfig } from './configuration/jobs-page-config';
 import { JobsPageConfigFactory } from './configuration/jobs-page-config-factory';
 import { ProjectJobsPageConfig } from './configuration/project-jobs-page-config';
+import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 
 @Component({
   selector: 'mep-jobs',
@@ -28,7 +29,7 @@ import { ProjectJobsPageConfig } from './configuration/project-jobs-page-config'
       deps: [ActivatedRoute, Injector],
     },
   ],
-  standalone: false
+  standalone: false,
 })
 export class JobsComponent implements OnInit, CanComponentDeactivate {
   private readonly destroy: DestroyRef = inject(DestroyRef);
@@ -42,7 +43,6 @@ export class JobsComponent implements OnInit, CanComponentDeactivate {
   allEstimates: EstimateInfo[] = [];
   hideCopyEstimateButton = true;
   hideCopyEstimateWithTakeoffButton = true;
-  hideEditEstimateButton: boolean;
 
   isOnEditJob = this.livecountJobsFacade.isOnEditJob;
   isSpinnerVisible$: Observable<boolean>;
@@ -52,6 +52,7 @@ export class JobsComponent implements OnInit, CanComponentDeactivate {
     private livecountJobsFacade: LivecountJobsFacade,
     private stateService: StateService,
     private estimatesApi: EstimatesApi,
+    private projectsApi: ProjectsApi,
     private authenticateApi: AuthenticateApi
   ) {
     this.gridOptions = this.jobsPageConfig.gridOptions;
@@ -59,7 +60,6 @@ export class JobsComponent implements OnInit, CanComponentDeactivate {
     this.gridOptions.scrolling.rowRenderingMode = 'virtual';
     this.gridOptions.scrolling.mode = 'virtual';
     this.gridOptions.sorting.mode = 'multiple';
-    this.hideEditEstimateButton = this.jobsPageConfig.showAllJobs;
   }
 
   ngOnInit(): void {
@@ -81,6 +81,11 @@ export class JobsComponent implements OnInit, CanComponentDeactivate {
       .subscribe(([estimates, selectedProjectId, hasProjectsFeatureOnLC, ffData]) => {
         this.projectId = selectedProjectId;
         this.allEstimates = this.jobsPageConfig.configurePage(hasProjectsFeatureOnLC, this.projectId, estimates);
+        if (hasProjectsFeatureOnLC) {
+          this.projectId = selectedProjectId;
+        } else {
+          this.projectsApi.resetSelectedProject();
+        }
         this.hideCopyEstimateButton = !ffData.LC_DebugTools;
       });
     if (this.jobsPageConfig.refreshEstimatesInfo) {

@@ -349,19 +349,19 @@ export class AnnotationStyleInputsComponent implements OnDestroy, AfterViewInit 
                 'pointText' in this.selectedAnnotation && !this.differentValues.areDifferentValuesForPointText
                   ? this.selectedAnnotation.pointText
                   : null,
-              linePattern:
-                'baseStrokeDashArray' in this.selectedAnnotation &&
-                !this.differentValues.areDifferentValuesForLinePattern
-                  ? LinePatternProvider.getLinePatternTypeFromStrokeDashArray(
-                      this.selectedAnnotation.baseStrokeDashArray
-                    )
-                  : null,
+              linePattern: !this.differentValues.areDifferentValuesForLinePattern
+                ? LinePatternProvider.getLinePatternTypeFromStrokeDashArray(
+                    'baseStrokeDashArray' in this.selectedAnnotation
+                      ? this.selectedAnnotation.baseStrokeDashArray
+                      : null
+                  )
+                : null,
               strokeWidth: !this.differentValues.areDifferentValuesForStrokeWidth
                 ? this.selectedAnnotation.strokeWidth
                 : null,
               transparency: this.opacityToTransparency(this.selectedAnnotation.opacity),
               fontFamily: 'fontFamily' in this.selectedAnnotation ? this.selectedAnnotation.fontFamily : null,
-              fontSize: 'fontSize' in this.selectedAnnotation ? this.selectedAnnotation.fontSize : null,
+              fontSize: 'fontSize' in this.selectedAnnotation ? String(this.selectedAnnotation.fontSize) : null,
               fontWeight: 'fontWeight' in this.selectedAnnotation ? this.selectedAnnotation.fontWeight : null,
             },
             { emitEvent: false }
