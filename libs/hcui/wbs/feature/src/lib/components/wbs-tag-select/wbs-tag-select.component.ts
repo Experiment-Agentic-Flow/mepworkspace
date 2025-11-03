@@ -110,7 +110,6 @@ export class WbsTagSelectComponent {
 
   onTagChanged(selectedWbsTag: WbsNode) {
     let newSelection: WbsNodeExtended;
-    
     if (!selectedWbsTag) {
       // Updating to pass null values for the node id to indicate that tag has been cleared.
       newSelection = {
@@ -127,6 +126,11 @@ export class WbsTagSelectComponent {
           ...selectedWbsTag,
           treeName: this.wbsTree().name,
         } as WbsNodeExtended;
+      }
+      
+      // Update selectedNodeId only when it has been set i.e. it is being used to control the current selection
+      if (this.selectedNodeId() !== undefined) {
+        this.selectedNodeId.set(selectedWbsTag.id);
       }
     }
 
@@ -150,7 +154,7 @@ export class WbsTagSelectComponent {
 
   onCreateNewTagClick() {
     this.isCreateWbsPopupVisible.set(true);
-    this.wbsFacade.categoryWbsTagId.set(this.selectedTag().treeId);
+    this.wbsFacade.categoryWbsTagId.set(this.wbsTree().id);
     this.ngSelect.close();
   }
 
