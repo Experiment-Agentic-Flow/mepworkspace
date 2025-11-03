@@ -26,6 +26,11 @@ describe('Mep Chat Bot Actions', () => {
     expect(action.type).toEqual('[ChatBot] Initialize Session Failure');
   });
 
+   it('should return session started action', () => {
+    const action = new MepChatBotActions.SessionStarted();
+    expect(action.type).toEqual('[ChatBot] Session Started');
+  });
+
   it('should return refresh session action', () => {
     const action = new MepChatBotActions.RefreshSession(undefined);
     expect(action.type).toEqual('[ChatBot] Refresh Session');

@@ -7,6 +7,7 @@ export enum MepChatBotActionTypes {
   InitializeSession = '[ChatBot] Initialize Session',
   InitializeSessionSuccess = '[ChatBot] Initialize Session Success',
   InitializeSessionFailure = '[ChatBot] Initialize Session Failure',
+  SessionStarted = '[ChatBot] Session Started',
   RefreshSession = '[ChatBot] Refresh Session',
   RefreshSessionSuccess = '[ChatBot] Refresh Session Success',
   RefreshSessionFailure = '[ChatBot] Refresh Session Failure'
@@ -18,6 +19,10 @@ export class OpenChatBot implements Action {
 
 export class CloseChatBot implements Action {
   readonly type = MepChatBotActionTypes.CloseChatBot;
+}
+
+export class SessionStarted implements Action {
+  readonly type = MepChatBotActionTypes.SessionStarted;
 }
 
 export class InitializeSession implements Action {
@@ -53,6 +58,7 @@ export class RefreshSessionFailure implements Action {
 export type MepChatBotActionsUnion =
   | OpenChatBot
   | CloseChatBot
+  | SessionStarted
   | InitializeSession
   | InitializeSessionSuccess
   | InitializeSessionFailure

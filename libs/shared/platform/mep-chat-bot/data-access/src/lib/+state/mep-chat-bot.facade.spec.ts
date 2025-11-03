@@ -46,6 +46,17 @@ describe('MepChatBotFacade', () => {
     expect(dispatchSpy).toHaveBeenCalledWith(new MepChatBotActions.CloseChatBot());
   });
 
+  it(`should dispatch 'sessionStarted' action`, () => {
+    const storeStub = TestBed.inject(Store);
+    const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
+
+    const component = TestBed.inject(MepChatBotFacade);
+    component.sessionStarted();
+    getTestScheduler().flush();
+
+    expect(dispatchSpy).toHaveBeenCalledWith(new MepChatBotActions.SessionStarted());
+  });
+
   it(`should dispatch 'initializeSession' action`, () => {
     const storeStub = TestBed.inject(Store);
     const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
@@ -79,6 +90,16 @@ describe('MepChatBotFacade', () => {
 
     const component = TestBed.inject(MepChatBotFacade);
     expect(component.sessionResponse$).toBeObservable(hot('a', { a: 'session response' }));
+  });
+
+  it('should capture session started action', () => {
+    const subject = TestBed.inject(MepChatBotFacade);
+    const emits = [];
+    subject.isSessionStarted$.subscribe((started) => emits.push(started));
+
+    actions$.next(new MepChatBotActions.SessionStarted());
+
+    expect(emits[0]).toEqual(new MepChatBotActions.SessionStarted());
   });
 
   it('should capture initialize session failure action', () => {

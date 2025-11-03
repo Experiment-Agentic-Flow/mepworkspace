@@ -21,9 +21,6 @@ export class ChatBotComponent implements OnInit, OnDestroy {
   @Input() agentName: string = null;
   @Input() botAvatarImage: string = null;
   @Input() userAvatarImage: string = null;
-
-  @Output() chatSessionStarted = new EventEmitter<void>();
-  @Output() chatSessionFailed = new EventEmitter<void>();
   
   private readonly unsubscribe$ = new Subject<void>();
   private readonly agentStyle = {
@@ -119,7 +116,7 @@ export class ChatBotComponent implements OnInit, OnDestroy {
         value: { userName: name, email: email }
       })
       .subscribe({
-        next: () => this.chatSessionStarted.emit(),
+        next: () => this.chatBotApi.sessionStarted(),
         error: (err) => {
           console.error('Error posting startConversation event:', err);
           this.handleError();
@@ -147,7 +144,6 @@ export class ChatBotComponent implements OnInit, OnDestroy {
 
   private handleError(): void {
     this.chatBotApi.closeChatBot();
-    this.chatSessionFailed.emit();
 
     const errorMessage = this.translocoService.translate(`${this.translationBaseSelector}.errorMessage`);
     this.toastService.error(errorMessage);
