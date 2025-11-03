@@ -51,9 +51,9 @@ describe('ContextFiltersComponent', () => {
     expect(component.contextSelected.emit).toHaveBeenCalledWith(DocumentType.AllData);
   });
 
-  it('should emit DocumentType.AllData on init', () => {
+  it('should emit selected context on init', () => {
     const emitSpy = jest.spyOn(component.contextSelected, 'emit');
     component.ngOnInit();
-    expect(emitSpy).toHaveBeenCalledWith(DocumentType.AllData);
+    expect(emitSpy).toHaveBeenCalledWith(DocumentType.Invoice);
   });
 });
