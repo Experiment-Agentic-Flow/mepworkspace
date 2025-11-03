@@ -1,9 +1,9 @@
-import { Component, Input, OnDestroy } from "@angular/core";
-import { combineLatest, filter, Observable, of, Subject, Subscription, take, takeUntil } from "rxjs";
-import { DirectLineStatus } from "../enum/direct-line-status.enum";
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from "@angular/core";
+import { combineLatest, filter, Observable, of, Subject, take, takeUntil } from "rxjs";
+import { DirectLineStatus } from "../../enum/direct-line-status.enum";
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@jsverse/transloco';
-import { ChatBotApiService } from '@hcworkspace/shared-platform-mep-chat-bot-data-access';
+import { ChatBotApi } from "@hcworkspace/shared-platform-mep-chat-bot-api";
 
 declare global {
   interface Window {
@@ -13,16 +13,17 @@ declare global {
 
 @Component({
   selector: 'mep-chat-bot',
-  templateUrl: './chat-bot-panel.component.html',
-  styleUrls: ['./chat-bot-panel.component.scss'],
+  templateUrl: './chat-bot.component.html',
+  styleUrls: ['./chat-bot.component.scss'],
   standalone: false
 })
-export class ChatBotPanelComponent implements OnDestroy {
-  @Input() panelTitle: string = null;
+export class ChatBotComponent implements OnInit, OnDestroy {
+  @Input() agentName: string = null;
   @Input() botAvatarImage: string = null;
   @Input() userAvatarImage: string = null;
-  @Input() buttonAvatarImage: string = null;
-  @Input() buttonPosition: 'left' | 'right' = 'right'; // default right
+
+  @Output() chatSessionStarted = new EventEmitter<void>();
+  @Output() chatSessionFailed = new EventEmitter<void>();
   
   private readonly unsubscribe$ = new Subject<void>();
   private readonly agentStyle = {
@@ -55,38 +56,34 @@ export class ChatBotPanelComponent implements OnDestroy {
     sendBoxTextColor: '#464B52', 
     rootHeight: '92vh'
   };
-  private directLine: any;
-  private combineLatestSubscription?: Subscription;
+  private directLine = undefined;
 
   readonly translationBaseSelector = 'chatBot';
 
-  isPanelOpen: boolean = false;
-  isPanelBusy$: Observable<boolean>;
-
   constructor(
+    private chatBotApi: ChatBotApi,
     private toastService: MepToastService,
-    private chatBotApiService: ChatBotApiService,
     private translocoService: TranslocoService
   ) {}
 
-  openPanel() {
-    this.isPanelOpen = true;
-    this.setPanelBusy(true);
+  ngOnInit(): void {
+    const agentName = this.agentName || this.chatBotApi.agentName;
+    this.chatBotApi.initializeSession(agentName);
 
-    this.chatBotApiService.initializeSession(this.chatBotApiService.agentName);
-
-    this.chatBotApiService.isInitializeSessionFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe({
+    this.chatBotApi.isInitializeSessionFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe({
       next: () => { 
         this.handleError();
       }
     });
 
-    this.combineLatestSubscription = combineLatest([
-      this.chatBotApiService.userEmail$,
-      this.chatBotApiService.userName$,
-      this.chatBotApiService.sessionResponse$
+    combineLatest([
+      this.chatBotApi.userEmail$,
+      this.chatBotApi.userName$,
+      this.chatBotApi.sessionResponse$
     ]).pipe(
-      filter(([email, name, sessionResponse]) => !!email && !!name && !!sessionResponse)
+      filter(([email, name, sessionResponse]) => !!email && !!name && !!sessionResponse),
+      take(1),
+      takeUntil(this.unsubscribe$)
     ).subscribe({
       next: ([email, name, sessionResponse]) => this.createDirectLine(email, name, sessionResponse),
       error: (err) => {
@@ -94,13 +91,6 @@ export class ChatBotPanelComponent implements OnDestroy {
         this.handleError();
       }
     });
-  }
-
-  onPanelCloseClicked() {
-    this.isPanelOpen = false;
-
-    this.directLine = undefined;
-    this.combineLatestSubscription?.unsubscribe();
   }
 
   private createDirectLine(email: string, name: string, sessionResponse: any): void {
@@ -129,7 +119,7 @@ export class ChatBotPanelComponent implements OnDestroy {
         value: { userName: name, email: email }
       })
       .subscribe({
-        next: () => this.setPanelBusy(false),
+        next: () => this.chatSessionStarted.emit(),
         error: (err) => {
           console.error('Error posting startConversation event:', err);
           this.handleError();
@@ -155,16 +145,12 @@ export class ChatBotPanelComponent implements OnDestroy {
     );
   }
 
-  private handleError(): void { 
-    this.setPanelBusy(false);
-    this.isPanelOpen = false; 
+  private handleError(): void {
+    this.chatBotApi.closeChatBot();
+    this.chatSessionFailed.emit();
 
     const errorMessage = this.translocoService.translate(`${this.translationBaseSelector}.errorMessage`);
     this.toastService.error(errorMessage);
-  }
-
-  private setPanelBusy(isBusy: boolean): void {
-    this.isPanelBusy$ = of(isBusy);
   }
 
   ngOnDestroy(): void {

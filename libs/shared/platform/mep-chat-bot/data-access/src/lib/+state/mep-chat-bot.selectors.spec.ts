@@ -16,6 +16,7 @@ describe('MepChatBotSelectors', () => {
   beforeEach(() => {
     storeState = {
       chatBot: <any> {
+        isChatBotOpen: false,
         sessionResponse: undefined
       }
     };
@@ -34,6 +35,24 @@ describe('MepChatBotSelectors', () => {
         storeState.chatBot.sessionResponse = value;
 
         const result = mepChatBotQuery.getSessionResponse(storeState);
+        expect(result).toEqual(value);
+      });
+    });
+  });
+
+  describe('getIsChatBotOpen()', () => {
+    it('should return the isChatBotOpen value from store', () => {
+      storeState.chatBot.isChatBotOpen = true;
+
+      const result = mepChatBotQuery.getIsChatBotOpen(storeState);
+      expect(result).toEqual(true);
+    });
+
+    [undefined, null].forEach((value) => {
+      it(`should return ${value} if isChatBotOpen is ${value} in store`, () => {
+        storeState.chatBot.isChatBotOpen = value;
+
+        const result = mepChatBotQuery.getIsChatBotOpen(storeState);
         expect(result).toEqual(value);
       });
     });

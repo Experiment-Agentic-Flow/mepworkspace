@@ -1,6 +1,16 @@
 import * as MepChatBotActions from "./mep-chat-bot.actions";
 
 describe('Mep Chat Bot Actions', () => {
+  it('should return open chat bot action', () => {
+    const action = new MepChatBotActions.OpenChatBot();
+    expect(action.type).toEqual('[ChatBot] Open');
+  });
+
+  it('should return close chat bot action', () => {
+    const action = new MepChatBotActions.CloseChatBot();
+    expect(action.type).toEqual('[ChatBot] Close');
+  });
+
   it('should return initialize session action', () => {
     const action = new MepChatBotActions.InitializeSession(undefined);
     expect(action.type).toEqual('[ChatBot] Initialize Session');

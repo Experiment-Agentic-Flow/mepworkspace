@@ -1,26 +1,28 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ChatBotPanelComponent } from './chat-bot-panel.component';
+import { ChatBotComponent } from './chat-bot.component';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { ChatBotApiService, SessionResponse } from '@hcworkspace/shared-platform-mep-chat-bot-data-access';
+import { SessionResponse } from '@hcworkspace/shared-platform-mep-chat-bot-data-access';
 import { EMPTY, of, Subject, throwError } from 'rxjs';
 import { TranslocoService } from '@jsverse/transloco';
+import { ChatBotApi } from '@hcworkspace/shared-platform-mep-chat-bot-api';
 
-describe('ChatBotPanelComponent', () => {
-  let component: ChatBotPanelComponent;
-  let fixture: ComponentFixture<ChatBotPanelComponent>;
+describe('ChatBotComponent', () => {
+  let component: ChatBotComponent;
+  let fixture: ComponentFixture<ChatBotComponent>;
 
   const toastServiceStub = {
     error: jest.fn()
   } as Partial<MepToastService>;
 
-  const chatBotApiServiceStub = { 
+  const chatBotApiStub = { 
+    closeChatBot: jest.fn(),
     initializeSession: jest.fn(),
     agentName: 'test-agent',
     isInitializeSessionFailure$: EMPTY,
     userEmail$: EMPTY,
     userName$: EMPTY,
     sessionResponse$: EMPTY
-  } as Partial<ChatBotApiService>;
+  } as Partial<ChatBotApi>;
 
   const translocoServiceStub = {
     translate: jest.fn((key) => key)
@@ -28,15 +30,15 @@ describe('ChatBotPanelComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ChatBotPanelComponent],
+      declarations: [ChatBotComponent],
       providers: [
         { provide: MepToastService, useValue: toastServiceStub },
-        { provide: ChatBotApiService, useValue: chatBotApiServiceStub },
+        { provide: ChatBotApi, useValue: chatBotApiStub },
         { provide: TranslocoService, useValue: translocoServiceStub }
       ]
     }).compileComponents();
 
-    fixture = TestBed.createComponent(ChatBotPanelComponent);
+    fixture = TestBed.createComponent(ChatBotComponent);
     component = fixture.componentInstance;
   });
 
@@ -44,24 +46,20 @@ describe('ChatBotPanelComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  describe('openPanel', () => {
-    it('should open panel and call initializeSession', () => {
-      const spy = jest.spyOn(component as any, 'setPanelBusy');
+  describe('initializeSession', () => {
+    it('should call initializeSession when component was initialized', () => {
+      component.ngOnInit();
 
-      component.openPanel();
-
-      expect(component.isPanelOpen).toBe(true);
-      expect(spy).toHaveBeenCalledWith(true);
-      expect(chatBotApiServiceStub.initializeSession).toHaveBeenCalledWith('test-agent');
+      expect(chatBotApiStub.initializeSession).toHaveBeenCalledWith('test-agent');
     });
 
     it('should handle session failure', () => {
       const failure$ = new Subject<void>();
-      (chatBotApiServiceStub.isInitializeSessionFailure$ as any) = failure$;
+      (chatBotApiStub.isInitializeSessionFailure$ as any) = failure$;
 
       const handleErrorSpy = jest.spyOn(component as any, 'handleError');
+      component.ngOnInit();
 
-      component.openPanel();
       failure$.next();
 
       expect(handleErrorSpy).toHaveBeenCalled();
@@ -70,13 +68,13 @@ describe('ChatBotPanelComponent', () => {
     it('should call createDirectLine when all values are truthy', () => {
       const mockSessionResponse = { token: 'abc123', conversationId: 'test', expiresIn: 1 } as SessionResponse;
       
-      chatBotApiServiceStub.userEmail$ = of('test@test.com');
-      chatBotApiServiceStub.userName$ = of('Tester');
-      chatBotApiServiceStub.sessionResponse$ = of(mockSessionResponse);
+      chatBotApiStub.userEmail$ = of('test@test.com');
+      chatBotApiStub.userName$ = of('Tester');
+      chatBotApiStub.sessionResponse$ = of(mockSessionResponse);
 
       const createDirectLineSpy = jest.spyOn(component as any, 'createDirectLine');
 
-      component.openPanel();
+      component.ngOnInit();
 
       expect(createDirectLineSpy).toHaveBeenCalledWith(
         'test@test.com',
@@ -88,28 +86,15 @@ describe('ChatBotPanelComponent', () => {
     it('should call handleError if combineLatest emits error', () => {
       const mockSessionResponse = { token: 'abc123', conversationId: 'test', expiresIn: 1 } as SessionResponse;
     
-      chatBotApiServiceStub.userEmail$ = throwError(() => new Error('test error'));
-      chatBotApiServiceStub.userName$ = of('Tester');
-      chatBotApiServiceStub.sessionResponse$ = of(mockSessionResponse);
+      chatBotApiStub.userEmail$ = throwError(() => new Error('test error'));
+      chatBotApiStub.userName$ = of('Tester');
+      chatBotApiStub.sessionResponse$ = of(mockSessionResponse);
 
       const handleErrorSpy = jest.spyOn(component as any, 'handleError');
 
-      component.openPanel();
+      component.ngOnInit();
 
       expect(handleErrorSpy).toHaveBeenCalled();
-    });
-  });
-
-  describe('onPanelCloseClicked', () => {
-    it('should close panel and unsubscribe', () => {
-      const sub = new Subject<any>();
-      component['combineLatestSubscription'] = sub.subscribe();
-
-      component.onPanelCloseClicked();
-
-      expect(component.isPanelOpen).toBe(false);
-      expect(component['combineLatestSubscription'].closed).toBe(true);
-      expect(component['directLine']).toBeUndefined();
     });
   });
 
@@ -182,7 +167,6 @@ describe('ChatBotPanelComponent', () => {
       };
     
       const handleErrorSpy = jest.spyOn(component as any, 'handleError');
-      const setPanelBusySpy = jest.spyOn(component as any, 'setPanelBusy');
       const consoleSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
     
       component['handleConnectionStatus'](2, directLineMock, 'test@test.com', 'Tester');
@@ -228,24 +212,15 @@ describe('ChatBotPanelComponent', () => {
 
   describe('handleError', () => {
     it('should close panel, set busy false and show toast', () => {
-      component.isPanelOpen = true;
-      component.isPanelBusy$ = of(true);
+      const chatBotApi = TestBed.inject(ChatBotApi);
+      const closeChatBotSpy = jest.spyOn(chatBotApi, 'closeChatBot');
+      const chatSessionFailedSpy = jest.spyOn(component.chatSessionFailed, 'emit');
 
       component['handleError']();
 
-      expect(component.isPanelOpen).toBe(false);
-      component.isPanelBusy$.subscribe((v) => expect(v).toBe(false));
+      expect(closeChatBotSpy).toHaveBeenCalled();
+      expect(chatSessionFailedSpy).toHaveBeenCalled();
       expect(toastServiceStub.error).toHaveBeenCalledWith('chatBot.errorMessage');
-    });
-  });
-
-  describe('setPanelBusy', () => {
-    it('should update isPanelBusy$', (done) => {
-      component['setPanelBusy'](true);
-      component.isPanelBusy$.subscribe((v) => {
-        expect(v).toBe(true);
-        done();
-      });
     });
   });
 
