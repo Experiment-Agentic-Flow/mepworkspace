@@ -10,4 +10,6 @@ export type RectangleAnnotation = CommonAnnotationProps & {
   baseVertexStroke: string;
   baseFill: string;
   baseStrokeDashArray: number[];
+  length: number;
+  area: number;
 };

@@ -61,7 +61,6 @@ export class WorkBreakdownQuantityGridComponent implements OnInit, OnChanges, On
 
   gridOptions: MEPGridOptions;
   tagsList: any[] = [];
-  workBreakdownStorageKey = 'typicals-panel';
   wbsCategories: { id: string; name: string }[];
   selectedCategoryId: string;
   estimateWbsTreeList: WorkBreakdownTree[];
@@ -120,7 +119,7 @@ export class WorkBreakdownQuantityGridComponent implements OnInit, OnChanges, On
   private updateDataSource() {
     this.getTagsList(this.selectedCategoryId).then((tags) => {
       this.tagsList = tags;
-      
+
       if (this.gridOptions) {
         this.gridOptions.dataSource = new DataSource({
           store: new ArrayStore({

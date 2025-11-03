@@ -2,6 +2,7 @@ import { createReducer, on } from '@ngrx/store';
 import * as quantityTakeoffManagerAction from './quantity-takeoff-manager.actions';
 import { PropertyResetRequest, QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { ConnectFileItem } from '../../models/connect-file-data.interface';
+import { Objects3DIdentifier } from '../../models/objects-3D-Identifier';
 
 export interface QuantityTakeoffManagerState {
   selectedRowTakeoffItem: QuantityTakeoffItem;
@@ -9,7 +10,7 @@ export interface QuantityTakeoffManagerState {
   currentGridState: any;
   isGridEdited: boolean;
   quantityTakeoffIdsForDeletion: string[];
-  objects3DToBeHighlighted: number[];
+  objects3DToBeHighlighted: Objects3DIdentifier;
   propertyCellDataToReset: PropertyResetRequest;
   isPropertyChangesetRemoved: boolean;
   isTakeoffItemDeleted: boolean;
@@ -44,6 +45,10 @@ export const quantityTakeoffManagerReducer = createReducer<QuantityTakeoffManage
   on(quantityTakeoffManagerAction.rowSelected, (state, action) => ({
     ...state,
     selectedRowTakeoffItem: action.value,
+  })),
+  on(quantityTakeoffManagerAction.clearRowSelection, (state) => ({
+    ...state,
+    selectedRowTakeoffItem: undefined,
   })),
   on(quantityTakeoffManagerAction.takeoffManagerLoadedSuccess, (state) => ({
     ...state,

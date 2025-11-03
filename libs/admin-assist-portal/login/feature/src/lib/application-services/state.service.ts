@@ -4,5 +4,5 @@ import { UserProfile } from '../../../../../../../apps/admin-assist-portal/src/a
 export abstract class StateService {
   abstract userProfile$: Observable<UserProfile>;
   abstract isAuthenticated$: Observable<boolean>;
-  abstract tradeServiceLink: string;
+  abstract tradeServiceUrl: string;
 }

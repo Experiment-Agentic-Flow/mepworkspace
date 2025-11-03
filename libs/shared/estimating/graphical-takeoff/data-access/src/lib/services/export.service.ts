@@ -101,13 +101,21 @@ export class ExportService {
     const image = await this.exportProcessor.getAnnotationsImage(drawing, annotations, dimensions);
     const blob = await this.pdfAnnotator.annotatePdf(drawing.pdfPath, image);
 
-    this.downloadOrZipBlob(blob, `${drawing.name}.pdf`, zipFile);
+    this.downloadOrZipBlob(blob, `${this.getExportFileName(drawing)}.pdf`, zipFile);
+  }
+
+  private getExportFileName(drawing: Drawing) {
+    if (drawing.numberText) {
+      return `${drawing.numberText} - ${drawing.name}`;
+    }
+
+    return `${drawing.name}`;
   }
 
   private async exportFromPng(drawing: Drawing, annotations: AnnotationGroup[], zipFile: JSZip) {
     const canvas = await this.exportProcessor.createCanvasForExport(drawing, annotations);
     const doc = this.exportCanvasToPdfAndDispose(canvas);
-    this.saveOrZipDoc(doc, `${drawing.name}.pdf`, zipFile);
+    this.saveOrZipDoc(doc, `${this.getExportFileName(drawing)}.pdf`, zipFile);
   }
 
   private async processOverlay(overlay: DrawingOverlay, zipFile: JSZip = undefined) {
