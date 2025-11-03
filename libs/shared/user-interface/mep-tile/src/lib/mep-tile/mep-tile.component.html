@@ -1,10 +1,19 @@
 <div class="mep-tile">
-  <div class="mep-tile__icon">
-    <i [class]="icon()"></i>
+  <div class="mep-tile__header">
+    <div class="mep-tile__icon">
+      <i [class]="icon()"></i>
+    </div>
+    <h3 class="mep-tile__title">{{ title() }}</h3>
   </div>
   <div class="mep-tile__content">
-    <h3 class="mep-tile__title">{{ title() }}</h3>
     <p class="mep-tile__description">{{ description() }}</p>
+    @if (subDescriptions().length > 0) {
+      <ul class="mep-tile__sub-descriptions">
+        @for (subDesc of subDescriptions(); track $index) {
+          <li>{{ subDesc }}</li>
+        }
+      </ul>
+    }
   </div>
   <div class="mep-tile__footer">
     <dx-button
