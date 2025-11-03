@@ -18,4 +18,4 @@ Scenario: Verify delete multiple items from graphical takeoff audit trail
 
    Examples:
 		| regionIndustry |
-		| USElec         |
+		| USPro         |

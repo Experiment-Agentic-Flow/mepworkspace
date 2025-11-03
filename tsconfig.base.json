@@ -300,6 +300,9 @@
       "@hcworkspace/materials-gpt/feedme/data-access": ["libs/materials-gpt/feedme/data-access/src/index.ts"],
       "@hcworkspace/materials-gpt/feedme/feature": ["libs/materials-gpt/feedme/feature/src/index.ts"],
       "@hcworkspace/materials-gpt/feedme/model": ["libs/materials-gpt/feedme/model/src/index.ts"],
+      "@hcworkspace/shared-platform-mep-chat-bot-api": ["libs/shared/platform/mep-chat-bot/api/src/index.ts"],
+      "@hcworkspace/shared-platform-mep-chat-bot-data-access": ["libs/shared/platform/mep-chat-bot/data-access/src/index.ts"],
+      "@hcworkspace/shared-platform-mep-chat-bot-feature": ["libs/shared/platform/mep-chat-bot/feature/src/index.ts"],
       "@hcworkspace/shared-platform-mep-authenticate-api": ["libs/shared/platform/mep-authenticate/api/src/index.ts"],
       "@hcworkspace/shared-platform-mep-authenticate-data-access": [
         "libs/shared/platform/mep-authenticate/data-access/src/index.ts"

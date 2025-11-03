@@ -1,21 +1,11 @@
 <div id="typicalItemsSection" [ngClass]="{ 'no-items': !hasItems }">
-  <mep-accordion
-    id="itemsAccordion"
-    [heading]="'typicals.typicalItems.items' | transloco"
-    [storageKey]="itemsStorageKey"
-  >
-    <ng-template #sectionContents>
-      <ng-container *ngIf="hasItems; else noItemsTemplate">
-        <div class="dx-template-wrapper dx-item-content dx-accordion-item-content">
-          <div class="items-container">
-            <div class="typical-items-grid-container mep-grid mep-grid-compact action-items">
-              <mep-grid id="typicalItemsGrid" [gridOptions]="gridOptions"></mep-grid>
-            </div>
-          </div>
-        </div>
-      </ng-container>
-    </ng-template>
-  </mep-accordion>
+  <ng-container *ngIf="hasItems; else noItemsTemplate">
+    <div class="items-container">
+      <div class="typical-items-grid-container mep-grid mep-grid-compact action-items">
+        <mep-grid id="typicalItemsGrid" [gridOptions]="gridOptions"></mep-grid>
+      </div>
+    </div>
+  </ng-container>
   <ng-template #noItemsTemplate>
     <div class="noitems-content" *transloco="let t; read: 'typicals.workBreakdown.grid'">
       <h1>{{ t('typicalItemsEmpty') }}</h1>

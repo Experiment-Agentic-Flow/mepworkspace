@@ -28,8 +28,7 @@ import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { provideTranslocoLocale } from '@jsverse/transloco-locale';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { BehaviorSubject, EMPTY, Observable, of } from 'rxjs';
-import { take } from 'rxjs/operators';
+import { EMPTY, Observable, of } from 'rxjs';
 import { ScalesService } from '../../services/scales.service';
 import { featureScopeName } from '../../transloco.scope';
 import { AddDrawingsWithoutConnectComponent } from '../add-drawings-without-connect/add-drawings-without-connect.component';
@@ -160,7 +159,7 @@ describe('DrawingGridComponent', () => {
       currentActiveAndInactiveDrawings: signal([]),
       drawingsConverted$: EMPTY,
       totalDrawingsToConvert$: EMPTY,
-      isScaleChangeInProgress$: new BehaviorSubject<boolean>(false),
+      isScaleChangeInProgress: signal(false),
       showSpinnerDuringScaleChange: true,
     });
 
@@ -1919,27 +1918,19 @@ describe('DrawingGridComponent', () => {
       fixture.detectChanges();
 
       component.ngOnInit();
-      let isBusy = false;
-      const sub = component.isBusy$.subscribe((busy) => {
-        isBusy = busy;
-      });
 
-      try {
-        tick();
-        expect(isBusy).toBe(false);
+      tick();
+      expect(component.isBusy()).toBe(false);
 
-        component.download();
-        expect(isBusy).toBe(true);
+      component.download();
+      expect(component.isBusy()).toBe(true);
 
-        tick();
-        expect(isBusy).toBe(true);
+      tick();
+      expect(component.isBusy()).toBe(true);
 
-        resolvePromise();
-        tick();
-        expect(isBusy).toBe(false);
-      } finally {
-        sub.unsubscribe();
-      }
+      resolvePromise();
+      tick();
+      expect(component.isBusy()).toBe(false);
     }));
 
     it('should log error and reset progress', (done) => {
@@ -1966,10 +1957,8 @@ describe('DrawingGridComponent', () => {
       // asserting after timeout to let the promise reject
       setTimeout(() => {
         expect(toastService.error).toHaveBeenCalledWith('drawings.drawingExportError');
-        component.isBusy$.pipe(take(1)).subscribe((isBusy) => {
-          expect(isBusy).toBe(false);
-          done();
-        });
+        expect(component.isBusy()).toBe(false);
+        done();
       });
     });
   });
@@ -2786,103 +2775,37 @@ describe('DrawingGridComponent', () => {
     });
   });
 
-  describe('isBusy$ state', () => {
+  describe('isBusy state', () => {
     beforeEach(() => {
       drawingsFacade.busy$ = of(false);
-      (drawingsFacade.isScaleChangeInProgress$ as BehaviorSubject<boolean>).next(false);
     });
 
-    it('should be true when isScaleChangeInProgress$ is true', (done) => {
-      drawingsFacade.isScaleChangeInProgress$ = new BehaviorSubject(true);
+    it('should be true when isScaleChangeInProgress is true', () => {
+      jest.spyOn(drawingsFacade, 'isScaleChangeInProgress').mockImplementation(signal(true));
 
       createComponent();
 
-      component.isBusy$.pipe(take(1)).subscribe({
-        next: (isBusy) => {
-          expect(isBusy).toBe(true);
-          done();
-        },
-        error: (err) => {
-          fail('Should not error: ' + err);
-          done();
-        },
-      });
+      expect(component.isBusy()).toBe(true);
     });
 
-    it('should be false when all observables are false', (done) => {
-      drawingsFacade.busy$ = of(false);
-      drawingsFacade.isScaleChangeInProgress$ = new BehaviorSubject(false);
-
+    it('should be false when all observables are false', () => {
       createComponent();
-      component['isExportInProgress$'].next(false);
-
-      component.isBusy$.pipe(take(1)).subscribe({
-        next: (isBusy) => {
-          expect(isBusy).toBe(false);
-          done();
-        },
-        error: (err) => {
-          fail('Should not error: ' + err);
-          done();
-        },
-      });
+      expect(component.isBusy()).toBe(false);
     });
 
-    it('should be true when busy$ is true regardless of isScaleChangeInProgress', (done) => {
+    it('should be true when drawingsFacade.busy$ is true ', () => {
       drawingsFacade.busy$ = of(true);
-      drawingsFacade.isScaleChangeInProgress$ = new BehaviorSubject(false);
 
       createComponent();
 
-      component.isBusy$.pipe(take(1)).subscribe({
-        next: (isBusy) => {
-          expect(isBusy).toBe(true);
-          done();
-        },
-        error: (err) => {
-          fail('Should not error: ' + err);
-          done();
-        },
-      });
+      expect(component.isBusy()).toBe(true);
     });
 
-    it('should be true when isExportInProgress$ is true regardless of isScaleChangeInProgress', (done) => {
-      drawingsFacade.busy$ = of(false);
-      drawingsFacade.isScaleChangeInProgress$ = new BehaviorSubject(false);
-
+    it('should be true when isExportInProgress is true ', () => {
       createComponent();
-      component['isExportInProgress$'].next(true);
+      component['isExportInProgress'].set(true);
 
-      component.isBusy$.pipe(take(1)).subscribe({
-        next: (isBusy) => {
-          expect(isBusy).toBe(true);
-          done();
-        },
-        error: (err) => {
-          fail('Should not error: ' + err);
-          done();
-        },
-      });
-    });
-
-    it('should combine multiple busy states correctly', (done) => {
-      drawingsFacade.busy$ = of(true);
-      drawingsFacade.isScaleChangeInProgress$ = new BehaviorSubject(true);
-
-      createComponent();
-
-      component['isExportInProgress$'].next(true);
-
-      component.isBusy$.pipe(take(1)).subscribe({
-        next: (isBusy) => {
-          expect(isBusy).toBe(true);
-          done();
-        },
-        error: (err) => {
-          fail('Should not error: ' + err);
-          done();
-        },
-      });
+      expect(component.isBusy()).toBe(true);
     });
   });
 });
