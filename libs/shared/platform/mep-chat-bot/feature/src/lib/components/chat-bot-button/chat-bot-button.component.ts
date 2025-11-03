@@ -9,8 +9,9 @@ import { ChatBotApi } from "@hcworkspace/shared-platform-mep-chat-bot-api";
 })
 export class ChatBotButtonComponent {
   @Input() icon: string = null;
-  @Input() tooltip: string = null;
-  @Input() position: 'left' | 'right' = 'right'; // default right
+  @Input() tooltipText: string = null;
+  @Input() buttonPosition: 'left' | 'right' = 'right'; // default right
+  @Input() tooltipPosition: 'top' | 'bottom' | 'left' | 'right' = 'left'; // default left
 
   constructor(private chatBotApi: ChatBotApi) {}
 

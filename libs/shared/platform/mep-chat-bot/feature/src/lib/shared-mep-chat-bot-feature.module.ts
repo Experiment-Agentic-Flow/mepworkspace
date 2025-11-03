@@ -3,16 +3,14 @@ import { CommonModule } from '@angular/common';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { featureScopeFactory } from './transloco.scope';
 import { ChatBotComponent } from './components/chat-bot/chat-bot.component';
-import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { ChatBotButtonComponent } from './components/chat-bot-button/chat-bot-button.component';
+import { DxTooltipModule } from 'devextreme-angular';
 
 @NgModule({
   imports: [
     CommonModule,
     TranslocoModule,
-    SharedUserInterfaceMepSpinnerModule,
-    SharedUserInterfaceMepSliderPanelModule
+    DxTooltipModule
   ],
   declarations: [
     ChatBotComponent,
