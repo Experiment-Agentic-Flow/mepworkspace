@@ -19,6 +19,9 @@ export class MepTileComponent {
   /** Description text displayed in the tile */
   description = input.required<string>();
 
+  /** Optional list of sub-descriptions (bullet points) */
+  subDescriptions = input<string[]>([]);
+
   /** Button text */
   buttonText = input.required<string>();
 

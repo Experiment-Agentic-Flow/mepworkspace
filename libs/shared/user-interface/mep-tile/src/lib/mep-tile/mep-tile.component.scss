@@ -6,8 +6,8 @@
   flex-direction: column;
   background-color: colors.$col_neutral_white;
   border: 1px solid colors.$col_neutral_gray_1;
-  border-radius: 4px;
-  padding: 24px;
+  border-radius: 16px;
+  padding: 16px 8px;
   gap: 16px;
   min-width: 280px;
   max-width: 400px;
@@ -19,10 +19,17 @@
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
   }
 
+  &__header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
   &__icon {
     display: flex;
     align-items: center;
-    justify-content: flex-start;
+    justify-content: center;
+    flex-shrink: 0;
 
     i {
       font-size: 40px;
@@ -30,20 +37,20 @@
     }
   }
 
-  &__content {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-
   &__title {
     margin: 0;
     font-family: font.$sans-serif;
     font-weight: font.$font-weight-semi-bold;
-    font-size: 16px;
-    line-height: 24px;
+    font-size: 20px;
+    line-height: 32px;
     color: colors.$col_trimble_brand_neutral_gray;
+  }
+
+  &__content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
   }
 
   &__description {
@@ -55,6 +62,33 @@
     color: colors.$col_neutral_gray_7;
   }
 
+  &__sub-descriptions {
+    margin: 0;
+    padding-left: 20px;
+    list-style: none;
+
+    li {
+      position: relative;
+      font-family: font.$sans-serif;
+      font-weight: font.$font-weight-regular;
+      font-size: 14px;
+      line-height: 21px;
+      color: colors.$col_neutral_gray_7;
+      margin-bottom: 4px;
+
+      &:last-child {
+        margin-bottom: 0;
+      }
+
+      &::before {
+        content: '•';
+        position: absolute;
+        left: -16px;
+        color: colors.$col_neutral_gray_7;
+      }
+    }
+  }
+
   &__footer {
     display: flex;
     align-items: center;
@@ -62,13 +96,13 @@
   }
 
   &__button {
-    width: 100%;
+    width: auto;
 
     ::ng-deep {
       .dx-button {
-        width: 100%;
+        width: auto;
         border: 1px solid colors.$col_trimble_brand_neutral_gray;
-        border-radius: 2px;
+        border-radius: 4px;
         background-color: transparent;
         color: colors.$col_trimble_brand_neutral_gray;
         font-family: font.$sans-serif;
