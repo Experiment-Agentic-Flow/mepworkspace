@@ -1,5 +1,6 @@
 import { Injectable, Signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
@@ -16,7 +17,7 @@ import { SharedGraphicalTakeoffSettingsApi } from '@hcworkspace/shared/estimatin
 import { CanvasSettings, defaultData } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
-import { Observable, combineLatest, of } from 'rxjs';
+import { Observable, combineLatest } from 'rxjs';
 import { map } from 'rxjs/operators';
 
 @Injectable({ providedIn: 'root' })
@@ -38,7 +39,7 @@ export class SharedAnnotationStateService extends StateService {
   canvasSettings: Signal<CanvasSettings>;
   isMetric$: Observable<boolean>;
   isCurrentDrawingScaleIsometric$: Observable<boolean>;
-  showFlyoutForCurrentRun$ = of(true);
+  showFlyoutForCurrentRun$ = this.takeoffPanelFacade.isTakeoffPanelOpen$.pipe(map((isOpen) => !isOpen));
   currentAdderOrElevationValue$: Observable<number>;
   drawingsListFilterText$ = this.drawingsFacade.drawingsListFilterText$;
   selectDrawing = (drawingId: any) => this.drawingsFacade.selectDrawing(drawingId);
@@ -55,7 +56,8 @@ export class SharedAnnotationStateService extends StateService {
     private sharedGraphicalTakeoffSettingsApi: SharedGraphicalTakeoffSettingsApi,
     private mepAuthenticationFacade: MepAuthenticateFacade,
     private scalesFacade: ScalesFacade,
-    private viewsFacade: ViewsFacade
+    private viewsFacade: ViewsFacade,
+    private takeoffPanelFacade: TakeoffPanelFacade
   ) {
     super();
     this.featureFlagData$ = this.featureFlagsApi.featureFlagData$;
