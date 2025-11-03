@@ -19,7 +19,6 @@ export interface QuantityTakeoffManagerState {
   isElementResetting: boolean; 
   fieldsToProject?: (keyof ConnectFileItem)[];
   isQuantityTakeoffLoading: boolean;
-  addManualElementToItem?: { parentData: QuantityTakeoffItem } | null;
 }
 
 export const initialTakeoffManagerState: QuantityTakeoffManagerState = {
@@ -38,15 +37,10 @@ export const initialTakeoffManagerState: QuantityTakeoffManagerState = {
   isElementResetting: false,
   fieldsToProject: undefined,
   isQuantityTakeoffLoading: false,
-  addManualElementToItem: null,
 };
 
 export const quantityTakeoffManagerReducer = createReducer<QuantityTakeoffManagerState>(
   initialTakeoffManagerState,
-  on(quantityTakeoffManagerAction.addManualElementToItem, (state, { parentData }) => ({
-    ...state,
-    addManualElementToItem: { parentData },
-  })),
   on(quantityTakeoffManagerAction.rowSelected, (state, action) => ({
     ...state,
     selectedRowTakeoffItem: action.value,

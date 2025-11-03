@@ -415,30 +415,6 @@ describe('QuantityTakeoffManagerFacade', () => {
     });
   });
 
-  describe('addManualElementToItem', () => {
-  it('should dispatch addManualElementToItem action with parentData', () => {
-    // Arrange
-    const storeMock = TestBed.inject(MockStore);
-    const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
-    const parentData: QuantityTakeoffItem = {
-      id: 'parent-123',
-      itemDescription: 'YinYin',
-      itemType: QuantityTakeoffItemType.other,
-      origin: OriginType.manual,
-      estimateId: 'est-456',
-    };
-
-    const subject = TestBed.inject(QuantityTakeoffManagerFacade);
-
-    // Act
-    subject.addManualElementToItem(parentData);
-
-    // Assert
-    expect(dispatchSpy).toHaveBeenCalledWith(
-      QuantityTakeoffManagerAction.addManualElementToItem({ parentData })
-    );
-  });
-
   describe('isQuantityTakeoffLoading', () => {
     [true, false].forEach((expectedResult) => {
       it(`should return ${expectedResult} when quantity takeoff is ${expectedResult ? 'loading' : 'not loading'}`, () => {
