@@ -1,6 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MepTileComponent } from './mep-tile.component';
 import { DxButtonModule } from 'devextreme-angular';
+import { AngularSvgIconModule } from 'angular-svg-icon';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
 
 describe('MepTileComponent', () => {
   let component: MepTileComponent;
@@ -8,14 +10,19 @@ describe('MepTileComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [MepTileComponent, DxButtonModule],
+      imports: [
+        MepTileComponent,
+        DxButtonModule,
+        AngularSvgIconModule.forRoot(),
+        HttpClientTestingModule,
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(MepTileComponent);
     component = fixture.componentInstance;
 
     // Set required inputs
-    fixture.componentRef.setInput('icon', 'mona-icon icon-test');
+    fixture.componentRef.setInput('icon', '/assets/images/test-icon.svg');
     fixture.componentRef.setInput('title', 'Test Title');
     fixture.componentRef.setInput('description', 'Test Description');
     fixture.componentRef.setInput('buttonText', 'Test Button');
@@ -27,11 +34,10 @@ describe('MepTileComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should display the icon', () => {
+  it('should display the svg-icon', () => {
     const compiled = fixture.nativeElement as HTMLElement;
-    const iconElement = compiled.querySelector('.mep-tile__icon i');
-    expect(iconElement?.classList.contains('mona-icon')).toBeTruthy();
-    expect(iconElement?.classList.contains('icon-test')).toBeTruthy();
+    const svgIconElement = compiled.querySelector('.mep-tile__icon svg-icon');
+    expect(svgIconElement).toBeTruthy();
   });
 
   it('should display the title', () => {

@@ -1,7 +1,7 @@
 <div class="mep-tile">
   <div class="mep-tile__header">
     <div class="mep-tile__icon">
-      <i [class]="icon()"></i>
+      <svg-icon [src]="icon()"></svg-icon>
     </div>
     <h3 class="mep-tile__title">{{ title() }}</h3>
   </div>
@@ -17,10 +17,10 @@
   </div>
   <div class="mep-tile__footer">
     <dx-button
-      class="mep-tile__button"
       [text]="buttonText()"
       stylingMode="outlined"
       type="default"
+      [elementAttr]="{ class: 'mep-tile__custom-button' }"
       (onClick)="onButtonClick()"
     />
   </div>

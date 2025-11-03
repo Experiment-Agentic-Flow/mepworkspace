@@ -13,7 +13,7 @@ import { MepTileComponent } from '@hcworkspace/shared/user-interface/mep-tile';
   imports: [MepTileComponent],
   template: `
     <mep-tile
-      [icon]="'mona-icon icon-drawings'"
+      [icon]="'/assets/images/menu/icon-drawings.svg'"
       [title]="'Drawings'"
       [description]="'Import and manage your construction drawings with precision and ease.'"
       [buttonText]="'Add drawings'"
@@ -32,7 +32,7 @@ export class MyComponent {
 
 | Property | Type | Required | Description |
 |----------|------|----------|-------------|
-| `icon` | `string` | Yes | Icon class for the tile (e.g., 'mona-icon icon-drawings') |
+| `icon` | `string` | Yes | SVG icon path for the tile (e.g., '/assets/images/icon-drawings.svg') |
 | `title` | `string` | Yes | Title text displayed in the tile |
 | `description` | `string` | Yes | Description text displayed in the tile |
 | `buttonText` | `string` | Yes | Text for the action button |
