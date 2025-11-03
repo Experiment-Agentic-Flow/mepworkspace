@@ -18,7 +18,7 @@ namespace liveCount_e2e.Pages.BatchDrawingVersioning
     private By _byDrawingVersioningSucessSnackBarMessage = By.CssSelector(".snackbar-content");
     private By _byLinkDrawingButton = By.Id("linkDrawingButton");
     private By _byLinkedDrawings = By.Id("linkedDrawings");
-    private By _byNewVersions = By.CssSelector("tr.dx-row.dx-data-row[aria-rowindex='1'] > td[aria-colindex='2'] > div.dx-template-wrapper");
+    private By _byNewVersions = By.CssSelector("#versionDrawingsContainer .dx-datagrid-rowsview tr.dx-data-row td.read-only-cell[aria-colindex='2']");
     private By _byUnlinkDrawingButton = By.Id("unlinkDrawingButton");
     private By _byVersionDrawingsContinueButton = By.Id("version-drawings-continue");
 
