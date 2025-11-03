@@ -3,7 +3,7 @@ import { ProjectStatus } from '@hcworkspace/shared/platform/projects/model';
 import { reducer } from './projects.reducer';
 
 describe('Projects Reducer', () => {
-  describe('CreateProjectFromJobCreationSuccess ', () => {
+  describe('CreateProjectForJobSuccess ', () => {
     it('Should add the project to an empty list if projects in state is undefined, set the selectedProjectId and set ProjectStatus to CreateProjectSuccess', () => {
       const initialState = {
         projects: undefined,
@@ -11,7 +11,7 @@ describe('Projects Reducer', () => {
       };
 
       // Act
-      const action = LivecountProjectsActions.createProjectFromJobCreationSuccess(<any>{
+      const action = LivecountProjectsActions.createProjectForJobSuccess(<any>{
         name: 'project2',
         id: 'project2',
       });
@@ -29,7 +29,7 @@ describe('Projects Reducer', () => {
       };
 
       // Act
-      const action = LivecountProjectsActions.createProjectFromJobCreationSuccess(<any>{
+      const action = LivecountProjectsActions.createProjectForJobSuccess(<any>{
         name: 'project2',
         id: 'project2',
       });

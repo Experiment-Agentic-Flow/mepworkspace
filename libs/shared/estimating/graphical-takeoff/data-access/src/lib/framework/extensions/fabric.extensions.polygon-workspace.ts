@@ -19,7 +19,7 @@ export class FabricExtensionsPolygonWorkspace {
         options || (options = {});
         this.callSuper('initialize', points, options);
         this.set('label', options.label || '');
-        this.set('fontSize', options.fontSize || 10);
+        this.set('fontSize', 20);
         this.set('fontFamily', options.fontFamily || 'Helvetica');
         this.set('fontWeight', options.fontWeight || 'normal');
         this.set('type', AnnotationType.polygonWorkspace);
