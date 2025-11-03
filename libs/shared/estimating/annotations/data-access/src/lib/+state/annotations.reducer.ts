@@ -259,15 +259,17 @@ export function annotationsReducer(
       // effects where saves for pending annotations are only applied locally until it's committed).
 
       const pendingAnnotationGroupsById = { ...state.pendingAnnotationGroupsById };
-      let annotationGroupsBeingSaved: AnnotationGroup[] = [];
+
+      const groupsBeingSavedMap = new Map(state.annotationGroupsBeingSaved.map((g) => [g.id, g]));
+
       action.groups.forEach((group) => {
         delete pendingAnnotationGroupsById[group.id];
-        annotationGroupsBeingSaved.push(group);
+        groupsBeingSavedMap.set(group.id, group); // Overwrites duplicates
       });
 
       state = {
         ...state,
-        annotationGroupsBeingSaved: [...state.annotationGroupsBeingSaved, ...annotationGroupsBeingSaved],
+        annotationGroupsBeingSaved: Array.from(groupsBeingSavedMap.values()),
         pendingAnnotationGroupsById,
       };
       break;
