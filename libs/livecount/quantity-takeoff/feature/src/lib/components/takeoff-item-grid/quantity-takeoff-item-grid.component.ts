@@ -824,6 +824,18 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         this.endCustomLoading();
       });
 
+    // Handle takeoff item deletion failure
+    this.quantityTakeoffManagerFacade.isTakeoffItemDeleted$
+      .pipe(
+        takeUntil(this.unsubscribe$),
+        filter((deleted) => deleted === false)
+      )
+      .subscribe(() => {
+        this.toastService.error(this.translocoService.translate('quantityTakeoffFeature.deleteTakeoff.deleteFailed'));
+        this.endCustomLoading();
+        this.quantityTakeoffManagerFacade.resetQuantityTakeoffIdsAndIsTakeoffItemDeleted();
+      });
+
     this.mepGridViewsApiService.isApplicationSettingsGroupExists$
       .pipe(
         filter((exists) => exists !== undefined),
