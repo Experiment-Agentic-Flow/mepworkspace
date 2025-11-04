@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { forwardRef, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AbstractControl, FormsModule, NG_VALUE_ACCESSOR, ReactiveFormsModule } from '@angular/forms';
@@ -14,7 +13,7 @@ import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextr
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { NgSelectComponent } from '@ng-select/ng-select';
-import { TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { DxiToolbarItemComponent } from 'devextreme-angular/ui/nested';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
@@ -51,6 +50,7 @@ describe('ManageJobComponent', () => {
 
     livecountJobsFacade = MockService(LivecountJobsFacade, {
       manageJobWithNewProject: () => {},
+      updateJobWithNewProject: () => {},
     });
     spyOnAllFunctions(livecountJobsFacade);
 
@@ -65,7 +65,7 @@ describe('ManageJobComponent', () => {
     });
 
     authenticateApi = MockService(AuthenticateApi, {
-      userName$: of('userName'),
+      userName$: of('testUserName'),
     });
 
     industriesApi = {
@@ -91,11 +91,11 @@ describe('ManageJobComponent', () => {
         }),
         FormsModule,
         ReactiveFormsModule.withConfig({ warnOnNgModelWithFormControl: 'never' }),
+        NgSelectComponent,
       ],
       declarations: [
         ManageJobComponent,
         MockDirective(SpinnerDirective),
-        MockComponent(NgSelectComponent),
         MockComponent(SelectProjectComponent),
         MockComponent(DxiToolbarItemComponent),
       ],
@@ -217,52 +217,22 @@ describe('ManageJobComponent', () => {
         isTrimbleConnectProjectsFeatureEnabled: true,
         projectId: NO_PROJECT,
         isOnAllJobsPage: false,
-        expectedStatus: true,
+        expectedShowDropdown: true,
       },
       {
-        isTrimbleConnectProjectsFeatureEnabled: true,
+        isTrimbleConnectProjectsFeatureEnabled: false,
         projectId: 'testProjectId',
         isOnAllJobsPage: true,
-        expectedStatus: true,
+        expectedShowDropdown: false,
       },
       {
         isTrimbleConnectProjectsFeatureEnabled: true,
         projectId: NO_PROJECT,
         isOnAllJobsPage: true,
-        expectedStatus: true,
-      },
-      {
-        isTrimbleConnectProjectsFeatureEnabled: true,
-        projectId: 'testProjectId',
-        isOnAllJobsPage: false,
-        expectedStatus: false,
-      },
-      {
-        isTrimbleConnectProjectsFeatureEnabled: false,
-        projectId: NO_PROJECT,
-        isOnAllJobsPage: false,
-        expectedStatus: false,
-      },
-      {
-        isTrimbleConnectProjectsFeatureEnabled: false,
-        projectId: 'testProjectId',
-        isOnAllJobsPage: true,
-        expectedStatus: false,
-      },
-      {
-        isTrimbleConnectProjectsFeatureEnabled: false,
-        projectId: NO_PROJECT,
-        isOnAllJobsPage: true,
-        expectedStatus: false,
-      },
-      {
-        isTrimbleConnectProjectsFeatureEnabled: false,
-        projectId: 'testProjectId',
-        isOnAllJobsPage: false,
-        expectedStatus: false,
+        expectedShowDropdown: true,
       },
     ].forEach((testData) => {
-      it('should set isNoProjectSelected status correctly', () => {
+      it('should set project dropdown visibility correctly, depending on the feature flag', () => {
         const component = createComponent();
         stateService.hasProjectsFeatureOnLC$ = of(testData.isTrimbleConnectProjectsFeatureEnabled);
         component.isOnAllJobsPage = testData.isOnAllJobsPage;
@@ -270,7 +240,7 @@ describe('ManageJobComponent', () => {
 
         component.ngOnInit();
 
-        expect(component.isNoProjectSelected).toEqual(testData.expectedStatus);
+        expect(component.isTrimbleConnectProjectsFeatureEnabled).toEqual(testData.expectedShowDropdown);
       });
     });
 
@@ -316,11 +286,14 @@ describe('ManageJobComponent', () => {
   });
 
   describe('onShowing', () => {
-    it('should set default values and selected project as create new project on no project id', () => {
+    let translocoServiceMock: TranslocoService;
+
+    beforeEach(() => {
+      translocoServiceMock = TestBed.inject(TranslocoService);
+    });
+
+    it('should set default values', () => {
       const component = createComponent();
-      component.projectId = NO_PROJECT;
-      component.isNoProjectSelected = true;
-      component.availableIndustries = [{ name: 'test', type: Industry.Mechanical }];
       component.isNewJob = true;
 
       const _localStorage = Object.getPrototypeOf(localStorage);
@@ -328,25 +301,8 @@ describe('ManageJobComponent', () => {
 
       component.onShowing();
 
-      expect(component.selectedProjectId).toEqual(NO_PROJECT);
-      expect(component.selectedProject).toEqual(component.createNewProjectOption);
       expect(component.jobForm.controls.measurementSystem.value).toEqual(MeasurementSystem.UsScale);
-    });
-
-    it('should set the selected project from the projects list when project id is different from NO_PROJECT', () => {
-      stateService.allUserProjects$ = of([
-        { id: 'project-id', name: 'project-name' },
-        { id: 'another-project-id', name: 'another-project-name' },
-      ] as ProjectResponse[]);
-      const component = createComponent();
-      component.projectId = 'project-id';
-      component.isNewJob = true;
-
-      component.onShowing();
-
-      expect(component.selectedProjectId).toEqual('project-id');
-      expect(component.selectedProject).toEqual({ id: 'project-id', name: 'project-name' } as ProjectResponse);
-      expect(component.jobForm.controls.measurementSystem.value).toEqual(MeasurementSystem.UsScale);
+      expect(component.currentIndustry).toEqual({ name: 'test', type: Industry.Mechanical });
     });
 
     it('should pre populate the values of selected estimate when edit icon is clicked', () => {
@@ -365,6 +321,7 @@ describe('ManageJobComponent', () => {
       expect(component.jobForm.controls.name.value).toEqual('test');
       expect(component.selectedStatusId).toEqual('InProgress');
       expect(component.jobForm.controls.measurementSystem.value).toEqual(MeasurementSystem.UsScale);
+      expect(component.selectedProjectId).toEqual('test');
     });
 
     it('should change the value of selected estimate status as "None" if the pre populated value of status is unknown', () => {
@@ -382,6 +339,250 @@ describe('ManageJobComponent', () => {
 
       expect(component.selectedStatusId).toEqual(EstimationStatusTypes.None);
     });
+
+    it('should initialize industry for a non-new job', () => {
+      const component = createComponent();
+      component.isNewJob = false;
+      component.selectedEstimate = {
+        name: 'test',
+        measurementSystem: MeasurementSystem.UsScale,
+        projectId: 'test',
+        industry: Industry.Electrical,
+        status: 'InProgress',
+      } as Estimate;
+
+      jest.spyOn(translocoServiceMock, 'translate').mockReturnValue('Electrical');
+
+      component.onShowing();
+
+      expect(component.currentIndustry).toEqual({ type: Industry.Electrical, name: 'Electrical' });
+      expect(component.availableIndustries).toEqual([{ type: Industry.Electrical, name: 'Electrical' }]);
+    });
+
+    it('should set measurement system from the selected estimate for a non-new job', () => {
+      const component = createComponent();
+      component.isNewJob = false;
+
+      jest.spyOn(applicationSettingsApi, 'region').mockImplementation(signal('UK'));
+      component.jobForm.controls.measurementSystem.setValue(MeasurementSystem.MetricScale);
+
+      component.selectedEstimate = {
+        name: 'test',
+        measurementSystem: MeasurementSystem.UsScale,
+        projectId: 'test',
+        industry: Industry.Mechanical,
+        status: 'InProgress',
+      } as Estimate;
+
+      component.onShowing();
+
+      expect(component.jobForm.controls.measurementSystem.value).toEqual(MeasurementSystem.UsScale);
+    });
+
+    describe('when isTrimbleConnectProjectsFeatureEnabled is true', () => {
+      beforeEach(() => {
+        stateService.allUserProjects$ = of([
+          { id: 'project-id', name: 'project-name' },
+          { id: 'another-project-id', name: 'another-project-name' },
+        ] as ProjectResponse[]);
+      });
+
+      describe('isTrimbleConnectProjectsFeatureEnabled property', () => {
+        let component: ManageJobComponent;
+
+        beforeEach(() => {
+          component = createComponent();
+        });
+
+        it('should hide dropdown when feature is not enabled', () => {
+          stateService.hasProjectsFeatureOnLC$ = of(false);
+
+          component.ngOnInit();
+
+          expect(component.isTrimbleConnectProjectsFeatureEnabled).toBe(false);
+        });
+
+        it('should show dropdown when feature is enabled', () => {
+          stateService.hasProjectsFeatureOnLC$ = of(true);
+
+          component.ngOnInit();
+
+          expect(component.isTrimbleConnectProjectsFeatureEnabled).toBe(true);
+        });
+      });
+
+      it('should initialize project from user projects list when project exists in user projects', () => {
+        const component = createComponent();
+        stateService.hasProjectsFeatureOnLC$ = of(true);
+        component.isNewJob = false;
+        component.selectedEstimate = {
+          name: 'test',
+          projectId: 'project-id',
+          industry: Industry.Mechanical,
+          measurementSystem: MeasurementSystem.UsScale,
+          status: 'InProgress',
+        } as Estimate;
+
+        component.ngOnInit();
+        component.onShowing();
+
+        expect(component.selectedProjectId).toEqual('project-id');
+        expect(component.selectedProject).toEqual({ id: 'project-id', name: 'project-name' } as ProjectResponse);
+      });
+
+      it('should show "not invited to project" message when project is not in user projects', () => {
+        const component = createComponent();
+        stateService.hasProjectsFeatureOnLC$ = of(true);
+        component.isNewJob = false;
+        component.selectedEstimate = {
+          name: 'test',
+          projectId: 'unknown-project-id',
+          industry: Industry.Mechanical,
+          measurementSystem: MeasurementSystem.UsScale,
+          status: 'InProgress',
+        } as Estimate;
+
+        jest.spyOn(translocoServiceMock, 'translate').mockReturnValue('Not invited to project');
+
+        component.ngOnInit();
+        component.onShowing();
+
+        expect(component.selectedProjectId).toEqual('unknown-project-id');
+        expect(component.selectedProject).toEqual({
+          id: 'unknown-project-id',
+          name: 'Not invited to project',
+        } as ProjectResponse);
+      });
+
+      it('should set project as create new project option when projectId is NO_PROJECT', () => {
+        const component = createComponent();
+        stateService.hasProjectsFeatureOnLC$ = of(true);
+        component.isNewJob = false;
+        component.selectedEstimate = {
+          name: 'test',
+          projectId: NO_PROJECT,
+          industry: Industry.Mechanical,
+          measurementSystem: MeasurementSystem.UsScale,
+          status: 'InProgress',
+        } as Estimate;
+
+        component.ngOnInit();
+        component.onShowing();
+        expect(component.selectedProjectId).toEqual(NO_PROJECT);
+        expect(component.selectedProject).toEqual(component.createNewProjectOption);
+      });
+
+      it('should set the project to undefined when project dropdown is not shown', () => {
+        const component = createComponent();
+        stateService.hasProjectsFeatureOnLC$ = of(false);
+        component.isNewJob = false;
+        component.selectedEstimate = {
+          name: 'test',
+          projectId: 'project-id',
+          industry: Industry.Mechanical,
+          measurementSystem: MeasurementSystem.UsScale,
+          status: 'InProgress',
+        } as Estimate;
+
+        component.ngOnInit();
+        component.onShowing();
+
+        expect(component.selectedProjectId).toEqual('project-id');
+        expect(component.selectedProject).toBeUndefined();
+      });
+
+      it('should set project to null when selectedProjectId is null', () => {
+        const component = createComponent();
+
+        stateService.hasProjectsFeatureOnLC$ = of(true);
+        component.isNewJob = false;
+        component.selectedEstimate = {
+          name: 'test',
+          projectId: null,
+          industry: Industry.Mechanical,
+          measurementSystem: MeasurementSystem.UsScale,
+          status: 'InProgress',
+        } as Estimate;
+
+        component.ngOnInit();
+        component.onShowing();
+
+        expect(component.selectedProjectId).toBeNull();
+        expect(component.selectedProject).toBeNull();
+      });
+
+      it('should set selectedProject to createNewProjectOption when creating a new job with no project selected', () => {
+        const component = createComponent();
+        stateService.hasProjectsFeatureOnLC$ = of(true);
+        component.isNewJob = true;
+        component.projectId = NO_PROJECT;
+        component.isOnAllJobsPage = false;
+
+        component.ngOnInit();
+        component.onShowing();
+
+        expect(component.selectedProject).toEqual(component.createNewProjectOption);
+      });
+
+      it('should set selectedProject to createNewProjectOption when creating a new job on all jobs page', () => {
+        const component = createComponent();
+        stateService.hasProjectsFeatureOnLC$ = of(true);
+        component.isNewJob = true;
+        component.projectId = 'some-project-id';
+        component.isOnAllJobsPage = true;
+
+        component.ngOnInit();
+        component.onShowing();
+
+        expect(component.selectedProject).toEqual(component.createNewProjectOption);
+      });
+
+      it('should set selectedProject from projects list when creating a new job with an existing project', () => {
+        const component = createComponent();
+        stateService.hasProjectsFeatureOnLC$ = of(true);
+        component.isNewJob = true;
+        component.projectId = 'project-id';
+        component.isOnAllJobsPage = false;
+
+        component.ngOnInit();
+        component.onShowing();
+
+        expect(component.selectedProjectId).toEqual('project-id');
+        expect(component.selectedProject).toEqual({ id: 'project-id', name: 'project-name' } as ProjectResponse);
+      });
+    });
+
+    it('should reset form to default values when switching from edit to create mode', () => {
+      const component = createComponent();
+      stateService.hasProjectsFeatureOnLC$ = of(true);
+      component.ngOnInit();
+
+      component.isNewJob = false;
+      component.selectedEstimate = {
+        name: 'Existing Job Name',
+        measurementSystem: MeasurementSystem.MetricScale,
+        projectId: 'existing-project-id',
+        industry: Industry.Electrical,
+        status: 'InProgress',
+      } as Estimate;
+      
+      component.onShowing();
+      
+      expect(component.jobForm.controls.name.value).toEqual('Existing Job Name');
+      expect(component.jobForm.controls.measurementSystem.value).toEqual(MeasurementSystem.MetricScale);
+
+      // Switch to create mode
+      component.isNewJob = true;
+      component.projectId = 'project-id';
+      component.isOnAllJobsPage = false;
+      
+      component.onShowing();
+
+      expect(component.jobForm.controls.name.value).toEqual('');
+      expect(component.jobForm.controls.measurementSystem.value).toEqual(MeasurementSystem.UsScale);
+      expect(component.selectedProjectId).toEqual('project-id');
+      expect(component.isSubmitted).toBe(false);
+    });
   });
 
   describe('onSubmit', () => {
@@ -394,34 +595,139 @@ describe('ManageJobComponent', () => {
       expect(component.isSubmitted).toBe(true);
     });
 
-    it('should call createEstimate on state service', () => {
+    it('should not proceed when form is invalid', () => {
+      const component = createComponent();
+      component.jobForm.controls.name.setValue('');
+      jest.spyOn(component.close, 'emit');
+      jest.spyOn(stateService, 'createEstimate');
+      jest.spyOn(estimatesApi, 'updateSelectedEstimate');
+
+      component.onSubmit();
+
+      expect(component.isSubmitted).toBe(true);
+      expect(component.close.emit).not.toHaveBeenCalled();
+      expect(stateService.createEstimate).not.toHaveBeenCalled();
+      expect(estimatesApi.updateSelectedEstimate).not.toHaveBeenCalled();
+    });
+
+    it('should trim job name', () => {
+      const component = createComponent();
+      component.jobForm.controls.name.setValue('  test with spaces  ');
+      component.jobForm.controls.measurementSystem.setValue(MeasurementSystem.UsScale);
+      component.currentIndustry = { name: 'test', type: Industry.Mechanical };
+      component.isNewJob = true;
+      component.user = 'testUserName';
+
+      component.onSubmit();
+
+      expect(stateService.createEstimate).toHaveBeenCalledWith(
+        expect.objectContaining({
+          name: 'test with spaces',
+        })
+      );
+    });
+
+    it('should set selected status', () => {
+      const component = createComponent();
+      jest.spyOn(component.close, 'emit').mockImplementation(() => {});
+      component.currentIndustry = { name: 'test', type: Industry.Mechanical };
+      component.isNewJob = true;
+      component.user = 'testUserName';
+
+      component.jobForm.controls.name.setValue('test');
+      component.jobForm.controls.measurementSystem.setValue(MeasurementSystem.UsScale);
+      component.selectedStatusId = 'InProgress';
+      component.onSubmit();
+
+      expect(component.close.emit).toHaveBeenCalledWith(true);
+      expect(stateService.createEstimate).toHaveBeenCalledWith(
+        expect.objectContaining({
+          status: 'InProgress',
+        })
+      );
+    });
+
+    it('should store selected industry when job is submitted with TC projects enabled and no project selected', () => {
       const component = createComponent();
       component.jobForm.controls.name.setValue('test');
       component.jobForm.controls.measurementSystem.setValue(MeasurementSystem.UsScale);
       component.currentIndustry = { name: 'test', type: Industry.Mechanical };
-      component.isNoProjectSelected = true;
+      stateService.hasProjectsFeatureOnLC$ = of(true);
+      component.projectId = NO_PROJECT;
+      component.isOnAllJobsPage = true;
       component.isNewJob = true;
       component.user = 'testUserName';
 
-      const expectedEstimate = {
-        name: 'test',
-        measurementSystem: MeasurementSystem.UsScale,
-        projectId: undefined,
-        industry: Industry.Mechanical,
-        version: 2,
-        status: 'None',
-        estimatorName: 'testUserName',
-      } as Estimate;
+      component.ngOnInit();
+
+      const _localStorage = Object.getPrototypeOf(localStorage);
+      jest.spyOn(_localStorage, 'setItem');
+
+      component.onSubmit();
+
+      expect(_localStorage.setItem).toHaveBeenCalledWith(
+        'lastIndustrySelected',
+        JSON.stringify(component.currentIndustry)
+      );
+    });
+
+    it('should call createEstimate on state service', () => {
+      const component = createComponent();
+
+      component.jobForm.controls.name.setValue('test');
+      component.jobForm.controls.measurementSystem.setValue(MeasurementSystem.UsScale);
+      component.currentIndustry = { name: 'test', type: Industry.Mechanical };
+      component.isNewJob = true;
+
+      stateService.hasProjectsFeatureOnLC$ = of(true);
+
+      const existingProjectId = 'existing-project-id';
+      component.projectId = existingProjectId;
+      component.ngOnInit();
+      expect(component.user).toEqual('testUserName');
+
+      component.selectedProjectId = existingProjectId;
+      component.selectedProject = { id: existingProjectId, name: 'Existing Project' } as ProjectResponse;
+      component.selectedStatusId = 'None';
+
+      jest.clearAllMocks();
 
       component.onSubmit();
 
       expect(stateService.createEstimate).toHaveBeenCalledTimes(1);
-      expect(stateService.createEstimate).toHaveBeenCalledWith(expectedEstimate);
+      expect(stateService.createEstimate).toHaveBeenCalledWith(
+        expect.objectContaining({
+          name: 'test',
+          measurementSystem: MeasurementSystem.UsScale,
+          projectId: existingProjectId,
+          industry: Industry.Mechanical,
+          version: 2,
+          status: 'None',
+          estimatorName: 'testUserName',
+        })
+      );
+    });
+
+    it('should set specific projectId when creating new job in an existing project', () => {
+      const component = createComponent();
+      component.jobForm.controls.name.setValue('test');
+      component.jobForm.controls.measurementSystem.setValue(MeasurementSystem.UsScale);
+      component.currentIndustry = { name: 'test', type: Industry.Mechanical };
+      component.selectedProjectId = 'existing-project-id';
+      component.isNewJob = true;
+      component.user = 'testUserName';
+
+      component.onSubmit();
+
+      expect(stateService.createEstimate).toHaveBeenCalledWith(
+        expect.objectContaining({
+          projectId: 'existing-project-id',
+        })
+      );
     });
 
     it('should call updateSelectedEstimate when editing', () => {
       const component = createComponent();
-      const estimate: Estimate = { id: '123', name: 'Updated Estimate' } as Estimate;
       component.jobForm.controls.name.setValue('test');
       component.jobForm.controls.measurementSystem.setValue(MeasurementSystem.UsScale);
       component.currentIndustry = { name: 'test', type: Industry.Mechanical };
@@ -439,39 +745,67 @@ describe('ManageJobComponent', () => {
       expect(estimatesApi.updateSelectedEstimate).toHaveBeenCalledWith(component.selectedEstimate);
     });
 
-    it('should emit close event', () => {
+    it('should call mapFormFieldsToSelectedEstimate when editing', () => {
       const component = createComponent();
-      jest.spyOn(component.close, 'emit').mockImplementation(() => {});
-      component.currentIndustry = { name: 'test', type: Industry.Mechanical };
-
-      component.jobForm.controls.name.setValue('test');
-      component.jobForm.controls.measurementSystem.setValue(MeasurementSystem.UsScale);
+      component.jobForm.controls.name.setValue('updated name');
+      component.jobForm.controls.measurementSystem.setValue(MeasurementSystem.MetricScale);
+      component.currentIndustry = { name: 'test', type: Industry.Electrical };
+      component.selectedProjectId = 'updated-project-id';
+      component.selectedStatusId = 'InProgress';
+      component.isNewJob = false;
+      component.selectedEstimate = {
+        id: '123',
+        name: 'original name',
+        measurementSystem: MeasurementSystem.UsScale,
+        projectId: 'original-project-id',
+        industry: Industry.Mechanical,
+        status: 'None',
+      } as Estimate;
 
       component.onSubmit();
 
-      expect(component.close.emit).toHaveBeenCalledWith(true);
+      expect(component.selectedEstimate).toEqual({
+        id: '123',
+        name: 'updated name',
+        measurementSystem: MeasurementSystem.MetricScale,
+        projectId: 'updated-project-id',
+        industry: Industry.Electrical,
+        version: 2,
+        status: 'InProgress',
+      } as Estimate);
     });
 
-    it('should reset job form', () => {
+    it('should call updateJobWithNewProject when editing and creating new project', () => {
       const component = createComponent();
-      jest.spyOn(component.close, 'emit').mockImplementation(() => {});
-      component.currentIndustry = { name: 'test', type: Industry.Mechanical };
-
+      component.isNewJob = false;
+      component.selectedEstimate = {
+        id: 'existing-estimate-id',
+        name: 'test',
+        measurementSystem: MeasurementSystem.UsScale,
+        projectId: 'original-project-id',
+      } as Estimate;
       component.jobForm.controls.name.setValue('test');
       component.jobForm.controls.measurementSystem.setValue(MeasurementSystem.UsScale);
+      component.currentIndustry = { name: 'test', type: Industry.Mechanical };
+      component.selectedProject = component.createNewProjectOption;
+      // Set a different selectedProjectId to ensure it doesn't overwrite NO_PROJECT
+      component.selectedProjectId = 'should-not-be-used';
+      component.user = 'testUserName';
+
+      jest.spyOn(livecountJobsFacade, 'updateJobWithNewProject');
 
       component.onSubmit();
 
-      expect(component.close.emit).toHaveBeenCalledWith(true);
-    });
-
-    it('should not submit twice', () => {
-      const component = createComponent();
-      component.isSubmitted = true;
-
-      component.onSubmit();
-
-      expect(component.isSubmitted).toBe(true);
+      expect(livecountJobsFacade.updateJobWithNewProject).toHaveBeenCalledWith(
+        expect.objectContaining({
+          id: 'existing-estimate-id',
+          name: 'test',
+          projectId: NO_PROJECT,
+        })
+      );
+      // Verify that selectedProjectId didn't overwrite the NO_PROJECT value (tests includeProjectId=false branch)
+      expect(component.selectedEstimate.projectId).toEqual(NO_PROJECT);
+      expect(component.selectedEstimate.projectId).not.toEqual('should-not-be-used');
     });
 
     it('should manage job creation after creating a new project', () => {
@@ -496,18 +830,47 @@ describe('ManageJobComponent', () => {
 
       expect(livecountJobsFacade.manageJobWithNewProject).toHaveBeenCalledExactlyOnceWith(estimate);
     });
-    it('should set selected status ', () => {
-      const component = createComponent();
-      jest.spyOn(component.close, 'emit').mockImplementation(() => {});
-      component.currentIndustry = { name: 'test', type: Industry.Mechanical };
 
+    it('should emit close event and return early when creating a new project', () => {
+      const component = createComponent();
+      component.isNewJob = true;
       component.jobForm.controls.name.setValue('test');
       component.jobForm.controls.measurementSystem.setValue(MeasurementSystem.UsScale);
-      component.selectedStatusId = 'InProgress';
+      component.currentIndustry = { name: 'test', type: Industry.Mechanical };
+      component.selectedProject = component.createNewProjectOption;
+      component.user = 'testUserName';
+
+      jest.spyOn(component.close, 'emit');
+      jest.spyOn(estimatesApi, 'updateSelectedEstimate');
+      jest.spyOn(stateService, 'createEstimate');
+
       component.onSubmit();
-      let createdJob = component.jobForm.value as Estimate;
+
       expect(component.close.emit).toHaveBeenCalledWith(true);
-      expect(createdJob.status).toEqual('InProgress');
+      expect(estimatesApi.updateSelectedEstimate).not.toHaveBeenCalled();
+      expect(stateService.createEstimate).not.toHaveBeenCalled();
+    });
+
+    it('should emit close event and return early when editing', () => {
+      const component = createComponent();
+      component.isNewJob = false;
+      component.jobForm.controls.name.setValue('test');
+      component.jobForm.controls.measurementSystem.setValue(MeasurementSystem.UsScale);
+      component.currentIndustry = { name: 'test', type: Industry.Mechanical };
+      component.selectedEstimate = {
+        id: '123',
+        name: 'original name',
+      } as Estimate;
+
+      jest.spyOn(component.close, 'emit');
+      jest.spyOn(estimatesApi, 'updateSelectedEstimate');
+      jest.spyOn(stateService, 'createEstimate');
+
+      component.onSubmit();
+
+      expect(component.close.emit).toHaveBeenCalledWith(true);
+      expect(estimatesApi.updateSelectedEstimate).toHaveBeenCalled();
+      expect(stateService.createEstimate).not.toHaveBeenCalled();
     });
   });
 
@@ -552,7 +915,7 @@ describe('ManageJobComponent', () => {
       expect(component.selectedProject).toEqual({
         name: 'createNewProject',
         isCreateNewProjectOption: true,
-      } as any);
+      });
       expect(component.selectedProjectId).toBeUndefined();
       expect(estimateNameControlErrorsSpy).not.toHaveBeenCalled();
     });
@@ -570,7 +933,7 @@ describe('ManageJobComponent', () => {
       expect(component.selectedProject).toEqual({
         id: 'test',
         isCreateNewProjectOption: true,
-      } as any);
+      });
       expect(component.selectedProjectId).toBeUndefined();
       expect(estimateNameControlErrorsSpy).toHaveBeenCalledWith({ invalidCharactersInName: true });
     });
@@ -729,18 +1092,138 @@ describe('ManageJobComponent', () => {
   describe('mapFormFieldsToSelectedEstimate', () => {
     it('should map form field values to selected estimate when user clicked save button in edit popup', () => {
       const component = createComponent();
+      component.isNewJob = false;
+      component.selectedEstimate = {
+        id: 'existing-id',
+        name: 'original name',
+        measurementSystem: MeasurementSystem.MetricScale,
+        projectId: 'original-project-id',
+        industry: Industry.Electrical,
+        status: 'None',
+      } as Estimate;
+
       component.jobForm.controls.name.setValue('test');
       component.jobForm.controls.measurementSystem.setValue(MeasurementSystem.UsScale);
       component.currentIndustry = { name: 'test', type: Industry.Mechanical };
       component.selectedStatusId = 'InProgress';
+      component.selectedProjectId = 'test-project-id';
 
-      component.mapFormFieldsToSelectedEstimate();
+      component.onSubmit();
 
       expect(component.selectedEstimate.name).toEqual('test');
       expect(component.selectedEstimate.measurementSystem).toEqual(MeasurementSystem.UsScale);
       expect(component.selectedEstimate.industry).toEqual(Industry.Mechanical);
       expect(component.selectedEstimate.status).toEqual('InProgress');
       expect(component.selectedEstimate.version).toEqual(2);
+      expect(component.selectedEstimate.projectId).toEqual('test-project-id');
+    });
+
+    it('should set projectId to NO_PROJECT when selectedProject is createNewProjectOption', () => {
+      const component = createComponent();
+      component.isNewJob = false;
+      component.selectedEstimate = {
+        id: 'existing-id',
+        name: 'original name',
+        measurementSystem: MeasurementSystem.MetricScale,
+        projectId: 'original-project-id',
+        industry: Industry.Electrical,
+        status: 'None',
+      } as Estimate;
+
+      component.jobForm.controls.name.setValue('test');
+      component.jobForm.controls.measurementSystem.setValue(MeasurementSystem.UsScale);
+      component.currentIndustry = { name: 'test', type: Industry.Mechanical };
+      component.selectedStatusId = 'InProgress';
+      component.selectedProjectId = 'test-project-id';
+      component.selectedProject = component.createNewProjectOption;
+
+      component.onSubmit();
+
+      expect(component.selectedEstimate.projectId).toEqual(NO_PROJECT);
+    });
+
+    it('should not overwrite projectId when includeProjectId parameter is false (when creating new project)', () => {
+      const component = createComponent();
+      component.isNewJob = false;
+      component.selectedEstimate = {
+        id: 'existing-id',
+        name: 'original name',
+        measurementSystem: MeasurementSystem.MetricScale,
+        projectId: 'original-project-id',
+        industry: Industry.Electrical,
+        status: 'None',
+      } as Estimate;
+
+      component.jobForm.controls.name.setValue('test');
+      component.jobForm.controls.measurementSystem.setValue(MeasurementSystem.UsScale);
+      component.currentIndustry = { name: 'test', type: Industry.Mechanical };
+      component.selectedStatusId = 'InProgress';
+      component.selectedProjectId = 'different-project-id';
+      // Set to createNewProjectOption - this triggers isCreatingNewProject=true, which means includeProjectId=false
+      component.selectedProject = component.createNewProjectOption;
+
+      component.onSubmit();
+
+      // When includeProjectId is false (because isCreatingNewProject=true),
+      // projectId should be set to NO_PROJECT and NOT overwritten by selectedProjectId
+      expect(component.selectedEstimate.name).toEqual('test');
+      expect(component.selectedEstimate.industry).toEqual(Industry.Mechanical);
+      expect(component.selectedEstimate.measurementSystem).toEqual(MeasurementSystem.UsScale);
+      expect(component.selectedEstimate.projectId).toEqual(NO_PROJECT);
+      expect(component.selectedEstimate.projectId).not.toEqual('different-project-id');
+    });
+
+    it('should set projectId when includeProjectId is true and selectedProject is not createNewProjectOption', () => {
+      const component = createComponent();
+      component.isNewJob = false;
+      component.selectedEstimate = {
+        id: 'existing-id',
+        name: 'original name',
+        measurementSystem: MeasurementSystem.MetricScale,
+        projectId: 'original-project-id',
+        industry: Industry.Electrical,
+        status: 'None',
+      } as Estimate;
+
+      component.jobForm.controls.name.setValue('test');
+      component.jobForm.controls.measurementSystem.setValue(MeasurementSystem.UsScale);
+      component.currentIndustry = { name: 'test', type: Industry.Mechanical };
+      component.selectedStatusId = 'InProgress';
+      component.selectedProjectId = 'new-project-id';
+      component.selectedProject = { id: 'new-project-id', name: 'New Project' } as ProjectResponse;
+
+      component.onSubmit();
+
+      expect(component.selectedEstimate.projectId).toEqual('new-project-id');
+      expect(component.selectedEstimate.name).toEqual('test');
+      expect(component.selectedEstimate.measurementSystem).toEqual(MeasurementSystem.UsScale);
+    });
+
+    it('should use default includeProjectId parameter value of true when not specified', () => {
+      const component = createComponent();
+      component.isNewJob = false;
+      component.selectedEstimate = {
+        id: 'existing-id',
+        name: 'original name',
+        measurementSystem: MeasurementSystem.MetricScale,
+        projectId: 'original-project-id',
+        industry: Industry.Electrical,
+        status: 'None',
+      } as Estimate;
+
+      component.jobForm.controls.name.setValue('test');
+      component.jobForm.controls.measurementSystem.setValue(MeasurementSystem.UsScale);
+      component.currentIndustry = { name: 'test', type: Industry.Mechanical };
+      component.selectedStatusId = 'InProgress';
+      component.selectedProjectId = 'new-project-id';
+      component.selectedProject = { id: 'new-project-id', name: 'New Project' } as ProjectResponse;
+
+      // Call the private method without parameters to test default value
+      (component as any).mapFormFieldsToSelectedEstimate();
+
+      expect(component.selectedEstimate.projectId).toEqual('new-project-id');
+      expect(component.selectedEstimate.name).toEqual('test');
+      expect(component.selectedEstimate.industry).toEqual(Industry.Mechanical);
     });
   });
 });

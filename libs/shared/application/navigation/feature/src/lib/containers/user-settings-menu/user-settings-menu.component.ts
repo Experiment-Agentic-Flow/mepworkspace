@@ -11,7 +11,7 @@ import { NAVIGATION_STATE_SERVICE, StateService } from '../../application-servic
   selector: 'mep-user-settings-menu',
   templateUrl: './user-settings-menu.component.html',
   styleUrls: ['./user-settings-menu.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class UserSettingsMenuComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject<void>();
@@ -24,6 +24,7 @@ export class UserSettingsMenuComponent implements OnInit, OnDestroy {
   canSignOut$ = this.stateService.canSignOut$;
   userName$ = this.stateService.userName$;
   companyName$ = this.stateService.companyName$;
+  isTrimbleAssistantIconsVisible = this.navigationFacade.isTrimbleAssistantVisible;
 
   clickedInside = false;
   isUserSettingsPopoverVisible = false;
@@ -45,6 +46,7 @@ export class UserSettingsMenuComponent implements OnInit, OnDestroy {
   }
 
   dialogFns: DialogFnsType = { alert, custom };
+  isTrimbleAssistantPopUpVisible = false;
 
   constructor(
     @Inject(NAVIGATION_STATE_SERVICE) private stateService: StateService,
@@ -73,6 +75,10 @@ export class UserSettingsMenuComponent implements OnInit, OnDestroy {
   togglePopover() {
     this.navigationFacade.setGainsightPopover(false);
     this.navigationFacade.toggleUserSettingsPopover();
+  }
+
+  onClickTrimbleAssistant() {
+    this.isTrimbleAssistantPopUpVisible = !this.isTrimbleAssistantPopUpVisible;
   }
 
   logout() {
@@ -125,6 +131,10 @@ export class UserSettingsMenuComponent implements OnInit, OnDestroy {
 
   iconClick(iconName: string) {
     this.stateService.iconClick(iconName);
+  }
+
+  closeTrimbleAssistantPopUp() {
+    this.isTrimbleAssistantPopUpVisible = false;
   }
 
   ngOnDestroy(): void {

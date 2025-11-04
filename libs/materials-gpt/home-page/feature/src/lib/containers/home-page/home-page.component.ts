@@ -21,7 +21,7 @@ export class HomePageComponent {
   private unsubscribe$ = new Subject<void>();
   private unsubscribeChatUi: () => void = () => {};
   private accessToken: string = '';
-  private documentType: string | undefined = undefined;
+  private documentType: string;
 
   private defaultAgentId = '26b4d671-9151-4a6d-953b-160a379bfb2d';
   private rawUrl = 'https://studio.dev.trimble-ai.com/embedded';
@@ -49,6 +49,15 @@ export class HomePageComponent {
       variant: ChatUiVariants.Minimal,
       environment: 'development',
       hideModelSelection: true,
+      translations: {
+        en: {
+          chat: {
+            input: {
+              placeholder: 'Select Invoices, POs, Quotes, or Catalog to get more accurate results.',
+            },
+          },
+        },
+      },
     };
   }
 
@@ -74,7 +83,7 @@ export class HomePageComponent {
       context: [
         {
           description: 'documentType',
-          value: this.documentType ?? '',
+          value: this.documentType,
         },
       ],
     });

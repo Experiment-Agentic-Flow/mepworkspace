@@ -40,21 +40,20 @@ describe('ConsumeContentListManagementCommandsEffects', () => {
     });
   });
 
-  describe('addList$', () => {
-    it('should dispatch listAdded on addList', () => {
+  describe('listAdded$', () => {
+    it('should dispatch listAddedSuccess on addList', () => {
       const contentList = {
         id: 'listId',
       };
-      actions$ = hot('a', { a: ContentListManagementCommands.addList({
-        categories: ['category1'],
+      actions$ = hot('a', { a: ContentListManagementCommands.listAdded({
         list: <any>contentList,
       })});
 
       const effects = TestBed.inject(ConsumeContentListManagementCommandsEffects);
 
-      expect(effects.addList$).toBeObservable(
+      expect(effects.listAdded$).toBeObservable(
         hot('a', {
-          a: ContentListActions.listAdded({categories: ['category1'], list: <any>contentList }),
+          a: ContentListActions.listAddedSuccess({list: <any>contentList }),
         })
       );
     });

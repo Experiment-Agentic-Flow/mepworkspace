@@ -20,7 +20,7 @@ import { takeoffOrchestratorQuery } from '../+state/takeoff-orchestrator.selecto
 })
 export class TakeoffOrchestratorApiService implements TakeoffOrchestratorApi {
   transactionIdSignal: Signal<string>;
-  isChangeScaleInProgress$ = this.takeoffOrchestratorFacade.isChangeScaleInProgress$;
+  readonly isChangeScaleInProgress = this.takeoffOrchestratorFacade.isChangeScaleInProgress;
 
   constructor(
     @Inject(TAKEOFF_SAGA_HUB_HOST_URI_BASE) private takeoffSagaHub,

@@ -3,4 +3,5 @@ export enum DocumentType {
   PurchaseOrder = 'PurchaseOrder',
   Quote = 'Quote',
   Catalog = 'Catalog',
+  AllData = 'AllData',
 }

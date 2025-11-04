@@ -20,11 +20,11 @@ export class ConsumeContentListManagementCommandsEffects {
     );
   });
 
-  addList$ = createEffect(() => {
+  listAdded$ = createEffect(() => {
     return this.actions$.pipe(
-      ofType(ContentListManagementCommands.addList),
+      ofType(ContentListManagementCommands.listAdded),
       map((action) => {
-        return ContentListActions.listAdded({categories: action.categories, list: action.list});
+        return ContentListActions.listAddedSuccess({list: action.list});
       })
     );
   });
