@@ -19,6 +19,7 @@ import { TopNavigationComponent } from './containers/top-navigation/top-navigati
 import { UserSettingsMenuComponent } from './containers/user-settings-menu/user-settings-menu.component';
 
 import { SvgCustomLoader } from '@hcworkspace/shared/utilities/svg-loader';
+import { AiAssistantComponent } from './components/ai-assistant/ai-assistant.component';
 
 @NgModule({
   imports: [
@@ -38,6 +39,7 @@ import { SvgCustomLoader } from '@hcworkspace/shared/utilities/svg-loader';
     SharedLegacyUiModule,
     SharedUserInterfaceXngBreadcrumbModule,
     SharedUserInterfaceMepSpinnerModule,
+    AiAssistantComponent
   ],
   declarations: [
     LayoutComponent,

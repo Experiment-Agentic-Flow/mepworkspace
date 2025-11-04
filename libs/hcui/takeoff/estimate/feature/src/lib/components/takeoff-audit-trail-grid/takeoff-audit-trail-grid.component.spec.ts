@@ -21,7 +21,11 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
-import { MEPGridComponent, MEPTemplateDirective } from '@hcworkspace/shared/user-interface/mep-grid';
+import {
+  MEPGridComponent,
+  MepGridContextMenu,
+  MEPTemplateDirective,
+} from '@hcworkspace/shared/user-interface/mep-grid';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { EstimateTakeoffFacade, SelectedItemsSignalService } from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
@@ -36,7 +40,10 @@ import { featureScopeName } from '../../transloco.scope';
 import { UnableToEditAssemblyPopup } from '../unable-to-edit-assembly-pop-up/unable-to-edit-assembly-pop-up.component';
 import { TakeoffAuditTrailGridColumnDefinition } from './configuration/takeoff-audit-trail-grid-column-definition';
 import { TakeoffAuditTrailGridConfigFactory } from './configuration/takeoff-audit-trail-grid-config-factory';
-import { TakeoffAuditTrailGridContextMenuDefinition } from './configuration/takeoff-audit-trail-grid-context-menu-definition';
+import {
+  TakeoffAuditTrailGridContextMenuDefinition,
+  TakeoffContextMenuAction,
+} from './configuration/takeoff-audit-trail-grid-context-menu-definition';
 import { TakeoffAuditTrailGridToolbarHelperService } from './helpers/takeoff-audit-trail-grid-toolbar-helper.service';
 import { TakeoffAuditTrailGridComponent } from './takeoff-audit-trail-grid.component';
 import { WbsCellTemplateComponent } from '@hcworkspace/hcui/wbs/feature';
@@ -252,8 +259,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
       getWbsTagsForLineItems: jest.fn(),
     });
 
-    const takeoffAuditTrailGridToolbarHelperService = MockService(TakeoffAuditTrailGridToolbarHelperService);
-
     const takeoffAuditTrailGridContextMenuDefinition = MockService(TakeoffAuditTrailGridContextMenuDefinition, {
       getContextMenuDefinition: jest.fn().mockReturnValue([]),
     });
@@ -290,6 +295,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         MockComponent(UnableToEditAssemblyPopup),
       ],
       providers: [
+        TakeoffAuditTrailGridToolbarHelperService,
         { provide: AssemblyTakeoffFacade, useFactory: () => assemblyTakeoffFacadeStub },
         { provide: TakeoffAuditTrailGridConfigFactory, useFactory: () => gridConfigFactoryStub },
         { provide: EstimateTakeoffFacade, useValue: estimateTakeoffFacade },
@@ -309,7 +315,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
         { provide: HcuiEstimatesApi, useValue: hcuiEstiamtesApiStub },
         { provide: TakeoffOrchestratorApi, useValue: takeoffOrchestratorApiStub },
         { provide: ContentViewTypeService, useValue: contentViewTypeSerivceStub },
-        { provide: TakeoffAuditTrailGridToolbarHelperService, useValue: takeoffAuditTrailGridToolbarHelperService },
         { provide: TakeoffAuditTrailGridContextMenuDefinition, useValue: takeoffAuditTrailGridContextMenuDefinition },
         { provide: EstimateItemUpdateNotificationsService, useValue: estimateItemUpdateNotificationsService },
         { provide: GridRefreshService, useValue: gridRefreshService },
@@ -320,8 +325,9 @@ describe('TakeoffAuditTrailGridComponent', () => {
         set: {
           providers: [
             { provide: TakeoffAuditTrailGridColumnDefinition, useFactory: () => columnDefinitionsStub },
+            TakeoffAuditTrailGridToolbarHelperService,
+            { provide: TakeoffAuditTrailGridColumnDefinition, useValue: columnDefinitionsStub },
             { provide: TakeoffAuditTrailGridConfigFactory, useValue: gridConfigFactoryStub },
-            { provide: TakeoffAuditTrailGridToolbarHelperService, useValue: takeoffAuditTrailGridToolbarHelperService },
             {
               provide: TakeoffAuditTrailGridContextMenuDefinition,
               useValue: takeoffAuditTrailGridContextMenuDefinition,
@@ -2853,7 +2859,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       const onToggleSpinnerSpy = jest.spyOn(component, 'onToggleSpinner').mockImplementation();
       fixture.detectChanges();
 
-      component.deleteSelectedRows();
+      component.deleteSelectedItems();
 
       const expectedDeleteItem = {
         estimateLineItemIdList: [selectedRowData.id],
@@ -2892,7 +2898,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       const onToggleSpinnerSpy = jest.spyOn(component, 'onToggleSpinner').mockImplementation();
       fixture.detectChanges();
 
-      component.deleteSelectedRows();
+      component.deleteSelectedItems();
 
       const expectedDeleteItem = {
         estimateLineItemIdList: [selectedRowData.id],
@@ -2936,7 +2942,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [selectedRowData] });
       fixture.detectChanges();
 
-      component.deleteSelectedRows();
+      component.deleteSelectedItems();
 
       const expectedDeleteItem = {
         estimateLineItemIdList: [selectedRowData.id],
@@ -3181,7 +3187,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         nonGraphicalTypicalEnabled: true,
         graphicalTypicalEnabled: false,
         designationEnabled: true,
-        translationText: `${featureScopeName}.disabledEditAssemblyOrDesignationButtonTooltip`,
+        translationText: `${featureScopeName}.disabledEditAssemblyDesignationOrTypicalButtonTooltip`,
       },
       {
         selectedRows: [{ catalog: Catalog.TopazComponent }],
@@ -3295,7 +3301,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
     fixture.detectChanges();
 
     const toolbarItem = component.gridOptions.toolbarOptions.items.find((item) => item.template === 'deleteAction');
-    jest.spyOn(component, 'deleteSelectedRows').mockImplementation();
+    jest.spyOn(component, 'deleteSelectedItems').mockImplementation();
 
     toolbarItem.itemClicked({});
     expect(dialogSpy).toHaveBeenCalled();
@@ -3307,10 +3313,10 @@ describe('TakeoffAuditTrailGridComponent', () => {
     expect(dialogOptions.dialogWidth).toEqual('380px');
     expect(dialogOptions.useInnerHTML).toEqual(true);
     expect(dialogOptions.wrapperClass).toEqual('delete-items-dialog');
-    expect(component.deleteSelectedRows).toHaveBeenCalled();
+    expect(component.deleteSelectedItems).toHaveBeenCalled();
   });
 
-  it('should not call deleteSelectedRows when dialog result is false', () => {
+  it('should not call deleteSelectedItems when dialog result is false', () => {
     let dialogService = TestBed.inject(MepDialogService);
     jest.spyOn(dialogService, 'deleteConfirmation').mockReturnValue({ afterClosed$: of(false) });
 
@@ -3320,11 +3326,11 @@ describe('TakeoffAuditTrailGridComponent', () => {
     fixture.detectChanges();
 
     const toolbarItem = component.gridOptions.toolbarOptions.items.find((item) => item.template === 'deleteAction');
-    jest.spyOn(component, 'deleteSelectedRows').mockImplementation();
+    jest.spyOn(component, 'deleteSelectedItems').mockImplementation();
 
     toolbarItem.itemClicked({});
 
-    expect(component.deleteSelectedRows).not.toHaveBeenCalled();
+    expect(component.deleteSelectedItems).not.toHaveBeenCalled();
   });
 
   describe('updateTakeoffSuccess', () => {
@@ -3988,7 +3994,9 @@ describe('TakeoffAuditTrailGridComponent', () => {
     it('should create context menu component with correct inputs', () => {
       initComponent();
       const rowData = { id: 'row-123', catalog: 'test' };
-      const mockMenuOptions = [{ id: 'menuDelete', text: 'Delete', action: 'delete', items: [] }];
+      const mockMenuOptions = [
+        { id: 'menuDelete', text: 'Delete', action: 'delete', items: [] },
+      ] as MepGridContextMenu<TakeoffContextMenuAction>[];
 
       const contextMenuDefinition = TestBed.inject(TakeoffAuditTrailGridContextMenuDefinition);
       jest.spyOn(contextMenuDefinition, 'getContextMenuDefinition').mockReturnValue(mockMenuOptions);
@@ -4020,7 +4028,9 @@ describe('TakeoffAuditTrailGridComponent', () => {
     it('should set up context menu items array with a template function', () => {
       initComponent();
       const rowData = { id: 'row-123', catalog: 'test' };
-      const mockMenuOptions = [{ id: 'menuDelete', text: 'Delete', action: 'delete', items: [] }];
+      const mockMenuOptions = [
+        { id: 'menuDelete', text: 'Delete', action: 'delete', items: [] },
+      ] as MepGridContextMenu<TakeoffContextMenuAction>[];
 
       const contextMenuDefinition = TestBed.inject(TakeoffAuditTrailGridContextMenuDefinition);
       jest.spyOn(contextMenuDefinition, 'getContextMenuDefinition').mockReturnValue(mockMenuOptions);
@@ -4051,7 +4061,9 @@ describe('TakeoffAuditTrailGridComponent', () => {
     it('should use runInInjectionContext to create the context menu component', () => {
       initComponent();
       const rowData = { id: 'row-123', catalog: 'test' };
-      const mockMenuOptions = [{ id: 'menuDelete', text: 'Delete', action: 'delete', items: [] }];
+      const mockMenuOptions = [
+        { id: 'menuDelete', text: 'Delete', action: 'delete', items: [] },
+      ] as MepGridContextMenu<TakeoffContextMenuAction>[];
 
       const contextMenuDefinition = TestBed.inject(TakeoffAuditTrailGridContextMenuDefinition);
       jest.spyOn(contextMenuDefinition, 'getContextMenuDefinition').mockReturnValue(mockMenuOptions);
@@ -4079,7 +4091,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
   });
 
   describe('handleContextMenuAction', () => {
-    it('should call deleteItemFunctionality when action is "delete"', () => {
+    it('should open delete confirmation dialog when action is "delete"', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
       const mepGridApi = { isRowEditing: signal(false) };
@@ -4087,118 +4099,154 @@ describe('TakeoffAuditTrailGridComponent', () => {
       fixture.detectChanges();
 
       const dialogService = TestBed.inject(MepDialogService);
-      jest.spyOn(dialogService, 'deleteConfirmation').mockReturnValue({ afterClosed$: of(false) } as any);
+      const deleteConfirmationSpy = jest
+        .spyOn(dialogService, 'deleteConfirmation')
+        .mockReturnValue({ afterClosed$: of(false) });
 
-      const deleteItemFunctionalitySpy = jest.spyOn(component as any, 'deleteItemFunctionality');
+      component['handleContextMenuAction']('delete');
 
-      const rowData = { id: 'row-123', catalog: 'test' };
-
-      // Call the extracted method directly
-      (component as any).handleContextMenuAction('delete', rowData);
-
-      expect(deleteItemFunctionalitySpy).toHaveBeenCalled();
-      expect(deleteItemFunctionalitySpy).toHaveBeenCalledTimes(1);
+      expect(deleteConfirmationSpy).toHaveBeenCalledWith(
+        expect.objectContaining({
+          title: expect.any(String),
+          message: expect.any(String),
+          primaryButtonText: expect.any(String),
+          secondaryButtonText: expect.any(String),
+          dialogWidth: '380px',
+          useInnerHTML: true,
+          wrapperClass: 'delete-items-dialog',
+        })
+      );
     });
 
-    it('should log to console for unknown actions in default case', () => {
+    it('should get selected row and open edit dialog for typical when action is "edit"', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
       const mepGridApi = { isRowEditing: signal(false) };
       component.onGridApiReady(mepGridApi);
       fixture.detectChanges();
 
-      const consoleLogSpy = jest.spyOn(console, 'log').mockImplementation();
-      const deleteItemFunctionalitySpy = jest.spyOn(component as any, 'deleteItemFunctionality');
+      const typicalItem = { id: '1', catalog: Catalog.Typical, itemDescription: 'Typical Name' };
+      component.mepGrid.dxGrid = {
+        instance: {
+          getSelectedRowsData: jest.fn().mockReturnValue([typicalItem]),
+        },
+      } as any;
 
-      const rowData = { id: 'row-123', catalog: 'test' };
+      const openEditTypicalsDialogSpy = jest.spyOn(component, 'openEditTypicalsDialog');
 
-      // Call with an unknown action
-      (component as any).handleContextMenuAction('unknownAction', rowData);
+      component['handleContextMenuAction']('edit');
 
-      expect(deleteItemFunctionalitySpy).not.toHaveBeenCalled();
-      expect(consoleLogSpy).toHaveBeenCalledWith(`Menu action: unknownAction for row:`, rowData);
-
-      consoleLogSpy.mockRestore();
+      expect(component.mepGrid.dxGrid.instance.getSelectedRowsData).toHaveBeenCalled();
+      expect(openEditTypicalsDialogSpy).toHaveBeenCalledWith(typicalItem);
     });
 
-    it('should pass correct rowData to console.log in default case', () => {
+    it('should emit isMultipleDuplicateItemsPopUpVisible when action is "duplicate"', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
       const mepGridApi = { isRowEditing: signal(false) };
       component.onGridApiReady(mepGridApi);
       fixture.detectChanges();
 
-      const consoleLogSpy = jest.spyOn(console, 'log').mockImplementation();
+      const selectedRows = [
+        { id: '1', catalog: Catalog.Assemblies },
+        { id: '2', catalog: Catalog.ItemLibrary },
+      ];
+      component.mepGrid.dxGrid = {
+        instance: {
+          getSelectedRowsData: jest.fn().mockReturnValue(selectedRows),
+        },
+      } as any;
 
-      const rowData = {
-        id: 'row-456',
-        catalog: 'ItemLibrary',
-        itemDescription: 'Test Item',
-        quantity: 10,
-      };
+      const emitSpy = jest.spyOn(component.isMultipleDuplicateItemsPopUpVisible, 'emit');
 
-      const testActions = ['edit', 'copy', 'customAction'];
+      component['handleContextMenuAction']('duplicate');
 
-      testActions.forEach((action) => {
-        (component as any).handleContextMenuAction(action, rowData);
+      expect(emitSpy).toHaveBeenCalledWith(true);
+      expect(selectedItemsSignalService.setSelectedItems).toHaveBeenCalledWith(selectedRows);
+    });
+
+    it('should emit replaceSelectedRowClicked when action is "replace"', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      const mepGridApi = { isRowEditing: signal(false) };
+      component.onGridApiReady(mepGridApi);
+      fixture.detectChanges();
+
+      const selectedRows = [
+        { id: '1', catalog: Catalog.Assemblies },
+        { id: '2', catalog: Catalog.Topaz },
+      ];
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: selectedRows });
+
+      const emitSpy = jest.spyOn(component.replaceSelectedRowClicked, 'emit');
+
+      component['handleContextMenuAction']('replace');
+
+      expect(emitSpy).toHaveBeenCalledWith(selectedRows[0]);
+    });
+
+    it('should emit isChangeWorkBreakdownsPopUpVisible when action is "changeBreakdowns"', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      const mepGridApi = { isRowEditing: signal(false) };
+      component.onGridApiReady(mepGridApi);
+      fixture.detectChanges();
+
+      const selectedRows = [{ id: '1', catalog: Catalog.Assemblies }];
+      component.mepGrid.dxGrid = {
+        instance: {
+          getSelectedRowsData: jest.fn().mockReturnValue(selectedRows),
+        },
+      } as any;
+
+      const emitSpy = jest.spyOn(component.isChangeWorkBreakdownsPopUpVisible, 'emit');
+
+      component['handleContextMenuAction']('changeBreakdowns');
+
+      expect(emitSpy).toHaveBeenCalledWith(true);
+      expect(selectedItemsSignalService.setSelectedItems).toHaveBeenCalledWith(selectedRows);
+    });
+
+    it('should log error to console for unknown actions in default case', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      const mepGridApi = { isRowEditing: signal(false) };
+      component.onGridApiReady(mepGridApi);
+      fixture.detectChanges();
+
+      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
+
+      component['handleContextMenuAction']('unknownAction' as any);
+
+      expect(consoleErrorSpy).toHaveBeenCalledWith('Unhandled context menu action: unknownAction');
+      consoleErrorSpy.mockRestore();
+    });
+
+    it('should handle all valid actions without errors', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      const mepGridApi = { isRowEditing: signal(false) };
+      component.onGridApiReady(mepGridApi);
+      fixture.detectChanges();
+
+      jest.spyOn(component as any, 'confirmDeleteSelectedItems').mockImplementation();
+      jest.spyOn(component as any, 'editSelectedItem').mockImplementation();
+      jest.spyOn(component as any, 'duplicateMultipleItems').mockImplementation();
+      jest.spyOn(component as any, 'replaceSelectedRow').mockImplementation();
+      jest.spyOn(component as any, 'changeWorkBreakdowns').mockImplementation();
+      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
+
+      const validActions: TakeoffContextMenuAction[] = ['delete', 'edit', 'duplicate', 'replace', 'changeBreakdowns'];
+      validActions.forEach((action) => {
+        component['handleContextMenuAction'](action);
       });
 
-      expect(consoleLogSpy).toHaveBeenCalledTimes(3);
-      expect(consoleLogSpy).toHaveBeenCalledWith(`Menu action: edit for row:`, rowData);
-      expect(consoleLogSpy).toHaveBeenCalledWith(`Menu action: copy for row:`, rowData);
-      expect(consoleLogSpy).toHaveBeenCalledWith(`Menu action: customAction for row:`, rowData);
-
-      consoleLogSpy.mockRestore();
-    });
-
-    it('should only execute delete case when action is "delete"', () => {
-      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      const component = fixture.componentInstance;
-      const mepGridApi = { isRowEditing: signal(false) };
-      component.onGridApiReady(mepGridApi);
-      fixture.detectChanges();
-
-      const dialogService = TestBed.inject(MepDialogService);
-      jest.spyOn(dialogService, 'deleteConfirmation').mockReturnValue({ afterClosed$: of(false) } as any);
-
-      const deleteItemFunctionalitySpy = jest.spyOn(component as any, 'deleteItemFunctionality');
-      const consoleLogSpy = jest.spyOn(console, 'log').mockImplementation();
-
-      const rowData = { id: 'row-789', catalog: 'Assemblies' };
-
-      (component as any).handleContextMenuAction('delete', rowData);
-
-      expect(deleteItemFunctionalitySpy).toHaveBeenCalledTimes(1);
-      expect(consoleLogSpy).not.toHaveBeenCalled();
-
-      consoleLogSpy.mockRestore();
-    });
-
-    it('should not call deleteItemFunctionality for non-delete actions', () => {
-      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      const component = fixture.componentInstance;
-      const mepGridApi = { isRowEditing: signal(false) };
-      component.onGridApiReady(mepGridApi);
-      fixture.detectChanges();
-
-      const deleteItemFunctionalitySpy = jest.spyOn(component as any, 'deleteItemFunctionality');
-      const consoleLogSpy = jest.spyOn(console, 'log').mockImplementation();
-
-      const rowData = { id: 'row-999', catalog: 'Custom' };
-      const nonDeleteActions = ['edit', 'copy', 'duplicate', 'link'];
-
-      nonDeleteActions.forEach((action) => {
-        (component as any).handleContextMenuAction(action, rowData);
-      });
-
-      expect(deleteItemFunctionalitySpy).not.toHaveBeenCalled();
-      expect(consoleLogSpy).toHaveBeenCalledTimes(4);
-
-      consoleLogSpy.mockRestore();
+      expect(consoleErrorSpy).not.toHaveBeenCalled();
+      consoleErrorSpy.mockRestore();
     });
   });
 
-  describe('deleteItemFunctionality', () => {
+  describe('confirmDeleteSelectedItems', () => {
     it('should open delete confirmation dialog', () => {
       initComponent();
       const dialogService = TestBed.inject(MepDialogService);
@@ -4207,7 +4255,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       };
       jest.spyOn(dialogService, 'deleteConfirmation').mockReturnValue(mockDialog as any);
 
-      (component as any).deleteItemFunctionality();
+      (component as any).confirmDeleteSelectedItems();
 
       expect(dialogService.deleteConfirmation).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -4229,7 +4277,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         afterClosed$: of(true),
       };
       jest.spyOn(dialogService, 'deleteConfirmation').mockReturnValue(mockDialog as any);
-      const deleteSelectedRowsSpy = jest.spyOn(component, 'deleteSelectedRows');
+      const deleteSelectedItemsSpy = jest.spyOn(component, 'deleteSelectedItems');
 
       component.mepGrid = <any>{
         dxGrid: {
@@ -4239,9 +4287,9 @@ describe('TakeoffAuditTrailGridComponent', () => {
         },
       };
 
-      (component as any).deleteItemFunctionality();
+      (component as any).confirmDeleteSelectedItems();
 
-      expect(deleteSelectedRowsSpy).toHaveBeenCalled();
+      expect(deleteSelectedItemsSpy).toHaveBeenCalled();
     });
 
     it('should not call deleteSelectedRows when dialog result is false', () => {
@@ -4251,11 +4299,11 @@ describe('TakeoffAuditTrailGridComponent', () => {
         afterClosed$: of(false),
       };
       jest.spyOn(dialogService, 'deleteConfirmation').mockReturnValue(mockDialog as any);
-      const deleteSelectedRowsSpy = jest.spyOn(component, 'deleteSelectedRows');
+      const deleteSelectedItemsSpy = jest.spyOn(component, 'deleteSelectedItems');
 
-      (component as any).deleteItemFunctionality();
+      (component as any).confirmDeleteSelectedItems();
 
-      expect(deleteSelectedRowsSpy).not.toHaveBeenCalled();
+      expect(deleteSelectedItemsSpy).not.toHaveBeenCalled();
     });
 
     it('should translate dialog texts correctly', () => {
@@ -4268,7 +4316,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       };
       jest.spyOn(dialogService, 'deleteConfirmation').mockReturnValue(mockDialog as any);
 
-      (component as any).deleteItemFunctionality();
+      (component as any).confirmDeleteSelectedItems();
 
       expect(translateSpy).toHaveBeenCalledWith('estimateTakeoffFeature.deleteMultipleItemsConfirmationTitle');
       expect(translateSpy).toHaveBeenCalledWith('estimateTakeoffFeature.deleteMultipleItemsConfirmationMessage');

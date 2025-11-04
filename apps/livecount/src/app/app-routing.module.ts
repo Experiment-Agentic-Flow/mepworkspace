@@ -223,7 +223,7 @@ const routes: Routes = [
       canActivateWithSelectedJob,
       canActivateWithFeatureFlag,
     ],
-    resolve: [ModelsResolver, QuantityTakeoffResolver],
+    resolve: [ModelsResolver, drawingsResolver, QuantityTakeoffResolver],
     data: {
       jobsGuard: { redirectTo: ROUTE_PATHS.JOBS },
       menuType: menuType.jobs,

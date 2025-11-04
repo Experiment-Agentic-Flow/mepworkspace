@@ -36,7 +36,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byDuplicateStyleNameWarning = By.Id("duplicate-name-error-message-id");
     private By _byFillColor = By.XPath("//div[contains(@class,'colors-container')]//div[contains(@class,'pick-color') and contains(.,'Fill')]//input");
     private By _byIncludeInCheckBox = By.CssSelector(".include-in-checkbox");
-    private By _byJobStyleNameField = By.XPath("//input[@placeholder='Enter Name']");
+    private By _byJobStyleNameField = By.CssSelector("#create-style-input-popup-id");
     private By _byLayerDropdown = By.CssSelector("#rightCanvasPanelContent #layer-selector");
     private By _byLayerDropdownValue = By.XPath("//div[@id='layer-section']//span[@class='ng-value-label']");
     private By _byLengthWithoutAdders = By.CssSelector("[class=\"annotation-detail-value\"]");

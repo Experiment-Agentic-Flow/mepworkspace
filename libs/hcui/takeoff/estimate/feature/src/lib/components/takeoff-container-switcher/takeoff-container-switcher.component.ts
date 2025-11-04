@@ -26,7 +26,7 @@ export class TakeoffContainerSwitcherComponent {
     const automaticFittingsEnabled = this.featureFlagsApi.getFlagStatus('TruEst_AutomaticFittings');
     const estimate = this.estimatesApi.selectedEstimate();
     const drawing = this.drawingsApi.selectedDrawing();
-    const isDrawingSelected = drawing?.id !== estimate?.id;
+    const isDrawingSelected = drawing?.id !== estimate?.id && !!drawing?.id;
     const isLengthMeasure = this.coreTakeoffFacade.activeTakeoff()?.measureType === ItemMeasureType.Length;
     return automaticFittingsEnabled() && isDrawingSelected && isLengthMeasure;
   });

@@ -7,6 +7,7 @@ import {
   InitNewRowEvent,
   SavedEvent,
 } from 'devextreme/ui/data_grid';
+import { DxDataGridComponent } from 'devextreme-angular';
 import { MEPEditingOptions, createEditingOptions } from '../components/mep-grid/options/editing-options';
 
 /**
@@ -31,6 +32,14 @@ export class MepGridRowEditingService {
 
   setEditingOptions(options: MEPEditingOptions) {
     this.editingOptions = options;
+  }
+
+  focusLastEditedCell(dxGrid: DxDataGridComponent) {
+    const columnIndex = dxGrid.focusedColumnIndex;
+    const rowIndex = dxGrid.focusedRowIndex;
+    dxGrid.instance.editCell(rowIndex, columnIndex);
+    const lastFocusedCell = dxGrid.instance.getCellElement(rowIndex, columnIndex);
+    dxGrid.instance.focus(lastFocusedCell);
   }
 
   onEditCanceled(e: EditCanceledEvent) {

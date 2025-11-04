@@ -62,7 +62,6 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy {
   gridOptions: MEPGridOptions;
   wbsTreeActiveNodesDictionary: { [key: string]: WbsNode[] } = {};
   sourceValues: CatalogTranslated[] = [];
-  itemsStorageKey = 'typicals-items';
   alive = true;
   dataSource: DataSource;
   hasItems = true;

@@ -52,20 +52,51 @@ All code must follow **Angular 20+** practices:
 
 ### Code Quality & Reviews
 
-| Command                  | Purpose                             |
-| ------------------------ | ----------------------------------- |
-| `/review`                | General code review of current file |
-| `/review performance`    | Find performance bottlenecks        |
-| `/review security`       | Security vulnerability check        |
-| `/review best-practices` | Suggest Angular best practices      |
-| `/review accessibility`  | Review for a11y issues              |
-| `/review complexity`     | Identify code for refactoring       |
-| `/review branch` | Comprehensive review of current branch changes vs develop |
+All review commands utilize the dedicated Angular Reviewer chat mode (`angular-reviewer.chatmode.md`) which enforces:
+- Nx layering & architectural boundaries
+- Modern Angular 20+ patterns (standalone, signals, `@if/@for/@defer`)
+- RxJS hygiene & subscription management (`takeUntilDestroyed`)
+- Performance heuristics (tracking expressions, defer blocks, signal adoption)
+- Security & a11y scanning
+- Test adequacy & risk scoring
 
-| `/refactor` | Get refactoring suggestions |
-| `/doc generate` | Create component/service documentation |
-| `/commit` | Generate commit messages following conventions |
-| `/scan secrets` | Check for committed credentials |
+| Command | Purpose | Mode Behavior |
+|---------|---------|---------------|
+| `/review` | General code review of current file or staged changes | Runs Angular Reviewer heuristics on open file/diff |
+| `/review performance` | Find performance bottlenecks | Focuses on change detection, list rendering, heavy template logic |
+| `/review security` | Security vulnerability check | Flags XSS, unsafe HTML, secrets, insecure patterns |
+| `/review best-practices` | Suggest Angular best practices | Emphasizes modern control flow, signals, DI patterns |
+| `/review accessibility` | Review for a11y issues | Checks semantics, focus handling, discernible names |
+| `/review complexity` | Identify code for refactoring | Highlights cyclomatic hotspots & architectural smells |
+| `/review branch` | Comprehensive review of current branch changes vs develop |
+| `/refactor` | Get refactoring suggestions | Provides minimal safe patch or stepwise plan |
+| `/doc generate` | Create component/service documentation | Summarizes public API & usage notes |
+| `/commit` | Generate commit messages following conventions | Scans staged changes, produces structured message |
+| `/scan secrets` | Check for committed credentials | Pattern + heuristic scan for tokens/passwords |
+
+#### Pull Request Reviews (Bitbucket)
+When a user requests a PR review (e.g. `/review pr 1234`):
+1. Use `bitbucket-mcp` to fetch the pull request metadata (title, author, branches).
+2. Call the `get_diff` method to retrieve all file changes for the PR.
+3. Classify each changed file by Nx layer (apps / libs/{domain}/{feature}/{type}).
+4. Detect forbidden imports (ui→feature/data-access, data-access→feature/ui, cross-domain feature coupling).
+5. Run Angular Reviewer rule set over each diff hunk (architecture, Angular patterns, signals/RxJS, performance, security, a11y, testing).
+6. Aggregate findings; deduplicate repeated violations (one generalized recommendation with examples).
+7. Compute Risk Score: `score = 20 + 5*log10(added+1) + 10*violations + 8*security + 4*missing_tests` → classify (Low/Moderate/High/Critical).
+8. Output structured review using the response template defined in `angular-reviewer.chatmode.md` (Summary → Risk Matrix → Detailed Findings → Suggested Patches → Metrics → Follow-up).
+
+If the PR includes new services/components/effects without corresponding spec updates, flag as at least Medium severity (Testing) and include an action item.
+
+##### Minimal Example Interaction
+User: `/review pr 4821`
+Assistant internal steps:
+ - bitbucket-mcp: fetch PR with ID 4821 metadata
+ - bitbucket-mcp: get_diff (collect added/removed line counts)
+ - Analyze imports & patterns, compile findings
+ - Respond with structured Angular Reviewer output
+
+If a specific file subset is requested (e.g. "review PR 4821 focusing on libs/hcui/*"), filter diffs before scoring (document the scope reduction in Summary).
+
 
 ## Using These Configurations
 

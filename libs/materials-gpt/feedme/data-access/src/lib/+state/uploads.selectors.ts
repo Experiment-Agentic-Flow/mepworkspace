@@ -4,24 +4,33 @@ import { UPLOADS_FEATURE_KEY, UploadsState } from './uploads.reducer';
 // Lookup the 'Uploads' feature state managed by NgRx
 export const getUploadsState = createFeatureSelector<UploadsState>(UPLOADS_FEATURE_KEY);
 
-export const getIsFileUploading = createSelector(getUploadsState, (state) => state.isFileUploading);
-export const getIsFileUploaded = createSelector(getUploadsState, (state) => state.isFileUploaded);
+export const getAreFilesUploading = createSelector(getUploadsState, (state) => state.areFilesUploading);
+export const getAreFilesUploaded = createSelector(getUploadsState, (state) => state.areFilesUploaded);
 export const getLastLoadedAt = createSelector(getUploadsState, (state) => state.lastLoadedAt);
-export const getUploadedFileName = createSelector(getUploadsState, (state) => state.uploadingFileName);
+export const getUploadingFileNames = createSelector(getUploadsState, (state) => state.uploadingFileNames);
+export const getSuccessfulUploadsFileNames = createSelector(
+  getUploadsState,
+  (state) => state.successfulUploadsFileNames
+);
+export const getFailedUploadsFileNames = createSelector(getUploadsState, (state) => state.failedUploadsFileNames);
 export const getFileUploads = createSelector(getUploadsState, (state) => state.fileUploads);
 export const getReloadFileUploadsGrid = createSelector(getUploadsState, (state) => state.reloadFileUploadsGrid);
 export const getFailedToLoadUploads = createSelector(getUploadsState, (state) => state.failedToLoadUploads);
-export const getFailedToUploadFile = createSelector(getUploadsState, (state) => state.failedToUploadFile);
+export const getFailedToUploadFiles = createSelector(getUploadsState, (state) => state.failedToUploadFiles);
 export const getIsDeleted = createSelector(getUploadsState, (state) => state.isDeleted);
+export const getDeleteFileName = createSelector(getUploadsState, (state) => state.deleteFileName);
 
 export const uploadsQuery = {
-  getIsFileUploading,
+  getAreFilesUploading,
   getLastLoadedAt,
-  getUploadedFileName,
+  getUploadingFileNames,
+  getSuccessfulUploadsFileNames,
+  getFailedUploadsFileNames,
   getFileUploads,
-  getIsFileUploaded,
+  getAreFilesUploaded,
   getReloadFileUploadsGrid,
   getFailedToLoadUploads,
-  getFailedToUploadFile,
+  getFailedToUploadFiles,
   getIsDeleted,
+  getDeleteFileName,
 };
