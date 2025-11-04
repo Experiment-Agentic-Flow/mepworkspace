@@ -493,6 +493,10 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     private userAppSettingManager: UserAppSettingManager,
     private featureFlagsApi: FeatureFlagsApi
   ) {
+    this.chipHelper = new ChipHelper(this.viewState);
+    this.panelToolbarHelper = new PanelToolbarHelper(this.createPanelToolbarItems());
+    this.toolbarHelper = new ToolbarHelper(this.translation, this.toolbarItems);
+
     this.featureFlagsApi.flagsLoaded$.pipe(takeUntil(this.unsubscribe)).subscribe((flagLoaded) => {
       this.featureFlagsApi.featureFlagData$.pipe(takeUntil(this.unsubscribe)).subscribe((data) => {
         if (flagLoaded && data != undefined) {
@@ -508,10 +512,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       });
     });
     
-    this.chipHelper = new ChipHelper(this.viewState);
-    this.panelToolbarHelper = new PanelToolbarHelper(this.createPanelToolbarItems());
-    this.toolbarHelper = new ToolbarHelper(this.translation, this.toolbarItems);
-
     this.estimateCommands = new EstimateCommands(
         this.viewState,
         this.clipboard,
