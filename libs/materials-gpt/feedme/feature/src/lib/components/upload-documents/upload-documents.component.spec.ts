@@ -11,7 +11,7 @@ describe('UploadDocumentsComponent', () => {
 
   beforeEach(async () => {
     const uploadsFacadeMock = MockService(MaterialsGptUploadsFacade, {
-      uploadFile: jest.fn()
+      uploadFiles: jest.fn(),
     });
 
     await TestBed.configureTestingModule({
@@ -35,7 +35,7 @@ describe('UploadDocumentsComponent', () => {
       const clickSpy = jest.fn();
       const setAttributeSpy = jest.fn();
       const fileInputMock = {
-        nativeElement: { value: '', setAttribute: setAttributeSpy, click: clickSpy }
+        nativeElement: { value: '', setAttribute: setAttributeSpy, click: clickSpy },
       } as unknown as ElementRef<HTMLInputElement>;
       component.fileInput = fileInputMock;
       const event = { itemData: component.uploadOptions[3] };
@@ -48,17 +48,17 @@ describe('UploadDocumentsComponent', () => {
   });
 
   describe('onFileSelected', () => {
-    it('should call uploadFile with correct args when a file is selected and document type is set', () => {
-      const mockFile = new File(['test'], 'file.csv', { type: 'csv' });
+    it('should call uploadFiles with correct args when a file is selected and document type is set', () => {
+      const mockFile = [new File(['test'], 'file.csv', { type: 'csv' })];
       component.selectedDocumentType = component.uploadOptions[3].id;
       const event = {
         target: {
-          files: [mockFile],
-          value: ''
-        }
+          files: mockFile,
+          value: '',
+        },
       } as any;
       component.onFileSelected(event);
-      expect(uploadsFacade.uploadFile).toHaveBeenCalledWith(mockFile, component.uploadOptions[3].id);
+      expect(uploadsFacade.uploadFiles).toHaveBeenCalledWith(mockFile, component.uploadOptions[3].id);
     });
 
     it('should not call uploadFile if no file is selected', () => {
@@ -66,33 +66,33 @@ describe('UploadDocumentsComponent', () => {
       const event = {
         target: {
           files: [],
-          value: ''
-        }
+          value: '',
+        },
       } as any;
       component.onFileSelected(event);
-      expect(uploadsFacade.uploadFile).not.toHaveBeenCalled();
+      expect(uploadsFacade.uploadFiles).not.toHaveBeenCalled();
     });
 
-    it('should not call uploadFile if selectedDocumentType is null', () => {
+    it('should not call uploadFiles if selectedDocumentType is null', () => {
       component.selectedDocumentType = null;
       const mockFile = new File(['test'], 'file.csv', { type: 'csv' });
       const event = {
         target: {
           files: [mockFile],
-          value: ''
-        }
+          value: '',
+        },
       } as any;
       component.onFileSelected(event);
-      expect(uploadsFacade.uploadFile).not.toHaveBeenCalled();
+      expect(uploadsFacade.uploadFiles).not.toHaveBeenCalled();
     });
 
     it('should not throw if event.target.files is undefined', () => {
       component.selectedDocumentType = component.uploadOptions[0].id;
       const event = {
-        target: {}
+        target: {},
       } as any;
       expect(() => component.onFileSelected(event)).not.toThrow();
-      expect(uploadsFacade.uploadFile).not.toHaveBeenCalled();
+      expect(uploadsFacade.uploadFiles).not.toHaveBeenCalled();
     });
   });
 });

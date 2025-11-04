@@ -4,7 +4,7 @@ Feature: Basic Draw Isometric Unlinked Length Annotation
 @basicIsometricUnlinkedLengthDraw
 Scenario: Draw a 3 segment iso length, update style properties, add to run and verify quantities
   Given the estimator for LcSelenium has logged in
-  When the estimator draws isometric three segment unlinked length annotation on default layer with default style 
+  When the estimator draws isometric three segment length annotation on default layer with default style 
   And the estimator updates the style properties
   Then the estimator performs an add to run and verifies quantities
   And the estimator locks the isomeric length via the context menu
@@ -16,7 +16,7 @@ Scenario: Draw a 3 segment iso length, update style properties, add to run and v
 @basicIsometricUnlinkedLengthDraw
 Scenario: Draw a 3 segment iso length with custom layer and style, update layer, move point and copy paste on same drawing
   Given the estimator for LcSelenium has logged in
-  When the estimator draws isometric three segment unlinked length annotation on custom layer with custom style
+  When the estimator draws isometric three segment length annotation on custom layer with custom style
   And the estimator updates the layer
   And the estimator moves a point in the run to a new location
   Then the estimator copy and pastes the run on the same drawing

@@ -7,7 +7,6 @@ import { CustomCellTemplateComponent } from '../templates/custom-cell-template/c
 import { stripInvisibleUnicodeCharacters } from '../../../constants/constants';
 import { ValidationCallbackData } from 'devextreme/common';
 import { CellValidationComponent } from '../templates/cell-validation/cell-validation.component';
-import { CellValidationEditTemplateComponent } from '../templates/cell-validation-edit-template/cell-validation-edit-template.component';
 
 @Injectable({ providedIn: 'root' })
 export class TakeoffItemGridColumnDefinition {
@@ -116,10 +115,6 @@ export class TakeoffItemGridColumnDefinition {
       templateName: 'cellValidationTemplate',
       component: CellValidationComponent,
     },
-    customEditCellTemplate: {
-      templateName: 'cellValidationEditTemplate',
-      component: CellValidationEditTemplateComponent,
-    },
   });
 
   getPropertiesColumnConfigurations(columnName: string, unitSuffix: string) {
@@ -140,10 +135,6 @@ export class TakeoffItemGridColumnDefinition {
       customCellTemplate: {
         templateName: 'cellValidationTemplate',
         component: CellValidationComponent,
-      },
-      customEditCellTemplate: {
-        templateName: 'cellValidationEditTemplate',
-        component: CellValidationEditTemplateComponent,
       },
     });
   }
