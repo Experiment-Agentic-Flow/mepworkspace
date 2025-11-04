@@ -1,4 +1,4 @@
-import { Component, effect, EventEmitter, Output } from '@angular/core';
+import { Component, effect, EventEmitter, Output, Signal } from '@angular/core';
 import { DxListModule } from 'devextreme-angular';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
@@ -24,7 +24,7 @@ export class DesignationsDrawingThumbnailsListComponent {
   constructor(
     private drawingsFacade: DrawingsFacade,
     private aiDesignationsFacade: AiDesignationsFacade,
-    private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi
+    private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
   ) {
     effect(() => {
       const selectedDrawing = this.aiDesignationsFacade.aiSelectedDrawing();
@@ -36,14 +36,14 @@ export class DesignationsDrawingThumbnailsListComponent {
     });
 
     effect(() => {
-      const selectedRectangle = this.sharedGraphicalTakeoffApi.selectionRectangle();
+      const selectionRectangles = this.sharedGraphicalTakeoffApi.selectionRectangles();
 
       //Rectangle selection in progress
-      if (selectedRectangle) {
-        this.disableUnselectedDrawings();
+      if (selectionRectangles.length > 0) {
+          this.disableUnselectedDrawings();
       } else {
-        this.enableAllDrawings();
-      }
+          this.enableAllDrawings();
+        }
     });
 
     combineLatest([this.drawingsFacade.currentActiveDrawings$, this.aiDesignationsFacade.aiSchedules$])
