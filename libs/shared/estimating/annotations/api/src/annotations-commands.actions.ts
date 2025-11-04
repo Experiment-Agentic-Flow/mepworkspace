@@ -58,18 +58,12 @@ export const loadAnnotationGroupsForDrawing = createAction(
   (drawingId: string) => ({ drawingId })
 );
 
-export const commitPendingLinkedAnnotationGroups = createAction(
-  '[Annotations API] Commit Pending Linked Annotation Groups',
-  (groups: AnnotationGroup[]) => ({ groups })
-);
-
 export const AnnotationCommands = {
   syncSaveAnnotationGroupsSuccess,
   syncLinkedAnnotationGroup,
   syncUnlinkedAnnotationGroup,
   syncSavedAnnotationGroups,
   syncDeletedAnnotationGroups,
-  commitPendingLinkedAnnotationGroups,
   deleteAnnotationGroupsByItemIdsFromTypical,
   updateAnnotationGroupsUpdateTakeoffSagaSuccess,
   syncDeleteAnnotationGroupsByItemIdsFromTypicalSuccess,

@@ -25,7 +25,6 @@ import {
   clearSelectedAnnotations,
   commitPendingAnnotationGroups,
   commitPendingAnnotationGroupsSuccess,
-  commitPendingLinkedAnnotationGroups,
   deleteAnnotationGroupById,
   deleteAnnotationGroupByIdError,
   deleteAnnotationGroupByIdSuccess,
@@ -251,30 +250,25 @@ export function annotationsReducer(
       break;
     }
 
-    case AnnotationCommands.commitPendingLinkedAnnotationGroups.type:
-    case commitPendingLinkedAnnotationGroups.type:
     case commitPendingAnnotationGroups.type: {
       // Moving the pending annotation group to be committed to `annotationGroupsBeingSaved`. If the group was
       // still pending and another save request came in, the newest changes would not be saved to the server (see
       // effects where saves for pending annotations are only applied locally until it's committed).
 
       const pendingAnnotationGroupsById = { ...state.pendingAnnotationGroupsById };
-
-      const groupsBeingSavedMap = new Map(state.annotationGroupsBeingSaved.map((g) => [g.id, g]));
-
+      let annotationGroupsBeingSaved: AnnotationGroup[] = [];
       action.groups.forEach((group) => {
         delete pendingAnnotationGroupsById[group.id];
-        groupsBeingSavedMap.set(group.id, group); // Overwrites duplicates
+        annotationGroupsBeingSaved.push(group);
       });
 
       state = {
         ...state,
-        annotationGroupsBeingSaved: Array.from(groupsBeingSavedMap.values()),
+        annotationGroupsBeingSaved: [...state.annotationGroupsBeingSaved, ...annotationGroupsBeingSaved],
         pendingAnnotationGroupsById,
       };
       break;
     }
-
     case discardPendingAnnotationGroup.type: {
       if (state.pendingAnnotationGroupsById[action.groupId]) {
         const pendingAnnotationGroups = { ...state.pendingAnnotationGroupsById };

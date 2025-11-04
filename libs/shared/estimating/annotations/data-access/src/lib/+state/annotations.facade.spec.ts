@@ -250,25 +250,6 @@ describe('AnnotationsFacade', () => {
     });
   });
 
-  describe('commitPendingLinkedAnnotationGroups', () => {
-    it('should dispatch commitPendingLinkedAnnotationGroups action with the provided groups', () => {
-      const storeStub = TestBed.inject(Store);
-      const dispatchSpy = jest.spyOn(storeStub, 'dispatch').mockImplementation();
-      const subject = TestBed.inject(AnnotationsFacade);
-
-      const annotationGroups = [
-        { id: 'group1', estimateId: 'estimate1', estimateLineItemId: 'item1' } as AnnotationGroup,
-        { id: 'group2', estimateId: 'estimate1', estimateLineItemId: 'item1' } as AnnotationGroup,
-      ];
-
-      subject.commitPendingLinkedAnnotationGroups(annotationGroups);
-
-      expect(dispatchSpy).toHaveBeenCalledWith(
-        annotationsActions.commitPendingLinkedAnnotationGroups(annotationGroups)
-      );
-    });
-  });
-
   describe('discardPendingAnnotationGroup', () => {
     it('should dispatch an action to discard a pending annotation group', () => {
       const storeStub = TestBed.inject(Store);
@@ -447,28 +428,6 @@ describe('AnnotationsFacade', () => {
       const subject = TestBed.inject(AnnotationsFacade);
 
       expect(subject.currentAdderOrElevationValue()).toEqual(789.12);
-    });
-  });
-
-  describe('annotationGroupsBeingSaved', () => {
-    it('should return the annotation groups being saved signal', () => {
-      const annotationGroups = [
-        { id: 'group1', estimateId: 'estimate1' } as AnnotationGroup,
-        { id: 'group2', estimateId: 'estimate1' } as AnnotationGroup,
-      ];
-      fakeSelector(annotationsSelectors.getAnnotationGroupsBeingSaved, of(annotationGroups));
-
-      const subject = TestBed.inject(AnnotationsFacade);
-
-      expect(subject.annotationGroupsBeingSaved()).toEqual(annotationGroups);
-    });
-
-    it('should return an empty array when no groups are being saved', () => {
-      fakeSelector(annotationsSelectors.getAnnotationGroupsBeingSaved, of([]));
-
-      const subject = TestBed.inject(AnnotationsFacade);
-
-      expect(subject.annotationGroupsBeingSaved()).toEqual([]);
     });
   });
 

@@ -51,12 +51,6 @@ export abstract class AnnotationsApi {
   >;
 
   /**
-   * Annotation groups being committed for the current takeoff operation.
-   * Populated when commitPendingAnnotationGroups action is dispatched.
-   */
-  readonly annotationGroupsBeingSaved: Signal<AnnotationGroup[]>;
-
-  /**
    * Emits the annotations groups filterable
    */
   readonly filterableAnnotationGroups$: Observable<AnnotationGroup[]>;
@@ -195,8 +189,6 @@ export abstract class AnnotationsApi {
 
   abstract setPendingAnnotationGroups(groups: AnnotationGroup[]): void;
   abstract discardPendingAnnotationGroups(groupIds: string[]): void;
-
-  abstract commitPendingLinkedAnnotationGroups(groups: AnnotationGroup[]): void;
 
   abstract commitPendingAnnotationGroupsByMultiPageId(multiPageId: string): void;
   abstract discardPendingAnnotationGroupsByMultiPageId(multiPageId: string): void;

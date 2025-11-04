@@ -591,7 +591,7 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
       // using first group: even if the measurement is multi-page, linking is initiated from a single group
       this.linkAnnotationGroupToSelectedLineItem(data.groupsToSave[0], takeoffInProgress.isLinkToEstimatingStep);
     } else {
-      this.annotationsApi.commitPendingLinkedAnnotationGroups(data.groupsToSave);
+      this.takeoffOrchestratorApi.setTakeoffAnnotationGroups(data.groupsToSave);
       this.coreTakeoffFacade.commitTakeoff();
     }
   }

@@ -41,11 +41,6 @@ export const commitPendingAnnotationGroupById = createAction(
   (groupId: string, patch: (group: AnnotationGroup) => void) => ({ groupId, patch })
 );
 
-export const commitPendingLinkedAnnotationGroups = createAction(
-  '[Annotations] Commit Pending Linked Annotation Groups',
-  (groups: AnnotationGroup[]) => ({ groups })
-);
-
 export const commitPendingAnnotationGroupsByMultiPageId = createAction(
   '[Annotations] Commit Pending Annotation Groups By Multi Page Id',
   (multiPageId: string) => ({ multiPageId })
@@ -448,7 +443,6 @@ const allAnnotationActions = union({
   saveAnnotationGroupsSuccess,
   saveAnnotationGroupsError,
   setPendingAnnotationGroups,
-  commitPendingLinkedAnnotationGroups,
   commitPendingAnnotationGroups,
   commitPendingAnnotationGroupById,
   commitPendingAnnotationGroupsByMultiPageId,

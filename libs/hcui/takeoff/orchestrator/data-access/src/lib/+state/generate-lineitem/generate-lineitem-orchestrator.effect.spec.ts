@@ -6,13 +6,13 @@ import { CoreTakeoffAction, CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/
 import { EstimateLineItemMapperService } from '@hcworkspace/hcui/takeoff/orchestrator/util';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 import { WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
-import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import * as EstimateTakeoffAction from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import {
   TakeoffOrchestratorAction,
   TakeoffOrchestratorDataAccessStateServiceInterface,
+  TakeoffOrchestratorFacade,
   TakeoffWbsBuilderService,
 } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { provideMockActions } from '@ngrx/effects/testing';
@@ -42,7 +42,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
   let stateService: TakeoffOrchestratorDataAccessStateServiceInterface;
   let takeoffWbsBuilderService: TakeoffWbsBuilderService;
   let estimateLineItemMapperService: EstimateLineItemMapperService;
-  let annotationsApi: AnnotationsApi;
+  let takeoffOrchestratorFacade: TakeoffOrchestratorFacade;
   let effect: GenerateLineItemOrchestratorEffects;
 
   beforeEach(() => {
@@ -74,8 +74,8 @@ describe('GenerateLineItemOrchestratorEffects', () => {
       suggestedTags: signal<WbsNodeExtended[]>([]),
     });
 
-    annotationsApi = {
-      annotationGroupsBeingSaved: annotationGroupsSignal,
+    takeoffOrchestratorFacade = {
+      takeoffAnnotationGroups: annotationGroupsSignal,
     } as any;
 
     estimateLineItemMapperService = {
@@ -94,7 +94,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
         { provide: TakeoffWbsBuilderService, useValue: takeoffWbsBuilderService },
         { provide: TakeoffOrchestratorDataAccessStateServiceInterface, useValue: stateService },
         { provide: HcuiWbsApi, useValue: hcuiWbsApi },
-        { provide: AnnotationsApi, useValue: annotationsApi },
+        { provide: TakeoffOrchestratorFacade, useValue: takeoffOrchestratorFacade },
         { provide: EstimateLineItemMapperService, useValue: estimateLineItemMapperService },
         provideMockActions(() => actions$),
         provideMockStore({}),

@@ -18,7 +18,6 @@ import {
   AnnotationGroup,
   AnnotationGroupType,
   CrudOperation,
-  CrudOperation,
   DescriptionByTakeoffIds,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationQuantityProcessor, Quantities } from '@hcworkspace/shared/estimating/annotations/util';
@@ -223,13 +222,13 @@ describe('GraphicalTakeoffComponent', () => {
     takeoffOrchestratorApi = MockService(TakeoffOrchestratorApi, {
       createTakeoffHubConnection() {},
       disconnectTakeoffHub() {},
+      setTakeoffAnnotationGroups() {},
     });
     spyOnAllFunctions(takeoffOrchestratorApi);
 
     annotationsApi = MockService(AnnotationsApi, {
       clearSelectedAnnotations: jest.fn(),
       persistGroups: jest.fn(),
-      commitPendingLinkedAnnotationGroups: jest.fn(),
       linkedAnnotationGroupsPersistenceRequiresHandling$: new Subject<AnnotationGroupPersistenceData>(),
       linkedAnnotationGroupsDeletionRequiresHandling$: new Subject<AnnotationGroup>(),
     });
@@ -1494,14 +1493,14 @@ describe('GraphicalTakeoffComponent', () => {
             annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$ as Subject<AnnotationGroupPersistenceData>;
 
           jest.spyOn(coreTakeoffFacade, 'commitTakeoff');
-          jest.spyOn(annotationsApi, 'commitPendingLinkedAnnotationGroups');
+          jest.spyOn(takeoffOrchestratorApi, 'setTakeoffAnnotationGroups');
 
           createComponent();
 
           linkedAnnotationGroupsPersistenceRequiresHandling$.next(annotationGroupPersistenceData);
 
-          expect(annotationsApi.commitPendingLinkedAnnotationGroups).toHaveBeenCalledTimes(1);
-          expect(annotationsApi.commitPendingLinkedAnnotationGroups).toHaveBeenCalledWith([annotationGroup]);
+          expect(takeoffOrchestratorApi.setTakeoffAnnotationGroups).toHaveBeenCalledTimes(1);
+          expect(takeoffOrchestratorApi.setTakeoffAnnotationGroups).toHaveBeenCalledWith([annotationGroup]);
           expect(coreTakeoffFacade.commitTakeoff).toHaveBeenCalledTimes(1);
           expect(coreTakeoffFacade.commitTakeoff).toHaveBeenCalledWith();
         });
