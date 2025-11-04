@@ -9,9 +9,7 @@ import { HttpErrorResponse } from "@angular/common/http";
 
 export class TakeoffCalculatorState {
     public readonly messageSeparator = "\r\n\r\n";
-    public values: VariableValue[]; // keeps track of values generated from takeoff calc locallly
     public formulaResult: FormulaResult = new FormulaResult(); // input for takeoff calc
-    public memberFormulaResults: VariableValue[] = []; // input for takeoff calc
     public variablesList: Variable[]; // new name for variablesList
     public formulaUnit: string;
     public status = TakeoffCalculatorStatus.None;
@@ -32,7 +30,6 @@ export class TakeoffCalculatorState {
     public formulaCalculationComplete$ = this.formulaCalculationCompleteSubject.asObservable();
 
     constructor(public translation: TranslocoService, public formulaEngineManager: FormulaEngineManager, public canConvertUnits: (unit1: string, unit2: string) => boolean) {
-      this.memberFormulaResults = [];
       this.status = TakeoffCalculatorStatus.None;
       this.unitMismatch = false;
       this.formulaNotFound = false;
@@ -55,7 +52,6 @@ export class TakeoffCalculatorState {
 
     clear() {
         this.formulaResult = new FormulaResult();
-        this.values = [];
         this.variablesList = [];
         this.clearErrorMessage();
         this.unitMismatch = false;

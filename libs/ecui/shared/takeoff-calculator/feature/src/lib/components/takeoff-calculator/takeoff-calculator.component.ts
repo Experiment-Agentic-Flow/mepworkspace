@@ -42,7 +42,6 @@ import { SuggestionSelection } from '@hcworkspace/ecui/ui-common';
 import { ChangeMethod } from '@hcworkspace/ecui/utils-common-model';
 import { CancelRunData, SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { CanvasTool } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 
 export enum TakeoffCalculatorStatus {
   None = "none",

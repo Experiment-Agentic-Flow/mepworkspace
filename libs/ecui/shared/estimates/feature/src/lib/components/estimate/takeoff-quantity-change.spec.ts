@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { TranslocoService } from '@jsverse/transloco';
-import { EMPTY, Observable, of, throwError } from 'rxjs';
+import { EMPTY, Observable, of, Subject } from 'rxjs';
 import { MockService } from 'ng-mocks';
 // Long path
 import {
@@ -13,7 +13,7 @@ import {
 } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { StateService } from '../../application-services/state.service';
 import { UndoRedoStack } from '@hcworkspace/ecui/utils-common';
-import { DataType } from '@hcworkspace/ecui/utils-common-model';
+import { DataType, ValueAndUnit } from '@hcworkspace/ecui/utils-common-model';
 import { EstimateChangeNotifier, EstimateDataAccess } from '@hcworkspace/ecui/shared/estimates/feature';
 import {
   Estimate,
@@ -31,9 +31,9 @@ import {
 } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
 import { Pass, PassType, PassValue } from '../../data/pass';
 import { TakeoffQuantityChange } from './takeoff-quantity-change';
-import { EstimateItemWithOutOfSyncMeasurements } from './services/update-from-linked-measurements/update-from-out-of-sync-measurements-result.model';
 import { LinkedMeasurementsService } from './services/update-from-linked-measurements/linked-measurements.service';
 import { Measurement } from '@hcworkspace/shared/estimating/measurements/model';
+import { EstimateCommandSpinnerController } from './estimate-command-spinner-controller';
 
   
 describe('TakeoffQuantityChange', () => {
@@ -63,12 +63,32 @@ describe('TakeoffQuantityChange', () => {
   };
 
   const linkedMeasurementsService = <LinkedMeasurementsService> {
-    getUpdatedValuesFromOutOfSyncMeasurements(items: Map<string,EstimateItem>, only?: Measurement) {
+    getUpdatedValuesFromOneChangedMeasurement(items: Map<string,EstimateItem>, measurement: Measurement) {
        return of({ itemsWithOutOfSyncMeasurements: []});
     }
   }
 
   const ecNotifier = new EstimateChangeNotifier();
+
+  function createEstimateItemWithPass(id: string, annotationId = ''): EstimateItem {
+    const estimateItem = new EstimateItem(estimate, id);
+
+    Object.assign(estimateItem, { id, passesByNumber: { 
+      'passNumber_1': { 
+        passNumber: 1, 
+        remark: 'r',       
+        values: [
+          { name: 'L', value: 10, unit: 'ft', annotationId: annotationId },
+        ] 
+      } 
+    }});
+
+    return estimateItem;
+  }
+
+  const vuCount = new ValueAndUnit(10, 'each');
+  const vuLength = new ValueAndUnit(10, 'ft');
+  const vuArea = new ValueAndUnit(10, 'sqft');
 
   let subject: TakeoffQuantityChange;
   let viewState: ViewState;
@@ -78,6 +98,7 @@ describe('TakeoffQuantityChange', () => {
   let estimateDataAccess: EstimateDataAccess;
   let translation: TranslocoService;
   let takeoffCalculatorService: TakeoffCalculatorService;
+  let snackbarService: SnackbarService;
   let uiContext: { components: { component: any; data: any }[] };
   let estimate: Estimate;
   let estimateItem: EstimateItem;
@@ -125,7 +146,7 @@ describe('TakeoffQuantityChange', () => {
 
     unitRepository = unitRepositoryStub as UnitRepository;
     undoRedoStack = new UndoRedoStack();
-    const snackbarService = TestBed.inject(SnackbarService);
+    snackbarService = TestBed.inject(SnackbarService);
 
     subject = new TakeoffQuantityChange(viewState, translation, stateServiceStub, linkedMeasurementsService, takeoffCalculatorService, unitRepository, snackbarService, estimateDataAccess, undoRedoStack, uiContext);
     subject.takeoffCalculatorEstimateItem = estimateItem;
@@ -313,4 +334,93 @@ describe('TakeoffQuantityChange', () => {
     expect(spy).toHaveBeenCalled();
   });  
  
+  it('should do lots of things when updateEstimateItemsFromAnnotationChange', () => {
+    const annotationId = "123";
+    const selectedItem = createEstimateItemWithPass('i1', annotationId);
+    const secondItem = createEstimateItemWithPass('i2');
+    
+    const itemsWithOutOfSyncMeasurementsSubject = new Subject<any>();
+    let spy = spyOn(linkedMeasurementsService, "getUpdatedValuesFromOneChangedMeasurement").and.returnValue(itemsWithOutOfSyncMeasurementsSubject.asObservable());
+    let spyStartBlock = spyOn(undoRedoStack, "startBlock");
+    let spyEndBlock = spyOn(undoRedoStack, "endBlock");    
+    let spySnackbar = spyOn(snackbarService, "show");
+    let spyRefreshGrid = spyOn(viewState, "refreshGrid");
+
+    estimateDataAccess.batchUpdateEnd = jasmine.createSpy('batchUpdateEnd').and.callFake((cb: Function) => cb(1));
+    estimateDataAccess.batchUpdateBegin = jasmine.createSpy('batchUpdateBegin');
+    
+    const passModifierSpy = spyOn(subject.estimateItemPassModifier, 'replaceItemTakeoffQty').and.returnValue({ failureReason: undefined });
+    const spinnerController = new EstimateCommandSpinnerController();
+    
+    subject.updateEstimateItemsFromAnnotationChange([selectedItem], annotationId, vuCount, vuLength, vuArea, true, spinnerController);
+
+    expect(linkedMeasurementsService.getUpdatedValuesFromOneChangedMeasurement).toHaveBeenCalledTimes(1);
+    const arg = spy.calls.mostRecent().args[0];
+    expect(arg instanceof Map).toBeTrue();
+    expect(arg.has('i1')).toBeTrue();
+
+    const resultPayload = {
+      itemsWithOutOfSyncMeasurements: [
+        {
+          estimateItem: selectedItem,
+          passes: new Map<string, any>([
+            ['1', {
+              failureReason: null,
+              updatedPassResult: { value: 42, unit: 'ft' },
+              updatedPassValues: [{ name: 'L1', value: 42 }],
+              originalPass: { remark: 'r1', passNumber: 1 }
+            }],
+            ['2', {
+              failureReason: 'Could not retrieve fomrula',
+              updatedPassResult: null,
+              updatedPassValues: null,
+              originalPass: { remark: 'r2', passNumber: 2 }
+            }],
+            ['3', {
+              failureReason: null,
+              updatedPassResult: { value: 82, unit: 'ft' },
+              updatedPassValues: [{ name: 'L1', value: 82 }],
+              originalPass: { remark: 'r3', passNumber: 3 }
+            }]
+          ])
+        },
+        {
+          estimateItem: secondItem,
+          passes: new Map<string, any>([
+            ['1', {
+              failureReason: null,
+              updatedPassResult: { value: 7, unit: 'ft' },
+              updatedPassValues: [{ name: 'L', value: 7 }],
+              originalPass: { remark: 'r', passNumber: 1 }
+            }]
+          ])
+        }
+      ]
+    };
+    itemsWithOutOfSyncMeasurementsSubject.next(resultPayload);
+    itemsWithOutOfSyncMeasurementsSubject.complete();
+
+    expect(spyRefreshGrid).toHaveBeenCalled();
+    expect(spySnackbar).not.toHaveBeenCalled();
+    expect(spyStartBlock).toHaveBeenCalled();
+    expect(spyEndBlock).toHaveBeenCalled();
+    expect(estimateDataAccess.batchUpdateBegin).toHaveBeenCalled();
+    expect(estimateDataAccess.batchUpdateEnd).toHaveBeenCalled();
+    expect(passModifierSpy).toHaveBeenCalledTimes(3);
+  });
+
+  it('should show snackbar on updateEstimateItemsFromAnnotationChange fail', () => {
+    const annotationId = "123";
+    const selectedItem = createEstimateItemWithPass('i1', annotationId);
+    
+    const itemsWithOutOfSyncMeasurementsSubject = new Subject<any>();
+    let spy = spyOn(linkedMeasurementsService, "getUpdatedValuesFromOneChangedMeasurement").and.returnValue(itemsWithOutOfSyncMeasurementsSubject.asObservable())
+    let spySnackbar = spyOn(snackbarService, "show");
+    const spinnerController = new EstimateCommandSpinnerController();
+    
+    subject.updateEstimateItemsFromAnnotationChange([selectedItem], annotationId, vuCount, vuLength, vuArea, false, spinnerController);
+    itemsWithOutOfSyncMeasurementsSubject.error(new Error("oops"));
+
+    expect(spySnackbar).toHaveBeenCalled();
+  });
 });

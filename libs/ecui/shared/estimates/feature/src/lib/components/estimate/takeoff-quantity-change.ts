@@ -44,7 +44,7 @@ interface LinkUnlinkStateService {
 export class TakeoffQuantityChange {
   // set this whenever user changes the focus row
   public takeoffCalculatorEstimateItem: EstimateItem;
-  private readonly estimateItemPassModifier: EstimateItemPassModifier = new EstimateItemPassModifier();
+  public readonly estimateItemPassModifier: EstimateItemPassModifier = new EstimateItemPassModifier();
   
   constructor(
     public viewState: ViewState,
@@ -329,13 +329,13 @@ export class TakeoffQuantityChange {
     const measurement = { } as Measurement;
     measurement.id = annotationId;
     measurement.isLinked = true;
-    measurement.count = countValueAndUnit?.value ?? 0;
-    measurement.length = lengthValueAndUnit?.value ?? 0;
-    measurement.area = areaValueAndUnit?.value ?? 0;
+    measurement.count = countValueAndUnit.value;
+    measurement.length = lengthValueAndUnit.value;
+    measurement.area = areaValueAndUnit.value;
 
     spinnerController.showSpinner();
 
-    this.linkedMeasurementsService.getUpdatedValuesFromOutOfSyncMeasurements(estimateItemsMapById, measurement).subscribe({
+    this.linkedMeasurementsService.getUpdatedValuesFromOneChangedMeasurement(estimateItemsMapById, measurement).subscribe({
       next: (result) => {
         try {
           let estimateItemsWithOutOfSyncMeasurementsCount = 0;
