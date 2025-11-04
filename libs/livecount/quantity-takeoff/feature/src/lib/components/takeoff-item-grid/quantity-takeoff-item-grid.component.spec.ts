@@ -48,6 +48,7 @@ import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphi
 import { provideMockStore } from '@ngrx/store/testing';
 import { AnnotationsApi, AnnotationGroupPersistenceData } from '@hcworkspace/shared/estimating/annotations/api';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
+import exp from 'constants';
 
 jest.mock('jquery', () => {
   return {
@@ -5179,20 +5180,65 @@ describe(TakeoffItemGridComponent.name, () => {
       fixture.detectChanges();
     });
 
-    it('should reset pending annotation cell while canceling run', () => {
+    it('should reset pending annotation cell while selected drawing changes', () => {
       mockDxGridInstance();
 
       const addTakeoffButton = component.gridOptions.toolbarOptions.items.find(
         (item) => item.id === 'addTakeoffButton'
       );
       addTakeoffButton.itemClicked({});
-      component.activeQuantity = { name: 'count', annotationType: QuantityAnnotationType.count };
 
       mockSelectedDrawingSubject.next({
         id: 'drawing-456',
       });
 
       expect(newRowData.count).toBeUndefined();
+    });
+
+    it('should not reset pending annotation cell while selected scale changed from not set to valid', () => {
+      mockDxGridInstance();
+
+      const addTakeoffButton = component.gridOptions.toolbarOptions.items.find(
+        (item) => item.id === 'addTakeoffButton'
+      );
+      addTakeoffButton.itemClicked({});
+
+      mockSelectedDrawingSubject.next({
+        id: 'drawing-456',
+        scaleId: 'Not Set',
+      });
+
+      newRowData.length.pendingAnnotation = true;
+      mockSelectedDrawingSubject.next({
+        id: 'drawing-456',
+        scaleId: 'scale-123',
+      });
+
+      expect(newRowData.count).toBeUndefined();
+      expect(newRowData.length).toBeDefined();
+    });
+
+    it('should reset pending annotation cell while selected scale changed', () => {
+      mockDxGridInstance();
+
+      const addTakeoffButton = component.gridOptions.toolbarOptions.items.find(
+        (item) => item.id === 'addTakeoffButton'
+      );
+      addTakeoffButton.itemClicked({});
+
+      mockSelectedDrawingSubject.next({
+        id: 'drawing-456',
+        scaleId: 'scale-123',
+      });
+
+      newRowData.length.pendingAnnotation = true;
+      mockSelectedDrawingSubject.next({
+        id: 'drawing-456',
+        scaleId: 'scale-456',
+      });
+
+      expect(newRowData.count).toBeUndefined();
+      expect(newRowData.length).toBeUndefined();
     });
   });
 
@@ -5285,7 +5331,7 @@ describe(TakeoffItemGridComponent.name, () => {
         itemDescription: undefined,
         annotationGroupType: AnnotationGroupType.manualCountTakeoff,
         isLinkToEstimatingStep: false,
-        presentation: 'primary',
+        presentation: 'secondary',
       });
     });
 
