@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { EMPTY, of } from 'rxjs';
+import { of } from 'rxjs';
 import { LoginOrchestrationStateService } from './login-ochestration-state.service';
 import { LoginOrchestrationFacade } from '../+state/login-orchestration/login-orchestration.facade';
 import { UserProfile } from '../models/user-profile.model';
