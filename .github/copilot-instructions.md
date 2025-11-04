@@ -75,6 +75,11 @@ All review commands utilize the dedicated Angular Reviewer chat mode (`angular-r
 | `/scan secrets` | Check for committed credentials | Pattern + heuristic scan for tokens/passwords |
 
 #### Pull Request Reviews (Bitbucket)
+
+**IMPORTANT:** All PR reviews MUST be performed via the **Bitbucket MCP server** with the following repository details:
+- **Bitbucket Project:** `MP`
+- **Bitbucket Repository:** `mepworkspace`
+
 When a user requests a PR review (e.g. `/review pr 1234`):
 1. Use `bitbucket-mcp` to fetch the pull request metadata (title, author, branches).
 2. Call the `get_diff` method to retrieve all file changes for the PR.
