@@ -1,0 +1,10 @@
+<div class="h-100">
+  <ng-container *ngIf="showLayout$ | async; else contentOnly">
+    <mep-layout>
+    </mep-layout>
+  </ng-container>
+  <ng-template #contentOnly>
+    <!-- Content without layout for login/logout/auth pages -->
+    <router-outlet></router-outlet>
+  </ng-template>
+</div>
