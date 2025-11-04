@@ -22,7 +22,7 @@ export class EstimateLandingPageComponent {
       action: () => this.onAddDrawings(),
     },
     {
-      icon: '/assets/estimation/images/build.svg',
+      icon: '/assets/estimation/images/wbs-outline.svg',
       title: 'Work Breakdowns',
       description: 'Organize your project into phases and manageable work segments.',
       subDescriptions: ['Create estimate level work structures', 'Phase and milestone tracking'],

@@ -4,17 +4,17 @@
 .mep-tile {
   display: flex;
   flex-direction: column;
-  background-color: colors.$col_neutral_white;
-  border: 1px solid colors.$col_neutral_gray_1;
-  border-radius: 8px;
-  padding: 16px 10px 10px 10px;
   gap: 16px;
   width: 100%;
   height: 100%;
+  padding: 16px 10px 10px;
+  background-color: colors.$col_neutral_white;
+  border: 1px solid colors.$col_neutral_gray_1;
+  border-radius: 8px;
   box-sizing: border-box;
-  transition: box-shadow 0.2s ease-in-out;
   font-family: font.$sans-serif;
   color: colors.$col_neutral_gray_10;
+  transition: box-shadow 0.2s ease-in-out;
 
   &:hover {
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
@@ -35,15 +35,15 @@
     height: 24px;
 
     svg-icon {
-      width: 24px;
-      height: 24px;
       display: flex;
       align-items: center;
       justify-content: center;
+      width: inherit;
+      height: inherit;
 
       ::ng-deep svg {
-        width: 24px;
-        height: 24px;
+        width: inherit;
+        height: inherit;
 
         path {
           fill: colors.$col_trimble_brand_blue;
@@ -66,7 +66,8 @@
     gap: 12px;
   }
 
-  &__description {
+  &__description,
+  &__sub-descriptions li {
     margin: 0;
     font-weight: font.$font-weight-regular;
     font-size: 14px;
@@ -74,15 +75,11 @@
   }
 
   &__sub-descriptions {
-    margin: 0;
     padding-left: 20px;
     list-style: none;
 
     li {
       position: relative;
-      font-weight: font.$font-weight-regular;
-      font-size: 14px;
-      line-height: 21px;
       margin-bottom: 4px;
 
       &:last-child {
@@ -100,59 +97,52 @@
   &__footer {
     display: flex;
     align-items: center;
-    justify-content: flex-start;
-
-    dx-button {
-      width: auto;
-    }
   }
 }
 
-:host ::ng-deep .mep-tile__custom-button {
-  &.dx-button.dx-button-mode-outlined.dx-button-default {
-    width: auto !important;
-    border: 1px solid colors.$col_trimble_brand_blue !important;
-    border-radius: 8px !important;
-    background-color: transparent !important;
-    color: colors.$col_trimble_brand_blue !important;
-    font-family: font.$sans-serif !important;
-    font-weight: font.$font-weight-semi-bold !important;
-    font-size: 14px !important;
-    line-height: 16px !important;
-    padding: 8px 0 !important;
-    height: 32px !important;
-    min-width: auto !important;
-    max-width: none !important;
-    transition: all 0.2s ease-in-out;
+:host ::ng-deep .mep-tile__custom-button.dx-button.dx-button-mode-outlined.dx-button-default {
+  width: auto;
+  min-width: auto;
+  max-width: none;
+  height: 32px;
+  padding: 8px 0;
+  border: 1px solid colors.$col_trimble_brand_blue;
+  border-radius: 8px;
+  background-color: transparent;
+  color: colors.$col_trimble_brand_blue;
+  font-family: font.$sans-serif;
+  font-weight: font.$font-weight-semi-bold;
+  font-size: 14px;
+  line-height: 16px;
+  transition: all 0.2s ease-in-out;
 
-    &:hover:not(.dx-state-disabled),
-    &.dx-state-hover:not(.dx-state-disabled) {
-      background-color: colors.$col_neutral_gray_0 !important;
-      border-color: colors.$col_neutral_gray_9 !important;
-      color: colors.$col_neutral_gray_9 !important;
-    }
+  &:hover:not(.dx-state-disabled),
+  &.dx-state-hover:not(.dx-state-disabled) {
+    background-color: colors.$col_neutral_gray_0;
+    border-color: colors.$col_neutral_gray_9;
+    color: colors.$col_neutral_gray_9;
+  }
 
-    &:focus,
-    &:focus-visible,
-    &.dx-state-focused {
-      outline: none !important;
-      box-shadow: none !important;
-    }
+  &:focus,
+  &:focus-visible,
+  &.dx-state-focused {
+    outline: none;
+    box-shadow: none;
+  }
 
-    &:focus:not(.dx-state-disabled),
-    &:focus-visible:not(.dx-state-disabled),
-    &:active:not(.dx-state-disabled),
-    &.dx-state-focused:not(.dx-state-disabled),
-    &.dx-state-active:not(.dx-state-disabled) {
-      background-color: colors.$col_neutral_gray_1 !important;
-      border-color: colors.$col_trimble_brand_blue !important;
-      color: colors.$col_trimble_brand_blue !important;
-    }
+  &:focus:not(.dx-state-disabled),
+  &:focus-visible:not(.dx-state-disabled),
+  &:active:not(.dx-state-disabled),
+  &.dx-state-focused:not(.dx-state-disabled),
+  &.dx-state-active:not(.dx-state-disabled) {
+    background-color: colors.$col_neutral_gray_1;
+    border-color: colors.$col_trimble_brand_blue;
+    color: colors.$col_trimble_brand_blue;
+  }
 
-    .dx-button-content {
-      display: flex !important;
-      align-items: center !important;
-      justify-content: center !important;
-    }
+  .dx-button-content {
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
 }
