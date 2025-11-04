@@ -827,6 +827,7 @@
       "@hcworkspace/vendorweb3d/support/feature": ["libs/vendorweb3d/support/feature/src/index.ts"],
       "@hcworkspace/vendorweb3d/support/model": ["libs/vendorweb3d/support/model/src/index.ts"],
       "@hcworkspace/workspace-plugin": ["tools/workspace-plugin/src/index.ts"],
+      "@hcworkspace/admin-assist-portal/app": ["apps/admin-assist-portal/src/app/index.ts"],
       "@hcworkspace/admin-assist-portal/login/feature": ["libs/admin-assist-portal/login/feature/src/index.ts"],
       "@hcworkspace/admin-assist-portal/home/feature": ["libs/admin-assist-portal/home/feature/src/index.ts"],
       "@hcworkspace/admin-assist-portal/transition/feature": ["libs/admin-assist-portal/transition/feature/src/index.ts"],
