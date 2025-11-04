@@ -5,22 +5,27 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  min-height: 100vh;
   padding: 32px;
   background-color: colors.$col_neutral_gray_light;
-  min-height: 100vh;
   box-sizing: border-box;
 
   &__header {
-    margin-bottom: 32px;
-    text-align: center;
     display: flex;
     flex-direction: column;
     align-items: center;
+    margin-bottom: 32px;
+    text-align: center;
+  }
+
+  &__title,
+  &__subtitle {
+    margin: 0;
+    font-family: font.$sans-serif;
   }
 
   &__title {
-    margin: 0 0 8px 0;
-    font-family: font.$sans-serif;
+    margin-bottom: 8px;
     font-weight: font.$font-weight-bold;
     font-size: 24px;
     line-height: 36px;
@@ -28,13 +33,17 @@
   }
 
   &__subtitle {
-    margin: 0;
-    font-family: font.$sans-serif;
+    max-width: 800px;
     font-weight: font.$font-weight-regular;
     font-size: 14px;
     line-height: 24px;
     color: colors.$col_neutral_gray_7;
-    max-width: 800px;
+  }
+
+  &__tiles,
+  &__footer {
+    max-width: 1400px;
+    width: 100%;
   }
 
   &__tiles {
@@ -42,8 +51,6 @@
     grid-template-columns: repeat(2, 1fr);
     gap: 16px;
     margin-bottom: 32px;
-    max-width: 1400px;
-    width: 100%;
 
     @media (max-width: 768px) {
       grid-template-columns: 1fr;
@@ -57,30 +64,5 @@
     justify-content: center;
     padding-top: 24px;
     border-top: 1px solid colors.$col_neutral_gray_1;
-    max-width: 1400px;
-    width: 100%;
-  }
-
-  &__checkbox {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    cursor: pointer;
-    font-family: font.$sans-serif;
-    font-weight: font.$font-weight-regular;
-    font-size: 14px;
-    color: colors.$col_neutral_gray_7;
-    user-select: none;
-
-    input[type='checkbox'] {
-      width: 16px;
-      height: 16px;
-      cursor: pointer;
-      margin: 0;
-    }
-
-    &:hover {
-      color: colors.$col_trimble_brand_neutral_gray;
-    }
   }
 }
