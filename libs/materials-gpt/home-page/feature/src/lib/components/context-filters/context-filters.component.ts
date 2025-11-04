@@ -9,7 +9,7 @@ import { DocumentType } from '@hcworkspace/materials-gpt/shared/model';
 })
 export class ContextFiltersComponent {
   @Output() contextSelected = new EventEmitter<DocumentType | undefined>();
-  selectedValue: DocumentType = DocumentType.Invoice;
+  selectedValue: DocumentType = DocumentType.AllData;
 
   chips = [
     { label: 'Invoices', value: DocumentType.Invoice },

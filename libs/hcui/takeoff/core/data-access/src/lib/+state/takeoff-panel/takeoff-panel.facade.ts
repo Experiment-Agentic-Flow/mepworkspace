@@ -1,18 +1,15 @@
 import { Injectable } from '@angular/core';
 import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
-import { Observable } from 'rxjs';
+import { map, Observable } from 'rxjs';
 import * as CoreTakeoffAction from '../core-takeoff.actions';
 import * as TakeoffQuery from '../core-takeoff.selectors';
 import * as TakeoffPanelAction from './takeoff-panel.actions';
 import * as TakeoffPanelQuery from './takeoff-panel.selectors';
 
-/**
- * Ngrx facade for the TakeoffPanelComponent
- * @remarks For use by the component only
- */
-@Injectable()
+@Injectable({ providedIn: 'root' })
 export class TakeoffPanelFacade {
   isTakeoffPanelBusy$: Observable<boolean>;
   isTakeoffPanelOpen$: Observable<boolean>;
