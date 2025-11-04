@@ -11,7 +11,7 @@ import { Measurement } from '@hcworkspace/shared/estimating/measurements/model';
 import { PassValue } from '../../../../data/pass';
 import { EstimateItemWithOutOfSyncMeasurements, PassValueWithOutOfSyncMeasurement, PassWithOutOfSyncMeasurements, UpdateFromOutOfSyncMeasurementsResult } from './update-from-out-of-sync-measurements-result.model';
 import { TranslocoService } from '@jsverse/transloco';
-import { StateService } from '../../../../application-services/state.service';
+import { StateService as ApplicationServicesStateService } from '../../../../application-services/state.service';
 
 interface EvaluatedFormulaResultWithContext {
   result: EvaluatedFormulaResult,
@@ -36,14 +36,22 @@ export class LinkedMeasurementsService {
   private readonly formulaEngineManager = inject(FormulaEngineManager);
   private readonly unitRepository = inject(UnitRepository);
   private readonly translocoService = inject(TranslocoService);
-  private readonly stateService = inject(StateService);
+  private readonly applicationServicesStateService = inject(ApplicationServicesStateService);
 
   private formulaRetrievalConcurrencyLimit: number = 5; // Define how many formulas to retrieve concurrently. Note some of the formulas will actually be available in the repository
   private formulaEvaluationConcurrencyLimit: number = 5; // Define how many formulas to evaluate concurrently. Note some of the formulas will be evaluated locally.
 
+  public getUpdatedValuesFromOutOfSyncMeasurements(estimateItems: Map<string,EstimateItem>): Observable<UpdateFromOutOfSyncMeasurementsResult> {
+    return this.getUpdatedValuesFromOutOfSyncMeasurementOrMeasurements(estimateItems);
+  }
+ 
+  public getUpdatedValuesFromOneChangedMeasurement(estimateItems: Map<string,EstimateItem>, measurement: Measurement): Observable<UpdateFromOutOfSyncMeasurementsResult> {
+    return this.getUpdatedValuesFromOutOfSyncMeasurementOrMeasurements(estimateItems, measurement);
+  }  
+
   // Return the updated pass values corresponding to the out of sync measurements linked to the input estimate items
   // No changes are done on the estimate items themselves
-  public getUpdatedValuesFromOutOfSyncMeasurements(estimateItems: Map<string,EstimateItem>, onlyThisMeasurement?: Measurement): Observable<UpdateFromOutOfSyncMeasurementsResult> {
+  private getUpdatedValuesFromOutOfSyncMeasurementOrMeasurements(estimateItems: Map<string,EstimateItem>, onlyThisMeasurement?: Measurement): Observable<UpdateFromOutOfSyncMeasurementsResult> {
     let getUnitByCode: (code: string) => UnitWithCode;
     const operationResult: UpdateFromOutOfSyncMeasurementsResult = { 
       itemsWithOutOfSyncMeasurements: []
@@ -425,14 +433,14 @@ export class LinkedMeasurementsService {
   }
 
   private getDrawingAreaUnit(): string {
-    return this.stateService.getDrawingAreaUnit();
+    return this.applicationServicesStateService.getDrawingAreaUnit();
   }
 
   private getDrawingLengthUnit(): string {
-    return this.stateService.getDrawingLengthUnit();
+    return this.applicationServicesStateService.getDrawingLengthUnit();
   }
 
   private getDrawingCountUnit(): string {
-    return this.stateService.getDrawingCountUnit();
+    return this.applicationServicesStateService.getDrawingCountUnit();
   }
 }

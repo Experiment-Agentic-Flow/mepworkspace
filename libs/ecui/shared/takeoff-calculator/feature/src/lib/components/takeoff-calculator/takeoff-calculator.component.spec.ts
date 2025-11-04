@@ -5,7 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { FormulaEngineService } from '@hcworkspace/ecui/shared/formula-engine/data-access';
 import { FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
-import { Formula, FormulaResult, Variable, VariableValue } from '@hcworkspace/ecui/shared/formulas/model';
+import { Formula, FormulaResult, FormulaTools, Variable, VariableValue } from '@hcworkspace/ecui/shared/formulas/model';
 import { UnitDto, UnitRepository, UnitTypeDto, UnitTypeTypeName, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { SnackbarService, SuggestionSelection, TextInputComponent, TextInputLogic, UiCommonModule, ViewRecGroupType } from '@hcworkspace/ecui/ui-common';
 import { RepositoryById, RepositoryByKey } from '@hcworkspace/ecui/utils-common';
@@ -381,7 +381,7 @@ describe('TakeoffCalculatorComponent', () => {
 
   it('should createAutoFormulaFromFormulaId', () => {
     const formulaId = Formula.autoformulaIdPrefix + "sqft";
-    const formula = component.createAutoFormulaFromFormulaId(formulaId);
+    const formula = FormulaTools.createAutoFormulaFromFormulaId(formulaId, (code: string) => component.unitByCodeRepository.getByKey(code));
     expect(formula.unit).toEqual("sqft");
   });
 
@@ -394,11 +394,11 @@ describe('TakeoffCalculatorComponent', () => {
 
     spyOn(TestBed.inject(FormulaRepository), 'getById').and.returnValue(of(formula1) as any);
 
-    component.getFormulaForPass(formula1.id).subscribe(formula => {
+    component.getFormulaById(formula1.id).subscribe(formula => {
       expect(formula.id).toEqual("1");
     });
 
-    component.getFormulaForPass(formula2.id).subscribe(formula => {
+    component.getFormulaById(formula2.id).subscribe(formula => {
       expect(Formula.isAutoFormulaId(formula.id)).toBe(true);
     });
   });

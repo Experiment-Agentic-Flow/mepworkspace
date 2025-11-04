@@ -270,7 +270,7 @@ export async function estCompBeforeEachAsync() {
   };
 
   const linkedMeasurementsServiceStub = <LinkedMeasurementsService> {
-    getUpdatedValuesFromOutOfSyncMeasurements(estimateItems: Map<string, EstimateItem>, measurement?: Measurement) {
+    getUpdatedValuesFromOneChangedMeasurement(estimateItems: Map<string, EstimateItem>, measurement: Measurement) {
       return of({ itemsWithOutOfSyncMeasurements: []});
     }
   }

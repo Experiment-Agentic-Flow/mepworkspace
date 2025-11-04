@@ -12,7 +12,7 @@ import { Formula } from '@hcworkspace/ecui/shared/formulas/model';
 import { Measurement } from '@hcworkspace/shared/estimating/measurements/model';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { PassValueWithOutOfSyncMeasurement, PassWithOutOfSyncMeasurements, UpdateFromOutOfSyncMeasurementsResult } from './update-from-out-of-sync-measurements-result.model';
-import { StateService } from '../../../../application-services/state.service';
+import { StateService as ApplicationServicesStateService } from '../../../../application-services/state.service';
 import { MockService } from 'ng-mocks';
 
 describe('LinkedMeasurementsService', () => {
@@ -30,11 +30,11 @@ describe('LinkedMeasurementsService', () => {
     evaluateFormula: jasmine.Spy;
   };
 
-  let stateService = MockService(StateService);
+  let applicationServicesStateService = MockService(ApplicationServicesStateService);
 
-  stateService.getDrawingAreaUnit = () => { return "sqft"; };
-  stateService.getDrawingLengthUnit = () => { return "ft"; };
-  stateService.getDrawingCountUnit = () => { return "each"; };
+  applicationServicesStateService.getDrawingAreaUnit = () => { return "sqft"; };
+  applicationServicesStateService.getDrawingLengthUnit = () => { return "ft"; };
+  applicationServicesStateService.getDrawingCountUnit = () => { return "each"; };
 
   beforeEach(() => {
     measurementsApiMock = jasmine.createSpyObj<MeasurementsApi>('MeasurementsApi', ['getMeasurementsByEstimateId']);
@@ -202,7 +202,7 @@ describe('LinkedMeasurementsService', () => {
       ],
       providers: [
         LinkedMeasurementsService,
-        { provide: StateService, useValue: stateService },
+        { provide: ApplicationServicesStateService, useValue: applicationServicesStateService },
         { provide: MeasurementsApi, useValue: measurementsApiMock },
         { provide: FormulaEngineManager, useValue: formulaEngineManagerMock },
         // use the actual unit repository since it is easier to mock the units service (it actually returns copies of the real units)
@@ -265,7 +265,7 @@ describe('LinkedMeasurementsService', () => {
   }));
 
 
-  it('should compute updated pass values when onlyThisMeasurement is out of sync', fakeAsync(() => {
+  it('should compute updated pass values when one changed measurement is out of sync', fakeAsync(() => {
     // make sure there is a measurement that does not match the measurement we are testing via onlyThisMeasurement  
     const estimateItem = createEstimateItem('i1',
       createPass('formula-1', 10, 'ft', [new PassValue('L1', 'ft', 10, 'Length', 'drawing1', 'm1'), new PassValue('W1', 'ft', 10, 'Width', 'drawing1', 'm2')])
@@ -298,7 +298,7 @@ describe('LinkedMeasurementsService', () => {
     formulaEngineManagerMock.evaluateFormula.and.returnValue(of(createFormulaResult(20, 'ft')));
 
     let actualResult;
-    service.getUpdatedValuesFromOutOfSyncMeasurements(estimateItemsById, measurement).subscribe(res => actualResult = res);
+    service.getUpdatedValuesFromOneChangedMeasurement(estimateItemsById, measurement).subscribe(res => actualResult = res);
     tick();
       
     checkResultMatchesExpected(expectedResult, actualResult);
