@@ -1234,6 +1234,62 @@ describe(TakeoffItemGridComponent.name, () => {
           expect(toastService.success).toHaveBeenCalledWith(successMessage);
         });
 
+        describe('manual items delete', () => {
+          let endCustomLoadingSpy: jest.Mock;
+
+          beforeEach(() => {
+            endCustomLoadingSpy = jest.fn();
+            component.mepGrid = {
+              dxGrid: {
+                instance: {
+                  instance: jest.fn().mockReturnValue({
+                    beginCustomLoading: jest.fn(),
+                    endCustomLoading: endCustomLoadingSpy,
+                  }),
+                },
+              },
+            } as any;
+          });
+
+          it('should show error toast when manual takeoff item deletion fails', fakeAsync(() => {
+            const errorMessage = 'Delete failed';
+            translocoService.translate.mockReturnValueOnce(errorMessage);
+
+            // Trigger the deletion failure event
+            (quantityTakeoffManagerFacade.isTakeoffItemDeleted$ as Subject<boolean>).next(false);
+
+            // Wait for async operations
+            tick();
+
+            // Verify expectations
+            expect(toastService.error).toHaveBeenCalledWith(errorMessage);
+            expect(translocoService.translate).toHaveBeenCalledWith(
+              'quantityTakeoffFeature.deleteTakeoff.deleteFailed'
+            );
+            expect(quantityTakeoffManagerFacade.resetQuantityTakeoffIdsAndIsTakeoffItemDeleted).toHaveBeenCalled();
+            expect(endCustomLoadingSpy).toHaveBeenCalled();
+          }));
+
+          it('should not show error toast when manual takeoff item deletion success', fakeAsync(() => {
+            const errorMessage = 'Delete failed';
+            translocoService.translate.mockReturnValue(errorMessage);
+
+            // Clear any previous calls
+            jest.clearAllMocks();
+
+            // Trigger with true - should NOT trigger the failure subscription
+            (quantityTakeoffManagerFacade.isTakeoffItemDeleted$ as Subject<boolean>).next(true);
+
+            // Wait for async operations
+            tick();
+
+            // Verify the failure subscription was NOT triggered
+            expect(toastService.error).not.toHaveBeenCalled();
+            expect(endCustomLoadingSpy).not.toHaveBeenCalled();
+            expect(quantityTakeoffManagerFacade.resetQuantityTakeoffIdsAndIsTakeoffItemDeleted).not.toHaveBeenCalled();
+          }));
+        });
+
         it('should show error toast when annotation group deletion has failed', () => {
           const errorMessage = 'error';
           translocoService.translate.mockReturnValueOnce(errorMessage);

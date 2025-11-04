@@ -70,7 +70,7 @@ export const quantityTakeoffManagerReducer = createReducer<QuantityTakeoffManage
   on(quantityTakeoffManagerAction.takeoffEntryDeleteFailure, (state) => ({
     ...state,
     quantityTakeoffIdsForDeletion: undefined,
-    isTakeoffItemDeleted: undefined,
+    isTakeoffItemDeleted: false,
   })),
   on(quantityTakeoffManagerAction.resetQuantityTakeoffIdsAndIsTakeoffItemDeleted, (state) => ({
     ...state,

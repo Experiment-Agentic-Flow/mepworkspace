@@ -90,7 +90,7 @@ describe('QunatityTakeoffItemDetailReducer', () => {
     it('should set isTakeoffItemDeleted false', () => {
       const result = quantityTakeoffManagerReducer(state, quantityTakeoffManagerAction.takeoffEntryDeleteFailure({ error: new Error('test') }));
 
-      expect(result.quantityTakeoffIdsForDeletion).toBeUndefined();
+      expect(result.quantityTakeoffIdsForDeletion).toBeFalsy();
     });
   });
 
