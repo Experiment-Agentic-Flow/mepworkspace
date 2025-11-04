@@ -46,7 +46,9 @@
                             <mat-chip ngDefaultControl id="allowance_{{opt.value}}" class="common-chip"
                                 *ngFor="let opt of cableLength.opts.overrideDesignAllowanceType.availableOptions"
                                 [editable]="false"
-                                [disabled]="cableLength.setting.shouldOverrideDesignAllowance === false || !isInputEnabledSignal()"
+                                [disabled]="cableLength.setting.shouldOverrideDesignAllowance === false 
+                                            || !isInputEnabledSignal() 
+                                            || !this.checkIfDesignAllowanceValid(cableLength.setting.overrideDesignAllowance, cableLength.opts.overrideDesignAllowance)"
                                 disableRipple="true"
                                 [highlighted]="opt.value === cableLength.setting.overrideDesignAllowanceType"
                                 [(ngModel)]="cableLength.setting.overrideDesignAllowanceType"
