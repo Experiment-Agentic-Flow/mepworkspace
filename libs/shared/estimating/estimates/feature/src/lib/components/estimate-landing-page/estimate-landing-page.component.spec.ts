@@ -1,12 +1,29 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { EstimateLandingPageComponent } from './estimate-landing-page.component';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { signal, WritableSignal } from '@angular/core';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { SvgIconRegistryService, SvgLoader } from 'angular-svg-icon';
+import { of } from 'rxjs';
 
 describe('EstimateLandingPageComponent', () => {
   let component: EstimateLandingPageComponent;
   let fixture: ComponentFixture<EstimateLandingPageComponent>;
+  let mockSelectedEstimateSignal: WritableSignal<any>;
 
   beforeEach(async () => {
+    mockSelectedEstimateSignal = signal(null);
+
+    const mockEstimatesApi = {
+      selectedEstimate: mockSelectedEstimateSignal,
+    } as unknown as EstimatesApi;
+
+    const mockSvgLoader = {
+      getSvg: () => of('<svg></svg>'),
+    } as unknown as SvgLoader;
+
     await TestBed.configureTestingModule({
       imports: [
         EstimateLandingPageComponent,
@@ -18,7 +35,13 @@ describe('EstimateLandingPageComponent', () => {
           },
         }),
       ],
-      providers: [],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        SvgIconRegistryService,
+        { provide: SvgLoader, useValue: mockSvgLoader },
+        { provide: EstimatesApi, useValue: mockEstimatesApi },
+      ],
     }).compileComponents();
   });
 
@@ -99,7 +122,7 @@ describe('EstimateLandingPageComponent', () => {
       fixture.detectChanges();
       expect(component.estimateName()).toBe('');
     });
-    
+
     it('should initialize tiles array with 4 items', () => {
       expect(component.tiles).toBeDefined();
       expect(component.tiles.length).toBe(4);
