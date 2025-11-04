@@ -5,5 +5,8 @@
     "messageRight": "you need to associate this job with a Trimble Connect project.",
     "createProject": "Create New Project",
     "selectProject": "Select Existing Project"
+  },
+  "estimateLandingPage": {
+    "subtitle": "Streamline your estimation process with our comprehensive suite of tools. From drawing imports to automated counting, we've got every aspect of your workflow covered."
   }
 }
