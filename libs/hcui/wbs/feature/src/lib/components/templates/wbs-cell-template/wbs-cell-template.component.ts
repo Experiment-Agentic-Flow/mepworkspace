@@ -35,7 +35,7 @@ export class WbsCellTemplateComponent extends BaseCellTemplateComponent {
 
   getCellInfo = (cell: any): Signal<WbsCellInfo> => {
     // Create a unique cache key based on cell identity
-    const cacheKey = `${cell.rowIndex}_${cell.column.dataField}`;
+    const cacheKey = `${cell.data.id}_${cell.column.dataField}`;
 
     // Return cached cell info if it exists
     if (this.cellInfoLookup.has(cacheKey)) {
@@ -46,6 +46,7 @@ export class WbsCellTemplateComponent extends BaseCellTemplateComponent {
     var wbsCategoryName = this.getWbsCategoryNameFromDatafield(wbsCategoryField);
 
     // Get the category Id from line metadata
+    
     const computedWbsCellInfo = computed(() => {
       // Need category details to be able to get the color
       var wbsCategoryForCell = this.estimatesApi.getEstimateWbsTreeByName(wbsCategoryName);
