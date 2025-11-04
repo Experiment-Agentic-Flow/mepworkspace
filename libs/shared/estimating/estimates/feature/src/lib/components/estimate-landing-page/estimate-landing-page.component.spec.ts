@@ -194,4 +194,30 @@ describe('EstimateLandingPageComponent', () => {
       expect(console.log).toHaveBeenCalledWith('Perform takeoff clicked');
     });
   });
+
+  describe('Tile action arrow functions', () => {
+    it('should call onAddDrawings when first tile action arrow function is executed (line 28)', () => {
+      const spy = jest.spyOn(component, 'onAddDrawings');
+      component.tiles[0].action();
+      expect(spy).toHaveBeenCalled();
+    });
+
+    it('should call onSetupWorkBreakdowns when second tile action arrow function is executed (line 36)', () => {
+      const spy = jest.spyOn(component, 'onSetupWorkBreakdowns');
+      component.tiles[1].action();
+      expect(spy).toHaveBeenCalled();
+    });
+
+    it('should call onCreateDesignation when third tile action arrow function is executed (line 44)', () => {
+      const spy = jest.spyOn(component, 'onCreateDesignation');
+      component.tiles[2].action();
+      expect(spy).toHaveBeenCalled();
+    });
+
+    it('should call onPerformTakeoff when fourth tile action arrow function is executed (line 52)', () => {
+      const spy = jest.spyOn(component, 'onPerformTakeoff');
+      component.tiles[3].action();
+      expect(spy).toHaveBeenCalled();
+    });
+  });
 });
