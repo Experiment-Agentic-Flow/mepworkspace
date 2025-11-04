@@ -19,6 +19,9 @@
       - [Special Instructions](#special-instructions)
       - [Quick Commands](#quick-commands)
       - [Customization](#customization)
+    - [Bitbucket MCP Setup](#bitbucket-mcp-setup)
+      - [Setup Instructions](#setup-instructions)
+      - [Available Review Commands](#available-review-commands)
   - [Getting Started](#getting-started)
     - [Prerequisites](#prerequisites)
       - [Required Software](#required-software)
@@ -256,6 +259,53 @@ Example `.copilotrc`:
 ```
 
 For more details, see the [GitHub Copilot documentation](https://docs.github.com/en/copilot).
+
+### Bitbucket MCP Setup
+
+The workspace supports AI-assisted PR reviews via GitHub Copilot using the Model Context Protocol (MCP) Bitbucket server.
+
+#### Setup Instructions
+
+The Bitbucket MCP server is pre-configured in `.vscode/mcp.json` and connects through a proxy server that handles authentication automatically. No additional configuration is required.
+
+**Configuration Example:**
+
+The Bitbucket MCP server should be configured in `.vscode/mcp.json` as follows:
+
+```json
+{
+  "servers": {
+    "bitbucket": {
+      "url": "https://dev-mcpbitbucket.mepdevelopment.net/mcp"
+    }
+  }
+}
+```
+
+To verify the setup works, in GitHub Copilot Chat try:
+
+```text
+/review pr [ID] project MP repository mepworkspace
+```
+
+If the MCP server is not responding, restart VS Code to ensure the configuration is loaded.
+
+#### Available Review Commands
+
+Once configured, you can use these commands in GitHub Copilot Chat:
+
+| Command | Purpose |
+|---------|---------|
+| `/review pr <id> project MP repository mepworkspace` | Full PR review with risk assessment |
+| `/review` | Review current file or staged changes |
+| `/review performance` | Performance-focused review |
+| `/review security` | Security vulnerability scan |
+| `/review architecture` | Check Nx layering and dependencies |
+| `/review accessibility` | Accessibility compliance check |
+
+**Note:** For PR reviews, you must specify the project (`MP`) and repository (`mepworkspace`) to connect to the correct Bitbucket instance.
+
+For more information about available review commands and workflows, see `.github/copilot-instructions.md` and `.github/chatmodes/angular-reviewer.chatmode.md`.
 
 ## Getting Started
 
