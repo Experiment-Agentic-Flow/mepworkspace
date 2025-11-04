@@ -37,8 +37,9 @@ import { AssemblyTakeoffFacade, AssemblyTakeoffService } from '@hcworkspace/hcui
 import { EstimateItemUpdateNotificationsService } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { GridRefreshService } from '@hcworkspace/hcui/takeoff/core/feature';
 import { TakeoffOrchestratorApi } from '@hcworkspace/hcui/takeoff/orchestrator/api';
-import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
-import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
+import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
+import { WbsCellTemplateComponent, WbsCellTemplateExtensions } from '@hcworkspace/hcui/wbs/feature';
+import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
@@ -62,13 +63,13 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { EstimateTakeoffFacade, SelectedItemsSignalService } from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimateLineItem, OriginTranslated } from '@hcworkspace/takeoff/estimate/model';
-import { TakeoffOrchestratorFacade, TakeoffWbsBuilderService } from '@hcworkspace/takeoff/orchestrator/data-access';
+import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { TranslocoService } from '@jsverse/transloco';
 import DataSource from 'devextreme/data/data_source';
 import { ContextMenuPreparingEvent } from 'devextreme/ui/data_grid';
 import { cloneDeep } from 'lodash';
 import { BehaviorSubject, Observable, Subject, combineLatest, of } from 'rxjs';
-import { catchError, delay, filter, map, take, takeUntil, takeWhile, tap, withLatestFrom } from 'rxjs/operators';
+import { catchError, filter, map, take, takeUntil, takeWhile, withLatestFrom } from 'rxjs/operators';
 import { FeatureFlags } from '../../../../../takeoff-flags';
 import { ContentViewTypeService } from '../../services/content-view-type.service';
 import { TakeoffAuditTrailGridColumnDefinition } from './configuration/takeoff-audit-trail-grid-column-definition';
@@ -77,12 +78,10 @@ import {
   TakeoffAuditTrailGridContextMenuDefinition,
   TakeoffContextMenuAction,
 } from './configuration/takeoff-audit-trail-grid-context-menu-definition';
-import { TakeoffAuditTrailGridExtensionMethods } from './configuration/takeoff-audit-trail-grid-extension-methods';
 import { TakeoffAuditTrailGridNaElectricalConfig } from './configuration/takeoff-audit-trail-grid-na-electrical.config';
 import { TakeoffAuditTrailGridNaMechanicalConfig } from './configuration/takeoff-audit-trail-grid-na-mechanical.config';
 import { TakeoffAuditTrailGridUkConfig } from './configuration/takeoff-audit-trail-grid-uk.config';
 import { TakeoffAuditTrailGridToolbarHelperService } from './helpers/takeoff-audit-trail-grid-toolbar-helper.service';
-import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
 import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
 
 export const auditTrailGrid_settingsKey = 'auditTrailGrid';
@@ -92,8 +91,7 @@ export const auditTrailGrid_settingsKey = 'auditTrailGrid';
   templateUrl: './takeoff-audit-trail-grid.component.html',
   styleUrls: ['./takeoff-audit-trail-grid.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  //imported all configs as providers in order to create a new instance of each of them so the grid options (and columns)
-  //will get updated when the component is initialized
+  // Imported all configs as providers in order to create a new instance of each of them so the grid options (and columns)
   providers: [
     TakeoffAuditTrailGridConfigFactory,
     TakeoffAuditTrailGridNaMechanicalConfig,
@@ -114,7 +112,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   sourceFilterValues: CatalogTranslated[] = [];
   originValues: OriginTranslated[] = [];
 
-  wbsTreeActiveNodesDictionary: { [key: string]: WbsNode[] } = {};
   estimateWbsTrees: WorkBreakdownTree[] = [];
 
   isGridLoadPanelDisabled = computed(() => {
@@ -166,14 +163,12 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     private assemblyTakeoffFacade: AssemblyTakeoffFacade,
     private typicalsApi: TypicalsApi,
     private selectedItemsSignalService: SelectedItemsSignalService,
-    private auditTrailGridColumnDefinition: TakeoffAuditTrailGridColumnDefinition,
+    private columnDefinitions: TakeoffAuditTrailGridColumnDefinition,
     private assemblyTakeoffService: AssemblyTakeoffService,
     private router: Router,
     private viewContainerRef: ViewContainerRef,
     private featureFlagsApi: FeatureFlagsApi,
     private dialogService: MepDialogService,
-    private hcuiWbsApi: HcuiWbsApi,
-    private takeoffWbsBuilderService: TakeoffWbsBuilderService,
     private takeoffOrchestratorFacade: TakeoffOrchestratorFacade,
     private annotationsApi: AnnotationsApi,
     private hcuiEstimatesApi: HcuiEstimatesApi,
@@ -190,18 +185,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       this.createGridOptions();
     });
 
-    this.hcuiWbsApi.createNodeSuccess$
-      .pipe(
-        takeUntilDestroyed(),
-        delay(50),
-        map(() => this.hcuiWbsApi.lastCreatedNode()),
-        filter((lastCreatedNode) => !!lastCreatedNode),
-        tap((lastCreatedNode) => {
-          this.updateWbsFilterDataSource(lastCreatedNode.treeId);
-        })
-      )
-      .subscribe();
-
     this.itemUpdates$.pipe(takeUntilDestroyed()).subscribe(() => {
       // Refresh the audit trail when an estimate item is updated
       this.refreshGrid();
@@ -209,7 +192,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       this.estimateTakeoffFacade.clearAuditTrailExpandedRowDetails();
     });
 
-    // Set up effect for grid refresh without data reload
     effect(() => {
       const shouldRefresh = this.gridRefreshTrigger();
       if (shouldRefresh) {
@@ -261,6 +243,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       ],
     };
 
+    this.gridOptions.keyExpr = 'id';
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.remoteOperations = true;
@@ -269,7 +252,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.gridOptions.paging.pageSize = 100;
     this.gridOptions.allowColumnReordering = true;
     this.gridOptions.onKeyDown = () => this.onCtrlAShortcut();
-
     this.gridOptions.filterRow.showOperationChooser = true;
 
     this.gridOptions.stateStoring = {
@@ -303,11 +285,13 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
     this.gridOptions.filterRow.visible = true;
 
-    const wbsLookupExtensionMethods: TakeoffAuditTrailGridExtensionMethods = {
-      loadWbsLookUpData: this.loadWbsLookUpData.bind(this),
+    const wbsCellTemplateExtensions: WbsCellTemplateExtensions = {
+      isWbsCellReadOnly: (cell) => {
+        return cell.data.catalog === Catalog.Typical;
+      },
     };
     const combinedExtensionMethods = {
-      ...wbsLookupExtensionMethods,
+      ...wbsCellTemplateExtensions,
     };
     this.gridOptions.extensionMethods = createExtensionMethods(combinedExtensionMethods);
 
@@ -347,7 +331,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   }
 
   onRowPrepared(e) {
-    //To remove the expand/collapse icon for non assembly rows
+    // Remove the expand/collapse icon for component lines
     if (e.rowType === 'data' && !this.isExpandableRow(e.data)) {
       e.rowElement.querySelector('.dx-command-expand')?.firstChild?.classList.remove('dx-datagrid-group-closed');
       e.rowElement.querySelector('.dx-command-expand')?.classList?.remove('dx-datagrid-expand');
@@ -575,7 +559,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         if (result?.success) {
           auditTrailExpandedRowDetails.forEach((item) => {
             if (item.lineItems.some((lineItem) => result.annotationGroupIdList.includes(lineItem.annotationGroupId))) {
-              this.estimateTakeoffFacade.auditTrailRowUpdated(item.lineItemId);
+              this.estimateTakeoffFacade.auditTrailRowUpdated(item.parentLineItemId);
             }
           });
         }
@@ -583,15 +567,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
     this.gridOptions.dataSource = this.dataSource;
     this.gridOptions.sorting.mode = 'single';
-
-    combineLatest([this.hcuiWbsApi.wbsNodesList$, this.hcuiEstimatesApi.estimateWbsTreeList$])
-      .pipe(takeWhile(() => this.isAlive))
-      .subscribe(([wbsNodes, estimateTrees]) => {
-        estimateTrees.forEach((tree) => {
-          const categoryNodes = wbsNodes.filter((node) => node.treeId === tree.id);
-          this.wbsTreeActiveNodesDictionary[tree.name] = categoryNodes;
-        });
-      });
 
     this.hcuiEstimatesApi.estimateWbsTreeList$.pipe(take(1)).subscribe((estimateTrees) => {
       this.estimateWbsTrees = estimateTrees;
@@ -642,9 +617,9 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
             //the ids contained in result.estimateLineItemIds are the ids of the
             //parent line item of the auditTrailExpandedRowDetails or his children (lineItem property)
             item.lineItems.some((lineItem) => result.estimateLineItemIds.includes(lineItem.id)) ||
-            result.estimateLineItemIds.includes(item.lineItemId)
+            result.estimateLineItemIds.includes(item.parentLineItemId)
           ) {
-            this.estimateTakeoffFacade.auditTrailRowUpdated(item.lineItemId);
+            this.estimateTakeoffFacade.auditTrailRowUpdated(item.parentLineItemId);
           }
         });
         this.reloadGrid();
@@ -692,7 +667,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       .subscribe(([result, auditTrailExpandedRowDetails]) => {
         auditTrailExpandedRowDetails.forEach((item) => {
           if (item.lineItems.some((lineItem) => lineItem.drawingId === result.drawingId)) {
-            this.estimateTakeoffFacade.auditTrailRowUpdated(item.lineItemId);
+            this.estimateTakeoffFacade.auditTrailRowUpdated(item.parentLineItemId);
           }
         });
         this.reloadGrid();
@@ -804,25 +779,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.estimateTakeoffFacade.loadTypicalItemsDialog(selectedItems);
   }
 
-  onEditingStart(event) {
-    //Prevent the user from editing the typicals cells
-    if (event.data?.catalog === Catalog.Typical) {
-      event.cancel = true;
-      event.component.cancelEditData();
-      return;
-    }
-
-    if (this.checkEditColumnDataFieldForWbs(event.column.dataField)) {
-      const treeName = this.getWbsTreeNameFromDatafield(event.column.dataField);
-
-      const tree = this.estimateWbsTrees.find((tree) => tree.name === treeName);
-
-      const selectedWbsTag = this.takeoffWbsBuilderService.getWbsTagsForLineItems([event.data], [tree]).shift();
-
-      this.hcuiWbsApi.setSelectedTags([selectedWbsTag]);
-    }
-  }
-
   openEditTypicalsDialog(selectedTypical: { id: any; estimateId: string }) {
     this.typicalsApi.getTypicalDefinition(selectedTypical.estimateId, selectedTypical.id);
 
@@ -830,23 +786,32 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.router.navigate([{ outlets: { aux: 'takeoff-typicals' } }], { queryParams: { isEditTypicals: true } });
   }
 
+  onEditingStart(e) {
+    if (e.data.catalog === Catalog.Typical) {
+      e.cancel = true;
+    } else if (e.column.dataField === this.columnDefinitions.discountMultiplier.dataField && e.data.unitPrice === 0) {
+      e.cancel = true;
+    } else if (
+      !!e.data.annotationGroupId &&
+      (e.column.dataField === this.columnDefinitions.count.dataField ||
+        e.column.dataField === this.columnDefinitions.length.dataField)
+    ) {
+      e.cancel = true;
+    } else if (
+      e.column.dataField === this.columnDefinitions.count.dataField &&
+      e.data.measureType === ItemMeasureType.Length
+    ) {
+      e.cancel = true;
+    } else if (
+      e.column.dataField === this.columnDefinitions.length.dataField &&
+      e.data.measureType === ItemMeasureType.Count
+    ) {
+      e.cancel = true;
+    }
+  }
+
   onEditorPreparing(e) {
-    if (e.dataField === 'discountMultiplier' && e.row?.data.unitPrice === 0) {
-      e.component.cancelEditData();
-    }
-
-    if (e.dataField === 'quantity' && !!e.row?.data.annotationGroupId) {
-      e.component.cancelEditData();
-    }
-
-    const isCountColumn = e.name === 'count' && e.row?.data.measureType === ItemMeasureType.Length;
-    const isLengthColumn = e.name === 'length' && e.row?.data.measureType === ItemMeasureType.Count;
-
-    if (e.dataField === 'quantity' && (isLengthColumn || isCountColumn)) {
-      e.component.cancelEditData();
-    }
-
-    if (e.parentType === 'filterRow' && e.cellTemplate === 'wbsAuditTrailExtendedCellTemplate') {
+    if (e.parentType === 'filterRow' && e.cellTemplate === WbsCellTemplateComponent.templateName) {
       e.editorOptions.onInitialized = ({ element, component }) => {
         element?.setAttribute('data-product-id', 'takeoffFilterByWbs');
 
@@ -856,24 +821,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       };
     }
   }
-
-  loadWbsLookUpData = (cell) => {
-    const treeName = this.getWbsTreeNameFromDatafield(cell.column.dataField);
-    const activeCategoryNodes: WbsNode[] = this.wbsTreeActiveNodesDictionary[treeName] ?? [];
-    const categoryColor = this.estimateWbsTrees.find((tree) => tree.name === treeName)?.color;
-    const wbsColumn = this.auditTrailGridColumnDefinition.workBreakdownExtendedColumns.find(
-      (col) => col.name === cell.column.name
-    );
-    const isTypicalData = cell.data?.catalog === Catalog.Typical;
-
-    if (cell.column.name === wbsColumn?.name) {
-      return {
-        wbsNodes: activeCategoryNodes,
-        color: categoryColor,
-        isReadOnly: isTypicalData,
-      };
-    }
-  };
 
   clearRowSelection() {
     this.mepGrid.dxGrid?.instance.deselectAll();
@@ -905,18 +852,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
   onToggleSpinner(value: boolean) {
     this.isSpinnerVisible.next(value);
-  }
-
-  private updateWbsFilterDataSource(treeId: string) {
-    const updatedFilter = this.auditTrailGridColumnDefinition.updateWbsFilterDataSource(treeId);
-    const dxGridInstance = this.mepGrid.dxGrid.instance;
-
-    if (updatedFilter) {
-      dxGridInstance.columnOption(updatedFilter.dataField, 'lookup', {
-        ...dxGridInstance.columnOption(updatedFilter.dataField, 'lookup'),
-        dataSource: updatedFilter.dataSource,
-      });
-    }
   }
 
   onCtrlAShortcut() {
@@ -983,107 +918,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     const selectedRowsData = dxGridInstance.getSelectedRowsData();
 
     return cloneDeep(selectedRowsData);
-  }
-
-  private checkEditColumnDataFieldForWbs(dataField: string) {
-    const treeName = this.getWbsTreeNameFromDatafield(dataField);
-    return this.estimateWbsTrees.some((tree) => tree.name === treeName);
-  }
-
-  private countFilterExpression = (filterValue: any, selectedFilterOperation?: string) => {
-    if (selectedFilterOperation == null) {
-      selectedFilterOperation = '=';
-    }
-
-    if (selectedFilterOperation === 'between') {
-      return [
-        [
-          ['quantity', '>=', filterValue[0]],
-          'and',
-          ['quantity', '<=', filterValue[1]],
-          'and',
-          ['measureType', '=', 'count'],
-          'and',
-          ['isAssembly', '=', false],
-        ],
-        'or',
-        [
-          ['assemblyCount', '>=', filterValue[0]],
-          'and',
-          ['assemblyCount', '<=', filterValue[1]],
-          'and',
-          [['assemblyType', '=', 'C'], 'or', ['assemblyType', '=', 'LnC']],
-        ],
-      ];
-    }
-
-    return [
-      [
-        ['quantity', selectedFilterOperation, filterValue],
-        'and',
-        ['measureType', '=', 'count'],
-        'and',
-        ['isAssembly', '=', false],
-      ],
-      'or',
-      [
-        ['assemblyCount', selectedFilterOperation, filterValue],
-        'and',
-        [['assemblyType', '=', 'C'], 'or', ['assemblyType', '=', 'LnC']],
-      ],
-    ];
-  };
-
-  private lengthFilterExpression(filterValue: any, selectedFilterOperation?: string) {
-    if (selectedFilterOperation == null) {
-      selectedFilterOperation = '=';
-    }
-
-    if (selectedFilterOperation === 'between') {
-      return [
-        [
-          ['quantity', '>=', filterValue[0]],
-          'and',
-          ['quantity', '<=', filterValue[1]],
-          'and',
-          ['measureType', '=', 'length'],
-          'and',
-          ['assemblyType', '<>', 'C'],
-          'and',
-          ['assemblyType', '<>', 'L'],
-          'and',
-          ['assemblyType', '<>', 'LnC'],
-        ],
-        'or',
-        [
-          ['assemblyLength', '>=', filterValue[0]],
-          'and',
-          ['assemblyLength', '<=', filterValue[1]],
-          'and',
-          [['assemblyType', '=', 'L'], 'or', ['assemblyType', '=', 'LnC']],
-        ],
-      ];
-    }
-
-    return [
-      [
-        ['quantity', selectedFilterOperation, filterValue],
-        'and',
-        ['measureType', '=', 'length'],
-        'and',
-        ['assemblyType', '<>', 'C'],
-        'and',
-        ['assemblyType', '<>', 'L'],
-        'and',
-        ['assemblyType', '<>', 'LnC'],
-      ],
-      'or',
-      [
-        ['assemblyLength', selectedFilterOperation, filterValue],
-        'and',
-        [['assemblyType', '=', 'L'], 'or', ['assemblyType', '=', 'LnC']],
-      ],
-    ];
   }
 
   onContextMenuPreparing(e: ContextMenuPreparingEvent) {

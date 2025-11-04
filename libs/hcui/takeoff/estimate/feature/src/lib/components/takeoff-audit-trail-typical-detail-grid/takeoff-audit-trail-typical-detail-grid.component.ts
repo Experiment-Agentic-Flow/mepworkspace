@@ -1,4 +1,4 @@
-import { Component, Input, OnDestroy, OnInit, TemplateRef, ViewChild, ViewContainerRef } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit, signal, TemplateRef, ViewChild, ViewContainerRef } from '@angular/core';
 import {
   MEPGridOptions,
   MEPGridComponent,
@@ -7,12 +7,12 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { cloneDeep } from 'lodash';
 import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
-import { Subject, take, takeUntil } from 'rxjs';
+import { filter, map, Subject, takeUntil, tap } from 'rxjs';
 import { TakeoffAuditTrailTypicalDetailGridColumnDefinition } from './configuration/takeoff-audit-trail-typical-detail-grid-column-definition';
 import { TakeoffAuditTrailTypicalDetailGridConfig } from './configuration/takeoff-audit-trail-typical-detail-grid.config';
-import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
-import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
-import { TakeoffAuditTrailTypicalDetailGridExtensionMethods } from './configuration/takeoff-audit-trail-typical-detail-grid-extension-methods';
+import { MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
+import { WbsMetadata, WbsUpdate, WbsUpdateAction } from '@hcworkspace/hcui/wbs/model';
+import { WbsCellTemplateExtensions } from '@hcworkspace/hcui/wbs/feature';
 
 @Component({
   selector: 'mep-takeoff-audit-trail-typical-detail-grid',
@@ -30,119 +30,114 @@ export class TakeoffAuditTrailTypicalDetailGridComponent implements OnInit, OnDe
   @ViewChild('noItemsTemplate') noItemsTemplate: TemplateRef<any>;
   @Input() data;
   @Input() estimateId;
-  @Input() typicalLineItemId;
+  @Input() typicalHeaderId;
 
   unsubscribe$ = new Subject<void>();
   gridOptions: MEPGridOptions;
-  dataLoaded = false;
-  wbsTreeActiveNodesDictionary: { [key: string]: WbsNode[] } = {};
-  estimateWbsTrees: WorkBreakdownTree[] = [];
-  selectedWbsCategoryName: string = '';
+  isDataLoaded = signal(false);
+  headerWbsCategoryName = signal<string>(undefined);
   hasItems = false;
 
   constructor(
     private gridConfig: TakeoffAuditTrailTypicalDetailGridConfig,
     private estimateTakeoffFacade: EstimateTakeoffFacade,
-    private takeoffAuditTrailTypicalDetailGridColumnDefinition: TakeoffAuditTrailTypicalDetailGridColumnDefinition,
-    private hcuiEstimatesApi: HcuiEstimatesApi,
     private mepGridHelperService: MEPGridHelperService,
     private viewContainerRef: ViewContainerRef
   ) {}
 
-  ngOnInit(): void {
-    this.createGridOptions();
-    this.hcuiEstimatesApi.estimateWbsTreeList$.pipe(take(1)).subscribe((estimateTrees) => {
-      this.estimateWbsTrees = estimateTrees;
-    });
+  private createGridOptions() {
+    const options = this.gridConfig.options;
+    this.gridOptions = cloneDeep(options);
+    this.gridOptions.keyExpr = 'id';
+    this.gridOptions.editing.mode = 'cell';
+    this.gridOptions.scrolling.showScrollbar = 'onHover';
+    this.gridOptions.scrolling.rowRenderingMode = 'virtual';
+    this.gridOptions.scrolling.mode = 'virtual';
+    this.gridOptions.paging.pageSize = 100;
+    this.gridOptions.allowColumnReordering = true;
+    this.gridOptions.filterRow.showOperationChooser = true;
+    this.gridOptions.repaintChangesOnly = true;
+    this.gridOptions.onEditingStart = (e) => this.onEditingStart(e);
 
-    this.estimateTakeoffFacade.auditTrailExpandedRowDetails$
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe((typicalDetails) => {
-        if (typicalDetails) {
-          const lineItem = typicalDetails.find((item) => item.lineItemId === this.typicalLineItemId);
-          if (lineItem?.rowUpdated === false) {
-            if (this.dataLoaded === false) {
-              var lineItems = structuredClone(lineItem?.lineItems);
-              this.hasItems = lineItems.length > 0;
-              lineItems.sort(
-                (a, b) => new Date(b.metadata.createdDate).getTime() - new Date(a.metadata.createdDate).getTime()
-              );
+    const wbsCellTemplateExtensions: WbsCellTemplateExtensions = {
+      isWbsCellReadOnly: (cell) => {
+        return !this.headerWbsCategoryName() || this.isCellWbsMatchingTypicalWbs(cell.column.dataField)
+      },
+      isWbsCellHidden: (cell) => {
+        return this.isCellWbsMatchingTypicalWbs(cell.column.dataField)
+      },
+    };
+    const combinedExtensionMethods = {
+      ...wbsCellTemplateExtensions,
+    } as Partial<MEPExtensionMethods>;
 
-              this.selectedWbsCategoryName = lineItem.selectedWbsCategoryName;
-              this.gridOptions.dataSource = lineItems;
-              //Stop all the rows from refreshing when a new row is expanded
-              this.dataLoaded = true;
-              this.refreshGrid();
-            }
-          } else {
-            this.estimateTakeoffFacade.getTypicalLineItemsDetails(this.estimateId, this.typicalLineItemId);
-            this.dataLoaded = false;
-          }
-        } else {
-          this.estimateTakeoffFacade.getTypicalLineItemsDetails(this.estimateId, this.typicalLineItemId);
-          this.dataLoaded = false;
-        }
-      });
+    this.gridOptions.extensionMethods = createExtensionMethods(combinedExtensionMethods);
+    this.gridOptions.onContentReady = (e) => this.onContentReady(e);
+    this.gridOptions.onRowUpdating = (e) => this.onRowUpdating(e);
   }
 
-  loadWbsLookUpData = (cell) => {
-    const treeName = this.getWbsTreeNameFromDatafield(cell.column.dataField);
-    const activeCategoryNodes: WbsNode[] = this.wbsTreeActiveNodesDictionary[treeName] ?? [];
-    const categoryColor = this.estimateWbsTrees.find((tree) => tree.name === treeName)?.color;
-    const wbsColumn = this.takeoffAuditTrailTypicalDetailGridColumnDefinition.wbsColumns.find(
-      (col) => col.name === cell.column.name
-    );
-
-    if (cell.column.name?.toLowerCase() === this.selectedWbsCategoryName?.toLocaleLowerCase()) {
-      return {
-        isHidden: true,
-      };
+  private onRowUpdating(e) {
+    var lineItemId = e.key;
+    if (Object.keys(e.newData).some((key) => key.toLowerCase().startsWith('workbreakdown'))) {
+      var lineWbsChanges = cloneDeep(e.newData);
+      var wbsUpdate = this.buildWbsUpdate(e.oldData.estimateId, lineItemId, lineWbsChanges);
+      this.estimateTakeoffFacade.updateEstimateLineItemsWbs(wbsUpdate);
+    } else if (e.newData.count !== undefined || e.newData.length !== undefined) {
+      this.estimateTakeoffFacade.updateLineItemsQuantities([
+        {
+          itemId: e.key,
+          count: e.newData.count,
+          length: e.newData.length,
+        },
+      ]);
     }
+  }
 
-    if (cell.column.name === wbsColumn?.name) {
-      return {
-        wbsNodes: activeCategoryNodes,
-        color: categoryColor,
-      };
-    }
-  };
+  ngOnInit(): void {
+    this.createGridOptions();
 
-  getWbsTreeNameFromDatafield(dataField: string) {
-    if (dataField === 'workBreakdown1') {
-      return 'Work Breakdown';
-    } else {
-      const fieldName = dataField.charAt(0).toUpperCase() + dataField.slice(1);
-      return fieldName;
-    }
+    this.estimateTakeoffFacade.auditTrailExpandedRowDetails$
+      .pipe(
+        takeUntil(this.unsubscribe$),
+        map((expandedRowDetails) =>
+          expandedRowDetails.find((details) => details.parentLineItemId === this.typicalHeaderId)
+        ),
+        filter((typicalRowDetails) => !this.isDataLoaded() || typicalRowDetails.rowUpdated)
+      )
+      .subscribe((typicalRowDetails) => {
+        if (!typicalRowDetails || typicalRowDetails.rowUpdated) {
+          this.estimateTakeoffFacade.getTypicalLineItemsDetails(this.estimateId, this.typicalHeaderId);
+          this.isDataLoaded.set(false);
+        } else {
+          const typicalDefinitionLines = cloneDeep(typicalRowDetails.lineItems);
+          typicalDefinitionLines.sort(
+            (a, b) => new Date(b.metadata.createdDate).getTime() - new Date(a.metadata.createdDate).getTime()
+          );
+
+          this.headerWbsCategoryName.set(typicalRowDetails.selectedWbsCategoryName);
+          this.gridOptions.dataSource = typicalDefinitionLines;
+
+          this.hasItems = typicalDefinitionLines.length > 0;
+          this.isDataLoaded.set(true);
+          this.refreshGrid();
+        }
+      });
   }
 
   refreshGrid() {
     this.typicalDetailGrid?.dxGrid?.instance.refresh();
   }
 
-  private createGridOptions() {
-    const options = this.gridConfig.options;
-    this.gridOptions = cloneDeep(options);
-    this.gridOptions.editing.mode = 'cell';
-    this.gridOptions.scrolling.showScrollbar = 'onHover';
-    this.gridOptions.remoteOperations = false;
-    this.gridOptions.scrolling.rowRenderingMode = 'virtual';
-    this.gridOptions.scrolling.mode = 'virtual';
-    this.gridOptions.paging.pageSize = 100;
-    this.gridOptions.allowColumnReordering = false;
-    this.gridOptions.filterRow.showOperationChooser = true;
-    this.gridOptions.selection.showRowSelector = false;
-    this.gridOptions.toolbarOptions.visible = false;
-    this.gridOptions.extensionMethods = createExtensionMethods(<TakeoffAuditTrailTypicalDetailGridExtensionMethods>{
-      loadWbsLookUpData: this.loadWbsLookUpData,
-    });
-    this.gridOptions.onContentReady = (e) => this.onContentReady(e);
-    this.gridOptions.onRowUpdating = (e) => this.onRowUpdating(e);
+  onEditingStart(e) {
+    if (!this.headerWbsCategoryName() || this.isCellWbsMatchingTypicalWbs(e.column.dataField)) {
+      e.cancel = true;
+    }
   }
 
   onContentReady(e) {
     if (!this.hasItems) {
       this.gridOptions.height = 300;
+
       this.mepGridHelperService.replaceNoDataElement(
         this.typicalDetailGrid.dxGrid.instance,
         this.viewContainerRef,
@@ -151,19 +146,39 @@ export class TakeoffAuditTrailTypicalDetailGridComponent implements OnInit, OnDe
     }
   }
 
-  onRowUpdating(e) {
-    if (e.newData.count !== undefined || e.newData.length !== undefined) {
-      this.estimateTakeoffFacade.updateLineItemsQuantities([
-        {
-          itemId: e.key.id,
-          count: e.newData.count,
-          length: e.newData.length,
-        },
-      ]);
-    }
-  }
-
   ngOnDestroy() {
     this.unsubscribe$.next();
+  }
+
+  private isCellWbsMatchingTypicalWbs(dataField: string) {
+    return dataField.toLowerCase() === this.headerWbsCategoryName()?.toLocaleLowerCase();
+  }
+
+  private buildWbsUpdate(
+    estimateId: string,
+    lineId: string,
+    lineWbsChanges: Record<string, string | null> & { wbsMetadata: WbsMetadata }
+  ): WbsUpdate {
+    const wbsUpdate: any = {
+      estimateId: estimateId,
+      lineIds: [lineId],
+    };
+
+    const { wbsMetadata, ...workBreakdownFields } = lineWbsChanges;
+
+    for (const [wbsField, wbsTagValue] of Object.entries(workBreakdownFields)) {
+      if (wbsTagValue) {
+        wbsUpdate[wbsField] = {
+          action: WbsUpdateAction.Set,
+          value: wbsTagValue,
+          metadata: wbsMetadata[wbsField],
+        };
+      } else {
+        wbsUpdate[wbsField] = {
+          action: WbsUpdateAction.Clear,
+        };
+      }
+    }
+    return wbsUpdate as WbsUpdate;
   }
 }
