@@ -81,6 +81,8 @@ import { TakeoffAuditTrailGridToolbarHelperService } from './helpers/takeoff-aud
 import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
 import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
 
+export const auditTrailGrid_settingsKey = 'auditTrailGrid';
+
 @Component({
   selector: 'mep-takeoff-audit-trail-grid',
   templateUrl: './takeoff-audit-trail-grid.component.html',
@@ -238,6 +240,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     };
     this.userSettingsApi.updateUserSettings(gridStoreKey, settingsToStore);
   }
+
   private createGridOptions() {
     this.gridOptions.masterDetail = {
       enabled: true,
@@ -264,21 +267,14 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
     this.gridOptions.filterRow.showOperationChooser = true;
 
-    const gridStoreKey = `audit-trail-grid-user-state`;
     this.gridOptions.stateStoring = {
       enabled: true,
       type: 'custom',
       customSave: (state) => {
-        // Store only column settings and exclude estimate-specific data
-        const settingsToStore = {
-          columns: state.columns, // Stores visibility, width and order
-          filterValues: state.filterValues,
-          filterPanel: state.filterPanel,
-        };
-        this.userSettingsApi.updateUserSettings(gridStoreKey, settingsToStore);
+        this.customSave(state, auditTrailGrid_settingsKey);
       },
       customLoad: () => {
-        return this.userSettingsApi.userSettings()?.[gridStoreKey];
+        return this.customLoad(auditTrailGrid_settingsKey);
       },
     };
 
