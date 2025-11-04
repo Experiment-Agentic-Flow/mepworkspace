@@ -40,7 +40,9 @@ describe('LassoToolbarButtonsConfig', () => {
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
     stateService = MockService(StateService, {
-      keyboardShortcuts$: EMPTY,
+      keyboardShortcuts$: of({
+        pan: {key: 'space'}
+      }),
     });
 
     translocoService = MockService(TranslocoService);
@@ -111,6 +113,14 @@ describe('LassoToolbarButtonsConfig', () => {
       const { pan } = config();
       
       expect(await firstValueFrom(pan.isDisabled$)).toBe(false);
+    });
+
+     it('should set the keyboard shortcut', async () => {
+      customAssembliesApi.aiDesignationsSelectedDrawing$ = of({id: '1'} as Drawing);
+      const { pan } = config();
+      
+      expect(await firstValueFrom(pan.keyboardShortcut.combo$)).toEqual('space');
+      expect(pan.keyboardShortcut.description).toEqual('sharedGraphicalTakeoffFeature.takeoff.pan');
     });
 
     it('should be disabled if aiDesignationsSelectedDrawing is null', async () => {
