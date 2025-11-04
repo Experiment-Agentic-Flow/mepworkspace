@@ -212,6 +212,8 @@ export class CanvasContextMenuComponent {
     }
 
     const endPoints = this.sharedGraphicalTakeoffFacade.endPoints();
+    const selectedObjectIds = contextInfo.objects.map((x) => 'id' in x && x.id).filter((id) => Boolean(id));
+    const notSelectedEndPoints = endPoints.filter((ep) => !selectedObjectIds.includes(ep.annotationId));
 
     const connectToEndpointItem: ContextMenuItem = {
       id: 'connectToEndpoint',
@@ -219,7 +221,7 @@ export class CanvasContextMenuComponent {
       callback: () => {},
     };
 
-    if (endPoints.length > 0) {
+    if (notSelectedEndPoints.length > 0) {
       const endpointsItems: ContextMenuItem[] = [
         {
           id: 'endpointsSubHeader',
@@ -230,12 +232,10 @@ export class CanvasContextMenuComponent {
       ];
 
       endpointsItems.push(
-        ...endPoints
-          .filter((endPoint) => endPoint.annotationId !== contextInfo.selectedObject.id)
-          .map((endPoint) => ({
-            id: `connectToEndpoint-${endPoint.annotationId}`,
-            text: endPoint.name,
-          }))
+        ...notSelectedEndPoints.map((endPoint) => ({
+          id: `connectToEndpoint-${endPoint.annotationId}`,
+          text: endPoint.name,
+        }))
       );
 
       endpointsItems[endpointsItems.length - 1].bottomDivider = true;

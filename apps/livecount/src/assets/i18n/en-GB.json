@@ -110,7 +110,8 @@
       "home": "Home",
       "help": "Help",
       "profile": "Profile",
-      "mcaaTokenExpired": "MCAA token expired"
+      "mcaaTokenExpired": "MCAA token expired",
+      "trimbleAssistant":"Trimble Assistant"
     },
     "companySettings": "Company Settings",
     "inviteOthersToThisProject": "Invite Others to this Project",

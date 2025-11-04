@@ -11,9 +11,9 @@ import * as LivecountProjectsActions from './projects.actions';
 
 @Injectable()
 export class LivecountProjectsEffects extends ProjectsEffects {
-  createProjectFromJobCreation$ = createEffect(() =>
+  createProjectForJob$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(LivecountProjectsActions.createProjectFromJobCreation),
+      ofType(LivecountProjectsActions.createProjectForJob),
       withLatestFrom(this.projectsFacade.connectLicenseId$),
       switchMap(([action, licenseId]) => {
         const project = {
@@ -27,7 +27,7 @@ export class LivecountProjectsEffects extends ProjectsEffects {
 
         return this.projectsService.createProject(project).pipe(
           switchMap((project: ProjectResponse) => {
-            return of(LivecountProjectsActions.createProjectFromJobCreationSuccess(project));
+            return of(LivecountProjectsActions.createProjectForJobSuccess(project));
           }),
           catchError(() => {
             this.toastService.error(this.translocoService.translate('projects.saveProjectFailed'));
