@@ -5,6 +5,7 @@ import { DistributorsSummary } from '../models/distributors-summary.model';
 import { AdminAssistFacade } from '../+state/admin-assist/admin-assist.facade';
 import { AdminAssistStateService } from './admin-assist-state.service';
 import * as AdminAssistActions from '../+state/admin-assist/admin-assist.actions';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
 describe('AdminAssistStateService', () => {
   let mockDistributorsSummary = {
@@ -27,10 +28,17 @@ describe('AdminAssistStateService', () => {
       getDistributorsSummary: jest.fn()
     };
 
+    const mepAuthenticationFacadeStub = {
+      get userName$() {
+        return of('John Doe');
+      },
+    };
+
     TestBed.configureTestingModule({
       providers: [
         AdminAssistStateService,
-        { provide: AdminAssistFacade, useFactory: () => adminAssistFacadeStub }
+        { provide: AdminAssistFacade, useFactory: () => adminAssistFacadeStub },
+        { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticationFacadeStub }
       ],
     });
   });
@@ -46,6 +54,14 @@ describe('AdminAssistStateService', () => {
     subject.distributorsSummary$.subscribe((e) => emits.push(e));
 
     expect(emits[0]).toEqual(mockDistributorsSummary);
+  });
+
+  it('should provide the distributorsSummary from facade', () => {
+    const subject = TestBed.inject(AdminAssistStateService);
+    const emits = [];
+    subject.userName$.subscribe((e) => emits.push(e));
+
+    expect(emits[0]).toEqual('John Doe');
   });
 
   it('should emit LoadDistributorsSummaryFailure action', () => {

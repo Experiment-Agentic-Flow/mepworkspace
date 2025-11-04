@@ -1,4 +1,6 @@
 import { Component, OnInit } from '@angular/core';
+import { StateService } from '../application-services/state.service';
+import { DistributorsSummary } from '@hcworkspace/admin-assist-portal/app';
 
 @Component({
   selector: 'mep-home',
@@ -7,8 +9,25 @@ import { Component, OnInit } from '@angular/core';
   standalone: false,
 })
 export class HomeComponent implements OnInit {
+  firstName: string = undefined;
+  distributorsSummary: DistributorsSummary = undefined;
+  readonly translationBaseSelector = 'home';
 
-  constructor() {}
+  constructor(private stateService: StateService) {}
 
-  ngOnInit() { }
+  ngOnInit() { 
+    this.stateService.userName$.subscribe((userName) => {
+      this.firstName = userName.split(' ')[0];
+    });
+
+    this.stateService.getDistributorsSummary();
+
+    this.stateService.isLoadDistributorsSummaryFailure$.subscribe((_) => {
+
+    });
+
+    this.stateService.distributorsSummary$.subscribe((summary) => {
+      this.distributorsSummary = summary;
+    });
+  }
 }
