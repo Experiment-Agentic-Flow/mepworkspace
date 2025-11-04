@@ -9,14 +9,13 @@ import { MepGridContextMenu } from '../../models/mep-grid-context-menu';
   standalone: true,
   imports: [CommonModule],
 })
-export class MepGridContextMenuComponent {
-  @Input() rowData: any;
-  @Input() menuOptions: MepGridContextMenu[];
-  @Output() menuItemClicked = new EventEmitter<{ action: string; rowData: any }>();
+export class MepGridContextMenuComponent<T> {
+  @Input() menuOptions: MepGridContextMenu<T>[];
+  @Output() menuItemClicked = new EventEmitter<{ action: T }>();
 
   constructor() {}
 
-  onMenuItemClicked(action: string): void {
-    this.menuItemClicked.emit({ action, rowData: this.rowData });
+  onMenuItemClicked(action: T): void {
+    this.menuItemClicked.emit({ action });
   }
 }
