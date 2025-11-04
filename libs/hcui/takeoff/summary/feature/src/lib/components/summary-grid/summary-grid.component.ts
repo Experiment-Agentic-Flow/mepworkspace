@@ -69,6 +69,8 @@ import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-
 type fileSaverType = { saveAs: Function };
 type excelExporterType = { exportDataGrid };
 
+export const summaryGrid_settingsKey = 'summaryGrid';
+
 @Component({
   selector: 'mep-summary-grid',
   templateUrl: './summary-grid.component.html',
@@ -567,6 +569,20 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     };
   }
 
+  private customLoad(gridStoreKey: string): any {
+    return this.userSettingsApi.userSettings()?.[gridStoreKey];
+  }
+
+  private customSave(state: any, gridStoreKey: string) {
+    // Store only column settings and exclude estimate-specific data
+    const settingsToStore = {
+      columns: state.columns, // Stores visibility, width and order
+      filterValues: state.filterValues,
+      filterPanel: state.filterPanel,
+    };
+    this.userSettingsApi.updateUserSettings(gridStoreKey, settingsToStore);
+  }
+
   private setupGridOptions() {
     // config
     this.gridOptions.editing.mode = 'cell';
@@ -580,21 +596,14 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     };
 
     // Add state storing configuration to persist column settings
-    const gridStoreKey = 'summary-grid-user-state';
     this.gridOptions.stateStoring = {
       enabled: true,
       type: 'custom',
       customSave: (state) => {
-        // Store only column settings and exclude estimate-specific data
-        const settingsToStore = {
-          columns: state.columns, // Stores visibility, width and order
-          filterValues: state.filterValues,
-          filterPanel: state.filterPanel,
-        };
-        this.userSettingsApi.updateUserSettings(gridStoreKey, settingsToStore);
+        this.customSave(state, summaryGrid_settingsKey);
       },
       customLoad: () => {
-        return this.userSettingsApi.userSettings()?.[gridStoreKey];
+        return this.customLoad(summaryGrid_settingsKey);
       },
     };
     this.gridOptions.scrolling = createScrollOptions({
