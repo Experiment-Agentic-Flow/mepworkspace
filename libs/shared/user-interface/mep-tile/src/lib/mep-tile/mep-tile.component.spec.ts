@@ -36,19 +36,19 @@ describe('MepTileComponent', () => {
 
   it('should display the svg-icon', () => {
     const compiled = fixture.nativeElement as HTMLElement;
-    const svgIconElement = compiled.querySelector('.mep-tile__icon svg-icon');
+    const svgIconElement = compiled.querySelector('.tile-icon svg-icon');
     expect(svgIconElement).toBeTruthy();
   });
 
   it('should display the title', () => {
     const compiled = fixture.nativeElement as HTMLElement;
-    const titleElement = compiled.querySelector('.mep-tile__title');
+    const titleElement = compiled.querySelector('.tile-title');
     expect(titleElement?.textContent).toBe('Test Title');
   });
 
   it('should display the description', () => {
     const compiled = fixture.nativeElement as HTMLElement;
-    const descriptionElement = compiled.querySelector('.mep-tile__description');
+    const descriptionElement = compiled.querySelector('.tile-description');
     expect(descriptionElement?.textContent).toBe('Test Description');
   });
 
