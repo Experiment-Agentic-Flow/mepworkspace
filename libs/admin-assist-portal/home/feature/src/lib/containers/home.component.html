@@ -1,3 +1,61 @@
-<div class="page-container">
-    <h1>Welcome to the Home Page of the Admin Assist Portal!</h1>
+<div class="page-container" *transloco="let t; read: translationBaseSelector">
+  <div class="welcome-section-container">
+    <modus-wc-card class="left-card">
+      <div class="card-container">
+        <div class="flex-column">
+          <div class="flex-line">
+            <span class="welcome-text">{{ t('welcome', { firstName: firstName }) }}</span>
+            <img src="./assets/images/waving-hand.png" alt="Hand" width="24" height="24"/>
+          </div>
+
+          <span class="title-text">{{ t('title') }}</span>
+
+          <span class="subtitle-text">{{ t('subtitle') }}</span>
+        </div>
+
+        <img src="assets/images/customer-support.png" alt="Customer Support" width="auto" height="auto"/>
+      </div>
+    </modus-wc-card>
+
+    <div class="right-cards">
+      <modus-wc-card>
+        <div class="flex-column">
+          <div class="flex-line">
+            <i class="modus-icons" aria-hidden="true">briefcase</i>
+            <span class="card-title">{{ t('activeDistributors') }}</span>
+          </div>
+
+          <div class="flex-line">
+            <span class="count">1000</span>
+
+            <div class="percentage-container">
+              <i class="modus-icons red" aria-hidden="true">sort_arrow_down</i>
+              <span class="percentage red">2%</span>
+            </div>
+          </div>
+
+          <span class="weekly-comparison">{{ t('vsLastWeek') }}</span>
+        </div>
+      </modus-wc-card>
+      <modus-wc-card>
+        <div class="flex-column">
+          <div class="flex-line">
+            <i class="modus-icons" aria-hidden="true">tree_structure</i>
+            <span class="card-title">{{ t('activeDistributorBranches') }}</span>
+          </div>
+
+          <div class="flex-line">
+            <span class="count">2000</span>
+            
+            <div class="percentage-container">
+              <i class="modus-icons green" aria-hidden="true">sort_arrow_up</i>
+              <span class="percentage green">1%</span>
+            </div>
+          </div>
+
+          <span class="weekly-comparison">{{ t('vsLastWeek') }}</span>
+        </div>
+      </modus-wc-card>
+    </div>
+  </div>
 </div>
