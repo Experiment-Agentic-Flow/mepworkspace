@@ -6,8 +6,7 @@
   [ngClass]="{
     'highlight-text': cell.row.isExpanded,
   }"
+  [title]="cell.value"
 >
-  <span id="cellText">
-    {{ extensionMethods.customCellDisplayValue(cell) }}
-  </span>
+  <span id="cellText"> {{ cell.value }} </span>
 </div>
