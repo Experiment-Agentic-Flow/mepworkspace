@@ -20,13 +20,13 @@
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
   }
 
-  &__header {
+  .tile-header {
     display: flex;
     align-items: center;
     gap: 12px;
   }
 
-  &__icon {
+  .tile-icon {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -52,29 +52,29 @@
     }
   }
 
-  &__title {
+  .tile-title {
     margin: 0;
     font-weight: font.$font-weight-semi-bold;
     font-size: 20px;
     line-height: 32px;
   }
 
-  &__content {
+  .tile-content {
     flex: 1;
     display: flex;
     flex-direction: column;
     gap: 12px;
   }
 
-  &__description,
-  &__sub-descriptions li {
+  .tile-description,
+  .tile-sub-descriptions li {
     margin: 0;
     font-weight: font.$font-weight-regular;
     font-size: 14px;
     line-height: 21px;
   }
 
-  &__sub-descriptions {
+  .tile-sub-descriptions {
     padding-left: 20px;
     list-style: none;
 
@@ -94,13 +94,13 @@
     }
   }
 
-  &__footer {
+  .tile-footer {
     display: flex;
     align-items: center;
   }
 }
 
-:host ::ng-deep .mep-tile__custom-button.dx-button.dx-button-mode-outlined.dx-button-default {
+:host ::ng-deep .tile-button.dx-button.dx-button-mode-outlined.dx-button-default {
   width: auto;
   min-width: auto;
   max-width: none;

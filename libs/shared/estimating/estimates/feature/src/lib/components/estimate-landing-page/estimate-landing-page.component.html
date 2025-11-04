@@ -1,13 +1,13 @@
 <div class="estimate-landing-page">
-  <div class="estimate-landing-page__header">
-    <h1 class="estimate-landing-page__title">{{ estimateName }}</h1>
-    <p class="estimate-landing-page__subtitle">
+  <div class="landing_header">
+    <h1 class="landing_title">{{ estimateName }}</h1>
+    <p class="landing_subtitle">
       Streamline your estimation process with our comprehensive suite of tools. From drawing imports to automated counting,
       we've got every aspect of your workflow covered.
     </p>
   </div>
 
-  <div class="estimate-landing-page__tiles">
+  <div class="landing_tiles">
     @for (tile of tiles; track tile.title) {
       <mep-tile
         [icon]="tile.icon"
