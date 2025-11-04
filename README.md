@@ -285,7 +285,7 @@ The Bitbucket MCP server should be configured in `.vscode/mcp.json` as follows:
 To verify the setup works, in GitHub Copilot Chat try:
 
 ```text
-/review pr [ID] project MP repository mepworkspace
+/review pr <id>
 ```
 
 If the MCP server is not responding, restart VS Code to ensure the configuration is loaded.
@@ -296,14 +296,14 @@ Once configured, you can use these commands in GitHub Copilot Chat:
 
 | Command | Purpose |
 |---------|---------|
-| `/review pr <id> project MP repository mepworkspace` | Full PR review with risk assessment |
+| `/review pr <id>` | Full PR review with risk assessment |
 | `/review` | Review current file or staged changes |
 | `/review performance` | Performance-focused review |
 | `/review security` | Security vulnerability scan |
 | `/review architecture` | Check Nx layering and dependencies |
 | `/review accessibility` | Accessibility compliance check |
 
-**Note:** For PR reviews, you must specify the project (`MP`) and repository (`mepworkspace`) to connect to the correct Bitbucket instance.
+**Note:** When you use `/review pr <id>`, the system automatically includes the project (`MP`) and repository (`mepworkspace`) parameters when communicating with the Bitbucket MCP server.
 
 For more information about available review commands and workflows, see `.github/copilot-instructions.md` and `.github/chatmodes/angular-reviewer.chatmode.md`.
 
