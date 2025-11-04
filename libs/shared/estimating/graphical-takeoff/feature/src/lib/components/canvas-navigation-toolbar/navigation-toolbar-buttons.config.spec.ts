@@ -15,6 +15,7 @@ import { MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, firstValueFrom, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { NavigationToolbarButtonsConfig } from './navigation-toolbar-buttons.config';
+import { act } from '@ngrx/effects';
 
 describe('NavigationToolbarButtonsConfig', () => {
   let annotationsApi: AnnotationsApi;
@@ -50,7 +51,11 @@ describe('NavigationToolbarButtonsConfig', () => {
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
     stateService = MockService(StateService, {
-      keyboardShortcuts$: EMPTY,
+      keyboardShortcuts$: of({
+        pan: {key: 'space'},
+        actualSize: {key: 'a'},
+        fitToWindow: {key: 'f'},
+      }),
     });
 
     translocoService = MockService(TranslocoService);
@@ -149,6 +154,17 @@ describe('NavigationToolbarButtonsConfig', () => {
       isAlignmentInProgress.set(true);
       expect(await firstValueFrom(pan.isDisabled$)).toBe(false);
     });
+
+     it('should set the keyboard shortcut', async () => {
+       drawingsApi.selectedDrawing$ = of({ id: 'test-drawing-id' } as Drawing);
+      const loadedDrawingId$ = new BehaviorSubject('test-drawing-id');
+      sharedGraphicalTakeoffFacade.loadedDrawingId$ = loadedDrawingId$;
+      const { pan } = config();
+      
+      expect(await firstValueFrom(pan.keyboardShortcut.combo$)).toEqual('space');
+      expect(pan.keyboardShortcut.description).toEqual('sharedGraphicalTakeoffFeature.takeoff.pan');
+    });
+
   });
 
   describe('zoomIn', () => {
@@ -221,6 +237,17 @@ describe('NavigationToolbarButtonsConfig', () => {
       loadedDrawingId$.next('another-drawing-id');
       expect(await firstValueFrom(actualSize.isDisabled$)).toBe(true);
     });
+
+    it('should set the keyboard shortcut', async () => {
+      drawingsApi.selectedDrawing$ = of({ id: 'test-drawing-id' } as Drawing);
+      const loadedDrawingId$ = new BehaviorSubject('test-drawing-id');
+      sharedGraphicalTakeoffFacade.loadedDrawingId$ = loadedDrawingId$;
+
+      const { actualSize } = config();
+      
+      expect(await firstValueFrom(actualSize.keyboardShortcut.combo$)).toEqual('a');
+      expect(actualSize.keyboardShortcut.description).toEqual('sharedGraphicalTakeoffFeature.takeoff.actualSize');
+    });
   });
 
   describe('fitToWindow', () => {
@@ -240,6 +267,17 @@ describe('NavigationToolbarButtonsConfig', () => {
 
       loadedDrawingId$.next('another-drawing-id');
       expect(await firstValueFrom(fitToWindow.isDisabled$)).toBe(true);
+    });
+
+     it('should set the keyboard shortcut', async () => {
+      drawingsApi.selectedDrawing$ = of({ id: 'test-drawing-id' } as Drawing);
+      const loadedDrawingId$ = new BehaviorSubject('test-drawing-id');
+      sharedGraphicalTakeoffFacade.loadedDrawingId$ = loadedDrawingId$;
+
+       const { fitToWindow } = config();
+      
+      expect(await firstValueFrom(fitToWindow.keyboardShortcut.combo$)).toEqual('f');
+      expect(fitToWindow.keyboardShortcut.description).toEqual('sharedGraphicalTakeoffFeature.takeoff.fitToWindow');
     });
   });
 
