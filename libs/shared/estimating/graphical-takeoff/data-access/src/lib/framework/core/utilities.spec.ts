@@ -1435,7 +1435,6 @@ describe('Utilities', () => {
         jest.spyOn(sharedGraphicalTakeoffFacade, 'takeoffInProgress').mockReturnValue({
           isLinkToEstimatingStep: testCase.isLinkToEstimatingStep,
           annotationGroupType: AnnotationGroupType.lengthTakeoff,
-          canDraw: true,
         } as TakeoffInProgress);
 
         const utilities = TestBed.inject(Utilities);
@@ -1456,7 +1455,6 @@ describe('Utilities', () => {
         jest.spyOn(sharedGraphicalTakeoffFacade, 'takeoffInProgress').mockReturnValue({
           isLinkToEstimatingStep: testCase.isLinkToEstimatingStep,
           annotationGroupType: AnnotationGroupType.lengthTakeoff,
-          canDraw: true,
         } as TakeoffInProgress);
 
         const utilities = TestBed.inject(Utilities);
@@ -1550,6 +1548,88 @@ describe('Utilities', () => {
 
       expect(ActiveCanvas.activeSelectionGroupId).toBe('');
       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+    });
+  });
+
+  describe('move to main canvas', () => {
+    it('should do nothing if object has no canvas reference', () => {
+      const obj: any = { id: 'OBJ_1' };
+
+      const targetCanvas = ActiveCanvas.canvas;
+      jest.spyOn(targetCanvas, 'add');
+      const utilities = TestBed.inject(Utilities);
+
+      utilities.moveToMainCanvas(obj);
+
+      expect(targetCanvas.add as jest.Mock).not.toHaveBeenCalled();
+    });
+
+    it('should not move object if already on main canvas', () => {
+      const targetCanvas = ActiveCanvas.canvas;
+      jest.spyOn(targetCanvas, 'add');
+      jest.spyOn(targetCanvas, 'remove');
+
+      const obj: any = { id: 'OBJ_2', canvas: targetCanvas };
+      const utilities = TestBed.inject(Utilities);
+
+      utilities.moveToMainCanvas(obj);
+
+      expect(targetCanvas.remove as jest.Mock).not.toHaveBeenCalled();
+      expect(targetCanvas.add as jest.Mock).not.toHaveBeenCalled();
+    });
+
+    it('should move object from a different canvas to the main canvas', () => {
+      const sourceCanvas: any = FabricCanvasMock.getCanvas();
+      jest.spyOn(sourceCanvas, 'remove');
+      const targetCanvas = ActiveCanvas.canvas;
+      jest.spyOn(targetCanvas, 'add');
+
+      const obj: any = { id: 'OBJ_3', canvas: sourceCanvas };
+
+      const utilities = TestBed.inject(Utilities);
+      utilities.moveToMainCanvas(obj);
+
+      expect(sourceCanvas.remove).toHaveBeenCalledWith(obj);
+      expect(targetCanvas.add).toHaveBeenCalledWith(obj);
+    });
+
+    it('should move all objects passed to moveObjectsToMainCanvas', () => {
+      const sourceCanvas: any = FabricCanvasMock.getCanvas();
+      jest.spyOn(sourceCanvas, 'remove');
+      const targetCanvas = ActiveCanvas.canvas;
+      jest.spyOn(targetCanvas, 'add');
+
+      const obj1: any = { id: 'OBJ_A', canvas: sourceCanvas };
+      const obj2: any = { id: 'OBJ_B', canvas: sourceCanvas };
+
+      const utilities = TestBed.inject(Utilities);
+      utilities.moveObjectsToMainCanvas([obj1, obj2]);
+
+      expect(sourceCanvas.remove).toHaveBeenCalledWith(obj1);
+      expect(sourceCanvas.remove).toHaveBeenCalledWith(obj2);
+      expect(targetCanvas.add).toHaveBeenCalledWith(obj1);
+      expect(targetCanvas.add).toHaveBeenCalledWith(obj2);
+    });
+
+    it('should move decoration objects along with the parent object', () => {
+      const sourceCanvas: any = FabricCanvasMock.getCanvas();
+      jest.spyOn(sourceCanvas, 'remove');
+      const targetCanvas = ActiveCanvas.canvas;
+      jest.spyOn(targetCanvas, 'add');
+
+      const decoration1: any = { id: 'DEC_1', canvas: sourceCanvas };
+      const decoration2: any = { id: 'DEC_2', canvas: sourceCanvas };
+      const parent: any = { id: 'OBJ_WITH_DECS', canvas: sourceCanvas, decorations: [decoration1, decoration2] };
+
+      const utilities = TestBed.inject(Utilities);
+      utilities.moveToMainCanvas(parent);
+
+      expect(sourceCanvas.remove).toHaveBeenCalledWith(parent);
+      expect(targetCanvas.add).toHaveBeenCalledWith(parent);
+      expect(sourceCanvas.remove).toHaveBeenCalledWith(decoration1);
+      expect(sourceCanvas.remove).toHaveBeenCalledWith(decoration2);
+      expect(targetCanvas.add).toHaveBeenCalledWith(decoration1);
+      expect(targetCanvas.add).toHaveBeenCalledWith(decoration2);
     });
   });
 });

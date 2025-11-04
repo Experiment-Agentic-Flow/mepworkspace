@@ -1,11 +1,14 @@
 using hcui_e2e.Helpers.AssertHelper;
 using hcui_e2e.Helpers.Common;
 using hcui_e2e.Helpers.DrawingHelper;
+using hcui_e2e.Helpers.Estimates;
 using hcui_e2e.Helpers.GraphicalTakeOffHelper;
+using hcui_e2e.Helpers.SearchReplace;
 using hcui_e2e.Helpers.Summary;
 using hcui_e2e.Helpers.Takeoff.Library.ItemLibrary;
 using hcui_e2e.Helpers.Takeoff.Library.TradeService;
 using hcui_e2e.Pages.AuditTrail;
+using hcui_e2e.Pages.ContentSearch;
 using hcui_e2e.Pages.NavigationMenu;
 using hcui_e2e.Pages.Summary;
 using hcui_e2e.TestData;
@@ -35,11 +38,14 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
     private CommonHelper _commonHelper;
     private DrawingHelper _hcuiDrawingHelper;
     private DrawingsHelper _lcuiDrawingHelper;
+    private EstimateHelper _estimateHelper;
     private GraphicalTakeoffSideBarHelper _graphicalTakeoffSideBarHelper;
     private GraphicalTakeOffHelper _graphicalTakeOffHelper;
     private ItemLibraryHelper _itemLibraryHelper;
     private NavigationMenuPage _navigationMenuPage;
     private ProjectHelper _projectHelper;
+    private readonly ScenarioContext _scenarioContext;
+    private SearchReplaceHelper _searchReplaceHelper;
     private SummaryHelper _summaryHelper;
     private SummaryPage _summaryPage;
     private Spinners _spinner;
@@ -51,6 +57,10 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
     private EstimateLineItemData _discountMultiplierCompanyValueForTradeServiceItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[43];
     private EstimateLineItemData _discountMultiplierCompanyValueForTradeServiceItemInAuditTrail = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[79];
     private EstimateLineItemData _discountMultiplierCompanyValueForTradeServiceItemInSummary = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/Summary/SummaryGridData.json"))[67];
+    private EstimateLineItemData _discountMultiplierCompanyValueForLengthBasedTradeServiceItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[86];
+    private EstimateLineItemData _laborCompanyValueForLengthBasedTradeServiceItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[88];
+    private EstimateLineItemData _initialValuesForLengthBasedTradeServiceItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[87];
+    private List<EstimateLineItemData> searchReplaceSingleInstanceItemsList = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/SearchReplaceAssertion/SearchReplaceSingleInstance.json"));
     private EstimateLineItemData _discountMultiplierTradeServiceItemInSummary = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/Summary/SummaryGridData.json"))[71];
     private EstimateLineItemData _editCompanyDiscountMultiplierToUserDiscountMultiplierForTradeServiceItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/Summary/SummaryGridData.json"))[65];
     private EstimateLineItemData _laborCompanyValueForTradeServiceItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[44];
@@ -61,24 +71,25 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
     private EstimateLineItemData _laborValueForTradeServiceItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[84];
     private EstimateLineItemData _initialValuesForTradeServiceItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[45];
     private EstimateLineItemData _netPriceValueForTradeServiceItemForTrimbleAssembly = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[58];
-    private EstimateLineItemData _NECANormalCountBasedTradeServiceItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[30];
+    private EstimateLineItemData _NECANormalLengthBasedTradeServiceItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[89];
     private EstimateLineItemData _trimbleAssembly = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[59];
     private EstimateLineItemData _initialValuesTradeServiceItemForTrimbleAssembly = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[60];
     private string _scenarioRegionIndustry;
     private string quantity = "  10  ";
     private int index = 0;
 
-    public GraphicalTakeoffCompanyValuesSteps(Helpers.Assemblies.AssembliesHelper assemblyLibraryHelper, Helpers.Assemblies.AssembliesHelper assembliesHelper, AuditTrailPage auditTrailPage, AssertHelper assertHelper, CommonHelper commonHelper,
+    public GraphicalTakeoffCompanyValuesSteps(Helpers.Assemblies.AssembliesHelper assemblyLibraryHelper, Helpers.Assemblies.AssembliesHelper assembliesHelper, AuditTrailPage auditTrailPage, AssertHelper assertHelper, CommonHelper commonHelper, EstimateHelper estimateHelper,
       GraphicalTakeoffSideBarHelper graphicalTakeoffSideBarHelper,
       GraphicalTakeOffHelper graphicalTakeOffHelper, DrawingHelper hcuiDrawingHelper,
       DrawingsHelper lcuiDrawingsHelper, ItemLibraryHelper itemLibraryHelper, NavigationMenuPage navigationMenuPage,
-      ProjectHelper projectHelper, SummaryHelper summaryHelper, SummaryPage summaryPage, Spinners spinner, TradeServiceHelper tradeServiceHelper)
+      ProjectHelper projectHelper, ScenarioContext scenarioContext, SearchReplaceHelper searchReplaceHelper, SummaryHelper summaryHelper, SummaryPage summaryPage, Spinners spinner, TradeServiceHelper tradeServiceHelper)
     {
       _assembliesHelper = assembliesHelper;
       _assemblyLibraryHelper = assemblyLibraryHelper;
       _auditTrailPage = auditTrailPage;
       _assertHelper = assertHelper;
       _commonHelper = commonHelper;
+      _estimateHelper = estimateHelper;
       _graphicalTakeoffSideBarHelper = graphicalTakeoffSideBarHelper;
       _graphicalTakeOffHelper = graphicalTakeOffHelper;
       _hcuiDrawingHelper = hcuiDrawingHelper;
@@ -86,6 +97,8 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
       _lcuiDrawingHelper = lcuiDrawingsHelper;
       _navigationMenuPage = navigationMenuPage;
       _projectHelper = projectHelper;
+      _scenarioContext = scenarioContext;
+      _searchReplaceHelper = searchReplaceHelper;
       _summaryHelper = summaryHelper;
       _summaryPage = summaryPage;
       _spinner = spinner;
@@ -102,6 +115,12 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
     public void GivenTheEstimatorAddsCompanyValueForLaborForATradeServiceItemWithNecaLabor()
     {
       _itemLibraryHelper.AddCompanyValuesInTopazViewer(_laborCompanyValueForTradeServiceItem, "labor", index, true, true);
+    }
+
+    [Given(@"the estimator creates an estimate with NECA labor and takes off in canvas a length based Trade Service item")]
+    public void GivenTheEstimatorCreatesAnEstimateWithNECALaborAndTakesOffInCanvasALengthBasedTradeServiceItem()
+    {
+      _commonHelper.CommonStepsToTakeoffATradeServiceItemInGraphical(_initialValuesForLengthBasedTradeServiceItem, false, true);
     }
 
     [Given(@"the estimator creates an estimate with NECA labor and takes off in canvas a Trade Service item")]
@@ -177,6 +196,7 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
       _auditTrailPage.ClickAuditTrailLink();
     }
 
+    [Given(@"the estimator creates an estimate and takes off in canvas a count Trade Service item")]
     [Given(@"the estimator creates an estimate and takes off in canvas a Trade Service item")]
     [Given(@"the estimator creates an estimate and takes off in canvas a Trade Service item with company discount multiplier")]
     public void GivenTheEstimatorCreatesAnEstimateAndTakesOffInCanvasATradeServiceItemWithCompanyDiscountMultiplier()
@@ -217,6 +237,37 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
       _commonHelper.CommonStepsToTakeoffATradeServiceItemInGraphical(_initialValuesForTradeServiceItem, true);
     }
 
+    [Given(@"the estimator adds company value for discount multiplier for a length based Trade Service item")]
+    public void GivenTheEstimatorAddsCompanyValueForDiscountMultiplierForALengthBasedTradeServiceItem()
+    {
+      _scenarioContext["InitialItemDetails"] = _initialValuesForLengthBasedTradeServiceItem;
+
+      _itemLibraryHelper.AddCompanyValuesInTopazViewer(_discountMultiplierCompanyValueForLengthBasedTradeServiceItem, "discountMultiplier", index, true, true);
+    }
+
+    [Given(@"the estimator adds company value for labor for a length based Trade Service")]
+    public void GivenTheEstimatorAddsCompanyValueForLaborForALengthBasedTradeService()
+    {
+      _scenarioContext["InitialItemDetails"] = _initialValuesForLengthBasedTradeServiceItem;
+
+      _itemLibraryHelper.AddCompanyValuesInTopazViewer(_laborCompanyValueForLengthBasedTradeServiceItem, "labor", index, true, true);
+    }
+
+    [When(@"the estimator choose to replace the Trade service item with company value discount multiplier Trade Service item")]
+    public void WhenTheEstimatorChooseToReplaceTheTradeServiceItemWithCompanyValueDiscountMultiplierTradeServiceItem()
+    {
+      /*   _estimateHelper.NavigateToAllEstimates();
+         _estimateHelper.OpenEstimate();
+         _auditTrailPage.ClickAuditTrailLink(); */
+      _searchReplaceHelper.SearchReplaceWithTradeServiceItemInAuditTrail(0, _discountMultiplierCompanyValueForLengthBasedTradeServiceItem, false, true);
+    }
+
+    [When(@"the estimator choose to replace the Trade service item with company value labor Trade Service item")]
+    public void WhenTheEstimatorChooseToReplaceTheTradeServiceItemWithCompanyValueLaborTradeServiceItem()
+    {
+      _searchReplaceHelper.SearchReplaceWithTradeServiceItemInAuditTrail(0, _laborCompanyValueForLengthBasedTradeServiceItem, false, true);
+    }
+
     [When(@"the estimator updates the company discount multiplier with user discount multiplier in Summary")]
     public void WhenTheEstimatorUpdatesTheCompanyDiscountMultiplierWithUserDiscountMultiplierInSummary()
     {
@@ -249,6 +300,13 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
     {
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _discountMultiplierCompanyValueForTradeServiceItem, 0);
+    }
+
+    [Then(@"the Audit Trail Grid contains the Trade Service item with Neca Labor")]
+    public void ThenTheAuditTrailGridContainsTheTradeServiceItemWithNecaLabor()
+    {
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _NECANormalLengthBasedTradeServiceItem, 0);
     }
 
     [Then(@"the Audit Trail Grid contains the Trimble Assembly with company net price item")]
@@ -301,6 +359,12 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
     {
       _auditTrailPage.ClickAuditTrailLink();
       _assertHelper.AssertDuplicatedRowsMatchOriginals(new List<int> { 0 }, new List<int> { 1 });
+    }
+
+    [Then(@"the count based Trade service item should be replaced with the company value net price length based Trade service item in the Audit Trail")]
+    public void ThenTheCountBasedTradeServiceItemShouldBeReplacedWithTheCompanyValueNetPriceLengthBasedTradeServiceItemInTheAuditTrail()
+    {
+      _searchReplaceHelper.VerifyAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, searchReplaceSingleInstanceItemsList[33], 0);
     }
   }
 }

@@ -8,6 +8,7 @@
   "duplicateButtonTooltip": "Duplicate",
   "disabledDuplicateButtonTooltip": "To duplicate, select a row",
   "duplicateButtonTooltipInvalidSelection": "Your selection contains typicals. Typicals cannot be duplicated",
+  "replace": "Replace",
   "enabledReplaceButtonTooltip": "Replace item",
   "disabledReplaceButtonTooltip": "To replace an item, select one row",
   "disabledReplaceAssemblyTooltip": "Assemblies cannot be replaced",
@@ -153,6 +154,7 @@
   },
   "changeWorkBreakdowns": {
     "disabledTooltip": "To change work breakdowns, select a row",
+    "contextMenuText": "Change Breakdowns",
     "enabledTooltip": "Change work breakdowns",
     "invalidSelectionTooltip": "Your selection contains typicals. It is not possible to use this function on typicals.",
     "title": "Change Work Breakdowns",

@@ -6,7 +6,6 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { provideMockStore } from '@ngrx/store/testing';
-import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, Observable, of } from 'rxjs';
@@ -23,13 +22,13 @@ import {
   QuantityTakeoffService,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { OriginType, QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { EditingStartEvent } from 'devextreme/ui/data_grid';
 
 describe('TakeoffElementGridComponent', () => {
   let component: TakeoffElementGridComponent;
   let fixture: ComponentFixture<TakeoffElementGridComponent>;
   let actions$: Observable<any>;
   let quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade;
-  let stateService: StateService;
 
   const takeoffManagerFacade = MockService<QuantityTakeoffManagerFacade>(QuantityTakeoffManagerFacade);
 
@@ -166,7 +165,6 @@ describe('TakeoffElementGridComponent', () => {
   function createComponent() {
     quantityTakeoffManagerFacade = TestBed.inject(QuantityTakeoffManagerFacade);
     quantityTakeoffManagerFacade.selectedRowItem$ = of(<any>[{ id: '1' }]);
-    stateService = TestBed.inject(StateService);
     const takeoffItemGridColumnDefinition = TestBed.inject(TakeoffItemGridColumnDefinition);
     takeoffItemGridColumnDefinition['itemDescription'] = createColumnOptions({
       dataField: 'itemDescription',
@@ -550,6 +548,194 @@ describe('TakeoffElementGridComponent', () => {
 
       component.gridOptions.onRowUpdated({ key: '1' } as any);
       expect(emitterSpy).toHaveBeenCalledWith('1');
+    });
+  });
+
+  describe('onEditingStart', () => {
+    it('should cancel editing when cell has annotation', () => {
+      createComponent();
+      fixture.detectChanges();
+
+      const mockEvent = {
+        data: {
+          count: { hasAnnotation: true, value: 10 },
+        },
+        column: { name: 'count' },
+        cancel: false,
+      } as EditingStartEvent;
+
+      component.gridOptions.onEditingStart(mockEvent);
+
+      expect(mockEvent.cancel).toBe(true);
+    });
+
+    it('should not cancel editing when cell has no annotation', () => {
+      createComponent();
+      fixture.detectChanges();
+
+      const mockEvent = {
+        data: {
+          dataType: 'number',
+          count: { hasAnnotation: false, value: 10 },
+        },
+        column: { name: 'count' },
+        cancel: false,
+      } as EditingStartEvent;
+
+      component.gridOptions.onEditingStart(mockEvent);
+
+      expect(mockEvent.cancel).toBe(false);
+    });
+
+    it('should not cancel editing when column data is null', () => {
+      createComponent();
+      fixture.detectChanges();
+
+      const mockEvent = {
+        data: {
+          dataType: 'number',
+          count: null,
+        },
+        column: { name: 'count' },
+        cancel: false,
+      } as EditingStartEvent;
+
+      component.gridOptions.onEditingStart(mockEvent);
+
+      expect(mockEvent.cancel).toBe(false);
+    });
+  });
+
+  describe('onCellPrepared', () => {
+    it('should add read-only-cell class when cell has annotation', () => {
+      createComponent();
+      fixture.detectChanges();
+
+      const mockCellElement = {
+        classList: {
+          add: jest.fn(),
+        },
+      };
+
+      const mockEvent = {
+        data: {
+          count: { hasAnnotation: true, value: 10 },
+        },
+        column: { name: 'count' },
+        cellElement: mockCellElement,
+      } as any;
+
+      component.gridOptions.onCellPrepared(mockEvent);
+
+      expect(mockCellElement.classList.add).toHaveBeenCalledWith('read-only-cell');
+    });
+
+    it('should not add read-only-cell class when cell has no annotation', () => {
+      createComponent();
+      fixture.detectChanges();
+
+      const mockCellElement = {
+        classList: {
+          add: jest.fn(),
+        },
+      };
+
+      const mockEvent = {
+        data: {
+          count: { hasAnnotation: false, value: 10 },
+        },
+        column: { name: 'count' },
+        cellElement: mockCellElement,
+      } as any;
+
+      component.gridOptions.onCellPrepared(mockEvent);
+
+      expect(mockCellElement.classList.add).not.toHaveBeenCalled();
+    });
+
+    it('should not add read-only-cell class when column data is null', () => {
+      createComponent();
+      fixture.detectChanges();
+
+      const mockCellElement = {
+        classList: {
+          add: jest.fn(),
+        },
+      };
+
+      const mockEvent = {
+        data: {
+          count: null,
+        },
+        column: { name: 'count' },
+        cellElement: mockCellElement,
+      } as any;
+
+      component.gridOptions.onCellPrepared(mockEvent);
+
+      expect(mockCellElement.classList.add).not.toHaveBeenCalled();
+    });
+
+    it('should not add read-only-cell class when data is undefined', () => {
+      createComponent();
+      fixture.detectChanges();
+
+      const mockCellElement = {
+        classList: {
+          add: jest.fn(),
+        },
+      };
+
+      const mockEvent = {
+        data: undefined,
+        column: { name: 'count' },
+        cellElement: mockCellElement,
+      } as any;
+
+      component.gridOptions.onCellPrepared(mockEvent);
+
+      expect(mockCellElement.classList.add).not.toHaveBeenCalled();
+    });
+
+    it('should handle multiple columns with annotations independently', () => {
+      createComponent();
+      fixture.detectChanges();
+
+      const mockCellElement1 = {
+        classList: {
+          add: jest.fn(),
+        },
+      };
+
+      const mockCellElement2 = {
+        classList: {
+          add: jest.fn(),
+        },
+      };
+
+      const mockEvent1 = {
+        data: {
+          count: { hasAnnotation: true, value: 10 },
+          area: { hasAnnotation: false, value: 20 },
+        },
+        column: { name: 'count' },
+        cellElement: mockCellElement1,
+      } as any;
+
+      const mockEvent2 = {
+        data: {
+          count: { hasAnnotation: true, value: 10 },
+          area: { hasAnnotation: false, value: 20 },
+        },
+        column: { name: 'area' },
+        cellElement: mockCellElement2,
+      } as any;
+
+      component.gridOptions.onCellPrepared(mockEvent1);
+      component.gridOptions.onCellPrepared(mockEvent2);
+
+      expect(mockCellElement1.classList.add).toHaveBeenCalledWith('read-only-cell');
+      expect(mockCellElement2.classList.add).not.toHaveBeenCalled();
     });
   });
 

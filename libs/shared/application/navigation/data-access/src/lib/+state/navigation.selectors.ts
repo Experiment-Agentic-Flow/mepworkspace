@@ -45,6 +45,11 @@ const getIsSidebarShownLoaded = createSelector(
   (state: NavigationState) => state.isSidebarShownLoaded
 );
 
+const getIsTrimbleAssistantVisible = createSelector(
+  getNavigationState,
+  (state: NavigationState) => state.isTrimbleAssistantVisible
+);
+
 export const navigationQuery = {
   getMenuType,
   getTopbarElements,
@@ -61,4 +66,5 @@ export const navigationQuery = {
   getIsMenuTypeLoaded,
   getIsTopbarElementsLoaded,
   getIsSidebarShownLoaded,
+  getIsTrimbleAssistantVisible
 };

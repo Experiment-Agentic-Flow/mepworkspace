@@ -3133,4 +3133,75 @@ describe('ToolbarButtonsConfig', () => {
       expect(await firstValueFrom(config.lengthTakeoff.isActive$)).toBeFalse();
     });
   });
+
+  describe('avoidanceArea', () => {
+    it('should have the correct tooltip', async () => {
+      const config = TestBed.inject(ToolbarButtonsConfig);
+      expect(await firstValueFrom(config.avoidanceArea.tooltipText$)).toBe(
+        'sharedGraphicalTakeoffFeature.takeoff.avoidanceArea'
+      );
+    });
+
+    it('should have correct icon', async () => {
+      const config = TestBed.inject(ToolbarButtonsConfig);
+      expect(await firstValueFrom(config.avoidanceArea.icon$)).toEqual({
+        svgSrc: '/assets/estimation/images/avoidance-area.svg',
+      });
+    });
+
+    it('should have correct dataTestId', () => {
+      const config = TestBed.inject(ToolbarButtonsConfig);
+      expect(config.avoidanceArea.dataTestId).toBe('canvasToolAvoidanceArea');
+    });
+
+    it('should disabled when isDigitalDrawingLoaded is true', async () => {
+      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(true);
+      const config = TestBed.inject(ToolbarButtonsConfig);
+      expect(await firstValueFrom(config.avoidanceArea.isDisabled$)).toBeTrue();
+    });
+
+    it('should disabled when activeDrawingScale is not set', async () => {
+      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(false);
+      drawingsApi.activeDrawingScale$ = of(undefined);
+      const config = TestBed.inject(ToolbarButtonsConfig);
+      expect(await firstValueFrom(config.avoidanceArea.isDisabled$)).toBeTrue();
+    });
+
+    it('should be disabled when autocountContext is ReviewingOnDrawing', async () => {
+      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(false);
+      jest.spyOn(autocountApi, 'activeContext$', 'get').mockReturnValue(
+        of({
+          type: AutocountContextType.ReviewingOnDrawing,
+        })
+      );
+      drawingsApi.activeDrawingScale$ = of({ id: 'scaleId' } as Scale);
+      const config = TestBed.inject(ToolbarButtonsConfig);
+      expect(await firstValueFrom(config.avoidanceArea.isDisabled$)).toBeTrue();
+    });
+    it('should be disabled when autocountContext is AddingMissedSymbols', async () => {
+      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(false);
+      jest.spyOn(autocountApi, 'activeContext$', 'get').mockReturnValue(
+        of({
+          type: AutocountContextType.AddingMissedSymbols,
+        } as AutocountContext)
+      );
+      drawingsApi.activeDrawingScale$ = of({ id: 'scaleId' } as Scale);
+      const config = TestBed.inject(ToolbarButtonsConfig);
+      expect(await firstValueFrom(config.avoidanceArea.isDisabled$)).toBeTrue();
+    });
+    it('should be enabled when isDigitalDrawingLoaded is true and activeDrawingScale is set and autocount context is different from ReviewingOnDrawing and AddingMissedSymbols', async () => {
+      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(true);
+      drawingsApi.activeDrawingScale$ = of({ id: 'scaleId' } as Scale);
+      const config = TestBed.inject(ToolbarButtonsConfig);
+      expect(await firstValueFrom(config.avoidanceArea.isDisabled$)).toBeFalse();
+    });
+
+    it('should toggle avoidanceArea mode when clicked', async () => {
+      const config = TestBed.inject(ToolbarButtonsConfig);
+      expect(await firstValueFrom(config.avoidanceArea.isActive$)).toBeFalse();
+
+      config.avoidanceArea.onClick();
+      expect(await firstValueFrom(config.avoidanceArea.isActive$)).toBeTrue();
+    });
+  });
 });

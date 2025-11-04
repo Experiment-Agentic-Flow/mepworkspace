@@ -1,12 +1,16 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { MeasurementsApi } from '@hcworkspace/shared/estimating/measurements/api';
 import { MeasurementsFacade } from '../+state/measurements.facade';
+import { MeasurementService } from '../services/measurement.service';
+import { Measurement } from '@hcworkspace/shared/estimating/measurements/model';
+import { Observable } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
 })
 export class MeasurementsApiService implements MeasurementsApi {
-  constructor(private measurementsFacade: MeasurementsFacade) {}
+  private readonly measurementService = inject(MeasurementService);
+  private readonly measurementsFacade = inject(MeasurementsFacade);
 
   isSummaryOpen = this.measurementsFacade.isSummaryOpen;
   isSummaryDownloadInProgress = this.measurementsFacade.isSummaryDownloadInProgress;
@@ -21,5 +25,9 @@ export class MeasurementsApiService implements MeasurementsApi {
 
   findInSummary(id: string): void {
     this.measurementsFacade.findInSummary(id);
+  }
+
+  getMeasurementsByEstimateId(estimateId: string): Observable<Measurement[]> {
+    return this.measurementService.getMeasurementsByEstimateId(estimateId);
   }
 }

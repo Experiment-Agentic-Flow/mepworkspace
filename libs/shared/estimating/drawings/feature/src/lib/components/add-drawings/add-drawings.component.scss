@@ -29,11 +29,6 @@
     z-index: 10;
   }
 
-  .toggle-slider {
-    height: 20px;
-    width: 10px;
-  }
-
   #tabsContainer {
     display: flex;
     gap: 16px;
@@ -62,12 +57,9 @@
   #add-drawings-buttons-container,
   .upload-drawings-buttons-container {
     display: flex;
-    justify-content: space-between;
+    justify-content: flex-end;
     margin-top: $spacing-03;
-  }
-
-  .add-drawings-modal-buttons {
-    margin-left: auto;
+    gap: $spacing-02;
   }
 
   #hideAddedFilesToggle {
@@ -76,27 +68,36 @@
         display: flex;
         flex-direction: row-reverse;
         align-items: center;
-        gap: $spacing-01;
-        height: 38px;
-      }
-
-      .toggle-label {
-        margin: 0;
-        font-size: $font-size-14;
-        color: $col_neutral_gray_8;
-        white-space: nowrap;
+        height: 16px;
       }
 
       #toggle {
         margin: 0;
       }
 
-      .toggle-switch {
-        background-color: $col_blue_light;
+      .toggle-label {
+        margin-top: 6px;
+        margin-left: -6px;
+        margin-right: 14px;
+        font-size: $font-size-12;
       }
 
-      .toggle-slider {
-        margin-top: 2px;
+      ::ng-deep {
+        .dx-switch-container {
+          height: 16px;
+          width: 30px;
+
+          .dx-switch-handle {
+            height: 12px;
+            width: 12px;
+            flex-basis: 12px;
+          }
+
+          .dx-switch-handle::before {
+            height: 12px;
+            width: 12px;
+          }
+        }
       }
     }
   }
@@ -107,6 +108,7 @@
     justify-content: flex-end;
     align-items: center;
     gap: $spacing-02;
+    margin-left: auto;
   }
 
   #selected-drawings-counter {
