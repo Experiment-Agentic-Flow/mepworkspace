@@ -48,7 +48,6 @@ import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphi
 import { provideMockStore } from '@ngrx/store/testing';
 import { AnnotationsApi, AnnotationGroupPersistenceData } from '@hcworkspace/shared/estimating/annotations/api';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
-import exp from 'constants';
 
 jest.mock('jquery', () => {
   return {
