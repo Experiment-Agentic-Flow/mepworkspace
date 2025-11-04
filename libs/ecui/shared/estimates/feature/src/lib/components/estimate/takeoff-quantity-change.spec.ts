@@ -340,16 +340,14 @@ describe('TakeoffQuantityChange', () => {
     const secondItem = createEstimateItemWithPass('i2');
     
     const itemsWithOutOfSyncMeasurementsSubject = new Subject<any>();
-    let spy = spyOn(linkedMeasurementsService, "getUpdatedValuesFromOneChangedMeasurement").and.returnValue(itemsWithOutOfSyncMeasurementsSubject.asObservable());
-    let spyStartBlock = spyOn(undoRedoStack, "startBlock");
-    let spyEndBlock = spyOn(undoRedoStack, "endBlock");    
-    let spySnackbar = spyOn(snackbarService, "show");
-    let spyRefreshGrid = spyOn(viewState, "refreshGrid");
-
-    estimateDataAccess.batchUpdateEnd = jasmine.createSpy('batchUpdateEnd').and.callFake((cb: Function) => cb(1));
-    estimateDataAccess.batchUpdateBegin = jasmine.createSpy('batchUpdateBegin');
-    
-    const passModifierSpy = spyOn(subject.estimateItemPassModifier, 'replaceItemTakeoffQty').and.returnValue({ failureReason: undefined });
+    const spy = spyOn(linkedMeasurementsService, "getUpdatedValuesFromOneChangedMeasurement").and.returnValue(itemsWithOutOfSyncMeasurementsSubject.asObservable());
+    const spyStartBlock = spyOn(undoRedoStack, "startBlock");
+    const spyEndBlock = spyOn(undoRedoStack, "endBlock");    
+    const spySnackbar = spyOn(snackbarService, "show");
+    const spyRefreshGrid = spyOn(viewState, "refreshGrid");
+    const spyBatchBegin = spyOn(estimateDataAccess, "batchUpdateBegin");
+    const spyBatchEnd = spyOn(estimateDataAccess, "batchUpdateEnd").and.callFake((cb: Function) => cb(1));
+    const spyPassModifier = spyOn(subject.estimateItemPassModifier, 'replaceItemTakeoffQty').and.returnValue({ failureReason: undefined });
     const spinnerController = new EstimateCommandSpinnerController();
     
     subject.updateEstimateItemsFromAnnotationChange([selectedItem], annotationId, vuCount, vuLength, vuArea, true, spinnerController);
@@ -397,6 +395,7 @@ describe('TakeoffQuantityChange', () => {
         }
       ]
     };
+    
     itemsWithOutOfSyncMeasurementsSubject.next(resultPayload);
     itemsWithOutOfSyncMeasurementsSubject.complete();
 
@@ -404,9 +403,9 @@ describe('TakeoffQuantityChange', () => {
     expect(spySnackbar).not.toHaveBeenCalled();
     expect(spyStartBlock).toHaveBeenCalled();
     expect(spyEndBlock).toHaveBeenCalled();
-    expect(estimateDataAccess.batchUpdateBegin).toHaveBeenCalled();
-    expect(estimateDataAccess.batchUpdateEnd).toHaveBeenCalled();
-    expect(passModifierSpy).toHaveBeenCalledTimes(3);
+    expect(spyBatchBegin).toHaveBeenCalled();
+    expect(spyBatchEnd).toHaveBeenCalled();
+    expect(spyPassModifier).toHaveBeenCalledTimes(3);
   });
 
   it('should show snackbar on updateEstimateItemsFromAnnotationChange fail', () => {

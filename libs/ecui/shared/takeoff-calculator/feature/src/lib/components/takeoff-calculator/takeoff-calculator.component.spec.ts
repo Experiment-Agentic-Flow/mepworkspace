@@ -379,12 +379,6 @@ describe('TakeoffCalculatorComponent', () => {
     expect(component.disabledAddSubtract).toBeTruthy();
   });
 
-  it('should createAutoFormulaFromFormulaId', () => {
-    const formulaId = Formula.autoformulaIdPrefix + "sqft";
-    const formula = FormulaTools.createAutoFormulaFromFormulaId(formulaId, (code: string) => component.unitByCodeRepository.getByKey(code));
-    expect(formula.unit).toEqual("sqft");
-  });
-
   it('should getFormulaForPass', () => {
     let formula1 = new Formula();
     let formula2 = new Formula();

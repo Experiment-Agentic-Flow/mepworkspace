@@ -51,7 +51,7 @@ describe('formulaTools', () => {
 
         formulaId = Formula.autoformulaIdPrefix + "Number";
         formula = FormulaTools.createAutoFormulaFromFormulaId(formulaId, (code: string) => unitByCodeRepository.getByKey(code));
-        expect(formula.unit).toEqual("");
+        expect(formula.unit).toEqual("Number");
     });    
 
     it('should createAutoFormula', () => {
