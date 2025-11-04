@@ -1,10 +1,9 @@
-import { Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, effect, input, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { MEPGridOptions, MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { cloneDeep } from 'lodash';
-import { Subject, takeUntil } from 'rxjs';
+import { Subject } from 'rxjs';
 import { SearchResultsAssemblyDetailGridConfig } from './configuration/search-results-assembly-detail-grid.config';
 import { SearchResultsAssemblyDetailGridColumnDefinition } from './configuration/search-results-assembly-detail-grid-column-definition';
-import { SearchFacade } from 'libs/shared/content/unified-search/data-access/src/lib/+state/search/search.facade';
 
 @Component({
   selector: 'mep-search-results-master-details-grid',
@@ -15,30 +14,25 @@ import { SearchFacade } from 'libs/shared/content/unified-search/data-access/src
 })
 export class SearchResultsMasterDetailsGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent, { static: true }) masterDetailsGrid: MEPGridComponent;
-  @Input() rowData;
+  assemblyCategory = input<string>();
+  details = input<any[]>([]);
 
   unsubscribe$ = new Subject<void>();
   gridOptions: MEPGridOptions;
 
-  constructor(
-    private gridConfig: SearchResultsAssemblyDetailGridConfig,
-    private searchFacade: SearchFacade
-  ) {}
-
-  ngOnInit(): void {
-    const options = this.gridConfig.getGridOptions(this.rowData?.data?.assemblyCategory);
-    this.gridOptions = cloneDeep(options);
-    this.createGridOptions();
-
-    this.searchFacade.resultDetails$.pipe(takeUntil(this.unsubscribe$)).subscribe((resultDetails) => {
-      const details = resultDetails?.find((item) => item.id === this.rowData?.data?.id);
-      if (details) {
-        this.gridOptions.dataSource = details ? details.items : [];
+  constructor(private gridConfig: SearchResultsAssemblyDetailGridConfig) {
+    effect(() => {
+      if (this.gridOptions) {
+        this.gridOptions.dataSource = this.details();
         this.refreshGrid();
-      } else {
-        this.searchFacade.loadResultDetails(this.rowData?.data?.id);
       }
     });
+  }
+
+  ngOnInit(): void {
+    const options = this.gridConfig.getGridOptions(this.assemblyCategory());
+    this.gridOptions = cloneDeep(options);
+    this.createGridOptions();
   }
 
   refreshGrid() {

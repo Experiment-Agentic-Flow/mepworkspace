@@ -68,6 +68,7 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
   @Output() componentBusyChange: EventEmitter<boolean> = new EventEmitter();
   @Output() rowDblClicked: EventEmitter<void> = new EventEmitter();
   @Output() resultFiltersApplied = new EventEmitter<Array<ResultFilterCategory>>();
+  @Output() searchResultDetailsRequested = new EventEmitter<string>();
 
   private readonly unsubscribe$ = new Subject<void>();
   private filterCategoriesSubject = new BehaviorSubject<Array<ResultFilterCategory>>([]);
@@ -93,6 +94,9 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
   @Input() resultFilterCategoriesLoading: boolean = true;
 
   currentFilterCategory: ResultFilterCategory = null;
+  private resultDetails = [];
+  rowDetails: any[] = [];
+  private expandedRowKey = null;
 
   constructor(
     private translocoService: TranslocoService,
@@ -216,6 +220,7 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
     this.gridOptions.onOptionChanged = (e) => this.onOptionChanged(e);
     this.gridOptions.onCellPrepared = (e) => this.onCellPrepared(e);
     this.gridOptions.onRowPrepared = (e) => this.onRowPrepared(e);
+    this.gridOptions.onRowExpanded = (e) => this.onRowExpanded(e);
 
     if (this.enableMultiSelect) {
       this.gridOptions.selection = createSelectionOptions({
@@ -332,6 +337,25 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
     if (!this.isPageLoading) {
       await this.gridDataSource.reload();
     }
+  }
+
+  setSearchResultDetails(resultDetails: any) {
+    this.resultDetails = resultDetails;
+    this.rowDetails = this.getRowDetails()?.items;
+  }
+
+  private onRowExpanded(e: any) {
+    this.expandedRowKey = e.key;
+    const details = this.getRowDetails();
+    if (details) {
+      this.rowDetails = details.items;
+    } else {
+      this.searchResultDetailsRequested.emit(this.expandedRowKey);
+    }
+  }
+
+  private getRowDetails() {
+    return this.resultDetails?.find((item) => item.id === this.expandedRowKey);
   }
 
   selectedRowChanged(e: { selectedRowsData: any[] }) {
