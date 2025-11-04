@@ -1,12 +1,13 @@
 import { Injectable } from '@angular/core';
 import { CoreTakeoffAction } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { TakeoffOrchestratorCommands } from '@hcworkspace/hcui/takeoff/orchestrator/api';
 import { AnnotationCommands, AnnotationEvents } from '@hcworkspace/shared/estimating/annotations/api';
 import { DrawingCommands } from '@hcworkspace/shared/estimating/drawings/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
 import { TranslocoService } from '@jsverse/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { map, tap } from 'rxjs/operators';
+import { concatMap, map, tap } from 'rxjs/operators';
 import * as SplitWindowDrawingBroadcastActions from './split-window-drawing-broadcast.actions';
 import * as SplitWindowDrawingActions from './split-window-drawing.actions';
 
@@ -90,12 +91,14 @@ export class SplitWindowDrawingBroadcastEffects {
     () =>
       this.actions$.pipe(
         ofType(SplitWindowDrawingActions.commitTakeoff),
-        map((action) => {
+        concatMap((action) => [
           this.broadcastService.publish(
-            AnnotationCommands.commitPendingLinkedAnnotationGroups(action.payload.annotationGroups)
-          );
-          this.broadcastService.publish(SplitWindowDrawingBroadcastActions.broadcastCommitTakeoffFromSplitDrawing());
-        })
+            TakeoffOrchestratorCommands.setTakeoffAnnotationGroups({
+              annotationGroups: action.payload.annotationGroups,
+            })
+          ),
+          this.broadcastService.publish(SplitWindowDrawingBroadcastActions.broadcastCommitTakeoffFromSplitDrawing()),
+        ])
       ),
     { dispatch: false }
   );

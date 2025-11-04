@@ -68,8 +68,6 @@ export class AnnotationsApiService implements AnnotationsApi {
 
   readonly updateHelper = this.annotationsFacade.updateHelper;
 
-  readonly annotationGroupsBeingSaved = this.annotationsFacade.annotationGroupsBeingSaved;
-
   loadAnnotationsForDrawing(drawingId: string) {
     this.annotationsFacade.loadAnnotationsForDrawing(drawingId);
   }
@@ -152,10 +150,6 @@ export class AnnotationsApiService implements AnnotationsApi {
 
   updateLinkedViewAnnotation(linkedViewAnnotationGroup: AnnotationGroup, viewport: TransformMatrix): void {
     this.annotationsFacade.updateLinkedViewAnnotation(linkedViewAnnotationGroup, viewport);
-  }
-
-  commitPendingLinkedAnnotationGroups(groups: AnnotationGroup[]): void {
-    this.annotationsFacade.commitPendingLinkedAnnotationGroups(groups);
   }
 
   commitPendingAnnotationGroupsByMultiPageId(multiPageId: string): void {
