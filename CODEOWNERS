@@ -15,7 +15,7 @@ CODEOWNERS.destination_branch_pattern develop
 @@@Rocket                 lachlan_crawford@trimble.com damian_fernandes@trimble.com
 @@@A-Team                 stan_kislyuk@trimble.com max_vasserman@trimble.com thanh_pham@trimble.com
 @@@Blaze                  alexandra_runceanu@trimble.com andrew_rutter@trimble.com dana_scanteie@trimble.com dennis_ciorciari@trimble.com kathi_oke@trimble.com marius_golea@trimble.com michael_wermert@trimble.com patrick_treese@trimble.com stefania_bariz@trimble.com tunde_czoguly@trimble.com vlad_dancu@trimble.com
-@@@BlackPanthers          gayathri_manivannan@trimble.com saisree_krishnarajendran@trimble.com poovinraj_rajan@trimble.com abarajithan_s@trimble.com
+@@@BlackPanthers          gayathri_manivannan@trimble.com vijayabaskar_e@trimble.com poovinraj_rajan@trimble.com abarajithan_s@trimble.com
 @@@SysQue                 mallikarjuna_dronadula@trimble.com vivek_srivastava@trimble.com emanuela_suciu@trimble.com teodora_anton@trimble.com nitin_jambhale@trimble.com dhiraj_patil@trimble.com divya_g@trimble.com
 @@@Fireflies              anastasiia_derkach@trimble.com marius_golea@trimble.com stefania_bariz@trimble.com tunde_czoguly@trimble.com alexandra_runceanu@trimble.com viorel_moldovan@trimble.com andrei_tabacaru@trimble.com dana_scanteie@trimble.com mihnea_petre@trimble.com austin_greer@trimble.com
 @@@SoftServe              anastasiia_derkach@trimble.com
@@ -25,6 +25,7 @@ CODEOWNERS.destination_branch_pattern develop
 CODEOWNERS               @@OwnersGroup
 *                        @@OwnersGroup
 
+apps/ai-support-assistant/                          @@A-Team
 apps/analytics-portal/                              @@Analytics
 apps/csui/                                          @@Atom
 apps/ctui/                                          @@Beethoven

@@ -2,6 +2,7 @@ import {
   AfterViewInit,
   ChangeDetectionStrategy,
   Component,
+  ComponentRef,
   EnvironmentInjector,
   EventEmitter,
   HostListener,
@@ -75,7 +76,10 @@ import { FeatureFlags } from '../../../../../takeoff-flags';
 import { ContentViewTypeService } from '../../services/content-view-type.service';
 import { TakeoffAuditTrailGridColumnDefinition } from './configuration/takeoff-audit-trail-grid-column-definition';
 import { TakeoffAuditTrailGridConfigFactory } from './configuration/takeoff-audit-trail-grid-config-factory';
-import { TakeoffAuditTrailGridContextMenuDefinition } from './configuration/takeoff-audit-trail-grid-context-menu-definition';
+import {
+  TakeoffAuditTrailGridContextMenuDefinition,
+  TakeoffContextMenuAction,
+} from './configuration/takeoff-audit-trail-grid-context-menu-definition';
 import { TakeoffAuditTrailGridNaElectricalConfig } from './configuration/takeoff-audit-trail-grid-na-electrical.config';
 import { TakeoffAuditTrailGridNaMechanicalConfig } from './configuration/takeoff-audit-trail-grid-na-mechanical.config';
 import { TakeoffAuditTrailGridUkConfig } from './configuration/takeoff-audit-trail-grid-uk.config';
@@ -134,6 +138,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   private gridRefreshTrigger: Signal<number | null> = inject(GridRefreshService).getGridRefreshTrigger();
   private drawingsApi = inject(DrawingsApi);
   private environmentInjector = inject(EnvironmentInjector);
+  private contextMenuComponentRef?: ComponentRef<MepGridContextMenuComponent<TakeoffContextMenuAction>>;
 
   selectedItemIds: string[] = [];
   injector = inject(Injector);
@@ -351,24 +356,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
             )
           ),
         itemClicked: (action: MEPToolbarItem) => {
-          const selectedItem = this.mepGrid.dxGrid.instance.getSelectedRowsData()[0];
-
-          if (selectedItem.catalog === Catalog.Typical) {
-            this.openEditTypicalsDialog(selectedItem);
-          } else {
-            if (selectedItem.assemblyCategory === AssemblyCategory.Designation) {
-              this.showEditAssembly(selectedItem);
-              return;
-            }
-
-            this.canEditAssembly(selectedItem.estimateId, selectedItem.id).subscribe((canEdit) => {
-              if (canEdit) {
-                this.showEditAssembly(selectedItem);
-              } else {
-                this.showCannotEditAssemblyMessage.next(true);
-              }
-            });
-          }
+          this.editSelectedItem();
         },
         visible: true,
       }),
@@ -376,12 +364,12 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         id: 'duplicate',
         disableItem$: this.selectedRows.asObservable().pipe(
           map((rows) => {
-            return this.allowDuplicate(rows) !== 'ValidSelectionForDuplicate';
+            return this.toolbarHelper.allowDuplicate(rows) !== 'ValidSelectionForDuplicate';
           })
         ),
         tooltipText$: this.selectedRows.asObservable().pipe(
           map((rows) => {
-            const allowDuplicate = this.allowDuplicate(rows);
+            const allowDuplicate = this.toolbarHelper.allowDuplicate(rows);
             switch (allowDuplicate) {
               case 'DissableDuplicateButton':
                 return this.translocoService.translate('estimateTakeoffFeature.disabledDuplicateButtonTooltip');
@@ -417,12 +405,12 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         id: 'changeWorkBreakdowns',
         disableItem$: this.selectedRows.asObservable().pipe(
           map((rows) => {
-            return this.allowChangeWorkBreakdown(rows) !== 'ValidSelectionForChangeWorkBreakdown';
+            return this.toolbarHelper.allowChangeWorkBreakdown(rows) !== 'ValidSelectionForChangeWorkBreakdown';
           })
         ),
         tooltipText$: this.selectedRows.asObservable().pipe(
           map((rows) => {
-            const allowChangeWorkBreakdown = this.allowChangeWorkBreakdown(rows);
+            const allowChangeWorkBreakdown = this.toolbarHelper.allowChangeWorkBreakdown(rows);
             switch (allowChangeWorkBreakdown) {
               case 'DissableChangeWorkBreakdownButton':
                 return this.translocoService.translate('estimateTakeoffFeature.changeWorkBreakdowns.disabledTooltip');
@@ -522,42 +510,11 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
           })
         ),
         itemClicked: (action: MEPToolbarItem) => {
-          this.deleteItemFunctionality();
+          this.confirmDeleteSelectedItems();
         },
       }),
       getToolbarSeparator(),
     ];
-  }
-
-  private allowDuplicate(
-    rows: EstimateLineItem[]
-  ): 'DissableDuplicateButton' | 'ValidSelectionForDuplicate' | 'InvalidSelectionForDuplicate' {
-    if (rows.length === 0) {
-      return 'DissableDuplicateButton';
-    }
-
-    if (rows.some((row) => row.catalog === Catalog.Typical)) {
-      return 'InvalidSelectionForDuplicate';
-    }
-
-    return 'ValidSelectionForDuplicate';
-  }
-
-  private allowChangeWorkBreakdown(
-    rows: EstimateLineItem[]
-  ):
-    | 'DissableChangeWorkBreakdownButton'
-    | 'ValidSelectionForChangeWorkBreakdown'
-    | 'InvalidSelectionForChangeWorkBreakdown' {
-    if (rows.length === 0) {
-      return 'DissableChangeWorkBreakdownButton';
-    }
-
-    if (rows.some((row) => row.catalog === Catalog.Typical)) {
-      return 'InvalidSelectionForChangeWorkBreakdown';
-    }
-
-    return 'ValidSelectionForChangeWorkBreakdown';
   }
 
   onUnableToEditPopupClosed() {
@@ -756,7 +713,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.selectedItemIds = e.selectedRowsData.map((item) => item.id);
   }
 
-  deleteSelectedRows() {
+  deleteSelectedItems() {
     const dxGridInstance = this.mepGrid.dxGrid.instance;
     const selectedRowsData = dxGridInstance.getSelectedRowsData();
 
@@ -951,6 +908,11 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   }
 
   onContextMenuPreparing(e: ContextMenuPreparingEvent) {
+    // Destroy previous instance if exists
+    if (this.contextMenuComponentRef) {
+      this.contextMenuComponentRef.destroy();
+    }
+
     if (e.row.rowType !== 'data') {
       return;
     }
@@ -961,17 +923,18 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
     runInInjectionContext(this.environmentInjector, () => {
       // Use the modern Angular API to create the standalone component
-      const componentRef = createComponent(MepGridContextMenuComponent, {
+      const componentRef = createComponent(MepGridContextMenuComponent<TakeoffContextMenuAction>, {
         environmentInjector: this.environmentInjector,
       });
 
       // Set input properties
-      componentRef.instance.rowData = e.row.data;
-      componentRef.instance.menuOptions = this.contextMenuDefinition.getContextMenuDefinition();
+      componentRef.instance.menuOptions = this.contextMenuDefinition.getContextMenuDefinition(
+        this.mepGrid.dxGrid.instance.getSelectedRowsData()
+      );
 
       // Subscribe to output events
-      componentRef.instance.menuItemClicked.subscribe(({ action, rowData }) => {
-        this.handleContextMenuAction(action, rowData);
+      componentRef.instance.menuItemClicked.pipe(takeUntilDestroyed()).subscribe(({ action }) => {
+        this.handleContextMenuAction(action);
       });
 
       // Detect changes to ensure the component renders correctly
@@ -989,18 +952,29 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     });
   }
 
-  private handleContextMenuAction(action: string, rowData: any): void {
+  private handleContextMenuAction(action: TakeoffContextMenuAction): void {
     switch (action) {
       case 'delete':
-        this.deleteItemFunctionality();
+        this.confirmDeleteSelectedItems();
         break;
-
+      case 'edit':
+        this.editSelectedItem();
+        break;
+      case 'duplicate':
+        this.duplicateMultipleItems();
+        break;
+      case 'replace':
+        this.replaceSelectedRow();
+        break;
+      case 'changeBreakdowns':
+        this.changeWorkBreakdowns();
+        break;
       default:
-        console.log(`Menu action: ${action} for row:`, rowData);
+        console.error(`Unhandled context menu action: ${action}`);
     }
   }
 
-  private deleteItemFunctionality() {
+  private confirmDeleteSelectedItems() {
     const dialogOptions = createDialogOptions({
       title: this.translocoService.translate(`estimateTakeoffFeature.deleteMultipleItemsConfirmationTitle`),
       message: this.translocoService.translate(`estimateTakeoffFeature.deleteMultipleItemsConfirmationMessage`),
@@ -1015,14 +989,36 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     const deleteDialog = this.dialogService.deleteConfirmation(dialogOptions);
     deleteDialog.afterClosed$.subscribe((dialogResult) => {
       if (dialogResult) {
-        this.deleteSelectedRows();
+        this.deleteSelectedItems();
       }
     });
+  }
+
+  private editSelectedItem() {
+    const selectedItem = this.mepGrid.dxGrid.instance.getSelectedRowsData()[0];
+
+    if (selectedItem.catalog === Catalog.Typical) {
+      this.openEditTypicalsDialog(selectedItem);
+    } else {
+      if (selectedItem.assemblyCategory === AssemblyCategory.Designation) {
+        this.showEditAssembly(selectedItem);
+        return;
+      }
+
+      this.canEditAssembly(selectedItem.estimateId, selectedItem.id).subscribe((canEdit) => {
+        if (canEdit) {
+          this.showEditAssembly(selectedItem);
+        } else {
+          this.showCannotEditAssemblyMessage.next(true);
+        }
+      });
+    }
   }
 
   ngOnDestroy() {
     this.selectedItemsSignalService.setSelectedItems([]);
     this.isAlive = false;
     this.unsubscribe$.next();
+    this.contextMenuComponentRef?.destroy();
   }
 }

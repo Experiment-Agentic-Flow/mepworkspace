@@ -1,5 +1,5 @@
 import { DocumentTypeIconPipe } from './document-type-icon.pipe';
-import { DocumentType } from '@hcworkspace/materials-gpt/feedme/model';
+import { DocumentType } from '@hcworkspace/materials-gpt/shared/model';
 
 describe('DocumentTypeIconPipe', () => {
   let pipe: DocumentTypeIconPipe;

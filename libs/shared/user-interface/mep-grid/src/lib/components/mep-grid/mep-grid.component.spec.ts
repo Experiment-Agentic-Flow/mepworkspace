@@ -204,6 +204,7 @@ describe('MEPGridComponent', () => {
       Object.defineProperty(rowService, 'isRowDirty', {
         get: jest.fn().mockReturnValue(newRowHasChangesSignal),
       });
+      jest.spyOn(rowService, 'focusLastEditedCell');
       const { fixture, component } = initComponent();
 
       const emitSpy = jest.spyOn(component.gridApiReady, 'emit');
@@ -217,9 +218,7 @@ describe('MEPGridComponent', () => {
 
       api.focusLastEditedCell();
 
-      expect(component.dxGrid.instance.editCell).toHaveBeenCalledWith(0, 2);
-      expect(component.dxGrid.instance.getCellElement).toHaveBeenCalledWith(0, 2);
-      expect(component.dxGrid.instance.focus).toHaveBeenCalledWith(lastFocusedCell);
+      expect(rowService.focusLastEditedCell).toHaveBeenCalledWith(component.dxGrid);
     });
   });
 

@@ -182,7 +182,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
       isRowValid: this.mepGridRowEditingService.isRowValid,
       isRowDirty: this.mepGridRowEditingService.isRowDirty,
       isRowEditing: this.mepGridRowEditingService.isRowEditing,
-      focusLastEditedCell: this.focusLastEditedCell.bind(this),
+      focusLastEditedCell: () => this.mepGridRowEditingService.focusLastEditedCell(this.dxGrid),
       deactivateReordering: () => {
         this.isRowOrderingActive.set(false);
       },
@@ -701,14 +701,6 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
         this.onGroupingSelectionsChanged();
       }
     }
-  }
-
-  private focusLastEditedCell() {
-    const columnIndex = this.dxGrid.focusedColumnIndex;
-    const rowIndex = this.dxGrid.focusedRowIndex;
-    this.dxGrid.instance.editCell(rowIndex, columnIndex);
-    const lastFocusedCell = this.dxGrid.instance.getCellElement(rowIndex, columnIndex);
-    this.dxGrid.instance.focus(lastFocusedCell);
   }
 
   private setupGridSelectedItemsCountLabel(gridToolbarItems: any[]) {

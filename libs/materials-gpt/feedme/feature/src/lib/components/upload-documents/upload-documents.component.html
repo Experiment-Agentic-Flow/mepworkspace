@@ -1,8 +1,8 @@
 <dx-drop-down-button
   icon="/assets/images/icons/upload-white-icon.svg"
   [items]="uploadOptions"
-  [text]="'Upload Documents'"
-  [disabled]="isFileUploading"
+  [text]="'Upload documents'"
+  [disabled]="areFilesUploading"
   (onItemClick)="onUploadOptionSelected($event)"
   itemTemplate="dataItems"
   class="btn-primary upload-documents-button"
@@ -16,4 +16,4 @@
     </div>
   </div>
 </dx-drop-down-button>
-<input #fileInput id="input" type="file" hidden="hidden" (change)="onFileSelected($event)" />
+<input #fileInput id="input" multiple type="file" hidden="hidden" (change)="onFileSelected($event)" />

@@ -6,11 +6,9 @@
     {
       "path": "./tsconfig.lib.json"
     },
-    {
-      "path": "./tsconfig.spec.json"
-    }
   ],
   "compilerOptions": {
     "target": "es2020"
   }
 }
+

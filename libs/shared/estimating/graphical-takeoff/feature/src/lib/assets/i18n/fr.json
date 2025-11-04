@@ -109,6 +109,7 @@
     "count": "Compter",
     "length": "Longueur",
     "pathway": "Chemin",
+    "avoidanceArea": "Zone d'évitement",
     "autoCount": "Comptage automatique",
     "activatePolarMode": "Activer le mode polaire",
     "deactivatePolarMode": "Désactiver le mode polaire",

@@ -2,6 +2,7 @@
 
 ::ng-deep.confirmation-popup {
   .dx-overlay-content {
+    height: auto !important;
     border-radius: 8px !important;
   }
 
@@ -28,6 +29,10 @@
       padding: 0;
       height: fit-content;
     }
+  }
+
+  .dx-popup-content {
+    height: auto !important;
   }
 }
 

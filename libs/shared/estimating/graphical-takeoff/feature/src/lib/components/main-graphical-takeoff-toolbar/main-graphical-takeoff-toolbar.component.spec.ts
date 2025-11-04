@@ -19,7 +19,11 @@ import { MockComponent, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, Subject, of } from 'rxjs';
 import { ScalesService } from '../../../../../../annotations/feature/src/lib/services/scales.service';
 import { StateService } from '../../application-services/state.service';
-import { ToolbarButtonData, ToolbarButtonsComponent } from '../toolbar-buttons/toolbar-buttons.component';
+import {
+  ToolbarButtonData,
+  ToolbarButtonDataGroup,
+  ToolbarButtonsComponent,
+} from '../toolbar-buttons/toolbar-buttons.component';
 import { ToolbarButtonsConfig } from '../toolbar-buttons/toolbar-buttons.config';
 import { MainGraphicalTakeoffToolbarComponent } from './main-graphical-takeoff-toolbar.component';
 
@@ -134,6 +138,8 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
       crosshair: { dataTestId: 'canvasToolCrosshair' } as ToolbarButtonData,
       polar: { dataTestId: 'canvasToolPolar' } as ToolbarButtonData,
       pathway: { dataTestId: 'canvasToolPathway' } as ToolbarButtonData,
+      avoidanceArea: { dataTestId: 'canvasToolAvoidanceArea' } as ToolbarButtonData,
+      autoBranching: { key: 'auto-branching-tools' } as ToolbarButtonDataGroup,
     });
 
     await TestBed.configureTestingModule({
@@ -386,13 +392,13 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
       ]);
     });
 
-    it('should add pathway button to the dataSource if enableAutoBranching is true', () => {
+    it('should add autoBranching button to the dataSource if enableAutoBranching is true', () => {
       jest.spyOn(sharedGraphicalTakeoffFeatures, 'autoBranching').mockImplementation(signal(true));
 
       createComponent();
       expect(component.takeoffButtonsDataSource()).toEqual([
         toolbarButtonsConfig.lengthTakeoff,
-        toolbarButtonsConfig.pathway,
+        toolbarButtonsConfig.autoBranching,
         toolbarButtonsConfig.manualCountTakeoff,
       ]);
     });
