@@ -61,7 +61,7 @@ describe('EstimateCommands', () => {
     all.forEach((spydataEntry) => {
       let event = { key: spydataEntry.keyboardkey, shiftKey: spydataEntry.shiftKey, preventDefault: () => {} } as KeyboardEvent;
       subject.gridCommandKeyPressed(event);
-      expect(spy).toHaveBeenCalledWith(spydataEntry.command);
+      expect(spy).toHaveBeenCalledWith(spydataEntry.command, undefined);
       spy.calls.reset();
     })
 
@@ -81,6 +81,7 @@ describe('EstimateCommands', () => {
       {  buttonId: "undo", command: SpreadsheetRowCellCommandNames.Undo },
       {  buttonId: "redo", command: SpreadsheetRowCellCommandNames.Redo },
       {  buttonId: "reprice", command: EstimateItemCommandNames.RepriceEstimateItem },
+      {  buttonId: "updateEstimateItemsFromLinkedMeasurements", command: EstimateItemCommandNames.UpdateEstimateItemsFromLinkedMeasurements },
       {  buttonId: "expandAllRows", command: SpreadsheetRowCellCommandNames.ExpandAllRows },
       {  buttonId: "collapseAllRows", command: SpreadsheetRowCellCommandNames.CollapseAllRows },
       {  buttonId: "expandRow", command: SpreadsheetRowCellCommandNames.ExpandRow },
@@ -91,8 +92,8 @@ describe('EstimateCommands', () => {
     
     let spy = spyOn(subject.commandRouter, "execute");
     all.forEach((spydataEntry) => {
-      subject.onToolbarButton(spydataEntry.buttonId);
-      expect(spy).toHaveBeenCalledWith(spydataEntry.command);
+      subject.onToolbarButton(spydataEntry.buttonId, undefined);
+      expect(spy).toHaveBeenCalledWith(spydataEntry.command, { spinnerController: undefined });
       spy.calls.reset();
     })
   });

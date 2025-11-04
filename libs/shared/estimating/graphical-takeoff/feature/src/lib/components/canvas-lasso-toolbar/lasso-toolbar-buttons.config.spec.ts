@@ -9,7 +9,7 @@ import { MockService } from 'ng-mocks';
 import { EMPTY, firstValueFrom, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { LassoToolbarButtonsConfig } from './lasso-toolbar-buttons.config';
-import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/custom-assemblies/api';
+import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/content/assembly-library/api';
 
 describe('LassoToolbarButtonsConfig', () => {
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;

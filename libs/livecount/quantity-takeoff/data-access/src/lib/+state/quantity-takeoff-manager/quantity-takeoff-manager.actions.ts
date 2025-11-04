@@ -7,9 +7,11 @@ import { Model3D } from '@hcworkspace/livecount/models/model';
 import { ChangeSetUpdateRequest } from '../../models/change-set-details';
 import { TakeoffDataPublishRequest } from '../../models/takeoff-publish-data-request';
 import { ConnectFileItem } from '../../models/connect-file-data.interface';
+import { Objects3DIdentifier } from '../../models/objects-3D-Identifier';
 
 export enum QuantityTakeoffManagerActionTypes {
   RowSelected = '[Quantity Takeoff Manager] Selected Row',
+  ClearRowSelection = '[Quantity Takeoff Manager] Clear Row Selection',
   ResetQuantityTakeoffIdsAndIsTakeoffItemDeleted = '[Quantity Takeoff Manager] Reset Quantity Takeoff Ids And Is Takeoff Item Deleted',
   LoadTakeoffManager = '[Quantity Takeoff Manager] Load Takeoff Manager',
   TakeoffManagerLoadedSuccess = '[Quantity Takeoff Manager] Takeoff Manager Loaded Success',
@@ -22,6 +24,7 @@ export enum QuantityTakeoffManagerActionTypes {
   Set3DObjectsToHighlight = '[Quantity Takeoff Manager] Set 3D Objects To Be Highlighted',
   Clear3DObjectsToHighlight = '[Quantity Takeoff Manager] Clear 3D Objects To Be Highlighted',
   ResetProperty = '[Quantity Takeoff] Property Reset',
+  ElementResetCompleted = '[Quantity Takeoff] Element Reset Completed',
   RemovePropertyChangeset = '[Quantity Takeoff] Remove Property Changeset',
   SetPropertyChangesetRemovalResult = '[Quantity Takeoff] Set Property Changeset Removal Result',
   SetDrawingSelected = '[Quantity Takeoff] Set Drawing Selection',
@@ -49,6 +52,11 @@ export const rowSelected = createAction(
   QuantityTakeoffManagerActionTypes.RowSelected,
   props<{ value: QuantityTakeoffItem }>()
 );
+
+export const clearRowSelection = createAction(
+  QuantityTakeoffManagerActionTypes.ClearRowSelection
+);
+
 export const resetQuantityTakeoffIdsAndIsTakeoffItemDeleted = createAction(
   QuantityTakeoffManagerActionTypes.ResetQuantityTakeoffIdsAndIsTakeoffItemDeleted
 );
@@ -84,7 +92,7 @@ export const setGridEdited = createAction(
 
 export const set3DObjectsToHighlight = createAction(
   QuantityTakeoffManagerActionTypes.Set3DObjectsToHighlight,
-  props<{ value: number[] }>()
+  props<{ value: Objects3DIdentifier }>()
 );
 export const clear3DObjectsToHighlight = createAction(
   QuantityTakeoffManagerActionTypes.Clear3DObjectsToHighlight
@@ -93,6 +101,9 @@ export const clear3DObjectsToHighlight = createAction(
 export const resetProperty = createAction(
   QuantityTakeoffManagerActionTypes.ResetProperty,
   props<{ propertyResetRequest: PropertyResetRequest  }>()
+);
+export const elementResetCompleted = createAction(
+  QuantityTakeoffManagerActionTypes.ElementResetCompleted
 );
 export const removePropertyChangeset = createAction(
   QuantityTakeoffManagerActionTypes.RemovePropertyChangeset,

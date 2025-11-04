@@ -2,9 +2,8 @@
 
 .typical-wbs-grid-container {
   height: 100%;
-  ::ng-deep .dx-scrollable-container {
-    max-height: 165px;
-  }
+  display: flex;
+  flex-direction: column;
 }
 
 :host ::ng-deep #typicalWbsGrid .dx-datagrid-nodata {
@@ -19,7 +18,9 @@
 }
 
 .typicals-wbs-quantity-container {
-  max-height: 290px;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
   margin-left: 15px;
   margin-bottom: 8px;
 
@@ -35,8 +36,10 @@
   }
 
   .typical-wbs-container {
+    flex: 1;
     padding-top: 6px;
     width: 563px;
+    min-height: 0;
   }
 }
 
@@ -50,37 +53,4 @@
 
 .work-breakdown {
   width: 563px;
-}
-
-#workBreakdownAccordion ::ng-deep {
-  #sectionHeading {
-    font-size: 16px;
-    line-height: 21px;
-    padding: 10px 16px 10px 16px;
-    height: 66px;
-  }
-
-  #sectionContentsTemplate {
-    margin: 0px 0px 2px 1px;
-
-    #workBreakdown {
-      border: 0px;
-      padding-bottom: 1px;
-
-      .ng-select-container {
-        border-radius: 4px;
-        border: 1px solid $col_gray_6;
-        margin-bottom: 5px;
-
-        .ng-value-container {
-          padding-left: 7px;
-        }
-      }
-    }
-  }
-
-  .dx-accordion-item:last-child {
-    border-left: 0px;
-    border-right: 0px;
-  }
 }

@@ -4,7 +4,7 @@ import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { CompanySettings } from '@hcworkspace/data-models/estimate-models';
 import { LiveCountMessageFacade } from '@hcworkspace/livecount/message/data-access';
-import { MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { LayoutComponent } from '@hcworkspace/shared/application/navigation/feature';
@@ -18,7 +18,6 @@ import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule, TranslocoLocaleService, provideTranslocoLocale } from '@jsverse/transloco-locale';
-import { Store } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
@@ -26,6 +25,7 @@ import { environment } from '../environments/environment';
 import { AppComponent, SIGNALR_DISCONNECT_MESSAGE_DEBOUNCE_MS } from './app.component';
 import { menuType } from './menu/menu-type';
 import { LivecountConnectLicenseService } from './module-services/livecount-connect-license.service';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('AppComponent', () => {
   let component: AppComponent;
@@ -39,6 +39,7 @@ describe('AppComponent', () => {
   let router: Router;
   let applicationSettingsFacade: ApplicationSettingsFacade;
   let livecountMessageFacade: LiveCountMessageFacade;
+  let featureFlagsApi: FeatureFlagsApi;
 
   beforeEach(() => {
     applicationSettingsFacade = MockService(ApplicationSettingsFacade, {
@@ -79,7 +80,10 @@ describe('AppComponent', () => {
 
     livecountMessageFacade = MockService(LiveCountMessageFacade, {
       disconnected: signal(false),
-      createSignalRHub: jest.fn(),
+    });
+
+    featureFlagsApi = MockService(FeatureFlagsApi, {
+      getFlagStatus: () => signal(false),
     });
 
     router = MockService(Router);
@@ -109,6 +113,7 @@ describe('AppComponent', () => {
         { provide: Router, useValue: router },
         { provide: ApplicationSettingsFacade, useValue: applicationSettingsFacade },
         { provide: LiveCountMessageFacade, useValue: livecountMessageFacade },
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         provideMockStore(),
         provideTranslocoLocale(),
       ],
@@ -181,56 +186,6 @@ describe('AppComponent', () => {
 
       expect(navigationFacade.setTitle).toHaveBeenCalledWith(undefined);
     });
-  });
-
-  it('should connected to signalR if application is not standalone', () => {
-    const store = TestBed.inject(Store);
-    jest.spyOn(store, 'dispatch');
-
-    const now = new Date();
-    now.setHours(now.getHours() + 4);
-
-    const sessionToken: SessionToken = {
-      accessToken: 'accessToken',
-      idToken: null,
-      expires: now.toISOString(),
-      jwt: 'jwt',
-      name: 'name',
-      email: 'email',
-      roles: ['role'],
-      uuid: 'uuid',
-    };
-    const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-    mepAuthenticateFacade.sessionToken$ = of(sessionToken);
-
-    createComponent();
-
-    expect(livecountMessageFacade.createSignalRHub).toHaveBeenCalled();
-  });
-
-  it('should not connect to signalR if application is standalone', () => {
-    const store = TestBed.inject(Store);
-    jest.spyOn(store, 'dispatch');
-
-    const now = new Date();
-    now.setHours(now.getHours() + 4);
-
-    const sessionToken: SessionToken = {
-      accessToken: 'accessToken',
-      idToken: 'idToken',
-      expires: now.toISOString(),
-      jwt: 'jwt',
-      name: 'name',
-      email: 'email',
-      roles: ['role'],
-      uuid: 'uuid',
-    };
-    const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-    mepAuthenticateFacade.sessionToken$ = of(sessionToken);
-
-    createComponent();
-
-    expect(livecountMessageFacade.createSignalRHub).not.toHaveBeenCalled();
   });
 
   describe('ngOnInit', () => {
@@ -442,6 +397,37 @@ describe('AppComponent', () => {
       fixture.detectChanges();
 
       expect(translocoLocaleServiceSpy).toHaveBeenCalledWith('en-US');
+    });
+    it('should call NavigationFacade.setTrimbleAssistantVisible when supportAssistant is enabled and LC_SupportAssistant is true', () => {
+     
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+        if(flag === 'LC_SupportAssistant') {
+           return signal(true);
+         }
+      });
+
+      const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
+      applicationSettingsFacade.applicationSettings$ = of(<CompanySettings>{ region: 'NL' });
+       const fixture = TestBed.createComponent(AppComponent);
+      fixture.detectChanges();
+
+      expect(navigationFacade.setTrimbleAssistantVisible).toHaveBeenCalledWith(true);
+    });
+
+     it('should not call NavigationFacade.setTrimbleAssistantVisible when supportAssistant is enabled and LC_SupportAssistant is false', () => {
+     
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+         if(flag === 'LC_SupportAssistant') {
+           return signal(false);
+         }
+      });
+
+      const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
+      applicationSettingsFacade.applicationSettings$ = of(<CompanySettings>{ region: 'NL' });
+       const fixture = TestBed.createComponent(AppComponent);
+      fixture.detectChanges();
+
+      expect(navigationFacade.setTrimbleAssistantVisible).not.toHaveBeenCalled();
     });
   });
 

@@ -1,0 +1,202 @@
+import { Component, OnInit } from '@angular/core';
+import {
+  getFailedToLoadUploads,
+  getAreFilesUploaded,
+  getFailedToUploadFiles,
+  getAreFilesUploading,
+  getLastLoadedAt,
+  getUploadingFileNames,
+  getSuccessfulUploadsFileNames,
+  getFailedUploadsFileNames,
+  getIsDeleted,
+  MaterialsGptUploadsFacade,
+  getDeleteFileName,
+} from '@hcworkspace/materials-gpt/feedme/data-access';
+import { ActionType, ToastConfig, UploadFile } from '@hcworkspace/materials-gpt/feedme/model';
+import { Store } from '@ngrx/store';
+import { Subject, takeUntil } from 'rxjs';
+import { ToastControlService } from '../../services/toast-control/toast-control.service';
+
+@Component({
+  selector: 'mep-feedme',
+  templateUrl: './feedme.component.html',
+  styleUrls: ['./feedme.component.scss'],
+  standalone: false,
+})
+export class FeedmeComponent implements OnInit {
+  private readonly unsubscribe$ = new Subject<void>();
+  areFilesUploading: boolean = false;
+  uploads: UploadFile[];
+  lastLoadedAt: Date;
+  showToastNotification: boolean;
+  toastConfig: ToastConfig;
+  uploadingFileNames: string;
+  successfulUploadsFileNames: string;
+  failedUploadsFileNames: string;
+  deleteFileName: string;
+  totalResultCount: number;
+  loading: boolean;
+
+  constructor(
+    private store: Store,
+    private uploadsFacade: MaterialsGptUploadsFacade,
+    private toastControlService: ToastControlService
+  ) {}
+
+  ngOnInit(): void {
+    this.loading = true;
+    this.subscribeToLastLoaded();
+    this.subscribeToUploadingFileNames();
+    this.subscribeToSuccessfulUploadsFileNames();
+    this.subscribeToFailedUploadsFileNames();
+    this.subscribeToDeleteFileName();
+    this.subscribeToFilesUploading();
+    this.subscribeToFilesUploaded();
+    this.subscribeToFailedToLoadUploads();
+    this.subscribeToFailedToUploadFiles();
+    this.subscribeToDelete();
+  }
+
+  private subscribeToLastLoaded(): void {
+    this.store
+      .select(getLastLoadedAt)
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((lastLoadedAt) => {
+        if (lastLoadedAt) {
+          this.lastLoadedAt = lastLoadedAt;
+        }
+      });
+  }
+
+  private subscribeToFilesUploading(): void {
+    this.store
+      .select(getAreFilesUploading)
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((areFilesUploading) => {
+        if (areFilesUploading) {
+          this.toastConfig = this.toastControlService.getInfoToastConfig(ActionType.Uploading, this.uploadingFileNames);
+          this.showToastNotification = true;
+        }
+        this.areFilesUploading = areFilesUploading;
+      });
+  }
+
+  private subscribeToUploadingFileNames(): void {
+    this.store
+      .select(getUploadingFileNames)
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((fileNames) => {
+        if (fileNames) {
+          this.uploadingFileNames = fileNames;
+        }
+      });
+  }
+
+  private subscribeToSuccessfulUploadsFileNames(): void {
+    this.store
+      .select(getSuccessfulUploadsFileNames)
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((fileNames) => {
+        if (fileNames) {
+          this.successfulUploadsFileNames = fileNames;
+        }
+      });
+  }
+
+  private subscribeToFailedUploadsFileNames(): void {
+    this.store
+      .select(getFailedUploadsFileNames)
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((fileNames) => {
+        if (fileNames) {
+          this.failedUploadsFileNames = fileNames;
+        }
+      });
+  }
+
+  private subscribeToDeleteFileName(): void {
+    this.store
+      .select(getDeleteFileName)
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((fileName) => {
+        if (fileName) {
+          this.deleteFileName = fileName;
+        }
+      });
+  }
+
+  private subscribeToFilesUploaded(): void {
+    this.store
+      .select(getAreFilesUploaded)
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((areFilesUploaded) => {
+        if (areFilesUploaded) {
+          this.toastConfig = this.toastControlService.getSuccessToastConfig(
+            ActionType.Uploaded,
+            this.successfulUploadsFileNames
+          );
+          this.showToastNotification = true;
+          this.uploadsFacade.clearFileUploaded();
+        }
+      });
+  }
+
+  private subscribeToFailedToLoadUploads(): void {
+    this.store
+      .select(getFailedToLoadUploads)
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((isFailedToLoadUploads) => {
+        if (isFailedToLoadUploads) {
+          this.toastConfig = this.toastControlService.getFailedToastConfig(ActionType.Loading);
+          this.showToastNotification = true;
+          this.loading = false;
+        }
+      });
+  }
+
+  private subscribeToFailedToUploadFiles(): void {
+    this.store
+      .select(getFailedToUploadFiles)
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((isFailedToUploadFiles) => {
+        if (isFailedToUploadFiles) {
+          this.toastConfig = this.toastControlService.getFailedToastConfig(
+            ActionType.UploadingFailed,
+            this.failedUploadsFileNames
+          );
+          this.showToastNotification = true;
+          this.uploadsFacade.clearFileUploaded();
+        }
+      });
+  }
+
+  private subscribeToDelete(): void {
+    this.store
+      .select(getIsDeleted)
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((isDeleted) => {
+        if (isDeleted) {
+          this.toastConfig = this.toastControlService.getSuccessToastConfig(ActionType.Deleted, this.deleteFileName);
+          this.showToastNotification = true;
+          this.reloadUploads();
+        }
+      });
+  }
+
+  ngOnDestroy(): void {
+    this.unsubscribe$.next();
+  }
+
+  showToastNotificationChange(showToastNotification: boolean): void {
+    this.showToastNotification = showToastNotification;
+  }
+
+  reloadUploads(): void {
+    this.uploadsFacade.reloadFileUploadsGrid();
+  }
+
+  setTotalResultCount(totalResultCount: number): void {
+    this.totalResultCount = totalResultCount;
+    this.loading = false;
+  }
+}

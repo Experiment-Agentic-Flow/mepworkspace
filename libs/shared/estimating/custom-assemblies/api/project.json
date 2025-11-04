@@ -1,8 +1,0 @@
-{
-  "name": "shared-estimating-custom-assemblies-api",
-  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
-  "projectType": "library",
-  "sourceRoot": "libs/shared/estimating/custom-assemblies/api/src",
-  "prefix": "mep",
-  "tags": ["scope:estimating", "type:api"]
-}
