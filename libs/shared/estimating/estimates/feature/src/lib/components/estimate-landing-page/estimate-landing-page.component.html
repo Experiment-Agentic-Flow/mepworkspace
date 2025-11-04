@@ -1,22 +1,23 @@
-<div class="estimate-landing-page">
-  <div class="estimate-landing-page__header">
-    <h1 class="estimate-landing-page__title">{{ estimateName }}</h1>
-    <p class="estimate-landing-page__subtitle">
-      Streamline your estimation process with our comprehensive suite of tools. From drawing imports to automated counting,
-      we've got every aspect of your workflow covered.
-    </p>
-  </div>
+<ng-container *transloco="let t; read: 'sharedEstimatesFeature'">
+  <div class="estimate-landing-page">
+    <div class="estimate-landing-page__header">
+      <h1 class="estimate-landing-page__title">{{ estimateName() }}</h1>
+      <p class="estimate-landing-page__subtitle">
+        {{ t('estimateLandingPage.subtitle') }}
+      </p>
+    </div>
 
-  <div class="estimate-landing-page__tiles">
-    @for (tile of tiles; track tile.title) {
-      <mep-tile
-        [icon]="tile.icon"
-        [title]="tile.title"
-        [description]="tile.description"
-        [subDescriptions]="tile.subDescriptions"
-        [buttonText]="tile.buttonText"
-        (buttonClick)="tile.action()"
-      />
-    }
+    <div class="estimate-landing-page__tiles">
+      @for (tile of tiles; track tile.title) {
+        <mep-tile
+          [icon]="tile.icon"
+          [title]="tile.title"
+          [description]="tile.description"
+          [subDescriptions]="tile.subDescriptions"
+          [buttonText]="tile.buttonText"
+          (buttonClick)="tile.action()"
+        />
+      }
+    </div>
   </div>
-</div>
+</ng-container>

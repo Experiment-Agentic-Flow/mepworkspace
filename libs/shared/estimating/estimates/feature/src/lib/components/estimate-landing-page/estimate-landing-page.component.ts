@@ -1,16 +1,22 @@
-import { Component } from '@angular/core';
+import { Component, computed } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { TranslocoDirective } from '@jsverse/transloco';
 import { MepTileComponent } from '@hcworkspace/shared/user-interface/mep-tile';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 @Component({
   selector: 'mep-estimate-landing-page',
   templateUrl: './estimate-landing-page.component.html',
   styleUrls: ['./estimate-landing-page.component.scss'],
   standalone: true,
-  imports: [MepTileComponent, FormsModule],
+  imports: [MepTileComponent, FormsModule, TranslocoDirective],
 })
 export class EstimateLandingPageComponent {
-  estimateName = '2435 Westmoor'; // TODO: Get from estimate context
+  private selectedEstimate = this.estimatesApi.selectedEstimate;
+
+  estimateName = computed(() => this.selectedEstimate()?.name || '');
+
+  constructor(private estimatesApi: EstimatesApi) {}
 
   tiles = [
     {
