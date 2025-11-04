@@ -1,6 +1,10 @@
-export interface MepGridContextMenu {
-    id: string;
-    text: string;
-    action: string;
-    items: MepGridContextMenu[];
+export type MepGridContextMenuBaseAction = 'delete' | 'edit';
+
+export interface MepGridContextMenu<T> {
+  id: string;
+  text: string;
+  action: T;
+  items: MepGridContextMenu<T>[];
+  disabled?: boolean;
+  isSeparator?: boolean;
 }

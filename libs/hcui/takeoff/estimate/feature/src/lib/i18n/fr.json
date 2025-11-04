@@ -8,6 +8,7 @@
   "duplicateButtonTooltip": "Dupliquer",
   "disabledDuplicateButtonTooltip": "Pour dupliquer, sélectionnez une ligne",
   "duplicateButtonTooltipInvalidSelection": "Votre sélection contient des typiques. Les typiques ne peuvent pas être dupliqués",
+  "replace": "Remplacer",
   "enabledReplaceButtonTooltip": "Remplacer l'article",
   "disabledReplaceButtonTooltip": "Pour remplacer un article, sélectionnez une ligne",
   "disabledReplaceAssemblyTooltip": "Les assemblages ne peuvent pas être remplacés",
@@ -153,6 +154,7 @@
   },
   "changeWorkBreakdowns": {
     "disabledTooltip": "Pour modifier les subdivisions du travail, sélectionnez une ligne",
+    "contextMenuText": "Modifier les Subdivisions",
     "enabledTooltip": "Modifier les subdivisions",
     "invalidSelectionTooltip": "Votre sélection contient des typiques. Il n'est pas possible d'utiliser cette fonction sur des typiques.",
     "title": "Modifier les subdivisions",
