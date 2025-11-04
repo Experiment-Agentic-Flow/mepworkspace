@@ -1,12 +1,7 @@
 import { computed, inject, Injectable } from '@angular/core';
 import { AssemblyCategory, Catalog } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
-import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
-import {
-  WbsAuditTrailExtendedCellTemplateComponent,
-  WbsTagSelectCellTemplateComponent,
-} from '@hcworkspace/hcui/wbs/feature';
-import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
+import { WbsColumnFactory } from '@hcworkspace/hcui/wbs/feature';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import {
@@ -16,53 +11,20 @@ import {
 import { Origin } from '@hcworkspace/takeoff/estimate/model';
 import { DiscountMultiplierCellTemplateComponent } from '@hcworkspace/takeoff/estimate/ui';
 import { TranslocoService } from '@jsverse/transloco';
-import { SourceCellTemplateComponent } from '../../templates/source-cell-template/source-cell-template.component';
 import { QuantityColumnFactory } from '../../../services/quantity-column.factory';
-
+import { SourceCellTemplateComponent } from '../../templates/source-cell-template/source-cell-template.component';
 @Injectable()
 export class TakeoffAuditTrailGridColumnDefinition {
-  workBreakdownExtendedColumns: MEPColumnOptions[] = [];
+  workBreakdownColumns: MEPColumnOptions[] = [];
   drawing: MEPColumnOptions;
 
-  private readonly hcuiWbsApi = inject(HcuiWbsApi);
   private readonly hcuiEstimatesApi = inject(HcuiEstimatesApi);
   private readonly drawingsApi = inject(DrawingsApi);
   private readonly quantityColumnFactory = inject(QuantityColumnFactory);
+  private readonly wbsColumnFactory = inject(WbsColumnFactory);
 
   constructor(private translocoService: TranslocoService) {
-    this.workBreakdownExtendedColumns = computed(() => {
-      const wbsTrees = this.hcuiEstimatesApi.estimateWbsTreeList();
-
-      if (wbsTrees?.length) {
-        return wbsTrees.map((tree) => {
-          return createColumnOptions({
-            dataField: this.formatWbsField(tree.name),
-            caption: this.translocoService.translate('workBreakdownStructure.treeNames.' + tree.name),
-            customCellTemplate: {
-              templateName: 'wbsAuditTrailExtendedCellTemplate',
-              component: WbsAuditTrailExtendedCellTemplateComponent,
-            },
-            customEditCellTemplate: {
-              templateName: 'wbsTagSelectCellTemplate',
-              component: WbsTagSelectCellTemplateComponent,
-            },
-            allowEditing: true,
-            width: 100,
-            allowFiltering: true,
-            allowSorting: false,
-            lookup: {
-              dataSource: this.getFilterTagsForTree(tree),
-              valueExpr: 'nodeKey',
-              displayExpr: 'nodeValue',
-            },
-            calculateFilterExpression: (filterValue) => {
-              return [this.formatWbsField(tree.name), '=', filterValue === -1 ? null : filterValue];
-            },
-          });
-        });
-      }
-      return [];
-    })();
+    this.workBreakdownColumns = this.wbsColumnFactory.createColumns({ allowFiltering: true, allowEditing: true });
 
     this.drawing = computed(() => {
       return createColumnOptions({
@@ -253,6 +215,7 @@ export class TakeoffAuditTrailGridColumnDefinition {
     allowSorting: false,
     allowFiltering: true,
   });
+
   createdDate = createColumnOptions({
     caption: 'Created Date',
     dataField: 'metadata.createdDate',
@@ -297,13 +260,6 @@ export class TakeoffAuditTrailGridColumnDefinition {
     }
   }
 
-  //returns the WorkBreakdown field with first letter lowercase: workBreakdownx
-  formatWbsField(defaultTreeName: string) {
-    return defaultTreeName === 'Work Breakdown'
-      ? 'workBreakdown1'
-      : defaultTreeName.charAt(0).toLowerCase() + defaultTreeName.slice(1);
-  }
-
   originFilterExpression(value) {
     return value === Origin.Manual
       ? [['Origin', '=', Origin.Manual], 'or', ['Origin', '=', null]]
@@ -322,41 +278,5 @@ export class TakeoffAuditTrailGridColumnDefinition {
           ? `${drawing.numberText} - ${drawing.name}`
           : drawing.name;
   }
-
-  updateWbsFilterDataSource(treeId: string) {
-    const wbsTrees = this.hcuiEstimatesApi.estimateWbsTreeList();
-    if (!wbsTrees?.length) {
-      return null;
-    }
-
-    const matchedTree = wbsTrees.find((tree) => tree.id === treeId);
-    if (!matchedTree) {
-      return null;
-    }
-
-    const dataField = this.formatWbsField(matchedTree.name);
-    const dataSource = [...this.getFilterTagsForTree(matchedTree)];
-
-    return { dataField, dataSource };
-  }
-
-  getFilterTagsForTree(tree: WorkBreakdownTree): { nodeKey: string | number; nodeValue: string }[] {
-    const wbsTags = this.hcuiWbsApi.wbsNodesList();
-    const tags = wbsTags.filter((node) => node.treeId === tree.id);
-
-    const blankTag = {
-      nodeKey: -1, //(Blank) value
-      nodeValue: this.translocoService.translate('estimateTakeoffFeature.grid.blank'),
-    };
-
-    return [
-      blankTag,
-      ...tags.map((tag) => ({
-        nodeKey: tag.nodeName,
-        nodeValue: tag.nodeName,
-      })),
-    ];
-  }
-
 
 }
