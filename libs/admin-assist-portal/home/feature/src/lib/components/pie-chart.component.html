@@ -19,9 +19,13 @@
   </svg>
 
   <div class="legend">
-    <div class="legend-item" *ngFor="let s of sections">
-      <div class="legend-color" [style.background]="s.color"></div>
-      {{ s.label }} {{ s.value }} {{ s.percentage }}%
+    <div class="legend-row" *ngFor="let s of sections">
+      <div class="legend-label">
+        <div class="legend-color" [style.background]="s.color"></div>
+        <span>{{ s.label }}</span>
+      </div>
+      <div class="legend-value">{{ s.value }}</div>
+      <div class="legend-percentage">{{ s.percentage }}%</div>
     </div>
   </div>
 </div>

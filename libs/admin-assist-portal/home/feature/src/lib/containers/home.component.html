@@ -198,4 +198,19 @@
       </div>
     </div>
   </div>
+
+  <div class="new-feature-section">
+    <modus-wc-card layout="vertical">
+      <div class="flex-line justify-content-center gap-15">
+        <div class="new-feature-container">
+          <span class="section-title">{{ t('someIdeas') }}</span>
+          <span class="section-description">{{ t('newWays') }}</span>
+
+          <modus-wc-button aria-label="Suggest" (click)="onSuggestClick()" size="sm">{{ t('suggestIdea') }}</modus-wc-button>
+        </div>
+
+        <img src="assets/images/new-features.png" alt="Customer Support" width="auto" height="auto"/>
+      </div>
+    </modus-wc-card>
+  </div>
 </div>
