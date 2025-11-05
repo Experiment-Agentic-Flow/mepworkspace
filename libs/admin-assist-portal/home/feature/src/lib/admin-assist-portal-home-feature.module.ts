@@ -6,6 +6,7 @@ import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { featureScopeFactory } from './transloco.scope';
 import { ModusAngularComponentsModule } from '@trimble-oss/moduswebcomponents-angular';
+import { PieChartComponent } from './components/pie-chart.component';
 
 export const homeFeatureRoutes: Routes = [
   {
@@ -22,7 +23,7 @@ export const homeFeatureRoutes: Routes = [
     ModusAngularComponentsModule,
     RouterModule.forChild(homeFeatureRoutes)
   ],
-  declarations: [HomeComponent],
+  declarations: [HomeComponent, PieChartComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
