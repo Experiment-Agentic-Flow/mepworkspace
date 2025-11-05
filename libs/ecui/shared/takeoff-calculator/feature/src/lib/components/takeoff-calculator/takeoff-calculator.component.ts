@@ -10,11 +10,13 @@ import {
   SimpleChanges,
   OnInit,
   signal,
+  ViewChildren,
+  QueryList
 } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
 import { Formula, FormulaResult, FormulaTools, Variable, VariableValue} from '@hcworkspace/ecui/shared/formulas/model';
 import { TakeoffVariable } from './takeoffVariable';
-import { TextInputLogicMode, TextInputLogic, SnackbarService, SnackbarEntryMessageType, SnackbarEntryActionType, KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
+import { TextInputLogicMode, TextInputLogic, SnackbarService, SnackbarEntryMessageType, SnackbarEntryActionType, TextInputComponent } from '@hcworkspace/ecui/ui-common';
 import {
   FocusHelper,
   FormatParse,
@@ -59,6 +61,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   variablesList: TakeoffVariable[] = [];
   hideVariables = false;
   calculationResultLogic = new TextInputLogic(TextInputLogicMode.FloatingPoint, "V6:Z-");
+  takeoffQuantityLogic = new TextInputLogic(TextInputLogicMode.FloatingPoint, "V6:Z-");
   passRemarkLogic = new TextInputLogic();
   closeButtonId = "closeButton";
 
@@ -85,17 +88,19 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
 
   public showTakeoff2DButton = false;
   
-  @Input("isActive") set isActive(newActiveState: boolean) {
+  @Input('isActive') set isActive(newActiveState: boolean) {
     // if activating, set focus
     if (newActiveState && newActiveState !== this.isActiveState) {
-      let idOfFirstVariable = "";
-      if (this.variablesList && this.variablesList.length) 
+      let idOfFirstVariable = '';
+      if (this.variablesList && this.variablesList.length) {
         idOfFirstVariable = this.variablesList[0].id;
-
-      if (idOfFirstVariable) { 
-        this.focusHelper.requestFocusOnId(idOfFirstVariable);
-      } else {
-        this.focusHelper.requestFocusOnId(this.closeButtonId);
+        if (!idOfFirstVariable) {
+          this.focusHelper.requestFocusOnId(this.closeButtonId);
+        }
+      }
+    } else {
+      if (this.variablesList && this.variablesList.length > 0) {
+        this.focusFirstVariable = true;
       }
     }
 
@@ -169,7 +174,6 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
       let linkable = variableUnitTypeName == UnitTypeTypeName.Count || variableUnitTypeName == UnitTypeTypeName.Length || variableUnitTypeName == UnitTypeTypeName.Area;
       let takeoffVariable = new TakeoffVariable(variable, linkable);
 
-      //this.prepareVariableLinkValue(variable, takeoffVariable);
       this.variablesList.push(takeoffVariable);
     });
 
@@ -254,8 +258,6 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     else
       this.passTable.passes = passes;
 
-    //console.log("passesLoaded: " + JSON.stringify(passes));
-    
     this.initializeTakeoffVariables(this.variablesList);
 
     this.numberOfPasses = passes.length;
@@ -272,6 +274,11 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
       this.passTable.currentPassIndex = this.initialPassIndex;
 
     this.showPassReview.emit(this.passTable.currentPass.type === PassType.New ? undefined: this.passTable.currentPass);
+    
+    // Get total quantity for all passes, use the takeoff unit of the estimate item if any
+    const total = this.passTable.getTotal(this.takeoffCalculatorEstimateItem?.takeoffUnit ?? '',
+        (value: number, fromUnit: string, toUnit: string) => this.unitRepository.doUnitConversion(value, fromUnit, toUnit));
+    this.takeoffQuantityLogic.setValueDirect(total);
 
     this.setupCalcControlsFromPass(this.passTable.currentPass);
     this.setupPassControls();
@@ -335,6 +342,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   
   @ViewChild("variableField") variableField: ElementRef;
   @ViewChild("addSubtract") addSubtract: ElementRef;
+  @ViewChildren('variableInput') variableInputs: QueryList<TextInputComponent>;
 
   public isActiveState = false;
   private focusHelper = new FocusHelper();
@@ -362,6 +370,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   public showPassRemark = false; 
   public resultLabel: string;
   public calculationResultLabel: string;
+  public takeoffQuantityLabel: string;
   public enteredValueLabel: string;
   public quantityResultLabel: string;
 
@@ -370,6 +379,9 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   private formulaCalculationCompleteSubscription: Subscription;
   
   heightOfVariablesList = signal('300px');
+
+  // Flag to track if we need to focus the first formula field
+  public focusFirstVariable = true;
 
   // not sure why we need this, but it probably should be translated
   public missingUnitPlaceholderText = " ";
@@ -572,6 +584,8 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     this.quantityResultLabel = this.translation.translate("takeoffCalculator.quantityResult");
     this.resultLabel = this.translation.translate("takeoffCalculator.result");
     this.calculationResultLabel = this.resultLabel;
+
+    this.takeoffQuantityLabel = this.translation.translate("takeoffCalculator.quantityTakeoffLabel");
 
     this.loadStatusLabels();
     this.calculationResultLogic.localeChanged();
@@ -916,7 +930,31 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   }
 
   ngAfterViewChecked() {
+    this.focusFirstVariableFieldIfNeeded();
     this.focusHelper.setFocus();
+  }
+
+  private focusFirstVariableFieldIfNeeded(): void {
+    // Only focus if needed and all conditions are met:
+    // The panel was just opened and fully loaded, we have formulas and variables and
+    // it's not graphical takeoff (this.canLinkVariables)
+    if (
+      this.focusFirstVariable && !this.isLoading &&
+      !this.noCalculatorFormulaLoaded && !this.hideVariables &&
+      this.variableInputs && !this.canLinkVariables
+    ) {
+      // Check if variableInputs has any elements 
+      if (this.variableInputs.length > 0) {
+        const firstInputComponent = this.variableInputs.first;
+        if (firstInputComponent) {
+          this.focusHelper.requestFocusOnElement(firstInputComponent.input.nativeElement);
+          this.focusFirstVariable = false;
+        }
+      } else {
+        // Reset focus flag 
+        this.focusFirstVariable = false;
+      }
+    }
   }
 
   onFocusVariable(variable: TakeoffVariable) {
@@ -967,9 +1005,6 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
 
     if (this.editingExistingPass) {
       let formulaId = this.passTable.currentPass.formulaId;
-      if (!formulaId) // actually, passes now should always track the formulaId but we might have some existsing estimates where it is not true
-        formulaId = estimateItem.formulaId;
-        
       result = this.formulaRepository.getById(formulaId);
     } else if (this.useSelectedFormula) {
       result = of(this.formula);
@@ -992,7 +1027,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   createAutoFormulaFromEstItem(estimateItem: EstimateItem): Formula {
     let formula: Formula = undefined;
     if (!estimateItem.isAssemblyHeader && !estimateItem.isAssemblyMember) {
-      const unitNumber = this.allUnits.firstOrDefault((unitWithCode) => unitWithCode.code === "");
+      const unitNumber = this.allUnits.find((unitWithCode) => unitWithCode.code === "");
       const unitTypeNameOfNumber = unitNumber.unitTypeDisplayName;
       formula = FormulaTools.createAutoFormula(
         estimateItem.takeoffUnit,
@@ -1037,7 +1072,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     } else {
       const isAutoFormula = Formula.isAutoFormulaId(formula.id);
 
-      if (this.takeoffCalculatorEstimateItem?.takeoffUnit) {
+      if (this.takeoffCalculatorEstimateItem?.takeoffUnit !== undefined) {
         this.formulasForSelect = this.allFormulas.filter((formula) => this.canConvertUnits(formula.unit, this.takeoffCalculatorEstimateItem.takeoffUnit));
       } else {
         this.formulasForSelect = [...this.allFormulas];

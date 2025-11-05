@@ -11,16 +11,17 @@ import {
   QuantityTakeoffService,
   DEFAULT_CONNECT_FILE_ITEM_FIELDS,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
+import { OriginType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { Store } from '@ngrx/store';
 import DataSource from 'devextreme/data/data_source';
 import CustomStore from 'devextreme/data/custom_store';
 import { Model3D, PropertyType } from '@hcworkspace/livecount/models/model';
 import { filter, firstValueFrom, lastValueFrom, Subject, takeUntil } from 'rxjs';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
-import { PropertyDetail } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { PropertyDetail, PropertyResetRequest } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { ModelsApi } from '@hcworkspace/livecount/models/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { PropertyResetRequest } from '../../../../../../model/src/lib/property-reset-request';
+
 @Injectable({ providedIn: 'root' })
 export class TakeoffItemDataSourceConfig {
   varies: string = 'Varies';
@@ -29,7 +30,8 @@ export class TakeoffItemDataSourceConfig {
   private modelsList: Model3D[] = [];
   private unsubscribe$ = new Subject<void>();
   private selectedEstimateId: string;
-  private cellDataToRestore : PropertyResetRequest = null;
+  private cellDataToRestore: PropertyResetRequest = null;
+  private selectedRowItem: ConnectFileItem | null = null;
 
   constructor(
     private quantityTakeoffService: QuantityTakeoffService,
@@ -65,19 +67,30 @@ export class TakeoffItemDataSourceConfig {
         filter((cellData) => !!cellData) // Only proceed if cellData is truthy
       )
       .subscribe((cellData) => {
-        this.cellDataToRestore  = cellData;
+        this.cellDataToRestore = cellData;
         this.removePropertyChangeset(cellData);
       });
 
-    this.quantityTakeoffManagerFacade.isPropertyChangesetRemoved$.pipe(takeUntil(this.unsubscribe$)).subscribe((isResetted) => {
-      if (isResetted && this.cellDataToRestore ) {
-        this.resetCellDataInOPFS(this.cellDataToRestore );
-        this.cellDataToRestore  = null; //clear after use
-      } else {
-        console.error('Failed to reset the data for field');
-        return;
-      }
-    });
+    this.quantityTakeoffManagerFacade.isPropertyChangesetRemoved$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((isResetted) => {
+        if (isResetted && this.cellDataToRestore) {
+          this.resetCellDataInOPFS(this.cellDataToRestore);
+          this.cellDataToRestore = null; //clear after use
+        } else {
+          console.error('Failed to reset the data for field');
+          return;
+        }
+      });
+
+    this.quantityTakeoffManagerFacade.selectedRowItem$
+      .pipe(
+        takeUntil(this.unsubscribe$),
+        filter((item) => !!item)
+      )
+      .subscribe((item) => {
+        this.selectedRowItem = item;
+      });
   }
 
   getDataSourceConfiguration(parentId?: string): DataSource {
@@ -181,28 +194,31 @@ export class TakeoffItemDataSourceConfig {
    */
   private async handleGridDelete(key: string): Promise<void> {
     try {
-      // Fetch the item or element to delete from OPFS
-      const item = (await this.getItemFromOPFS(key)) || (await this.getElementFromOPFS(key));
-
-      if (!item) {
-        console.warn(`Item with key ${key} not found for deletion`);
-        return;
-      }
-
-      // If the item has a parentId, deletes the element; otherwise, deletes the item
-      const deleteSuccessful = item.parentId
-        ? await this.deleteTakeoffElement(item)
-        : await this.deleteTakeoffItem(item.id);
+      // Use selectedRowItem to determine if this is an element and get its parentId
+      const isSelectedItem = this.selectedRowItem?.id === key;
+      const parentId = isSelectedItem ? this.selectedRowItem?.parentId : undefined;
+      
+      // If we have a parentId, this is an element deletion; otherwise, it's an item deletion
+      const deleteSuccessful = parentId
+        ? await this.deleteTakeoffElement(key, parentId)
+        : await this.deleteTakeoffItem(key);
 
       if (deleteSuccessful) {
-        this.quantityTakeoffManagerFacade.deleteQuantityTakeoffItem({
-          id: item.id,
-          estimateId: this.selectedEstimateId,
-          parentId: item.parentId,
-          isDeleted: true,
-        });
+        // Check the origin type to determine which deletion action to dispatch
+        if (this.selectedRowItem?.origin === OriginType.manual) {
+          // For manual takeoff entries, dispatch the manual deletion action
+          this.quantityTakeoffManagerFacade.deleteManualTakeoff(key);
+        } else if (this.selectedRowItem?.origin === OriginType.model3D) {
+          // For 3D model-based entries, dispatch the standard deletion action
+          this.quantityTakeoffManagerFacade.deleteQuantityTakeoffItem({
+            id: key,
+            estimateId: this.selectedEstimateId,
+            parentId: parentId,
+            isDeleted: true,
+          });
+        }
       } else {
-        console.error(`Failed to delete item/element with ID: ${item.id}`);
+        console.error(`Failed to delete item/element with ID: ${key}`);
       }
     } catch (error) {
       console.error('Error during grid item deletion:', error);
@@ -212,25 +228,21 @@ export class TakeoffItemDataSourceConfig {
 
   /**
    * Deletes a takeoff element by its ID
-   * @param element The element to delete
+   * @param elementId The ID of the element to delete
+   * @param parentId The ID of the parent item
    * @returns Promise resolving to deletion success
    */
-  private async deleteTakeoffElement(element: ConnectFileItem): Promise<boolean> {
+  private async deleteTakeoffElement(elementId: string, parentId: string): Promise<boolean> {
     try {
-      // Get the parent ID for potential parent updates
-      const parentId = element.parentId;
-
       // Delete the element first
-      const success = await this.quantityTakeoffOPFSService.deleteEstimateElement(element.id);
+      const success = await this.quantityTakeoffOPFSService.deleteEstimateElement(elementId, parentId);
       if (!success) {
-        console.error(`Failed to delete element with ID: ${element.id}`);
+        console.error(`Failed to delete element with ID: ${elementId}`);
         return false;
       }
 
-      // Always update the parent item after element deletion if a parentId exists
-      if (parentId) {
-        await this.updateParentAfterElementDeletion(parentId);
-      }
+      // Always update the parent item after element deletion
+      await this.updateParentAfterElementDeletion(parentId);
 
       return true;
     } catch (error) {
@@ -295,8 +307,10 @@ export class TakeoffItemDataSourceConfig {
     }
 
     // Delete all child elements associated with this item
-    const elementsDeleted = await this.quantityTakeoffOPFSService.deleteEstimateElement(itemId, true);
+    // Use the deleteElementsByParentId method which will remove the entire elements file
+    const elementsDeleted = await this.quantityTakeoffOPFSService.deleteElementsByParentId(itemId);
     if (!elementsDeleted) {
+      console.warn(`Failed to delete elements for parent ${itemId}, but parent was deleted successfully`);
       return false;
     }
 
@@ -344,7 +358,7 @@ export class TakeoffItemDataSourceConfig {
     values: Record<string, { value: any } | string>
   ): Promise<boolean> {
     // Find the item to update
-    const item = parentId ? await this.getElementFromOPFS(key) : await this.getItemFromOPFS(key);
+    const item = parentId ? await this.getElementFromOPFS(key, parentId) : await this.getItemFromOPFS(key);
     if (!item) {
       return false;
     }
@@ -398,10 +412,14 @@ export class TakeoffItemDataSourceConfig {
   /**
    * Retrieves an estimate element by its unique key from OPFS
    * @param key The ID of the item to find
+   * @param parentId Parent ID for element retrieval
    * @returns The found item or undefined if not found
    */
-  private async getElementFromOPFS(key: string): Promise<ConnectFileItem | undefined> {
-    return await this.quantityTakeoffOPFSService.getEstimateElementById(key);
+  private async getElementFromOPFS(key: string, parentId: string): Promise<ConnectFileItem | undefined> {
+    if (!parentId) {
+      throw new Error(`ParentId is required when fetching element ${key}`);
+    }
+    return await this.quantityTakeoffOPFSService.getEstimateElementById(key, parentId);
   }
 
   /**
@@ -610,7 +628,10 @@ export class TakeoffItemDataSourceConfig {
    * Handles update logic for descriptive properties (non-quantitative)
    */
   private async updateDescriptiveProperty(parentItem: ConnectFileItem, prop: string): Promise<void> {
-    const newParentValue: string | null | undefined = await this.resolveDescriptiveParentPropertyValueFromChildren(parentItem, prop);
+    const newParentValue: string | null | undefined = await this.resolveDescriptiveParentPropertyValueFromChildren(
+      parentItem,
+      prop
+    );
     if (newParentValue === undefined) {
       // No change needed if undefined
       return;
@@ -654,8 +675,14 @@ export class TakeoffItemDataSourceConfig {
   ): Promise<boolean> {
     // Persist the update
     if (isElementUpdate) {
+      // When updating an element, we need the parentId
+      if (!item.parentId) {
+        console.error(`Cannot update element with ID: ${item.id} - missing parentId`);
+        return false;
+      }
       return await this.quantityTakeoffOPFSService.updateEstimateElement(
         item.id,
+        item.parentId,
         propertyUpdated,
         item[propertyUpdated]
       );
@@ -737,21 +764,50 @@ export class TakeoffItemDataSourceConfig {
   private async resetCellDataInOPFS(propertyCellDataToReset: PropertyResetRequest): Promise<void> {
     const fieldName = propertyCellDataToReset.fieldName;
     const takeoffEntry = { ...propertyCellDataToReset.takeoffData };
-    // for now only handled for parent items
-    if (!takeoffEntry.parentId) {
-      takeoffEntry[fieldName] = await this.resetTakeoffPropertyValue(takeoffEntry, fieldName);
-      const resetSuccess = await this.updateEstimateItemOrElementOnOPFS(
-        takeoffEntry,
-        fieldName,
-        false// isElementUpdate is true if parentId exists
-      );
-      if (!resetSuccess) {
-        // Handle update failure (e.g., show error message)
-        console.error('Failed to reset the data for field:', fieldName);
+    const manuallyEditedValue = takeoffEntry[fieldName].value;
+    const originalModelValue = takeoffEntry[fieldName].originalValue;
+    // Now reset the property
+    takeoffEntry[fieldName] = await this.resetTakeoffPropertyValue(takeoffEntry, fieldName);
+    const resetSuccess = await this.updateEstimateItemOrElementOnOPFS(takeoffEntry, fieldName, !!takeoffEntry.parentId);
+    if (!resetSuccess) {
+      console.error(`Failed to reset the data for ${takeoffEntry.parentId ? 'element' : 'item'} field: ${fieldName}`);
+      return;
+    }
+
+    // If it's an element, update its parent
+    if (takeoffEntry.parentId) {
+      await this.updateItemAfterElementReset(takeoffEntry.parentId, fieldName, originalModelValue, manuallyEditedValue);
+    }
+
+    return;
+  }
+
+  /**
+   * Updates a parent item after an element property has been reset.
+   * This function now correctly handles all edge cases by reusing the main update logic.
+   * @param parentId The ID of the parent item
+   * @param fieldName The name of the field that was reset
+   * @param originalModelValue The new (restored) value of the element property
+   * @param manuallyEditedValue The previous (manually edited) value of the element property
+   */
+  private async updateItemAfterElementReset(
+    parentId: string,
+    fieldName: string,
+    originalModelValue: number | string,
+    manuallyEditedValue: number | string
+  ): Promise<void> {
+    try {
+      const parentItem = await this.getItemFromOPFS(parentId);
+      if (!parentItem) {
+        console.warn(`Parent item ${parentId} not found during element reset.`);
         return;
       }
+      await this.updateParentItemOnElementUpdate(parentItem, fieldName, originalModelValue, manuallyEditedValue);
+
+      await this.updateEstimateItemOrElementOnOPFS(parentItem, fieldName, false);
+    } finally {
+      this.quantityTakeoffManagerFacade.elementResetCompleted();
     }
-    return;
   }
 
   private async resetTakeoffPropertyValue(takeoffEntry, fieldName) {
@@ -759,18 +815,25 @@ export class TakeoffItemDataSourceConfig {
     const isQuantitative = this.isQuantitativeProperty(propertyDetail.propertyType, fieldName);
 
     if (isQuantitative) {
-      // Update the property detail object with the specified structure
-      propertyDetail.value = propertyDetail.originalValue; // Reset to the original calculated value
+      // For both items and elements, reset to original value for quantitative properties
+      propertyDetail.value = propertyDetail.originalValue;
     } else {
-      const newParentValue: string | null | undefined = await this.resolveDescriptiveParentPropertyValueFromChildren(
-        takeoffEntry,
-        fieldName
-      );
-      if (newParentValue === undefined) {
-        // No change needed if undefined
-        return propertyDetail;
+      // Non-quantitative (descriptive) properties
+      if (!takeoffEntry.parentId) {
+        // For parent items only, recalculate descriptive properties from child elements
+        const newParentValue: string | null | undefined = await this.resolveDescriptiveParentPropertyValueFromChildren(
+          takeoffEntry,
+          fieldName
+        );
+        if (newParentValue === undefined) {
+          // No change needed if undefined
+          return propertyDetail;
+        }
+        propertyDetail.value = newParentValue;
+      } else {
+        // For elements with descriptive properties, reset to original value
+        propertyDetail.value = propertyDetail.originalValue;
       }
-      propertyDetail.value = newParentValue;
     }
     propertyDetail.originalValue = null;
     propertyDetail.isManuallyEdited = false;

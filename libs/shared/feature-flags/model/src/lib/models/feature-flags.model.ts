@@ -17,6 +17,7 @@ export interface IFeatureToggle {
   LC_3dQuantityTakeoff: boolean;
   TruEst_LC_BranchLengthTakeoff: boolean;
   TruEst_Hvac_Dynamic_Forms: boolean;
+  TruEst_DEV_EstimateLandingPage: boolean;
   TruEst_DEV_TopazPriceUpdate_Mock: boolean;
   TruEst_DEV_RecommendedProducts: boolean;
   TruEst_DEV_ShowSourceName: boolean;
@@ -26,6 +27,7 @@ export interface IFeatureToggle {
   TruEst_DEV_FilterTopazResults: boolean;
   DEV_TruEst_Quotes: boolean;
   TruEst_Designations_AutoCreate: boolean;
+  TruEst_DEV_Designations_AutoCreate_MR: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -51,19 +53,20 @@ export class FeatureToggleData implements IFeatureToggle {
   LC_3dQuantityTakeoff: boolean;
   TruEst_LC_BranchLengthTakeoff: boolean;
   TruEst_Hvac_Dynamic_Forms: boolean;
+  TruEst_DEV_EstimateLandingPage: boolean;
   TruEst_DEV_SaveEditedAssembly: boolean;
   TruEst_DEV_TopazPriceUpdate_Mock: boolean;
   TruEst_DEV_RecommendedProducts: boolean;
   TruEst_DEV_ShowSourceName: boolean;
   TruEst_Calculations_State_Machine: boolean;
-  TruEst_DEV_Typicals: boolean;
-  TruEst_DEV_TypicalsGraphicalTakeoff: boolean;
+  TruEst_Typicals: boolean;
   TruEst_DEV_CreateEstimateIssue: boolean;
   TruEst_Designations: boolean;
   TruEst_DEV_FaultToleranceUpdate: boolean;
   TruEst_DEV_FilterTopazResults: boolean;
   DEV_TruEst_Quotes: boolean;
   TruEst_Designations_AutoCreate: boolean;
+  TruEst_DEV_Designations_AutoCreate_MR: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -89,17 +92,18 @@ export const initialFeatureData: FeatureToggleData = {
   LC_3dQuantityTakeoff: false,
   TruEst_LC_BranchLengthTakeoff: false,
   TruEst_Hvac_Dynamic_Forms: false,
+  TruEst_DEV_EstimateLandingPage: false,
   TruEst_DEV_SaveEditedAssembly: false,
   TruEst_DEV_TopazPriceUpdate_Mock: false,
   TruEst_DEV_RecommendedProducts: false,
   TruEst_DEV_ShowSourceName: false,
   TruEst_Calculations_State_Machine: false,
-  TruEst_DEV_Typicals: false,
-  TruEst_DEV_TypicalsGraphicalTakeoff: false,
+  TruEst_Typicals: false,
   TruEst_DEV_CreateEstimateIssue: false,
   TruEst_Designations: false,
   TruEst_DEV_FaultToleranceUpdate: false,
   TruEst_DEV_FilterTopazResults: false,
   DEV_TruEst_Quotes: false,
   TruEst_Designations_AutoCreate: false,
+  TruEst_DEV_Designations_AutoCreate_MR: false
 };

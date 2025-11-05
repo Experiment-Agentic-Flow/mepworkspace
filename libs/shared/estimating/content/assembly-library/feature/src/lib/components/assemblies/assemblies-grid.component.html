@@ -1,0 +1,60 @@
+<div
+  id="assembliesGridContainer"
+  class="mep-grid mep-grid-list"
+  [mepSpinner]="isSpinnerVisible"
+  mepSpinnerSize="medium"
+>
+  <ng-container *ngIf="listsLoaded() && hasNoLists; else selectedList">
+    <div id="noListsContainer">
+      <div id="noListsCard" *transloco="let t; read: 'assemblies.assembliesGrid'">
+        <div id="noListsMessage">
+          {{ t('createInitialList') }}
+        </div>
+        <div id="noListsDescription">
+          {{ t('createInitialListDescription') }}
+        </div>
+      </div>
+    </div>
+  </ng-container>
+
+  <ng-template #selectedList>
+    <ng-container *ngIf="listsLoaded() && selectedListId; else noSelectedList">
+      <mep-grid
+        *ngIf="hasAssemblies; else noAssemblies"
+        id="assembliesGrid"
+        [gridOptions]="gridOptions"
+        (onRowMoved)="onRowMoved($event)"
+        (gridApiReady)="onGridApiReady($event)"
+      ></mep-grid>
+    </ng-container>
+  </ng-template>
+
+  <ng-template #noSelectedList>
+    <div id="noSelectedListContainer">
+      <div id="noSelectedListCard" *transloco="let t; read: 'assemblies.assembliesGrid'">
+        <div id="noSelectedListMessage">
+          {{ t('selectList') }}
+        </div>
+        <div id="noSelectedListDescription">
+          {{ assemblyCategory === 'Designation' ? t('selectDesignationListDescription') : t('selectListDescription') }}
+        </div>
+      </div>
+    </div>
+  </ng-template>
+
+  <ng-template #noAssemblies>
+    <mep-toolbar [toolbarItems]="toolbarItems" [toolbarHeight]="50"></mep-toolbar>
+    <div *ngIf="assembliesLoaded$ | async" id="noAssembliesContainer">
+      <div id="noAssembliesCard" *transloco="let t; read: 'assemblies.assembliesGrid'">
+        <div class="no-assemblies-content">
+          <div id="noAssembliesMessage">
+            {{ assemblyCategory === 'Designation' ? t('noDesignations') : t('noAssemblies') }}
+          </div>
+          <div id="noAssembliesDescription">
+            {{ assemblyCategory === 'Designation' ? t('noDesignationsDescription') : t('noAssembliesDescription') }}
+          </div>
+        </div>
+      </div>
+    </div>
+  </ng-template>
+</div>

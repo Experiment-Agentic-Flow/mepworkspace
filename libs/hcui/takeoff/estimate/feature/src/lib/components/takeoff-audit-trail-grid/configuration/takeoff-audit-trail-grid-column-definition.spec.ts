@@ -2,11 +2,6 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AssemblyCategory, Catalog } from '@hcworkspace/data-models/estimate-models';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
-import {
-  WbsAuditTrailExtendedCellTemplateComponent,
-  WbsTagSelectCellTemplateComponent,
-} from '@hcworkspace/hcui/wbs/feature';
-import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
 import { Origin } from '@hcworkspace/takeoff/estimate/model';
@@ -17,7 +12,7 @@ import { SourceCellTemplateComponent } from '../../templates/source-cell-templat
 import { TakeoffAuditTrailGridColumnDefinition } from './takeoff-audit-trail-grid-column-definition';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
-import { CountLengthCellTemplateComponent } from '@hcworkspace/hcui/takeoff/shared/ui';
+import { WbsColumnFactory } from '@hcworkspace/hcui/wbs/feature';
 
 describe('TakeoffAuditTrailGridColumnDefinition', () => {
   let translocoService: TranslocoService;
@@ -45,6 +40,10 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
       allActiveDrawings: signal([]),
     });
 
+    const wbsColumnFactory = MockService(WbsColumnFactory, {
+      createColumns: () => [],
+    });
+
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -61,6 +60,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
         { provide: HcuiWbsApi, useFactory: () => hcuiWbsApi },
         { provide: HcuiEstimatesApi, useFactory: () => hcuiEstimatesApi },
         { provide: DrawingsApi, useFactory: () => drawingsApi },
+        { provide: WbsColumnFactory, useFactory: () => wbsColumnFactory },
       ],
     });
   });
@@ -179,34 +179,12 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
         propertyName: 'count',
         expected: {
           dataField: 'count',
-          alignment: 'right',
-          width: 95,
-          customCellTemplate: {
-            templateName: 'countLengthTemplate',
-            component: CountLengthCellTemplateComponent,
-          },
-          headerCellTemplate: 'defaultHeaderCell',
-          allowSorting: false,
-          allowEditing: true,
-          editorOptions: { format: '#0.00', step: 0, showClearButton: false },
-          filterOperations: ['=', '<>', '<', '>', '<=', '>=', 'between'],
         },
       },
       {
         propertyName: 'length',
         expected: {
           dataField: 'length',
-          alignment: 'right',
-          width: 95,
-          customCellTemplate: {
-            templateName: 'countLengthTemplate',
-            component: CountLengthCellTemplateComponent,
-          },
-          headerCellTemplate: 'defaultHeaderCell',
-          allowSorting: false,
-          allowEditing: true,
-          editorOptions: { format: '#0.00', step: 0, showClearButton: false },
-          filterOperations: ['=', '<>', '<', '>', '<=', '>=', 'between'],
         },
       },
       {
@@ -351,7 +329,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
       expect(typeof columnOptions.lookup.displayExpr).toBe('function');
 
       const sampleItem = { id: 'test', name: 'Test Drawing' };
-      expect(columnOptions.lookup.displayExpr(sampleItem)).toBe('Test Drawing');
+      expect((columnOptions.lookup as any).displayExpr(sampleItem)).toBe('Test Drawing');
 
       expect(columnOptions.caption).toBe('drawing');
       expect(columnOptions.allowFiltering).toBe(true);
@@ -362,6 +340,28 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
       expect(columnOptions.dataField).toBe('drawingId');
     });
   });
+
+  describe('wbsColumns', () => {
+      let wbsColumnFactory;
+      const mockWbsColumns = [
+        { dataField: 'wbs1', caption: 'WBS 1' },
+        { dataField: 'wbs2', caption: 'WBS 2' },
+      ];
+      beforeEach(() => {
+        wbsColumnFactory = TestBed.inject(WbsColumnFactory);
+        jest.spyOn(wbsColumnFactory, 'createColumns').mockReturnValue(mockWbsColumns);
+      });
+  
+      it('should initialize wbsColumns with filtering and editing enabled', () => {
+        const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+  
+        expect(wbsColumnFactory.createColumns).toHaveBeenCalledWith({
+          allowFiltering: true,
+          allowEditing: true,
+        });
+        expect(definitions.workBreakdownColumns).toEqual(mockWbsColumns);
+      });
+    });
 
   describe('custom validation', () => {
     it('should return false when lineitem is an assembly and quantity is zero', () => {
@@ -459,151 +459,6 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
         ['Catalog', '=', Catalog.TopazComponent],
       ]);
     });
-  });
-
-  describe('workBreakdownExtendedColumns', () => {
-    it('workBreakdownExtendedColumns should contain workBreakdown columns based on estimateWbsTreeList and have correct filter', () => {
-      const wbsTreeList: WorkBreakdownTree[] = [
-        <WorkBreakdownTree>{
-          id: '1232-1312-3123-4587',
-          name: 'WorkBreakdown2',
-        },
-        <WorkBreakdownTree>{
-          id: '4587-1312-3123-',
-          name: 'WorkBreakdown3',
-        },
-      ];
-      hcuiEstimatesApi.estimateWbsTreeList = signal(wbsTreeList);
-
-      const tagsList = [
-        { id: '1', nodeName: 'tag1', forestId: '485', treeId: '1232-1312-3123-4587', quantity: 0 },
-        { id: '5', nodeName: 'tag5', forestId: '485', treeId: '4587-1312-3123-', quantity: 0 },
-        { id: '2', nodeName: 'tag2', forestId: '485', treeId: '1232-1312-3123-4587', quantity: 0 },
-        { id: '3', nodeName: 'tag3', forestId: '485', treeId: '4587-1312-3123-', quantity: 0 },
-      ];
-      const expectedWorkBreakdown2Tags = [
-        { nodeKey: -1, nodeValue: 'caption' },
-        { nodeKey: 'tag1', nodeValue: 'tag1' },
-        { nodeKey: 'tag2', nodeValue: 'tag2' },
-      ];
-      const expectedWorkBreakdown3Tags = [
-        { nodeKey: -1, nodeValue: 'caption' },
-        { nodeKey: 'tag5', nodeValue: 'tag5' },
-        { nodeKey: 'tag3', nodeValue: 'tag3' },
-      ];
-      hcuiWbsApi.wbsNodesList = signal(tagsList);
-
-      const expectedColumns = [
-        {
-          dataField: 'workBreakdown2',
-          customCellTemplate: {
-            templateName: 'wbsAuditTrailExtendedCellTemplate',
-            component: WbsAuditTrailExtendedCellTemplateComponent,
-          },
-          customEditCellTemplate: {
-            templateName: 'wbsTagSelectCellTemplate',
-            component: WbsTagSelectCellTemplateComponent,
-          },
-          allowEditing: true,
-          allowSorting: false,
-          width: 100,
-          allowFiltering: true,
-          lookup: {
-            dataSource: expectedWorkBreakdown2Tags,
-            valueExpr: 'nodeKey',
-            displayExpr: 'nodeValue',
-          },
-        },
-        {
-          dataField: 'workBreakdown3',
-          customCellTemplate: {
-            templateName: 'wbsAuditTrailExtendedCellTemplate',
-            component: WbsAuditTrailExtendedCellTemplateComponent,
-          },
-          customEditCellTemplate: {
-            templateName: 'wbsTagSelectCellTemplate',
-            component: WbsTagSelectCellTemplateComponent,
-          },
-          allowEditing: true,
-          width: 100,
-          allowFiltering: true,
-          lookup: {
-            dataSource: expectedWorkBreakdown3Tags,
-            valueExpr: 'nodeKey',
-            displayExpr: 'nodeValue',
-          },
-        },
-      ];
-
-      const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
-
-      expect(definitions.workBreakdownExtendedColumns).toBeDefined();
-      expect(definitions.workBreakdownExtendedColumns.length).toEqual(wbsTreeList.length);
-
-      expectedColumns.forEach((column, index) => {
-        Object.keys(column).forEach((key) => {
-          expect(definitions.workBreakdownExtendedColumns[index][key]).toEqual(expectedColumns[index][key]);
-        });
-      });
-    });
-    describe('WorkBreakdown calculateFilterExpression', () => {
-      it('should return filter expression for null when filterValue is -1 (Blank)', () => {
-        const wbsTreeList: WorkBreakdownTree[] = [
-          <WorkBreakdownTree>{
-            id: '1232-1312-3123-4587',
-            name: 'WorkBreakdown2',
-          },
-          <WorkBreakdownTree>{
-            id: '4587-1312-3123-',
-            name: 'WorkBreakdown3',
-          },
-        ];
-        hcuiEstimatesApi.estimateWbsTreeList = signal(wbsTreeList);
-        const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
-
-        const filterExpression = definitions.workBreakdownExtendedColumns[0].calculateFilterExpression(
-          -1,
-          '=',
-          'workBreakdown2'
-        );
-        expect(filterExpression).toEqual(['workBreakdown2', '=', null]);
-      });
-
-      it('should return filter expression  with filterValue when filterValue is not -1 (Blank)', () => {
-        const wbsTreeList: WorkBreakdownTree[] = [
-          <WorkBreakdownTree>{
-            id: '1232-1312-3123-4587',
-            name: 'WorkBreakdown2',
-          },
-          <WorkBreakdownTree>{
-            id: '4587-1312-3123-',
-            name: 'WorkBreakdown3',
-          },
-        ];
-        hcuiEstimatesApi.estimateWbsTreeList = signal(wbsTreeList);
-        const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
-
-        const filterExpression = definitions.workBreakdownExtendedColumns[0].calculateFilterExpression(
-          'Tag1',
-          '=',
-          'workBreakdown2'
-        );
-
-        expect(filterExpression).toEqual(['workBreakdown2', '=', 'Tag1']);
-      });
-    });
-  });
-
-  it('formatWbsField should return workBreakdown1 if the default tree name is Work Breakdown', () => {
-    const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
-    const result = definitions.formatWbsField('Work Breakdown');
-    expect(result).toEqual('workBreakdown1');
-  });
-
-  it('formatWbsField should return workBreakdown[x] with lowercase first letter if the default tree name is not Work Breakdown', () => {
-    const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
-    const result = definitions.formatWbsField('WorkBreakdown2');
-    expect(result).toEqual('workBreakdown2');
   });
 
   describe('quantity', () => {
@@ -768,182 +623,6 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
     });
   });
 
-  describe('length/count custom validation', () => {
-    it('should return false when quantity is zero', () => {
-      const eventArg = <any>{
-        value: 0,
-      };
-
-      const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
-      const result = definitions.validateQuantity(eventArg);
-      expect(result).toBeFalsy();
-    });
-
-    it('should return true when quantity is not zero', () => {
-      const eventArg = <any>{
-        value: 45,
-      };
-
-      const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
-      const result = definitions.validateQuantity(eventArg);
-      expect(result).toBeTruthy();
-    });
-  });
-
-  describe('countFilterExpression', () => {
-    [
-      {
-        filterValue: '10',
-        selectedFilterOperation: null,
-        expectedQuery: [
-          [
-            ['quantity', '=', '10'],
-            'and',
-            ['measureType', '=', 'count'],
-            'and',
-            ['assemblyType', '<>', 'C'],
-            'and',
-            ['assemblyType', '<>', 'L'],
-            'and',
-            ['assemblyType', '<>', 'LnC'],
-          ],
-          'or',
-          [['assemblyCount', '=', '10'], 'and', [['assemblyType', '=', 'C'], 'or', ['assemblyType', '=', 'LnC']]],
-        ],
-      },
-      {
-        filterValue: '10',
-        selectedFilterOperation: undefined,
-        expectedQuery: [
-          [
-            ['quantity', '=', '10'],
-            'and',
-            ['measureType', '=', 'count'],
-            'and',
-            ['assemblyType', '<>', 'C'],
-            'and',
-            ['assemblyType', '<>', 'L'],
-            'and',
-            ['assemblyType', '<>', 'LnC'],
-          ],
-          'or',
-          [['assemblyCount', '=', '10'], 'and', [['assemblyType', '=', 'C'], 'or', ['assemblyType', '=', 'LnC']]],
-        ],
-      },
-      {
-        filterValue: ['10', '20'],
-        selectedFilterOperation: 'between',
-        expectedQuery: [
-          [
-            ['quantity', '>=', '10'],
-            'and',
-            ['quantity', '<=', '20'],
-            'and',
-            ['measureType', '=', 'count'],
-            'and',
-            ['assemblyType', '<>', 'C'],
-            'and',
-            ['assemblyType', '<>', 'L'],
-            'and',
-            ['assemblyType', '<>', 'LnC'],
-          ],
-          'or',
-          [
-            ['assemblyCount', '>=', '10'],
-            'and',
-            ['assemblyCount', '<=', '20'],
-            'and',
-            [['assemblyType', '=', 'C'], 'or', ['assemblyType', '=', 'LnC']],
-          ],
-        ],
-      },
-    ].forEach((testCase) => {
-      it('should return the correct query', () => {
-        const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
-        const result = definitions.countFilterExpression(testCase.filterValue, testCase.selectedFilterOperation);
-
-        expect(result).toEqual(testCase.expectedQuery);
-      });
-    });
-  });
-
-  describe('lengthFilterExpression', () => {
-    [
-      {
-        filterValue: '10',
-        selectedFilterOperation: null,
-        expectedQuery: [
-          [
-            ['quantity', '=', '10'],
-            'and',
-            ['measureType', '=', 'length'],
-            'and',
-            ['assemblyType', '<>', 'C'],
-            'and',
-            ['assemblyType', '<>', 'L'],
-            'and',
-            ['assemblyType', '<>', 'LnC'],
-          ],
-          'or',
-          [['assemblyLength', '=', '10'], 'and', [['assemblyType', '=', 'L'], 'or', ['assemblyType', '=', 'LnC']]],
-        ],
-      },
-      {
-        filterValue: '10',
-        selectedFilterOperation: undefined,
-        expectedQuery: [
-          [
-            ['quantity', '=', '10'],
-            'and',
-            ['measureType', '=', 'length'],
-            'and',
-            ['assemblyType', '<>', 'C'],
-            'and',
-            ['assemblyType', '<>', 'L'],
-            'and',
-            ['assemblyType', '<>', 'LnC'],
-          ],
-          'or',
-          [['assemblyLength', '=', '10'], 'and', [['assemblyType', '=', 'L'], 'or', ['assemblyType', '=', 'LnC']]],
-        ],
-      },
-      {
-        filterValue: ['10', '20'],
-        selectedFilterOperation: 'between',
-        expectedQuery: [
-          [
-            ['quantity', '>=', '10'],
-            'and',
-            ['quantity', '<=', '20'],
-            'and',
-            ['measureType', '=', 'length'],
-            'and',
-            ['assemblyType', '<>', 'C'],
-            'and',
-            ['assemblyType', '<>', 'L'],
-            'and',
-            ['assemblyType', '<>', 'LnC'],
-          ],
-          'or',
-          [
-            ['assemblyLength', '>=', '10'],
-            'and',
-            ['assemblyLength', '<=', '20'],
-            'and',
-            [['assemblyType', '=', 'L'], 'or', ['assemblyType', '=', 'LnC']],
-          ],
-        ],
-      },
-    ].forEach((testCase) => {
-      it('should return the correct query', () => {
-        const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
-        const result = definitions.lengthFilterExpression(testCase.filterValue, testCase.selectedFilterOperation);
-
-        expect(result).toEqual(testCase.expectedQuery);
-      });
-    });
-  });
-
   describe('drawing column lookup.displayExpr', () => {
     let definitions: TakeoffAuditTrailGridColumnDefinition;
     beforeEach(() => {
@@ -972,128 +651,6 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
       const item = { id: '4', name: 'Drawing Undefined' };
       const displayExprFunc = definitions.drawing.lookup.displayExpr as (data: any) => string;
       expect(displayExprFunc(item)).toBe('Drawing Undefined');
-    });
-  });
-  describe('updateWbsFilterDataSource', () => {
-    it('should return null when estimateWbsTreeList is empty', () => {
-      hcuiEstimatesApi.estimateWbsTreeList = signal([]);
-
-      const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
-      const result = definitions.updateWbsFilterDataSource('any-tree-id');
-
-      expect(result).toBeNull();
-    });
-
-    it('should return null when no matching tree is found', () => {
-      const wbsTreeList: WorkBreakdownTree[] = [
-        <WorkBreakdownTree>{
-          id: '1232-1312-3123-4587',
-          name: 'WorkBreakdown2',
-        },
-      ];
-      hcuiEstimatesApi.estimateWbsTreeList = signal(wbsTreeList);
-
-      const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
-      const result = definitions.updateWbsFilterDataSource('non-existent-id');
-
-      expect(result).toBeNull();
-    });
-
-    it('should return dataField and dataSource when matching tree is found', () => {
-      const treeId = '1232-1312-3123-4587';
-      const wbsTreeList: WorkBreakdownTree[] = [
-        <WorkBreakdownTree>{
-          id: treeId,
-          name: 'WorkBreakdown2',
-        },
-      ];
-      hcuiEstimatesApi.estimateWbsTreeList = signal(wbsTreeList);
-
-      const tagsList = [
-        { id: '1', nodeName: 'tag1', forestId: '485', treeId: treeId, quantity: 0 },
-        { id: '2', nodeName: 'tag2', forestId: '485', treeId: treeId, quantity: 0 },
-        { id: '3', nodeName: 'tag3', forestId: '485', treeId: 'other-tree-id', quantity: 0 },
-      ];
-      hcuiWbsApi.wbsNodesList = signal(tagsList);
-
-      jest.spyOn(translocoService, 'translate').mockReturnValue('Blank');
-
-      const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
-      const result = definitions.updateWbsFilterDataSource(treeId);
-
-      expect(result).not.toBeNull();
-      expect(result.dataField).toEqual('workBreakdown2');
-      expect(result.dataSource).toEqual([
-        { nodeKey: -1, nodeValue: 'Blank' },
-        { nodeKey: 'tag1', nodeValue: 'tag1' },
-        { nodeKey: 'tag2', nodeValue: 'tag2' },
-      ]);
-    });
-  });
-
-  describe('getFilterTagsForTree', () => {
-    it('should return only blank tag when no tags exist for the tree', () => {
-      const tree = <WorkBreakdownTree>{
-        id: 'tree-with-no-tags',
-        name: 'EmptyTree',
-      };
-
-      hcuiWbsApi.wbsNodesList = signal([
-        { id: '1', nodeName: 'tag1', forestId: '485', treeId: 'different-tree-id', quantity: 0 },
-      ]);
-
-      jest.spyOn(translocoService, 'translate').mockReturnValue('Blank');
-
-      const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
-      const result = definitions.getFilterTagsForTree(tree);
-
-      expect(result.length).toBe(1);
-      expect(result[0]).toEqual({ nodeKey: -1, nodeValue: 'Blank' });
-    });
-
-    it('should return blank tag and all tree tags', () => {
-      const treeId = 'test-tree-id';
-      const tree = <WorkBreakdownTree>{
-        id: treeId,
-        name: 'TestTree',
-      };
-
-      const tagsList = [
-        { id: '1', nodeName: 'tagA', forestId: '485', treeId: treeId, quantity: 0 },
-        { id: '2', nodeName: 'tagB', forestId: '485', treeId: treeId, quantity: 0 },
-        { id: '3', nodeName: 'tagC', forestId: '485', treeId: treeId, quantity: 0 },
-      ];
-
-      hcuiWbsApi.wbsNodesList = signal(tagsList);
-
-      jest.spyOn(translocoService, 'translate').mockReturnValue('Blank');
-
-      const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
-      const result = definitions.getFilterTagsForTree(tree);
-
-      expect(result.length).toBe(4);
-      expect(result[0]).toEqual({ nodeKey: -1, nodeValue: 'Blank' });
-      expect(result[1]).toEqual({ nodeKey: 'tagA', nodeValue: 'tagA' });
-      expect(result[2]).toEqual({ nodeKey: 'tagB', nodeValue: 'tagB' });
-      expect(result[3]).toEqual({ nodeKey: 'tagC', nodeValue: 'tagC' });
-    });
-
-    it('should translate the blank tag value correctly', () => {
-      const tree = <WorkBreakdownTree>{
-        id: 'test-tree-id',
-        name: 'TestTree',
-      };
-
-      hcuiWbsApi.wbsNodesList = signal([]);
-
-      const blankTranslation = '(Blank)';
-      jest.spyOn(translocoService, 'translate').mockReturnValue(blankTranslation);
-
-      const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
-      const result = definitions.getFilterTagsForTree(tree);
-
-      expect(result[0]).toEqual({ nodeKey: -1, nodeValue: blankTranslation });
-      expect(translocoService.translate).toHaveBeenCalledWith('estimateTakeoffFeature.grid.blank');
     });
   });
 });

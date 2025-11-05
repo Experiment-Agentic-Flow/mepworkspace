@@ -96,12 +96,13 @@ namespace liveCount_e2e.Helper
     public void UpdateDimensionStyleProperties()
     {
       _graphicalTakeoffAnnotationSidePanelHelper.SetLineColorOrange();
+      _waitHelper.PowerNap();
       _graphicalTakeoffAnnotationSidePanelPage.ClickStyleHeaderText();
       _graphicalTakeoffAnnotationSidePanelHelper.SetLinePattern("Dashed");
       _graphicalTakeoffAnnotationSidePanelPage.ClickStyleHeaderText();
       _graphicalTakeoffAnnotationSidePanelHelper.SetStrokeWidth("15");
       _graphicalTakeoffAnnotationSidePanelPage.ClickStyleHeaderText();
-      _waitHelper.PowerNap("large");
+      //_waitHelper.PowerNap("large");
     }
   }
 }

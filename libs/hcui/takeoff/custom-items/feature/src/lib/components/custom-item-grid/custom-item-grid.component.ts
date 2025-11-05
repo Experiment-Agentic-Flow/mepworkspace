@@ -1,6 +1,7 @@
 import {
   Component,
   EventEmitter,
+  HostListener,
   Input,
   OnDestroy,
   OnInit,
@@ -68,6 +69,13 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
     this.stateService.contentViewType$.pipe(takeUntil(this.unsubscribe$)).subscribe((viewType) => {
       this.gridOptions = this.customItemGridConfigFactory.getGridOptions(viewType);
       this.setUpGridOptions();
+    });
+  }
+
+  @HostListener('window:resize', ['$event'])
+  onResize(event: Event) {
+    this.addNoDataText({
+      component: this.mepGrid.dxGrid.instance,
     });
   }
 
@@ -169,7 +177,11 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
     this.gridOptions.editing.trimValues = true;
 
     this.gridOptions.onContentReady = (event) => {
-      this.addNoDataText(event);
+      // Using requestAnimationFrame to ensure DOM is stable after grid dimension updates
+      // This aligns with mep-grid's internal requestAnimationFrame for updateDimensions()
+      requestAnimationFrame(() => {
+        this.addNoDataText(event);
+      });
     };
   }
 

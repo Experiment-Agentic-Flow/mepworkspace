@@ -9,7 +9,7 @@ import { last, sortBy } from 'lodash';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Config from '../config/config';
 import Constants from '../config/constants';
-import DataSerializer from '../core/data-serializer';
+import AnnotationSaveProcessor from '../core/annotation-save-processor';
 import Decoration from '../core/decoration';
 import { ObjectFactory } from '../core/object-factory';
 import Selector from '../core/selector';
@@ -27,7 +27,7 @@ export class AutoCountTakeoffAnnotationToolHandler extends CanvasToolHandler {
   private additionStarted = false;
 
   constructor(
-    private dataSerializer: DataSerializer,
+    private annotationSaveProcessor: AnnotationSaveProcessor,
     private decoration: Decoration,
     private objectFactory: ObjectFactory,
     private utilities: Utilities,
@@ -93,7 +93,7 @@ export class AutoCountTakeoffAnnotationToolHandler extends CanvasToolHandler {
 
     this.objectsToSave.push(point);
 
-    const serializesObjects = this.dataSerializer.serializeAllObjects(this.objectsToSave);
+    const serializesObjects = this.annotationSaveProcessor.serializeAllObjects(this.objectsToSave);
     this.sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup(serializesObjects);
 
     this.canvas.requestRenderAll();
@@ -134,9 +134,10 @@ export class AutoCountTakeoffAnnotationToolHandler extends CanvasToolHandler {
   }
 
   endRun(): void {
-    this.dataSerializer.saveObjects([...this.objectsToSave], {
+    this.utilities.moveObjectsToMainCanvas(this.objectsToSave);
+
+    this.annotationSaveProcessor.saveAnnotationObjects(this.objectsToSave, {
       isNew: false,
-      unCount: false,
       notify: true,
       context: null,
       runEnded: true,

@@ -122,7 +122,7 @@
             ></text-input>
           </div>
             <icon-button *ngFor="let item of findState.toolbarItems" 
-                [isSvgIcon]="item.isSvgIcon" [icon]="item.icon" [id]="item.id" [title]="item.toolTip" [disabled]="item.isDisabled"
+                [isSvgIcon]="item.isSvgIcon" [icon]="item.icon" [id]="item.id" [title]="item.toolTip" [disabled]="item.disabled"
                 (onButton)="executeCommand(item.cmdName)" [pressed]="findState.isPressed(item.cmdName)">
             </icon-button>
         </ng-container>
@@ -457,7 +457,7 @@
     </div>
   </div>
 </div>
-<twineworkspace-spinner [loading]="estimateIsLoading || estimateIsBatchAdding || isCanvasTabOpening"></twineworkspace-spinner>
+<twineworkspace-spinner [loading]="spinnerLoading()"></twineworkspace-spinner>
 <bs-confirm-modal
   #confirmModal
   [id]="'bs-confirm'"
@@ -476,6 +476,15 @@
   (cancelClicked)="totalsPageConfirmCancel()"
 >
 </bs-confirm-modal>
+
+<bs-confirm-modal
+  #updateFromLinkedMeasurementsConfirmModal
+  [id]="'updateFromLinkedMeasurementsConfirmModal'"
+  [isBubbleErrorToolTip]="true"
+  [showInput]="false"
+  (okClicked)="updateFromLinkedMeasurementsConfirmOk()"
+  (cancelClicked)="updateFromLinkedMeasurementsConfirmCancel()"
+></bs-confirm-modal>
 
 <!-- Can't be inside 2nd div or UT will have null ref -->
 <twineworkspace-bs-component-modal [id]="'view-modal'" #viewModal [style]="viewModalStyle">

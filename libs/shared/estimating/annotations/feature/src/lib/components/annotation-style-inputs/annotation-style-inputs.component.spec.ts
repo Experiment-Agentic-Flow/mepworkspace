@@ -10,6 +10,7 @@ import {
   CircleStyle,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationUpdateHelper, SelectedAnnotationsHelper } from '@hcworkspace/shared/estimating/annotations/util';
+import { MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { SymbolPointSelectorComponent } from '@hcworkspace/shared/estimating/symbol-points/feature';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TranslocoTestingModule } from '@jsverse/transloco';
@@ -678,6 +679,42 @@ describe('AnnotationStyleInputsComponent', () => {
         strokeWidth: 8,
       });
     }));
+
+    it('should set linePattern to null when baseStrokeDashArray is not defined on line annotation', fakeAsync(() => {
+      annotationsFacade.selectedAnnotationGroup$ = of({
+        annotations: [
+          {
+            id: 'id_1',
+            opacity: 1,
+            strokeWidth: 8,
+            fontFamily: 'font Family',
+            fontSize: '12',
+            fontWeight: 'font Weight',
+            groupId: 'gid1',
+            angle: 12.3,
+          },
+        ],
+      } as AnnotationGroup);
+      annotationsFacade.selectedAnnotationIds$ = of(['id_1']);
+
+      createComponent();
+
+      component.updateAnnotationStyleForm.controls.linePattern.markAsDirty();
+      component.updateAnnotationStyleForm.patchValue({
+        linePattern: 0,
+      });
+      tick(1001);
+      expect(annotationsFacade.scheduleAnnotationGroupUpdate).toHaveBeenCalledWith('gid1', expect.any(Function));
+
+      const updateFn = (annotationsFacade.scheduleAnnotationGroupUpdate as jest.Mock).mock.lastCall[1];
+      const group = { id: 'group-to-update' } as AnnotationGroup;
+      updateFn(group);
+      expect(annotationsFacade.updateHelper.updateGroup_setProperties).toHaveBeenCalledWith(group, {
+        baseStrokeDashArray: null,
+        linePattern: 0,
+        selectedAnnotationIds: ['id_1'],
+      });
+    }));
   });
 
   describe('canApplyPointAngle$', () => {
@@ -711,6 +748,67 @@ describe('AnnotationStyleInputsComponent', () => {
       });
     });
   });
+
+  describe('canApplyPointStyle$', () => {
+    [
+      { groupType: AnnotationGroupType.manualCountTakeoff, expected: true },
+      { groupType: AnnotationGroupType.autoCountTakeoff, expected: true },
+      { groupType: AnnotationGroupType.lengthTakeoff, expected: true },
+      { groupType: AnnotationGroupType.arrow, expected: true },
+      { groupType: 'another', expected: false },
+    ].forEach((testCase) => {
+      it(`should emit (${testCase.expected}) if groupType is ${testCase.groupType} and selected annotation is ${AnnotationType.circle}`, (done) => {
+        annotationsFacade.selectedAnnotationGroup$ = of({
+          annotations: [
+            {
+              id: 'id_1',
+              pointText: 'Text',
+              radius: 5,
+              opacity: 1,
+              strokeWidth: 8,
+              groupId: 'gid1',
+              type: AnnotationType.circle,
+            },
+          ],
+        } as AnnotationGroup);
+        annotationsFacade.selectedAnnotationIds$ = of(['id_1']);
+        annotationsFacade.annotationGroupType$ = of(testCase.groupType as AnnotationGroupType);
+
+        createComponent();
+
+        component.canApplyPointStyle$.subscribe((allowed) => {
+          expect(allowed).toEqual(testCase.expected);
+          done();
+        });
+      });
+    });
+
+    it('should emit false if selected annotation is not circle', (done) => {
+      annotationsFacade.selectedAnnotationGroup$ = of({
+        annotations: [
+          {
+            id: 'id_1',
+            pointText: 'Text',
+            radius: 5,
+            opacity: 1,
+            strokeWidth: 8,
+            groupId: 'gid1',
+          },
+        ],
+      } as AnnotationGroup);
+
+      annotationsFacade.selectedAnnotationIds$ = of(['id_1']);
+      annotationsFacade.annotationGroupType$ = of(AnnotationGroupType.lengthTakeoff);
+
+      createComponent();
+
+      component.canApplyPointStyle$.subscribe((allowed) => {
+        expect(allowed).toEqual(false);
+        done();
+      });
+    });
+  });
+
   describe('canApplyPointSize$', () => {
     [true, false].forEach((expected) => {
       it(`should emit (${expected}) if groupType is connectedLine and type is ${
@@ -806,11 +904,73 @@ describe('AnnotationStyleInputsComponent', () => {
         });
       });
     });
+
+    [
+      { groupType: AnnotationGroupType.polygonWorkspace, expected: true },
+      { groupType: AnnotationGroupType.rectangularWorkspace, expected: true },
+      { groupType: AnnotationGroupType.areaTakeoff, expected: true },
+      { groupType: MiscFabricGroupType.polygonCircle, expected: true },
+      { groupType: AnnotationGroupType.polygon, expected: true },
+      { groupType: AnnotationGroupType.rectangle, expected: true },
+      { groupType: AnnotationGroupType.circle, expected: true },
+      { groupType: AnnotationGroupType.manualCountTakeoff, expected: true },
+      { groupType: AnnotationGroupType.autoCountTakeoff, expected: true },
+      { groupType: AnnotationGroupType.lengthTakeoff, expected: true },
+      { groupType: AnnotationGroupType.arrow, expected: true },
+      { groupType: AnnotationGroupType.freehandHighlighter, expected: true },
+      { groupType: AnnotationGroupType.lineHighlighter, expected: true },
+      { groupType: AnnotationGroupType.pen, expected: true },
+      { groupType: AnnotationGroupType.pathway, expected: true },
+      { groupType: 'another', expected: false },
+    ].forEach((testCase) => {
+      it(`should emit (${testCase.expected}) if annotation groupType is ${testCase.groupType}`, (done) => {
+        annotationsFacade.selectedAnnotationGroup$ = of({
+          annotations: [
+            {
+              id: 'id_1',
+              pointText: 'Text',
+              radius: 5,
+              opacity: 1,
+              strokeWidth: 8,
+              groupId: 'gid1',
+              type: AnnotationType.circle,
+              groupType: testCase.groupType,
+            },
+          ],
+        } as AnnotationGroup);
+
+        annotationsFacade.selectedAnnotationIds$ = of(['id_1']);
+        annotationsFacade.annotationGroupType$ = of(testCase.groupType as AnnotationGroupType);
+
+        createComponent();
+        component.canApplyStrokeWidth$.subscribe((allowed) => {
+          expect(allowed).toEqual(testCase.expected);
+          done();
+        });
+      });
+    });
   });
 
   describe('canApplyTransparency$', () => {
-    [true, false].forEach((expected) => {
-      it(`should emit (${expected}) if groupType is ${expected ? '' : 'not'} connectedPolygon)`, (done) => {
+    [
+      { groupType: AnnotationGroupType.polygonWorkspace, expected: true },
+      { groupType: AnnotationGroupType.rectangularWorkspace, expected: true },
+      { groupType: AnnotationGroupType.areaTakeoff, expected: true },
+      { groupType: MiscFabricGroupType.polygonCircle, expected: true },
+      { groupType: AnnotationGroupType.polygon, expected: true },
+      { groupType: AnnotationGroupType.rectangle, expected: true },
+      { groupType: AnnotationGroupType.circle, expected: true },
+      { groupType: AnnotationGroupType.manualCountTakeoff, expected: true },
+      { groupType: AnnotationGroupType.autoCountTakeoff, expected: true },
+      { groupType: AnnotationGroupType.lengthTakeoff, expected: true },
+      { groupType: AnnotationGroupType.arrow, expected: true },
+      { groupType: AnnotationGroupType.freehandHighlighter, expected: true },
+      { groupType: AnnotationGroupType.lineHighlighter, expected: true },
+      { groupType: AnnotationGroupType.pen, expected: true },
+      { groupType: AnnotationGroupType.pathway, expected: true },
+      { groupType: 'another', expected: false },
+    ].forEach((testCase) => {
+      it(`should emit (${testCase.expected}) if annotation groupType is ${testCase.groupType}`, (done) => {
         annotationsFacade.selectedAnnotationGroup$ = of({
           annotations: [
             {
@@ -819,19 +979,17 @@ describe('AnnotationStyleInputsComponent', () => {
               strokeWidth: 8,
               baseStrokeDashArray: [10, 3],
               groupId: 'gid1',
-              type: 'line',
+              type: AnnotationType.line,
             },
           ],
         } as AnnotationGroup);
         annotationsFacade.selectedAnnotationIds$ = of(['id_1']);
-        annotationsFacade.annotationGroupType$ = of(
-          expected ? AnnotationGroupType.polygon : ('unknown' as AnnotationGroupType)
-        );
+        annotationsFacade.annotationGroupType$ = of(testCase.groupType as AnnotationGroupType);
 
         createComponent();
 
         component.canApplyTransparency$.subscribe((allowed) => {
-          expect(allowed).toEqual(expected);
+          expect(allowed).toEqual(testCase.expected);
           done();
         });
       });

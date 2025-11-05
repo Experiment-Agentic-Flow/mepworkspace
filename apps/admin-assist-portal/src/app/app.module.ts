@@ -1,8 +1,88 @@
-import { ApplicationConfig, provideBrowserGlobalErrorListeners, provideZoneChangeDetection } from '@angular/core';
+import { NgModule } from "@angular/core";
+import { AppComponent } from "./app.component";
+import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
+import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
+import * as env from '../environments/environment';
+import { BrowserModule } from "@angular/platform-browser";
+import { AppRoutingModule } from "./app-routing.module";
+import { RouterModule } from "@angular/router";
+import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
+import { AdminAssistPortalLoginFeatureModule, LoginOrchestrationStateServiceInterface } from '@hcworkspace/admin-assist-portal/login/feature';
+import { AdminAssistPortalHomeFeatureModule } from "@hcworkspace/admin-assist-portal/home/feature";
+import { ModusAngularComponentsModule } from '@trimble-oss/moduswebcomponents-angular';
+import { TranslocoModule, provideTransloco } from '@jsverse/transloco';
+import { TranslocoLocaleModule, provideTranslocoLocale } from '@jsverse/transloco-locale';
+import { TranslocoHttpLoader, getTranslocoConfig } from './transloco-root.module';
+import {
+  HttpInterceptService,
+  MepAuthenticateEffects,
+  SharedMepAuthenticateDataAccessModule,
+} from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { mepAuthenticateDataAccessConfig } from './module-configs/mep-authenticate-data-access.config';
+import { EffectsModule } from "@ngrx/effects";
+import { StoreModule } from "@ngrx/store";
+import { StoreDevtoolsModule } from '@ngrx/store-devtools';
+import { metaReducers, reducers } from "./+state/app.reducer";
+import { LoginOrchestrationStateService } from "./module-services/login-ochestration-state.service";
+import { CommonModule } from "@angular/common";
+import { LoginOrchestrationEffects } from "./+state/login-orchestration/login-orchestration.effects";
+import { AppEndpointModule } from "./app-endpoint.module";
+import * as loginReducer from './+state/login-orchestration/login-orchestration.reducer';
+import { loginOrchestrationReducer } from "./+state/login-orchestration/login-orchestration.reducer";
 
-export const appConfig: ApplicationConfig = {
+@NgModule({
+  declarations: [AppComponent],
   providers: [
-    provideBrowserGlobalErrorListeners(),
-    provideZoneChangeDetection({ eventCoalescing: true }),
+    {
+      provide: ENVIRONMENT_TYPE,
+      useFactory: () => env.environment.type,
+    },
+    {
+      provide: ENVIRONMENT_REGION,
+      useFactory: () => env.environment.region,
+    },
+    {
+      provide: HTTP_INTERCEPTORS,
+      useClass: HttpInterceptService,
+      multi: true,
+    },
+    provideTransloco({
+      config: getTranslocoConfig(),
+      loader: TranslocoHttpLoader
+    }),
+    provideTranslocoLocale(),
+    { 
+      provide: LoginOrchestrationStateServiceInterface, 
+      useExisting: LoginOrchestrationStateService 
+    },
   ],
-};
+  imports: [
+    AppEndpointModule,
+    BrowserModule,
+    CommonModule,
+    HttpClientModule,
+    AppRoutingModule,
+    RouterModule.forRoot([], {}),
+    StoreModule.forRoot(reducers, {
+      metaReducers,
+      runtimeChecks: {
+        strictStateImmutability: true,
+        strictActionImmutability: true,
+        strictStateSerializability: false,
+        strictActionSerializability: false,
+      },
+    }),
+    StoreModule.forFeature(loginReducer.LOGIN_ORCHESTRATION_FEATURE_KEY, loginOrchestrationReducer),
+    EffectsModule.forRoot([LoginOrchestrationEffects, MepAuthenticateEffects]),
+    !env.environment.production ? StoreDevtoolsModule.instrument({connectInZone: true}) : [],
+    SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
+    TranslocoModule,
+    TranslocoLocaleModule,
+    BrowserAnimationsModule,
+    ModusAngularComponentsModule,
+    AdminAssistPortalLoginFeatureModule,
+    AdminAssistPortalHomeFeatureModule
+  ],
+  bootstrap: [AppComponent],
+})
+export class AppModule {}

@@ -38,6 +38,7 @@ import { DxContextMenuModule, DxListModule, DxPopupModule, DxTooltipModule } fro
 import { ColorPickerModule } from 'ngx-color-picker';
 import { NgxResizeObserverModule } from 'ngx-resize-observer';
 import { SharedEstimatingGraphicalTakeoffFeatureApiService } from './api-services/shared-estimating-graphical-takeoff-feature.api-service';
+import { AddEndpointComponent } from './components/add-endpoint/add-endpoint.component';
 import { AddImageWithoutConnectComponent } from './components/add-image-without-connect/add-image-without-connect.component';
 import { AddImageComponent } from './components/add-image/add-image.component';
 import { CalibrateScalePaneComponent } from './components/calibrate-scale/calibrate-scale.component';
@@ -60,9 +61,11 @@ import { ToolbarButtonsComponent } from './components/toolbar-buttons/toolbar-bu
 import { DetachedGraphicalTakeoffComponent } from './containers/detached-graphical-takeoff/detached-graphical-takeoff.component';
 import { UpperCaseKeyboardShortcutPipe } from './pipes/upperCaseKeyboardShortcutPipe';
 import { featureScopeFactory } from './transloco.scope';
+import { SelectionRectangleButtonsManagerComponent } from './components/selection-rectangle-buttons-manager/selection-rectangle-buttons-manager.component';
 
 @NgModule({
   imports: [
+    AddEndpointComponent,
     CommonModule,
     RouterModule,
     ScrollingModule,
@@ -122,6 +125,7 @@ import { featureScopeFactory } from './transloco.scope';
     DrawingsListPanelComponent,
     HoverPanelComponent,
     SelectionRectangleButtonsComponent,
+    SelectionRectangleButtonsManagerComponent,
     MainGraphicalTakeoffToolbarComponent,
     DrawingsListPanelItemComponent,
     KeyboardShortcutsComponent,
@@ -140,6 +144,7 @@ import { featureScopeFactory } from './transloco.scope';
     CanvasWorkflowToolbarComponent,
     HoverPanelComponent,
     SelectionRectangleButtonsComponent,
+    SelectionRectangleButtonsManagerComponent,
     AddImageComponent,
     MainGraphicalTakeoffToolbarComponent,
     KeyboardShortcutsComponent,
