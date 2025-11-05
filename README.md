@@ -290,29 +290,41 @@ To verify the setup works, in GitHub Copilot Chat try:
 
 If the MCP server is not responding, restart VS Code to ensure the configuration is loaded.
 
-#### Available Review and Fix Commands
+#### Available Review Commands
 
 Once configured, you can use these commands in GitHub Copilot Chat:
 
 | Command | Purpose |
 |---------|---------|
 | `/review pr <id>` | Full PR review with risk assessment |
-| `/fix pr <id>` | Auto-fix review comments on specific PR |
 | `/review` | Review current file or staged changes |
 | `/review performance` | Performance-focused review |
 | `/review security` | Security vulnerability scan |
 | `/review architecture` | Check Nx layering and dependencies |
 | `/review accessibility` | Accessibility compliance check |
 
-**Workflow Example:**
-1. Create a pull request with your changes
-2. Run `/review pr 1234` to get AI-powered code review
-3. Run `/fix pr 1234` to automatically apply fixes for review comments
-4. Validate changes and commit
+**Note:** When you use `/review pr <id>`, the system automatically includes the project (`MP`) and repository (`mepworkspace`) parameters when communicating with the Bitbucket MCP server.
 
-**Note:** Both `/review pr <id>` and `/fix pr <id>` automatically use the project (`MP`) and repository (`mepworkspace`) parameters when communicating with the Bitbucket MCP server. The `/fix pr` command applies fixes following Angular Reviewer best practices from `angular-reviewer.chatmode.md`.
+#### PR Fix Commands
 
-For more information about available commands and workflows, see `.github/copilot-instructions.md` and `.github/chatmodes/angular-reviewer.chatmode.md`.
+The `/fix pr` command helps PR authors automatically apply fixes based on reviewer comments already published on their pull request.
+
+| Command | Purpose |
+|---------|---------|
+| `/fix pr <id>` | Auto-fix reviewer comments already published on the PR |
+
+**Important Notes:**
+- **For PR Authors Only**: This command is intended for PR authors to fix their own PRs, not for reviewers to fix others' PRs
+- **Independent from `/review pr`**: This fixes human reviewer comments that are already on the PR, not AI-generated review output from `/review pr`
+- **Same Configuration**: Uses the same Bitbucket MCP server configuration (`MP`/`mepworkspace`) as review commands
+
+**Typical Workflow:**
+1. Create a pull request
+2. Human reviewers review and leave comments on the PR
+3. PR author runs `/fix pr <id>` to automatically apply fixes
+4. Author validates and commits the changes
+
+For more information about available commands and workflows, see `.github/copilot-instructions.md`.
 
 ## Getting Started
 

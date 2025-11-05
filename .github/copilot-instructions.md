@@ -77,7 +77,7 @@ All review commands utilize the dedicated Angular Reviewer chat mode (`angular-r
 
 #### Pull Request Reviews (Bitbucket)
 
-**IMPORTANT:** All PR operations (review and fix) MUST use the **Bitbucket MCP server** with:
+**IMPORTANT:** All PR reviews MUST be performed via the **Bitbucket MCP server** with the following repository details:
 - **Bitbucket Project:** `MP`
 - **Bitbucket Repository:** `mepworkspace`
 
@@ -106,6 +106,12 @@ Assistant internal steps:
 If a specific file subset is requested (e.g. "review PR 4821 focusing on libs/hcui/*"), filter diffs before scoring (document the scope reduction in Summary).
 
 ##### Fixing PR Review Comments
+
+**Note:** The `/fix pr` command is intended for **PR authors** to fix their own PRs based on reviewer comments
+
+**IMPORTANT:** All PR fixes MUST use the **Bitbucket MCP server** with:
+- **Bitbucket Project:** `MP`
+- **Bitbucket Repository:** `mepworkspace`
 
 When a user requests to fix review comments on a specific PR (e.g. `/fix pr 1234`):
 1. Use `bitbucket-mcp` to fetch the pull request metadata, comments, and activities.
