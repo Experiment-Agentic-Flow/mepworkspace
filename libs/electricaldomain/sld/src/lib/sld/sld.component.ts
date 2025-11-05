@@ -162,7 +162,7 @@ export class SldComponent implements OnInit {
         case 'busbar': return 'ellipse';
         case 'distributionboard': return 'box';
         case 'cable': return 'dot';
-        case 'Load': return 'triangle';
+        case 'load': return 'triangle';
         default: return '';
       }
     }
