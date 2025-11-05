@@ -4,12 +4,12 @@ import { cloneDeep } from 'lodash';
 import { Subject } from 'rxjs';
 
 @Component({
-  selector: 'mep-search-results-master-details-grid',
-  templateUrl: './search-results-master-details-grid.component.html',
-  styleUrl: './search-results-master-details-grid.component.scss',
+  selector: 'mep-search-result-details-grid',
+  templateUrl: './search-result-details-grid.component.html',
+  styleUrl: './search-result-details-grid.component.scss',
   standalone: false,
 })
-export class SearchResultsMasterDetailsGridComponent implements OnInit, OnDestroy {
+export class SearchResultDetailsGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent, { static: true }) masterDetailsGrid: MEPGridComponent;
   assemblyCategory = input<string>();
   details = input<any[]>([]);
