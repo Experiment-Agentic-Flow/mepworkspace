@@ -11,9 +11,9 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 @Component({
   selector: 'mep-designations-drawing-thumbnails-list',
   templateUrl: './designations-drawing-thumbnails-list.component.html',
-  styleUrls: ['./designations-drawing-thumbnails-list.component.scss'],
-  imports: [DxListModule, CommonModule],
+  styleUrls: ['./designations-drawing-thumbnails-list.component.scss'],  
   providers: [],
+  standalone: false
 })
 export class DesignationsDrawingThumbnailsListComponent {
   @Output() selectedDrawingChanged = new EventEmitter<Drawing | null>();
