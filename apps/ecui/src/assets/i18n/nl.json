@@ -933,6 +933,7 @@
     "formulaSelectLabel": "nl - Formula",
     "assemblyFormulaSelectLabel": "nl - Assembly Formula",
     "quantityResult": "nl - Quantity Result",
+    "quantityTakeoffLabel": "nl -Takeoff Quantity",
     "result": "nl - Result",
     "passRemark": "nl - Remark",
     "addButton": "nl - Add",
@@ -978,6 +979,22 @@
     "applyButton": "nl - Apply",
     "selectAllButton": "nl - Select All",
     "clearAllButton": "nl - Clear All"
+  },
+  "updateFromLinkedMeasurements": {
+    "formulaEvaluationErrors": "nl - Encountered formula evaluation errors:",
+    "formulaEvaluationUserErrorMessages": "nl - Encountered formula evaluation user error messages:",
+    "formulaEvaluationUserWarningMessages": "nl - Encountered formula evaluation user warning messages:",
+    "formulaEvaluationException": "nl - Encountered exception while evaluating the formula to compute the pass value:",
+    "formulaEvaluationUnknownError": "nl - Unknown error during formula evaluation",
+    "linkedMeasurementNotFound": "nl - The linked measurement was not found",
+    "formulaRetrievalError": "nl - Failed to retrieve the formula to compute the pass value.",
+    "passUnitNotRecognized": "nl - The pass unit is not recognized",
+    "measurementUnitDoesntMatchPass": "nl - The measurement value could not be retrieved for the expected pass unit type:",
+    "noItemsWithLinkedMeasurements": "nl - None of the selected items have linked measurements.",
+    "exceptionEncounteredWhileRetrievingMeasurements": "nl - Error encountered while retrieving the linked measurements:",
+    "operationSuccessful": "nl - Successfully updated {{successfullyUpdatedPasesCount}} of {{passesWithOutOfSyncMeasurementsCount}} passes for {{estimateItemsWithOutOfSyncMeasurementsCount}} items with out-of-sync measurements.",
+    "confirmLongRunningOperationTitle": "nl - Confirm long running operation",
+    "confirmLongRunningOperationMessage": "nl - This operation will update up to {{selectedItemsSize}} estimate items with linked measurements. This may take a few minutes. Do you want to proceed?"
   },
   "sortingPanel": {
     "chipPanelTitle": "nl - Sorting and Grouping:",
@@ -1894,6 +1911,7 @@
       "estimateItem.EstimateItemExplorer": "nl - Edit Estimate Item...",
       "estimateItem.RepriceEstimateItem": "nl - Reprice Estimate Items from Cost Library...",
       "estimateItem.RepriceCostLibraryItem": "nl - Update Cost Library Items from Estimate...",
+      "estimateItem.UpdateEstimateItemsFromLinkedMeasurements": "nl - Update from Linked Annotations",
       "spreadsheetRowCell.ExpandAllRows": "nl - Expand All Rows",
       "spreadsheetRowCell.CollapseAllRows": "nl - Collapse All Rows",
       "spreadsheetRowCell.CollapseRow": "nl - Collapse Row",

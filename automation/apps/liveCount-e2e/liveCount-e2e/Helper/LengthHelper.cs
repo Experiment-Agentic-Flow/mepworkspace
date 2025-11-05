@@ -86,7 +86,10 @@ namespace liveCount_e2e.Helper
       _graphicalTakeoffAnnotationSidePanelHelper.UpdateLengthStyleAnnotationProperties();
       _waitHelper.PowerNap("medium");
       _graphicalTakeoffAnnotationSidePanelHelper.SetPointStyleAnnotationProperties("GFI");
+      _graphicalTakeoffAnnotationSidePanelPage.ClickStyleHeaderText();
       _graphicalTakeoffAnnotationSidePanelHelper.SetAnnotationDescription("Annotation Description");
+      _waitHelper.PowerNap("large");
+      _graphicalTakeoffAnnotationSidePanelPage.ClickStyleHeaderText();
     }
 
     #endregion Common Length Methods

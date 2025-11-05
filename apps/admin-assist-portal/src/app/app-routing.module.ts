@@ -1,14 +1,47 @@
 import { NgModule } from '@angular/core';
-import { Routes, RouterModule, ExtraOptions } from '@angular/router';
+import { Routes, RouterModule } from '@angular/router';
+import { AdminAssistPortalRoutes } from '../settings/admin-assist-portal-routes';
+import { RedirectComponent } from '@hcworkspace/shared/utilities/routing';
+import { canActivateWithValidAuthentication } from '../guards/with-valid-authentication.guard';
 
-const routes: Routes = [];
-
-const routerOptions: ExtraOptions = {
-};
-
+const routes: Routes = [
+   { 
+    path: '', 
+    redirectTo: AdminAssistPortalRoutes.Login, 
+    pathMatch: 'full' 
+  },
+  { 
+    path: AdminAssistPortalRoutes.Login,
+    loadChildren: () => import('@hcworkspace/admin-assist-portal/login/feature').then(m => m.AdminAssistPortalLoginFeatureModule),
+    data: { hideLayoutElements: true }
+  },
+  { 
+    path: AdminAssistPortalRoutes.Transition,
+    loadChildren: () => import('@hcworkspace/admin-assist-portal/transition/feature').then(m => m.AdminAssistPortalTransitionFeatureModule),
+    data: { hideLayoutElements: true }
+  },
+  { 
+    path: AdminAssistPortalRoutes.Home, 
+    canActivate: [canActivateWithValidAuthentication],
+    loadChildren: () => import('@hcworkspace/admin-assist-portal/home/feature').then(m => m.AdminAssistPortalHomeFeatureModule) 
+  },
+  { 
+    path: AdminAssistPortalRoutes.DistributorBranches, 
+    canActivate: [canActivateWithValidAuthentication],
+    loadChildren: () => import('@hcworkspace/admin-assist-portal/distributor-branches/feature').then(m => m.AdminAssistPortalDistributorBranchesFeatureModule) 
+  },
+  {
+    path: 'externalRedirect',
+    component: RedirectComponent
+  },
+  { 
+    path: '**', 
+    redirectTo: AdminAssistPortalRoutes.Login 
+  }
+];
 
 @NgModule({
-  imports: [RouterModule.forRoot(routes, routerOptions)],
+  imports: [RouterModule.forRoot(routes, {})],
   exports: [RouterModule]
 })
 export class AppRoutingModule { }

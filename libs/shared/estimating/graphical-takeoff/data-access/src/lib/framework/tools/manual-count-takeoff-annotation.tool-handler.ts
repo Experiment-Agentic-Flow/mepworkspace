@@ -12,7 +12,7 @@ import { cloneDeep, last } from 'lodash';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Config from '../config/config';
 import Constants from '../config/constants';
-import DataSerializer from '../core/data-serializer';
+import AnnotationSaveProcessor from '../core/annotation-save-processor';
 import Decoration from '../core/decoration';
 import { ObjectFactory } from '../core/object-factory';
 import Selector from '../core/selector';
@@ -39,7 +39,7 @@ export class ManualCountTakeoffAnnotationToolHandler extends CanvasToolHandler {
   constructor(
     private annotationStylesApi: AnnotationStylesApi,
     private annotationQuantityProcessor: AnnotationQuantityProcessor,
-    private dataSerializer: DataSerializer,
+    private annotationSaveProcessor: AnnotationSaveProcessor,
     private decoration: Decoration,
     private objectFactory: ObjectFactory,
     sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
@@ -149,7 +149,7 @@ export class ManualCountTakeoffAnnotationToolHandler extends CanvasToolHandler {
 
     this.objectsToSave.push(point);
 
-    const serializesObjects = this.dataSerializer.serializeAllObjects(this.objectsToSave);
+    const serializesObjects = this.annotationSaveProcessor.serializeAllObjects(this.objectsToSave);
     this.sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup(serializesObjects);
 
     this.canvas.requestRenderAll();
@@ -303,13 +303,13 @@ export class ManualCountTakeoffAnnotationToolHandler extends CanvasToolHandler {
       this.sharedGraphicalTakeoffFacade.setMultiPageRunInfo(runInfo);
     }
 
-    //command came from canvas, need to tell the outside world to save the data
-    this.dataSerializer.saveObjects([...this.objectsToSave], {
+    const objectsToSave = [...this.objectsToSave];
+    this.utilities.moveObjectsToMainCanvas(objectsToSave);
+    this.annotationSaveProcessor.saveAnnotationObjects(objectsToSave, {
       isNew: !Boolean(tool.addToGroupId),
-      unCount: false,
       notify: true,
       context: null,
-      runEnded: !args.continueRun, // Set runEnded=true only when we're not continuing on another drawing
+      runEnded: !args.continueRun,
       actionType: tool.addToGroupId ? ActionType.addToRun : ActionType.createGroup,
     });
     this.resetToolState();
@@ -362,7 +362,7 @@ export class ManualCountTakeoffAnnotationToolHandler extends CanvasToolHandler {
 
       this.canvas.requestRenderAll();
 
-      const serializesObjects = this.dataSerializer.serializeAllObjects(this.objectsToSave);
+      const serializesObjects = this.annotationSaveProcessor.serializeAllObjects(this.objectsToSave);
       this.sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup(serializesObjects);
     }
   }

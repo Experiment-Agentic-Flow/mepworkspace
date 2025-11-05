@@ -6,4 +6,5 @@ export type FreehandHighlighterAnnotation = CommonAnnotationProps & {
   groupType: AnnotationGroupType.freehandHighlighter;
   type: AnnotationType.path;
   highlighterPath: string;
+  strokeLineCap: string;
 };

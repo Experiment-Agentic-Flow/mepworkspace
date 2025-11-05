@@ -80,7 +80,7 @@ export class SplitWindowDeleteOrchestratorEffects {
         map(([action, _]) => {
           this.broadcastService.publish(
             SplitWindowBroadcastActions.broadcastDeleteTakeoffFailed({
-              annotationGroupIdList: action.deleteErrorInformation.annotationGroupIdList,
+              annotationGroupIdList: action.deleteErrorInformation.annotationGroupIds,
             })
           );
         })

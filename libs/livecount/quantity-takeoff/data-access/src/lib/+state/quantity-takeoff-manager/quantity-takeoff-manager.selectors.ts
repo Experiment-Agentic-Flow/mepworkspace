@@ -41,12 +41,7 @@ export const getIsGridEdited = createSelector(
 
 export const getObjects3DToHighlight = createSelector(
   getQuantityTakeoffManagerState,
-  getSelectedRowItem,
-  (state: QuantityTakeoffManagerState, selectedRow: QuantityTakeoffItem) =>
-    <Objects3DIdentifier>{
-      referenceId: selectedRow?.referenceId || null,
-      modelIndices: state.objects3DToBeHighlighted,
-    }
+  (state: QuantityTakeoffManagerState) => state.objects3DToBeHighlighted
 );
 
 export const getPropertyCellDataToReset = createSelector(
@@ -77,6 +72,10 @@ export const getConnectModelsDataProcessed = createSelector(
 export const getFieldsToProject = createSelector(
   getQuantityTakeoffManagerState,
   (state: QuantityTakeoffManagerState) => state.fieldsToProject
+);
+export const getIsElementResetting = createSelector(
+  getQuantityTakeoffManagerState,
+  (state: QuantityTakeoffManagerState) => state.isElementResetting
 );
 
 export const getIsQuantityTakeoffLoading = createSelector(

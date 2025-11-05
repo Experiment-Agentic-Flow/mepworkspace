@@ -938,6 +938,7 @@
     "formulaSelectLabel": "Formula",
     "assemblyFormulaSelectLabel": "Assembly Formula",
     "quantityResult": "Quantity Result",
+    "quantityTakeoffLabel": "Takeoff Quantity",
     "result": "Result",
     "passRemark": "Remark",
     "addButton": "Add",
@@ -984,6 +985,22 @@
     "applyButton": "Apply",
     "selectAllButton": "Select All",
     "clearAllButton": "Clear All"
+  },
+  "updateFromLinkedMeasurements": {
+    "formulaEvaluationErrors": "Encountered formula evaluation errors:",
+    "formulaEvaluationUserErrorMessages": "Encountered formula evaluation user error messages:",
+    "formulaEvaluationUserWarningMessages": "Encountered formula evaluation user warning messages:",
+    "formulaEvaluationException": "Encountered exception while evaluating the formula to compute the pass value:",
+    "formulaEvaluationUnknownError": "Unknown error during formula evaluation",
+    "linkedMeasurementNotFound": "The linked measurement was not found",
+    "formulaRetrievalError": "Failed to retrieve the formula to compute the pass value.",
+    "passUnitNotRecognized": "The pass unit is not recognized",
+    "measurementUnitDoesntMatchPass": "The measurement value could not be retrieved for the expected pass unit type:",
+    "noItemsWithLinkedMeasurements": "None of the selected items have linked measurements.",
+    "exceptionEncounteredWhileRetrievingMeasurements": "Error encountered while retrieving the linked measurements:",
+    "operationSuccessful": "Successfully updated {{successfullyUpdatedPasesCount}} of {{passesWithOutOfSyncMeasurementsCount}} passes for {{estimateItemsWithOutOfSyncMeasurementsCount}} items with out-of-sync measurements.",
+    "confirmLongRunningOperationTitle": "Confirm long running operation",
+    "confirmLongRunningOperationMessage": "This operation will update up to {{selectedItemsSize}} estimate items with linked measurements. This may take a few minutes. Do you want to proceed?"
   },
   "sortingPanel": {
     "chipPanelTitle": "Sorting and Grouping:",
@@ -1906,6 +1923,7 @@
       "estimateItem.EstimateItemExplorer": "Edit Estimate Item...",
       "estimateItem.RepriceEstimateItem": "Reprice Estimate Items from Cost Library...",
       "estimateItem.RepriceCostLibraryItem": "Update Cost Library Items from Estimate...",
+      "estimateItem.UpdateEstimateItemsFromLinkedMeasurements": "Update from Linked Annotations",
       "spreadsheetRowCell.ExpandAllRows": "Expand All Rows",
       "spreadsheetRowCell.CollapseAllRows": "Collapse All Rows",
       "spreadsheetRowCell.ExpandRow": "Expand Row",

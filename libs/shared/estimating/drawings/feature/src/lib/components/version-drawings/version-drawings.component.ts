@@ -42,19 +42,6 @@ export class VersionDrawingsComponent implements OnInit {
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.sorting.mode = 'single';
 
-    if (this.gridOptions.columns) {
-      const nameColumn = this.gridOptions.columns.find((c) => c.dataField === 'name');
-      if (nameColumn) {
-        nameColumn.calculateCellValue = (rowData: Drawing) => {
-          if (rowData.numberText && rowData.name) {
-            return `${rowData.numberText} - ${rowData.name}`;
-          } else {
-            return rowData.name || '';
-          }
-        };
-      }
-    }
-
     this.gridOptions.keyExpr = 'id';
     this.gridOptions.showColumnLines = false;
     this.gridOptions.selection.mode = 'multiple';

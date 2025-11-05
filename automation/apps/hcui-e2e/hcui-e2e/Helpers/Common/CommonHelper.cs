@@ -112,12 +112,12 @@ namespace hcui_e2e.Helpers.Common
     private string quantityAssembly = "  1  ";
     private DefaultDrawingScales scale = JsonConvert.DeserializeObject<List<DefaultDrawingScales>>(File.ReadAllText(@"TestData/DefaultDrawingScales/DefaultDrawingScales.json"))[2];
     private List<ToastMessage> toastMessageDataList = JsonConvert.DeserializeObject<List<ToastMessage>>(File.ReadAllText(@"TestData/ToastMessage.json"));
-    private PointCoords[] drawingPointCoords = { new(207, 200), new(407, 400) };
+    private PointCoords[] drawingPointCoords = { new(207, 200), new(85, 85) };
     private PointCoords[] drawingPoint3Coords = { new(207, 200), new(407, 400), new(607, 600) };
     private PointCoords[] offsetDrawingPointCoords = { new(807, 200), new(1007, 400) };
     private PointCoords[] offsetDrawingPoint3Coords = { new(807, 200), new(1007, 400), new(1207, 600) };
     private PointCoords[] offsetSinglePointCoordsSelection = { new(1007, 400) };
-    private PointCoords[] singlePointCoordsSelection = { new(407, 400) };
+    private PointCoords[] singlePointCoordsSelection = { new(85, 85) };
     private PointCoords[] drawingPointCoordsForBends = { new(207, 200), new(407, 400), new(950, 600), new(950, 400) };
     private string firstFavoriteListName = favoritesData[0].FavoriteListName + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
     private static List<FavoritesDataModel> favoritesData = JsonConvert.DeserializeObject<List<FavoritesDataModel>>(File.ReadAllText(@"TestData/FavoritesLists/FavoritesLists.json"));
@@ -228,6 +228,12 @@ namespace hcui_e2e.Helpers.Common
       _contentSearchPage.ClickCommitButton();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+    }
+
+    public void CommonStepsAfterTakeoffItemLibraryTradeServiceDynamic(EstimateLineItemData itemDetails)
+    {
+      _itemLibraryHelper.AddCompanyValuesInTopazViewer(itemDetails, "RevertNetPriceAndLabor", index, true, true);
+      _projectHelper.DeleteAllProjects();
     }
 
     public void CommonStepsAfterTakeoffItemLibraryTradeService()

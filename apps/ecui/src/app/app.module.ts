@@ -289,11 +289,7 @@ const env = browserWindow['__environment'] || {};
     },
     provideGraphicalTakeoffSettingsConfig(() => {
       return {
-        feature_companyDetails : computed(() => {
-          const feature = env.environment.licenseFeatures.map((f) => f.coreFeature).indexOf('FEA-MEP-CORE');
-
-          return feature !== -1;
-        }),
+        feature_companyDetails: signal(environment.featureCompanyDetails)
       };
     }),
   ],
