@@ -64,6 +64,7 @@ import {
   FieldUtils,
   UndoRedoStack,
   MultiWindowManager,
+  LinkedAnnotationQuantitiesChangedData,
 } from '@hcworkspace/ecui/utils-common';
 import {
   ConditionCriteria,
@@ -1240,7 +1241,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         const row = this.viewState.getActiveRow();
         this.spreadSheetSelectedItemChanged(row, true);
       } else if (value.event === "graphicalTakeoffAnnotationChanged") {
-        const data = value.data as { id: string, count: ValueAndUnit, length: ValueAndUnit, area: ValueAndUnit};
+        const data = value.data as LinkedAnnotationQuantitiesChangedData;
         const allEstimateItems = this.getAllItemsLinkedToAnnotation(data.id);
         const refreshOnUpdate = this.combinedTotalItemChildrenCheck(allEstimateItems);
         this.takeoffQuantityChange.updateEstimateItemsFromAnnotationChange(allEstimateItems, data.id, data.count, data.length, data.area, refreshOnUpdate, this.spinnerController);

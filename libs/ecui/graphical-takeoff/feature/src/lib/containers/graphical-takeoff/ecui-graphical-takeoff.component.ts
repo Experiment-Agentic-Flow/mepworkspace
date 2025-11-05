@@ -2,7 +2,7 @@ import { Component, inject, OnDestroy, OnInit, ViewChild, signal, WritableSignal
 import { EstimateItemModel } from '@hcworkspace/ecui/shared/estimates/model';
 import { UnitRepository, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { BaseModalData, BsSimpleModalComponent, TitleBarService, UserAppSettingManager } from '@hcworkspace/ecui/ui-common';
-import { FieldPath, MultiWindowManager, RepositoryByKey } from '@hcworkspace/ecui/utils-common';
+import { FieldPath, LinkedAnnotationQuantitiesChangedData, MultiWindowManager, RepositoryByKey } from '@hcworkspace/ecui/utils-common';
 import { ValueAndUnit } from '@hcworkspace/ecui/utils-common-model';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
@@ -86,12 +86,7 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   linkedAnnotationQuantitiesChanged(annotationGroup: AnnotationGroup) {
     const qtys = this.stateService.getAnnotationGroupQuantities(annotationGroup);
-    const data = {} as { id: string, count: ValueAndUnit, length: ValueAndUnit,  area: ValueAndUnit };
-    
-    data.id = annotationGroup.id;
-    data.count = qtys.count;
-    data.length = qtys.length;
-    data.area = qtys.area;
+    const data: LinkedAnnotationQuantitiesChangedData = {id: annotationGroup.id, count: qtys.count, length: qtys.length,  area: qtys.area };
 
     this.multiWindowManager.sendMessageToParent('graphicalTakeoffAnnotationChanged', data);
   }
@@ -125,7 +120,7 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.stateService.currentAnnotation$.pipe(takeUntil(this.unsubscribe)).subscribe((annotationGroup) => {
       if (annotationGroup) {
         const existingAnnotationGroup = this.annotationGroups.find((ag) => ag.id === annotationGroup.id);      
-        if (this.autoUpdateEnabled && existingAnnotationGroup && existingAnnotationGroup.estimateLineItemId) {
+        if (this.autoUpdateEnabled && existingAnnotationGroup?.estimateLineItemId) {
           this.linkedAnnotationQuantitiesChanged(annotationGroup);
         }
       }
