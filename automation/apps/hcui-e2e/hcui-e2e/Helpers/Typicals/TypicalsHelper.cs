@@ -142,6 +142,7 @@ namespace hcui_e2e.Helpers.Typicals
         DeleteItemsFromTypicalItemsGridByIndex(listOfItemIndex);
       }
       _typicalsPage.ClickSaveTypicalButton();
+      _spinners.WaitForTinyBlueSpinnerToBeVisible();
       _spinners.WaitForTinyBlueSpinnerToBeInvisible();
       _toastPage.WaitForToastSuccessToBeVisible();
       _toastPage.WaitForToastSuccessToBeInvisible();
