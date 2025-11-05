@@ -109,21 +109,23 @@ If a specific file subset is requested (e.g. "review PR 4821 focusing on libs/hc
 
 When a user requests to fix review comments on a specific PR (e.g. `/fix pr 1234`):
 1. Use `bitbucket-mcp` to fetch the pull request metadata, comments, and activities.
-2. Group comments by file path and categorize by issue type (architecture, security, testing, performance, etc.).
-3. For each actionable comment:
+2. Extract the source branch name from the PR metadata.
+3. Checkout the PR's source branch using `run_in_terminal`: `git checkout <source-branch>`.
+4. Group comments by file path and categorize by issue type (architecture, security, testing, performance, etc.).
+5. For each actionable comment:
    - Read the affected file(s) using `read_file` tool
    - Analyze the context and suggested fix
    - **Apply fixes following Angular Reviewer principles** from `angular-reviewer.chatmode.md`
    - Apply changes using `replace_string_in_file` or `insert_edit_into_file`
    - Validate with `get_errors` tool
-4. Provide summary of changes made and any items requiring manual intervention.
-5. Suggest a commit message following conventional commits format that references the PR.
+6. Provide summary of changes made and any items requiring manual intervention.
+7. Suggest a commit message following conventional commits format that references the PR.
 
 **Important:** Always fetch the latest PR state. If comments conflict or are unclear, ask for clarification before making changes.
 
 ##### Minimal Example Interaction
 User: `/fix pr 4821`
-Assistant: Fetches PR 4821 → groups comments → applies fixes following Angular Reviewer standards → validates → provides summary.
+Assistant: Fetches PR 4821 metadata → extracts source branch → checks out branch → groups comments → applies fixes following Angular Reviewer standards → validates → provides summary.
 
 
 ## Using These Configurations
