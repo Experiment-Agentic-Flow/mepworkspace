@@ -305,7 +305,26 @@ Once configured, you can use these commands in GitHub Copilot Chat:
 
 **Note:** When you use `/review pr <id>`, the system automatically includes the project (`MP`) and repository (`mepworkspace`) parameters when communicating with the Bitbucket MCP server.
 
-For more information about available review commands and workflows, see `.github/copilot-instructions.md` and `.github/chatmodes/angular-reviewer.chatmode.md`.
+#### PR Fix Commands
+
+The `/fix pr` command helps PR authors automatically apply fixes based on reviewer comments already published on their pull request.
+
+| Command | Purpose |
+|---------|---------|
+| `/fix pr <id>` | Auto-fix reviewer comments already published on the PR |
+
+**Important Notes:**
+- **For PR Authors Only**: This command is intended for PR authors to fix their own PRs, not for reviewers to fix others' PRs
+- **Independent from `/review pr`**: This fixes human reviewer comments that are already on the PR, not AI-generated review output from `/review pr`
+- **Same Configuration**: Uses the same Bitbucket MCP server configuration (`MP`/`mepworkspace`) as review commands
+
+**Typical Workflow:**
+1. Create a pull request
+2. Human reviewers review and leave comments on the PR
+3. PR author runs `/fix pr <id>` to automatically apply fixes
+4. Author validates and commits the changes
+
+For more information about available commands and workflows, see `.github/copilot-instructions.md`.
 
 ## Getting Started
 
