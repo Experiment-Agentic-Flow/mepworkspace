@@ -1,6 +1,7 @@
 import { AfterViewInit, Component, OnInit } from '@angular/core';
 import { StateService } from '../application-services/state.service';
 import { DistributorsSummary } from '@hcworkspace/admin-assist-portal/app';
+import { PieColor } from '../models/pie-color.enum';
 
 @Component({
   selector: 'mep-home',
@@ -34,10 +35,12 @@ export class HomeComponent implements OnInit, AfterViewInit {
 
   ngAfterViewInit() {
     this.browserData = [
-      { label: 'Chrome', value: 60, color: '#4CAF50' },
-      { label: 'Firefox', value: 20, color: '#2196F3' },
-      { label: 'Edge', value: 10, color: '#FFC107' },
-      { label: 'Safari', value: 10, color: '#9C27B0' }
+      { label: 'Requested', value: 5000, color: PieColor.Orange },
+      { label: 'Submitted to Distributor', value: 5000, color: PieColor.Blue },
+      { label: 'Authorized for Approval', value: 5000, color: PieColor.GreenLight },
+      { label: 'Approved', value: 75000, color: PieColor.GreenDark },
+      { label: 'Rejected', value: 5000, color: PieColor.Red },
+      { label: 'Expired', value: 5000, color: PieColor.Grey },
     ];
   }
 
@@ -46,6 +49,10 @@ export class HomeComponent implements OnInit, AfterViewInit {
   }
 
   onGoToSourcingClick() {
+    
+  }
+
+  onSuggestClick() {
     
   }
 }

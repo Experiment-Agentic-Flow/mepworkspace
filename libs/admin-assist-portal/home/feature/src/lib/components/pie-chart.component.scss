@@ -1,16 +1,23 @@
 .chart-wrapper {
   display: flex;
   align-items: center;
-  gap: 100px;
+  gap: 50px;
 }
 
 .legend {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 20px;
 }
 
-.legend-item {
+.legend-row {
+  display: grid;
+  grid-template-columns: 1fr 35px 35px;
+  align-items: center;
+  gap: 40px;
+}
+
+.legend-label {
   display: flex;
   align-items: center;
   gap: 10px;

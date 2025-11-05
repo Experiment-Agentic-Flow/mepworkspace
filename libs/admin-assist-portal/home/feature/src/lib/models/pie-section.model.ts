@@ -1,6 +1,8 @@
+import { PieColor } from "./pie-color.enum";
+
 export interface PieSection {
   label: string;
   value: number;
-  color: string;
+  color: PieColor;
   percentage: number;
 }

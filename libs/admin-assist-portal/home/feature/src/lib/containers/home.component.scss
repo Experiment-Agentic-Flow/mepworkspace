@@ -34,7 +34,6 @@
 .pie-container {
   display: flex;
   flex-direction: column;
-  gap: 10px;
   flex: 2;
 }
 
@@ -44,6 +43,13 @@
   gap: 35px;
   padding-top: 45px;
   padding-left: 15px;
+}
+
+.new-feature-container {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  max-width: 30%;
 }
 
 .percentage-container {
