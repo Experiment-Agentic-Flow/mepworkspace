@@ -1,9 +1,8 @@
 import { Component, inject, OnDestroy, OnInit, ViewChild, signal, WritableSignal } from '@angular/core';
-import { EstimateItemModel } from '@hcworkspace/ecui/shared/estimates/model';
+import { EstimateItemModel, LinkedAnnotationQuantitiesChangedData } from '@hcworkspace/ecui/shared/estimates/model';
 import { UnitRepository, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { BaseModalData, BsSimpleModalComponent, TitleBarService, UserAppSettingManager } from '@hcworkspace/ecui/ui-common';
-import { FieldPath, LinkedAnnotationQuantitiesChangedData, MultiWindowManager, RepositoryByKey } from '@hcworkspace/ecui/utils-common';
-import { ValueAndUnit } from '@hcworkspace/ecui/utils-common-model';
+import { FieldPath, MultiWindowManager, RepositoryByKey } from '@hcworkspace/ecui/utils-common';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
