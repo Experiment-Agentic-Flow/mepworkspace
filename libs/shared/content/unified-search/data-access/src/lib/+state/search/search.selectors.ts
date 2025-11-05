@@ -21,4 +21,4 @@ export const getTotalResultsCount = createSelector(searchState, (state) => state
 
 export const getSelectedSearchResults = createSelector(searchState, (state) => state.selectedSearchResultsKeys ?? []);
 
-export const getResultDetails = createSelector(searchState, (state) => state.resultDetailsList);
+export const getResultDetails = createSelector(searchState, (state) => state.resultDetails);
