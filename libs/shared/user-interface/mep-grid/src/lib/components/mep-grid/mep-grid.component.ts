@@ -111,6 +111,20 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
     this.isGridEmpty = toSignal(this.isDataGridEmpty$);
   }
 
+  private composeEventHandlers() {
+    // Editing Start
+    const consumerOnEditingStart = this.gridOptions.onEditingStart;
+    this.gridOptions.onEditingStart = (e: DxDataGridTypes.EditingStartEvent) => {
+      // Call consumer handler first
+      consumerOnEditingStart?.call(this, e);
+
+      // Proceed if not cancelled
+      if (!e.cancel) {
+        this.mepGridRowEditingService.onEditingStart(e);
+      }
+    };
+  }
+
   onSaved(e) {
     this.mepGridRowEditingService.onSaved(e);
   }
@@ -168,11 +182,13 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
       isRowValid: this.mepGridRowEditingService.isRowValid,
       isRowDirty: this.mepGridRowEditingService.isRowDirty,
       isRowEditing: this.mepGridRowEditingService.isRowEditing,
-      focusLastEditedCell: this.focusLastEditedCell.bind(this),
+      focusLastEditedCell: () => this.mepGridRowEditingService.focusLastEditedCell(this.dxGrid),
       deactivateReordering: () => {
         this.isRowOrderingActive.set(false);
       },
     });
+
+    this.composeEventHandlers()
 
     if (!this.gridOptions?.columns) throw new Error('invalid grid configuration. columns options missing');
 
@@ -274,7 +290,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   // HON-25923 - Move disableCellEditor to editing options and compose functionality using the grid row editing service
   onEditorPreparing(event: EditorPreparingEvent) {
     this.mepGridRowEditingService.onEditorPreparing(event);
-    if (event.parentType === 'dataRow') {
+    if (event.parentType === 'dataRow' && event.dataField) {
       if (this.gridOptions.disableCellEditor) {
         const disabled = this.gridOptions.disableCellEditor(event.dataField, event.row.rowIndex, event.row.data);
         if (disabled) {
@@ -453,9 +469,11 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
     const columnPickerId = 'columnPicker';
     if (gridToolbarItems.some((item) => item.id === columnPickerId)) return;
 
+    const pickerLocation = this.gridOptions.toolbarOptions.columnPickerLocation || 'left';
+    const location = pickerLocation === 'left' ? 'before' : 'after';
     gridToolbarItems.unshift({
       ...defaultCustomButtonToolbarItem,
-      location: 'before',
+      location: location,
       id: columnPickerId,
       imageSrc: 'assets/shared/images/column-picker.svg',
       tooltipText: this.translocoService.translate('mepGrid.toolbar.showHideColumns'),
@@ -685,20 +703,12 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
     }
   }
 
-  private focusLastEditedCell() {
-    const columnIndex = this.dxGrid.focusedColumnIndex;
-    const rowIndex = this.dxGrid.focusedRowIndex;
-    this.dxGrid.instance.editCell(rowIndex, columnIndex);
-    const lastFocusedCell = this.dxGrid.instance.getCellElement(rowIndex, columnIndex);
-    this.dxGrid.instance.focus(lastFocusedCell);
-  }
-
   private setupGridSelectedItemsCountLabel(gridToolbarItems: any[]) {
     if (gridToolbarItems.some((item) => item.id === this.SELECTED_ITEMS_COUNT_ID)) {
       return;
     }
 
-    gridToolbarItems.unshift({
+    gridToolbarItems.push({
       ...defaultCustomHtmlToolbarItem,
       location: 'before',
       id: this.SELECTED_ITEMS_COUNT_ID,

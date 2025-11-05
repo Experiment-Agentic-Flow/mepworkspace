@@ -49,6 +49,7 @@ interface IEnvironmentFeatures {
   useLicenseV4: LicenseV4Using;
   organizeDrawings: boolean;
   isProjectAddressVisible: boolean;
+  supportAssistant: boolean;
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it

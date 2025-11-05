@@ -74,7 +74,7 @@ export const setSelectedLineItem = createAction(
 
 export const updateLineItemsQuantities = createAction(
   '[EstimateTakeoff] Update Line Items Quantities',
-  props<{ estimateLineItemsDataBatch: { itemId: string; count: number; length: number }[] }>()
+  props<{ quantityUpdates: { itemId: string; count: number; length: number }[] }>()
 );
 
 export const updateLineItemsQuantitiesSuccess = createAction(
@@ -143,7 +143,7 @@ export const updateEstimateLineItemsWbs = createAction(
 );
 
 export const updateEstimateLineItemsWbsSuccess = createAction(
-  '[EstimateTakeoff] Update Estimate Line Items Wbs Success'
+  '[EstimateTakeoff] Update Estimate Line Items Wbs Success', props<{ lineIds: string[] }>()
 );
 
 export const resetIsUpdatedWbsSuccessfully = createAction('[EstimateTakeoff] Reset Is Updated Wbs Successfully');

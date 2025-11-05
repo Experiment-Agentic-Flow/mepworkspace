@@ -7,8 +7,8 @@ import { fabric } from 'fabric';
 import ActiveCanvas from '../+state/active-canvas';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Constants from '../config/constants';
+import AnnotationSaveProcessor from '../core/annotation-save-processor';
 import Calculate from '../core/calculate';
-import DataSerializer from '../core/data-serializer';
 import { LocalizationUtilities } from '../core/localization-utilities';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
@@ -29,15 +29,15 @@ export class PolygonWorkspaceAnnotationToolHandler extends WorkspaceAnnotationTo
   private runStarted = false;
 
   constructor(
+    annotationSaveProcessor: AnnotationSaveProcessor,
+    private cursorEventsProcessor: CursorEventsProcessor,
     private localizationUtilities: LocalizationUtilities,
     private objectFactory: ObjectFactory,
     private workspaceUtil: WorkspaceUtil,
-    private dataSerializer: DataSerializer,
-    private cursorEventsProcessor: CursorEventsProcessor,
     sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     utilities: Utilities
   ) {
-    super(utilities, sharedGraphicalTakeoffFacade);
+    super(annotationSaveProcessor, utilities, sharedGraphicalTakeoffFacade);
   }
 
   isActive(): boolean {
@@ -207,7 +207,7 @@ export class PolygonWorkspaceAnnotationToolHandler extends WorkspaceAnnotationTo
     return {
       groupId: '',
       groupType: AnnotationGroupType.polygonWorkspace,
-      fontSize: 20,
+      fontSize: '20',
       fontFamily: 'Helvetica',
       fontWeight: 'normal',
       detailScaleMultiplier: undefined, // TODO: can a workspace be in another workspace? how would it work?
@@ -233,7 +233,7 @@ export class PolygonWorkspaceAnnotationToolHandler extends WorkspaceAnnotationTo
       this.resetRun();
     }
 
-    const serializedObjects = this.dataSerializer.serializeAllObjects(this.objectsToRemove);
+    const serializedObjects = this.annotationSaveProcessor.serializeAllObjects(this.objectsToRemove);
     this.sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup(serializedObjects);
   }
 

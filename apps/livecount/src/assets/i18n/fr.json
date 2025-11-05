@@ -109,7 +109,8 @@
       "home": "Maison",
       "help": "Aide",
       "profile": "Profil",
-      "mcaaTokenExpired": "Le jeton MCAA a expiré. Cliquez"
+      "mcaaTokenExpired": "Le jeton MCAA a expiré. Cliquez",
+       "trimbleAssistant":"Trimble Assistant"
     },
     "companySettings": "Paramètres de la société",
     "inviteOthersToThisProject": "Invitez les autres à ce projet",

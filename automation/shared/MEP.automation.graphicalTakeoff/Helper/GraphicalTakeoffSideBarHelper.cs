@@ -14,6 +14,7 @@ namespace MEP.automation.graphicalTakeoff.Helper
     private DrawingsPage _drawingsPage;
     private Spinners _spinner;
     private WaitHelper _waitHelper;
+    private By _byActualSizeButton = By.CssSelector("#canvasNavigationToolbar button[data-test-id='canvasToolZoomActualSize']");
 
     #endregion Private Variables
 
@@ -47,7 +48,7 @@ namespace MEP.automation.graphicalTakeoff.Helper
       {
         _waitHelper.WaitUntilUrlContains("quantity-takeoff");
       }
-      _waitHelper.PowerNap("xlarge");
+      _waitHelper.WaitUntilElementIsVisible(_byActualSizeButton);
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
     }
   }

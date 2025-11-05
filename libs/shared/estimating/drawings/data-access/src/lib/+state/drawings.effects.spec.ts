@@ -2,7 +2,7 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { DrawingsConfigService, DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
+import { DrawingsConfigService } from '@hcworkspace/shared/estimating/drawings/api';
 import {
   DocumentToConvert,
   Drawing,
@@ -16,8 +16,8 @@ import {
 } from '@hcworkspace/shared/estimating/drawings/model';
 import { SHARED_ESTIMATING_DRAWINGS_CONFIG } from '@hcworkspace/shared/estimating/drawings/tokens';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { EffectsModule } from '@ngrx/effects';
 import { provideMockActions } from '@ngrx/effects/testing';
@@ -115,6 +115,7 @@ describe('DrawingsEffects', () => {
   let config: any;
   let drawingsConfigService: DrawingsConfigService;
   let annotationsApi: AnnotationsApi;
+  let mepToastService: MepToastService;
 
   beforeEach(() => {
     drawingsFacade = MockService(DrawingsFacade, {
@@ -142,7 +143,9 @@ describe('DrawingsEffects', () => {
     };
 
     drawingsService = MockService(DrawingsService);
-    const toastService = MockService(ToastService);
+
+    mepToastService = MockService(MepToastService);
+    spyOnAllFunctions(mepToastService);
 
     trimbleConversionService = MockService(TrimbleConversionService);
     spyOnAllFunctions(trimbleConversionService);
@@ -207,7 +210,7 @@ describe('DrawingsEffects', () => {
         DrawingsEffects,
         { provide: DrawingsService, useValue: drawingsService },
         { provide: DrawingsFacade, useValue: drawingsFacade },
-        { provide: ToastService, useValue: toastService },
+        { provide: MepToastService, useValue: mepToastService },
         { provide: TrimbleConversionService, useValue: trimbleConversionService },
         { provide: TrimbleConversionPageReviewer, useValue: trimbleConversionPageReviewer },
         { provide: NotificationsDotnetCoreService, useValue: notificationsDotnetCoreService },
@@ -457,9 +460,6 @@ describe('DrawingsEffects', () => {
       const drawingsServiceStub = TestBed.inject(DrawingsService);
       drawingsServiceStub.getDrawingsForEstimate = () => throwError('error loading drawings');
 
-      const toastServiceStub = TestBed.inject(ToastService);
-      const toastSpy = jest.spyOn(toastServiceStub, 'error').mockImplementation();
-
       const translocoService = TestBed.inject(TranslocoService);
       const translocoSpy = jest.spyOn(translocoService, 'translate').mockImplementation();
 
@@ -468,7 +468,7 @@ describe('DrawingsEffects', () => {
 
       expect(result.type).toEqual('[Drawings] Drawings Load Error');
       expect((result as DrawingsLoadError).error).toEqual('error loading drawings');
-      expect(toastSpy).toHaveBeenCalled();
+      expect(mepToastService.error).toHaveBeenCalled();
       expect(translocoSpy).toHaveBeenCalledTimes(1);
     });
   });
@@ -854,16 +854,13 @@ describe('DrawingsEffects', () => {
       const drawingsServiceStub = TestBed.inject(DrawingsService);
       jest.spyOn(drawingsServiceStub, 'deleteDrawing').mockReturnValue(throwError('error'));
 
-      const toastServiceStub = TestBed.inject(ToastService);
-      const toastServiceSpy = jest.spyOn(toastServiceStub, 'error');
-
       const translocoService = TestBed.inject(TranslocoService);
       const translocoSpy = jest.spyOn(translocoService, 'translate').mockImplementation();
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
 
       expect(subject.deleteDrawing$).toSatisfyOnFlush(() => {
-        expect(toastServiceSpy).toHaveBeenCalled();
+        expect(mepToastService.error).toHaveBeenCalled();
         expect(translocoSpy).toHaveBeenCalledTimes(1);
       });
     });
@@ -920,16 +917,13 @@ describe('DrawingsEffects', () => {
       const drawingsServiceStub = TestBed.inject(DrawingsService);
       jest.spyOn(drawingsServiceStub, 'deleteDrawings').mockReturnValue(throwError('error'));
 
-      const toastServiceStub = TestBed.inject(ToastService);
-      const toastServiceSpy = jest.spyOn(toastServiceStub, 'error');
-
       const translocoService = TestBed.inject(TranslocoService);
       const translocoSpy = jest.spyOn(translocoService, 'translate').mockImplementation();
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
       await firstValueFrom(subject.deleteDrawings$);
 
-      expect(toastServiceSpy).toHaveBeenCalled();
+      expect(mepToastService.error).toHaveBeenCalled();
       expect(translocoSpy).toHaveBeenCalledTimes(1);
     });
   });
@@ -1018,16 +1012,13 @@ describe('DrawingsEffects', () => {
 
       jest.spyOn(drawingsService, 'updateDrawingNameAndNumber').mockReturnValue(cold('#|', 'error'));
 
-      const toastServiceStub = TestBed.inject(ToastService);
-      const toastServiceSpy = jest.spyOn(toastServiceStub, 'error');
-
       const translocoService = TestBed.inject(TranslocoService);
       const translocoSpy = jest.spyOn(translocoService, 'translate').mockImplementation();
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
 
       expect(subject.editDrawingNameAndNumber$).toSatisfyOnFlush(() => {
-        expect(toastServiceSpy).toHaveBeenCalled();
+        expect(mepToastService.error).toHaveBeenCalled();
         expect(translocoSpy).toHaveBeenCalledTimes(1);
       });
     });
@@ -1083,16 +1074,13 @@ describe('DrawingsEffects', () => {
       const drawingsServiceStub = TestBed.inject(DrawingsService);
       jest.spyOn(drawingsServiceStub, 'updateDrawingVersionText').mockReturnValue(cold('#|', 'error'));
 
-      const toastServiceStub = TestBed.inject(ToastService);
-      const toastServiceSpy = jest.spyOn(toastServiceStub, 'error');
-
       const translocoService = TestBed.inject(TranslocoService);
       const translocoSpy = jest.spyOn(translocoService, 'translate').mockImplementation();
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
 
       expect(subject.editDrawingVersionText$).toSatisfyOnFlush(() => {
-        expect(toastServiceSpy).toHaveBeenCalled();
+        expect(mepToastService.error).toHaveBeenCalled();
         expect(translocoSpy).toHaveBeenCalledTimes(1);
       });
     });
@@ -1118,9 +1106,6 @@ describe('DrawingsEffects', () => {
       const drawingsServiceStub = TestBed.inject(DrawingsService);
       jest.spyOn(drawingsServiceStub, 'updateDrawingOrder').mockReturnValue(throwError(() => new Error('😥')));
 
-      const toastServiceStub = TestBed.inject(ToastService);
-      const toastSpy = jest.spyOn(toastServiceStub, 'error').mockImplementation();
-
       const translocoService = TestBed.inject(TranslocoService);
       const translocoSpy = jest.spyOn(translocoService, 'translate').mockImplementation();
 
@@ -1130,7 +1115,7 @@ describe('DrawingsEffects', () => {
       expect(result.type).toEqual('[Drawings] Edit Drawing Order Error');
       expect((result as EditDrawingOrderError).id).toEqual('drawing-a');
       expect((result as EditDrawingOrderError).oldValue).toEqual(1);
-      expect(toastSpy).toHaveBeenCalled();
+      expect(mepToastService.error).toHaveBeenCalled();
       expect(translocoSpy).toHaveBeenCalledTimes(1);
     });
   });
@@ -1180,9 +1165,6 @@ describe('DrawingsEffects', () => {
       const drawingsServiceStub = TestBed.inject(DrawingsService);
       jest.spyOn(drawingsServiceStub, 'updateDrawingFullScale').mockReturnValue(throwError(() => new Error('😥')));
 
-      const toastServiceStub = TestBed.inject(ToastService);
-      const toastSpy = jest.spyOn(toastServiceStub, 'error').mockImplementation();
-
       const translocoService = TestBed.inject(TranslocoService);
       const translocoSpy = jest.spyOn(translocoService, 'translate').mockImplementation();
 
@@ -1192,7 +1174,7 @@ describe('DrawingsEffects', () => {
       expect(result.type).toEqual('[Drawings] Edit Drawing Scale Error');
       expect((result as EditDrawingScaleError).drawingId).toEqual('drawing-a');
       expect((result as EditDrawingScaleError).oldScaleId).toEqual('1');
-      expect(toastSpy).toHaveBeenCalled();
+      expect(mepToastService.error).toHaveBeenCalled();
       expect(translocoSpy).toHaveBeenCalledTimes(1);
     });
 
@@ -1208,16 +1190,13 @@ describe('DrawingsEffects', () => {
       const drawingsServiceStub = TestBed.inject(DrawingsService);
       jest.spyOn(drawingsServiceStub, 'updateDrawingFullScale').mockReturnValue(throwError(() => new Error('😥')));
 
-      const toastServiceStub = TestBed.inject(ToastService);
-      const toastSpy = jest.spyOn(toastServiceStub, 'error').mockImplementation();
-
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
       const result = await firstValueFrom(subject.editDrawingScale$);
 
       expect(result.type).toEqual('[Drawings] Edit Drawing Scale Error');
       expect((result as EditDrawingScaleError).drawingId).toEqual('drawing-a');
       expect((result as EditDrawingScaleError).oldScaleId).toEqual('1');
-      expect(toastSpy).toHaveBeenCalledWith('drawings.editDrawingScalenew scale');
+      expect(mepToastService.error).toHaveBeenCalledWith('drawings.editDrawingScalenew scale');
     });
   });
 
@@ -1243,9 +1222,6 @@ describe('DrawingsEffects', () => {
         .spyOn(drawingsServiceStub, 'updateDrawingAIScaleDetectionStatus')
         .mockReturnValue(throwError(() => new Error('😥')));
 
-      const toastServiceStub = TestBed.inject(ToastService);
-      const toastSpy = jest.spyOn(toastServiceStub, 'error').mockImplementation();
-
       const translocoService = TestBed.inject(TranslocoService);
       const translocoSpy = jest.spyOn(translocoService, 'translate').mockImplementation();
 
@@ -1253,7 +1229,7 @@ describe('DrawingsEffects', () => {
       const result = await firstValueFrom(subject.updateDrawingAIScaleDetectionStatus$);
 
       expect(result.type).toEqual('[Drawings] Set Scale Detection Verified Error');
-      expect(toastSpy).toHaveBeenCalled();
+      expect(mepToastService.error).toHaveBeenCalled();
       expect(translocoSpy).toHaveBeenCalledTimes(1);
     });
   });
@@ -1306,9 +1282,6 @@ describe('DrawingsEffects', () => {
       const drawingsServiceStub = TestBed.inject(DrawingsService);
       jest.spyOn(drawingsServiceStub, 'updateDrawingRotation').mockReturnValue(throwError(() => new Error('😥')));
 
-      const toastServiceStub = TestBed.inject(ToastService);
-      const toastSpy = jest.spyOn(toastServiceStub, 'error').mockImplementation();
-
       const translocoService = TestBed.inject(TranslocoService);
       const translocoSpy = jest.spyOn(translocoService, 'translate').mockImplementation();
 
@@ -1318,7 +1291,7 @@ describe('DrawingsEffects', () => {
       expect(result.type).toEqual('[Drawings] Revert Drawing Scale Rotation');
       expect((result as EditDrawingRotationError).drawingId).toEqual('drawing-a');
       expect((result as EditDrawingRotationError).oldRotation).toEqual(1);
-      expect(toastSpy).toHaveBeenCalled();
+      expect(mepToastService.error).toHaveBeenCalled();
       expect(translocoSpy).toHaveBeenCalledTimes(1);
     });
   });
@@ -1355,9 +1328,6 @@ describe('DrawingsEffects', () => {
       const drawingsServiceStub = TestBed.inject(DrawingsService);
       jest.spyOn(drawingsServiceStub, 'updateDrawingMatrix').mockReturnValue(throwError(() => new Error('😥')));
 
-      const toastServiceStub = TestBed.inject(ToastService);
-      const toastSpy = jest.spyOn(toastServiceStub, 'error').mockImplementation();
-
       const translocoService = TestBed.inject(TranslocoService);
       const translocoSpy = jest.spyOn(translocoService, 'translate').mockImplementation();
 
@@ -1366,7 +1336,7 @@ describe('DrawingsEffects', () => {
 
       expect(result.type).toEqual('[Drawings] Edit Drawing Matrix Error');
       expect((result as EditDrawingMatrixError).error).toEqual(new Error('😥'));
-      expect(toastSpy).toHaveBeenCalled();
+      expect(mepToastService.error).toHaveBeenCalled();
       expect(translocoSpy).toHaveBeenCalledTimes(1);
     });
   });
@@ -1462,16 +1432,13 @@ describe('DrawingsEffects', () => {
       const drawingsServiceStub = TestBed.inject(DrawingsService);
       jest.spyOn(drawingsServiceStub, 'updateDrawingStatus').mockReturnValue(throwError(() => new Error('😥')));
 
-      const toastServiceStub = TestBed.inject(ToastService);
-      const toastServiceSpy = jest.spyOn(toastServiceStub, 'error');
-
       const translocoService = TestBed.inject(TranslocoService);
       const translocoSpy = jest.spyOn(translocoService, 'translate').mockImplementation();
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
       await firstValueFrom(subject.editDrawingStatus$);
 
-      expect(toastServiceSpy).toHaveBeenCalled();
+      expect(mepToastService.error).toHaveBeenCalled();
       expect(translocoSpy).toHaveBeenCalledTimes(1);
     });
   });
@@ -1546,6 +1513,26 @@ describe('DrawingsEffects', () => {
           a: restoreDrawingSuccess({ drawingId: 'drawing-id' }),
         })
       );
+    });
+
+    it('should dispatch restoreDrawingSuccess on success and display warning message', () => {
+      jest.spyOn(drawingsService, 'restoreDrawing').mockImplementation(() => {
+        return of(true);
+      });
+
+      const warningMessage = 'Warning message';
+      actions$ = hot('-a-|', { a: restoreDrawing({ drawingId: 'drawing-id', warningMessage }) });
+
+      const drawingsEffects = TestBed.inject(DrawingsEffects);
+      expect(drawingsEffects.restoreDrawing$).toBeObservable(
+        hot('-a-|', {
+          a: restoreDrawingSuccess({ drawingId: 'drawing-id' }),
+        })
+      );
+
+      expect(drawingsEffects.restoreDrawing$).toSatisfyOnFlush(() => {
+        expect(mepToastService.warning).toHaveBeenCalledWith(warningMessage);
+      });
     });
 
     it('should dispatch restoreDrawingError on error', () => {
@@ -1811,15 +1798,13 @@ describe('DrawingsEffects', () => {
 
       const drawingsServiceStub = TestBed.inject(DrawingsService);
       jest.spyOn(drawingsServiceStub, 'deleteDrawingOverlay').mockReturnValue(of({}));
-      const toastServiceStub = TestBed.inject(ToastService);
-      jest.spyOn(toastServiceStub, 'success');
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
       const result = await firstValueFrom(subject.deleteDrawingOverlay$);
 
       expect(result.type).toEqual('[Drawings] Delete Drawing Overlay Success');
       expect((result as DeleteDrawingOverlaySuccess).drawingOverlayId).toEqual('drawing-overlay-id');
-      expect(toastServiceStub.success).toHaveBeenCalledWith('drawings.deleteDrawingOverlaySuccess');
+      expect(mepToastService.success).toHaveBeenCalledWith('drawings.deleteDrawingOverlaySuccess');
       expect(drawingsServiceStub.deleteDrawingOverlay).toHaveBeenCalledWith('drawing-overlay-id');
     });
 
@@ -1828,15 +1813,13 @@ describe('DrawingsEffects', () => {
 
       const drawingsServiceStub = TestBed.inject(DrawingsService);
       jest.spyOn(drawingsServiceStub, 'deleteDrawingOverlay').mockReturnValue(throwError('error'));
-      const toastServiceStub = TestBed.inject(ToastService);
-      jest.spyOn(toastServiceStub, 'error');
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
       const result = await firstValueFrom(subject.deleteDrawingOverlay$);
 
       expect(result.type).toEqual('[Drawings] Delete Drawing Overlay Error');
       expect((result as DeleteDrawingOverlayError).error).toEqual('error');
-      expect(toastServiceStub.error).toHaveBeenCalledWith('drawings.deleteDrawingOverlayError');
+      expect(mepToastService.error).toHaveBeenCalledWith('drawings.deleteDrawingOverlayError');
       expect(drawingsServiceStub.deleteDrawingOverlay).toHaveBeenCalledWith('drawing-overlay-id');
     });
   });

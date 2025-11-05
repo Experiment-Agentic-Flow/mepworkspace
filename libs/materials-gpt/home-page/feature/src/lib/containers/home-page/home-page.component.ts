@@ -1,0 +1,101 @@
+import { Component, ElementRef, ViewChild } from '@angular/core';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import {
+  ChatUiVariants,
+  ContentVariants,
+  listenToChatUi,
+  ChatUiConfiguration,
+} from '@trimble-agentic-external-npm-local/agentic-platform-sdk-iframe-typescript';
+import { Subject, takeUntil } from 'rxjs';
+import { environment } from '../../../../../../../../apps/materials-gpt/src/environments/environment';
+
+@Component({
+  selector: 'mep-home-page',
+  templateUrl: './home-page.component.html',
+  styleUrls: ['./home-page.component.scss'],
+  standalone: false,
+})
+export class HomePageComponent {
+  @ViewChild('chatIframe') chatIframe!: ElementRef<HTMLIFrameElement>;
+  iframeUrl!: SafeResourceUrl;
+  private unsubscribe$ = new Subject<void>();
+  private unsubscribeChatUi: () => void = () => {};
+  private accessToken: string = '';
+  private documentType: string;
+
+  private defaultAgentId = environment.agentChatFeatures.chatAgentId;
+  private rawUrl = environment.agentChatFeatures.agenticIframeUrl;
+
+  loading = true;
+
+  constructor(
+    private sanitizer: DomSanitizer,
+    private mepAuthenticateFacade: MepAuthenticateFacade
+  ) {}
+
+  ngOnInit() {
+    this.mepAuthenticateFacade.sessionToken$.pipe(takeUntil(this.unsubscribe$)).subscribe((sessionToken) => {
+      this.accessToken = sessionToken.accessToken;
+    });
+    this.iframeUrl = this.sanitizer.bypassSecurityTrustResourceUrl(this.rawUrl);
+  }
+
+  provideConfig(): ChatUiConfiguration {
+    this.loading = false;
+    return {
+      defaultAgentId: this.defaultAgentId,
+      initialContentVariant: ContentVariants.Chat,
+      theme: 'light',
+      variant: ChatUiVariants.Minimal,
+      environment: environment.agentChatFeatures.chatEnv,
+      hideModelSelection: true,
+      translations: {
+        en: {
+          chat: {
+            input: {
+              placeholder: 'Select Invoices, POs, Quotes, or Catalog to get more accurate results.',
+            },
+          },
+        },
+      },
+    };
+  }
+
+  provideToken(): string {
+    return this.accessToken;
+  }
+
+  async ngAfterViewInit() {
+    if (this.chatIframe?.nativeElement) {
+      this.unsubscribeChatUi = listenToChatUi(
+        this.chatIframe.nativeElement,
+        this.rawUrl,
+        this.provideConfig.bind(this),
+        this.provideToken.bind(this),
+        {},
+        this.provideContext.bind(this)
+      );
+    }
+  }
+
+  provideContext(): Promise<{ context: { description: string; value: string }[] }> {
+    return Promise.resolve({
+      context: [
+        {
+          description: 'documentType',
+          value: this.documentType,
+        },
+      ],
+    });
+  }
+
+  setContext(documentType: string | undefined): void {
+    this.documentType = documentType;
+  }
+
+  ngOnDestroy() {
+    this.unsubscribeChatUi();
+    this.unsubscribe$.next();
+  }
+}

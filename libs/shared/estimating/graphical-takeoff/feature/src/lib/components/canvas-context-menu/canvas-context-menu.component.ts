@@ -97,6 +97,7 @@ export class CanvasContextMenuComponent {
       this.addItem_split(contextInfo);
       this.addItem_merge(contextInfo);
       this.addItem_ConnectToEndpoint(contextInfo);
+      this.addItem_setAsEndpoint(contextInfo);
     });
     this.addItemsSection(() => {
       this.addItem_copy(contextInfo);
@@ -211,6 +212,8 @@ export class CanvasContextMenuComponent {
     }
 
     const endPoints = this.sharedGraphicalTakeoffFacade.endPoints();
+    const selectedObjectIds = contextInfo.objects.map((x) => 'id' in x && x.id).filter((id) => Boolean(id));
+    const notSelectedEndPoints = endPoints.filter((ep) => !selectedObjectIds.includes(ep.annotationId));
 
     const connectToEndpointItem: ContextMenuItem = {
       id: 'connectToEndpoint',
@@ -218,7 +221,7 @@ export class CanvasContextMenuComponent {
       callback: () => {},
     };
 
-    if (endPoints.length > 0) {
+    if (notSelectedEndPoints.length > 0) {
       const endpointsItems: ContextMenuItem[] = [
         {
           id: 'endpointsSubHeader',
@@ -229,7 +232,7 @@ export class CanvasContextMenuComponent {
       ];
 
       endpointsItems.push(
-        ...endPoints.map((endPoint) => ({
+        ...notSelectedEndPoints.map((endPoint) => ({
           id: `connectToEndpoint-${endPoint.annotationId}`,
           text: endPoint.name,
         }))
@@ -253,6 +256,18 @@ export class CanvasContextMenuComponent {
     } else {
       connectToEndpointItem.disabled = true;
       this.items.push(connectToEndpointItem);
+    }
+  }
+
+  private addItem_setAsEndpoint(contextInfo: ContextInfo) {
+    if (this.contextProcessor.canSetAsEndpoint(contextInfo)) {
+      this.items.push({
+        id: 'setAsEndpointMenuItem',
+        text: this.translocoService.translate('sharedGraphicalTakeoffFeature.contextMenu.setAsEndpoint'),
+        callback: () => {
+          this.sharedGraphicalTakeoffFacade.setShowAddEndpointPopup(true);
+        },
+      });
     }
   }
 
@@ -464,7 +479,9 @@ export class CanvasContextMenuComponent {
         id: 'annotationWorkspaceUnlock',
         text: this.translocoService.translate(`${featureScopeName}.contextMenu.unlock`),
         callback: () => {
-          this.canvasManager.updateLockAndSaveGroups(groups, false);
+          this.annotationsApi.scheduleAnnotationGroupUpdate(selectedObject.groupId, (group) => {
+            group.annotations.forEach((annotation) => (annotation.locked = false));
+          });
         },
       });
     } else {
@@ -472,7 +489,9 @@ export class CanvasContextMenuComponent {
         id: 'annotationWorkspaceLock',
         text: this.translocoService.translate(`${featureScopeName}.contextMenu.lock`),
         callback: () => {
-          this.canvasManager.updateLockAndSaveGroups(groups, true);
+          this.annotationsApi.scheduleAnnotationGroupUpdate(selectedObject.groupId, (group) => {
+            group.annotations.forEach((annotation) => (annotation.locked = true));
+          });
         },
       });
     }

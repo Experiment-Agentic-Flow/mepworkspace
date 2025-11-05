@@ -1,0 +1,140 @@
+<div class="grid-container" [class.hidden]="!totalResultCount">
+  <p *ngIf="totalResultCount" class="files-count">
+    {{ totalResultCount }}
+    <ng-container [ngPlural]="totalResultCount.toString()">
+      <ng-template ngPluralCase="=1">file</ng-template>
+      <ng-template ngPluralCase="other">files</ng-template>
+    </ng-container>
+  </p>
+  <div id="grid" class="grid-table">
+    <dx-data-grid
+      #dataGrid
+      id="product-grid-container"
+      [dataSource]="dataSource"
+      [height]="'75vh'"
+      [showBorders]="false"
+      [remoteOperations]="{ paging: true }"
+      [columnAutoWidth]="true"
+      [paging]="{ pageSize: 15 }"
+      [scrolling]="{ useNative: false }"
+    >
+      >
+      <dxo-pager [showPageSizeSelector]="false" [showInfo]="false" [allowedPageSizes]="[15]"></dxo-pager>
+      <dxi-column
+        [allowEditing]="false"
+        [allowSorting]="false"
+        dataField="fileName"
+        caption="File Name"
+        alignment="left"
+        [minWidth]="300"
+        [maxWidth]="700"
+      >
+      </dxi-column>
+      <dxi-column
+        [allowEditing]="false"
+        [allowSorting]="false"
+        dataField="uploadedAt"
+        caption="Date Uploaded"
+        dataType="date"
+        cellTemplate="uploadedAt"
+        alignment="left"
+        [minWidth]="200"
+        [maxWidth]="400"
+      >
+        <div *dxTemplate="let mkc of 'uploadedAt'">
+          <div class="request-date-data-row">
+            <span>{{ mkc.data.uploadedAt | date: 'MM/dd/yyyy' }}</span>
+          </div>
+        </div>
+      </dxi-column>
+      <dxi-column
+        [allowEditing]="false"
+        [allowSorting]="false"
+        dataField="status"
+        caption="Status"
+        cellTemplate="status"
+        alignment="left"
+        [minWidth]="300"
+        [maxWidth]="600"
+      >
+        <div *dxTemplate="let mkc of 'status'">
+          <div class="status-data-row">
+            <img id="status-{{ mkc.data.id }}" [src]="mkc.data.status | uploadStatusIcon" alt="Status Image" />
+            <span [ngClass]="mkc.data.status | uploadStatusClass">{{ mkc.data.status }}</span>
+          </div>
+          <dx-tooltip
+            target="#status-{{ mkc.data.id }}"
+            showEvent="mouseenter"
+            hideEvent="mouseleave"
+            [position]="{
+              my: 'center',
+              at: 'bottom',
+              offset: '0 10',
+            }"
+            [hideOnOutsideClick]="false"
+          >
+            <div *dxTemplate="let data = data of 'content'">
+              {{ mkc.data.status | uploadStatusTooltip: mkc.data.statusDetail }}
+            </div>
+          </dx-tooltip>
+        </div>
+      </dxi-column>
+      <dxi-column
+        [allowEditing]="false"
+        [allowSorting]="false"
+        dataField="documentType"
+        caption="Document Type"
+        cellTemplate="documentType"
+        alignment="left"
+        [minWidth]="300"
+        [maxWidth]="600"
+      >
+        <div *dxTemplate="let mkc of 'documentType'">
+          <div class="document-type-data-row">
+            <span> <img [src]="mkc.data.documentType | documentTypeIcon" alt="Document Type Image" /></span>
+          </div>
+        </div>
+      </dxi-column>
+      <dxi-column
+        [allowEditing]="false"
+        [allowSorting]="false"
+        dataField="action"
+        cellTemplate="action"
+        caption=""
+        alignment="center"
+        [width]="100"
+      >
+        <div *dxTemplate="let mkc of 'action'">
+          <ng-container *ngIf="mkc.data.status === uploadStatus.Completed || mkc.data.status === uploadStatus.Failed">
+            <ng-container [ngTemplateOutlet]="deleteTpl" [ngTemplateOutletContext]="{ mkc }"></ng-container>
+          </ng-container>
+        </div>
+        <!-- Reusable templates -->
+        <ng-template #deleteTpl let-mkc="mkc">
+          <img
+            id="delete-file-icon-{{ mkc.data.id }}"
+            class="delete-img"
+            src="/assets/images/icons/trash-icon.svg"
+            alt="Delete File"
+            (click)="delete(mkc)"
+          />
+          <dx-tooltip
+            target="#delete-file-icon-{{ mkc.data.id }}"
+            showEvent="mouseenter"
+            hideEvent="mouseleave"
+            [position]="{ my: 'center', at: 'bottom', offset: '0 10' }"
+            [hideOnOutsideClick]="false"
+          >
+            <div *dxTemplate="let data = data of 'content'">Delete</div>
+          </dx-tooltip>
+        </ng-template>
+      </dxi-column>
+    </dx-data-grid>
+  </div>
+  <mep-confirmation-popup
+    [visible]="showConfirmationPopup"
+    [fileName]="deleteFileName"
+    (closePopup)="closeConfirmationPopup()"
+    (proceed)="deleteFile()"
+  ></mep-confirmation-popup>
+</div>

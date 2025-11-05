@@ -1,5 +1,13 @@
 @use 'trimbleThemes/theme.scss' as *;
 
+::ng-deep .mep-add-endpoint-popup {
+  .dx-toolbar-item-content {
+    font-size: $font-size-14;
+    font-weight: $font-weight-semi-bold;
+    color: $col_trimble_brand_neutral_gray;
+  }
+}
+
 #endpoint-name {
   border: 1px solid $col_neutral_gray_6;
   border-radius: 4px;

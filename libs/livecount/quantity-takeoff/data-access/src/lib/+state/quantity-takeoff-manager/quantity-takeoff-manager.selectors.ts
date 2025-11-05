@@ -41,12 +41,7 @@ export const getIsGridEdited = createSelector(
 
 export const getObjects3DToHighlight = createSelector(
   getQuantityTakeoffManagerState,
-  getSelectedRowItem,
-  (state: QuantityTakeoffManagerState, selectedRow: QuantityTakeoffItem) =>
-    <Objects3DIdentifier>{
-      referenceId: selectedRow?.referenceId || null,
-      modelIndices: state.objects3DToBeHighlighted,
-    }
+  (state: QuantityTakeoffManagerState) => state.objects3DToBeHighlighted
 );
 
 export const getPropertyCellDataToReset = createSelector(
@@ -69,11 +64,6 @@ export const select3DView = createSelector(
   (state: QuantityTakeoffManagerState) => state.show3DView
 );
 
-export const getConnectModelsDataDownloaded = createSelector(
-  getQuantityTakeoffManagerState,
-  (state: QuantityTakeoffManagerState) => state.connectModelsDataDownloaded
-);
-
 export const getConnectModelsDataProcessed = createSelector(
   getQuantityTakeoffManagerState,
   (state: QuantityTakeoffManagerState) => state.connectModelsDataProcessed
@@ -83,8 +73,12 @@ export const getFieldsToProject = createSelector(
   getQuantityTakeoffManagerState,
   (state: QuantityTakeoffManagerState) => state.fieldsToProject
 );
-
-export const getIsModelDataLoading = createSelector(
+export const getIsElementResetting = createSelector(
   getQuantityTakeoffManagerState,
-  (state: QuantityTakeoffManagerState) => !state.connectModelsDataProcessed || !state.connectModelsDataDownloaded
+  (state: QuantityTakeoffManagerState) => state.isElementResetting
+);
+
+export const getIsQuantityTakeoffLoading = createSelector(
+  getQuantityTakeoffManagerState,
+  (state: QuantityTakeoffManagerState) => state.isQuantityTakeoffLoading
 );

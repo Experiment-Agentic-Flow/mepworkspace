@@ -2,14 +2,9 @@ import { TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule, TranslocoService } from '@jsverse/transloco';
 import { TakeoffItemGridColumnDefinition } from './takeoff-item-grid-column-definition';
 import { TakeoffItemGridConfig, ValidEditOperations } from './takeoff-item-grid-config';
-import {
-  OriginType,
-  OriginTypeTranslated,
-  PsetDefinition,
-  QuantityTakeoffItemType,
-} from '@hcworkspace/livecount/quantity-takeoff/model';
+import { OriginTypeTranslated, PsetDefinition } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { StateService } from '../../../application-services/state.service';
-import { of, Subject, throwError } from 'rxjs';
+import { of, Subject } from 'rxjs';
 import { MockService } from 'ng-mocks';
 import { QUANTITY_TAKEOFF_BASE_URI } from '@hcworkspace/livecount/quantity-takeoff/tokens';
 import {
@@ -17,7 +12,6 @@ import {
   QuantityTakeoffOPFSService,
   ConnectFileItem,
   loadTakeoffManager,
-  takeoffManagerLoadedSuccess,
   QuantityTakeoffManagerFacade,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { invisibleUnicodeText } from '../../../constants/constants';
@@ -39,7 +33,7 @@ describe('TakeoffItemGridConfig', () => {
   const quantityTakeoffServiceStub = MockService(QuantityTakeoffService, {
     getItemTypes: () => <any>{},
     updateTakeoffItem: jest.fn(() => of(true)),
-  }); 
+  });
 
   const quantityTakeoffOPFSServiceStub = MockService(QuantityTakeoffOPFSService, {
     loadEstimateItems: jest.fn(),
@@ -49,12 +43,13 @@ describe('TakeoffItemGridConfig', () => {
   });
 
   const quantityTakeoffManagerFacadeStub = MockService(QuantityTakeoffManagerFacade, {
-  getPropertyCellDataToReset$: of(null),
-  show3DView$: new Subject<boolean>(),
-  deleteQuantityTakeoffItem: jest.fn(),
-  getFieldsToProject$: of([]),
-  isPropertyChangesetRemoved$: new Subject<{ fieldname: string; data: ConnectFileItem } | null>(),
-});
+    getPropertyCellDataToReset$: of(undefined),
+    show3DView$: new Subject<boolean>(),
+    deleteQuantityTakeoffItem: jest.fn(),
+    getFieldsToProject$: of([]),
+    isPropertyChangesetRemoved$: new Subject<{ fieldname: string; data: ConnectFileItem } | null>(),
+    selectedRowItem$: new Subject<ConnectFileItem>(),
+  });
 
   const storeMock = {
     dispatch: jest.fn(),
@@ -66,7 +61,7 @@ describe('TakeoffItemGridConfig', () => {
       translation: 'Manual',
     },
     {
-      key: '3D Model',
+      key: 'Model3D',
       translation: '3D Model',
     },
   ];
@@ -275,6 +270,91 @@ describe('TakeoffItemGridConfig', () => {
       expect(result).toEqual('Document 1');
     });
 
+    it('should return drawing name(s) if jobModelId is undefined and quantity field has annotation', () => {
+      let cellData = {
+        column: {
+          dataField: 'jobModelId',
+          name: 'itemType',
+        },
+        data: {
+          quantity: {
+            annotationId: 'annotation-123',
+            drawingId: 'drawing-123',
+          },
+        },
+      };
+
+      stateServiceStub.getAllDocumentNames = () => {
+        return [{ id: 'drawing-123', name: 'Drawing 1' }];
+      };
+
+      const result = gridConfigFactory.getCustomCellDisplayValue(cellData);
+      expect(result).toEqual('Drawing 1');
+    });
+
+    it('should return multiple drawing name(s) if jobModelId is undefined and quantity field(s) has annotation and different drawing(s)', () => {
+      let cellData = {
+        column: {
+          dataField: 'jobModelId',
+          name: 'itemType',
+        },
+        data: {
+          quantity: {
+            annotationId: 'annotation-123',
+            drawingId: 'drawing-123',
+          },
+          quantity2: {
+            annotationId: 'annotation-456',
+            drawingId: 'drawing-456',
+          },
+        },
+      };
+
+      stateServiceStub.getAllDocumentNames = () => {
+        return [
+          { id: 'drawing-123', name: 'Drawing 1' },
+          { id: 'drawing-456', name: 'Drawing 2' },
+        ];
+      };
+
+      const result = gridConfigFactory.getCustomCellDisplayValue(cellData);
+      expect(result).toEqual('Drawing 1, Drawing 2');
+    });
+
+    it('should return unique drawing name(s) if jobModelId is undefined and quantity field(s) has annotation and same drawing(s)', () => {
+      let cellData = {
+        column: {
+          dataField: 'jobModelId',
+          name: 'itemType',
+        },
+        data: {
+          quantity: {
+            annotationId: 'annotation-123',
+            drawingId: 'drawing-123',
+          },
+          quantity2: {
+            annotationId: 'annotation-456',
+            drawingId: 'drawing-123',
+          },
+          quantity3: {
+            value: 10,
+          },
+          itemDescription: 'Some description',
+          itemType: null,
+        },
+      };
+
+      stateServiceStub.getAllDocumentNames = () => {
+        return [
+          { id: 'drawing-123', name: 'Drawing 1' },
+          { id: 'drawing-456', name: 'Drawing 2' },
+        ];
+      };
+
+      const result = gridConfigFactory.getCustomCellDisplayValue(cellData);
+      expect(result).toEqual('Drawing 1');
+    });
+
     it('should return the cell value if the column is not Item Type and Document Name', () => {
       let cellData = {
         column: {
@@ -425,31 +505,30 @@ describe('TakeoffItemGridConfig', () => {
       // Test case 1: When 3D view is visible
       config.is3DViewerVisible = true;
       const cell1 = { column: { name: 'anyColumn' } };
-      expect(config.shouldDisplayAnnotationLinkIcon(cell1)).toBeFalsy();
+      expect(config.getQuantityCellPropertyType(cell1)).toBeUndefined();
 
       // Test case 2: When column is count column
       config.is3DViewerVisible = false;
       const countCell = { column: { name: mockColumnDefinition.count.name } };
-      expect(config.shouldDisplayAnnotationLinkIcon(countCell)).toBeTruthy();
+      expect(config.getQuantityCellPropertyType(countCell)).toBe(PropertyType.Number);
 
-      // Test case 3: When property type is in [0, 1]
-      findPropertyInfoByColumnNameSpy.mockReturnValueOnce({ propertyType: 0 });
+      // Test case 3: For property columns, return the actual property type
+      findPropertyInfoByColumnNameSpy.mockReturnValueOnce({ propertyType: PropertyType.LengthMeasure });
       const propertyCell1 = { column: { name: 'Property1,Product' } };
-      expect(config.shouldDisplayAnnotationLinkIcon(propertyCell1)).toBeTruthy();
+      expect(config.getQuantityCellPropertyType(propertyCell1)).toBe(PropertyType.LengthMeasure);
 
-      findPropertyInfoByColumnNameSpy.mockReturnValueOnce({ propertyType: 1 });
+      findPropertyInfoByColumnNameSpy.mockReturnValueOnce({ propertyType: PropertyType.AreaMeasure });
       const propertyCell2 = { column: { name: 'Property2,Product' } };
-      expect(config.shouldDisplayAnnotationLinkIcon(propertyCell2)).toBeTruthy();
+      expect(config.getQuantityCellPropertyType(propertyCell2)).toBe(PropertyType.AreaMeasure);
 
-      // Test case 4: When property type is not in [0, 1]
-      findPropertyInfoByColumnNameSpy.mockReturnValueOnce({ propertyType: 2 });
+      findPropertyInfoByColumnNameSpy.mockReturnValueOnce({ propertyType: PropertyType.VolumeMeasure });
       const propertyCell3 = { column: { name: 'Property3,Product' } };
-      expect(config.shouldDisplayAnnotationLinkIcon(propertyCell3)).toBeFalsy();
+      expect(config.getQuantityCellPropertyType(propertyCell3)).toBe(PropertyType.VolumeMeasure);
 
-      // Test case 5: When property info is undefined
+      // Test case 4: When property info is undefined
       findPropertyInfoByColumnNameSpy.mockReturnValueOnce(undefined);
       const propertyCell4 = { column: { name: 'UnknownProperty' } };
-      expect(config.shouldDisplayAnnotationLinkIcon(propertyCell4)).toBeFalsy();
+      expect(config.getQuantityCellPropertyType(propertyCell4)).toBeUndefined();
     });
   });
 
@@ -717,60 +796,64 @@ describe('TakeoffItemGridConfig', () => {
   });
 
   describe('findPropertyInfoByColumnName', () => {
-  let config: TakeoffItemGridConfig;
-  
-  beforeEach(() => {
-    config = TestBed.inject(TakeoffItemGridConfig);
-    config.selectedEstimateMeasurementSystem = MeasurementSystem.UsScale;
-    const mockModelsInfos = [
-      {
-        id: 'model1',
-        activeProperties: [
-          { propertyName: 'Length', pSetName: 'Dims', propertyType: PropertyType.LengthMeasure },
-          { propertyName: 'Area', pSetName: 'Dims', propertyType: PropertyType.AreaMeasure },
-          { propertyName: 'Volume', pSetName: 'Dims', propertyType: PropertyType.VolumeMeasure },
-          { propertyName: 'Unknown', pSetName: 'Dims', propertyType: 9999 },
-        ],
-      } as Model3D,
-      {
-        id: 'model2',
-        activeProperties: [
-          { propertyName: 'Length', pSetName: 'Dims', propertyType: PropertyType.DoubleValue },
-          { propertyName: 'Area', pSetName: 'Dims', propertyType: PropertyType.MassMeasure },
-          { propertyName: 'CustomProp', pSetName: 'CustomSet', propertyType: PropertyType.StringValue },
-        ],
-      } as Model3D,
-    ];
-    config['modelsList'] = mockModelsInfos;
-  });
+    let config: TakeoffItemGridConfig;
 
-  it('resolves property from specified model when suffix is provided', () => {
-    // Model-specific lookups should return properties from the correct model
-    expect((config as any).findPropertyInfoByColumnName('Length,Dims_model1').propertyType)
-      .toBe(PropertyType.LengthMeasure);
-    expect((config as any).findPropertyInfoByColumnName('Length,Dims_model2').propertyType)
-      .toBe(PropertyType.DoubleValue);
-    expect((config as any).findPropertyInfoByColumnName('Area,Dims_model1').propertyType)
-      .toBe(PropertyType.AreaMeasure);
-    expect((config as any).findPropertyInfoByColumnName('Area,Dims_model2').propertyType)
-      .toBe(PropertyType.MassMeasure);
-  });
+    beforeEach(() => {
+      config = TestBed.inject(TakeoffItemGridConfig);
+      config.selectedEstimateMeasurementSystem = MeasurementSystem.UsScale;
+      const mockModelsInfos = [
+        {
+          id: 'model1',
+          activeProperties: [
+            { propertyName: 'Length', pSetName: 'Dims', propertyType: PropertyType.LengthMeasure },
+            { propertyName: 'Area', pSetName: 'Dims', propertyType: PropertyType.AreaMeasure },
+            { propertyName: 'Volume', pSetName: 'Dims', propertyType: PropertyType.VolumeMeasure },
+            { propertyName: 'Unknown', pSetName: 'Dims', propertyType: 9999 },
+          ],
+        } as Model3D,
+        {
+          id: 'model2',
+          activeProperties: [
+            { propertyName: 'Length', pSetName: 'Dims', propertyType: PropertyType.DoubleValue },
+            { propertyName: 'Area', pSetName: 'Dims', propertyType: PropertyType.MassMeasure },
+            { propertyName: 'CustomProp', pSetName: 'CustomSet', propertyType: PropertyType.StringValue },
+          ],
+        } as Model3D,
+      ];
+      config['modelsList'] = mockModelsInfos;
+    });
 
-  it('returns undefined for various invalid cases', () => {
-    // Case 1: When no suffix is provided
-    expect((config as any).findPropertyInfoByColumnName('Length,Dims')).toBeUndefined();
-    
-    // Case 2: When property doesn't exist in any model
-    expect((config as any).findPropertyInfoByColumnName('NonExistent,NoSuchSet')).toBeUndefined();
-    
-    // Case 3: When model ID in suffix doesn't exist
-    expect((config as any).findPropertyInfoByColumnName('Length,Dims_nonexistentmodel')).toBeUndefined();
+    it('resolves property from specified model when suffix is provided', () => {
+      // Model-specific lookups should return properties from the correct model
+      expect((config as any).findPropertyInfoByColumnName('Length,Dims_model1').propertyType).toBe(
+        PropertyType.LengthMeasure
+      );
+      expect((config as any).findPropertyInfoByColumnName('Length,Dims_model2').propertyType).toBe(
+        PropertyType.DoubleValue
+      );
+      expect((config as any).findPropertyInfoByColumnName('Area,Dims_model1').propertyType).toBe(
+        PropertyType.AreaMeasure
+      );
+      expect((config as any).findPropertyInfoByColumnName('Area,Dims_model2').propertyType).toBe(
+        PropertyType.MassMeasure
+      );
+    });
 
-    // Case 4: When modelsList is empty
-    config['modelsList'] = [];
-    expect((config as any).findPropertyInfoByColumnName('Length,Dims_model1')).toBeUndefined();
+    it('returns undefined for various invalid cases', () => {
+      // Case 1: When no suffix is provided
+      expect((config as any).findPropertyInfoByColumnName('Length,Dims')).toBeUndefined();
+
+      // Case 2: When property doesn't exist in any model
+      expect((config as any).findPropertyInfoByColumnName('NonExistent,NoSuchSet')).toBeUndefined();
+
+      // Case 3: When model ID in suffix doesn't exist
+      expect((config as any).findPropertyInfoByColumnName('Length,Dims_nonexistentmodel')).toBeUndefined();
+
+      // Case 4: When modelsList is empty
+      config['modelsList'] = [];
+      expect((config as any).findPropertyInfoByColumnName('Length,Dims_model1')).toBeUndefined();
+    });
   });
-});
 
   describe('updateActivePropertiesInModelsList', () => {
     let config: TakeoffItemGridConfig;

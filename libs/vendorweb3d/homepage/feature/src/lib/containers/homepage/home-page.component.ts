@@ -12,11 +12,6 @@ import { Manufacturer } from '@hcworkspace/vendorweb3d/manufacturers/model';
 import { Vendorweb3dHomePageFacade } from '@hcworkspace/vendorweb3d/homepage/data-access';
 import { Category } from '@hcworkspace/vendorweb3d/homepage/model';
 import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/feature';
-import { 
-  Filters, 
-  FiltersState
-} from '@hcworkspace/vendorweb3d/search/model';
-import { SearchSuggestionService } from '@hcworkspace/vendorweb3d/search/data-access';
 
 @Component({
   selector: 'mep-homepage',
@@ -54,7 +49,6 @@ export class HomePageComponent implements OnInit, OnDestroy {
     private manufacturersFacade: Vendorweb3dManufacturersFacade,
     private homePageFacade: Vendorweb3dHomePageFacade,
     private popupControlService: PopupControlService,
-    private searchSuggestionService: SearchSuggestionService,
   ) {}
 
   ngOnInit() {
@@ -106,25 +100,8 @@ export class HomePageComponent implements OnInit, OnDestroy {
     this.searchFacade.loadProductSuggestions(searchQuery.trim());
   }
 
-  handleSuggestions(event: { suggestion: string, filters: Filters, filtersState: FiltersState }) {
-    this.searchSuggestionService.handleSuggestionSelected(
-      event.suggestion,
-      event.filters,
-      event.filtersState,
-      (state) => this.searchFacade.setFiltersState(state),
-      (key, value) => {
-        this.router.navigate(['/search'], {
-          queryParams: { searchKey: this.getSuggestionPrefix(event.suggestion), [key]: value, mode: SearchViewModes.Filter },
-          queryParamsHandling: 'merge'
-        });
-      },
-      (query) => this.startSearchProcess(query),
-    );
-  }
-
-  private getSuggestionPrefix(suggestion: string): string {
-    const idx = suggestion.indexOf('(');
-    return idx > -1 ? suggestion.slice(0, idx).trim() : suggestion;
+  handleSuggestions(event: { suggestion: string }): void {
+    this.startSearchProcess(event.suggestion);
   }
 
   ngOnDestroy(): void {
