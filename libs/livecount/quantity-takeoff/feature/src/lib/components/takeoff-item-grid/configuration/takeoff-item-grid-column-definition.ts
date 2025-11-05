@@ -50,7 +50,7 @@ export class TakeoffItemGridColumnDefinition {
         message: this.translocoService.translate('quantityTakeoffFeature.validations.itemDescription.isRequired'),
       },
     ],
-    calculateCellValue: (rowData) => {
+    calculateDisplayValue: (rowData) => {
       return (rowData.itemDescription as string)?.replace(
         invisibleUnicodeText,
         this.translocoService.translate(`quantityTakeoffFeature.itemDescription.unassigned`)
@@ -77,7 +77,7 @@ export class TakeoffItemGridColumnDefinition {
       templateName: 'itemTypeLookupTemplate',
       component: ItemTypeCellTemplateComponent,
     },
-    calculateCellValue: (rowData) => {
+    calculateDisplayValue: (rowData) => {
       if (!rowData.itemType || typeof rowData.itemType !== 'string') return '';
 
       return this.translocoService.translate(`${featureScopeName}.itemTypes.${rowData.itemType}`);
@@ -99,7 +99,7 @@ export class TakeoffItemGridColumnDefinition {
       templateName: 'customCellTemplate',
       component: CustomCellTemplateComponent,
     },
-    calculateCellValue: (rowData) => {
+    calculateDisplayValue: (rowData) => {
       if (rowData.origin === OriginType.manual) {
         return this.translocoService.translate(`quantityTakeoffFeature.origin.manual`);
       } else if (rowData.origin === OriginType.model3D) {
@@ -123,7 +123,7 @@ export class TakeoffItemGridColumnDefinition {
       templateName: 'customCellTemplate',
       component: CustomCellTemplateComponent,
     },
-    calculateCellValue: (rowData) => this.getDocumentName(rowData),
+    calculateDisplayValue: (rowData) => this.getDocumentName(rowData),
   });
 
   count = createColumnOptions({
@@ -162,10 +162,11 @@ export class TakeoffItemGridColumnDefinition {
         templateName: 'cellValidationTemplate',
         component: CellValidationComponent,
       },
-      calculateCellValue: (rowData) => {
+      calculateDisplayValue: (rowData) => {
         if (rowData[columnName]?.value && rowData[columnName].value === this.varies) {
           return this.translocoService.translate(`quantityTakeoffFeature.varies`);
         }
+        return rowData[columnName]?.value;
       },
     });
   }

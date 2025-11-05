@@ -7,6 +7,7 @@ import { MockService } from 'ng-mocks';
 import { InvisibleUnicode, invisibleUnicodeText } from '../../../constants/constants';
 import { ValidationCallbackData } from 'devextreme/common';
 import { CellValidationComponent } from '../templates/cell-validation/cell-validation.component';
+import { OriginType } from '@hcworkspace/livecount/quantity-takeoff/model';
 
 describe('TakeoffItemGridColumnDefinition', () => {
   let stateService: StateService;
@@ -248,4 +249,309 @@ describe('TakeoffItemGridColumnDefinition', () => {
       });
     });
   });
+
+  describe('documentName calculateDisplayValue', () => {
+    it('should return the document name when jobModelId is present', () => {
+      const definitions = TestBed.inject(TakeoffItemGridColumnDefinition);
+      const rowData = {
+        jobModelId: '1-1',
+      };
+
+      stateService.getAllDocumentNames = () => {
+        return [{ id: '1-1', name: 'Document 1' }];
+      };
+
+      const result = (definitions.documentName.calculateDisplayValue as Function)(rowData);
+      expect(result).toEqual('Document 1');
+    });
+
+    it('should return drawing name if jobModelId is undefined and quantity field has annotation', () => {
+      const definitions = TestBed.inject(TakeoffItemGridColumnDefinition);
+      const rowData = {
+        quantity: {
+          annotationId: 'annotation-123',
+          drawingId: 'drawing-123',
+        },
+      };
+
+      stateService.getAllDocumentNames = () => {
+        return [{ id: 'drawing-123', name: 'Drawing 1' }];
+      };
+
+      const result = (definitions.documentName.calculateDisplayValue as Function)(rowData);
+      expect(result).toEqual('Drawing 1');
+    });
+
+    it('should return multiple drawing names if jobModelId is undefined and quantity fields have annotations from different drawings', () => {
+      const definitions = TestBed.inject(TakeoffItemGridColumnDefinition);
+      const rowData = {
+        quantity: {
+          annotationId: 'annotation-123',
+          drawingId: 'drawing-123',
+        },
+        quantity2: {
+          annotationId: 'annotation-456',
+          drawingId: 'drawing-456',
+        },
+      };
+
+      stateService.getAllDocumentNames = () => {
+        return [
+          { id: 'drawing-123', name: 'Drawing 1' },
+          { id: 'drawing-456', name: 'Drawing 2' },
+        ];
+      };
+
+      const result = (definitions.documentName.calculateDisplayValue as Function)(rowData);
+      expect(result).toEqual('Drawing 1, Drawing 2');
+    });
+
+    it('should return unique drawing names if jobModelId is undefined and quantity fields have annotations from the same drawing', () => {
+      const definitions = TestBed.inject(TakeoffItemGridColumnDefinition);
+      const rowData = {
+        quantity: {
+          annotationId: 'annotation-123',
+          drawingId: 'drawing-123',
+        },
+        quantity2: {
+          annotationId: 'annotation-456',
+          drawingId: 'drawing-123',
+        },
+        quantity3: {
+          value: 10,
+        },
+        itemDescription: 'Some description',
+        itemType: null,
+      };
+
+      stateService.getAllDocumentNames = () => {
+        return [
+          { id: 'drawing-123', name: 'Drawing 1' },
+          { id: 'drawing-456', name: 'Drawing 2' },
+        ];
+      };
+
+      const result = (definitions.documentName.calculateDisplayValue as Function)(rowData);
+      expect(result).toEqual('Drawing 1');
+    });
+  });
+
+  describe('itemDescription calculateDisplayValue', () => {
+    let columnDefinition: TakeoffItemGridColumnDefinition;
+    let translocoService: TranslocoService;
+
+    beforeEach(() => {
+      columnDefinition = TestBed.inject(TakeoffItemGridColumnDefinition);
+      translocoService = TestBed.inject(TranslocoService);
+    });
+
+    it('should return the item description as is when it does not contain invisible unicode text', () => {
+      const rowData = {
+        itemDescription: 'Regular Item Description',
+      };
+
+      const result = (columnDefinition.itemDescription.calculateDisplayValue as Function)(rowData);
+
+      expect(result).toBe('Regular Item Description');
+    });
+
+    it('should replace invisible unicode text with translated unassigned text', () => {
+      const translatedText = 'Unassigned';
+      jest.spyOn(translocoService, 'translate').mockReturnValue(translatedText);
+
+      const rowData = {
+        itemDescription: invisibleUnicodeText,
+      };
+
+      const result = (columnDefinition.itemDescription.calculateDisplayValue as Function)(rowData);
+
+      expect(result).toBe(translatedText);
+      expect(translocoService.translate).toHaveBeenCalledWith('quantityTakeoffFeature.itemDescription.unassigned');
+    });
+
+    it('should return undefined when itemDescription is null', () => {
+      const rowData = {
+        itemDescription: null,
+      };
+
+      const result = (columnDefinition.itemDescription.calculateDisplayValue as Function)(rowData);
+
+      expect(result).toBeUndefined();
+    });
+  });
+
+  describe('itemType calculateDisplayValue', () => {
+    let columnDefinition: TakeoffItemGridColumnDefinition;
+    let translocoService: TranslocoService;
+
+    beforeEach(() => {
+      columnDefinition = TestBed.inject(TakeoffItemGridColumnDefinition);
+      translocoService = TestBed.inject(TranslocoService);
+    });
+
+    it('should return empty string when itemType is null', () => {
+      const rowData = {
+        itemType: null,
+      };
+
+      const result = (columnDefinition.itemType.calculateDisplayValue as Function)(rowData);
+
+      expect(result).toBe('');
+    });
+
+    it('should return translated item type for different item types', () => {
+      const testCases = [
+        { itemType: 'door', expectedKey: 'quantityTakeoffFeature.itemTypes.door', translated: 'Door' },
+        { itemType: 'pipe', expectedKey: 'quantityTakeoffFeature.itemTypes.pipe', translated: 'Pipe' },
+        { itemType: 'duct', expectedKey: 'quantityTakeoffFeature.itemTypes.duct', translated: 'Duct' },
+        { itemType: 'other', expectedKey: 'quantityTakeoffFeature.itemTypes.other', translated: 'Other' },
+      ];
+
+      testCases.forEach((testCase) => {
+        jest.spyOn(translocoService, 'translate').mockReturnValue(testCase.translated);
+
+        const rowData = { itemType: testCase.itemType };
+        const result = (columnDefinition.itemType.calculateDisplayValue as Function)(rowData);
+
+        expect(result).toBe(testCase.translated);
+        expect(translocoService.translate).toHaveBeenCalledWith(testCase.expectedKey);
+      });
+    });
+  });
+
+  describe('origin calculateDisplayValue', () => {
+    let columnDefinition: TakeoffItemGridColumnDefinition;
+    let translocoService: TranslocoService;
+
+    beforeEach(() => {
+      columnDefinition = TestBed.inject(TakeoffItemGridColumnDefinition);
+      translocoService = TestBed.inject(TranslocoService);
+    });
+
+    it('should return translated "manual" when origin is OriginType.manual', () => {
+      const translatedValue = 'Manual';
+      jest.spyOn(translocoService, 'translate').mockReturnValue(translatedValue);
+
+      const rowData = {
+        origin: OriginType.manual,
+      };
+
+      const result = (columnDefinition.origin.calculateDisplayValue as Function)(rowData);
+
+      expect(result).toBe(translatedValue);
+      expect(translocoService.translate).toHaveBeenCalledWith('quantityTakeoffFeature.origin.manual');
+    });
+
+    it('should return translated "model3D" when origin is OriginType.model3D', () => {
+      const translatedValue = '3D Model';
+      jest.spyOn(translocoService, 'translate').mockReturnValue(translatedValue);
+
+      const rowData = {
+        origin: OriginType.model3D,
+      };
+
+      const result = (columnDefinition.origin.calculateDisplayValue as Function)(rowData);
+
+      expect(result).toBe(translatedValue);
+      expect(translocoService.translate).toHaveBeenCalledWith('quantityTakeoffFeature.origin.model3D');
+    });
+
+    it('should return translated "varies" when origin is OriginType.varies', () => {
+      const translatedValue = 'Varies';
+      jest.spyOn(translocoService, 'translate').mockReturnValue(translatedValue);
+
+      const rowData = {
+        origin: OriginType.varies,
+      };
+
+      const result = (columnDefinition.origin.calculateDisplayValue as Function)(rowData);
+
+      expect(result).toBe(translatedValue);
+      expect(translocoService.translate).toHaveBeenCalledWith('quantityTakeoffFeature.origin.varies');
+    });
+
+    it('should return undefined when origin does not match any OriginType', () => {
+      const rowData = {
+        origin: 'unknown',
+      };
+
+      const result = (columnDefinition.origin.calculateDisplayValue as Function)(rowData as any);
+
+      expect(result).toBeUndefined();
+    });
+  });
+
+  describe('getPropertiesColumnConfigurations calculateDisplayValue', () => {
+  let columnDefinition: TakeoffItemGridColumnDefinition;
+  let translocoService: TranslocoService;
+
+  beforeEach(() => {
+    columnDefinition = TestBed.inject(TakeoffItemGridColumnDefinition);
+    translocoService = TestBed.inject(TranslocoService);
+  });
+
+  it('should return translated "Varies" when property value equals "Varies"', () => {
+    const translatedValue = 'Varies (translated)';
+    jest.spyOn(translocoService, 'translate').mockReturnValue(translatedValue);
+    
+    const columnName = 'Length,Dimensions';
+    const propertyColumn = columnDefinition.getPropertiesColumnConfigurations(columnName, ' (ft)');
+    
+    const rowData = {
+      'Length,Dimensions': {
+        value: 'Varies',
+      },
+    };
+
+    const result = (propertyColumn.calculateDisplayValue as Function)(rowData);
+
+    expect(result).toBe(translatedValue);
+    expect(translocoService.translate).toHaveBeenCalledWith('quantityTakeoffFeature.varies');
+  });
+
+  it('should return the actual numeric value when property value is not "Varies"', () => {
+    const columnName = 'Width,Dimensions';
+    const propertyColumn = columnDefinition.getPropertiesColumnConfigurations(columnName, ' (ft)');
+    
+    const rowData = {
+      'Width,Dimensions': {
+        value: 10.5,
+      },
+    };
+
+    const result = (propertyColumn.calculateDisplayValue as Function)(rowData);
+
+    expect(result).toBe(10.5);
+  });
+
+  it('should return the actual string value when property value is not "Varies"', () => {
+    const columnName = 'Level,Identity Data';
+    const propertyColumn = columnDefinition.getPropertiesColumnConfigurations(columnName, '');
+    
+    const rowData = {
+      'Level,Identity Data': {
+        value: 'First Floor',
+      },
+    };
+
+    const result = (propertyColumn.calculateDisplayValue as Function)(rowData);
+
+    expect(result).toBe('First Floor');
+  });
+
+  it('should return null when property value is null', () => {
+    const columnName = 'Height,Dimensions';
+    const propertyColumn = columnDefinition.getPropertiesColumnConfigurations(columnName, ' (ft)');
+    
+    const rowData = {
+      'Height,Dimensions': {
+        value: null,
+      },
+    };
+
+    const result = (propertyColumn.calculateDisplayValue as Function)(rowData);
+
+    expect(result).toBeNull();
+  });
+});
 });
