@@ -4,5 +4,22 @@
   "subtitle": "Here is your overview for {{ lastDateTime }}",
   "activeDistributors": "Active Distributors’ HQ",
   "activeDistributorBranches": "Active Distributor Branches",
-  "vsLastWeek": "VS last week"
+  "vsLastWeek": "VS last week",
+  "exploreService": "Explore our service",
+  "viewAndEdit": "View and Edit Distributor Branch Configuration",
+  "searchFor": "Search for the distributor branch and then make changes to an existing ERP record, ensuring all information is accurate and current",
+  "searchBtn": "Search for Distributor Branch",
+  "trackDistributor": "Track Distributor Integrations in Progress",
+  "monitorStatus": "Monitor the status of all distributor integrations that are currently in progress. Update the status of the integration if needed",
+  "viewIntegrated": "View Integrated Distributors",
+  "seeAllDistributors": "See all distributors that have been successfully integrated with our systems and access key integration data",
+  "comingSoon": "Coming Soon",
+  "learnMore": "Learn more about contractor relationships and price files",
+  "goToSourcing": "Go to Sourcing Reports",
+  "totalApproved": "Total Approved Relationships",
+  "newlyApproved": "Newly Approved Relationships",
+  "priceFile": "Price Files 91+ Days Old",
+  "needAttention": "Need attention today",
+  "today": "Today",
+  "contractorRelationships": "Contractor Relationships"
 }
