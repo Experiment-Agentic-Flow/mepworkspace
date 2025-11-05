@@ -2,25 +2,23 @@ import { Component, effect, input, OnDestroy, OnInit, ViewChild } from '@angular
 import { MEPGridOptions, MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { cloneDeep } from 'lodash';
 import { Subject } from 'rxjs';
-import { SearchResultsAssemblyDetailGridConfig } from './configuration/search-results-assembly-detail-grid.config';
-import { SearchResultsAssemblyDetailGridColumnDefinition } from './configuration/search-results-assembly-detail-grid-column-definition';
 
 @Component({
   selector: 'mep-search-results-master-details-grid',
   templateUrl: './search-results-master-details-grid.component.html',
   styleUrl: './search-results-master-details-grid.component.scss',
-  providers: [SearchResultsAssemblyDetailGridColumnDefinition, SearchResultsAssemblyDetailGridConfig],
   standalone: false,
 })
 export class SearchResultsMasterDetailsGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent, { static: true }) masterDetailsGrid: MEPGridComponent;
   assemblyCategory = input<string>();
   details = input<any[]>([]);
+  detailsGridOptions = input<MEPGridOptions>();
 
   unsubscribe$ = new Subject<void>();
   gridOptions: MEPGridOptions;
 
-  constructor(private gridConfig: SearchResultsAssemblyDetailGridConfig) {
+  constructor() {
     effect(() => {
       if (this.gridOptions) {
         this.gridOptions.dataSource = this.details();
@@ -30,8 +28,7 @@ export class SearchResultsMasterDetailsGridComponent implements OnInit, OnDestro
   }
 
   ngOnInit(): void {
-    const options = this.gridConfig.getGridOptions(this.assemblyCategory());
-    this.gridOptions = cloneDeep(options);
+    this.gridOptions = cloneDeep(this.detailsGridOptions());
     this.createGridOptions();
   }
 

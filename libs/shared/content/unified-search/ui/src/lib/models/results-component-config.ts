@@ -30,5 +30,6 @@ export interface ResultsComponentConfig {
   selectedItemHasNoResultsTextMessage?: string;
   // Path of image that will appear in the results panel when the selected left panel item has no results
   selectedItemHasNoResultsImagePath?: string;
-  //detailsOptions
+  // Details Options
+  detailsOptions?: MEPGridOptions;
 }
