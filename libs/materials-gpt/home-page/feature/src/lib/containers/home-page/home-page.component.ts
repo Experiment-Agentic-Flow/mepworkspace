@@ -8,7 +8,7 @@ import {
   ChatUiConfiguration,
 } from '@trimble-agentic-external-npm-local/agentic-platform-sdk-iframe-typescript';
 import { Subject, takeUntil } from 'rxjs';
-import { environment } from 'apps/materials-gpt/src/environments/environment';
+import { environment } from '../../../../../../../../apps/materials-gpt/src/environments/environment';
 
 @Component({
   selector: 'mep-home-page',

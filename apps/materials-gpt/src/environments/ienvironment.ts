@@ -44,9 +44,6 @@ export class IEnvironmentTest implements IEnvironment {
   redirectUrl = null;
   tpaasUrl = null;
   agentChatFeatures = null;
-  chatEnv = null;
-  chatAgentId = null;
-  agenticIframeUrl = null;
 }
 
 interface IEnvironmentFeatures {
