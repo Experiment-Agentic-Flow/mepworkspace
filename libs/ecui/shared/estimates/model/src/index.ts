@@ -6,3 +6,4 @@ export * from './lib/models/pass-dto.model';
 export * from './lib/models/pass-value-dto.model';
 export * from './lib/models/canvas-link-dto.model';
 export * from './lib/models/cost-item-dto.model';
+export * from './lib/models/multi-window-message-data';

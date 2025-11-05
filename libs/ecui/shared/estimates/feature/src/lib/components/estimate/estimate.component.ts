@@ -64,7 +64,6 @@ import {
   FieldUtils,
   UndoRedoStack,
   MultiWindowManager,
-  LinkedAnnotationQuantitiesChangedData,
 } from '@hcworkspace/ecui/utils-common';
 import {
   ConditionCriteria,
@@ -219,6 +218,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { EstimateItemPassModifier } from './estimate-item-pass-modifier';
 import { EstimateCommandSpinnerController } from './estimate-command-spinner-controller';
 import { LinkedMeasurementsService } from './services/update-from-linked-measurements/linked-measurements.service';
+import { LinkedAnnotationQuantitiesChangedData } from '@hcworkspace/ecui/shared/estimates/model';
 
 export enum PtbItemNames {
   estimateInfo = "estimateInfo",
