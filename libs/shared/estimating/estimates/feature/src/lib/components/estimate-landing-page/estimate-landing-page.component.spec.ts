@@ -196,25 +196,25 @@ describe('EstimateLandingPageComponent', () => {
   });
 
   describe('Tile action arrow functions', () => {
-    it('should call onAddDrawings when first tile action arrow function is executed (line 28)', () => {
+    it('should call onAddDrawings when first tile action arrow function is executed', () => {
       const spy = jest.spyOn(component, 'onAddDrawings');
       component.tiles[0].action();
       expect(spy).toHaveBeenCalled();
     });
 
-    it('should call onSetupWorkBreakdowns when second tile action arrow function is executed (line 36)', () => {
+    it('should call onSetupWorkBreakdowns when second tile action arrow function is executed', () => {
       const spy = jest.spyOn(component, 'onSetupWorkBreakdowns');
       component.tiles[1].action();
       expect(spy).toHaveBeenCalled();
     });
 
-    it('should call onCreateDesignation when third tile action arrow function is executed (line 44)', () => {
+    it('should call onCreateDesignation when third tile action arrow function is executed', () => {
       const spy = jest.spyOn(component, 'onCreateDesignation');
       component.tiles[2].action();
       expect(spy).toHaveBeenCalled();
     });
 
-    it('should call onPerformTakeoff when fourth tile action arrow function is executed (line 52)', () => {
+    it('should call onPerformTakeoff when fourth tile action arrow function is executed', () => {
       const spy = jest.spyOn(component, 'onPerformTakeoff');
       component.tiles[3].action();
       expect(spy).toHaveBeenCalled();
