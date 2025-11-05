@@ -3385,6 +3385,10 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         if (row.dataItem instanceof EstimateItem) {
           const estimateItem = row.dataItem as EstimateItem;
 
+          if (estimateItem.isCombinedTotalItem) {
+            continue;
+          }
+
           if (isTakeoffView) {
             if (estimateItem.isAssemblyMember || estimateItem.isAssemblyFooter) {
               continue;
@@ -3427,6 +3431,10 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         const row = this.viewState.getRowAtIndex(ix-1);
         if (row.dataItem instanceof EstimateItem) {
           const estimateItem = row.dataItem as EstimateItem;
+
+          if (estimateItem.isCombinedTotalItem) {
+            continue;
+          }
 
           if (isTakeoffView) {
             if (estimateItem.isAssemblyMember || estimateItem.isAssemblyFooter) {
