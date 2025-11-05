@@ -21,37 +21,53 @@ export class EstimateLandingPageComponent {
   tiles = [
     {
       icon: '/assets/images/menu/icon-drawings.svg',
-      title: 'Drawings',
-      description: 'Import and manage your construction drawings with precision and ease.',
-      subDescriptions: ['Upload PDF files', 'Document version tracking'],
-      buttonText: 'Add drawings',
+      titleKey: 'estimateLandingPage.tiles.drawings.title',
+      descriptionKey: 'estimateLandingPage.tiles.drawings.description',
+      subDescriptionsKeys: [
+        'estimateLandingPage.tiles.drawings.subDescriptions.uploadPdf',
+        'estimateLandingPage.tiles.drawings.subDescriptions.versionTracking',
+      ],
+      buttonTextKey: 'estimateLandingPage.tiles.drawings.buttonText',
       action: () => this.onAddDrawings(),
     },
     {
       icon: '/assets/estimation/images/wbs-outline.svg',
-      title: 'Work Breakdowns',
-      description: 'Organize your project into phases and manageable work segments.',
-      subDescriptions: ['Create estimate level work structures', 'Phase and milestone tracking'],
-      buttonText: 'Set up work breakdowns',
+      titleKey: 'estimateLandingPage.tiles.workBreakdowns.title',
+      descriptionKey: 'estimateLandingPage.tiles.workBreakdowns.description',
+      subDescriptionsKeys: [
+        'estimateLandingPage.tiles.workBreakdowns.subDescriptions.createStructure',
+        'estimateLandingPage.tiles.workBreakdowns.subDescriptions.phaseTracking',
+      ],
+      buttonTextKey: 'estimateLandingPage.tiles.workBreakdowns.buttonText',
       action: () => this.onSetupWorkBreakdowns(),
     },
     {
       icon: '/assets/images/icon-designations_20.svg',
-      title: 'Designations',
-      description: 'Designate speciality items that are associated with the group.',
-      subDescriptions: ['Detect designations from schedules', 'Update prices with vendor quotes'],
-      buttonText: 'Create designation',
+      titleKey: 'estimateLandingPage.tiles.designations.title',
+      descriptionKey: 'estimateLandingPage.tiles.designations.description',
+      subDescriptionsKeys: [
+        'estimateLandingPage.tiles.designations.subDescriptions.detectFromSchedules',
+        'estimateLandingPage.tiles.designations.subDescriptions.updatePrices',
+      ],
+      buttonTextKey: 'estimateLandingPage.tiles.designations.buttonText',
       action: () => this.onCreateDesignation(),
     },
     {
       icon: '/assets/images/menu/icon-takeoff.svg',
-      title: 'Takeoff',
-      description: 'Measure and quantify materials directly from your drawings.',
-      subDescriptions: ['Count objects and components', 'Integrated material database'],
-      buttonText: 'Perform takeoff',
+      titleKey: 'estimateLandingPage.tiles.takeoff.title',
+      descriptionKey: 'estimateLandingPage.tiles.takeoff.description',
+      subDescriptionsKeys: [
+        'estimateLandingPage.tiles.takeoff.subDescriptions.materialDatabase',
+        'estimateLandingPage.tiles.takeoff.subDescriptions.countObjects',
+      ],
+      buttonTextKey: 'estimateLandingPage.tiles.takeoff.buttonText',
       action: () => this.onPerformTakeoff(),
     },
   ];
+
+  translateKeys(keys: string[], translateFn: (key: string) => string): string[] {
+    return keys.map(key => translateFn(key));
+  }
 
   onAddDrawings(): void {
     console.log('Add drawings clicked');
