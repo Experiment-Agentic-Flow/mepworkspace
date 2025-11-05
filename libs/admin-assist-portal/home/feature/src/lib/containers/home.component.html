@@ -1,6 +1,6 @@
 <div class="page-container" *transloco="let t; read: translationBaseSelector">
-  <div class="welcome-section-container">
-    <modus-wc-card layout="vertical" class="left-card">
+  <div class="welcome-section">
+    <modus-wc-card layout="vertical" class="welcome-card-container">
       <div class="card-container">
         <div class="flex-column">
           <div class="flex-line">
@@ -17,7 +17,7 @@
       </div>
     </modus-wc-card>
 
-    <div class="right-cards">
+    <div class="distributors-stats-container">
       <modus-wc-card layout="vertical">
         <div class="flex-column">
           <div class="flex-line">
@@ -60,7 +60,7 @@
     </div>
   </div>
 
-  <div class="explore-service-container">
+  <div class="explore-services-section">
     <span class="section-title">{{ t('exploreService') }}</span>
 
     <div class="flex-line gap-15">
@@ -114,6 +114,88 @@
           <modus-wc-badge color="secondary" size="md" variant="counter">{{ t('comingSoon') }}</modus-wc-badge>
         </div>
       </modus-wc-card>
+    </div>
+  </div>
+
+  <div class="learn-more-section">
+    <div class="flex-line gap-15">
+      <span class="section-title">{{ t('learnMore') }}</span>
+
+      <modus-wc-button variant="outlined" size="sm" (click)="onGoToSourcingClick()">
+        {{ t('goToSourcing') }}
+        <modus-wc-icon name="arrow_next" size="xs"></modus-wc-icon>
+      </modus-wc-button>
+    </div>
+
+    <div class="learn-more-container">
+      <div class="stats-cards-container">
+        <modus-wc-card layout="vertical">
+          <div class="flex-column">
+            <div class="flex-line">
+              <i class="modus-icons" aria-hidden="true">people_couple</i>
+              <span class="card-title">{{ t('totalApproved') }}</span>
+            </div>
+
+            <div class="flex-line">
+              <span class="count">10,000</span>
+
+              <div class="percentage-container">
+                <i class="modus-icons green" aria-hidden="true">sort_arrow_up</i>
+                <span class="percentage green">2%</span>
+              </div>
+            </div>
+
+            <span class="weekly-comparison">{{ t('vsLastWeek') }}</span>
+          </div>
+        </modus-wc-card>
+      
+        <modus-wc-card layout="vertical">
+          <div class="flex-column">
+            <div class="flex-line">
+              <i class="modus-icons" aria-hidden="true">people_add</i>
+              <span class="card-title">{{ t('newlyApproved') }}</span>
+            </div>
+
+            <div class="flex-line">
+              <span class="count">4,000</span>
+
+              <div class="percentage-container">
+                <i class="modus-icons green" aria-hidden="true">sort_arrow_up</i>
+                <span class="percentage green">1%</span>
+              </div>
+            </div>
+
+            <span class="weekly-comparison">{{ t('vsLastWeek') }}</span>
+          </div>
+        </modus-wc-card>
+
+        <modus-wc-card layout="vertical">
+          <div class="flex-column">
+            <div class="flex-line">
+              <i class="modus-icons" aria-hidden="true">monetarization</i>
+              <span class="card-title">{{ t('priceFile') }}</span>
+            </div>
+
+            <span class="count red">93</span>
+
+            <span class="weekly-comparison">{{ t('needAttention') }}</span>
+          </div>
+        </modus-wc-card>
+      </div>
+
+      <div class="pie-container">
+        <modus-wc-card layout="vertical">
+          <div class="flex-column gap-15">
+            <span class="welcome-text">{{ t('contractorRelationships') }}</span>
+
+            <div class="flex-line margin-left-30" *ngIf="browserData">
+              <mep-pie-chart [sections]="browserData"></mep-pie-chart>
+            </div>
+
+            <span class="weekly-comparison">{{ t('today') }}</span>
+          </div>
+        </modus-wc-card>
+      </div>
     </div>
   </div>
 </div>

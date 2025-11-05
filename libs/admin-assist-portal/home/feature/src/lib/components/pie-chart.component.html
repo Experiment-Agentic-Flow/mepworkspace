@@ -1,0 +1,27 @@
+<div class="chart-wrapper">
+  <svg [attr.width]="2*(radius+strokeWidth)" [attr.height]="2*(radius+strokeWidth)">
+    <g [attr.transform]="'translate(' + (radius + strokeWidth) + ',' + (radius + strokeWidth) + ')'">
+      <circle 
+        *ngFor="let section of sections; let i = index"
+        [attr.r]="radius"
+        fill="none"
+        [attr.stroke]="section.color"
+        [attr.stroke-width]="strokeWidth"
+        stroke-linecap="butt"
+        [attr.stroke-dasharray]="sectionAngles[i].length + ' ' + (circumference - sectionAngles[i].length)"
+        [attr.stroke-dashoffset]="-sectionAngles[i].offset">
+      </circle>
+
+      <text text-anchor="middle" dominant-baseline="middle" font-weight="bold" font-size="20">
+        {{ total }}
+      </text>
+    </g>
+  </svg>
+
+  <div class="legend">
+    <div class="legend-item" *ngFor="let s of sections">
+      <div class="legend-color" [style.background]="s.color"></div>
+      {{ s.label }} {{ s.value }} {{ s.percentage }}%
+    </div>
+  </div>
+</div>
