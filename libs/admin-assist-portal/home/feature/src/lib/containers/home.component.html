@@ -1,6 +1,6 @@
 <div class="page-container" *transloco="let t; read: translationBaseSelector">
   <div class="welcome-section-container">
-    <modus-wc-card class="left-card">
+    <modus-wc-card layout="vertical" class="left-card">
       <div class="card-container">
         <div class="flex-column">
           <div class="flex-line">
@@ -18,7 +18,7 @@
     </modus-wc-card>
 
     <div class="right-cards">
-      <modus-wc-card>
+      <modus-wc-card layout="vertical">
         <div class="flex-column">
           <div class="flex-line">
             <i class="modus-icons" aria-hidden="true">briefcase</i>
@@ -37,7 +37,8 @@
           <span class="weekly-comparison">{{ t('vsLastWeek') }}</span>
         </div>
       </modus-wc-card>
-      <modus-wc-card>
+      
+      <modus-wc-card layout="vertical">
         <div class="flex-column">
           <div class="flex-line">
             <i class="modus-icons" aria-hidden="true">tree_structure</i>
@@ -54,6 +55,63 @@
           </div>
 
           <span class="weekly-comparison">{{ t('vsLastWeek') }}</span>
+        </div>
+      </modus-wc-card>
+    </div>
+  </div>
+
+  <div class="explore-service-container">
+    <span class="section-title">{{ t('exploreService') }}</span>
+
+    <div class="flex-line gap-15">
+      <modus-wc-card layout="vertical" custom-class="custom-card-padding">
+        <span slot="title">
+          <div class="flex-line">
+            <span>{{ t('viewAndEdit') }}</span>
+
+            <modus-wc-button aria-label="Notification button">
+              <modus-wc-icon name="notifications"></modus-wc-icon>
+            </modus-wc-button>
+          </div>
+        </span>
+        <span slot="subtitle">{{ t('searchFor') }}</span>
+
+        <div slot="actions" class="modus-wc-justify-end margin-top-10">
+          <modus-wc-button aria-label="Search" (click)="onSearchClick()" size="sm">{{ t('searchBtn') }}</modus-wc-button>
+        </div>
+      </modus-wc-card>
+
+      <modus-wc-card layout="vertical" custom-class="custom-card-padding">
+        <span slot="title">
+          <div class="flex-line">
+            <span>{{ t('trackDistributor') }}</span>
+
+            <modus-wc-button aria-label="Between button">
+              <modus-wc-icon name="between"></modus-wc-icon>
+            </modus-wc-button>
+          </div>
+        </span>
+        <span slot="subtitle">{{ t('monitorStatus') }}</span>
+
+        <div slot="actions" class="modus-wc-justify-end margin-top-10">
+          <modus-wc-badge color="secondary" size="md" variant="counter">{{ t('comingSoon') }}</modus-wc-badge>
+        </div>
+      </modus-wc-card>
+
+      <modus-wc-card layout="vertical" custom-class="custom-card-padding">
+        <span slot="title">
+          <div class="flex-line">
+            <span>{{ t('viewIntegrated') }}</span>
+
+            <modus-wc-button aria-label="Check button">
+              <modus-wc-icon name="check_circle"></modus-wc-icon>
+            </modus-wc-button>
+          </div>
+        </span>
+        <span slot="subtitle">{{ t('seeAllDistributors') }}</span>
+
+        <div slot="actions" class="modus-wc-justify-end margin-top-10">
+          <modus-wc-badge color="secondary" size="md" variant="counter">{{ t('comingSoon') }}</modus-wc-badge>
         </div>
       </modus-wc-card>
     </div>

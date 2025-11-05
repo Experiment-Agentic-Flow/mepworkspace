@@ -1,11 +1,18 @@
 .page-container {
   display: flex;
   flex-direction: column;
+  gap: 25px;
 }
 
 .welcome-section-container {
   display: flex;
   flex-direction: row;
+  gap: 15px;
+}
+
+.explore-service-container {
+  display: flex;
+  flex-direction: column;
   gap: 15px;
 }
 
@@ -17,6 +24,7 @@
 }
 
 .left-card {
+  display: flex;
   flex: 2;
 }
 
@@ -25,6 +33,7 @@
   flex-direction: row;
   gap: 35px;
   padding-top: 45px;
+  padding-left: 15px;
 }
 
 .percentage-container {
@@ -59,7 +68,7 @@
 .flex-column {
   display: flex;
   flex-direction: column;
-  gap: 15px;
+  gap: 5px;
 }
 
 .welcome-text {
@@ -76,6 +85,24 @@
   font-weight: 400;
   color: #000000;
   line-height: 44px;
+  margin-top: 5px;
+}
+
+.section-title {
+  font-family: 'Open Sans', sans-serif;
+  font-size: 30px;
+  font-weight: 400;
+  color: #000000;
+  line-height: 40px;
+}
+
+.subtitle-text {
+  font-family: 'Open Sans', sans-serif;
+  font-size: 16px;
+  font-weight: 400;
+  color: #000000;
+  line-height: 24px;
+  margin-top: 5px;
 }
 
 .card-title {
@@ -105,6 +132,7 @@
 .modus-icons {
   font-size: 28px;
   color: #6A6E79;
+  line-height: 1;
 
   &.red {
     font-size: 25px;
@@ -121,8 +149,20 @@ span {
   margin-bottom: 0px;
 }
 
+.gap-15 {
+  gap: 15px;
+}
+
+.margin-top-10 {
+  margin-top: 10px;
+}
+
 :host ::ng-deep {
-  .modus-wc-card {
-    height: 100%;
+  .custom-card-padding {
+    padding: 15px 10px 15px 10px;
+  }
+  
+  .modus-wc-card-body {
+    padding: 5px 25px 15px 25px;
   }
 }
