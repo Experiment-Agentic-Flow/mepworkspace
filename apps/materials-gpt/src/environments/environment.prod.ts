@@ -27,4 +27,9 @@ export const environment: IEnvironment = {
     showCurrencySymbol: true,
     showRelationsAdditionalColumns: true,
   },
+  agentChatFeatures: {
+    chatEnv: 'stage',
+    chatAgentId: 'a96eb542-8bf8-4aa1-94f3-14037cde1009',
+    agenticIframeUrl: 'https://studio.stage.trimble-ai.com/embedded',
+  },
 };
