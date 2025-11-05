@@ -188,11 +188,6 @@ export const editTypicalFailed = createAction(
   props<{ errorMessage: string }>()
 );
 
-export const setTakeoffAnnotationGroups = createAction(
-  '[TakeoffOrchestrator] Set Takeoff Annotation Groups',
-  props<{ annotationGroups: AnnotationGroup[] }>()
-);
-
 const takeoffOrchestratorActions = union({
   takeoffOrchestratorDisconnected,
   takeoffCreated,
@@ -216,7 +211,6 @@ const takeoffOrchestratorActions = union({
   editTypical,
   editTypicalSuccess,
   editTypicalFailed,
-  setTakeoffAnnotationGroups,
 });
 
 export type TakeoffOrchestratorActions = typeof takeoffOrchestratorActions;

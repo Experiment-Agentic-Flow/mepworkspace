@@ -1,4 +1,3 @@
-import { TakeoffOrchestratorCommands } from '@hcworkspace/hcui/takeoff/orchestrator/api';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { createReducer, on } from '@ngrx/store';
@@ -20,7 +19,6 @@ export interface TakeoffOrchestratorState {
   linkErrorInformation: { errorMessage?: string };
   deleteTakeoffInformation: { success: boolean; annotationGroupId?: string; annotationGroupIdList?: string[] };
   deleteErrorInformation: { errorMessage?: string };
-  takeoffAnnotationGroups: AnnotationGroup[];
 }
 
 export interface TakeoffOrchestratorPartialState {
@@ -36,22 +34,12 @@ export const initialState: TakeoffOrchestratorState = {
   linkErrorInformation: undefined,
   deleteTakeoffInformation: undefined,
   deleteErrorInformation: undefined,
-  takeoffAnnotationGroups: [],
 };
 
 export const takeoffOrchestratorReducer = createReducer(
   initialState,
-  on(
-    TakeoffOrchestratorCommands.setTakeoffAnnotationGroups,
-    TakeoffOrchestratorActions.setTakeoffAnnotationGroups,
-    (state, action) => ({
-      ...state,
-      takeoffAnnotationGroups: action.annotationGroups,
-    })
-  ),
   on(TakeoffOrchestratorActions.takeoffCreated, (state, action) => ({
     ...state,
-    takeoffAnnotationGroups: [],
     takeoffResultInformation: action.takeoffInformation,
   })),
   on(TakeoffOrchestratorActions.takeoffError, (state, action) => ({
