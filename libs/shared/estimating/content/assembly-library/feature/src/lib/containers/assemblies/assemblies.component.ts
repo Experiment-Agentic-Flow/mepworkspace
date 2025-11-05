@@ -14,12 +14,12 @@ import { Subject } from 'rxjs';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureFlags } from '../../../../../custom-assemblies-flags';
-import { DesignationsAutoCreateComponent } from '../designations-auto-create/designations-auto-create.component';
 import { DxPopupModule } from 'devextreme-angular';
 import { DropDownButtonItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { SharedSchedulesFeatureModule } from '@hcworkspace/shared/estimating/schedules/feature';
 
 @Component({
   selector: 'mep-assemblies',
@@ -29,7 +29,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
     SharedContentListManagementFeatureModule,
     AssembliesGridComponent,
     AngularSplitModule,
-    DesignationsAutoCreateComponent,
+    SharedSchedulesFeatureModule,
     DxPopupModule,
     TranslocoDirective,
   ],

@@ -17,19 +17,12 @@ import { distinctUntilChanged, filter, withLatestFrom } from 'rxjs';
 import { AiDesignationsPreviewPanelComponent } from '../../components/ai-designations-preview-panel/ai-designations-preview-panel.component';
 import { DesignationsDrawingThumbnailsListComponent } from '../../components/designations-drawing-thumbnails-list/designations-drawing-thumbnails-list.component';
 
+
 @Component({
   selector: 'mep-designations-auto-create',
   templateUrl: './designations-auto-create.component.html',
   styleUrls: ['./designations-auto-create.component.scss'],
-  imports: [
-    DxListModule,
-    CommonModule,
-    DesignationsDrawingThumbnailsListComponent,
-    TranslocoDirective,
-    SharedEstimatingGraphicalTakeoffFeatureModule,
-    AiDesignationsPreviewPanelComponent,
-    SharedUserInterfaceMepSpinnerModule,
-  ],
+  standalone: false
 })
 export class DesignationsAutoCreateComponent {
   @Output() cancelButtonClicked = new EventEmitter<void>();
