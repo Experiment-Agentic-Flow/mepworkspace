@@ -22,13 +22,7 @@ import { cloneDeep } from 'lodash';
   selector: 'mep-ai-designations-preview-grid',
   templateUrl: './ai-designations-preview-grid.component.html',
   styleUrls: ['./ai-designations-preview-grid.component.scss'],
-  imports: [
-    CommonModule,
-    SharedUserInterfaceMepSpinnerModule,
-    SharedUserInterfaceMepToolbarModule,
-    SharedUserInterfaceMepGridModule,
-  ],
-  standalone: true,
+  standalone: false,
   providers: [{ provide: ContentListManagementApi, useExisting: ContentListManagementApiService }],
 })
 export class AiDesignationsPreviewGridComponent implements OnInit {
