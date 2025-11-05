@@ -77,6 +77,7 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
   private gridDataSource: DataSource;
   private isPageLoading = false;
   gridOptions: MEPGridOptions;
+  detailsOptions: MEPGridOptions;
   private unableLoadDataSubject = new BehaviorSubject<boolean>(false);
   private unableLoadData$ = this.unableLoadDataSubject.asObservable();
   private contentReadySubject = new BehaviorSubject<boolean>(false);
@@ -125,6 +126,7 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
 
   ngOnInit(): void {
     this.gridOptions = cloneDeep(this.config.gridOptions);
+    this.detailsOptions = cloneDeep(this.config.detailsOptions);
 
     this.gridDataSource = new DataSource(
       new CustomStore({

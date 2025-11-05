@@ -15,6 +15,20 @@
       "length": "Longueur"
     }
   },
+  "detailsColumns": {
+    "isQuotedItem": "Cité ?",
+    "productName": "Description de l'élément",
+    "componentName": "Taille",
+    "calculationType": "Base",
+    "frequency": "Fréquence",
+    "quantity": "Combien",
+    "catalogNumber": "Référence catalogue",
+    "installationType": "Type d'installation",
+    "manufacturerName": "Fabricant",
+    "material": "Matériel",
+    "color": "Couleur",
+    "finish": "Finition"
+  },
   "providerName": "Bibliothèque des assemblages",
   "designationProviderName": "Désignations",
   "beginYourSearchTextTitle": "Sélectionnez une liste",
