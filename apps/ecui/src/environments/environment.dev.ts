@@ -52,5 +52,6 @@ export const environment = {
     showBreadcrumbs: false,
     useLicenseV4: LicenseV4Using.Always,
   },
+  featureCompanyDetails: true,
 };
 ///log rocket account: vasistan account

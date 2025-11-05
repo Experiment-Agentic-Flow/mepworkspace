@@ -1,9 +1,9 @@
 import { Injectable } from '@angular/core';
+import { AnnotationCommands, AnnotationEvents } from '@hcworkspace/shared/estimating/annotations/api';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { map } from 'rxjs/operators';
-import { SplitWindowActions } from '../../split-window-drawing.actions';
 import { SplitWindowBroadcastActions } from '../../split-window-drawing-broadcast.actions';
-import { AnnotationEvents, AnnotationCommands } from '@hcworkspace/shared/estimating/annotations/api';
+import { SplitWindowActions } from '../../split-window-drawing.actions';
 
 @Injectable()
 export class SplitWindowDrawingLinkUnlinkOrchestratorEffects {
@@ -38,6 +38,15 @@ export class SplitWindowDrawingLinkUnlinkOrchestratorEffects {
           action.measurementId,
           action.itemDescription
         );
+      })
+    )
+  );
+
+  broadcastSyncSavedAnnotationGroups$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(SplitWindowBroadcastActions.broadcastSyncSavedAnnotationGroups),
+      map((action) => {
+        return AnnotationCommands.syncSavedAnnotationGroups(action.annotationGroups);
       })
     )
   );

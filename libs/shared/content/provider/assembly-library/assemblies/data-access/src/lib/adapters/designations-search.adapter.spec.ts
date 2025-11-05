@@ -178,7 +178,7 @@ describe('DesignationsSearchAdapter', () => {
       );
 
       expect(assemblyLibrarySearchService.getRootFolders).toHaveBeenCalledWith(
-        'Estimating:Designations',
+        ['Estimating:Designations'],
         undefined,
         '123456'
       );
@@ -209,7 +209,7 @@ describe('DesignationsSearchAdapter', () => {
 
       expect(assemblyLibrarySearchService.getFoldersByParentId).toHaveBeenCalledWith(
         'parentId',
-        'Estimating:Designations',
+        ['Estimating:Designations'],
         undefined,
         '123456'
       );
@@ -284,7 +284,7 @@ describe('DesignationsSearchAdapter with OrderBy', () => {
       subject.loadFilterCategories().subscribe((filterCategories) => emits.push(filterCategories));
 
       expect(assemblyLibrarySearchService.getRootFolders).toHaveBeenCalledWith(
-        'Estimating:Designations',
+        ['Estimating:Designations'],
         orderBy,
         '123456'
       );
@@ -307,7 +307,7 @@ describe('DesignationsSearchAdapter with OrderBy', () => {
 
       expect(assemblyLibrarySearchService.getFoldersByParentId).toHaveBeenCalledWith(
         'parentId',
-        'Estimating:Designations',
+        ['Estimating:Designations'],
         orderBy,
         '123456'
       );

@@ -155,25 +155,20 @@ describe('Service: TakeoffOrchestrator', () => {
     expect(emits[0]).toEqual({ deleteErrorInformation: deleteErrorInformation });
   });
 
-  describe('isChangeScaleInProgress$', () => {
+  describe('isChangeScaleInProgress', () => {
     let facade: TakeoffOrchestratorFacade;
 
     beforeEach(() => {
+      jest.useFakeTimers();
       facade = TestBed.inject(TakeoffOrchestratorFacade);
     });
 
-    it('should emit true when updateTakeoffByScaleChange action is dispatched', (done) => {
-      jest.useFakeTimers();
+    afterEach(() => {
+      jest.useRealTimers();
+    });
 
-      const emittedValues: boolean[] = [];
-      const subscription = facade.isChangeScaleInProgress$.subscribe((value) => {
-        emittedValues.push(value);
-        if (value === true) {
-          expect(emittedValues).toEqual([true]);
-          subscription.unsubscribe();
-          done();
-        }
-      });
+    it('should emit true when updateTakeoffByScaleChange action is dispatched', () => {
+      expect(facade.isChangeScaleInProgress()).toBe(false);
 
       actionsSubject.next(
         TakeoffOrchestratorActions.updateTakeoffByScaleChange({
@@ -187,12 +182,25 @@ describe('Service: TakeoffOrchestrator', () => {
       );
 
       jest.advanceTimersByTime(200);
-      jest.useRealTimers();
+
+      expect(facade.isChangeScaleInProgress()).toBe(true);
     });
 
-    it('should emit false when updateTakeoffByScaleChangeSuccess action is dispatched', (done) => {
-      const isInProgress = jest.fn();
-      const subscription = facade.isChangeScaleInProgress$.subscribe(isInProgress);
+    it('should emit false when updateTakeoffByScaleChangeSuccess action is dispatched', () => {
+      actionsSubject.next(
+        TakeoffOrchestratorActions.updateTakeoffByScaleChange({
+          updateByScaleChange: {
+            estimateId: 'test-estimate',
+            newScale: { id: 'scale-id' } as any,
+            drawingId: 'drawing-123',
+            scaleMultiplierRatio: 1.5,
+          },
+        })
+      );
+
+      jest.advanceTimersByTime(200);
+
+      expect(facade.isChangeScaleInProgress()).toBe(true);
 
       actionsSubject.next(
         TakeoffOrchestratorActions.updateTakeoffByScaleChangeSuccess({
@@ -203,21 +211,24 @@ describe('Service: TakeoffOrchestrator', () => {
         })
       );
 
-      setTimeout(() => {
-        expect(isInProgress).toHaveBeenCalledWith(false);
-        subscription.unsubscribe();
-        done();
-      }, 0);
+      expect(facade.isChangeScaleInProgress()).toBe(false);
     });
 
-    it('should emit false when updateTakeoffByScaleChangeFailed action is dispatched', (done) => {
-      const subscription = facade.isChangeScaleInProgress$.subscribe((value) => {
-        if (value === false) {
-          expect(value).toBe(false);
-          subscription.unsubscribe();
-          done();
-        }
-      });
+    it('should emit false when updateTakeoffByScaleChangeFailed action is dispatched', () => {
+      actionsSubject.next(
+        TakeoffOrchestratorActions.updateTakeoffByScaleChange({
+          updateByScaleChange: {
+            estimateId: 'test-estimate',
+            newScale: { id: 'scale-id' } as any,
+            drawingId: 'drawing-123',
+            scaleMultiplierRatio: 1.5,
+          },
+        })
+      );
+
+      jest.advanceTimersByTime(200);
+
+      expect(facade.isChangeScaleInProgress()).toBe(true);
 
       actionsSubject.next(
         TakeoffOrchestratorActions.updateTakeoffByScaleChangeFailed({
@@ -225,6 +236,8 @@ describe('Service: TakeoffOrchestrator', () => {
           drawingId: 'drawing-123',
         })
       );
+
+      expect(facade.isChangeScaleInProgress()).toBe(false);
     });
   });
 });

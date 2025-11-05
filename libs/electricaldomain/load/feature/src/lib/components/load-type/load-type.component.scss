@@ -1,21 +1,33 @@
-.mat-select-type {
-    // Controls the label font of the mat-select element.
-    --mat-select-trigger-text-font: 'Open Sans', sans-serif;
-    // Controls the label font size of the mat-select element.
-    --mat-select-trigger-text-size: 16px;
+.load-type-container {
+    padding-top: 10px;
+    padding-bottom: 10px;
+    padding-right: 10px;
+    padding-left: 10px;
+    background: aliceblue;
+    width: 700px;
+}
 
-    // Controls the color of the downward direction arrow of the mat-select element when in focus.
-    --mat-select-focused-arrow-color: rgba(63, 81, 181, 0.87);
+.load-type-container.disabled {
+    background: #f1f1f6 !important;
+}
+
+.load-type-text-input-content {
+    color: var(--neutral-gray-8, #464B52);
+    font-family: 'Open Sans', sans-serif;
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 700;
+    line-height: 18px;
+    letter-spacing: 0.018px;
 }
 
 .mat-option-type {
-    // Controls the label font of the mat-option element.
-    --mat-option-label-text-font: 'Open Sans', sans-serif;
-    // Controls the label font size of the mat-option element.
-    --mat-option-label-text-size: 16px;
-
     // Controls the label color of the selected mat-option element.
-    --mat-option-selected-state-label-text-color: #3f51b5;
+    --mat-option-selected-state-label-text-color: #217CBB;
+}
+
+::ng-deep .mat-pseudo-checkbox-minimal:after {
+    color: #217CBB !important;
 }
 
 .modus-text-input .sub-text.error {

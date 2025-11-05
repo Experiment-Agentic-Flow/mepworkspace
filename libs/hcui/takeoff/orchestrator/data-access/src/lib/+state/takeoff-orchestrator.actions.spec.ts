@@ -106,7 +106,7 @@ describe('TakeoffOrchestrator Actions', () => {
   it('should return deleteTakeoffFailed action', () => {
     expect(
       TakeoffOrchestratorActions.deleteTakeoffFailed({
-        deleteErrorInformation: { errorMessage: 'error', annotationGroupIdList: ['groupId'] },
+        deleteErrorInformation: { errorMessage: 'error', annotationGroupIds: ['groupId'] },
       }).type
     ).toBe('[TakeoffOrchestrator] Delete Takeoff Failed');
   });

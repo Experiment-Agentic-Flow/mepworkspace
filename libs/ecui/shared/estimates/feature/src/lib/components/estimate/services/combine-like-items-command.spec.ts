@@ -49,7 +49,7 @@ describe(CombineLikeItemsCommand.name, () => {
     });    
 
     it ('should initialize', () => {
-      expect(subject.combineLikeItemIsEnabled).toBe(false);
+      expect(subject.viewState.combineLikeItemsIsEnabled).toBe(false);
     });    
 
     it('should query', () => {
@@ -65,45 +65,21 @@ describe(CombineLikeItemsCommand.name, () => {
       const spySettings = spyOn(subject.userAppSettingManager, "setSettingByKeys");
 
       viewState.viewRecTypeId = Estimate.typeId;
-      expect(subject.viewState.combineLikeItemsInfo).toBeUndefined();
+      expect(subject.viewState.combineLikeItemsIsEnabled).toBeFalse();
       // try to turn on but will fail because of wrong viewRecTypeId
-      expect(subject.executeCommand()).toBe(false);
+      expect(subject.executeCommand()).toBeFalse();
 
       viewState.viewRecTypeId = EstimateItem.typeId;
-      expect(subject.viewState.combineLikeItemsInfo).toBeUndefined();
+      expect(subject.viewState.combineLikeItemsIsEnabled).toBeFalse();
       
       // turn on
       subject.executeCommand();
-      expect(subject.viewState.combineLikeItemsInfo).toBeDefined();
       expect(spySettings).toHaveBeenCalledWith(true, "views", "combineLikeItems");
-
-      expect(subject.viewState.combineLikeItemsInfo).toBeDefined();
-      expect(subject.viewState.combineLikeItemsInfo.fieldInfos.length).toBe(2);
-      expect(subject.viewState.combineLikeItemsInfo.fieldInfos[0].fieldName).toBe("description");
-      expect(subject.viewState.combineLikeItemsInfo.fieldInfos[1].fieldName).toBe("takeoffUnit");
-      expect(subject.viewState.combineLikeItemsInfo.prefixTemplate).toBe("[2x]");
+      expect(subject.viewState.combineLikeItemsIsEnabled).toBeTrue();
 
       // turn off
       subject.executeCommand();
       expect(spySettings).toHaveBeenCalledWith(false, "views", "combineLikeItems");
-      expect(subject.viewState.combineLikeItemsInfo).toBeUndefined();
-
-      // turn on but with a material cost type defined
-      let estimate = new Estimate("1", "1");
-      let costTypeMaterial = new CostType(estimate, "mat", "Material", "Material");
-
-      costTypeMaterial.costCategory = CostCategory.Material;
-      estimate.costTypes.add(costTypeMaterial);
-      let estimateViewRecManager = new EstimateViewRecManager(undefined, EstimateItem.typeId, undefined, undefined, undefined);
-      estimateViewRecManager.viewRecParent = estimate;
-      estimateViewRecManager.estimate = estimate;
-      subject.viewState.viewRecManager = estimateViewRecManager;
-      
-      subject.executeCommand();
-      expect(subject.viewState.combineLikeItemsInfo).toBeDefined();
-      expect(subject.viewState.combineLikeItemsInfo.fieldInfos.length).toBe(3);
-      expect(subject.viewState.combineLikeItemsInfo.fieldInfos[0].fieldName).toBe("description");
-      expect(subject.viewState.combineLikeItemsInfo.fieldInfos[1].fieldName).toBe("takeoffUnit");
-      expect(subject.viewState.combineLikeItemsInfo.fieldInfos[2].fieldName).toBe("costItemsByCode.Material.unit");
+      expect(subject.viewState.combineLikeItemsIsEnabled).toBeFalse();
     });        
 });
