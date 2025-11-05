@@ -180,7 +180,10 @@ describe('AnnotationsApiService', () => {
   });
 
   describe('linkedAnnotationGroupsPersistenceRequiresHandling$', () => {
-    it('should return the annotation group when a linked group is deleted', () => {
+    it.each([
+      AnnotationActions.linkedAnnotationGroupsPersistenceRequiresHandling,
+      AnnotationCommands.linkedAnnotationGroupsPersistenceRequiresHandling,
+    ])('should return the annotation group persistence data when action is dispatched', (actionCreator) => {
       const api = TestBed.inject(AnnotationsApiService);
       const emits = [];
 
@@ -195,13 +198,36 @@ describe('AnnotationsApiService', () => {
         groupsToSave: [annotationGroup],
         groupIdsToDelete: [],
         annotationsToDeleteInfo: [],
-        actionType: ActionType.merge,
+        actionType: ActionType.commitPendingAnnotations,
       };
-      actions$.next(
-        AnnotationActions.linkedAnnotationGroupsPersistenceRequiresHandling(annotationGroupPersistenceData)
-      );
+      actions$.next(actionCreator(annotationGroupPersistenceData));
 
       expect(emits[0]).toEqual(annotationGroupPersistenceData);
+    });
+  });
+
+  describe('linkedAnnotationGroupsPersistenceRequiresHandling', () => {
+    it.each([
+      AnnotationActions.linkedAnnotationGroupsPersistenceRequiresHandling,
+      AnnotationCommands.linkedAnnotationGroupsPersistenceRequiresHandling,
+    ])('should return the annotation group persistence data signal when action is dispatched', (actionCreator) => {
+      const api = TestBed.inject(AnnotationsApiService);
+
+      const annotationGroup = {
+        id: 'annotationGroupId',
+        estimateId: 'estimateId',
+        estimateLineItemId: 'estimateLineItemId',
+      } as AnnotationGroup;
+      const annotationGroupPersistenceData: AnnotationGroupPersistenceData = {
+        groupsToSave: [annotationGroup],
+        groupIdsToDelete: [],
+        annotationsToDeleteInfo: [],
+        actionType: ActionType.commitPendingAnnotations,
+      };
+      
+      actions$.next(actionCreator(annotationGroupPersistenceData));
+
+      expect(api.linkedAnnotationGroupsPersistenceRequiresHandling()).toEqual(annotationGroupPersistenceData);
     });
   });
 

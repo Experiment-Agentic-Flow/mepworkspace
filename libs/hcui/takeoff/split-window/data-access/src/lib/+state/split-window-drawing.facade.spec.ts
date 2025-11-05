@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { AnnotationGroupPersistenceData } from '@hcworkspace/shared/estimating/annotations/api';
 import { ActionType, AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 import { provideMockActions } from '@ngrx/effects/testing';
@@ -273,7 +274,7 @@ describe('WindowDrawingFacade', () => {
 
     expect(spy).toHaveBeenCalledWith(
       SplitWindowDrawingActions.updateLineItemsByChangingAnnotationGroups({
-        batchToSend
+        batchToSend,
       })
     );
   });
@@ -372,13 +373,19 @@ describe('WindowDrawingFacade', () => {
   describe('commitTakeoff$', () => {
     it('should dispatch commitTakeoff action', () => {
       const annotationGroups = [{ id: 'test_id' }] as AnnotationGroup[];
+      const annotationGroupPersistenceData: AnnotationGroupPersistenceData = {
+        groupsToSave: annotationGroups,
+        groupIdsToDelete: [],
+        annotationsToDeleteInfo: [],
+        actionType: ActionType.commitPendingAnnotations,
+      };
 
       facade = TestBed.inject(SplitWindowDrawingFacade);
       const spy = jest.spyOn(store, 'dispatch');
 
-      facade.commitTakeoff(annotationGroups);
+      facade.commitTakeoff(annotationGroupPersistenceData);
 
-      expect(spy).toHaveBeenCalledWith(SplitWindowDrawingActions.commitTakeoff({ annotationGroups }));
+      expect(spy).toHaveBeenCalledWith(SplitWindowDrawingActions.commitTakeoff({ annotationGroupPersistenceData }));
     });
   });
 

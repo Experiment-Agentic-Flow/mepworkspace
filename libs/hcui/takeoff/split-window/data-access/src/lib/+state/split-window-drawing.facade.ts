@@ -9,6 +9,7 @@ import { SplitWindowBroadcastActions } from './split-window-drawing-broadcast.ac
 import { SplitWindowActions } from './split-window-drawing.actions';
 import { WindowDrawingPartialState } from './split-window-drawing.reducer';
 import { windowDrawingQuery } from './split-window-drawing.selector';
+import { AnnotationGroupPersistenceData } from '@hcworkspace/shared/estimating/annotations/api';
 
 export const PRIMARY_APPLICATION_WINDOW_NAME = 'PrimaryApplicationWindow';
 
@@ -130,8 +131,8 @@ export class SplitWindowDrawingFacade {
     this.store.dispatch(SplitWindowActions.updateTakeoffWithSaga({ updateTakeoffInformation }));
   }
 
-  commitTakeoff(annotationGroups: AnnotationGroup[] | null) {
-    this.store.dispatch(SplitWindowActions.commitTakeoff({ annotationGroups }));
+  commitTakeoff(annotationGroupPersistenceData: AnnotationGroupPersistenceData | null) {
+    this.store.dispatch(SplitWindowActions.commitTakeoff({ annotationGroupPersistenceData }));
   }
 
   cancelTakeoff() {

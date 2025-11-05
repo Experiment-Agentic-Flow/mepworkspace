@@ -4,6 +4,7 @@ import {
   UnlinkTakeoffId,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { createAction, union } from '@ngrx/store';
+import { AnnotationGroupPersistenceData } from './annotations-api';
 
 export const syncSaveAnnotationGroupsSuccess = createAction(
   '[Annotations API] Sync Save Annotation Groups',
@@ -58,7 +59,15 @@ export const loadAnnotationGroupsForDrawing = createAction(
   (drawingId: string) => ({ drawingId })
 );
 
+export const linkedAnnotationGroupsPersistenceRequiresHandling = createAction(
+  '[Annotations API] Linked Annotation Groups Persistence Requires Handling',
+  (data: AnnotationGroupPersistenceData) => ({
+    data,
+  })
+);
+
 export const AnnotationCommands = {
+  linkedAnnotationGroupsPersistenceRequiresHandling,
   syncSaveAnnotationGroupsSuccess,
   syncLinkedAnnotationGroup,
   syncUnlinkedAnnotationGroup,
