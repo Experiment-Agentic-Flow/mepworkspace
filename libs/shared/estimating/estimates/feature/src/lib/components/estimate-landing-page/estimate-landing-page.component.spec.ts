@@ -55,7 +55,7 @@ describe('EstimateLandingPageComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  describe('EstimatesApi integration (lines 14-19)', () => {
+  describe('EstimatesApi integration', () => {
     it('should inject EstimatesApi via constructor', () => {
       expect(component['estimatesApi']).toBeDefined();
     });
