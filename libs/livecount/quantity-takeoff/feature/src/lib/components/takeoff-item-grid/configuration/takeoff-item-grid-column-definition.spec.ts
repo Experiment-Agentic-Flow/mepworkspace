@@ -420,65 +420,59 @@ describe('TakeoffItemGridColumnDefinition', () => {
   });
 
   describe('origin calculateDisplayValue', () => {
-    let columnDefinition: TakeoffItemGridColumnDefinition;
-    let translocoService: TranslocoService;
+  let columnDefinition: TakeoffItemGridColumnDefinition;
+  let translocoService: TranslocoService;
 
-    beforeEach(() => {
-      columnDefinition = TestBed.inject(TakeoffItemGridColumnDefinition);
-      translocoService = TestBed.inject(TranslocoService);
-    });
+  beforeEach(() => {
+    columnDefinition = TestBed.inject(TakeoffItemGridColumnDefinition);
+    translocoService = TestBed.inject(TranslocoService);
+  });
 
-    it('should return translated "manual" when origin is OriginType.manual', () => {
-      const translatedValue = 'Manual';
-      jest.spyOn(translocoService, 'translate').mockReturnValue(translatedValue);
+  const originTestCases = [
+    {
+      origin: OriginType.manual,
+      translatedValue: 'Manual',
+      expectedKey: 'quantityTakeoffFeature.origin.manual',
+      description: 'manual',
+    },
+    {
+      origin: OriginType.model3D,
+      translatedValue: '3D Model',
+      expectedKey: 'quantityTakeoffFeature.origin.model3D',
+      description: 'model3D',
+    },
+    {
+      origin: OriginType.varies,
+      translatedValue: 'Varies',
+      expectedKey: 'quantityTakeoffFeature.origin.varies',
+      description: 'varies',
+    },
+  ];
+
+  originTestCases.forEach((testCase) => {
+    it(`should return translated "${testCase.description}" when origin is OriginType.${testCase.description}`, () => {
+      jest.spyOn(translocoService, 'translate').mockReturnValue(testCase.translatedValue);
 
       const rowData = {
-        origin: OriginType.manual,
+        origin: testCase.origin,
       };
 
       const result = (columnDefinition.origin.calculateDisplayValue as Function)(rowData);
 
-      expect(result).toBe(translatedValue);
-      expect(translocoService.translate).toHaveBeenCalledWith('quantityTakeoffFeature.origin.manual');
+      expect(result).toBe(testCase.translatedValue);
+      expect(translocoService.translate).toHaveBeenCalledWith(testCase.expectedKey);
     });
+  });
 
-    it('should return translated "model3D" when origin is OriginType.model3D', () => {
-      const translatedValue = '3D Model';
-      jest.spyOn(translocoService, 'translate').mockReturnValue(translatedValue);
+  it('should return undefined when origin does not match any OriginType', () => {
+    const rowData = {
+      origin: 'unknown',
+    };
 
-      const rowData = {
-        origin: OriginType.model3D,
-      };
+    const result = (columnDefinition.origin.calculateDisplayValue as Function)(rowData as any);
 
-      const result = (columnDefinition.origin.calculateDisplayValue as Function)(rowData);
-
-      expect(result).toBe(translatedValue);
-      expect(translocoService.translate).toHaveBeenCalledWith('quantityTakeoffFeature.origin.model3D');
-    });
-
-    it('should return translated "varies" when origin is OriginType.varies', () => {
-      const translatedValue = 'Varies';
-      jest.spyOn(translocoService, 'translate').mockReturnValue(translatedValue);
-
-      const rowData = {
-        origin: OriginType.varies,
-      };
-
-      const result = (columnDefinition.origin.calculateDisplayValue as Function)(rowData);
-
-      expect(result).toBe(translatedValue);
-      expect(translocoService.translate).toHaveBeenCalledWith('quantityTakeoffFeature.origin.varies');
-    });
-
-    it('should return undefined when origin does not match any OriginType', () => {
-      const rowData = {
-        origin: 'unknown',
-      };
-
-      const result = (columnDefinition.origin.calculateDisplayValue as Function)(rowData as any);
-
-      expect(result).toBeUndefined();
-    });
+    expect(result).toBeUndefined();
+  });
   });
 
   describe('getPropertiesColumnConfigurations calculateDisplayValue', () => {
