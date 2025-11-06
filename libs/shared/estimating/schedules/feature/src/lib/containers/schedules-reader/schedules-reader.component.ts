@@ -10,9 +10,9 @@ import { SchedulesFacade } from '@hcworkspace/shared/estimating/schedules/data-a
 
 
 @Component({
-  selector: 'mep-designations-auto-create',
-  templateUrl: './designations-auto-create.component.html',
-  styleUrls: ['./designations-auto-create.component.scss'],
+  selector: 'mep-schedules-reader',
+  templateUrl: './schedules-reader.component.html',
+  styleUrls: ['./schedules-reader.component.scss'],
   standalone: false
 })
 export class DesignationsAutoCreateComponent {

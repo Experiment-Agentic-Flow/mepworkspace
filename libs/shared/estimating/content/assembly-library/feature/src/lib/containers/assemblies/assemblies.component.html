@@ -50,11 +50,11 @@
       </div>
 
       <div *dxTemplate="let data of 'content'">
-        <mep-designations-auto-create 
+        <mep-schedules-reader 
         (cancelButtonClicked)="closePopUp()"
         (processButtonClicked)="onProcessDesignations($event)"
         [showInProgressSpinner]="showInProgressSpinner"
-        ></mep-designations-auto-create>
+        ></mep-schedules-reader>
       </div>
     </dx-popup>
   }
