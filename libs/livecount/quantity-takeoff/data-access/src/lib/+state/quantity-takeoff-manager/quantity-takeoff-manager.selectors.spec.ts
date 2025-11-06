@@ -93,18 +93,9 @@ describe('Takeoff Labor Selectors', () => {
 
   describe('getObjects3DToHighlight', () => {
     it('should return 3D objects to highlight from state', () => {
-      quantityTakeoffManagerState.selectedRowTakeoffItem = {
-        id: '1',
-        itemDescription: 'item',
-        itemType: QuantityTakeoffItemType.other,
-      } as QuantityTakeoffItem;
-
       const result = quantityTakeoffManagerQuery.getObjects3DToHighlight(storeState);
 
-      expect(result).toEqual({
-        referenceId: quantityTakeoffManagerState.selectedRowTakeoffItem?.referenceId || null,
-        modelIndices: quantityTakeoffManagerState.objects3DToBeHighlighted,
-      });
+      expect(result).toEqual(quantityTakeoffManagerState.objects3DToBeHighlighted);
     });
   });
   describe('getPropertyCellDataToReset', () => {

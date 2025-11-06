@@ -4,10 +4,11 @@ import * as QuantityTakeoffManagerAction from './quantity-takeoff-manager.action
 import { catchError, concatMap, exhaustMap, filter, map, switchMap } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { QuantityTakeoffService } from '../../services/quantity-takeoff.service';
-import { OriginType } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { OriginType, QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
 import { QuantityTakeoffOPFSService } from '../../services/quantity-takeoff-opfs.service';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { Objects3DIdentifier } from '../../models/objects-3D-Identifier';
 
 @Injectable()
 export class QuantityTakeoffManagerEffects {
@@ -18,40 +19,82 @@ export class QuantityTakeoffManagerEffects {
     private featureFlagsApi: FeatureFlagsApi
   ) {}
 
-  deleteTakeoffItem$ = createEffect(() =>
+  delete3DTakeoffEntry$ = createEffect(() =>
     this.actions$.pipe(
       ofType(QuantityTakeoffManagerAction.itemDelete),
       concatMap((action) =>
         this.quantityTakeoffService.updateTakeoffItem(action.deleteRequest).pipe(
           map(() => {
-            return QuantityTakeoffManagerAction.itemDeleteSuccess({ quantityTakeoffIds: [action.deleteRequest.id] });
+            // Set quantityTakeoffIds to undefined - annotation linking not applicable for 3D takeoffs
+            return QuantityTakeoffManagerAction.takeoffEntryDeleteSuccess({ quantityTakeoffIds: undefined });
           }),
-          catchError(() => {
-            return of(QuantityTakeoffManagerAction.itemDeleteFailed());
+          catchError((error) => {
+            return of(QuantityTakeoffManagerAction.takeoffEntryDeleteFailure({ error }));
           })
         )
       )
     )
   );
 
-  highlight3DObjects$ = createEffect(() =>
+  // clear highlights when the selected row is missing or has Manual origin
+  clear3DHighlightsOnManualOrDeselecting$ = createEffect(() =>
     this.actions$.pipe(
       ofType(QuantityTakeoffManagerAction.rowSelected),
-      switchMap((action) => {
+      filter((action) => {
         const row = action.value;
+        return !row || row.origin === OriginType.manual;
+      }),
+      map(() => QuantityTakeoffManagerAction.clear3DObjectsToHighlight())
+    )
+  );
 
-        if (!row || row.origin === OriginType.manual) {
-          return of(QuantityTakeoffManagerAction.clear3DObjectsToHighlight());
-        }
+  // parent rows with Model3D or Varies origin -> load child indices and dispatch highlight action
+  highlightParentElements$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(QuantityTakeoffManagerAction.rowSelected),
+      filter((action) => {
+        const row = action.value;
+        return (
+          !!row && row.parentId === null && (row.origin === OriginType.model3D || row.origin === OriginType.varies)
+        );
+      }),
+      switchMap((action) => {
+        const row: QuantityTakeoffItem = action.value;
+        return this.quantityTakeoffOPFSService.getModel3DIndicesAssociatedWithTakeoffItem$(row.id).pipe(
+          map((modelIndices) => {
+            // If service returned nothing, clear highlights
+            if (!modelIndices || modelIndices.length === 0) {
+              return QuantityTakeoffManagerAction.clear3DObjectsToHighlight();
+            }
+            const referenceId = row.referenceId;
+            return QuantityTakeoffManagerAction.set3DObjectsToHighlight({
+              value: { referenceId, modelIndices },
+            });
+          }),
+          catchError(() => of(QuantityTakeoffManagerAction.clear3DObjectsToHighlight()))
+        );
+      })
+    )
+  );
 
-        if (row.parentId === null && (row.origin === OriginType.model3D || row.origin === OriginType.varies)) {
-          return this.quantityTakeoffService.getModel3DIndicesAssociatedWithTakeoffItem(row.estimateId, row.id).pipe(
-            map((value) => QuantityTakeoffManagerAction.set3DObjectsToHighlight({ value })),
-            catchError(() => of(QuantityTakeoffManagerAction.clear3DObjectsToHighlight()))
-          );
-        }
-
-        return of(QuantityTakeoffManagerAction.set3DObjectsToHighlight({ value: [row.model3DItemIdIndex?.idx] }));
+  // child elements -> highlight the single model index 
+  highlightChildElement$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(QuantityTakeoffManagerAction.rowSelected),
+      filter((action) => {
+        const row = action.value;
+        // ensure it's a child row and not manual origin
+        return !!row && row.parentId !== null && row.origin !== OriginType.manual;
+      }),
+      switchMap((action) => {
+        const row: QuantityTakeoffItem = action.value;
+        const modelIndices = [row.model3DItemIdIndex?.idx];
+        const referenceId = row.referenceId;
+        return of(
+          QuantityTakeoffManagerAction.set3DObjectsToHighlight({
+            value: { referenceId, modelIndices },
+          })
+        );
       })
     )
   );
@@ -165,6 +208,28 @@ export class QuantityTakeoffManagerEffects {
             );
           }),
           catchError((error) => of(QuantityTakeoffManagerAction.addTakeoffEntryFailure({ error })))
+        )
+      )
+    )
+  );
+
+  deleteManualTakeoff$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(QuantityTakeoffManagerAction.deleteManualTakeoff),
+      switchMap(({ id }) =>
+        this.quantityTakeoffService.deleteManualTakeoffEntry(id).pipe(
+          map((result) => {
+            if (!result) {
+              return QuantityTakeoffManagerAction.takeoffEntryDeleteFailure({
+                error: new Error('Failed to delete manual takeoff entry'),
+              });
+            }
+            // Set quantityTakeoffIds to undefined for now
+            // In the future, quantityTakeoffIds should be set to relevant ids 
+            // when implementing annotation delete as part of manual takeoff deletion
+            return QuantityTakeoffManagerAction.takeoffEntryDeleteSuccess({ quantityTakeoffIds: undefined });
+          }),
+          catchError((error) => of(QuantityTakeoffManagerAction.takeoffEntryDeleteFailure({ error })))
         )
       )
     )

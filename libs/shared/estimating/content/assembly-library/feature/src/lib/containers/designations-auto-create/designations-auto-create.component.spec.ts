@@ -1,6 +1,6 @@
-import { CommonModule } from '@angular/common';
-import { CUSTOM_ELEMENTS_SCHEMA, Directive, EventEmitter, Input, signal } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, signal, EventEmitter, Directive, Input }    from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { DesignationsAutoCreateComponent } from './designations-auto-create.component';
 import { By } from '@angular/platform-browser';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-styles/api';
@@ -8,6 +8,8 @@ import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { AiDesignationsFacade } from '@hcworkspace/shared/estimating/content/assembly-library/data-access';
 import { AISchedule } from '@hcworkspace/shared/estimating/content/assembly-library/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { DesignationsDrawingThumbnailsListComponent } from '../../components/designations-drawing-thumbnails-list/designations-drawing-thumbnails-list.component';
+import { MockComponent, MockService } from 'ng-mocks';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
@@ -16,13 +18,11 @@ import {
   CanvasLassoToolbarComponent,
   CanvasLayoutComponent,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
+import { CommonModule } from '@angular/common';
 import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { MockComponent, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
 import { AiDesignationsPreviewPanelComponent } from '../../components/ai-designations-preview-panel/ai-designations-preview-panel.component';
-import { DesignationsDrawingThumbnailsListComponent } from '../../components/designations-drawing-thumbnails-list/designations-drawing-thumbnails-list.component';
-import { DesignationsAutoCreateComponent } from './designations-auto-create.component';
 
 describe('DesignationsAutoCreateComponent ', () => {
   let component: DesignationsAutoCreateComponent;
@@ -375,7 +375,7 @@ describe('DesignationsAutoCreateComponent ', () => {
   });
 
   describe('onSelectedDrawingChanged', () => {
-    it('should set the selected drawing and cancel any current selection rectangle in progress', () => {
+    it('should set the selected drawing', () => {
       jest.spyOn(aiDesignationsFacade, 'aiDrawingSelected');
       jest.spyOn(sharedGraphicalTakeoffApi, 'cancelSelectionRectangle');
       initComponent();
@@ -385,7 +385,6 @@ describe('DesignationsAutoCreateComponent ', () => {
       component.onSelectedDrawingChanged(<any>mockDrawing);
 
       expect(aiDesignationsFacade.aiDrawingSelected).toHaveBeenCalledWith(mockDrawing);
-      expect(sharedGraphicalTakeoffApi.cancelSelectionRectangle).toHaveBeenCalled();
     });
   });
 
@@ -417,13 +416,13 @@ describe('DesignationsAutoCreateComponent ', () => {
       aiDesignationsFacade.aiSelectedDrawing = signal({ id: 'drawing-1' } as Drawing);
 
       // Spy on the facade method
-      jest.spyOn(aiDesignationsFacade, 'createAiDesignations');
+      jest.spyOn(aiDesignationsFacade, 'createAiDesignationsAndContentList');
 
       // Call the method
       component.onCreateDesignationsButtonClicked({});
 
       // Verify the facade method was called
-      expect(aiDesignationsFacade.createAiDesignations).toHaveBeenCalledWith(
+      expect(aiDesignationsFacade.createAiDesignationsAndContentList).toHaveBeenCalledWith(
         'estimate-1',
         [<any>{ id: '12345' }],
         { description: 'Schedule 1', parentId: null, entityId: 'estimate-1' } as any,

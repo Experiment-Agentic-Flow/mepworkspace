@@ -11,7 +11,7 @@ import { HcuiTakeoffFavoritesFeatureModule } from '@hcworkspace/hcui/takeoff/fav
 import { HcuiTakeoffHvacFeatureModule } from '@hcworkspace/hcui/takeoff/hvac/feature';
 import { HcuiTakeoffLibraryFeatureModule } from '@hcworkspace/hcui/takeoff/library/feature';
 import { HcuiTakeoffRecommendedFeatureModule } from '@hcworkspace/hcui/takeoff/recommended/feature';
-import { HcuiWbsFeatureModule, WbsTagSelectCellTemplateComponent } from '@hcworkspace/hcui/wbs/feature';
+import { HcuiWbsFeatureModule } from '@hcworkspace/hcui/wbs/feature';
 import { SharedContentUnifiedSearchFeatureModule } from '@hcworkspace/shared/content/unified-search/feature';
 import { SharedDrawingsFeatureModule } from '@hcworkspace/shared/estimating/drawings/feature';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
@@ -66,6 +66,8 @@ import { CountLengthCellTemplateComponent } from '@hcworkspace/hcui/takeoff/shar
 
 @NgModule({
   imports: [
+    // WbsTagCellTemplateComponent,
+    // LineItemWbsEditCellTemplateComponent,
     CommonModule,
     FormsModule,
     ReactiveFormsModule,
@@ -111,7 +113,6 @@ import { CountLengthCellTemplateComponent } from '@hcworkspace/hcui/takeoff/shar
     TypicalDropdownComponent,
     TakeoffDuplicateMultipleItemsComponent,
     TakeoffChangeWorkBreakdownsComponent,
-    WbsTagSelectCellTemplateComponent,
     MepNoDataPlaceholderComponent,
     AngularSplitModule,
     CountLengthCellTemplateComponent

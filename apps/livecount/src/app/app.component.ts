@@ -1,4 +1,5 @@
-import { Component, OnDestroy, OnInit, Renderer2, computed, effect, signal } from '@angular/core';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { Component, OnDestroy, OnInit, Renderer2, Signal, computed, effect, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { LiveCountMessageFacade } from '@hcworkspace/livecount/message/data-access';
 import { ROUTE_PATHS } from '@hcworkspace/livecount/utilities/routing';
@@ -63,6 +64,8 @@ export class AppComponent implements OnInit, OnDestroy {
     return this.signalRHubDisconnected() ? this.translocoService.translate('connectionInterrupted.message') : null;
   });
 
+  private readonly isLC_SupportAssistant: Signal<boolean> = this.featureFlagsApi.getFlagStatus('LC_SupportAssistant');
+
   private readonly unsubscribe$ = new Subject<void>();
   constructor(
     private readonly renderer: Renderer2,
@@ -78,7 +81,8 @@ export class AppComponent implements OnInit, OnDestroy {
     private translocoService: TranslocoService,
     private translocoLocaleService: TranslocoLocaleService,
     private appSettingsFacade: ApplicationSettingsFacade,
-    private livecountMessageFacade: LiveCountMessageFacade
+    private livecountMessageFacade: LiveCountMessageFacade,
+    private featureFlagsApi: FeatureFlagsApi
   ) {
     let disconnectedTimestamp: number | null = null;
     effect(() => {
@@ -212,6 +216,11 @@ export class AppComponent implements OnInit, OnDestroy {
         const language = environment.regionLocales[companySettings.region] || 'en-US';
         locale(language);
         this.translocoLocaleService.setLocale(language);
+
+        if (this.isLC_SupportAssistant() && environment.features.supportAssistant) {
+          this.navigationFacade.setTrimbleAssistantVisible(true);
+        }
+
       });
   }
 

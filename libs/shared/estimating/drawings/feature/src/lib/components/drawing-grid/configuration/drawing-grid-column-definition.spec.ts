@@ -61,16 +61,12 @@ describe('DrawingGridColumnDefinition', () => {
   describe('configure custom item columns', () => {
     const cases = [
       {
-        propertyName: 'highlighter',
-        expected: { dataField: 'highlighter', dataType: 'string', cssClass: 'read-only-cell', width: '1%' },
-      },
-      {
         propertyName: 'selection',
-        expected: { type: 'selection', headerCellTemplate: 'multiSelection', cssClass: 'large-checkbox', width: '3%' },
+        expected: { type: 'selection', headerCellTemplate: 'multiSelection', cssClass: 'large-checkbox' },
       },
       {
         propertyName: 'thumbnailPath',
-        expected: { dataField: 'thumbnailPath', alignment: 'left', cssClass: 'read-only-cell', width: '12%' },
+        expected: { dataField: 'thumbnailPath', alignment: 'left', cssClass: 'read-only-cell' },
       },
       {
         propertyName: 'numberText',
@@ -79,7 +75,6 @@ describe('DrawingGridColumnDefinition', () => {
           alignment: 'left',
           allowSorting: true,
           cssClass: 'read-only-cell',
-          width: '6%',
         },
       },
       {
@@ -89,7 +84,6 @@ describe('DrawingGridColumnDefinition', () => {
           alignment: 'left',
           allowSorting: true,
           cssClass: 'read-only-cell',
-          width: '15%',
         },
       },
       {
@@ -99,16 +93,15 @@ describe('DrawingGridColumnDefinition', () => {
           alignment: 'left',
           allowSorting: true,
           cssClass: 'read-only-cell',
-          width: '6%',
         },
       },
       {
         propertyName: 'hasAnnotations',
-        expected: { dataField: 'hasAnnotations', alignment: 'left', cssClass: 'read-only-cell', width: '4%' },
+        expected: { dataField: 'hasAnnotations', alignment: 'left', cssClass: 'read-only-cell' },
       },
       {
         propertyName: 'hasAIDetections',
-        expected: { dataField: 'hasPendingAIDetection', alignment: 'left', cssClass: 'read-only-cell', width: '4%' },
+        expected: { dataField: 'hasPendingAIDetection', alignment: 'left', cssClass: 'read-only-cell' },
       },
       {
         propertyName: 'status',
@@ -117,7 +110,6 @@ describe('DrawingGridColumnDefinition', () => {
           alignment: 'left',
           showEditorAlways: true,
           cssClass: 'editable-dropdown-cell',
-          width: '10%',
         },
       },
       {
@@ -125,7 +117,6 @@ describe('DrawingGridColumnDefinition', () => {
         expected: {
           dataField: 'scaleId',
           allowSorting: true,
-          width: '10%',
         },
       },
       {
@@ -135,7 +126,6 @@ describe('DrawingGridColumnDefinition', () => {
           alignment: 'left',
           cssClass: 'read-only-cell',
           dataType: 'date',
-          width: '10%',
         },
       },
       {
@@ -143,12 +133,7 @@ describe('DrawingGridColumnDefinition', () => {
         expected: {
           dataField: 'previousVersions',
           cssClass: 'read-only-cell',
-          width: '16%',
         },
-      },
-      {
-        propertyName: 'blank1',
-        expected: { dataField: 'blank1', dataType: 'string', cssClass: 'read-only-cell', width: '1%' },
       },
     ];
     cases.forEach((testData) => {

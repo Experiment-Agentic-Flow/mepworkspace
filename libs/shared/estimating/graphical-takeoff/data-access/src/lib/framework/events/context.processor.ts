@@ -338,6 +338,7 @@ export class ContextProcessor {
       this.sharedGraphicalTakeoffFeatures.autoBranching() &&
       !activeRun &&
       this.annotationsApi.selectedAnnotationIds().length === 1 &&
+      Boolean(selectedObject) &&
       !selectedObject.endPoint?.name &&
       this.annotationObjectInfo.supportSetEndpoint(selectedObject)
     );
@@ -376,7 +377,7 @@ export class ContextProcessor {
   /**
    * @returns array including the given object and, if the given object is among actively selected objects, the other objects in the active selection.
    */
-  private getObjectWithActiveSelection(object: FabricObjectWith<'groupId'>) {
+  private getObjectWithActiveSelection(object: FabricObjectWith<'groupId'>): FabricObject[] {
     if (!object.groupId) {
       return [];
     }

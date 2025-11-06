@@ -112,7 +112,7 @@ export class AnnotationDeleteProcessor {
       }
 
       if (group[0].groupType === MiscFabricGroupType.selectionRectangle) {
-        this.selectionRectangleService.cancelSelectionRectangle();
+        this.selectionRectangleService.cancelSelectionRectangle(group[0].id);
         return false;
       }
 

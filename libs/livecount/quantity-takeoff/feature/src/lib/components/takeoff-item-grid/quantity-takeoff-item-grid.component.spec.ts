@@ -130,6 +130,7 @@ describe(TakeoffItemGridComponent.name, () => {
       resetQuantityTakeoffIdsAndIsTakeoffItemDeleted: jest.fn(),
       resetIsTakeoffManagerLoaded: jest.fn(),
       rowSelected: jest.fn(),
+      clearRowSelection: jest.fn(),
       setCurrentGridState: jest.fn(),
       deleteQuantityTakeoffItem: jest.fn(),
       isDrawingSelected$: new Subject<boolean>(),
@@ -138,6 +139,7 @@ describe(TakeoffItemGridComponent.name, () => {
       publishTakeoffData: jest.fn(),
       setFieldsToProject: jest.fn(),
       addTakeoffEntry: jest.fn(),
+      requestAddElement: jest.fn(), 
     };
     quantityTakeoffItemQuantitiesFacade = {
       quantityValueCleared$: new Subject<{ quantityName: string }>(),
@@ -1135,7 +1137,7 @@ describe(TakeoffItemGridComponent.name, () => {
           expect(stateService.deleteAnnotationGroupsByQuantityTakeoffIds).toHaveBeenCalledWith(['item1', 'item2']);
         });
 
-        it('should delete annotation group and show success toast when deleted takeoff item has no annotation', fakeAsync(() => {
+        it('should reload grid and show success toast when deleted takeoff item has no annotation (empty array)', fakeAsync(() => {
           const successMessage = 'Success';
           translocoService.translate.mockReturnValueOnce(successMessage);
 
@@ -1165,6 +1167,42 @@ describe(TakeoffItemGridComponent.name, () => {
           // Verify expectations
           expect(component.hasQuantityTakeoffIds).toBeFalsy();
           expect(stateService.deleteAnnotationGroupsByQuantityTakeoffIds).not.toHaveBeenCalled();
+          expect(component.takeoffItems.reload).toHaveBeenCalled();
+          expect(quantityTakeoffManagerFacade.resetQuantityTakeoffIdsAndIsTakeoffItemDeleted).toHaveBeenCalled();
+          expect(toastService.success).toHaveBeenCalledWith(successMessage);
+        }));
+
+        it('should reload grid and show success toast when deleted takeoff item has no annotation (undefined)', fakeAsync(() => {
+          const successMessage = 'Success';
+          translocoService.translate.mockReturnValueOnce(successMessage);
+
+          // Mock the reload method to return a resolved promise
+          const reloadPromise = Promise.resolve();
+          component.takeoffItems = {
+            reload: jest.fn().mockReturnValue(reloadPromise),
+            items: jest.fn().mockReturnValue([]),
+          } as any;
+          component.mepGrid = {
+            dxGrid: {
+              instance: {
+                instance: jest.fn().mockReturnValue({
+                  beginCustomLoading: jest.fn(),
+                  endCustomLoading: jest.fn(),
+                }),
+              },
+            },
+          } as any;
+          // Trigger the events - quantityTakeoffIds is undefined (3D model deletion or manual without annotations)
+          (quantityTakeoffManagerFacade.isTakeoffItemDeleted$ as Subject<boolean>).next(true);
+          (quantityTakeoffManagerFacade.quantityTakeoffIdsForDeletion$ as Subject<string[]>).next(undefined);
+
+          // Wait for the promise to resolve
+          tick();
+
+          // Verify expectations
+          expect(component.hasQuantityTakeoffIds).toBeFalsy();
+          expect(stateService.deleteAnnotationGroupsByQuantityTakeoffIds).not.toHaveBeenCalled();
+          expect(component.takeoffItems.reload).toHaveBeenCalled();
           expect(quantityTakeoffManagerFacade.resetQuantityTakeoffIdsAndIsTakeoffItemDeleted).toHaveBeenCalled();
           expect(toastService.success).toHaveBeenCalledWith(successMessage);
         }));
@@ -1196,6 +1234,62 @@ describe(TakeoffItemGridComponent.name, () => {
 
           expect(quantityTakeoffManagerFacade.resetQuantityTakeoffIdsAndIsTakeoffItemDeleted).toHaveBeenCalled();
           expect(toastService.success).toHaveBeenCalledWith(successMessage);
+        });
+
+        describe('manual items delete', () => {
+          let endCustomLoadingSpy: jest.Mock;
+
+          beforeEach(() => {
+            endCustomLoadingSpy = jest.fn();
+            component.mepGrid = {
+              dxGrid: {
+                instance: {
+                  instance: jest.fn().mockReturnValue({
+                    beginCustomLoading: jest.fn(),
+                    endCustomLoading: endCustomLoadingSpy,
+                  }),
+                },
+              },
+            } as any;
+          });
+
+          it('should show error toast when manual takeoff item deletion fails', fakeAsync(() => {
+            const errorMessage = 'Delete failed';
+            translocoService.translate.mockReturnValueOnce(errorMessage);
+
+            // Trigger the deletion failure event
+            (quantityTakeoffManagerFacade.isTakeoffItemDeleted$ as Subject<boolean>).next(false);
+
+            // Wait for async operations
+            tick();
+
+            // Verify expectations
+            expect(toastService.error).toHaveBeenCalledWith(errorMessage);
+            expect(translocoService.translate).toHaveBeenCalledWith(
+              'quantityTakeoffFeature.deleteTakeoff.deleteFailed'
+            );
+            expect(quantityTakeoffManagerFacade.resetQuantityTakeoffIdsAndIsTakeoffItemDeleted).toHaveBeenCalled();
+            expect(endCustomLoadingSpy).toHaveBeenCalled();
+          }));
+
+          it('should not show error toast when manual takeoff item deletion success', fakeAsync(() => {
+            const errorMessage = 'Delete failed';
+            translocoService.translate.mockReturnValue(errorMessage);
+
+            // Clear any previous calls
+            jest.clearAllMocks();
+
+            // Trigger with true - should NOT trigger the failure subscription
+            (quantityTakeoffManagerFacade.isTakeoffItemDeleted$ as Subject<boolean>).next(true);
+
+            // Wait for async operations
+            tick();
+
+            // Verify the failure subscription was NOT triggered
+            expect(toastService.error).not.toHaveBeenCalled();
+            expect(endCustomLoadingSpy).not.toHaveBeenCalled();
+            expect(quantityTakeoffManagerFacade.resetQuantityTakeoffIdsAndIsTakeoffItemDeleted).not.toHaveBeenCalled();
+          }));
         });
 
         it('should show error toast when annotation group deletion has failed', () => {
@@ -2118,14 +2212,28 @@ describe(TakeoffItemGridComponent.name, () => {
           expect(component.loaderEnabled).toBeFalse();
         });
 
-        // pure coverage test
         describe('ngOnDestroy', () => {
-          it('should call the trigger to unsubscribe subscriptions', () => {
-            const spy = jest.spyOn(component[`unsubscribe$`], 'next');
+          it('should call clearRowSelection and trigger unsubscribe', () => {
+            // Arrange
+            component.selectedRow = { id: '1' } as QuantityTakeoffItem;
 
-            component.ngOnDestroy();
+            // Act
+            fixture.destroy();
 
-            expect(spy).toHaveBeenCalled();
+            // Assert
+            expect(quantityTakeoffManagerFacade.clearRowSelection).toHaveBeenCalled();
+            expect(component.selectedRow).toBeUndefined();
+          });
+
+          it('should not call clearRowSelection when no row is selected', () => {
+            // Arrange
+            component.selectedRow = undefined;
+
+            // Act
+            fixture.destroy();
+
+            // Assert
+            expect(quantityTakeoffManagerFacade.clearRowSelection).not.toHaveBeenCalled();
           });
         });
 
@@ -5198,20 +5306,65 @@ describe(TakeoffItemGridComponent.name, () => {
       fixture.detectChanges();
     });
 
-    it('should reset pending annotation cell while canceling run', () => {
+    it('should reset pending annotation cell while selected drawing changes', () => {
       mockDxGridInstance();
 
       const addTakeoffButton = component.gridOptions.toolbarOptions.items.find(
         (item) => item.id === 'addTakeoffButton'
       );
       addTakeoffButton.itemClicked({});
-      component.activeQuantity = { name: 'count', annotationType: QuantityAnnotationType.count };
 
       mockSelectedDrawingSubject.next({
         id: 'drawing-456',
       });
 
       expect(newRowData.count).toBeUndefined();
+    });
+
+    it('should not reset pending annotation cell while selected scale changed from not set to valid', () => {
+      mockDxGridInstance();
+
+      const addTakeoffButton = component.gridOptions.toolbarOptions.items.find(
+        (item) => item.id === 'addTakeoffButton'
+      );
+      addTakeoffButton.itemClicked({});
+
+      mockSelectedDrawingSubject.next({
+        id: 'drawing-456',
+        scaleId: 'Not Set',
+      });
+
+      newRowData.length.pendingAnnotation = true;
+      mockSelectedDrawingSubject.next({
+        id: 'drawing-456',
+        scaleId: 'scale-123',
+      });
+
+      expect(newRowData.count).toBeUndefined();
+      expect(newRowData.length).toBeDefined();
+    });
+
+    it('should reset pending annotation cell while selected scale changed', () => {
+      mockDxGridInstance();
+
+      const addTakeoffButton = component.gridOptions.toolbarOptions.items.find(
+        (item) => item.id === 'addTakeoffButton'
+      );
+      addTakeoffButton.itemClicked({});
+
+      mockSelectedDrawingSubject.next({
+        id: 'drawing-456',
+        scaleId: 'scale-123',
+      });
+
+      newRowData.length.pendingAnnotation = true;
+      mockSelectedDrawingSubject.next({
+        id: 'drawing-456',
+        scaleId: 'scale-456',
+      });
+
+      expect(newRowData.count).toBeUndefined();
+      expect(newRowData.length).toBeUndefined();
     });
   });
 
@@ -5304,8 +5457,7 @@ describe(TakeoffItemGridComponent.name, () => {
         itemDescription: undefined,
         annotationGroupType: AnnotationGroupType.manualCountTakeoff,
         isLinkToEstimatingStep: false,
-        canDraw: false,
-        presentation: 'primary',
+        presentation: 'secondary',
       });
     });
 

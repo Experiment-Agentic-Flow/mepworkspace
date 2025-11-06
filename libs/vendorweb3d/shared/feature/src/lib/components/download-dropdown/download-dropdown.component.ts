@@ -34,6 +34,10 @@ export class DownloadDropdownComponent implements OnInit, OnDestroy {
       label: ApplicationVersion.ApplicationVersion2025,
       isSelected: false,
     },
+    {
+      label: ApplicationVersion.ApplicationVersion2026,
+      isSelected: false,
+    },
   ];
 
   multiDownloadOptions = MultiDownloadOptions;

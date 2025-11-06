@@ -178,10 +178,19 @@ describe('AiDesignationsFacade', () => {
     );
   });
 
+  describe('deleteAllSchedules', () => {
+    it('should dispatch deleteAllSchedules action', () => {
+      const subject = TestBed.inject(AiDesignationsFacade);
+      subject.deleteAllSchedules();
+
+      expect(store.dispatch).toHaveBeenCalledWith(AiDesignationsActions.deleteAllSchedules());
+    });
+  });
+
   it('on createAiDesignations should dispatch createAiDesignations action', () => {
     const subject = TestBed.inject(AiDesignationsFacade);
 
-    subject.createAiDesignations(
+    subject.createAiDesignationsAndContentList(
       'est_1234',
       [{ id: 'des_567' }],
       <any>{ name: 'List 1' },
@@ -190,7 +199,7 @@ describe('AiDesignationsFacade', () => {
     );
 
     expect(store.dispatch).toHaveBeenCalledWith(
-      AiDesignationsActions.createAiDesignations({
+      AiDesignationsActions.createAiDesignationsAndContentList({
         estimateId: 'est_1234',
         designations: [<any>{ id: 'des_567' }],
         contentList: <any>{ name: 'List 1' },

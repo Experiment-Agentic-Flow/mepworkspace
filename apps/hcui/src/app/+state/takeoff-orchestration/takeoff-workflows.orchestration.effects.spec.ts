@@ -253,7 +253,7 @@ describe('TakeoffWorkflowsOrchestrationEffects', () => {
     );
   });
 
-  it('should return linkAnnotationSuccess with annotationGroup on linkLineItemAnnotationSuccess', () => {
+  it('should return linkLineItemAnnotationCompleted on linkLineItemAnnotationSuccess', () => {
     actions$ = hot('a', {
       a: TakeoffOrchestratorActions.linkLineItemAnnotationSuccess({
         linkInformation: {
@@ -263,27 +263,6 @@ describe('TakeoffWorkflowsOrchestrationEffects', () => {
           itemDescription: 'itemDescription',
         },
       }),
-    });
-
-    const effect = TestBed.inject(TakeoffWorkflowsOrchestrationEffects);
-    const estimateLineItemId = 'estimateLineItemId';
-    const measurementId = 'measurementId';
-    const itemDescription = 'itemDescription';
-
-    expect(effect.linkAnnotation$).toBeObservable(
-      hot('a', {
-        a: AnnotationsActions.linkAnnotationSuccess(estimateLineItemId, measurementId, itemDescription),
-      })
-    );
-  });
-
-  it('should return linkLineItemAnnotationCompleted on linkAnnotationSuccess', () => {
-    const estimateLineItemId = 'estimateLineItemId';
-    const annotationGroupId = 'annoationGroupId';
-    const itemDescription = 'itemDescription';
-
-    actions$ = hot('a', {
-      a: AnnotationsActions.linkAnnotationSuccess(estimateLineItemId, annotationGroupId, itemDescription),
     });
 
     const effect = TestBed.inject(TakeoffWorkflowsOrchestrationEffects);

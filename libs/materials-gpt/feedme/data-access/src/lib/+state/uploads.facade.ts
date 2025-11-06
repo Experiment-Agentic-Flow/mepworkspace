@@ -14,8 +14,8 @@ export class MaterialsGptUploadsFacade {
     protected actions$: Actions
   ) {}
 
-  uploadFile(file: File, documentType: string): void {
-    this.store.dispatch(UploadsActions.uploadFile({ file, documentType }));
+  uploadFiles(files: File[], documentType: string): void {
+    this.store.dispatch(UploadsActions.uploadFiles({ files, documentType }));
   }
 
   loadFileUploads(pageSize: number, pageNumber: number) {

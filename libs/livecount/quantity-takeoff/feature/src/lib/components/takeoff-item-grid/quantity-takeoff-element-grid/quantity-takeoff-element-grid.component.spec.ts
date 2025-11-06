@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed, tick, fakeAsync } from '@angular/core/testing';
+import { ComponentFixture, TestBed, tick, fakeAsync, whenStable } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { MEPGridComponent, createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { NgSelectModule } from '@ng-select/ng-select';
@@ -47,7 +47,8 @@ describe('TakeoffElementGridComponent', () => {
       origin: OriginType.manual,
     });
 
-    // (takeoffManagerFacade as any).addManualElementToItem$ = mockAddManualElementSubject.asObservable();
+    // ADD THIS LINE - Mock the new addElementRequest$ observable
+    (takeoffManagerFacade as any).addElementRequest$ = of(false);
 
     takeoffManagerFacade.rowSelected = jest.fn().mockImplementation(() => {
       return of(undefined);
@@ -235,6 +236,14 @@ describe('TakeoffElementGridComponent', () => {
         beginUpdate: jest.fn(),
         endUpdate: jest.fn(),
         on: jest.fn(),
+        addRow: jest.fn(),
+        cellValue: jest.fn(),
+        repaint: jest.fn(),
+        getDataSource: jest.fn(() => ({
+          load: jest.fn().mockResolvedValue(undefined),
+          items: jest.fn().mockReturnValue([]),
+          totalCount: () => 0,
+        })),
       },
       dataSource: new DataSource({
         key: 'id',
@@ -317,6 +326,61 @@ describe('TakeoffElementGridComponent', () => {
         })
       );
     });
+    it('should add a new row to the grid when addElementRequest$ emits true', async () => {
+      // 1. Change to async
+      // Set up the Subject BEFORE creating the component
+      const addElementRequest$ = new Subject<boolean>();
+      (takeoffManagerFacade as any).addElementRequest$ = addElementRequest$;
+
+      createComponent();
+      fixture.detectChanges(); // Spy on the public grid API methods after component creation
+
+      const addRowSpy = jest.spyOn(component.elementGrid.dxGrid.instance, 'addRow');
+      const cellValueSpy = jest.spyOn(component.elementGrid.dxGrid.instance, 'cellValue');
+      const repaintSpy = jest.spyOn(component.elementGrid.dxGrid.instance, 'repaint'); // Set up the component state needed for adding a row
+
+      component.selectedRow = {
+        id: 'parent-1',
+        itemDescription: 'Test Item',
+        itemType: QuantityTakeoffItemType.other,
+        estimateId: '1',
+        origin: OriginType.manual,
+      } as QuantityTakeoffItem;
+      component.id = 'parent-1'; // Now emit true to trigger the subscription that was set up in ngOnInit
+
+      addElementRequest$.next(true);
+
+      // 2. Replace tick() with await fixture.whenStable()
+      await fixture.whenStable();
+
+      expect(addRowSpy).toHaveBeenCalled();
+      expect(cellValueSpy).toHaveBeenCalled();
+      expect(repaintSpy).toHaveBeenCalled();
+    });
+
+    it('should not add a row when addElementRequest$ emits false', fakeAsync(() => {
+      const addElementRequest$ = new Subject<boolean>();
+      (takeoffManagerFacade as any).addElementRequest$ = addElementRequest$;
+
+      createComponent();
+      fixture.detectChanges();
+
+      const addRowSpy = jest.spyOn(component.elementGrid.dxGrid.instance, 'addRow');
+
+      component.selectedRow = {
+        id: 'parent-1',
+        itemDescription: 'Test Item',
+        itemType: QuantityTakeoffItemType.other,
+        estimateId: '1',
+        origin: OriginType.manual,
+      } as QuantityTakeoffItem;
+
+      // Emit false - should not trigger row addition due to filter
+      addElementRequest$.next(false);
+      tick();
+
+      expect(addRowSpy).not.toHaveBeenCalled();
+    }));
   });
 
   describe('onGridRowSelectionChange', () => {
@@ -829,18 +893,18 @@ describe('TakeoffElementGridComponent', () => {
       columns: [{ dataField: 'column1', visibleWidth: 'auto', width: 100, visibleIndex: 0, visible: true }],
     };
 
-    let addRowSpy: jest.SpyInstance;
-    let getDataSourceSpy: jest.SpyInstance;
+    // let addRowSpy: jest.SpyInstance;
+    // let getDataSourceSpy: jest.SpyInstance;
 
-    beforeEach(() => {
-      // Create spies for the public side effects
-      addRowSpy = jest.fn();
-      getDataSourceSpy = jest.fn().mockReturnValue({
-        load: jest.fn().mockResolvedValue(undefined),
-        items: jest.fn().mockReturnValue([]),
-        totalCount: () => 0,
-      });
-    });
+    // beforeEach(() => {
+    //   // Create spies for the public side effects
+    //   addRowSpy = jest.fn();
+    //   getDataSourceSpy = jest.fn().mockReturnValue({
+    //     load: jest.fn().mockResolvedValue(undefined),
+    //     items: jest.fn().mockReturnValue([]),
+    //     totalCount: () => 0,
+    //   });
+    // });
 
     it('should call setGridState when gridState changes', () => {
       createComponent();
@@ -902,81 +966,81 @@ describe('TakeoffElementGridComponent', () => {
 
       expect(setGridStateSpy).toHaveBeenCalled();
     });
-    const flushPromises = () => new Promise<void>((resolve) => setImmediate(resolve));
-    it('should trigger add row when shouldAddElement changes to true', async () => {
-      createComponent();
+    //   const flushPromises = () => new Promise<void>((resolve) => setImmediate(resolve));
+    //   it('should trigger add row when shouldAddElement changes to true', async () => {
+    //     createComponent();
 
-      const addRowSpy = jest.fn(() => {}); 
-      const loadSpy = jest.fn(() => Promise.resolve());
-      const itemsSpy = jest.fn(() => []);
-      const getDataSourceSpy = jest.fn(() => ({
-        load: loadSpy,
-        items: itemsSpy,
-        totalCount: () => 0,
-      }) as any);
+    //     const addRowSpy = jest.fn(() => {});
+    //     const loadSpy = jest.fn(() => Promise.resolve());
+    //     const itemsSpy = jest.fn(() => []);
+    //     const getDataSourceSpy = jest.fn(() => ({
+    //       load: loadSpy,
+    //       items: itemsSpy,
+    //       totalCount: () => 0,
+    //     }) as any);
 
-      component.elementGrid.dxGrid.instance = {
-        ...component.elementGrid.dxGrid.instance,
-        addRow: addRowSpy,
-        cellValue: jest.fn(),
-        repaint: jest.fn(),
-        getDataSource: getDataSourceSpy,
-      };
+    //     component.elementGrid.dxGrid.instance = {
+    //       ...component.elementGrid.dxGrid.instance,
+    //       addRow: addRowSpy,
+    //       cellValue: jest.fn(),
+    //       repaint: jest.fn(),
+    //       getDataSource: getDataSourceSpy,
+    //     };
 
-      component.ngOnChanges({
-        shouldAddElement: {
-          currentValue: true,
-          previousValue: false,
-          firstChange: false,
-          isFirstChange: () => false,
-        },
-      });
+    //     component.ngOnChanges({
+    //       shouldAddElement: {
+    //         currentValue: true,
+    //         previousValue: false,
+    //         firstChange: false,
+    //         isFirstChange: () => false,
+    //       },
+    //     });
 
-      await flushPromises();
+    //     await flushPromises();
 
-      expect(getDataSourceSpy).toHaveBeenCalled();
-      expect(loadSpy).toHaveBeenCalled();
-      expect(addRowSpy).toHaveBeenCalled();
-    });
+    //     expect(getDataSourceSpy).toHaveBeenCalled();
+    //     expect(loadSpy).toHaveBeenCalled();
+    //     expect(addRowSpy).toHaveBeenCalled();
+    //   });
 
-    it('should NOT trigger add row when shouldAddElement does not change', fakeAsync(() => {
-      createComponent();
-  component.elementGrid.dxGrid.instance = { ...component.elementGrid.dxGrid.instance, addRow: addRowSpy };
+    //   it('should NOT trigger add row when shouldAddElement does not change', fakeAsync(() => {
+    //     createComponent();
+    // component.elementGrid.dxGrid.instance = { ...component.elementGrid.dxGrid.instance, addRow: addRowSpy };
 
-      const changes: any = {
-        gridState: {
-          // some other change
-          currentValue: {},
-          previousValue: null,
-          firstChange: true,
-          isFirstChange: () => true,
-        },
-      };
+    //     const changes: any = {
+    //       gridState: {
+    //         // some other change
+    //         currentValue: {},
+    //         previousValue: null,
+    //         firstChange: true,
+    //         isFirstChange: () => true,
+    //       },
+    //     };
 
-      component.ngOnChanges(changes);
-      tick();
+    //     component.ngOnChanges(changes);
+    //     tick();
 
-      expect(addRowSpy).not.toHaveBeenCalled();
-    }));
+    //     expect(addRowSpy).not.toHaveBeenCalled();
+    //   }));
 
-    it('should NOT trigger add row when shouldAddElement changes to false', fakeAsync(() => {
-      createComponent();
-  component.elementGrid.dxGrid.instance = { ...component.elementGrid.dxGrid.instance, addRow: addRowSpy };
+    //   it('should NOT trigger add row when shouldAddElement changes to false', fakeAsync(() => {
+    //     createComponent();
+    // component.elementGrid.dxGrid.instance = { ...component.elementGrid.dxGrid.instance, addRow: addRowSpy };
 
-      const changes: any = {
-        shouldAddElement: {
-          currentValue: false,
-          previousValue: true,
-          firstChange: false,
-          isFirstChange: () => false,
-        },
-      };
+    //     const changes: any = {
+    //       shouldAddElement: {
+    //         currentValue: false,
+    //         previousValue: true,
+    //         firstChange: false,
+    //         isFirstChange: () => false,
+    //       },
+    //     };
 
-      component.ngOnChanges(changes);
-      tick();
+    //     component.ngOnChanges(changes);
+    //     tick();
 
-      expect(addRowSpy).not.toHaveBeenCalled();
-    }));
+    //     expect(addRowSpy).not.toHaveBeenCalled();
+    //   }));
   });
 
   describe('setGridState', () => {
@@ -1033,6 +1097,8 @@ describe('TakeoffElementGridComponent', () => {
     let getDataSourceSpy: jest.SpyInstance;
     let loadSpy: jest.SpyInstance;
     let itemsSpy: jest.SpyInstance;
+    let scrollToSpy: jest.SpyInstance;
+    let getScrollableSpy: jest.SpyInstance;
 
     beforeEach(() => {
       createComponent();
@@ -1041,12 +1107,15 @@ describe('TakeoffElementGridComponent', () => {
       addRowSpy = jest.fn();
       cellValueSpy = jest.fn();
       repaintSpy = jest.fn();
+      scrollToSpy = jest.fn();
       itemsSpy = jest.fn().mockReturnValue([
         { id: '1', itemDescription: 'Element 1' },
         { id: '2', itemDescription: 'Element 2' },
       ]);
       loadSpy = jest.fn().mockResolvedValue(undefined);
-
+      getScrollableSpy = jest.fn().mockReturnValue({
+        scrollTo: scrollToSpy,
+      });
       getDataSourceSpy = jest.fn().mockReturnValue({
         load: loadSpy,
         items: itemsSpy,
@@ -1060,6 +1129,7 @@ describe('TakeoffElementGridComponent', () => {
           cellValue: cellValueSpy,
           repaint: repaintSpy,
           getDataSource: getDataSourceSpy,
+          getScrollable: getScrollableSpy,
         },
       } as any;
     });
@@ -1081,10 +1151,28 @@ describe('TakeoffElementGridComponent', () => {
 
       component.id = 'parent-1';
 
-  await callHandler(parentItem);
+      await callHandler(parentItem);
 
       expect(getDataSourceSpy).toHaveBeenCalled();
       expect(loadSpy).toHaveBeenCalled();
+    });
+
+    it('should scroll element grid to top when adding a new element', async () => {
+      const parentItem = {
+        id: 'parent-1',
+        itemDescription: 'Test Item',
+        itemType: QuantityTakeoffItemType.other,
+        estimateId: '1',
+        origin: OriginType.manual,
+      };
+
+      component.id = 'parent-1';
+      component.parentGridScrollValue = 100; // Simulate scrolled position
+
+      await callHandler(parentItem);
+
+      expect(getScrollableSpy).toHaveBeenCalled();
+      expect(scrollToSpy).toHaveBeenCalledWith({ top: 0, left: 100 });
     });
 
     it('should handle data source load failure and log error', async () => {
@@ -1102,7 +1190,7 @@ describe('TakeoffElementGridComponent', () => {
 
       component.id = 'parent-1';
 
-  await callHandler(parentItem);
+      await callHandler(parentItem);
 
       expect(consoleErrorSpy).toHaveBeenCalledWith('Failed to load element data source before adding row', loadError);
       expect(addRowSpy).not.toHaveBeenCalled(); // Should not proceed
@@ -1121,20 +1209,18 @@ describe('TakeoffElementGridComponent', () => {
 
       component.id = 'parent-1';
 
-  await callHandler(parentItem);
+      await callHandler(parentItem);
 
       // totalCount() returns 2, so newElementNumber should be 3
       expect(cellValueSpy).toHaveBeenCalledWith(0, 'itemDescription', 'Test Item (3)');
     });
 
     it('should calculate new element number using items().length if totalCount is missing', async () => {
-      
       getDataSourceSpy.mockReturnValue({
         load: loadSpy,
         items: itemsSpy,
-      
       });
-  
+
       itemsSpy.mockReturnValue([
         { id: '1', itemDescription: 'Element 1' },
         { id: '2', itemDescription: 'Element 2' },
@@ -1150,12 +1236,11 @@ describe('TakeoffElementGridComponent', () => {
       };
 
       component.id = 'parent-1';
-  await callHandler(parentItem);
+      await callHandler(parentItem);
 
       expect(itemsSpy).toHaveBeenCalled();
       expect(cellValueSpy).toHaveBeenCalledWith(0, 'itemDescription', 'Test Item (4)');
     });
-
 
     it('should add a row to the grid', async () => {
       const parentItem = {
@@ -1167,7 +1252,7 @@ describe('TakeoffElementGridComponent', () => {
       };
 
       component.id = 'parent-1';
-  await callHandler(parentItem);
+      await callHandler(parentItem);
       expect(addRowSpy).toHaveBeenCalled();
     });
 
@@ -1181,12 +1266,12 @@ describe('TakeoffElementGridComponent', () => {
       };
 
       component.id = 'parent-1';
-  await callHandler(parentItem);
+      await callHandler(parentItem);
       expect(cellValueSpy).toHaveBeenCalledWith(0, 'itemType', QuantityTakeoffItemType.other);
     });
 
     it('should set empty string when itemType is empty or null', async () => {
-       const parentItem = {
+      const parentItem = {
         id: 'parent-1',
         itemDescription: 'Test Item',
         itemType: '',
@@ -1195,12 +1280,12 @@ describe('TakeoffElementGridComponent', () => {
       };
 
       component.id = 'parent-1';
-  await callHandler(parentItem);
+      await callHandler(parentItem);
       expect(cellValueSpy).toHaveBeenCalledWith(0, 'itemType', '');
     });
 
     it('should always set origin to manual regardless of parent origin', async () => {
-     const parentItem = {
+      const parentItem = {
         id: 'parent-1',
         itemDescription: 'Test Item',
         itemType: QuantityTakeoffItemType.other,
@@ -1209,7 +1294,7 @@ describe('TakeoffElementGridComponent', () => {
       };
 
       component.id = 'parent-1';
-  await callHandler(parentItem);
+      await callHandler(parentItem);
       expect(cellValueSpy).toHaveBeenCalledWith(0, 'origin', OriginType.manual);
     });
 
@@ -1223,7 +1308,7 @@ describe('TakeoffElementGridComponent', () => {
       };
 
       component.id = 'parent-1';
-  await callHandler(parentItem);
+      await callHandler(parentItem);
       expect(repaintSpy).toHaveBeenCalled();
     });
   });

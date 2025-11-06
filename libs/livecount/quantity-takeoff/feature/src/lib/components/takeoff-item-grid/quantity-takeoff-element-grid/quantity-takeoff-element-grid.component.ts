@@ -32,7 +32,6 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
   @Input() id: any;
   @Input() selectedEstimateId: string;
   @Input() gridState: any;
-  @Input() shouldAddElement: boolean;
   @Input() set scrollLeft(value: number) {
     this.parentGridScrollValue = value;
     this.elementGrid.dxGrid?.instance.getScrollable()?.scrollTo({ left: value });
@@ -63,7 +62,7 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
           row.parentId !== null &&
           this.selectedRow &&
           this.selectedRow?.parentId !== null &&
-          this.selectedRow?.parentId !== row.parentId // takeoff element from a different parent is selected
+          this.selectedRow?.parentId !== row.parentId
         ) {
           this.doNotTriggerOnSelectionChanged = true;
           this.elementGrid.dxGrid?.instance?.deselectRows([this.selectedRow.id]);
@@ -72,18 +71,31 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
         this.selectedRow = row;
       }
     });
-  }  ngOnChanges(changes: any) {
+
+    this.quantityTakeoffManagerFacade.addElementRequest$
+      .pipe(
+        takeUntil(this.unsubscribe$),
+        filter((shouldAddElement) => {
+          if (!shouldAddElement) {
+            return false;
+          }
+          if (!this.selectedRow?.parentId) {
+            return this.id === this.selectedRow?.id;
+          }
+        })
+      )
+      .subscribe(() => {
+        this.handleAddManualElementToItem();
+      });
+  }
+
+  ngOnChanges(changes: any) {
     if (
       changes.gridState &&
       changes.gridState.currentValue &&
       !this.isEqual(changes['gridState'].currentValue, changes['gridState'].previousValue)
     ) {
       this.setGridState();
-    }
-
-    // Handle when we should add a manual element to this specific grid
-    if (changes.shouldAddElement?.currentValue === true) {
-      this.handleAddManualElementToItem();
     }
   }
 
@@ -217,6 +229,11 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
     }
   };
 
+  private scrollElementGridToTop(): void {
+    const scrollable = this.elementGrid?.dxGrid?.instance?.getScrollable();
+    scrollable?.scrollTo({ top: 0, left: this.parentGridScrollValue ?? 0 });
+  }
+
   private async handleAddManualElementToItem(): Promise<void> {
     const gridInstance = this.elementGrid?.dxGrid?.instance;
 
@@ -227,6 +244,8 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
       console.error('Failed to load element data source before adding row', error);
       return;
     }
+
+    this.scrollElementGridToTop();
     const totalElements = dataSource.totalCount ? dataSource.totalCount() : dataSource.items().length;
     const newElementNumber = totalElements + 1;
 
