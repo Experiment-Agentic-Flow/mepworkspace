@@ -6,6 +6,7 @@ import { SchedulesEffects } from './+state/schedules.effects';
 import { SchedulesApiService } from './api-services/schedules-api.service';
 import * as fromSchedules from './+state/schedules.reducer';
 import { SignalREffects } from 'ngrx-signalr-core';
+import { SchedulesApi } from '@hcworkspace/shared/estimating/schedules/api';
 
 @NgModule({
   imports: [
@@ -19,7 +20,8 @@ import { SignalREffects } from 'ngrx-signalr-core';
     ]),
   ],
   providers: [
-    SchedulesApiService
+    SchedulesApiService,
+    { provide: SchedulesApi, useExisting: SchedulesApiService },
   ],
 })
 export class SharedSchedulesDataAccessModule {}

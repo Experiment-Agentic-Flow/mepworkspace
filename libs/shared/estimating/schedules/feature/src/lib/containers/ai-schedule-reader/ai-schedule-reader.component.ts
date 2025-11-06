@@ -87,7 +87,7 @@ export class AiScheduleReaderComponent {
   }
 
   onSelectedDrawingChanged(drawing: Drawing | null) {
-    this.schedulesFacade.aiDrawingSelected(drawing);
+    this.schedulesFacade.scheduleDrawingSelected(drawing);
   }
 
   onCancelButtonClicked(e) {

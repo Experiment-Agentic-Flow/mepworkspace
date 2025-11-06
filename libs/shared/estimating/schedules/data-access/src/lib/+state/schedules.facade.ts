@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
-import * as AiDesignationsActions from './schedules.actions';
+import * as SchedulessActions from './schedules.actions';
 import { schedulesQuery } from './schedules.selectors';
 import { Drawing } from 'libs/shared/estimating/drawings/model/src/lib/models/drawing-model';
 import { AiDesignationsOrchestrationRequest } from '@hcworkspace/shared/estimating/content/assembly-library/model';
@@ -26,30 +26,30 @@ export class SchedulesFacade {
   aiSelectedDrawing$ = this.store.select(schedulesQuery.getAiSelectedDrawing);
   aiSchedules = this.store.selectSignal(schedulesQuery.getAiSchedules);
   aiSchedulesInProgress = this.store.selectSignal(schedulesQuery.getAiSchedulesInProgress);
-  createAiDesignationsSuccess$ = this.actions$.pipe(ofType(AiDesignationsActions.createAiDesignationsSuccess));
+  createAiDesignationsSuccess$ = this.actions$.pipe(ofType(SchedulessActions.createAiDesignationsSuccess));
 
   getAiDesignations(aiDesignationsOrchestrationRequest: AiDesignationsOrchestrationRequest) {
     this.store.dispatch(
-      AiDesignationsActions.orchestrateGetAiDesignations({ aiDesignationsRequest: aiDesignationsOrchestrationRequest })
+      SchedulessActions.orchestrateGetAiDesignations({ aiDesignationsRequest: aiDesignationsOrchestrationRequest })
     );
   }
 
   onShowHideAISChedulesPreviewPanelClicked() {
-    this.store.dispatch(AiDesignationsActions.showAISchedulesPreviewPanel());
+    this.store.dispatch(SchedulessActions.showAISchedulesPreviewPanel());
   }
 
-  aiDrawingSelected(drawing: Drawing | null) {
-    this.store.dispatch(AiDesignationsActions.drawingSelected({ drawing }));
+  scheduleDrawingSelected(drawing: Drawing | null) {
+    this.store.dispatch(SchedulessActions.drawingSelected({ drawing }));
   }
 
   aiDesignationsDescriptionChanged(scheduleId: string, designationId: string, newDescription: string) {
     this.store.dispatch(
-      AiDesignationsActions.aiDesignationDescriptionChanged({ scheduleId, designationId, newDescription })
+      SchedulessActions.aiDesignationDescriptionChanged({ scheduleId, designationId, newDescription })
     );
   }
 
   deleteAllSchedules(){
-    this.store.dispatch(AiDesignationsActions.deleteAllSchedules());
+    this.store.dispatch(SchedulessActions.deleteAllSchedules());
   }
 
   createAiDesignationsHub(estimateId: string, userId: string) {
@@ -72,7 +72,7 @@ export class SchedulesFacade {
   }
 
   createAiDesignationsCancelled(drawingId) {
-    this.store.dispatch(AiDesignationsActions.createAiDesignationsCancelled({ drawingId }));
+    this.store.dispatch(SchedulessActions.createAiDesignationsCancelled({ drawingId }));
   }
 
   createAiDesignationsAndContentList(
@@ -83,7 +83,7 @@ export class SchedulesFacade {
     drawingId: string
   ) {
     this.store.dispatch(
-      AiDesignationsActions.createAiDesignationsAndContentList({ estimateId, designations, contentList, listCategories, drawingId })
+      SchedulessActions.createAiDesignationsAndContentList({ estimateId, designations, contentList, listCategories, drawingId })
     );
   }
 }
