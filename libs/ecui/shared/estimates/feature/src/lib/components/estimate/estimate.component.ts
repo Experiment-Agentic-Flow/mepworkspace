@@ -1210,6 +1210,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.takeoffCalculatorService.changes$.subscribe((change) => {
       if (change.key === TakeoffCalculatorMessageKey.MoveToNextItem) {
         if (change.value != undefined) {
+          let data = change.value as { previous: boolean };
+          console.log("estimate component received takeoffCalculatorService message: MoveToNextItem with 'previous' set to " + data.previous);
           this.onMoveSelectionToNextPrevItem(change.value)
         }
       } else {
@@ -3293,7 +3295,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         this.sendMultiWindowSelectedItemMessage(this.estimate.id, "estimateItem", estimateItemJson);
       }
     }
-    console.log("setTakeoffCalculatorEstimateItem", estimateItem);
 
     this.takeoffCalculatorEstimateItem = estimateItem;
     if (this.takeoffQuantityChange)
@@ -3347,6 +3348,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     if (this.viewTypeIsEstimateItem) {
       const selection = this.viewState.getSelection();
     
+      console.log("estimate component onMoveSelectionToNextPrevItem invoked with 'previous' set to " + event.previous);
+
       if (selection.range) {
         const currentRowIndex = selection.range.row1;
   

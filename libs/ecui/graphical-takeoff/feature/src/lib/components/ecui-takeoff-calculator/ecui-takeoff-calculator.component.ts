@@ -214,6 +214,7 @@ export class EcuiTakeoffCalculatorComponent implements OnInit, OnDestroy {
   }
 
   onMoveSelectionToNextPrevItem(event: {previous: boolean, moveToZero: boolean}) {
+    console.log("2DTO calculator onMoveSelectionToNextPrevItem invoked with 'previous' set to " + event.previous);
     this.takeoffCalculatorService.clear(TakeoffCalculatorMessageKey.MoveToNextItem);
 
     this.takeoffCalculatorService.store(TakeoffCalculatorMessageKey.MoveToNextItem, event);

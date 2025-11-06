@@ -879,11 +879,15 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   }
 
   onNextItemClicked(event: Event) {
+    console.log("takeoff calculator onNextItemClicked invoked")
+
     const moveToZero = event instanceof MouseEvent && event.shiftKey;
     this.moveToNextPrevItem.emit({previous: false, moveToZero: moveToZero});
   }
   
   onPreviousItemClicked(event: Event) {
+    console.log("takeoff calculator onPreviousItemClicked invoked")
+
     const moveToZero = event instanceof MouseEvent && event.shiftKey;    
     this.moveToNextPrevItem.emit({previous: true, moveToZero: moveToZero});
   }
