@@ -86,7 +86,6 @@ export abstract class AnnotationsApi {
    */
   readonly linkedAnnotationGroupsPersistenceRequiresHandling$: Observable<AnnotationGroupPersistenceData>;
 
-  readonly linkedAnnotationGroupsPersistenceRequiresHandling: Signal<AnnotationGroupPersistenceData>;
   /**
    * Emits a linked annotation group to delete.
    *

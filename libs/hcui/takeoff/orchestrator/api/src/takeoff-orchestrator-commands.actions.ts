@@ -1,4 +1,5 @@
 import { EditTypicalRequest, UpdateTakeoffSagaRequest } from '@hcworkspace/hcui/takeoff/orchestrator/model';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { createAction, props, union } from '@ngrx/store';
 
@@ -17,10 +18,16 @@ export const editTypical = createAction(
   props<{ editTypicalRequest: EditTypicalRequest }>()
 );
 
+export const setTakeoffAnnotationGroups = createAction(
+  '[TakeoffOrchestrator API] Set Takeoff Annotation Groups',
+  props<{ annotationGroups: AnnotationGroup[] }>()
+);
+
 export const TakeoffOrchestratorCommands = {
   updateTakeoff,
   updateTakeoffByScaleChange,
   editTypical,
+  setTakeoffAnnotationGroups,
 };
 
 const allTakeoffOrchestratorCommands = union(TakeoffOrchestratorCommands);
