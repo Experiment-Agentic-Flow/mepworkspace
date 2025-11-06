@@ -10,12 +10,12 @@ import { SchedulesFacade } from '@hcworkspace/shared/estimating/schedules/data-a
 
 
 @Component({
-  selector: 'mep-schedules-reader',
-  templateUrl: './schedules-reader.component.html',
-  styleUrls: ['./schedules-reader.component.scss'],
+  selector: 'mep-ai-schedule-reader',
+  templateUrl: './ai-schedule-reader.component.html',
+  styleUrls: ['./ai-schedule-reader.component.scss'],
   standalone: false
 })
-export class DesignationsAutoCreateComponent {
+export class AiScheduleReaderComponent {
   @Output() cancelButtonClicked = new EventEmitter<void>();
   @Output() processButtonClicked = new EventEmitter<AISchedule>();
   @Input() showInProgressSpinner: boolean = false;
