@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Signal } from '@angular/core';
 import { Observable, of } from 'rxjs';
 import { SchedulesFacade } from '../+state/schedules.facade';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
@@ -13,6 +13,8 @@ import { ContentList } from '@hcworkspace/shared/content/list-management/model';
 })
 export class SchedulesApiService {
   readonly createAiDesignationsSuccess$: Observable<{drawingId: string}> = this.schedulesFacade.createAiDesignationsSuccess$;
+  readonly aiSelectedDrawing: Signal<Drawing | undefined> = this.schedulesFacade.aiSelectedDrawing;
+  readonly aiSelectedDrawing$: Observable<Drawing | undefined> = this.schedulesFacade.aiSelectedDrawing$;
   
   constructor(private schedulesFacade: SchedulesFacade) {}
 
@@ -24,9 +26,11 @@ export class SchedulesApiService {
     this.schedulesFacade.deleteAllSchedules();
   }
 
-   createAiDesignationsAndContentList(estimateId: string, designations: any[], contentList: ContentList, listCategories: string, drawingId: string) {
-      this.schedulesFacade.createAiDesignationsAndContentList(estimateId, designations, contentList, listCategories, drawingId);
-    }
+  createAiDesignationsAndContentList(estimateId: string, designations: any[], contentList: ContentList, listCategories: string, drawingId: string) {
+    this.schedulesFacade.createAiDesignationsAndContentList(estimateId, designations, contentList, listCategories, drawingId);
+  }
 
-  
+  onShowHideAISChedulesPreviewPanelClicked(): void {
+    this.schedulesFacade.onShowHideAISChedulesPreviewPanelClicked();
+  }
 }
