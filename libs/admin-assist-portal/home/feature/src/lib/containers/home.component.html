@@ -63,15 +63,13 @@
   <div class="explore-services-section">
     <span class="section-title">{{ t('exploreService') }}</span>
 
-    <div class="flex-row gap-15">
+    <div class="explore-services-container">
       <modus-wc-card layout="vertical" custom-class="custom-card-padding">
-        <span slot="title">
-          <div class="flex-row">
+        <span slot="title" class="w-100">
+          <div class="flex-row flex-space-between">
             <span>{{ t('viewAndEdit') }}</span>
 
-            <modus-wc-button aria-label="Notification button">
-              <modus-wc-icon name="notifications"></modus-wc-icon>
-            </modus-wc-button>
+            <modus-wc-icon name="pencil" size="md" custom-class="outlined-icon"></modus-wc-icon>
           </div>
         </span>
         <span slot="subtitle">{{ t('searchFor') }}</span>
@@ -82,13 +80,11 @@
       </modus-wc-card>
 
       <modus-wc-card layout="vertical" custom-class="custom-card-padding">
-        <span slot="title">
-          <div class="flex-row">
+        <span slot="title" class="w-100">
+          <div class="flex-row flex-space-between">
             <span>{{ t('trackDistributor') }}</span>
 
-            <modus-wc-button aria-label="Between button">
-              <modus-wc-icon name="between"></modus-wc-icon>
-            </modus-wc-button>
+            <modus-wc-icon name="between" size="md" custom-class="outlined-icon"></modus-wc-icon>
           </div>
         </span>
         <span slot="subtitle">{{ t('monitorStatus') }}</span>
@@ -99,13 +95,11 @@
       </modus-wc-card>
 
       <modus-wc-card layout="vertical" custom-class="custom-card-padding">
-        <span slot="title">
-          <div class="flex-row">
+        <span slot="title" class="w-100">
+          <div class="flex-row flex-space-between">
             <span>{{ t('viewIntegrated') }}</span>
 
-            <modus-wc-button aria-label="Check button">
-              <modus-wc-icon name="check_circle"></modus-wc-icon>
-            </modus-wc-button>
+            <modus-wc-icon name="check_circle" size="md" custom-class="outlined-icon"></modus-wc-icon>
           </div>
         </span>
         <span slot="subtitle">{{ t('seeAllDistributors') }}</span>
@@ -121,7 +115,7 @@
     <div class="flex-row gap-15">
       <span class="section-title">{{ t('learnMore') }}</span>
 
-      <modus-wc-button variant="outlined" size="sm" (click)="onGoToSourcingClick()">
+      <modus-wc-button variant="outlined" size="sm" (click)="onGoToSourcingClick()" custom-class="height-auto">
         {{ t('goToSourcing') }}
         <modus-wc-icon name="arrow_next" size="xs"></modus-wc-icon>
       </modus-wc-button>

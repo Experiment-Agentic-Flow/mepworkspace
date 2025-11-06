@@ -2,6 +2,7 @@
   display: flex;
   align-items: center;
   gap: 50px;
+  flex-wrap: wrap;
 }
 
 .legend {
@@ -27,4 +28,10 @@
   width: 20px;
   height: 20px;
   border-radius: 4px;
+}
+
+@media (max-width: 1378px) {
+  .chart-wrapper {
+    justify-content: center;
+  }
 }
