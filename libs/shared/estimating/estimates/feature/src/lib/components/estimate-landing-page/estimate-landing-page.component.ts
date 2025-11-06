@@ -1,5 +1,6 @@
 import { Component, computed } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { MepTileComponent } from '@hcworkspace/shared/user-interface/mep-tile';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
@@ -16,7 +17,10 @@ export class EstimateLandingPageComponent {
 
   estimateName = computed(() => this.selectedEstimate()?.name || '');
 
-  constructor(private estimatesApi: EstimatesApi) {}
+  constructor(
+    private estimatesApi: EstimatesApi,
+    private router: Router
+  ) {}
 
   tiles = [
     {
@@ -70,22 +74,24 @@ export class EstimateLandingPageComponent {
   }
 
   onAddDrawings(): void {
-    console.log('Add drawings clicked');
-    // TODO: Implement navigation or action
+    this.router.navigate(['/drawings']);
   }
 
   onSetupWorkBreakdowns(): void {
-    console.log('Setup work breakdowns clicked');
-    // TODO: Implement navigation or action
+    const estimate = this.selectedEstimate();
+    if (estimate?.version === 2) {
+      this.router.navigate(['/estimatewbs']);
+    } else {
+      this.router.navigate(['/mycontent/companywbs']);
+    }
   }
 
   onCreateDesignation(): void {
-    console.log('Create designation clicked');
-    // TODO: Implement navigation or action
+    this.router.navigate(['/designations']);
   }
 
   onPerformTakeoff(): void {
-    console.log('Perform takeoff clicked');
-    // TODO: Implement navigation or action
+    // Default to graphical-takeoff, could be made configurable
+    this.router.navigate(['/graphical-takeoff']);
   }
 }
