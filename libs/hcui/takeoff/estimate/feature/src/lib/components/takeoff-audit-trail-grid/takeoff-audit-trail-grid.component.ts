@@ -40,11 +40,9 @@ import { TakeoffOrchestratorApi } from '@hcworkspace/hcui/takeoff/orchestrator/a
 import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
 import { WbsCellTemplateComponent, WbsCellTemplateExtensions } from '@hcworkspace/hcui/wbs/feature';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
-import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
-import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 import {
@@ -84,6 +82,9 @@ import { TakeoffAuditTrailGridNaElectricalConfig } from './configuration/takeoff
 import { TakeoffAuditTrailGridNaMechanicalConfig } from './configuration/takeoff-audit-trail-grid-na-mechanical.config';
 import { TakeoffAuditTrailGridUkConfig } from './configuration/takeoff-audit-trail-grid-uk.config';
 import { TakeoffAuditTrailGridToolbarHelperService } from './helpers/takeoff-audit-trail-grid-toolbar-helper.service';
+import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
+
+export const auditTrailGrid_settingsKey = 'auditTrailGrid';
 
 @Component({
   selector: 'mep-takeoff-audit-trail-grid',
@@ -139,6 +140,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   private drawingsApi = inject(DrawingsApi);
   private environmentInjector = inject(EnvironmentInjector);
   private contextMenuComponentRef?: ComponentRef<MepGridContextMenuComponent<TakeoffContextMenuAction>>;
+  private userSettingsApi = inject(UserSettingsApi);
 
   selectedItemIds: string[] = [];
   injector = inject(Injector);
@@ -167,8 +169,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     private viewContainerRef: ViewContainerRef,
     private featureFlagsApi: FeatureFlagsApi,
     private dialogService: MepDialogService,
-    private authenticateApi: AuthenticateApi,
-    private estimatesApi: EstimatesApi,
     private takeoffOrchestratorFacade: TakeoffOrchestratorFacade,
     private annotationsApi: AnnotationsApi,
     private hcuiEstimatesApi: HcuiEstimatesApi,
@@ -215,12 +215,17 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   }
 
   private customLoad(gridStoreKey: string): any {
-    return JSON.parse(localStorage.getItem(gridStoreKey));
+    return this.userSettingsApi.userSettings()?.[gridStoreKey];
   }
 
   private customSave(state: any, gridStoreKey: string) {
-    state.selectedRowKeys = []; // Empties selected row keys before state is saved
-    localStorage.setItem(gridStoreKey, JSON.stringify(state));
+    // Store only column settings and exclude estimate-specific data
+    const settingsToStore = {
+      columns: state.columns, // Stores visibility, width and order
+      filterValues: state.filterValues,
+      filterPanel: state.filterPanel,
+    };
+    this.userSettingsApi.updateUserSettings(gridStoreKey, settingsToStore);
   }
 
   private createGridOptions() {
@@ -249,15 +254,14 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.gridOptions.onKeyDown = () => this.onCtrlAShortcut();
     this.gridOptions.filterRow.showOperationChooser = true;
 
-    const gridStoreKey = `audit-trail-grid-user-state-${this.authenticateApi.userId()}-estimateId-${this.estimatesApi.selectedEstimateId()}`;
     this.gridOptions.stateStoring = {
       enabled: true,
       type: 'custom',
       customSave: (state) => {
-        this.customSave(state, gridStoreKey);
+        this.customSave(state, auditTrailGrid_settingsKey);
       },
       customLoad: () => {
-        return this.customLoad(gridStoreKey);
+        return this.customLoad(auditTrailGrid_settingsKey);
       },
     };
 
@@ -283,7 +287,8 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
     const wbsCellTemplateExtensions: WbsCellTemplateExtensions = {
       isWbsCellReadOnly: (cell) => {
-        return cell.data.catalog === Catalog.Typical},
+        return cell.data.catalog === Catalog.Typical;
+      },
     };
     const combinedExtensionMethods = {
       ...wbsCellTemplateExtensions,
@@ -786,13 +791,21 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       e.cancel = true;
     } else if (e.column.dataField === this.columnDefinitions.discountMultiplier.dataField && e.data.unitPrice === 0) {
       e.cancel = true;
-    } else if (!!e.data.annotationGroupId &&
-      (e.column.dataField === this.columnDefinitions.count.dataField || e.column.dataField === this.columnDefinitions.length.dataField)
+    } else if (
+      !!e.data.annotationGroupId &&
+      (e.column.dataField === this.columnDefinitions.count.dataField ||
+        e.column.dataField === this.columnDefinitions.length.dataField)
     ) {
       e.cancel = true;
-    } else if (e.column.dataField === this.columnDefinitions.count.dataField && e.data.measureType === ItemMeasureType.Length) {
+    } else if (
+      e.column.dataField === this.columnDefinitions.count.dataField &&
+      e.data.measureType === ItemMeasureType.Length
+    ) {
       e.cancel = true;
-    } else if (e.column.dataField === this.columnDefinitions.length.dataField && e.data.measureType === ItemMeasureType.Count) {
+    } else if (
+      e.column.dataField === this.columnDefinitions.length.dataField &&
+      e.data.measureType === ItemMeasureType.Count
+    ) {
       e.cancel = true;
     }
   }
