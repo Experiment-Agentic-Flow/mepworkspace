@@ -8,5 +8,7 @@ export const environment : IEnvironment = {
   consumerKey: 'TO_BE_UPDATED',
   productId: 'TO_BE_UPDATED',
   redirectUrl: 'TO_BE_UPDATED',
-  tpaasUrl: 'TO_BE_UPDATED'
+  tpaasUrl: 'TO_BE_UPDATED',
+  cmsAuthUrl: 'TO_BE_UPDATED',
+  agentName: 'TO_BE_UPDATED'
 };

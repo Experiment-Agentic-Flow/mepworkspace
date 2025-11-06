@@ -1,1 +1,11 @@
-<router-outlet></router-outlet>
+<ng-container *ngIf="isReady">
+  <mep-chat-bot-button  *ngIf="false"></mep-chat-bot-button>
+  <mep-chat-bot [agentName]="appAgentName()" ></mep-chat-bot>
+  
+  <router-outlet></router-outlet>
+</ng-container>
+
+
+<ng-template #onlyOutlet>
+  <router-outlet></router-outlet>
+</ng-template>
