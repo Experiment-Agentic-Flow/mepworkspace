@@ -1,3 +1,5 @@
+import { SharedMepChatBotDataAccessModule } from '@hcworkspace/shared-platform-mep-chat-bot-data-access';
+import { SharedMepChatBotFeatureModule } from '@hcworkspace/shared-platform-mep-chat-bot-feature';
 import { CommonModule } from '@angular/common';
 import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
 import { NgModule, computed, inject, signal } from '@angular/core';
@@ -165,6 +167,7 @@ import { NavigationService } from './services/navigation.service';
 import { SetJobErrorComponent } from './set-job-error/set-job-error.component';
 import { SetJobComponent } from './set-job/set-job.component';
 import { TranslocoHttpLoader } from './transloco.loader';
+import { mepChatBotDataAccessConfig } from './module-configs/mep-chat-bot-data-acess.config';
 
 @NgModule({
   declarations: [AppComponent, SetJobComponent, SetJobErrorComponent],
@@ -239,6 +242,8 @@ import { TranslocoHttpLoader } from './transloco.loader';
     LivecountMepGridViewsDataAccessModule,
     LivecountMepGridViewsFeatureModule,
     ConnectionInterruptedComponent,
+    SharedMepChatBotDataAccessModule.forRoot(mepChatBotDataAccessConfig),
+    SharedMepChatBotFeatureModule,
   ],
   providers: [
     {
