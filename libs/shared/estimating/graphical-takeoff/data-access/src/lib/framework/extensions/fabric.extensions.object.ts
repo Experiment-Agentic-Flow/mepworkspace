@@ -24,6 +24,7 @@ export class FabricExtensionsObject {
           'drawingId',
           'elevation',
           'endPoint',
+          'estimateId',
           'groupId',
           'groupType',
           'hidden',
