@@ -48,20 +48,23 @@ export class SelectionRectangleToolHandler extends CanvasToolHandler {
     if (event.button === FABRIC_MOUSE_EVENT_BUTTONS.middle) {
       return;
     }
+    if (!this.selectionRectangle){
+      this.options.groupId = ObjectUtils.generateGuid();
+      
+      this.mouseStartCoord = this.canvas.getPointer(event.e);
+      
+      this.selectionRectangle = this.objectFactory.buildRectangle(
+        this.options,
+        this.mouseStartCoord.y,
+        this.mouseStartCoord.x,
+        0,
+        0
+      ) as FabricSelectionRectangle;
 
-    this.mouseStartCoord = this.canvas.getPointer(event.e);
-    this.options.groupId = ObjectUtils.generateGuid();
-    this.selectionRectangle = this.objectFactory.buildRectangle(
-      this.options,
-      this.mouseStartCoord.y,
-      this.mouseStartCoord.x,
-      0,
-      0
-    ) as FabricSelectionRectangle;
-
-    this.utilities.setObjectSpecialStyle(this.selectionRectangle);
-    this.selectionRectangle.setCoords();
-    this.canvas.add(this.selectionRectangle);
+      this.utilities.setObjectSpecialStyle(this.selectionRectangle);
+      this.selectionRectangle.setCoords();
+      this.canvas.add(this.selectionRectangle);
+    }
   }
 
    onMouseUp(): void {
@@ -75,6 +78,8 @@ export class SelectionRectangleToolHandler extends CanvasToolHandler {
         this.selectionRectangle.setCoords();
 
         this.utilities.moveToMainCanvas(this.selectionRectangle);
+        this.canvas.remove(this.selectionRectangle);
+        this.canvas.requestRenderAll();
         this.selectionRectangleService.saveSelectionRectangle(this.selectionRectangle);
         this.resetToolState();
       }
@@ -120,9 +125,16 @@ export class SelectionRectangleToolHandler extends CanvasToolHandler {
       groupId: this.options.groupId,
     };
 
+    this.selectionRectangle?.canvas?.remove(this.selectionRectangle);
     this.resetToolState();
+    this.canvas.requestRenderAll();
 
     return data;
+  }
+
+  protected resetToolState(): void {
+    this.resetRun();
+    super.resetToolState();
   }
 
   //To be done in a later story

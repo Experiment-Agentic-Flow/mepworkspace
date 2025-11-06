@@ -2,6 +2,7 @@ import { Feature, LicenseV4Using } from '@hcworkspace/shared/platform/mep-licens
 
 // NOTE: do not use optional fields on IEnvironment. Any field added here should be added everywhere IEnvironment is implemented.
 export interface IEnvironment {
+  // Features specific to agent chat environment
   readonly applicationHome: string;
   readonly applicationId: string;
   readonly applicationName: string;
@@ -19,6 +20,7 @@ export interface IEnvironment {
   readonly licenseFeatures: Array<Feature>;
   readonly redirectUrl: string;
   readonly tpaasUrl: string;
+  readonly agentChatFeatures: IAgentChatEnvironmentFeatures;
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it
@@ -41,6 +43,7 @@ export class IEnvironmentTest implements IEnvironment {
   licenseFeatures = null;
   redirectUrl = null;
   tpaasUrl = null;
+  agentChatFeatures = null;
 }
 
 interface IEnvironmentFeatures {
@@ -50,4 +53,10 @@ interface IEnvironmentFeatures {
   showDistributorStock: boolean;
   showCurrencySymbol: boolean;
   showRelationsAdditionalColumns: boolean;
+}
+
+interface IAgentChatEnvironmentFeatures {
+  chatEnv: 'development' | 'stage';
+  chatAgentId: string;
+  agenticIframeUrl: string;
 }

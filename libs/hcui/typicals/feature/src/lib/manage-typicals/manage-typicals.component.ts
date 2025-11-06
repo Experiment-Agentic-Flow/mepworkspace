@@ -11,7 +11,7 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
 import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { TRANSLOCO_SCOPE, TranslocoDirective } from '@jsverse/transloco';
-import { DxPopupModule, DxTooltipModule } from 'devextreme-angular';
+import { DxAccordionModule, DxPopupModule, DxTooltipModule } from 'devextreme-angular';
 import { cloneDeep, isEqual } from 'lodash';
 import { NgxTrimDirectiveModule } from 'ngx-trim-directive';
 import { Observable, Subject, combineLatest, filter, of, take, takeUntil } from 'rxjs';
@@ -26,6 +26,7 @@ import { WorkBreakdownQuantityGridComponent } from '../work-breakdown-quantity-g
   imports: [
     CommonModule,
     DxPopupModule,
+    DxAccordionModule,
     TranslocoDirective,
     DxTooltipModule,
     FormsModule,
@@ -70,6 +71,8 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
   wbsTagsList: WbsTagForTypical[];
   editTypicalRequest: TypicalDefinition;
   showTypicalPopUp = false;
+  accordionItems: any[] = [];
+  accordionSelectedItems: any[] = [];
 
   get typicalName() {
     return this.manageTypicalsForm.get('typicalsName') || null;
@@ -100,6 +103,9 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.isSpinnerVisible$ = of(false);
+
+    this.initializeAccordion();
+
     this.typicalsFacade.isExistingTypical$
       .pipe(
         takeUntil(this.unsubscribe$),
@@ -302,6 +308,28 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
     this.estimateLineItemIds = this.estimateLineItemIds.filter((id) => !estimateLineItemIds.includes(id));
   }
 
+  initializeAccordion(): void {
+    this.accordionItems = [
+      { id: 0, title: 'wbs' },
+      { id: 1, title: 'items' },
+    ];
+
+    this.accordionSelectedItems = this.accordionItems.filter((item, index) => {
+      const storageKey = index === 0 ? 'typicals-wbs' : 'typicals-items';
+      return localStorage.getItem(storageKey) !== 'collapse';
+    });
+  }
+
+  onAccordionSelectionChanged(e: any): void {
+    const selectedItems = e.component.option('selectedItems') || [];
+    const allItems = e.component.option('items') || [];
+
+    const selectedIndices = selectedItems.map((item: any) => allItems.indexOf(item));
+
+    ['typicals-wbs', 'typicals-items'].forEach((key, index) => {
+      localStorage.setItem(key, selectedIndices.includes(index) ? 'expand' : 'collapse');
+    });
+  }
   ngOnDestroy(): void {
     this.estimatesTakeoffApi.setSelectedItems([]);
     this.unsubscribe$.next();

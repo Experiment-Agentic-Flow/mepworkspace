@@ -108,7 +108,6 @@ export class DesignationsAutoCreateComponent {
 
   onSelectedDrawingChanged(drawing: Drawing | null) {
     this.aiDesignationsFacade.aiDrawingSelected(drawing);
-    this.sharedGraphicalTakeoffApi.cancelSelectionRectangle();
   }
 
   onCancelButtonClicked(e) {

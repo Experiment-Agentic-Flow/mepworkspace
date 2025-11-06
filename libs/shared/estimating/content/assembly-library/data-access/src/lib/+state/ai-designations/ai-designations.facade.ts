@@ -48,6 +48,10 @@ export class AiDesignationsFacade {
     );
   }
 
+  deleteAllSchedules(){
+    this.store.dispatch(AiDesignationsActions.deleteAllSchedules());
+  }
+
   createAiDesignationsHub(estimateId: string, userId: string) {
     const hub = {
       url: `${this.aiDesignationsSagaHub.url}?userId=${userId}&estimateId=${estimateId}`,

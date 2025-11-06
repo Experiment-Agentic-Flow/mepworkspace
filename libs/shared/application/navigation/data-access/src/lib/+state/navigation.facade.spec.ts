@@ -25,6 +25,7 @@ describe('NavigationFacade', () => {
     isMenuTypeLoaded: false,
     isTopbarElementsLoaded: false,
     isSidebarShownLoaded: false,
+    isTrimbleAssistantVisible: false,
   };
 
   let store: MockStore<NavigationPartialState>;
@@ -53,7 +54,6 @@ describe('NavigationFacade', () => {
     let menyType;
     facade.menuType$.subscribe((receivedMenuType) => (menyType = receivedMenuType));
     expect(menyType).toEqual('Home');
-
   });
 
   it('topbarElements$ is updated with the status from the store', () => {
@@ -86,7 +86,6 @@ describe('NavigationFacade', () => {
     let activeMenu;
     facade.activeMenu$.subscribe((receivedActiveMenu) => (activeMenu = receivedActiveMenu));
     expect(activeMenu).toEqual('menuCloseout');
-
   });
 
   it('isSidebarExpanded$ is updated with the status from the store', () => {
@@ -132,7 +131,6 @@ describe('NavigationFacade', () => {
     let title;
     facade.title$.subscribe((receivedTitle) => (title = receivedTitle));
     expect(title).toEqual('title');
-
   });
 
   it('homeRoute$ is updated with the status from the store', () => {
@@ -193,7 +191,6 @@ describe('NavigationFacade', () => {
     let isMenuTypeLoaded;
     facade.isMenuTypeLoaded$.subscribe((receivedStatus) => (isMenuTypeLoaded = receivedStatus));
     expect(isMenuTypeLoaded).toEqual(true);
-
   });
 
   it('isTopbarElementsLoaded$ is updated with the status from the store', () => {
@@ -290,7 +287,7 @@ describe('NavigationFacade', () => {
   });
 
   it('setIsSidebarExpanded() should dispatch a setIsSidebarExpanded action', () => {
-    const dispatchSpy = jest.spyOn(store, 'dispatch')
+    const dispatchSpy = jest.spyOn(store, 'dispatch');
 
     const facade = new NavigationFacade(store);
     const isSidebarExpanded = true;
@@ -400,5 +397,17 @@ describe('NavigationFacade', () => {
     const action = dispatchSpy.mock.calls[0][0];
 
     expect(action).toEqual(NavigationActions.setUserSettings({ userSettings }));
+  });
+
+  it('setTrimbleAssistantVisible() should dispatch a setTrimbleAssistantVisible action', () => {
+    const dispatchSpy = jest.spyOn(store, 'dispatch');
+
+    const facade = new NavigationFacade(store);
+    const isTrimbleAssistantVisible = true;
+
+    facade.setTrimbleAssistantVisible(isTrimbleAssistantVisible);
+    const action = dispatchSpy.mock.calls[0][0];
+
+    expect(action).toEqual(NavigationActions.setTrimbleAssistantVisible({ isTrimbleAssistantVisible }));
   });
 });

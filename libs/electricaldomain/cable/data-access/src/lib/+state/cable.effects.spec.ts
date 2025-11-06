@@ -13,7 +13,7 @@ import { HttpClientModule } from '@angular/common/http';
 import { CableDataAccessConfig } from '../config/cable.config';
 import { TranslocoTestingModule } from '@jsverse/transloco'
 import { ApplyStateService } from 'libs/electricaldomain/common/data-access/src/lib/services/apply-service';
-import { CableEntity, ViewCable } from './cable.models';
+import { AllowanceType, CableEntity, CableLength, ViewCable } from './cable.models';
 
 function createCableFacade(options: { isInGround?: boolean } = {}): Partial<CableFacade> {
   return {
@@ -25,6 +25,7 @@ function createCableFacade(options: { isInGround?: boolean } = {}): Partial<Cabl
       connectionType: 1,
       size: { id: 5, isAuto: true },
       cableThermalSettings: { temperature: 55 },
+      cableLength: { length: 10 },
     } as ViewCable),
     regulation$: of(8),
     fetchedProjectId$: of('project-id'),
@@ -60,6 +61,7 @@ describe('CableEffects', () => {
         connectionType: 1,
         size: { id: 5, isAuto: true },
         cableThermalSettings: { temperature: 55 },
+        cableLength: { length: 10 },
       } as ViewCable),
       regulation$: of(8),
       fetchedProjectId$: of('project-id'),
@@ -163,6 +165,7 @@ describe('CableEffects', () => {
         connectionType: 1,
         size: { id: 5, isAuto: true },
         cableThermalSettings: { temperature: 55 },
+        cableLength: { length: 10 },
       } as ViewCable;
       cableFacade.fetchedCable$ = of(cable);
 
@@ -227,6 +230,7 @@ describe('CableEffects', () => {
         connectionType: 1,
         size: { id: 5, isAuto: true },
         cableThermalSettings: { temperature: 55 },
+        cableLength: { length: 10 },
        } as ViewCable;
 
        const outcome1 = CableActions.getCalculatedCaSuccess({ calculatedCa: response });
@@ -298,6 +302,7 @@ describe('CableEffects', () => {
         connectionType: 1,
         size: { id: 5, isAuto: true },
         cableThermalSettings: { temperature: 55 },
+        cableLength: { length: 10 },
        } as ViewCable;
 
        const outcome1 = CableActions.getCalculatedCaSuccess({ calculatedCa: response });
@@ -356,5 +361,37 @@ describe('CableEffects', () => {
        applyService.applyAfterChangeState = false;
        expect(effects.getCalculatedCa$).toBeObservable(expected);
      });
+  });
+
+  describe('callCableActionsUpdateCableOptions$', () => {
+    it('should dispatch updateCableOptions when setCableLength is dispatched', () => {
+      const cable = {
+        id: 'cable-id',
+        inGroundProperties: { depthOfLay: 0.5 },
+        cableType: { id: 406665078 },
+        installationMethod: { id: 46 },
+        connectionType: 1,
+        size: { id: 5, isAuto: true },
+        cableThermalSettings: { temperature: 55 },
+        cableLength: { length: 10 },
+      } as ViewCable;
+      const cableLength: CableLength = {
+        length: 10,
+        distance: 0,
+        overrideDesignAllowance: 0,
+        overrideDesignAllowanceType: AllowanceType.Meters,
+        shouldOverrideDesignAllowance: false
+      };
+      const action = CableActions.setCableLength({ cableLength: cableLength });
+      const expected = CableActions.updateCableOptions({
+        projectId: 'project-id',
+        cableId: 'cable-id',
+        cable,
+      });
+
+      actions$ = hot('a', { a: action });
+
+      expect(effects.callCableActionsUpdateCableOptions$).toBeObservable(cold('a', { a: expected }));
+    });
   });
 });

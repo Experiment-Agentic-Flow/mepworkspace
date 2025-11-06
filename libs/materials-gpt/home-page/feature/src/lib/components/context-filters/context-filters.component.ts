@@ -20,7 +20,7 @@ export class ContextFiltersComponent {
   ];
 
   ngOnInit(): void {
-    this.contextSelected.emit(DocumentType.AllData);
+    this.contextSelected.emit(this.selectedValue);
   }
 
   selectContext(chip: { label: string; value?: DocumentType }): void {

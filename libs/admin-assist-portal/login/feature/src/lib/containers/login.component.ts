@@ -20,7 +20,7 @@ export class LoginComponent implements OnInit {
   ) {}
 
   ngOnInit() { 
-    this.tradeServiceLink = `<a href="${this.stateService.tradeServiceLink}" target="_blank">Trade Service</a>`;
+    this.tradeServiceLink = `<a href="${this.stateService.tradeServiceUrl}" target="_blank">Trade Service</a>`;
     window.addEventListener('load', () => this.showErrorModal());
 
     this.stateService.isAuthenticated$.subscribe((isAuthenticated) => {
