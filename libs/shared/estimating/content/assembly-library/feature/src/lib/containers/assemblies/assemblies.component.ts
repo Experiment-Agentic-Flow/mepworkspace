@@ -20,7 +20,6 @@ import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { SharedSchedulesFeatureModule } from '@hcworkspace/shared/estimating/schedules/feature';
-import { SchedulesFacade } from '@hcworkspace/shared/estimating/schedules/data-access';
 import { ContentList } from '@hcworkspace/shared/content/list-management/model';
 import { SchedulesApi } from '@hcworkspace/shared/estimating/schedules/api';
 

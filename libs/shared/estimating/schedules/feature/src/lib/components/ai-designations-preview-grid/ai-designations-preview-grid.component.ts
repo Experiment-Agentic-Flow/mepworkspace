@@ -1,17 +1,11 @@
-import { Component, effect, input, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, effect, input, OnInit } from '@angular/core';
 import {
   createScrollOptions,
-  MEPGridComponent,
   MEPGridOptions,
-  SharedUserInterfaceMepGridModule,
 } from '@hcworkspace/shared/user-interface/mep-grid';
-import { MEPToolbarItem, SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { ProviderScope } from '@jsverse/transloco';
-import { Subject } from 'rxjs';
 
 import { AiDesignationsPreviewGridConfig } from './configuration/ai-designations-preview-grid-config';
-import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { CommonModule } from '@angular/common';
 import { AISchedule, Assembly, ContentList } from '@hcworkspace/shared/estimating/content/assembly-library/model';
 import { ContentListManagementApi } from '@hcworkspace/shared/content/list-management/api';
 import { ContentListManagementApiService } from '@hcworkspace/shared/content/list-management/data-access';
