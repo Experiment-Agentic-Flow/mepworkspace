@@ -1,12 +1,11 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Signal } from '@angular/core';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { StateService } from '@hcworkspace/shared/application/navigation/feature';
 import { Menu, MenuOptions } from '@hcworkspace/shared/application/navigation/model';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { MepFeatureService } from '@hcworkspace/shared/feature-flags/data-access';
-import { Observable, of } from 'rxjs';
-import { filter, map, take } from 'rxjs/operators';
+import { FeatureFlagsApiService } from '@hcworkspace/shared/feature-flags/data-access';
+import { combineLatest, Observable, of } from 'rxjs';
+import { filter, map } from 'rxjs/operators';
 
 @Injectable({ providedIn: 'root' })
 export class NavigationStateService implements StateService {
@@ -21,24 +20,22 @@ export class NavigationStateService implements StateService {
   constructor(
     private mepAuthenticationFacade: MepAuthenticateFacade,
     private navigationFacade: NavigationFacade,
-    private featureFlagsApi: FeatureFlagsApi,
-    mepFeatureService: MepFeatureService
+    private featureFlagsApi: FeatureFlagsApiService
   ) {
-    mepFeatureService
-      .requestFeatureFlags()
-      .pipe(take(1))
-      .subscribe((flags) => {
-        this.featureFlags = flags;
+    // Combine menuType$ with feature flags data to make menu reactive
+    this.menuOptions$ = combineLatest([
+      this.navigationFacade.menuType$.pipe(filter((menuType) => !!menuType)),
+      this.featureFlagsApi.featureFlagData$,
+    ]).pipe(
+      map(([menuType, featureFlags]) => {
+        console.log('🔄 Menu rebuilding with feature flags:', featureFlags);
+        return this.defaultMenu();
+      })
+    );
 
-        this.menuOptions$ = this.navigationFacade.menuType$.pipe(
-          filter((menuType) => !!menuType),
-          map((_) => this.defaultMenu())
-        );
-
-        navigationFacade.setMenuType('Home');
-        navigationFacade.setIsSidebarShown(true);
-        navigationFacade.setIsSidebarExpanded(true);
-      });
+    navigationFacade.setMenuType('Home');
+    navigationFacade.setIsSidebarShown(true);
+    navigationFacade.setIsSidebarExpanded(true);
 
     this.isAuthenticated$ = this.mepAuthenticationFacade.isAuthenticated$;
     this.canSignOut$ = of(true);
@@ -143,14 +140,7 @@ export class NavigationStateService implements StateService {
   }
 
   getFeatureFlagStatus(flagName: string): boolean {
-    // This is the preferred, correct way to get a Feature Flag status, as a Signal.
-    // However, loadFeatureFlags$ in feature-flags.effects.ts isn't working for fabui for some reason...
-    // requestFeatureFlags() isn't being called even though the loadFeatureFlags$ effect is triggered.
-    //
-    // const test: Signal<boolean> = this.featureFlagsApi.getFlagStatus(flagName);
-    // return test();
-
-    // For now, simply check the list of flags returned by MepFeatureService in the constructor
-    return this.featureFlags.includes(flagName);
+    const test: Signal<boolean> = this.featureFlagsApi.getFlagStatus(flagName);
+    return test();
   }
 }
