@@ -196,7 +196,7 @@ export class ResultsPanelComponent extends ContentPanelBase<ISearchResultsPanelC
     component.enableMultiSelect = this.options.enableMultiSelect;
 
     this.searchFacade.resultDetails$.pipe(takeUntil(this.componentSubscriptionActive)).subscribe((resultDetails) => {
-      component.setSearchResultDetails(resultDetails);
+      component.setDetails(resultDetails);
     });
   };
 
@@ -228,7 +228,7 @@ export class ResultsPanelComponent extends ContentPanelBase<ISearchResultsPanelC
       this.itemRowDblClicked.emit();
     });
 
-    component.searchResultDetailsRequested.pipe(takeUntil(this.componentSubscriptionActive)).subscribe((resultId) => {
+    component.detailsExpanded.pipe(takeUntil(this.componentSubscriptionActive)).subscribe((resultId) => {
       this.searchFacade.loadResultDetails(resultId);
     });
   }

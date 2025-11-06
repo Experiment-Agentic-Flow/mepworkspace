@@ -13,6 +13,7 @@ export class SearchResultDetailsGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent, { static: true }) masterDetailsGrid: MEPGridComponent;
   assemblyCategory = input<string>();
   details = input<any[]>([]);
+  resultId = input<string>();
   detailsGridOptions = input<MEPGridOptions>();
 
   unsubscribe$ = new Subject<void>();
@@ -21,7 +22,7 @@ export class SearchResultDetailsGridComponent implements OnInit, OnDestroy {
   constructor() {
     effect(() => {
       if (this.gridOptions) {
-        this.gridOptions.dataSource = this.details();
+        this.gridOptions.dataSource = this.details().find((detail) => detail.id === this.resultId())?.items ?? [];
         this.refreshGrid();
       }
     });
