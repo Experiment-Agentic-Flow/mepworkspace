@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { CoreTakeoffAction } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { TakeoffOrchestratorCommands } from '@hcworkspace/hcui/takeoff/orchestrator/api';
 import { AnnotationCommands, AnnotationEvents } from '@hcworkspace/shared/estimating/annotations/api';
 import { DrawingCommands } from '@hcworkspace/shared/estimating/drawings/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
@@ -92,9 +93,9 @@ export class SplitWindowDrawingBroadcastEffects {
         ofType(SplitWindowDrawingActions.commitTakeoff),
         concatMap((action) => [
           this.broadcastService.publish(
-            AnnotationCommands.linkedAnnotationGroupsPersistenceRequiresHandling(
-              action.payload.annotationGroupPersistenceData
-            )
+            TakeoffOrchestratorCommands.setTakeoffAnnotationGroups({
+              annotationGroups: action.payload.annotationGroups,
+            })
           ),
           this.broadcastService.publish(SplitWindowDrawingBroadcastActions.broadcastCommitTakeoffFromSplitDrawing()),
         ])

@@ -280,7 +280,7 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
       // using first group: even if the measurement is multi-page, linking is initiated from a single group
       this.linkAnnotationGroupToSelectedLineItem(data.groupsToSave[0], takeoffInProgress.isLinkToEstimatingStep);
     } else {
-      this.splitWindowDrawingFacade.commitTakeoff(data);
+      this.splitWindowDrawingFacade.commitTakeoff(data.groupsToSave);
     }
   }
 

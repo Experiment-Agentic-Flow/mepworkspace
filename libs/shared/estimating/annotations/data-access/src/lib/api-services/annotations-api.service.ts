@@ -11,7 +11,6 @@ import { Store } from '@ngrx/store';
 import { map } from 'rxjs';
 import * as AnnotationActions from '../+state/annotations.actions';
 import { AnnotationsFacade } from '../+state/annotations.facade';
-import { toSignal } from '@angular/core/rxjs-interop';
 
 /**
  * `AnnotationsApiService`
@@ -58,12 +57,8 @@ export class AnnotationsApiService implements AnnotationsApi {
   readonly isAnnotationGroupDeleted$ = this.annotationsFacade.isAnnotationGroupDeleted$;
 
   readonly linkedAnnotationGroupsPersistenceRequiresHandling$ = this.actions$.pipe(
-    ofType(AnnotationActions.linkedAnnotationGroupsPersistenceRequiresHandling, AnnotationCommands.linkedAnnotationGroupsPersistenceRequiresHandling),
+    ofType(AnnotationActions.linkedAnnotationGroupsPersistenceRequiresHandling),
     map((action) => action.data)
-  );
-
-  readonly linkedAnnotationGroupsPersistenceRequiresHandling = toSignal(
-    this.linkedAnnotationGroupsPersistenceRequiresHandling$
   );
 
   readonly linkedAnnotationGroupsDeletionRequiresHandling$ = this.actions$.pipe(

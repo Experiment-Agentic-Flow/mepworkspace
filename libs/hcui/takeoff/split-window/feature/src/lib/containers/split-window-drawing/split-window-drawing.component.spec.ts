@@ -889,7 +889,7 @@ describe('SplitWindowDrawingComponent', () => {
           linkedAnnotationGroupsPersistenceRequiresHandling$.next(annotationGroupPersistenceData);
 
           expect(splitWindowDrawingFacade.commitTakeoff).toHaveBeenCalledTimes(1);
-          expect(splitWindowDrawingFacade.commitTakeoff).toHaveBeenCalledWith(annotationGroupPersistenceData);
+          expect(splitWindowDrawingFacade.commitTakeoff).toHaveBeenCalledWith([annotationGroup]);
         });
       });
 

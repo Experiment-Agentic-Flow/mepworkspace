@@ -1,12 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { CoreTakeoffAction } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { TakeoffOrchestratorCommands } from '@hcworkspace/hcui/takeoff/orchestrator/api';
+import { AnnotationCommands, AnnotationEvents } from '@hcworkspace/shared/estimating/annotations/api';
 import {
-  AnnotationCommands,
-  AnnotationEvents,
-  AnnotationGroupPersistenceData,
-} from '@hcworkspace/shared/estimating/annotations/api';
-import {
-  ActionType,
   AnnotationGroup,
   AnnotationGroupSaveObject,
   CrudOperation,
@@ -427,23 +423,14 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
   });
 
   describe('broadcastCommitTakeoff$', () => {
-    it('should publish linkedAnnotationGroupsPersistenceRequiresHandling and broadcastCommitTakeoffFromSplitDrawing actions when commitTakeoff action has been dispatched', () => {
+    it('should publish setTakeoffAnnotationGroups and broadcastCommitTakeoffFromSplitDrawing actions when commitTakeoff action has been dispatched', () => {
       const annotationGroups = [{ id: 'test_id' }] as AnnotationGroup[];
-      const annotationGroupPersistenceData: AnnotationGroupPersistenceData = {
-        groupsToSave: annotationGroups,
-        groupIdsToDelete: [],
-        annotationsToDeleteInfo: [],
-        actionType: ActionType.commitPendingAnnotations,
-      };
-
-      actions$ = hot('-a', {
-        a: SplitWindowDrawingActions.commitTakeoff({ annotationGroupPersistenceData }),
-      });
+      actions$ = hot('-a', { a: SplitWindowDrawingActions.commitTakeoff({ annotationGroups }) });
 
       effects.broadcastCommitTakeoff$.subscribe();
       expect(actions$).toSatisfyOnFlush(() => {
         expect(broadcastService.publish).toHaveBeenCalledWith(
-          AnnotationCommands.linkedAnnotationGroupsPersistenceRequiresHandling(annotationGroupPersistenceData)
+          TakeoffOrchestratorCommands.setTakeoffAnnotationGroups({ annotationGroups })
         );
         expect(broadcastService.publish).toHaveBeenCalledWith(
           SplitWindowDrawingBroadcastActions.broadcastCommitTakeoffFromSplitDrawing()

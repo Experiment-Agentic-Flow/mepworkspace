@@ -6,13 +6,13 @@ import { CoreTakeoffAction, CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/
 import { EstimateLineItemMapperService } from '@hcworkspace/hcui/takeoff/orchestrator/util';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 import { WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
-import { AnnotationsApi, AnnotationGroupPersistenceData } from '@hcworkspace/shared/estimating/annotations/api';
-import { ActionType, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import * as EstimateTakeoffAction from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import {
   TakeoffOrchestratorAction,
   TakeoffOrchestratorDataAccessStateServiceInterface,
+  TakeoffOrchestratorFacade,
   TakeoffWbsBuilderService,
 } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { provideMockActions } from '@ngrx/effects/testing';
@@ -33,7 +33,7 @@ import {
 describe('GenerateLineItemOrchestratorEffects', () => {
   let actions$: ReplaySubject<Action>;
   let annotationGroups: AnnotationGroup[];
-  let annotationGroupPersistenceData: AnnotationGroupPersistenceData;
+  let annotationGroupsSignal: ReturnType<typeof signal<AnnotationGroup[]>>;
   let activeTakeoff: any;
   const estimateId = 'est_1234';
   let hcuiWbsApi: HcuiWbsApi;
@@ -42,18 +42,13 @@ describe('GenerateLineItemOrchestratorEffects', () => {
   let stateService: TakeoffOrchestratorDataAccessStateServiceInterface;
   let takeoffWbsBuilderService: TakeoffWbsBuilderService;
   let estimateLineItemMapperService: EstimateLineItemMapperService;
-  let annotationsApi: AnnotationsApi;
+  let takeoffOrchestratorFacade: TakeoffOrchestratorFacade;
   let effect: GenerateLineItemOrchestratorEffects;
 
   beforeEach(() => {
     actions$ = new ReplaySubject(1);
     annotationGroups = [createMockAnnotationGroup()];
-    annotationGroupPersistenceData = {
-      groupsToSave: annotationGroups,
-      groupIdsToDelete: [],
-      annotationsToDeleteInfo: [],
-      actionType: ActionType.commitPendingAnnotations,
-    } as AnnotationGroupPersistenceData;
+    annotationGroupsSignal = signal<AnnotationGroup[]>([]);
 
     takeoffWbsBuilderService = MockService(TakeoffWbsBuilderService, {
       setWbsPropertiesForLineItem: jest.fn(),
@@ -79,11 +74,9 @@ describe('GenerateLineItemOrchestratorEffects', () => {
       suggestedTags: signal<WbsNodeExtended[]>([]),
     });
 
-    annotationsApi = MockService(AnnotationsApi, {
-      linkedAnnotationGroupsPersistenceRequiresHandling: signal<AnnotationGroupPersistenceData | undefined>(
-        undefined
-      ),
-    });
+    takeoffOrchestratorFacade = {
+      takeoffAnnotationGroups: annotationGroupsSignal,
+    } as any;
 
     estimateLineItemMapperService = {
       mapToEstimateLineItem: jest
@@ -101,7 +94,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
         { provide: TakeoffWbsBuilderService, useValue: takeoffWbsBuilderService },
         { provide: TakeoffOrchestratorDataAccessStateServiceInterface, useValue: stateService },
         { provide: HcuiWbsApi, useValue: hcuiWbsApi },
-        { provide: AnnotationsApi, useValue: annotationsApi },
+        { provide: TakeoffOrchestratorFacade, useValue: takeoffOrchestratorFacade },
         { provide: EstimateLineItemMapperService, useValue: estimateLineItemMapperService },
         provideMockActions(() => actions$),
         provideMockStore({}),
@@ -148,7 +141,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
       coreTakeoffFacade.activeTakeoff$ = of(activeTakeoff);
 
       automaticFittingsFacade.isFittingGenerationEnabled$ = of(true);
-      jest.spyOn(annotationsApi, 'linkedAnnotationGroupsPersistenceRequiresHandling').mockReturnValue(annotationGroupPersistenceData);
+      annotationGroupsSignal.set(annotationGroups);
 
       const lineItem = createPartialLineItem();
       const mappedLineItem = {
@@ -184,7 +177,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
 
     it('should dispatch the createAssemblyLineItemAnnotations action if the item is an assembly, auto fittings are enabled and the line item is length based', () => {
       automaticFittingsFacade.isFittingGenerationEnabled$ = of(true);
-      jest.spyOn(annotationsApi, 'linkedAnnotationGroupsPersistenceRequiresHandling').mockReturnValue(annotationGroupPersistenceData);
+      annotationGroupsSignal.set(annotationGroups);
 
       const lineItem = { ...createPartialLineItem(), isAssembly: true };
       const mappedLineItem = createMockMappedLineItem(activeTakeoff, createMockDrawing(), estimateId, lineItem);
@@ -211,7 +204,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
     });
 
     it('should dispatch the createComponentLineItemsAnnotations action if auto fittings are not enabled', () => {
-      jest.spyOn(annotationsApi, 'linkedAnnotationGroupsPersistenceRequiresHandling').mockReturnValue(annotationGroupPersistenceData);
+      annotationGroupsSignal.set(annotationGroups);
 
       const lineItem = createPartialLineItem();
       const mappedLineItem = createMockMappedLineItem(activeTakeoff, createMockDrawing(), estimateId, lineItem);
@@ -237,7 +230,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
     });
 
     it('should dispatch the createAssemblyLineItemAnnotations action the item is an assembly, auto fittings are not enabled', () => {
-      jest.spyOn(annotationsApi, 'linkedAnnotationGroupsPersistenceRequiresHandling').mockReturnValue(annotationGroupPersistenceData);
+      annotationGroupsSignal.set(annotationGroups);
 
       const lineItem = { ...createPartialLineItem(), isAssembly: true };
       const mappedLineItem = createMockMappedLineItem(activeTakeoff, createMockDrawing(), estimateId, lineItem);
@@ -262,7 +255,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
 
     it('should set the estimateLineItem on the annotation group and annotations and dispatch the createLineItemsAnnotations action', () => {
       annotationGroups[0].estimateLineItemId = undefined;
-      jest.spyOn(annotationsApi, 'linkedAnnotationGroupsPersistenceRequiresHandling').mockReturnValue(annotationGroupPersistenceData);
+      annotationGroupsSignal.set(annotationGroups);
 
       const lineItem = createPartialLineItem();
       const mappedLineItem = createMockMappedLineItem(activeTakeoff, createMockDrawing(), estimateId, lineItem);
@@ -296,7 +289,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
     it('should add wbs data to the line item and child line items if a wbs node was selected', () => {
       const selectedNodes = createMockWbsNodes();
       hcuiWbsApi.suggestedTags = signal<WbsNodeExtended[]>(selectedNodes);
-      jest.spyOn(annotationsApi, 'linkedAnnotationGroupsPersistenceRequiresHandling').mockReturnValue(annotationGroupPersistenceData);
+      annotationGroupsSignal.set(annotationGroups);
 
       const lineItem = createPartialLineItem();
       const mappedLineItem = createMockMappedLineItem(activeTakeoff, createMockDrawing(), estimateId, lineItem);
@@ -355,7 +348,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
       isFittingGenerationEnabledBehaviorSubject.next(false);
       featureDevAutomaticFittingsPreviewBehaviorSubject.next(false);
       fittingsSolutionsBehaviorSubject.next([]);
-      jest.spyOn(annotationsApi, 'linkedAnnotationGroupsPersistenceRequiresHandling').mockReturnValue(annotationGroupPersistenceData);
+      annotationGroupsSignal.set(annotationGroups);
 
       const lineItem = createPartialLineItem();
       const mappedLineItem = createMockMappedLineItem(activeTakeoff, createMockDrawing(), estimateId, lineItem);
@@ -463,7 +456,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
       };
 
       automaticFittingsFacade.fittingsSolutions$ = of([fittingSolution1, fittingSolution2]);
-      jest.spyOn(annotationsApi, 'linkedAnnotationGroupsPersistenceRequiresHandling').mockReturnValue(annotationGroupPersistenceData);
+      annotationGroupsSignal.set(annotationGroups);
 
       const lineItem = createPartialLineItem();
       const mappedLineItem = createMockMappedLineItem(activeTakeoff, createMockDrawing(), estimateId, lineItem);
@@ -559,7 +552,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
       };
 
       automaticFittingsFacade.fittingsSolutions$ = of([fittingSolution]);
-      jest.spyOn(annotationsApi, 'linkedAnnotationGroupsPersistenceRequiresHandling').mockReturnValue(annotationGroupPersistenceData);
+      annotationGroupsSignal.set(annotationGroups);
 
       const lineItem = createPartialLineItem();
       const mappedLineItem = {

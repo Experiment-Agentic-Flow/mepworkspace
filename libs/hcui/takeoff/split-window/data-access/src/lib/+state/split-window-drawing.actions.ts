@@ -1,5 +1,4 @@
 import { UpdateTakeoffSagaRequest } from '@hcworkspace/hcui/takeoff/orchestrator/model';
-import { AnnotationGroupPersistenceData } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
@@ -46,7 +45,7 @@ export const setTakeoffInProgressQty = createAction(
 
 export const commitTakeoff = createAction(
   '[Split Window Drawing] Commit Takeoff',
-  (payload: { annotationGroupPersistenceData: AnnotationGroupPersistenceData }) => ({ payload })
+  (payload: { annotationGroups: AnnotationGroup[] }) => ({ payload })
 );
 
 export const cancelTakeoff = createAction('[Split Window Drawing] Cancel Takeoff');
