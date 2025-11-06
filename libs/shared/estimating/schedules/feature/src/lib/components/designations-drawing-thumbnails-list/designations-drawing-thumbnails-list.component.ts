@@ -4,7 +4,7 @@ import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-acc
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { combineLatest } from 'rxjs';
 import { CommonModule } from '@angular/common';
-import { AiDesignationsFacade } from '@hcworkspace/shared/estimating/content/assembly-library/data-access';
+import { SchedulesFacade } from '@hcworkspace/shared/estimating/content/assembly-library/data-access';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
@@ -23,11 +23,11 @@ export class DesignationsDrawingThumbnailsListComponent {
   drawings: any[] = [];
   constructor(
     private drawingsFacade: DrawingsFacade,
-    private aiDesignationsFacade: AiDesignationsFacade,
+    private SchedulesFacade: SchedulesFacade,
     private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
   ) {
     effect(() => {
-      const selectedDrawing = this.aiDesignationsFacade.aiSelectedDrawing();
+      const selectedDrawing = this.SchedulesFacade.aiSelectedDrawing();
 
       //clear the selected drawings on close
       if (!selectedDrawing) {
@@ -46,7 +46,7 @@ export class DesignationsDrawingThumbnailsListComponent {
         }
     });
 
-    combineLatest([this.drawingsFacade.currentActiveDrawings$, this.aiDesignationsFacade.aiSchedules$])
+    combineLatest([this.drawingsFacade.currentActiveDrawings$, this.SchedulesFacade.aiSchedules$])
       .pipe(takeUntilDestroyed())
       .subscribe(([activeDrawings, aiSchedules]) => {
         const filteredResults = [...activeDrawings.filter((d) => d.isDigitalDrawing)].sort((a, b) => {
@@ -82,7 +82,7 @@ export class DesignationsDrawingThumbnailsListComponent {
     this.drawings = this.drawings.map((drawing) => {
       return {
         ...drawing,
-        disabled: drawing.id !== this.aiDesignationsFacade.aiSelectedDrawing()?.id,
+        disabled: drawing.id !== this.SchedulesFacade.aiSelectedDrawing()?.id,
       };
     });
   }
@@ -97,7 +97,7 @@ export class DesignationsDrawingThumbnailsListComponent {
   }
 
   onDrawingSelected(e: any) {
-    if (e.itemData.id !== this.aiDesignationsFacade.aiSelectedDrawing()?.id) {
+    if (e.itemData.id !== this.SchedulesFacade.aiSelectedDrawing()?.id) {
       const selectedDrawing = e.itemData as Drawing;
       this.selectedDrawingChanged.emit(selectedDrawing);
     }

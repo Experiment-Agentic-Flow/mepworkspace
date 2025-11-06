@@ -1,6 +1,6 @@
 import { CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { AiDesignationsFacade, AssembliesFacade } from '@hcworkspace/shared/estimating/content/assembly-library/data-access';
+import { SchedulesFacade, AssembliesFacade } from '@hcworkspace/shared/estimating/content/assembly-library/data-access';
 import {
   Assembly,
   ReplaceAssemblyRequest,
@@ -27,7 +27,7 @@ describe('AssembliesComponent', () => {
   let assembliesFacade: AssembliesFacade;
   let estimatesApi: EstimatesApi;
   let featureFlagsApi: FeatureFlagsApi;
-  let aiDesignationsFacade: AiDesignationsFacade;
+  let SchedulesFacade: SchedulesFacade;
   let sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi;
 
   beforeEach(() => {
@@ -54,7 +54,7 @@ describe('AssembliesComponent', () => {
     sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi);
     sharedGraphicalTakeoffApi.cancelAllSelectionRectangles = jest.fn();
 
-    aiDesignationsFacade = MockService(AiDesignationsFacade, {
+    SchedulesFacade = MockService(SchedulesFacade, {
       createAiDesignationsSuccess$: EMPTY,
     });
 
@@ -103,7 +103,7 @@ describe('AssembliesComponent', () => {
         { provide: AssembliesFacade, useValue: assembliesFacade },
         { provide: EstimatesApi, useValue: estimatesApi },
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
-        { provide: AiDesignationsFacade, useValue: aiDesignationsFacade },
+        { provide: SchedulesFacade, useValue: SchedulesFacade },
         { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
         {
           provide: TRANSLOCO_SCOPE,
@@ -137,9 +137,9 @@ describe('AssembliesComponent', () => {
 
   describe('createAiDesignationsSuccess$', () => {
     it('should call closePopUp when createAiDesignationsSuccess$ emits', () => {
-      const aiDesignationsFacade: AiDesignationsFacade = TestBed.inject(AiDesignationsFacade);
+      const SchedulesFacade: SchedulesFacade = TestBed.inject(SchedulesFacade);
       const createAiDesignationsSubject = new Subject<any>();
-      aiDesignationsFacade.createAiDesignationsSuccess$ = createAiDesignationsSubject.asObservable();
+      SchedulesFacade.createAiDesignationsSuccess$ = createAiDesignationsSubject.asObservable();
       initComponent();
       jest.spyOn(component, 'closePopUp');
       component.showDesignationsAutoCreate = true;
@@ -330,7 +330,7 @@ describe('AssembliesComponent', () => {
 
   describe('closePopUp', () => {
     it('should set showDesignationsAutoCreate to false, the selected AI drawing to null and cancel the selection rectangle', () => {
-      jest.spyOn(aiDesignationsFacade, 'aiDrawingSelected');
+      jest.spyOn(SchedulesFacade, 'aiDrawingSelected');
       initComponent();
       component.showDesignationsAutoCreate = true;
 
@@ -340,7 +340,7 @@ describe('AssembliesComponent', () => {
       component.closePopUp();
 
       expect(component.showDesignationsAutoCreate).toEqual(false);
-      expect(aiDesignationsFacade.aiDrawingSelected).toHaveBeenCalledWith(null);
+      expect(SchedulesFacade.aiDrawingSelected).toHaveBeenCalledWith(null);
       expect(component['sharedGraphicalTakeoffApi'].cancelAllSelectionRectangles).toHaveBeenCalled();
     });
   });

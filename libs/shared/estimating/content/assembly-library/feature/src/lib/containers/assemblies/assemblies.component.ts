@@ -3,7 +3,7 @@ import { AngularSplitModule } from 'angular-split';
 import { ProviderScope, TRANSLOCO_SCOPE, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { cloneDeep } from 'lodash';
 import { filter, take, takeUntil } from 'rxjs/operators';
-import { AiDesignationsFacade, AssembliesFacade } from '@hcworkspace/shared/estimating/content/assembly-library/data-access';
+import { SchedulesFacade, AssembliesFacade } from '@hcworkspace/shared/estimating/content/assembly-library/data-access';
 import { ContentList, SplitterConfig } from '@hcworkspace/shared/estimating/content/assembly-library/model';
 import { AssembliesGridComponent } from '../../components/assemblies/assemblies-grid.component';
 import { featureScopeFactory, featureScopeName } from '../../transloco.scope';
@@ -67,7 +67,7 @@ export class AssembliesComponent {
     private estimatesApi: EstimatesApi,
     private featureFlagsApi: FeatureFlagsApi,
     private translocoService: TranslocoService,
-    private aiDesignationsFacade: AiDesignationsFacade,
+    private SchedulesFacade: SchedulesFacade,
     private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
     @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[]
   ) {
@@ -90,7 +90,7 @@ export class AssembliesComponent {
 
     this.translationScope = scopes.find((x) => x.scope === featureScopeName);
 
-    aiDesignationsFacade.createAiDesignationsSuccess$.pipe(takeUntilDestroyed()).subscribe(() => {
+    SchedulesFacade.createAiDesignationsSuccess$.pipe(takeUntilDestroyed()).subscribe(() => {
       this.closePopUp();
     });
   }
@@ -138,9 +138,9 @@ export class AssembliesComponent {
   }
 
   closePopUp() {
-    this.aiDesignationsFacade.aiDrawingSelected(null);
+    this.SchedulesFacade.aiDrawingSelected(null);
     this.showDesignationsAutoCreate = false;
     this.sharedGraphicalTakeoffApi.cancelAllSelectionRectangles();
-    this.aiDesignationsFacade.deleteAllSchedules();
+    this.SchedulesFacade.deleteAllSchedules();
   }
 }

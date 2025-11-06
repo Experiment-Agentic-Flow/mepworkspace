@@ -5,7 +5,7 @@ import { AiDesignationsPreviewGridConfig } from './configuration/ai-designations
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input, signal } from '@angular/core';
 import { AiDesignationsPreviewGridComponent } from './ai-designations-preview-grid.component';
 import { Designation } from 'libs/shared/estimating/custom-assemblies/model/src/lib/models/designation.model';
-import { AiDesignationsFacade } from '@hcworkspace/shared/estimating/content/assembly-library/data-access';
+import { SchedulesFacade } from '@hcworkspace/shared/estimating/content/assembly-library/data-access';
 
 @Directive({
   selector: '[mepSpinner]',
@@ -20,7 +20,7 @@ describe('AiDesignationsPreviewGridComponent', () => {
   let fixture: ComponentFixture<AiDesignationsPreviewGridComponent>;
   let component: AiDesignationsPreviewGridComponent;
   let aiDesignationsPreviewGridConfig: AiDesignationsPreviewGridConfig;
-  let aiDesignationsFacade: AiDesignationsFacade;
+  let SchedulesFacade: SchedulesFacade;
 
   beforeEach(async () => {
     const mockGridOptions = {
@@ -37,7 +37,7 @@ describe('AiDesignationsPreviewGridComponent', () => {
       stateStoring: { enabled: true },
     } as MEPGridOptions;
 
-    aiDesignationsFacade = MockService(AiDesignationsFacade);
+    SchedulesFacade = MockService(SchedulesFacade);
 
     aiDesignationsPreviewGridConfig = MockService(AiDesignationsPreviewGridConfig, {
       getGridOptions: () => mockGridOptions,
@@ -47,7 +47,7 @@ describe('AiDesignationsPreviewGridComponent', () => {
       imports: [AiDesignationsPreviewGridComponent],
       providers: [
         { provide: AiDesignationsPreviewGridConfig, useFactory: () => aiDesignationsPreviewGridConfig },
-        { provide: AiDesignationsFacade, useValue: aiDesignationsFacade },
+        { provide: SchedulesFacade, useValue: SchedulesFacade },
       ],
     }).compileComponents();
     TestBed.overrideComponent(AiDesignationsPreviewGridComponent, {
@@ -94,10 +94,10 @@ describe('AiDesignationsPreviewGridComponent', () => {
   });
 
   describe('onSaving', () => {
-    it('should call aiDesignationsFacade.aiDesignationsDescriptionChanged with correct parameters', () => {
+    it('should call SchedulesFacade.aiDesignationsDescriptionChanged with correct parameters', () => {
       initializeComponent();
-      const aiDesignationsFacade = TestBed.inject(AiDesignationsFacade);
-      jest.spyOn(aiDesignationsFacade, 'aiDesignationsDescriptionChanged').mockReturnValue();
+      const SchedulesFacade = TestBed.inject(SchedulesFacade);
+      jest.spyOn(SchedulesFacade, 'aiDesignationsDescriptionChanged').mockReturnValue();
 
       const change = {
         key: 'designation-1',
@@ -108,22 +108,22 @@ describe('AiDesignationsPreviewGridComponent', () => {
 
       component.onSaving(event);
 
-      expect(aiDesignationsFacade.aiDesignationsDescriptionChanged).toHaveBeenCalledWith(
+      expect(SchedulesFacade.aiDesignationsDescriptionChanged).toHaveBeenCalledWith(
         'schedule-1',
         'designation-1',
         'New Description'
       );
     });
-    it('should not call aiDesignationsFacade.aiDesignationsDescriptionChanged if change is empty', () => {
+    it('should not call SchedulesFacade.aiDesignationsDescriptionChanged if change is empty', () => {
       initializeComponent();
-      const aiDesignationsFacade = TestBed.inject(AiDesignationsFacade);
-      jest.spyOn(aiDesignationsFacade, 'aiDesignationsDescriptionChanged');
+      const SchedulesFacade = TestBed.inject(SchedulesFacade);
+      jest.spyOn(SchedulesFacade, 'aiDesignationsDescriptionChanged');
 
       const event = { changes: [], cancel: false };
 
       component.onSaving(event);
 
-      expect(aiDesignationsFacade.aiDesignationsDescriptionChanged).not.toHaveBeenCalled();
+      expect(SchedulesFacade.aiDesignationsDescriptionChanged).not.toHaveBeenCalled();
     });
   });
 });

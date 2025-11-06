@@ -4,7 +4,6 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { ContentList } from '@hcworkspace/shared/content/list-management/model';
 import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-styles/api';
-import { AiDesignationsFacade } from '@hcworkspace/shared/estimating/content/assembly-library/data-access';
 import { AISchedule } from '@hcworkspace/shared/estimating/content/assembly-library/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
@@ -27,8 +26,8 @@ import { DesignationsDrawingThumbnailsListComponent } from '../../components/des
 export class DesignationsAutoCreateComponent {
   @Output() cancelButtonClicked = new EventEmitter<void>();
 
-  readonly showPreviewPanel = this.aiDesignationsFacade.showAISchedulesPreviewPanel;
-  readonly selectedDrawing = this.aiDesignationsFacade.aiSelectedDrawing;
+  readonly showPreviewPanel = this.SchedulesFacade.showAISchedulesPreviewPanel;
+  readonly selectedDrawing = this.SchedulesFacade.aiSelectedDrawing;
 
   userId: string = null;
   userName: string = null;
@@ -46,15 +45,14 @@ export class DesignationsAutoCreateComponent {
   createAiDesignationsInProgress: boolean = false;
 
   constructor(
-    private aiDesignationsFacade: AiDesignationsFacade,
+    private SchedulesFacade: SchedulesFacade,
     private authenticateApi: AuthenticateApi,
-    private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
     private estimatesApi: EstimatesApi,
     private annotationStylesApi: AnnotationStylesApi
   ) {
     effect(() => {
-      const selectedDrawing = this.aiDesignationsFacade.aiSelectedDrawing();
-      const aiSchedules = this.aiDesignationsFacade.aiSchedules();
+      const selectedDrawing = this.SchedulesFacade.aiSelectedDrawing();
+      const aiSchedules = this.SchedulesFacade.aiSchedules();
 
       this.scheduleLoaded = false;
       this.aiScheduleTitle = '';
@@ -79,9 +77,9 @@ export class DesignationsAutoCreateComponent {
       }
     });
 
-    this.aiDesignationsFacade.createAiDesignationsHub(this.estimatesApi.selectedEstimateId(), authenticateApi.userId());
+    this.SchedulesFacade.createAiDesignationsHub(this.estimatesApi.selectedEstimateId(), authenticateApi.userId());
 
-    aiDesignationsFacade.createAiDesignationsSuccess$.pipe(takeUntilDestroyed()).subscribe(() => {
+    SchedulesFacade.createAiDesignationsSuccess$.pipe(takeUntilDestroyed()).subscribe(() => {
       this.createAiDesignationsInProgress = false;
     });
 
@@ -100,31 +98,31 @@ export class DesignationsAutoCreateComponent {
   }
 
   onSelectedDrawingChanged(drawing: Drawing | null) {
-    this.aiDesignationsFacade.aiDrawingSelected(drawing);
+    this.SchedulesFacade.aiDrawingSelected(drawing);
   }
 
   onCancelButtonClicked(e) {
-    this.aiDesignationsFacade.createAiDesignationsCancelled(this.selectedDrawing()?.id);
+    this.SchedulesFacade.createAiDesignationsCancelled(this.selectedDrawing()?.id);
     this.cancelButtonClicked.emit();
   }
 
   onCloseSchedulesPanel() {
-    this.aiDesignationsFacade.onShowHideAISChedulesPreviewPanelClicked();
+    this.SchedulesFacade.onShowHideAISChedulesPreviewPanelClicked();
   }
 
   onSelectionRectangleSubmit(e) {
     this.getAiSchedulesSuccess = false;
     this.noResultsFound = false;
 
-    this.aiDesignationsFacade.getAiDesignations({
-      drawingId: this.aiDesignationsFacade.aiSelectedDrawing()?.id,
+    this.SchedulesFacade.getAiDesignations({
+      drawingId: this.SchedulesFacade.aiSelectedDrawing()?.id,
       snapshotImageUrl: e.drawingSnapshotUrl,
       estimateId: this.estimatesApi.selectedEstimateId(),
     });
   }
 
   onSelectionRectangleCancel() {
-    this.aiDesignationsFacade.createAiDesignationsCancelled(this.selectedDrawing()?.id);
+    this.SchedulesFacade.createAiDesignationsCancelled(this.selectedDrawing()?.id);
   }
 
   onCreateDesignationsButtonClicked(e) {
@@ -135,7 +133,7 @@ export class DesignationsAutoCreateComponent {
       parentId: null,
       entityId: this.estimatesApi.selectedEstimateId(),
     } as ContentList;
-    this.aiDesignationsFacade.createAiDesignationsAndContentList(
+    this.SchedulesFacade.createAiDesignationsAndContentList(
       this.estimatesApi.selectedEstimateId(),
       this.currentSchedule?.designations,
       contentList,
@@ -145,7 +143,7 @@ export class DesignationsAutoCreateComponent {
   }
 
   ngOnDestroy() {
-    this.aiDesignationsFacade.disconnectAiDesignationsHub(
+    this.SchedulesFacade.disconnectAiDesignationsHub(
       this.estimatesApi.selectedEstimateId(),
       this.authenticateApi.userId()
     );

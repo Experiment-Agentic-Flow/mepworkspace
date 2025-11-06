@@ -1,42 +1,89 @@
-import { Injectable, inject } from '@angular/core';
+import { Inject, Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
-import { Observable } from 'rxjs';
-import {
-  loadSchedules,
-  selectSchedule,
-  clearSelectedSchedule,
-} from './schedules.actions';
-import {
-  getSchedules,
-  getSelectedSchedule,
-  getSelectedScheduleId,
-  getSchedulesLoading,
-  getSchedulesError,
-} from './schedules.selectors';
+import * as AiDesignationsActions from './ai-designations.actions';
+import { aiDesignationsQuery } from './ai-designations.selectors';
+import { Drawing } from 'libs/shared/estimating/drawings/model/src/lib/models/drawing-model';
+import { AiDesignationsOrchestrationRequest } from '@hcworkspace/shared/estimating/content/assembly-library/model';
+import { AI_DESIGNATIONS_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/content/assembly-library/tokens';
+import { createSignalRHub, stopSignalRHub } from 'ngrx-signalr-core';
+import { ContentList } from '@hcworkspace/shared/content/list-management/model';
+import { Actions, ofType } from '@ngrx/effects';
+import { SchedulesPartialState } from './schedules.reducer';
 
 @Injectable({
   providedIn: 'root',
 })
 export class SchedulesFacade {
-  private store = inject(Store);
+  constructor(
+    protected store: Store<SchedulesPartialState>,
+    private actions$: Actions,
+    @Inject(AI_DESIGNATIONS_SAGA_HUB_HOST_URI_BASE) private aiDesignationsSagaHub
+  ) {}
 
-  // Selectors
-  public readonly schedules$ = this.store.select(getSchedules);
-  public readonly selectedSchedule$ = this.store.select(getSelectedSchedule);
-  public readonly selectedScheduleId$ = this.store.select(getSelectedScheduleId);
-  public readonly loading$ = this.store.select(getSchedulesLoading);
-  public readonly error$ = this.store.select(getSchedulesError);
+  aiSchedules$ = this.store.select(aiDesignationsQuery.getAiSchedules);
+  showAISchedulesPreviewPanel = this.store.selectSignal(aiDesignationsQuery.getShowAISchedulesPreviewPanel);
+  aiSelectedDrawing = this.store.selectSignal(aiDesignationsQuery.getAiSelectedDrawing);
+  aiSelectedDrawing$ = this.store.select(aiDesignationsQuery.getAiSelectedDrawing);
+  aiSchedules = this.store.selectSignal(aiDesignationsQuery.getAiSchedules);
+  aiSchedulesInProgress = this.store.selectSignal(aiDesignationsQuery.getAiSchedulesInProgress);
+  createAiDesignationsSuccess$ = this.actions$.pipe(ofType(AiDesignationsActions.createAiDesignationsSuccess));
 
-  // Actions
-  public loadSchedules(): void {
-    this.store.dispatch(loadSchedules());
+  getAiDesignations(aiDesignationsOrchestrationRequest: AiDesignationsOrchestrationRequest) {
+    this.store.dispatch(
+      AiDesignationsActions.orchestrateGetAiDesignations({ aiDesignationsRequest: aiDesignationsOrchestrationRequest })
+    );
   }
 
-  public selectSchedule(scheduleId: string): void {
-    this.store.dispatch(selectSchedule({ scheduleId }));
+  onShowHideAISChedulesPreviewPanelClicked() {
+    this.store.dispatch(AiDesignationsActions.showAISchedulesPreviewPanel());
   }
 
-  public clearSelectedSchedule(): void {
-    this.store.dispatch(clearSelectedSchedule());
+  aiDrawingSelected(drawing: Drawing | null) {
+    this.store.dispatch(AiDesignationsActions.drawingSelected({ drawing }));
+  }
+
+  aiDesignationsDescriptionChanged(scheduleId: string, designationId: string, newDescription: string) {
+    this.store.dispatch(
+      AiDesignationsActions.aiDesignationDescriptionChanged({ scheduleId, designationId, newDescription })
+    );
+  }
+
+  deleteAllSchedules(){
+    this.store.dispatch(AiDesignationsActions.deleteAllSchedules());
+  }
+
+  createAiDesignationsHub(estimateId: string, userId: string) {
+    const hub = {
+      url: `${this.aiDesignationsSagaHub.url}?userId=${userId}&estimateId=${estimateId}`,
+      hubName: this.aiDesignationsSagaHub.hubName,
+      automaticReconnect: true,
+    };
+
+    this.store.dispatch(createSignalRHub(hub));
+  }
+
+  disconnectAiDesignationsHub(estimateId: string, userId: string) {
+    const hub = {
+      url: `${this.aiDesignationsSagaHub.url}?userId=${userId}&estimateId=${estimateId}`,
+      hubName: this.aiDesignationsSagaHub.hubName,
+    };
+
+    this.store.dispatch(stopSignalRHub(hub));
+  }
+
+  createAiDesignationsCancelled(drawingId) {
+    this.store.dispatch(AiDesignationsActions.createAiDesignationsCancelled({ drawingId }));
+  }
+
+  createAiDesignationsAndContentList(
+    estimateId: string,
+    designations: any[],
+    contentList: ContentList,
+    listCategories: string,
+    drawingId: string
+  ) {
+    this.store.dispatch(
+      AiDesignationsActions.createAiDesignationsAndContentList({ estimateId, designations, contentList, listCategories, drawingId })
+    );
   }
 }
