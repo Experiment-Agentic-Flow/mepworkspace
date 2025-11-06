@@ -3,29 +3,14 @@ import { SCHEDULES_FEATURE_KEY, SchedulesState } from './schedules.reducer';
 
 export const getSchedulesState = createFeatureSelector<SchedulesState>(SCHEDULES_FEATURE_KEY);
 
-export const getSchedules = createSelector(
-  getSchedulesState,
-  (state) => state.schedules
-);
+const getShowAISchedulesPreviewPanel = createSelector(getSchedulesState, (state) => state.showAISchedulesPreviewPanel);
+const getAiSelectedDrawing = createSelector(getSchedulesState, (state) => state.aiSelectedDrawing);
+const getAiSchedules = createSelector(getSchedulesState, (state) => state.aiSchedules);
+const getAiSchedulesInProgress = createSelector(getSchedulesState, (state) => state.aiSchedulesInProgress);
 
-export const getSelectedScheduleId = createSelector(
-  getSchedulesState,
-  (state) => state.selectedScheduleId
-);
-
-export const getSelectedSchedule = createSelector(
-  getSchedules,
-  getSelectedScheduleId,
-  (schedules, selectedId) => 
-    selectedId ? schedules.find(schedule => schedule.id === selectedId) : null
-);
-
-export const getSchedulesLoading = createSelector(
-  getSchedulesState,
-  (state) => state.loading
-);
-
-export const getSchedulesError = createSelector(
-  getSchedulesState,
-  (state) => state.error
-);
+export const aiDesignationsQuery = {
+  getShowAISchedulesPreviewPanel,
+  getAiSelectedDrawing,
+  getAiSchedules,
+  getAiSchedulesInProgress,
+};

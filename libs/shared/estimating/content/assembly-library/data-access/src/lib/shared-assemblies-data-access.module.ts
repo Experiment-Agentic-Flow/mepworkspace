@@ -16,7 +16,7 @@ import { AssembliesContentSearchProviders } from './services/assemblies-content-
 import { WorkbenchAssemblyItemConverterService } from './services/workbbench-assembly-item-converter.service';
 import { AssembliesOrchestratorEffects } from './+state/assemblies-orchestrator.effects';
 import { SignalREffects } from 'ngrx-signalr-core';
-import { AiDesignationsFacade } from './+state/ai-designations/ai-designations.facade';
+import { SchedulesFacade } from './+state/ai-designations/ai-designations.facade';
 import { AiDesignationsOrchestratorEffects } from './+state/ai-designations/ai-designations-orchestrator.effects';
 import { ContentListManagementApi } from '@hcworkspace/shared/content/list-management/api';
 import { ContentListManagementApiService } from '@hcworkspace/shared/content/list-management/data-access';
@@ -37,7 +37,7 @@ import { ContentListManagementApiService } from '@hcworkspace/shared/content/lis
   providers: [
     AssembliesService,
     AssembliesFacade,
-    AiDesignationsFacade,
+    SchedulesFacade,
     ContentListManagerService,
     ItemConverterFactoryService,
     ItemLibraryConverterService,

@@ -14,7 +14,7 @@ import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { of } from 'rxjs';
 import { AiDesignationsPreviewPanelComponent } from './ai-designations-preview-panel.component';
-import { AiDesignationsFacade } from '@hcworkspace/shared/estimating/content/assembly-library/data-access';
+import { SchedulesFacade } from '@hcworkspace/shared/estimating/content/assembly-library/data-access';
 import { AiDesignationsPreviewGridComponent } from '../ai-designations-preview-grid/ai-designations-preview-grid.component';
 import { AISchedule } from '@hcworkspace/shared/estimating/content/assembly-library/model';
 import { By } from '@angular/platform-browser';
@@ -22,7 +22,7 @@ import { By } from '@angular/platform-browser';
 describe('AiDesignationsPreviewPanelComponent  ', () => {
   let component: AiDesignationsPreviewPanelComponent;
   let fixture: ComponentFixture<AiDesignationsPreviewPanelComponent>;
-  let aiDesignationsFacade: AiDesignationsFacade;
+  let SchedulesFacade: SchedulesFacade;
   let selectedDrawingSignal: WritableSignal<Drawing>;
   let aiSchedulesSignal: WritableSignal<AISchedule[]>;
 
@@ -30,7 +30,7 @@ describe('AiDesignationsPreviewPanelComponent  ', () => {
     selectedDrawingSignal = signal(null);
     aiSchedulesSignal = signal([]);
 
-    aiDesignationsFacade = MockService(AiDesignationsFacade, {
+    SchedulesFacade = MockService(SchedulesFacade, {
       aiSchedules: aiSchedulesSignal,
       aiSelectedDrawing: selectedDrawingSignal,
     });
@@ -50,7 +50,7 @@ describe('AiDesignationsPreviewPanelComponent  ', () => {
         MockModule(ScrollingModule),
       ],
       declarations: [AiDesignationsPreviewPanelComponent, MockComponent(AiDesignationsPreviewGridComponent)],
-      providers: [{ provide: AiDesignationsFacade, useValue: aiDesignationsFacade }],
+      providers: [{ provide: SchedulesFacade, useValue: SchedulesFacade }],
     }).compileComponents();
   });
 

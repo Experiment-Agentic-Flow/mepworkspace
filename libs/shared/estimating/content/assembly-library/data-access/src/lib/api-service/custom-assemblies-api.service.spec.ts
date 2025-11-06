@@ -5,7 +5,7 @@ import { of } from 'rxjs';
 import { CustomAssembliesApiService } from './custom-assemblies-api.service';
 import { AssembliesFacade } from '../+state/assemblies.facade';
 import {
-  AiDesignationsFacade,
+  SchedulesFacade,
   AssembliesService,
   ContentListManagerService,
 } from '@hcworkspace/shared/estimating/content/assembly-library/data-access';
@@ -15,7 +15,7 @@ describe('CustomAssembliesApiService', () => {
   let contentListManagerService: ContentListManagerService;
   let assembliesService: AssembliesService;
   let assembliesFacade: AssembliesFacade;
-  let aiDesignationsFacade: AiDesignationsFacade;
+  let SchedulesFacade: SchedulesFacade;
 
   beforeEach(() => {
     discoverySearchService = MockService(DiscoverySearchService);
@@ -23,7 +23,7 @@ describe('CustomAssembliesApiService', () => {
     assembliesService = MockService(AssembliesService);
     assembliesFacade = MockService(AssembliesFacade);
 
-    aiDesignationsFacade = MockService(AiDesignationsFacade, {
+    SchedulesFacade = MockService(SchedulesFacade, {
       onShowHideAISChedulesPreviewPanelClicked: jest.fn(),
     });
 
@@ -34,7 +34,7 @@ describe('CustomAssembliesApiService', () => {
         { provide: ContentListManagerService, useValue: contentListManagerService },
         { provide: AssembliesService, useValue: assembliesService },
         { provide: AssembliesFacade, useValue: assembliesFacade },
-        { provide: AiDesignationsFacade, useValue: aiDesignationsFacade },
+        { provide: SchedulesFacade, useValue: SchedulesFacade },
       ],
     });
   });
@@ -116,7 +116,7 @@ describe('CustomAssembliesApiService', () => {
     it('should call onShowHideAISChedulesPreviewPanelClicked from AssembliesFacade', () => {
       const subject = TestBed.inject(CustomAssembliesApiService);
       subject.onShowHideAISChedulesPreviewPanelClicked();
-      expect(aiDesignationsFacade.onShowHideAISChedulesPreviewPanelClicked).toHaveBeenCalled();
+      expect(SchedulesFacade.onShowHideAISChedulesPreviewPanelClicked).toHaveBeenCalled();
     });
   });
 });

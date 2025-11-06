@@ -1,4 +1,4 @@
-import { AiDesignationsFacade } from '@hcworkspace/shared/estimating/content/assembly-library/data-access';
+import { SchedulesFacade } from '@hcworkspace/shared/estimating/content/assembly-library/data-access';
 import { Component, effect, input, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import {
   createScrollOptions,
@@ -39,7 +39,7 @@ export class AiDesignationsPreviewGridComponent implements OnInit {
 
   constructor(
     private gridConfig: AiDesignationsPreviewGridConfig,
-    private aiDesignationsFacade: AiDesignationsFacade
+    private SchedulesFacade: SchedulesFacade
   ) {
     effect(() => {
       const designations = this.schedule()?.designations || [];
@@ -77,7 +77,7 @@ export class AiDesignationsPreviewGridComponent implements OnInit {
 
       if (designationId && newDescription && scheduleId) {
         this.isSpinnerVisible = true;
-        this.aiDesignationsFacade.aiDesignationsDescriptionChanged(scheduleId, designationId, newDescription);
+        this.SchedulesFacade.aiDesignationsDescriptionChanged(scheduleId, designationId, newDescription);
       }
     }
   }
