@@ -8,6 +8,7 @@ import {
   ChatUiConfiguration,
 } from '@trimble-agentic-external-npm-local/agentic-platform-sdk-iframe-typescript';
 import { Subject, takeUntil } from 'rxjs';
+import { environment } from '../../../../../../../../apps/materials-gpt/src/environments/environment';
 
 @Component({
   selector: 'mep-home-page',
@@ -23,8 +24,8 @@ export class HomePageComponent {
   private accessToken: string = '';
   private documentType: string;
 
-  private defaultAgentId = '26b4d671-9151-4a6d-953b-160a379bfb2d';
-  private rawUrl = 'https://studio.dev.trimble-ai.com/embedded';
+  private defaultAgentId = environment.agentChatFeatures.chatAgentId;
+  private rawUrl = environment.agentChatFeatures.agenticIframeUrl;
 
   loading = true;
 
@@ -47,13 +48,13 @@ export class HomePageComponent {
       initialContentVariant: ContentVariants.Chat,
       theme: 'light',
       variant: ChatUiVariants.Minimal,
-      environment: 'development',
+      environment: environment.agentChatFeatures.chatEnv,
       hideModelSelection: true,
       translations: {
         en: {
           chat: {
             input: {
-              placeholder: 'Ask me anything about your uploaded documents',
+              placeholder: 'Select Invoices, POs, Quotes, or Catalog to get more accurate results.',
             },
           },
         },

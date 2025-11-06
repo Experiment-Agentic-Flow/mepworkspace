@@ -60,7 +60,7 @@ describe('TakeoffAuditTrailAssemblyDetailGridComponent ', () => {
         and the dataLoaded flag is false and gridoptions is not null`, () => {
         const auditTrailExpandedRowDetails = <any>[
           {
-            lineItemId: '123456',
+            parentLineItemId: '123456',
             lineItems: [{ id: '2' }],
             rowUpdated: false,
           },
@@ -86,7 +86,7 @@ describe('TakeoffAuditTrailAssemblyDetailGridComponent ', () => {
       it(`should set the datasource to the value emitted from auditTrailExpandedRowDetails$ ordered by PriceOrigin`, () => {
         const auditTrailExpandedRowDetails = <any>[
           {
-            lineItemId: '123456',
+            parentLineItemId: '123456',
             lineItems: [
               { id: '1', priceOrigin: PriceOrigin.CompanyDefined },
               { id: '2', priceOrigin: PriceOrigin.Quoted },
@@ -115,7 +115,7 @@ describe('TakeoffAuditTrailAssemblyDetailGridComponent ', () => {
         observable and reload the data if from the service if the rowUpdated flag is true `, () => {
         const auditTrailExpandedRowDetails = <any>[
           {
-            lineItemId: '123456',
+            parentLineItemId: '123456',
             lineItems: [{ id: '2' }],
             rowUpdated: true,
           },

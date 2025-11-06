@@ -240,6 +240,14 @@ const assembliesReducer = createReducer(
       showAISchedulesPreviewPanel: false,
     };
   }),
+  on(AiDesignationsActions.deleteAllSchedules, (state) => {
+    return {
+      ...state,
+      aiSchedules: [],
+      showAISchedulesPreviewPanel: false,
+    };
+  }),
+
   on(AiDesignationsActions.aiDesignationDescriptionChanged, (state, action) => {
     const updatedSchedules = state.aiSchedules.map((schedule) => {
       if (schedule.id === action.scheduleId) {

@@ -61,6 +61,7 @@ import { ToolbarButtonsComponent } from './components/toolbar-buttons/toolbar-bu
 import { DetachedGraphicalTakeoffComponent } from './containers/detached-graphical-takeoff/detached-graphical-takeoff.component';
 import { UpperCaseKeyboardShortcutPipe } from './pipes/upperCaseKeyboardShortcutPipe';
 import { featureScopeFactory } from './transloco.scope';
+import { SelectionRectangleButtonsManagerComponent } from './components/selection-rectangle-buttons-manager/selection-rectangle-buttons-manager.component';
 
 @NgModule({
   imports: [
@@ -124,6 +125,7 @@ import { featureScopeFactory } from './transloco.scope';
     DrawingsListPanelComponent,
     HoverPanelComponent,
     SelectionRectangleButtonsComponent,
+    SelectionRectangleButtonsManagerComponent,
     MainGraphicalTakeoffToolbarComponent,
     DrawingsListPanelItemComponent,
     KeyboardShortcutsComponent,
@@ -142,6 +144,7 @@ import { featureScopeFactory } from './transloco.scope';
     CanvasWorkflowToolbarComponent,
     HoverPanelComponent,
     SelectionRectangleButtonsComponent,
+    SelectionRectangleButtonsManagerComponent,
     AddImageComponent,
     MainGraphicalTakeoffToolbarComponent,
     KeyboardShortcutsComponent,

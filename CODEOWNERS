@@ -21,6 +21,7 @@ CODEOWNERS.destination_branch_pattern develop
 @@@SoftServe              anastasiia_derkach@trimble.com
 @@@CoreDependenciesGroup  matthew_dexter@trimble.com satbir_bains@trimble.com stuart_darby@trimble.com cosmin_rotariu@trimble.com radu_andrei@trimble.com marian_stefan@trimble.com alexandru_basangeac@trimble.com william_peck@trimble.com raluca_lapusneanu@trimble.com sergiu_solomon@trimble.com ioana_chiriacescu@trimble.com
 @@@ConArtist              vlad_dancu@trimble.com bianca_brinzoi@trimble.com horiaandrei_senduc@trimble.com ILia_ILiev@Tradeservice.com iordan_iordanov@trimble.com steve_harding@trimble.com
+@@@Corsa                  adrian.matlack@trimble.com mike_warden@trimble.com andrew_kowalski@trimble.com  mihai.tesu@trimble.com olga_cherpec@trimble.com heath_hodgert@trimble.com
 
 CODEOWNERS               @@OwnersGroup
 *                        @@OwnersGroup
@@ -32,6 +33,7 @@ apps/ctui/                                          @@Beethoven
 apps/ecui/                                          @@Atom
 apps/electricaldomain-e2e/                          @@Rocket
 apps/electricaldomain/                              @@Rocket
+apps/fabui/                                         @@Corsa
 apps/fmsconnect/                                    @@A-Team
 apps/hangers-e2e/                                   @@Pulsar
 apps/hangers/                                       @@Pulsar
@@ -58,6 +60,7 @@ assets/estimation/                                  @@EstimationMepGroup
 
 libs/analytics-portal/data-sharing/                 @@Analytics
 libs/ctui/                                          @@Beethoven
+libs/fabui/                                         @@Corsa
 libs/hangers/                                       @@Pulsar
 libs/data-models/                                   @@EstimationMepGroup
 libs/ecui/                                          @@Atom
