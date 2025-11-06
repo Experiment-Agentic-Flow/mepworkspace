@@ -52,4 +52,6 @@ export const environment: IEnvironment = {
   trimbleConnectEnvironment: 'prod',
   psetsURI: 'https://pset-api.eu-west-1.connect.trimble.com/v1/',
   mantaEmailServiceURI: 'https://services.trimbleplatform.com/emails',
+  cmsAuthUrl: '',
+  agentName: ''
 };
