@@ -7,7 +7,7 @@ import {
 } from 'devextreme-angular';
 import { featureScopeFactory } from './transloco.scope';
 import { DesignationsDrawingThumbnailsListComponent } from './components/designations-drawing-thumbnails-list/designations-drawing-thumbnails-list.component';
-import { DesignationsAutoCreateComponent } from './containers/designations-auto-create/designations-auto-create.component';
+import { DesignationsAutoCreateComponent } from './containers/schedules-reader/schedules-reader.component';
 import { SharedEstimatingGraphicalTakeoffFeatureModule } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { AiDesignationsPreviewPanelComponent } from './components/ai-designations-preview-panel/ai-designations-preview-panel.component';
 import { AiDesignationsPreviewGridComponent } from './components/ai-designations-preview-grid/ai-designations-preview-grid.component';
