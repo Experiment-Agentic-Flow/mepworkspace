@@ -37,7 +37,7 @@ export class TakeoffAuditTrailAssemblyDetailGridComponent implements OnInit, OnD
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((assemblyDetails) => {
         if (assemblyDetails) {
-          const lineItem = assemblyDetails.find((item) => item.lineItemId === this.assemblyLineItemId);
+          const lineItem = assemblyDetails.find((item) => item.parentLineItemId === this.assemblyLineItemId);
           if (lineItem?.rowUpdated === false) {
             if (this.dataLoaded === false) {
               const lineItems = [...lineItem.lineItems].sort((a, b) => {

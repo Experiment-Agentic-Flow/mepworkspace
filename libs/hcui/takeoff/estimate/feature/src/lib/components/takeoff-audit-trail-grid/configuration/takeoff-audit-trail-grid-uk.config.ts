@@ -40,7 +40,7 @@ export class TakeoffAuditTrailGridUkConfig implements OnDestroy {
       this.columnDefinitions.material,
       this.columnDefinitions.color,
       this.columnDefinitions.finish,
-      ...this.columnDefinitions.workBreakdownExtendedColumns,
+      ...this.columnDefinitions.workBreakdownColumns,
       this.columnDefinitions.drawing,
       this.columnDefinitions.quantityCountLength,
       this.columnDefinitions.price,

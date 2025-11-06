@@ -1,0 +1,13 @@
+{
+  "helloWorld": "Hello, world!",
+  "menu": {
+    "projects": "Projects",
+    "settings": "Settings",
+    "home": "Home"
+  },
+  "takeoff": {
+    "footer": {
+      "keyboardShortcuts": "Keyboard Shortcuts"
+    }
+  }
+}

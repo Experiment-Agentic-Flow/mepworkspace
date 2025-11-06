@@ -8,6 +8,7 @@ import {
   PendingCalibration,
   PendingCalibrationScale,
   scaleCalibrationToolName,
+  SelectionRectangleStatus,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import {
   initialSharedGraphicalTakeoffState,
@@ -46,7 +47,9 @@ describe('SharedGraphicalTakeoff Selectors', () => {
         areAnnotationsHidden: false,
         takeoffInProgress: {} as TakeoffInProgress,
         multiPageRunInfo: {} as MultiPageRunInfo,
-        selectionRectangle: {groupId: '123456'}
+        selectionRectangles: [
+          { id: '123456' } as any
+        ]
       },
     };
   });
@@ -72,9 +75,25 @@ describe('SharedGraphicalTakeoff Selectors', () => {
     expect(result).toBe(true);
   });
 
-   it('getSelectionRectangle() should return the selection rectangle', () => {
-    const result = SharedGraphicalTakeoffSelectors.getSelectionRectangle(state);
-    expect(result).toEqual({groupId: '123456'});
+   it('getSelectionRectangles() should return the list of selection rectangles', () => {
+    const result = SharedGraphicalTakeoffSelectors.getSelectionRectangles(state);
+    expect(result).toEqual([{id: '123456'}]);
+  });
+
+   it('getSelectionRectangleInProgress() should return the selection rectangle that currently has a status of inProgress', () => {
+    const newState = {
+      [SHARED_GRAPHICAL_TAKEOFF_FEATURE_KEY]:{
+        ...state,
+        selectionRectangles: [
+          { id: '123456', status: SelectionRectangleStatus.InProgress } as any,
+          { id: '654321', status: SelectionRectangleStatus.Success } as any,
+        ]
+      }
+    };
+    
+    const result = SharedGraphicalTakeoffSelectors.getSelectionRectangleInProgress(newState);
+
+    expect(result).toEqual({ id: '123456', status: SelectionRectangleStatus.InProgress });
   });
 
   it('getCanvasMode() should return canvasMode value', () => {

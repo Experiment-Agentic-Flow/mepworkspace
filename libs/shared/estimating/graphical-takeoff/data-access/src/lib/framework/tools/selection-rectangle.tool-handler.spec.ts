@@ -164,6 +164,8 @@ describe('SelectionRectangleToolHandler', () => {
 
       const rectangle = jest.spyOn(canvas, 'add').mock.lastCall[0];
 
+      expect(canvas.requestRenderAll).toHaveBeenCalled();
+      expect(canvas.remove).toHaveBeenCalledWith(rectangle);
       expect(rectangle.setCoords).toHaveBeenCalled();
       expect(utilities.moveToMainCanvas).toHaveBeenCalledWith(rectangle);
     });
@@ -210,4 +212,6 @@ describe('SelectionRectangleToolHandler', () => {
       expect(sharedGraphicalTakeoffFacade.resetActiveTool).toHaveBeenCalled();
     });
   });
+
+  
 });

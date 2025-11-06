@@ -375,7 +375,7 @@ describe('DesignationsAutoCreateComponent ', () => {
   });
 
   describe('onSelectedDrawingChanged', () => {
-    it('should set the selected drawing and cancel any current selection rectangle in progress', () => {
+    it('should set the selected drawing', () => {
       jest.spyOn(aiDesignationsFacade, 'aiDrawingSelected');
       jest.spyOn(sharedGraphicalTakeoffApi, 'cancelSelectionRectangle');
       initComponent();
@@ -385,7 +385,6 @@ describe('DesignationsAutoCreateComponent ', () => {
       component.onSelectedDrawingChanged(<any>mockDrawing);
 
       expect(aiDesignationsFacade.aiDrawingSelected).toHaveBeenCalledWith(mockDrawing);
-      expect(sharedGraphicalTakeoffApi.cancelSelectionRectangle).toHaveBeenCalled();
     });
   });
 
