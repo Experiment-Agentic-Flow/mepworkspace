@@ -14,7 +14,7 @@ export interface SearchState {
   pageNumber: number;
   searchFailed: boolean;
   searchResultsCleared: boolean;
-  resultDetails: { id: string, items: any[] }[];
+  resultDetails: { id: string; items: any[] }[];
 }
 
 export const initialSearchState: SearchState = {
@@ -139,9 +139,12 @@ const reducer = createReducer<SearchState>(
     }
   ),
   on(SearchActions.loadResultDetailsSuccess, (state, action) => {
+    const exists = state.resultDetails.some((detail) => detail.id === action.itemId);
     return {
       ...state,
-      resultDetails: [...state.resultDetails, {id: action.itemId, items: action.result.items}],
+      resultDetails: exists
+        ? state.resultDetails
+        : [...state.resultDetails, { id: action.itemId, items: action.result.items }],
     };
   })
 );

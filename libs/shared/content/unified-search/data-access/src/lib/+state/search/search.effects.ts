@@ -147,7 +147,14 @@ export class SearchEffects extends ScopedEffects {
     this.scopeActions$.pipe(
       ofType(SearchActions.loadResultDetails),
       withLatestFrom(this.searchProviderFacade.selectedSearchProvider$),
-      switchMap(([action, selectedProvider]) => {
+      withLatestFrom(this.searchFacade.resultDetails$),
+      switchMap(([[action, selectedProvider], resultDetails]) => {
+        const details = resultDetails.find((details) => details.id === action.itemId);
+        if (details) {
+          return of(
+            SearchActions.loadResultDetailsSuccess({ itemId: action.itemId, result: details.items })
+          );
+        }
         return selectedProvider.searchAdapter
           .loadResultDetails(action.itemId)
           .pipe(

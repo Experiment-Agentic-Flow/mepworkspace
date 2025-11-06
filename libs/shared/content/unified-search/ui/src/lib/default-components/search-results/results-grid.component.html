@@ -1,7 +1,7 @@
 <div id="resultsView" [class.enable-custom-filter-panel]="enableCustomFilterPanel" >
   <mep-grid id="resultsGrid" [hidden]="showBeginYourSearchImage || showNothingToSearchForImage || showSelectedItemHasNoResultsImage" #mepGrid [gridOptions]="gridOptions">
     <div *mepTemplate="let itemData of 'expandedRowTemplate'">
-      <mep-search-result-details-grid [details]="rowDetails" [assemblyCategory]="itemData?.data?.assemblyCategory" [detailsGridOptions]="detailsOptions">
+      <mep-search-result-details-grid [details]="resultDetails" [assemblyCategory]="itemData?.data?.assemblyCategory" [resultId]="itemData?.data?.id" [detailsGridOptions]="detailsOptions">
       </mep-search-result-details-grid>
     </div>
   </mep-grid>
