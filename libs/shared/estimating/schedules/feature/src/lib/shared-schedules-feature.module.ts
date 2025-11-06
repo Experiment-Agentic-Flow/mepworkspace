@@ -7,12 +7,12 @@ import {
 } from 'devextreme-angular';
 import { featureScopeFactory } from './transloco.scope';
 import { DesignationsDrawingThumbnailsListComponent } from './components/designations-drawing-thumbnails-list/designations-drawing-thumbnails-list.component';
-import { DesignationsAutoCreateComponent } from './containers/schedules-reader/schedules-reader.component';
 import { SharedEstimatingGraphicalTakeoffFeatureModule } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { AiDesignationsPreviewPanelComponent } from './components/ai-designations-preview-panel/ai-designations-preview-panel.component';
 import { AiDesignationsPreviewGridComponent } from './components/ai-designations-preview-grid/ai-designations-preview-grid.component';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
+import { AiScheduleReaderComponent } from './containers/ai-schedule-reader/ai-schedule-reader.component';
 
 @NgModule({
   imports: [
@@ -26,13 +26,13 @@ import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-inter
   ],
   declarations: [
     DesignationsDrawingThumbnailsListComponent,
-    DesignationsAutoCreateComponent,
+    AiScheduleReaderComponent,
     AiDesignationsPreviewPanelComponent,
     AiDesignationsPreviewGridComponent
   ],
   exports: [
     DesignationsDrawingThumbnailsListComponent,
-    DesignationsAutoCreateComponent,
+    AiScheduleReaderComponent,
   ],
   providers: [
     {

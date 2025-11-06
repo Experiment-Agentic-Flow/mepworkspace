@@ -50,11 +50,11 @@
       </div>
 
       <div *dxTemplate="let data of 'content'">
-        <mep-schedules-reader 
+        <mep-ai-schedule-reader 
         (cancelButtonClicked)="closePopUp()"
         (processButtonClicked)="onProcessDesignations($event)"
         [showInProgressSpinner]="showInProgressSpinner"
-        ></mep-schedules-reader>
+        ></mep-ai-schedule-reader>
       </div>
     </dx-popup>
   }
