@@ -14,6 +14,7 @@ export interface SearchState {
   pageNumber: number;
   searchFailed: boolean;
   searchResultsCleared: boolean;
+  resultDetails: { id: string, items: any[] }[];
 }
 
 export const initialSearchState: SearchState = {
@@ -26,6 +27,7 @@ export const initialSearchState: SearchState = {
   pageNumber: 1,
   searchFailed: false,
   searchResultsCleared: false,
+  resultDetails: [],
 };
 
 const reducer = createReducer<SearchState>(
@@ -135,7 +137,13 @@ const reducer = createReducer<SearchState>(
         pageNumber: 1,
       };
     }
-  )
+  ),
+  on(SearchActions.loadResultDetailsSuccess, (state, action) => {
+    return {
+      ...state,
+      resultDetails: [...state.resultDetails, {id: action.itemId, items: action.result.items}],
+    };
+  })
 );
 
 export function searchReducer(state: SearchState | undefined, action: Action) {
