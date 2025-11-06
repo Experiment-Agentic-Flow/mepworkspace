@@ -1,5 +1,8 @@
 import { Injectable } from '@angular/core';
 import { Observable, of } from 'rxjs';
+import { SchedulesFacade } from '../+state/schedules.facade';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { ContentList } from '@hcworkspace/shared/content/list-management/model';
 
 /**
  * `SchedulesApiService`
@@ -9,38 +12,21 @@ import { Observable, of } from 'rxjs';
   providedIn: 'root',
 })
 export class SchedulesApiService {
+  readonly createAiDesignationsSuccess$: Observable<{drawingId: string}> = this.schedulesFacade.createAiDesignationsSuccess$;
   
-  constructor() {}
+  constructor(private schedulesFacade: SchedulesFacade) {}
 
-  /**
-   * Load schedules data
-   * TODO: Replace with actual API implementation
-   */
-  loadSchedules(): Observable<any[]> {
-    return of([]);
+  scheduleDrawingSelected(drawing: Drawing | null) {
+    this.schedulesFacade.scheduleDrawingSelected(drawing);
   }
 
-  /**
-   * Get schedule by ID
-   * TODO: Replace with actual API implementation
-   */
-  getScheduleById(id: string): Observable<any | null> {
-    return of(null);
+  deleteAllSchedules(){
+    this.schedulesFacade.deleteAllSchedules();
   }
 
-  /**
-   * Save schedule
-   * TODO: Replace with actual API implementation
-   */
-  saveSchedule(schedule: any): Observable<any> {
-    return of(schedule);
-  }
+   createAiDesignationsAndContentList(estimateId: string, designations: any[], contentList: ContentList, listCategories: string, drawingId: string) {
+      this.schedulesFacade.createAiDesignationsAndContentList(estimateId, designations, contentList, listCategories, drawingId);
+    }
 
-  /**
-   * Delete schedule
-   * TODO: Replace with actual API implementation
-   */
-  deleteSchedule(id: string): Observable<boolean> {
-    return of(true);
-  }
+  
 }

@@ -22,6 +22,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { SharedSchedulesFeatureModule } from '@hcworkspace/shared/estimating/schedules/feature';
 import { SchedulesFacade } from '@hcworkspace/shared/estimating/schedules/data-access';
 import { ContentList } from '@hcworkspace/shared/content/list-management/model';
+import { SchedulesApi } from '@hcworkspace/shared/estimating/schedules/api';
 
 @Component({
   selector: 'mep-assemblies',
@@ -70,7 +71,7 @@ export class AssembliesComponent {
     private estimatesApi: EstimatesApi,
     private featureFlagsApi: FeatureFlagsApi,
     private translocoService: TranslocoService,
-    private schedulesFacade: SchedulesFacade,
+    private schedulesApi: SchedulesApi,
     private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
     @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[]
   ) {
@@ -93,12 +94,9 @@ export class AssembliesComponent {
 
     this.translationScope = scopes.find((x) => x.scope === featureScopeName);
 
-    schedulesFacade.createAiDesignationsSuccess$.pipe(takeUntilDestroyed()).subscribe(() => {
-      this.closePopUp();
-    });
-
-     schedulesFacade.createAiDesignationsSuccess$.pipe(takeUntilDestroyed()).subscribe(() => {
+    schedulesApi.createAiDesignationsSuccess$.pipe(takeUntilDestroyed()).subscribe(() => {
       this.showInProgressSpinner = false;
+      this.closePopUp();
     });
   }
 
@@ -145,10 +143,10 @@ export class AssembliesComponent {
   }
 
   closePopUp() {
-    this.schedulesFacade.aiDrawingSelected(null);
+    this.schedulesApi.scheduleDrawingSelected(null);
     this.showDesignationsAutoCreate = false;
     this.sharedGraphicalTakeoffApi.cancelAllSelectionRectangles();
-    this.schedulesFacade.deleteAllSchedules();
+    this.schedulesApi.deleteAllSchedules();
   }
 
   onProcessDesignations(currentSchedule) {
@@ -159,7 +157,7 @@ export class AssembliesComponent {
       parentId: null,
       entityId: this.estimatesApi.selectedEstimateId(),
     } as ContentList;
-    this.schedulesFacade.createAiDesignationsAndContentList(
+    this.schedulesApi.createAiDesignationsAndContentList(
       this.estimatesApi.selectedEstimateId(),
       currentSchedule?.designations,
       contentList,

@@ -443,6 +443,7 @@
       ],
       "@hcworkspace/shared/estimating/autocount/feature": ["libs/shared/estimating/autocount/feature/src/index.ts"],
       "@hcworkspace/shared/estimating/autocount/model": ["libs/shared/estimating/autocount/model/src/index.ts"],
+      "@hcworkspace/shared/estimating/schedules/api": ["libs/shared/estimating/schedules/api/src/index.ts"],
       "@hcworkspace/shared/estimating/schedules/data-access": [
         "libs/shared/estimating/schedules/data-access/src/index.ts"
       ],
