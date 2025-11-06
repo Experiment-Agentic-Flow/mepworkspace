@@ -204,6 +204,7 @@ describe('MEPGridComponent', () => {
       Object.defineProperty(rowService, 'isRowDirty', {
         get: jest.fn().mockReturnValue(newRowHasChangesSignal),
       });
+      jest.spyOn(rowService, 'focusLastEditedCell');
       const { fixture, component } = initComponent();
 
       const emitSpy = jest.spyOn(component.gridApiReady, 'emit');
@@ -217,9 +218,7 @@ describe('MEPGridComponent', () => {
 
       api.focusLastEditedCell();
 
-      expect(component.dxGrid.instance.editCell).toHaveBeenCalledWith(0, 2);
-      expect(component.dxGrid.instance.getCellElement).toHaveBeenCalledWith(0, 2);
-      expect(component.dxGrid.instance.focus).toHaveBeenCalledWith(lastFocusedCell);
+      expect(rowService.focusLastEditedCell).toHaveBeenCalledWith(component.dxGrid);
     });
   });
 
@@ -439,7 +438,43 @@ describe('MEPGridComponent', () => {
         expect(eventSpy).toHaveBeenCalledWith(eventArgs);
       });
     });
+
+    it(`should NOT delegate editingStart to the row editing service if consumer cancelled`, () => {
+
+      const consumerCancellingEditingStart = (e) => { e.cancel = true };
+      const rowService = TestBed.inject(MepGridRowEditingService);
+      const eventSpy = jest.spyOn(rowService, 'onEditingStart' as any);
+      const { fixture, component } = initComponent();
+      component.gridOptions.onEditingStart = consumerCancellingEditingStart;
+      fixture.detectChanges();
+
+      // Act
+      const eventArgs = { cancel: false }
+      consumerCancellingEditingStart(eventArgs);
+      component.gridOptions.onEditingStart(eventArgs as any);
+
+      expect(eventSpy).not.toHaveBeenCalledWith(eventArgs);
+    });
+
+    it(`should delegate editingStart to the row editing service if consumer did NOT cancel`, () => {
+
+      const consumerNonCancellingEditingStart = (e) => { e.cancel = false };
+      const rowService = TestBed.inject(MepGridRowEditingService);
+      const eventSpy = jest.spyOn(rowService, 'onEditingStart' as any);
+      const { fixture, component } = initComponent();
+      component.gridOptions.onEditingStart = consumerNonCancellingEditingStart;
+      fixture.detectChanges();
+
+      // Act
+      const eventArgs = { cancel: false }
+      consumerNonCancellingEditingStart(eventArgs);
+      component.gridOptions.onEditingStart(eventArgs as any);
+
+      expect(eventSpy).toHaveBeenCalledWith(eventArgs);
+    });
   });
+
+  describe('', () => {});
 
   describe('Templates', () => {
     let fixture: ComponentFixture<MEPGridComponent>;
@@ -852,6 +887,7 @@ describe('MEPGridComponent', () => {
 
       const epEventWrongType = { parentType: '' } as EditorPreparingEvent;
       const epEvent = {
+        dataField: 'anyField',
         parentType: 'dataRow',
         editorElement: { style: {} },
         editorOptions: { disabled: false },
@@ -2382,7 +2418,7 @@ describe('MEPGridComponent', () => {
         // Act
         component.onColumnPickerSelectionChanged({
           selection: [
-            { key: 'columnA', isSelected: false },
+            { key: 'columnA', isSelected: false, dataField: 'columnA' },
             { key: 'columnB', isSelected: false },
           ] as any,
         });

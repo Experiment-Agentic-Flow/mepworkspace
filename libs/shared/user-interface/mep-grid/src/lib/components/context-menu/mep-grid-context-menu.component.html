@@ -2,9 +2,11 @@
   <div class="context-menu-container">
     <ul>
       @for (menu of menuOptions; track menu.id) {
-        @if (menu.items?.length === 0) {
-          <li>
-            <a id="{{ menu.id }}" (click)="onMenuItemClicked(menu.action)">
+        @if (menu.isSeparator) {
+          <li class="separator"><hr /></li>
+        } @else if (menu.items?.length === 0) {
+          <li [class.disabled]="menu.disabled">
+            <a id="{{ menu.id }}" (click)="!menu.disabled && onMenuItemClicked(menu.action)">
               <span>{{ menu.text }}</span>
             </a>
           </li>

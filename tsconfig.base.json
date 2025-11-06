@@ -165,6 +165,10 @@
       "@hcworkspace/fmsconnect/feature": ["libs/fmsconnect/feature/src/index.ts"],
       "@hcworkspace/fmsconnect/model": ["libs/fmsconnect/model/src/index.ts"],
       "@hcworkspace/hangers/data-access": ["libs/hangers/data-access/src/index.ts"],
+
+      "@hcworkspace/fabui/learning/data-access": ["libs/fabui/learning/data-access/src/index.ts"],
+      "@hcworkspace/fabui/learning/feature": ["libs/fabui/learning/feature/src/index.ts"],
+
       "@hcworkspace/hcui/application-settings/data-access": ["libs/hcui/application-settings/data-access/src/index.ts"],
       "@hcworkspace/hcui/closeout/api": ["libs/hcui/closeout/api/src/index.ts"],
       "@hcworkspace/hcui/closeout/data-access": ["libs/hcui/closeout/data-access/src/index.ts"],
@@ -300,6 +304,9 @@
       "@hcworkspace/materials-gpt/feedme/data-access": ["libs/materials-gpt/feedme/data-access/src/index.ts"],
       "@hcworkspace/materials-gpt/feedme/feature": ["libs/materials-gpt/feedme/feature/src/index.ts"],
       "@hcworkspace/materials-gpt/feedme/model": ["libs/materials-gpt/feedme/model/src/index.ts"],
+      "@hcworkspace/shared-platform-mep-chat-bot-api": ["libs/shared/platform/mep-chat-bot/api/src/index.ts"],
+      "@hcworkspace/shared-platform-mep-chat-bot-data-access": ["libs/shared/platform/mep-chat-bot/data-access/src/index.ts"],
+      "@hcworkspace/shared-platform-mep-chat-bot-feature": ["libs/shared/platform/mep-chat-bot/feature/src/index.ts"],
       "@hcworkspace/shared-platform-mep-authenticate-api": ["libs/shared/platform/mep-authenticate/api/src/index.ts"],
       "@hcworkspace/shared-platform-mep-authenticate-data-access": [
         "libs/shared/platform/mep-authenticate/data-access/src/index.ts"
@@ -726,6 +733,7 @@
       ],
       "@hcworkspace/shared/user-interface/mep-snackbar": ["libs/shared/user-interface/mep-snackbar/src/index.ts"],
       "@hcworkspace/shared/user-interface/mep-spinner": ["libs/shared/user-interface/mep-spinner/src/index.ts"],
+      "@hcworkspace/shared/user-interface/mep-tile": ["libs/shared/user-interface/mep-tile/src/index.ts"],
       "@hcworkspace/shared/user-interface/mep-toast": ["libs/shared/user-interface/mep-toast/src/index.ts"],
       "@hcworkspace/shared/user-interface/mep-toolbar": ["libs/shared/user-interface/mep-toolbar/src/index.ts"],
       "@hcworkspace/shared/user-interface/mep-tree": ["libs/shared/user-interface/mep-tree/src/index.ts"],
@@ -827,6 +835,7 @@
       "@hcworkspace/admin-assist-portal/login/feature": ["libs/admin-assist-portal/login/feature/src/index.ts"],
       "@hcworkspace/admin-assist-portal/home/feature": ["libs/admin-assist-portal/home/feature/src/index.ts"],
       "@hcworkspace/admin-assist-portal/transition/feature": ["libs/admin-assist-portal/transition/feature/src/index.ts"],
+      "@hcworkspace/admin-assist-portal/distributor-branches/feature": ["libs/admin-assist-portal/distributor-branches/feature/src/index.ts"],
       "@hcworkspace/admin-assist-portal/settings/admin-assist-portal-routes": ["apps/admin-assist-portal/src/settings/admin-assist-portal-routes.ts"],
       "connection-type": ["libs/electricaldomain/common/components/connection-type/src/index.ts"],
       "data-access": ["libs/hcui/drawings/data-access/src/index.ts"],
@@ -842,6 +851,7 @@
       "exceljs": ["node_modules/exceljs/dist/exceljs.js"],
       "flat": ["node_modules/flat/index.js"],
       "jszip": ["node_modules/jszip/dist/jszip.min.js"],
+      "mep-tile": ["libs/shared/user-interface/mep-tile/src/index.ts"],
       "sld": ["libs/electricaldomain/sld/src/index.ts"],
       "specific-phase": ["libs/electricaldomain/common/components/specific-phase/src/index.ts"],
       "wijmo-validator": ["wijmo-license-validator.ts"]

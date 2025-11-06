@@ -133,4 +133,35 @@ export class TakeoffAuditTrailGridToolbarHelperService {
       return this.translocoService.translate(`${featureScopeName}.disabledEditAssemblyButtonTooltip`);
     }
   }
+
+  allowDuplicate(
+    rows: EstimateLineItem[]
+  ): 'DissableDuplicateButton' | 'ValidSelectionForDuplicate' | 'InvalidSelectionForDuplicate' {
+    if (rows.length === 0) {
+      return 'DissableDuplicateButton';
+    }
+
+    if (rows.some((row) => row.catalog === Catalog.Typical)) {
+      return 'InvalidSelectionForDuplicate';
+    }
+
+    return 'ValidSelectionForDuplicate';
+  }
+
+  allowChangeWorkBreakdown(
+    rows: EstimateLineItem[]
+  ):
+    | 'DissableChangeWorkBreakdownButton'
+    | 'ValidSelectionForChangeWorkBreakdown'
+    | 'InvalidSelectionForChangeWorkBreakdown' {
+    if (rows.length === 0) {
+      return 'DissableChangeWorkBreakdownButton';
+    }
+
+    if (rows.some((row) => row.catalog === Catalog.Typical)) {
+      return 'InvalidSelectionForChangeWorkBreakdown';
+    }
+
+    return 'ValidSelectionForChangeWorkBreakdown';
+  }
 }

@@ -42,3 +42,8 @@ export const setGainsightPopover = createAction(
 );
 
 export const setUserSettings = createAction('[Navigation] Set User Settings', props<{ userSettings: UserSetting[] }>());
+
+export const setTrimbleAssistantVisible = createAction(
+  '[Navigation] Set Trimble Assistant',
+  props<{ isTrimbleAssistantVisible: boolean }>()
+);

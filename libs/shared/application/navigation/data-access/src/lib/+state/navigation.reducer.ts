@@ -20,6 +20,7 @@ export interface NavigationState {
   isMenuTypeLoaded: boolean;
   isTopbarElementsLoaded: boolean;
   isSidebarShownLoaded: boolean;
+  isTrimbleAssistantVisible: boolean;
 }
 
 export interface NavigationPartialState {
@@ -42,6 +43,7 @@ export const initialState: NavigationState = {
   isMenuTypeLoaded: false,
   isTopbarElementsLoaded: false,
   isSidebarShownLoaded: false,
+  isTrimbleAssistantVisible: false,
 };
 
 const navigationReducer = createReducer(
@@ -121,6 +123,12 @@ const navigationReducer = createReducer(
       ...state,
       userSettings: action.userSettings,
     };
+  }),
+  on(NavigationActions.setTrimbleAssistantVisible, (state, action) => {
+    return{
+      ...state,
+      isTrimbleAssistantVisible: action.isTrimbleAssistantVisible,
+    }
   })
 );
 

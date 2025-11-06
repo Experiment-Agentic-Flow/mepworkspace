@@ -34,14 +34,15 @@
         id="canvasLassoToolbar"
         class="preview-panel-open"
       ></mep-canvas-lasso-toolbar>
-      <mep-selection-rectangle-buttons
+      <mep-selection-rectangle-buttons-manager
+        [selectedDrawing]="selectedDrawing()"
         (onSubmit)="onSelectionRectangleSubmit($event)"
-        (onCancel)="onSelectionRectangleCancel()"
-        [drawingPngPath]="selectedDrawing()?.pngPath"
-        [getAiSchedulesSuccess]="getAiSchedulesSuccess"
-        [noResultsFound]="noResultsFound"
+        (onCancel)="onSelectionRectangleCancel()" 
+        [getAiSchedulesSuccess]="getAiSchedulesSuccess"  
+        [noResultsFound]="noResultsFound"     
         [aiScheduleTitle]="aiScheduleTitle"
-      ></mep-selection-rectangle-buttons>
+      ></mep-selection-rectangle-buttons-manager>
+
       <mep-canvas
         *ngIf="selectedDrawing()"
         id="canvas"

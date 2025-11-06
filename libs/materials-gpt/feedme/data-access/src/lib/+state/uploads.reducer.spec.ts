@@ -19,42 +19,108 @@ describe('Uploads Reducer', () => {
   });
 
   it('should update state on updateUploadsState', () => {
-    const restoredState = { ...initialState, isFileUploading: true };
+    const restoredState = { ...initialState, areFilesUploading: true };
     const action = UploadsActions.updateUploadsState({ restoredState });
     const result = uploadsReducer(initialState, action);
-    expect(result.isFileUploading).toBe(true);
+    expect(result.areFilesUploading).toBe(true);
   });
 
-  it('should set uploading state and file name on uploadFile', () => {
+  it('should set areFilesUploading and uploadingFileNames for single file', () => {
     const file = { name: 'test.txt' } as File;
-    const documentType = DocumentType.Catalog; 
-    const action = UploadsActions.uploadFile({ file, documentType });
-    const result = uploadsReducer(initialState, action);
-    expect(result.isFileUploading).toBe(true);
-    expect(result.uploadingFileName).toBe('test.txt');
-    expect(result.isFileUploaded).toBe(false);
-    expect(result.failedToUploadFile).toBe(false);
+    const documentType = DocumentType.Catalog;
+    const action = UploadsActions.uploadFiles({ files: [file], documentType });
+    const state = uploadsReducer(initialState, action);
+    expect(state.areFilesUploading).toBe(true);
+    expect(state.uploadingFileNames).toBe('test.txt');
+    expect(state.areFilesUploaded).toBe(false);
+    expect(state.failedToUploadFiles).toBe(false);
   });
 
-  it('should set isFileUploaded true on uploadFileSuccess', () => {
-    const action = UploadsActions.uploadFileSuccess();
-    const result = uploadsReducer({ ...initialState, isFileUploading: true }, action);
-    expect(result.isFileUploading).toBe(false);
-    expect(result.isFileUploaded).toBe(true);
+  it('should set areFilesUploading and uploadingFileNames for multiple files', () => {
+    const file1 = { name: 'file1.csv' } as File;
+    const file2 = { name: 'file2.csv' } as File;
+    const file3 = { name: 'file3.csv' } as File;
+    const documentType = DocumentType.Catalog;
+    const action = UploadsActions.uploadFiles({ files: [file1, file2, file3], documentType });
+    const state = uploadsReducer(initialState, action);
+    expect(state.areFilesUploading).toBe(true);
+    expect(state.uploadingFileNames).toBe('file1.csv, + 2');
+    expect(state.areFilesUploaded).toBe(false);
+    expect(state.failedToUploadFiles).toBe(false);
   });
 
-  it('should set failedToUploadFile true on uploadFileFailure', () => {
-    const action = UploadsActions.uploadFileFailure({ errorMessage: 'fail' });
-    const result = uploadsReducer({ ...initialState, isFileUploading: true }, action);
-    expect(result.isFileUploading).toBe(false);
-    expect(result.isFileUploaded).toBe(false);
-    expect(result.failedToUploadFile).toBe(true);
+  it('should handle uploadFilesComplete with mixed results', () => {
+    const results = [
+      { fileName: 'file1.csv', success: true },
+      { fileName: 'file2.csv', success: false },
+      { fileName: 'file3.csv', success: true },
+    ];
+    const action = UploadsActions.uploadFilesComplete({ results });
+    const state = uploadsReducer(initialState, action);
+    expect(state.areFilesUploading).toBe(false);
+    expect(state.areFilesUploaded).toBe(true);
+    expect(state.failedToUploadFiles).toBe(true);
+    expect(state.successfulUploadsFileNames).toBe('file1.csv, + 1');
+    expect(state.failedUploadsFileNames).toBe('file2.csv');
   });
 
-  it('should clear isFileUploaded on clearFileUploaded', () => {
+  it('should handle uploadFilesComplete with all success', () => {
+    const results = [
+      { fileName: 'file1.csv', success: true },
+      { fileName: 'file2.csv', success: true },
+    ];
+    const action = UploadsActions.uploadFilesComplete({ results });
+    const state = uploadsReducer(initialState, action);
+    expect(state.areFilesUploading).toBe(false);
+    expect(state.areFilesUploaded).toBe(true);
+    expect(state.failedToUploadFiles).toBe(false);
+    expect(state.successfulUploadsFileNames).toBe('file1.csv, + 1');
+    expect(state.failedUploadsFileNames).toBeUndefined();
+  });
+
+  it('should set successfulUploadsFileNames to the file name when only one file is successful', () => {
+    const initial = {
+      ...initialState,
+      areFilesUploading: true,
+      uploadingFileNames: 'single.txt',
+    };
+    const results = [
+      { fileName: 'single.txt', success: true },
+      { fileName: 'fail.txt', success: false, errorMessage: 'upload failed' },
+    ];
+    const state = uploadsReducer(initial, UploadsActions.uploadFilesComplete({ results }));
+    expect(state.successfulUploadsFileNames).toBe('single.txt');
+    expect(state.failedUploadsFileNames).toBe('fail.txt');
+    expect(state.areFilesUploaded).toBe(true);
+    expect(state.failedToUploadFiles).toBe(true);
+  });
+
+  it('should handle uploadFilesComplete with all failed', () => {
+    const results = [
+      { fileName: 'file1.csv', success: false },
+      { fileName: 'file2.csv', success: false },
+    ];
+    const action = UploadsActions.uploadFilesComplete({ results });
+    const state = uploadsReducer(initialState, action);
+    expect(state.areFilesUploading).toBe(false);
+    expect(state.areFilesUploaded).toBe(false);
+    expect(state.failedToUploadFiles).toBe(true);
+    expect(state.successfulUploadsFileNames).toBeUndefined();
+    expect(state.failedUploadsFileNames).toBe('file1.csv, + 1');
+  });
+
+  it('should clear file uploaded state', () => {
+    const prevState = {
+      ...initialState,
+      areFilesUploaded: true,
+      successfulUploadsFileNames: 'file1.csv',
+      failedUploadsFileNames: 'file2.csv',
+    };
     const action = UploadsActions.clearFileUploaded();
-    const result = uploadsReducer({ ...initialState, isFileUploaded: true }, action);
-    expect(result.isFileUploaded).toBe(false);
+    const state = uploadsReducer(prevState, action);
+    expect(state.areFilesUploaded).toBe(false);
+    expect(state.successfulUploadsFileNames).toBeNull();
+    expect(state.failedUploadsFileNames).toBeNull();
   });
 
   it('should set fileUploads.loading true on loadFileUploads', () => {
@@ -99,7 +165,7 @@ describe('Uploads Reducer', () => {
 
   it('should reset state on resetState', () => {
     const action = UploadsActions.resetState();
-    const result = uploadsReducer({ ...initialState, isFileUploading: true }, action);
+    const result = uploadsReducer({ ...initialState, areFilesUploading: true }, action);
     expect(result).toEqual(initialState);
   });
 
@@ -137,25 +203,25 @@ describe('Uploads Reducer', () => {
   });
 
   describe('uploadsReducer delete file', () => {
-  it('should set isDeleted to false and set uploadingFileName on deleteFile', () => {
-    const action = UploadsActions.deleteFile({ fileId: 1, fileName: 'test.pdf' });
-    const state = uploadsReducer(initialState, action);
-    expect(state.isDeleted).toBe(false);
-    expect(state.uploadingFileName).toBe('test.pdf');
-  });
+    it('should set isDeleted to false and set uploadingFileNames on deleteFile', () => {
+      const action = UploadsActions.deleteFile({ fileId: 1, fileName: 'test.pdf' });
+      const state = uploadsReducer(initialState, action);
+      expect(state.isDeleted).toBe(false);
+      expect(state.deleteFileName).toBe('test.pdf');
+    });
 
-  it('should set isDeleted to true on deleteFileSuccess', () => {
-    const prevState = { ...initialState, isDeleted: false };
-    const action = UploadsActions.deleteFileSuccess();
-    const state = uploadsReducer(prevState, action);
-    expect(state.isDeleted).toBe(true);
-  });
+    it('should set isDeleted to true on deleteFileSuccess', () => {
+      const prevState = { ...initialState, isDeleted: false };
+      const action = UploadsActions.deleteFileSuccess();
+      const state = uploadsReducer(prevState, action);
+      expect(state.isDeleted).toBe(true);
+    });
 
-  it('should set isDeleted to false on deleteFileFailure', () => {
-    const prevState = { ...initialState, isDeleted: true };
-    const action = UploadsActions.deleteFileFailure({ errorMessage: 'fail' });
-    const state = uploadsReducer(prevState, action);
-    expect(state.isDeleted).toBe(false);
+    it('should set isDeleted to false on deleteFileFailure', () => {
+      const prevState = { ...initialState, isDeleted: true };
+      const action = UploadsActions.deleteFileFailure({ errorMessage: 'fail' });
+      const state = uploadsReducer(prevState, action);
+      expect(state.isDeleted).toBe(false);
+    });
   });
-});
 });

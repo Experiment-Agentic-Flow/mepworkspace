@@ -27,6 +27,7 @@ export interface IFeatureToggle {
   TruEst_DEV_FilterTopazResults: boolean;
   DEV_TruEst_Quotes: boolean;
   TruEst_Designations_AutoCreate: boolean;
+  TruEst_DEV_Designations_AutoCreate_MR: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -65,6 +66,7 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_DEV_FilterTopazResults: boolean;
   DEV_TruEst_Quotes: boolean;
   TruEst_Designations_AutoCreate: boolean;
+  TruEst_DEV_Designations_AutoCreate_MR: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -103,4 +105,5 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_DEV_FilterTopazResults: false,
   DEV_TruEst_Quotes: false,
   TruEst_Designations_AutoCreate: false,
+  TruEst_DEV_Designations_AutoCreate_MR: false
 };
