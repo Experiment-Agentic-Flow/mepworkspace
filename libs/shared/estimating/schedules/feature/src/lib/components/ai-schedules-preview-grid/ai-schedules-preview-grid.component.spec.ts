@@ -1,9 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MockService } from 'ng-mocks';
-import { AiDesignationsPreviewGridConfig } from './configuration/ai-designations-preview-grid-config';
+import { AiSchedulesPreviewGridConfig } from './configuration/ai-schedules-preview-grid-config';
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input, signal } from '@angular/core';
-import { AiDesignationsPreviewGridComponent } from './ai-designations-preview-grid.component';
+import { AiSchedulesPreviewGridComponent } from './ai-schedules-preview-grid.component';
 import { Designation } from 'libs/shared/estimating/custom-assemblies/model/src/lib/models/designation.model';
 import { SchedulesFacade } from '@hcworkspace/shared/estimating/content/assembly-library/data-access';
 
@@ -17,9 +17,9 @@ class MepSpinnerDirectiveStub {
 }
 
 describe('AiDesignationsPreviewGridComponent', () => {
-  let fixture: ComponentFixture<AiDesignationsPreviewGridComponent>;
-  let component: AiDesignationsPreviewGridComponent;
-  let aiDesignationsPreviewGridConfig: AiDesignationsPreviewGridConfig;
+  let fixture: ComponentFixture<AiSchedulesPreviewGridComponent>;
+  let component: AiSchedulesPreviewGridComponent;
+  let aiDesignationsPreviewGridConfig: AiSchedulesPreviewGridConfig;
   let SchedulesFacade: SchedulesFacade;
 
   beforeEach(async () => {
@@ -39,18 +39,18 @@ describe('AiDesignationsPreviewGridComponent', () => {
 
     SchedulesFacade = MockService(SchedulesFacade);
 
-    aiDesignationsPreviewGridConfig = MockService(AiDesignationsPreviewGridConfig, {
+    aiDesignationsPreviewGridConfig = MockService(AiSchedulesPreviewGridConfig, {
       getGridOptions: () => mockGridOptions,
     });
 
     await TestBed.configureTestingModule({
-      imports: [AiDesignationsPreviewGridComponent],
+      imports: [AiSchedulesPreviewGridComponent],
       providers: [
-        { provide: AiDesignationsPreviewGridConfig, useFactory: () => aiDesignationsPreviewGridConfig },
+        { provide: AiSchedulesPreviewGridConfig, useFactory: () => aiDesignationsPreviewGridConfig },
         { provide: SchedulesFacade, useValue: SchedulesFacade },
       ],
     }).compileComponents();
-    TestBed.overrideComponent(AiDesignationsPreviewGridComponent, {
+    TestBed.overrideComponent(AiSchedulesPreviewGridComponent, {
       set: {
         imports: [MepSpinnerDirectiveStub],
         schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -59,7 +59,7 @@ describe('AiDesignationsPreviewGridComponent', () => {
   });
 
   function initializeComponent() {
-    fixture = TestBed.createComponent(AiDesignationsPreviewGridComponent);
+    fixture = TestBed.createComponent(AiSchedulesPreviewGridComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   }

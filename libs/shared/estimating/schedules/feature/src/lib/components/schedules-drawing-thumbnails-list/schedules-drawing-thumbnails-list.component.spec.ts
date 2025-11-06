@@ -1,6 +1,6 @@
 import { CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { DesignationsDrawingThumbnailsListComponent } from './designations-drawing-thumbnails-list.component';
+import { DesignationsDrawingThumbnailsListComponent } from './schedules-drawing-thumbnails-list.component';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { CommonModule } from '@angular/common';

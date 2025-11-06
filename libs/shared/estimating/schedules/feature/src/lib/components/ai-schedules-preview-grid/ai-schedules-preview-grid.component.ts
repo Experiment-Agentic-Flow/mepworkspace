@@ -5,7 +5,7 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { ProviderScope } from '@jsverse/transloco';
 
-import { AiDesignationsPreviewGridConfig } from './configuration/ai-designations-preview-grid-config';
+import { AiSchedulesPreviewGridConfig } from './configuration/ai-schedules-preview-grid-config';
 import { AISchedule, Assembly, ContentList } from '@hcworkspace/shared/estimating/content/assembly-library/model';
 import { ContentListManagementApi } from '@hcworkspace/shared/content/list-management/api';
 import { ContentListManagementApiService } from '@hcworkspace/shared/content/list-management/data-access';
@@ -13,13 +13,13 @@ import { cloneDeep } from 'lodash';
 import { SchedulesFacade } from '@hcworkspace/shared/estimating/schedules/data-access';
 
 @Component({
-  selector: 'mep-ai-designations-preview-grid',
-  templateUrl: './ai-designations-preview-grid.component.html',
-  styleUrls: ['./ai-designations-preview-grid.component.scss'],
+  selector: 'mep-ai-schedules-preview-grid',
+  templateUrl: './ai-schedules-preview-grid.component.html',
+  styleUrls: ['./ai-schedules-preview-grid.component.scss'],
   standalone: false,
   providers: [{ provide: ContentListManagementApi, useExisting: ContentListManagementApiService }],
 })
-export class AiDesignationsPreviewGridComponent implements OnInit {
+export class AiSchedulesPreviewGridComponent implements OnInit {
   schedule = input<AISchedule>();
 
   isSpinnerVisible = false;
@@ -32,7 +32,7 @@ export class AiDesignationsPreviewGridComponent implements OnInit {
   translationScope: ProviderScope;
 
   constructor(
-    private gridConfig: AiDesignationsPreviewGridConfig,
+    private gridConfig: AiSchedulesPreviewGridConfig,
     private schedulesFacade: SchedulesFacade
   ) {
     effect(() => {

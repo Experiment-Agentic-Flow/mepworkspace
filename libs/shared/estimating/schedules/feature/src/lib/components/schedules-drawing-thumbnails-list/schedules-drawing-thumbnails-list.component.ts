@@ -9,13 +9,13 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { SchedulesFacade } from '@hcworkspace/shared/estimating/schedules/data-access';
 
 @Component({
-  selector: 'mep-designations-drawing-thumbnails-list',
-  templateUrl: './designations-drawing-thumbnails-list.component.html',
-  styleUrls: ['./designations-drawing-thumbnails-list.component.scss'],  
+  selector: 'mep-schedules-drawing-thumbnails-list',
+  templateUrl: './schedules-drawing-thumbnails-list.component.html',
+  styleUrls: ['./schedules-drawing-thumbnails-list.component.scss'],  
   providers: [],
   standalone: false
 })
-export class DesignationsDrawingThumbnailsListComponent {
+export class SchedulesDrawingThumbnailsListComponent {
   @Output() selectedDrawingChanged = new EventEmitter<Drawing | null>();
 
   selectedDrawings: Drawing[] = [];

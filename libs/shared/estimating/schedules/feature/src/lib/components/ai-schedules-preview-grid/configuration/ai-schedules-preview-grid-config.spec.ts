@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { AiDesignationsPreviewGridColumnDefinition } from './ai-designations-preview-grid-column-definition';
-import { AiDesignationsPreviewGridConfig } from './ai-designations-preview-grid-config';
+import { AiSchedulesPreviewGridColumnDefinition } from './ai-schedules-preview-grid-column-definition';
+import { AiSchedulesPreviewGridConfig } from './ai-schedules-preview-grid-config';
 import { TranslocoService } from '@jsverse/transloco';
 import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
 
@@ -9,8 +9,8 @@ describe('AiDesignationsPreviewGridConfig', () => {
     TestBed.configureTestingModule({
       imports: [],
       providers: [
-        AiDesignationsPreviewGridConfig,
-        AiDesignationsPreviewGridColumnDefinition,
+        AiSchedulesPreviewGridConfig,
+        AiSchedulesPreviewGridColumnDefinition,
         {
           provide: TranslocoService,
           useValue: {
@@ -29,8 +29,8 @@ describe('AiDesignationsPreviewGridConfig', () => {
   describe('getGridColumns', () => {
     it('should provide the right columns to the grid', () => {
       const dataFields = ['description'];
-      const config = TestBed.inject(AiDesignationsPreviewGridConfig);
-      const columnDefinitions = TestBed.inject(AiDesignationsPreviewGridColumnDefinition);
+      const config = TestBed.inject(AiSchedulesPreviewGridConfig);
+      const columnDefinitions = TestBed.inject(AiSchedulesPreviewGridColumnDefinition);
       const designationSpy = jest.spyOn(columnDefinitions, 'designationDescription', 'get');
 
       const gridOptions = config.getGridOptions();
