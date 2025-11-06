@@ -4,7 +4,7 @@ import { ProviderScope, TRANSLOCO_SCOPE, TranslocoDirective, TranslocoService } 
 import { cloneDeep } from 'lodash';
 import { filter, take, takeUntil } from 'rxjs/operators';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/content/assembly-library/data-access';
-import { ContentList, SplitterConfig } from '@hcworkspace/shared/estimating/content/assembly-library/model';
+import { SplitterConfig } from '@hcworkspace/shared/estimating/content/assembly-library/model';
 import { AssembliesGridComponent } from '../../components/assemblies/assemblies-grid.component';
 import { featureScopeFactory, featureScopeName } from '../../transloco.scope';
 import { SharedContentListManagementFeatureModule } from '@hcworkspace/shared/content/list-management/feature';
@@ -21,6 +21,7 @@ import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphi
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { SharedSchedulesFeatureModule } from '@hcworkspace/shared/estimating/schedules/feature';
 import { SchedulesFacade } from '@hcworkspace/shared/estimating/schedules/data-access';
+import { ContentList } from '@hcworkspace/shared/content/list-management/model';
 
 @Component({
   selector: 'mep-assemblies',
@@ -55,6 +56,7 @@ export class AssembliesComponent {
   customAddActions: DropDownButtonItem[] = [];
   showDesignationsAutoCreate: boolean = false;
   translationScope: ProviderScope | undefined;
+  showInProgressSpinner: boolean = false;
 
   @Input() assemblyCategory: string;
 
@@ -93,6 +95,10 @@ export class AssembliesComponent {
 
     schedulesFacade.createAiDesignationsSuccess$.pipe(takeUntilDestroyed()).subscribe(() => {
       this.closePopUp();
+    });
+
+     schedulesFacade.createAiDesignationsSuccess$.pipe(takeUntilDestroyed()).subscribe(() => {
+      this.showInProgressSpinner = false;
     });
   }
 
@@ -143,5 +149,22 @@ export class AssembliesComponent {
     this.showDesignationsAutoCreate = false;
     this.sharedGraphicalTakeoffApi.cancelAllSelectionRectangles();
     this.schedulesFacade.deleteAllSchedules();
+  }
+
+  onProcessDesignations(currentSchedule) {
+    this.showInProgressSpinner = true;
+    const listCategories = 'Estimating:Designations';
+    const contentList = {
+      description: currentSchedule?.name,
+      parentId: null,
+      entityId: this.estimatesApi.selectedEstimateId(),
+    } as ContentList;
+    this.schedulesFacade.createAiDesignationsAndContentList(
+      this.estimatesApi.selectedEstimateId(),
+      currentSchedule?.designations,
+      contentList,
+      listCategories,
+      currentSchedule?.drawingId
+    );
   }
 }

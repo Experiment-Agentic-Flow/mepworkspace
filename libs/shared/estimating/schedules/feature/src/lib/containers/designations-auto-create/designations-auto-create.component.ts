@@ -1,20 +1,11 @@
-import { CommonModule } from '@angular/common';
-import { Component, effect, EventEmitter, Output } from '@angular/core';
+import { Component, effect, EventEmitter, Input, Output } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
-import { ContentList } from '@hcworkspace/shared/content/list-management/model';
 import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-styles/api';
 import { AISchedule } from '@hcworkspace/shared/estimating/content/assembly-library/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
-import { SharedEstimatingGraphicalTakeoffFeatureModule } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
-import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { TranslocoDirective } from '@jsverse/transloco';
-import { DxListModule } from 'devextreme-angular';
 import { distinctUntilChanged, filter, withLatestFrom } from 'rxjs';
-import { AiDesignationsPreviewPanelComponent } from '../../components/ai-designations-preview-panel/ai-designations-preview-panel.component';
-import { DesignationsDrawingThumbnailsListComponent } from '../../components/designations-drawing-thumbnails-list/designations-drawing-thumbnails-list.component';
 import { SchedulesFacade } from '@hcworkspace/shared/estimating/schedules/data-access';
 
 
@@ -26,6 +17,8 @@ import { SchedulesFacade } from '@hcworkspace/shared/estimating/schedules/data-a
 })
 export class DesignationsAutoCreateComponent {
   @Output() cancelButtonClicked = new EventEmitter<void>();
+  @Output() processButtonClicked = new EventEmitter<AISchedule>();
+  @Input() showInProgressSpinner: boolean = false;
 
   readonly showPreviewPanel = this.schedulesFacade.showAISchedulesPreviewPanel;
   readonly selectedDrawing = this.schedulesFacade.aiSelectedDrawing;
@@ -38,12 +31,11 @@ export class DesignationsAutoCreateComponent {
   };
 
   aiScheduleTitle: string = '';
-  createDesignationsButtonDisabled: boolean = true;
+  processSchedulesButtonDisabled: boolean = true;
   getAiSchedulesSuccess: boolean = false;
   noResultsFound: boolean = false;
   scheduleLoaded: boolean = false;
   currentSchedule: AISchedule = null;
-  createAiDesignationsInProgress: boolean = false;
 
   constructor(
     private schedulesFacade: SchedulesFacade,
@@ -57,7 +49,7 @@ export class DesignationsAutoCreateComponent {
 
       this.scheduleLoaded = false;
       this.aiScheduleTitle = '';
-      this.createDesignationsButtonDisabled = true;
+      this.processSchedulesButtonDisabled = true;
       this.getAiSchedulesSuccess = false;
       this.currentSchedule = null;
 
@@ -68,7 +60,7 @@ export class DesignationsAutoCreateComponent {
           this.currentSchedule = { ...schedule };
           this.scheduleLoaded = true;
           this.aiScheduleTitle = this.currentSchedule.name;
-          this.createDesignationsButtonDisabled = false;
+          this.processSchedulesButtonDisabled = false;
           this.noResultsFound = false;
           this.getAiSchedulesSuccess = true;
         } else {
@@ -79,10 +71,6 @@ export class DesignationsAutoCreateComponent {
     });
 
     this.schedulesFacade.createAiDesignationsHub(this.estimatesApi.selectedEstimateId(), authenticateApi.userId());
-
-    schedulesFacade.createAiDesignationsSuccess$.pipe(takeUntilDestroyed()).subscribe(() => {
-      this.createAiDesignationsInProgress = false;
-    });
 
     this.estimatesApi.selectedEstimateId$
       .pipe(
@@ -126,21 +114,8 @@ export class DesignationsAutoCreateComponent {
     this.schedulesFacade.createAiDesignationsCancelled(this.selectedDrawing()?.id);
   }
 
-  onCreateDesignationsButtonClicked(e) {
-    this.createAiDesignationsInProgress = true;
-    const listCategories = 'Estimating:Designations';
-    const contentList = {
-      description: this.currentSchedule?.name,
-      parentId: null,
-      entityId: this.estimatesApi.selectedEstimateId(),
-    } as ContentList;
-    this.schedulesFacade.createAiDesignationsAndContentList(
-      this.estimatesApi.selectedEstimateId(),
-      this.currentSchedule?.designations,
-      contentList,
-      listCategories,
-      this.currentSchedule?.drawingId
-    );
+  onProcessSchedulesButtonClicked(e) {
+   this.processButtonClicked.emit(this.currentSchedule);
   }
 
   ngOnDestroy() {
