@@ -1,7 +1,7 @@
 <div id="designationsAutoCreateContainer" *transloco="let t; read: 'assemblies.designationsAutoCreate'">
   <div
     id="mainContent"
-    [mepSpinner]="createAiDesignationsInProgress"
+    [mepSpinner]="showInProgressSpinner"
     mepSpinnerSize="large"
     mepSpinnerPosition="centre"
   >
@@ -72,16 +72,16 @@
         {{ t('cancel') }}
       </button>
       <button
-        id="createDesignationsButton"
+        id="processSchedulesButton"
         data-test-button="commit"
         type="submit"
         class="theme-button-primary submit-button"
         form="takeoffPanelForm"
         data-product-id="commitButton"
-        [disabled]="createDesignationsButtonDisabled"
-        (click)="onCreateDesignationsButtonClicked($event)"
+        [disabled]="processSchedulesButtonDisabled"
+        (click)="onProcessSchedulesButtonClicked($event)"
       >
-        {{ t('createDesignationsButton') }}
+        {{ t('processSchedulesButton') }}
       </button>
     </div>
   </div>
