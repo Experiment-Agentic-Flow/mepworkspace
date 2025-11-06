@@ -446,6 +446,11 @@ export class AnnotationsSelectors {
         return false;
       }
 
+      const pathwayDescription = 'customDescription' in group ? group.customDescription : undefined;
+      if (pathwayDescription && !baseFilters.pathways[pathwayDescription]?.checked) {
+        return false;
+      }
+
       if (this.isNonTakeoff(group)) {
         if (!baseFilters.isNonTakeoffChecked) {
           return false;

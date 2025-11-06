@@ -144,6 +144,10 @@ describe('Annotations Reducer', () => {
             workspaces1: { checked: true, isVisible: true },
             workspaces2: { checked: false, isVisible: false },
           } as Record<string, { checked: boolean; isVisible: boolean }>,
+          pathways: {
+            pathway1: { checked: true, isVisible: true },
+            pathway2: { checked: false, isVisible: false },
+          } as Record<string, { checked: boolean; isVisible: boolean }>,
           isNonTakeoffChecked: true,
           isLinkedChecked: false,
           isUnlinkedChecked: false,
@@ -170,6 +174,10 @@ describe('Annotations Reducer', () => {
         workspaces: {
           workspaces1: { checked: true, isVisible: false },
           workspaces2: { checked: false, isVisible: false },
+        } as Record<string, { checked: boolean; isVisible: boolean }>,
+        pathways: {
+          pathway1: { checked: true, isVisible: false },
+          pathway2: { checked: false, isVisible: false },
         } as Record<string, { checked: boolean; isVisible: boolean }>,
         isNonTakeoffChecked: true,
         isLinkedChecked: false,
@@ -5326,6 +5334,9 @@ describe('Annotations Reducer', () => {
           workspaces: {
             workspaces1: { checked: true, isVisible: false },
           } as Record<string, { checked: boolean; isVisible: boolean }>,
+          pathways: {
+            pathway1: { checked: true, isVisible: false },
+          } as Record<string, { checked: boolean; isVisible: boolean }>,
           isNonTakeoffChecked: true,
           isLinkedChecked: false,
           isUnlinkedChecked: false,
@@ -5353,6 +5364,16 @@ describe('Annotations Reducer', () => {
           id: 'annotation-group-id-6',
           annotations: [{ id: 'annotation-id-6', hidden: false, label: 'workspaces2' }],
         } as AnnotationGroup,
+        {
+          id: 'annotation-group-id-7',
+          customDescription: 'pathway1',
+          annotations: [{ id: 'annotation-id-7', hidden: false }],
+        } as AnnotationGroup,
+        {
+          id: 'annotation-group-id-8',
+          customDescription: 'pathway2',
+          annotations: [{ id: 'annotation-id-8', hidden: false }],
+        } as AnnotationGroup,
       ] as AnnotationGroup[]);
 
       const result: AnnotationsState = annotationsReducer(state, action);
@@ -5371,6 +5392,10 @@ describe('Annotations Reducer', () => {
         workspaces: {
           workspaces1: { checked: true, isVisible: true },
           workspaces2: { checked: true, isVisible: true },
+        } as Record<string, { checked: boolean; isVisible: boolean }>,
+        pathways: {
+          pathway1: { checked: true, isVisible: true },
+          pathway2: { checked: true, isVisible: true },
         } as Record<string, { checked: boolean; isVisible: boolean }>,
         isNonTakeoffChecked: true,
         isLinkedChecked: false,
