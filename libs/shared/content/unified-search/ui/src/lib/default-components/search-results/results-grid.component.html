@@ -1,5 +1,10 @@
 <div id="resultsView" [class.enable-custom-filter-panel]="enableCustomFilterPanel" >
-  <mep-grid [hidden]="showBeginYourSearchImage || showNothingToSearchForImage || showSelectedItemHasNoResultsImage" #mepGrid [gridOptions]="gridOptions"></mep-grid>
+  <mep-grid id="resultsGrid" [hidden]="showBeginYourSearchImage || showNothingToSearchForImage || showSelectedItemHasNoResultsImage" #mepGrid [gridOptions]="gridOptions">
+    <div *mepTemplate="let itemData of 'expandedRowTemplate'">
+      <mep-search-result-details-grid [details]="rowDetails" [assemblyCategory]="itemData?.data?.assemblyCategory" [detailsGridOptions]="detailsOptions">
+      </mep-search-result-details-grid>
+    </div>
+  </mep-grid>
 
   <div id="begin-your-search" [hidden]="!showBeginYourSearchImage || showNothingToSearchForImage || showSelectedItemHasNoResultsImage">
     <div class="search-infographic">
@@ -45,7 +50,7 @@
         [imagePath]="config.selectedItemHasNoResultsImagePath"
       ></mep-search-infographic>
     </div>
-  </div>  
+  </div>
 </div>
 
 <ng-template #unableLoadDataTemplate>
