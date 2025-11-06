@@ -1,7 +1,7 @@
 import { Inject, Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
-import * as AiDesignationsActions from './ai-designations.actions';
-import { aiDesignationsQuery } from './ai-designations.selectors';
+import * as AiDesignationsActions from './schedules.actions';
+import { schedulesQuery } from './schedules.selectors';
 import { Drawing } from 'libs/shared/estimating/drawings/model/src/lib/models/drawing-model';
 import { AiDesignationsOrchestrationRequest } from '@hcworkspace/shared/estimating/content/assembly-library/model';
 import { AI_DESIGNATIONS_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/content/assembly-library/tokens';
@@ -20,12 +20,12 @@ export class SchedulesFacade {
     @Inject(AI_DESIGNATIONS_SAGA_HUB_HOST_URI_BASE) private aiDesignationsSagaHub
   ) {}
 
-  aiSchedules$ = this.store.select(aiDesignationsQuery.getAiSchedules);
-  showAISchedulesPreviewPanel = this.store.selectSignal(aiDesignationsQuery.getShowAISchedulesPreviewPanel);
-  aiSelectedDrawing = this.store.selectSignal(aiDesignationsQuery.getAiSelectedDrawing);
-  aiSelectedDrawing$ = this.store.select(aiDesignationsQuery.getAiSelectedDrawing);
-  aiSchedules = this.store.selectSignal(aiDesignationsQuery.getAiSchedules);
-  aiSchedulesInProgress = this.store.selectSignal(aiDesignationsQuery.getAiSchedulesInProgress);
+  aiSchedules$ = this.store.select(schedulesQuery.getAiSchedules);
+  showAISchedulesPreviewPanel = this.store.selectSignal(schedulesQuery.getShowAISchedulesPreviewPanel);
+  aiSelectedDrawing = this.store.selectSignal(schedulesQuery.getAiSelectedDrawing);
+  aiSelectedDrawing$ = this.store.select(schedulesQuery.getAiSelectedDrawing);
+  aiSchedules = this.store.selectSignal(schedulesQuery.getAiSchedules);
+  aiSchedulesInProgress = this.store.selectSignal(schedulesQuery.getAiSchedulesInProgress);
   createAiDesignationsSuccess$ = this.actions$.pipe(ofType(AiDesignationsActions.createAiDesignationsSuccess));
 
   getAiDesignations(aiDesignationsOrchestrationRequest: AiDesignationsOrchestrationRequest) {

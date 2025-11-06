@@ -16,8 +16,7 @@ import { catchError, filter, map, merge, of, switchMap } from 'rxjs';
 import { AI_DESIGNATIONS_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/content/assembly-library/tokens';
 import { Guid } from 'guid-typescript';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import * as AiDesignationsActions from './ai-designations.actions';
-import { AiDesignationsService } from '../../services/ai-designations.service';
+import * as SchedulesActions from './schedules.actions';
 import { AiDesignationsOrchestrationRequest, AISchedule } from '@hcworkspace/shared/estimating/content/assembly-library/model';
 import { TranslocoService } from '@jsverse/transloco';
 import {
@@ -25,9 +24,10 @@ import {
   ContentListManagementCommands,
 } from '@hcworkspace/shared/content/list-management/api';
 import { Store } from '@ngrx/store';
-import { AssembliesPartialState } from '../assemblies.reducer';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { SchedulesFacade } from './ai-designations.facade';
+import { SchedulesFacade } from './schedules.facade';
+import { SchedulesPartialState } from './schedules.reducer';
+import { SchedulesService } from '../services/schedules.service';
 
 export const ngrxSignalr = {
   switchMapHubToAction,
@@ -47,17 +47,17 @@ export class SchedulesEffects {
     private actions$: Actions,
     private actionsHub$: Actions<HubAction>,
     private toastService: MepToastService,
-    private aiDesignationsService: AiDesignationsService,
+    private schedulesService: SchedulesService,
     private translocoService: TranslocoService,
-    protected store: Store<AssembliesPartialState>,
+    protected store: Store<SchedulesPartialState>,
     private estimatesApi: EstimatesApi,
-    private SchedulesFacade: SchedulesFacade,
+    private schedulesFacade: SchedulesFacade,
     @Inject(AI_DESIGNATIONS_SAGA_HUB_HOST_URI_BASE) private aiDesignationsSagaHub
   ) {}
 
   orchestrateGetAiDesignations$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(AiDesignationsActions.orchestrateGetAiDesignations),
+      ofType(SchedulesActions.orchestrateGetAiDesignations),
       switchMap((action) => {
         const aiDesignationsRequest: AiDesignationsOrchestrationRequest = {
           correlationId: Guid.create().toString(),
@@ -66,16 +66,16 @@ export class SchedulesEffects {
           estimateId: action.aiDesignationsRequest.estimateId,
         };
 
-        return this.aiDesignationsService.getAiDesignations(aiDesignationsRequest).pipe(
+        return this.schedulesService.getAiDesignations(aiDesignationsRequest).pipe(
           map((_) => {
-            return AiDesignationsActions.getAiDesignationsStarted();
+            return SchedulesActions.getAiDesignationsStarted();
           }),
           catchError((error) => {
             this.toastService.error(
               this.translocoService.translate('assemblies.designationsAutoCreate.getAiDesignationsFailed')
             );
             return of(
-              AiDesignationsActions.getAiDesignationsFailed({
+              SchedulesActions.getAiDesignationsFailed({
                 aiSchedule: {
                   id: '',
                   drawingId: action.aiDesignationsRequest.drawingId,
@@ -94,9 +94,9 @@ export class SchedulesEffects {
   //This is a stop gap solution and will be moved to the service to use mass transit in a future ticket
   createAiDesignationsAndContentList$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(AiDesignationsActions.createAiDesignationsAndContentList),
+      ofType(SchedulesActions.createAiDesignationsAndContentList),
       switchMap((action) => {
-        return this.aiDesignationsService
+        return this.schedulesService
           .createAiDesignationsAndContentList({
             estimateId: action.estimateId,
             entityId: action.estimateId,
@@ -109,7 +109,7 @@ export class SchedulesEffects {
           })
           .pipe(
             map(() => {
-               return AiDesignationsActions.createAiDesignationsAndContentListStarted();
+               return SchedulesActions.createAiDesignationsAndContentListStarted();
             })
           );
       })
@@ -129,7 +129,7 @@ export class SchedulesEffects {
             map((result) => {
               //Only show messages if schedule is in the list of schedules in progress
               //This is to avoid showing messages for old requests that are no longer relevant
-              const schedulesInProgress = this.SchedulesFacade.aiSchedulesInProgress();
+              const schedulesInProgress = this.schedulesFacade.aiSchedulesInProgress();
               if (!schedulesInProgress || !schedulesInProgress.find((d) => d == result.schedules[0].drawingId)) {
                 return { type: 'NO_ACTION' };
               }
@@ -138,12 +138,12 @@ export class SchedulesEffects {
                 this.toastService.error(
                   this.translocoService.translate('assemblies.designationsAutoCreate.getAiDesignationsNoResultsFound')
                 );
-                return AiDesignationsActions.getAiDesignationsNoResultsFound({ aiSchedule: result.schedules[0] });
+                return SchedulesActions.getAiDesignationsNoResultsFound({ aiSchedule: result.schedules[0] });
               } else {
                 this.toastService.success(
                   this.translocoService.translate('assemblies.designationsAutoCreate.getAiDesignationsSuccess')
                 );
-                return AiDesignationsActions.getAiDesignationsReturned({
+                return SchedulesActions.getAiDesignationsReturned({
                   aiSchedule: this.getSchedule(result.schedules),
                 });
               }
@@ -174,7 +174,7 @@ export class SchedulesEffects {
                 }
                 return [
                   ContentListManagementCommands.listAdded({ list: contentList }),
-                  AiDesignationsActions.createAiDesignationsSuccess({drawingId: result.drawingId})
+                  SchedulesActions.createAiDesignationsSuccess({drawingId: result.drawingId})
                 ]
           }));
 
@@ -186,7 +186,7 @@ export class SchedulesEffects {
             map((result) => {
               //Only show messages if schedule is in the list of schedules in progress
               //This is to avoid showing messages for old requests that are no longer relevant
-              const schedulesInProgress = this.SchedulesFacade.aiSchedulesInProgress();
+              const schedulesInProgress = this.schedulesFacade.aiSchedulesInProgress();
               if (!schedulesInProgress || !schedulesInProgress.find((d) => d == result.drawingId)) {
                 return { type: 'NO_ACTION' };
               }
@@ -194,7 +194,7 @@ export class SchedulesEffects {
               this.toastService.error(
                 this.translocoService.translate('assemblies.designationsAutoCreate.getAiDesignationsFailed')
               );
-              return AiDesignationsActions.getAiDesignationsFailed({
+              return SchedulesActions.getAiDesignationsFailed({
                 aiSchedule: {
                   id: '',
                   drawingId: result.drawingId,
@@ -216,7 +216,7 @@ export class SchedulesEffects {
 
   getAiDesignationsReturned$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(AiDesignationsActions.getAiDesignationsReturned),
+      ofType(SchedulesActions.getAiDesignationsReturned),
       map((action) => {
         return ContentListManagementCommands.checkListExists({
           description: action.aiSchedule.name,
@@ -238,7 +238,7 @@ export class SchedulesEffects {
       ),
       map((action) => {
         const listName = action.exists ? `${action.description}_${this.getDateTimeString()}` : action.description;
-        return AiDesignationsActions.getAiDesignationsSuccess({ listName });
+        return SchedulesActions.getAiDesignationsSuccess({ listName });
       })
     )
   );
@@ -268,7 +268,7 @@ export class SchedulesEffects {
     const scheduleTranslated = this.translocoService.translate('assemblies.designationsAutoCreate.schedule');
     schedule.name = !!schedule.name
       ? schedule.name
-      : `${this.SchedulesFacade.aiSelectedDrawing()?.name}, ${pageTranslated} ${this.SchedulesFacade.aiSelectedDrawing().pageNumber}: ${scheduleTranslated}`;
+      : `${this.schedulesFacade.aiSelectedDrawing()?.name}, ${pageTranslated} ${this.schedulesFacade.aiSelectedDrawing().pageNumber}: ${scheduleTranslated}`;
 
     schedule.designations = schedule.designations.map((d) => {
       return {

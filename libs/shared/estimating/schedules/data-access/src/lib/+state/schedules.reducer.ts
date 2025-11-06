@@ -1,5 +1,5 @@
 import { Action, createReducer, on } from '@ngrx/store';
-import * as AiDesignationsActions from './ai-designations.actions';
+import * as SchedulesActions from './schedules.actions';
 import { AISchedule } from '@hcworkspace/shared/estimating/content/assembly-library/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 
@@ -27,19 +27,19 @@ export const initialState: SchedulesState = {
 
 const schedulesReducer = createReducer(
   initialState,
-   on(AiDesignationsActions.showAISchedulesPreviewPanel, (state) => {
+   on(SchedulesActions.showAISchedulesPreviewPanel, (state) => {
     return {
       ...state,
       showAISchedulesPreviewPanel: !state.showAISchedulesPreviewPanel,
     };
   }),
-  on(AiDesignationsActions.drawingSelected, (state, action) => {
+  on(SchedulesActions.drawingSelected, (state, action) => {
     return {
       ...state,
       aiSelectedDrawing: action.drawing,
     };
   }),
-  on(AiDesignationsActions.getAiDesignationsReturned, (state, action) => {
+  on(SchedulesActions.getAiDesignationsReturned, (state, action) => {
     const schedulesInProgressFiltered = state.aiSchedulesInProgress?.filter(
       (drawingId) => drawingId !== action.aiSchedule.drawingId
     );
@@ -50,13 +50,13 @@ const schedulesReducer = createReducer(
       aiSchedulesInProgress: [...schedulesInProgressFiltered],
     };
   }),
-  on(AiDesignationsActions.orchestrateGetAiDesignations, (state, action) => {
+  on(SchedulesActions.orchestrateGetAiDesignations, (state, action) => {
     return {
       ...state,
       aiSchedulesInProgress: [...state.aiSchedulesInProgress, action.aiDesignationsRequest.drawingId],
     };
   }),
-  on(AiDesignationsActions.getAiDesignationsSuccess, (state, action) => {
+  on(SchedulesActions.getAiDesignationsSuccess, (state, action) => {
     const currentSchedule = { ...state.currentSchedule, name: action.listName };
 
     const aiSchedulesFiltered = state.aiSchedules.filter(
@@ -71,8 +71,8 @@ const schedulesReducer = createReducer(
     };
   }),
    on(
-    AiDesignationsActions.getAiDesignationsNoResultsFound,
-    AiDesignationsActions.getAiDesignationsFailed,
+    SchedulesActions.getAiDesignationsNoResultsFound,
+    SchedulesActions.getAiDesignationsFailed,
     (state, action) => {
       const aiSchedulesFiltered = state.aiSchedules.filter(
         (schedule) => schedule.drawingId !== action.aiSchedule.drawingId
@@ -91,7 +91,7 @@ const schedulesReducer = createReducer(
       };
     }
   ),
-   on(AiDesignationsActions.aiDesignationDescriptionChanged, (state, action) => {
+   on(SchedulesActions.aiDesignationDescriptionChanged, (state, action) => {
     const updatedSchedules = state.aiSchedules.map((schedule) => {
       if (schedule.id === action.scheduleId) {
         return {
@@ -115,10 +115,39 @@ const schedulesReducer = createReducer(
       aiSchedules: [...updatedSchedules],
     };
   }),
+   on(SchedulesActions.createAiDesignationsCancelled, (state, action) => {
+    const aiSchedulesFiltered = state.aiSchedules.filter((schedule) => schedule.drawingId !== action.drawingId);
+
+    const schedulesInProgressFiltered = state.aiSchedulesInProgress?.filter(
+      (drawingId) => drawingId !== action.drawingId
+    );
+
+    return {
+      ...state,
+      aiSchedules: [...aiSchedulesFiltered],
+      currentSchedule: null,
+      aiSchedulesInProgress: [...schedulesInProgressFiltered],
+    };
+  }),
+ 
+  on(SchedulesActions.createAiDesignationsSuccess, (state, action) => {
+    const aiSchedulesFiltered = state.aiSchedules.filter((schedule) => schedule.drawingId !== action.drawingId);
+
+    return {
+      ...state,
+      aiSchedules: [...aiSchedulesFiltered],
+      showAISchedulesPreviewPanel: false,
+    };
+  }),
+  on(SchedulesActions.deleteAllSchedules, (state) => {
+    return {
+      ...state,
+      aiSchedules: [],
+      showAISchedulesPreviewPanel: false,
+    };
+  }),
 );
 
 export function reducer(state: SchedulesState | undefined, action: Action) {
   return schedulesReducer(state, action);
 }
-
-export { schedulesReducer };

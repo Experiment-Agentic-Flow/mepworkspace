@@ -10,7 +10,6 @@ import {
 import { Action, createReducer, on } from '@ngrx/store';
 
 import * as AssembliesActions from './assemblies.actions';
-import * as AiDesignationsActions from './ai-designations/ai-designations.actions';
 import * as AssembliesOrchestratorActions from './assemblies-orchestrator.actions';
 
 export const ASSEMBLIES_FEATURE_KEY = 'assemblies';
@@ -140,37 +139,8 @@ const assembliesReducer = createReducer(
       selectedCategories: action.categories,
     };
   }),
-  on(AiDesignationsActions.createAiDesignationsCancelled, (state, action) => {
-    const aiSchedulesFiltered = state.aiSchedules.filter((schedule) => schedule.drawingId !== action.drawingId);
-
-    const schedulesInProgressFiltered = state.aiSchedulesInProgress?.filter(
-      (drawingId) => drawingId !== action.drawingId
-    );
-
-    return {
-      ...state,
-      aiSchedules: [...aiSchedulesFiltered],
-      currentSchedule: null,
-      aiSchedulesInProgress: [...schedulesInProgressFiltered],
-    };
-  }),
  
-  on(AiDesignationsActions.createAiDesignationsSuccess, (state, action) => {
-    const aiSchedulesFiltered = state.aiSchedules.filter((schedule) => schedule.drawingId !== action.drawingId);
-
-    return {
-      ...state,
-      aiSchedules: [...aiSchedulesFiltered],
-      showAISchedulesPreviewPanel: false,
-    };
-  }),
-  on(AiDesignationsActions.deleteAllSchedules, (state) => {
-    return {
-      ...state,
-      aiSchedules: [],
-      showAISchedulesPreviewPanel: false,
-    };
-  }),
+  
 
  
   on(AssembliesActions.resetError, (state) => ({

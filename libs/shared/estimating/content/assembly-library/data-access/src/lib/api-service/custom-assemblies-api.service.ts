@@ -3,11 +3,11 @@ import { DiscoverySearchService } from '@hcworkspace/shared/estimating/content/t
 import { DiscoveryItemResponse } from '@hcworkspace/shared/estimating/content/topaz/model';
 import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/content/assembly-library/api';
 import {
-  SchedulesFacade,
   ContentListManagerService,
 } from '@hcworkspace/shared/estimating/content/assembly-library/data-access';
 import { ContentListItem, ContentListItemsByIdsResponse } from '@hcworkspace/shared/estimating/content/assembly-library/model';
 import { Observable, map, of } from 'rxjs';
+import { SchedulesFacade } from '@hcworkspace/shared/estimating/schedules/data-access';
 
 @Injectable({ providedIn: 'root' })
 
@@ -19,13 +19,13 @@ import { Observable, map, of } from 'rxjs';
  * Consumers should instead inject the CustomAssembliesApi abstract type
  */
 export class CustomAssembliesApiService implements CustomAssembliesApi {
-  readonly aiDesignationsSelectedDrawing$ = this.SchedulesFacade.aiSelectedDrawing$;
-  readonly aiDesignationsSelectedDrawing = this.SchedulesFacade.aiSelectedDrawing;
+  readonly aiDesignationsSelectedDrawing$ = this.schedulesFacade.aiSelectedDrawing$;
+  readonly aiDesignationsSelectedDrawing = this.schedulesFacade.aiSelectedDrawing;
 
   constructor(
     private discoverySearchService: DiscoverySearchService,
     private contentListManagerService: ContentListManagerService,
-    private SchedulesFacade: SchedulesFacade
+    private schedulesFacade: SchedulesFacade
   ) {}
 
   getTopazItemsDetails(itemIds: string[]): Observable<DiscoveryItemResponse[]> {
@@ -44,6 +44,6 @@ export class CustomAssembliesApiService implements CustomAssembliesApi {
   }
 
   onShowHideAISChedulesPreviewPanelClicked(): void {
-    this.SchedulesFacade.onShowHideAISChedulesPreviewPanelClicked();
+    this.schedulesFacade.onShowHideAISChedulesPreviewPanelClicked();
   }
 }
