@@ -94,6 +94,7 @@ import {
   CustomAssembliesApiService,
   SharedAssembliesDataAccessModule,
 } from '@hcworkspace/shared/estimating/content/assembly-library/data-access';
+import { SharedSchedulesDataAccessModule } from '@hcworkspace/shared/estimating/schedules/data-access';
 import {
   AssembliesComponent,
   AssemblyBuilderComponent,
@@ -576,6 +577,7 @@ if (env.environment.type === 'dev') {
     AssembliesComponent,
     AssemblyBuilderComponent,
     SharedAssembliesDataAccessModule,
+    SharedSchedulesDataAccessModule,
     SharedEstimatingContentProviderTopazAssembliesFeatureModule,
     HcuiSharedUtilBreadcrumbsModule,
     SharedEstimatingContentProviderWorkbenchAssembliesFeatureModule,

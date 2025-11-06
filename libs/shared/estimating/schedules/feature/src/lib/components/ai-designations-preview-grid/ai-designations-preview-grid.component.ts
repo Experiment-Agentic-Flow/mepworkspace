@@ -1,4 +1,3 @@
-import { SchedulesFacade } from '@hcworkspace/shared/estimating/content/assembly-library/data-access';
 import { Component, effect, input, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import {
   createScrollOptions,
@@ -17,6 +16,7 @@ import { AISchedule, Assembly, ContentList } from '@hcworkspace/shared/estimatin
 import { ContentListManagementApi } from '@hcworkspace/shared/content/list-management/api';
 import { ContentListManagementApiService } from '@hcworkspace/shared/content/list-management/data-access';
 import { cloneDeep } from 'lodash';
+import { SchedulesFacade } from '@hcworkspace/shared/estimating/schedules/data-access';
 
 @Component({
   selector: 'mep-ai-designations-preview-grid',
@@ -39,7 +39,7 @@ export class AiDesignationsPreviewGridComponent implements OnInit {
 
   constructor(
     private gridConfig: AiDesignationsPreviewGridConfig,
-    private SchedulesFacade: SchedulesFacade
+    private schedulesFacade: SchedulesFacade
   ) {
     effect(() => {
       const designations = this.schedule()?.designations || [];
@@ -77,7 +77,7 @@ export class AiDesignationsPreviewGridComponent implements OnInit {
 
       if (designationId && newDescription && scheduleId) {
         this.isSpinnerVisible = true;
-        this.SchedulesFacade.aiDesignationsDescriptionChanged(scheduleId, designationId, newDescription);
+        this.schedulesFacade.aiDesignationsDescriptionChanged(scheduleId, designationId, newDescription);
       }
     }
   }

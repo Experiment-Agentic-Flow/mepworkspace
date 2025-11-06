@@ -3,7 +3,7 @@ import { AngularSplitModule } from 'angular-split';
 import { ProviderScope, TRANSLOCO_SCOPE, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { cloneDeep } from 'lodash';
 import { filter, take, takeUntil } from 'rxjs/operators';
-import { SchedulesFacade, AssembliesFacade } from '@hcworkspace/shared/estimating/content/assembly-library/data-access';
+import { AssembliesFacade } from '@hcworkspace/shared/estimating/content/assembly-library/data-access';
 import { ContentList, SplitterConfig } from '@hcworkspace/shared/estimating/content/assembly-library/model';
 import { AssembliesGridComponent } from '../../components/assemblies/assemblies-grid.component';
 import { featureScopeFactory, featureScopeName } from '../../transloco.scope';
@@ -20,6 +20,7 @@ import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { SharedSchedulesFeatureModule } from '@hcworkspace/shared/estimating/schedules/feature';
+import { SchedulesFacade } from '@hcworkspace/shared/estimating/schedules/data-access';
 
 @Component({
   selector: 'mep-assemblies',
@@ -67,7 +68,7 @@ export class AssembliesComponent {
     private estimatesApi: EstimatesApi,
     private featureFlagsApi: FeatureFlagsApi,
     private translocoService: TranslocoService,
-    private SchedulesFacade: SchedulesFacade,
+    private schedulesFacade: SchedulesFacade,
     private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
     @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[]
   ) {
@@ -90,7 +91,7 @@ export class AssembliesComponent {
 
     this.translationScope = scopes.find((x) => x.scope === featureScopeName);
 
-    SchedulesFacade.createAiDesignationsSuccess$.pipe(takeUntilDestroyed()).subscribe(() => {
+    schedulesFacade.createAiDesignationsSuccess$.pipe(takeUntilDestroyed()).subscribe(() => {
       this.closePopUp();
     });
   }
@@ -138,9 +139,9 @@ export class AssembliesComponent {
   }
 
   closePopUp() {
-    this.SchedulesFacade.aiDrawingSelected(null);
+    this.schedulesFacade.aiDrawingSelected(null);
     this.showDesignationsAutoCreate = false;
     this.sharedGraphicalTakeoffApi.cancelAllSelectionRectangles();
-    this.SchedulesFacade.deleteAllSchedules();
+    this.schedulesFacade.deleteAllSchedules();
   }
 }

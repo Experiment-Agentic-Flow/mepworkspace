@@ -8,7 +8,7 @@ const getAiSelectedDrawing = createSelector(getSchedulesState, (state) => state.
 const getAiSchedules = createSelector(getSchedulesState, (state) => state.aiSchedules);
 const getAiSchedulesInProgress = createSelector(getSchedulesState, (state) => state.aiSchedulesInProgress);
 
-export const aiDesignationsQuery = {
+export const schedulesQuery = {
   getShowAISchedulesPreviewPanel,
   getAiSelectedDrawing,
   getAiSchedules,
