@@ -1,13 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 import { TranslocoService } from '@jsverse/transloco';
-import { AiDesignationsPreviewGridColumnDefinition } from './ai-designations-preview-grid-column-definition';
+import { AiSchedulesPreviewGridColumnDefinition } from './ai-schedules-preview-grid-column-definition';
 
 fdescribe('AiDesignationsPreviewGridColumnDefinition', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [],
       providers: [
-        AiDesignationsPreviewGridColumnDefinition,
+        AiSchedulesPreviewGridColumnDefinition,
         { provide: TranslocoService, useValue: { getActiveLang: () => {} } },
       ],
     });
@@ -33,7 +33,7 @@ fdescribe('AiDesignationsPreviewGridColumnDefinition', () => {
           return <any>'translated';
         };
 
-        const definitions = TestBed.inject(AiDesignationsPreviewGridColumnDefinition);
+        const definitions = TestBed.inject(AiSchedulesPreviewGridColumnDefinition);
 
         Object.keys(testData.expected).forEach((key) => {
           expect(definitions[testData.propertyName][key]).toEqual(testData.expected[key]);

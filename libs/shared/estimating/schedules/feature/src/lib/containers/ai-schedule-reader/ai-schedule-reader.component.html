@@ -6,9 +6,9 @@
     mepSpinnerPosition="centre"
   >
     <div class="thumbnails">
-      <mep-designations-drawing-thumbnails-list
+      <mep-schedules-drawing-thumbnails-list
         (selectedDrawingChanged)="onSelectedDrawingChanged($event)"
-      ></mep-designations-drawing-thumbnails-list>
+      ></mep-schedules-drawing-thumbnails-list>
       <mep-canvas-lasso-toolbar
         *ngIf="!showPreviewPanel()"
         id="canvasLassoToolbar"
@@ -21,13 +21,13 @@
       (leftPanelClose)="onCloseSchedulesPanel()"
       class="canvas-layout"
     >
-      <mep-ai-designations-preview-panel
+      <mep-ai-schedules-preview-panel
         class="canvas-layout-left-panel"
         *ngIf="showPreviewPanel()"
         leftCanvasPanel
         [scheduleLoaded]="scheduleLoaded"
         [currentSchedule]="currentSchedule"
-      ></mep-ai-designations-preview-panel>
+      ></mep-ai-schedules-preview-panel>
 
       <mep-canvas-lasso-toolbar
         *ngIf="showPreviewPanel()"

@@ -3,7 +3,7 @@ import { createColumnOptions, getDateFormatter } from '@hcworkspace/shared/user-
 import { TranslocoService } from '@jsverse/transloco';
 
 @Injectable({ providedIn: 'root' })
-export class AiDesignationsPreviewGridColumnDefinition {
+export class AiSchedulesPreviewGridColumnDefinition {
   constructor(private translocoService: TranslocoService) {}
 
   get designationDescription() {

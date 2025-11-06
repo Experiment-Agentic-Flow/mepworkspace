@@ -13,15 +13,14 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { of } from 'rxjs';
-import { AiDesignationsPreviewPanelComponent } from './ai-designations-preview-panel.component';
-import { SchedulesFacade } from '@hcworkspace/shared/estimating/content/assembly-library/data-access';
-import { AiDesignationsPreviewGridComponent } from '../ai-designations-preview-grid/ai-designations-preview-grid.component';
+import { AiSchedulesPreviewPanelComponent } from './ai-schedules-preview-panel.component';
+import { AiSchedulesPreviewGridComponent } from '../ai-schedules-preview-grid/ai-schedules-preview-grid.component';
 import { AISchedule } from '@hcworkspace/shared/estimating/content/assembly-library/model';
 import { By } from '@angular/platform-browser';
 
 describe('AiDesignationsPreviewPanelComponent  ', () => {
-  let component: AiDesignationsPreviewPanelComponent;
-  let fixture: ComponentFixture<AiDesignationsPreviewPanelComponent>;
+  let component: AiSchedulesPreviewPanelComponent;
+  let fixture: ComponentFixture<AiSchedulesPreviewPanelComponent>;
   let SchedulesFacade: SchedulesFacade;
   let selectedDrawingSignal: WritableSignal<Drawing>;
   let aiSchedulesSignal: WritableSignal<AISchedule[]>;
@@ -49,7 +48,7 @@ describe('AiDesignationsPreviewPanelComponent  ', () => {
         FormsModule,
         MockModule(ScrollingModule),
       ],
-      declarations: [AiDesignationsPreviewPanelComponent, MockComponent(AiDesignationsPreviewGridComponent)],
+      declarations: [AiSchedulesPreviewPanelComponent, MockComponent(AiSchedulesPreviewGridComponent)],
       providers: [{ provide: SchedulesFacade, useValue: SchedulesFacade }],
     }).compileComponents();
   });
@@ -60,7 +59,7 @@ describe('AiDesignationsPreviewPanelComponent  ', () => {
   });
 
   function initComponent() {
-    fixture = TestBed.createComponent(AiDesignationsPreviewPanelComponent);
+    fixture = TestBed.createComponent(AiSchedulesPreviewPanelComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
     return component;

@@ -6,10 +6,10 @@ import {
   DxListModule,
 } from 'devextreme-angular';
 import { featureScopeFactory } from './transloco.scope';
-import { DesignationsDrawingThumbnailsListComponent } from './components/designations-drawing-thumbnails-list/designations-drawing-thumbnails-list.component';
+import { SchedulesDrawingThumbnailsListComponent } from './components/schedules-drawing-thumbnails-list/schedules-drawing-thumbnails-list.component';
 import { SharedEstimatingGraphicalTakeoffFeatureModule } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
-import { AiDesignationsPreviewPanelComponent } from './components/ai-designations-preview-panel/ai-designations-preview-panel.component';
-import { AiDesignationsPreviewGridComponent } from './components/ai-designations-preview-grid/ai-designations-preview-grid.component';
+import { AiSchedulesPreviewPanelComponent } from './components/ai-schedules-preview-panel/ai-schedules-preview-panel.component';
+import { AiSchedulesPreviewGridComponent } from './components/ai-schedules-preview-grid/ai-schedules-preview-grid.component';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { AiScheduleReaderComponent } from './containers/ai-schedule-reader/ai-schedule-reader.component';
@@ -25,13 +25,13 @@ import { AiScheduleReaderComponent } from './containers/ai-schedule-reader/ai-sc
     SharedUserInterfaceMepGridModule,
   ],
   declarations: [
-    DesignationsDrawingThumbnailsListComponent,
+    SchedulesDrawingThumbnailsListComponent,
     AiScheduleReaderComponent,
-    AiDesignationsPreviewPanelComponent,
-    AiDesignationsPreviewGridComponent
+    AiSchedulesPreviewPanelComponent,
+    AiSchedulesPreviewGridComponent
   ],
   exports: [
-    DesignationsDrawingThumbnailsListComponent,
+    SchedulesDrawingThumbnailsListComponent,
     AiScheduleReaderComponent,
   ],
   providers: [
