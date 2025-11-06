@@ -6,7 +6,6 @@
         [gridState]="currentGridStateInfo"
         [selectedEstimateId]="selectedEstimateId"
         [scrollLeft]="scrollLeft"
-        [shouldAddElement]="(isAddNewElementRowVisible$ | async) && selectedRow?.id === itemData.key"
         (elementGridUpdating)="onElementGridUpdating($event)"
         (elementUpdated)="onElementUpdated($event)"
         (selectedTakeoffId)="selectedElementTakeoffId($event)"

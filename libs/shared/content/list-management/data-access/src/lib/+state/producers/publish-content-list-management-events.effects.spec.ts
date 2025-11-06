@@ -37,21 +37,4 @@ describe('PublishContentListManagementEventsEffects', () => {
       );
     });
   });
-
-  describe('listAddedSuccess$', () => {
-    it('should dispatch listAddedSuccess on listAddedSuccess', () => {
-      const contentList = {
-        id: 'listId',
-      };
-      actions$ = hot('a', { a: listAddedSuccess({ list: <any>contentList }) });
-
-      const effects = TestBed.inject(PublishContentListManagementEventsEffects);
-
-      expect(effects.listAddedSuccess$).toBeObservable(
-        hot('a', {
-          a: ContentListManagementEvents.listAddedSuccess({ list: <any>contentList }),
-        })
-      );
-    });
-  });
 });

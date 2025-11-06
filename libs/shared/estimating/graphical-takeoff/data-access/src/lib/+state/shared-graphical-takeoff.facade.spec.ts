@@ -42,6 +42,7 @@ import {
   PendingCalibrationScale,
   RightCanvasPanelData,
   SelectionInfo,
+  SelectionRectangleStatus,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
@@ -846,7 +847,6 @@ describe('SharedGraphicalTakeoffFacade', () => {
         itemDescription: 'Test Description',
         annotationGroupType: AnnotationGroupType.lengthTakeoff,
         isLinkToEstimatingStep: false,
-        canDraw: true,
         presentation: 'primary',
       };
       subject.startTakeoff(takeoff);
@@ -881,7 +881,6 @@ describe('SharedGraphicalTakeoffFacade', () => {
         itemDescription: 'Test Description',
         annotationGroupType: AnnotationGroupType.lengthTakeoff,
         isLinkToEstimatingStep: true,
-        canDraw: true,
         presentation: 'primary',
       };
       subject.startTakeoff(takeoff);
@@ -1783,10 +1782,40 @@ describe('SharedGraphicalTakeoffFacade', () => {
       const dispatchSpy = jest.spyOn(store, 'dispatch');
       const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
 
-      facade.cancelSelectionRectangle();
+      facade.cancelSelectionRectangle("12345");
 
       expect(dispatchSpy).toHaveBeenCalledTimes(1);
-      expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.cancelSelectionRectangle());
+      expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.cancelSelectionRectangle({rectangleId: "12345"}));
+    });
+  });
+
+  describe('cancelAllSelectionRectangles()', () => {
+    it('should dispatch action to cancel all selection rectangles', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      facade.cancelAllSelectionRectangles();
+
+      expect(dispatchSpy).toHaveBeenCalledTimes(1);
+      expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.cancelAllSelectionRectangles());
+    });
+  });
+
+  describe('updateSelectionRectangleStatus()', () => {
+    it('should dispatch action to update the status of a selection rectangle', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      facade.updateSelectionRectangleStatus(SelectionRectangleStatus.InProgress, "12345", "Schedule 1");
+
+      expect(dispatchSpy).toHaveBeenCalledTimes(1);
+      expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.updateSelectionRectangleStatus({
+          status: SelectionRectangleStatus.InProgress,
+          rectangleId: "12345",
+          text: "Schedule 1",
+      }));
     });
   });
 
@@ -1795,18 +1824,15 @@ describe('SharedGraphicalTakeoffFacade', () => {
       const store = TestBed.inject(Store);
       const dispatchSpy = jest.spyOn(store, 'dispatch');
       const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
-      const patternCoords = { tl: { x: 100, y: 1000 } };
-      const rectCoords = { tr: { x: 100, y: 1000 } };
+      const selectionRectangle = <any>{
+        id: 'rect-1',
+      }
 
-      facade.saveSelectionRectangle(rectCoords, patternCoords);
+      facade.saveSelectionRectangle(selectionRectangle);
 
       expect(dispatchSpy).toHaveBeenCalledTimes(1);
-      expect(dispatchSpy).toHaveBeenCalledWith(
-        SharedGraphicalTakeoffActions.saveSelectionRectangle({
-          rectangleToSave: {
-            rectCoords: rectCoords,
-            patternCoords: patternCoords,
-          },
+      expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.saveSelectionRectangle({
+          rectangleToSave: selectionRectangle,
         })
       );
     });
@@ -2089,13 +2115,13 @@ describe('SharedGraphicalTakeoffFacade', () => {
   });
 
   describe('endPoints()', () => {
-    it('should return endPoints', () => {
+    it('should return endPoints sorted by name', () => {
       const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
       jest.spyOn(facade, 'loadedAnnotations').mockImplementation(() => {
         return [
-          { id: 'endpoint-1', endPoint: { name: 'Endpoint 1' } } as UngroupedAnnotation,
           { id: 'endpoint-2' } as UngroupedAnnotation,
           { id: 'endpoint-3', endPoint: { name: 'Endpoint 3' } } as UngroupedAnnotation,
+          { id: 'endpoint-1', endPoint: { name: 'Endpoint 1' } } as UngroupedAnnotation,
         ];
       });
       expect(facade.endPoints()).toEqual([

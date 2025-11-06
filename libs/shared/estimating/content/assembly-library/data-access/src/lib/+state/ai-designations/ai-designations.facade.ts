@@ -48,6 +48,10 @@ export class AiDesignationsFacade {
     );
   }
 
+  deleteAllSchedules(){
+    this.store.dispatch(AiDesignationsActions.deleteAllSchedules());
+  }
+
   createAiDesignationsHub(estimateId: string, userId: string) {
     const hub = {
       url: `${this.aiDesignationsSagaHub.url}?userId=${userId}&estimateId=${estimateId}`,
@@ -71,7 +75,7 @@ export class AiDesignationsFacade {
     this.store.dispatch(AiDesignationsActions.createAiDesignationsCancelled({ drawingId }));
   }
 
-  createAiDesignations(
+  createAiDesignationsAndContentList(
     estimateId: string,
     designations: any[],
     contentList: ContentList,
@@ -79,7 +83,7 @@ export class AiDesignationsFacade {
     drawingId: string
   ) {
     this.store.dispatch(
-      AiDesignationsActions.createAiDesignations({ estimateId, designations, contentList, listCategories, drawingId })
+      AiDesignationsActions.createAiDesignationsAndContentList({ estimateId, designations, contentList, listCategories, drawingId })
     );
   }
 }

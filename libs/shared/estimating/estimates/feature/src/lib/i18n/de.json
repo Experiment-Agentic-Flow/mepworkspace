@@ -5,6 +5,8 @@
       "messageRight": "you need to associate this job with a Trimble Connect project.",
       "createProject": "Create New Project",
       "selectProject": "Select Existing Project"
+    },
+    "estimateLandingPage": {
+      "subtitle": "Optimieren Sie Ihren Schätzungsprozess mit unserer umfassenden Werkzeugpalette. Von Zeichnungsimporten bis zur automatisierten Zählung – wir decken jeden Aspekt Ihres Workflows ab."
     }
   }
-  

@@ -9,15 +9,19 @@ import { DocumentType } from '@hcworkspace/materials-gpt/shared/model';
 })
 export class ContextFiltersComponent {
   @Output() contextSelected = new EventEmitter<DocumentType | undefined>();
-  selectedValue?: DocumentType;
+  selectedValue: DocumentType = DocumentType.AllData;
 
   chips = [
     { label: 'Invoices', value: DocumentType.Invoice },
     { label: 'POs', value: DocumentType.PurchaseOrder },
     { label: 'Quotes', value: DocumentType.Quote },
     { label: 'Catalogs', value: DocumentType.Catalog },
-    { label: 'All Data', value: undefined },
+    { label: 'All Data', value: DocumentType.AllData },
   ];
+
+  ngOnInit(): void {
+    this.contextSelected.emit(this.selectedValue);
+  }
 
   selectContext(chip: { label: string; value?: DocumentType }): void {
     this.selectedValue = chip.value;

@@ -1,20 +1,20 @@
-import { Injectable, OnDestroy } from '@angular/core';
+import { inject, Injectable, OnDestroy } from '@angular/core';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { createColumnOptions, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@jsverse/transloco';
-import { filter, Subject, takeUntil, takeWhile } from 'rxjs';
+import { Subject, takeUntil } from 'rxjs';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { Origin } from '@hcworkspace/takeoff/estimate/model';
 import { PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
-import { WbsAuditTrailExtendedCellTemplateComponent } from '@hcworkspace/hcui/wbs/feature';
 import { SourceCellTemplateComponent } from '@hcworkspace/takeoff/estimate/feature';
 import { DiscountMultiplierCellTemplateComponent } from '@hcworkspace/takeoff/estimate/ui';
 import { CountLengthCellTemplateComponent } from '@hcworkspace/hcui/takeoff/shared/ui';
-
+import { WbsColumnFactory } from '@hcworkspace/hcui/wbs/feature';
 
 @Injectable()
 export class TypicalItemsGridColumnDefinition implements OnDestroy {
+  wbsColumnFactory = inject(WbsColumnFactory);
   isAlive = true;
   wbsColumns: MEPColumnOptions[] = [];
 
@@ -26,25 +26,7 @@ export class TypicalItemsGridColumnDefinition implements OnDestroy {
     private hcuiEstimatesApi: HcuiEstimatesApi,
     private drawingsApi: DrawingsApi
   ) {
-    this.hcuiEstimatesApi.estimateWbsTreeList$
-      .pipe(
-        filter((wbsTrees) => wbsTrees && wbsTrees.length > 0),
-        takeWhile(() => this.isAlive)
-      )
-      .subscribe((wbsTrees) => {
-        this.wbsColumns = wbsTrees.map((tree) => {
-          return createColumnOptions({
-            dataField: this.formatWbsField(tree.name),
-            caption: this.translocoService.translate('workBreakdownStructure.treeNames.' + tree.name),
-            customCellTemplate: {
-              templateName: 'wbsAuditTrailExtendedCellTemplate',
-              component: WbsAuditTrailExtendedCellTemplateComponent,
-            },
-            allowEditing: false,
-            minWidth: 100,
-          });
-        });
-      });
+    this.wbsColumns = this.wbsColumnFactory.createColumns({ allowEditing: false, allowFiltering: false });
 
     this.drawingsApi.allActiveDrawings$
       .pipe(takeUntil(this.unsubscribe$))
@@ -239,13 +221,6 @@ export class TypicalItemsGridColumnDefinition implements OnDestroy {
     },
     allowSorting: false,
   });
-
-  //returns the WorkBreakdown field with first letter lowercase: workBreakdownx
-  formatWbsField(defaultTreeName: string) {
-    return defaultTreeName === 'Work Breakdown'
-      ? 'workBreakdown1'
-      : defaultTreeName.charAt(0).toLowerCase() + defaultTreeName.slice(1);
-  }
 
   drawingCalculateDisplayValue(lineItem) {
     const drawing: Drawing = this.drawings.find((drawing) => drawing.id === lineItem.drawingId);

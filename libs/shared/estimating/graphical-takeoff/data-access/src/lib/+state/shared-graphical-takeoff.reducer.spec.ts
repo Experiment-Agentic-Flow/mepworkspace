@@ -11,11 +11,13 @@ import {
   PendingCalibrationScale,
   ScaleCalibrationTool,
   scaleCalibrationToolName,
+  SelectionRectangleStatus,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Action } from '@ngrx/store';
 import { SharedGraphicalTakeoffActions } from './shared-graphical-takeoff.actions';
 import { initialSharedGraphicalTakeoffState, sharedGraphicalTakeoffReducer } from './shared-graphical-takeoff.reducer';
 import { takeLast } from 'rxjs';
+import { id, te } from 'date-fns/locale';
 
 describe('SharedGraphicalTakeoff Reducer', () => {
   describe('setCanvasTool', () => {
@@ -92,38 +94,142 @@ describe('SharedGraphicalTakeoff Reducer', () => {
   });
 
   describe('saveSelectionRectangle', () => {
-    it('should save the selection rectangles coords', () => {   
-      const rectCoords = {
-        tl: { x: 50, y: 50 },
-        tr: { x: 100, y: 20 },
-      };
-      
-      const patternCoords = {
-        tl: { x: 70, y: 90 },
-        tr: { x: 200, y: 30 },
+    it('should remove the rectangle from the list if exists and replace with the changed rectangle', () => {   
+      const updatedRectangle = <any>{
+        rectCoords: { tl: { x: 10, y: 10 }, tr: { x: 20, y: 20 } },
+        patternCoords: { tl: { x: 30, y: 30 }, tr: { x: 40, y: 40 } },
+        id: 'rect1'
+      }
+
+      const state  = {
+        ...initialSharedGraphicalTakeoffState,
+        selectionRectangles: <any>[
+          {
+            rectCoords: { tl: { x: 50, y: 50 }, tr: { x: 60, y: 60 } },
+            patternCoords: { tl: { x: 70, y: 90 }, tr: { x: 80, y: 100 } },
+            id: 'rect1'
+          },
+          {
+            rectCoords: { tl: { x: 15, y: 15 }, tr: { x: 25, y: 25 } },
+            patternCoords: { tl: { x: 35, y: 35 }, tr: { x: 45, y: 45 } },
+            id: 'rect2'
+          }
+        ],
       };
 
-      const action =  SharedGraphicalTakeoffActions.saveSelectionRectangle({rectangleToSave: {rectCoords, patternCoords}});
-      const result = sharedGraphicalTakeoffReducer(initialSharedGraphicalTakeoffState, action);
+      const action =  SharedGraphicalTakeoffActions.saveSelectionRectangle({rectangleToSave: updatedRectangle });
+      const result = sharedGraphicalTakeoffReducer(state, action);
 
-      expect(result.selectionRectangle).toEqual({
-        rectCoords: rectCoords,
-        patternCoords: patternCoords,
-      });
+      expect(result.selectionRectangles).toEqual([
+        { rectCoords: { tl: { x: 15, y: 15 }, tr: { x: 25, y: 25 } },
+          patternCoords: { tl: { x: 35, y: 35 }, tr: { x: 45, y: 45 } },
+          id: 'rect2' },
+        { rectCoords: { tl: { x: 10, y: 10 }, tr: { x: 20, y: 20 } },
+          patternCoords: { tl: { x: 30, y: 30 }, tr: { x: 40, y: 40 } },
+          id: 'rect1' }
+      ]);
     });
   });
 
-   describe('cancelSelectionRectangle', () => {
-    it('should set the selection rectangle to null', () => {
-      const action = SharedGraphicalTakeoffActions.cancelSelectionRectangle();
+   describe('cancelAllSelectionRectangles', () => {
+    it('should clear the selection rectangles list', () => {
+      const action = SharedGraphicalTakeoffActions.cancelAllSelectionRectangles();
       const state  = {
         ...initialSharedGraphicalTakeoffState,
-        selectionRectangle: { rectCoords: { tl: { x: 50, y: 50 }}, patternCoords: { tl: { x: 70, y: 90 }} },
+        selectionRectangles: <any>[
+          {
+            rectCoords: { tl: { x: 50, y: 50 }, tr: { x: 60, y: 60 } },
+            patternCoords: { tl: { x: 70, y: 90 }, tr: { x: 80, y: 100 } },
+            id: 'rect1'
+          },
+          {
+            rectCoords: { tl: { x: 15, y: 15 }, tr: { x: 25, y: 25 } },
+            patternCoords: { tl: { x: 35, y: 35 }, tr: { x: 45, y: 45 } },
+            id: 'rect2'
+          }
+        ],
       };
 
       const result = sharedGraphicalTakeoffReducer(state, action);
 
-      expect(result.selectionRectangle).toEqual(null);
+      expect(result.selectionRectangles).toEqual([]);
+    });
+  });
+
+  describe('cancelSelectionRectangle', () => {
+    it('should remove the selection rectangle from the list', () => {
+      const action = SharedGraphicalTakeoffActions.cancelSelectionRectangle({ rectangleId: 'rect1' });
+      const state  = {
+        ...initialSharedGraphicalTakeoffState,
+        selectionRectangles: <any>[
+          {
+            rectCoords: { tl: { x: 50, y: 50 }, tr: { x: 60, y: 60 } },
+            patternCoords: { tl: { x: 70, y: 90 }, tr: { x: 80, y: 100 } },
+            id: 'rect1'
+          },
+          {
+            rectCoords: { tl: { x: 15, y: 15 }, tr: { x: 25, y: 25 } },
+            patternCoords: { tl: { x: 35, y: 35 }, tr: { x: 45, y: 45 } },
+            id: 'rect2'
+          }
+        ],
+      };
+
+      const result = sharedGraphicalTakeoffReducer(state, action);
+
+      expect(result.selectionRectangles).toEqual([
+        {
+          rectCoords: { tl: { x: 15, y: 15 }, tr: { x: 25, y: 25 } },
+          patternCoords: { tl: { x: 35, y: 35 }, tr: { x: 45, y: 45 } },
+          id: 'rect2'
+        }
+      ]);
+    });
+  });
+
+  describe('updateSelectionRectangleStatus', () => {
+    it('should update the status and text of a selection rectangle', () => {
+      const action = SharedGraphicalTakeoffActions.updateSelectionRectangleStatus(
+        { rectangleId: 'rect1', status: SelectionRectangleStatus.Success, text: 'New Text' });
+      const state  = {
+        ...initialSharedGraphicalTakeoffState,
+        selectionRectangles: <any>[
+          {
+            rectCoords: { tl: { x: 50, y: 50 }, tr: { x: 60, y: 60 } },
+            patternCoords: { tl: { x: 70, y: 90 }, tr: { x: 80, y: 100 } },
+            id: 'rect1',
+            status: SelectionRectangleStatus.InProgress,
+            text: 'Old Text'
+          },
+          {
+            rectCoords: { tl: { x: 15, y: 15 }, tr: { x: 25, y: 25 } },
+            patternCoords: { tl: { x: 35, y: 35 }, tr: { x: 45, y: 45 } },
+            id: 'rect2',
+            status: SelectionRectangleStatus.NoResultsFound,
+            text: 'Some Text'
+
+          }
+        ],
+      };
+
+      const result = sharedGraphicalTakeoffReducer(state, action);
+
+      expect(result.selectionRectangles).toEqual([
+          {
+            rectCoords: { tl: { x: 50, y: 50 }, tr: { x: 60, y: 60 } },
+            patternCoords: { tl: { x: 70, y: 90 }, tr: { x: 80, y: 100 } },
+            id: 'rect1',
+            status: SelectionRectangleStatus.Success,
+            text: 'New Text'
+          },
+          {
+            rectCoords: { tl: { x: 15, y: 15 }, tr: { x: 25, y: 25 } },
+            patternCoords: { tl: { x: 35, y: 35 }, tr: { x: 45, y: 45 } },
+            id: 'rect2',
+            status: SelectionRectangleStatus.NoResultsFound,
+            text: 'Some Text'
+          }
+        ]);
     });
   });
 

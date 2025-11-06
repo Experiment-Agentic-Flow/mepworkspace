@@ -154,7 +154,6 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   // Store all annotation groups in an array to accumulate them
   annotationGroups: AnnotationGroup<any>[] = [];
   selectedDrawing = null;
-
   private mepGridApi: MepGridApi;
   private environmentInjector = inject(EnvironmentInjector);
 
@@ -659,6 +658,8 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         gridInstance.expandRow(rowKey);
       }
       this.activeWorkflowSubject.next(ActiveWorkflow.AddElement);
+
+      this.quantityTakeoffManagerFacade.requestAddElement();
     });
   }
 
@@ -675,9 +676,21 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
 
   private initializeAnnotationWorkflowSubscriptions() {
     this.drawingsApi.selectedDrawing$.pipe(takeUntil(this.unsubscribe$)).subscribe((drawing) => {
+      const previousSelectedDrawingId = this.selectedDrawing?.id;
+      const previousSelectedDrawingScaleId = this.selectedDrawing?.scaleId;
+
       this.selectedDrawing = drawing;
 
-      if (this.activeWorkflowSubject.getValue() === ActiveWorkflow.AddItem) {
+      // Workaround: Clear pending annotations only when drawing changes or scale changes from a valid value.
+      // Do not clear when scale is initially set (e.g., from 'Not Set' to a specific scale ID) on first annotation click,
+      // as the canvas has not yet canceled the annotation drawing at this point.
+      if (
+        this.activeWorkflowSubject.getValue() === ActiveWorkflow.AddItem &&
+        (previousSelectedDrawingId !== drawing.id ||
+          (!!previousSelectedDrawingScaleId &&
+            previousSelectedDrawingScaleId !== 'Not Set' &&
+            previousSelectedDrawingScaleId !== drawing.scaleId))
+      ) {
         this.removeNewRowPendingAnnotationCellData();
       }
     });
@@ -799,12 +812,12 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       .pipe(
         filter(
           ([isTakeoffItemDeleted, quantityTakeoffIds]) =>
-            isTakeoffItemDeleted === true && quantityTakeoffIds != undefined
+            isTakeoffItemDeleted === true
         ),
         takeUntil(this.unsubscribe$)
       )
       .subscribe(([isTakeoffItemDeleted, quantityTakeoffIds]) => {
-        this.hasQuantityTakeoffIds = quantityTakeoffIds.length > 0;
+        this.hasQuantityTakeoffIds = quantityTakeoffIds?.length > 0;
         if (this.hasQuantityTakeoffIds) {
           this.stateService.deleteAnnotationGroupsByQuantityTakeoffIds(quantityTakeoffIds);
         }
@@ -848,6 +861,18 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
           this.toastService.error(this.translocoService.translate('quantityTakeoffFeature.deleteTakeoff.deleteFailed'));
         }
         this.endCustomLoading();
+      });
+
+    // Handle takeoff item deletion failure
+    this.quantityTakeoffManagerFacade.isTakeoffItemDeleted$
+      .pipe(
+        takeUntil(this.unsubscribe$),
+        filter((deleted) => deleted === false)
+      )
+      .subscribe(() => {
+        this.toastService.error(this.translocoService.translate('quantityTakeoffFeature.deleteTakeoff.deleteFailed'));
+        this.endCustomLoading();
+        this.quantityTakeoffManagerFacade.resetQuantityTakeoffIdsAndIsTakeoffItemDeleted();
       });
 
     this.mepGridViewsApiService.isApplicationSettingsGroupExists$
@@ -997,9 +1022,6 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         }
         this.endCustomLoading();
       });
-
-    // Removed subscription to updateTakeoffQuantity$ as we now update the UI directly
-    // instead of going through the state management
 
     // Listen for grid actions from the manager facade
     this.quantityTakeoffItemQuantitiesFacade.removeCommittedAnnotationGroup$
@@ -1791,8 +1813,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         itemDescription: undefined,
         annotationGroupType,
         isLinkToEstimatingStep: false,
-        canDraw: false,
-        presentation: 'primary',
+        presentation: 'secondary',
       });
     }
   }
@@ -1886,7 +1907,20 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
+    this.clearRowSelection();
     this.unsubscribe$.next();
+  }
+
+  /**
+   * Clears the row selection by immediately clearing local state and dispatching action to NgRx store
+   */
+  private clearRowSelection(): void {
+    // Only dispatch if there's an active selection to clear
+    if (this.selectedRow) {
+      this.selectedRow = undefined;
+
+      this.quantityTakeoffManagerFacade.clearRowSelection();
+    }
   }
 }
 

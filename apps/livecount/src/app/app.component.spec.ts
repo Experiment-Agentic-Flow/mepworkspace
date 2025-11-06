@@ -25,6 +25,7 @@ import { environment } from '../environments/environment';
 import { AppComponent, SIGNALR_DISCONNECT_MESSAGE_DEBOUNCE_MS } from './app.component';
 import { menuType } from './menu/menu-type';
 import { LivecountConnectLicenseService } from './module-services/livecount-connect-license.service';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('AppComponent', () => {
   let component: AppComponent;
@@ -38,6 +39,7 @@ describe('AppComponent', () => {
   let router: Router;
   let applicationSettingsFacade: ApplicationSettingsFacade;
   let livecountMessageFacade: LiveCountMessageFacade;
+  let featureFlagsApi: FeatureFlagsApi;
 
   beforeEach(() => {
     applicationSettingsFacade = MockService(ApplicationSettingsFacade, {
@@ -80,6 +82,10 @@ describe('AppComponent', () => {
       disconnected: signal(false),
     });
 
+    featureFlagsApi = MockService(FeatureFlagsApi, {
+      getFlagStatus: () => signal(false),
+    });
+
     router = MockService(Router);
     spyOnAllFunctions(router);
 
@@ -107,6 +113,7 @@ describe('AppComponent', () => {
         { provide: Router, useValue: router },
         { provide: ApplicationSettingsFacade, useValue: applicationSettingsFacade },
         { provide: LiveCountMessageFacade, useValue: livecountMessageFacade },
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         provideMockStore(),
         provideTranslocoLocale(),
       ],
@@ -390,6 +397,37 @@ describe('AppComponent', () => {
       fixture.detectChanges();
 
       expect(translocoLocaleServiceSpy).toHaveBeenCalledWith('en-US');
+    });
+    it('should call NavigationFacade.setTrimbleAssistantVisible when supportAssistant is enabled and LC_SupportAssistant is true', () => {
+     
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+        if(flag === 'LC_SupportAssistant') {
+           return signal(true);
+         }
+      });
+
+      const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
+      applicationSettingsFacade.applicationSettings$ = of(<CompanySettings>{ region: 'NL' });
+       const fixture = TestBed.createComponent(AppComponent);
+      fixture.detectChanges();
+
+      expect(navigationFacade.setTrimbleAssistantVisible).toHaveBeenCalledWith(true);
+    });
+
+     it('should not call NavigationFacade.setTrimbleAssistantVisible when supportAssistant is enabled and LC_SupportAssistant is false', () => {
+     
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+         if(flag === 'LC_SupportAssistant') {
+           return signal(false);
+         }
+      });
+
+      const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
+      applicationSettingsFacade.applicationSettings$ = of(<CompanySettings>{ region: 'NL' });
+       const fixture = TestBed.createComponent(AppComponent);
+      fixture.detectChanges();
+
+      expect(navigationFacade.setTrimbleAssistantVisible).not.toHaveBeenCalled();
     });
   });
 

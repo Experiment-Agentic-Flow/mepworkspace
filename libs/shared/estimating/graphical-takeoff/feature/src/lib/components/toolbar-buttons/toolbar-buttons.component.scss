@@ -1,11 +1,11 @@
 @use 'trimbleThemes/theme.scss' as *;
 
-:host::ng-deep .canvas-toolbar-svg-icon {
+:host::ng-deep svg-icon {
   --fill: #{$col_trimble_gray};
   --stroke: #{$col_trimble_gray};
 }
 
-:host::ng-deep .btn-active .canvas-toolbar-svg-icon {
+:host::ng-deep .btn-active svg-icon {
   --fill: #{$col_trimble_blue_mid};
   --stroke: #{$col_trimble_blue_mid};
 }
@@ -13,7 +13,7 @@
 .btn-active {
   background-color: $col_blue_pale !important;
   color: $col_trimble_blue_mid !important;
-  border-radius: 4px;
+  border-radius: $spacing-01;
 }
 
 button {
@@ -31,4 +31,88 @@ button {
 
 .keyboard-shortcut {
   color: $col_neutral_gray_3;
+}
+
+#button-group-container {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+#button-picker {
+  display: flex;
+  align-items: center;
+  border: 1px;
+  width: $spacing-03;
+  height: 31px;
+
+  .modus-icons {
+    font-size: $spacing-03;
+  }
+
+  &.picker-active {
+    border-radius: 0 $spacing-01 $spacing-01 0;
+    background-color: $col_neutral_gray_1;
+  }
+}
+
+::ng-deep #popup-buttons-container {
+  background: transparent;
+
+  .dx-popup-normal {
+    border: 1px solid $col_trimble_gray;
+    border-radius: $spacing-02;
+    padding: 0;
+  }
+
+  .dx-popup-content {
+    padding: $spacing-02;
+  }
+
+  button {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    gap: $spacing-02;
+    height: $spacing-05;
+
+    text-align: left;
+    border-radius: $spacing-01;
+    font-weight: $font-weight-regular;
+    line-height: $spacing-03;
+    font-size: $font-size-12;
+
+    svg-icon {
+      margin-left: $spacing-02;
+
+      svg {
+        width: $spacing-03;
+        height: $spacing-03;
+      }
+    }
+
+    #dropdown-button-name {
+      flex: 1;
+    }
+
+    i {
+      font-size: $spacing-03;
+      margin-right: $spacing-02;
+    }
+
+    &:hover {
+      background-color: $col_trimble_gray_light;
+    }
+
+    &.btn-active {
+      font-weight: $font-weight-bold;
+      line-height: $spacing-03;
+      font-size: $font-size-12;
+      letter-spacing: 0.15px;
+
+      svg-icon {
+        --fill: #{$col_trimble_blue_mid};
+      }
+    }
+  }
 }
