@@ -1,25 +1,25 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { AiDesignationsService } from './ai-designations.service';
+import { SchedulesService } from './schedules.service';
 import { ASSEMBLY_BASE_URI } from '@hcworkspace/shared/estimating/content/assembly-library/tokens';
 
 describe('AiDesignationsService ', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [AiDesignationsService, { provide: ASSEMBLY_BASE_URI, useValue: 'http://assemblies.service' }],
+      providers: [SchedulesService, { provide: ASSEMBLY_BASE_URI, useValue: 'http://assemblies.service' }],
     });
   });
 
   it('should be created', () => {
-    const aiDesignationsService: AiDesignationsService = TestBed.inject(AiDesignationsService);
+    const aiDesignationsService: SchedulesService = TestBed.inject(SchedulesService);
     expect(aiDesignationsService).toBeTruthy();
   });
 
   describe('orchestrateGetAiDesignations', () => {
     it('should call getAiDesignations', () => {
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const aiDesignationsService: AiDesignationsService = TestBed.inject(AiDesignationsService);
+      const aiDesignationsService: SchedulesService = TestBed.inject(SchedulesService);
 
       const updateRequest = <any>{
         drawingUrl: 'drawingUrl',
@@ -28,7 +28,7 @@ describe('AiDesignationsService ', () => {
       };
 
       const result = [];
-      aiDesignationsService.getAiDesignations(updateRequest).subscribe((res) => result.push(res));
+      aiDesignationsService.getAiSchedules(updateRequest).subscribe((res) => result.push(res));
 
       const request = httpTestingController.expectOne(
         'http://assemblies.service/aiDesignationsOrchestrator/getAiDesignations'
@@ -42,7 +42,7 @@ describe('AiDesignationsService ', () => {
   describe('createAiDesignationsAndContentList', () => {
     it('should call createAiDesignationsAndContentList', () => {
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const aiDesignationsService: AiDesignationsService = TestBed.inject(AiDesignationsService);
+      const aiDesignationsService: SchedulesService = TestBed.inject(SchedulesService);
 
       const createRequest = <any>{
         drawingId: 'drawingId',

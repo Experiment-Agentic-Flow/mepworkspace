@@ -16,8 +16,6 @@ import { AssembliesContentSearchProviders } from './services/assemblies-content-
 import { WorkbenchAssemblyItemConverterService } from './services/workbbench-assembly-item-converter.service';
 import { AssembliesOrchestratorEffects } from './+state/assemblies-orchestrator.effects';
 import { SignalREffects } from 'ngrx-signalr-core';
-import { ContentListManagementApi } from '@hcworkspace/shared/content/list-management/api';
-import { ContentListManagementApiService } from '@hcworkspace/shared/content/list-management/data-access';
 
 @NgModule({
   imports: [
@@ -41,7 +39,6 @@ import { ContentListManagementApiService } from '@hcworkspace/shared/content/lis
     TopazAssemblyItemConverterService,
     WorkbenchAssemblyItemConverterService,
     AssembliesContentSearchProviders,
-    { provide: ContentListManagementApi, useExisting: ContentListManagementApiService },
   ],
 })
 export class SharedAssembliesDataAccessModule {}

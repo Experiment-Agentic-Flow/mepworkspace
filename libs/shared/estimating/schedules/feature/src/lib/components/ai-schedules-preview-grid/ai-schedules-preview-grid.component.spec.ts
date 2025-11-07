@@ -1,11 +1,11 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { MockService } from 'ng-mocks';
+import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { MockComponent, MockService } from 'ng-mocks';
 import { AiSchedulesPreviewGridConfig } from './configuration/ai-schedules-preview-grid-config';
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input, signal } from '@angular/core';
 import { AiSchedulesPreviewGridComponent } from './ai-schedules-preview-grid.component';
-import { Designation } from 'libs/shared/estimating/custom-assemblies/model/src/lib/models/designation.model';
-import { SchedulesFacade } from '@hcworkspace/shared/estimating/content/assembly-library/data-access';
+import { SchedulesFacade } from '@hcworkspace/shared/estimating/schedules/data-access';
+
 
 @Directive({
   selector: '[mepSpinner]',
@@ -16,11 +16,11 @@ class MepSpinnerDirectiveStub {
   @Input() mepSpinnerSize;
 }
 
-describe('AiDesignationsPreviewGridComponent', () => {
+describe('AiSchedulesPreviewGridComponent', () => {
   let fixture: ComponentFixture<AiSchedulesPreviewGridComponent>;
   let component: AiSchedulesPreviewGridComponent;
   let aiDesignationsPreviewGridConfig: AiSchedulesPreviewGridConfig;
-  let SchedulesFacade: SchedulesFacade;
+  let schedulesFacade: SchedulesFacade;
 
   beforeEach(async () => {
     const mockGridOptions = {
@@ -37,25 +37,24 @@ describe('AiDesignationsPreviewGridComponent', () => {
       stateStoring: { enabled: true },
     } as MEPGridOptions;
 
-    SchedulesFacade = MockService(SchedulesFacade);
+    schedulesFacade = MockService(SchedulesFacade);
 
     aiDesignationsPreviewGridConfig = MockService(AiSchedulesPreviewGridConfig, {
       getGridOptions: () => mockGridOptions,
     });
 
     await TestBed.configureTestingModule({
-      imports: [AiSchedulesPreviewGridComponent],
+      declarations: [AiSchedulesPreviewGridComponent, MockComponent(MEPGridComponent)],
+      imports: [
+        ,
+        MepSpinnerDirectiveStub,
+      ],
       providers: [
         { provide: AiSchedulesPreviewGridConfig, useFactory: () => aiDesignationsPreviewGridConfig },
-        { provide: SchedulesFacade, useValue: SchedulesFacade },
+        { provide: SchedulesFacade, useValue: schedulesFacade },
       ],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
-    TestBed.overrideComponent(AiSchedulesPreviewGridComponent, {
-      set: {
-        imports: [MepSpinnerDirectiveStub],
-        schemas: [CUSTOM_ELEMENTS_SCHEMA],
-      },
-    });
   });
 
   function initializeComponent() {
@@ -96,8 +95,8 @@ describe('AiDesignationsPreviewGridComponent', () => {
   describe('onSaving', () => {
     it('should call SchedulesFacade.aiDesignationsDescriptionChanged with correct parameters', () => {
       initializeComponent();
-      const SchedulesFacade = TestBed.inject(SchedulesFacade);
-      jest.spyOn(SchedulesFacade, 'aiDesignationsDescriptionChanged').mockReturnValue();
+      const schedulesFacade = TestBed.inject(SchedulesFacade);
+      jest.spyOn(schedulesFacade, 'aiDesignationsDescriptionChanged').mockReturnValue();
 
       const change = {
         key: 'designation-1',
@@ -108,7 +107,7 @@ describe('AiDesignationsPreviewGridComponent', () => {
 
       component.onSaving(event);
 
-      expect(SchedulesFacade.aiDesignationsDescriptionChanged).toHaveBeenCalledWith(
+      expect(schedulesFacade.aiDesignationsDescriptionChanged).toHaveBeenCalledWith(
         'schedule-1',
         'designation-1',
         'New Description'
@@ -116,14 +115,14 @@ describe('AiDesignationsPreviewGridComponent', () => {
     });
     it('should not call SchedulesFacade.aiDesignationsDescriptionChanged if change is empty', () => {
       initializeComponent();
-      const SchedulesFacade = TestBed.inject(SchedulesFacade);
-      jest.spyOn(SchedulesFacade, 'aiDesignationsDescriptionChanged');
+      const schedulesFacade = TestBed.inject(SchedulesFacade);
+      jest.spyOn(schedulesFacade, 'aiDesignationsDescriptionChanged');
 
       const event = { changes: [], cancel: false };
 
       component.onSaving(event);
 
-      expect(SchedulesFacade.aiDesignationsDescriptionChanged).not.toHaveBeenCalled();
+      expect(schedulesFacade.aiDesignationsDescriptionChanged).not.toHaveBeenCalled();
     });
   });
 });

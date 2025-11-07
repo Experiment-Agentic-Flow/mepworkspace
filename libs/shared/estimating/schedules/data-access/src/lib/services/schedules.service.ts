@@ -15,7 +15,7 @@ export class SchedulesService {
     private httpClient: HttpClient
   ) {}
 
-  getAiDesignations(request: AiDesignationsOrchestrationRequest) {
+  getAiSchedules(request: AiDesignationsOrchestrationRequest) {
     return this.httpClient.post<any>(`${this.assemblyBaseURI}/aiDesignationsOrchestrator/getAiDesignations`, request);
   }
 
