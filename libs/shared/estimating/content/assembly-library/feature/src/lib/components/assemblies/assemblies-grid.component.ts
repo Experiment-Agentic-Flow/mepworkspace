@@ -32,8 +32,8 @@ import { ContentListManagementApiService } from '@hcworkspace/shared/content/lis
 import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
 import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
 
-const assembliesGrid_settingsKey = 'assembliesGridState';
-const designationsGrid_settingsKey = 'designationsGridState';
+const assembliesGrid_settingsKey = 'gridStateAssemblies';
+const designationsGrid_settingsKey = 'gridStateDesignations';
 
 @Component({
   selector: 'mep-assemblies-grid',
@@ -201,7 +201,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
 
   setupGridOptions(): void {
     this.gridOptions = this.gridConfig.getGridOptions(this.assemblyCategory);
-    this.gridOptions.columnAutoWidth = false;
+    this.gridOptions.columnAutoWidth = true;
     this.gridOptions.allowColumnResizing = true;
     this.gridOptions.columnResizingMode = 'widget';
     this.gridOptions.columnMinWidth = 50;

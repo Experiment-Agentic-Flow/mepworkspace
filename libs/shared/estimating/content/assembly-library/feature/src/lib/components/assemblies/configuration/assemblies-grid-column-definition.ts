@@ -13,7 +13,7 @@ export class AssembliesGridColumnDefinition {
       allowResizing: true,
       allowSorting: false,
       allowFiltering: false,
-      width: '36%',
+      width: '60%',
       minWidth: 150,
     });
   }
@@ -25,7 +25,7 @@ export class AssembliesGridColumnDefinition {
       allowResizing: true,
       allowSorting: false,
       allowFiltering: false,
-      width: '36%',
+      width: '40%',
       minWidth: 150,
     });
   }
@@ -39,7 +39,7 @@ export class AssembliesGridColumnDefinition {
       allowResizing: true,
       allowSorting: false,
       allowFiltering: false,
-      width: '30%',
+      width: '26%',
       minWidth: 100,
     });
   }
