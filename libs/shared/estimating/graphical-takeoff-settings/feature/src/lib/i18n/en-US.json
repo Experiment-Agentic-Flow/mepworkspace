@@ -1,6 +1,18 @@
 {
   "settings": "Settings",
   "scales": "Scales",
+  "companyDetails": "Details",
+  "companyDetailsSettings": {
+    "companyName": "Company Name",
+    "companyNamePlaceholder": "Enter company name",
+    "companyNameInvalid": "Company Name is invalid",
+    "companyLogo": "Company Logo",
+    "uploadYourLogo": "Upload your logo",
+    "fileTypesAndSize": "We support PNG and JPEG up to 10MB.",
+    "uploadAreaMessage": "Drag file here or",
+    "uploadAreaMessageBrowse": " browse ",
+    "uploadAreaMessageAction": "to upload"
+  },
   "goBack": "Go Back",
   "performance": "Performance",
   "canvasSettings": {

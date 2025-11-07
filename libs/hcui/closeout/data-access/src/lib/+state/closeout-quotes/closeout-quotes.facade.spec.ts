@@ -51,6 +51,31 @@ describe('CloseoutQuotesFacade', () => {
       expect(spy).toHaveBeenCalledWith(CloseoutQuotesActions.createQuotesSignalR({ estimateId: 'estId' }));
     });
 
+    describe('quoteUpdatedFailure$', () => {
+      it('should expose a failure stream that emits when any quote update fails', () => {
+        const emits = [];
+        facade.quoteUpdatedFailure$.subscribe((action) => emits.push(action));
+
+        // Act: simulate various update failures
+        actions$.next(CloseoutQuotesActions.updateQuotesDetailsFailure({ quoteId: 'quoteId', error: 'details error' }));
+        actions$.next(CloseoutQuotesActions.updateQuoteCostFailure({ quoteId: 'quoteId', error: 'cost error' }));
+        actions$.next(CloseoutQuotesActions.updateQuoteCostAdjustmentFailure({ quoteId: 'quoteId', error: 'cost adj error' }));
+        actions$.next(CloseoutQuotesActions.updateQuoteTaxFailure({ quoteId: 'quoteId', error: 'tax error' }));
+        actions$.next(CloseoutQuotesActions.updateQuoteOverheadFailure({ quoteId: 'quoteId', error: 'overhead error' }));
+        actions$.next(CloseoutQuotesActions.updateQuoteMarkupFailure({ quoteId: 'quoteId', error: 'markup error' }));
+
+        // Assert: each emission should only contain the quoteId
+        expect(emits).toEqual([
+          { quoteId: 'quoteId' },
+          { quoteId: 'quoteId' },
+          { quoteId: 'quoteId' },
+          { quoteId: 'quoteId' },
+          { quoteId: 'quoteId' },
+          { quoteId: 'quoteId' }
+        ]);
+      });
+    });
+
     it('updateQuoteCost() should dispatch updateQuoteCost', () => {
       const spy = jest.spyOn(store, 'dispatch');
       facade.updateQuoteCost('estId', 'quoteId', 100);
@@ -159,6 +184,37 @@ describe('CloseoutQuotesFacade', () => {
       facade.disconnectQuotesSignalR('estId');
       expect(spy).toHaveBeenCalledWith(CloseoutQuotesActions.disconnectQuotesSignalR({ estimateId: 'estId' }));
     });
+
+    describe('updateQuoteDetails()', () => {
+      it('should dispatch updateQuotesDetails', () => {
+        const spy = jest.spyOn(store, 'dispatch');
+        facade.updateQuotesDetails('quoteId', 'desc', 'supplier');
+        expect(spy).toHaveBeenCalledWith(CloseoutQuotesActions.updateQuotesDetails({ quoteId: 'quoteId', description: 'desc', supplier: 'supplier' }));
+      });
+
+      it('should expose a success stream that emits when quote details have been updated', () => {
+        const emits = [];
+        const updatedDetails = { quoteId: 'quoteId', description: 'desc', supplier: 'supplier' };
+        facade.quoteDetailsUpdatedSuccess$.subscribe((action) => emits.push(action));
+
+        // Act
+        actions$.next(CloseoutQuotesActions.updateQuotesDetailsSuccess({ quoteId: 'quoteId', description: 'desc', supplier: 'supplier' }));
+
+        // Assert
+        expect(emits[0]).toEqual(updatedDetails);
+      });
+
+      it('should expose a failure stream that emits an error when quote details update fails', () => {
+        const emits = [];
+        facade.quoteDetailsUpdatedFailure$.subscribe((action) => emits.push(action));
+
+        // Act
+        actions$.next(CloseoutQuotesActions.updateQuotesDetailsFailure({ quoteId: 'quoteId', error: 'details error' }));
+
+        // Assert
+        expect(emits[0]).toEqual({ quoteId: 'quoteId' });
+      });
+    });
   });
 
   describe('loadQuotes', () => {
@@ -220,14 +276,13 @@ describe('CloseoutQuotesFacade', () => {
 
     it('should expose a failure stream that emits an error that failed to be created', () => {
       const emits = [];
-      const failedQuote = { description: 'failed-quote' } as CloseoutQuote;
       facade.quoteCreatedFailure$.subscribe((action) => emits.push(action));
 
       // Act
-      actions$.next(CloseoutQuotesActions.quoteCreatedFailure({ quote: failedQuote }));
+      actions$.next(CloseoutQuotesActions.quoteCreatedFailure({ quoteId: 'quoteId', error: 'creation error' }));
 
       // Assert
-      expect(emits[0]).toEqual(failedQuote);
+      expect(emits[0]).toEqual({ quoteId: 'quoteId' });
     });
   });
 
@@ -261,7 +316,7 @@ describe('CloseoutQuotesFacade', () => {
       actions$.next(CloseoutQuotesActions.quoteDeletedFailure({ quoteId: 'quoteId', error: 'deletion error' }));
 
       // Assert
-      expect(emits[0]).toEqual('deletion error');
+      expect(emits[0]).toEqual({ quoteId: 'quoteId'});
     });
   });
 

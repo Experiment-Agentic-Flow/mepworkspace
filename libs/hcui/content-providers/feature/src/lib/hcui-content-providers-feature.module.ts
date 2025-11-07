@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
-import { SharedContentProviderTopazDiscoveryDataAccessModule } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
+import { SharedEstimatingContentTopazDataAccessModule } from '@hcworkspace/shared/estimating/content/topaz/data-access';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { featureScopeFactory } from './transloco.scope';
@@ -10,7 +10,7 @@ import { SharedEstimatingContentProviderItemLibraryFeatureModule } from '@hcwork
     CommonModule,
     TranslocoModule,
     TranslocoLocaleModule,
-    SharedContentProviderTopazDiscoveryDataAccessModule,
+    SharedEstimatingContentTopazDataAccessModule,
     SharedEstimatingContentProviderItemLibraryFeatureModule,
   ],
   providers: [

@@ -16,6 +16,8 @@ export class RouteFolderPopupTitleComponent implements OnInit {
   isStructureImageLoaded = false;
   skeletonImageLoaderTypesEnum = SkeletonImageLoaderTypesEnum;
   imageSource: string;
+  width: string; 
+  height: string;
 
   protected readonly folderPopupDescription = folderPopupDescription;
 
@@ -28,6 +30,15 @@ export class RouteFolderPopupTitleComponent implements OnInit {
 
   setImageSource() {
     const mode = this.isBasicTreeStructure ? 'basic' : 'advanced';
+    if (mode === 'basic'){
+      this.width = '404px';
+      this.height = '114px';
+    }
+    else{
+      this.width = '404px';
+      this.height = '210px';
+    }
+
     this.imageSource = `/assets/images/structure-files-${mode}.svg`;
   }
 

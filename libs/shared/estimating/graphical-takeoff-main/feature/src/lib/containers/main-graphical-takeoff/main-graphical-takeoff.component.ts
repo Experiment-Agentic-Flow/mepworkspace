@@ -1,6 +1,5 @@
 import {
   Component,
-  ContentChild,
   EventEmitter,
   Input,
   OnDestroy,
@@ -84,8 +83,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   @ViewChild('manageLayersPanelTemplate') manageLayersPanelTemplate: TemplateRef<any>;
 
-  @ContentChild('actionBarTemplate') actionBarTemplate: TemplateRef<any>;
-
   readonly customAnnotationPropertiesPanel = input<
     { template: TemplateRef<unknown>; title: Signal<string> } | undefined
   >(undefined);
@@ -93,7 +90,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   @Input() takeoffIdToSelect: BehaviorSubject<string>;
 
   @Output() activateDrawingCompareMode = new EventEmitter<void>();
-  @Output() scaleChanged: EventEmitter<any> = new EventEmitter<any>();
 
   readonly unsubscribe = new Subject<void>();
 
@@ -159,17 +155,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   );
 
   readonly filteredAnnotationGroups = toSignal(this.filteredAnnotationGroups$);
-
-  readonly activeAnnotations$ = this.filteredAnnotationGroups$.pipe(
-    map((annotationGroups) => {
-      return annotationGroups
-        .map((group) => this.annotationSerializer.ungroup(group))
-        .reduce((prev, current) => [...prev, ...current], []); // this would be Array.flat, but it's only supported on es2019
-    })
-  );
-  readonly hasVisibleAnnotations$ = this.activeAnnotations$.pipe(
-    map((activeAnnotations) => activeAnnotations.some((annotation) => annotation.hidden !== true))
-  );
 
   readonly isMultiPageRunInProgress = this.sharedGraphicalTakeoffApi.isMultiPageRunInProgress;
   isMultiPageRunDrawingChanged = false;

@@ -3,8 +3,9 @@ import { BrowserModule } from '@angular/platform-browser';
 import { RouterModule, Routes } from '@angular/router';
 import { ChangeAssociatedProjectComponent, JobsComponent, jobsRoutes } from '@hcworkspace/livecount/jobs/feature';
 import { ModelsResolver } from '@hcworkspace/livecount/models/feature';
-import { QuantityTakeoffResolver } from '@hcworkspace/livecount/quantity-takeoff/feature';
 import { ManageProjectComponent, projectRoutes } from '@hcworkspace/livecount/projects/feature';
+import { QuantityTakeoffResolver } from '@hcworkspace/livecount/quantity-takeoff/feature';
+import { ROUTE_PATHS } from '@hcworkspace/livecount/utilities/routing';
 import {
   LoginComponent,
   LogoutComponent,
@@ -22,9 +23,10 @@ import {
 } from '@hcworkspace/shared/platform/mep-license/feature';
 import { ProjectsResolverService } from '@hcworkspace/shared/platform/projects/feature';
 import { RedirectComponent, canDeactivate } from '@hcworkspace/shared/utilities/routing';
-import { ROUTE_PATHS } from './app.constants';
+import { LiveCountEmbedLoginComponent } from './login/livecount-embed-login.component';
 import { menuType } from './menu/menu-type';
 import { canActivateCustomerSelection } from './services/guards/customer-selection.guard';
+import { canActivateWithActiveDrawings } from './services/guards/with-active-drawings.guard';
 import { canActivateWithConnectLicense } from './services/guards/with-connect-license.guard';
 import { canActivateWithSelectedJob } from './services/guards/with-selected-job.guard';
 import { canActivateWithSelectedProject } from './services/guards/with-selected-project.guard';
@@ -196,10 +198,12 @@ const routes: Routes = [
       canActivateWithValidAuthentication,
       canActivateWithValidSelectedCustomerAndRegion,
       canActivateWithSelectedJob,
+      canActivateWithActiveDrawings,
       canActivateWithoutFeatureFlag,
     ],
     data: {
       jobsGuard: { redirectTo: ROUTE_PATHS.JOBS },
+      drawingsGuard: { redirectTo: ROUTE_PATHS.DRAWINGS },
       menuType: menuType.jobs,
       menuItemIds: ['menuGraphicalTakeoff'],
       redirectFeatureFlagGuard: {
@@ -219,7 +223,7 @@ const routes: Routes = [
       canActivateWithSelectedJob,
       canActivateWithFeatureFlag,
     ],
-    resolve: [ModelsResolver, QuantityTakeoffResolver],
+    resolve: [ModelsResolver, drawingsResolver, QuantityTakeoffResolver],
     data: {
       jobsGuard: { redirectTo: ROUTE_PATHS.JOBS },
       menuType: menuType.jobs,
@@ -252,7 +256,7 @@ const routes: Routes = [
   },
   { path: ROUTE_PATHS.TAKEOFF, redirectTo: ROUTE_PATHS.GRAPHICAL_TAKEOFF, pathMatch: 'full' },
   {
-    path: 'login',
+    path: ROUTE_PATHS.LOGIN,
     component: LoginComponent,
     data: {
       breadcrumb: { skip: true },
@@ -281,7 +285,8 @@ const routes: Routes = [
   },
   {
     // this route is used for Classic/CM
-    path: 'home/login',
+    // DEPRECATED: encourage consumers to use /embed instead
+    path: ROUTE_PATHS.HOME_LOGIN,
     component: LoginComponent,
     data: {
       breadcrumb: { skip: true },
@@ -296,8 +301,23 @@ const routes: Routes = [
   },
   {
     // this route is used for Anywhere
-    path: 'home/login2',
+    // DEPRECATED: encourage consumers to use /embed instead
+    path: ROUTE_PATHS.HOME_LOGIN2,
     component: LoginComponent,
+    data: {
+      breadcrumb: { skip: true },
+      topBarElements: <TopBarElements>{
+        isToggleAndTitleHidden: true,
+        isApplicationIconInteractive: false,
+        isGainsightHidden: true,
+        isUserSettingsHidden: true,
+      },
+      isSidebarShown: false,
+    },
+  },
+  {
+    path: ROUTE_PATHS.EMBED_LOGIN,
+    component: LiveCountEmbedLoginComponent,
     data: {
       breadcrumb: { skip: true },
       topBarElements: <TopBarElements>{

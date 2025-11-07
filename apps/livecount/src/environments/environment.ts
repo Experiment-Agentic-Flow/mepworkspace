@@ -31,13 +31,6 @@ export const environment: IEnvironment = {
     return 'https://dev-services.trimbleplatform.ninja/extendedprojects/project';
     //return "http://localhost:35663/extendedprojects/project";
   },
-  notificationsSettings: {
-    get notificationsURI() {
-      return 'https://dev-portal.mepdevelopment.com/notifications';
-      //return 'http://localhost:4972';
-    },
-    notificationsHubName: 'NotificationHub',
-  },
   featureFlagURI: 'https://dev-services.trimbleplatform.ninja/featureflags',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', BE: 'nl-BE', NL: 'nl-NL' },
   licenseFeatures: [
@@ -59,6 +52,7 @@ export const environment: IEnvironment = {
     useLicenseV4: LicenseV4Using.On,
     organizeDrawings: false,
     isProjectAddressVisible: false,
+    supportAssistant: true,
   },
   scalesURI: 'https://dev-services.trimbleplatform.ninja/drawings/scales',
   organizerURI: 'https://org-api.us-east-1.stage.connect.trimble.com/v1/',

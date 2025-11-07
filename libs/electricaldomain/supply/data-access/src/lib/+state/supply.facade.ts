@@ -20,7 +20,6 @@ export class SupplyFacade {
   isLoaded$ = this.store.pipe(select(SupplySelectors.isLoaded));
   fetchedNominalThreePhaseVoltageOptions$ = this.store.pipe(select(SupplySelectors.fetchedNominalThreePhaseVoltageOptions));
   fetchedNominalSinglePhaseVoltageOptions$ = this.store.pipe(select(SupplySelectors.fetchedNominalSinglePhaseVoltageOptions));
-  fetchedPhaseConductorSizingModeOptions$ = this.store.pipe(select(SupplySelectors.fetchedPhaseConductorSizingModeOptions));
   fetchedVoltageDropSettingOptions$ = this.store.pipe(select(SupplySelectors.fetchedVoltageDropSettingOptions));
   fetchedNumberInParallelOptions$ = this.store.pipe(select(SupplySelectors.fetchedNumberInParallelOptions));
   fetchedNumberInParallel$ = this.store.pipe(select(SupplySelectors.fetchedNumberInParallel));

@@ -65,6 +65,7 @@ export class TakeoffOrchestratorService {
       itemDescription: string;
       annotationSourceName: string;
       drawingId: string;
+      annotationGroupToSave?: AnnotationGroup;
     },
     transactionId: string
   ) {
@@ -92,49 +93,13 @@ export class TakeoffOrchestratorService {
     return this.httpClient.post<any>(`${this.takeoffOrchestratorURI}/delete`, request);
   }
 
-  addToRun(updateTakeoffInformation: UpdateTakeoffSagaRequest, transactionId: string) {
+  updateTakeoff(updateTakeoffInformation: UpdateTakeoffSagaRequest, transactionId: string) {
     const request = {
       ...updateTakeoffInformation,
       correlationId: Guid.create().toString(),
       transactionId: transactionId,
     };
-    return this.httpClient.post<any>(`${this.takeoffOrchestratorURI}/add-to-run`, request);
-  }
-
-  addPoint(updateTakeoffInformation: UpdateTakeoffSagaRequest, transactionId: string) {
-    const request = {
-      ...updateTakeoffInformation,
-      correlationId: Guid.create().toString(),
-      transactionId: transactionId,
-    };
-    return this.httpClient.post<any>(`${this.takeoffOrchestratorURI}/add-point`, request);
-  }
-
-  deleteAnnotations(updateTakeoffInformation: UpdateTakeoffSagaRequest, transactionId: string) {
-    const request = {
-      ...updateTakeoffInformation,
-      correlationId: Guid.create().toString(),
-      transactionId: transactionId,
-    };
-    return this.httpClient.post<any>(`${this.takeoffOrchestratorURI}/delete-annotations`, request);
-  }
-
-  excludeAnnotation(updateTakeoffInformation: UpdateTakeoffSagaRequest, transactionId: string) {
-    const request = {
-      ...updateTakeoffInformation,
-      correlationId: Guid.create().toString(),
-      transactionId: transactionId,
-    };
-    return this.httpClient.post<any>(`${this.takeoffOrchestratorURI}/exclude-annotation`, request);
-  }
-
-  updateWorkspaceScale(updateTakeoffInformation: UpdateTakeoffSagaRequest, transactionId: string) {
-    const request = {
-      ...updateTakeoffInformation,
-      correlationId: Guid.create().toString(),
-      transactionId: transactionId,
-    };
-    return this.httpClient.post<any>(`${this.takeoffOrchestratorURI}/update-workspace-scale`, request);
+    return this.httpClient.post<any>(`${this.takeoffOrchestratorURI}/update-takeoff`, request);
   }
 
   updateTakeoffByScaleChange(
@@ -161,23 +126,5 @@ export class TakeoffOrchestratorService {
       transactionId: transactionId,
     };
     return this.httpClient.post<any>(`${this.takeoffOrchestratorURI}/edit-typical`, request);
-  }
-
-  includeAnnotation(updateTakeoffInformation: UpdateTakeoffSagaRequest, transactionId: string) {
-    const request = {
-      ...updateTakeoffInformation,
-      correlationId: Guid.create().toString(),
-      transactionId: transactionId,
-    };
-    return this.httpClient.post<any>(`${this.takeoffOrchestratorURI}/include-annotation`, request);
-  }
-
-  modifyAnnotations(updateTakeoffInformation: UpdateTakeoffSagaRequest, transactionId: string) {
-    const request = {
-      ...updateTakeoffInformation,
-      correlationId: Guid.create().toString(),
-      transactionId: transactionId,
-    };
-    return this.httpClient.post<any>(`${this.takeoffOrchestratorURI}/modify-annotations`, request);
   }
 }

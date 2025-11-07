@@ -1,0 +1,31 @@
+@use 'trimbleThemes/theme.scss' as *;
+
+::ng-deep .mep-add-endpoint-popup {
+  .dx-toolbar-item-content {
+    font-size: $font-size-14;
+    font-weight: $font-weight-semi-bold;
+    color: $col_trimble_brand_neutral_gray;
+  }
+}
+
+#endpoint-name {
+  border: 1px solid $col_neutral_gray_6;
+  border-radius: 4px;
+  padding: $spacing-02;
+  font-family: $primary-font;
+  font-size: $font-size-12;
+  color: $col_neutral_gray_8;
+
+  &::placeholder {
+    font-family: $primary-font;
+    font-size: $font-size-12;
+    color: $col_neutral_gray_6;
+  }
+}
+
+.buttons-section {
+  display: flex;
+  justify-content: flex-end;
+  gap: $spacing-03;
+  padding-top: $spacing-02;
+}

@@ -88,14 +88,6 @@ const getDrawingsConverted = createSelector(getDrawingsState, (state: DrawingsSt
   return state.drawingsConverted;
 });
 
-const getAllDrawingScales = createSelector(getDrawingsState, (state: DrawingsState) => {
-  const drawingsWithScale = state.drawingsList.filter((drawing) => drawing.scaleId);
-  return drawingsWithScale.map((drawing) => ({
-    scale: drawing.scaleId,
-    drawingName: drawing.name,
-  }));
-});
-
 const getSelectedId = createSelector(getDrawingsState, (state: DrawingsState) => state.selectedId);
 const getSelectedDrawing = createSelector(getAllActiveDrawings, getSelectedId, (drawings, id) =>
   drawings.find((d) => d.id === id)
@@ -109,9 +101,9 @@ const getActiveDrawingScale = createSelector(getSelectedDrawing, (drawing) => {
   return drawing?.scale;
 });
 
-const getAllCalibratedDrawingScales = createSelector(getDrawingsState, (state: DrawingsState) => {
+const getAllCalibratedDrawingScales = createSelector(getDrawingsList, (drawingsList) => {
   const calibratedScales: Scale[] = [];
-  state.drawingsList.forEach((drawing) => {
+  drawingsList.forEach((drawing) => {
     if (
       drawing.scale?.scaleType === ScaleType.Calibrated &&
       !calibratedScales.some((cs) => cs.id === drawing.scaleId)
@@ -138,6 +130,8 @@ const getRenameContext = createSelector(getDrawingsState, (state) => state.renam
 const getDrawingOverlayList = createSelector(getDrawingsState, (state) => state.drawingOverlayList);
 
 const getCurrentDrawingsSelection = createSelector(getDrawingsState, (state) => state.currentDrawingsSelection);
+
+const getIsAutoRenameEnabled = createSelector(getDrawingsState, (state) => state.isAutoRenameEnabled);
 
 const getDrawingsFilesAndFolders = (
   filesAndFolders: FSObject[],
@@ -254,7 +248,6 @@ export const drawingsQuery = {
   getConvertingDrawings,
   getSelectedId,
   getSelectedDrawing,
-  getAllDrawingScales,
   getActiveDrawingScale,
   getIsDigitalDrawing,
   getLoadDrawingsWithAnnotationsSuccess,
@@ -275,4 +268,5 @@ export const drawingsQuery = {
   getUnmanagedActiveAndInactiveDrawings,
   getTotalDrawingsToConvert,
   getDrawingsConverted,
+  getIsAutoRenameEnabled,
 };

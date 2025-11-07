@@ -5,6 +5,7 @@ import { CancelRunData } from '@hcworkspace/shared/estimating/graphical-takeoff/
 import { FabricRectangularWorkspaceAnnotation } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import { StyleConstants } from '../config/style-constants';
+import AnnotationSaveProcessor from '../core/annotation-save-processor';
 import { AnnotationObjectStyler } from '../core/annotation.object.styler';
 import Calculate from '../core/calculate';
 import { ObjectFactory } from '../core/object-factory';
@@ -29,10 +30,11 @@ export class RectangularWorkspaceAnnotationToolHandler extends WorkspaceAnnotati
     private annotationStylesApi: AnnotationStylesApi,
     private calculate: Calculate,
     private objectFactory: ObjectFactory,
+    annotationSaveProcessor: AnnotationSaveProcessor,
     sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     utilities: Utilities
   ) {
-    super(utilities, sharedGraphicalTakeoffFacade);
+    super(annotationSaveProcessor, utilities, sharedGraphicalTakeoffFacade);
   }
 
   onMouseDown(event) {

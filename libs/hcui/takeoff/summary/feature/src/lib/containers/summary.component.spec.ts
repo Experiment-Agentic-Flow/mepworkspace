@@ -72,11 +72,6 @@ describe('SummaryComponent', () => {
 
     const procurementServiceStub: ProcurementService = <any>{ publishItemsForContentProcurement() {} };
     const toastServiceStub = MockService(MepToastService);
-    const manufacturerPriceUpdateService = MockService(ManufacturerPriceUpdateService, {
-      updateManufacturerPrices() {
-        return EMPTY;
-      },
-    });
 
     await TestBed.configureTestingModule({
       declarations: [SummaryComponent, MockComponent(SummaryGridComponent), MockComponent(MepToolbarComponent)],
@@ -90,7 +85,6 @@ describe('SummaryComponent', () => {
         { provide: MepDialogService, useFactory: () => dialogServiceStub },
         { provide: MepToastService, useFactory: () => toastServiceStub },
         { provide: ManufacturerPriceUpdateFacade, useFactory: () => manufacturerPriceUpdateFacadeStub },
-        { provide: ManufacturerPriceUpdateService, useFactory: () => manufacturerPriceUpdateService },
         { provide: ESTIMATE_BOM_TRANSFER_BASE_URI, useFactory: () => bomTransferUri },
         { provide: BomTransferService, useFactory: () => bomTransferServiceStub },
         { provide: ProjectsFacade, useFactory: () => projectFacadeStub },
@@ -136,7 +130,7 @@ describe('SummaryComponent', () => {
     fixture.detectChanges();
     const component = fixture.componentInstance;
 
-    expect(component.toolbarItems.length).toBe(3);
+    expect(component.toolbarItems.length).toBe(2);
 
     expect(component.toolbarItems[0]).toEqual(
       expect.objectContaining({
@@ -155,32 +149,7 @@ describe('SummaryComponent', () => {
       })
     );
     expect(component.toolbarItems[1].templateClass()).toEqual('theme-button-secondary btn-sm ticons ticons-autorenew');
-    expect(component.toolbarItems[1].tooltip()).toEqual('summaryFeature.updatePricesTooltip');
-
-    expect(component.toolbarItems[2]).toEqual(
-      expect.objectContaining({
-        id: 'uploadManufacturerPricesButton',
-        iconOnly: true,
-        useSignals: true,
-      })
-    );
-    expect(component.toolbarItems[2].templateClass()).toBe('ticons ticons-file_upload');
-  });
-
-  [true, false].forEach((acceptMockUpdatePrices) => {
-    it(`should ${acceptMockUpdatePrices ? 'show' : 'hide'} upload manufacturer prices button`, () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.selectedEstimate$ = of({ region: 'US', industry: 'Electrical', id: 'id-1', name: 'name-1' } as any);
-
-      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(acceptMockUpdatePrices));
-      const fixture = TestBed.createComponent(SummaryComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      let emit = component.toolbarItems[2].isVisible();
-      expect(emit).toEqual(acceptMockUpdatePrices);
-    });
+    expect(component.toolbarItems[1].tooltip()).toEqual('summaryFeature.updatePricesEmptyListTooltip');
   });
 
   describe('send bom button SX 1.0', () => {
@@ -196,7 +165,7 @@ describe('SummaryComponent', () => {
         component.isGridEmpty.set(input.gridEmpty);
         component.isSX10UnsupportedEstimate.set(input.isSX10UnsupportedEstimate);
 
-        expect(component.toolbarItems.length).toBe(3);
+        expect(component.toolbarItems.length).toBe(2);
         expect(component.toolbarItems[0].isVisible()).toEqual(true);
         expect(component.toolbarItems[0].tooltip()).toEqual(input.tooltipText);
         expect(component.toolbarItems[0].isDisabled()).toEqual(input.gridEmpty || input.isSX10UnsupportedEstimate);
@@ -282,7 +251,7 @@ describe('SummaryComponent', () => {
           const component = fixture.componentInstance;
           component.isGridEmpty.set(gridEmpty);
 
-          expect(component.toolbarItems.length).toBe(3);
+          expect(component.toolbarItems.length).toBe(2);
           expect(component.toolbarItems[1].isDisabled()).toEqual(gridEmpty);
         }
       });
@@ -299,27 +268,49 @@ describe('SummaryComponent', () => {
           const component = fixture.componentInstance;
           component.isGridEmpty.set(false);
 
-          expect(component.toolbarItems.length).toBe(3);
+          expect(component.toolbarItems.length).toBe(2);
           expect(component.toolbarItems[1].isDisabled()).toEqual(!signalRConnected);
         }
       });
     });
 
-    [
-      { updatePriceHidden: true, disabled: true, tooltipText: 'summaryFeature.updatePricesTooltip' },
-      { updatePriceHidden: false, disabled: false, tooltipText: 'summaryFeature.updatePricesText' },
-    ].forEach((input) => {
-      it('should set tooltipText based on button state ${enabled}', () => {
-        const fixture = TestBed.createComponent(SummaryComponent);
-        fixture.detectChanges();
-        const component = fixture.componentInstance;
-        component.isGridEmpty.set(input.disabled);
-        component.updatePricesHidden.set(input.updatePriceHidden);
+    it('should show empty list tooltip when grid is empty', () => {
+      const fixture = TestBed.createComponent(SummaryComponent);
+      fixture.detectChanges();
+      const component = fixture.componentInstance;
+      expect(component.toolbarItems[1].tooltip()).toEqual('summaryFeature.updatePricesEmptyListTooltip');
+    });
 
-        expect(component.toolbarItems.length).toBe(3);
-        expect(component.toolbarItems[1].tooltip()).toEqual(input.tooltipText);
-        expect(component.toolbarItems[1].isVisible()).toEqual(!input.updatePriceHidden);
-      });
+    it('should show UK tooltip when grid not empty and region is UK', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.selectedEstimate$ = of({
+        region: 'UK',
+        industry: 'Mechanical',
+        createdDate: '2025-01-01',
+      } as any);
+
+      const fixture = TestBed.createComponent(SummaryComponent);
+      fixture.detectChanges();
+      const component = fixture.componentInstance;
+      component.isGridEmpty.set(false);
+
+      expect(component.toolbarItems[1].tooltip()).toEqual('summaryFeature.updatePricesUKTooltip');
+    });
+
+    it('should show NA tooltip when grid not empty and region is US', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.selectedEstimate$ = of({
+        region: 'US',
+        industry: 'Mechanical',
+        createdDate: '2025-01-01',
+      } as any);
+
+      const fixture = TestBed.createComponent(SummaryComponent);
+      fixture.detectChanges();
+      const component = fixture.componentInstance;
+      component.isGridEmpty.set(false);
+
+      expect(component.toolbarItems[1].tooltip()).toEqual('summaryFeature.updatePricesNATooltip');
     });
 
     it('should handle item click', () => {
@@ -334,17 +325,6 @@ describe('SummaryComponent', () => {
       updatePricesButtonToolbarItem.itemClicked({});
       fixture.detectChanges();
       expect(fixture.componentInstance.onUpdatePricesButtonClicked).toHaveBeenCalled();
-    });
-
-    it('should start manufacturerPricingUpdate', () => {
-      const manufacturerPriceUpdateFacade = TestBed.inject(ManufacturerPriceUpdateFacade);
-      const startPricingUpdateSpy = jest.spyOn(manufacturerPriceUpdateFacade, 'manufacturerPricingUpdate');
-
-      const fixture = TestBed.createComponent(SummaryComponent);
-      fixture.detectChanges();
-      fixture.componentInstance.onUpdatePricesButtonClicked();
-
-      expect(startPricingUpdateSpy).toHaveBeenCalledTimes(1);
     });
 
     it('should start apply manufacturer prices update if calculateStateMachine feature is enabled', () => {
@@ -528,32 +508,6 @@ describe('SummaryComponent', () => {
     });
   });
 
-  describe('upload manufacturer prices dialog configuration', () => {
-    let fileUploader: DxFileUploaderComponent;
-
-    beforeEach(() => {
-      const fixture = TestBed.createComponent(SummaryComponent);
-      fixture.detectChanges();
-
-      fileUploader = fixture.debugElement
-        .query(By.directive(DxFileUploaderComponent))
-        .injector.get(DxFileUploaderComponent);
-    });
-
-    it('should set button to trigger manufacturer prices upload', () => {
-      expect(fileUploader.dialogTrigger).toEqual('#uploadManufacturerPricesButton');
-    });
-
-    it('should not allow multiple manufacturer prices upload', () => {
-      expect(fileUploader.multiple).toBeFalsy();
-    });
-
-    it('should allow manufacturer prices upload in json format only', () => {
-      expect(fileUploader.allowedFileExtensions).toEqual(['.json']);
-      expect(fileUploader.accept).toEqual('.json');
-    });
-  });
-
   describe('Create Manufacturer Price Update Connection', () => {
     it('should create manufacturer price update connection when page is loading', () => {
       const manufacturerPriceUpdateFacade = TestBed.inject(ManufacturerPriceUpdateFacade);
@@ -584,55 +538,4 @@ describe('SummaryComponent', () => {
       );
     });
   });
-
-  /*
-    Async/promise function not letting allow move next line synchronously eventhough tried fakeAsync/waitForAsync
-     These test cases are commented out for now
-     Will be uncommented once we find a way to test async/promise function
-  */
-  // describe('Upload Manufacturer Prices', () => {
-  //   it('should show success toast message when manufacturer prices are uploaded successfully', waitForAsync(() => {
-  //     const manufacturerPrices = [{ itemId: '1', unitPrice: 100 }];
-  //     const toastService = TestBed.inject(MepToastService);
-  //     jest.spyOn(toastService, 'success');
-  //     const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
-  //     jest.spyOn(estimateLineItemSummaryService, 'updateManufacturerPrices').mockReturnValue(of(true));
-  //     const fixture = TestBed.createComponent(SummaryComponent);
-  //     fixture.detectChanges();
-
-  //     const fileUploader = fixture.debugElement
-  //       .query(By.directive(DxFileUploaderComponent))
-  //       .injector.get(DxFileUploaderComponent);
-  //     fileUploader.instance = { reset: () => {} } as any;
-  //     const valueChangedEvent = {
-  //       value: [new File([JSON.stringify(manufacturerPrices)], "filename", { type: 'application/json' })],
-  //     } as ValueChangedEvent;
-
-  //     fileUploader.onValueChanged.emit(valueChangedEvent);
-
-  //     expect(toastService.success).toHaveBeenCalledWith('Manufacturer prices uploaded successfully');
-  //   }));
-
-  //   it('should show error toast message when manufacturer prices upload failed', waitForAsync(() => {
-  //     const manufacturerPrices = [{ itemId: '1', unitPrice: 100 }];
-  //     const toastService = TestBed.inject(MepToastService);
-  //     jest.spyOn(toastService, 'error');
-  //     const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
-  //     jest.spyOn(estimateLineItemSummaryService, 'updateManufacturerPrices').mockReturnValue(throwError(() => new Error('error')));
-  //     const fixture = TestBed.createComponent(SummaryComponent);
-  //     fixture.detectChanges();
-
-  //     const fileUploader = fixture.debugElement
-  //       .query(By.directive(DxFileUploaderComponent))
-  //       .injector.get(DxFileUploaderComponent);
-  //     fileUploader.instance = { reset: () => {} } as any;
-  //     const valueChangedEvent = {
-  //       value: [new File([JSON.stringify(manufacturerPrices)], "filename", { type: 'application/json' })],
-  //     } as ValueChangedEvent;
-
-  //     fileUploader.onValueChanged.emit(valueChangedEvent);
-
-  //     expect(toastService.error).toHaveBeenCalledWith('Manufacturer prices upload failed');
-  //   }));
-  // });
 });

@@ -16,6 +16,7 @@ import { validateDevExtremeLicense } from 'devextreme-validator';
 import { signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { WbsCellTemplateExtensions } from '@hcworkspace/hcui/wbs/feature';
 validateDevExtremeLicense();
 
 describe('TypicalItemsGridComponent', () => {
@@ -134,296 +135,45 @@ describe('TypicalItemsGridComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  describe('lengthAndCountCellLookupData() ', () => {
-    it('should set showAnnotation on true if there is annotationGroupId for count column', () => {
-      const cellData = {
-        column: {
-          dataField: 'count',
-          name: 'count',
-        },
-        data: { assemblyType: AssemblyType.Count, assemblyCount: 2, annotationGroupId: 2 },
-      };
-
-      const columnDefinitions = TestBed.inject(TypicalItemsGridColumnDefinition);
-      columnDefinitions.length = { dataField: 'length' };
-      columnDefinitions.count = { dataField: 'count' };
-
-      initComponent();
-
-      const result = component.lengthAndCountCellLookupData(cellData);
-
-      expect(result).toEqual({ cellText: cellData.data.assemblyCount, showAnnotationIcon: true });
-    });
-
-    it('should set showAnnotation on true if there is annotationGroupId for length column', () => {
-      const cellData = {
-        column: {
-          dataField: 'length',
-          name: 'length',
-        },
-        data: { assemblyType: AssemblyType.Length, assemblyLength: 3, annotationGroupId: 2 },
-      };
-
-      const columnDefinitions = TestBed.inject(TypicalItemsGridColumnDefinition);
-      columnDefinitions.length = { dataField: 'length' };
-      columnDefinitions.count = { dataField: 'count' };
-
-      initComponent();
-      const result = component.lengthAndCountCellLookupData(cellData);
-
-      expect(result).toEqual({ cellText: cellData.data.assemblyLength, showAnnotationIcon: true });
-    });
-
-    [
-      {
-        column: {
-          dataField: 'length',
-          name: 'length',
-        },
-        data: { measureType: ItemMeasureType.Length, quantity: 5, annotationGroupId: null },
-      },
-      {
-        column: {
-          dataField: 'count',
-          name: 'count',
-        },
-        data: { measureType: ItemMeasureType.Count, quantity: 5, annotationGroupId: null },
-      },
-    ].forEach((testcase) => {
-      it('should set showAnnotation on false if annotationGroupId is null', () => {
-        const columnDefinitions = TestBed.inject(TypicalItemsGridColumnDefinition);
-        columnDefinitions.length = { dataField: 'length' };
-        columnDefinitions.count = { dataField: 'count' };
-
-        initComponent();
-
-        const result = component.lengthAndCountCellLookupData(testcase);
-
-        expect(result).toEqual({ cellText: testcase.data.quantity, showAnnotationIcon: false });
-      });
-    });
-
-    it('should set cellText with value from assemblyCount for count column', () => {
-      const cellData = {
-        column: {
-          dataField: 'count',
-          name: 'count',
-        },
-        data: { assemblyType: AssemblyType.Count, assemblyCount: 2, annotationGroupId: 2 },
-      };
-
-      const columnDefinitions = TestBed.inject(TypicalItemsGridColumnDefinition);
-      columnDefinitions.length = { dataField: 'length' };
-      columnDefinitions.count = { dataField: 'count' };
-
-      initComponent();
-
-      const result = component.lengthAndCountCellLookupData(cellData);
-
-      expect(result).toEqual({ cellText: cellData.data.assemblyCount, showAnnotationIcon: true });
-    });
-
-    it('should set cellText with value from assemblyLength for length column', () => {
-      const cellData = {
-        column: {
-          dataField: 'length',
-          name: 'length',
-        },
-        data: { assemblyType: AssemblyType.Length, assemblyLength: 3, annotationGroupId: 2 },
-      };
-
-      const columnDefinitions = TestBed.inject(TypicalItemsGridColumnDefinition);
-      columnDefinitions.length = { dataField: 'length' };
-      columnDefinitions.count = { dataField: 'count' };
-
-      initComponent();
-
-      const result = component.lengthAndCountCellLookupData(cellData);
-
-      expect(result).toEqual({ cellText: cellData.data.assemblyLength, showAnnotationIcon: true });
-    });
-
-    [
-      {
-        column: {
-          dataField: 'length',
-          name: 'length',
-        },
-        data: { measureType: ItemMeasureType.Length, quantity: 4 },
-      },
-      {
-        column: {
-          dataField: 'count',
-          name: 'count',
-        },
-        data: { measureType: ItemMeasureType.Count, quantity: 5 },
-      },
-    ].forEach((testcase) => {
-      it('should set cellText with quantity for non assembly items', () => {
-        const columnDefinitions = TestBed.inject(TypicalItemsGridColumnDefinition);
-        columnDefinitions.length = { dataField: 'length' };
-        columnDefinitions.count = { dataField: 'count' };
-
-        initComponent();
-
-        const result = component.lengthAndCountCellLookupData(testcase);
-
-        expect(result).toEqual({ cellText: testcase.data.quantity, showAnnotationIcon: false });
-      });
-    });
-
-    [
-      {
-        column: {
-          dataField: 'length',
-          name: 'length',
-        },
-        data: { measureType: ItemMeasureType.Count },
-      },
-      {
-        column: {
-          dataField: 'count',
-          name: 'count',
-        },
-        data: { measureType: ItemMeasureType.Length },
-      },
-    ].forEach((testcase) => {
-      it('should set cellText with null when ItemMeasureType is different from column name', () => {
-        const columnDefinitions = TestBed.inject(TypicalItemsGridColumnDefinition);
-        columnDefinitions.length = { dataField: 'length' };
-        columnDefinitions.count = { dataField: 'count' };
-
-        initComponent();
-
-        const result = component.lengthAndCountCellLookupData(testcase);
-
-        expect(result).toEqual({ cellText: null, showAnnotationIcon: false });
-      });
-    });
-  });
-
-  describe('loadWbsLookUpData ()', () => {
-    [
-      { dataField: 'workBreakdown1', treeId: 'id1', name: 'Work Breakdown', color: 'red' },
-      { dataField: 'workBreakdown2', treeId: 'id2', name: 'WorkBreakdown2', color: 'yellow' },
-      { dataField: 'workBreakdown3', treeId: 'id3', name: 'WorkBreakdown3', color: 'blue' },
-      { dataField: 'workBreakdown4', treeId: 'id4', name: 'WorkBreakdown4', color: 'green' },
-    ].forEach((testCase) =>
-      it('loadWbsLookUpData() should return category nodes and color for any wbs datafield', () => {
-        const wbsNodes: WbsNode[] = [
-          <WbsNode>{
-            forestId: 'testForestId',
-            treeId: testCase.treeId,
-            nodeName: 'Area 7',
-          },
-        ];
-
-        const estimateWbsTrees: WorkBreakdownTree[] = [
-          <WorkBreakdownTree>{
-            id: testCase.treeId,
-            name: testCase.name,
-            color: testCase.color,
-          },
-        ];
-
-        const columnDefinitions = TestBed.inject(TypicalItemsGridColumnDefinition);
-        columnDefinitions.wbsColumns = [{ dataField: testCase.dataField }];
-        columnDefinitions.length = { dataField: 'length' };
-        columnDefinitions.count = { dataField: 'count' };
-
-        const hcuiEstimateApi = TestBed.inject(HcuiEstimatesApi);
-        hcuiEstimateApi.estimateWbsTreeList$ = of(estimateWbsTrees);
-
-        initComponent();
-        component.selectedWbsCategoryName = '';
-        component.wbsTreeActiveNodesDictionary[testCase.name] = wbsNodes;
-
-        fixture.detectChanges();
-
-        const result = component.loadWbsLookUpData({ column: { dataField: testCase.dataField } });
-
-        expect(result).toEqual({ wbsNodes: wbsNodes, color: testCase.color });
-      })
-    );
-
-    it('loadWbsLookUpData() should return an empty list for wbsNodes if there are no active nodes for specified category', () => {
-      const treeName = 'Work Breakdown';
-      const treeId = '1231321';
-      const color = 'blue';
-      const estimateWbsTrees: WorkBreakdownTree[] = [
-        <WorkBreakdownTree>{
-          id: treeId,
-          name: treeName,
-          color: color,
-        },
-      ];
-
-      const dataField = 'workBreakdown1';
-
-      const columnDefinitions = TestBed.inject(TypicalItemsGridColumnDefinition);
-      columnDefinitions.wbsColumns = [{ dataField: dataField }];
-      columnDefinitions.length = { dataField: 'length' };
-      columnDefinitions.count = { dataField: 'count' };
-
-      const hcuiEstimateApi = TestBed.inject(HcuiEstimatesApi);
-      hcuiEstimateApi.estimateWbsTreeList$ = of(estimateWbsTrees);
-
-      initComponent();
-      component.selectedWbsCategoryName = '';
-      component.wbsTreeActiveNodesDictionary[treeName] = null;
-
+  describe('Wbs Cell Extensions', () => {
+    it('should return true for isWbsCellHidden when category matches selected wbs category', () => {
+      // Setup selectedWbsCategory signal
+      fixture.componentRef.setInput('selectedWbsCategory', { id: 'cat1', name: 'workBreakdown1' });
       fixture.detectChanges();
 
-      const result = component.loadWbsLookUpData({ column: { dataField: dataField } });
+      // Simulate cell object
+      const cell = { column: { dataField: 'workBreakdown1' } };
 
-      expect(result).toEqual({ wbsNodes: [], color: color });
+      // Get extension methods
+      const ext: WbsCellTemplateExtensions = component.gridOptions.extensionMethods;
+
+      expect(ext.isWbsCellHidden(cell)).toBe(true);
     });
 
-    it('loadWbsLookUpData() should set isHidden property to true and return it when a wbsCategory is selected', () => {
-      const wbsNodes: WbsNode[] = [
-        <WbsNode>{
-          forestId: 'testForestId',
-          treeId: 'id3',
-          nodeName: 'Area 7',
-        },
-      ];
-
-      const estimateWbsTrees: WorkBreakdownTree[] = [
-        <WorkBreakdownTree>{
-          id: 'id3',
-          name: 'WorkBreakdown3',
-          color: 'blue',
-        },
-      ];
-
-      const columnDefinitions = TestBed.inject(TypicalItemsGridColumnDefinition);
-      columnDefinitions.wbsColumns = [{ dataField: 'workBreakdown3' }];
-      columnDefinitions.length = { dataField: 'length' };
-      columnDefinitions.count = { dataField: 'count' };
-
-      const hcuiEstimateApi = TestBed.inject(HcuiEstimatesApi);
-      hcuiEstimateApi.estimateWbsTreeList$ = of(estimateWbsTrees);
-
-      initComponent();
-
-      component.ngOnChanges({
-        selectedWbsCategory: {
-          currentValue: {
-            id: '1',
-            name: 'WorkBreakdown3',
-          },
-          isFirstChange: () => true,
-          firstChange: true,
-          previousValue: null,
-        },
-      });
-      component.wbsTreeActiveNodesDictionary['WorkBreakdown3'] = wbsNodes;
-
+    it('should return false for isWbsCellHidden when column does not match selectedWbsCategory name', () => {
+      fixture.componentRef.setInput('selectedWbsCategory', { id: 'cat1', name: 'workBreakdown1' });
       fixture.detectChanges();
+      const cell = { column: { dataField: 'workBreakdown2' } }; // differing wbs
+      const ext: WbsCellTemplateExtensions = component.gridOptions.extensionMethods;
 
-      const result = component.loadWbsLookUpData({ column: { name: 'workBreakdown3', dataField: 'WorkBreakdown3' } });
+      expect(ext.isWbsCellHidden(cell)).toBe(false);
+    });
 
-      expect(result).toEqual({ isHidden: true });
+    it('should return false for isWbsCellHidden when there is no selected wbs category', () => {
+      fixture.componentRef.setInput('selectedWbsCategory', undefined);
+      fixture.detectChanges();
+      const cell = { column: { dataField: 'workBreakdown2' } };
+      const ext: WbsCellTemplateExtensions = component.gridOptions.extensionMethods;
+
+      expect(ext.isWbsCellHidden(cell)).toBe(false);
+    });
+
+    it('should always return true for isWbsCellReadOnly', () => {
+      const cell = { column: { dataField: 'workBreakdown2' } };
+      const ext: WbsCellTemplateExtensions = component.gridOptions.extensionMethods;
+
+      expect(ext.isWbsCellReadOnly(cell)).toBe(true);
+      expect(ext.isWbsCellReadOnly({})).toBe(true);
     });
   });
 

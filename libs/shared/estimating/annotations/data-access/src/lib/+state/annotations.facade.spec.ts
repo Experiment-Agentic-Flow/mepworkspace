@@ -12,7 +12,11 @@ import {
   DescriptionByTakeoffIds,
   TakeOffIdsByDrawingId,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationObjectInfo, AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
+import {
+  AnnotationObjectInfo,
+  AnnotationQuantityProcessor,
+  AnnotationUpdateHelper,
+} from '@hcworkspace/shared/estimating/annotations/util';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { Logger } from '@hcworkspace/shared/utilities/logger';
@@ -29,8 +33,9 @@ import { AnnotationsSelectors } from './annotations.selectors';
 describe('AnnotationsFacade', () => {
   let actions$: Observable<any>;
   let annotationObjectInfo: AnnotationObjectInfo;
-  let annotationsSelectors: AnnotationsSelectors;
   let annotationQuantityProcessor: AnnotationQuantityProcessor;
+  let annotationsSelectors: AnnotationsSelectors;
+  let annotationUpdateHelper: AnnotationUpdateHelper;
   let estimatesApi: EstimatesApi;
 
   beforeEach(() => {
@@ -48,6 +53,9 @@ describe('AnnotationsFacade', () => {
       totalCount: 4,
     });
 
+    annotationUpdateHelper = MockService(AnnotationUpdateHelper);
+    spyOnAllFunctions(annotationUpdateHelper);
+
     estimatesApi = MockService(EstimatesApi, {
       selectedSubJob$: EMPTY,
     });
@@ -56,6 +64,7 @@ describe('AnnotationsFacade', () => {
       providers: [
         { provide: AnnotationObjectInfo, useValue: annotationObjectInfo },
         { provide: AnnotationQuantityProcessor, useValue: annotationQuantityProcessor },
+        { provide: AnnotationUpdateHelper, useValue: annotationUpdateHelper },
         { provide: EstimatesApi, useValue: estimatesApi },
         AnnotationsFacade,
         provideMockStore(),
@@ -165,20 +174,6 @@ describe('AnnotationsFacade', () => {
       const subject = TestBed.inject(AnnotationsFacade);
       subject.loadAnnotationsForDrawing(null);
       expect(dispatchSpy.mock.lastCall[0]).toEqual(annotationsActions.loadDrawingAnnotations(null));
-    });
-  });
-
-  describe('deleteAnnotationGroupByEstimateLineItemId', () => {
-    it('should dispatch an action to delete the annotations for an estimate line item', () => {
-      const storeStub = TestBed.inject(Store);
-      const dispatchSpy = jest.spyOn(storeStub, 'dispatch').mockImplementation();
-      const subject = TestBed.inject(AnnotationsFacade);
-
-      subject.deleteAnnotationGroupByEstimateLineItemId('123456');
-
-      expect(dispatchSpy.mock.lastCall[0]).toEqual(
-        annotationsActions.deleteAnnotationGroupByEstimateLineItemId('123456')
-      );
     });
   });
 
@@ -565,62 +560,6 @@ describe('AnnotationsFacade', () => {
     });
   });
 
-  describe('currentAnnotationLinkedQty$', () => {
-    it('should return undefined if currentAnnotation is null', async () => {
-      const group = null as AnnotationGroup;
-      fakeSelector(annotationsSelectors.getCurrentAnnotationGroup, of(group));
-
-      const subject = TestBed.inject(AnnotationsFacade);
-
-      const result = await firstValueFrom(subject.currentAnnotationLinkedQty$);
-
-      expect(result).toBeUndefined();
-    });
-
-    it('should return undefined if currentAnnotation is not linked', async () => {
-      const group = {
-        estimateLineItemId: null,
-        annotations: [],
-      } as AnnotationGroup;
-      fakeSelector(annotationsSelectors.getCurrentAnnotationGroup, of(group));
-
-      const subject = TestBed.inject(AnnotationsFacade);
-
-      const result = await firstValueFrom(subject.currentAnnotationLinkedQty$);
-
-      expect(result).toBeUndefined();
-    });
-
-    it('should return undefined if currentAnnotation has no annotations', async () => {
-      const group = {
-        estimateLineItemId: 'test-takeoff-id',
-        annotations: null,
-      } as AnnotationGroup;
-      fakeSelector(annotationsSelectors.getCurrentAnnotationGroup, of(group));
-
-      const subject = TestBed.inject(AnnotationsFacade);
-
-      const result = await firstValueFrom(subject.currentAnnotationLinkedQty$);
-
-      expect(result).toBeUndefined();
-    });
-
-    it('should return counted length and counted count', async () => {
-      const group = {
-        estimateLineItemId: 'test-takeoff-id',
-        annotations: [],
-      } as AnnotationGroup;
-      fakeSelector(annotationsSelectors.getCurrentAnnotationGroup, of(group));
-
-      const subject = TestBed.inject(AnnotationsFacade);
-
-      const result = await firstValueFrom(subject.currentAnnotationLinkedQty$);
-
-      expect(result).toEqual(expect.objectContaining({ countedLength: 12.3456789, countedCount: 3 }));
-      expect(annotationQuantityProcessor.getGroupQuantities).toHaveBeenCalledWith(group, true);
-    });
-  });
-
   describe('annotationGroupType$', () => {
     it('should return current annotation Type', async () => {
       fakeSelector(annotationsSelectors.getAnnotationGroupType, of('test-type'));
@@ -645,22 +584,23 @@ describe('AnnotationsFacade', () => {
       expect(result).toBeUndefined();
     });
 
-    [AnnotationGroupType.dimension, AnnotationGroupType.lengthTakeoff].forEach((groupType) =>
-      it(`if selected group is ${groupType}, should return counted length with 2 decimals`, async () => {
-        const group = {
-          annotations: [{ groupType }],
-        } as AnnotationGroup;
-        fakeSelector(annotationsSelectors.getSelectedAnnotationGroup, of(group));
+    [AnnotationGroupType.dimension, AnnotationGroupType.lengthTakeoff, AnnotationGroupType.pathway].forEach(
+      (groupType) =>
+        it(`if selected group is ${groupType}, should return counted length with 2 decimals`, async () => {
+          const group = {
+            annotations: [{ groupType }],
+          } as AnnotationGroup;
+          fakeSelector(annotationsSelectors.getSelectedAnnotationGroup, of(group));
 
-        const subject = TestBed.inject(AnnotationsFacade);
+          const subject = TestBed.inject(AnnotationsFacade);
 
-        const result = await firstValueFrom(subject.annotationLength$);
+          const result = await firstValueFrom(subject.annotationLength$);
 
-        expect(result).toEqual(12.35);
-      })
+          expect(result).toEqual(12.35);
+        })
     );
 
-    it(`should return undefined if groupType is not dimensionLine or connectedLine`, async () => {
+    it(`should return undefined if groupType is not dimensionLine or connectedLine or pathway`, async () => {
       const group = {
         annotations: [{}],
       } as AnnotationGroup;
@@ -679,7 +619,7 @@ describe('AnnotationsFacade', () => {
     it('if selected group is countable, should return its counted count and total count', () => {
       (annotationObjectInfo.isCountable as jest.Mock).mockReturnValue(true);
       const group = {
-        annotations: [],
+        annotations: [{ groupType: AnnotationGroupType.lengthTakeoff }],
       } as AnnotationGroup;
       fakeSelector(annotationsSelectors.getSelectedAnnotationGroup, of(group));
 
@@ -693,7 +633,7 @@ describe('AnnotationsFacade', () => {
     it('if selected group is NOT countable, should return undefined', () => {
       (annotationObjectInfo.isCountable as jest.Mock).mockReturnValue(false);
       const group = {
-        annotations: [],
+        annotations: [{ groupType: AnnotationGroupType.note }],
       } as AnnotationGroup;
       fakeSelector(annotationsSelectors.getSelectedAnnotationGroup, of(group));
 
@@ -768,7 +708,20 @@ describe('AnnotationsFacade', () => {
       expect(result).toEqual({ countedSegments: 1, totalCount: 2 });
     });
 
-    it(`if selected group is null or groupType is NOT ${AnnotationGroupType.lengthTakeoff}, should return 0`, () => {
+    it('should return segments of a selected pathway', () => {
+      const group = {
+        annotations: [{ groupType: AnnotationGroupType.pathway }],
+      } as AnnotationGroup;
+      fakeSelector(annotationsSelectors.getSelectedAnnotationGroup, of(group));
+
+      const subject = TestBed.inject(AnnotationsFacade);
+
+      const result = subject.selectedAnnotationSegmentsCount();
+
+      expect(result).toEqual({ countedSegments: 1, totalCount: 2 });
+    });
+
+    it(`if selected group is null should return 0`, () => {
       const group = null as AnnotationGroup;
       fakeSelector(annotationsSelectors.getSelectedAnnotationGroup, of(group));
 
@@ -782,6 +735,19 @@ describe('AnnotationsFacade', () => {
     it(`if groupType is NOT ${AnnotationGroupType.lengthTakeoff}, should return 0`, () => {
       const group = {
         annotations: [{ groupType: 'not_' + AnnotationGroupType.lengthTakeoff }],
+      } as AnnotationGroup;
+      fakeSelector(annotationsSelectors.getSelectedAnnotationGroup, of(group));
+
+      const subject = TestBed.inject(AnnotationsFacade);
+
+      const result = subject.selectedAnnotationSegmentsCount();
+
+      expect(result).toEqual({ countedSegments: 0, totalCount: 0 });
+    });
+
+    it(`if groupType is NOT ${AnnotationGroupType.pathway}, should return 0`, () => {
+      const group = {
+        annotations: [{ groupType: 'not_' + AnnotationGroupType.pathway }],
       } as AnnotationGroup;
       fakeSelector(annotationsSelectors.getSelectedAnnotationGroup, of(group));
 
@@ -891,6 +857,8 @@ describe('AnnotationsFacade', () => {
       });
       expect(facade.commitPendingAnnotationGroupById).not.toHaveBeenCalled();
 
+      (facade.setPendingAnnotationGroup as jest.Mock).mockReset();
+      (facade.commitPendingAnnotationGroupById as jest.Mock).mockReset();
       jest.advanceTimersByTime(500);
       // @500
       // update 2 (expect commit @1500)
@@ -904,6 +872,8 @@ describe('AnnotationsFacade', () => {
       });
       expect(facade.commitPendingAnnotationGroupById).not.toHaveBeenCalled();
 
+      (facade.setPendingAnnotationGroup as jest.Mock).mockReset();
+      (facade.commitPendingAnnotationGroupById as jest.Mock).mockReset();
       jest.advanceTimersByTime(250);
       // @750
       // update 1 again (delay commit by another 1000, expected @1750)
@@ -917,15 +887,49 @@ describe('AnnotationsFacade', () => {
       });
       expect(facade.commitPendingAnnotationGroupById).not.toHaveBeenCalled();
 
+      (facade.setPendingAnnotationGroup as jest.Mock).mockReset();
+      (facade.commitPendingAnnotationGroupById as jest.Mock).mockReset();
       jest.advanceTimersByTime(750);
       // @1500
       // => expect update 2 to be committed
       expect(facade.commitPendingAnnotationGroupById).toHaveBeenCalledWith('test-group-id2');
       expect(facade.commitPendingAnnotationGroupById).not.toHaveBeenCalledWith('test-group-id1');
 
+      (facade.setPendingAnnotationGroup as jest.Mock).mockReset();
+      (facade.commitPendingAnnotationGroupById as jest.Mock).mockReset();
       jest.advanceTimersByTime(250);
       // @1750
       // => expect update 1 to be committed
+      expect(facade.commitPendingAnnotationGroupById).toHaveBeenCalledWith('test-group-id1');
+    });
+
+    it('should update multiDrawingLink after given update', () => {
+      const group1 = { id: 'test-group-id1' } as AnnotationGroup;
+      const group2 = { id: 'test-group-id2' } as AnnotationGroup;
+      fakeSelector(annotationsSelectors.getAnnotationGroups, of([group1, group2]));
+
+      const facade = TestBed.inject(AnnotationsFacade);
+      jest.spyOn(facade, 'setPendingAnnotationGroup');
+      jest.spyOn(facade, 'commitPendingAnnotationGroupById');
+
+      jest.spyOn(annotationUpdateHelper, 'afterUpdateGroup_updateMultiDrawingLink').mockImplementation((group) => {
+        expect(group.id).toBe('test-group-id1');
+        expect(group.description).toBe('updated'); // it's important that multi drawing link update runs after
+        group.customDescription = 'multi drawing link updated';
+      });
+
+      facade.scheduleAnnotationGroupUpdate('test-group-id1', (group) => {
+        group.description = 'updated';
+      });
+
+      expect(facade.setPendingAnnotationGroup).toHaveBeenCalledWith({
+        id: 'test-group-id1',
+        description: 'updated',
+        customDescription: 'multi drawing link updated',
+      });
+
+      jest.advanceTimersByTime(1000);
+
       expect(facade.commitPendingAnnotationGroupById).toHaveBeenCalledWith('test-group-id1');
     });
 

@@ -21,10 +21,6 @@ export const environment: IEnvironment = {
     drawingCompareFeatureCount: 5000,
     drawingCompareFeaturePercent: 40,
   },
-  notificationsSettings: {
-    notificationsURI: 'https://livecount.trimble.eu/notifications',
-    notificationsHubName: 'NotificationHub',
-  },
   featureFlagURI: 'https://services.trimbleplatform.com/featureflags',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', BE: 'nl-BE', NL: 'nl-NL' },
   licenseFeatures: [
@@ -41,6 +37,7 @@ export const environment: IEnvironment = {
     useLicenseV4: LicenseV4Using.On,
     organizeDrawings: false,
     isProjectAddressVisible: false,
+    supportAssistant: true,
   },
   scalesURI: 'https://euservices.trimbleplatform.com/drawings/scales',
   connectEcomURI: 'https://ecom.connect.trimble.com/v1/',

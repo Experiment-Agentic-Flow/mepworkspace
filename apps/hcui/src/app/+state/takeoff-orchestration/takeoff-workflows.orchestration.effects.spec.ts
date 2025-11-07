@@ -1,7 +1,6 @@
 import { inject, TestBed } from '@angular/core/testing';
 import { AnnotationCommands } from '@hcworkspace/shared/estimating/annotations/api';
 import * as AnnotationsActions from '@hcworkspace/shared/estimating/annotations/data-access';
-import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import * as EstimateTakeoffActions from '@hcworkspace/takeoff/estimate/data-access';
@@ -19,11 +18,6 @@ describe('TakeoffWorkflowsOrchestrationEffects', () => {
   let actions$: Observable<any> = <any>{};
 
   beforeEach(() => {
-    const annotationsFacadeStub: AnnotationsFacade = <any>{
-      deleteAnnotationGroupByEstimateLineItemId(estimateLineItemId: string) {},
-      currentAnnotation$: of(),
-    };
-
     const estimateTakeoffFacadeStub = <any>{
       get estimateItemToCreate$() {
         return EMPTY;
@@ -52,7 +46,6 @@ describe('TakeoffWorkflowsOrchestrationEffects', () => {
         TakeoffWorkflowsOrchestrationEffects,
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
-        { provide: AnnotationsFacade, useFactory: () => annotationsFacadeStub },
         provideMockActions(() => actions$),
       ],
     });
@@ -64,59 +57,6 @@ describe('TakeoffWorkflowsOrchestrationEffects', () => {
       expect(service).toBeTruthy();
     }
   ));
-
-  describe('updateLineItemsAnnotationGroups$', () => {
-    it('should dispatch updateLineItemsAnnotationGroups action with the annotation details', () => {
-      const annotationGroup = {
-        id: 'test-group-id',
-        estimateLineItemId: 'test-takeoff-id',
-        annotations: [],
-      } as AnnotationGroup;
-
-      const annotationDetails = {
-        annotationGroup: annotationGroup,
-        countedCount: 5,
-        countedLength: 2,
-      };
-
-      actions$ = hot('a', {
-        a: EstimateTakeoffActions.deleteLineItemsByAnnotationsSuccess({
-          annotationDetails: [annotationDetails],
-        }),
-      });
-
-      const effect = TestBed.inject(TakeoffWorkflowsOrchestrationEffects);
-
-      expect(effect.updateLineItemsAnnotationGroups$).toBeObservable(
-        cold('b', {
-          b: GraphicalTakeoffActions.updateLineItemsAnnotationGroups({
-            updateLineItemsBatch: [
-              {
-                annotationDetails: {
-                  annotationGroup: annotationDetails.annotationGroup,
-                  countedCount: annotationDetails.countedCount,
-                  countedLength: annotationDetails.countedLength,
-                },
-              },
-            ],
-          }),
-        })
-      );
-    });
-  });
-
-  describe('deleteLineItemsByAnnotationGroupSuccess$', () => {
-    it('should call annotationsFacade.deleteAnnotationGroupByEstimateLineItemId with the fittingId from the deleteLineItemsByAnnotationGroupSuccess action', () => {
-      const annotationsFacade = TestBed.inject(AnnotationsFacade);
-      jest.spyOn(annotationsFacade, 'deleteAnnotationGroupByEstimateLineItemId');
-
-      actions$ = hot('a', { a: EstimateTakeoffActions.deleteLineItemsByAnnotationGroupSuccess({ fittingId: 'id' }) });
-      const subject = TestBed.inject(TakeoffWorkflowsOrchestrationEffects);
-      subject.deleteLineItemsByAnnotationGroupSuccess$.subscribe(() => {
-        expect(annotationsFacade.deleteAnnotationGroupByEstimateLineItemId).toHaveBeenCalledWith('id');
-      });
-    });
-  });
 
   describe('SAGA Takeoff flow', () => {
     it('should return syncSavedAnnotationGroups on takeoffCreated', () => {
@@ -313,7 +253,7 @@ describe('TakeoffWorkflowsOrchestrationEffects', () => {
     );
   });
 
-  it('should return linkAnnotationSuccess with annotationGroup on linkLineItemAnnotationSuccess', () => {
+  it('should return linkLineItemAnnotationCompleted on linkLineItemAnnotationSuccess', () => {
     actions$ = hot('a', {
       a: TakeoffOrchestratorActions.linkLineItemAnnotationSuccess({
         linkInformation: {
@@ -323,27 +263,6 @@ describe('TakeoffWorkflowsOrchestrationEffects', () => {
           itemDescription: 'itemDescription',
         },
       }),
-    });
-
-    const effect = TestBed.inject(TakeoffWorkflowsOrchestrationEffects);
-    const estimateLineItemId = 'estimateLineItemId';
-    const measurementId = 'measurementId';
-    const itemDescription = 'itemDescription';
-
-    expect(effect.linkAnnotation$).toBeObservable(
-      hot('a', {
-        a: AnnotationsActions.linkAnnotationSuccess(estimateLineItemId, measurementId, itemDescription),
-      })
-    );
-  });
-
-  it('should return linkLineItemAnnotationCompleted on linkAnnotationSuccess', () => {
-    const estimateLineItemId = 'estimateLineItemId';
-    const annotationGroupId = 'annoationGroupId';
-    const itemDescription = 'itemDescription';
-
-    actions$ = hot('a', {
-      a: AnnotationsActions.linkAnnotationSuccess(estimateLineItemId, annotationGroupId, itemDescription),
     });
 
     const effect = TestBed.inject(TakeoffWorkflowsOrchestrationEffects);

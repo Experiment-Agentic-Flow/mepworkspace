@@ -8,18 +8,17 @@ import { HttpClient } from '@angular/common/http';
 import { Bom } from '../models/bom.model';
 import { saveAs } from 'file-saver';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { HcuiCloseoutApi } from '@hcworkspace/hcui/closeout/api';
 import { FinalPricingWorksheet } from './excel-worksheets/final-pricing/final-pricing-worksheet';
 import { BomWorksheet } from './excel-worksheets/bom/bom-worksheet';
 import { DrawingsWorksheet } from './excel-worksheets/drawings/drawings-worksheet';
 import { filter, switchMap, take } from 'rxjs/operators';
+import { CloseoutQuoteResponse } from '@hcworkspace/hcui/closeout/data-access';
 
 type fileSaverType = { saveAs: Function };
 
 @Injectable()
 export class EstimateExportService {
-
   private readonly unsubscribe$ = new Subject<void>();
   fileSaver: fileSaverType = { saveAs };
   selectedDrawings: any[];
@@ -28,8 +27,8 @@ export class EstimateExportService {
     private httpClient: HttpClient,
     private translocoService: TranslocoService,
     private translocoLocaleService: TranslocoLocaleService,
-    private closeoutApi: HcuiCloseoutApi,
-  ) { }
+    private closeoutApi: HcuiCloseoutApi
+  ) {}
 
   getExcelTemplate(): Observable<Blob> {
     return this.httpClient.get('/assets/excel_templates/EstimateExportTemplateNew.xlsx', { responseType: 'blob' });
@@ -39,56 +38,70 @@ export class EstimateExportService {
     resource: Blob,
     estimate: Estimate,
     allDrawings: Drawing[],
-    bomList: Bom[]
+    bomList: Bom[],
+    quotes: CloseoutQuoteResponse[]
   ): Observable<any> {
 
     this.closeoutApi.loadSubcontractors(estimate.id);
     this.closeoutApi.loadEquipment(estimate.id);
     this.closeoutApi.loadGeneralExpense(estimate.id);
-    return combineLatest([this.closeoutApi.closeoutState$, this.closeoutApi.loadedSub$, this.closeoutApi.loadedEquipment$, this.closeoutApi.loadedGeneralExpense$])
-    .pipe(
-      filter(([closeoutStateReloaded, loadedSubcontractors,loadedEquipment, loadedGeneralExpense ]) => loadedSubcontractors && loadedEquipment && loadedGeneralExpense),
+    return combineLatest([
+      this.closeoutApi.closeoutState$,
+      this.closeoutApi.loadedSub$,
+      this.closeoutApi.loadedEquipment$,
+      this.closeoutApi.loadedGeneralExpense$,
+    ]).pipe(
+      filter(([_, loadedSubcontractors,loadedEquipment, loadedGeneralExpense ]) => loadedSubcontractors && loadedEquipment && loadedGeneralExpense),
       take(1),
       switchMap(([closeoutStateReloaded]) => {
-      const workbook: Workbook = new Workbook();
-      const arrayBuffer = new Response(resource).arrayBuffer();
-      return from(
-        arrayBuffer
-          .then((data) => workbook.xlsx.load(data))
-          .then(() => {
-            new FinalPricingWorksheet(this.translocoService, this.translocoLocaleService).export(workbook, closeoutStateReloaded, estimate);
-            new DrawingsWorksheet(this.translocoService).export(workbook, allDrawings, estimate);
-            new BomWorksheet(this.translocoService, this.translocoLocaleService).export(workbook, bomList, closeoutStateReloaded, estimate);
+        const workbook: Workbook = new Workbook();
+        const arrayBuffer = resource.arrayBuffer();
+        return from(
+          arrayBuffer
+            .then((data) => {
+              return workbook.xlsx.load(data);
+            })
+            .then(() => {
+              new FinalPricingWorksheet(this.translocoService, this.translocoLocaleService).export(
+                workbook,
+                closeoutStateReloaded,
+                estimate,
+                quotes
+              );
+              new DrawingsWorksheet(this.translocoService).export(workbook, allDrawings, estimate);
+              new BomWorksheet(this.translocoService).export(workbook, bomList, closeoutStateReloaded, estimate);
 
-            return workbook.xlsx.writeBuffer();
-          })
-      );
-    }))
+              return workbook.xlsx.writeBuffer();
+            })
+        );
+      })
+    );
   }
 
-  getBomListSummary(estimateLineItems: EstimateLineItem[]): Bom[] {
+  getBomListSummary(estimateLineItemSummary: any[]): Bom[] {
     let bomList: Bom[];
-    bomList = estimateLineItems.map((estimateLineItem) => {
+    bomList = estimateLineItemSummary.map((summary) => {
       const bom: Bom = {
-        itemType: estimateLineItem.itemType,
-        catalogNumber: estimateLineItem.catalogNumber,
-        itemDescription: estimateLineItem.itemDescription,
-        size: estimateLineItem.sizeString,
-        installType: estimateLineItem.componentProperties.installationType,
-        material: estimateLineItem.componentProperties.material,
-        color: estimateLineItem.componentProperties.color,
-        finish: estimateLineItem.componentProperties.finish,
-        manufacturer: estimateLineItem.manufacturer,
-        supplier: estimateLineItem.supplier,
-        quantity: estimateLineItem.quantity,
-        price: estimateLineItem.unitPrice,
-        discountMultiplier: estimateLineItem.unitPrice !== 0 ? estimateLineItem.discountMultiplier : null,
-        netPrice: estimateLineItem.netPrice,
-        priceQuantity: estimateLineItem.priceQuantity,
-        laborQuantity: estimateLineItem.laborQuantity,
-        labor: estimateLineItem.labor,
-        totalPrice: estimateLineItem.priceTotal,
-        totalLabor: estimateLineItem.laborTotal,
+        itemType: summary.itemType,
+        catalogNumber: summary.catalogNumber,
+        itemDescription: summary.itemDescription,
+        size: summary.sizeString,
+        installType: summary.componentProperties.installationType,
+        material: summary.componentProperties.material,
+        color: summary.componentProperties.color,
+        finish: summary.componentProperties.finish,
+        manufacturer: summary.manufacturer,
+        supplier: summary.supplier,
+        quantityCount: summary.quantityCount,
+        quantityLength: summary.quantityLength,
+        price: summary.unitPrice,
+        discountMultiplier: summary.unitPrice !== 0 ? summary.discountMultiplier : null,
+        netPrice: summary.netPrice,
+        priceQuantity: summary.priceQuantity,
+        laborQuantity: summary.laborQuantity,
+        labor: summary.labor,
+        totalPrice: summary.priceTotal,
+        totalLabor: summary.laborTotal,
       };
       return bom;
     });
@@ -107,5 +120,4 @@ export class EstimateExportService {
   ngOnDestroy(): void {
     this.unsubscribe$.next();
   }
-
 }

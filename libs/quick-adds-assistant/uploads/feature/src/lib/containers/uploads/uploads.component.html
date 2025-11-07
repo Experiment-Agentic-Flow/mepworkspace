@@ -18,8 +18,8 @@
     </dx-tabs>
     <div *ngIf="totalResultCount && !loading" class="uploads-actions">
       <mep-refresh-uploads [lastLoadedAt]="lastLoadedAt" (reload)="reloadUploads()"></mep-refresh-uploads>
-      <!-- <mep-generate-analytics *ngIf="selectedTabIndex === UploadTypesTab.Reports" [hasSelectedReports]="hasSelectedReports"></mep-generate-analytics> -->
-      <mep-upload-csv-file [isCsvUploading]="isCsvUploading" [allowMultiple]="selectedTabIndex === UploadTypesTab.Reports"></mep-upload-csv-file>
+      <mep-generate-analytics *ngIf="selectedTabIndex === UploadTypesTab.Reports" [hasSelectedReports]="resultUploadIds.length >= 2" (generate)="generateAnalytics()" [analyticsGeneratingInProgress]="analyticsGeneratingInProgress"></mep-generate-analytics>
+      <mep-upload-csv-file [isFileUploading]="isFileUploading" [allowMultiple]="selectedTabIndex === UploadTypesTab.Reports"></mep-upload-csv-file>
     </div>
   </div>
   <div>
@@ -28,7 +28,7 @@
         <mep-uploads-grid (totalResultCountChange)="setTotalResultCount($event)"></mep-uploads-grid>
 
         <ng-container *ngIf="!totalResultCount && !loading">
-          <mep-empty-page [isCsvUploading]="isCsvUploading"></mep-empty-page>
+          <mep-empty-page [isFileUploading]="isFileUploading"></mep-empty-page>
         </ng-container>
       </div>
     </ng-container>

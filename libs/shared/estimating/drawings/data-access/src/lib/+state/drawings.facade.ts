@@ -1,5 +1,5 @@
-import { Injectable } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { computed, Injectable, Signal, signal } from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { NOT_SET_SCALE_ID, Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsConfigService, DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
 import {
@@ -20,7 +20,7 @@ import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/g
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
-import { firstValueFrom, merge, Observable } from 'rxjs';
+import { firstValueFrom } from 'rxjs';
 import { delay, map, take, withLatestFrom } from 'rxjs/operators';
 import { TrimbleConversionService } from '../services/trimble-conversion.service';
 import {
@@ -63,6 +63,7 @@ import {
   selectNextSelectedDrawing,
   selectPreviouslySelectedDrawing,
   setCurrentDrawingsSelection,
+  setDrawingsAutoRenameCheckbox,
   setDrawingsListFilterText,
   setRenameDrawingContext,
   setScaleDetectionVerified,
@@ -75,7 +76,8 @@ import { drawingsQuery } from './drawings.selectors';
   providedIn: 'root',
 })
 export class DrawingsFacade {
-  isScaleChangeInProgress$: Observable<boolean>;
+  private readonly _isScaleChangeInProgress = signal(false);
+  readonly isScaleChangeInProgress: Signal<boolean> = this._isScaleChangeInProgress.asReadonly();
 
   constructor(
     private readonly store: Store<any>,
@@ -86,25 +88,27 @@ export class DrawingsFacade {
     private readonly actions$: Actions,
     private readonly drawingsConfigService: DrawingsConfigService
   ) {
-    this.isScaleChangeInProgress$ = merge(
-      this.actions$.pipe(
-        ofType(scaleChange),
-        map(() => true),
-        delay(200)
-      ),
-      this.actions$.pipe(
-        ofType(scaleChangeSuccess),
-        map(() => false)
-      ),
-      this.actions$.pipe(
-        ofType(scaleChangeFailed),
-        map(() => false)
-      )
-    );
+    this.actions$
+      .pipe(ofType(scaleChange), delay(200), takeUntilDestroyed())
+      .subscribe(() => this._isScaleChangeInProgress.set(true));
+
+    this.actions$
+      .pipe(ofType(scaleChangeSuccess), takeUntilDestroyed())
+      .subscribe(() => this._isScaleChangeInProgress.set(false));
+
+    this.actions$
+      .pipe(ofType(scaleChangeFailed), takeUntilDestroyed())
+      .subscribe(() => this._isScaleChangeInProgress.set(false));
   }
-  private readonly runTitleBlockExtraction = this.featureFlagsApi.getFlagStatus(
-    'TruEst_LC_2DCanvas_ExtractDrawingTitleBlockInfo'
+
+  private readonly extractTitleBlock = this.sharedGraphicalTakeoffFeatures.aiRename;
+  private readonly optOutExtractTitleBlock = this.featureFlagsApi.getFlagStatus(
+    'TruEst_LC_2DCanvas_ExtractDrawingTitleBlockInfo_OptOut'
   );
+
+  readonly runTitleBlockExtraction = computed(() => {
+    return this.extractTitleBlock() && !this.optOutExtractTitleBlock();
+  });
 
   drawingsRealigned$ = this.store.select(drawingsQuery.getDrawingsRealigned);
 
@@ -120,7 +124,7 @@ export class DrawingsFacade {
 
   selectedId$ = this.store.select(drawingsQuery.getSelectedId);
 
-  allDrawingScales$ = this.store.select(drawingsQuery.getAllDrawingScales);
+  readonly isAutoRenameEnabled = this.store.selectSignal(drawingsQuery.getIsAutoRenameEnabled);
 
   allActiveDrawings$ = this.store.select(drawingsQuery.getAllActiveDrawings).pipe(
     withLatestFrom(this.estimatesApi.selectedEstimateId$),
@@ -143,6 +147,7 @@ export class DrawingsFacade {
       return conversions ? conversions.filter((drawing) => drawing.estimateId === estId) : [];
     })
   );
+  convertingDrawings = toSignal(this.convertingDrawings$);
 
   selectedDrawingIds$ = this.store.select(drawingsQuery.getSelectedDrawingIds);
 
@@ -163,6 +168,7 @@ export class DrawingsFacade {
   currentActiveDrawings$ = this.store.select(drawingsQuery.getCurrentActiveDrawings);
 
   currentActiveAndInactiveDrawings$ = this.store.select(drawingsQuery.getCurrentActiveAndInactiveDrawings);
+  currentActiveAndInactiveDrawings = toSignal(this.currentActiveAndInactiveDrawings$);
 
   activeDrawingsFilesAndFolders$ = this.store.select(drawingsQuery.getActiveDrawingsFilesAndFolders);
 
@@ -185,10 +191,15 @@ export class DrawingsFacade {
   /** Upload drawing files for conversion via Trimble.Conversion */
   uploadDrawings(
     files: { blob: Blob; fileName: string; connectFileId: string | Promise<string> }[],
-    estimateId: string
+    estimateId: string,
+    autoRenameDrawings: boolean
   ) {
     this.store.dispatch(resetDrawingsConverted());
-    this.store.dispatch(convertDrawings({ totalDrawingsToConvert: files.length }));
+    this.store.dispatch(
+      convertDrawings({
+        totalDrawingsToConvert: files.length,
+      })
+    );
 
     return this.trimbleConversionService.uploadFiles(files, async (fileName, documentId, connectFileId) => {
       const resolvedConnectFileId = await connectFileId;
@@ -213,7 +224,7 @@ export class DrawingsFacade {
         documentId,
         scaleId: NOT_SET_SCALE_ID,
         runScaleDetectionOption: runScaleDetection,
-        runTitleBlockExtraction: this.runTitleBlockExtraction(),
+        runTitleBlockExtraction: autoRenameDrawings,
       });
     });
   }
@@ -338,8 +349,8 @@ export class DrawingsFacade {
     this.store.dispatch(getDrawingsWithAnnotations({ estimateId: estimateId }));
   }
 
-  restoreDrawing(drawingId: string) {
-    this.store.dispatch(restoreDrawing({ drawingId }));
+  restoreDrawing(drawingId: string, warningMessage?: string) {
+    this.store.dispatch(restoreDrawing({ drawingId, warningMessage }));
   }
 
   sortDrawings(sortOptions: { sortBy: keyof Drawing; sortOrder: 'asc' | 'desc' }[]) {
@@ -408,5 +419,9 @@ export class DrawingsFacade {
 
   drawingsPageDestroyed(estimateId: string) {
     this.store.dispatch(DrawingsEvents.drawingsPageDestroyed({ estimateId }));
+  }
+
+  setDrawingsAutoRenameCheckbox(isAutoRenameEnabled: boolean) {
+    this.store.dispatch(setDrawingsAutoRenameCheckbox({ isAutoRenameEnabled }));
   }
 }

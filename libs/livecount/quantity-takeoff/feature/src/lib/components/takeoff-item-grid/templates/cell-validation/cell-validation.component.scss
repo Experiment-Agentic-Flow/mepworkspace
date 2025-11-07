@@ -1,19 +1,20 @@
 @use 'trimbleThemes/theme.scss' as *;
 
-.takeoff-quantity-cell-validation-template {
-  &.read-only-cell {
-    padding-left: 8px;
-    padding-right: 8px;
-  }
+.quantity-takeoff-cell-floating-tooltip {
+  white-space: normal;
+  max-width: 160px;
+}
 
-  &.highlight-text {
-    font-weight: 700 !important;
-  }
+.highlight-text {
+  font-weight: 700 !important;
+}
 
-  .link-icon-container {
-    cursor: pointer;
-    padding-right: 0px;
+.cell-value-container {
+  flex: 1;
+}
 
+.annotation-linked-cell-container {
+  .annotation-link-icon-container {
     .svg-icon-link-filled {
       display: none;
     }
@@ -28,70 +29,53 @@
       }
     }
   }
-  .col.text-truncate {
-    padding-left: 0.3rem;
-  }
-  .modelBasedEditedQuantity {
-    justify-content: flex-end;
-  }
-  .model-based-edited-quantity-cell {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    position: relative;
-    .restore-icon-container {
-      display: flex;
-      align-items: center;
-      margin-left: -5px;
-      margin-right: 5px;
-      .restore-button {
-        top: 5px;
-        height: 10px;
-        width: 10px;
-        align-items: center;
-        display: flex;
-      }
-      .undo-icon {
-        font-size: $font-size-18;
-        color: $col_trimble_brand_blue;
-        position: relative;
-        bottom: 1px;
-        right: 10px;
-      }
 
-      .restore-button i {
-        display: none;
-      }
-    }
-
-    &:hover {
-      .restore-button i {
-        display: block !important;
-      }
-    }
-
-    .asterik-symbol {
-      color: $col_trimble_brand_blue;
-    }
-  }
-
-  .model-based-edited-quantity-value-container {
-    display: flex;
-    align-items: center;
-    margin-left: auto;
-    margin-right: -10px;
-    .edited-quantityValue {
-      display: flex;
-      align-items: center;
-      position: relative;
-      display: flex;
-      top: 2px;
-      right: 10px;
-    }
+  .clear-annotation-icon {
+    cursor: pointer;
+    margin-left: 4px;
   }
 }
 
-.takeoff-quantity-floating-tooltip {
-  white-space: normal;
-  max-width: 160px;
+.manually-edited-cell-container {
+  .undo-icon-container {
+    display: none;
+    margin-right: 4px;
+
+    .undo-button {
+      padding: 0px;
+
+      .undo-icon {
+        font-size: $font-size-16;
+      }
+    }
+  }
+
+  &:hover {
+    .undo-icon-container {
+      display: block;
+    }
+  }
+
+  .undo-button,
+  .asterik-symbol {
+    color: $col_trimble_brand_blue;
+  }
+}
+
+.normal-cell-container {
+  .linking-annotation-icon-container {
+    opacity: 0;
+    margin-right: 4px;
+    transition: opacity 0.2s ease-in-out;
+
+    .linking-annotation-icon {
+      cursor: pointer;
+    }
+  }
+
+  &:hover {
+    .linking-annotation-icon-container {
+      opacity: 1;
+    }
+  }
 }

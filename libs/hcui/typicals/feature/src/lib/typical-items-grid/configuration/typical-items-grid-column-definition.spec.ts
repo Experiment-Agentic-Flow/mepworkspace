@@ -9,8 +9,11 @@ import { Origin } from '@hcworkspace/takeoff/estimate/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { DiscountMultiplierCellTemplateComponent } from '@hcworkspace/takeoff/estimate/ui';
-import { CountLengthCellTemplateComponent, SourceCellTemplateComponent } from '@hcworkspace/takeoff/estimate/feature';
 import { Column } from 'devextreme/ui/data_grid';
+import { CountLengthCellTemplateComponent } from '@hcworkspace/hcui/takeoff/shared/ui';
+import { SourceCellTemplateComponent } from '@hcworkspace/takeoff/estimate/feature';
+import { MockService } from 'ng-mocks';
+import { WbsColumnFactory } from '@hcworkspace/hcui/wbs/feature';
 
 describe('TypicalItemsGridColumnDefinition', () => {
   beforeEach(() => {
@@ -28,6 +31,7 @@ describe('TypicalItemsGridColumnDefinition', () => {
     const drawingsApiStub = {
       allActiveDrawings$: EMPTY,
     };
+    const wbsColumnFactory =  MockService(WbsColumnFactory)
 
     TestBed.configureTestingModule({
       imports: [
@@ -44,6 +48,7 @@ describe('TypicalItemsGridColumnDefinition', () => {
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: HcuiEstimatesApi, useFactory: () => hcuiEstimatesApiStub },
         { provide: DrawingsApi, useFactory: () => drawingsApiStub },
+        { provide: WbsColumnFactory, useFactory: () => wbsColumnFactory },
       ],
     });
   });
@@ -243,18 +248,6 @@ describe('TypicalItemsGridColumnDefinition', () => {
     });
   });
 
-  it('formatWbsField should return workBreakdown1 if the default tree name is Work Breakdown', () => {
-    const definitions = TestBed.inject(TypicalItemsGridColumnDefinition);
-    const result = definitions.formatWbsField('Work Breakdown');
-    expect(result).toEqual('workBreakdown1');
-  });
-
-  it('formatWbsField should return workBreakdown[x] with lowercase first letter if the default tree name is not Work Breakdown', () => {
-    const definitions = TestBed.inject(TypicalItemsGridColumnDefinition);
-    const result = definitions.formatWbsField('WorkBreakdown2');
-    expect(result).toEqual('workBreakdown2');
-  });
-
   it('ngOnDestroy set isAlive false', () => {
     const definitions = TestBed.inject(TypicalItemsGridColumnDefinition);
     expect(definitions.isAlive).toBeTruthy();
@@ -275,53 +268,24 @@ describe('TypicalItemsGridColumnDefinition', () => {
   });
 
   describe('workBreakdown columns', () => {
-    it('workBreakdownExtendedColumns should contain workBreakdown columns based on estimateWbsTrees$', () => {
-      const hcuiEstimatesApi = TestBed.inject(HcuiEstimatesApi);
-      const wbsTreeList: WorkBreakdownTree[] = [
-        <WorkBreakdownTree>{
-          id: '1232-1312-3123-4587',
-          name: 'WorkBreakdown2',
-        },
-        <WorkBreakdownTree>{
-          id: '4587-1312-3123-',
-          name: 'WorkBreakdown3',
-        },
-      ];
-      hcuiEstimatesApi.estimateWbsTreeList$ = of(wbsTreeList);
-
-      const expectedColumns = [
-        {
-          dataField: 'workBreakdown2',
-          allowEditing: false,
-          minWidth: 100,
-        },
-        {
-          dataField: 'workBreakdown3',
-          allowEditing: false,
-          minWidth: 100,
-        },
-      ];
-
-      const definitions = TestBed.inject(TypicalItemsGridColumnDefinition);
-
-      expect(definitions.wbsColumns).toBeDefined();
-      expect(definitions.wbsColumns.length).toEqual(wbsTreeList.length);
-
-      expectedColumns.forEach((column, index) => {
-        Object.keys(column).forEach((key) => {
-          expect(definitions.wbsColumns[index][key]).toEqual(expectedColumns[index][key]);
-        });
-      });
+    let wbsColumnFactory;
+    const mockWbsColumns = [
+      { dataField: 'wbs1', caption: 'WBS 1', setCellValue: undefined },
+      { dataField: 'wbs2', caption: 'WBS 2', setCellValue: undefined },
+    ];
+    beforeEach(() => {
+      wbsColumnFactory = TestBed.inject(WbsColumnFactory);
+      jest.spyOn(wbsColumnFactory, 'createColumns').mockReturnValue(mockWbsColumns);
     });
 
-    it('workBreakdownExtendedColumns should be empty when estimateWbsTrees$ is empty', () => {
-      const hcuiEstimatesApi = TestBed.inject(HcuiEstimatesApi);
-      hcuiEstimatesApi.estimateWbsTreeList$ = of([]);
-
+    it('should initialize wbsColumns with filtering and editing disabled', () => {
       const definitions = TestBed.inject(TypicalItemsGridColumnDefinition);
 
-      expect(definitions.wbsColumns).toBeDefined();
-      expect(definitions.wbsColumns.length).toEqual(0);
+      expect(wbsColumnFactory.createColumns).toHaveBeenCalledWith({
+        allowFiltering: false,
+        allowEditing: false,
+      });
+      expect(definitions.wbsColumns).toEqual(mockWbsColumns);
     });
   });
 

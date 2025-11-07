@@ -23,6 +23,7 @@ describe('EstimateCloseoutQuotesGridConfig', () => {
       overhead: { dataField: 'overhead'},
       markup: { dataField: 'markup' },
       total: { dataField: 'total'},
+      createdDate: { dataField: 'createdDate'},
     };
 
     const hcuiEstimatesApiStub = {
@@ -52,6 +53,7 @@ describe('EstimateCloseoutQuotesGridConfig', () => {
     const hcuiEstimatesApi = TestBed.inject(HcuiEstimatesApi);
     hcuiEstimatesApi.currencySymbol$ = of('$');
     const columnNames = [
+      'createdDate',
       'description',
       'supplier',
       'cost',
@@ -61,7 +63,7 @@ describe('EstimateCloseoutQuotesGridConfig', () => {
       'tax',
       'overhead',
       'markup',
-      'total',
+      'total'
     ];
 
     const config = TestBed.inject(EstimateCloseoutQuotesGridConfig);

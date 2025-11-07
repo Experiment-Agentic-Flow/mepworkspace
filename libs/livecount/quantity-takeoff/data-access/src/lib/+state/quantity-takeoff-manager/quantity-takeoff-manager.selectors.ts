@@ -41,17 +41,17 @@ export const getIsGridEdited = createSelector(
 
 export const getObjects3DToHighlight = createSelector(
   getQuantityTakeoffManagerState,
-  getSelectedRowItem,
-  (state: QuantityTakeoffManagerState, selectedRow: QuantityTakeoffItem) =>
-    <Objects3DIdentifier>{
-      referenceId: selectedRow?.referenceId || null,
-      modelIndices: state.objects3DToBeHighlighted,
-    }
+  (state: QuantityTakeoffManagerState) => state.objects3DToBeHighlighted
 );
 
-export const getRestoreQuantityStatus = createSelector(
+export const getPropertyCellDataToReset = createSelector(
   getQuantityTakeoffManagerState,
-  (state: QuantityTakeoffManagerState) => state.isQuantityRestored
+  (state: QuantityTakeoffManagerState) => state.propertyCellDataToReset
+);
+
+export const getPropertyChangesetRemovalResult = createSelector(
+  getQuantityTakeoffManagerState,
+  (state: QuantityTakeoffManagerState) => state.isPropertyChangesetRemoved
 );
 
 export const getDrawingSelection = createSelector(
@@ -64,11 +64,6 @@ export const select3DView = createSelector(
   (state: QuantityTakeoffManagerState) => state.show3DView
 );
 
-export const getConnectModelsDataDownloaded = createSelector(
-  getQuantityTakeoffManagerState,
-  (state: QuantityTakeoffManagerState) => state.connectModelsDataDownloaded
-);
-
 export const getConnectModelsDataProcessed = createSelector(
   getQuantityTakeoffManagerState,
   (state: QuantityTakeoffManagerState) => state.connectModelsDataProcessed
@@ -77,4 +72,13 @@ export const getConnectModelsDataProcessed = createSelector(
 export const getFieldsToProject = createSelector(
   getQuantityTakeoffManagerState,
   (state: QuantityTakeoffManagerState) => state.fieldsToProject
+);
+export const getIsElementResetting = createSelector(
+  getQuantityTakeoffManagerState,
+  (state: QuantityTakeoffManagerState) => state.isElementResetting
+);
+
+export const getIsQuantityTakeoffLoading = createSelector(
+  getQuantityTakeoffManagerState,
+  (state: QuantityTakeoffManagerState) => state.isQuantityTakeoffLoading
 );

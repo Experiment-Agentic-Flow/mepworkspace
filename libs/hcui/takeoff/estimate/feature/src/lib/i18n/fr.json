@@ -8,6 +8,7 @@
   "duplicateButtonTooltip": "Dupliquer",
   "disabledDuplicateButtonTooltip": "Pour dupliquer, sélectionnez une ligne",
   "duplicateButtonTooltipInvalidSelection": "Votre sélection contient des typiques. Les typiques ne peuvent pas être dupliqués",
+  "replace": "Remplacer",
   "enabledReplaceButtonTooltip": "Remplacer l'article",
   "disabledReplaceButtonTooltip": "Pour remplacer un article, sélectionnez une ligne",
   "disabledReplaceAssemblyTooltip": "Les assemblages ne peuvent pas être remplacés",
@@ -31,6 +32,10 @@
   "disabledDeleteButtonTooltip": "Pour supprimer un article, sélectionnez une ligne",
   "deleteMultipleButtonTooltip": "Supprimer le(s) article(s)",
   "disabledMultipleDeleteButtonTooltip": "Pour supprimer un ou plusieurs articles, sélectionnez une ou plusieurs lignes",
+  "deleteMultipleItemsConfirmationTitle": "Supprimer saisies",
+  "deleteMultipleItemsConfirmationMessage": "Cette action ne peut pas être annulée. Êtes-vous sûr de vouloir continuer ?",
+  "deleteMultipleItemsConfirmationButton": "Supprimer saisies",
+  "deleteMultipleItemsCancelButton": "Annuler",
   "createNewTypicals": "Créer un nouveau type",
   "takeoff": "Prélèvement",
   "search": "Recherche",
@@ -73,7 +78,6 @@
     "drawing": "Dessin",
     "noDrawing": "Aucun dessin",
     "origin": "Origine",
-    "blank": "(Vide)",
     "quotedItem": "Cité ?"
   },
   "deleteItem": {
@@ -149,6 +153,7 @@
   },
   "changeWorkBreakdowns": {
     "disabledTooltip": "Pour modifier les subdivisions du travail, sélectionnez une ligne",
+    "contextMenuText": "Modifier les Subdivisions",
     "enabledTooltip": "Modifier les subdivisions",
     "invalidSelectionTooltip": "Votre sélection contient des typiques. Il n'est pas possible d'utiliser cette fonction sur des typiques.",
     "title": "Modifier les subdivisions",

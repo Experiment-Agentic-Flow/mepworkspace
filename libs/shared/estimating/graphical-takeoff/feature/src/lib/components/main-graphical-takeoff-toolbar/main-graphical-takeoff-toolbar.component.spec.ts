@@ -19,7 +19,11 @@ import { MockComponent, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, Subject, of } from 'rxjs';
 import { ScalesService } from '../../../../../../annotations/feature/src/lib/services/scales.service';
 import { StateService } from '../../application-services/state.service';
-import { ToolbarButtonData, ToolbarButtonsComponent } from '../toolbar-buttons/toolbar-buttons.component';
+import {
+  ToolbarButtonData,
+  ToolbarButtonDataGroup,
+  ToolbarButtonsComponent,
+} from '../toolbar-buttons/toolbar-buttons.component';
 import { ToolbarButtonsConfig } from '../toolbar-buttons/toolbar-buttons.config';
 import { MainGraphicalTakeoffToolbarComponent } from './main-graphical-takeoff-toolbar.component';
 
@@ -91,12 +95,6 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
       get canvasTool$() {
         return of(undefined);
       },
-      get polarMode() {
-        return signal(false);
-      },
-      get isCrossHairEnabled() {
-        return signal(false);
-      },
       get pointText() {
         return signal(false);
       },
@@ -112,6 +110,7 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
     sharedGraphicalTakeoffFeatures = MockService(SharedGraphicalTakeoffFeatures, {
       areaTool: signal(false),
       debugPanel: signal(false),
+      autoBranching: signal(false),
     });
 
     toolbarButtonsConfig = MockService(ToolbarButtonsConfig, {
@@ -138,6 +137,9 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
       pointText: { dataTestId: 'canvasToolPointText' } as ToolbarButtonData,
       crosshair: { dataTestId: 'canvasToolCrosshair' } as ToolbarButtonData,
       polar: { dataTestId: 'canvasToolPolar' } as ToolbarButtonData,
+      pathway: { dataTestId: 'canvasToolPathway' } as ToolbarButtonData,
+      avoidanceArea: { dataTestId: 'canvasToolAvoidanceArea' } as ToolbarButtonData,
+      autoBranching: { key: 'auto-branching-tools' } as ToolbarButtonDataGroup,
     });
 
     await TestBed.configureTestingModule({
@@ -382,6 +384,26 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
     it('should not add autoCount button to the end of the dataSource if enableAutoCountTool is false', () => {
       jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => signal(flag !== 'TruEst_LC_AutoCount'));
 
+      createComponent();
+
+      expect(component.takeoffButtonsDataSource()).toEqual([
+        toolbarButtonsConfig.lengthTakeoff,
+        toolbarButtonsConfig.manualCountTakeoff,
+      ]);
+    });
+
+    it('should add autoBranching button to the dataSource if enableAutoBranching is true', () => {
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'autoBranching').mockImplementation(signal(true));
+
+      createComponent();
+      expect(component.takeoffButtonsDataSource()).toEqual([
+        toolbarButtonsConfig.lengthTakeoff,
+        toolbarButtonsConfig.autoBranching,
+        toolbarButtonsConfig.manualCountTakeoff,
+      ]);
+    });
+
+    it('should not add pathway button to the dataSource if enableAutoBranching is false', () => {
       createComponent();
 
       expect(component.takeoffButtonsDataSource()).toEqual([

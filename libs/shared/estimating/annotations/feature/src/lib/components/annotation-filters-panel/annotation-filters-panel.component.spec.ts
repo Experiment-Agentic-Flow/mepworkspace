@@ -15,7 +15,6 @@ import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { AnnotationFiltersPanelComponent } from './annotation-filters-panel.component';
-import { toSignal } from '@angular/core/rxjs-interop';
 
 describe('AnnotationFiltersPanelComponent', () => {
   let component: AnnotationFiltersPanelComponent;
@@ -82,6 +81,8 @@ describe('AnnotationFiltersPanelComponent', () => {
           layers: {
             layerId: { checked: true, isVisible: true },
           } as Record<string, { checked: boolean; isVisible: boolean }>,
+          workspaces: {} as Record<string, { checked: boolean; isVisible: boolean }>,
+          pathways: {} as Record<string, { checked: boolean; isVisible: boolean }>,
           isNonTakeoffChecked: true,
           isLinkedChecked: true,
           isUnlinkedChecked: true,
@@ -119,6 +120,8 @@ describe('AnnotationFiltersPanelComponent', () => {
           layers: {
             layerId: { checked: true, isVisible: true },
           } as Record<string, { checked: boolean; isVisible: boolean }>,
+          workspaces: {} as Record<string, { checked: boolean; isVisible: boolean }>,
+          pathways: {} as Record<string, { checked: boolean; isVisible: boolean }>,
           isNonTakeoffChecked: true,
           isLinkedChecked: true,
           isUnlinkedChecked: true,
@@ -161,6 +164,8 @@ describe('AnnotationFiltersPanelComponent', () => {
           layers: {
             layerId: { checked: true, isVisible: true },
           } as Record<string, { checked: boolean; isVisible: boolean }>,
+          workspaces: {} as Record<string, { checked: boolean; isVisible: boolean }>,
+          pathways: {} as Record<string, { checked: boolean; isVisible: boolean }>,
           isNonTakeoffChecked: true,
           isLinkedChecked: true,
           isUnlinkedChecked: true,
@@ -187,6 +192,137 @@ describe('AnnotationFiltersPanelComponent', () => {
     });
   });
 
+  describe('hasVisibleWorkspaces', () => {
+    it('should return true when workspaces exist', () => {
+      const baseFilters = {
+        users: {} as Record<string, { checked: boolean; isVisible: boolean }>,
+        layers: {} as Record<string, { checked: boolean; isVisible: boolean }>,
+        workspaces: {
+          workspace1: { checked: true, isVisible: true },
+          workspace2: { checked: false, isVisible: false },
+        } as Record<string, { checked: boolean; isVisible: boolean }>,
+        pathways: {} as Record<string, { checked: boolean; isVisible: boolean }>,
+        isNonTakeoffChecked: true,
+        isLinkedChecked: true,
+        isUnlinkedChecked: true,
+      } as AnnotationFilterState;
+      annotationsFacade.baseFilters$ = of(baseFilters);
+      jest.spyOn(annotationsFacade, 'baseFilters').mockImplementation(() => baseFilters);
+      annotationsFacade.annotationGroups$ = of([]);
+      annotationLayersApi.layers$ = of([]);
+
+      createComponent();
+
+      expect(component.hasVisibleWorkspaces()).toBe(true);
+    });
+
+    it('should return false when workspaces object is empty', () => {
+      const baseFilters = {
+        users: {} as Record<string, { checked: boolean; isVisible: boolean }>,
+        layers: {} as Record<string, { checked: boolean; isVisible: boolean }>,
+        workspaces: {} as Record<string, { checked: boolean; isVisible: boolean }>,
+        pathways: {} as Record<string, { checked: boolean; isVisible: boolean }>,
+        isNonTakeoffChecked: true,
+        isLinkedChecked: true,
+        isUnlinkedChecked: true,
+      } as AnnotationFilterState;
+      annotationsFacade.baseFilters$ = of(baseFilters);
+      jest.spyOn(annotationsFacade, 'baseFilters').mockImplementation(() => baseFilters);
+      annotationsFacade.annotationGroups$ = of([]);
+      annotationLayersApi.layers$ = of([]);
+
+      createComponent();
+
+      expect(component.hasVisibleWorkspaces()).toBe(false);
+    });
+  });
+
+  describe('hasVisiblePathways', () => {
+    it('should return true when pathways exist', () => {
+      const baseFilters = {
+        users: {} as Record<string, { checked: boolean; isVisible: boolean }>,
+        layers: {} as Record<string, { checked: boolean; isVisible: boolean }>,
+        workspaces: {} as Record<string, { checked: boolean; isVisible: boolean }>,
+        pathways: {
+          pathway1: { checked: true, isVisible: true },
+          pathway2: { checked: false, isVisible: false },
+        } as Record<string, { checked: boolean; isVisible: boolean }>,
+        isNonTakeoffChecked: true,
+        isLinkedChecked: true,
+        isUnlinkedChecked: true,
+      } as AnnotationFilterState;
+      annotationsFacade.baseFilters$ = of(baseFilters);
+      jest.spyOn(annotationsFacade, 'baseFilters').mockImplementation(signal(baseFilters) as any);
+      annotationsFacade.annotationGroups$ = of([]);
+      annotationLayersApi.layers$ = of([]);
+
+      createComponent();
+
+      expect(component.hasVisiblePathways()).toBe(true);
+    });
+
+    it('should return false when pathways object is empty', () => {
+      const baseFilters = {
+        users: {} as Record<string, { checked: boolean; isVisible: boolean }>,
+        layers: {} as Record<string, { checked: boolean; isVisible: boolean }>,
+        workspaces: {} as Record<string, { checked: boolean; isVisible: boolean }>,
+        pathways: {} as Record<string, { checked: boolean; isVisible: boolean }>,
+        isNonTakeoffChecked: true,
+        isLinkedChecked: true,
+        isUnlinkedChecked: true,
+      } as AnnotationFilterState;
+      annotationsFacade.baseFilters$ = of(baseFilters);
+      jest.spyOn(annotationsFacade, 'baseFilters').mockImplementation(signal(baseFilters) as any);
+      annotationsFacade.annotationGroups$ = of([]);
+      annotationLayersApi.layers$ = of([]);
+
+      createComponent();
+
+      expect(component.hasVisiblePathways()).toBe(false);
+    });
+  });
+
+  describe('keyValueLayerNamesComparator', () => {
+    it('should compare layer names', () => {
+      const baseFilters = {
+        users: {
+          userId1: { checked: true, isVisible: true },
+          userId2: { checked: true, isVisible: false },
+        } as Record<string, { checked: boolean; isVisible: boolean }>,
+        layers: {
+          layerId1: { checked: true, isVisible: true },
+          layerId2: { checked: true, isVisible: false },
+        } as Record<string, { checked: boolean; isVisible: boolean }>,
+        workspaces: {} as Record<string, { checked: boolean; isVisible: boolean }>,
+        pathways: {} as Record<string, { checked: boolean; isVisible: boolean }>,
+        isNonTakeoffChecked: true,
+        isLinkedChecked: true,
+        isUnlinkedChecked: true,
+      } as AnnotationFilterState;
+      annotationsFacade.baseFilters$ = of(baseFilters);
+      jest.spyOn(annotationsFacade, 'baseFilters').mockImplementation(signal(baseFilters));
+      annotationsFacade.annotationGroups$ = of([
+        {
+          user: { id: 'userId1', name: 'user-name-1' } as AnnotationGroupUser,
+        } as AnnotationGroup,
+        {
+          user: { id: 'userId2', name: 'user-name-2' } as AnnotationGroupUser,
+        } as AnnotationGroup,
+      ] as AnnotationGroup[]);
+      annotationLayersApi.layers$ = of([
+        { id: 'layerId1', nodeName: 'layer-name-1' } as LayerNode,
+        { id: 'layerId2', nodeName: 'layer-name-2' } as LayerNode,
+      ]);
+
+      const localeCompare = createComponent().keyValueLayerNamesComparator(
+        { key: 'layerId1', value: { checked: true, isVisible: true, name: 'layer-name-1' } },
+        { key: 'layerId2', value: { checked: true, isVisible: true, name: 'layer-name-2' } }
+      );
+
+      expect(localeCompare).toBeLessThan(0);
+    });
+  });
+
   describe('ngOnInit', () => {
     it('should set baseFilters from component', () => {
       const baseFilters = {
@@ -198,6 +334,8 @@ describe('AnnotationFiltersPanelComponent', () => {
           layerId1: { checked: true, isVisible: true },
           layerId2: { checked: true, isVisible: false },
         } as Record<string, { checked: boolean; isVisible: boolean }>,
+        workspaces: {} as Record<string, { checked: boolean; isVisible: boolean }>,
+        pathways: {} as Record<string, { checked: boolean; isVisible: boolean }>,
         isNonTakeoffChecked: true,
         isLinkedChecked: true,
         isUnlinkedChecked: true,
@@ -219,8 +357,13 @@ describe('AnnotationFiltersPanelComponent', () => {
 
       createComponent();
 
-      expect(component.baseFilters).toEqual(baseFilters);
-      expect(component.layerNames).toStrictEqual({ layerId1: 'layer-name-1' } as Record<string, string>);
+      expect(component.baseFilters).toEqual({
+        ...baseFilters,
+        layers: {
+          layerId1: { checked: true, isVisible: true, name: 'layer-name-1' },
+          layerId2: { checked: true, isVisible: false, name: undefined },
+        } as Record<string, { checked: boolean; isVisible: boolean; name: string }>,
+      } as AnnotationFilterState);
       expect(component.userNames).toStrictEqual({ userId1: 'user-name-1' } as Record<string, string>);
     });
   });
@@ -236,6 +379,8 @@ describe('AnnotationFiltersPanelComponent', () => {
         layers: {
           layerId: { checked: true, isVisible: true },
         } as Record<string, { checked: boolean; isVisible: boolean }>,
+        workspaces: {} as Record<string, { checked: boolean; isVisible: boolean }>,
+        pathways: {} as Record<string, { checked: boolean; isVisible: boolean }>,
         isNonTakeoffChecked: true,
         isLinkedChecked: true,
         isUnlinkedChecked: false,
@@ -271,6 +416,8 @@ describe('AnnotationFiltersPanelComponent', () => {
         layers: {
           layerId: { checked: true, isVisible: true },
         } as Record<string, { checked: boolean; isVisible: boolean }>,
+        workspaces: {} as Record<string, { checked: boolean; isVisible: boolean }>,
+        pathways: {} as Record<string, { checked: boolean; isVisible: boolean }>,
         isNonTakeoffChecked: true,
         isLinkedChecked: true,
         isUnlinkedChecked: true,
@@ -307,6 +454,8 @@ describe('AnnotationFiltersPanelComponent', () => {
         layers: {
           layerId: { checked: true, isVisible: true },
         } as Record<string, { checked: boolean; isVisible: boolean }>,
+        workspaces: {} as Record<string, { checked: boolean; isVisible: boolean }>,
+        pathways: {} as Record<string, { checked: boolean; isVisible: boolean }>,
         isNonTakeoffChecked: true,
         isLinkedChecked: true,
         isUnlinkedChecked: true,
@@ -324,39 +473,12 @@ describe('AnnotationFiltersPanelComponent', () => {
 
       createComponent().onCheckboxChange();
 
-      expect(annotationsFacade.updateAnnotationBaseFilters).toHaveBeenCalledWith(baseFilters);
-    });
-  });
-
-  describe('onCheckboxChange', () => {
-    it('should call updateAnnotationBaseFilters', () => {
-      const userId = 'userId';
-      const layerId = 'layerId';
-      const baseFilters = {
-        users: {
-          userId: { checked: true, isVisible: true },
-        } as Record<string, { checked: boolean; isVisible: boolean }>,
+      expect(annotationsFacade.updateAnnotationBaseFilters).toHaveBeenCalledWith({
+        ...baseFilters,
         layers: {
-          layerId: { checked: true, isVisible: true },
-        } as Record<string, { checked: boolean; isVisible: boolean }>,
-        isNonTakeoffChecked: true,
-        isLinkedChecked: true,
-        isUnlinkedChecked: true,
-      } as AnnotationFilterState;
-      annotationsFacade.baseFilters$ = of(baseFilters);
-      jest.spyOn(annotationsFacade, 'baseFilters').mockImplementation(signal(baseFilters));
-      annotationsFacade.annotationGroups$ = of([
-        {
-          user: { id: userId, name: 'user-name' } as AnnotationGroupUser,
-        } as AnnotationGroup,
-      ] as AnnotationGroup[]);
-      const layer = { id: layerId, nodeName: 'layer-name' } as LayerNode;
-      annotationLayersApi.layers$ = of([layer]);
-      jest.spyOn(annotationsFacade, 'updateAnnotationBaseFilters');
-
-      createComponent().onCheckboxChange();
-
-      expect(annotationsFacade.updateAnnotationBaseFilters).toHaveBeenCalledWith(baseFilters);
+          layerId: { checked: true, isVisible: true, name: 'layer-name' },
+        } as Record<string, { checked: boolean; isVisible: boolean; name: string }>,
+      } as AnnotationFilterState);
     });
   });
 
@@ -372,6 +494,8 @@ describe('AnnotationFiltersPanelComponent', () => {
           layers: {
             layerId: { checked: true, isVisible: true },
           } as Record<string, { checked: boolean; isVisible: boolean }>,
+          workspaces: {} as Record<string, { checked: boolean; isVisible: boolean }>,
+          pathways: {} as Record<string, { checked: boolean; isVisible: boolean }>,
           isNonTakeoffChecked: true,
           isLinkedChecked: true,
           isUnlinkedChecked: true,

@@ -3,6 +3,10 @@
 .image-button {
   @include trimble-toolbar-icon-wrapper;
   --fill: #{$col_gray_8};
+
+  &:disabled:hover {
+    background: none !important;
+  }
 }
 
 .action-icon {
@@ -54,7 +58,7 @@
   }
 }
 
-#AddDropDownMenu { 
+#AddDropDownMenu {
   border-radius: 0;
   padding: 4px 0;
   margin: 4px 0;
@@ -71,6 +75,17 @@
     display: flex;
     align-items: center;
     padding-left: 16px;
+    gap: 8px;
+  }
+
+  & .dropdown-menu-item-icon {
+    font-size: 16px;
+  }
+  & .dropdown-menu-item-svg {
+    & svg {
+      width: 16px;
+      height: 16px;
+    }
   }
 }
 
@@ -96,7 +111,7 @@
   }
 }
 
-.add-dropdown-button{
+.add-dropdown-button {
   color: white;
   &:hover {
     background-color: $col_blue_light !important;
@@ -157,7 +172,7 @@
 
   &:has(> .button-outline-secondary:not(.btn-disabled)):hover {
     border-color: $col_blue_light;
-    background-color: #DCEDF9;
+    background-color: $col_blue_pale;
   }
 
   &:has(> .button-outline-secondary.btn-disabled) {
@@ -176,7 +191,7 @@
       color: $col_trimble_blue;
 
       &:active {
-        color: #0E416C;
+        color: $col_blue_dark;
       }
 
       &:hover {
@@ -187,6 +202,18 @@
     &.btn-disabled {
       color: rgba($col_trimble_blue, 0.3);
       background-color: $col_white;
+    }
+  }
+}
+
+.toolbar-separator {
+  .separator-line {
+    color: $col_neutral_gray_0;
+    font-size: $font-size-18;
+    line-height: 1;
+
+    &::after {
+      content: '|';
     }
   }
 }

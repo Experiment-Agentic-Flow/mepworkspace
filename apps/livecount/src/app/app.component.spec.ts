@@ -3,7 +3,8 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { CompanySettings } from '@hcworkspace/data-models/estimate-models';
-import { MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { LiveCountMessageFacade } from '@hcworkspace/livecount/message/data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { LayoutComponent } from '@hcworkspace/shared/application/navigation/feature';
@@ -17,15 +18,14 @@ import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule, TranslocoLocaleService, provideTranslocoLocale } from '@jsverse/transloco-locale';
-import { Store } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { environment } from '../environments/environment';
-import { NotificationsFacade } from './+state/notifications/notifications.facade';
 import { AppComponent, SIGNALR_DISCONNECT_MESSAGE_DEBOUNCE_MS } from './app.component';
 import { menuType } from './menu/menu-type';
 import { LivecountConnectLicenseService } from './module-services/livecount-connect-license.service';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('AppComponent', () => {
   let component: AppComponent;
@@ -38,7 +38,8 @@ describe('AppComponent', () => {
   let livecountConnectLicenseService: LivecountConnectLicenseService;
   let router: Router;
   let applicationSettingsFacade: ApplicationSettingsFacade;
-  let notificationsFacade: NotificationsFacade;
+  let livecountMessageFacade: LiveCountMessageFacade;
+  let featureFlagsApi: FeatureFlagsApi;
 
   beforeEach(() => {
     applicationSettingsFacade = MockService(ApplicationSettingsFacade, {
@@ -77,8 +78,12 @@ describe('AppComponent', () => {
     });
     spyOnAllFunctions(navigationFacade);
 
-    notificationsFacade = MockService(NotificationsFacade, {
+    livecountMessageFacade = MockService(LiveCountMessageFacade, {
       disconnected: signal(false),
+    });
+
+    featureFlagsApi = MockService(FeatureFlagsApi, {
+      getFlagStatus: () => signal(false),
     });
 
     router = MockService(Router);
@@ -107,7 +112,8 @@ describe('AppComponent', () => {
         { provide: LivecountConnectLicenseService, useValue: livecountConnectLicenseService },
         { provide: Router, useValue: router },
         { provide: ApplicationSettingsFacade, useValue: applicationSettingsFacade },
-        { provide: NotificationsFacade, useValue: notificationsFacade },
+        { provide: LiveCountMessageFacade, useValue: livecountMessageFacade },
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         provideMockStore(),
         provideTranslocoLocale(),
       ],
@@ -180,68 +186,6 @@ describe('AppComponent', () => {
 
       expect(navigationFacade.setTitle).toHaveBeenCalledWith(undefined);
     });
-  });
-
-  it('should connected to signalR if application is not standalone', () => {
-    const store = TestBed.inject(Store);
-    jest.spyOn(store, 'dispatch');
-
-    const now = new Date();
-    now.setHours(now.getHours() + 4);
-
-    const sessionToken: SessionToken = {
-      accessToken: 'accessToken',
-      idToken: null,
-      expires: now.toISOString(),
-      jwt: 'jwt',
-      name: 'name',
-      email: 'email',
-      roles: ['role'],
-      uuid: 'uuid',
-    };
-    const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-    mepAuthenticateFacade.sessionToken$ = of(sessionToken);
-
-    createComponent();
-
-    expect(store.dispatch).toHaveBeenCalledWith(
-      expect.objectContaining({
-        hubName: 'NotificationHub',
-        url: 'https://dev-portal.mepdevelopment.com/notifications',
-        type: '@ngrx/signalr/createHub',
-      })
-    );
-  });
-
-  it('should not connect to signalR if application is standalone', () => {
-    const store = TestBed.inject(Store);
-    jest.spyOn(store, 'dispatch');
-
-    const now = new Date();
-    now.setHours(now.getHours() + 4);
-
-    const sessionToken: SessionToken = {
-      accessToken: 'accessToken',
-      idToken: 'idToken',
-      expires: now.toISOString(),
-      jwt: 'jwt',
-      name: 'name',
-      email: 'email',
-      roles: ['role'],
-      uuid: 'uuid',
-    };
-    const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-    mepAuthenticateFacade.sessionToken$ = of(sessionToken);
-
-    createComponent();
-
-    expect(store.dispatch).not.toHaveBeenCalledWith(
-      expect.objectContaining({
-        hubName: 'NotificationHub',
-        url: 'https://dev-portal.mepdevelopment.com/notifications',
-        type: '@ngrx/signalr/createHub',
-      })
-    );
   });
 
   describe('ngOnInit', () => {
@@ -454,6 +398,37 @@ describe('AppComponent', () => {
 
       expect(translocoLocaleServiceSpy).toHaveBeenCalledWith('en-US');
     });
+    it('should call NavigationFacade.setTrimbleAssistantVisible when supportAssistant is enabled and LC_SupportAssistant is true', () => {
+     
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+        if(flag === 'LC_SupportAssistant') {
+           return signal(true);
+         }
+      });
+
+      const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
+      applicationSettingsFacade.applicationSettings$ = of(<CompanySettings>{ region: 'NL' });
+       const fixture = TestBed.createComponent(AppComponent);
+      fixture.detectChanges();
+
+      expect(navigationFacade.setTrimbleAssistantVisible).toHaveBeenCalledWith(true);
+    });
+
+     it('should not call NavigationFacade.setTrimbleAssistantVisible when supportAssistant is enabled and LC_SupportAssistant is false', () => {
+     
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+         if(flag === 'LC_SupportAssistant') {
+           return signal(false);
+         }
+      });
+
+      const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
+      applicationSettingsFacade.applicationSettings$ = of(<CompanySettings>{ region: 'NL' });
+       const fixture = TestBed.createComponent(AppComponent);
+      fixture.detectChanges();
+
+      expect(navigationFacade.setTrimbleAssistantVisible).not.toHaveBeenCalled();
+    });
   });
 
   describe('signalRHubDisconnectedMessage()', () => {
@@ -466,7 +441,7 @@ describe('AppComponent', () => {
     });
 
     it('should return the correct message when disconnected', () => {
-      notificationsFacade.disconnected.set(true);
+      livecountMessageFacade.disconnected.set(true);
 
       const component = createComponent();
       expect(component.signalRHubDisconnectedMessage()).toBe(null); // debounced, not showing the message yet
@@ -478,7 +453,7 @@ describe('AppComponent', () => {
     });
 
     it('should not show the message if reconnected quickly', async () => {
-      notificationsFacade.disconnected.set(true);
+      livecountMessageFacade.disconnected.set(true);
 
       const component = createComponent();
       expect(component.signalRHubDisconnectedMessage()).toBe(null); // debounced, not showing the message yet
@@ -486,7 +461,7 @@ describe('AppComponent', () => {
       await jest.advanceTimersByTimeAsync(SIGNALR_DISCONNECT_MESSAGE_DEBOUNCE_MS / 2);
       fixture.detectChanges();
 
-      notificationsFacade.disconnected.set(false); // simulate quick reconnection
+      livecountMessageFacade.disconnected.set(false); // simulate quick reconnection
       fixture.detectChanges();
 
       expect(component.signalRHubDisconnectedMessage()).toBe(null); // message should not be shown
@@ -498,7 +473,7 @@ describe('AppComponent', () => {
     });
 
     it('should return null when not disconnected', () => {
-      notificationsFacade.disconnected.set(false);
+      livecountMessageFacade.disconnected.set(false);
 
       const component = createComponent();
       expect(component.signalRHubDisconnectedMessage()).toBe(null); // disconnected is false, hiding message immediately
@@ -515,12 +490,12 @@ describe('AppComponent', () => {
       const trackSpy = jest.spyOn(logRocketService, 'track');
       const dateNowSpy = jest.spyOn(Date, 'now').mockReturnValueOnce(1000).mockReturnValueOnce(3500);
 
-      notificationsFacade.disconnected.set(true);
+      livecountMessageFacade.disconnected.set(true);
 
       createComponent();
       fixture.detectChanges();
 
-      notificationsFacade.disconnected.set(false);
+      livecountMessageFacade.disconnected.set(false);
       fixture.detectChanges();
 
       expect(trackSpy).toHaveBeenCalledWith(
@@ -535,12 +510,12 @@ describe('AppComponent', () => {
       const trackSpy = jest.spyOn(logRocketService, 'track');
       const dateNowSpy = jest.spyOn(Date, 'now').mockClear().mockReturnValue(null);
 
-      notificationsFacade.disconnected.set(true);
+      livecountMessageFacade.disconnected.set(true);
 
       createComponent();
       fixture.detectChanges();
 
-      notificationsFacade.disconnected.set(false);
+      livecountMessageFacade.disconnected.set(false);
       fixture.detectChanges();
 
       expect(trackSpy).not.toHaveBeenCalled();

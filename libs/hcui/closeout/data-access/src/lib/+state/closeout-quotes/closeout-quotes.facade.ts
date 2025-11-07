@@ -23,7 +23,7 @@ export class CloseoutQuotesFacade {
 
   quoteCreatedFailure$ = this.actions$.pipe(
     ofType(CloseoutQuotesActions.quoteCreatedFailure),
-    map((action) => action.quote)
+    map((action) => ({ quoteId: action.quoteId }))
   );
 
   quoteLoadedSuccess$ = this.actions$.pipe(
@@ -42,7 +42,17 @@ export class CloseoutQuotesFacade {
 
   quoteDeletedFailure$ = this.actions$.pipe(
     ofType(CloseoutQuotesActions.quoteDeletedFailure),
-    map((action) => action.error)
+    map((action) => ({ quoteId: action.quoteId }))
+  );
+
+  quoteDetailsUpdatedSuccess$ = this.actions$.pipe(
+    ofType(CloseoutQuotesActions.updateQuotesDetailsSuccess),
+    map((action) => ({ quoteId: action.quoteId, description: action.description, supplier: action.supplier }))
+  );
+
+  quoteDetailsUpdatedFailure$ = this.actions$.pipe(
+    ofType(CloseoutQuotesActions.updateQuotesDetailsFailure),
+    map((action) => ({ quoteId: action.quoteId }))
   );
 
   quoteCostUpdatedSuccess$ = this.actions$.pipe(
@@ -106,6 +116,16 @@ export class CloseoutQuotesFacade {
     })
   );
 
+  quoteUpdatedFailure$ = this.actions$.pipe(
+    ofType(CloseoutQuotesActions.updateQuotesDetailsFailure, 
+      CloseoutQuotesActions.updateQuoteCostFailure,
+      CloseoutQuotesActions.updateQuoteCostAdjustmentFailure,
+      CloseoutQuotesActions.updateQuoteTaxFailure,
+      CloseoutQuotesActions.updateQuoteOverheadFailure,
+      CloseoutQuotesActions.updateQuoteMarkupFailure),
+    map((action) => ({ quoteId: action.quoteId }))
+  );
+
 
   startQuotesSignalR(estimateId: string) {
     this.store.dispatch(CloseoutQuotesActions.createQuotesSignalR({ estimateId }));
@@ -141,6 +161,10 @@ export class CloseoutQuotesFacade {
 
   updateQuoteOverhead(estimateId: string, quoteId: string, overhead: number) {
     this.store.dispatch(CloseoutQuotesActions.updateQuoteOverhead({ estimateId, quoteId, overhead }));
+  }
+
+  updateQuotesDetails(quoteId: string, description: string, supplier: string) {
+    this.store.dispatch(CloseoutQuotesActions.updateQuotesDetails({ quoteId, description, supplier }));
   }
 
   disconnectQuotesSignalR(estimateId: string) {

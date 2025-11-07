@@ -1,4 +1,4 @@
-import { Signal } from '@angular/core';
+import { signal, Signal } from '@angular/core';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
@@ -24,6 +24,7 @@ export abstract class StateService {
   abstract currentAdderOrElevationValue$: Observable<number>;
   abstract drawingsListFilterText$: Observable<string>;
   abstract featureShowSourceName$: Observable<boolean>;
+  disconnected: Signal<boolean> = signal(false);
 
   abstract handleDebugMessage(message: { action: string; actionParams: any }): void;
   abstract selectDrawing(drawingId: any): any;

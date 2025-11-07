@@ -13,10 +13,11 @@ import {
   quantityTakeoffManagerReducer,
 } from './quantity-takeoff-manager.reducer';
 import {
+  PropertyResetRequest,
   QuantityTakeoffItem,
-  QuantityTakeoffItemDetails,
   QuantityTakeoffItemType,
 } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { ConnectFileItem } from '../../models/connect-file-data.interface';
 
 describe('Takeoff Labor Selectors', () => {
   let storeState: QuantityTakeoffPartialState;
@@ -91,24 +92,33 @@ describe('Takeoff Labor Selectors', () => {
 
   describe('getObjects3DToHighlight', () => {
     it('should return 3D objects to highlight from state', () => {
-      quantityTakeoffManagerState.selectedRowTakeoffItem = {
-        id: '1',
-        itemDescription: 'item',
-        itemType: QuantityTakeoffItemType.other,
-      } as QuantityTakeoffItem;
-
       const result = quantityTakeoffManagerQuery.getObjects3DToHighlight(storeState);
 
-      expect(result).toEqual({
-        referenceId: quantityTakeoffManagerState.selectedRowTakeoffItem?.referenceId || null,
-        modelIndices: quantityTakeoffManagerState.objects3DToBeHighlighted,
-      });
+      expect(result).toEqual(quantityTakeoffManagerState.objects3DToBeHighlighted);
     });
   });
-  describe('getRestoreQuantityStatus', () => {
-    it('should return restore quantity status from state', () => {
-      quantityTakeoffManagerState.isQuantityRestored = true;
-      const result = quantityTakeoffManagerQuery.getRestoreQuantityStatus(storeState);
+  describe('getPropertyCellDataToReset', () => {
+    it('should return reset property cell data from state', () => {
+      const data = {
+        fieldName: 'count',
+        takeoffData: {
+          id: '1',
+          itemType: QuantityTakeoffItemType.other,
+          origin: 'test',
+          count: { value: 1, isManuallyEdited: false },
+        } as ConnectFileItem,
+      } as PropertyResetRequest;
+      quantityTakeoffManagerState.propertyCellDataToReset = data;
+      const result = quantityTakeoffManagerQuery.getPropertyCellDataToReset(storeState);
+
+      expect(result).toEqual(data);
+    });
+  });
+
+  describe('getPropertyChangesetRemovalResult', () => {
+    it('should return property restore status from state', () => {
+      quantityTakeoffManagerState.isPropertyChangesetRemoved = true;
+      const result = quantityTakeoffManagerQuery.getPropertyChangesetRemovalResult(storeState);
 
       expect(result).toEqual(true);
     });
@@ -141,14 +151,6 @@ describe('Takeoff Labor Selectors', () => {
     });
   });
 
-  describe('getConnectModelsDataDownloaded', () => {
-    it('should return connectModelsDataDownloaded from state', () => {
-      quantityTakeoffManagerState.connectModelsDataDownloaded = true;
-      const result = quantityTakeoffManagerQuery.getConnectModelsDataDownloaded(storeState);
-      expect(result).toBe(true);
-    });
-  });
-
   describe('getConnectModelsDataProcessed', () => {
     it('should return connectModelsDataProcessed from state', () => {
       quantityTakeoffManagerState.connectModelsDataProcessed = true;
@@ -159,9 +161,27 @@ describe('Takeoff Labor Selectors', () => {
 
   describe('getFieldsToProject', () => {
     it('should return FieldsToProject  from state', () => {
-      quantityTakeoffManagerState.fieldsToProject  = ['count', 'length'];
+      quantityTakeoffManagerState.fieldsToProject = ['count', 'length'];
       const result = quantityTakeoffManagerQuery.getFieldsToProject(storeState);
       expect(result).toEqual(['count', 'length']);
+    });
+  });
+
+  describe('getIsQuantityTakeoffLoading', () => {
+    [true, false].forEach((isLoading) => {
+      it(`should return isQuantityTakeoffLoading as ${isLoading} from state`, () => {
+        quantityTakeoffManagerState.isQuantityTakeoffLoading = isLoading;
+        const result = quantityTakeoffManagerQuery.getIsQuantityTakeoffLoading(storeState);
+        expect(result).toBe(isLoading);
+      });
+    });
+  });
+
+  describe('getIsElementResetting', () => {
+    it('should return isElementResetting from state', () => {
+      quantityTakeoffManagerState.isElementResetting = true;
+      const result = quantityTakeoffManagerQuery.getIsElementResetting(storeState);
+      expect(result).toBe(true);
     });
   });
 });

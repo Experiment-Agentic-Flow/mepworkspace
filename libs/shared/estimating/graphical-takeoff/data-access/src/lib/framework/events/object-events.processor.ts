@@ -1,9 +1,13 @@
 import { Injectable } from '@angular/core';
 import { ActionType, AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { AutocountContextType, MatchSelection } from '@hcworkspace/shared/estimating/autocount/model';
+import { LegendPosition } from '@hcworkspace/shared/estimating/drawings/model';
 import {
+  FabricAnnotation,
   FabricAreaTakeoffAnnotation,
+  FabricLegend,
   FabricObject,
   FabricObjectWith,
   FabricPolygonAnnotation,
@@ -11,10 +15,10 @@ import {
   FabricPolygonWorkspaceAnnotation,
   FabricPolygonWorkspaceCircle,
   FabricReviewCircle,
-  SelectionInfo,
   MiscFabricGroupType,
   MiscFabricType,
   MODES,
+  SelectionInfo,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import ActiveCanvas from '../+state/active-canvas';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
@@ -22,8 +26,8 @@ import { SelectionRectangleService } from '../../services/selection-rectangle.se
 import Constants from '../config/constants';
 import { AnnotationDeleteProcessor } from '../core/annotation-delete.processor';
 import AnnotationOutlineManager from '../core/annotation-outline.manager';
+import AnnotationSaveProcessor from '../core/annotation-save-processor';
 import Calculate from '../core/calculate';
-import DataSerializer from '../core/data-serializer';
 import { PendingSelectionManager } from '../core/pending-selection.manager';
 import Selector from '../core/selector';
 import Utilities from '../core/utilities';
@@ -40,32 +44,19 @@ export class ObjectEventsProcessor {
   private readonly MIN_LEGEND_SCALE = 0.5;
 
   constructor(
-    private autocountApi: AutocountApi,
     private annotationDeleteProcessor: AnnotationDeleteProcessor,
+    private annotationObjectInfo: AnnotationObjectInfo,
     private annotationOutlineManager: AnnotationOutlineManager,
+    private autocountApi: AutocountApi,
     private calculate: Calculate,
-    private dataSerializer: DataSerializer,
+    private annotationSaveProcessor: AnnotationSaveProcessor,
     private legendProcessor: LegendProcessor,
     private pendingSelectionManager: PendingSelectionManager,
+    private selectionRectangleService: SelectionRectangleService,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private utilities: Utilities,
-    private workspaceUtil: WorkspaceUtil,
-    private selectionRectangleService: SelectionRectangleService
+    private workspaceUtil: WorkspaceUtil
   ) {}
-
-  onNewObjectAdded(object: any) {
-    this.dataSerializer.saveObject(object, {
-      isNew: true,
-      unCount: false,
-      notify: true,
-      context: null,
-      actionType: ActionType.createGroup,
-    });
-    ActiveCanvas.canvas.remove(ActiveCanvas.rectangleAreaText);
-    ActiveCanvas.canvas.remove(ActiveCanvas.rectangleLengthText);
-    ActiveCanvas.canvas.remove(ActiveCanvas.circleAreaText);
-    ActiveCanvas.canvas.remove(ActiveCanvas.circleLengthText);
-  }
 
   onObjectsModified(args) {
     if (this.sharedGraphicalTakeoffFacade.canvasMode() === MODES.pan) {
@@ -77,16 +68,28 @@ export class ObjectEventsProcessor {
     Utilities.clearCanvasTextObjects();
 
     const objects = ObjectUtils.getObjectsOfObject(args.target);
-    const modifiedObjectsSet = new Set();
+    const modifiedObjectsSet = new Set<FabricObjectWith<'groupId'>>();
     objects.forEach((obj) => this.onObjectModified(obj, modifiedObjectsSet));
 
     this.checkForLegendScale(args);
 
     if (!args.skipSave && modifiedObjectsSet.size > 0) {
-      const modifiedObjects = [...modifiedObjectsSet] as FabricObjectWith<'groupId'>[];
+      const modifiedObjects = [...modifiedObjectsSet];
       const objectsToSave = this.workspaceUtil.updateWorkspaceOnObjects(modifiedObjects);
 
-      this.dataSerializer.saveObjects([...objectsToSave], {
+      const annotationObjectsToSave: FabricAnnotation[] = [];
+      objectsToSave.forEach((objToSave) => {
+        if (objToSave.groupType === MiscFabricGroupType.legend) {
+          this.saveLegendPosition(objToSave);
+        } else {
+          if (objToSave.groupType === AnnotationGroupType.note) {
+            objToSave.resizeToTextWidth();
+          }
+          annotationObjectsToSave.push(objToSave as FabricAnnotation);
+        }
+      });
+
+      this.annotationSaveProcessor.saveAnnotationObjects(annotationObjectsToSave, {
         notify: this.notifyToEstimating,
         actionType: ActionType.modifyAnnotations,
         action: args.action,
@@ -94,6 +97,18 @@ export class ObjectEventsProcessor {
     }
 
     this.notifyToEstimating = false;
+  }
+
+  private saveLegendPosition(legendObj: FabricLegend) {
+    const absoluteCoords = this.annotationObjectInfo.getAbsoluteCoords(legendObj);
+    const legendPosition: LegendPosition = {
+      top: absoluteCoords.top,
+      left: absoluteCoords.left,
+      angle: legendObj.angle,
+      scaleX: legendObj.scaleX,
+      scaleY: legendObj.scaleY,
+    };
+    this.legendProcessor.saveLegendPosition(legendPosition, this.sharedGraphicalTakeoffFacade.loadedDrawing());
   }
 
   private onObjectModified(object, objectsToSave: Set<any>) {
@@ -118,7 +133,8 @@ export class ObjectEventsProcessor {
       case AnnotationGroupType.lineHighlighter:
       case AnnotationGroupType.freehandHighlighter:
       case AnnotationGroupType.pen:
-      case AnnotationGroupType.arrow: {
+      case AnnotationGroupType.arrow:
+      case AnnotationGroupType.pathway: {
         Selector.getObjectGroup(object.groupId).forEach((objToSave) => {
           objectsToSave.add(objToSave);
         });

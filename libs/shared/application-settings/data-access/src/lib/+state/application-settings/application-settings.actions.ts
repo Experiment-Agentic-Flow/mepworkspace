@@ -1,4 +1,4 @@
-import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
+import { ApplicationSettings, CompanyDetails } from '@hcworkspace/shared/application-settings/model';
 import { createAction, props } from '@ngrx/store';
 
 export const loadApplicationSettings = createAction('[ApplicationSettings] Load ApplicationSettings');
@@ -43,4 +43,31 @@ export const updateApplicationSettingsLoading = createAction(
 export const selectRegionForApplicationSettings = createAction(
   '[ApplicationSettings] Select Region For ApplicationSettings',
   props<{ applicationSettings: ApplicationSettings }>()
+);
+
+export const loadCompanyDetails = createAction('[ApplicationSettings] Load CompanyDetails', props<{ customerId: string }>());
+
+export const loadCompanyDetailsSuccess = createAction(
+  '[ApplicationSettings] Load CompanyDetails Success',
+  props<{ companyDetails: CompanyDetails }>()
+);
+
+export const loadCompanyDetailsFailure = createAction(
+  '[ApplicationSettings] Load CompanyDetails Failure',
+  props<{ error: any }>()
+);
+
+export const saveCompanyDetails = createAction(
+  '[ApplicationSettings] Save CompanyDetails',
+  props<{ companyDetails: CompanyDetails }>()
+);
+
+export const saveCompanyDetailsSuccess = createAction(
+  '[ApplicationSettings] Save CompanyDetails Success',
+  props<{ companyDetails: CompanyDetails }>()
+);
+
+export const saveCompanyDetailsFailure = createAction(
+  '[ApplicationSettings] Save CompanyDetails Failure',
+  props<{ error: any }>()
 );

@@ -280,7 +280,10 @@ export const saveLegendError = createAction(
   props<{ error: any; drawingId: string; legend: Legend }>()
 );
 
-export const restoreDrawing = createAction('[Drawings] Restore Drawing', props<{ drawingId: string }>());
+export const restoreDrawing = createAction(
+  '[Drawings] Restore Drawing',
+  props<{ drawingId: string; warningMessage?: string }>()
+);
 
 export const restoreDrawingSuccess = createAction('[Drawings] Restore Drawing Success', props<{ drawingId: string }>());
 
@@ -422,4 +425,9 @@ export const scaleChangeFailed = createAction('[Drawings] Scale Change Failed', 
 export const scaleChangeSuccess = createAction(
   '[Drawings] Scale Change Success',
   props<{ drawingId: any; newScale: Scale }>()
+);
+
+export const setDrawingsAutoRenameCheckbox = createAction(
+  '[Drawings] Set Drawings Auto Rename Checkbox',
+  props<{ isAutoRenameEnabled: boolean }>()
 );

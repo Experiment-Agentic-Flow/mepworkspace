@@ -19,14 +19,12 @@
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
-        "main": "libs/electricaldomain/load/data-access/src/test.ts",
-        "tsConfig": "libs/electricaldomain/load/data-access/tsconfig.spec.json",
-        "karmaConfig": "libs/electricaldomain/load/data-access/karma.conf.js"
+        "jestConfig": "libs/electricaldomain/load/data-access/jest.config.ts"
       },
       "outputs": [
-        "{workspaceRoot}/testreports/electricaldomain-load-data-access"
+        "{workspaceRoot}/coverage/{projectRoot}"
       ]
     }
   }

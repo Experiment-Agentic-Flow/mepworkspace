@@ -13,7 +13,8 @@
     "unlinked": "Dissocié",
     "unknown": "Inconnu",
     "takeoff": "Saisie",
-    "workspaces": "Espaces de travail"
+    "workspaces": "Espaces de travail",
+    "pathways": "Chemins"
   },
   "views": {
     "views": "Vues"
@@ -28,14 +29,15 @@
     "elevationTooltipText": "Entrez la valeur d'élévation de ce point et cliquez sur le bouton «Valider»"
   },
   "linkTakeoff": {
-    "cancel": "[Cancel]",
-    "linkToEstimating": "[Link to Estimating]",
+    "cancel": "Annuler",
     "drawNewAnnotationAndCommit": "Dessinez une nouvelle annotation et engagez-vous à lier votre élément.",
     "linkToEstimatingToast": "Sélectionnez une annotation existante pour la lier à votre élément."
   },
   "annotationDetails": {
     "annotationProperties": "Propriétés des annotations",
-    "autoBranchLink": "Définir comme point de terminaison",
+    "setAsEndpoint": "Définir comme point de terminaison",
+    "endPointName": "Nom du point de terminaison",
+    "endPointNameRequired": "Le nom du point de terminaison est requis",
     "style": "Style",
     "layer": "Calque",
     "highlighter": "Surligneur à main levée",
@@ -49,6 +51,7 @@
     "pointGroup": "Coût",
     "searchResults": "Coût",
     "connectedLine": "Longueur",
+    "pathway": "Chemin",
     "connectedPolygon": "Polygone",
     "areaAnnotation": "Zone",
     "rectangle": "Rectangle",
@@ -89,7 +92,9 @@
     "line-label": "Ligne",
     "highlighter-label": "Surligneur",
     "selectAnyAnnotation": "Sélectionnez une annotation sur le dessin pour voir son style, son calque et ses propriétés.",
-    "selectSingleAnnotationGroup": "Plusieurs groupes d'annotations ont été sélectionnés. Sélectionnez un seul groupe d'annotations pour voir son style, son calque et ses propriétés."
+    "selectSingleAnnotationGroup": "Plusieurs groupes d'annotations ont été sélectionnés. Sélectionnez un seul groupe d'annotations pour voir son style, son calque et ses propriétés.",
+    "pathwayDescription": "Description",
+    "pathwayDescriptionRequired": "La description est obligatoire"
   },
   "canvas": {
     "flyout": {

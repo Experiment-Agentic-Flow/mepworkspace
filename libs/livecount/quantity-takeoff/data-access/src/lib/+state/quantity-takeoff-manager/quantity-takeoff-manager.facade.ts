@@ -9,6 +9,7 @@ import { Model3D } from '@hcworkspace/livecount/models/model';
 import { ChangeSetUpdateRequest } from '../../models/change-set-details';
 import { TakeoffDataPublishRequest } from '../../models/takeoff-publish-data-request';
 import { ConnectFileItem } from '../../models/connect-file-data.interface';
+import { Objects3DIdentifier } from '../../models/objects-3D-Identifier';
 /**
  * Ngrx facade for the TakeoffManagerComponent
  * @remarks For use by the component only
@@ -22,12 +23,16 @@ export class QuantityTakeoffManagerFacade {
   getCurrentGridState$ = this.store.select(quantityTakeoffManagerQuery.getCurrentGridState);
   isGridEdited$ = this.store.select(quantityTakeoffManagerQuery.getIsGridEdited);
   objects3DToHighlight$ = this.store.select(quantityTakeoffManagerQuery.getObjects3DToHighlight);
-  isQuantityRestored$ = this.store.select(quantityTakeoffManagerQuery.getRestoreQuantityStatus);
+  getPropertyCellDataToReset$ = this.store.select(quantityTakeoffManagerQuery.getPropertyCellDataToReset);
+  isPropertyChangesetRemoved$ = this.store.select(quantityTakeoffManagerQuery.getPropertyChangesetRemovalResult);
   isDrawingSelected$ = this.store.select(quantityTakeoffManagerQuery.getDrawingSelection);
   show3DView$ = this.store.select(quantityTakeoffManagerQuery.select3DView);
-  connectModelsDataDownloaded$ = this.store.select(quantityTakeoffManagerQuery.getConnectModelsDataDownloaded);
   connectModelsDataProcessed$ = this.store.select(quantityTakeoffManagerQuery.getConnectModelsDataProcessed);
   getFieldsToProject$ = this.store.select(quantityTakeoffManagerQuery.getFieldsToProject);
+  isElementResetting$ = this.store.select(quantityTakeoffManagerQuery.getIsElementResetting);
+
+  isQuantityTakeoffLoading = this.store.selectSignal(quantityTakeoffManagerQuery.getIsQuantityTakeoffLoading);
+
   publishTakeoffDataResponse$ = merge(
     this.actions$.pipe(
       ofType(quantityTakeoffManagerAction.publishTakeoffDataSuccess),
@@ -58,6 +63,10 @@ export class QuantityTakeoffManagerFacade {
     this.store.dispatch(quantityTakeoffManagerAction.rowSelected({ value }));
   }
 
+  clearRowSelection() {
+    this.store.dispatch(quantityTakeoffManagerAction.clearRowSelection());
+  }
+
   resetIsTakeoffManagerLoaded() {
     this.store.dispatch(quantityTakeoffManagerAction.resetIsTakeoffManagerLoaded());
   }
@@ -78,7 +87,7 @@ export class QuantityTakeoffManagerFacade {
     this.store.dispatch(quantityTakeoffManagerAction.setGridEdited({ edited }));
   }
 
-  set3DObjectsToHighlight(value: number[]) {
+  set3DObjectsToHighlight(value: Objects3DIdentifier) {
     this.store.dispatch(quantityTakeoffManagerAction.set3DObjectsToHighlight({ value }));
   }
 
@@ -86,8 +95,12 @@ export class QuantityTakeoffManagerFacade {
     this.store.dispatch(quantityTakeoffManagerAction.clear3DObjectsToHighlight());
   }
 
-  restoreQuantity(restoreRequest: RestoreTakeoffQuantity) {
-    this.store.dispatch(quantityTakeoffManagerAction.restoreQuantity({ restoreRequest: restoreRequest }));
+  resetProperty(propertyResetRequest: any) {
+    this.store.dispatch(quantityTakeoffManagerAction.resetProperty({ propertyResetRequest }));
+  }
+
+  removePropertyChangeset(removePropertyChangesetRequest: ChangeSetUpdateRequest) {
+    this.store.dispatch(quantityTakeoffManagerAction.removePropertyChangeset({ removePropertyChangesetRequest }));
   }
 
   clearDrawingSelection() {
@@ -116,6 +129,14 @@ export class QuantityTakeoffManagerFacade {
 
   addTakeoffEntry(manualTakeoffEntries: ConnectFileItem[]) {
     this.store.dispatch(quantityTakeoffManagerAction.addTakeoffEntry({ manualTakeoffEntries }));
+  }
+
+  deleteManualTakeoff(id: string) {
+    this.store.dispatch(quantityTakeoffManagerAction.deleteManualTakeoff({ id }));
+  }
+
+  elementResetCompleted() {
+    this.store.dispatch(quantityTakeoffManagerAction.elementResetCompleted());
   }
 
   ngOnDestroy() {

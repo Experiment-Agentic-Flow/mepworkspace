@@ -28,8 +28,6 @@ import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
 import { BehaviorSubject, Subject, of } from 'rxjs';
 import { map, takeUntil } from 'rxjs/operators';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { FeatureFlags } from '../../../../../estimate-flags';
 
 @Component({
   selector: 'mep-estimate-grid',
@@ -64,13 +62,11 @@ export class EstimateGridComponent implements OnChanges, OnDestroy {
   readonly hideCopyEstimateWithTakeoffButton$ = new BehaviorSubject(true);
   private readonly selectedRowsBehavior = new BehaviorSubject<Estimate[]>([]);
   readonly unsubscribe$ = new Subject<void>();
-  readonly isCopyButtonEnabled = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_CopyEstimateWithTakeoff);
 
   constructor(
     private dialogService: MepDialogService,
     private estimatesFacade: EstimatesFacade,
-    private translocoService: TranslocoService,
-    private featureFlagsApi: FeatureFlagsApi
+    private translocoService: TranslocoService
   ) {
     this.setToolbarItems();
   }
@@ -105,7 +101,7 @@ export class EstimateGridComponent implements OnChanges, OnDestroy {
       this.hideEditEstimateButton$.next(Boolean(changes.hideEditEstimateButton.currentValue));
     }
 
-    if (changes.hideCopyEstimateWithTakeoffButton && this.isCopyButtonEnabled()) {
+    if (changes.hideCopyEstimateWithTakeoffButton) {
       this.hideCopyEstimateWithTakeoffButton$.next(Boolean(changes.hideCopyEstimateWithTakeoffButton.currentValue));
     }
   }

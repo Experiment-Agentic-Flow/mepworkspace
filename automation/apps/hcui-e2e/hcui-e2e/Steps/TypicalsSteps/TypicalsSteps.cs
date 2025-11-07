@@ -559,7 +559,7 @@ namespace hcui_e2e.Steps.TypicalsSteps
     [Then("items added to typicals exist in estimate items grid")]
     public void ThenItemsAddedToTypicalsExistInEstimateItemsGrid()
     {
-      _auditTrailPage.ClickCustomItemsLink();
+      _auditTrailPage.ClickEstimateItemsLink();
       _estimateItemsHelper.VerifyEstimateItemInEstimateItemsGrid(_scenarioRegionIndustry, _lengthBasedCustomItem, 0);
       _estimateItemsHelper.VerifyEstimateItemInEstimateItemsGrid(_scenarioRegionIndustry, _countBasedCustomItem, 1);
       _projectHelper.DeleteAllProjects();
@@ -671,7 +671,7 @@ namespace hcui_e2e.Steps.TypicalsSteps
     public void WhenTheEstimatorEditsTypicalInSplitWindow()
     {
       _waitHelper.PowerNap("xlarge");
-      List<int> index1 = new List<int> {1, 2};
+      List<int> index1 = new List<int> {0, 1};
       _typicalsHelper.EditTypical(0, index1, typicalsDataList[31], "Area", wbsAreaTag);
     }
 
@@ -679,9 +679,9 @@ namespace hcui_e2e.Steps.TypicalsSteps
     [Then(@"edited typical details should be displayed in audit trail grid")]
     public void ThenEditedTypicalDetailsShouldBeDisplayedInAuditTrailGrid()
     {
-      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, typicalsDataList[31], 0, typicalGraphical: true);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, typicalsDataList[31], 2, typicalGraphical: true);
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, typicalsDataList[32], 1, typicalGraphical: true);
-      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, typicalsDataList[33], 2, typicalGraphical: true);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, typicalsDataList[33], 0, typicalGraphical: true);
       _graphicalTakeOffPage.MoveSplitGutterIconDown();
       _projectHelper.DeleteAllProjects();
     }
@@ -920,18 +920,19 @@ namespace hcui_e2e.Steps.TypicalsSteps
     [When("the estimator updates the count annotation in canvas in combined window")]
     public void WhenTheEstimatorUpdatesTheCountAnnotationInCanvasInCombinedWindow()
     {
-      _auditTrailPage.ClickAuditTrailLink();
+      _graphicalTakeOffPage.MoveSplitGutterIconDown();
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPointCoords1);
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(207, 200, "addToRun");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoords);
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(300, 150, "commit");
-      _waitHelper.PowerNap("large");
+      _spinner.WaitForWhiteBlueSpinnerToBeVisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
     }
 
     [Then("the typical values should be changed in the audit trail grid after updating count annotation in combined window")]
     public void ThenTheTypicalValuesShouldBeChangedInTheAuditTrailGridAfterUpdatingCountAnnotationInCombinedWindow()
     {
-      _auditTrailPage.ClickAuditTrailLink();
+      _graphicalTakeOffPage.MoveSplitGutterIcon();
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, typicalsDataList[43], 0, typicalGraphical: true);
       _waitHelper.PowerNap("large");
 
@@ -953,19 +954,20 @@ namespace hcui_e2e.Steps.TypicalsSteps
     [When("the estimator updates the length annotation in canvas in combined window")]
     public void WhenTheEstimatorUpdatesTheLengthAnnotationInCanvasInCombinedWindow()
     {
-      _auditTrailPage.ClickAuditTrailLink();
+      _graphicalTakeOffPage.MoveSplitGutterIconDown();
       _canvasAnnotationHelper.MoveMouseToXYCoordsDoubleLeftClick(200, 200);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPointCoords1);
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(207, 200, "addToRun");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoords);
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(300, 150, "commit");
-      _waitHelper.PowerNap("large");
+      _spinner.WaitForWhiteBlueSpinnerToBeVisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
     }
 
     [Then("the typical values should be changed in the audit trail grid after updating length annotation in combined window")]
     public void ThenTheTypicalValuesShouldBeChangedInTheAuditTrailGridAfterUpdatingLengthAnnotationInCombinedWindow()
     {
-      _auditTrailPage.ClickAuditTrailLink();
+      _graphicalTakeOffPage.MoveSplitGutterIcon();
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, typicalsDataList[44], 0, typicalGraphical: true);
       _waitHelper.PowerNap("large");
     }

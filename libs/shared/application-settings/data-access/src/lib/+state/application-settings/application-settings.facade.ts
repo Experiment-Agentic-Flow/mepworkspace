@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
+import { ApplicationSettings, CompanyDetails } from '@hcworkspace/shared/application-settings/model';
 import { Store } from '@ngrx/store';
 import * as ApplicationSettingsActions from './application-settings.actions';
 import { ApplicationSettingsPartialState } from './application-settings.reducer';
@@ -13,6 +13,8 @@ export class ApplicationSettingsFacade {
   regionSettings$ = this.store.select(applicationSettingsQuery.getRegionSettings);
   isApplicationSettingsPending$ = this.store.select(applicationSettingsQuery.getApplicationSettingsPending);
 
+  companyDetails = this.store.selectSignal(applicationSettingsQuery.getCompanyDetails);
+
   region$ = this.store.select(applicationSettingsQuery.getRegion);
   region = toSignal(this.region$);
 
@@ -24,6 +26,14 @@ export class ApplicationSettingsFacade {
 
   buildApplicationSettingsByRegion(applicationSettings: ApplicationSettings) {
     this.store.dispatch(ApplicationSettingsActions.buildApplicationSettings({ applicationSettings }));
+  }
+
+  saveCompanyDetails(companyDetails: CompanyDetails) {
+    this.store.dispatch(ApplicationSettingsActions.saveCompanyDetails({ companyDetails }));
+  }
+
+  loadCompanyDetails(customerId :string) {
+    this.store.dispatch(ApplicationSettingsActions.loadCompanyDetails({ customerId }));
   }
 
   constructor(private store: Store<ApplicationSettingsPartialState>) {}

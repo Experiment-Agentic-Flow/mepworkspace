@@ -2,6 +2,7 @@ import { computed, Injectable, signal, Signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import {
+  AnnotationEndpoint,
   AnnotationGroup,
   AnnotationGroupType,
   CountTakeoffAnnotation,
@@ -36,6 +37,8 @@ import {
   PendingCalibrationScale,
   RightCanvasPanelData,
   SelectionInfo,
+  SelectionRectangle,
+  SelectionRectangleStatus,
   SelectTakeoffsRequest,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
@@ -88,6 +91,7 @@ export class SharedGraphicalTakeoffFacade {
   openLayerSelector$ = this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.openLayerSelector));
   openStyleSelector$ = this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.openStyleSelector));
   calculateCanvasViewPort$ = this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.calculateCanvasViewPort));
+  cancelAllSelectionRectangles$ = this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.cancelAllSelectionRectangles));
 
   getPendingCalibration$ = this.store.pipe(select(SharedGraphicalTakeoffSelectors.getPendingCalibration));
   pendingCalibration = toSignal(this.getPendingCalibration$);
@@ -105,10 +109,21 @@ export class SharedGraphicalTakeoffFacade {
   pointText$ = this.store.select(SharedGraphicalTakeoffSelectors.getPointText);
   pointText = toSignal(this.pointText$);
 
-  selectionRectangle$ = this.store.select(SharedGraphicalTakeoffSelectors.getSelectionRectangle);
-  selectionRectangle = this.store.selectSignal(SharedGraphicalTakeoffSelectors.getSelectionRectangle);
+  selectionRectangles$ = this.store.select(SharedGraphicalTakeoffSelectors.getSelectionRectangles);
+  selectionRectangles = this.store.selectSignal(SharedGraphicalTakeoffSelectors.getSelectionRectangles);
+  selectionRectangleInProgress$ = this.store.select(SharedGraphicalTakeoffSelectors.getSelectionRectangleInProgress);
+  selectionRectangleInProgress = this.store.selectSignal(SharedGraphicalTakeoffSelectors.getSelectionRectangleInProgress);
 
   loadedAnnotations = toSignal(this.store.select(SharedGraphicalTakeoffSelectors.getLoadedAnnotations));
+
+  endPoints: Signal<AnnotationEndpoint[]> = computed(() => {
+    return this.loadedAnnotations()
+      .map((annotation) =>
+        'endPoint' in annotation && annotation.endPoint ? { annotationId: annotation.id, ...annotation.endPoint } : null
+      )
+      .filter((ep) => ep !== null)
+      .sort((a, b) => a.name.localeCompare(b.name));
+  });
 
   areAnnotationsHidden$ = this.store.select(SharedGraphicalTakeoffSelectors.getAreAnnotationsHidden);
   areAnnotationsHidden = toSignal(this.areAnnotationsHidden$);
@@ -187,18 +202,12 @@ export class SharedGraphicalTakeoffFacade {
 
   readonly canvasTooltip = signal<CanvasTooltipInfo>(null);
 
-  readonly canLinkToEstimating = computed(() =>
-    Boolean(
-      this.takeoffInProgress()?.isLinkToEstimatingStep && this.selectionInfo() && this.canGroupBeLinkedWithEstimating()
-    )
-  );
+  readonly canLinkToEstimating = computed(() => {
+    if (!this.takeoffInProgress()?.isLinkToEstimatingStep) {
+      return false;
+    }
 
-  readonly selectionInfo = signal<SelectionInfo>(undefined);
-
-  private readonly canGroupBeLinkedWithEstimating = computed(() => {
-    const selectedAnnotationGroup = this.annotationsApi
-      .annotationGroups()
-      .find((group) => group.id === this.selectionInfo()?.groupId);
+    const selectedAnnotationGroup = this.annotationsApi.selectedAnnotationGroups()[0];
 
     return this.annotationObjectInfo.canBeLinkedWithEstimating(
       selectedAnnotationGroup?.annotations[0],
@@ -206,8 +215,12 @@ export class SharedGraphicalTakeoffFacade {
     );
   });
 
+  readonly selectionInfo = signal<SelectionInfo>(undefined);
+
   readonly leftCanvasPanelContext = signal<LeftCanvasPanelContext>({ type: LeftCanvasPanelType.None });
   readonly rightCanvasPanelData = signal<RightCanvasPanelData>(undefined);
+
+  readonly showAddEndpointPopup = signal(false);
 
   toggleAddImageNoProjectPopup(showAddImageNoProjectPopup: boolean) {
     this.store.dispatch(SharedGraphicalTakeoffActions.toggleAddImageNoProjectPopup(showAddImageNoProjectPopup));
@@ -272,7 +285,14 @@ export class SharedGraphicalTakeoffFacade {
       this.annotationsApi.discardPendingAnnotationGroupsByMultiPageId(runInfo.multiPageId);
     }
     this.clearMultiPageRunInfo();
-    this.annotationsApi.resetCurrentAnnotationGroup();
+  }
+
+  commit() {
+    if (this.takeoffInProgress()?.isLinkToEstimatingStep) {
+      this.linkToEstimating();
+    } else {
+      this.endRun();
+    }
   }
 
   endRun() {
@@ -310,6 +330,7 @@ export class SharedGraphicalTakeoffFacade {
 
   resetActiveTool() {
     this.store.dispatch(SharedGraphicalTakeoffActions.resetCanvasTool());
+    this.annotationsApi.resetCurrentAnnotationGroup();
   }
 
   toggleLeftCanvasPanel(leftCanvasPanelContext: LeftCanvasPanelContext) {
@@ -415,16 +436,24 @@ export class SharedGraphicalTakeoffFacade {
     }
   }
 
-  saveSelectionRectangle(rectCoords, patternCoords) {
+  saveSelectionRectangle(selectionRectangle: SelectionRectangle) {
     this.store.dispatch(
       SharedGraphicalTakeoffActions.saveSelectionRectangle({
-        rectangleToSave: { rectCoords: rectCoords, patternCoords: patternCoords },
+        rectangleToSave: selectionRectangle,
       })
     );
   }
 
-  cancelSelectionRectangle() {
-    this.store.dispatch(SharedGraphicalTakeoffActions.cancelSelectionRectangle());
+  cancelSelectionRectangle(rectangleId: string) {
+    this.store.dispatch(SharedGraphicalTakeoffActions.cancelSelectionRectangle({rectangleId}));
+  }
+
+  cancelAllSelectionRectangles() {
+    this.store.dispatch(SharedGraphicalTakeoffActions.cancelAllSelectionRectangles());
+  }
+
+  updateSelectionRectangleStatus(status: SelectionRectangleStatus, rectangleId: string, text?: string) {
+    this.store.dispatch(SharedGraphicalTakeoffActions.updateSelectionRectangleStatus({status, rectangleId, text}));
   }
 
   changeCanvasMode(mode: MODES) {
@@ -553,14 +582,14 @@ export class SharedGraphicalTakeoffFacade {
 
   private waitDrawingLoadedForAnnotationsRequested = new Subject<void>();
 
-  async waitDrawingLoadedForAnnotations(annotations: UngroupedAnnotation[]) {
+  async waitDrawingLoadedForAnnotations(annotationGroups: AnnotationGroup[]) {
     this.waitDrawingLoadedForAnnotationsRequested.next();
-    if (annotations.length < 1) {
+    if (annotationGroups.length < 1) {
       // no particular drawing needed, the loaded one is ok
       return true;
     }
 
-    const drawingId = annotations[0].drawingId;
+    const drawingId = annotationGroups[0].drawingId;
 
     const loadedDrawingId = await firstValueFrom(
       race(
@@ -644,14 +673,16 @@ export class SharedGraphicalTakeoffFacade {
   }
 
   linkToEstimating() {
-    const selectedAnnotationGroup = this.annotationsApi
-      .selectedAnnotationGroups()
-      .find((group) => group.id === this.selectionInfo().groupId);
+    const selectedAnnotationGroup = this.annotationsApi.selectedAnnotationGroups()[0];
 
     const { takeoffId } = this.takeoffInProgress();
 
     this.annotationsApi.linkAnnotationGroup(selectedAnnotationGroup.id, takeoffId);
 
     this.setSelectionInfo(undefined);
+  }
+
+  setShowAddEndpointPopup(show: boolean) {
+    this.showAddEndpointPopup.set(show);
   }
 }

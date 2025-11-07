@@ -9,7 +9,6 @@ import {
   defaultQuitCreatingConfirmationDialog,
   defaultQuitEditingConfirmationDialog,
   MEPDialogOptions,
-  defaultDeleteMultipleItemsConfirmationDialog,
 } from '../components/custom-dialog/models/dialog-options';
 import { featureScopeName } from '../transloco.scope';
 import { MepDialogService } from './mep-dialog.service';
@@ -260,33 +259,6 @@ describe('MepDialogService', () => {
           isCloseButtonDisabled: defaultDiscardChangesConfirmationDialog.isCloseDisabled,
           useInnerHTML: defaultDiscardChangesConfirmationDialog.useInnerHTML,
           wrapperClass: defaultCancelWarningConfirmationDialog.wrapperClass,
-        },
-      });
-    });
-  });
-
-  describe('defaultDeleteMultipleItemsConfirmationDialog', () => {
-    it('should call open on the dialog service with specific defaults', () => {
-      const dialogSpy = jest.spyOn(dialogServiceStub, 'open');
-
-      mepDialogService.deleteMultipleItemsConfirmation();
-
-      const translationKey = `${featureScopeName}.`;
-      expect(dialogSpy).toHaveBeenCalledWith(CustomDialogComponent, {
-        closeButton: false,
-        enableClose: false,
-        width: defaultDeleteMultipleItemsConfirmationDialog.dialogWidth,
-        height: defaultDeleteMultipleItemsConfirmationDialog.dialogHeight,
-        minHeight: defaultDeleteMultipleItemsConfirmationDialog.dialogMinHeight,
-        data: {
-          title: translationKey + defaultDeleteMultipleItemsConfirmationDialog.title,
-          message: translationKey + defaultDeleteMultipleItemsConfirmationDialog.message,
-          icon: undefined,
-          primaryButtonText: translationKey + defaultDeleteMultipleItemsConfirmationDialog.primaryButtonText,
-          secondaryButtonText: translationKey + defaultDeleteMultipleItemsConfirmationDialog.secondaryButtonText,
-          isCloseButtonDisabled: defaultDeleteMultipleItemsConfirmationDialog.isCloseDisabled,
-          useInnerHTML: defaultDeleteMultipleItemsConfirmationDialog.useInnerHTML,
-          wrapperClass: defaultDeleteMultipleItemsConfirmationDialog.wrapperClass,
         },
       });
     });

@@ -4,7 +4,11 @@ import { SplitWindowDrawingFacade } from '@hcworkspace/hcui/takeoff/split-window
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { NotifyDetachedWindowService } from '@hcworkspace/shared/estimating/annotations/feature';
-import { AnnotationGroupType, DescriptionByTakeoffIds } from '@hcworkspace/shared/estimating/annotations/model';
+import {
+  AnnotationGroup,
+  AnnotationGroupType,
+  DescriptionByTakeoffIds,
+} from '@hcworkspace/shared/estimating/annotations/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
@@ -17,9 +21,6 @@ import { Observable } from 'rxjs';
 export class GraphicalTakeoffStateService extends StateService {
   isPrimaryDrawingDetached$: Observable<boolean>;
   alive = true;
-  currentAnnotation$ = this.annotationsFacade.currentAnnotation$;
-  selectedAnnotationGroup$ = this.annotationsFacade.selectedAnnotationGroup$;
-  currentAnnotationLinkedQty$ = this.annotationsFacade.currentAnnotationLinkedQty$;
   annotationGroups$ = this.annotationsFacade.annotationGroups$;
   selectedDrawing$: Observable<Drawing>;
   selectedEstimateId$: Observable<string>;
@@ -93,6 +94,7 @@ export class GraphicalTakeoffStateService extends StateService {
     itemDescription: string;
     annotationSourceName: string;
     drawingId: string;
+    annotationGroupToSave?: AnnotationGroup;
   }) {
     this.takeoffOrchestratorFacade.linkLineItemAnnotation(linkItem);
   }

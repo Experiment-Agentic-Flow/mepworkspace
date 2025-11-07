@@ -67,6 +67,7 @@ import {
   setCurrentDrawingsSelection,
   setDrawingHasAnnotations,
   setDrawingHasNoAnnotations,
+  setDrawingsAutoRenameCheckbox,
   setDrawingsListFilterText,
   setRenameDrawingContext,
   setScaleDetectionVerified,
@@ -1039,7 +1040,7 @@ describe('Drawings Reducer', () => {
     });
 
     describe('loadDrawings', () => {
-      it('should clear the selected scale id and drawings list', () => {
+      it('should not clear drawingsList when estimate is the same', () => {
         const drawings = [
           { id: 'drawing-1', order: 1, rotation: 0 },
           { id: 'drawing-2', order: 2, rotation: 0 },
@@ -1058,7 +1059,7 @@ describe('Drawings Reducer', () => {
         };
         const result = drawingsReducer(<any>state, loadDrawings({ estimateId: 'estimate-id' }));
 
-        expect(result.drawingsList).toEqual([]);
+        expect(result.drawingsList).toEqual(drawings);
         expect(result.selectedDrawingIds).toEqual([]);
         expect(result.totalDrawingsToConvert).toEqual(2);
         expect(result.convertingList).toEqual(convertingList);
@@ -1768,6 +1769,15 @@ describe('Drawings Reducer', () => {
 
       expect(result.drawingsList[1].scaleId).toBe('otherScaleId');
       expect(result.drawingsList[1].scale).toEqual({ id: 'otherScaleId', name: 'Other Scale' });
+    });
+  });
+
+  describe('setDrawingsAutoRenameCheckbox', () => {
+    it('should set the autoRenameDrawingsCheckbox value in state', () => {
+      const state: DrawingsState = <DrawingsState>{ isAutoRenameEnabled: false };
+      const result = drawingsReducer(state, setDrawingsAutoRenameCheckbox({ isAutoRenameEnabled: true }));
+
+      expect(result.isAutoRenameEnabled).toBe(true);
     });
   });
 

@@ -54,7 +54,7 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   userId: string;
   isMultipleDuplicateItemsPopUpVisible = false;
   isChangeWorkBreakdownsPopUpVisible = false;
-  isTypicalsEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_Typicals);
+  isTypicalsEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_Typicals);
   transactionId: string = Guid.create().toString();
   private coreTakeoffFacade = inject(CoreTakeoffFacade);
 
@@ -73,7 +73,6 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
     private hcuiEstimatesApi: HcuiEstimatesApi,
     private authenticateApi: AuthenticateApi
   ) {
-    
     this.coreTakeoffFacade.takeoffFinished$.pipe(takeUntilDestroyed()).subscribe(() => {
       this.isEditTakeoffPanelOpen = false;
     });
@@ -161,10 +160,9 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
     this.takeoffFacade.resetIsDuplicatedSuccessfully();
   }
 
- refreshAuditTrail() {
+  refreshAuditTrail() {
     this.auditTrailGrid.refreshGrid();
   }
- 
 
   reloadAuditTrail() {
     this.auditTrailGrid.reloadGrid();

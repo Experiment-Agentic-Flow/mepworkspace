@@ -25,9 +25,6 @@ import {
   clearSelectedAnnotations,
   commitPendingAnnotationGroups,
   commitPendingAnnotationGroupsSuccess,
-  deleteAnnotationGroupByEstimateLineItemId,
-  deleteAnnotationGroupByEstimateLineItemIdError,
-  deleteAnnotationGroupByEstimateLineItemIdSuccess,
   deleteAnnotationGroupById,
   deleteAnnotationGroupByIdError,
   deleteAnnotationGroupByIdSuccess,
@@ -173,7 +170,6 @@ export function annotationsReducer(
   action: AnnotationActionsUnion | AnnotationCommandsUnion | MeasurementEventsUnion
 ): AnnotationsState {
   switch (action.type) {
-    case AnnotationCommands.setCurrentAnnotationGroup.type:
     case setCurrentAnnotationGroup.type: {
       state = { ...state, currentAnnotation: action.group };
       break;
@@ -191,13 +187,22 @@ export function annotationsReducer(
         Object.values(baseFilters.workspaces).forEach((workspace) => {
           workspace.isVisible = false;
         });
+        Object.values(baseFilters.pathways).forEach((pathway) => {
+          pathway.isVisible = false;
+        });
 
         state = {
           ...state,
+          annotationGroupsBeingSaved: [],
           drawingId: action.drawingId,
           loaded: false,
           annotationGroups: [],
           baseFilters,
+        };
+      } else {
+        state = {
+          ...state,
+          annotationGroupsBeingSaved: [],
         };
       }
       break;
@@ -356,7 +361,6 @@ export function annotationsReducer(
       break;
     }
 
-    case deleteAnnotationGroupByEstimateLineItemId.type:
     case deleteAnnotationGroupsByItemIdsFromTypical.type:
     case deleteAnnotationGroupsByItemIds.type: {
       state = {
@@ -371,6 +375,7 @@ export function annotationsReducer(
       Object.values(baseFilters.users).forEach((x) => (x.isVisible = false));
       Object.values(baseFilters.layers).forEach((x) => (x.isVisible = false));
       Object.values(baseFilters.workspaces).forEach((x) => (x.isVisible = false));
+      Object.values(baseFilters.pathways).forEach((x) => (x.isVisible = false));
       action.annotationGroups.forEach((group) => {
         if (group.annotations.some((annotation) => annotation.hidden === true)) {
           return;
@@ -387,7 +392,7 @@ export function annotationsReducer(
         if (baseFilters.layers[layerId]) {
           baseFilters.layers[layerId].isVisible = true;
         } else {
-          baseFilters.layers[layerId] = { checked: true, isVisible: true };
+          baseFilters.layers[layerId] = { checked: true, isVisible: true, name: undefined };
         }
 
         const workspaceLabel = 'label' in group.annotations[0] ? group.annotations[0].label : undefined;
@@ -396,6 +401,15 @@ export function annotationsReducer(
             baseFilters.workspaces[workspaceLabel].isVisible = true;
           } else {
             baseFilters.workspaces[workspaceLabel] = { checked: true, isVisible: true };
+          }
+        }
+
+        const pathwayDescription = 'customDescription' in group ? group.customDescription : undefined;
+        if (pathwayDescription) {
+          if (baseFilters.pathways[pathwayDescription]) {
+            baseFilters.pathways[pathwayDescription].isVisible = true;
+          } else {
+            baseFilters.pathways[pathwayDescription] = { checked: true, isVisible: true };
           }
         }
       });
@@ -424,36 +438,12 @@ export function annotationsReducer(
       };
       break;
     }
-    case deleteAnnotationGroupByEstimateLineItemIdError.type:
     case deleteAnnotationGroupsByItemIdsFromTypicalError.type:
     case deleteAnnotationGroupsByItemIdsError.type: {
       state = {
         ...state,
         isAnnotationGroupError: true,
         isAnnotationGroupDeleted: false,
-      };
-      break;
-    }
-    case deleteAnnotationGroupByEstimateLineItemIdSuccess.type: {
-      let drawingId: string;
-
-      const listWithDeletedGroupRemoved = state.annotationGroups.filter((group) => {
-        if (group.estimateLineItemId === action.payload) {
-          drawingId = group.multiPageId
-            ? undefined // if multi-page, it saved groups on other drawings
-            : group.drawingId;
-          return false;
-        }
-        return true;
-      });
-
-      const annotationsDeleted = buildAnnotationsDeleted(drawingId, listWithDeletedGroupRemoved);
-
-      state = {
-        ...state,
-        annotationGroups: [...listWithDeletedGroupRemoved],
-        isAnnotationGroupDeleted: true,
-        annotationsDeleted,
       };
       break;
     }
@@ -769,8 +759,8 @@ export function annotationsReducer(
     case AnnotationCommands.syncLinkedAnnotationGroup.type: {
       const annotationGroups = [...state.annotationGroups];
       const linkedAnnotationGroup = annotationGroups.find(
-        (annotationGroup) => annotationGroup.id === action.measurementId
-                            || annotationGroup.multiPageId === action.measurementId
+        (annotationGroup) =>
+          annotationGroup.id === action.measurementId || annotationGroup.multiPageId === action.measurementId
       );
 
       const linkedAnnotationGroupClone = cloneDeep(linkedAnnotationGroup) as AnnotationGroup<TakeoffAnnotation>;
@@ -1001,8 +991,7 @@ function onSave(previousState: AnnotationsState, saveObjects: AnnotationGroupSav
       if (saveObject.crudOperation === CrudOperation.delete) {
         annotationGroups.splice(existingIndex, 1);
         deletedGroupIds.push(saveObject.annotationGroup.id);
-      } else {
-        // if save
+      } else if (saveObject.crudOperation === CrudOperation.save) {
         const replaced = annotationGroups[existingIndex];
         replacedAnnotationGroups.push(replaced);
         savedGroupIds.push(saveObject.annotationGroup.id);
@@ -1016,8 +1005,7 @@ function onSave(previousState: AnnotationsState, saveObjects: AnnotationGroupSav
     } else {
       if (saveObject.crudOperation === CrudOperation.delete) {
         deletedGroupIds.push(saveObject.annotationGroup.id);
-      } else {
-        // if save
+      } else if (saveObject.crudOperation === CrudOperation.save) {
         if (saveObject.annotationGroup.drawingId === previousState.drawingId) {
           // update first any multi-page groups associated with the current drawing and saved group
           updateMultiPageGroups(annotationGroups, saveObject.annotationGroup);
@@ -1092,7 +1080,7 @@ function updateMultiPagePendingAnnotations(
               ) &&
               pendingGroup.annotations.some(
                 (annotation) =>
-                  'multiDrawingLink' in annotation && annotation.multiDrawingLink.linkPointId === 'PENDING'
+                  'multiDrawingLink' in annotation && annotation.multiDrawingLink?.linkPointId === 'PENDING'
               )
           )
         );

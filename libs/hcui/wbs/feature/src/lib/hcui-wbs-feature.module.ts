@@ -13,7 +13,6 @@ import { WbsExtendedGroupingCellTemplateComponent } from './components/templates
 import { WbsExtendedCellTemplateComponent } from './components/templates/wbs-extended-cell-template/wbs-extended-cell-template.component';
 import { ManageExtendedGroupingCellTemplateComponent } from './components/templates/manage-extended-grouping-cell-template/manage-extended-grouping-cell-template.component';
 import { HcuiWbsUiModule } from '@hcworkspace/hcui/wbs/ui';
-import { WbsAuditTrailExtendedCellTemplateComponent } from './components/templates/wbs-audit-trail-extended-cell-template/wbs-audit-trail-extended-cell-template.component';
 import { ManageExtendedWbsCellTemplateComponent } from './components/templates/manage-extended-wbs-cell-template/manage-extended-wbs-cell-template.component';
 import { FormsModule } from '@angular/forms';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
@@ -29,12 +28,12 @@ import { canActivateWithValidSelectedCustomerRegionAndAcceptedTerms } from '@hcw
 import { CompanyWbsTagsResolver } from './services/company-wbs-tags.resolver';
 import { EstimateWbsComponent } from './containers/estimate-wbs/estimate-wbs.component';
 import { featureScopeFactory } from './transloco.scope';
+import { featureScopeFactory as sharedWbsScopeFactory } from '@hcworkspace/shared/estimating/wbs/feature';
 import { EstimateTagsComponent } from './containers/estimate-tags/estimate-tags.component';
 import { EstimateWbsBreadcrumbResolver } from './services/estimate-wbs-breadcrumb.resolver';
 import { canActivateEstimateWbs } from './services/estimate-wbs.guard';
 import { HcuiWbsDataAccessModule } from '@hcworkspace/hcui/wbs/data-access';
 import { WbsTagSelectComponent } from './components/wbs-tag-select/wbs-tag-select.component';
-import { WbsTagSelectCellTemplateComponent } from './components/templates/wbs-tag-select-cell-template/wbs-tag-select-cell-template.component';
 
 export const companyWbsRoutes: Route[] = [
   {
@@ -149,7 +148,6 @@ export const estimateWbsRoutes: Route[] = [
     SharedLegacyUiModule,
     SharedUserInterfaceMepChipsModule,
     WbsTagSelectComponent,
-    WbsTagSelectCellTemplateComponent
   ],
   declarations: [
     WbsExtendedSelectionComponent,
@@ -157,19 +155,24 @@ export const estimateWbsRoutes: Route[] = [
     WbsExtendedGroupingCellTemplateComponent,
     WbsExtendedCellTemplateComponent,
     ManageExtendedGroupingCellTemplateComponent,
-    WbsAuditTrailExtendedCellTemplateComponent,
-    ManageExtendedWbsCellTemplateComponent,
+    ManageExtendedWbsCellTemplateComponent
   ],
   exports: [
     WbsExtendedSelectionComponent,
     ManageExtendedWbsComponent,
     WbsExtendedCellTemplateComponent,
-    WbsAuditTrailExtendedCellTemplateComponent,
+    WbsTagSelectComponent,
   ],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
       useFactory: featureScopeFactory,
+      multi: true,
+    },
+    // Ensure shared WBS scope ('wbs') is also registered so resolvers can access its keys on first navigation
+    {
+      provide: TRANSLOCO_SCOPE,
+      useFactory: sharedWbsScopeFactory,
       multi: true,
     },
   ],

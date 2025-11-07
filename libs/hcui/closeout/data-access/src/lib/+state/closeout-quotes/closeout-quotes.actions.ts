@@ -6,6 +6,11 @@ export const quoteCreated = createAction(
   props<{ quote: CloseoutQuote }>()
 );
 
+export const quoteCreatedSent = createAction(
+  '[Closeout] Quote Created Sent',
+  props<{ quote: CloseoutQuote }>()
+);
+
 export const quoteCreatedSuccess = createAction(
   '[Closeout] Quote Created Success',
   props<{ quote: CloseoutQuote }>()
@@ -13,7 +18,7 @@ export const quoteCreatedSuccess = createAction(
 
 export const quoteCreatedFailure = createAction(
   '[Closeout] Quote Created Failure',
-  props<{ quote: CloseoutQuote }>()
+  props<{ quoteId: string; error: any }>()
 );
 
 export const loadQuotes = createAction(
@@ -128,6 +133,21 @@ export const updateQuoteTaxFailure = createAction(
 
 export const updateQuoteMarkupFailure = createAction(
   '[Closeout] Update Quote Markup Failure',
+  props<{ quoteId: string; error: any }>()
+);
+
+export const updateQuotesDetails = createAction(
+  '[Closeout] Update Quotes Details',
+  props<{ quoteId: string; description: string; supplier: string }>()
+);
+
+export const updateQuotesDetailsSuccess = createAction(
+  '[Closeout] Update Quotes Details Success',
+  props<{ quoteId: string; description: string; supplier: string }>()
+);
+
+export const updateQuotesDetailsFailure = createAction(
+  '[Closeout] Update Quotes Details Failure',
   props<{ quoteId: string; error: any }>()
 );
 

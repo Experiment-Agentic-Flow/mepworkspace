@@ -3,7 +3,7 @@
     "itemDescription": "Item Description",
     "itemType": "Item Type",
     "origin": "Origin",
-    "documentName": "Document Name",
+    "sourceFile": "Source File",
     "count": "Count"
   },
   "itemTypes": {
@@ -72,9 +72,10 @@
     "noDataClearFiltersText": "There are no items to display. Clear the filters."
   },
   "linkedAnnotation": "This value is linked to an annotation and can only be edited on the drawing.",
-  "restoreQuantities": "Restore model-based quantities",
+  "restoreQuantities": "Restore model-based value",
   "recalculateQuantities": "Undo manual override",
   "manualOverwrittenValue": "Value has been manually overwritten",
+  "linkToAnnotation": "Link to annotation",
   "views": {
     "defaultView": "Default",
     "viewUpdatedSuccessfully": "Changes have been saved to \"{{viewName}}\" view."
