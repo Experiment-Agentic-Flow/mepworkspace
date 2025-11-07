@@ -5,7 +5,7 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 import { Observable, of } from 'rxjs';
 import { signal } from '@angular/core';
 import { ElectableNumberWithOptions, NumberOptions, NumberWithOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
-import { defNumberOptions } from '../../../test';
+import { defNumberOptions } from '../../../test-setup';
 
 describe('CableDistanceUi', () => {
   let component: CableDistanceUi;

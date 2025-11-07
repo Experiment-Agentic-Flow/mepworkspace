@@ -8,7 +8,6 @@
   flex-direction: column;
   margin: 0 16px;
 
-  .theme-input,
   ng-select {
     margin-bottom: 8px;
   }
@@ -75,17 +74,34 @@
     }
   }
 
-  #annotation-auto-branching-container {
-    display: flex;
+  #annotation-endpoint-name-container {
+    .endpoint-name-box-container {
+      display: flex;
+      align-items: center;
+      gap: $spacing-02;
 
-    i.endpointIcon {
+      .endpoint-name-box {
+        margin-bottom: 0;
+      }
+
+      .endpoint-delete-icon {
+        cursor: pointer;
+      }
+    }
+  }
+
+  #annotation-set-as-endpoint-container {
+    display: flex;
+    cursor: pointer;
+
+    .endpointIcon {
       width: $spacing-04;
       height: $spacing-04;
       background-image: url('/assets/estimation/images/endpoint.svg');
       background-position: center center;
       background-repeat: no-repeat;
     }
-    .autoBranchLink {
+    .set-as-endpoint-link {
       font-family: 'Open Sans';
       font-style: normal;
       font-weight: $font-weight-semi-bold;
@@ -96,10 +112,6 @@
 
 form {
   min-width: 264px;
-}
-
-.item-required-mark {
-  color: $col_red;
 }
 
 .form-group {

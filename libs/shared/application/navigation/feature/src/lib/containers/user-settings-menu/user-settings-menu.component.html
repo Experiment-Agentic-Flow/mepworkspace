@@ -1,6 +1,5 @@
 <ng-container *transloco="let t; read: 'settingsMenu'">
   <div *ngIf="isAuthenticated$ | async" class="nav-settings">
-
     <ng-container *ngIf="navSettingsIconsVisible">
       <ng-container *ngFor="let icon of navSettingsIcons">
         <div class="user-settings-wrapper user-settings-icons-wrapper">
@@ -8,7 +7,31 @@
         </div>
       </ng-container>
     </ng-container>
-
+    @if (isTrimbleAssistantIconsVisible()) {
+      <ng-container>
+        <button
+          type="button"
+          id="trimbleAssistant"
+          class="trimble-assistant-icons"
+          [ngClass]="{ 'trimble-assistant-active': isTrimbleAssistantPopUpVisible }"
+          (click)="onClickTrimbleAssistant()"
+        ></button>
+        <dx-tooltip
+          target="#trimbleAssistant"
+          position="bottom"
+          showEvent="dxhoverstart"
+          hideEvent="dxhoverend"
+        >
+          <div *dxTemplate="let data of 'content'">
+            <p>{{ t('tooltip.trimbleAssistant') }}</p>
+          </div>
+        </dx-tooltip>
+        <mep-ai-assistant
+          [visible]="isTrimbleAssistantPopUpVisible"
+          (canDestroyPopup)="closeTrimbleAssistantPopUp()"
+        ></mep-ai-assistant>
+      </ng-container>
+    }
     <ng-container *ngIf="!navSettingsIconsVisible">
       <mep-gainsight-help-center *ngIf="!(isGainsightHidden$ | async)"></mep-gainsight-help-center>
     </ng-container>

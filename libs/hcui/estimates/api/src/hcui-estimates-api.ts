@@ -13,4 +13,6 @@ export abstract class HcuiEstimatesApi {
     selectedEstimatePhysicalDrawings$: Observable<PhysicalDrawing[]>;
     selectedEstimatePhysicalDrawings : Signal<PhysicalDrawing[]>;
     estimateWbsTreeList: Signal<WorkBreakdownTree[]>;
+
+    abstract getEstimateWbsTreeByName(treeName: string): WorkBreakdownTree;
 }

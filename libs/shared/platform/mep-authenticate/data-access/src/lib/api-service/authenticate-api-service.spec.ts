@@ -7,15 +7,18 @@ import { MepAuthenticateFacade } from '../+state/mep-authenticate.facade';
 import { mepAuthenticateQuery } from '../+state/mep-authenticate.selectors';
 import { SessionToken } from '../models/session-token.model';
 import { AuthenticateApiService } from './authenticate-api.service';
+import { of, Subject } from 'rxjs';
 
 describe('AuthenticateApiService', () => {
   let service: AuthenticateApiService;
   let store: Store;
   let mepAuthenticateFacade: MepAuthenticateFacade;
-
+  let tokenRefreshSubject: Subject<void>;
   beforeEach(() => {
+    tokenRefreshSubject = new Subject<void>();
     mepAuthenticateFacade = MockService(MepAuthenticateFacade, {
       userEmail: signal('user-email'),
+      tokenRefreshSuccess$: tokenRefreshSubject.asObservable(),
     });
 
     TestBed.configureTestingModule({
@@ -75,11 +78,11 @@ describe('AuthenticateApiService', () => {
     });
   });
 
-   describe('userName ', () => {
+  describe('userName ', () => {
     it('should provide the userName', () => {
       let expectedUserName = 'expectedUserName';
       const storeMock = TestBed.inject(MockStore);
-      
+
       storeMock.overrideSelector(mepAuthenticateQuery.getUserName, expectedUserName);
 
       const subject = TestBed.inject(AuthenticateApiService);
@@ -179,6 +182,21 @@ describe('AuthenticateApiService', () => {
       const subject = TestBed.inject(AuthenticateApiService);
 
       expect(subject.userEmail()).toEqual(expectedUserEmail);
+    });
+  });
+
+  describe('tokenRefreshSuccess$', () => {
+    it('should emit when token is refreshed', () => {
+      const subject = TestBed.inject(AuthenticateApiService);
+
+      let emitted = false;
+      subject.tokenRefreshSuccess$.subscribe(() => {
+        emitted = true;
+      });
+
+      tokenRefreshSubject.next();
+
+      expect(emitted).toBe(true);
     });
   });
 });

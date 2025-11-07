@@ -14,6 +14,7 @@ import { Observable } from 'rxjs';
 import { ContactsApi } from '@hcworkspace/shared-platform-mep-contacts-api';
 import { ContactsPanelComponent } from 'libs/shared/platform/mep-contacts/feature/src/lib/contacts-panel/contacts-panel.component';
 import { createSelectionOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { OperationToastService } from '@hcworkspace/hcui/closeout/feature';
 
 @Component({
   selector: 'mep-estimate-closeout-quotes',
@@ -44,7 +45,8 @@ export class EstimateCloseoutQuotesComponent implements OnInit, OnDestroy {
     private translocoService: TranslocoService,
     private translocoLocaleService: TranslocoLocaleService,
     private closeoutQuotesFacade: CloseoutQuotesFacade,
-    private contactsApi: ContactsApi
+    private contactsApi: ContactsApi,
+    private operationToastService: OperationToastService,
   ) {
     this.gridOptions = this.gridConfig.options;
     this.gridOptions.dataSource = new DataSource({
@@ -59,14 +61,36 @@ export class EstimateCloseoutQuotesComponent implements OnInit, OnDestroy {
 
     this.closeoutQuotesFacade.quoteCreatedSuccess$.pipe(
       takeUntilDestroyed())
-      .subscribe(() => {
+      .subscribe((quote) => {
         //get the count of items on the grid
         const count = (this.gridOptions?.dataSource as DataSource)?.items().length ?? 0;
         //Only refresh the grid if the its the first quote being added. This is to hide the noDataInfoGraphic
         if (count === 0) {
           (this.gridOptions?.dataSource as DataSource)?.reload();
         }
+        else { // Otherwise just push the new quote to the grid with any updates (calcs) from the server
+          (this.gridOptions.dataSource as DataSource).store().push([{
+          type: 'update',
+          key: quote.id,
+          data: quote
+        }]);
+        }
       });
+
+    this.operationToastService.toastOnOperationFailure({
+      created: {
+        stream$: this.closeoutQuotesFacade.quoteCreatedFailure$,
+        translationKey: 'quotesGrid.quoteSaveFailureToast',
+      },
+      deleted: {
+        stream$: this.closeoutQuotesFacade.quoteDeletedFailure$,
+        translationKey: 'quotesGrid.quoteSaveFailureToast',
+      },
+      updated: {
+        stream$: this.closeoutQuotesFacade.quoteUpdatedFailure$,
+        translationKey: 'quotesGrid.quoteSaveFailureToast',
+      },
+    });
   }
 
   ngOnInit() {
@@ -80,6 +104,7 @@ export class EstimateCloseoutQuotesComponent implements OnInit, OnDestroy {
   }
 
   private configureGridOptions() {
+    this.gridOptions.sorting = { mode: 'single' };
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.remoteOperations = false;
     this.gridOptions.editing.mode = 'cell';
@@ -245,6 +270,18 @@ export class EstimateCloseoutQuotesComponent implements OnInit, OnDestroy {
         } 
       }]);
     });
+
+    // On delete or update failure, clear selection and reload the grid
+    const clearSelectionAndReload = () => {
+      if (this.mepGrid && this.mepGrid.dxGrid && this.mepGrid.dxGrid.instance) {
+        this.mepGrid.dxGrid.instance.clearSelection();
+        (this.gridOptions.dataSource as DataSource).reload();
+      }
+      this.selectedQuoteId.set(null);
+    };
+
+    this.closeoutQuotesFacade.quoteDeletedFailure$.pipe(takeUntilDestroyed()).subscribe(clearSelectionAndReload);
+    this.closeoutQuotesFacade.quoteUpdatedFailure$.pipe(takeUntilDestroyed()).subscribe(clearSelectionAndReload);
   }
 
   private setupSummaryTotals() {

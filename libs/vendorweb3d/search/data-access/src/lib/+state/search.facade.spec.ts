@@ -115,6 +115,16 @@ describe('SearchFacade', () => {
     });
   });
 
+  describe('Product Suggestions', () => {
+    it('should dispatch loadProductSuggestions action with searchWords', () => {
+      const searchWords = 'test query';
+      searchFacade.loadProductSuggestions(searchWords);
+      expect(store.dispatch).toHaveBeenCalledWith(
+        SearchActions.loadProductSuggestions({ searchWords })
+      );
+    });
+  });
+
   describe('Grid and Filters', () => {
     it('should dispatch setFiltersState action', () => {
       searchFacade.setFiltersState(FILTER_INITIAL_STATE);

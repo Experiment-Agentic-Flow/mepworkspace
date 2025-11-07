@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { setTidAccessToken } from '../utils/access';
 import {
@@ -13,15 +13,32 @@ import {
 @Component({
   standalone: true,
   selector: 'lcs-login',
-  template: `<i>Logging in...</i>`,
+  template: `
+    @if (failed()) {
+      <i>Login failed. <a href="/login">Try again.</a></i>
+    } @else if (redirecting) {
+      <i>Login in progress | Getting credentials...</i>
+    } @else {
+      <i>Login in progress | Creating session...</i>
+    }
+  `,
 })
 export class LoginComponent {
+  readonly redirecting: boolean;
+  readonly failed = signal(false);
+
   constructor() {
     const { code } = inject(ActivatedRoute).snapshot.queryParams;
-    if (code) {
-      this.setAccessTokenFromCode_redirectToHomepage(code);
-    } else {
-      this.redirectToTidAuthorizeWithCode();
+    this.redirecting = !code;
+
+    try {
+      if (code) {
+        this.setAccessTokenFromCode_redirectToHomepage(code).catch((err) => this.fail(err));
+      } else {
+        this.redirectToTidAuthorizeWithCode();
+      }
+    } catch (err) {
+      this.fail(err);
     }
   }
 
@@ -42,5 +59,10 @@ export class LoginComponent {
     url.searchParams.set('client_id', studioTidClientId());
 
     window.location.href = url.toString();
+  }
+
+  private fail(err: any) {
+    this.failed.set(true);
+    console.error('Login error', err);
   }
 }

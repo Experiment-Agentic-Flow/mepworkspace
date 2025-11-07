@@ -1,4 +1,4 @@
-import { Component, computed, effect, OnDestroy, OnInit } from '@angular/core';
+import { Component, computed, OnDestroy, OnInit } from '@angular/core';
 import { AnnotationLayersApi } from '@hcworkspace/shared/estimating/annotation-layers/api';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationFilterState } from '@hcworkspace/shared/estimating/annotations/model';
@@ -25,7 +25,6 @@ export class AnnotationFiltersPanelComponent implements OnInit, OnDestroy {
       return anyFilterTakeoffIds && isEstimatingFilteringEnabled;
     })
   );
-  layerNames: Record<string, string> = {};
   userNames: Record<string, string> = {};
   readonly isTakeoffChecked = computed(() => {
     const baseFilters = this.annotationsFacade.baseFilters();
@@ -36,6 +35,25 @@ export class AnnotationFiltersPanelComponent implements OnInit, OnDestroy {
     return baseFilters.isLinkedChecked !== baseFilters.isUnlinkedChecked;
   });
   readonly unsubscribe = new Subject<void>();
+
+  readonly hasVisibleWorkspaces = computed(() => {
+    const baseFilters = this.annotationsFacade.baseFilters();
+    return Object.values(baseFilters.workspaces).some((w) => w.isVisible);
+  });
+
+  readonly hasVisiblePathways = computed(() => {
+    const baseFilters = this.annotationsFacade.baseFilters();
+    return Object.values(baseFilters.pathways).some((p) => p.isVisible);
+  });
+
+  keyValueLayerNamesComparator = (
+    a: { key: string; value: { checked: boolean; isVisible: boolean; name: string } },
+    b: { key: string; value: { checked: boolean; isVisible: boolean; name: string } }
+  ) => {
+    const nameA = this.baseFilters.layers[a.key].name;
+    const nameB = this.baseFilters.layers[b.key].name;
+    return nameA?.localeCompare(nameB);
+  };
 
   constructor(
     private annotationsFacade: AnnotationsFacade,
@@ -56,14 +74,13 @@ export class AnnotationFiltersPanelComponent implements OnInit, OnDestroy {
       .subscribe(([baseFilters, annotationGroups, layers]) => {
         this.baseFilters = cloneDeep(baseFilters);
 
-        this.layerNames = {};
         for (let [layerId, layer] of Object.entries(baseFilters.layers)) {
           if (!layer.isVisible) {
             continue;
           }
 
           const layerName = layers.find((layerNode) => layerNode.id === layerId)?.nodeName;
-          this.layerNames[layerId] = layerName;
+          this.baseFilters.layers[layerId].name = layerName || layerId;
         }
 
         this.userNames = {};

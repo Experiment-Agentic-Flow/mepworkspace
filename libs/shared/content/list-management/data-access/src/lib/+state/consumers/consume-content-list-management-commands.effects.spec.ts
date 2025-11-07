@@ -26,14 +26,34 @@ describe('ConsumeContentListManagementCommandsEffects', () => {
       actions$ = hot('a', { a: ContentListManagementCommands.checkListExists({
         categories: ['category1'],
         description: 'description1',
-        parentId: 'parentId1'
+        parentId: 'parentId1',
+        entityId: 'entityId1'
       })});
 
       const effects = TestBed.inject(ConsumeContentListManagementCommandsEffects);
 
       expect(effects.checkListExists$).toBeObservable(
         hot('a', {
-          a: ContentListActions.checkListExists({categories: ['category1'], description: 'description1', parentId: 'parentId1' }),
+          a: ContentListActions.checkListExists({categories: ['category1'], description: 'description1', parentId: 'parentId1', entityId: 'entityId1' }),
+        })
+      );
+    });
+  });
+
+  describe('listAdded$', () => {
+    it('should dispatch listAddedSuccess on addList', () => {
+      const contentList = {
+        id: 'listId',
+      };
+      actions$ = hot('a', { a: ContentListManagementCommands.listAdded({
+        list: <any>contentList,
+      })});
+
+      const effects = TestBed.inject(ConsumeContentListManagementCommandsEffects);
+
+      expect(effects.listAdded$).toBeObservable(
+        hot('a', {
+          a: ContentListActions.listAddedSuccess({list: <any>contentList }),
         })
       );
     });

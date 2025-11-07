@@ -18,10 +18,6 @@ export interface IEnvironment {
   readonly scalesURI: string;
   readonly regionLocales: LocalesRecord;
   readonly features: IEnvironmentFeatures;
-  readonly notificationsSettings: {
-    notificationsURI: string;
-    notificationsHubName: string;
-  };
   readonly organizerURI: string;
   readonly connectEcomURI: string;
   readonly logRocketKey: string;
@@ -53,6 +49,7 @@ interface IEnvironmentFeatures {
   useLicenseV4: LicenseV4Using;
   organizeDrawings: boolean;
   isProjectAddressVisible: boolean;
+  supportAssistant: boolean;
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it
@@ -73,7 +70,6 @@ export class IEnvironmentTest implements IEnvironment {
   productId = null;
   logoutUrl = null;
   featureFlagURI = null;
-  notificationsSettings = null;
   regionLocales = null;
   features = null;
   scalesURI = null;

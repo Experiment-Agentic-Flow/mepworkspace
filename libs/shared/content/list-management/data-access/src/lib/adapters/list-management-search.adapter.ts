@@ -24,7 +24,8 @@ export class ListManagementSearchAdapter implements ContentSearchAdapter {
     private listCategories: string[],
     private sourceFilters: string[],
     private searchFields: string[],
-    private orderBy?: string
+    private orderBy?: string,
+    private entityId?: string
   ) {}
 
   runSearchQuery(searchParams: SearchParams): Observable<SearchResults> {
@@ -48,13 +49,13 @@ export class ListManagementSearchAdapter implements ContentSearchAdapter {
 
   loadFilterCategories(): Observable<SearchFilterCategory[]> {
     return this.contentListManagementService
-      .loadLists(this.listCategories, null, this.orderBy)
+      .loadLists(this.listCategories, this.entityId, null, this.orderBy)
       .pipe(map((lists) => this.mapToSearchFilterCategories(lists)));
   }
 
   loadFilterSubCategories(filterKey: string, filterValue: any): Observable<SearchFilterCategory[]> {
     return this.contentListManagementService
-      .loadLists(this.listCategories, filterKey, this.orderBy)
+      .loadLists(this.listCategories, this.entityId, filterKey, this.orderBy)
       .pipe(map((lists) => this.mapToSearchFilterCategories(lists)));
   }
 

@@ -1,5 +1,5 @@
 import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
-import { NgModule, signal } from '@angular/core';
+import { computed, NgModule, signal } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import {
   EcuiGraphicalTakeoffFeatureModule,
@@ -175,6 +175,7 @@ import { TermsStateService } from './module-services/terms-state.service';
 import { ViewsDataAccessStateService } from './module-services/views-data-access-state.service';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
 import { COMPANY_SETUP_FEATURE_KEY, companySetupReducer, initialCompanySetupState } from './+state/company-setup/company-setup.reducer';
+import { provideGraphicalTakeoffSettingsConfig } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
 
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {};
@@ -286,6 +287,11 @@ const env = browserWindow['__environment'] || {};
       provide: SharedGraphicalTakeoffFeatureStateServiceInterface,
       useExisting: SharedEstimatingGraphicalTakeoffFeatureStateService,
     },
+    provideGraphicalTakeoffSettingsConfig(() => {
+      return {
+        feature_companyDetails: signal(environment.featureCompanyDetails)
+      };
+    }),
   ],
   imports: [
     AppEndpointModule,

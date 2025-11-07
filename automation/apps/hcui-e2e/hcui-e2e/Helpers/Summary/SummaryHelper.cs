@@ -111,14 +111,10 @@ namespace hcui_e2e.Helpers.Summary
 
     public void CommonStepsToVerifyTheItemDetailsInTheSummaryGrid(string contenttype, List<EstimateLineItemData> summaryGridDataList)
     {
-      if (_summaryPage.IsScrollBarDisplayed())
-      {
-        _summaryPage.MoveSummaryScrollbarToRight(xyCoords);
-      }
       switch (contenttype)
       {
         case "count based Custom Item":
-          VerifyMultipleRowsInTheSummaryGrid(summaryGridDataList);
+          VerifyMultipleRowsInTheSummaryGrid(summaryGridDataList, true);
           break;
 
         case "length based Custom Item":
@@ -126,39 +122,39 @@ namespace hcui_e2e.Helpers.Summary
           break;
 
         case "count based Trade Service Item":
-          VerifyMultipleRowsInTheSummaryGrid(summaryGridDataList);
+          VerifyMultipleRowsInTheSummaryGrid(summaryGridDataList, true);
           break;
 
         case "length based Trade Service Item":
-          VerifyMultipleRowsInTheSummaryGrid(summaryGridDataList);
+          VerifyMultipleRowsInTheSummaryGrid(summaryGridDataList, true);
           break;
 
         case "count based Item Library Item":
-          VerifyMultipleRowsInTheSummaryGrid(summaryGridDataList);
+          VerifyMultipleRowsInTheSummaryGrid(summaryGridDataList, true);
           break;
 
         case "length based Item Library Item":
-          VerifyMultipleRowsInTheSummaryGrid(summaryGridDataList);
+          VerifyMultipleRowsInTheSummaryGrid(summaryGridDataList, true);
           break;
 
         case "count based Favorites Item":
-          VerifyMultipleRowsInTheSummaryGrid(summaryGridDataList);
+          VerifyMultipleRowsInTheSummaryGrid(summaryGridDataList, true);
           break;
 
         case "length based Favorites Item":
-          VerifyMultipleRowsInTheSummaryGrid(summaryGridDataList);
+          VerifyMultipleRowsInTheSummaryGrid(summaryGridDataList, true);
           break;
 
         case "count only Assembly Item":
-          VerifyMultipleRowsInTheSummaryGrid(summaryGridDataList);
+          VerifyMultipleRowsInTheSummaryGrid(summaryGridDataList, true);
           break;
 
         case "length only Assembly Item":
-          VerifyMultipleRowsInTheSummaryGrid(summaryGridDataList);
+          VerifyMultipleRowsInTheSummaryGrid(summaryGridDataList, true);
           break;
 
         case "length and count Assembly Item":
-          VerifyMultipleRowsInTheSummaryGrid(summaryGridDataList);
+          VerifyMultipleRowsInTheSummaryGrid(summaryGridDataList, true);
           break;
       }
     }
@@ -232,15 +228,14 @@ namespace hcui_e2e.Helpers.Summary
       }
     }
 
-    public void VerifyMultipleRowsInTheSummaryGrid(List<EstimateLineItemData> summaryGridDataList)
+    public void VerifyMultipleRowsInTheSummaryGrid(List<EstimateLineItemData> summaryGridDataList, bool scrollRequired = false)
     {
       _waitHelper.PowerNap("large");
       _spinner.WaitForWhiteBlueSpinnerToBeVisible(Times.FIVE_SECONDS);
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-      _summaryPage.WaitForSummaryFooterDataToBeVisible();
       for (int index = 0; index < summaryGridDataList.Count; index++)
       {
-        _assertHelper.AssertHelper_SummaryGrid(summaryGridDataList[index], index);
+        _assertHelper.AssertHelper_SummaryGrid(summaryGridDataList[index], index, scrollRequired);
       }
       _projectHelper.DeleteAllProjects();
     }

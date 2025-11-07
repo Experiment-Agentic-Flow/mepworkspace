@@ -118,7 +118,7 @@ describe('MEPGridComponent', () => {
         MockComponent(ToolbarTemplatesComponent),
         MockComponent(MepInfographicComponent),
       ],
-      schemas: [ CUSTOM_ELEMENTS_SCHEMA ]
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
     TestBed.overrideProvider(MepGridRowEditingService, { useValue: rowEditingService });
     TestBed.overrideProvider(CustomCellTemplateLoaderService, { useValue: customCellTemplateLoaderService });
@@ -204,6 +204,7 @@ describe('MEPGridComponent', () => {
       Object.defineProperty(rowService, 'isRowDirty', {
         get: jest.fn().mockReturnValue(newRowHasChangesSignal),
       });
+      jest.spyOn(rowService, 'focusLastEditedCell');
       const { fixture, component } = initComponent();
 
       const emitSpy = jest.spyOn(component.gridApiReady, 'emit');
@@ -217,9 +218,7 @@ describe('MEPGridComponent', () => {
 
       api.focusLastEditedCell();
 
-      expect(component.dxGrid.instance.editCell).toHaveBeenCalledWith(0, 2);
-      expect(component.dxGrid.instance.getCellElement).toHaveBeenCalledWith(0, 2);
-      expect(component.dxGrid.instance.focus).toHaveBeenCalledWith(lastFocusedCell);
+      expect(rowService.focusLastEditedCell).toHaveBeenCalledWith(component.dxGrid);
     });
   });
 
@@ -439,7 +438,43 @@ describe('MEPGridComponent', () => {
         expect(eventSpy).toHaveBeenCalledWith(eventArgs);
       });
     });
+
+    it(`should NOT delegate editingStart to the row editing service if consumer cancelled`, () => {
+
+      const consumerCancellingEditingStart = (e) => { e.cancel = true };
+      const rowService = TestBed.inject(MepGridRowEditingService);
+      const eventSpy = jest.spyOn(rowService, 'onEditingStart' as any);
+      const { fixture, component } = initComponent();
+      component.gridOptions.onEditingStart = consumerCancellingEditingStart;
+      fixture.detectChanges();
+
+      // Act
+      const eventArgs = { cancel: false }
+      consumerCancellingEditingStart(eventArgs);
+      component.gridOptions.onEditingStart(eventArgs as any);
+
+      expect(eventSpy).not.toHaveBeenCalledWith(eventArgs);
+    });
+
+    it(`should delegate editingStart to the row editing service if consumer did NOT cancel`, () => {
+
+      const consumerNonCancellingEditingStart = (e) => { e.cancel = false };
+      const rowService = TestBed.inject(MepGridRowEditingService);
+      const eventSpy = jest.spyOn(rowService, 'onEditingStart' as any);
+      const { fixture, component } = initComponent();
+      component.gridOptions.onEditingStart = consumerNonCancellingEditingStart;
+      fixture.detectChanges();
+
+      // Act
+      const eventArgs = { cancel: false }
+      consumerNonCancellingEditingStart(eventArgs);
+      component.gridOptions.onEditingStart(eventArgs as any);
+
+      expect(eventSpy).toHaveBeenCalledWith(eventArgs);
+    });
   });
+
+  describe('', () => {});
 
   describe('Templates', () => {
     let fixture: ComponentFixture<MEPGridComponent>;
@@ -513,6 +548,7 @@ describe('MEPGridComponent', () => {
           totalCount() {
             return 10;
           },
+          updateDimensions: jest.fn(),
         },
       };
 
@@ -542,6 +578,7 @@ describe('MEPGridComponent', () => {
           totalCount() {
             return 10;
           },
+          updateDimensions: jest.fn(),
         },
       };
 
@@ -569,6 +606,7 @@ describe('MEPGridComponent', () => {
           totalCount() {
             return 10;
           },
+          updateDimensions: jest.fn(),
         },
       };
 
@@ -849,6 +887,7 @@ describe('MEPGridComponent', () => {
 
       const epEventWrongType = { parentType: '' } as EditorPreparingEvent;
       const epEvent = {
+        dataField: 'anyField',
         parentType: 'dataRow',
         editorElement: { style: {} },
         editorOptions: { disabled: false },
@@ -1036,6 +1075,7 @@ describe('MEPGridComponent', () => {
           element: { offsetHeight: 500 },
           component: {
             getTotalSummaryValue: jest.fn().mockReturnValue(10),
+            updateDimensions: jest.fn(),
           },
         };
         component.onGridContentReady(contentReadyEvent);
@@ -1767,13 +1807,33 @@ describe('MEPGridComponent', () => {
         );
       });
 
-      it('should be positioned in the left side of the toolbar', () => {
+      it('should be positioned in the left side of the toolbar by default', () => {
         fixture.detectChanges();
 
         const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
 
         const columnPickerItem = toolbarArgs.items.find((i) => i.id === columnPickerActionId);
         expect(columnPickerItem).toEqual(expect.objectContaining({ id: columnPickerActionId, location: 'before' }));
+      });
+
+      it('should be positioned in the left side of the toolbar when columnPickerLocation is "left"', () => {
+        component.gridOptions.toolbarOptions.columnPickerLocation = 'left';
+        fixture.detectChanges();
+
+        const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
+
+        const columnPickerItem = toolbarArgs.items.find((i) => i.id === columnPickerActionId);
+        expect(columnPickerItem).toEqual(expect.objectContaining({ id: columnPickerActionId, location: 'before' }));
+      });
+
+      it('should be positioned in the right side of the toolbar when columnPickerLocation is "right"', () => {
+        component.gridOptions.toolbarOptions.columnPickerLocation = 'right';
+        fixture.detectChanges();
+
+        const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
+
+        const columnPickerItem = toolbarArgs.items.find((i) => i.id === columnPickerActionId);
+        expect(columnPickerItem).toEqual(expect.objectContaining({ id: columnPickerActionId, location: 'after' }));
       });
 
       it('should display the column picker image', () => {
@@ -1847,6 +1907,7 @@ describe('MEPGridComponent', () => {
             totalCount() {
               return 10;
             },
+            updateDimensions: jest.fn(),
           },
         });
 
@@ -1877,6 +1938,7 @@ describe('MEPGridComponent', () => {
             totalCount() {
               return 10;
             },
+            updateDimensions: jest.fn(),
           },
         });
         component.dxGridElementRef.nativeElement = <any>{ offsetHeight: 200 };
@@ -2356,7 +2418,7 @@ describe('MEPGridComponent', () => {
         // Act
         component.onColumnPickerSelectionChanged({
           selection: [
-            { key: 'columnA', isSelected: false },
+            { key: 'columnA', isSelected: false, dataField: 'columnA' },
             { key: 'columnB', isSelected: false },
           ] as any,
         });
@@ -2762,7 +2824,8 @@ describe('MEPGridComponent', () => {
     it('should not be added as a toolbar item if it already exists', () => {
       fixture.detectChanges();
 
-      component.gridOptions.toolbarOptions.items = [{ id: selectedItemsCountId }];const transloco = TestBed.inject(TranslocoService);
+      component.gridOptions.toolbarOptions.items = [{ id: selectedItemsCountId }];
+      const transloco = TestBed.inject(TranslocoService);
       transloco.translate = jest
         .fn()
         .mockName('translate')
@@ -2816,8 +2879,8 @@ describe('MEPGridComponent', () => {
         instance: {
           clearSelection: jest.fn().mockImplementation(() => {
             component.onSelectionChanged({} as any);
-          })
-        }
+          }),
+        },
       } as any;
       jest.spyOn(component.dxGrid.instance, 'clearSelection');
       component.onClearGridSelection();

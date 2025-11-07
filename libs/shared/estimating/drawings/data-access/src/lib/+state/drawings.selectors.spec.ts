@@ -521,18 +521,6 @@ describe('Drawings Selectors', () => {
     expect(selId).toBe('DRAWING-EEE');
   });
 
-  describe('getAllDrawingScales()', () => {
-    it('should return the list of drawing scales', () => {
-      const newDrawing = createDrawings('foo', 'bar', 'baz');
-      storeState.drawings.drawingsList.push(newDrawing);
-      const results = drawingsQuery.getAllDrawingScales(storeState);
-
-      expect(results.length).toEqual(1);
-      expect(results[0].drawingName).toEqual('bar');
-      expect(results[0].scale).toEqual('baz');
-    });
-  });
-
   describe('getIsDigitalDrawing()', () => {
     it('should return true', () => {
       const selDrawing = storeState.drawings.drawingsList.find((d) => d.id === storeState.drawings.selectedId);
@@ -625,6 +613,16 @@ describe('Drawings Selectors', () => {
       const result = drawingsQuery.getRenameContext(storeState);
 
       expect(result).toEqual('auto');
+    });
+  });
+
+  describe('getIsAutoRenameEnabled', () => {
+    it('should return isAutoRenameEnabled status from state', () => {
+      storeState.drawings.isAutoRenameEnabled = true;
+
+      const result = drawingsQuery.getIsAutoRenameEnabled(storeState);
+
+      expect(result).toBe(true);
     });
   });
 

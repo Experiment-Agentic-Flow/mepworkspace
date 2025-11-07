@@ -118,25 +118,6 @@ describe('QuantityTakeoffService', () => {
     expect(request.request.method).toEqual('GET');
   });
 
-  it('should make a service call to restore takeoff quantity', () => {
-    const restoreRequest = {
-      id: '1',
-      fieldName: 'count',
-      updatedQtyValue: '3',
-    } as RestoreTakeoffQuantity;
-
-    const quantityTakeoffURI = TestBed.inject(QUANTITY_TAKEOFF_BASE_URI);
-
-    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-
-    const service: QuantityTakeoffService = TestBed.inject(QuantityTakeoffService);
-    service.restoreTakeoffQuantity(restoreRequest).subscribe();
-
-    const request = httpTestingController.expectOne(`${quantityTakeoffURI}/QuantityTakeoffItem/restoreQuantity`);
-    expect(request.request.method).toEqual('PUT');
-    expect(request.request.body).toEqual(restoreRequest);
-  });
-
   describe('publishTakeoffData', () => {
     it('should make a POST request to publishTakeoffData with correct body and params', () => {
       const connectFileItems = [
@@ -360,6 +341,64 @@ describe('QuantityTakeoffService', () => {
       // Verify error was handled
       expect(actualError).toBeDefined();
       expect(actualError.status).toBe(500);
+    });
+  });
+
+  describe('deleteManualTakeoffEntry', () => {
+    let httpTestingController: HttpTestingController;
+    let quantityTakeoffURI: string;
+
+    beforeEach(() => {
+      httpTestingController = TestBed.inject(HttpTestingController);
+      quantityTakeoffURI = TestBed.inject(QUANTITY_TAKEOFF_BASE_URI);
+    });
+
+    it('should delete manual takeoff entry and return boolean response', () => {
+      // Arrange
+      const manualTakeoffId = 'manual-takeoff-123';
+      const expectedResponse = true;
+
+      // Act
+      let actualResponse: boolean | undefined;
+      service.deleteManualTakeoffEntry(manualTakeoffId).subscribe((response) => {
+        actualResponse = response;
+      });
+
+      // Assert
+      const req = httpTestingController.expectOne(`${quantityTakeoffURI}/ManualTakeoff/${manualTakeoffId}`);
+      expect(req.request.method).toBe('DELETE');
+
+      // Complete the request with mock response
+      req.flush(expectedResponse);
+
+      // Verify the response
+      expect(actualResponse).toBe(expectedResponse);
+    });
+
+    it('should handle API errors properly', () => {
+      // Arrange
+      const manualTakeoffId = 'manual-takeoff-123';
+      const mockError = { status: 404, statusText: 'Not Found' };
+
+      // Act
+      let actualError: any;
+      service.deleteManualTakeoffEntry(manualTakeoffId).subscribe({
+        next: () => fail('Expected error but got success response'),
+        error: (error) => {
+          actualError = error;
+        },
+      });
+
+      // Assert
+      const req = httpTestingController.expectOne(`${quantityTakeoffURI}/ManualTakeoff/${manualTakeoffId}`);
+      expect(req.request.method).toBe('DELETE');
+
+      // Simulate error response
+      req.flush('Not found', mockError);
+
+      // Verify error was handled
+      expect(actualError).toBeDefined();
+      expect(actualError.status).toBe(404);
     });
   });
 

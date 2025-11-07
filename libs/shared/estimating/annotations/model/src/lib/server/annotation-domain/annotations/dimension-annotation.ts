@@ -18,6 +18,7 @@ export type DimensionLineAnnotation = CommonDimensionAnnotationProps &
 export type DimensionVertexAnnotation = CommonDimensionAnnotationProps &
   CommonConnectedAnnotationProps & {
     type: AnnotationType.amorphousVertex;
+    lineEnding: 'singleLine' | 'doubleLine' | 'circle' | 'arrow' | 'reverseArrow';
   };
 
 export type DimensionAnnotation = DimensionVertexAnnotation | DimensionLineAnnotation;

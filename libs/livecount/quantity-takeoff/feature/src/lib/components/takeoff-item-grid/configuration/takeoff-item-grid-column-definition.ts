@@ -7,7 +7,6 @@ import { CustomCellTemplateComponent } from '../templates/custom-cell-template/c
 import { stripInvisibleUnicodeCharacters } from '../../../constants/constants';
 import { ValidationCallbackData } from 'devextreme/common';
 import { CellValidationComponent } from '../templates/cell-validation/cell-validation.component';
-import { CellValidationEditTemplateComponent } from '../templates/cell-validation-edit-template/cell-validation-edit-template.component';
 
 @Injectable({ providedIn: 'root' })
 export class TakeoffItemGridColumnDefinition {
@@ -93,7 +92,7 @@ export class TakeoffItemGridColumnDefinition {
     dataType: 'string',
     filterOperations: ['contains'],
     calculateFilterExpression: this.documentNameFilterExpression.bind(this),
-    caption: this.translocoService.translate('quantityTakeoffFeature.columnHeaders.documentName'),
+    caption: this.translocoService.translate('quantityTakeoffFeature.columnHeaders.sourceFile'),
     allowFiltering: true,
     customCellTemplate: {
       templateName: 'customCellTemplate',
@@ -103,7 +102,7 @@ export class TakeoffItemGridColumnDefinition {
 
   count = createColumnOptions({
     width: 85,
-    alignment: 'left',
+    alignment: 'right',
     dataField: 'count' + '.value',
     dataType: 'number',
     name: 'count',
@@ -116,15 +115,13 @@ export class TakeoffItemGridColumnDefinition {
       templateName: 'cellValidationTemplate',
       component: CellValidationComponent,
     },
-    customEditCellTemplate: {
-      templateName: 'cellValidationEditTemplate',
-      component: CellValidationEditTemplateComponent,
-    },
   });
 
   getPropertiesColumnConfigurations(columnName: string, unitSuffix: string) {
+    const isQuantitativeProperty = !!unitSuffix;
     return createColumnOptions({
       width: 85,
+      alignment: isQuantitativeProperty ? 'right' : 'left',
       dataField: columnName + '.value',
       name: columnName,
       dataType: unitSuffix ? 'number' : 'string',
@@ -138,10 +135,6 @@ export class TakeoffItemGridColumnDefinition {
       customCellTemplate: {
         templateName: 'cellValidationTemplate',
         component: CellValidationComponent,
-      },
-      customEditCellTemplate: {
-        templateName: 'cellValidationEditTemplate',
-        component: CellValidationEditTemplateComponent,
       },
     });
   }

@@ -6,10 +6,10 @@
     [attr.data-test-field]="cell.column.dataField"
     [ngClass]="{
       'cell-value-manually-changed': isCellManuallyChanged(cell),
-      'read-only-cell': extensionMethods.lengthAndCountCellLookupData(cell)?.isReadOnly
+      'read-only-cell': loadCellLookupData(cell)?.isReadOnly,
     }"
   >
-    <ng-container *ngIf="extensionMethods.lengthAndCountCellLookupData(cell)?.isReadOnly; else unlinkedQuantity">
+    <ng-container *ngIf="loadCellLookupData(cell)?.isReadOnly; else unlinkedQuantity">
       <div disabled="true" class="row">
         <div
           #annotationIcon
@@ -35,7 +35,7 @@
         </div>
         <div class="cell-text">
           {{
-            extensionMethods.lengthAndCountCellLookupData(cell)?.cellText
+            loadCellLookupData(cell)?.cellText
               | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 }
           }}
         </div>
@@ -46,8 +46,7 @@
       <dx-number-box
         id="unlinedCellText"
         [value]="
-          extensionMethods.lengthAndCountCellLookupData(cell).cellText
-            | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 }
+          loadCellLookupData(cell)?.cellText | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 }
         "
         (onValueChanged)="onDataChange($event, cell)"
       >

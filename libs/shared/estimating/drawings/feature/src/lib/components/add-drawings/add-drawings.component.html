@@ -20,22 +20,32 @@
       {{ t('newDrawingList.addDrawingsTo') }} <b>{{ selectedEstimateName }}</b
       >{{ t('newDrawingList.canSelectMoreFiles') }}
     </div>
-    <mep-project-files-selector
-      [filesOrFolders]="drawingsFilesOrFolders$ | async"
-      [rootFolderId]="rootFolderId"
-      [fileName]="fileName"
-      [documentManagerRouteLink]="documentManagerRouteLink"
-      (selectionChanged)="onFileSelectionChanged($event)"
-    ></mep-project-files-selector>
+    <div class="file-selector-container">
+      <mep-project-files-selector
+        [filesOrFolders]="drawingsFilesOrFolders$ | async"
+        [rootFolderId]="rootFolderId"
+        [fileName]="fileName"
+        [documentManagerRouteLink]="documentManagerRouteLink"
+        (selectionChanged)="onFileSelectionChanged($event)"
+      ></mep-project-files-selector>
+
+      <div class="hide-added-container">
+        <mep-toggle-button
+          id="hideAddedFilesToggle"
+          class="toggle-button"
+          (valueChanged)="onToggleHideAddedDrawings({ value: $event.value })"
+          [labelValue]="t('newDrawingList.hideAddedDrawings')"
+          [value]="hideAddedDrawings$ | async"
+        >
+        </mep-toggle-button>
+      </div>
+    </div>
+
     <div id="add-drawings-buttons-container">
-      <mep-toggle-button
-        id="hideAddedFilesToggle"
-        class="toggle-button"
-        (valueChanged)="onToggleHideAddedDrawings($event, value)"
-        [labelValue]="t('newDrawingList.hideAddedDrawings')"
-        [value]="false"
-      >
-      </mep-toggle-button>
+      @if (isDrawingExtractionEnabled()) {
+        <mep-add-drawings-auto-rename-checkbox id="addDrawingsAutoRenameCheckbox" />
+      }
+
       <div class="add-drawings-modal-buttons">
         <span id="selected-drawings-counter">
           {{ (selectedFileIds$ | async).length }} {{ t('newDrawingList.drawingsSelected') }}
@@ -94,31 +104,37 @@
         </div>
       </dx-scroll-view>
     }
-    <div class="upload-drawings-modal-buttons">
-      <button
-        id="add-drawings-cancel"
-        class="theme-button-outline"
-        (click)="cancelAddDrawingsModal()"
-        *ngIf="!uploadMoreEnabled"
-      >
-        {{ t('newDrawingList.cancel') }}
-      </button>
-      <button
-        id="upload-more-drawings"
-        class="theme-button-outline"
-        (click)="addMoreDrawings()"
-        *ngIf="uploadMoreEnabled"
-      >
-        {{ t('newDrawingList.uploadMore') }}
-      </button>
-      <button
-        id="add-drawings-close"
-        class="theme-button-primary btn-primary"
-        (click)="cancelAddDrawingsModal()"
-        *ngIf="uploadMoreEnabled"
-      >
-        {{ t('newDrawingList.close') }}
-      </button>
+
+    <div class="upload-drawings-buttons-container">
+      @if (isDrawingExtractionEnabled()) {
+        <mep-add-drawings-auto-rename-checkbox id="uploadDrawingsAutoRenameCheckbox" />
+      }
+      <div class="upload-drawings-modal-buttons">
+        <button
+          id="add-drawings-cancel"
+          class="theme-button-outline"
+          (click)="cancelAddDrawingsModal()"
+          *ngIf="!uploadMoreEnabled"
+        >
+          {{ t('newDrawingList.cancel') }}
+        </button>
+        <button
+          id="upload-more-drawings"
+          class="theme-button-outline"
+          (click)="addMoreDrawings()"
+          *ngIf="uploadMoreEnabled"
+        >
+          {{ t('newDrawingList.uploadMore') }}
+        </button>
+        <button
+          id="add-drawings-close"
+          class="theme-button-primary btn-primary"
+          (click)="cancelAddDrawingsModal()"
+          *ngIf="uploadMoreEnabled"
+        >
+          {{ t('newDrawingList.close') }}
+        </button>
+      </div>
     </div>
   </ng-container>
 </div>

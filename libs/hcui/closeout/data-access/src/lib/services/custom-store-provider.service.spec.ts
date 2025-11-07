@@ -3,7 +3,6 @@ import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { CustomStoreProviderService } from './custom-store-provider.service';
-import { CloseoutFacade } from '../+state/closeout.facade';
 import { CloseoutQuote } from '../models';
 import { CloseoutQuotesFacade } from '../+state/closeout-quotes/closeout-quotes.facade';
 import { Guid } from 'guid-typescript';
@@ -17,6 +16,7 @@ describe('CustomStoreProviderService', () => {
       quoteLoadedFailure$: new Subject<any>(),
       quoteDeletedSuccess$: new Subject<any>(),
       quoteDeletedFailure$: new Subject<any>(),
+      quoteUpdatedFailure$: new Subject<any>(),
     });
 
     TestBed.configureTestingModule({
@@ -156,6 +156,58 @@ describe('CustomStoreProviderService', () => {
         expect(closeoutQuotesFacade.loadQuotes).toHaveBeenCalledWith('estimateId');
       });
 
+      it('should sort the quotes newest to oldest', fakeAsync(() => {
+        const returnVal = [
+          {
+            id: 'quote1',
+            estimateId: 'estimateId',
+            description: 'quote1',
+            supplier: null,
+            cost: null,
+            costAdjPercent: null,
+            costAdjAmount: null,
+            netCost: null,
+            tax: null,
+            overhead: null,
+            markup: null,
+            total: null,
+            createdDate: '2023-01-01T00:00:00'
+          },
+          {
+            id: 'quote2',
+            estimateId: 'estimateId',
+            description: 'quote2',
+            supplier: null,
+            cost: null,
+            costAdjPercent: null,
+            costAdjAmount: null,
+            netCost: null,
+            tax: null,
+            overhead: null,
+            markup: null,
+            total: null,
+            createdDate: '2024-01-01T00:00:00'
+          }
+        ];
+
+        const closeoutQuotesFacade = TestBed.inject(CloseoutQuotesFacade);
+        jest.spyOn(closeoutQuotesFacade, 'loadQuotes');
+        const quotesLoadedSubject = new Subject<any>();
+
+        closeoutQuotesFacade.quoteLoadedSuccess$ = quotesLoadedSubject.asObservable();
+
+        const customStoreProviderService = TestBed.inject(CustomStoreProviderService);
+        const store = customStoreProviderService.createCustomStore('estimateId');
+        const loadResult = store.load({});
+
+        tick();
+        quotesLoadedSubject.next(returnVal);
+        tick();
+
+        expect(closeoutQuotesFacade.loadQuotes).toHaveBeenCalledWith('estimateId');
+        expect(loadResult).resolves.toStrictEqual(returnVal);
+      }));
+
       it('should provide a success response when the quotes have been loaded', fakeAsync(() => {
         const loadedQuotes: CloseoutQuote[] = [{
           id: 'quoteId',
@@ -171,7 +223,7 @@ describe('CustomStoreProviderService', () => {
           markup: null,
           total: null
         }];
-        const response = { data: loadedQuotes, totalCount: 1 };
+        const response = loadedQuotes;
 
         const closeoutQuotesFacade = TestBed.inject(CloseoutQuotesFacade);
         jest.spyOn(closeoutQuotesFacade, 'loadQuotes');
@@ -199,7 +251,7 @@ describe('CustomStoreProviderService', () => {
 
       it('should provide a success response when there are no quotes', fakeAsync(() => {
         const loadedQuotes: CloseoutQuote[] = [];
-        const response = { data: loadedQuotes, totalCount: 0 };
+        const response = loadedQuotes;
 
         const closeoutQuotesFacade = TestBed.inject(CloseoutQuotesFacade);
         jest.spyOn(closeoutQuotesFacade, 'loadQuotes');
@@ -244,7 +296,7 @@ describe('CustomStoreProviderService', () => {
       it('should unsubscribe all streams', async () => {
         const closeoutQuotesFacade = TestBed.inject(CloseoutQuotesFacade);
 
-        const quotesLoadedSuccessSubject = new BehaviorSubject({} as any);
+        const quotesLoadedSuccessSubject = new BehaviorSubject([] as any);
         closeoutQuotesFacade.quoteLoadedSuccess$ = quotesLoadedSuccessSubject.asObservable();
 
         const quotesLoadedFailureSubject = new BehaviorSubject(null);
@@ -261,6 +313,25 @@ describe('CustomStoreProviderService', () => {
     });
 
     describe('Update', () => {
+      it('should provide a failure response when quoteUpdatedFailure$ emits for the same key', fakeAsync(() => {
+        const closeoutQuotesFacade = TestBed.inject(CloseoutQuotesFacade);
+        const quoteUpdatedFailureSubject = new Subject<any>();
+        closeoutQuotesFacade.quoteUpdatedFailure$ = quoteUpdatedFailureSubject.asObservable();
+
+        const subject = TestBed.inject(CustomStoreProviderService);
+        const customStore = subject.createCustomStore('estimateId');
+
+        // Act
+        const result = customStore.update('quoteId', { cost: 100 });
+        tick(100);
+
+        // Emit failure for the same key
+        quoteUpdatedFailureSubject.next({ quoteId: 'quoteId' });
+        tick();
+        
+        expect(result).resolves.toEqual({ id: 'quoteId', cost: 100 });
+      }));
+      
       describe('Cost', () => {  
         it('should update cost for the given quote if cost is provided and return promise with user updated values', () => {
           const closeoutQuotesFacade = TestBed.inject(CloseoutQuotesFacade);
@@ -411,6 +482,50 @@ describe('CustomStoreProviderService', () => {
           // Assert
           expect(closeoutQuotesFacade.updateQuoteOverhead).toHaveBeenCalledWith('estimateId', 'quoteId', 0);
           expect(result).resolves.toEqual({ id: 'quoteId', overhead: null });
+        });
+      });
+
+      describe('Details', () => {
+        it('should update description for the given quote if description is provided and return promise with user updated values', () => {
+          const closeoutQuotesFacade = TestBed.inject(CloseoutQuotesFacade);
+          jest.spyOn(closeoutQuotesFacade, 'updateQuotesDetails');
+
+          const subject = TestBed.inject(CustomStoreProviderService);
+          const customStore = subject.createCustomStore('estimateId');
+          subject.cachedItems = [<any>{
+            id: 'quoteId',
+            estimateId: 'estimateId',
+            description: 'old description',
+            supplier: 'old supplier'
+          }];
+
+          // Act
+          const result = customStore.update('quoteId', { description: 'new description' });
+
+          // Quotes loaded, promise should resolve
+          expect(closeoutQuotesFacade.updateQuotesDetails).toHaveBeenCalledWith('quoteId', 'new description', undefined);
+          expect(result).resolves.toEqual({ id: 'quoteId', description: 'new description' });
+        });
+
+        it('should update supplier for the given quote if supplier is provided and return promise with user updated values', () => {
+          const closeoutQuotesFacade = TestBed.inject(CloseoutQuotesFacade);
+          jest.spyOn(closeoutQuotesFacade, 'updateQuotesDetails');
+
+          const subject = TestBed.inject(CustomStoreProviderService);
+          const customStore = subject.createCustomStore('estimateId');
+          subject.cachedItems = [<any>{
+            id: 'quoteId',
+            estimateId: 'estimateId',
+            description: 'old description',
+            supplier: 'old supplier'
+          }];
+
+          // Act
+          const result = customStore.update('quoteId', { supplier: 'new supplier' });
+
+          // Quotes loaded, promise should resolve
+          expect(closeoutQuotesFacade.updateQuotesDetails).toHaveBeenCalledWith('quoteId', undefined, 'new supplier');
+          expect(result).resolves.toEqual({ id: 'quoteId', supplier: 'new supplier' });
         });
       });
 

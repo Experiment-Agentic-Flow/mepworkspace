@@ -1,11 +1,10 @@
 import { EstimateDataSource, EstimateDataSourceParts } from './EstimateDataSource';
 import { Estimate } from './Estimate'
 import { CostType } from './CostType';
-import { CostItem } from './CostItem';
+import { CostItem, CostItemBase } from './CostItem';
 import { EstimateItem } from './EstimateItem';
-import { WbsItem } from './WbsItem';
-import { RepositoryById } from "@hcworkspace/ecui/utils-common";
 import { WbsHierarchy } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import { CostCategory } from '@hcworkspace/ecui/shared/cost-library/data-access';
 
 describe('EstimateDataSource Coverage', () => {
     const eid = 'eid';
@@ -35,21 +34,62 @@ describe('EstimateDataSource Coverage', () => {
         EstimateDataSource.connectCostsDictionary(estimate, undefined, undefined, dict);
     })
 */
-    it('addEstimateItemsToEstimate', () => {
+    it('should add correct estimateItem with addEstimateItemsToEstimate', () => {
         let estimate = new Estimate(eid);
-        estimate.costTypes.add(new CostType(eid, '1', 'Labor', 'Labor'));
+        let costType = new CostType(estimate, '1', 'Labor', 'Labor');
+        costType.costCategory = CostCategory.Labor;
 
-        let estimateItem = new EstimateItem(eid, '1');
-        estimateItem.costItemsByCode['Labor'] = new CostItem(eid, '1');
-        // EI.recalcGrandTotalAndUnitCost has problem w/ it
-        //estimateItem.costItemsByCode['Material'] = undefined;
+        estimate.costTypes.add(costType);
+        let estimateItem = new EstimateItem(estimate, '1');
+        let costItemBase = new CostItemBase(estimate, '1');
+        costItemBase.conversion = 1;
+        costItemBase.rate = 2;
+        costItemBase.quantity = 3;
+        costItemBase.unitCost = 4;
+        costItemBase.costTypeId = costType.id;
+
+        estimateItem.costs = {};
+        estimateItem.costs[costType.code] = costItemBase;
 
         EstimateDataSource.addEstimateItemsToEstimate(estimate, [estimateItem, new EstimateItem(eid, undefined)]);
         expect(estimateItem.id).toBeDefined();
 
+        let costItem = estimateItem.costItemsByCode[costType.code];
+
+        expect(costItem.estimateItem).toBe(estimateItem);
+        Object.keys(CostItem.defaultRecord()).forEach((key) => {
+            if (costItemBase[key] != undefined && key !== "id") {
+                expect(costItem[key]).toBe(costItemBase[key]);
+            }
+        });
+
         estimateItem.costItemsByCode = undefined;
         EstimateDataSource.addEstimateItemsToEstimate(estimate, [estimateItem]);
-    })
+    });
+
+    it('should create correct costItem via copyAttachCostItem', () => {
+        let estimate = new Estimate(eid);
+        let costType = new CostType(estimate, '1', 'Labor', 'Labor');
+        costType.costCategory = CostCategory.Labor;
+
+        estimate.costTypes.add(costType);
+        let estimateItem = new EstimateItem(estimate, '1');
+        let costItemBase = new CostItemBase(estimate, '1');
+        costItemBase.conversion = 1;
+        costItemBase.rate = 2;
+        costItemBase.quantity = 3;
+        costItemBase.unitCost = 4;
+        costItemBase.costTypeId = costType.id;
+
+        let costItem = EstimateDataSource.copyAttachCostItem(estimate, estimateItem, costItemBase, costType.code);
+
+        expect(costItem.estimateItem).toBe(estimateItem);
+        Object.keys(CostItem.defaultRecord()).forEach((key) => {
+            if (costItemBase[key] != undefined && key !== "id") {
+                expect(costItem[key]).toBe(costItemBase[key]);
+            }
+        });
+    });
 
     it('it should connectWbsParts', () => {
         let estimate = new Estimate(eid);

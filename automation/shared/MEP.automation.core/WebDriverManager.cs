@@ -17,7 +17,26 @@ namespace MEP.automation.core
 
     public static readonly ConcurrentDictionary<string, IWebDriver> WebDriversCache = new ConcurrentDictionary<string, IWebDriver>();
 
-    public IWebDriver WebDriver { get; private set; }
+    /// IMPORTANT: Changed from 'private set' to 'set' to support LiveCount's multi-environment test infrastructure.
+    /// 
+    /// WHY THIS CHANGE WAS NECESSARY:
+    /// LiveCount requires both local sequential execution AND remote parallel execution via Sauce Labs.
+    /// To achieve this without duplicating code, specialized managers (LiveCountWebDriverManager and 
+    /// SauceLabsWebDriverManager) create browser instances and need to set the WebDriver property after
+    /// initialization. The private setter prevented this external assignment, forcing either:
+    /// 1. Code duplication (maintaining separate WebDriver logic in multiple places), or
+    /// 2. Complex reflection workarounds (fragile and hard to maintain)
+    /// 
+    /// WHY THIS IS SAFE:
+    /// This change does NOT impact other projects in the solution because:
+    /// 1. Other projects only READ the WebDriver property - they never write to it
+    /// 2. The WebDriver lifecycle (creation, assignment, disposal) is still controlled by manager classes,
+    ///    not by arbitrary external code
+    /// 3. The public setter only allows controlled assignment from trusted manager classes within the
+    ///    test framework, not from page objects or step definitions
+    /// 4. All existing functionality remains unchanged - the setter was always there, just with 
+    ///    different visibility
+    public IWebDriver WebDriver { get;  set; }
 
     private IWebDriver chromeDriver;
 

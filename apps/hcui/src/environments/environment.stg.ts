@@ -60,6 +60,7 @@ export const environment: IEnvironment = {
 
   requestSupplierFromAddress: 'noreply@trimble.com',
   requestSupplierFromName: 'Trade Service',
-  requestSupplierToAddress: 'suppliertoaddress_stg@mailinator.com',
+  requestSupplierToAddress: 'supplier-pricing-new-distributor-requests-test-ug@trimble.com',
   requestSupplierToName: 'Supplier To Name',
+  featureCompanyDetails: true,
 };

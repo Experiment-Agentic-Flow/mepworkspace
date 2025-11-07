@@ -2,12 +2,16 @@ import { Injectable } from '@angular/core';
 import {
   MEPColumnOptions,
   MEPGridOptions,
-  createEditingOptions,
   createGridOptions,
   createToolbarOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TakeoffItemGridColumnDefinition } from './takeoff-item-grid-column-definition';
-import { ItemType, OriginType, OriginTypeTranslated, PsetDefinition } from '@hcworkspace/livecount/quantity-takeoff/model';
+import {
+  ItemType,
+  OriginType,
+  OriginTypeTranslated,
+  PsetDefinition,
+} from '@hcworkspace/livecount/quantity-takeoff/model';
 import { StateService } from '../../../application-services/state.service';
 import { TranslocoService } from '@jsverse/transloco';
 import DataSource from 'devextreme/data/data_source';
@@ -16,15 +20,16 @@ import {
   loadTakeoffManager,
   QuantityTakeoffPartialState,
   getUnitForPropertyType,
+  QuantityTakeoffManagerFacade,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
-import { filter, firstValueFrom, Subject, takeUntil } from 'rxjs';
+import { distinctUntilChanged, filter, firstValueFrom, Subject, takeUntil } from 'rxjs';
 import { Store } from '@ngrx/store';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { invisibleUnicodeText } from '../../../constants/constants';
 import { TakeoffItemDataSourceConfig } from './takeoff-item-data-source-config';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { ModelsApi } from '@hcworkspace/livecount/models/api';
-import { ActivePropertiesInfo, Model3D } from '@hcworkspace/livecount/models/model';
+import { ActivePropertiesInfo, Model3D, PropertyType } from '@hcworkspace/livecount/models/model';
 
 @Injectable({ providedIn: 'root' })
 export class TakeoffItemGridConfig {
@@ -46,9 +51,11 @@ export class TakeoffItemGridConfig {
   );
   private modelsList: Model3D[] = [];
   private unsubscribe$ = new Subject<void>();
+  is3DViewerVisible: boolean = true;
 
   constructor(
     private takeoffItemGridColumnDefinition: TakeoffItemGridColumnDefinition,
+    private quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade,
     private stateService: StateService,
     private translocoService: TranslocoService,
     private quantityTakeoffService: QuantityTakeoffService,
@@ -88,6 +95,12 @@ export class TakeoffItemGridConfig {
     this.modelsApi.models$.pipe(takeUntil(this.unsubscribe$)).subscribe((models) => {
       this.modelsList = models || [];
     });
+
+    this.quantityTakeoffManagerFacade.show3DView$
+      .pipe(takeUntil(this.unsubscribe$), distinctUntilChanged())
+      .subscribe((show3DView) => {
+        this.is3DViewerVisible = show3DView;
+      });
   }
   /*
    * Initializes the grid configurations with basic columns and toolbar options
@@ -152,8 +165,7 @@ export class TakeoffItemGridConfig {
         if (!cell.value || typeof cell.value !== 'string') return '';
         return this.translocoService.translate(`quantityTakeoffFeature.itemTypes.${cell.value}`);
       case this.takeoffItemGridColumnDefinition.documentName.dataField:
-        const documentNames: { id: string; name: string }[] = this.stateService.getAllDocumentNames();
-        return documentNames.find((details) => details.id === cell.data.jobModelId)?.name;
+        return this.getDocumentName(cell);
       case this.takeoffItemGridColumnDefinition.origin.dataField:
         if (cell.value === OriginType.manual) {
           return this.translocoService.translate(`quantityTakeoffFeature.origin.manual`);
@@ -172,6 +184,38 @@ export class TakeoffItemGridConfig {
         }
         return cell.value;
     }
+  };
+
+  private getDocumentName = (cell) => {
+    const documentNames: { id: string; name: string }[] = this.stateService.getAllDocumentNames();
+
+    if(!!cell.data.jobModelId) {
+      const jobModelId = cell.data.jobModelId;
+      const jobModelDocument = documentNames.find((doc) => doc.id === jobModelId);
+    
+      return jobModelDocument.name;
+    }
+
+    const drawingIds = Object.keys(cell.data)
+      .filter((key) => !!cell.data[key]?.annotationId)
+      .map((key) => cell.data[key].drawingId)
+      .filter(drawingId => !!drawingId);
+
+    return [...new Set(drawingIds)]
+      .map((drawingId) => {
+        const document = documentNames.find((doc) => doc.id === drawingId);
+        return document?.name;
+      })
+      .filter((name) => !!name)
+      .join(', ');
+  };
+
+  getQuantityCellPropertyType = (cell) => {
+    if (this.is3DViewerVisible) return undefined;
+    // For the count column return Number so callers know it's a count-type quantity
+    if (cell.column.name === this.takeoffItemGridColumnDefinition.count.name) return PropertyType.Number;
+    const propertyInfo = this.findPropertyInfoByColumnName(cell.column.name);
+    return propertyInfo?.propertyType;
   };
 
   getPropertiesColumnConfiguration(columnName: string) {
@@ -193,7 +237,7 @@ export class TakeoffItemGridConfig {
   }
 
   private findPropertyInfoByColumnName(columnName: string): PsetDefinition {
-    if(!this.modelsList?.length) {
+    if (!this.modelsList?.length) {
       return undefined;
     }
 
@@ -209,9 +253,7 @@ export class TakeoffItemGridConfig {
     }
 
     if (targetModel?.activeProperties?.length) {
-      return targetModel.activeProperties.find(
-        (prop) => `${prop.propertyName},${prop.pSetName}` === basePropertyKey
-      );
+      return targetModel.activeProperties.find((prop) => `${prop.propertyName},${prop.pSetName}` === basePropertyKey);
     }
     return undefined;
   }
@@ -253,12 +295,10 @@ export class TakeoffItemGridConfig {
       ...active3DProperties,
     ];
   }
-  
-  updateActivePropertiesInModelsList( activeProperties: ActivePropertiesInfo[]) {
-   this.modelsList = this.modelsList.map((model) => {
-      const updatedActiveProperties = activeProperties.find(
-        (activeProperty) => activeProperty.jobModelId === model.id
-      );
+
+  updateActivePropertiesInModelsList(activeProperties: ActivePropertiesInfo[]) {
+    this.modelsList = this.modelsList.map((model) => {
+      const updatedActiveProperties = activeProperties.find((activeProperty) => activeProperty.jobModelId === model.id);
       if (updatedActiveProperties) {
         return {
           ...model,
@@ -269,7 +309,7 @@ export class TakeoffItemGridConfig {
     });
   }
 
-    ngOnDestroy() {
+  ngOnDestroy() {
     this.unsubscribe$.next();
   }
 }

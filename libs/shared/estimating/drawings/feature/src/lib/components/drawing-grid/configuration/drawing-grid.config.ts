@@ -13,6 +13,11 @@ export class DrawingGridConfig {
     this.options = createGridOptions({
       columns: this.getGridColumns(),
       toolbarOptions: createToolbarOptions(),
+      stateStoring: {
+        enabled: true,
+        storageKey: 'drawing-grid-user-state',
+        type: 'localStorage',
+      },
     });
   }
 
@@ -22,7 +27,6 @@ export class DrawingGridConfig {
 
   private getGridColumns() {
     const {
-      highlighter,
       selection,
       thumbnailPath,
       numberText,
@@ -34,11 +38,9 @@ export class DrawingGridConfig {
       scale,
       uploaded,
       showHidePreviousVersions,
-      blank1,
     } = this.columnDefinitions;
 
     return [
-      highlighter,
       selection,
       thumbnailPath,
       numberText,
@@ -50,7 +52,6 @@ export class DrawingGridConfig {
       scale,
       uploaded,
       showHidePreviousVersions,
-      blank1,
     ];
   }
 }

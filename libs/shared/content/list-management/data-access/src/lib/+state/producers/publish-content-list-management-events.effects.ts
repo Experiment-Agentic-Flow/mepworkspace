@@ -13,7 +13,7 @@ export class PublishContentListManagementEventsEffects {
       ofType(ContentListActions.checkListExistsComplete),
       map((action) => {
         return ContentListManagementEvents.checkListExistsComplete({
-          exists: action.exists, description: action.description, categories: action.categories, parentId: action.parentId
+          exists: action.exists, description: action.description, categories: action.categories, parentId: action.parentId, entityId: action.entityId
         });
       })
     ));

@@ -1,9 +1,9 @@
 import { Injectable } from '@angular/core';
 import { createColumnOptions, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@jsverse/transloco';
-import { CalculationBaseType } from '@hcworkspace/data-models/estimate-models';
 import { SourceCellTemplateComponent } from '../../templates/source-cell-template/source-cell-template.component';
 import { PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
+import { MeasureType } from '@hcworkspace/shared/estimating/content/assembly-library/model';
 
 @Injectable()
 export class TakeoffAuditTrailAssemblyDetailGridColumnDefinition {
@@ -82,7 +82,9 @@ export class TakeoffAuditTrailAssemblyDetailGridColumnDefinition {
     cellTemplate: 'precisionTwoCell',
     allowSorting: false,
     allowFiltering: false,
-    calculateDisplayValue: this.lengthCalculateDisplayValue.bind(this),
+    calculateDisplayValue: (lineItem) => {
+      return lineItem.measureType.toLowerCase() === MeasureType.Length.toLowerCase() ? lineItem.quantity : null;
+    }
   });
 
   count = createColumnOptions({
@@ -94,7 +96,9 @@ export class TakeoffAuditTrailAssemblyDetailGridColumnDefinition {
     cellTemplate: 'precisionTwoCell',
     allowSorting: false,
     allowFiltering: false,
-    calculateDisplayValue: this.countCalculateDisplayValue.bind(this),
+    calculateDisplayValue: (lineItem) => {
+      return lineItem.measureType.toLowerCase() === MeasureType.Count.toLowerCase() ? lineItem.quantity : null;
+    }
   });
 
   source = createColumnOptions({
@@ -122,22 +126,4 @@ export class TakeoffAuditTrailAssemblyDetailGridColumnDefinition {
       return lineItem.priceOrigin === PriceOrigin.Quoted;
     },
   });
-
-  countCalculateDisplayValue(lineItem) {
-    const calculationBase = lineItem.assemblyProperties.calculationBase;
-    if (calculationBase === CalculationBaseType.Count) {
-      return lineItem.quantity;
-    } else {
-      return null;
-    }
-  }
-
-  lengthCalculateDisplayValue(lineItem) {
-    const calculationBase = lineItem.assemblyProperties.calculationBase;
-    if (calculationBase === CalculationBaseType.Length) {
-      return lineItem.quantity;
-    } else {
-      return null;
-    }
-  }
 }

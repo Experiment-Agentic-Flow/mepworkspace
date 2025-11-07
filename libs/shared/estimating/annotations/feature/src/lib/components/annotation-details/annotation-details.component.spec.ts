@@ -7,6 +7,7 @@ import {
   AnnotationGroupType,
   AnnotationType,
   LengthTakeoffAnnotation,
+  ManualCountTakeoffAnnotation,
   NoteAnnotation,
   PolygonWorkspaceAnnotation,
   RectangularWorkspaceAnnotation,
@@ -18,7 +19,10 @@ import { AnnotationObjectInfo, AnnotationUpdateHelper } from '@hcworkspace/share
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import {
+  SharedGraphicalTakeoffApi,
+  SharedGraphicalTakeoffFeatures,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { provideTranslocoLocale, TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { NgSelectModule } from '@ng-select/ng-select';
@@ -37,10 +41,12 @@ describe('AnnotationDetailsComponent', () => {
   let scalesService: ScalesService;
   let stateService: StateService;
   let sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures;
+  let sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi;
 
   beforeEach(async () => {
     annotationsFacade = MockService(AnnotationsFacade, {
       annotationCount: signal(undefined),
+      selectedCountAnnotations: signal(null),
       selectedAnnotationGroups: signal([]),
       selectedAnnotationIds: signal([]),
       selectedAnnotationSegmentDetails: signal(undefined),
@@ -52,7 +58,9 @@ describe('AnnotationDetailsComponent', () => {
       }),
     });
 
-    annotationObjectInfo = MockService(AnnotationObjectInfo);
+    annotationObjectInfo = MockService(AnnotationObjectInfo, {
+      supportSetEndpoint: jest.fn().mockReturnValue(false),
+    });
 
     drawingsApi = MockService(DrawingsApi, {
       selectedDrawing: signal(undefined),
@@ -66,6 +74,10 @@ describe('AnnotationDetailsComponent', () => {
       selectedDrawing$: EMPTY,
       isCurrentDrawingScaleIsometric$: EMPTY,
       featureShowSourceName$: EMPTY,
+    });
+
+    sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
+      setShowAddEndpointPopup: jest.fn().mockName('setShowAddEndpointPopup').mockImplementation(),
     });
 
     sharedGraphicalTakeoffFeatures = MockService(SharedGraphicalTakeoffFeatures, {
@@ -94,6 +106,7 @@ describe('AnnotationDetailsComponent', () => {
         { provide: DrawingsApi, useValue: drawingsApi },
         { provide: ScalesService, useValue: scalesService },
         { provide: StateService, useValue: stateService },
+        { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
         { provide: SharedGraphicalTakeoffFeatures, useValue: sharedGraphicalTakeoffFeatures },
         provideTranslocoLocale(),
       ],
@@ -136,14 +149,108 @@ describe('AnnotationDetailsComponent', () => {
     describe('autoBranching feature', () => {
       it('should have autoBranching disabled by default', () => {
         createComponent();
-        expect(component.enableAutoBranching).toBe(false);
+        expect(component.canEnableAutoBranching()).toBe(false);
       });
 
-      it('should have autoBranching enabled when FF is enabled', () => {
+      it('should have autoBranching enabled when FF is enabled and annotation group type is manualCountTakeoff', () => {
+        jest.spyOn(annotationObjectInfo, 'supportSetEndpoint').mockImplementation(signal(true));
         jest.spyOn(sharedGraphicalTakeoffFeatures, 'autoBranching').mockImplementation(signal(true));
+        jest.spyOn(annotationsFacade, 'selectedAnnotationGroups').mockImplementation(
+          signal([
+            {
+              annotations: [{ id: 'id1', groupType: AnnotationGroupType.manualCountTakeoff }],
+            } as AnnotationGroup,
+          ])
+        );
+        jest.spyOn(annotationsFacade, 'selectedAnnotationIds').mockImplementation(signal(['id1']));
 
         createComponent();
-        expect(component.enableAutoBranching).toBe(true);
+        expect(component.canEnableAutoBranching()).toBe(true);
+      });
+
+      it('should have autoBranching enabled when FF is enabled and annotation group type is autoCountTakeoff', () => {
+        jest.spyOn(annotationObjectInfo, 'supportSetEndpoint').mockImplementation(signal(true));
+        jest.spyOn(sharedGraphicalTakeoffFeatures, 'autoBranching').mockImplementation(signal(true));
+        jest.spyOn(annotationsFacade, 'selectedAnnotationGroups').mockImplementation(
+          signal([
+            {
+              annotations: [{ id: 'id1', groupType: AnnotationGroupType.autoCountTakeoff }],
+            } as AnnotationGroup,
+          ])
+        );
+        jest.spyOn(annotationsFacade, 'selectedAnnotationIds').mockImplementation(signal(['id1']));
+
+        createComponent();
+        expect(component.canEnableAutoBranching()).toBe(true);
+      });
+
+      it('should have autoBranching disabled when FF is disabled and annotation group type is manualCountTakeoff', () => {
+        jest.spyOn(annotationObjectInfo, 'supportSetEndpoint').mockImplementation(signal(true));
+        jest.spyOn(sharedGraphicalTakeoffFeatures, 'autoBranching').mockImplementation(signal(false));
+        jest.spyOn(annotationsFacade, 'selectedAnnotationGroups').mockImplementation(
+          signal([
+            {
+              annotations: [{ id: 'id1', groupType: AnnotationGroupType.manualCountTakeoff }],
+            } as AnnotationGroup,
+          ])
+        );
+        jest.spyOn(annotationsFacade, 'selectedAnnotationIds').mockImplementation(signal(['id1']));
+
+        createComponent();
+        expect(component.canEnableAutoBranching()).toBe(false);
+      });
+
+      it('should have autoBranching disabled when FF is enabled and annotation group type is not manualCountTakeoff or autoCountTakeoff', () => {
+        jest.spyOn(annotationObjectInfo, 'supportSetEndpoint').mockImplementation(signal(false));
+        jest.spyOn(sharedGraphicalTakeoffFeatures, 'autoBranching').mockImplementation(signal(true));
+        jest.spyOn(annotationsFacade, 'selectedAnnotationGroups').mockImplementation(
+          signal([
+            {
+              annotations: [{ id: 'id1', groupType: AnnotationGroupType.rectangularWorkspace }],
+            } as AnnotationGroup,
+          ])
+        );
+        jest.spyOn(annotationsFacade, 'selectedAnnotationIds').mockImplementation(signal(['id1']));
+
+        createComponent();
+        expect(component.canEnableAutoBranching()).toBe(false);
+      });
+
+      it('should be disabled when multiple annotation groups are selected', () => {
+        jest.spyOn(annotationObjectInfo, 'supportSetEndpoint').mockImplementation(signal(true));
+        jest.spyOn(sharedGraphicalTakeoffFeatures, 'autoBranching').mockImplementation(signal(true));
+        jest.spyOn(annotationsFacade, 'selectedAnnotationGroups').mockImplementation(
+          signal([
+            {
+              annotations: [{ id: 'id1', groupType: AnnotationGroupType.manualCountTakeoff }],
+            } as AnnotationGroup,
+            {
+              annotations: [{ id: 'id2', groupType: AnnotationGroupType.autoCountTakeoff }],
+            } as AnnotationGroup,
+          ])
+        );
+        jest.spyOn(annotationsFacade, 'selectedAnnotationIds').mockImplementation(signal(['id1', 'id2']));
+
+        createComponent();
+        expect(component.canEnableAutoBranching()).toBe(false);
+      });
+
+      it('should be disabled when multiple annotations are selected', () => {
+        jest.spyOn(annotationObjectInfo, 'supportSetEndpoint').mockImplementation(signal(true));
+        jest.spyOn(sharedGraphicalTakeoffFeatures, 'autoBranching').mockImplementation(signal(true));
+        jest.spyOn(annotationsFacade, 'selectedAnnotationGroups').mockImplementation(
+          signal([
+            {
+              annotations: [
+                { id: 'id1', groupType: AnnotationGroupType.manualCountTakeoff },
+                { id: 'id2', groupType: AnnotationGroupType.manualCountTakeoff },
+              ],
+            } as AnnotationGroup,
+          ])
+        );
+        jest.spyOn(annotationsFacade, 'selectedAnnotationIds').mockImplementation(signal(['id1', 'id2']));
+        createComponent();
+        expect(component.canEnableAutoBranching()).toBe(false);
       });
     });
 
@@ -260,6 +367,46 @@ describe('AnnotationDetailsComponent', () => {
         expect(component.annotationLengthUom()).toBeUndefined();
       });
     });
+
+    describe('endPointName', () => {
+      it('should return the endpoint name when the endPoint property is set and is selected an annotation', () => {
+        jest.spyOn(annotationsFacade, 'selectedAnnotationGroups').mockImplementation(
+          signal([
+            {
+              annotations: [
+                { id: 'id1', groupType: AnnotationGroupType.manualCountTakeoff, endPoint: { name: 'Endpoint name' } },
+              ],
+            } as AnnotationGroup,
+          ])
+        );
+
+        jest.spyOn(annotationsFacade, 'selectedAnnotationIds').mockImplementation(signal(['id1']));
+
+        createComponent();
+
+        expect(component.endPointName()).toEqual('Endpoint name');
+      });
+
+      it('should return null string when the endPoint property is not set', () => {
+        jest.spyOn(annotationsFacade, 'selectedAnnotationGroups').mockImplementation(
+          signal([
+            {
+              annotations: [{ id: 'id1', groupType: AnnotationGroupType.lengthTakeoff }],
+            } as AnnotationGroup,
+          ])
+        );
+        jest.spyOn(annotationsFacade, 'selectedAnnotationIds').mockImplementation(signal(['id1']));
+        createComponent();
+        expect(component.endPointName()).toEqual(null);
+      });
+
+      it('should return null string when there is no selected annotation', () => {
+        jest.spyOn(annotationsFacade, 'selectedAnnotationGroups').mockImplementation(signal([]));
+        jest.spyOn(annotationsFacade, 'selectedAnnotationIds').mockImplementation(signal([]));
+        createComponent();
+        expect(component.endPointName()).toEqual(null);
+      });
+    });
   });
 
   it('should include all state scales + calibrated scale when the drawing scale is ISO', (done) => {
@@ -301,7 +448,7 @@ describe('AnnotationDetailsComponent', () => {
     const workspace = mockAnnotations[0] as WorkspaceAnnotation;
     const detailScale = workspace.detailScale;
     expect(component.workspaceForm.get('detailScale').value).toEqual(detailScale.name);
-    expect(component.label.value).toBe(workspace.label);
+    expect(component.workspaceForm.controls.label.value).toBe(workspace.label);
   });
 
   it('selectedAnnotationGroup$ should set undefined to detail scale and label value if annotations values are undefined', () => {
@@ -320,7 +467,7 @@ describe('AnnotationDetailsComponent', () => {
     createComponent();
 
     expect(component.workspaceForm.get('detailScale').value).toEqual(undefined);
-    expect(component.label.value).toEqual(undefined);
+    expect(component.workspaceForm.controls.label.value).toEqual(undefined);
   });
 
   it('selectedAnnotationGroup$ should not set detail scale and label if annotationGroupDetails is null', () => {
@@ -526,7 +673,7 @@ describe('AnnotationDetailsComponent', () => {
       jest.spyOn(annotationsFacade, 'selectedAnnotationGroups').mockImplementation(signal([group]));
 
       createComponent();
-      component.label.setValue('                   new label');
+      component.workspaceForm.controls.label.setValue('                   new label');
       component.onWorkspaceLabelChanged();
 
       expect(annotationsFacade.scheduleAnnotationGroupUpdate).toHaveBeenCalledWith(
@@ -555,7 +702,7 @@ describe('AnnotationDetailsComponent', () => {
       jest.spyOn(annotationsFacade, 'selectedAnnotationGroups').mockImplementation(signal([group]));
 
       createComponent();
-      component.label.setValue('                   new label');
+      component.workspaceForm.controls.label.setValue('                   new label');
       component.onWorkspaceLabelChanged();
 
       expect(annotationsFacade.scheduleAnnotationGroupUpdate).toHaveBeenCalledWith(
@@ -573,7 +720,7 @@ describe('AnnotationDetailsComponent', () => {
     it('should not call selectedAnnotationWorkspaceLabelChanged on facade if label is invalid', () => {
       createComponent();
 
-      component.label.setValue('');
+      component.workspaceForm.controls.label.setValue('');
       component.onWorkspaceLabelChanged();
 
       expect(annotationsFacade.scheduleAnnotationGroupUpdate).not.toHaveBeenCalled();
@@ -790,6 +937,40 @@ describe('AnnotationDetailsComponent', () => {
     });
   });
 
+  describe('canApplyPathwayDescription', () => {
+    it(`should return true if group type is ${AnnotationGroupType.pathway}`, () => {
+      jest.spyOn(annotationsFacade, 'selectedAnnotationGroups').mockImplementation(
+        signal([
+          {
+            id: 'gid',
+            annotations: [{ id: 'aid', groupType: AnnotationGroupType.pathway }],
+          },
+        ] as AnnotationGroup[])
+      );
+      jest.spyOn(annotationsFacade, 'selectedAnnotationIds').mockImplementation(signal(['aid']));
+
+      createComponent();
+
+      expect(component.canApplyPathwayDescription()).toEqual(true);
+    });
+
+    it(`should return false if group type is NOT ${AnnotationGroupType.pathway}`, () => {
+      jest.spyOn(annotationsFacade, 'selectedAnnotationGroups').mockImplementation(
+        signal([
+          {
+            id: 'gid',
+            annotations: [{ id: 'aid', groupType: 'not' + AnnotationGroupType.rectangle }],
+          },
+        ] as AnnotationGroup[])
+      );
+      jest.spyOn(annotationsFacade, 'selectedAnnotationIds').mockImplementation(signal(['aid']));
+
+      createComponent();
+
+      expect(component.canApplyPathwayDescription()).toEqual(false);
+    });
+  });
+
   describe('onWorkspaceDetailScaleChanged', () => {
     it('should', () => {
       const annotationsFacade: AnnotationsFacade = TestBed.inject(AnnotationsFacade);
@@ -847,6 +1028,212 @@ describe('AnnotationDetailsComponent', () => {
           done();
         });
       });
+    });
+  });
+
+  describe('setShowAddEndpointPopup()', () => {
+    it('should call sharedGraphicalTakeoffApi.showAddEndpointPopup', () => {
+      createComponent();
+      component.setShowAddEndpointPopup(true);
+      expect(sharedGraphicalTakeoffApi.setShowAddEndpointPopup).toHaveBeenCalledExactlyOnceWith(true);
+
+      (sharedGraphicalTakeoffApi.setShowAddEndpointPopup as jest.Mock).mockReset();
+      component.setShowAddEndpointPopup(false);
+      expect(sharedGraphicalTakeoffApi.setShowAddEndpointPopup).toHaveBeenCalledExactlyOnceWith(false);
+    });
+  });
+
+  describe('onDeleteEndpointName()', () => {
+    it('should delete the endPoint property of the selected annotation', () => {
+      const group = {
+        id: 'test-group-id',
+        annotations: [
+          {
+            id: 'test-annotation-id',
+            groupType: AnnotationGroupType.manualCountTakeoff,
+            endPoint: { name: 'Endpoint name' },
+          },
+        ],
+      } as AnnotationGroup;
+      jest.spyOn(annotationsFacade, 'selectedAnnotationGroups').mockImplementation(signal([group]));
+      jest.spyOn(annotationsFacade, 'selectedAnnotationIds').mockImplementation(signal(['test-annotation-id']));
+
+      createComponent().onDeleteEndpointName();
+
+      expect(annotationsFacade.scheduleAnnotationGroupUpdate).toHaveBeenCalledWith(
+        'test-group-id',
+        expect.any(Function)
+      );
+
+      const updateFn = (annotationsFacade.scheduleAnnotationGroupUpdate as jest.Mock).mock.lastCall[1];
+      updateFn(group);
+      expect((group.annotations[0] as ManualCountTakeoffAnnotation).endPoint).toBeNull();
+    });
+  });
+
+  describe('onChangeEndpointName()', () => {
+    it('should update the endPoint property of the selected annotation', () => {
+      const group = {
+        id: 'test-group-id',
+        annotations: [
+          {
+            id: 'test-annotation-id',
+            groupType: AnnotationGroupType.manualCountTakeoff,
+            endPoint: { name: 'Old Endpoint name' },
+          },
+        ],
+      } as AnnotationGroup;
+
+      jest.spyOn(annotationsFacade, 'selectedAnnotationGroups').mockImplementation(signal([group]));
+      jest.spyOn(annotationsFacade, 'selectedAnnotationIds').mockImplementation(signal(['test-annotation-id']));
+      const newEndpointName = 'New Endpoint name';
+
+      createComponent().onChangeEndpointName(newEndpointName);
+      expect(annotationsFacade.scheduleAnnotationGroupUpdate).toHaveBeenCalledWith(
+        'test-group-id',
+        expect.any(Function)
+      );
+      const updateFn = (annotationsFacade.scheduleAnnotationGroupUpdate as jest.Mock).mock.lastCall[1];
+      updateFn(group);
+      expect((group.annotations[0] as ManualCountTakeoffAnnotation).endPoint).toEqual({ name: newEndpointName });
+    });
+
+    it('should not update the endPoint property of the selected annotation if the form is invalid', () => {
+      const group = {
+        id: 'test-group-id',
+        annotations: [
+          {
+            id: 'test-annotation-id',
+            groupType: AnnotationGroupType.manualCountTakeoff,
+            endPoint: { name: 'Old Endpoint name' },
+          },
+        ],
+      } as AnnotationGroup;
+
+      jest.spyOn(annotationsFacade, 'selectedAnnotationGroups').mockImplementation(signal([group]));
+      jest.spyOn(annotationsFacade, 'selectedAnnotationIds').mockImplementation(signal(['test-annotation-id']));
+      const newEndpointName = 'New Endpoint name';
+      createComponent();
+      jest.spyOn(component.endPointForm, 'invalid', 'get').mockReturnValue(true);
+      component.onChangeEndpointName(newEndpointName);
+      expect(annotationsFacade.scheduleAnnotationGroupUpdate).not.toHaveBeenCalled();
+      expect((group.annotations[0] as ManualCountTakeoffAnnotation).endPoint).toEqual({ name: 'Old Endpoint name' });
+    });
+
+    it('should not update the endPoint property of the selected annotation if the name is empty', () => {
+      const group = {
+        id: 'test-group-id',
+        annotations: [
+          {
+            id: 'test-annotation-id',
+            groupType: AnnotationGroupType.manualCountTakeoff,
+            endPoint: { name: 'Old Endpoint name' },
+          },
+        ],
+      } as AnnotationGroup;
+      jest.spyOn(annotationsFacade, 'selectedAnnotationGroups').mockImplementation(signal([group]));
+      jest.spyOn(annotationsFacade, 'selectedAnnotationIds').mockImplementation(signal(['test-annotation-id']));
+      const newEndpointName = '   ';
+
+      createComponent().onChangeEndpointName(newEndpointName);
+      expect(annotationsFacade.scheduleAnnotationGroupUpdate).not.toHaveBeenCalled();
+      expect((group.annotations[0] as ManualCountTakeoffAnnotation).endPoint).toEqual({ name: 'Old Endpoint name' });
+    });
+
+    it('should trim the new endpoint name', () => {
+      const group = {
+        id: 'test-group-id',
+        annotations: [
+          {
+            id: 'test-annotation-id',
+            groupType: AnnotationGroupType.manualCountTakeoff,
+            endPoint: { name: 'Old Endpoint name' },
+          },
+        ],
+      } as AnnotationGroup;
+      jest.spyOn(annotationsFacade, 'selectedAnnotationGroups').mockImplementation(signal([group]));
+      jest.spyOn(annotationsFacade, 'selectedAnnotationIds').mockImplementation(signal(['test-annotation-id']));
+      const newEndpointName = '    New Endpoint name     ';
+      createComponent().onChangeEndpointName(newEndpointName);
+      expect(annotationsFacade.scheduleAnnotationGroupUpdate).toHaveBeenCalledWith(
+        'test-group-id',
+        expect.any(Function)
+      );
+      const updateFn = (annotationsFacade.scheduleAnnotationGroupUpdate as jest.Mock).mock.lastCall[1];
+      updateFn(group);
+      expect((group.annotations[0] as ManualCountTakeoffAnnotation).endPoint).toEqual({ name: 'New Endpoint name' });
+    });
+  });
+
+  describe('onChangePathwayCustomDescriptionText()', () => {
+    it('should update customDescription of selected pathway annotation group', () => {
+      const group = { id: 'test-group-id', customDescription: 'old description', annotations: [] } as AnnotationGroup;
+      jest.spyOn(annotationsFacade, 'selectedAnnotationGroups').mockImplementation(signal([group]));
+      jest.spyOn(annotationsFacade, 'selectedAnnotationIds').mockImplementation(signal(['test-group-id']));
+
+      createComponent();
+
+      jest.spyOn(component.pathwayForm, 'invalid', 'get').mockReturnValue(false);
+
+      component.onChangePathwayCustomDescriptionText('new description');
+
+      expect(annotationsFacade.scheduleAnnotationGroupUpdate).toHaveBeenCalledWith(
+        'test-group-id',
+        expect.any(Function)
+      );
+      const updateFn = (annotationsFacade.scheduleAnnotationGroupUpdate as jest.Mock).mock.lastCall[1];
+      updateFn(group);
+      expect(group.customDescription).toEqual('new description');
+    });
+
+    it('should not update customDescription of selected pathway annotation group if the form is invalid', () => {
+      const group = { id: 'test-group-id', customDescription: 'old description', annotations: [] } as AnnotationGroup;
+      jest.spyOn(annotationsFacade, 'selectedAnnotationGroups').mockImplementation(signal([group]));
+      jest.spyOn(annotationsFacade, 'selectedAnnotationIds').mockImplementation(signal(['test-group-id']));
+
+      createComponent();
+
+      jest.spyOn(component.pathwayForm, 'invalid', 'get').mockReturnValue(true);
+
+      component.onChangePathwayCustomDescriptionText('new description');
+
+      expect(annotationsFacade.scheduleAnnotationGroupUpdate).not.toHaveBeenCalled();
+      expect(group.customDescription).toEqual('old description');
+    });
+
+    it('should not update customDescription of selected pathway annotation group if the description is the same', () => {
+      const group = { id: 'test-group-id', customDescription: 'old description', annotations: [] } as AnnotationGroup;
+      jest.spyOn(annotationsFacade, 'selectedAnnotationGroups').mockImplementation(signal([group]));
+      jest.spyOn(annotationsFacade, 'selectedAnnotationIds').mockImplementation(signal(['test-group-id']));
+
+      createComponent();
+
+      jest.spyOn(component.pathwayForm, 'invalid', 'get').mockReturnValue(false);
+
+      component.onChangePathwayCustomDescriptionText('old description');
+
+      expect(annotationsFacade.scheduleAnnotationGroupUpdate).not.toHaveBeenCalled();
+      expect(group.customDescription).toEqual('old description');
+    });
+
+    it('should trim the new custom description', () => {
+      const group = { id: 'test-group-id', customDescription: 'old description', annotations: [] } as AnnotationGroup;
+      jest.spyOn(annotationsFacade, 'selectedAnnotationGroups').mockImplementation(signal([group]));
+      jest.spyOn(annotationsFacade, 'selectedAnnotationIds').mockImplementation(signal(['test-group-id']));
+
+      createComponent();
+
+      jest.spyOn(component.pathwayForm, 'invalid', 'get').mockReturnValue(false);
+
+      component.onChangePathwayCustomDescriptionText('    new description     ');
+
+      expect(annotationsFacade.scheduleAnnotationGroupUpdate).toHaveBeenCalledWith(
+        'test-group-id',
+        expect.any(Function)
+      );
+      const updateFn = (annotationsFacade.scheduleAnnotationGroupUpdate as jest.Mock).mock.lastCall[1];
+      updateFn(group);
+      expect(group.customDescription).toEqual('new description');
     });
   });
 

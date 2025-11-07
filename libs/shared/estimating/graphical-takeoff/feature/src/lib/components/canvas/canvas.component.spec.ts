@@ -1,8 +1,7 @@
-import { Component, Input, SimpleChange, signal } from '@angular/core';
+import { Component, Input, signal } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, flush, tick } from '@angular/core/testing';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
-import { AnnotationGroupType, UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { SharedGraphicalTakeoffSettingsApi } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
 import {
   CanvasSettings,
@@ -133,18 +132,12 @@ describe('CanvasComponent', () => {
   function createComponent() {
     fixture = TestBed.createComponent(CanvasComponent);
     component = fixture.componentInstance;
-    component.activeDrawing = {
-      id: '1',
-      name: 'MockSVGDrawing',
-      imagePath: '../assets/testDrawings/testPlan.svg',
-    } as Drawing;
 
     component.userSettings = {
       userId: 'test-user-id',
       userName: 'test-user-name',
     };
     component.detachedMode = false;
-    component.activeAnnotations = [];
     component.canvasLayoutElement = {} as HTMLElement;
 
     setCanvasViewPortSpy = jest.spyOn(component, 'setCanvasViewPort').mockImplementation();
@@ -171,105 +164,6 @@ describe('CanvasComponent', () => {
 
     expect(options.polarCountEnabled).toEqual(false);
   }));
-
-  describe('ngOnChanges()', () => {
-    beforeEach(() => {
-      component = createComponent();
-    });
-
-    it('should handle activeDrawing changes and load drawing', () => {
-      (sharedGraphicalTakeoffFacade.whenViewportIsSet as jest.Mock).mockImplementation((callback) => {
-        callback();
-      });
-
-      const fixture = TestBed.createComponent(CanvasComponent);
-      const component = fixture.componentInstance;
-      component.activeDrawing = {
-        id: '1',
-        name: 'MockSVGDrawing',
-        imagePath: '../assets/testDrawings/testPlan.svg',
-      } as Drawing;
-      jest.spyOn(component, 'calculateCanvasSize').mockImplementation();
-
-      component.ngOnChanges({
-        activeDrawing: new SimpleChange(null, component.activeDrawing, true),
-      });
-
-      fixture.detectChanges();
-      expect(canvasManager.loadDrawing).toHaveBeenCalledWith(component.activeDrawing);
-    });
-
-    it('should not load drawings if viewport was not set', () => {
-      const fixture = TestBed.createComponent(CanvasComponent);
-      const component = fixture.componentInstance;
-      component.activeDrawing = {
-        id: '1',
-        name: 'MockSVGDrawing',
-        imagePath: '../assets/testDrawings/testPlan.svg',
-      } as Drawing;
-      jest.spyOn(component, 'calculateCanvasSize').mockImplementation();
-
-      component.ngOnChanges({
-        activeDrawing: new SimpleChange(null, component.activeDrawing, true),
-      });
-
-      fixture.detectChanges();
-      expect(canvasManager.loadDrawing).not.toHaveBeenCalledWith(component.activeDrawing);
-    });
-
-    describe('activeAnnotations', () => {
-      it('should handle changes (even if first change)', fakeAsync(() => {
-        (sharedGraphicalTakeoffFacade.whenCanvasManagerIsInitialized as jest.Mock).mockImplementation((callback) => {
-          callback();
-        });
-        component.activeDrawing = { id: 'test-drawing' } as Drawing;
-        component.activeAnnotations = [{ id: 'test-aid', order: 1 } as UngroupedAnnotation];
-
-        const oldAnnotations = [{ id: 'foo' }];
-        const newAnnotationsItemAdded = [{ id: 'foo' }, { id: 'bar' }] as UngroupedAnnotation[];
-        component.ngOnChanges({
-          activeAnnotations: new SimpleChange(oldAnnotations, newAnnotationsItemAdded, true),
-        });
-        flush();
-        fixture.detectChanges();
-
-        expect(component.canvasManager.loadAnnotations).toHaveBeenCalledWith(newAnnotationsItemAdded);
-      }));
-    });
-
-    it('should detect delete during activeAnnotations changes (new graphical takeoff behavior)', fakeAsync(() => {
-      (sharedGraphicalTakeoffFacade.whenCanvasManagerIsInitialized as jest.Mock).mockImplementation((callback) => {
-        callback();
-      });
-      const oldAnnotations = [{ id: 'foo' }, { id: 'bar' }];
-      const newAnnotationsItemDeleted = [{ id: 'foo' }] as UngroupedAnnotation[];
-
-      component.ngOnChanges({
-        activeAnnotations: new SimpleChange(oldAnnotations, newAnnotationsItemDeleted, false),
-      });
-      flush();
-      fixture.detectChanges();
-
-      expect(component.canvasManager.loadAnnotations).toHaveBeenCalledWith(newAnnotationsItemDeleted);
-    }));
-
-    it('should not call clearSelection during activeAnnotations changes if there is a selected Item', fakeAsync(() => {
-      (sharedGraphicalTakeoffFacade.whenCanvasManagerIsInitialized as jest.Mock).mockImplementation((callback) => {
-        callback();
-      });
-      const oldAnnotations = [{ id: 'foo' }, { id: 'bar' }];
-      const newAnnotationsItemDeleted = [{ id: 'foo' }] as UngroupedAnnotation[];
-
-      component.ngOnChanges({
-        activeAnnotations: new SimpleChange(oldAnnotations, newAnnotationsItemDeleted, false),
-      });
-      flush();
-      fixture.detectChanges();
-
-      expect(component.canvasManager.loadAnnotations).toHaveBeenCalledWith(newAnnotationsItemDeleted);
-      expect(component.canvasManager.clearSelection).not.toHaveBeenCalled();
-    }));
-  });
 
   describe('ngOnInit', () => {
     it('should initialize canvas manager from set inputs', fakeAsync(() => {

@@ -58,7 +58,7 @@ export type CommonLineAnnotationProps = CommonAnnotationProps & {
 
 export type CommonPolygonAnnotationProps = CommonAnnotationProps & {
   type: AnnotationType.polygon;
-  /** scaled perimeter */
+  /** scaled area */
   area: number;
   /** scaled perimeter */
   length: number;
@@ -67,6 +67,7 @@ export type CommonPolygonAnnotationProps = CommonAnnotationProps & {
   baseVertexStroke: string;
   baseFill: string;
   baseStrokeDashArray: number[];
+  points: { x: number; y: number }[];
 };
 
 export type CommonTakeoffAnnotationProps = CommonAnnotationProps & {
@@ -157,5 +158,8 @@ export type CommonPointTextProps = {
   pointTextColor?: string;
 };
 
+export type EndPoint = {
+  name: string;
+};
 export const DEFAULT_POINT_TEXT_BACKGROUND = '#ffffff';
 export const DEFAULT_POINT_TEXT_COLOR = '#000000';

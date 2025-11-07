@@ -30,10 +30,13 @@ describe('ContentListFacade', () => {
     jest.spyOn(storeMock, 'dispatch');
     const subject = TestBed.inject(ContentListFacade);
     const categories = ['Electrical'];
+    const entityId = 'entity123';
 
-    subject.loadLists(categories);
+    subject.loadLists(categories, entityId);
 
-    expect(storeMock.dispatch).toHaveBeenCalledWith(ContentListActions.loadLists({ categories: categories }));
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+      ContentListActions.loadLists({ categories: categories, entityId: entityId })
+    );
   });
 
   it('listSelected should dispatch listSelected action', () => {

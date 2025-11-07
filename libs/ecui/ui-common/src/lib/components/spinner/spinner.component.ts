@@ -7,7 +7,7 @@ import { Component, OnInit, Input } from '@angular/core';
   standalone: false
 })
 export class SpinnerComponent implements OnInit {
-  @Input() loading: false;
+  @Input() loading = false;
   constructor() {}
 
   ngOnInit() {}

@@ -84,7 +84,7 @@ describe('DownloadFilesFacade', () => {
     });
 
     it('should dispatch downloadFiles action', () => {
-      const params = [{ productId: 1, fileTypes: ['itm'] }];
+      const params = [{ productId: 1, items: [{ fileType: 'itm', applicationVersion: null }] }];
       const challenge = 'jbereuvuio388483u93u4t0innorbinrb';
       downloadFilesFacade.downloadFiles(params, challenge);
       expect(store.dispatch).toHaveBeenCalledWith(DownloadFilesActions.downloadFiles({ params, challenge }));

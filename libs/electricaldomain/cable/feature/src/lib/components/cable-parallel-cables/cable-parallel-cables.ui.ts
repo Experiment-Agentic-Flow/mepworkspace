@@ -9,6 +9,7 @@ import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
 
 import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { isNumberValid, validateNumberModel } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
+import { ApplyStateService } from 'libs/electricaldomain/common/data-access/src/lib/services/apply-service';
 
 defineCustomElements();
 
@@ -29,7 +30,7 @@ export class CableParallelCablesUi implements OnInit {
   isParallelCableValid: boolean;
   isInputEnabledSignal: Signal<boolean>; 
 
-  constructor(private cableFacade: CableFacade) {
+  constructor(private cableFacade: CableFacade, private applyService: ApplyStateService) {
     this.parallelCables$ = cableFacade.parallelCables$;
     this.parallelCablesOptions$ = cableFacade.fetchedParallelCablesSettingsOptions$;
     this.isParallelCableValid = true;
@@ -126,6 +127,10 @@ export class CableParallelCablesUi implements OnInit {
   onNoParallelCableEditComplete(noParallelCables: number | null, opts: NumberOptions): void {
  
     const isValid = this.checkParallelCableValid(noParallelCables, opts);
+    
+    if(this.applyService.mouseOverApplyState) {
+      this.applyService.applyAfterChangeState = true;
+    }
  
     if ((noParallelCables !== null) && isValid) {
       this.cableFacade.updateParallelCable(noParallelCables);

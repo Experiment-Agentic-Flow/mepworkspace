@@ -44,6 +44,7 @@ describe('ContentListEffects', () => {
       store.overrideSelector(ContentListSelectors.getExpandedListIds, []);
       store.overrideSelector(ContextSelectors.getIsSanitizedContentShown, false);
       store.overrideSelector(ContextSelectors.getIsOrderedContentShown, false);
+      store.overrideSelector(ContentListSelectors.getEntityId, null);
       const listsResponse = [
         {
           id: '1234',
@@ -60,6 +61,7 @@ describe('ContentListEffects', () => {
       actions$ = hot('-a', {
         a: ContentListActions.loadLists({
           categories: ['Favorites', 'Electrical'],
+          entityId: null,
         }),
       }) as any;
 
@@ -85,6 +87,7 @@ describe('ContentListEffects', () => {
       store.overrideSelector(ContentListSelectors.getExpandedListIds, []);
       store.overrideSelector(ContextSelectors.getIsSanitizedContentShown, false);
       store.overrideSelector(ContextSelectors.getIsOrderedContentShown, false);
+      store.overrideSelector(ContentListSelectors.getEntityId, null);
       const listsResponse = [
         {
           id: '1234',
@@ -112,6 +115,7 @@ describe('ContentListEffects', () => {
       actions$ = hot('-a', {
         a: ContentListActions.loadLists({
           categories: ['Favorites', 'Electrical'],
+          entityId: null,
         }),
       }) as any;
 
@@ -124,8 +128,8 @@ describe('ContentListEffects', () => {
       );
 
       expect(serviceStub.loadLists).toHaveBeenCalledTimes(2);
-      expect(serviceStub.loadLists).toHaveBeenCalledWith(['Favorites', 'Electrical'], null, null);
-      expect(serviceStub.loadLists).toHaveBeenCalledWith(['Favorites', 'Electrical'], '2345', null);
+      expect(serviceStub.loadLists).toHaveBeenCalledWith(['Favorites', 'Electrical'], null, null, null);
+      expect(serviceStub.loadLists).toHaveBeenCalledWith(['Favorites', 'Electrical'], null, '2345', null);
     });
 
     it('should dispatch an action to expandedListsLoadedSuccess after success retrieving also expanded content lists with order key', () => {
@@ -139,6 +143,7 @@ describe('ContentListEffects', () => {
       store.overrideSelector(ContentListSelectors.getExpandedListIds, []);
       store.overrideSelector(ContextSelectors.getIsSanitizedContentShown, false);
       store.overrideSelector(ContextSelectors.getIsOrderedContentShown, true);
+      store.overrideSelector(ContentListSelectors.getEntityId, null);
       const listsResponse = [
         {
           id: '1234',
@@ -166,6 +171,7 @@ describe('ContentListEffects', () => {
       actions$ = hot('-a', {
         a: ContentListActions.loadLists({
           categories: ['Favorites', 'Electrical'],
+          entityId: null,
         }),
       }) as any;
 
@@ -178,8 +184,62 @@ describe('ContentListEffects', () => {
       );
 
       expect(serviceStub.loadLists).toHaveBeenCalledTimes(2);
-      expect(serviceStub.loadLists).toHaveBeenCalledWith(['Favorites', 'Electrical'], null, 'orderKey');
-      expect(serviceStub.loadLists).toHaveBeenCalledWith(['Favorites', 'Electrical'], '2345', 'orderKey');
+      expect(serviceStub.loadLists).toHaveBeenCalledWith(['Favorites', 'Electrical'], null, null, 'orderKey');
+      expect(serviceStub.loadLists).toHaveBeenCalledWith(['Favorites', 'Electrical'], null, '2345', 'orderKey');
+    });
+
+    it('should dispatch an action to expandedListsLoadedSuccess after success retrieving content lists with entityId and expanded lists', () => {
+      const serviceStub = TestBed.inject(ContentListManagementService);
+      const subject = TestBed.inject(ContentListEffects);
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(ContentListSelectors.getContentListTreeStatesByCategory, {});
+      store.overrideSelector(ContentListSelectors.getCategories, ['Favorites', 'Electrical']);
+      store.overrideSelector(ContentListSelectors.getExpandedListIds, ['5678']);
+      store.overrideSelector(ContextSelectors.getIsSanitizedContentShown, false);
+      store.overrideSelector(ContextSelectors.getIsOrderedContentShown, false);
+      store.overrideSelector(ContentListSelectors.getEntityId, 'estimate-xyz');
+      const listsResponse = [
+        {
+          id: '1234',
+          description: 'test1',
+        },
+        {
+          id: '5678',
+          description: 'test2',
+        },
+      ] as ContentList[];
+
+      const expandedListsResponse = [
+        {
+          id: '9012',
+          description: 'test3',
+        },
+      ] as ContentList[];
+
+      const contentListManagementServiceResponse = cold('(a|)', { a: listsResponse });
+      const contentListManagementServiceResponseExpanded = cold('(a|)', { a: expandedListsResponse });
+      jest
+        .spyOn(serviceStub, 'loadLists')
+        .mockReturnValueOnce(contentListManagementServiceResponse)
+        .mockReturnValueOnce(contentListManagementServiceResponseExpanded);
+      actions$ = hot('-a', {
+        a: ContentListActions.loadLists({
+          categories: ['Favorites', 'Electrical'],
+          entityId: 'estimate-xyz',
+        }),
+      }) as any;
+
+      expect(subject.loadLists$).toBeObservable(
+        hot('-a', {
+          a: ContentListActions.expandedListsLoadedSuccess({
+            loadedLists: listsResponse.concat(expandedListsResponse),
+          }),
+        })
+      );
+
+      expect(serviceStub.loadLists).toHaveBeenCalledTimes(2);
+      expect(serviceStub.loadLists).toHaveBeenCalledWith(['Favorites', 'Electrical'], 'estimate-xyz', null, null);
+      expect(serviceStub.loadLists).toHaveBeenCalledWith(['Favorites', 'Electrical'], 'estimate-xyz', '5678', null);
     });
 
     it('should dispatch an action to expandedListsLoadedSuccess after success retrieving also expanded content lists from the current state when loadLists action was not dispatched', () => {
@@ -191,6 +251,7 @@ describe('ContentListEffects', () => {
       store.overrideSelector(ContentListSelectors.getExpandedListIds, ['2345']);
       store.overrideSelector(ContextSelectors.getIsSanitizedContentShown, true);
       store.overrideSelector(ContextSelectors.getIsOrderedContentShown, false);
+      store.overrideSelector(ContentListSelectors.getEntityId, null);
 
       const listsResponse = [
         {
@@ -219,6 +280,7 @@ describe('ContentListEffects', () => {
       actions$ = hot('-a', {
         a: ContentListActions.loadLists({
           categories: ['Favorites', 'Electrical'],
+          entityId: null,
         }),
       }) as any;
 
@@ -231,8 +293,8 @@ describe('ContentListEffects', () => {
       );
 
       expect(serviceStub.loadLists).toHaveBeenCalledTimes(2);
-      expect(serviceStub.loadLists).toHaveBeenCalledWith(['Favorites', 'Electrical'], null, null);
-      expect(serviceStub.loadLists).toHaveBeenCalledWith(['Favorites', 'Electrical'], '2345', null);
+      expect(serviceStub.loadLists).toHaveBeenCalledWith(['Favorites', 'Electrical'], null, null, null);
+      expect(serviceStub.loadLists).toHaveBeenCalledWith(['Favorites', 'Electrical'], null, '2345', null);
     });
 
     it('should dispatch an action to expandedListsLoadedSuccess after success retrieving content lists with order key', () => {
@@ -244,6 +306,7 @@ describe('ContentListEffects', () => {
       store.overrideSelector(ContentListSelectors.getExpandedListIds, []);
       store.overrideSelector(ContextSelectors.getIsSanitizedContentShown, false);
       store.overrideSelector(ContextSelectors.getIsOrderedContentShown, true);
+      store.overrideSelector(ContentListSelectors.getEntityId, null);
       const listsResponse = [
         {
           id: '1234',
@@ -260,6 +323,7 @@ describe('ContentListEffects', () => {
       actions$ = hot('-a', {
         a: ContentListActions.loadLists({
           categories: ['Favorites', 'Electrical'],
+          entityId: null,
         }),
       }) as any;
 
@@ -272,7 +336,49 @@ describe('ContentListEffects', () => {
       );
 
       expect(serviceSpy).toHaveBeenCalled();
-      expect(serviceSpy).toHaveBeenCalledWith(['Favorites', 'Electrical'], null, 'orderKey');
+      expect(serviceSpy).toHaveBeenCalledWith(['Favorites', 'Electrical'], null, null, 'orderKey');
+    });
+
+    it('should dispatch an action to expandedListsLoadedSuccess and pass entityId when provided', () => {
+      const serviceStub = TestBed.inject(ContentListManagementService);
+      const subject = TestBed.inject(ContentListEffects);
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(ContentListSelectors.getContentListTreeStatesByCategory, {});
+      store.overrideSelector(ContentListSelectors.getCategories, ['Favorites', 'Electrical']);
+      store.overrideSelector(ContentListSelectors.getExpandedListIds, []);
+      store.overrideSelector(ContextSelectors.getIsSanitizedContentShown, false);
+      store.overrideSelector(ContextSelectors.getIsOrderedContentShown, false);
+      store.overrideSelector(ContentListSelectors.getEntityId, 'estimate-123');
+      const listsResponse = [
+        {
+          id: '1234',
+          description: 'test1',
+        },
+        {
+          id: '2345',
+          description: 'test2',
+        },
+      ] as ContentList[];
+
+      const contentListManagementServiceResponse = cold('(a|)', { a: listsResponse });
+      const serviceSpy = jest.spyOn(serviceStub, 'loadLists').mockReturnValue(contentListManagementServiceResponse);
+      actions$ = hot('-a', {
+        a: ContentListActions.loadLists({
+          categories: ['Favorites', 'Electrical'],
+          entityId: 'estimate-123',
+        }),
+      }) as any;
+
+      expect(subject.loadLists$).toBeObservable(
+        hot('-a', {
+          a: ContentListActions.expandedListsLoadedSuccess({
+            loadedLists: listsResponse,
+          }),
+        })
+      );
+
+      expect(serviceSpy).toHaveBeenCalled();
+      expect(serviceSpy).toHaveBeenCalledWith(['Favorites', 'Electrical'], 'estimate-123', null, null);
     });
 
     it('should dispatch an action to listsLoadedFailure when there has been error retrieving content lists', () => {
@@ -291,6 +397,7 @@ describe('ContentListEffects', () => {
       actions$ = hot('(-a|)', {
         a: ContentListActions.loadLists({
           categories: ['Favorites', 'Electrical'],
+          entityId: null,
         }),
       }) as any;
 
@@ -306,6 +413,7 @@ describe('ContentListEffects', () => {
       store.overrideSelector(ContentListSelectors.getCategories, ['Favorites', 'Electrical']);
       store.overrideSelector(ContextSelectors.getIsSanitizedContentShown, false);
       store.overrideSelector(ContextSelectors.getIsOrderedContentShown, false);
+      store.overrideSelector(ContentListSelectors.getEntityId, null);
       const listsResponse = [
         {
           id: '1234',
@@ -342,6 +450,7 @@ describe('ContentListEffects', () => {
       store.overrideSelector(ContentListSelectors.getCategories, ['Favorites', 'Electrical']);
       store.overrideSelector(ContextSelectors.getIsSanitizedContentShown, false);
       store.overrideSelector(ContextSelectors.getIsOrderedContentShown, true);
+      store.overrideSelector(ContentListSelectors.getEntityId, null);
       const listsResponse = [
         {
           id: '1234',
@@ -368,7 +477,7 @@ describe('ContentListEffects', () => {
           }),
         })
       );
-      expect(serviceSpy).toHaveBeenCalledWith(['Favorites', 'Electrical'], '1', 'orderKey');
+      expect(serviceSpy).toHaveBeenCalledWith(['Favorites', 'Electrical'], null, '1', 'orderKey');
     });
 
     it('should dispatch an action to listExpandedFailure when there has been error retrieving content lists', () => {
@@ -378,6 +487,7 @@ describe('ContentListEffects', () => {
       store.overrideSelector(ContentListSelectors.getCategories, ['Favorites', 'Electrical']);
       store.overrideSelector(ContextSelectors.getIsSanitizedContentShown, true);
       store.overrideSelector(ContextSelectors.getIsOrderedContentShown, false);
+      store.overrideSelector(ContentListSelectors.getEntityId, null);
       const errorResponse = new HttpErrorResponse({
         error: '404 error',
         status: 404,
@@ -402,6 +512,7 @@ describe('ContentListEffects', () => {
       store.overrideSelector(ContentListSelectors.getCategories, ['Favorites', 'Electrical']);
       store.overrideSelector(ContextSelectors.getIsSanitizedContentShown, false);
       store.overrideSelector(ContextSelectors.getIsOrderedContentShown, false);
+      store.overrideSelector(ContentListSelectors.getEntityId, null);
       jest.spyOn(serviceStub, 'loadLists').mockReturnValue(of({} as ContentList[]).pipe(delay(100)));
 
       const emits = [];
@@ -409,11 +520,89 @@ describe('ContentListEffects', () => {
 
       actions$.next(ContentListActions.listExpanded({ listId: '1234' }));
       tick(50);
-      actions$.next(ContentListActions.loadLists({ categories: ['Favorites', 'Electrical'] }));
+      actions$.next(ContentListActions.loadLists({ categories: ['Favorites', 'Electrical'], entityId: null }));
       tick(51);
 
       expect(emits[0]).toEqual(ContentListActions.cancelExistingCategoryEffects());
     }));
+
+    it('should dispatch an action to listExpandedSuccess after success retrieving content lists with entityId', () => {
+      const serviceStub = TestBed.inject(ContentListManagementService);
+      const subject = TestBed.inject(ContentListEffects);
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(ContentListSelectors.getCategories, ['Favorites', 'Electrical']);
+      store.overrideSelector(ContextSelectors.getIsSanitizedContentShown, false);
+      store.overrideSelector(ContextSelectors.getIsOrderedContentShown, false);
+      store.overrideSelector(ContentListSelectors.getEntityId, 'estimate-456');
+      const listsResponse = [
+        {
+          id: '1234',
+          description: 'test1',
+        },
+        {
+          id: '2345',
+          description: 'test2',
+        },
+      ] as ContentList[];
+
+      const contentListManagementServiceResponse = cold('a', { a: listsResponse });
+      const serviceSpy = jest.spyOn(serviceStub, 'loadLists').mockReturnValue(contentListManagementServiceResponse);
+      actions$ = hot('-a', {
+        a: ContentListActions.listExpanded({
+          listId: '1',
+        }),
+      }) as any;
+
+      expect(subject.listExpanded$).toBeObservable(
+        hot('-a', {
+          a: ContentListActions.listExpandedSuccess({
+            loadedLists: listsResponse,
+          }),
+        })
+      );
+
+      expect(serviceSpy).toHaveBeenCalled();
+      expect(serviceSpy).toHaveBeenCalledWith(['Favorites', 'Electrical'], 'estimate-456', '1', null);
+    });
+
+    it('should dispatch an action to listExpandedSuccess after success retrieving content lists with both entityId and orderKey', () => {
+      const serviceStub = TestBed.inject(ContentListManagementService);
+      const subject = TestBed.inject(ContentListEffects);
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(ContentListSelectors.getCategories, ['Favorites', 'Electrical']);
+      store.overrideSelector(ContextSelectors.getIsSanitizedContentShown, false);
+      store.overrideSelector(ContextSelectors.getIsOrderedContentShown, true);
+      store.overrideSelector(ContentListSelectors.getEntityId, 'estimate-789');
+      const listsResponse = [
+        {
+          id: '1234',
+          description: 'test1',
+        },
+        {
+          id: '2345',
+          description: 'test2',
+        },
+      ] as ContentList[];
+
+      const contentListManagementServiceResponse = cold('a', { a: listsResponse });
+      const serviceSpy = jest.spyOn(serviceStub, 'loadLists').mockReturnValue(contentListManagementServiceResponse);
+      actions$ = hot('-a', {
+        a: ContentListActions.listExpanded({
+          listId: '1',
+        }),
+      }) as any;
+
+      expect(subject.listExpanded$).toBeObservable(
+        hot('-a', {
+          a: ContentListActions.listExpandedSuccess({
+            loadedLists: listsResponse,
+          }),
+        })
+      );
+
+      expect(serviceSpy).toHaveBeenCalled();
+      expect(serviceSpy).toHaveBeenCalledWith(['Favorites', 'Electrical'], 'estimate-789', '1', 'orderKey');
+    });
   });
 
   describe('listAdded$', () => {
@@ -794,19 +983,20 @@ describe('ContentListEffects', () => {
     }));
   });
 
-   describe('checkListExists$', () => {      
+   describe('checkListExists$', () => {
       it('should call the contentListManagementService and return if a list already exists', () => {
         const listManagementService = TestBed.inject(ContentListManagementService);
         jest.spyOn(listManagementService, 'checkListExists').mockReturnValue(of(true));
         const subject = TestBed.inject(ContentListEffects);
         subject.checkListExists$.subscribe();
-  
+
         // Act
         actions$ = hot('-a', {
           a: ContentListActions.checkListExists({
-            categories: ['category_1'], 
+            categories: ['category_1'],
             description: 'description_123',
-            parentId: 'parent_id_123'
+            parentId: 'parent_id_123',
+            entityId: 'entity_id_123'
           }),
         }) as any;
 
@@ -815,16 +1005,17 @@ describe('ContentListEffects', () => {
             a: ContentListActions.checkListExistsComplete({
               exists: true,
               parentId: 'parent_id_123',
-              categories: ['category_1'], 
+              categories: ['category_1'],
               description: 'description_123',
+              entityId: 'entity_id_123'
             }),
           })
         );
-  
+
         // Assert
-        expect(listManagementService.checkListExists).toHaveBeenCalledWith('description_123', ['category_1'], 'parent_id_123');
+        expect(listManagementService.checkListExists).toHaveBeenCalledWith('description_123', ['category_1'], 'parent_id_123', 'entity_id_123');
       });
-  
+
       it('should dispatch an action to checkListExistsFailure when there has been error checking if the list exists', () => {
         const listManagementService = TestBed.inject(ContentListManagementService);
         const subject = TestBed.inject(ContentListEffects);
@@ -838,7 +1029,7 @@ describe('ContentListEffects', () => {
         jest.spyOn(listManagementService, 'checkListExists').mockReturnValue(listResponse);
         actions$ = hot('-a', {
           a: ContentListActions.checkListExists({
-            categories: ['category_1'], 
+            categories: ['category_1'],
             description: 'description_123',
             parentId: 'parent_id_123'
           }),
@@ -849,6 +1040,6 @@ describe('ContentListEffects', () => {
         )}));
     });
 
-      
+
     });
 });

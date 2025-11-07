@@ -1,29 +1,16 @@
-import { Component, DestroyRef, OnDestroy, OnInit, Signal, computed, inject } from '@angular/core';
-import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { Component, DestroyRef, OnDestroy, OnInit, computed, inject } from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
 import { SplitWindowDrawingFacade } from '@hcworkspace/hcui/takeoff/split-window/data-access';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
 import { CustomItemsTakeoffApi } from '@hcworkspace/takeoff/custom-items/api';
+import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
 import { TakeoffContainerType } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffOrchestratorApi } from '@hcworkspace/takeoff/orchestrator/api';
 import { Guid } from 'guid-typescript';
-import {
-  BehaviorSubject,
-  Observable,
-  Subject,
-  combineLatest,
-  distinctUntilChanged,
-  filter,
-  map,
-  merge,
-  take,
-  takeUntil,
-  withLatestFrom,
-} from 'rxjs';
+import { BehaviorSubject, Subject, combineLatest, filter, map, take, takeUntil, withLatestFrom } from 'rxjs';
 import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
 
 @Component({
@@ -33,18 +20,17 @@ import { PrimaryDrawingStateService } from '../../application-services/primary-d
   standalone: false,
 })
 export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
-  private readonly destroy: DestroyRef = inject(DestroyRef);
-  private readonly splitWindowDrawingFacade = inject(SplitWindowDrawingFacade);
-  public readonly stateService = inject(PrimaryDrawingStateService);
-  private readonly router = inject(Router);
-  public readonly coreTakeoffFacade = inject(CoreTakeoffFacade);
-  private readonly estimateTakeoffApi = inject(EstimateTakeoffApi);
-  private readonly featureFlagsApi = inject(FeatureFlagsApi);
   private readonly authenticateApi = inject(AuthenticateApi);
-  private readonly takeoffOrchestratorApi = inject(TakeoffOrchestratorApi);
+  private readonly coreTakeoffFacade = inject(CoreTakeoffFacade);
   private readonly customItemsTakeoffApi = inject(CustomItemsTakeoffApi);
+  private readonly destroy = inject(DestroyRef);
+  private readonly estimateTakeoffApi = inject(EstimateTakeoffApi);
+  private readonly router = inject(Router);
+  private readonly splitWindowDrawingFacade = inject(SplitWindowDrawingFacade);
+  private readonly stateService = inject(PrimaryDrawingStateService);
+  private readonly takeoffOrchestratorApi = inject(TakeoffOrchestratorApi);
 
-  activeContainer: TakeoffContainerType;
+  activeContainer = TakeoffContainerType.AuditTrail;
   isPrimaryDrawingLoaded = false;
   private selectedEstimateId: string;
   private userId: string;
@@ -53,32 +39,15 @@ export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
   isTakeoffToolbarDisabled$ = new BehaviorSubject(false);
   isTakeoffBottomPanelDisabled$ = new BehaviorSubject(false);
 
-  isSpinnerVisible = toSignal(
-    merge(
-      this.splitWindowDrawingFacade.broadcastedSetIsWindowDrawingLoaded$.pipe(
-        map((action) => !action.isWindowDrawingLoaded)
-      ),
-      this.takeoffOrchestratorApi.isChangeScaleInProgress$
-    ).pipe(distinctUntilChanged()),
-    { initialValue: true }
+  private isWindowDrawingLoaded = toSignal(
+    this.splitWindowDrawingFacade.broadcastedSetIsWindowDrawingLoaded$.pipe(
+      map((action) => action.isWindowDrawingLoaded)
+    )
   );
 
-  private readonly isSplitAuditTrailEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
-    'TruEst_DEV_ImproveAuditTrailVisibility'
-  );
-  showExpandCollapseButton = this.isSplitAuditTrailEnabled();
-
-  // Always in separate windows mode in this component
-  private separateWindowsMode = toSignal(new BehaviorSubject<boolean>(true).asObservable(), { initialValue: true });
-
-  private readonly shouldUseSplitAuditTrailLayout = computed(
-    () => this.separateWindowsMode() && this.isSplitAuditTrailEnabled()
-  );
-  isSplitAuditTrailMode$: Observable<boolean> = toObservable(this.shouldUseSplitAuditTrailLayout);
-
-  constructor() {
-    this.activeContainer = TakeoffContainerType.AuditTrail;
-  }
+  isSpinnerVisible = computed(() => {
+    return !this.isWindowDrawingLoaded() || this.takeoffOrchestratorApi.isChangeScaleInProgress();
+  });
 
   ngOnInit(): void {
     combineLatest([this.stateService.selectedEstimateId$, this.authenticateApi.userId$])
@@ -90,9 +59,6 @@ export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
       });
 
     this.combinePrimaryDrawingWindow();
-
-    this.updateTakeoffCountOnAnnotationDrawn();
-    this.updateTakeoffLengthOnAnnotationDrawn();
 
     this.estimateTakeoffApi.linkAnnotation$.pipe(takeUntilDestroyed(this.destroy)).subscribe(() => {
       this.isTakeoffToolbarDisabled$.next(true);
@@ -131,7 +97,7 @@ export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
       .pipe(takeUntilDestroyed(this.destroy), withLatestFrom(this.coreTakeoffFacade.activeTakeoff$))
       .subscribe(([_, activeTakeoff]) => {
         if (activeTakeoff.isLinked && activeTakeoff.mode === TakeoffMode.Add) {
-          this.splitWindowDrawingFacade.endRunThroughCanvasManager();
+          this.splitWindowDrawingFacade.commitGraphicalTakeoff();
         } else {
           this.coreTakeoffFacade.commitTakeoff();
         }
@@ -159,18 +125,6 @@ export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
 
   onReplacementSuccess() {
     this.customItemsTakeoffApi.loadCustomItems();
-  }
-
-  private updateTakeoffCountOnAnnotationDrawn() {
-    this.stateService.currentAnnotationLinkedQty$.pipe(takeUntilDestroyed(this.destroy)).subscribe((qty) => {
-      this.coreTakeoffFacade.updateTakeoffCount(qty?.countedCount || null);
-    });
-  }
-
-  private updateTakeoffLengthOnAnnotationDrawn() {
-    this.stateService.currentAnnotationLinkedQty$.pipe(takeUntilDestroyed(this.destroy)).subscribe((qty) => {
-      this.coreTakeoffFacade.updateTakeoffLength(qty?.countedLength || null);
-    });
   }
 
   ngOnDestroy(): void {

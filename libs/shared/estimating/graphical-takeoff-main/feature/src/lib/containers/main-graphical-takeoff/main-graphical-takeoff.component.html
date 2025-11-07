@@ -81,9 +81,7 @@
       <mep-rename-drawing></mep-rename-drawing>
     }
 
-    <div>
-      <ng-template [ngTemplateOutlet]="actionBarTemplate"></ng-template>
-    </div>
+    <mep-takeoff-in-progress />
 
     <div id="annotation-flyout-container">
       <mep-annotation-flyout></mep-annotation-flyout>
@@ -94,7 +92,7 @@
       id="canvas"
       [activeDrawing]="activeDrawing$ | async"
       [userSettings]="this.defaultUserSettings"
-      [activeAnnotations]="activeAnnotations$ | async"
+      [annotationGroups]="filteredAnnotationGroups()"
     >
     </mep-canvas>
 
@@ -106,11 +104,8 @@
       [title]="'drawings.physicalDrawing' | transloco"
       [message]="'drawings.physicalDrawingPlaceholder' | transloco"
       imageSrc="assets/estimation/images/physical-drawing.svg"
-      imageHeight="160"
-      imageWidth="120"
-      imageStroke="#197CB6"
-      imageFill="#197CB6"
-      imageStrokeWidth="0"
+      imageHeight="124"
+      imageWidth="100"
     >
     </mep-infographic>
 
@@ -229,4 +224,6 @@
   ></mep-snackbar>
 
   <mep-add-image [isOpen]="isOpenAddImage" (onClose)="isOpenAddImage = false"></mep-add-image>
+
+  <mep-add-endpoint />
 </ng-container>

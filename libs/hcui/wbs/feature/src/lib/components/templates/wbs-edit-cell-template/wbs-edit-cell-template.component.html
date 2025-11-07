@@ -1,0 +1,8 @@
+<div *dxTemplate="let cell of templateName">
+  <mep-wbs-tag-select
+    [wbsTree]="getCategoryInfo(cell)"
+    [selectedNodeId]="cell.data.wbsMetadata?.[cell.column.dataField]?.nodeId"
+    (onWbsTagSelectionChanged)="onWbsTagSelectionChanged($event, cell)"
+    [isSimpleMode]="true"
+  ></mep-wbs-tag-select>
+</div>

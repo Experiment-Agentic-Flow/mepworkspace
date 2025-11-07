@@ -335,6 +335,117 @@ describe('ManageTypicalsComponent', () => {
 
       expect(submitEditTypicalSpy).toHaveBeenCalled();
     });
+
+    describe('name comparison with different sensitivity levels', () => {
+      beforeEach(() => {
+        component.isEditTypicals = true;
+        component.editTypicalRequest = <TypicalDefinition>{ typicalHeaderId: '1' };
+        jest.spyOn(component, 'submitEditTypical');
+      });
+
+      it('should update typicalHeaderName when names differ only by case', () => {
+        component.typicalDefinition = <TypicalDefinition>{
+          typicalHeaderName: 'EXISTING TYPICAL',
+          tags: [],
+          items: [],
+        };
+
+        component.typicalName.setValue('existing typical');
+
+        component.onSubmit();
+
+        expect(component.editTypicalRequest.typicalHeaderName).toBe('existing typical');
+        expect(component.submitEditTypical).toHaveBeenCalled();
+      });
+
+      it('should update typicalHeaderName when names differ by diacritics', () => {
+        component.typicalDefinition = <TypicalDefinition>{
+          typicalHeaderName: 'Résumé Típicál',
+          tags: [],
+          items: [],
+        };
+
+        component.typicalName.setValue('Resume Tipical');
+
+        component.onSubmit();
+
+        expect(component.editTypicalRequest.typicalHeaderName).toBe('Resume Tipical');
+        expect(component.submitEditTypical).toHaveBeenCalled();
+      });
+
+      it('should NOT update typicalHeaderName when names are identical including case and diacritics', () => {
+        component.typicalDefinition = <TypicalDefinition>{
+          typicalHeaderName: 'Existing Typical',
+          tags: [],
+          items: [],
+        };
+
+        component.typicalName.setValue('Existing Typical');
+
+        component.onSubmit();
+
+        expect(component.editTypicalRequest.typicalHeaderName).toBeUndefined();
+        expect(component.submitEditTypical).toHaveBeenCalled();
+      });
+
+      it('should check for existing typical when names are completely different', () => {
+        const typicalsFacade: TypicalsFacade = TestBed.inject(TypicalsFacade);
+        const isExistingTypicalSpy = jest.spyOn(typicalsFacade, 'isExistingTypical');
+
+        component.typicalDefinition = <TypicalDefinition>{
+          typicalHeaderName: 'Original Name',
+          tags: [],
+          items: [],
+        };
+
+        component.typicalName.setValue('Different Name');
+
+        component.onSubmit();
+
+        expect(isExistingTypicalSpy).toHaveBeenCalledWith({
+          estimateId: component.estimateId,
+          name: 'Different Name',
+        });
+        expect(component.submitEditTypical).not.toHaveBeenCalled();
+      });
+    });
+
+    it('should call isExistingTypical from typicals facade when form is valid, is edit typical and the name is changed', () => {
+      const typicalsFacade: TypicalsFacade = TestBed.inject(TypicalsFacade);
+      const isExistingTypicalSpy = jest.spyOn(typicalsFacade, 'isExistingTypical');
+      component.isEditTypicals = true;
+      component.editTypicalRequest = <TypicalDefinition>{ typicalHeaderId: '1' };
+
+      component.typicalDefinition = <TypicalDefinition>{
+        typicalHeaderName: 'existingTypicalName',
+        tags: [],
+        items: [],
+      };
+      component.typicalName.setValue('newTypicalName');
+      component.onSubmit();
+
+      expect(isExistingTypicalSpy).toHaveBeenCalledTimes(1);
+      expect(isExistingTypicalSpy).toHaveBeenCalledWith({
+        estimateId: component.estimateId,
+        name: component.typicalName.value,
+      });
+    });
+
+    it('should call submitEditTypical when form is valid, isEditTypicals is true, and the name is unchanged', () => {
+      const submitEditTypicalSpy = jest.spyOn(component, 'submitEditTypical');
+      component.typicalName.setValue('existingTypicalName');
+      component.isEditTypicals = true;
+      component.editTypicalRequest = <TypicalDefinition>{ typicalHeaderId: '1' };
+      component.typicalDefinition = <TypicalDefinition>{
+        typicalHeaderName: 'existingTypicalName',
+        tags: [],
+        items: [],
+      };
+
+      component.onSubmit();
+
+      expect(submitEditTypicalSpy).toHaveBeenCalled();
+    });
   });
 
   describe('submitCreateTypical', () => {
@@ -766,6 +877,215 @@ describe('ManageTypicalsComponent', () => {
       component.ngOnDestroy();
 
       expect(setSelectedItemsSpy).toHaveBeenCalledWith([]);
+    });
+  });
+
+  describe('initializeAccordion', () => {
+    beforeEach(() => {
+      localStorage.clear();
+    });
+
+    it('should initialize accordionItems with two items', () => {
+      component.initializeAccordion();
+
+      expect(component.accordionItems).toEqual([
+        { id: 0, title: 'wbs' },
+        { id: 1, title: 'items' },
+      ]);
+    });
+
+    it('should initialize accordionSelectedItems with both items when neither is collapsed', () => {
+      localStorage.setItem('typicals-wbs', 'expand');
+      localStorage.setItem('typicals-items', 'expand');
+
+      component.initializeAccordion();
+
+      expect(component.accordionSelectedItems).toEqual([
+        { id: 0, title: 'wbs' },
+        { id: 1, title: 'items' },
+      ]);
+    });
+
+    it('should initialize accordionSelectedItems with only first item when items is collapsed', () => {
+      localStorage.setItem('typicals-wbs', 'expand');
+      localStorage.setItem('typicals-items', 'collapse');
+
+      component.initializeAccordion();
+
+      expect(component.accordionSelectedItems).toEqual([{ id: 0, title: 'wbs' }]);
+    });
+
+    it('should initialize accordionSelectedItems with only second item when wbs is collapsed', () => {
+      localStorage.setItem('typicals-wbs', 'collapse');
+      localStorage.setItem('typicals-items', 'expand');
+
+      component.initializeAccordion();
+
+      expect(component.accordionSelectedItems).toEqual([{ id: 1, title: 'items' }]);
+    });
+
+    it('should initialize accordionSelectedItems as empty when both are collapsed', () => {
+      localStorage.setItem('typicals-wbs', 'collapse');
+      localStorage.setItem('typicals-items', 'collapse');
+
+      component.initializeAccordion();
+
+      expect(component.accordionSelectedItems).toEqual([]);
+    });
+
+    it('should treat missing localStorage items as expanded by default', () => {
+      component.initializeAccordion();
+
+      expect(component.accordionSelectedItems).toEqual([
+        { id: 0, title: 'wbs' },
+        { id: 1, title: 'items' },
+      ]);
+    });
+  });
+
+  describe('onAccordionSelectionChanged', () => {
+    beforeEach(() => {
+      localStorage.clear();
+      component.initializeAccordion();
+    });
+
+    it('should set wbs to expand and items to expand when both items are selected', () => {
+      const selectedItems = [component.accordionItems[0], component.accordionItems[1]];
+      const mockEvent = {
+        component: {
+          option: jest.fn((key: string) => {
+            if (key === 'selectedItems') {
+              return selectedItems;
+            }
+            if (key === 'items') {
+              return component.accordionItems;
+            }
+            return [];
+          }),
+        },
+      };
+
+      component.onAccordionSelectionChanged(mockEvent);
+
+      expect(localStorage.getItem('typicals-wbs')).toBe('expand');
+      expect(localStorage.getItem('typicals-items')).toBe('expand');
+    });
+
+    it('should set wbs to expand and items to collapse when only first item is selected', () => {
+      const selectedItems = [component.accordionItems[0]];
+      const mockEvent = {
+        component: {
+          option: jest.fn((key: string) => {
+            if (key === 'selectedItems') {
+              return selectedItems;
+            }
+            if (key === 'items') {
+              return component.accordionItems;
+            }
+            return [];
+          }),
+        },
+      };
+
+      component.onAccordionSelectionChanged(mockEvent);
+
+      expect(localStorage.getItem('typicals-wbs')).toBe('expand');
+      expect(localStorage.getItem('typicals-items')).toBe('collapse');
+    });
+
+    it('should set wbs to collapse and items to expand when only second item is selected', () => {
+      const selectedItems = [component.accordionItems[1]];
+      const mockEvent = {
+        component: {
+          option: jest.fn((key: string) => {
+            if (key === 'selectedItems') {
+              return selectedItems;
+            }
+            if (key === 'items') {
+              return component.accordionItems;
+            }
+            return [];
+          }),
+        },
+      };
+
+      component.onAccordionSelectionChanged(mockEvent);
+
+      expect(localStorage.getItem('typicals-wbs')).toBe('collapse');
+      expect(localStorage.getItem('typicals-items')).toBe('expand');
+    });
+
+    it('should set both to collapse when no items are selected', () => {
+      const mockEvent = {
+        component: {
+          option: jest.fn((key: string) => {
+            if (key === 'selectedItems') {
+              return [];
+            }
+            if (key === 'items') {
+              return component.accordionItems;
+            }
+            return [];
+          }),
+        },
+      };
+
+      component.onAccordionSelectionChanged(mockEvent);
+
+      expect(localStorage.getItem('typicals-wbs')).toBe('collapse');
+      expect(localStorage.getItem('typicals-items')).toBe('collapse');
+    });
+
+    it('should handle null or undefined selectedItems gracefully', () => {
+      const mockEvent = {
+        component: {
+          option: jest.fn((key: string) => {
+            if (key === 'selectedItems') {
+              return null;
+            }
+            if (key === 'items') {
+              return component.accordionItems;
+            }
+            return [];
+          }),
+        },
+      };
+
+      expect(() => component.onAccordionSelectionChanged(mockEvent)).not.toThrow();
+      expect(localStorage.getItem('typicals-wbs')).toBe('collapse');
+      expect(localStorage.getItem('typicals-items')).toBe('collapse');
+    });
+
+    it('should call component.option with "selectedItems" and "items" parameters', () => {
+      const selectedItems = [component.accordionItems[0]];
+      const mockEvent = {
+        component: {
+          option: jest.fn((key: string) => {
+            if (key === 'selectedItems') {
+              return selectedItems;
+            }
+            if (key === 'items') {
+              return component.accordionItems;
+            }
+            return [];
+          }),
+        },
+      };
+
+      component.onAccordionSelectionChanged(mockEvent);
+
+      expect(mockEvent.component.option).toHaveBeenCalledWith('selectedItems');
+      expect(mockEvent.component.option).toHaveBeenCalledWith('items');
+    });
+  });
+
+  describe('ngOnInit - accordion initialization', () => {
+    it('should call initializeAccordion on component initialization', () => {
+      const initializeAccordionSpy = jest.spyOn(component, 'initializeAccordion');
+
+      component.ngOnInit();
+
+      expect(initializeAccordionSpy).toHaveBeenCalled();
     });
   });
 });

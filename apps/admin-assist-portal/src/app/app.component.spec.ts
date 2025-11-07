@@ -1,0 +1,195 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { AppComponent } from './app.component';
+import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
+import { of, Subject } from 'rxjs';
+import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
+import jwt_decode from 'jwt-decode';
+import { AdminAssistPortalRoutes } from '../settings/admin-assist-portal-routes';
+
+jest.mock('jwt-decode', () => ({
+  __esModule: true,
+  default: jest.fn(),
+}));
+
+describe('AppComponent', () => {
+  let component: AppComponent;
+  let fixture: ComponentFixture<AppComponent>;
+  let routerEvents$: Subject<any> = new Subject<any>();
+  let stateService: LoginOrchestrationStateService;
+
+  //#region Service Mocks
+
+  const routerStub = {
+    url: '/dashboard',
+    events: routerEvents$.asObservable(),
+    navigate: jest.fn()
+  } as Partial<Router>;
+
+  const mockActivatedRoute = {
+    firstChild: null,
+    snapshot: { data: {} },
+  };
+
+  const stateServiceStub = {
+    isAuthenticated$: of(true),
+    sessionToken$: of({
+      jwt: 'fake.jwt.token',
+    }),
+    myProfileUrl: 'https://trimble.com/profile',
+    logout: jest.fn()
+  };
+
+  //#endregion
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      declarations: [AppComponent],
+      providers: [
+        { provide: Router, useFactory: () => routerStub },
+        { provide: ActivatedRoute, useValue: mockActivatedRoute },
+        { provide: LoginOrchestrationStateService, useValue: stateServiceStub },
+      ]
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(AppComponent);
+    component = fixture.componentInstance;
+    stateService = TestBed.inject(LoginOrchestrationStateService) as any;
+    fixture.detectChanges();
+  });
+
+  afterEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it('should create the app', () => {
+    expect(component).toBeTruthy();
+  });
+
+  it(`should have as title 'Admin Assist Portal'`, () => {
+    expect(component.title).toEqual('Admin Assist Portal');
+  });
+
+  it('should initialize subscriptions in constructor and update showLayout', () => {
+    routerEvents$.next(new NavigationEnd(1, '/dashboard', '/dashboard'));
+    expect(component.showLayout).toBe(true);
+    expect(component.selectedPath).toBe('dashboard');
+  });
+
+  it('should decode token and call setUserCard', () => {
+    const claims = { picture: 'img.png', email: ['a@b.com'], name: 'John Doe' };
+    (jwt_decode as jest.Mock).mockReturnValue(claims);
+    const setUserCardSpy = jest.spyOn(component as any, 'setUserCard');
+
+    component.ngOnInit?.();
+
+    expect(setUserCardSpy).toHaveBeenCalledWith('img.png', 'a@b.com', 'John Doe');
+  });
+
+  it('should hide layout elements if route has hideLayoutElements true', () => {
+    const route: any = {
+      firstChild: null,
+      snapshot: { data: { hideLayoutElements: true } },
+    };
+    const result = (component as any).isLayoutElementsHidden(route);
+    expect(result).toBe(true);
+  });
+
+  it('should navigate on select menu', () => {
+    const router = TestBed.inject(Router);
+
+    component.onSelectMenu('home');
+
+    expect(router.navigate).toHaveBeenCalledWith(['/', 'home']);
+    expect(component.selectedPath).toBe('home');
+  });
+
+  it('should update expanded on mainMenuOpenChange', () => {
+    component.mainMenuOpenChange({ detail: true });
+    expect(component.expanded).toBe(true);
+  });
+
+  it('should update expanded on onExpandedChange', () => {
+    component.onExpandedChange({ detail: false });
+    expect(component.expanded).toBe(false);
+  });
+
+  it('should toggle profile menu open state', () => {
+    component.isProfileMenuOpen = false;
+    component.toggleProfileUserMenu();
+    expect(component.isProfileMenuOpen).toBe(true);
+
+    component.toggleProfileUserMenu();
+    expect(component.isProfileMenuOpen).toBe(false);
+  });
+
+  it('should open MyTrimble in a new tab', () => {
+    const openSpy = jest.spyOn(window, 'open').mockImplementation(() => null);
+
+    component.onMyTrimbleClick();
+
+    expect(openSpy).toHaveBeenCalledWith(stateService.myProfileUrl, '_blank');
+  });
+
+   it('should call logout and remove localStorage item on signOut', () => {
+    const removeSpy = jest.spyOn(localStorage.__proto__, 'removeItem');
+
+    component.onSignOutClick();
+
+    expect(stateService.logout).toHaveBeenCalledWith(AdminAssistPortalRoutes.Transition);
+    expect(removeSpy).toHaveBeenCalledWith('isInternalUser');
+  });
+
+  it('should close profile menu when clicking outside', () => {
+    component.isProfileMenuOpen = true;
+    const target = document.createElement('div');
+
+    jest.spyOn(target, 'closest').mockReturnValue(null);
+
+    component.onClickOutside(target);
+    expect(component.isProfileMenuOpen).toBe(false);
+  });
+
+  it('should not close profile menu when clicking inside', () => {
+    component.isProfileMenuOpen = true;
+    const target = document.createElement('div');
+
+    jest.spyOn(target, 'closest').mockReturnValue(true as any);
+
+    component.onClickOutside(target);
+    expect(component.isProfileMenuOpen).toBe(true);
+  });
+
+  it('should correctly set user card details', () => {
+    const user = { picture: 'https://img.com/pic.png', email: 'test@trimble.com', name: 'John Doe' };
+    
+    (component as any).setUserCard(user.picture, user.email, user.name);
+    
+    expect(component.userCard.name).toBe('John Doe');
+    expect(component.userCard.email).toBe('test@trimble.com');
+    expect(component.userCard.avatarSrc).toBe(user.picture);
+    expect(component.userCard.initials).toBe('JD');
+  });
+
+  it('should remove avatarSrc if picture contains default_profile', () => {
+    const user = { picture: 'default_profile_pic.png', email: 'a@b.com', name: 'Alice Bob' };
+    
+    (component as any).setUserCard(user.picture, user.email, user.name);
+    
+    expect(component.userCard.avatarSrc).toBeUndefined();
+  });
+
+  it('should detect layout hidden when route has child with data', () => {
+    const childRoute: any = {
+      firstChild: null,
+      snapshot: { data: { hideLayoutElements: false } },
+    };
+    const route: any = {
+      firstChild: childRoute,
+      snapshot: { data: { hideLayoutElements: true } },
+    };
+
+    const result = (component as any).isLayoutElementsHidden(route);
+
+    expect(result).toBe(false);
+  });
+});

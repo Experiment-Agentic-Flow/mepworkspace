@@ -3,7 +3,7 @@
     "itemDescription": "Description de l'article",
     "itemType": "Type d'élément",
     "origin": "Origine",
-    "documentName": "Nom du document",
+    "sourceFile": "Fichier source",
     "count": "Nombre"
   },
   "itemTypes": {
@@ -72,9 +72,10 @@
     "noDataClearFiltersText": "Il n'y a pas d'éléments à afficher. Effacer les filtres."
   },
   "linkedAnnotation": "Cette valeur est liée à une annotation et ne peut être modifiée que sur le dessin.",
-  "restoreQuantities": "Restaurer les quantités basées sur le modèle",
+  "restoreQuantities": "Restaurer la valeur basée sur le modèle",
   "recalculateQuantities": "Annuler la modification manuelle",
   "manualOverwrittenValue": "La valeur a été écrasée manuellement",
+  "linkToAnnotation": "Lien vers l'annotation",
   "views": {
     "defaultView": "Par défaut",
     "viewUpdatedSuccessfully": "Les modifications ont été enregistrées sur \" {{ViewName}} \" View."
