@@ -7,7 +7,7 @@ URLs for the app
 Local: `https://localhost:4200/login?accesstoken=<YOUR_ACCESS_TOKEN>&agentname=<YOUR_AGENT_NAME>` 
 Dev: `https://dev-ai-support-assistant-app.mepdevelopment.net/login?accesstoken=<YOUR_ACCESS_TOKEN>&agentname=<YOUR_AGENT_NAME>` 
 Stage: `https://stg-ai-support-assistant-app.mepdevelopment.net/login?accesstoken=<YOUR_ACCESS_TOKEN>&agentname=<YOUR_AGENT_NAME>` 
-Prod: ``https://ai-support-assistant-app.trimbleplatform.net/login?accesstoken=<YOUR_ACCESS_TOKEN>&agentname=<YOUR_AGENT_NAME>`
+Prod: `https://ai-support-assistant-app.trimbleplatform.net/login?accesstoken=<YOUR_ACCESS_TOKEN>&agentname=<YOUR_AGENT_NAME>`
 
 The UI when the app is successfully loaded:
 ![](../../apps/ai-support-assistant/images/ai-support-assistant.png)
