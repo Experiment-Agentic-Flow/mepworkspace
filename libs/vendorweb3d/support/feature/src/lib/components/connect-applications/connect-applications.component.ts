@@ -15,12 +15,12 @@ export class ConnectApplicationsComponent implements OnInit, OnDestroy {
   appConnectors: { [key: string]: { title: string; button: string; isExpanded: boolean } } = {
     fabrication: {
       title: 'Autodesk Fabrication',
-      button: '2024, 2025 and 2026 compatible',
+      button: '2024, 2025, and 2026 compatible',
       isExpanded: false,
     },
     revit: {
       title: 'Autodesk Revit',
-      button: '2024, 2025 and 2026 compatible',
+      button: '2024, 2025, and 2026 compatible',
       isExpanded: false,
     },
   };
