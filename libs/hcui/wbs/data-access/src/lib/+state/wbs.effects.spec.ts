@@ -14,16 +14,21 @@ import { NodeResponse } from 'trimble-connect-sdk';
 import { WbsStateService } from '../application-services/wbs-state.service';
 import { WbsReferenceData } from '../models/wbsReferenceData';
 import { WbsTreeResponse } from '../models/wbsTreeResponse';
+import { MockService } from 'ng-mocks';
 import { WbsService } from '../services/wbs.service';
 import * as WbsActions from './wbs.actions';
 import { WbsEffects } from './wbs.effects';
 import { WbsFacade } from './wbs.facade';
 import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { MOCK_REFERENCE_WBS_TREES } from '../mock-reference-wbs-trees';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { signal } from '@angular/core';
 
 describe('WbsEffects', () => {
   let actions$: Observable<any>;
   let effects: WbsEffects;
+  let featureFlagsApi: FeatureFlagsApi;
 
   beforeEach(() => {
     const mepToastServiceStub = <any>{
@@ -45,6 +50,10 @@ describe('WbsEffects', () => {
       getCategory() {},
       listTrees() {},
     };
+
+    const featureFlagsApi = MockService(FeatureFlagsApi, {
+      getFlagStatus: () => signal(false),
+    });
 
     const wbsFacade: WbsFacade = <any>{
       getWbsReferenceData() {
@@ -100,6 +109,7 @@ describe('WbsEffects', () => {
         { provide: WbsService, useFactory: () => wbsServiceStub },
         { provide: WbsFacade, useFactory: () => wbsFacade },
         { provide: WbsStateService, useFactory: () => wbsStateService },
+        { provide: FeatureFlagsApi, useFactory: () => featureFlagsApi },
         provideMockActions(() => actions$),
       ],
     });
@@ -221,6 +231,48 @@ describe('WbsEffects', () => {
 
       expect(wbsServiceStub.createForest).toHaveBeenCalledTimes(1);
     });
+
+    it('should use test forest ID when feature flag is ON', () => {
+      const wbsServiceStub = TestBed.inject(WbsService);
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      const treeResponse: WbsTreeResponse = <any>{
+        forestId: 'testForestId',
+      };
+      jest.spyOn(wbsServiceStub, 'createForest').mockReturnValue(of(treeResponse));
+
+      // Mock feature flag to return true
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
+
+      const firstTree = { treeId: 'testTree1', treeName: 'Tree 1' };
+      const secondTree = { treeId: 'testTree2', treeName: 'Tree 2' };
+      const expectedTestForest = 'MepWbsTestForest';
+
+      actions$ = hot('a', {
+        a: WbsActions.createCustomerWbsForest({
+          customerId: 'testForestId',
+          referenceTreeIdNameList: [firstTree, secondTree],
+        }),
+      });
+
+      const effects = TestBed.inject(WbsEffects);
+
+      expect(effects.createCustomerForest$).toBeObservable(
+        hot('(a)', {
+          a: WbsActions.createCustomerForestWbsSuccess({
+            wbsTreeResponse: treeResponse,
+            additionalTreesToCreate: [secondTree],
+          }),
+        })
+      );
+
+      expect(wbsServiceStub.createForest).toHaveBeenCalledWith(
+        expect.objectContaining({
+          forestId: expectedTestForest,
+          id: firstTree.treeId,
+          name: firstTree.treeName,
+        })
+      );
+    });
   });
 
   describe('wbsSetupError$', () => {
@@ -253,9 +305,14 @@ describe('WbsEffects', () => {
   });
 
   describe('loadReferenceData$', () => {
-    it('should return wbsReferenceDataSuccess action', fakeAsync(() => {
+    it('should return wbsReferenceDataSuccess action when feature flag is OFF', fakeAsync(() => {
       actions$ = of(WbsActions.loadWbsReferenceData());
       const wbsService = TestBed.inject(WbsService);
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation(() => {
+        return signal(false);
+      });
 
       const wbsReferenceDataResponse: WbsReferenceData[] = [
         {
@@ -273,7 +330,6 @@ describe('WbsEffects', () => {
       jest.spyOn(wbsService, 'loadReferenceData').mockReturnValue(of(wbsReferenceDataResponse));
 
       const effects = TestBed.inject(WbsEffects);
-
       const result = [];
       effects.loadReferenceData$.subscribe((response) => {
         result.push(response);
@@ -284,22 +340,65 @@ describe('WbsEffects', () => {
       expect(wbsService.loadReferenceData).toHaveBeenCalledTimes(1);
     }));
 
-    it('should dispatch wbsError action when there is an error from WbsService', () => {
-      actions$ = hot('a', { a: WbsActions.loadWbsReferenceData() });
+    it('should return wbsReferenceDataSuccess action with mock reference trees when feature flag is ON', fakeAsync(() => {
+      actions$ = of(WbsActions.loadWbsReferenceData());
       const wbsService = TestBed.inject(WbsService);
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
 
-      jest.spyOn(wbsService, 'loadReferenceData').mockReturnValue(cold('#', {}, 'error'));
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
+        if (arg === 'TruEst_SupportMoreWBS') {
+          return signal(true);
+        }
+        return signal(false);
+      });
 
-      const translocoService = TestBed.inject(TranslocoService);
-      const fakeError = 'Failed to load Work Breakdown data';
-      jest.spyOn(translocoService, 'translate').mockReturnValue(fakeError);
-      const payloadError = { message: fakeError, error: 'error' };
+      const wbsReferenceDataResponse: WbsReferenceData[] = [
+        {
+          forestId: 'testForestId',
+          id: 'testId',
+          industry: Industry.Electrical,
+          region: 'US',
+          treeId: 'testTreeId',
+          treeName: 'testTreeName',
+          tier: Tier.Base,
+          color: 'blue',
+        },
+      ];
+      jest.spyOn(wbsService, 'loadReferenceData').mockReturnValue(of([...wbsReferenceDataResponse]));
 
-      effects = TestBed.inject(WbsEffects);
+      const effects = TestBed.inject(WbsEffects);
+      const result = [];
+      effects.loadReferenceData$.subscribe((response) => {
+        result.push(response);
+      });
+      tick();
 
-      expect(effects.loadReferenceData$).toBeObservable(cold('a', { a: WbsActions.wbsSetupError(payloadError) }));
+      // Should include both the original and the reference trees
+      expect(result[0]).toEqual(
+        WbsActions.loadWbsReferenceDataSuccess([...wbsReferenceDataResponse, ...MOCK_REFERENCE_WBS_TREES])
+      );
       expect(wbsService.loadReferenceData).toHaveBeenCalledTimes(1);
-    });
+    }));
+
+    it('should return wbsSetupError action when there is an error from WbsService', fakeAsync(() => {
+      actions$ = of(WbsActions.loadWbsReferenceData());
+      const wbsService = TestBed.inject(WbsService);
+      const translocoService = TestBed.inject(TranslocoService);
+
+      const fakeError = 'Failed to load Work Breakdown reference data.';
+      jest.spyOn(wbsService, 'loadReferenceData').mockReturnValue(throwError(() => 'error'));
+      jest.spyOn(translocoService, 'translate').mockReturnValue(fakeError);
+
+      const payloadError = { message: fakeError, error: 'error' };
+      const effects = TestBed.inject(WbsEffects);
+      const result = [];
+      effects.loadReferenceData$.subscribe((response) => {
+        result.push(response);
+      });
+      tick();
+
+      expect(result[0]).toEqual(WbsActions.wbsSetupError(payloadError));
+    }));
   });
 
   describe('checkforCustomerWbsForest$', () => {
@@ -368,6 +467,45 @@ describe('WbsEffects', () => {
         hot('a', {
           a: WbsActions.setCustomerForest({
             forestId: expectedCustomerForest,
+            referenceTreeIdNameList: [referenceTree],
+          }),
+        })
+      );
+    });
+
+    it('should use test forest ID when feature flag is ON', () => {
+      const wbsStateService = TestBed.inject(WbsStateService);
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      const customerId = '12345678';
+      jest.spyOn(wbsStateService, 'companySettings$', 'get').mockReturnValue(of(<any>{ tenant: customerId }));
+      const referenceTree = { treeId: '12', treeName: 'tree' };
+
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
+
+      const trees = <any>{
+        data: {
+          items: [
+            {
+              id: 'forestId',
+              name: 'forestName',
+            },
+          ],
+        },
+      };
+
+      const wbsServiceStub = TestBed.inject(WbsService);
+      jest.spyOn(wbsServiceStub, 'listTrees').mockReturnValue(of(trees));
+
+      const expectedTestForest = 'MepWbsTestForest';
+
+      actions$ = hot('a', { a: WbsActions.checkForCustomerWbsForest({ referenceTreeIdNameList: [referenceTree] }) });
+
+      const subject: WbsEffects = TestBed.inject(WbsEffects);
+
+      expect(subject.checkForCustomerWbsForest$).toBeObservable(
+        hot('a', {
+          a: WbsActions.setCustomerForest({
+            forestId: expectedTestForest,
             referenceTreeIdNameList: [referenceTree],
           }),
         })
@@ -1155,6 +1293,49 @@ describe('WbsEffects', () => {
       expect(effects.checkAndCreateCustomerWbsForest$).toBeObservable(
         hot('a', { a: WbsActions.wbsSetupError({ message: payloadError.message, error: payloadError.error }) })
       );
+    });
+
+    it('should use test forest ID when feature flag is ON', () => {
+      const wbsServiceStub = TestBed.inject(WbsService);
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      const referenceTree1 = { treeId: 'testTree1', treeName: 'Tree 1' };
+      const referenceTree2 = { treeId: 'testTree2', treeName: 'Tree 2' };
+      const treeResponse: WbsTreeResponse = <WbsTreeResponse>{
+        id: referenceTree1.treeId,
+      };
+
+      jest.spyOn(wbsServiceStub, 'getCategory').mockReturnValueOnce(of(treeResponse)).mockReturnValueOnce(of(null));
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
+
+      const customerId = '1234';
+      const referenceTreeIdNameList = [referenceTree1, referenceTree2];
+      actions$ = hot('a', {
+        a: WbsActions.checkAndCreateCustomerWbsForest({
+          customerId: customerId,
+          referenceTreeIdNameList: referenceTreeIdNameList,
+        }),
+      });
+
+      const expectedTestForest = 'MepWbsTestForest';
+      const existingTrees = [
+        <any>{
+          id: referenceTree1.treeId,
+          forestId: expectedTestForest,
+        },
+      ];
+      const effects = TestBed.inject(WbsEffects);
+
+      expect(effects.checkAndCreateCustomerWbsForest$).toBeObservable(
+        hot('a', {
+          a: WbsActions.checkAdditionalTreesForForest({
+            forestId: expectedTestForest,
+            existingTrees: existingTrees,
+            additionalTreeIdNameList: [referenceTree2],
+          }),
+        })
+      );
+
+      expect(wbsServiceStub.getCategory).toHaveBeenCalledWith(referenceTree1.treeId, expectedTestForest);
     });
   });
 
