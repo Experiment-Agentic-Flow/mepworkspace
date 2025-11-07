@@ -75,17 +75,12 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
     this.quantityTakeoffManagerFacade.addElementRequest$
       .pipe(
         takeUntil(this.unsubscribe$),
-        filter((shouldAddElement) => {
-          if (!shouldAddElement) {
-            return false;
-          }
-          if (!this.selectedRow?.parentId) {
-            return this.id === this.selectedRow?.id;
-          }
-        })
+        filter((shouldAddElement) => shouldAddElement === true)
       )
       .subscribe(() => {
-        this.handleAddManualElementToItem();
+        if (this.id === this.selectedRow?.id) {
+          this.handleAddManualElementToItem();
+        }
       });
   }
 

@@ -893,19 +893,6 @@ describe('TakeoffElementGridComponent', () => {
       columns: [{ dataField: 'column1', visibleWidth: 'auto', width: 100, visibleIndex: 0, visible: true }],
     };
 
-    // let addRowSpy: jest.SpyInstance;
-    // let getDataSourceSpy: jest.SpyInstance;
-
-    // beforeEach(() => {
-    //   // Create spies for the public side effects
-    //   addRowSpy = jest.fn();
-    //   getDataSourceSpy = jest.fn().mockReturnValue({
-    //     load: jest.fn().mockResolvedValue(undefined),
-    //     items: jest.fn().mockReturnValue([]),
-    //     totalCount: () => 0,
-    //   });
-    // });
-
     it('should call setGridState when gridState changes', () => {
       createComponent();
       const setGridStateSpy = jest.spyOn(component as any, 'setGridState');
@@ -966,81 +953,6 @@ describe('TakeoffElementGridComponent', () => {
 
       expect(setGridStateSpy).toHaveBeenCalled();
     });
-    //   const flushPromises = () => new Promise<void>((resolve) => setImmediate(resolve));
-    //   it('should trigger add row when shouldAddElement changes to true', async () => {
-    //     createComponent();
-
-    //     const addRowSpy = jest.fn(() => {});
-    //     const loadSpy = jest.fn(() => Promise.resolve());
-    //     const itemsSpy = jest.fn(() => []);
-    //     const getDataSourceSpy = jest.fn(() => ({
-    //       load: loadSpy,
-    //       items: itemsSpy,
-    //       totalCount: () => 0,
-    //     }) as any);
-
-    //     component.elementGrid.dxGrid.instance = {
-    //       ...component.elementGrid.dxGrid.instance,
-    //       addRow: addRowSpy,
-    //       cellValue: jest.fn(),
-    //       repaint: jest.fn(),
-    //       getDataSource: getDataSourceSpy,
-    //     };
-
-    //     component.ngOnChanges({
-    //       shouldAddElement: {
-    //         currentValue: true,
-    //         previousValue: false,
-    //         firstChange: false,
-    //         isFirstChange: () => false,
-    //       },
-    //     });
-
-    //     await flushPromises();
-
-    //     expect(getDataSourceSpy).toHaveBeenCalled();
-    //     expect(loadSpy).toHaveBeenCalled();
-    //     expect(addRowSpy).toHaveBeenCalled();
-    //   });
-
-    //   it('should NOT trigger add row when shouldAddElement does not change', fakeAsync(() => {
-    //     createComponent();
-    // component.elementGrid.dxGrid.instance = { ...component.elementGrid.dxGrid.instance, addRow: addRowSpy };
-
-    //     const changes: any = {
-    //       gridState: {
-    //         // some other change
-    //         currentValue: {},
-    //         previousValue: null,
-    //         firstChange: true,
-    //         isFirstChange: () => true,
-    //       },
-    //     };
-
-    //     component.ngOnChanges(changes);
-    //     tick();
-
-    //     expect(addRowSpy).not.toHaveBeenCalled();
-    //   }));
-
-    //   it('should NOT trigger add row when shouldAddElement changes to false', fakeAsync(() => {
-    //     createComponent();
-    // component.elementGrid.dxGrid.instance = { ...component.elementGrid.dxGrid.instance, addRow: addRowSpy };
-
-    //     const changes: any = {
-    //       shouldAddElement: {
-    //         currentValue: false,
-    //         previousValue: true,
-    //         firstChange: false,
-    //         isFirstChange: () => false,
-    //       },
-    //     };
-
-    //     component.ngOnChanges(changes);
-    //     tick();
-
-    //     expect(addRowSpy).not.toHaveBeenCalled();
-    //   }));
   });
 
   describe('setGridState', () => {

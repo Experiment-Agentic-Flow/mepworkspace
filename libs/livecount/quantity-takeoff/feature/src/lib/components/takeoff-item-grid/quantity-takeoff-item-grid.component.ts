@@ -134,7 +134,6 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   excelExporter: excelExporterType = { exportDataGrid };
   private activeWorkflowSubject = new BehaviorSubject<ActiveWorkflow>(ActiveWorkflow.None);
   activeWorkflow$ = this.activeWorkflowSubject.asObservable();
-  isAddNewElementRowVisible$ = this.activeWorkflow$.pipe(map((workflow) => workflow === ActiveWorkflow.AddElement));
   private isAddRowInvalidSubject = new BehaviorSubject<boolean>(true);
   isAddRowInvalid$ = this.isAddRowInvalidSubject.asObservable();
 
@@ -175,8 +174,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     private quantityTakeoffItemQuantitiesFacade: QuantityTakeoffItemQuantitiesFacade,
     private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
     private annotationsApi: AnnotationsApi,
-    private drawingsApi: DrawingsApi,
-    private store: Store
+    private drawingsApi: DrawingsApi
   ) {
     this.initializeAnnotationPersistence();
     this.handleCancelRunSuccess();
@@ -810,10 +808,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       this.quantityTakeoffManagerFacade.quantityTakeoffIdsForDeletion$,
     ])
       .pipe(
-        filter(
-          ([isTakeoffItemDeleted, quantityTakeoffIds]) =>
-            isTakeoffItemDeleted === true
-        ),
+        filter(([isTakeoffItemDeleted, quantityTakeoffIds]) => isTakeoffItemDeleted === true),
         takeUntil(this.unsubscribe$)
       )
       .subscribe(([isTakeoffItemDeleted, quantityTakeoffIds]) => {
@@ -1395,13 +1390,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         id: 'addTakeoffElementButton',
         imageSrc: 'assets/images/add_Takeoff_element_button.svg',
         // Disable when no selection OR when the selected row is an element (has a parentId)
-        disableItem$: this.selectedRows.asObservable().pipe(
-          map((rows) => {
-            if (rows.length === 0) return true;
-            const selected = rows[0] as QuantityTakeoffItem;
-            return !!selected?.parentId; // parentId present => element row
-          })
-        ),
+        disableItem$: this.selectedRows.asObservable().pipe(map((rows) => rows.length <= 0 || !!rows[0]?.parentId)),
         tooltipText: this.translocoService.translate(
           featureScopeName + '.addTakeoff.addTakeoffElement.addTakeoffElementToolTipText'
         ),
