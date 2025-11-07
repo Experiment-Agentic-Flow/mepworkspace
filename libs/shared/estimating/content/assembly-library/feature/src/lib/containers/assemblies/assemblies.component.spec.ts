@@ -1,6 +1,6 @@
 import { CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { SchedulesFacade, AssembliesFacade } from '@hcworkspace/shared/estimating/content/assembly-library/data-access';
+import { AssembliesFacade } from '@hcworkspace/shared/estimating/content/assembly-library/data-access';
 import {
   Assembly,
   ReplaceAssemblyRequest,
@@ -17,8 +17,8 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { TRANSLOCO_SCOPE, TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { featureScopeName } from '../../transloco.scope';
 import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
-import { DesignationsAutoCreateComponent } from '../designations-auto-create/designations-auto-create.component';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { SchedulesFacade } from '@hcworkspace/shared/estimating/schedules/data-access';
 
 describe('AssembliesComponent', () => {
   let component: AssembliesComponent;
@@ -27,7 +27,7 @@ describe('AssembliesComponent', () => {
   let assembliesFacade: AssembliesFacade;
   let estimatesApi: EstimatesApi;
   let featureFlagsApi: FeatureFlagsApi;
-  let SchedulesFacade: SchedulesFacade;
+  let schedulesFacade: SchedulesFacade;
   let sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi;
 
   beforeEach(() => {
@@ -54,7 +54,7 @@ describe('AssembliesComponent', () => {
     sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi);
     sharedGraphicalTakeoffApi.cancelAllSelectionRectangles = jest.fn();
 
-    SchedulesFacade = MockService(SchedulesFacade, {
+    schedulesFacade = MockService(SchedulesFacade, {
       createAiDesignationsSuccess$: EMPTY,
     });
 
@@ -103,7 +103,7 @@ describe('AssembliesComponent', () => {
         { provide: AssembliesFacade, useValue: assembliesFacade },
         { provide: EstimatesApi, useValue: estimatesApi },
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
-        { provide: SchedulesFacade, useValue: SchedulesFacade },
+        { provide: SchedulesFacade, useValue: schedulesFacade },
         { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
         {
           provide: TRANSLOCO_SCOPE,
@@ -137,7 +137,7 @@ describe('AssembliesComponent', () => {
 
   describe('createAiDesignationsSuccess$', () => {
     it('should call closePopUp when createAiDesignationsSuccess$ emits', () => {
-      const SchedulesFacade: SchedulesFacade = TestBed.inject(SchedulesFacade);
+      const schedulesFacade: SchedulesFacade = TestBed.inject(SchedulesFacade);
       const createAiDesignationsSubject = new Subject<any>();
       SchedulesFacade.createAiDesignationsSuccess$ = createAiDesignationsSubject.asObservable();
       initComponent();
