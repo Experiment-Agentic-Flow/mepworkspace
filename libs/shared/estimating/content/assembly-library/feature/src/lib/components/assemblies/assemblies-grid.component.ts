@@ -30,6 +30,10 @@ import { Assembly, ContentList, CreateAssemblyRequest } from '@hcworkspace/share
 import { ContentListManagementApi } from '@hcworkspace/shared/content/list-management/api';
 import { ContentListManagementApiService } from '@hcworkspace/shared/content/list-management/data-access';
 import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
+import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
+
+const assembliesGrid_settingsKey = 'assembliesGridState';
+const designationsGrid_settingsKey = 'designationsGridState';
 
 @Component({
   selector: 'mep-assemblies-grid',
@@ -77,6 +81,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
     private mepDialog: MepDialogService,
     private assembliesFacade: AssembliesFacade,
     private contentListManagementApi: ContentListManagementApi,
+    private userSettingsApi: UserSettingsApi,
     @Inject(TRANSLOCO_SCOPE) readonly translationScopes: ProviderScope[]
   ) {
     this.translationScope = translationScopes.find((x) => x.scope === featureScopeName);
@@ -197,6 +202,9 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
   setupGridOptions(): void {
     this.gridOptions = this.gridConfig.getGridOptions(this.assemblyCategory);
     this.gridOptions.columnAutoWidth = false;
+    this.gridOptions.allowColumnResizing = true;
+    this.gridOptions.columnResizingMode = 'widget';
+    this.gridOptions.columnMinWidth = 50;
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.toolbarOptions.items = [];
@@ -206,7 +214,23 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
       showScrollbar: 'onHover',
       columnRenderingMode: 'virtual',
     });
-    this.gridOptions.stateStoring.enabled = false;
+
+    // Enable state storing for column widths per user
+    const settingsKey =
+      this.assemblyCategory === AssemblyCategory.Designation
+        ? designationsGrid_settingsKey
+        : assembliesGrid_settingsKey;
+
+    this.gridOptions.stateStoring = {
+      enabled: true,
+      type: 'custom',
+      customSave: (state) => {
+        this.customSave(state, settingsKey);
+      },
+      customLoad: () => {
+        return this.customLoad(settingsKey);
+      },
+    };
     this.gridOptions.toolbarOptions.items = [
       {
         ...defaultCustomButtonToolbarItem,
@@ -375,5 +399,17 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
 
   onRowMoved(e: RowMove) {
     this.assembliesFacade.moveAssembly(e.itemToMove.id, e.lowerBoundKey, e.upperBoundKey);
+  }
+
+  private customLoad(gridStoreKey: string): any {
+    return this.userSettingsApi.userSettings()?.[gridStoreKey];
+  }
+
+  private customSave(state: any, gridStoreKey: string) {
+    // Store only column settings (width, order, visibility)
+    const settingsToStore = {
+      columns: state.columns,
+    };
+    this.userSettingsApi.updateUserSettings(gridStoreKey, settingsToStore);
   }
 }
