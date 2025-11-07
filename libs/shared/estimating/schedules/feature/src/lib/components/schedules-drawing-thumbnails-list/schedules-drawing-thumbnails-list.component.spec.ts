@@ -1,21 +1,21 @@
 import { CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { DesignationsDrawingThumbnailsListComponent } from './schedules-drawing-thumbnails-list.component';
+import { SchedulesDrawingThumbnailsListComponent } from './schedules-drawing-thumbnails-list.component';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { CommonModule } from '@angular/common';
 import { DxListModule } from 'devextreme-angular';
 import { EMPTY, of } from 'rxjs';
 import { MockService } from 'ng-mocks';
-import { SchedulesFacade } from '@hcworkspace/shared/estimating/content/assembly-library/data-access';
+import { SchedulesFacade } from '@hcworkspace/shared/estimating/schedules/data-access';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { WritableSignal } from '@angular/core/chrome_dev_tools_performance.d-DvzAxqBc';
 
-describe('DesignationsDrawingThumbnailsListComponent', () => {
-  let component: DesignationsDrawingThumbnailsListComponent;
-  let fixture: ComponentFixture<DesignationsDrawingThumbnailsListComponent>;
+describe('SchedulesDrawingThumbnailsListComponent', () => {
+  let component: SchedulesDrawingThumbnailsListComponent;
+  let fixture: ComponentFixture<SchedulesDrawingThumbnailsListComponent>;
   let drawingsFacadeMock: DrawingsFacade;
-  let SchedulesFacade: SchedulesFacade;
+  let schedulesFacade: SchedulesFacade;
   let sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi;
   let selectedDrawingSignal: WritableSignal<Drawing>;
   let selectionRectanglesSignal: WritableSignal<any[]>;
@@ -28,7 +28,7 @@ describe('DesignationsDrawingThumbnailsListComponent', () => {
       currentActiveDrawings$: EMPTY,
     });
 
-    SchedulesFacade = MockService(SchedulesFacade, {
+    schedulesFacade = MockService(SchedulesFacade, {
       aiSchedules$: of([]),
       aiSelectedDrawing: selectedDrawingSignal,
     });
@@ -38,25 +38,19 @@ describe('DesignationsDrawingThumbnailsListComponent', () => {
     });
 
     TestBed.configureTestingModule({
+      declarations: [SchedulesDrawingThumbnailsListComponent],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
-      imports: [CommonModule, DxListModule, DesignationsDrawingThumbnailsListComponent],
+      imports: [CommonModule, DxListModule],
       providers: [
         { provide: DrawingsFacade, useValue: drawingsFacadeMock },
-        { provide: SchedulesFacade, useValue: SchedulesFacade },
+        { provide: SchedulesFacade, useValue: schedulesFacade },
         { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
       ],
     }).compileComponents();
-
-    TestBed.overrideComponent(DesignationsDrawingThumbnailsListComponent, {
-      set: {
-        imports: [CommonModule, DxListModule],
-        schemas: [CUSTOM_ELEMENTS_SCHEMA],
-      },
-    });
   });
 
   function initComponent() {
-    fixture = TestBed.createComponent(DesignationsDrawingThumbnailsListComponent);
+    fixture = TestBed.createComponent(SchedulesDrawingThumbnailsListComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   }
@@ -166,10 +160,10 @@ describe('DesignationsDrawingThumbnailsListComponent', () => {
       const mockSchedules = [<any>{ id: 's1', drawingId: '1', scheduleName: 'Schedule 1' }];
 
       const drawingsFacade = TestBed.inject(DrawingsFacade);
-      const SchedulesFacade = TestBed.inject(SchedulesFacade);
+      const schedulesFacade = TestBed.inject(SchedulesFacade);
 
       drawingsFacade.currentActiveDrawings$ = of(mockDrawings);
-      SchedulesFacade.aiSchedules$ = of(mockSchedules);
+      schedulesFacade.aiSchedules$ = of(mockSchedules);
 
       initComponent();
 
@@ -184,10 +178,10 @@ describe('DesignationsDrawingThumbnailsListComponent', () => {
       const mockSchedules = [<any>{ id: 's1', drawingId: '2', scheduleName: 'Schedule 1' }];
 
       const drawingsFacade = TestBed.inject(DrawingsFacade);
-      const SchedulesFacade = TestBed.inject(SchedulesFacade);
+      const schedulesFacade = TestBed.inject(SchedulesFacade);
 
       drawingsFacade.currentActiveDrawings$ = of(mockDrawings);
-      SchedulesFacade.aiSchedules$ = of(mockSchedules);
+      schedulesFacade.aiSchedules$ = of(mockSchedules);
 
       initComponent();
 
@@ -201,10 +195,10 @@ describe('DesignationsDrawingThumbnailsListComponent', () => {
       const mockDrawings = [{ id: '1', numberText: 'A-101', isDigitalDrawing: true } as Drawing];
 
       const drawingsFacade = TestBed.inject(DrawingsFacade);
-      const SchedulesFacade = TestBed.inject(SchedulesFacade);
+      const schedulesFacade = TestBed.inject(SchedulesFacade);
 
       drawingsFacade.currentActiveDrawings$ = of(mockDrawings);
-      SchedulesFacade.aiSchedules$ = of(null);
+      schedulesFacade.aiSchedules$ = of(null);
 
       initComponent();
 
@@ -222,10 +216,10 @@ describe('DesignationsDrawingThumbnailsListComponent', () => {
       const mockSchedules = [<any>{ id: 's1', drawingId: '1', scheduleName: 'Schedule 1' }];
 
       const drawingsFacade = TestBed.inject(DrawingsFacade);
-      const SchedulesFacade = TestBed.inject(SchedulesFacade);
+      const schedulesFacade = TestBed.inject(SchedulesFacade);
 
       drawingsFacade.currentActiveDrawings$ = of(mockDrawings);
-      SchedulesFacade.aiSchedules$ = of(mockSchedules);
+      schedulesFacade.aiSchedules$ = of(mockSchedules);
 
       initComponent();
 

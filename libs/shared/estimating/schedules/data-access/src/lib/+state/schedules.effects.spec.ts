@@ -10,26 +10,26 @@ import { provideMockStore } from '@ngrx/store/testing';
 import { cold, hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
 import { EMPTY, endWith, of, ReplaySubject, throwError } from 'rxjs';
-import * as AiDesignationsOrchestratorActions from './ai-designations.actions';
-import { ngrxSignalr } from './ai-designations-orchestrator.effects';
+import * as AiDesignationsOrchestratorActions from './schedules.actions';
+import { ngrxSignalr } from './schedules.effects';
 import { ISignalRHub, signalrHubUnstarted } from 'ngrx-signalr-core';
 import { AI_DESIGNATIONS_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/content/assembly-library/tokens';
 import { Guid } from 'guid-typescript';
-import { SchedulesEffects } from './ai-designations-orchestrator.effects';
-import { AiDesignationsService } from '../../services/ai-designations.service';
+import { SchedulesEffects } from './schedules.effects';
+import { SchedulesService } from '../services/schedules.service';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { signal } from '@angular/core';
-import { AssembliesPartialState } from '../assemblies.reducer';
+import { SchedulesPartialState } from './schedules.reducer';
 import {
   ContentListManagementCommands,
   ContentListManagementEvents,
 } from '@hcworkspace/shared/content/list-management/api';
 import { MockStore } from '@ngrx/store/testing';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { SchedulesFacade } from './ai-designations.facade';
+import { SchedulesFacade } from './schedules.facade';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 
-describe('AiDesignationsOrchestratorEffects', () => {
+describe('SchedulesEffects', () => {
   const initialState = {
     assemblyItems: [],
     searchForItemsFailed: false,
@@ -49,12 +49,12 @@ describe('AiDesignationsOrchestratorEffects', () => {
     aiSelectedDrawing: null,
   };
 
-  let store: MockStore<AssembliesPartialState>;
+  let store: MockStore<SchedulesPartialState>;
   let actions$;
-  let aiDesignationsService: AiDesignationsService;
+  let schedulesService: SchedulesService;
   let toastService: MepToastService;
   let estimatesApi: EstimatesApi;
-  let SchedulesFacade: SchedulesFacade;
+  let schedulesFacade: SchedulesFacade;
 
   const aiDesignationsSagaHub = {
     hubName: 'updateAssemblyHub',
@@ -68,14 +68,14 @@ describe('AiDesignationsOrchestratorEffects', () => {
       selectedEstimateId: signal(null),
     });
 
-    SchedulesFacade = MockService(SchedulesFacade, {
-      aiSelectedDrawing: signal(null),
+    schedulesFacade = MockService(SchedulesFacade, {
+     aiSelectedDrawing: signal(null),
       aiSchedulesInProgress: signal([]),
     });
 
     toastService = MockService(MepToastService);
 
-    aiDesignationsService = MockService(AiDesignationsService);
+    schedulesService = MockService(SchedulesService);
 
     TestBed.configureTestingModule({
       imports: [
@@ -92,11 +92,11 @@ describe('AiDesignationsOrchestratorEffects', () => {
         SchedulesEffects,
         provideMockActions(() => actions$),
         provideMockStore(),
-        { provide: AiDesignationsService, useValue: aiDesignationsService },
+        { provide: SchedulesService, useValue: schedulesService },
         { provide: MepToastService, useValue: toastService },
         { provide: AI_DESIGNATIONS_SAGA_HUB_HOST_URI_BASE, useFactory: () => aiDesignationsSagaHub },
         { provide: EstimatesApi, useFactory: () => estimatesApi },
-        { provide: SchedulesFacade, useValue: SchedulesFacade },
+        { provide: schedulesFacade, useValue: schedulesFacade },
       ],
     });
   });
@@ -110,7 +110,7 @@ describe('AiDesignationsOrchestratorEffects', () => {
     };
 
     it('should call the orchestrator service with the request information', async () => {
-      const serviceSpy = jest.spyOn(aiDesignationsService, 'getAiDesignations').mockReturnValue(of({}));
+      const serviceSpy = jest.spyOn(schedulesService, 'getAiSchedules').mockReturnValue(of({}));
       const guid = Guid.create();
       jest.spyOn(Guid, 'create').mockReturnValue(guid);
 
@@ -134,7 +134,7 @@ describe('AiDesignationsOrchestratorEffects', () => {
       const toastServiceStub = TestBed.inject(MepToastService);
       const toastSpy = jest.spyOn(toastServiceStub, 'error');
       const serviceSpy = jest
-        .spyOn(aiDesignationsService, 'getAiDesignations')
+        .spyOn(schedulesService, 'getAiSchedules')
         .mockImplementation(() => throwError({ message: 'Test Error' }));
       const guid = Guid.create();
       jest.spyOn(Guid, 'create').mockReturnValue(guid);
@@ -170,8 +170,8 @@ describe('AiDesignationsOrchestratorEffects', () => {
     it('should call the designations service to start the process of creating designations', () => {
        const guid = Guid.create();
       jest.spyOn(Guid, 'create').mockReturnValue(guid);
-      const aiDesignationsService = TestBed.inject(AiDesignationsService);
-      jest.spyOn(aiDesignationsService, 'createAiDesignationsAndContentList').mockReturnValue(of(true));
+      const schedulesService = TestBed.inject(SchedulesService);
+      jest.spyOn(schedulesService, 'createAiDesignationsAndContentList').mockReturnValue(of(true));
       const action = AiDesignationsOrchestratorActions.createAiDesignationsAndContentList({
         estimateId: 'est-123',
         designations: [
@@ -190,7 +190,7 @@ describe('AiDesignationsOrchestratorEffects', () => {
       subject.createAiDesignationsAndContentList$.subscribe((result) => emits.push(result));
 
       expect(emits[0]).toEqual(AiDesignationsOrchestratorActions.createAiDesignationsAndContentListStarted());
-      expect(aiDesignationsService.createAiDesignationsAndContentList).toHaveBeenCalledWith({
+      expect(schedulesService.createAiDesignationsAndContentList).toHaveBeenCalledWith({
         estimateId: 'est-123',
         designations: [{ id: 'd-1', description: 'test designation' }, { id: 'd-2', description: 'another designation' }],
         categories: ['cat-a'],
@@ -299,8 +299,8 @@ describe('AiDesignationsOrchestratorEffects', () => {
         },
       ];
 
-      const SchedulesFacade = TestBed.inject(SchedulesFacade);
-      SchedulesFacade.aiSchedulesInProgress = signal(['Test_1234']);
+      const schedulesFacade = TestBed.inject(SchedulesFacade);
+      schedulesFacade.aiSchedulesInProgress = signal(['Test_1234']);
 
       const toastService = TestBed.inject(MepToastService);
       const toastSpy = jest.spyOn(toastService, 'success');
@@ -374,8 +374,8 @@ describe('AiDesignationsOrchestratorEffects', () => {
         },
       ];
 
-      const SchedulesFacade = TestBed.inject(SchedulesFacade);
-      SchedulesFacade.aiSchedulesInProgress = signal([]);
+      const schedulesFacade = TestBed.inject(SchedulesFacade);
+      schedulesFacade.aiSchedulesInProgress = signal([]);
 
       const toastService = TestBed.inject(MepToastService);
       const toastSpy = jest.spyOn(toastService, 'success');
@@ -440,8 +440,8 @@ describe('AiDesignationsOrchestratorEffects', () => {
         },
       ];
 
-      const SchedulesFacade = TestBed.inject(SchedulesFacade);
-      SchedulesFacade.aiSchedulesInProgress = signal(['Test_1234']);
+      const schedulesFacade = TestBed.inject(SchedulesFacade);
+      schedulesFacade.aiSchedulesInProgress = signal(['Test_1234']);
 
       const toastService = TestBed.inject(MepToastService);
       const toastSpy = jest.spyOn(toastService, 'error');
@@ -514,9 +514,9 @@ describe('AiDesignationsOrchestratorEffects', () => {
         },
       ];
 
-      const SchedulesFacade = TestBed.inject(SchedulesFacade);
-      SchedulesFacade.aiSchedulesInProgress = signal(['Test_1234']);
-      SchedulesFacade.aiSelectedDrawing = signal({
+      const schedulesFacade = TestBed.inject(SchedulesFacade);
+      schedulesFacade.aiSchedulesInProgress = signal(['Test_1234']);
+      schedulesFacade.aiSelectedDrawing = signal({
         id: '1',
         name: 'Test Drawing',
         isDigitalDrawing: true,
@@ -592,8 +592,8 @@ describe('AiDesignationsOrchestratorEffects', () => {
         },
       ];
 
-      const SchedulesFacade = TestBed.inject(SchedulesFacade);
-      SchedulesFacade.aiSchedulesInProgress = signal(['Test_1234']);
+      const schedulesFacade = TestBed.inject(SchedulesFacade);
+      schedulesFacade.aiSchedulesInProgress = signal(['Test_1234']);
 
       const toastService = TestBed.inject(MepToastService);
       const toastSpy = jest.spyOn(toastService, 'success');
@@ -658,9 +658,9 @@ describe('AiDesignationsOrchestratorEffects', () => {
       const userId = 'userId';
       const estimateId = '1098765';
 
-      const SchedulesFacade = TestBed.inject(SchedulesFacade);
-      SchedulesFacade.aiSchedulesInProgress = signal(['Test_1234']);
-      SchedulesFacade.aiSelectedDrawing = signal({
+      const schedulesFacade = TestBed.inject(SchedulesFacade);
+      schedulesFacade.aiSchedulesInProgress = signal(['Test_1234']);
+      schedulesFacade.aiSelectedDrawing = signal({
         id: '1',
         name: 'Test Drawing',
         isDigitalDrawing: true,
@@ -727,9 +727,9 @@ describe('AiDesignationsOrchestratorEffects', () => {
       const userId = 'userId';
       const estimateId = '1098765';
 
-      const SchedulesFacade = TestBed.inject(SchedulesFacade);
-      SchedulesFacade.aiSchedulesInProgress = signal([]);
-      SchedulesFacade.aiSelectedDrawing = signal({
+      const schedulesFacade = TestBed.inject(SchedulesFacade);
+      schedulesFacade.aiSchedulesInProgress = signal([]);
+      schedulesFacade.aiSelectedDrawing = signal({
         id: '1',
         name: 'Test Drawing',
         isDigitalDrawing: true,

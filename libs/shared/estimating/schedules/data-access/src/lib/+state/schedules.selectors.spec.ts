@@ -1,12 +1,12 @@
-import { ASSEMBLIES_FEATURE_KEY, AssembliesPartialState, initialState } from '../assemblies.reducer';
-import { aiDesignationsQuery } from './ai-designations.selectors';
+import { SCHEDULES_FEATURE_KEY, SchedulesPartialState, initialState } from './schedules.reducer';
+import { schedulesQuery } from './schedules.selectors';
 
 describe('AiDesignations Selectors', () => {
-  let storeState: AssembliesPartialState;
+  let storeState: SchedulesPartialState;
 
   beforeEach(() => {
     storeState = {
-      assemblies: { ...initialState },
+      schedules: { ...initialState },
     };
   });
 
@@ -14,7 +14,7 @@ describe('AiDesignations Selectors', () => {
     it('should return the initial AI schedules array', () => {
       const expected = [];
 
-      const result = aiDesignationsQuery.getAiSchedules(storeState);
+      const result = schedulesQuery.getAiSchedules(storeState);
 
       expect(result).toEqual(expected);
     });
@@ -24,9 +24,9 @@ describe('AiDesignations Selectors', () => {
         { id: '1', scheduleName: 'Schedule 1' },
         { id: '2', scheduleName: 'Schedule 2' },
       ];
-      storeState[ASSEMBLIES_FEATURE_KEY].aiSchedules = <any>expected;
+      storeState[SCHEDULES_FEATURE_KEY].aiSchedules = <any>expected;
 
-      const result = aiDesignationsQuery.getAiSchedules(storeState);
+      const result = schedulesQuery.getAiSchedules(storeState);
 
       expect(result).toEqual(expected);
     });
@@ -35,9 +35,9 @@ describe('AiDesignations Selectors', () => {
   describe('getAiSchedulesInProgress ()', () => {
     it('should return the drawings ids in progress', () => {
       const expected = ['test_1234', 'test_5678'];
-      storeState[ASSEMBLIES_FEATURE_KEY].aiSchedulesInProgress = <any>expected;
+      storeState[SCHEDULES_FEATURE_KEY].aiSchedulesInProgress = <any>expected;
 
-      const result = aiDesignationsQuery.getAiSchedulesInProgress(storeState);
+      const result = schedulesQuery.getAiSchedulesInProgress(storeState);
 
       expect(result).toEqual(expected);
     });
@@ -45,15 +45,15 @@ describe('AiDesignations Selectors', () => {
 
   describe('getShowAISchedulesPreviewPanel()', () => {
     it('should return the initial show AI schedules preview panel value', () => {
-      const result = aiDesignationsQuery.getShowAISchedulesPreviewPanel(storeState);
+      const result = schedulesQuery.getShowAISchedulesPreviewPanel(storeState);
 
       expect(result).toBeFalsy();
     });
 
     it('should return the show AI schedules preview panel value', () => {
-      storeState[ASSEMBLIES_FEATURE_KEY].showAISchedulesPreviewPanel = true;
+      storeState[SCHEDULES_FEATURE_KEY].showAISchedulesPreviewPanel = true;
 
-      const result = aiDesignationsQuery.getShowAISchedulesPreviewPanel(storeState);
+      const result = schedulesQuery.getShowAISchedulesPreviewPanel(storeState);
 
       expect(result).toBeTruthy();
     });
@@ -62,9 +62,9 @@ describe('AiDesignations Selectors', () => {
   describe('getAiSelectedDrawing()', () => {
     it('should return the show AI selected drawing value', () => {
       const expected = { id: 'drawing-123' };
-      storeState[ASSEMBLIES_FEATURE_KEY].aiSelectedDrawing = <any>expected;
+      storeState[SCHEDULES_FEATURE_KEY].aiSelectedDrawing = <any>expected;
 
-      const result = aiDesignationsQuery.getAiSelectedDrawing(storeState);
+      const result = schedulesQuery.getAiSelectedDrawing(storeState);
 
       expect(result).toEqual(expected);
     });

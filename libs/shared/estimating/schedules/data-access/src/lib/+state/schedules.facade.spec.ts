@@ -6,11 +6,11 @@ import {
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { ReplaySubject } from 'rxjs';
-import { SchedulesFacade } from './ai-designations.facade';
-import { AssembliesPartialState, AssembliesState } from '../assemblies.reducer';
+import { SchedulesFacade } from './schedules.facade';
+import { SchedulesPartialState, SchedulesState } from './schedules.reducer';
 import { provideMockActions } from '@ngrx/effects/testing';
-import * as AiDesignationsActions from './ai-designations.actions';
-import { aiDesignationsQuery } from './ai-designations.selectors';
+import * as AiDesignationsActions from './schedules.actions';
+import { schedulesQuery } from './schedules.selectors';
 import { AI_DESIGNATIONS_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/content/assembly-library/tokens';
 import { createSignalRHub, stopSignalRHub } from 'ngrx-signalr-core';
 
@@ -34,7 +34,7 @@ describe('SchedulesFacade', () => {
     aiSelectedDrawing: null,
   };
 
-  let store: MockStore<AssembliesPartialState>;
+  let store: MockStore<SchedulesPartialState>;
 
   let actions$: ReplaySubject<any>;
 
@@ -54,7 +54,7 @@ describe('SchedulesFacade', () => {
       ],
     });
 
-    store = TestBed.inject(Store) as MockStore<AssembliesPartialState>;
+    store = TestBed.inject(Store) as MockStore<SchedulesPartialState>;
     jest.spyOn(store, 'dispatch');
   });
 
@@ -70,7 +70,7 @@ describe('SchedulesFacade', () => {
   it('aiSchedules$ should return a list of schedules', () => {
     const expectedValue = [{ id: '422875' }, { id: '741292' }];
     const storeMock = TestBed.inject(Store) as MockStore;
-    storeMock.overrideSelector(aiDesignationsQuery.getAiSchedules, <any>expectedValue);
+    storeMock.overrideSelector(schedulesQuery.getAiSchedules, <any>expectedValue);
 
     const subject = TestBed.inject(SchedulesFacade);
 
@@ -100,7 +100,7 @@ describe('SchedulesFacade', () => {
   it('aiSelectedDrawing$ should return the selected drawing as an observable', () => {
     const expectedValue = { id: 'drawing-123' };
     const storeMock = TestBed.inject(Store) as MockStore;
-    storeMock.overrideSelector(aiDesignationsQuery.getAiSelectedDrawing, <any>expectedValue);
+    storeMock.overrideSelector(schedulesQuery.getAiSelectedDrawing, <any>expectedValue);
 
     const subject = TestBed.inject(SchedulesFacade);
 
@@ -113,7 +113,7 @@ describe('SchedulesFacade', () => {
   it('aiSchedules should return a list of schedules', () => {
     const expectedValue = <any>[{ id: 'schedule-1' }, { id: 'schedule-2' }];
     const storeMock = TestBed.inject(Store) as MockStore;
-    storeMock.overrideSelector(aiDesignationsQuery.getAiSchedules, expectedValue);
+    storeMock.overrideSelector(schedulesQuery.getAiSchedules, expectedValue);
 
     const subject = TestBed.inject(SchedulesFacade);
 
@@ -123,7 +123,7 @@ describe('SchedulesFacade', () => {
   it('aiSchedulesInProgress should return a list of drawing ids of get ai schedules in progress', () => {
     const expectedValue = <any>['test_1234', 'test_5678'];
     const storeMock = TestBed.inject(Store) as MockStore;
-    storeMock.overrideSelector(aiDesignationsQuery.getAiSchedulesInProgress, expectedValue);
+    storeMock.overrideSelector(schedulesQuery.getAiSchedulesInProgress, expectedValue);
 
     const subject = TestBed.inject(SchedulesFacade);
 
@@ -132,7 +132,7 @@ describe('SchedulesFacade', () => {
 
   it('showAISchedulesPreviewPanel should true if the panel should be shown', () => {
     const storeMock = TestBed.inject(Store) as MockStore;
-    storeMock.overrideSelector(aiDesignationsQuery.getShowAISchedulesPreviewPanel, true);
+    storeMock.overrideSelector(schedulesQuery.getShowAISchedulesPreviewPanel, true);
 
     const subject = TestBed.inject(SchedulesFacade);
 
@@ -141,7 +141,7 @@ describe('SchedulesFacade', () => {
 
   it('aiSelectedDrawing should return a signal of the selected drawing', () => {
     const storeMock = TestBed.inject(Store) as MockStore;
-    storeMock.overrideSelector(aiDesignationsQuery.getAiSelectedDrawing, <any>{ id: 'drawing-123' });
+    storeMock.overrideSelector(schedulesQuery.getAiSelectedDrawing, <any>{ id: 'drawing-123' });
 
     const subject = TestBed.inject(SchedulesFacade);
 
@@ -229,18 +229,18 @@ describe('SchedulesFacade', () => {
     });
   });
 
-  it('aiDrawingSelected should dispatch drawingSelected action', () => {
+  it('scheduleDrawingSelected should dispatch drawingSelected action', () => {
     const expectedDrawing = <any>{ id: 'drawing-123' };
     const subject = TestBed.inject(SchedulesFacade);
 
-    subject.aiDrawingSelected(expectedDrawing);
+    subject.scheduleDrawingSelected(expectedDrawing);
 
     expect(store.dispatch).toHaveBeenCalledWith(AiDesignationsActions.drawingSelected({ drawing: expectedDrawing }));
   });
 
   it('showAISchedulesPreviewPanel signal should return value from getShowAISchedulesPreviewPanel', () => {
     const storeMock = TestBed.inject(Store) as MockStore;
-    storeMock.overrideSelector(aiDesignationsQuery.getShowAISchedulesPreviewPanel, true);
+    storeMock.overrideSelector(schedulesQuery.getShowAISchedulesPreviewPanel, true);
 
     const subject = TestBed.inject(SchedulesFacade);
     expect(subject.showAISchedulesPreviewPanel()).toEqual(true);

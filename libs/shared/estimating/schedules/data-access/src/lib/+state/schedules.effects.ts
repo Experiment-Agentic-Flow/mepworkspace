@@ -66,7 +66,7 @@ export class SchedulesEffects {
           estimateId: action.aiDesignationsRequest.estimateId,
         };
 
-        return this.schedulesService.getAiDesignations(aiDesignationsRequest).pipe(
+        return this.schedulesService.getAiSchedules(aiDesignationsRequest).pipe(
           map((_) => {
             return SchedulesActions.getAiDesignationsStarted();
           }),
