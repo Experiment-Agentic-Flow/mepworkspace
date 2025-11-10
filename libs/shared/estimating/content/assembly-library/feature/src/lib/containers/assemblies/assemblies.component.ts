@@ -17,7 +17,6 @@ import { FeatureFlags } from '../../../../../custom-assemblies-flags';
 import { DxPopupModule } from 'devextreme-angular';
 import { DropDownButtonItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
-import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { SharedSchedulesFeatureModule } from '@hcworkspace/shared/estimating/schedules/feature';
 import { ContentList } from '@hcworkspace/shared/content/list-management/model';
@@ -57,6 +56,9 @@ export class AssembliesComponent {
   showDesignationsAutoCreate: boolean = false;
   translationScope: ProviderScope | undefined;
   showInProgressSpinner: boolean = false;
+  scheduleReaderTile: string = '';
+  scheduleReaderDescription: string = '';
+
 
   @Input() assemblyCategory: string;
 
@@ -71,7 +73,6 @@ export class AssembliesComponent {
     private featureFlagsApi: FeatureFlagsApi,
     private translocoService: TranslocoService,
     private schedulesApi: SchedulesApi,
-    private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
     @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[]
   ) {
     this.contentListManagementApi.showOrderedContent();
@@ -113,6 +114,22 @@ export class AssembliesComponent {
             },
           ];
         });
+
+      this.translocoService
+        .selectTranslate('designationsAutoCreate.createDesignationsFromListTitle', {}, this.translationScope)
+        .pipe(take(1))
+        .subscribe((translatedText) => {
+         this.scheduleReaderTile = translatedText;
+        });
+      
+       this.translocoService
+        .selectTranslate('designationsAutoCreate.createDesignationsFromListDescription', {}, this.translationScope)
+        .pipe(take(1))
+        .subscribe((translatedText) => {
+         this.scheduleReaderDescription = translatedText;
+        }); 
+
+      
     }
     this.estimateId =
       this.assemblyCategory === AssemblyCategory.Designation ? this.estimatesApi.selectedEstimateId() : null;
@@ -142,10 +159,7 @@ export class AssembliesComponent {
   }
 
   closePopUp() {
-    this.schedulesApi.scheduleDrawingSelected(null);
     this.showDesignationsAutoCreate = false;
-    this.sharedGraphicalTakeoffApi.cancelAllSelectionRectangles();
-    this.schedulesApi.deleteAllSchedules();
   }
 
   onProcessDesignations(currentSchedule) {
@@ -163,5 +177,9 @@ export class AssembliesComponent {
       listCategories,
       currentSchedule?.drawingId
     );
+  }
+
+  onCancelButtonClicked() {
+    this.closePopUp();
   }
 }

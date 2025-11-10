@@ -24,7 +24,7 @@
         </span>
       </div>
       <span class="no-schedules">{{ t('runAIOnDrawings.noSchedules') }}</span>
-      <div class="scan-schedules-container">
+      <div class="scan-schedules-container" (click)="onScanSchedulesClicked()">
         <svg-icon
           id="scan-schedules-icon"
           src="\assets\shared\images\scan.svg"
@@ -60,4 +60,18 @@
       {{ t('runAIOnDrawings.runaiTakeoff') }}
     </button>
   </div>
+
+  @if (showScanSchedulesPopup) {
+    <mep-ai-schedule-reader 
+      (cancelButtonClicked)="onSchedulePopupCancelButtonClicked()"
+      (processButtonClicked)="onProcessDesignations($event)"
+      [showInProgressSpinner]="showInProgressSpinner"
+      [title]="scheduleReaderTile"
+      [description]="scheduleReaderDescription"
+    ></mep-ai-schedule-reader>
+  }
+
+
 </ng-container>
+
+ 
