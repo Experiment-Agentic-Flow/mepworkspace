@@ -2,7 +2,10 @@
   <mep-wbs-tag-select
     [wbsTree]="getCategoryInfo(cell)"
     [selectedNodeId]="cell.data.wbsMetadata?.[cell.column.dataField]?.nodeId"
+    [columnWidth]="columnWidths()[cell.column.dataField]"
     (onWbsTagSelectionChanged)="onWbsTagSelectionChanged($event, cell)"
     [isSimpleMode]="true"
+    mepGridColumnWidth
+    (columnWidthDetected)="onColumnWidthDetected($event, cell)"
   ></mep-wbs-tag-select>
 </div>
