@@ -14,18 +14,20 @@ export class HomeComponent implements OnInit, AfterViewInit {
   distributorsSummary: DistributorsSummary = undefined;
   readonly translationBaseSelector = 'home';
   browserData;
+  showSkeleton: boolean = false;
 
   constructor(private stateService: StateService) {}
 
-  ngOnInit() {     
+  ngOnInit() {    
+    this.showSkeleton = true; 
+
     this.stateService.userName$.subscribe((userName) => {
       this.firstName = userName.split(' ')[0];
     });
-
     this.stateService.getDistributorsSummary();
 
     this.stateService.isLoadDistributorsSummaryFailure$.subscribe((_) => {
-
+      this.showSkeleton = false;
     });
 
     this.stateService.distributorsSummary$.subscribe((summary) => {

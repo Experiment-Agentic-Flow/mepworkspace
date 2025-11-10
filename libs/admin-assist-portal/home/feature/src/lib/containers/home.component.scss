@@ -12,12 +12,24 @@
   justify-content: space-between;
 }
 
+.flex-1 {
+  flex: 1;
+}
+
 .gap-5 {
   gap: 5px;
 }
 
 .gap-15 {
-  gap: 15px;
+  gap: 15px !important;
+}
+
+.gap-25 {
+  gap: 25px;
+}
+
+.gap-100 {
+  gap: 100px;
 }
 
 .margin-top-10 {
@@ -26,6 +38,12 @@
 
 .margin-left-30 {
   margin-left: 30px;
+}
+
+.skeleton-container {
+  @extend .flex-direction-row;
+  gap: 50px;
+  align-items: flex-start;
 }
 
 .page-container {
