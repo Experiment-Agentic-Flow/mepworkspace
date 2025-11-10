@@ -1,5 +1,6 @@
-import { CostType, CostTypeDto } from '@hcworkspace/ecui/shared/cost-types/data-access';
-import { AdjustmentMethod, CostTypeFlags, CostCategory } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { CostType } from './cost-type';
+import { CostTypeDto } from './cost-type-dto';
+import { AdjustmentMethod, CostTypeFlags, CostCategory } from '@hcworkspace/ecui/shared/cost-library/model';
 
 export type CostTypeTemplate = CostTypeDto;
 

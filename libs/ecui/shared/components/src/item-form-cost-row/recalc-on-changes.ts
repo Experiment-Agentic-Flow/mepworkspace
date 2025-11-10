@@ -9,13 +9,13 @@ import {
   SimpleChanges,
   SimpleChange
 } from '@angular/core';
+import { Cost as CostItem } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import {
-  Cost as CostItem,
   CostTypeFlags,
   AdjustmentMethod,
   CostItemFlags,
   ConversionUnitKey
-} from '@hcworkspace/ecui/shared/cost-library/data-access';
+} from '@hcworkspace/ecui/shared/cost-library/model';
 import { TrackableChangeUpdate } from '@hcworkspace/ecui/utils-common';
 import { FieldPath, FlagField, FormatParse } from '@hcworkspace/ecui/utils-common';
 

@@ -7,7 +7,7 @@ import { of } from 'rxjs';
 import { EstimateItem } from '../../../data/EstimateItem';
 import { Estimate } from '../../../data/Estimate';
 import { CostType } from '../../../data/CostType';
-import { CostCategory } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { CostCategory } from '@hcworkspace/ecui/shared/cost-library/model';
 import { EstimateViewRecManager } from '../../../data/EstimateViewRecManager';
 
 describe(CombineLikeItemsCommand.name, () => {

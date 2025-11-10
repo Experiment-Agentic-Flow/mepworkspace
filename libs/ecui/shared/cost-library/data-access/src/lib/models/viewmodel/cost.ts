@@ -1,4 +1,5 @@
-import { CostType as CostTypeVM } from '../../../../../../cost-types/data-access/src/lib/models/viewmodel/costtype';
+import { CostType as CostTypeVM } from '@hcworkspace/ecui/shared/cost-types/model';
+import { CostItemFlags, ConversionUnitKey } from '@hcworkspace/ecui/shared/cost-library/model';
 import { WbsItem, WbsType } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { CostCenter as CostCenterVM } from './costcenter';
 import { FlagField, RepositoryById } from '@hcworkspace/ecui/utils-common';
@@ -133,57 +134,57 @@ export class Cost {
   }
 }
 
-// these are duplicated in costItem.ts - should movee to a central location
-export enum AdjustmentMethod {
-  None = 0,
-  Multiply = 1,
-  MarkupPercent = 2,
-  MarkupAmount = 3,
-  DiscountPercent = 4,
-  DiscountAmount = 5,
-  MarginPercent = 6,
-  MultiplyZeroToOne = 7
-}
-
-// these are duplicated in costItem.ts - should movee to a central location
-export enum CostItemFlags {
-  None = 0,
-  showConversionInverted = 1,
-}
-
-export enum ConversionUnitKey {
-  TimePerQty = "T/Q",
-  QtyPerTime = "Q/T",
-}
-
-// export enum ConversionFlags {
+// // these are duplicated in costItem.ts - should movee to a central location
+// export enum AdjustmentMethod {
 //   None = 0,
-//   ZeroIsOne = 1,
-//   DoNotRecalc = 2
+//   Multiply = 1,
+//   MarkupPercent = 2,
+//   MarkupAmount = 3,
+//   DiscountPercent = 4,
+//   DiscountAmount = 5,
+//   MarginPercent = 6,
+//   MultiplyZeroToOne = 7
 // }
 
-// export enum QuantityFlags {
+// // these are duplicated in costItem.ts - should movee to a central location
+// export enum CostItemFlags {
 //   None = 0,
-//   IsTotalizable = 4,
+//   showConversionInverted = 1,
 // }
 
-export enum CostTypeFlags {
-  None = 0,
-  ConversionZeroIsOne = 1,
-  ConversionDoNotRecalc = 2,
-  QuantityIsNotTotalizable = 4,
-  HasRate = 8,
-  HasUnit = 16,
-  IsDefaultCostType = 64 // future use, if we allow users UI to this
-}
+// export enum ConversionUnitKey {
+//   TimePerQty = "T/Q",
+//   QtyPerTime = "Q/T",
+// }
 
-// info that will help the analytics folks
-export enum CostCategory {
-    None = '',
-    Labor = 'labor',
-    Material = 'material',
-    Equipment = 'equipment',
-    Subcontractor = 'subcontractor',
-    Other = 'other'
-  }
+// // export enum ConversionFlags {
+// //   None = 0,
+// //   ZeroIsOne = 1,
+// //   DoNotRecalc = 2
+// // }
+
+// // export enum QuantityFlags {
+// //   None = 0,
+// //   IsTotalizable = 4,
+// // }
+
+// export enum CostTypeFlags {
+//   None = 0,
+//   ConversionZeroIsOne = 1,
+//   ConversionDoNotRecalc = 2,
+//   QuantityIsNotTotalizable = 4,
+//   HasRate = 8,
+//   HasUnit = 16,
+//   IsDefaultCostType = 64 // future use, if we allow users UI to this
+// }
+
+// // info that will help the analytics folks
+// export enum CostCategory {
+//     None = '',
+//     Labor = 'labor',
+//     Material = 'material',
+//     Equipment = 'equipment',
+//     Subcontractor = 'subcontractor',
+//     Other = 'other'
+//   }
   

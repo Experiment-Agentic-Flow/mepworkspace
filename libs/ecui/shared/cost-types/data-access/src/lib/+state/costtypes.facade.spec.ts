@@ -30,7 +30,7 @@ import { HttpClientModule } from '@angular/common/http';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';
 import { RouterTestingModule } from '@angular/router/testing';
-import { CostTypeDto } from '../models/dto/costtype';
+import { CostTypeDto } from '@hcworkspace/ecui/shared/cost-types/model';
 import { CosttypeService } from '../services/costtypes.service';
 
 interface TestSchema {

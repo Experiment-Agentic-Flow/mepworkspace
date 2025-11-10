@@ -1,5 +1,5 @@
-import { CostTypeDto } from '../dto/costtype';
-import { CostTypeFlags, CostCategory } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { CostTypeDto } from './cost-type-dto';
+import { CostTypeFlags, CostCategory } from '@hcworkspace/ecui/shared/cost-library/model';
 import { FieldUtils } from '@hcworkspace/ecui/utils-common';
 
 // this local class is just to increase readability of the utility static classes below

@@ -2,8 +2,9 @@ import { Component, Input, Output, EventEmitter, OnChanges, OnDestroy, SimpleCha
 import { Observable, Subscription } from "rxjs";
 import { DataTypeUtils } from "@hcworkspace/ecui/utils-common";
 import { DataType, ValueToText } from '@hcworkspace/ecui/utils-common-model';
-import { CostType } from "@hcworkspace/ecui/shared/cost-types/data-access";
-import { CostLibraryItemService, ItemDto, Item as CLItem, Cost as CLCostItem, CostCategory } from "@hcworkspace/ecui/shared/cost-library/data-access";
+import { CostType } from "@hcworkspace/ecui/shared/cost-types/model";
+import { CostLibraryItemService, ItemDto, Item as CLItem, Cost as CLCostItem } from "@hcworkspace/ecui/shared/cost-library/data-access";
+import { CostCategory } from "@hcworkspace/ecui/shared/cost-library/model";
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { RecalcOnChanges } from "./recalc-on-changes";
 import { TranslocoService } from '@jsverse/transloco';

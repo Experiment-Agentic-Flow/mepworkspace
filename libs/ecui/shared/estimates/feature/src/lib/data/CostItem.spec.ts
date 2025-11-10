@@ -1,4 +1,4 @@
-import { CostCategory,CostTypeFlags } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { CostCategory, CostTypeFlags } from '@hcworkspace/ecui/shared/cost-library/model';
 import { FieldPath, Undefined } from "@hcworkspace/ecui/utils-common";;
 import { CostItem, AdjustmentMethod, CostItemFlags, ConversionUnitKey } from './CostItem';
 import { CostType } from './CostType';

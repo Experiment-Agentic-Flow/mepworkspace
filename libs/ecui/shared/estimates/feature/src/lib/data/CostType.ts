@@ -5,8 +5,8 @@ import { ViewRecParent } from '@hcworkspace/ecui/ui-common'
 import { FieldValueRec, FlagField, TrackableChangeUpdate } from "@hcworkspace/ecui/utils-common";
 import { RepositoryById } from  "@hcworkspace/ecui/utils-common";
 import { TypeId } from './TypeId'
-import { CostType as CostTypeVM } from '@hcworkspace/ecui/shared/cost-types/data-access';
-import { CostTypeFlags, CostCategory } from '@hcworkspace/ecui/shared/cost-library/data-access'
+import { CostType as CostTypeVM } from '@hcworkspace/ecui/shared/cost-types/model';
+import { CostTypeFlags, CostCategory } from '@hcworkspace/ecui/shared/cost-library/model'
 
 
 export class CostTypeBase extends EstimatingEntity {
@@ -52,7 +52,6 @@ export class CostType extends CostTypeBase implements FieldValueRec, ViewRecPare
     // So any value in these cost items is contributing to the total for the estimate.
     public costItems: RepositoryById<CostItem>;
 
-    public estimate: Estimate;
 
     constructor(estimateOrEstimateId: string | Estimate, id: string, name: string, code: string, costTypeFlags?: CostTypeFlags) {
         super(estimateOrEstimateId, CostType.typeId, id)
@@ -327,7 +326,6 @@ export class CostType extends CostTypeBase implements FieldValueRec, ViewRecPare
         return FlagField.testFlag(this.conversionFlags, CostTypeFlags.QuantityIsNotTotalizable);
     }
 
-    public costCategory: string;
 
     // transitional, to silently repair old data
     public static iconNameToCostCategory(iconName: string): string {
