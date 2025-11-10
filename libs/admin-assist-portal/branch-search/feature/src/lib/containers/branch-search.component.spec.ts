@@ -1,22 +1,22 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
-import { DistributorBranchesComponent } from "./distributor-branches.component";
 import { CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA } from "@angular/core";
+import { BranchSearchComponent } from "./branch-search.component";
 
-describe('DistributorBranchesComponent', () => {
-    let component: DistributorBranchesComponent;
-    let fixture: ComponentFixture<DistributorBranchesComponent>;
+describe('BranchSearchComponent', () => {
+    let component: BranchSearchComponent;
+    let fixture: ComponentFixture<BranchSearchComponent>;
 
     //#region Unit Tests Setup
 
     beforeEach(() => {
         TestBed.configureTestingModule({
-            declarations: [DistributorBranchesComponent],
+            declarations: [BranchSearchComponent],
             imports: [],
             providers: [],
             schemas:[CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA]
         }).compileComponents();
 
-        fixture = TestBed.createComponent(DistributorBranchesComponent);
+        fixture = TestBed.createComponent(BranchSearchComponent);
         component = fixture.componentInstance;
         fixture.detectChanges();
     });

@@ -2,6 +2,8 @@ import { AfterViewInit, Component, OnInit } from '@angular/core';
 import { StateService } from '../application-services/state.service';
 import { DistributorsSummary } from '@hcworkspace/admin-assist-portal/app';
 import { PieColor } from '../models/pie-color.enum';
+import { Router } from '@angular/router';
+import { AdminAssistPortalRoutes } from '@hcworkspace/admin-assist-portal/settings/admin-assist-portal-routes';
 
 @Component({
   selector: 'mep-home',
@@ -16,7 +18,7 @@ export class HomeComponent implements OnInit, AfterViewInit {
   browserData;
   showSkeleton: boolean = false;
 
-  constructor(private stateService: StateService) {}
+  constructor(private router: Router, private stateService: StateService) {}
 
   ngOnInit() {    
     this.showSkeleton = true; 
@@ -47,7 +49,7 @@ export class HomeComponent implements OnInit, AfterViewInit {
   }
 
   onSearchClick() {
-    
+    this.router.navigate(['/', AdminAssistPortalRoutes.BranchSearch]);
   }
 
   onGoToSourcingClick() {
