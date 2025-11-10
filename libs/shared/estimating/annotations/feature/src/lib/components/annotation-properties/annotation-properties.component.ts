@@ -4,8 +4,6 @@ import {
   computed,
   effect,
   Input,
-  input,
-  linkedSignal,
   OnDestroy,
   signal,
   Signal,
@@ -44,7 +42,6 @@ export const annotationDetailsSectionsOrder_settingsKey = 'annotationDetailsSect
 export const STYLE_SECTION_ID = 'annotation-details-style-section';
 export const LAYER_SECTION_ID = 'annotation-details-layer-section';
 export const ANNOTATION_PROPERTIES_SECTION_ID = 'annotation-details-properties-section';
-export const ANNOTATION_CUSTOM_SECTION_ID = 'annotation-details-custom-section';
 
 @Component({
   selector: 'mep-annotation-properties',
@@ -58,14 +55,11 @@ export class AnnotationPropertiesComponent implements OnDestroy {
   @Input() showAddersElevation = false;
   @Input() isIsometric = false;
 
-  readonly customPanel = input<{ template: TemplateRef<unknown>; title: Signal<string> } | undefined>(undefined);
-
   @ViewChild('rightCanvasPanelTemplate') rightCanvasPanelTemplate: TemplateRef<any>;
   @ViewChild('rightCanvasPanelHeaderTemplate') rightCanvasPanelHeaderTemplate: TemplateRef<any>;
   @ViewChild('annotationDetailsStyleTemplate') annotationDetailsStyleTemplate: TemplateRef<any>;
   @ViewChild('annotationDetailsLayerTemplate') annotationDetailsLayerTemplate: TemplateRef<any>;
   @ViewChild('annotationDetailsPropertiesTemplate') annotationDetailsPropertiesTemplate: TemplateRef<any>;
-  @ViewChild('annotationDetailsCustomTemplate') annotationDetailsCustomTemplate: TemplateRef<any>;
 
   readonly autoOpenEnabled = this.userSettingsApi.linkedSetting(autoOpenAnnotationDetails_settingsKey, true);
 
@@ -83,23 +77,14 @@ export class AnnotationPropertiesComponent implements OnDestroy {
     distinctUntilChanged()
   );
 
-  private readonly defaultSectionsOrder = computed(() => {
-    const defaultOrder = [STYLE_SECTION_ID, LAYER_SECTION_ID, ANNOTATION_PROPERTIES_SECTION_ID];
-    if (this.customPanel()) {
-      defaultOrder.push(ANNOTATION_CUSTOM_SECTION_ID);
-    }
-    return defaultOrder;
-  });
-
-  private readonly sectionsOrder = this.userSettingsApi.linkedSetting(annotationDetailsSectionsOrder_settingsKey, [
-    ...this.defaultSectionsOrder(),
-  ]);
+  private readonly sectionsOrder = this.userSettingsApi.linkedSetting(annotationDetailsSectionsOrder_settingsKey,
+    [STYLE_SECTION_ID, LAYER_SECTION_ID, ANNOTATION_PROPERTIES_SECTION_ID]
+  );
 
   private readonly annotationDetailsSectionsCollapsed = signal<AnnotationDetailsSectionCollapsed[]>([
     { id: STYLE_SECTION_ID, collapsed: false },
     { id: LAYER_SECTION_ID, collapsed: false },
     { id: ANNOTATION_PROPERTIES_SECTION_ID, collapsed: false },
-    { id: ANNOTATION_CUSTOM_SECTION_ID, collapsed: false },
   ]);
 
   readonly annotationDetailsSections = computed(() => {
@@ -131,14 +116,6 @@ export class AnnotationPropertiesComponent implements OnDestroy {
             templateRef: this.annotationDetailsPropertiesTemplate,
             collapsed: section.collapsed,
           };
-        case ANNOTATION_CUSTOM_SECTION_ID:
-          return {
-            id: sectionId,
-            headerTitleKey: 'customPanel', // This isn't translated since if the custom panel is provided, it should have its own title
-            headerTitle: this.customPanel()?.title,
-            templateRef: this.annotationDetailsCustomTemplate,
-            collapsed: section.collapsed,
-          };
       }
     });
   });
@@ -149,21 +126,6 @@ export class AnnotationPropertiesComponent implements OnDestroy {
     private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
     private userSettingsApi: UserSettingsApi
   ) {
-    effect(() => {
-      const sectionsOrder = this.sectionsOrder();
-      if (sectionsOrder.includes(ANNOTATION_CUSTOM_SECTION_ID)) {
-        // remove custom section if custom panel no longer exists
-        if (!this.customPanel()) {
-          this.sectionsOrder.set(sectionsOrder.filter((x) => x !== ANNOTATION_CUSTOM_SECTION_ID));
-        }
-      } else {
-        // add custom section if missing
-        if (this.customPanel()) {
-          this.sectionsOrder.set([...sectionsOrder, ANNOTATION_CUSTOM_SECTION_ID]);
-        }
-      }
-    });
-
     this.annotationsFacade.toggleAnnotationDetailsPanel$.pipe(takeUntilDestroyed()).subscribe(() => {
       const state = this.sharedGraphicalTakeoffApi.rightCanvasPanelData()?.id !== annotationDetailsCanvasPanelId;
       this.setAnnotationDetailsRightCanvasPanel(state);

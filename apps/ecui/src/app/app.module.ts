@@ -4,6 +4,7 @@ import { BrowserModule } from '@angular/platform-browser';
 import {
   EcuiGraphicalTakeoffFeatureModule,
   StateService as GraphicalTakeoffStateServiceInterface,
+  provideEcuiSharedGraphicalTakeoffConfig,
 } from '@hcworkspace/ecui/graphical-takeoff/feature';
 import { TwineSharedComponentsModule } from '@hcworkspace/ecui/shared/components';
 import { SharedCostLibraryDataAccessModule } from '@hcworkspace/ecui/shared/cost-library/data-access';
@@ -221,10 +222,7 @@ const env = browserWindow['__environment'] || {};
       useClass: HttpInterceptService,
       multi: true,
     },
-    provideSharedGraphicalTakeoffConfig(() => ({
-      feature_areaTool: signal(true),
-      feature_multiPage: signal(true),
-    })),
+    provideSharedGraphicalTakeoffConfig(provideEcuiSharedGraphicalTakeoffConfig),
     { provide: WindowToken, useFactory: windowProvider },
     provideTransloco({
       config: getTranslocoConfig(),

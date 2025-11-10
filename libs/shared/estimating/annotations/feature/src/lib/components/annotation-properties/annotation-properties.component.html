@@ -19,8 +19,6 @@
           </span>
         </div>
       </div>
-      <!--Display the custom panel even if there is no annotation selected. It will have no drag header since there's nowhere to drag it.-->
-      <ng-container *ngTemplateOutlet="customPanel()?.template"></ng-container>
     } @else {
       <div id="drag-container" cdkDropList (cdkDropListDropped)="drop($event)">
         @for (annotationDetailsSection of annotationDetailsSections(); track annotationDetailsSection.id) {
@@ -84,8 +82,5 @@
     @if (showAddersElevation && !isIsometric) {
       <mep-annotation-adder-elevation></mep-annotation-adder-elevation>
     }
-  </ng-template>
-  <ng-template #annotationDetailsCustomTemplate>
-    <ng-container *ngTemplateOutlet="customPanel().template"></ng-container>
   </ng-template>
 </ng-container>

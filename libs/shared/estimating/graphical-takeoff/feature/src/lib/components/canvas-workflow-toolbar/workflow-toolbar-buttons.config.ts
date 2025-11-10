@@ -1,4 +1,4 @@
-import { computed, Injectable } from '@angular/core';
+import { computed, Injectable, Signal } from '@angular/core';
 import { toObservable } from '@angular/core/rxjs-interop';
 import { AnnotationLayersApi } from '@hcworkspace/shared/estimating/annotation-layers/api';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
@@ -12,6 +12,7 @@ import { TranslocoService } from '@jsverse/transloco';
 import { combineLatest, map, of } from 'rxjs';
 import { ToolbarButtonData } from '../toolbar-buttons/toolbar-buttons.component';
 import { ToolbarButtonsConfig } from '../toolbar-buttons/toolbar-buttons.config';
+import { SharedGraphicalTakeoffAdditionalToolbarButtons } from 'libs/shared/estimating/graphical-takeoff/api/src/lib/shared-graphical-takeoff.config';
 
 @Injectable({
   providedIn: 'root',
@@ -25,6 +26,7 @@ export class WorkflowToolbarButtonsConfig {
     private drawingCompareApi: DrawingCompareApi,
     private drawingsApi: DrawingsApi,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
+    private readonly sharedGraphicalTakeoffAdditionalToolbarButtons: SharedGraphicalTakeoffAdditionalToolbarButtons,
     private translocoService: TranslocoService
   ) {}
 
@@ -59,6 +61,34 @@ export class WorkflowToolbarButtonsConfig {
     dataTestId: 'annotationDetails',
     dataProductId: 'annotationDetailsToolbarButton',
   };
+
+  private isPanelOpen(targetPanelId: string) : Signal<boolean> {
+    return computed(
+      () => {
+        const rightCanvasPanelId = this.sharedGraphicalTakeoffFacade.rightCanvasPanelData()?.id;
+        const panelIsOpened = rightCanvasPanelId === targetPanelId;
+        console.log('WorkflowToolbarButtonsConfig', `Checking if panel ${targetPanelId} is open when ${rightCanvasPanelId} `, panelIsOpened); //TODOSS
+        return panelIsOpened;
+      }
+    );
+  }
+
+  readonly additionalToolbarButtons: ToolbarButtonData[] = this.createAdditionalToolbarButtons();
+  
+  private createAdditionalToolbarButtons(): ToolbarButtonData[] {
+    console.log('WorkflowToolbarButtonsConfig', 'createAdditionalToolbarButtons called'); //TODOSS 
+
+    const additionalButtons : ToolbarButtonData[] = [];
+    this.sharedGraphicalTakeoffAdditionalToolbarButtons.additionalWorkflowToolbarButtons().forEach(button => {
+      const additionalButton: ToolbarButtonData = {
+        ...button,
+        isActive$: toObservable(this.isPanelOpen(button.id)),
+      };
+
+      additionalButtons.push(additionalButton);
+    });
+    return additionalButtons;
+  }
 
   readonly autoCount: ToolbarButtonData = {
     ...this.config.autoCount,

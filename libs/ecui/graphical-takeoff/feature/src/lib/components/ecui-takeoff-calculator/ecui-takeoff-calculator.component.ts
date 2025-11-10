@@ -93,7 +93,7 @@ export class EcuiTakeoffCalculatorComponent implements OnInit, OnDestroy {
   @ViewChild('ecuiAnnotationPropertiesTakeoff') takeoffCalculator: TakeoffCalculatorComponent;
   showAnnotationDetails = false;
 
-  private multiWindowsManager: MultiWindowManager = inject(MultiWindowManager);
+  private readonly multiWindowsManager: MultiWindowManager = inject(MultiWindowManager);
 
   constructor(
     public stateService: StateService,
@@ -102,6 +102,8 @@ export class EcuiTakeoffCalculatorComponent implements OnInit, OnDestroy {
     private graphicalTakeoffApi: SharedGraphicalTakeoffApi,
     private snackbarService: SnackbarService
   ) {
+    console.log('EcuiTakeoffCalculatorComponent: constructor');
+
     this.translationLanguageChanged = new TranslationLanguageChanged(translocoService, () => this.languageChanged());
     this.languageChanged();
   }

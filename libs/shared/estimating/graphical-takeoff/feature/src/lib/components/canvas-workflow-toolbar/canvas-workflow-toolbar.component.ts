@@ -11,17 +11,20 @@ import { WorkflowToolbarButtonsConfig } from './workflow-toolbar-buttons.config'
 export class CanvasWorkflowToolbarComponent {
   readonly enableAutoCountTool = this.featureFlagsApi.getFlagStatus('TruEst_LC_AutoCount');
 
-  readonly navButtonsDataSources = computed(() => [
-    [this.config.annotationDetails],
-
-    [
-      this.enableAutoCountTool() && this.config.autoCount,
-      this.config.drawingCompare,
-      this.config.renameCurrentDrawing,
-    ].filter(Boolean),
-
-    [this.config.manageLayers],
-  ]);
+  readonly navButtonsDataSources = computed(() => {
+    return [
+      [this.config.annotationDetails],
+      ...(this.config.additionalToolbarButtons.length
+        ? [this.config.additionalToolbarButtons]
+        : []),
+      [
+        this.enableAutoCountTool() && this.config.autoCount,
+        this.config.drawingCompare,
+        this.config.renameCurrentDrawing,
+      ].filter(Boolean),
+      [this.config.manageLayers],
+    ]
+  });
 
   constructor(
     private config: WorkflowToolbarButtonsConfig,
