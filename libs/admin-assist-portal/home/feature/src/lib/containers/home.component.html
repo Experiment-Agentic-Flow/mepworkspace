@@ -26,15 +26,20 @@
           </div>
 
           <div class="flex-row">
-            <span class="count">1000</span>
+            <modus-wc-tooltip [content]="distributorHqsCount" position="bottom">
+              <span class="count">{{ distributorHqsCount }}</span>
+            </modus-wc-tooltip>
 
-            <div class="percentage-container">
-              <i class="modus-icons red" aria-hidden="true">sort_arrow_down</i>
-              <span class="percentage red">2%</span>
+            <div *ngIf="distributorHqsPercentage !== 0" class="percentage-container">
+              <i class="modus-icons" [ngClass]="distributorHqsPercentage > 0 ? 'green' : 'red'" aria-hidden="true">
+                {{ distributorHqsPercentage > 0 ? 'sort_arrow_up' : 'sort_arrow_down' }}
+              </i>
+              
+              <span class="percentage" [ngClass]="distributorHqsPercentage > 0 ? 'green' : 'red'"> {{ abs(distributorHqsPercentage) }}%</span>
             </div>
           </div>
 
-          <span class="weekly-comparison">{{ t('vsLastWeek') }}</span>
+          <span class="weekly-comparison">{{ distributorHqsPercentage > 0 ? t('vsLastWeek') : t('noChangeVsLastWeek') }}</span>
         </div>
       </modus-wc-card>
       
@@ -46,15 +51,20 @@
           </div>
 
           <div class="flex-row">
-            <span class="count">2000</span>
+            <modus-wc-tooltip [content]="distributorBranchesCount" position="bottom">
+              <span class="count">{{ distributorBranchesCount }}</span>
+            </modus-wc-tooltip>
             
-            <div class="percentage-container">
-              <i class="modus-icons green" aria-hidden="true">sort_arrow_up</i>
-              <span class="percentage green">1%</span>
+            <div *ngIf="distributorBranchesPercentage !== 0" class="percentage-container">
+              <i class="modus-icons" [ngClass]="distributorBranchesPercentage > 0 ? 'green' : 'red'" aria-hidden="true">
+                {{ distributorBranchesPercentage > 0 ? 'sort_arrow_up' : 'sort_arrow_down' }}
+              </i>
+              
+              <span class="percentage" [ngClass]="distributorBranchesPercentage > 0 ? 'green' : 'red'"> {{ abs(distributorBranchesPercentage) }}%</span>
             </div>
           </div>
 
-          <span class="weekly-comparison">{{ t('vsLastWeek') }}</span>
+          <span class="weekly-comparison">{{ distributorBranchesPercentage > 0 ? t('vsLastWeek') : t('noChangeVsLastWeek') }}</span>
         </div>
       </modus-wc-card>
     </div>
@@ -144,15 +154,20 @@
             </div>
 
             <div class="flex-row">
-              <span class="count">10,000</span>
+              <modus-wc-tooltip [content]="relationshipsApprovedCount" position="bottom">
+                <span class="count">{{ relationshipsApprovedCount }}</span>
+              </modus-wc-tooltip>
 
-              <div class="percentage-container">
-                <i class="modus-icons green" aria-hidden="true">sort_arrow_up</i>
-                <span class="percentage green">2%</span>
+              <div *ngIf="relationshipsApprovedPercentage !== 0" class="percentage-container">
+                <i class="modus-icons" [ngClass]="relationshipsApprovedPercentage > 0 ? 'green' : 'red'" aria-hidden="true">
+                  {{ relationshipsApprovedPercentage > 0 ? 'sort_arrow_up' : 'sort_arrow_down' }}
+                </i>
+
+                <span class="percentage" [ngClass]="relationshipsApprovedPercentage > 0 ? 'green' : 'red'"> {{ abs(relationshipsApprovedPercentage) }}%</span>
               </div>
             </div>
 
-            <span class="weekly-comparison">{{ t('vsLastWeek') }}</span>
+            <span class="weekly-comparison">{{ relationshipsApprovedPercentage > 0 ? t('vsLastWeek') : t('noChangeVsLastWeek') }}</span>
           </div>
         </modus-wc-card>
       
@@ -164,15 +179,20 @@
             </div>
 
             <div class="flex-row">
-              <span class="count">4,000</span>
+              <modus-wc-tooltip [content]="newlyApprovedRelationshipsCount" position="bottom">
+                <span class="count">{{ newlyApprovedRelationshipsCount }}</span>
+              </modus-wc-tooltip>
 
-              <div class="percentage-container">
-                <i class="modus-icons green" aria-hidden="true">sort_arrow_up</i>
-                <span class="percentage green">1%</span>
+              <div *ngIf="newlyApprovedRelationshipsPercentage !== 0" class="percentage-container">
+                <i class="modus-icons" [ngClass]="newlyApprovedRelationshipsPercentage > 0 ? 'green' : 'red'" aria-hidden="true">
+                  {{ newlyApprovedRelationshipsPercentage > 0 ? 'sort_arrow_up' : 'sort_arrow_down' }}
+                </i>
+
+                <span class="percentage" [ngClass]="newlyApprovedRelationshipsPercentage > 0 ? 'green' : 'red'"> {{ abs(newlyApprovedRelationshipsPercentage) }}%</span>
               </div>
             </div>
 
-            <span class="weekly-comparison">{{ t('vsLastWeek') }}</span>
+            <span class="weekly-comparison">{{ newlyApprovedRelationshipsPercentage > 0 ? t('vsLastWeek') : t('noChangeVsLastWeek') }}</span>
           </div>
         </modus-wc-card>
 
@@ -183,7 +203,9 @@
               <span class="card-title">{{ t('priceFile') }}</span>
             </div>
 
-            <span class="count red">93</span>
+            <modus-wc-tooltip [content]="priceFilesCount" position="bottom">
+              <span class="count" [ngClass]="{'red': priceFilesCount > 0 }">{{ priceFilesCount }}</span>
+            </modus-wc-tooltip>
 
             <span class="weekly-comparison">{{ t('needAttention') }}</span>
           </div>
@@ -195,8 +217,8 @@
           <div *ngIf="!showSkeleton; else skeletonTemplate4" class="flex-column gap-15">
             <span class="welcome-text">{{ t('contractorRelationships') }}</span>
 
-            <div class="flex-row margin-left-30" *ngIf="browserData">
-              <mep-pie-chart [sections]="browserData"></mep-pie-chart>
+            <div class="flex-row margin-left-30" *ngIf="pieSections.length > 0">
+              <mep-pie-chart [sections]="pieSections"></mep-pie-chart>
             </div>
 
             <span class="weekly-comparison">{{ t('today') }}</span>

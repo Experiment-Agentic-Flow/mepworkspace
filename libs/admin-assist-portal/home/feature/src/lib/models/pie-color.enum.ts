@@ -1,4 +1,4 @@
-export enum PieColor {
+export enum PieColorEnum {
   Orange = '#FBAD26',
   Blue = '#0063A3',
   GreenLight = '#5FAF46',

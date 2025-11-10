@@ -20,9 +20,10 @@ export class PieChartComponent implements OnInit {
     this.total = this.sections.reduce((sum, s) => sum + s.value, 0);
 
     this.sections.forEach(s => {
-      s.percentage = +(s.value / this.total * 100).toFixed(1);
+      s.percentage = +(s.value / this.total * 100).toFixed(2);
     });
 
+    this.sections.sort((a, b) => a.value - b.value);
     this.circumference = 2 * Math.PI * this.radius;
 
     let offset = 0;
