@@ -16,7 +16,7 @@
       http-equiv="Content-Security-Policy"
       content="
     default-src 'self';
-    script-src 'self' data: *.aptrinsic.com *.googletagmanager.com *.google-analytics.com *.lr-ingest.io *.ingest-lr.com *.intake-lr.com *.newrelic.com *.nr-data.net https://cdn.botframework.com/botframework-webchat/4.15.5/webchat.js 'unsafe-eval' 'unsafe-inline';
+    script-src 'self' data: *.aptrinsic.com *.googletagmanager.com *.google-analytics.com *.lr-ingest.io *.ingest-lr.com *.intake-lr.com *.newrelic.com *.nr-data.net https://cdn.botframework.com 'unsafe-eval' 'unsafe-inline';
     style-src 'self' *.aptrinsic.com fonts.googleapis.com *.jsdelivr.net 'unsafe-inline';
     img-src 'self' blob: data: *.aptrinsic.com storage.googleapis.com *.google-analytics.com *.trimblecloud.com *.livecount.cloud *.trimbleplatform.com *.ytimg.com;
     font-src 'self' fonts.gstatic.com *.jsdelivr.net;
@@ -27,6 +27,11 @@
     "
     />
     <!-- End Content Security Policy -->
+
+    <!-- Bot Framework Web Chat -->
+    <script src="https://cdn.botframework.com/botframework-webchat/4.15.5/webchat.js"></script>
+    <!-- End Bot Framework Web Chat -->
+     
   </head>
   <body>
     <mep-root></mep-root>
