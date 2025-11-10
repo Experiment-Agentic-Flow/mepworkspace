@@ -13,7 +13,7 @@ import {
   SegregatedConnectFileItems,
 } from '../models/data-processor';
 import { getCovertedPropertyValue, getUnitForPropertyType } from '../utils/unit-conversion.util';
-import { PsetDefinition } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { OriginType, PsetDefinition } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { PropertyType } from '@hcworkspace/livecount/models/model';
 import { PropertyDetail } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { ChangeSetDetails } from '../models/change-set-details';
@@ -67,7 +67,11 @@ export class ConnectFileProcessor {
     let groups = new Map<string, ConnectFileItem[]>();
 
     for (const item of processingRequest.Items) {
-      const convertedItem = this.convertItemPropertyValues(item, processingRequest.isMetricJob, psetDefMap);
+      // Skip conversion for manual elements (origin === 'Manual');
+      const convertedItem = item.origin === OriginType.manual
+        ? item 
+        : this.convertItemPropertyValues(item, processingRequest.isMetricJob, psetDefMap);
+      
       groups = this.addItemToGroup(convertedItem, processingRequest.groupBy, processingRequest.modelId, groups);
     }
 
@@ -192,21 +196,36 @@ export class ConnectFileProcessor {
       // Process child items
       const childItems = items
         .map((item, index) => {
-          const childId = modelId ? `${modelId}_${item.id}` : item.id;
+          // Manual elements retain their original ID and description; 3D elements get modelId prefix and auto-generated description
+          let childId: string;
+          let childDescription: string;
+          
+          if (item.origin === OriginType.manual) {
+            childId = item.id;
+            childDescription = item.itemDescription;
+          } else {
+            childId = modelId ? `${modelId}_${item.id}` : item.id;
+            childDescription = `${groupKey} (${index + 1})`;
+          }
+          
           if (deletedItemIds.has(childId)) {
             return null; // Skip processing if this child item is marked as deleted
           }
+          
           const childItem = {
             ...item,
             id: childId,
             parentId,
-            itemDescription: `${groupKey} (${index + 1})`,
+            itemDescription: childDescription,
           };
 
-          // Apply change set to child item inline
-          this.applyChangeSetToItem(childItem, changeSetMap.get(childItem.id), psetDefMap);
+          // Apply change set only for 3D elements (manual elements have no changesets)
+          if (item.origin !== OriginType.manual) {
+            this.applyChangeSetToItem(childItem, changeSetMap.get(childItem.id), psetDefMap);
+          }
 
-          // Propagate itemType from parent to child using the change set map
+          // Propagate itemType from parent to ALL child elements (both 3D and manual)
+          // This ensures manual elements inherit parent itemType changes
           this.propagateItemTypeChangeToChildElement(childItem, changeSetMap);
 
           return childItem;
@@ -264,14 +283,21 @@ export class ConnectFileProcessor {
     const firstItem = childItems[0];
     const aggregatedResult = this.aggregateItemProperties(childItems);
 
+    // Determine referenceId: prioritize 3D elements over manual elements (manual elements have null referenceId)
+    const referenceId = childItems.find(item => item.origin !== OriginType.manual)?.referenceId || firstItem.referenceId;
+    
+    // Check if all child items have the same origin
+    const hasMixedOrigins = childItems.some(item => item.origin !== firstItem.origin);
+    const origin = hasMixedOrigins ? OriginType.varies : firstItem.origin;
+
     // Create the base header record with aggregated properties
     const headerRecord: ConnectFileItem = {
       id: modelId ? `${modelId}_${groupKey}` : groupKey,
       parentId: null,
       itemDescription: groupKey,
       itemType: firstItem.itemType,
-      referenceId: firstItem.referenceId,
-      origin: firstItem.origin,
+      referenceId,
+      origin,
       estimateId: firstItem.estimateId,
       jobModelId: modelId || firstItem.jobModelId,
       ...aggregatedResult.aggregatedProperties, // Add all aggregated properties using spread operator
