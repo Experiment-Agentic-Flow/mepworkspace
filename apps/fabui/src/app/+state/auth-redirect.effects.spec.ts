@@ -1,10 +1,10 @@
 import { TestBed } from '@angular/core/testing';
-import { provideMockActions } from '@ngrx/effects/testing';
-import { Router, ActivatedRoute } from '@angular/router';
-import { Observable, of } from 'rxjs';
-import { AuthRedirectEffects } from './auth-redirect.effects';
+import { ActivatedRoute, Router } from '@angular/router';
 import { MepAuthenticateActionTypes } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { FeatureFlagsActions } from '@hcworkspace/shared/feature-flags/data-access';
+import { provideMockActions } from '@ngrx/effects/testing';
+import { Observable, of } from 'rxjs';
+import { AuthRedirectEffects } from './auth-redirect.effects';
 
 describe('AuthRedirectEffects', () => {
   let effects: AuthRedirectEffects;
@@ -133,8 +133,8 @@ describe('AuthRedirectEffects', () => {
   });
 
   describe('loadFeatureFlags$', () => {
-    it('should dispatch loadInitialFeatureFlags when SessionAcquired is dispatched', (done) => {
-      const action = { type: MepAuthenticateActionTypes.SessionAcquired };
+    it('should dispatch loadInitialFeatureFlags when SetToken is dispatched', (done) => {
+      const action = { type: MepAuthenticateActionTypes.SetToken };
       actions$ = of(action);
 
       effects.loadFeatureFlags$.subscribe((result) => {
@@ -145,7 +145,7 @@ describe('AuthRedirectEffects', () => {
     });
 
     it('should pass null for applicationSpecificFeatureFlags', (done) => {
-      const action = { type: MepAuthenticateActionTypes.SessionAcquired };
+      const action = { type: MepAuthenticateActionTypes.SetToken };
       actions$ = of(action);
 
       effects.loadFeatureFlags$.subscribe((result: any) => {
@@ -155,21 +155,19 @@ describe('AuthRedirectEffects', () => {
       });
     });
 
-    it('should map SessionAcquired to loadInitialFeatureFlags action', (done) => {
-      const action = { type: MepAuthenticateActionTypes.SessionAcquired };
+    it('should map SetToken to loadInitialFeatureFlags action', (done) => {
+      const action = { type: MepAuthenticateActionTypes.SetToken };
       actions$ = of(action);
 
       effects.loadFeatureFlags$.subscribe((result) => {
-        expect(result).toEqual(
-          FeatureFlagsActions.loadInitialFeatureFlags({ applicationSpecificFeatureFlags: null })
-        );
+        expect(result).toEqual(FeatureFlagsActions.loadInitialFeatureFlags({ applicationSpecificFeatureFlags: null }));
         done();
       });
     });
 
-    it('should handle multiple SessionAcquired actions', (done) => {
-      const action1 = { type: MepAuthenticateActionTypes.SessionAcquired };
-      const action2 = { type: MepAuthenticateActionTypes.SessionAcquired };
+    it('should handle multiple SetToken actions', (done) => {
+      const action1 = { type: MepAuthenticateActionTypes.SetToken };
+      const action2 = { type: MepAuthenticateActionTypes.SetToken };
       actions$ = of(action1, action2);
 
       const results: any[] = [];
@@ -233,7 +231,7 @@ describe('AuthRedirectEffects', () => {
     });
 
     it('should handle session acquisition and feature flag loading', (done) => {
-      const action = { type: MepAuthenticateActionTypes.SessionAcquired };
+      const action = { type: MepAuthenticateActionTypes.SetToken };
       actions$ = of(action);
 
       effects.loadFeatureFlags$.subscribe((result) => {
@@ -285,4 +283,3 @@ describe('AuthRedirectEffects', () => {
     });
   });
 });
-
