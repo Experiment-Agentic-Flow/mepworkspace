@@ -18,7 +18,7 @@ import { DxPopupModule } from 'devextreme-angular';
 import { DropDownButtonItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { SharedSchedulesFeatureModule } from '@hcworkspace/shared/estimating/schedules/feature';
+import { AiScheduleReaderComponent } from '@hcworkspace/shared/estimating/schedules/feature';
 import { ContentList } from '@hcworkspace/shared/content/list-management/model';
 import { SchedulesApi } from '@hcworkspace/shared/estimating/schedules/api';
 
@@ -30,7 +30,7 @@ import { SchedulesApi } from '@hcworkspace/shared/estimating/schedules/api';
     SharedContentListManagementFeatureModule,
     AssembliesGridComponent,
     AngularSplitModule,
-    SharedSchedulesFeatureModule,
+    AiScheduleReaderComponent,
     DxPopupModule,
     TranslocoDirective,
   ],
