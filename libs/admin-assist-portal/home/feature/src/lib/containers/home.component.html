@@ -1,7 +1,7 @@
 <div class="page-container" *transloco="let t; read: translationBaseSelector">
   <div class="welcome-section">
     <modus-wc-card layout="vertical" class="welcome-card-container">
-      <div class="card-container">
+      <div *ngIf="!showSkeleton; else skeletonTemplate1" class="card-container">
         <div class="flex-column">
           <div class="flex-row">
             <span class="welcome-text">{{ t('welcome', { firstName: firstName }) }}</span>
@@ -19,7 +19,7 @@
 
     <div class="distributors-stats-container">
       <modus-wc-card layout="vertical">
-        <div class="flex-column">
+        <div *ngIf="!showSkeleton; else skeletonTemplate2" class="flex-column">
           <div class="flex-row">
             <i class="modus-icons" aria-hidden="true">briefcase</i>
             <span class="card-title">{{ t('activeDistributors') }}</span>
@@ -39,7 +39,7 @@
       </modus-wc-card>
       
       <modus-wc-card layout="vertical">
-        <div class="flex-column">
+        <div *ngIf="!showSkeleton; else skeletonTemplate2" class="flex-column">
           <div class="flex-row">
             <i class="modus-icons" aria-hidden="true">tree_structure</i>
             <span class="card-title">{{ t('activeDistributorBranches') }}</span>
@@ -61,58 +61,71 @@
   </div>
 
   <div class="explore-services-section">
-    <span class="section-title">{{ t('exploreService') }}</span>
+    <modus-wc-skeleton *ngIf="showSkeleton" width="15%" height="40px"></modus-wc-skeleton>
+    <span *ngIf="!showSkeleton" class="section-title">{{ t('exploreService') }}</span>
 
     <div class="explore-services-container">
       <modus-wc-card layout="vertical" custom-class="custom-card-padding">
-        <span slot="title" class="w-100">
-          <div class="flex-row flex-space-between">
-            <span>{{ t('viewAndEdit') }}</span>
+        <ng-container *ngIf="!showSkeleton; else skeletonTemplate3">
+          <span slot="title" class="w-100">
+            <div class="flex-row flex-space-between">
+              <span>{{ t('viewAndEdit') }}</span>
+              
+              <modus-wc-icon name="pencil" size="md" custom-class="outlined-icon"></modus-wc-icon>
+            </div>
+          </span>
+          <span slot="subtitle">{{ t('searchFor') }}</span>
 
-            <modus-wc-icon name="pencil" size="md" custom-class="outlined-icon"></modus-wc-icon>
+          <div slot="actions" class="modus-wc-justify-end margin-top-10">
+            <modus-wc-button aria-label="Search" (click)="onSearchClick()" size="sm">{{ t('searchBtn') }}</modus-wc-button>
           </div>
-        </span>
-        <span slot="subtitle">{{ t('searchFor') }}</span>
-
-        <div slot="actions" class="modus-wc-justify-end margin-top-10">
-          <modus-wc-button aria-label="Search" (click)="onSearchClick()" size="sm">{{ t('searchBtn') }}</modus-wc-button>
-        </div>
+        </ng-container>
+          
       </modus-wc-card>
 
       <modus-wc-card layout="vertical" custom-class="custom-card-padding">
-        <span slot="title" class="w-100">
-          <div class="flex-row flex-space-between">
-            <span>{{ t('trackDistributor') }}</span>
+        <ng-container *ngIf="!showSkeleton; else skeletonTemplate3">
+          <span slot="title" class="w-100">
+            <div class="flex-row flex-space-between">
+              <span>{{ t('trackDistributor') }}</span>
 
-            <modus-wc-icon name="between" size="md" custom-class="outlined-icon"></modus-wc-icon>
+              <modus-wc-icon name="between" size="md" custom-class="outlined-icon"></modus-wc-icon>
+            </div>
+          </span>
+          <span slot="subtitle">{{ t('monitorStatus') }}</span>
+
+          <div slot="actions" class="modus-wc-justify-end margin-top-10">
+            <modus-wc-badge color="secondary" size="md" variant="counter">{{ t('comingSoon') }}</modus-wc-badge>
           </div>
-        </span>
-        <span slot="subtitle">{{ t('monitorStatus') }}</span>
-
-        <div slot="actions" class="modus-wc-justify-end margin-top-10">
-          <modus-wc-badge color="secondary" size="md" variant="counter">{{ t('comingSoon') }}</modus-wc-badge>
-        </div>
+        </ng-container>
       </modus-wc-card>
 
       <modus-wc-card layout="vertical" custom-class="custom-card-padding">
-        <span slot="title" class="w-100">
-          <div class="flex-row flex-space-between">
-            <span>{{ t('viewIntegrated') }}</span>
+        <ng-container *ngIf="!showSkeleton; else skeletonTemplate3">
+          <span slot="title" class="w-100">
+            <div class="flex-row flex-space-between">
+              <span>{{ t('viewIntegrated') }}</span>
 
-            <modus-wc-icon name="check_circle" size="md" custom-class="outlined-icon"></modus-wc-icon>
+              <modus-wc-icon name="check_circle" size="md" custom-class="outlined-icon"></modus-wc-icon>
+            </div>
+          </span>
+          <span slot="subtitle">{{ t('seeAllDistributors') }}</span>
+
+          <div slot="actions" class="modus-wc-justify-end margin-top-10">
+            <modus-wc-badge color="secondary" size="md" variant="counter">{{ t('comingSoon') }}</modus-wc-badge>
           </div>
-        </span>
-        <span slot="subtitle">{{ t('seeAllDistributors') }}</span>
-
-        <div slot="actions" class="modus-wc-justify-end margin-top-10">
-          <modus-wc-badge color="secondary" size="md" variant="counter">{{ t('comingSoon') }}</modus-wc-badge>
-        </div>
+        </ng-container>
       </modus-wc-card>
     </div>
   </div>
 
   <div class="learn-more-section">
-    <div class="flex-row gap-15">
+    <div *ngIf="showSkeleton" class="flex-row gap-15 w-100">
+      <modus-wc-skeleton style="flex: 0 0 60%;" height="40px"></modus-wc-skeleton>
+      <modus-wc-skeleton style="flex: 0 0 15%;" height="40px"></modus-wc-skeleton>
+    </div>
+
+    <div *ngIf="!showSkeleton" class="flex-row gap-15">
       <span class="section-title">{{ t('learnMore') }}</span>
 
       <modus-wc-button variant="outlined" size="sm" (click)="onGoToSourcingClick()" custom-class="height-auto">
@@ -124,7 +137,7 @@
     <div class="learn-more-container">
       <div class="stats-cards-container">
         <modus-wc-card layout="vertical">
-          <div class="flex-column">
+          <div *ngIf="!showSkeleton; else skeletonTemplate2" class="flex-column">
             <div class="flex-row">
               <i class="modus-icons" aria-hidden="true">people_couple</i>
               <span class="card-title">{{ t('totalApproved') }}</span>
@@ -144,7 +157,7 @@
         </modus-wc-card>
       
         <modus-wc-card layout="vertical">
-          <div class="flex-column">
+          <div *ngIf="!showSkeleton; else skeletonTemplate2" class="flex-column">
             <div class="flex-row">
               <i class="modus-icons" aria-hidden="true">people_add</i>
               <span class="card-title">{{ t('newlyApproved') }}</span>
@@ -164,7 +177,7 @@
         </modus-wc-card>
 
         <modus-wc-card layout="vertical">
-          <div class="flex-column">
+          <div *ngIf="!showSkeleton; else skeletonTemplate2" class="flex-column">
             <div class="flex-row">
               <i class="modus-icons" aria-hidden="true">monetarization</i>
               <span class="card-title">{{ t('priceFile') }}</span>
@@ -179,7 +192,7 @@
 
       <div class="pie-container">
         <modus-wc-card layout="vertical">
-          <div class="flex-column gap-15">
+          <div *ngIf="!showSkeleton; else skeletonTemplate4" class="flex-column gap-15">
             <span class="welcome-text">{{ t('contractorRelationships') }}</span>
 
             <div class="flex-row margin-left-30" *ngIf="browserData">
@@ -195,7 +208,7 @@
 
   <div class="new-feature-section">
     <modus-wc-card layout="vertical">
-      <div class="flex-row justify-content-center gap-15">
+      <div *ngIf="!showSkeleton; else skeletonTemplate5" class="flex-row justify-content-center gap-15">
         <div class="new-feature-container">
           <span class="section-title">{{ t('someIdeas') }}</span>
           <span class="section-description">{{ t('newWays') }}</span>
@@ -208,3 +221,68 @@
     </modus-wc-card>
   </div>
 </div>
+
+<ng-template #skeletonTemplate1>
+  <div class="flex-row gap-15">
+    <div class="flex-column gap-15 w-100">
+      <modus-wc-skeleton width="20%" height="16px"></modus-wc-skeleton>
+      <modus-wc-skeleton width="100%" height="40px"></modus-wc-skeleton>
+      <modus-wc-skeleton width="60%" height="40px"></modus-wc-skeleton>
+      <modus-wc-skeleton width="50%" height="16px"></modus-wc-skeleton>
+    </div>
+
+    <modus-wc-skeleton height="235px" width="235px"></modus-wc-skeleton>
+  </div>
+</ng-template>
+
+<ng-template #skeletonTemplate2>
+  <div class="flex-column gap-15">
+    <modus-wc-skeleton width="100%" height="16px"></modus-wc-skeleton>
+    <modus-wc-skeleton width="50%" height="24px"></modus-wc-skeleton>
+    <modus-wc-skeleton width="25%" height="16px"></modus-wc-skeleton>
+  </div>
+</ng-template>
+
+<ng-template #skeletonTemplate3>
+  <div class="flex-column gap-15">
+    <div class="skeleton-container">
+      <modus-wc-skeleton class="flex-1" height="64px"></modus-wc-skeleton>
+      <modus-wc-skeleton width="40px" height="40px"></modus-wc-skeleton>
+    </div>
+
+    <modus-wc-skeleton width="100%" height="16px"></modus-wc-skeleton>
+    <modus-wc-skeleton width="100%" height="16px"></modus-wc-skeleton>
+    <modus-wc-skeleton width="100%" height="16px"></modus-wc-skeleton>
+    <modus-wc-skeleton width="65%" height="40px"></modus-wc-skeleton>
+  </div>
+</ng-template>
+
+<ng-template #skeletonTemplate4>
+  <div class="flex-row gap-100">
+    <div class="flex-column gap-15">
+      <modus-wc-skeleton height="32px"></modus-wc-skeleton>
+      <modus-wc-skeleton width="300px" height="300px" shape="circle"></modus-wc-skeleton>
+      <modus-wc-skeleton width="35%" height="16px"></modus-wc-skeleton>
+    </div>
+  
+    <div class="flex-column gap-15 w-100">
+      <div *ngFor="let item of [1,2,3,4,5]" class="flex-row gap-25">
+        <modus-wc-skeleton style="flex: 0 0 60%;" height="16px"></modus-wc-skeleton>
+        <modus-wc-skeleton style="flex: 0 0 10%;" height="16px"></modus-wc-skeleton>
+        <modus-wc-skeleton style="flex: 0 0 10%;" height="16px"></modus-wc-skeleton>
+      </div>
+    </div>
+  </div>
+</ng-template>
+
+<ng-template #skeletonTemplate5>
+  <div class="flex-row gap-15 justify-content-center">
+    <div class="new-feature-container w-100">
+      <modus-wc-skeleton width="100%" height="40px"></modus-wc-skeleton>
+      <modus-wc-skeleton width="100%" height="24px"></modus-wc-skeleton>
+      <modus-wc-skeleton width="25%" height="40px"></modus-wc-skeleton>
+    </div>
+
+    <modus-wc-skeleton height="330px" width="400px"></modus-wc-skeleton>
+  </div>
+</ng-template>
