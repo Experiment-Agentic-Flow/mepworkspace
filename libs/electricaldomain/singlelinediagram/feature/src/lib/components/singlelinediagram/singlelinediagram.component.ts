@@ -6,6 +6,8 @@ import { Store } from '@ngrx/store';
 import { ComponentViewFactory } from '../../positioner/ComponentViewFactory';
 import { IComponentView } from '../../positioner/IComponentView';
 import { ComponentPositioner } from '../../positioner/componentpositioner';
+import { ElectricalDomainAuthService } from 'libs/electricaldomain/common/data-access/src/lib/auth.services';
+import { createChat } from '@n8n/chat';
 
 @Component({
   selector: 'hcworkspace-singlelinediagram',
@@ -15,7 +17,7 @@ import { ComponentPositioner } from '../../positioner/componentpositioner';
 })
 export class SingleLineDiagramComponent  implements OnInit {
   constructor(private projectFacade: ProjectFacade,private readonly store: Store<Project>,
-    private route: ActivatedRoute, private readonly router: Router) {
+    private route: ActivatedRoute, private readonly router: Router, private readonly authService: ElectricalDomainAuthService) {
     this.projectId = route.snapshot.paramMap.get('projectId') ?? '';
     this.isLoaded$ = of(false);
     this.components$ = of([]);
@@ -32,6 +34,13 @@ export class SingleLineDiagramComponent  implements OnInit {
       this.isLoaded$ = this.projectFacade.isLoaded$;
       this.projectId = routeParams['projectId'];
       this.initializeProject(this.projectId);
+      createChat({
+		    webhookUrl: 'https://flows-webhook.stage.trimble-ai.com/agentic/workflows/v1/webhook/3454aca7-d65c-4e05-9ba6-c5e7e819d67e/chat',
+		    webhookConfig: {
+		      method: 'POST',
+		        headers: {"Authorization": "Bearer " + this.authService.getAccessToken()}
+	      }
+      });
     });
   }
 
