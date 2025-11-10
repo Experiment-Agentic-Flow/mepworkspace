@@ -42,14 +42,14 @@ describe('ConnectApplicationsComponent', () => {
   it('should have correct properties for fabrication', () => {
     const fabrication = component.appConnectors.fabrication;
     expect(fabrication.title).toBe('Autodesk Fabrication');
-    expect(fabrication.button).toBe('2024, 2025 and 2026 compatible');
+    expect(fabrication.button).toBe('2024, 2025, and 2026 compatible');
     expect(fabrication.isExpanded).toBeFalsy();
   });
 
   it('should have correct properties for revit', () => {
     const revit = component.appConnectors.revit;
     expect(revit.title).toBe('Autodesk Revit');
-    expect(revit.button).toBe('2024, 2025 and 2026 compatible');
+    expect(revit.button).toBe('2024, 2025, and 2026 compatible');
     expect(revit.isExpanded).toBeFalsy();
   });
 

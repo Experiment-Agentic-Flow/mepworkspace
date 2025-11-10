@@ -32,7 +32,7 @@ export class AuthRedirectEffects {
 
   loadFeatureFlags$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(MepAuthenticateActionTypes.SessionAcquired),
+      ofType(MepAuthenticateActionTypes.SetToken),
       map(() => FeatureFlagsActions.loadInitialFeatureFlags({ applicationSpecificFeatureFlags: null }))
     )
   );
