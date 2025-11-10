@@ -43,11 +43,7 @@ export class WbsEffects {
       ofType(WbsActions.checkForCustomerWbsForest),
       withLatestFrom(this.wbsStateService.companySettings$),
       switchMap(([action, companySettings]) => {
-        let customerForestId = `${this.WBS_CUSTOMER_KEY}_${companySettings.tenant}_${this.environmentType}`;
-
-        if (this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_SupportMoreWBS)()) {
-          customerForestId = this.WBS_TEST_FOREST_KEY;
-        }
+        const customerForestId = this.getCustomerForestId(companySettings.tenant);
 
         return this.wbsService.listTrees(customerForestId).pipe(
           map((result) => {
@@ -72,11 +68,7 @@ export class WbsEffects {
     this.actions$.pipe(
       ofType(WbsActions.checkAndCreateCustomerWbsForest),
       switchMap((action) => {
-        let customerForestId = `${this.WBS_CUSTOMER_KEY}_${action.customerId}_${this.environmentType}`;
-
-        if (this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_SupportMoreWBS)()) {
-          customerForestId = this.WBS_TEST_FOREST_KEY;
-        }
+        const customerForestId = this.getCustomerForestId(action.customerId);
 
         let categoriesToCreate: { treeId: string; treeName: string }[] = [];
         const loadCategoriesRequests: Observable<WbsTreeResponse>[] = [];
@@ -152,11 +144,7 @@ export class WbsEffects {
           additionalTreesForForest = referenceTrees.slice(1, referenceTrees.length);
         }
 
-        let customerForestId = `${this.WBS_CUSTOMER_KEY}_${action.customerId}_${this.environmentType}`;
-
-        if (this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_SupportMoreWBS)()) {
-          customerForestId = this.WBS_TEST_FOREST_KEY;
-        }
+        const customerForestId = this.getCustomerForestId(action.customerId);
 
         const treeToCreate: WbsTreeToCreate = <any>{
           id: firstTreeInForest.treeId,
@@ -590,6 +578,16 @@ export class WbsEffects {
       ),
     { dispatch: false }
   );
+
+  private getCustomerForestId(tenant: string): string {
+    let customerForestId = `${this.WBS_CUSTOMER_KEY}_${tenant}_${this.environmentType}`;
+
+    if (this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_SupportMoreWBS)()) {
+      customerForestId = this.WBS_TEST_FOREST_KEY;
+    }
+
+    return customerForestId;
+  }
 
   private showToasterMessage(actionNodes) {
     let nodes = actionNodes.filter((node) => node.deleted === true);
