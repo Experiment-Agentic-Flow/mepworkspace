@@ -32,7 +32,7 @@ export class TakeoffOrchestratorApiService implements TakeoffOrchestratorApi {
   linkSuccessResult$ = this.store.select(takeoffOrchestratorQuery.getLinkSuccessResult);
   isDeleteTakeoffSuccessfully$ = this.store.select(takeoffOrchestratorQuery.getDeleteTakeoffSuccessResult);
   deleteErrorInformation$ = this.store.select(takeoffOrchestratorQuery.getDeleteErrorInformation);
-  unlinkErrorInformation$ = this.store.select(takeoffOrchestratorQuery.getUnlinkErrorInformation);
+  unlinkErrorInformation$ = this.takeoffOrchestratorFacade.unlinkErrorInformation$;
   isUnlinkedSuccessfully$ = this.store.select(takeoffOrchestratorQuery.getUnlinkSuccessResult);
   updateTakeoffByScaleChangeSuccess$ = this.actions$.pipe(
     ofType(TakeoffOrchestratorActions.updateTakeoffByScaleChangeSuccess),

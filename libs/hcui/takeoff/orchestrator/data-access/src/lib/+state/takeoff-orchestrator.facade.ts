@@ -7,6 +7,7 @@ import { delay } from 'rxjs';
 import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
 import { TakeoffOrchestratorPartialState } from './takeoff-orchestrator.reducer';
 import { takeoffOrchestratorQuery } from './takeoff-orchestrator.selectors';
+import { unlinkAnnotationFailed } from './takeoff-orchestrator.actions';
 
 @Injectable({
   providedIn: 'root',
@@ -17,7 +18,7 @@ export class TakeoffOrchestratorFacade {
   linkErrorInformation$ = this.store.select(takeoffOrchestratorQuery.getLinkErrorInformation);
   isDeleteTakeoffSuccessfully$ = this.store.select(takeoffOrchestratorQuery.getDeleteTakeoffSuccessResult);
   deleteTakeoffInformation$ = this.store.select(takeoffOrchestratorQuery.getDeleteTakeoffInformation);
-  unlinkErrorInformation$ = this.store.select(takeoffOrchestratorQuery.getUnlinkErrorInformation);
+  unlinkErrorInformation$ = this.actions$.pipe(ofType(unlinkAnnotationFailed));
   deleteErrorInformation$ = this.store.select(takeoffOrchestratorQuery.getDeleteErrorInformation);
   //use this observable to determine if the scale change is in progress in split window takeoff because drawing api is available only in split window drawing
   private _isScaleChangeInProgress = signal(false);
