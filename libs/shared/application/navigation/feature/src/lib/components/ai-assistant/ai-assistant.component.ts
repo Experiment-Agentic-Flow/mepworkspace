@@ -1,7 +1,6 @@
-import { Component, input, output } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Component, input, output } from '@angular/core';
 import { SharedMepChatBotFeatureModule } from '@hcworkspace/shared-platform-mep-chat-bot-feature';
-import { SharedMepChatBotDataAccessModule } from '@hcworkspace/shared-platform-mep-chat-bot-data-access';
 
 @Component({
   selector: 'mep-ai-assistant',
@@ -9,7 +8,6 @@ import { SharedMepChatBotDataAccessModule } from '@hcworkspace/shared-platform-m
   styleUrls: ['./ai-assistant.component.scss'],
   imports: [
     CommonModule,
-    SharedMepChatBotDataAccessModule,
     SharedMepChatBotFeatureModule
   ],
   standalone: true,
