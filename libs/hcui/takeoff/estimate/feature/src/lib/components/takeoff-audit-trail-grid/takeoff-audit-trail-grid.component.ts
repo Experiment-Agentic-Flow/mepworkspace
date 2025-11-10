@@ -52,6 +52,8 @@ import {
   MepGridContextMenuComponent,
   createExtensionMethods,
   createSelectionOptions,
+  createCustomSave,
+  createCustomLoad,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
   MEPToolbarItem,
@@ -214,20 +216,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     });
   }
 
-  private customLoad(gridStoreKey: string): any {
-    return this.userSettingsApi.userSettings()?.[gridStoreKey];
-  }
-
-  private customSave(state: any, gridStoreKey: string) {
-    // Store only column settings and exclude estimate-specific data
-    const settingsToStore = {
-      columns: state.columns, // Stores visibility, width and order
-      filterValues: state.filterValues,
-      filterPanel: state.filterPanel,
-    };
-    this.userSettingsApi.updateUserSettings(gridStoreKey, settingsToStore);
-  }
-
   private createGridOptions() {
     this.gridOptions.masterDetail = {
       enabled: true,
@@ -257,12 +245,15 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.gridOptions.stateStoring = {
       enabled: true,
       type: 'custom',
-      customSave: (state) => {
-        this.customSave(state, auditTrailGrid_settingsKey);
-      },
-      customLoad: () => {
-        return this.customLoad(auditTrailGrid_settingsKey);
-      },
+      customSave: createCustomSave({
+        userSettingsApi: this.userSettingsApi,
+        storageKey: auditTrailGrid_settingsKey,
+        stateParts: ['columns', 'filterValues', 'filterPanel'],
+      }),
+      customLoad: createCustomLoad({
+        userSettingsApi: this.userSettingsApi,
+        storageKey: auditTrailGrid_settingsKey,
+      }),
     };
 
     this.gridOptions.selection = createSelectionOptions({
