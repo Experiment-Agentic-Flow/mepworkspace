@@ -1,9 +1,8 @@
 import { Component, OnInit, ViewChild, OnDestroy, ElementRef } from '@angular/core';
-import { CosttypesFacade } from '@hcworkspace/ecui/shared/cost-types/data-access';
-import { CostType as CostTypeVM, CosttypeService } from '@hcworkspace/ecui/shared/cost-types/data-access';
+import { CosttypesFacade, CosttypeService } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { Subject, Subscription } from 'rxjs';
 import { takeUntil, filter } from 'rxjs/operators';
-import { CostTypeDto } from '@hcworkspace/ecui/shared/cost-types/data-access';
+import { CostType as CostTypeVM, CostTypeDto } from '@hcworkspace/ecui/shared/cost-types/model';
 import { TranslocoService } from '@jsverse/transloco';
 import { CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
 import {
@@ -20,11 +19,10 @@ import {
 } from '@hcworkspace/ecui/ui-common';
 import { ClickOnEnterDirective, FieldUtils, JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
-import { EditingCostTypeRow } from '../../editing-cost-type-row';
-import { CostCategory } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { EditingCostTypeRow, CostTypeTemplates } from '@hcworkspace/ecui/shared/cost-types/model';
+import { CostCategory } from '@hcworkspace/ecui/shared/cost-library/model';
 import { TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
 import { cloneDeep } from 'lodash';
-import { CostTypeTemplates } from '../../cost-type-templates';
 
 class CostTypeQueueElement {
   row: EditingCostTypeRow;
@@ -47,7 +45,9 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
   allCostTypes: EditingCostTypeRow[] = [];
   private unsubscribe = new Subject<void>();
   recentModifiedDate: Date;
-  getElementText = this.translation.translate;
+  getElementText(key: string, params?: Record<string, unknown>): string {
+    return this.translation.translate(key, params);
+  }
   costTypes$ = null;
   costTypesLoaded = false;
   costTypesLoadError = false;

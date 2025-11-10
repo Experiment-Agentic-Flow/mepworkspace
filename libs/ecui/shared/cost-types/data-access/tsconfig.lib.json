@@ -16,6 +16,6 @@
     "strictInjectionParameters": true,
     "enableResourceInlining": true
   },
-  "include": ["**/*.ts"],
+  "include": ["**/*.ts", "../model/src/lib/models/cost-type-dto.ts"],
   "exclude": ["src/test.ts", "src/index-testing.ts", "**/*.stub.ts", "jest.config.ts", "**/*.spec.ts"]
 }

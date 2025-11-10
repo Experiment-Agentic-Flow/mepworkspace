@@ -1,4 +1,4 @@
-import { CostCategory } from "@hcworkspace/ecui/shared/cost-library/data-access";
+import { CostCategory } from "@hcworkspace/ecui/shared/cost-library/model";
 import { ViewColumnInfo, ViewState } from "@hcworkspace/ecui/ui-common";
 import { DataTypeUtils, FieldPath, FormatParse } from "@hcworkspace/ecui/utils-common";
 import { DataType } from "@hcworkspace/ecui/utils-common-model";

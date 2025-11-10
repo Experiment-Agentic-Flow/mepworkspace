@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { EstimateAutoCompleteCustomEditor } from './estimate-autocomplete-custom-editor';
-import { CostCategory } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { CostCategory } from '@hcworkspace/ecui/shared/cost-library/model';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_TRANSPILER } from '@jsverse/transloco';
 import { LabEqType } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { Formula } from '@hcworkspace/ecui/shared/formulas/model';

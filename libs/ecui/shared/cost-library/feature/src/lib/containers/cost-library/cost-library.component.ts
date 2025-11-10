@@ -21,9 +21,9 @@ import {
   Cost as CostVM,
   Item,
   Cost,
-  CostCategory,
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { CostType as CostTypeVM } from '@hcworkspace/ecui/shared/cost-types/data-access';
+import { CostCategory } from '@hcworkspace/ecui/shared/cost-library/model';
+import { CostType as CostTypeVM } from '@hcworkspace/ecui/shared/cost-types/model';
 import { CosttypeService } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { 
   WbsTypeClients,  

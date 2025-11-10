@@ -1,6 +1,7 @@
 import { RecalcOnChanges } from './recalc-on-changes';
-import { CostType } from '@hcworkspace/ecui/shared/cost-types/data-access';
-import { AdjustmentMethod, Cost as CostItem  } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { CostType } from '@hcworkspace/ecui/shared/cost-types/model';
+import { Cost as CostItem } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { AdjustmentMethod } from '@hcworkspace/ecui/shared/cost-library/model';
 //TODO: Import should start with @hcworkspace/ecui/
 import { CostCenter } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { nameof } from '@hcworkspace/ecui/utils-common';

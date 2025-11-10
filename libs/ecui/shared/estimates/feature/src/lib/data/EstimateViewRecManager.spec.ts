@@ -8,7 +8,7 @@ import { EstimatingEntity } from './TwineRec';
 import { TotalsPageRowItem } from './totalspagerowitem';
 import { TotalsPageItem } from './totalspageitem';
 import { DataType } from  '@hcworkspace/ecui/utils-common-model';
-import { ConversionUnitKey, CostCategory, CostTypeFlags } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { CostCategory, CostTypeFlags, ConversionUnitKey } from '@hcworkspace/ecui/shared/cost-library/model';
 import { ViewRecGroupType, ViewRow, ViewSortInfo, ViewState } from '@hcworkspace/ecui/ui-common';
 import { TypeId } from './TypeId';
 import { CostItem } from './CostItem';

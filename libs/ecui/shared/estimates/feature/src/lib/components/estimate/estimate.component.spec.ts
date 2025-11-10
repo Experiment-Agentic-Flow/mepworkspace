@@ -20,9 +20,9 @@ import {
   CostLibrariesFacade,
   DuplicateImage,
   AssembliesFacade,
-  CostCategory,
   BrowserListItem,
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { CostCategory } from '@hcworkspace/ecui/shared/cost-library/model';
 import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';
 import { ItemDto, CostLibraryItemService } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { UnitRepository, UnitsFacade } from '@hcworkspace/ecui/shared/units/data-access';
@@ -37,7 +37,8 @@ import {
   MEPEstimate,
   MEPEstimateCustomPayload,
 } from '@hcworkspace/ecui/shared/estimates/data-access';
-import { CosttypeService, CostTypeDto } from '@hcworkspace/ecui/shared/cost-types/data-access';
+import { CosttypeService } from '@hcworkspace/ecui/shared/cost-types/data-access';
+import { CostTypeDto } from '@hcworkspace/ecui/shared/cost-types/model';
 import { StateService } from '../../application-services/state.service';
 import { EstimateInfoComponent } from './estimate-info/estimate-info.component';
 import { WbsCreateComponent } from '@hcworkspace/ecui/shared/work-breakdown-structures/feature';

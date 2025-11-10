@@ -1,4 +1,4 @@
-import { CostCategory } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { CostCategory } from '@hcworkspace/ecui/shared/cost-library/model';
 import { CostType } from '../../../data/CostType';
 import { Estimate } from '../../../data/Estimate';
 import { EstimateItemCombineLikeItemsLoader } from './estimateitem-combine-like-items-loader';

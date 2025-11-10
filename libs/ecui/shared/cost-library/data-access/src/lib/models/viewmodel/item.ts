@@ -2,7 +2,7 @@ import { ItemDto } from '../dto/costlibraries/item';
 import { CostCenter as CostCenterVM } from './costcenter';
 //TODO: Import should start with @hcworkspace/ecui/
 import { WbsItem, WbsType } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
-import { CostType as CostTypeVM } from '@hcworkspace/ecui/shared/cost-types/data-access';
+import { CostType as CostTypeVM } from '@hcworkspace/ecui/shared/cost-types/model';
 import { Cost as CostVM } from './cost';
 import { FlagField, RepositoryById } from '@hcworkspace/ecui/utils-common';
 

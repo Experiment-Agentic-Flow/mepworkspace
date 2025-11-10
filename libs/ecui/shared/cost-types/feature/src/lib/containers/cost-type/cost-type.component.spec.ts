@@ -7,13 +7,12 @@ import { HttpClientModule } from '@angular/common/http';
 import { StoreModule } from '@ngrx/store';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
-import { CosttypesFacade } from '@hcworkspace/ecui/shared/cost-types/data-access';
-import { CostTypeDto, CosttypeService } from '@hcworkspace/ecui/shared/cost-types/data-access';
-import { CostType as CostTypeVM } from '@hcworkspace/ecui/shared/cost-types/data-access';
+import { CosttypesFacade, CosttypeService } from '@hcworkspace/ecui/shared/cost-types/data-access';
+import { CostTypeDto, CostType as CostTypeVM } from '@hcworkspace/ecui/shared/cost-types/model';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { ChangeDetectorRef } from '@angular/core';
-import { CostCategory } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { CostCategory } from '@hcworkspace/ecui/shared/cost-library/model';
 import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';
 import {
   SnackbarService,
@@ -33,7 +32,7 @@ import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
 import { CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
 import { MockComponent } from 'ng-mocks';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
-import { EditingCostTypeRow } from '../../editing-cost-type-row';
+import { EditingCostTypeRow } from '@hcworkspace/ecui/shared/cost-types/model';
 
 describe('CostTypeTableComponent', () => {
   let component: CostTypeTableComponent;

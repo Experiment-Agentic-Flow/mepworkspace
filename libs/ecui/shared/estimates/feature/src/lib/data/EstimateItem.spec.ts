@@ -21,7 +21,7 @@ import { WbsType } from './WbsType';
 import { WbsHierarchy } from './WbsHierarchy';
 import { TypeId } from './TypeId';
 import { KeyQuantityType } from "@hcworkspace/ecui/shared/keyquantitytypes/data-access";
-import { CostCategory, CostTypeFlags } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { CostCategory, CostTypeFlags } from '@hcworkspace/ecui/shared/cost-library/model';
 
 describe('EstimateItem', () => {
     let estimate: Estimate;

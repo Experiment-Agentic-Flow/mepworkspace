@@ -1,8 +1,8 @@
-import { CostType } from './costtype';
-import { CostCenter, CostCategory, CostCenterDto, Item, Cost } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { CostTypeDto } from '../dto/costtype';
-import { EditingCostTypeRow } from 'libs/ecui/shared/cost-types/feature/src/lib/editing-cost-type-row';
-import { CostTypeTemplates } from 'libs/ecui/shared/cost-types/feature/src/lib/cost-type-templates';
+import { CostType } from './cost-type';
+import { CostCenter, CostCenterDto, Item, Cost } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { CostCategory } from '@hcworkspace/ecui/shared/cost-library/model';
+import { CostTypeDto } from './cost-type-dto';
+import { EditingCostTypeRow, CostTypeTemplates } from '@hcworkspace/ecui/shared/cost-types/model';
 
 
 
