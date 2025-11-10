@@ -1,5 +1,5 @@
 import { MODELS_FEATURE_KEY } from '@hcworkspace/livecount/models/data-access';
-import { windowLocationIsLogin } from '@hcworkspace/livecount/utilities/routing';
+import { ROUTE_PATHS, windowLocationIsLogin } from '@hcworkspace/livecount/utilities/routing';
 import {
   MEP_AUTHENTICATE_FEATURE_KEY,
   MepAuthenticateActionTypes,
@@ -100,11 +100,20 @@ export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionRedu
       return nextState;
     }
 
+    const isDetachedWindow = window.location.pathname.includes(ROUTE_PATHS.DRAWING_VIEWER);
+
     return localStorageSync({
       keys: localStorageSyncKeys,
       rehydrate: true,
       removeOnUndefined: true,
-      syncCondition: (nextState) => featureKeys.some((key) => nextState[key] !== state[key]),
+      syncCondition: (nextState) => {
+        if (isDetachedWindow) {
+          // Don't sync state in detached window to avoid conflicts with main window
+          // don't write into localStorage from detached window
+          return false;
+        }
+        return featureKeys.some((key) => nextState[key] !== state[key]);
+      },
     })(reducer)(state, action);
   };
 }
