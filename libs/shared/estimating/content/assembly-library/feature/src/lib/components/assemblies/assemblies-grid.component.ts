@@ -8,6 +8,8 @@ import {
   MEPGridOptions,
   RowMove,
   SharedUserInterfaceMepGridModule,
+  createCustomSave,
+  createCustomLoad,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
   createToolbarItem,
@@ -224,12 +226,15 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
     this.gridOptions.stateStoring = {
       enabled: true,
       type: 'custom',
-      customSave: (state) => {
-        this.customSave(state, settingsKey);
-      },
-      customLoad: () => {
-        return this.customLoad(settingsKey);
-      },
+      customSave: createCustomSave({
+        userSettingsApi: this.userSettingsApi,
+        storageKey: settingsKey,
+        stateParts: ['columns'],
+      }),
+      customLoad: createCustomLoad({
+        userSettingsApi: this.userSettingsApi,
+        storageKey: settingsKey,
+      }),
     };
     this.gridOptions.toolbarOptions.items = [
       {
@@ -399,17 +404,5 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
 
   onRowMoved(e: RowMove) {
     this.assembliesFacade.moveAssembly(e.itemToMove.id, e.lowerBoundKey, e.upperBoundKey);
-  }
-
-  private customLoad(gridStoreKey: string): any {
-    return this.userSettingsApi.userSettings()?.[gridStoreKey];
-  }
-
-  private customSave(state: any, gridStoreKey: string) {
-    // Store only column settings (width, order, visibility)
-    const settingsToStore = {
-      columns: state.columns,
-    };
-    this.userSettingsApi.updateUserSettings(gridStoreKey, settingsToStore);
   }
 }
