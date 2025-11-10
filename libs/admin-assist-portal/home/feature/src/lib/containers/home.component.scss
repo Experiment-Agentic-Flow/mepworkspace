@@ -12,6 +12,10 @@
   justify-content: space-between;
 }
 
+.red {
+  color: #DC2626 !important;
+}
+
 .flex-1 {
   flex: 1;
 }
@@ -172,6 +176,10 @@
   font-weight: 800;
   color: #171C1E;
   line-height: 44px;
+  max-width: 70%;
+  white-space: nowrap;       
+  overflow: hidden;         
+  text-overflow: ellipsis;  
 }
 
 .modus-icons {
