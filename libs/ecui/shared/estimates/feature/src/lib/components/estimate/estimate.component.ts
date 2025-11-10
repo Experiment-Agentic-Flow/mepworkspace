@@ -64,6 +64,7 @@ import {
   FieldUtils,
   UndoRedoStack,
   MultiWindowManager,
+  FormatParse,
 } from '@hcworkspace/ecui/utils-common';
 import {
   ConditionCriteria,
@@ -1211,7 +1212,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       if (change.key === TakeoffCalculatorMessageKey.MoveToNextItem) {
         if (change.value != undefined) {
           let data = change.value as { previous: boolean };
-          console.log("estimate component received takeoffCalculatorService message: MoveToNextItem with 'previous' set to " + data.previous);
+          // Remove this console.log when MEPTW-5879 no longer has issues from the 2D Takeoff Calculator
+          console.log("estimate component received takeoffCalculatorService message: MoveToNextItem with 'previous' set to " + data.previous + " at time " + new Date().toISOString());
           this.onMoveSelectionToNextPrevItem(change.value)
         }
       } else {
@@ -3347,8 +3349,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   onMoveSelectionToNextPrevItem(event: {previous: boolean, moveToZero: boolean}) {
     if (this.viewTypeIsEstimateItem) {
       const selection = this.viewState.getSelection();
-    
-      console.log("estimate component onMoveSelectionToNextPrevItem invoked with 'previous' set to " + event.previous);
+      // Remove this console.log when MEPTW-5879 no longer has issues from the 2D Takeoff Calculator
+      console.log("estimate component onMoveSelectionToNextPrevItem invoked with 'previous' set to " + event.previous + " at time " + new Date().toISOString());
 
       if (selection.range) {
         const currentRowIndex = selection.range.row1;
