@@ -1,0 +1,1 @@
+export * from './lib/admin-assist-portal-branch-search-feature.module';
