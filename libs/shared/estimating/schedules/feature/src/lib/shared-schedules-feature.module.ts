@@ -4,6 +4,7 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import {
   DxListModule,
+  DxPopupModule,
 } from 'devextreme-angular';
 import { featureScopeFactory } from './transloco.scope';
 import { SchedulesDrawingThumbnailsListComponent } from './components/schedules-drawing-thumbnails-list/schedules-drawing-thumbnails-list.component';
@@ -23,6 +24,7 @@ import { AiScheduleReaderComponent } from './containers/ai-schedule-reader/ai-sc
     SharedUserInterfaceMepSpinnerModule,
     SharedUserInterfaceMepToolbarModule,
     SharedUserInterfaceMepGridModule,
+    DxPopupModule
   ],
   declarations: [
     SchedulesDrawingThumbnailsListComponent,
