@@ -94,11 +94,8 @@ describe('HcuiWbsApiService', () => {
   });
 
   describe('customerForestId$', () => {
-    it('should provide customerForestId$ from facade', (done) => {
-      service.customerForestId$.subscribe((id) => {
-        expect(id).toEqual('test-forest');
-        done();
-      });
+    it('should provide customerForestId$ from facade', () => {
+      expect(service.customerForestId()).toEqual('test-forest');
     });
   });
 
