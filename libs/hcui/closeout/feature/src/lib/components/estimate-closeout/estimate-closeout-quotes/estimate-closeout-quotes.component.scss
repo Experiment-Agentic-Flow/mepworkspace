@@ -96,5 +96,12 @@
     .dx-datagrid-rowsview .dx-datagrid-content .dx-datagrid-table .dx-row > td[aria-colindex="3"] {
         padding: 0;
     }
+
+    .dx-error-row {
+        display: none !important;
+        height: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
 }
     
