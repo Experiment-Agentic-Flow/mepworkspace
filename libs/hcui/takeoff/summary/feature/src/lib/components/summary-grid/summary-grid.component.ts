@@ -56,7 +56,6 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { IdentifierSource, PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
 import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
-/* Lines 56-66 omitted */
 import { NotificationService } from '../../services/notification.service';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { EstimateLineItem, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
@@ -169,8 +168,8 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     private cd: ChangeDetectorRef,
     private notificationService: NotificationService,
     private manufacturerPriceUpdateFacade: ManufacturerPriceUpdateFacade,
-    private dialogService: MepDialogService,
-    private userSettingsApi: UserSettingsApi
+    private readonly dialogService: MepDialogService,
+    private readonly userSettingsApi: UserSettingsApi
   ) {
     this.stateService.selectedEstimate$
       .pipe(takeUntil(this.unsubscribe$))

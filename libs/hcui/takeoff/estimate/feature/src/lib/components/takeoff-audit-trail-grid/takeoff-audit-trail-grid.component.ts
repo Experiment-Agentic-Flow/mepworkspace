@@ -142,7 +142,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   private drawingsApi = inject(DrawingsApi);
   private environmentInjector = inject(EnvironmentInjector);
   private contextMenuComponentRef?: ComponentRef<MepGridContextMenuComponent<TakeoffContextMenuAction>>;
-  private userSettingsApi = inject(UserSettingsApi);
+  private readonly userSettingsApi = inject(UserSettingsApi);
 
   selectedItemIds: string[] = [];
   injector = inject(Injector);
@@ -778,25 +778,24 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   }
 
   onEditingStart(e) {
-    if (e.data.catalog === Catalog.Typical) {
-      e.cancel = true;
-    } else if (e.column.dataField === this.columnDefinitions.discountMultiplier.dataField && e.data.unitPrice === 0) {
-      e.cancel = true;
-    } else if (
-      !!e.data.annotationGroupId &&
-      (e.column.dataField === this.columnDefinitions.count.dataField ||
-        e.column.dataField === this.columnDefinitions.length.dataField)
-    ) {
-      e.cancel = true;
-    } else if (
-      e.column.dataField === this.columnDefinitions.count.dataField &&
-      e.data.measureType === ItemMeasureType.Length
-    ) {
-      e.cancel = true;
-    } else if (
-      e.column.dataField === this.columnDefinitions.length.dataField &&
-      e.data.measureType === ItemMeasureType.Count
-    ) {
+    const { data, column } = e;
+    const { dataField } = column;
+
+    const shouldCancelEditing =
+      // Cancel editing for typical items
+      data.catalog === Catalog.Typical ||
+      // Cancel editing discount multiplier when unit price is 0
+      (dataField === this.columnDefinitions.discountMultiplier.dataField && data.unitPrice === 0) ||
+      // Cancel editing count/length for items with annotations
+      (data.annotationGroupId &&
+        (dataField === this.columnDefinitions.count.dataField ||
+          dataField === this.columnDefinitions.length.dataField)) ||
+      // Cancel editing count for length-based items
+      (dataField === this.columnDefinitions.count.dataField && data.measureType === ItemMeasureType.Length) ||
+      // Cancel editing length for count-based items
+      (dataField === this.columnDefinitions.length.dataField && data.measureType === ItemMeasureType.Count);
+
+    if (shouldCancelEditing) {
       e.cancel = true;
     }
   }

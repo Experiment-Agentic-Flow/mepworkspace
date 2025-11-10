@@ -83,7 +83,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
     private mepDialog: MepDialogService,
     private assembliesFacade: AssembliesFacade,
     private contentListManagementApi: ContentListManagementApi,
-    private userSettingsApi: UserSettingsApi,
+    private readonly userSettingsApi: UserSettingsApi,
     @Inject(TRANSLOCO_SCOPE) readonly translationScopes: ProviderScope[]
   ) {
     this.translationScope = translationScopes.find((x) => x.scope === featureScopeName);
