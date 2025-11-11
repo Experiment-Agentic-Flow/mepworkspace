@@ -8,6 +8,7 @@ import {
   AreaTakeoffAnnotation,
   ArrowAnnotation,
   AutoCountTakeoffAnnotation,
+  AvoidanceAreaAnnotation,
   CircleAnnotation,
   CircleStyle,
   DimensionAnnotation,
@@ -725,6 +726,48 @@ describe('AnnotationUpdateHelper', () => {
             },
           ],
         } as AnnotationGroup<PolygonAnnotation>,
+      },
+      AvoidanceArea: {
+        originalGroup: {
+          id: 'group-id',
+          annotations: [
+            {
+              id: 'a-id',
+              type: AnnotationType.avoidanceArea,
+              groupType: AnnotationGroupType.avoidanceArea,
+              styleId: 'old-style-id',
+              baseFill: 'old fill',
+              baseVertexStroke: 'old outline',
+              baseStrokeDashArray: [1],
+              strokeWidth: 1,
+              opacity: 0.75,
+            },
+          ],
+        } as AnnotationGroup<AvoidanceAreaAnnotation>,
+        props: {
+          styleId: 'new-style-id',
+          baseFill: 'new fill',
+          baseVertexStroke: 'new outline',
+          baseStrokeDashArray: [2, 2],
+          strokeWidth: 2,
+          opacity: 0.25,
+        },
+        expectedGroup: {
+          id: 'group-id',
+          annotations: [
+            {
+              id: 'a-id',
+              type: AnnotationType.avoidanceArea,
+              groupType: AnnotationGroupType.avoidanceArea,
+              styleId: 'new-style-id',
+              baseFill: 'new fill',
+              baseVertexStroke: 'new outline',
+              baseStrokeDashArray: [2, 2],
+              strokeWidth: 2,
+              opacity: 0.25,
+            },
+          ],
+        } as AnnotationGroup<AvoidanceAreaAnnotation>,
       },
       Rectangle: {
         originalGroup: {
