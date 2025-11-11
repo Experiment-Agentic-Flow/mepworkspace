@@ -29,7 +29,7 @@
   }
 }
 
-// This scss is to override how the chat bot is displayed in the container.
+// THis scss is temporary until changes to how styling is provided to the chat bot component are implemented
 :host ::ng-deep .chat-bot-container {
   height: calc(100% - 40px) !important;
   [class*='-166crih'] {
