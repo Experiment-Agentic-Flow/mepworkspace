@@ -8,7 +8,7 @@ import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { validateDevExtremeLicense } from 'devextreme-validator';
 import { Observable, Subject } from 'rxjs';
-import { filter, map, take, takeUntil } from 'rxjs/operators';
+import { filter, map, startWith, take, takeUntil } from 'rxjs/operators';
 import { AppState, Storage } from './+state/app.reducer';
 
 validateDevExtremeLicense();
@@ -44,6 +44,12 @@ export class AppComponent implements OnInit, OnDestroy {
     this.navigationFacade.setIsSidebarExpanded(isSidebarExpanded);
 
     // Set up route observation to determine when to show the layout
+    // Start with checking current URL immediately
+    const initialShowLayout = 
+      !this.router.url.includes('/login') && 
+      !this.router.url.includes('/logout') && 
+      !this.router.url.includes('/externalRedirect');
+    
     this.showLayout$ = this.router.events.pipe(
       filter(event => event instanceof NavigationEnd),
       map(() => {
@@ -52,7 +58,8 @@ export class AppComponent implements OnInit, OnDestroy {
         return !currentUrl.includes('/login') && 
               !currentUrl.includes('/logout') && 
               !currentUrl.includes('/externalRedirect');
-      })
+      }),
+      startWith(initialShowLayout)
     );
   }
 

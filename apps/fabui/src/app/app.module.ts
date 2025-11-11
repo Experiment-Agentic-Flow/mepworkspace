@@ -39,6 +39,7 @@ import { navigationConfig } from './module-configs/navigation.config';
 import { NavigationStateService } from './module-services/navigation-state.service';
 import { UtilsCommonStateService } from './module-services/utils-common-state.service';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
+import { FabuiLayoutComponent } from './layout/fabui-layout.component';
 
 @NgModule({
   declarations: [AppComponent],
@@ -61,6 +62,7 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
     TranslocoModule,
     TranslocoLocaleModule,
     FabuiFeatureModule,
+    FabuiLayoutComponent,  // FAB UI-specific Modus 2.0 layout
   ],
   providers: [
     { provide: ENVIRONMENT_TYPE, useFactory: () => environment.type },
