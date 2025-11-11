@@ -1,4 +1,5 @@
 import { inject } from '@angular/core';
+import { toObservable } from '@angular/core/rxjs-interop';
 import { ActivatedRouteSnapshot, ResolveFn, RouterStateSnapshot } from '@angular/router';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
@@ -15,7 +16,7 @@ export const WbsNodesResolver: ResolveFn<boolean> = (
   const hcuiEstimatesApi = inject(HcuiEstimatesApi);
   const actions$ = inject(Actions);
 
-  return combineLatest([wbsApi.customerForestId$, hcuiEstimatesApi.estimateWbsTreeList$]).pipe(
+  return combineLatest([toObservable(wbsApi.customerForestId), hcuiEstimatesApi.estimateWbsTreeList$]).pipe(
     take(1),
     filter(([customerForestId]) => customerForestId != null),
     switchMap(([customerForestId, estimateWbsTrees]) => {
