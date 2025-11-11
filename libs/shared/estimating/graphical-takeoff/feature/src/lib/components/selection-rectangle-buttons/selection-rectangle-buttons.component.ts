@@ -1,7 +1,8 @@
-import { Component, effect, EventEmitter, Input, Output, SimpleChanges } from '@angular/core';
+import { Component, effect, EventEmitter, input, Output } from '@angular/core';
 import { SelectionRectangleService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { SelectionRectangle } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { StyleConstants } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access'
+import { StyleConstants } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { SelectionRectangleButtonItem } from '../../models/selection-rectangle-button-item';
 @Component({
   selector: 'mep-selection-rectangle-buttons',
   templateUrl: './selection-rectangle-buttons.component.html',
@@ -20,74 +21,81 @@ export class SelectionRectangleButtonsComponent {
   buttonsList: { id: string; label: string; action: string }[] = [];
   isLoading: boolean = false;
   isDesignationCreated: boolean = false;
+  buttonItem = input<SelectionRectangleButtonItem>();
 
-  @Output() onSubmit = new EventEmitter<{drawingSnapshotUrl: string}>();
+  @Output() onSubmit = new EventEmitter<{ drawingSnapshotUrl: string }>();
   @Output() onCancel = new EventEmitter();
-  @Input() drawingPngPath: string = "";
-  @Input() getAiSchedulesSuccess: boolean = false;
-  @Input() noResultsFound: boolean = false;
-  @Input() aiScheduleTitle: string = '';
 
-  constructor(
-    private selectionRectangleService: SelectionRectangleService,
-  ) {
+  constructor(private selectionRectangleService: SelectionRectangleService) {
+    effect(() => {
+      const selectionRectangleButtonsItem = this.buttonItem();
+      this.isDesignationCreated = selectionRectangleButtonsItem?.aiScheduleSuccess || false;
 
-      effect(() => {
-        const selectionRectangle: SelectionRectangle = this.selectionRectangleService.selectionRectangle();
+      if (!!selectionRectangleButtonsItem.selectionRectangle) {
+        this.showButtonPanel(selectionRectangleButtonsItem.selectionRectangle);
+      } else {
+        this.hideButtonPanel();
+      }
+    });
 
-        if (!!selectionRectangle) {
-          this.showButtonPanel(selectionRectangle);
-        }
-        else {
-          this.hideButtonPanel();
-        }
-      });
+    effect(() => {
+      const aiScheduleSuccess = this.buttonItem().aiScheduleSuccess;
+
+      if (aiScheduleSuccess === true && this.isLoading) {
+        this.isLoading = false;
+        this.selectionRectangleService.updateSelectionRectangleStyle(
+          StyleConstants.SELECTION_RECTANGLE_SUCCESS_STYLE,
+          this.buttonItem().selectionRectangle.id
+        );
+         
+        this.isDesignationCreated = true;
+      }
+    });
+
+    effect(() => {
+      const noResultsFound = this.buttonItem().noResultsFound;
+
+      if (noResultsFound === true && this.isLoading) {
+        this.isLoading = false;
+        this.resetSelectionRectangleColor();
+        this.isDesignationCreated = false;
+      }
+    });
   }
 
-  ngOnChanges(changes: SimpleChanges): void {
-    // Stop the spinner once successful
-    if (changes['getAiSchedulesSuccess'] && changes['getAiSchedulesSuccess'].currentValue === true && this.isLoading) {
-      this.isLoading = false;
-      this.selectionRectangleService.updateSelectionRectangleStyle(StyleConstants.SELECTION_RECTANGLE_SUCCESS_STYLE);
-      this.isDesignationCreated = true;
-    }
-
-    if (changes['noResultsFound'] && changes['noResultsFound'].currentValue === true && this.isLoading) {
-      this.isLoading = false;
-      this.resetSelectionRectangleColor();
-      this.isDesignationCreated = false;
-    }
-  }
-
- async onOkButtonClicked(event: MouseEvent) {
+  async onOkButtonClicked(event: MouseEvent) {
     this.isLoading = true;
-    this.selectionRectangleService.updateSelectionRectangleStyle(StyleConstants.SELECTION_RECTANGLE_PROCESSING_STYLE);
+    this.selectionRectangleService.updateSelectionRectangleStyle(
+      StyleConstants.SELECTION_RECTANGLE_PROCESSING_STYLE,
+      this.buttonItem().selectionRectangle.id
+    );
 
-    const selectionUrl = await this.selectionRectangleService.getSelectionAsImageUrl(this.drawingPngPath);
+    const selectionUrl = await this.selectionRectangleService.getSelectionAsImageUrl(
+      this.buttonItem().drawingPngPath,
+      this.buttonItem().selectionRectangle.id
+    );
 
     if (!selectionUrl) {
       console.error('No selection rectangle available to submit.');
       this.resetSelectionRectangleColor();
       this.isLoading = false;
-    }
-    else {
-      this.onSubmit.emit({drawingSnapshotUrl: selectionUrl});
+    } else {
+      this.onSubmit.emit({ drawingSnapshotUrl: selectionUrl });
     }
 
     event.stopPropagation(); // Prevent event bubbling
   }
 
   onCancelButtonClicked(event: MouseEvent): void {
-    if (this.isLoading){
+    if (this.isLoading) {
       this.isLoading = false;
       this.resetSelectionRectangleColor();
       this.isDesignationCreated = false;
-    }
-    else{
+    } else {
       this.isDesignationCreated = false;
-      this.selectionRectangleService.cancelSelectionRectangle();
+      this.selectionRectangleService.cancelSelectionRectangle(this.buttonItem().selectionRectangle.id);
     }
-   
+
     this.onCancel.emit();
   }
 
@@ -99,7 +107,7 @@ export class SelectionRectangleButtonsComponent {
     if (this.isDesignationCreated) {
       leftPosition = selectionRectangle.rectCoords.bl.x;
     } else {
-      leftPosition = (selectionRectangle.rectCoords.bl.x  + halfWidth) - 28;
+      leftPosition = (selectionRectangle.rectCoords.bl.x + halfWidth) - 28;
     }
 
     const topPosition = selectionRectangle.rectCoords.bl.y;
@@ -115,6 +123,9 @@ export class SelectionRectangleButtonsComponent {
   }
 
   resetSelectionRectangleColor(): void {
-    this.selectionRectangleService.updateSelectionRectangleStyle(StyleConstants.SELECTION_RECTANGLE_STYLE);
+    this.selectionRectangleService.updateSelectionRectangleStyle(
+      StyleConstants.SELECTION_RECTANGLE_STYLE,
+      this.buttonItem().selectionRectangle.id
+    );
   }
 }

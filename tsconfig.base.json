@@ -165,6 +165,10 @@
       "@hcworkspace/fmsconnect/feature": ["libs/fmsconnect/feature/src/index.ts"],
       "@hcworkspace/fmsconnect/model": ["libs/fmsconnect/model/src/index.ts"],
       "@hcworkspace/hangers/data-access": ["libs/hangers/data-access/src/index.ts"],
+
+      "@hcworkspace/fabui/learning/data-access": ["libs/fabui/learning/data-access/src/index.ts"],
+      "@hcworkspace/fabui/learning/feature": ["libs/fabui/learning/feature/src/index.ts"],
+
       "@hcworkspace/hcui/application-settings/data-access": ["libs/hcui/application-settings/data-access/src/index.ts"],
       "@hcworkspace/hcui/closeout/api": ["libs/hcui/closeout/api/src/index.ts"],
       "@hcworkspace/hcui/closeout/data-access": ["libs/hcui/closeout/data-access/src/index.ts"],
@@ -729,6 +733,7 @@
       ],
       "@hcworkspace/shared/user-interface/mep-snackbar": ["libs/shared/user-interface/mep-snackbar/src/index.ts"],
       "@hcworkspace/shared/user-interface/mep-spinner": ["libs/shared/user-interface/mep-spinner/src/index.ts"],
+      "@hcworkspace/shared/user-interface/mep-tile": ["libs/shared/user-interface/mep-tile/src/index.ts"],
       "@hcworkspace/shared/user-interface/mep-toast": ["libs/shared/user-interface/mep-toast/src/index.ts"],
       "@hcworkspace/shared/user-interface/mep-toolbar": ["libs/shared/user-interface/mep-toolbar/src/index.ts"],
       "@hcworkspace/shared/user-interface/mep-tree": ["libs/shared/user-interface/mep-tree/src/index.ts"],
@@ -846,6 +851,8 @@
       "exceljs": ["node_modules/exceljs/dist/exceljs.js"],
       "flat": ["node_modules/flat/index.js"],
       "jszip": ["node_modules/jszip/dist/jszip.min.js"],
+      "mep-tile": ["libs/shared/user-interface/mep-tile/src/index.ts"],
+      "sld": ["libs/electricaldomain/sld/src/index.ts"],
       "specific-phase": ["libs/electricaldomain/common/components/specific-phase/src/index.ts"],
       "wijmo-validator": ["wijmo-license-validator.ts"]
     }

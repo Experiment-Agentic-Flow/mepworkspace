@@ -319,6 +319,7 @@ describe('TakeoffChangeWorkBreakdownsComponent', () => {
 
     expect(component.isBusy).toBeFalsy();
     component.isBusy = true;
+    fixture.componentRef.setInput('visible', true);
     isWbsUpdatedSuccessfully.set(true);
     fixture.detectChanges();
 

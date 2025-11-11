@@ -156,6 +156,24 @@ describe('Assemblies Reducer', () => {
     });
   });
 
+   describe('deleteAllSchedules', () => {
+    it('should delete all ai schedules and close the preview panel', () => {
+      initialState.showAISchedulesPreviewPanel = true;
+      initialState.aiSchedules = <any>[ 
+        { id: '1', scheduleName: 'Schedule 1', drawingId: 'drawing-123' },
+        { id: '9', scheduleName: 'Schedule 9', drawingId: 'drawing-456' },
+      ];
+
+      const newState = reducer(initialState, AiDesignationsActions.deleteAllSchedules);
+
+      expect(newState).toEqual({
+        ...initialState,
+        showAISchedulesPreviewPanel: false,
+        aiSchedules: [],
+      });
+    });
+  });
+
   describe('drawingSelected', () => {
     it('should set the aiSelectedDrawing value to the selected drawing', () => {
       const selectedDrawing = <any>{ id: 'drawing-123' };

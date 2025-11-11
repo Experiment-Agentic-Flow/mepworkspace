@@ -11,7 +11,6 @@ import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/
 import { MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
-import { TranslocoTestingModule } from '@jsverse/transloco';
 import { fabric } from 'fabric';
 import { cloneDeep } from 'lodash';
 import { MockService } from 'ng-mocks';
@@ -85,7 +84,6 @@ describe('AnnotationClipboard', () => {
         } as Scale);
       },
     });
-
     toastService = MockService(ToastService);
     spyOnAllFunctions(toastService);
 
@@ -99,15 +97,6 @@ describe('AnnotationClipboard', () => {
     });
 
     TestBed.configureTestingModule({
-      imports: [
-        TranslocoTestingModule.forRoot({
-          langs: { en: {} },
-          translocoConfig: {
-            availableLangs: ['en'],
-            defaultLang: 'en',
-          },
-        }),
-      ],
       providers: [
         { provide: AnnotationObjectInfo, useValue: annotationObjectInfo },
         { provide: AnnotationObjectStyler, useValue: annotationObjectStyler },
@@ -940,44 +929,6 @@ describe('AnnotationClipboard', () => {
         expect(savedObjects[0].connectionIds[0].mirrorObjId).toEqual(savedObjects[2].id);
         expect(savedObjects[2].connectionIds[0].lineId).toEqual(savedObjects[1].id);
         expect(savedObjects[2].connectionIds[0].mirrorObjId).toEqual(savedObjects[0].id);
-      });
-
-      [AnnotationGroupType.polygonWorkspace, AnnotationGroupType.rectangularWorkspace].forEach((workspaceGroupType) => {
-        it(`should set label on pasted ${workspaceGroupType}`, () => {
-          const workspace = {
-            type: workspaceGroupType,
-            groupType: workspaceGroupType,
-            set: function (propertySet) {
-              Object.assign(this, propertySet);
-            },
-            setCoords: jest.fn(),
-            clone: function (cloneCallback) {
-              cloneCallback(Object.assign({}, this));
-            },
-            left: 5,
-            top: 5,
-          } as any;
-          spyResult.ObjectUtils.getObjectsOfObject = [workspace];
-
-          annotationClipboard.copy();
-          annotationClipboard.paste();
-
-          const callback = (pasteManager.queuePasteExecution as jest.Mock).mock.calls[
-            (pasteManager.queuePasteExecution as jest.Mock).mock.calls.length - 1
-          ][0];
-          callback();
-
-          expect(pasteManager.queuePasteExecution).toHaveBeenCalledWith(callback, 'annotation');
-          expect(objectFactory.getIndexedValue).toHaveBeenCalledWith(
-            `canvas.${workspaceGroupType}Label`,
-            'label',
-            workspace.groupType,
-
-            workspace.id
-          );
-
-          expect(workspace.label).toEqual(`canvas.${workspaceGroupType}Label 1`);
-        });
       });
 
       [AnnotationGroupType.polygonWorkspace, AnnotationGroupType.rectangularWorkspace].forEach((workspaceGroupType) => {

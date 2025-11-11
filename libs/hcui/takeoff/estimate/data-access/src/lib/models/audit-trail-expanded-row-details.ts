@@ -1,7 +1,7 @@
 import { EstimateLineItem } from "@hcworkspace/takeoff/estimate/model";
 
 export interface AuditTrailExpandedRowDetails {
-  lineItemId: string;
+  parentLineItemId: string;
   lineItems: EstimateLineItem[];
   rowUpdated: boolean;
   selectedWbsCategoryName: string;

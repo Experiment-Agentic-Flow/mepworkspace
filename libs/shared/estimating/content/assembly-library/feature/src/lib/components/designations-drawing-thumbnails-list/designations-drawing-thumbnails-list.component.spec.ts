@@ -17,11 +17,11 @@ describe('DesignationsDrawingThumbnailsListComponent', () => {
   let drawingsFacadeMock: DrawingsFacade;
   let aiDesignationsFacade: AiDesignationsFacade;
   let sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi;
-  let selectionRectangleSignal: WritableSignal<any>;
   let selectedDrawingSignal: WritableSignal<Drawing>;
+  let selectionRectanglesSignal: WritableSignal<any[]>;
 
   beforeEach(() => {
-    selectionRectangleSignal = signal(null);
+    selectionRectanglesSignal = signal([]);  
     selectedDrawingSignal = signal(null);
     // Create spy for DrawingsFacade
     drawingsFacadeMock = MockService(DrawingsFacade, {
@@ -34,7 +34,7 @@ describe('DesignationsDrawingThumbnailsListComponent', () => {
     });
 
     sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
-      selectionRectangle: selectionRectangleSignal,
+      selectionRectangles: selectionRectanglesSignal
     });
 
     TestBed.configureTestingModule({
@@ -248,7 +248,7 @@ describe('DesignationsDrawingThumbnailsListComponent', () => {
         { id: '2', numberText: 'B-101', isDigitalDrawing: true, disabled: false } as any,
       ];
 
-      selectionRectangleSignal.set(testRectangle);
+      selectionRectanglesSignal.set([testRectangle]);
 
       fixture.detectChanges();
 

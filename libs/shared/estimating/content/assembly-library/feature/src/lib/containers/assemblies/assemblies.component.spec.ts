@@ -19,7 +19,6 @@ import { featureScopeName } from '../../transloco.scope';
 import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
 import { DesignationsAutoCreateComponent } from '../designations-auto-create/designations-auto-create.component';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
-import { AssembliesListDeletionHandler } from '../../services/assemblies-list-deletion-handler';
 
 describe('AssembliesComponent', () => {
   let component: AssembliesComponent;
@@ -30,7 +29,6 @@ describe('AssembliesComponent', () => {
   let featureFlagsApi: FeatureFlagsApi;
   let aiDesignationsFacade: AiDesignationsFacade;
   let sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi;
-  let assembliesListDeletionHandler: AssembliesListDeletionHandler;
 
   beforeEach(() => {
     featureFlagsApi = MockService(FeatureFlagsApi, {
@@ -54,7 +52,7 @@ describe('AssembliesComponent', () => {
     });
 
     sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi);
-    sharedGraphicalTakeoffApi.cancelSelectionRectangle = jest.fn();
+    sharedGraphicalTakeoffApi.cancelAllSelectionRectangles = jest.fn();
 
     aiDesignationsFacade = MockService(AiDesignationsFacade, {
       createAiDesignationsSuccess$: EMPTY,
@@ -96,10 +94,6 @@ describe('AssembliesComponent', () => {
     assembliesFacade.setSelectedCategories = jest.fn();
     assembliesFacade.selectedAssembly$ = of({ id: '1' } as Assembly);
 
-    assembliesListDeletionHandler = MockService(AssembliesListDeletionHandler, {
-      deletionRejected: signal(false),
-    });
-
     TestBed.configureTestingModule({
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       imports: [AssembliesComponent, MockComponent(DesignationsAutoCreateComponent)],
@@ -111,7 +105,6 @@ describe('AssembliesComponent', () => {
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         { provide: AiDesignationsFacade, useValue: aiDesignationsFacade },
         { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
-        { provide: AssembliesListDeletionHandler, useValue: assembliesListDeletionHandler },
         {
           provide: TRANSLOCO_SCOPE,
           useValue: {
@@ -342,13 +335,13 @@ describe('AssembliesComponent', () => {
       component.showDesignationsAutoCreate = true;
 
       // Replace with a test double
-      component['sharedGraphicalTakeoffApi'].cancelSelectionRectangle = jest.fn();
+      component['sharedGraphicalTakeoffApi'].cancelAllSelectionRectangles = jest.fn();
 
       component.closePopUp();
 
       expect(component.showDesignationsAutoCreate).toEqual(false);
       expect(aiDesignationsFacade.aiDrawingSelected).toHaveBeenCalledWith(null);
-      expect(component['sharedGraphicalTakeoffApi'].cancelSelectionRectangle).toHaveBeenCalled();
+      expect(component['sharedGraphicalTakeoffApi'].cancelAllSelectionRectangles).toHaveBeenCalled();
     });
   });
 
