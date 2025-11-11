@@ -47,7 +47,7 @@ export class WbsEditCellTemplateComponent {
 
   onColumnWidthDetected(width: number, cell) {
     const columnKey = cell.column.dataField;
-    //check if width for the current column is different from what record contains
+    //only continue if width for the current column is different from what the record contains
     if (this.columnWidths()[columnKey] === width) {
       return;
     }
