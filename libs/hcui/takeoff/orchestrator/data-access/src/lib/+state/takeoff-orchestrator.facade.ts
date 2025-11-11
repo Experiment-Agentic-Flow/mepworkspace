@@ -8,6 +8,7 @@ import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
 import { TakeoffOrchestratorPartialState } from './takeoff-orchestrator.reducer';
 import { takeoffOrchestratorQuery } from './takeoff-orchestrator.selectors';
 import { unlinkAnnotationFailed } from './takeoff-orchestrator.actions';
+import { linkLineItemAnnotationFailed } from './takeoff-orchestrator.actions';
 
 @Injectable({
   providedIn: 'root',
@@ -15,10 +16,10 @@ import { unlinkAnnotationFailed } from './takeoff-orchestrator.actions';
 export class TakeoffOrchestratorFacade {
   isUnlinkedSuccessfully$ = this.store.select(takeoffOrchestratorQuery.getUnlinkSuccessResult);
   linkSuccessResult$ = this.store.select(takeoffOrchestratorQuery.getLinkSuccessResult);
-  linkErrorInformation$ = this.store.select(takeoffOrchestratorQuery.getLinkErrorInformation);
   isDeleteTakeoffSuccessfully$ = this.store.select(takeoffOrchestratorQuery.getDeleteTakeoffSuccessResult);
   deleteTakeoffInformation$ = this.store.select(takeoffOrchestratorQuery.getDeleteTakeoffInformation);
   unlinkErrorInformation$ = this.actions$.pipe(ofType(unlinkAnnotationFailed));
+  linkErrorInformation$ = this.actions$.pipe(ofType(linkLineItemAnnotationFailed));
   deleteErrorInformation$ = this.store.select(takeoffOrchestratorQuery.getDeleteErrorInformation);
   //use this observable to determine if the scale change is in progress in split window takeoff because drawing api is available only in split window drawing
   private _isScaleChangeInProgress = signal(false);
