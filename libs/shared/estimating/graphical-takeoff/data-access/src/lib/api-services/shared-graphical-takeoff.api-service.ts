@@ -46,7 +46,7 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
       return undefined;
     }
 
-    return this.annotationQuantityProcessor.getGroupQuantities(group, true);
+    return this.annotationQuantityProcessor.getGroupQuantities(group);
   });
 
   takeoffQtyOrLinkChanged$ = this.sharedGraphicalTakeoffFacade.takeoffQtyOrLinkChanged$;

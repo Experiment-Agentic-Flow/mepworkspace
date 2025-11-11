@@ -19,26 +19,23 @@ export class AnnotationQuantityProcessor {
     private annotationObjectInfo: AnnotationObjectInfo
   ) {}
 
-  getGroupQuantities(annotationGroup: AnnotationGroup, includePendingRun = false): Quantities {
+  getGroupQuantities(annotationGroup: AnnotationGroup): Quantities {
     const multiDrawingLink = this.annotationObjectInfo.getValidMultiDrawingLink(annotationGroup);
     if (multiDrawingLink) {
-      const multiPageQuantities = this.getGroupQuantitiesFromAllCounts(multiDrawingLink.allCounts);
+      const otherGroupCounts = multiDrawingLink.allCounts.filter((count) => count.groupId !== annotationGroup.id);
+      const otherGroupsQty = this.getGroupQuantitiesFromAllCounts(otherGroupCounts);
 
-      if (!includePendingRun) {
-        return multiPageQuantities;
-      }
-
-      const annotations = this.annotationSerializer.ungroup(annotationGroup);
-      const currentRunQuantities = this.getQuantities(annotations);
+      const thisGroupAnnotations = this.annotationSerializer.ungroup(annotationGroup);
+      const thisGroupQty = this.getQuantities(thisGroupAnnotations);
 
       return {
-        totalCount: multiPageQuantities.totalCount + currentRunQuantities.totalCount,
-        countedCount: multiPageQuantities.countedCount + currentRunQuantities.countedCount,
-        totalSegments: multiPageQuantities.totalSegments + currentRunQuantities.totalSegments,
-        countedSegments: multiPageQuantities.countedSegments + currentRunQuantities.countedSegments,
-        totalLength: Number((multiPageQuantities.totalLength + currentRunQuantities.totalLength).toFixed(2)),
-        countedLength: Number((multiPageQuantities.countedLength + currentRunQuantities.countedLength).toFixed(2)),
-        totalArea: multiPageQuantities.totalArea + currentRunQuantities.totalArea,
+        totalCount: otherGroupsQty.totalCount + thisGroupQty.totalCount,
+        countedCount: otherGroupsQty.countedCount + thisGroupQty.countedCount,
+        totalSegments: otherGroupsQty.totalSegments + thisGroupQty.totalSegments,
+        countedSegments: otherGroupsQty.countedSegments + thisGroupQty.countedSegments,
+        totalLength: Number((otherGroupsQty.totalLength + thisGroupQty.totalLength).toFixed(2)),
+        countedLength: Number((otherGroupsQty.countedLength + thisGroupQty.countedLength).toFixed(2)),
+        totalArea: otherGroupsQty.totalArea + thisGroupQty.totalArea,
       };
     } else {
       const annotations = this.annotationSerializer.ungroup(annotationGroup);
