@@ -1,7 +1,7 @@
 ﻿{
   "welcome": "Welcome, {{ firstName }}!",
   "title": "Manage your distributor network and complete daily tasks",
-  "subtitle": "Here is your overview for {{ lastDateTime }}",
+  "subtitle": "Here is your overview for {{ lastUpdate }}",
   "activeDistributors": "Active Distributors’ HQ",
   "activeDistributorBranches": "Active Distributor Branches",
   "vsLastWeek": "VS last week",
@@ -25,5 +25,6 @@
   "contractorRelationships": "Contractor Relationships",
   "someIdeas": "Have some ideas about new features?",
   "newWays": "We're always working on new ways to make your job easier and will be adding exciting new features in the near future",
-  "suggestIdea": "Suggest an Idea"
+  "suggestIdea": "Suggest an Idea",
+  "noData": "No data available"
 }

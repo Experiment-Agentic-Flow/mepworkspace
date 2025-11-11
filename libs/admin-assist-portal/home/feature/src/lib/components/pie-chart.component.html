@@ -1,7 +1,7 @@
 <div class="chart-wrapper">
   <svg [attr.width]="2*(radius+strokeWidth)" [attr.height]="2*(radius+strokeWidth)">
     <g [attr.transform]="'translate(' + (radius + strokeWidth) + ',' + (radius + strokeWidth) + ')'">
-      <circle 
+      <circle
         *ngFor="let section of sections; let i = index"
         [attr.r]="radius"
         fill="none"
@@ -12,12 +12,12 @@
         [attr.stroke-dashoffset]="-sectionAngles[i].offset">
       </circle>
 
-      <text text-anchor="middle" dominant-baseline="middle" font-weight="bold" font-size="20">
+      <text #totalText text-anchor="middle" dominant-baseline="middle" font-weight="bold" font-size="20">
         {{ total }}
       </text>
     </g>
   </svg>
-
+  
   <div class="legend">
     <div class="legend-row" *ngFor="let s of sections">
       <div class="legend-label">
@@ -29,3 +29,12 @@
     </div>
   </div>
 </div>
+
+<dx-tooltip
+  [target]="totalText"
+  position="bottom"
+  showEvent="dxhoverstart"
+  hideEvent="dxhoverend"
+  container="body">
+    {{ total }}
+</dx-tooltip>

@@ -14,11 +14,11 @@ import { take } from 'rxjs';
   standalone: false,
 })
 export class HomeComponent implements OnInit {
-  readonly translationBaseSelector = 'home';
-
   abs = Math.abs;
+  showToast: boolean = false;
   showSkeleton: boolean = false;
   firstName: string = undefined;
+  lastUpdate: string = undefined;
   distributorsSummary: DistributorsSummary = undefined;
   pieSections: Array<PieSection> = new Array<PieSection>();
   
@@ -45,6 +45,7 @@ export class HomeComponent implements OnInit {
     this.stateService.getDistributorsSummary();  
 
     this.stateService.isLoadDistributorsSummaryFailure$.subscribe((_) => {
+      this.showToast = true;
       this.showSkeleton = false;
     });
 
@@ -53,6 +54,9 @@ export class HomeComponent implements OnInit {
 
       if(summary) {
         this.distributorsSummary = summary;
+        const dateTime = new Date(this.distributorsSummary.lastRefreshedDateTimeUtc! + 'Z');
+        const browserTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        this.lastUpdate = dateTime.toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true, timeZone: browserTimeZone });
 
         const distributorHqs = this.calculateCounterData(summary.summaryCounters, CounterTypeEnum.DistributorHqsCount, CounterTypeEnum.DistributorHqsPreviousCount);
         this.distributorHqsCount = distributorHqs.current;
@@ -85,10 +89,6 @@ export class HomeComponent implements OnInit {
     window.open(this.stateService.sourcingReportsUrl, '_blank');
   }
 
-  onSuggestClick() {
-    
-  }
-
   private populatePie() {
     const expiredRelationships = this.getCounterValue(this.distributorsSummary.summaryCounters, CounterTypeEnum.RelationshipExpiredCount);
     const authorizedForApprovalRelationships = this.getCounterValue(this.distributorsSummary.summaryCounters, CounterTypeEnum.RelationshipsAuthorizedForApprovalCount);
@@ -98,12 +98,12 @@ export class HomeComponent implements OnInit {
     const approvedRelationships = this.getCounterValue(this.distributorsSummary.summaryCounters, CounterTypeEnum.RelationshipsApprovedCount);
 
     this.pieSections = [
-      { label: 'Requested', value: contractorRequestedRelationships, color: PieColorEnum.Orange },
-      { label: 'Submitted to Distributor', value: submittedToDistributorRelationships, color: PieColorEnum.Blue },
-      { label: 'Authorized for Approval', value: authorizedForApprovalRelationships, color: PieColorEnum.GreenLight },
-      { label: 'Approved', value: approvedRelationships, color: PieColorEnum.GreenDark },
-      { label: 'Rejected', value: rejectedRelationships, color: PieColorEnum.Red },
-      { label: 'Expired', value: expiredRelationships, color: PieColorEnum.Grey },
+      { label: 'Requested', value: contractorRequestedRelationships.toLocaleString(), color: PieColorEnum.Orange },
+      { label: 'Submitted to Distributor', value: submittedToDistributorRelationships.toLocaleString(), color: PieColorEnum.Blue },
+      { label: 'Authorized for Approval', value: authorizedForApprovalRelationships.toLocaleString(), color: PieColorEnum.GreenLight },
+      { label: 'Approved', value: approvedRelationships.toLocaleString(), color: PieColorEnum.GreenDark },
+      { label: 'Rejected', value: rejectedRelationships.toLocaleString(), color: PieColorEnum.Red },
+      { label: 'Expired', value: expiredRelationships.toLocaleString(), color: PieColorEnum.Grey },
     ] as Array<PieSection>;
   }
 
@@ -113,7 +113,7 @@ export class HomeComponent implements OnInit {
     previousType: CounterTypeEnum
   ): { current: string; previous: string; percentage: number } {
     const currentValue = this.getCounterValue(counters, currentType);
-    const previousValue = 10;
+    const previousValue = this.getCounterValue(counters, previousType);
 
     const percentage = previousValue 
       ? parseFloat(((currentValue - previousValue) / previousValue * 100).toFixed(2)) 
