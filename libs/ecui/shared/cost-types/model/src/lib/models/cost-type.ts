@@ -20,6 +20,7 @@ export enum AdjustmentMethod {
   DiscountPercent = 4,
   DiscountAmount = 5,
   MarginPercent = 6,
+  MultiplyZeroToOne = 7
 }
 
 export enum CostItemFlags {
