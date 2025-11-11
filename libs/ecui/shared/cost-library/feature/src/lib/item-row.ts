@@ -1,8 +1,4 @@
-//TODO: Import should start with @hcworkspace/ecui/
-//import { CostItem as EstimateCostItem } from '@hcworkspace/ecui/shared/estimates/feature';
 import { CostCenter } from '@hcworkspace/ecui/shared/cost-library/data-access';
-
-//import { Cost as CLCost } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { CostType } from '@hcworkspace/ecui/shared/cost-types/model';
 import { WbsTypeClients } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { Subject } from 'rxjs';

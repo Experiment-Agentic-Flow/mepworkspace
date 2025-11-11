@@ -4,7 +4,7 @@ import { FieldInfo } from '@hcworkspace/ecui/utils-common-model';
 import { DisplayCategory } from "@hcworkspace/ecui/utils-common";
 import { FieldPath } from "@hcworkspace/ecui/utils-common";
 import { Cost, Item } from "@hcworkspace/ecui/shared/cost-library/data-access";
-import { CostCategory } from '@hcworkspace/ecui/shared/cost-library/model';
+import { CostCategory } from '@hcworkspace/ecui/shared/cost-types/model';
 import { EstimateItem } from "./EstimateItem";
 import { CostItem } from "./CostItem";
 import { Estimate } from "./Estimate";

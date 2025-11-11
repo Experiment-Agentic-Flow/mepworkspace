@@ -17,10 +17,11 @@ import {
   EmptyStateData,
   DropdownItem,
 } from '@hcworkspace/ecui/ui-common';
-import { ClickOnEnterDirective, FieldUtils, JsonPatch } from '@hcworkspace/ecui/utils-common';
+import { FieldUtils, JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
-import { EditingCostTypeRow, CostTypeTemplates } from '@hcworkspace/ecui/shared/cost-types/model';
-import { CostCategory } from '@hcworkspace/ecui/shared/cost-library/model';
+import { CostTypeTemplates } from '@hcworkspace/ecui/shared/cost-types/model';
+import { EditingCostTypeRow } from '@hcworkspace/ecui/shared/cost-types/feature';
+import { CostCategory } from '@hcworkspace/ecui/shared/cost-types/model';
 import { TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
 import { cloneDeep } from 'lodash';
 

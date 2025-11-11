@@ -1,18 +1,11 @@
+import { CostCategory } from './cost-category';
 import { CostType } from './cost-type';
 import { CostTypeDto } from './cost-type-dto';
-import { AdjustmentMethod, CostTypeFlags, CostCategory } from '@hcworkspace/ecui/shared/cost-library/model';
+import { AdjustmentMethod, CostTypeFlags } from '@hcworkspace/ecui/shared/cost-types/model';
 
-export type CostTypeTemplate = CostTypeDto;
-
-// these are templates for creating cost types with the correct initial fields
-// TODO: get the correct iconName values
-// TODO: revisit the names here to be sure they are what we want
-// TODO: perhaps these should be store in the DB
-// TODO: someday provide users a way to edit these
-// TODO: localize
 export class CostTypeTemplates {
 
-  static templates: CostTypeTemplate[] = [
+  static templates: CostTypeDto[] = [
     {
       id: '1',
       code: '',
@@ -189,15 +182,15 @@ export class CostTypeTemplates {
     }
   ];
 
-  static getTemplates(): CostTypeTemplate[] {
+  static getTemplates(): CostTypeDto[] {
     return CostTypeTemplates.templates;
   }
 
-  static getTemplates2(): CostTypeTemplate[] {
+  static getTemplates2(): CostTypeDto[] {
     return CostTypeTemplates.templates;
   }
 
-  static matchTemplate(costType: CostType | CostTypeDto): CostTypeTemplate {
+  static matchTemplate(costType: CostType | CostTypeDto): CostTypeDto {
     for (let index = 0; index < CostTypeTemplates.templates.length; ++index) {
       const costTypeTemplate = CostTypeTemplates.templates[index];
       const match = costTypeTemplate.iconName === costType.iconName;
@@ -225,7 +218,7 @@ export class CostTypeTemplates {
     return mock;
   }
 
-  static copyTemplate(costType: Object, costTypeTemplate: CostTypeTemplate) {
+  static copyTemplate(costType: Object, costTypeTemplate: CostTypeDto) {
     const dontCopy: string[] = ["name", "order", "id", "lastModified"];
     Object.keys(costTypeTemplate).forEach(key => {
       const value = costTypeTemplate[key];

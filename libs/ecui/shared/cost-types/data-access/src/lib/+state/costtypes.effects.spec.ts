@@ -8,7 +8,7 @@ import { StoreModule } from '@ngrx/store';
 
 import { HttpClientModule, HttpErrorResponse } from '@angular/common/http';
 import { CostTypeDto } from '@hcworkspace/ecui/shared/cost-types/model';
-import { CosttypeService } from '@hcworkspace/ecui/shared/cost-types/data-access';
+import { CosttypeService } from '../services/costtypes.service';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { cold, hot } from 'jasmine-marbles';
 import {

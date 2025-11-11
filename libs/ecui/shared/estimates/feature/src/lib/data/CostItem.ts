@@ -7,13 +7,11 @@ import { CostCenter } from './CostCenter';
 import { TypeId } from './TypeId';
 import { Enumerable, FieldPath, FlagField, RepositoryById, RepositoryByKeys, Undefined } from "@hcworkspace/ecui/utils-common";;
 import { Guid } from 'guid-typescript';
-import { AdjustmentMethod, CostCategory, ConversionUnitKey, CostItemFlags, CostTypeFlags } from '@hcworkspace/ecui/shared/cost-library/model';
+import { AdjustmentMethod, CostCategory, ConversionUnitKey, CostItemFlags, CostTypeFlags } from '@hcworkspace/ecui/shared/cost-types/model';
 import { TrackableChangeUpdate } from '@hcworkspace/ecui/utils-common';
 import { ChangeMethod, ValueToText } from '@hcworkspace/ecui/utils-common-model';
 import { LabEqType } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 
-
-export { AdjustmentMethod, ConversionUnitKey, CostItemFlags } from '@hcworkspace/ecui/shared/cost-library/model';
 
 export class CostItemValueToTextMaps {
   static readonly adjustmentMethod: ValueToText[] =  [

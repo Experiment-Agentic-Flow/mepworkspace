@@ -153,7 +153,7 @@ import {
   CostLibraryDto,
   CostLibraryItemService,
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { CostCategory } from '@hcworkspace/ecui/shared/cost-library/model';
+import { CostCategory } from "@hcworkspace/ecui/shared/cost-types/model";
 import {
   CostLibrariesFacade,
   DuplicateImage,

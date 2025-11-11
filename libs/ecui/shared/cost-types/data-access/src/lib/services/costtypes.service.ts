@@ -20,7 +20,7 @@ export class CosttypeService extends CrudService {
     return this.get<CostTypeDto[]>();
   }
 
-  //Duplicate
+  //Duplicatet
   duplicateCostType(id: string): Observable<CostTypeDto> {
     const requestTarget = `${id}/duplicate`;
     return this.postRequest<CostTypeDto>(requestTarget, undefined);
