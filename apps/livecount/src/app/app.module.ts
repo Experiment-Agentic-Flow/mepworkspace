@@ -167,7 +167,7 @@ import { NavigationService } from './services/navigation.service';
 import { SetJobErrorComponent } from './set-job-error/set-job-error.component';
 import { SetJobComponent } from './set-job/set-job.component';
 import { TranslocoHttpLoader } from './transloco.loader';
-import { mepChatBotDataAccessConfig } from './module-configs/mep-chat-bot-data-acess.config';
+import { mepChatBotDataAccessConfig } from './module-configs/mep-chat-bot-data-access.config';
 
 @NgModule({
   declarations: [AppComponent, SetJobComponent, SetJobErrorComponent],
