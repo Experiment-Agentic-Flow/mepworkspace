@@ -46,9 +46,7 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
   allCostTypes: EditingCostTypeRow[] = [];
   private unsubscribe = new Subject<void>();
   recentModifiedDate: Date;
-  getElementText(key: string, params?: Record<string, unknown>): string {
-    return this.translation.translate(key, params);
-  }
+  getElementText = this.translation.translate;
   costTypes$ = null;
   costTypesLoaded = false;
   costTypesLoadError = false;
