@@ -46,7 +46,7 @@ export class WbsTagsGridComponent implements OnInit, OnDestroy {
 
   private setupNoDataInfoGraphic() {
     this.gridOptions.noDataInfoGraphic = {
-      imageSrc: 'assets/estimation/images/no-items.svg',
+      imageSrc: 'assets/shared/images/no-items.svg',
       title: this.translocoService.translate('wbs.grid.noItems'),
       message: this.translocoService.translate('wbs.grid.noItemsDescription'),
       showOnlyOnInitialLoad: false,
