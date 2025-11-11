@@ -1,6 +1,10 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MockComponent } from 'ng-mocks';
-import { defaultMEPGridOptions, MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
+import {
+  defaultMEPGridOptions,
+  MEPGridComponent,
+  SharedUserInterfaceMepGridModule,
+} from '@hcworkspace/shared/user-interface/mep-grid';
 import { SearchResultDetailsGridComponent } from './search-result-details-grid.component';
 import { signal } from '@angular/core';
 
@@ -21,6 +25,7 @@ describe('SearchResultDetailsGridComponent ', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
+      imports: [SharedUserInterfaceMepGridModule],
       declarations: [SearchResultDetailsGridComponent, MockComponent(MEPGridComponent)],
     }).compileComponents();
   });
