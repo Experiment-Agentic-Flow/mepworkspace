@@ -1,6 +1,6 @@
 import { CostDto } from "../dto/costlibraries/cost";
 import { Cost } from "./cost";
-import { ConversionUnitKey, CostItemFlags } from '@hcworkspace/ecui/shared/cost-library/model';
+import { ConversionUnitKey } from '@hcworkspace/ecui/shared/cost-types/model';
 
 describe('AssemblyMemberItem', () => {
   let subject: Cost;
