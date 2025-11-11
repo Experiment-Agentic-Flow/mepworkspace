@@ -1,11 +1,9 @@
 import { CostType } from './cost-type';
 import { CostTypeDto } from './cost-type-dto';
-import { CostCategory, CostTypeTemplates } from '@hcworkspace/ecui/shared/cost-types/model';
+import { CostCategory } from '@hcworkspace/ecui/shared/cost-types/model';
 
 describe('CostType Utils', () => {
   const allCostTypeDtos: CostTypeDto[] = [];
-  const mockCostTypes = CostTypeTemplates.getMockCostTypes();
-  const systemCostTypes = mockCostTypes;
 
   beforeEach(() => {
     let costType = new CostTypeDto();
