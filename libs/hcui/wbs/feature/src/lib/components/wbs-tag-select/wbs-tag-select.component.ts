@@ -99,13 +99,12 @@ export class WbsTagSelectComponent {
 
   // Computed style to set CSS variables immediately when column width is available
   readonly dropdownCSSVariables = computed(() => {
-    if (this.isSimpleMode() && this.columnWidth() !== undefined) {
-      console.log('Applying dropdown width for column:', this.columnWidth());
+    if (this.isSimpleMode() && this.columnWidth() != null) {
       const width = `${this.columnWidth()}px`;
       return {
         '--dropdown-width': width,
         '--dropdown-min-width': width,
-        '--dropdown-max-width': width
+        '--dropdown-max-width': width,
       };
     }
     return {};

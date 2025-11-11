@@ -26,8 +26,6 @@ export class WbsEditCellTemplateComponent {
   // Use signal for reactive column width tracking that works with OnPush change detection
   columnWidths = signal<Record<string, number>>({});
 
-  constructor() {}
-
   getCategoryInfo(cell) {
     var wbsCategoryField = cell.column.dataField;
 
@@ -49,16 +47,16 @@ export class WbsEditCellTemplateComponent {
 
   onColumnWidthDetected(width: number, cell) {
     const columnKey = cell.column.dataField;
-    console.log('Column width detected in template:');
     //check if width for the current column is different from what record contains
-    if (this.columnWidths()[columnKey] !== width) {
-      console.log('WIDTH and COLUMN', width, 'for column:', columnKey);
-      // Update signal with new width - this triggers change detection properly
-      this.columnWidths.update((widths) => ({
-        ...widths,
-        [columnKey]: width,
-      }));
+    if (this.columnWidths()[columnKey] === width) {
+      return;
     }
+
+    // Update signal with new width - this triggers change detection properly
+    this.columnWidths.update((widths) => ({
+      ...widths,
+      [columnKey]: width,
+    }));
   }
 
   onWbsTagSelectionChanged(selectedTag: WbsNodeExtended, cell) {
