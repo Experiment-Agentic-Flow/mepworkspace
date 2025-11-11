@@ -127,7 +127,7 @@
   },
   "designationsAutoCreate": {
     "createDesignationsFromSchedules": "Create designation list from schedules",
-    "createDesignationsButton": "Create Designations",
+    "processSchedulesButton": "Create Designations",
     "cancel": "Cancel",
     "createDesignationsFromListTitle": "Create Designations from Schedules",
     "createDesignationsFromListDescription": "Navigate through the previously selected drawings and highlight the schedules to use for Designation creation.",
