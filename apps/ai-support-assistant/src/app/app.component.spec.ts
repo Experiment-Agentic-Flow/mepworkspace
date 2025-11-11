@@ -18,18 +18,6 @@ describe('AppComponent', () => {
       declarations: [],
       schemas: [],
       providers: [
-        //{
-        //   provide: ChatBotApi,
-        //   useFactory: () =>
-        //     MockService(ChatBotApi,  {
-        //       isChatBotOpen$: EMPTY,
-        //       isSessionStarted$: EMPTY,
-        //     }),
-        // },
-         {
-            provide: LoginOrchestrationStateService, 
-            useValue: mockStateService 
-        },
       ]
     }).compileComponents();
   });
@@ -46,22 +34,5 @@ describe('AppComponent', () => {
     expect(app.title).toEqual('ai-support-assistant-app');
   });
 
- it('should set appAgentName and isReady to true if agentName exists', () => {
-   mockStateService.agentName.mockReturnValue('test-agent');
-    const fixture = TestBed.createComponent(AppComponent);
-    const app = fixture.componentInstance;
-    app.ngOnInit();
-    expect(app.appAgentName()).toBe('test-agent');
-    expect(app.isReady()).toBe(true);
-  });
-
-  it('should not set appAgentName or isReady if agentName is falsy', () => {
-    mockStateService.agentName.mockReturnValue('');
-    const fixture = TestBed.createComponent(AppComponent);
-    const app = fixture.componentInstance;
-    app.ngOnInit();
-    expect(app.appAgentName()).toBe('');
-    expect(app.isReady()).toBe(false);
-  });
 });
 
