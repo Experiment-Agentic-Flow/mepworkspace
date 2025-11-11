@@ -30,7 +30,7 @@ describe('WbsEditCellTemplateComponent', () => {
         WbsEditCellTemplateComponent,
         MockModule(DxTemplateModule),
         TranslocoTestingModule.forRoot({
-          langs: { 
+          langs: {
             en: {
               workBreakdown1: 'Work Breakdown 1',
               workBreakdown2: 'Work Breakdown 2',
@@ -71,7 +71,7 @@ describe('WbsEditCellTemplateComponent', () => {
   describe('getCategoryInfo', () => {
     it('should get the wbs category for the current cell', () => {
       createComponent();
-      
+
       const mockCell = {
         column: { dataField: 'workBreakdown1' },
         data: { id: '1' }
@@ -88,7 +88,7 @@ describe('WbsEditCellTemplateComponent', () => {
 
     it('should get the cached wbs category for the current cell on repeated lookup', () => {
       createComponent();
-      
+
       const mockCell = {
         column: { dataField: 'workBreakdown2' },
         data: { id: '1' }
@@ -104,15 +104,15 @@ describe('WbsEditCellTemplateComponent', () => {
       expect(result1).toEqual(result2);
     });
 
-    
+
     it('should handle different wbs categories independently', () => {
       createComponent();
-      
+
       const mockCell1 = {
         column: { dataField: 'workBreakdown1' },
         data: { id: '1' }
       };
-      
+
       const mockCell2 = {
         column: { dataField: 'workBreakdown3' },
         data: { id: '2' }
@@ -136,7 +136,7 @@ describe('WbsEditCellTemplateComponent', () => {
       createComponent();
       mockSetValue = jest.fn();
       mockCloseEditCell = jest.fn();
-      
+
       mockCell = {
         column: { dataField: 'workBreakdown1' },
         data: { id: '1' },
@@ -196,4 +196,86 @@ describe('WbsEditCellTemplateComponent', () => {
       expect(translocoService.translate).toHaveBeenCalledWith('workBreakdown2');
     });
   });
+
+  describe('onColumnWidthDetected', () => {
+    let mockCell: any;
+
+    beforeEach(() => {
+      createComponent();
+      mockCell = {
+        column: { dataField: 'workBreakdown1' },
+        data: { id: '1' }
+      };
+    });
+
+    it('should update columnWidths signal when width changes', () => {
+      component.onColumnWidthDetected(250, mockCell);
+
+      expect(component.columnWidths()).toEqual({ workBreakdown1: 250 });
+    });
+
+    it('should not update columnWidths signal when width is the same', () => {
+      // Set initial width
+      component.columnWidths.set({ workBreakdown1: 250 });
+      const updateSpy = jest.spyOn(component.columnWidths, 'update');
+
+      // Try to set the same width
+      component.onColumnWidthDetected(250, mockCell);
+
+      expect(updateSpy).not.toHaveBeenCalled();
+    });
+
+    it('should update when width changes from initial value', () => {
+      component.columnWidths.set({ workBreakdown1: 200 });
+
+      component.onColumnWidthDetected(300, mockCell);
+
+      expect(component.columnWidths()).toEqual({ workBreakdown1: 300 });
+    });
+
+    it('should handle multiple columns with different widths', () => {
+      const mockCell1 = { column: { dataField: 'workBreakdown1' } };
+      const mockCell2 = { column: { dataField: 'workBreakdown2' } };
+      const mockCell3 = { column: { dataField: 'workBreakdown3' } };
+
+      component.onColumnWidthDetected(200, mockCell1);
+      component.onColumnWidthDetected(300, mockCell2);
+      component.onColumnWidthDetected(400, mockCell3);
+
+      expect(component.columnWidths()).toEqual({
+        workBreakdown1: 200,
+        workBreakdown2: 300,
+        workBreakdown3: 400,
+      });
+    });
+
+    it('should preserve existing column widths when updating a single column', () => {
+      component.columnWidths.set({
+        workBreakdown1: 200,
+        workBreakdown2: 300,
+      });
+
+      const mockCell3 = { column: { dataField: 'workBreakdown3' } };
+      component.onColumnWidthDetected(400, mockCell3);
+
+      expect(component.columnWidths()).toEqual({
+        workBreakdown1: 200,
+        workBreakdown2: 300,
+        workBreakdown3: 400,
+      });
+    });
+
+    it('should update existing column width when it changes', () => {
+      component.columnWidths.set({
+        workBreakdown1: 200,
+        workBreakdown2: 300,
+      });
+
+      component.onColumnWidthDetected(350, mockCell);
+
+      expect(component.columnWidths()).toEqual({
+        workBreakdown1: 350,
+        workBreakdown2: 300,
+      });
+    });
 });
