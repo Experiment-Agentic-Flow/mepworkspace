@@ -399,6 +399,66 @@ describe('WbsEffects', () => {
 
       expect(result[0]).toEqual(WbsActions.wbsSetupError(payloadError));
     }));
+
+    it('should NOT add mock reference trees when feature flag is ON but WorkBreakdown5 and WorkBreakdown6 already exist', fakeAsync(() => {
+      actions$ = of(WbsActions.loadWbsReferenceData());
+      const wbsService = TestBed.inject(WbsService);
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
+        if (arg === 'TruEst_SupportMoreWBS') {
+          return signal(true);
+        }
+        return signal(false);
+      });
+
+      const wbsReferenceDataResponse: WbsReferenceData[] = [
+        {
+          forestId: 'testForestId',
+          id: 'testId1',
+          industry: Industry.Electrical,
+          region: 'US',
+          treeId: 'testTreeId1',
+          treeName: 'WorkBreakdown5',
+          tier: Tier.Base,
+          color: 'blue',
+        },
+        {
+          forestId: 'testForestId',
+          id: 'testId2',
+          industry: Industry.Electrical,
+          region: 'US',
+          treeId: 'testTreeId2',
+          treeName: 'WorkBreakdown6',
+          tier: Tier.Base,
+          color: 'blue',
+        },
+        {
+          forestId: 'testForestId',
+          id: 'testId3',
+          industry: Industry.Electrical,
+          region: 'US',
+          treeId: 'testTreeId3',
+          treeName: 'OtherTree',
+          tier: Tier.Base,
+          color: 'blue',
+        },
+      ];
+      jest.spyOn(wbsService, 'loadReferenceData').mockReturnValue(of([...wbsReferenceDataResponse]));
+
+      const effects = TestBed.inject(WbsEffects);
+      const result = [];
+      effects.loadReferenceData$.subscribe((response) => {
+        result.push(response);
+      });
+      tick();
+
+      // Should NOT include the mock reference trees since WorkBreakdown5 and WorkBreakdown6 already exist
+      expect(result[0]).toEqual(WbsActions.loadWbsReferenceDataSuccess(wbsReferenceDataResponse));
+      expect(wbsService.loadReferenceData).toHaveBeenCalledTimes(1);
+      // Verify the data length hasn't changed (should still be 3, not 3 + MOCK_REFERENCE_WBS_TREES.length)
+      expect((result[0] as any).payload.length).toBe(3);
+    }));
   });
 
   describe('checkforCustomerWbsForest$', () => {

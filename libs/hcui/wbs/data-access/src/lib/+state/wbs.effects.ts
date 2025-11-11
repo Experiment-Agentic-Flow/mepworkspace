@@ -188,7 +188,11 @@ export class WbsEffects {
       switchMap(() => {
         return this.wbsService.loadReferenceData().pipe(
           map((data) => {
-            if (this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_SupportMoreWBS)()) {
+            // Add mock WBS trees when the feature flag is enabled and reference data doesn't have already WorkBreakdown5 and WorkBreakdown6 trees
+            if (
+              this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_SupportMoreWBS)() &&
+              data.filter((d) => d.treeName === 'WorkBreakdown5' || d.treeName === 'WorkBreakdown6').length === 0
+            ) {
               data.push(...MOCK_REFERENCE_WBS_TREES);
             }
             return WbsActions.loadWbsReferenceDataSuccess(data);
