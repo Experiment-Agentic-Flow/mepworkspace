@@ -1,5 +1,5 @@
 import { Component, effect, input, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { MEPGridOptions, MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
+import { MEPGridOptions, MEPGridComponent, SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { cloneDeep } from 'lodash';
 import { Subject } from 'rxjs';
 
@@ -7,11 +7,10 @@ import { Subject } from 'rxjs';
   selector: 'mep-search-result-details-grid',
   templateUrl: './search-result-details-grid.component.html',
   styleUrl: './search-result-details-grid.component.scss',
-  standalone: false,
+  imports: [SharedUserInterfaceMepGridModule],
 })
 export class SearchResultDetailsGridComponent implements OnInit, OnDestroy {
-  @ViewChild(MEPGridComponent, { static: true }) masterDetailsGrid: MEPGridComponent;
-  assemblyCategory = input<string>();
+  @ViewChild(MEPGridComponent, { static: true }) detailsGrid: MEPGridComponent;
   details = input<any[]>([]);
   resultId = input<string>();
   detailsGridOptions = input<MEPGridOptions>();
@@ -34,7 +33,7 @@ export class SearchResultDetailsGridComponent implements OnInit, OnDestroy {
   }
 
   refreshGrid() {
-    this.masterDetailsGrid?.dxGrid?.instance.refresh();
+    this.detailsGrid?.dxGrid?.instance.refresh();
   }
 
   private createGridOptions() {

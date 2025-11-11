@@ -44,7 +44,8 @@ import { SearchResultDetailsGridComponent } from './default-components/search-re
     SharedUserInterfaceMepGridModule,
     SharedUserInterfaceMepSpinnerModule,
     DataLoadErrorComponent,
-    DxListModule
+    DxListModule,
+    SearchResultDetailsGridComponent
   ],
   exports: [
     SearchBarComponent,
@@ -57,7 +58,8 @@ import { SearchResultDetailsGridComponent } from './default-components/search-re
     AppliedResultFilterComponent,
     SearchFilterTreeComponent,
     ResultsGridColumnFilterComponent,
-    SearchResultsTotalCountComponent
+    SearchResultsTotalCountComponent,
+    SearchResultDetailsGridComponent
   ],
   declarations: [
     SearchBarComponent,
@@ -70,8 +72,7 @@ import { SearchResultDetailsGridComponent } from './default-components/search-re
     AppliedResultFilterComponent,
     SearchFilterTreeComponent,
     ResultsGridColumnFilterComponent,
-    SearchResultsTotalCountComponent,
-    SearchResultDetailsGridComponent
+    SearchResultsTotalCountComponent
   ],
 })
 export class SharedContentUnifiedSearchUiModule {}

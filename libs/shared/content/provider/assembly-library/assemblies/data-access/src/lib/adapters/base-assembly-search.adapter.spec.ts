@@ -78,7 +78,7 @@ describe('BaseAssemblySearchAdapter (TestAdapter)', () => {
       subject.runPagedSearchQuery({ pageNumber, pageSize, filters: [], searchTerm: 'term' }).subscribe((r) => emits.push(r));
 
   expect(assemblySearchService.getAssembliesByKeywordSearch).toHaveBeenCalledWith(pageNumber, pageSize, 'term');
-  expect(emits[0]).toEqual({ totalCount: 2, data: [{ id: '1', assemblyId: '1' }, { id: '2', assemblyId: '2' }] });
+  expect(emits[0]).toEqual({ totalCount: 2, data: [{ id: '1', assemblyId: '1', hasDetails: true }, { id: '2', assemblyId: '2', hasDetails: true }] });
     });
 
     it('should execute a category paged search using getAssemblies and use last filter when provided', () => {
@@ -144,6 +144,21 @@ describe('BaseAssemblySearchAdapter (TestAdapter)', () => {
       subject.loadFilterSubCategories('parent').subscribe((cats) => emits.push(cats));
 
       expect(emits[0][0]).toEqual(expect.objectContaining({ filterHeading: 'desc-2', filterKey: 'id-2', hasChildren: false }));
+    });
+  });
+
+  describe('loadResultDetails', () => {
+    it('should load result details for a given assembly ID', () => {
+      const assemblyLibrarySearchService = TestBed.inject(AssemblyLibrarySearchService);
+      jest.spyOn(assemblyLibrarySearchService, 'getAssemblyDetails').mockReturnValue(
+        of([{ id: 'id', productName: 'name' }])
+      );
+
+      const subject = TestBed.inject(BaseAssemblySearchAdapter);
+      const emits: any[] = [];
+      subject.loadResultDetails('id').subscribe((details) => emits.push(details));
+
+      expect(emits[0][0]).toEqual(expect.objectContaining({ id: 'id', productName: 'name' }));
     });
   });
 });

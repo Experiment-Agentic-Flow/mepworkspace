@@ -392,8 +392,8 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
     }
   }
 
-  onRowPrepared(e) {
-    //To remove the expand/collapse icon for non assembly rows
+  private onRowPrepared(e) {
+    //To remove the expand/collapse icon for rows that are not expandable
     if (e.rowType === 'data' && !this.isExpandableRow(e.data)) {
       e.rowElement.querySelector('.dx-command-expand')?.firstChild?.classList.remove('dx-datagrid-group-closed');
       e.rowElement.querySelector('.dx-command-expand')?.classList?.remove('dx-datagrid-expand');
