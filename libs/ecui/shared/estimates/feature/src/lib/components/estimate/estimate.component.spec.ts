@@ -22,7 +22,7 @@ import {
   AssembliesFacade,
   BrowserListItem,
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { CostCategory } from '@hcworkspace/ecui/shared/cost-library/model';
+import { CostCategory } from "@hcworkspace/ecui/shared/cost-types/model";
 import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';
 import { ItemDto, CostLibraryItemService } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { UnitRepository, UnitsFacade } from '@hcworkspace/ecui/shared/units/data-access';

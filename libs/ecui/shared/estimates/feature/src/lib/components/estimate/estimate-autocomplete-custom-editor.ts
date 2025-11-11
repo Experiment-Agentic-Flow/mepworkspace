@@ -4,7 +4,7 @@ import { AutoCompleteCustomEditor } from '@hcworkspace/ecui/shared/spreadsheet/f
 import { FieldPath, RepositoryByKey } from "@hcworkspace/ecui/utils-common";
 import { ChangeMethod } from "@hcworkspace/ecui/utils-common-model";
 import { EstimateItem } from "../../data/EstimateItem";
-import { CostCategory } from "@hcworkspace/ecui/shared/cost-library/model";
+import { CostCategory } from "@hcworkspace/ecui/shared/cost-types/model";
 import { CostItem } from "../../data/CostItem";
 import { BaseRateColumn, LabEqType } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 import { Formula } from "@hcworkspace/ecui/shared/formulas/model";

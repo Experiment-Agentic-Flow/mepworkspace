@@ -26,7 +26,7 @@ import { TrackableChangeUpdate } from '@hcworkspace/ecui/utils-common';
 import { Formula } from '@hcworkspace/ecui/shared/formulas/model';
 import { FieldPath } from '@hcworkspace/ecui/utils-common';
 import { AddSubtractZero } from '@hcworkspace/ecui/ui-common';
-import { CostCategory } from '@hcworkspace/ecui/shared/cost-library/model';
+import { CostCategory } from '@hcworkspace/ecui/shared/cost-types/model';
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { Pass, PassTable, PassType, PassValue } from '../data/pass';
 import { Guid } from 'guid-typescript';

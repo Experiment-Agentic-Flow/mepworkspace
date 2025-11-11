@@ -12,14 +12,13 @@ import { CostTypeDto, CostType as CostTypeVM } from '@hcworkspace/ecui/shared/co
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { ChangeDetectorRef } from '@angular/core';
-import { CostCategory } from '@hcworkspace/ecui/shared/cost-library/model';
+import { CostCategory } from '@hcworkspace/ecui/shared/cost-types/model';
 import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';
 import {
   SnackbarService,
   TextInputComponent,
   SnackbarEntryMessageType,
   SnackbarEntryActionType,
-  SnackbarEntry,
   PrimaryButtonComponent,
   BreadcrumbComponent,
   ComboTitleComponent,
@@ -29,10 +28,10 @@ import {
   MoreMenuComponent,
 } from '@hcworkspace/ecui/ui-common';
 import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
-import { CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
+import { CdkDragDrop } from '@angular/cdk/drag-drop';
 import { MockComponent } from 'ng-mocks';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
-import { EditingCostTypeRow } from '@hcworkspace/ecui/shared/cost-types/model';
+import { EditingCostTypeRow } from '@hcworkspace/ecui/shared/cost-types/feature';
 
 describe('CostTypeTableComponent', () => {
   let component: CostTypeTableComponent;

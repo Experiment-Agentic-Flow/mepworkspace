@@ -28,7 +28,7 @@ EstimateItemParentFooter,
 import { EstimateViewRecManager } from '../../../data/EstimateViewRecManager';
 import { TranslocoService } from '@jsverse/transloco';
 import { CostLibraryItemService, ItemsPatchChunk } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { CostCategory } from '@hcworkspace/ecui/shared/cost-library/model';
+import { CostCategory } from "@hcworkspace/ecui/shared/cost-types/model";
 import {
 RepriceDetails,
 RepriceEstimateItem,

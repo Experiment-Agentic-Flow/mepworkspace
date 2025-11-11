@@ -16,7 +16,8 @@ import { TestHelper } from '@hcworkspace/ecui/ui-common';
 import { MockComponent } from 'ng-mocks';
 import { of, throwError } from 'rxjs';
 import { CostTypeTableComponent } from '../../containers/cost-type/cost-type.component';
-import { CostTypeTemplates, EditingCostTypeRow } from '@hcworkspace/ecui/shared/cost-types/model';
+import { CostTypeTemplates} from '@hcworkspace/ecui/shared/cost-types/model';
+import { EditingCostTypeRow } from './editing-cost-type-row';
 import { CostTypeRowComponent } from './cost-type-row.component';
 
 describe('CostTypeRowComponent', () => {

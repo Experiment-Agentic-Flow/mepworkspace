@@ -1,6 +1,6 @@
-import { CostTypeTemplates } from "./cost-type-templates";
-import { CostTypeDto } from "./cost-type-dto";
-import { CostType as CostTypeVM } from "./cost-type";
+import { CostTypeTemplates } from "../../../../../model/src/lib/models/cost-type-templates";
+import { CostTypeDto } from "../../../../../model/src/lib/models/cost-type-dto";
+import { CostType as CostTypeVM } from "../../../../../model/src/lib/models/cost-type";
 import { TextInputLogic, TextInputComponent } from "@hcworkspace/ecui/ui-common";
 
 export class EditingCostTypeRow {
