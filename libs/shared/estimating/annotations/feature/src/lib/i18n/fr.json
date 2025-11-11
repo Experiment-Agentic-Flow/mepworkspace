@@ -52,6 +52,7 @@
     "connectedLine": "Longueur",
     "pathway": "Chemin",
     "connectedPolygon": "Polygone",
+    "avoidanceArea": "Zone d'évitement",
     "areaAnnotation": "Zone",
     "rectangle": "Rectangle",
     "circle": "Cercle",
@@ -92,8 +93,8 @@
     "highlighter-label": "Surligneur",
     "selectAnyAnnotation": "Sélectionnez une annotation sur le dessin pour voir son style, son calque et ses propriétés.",
     "selectSingleAnnotationGroup": "Plusieurs groupes d'annotations ont été sélectionnés. Sélectionnez un seul groupe d'annotations pour voir son style, son calque et ses propriétés.",
-    "pathwayDescription": "Description",
-    "pathwayDescriptionRequired": "La description est obligatoire"
+    "description": "Description",
+    "requiredDescription": "La description est obligatoire"
   },
   "canvas": {
     "flyout": {

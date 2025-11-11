@@ -7,6 +7,7 @@ import { LegendPosition } from '@hcworkspace/shared/estimating/drawings/model';
 import {
   FabricAnnotation,
   FabricAreaTakeoffAnnotation,
+  FabricAvoidanceAreaAnnotation,
   FabricLegend,
   FabricObject,
   FabricObjectWith,
@@ -143,7 +144,8 @@ export class ObjectEventsProcessor {
 
       case AnnotationGroupType.polygon:
       case AnnotationGroupType.polygonWorkspace:
-      case AnnotationGroupType.areaTakeoff: {
+      case AnnotationGroupType.areaTakeoff:
+      case AnnotationGroupType.avoidanceArea: {
         this.setPointsAndPositionForPolygonOnCanvas(object);
 
         ActiveCanvas.canvas.requestRenderAll();
@@ -152,6 +154,7 @@ export class ObjectEventsProcessor {
         break;
       }
       case MiscFabricGroupType.polygonCircle:
+      case MiscFabricGroupType.avoidanceAreaCircle:
       case MiscFabricGroupType.polygonWorkspaceCircle: {
         if (object.polygon) {
           objectsToSave.add(object.polygon);
@@ -425,7 +428,9 @@ export class ObjectEventsProcessor {
         }
         break;
       }
-      case MiscFabricType.polygonWorkspaceCircle: {
+      case MiscFabricType.polygonWorkspaceCircle:
+      case MiscFabricType.polygonCircle:
+      case MiscFabricType.avoidanceAreaCircle: {
         const centerCircle = fabricObject.getCenterPoint();
 
         fabricObject.polygon.points[fabricObject.id].x = centerCircle.x;
@@ -433,25 +438,17 @@ export class ObjectEventsProcessor {
 
         this.setPolygonPositionBasedOnPoints(fabricObject.polygon);
 
-        ActiveCanvas.canvas.requestRenderAll();
-        break;
-      }
-      case MiscFabricType.polygonCircle: {
-        const centerCircle = fabricObject.getCenterPoint();
-
-        fabricObject.polygon.points[fabricObject.id].x = centerCircle.x;
-        fabricObject.polygon.points[fabricObject.id].y = centerCircle.y;
-
-        this.setPolygonPositionBasedOnPoints(fabricObject.polygon);
-
-        this.calculate.setAndRenderPolygonPerimeter(fabricObject.polygon);
-        this.calculate.setAndRenderPolygonArea(fabricObject.polygon);
+        if (fabricObject.type === MiscFabricType.polygonCircle) {
+          this.calculate.setAndRenderPolygonPerimeter(fabricObject.polygon);
+          this.calculate.setAndRenderPolygonArea(fabricObject.polygon);
+        }
 
         ActiveCanvas.canvas.requestRenderAll();
         break;
       }
       case AnnotationType.polygon:
-      case AnnotationType.polygonWorkspace: {
+      case AnnotationType.polygonWorkspace:
+      case AnnotationType.avoidanceArea: {
         this.clearObjectsToRemove();
 
         ActiveCanvas.canvas.requestRenderAll();
@@ -470,9 +467,12 @@ export class ObjectEventsProcessor {
     if (!activeTool) {
       if (this.objectsToRemove.length === 0) {
         if (
-          [AnnotationGroupType.areaTakeoff, AnnotationGroupType.polygon, AnnotationGroupType.polygonWorkspace].includes(
-            object.groupType
-          )
+          [
+            AnnotationGroupType.areaTakeoff,
+            AnnotationGroupType.polygon,
+            AnnotationGroupType.polygonWorkspace,
+            AnnotationGroupType.avoidanceArea,
+          ].includes(object.groupType)
         ) {
           this.buildPolygonCircles(object);
         }
@@ -512,7 +512,11 @@ export class ObjectEventsProcessor {
   }
 
   private buildPolygonCircles(
-    polygon: FabricPolygonAnnotation | FabricAreaTakeoffAnnotation | FabricPolygonWorkspaceAnnotation
+    polygon:
+      | FabricPolygonAnnotation
+      | FabricAreaTakeoffAnnotation
+      | FabricPolygonWorkspaceAnnotation
+      | FabricAvoidanceAreaAnnotation
   ) {
     this.clearObjectsToRemove();
 
@@ -521,10 +525,12 @@ export class ObjectEventsProcessor {
     }
 
     if (polygon.points && polygon.points.length > 0) {
-      const type =
+      const groupType =
         polygon.type === AnnotationType.polygonWorkspace
           ? MiscFabricGroupType.polygonWorkspaceCircle
-          : MiscFabricGroupType.polygonCircle;
+          : polygon.groupType === AnnotationGroupType.avoidanceArea
+            ? MiscFabricGroupType.avoidanceAreaCircle
+            : MiscFabricGroupType.polygonCircle;
 
       polygon.points.forEach((point, index) => {
         const circle = new fabric.Circle({
@@ -536,11 +542,11 @@ export class ObjectEventsProcessor {
           originY: 'center',
           hasBorders: false,
           hasControls: false,
-          type,
+          type: groupType,
           objectCaching: false,
         }) as FabricPolygonCircle | FabricPolygonWorkspaceCircle;
         circle.id = index;
-        circle.groupType = type;
+        circle.groupType = groupType;
         circle.polygon = polygon;
 
         ActiveCanvas.canvas.add(circle);
@@ -557,7 +563,9 @@ export class ObjectEventsProcessor {
     return (
       (obj.groupType === MiscFabricGroupType.polygonWorkspaceCircle &&
         obj.type === MiscFabricGroupType.polygonWorkspaceCircle) ||
-      (obj.groupType === MiscFabricGroupType.polygonCircle && obj.type === MiscFabricGroupType.polygonCircle)
+      (obj.groupType === MiscFabricGroupType.polygonCircle && obj.type === MiscFabricGroupType.polygonCircle) ||
+      (obj.groupType === MiscFabricGroupType.avoidanceAreaCircle &&
+        obj.type === MiscFabricGroupType.avoidanceAreaCircle)
     );
   }
 
@@ -566,7 +574,7 @@ export class ObjectEventsProcessor {
       return;
     }
 
-    if (object.type === 'rect' || object.type === 'rectangleWorkspace') {
+    if (object.type === AnnotationType.rectangle || object.type === AnnotationType.rectangularWorkspace) {
       object.resizeToScale();
       const newDimensions = this.calculate.getRectanglePerimeterAndArea(
         object.width,
@@ -638,7 +646,11 @@ export class ObjectEventsProcessor {
   }
 
   private setPointsAndPositionForPolygonOnCanvas(
-    polygon: FabricPolygonAnnotation | FabricAreaTakeoffAnnotation | FabricPolygonWorkspaceAnnotation
+    polygon:
+      | FabricPolygonAnnotation
+      | FabricAreaTakeoffAnnotation
+      | FabricPolygonWorkspaceAnnotation
+      | FabricAvoidanceAreaAnnotation
   ) {
     const transformedPoints = this.getTransformedPointsForPolygon(polygon);
     polygon.points = transformedPoints;
@@ -647,7 +659,11 @@ export class ObjectEventsProcessor {
   }
 
   private getTransformedPointsForPolygon(
-    polygon: FabricPolygonAnnotation | FabricAreaTakeoffAnnotation | FabricPolygonWorkspaceAnnotation
+    polygon:
+      | FabricPolygonAnnotation
+      | FabricAreaTakeoffAnnotation
+      | FabricPolygonWorkspaceAnnotation
+      | FabricAvoidanceAreaAnnotation
   ) {
     const matrix = polygon.calcTransformMatrix();
     const transformedPoints = polygon.points
@@ -662,7 +678,11 @@ export class ObjectEventsProcessor {
   }
 
   private setPolygonPositionBasedOnPoints(
-    polygon: FabricPolygonAnnotation | FabricAreaTakeoffAnnotation | FabricPolygonWorkspaceAnnotation
+    polygon:
+      | FabricPolygonAnnotation
+      | FabricAreaTakeoffAnnotation
+      | FabricPolygonWorkspaceAnnotation
+      | FabricAvoidanceAreaAnnotation
   ) {
     // _calcDimensions() use the points of polygon to calculate the dimensions and position
     const calcDimensions = polygon._calcDimensions();

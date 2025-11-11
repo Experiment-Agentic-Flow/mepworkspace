@@ -237,7 +237,7 @@ describe('AnnotationClipboard', () => {
     (objectFactory.getActiveProperties as jest.Mock).mockImplementation(
       () => spyResult.objectFactory.getActiveProperties
     );
-    (objectFactory.getWorkspaceIndexedLabel as jest.Mock).mockImplementation((label) => label + ' ' + 1);
+    (objectFactory.getIndexedValue as jest.Mock).mockImplementation((label) => label + ' ' + 1);
 
     (workspaceUtil.getCollidingObjects as jest.Mock).mockReturnValue([]);
   });
@@ -968,9 +968,11 @@ describe('AnnotationClipboard', () => {
           callback();
 
           expect(pasteManager.queuePasteExecution).toHaveBeenCalledWith(callback, 'annotation');
-          expect(objectFactory.getWorkspaceIndexedLabel).toHaveBeenCalledWith(
+          expect(objectFactory.getIndexedValue).toHaveBeenCalledWith(
             `canvas.${workspaceGroupType}Label`,
+            'label',
             workspace.groupType,
+
             workspace.id
           );
 
