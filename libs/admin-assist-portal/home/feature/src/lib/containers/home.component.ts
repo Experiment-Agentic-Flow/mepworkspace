@@ -5,7 +5,7 @@ import { PieColorEnum } from '../models/pie-color.enum';
 import { Router } from '@angular/router';
 import { AdminAssistPortalRoutes } from '@hcworkspace/admin-assist-portal/settings/admin-assist-portal-routes';
 import { PieSection } from '../models/pie-section.model';
-import { take } from 'rxjs';
+import { filter, take } from 'rxjs';
 
 @Component({
   selector: 'mep-home',
@@ -38,6 +38,7 @@ export class HomeComponent implements OnInit {
   constructor(private router: Router, private stateService: StateService) {}
 
   ngOnInit() {
+    this.showSkeleton = true;
     this.stateService.userName$.subscribe((userName) => {
       this.firstName = userName.split(' ')[0];
     });
@@ -49,11 +50,11 @@ export class HomeComponent implements OnInit {
       this.showSkeleton = false;
     });
 
-    this.stateService.distributorsSummary$.pipe(take(1)).subscribe((summary) => {
-      this.showSkeleton = false;
-
+    this.stateService.distributorsSummary$.pipe(filter((summary): summary is DistributorsSummary => !!summary)).subscribe((summary) => {
       if(summary) {
+        this.showSkeleton = false;
         this.distributorsSummary = summary;
+        
         const dateTime = new Date(this.distributorsSummary.lastRefreshedDateTimeUtc! + 'Z');
         const browserTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
         this.lastUpdate = dateTime.toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true, timeZone: browserTimeZone });
