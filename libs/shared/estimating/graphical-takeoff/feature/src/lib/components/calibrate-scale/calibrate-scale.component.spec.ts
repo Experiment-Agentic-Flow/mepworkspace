@@ -17,6 +17,7 @@ import { DxPopupComponent } from 'devextreme-angular';
 import { MockComponent, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { CalibrateScalePaneComponent } from './calibrate-scale.component';
+import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 
 describe('CalibrateDrawingPaneComponent', () => {
   let component: CalibrateScalePaneComponent;
@@ -218,6 +219,16 @@ describe('CalibrateDrawingPaneComponent', () => {
 
       expect(component.knownLength.uom.isMetric).toEqual(true);
     });
+  });
+
+  describe('getScaleMultiplier', () => {
+    it('should return null is scale is null', () => {
+      createComponent();
+      
+      expect(component.getScaleMultiplier(null)).toBeNull();
+    });
+
+  
   });
 
   describe('onInputChanged', () => {

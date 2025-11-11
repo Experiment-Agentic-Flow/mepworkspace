@@ -19,16 +19,17 @@ export class QuantityTakeoffManagerEffects {
     private featureFlagsApi: FeatureFlagsApi
   ) {}
 
-  deleteTakeoffItem$ = createEffect(() =>
+  delete3DTakeoffEntry$ = createEffect(() =>
     this.actions$.pipe(
       ofType(QuantityTakeoffManagerAction.itemDelete),
       concatMap((action) =>
         this.quantityTakeoffService.updateTakeoffItem(action.deleteRequest).pipe(
           map(() => {
-            return QuantityTakeoffManagerAction.itemDeleteSuccess({ quantityTakeoffIds: [action.deleteRequest.id] });
+            // Set quantityTakeoffIds to undefined - annotation linking not applicable for 3D takeoffs
+            return QuantityTakeoffManagerAction.takeoffEntryDeleteSuccess({ quantityTakeoffIds: undefined });
           }),
-          catchError(() => {
-            return of(QuantityTakeoffManagerAction.itemDeleteFailed());
+          catchError((error) => {
+            return of(QuantityTakeoffManagerAction.takeoffEntryDeleteFailure({ error }));
           })
         )
       )
@@ -207,6 +208,28 @@ export class QuantityTakeoffManagerEffects {
             );
           }),
           catchError((error) => of(QuantityTakeoffManagerAction.addTakeoffEntryFailure({ error })))
+        )
+      )
+    )
+  );
+
+  deleteManualTakeoff$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(QuantityTakeoffManagerAction.deleteManualTakeoff),
+      switchMap(({ id }) =>
+        this.quantityTakeoffService.deleteManualTakeoffEntry(id).pipe(
+          map((result) => {
+            if (!result) {
+              return QuantityTakeoffManagerAction.takeoffEntryDeleteFailure({
+                error: new Error('Failed to delete manual takeoff entry'),
+              });
+            }
+            // Set quantityTakeoffIds to undefined for now
+            // In the future, quantityTakeoffIds should be set to relevant ids 
+            // when implementing annotation delete as part of manual takeoff deletion
+            return QuantityTakeoffManagerAction.takeoffEntryDeleteSuccess({ quantityTakeoffIds: undefined });
+          }),
+          catchError((error) => of(QuantityTakeoffManagerAction.takeoffEntryDeleteFailure({ error })))
         )
       )
     )

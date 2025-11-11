@@ -73,8 +73,16 @@ All review commands utilize the dedicated Angular Reviewer chat mode (`angular-r
 | `/doc generate` | Create component/service documentation | Summarizes public API & usage notes |
 | `/commit` | Generate commit messages following conventions | Scans staged changes, produces structured message |
 | `/scan secrets` | Check for committed credentials | Pattern + heuristic scan for tokens/passwords |
+| `/fix pr <id>` | Fix review comments on specific PR | Fetches PR review comments and applies fixes following Angular Reviewer best practices |
 
 #### Pull Request Reviews (Bitbucket)
+
+**IMPORTANT:** All PR reviews MUST be performed via the **Bitbucket MCP server** with the following repository details:
+- **Bitbucket Project:** `MP`
+- **Bitbucket Repository:** `mepworkspace`
+
+##### Reviewing Pull Requests
+
 When a user requests a PR review (e.g. `/review pr 1234`):
 1. Use `bitbucket-mcp` to fetch the pull request metadata (title, author, branches).
 2. Call the `get_diff` method to retrieve all file changes for the PR.
@@ -96,6 +104,34 @@ Assistant internal steps:
  - Respond with structured Angular Reviewer output
 
 If a specific file subset is requested (e.g. "review PR 4821 focusing on libs/hcui/*"), filter diffs before scoring (document the scope reduction in Summary).
+
+##### Fixing PR Review Comments
+
+**Note:** The `/fix pr` command is intended for **PR authors** to fix their own PRs based on reviewer comments
+
+**IMPORTANT:** All PR fixes MUST use the **Bitbucket MCP server** with:
+- **Bitbucket Project:** `MP`
+- **Bitbucket Repository:** `mepworkspace`
+
+When a user requests to fix review comments on a specific PR (e.g. `/fix pr 1234`):
+1. Use `bitbucket-mcp` to fetch the pull request metadata, comments, and activities.
+2. Extract the source branch name from the PR metadata.
+3. Checkout the PR's source branch using `run_in_terminal`: `git checkout <source-branch>`.
+4. Group comments by file path and categorize by issue type (architecture, security, testing, performance, etc.).
+5. For each actionable comment:
+   - Read the affected file(s) using `read_file` tool
+   - Analyze the context and suggested fix
+   - **Apply fixes following Angular Reviewer principles** from `angular-reviewer.chatmode.md`
+   - Apply changes using `replace_string_in_file` or `insert_edit_into_file`
+   - Validate with `get_errors` tool
+6. Provide summary of changes made and any items requiring manual intervention.
+7. Suggest a commit message following conventional commits format that references the PR.
+
+**Important:** Always fetch the latest PR state. If comments conflict or are unclear, ask for clarification before making changes.
+
+##### Minimal Example Interaction
+User: `/fix pr 4821`
+Assistant: Fetches PR 4821 metadata → extracts source branch → checks out branch → groups comments → applies fixes following Angular Reviewer standards → validates → provides summary.
 
 
 ## Using These Configurations

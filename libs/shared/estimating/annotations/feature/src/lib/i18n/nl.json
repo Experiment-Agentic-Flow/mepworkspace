@@ -15,7 +15,8 @@
     "estimatingFilters": "Calculatie filters",
     "estimatingFiltersEnabledWarning": "Doordat de calculatie filters actief zijn, worden LiveCount filters uitgeschakeld. Om het gebruik van LiveCount filters mogelijk te maken, schakel de calculatie filters uit.",
     "takeoff": "Hoeveelheden",
-    "workspaces": "Werkruimtes"
+    "workspaces": "Werkruimtes",
+    "pathways": "Paden"
   },
   "views": {
     "views": "Weergaves"

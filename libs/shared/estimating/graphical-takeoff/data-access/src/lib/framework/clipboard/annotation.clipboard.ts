@@ -2,7 +2,6 @@ import { Injectable } from '@angular/core';
 import { ActionType, AnnotationGroupType, ObjectConnectionIds } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import { MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { TranslocoService } from '@jsverse/transloco';
 import { groupBy, sortBy } from 'lodash';
 import ActiveCanvas from '../+state/active-canvas';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
@@ -27,17 +26,16 @@ export class AnnotationClipboard {
   private _idsCache: Map<string, string> = new Map();
 
   constructor(
-    private annotationObjectStyler: AnnotationObjectStyler,
     private annotationObjectInfo: AnnotationObjectInfo,
-    private connection: Connection,
-    private clipboardRulesService: ClipboardRulesService,
-    private cursorEventsProcessor: CursorEventsProcessor,
+    private annotationObjectStyler: AnnotationObjectStyler,
     private annotationSaveProcessor: AnnotationSaveProcessor,
+    private clipboardRulesService: ClipboardRulesService,
+    private connection: Connection,
+    private cursorEventsProcessor: CursorEventsProcessor,
     private decoration: Decoration,
     private objectFactory: ObjectFactory,
     private pasteManager: PasteManager,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
-    private translocoService: TranslocoService,
     private workspaceUtil: WorkspaceUtil
   ) {}
 
@@ -302,10 +300,6 @@ export class AnnotationClipboard {
       case AnnotationGroupType.polygonWorkspace:
       case AnnotationGroupType.rectangularWorkspace: {
         const workspace = clonedObjects[0];
-        let label = this.translocoService.translate(`canvas.${workspace.groupType}Label`);
-        label = this.objectFactory.getIndexedValue(label, 'label', workspace.groupType, workspace.id);
-        workspace.label = label;
-
         const collidingObjects = this.workspaceUtil.getCollidingObjects(workspace);
 
         if (collidingObjects.length > 0) {

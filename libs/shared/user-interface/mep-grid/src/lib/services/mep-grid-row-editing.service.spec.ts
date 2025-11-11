@@ -87,6 +87,7 @@ describe('MepGridRowEditingService', () => {
         key: editingRowKey,
         editorOptions: { onValueChanged: () => {}, onKeyDown: () => {} },
         parentType: 'dataRow',
+        dataField: 'anyField',
       } as any;
       subject.onEditingStart({ key: editingRowKey } as any);
       subject.onEditorPreparing(args);
@@ -280,6 +281,7 @@ describe('MepGridRowEditingService', () => {
       const args = {
         editorOptions: { min: 1, onValueChanged: () => {} },
         parentType: 'dataRow',
+        dataField: 'anyField',
       } as any;
 
       // Act
@@ -296,6 +298,7 @@ describe('MepGridRowEditingService', () => {
       const args = {
         editorOptions: { onValueChanged: () => {} },
         parentType: 'dataRow',
+        dataField: 'anyField',
       } as any;
 
       // Act
@@ -312,6 +315,7 @@ describe('MepGridRowEditingService', () => {
       const args = {
         editorOptions: { min: 1, onValueChanged: () => {} },
         parentType: 'dataRow',
+        dataField: 'anyField',
       } as any;
 
       // Act
@@ -330,6 +334,7 @@ describe('MepGridRowEditingService', () => {
       const args = {
         editorOptions: { onValueChanged: () => {} },
         parentType: 'dataRow',
+        dataField: 'anyField',
       } as any;
 
       // Act
@@ -346,6 +351,7 @@ describe('MepGridRowEditingService', () => {
       const args = {
         editorOptions: { onValueChanged: () => {} },
         parentType: 'dataRow',
+        dataField: 'anyField',
       } as any;
 
       // Act
@@ -362,6 +368,7 @@ describe('MepGridRowEditingService', () => {
       const args = {
         editorOptions: { onValueChanged: () => {} },
         parentType: 'dataRow',
+        dataField: 'anyField',
       } as any;
 
       // Act
@@ -378,6 +385,7 @@ describe('MepGridRowEditingService', () => {
       const args = {
         editorOptions: { onValueChanged: () => {} },
         parentType: 'dataRow',
+        dataField: 'anyField',
       } as any;
 
       // Act

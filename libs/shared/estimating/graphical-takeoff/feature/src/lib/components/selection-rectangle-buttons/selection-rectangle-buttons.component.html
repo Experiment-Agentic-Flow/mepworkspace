@@ -2,7 +2,7 @@
     <div *transloco="let t; read: 'sharedGraphicalTakeoffFeature.selectionRectangleButtons'">
       <div class="button-container" [ngClass]="{'success': isDesignationCreated}" [ngStyle]="buttonPanelPosition">
         @if (isDesignationCreated) {
-          <span class="schedule-title" title="{{aiScheduleTitle}}">{{aiScheduleTitle}}</span>
+          <span class="schedule-title" title="{{buttonItem().aiScheduleTitle}}">{{buttonItem().aiScheduleTitle}}</span>
         }
         <i class="ticons ticons-trash_outline delete-icon" title="{{ t('cancel') }}" (click)="onCancelButtonClicked($event)" id="delete-check-box"></i>
         @if (!isDesignationCreated) {

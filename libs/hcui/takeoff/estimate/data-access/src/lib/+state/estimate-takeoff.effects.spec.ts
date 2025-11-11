@@ -732,7 +732,7 @@ describe('EstimateTakeoffEffects', () => {
 
       const emits = [];
       effect.updateEstimateLineItemsWbs$.subscribe((action) => emits.push(action));
-      expect(emits[0]).toEqual(EstimateTakeoffActions.updateEstimateLineItemsWbsSuccess());
+      expect(emits[0]).toEqual(EstimateTakeoffActions.updateEstimateLineItemsWbsSuccess({ lineIds: wbsUpdateRequest.lineIds }));
 
       expect(serviceSpy).toHaveBeenCalledTimes(1);
       expect(serviceSpy).toHaveBeenCalledWith(wbsUpdateRequest);
