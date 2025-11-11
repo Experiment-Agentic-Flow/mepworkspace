@@ -41,6 +41,8 @@ describe('AutomateSearchCategoryComponent', () => {
 
     sharedGraphicalTakeoffFeatures = MockService(SharedGraphicalTakeoffFeatures, {
       aiTakeoffAll: signal(false),
+      aiTakeoffReceptacles: signal(false),
+      aiTakeoffSchedules: signal(false),
     });
 
     TestBed.configureTestingModule({
@@ -273,6 +275,49 @@ describe('AutomateSearchCategoryComponent', () => {
       component.onCancel();
 
       expect(component.onClose.emit).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('dialog section', () => {
+    function getTextContent(selector: string): string {
+      const el = fixture.nativeElement.querySelector(selector);
+      return el ? el.textContent : '';
+    }
+
+    it('should show schedules section if aiTakeoffSchedules is true', () => {
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoffSchedules').mockImplementation(() => true);
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoffReceptacles').mockImplementation(() => false);
+      createComponent();
+      fixture.detectChanges();
+      expect(getTextContent('.schedules-title')).toContain('runAIOnDrawings.schedulesForAutoCount');
+      expect(getTextContent('.receptacles-title')).not.toContain('runAIOnDrawings.symbolRecognition');
+    });
+
+    it('should show receptacles section if aiTakeoffReceptacles is true', () => {
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoffSchedules').mockImplementation(() => false);
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoffReceptacles').mockImplementation(() => true);
+      createComponent();
+      fixture.detectChanges();
+      expect(getTextContent('.schedules-title')).not.toContain('runAIOnDrawings.schedulesForAutoCount');
+      expect(getTextContent('.receptacles-title')).toContain('runAIOnDrawings.symbolRecognition');
+    });
+
+    it('should NOT show schedules nor receptacles section if both are false', () => {
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoffSchedules').mockImplementation(() => false);
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoffReceptacles').mockImplementation(() => false);
+      createComponent();
+      fixture.detectChanges();
+      expect(getTextContent('.schedules-title')).not.toContain('runAIOnDrawings.schedulesForAutoCount');
+      expect(getTextContent('.receptacles-title')).not.toContain('runAIOnDrawings.symbolRecognition');
+    });
+
+    it('should show both schedules and receptacles sections if both are true', () => {
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoffSchedules').mockImplementation(() => true);
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoffReceptacles').mockImplementation(() => true);
+      createComponent();
+      fixture.detectChanges();
+      expect(getTextContent('.schedules-title')).toContain('runAIOnDrawings.schedulesForAutoCount');
+      expect(getTextContent('.receptacles-title')).toContain('runAIOnDrawings.symbolRecognition');
     });
   });
 });
