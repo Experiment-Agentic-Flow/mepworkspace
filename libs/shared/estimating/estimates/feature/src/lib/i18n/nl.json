@@ -5,5 +5,8 @@
     "messageRight": "you need to associate this job with a Trimble Connect project.",
     "createProject": "Create New Project",
     "selectProject": "Select Existing Project"
+  },
+  "estimateLandingPage": {
+    "subtitle": "Stroomlijn uw schattingsproces met ons uitgebreide pakket aan tools. Van het importeren van tekeningen tot geautomatiseerd tellen, wij dekken elk aspect van uw workflow."
   }
 }

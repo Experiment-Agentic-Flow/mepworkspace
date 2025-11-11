@@ -13,7 +13,8 @@
     "unlinked": "Unverknüpft",
     "unknown": "Unbekannt",
     "takeoff": "[Takeoff]",
-    "workspaces": "[Workspaces]"
+    "workspaces": "[Workspaces]",
+    "pathways": "[Pathways]"
   },
   "views": {
     "views": "Ansichten"

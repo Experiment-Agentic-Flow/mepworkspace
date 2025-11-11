@@ -20,7 +20,9 @@ export class CountLengthEditCellTemplateComponent extends BaseCellTemplateCompon
   }
 
   onDataChange($event, cellInfo) {
-    cellInfo.setValue($event.value);
+    let value = $event.value;
+    const roundedValue = value != null ? Math.round(value * 100) / 100 : value;
+    cellInfo.setValue(roundedValue);
   }
 
   showAnnotation(cellData: any) {

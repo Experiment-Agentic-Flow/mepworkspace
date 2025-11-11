@@ -10,7 +10,7 @@
   background-color: colors.$col_neutral_gray_light;
   box-sizing: border-box;
 
-  .landing_header {
+  .landing-header {
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -18,13 +18,13 @@
     text-align: center;
   }
 
-  .landing_title,
-  .landing_subtitle {
+  .landing-title,
+  .landing-subtitle {
     margin: 0;
     font-family: font.$sans-serif;
   }
 
-  .landing_title {
+  .landing-title {
     margin-bottom: 8px;
     font-weight: font.$font-weight-bold;
     font-size: 24px;
@@ -32,7 +32,7 @@
     color: colors.$col_trimble_brand_neutral_gray;
   }
 
-  .landing_subtitle {
+  .landing-subtitle {
     max-width: 800px;
     font-weight: font.$font-weight-regular;
     font-size: 14px;
@@ -40,7 +40,7 @@
     color: colors.$col_neutral_gray_7;
   }
 
-  .landing_tiles {
+  .landing-tiles {
     max-width: 1400px;
     width: 100%;
     display: grid;
