@@ -35,3 +35,19 @@
     justify-content: center;
   }
 }
+
+::ng-deep .dx-overlay-content[role='tooltip'] {
+  color: white;
+  background-color: black;
+  border: 0;
+}
+
+::ng-deep .dx-tooltip-wrapper.dx-popover-wrapper .dx-popover-arrow:after {
+  background-color: black;
+  border: 0;
+}
+
+::ng-deep .dx-tooltip-wrapper .dx-overlay-content .dx-popup-content {
+  font-size: 14px;
+  padding: 6px 8px 6px 8px !important;
+}

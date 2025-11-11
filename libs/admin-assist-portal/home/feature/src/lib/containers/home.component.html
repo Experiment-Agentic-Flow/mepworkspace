@@ -1,4 +1,4 @@
-<div class="page-container" *transloco="let t; read: translationBaseSelector">
+<div class="page-container" *transloco="let t; read: 'home'">
   <div class="welcome-section">
     <modus-wc-card layout="vertical" class="welcome-card-container">
       <div *ngIf="!showSkeleton; else skeletonTemplate1" class="card-container">
@@ -10,7 +10,7 @@
 
           <span class="title-text">{{ t('title') }}</span>
 
-          <span class="subtitle-text">{{ t('subtitle') }}</span>
+          <span *ngIf="distributorsSummary; else noData" class="subtitle-text">{{ t('subtitle', { lastUpdate: lastUpdate }) }}</span>
         </div>
 
         <img src="assets/images/customer-support.png" alt="Customer Support" width="auto" height="auto"/>
@@ -26,7 +26,7 @@
           </div>
 
           <div class="flex-row">
-            <modus-wc-tooltip [content]="distributorHqsCount" position="bottom">
+            <modus-wc-tooltip *ngIf="distributorsSummary; else noData" [content]="distributorHqsCount" position="bottom">
               <span class="count">{{ distributorHqsCount }}</span>
             </modus-wc-tooltip>
 
@@ -51,7 +51,7 @@
           </div>
 
           <div class="flex-row">
-            <modus-wc-tooltip [content]="distributorBranchesCount" position="bottom">
+            <modus-wc-tooltip *ngIf="distributorsSummary; else noData" [content]="distributorBranchesCount" position="bottom">
               <span class="count">{{ distributorBranchesCount }}</span>
             </modus-wc-tooltip>
             
@@ -154,7 +154,7 @@
             </div>
 
             <div class="flex-row">
-              <modus-wc-tooltip [content]="relationshipsApprovedCount" position="bottom">
+              <modus-wc-tooltip *ngIf="distributorsSummary; else noData" [content]="relationshipsApprovedCount" position="bottom">
                 <span class="count">{{ relationshipsApprovedCount }}</span>
               </modus-wc-tooltip>
 
@@ -179,7 +179,7 @@
             </div>
 
             <div class="flex-row">
-              <modus-wc-tooltip [content]="newlyApprovedRelationshipsCount" position="bottom">
+              <modus-wc-tooltip *ngIf="distributorsSummary; else noData" [content]="newlyApprovedRelationshipsCount" position="bottom">
                 <span class="count">{{ newlyApprovedRelationshipsCount }}</span>
               </modus-wc-tooltip>
 
@@ -203,7 +203,7 @@
               <span class="card-title">{{ t('priceFile') }}</span>
             </div>
 
-            <modus-wc-tooltip [content]="priceFilesCount" position="bottom">
+            <modus-wc-tooltip *ngIf="distributorsSummary; else noData" [content]="priceFilesCount" position="bottom">
               <span class="count" [ngClass]="{'red': priceFilesCount > 0 }">{{ priceFilesCount }}</span>
             </modus-wc-tooltip>
 
@@ -214,12 +214,16 @@
 
       <div class="pie-container">
         <modus-wc-card layout="vertical">
-          <div *ngIf="!showSkeleton; else skeletonTemplate4" class="flex-column gap-15">
+          <div *ngIf="!showSkeleton; else skeletonTemplate4" class="flex-column flex-space-between h-100">
             <span class="welcome-text">{{ t('contractorRelationships') }}</span>
 
             <div class="flex-row margin-left-30" *ngIf="pieSections.length > 0">
               <mep-pie-chart [sections]="pieSections"></mep-pie-chart>
             </div>
+
+            <span class="no-data text-center" *ngIf="pieSections.length === 0">
+              {{ t('noData') }}
+            </span>
 
             <span class="weekly-comparison">{{ t('today') }}</span>
           </div>
@@ -235,7 +239,7 @@
           <span class="section-title">{{ t('someIdeas') }}</span>
           <span class="section-description">{{ t('newWays') }}</span>
 
-          <modus-wc-button aria-label="Suggest" (click)="onSuggestClick()" size="sm">{{ t('suggestIdea') }}</modus-wc-button>
+          <modus-wc-badge color="secondary" size="md" variant="counter">{{ t('comingSoon') }}</modus-wc-badge>
         </div>
 
         <img src="assets/images/new-features.png" alt="Customer Support" width="auto" height="auto"/>
@@ -243,6 +247,16 @@
     </modus-wc-card>
   </div>
 </div>
+
+<modus-wc-toast *ngIf="showToast" delay="2000" position="bottom-center">
+  <modus-wc-alert [alertTitle]="'Failed to load the page!'" variant="error"></modus-wc-alert>
+</modus-wc-toast>
+
+<ng-template #noData>
+  <span *transloco="let t; read: 'home'" class="no-data">
+    {{ t('noData') }}
+  </span>
+</ng-template>
 
 <ng-template #skeletonTemplate1>
   <div class="flex-row gap-15">
