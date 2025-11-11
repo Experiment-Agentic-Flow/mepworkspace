@@ -9,6 +9,7 @@ import {
 } from '@trimble-agentic-external-npm-local/agentic-platform-sdk-iframe-typescript';
 import { Subject, takeUntil } from 'rxjs';
 import { environment } from '../../../../../../../../apps/materials-gpt/src/environments/environment';
+import { DocumentType } from '@hcworkspace/materials-gpt/shared/model';
 
 @Component({
   selector: 'mep-home-page',
@@ -54,7 +55,7 @@ export class HomePageComponent {
         en: {
           chat: {
             input: {
-              placeholder: 'Select Invoices, POs, Quotes, or Catalog to get more accurate results.',
+              placeholder: 'Ask me anything about your uploaded documents'
             },
           },
         },
@@ -84,7 +85,7 @@ export class HomePageComponent {
       context: [
         {
           description: 'documentType',
-          value: this.documentType,
+          value: DocumentType.AllData,
         },
       ],
     });
