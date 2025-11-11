@@ -45,9 +45,7 @@
     <ng-template #unlinkedQuantity>
       <dx-number-box
         id="unlinedCellText"
-        [value]="
-          loadCellLookupData(cell)?.cellText | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 }
-        "
+        [value]="loadCellLookupData(cell)?.cellText"
         (onValueChanged)="onDataChange($event, cell)"
       >
       </dx-number-box>
