@@ -35,12 +35,18 @@ export class MepCredentialService {
   }
 
   public loginAuthViaTpaas(code: string, product: string): Observable<SessionToken> {
+    console.log('🔐 Attempting authentication with code:', code, 'product:', product);
+    console.log('🔗 Authentication URL:', this.authenticationBaseURI + '/v3/authentication/' + code + '/' + product);
     return this.http
       .post<SessionToken>(this.authenticationBaseURI + '/v3/authentication/' + code + '/' + product, null, {
         headers: new HttpHeaders(),
       })
       .pipe(
         catchError((err) => {
+          console.error('❌ Authentication API Error:', err);
+          console.error('❌ Error status:', err.status);
+          console.error('❌ Error message:', err.message);
+          console.error('❌ Error body:', err.error);
           this.showApiError(err);
           return of(null);
         })

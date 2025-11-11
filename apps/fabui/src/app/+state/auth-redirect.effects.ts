@@ -18,12 +18,21 @@ export class AuthRedirectEffects {
       this.actions$.pipe(
         ofType(MepAuthenticateActionTypes.SetToken, MepAuthenticateActionTypes.LoginIsValid),
         tap(() => {
+          console.log('🚀 Auth redirect effect triggered! Current URL:', this.router.url);
           // Check for returnUrl in query params
           const returnUrl = this.activatedRoute.snapshot.queryParams['returnUrl'];
           if (returnUrl) {
-            this.router.navigateByUrl(returnUrl);
+            console.log('🔀 Navigating to returnUrl:', returnUrl);
+            this.router.navigateByUrl(returnUrl).then(
+              success => console.log('✅ Navigation to returnUrl succeeded:', success),
+              error => console.error('❌ Navigation to returnUrl failed:', error)
+            );
           } else {
-            this.router.navigate(['/home']);
+            console.log('🔀 Navigating to /home');
+            this.router.navigateByUrl('/home').then(
+              success => console.log('✅ Navigation to /home succeeded:', success),
+              error => console.error('❌ Navigation to /home failed:', error)
+            );
           }
         })
       ),
