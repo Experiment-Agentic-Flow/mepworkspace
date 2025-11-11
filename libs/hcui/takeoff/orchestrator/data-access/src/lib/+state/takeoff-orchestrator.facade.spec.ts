@@ -155,6 +155,40 @@ describe('Service: TakeoffOrchestrator', () => {
     expect(emits[0]).toEqual({ deleteErrorInformation: deleteErrorInformation });
   });
 
+  it('unlinkErrorInformation$ should emit when unlinkAnnotationFailed action is dispatched', () => {
+    const facade = TestBed.inject(TakeoffOrchestratorFacade);
+    const errorPayload = {
+      unlinkErrorInformation: {
+        errorMessage: 'Failed to unlink annotation',
+      },
+    };
+
+    const emits: any[] = [];
+    facade.unlinkErrorInformation$.subscribe((result) => emits.push(result));
+
+    actionsSubject.next(TakeoffOrchestratorActions.unlinkAnnotationFailed(errorPayload));
+
+    expect(emits).toHaveLength(1);
+    expect(emits[0].unlinkErrorInformation).toEqual(errorPayload.unlinkErrorInformation);
+  });
+
+  it('linkErrorInformation$ should emit when linkLineItemAnnotationFailed action is dispatched', () => {
+    const facade = TestBed.inject(TakeoffOrchestratorFacade);
+    const errorPayload = {
+      linkErrorInformation: {
+        errorMessage: 'Failed to link line item',
+      },
+    };
+
+    const emits: any[] = [];
+    facade.linkErrorInformation$.subscribe((result) => emits.push(result));
+
+    actionsSubject.next(TakeoffOrchestratorActions.linkLineItemAnnotationFailed(errorPayload));
+
+    expect(emits).toHaveLength(1);
+    expect(emits[0].linkErrorInformation).toEqual(errorPayload.linkErrorInformation);
+  });
+
   describe('isChangeScaleInProgress', () => {
     let facade: TakeoffOrchestratorFacade;
 

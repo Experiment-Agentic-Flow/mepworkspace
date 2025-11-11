@@ -222,6 +222,7 @@ describe('GraphicalTakeoffComponent', () => {
     takeoffOrchestratorApi = MockService(TakeoffOrchestratorApi, {
       createTakeoffHubConnection() {},
       disconnectTakeoffHub() {},
+      linkErrorInformation$: EMPTY,
     });
     spyOnAllFunctions(takeoffOrchestratorApi);
 
@@ -1588,35 +1589,41 @@ describe('GraphicalTakeoffComponent', () => {
           expect(onToggleSpinnerSpy).toHaveBeenCalledWith(true);
         });
 
-        [
-          {
-            linkSuccessResult: { success: true, estimateLineItemId: '', measurementId: null, itemDescription: '' },
-            linkErrorInformation: undefined,
-          },
-          {
-            isLinkedSuccessfully: false,
-            linkErrorInformation: { errorMessage: 'error' },
-          },
-          {
-            isLinkedSuccessfully: undefined,
-            linkErrorInformation: { errorMessage: 'error' },
-          },
-        ].forEach((testCase) => {
-          it('should stop the spinner when linkSuccessResult$ or linkErrorInformation$', () => {
-            stateService.linkSuccessResult$ = of(testCase.linkSuccessResult);
-            stateService.linkErrorInformation$ = of(testCase.linkErrorInformation);
-
-            const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-            const component = fixture.componentInstance;
-            const onToggleSpinnerSpy = jest.spyOn(component, 'onToggleSpinner');
-
-            fixture.detectChanges();
-
-            const spinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
-            expect(spinner.mepSpinner).toEqual(false);
-            expect(onToggleSpinnerSpy).toHaveBeenCalledTimes(1);
-            expect(onToggleSpinnerSpy).toHaveBeenCalledWith(false);
+        it('should stop the spinner when linkSuccessResult$ emits success', () => {
+          stateService.linkSuccessResult$ = of({
+            success: true,
+            estimateLineItemId: '',
+            measurementId: null,
+            itemDescription: '',
           });
+          takeoffOrchestratorApi.linkErrorInformation$ = EMPTY;
+
+          const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+          const component = fixture.componentInstance;
+          const onToggleSpinnerSpy = jest.spyOn(component, 'onToggleSpinner');
+
+          fixture.detectChanges();
+
+          const spinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
+          expect(spinner.mepSpinner).toEqual(false);
+          expect(onToggleSpinnerSpy).toHaveBeenCalledTimes(1);
+          expect(onToggleSpinnerSpy).toHaveBeenCalledWith(false);
+        });
+
+        it('should stop the spinner when linkErrorInformation$ emits', () => {
+          stateService.linkSuccessResult$ = EMPTY;
+          takeoffOrchestratorApi.linkErrorInformation$ = of({ linkErrorInformation: { errorMessage: 'error' } });
+
+          const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+          const component = fixture.componentInstance;
+          const onToggleSpinnerSpy = jest.spyOn(component, 'onToggleSpinner');
+
+          fixture.detectChanges();
+
+          const spinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
+          expect(spinner.mepSpinner).toEqual(false);
+          expect(onToggleSpinnerSpy).toHaveBeenCalledTimes(1);
+          expect(onToggleSpinnerSpy).toHaveBeenCalledWith(false);
         });
 
         it('should call clearTakeoffInProgress from activeCanvasService when linkSuccessResult$ ', () => {

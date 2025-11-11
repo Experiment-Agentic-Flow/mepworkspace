@@ -8,7 +8,7 @@ import { Store } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
 import { createSignalRHub, findHub, ISignalRHub, stopSignalRHub } from 'ngrx-signalr-core';
-import { Subject } from 'rxjs';
+import { EMPTY, Subject } from 'rxjs';
 import * as TakeoffOrchestratorActions from '../+state/takeoff-orchestrator.actions';
 import { TakeoffOrchestratorFacade } from '../+state/takeoff-orchestrator.facade';
 import { TakeoffOrchestratorApiService } from './takeoff-orchestrator-api.service';
@@ -31,6 +31,12 @@ describe('TakeoffOrchestratorApiService', () => {
 
     takeoffOrchestratorFacade = MockService(TakeoffOrchestratorFacade, {
       isChangeScaleInProgress: signal(false),
+      get linkErrorInformation$() {
+        return EMPTY;
+      },
+      get unlinkErrorInformation$() {
+        return EMPTY;
+      },
     });
     spyOnAllFunctions(takeoffOrchestratorFacade);
 
@@ -186,6 +192,24 @@ describe('TakeoffOrchestratorApiService', () => {
           estimateLineItemIds: mockEstimateLineItemIds,
         })
       );
+    });
+  });
+
+  describe('linkErrorInformation$', () => {
+    it('should expose linkErrorInformation$ from the facade', () => {
+      const api = TestBed.inject(TakeoffOrchestratorApiService);
+      const facade = TestBed.inject(TakeoffOrchestratorFacade);
+
+      expect(api.linkErrorInformation$).toBe(facade.linkErrorInformation$);
+    });
+  });
+
+  describe('unlinkErrorInformation$', () => {
+    it('should expose unlinkErrorInformation$ from the facade', () => {
+      const api = TestBed.inject(TakeoffOrchestratorApiService);
+      const facade = TestBed.inject(TakeoffOrchestratorFacade);
+
+      expect(api.unlinkErrorInformation$).toBe(facade.unlinkErrorInformation$);
     });
   });
 });
