@@ -9,6 +9,7 @@ import { createGridOptions, MEPGridComponent, MEPGridHelperService } from '@hcwo
 import DataSource from 'devextreme/data/data_source';
 import { Renderer2 } from '@angular/core';
 import { ResultsGridColumnFilterComponent } from '../result-grid-column-filter/result-grid-column-filter.component';
+import { NO_ERRORS_SCHEMA } from "@angular/core";
 
 describe('ResultsGridComponent', () => {
   let component: ResultsGridComponent;
@@ -32,10 +33,13 @@ describe('ResultsGridComponent', () => {
       removeClass: jest.fn(),
     } as unknown as Renderer2;
 
-
-
     TestBed.configureTestingModule({
-      declarations: [ResultsGridComponent, SearchInfographicComponent, MockComponent(MEPGridComponent), MockComponent(ResultsGridColumnFilterComponent)],
+      declarations: [
+        ResultsGridComponent,
+        SearchInfographicComponent,
+        MockComponent(MEPGridComponent),
+        MockComponent(ResultsGridColumnFilterComponent),
+      ],
       imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
@@ -51,11 +55,15 @@ describe('ResultsGridComponent', () => {
         { provide: MEPGridHelperService, useValue: mepGridHelperService },
         { provide: Renderer2, useValue: renderer2 },
       ],
+      schemas: [NO_ERRORS_SCHEMA]
     }).compileComponents();
 
     fixture = TestBed.createComponent(ResultsGridComponent);
     component = fixture.componentInstance;
-    component.config = { gridOptions: createGridOptions({ columns: [{}] }) };
+    component.config = {
+      gridOptions: createGridOptions({ columns: [{}] }),
+      detailsOptions: createGridOptions({ columns: [{}] }),
+    } as any;
     fixture.detectChanges();
   });
 
@@ -252,7 +260,7 @@ describe('ResultsGridComponent', () => {
         component.config = {
           gridOptions: createGridOptions({
             columns: [{}],
-            sorting: {mode: 'single'},
+            sorting: { mode: 'single' },
           }),
         };
         fixture.detectChanges();
@@ -269,7 +277,7 @@ describe('ResultsGridComponent', () => {
         component.config = {
           gridOptions: createGridOptions({
             columns: [{}],
-            sorting: {mode: 'single'},
+            sorting: { mode: 'single' },
           }),
         };
         fixture.detectChanges();
@@ -322,6 +330,17 @@ describe('ResultsGridComponent', () => {
     });
   });
 
+  describe('Grid details columns configuration', () => {
+    it('should set the details grid columns from the config', () => {
+      expect(component.detailsOptions).toBeDefined();
+    });
+
+    it('should configure masterDetail grid option', () => {
+      expect(component.gridOptions.masterDetail.enabled).toBeTrue();
+      expect(component.gridOptions.masterDetail.template).toEqual('expandedRowTemplate');
+    });
+  });
+
   describe('Grid Options stateStoring', () => {
     it('should be disabled when customSave is not defined', () => {
       const fixture = TestBed.createComponent(ResultsGridComponent);
@@ -329,10 +348,10 @@ describe('ResultsGridComponent', () => {
       component.config = {
         gridOptions: createGridOptions({
           columns: [{}],
-            stateStoring: {
-              customSave: undefined
-            }
-        })
+          stateStoring: {
+            customSave: undefined,
+          },
+        }),
       };
 
       component.ngOnInit();
@@ -348,9 +367,9 @@ describe('ResultsGridComponent', () => {
           columns: [{}],
           stateStoring: {
             enabled: true,
-            customSave: jest.fn()
-          }
-        })
+            customSave: jest.fn(),
+          },
+        }),
       };
 
       component.ngOnInit();
@@ -497,7 +516,7 @@ describe('ResultsGridComponent', () => {
       expect(gridDataSource.pageIndex).toHaveBeenCalledWith(0);
     });
 
-    it('should display a message that no results were found when the results are empty', () =>{
+    it('should display a message that no results were found when the results are empty', () => {
       component.resultsGrid = {
         dxGrid: {
           instance: {
@@ -509,8 +528,68 @@ describe('ResultsGridComponent', () => {
 
       component.setSearchResults([]);
 
-      expect(component.resultsGrid.dxGrid.instance.option).toHaveBeenCalledWith('noDataText', 'contentSearch.defaultComponents.searchResults.noResultsText');
-    })
+      expect(component.resultsGrid.dxGrid.instance.option).toHaveBeenCalledWith(
+        'noDataText',
+        'contentSearch.defaultComponents.searchResults.noResultsText'
+      );
+    });
+  });
+
+  describe('Set Details', () => {
+    it('should set details when search result details are available', () => {
+      component.setDetails([{ id: 'id', items: [{ id: 'id' }] }]);
+
+      expect(component.resultDetails).toEqual([{ id: 'id', items: [{ id: 'id' }] }]);
+    });
+  });
+
+  describe('onRowExpanded', () => {
+    it('should emit detailsExpanded event with the expanded row id', () => {
+      jest.spyOn(component.detailsExpanded, 'emit');
+
+      const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      grid.gridOptions.onRowExpanded({ key: 'id' } as any);
+
+      expect(component.detailsExpanded.emit).toHaveBeenCalledWith('id');
+    });
+  });
+
+   describe('onRowPrepared', () => {
+    it('should remove the expand/collapse icon for rows that are not expandable', () => {
+      const rowElement = document.createElement('div');
+      rowElement.classList.add('dx-command-expand');
+      rowElement.append(document.createElement('div'));
+
+      const event = {
+        rowType: 'data',
+        data: { hasDetails: false },
+        rowElement: rowElement,
+      };
+
+      jest.spyOn(event.rowElement, 'querySelector').mockReturnValue(rowElement);
+      const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      grid.gridOptions.onRowPrepared(event as any);
+
+      expect(event.rowElement.querySelector).toHaveBeenCalledWith('.dx-command-expand');
+    });
+
+    it('should show the expand/collapse icon for rows that are expandable', () => {
+      const rowElement = document.createElement('div');
+      rowElement.classList.add('dx-command-expand');
+      rowElement.append(document.createElement('div'));
+
+      const event = {
+        rowType: 'data',
+        data: { hasDetails: true },
+        rowElement: rowElement,
+      };
+
+      jest.spyOn(event.rowElement, 'querySelector').mockReturnValue(rowElement);
+      const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      grid.gridOptions.onRowPrepared(event as any);
+
+      expect(event.rowElement.querySelector).not.toHaveBeenCalled();
+    });
   });
 
   describe('Clear Search Results', () => {
@@ -522,7 +601,7 @@ describe('ResultsGridComponent', () => {
           },
         },
       } as any;
-    })
+    });
     it('should not display a message that no results were found when results are cleared', () => {
       jest.spyOn(component.resultsGrid.dxGrid.instance, 'option');
 
@@ -545,14 +624,14 @@ describe('ResultsGridComponent', () => {
     it('should update the grid to show as empty', fakeAsync(() => {
       const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       const gridDataSource = grid.gridOptions.dataSource as DataSource;
-      component.setSearchResults([ { id: '1' }]); // load some data
+      component.setSearchResults([{ id: '1' }]); // load some data
       tick(100);
 
       component.clearSearchResults();
 
       expect(gridDataSource.items()).toEqual([]);
     }));
-  })
+  });
 
   describe('Grid Datasource', () => {
     it('should emit page changed event when current page and page to load is different and grid is loaded', fakeAsync(() => {
@@ -606,7 +685,9 @@ describe('ResultsGridComponent', () => {
       const mepGridHelperServiceSpy = jest.spyOn(mepGridHelperService, 'replaceNoDataElement');
       jest.spyOn(Promise, 'reject');
 
-      gridDataSource.load().then((data) => {component.gridContentReady({})});
+      gridDataSource.load().then((data) => {
+        component.gridContentReady({});
+      });
       tick(100);
 
       expect(mepGridHelperServiceSpy).toHaveBeenCalledTimes(1);
@@ -627,7 +708,9 @@ describe('ResultsGridComponent', () => {
       const mepGridHelperServiceSpy = jest.spyOn(mepGridHelperService, 'replaceNoDataElement');
       jest.spyOn(Promise, 'resolve');
 
-      gridDataSource.load().then((data) => {component.gridContentReady({})});
+      gridDataSource.load().then((data) => {
+        component.gridContentReady({});
+      });
       tick(100);
 
       expect(mepGridHelperServiceSpy).toHaveBeenCalledTimes(0);
@@ -668,7 +751,6 @@ describe('ResultsGridComponent', () => {
 
       expect(component.resultFiltersApplied.emit).toHaveBeenCalledWith(filterCategories);
     });
-
   });
 
   describe('onCellPrepared', () => {
@@ -678,8 +760,8 @@ describe('ResultsGridComponent', () => {
         rowType: 'header',
         column: { customFilterKey: 'testKey' },
         cellElement: {
-          querySelector: jest.fn().mockReturnValue({})
-        }
+          querySelector: jest.fn().mockReturnValue({}),
+        },
       };
 
       const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
@@ -694,8 +776,8 @@ describe('ResultsGridComponent', () => {
         rowType: 'header',
         column: {},
         cellElement: {
-          querySelector: jest.fn()
-        }
+          querySelector: jest.fn(),
+        },
       };
 
       const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
@@ -710,13 +792,12 @@ describe('ResultsGridComponent', () => {
         rowType: 'data',
         column: { customFilterKey: 'testKey' },
         cellElement: {
-          querySelector: jest.fn()
-        }
+          querySelector: jest.fn(),
+        },
       };
 
       const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       grid.gridOptions.onCellPrepared(<any>event);
-
 
       expect(component.enableCustomFilterPanel).toBe(false);
     });
@@ -730,8 +811,8 @@ describe('ResultsGridComponent', () => {
         rowType: 'header',
         column: { customFilterKey: 'testKey' },
         cellElement: {
-          querySelector: jest.fn().mockReturnValue(mockHeaderFilter)
-        }
+          querySelector: jest.fn().mockReturnValue(mockHeaderFilter),
+        },
       };
 
       const replaceChildSpy = jest.spyOn(mockParent, 'replaceChild');
@@ -758,8 +839,8 @@ describe('ResultsGridComponent', () => {
         rowType: 'header',
         column: { customFilterKey: 'testKey' },
         cellElement: {
-          querySelector: jest.fn().mockReturnValue(mockHeaderFilter)
-        }
+          querySelector: jest.fn().mockReturnValue(mockHeaderFilter),
+        },
       };
 
       const filterCategories = [
@@ -786,7 +867,7 @@ describe('ResultsGridComponent', () => {
       // Simulate click event
       const mockClickEvent = {
         target: mockHeaderFilter,
-        stopPropagation: jest.fn()
+        stopPropagation: jest.fn(),
       };
 
       clickHandler(mockClickEvent);
@@ -796,8 +877,8 @@ describe('ResultsGridComponent', () => {
       expect(component.filterKey).toBe('testKey');
       expect(component.filterPanelPosition).toEqual({
         of: mockClickEvent.target,
-        offset: {x: -110, y: 148},
-        collision: 'fit'
+        offset: { x: -110, y: 148 },
+        collision: 'fit',
       });
       expect(mockClickEvent.stopPropagation).toHaveBeenCalled();
       expect(component.currentFilterCategory).toEqual(filterCategories[0]);
@@ -813,8 +894,8 @@ describe('ResultsGridComponent', () => {
         rowType: 'header',
         column: { customFilterKey: 'testKey' },
         cellElement: {
-          querySelector: jest.fn().mockReturnValue(mockHeaderFilter)
-        }
+          querySelector: jest.fn().mockReturnValue(mockHeaderFilter),
+        },
       };
 
       const filterCategories = [
@@ -823,8 +904,8 @@ describe('ResultsGridComponent', () => {
           filterTitle: 'Category 1',
           filterItems: [
             { id: '1', name: 'Item 1', isSelected: true },
-            { id: '2', name: 'Item 2', isSelected: false }
-          ]
+            { id: '2', name: 'Item 2', isSelected: false },
+          ],
         },
         { filterKey: '2', filterTitle: 'Category 2', filterItems: [] },
       ];
@@ -867,8 +948,8 @@ describe('ResultsGridComponent', () => {
         rowType: 'header',
         column: { customFilterKey: 'testKey' },
         cellElement: {
-          querySelector: jest.fn().mockReturnValue(mockHeaderFilter)
-        }
+          querySelector: jest.fn().mockReturnValue(mockHeaderFilter),
+        },
       };
 
       const filterCategories = [
@@ -877,9 +958,9 @@ describe('ResultsGridComponent', () => {
           filterTitle: 'Category 1',
           filterItems: [
             { id: '1', name: 'Item 1', isSelected: false },
-            { id: '2', name: 'Item 2', isSelected: false }
-          ]
-        }
+            { id: '2', name: 'Item 2', isSelected: false },
+          ],
+        },
       ];
 
       // Spy on renderer methods
@@ -920,8 +1001,8 @@ describe('ResultsGridComponent', () => {
         rowType: 'header',
         column: { customFilterKey: 'testKey' },
         cellElement: {
-          querySelector: jest.fn().mockReturnValue(mockHeaderFilter)
-        }
+          querySelector: jest.fn().mockReturnValue(mockHeaderFilter),
+        },
       };
 
       const filterCategories = [
@@ -930,9 +1011,9 @@ describe('ResultsGridComponent', () => {
           filterTitle: 'Category 1',
           filterItems: [
             { id: '1', name: 'Item 1', isSelected: false },
-            { id: '2', name: 'Item 2', isSelected: false }
-          ]
-        }
+            { id: '2', name: 'Item 2', isSelected: false },
+          ],
+        },
       ];
 
       // Setup the mock for querySelector
@@ -971,8 +1052,8 @@ describe('ResultsGridComponent', () => {
         rowType: 'header',
         column: { customFilterKey: 'testKey' },
         cellElement: {
-          querySelector: jest.fn().mockReturnValue(mockHeaderFilter)
-        }
+          querySelector: jest.fn().mockReturnValue(mockHeaderFilter),
+        },
       };
 
       const filterCategories = [
@@ -981,9 +1062,9 @@ describe('ResultsGridComponent', () => {
           filterTitle: 'Category 1',
           filterItems: [
             { id: '1', name: 'Item 1', isSelected: true },
-            { id: '2', name: 'Item 2', isSelected: false }
-          ]
-        }
+            { id: '2', name: 'Item 2', isSelected: false },
+          ],
+        },
       ];
 
       // Mock the createElement to return a div we can spy on
@@ -1011,7 +1092,7 @@ describe('ResultsGridComponent', () => {
       // Simulate click event
       const mockClickEvent = {
         target: mockHeaderFilter,
-        stopPropagation: jest.fn()
+        stopPropagation: jest.fn(),
       };
 
       clickHandler(mockClickEvent);
@@ -1030,7 +1111,7 @@ describe('ResultsGridComponent', () => {
           },
         },
       } as any;
-    })
+    });
     it('should not display a message that no results were found when results are cleared', () => {
       jest.spyOn(component.resultsGrid.dxGrid.instance, 'option');
 
@@ -1053,14 +1134,14 @@ describe('ResultsGridComponent', () => {
     it('should update the grid to show as empty', fakeAsync(() => {
       const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       const gridDataSource = grid.gridOptions.dataSource as DataSource;
-      component.setSearchResults([ { id: '1' }]); // load some data
+      component.setSearchResults([{ id: '1' }]); // load some data
       tick(100);
 
       component.clearSearchResults();
 
       expect(gridDataSource.items()).toEqual([]);
     }));
-  })
+  });
 
   describe('Grid Datasource', () => {
     it('should emit page changed event when current page and page to load is different and grid is loaded', fakeAsync(() => {
@@ -1114,7 +1195,9 @@ describe('ResultsGridComponent', () => {
       const mepGridHelperServiceSpy = jest.spyOn(mepGridHelperService, 'replaceNoDataElement');
       jest.spyOn(Promise, 'reject');
 
-      gridDataSource.load().then((data) => {component.gridContentReady({})});
+      gridDataSource.load().then((data) => {
+        component.gridContentReady({});
+      });
       tick(100);
 
       expect(mepGridHelperServiceSpy).toHaveBeenCalledTimes(1);
@@ -1135,7 +1218,9 @@ describe('ResultsGridComponent', () => {
       const mepGridHelperServiceSpy = jest.spyOn(mepGridHelperService, 'replaceNoDataElement');
       jest.spyOn(Promise, 'resolve');
 
-      gridDataSource.load().then((data) => {component.gridContentReady({})});
+      gridDataSource.load().then((data) => {
+        component.gridContentReady({});
+      });
       tick(100);
 
       expect(mepGridHelperServiceSpy).toHaveBeenCalledTimes(0);
