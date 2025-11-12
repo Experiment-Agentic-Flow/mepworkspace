@@ -3,6 +3,7 @@
   align-items: center;
   gap: 50px;
   flex-wrap: wrap;
+  justify-content: center;
 }
 
 .legend {
@@ -30,24 +31,14 @@
   border-radius: 4px;
 }
 
-@media (max-width: 1378px) {
-  .chart-wrapper {
-    justify-content: center;
-  }
-}
-
-::ng-deep .dx-overlay-content[role='tooltip'] {
-  color: white;
-  background-color: black;
-  border: 0;
-}
-
-::ng-deep .dx-tooltip-wrapper.dx-popover-wrapper .dx-popover-arrow:after {
-  background-color: black;
-  border: 0;
-}
-
-::ng-deep .dx-tooltip-wrapper .dx-overlay-content .dx-popup-content {
-  font-size: 14px;
-  padding: 6px 8px 6px 8px !important;
+.total-text {
+  font-family: 'Open Sans', sans-serif;
+  font-size: 36px;
+  font-weight: 800;
+  fill: #171C1E;
+  line-height: 44px;
+  max-width: 70%;
+  white-space: nowrap;       
+  overflow: hidden;         
+  text-overflow: ellipsis;  
 }
