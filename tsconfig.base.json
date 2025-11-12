@@ -52,11 +52,13 @@
         "libs/ecui/shared/cost-library/data-access/src/index-testing.ts"
       ],
       "@hcworkspace/ecui/shared/cost-library/feature": ["libs/ecui/shared/cost-library/feature/src/index.ts"],
+      "@hcworkspace/ecui/shared/cost-library/model": ["libs/ecui/shared/cost-library/model/src/index.ts"],
       "@hcworkspace/ecui/shared/cost-types/data-access": ["libs/ecui/shared/cost-types/data-access/src/index.ts"],
       "@hcworkspace/ecui/shared/cost-types/data-access-testing": [
         "libs/ecui/shared/cost-types/data-access/src/index-testing.ts"
       ],
       "@hcworkspace/ecui/shared/cost-types/feature": ["libs/ecui/shared/cost-types/feature/src/index.ts"],
+      "@hcworkspace/ecui/shared/cost-types/model": ["libs/ecui/shared/cost-types/model/src/index.ts"],
       "@hcworkspace/ecui/shared/estimates/data-access": ["libs/ecui/shared/estimates/data-access/src/index.ts"],
       "@hcworkspace/ecui/shared/estimates/feature": ["libs/ecui/shared/estimates/feature/src/index.ts"],
       "@hcworkspace/ecui/shared/estimates/model": ["libs/ecui/shared/estimates/model/src/index.ts"],

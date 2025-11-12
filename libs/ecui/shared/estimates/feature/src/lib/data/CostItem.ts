@@ -7,31 +7,11 @@ import { CostCenter } from './CostCenter';
 import { TypeId } from './TypeId';
 import { Enumerable, FieldPath, FlagField, RepositoryById, RepositoryByKeys, Undefined } from "@hcworkspace/ecui/utils-common";;
 import { Guid } from 'guid-typescript';
-import { CostCategory, CostTypeFlags } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { AdjustmentMethod, CostCategory, ConversionUnitKey, CostItemFlags, CostTypeFlags } from '@hcworkspace/ecui/shared/cost-types/model';
 import { TrackableChangeUpdate } from '@hcworkspace/ecui/utils-common';
 import { ChangeMethod, ValueToText } from '@hcworkspace/ecui/utils-common-model';
 import { LabEqType } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 
-
-export enum AdjustmentMethod {
-    None = 0,
-    Multiply = 1,
-    MarkupPercent = 2,
-    MarkupAmount = 3,
-    DiscountPercent = 4,
-    DiscountAmount = 5,
-    MarginPercent = 6,
-}
-
-export enum CostItemFlags {
-    None = 0,
-    showConversionInverted = 1,
-}
-
-export enum ConversionUnitKey {
-  TimePerQty = "T/Q",
-  QtyPerTime = "Q/T",
-}
 
 export class CostItemValueToTextMaps {
   static readonly adjustmentMethod: ValueToText[] =  [
@@ -91,7 +71,6 @@ export class CostItem extends CostItemBase {
     public estimateItem: EstimateItem;
     public costType: CostType | undefined;
     public costCenter: CostCenter | undefined;
-    public estimate: Estimate;
     public jobCostCategoryWbsItem: WbsItem | undefined;
 
     constructor(estimateOrEstimateId: string | Estimate, id: string) {

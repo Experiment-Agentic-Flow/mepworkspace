@@ -16,7 +16,7 @@ import { Subject } from 'rxjs';
 //   EstimateItemService,
 //   EstimateTotalsService
 // } from '@twineworkspace/ecui/shared/estimates/data-access';
-import { CostType } from '@hcworkspace/ecui/shared/cost-types/data-access';
+import { CostType } from '@hcworkspace/ecui/shared/cost-types/model';
 
 import {
   GrandCostItem,
