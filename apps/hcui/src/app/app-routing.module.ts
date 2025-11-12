@@ -24,8 +24,7 @@ import {
   LogoutComponent,
   canActivateWithValidAuthentication,
 } from '@hcworkspace/shared-platform-mep-authenticate-feature';
-import { contactsFeatureRoutes } from '@hcworkspace/shared-platform-mep-contacts-feature';
-import { ContactsBreadcrumbResolver } from '@hcworkspace/shared-platform-mep-contacts-feature';
+import { ContactsBreadcrumbResolver, contactsFeatureRoutes } from '@hcworkspace/shared-platform-mep-contacts-feature';
 import {
   canActivateWithFeature,
   canActivateWithValidSelectedCustomerRegionAndAcceptedTerms,
@@ -39,7 +38,10 @@ import {
   AssemblyBuilderComponent,
   canActivateAssemblyBuilder,
 } from '@hcworkspace/shared/estimating/content/assembly-library/feature';
-import { FavoriteListsContainerComponent } from '@hcworkspace/shared/estimating/content/favorites/feature';
+import {
+  FavoriteListsBreadcrumbResolver,
+  FavoriteListsContainerComponent,
+} from '@hcworkspace/shared/estimating/content/favorites/feature';
 import {
   ItemLibraryBreadcrumbResolver,
   TrimbleContentExplorerResolver,
@@ -313,11 +315,16 @@ const appRoutes: Routes = [
     pathMatch: 'full',
     canActivate: [canActivateWithValidAuthentication, canActivateWithValidSelectedCustomerRegionAndAcceptedTerms],
     data: {
-      breadcrumb: { skip: true },
+      breadcrumb: {
+        label: (breadcrumb, activatedRouteSnapshot) => activatedRouteSnapshot.data.breadcrumbData,
+      },
       menuType: menuType.home,
       menuItemIds: ['menuFavorites', 'menuMycontent'],
     },
-    resolve: { TrimbleContentExplorerResolver },
+    resolve: {
+      breadcrumbData: FavoriteListsBreadcrumbResolver,
+      TrimbleContentExplorerResolver,
+    },
   },
   {
     path: 'mycontent/item-library',
