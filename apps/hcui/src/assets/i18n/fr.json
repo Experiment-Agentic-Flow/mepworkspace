@@ -42,6 +42,8 @@
   "workBreakdown2": "System",
   "workBreakdown3": "Phase",
   "workBreakdown4": "Area",
+  "workBreakdown5": "Subdivision 1",
+  "workBreakdown6": "Subdivision 2",
   "menu": {
     "drawings": "Dessins",
     "systems": "Systèmes",
@@ -491,7 +493,9 @@
       "estimateGenerateQuotationButton": "Générer un devis",
       "quotationCategory": {
         "WorkBreakdown4": "Devis par zone",
-        "WorkBreakdown2": "Devis par système"
+        "WorkBreakdown2": "Devis par système",
+        "WorkBreakdown5": "Devis par subdivision 1",
+        "WorkBreakdown6": "Devis par subdivision 2"
       }
     },
     "grid": {
@@ -687,6 +691,8 @@
     "workBreakdown2": "Système",
     "workBreakdown3": "Phase",
     "workBreakdown4": "Zone",
+    "workBreakdown5": "Subdivision 1",
+    "workBreakdown6": "Subdivision 2",
     "select": "Sélectionner",
     "removeSystemBreakdown": "Supprimer la répartition du système ?",
     "removeDrawingBreakdown": "Supprimer la répartition du dessin ?",

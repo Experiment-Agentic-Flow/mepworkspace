@@ -42,6 +42,8 @@
   "workBreakdown2": "System",
   "workBreakdown3": "Phase",
   "workBreakdown4": "Area",
+  "workBreakdown5": "WBS 1",
+  "workBreakdown6": "WBS 2",
   "menu": {
     "drawings": "Drawings",
     "systems": "Systems",
@@ -490,7 +492,9 @@
       "estimateGenerateQuotationButton": "Generate Quotation",
       "quotationCategory": {
         "WorkBreakdown4": "Quotation By Area",
-        "WorkBreakdown2": "Quotation By System"
+        "WorkBreakdown2": "Quotation By System",
+        "WorkBreakdown5": "Quotation By WBS 1",
+        "WorkBreakdown6": "Quotation By WBS 2"
       }
     },
     "grid": {
@@ -687,6 +691,8 @@
     "workBreakdown2": "System",
     "workBreakdown3": "Phase",
     "workBreakdown4": "Area",
+    "workBreakdown5": "WBS 1",
+    "workBreakdown6": "WBS 2",
     "select": "Select",
     "removeSystemBreakdown": "Remove System Breakdown?",
     "removeDrawingBreakdown": "Remove Drawing Breakdown?",
