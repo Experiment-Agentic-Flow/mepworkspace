@@ -13,8 +13,8 @@ export abstract class TakeoffOrchestratorApi {
   }>;
   abstract isDeleteTakeoffSuccessfully$: Observable<boolean>;
   abstract deleteErrorInformation$: Observable<{ errorMessage?: string }>;
-  abstract linkErrorInformation$: Observable<{ linkErrorInformation: { errorMessage?: string } }>;
-  abstract unlinkErrorInformation$: Observable<{ unlinkErrorInformation: { errorMessage?: string } }>;
+  abstract linkErrorInformation$: Observable<void>;
+  abstract unlinkErrorInformation$: Observable<void>;
   abstract updateTakeoffByScaleChangeSuccess$: Observable<{ drawingId: string }>;
   abstract isChangeScaleInProgress: Signal<boolean>;
   abstract updateTakeoffSuccess$: Observable<{ estimateLineItemIds: string[] }>;
