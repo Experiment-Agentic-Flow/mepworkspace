@@ -32,17 +32,14 @@ describe('GridColumnWidthDirective', () => {
     expect(directive).toBeTruthy();
   });
 
-   it('should emit width values from ResizeObserver entries', () => {
+  it('should emit width values from ResizeObserver entries', () => {
     const directive = new GridColumnWidthDirective(new ElementRef(document.createElement('div')));
     const emittedWidths: number[] = [];
 
-    directive.columnWidthDetected.subscribe(width => emittedWidths.push(width));
+    directive.columnWidthDetected.subscribe((width) => emittedWidths.push(width));
 
     // Simulate ResizeObserver callback
-    const entries = [
-      { contentRect: { width: 100 } },
-      { contentRect: { width: 200 } },
-    ] as ResizeObserverEntry[];
+    const entries = [{ contentRect: { width: 100 } }, { contentRect: { width: 200 } }] as ResizeObserverEntry[];
 
     directive['resizeObserver']['callback'](entries, {} as ResizeObserver);
 
