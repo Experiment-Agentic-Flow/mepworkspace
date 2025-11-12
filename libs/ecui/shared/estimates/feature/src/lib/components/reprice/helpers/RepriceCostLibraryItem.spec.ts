@@ -6,7 +6,7 @@ import {
   CostLibraryItemService,
   ItemDto,
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { CostTypeFlags } from '@hcworkspace/ecui/shared/cost-library/model';
+import { CostTypeFlags } from '@hcworkspace/ecui/shared/cost-types/model';
 import { CostType as CostTypeVM, CostTypeDto } from '@hcworkspace/ecui/shared/cost-types/model';
 import { CosttypeService } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { CostLibrariesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
