@@ -60,8 +60,8 @@ export class ReportsComponent implements OnDestroy {
   );
 
   isSpinnerVisible = true;
-  companyDetailsModel: CompanyDetails;
-  isShowWarningCompanyDetails: boolean = false;
+  private companyDetailsModel: CompanyDetails;
+  isShowWarningCompanyDetails = false;
 
   constructor(
     private reportFacade: ReportsFacade,
