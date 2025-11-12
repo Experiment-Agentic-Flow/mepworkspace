@@ -30,8 +30,12 @@ export class QuantityTakeoffManagerFacade {
   connectModelsDataProcessed$ = this.store.select(quantityTakeoffManagerQuery.getConnectModelsDataProcessed);
   getFieldsToProject$ = this.store.select(quantityTakeoffManagerQuery.getFieldsToProject);
   isElementResetting$ = this.store.select(quantityTakeoffManagerQuery.getIsElementResetting);
-
   isQuantityTakeoffLoading = this.store.selectSignal(quantityTakeoffManagerQuery.getIsQuantityTakeoffLoading);
+
+  public addElementRequest$ = this.actions$.pipe(
+    ofType(quantityTakeoffManagerAction.requestAddElement),
+    map(() => true)
+  );
 
   publishTakeoffDataResponse$ = merge(
     this.actions$.pipe(
@@ -129,6 +133,10 @@ export class QuantityTakeoffManagerFacade {
 
   addTakeoffEntry(manualTakeoffEntries: ConnectFileItem[]) {
     this.store.dispatch(quantityTakeoffManagerAction.addTakeoffEntry({ manualTakeoffEntries }));
+  }
+  
+  public requestAddElement(): void {
+    this.store.dispatch(quantityTakeoffManagerAction.requestAddElement());
   }
 
   deleteManualTakeoff(id: string) {
