@@ -127,7 +127,7 @@
   },
   "designationsAutoCreate": {
     "createDesignationsFromSchedules": "Créer une liste de désignation à partir des horaires",
-    "createDesignationsButton": "Créer des désignations",
+    "processSchedulesButton": "Créer des désignations",
     "cancel": "Annuler",
     "createDesignationsFromListTitle": "Créer des désignations à partir de calendriers",
     "createDesignationsFromListDescription": "Naviguez dans les dessins précédemment sélectionnés et mettez en évidence les nomenclatures à utiliser pour la création des désignations.",
