@@ -17,8 +17,8 @@ export enum QuantityTakeoffManagerActionTypes {
   TakeoffManagerLoadedSuccess = '[Quantity Takeoff Manager] Takeoff Manager Loaded Success',
   ResetIsTakeoffManagerLoaded = '[Quantity Takeoff Manager] Reset Is Takeoff Manager Loaded',
   ItemDelete = '[Quantity Takeoff Manager] Delete Takeoff Item',
-  ItemDeleteSuccess = '[Quantity Takeoff Manager] Delete Takeoff Item Success',
-  ItemDeleteFailed = '[Quantity Takeoff Manager] Delete Takeoff Item Failed',
+  TakeoffEntryDeleteSuccess = '[Quantity Takeoff Manager] Delete Takeoff Entry Success',
+  TakeoffEntryDeleteFailure = '[Quantity Takeoff Manager] Delete Takeoff Entry Failure',
   SetCurrentGridState = '[Quantity Takeoff Manager] Set Current Grid State',
   SetGridEdited = '[Quantity Takeoff Manager] Set Grid Edited',
   Set3DObjectsToHighlight = '[Quantity Takeoff Manager] Set 3D Objects To Be Highlighted',
@@ -45,7 +45,9 @@ export enum QuantityTakeoffManagerActionTypes {
   SetFieldsToProject = '[Quantity Takeoff Manager] Set the Fields To Project on the Grid',
   AddTakeoffEntry = '[Quantity Takeoff Manager] Add Takeoff Entry',
   AddTakeoffEntrySuccess = '[Quantity Takeoff Manager] Add Takeoff Entry Success',
-  AddTakeoffEntryFailure = '[Quantity Takeoff Manager] Add Takeoff Entry Failure'
+  AddTakeoffEntryFailure = '[Quantity Takeoff Manager] Add Takeoff Entry Failure',
+  DeleteManualTakeoff = '[Quantity Takeoff Manager] Delete Manual Takeoff',
+  RequestAddElement = '[Quantity Takeoff Manager] Request Add Element',
 }
 
 export const rowSelected = createAction(
@@ -73,12 +75,13 @@ export const itemDelete = createAction(
   QuantityTakeoffManagerActionTypes.ItemDelete, 
   props<{ deleteRequest: ChangeSetUpdateRequest }>()
 );
-export const itemDeleteSuccess = createAction(
-  QuantityTakeoffManagerActionTypes.ItemDeleteSuccess,
-    props<{ quantityTakeoffIds: string[] }>()
+export const takeoffEntryDeleteSuccess = createAction(
+  QuantityTakeoffManagerActionTypes.TakeoffEntryDeleteSuccess,
+  props<{ quantityTakeoffIds?: string[] }>()
 );
-export const itemDeleteFailed = createAction(
-  QuantityTakeoffManagerActionTypes.ItemDeleteFailed
+export const takeoffEntryDeleteFailure = createAction(
+  QuantityTakeoffManagerActionTypes.TakeoffEntryDeleteFailure,
+  props<{ error: any }>()
 );
 
 export const setCurrentGridState = createAction(
@@ -206,3 +209,12 @@ export const addTakeoffEntryFailure = createAction(
   QuantityTakeoffManagerActionTypes.AddTakeoffEntryFailure,
   props<{ error: any }>()
 );
+
+export const deleteManualTakeoff = createAction(
+  QuantityTakeoffManagerActionTypes.DeleteManualTakeoff,
+  props<{ id: string }>()
+);
+
+export const requestAddElement = createAction(
+  QuantityTakeoffManagerActionTypes.RequestAddElement
+); 

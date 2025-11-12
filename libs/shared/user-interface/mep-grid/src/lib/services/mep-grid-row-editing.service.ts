@@ -7,6 +7,7 @@ import {
   InitNewRowEvent,
   SavedEvent,
 } from 'devextreme/ui/data_grid';
+import { DxDataGridComponent } from 'devextreme-angular';
 import { MEPEditingOptions, createEditingOptions } from '../components/mep-grid/options/editing-options';
 
 /**
@@ -33,6 +34,14 @@ export class MepGridRowEditingService {
     this.editingOptions = options;
   }
 
+  focusLastEditedCell(dxGrid: DxDataGridComponent) {
+    const columnIndex = dxGrid.focusedColumnIndex;
+    const rowIndex = dxGrid.focusedRowIndex;
+    dxGrid.instance.editCell(rowIndex, columnIndex);
+    const lastFocusedCell = dxGrid.instance.getCellElement(rowIndex, columnIndex);
+    dxGrid.instance.focus(lastFocusedCell);
+  }
+
   onEditCanceled(e: EditCanceledEvent) {
     if (this.isInsertOperation(e.changes)) {
       this.isNewRowActiveSignal.set(false);
@@ -56,7 +65,7 @@ export class MepGridRowEditingService {
   }
 
   onEditorPreparing(e: EditorPreparingEvent) {
-    if (e.parentType === 'dataRow') {
+    if (e.parentType === 'dataRow' && e.dataField) { // only apply to data rows with a dataField i.e. not filtering / selection editors
       const defaultKeyDownHandler = e.editorOptions.onKeyDown;
       e.editorOptions.onKeyDown = (e) => {
         this.isRowDirtySignal.set(true);

@@ -9,7 +9,12 @@ import {
   SplitWindowDrawingFacade,
 } from '@hcworkspace/hcui/takeoff/split-window/data-access';
 import { AnnotationGroupPersistenceData, AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
-import { ActionType, AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import {
+  ActionType,
+  AnnotationGroup,
+  AnnotationGroupType,
+  CrudOperation,
+} from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationQuantityProcessor, Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
@@ -1367,8 +1372,14 @@ describe('SplitWindowDrawingComponent', () => {
           annotationsToDeleteInfo: [],
           actionType,
         };
+
         const updateTakeoffSagaRequest = {
-          annotationGroups: [annotationGroupToUpdate],
+          annotationGroups: [
+            {
+              annotationGroup: annotationGroupToUpdate,
+              crudOperation: CrudOperation.save,
+            },
+          ],
           estimateId: 'estimateId',
           estimateLineItemQuantityUpdates: [
             {

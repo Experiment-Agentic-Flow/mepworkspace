@@ -1150,6 +1150,19 @@ describe('EstimateComponent', () => {
     cellIndexes = component.viewState.getSelectedCellIndexes();
     expect(cellIndexes[0].rowIndex).toBe(3);
 
+    let estimateItemCombined = new EstimateItemGroupRow(component.estimate, "cti");
+    estimateItemCombined.groupType = ViewRecGroupType.CombinedTotal;
+
+    row4.dataItem = estimateItemCombined; 
+
+    component.moveToQuantifyNextPrevEstimateItem(3, false);
+    cellIndexes = component.viewState.getSelectedCellIndexes();
+    expect(cellIndexes[0].rowIndex).toBe(5);
+
+    component.moveToQuantifyNextPrevEstimateItem(5, true);
+    cellIndexes = component.viewState.getSelectedCellIndexes();
+    expect(cellIndexes[0].rowIndex).toBe(3);
+
     viewInfo.key = ViewInfoKey;
   });
 

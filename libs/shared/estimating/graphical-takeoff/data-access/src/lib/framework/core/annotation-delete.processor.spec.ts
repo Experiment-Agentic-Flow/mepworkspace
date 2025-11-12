@@ -226,16 +226,16 @@ describe('AnnotationDeleteProcessor', () => {
   });
 
   describe('deleteObjects()', () => {
-    it('should call cancelSelectionRectangle if a selection rectangle', () => {
+    it('should call cancelSelectionRectangle if a selection rectangle passing its id', () => {
       const selectionRectangle = {
-        groupId: '123',
+        id: '123',
         groupType: MiscFabricGroupType.selectionRectangle,
       };
 
       const objectDeleted = annotationDeleteProcessor.deleteObjects([selectionRectangle]);
 
       expect(objectDeleted).toBe(false);
-      expect(selectionRectangleService.cancelSelectionRectangle).toHaveBeenCalled();
+      expect(selectionRectangleService.cancelSelectionRectangle).toHaveBeenCalledWith("123");
     });
 
     describe('delete Linked View', () => {

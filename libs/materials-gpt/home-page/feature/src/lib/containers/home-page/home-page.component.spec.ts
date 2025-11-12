@@ -4,6 +4,7 @@ import { DomSanitizer } from '@angular/platform-browser';
 import { BehaviorSubject } from 'rxjs';
 import { HomePageComponent } from './home-page.component';
 import { MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { DocumentType } from '@hcworkspace/materials-gpt/shared/model';
 
 const listenToChatUiMock = jest.fn().mockReturnValue(jest.fn());
 jest.mock('@trimble-agentic-external-npm-local/agentic-platform-sdk-iframe-typescript', () => ({
@@ -74,13 +75,13 @@ describe('HomePageComponent', () => {
   });
 
   it('provideDocumentType should resolve with empty string if no token', async () => {
-    component['documentType'] = null;
+    component['documentType'] = DocumentType.AllData;
     const result = await component.provideContext();
     expect(result).toEqual({
       context: [
         {
           description: 'documentType',
-          value: null,
+          value: DocumentType.AllData,
         },
       ],
     });

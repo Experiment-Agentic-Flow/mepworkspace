@@ -11,5 +11,8 @@
   },
   "wbsSelection": {
     "sectionTitle": "Subdivisions"
+  },
+  "filter": {
+    "blank": "(Vide)"
   }
 }

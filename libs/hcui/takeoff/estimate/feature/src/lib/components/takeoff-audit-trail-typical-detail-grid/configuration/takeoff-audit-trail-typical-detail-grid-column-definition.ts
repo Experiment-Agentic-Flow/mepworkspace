@@ -1,13 +1,13 @@
-import { Injectable } from '@angular/core';
-import { createColumnOptions, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoService } from '@jsverse/transloco';
+import { inject, Injectable } from '@angular/core';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
-import { filter, Subject, takeUntil, takeWhile } from 'rxjs';
-import { WbsAuditTrailExtendedCellTemplateComponent } from '@hcworkspace/hcui/wbs/feature';
+import { WbsColumnFactory } from '@hcworkspace/hcui/wbs/feature';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
+import { createColumnOptions, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { Origin } from '@hcworkspace/takeoff/estimate/model';
+import { TranslocoService } from '@jsverse/transloco';
+import { Subject, takeUntil } from 'rxjs';
 import { QuantityColumnFactory } from '../../../services/quantity-column.factory';
 
 @Injectable()
@@ -18,33 +18,42 @@ export class TakeoffAuditTrailTypicalDetailGridColumnDefinition {
   drawings: Drawing[];
   physicalDrawings: PhysicalDrawing[];
 
+  private readonly wbsColumnFactory = inject(WbsColumnFactory);
+
   constructor(
     private translocoService: TranslocoService,
     private hcuiEstimatesApi: HcuiEstimatesApi,
     private drawingsApi: DrawingsApi,
     private quantityColumnFactory: QuantityColumnFactory
   ) {
-    this.hcuiEstimatesApi.estimateWbsTreeList$
-      .pipe(
-        filter((wbsTrees) => wbsTrees && wbsTrees.length > 0),
-        takeWhile(() => this.isAlive)
-      )
-      .subscribe((wbsTrees) => {
-        this.wbsColumns = wbsTrees.map((tree) => {
-          return createColumnOptions({
-            name: this.formatWbsField(tree.name),
-            dataField: this.formatWbsField(tree.name),
-            caption: this.translocoService.translate('workBreakdownStructure.treeNames.' + tree.name),
-            customCellTemplate: {
-              templateName: 'wbsAuditTrailExtendedCellTemplate',
-              component: WbsAuditTrailExtendedCellTemplateComponent,
-            },
-            allowEditing: false,
-            width: 100,
-            allowFiltering: true,
-          });
-        });
-      });
+
+    this.wbsColumns = this.wbsColumnFactory.createColumns({
+      allowFiltering: true,
+      allowEditing: true,
+    });
+
+    // Add setCellValue handler to each WBS column to manage wbs + wbsMetadata updates
+    this.wbsColumns.forEach((column) => {
+      var wbsDataField = column.dataField;
+      const wbsMetadataField = 'wbsMetadata';
+      column.setCellValue = (newData, wbsNodeWithMetadata, currentData) => {
+        // Update or remove metadata on the line depending on if a tag was selected or cleared
+        const selectedTag = wbsNodeWithMetadata.value;
+        const updatedMetadata = { ...(currentData[wbsMetadataField] || {}) };
+        if (selectedTag) {
+          updatedMetadata[wbsDataField] = {
+            forestId: wbsNodeWithMetadata.forestId,
+            nodeId: wbsNodeWithMetadata.nodeId,
+            treeId: wbsNodeWithMetadata.treeId,
+            categoryName: wbsNodeWithMetadata.categoryName,
+          };
+        } else {
+          delete updatedMetadata[wbsDataField];
+        }
+        newData[wbsDataField] = selectedTag; // set the tag value
+        newData[wbsMetadataField] = updatedMetadata; // set new metadata
+      };
+    });
 
     this.drawingsApi.allActiveDrawings$
       .pipe(takeUntil(this.unsubscribe$))
@@ -138,12 +147,5 @@ export class TakeoffAuditTrailTypicalDetailGridColumnDefinition {
       : drawing == null
         ? this.translocoService.translate('typicals.typicalItems.grid.noDrawing')
         : drawing.name;
-  }
-
-  //returns the WorkBreakdown field with first letter lowercase: workBreakdownx
-  formatWbsField(defaultTreeName: string) {
-    return defaultTreeName === 'Work Breakdown'
-      ? 'workBreakdown1'
-      : defaultTreeName.charAt(0).toLowerCase() + defaultTreeName.slice(1);
   }
 }

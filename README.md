@@ -4,29 +4,51 @@
 
 ## Table of Contents
 
-1. [Overview](#overview)
-   - [Repository Info](#repository-info)
-   - [Architecture Overview](#architecture-overview)
-   - [Technologies Used](#technologies-used)
-2. [Getting Started](#getting-started)
-   - [Prerequisites](#prerequisites)
-   - [Initial Setup](#initial-setup)
-   - [Available Commands](#available-commands)
-3. [Development](#development)
-   - [Structure](#structure)
-   - [Libraries](#libraries)
-   - [Workflow](#workflow)
-   - [New Project](#new-project)
-   - [Import Project](#import-project)
-4. [Config](#config)
-   - [npmrc Setup](#npmrc-setup)
-   - [DevExtreme Setup](#devextreme-setup)
-   - [Wijmo Setup](#wijmo-setup)
-   - [Environment Variables](#environment-variables)
-   - [GitHub Copilot Setup](#github-copilot-setup)
-5. [About Code Owners](#about-code-owners)
-6. [Troubleshooting Problems](#troubleshooting-problems-building-apps-in-the-monorepo)
-7. [Helpful Links](#helpful-links)
+- [MEP Workspace Monorepo](#mep-workspace-monorepo)
+  - [Table of Contents](#table-of-contents)
+  - [Overview](#overview)
+    - [Repository Info](#repository-info)
+    - [Architecture Overview](#architecture-overview)
+    - [Technologies Used](#technologies-used)
+  - [Config](#config)
+    - [npmrc Setup](#npmrc-setup)
+    - [DevExtreme Setup](#devextreme-setup)
+    - [Wijmo Setup](#wijmo-setup)
+    - [GitHub Copilot Setup](#github-copilot-setup)
+      - [Configuration Files](#configuration-files)
+      - [Special Instructions](#special-instructions)
+      - [Quick Commands](#quick-commands)
+      - [Customization](#customization)
+    - [Bitbucket MCP Setup](#bitbucket-mcp-setup)
+      - [Setup Instructions](#setup-instructions)
+      - [Available Review Commands](#available-review-commands)
+  - [Getting Started](#getting-started)
+    - [Prerequisites](#prerequisites)
+      - [Required Software](#required-software)
+      - [Recommended VS Code Extensions](#recommended-vs-code-extensions)
+    - [Initial Setup](#initial-setup)
+    - [Available Commands](#available-commands)
+  - [Development](#development)
+    - [Structure](#structure)
+    - [Libraries](#libraries)
+    - [Workflow](#workflow)
+    - [New Project](#new-project)
+    - [Import Project](#import-project)
+  - [About code owners](#about-code-owners)
+  - [Troubleshooting problems building apps in the Monorepo](#troubleshooting-problems-building-apps-in-the-monorepo)
+    - [Handling Javascript "heap out of memory" build failures](#handling-javascript-heap-out-of-memory-build-failures)
+  - [Environment variables](#environment-variables)
+  - [Monorepo Structure](#monorepo-structure)
+    - [Library Types](#library-types)
+    - [Dependency Management Rules](#dependency-management-rules)
+    - [NX Commands](#nx-commands)
+  - [Other Info](#other-info)
+  - [Helpful Links](#helpful-links)
+  - [Troubleshooting](#troubleshooting)
+    - [Common Issues](#common-issues)
+  - [Resources](#resources)
+    - [Documentation](#documentation)
+    - [Links](#links)
 
 ## Overview
 
@@ -237,6 +259,72 @@ Example `.copilotrc`:
 ```
 
 For more details, see the [GitHub Copilot documentation](https://docs.github.com/en/copilot).
+
+### Bitbucket MCP Setup
+
+The workspace supports AI-assisted PR reviews via GitHub Copilot using the Model Context Protocol (MCP) Bitbucket server.
+
+#### Setup Instructions
+
+The Bitbucket MCP server is pre-configured in `.vscode/mcp.json` and connects through a proxy server that handles authentication automatically. No additional configuration is required.
+
+**Configuration Example:**
+
+The Bitbucket MCP server should be configured in `.vscode/mcp.json` as follows:
+
+```json
+{
+  "servers": {
+    "bitbucket": {
+      "url": "https://dev-mcpbitbucket.mepdevelopment.net/mcp"
+    }
+  }
+}
+```
+
+To verify the setup works, in GitHub Copilot Chat try:
+
+```text
+/review pr <id>
+```
+
+If the MCP server is not responding, restart VS Code to ensure the configuration is loaded.
+
+#### Available Review Commands
+
+Once configured, you can use these commands in GitHub Copilot Chat:
+
+| Command | Purpose |
+|---------|---------|
+| `/review pr <id>` | Full PR review with risk assessment |
+| `/review` | Review current file or staged changes |
+| `/review performance` | Performance-focused review |
+| `/review security` | Security vulnerability scan |
+| `/review architecture` | Check Nx layering and dependencies |
+| `/review accessibility` | Accessibility compliance check |
+
+**Note:** When you use `/review pr <id>`, the system automatically includes the project (`MP`) and repository (`mepworkspace`) parameters when communicating with the Bitbucket MCP server.
+
+#### PR Fix Commands
+
+The `/fix pr` command helps PR authors automatically apply fixes based on reviewer comments already published on their pull request.
+
+| Command | Purpose |
+|---------|---------|
+| `/fix pr <id>` | Auto-fix reviewer comments already published on the PR |
+
+**Important Notes:**
+- **For PR Authors Only**: This command is intended for PR authors to fix their own PRs, not for reviewers to fix others' PRs
+- **Independent from `/review pr`**: This fixes human reviewer comments that are already on the PR, not AI-generated review output from `/review pr`
+- **Same Configuration**: Uses the same Bitbucket MCP server configuration (`MP`/`mepworkspace`) as review commands
+
+**Typical Workflow:**
+1. Create a pull request
+2. Human reviewers review and leave comments on the PR
+3. PR author runs `/fix pr <id>` to automatically apply fixes
+4. Author validates and commits the changes
+
+For more information about available commands and workflows, see `.github/copilot-instructions.md`.
 
 ## Getting Started
 

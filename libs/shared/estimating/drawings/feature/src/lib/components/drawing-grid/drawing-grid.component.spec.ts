@@ -191,6 +191,7 @@ describe('DrawingGridComponent', () => {
 
     sharedGraphicalTakeoffFeatures = MockService(SharedGraphicalTakeoffFeatures, {
       aiTakeoffReceptacles: signal(false),
+      aiTakeoffSchedules: signal(false),
     });
 
     toastService = MockService(ToastService);
@@ -381,27 +382,27 @@ describe('DrawingGridComponent', () => {
       expect(component.addDrawingsMode).toEqual(AddDrawingsMode.AddDrawings);
     });
 
-    it('should add run AI button if sharedGraphicalTakeoffFeatures.aiTakeoffReceptacles() is true', () => {
-      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoffReceptacles').mockImplementation(signal(true));
+    it.each([
+      { aiTakeoffReceptacles: true, aiTakeoffSchedules: true, shouldShow: true },
+      { aiTakeoffReceptacles: true, aiTakeoffSchedules: false, shouldShow: true },
+      { aiTakeoffReceptacles: false, aiTakeoffSchedules: true, shouldShow: true },
+      { aiTakeoffReceptacles: false, aiTakeoffSchedules: false, shouldShow: false },
+    ])('should handle Run AI button visibility for aiTakeoffReceptacles=$aiTakeoffReceptacles, aiTakeoffSchedules=$aiTakeoffSchedules', ({ aiTakeoffReceptacles, aiTakeoffSchedules, shouldShow }) => {
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoffReceptacles').mockImplementation(signal(aiTakeoffReceptacles));
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoffSchedules').mockImplementation(signal(aiTakeoffSchedules));
       createComponent();
       fixture.detectChanges();
-
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      expect(mepGrid.gridOptions.toolbarOptions.items).toEqual(
-        expect.arrayContaining([expect.objectContaining({ id: 'runAIForDrawingsMenuButton' })]) &&
-          expect.arrayContaining([expect.objectContaining({ text: 'drawingsFeature.runAIOnDrawings.runAI' })])
-      );
-    });
-
-    it('should not add run AI button if sharedGraphicalTakeoffFeatures.aiTakeoffReceptacles() is false', () => {
-      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoffReceptacles').mockImplementation(signal(false));
-      createComponent();
-      fixture.detectChanges();
-
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      expect(mepGrid.gridOptions.toolbarOptions.items).not.toEqual(
-        expect.arrayContaining([expect.objectContaining({ id: 'runAIForDrawingsMenuButton' })])
-      );
+      if (shouldShow) {
+        expect(mepGrid.gridOptions.toolbarOptions.items).toEqual(
+          expect.arrayContaining([expect.objectContaining({ id: 'runAIForDrawingsMenuButton' })]) &&
+            expect.arrayContaining([expect.objectContaining({ text: 'drawingsFeature.runAIOnDrawings.runAI' })])
+        );
+      } else {
+        expect(mepGrid.gridOptions.toolbarOptions.items).not.toEqual(
+          expect.arrayContaining([expect.objectContaining({ id: 'runAIForDrawingsMenuButton' })])
+        );
+      }
     });
 
     it('gridOptions.selection.menuItemClick() method should call its handler', () => {
