@@ -28,7 +28,8 @@ export const changeDevice = createAction('[Protective Device Change Device]',
 export const addDevice = createAction('[Protective Device Add Device]',
     props<{ projectId: string, ownerId: string, locationId: string, deviceType: CircuitProtectionDeviceType }>());
 
-export const removeDevice = createAction('[Protective Device Remove Device]', props<{ deviceType: CircuitProtectionDeviceType }>());
+export const removeDevice = createAction('[Protective Device Remove Device]',
+     props<{ projectId: string, ownerId: string, locationId: string, deviceType: CircuitProtectionDeviceType }>());
 
 export const getCurrentlySelectedDevice = createAction('[Protective Device Get Currently Selected Device]', props<{ getDeviceRequest: GetDeviceRequest }>());
 export const getCurrentlySelectedDeviceSuccess = createAction('[Protective Device Get Currently Selected Device] Success', props<{ getDeviceResponse: DeviceData }>());
