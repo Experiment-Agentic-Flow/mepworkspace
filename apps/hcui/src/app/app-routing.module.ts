@@ -3,6 +3,7 @@ import { RouterModule, Routes } from '@angular/router';
 import { estimateCloseoutRoutes } from '@hcworkspace/hcui/closeout/feature';
 import {
   AllEstimatesComponent,
+  AllEstimatesBreadcrumbResolver,
   CreateEstimateResolverService,
   EstimatesComponent,
   UserResolverService,
@@ -691,9 +692,14 @@ const appRoutes: Routes = [
     component: AllEstimatesComponent,
     canActivate: [canActivateWithValidAuthentication, canActivateWithValidSelectedCustomerRegionAndAcceptedTerms],
     canDeactivate: [canDeactivate],
-    resolve: { ProjectsResolverService, AllEstimatesResolverService, user: UserResolverService },
+    resolve: { ProjectsResolverService, AllEstimatesResolverService, user: UserResolverService, breadcrumbData: AllEstimatesBreadcrumbResolver },
     data: {
-      breadcrumb: { skip: true },
+      breadcrumb: {
+        label: (breadcrumb, activatedRouteSnapshot) => {
+          return activatedRouteSnapshot.data.breadcrumbData;
+        },
+        showBreadcrumb: true,
+      },
       menuType: menuType.home,
       menuItemIds: ['menuAllEstimates'],
     },
