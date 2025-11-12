@@ -227,6 +227,50 @@ describe('SelectionRectangleService', () => {
     });
   });
 
+  describe('lockSelectionRectangle', () => {
+    it('should lock the selection rectangle specified', () => {
+      // Arrange
+      const mockRectangle: FabricSelectionRectangle = {
+        id: '123',
+        type: 'rect',
+        set: jest.fn(),
+        canvas: {
+          requestRenderAll: jest.fn()
+        }
+      } as unknown as FabricSelectionRectangle;
+
+      const mockRectangleList = [mockRectangle, { id: '456' } as FabricSelectionRectangle];
+      service['selectionRectangleAnnotations'] = mockRectangleList;
+
+      // Act
+      service.lockSelectionRectangle("123");
+
+      // Assert
+      expect(mockRectangle.set).toHaveBeenCalledWith({
+        selectable: false,
+        evented: false,
+        hasControls: false,
+        lockMovementX: true,
+        lockMovementY: true,
+        lockScalingX: true,
+        lockScalingY: true,
+        lockRotation: true,
+      });
+    });
+
+    it('should not attempt to lock the selection rectangle if it is not in the list', () => {
+       const mockRectangleList = [{ id: '456' } as FabricSelectionRectangle];
+      // Arrange
+      service['selectionRectangleAnnotations'] = mockRectangleList;
+
+      // Act
+      service.lockSelectionRectangle("123");
+
+      // Assert
+       expect(mockSharedGraphicalTakeoffFacade.saveSelectionRectangle).not.toHaveBeenCalled();
+    });
+  });
+
   describe('getSelectionAsImageUrl', () => {
     beforeEach(() => {
       const backgroundImage = {

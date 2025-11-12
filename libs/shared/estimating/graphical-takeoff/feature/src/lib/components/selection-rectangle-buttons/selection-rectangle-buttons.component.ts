@@ -49,6 +49,7 @@ export class SelectionRectangleButtonsComponent {
         );
          
         this.isDesignationCreated = true;
+        this.selectionRectangleService.lockSelectionRectangle(this.buttonItem().selectionRectangle.id);
       }
     });
 
