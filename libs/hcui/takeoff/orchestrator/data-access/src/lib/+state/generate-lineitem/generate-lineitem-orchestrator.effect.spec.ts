@@ -478,6 +478,8 @@ describe('GenerateLineItemOrchestratorEffects', () => {
               workBreakdown2: undefined,
               workBreakdown3: undefined,
               workBreakdown4: undefined,
+              workBreakdown5: undefined,
+              workBreakdown6: undefined,
             },
             <any>{
               isAutomaticFitting: fittingSolution2.isAutomaticFitting,
@@ -493,6 +495,8 @@ describe('GenerateLineItemOrchestratorEffects', () => {
               workBreakdown2: undefined,
               workBreakdown3: undefined,
               workBreakdown4: undefined,
+              workBreakdown5: undefined,
+              workBreakdown6: undefined,
             },
           ],
           annotationGroups: [
