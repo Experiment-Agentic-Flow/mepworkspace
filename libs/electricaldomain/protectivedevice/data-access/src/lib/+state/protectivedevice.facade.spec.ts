@@ -128,13 +128,16 @@ describe('ProtectivedeviceFacade', () => {
     });
 
     it('should removeDevice', () => {
+      const projectId = 'projectId';
+      const ownerId = 'ownerId';
+      const locationId = 'locationId';
       const deviceType = CircuitProtectionDeviceType.Ocpd;
 
       const dispatchSpy = jest.spyOn(store, 'dispatch');
 
-      facade.removeDevice(deviceType);
+      facade.removeDevice(projectId, ownerId, locationId, deviceType);
 
-      expect(dispatchSpy).toHaveBeenCalledWith(ProtectivedeviceActions.removeDevice({ deviceType }));
+      expect(dispatchSpy).toHaveBeenCalledWith(ProtectivedeviceActions.removeDevice({ projectId, ownerId, locationId, deviceType }));
       expect(navigationService.action).toBe(NavigationServiceAction.Remove);
     });
 

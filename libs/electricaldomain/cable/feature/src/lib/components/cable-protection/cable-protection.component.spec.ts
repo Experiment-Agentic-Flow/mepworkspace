@@ -181,11 +181,17 @@ describe('CableProtectionComponent', () => {
   });
 
   it('should onRemoveDevice', () => {
+     const projectId = 'projectId';
+    const ownerId = 'ownerId';
+    const locationId = 'locationId';
     const deviceType = CircuitProtectionDeviceType.AddOnRcd;
+    component.projectId = projectId;
+    component.ownerId = ownerId;
+    component.locationId = locationId;
 
     component.onRemoveDevice(deviceType);
 
-    expect(protectivedeviceFacadeStub.removeDevice).toHaveBeenCalledWith(deviceType);
+    expect(protectivedeviceFacadeStub.removeDevice).toHaveBeenCalledWith(projectId, ownerId, locationId, deviceType);
   });
 
   it('should saveCableProtection', () => {

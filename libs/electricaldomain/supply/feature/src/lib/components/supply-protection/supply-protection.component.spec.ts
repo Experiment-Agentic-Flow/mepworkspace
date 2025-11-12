@@ -100,10 +100,17 @@ describe('SupplyProtectionComponent', () => {
 
   it('should onRemoveDevice', () => {
     const removeDevice = jest.spyOn(protectivedeviceFacadeStub, 'removeDevice');
+    const projectId = 'projectId';
+    const supplyId = 'supplyId';
+    const locationId = 'locationId';
     const deviceType = CircuitProtectionDeviceType.AddOnRcd;
 
+    component.projectId = projectId;
+    component.supplyId = supplyId;
+    component.locationId = locationId;
+
     component.onRemoveDevice(deviceType);
-    expect(removeDevice).toHaveBeenCalledWith(deviceType);
+    expect(removeDevice).toHaveBeenCalledWith(projectId, supplyId, locationId, deviceType);
   });
 
   it('should saveSupplyProtection', () => {
