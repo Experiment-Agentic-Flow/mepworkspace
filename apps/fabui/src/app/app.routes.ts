@@ -188,4 +188,20 @@ export const appRoutes: Route[] = [
       menuType: menuType.home,
     },
   },
+  {
+    path: 'projects',
+    loadComponent: () =>
+      import('@hcworkspace/fabui/learning/feature').then((m) => m.ProjectsPageComponent),
+    canActivate: [canActivateWithValidAuthentication],
+    data: {
+      topBarElements: {
+        isToggleAndTitleHidden: false,
+        isApplicationIconInteractive: true,
+        isGainsightHidden: true,
+        isUserSettingsHidden: false,
+      },
+      isSidebarShown: true,
+      menuType: menuType.home,
+    },
+  },
 ];

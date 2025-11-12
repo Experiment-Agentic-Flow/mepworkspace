@@ -1,0 +1,64 @@
+<div class="projects-page-container">
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="header-content">
+      <div>
+        <h1>Projects</h1>
+        <p class="subtitle">Manage and track your fabrication projects</p>
+      </div>
+      <div class="header-actions">
+        <modus-wc-button 
+          color="primary" 
+          size="md"
+          (buttonClick)="onCreateProject()">
+          Create Project
+        </modus-wc-button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Projects Grid -->
+  <div class="projects-grid">
+    @for (project of projects(); track project.id) {
+      <modus-wc-card 
+        [showCardBorder]="true"
+        [showShadowOnHover]="true">
+        <div class="project-card">
+          <div class="project-header">
+            <h3 class="project-name">{{ project.name }}</h3>
+            <modus-wc-badge 
+              [color]="getStatusColor(project.status)"
+              size="medium">
+              {{ project.status }}
+            </modus-wc-badge>
+          </div>
+          
+          <div class="project-details">
+            <div class="detail-row">
+              <span class="detail-label">Location:</span>
+              <span class="detail-value">{{ project.location }}</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Start Date:</span>
+              <span class="detail-value">{{ project.startDate | date:'MMM d, yyyy' }}</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">End Date:</span>
+              <span class="detail-value">{{ project.endDate | date:'MMM d, yyyy' }}</span>
+            </div>
+          </div>
+
+          <div class="project-actions">
+            <modus-wc-button 
+              color="tertiary" 
+              size="sm"
+              fill="outline">
+              View Details
+            </modus-wc-button>
+          </div>
+        </div>
+      </modus-wc-card>
+    }
+  </div>
+</div>
+
