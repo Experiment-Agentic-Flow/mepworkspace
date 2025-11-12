@@ -24,7 +24,7 @@ describe('FavoriteListsBreadcrumbResolver', () => {
       expect(breadcrumbs.length).toBe(1);
       const crumb = breadcrumbs[0];
       expect(crumb.path).toBe('/mycontent/favorite-lists');
-      expect(crumb.name).toBe('favoriteListsFeature:breadcrumbFavouritesLists');
+      expect(crumb.name).toBe('favoriteListsFeature:breadcrumbFavoritesLists');
       done();
     });
   });
