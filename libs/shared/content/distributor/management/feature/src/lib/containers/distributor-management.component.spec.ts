@@ -61,15 +61,25 @@ describe('DistributorManagementComponent', () => {
   });
 
   describe('Breadcrumbs', () => {
-    it('should not show breadcrumb if on the My Distributors page', async () => {
+    it('should show single base breadcrumb on the My Distributors page', async () => {
+      const translocoService = TestBed.inject(TranslocoService);
       const fixture = TestBed.createComponent(DistributorManagementComponent);
       fixture.detectChanges();
 
       await fixture.ngZone.run(() => router.navigate(['mydistributors']));
       fixture.detectChanges();
 
-      const breadcrumbComponent = fixture.debugElement.query(By.directive(MepBreadcrumbComponent));
-      expect(breadcrumbComponent).toBeNull();
+      const breadcrumbComponent = fixture.debugElement
+        .query(By.directive(MepBreadcrumbComponent))
+        .injector.get(MepBreadcrumbComponent);
+      expect(breadcrumbComponent.breadcrumbList).toEqual([
+        {
+          name: translocoService.translateObject('distributorManagement.myDistributors', {
+            value: 'My Distributors',
+          }),
+          path: '/mydistributors',
+        },
+      ]);
     });
 
     it('should show breadcrumb if on the Add Distributor page', async () => {
@@ -131,7 +141,7 @@ describe('DistributorManagementComponent', () => {
       ]);
     });
 
-    it('should stop the steam if the component is destroyed', async () => {
+    it('should stop the stream if the component is destroyed (no further updates)', async () => {
       const fixture = TestBed.createComponent(DistributorManagementComponent);
       fixture.detectChanges();
 
@@ -140,8 +150,8 @@ describe('DistributorManagementComponent', () => {
       await fixture.ngZone.run(() => router.navigate(['mydistributors']));
       fixture.destroy();
       await fixture.ngZone.run(() => router.navigate(['mydistributors/add']));
-
-      expect(breadcrumbList.length).toEqual(0);
+      // After destroy the subscription should not update; initial root breadcrumbs length is 1
+      expect(breadcrumbList.length).toEqual(1);
     });
   });
 });

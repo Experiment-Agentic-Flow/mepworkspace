@@ -33,28 +33,32 @@ export class DistributorManagementComponent implements OnInit, OnDestroy {
   }
 
   private setupBreadCrumb(url: string): Breadcrumb[] {
-    if (url === '/mydistributors/add' || url === '/mydistributors/recommendSupplier') {
-      const breadcrumb: Breadcrumb[] = [
-        {
-          name: this.translocoService.translateObject('distributorManagement.myDistributors'),
-          path: '/mydistributors',
-        },
-        {
-          name: this.translocoService.translateObject('distributorManagement.addDistributor'),
-          path: '/mydistributors/add',
-        },
-      ];
+    // Always show the base breadcrumb for the root path
+    const base: Breadcrumb[] = [
+      {
+        name: this.translocoService.translateObject('distributorManagement.myDistributors'),
+        path: '/mydistributors',
+      },
+    ];
 
+    if (url === '/mydistributors') {
+      return base;
+    }
+
+    if (url === '/mydistributors/add' || url === '/mydistributors/recommendSupplier') {
+      base.push({
+        name: this.translocoService.translateObject('distributorManagement.addDistributor'),
+        path: '/mydistributors/add',
+      });
       if (url === '/mydistributors/recommendSupplier') {
-        breadcrumb.push({
+        base.push({
           name: this.translocoService.translateObject('distributorManagement.addDistributors.recommendSupplier'),
         });
       }
-
-      return breadcrumb;
+      return base;
     }
 
-    return [];
+    return base; // fallback: show base only for unexpected nested paths
   }
 
   ngOnDestroy() {
