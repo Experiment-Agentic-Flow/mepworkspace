@@ -1,0 +1,128 @@
+// Note: Library components use CSS custom properties and direct color values
+// The Trimble theme is imported globally at the app level
+
+.projects-page-container {
+  background-color: #f9fafb;
+  padding: 1.5rem 2rem 3rem 2rem;
+  min-height: 100vh;
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.page-header {
+  margin-bottom: 1.5rem;
+  
+  .header-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+    
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: var(--modus-primary, #252a2e);
+      margin: 0 0 0.25rem 0;
+    }
+    
+    .subtitle {
+      font-size: 0.875rem;
+      color: var(--modus-gray-7, #6a6e79);
+      margin: 0;
+    }
+    
+    .header-actions {
+      display: flex;
+      gap: 0.5rem;
+      flex-shrink: 0;
+    }
+  }
+}
+
+.projects-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+  gap: 1.5rem;
+  
+  modus-wc-card {
+    height: 100%;
+  }
+}
+
+.project-card {
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  height: 100%;
+}
+
+.project-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  
+  .project-name {
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--modus-primary, #252a2e);
+    margin: 0;
+    flex: 1;
+  }
+}
+
+.project-details {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  flex: 1;
+  
+  .detail-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    
+    .detail-label {
+      font-size: 0.875rem;
+      color: var(--modus-gray-7, #6a6e79);
+    }
+    
+    .detail-value {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--modus-primary, #252a2e);
+    }
+  }
+}
+
+.project-actions {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--modus-gray-3, #e0e1e9);
+}
+
+@media (max-width: 768px) {
+  .projects-page-container {
+    padding: 1rem;
+    padding-bottom: 3rem;
+  }
+  
+  .page-header .header-content {
+    flex-direction: column;
+    
+    .header-actions {
+      width: 100%;
+      
+      modus-wc-button {
+        width: 100%;
+      }
+    }
+  }
+  
+  .projects-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
