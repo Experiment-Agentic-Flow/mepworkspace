@@ -1,9 +1,8 @@
 import { Component, OnInit, ViewChild, OnDestroy, ElementRef } from '@angular/core';
-import { CosttypesFacade } from '@hcworkspace/ecui/shared/cost-types/data-access';
-import { CostType as CostTypeVM, CosttypeService } from '@hcworkspace/ecui/shared/cost-types/data-access';
+import { CosttypesFacade, CosttypeService } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { Subject, Subscription } from 'rxjs';
 import { takeUntil, filter } from 'rxjs/operators';
-import { CostTypeDto } from '@hcworkspace/ecui/shared/cost-types/data-access';
+import { CostType as CostTypeVM, CostTypeDto } from '@hcworkspace/ecui/shared/cost-types/model';
 import { TranslocoService } from '@jsverse/transloco';
 import { CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
 import {
@@ -18,13 +17,13 @@ import {
   EmptyStateData,
   DropdownItem,
 } from '@hcworkspace/ecui/ui-common';
-import { ClickOnEnterDirective, FieldUtils, JsonPatch } from '@hcworkspace/ecui/utils-common';
+import { FieldUtils, JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
-import { EditingCostTypeRow } from '../../editing-cost-type-row';
-import { CostCategory } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { CostTypeTemplates } from '@hcworkspace/ecui/shared/cost-types/model';
+import { EditingCostTypeRow } from '@hcworkspace/ecui/shared/cost-types/feature';
+import { CostCategory } from '@hcworkspace/ecui/shared/cost-types/model';
 import { TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
 import { cloneDeep } from 'lodash';
-import { CostTypeTemplates } from '../../cost-type-templates';
 
 class CostTypeQueueElement {
   row: EditingCostTypeRow;
