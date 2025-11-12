@@ -113,7 +113,7 @@ describe('ProtectivedeviceSingleBaseComponent', () => {
 
     it('should remove a device when onRemoveDevice is called', () => {
         component.onRemoveDevice(CircuitProtectionDeviceType.Ocpd);
-        expect(protectivedeviceFacade.removeDevice).toHaveBeenCalledWith(CircuitProtectionDeviceType.Ocpd);
+        expect(protectivedeviceFacade.removeDevice).toHaveBeenCalledWith('project1', 'owner1', 'location1',CircuitProtectionDeviceType.Ocpd);
     });
 
     it('should save cable protection when saveCableProtection is called', () => {

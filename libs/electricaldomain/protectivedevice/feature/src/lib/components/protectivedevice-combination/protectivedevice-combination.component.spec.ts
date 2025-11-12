@@ -104,10 +104,17 @@ describe('ProtectivedeviceCombinationComponent', () => {
 
   it('should onRemoveDevice', () => {
     const removeDevice = jest.spyOn(protectivedeviceFacadeStub, 'removeDevice');
+    const projectId = 'projectId';
+    const ownerId = 'ownerId';
+    const locationId = 'locationId';
     const deviceType = CircuitProtectionDeviceType.AddOnRcd;
 
+    component.projectId = projectId;
+    component.ownerId = ownerId;
+    component.locationId = locationId;
+
     component.onRemoveDevice(deviceType);
-    expect(removeDevice).toHaveBeenCalledWith(deviceType);
+    expect(removeDevice).toHaveBeenCalledWith(projectId, ownerId, locationId, deviceType);
   });
 
   it('should dispatch applyCombinationChanges with correct parameters', () => {
