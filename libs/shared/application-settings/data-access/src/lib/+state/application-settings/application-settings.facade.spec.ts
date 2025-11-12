@@ -16,7 +16,7 @@ describe('ApplicationSettingsFacade', () => {
     applicationSettings: <ApplicationSettings>{ region: null },
     isApplicationSettingsPending: false,
     error: null,
-    companyDetails: <CompanyDetails>{},
+    companyDetails: <CompanyDetails>{},    
   };
 
   const settings: ApplicationSettings = <any>{
@@ -295,4 +295,24 @@ describe('ApplicationSettingsFacade', () => {
       ApplicationSettingsActions.loadCompanyDetails({ customerId: 'customerId123' })
     );
   });
+
+  it('companyDetailsError should return company details error from the store', () => {
+    const mockError = { message: 'Failed to save company details', code: 400 };
+
+    const store: MockStore<ApplicationSettingsPartialState> = TestBed.inject(
+      Store
+    ) as MockStore<ApplicationSettingsPartialState>;
+
+    jest.spyOn(store, 'selectSignal').mockImplementation((selector) => {
+      if (selector === applicationSettingsQuery.getCompanyDetailsError) {
+        return signal(mockError);
+      }
+      return signal(null);
+    });
+
+    const facade = TestBed.inject(ApplicationSettingsFacade);
+
+    expect(facade.companyDetailsError()).toEqual(mockError);
+  });
+  
 });
