@@ -2,7 +2,7 @@ import { Subject, Subscription } from 'rxjs';
 import { Estimate } from './Estimate';
 import { EstimateItem, EstimateItemGroupRow, EstimateItemParentFooter, EstimateItemParentHeader } from './EstimateItem';
 import { EstimatingEntity } from './TwineRec';
-import { ConversionUnitKey, CostItem } from './CostItem';
+import { CostItem } from './CostItem';
 import { TotalsPageEngine } from './TotalsPageEngine';
 import {
   EstimateComponent,
@@ -39,6 +39,7 @@ import { EstimateInfoComponent } from '../components/estimate/estimate-info/esti
 import { Pass } from '../data/pass';
 import { PassesChange, TakeoffCalculatorService, TakeoffCalculatorMessageKey } from "@hcworkspace/ecui/shared/takeoff-calculator/feature";
 import { EstimateViewModel } from '@hcworkspace/shared/estimating/estimates/model';
+import { ConversionUnitKey } from '@hcworkspace/ecui/shared/cost-types/model';
 
 
 export class EstimateViewRecManager implements UndoableViewRecManager {

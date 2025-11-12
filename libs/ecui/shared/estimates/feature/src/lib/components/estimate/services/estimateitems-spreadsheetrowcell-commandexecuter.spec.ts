@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { CostCategory, Item } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { Item } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { ItemRow } from '@hcworkspace/ecui/shared/cost-library/feature';
 import { UnitDto, UnitTypeDto } from '@hcworkspace/ecui/shared/units/data-access';
 import { Formula } from '@hcworkspace/ecui/shared/formulas/model';
@@ -21,6 +21,7 @@ import { WbsItemFlags } from '../../../data/WbsItemFlags';
 import { EstimateItemsSpreadsheetRowCellCommandExecuter } from './estimateitems-spreadsheetrowcell-commandexecuter';
 import { EstimateChangeNotifier, EstimateDataAccess } from '../../../services/EstimateDataAccess';
 import { ModalAdapterIds } from '../modal-adapter-ids';
+import { CostCategory } from '@hcworkspace/ecui/shared/cost-types/model';
 
 describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
 
