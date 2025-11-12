@@ -42,8 +42,6 @@
   "workBreakdown2": "System",
   "workBreakdown3": "Phase",
   "workBreakdown4": "Area",
-  "workBreakdown5": "WBS 1",
-  "workBreakdown6": "WBS 2",
   "menu": {
     "drawings": "Zeichnungen",
     "systems": "Systeme",
@@ -679,8 +677,6 @@
     "workBreakdown2": "System",
     "workBreakdown3": "Phase",
     "workBreakdown4": "Bereich",
-    "workBreakdown5": "WBS 1",
-    "workBreakdown6": "WBS 2",
     "select": "Wählen",
     "removeSystemBreakdown": "Systemgruppe löschen?",
     "removeDrawingBreakdown": "Zeichnungsgruppe löschen?",
