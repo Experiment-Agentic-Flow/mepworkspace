@@ -479,4 +479,28 @@ describe('ModelsFacade', () => {
       expect(action).toEqual(ModelsAction.handleModelConversionFailure({ jobModelId }));
     });
   });
+
+  describe('modelDeleted$', () => {
+  it('should fetch the modelDeleted status from state when true', () => {
+    const expectedDeletedStatus = true;
+    const storeMock = TestBed.inject(MockStore);
+    storeMock.overrideSelector(ModelsSelector.ModelsQuery.getIsModelDeleted, expectedDeletedStatus);
+    const subject = TestBed.inject(ModelsFacade);
+    let actualDeletedStatus;
+    subject.modelDeleted$.subscribe((status) => (actualDeletedStatus = status));
+
+    expect(actualDeletedStatus).toEqual(expectedDeletedStatus);
+  });
+
+  it('should fetch the modelDeleted status from state when false', () => {
+    const expectedDeletedStatus = false;
+    const storeMock = TestBed.inject(MockStore);
+    storeMock.overrideSelector(ModelsSelector.ModelsQuery.getIsModelDeleted, expectedDeletedStatus);
+    const subject = TestBed.inject(ModelsFacade);
+    let actualDeletedStatus;
+    subject.modelDeleted$.subscribe((status) => (actualDeletedStatus = status));
+
+    expect(actualDeletedStatus).toEqual(expectedDeletedStatus);
+  });
+});
 });

@@ -89,10 +89,11 @@ describe('ModelGridComponent', () => {
           isModelConverted: false,
         } as Model3D,
       ]),
+      modelDeleted$: of(undefined),
       modelsLoaded$: of(true),
       modelsLoadError$: of(false),
       selectedConnectFileId$: of(''),
-      model3DTakeoffItemsAdded$: of(true),
+      model3DTakeoffItemsAdded$: of(undefined),
       model3DTakeoffItemsAdding$: of(true),
     });
     spyOnAllFunctions(modelsFacade);
@@ -217,6 +218,26 @@ describe('ModelGridComponent', () => {
       expect(component.models).not.toBe(testModels); // Different reference
       expect(component.models[0]).not.toBe(testModels[0]); // Different object reference
       expect(component.models).toEqual(testModels); // Same content
+    });
+  });
+
+  describe('modelDeleted$ subscription', () => {
+    it('should show success toast when model is deleted successfully', () => {
+      modelsFacade.modelDeleted$ = of(true);
+
+      createComponent();
+
+      expect(toastService.success).toHaveBeenCalledWith('modelsFeature.newModelList.deleteModel.deleteSuccessful');
+      expect(toastService.error).not.toHaveBeenCalled();
+    });
+
+    it('should show error toast when model deletion fails', () => {
+      modelsFacade.modelDeleted$ = of(false);
+
+      createComponent();
+
+      expect(toastService.error).toHaveBeenCalledWith('modelsFeature.newModelList.deleteModel.deleteFailed');
+      expect(toastService.success).not.toHaveBeenCalled();
     });
   });
 
