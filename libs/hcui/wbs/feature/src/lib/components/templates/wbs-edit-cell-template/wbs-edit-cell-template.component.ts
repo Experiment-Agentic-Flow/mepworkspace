@@ -23,7 +23,6 @@ export class WbsEditCellTemplateComponent {
   private wbsCategoryLookup = new Map<string, { id: string; name: string }>();
   private estimatesApi = inject(HcuiEstimatesApi);
 
-  // Use signal for reactive column width tracking that works with OnPush change detection
   columnWidths = signal<Record<string, number>>({});
 
   getCategoryInfo(cell) {
@@ -47,12 +46,10 @@ export class WbsEditCellTemplateComponent {
 
   onColumnWidthDetected(width: number, cell) {
     const columnKey = cell.column.dataField;
-    //only continue if width for the current column is different from what the record contains
     if (this.columnWidths()[columnKey] === width) {
       return;
     }
 
-    // Update signal with new width - this triggers change detection properly
     this.columnWidths.update((widths) => ({
       ...widths,
       [columnKey]: width,

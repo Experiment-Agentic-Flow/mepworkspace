@@ -97,7 +97,6 @@ export class WbsTagSelectComponent {
     return this.wbsTags().filter((tag) => tag.nodeName.toLowerCase().includes(searchTerm));
   });
 
-  // Computed style to set CSS variables immediately when column width is available
   readonly dropdownCSSVariables = computed(() => {
     if (this.isSimpleMode() && this.columnWidth() != null) {
       const width = `${this.columnWidth()}px`;
