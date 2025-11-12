@@ -30,7 +30,7 @@
   background-color: $col_blue_pale;
   border: 1px solid $col_trimble_blue;
   border-left-width: 10px;
-  border-radius:  $spacing-01;
+  border-radius: 4px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -88,7 +88,7 @@
     font-weight: $font-weight-semi-bold;
     background-color: $col_blue_pale;
     border: 1px solid $col_trimble_brand_neutral_gray;
-    border-radius: $spacing-01;
+    border-radius: 4px;
     font-size: $font-size-14;
     cursor: pointer;
 
