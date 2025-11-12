@@ -24,7 +24,7 @@ import { Estimate } from '../../data/Estimate';
 import { EstimateDataSource } from '../../data/EstimateDataSource';
 import { EstimateItem } from '../../data/EstimateItem';
 import { Item, CostLibraryItemService } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { CostTypeTemplates } from '@hcworkspace/ecui/shared/cost-types/feature';
+import { CostTypeTemplates } from '@hcworkspace/ecui/shared/cost-types/model';
 import { CostType, WbsHierarchy } from '@hcworkspace/ecui/shared/estimates/feature';
 import { CostItem } from '../../data/CostItem'; //estimate view model
 import { Cost } from '@hcworkspace/ecui/shared/cost-library/data-access'; //cost library viewmodel
