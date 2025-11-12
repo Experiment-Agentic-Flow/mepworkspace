@@ -2,6 +2,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { TakeoffOrchestratorEvents } from '@hcworkspace/hcui/takeoff/orchestrator/api';
 import { TAKEOFF_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/hcui/takeoff/orchestrator/tokens';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Store } from '@ngrx/store';
@@ -152,6 +153,43 @@ describe('TakeoffOrchestratorApiService', () => {
       takeoffOrchestratorApi.unlinkLineItemAnnotation(unlinkItem);
 
       expect(takeoffOrchestratorFacade.unlinkLineItemAnnotation).toHaveBeenCalledWith(unlinkItem);
+    });
+  });
+
+  describe('setTakeoffAnnotationGroups', () => {
+    it('should call setTakeoffAnnotationGroups() from the facade', () => {
+      const takeoffOrchestratorApi = TestBed.inject(TakeoffOrchestratorApiService);
+      const annotationGroups = [
+        {
+          id: 'group-1',
+          annotations: [],
+          drawingId: 'drawing-1',
+          estimateLineItemId: 'item-1',
+          estimateId: 'est-1',
+          order: 1,
+        },
+        {
+          id: 'group-2',
+          annotations: [],
+          drawingId: 'drawing-2',
+          estimateLineItemId: 'item-2',
+          estimateId: 'est-1',
+          order: 2,
+        },
+      ] as AnnotationGroup[];
+
+      takeoffOrchestratorApi.setTakeoffAnnotationGroups(annotationGroups);
+
+      expect(takeoffOrchestratorFacade.setTakeoffAnnotationGroups).toHaveBeenCalledWith(annotationGroups);
+    });
+
+    it('should call setTakeoffAnnotationGroups() with empty array', () => {
+      const takeoffOrchestratorApi = TestBed.inject(TakeoffOrchestratorApiService);
+      const annotationGroups = [];
+
+      takeoffOrchestratorApi.setTakeoffAnnotationGroups(annotationGroups);
+
+      expect(takeoffOrchestratorFacade.setTakeoffAnnotationGroups).toHaveBeenCalledWith(annotationGroups);
     });
   });
 

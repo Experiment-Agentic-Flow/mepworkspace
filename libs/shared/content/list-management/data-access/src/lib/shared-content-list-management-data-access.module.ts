@@ -7,6 +7,8 @@ import { ContentListItemEffects } from './+state/list-item/content-list-item.eff
 import { ContentListEffects } from './+state/list/content-list.effects';
 import { ConsumeContentListManagementCommandsEffects } from './+state/consumers/consume-content-list-management-commands.effects';
 import { PublishContentListManagementEventsEffects } from './+state/producers/publish-content-list-management-events.effects';
+import { ContentListManagementApi } from '@hcworkspace/shared/content/list-management/api';
+import { ContentListManagementApiService } from './api-services/content-list-management-api.service';
 
 @NgModule({
   imports: [
@@ -24,6 +26,9 @@ import { PublishContentListManagementEventsEffects } from './+state/producers/pu
       ConsumeContentListManagementCommandsEffects,
       PublishContentListManagementEventsEffects
     ]),
+  ],
+  providers: [
+    { provide: ContentListManagementApi, useExisting: ContentListManagementApiService },
   ],
 })
 export class SharedContentListManagementDataAccessModule {}

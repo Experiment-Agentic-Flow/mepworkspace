@@ -5,7 +5,11 @@ import { of, ReplaySubject } from 'rxjs';
 import * as QuantityTakeoffManagerAction from './quantity-takeoff-manager.actions';
 import { QuantityTakeoffManagerFacade } from './quantity-takeoff-manager.facade';
 import * as QuantityTakeoffManagerSelector from './quantity-takeoff-manager.selectors';
-import { QuantityTakeoffItem, QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
+import {
+  OriginType,
+  QuantityTakeoffItem,
+  QuantityTakeoffItemType,
+} from '@hcworkspace/livecount/quantity-takeoff/model';
 import { Model3D } from '@hcworkspace/livecount/models/model';
 import { QuantityTakeoffService } from '../../services/quantity-takeoff.service';
 import { ChangeSetUpdateRequest } from '../../models/change-set-details';
@@ -297,6 +301,18 @@ describe('QuantityTakeoffManagerFacade', () => {
     });
   });
 
+  describe('requestAddElement', () => {
+    it('should dispatch requestAddElement action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
+
+      const subject = TestBed.inject(QuantityTakeoffManagerFacade);
+      subject.requestAddElement();
+
+      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.requestAddElement());
+    });
+  });
+
   describe('publishTakeoffData', () => {
     it('should dispatch publishTakeoffData action with takeoffDataPublishRequest', () => {
       const storeMock = TestBed.inject(MockStore);
@@ -429,6 +445,20 @@ describe('QuantityTakeoffManagerFacade', () => {
       // Assert
       expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.elementResetCompleted());
     });
+  });
+
+  describe('addElementRequest$', () => {
+  it('should emit true when requestAddElement action is dispatched', (done) => {
+    facade = TestBed.inject(QuantityTakeoffManagerFacade);
+    const action = QuantityTakeoffManagerAction.requestAddElement();
+
+    facade.addElementRequest$.subscribe((result) => {
+      expect(result).toBe(true);
+      done();
+    });
+
+    actions$.next(action);
+  });
   });
 
   describe('isQuantityTakeoffLoading', () => {

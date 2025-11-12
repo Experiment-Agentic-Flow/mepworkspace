@@ -223,6 +223,7 @@ describe('GraphicalTakeoffComponent', () => {
       createTakeoffHubConnection() {},
       disconnectTakeoffHub() {},
       linkErrorInformation$: EMPTY,
+      setTakeoffAnnotationGroups() {},
     });
     spyOnAllFunctions(takeoffOrchestratorApi);
 
@@ -1493,13 +1494,16 @@ describe('GraphicalTakeoffComponent', () => {
             annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$ as Subject<AnnotationGroupPersistenceData>;
 
           jest.spyOn(coreTakeoffFacade, 'commitTakeoff');
+          jest.spyOn(takeoffOrchestratorApi, 'setTakeoffAnnotationGroups');
 
           createComponent();
 
           linkedAnnotationGroupsPersistenceRequiresHandling$.next(annotationGroupPersistenceData);
 
+          expect(takeoffOrchestratorApi.setTakeoffAnnotationGroups).toHaveBeenCalledTimes(1);
+          expect(takeoffOrchestratorApi.setTakeoffAnnotationGroups).toHaveBeenCalledWith([annotationGroup]);
           expect(coreTakeoffFacade.commitTakeoff).toHaveBeenCalledTimes(1);
-          expect(coreTakeoffFacade.commitTakeoff).toHaveBeenCalledWith([annotationGroup]);
+          expect(coreTakeoffFacade.commitTakeoff).toHaveBeenCalledWith();
         });
       });
 
