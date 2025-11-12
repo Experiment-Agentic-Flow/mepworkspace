@@ -10,14 +10,13 @@ import { IndustriesApi } from '@hcworkspace/shared/estimating/industries/api';
 import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { NO_PROJECT, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
-import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { DevExtremeModule, DxPopupComponent } from 'devextreme-angular';
 import { validateDevExtremeLicense } from 'devextreme-validator';
 import { Guid } from 'guid-typescript';
-import { MockComponent, MockDirective, MockService } from 'ng-mocks';
+import { MockComponent, MockDirective } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { SelectEstimateComponent } from '../select-estimate/select-estimate.component';
 import { ManageEstimateComponent } from './manage-estimate.component';
@@ -117,6 +116,7 @@ describe('ManageEstimateComponent', () => {
 
     const hcuiWbsApiStub = {
       getRegionalWbsReferenceData: (region: Region) => of([] as WbsReferenceData[]),
+      customerForestId: signal('MepWbsCustomerForest'),
     };
 
     await TestBed.configureTestingModule({
@@ -143,7 +143,6 @@ describe('ManageEstimateComponent', () => {
         { provide: HcuiMcaaApi, useFactory: () => hcuiMcaaApiStub },
         { provide: ProjectsApi, useFactory: () => projectsApiStub },
         { provide: HcuiWbsApi, useFactory: () => hcuiWbsApiStub },
-        { provide: ENVIRONMENT_TYPE, useFactory: () => 'test' },
       ],
     }).compileComponents();
 
@@ -272,20 +271,6 @@ describe('ManageEstimateComponent', () => {
         type: Industry.Electrical,
         name: 'mepEstimates.industry.electrical',
       });
-    });
-
-    it('should set customerId', () => {
-      const expectedCustomerId = '12345789';
-      const applicationSettingsApiStub = TestBed.inject(ApplicationSettingsApi);
-      jest
-        .spyOn(applicationSettingsApiStub, 'applicationSettings$', 'get')
-        .mockReturnValue(of(<ApplicationSettings>{ region: 'US', tenant: expectedCustomerId }));
-
-      const fixture = TestBed.createComponent(ManageEstimateComponent);
-      const component = fixture.componentInstance;
-
-      fixture.detectChanges();
-      expect(component.customerId).toEqual(expectedCustomerId);
     });
   });
 
@@ -2648,17 +2633,17 @@ describe('ManageEstimateComponent', () => {
         const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
         const startCreateEstimateSpy = jest.spyOn(estimatesFacade, 'startCreateEstimate');
         const applicationSettingsApiStub: ApplicationSettingsApi = TestBed.inject(ApplicationSettingsApi);
+        const hcuiWbsApiStub = TestBed.inject(HcuiWbsApi);
 
-        const customerId = '12345678';
         jest
           .spyOn(applicationSettingsApiStub, 'applicationSettings$', 'get')
-          .mockReturnValue(of(<ApplicationSettings>{ region: 'US', tenant: customerId }));
+          .mockReturnValue(of(<ApplicationSettings>{ region: 'US' }));
 
         const transactionId = 'transactionId1';
         Guid.create = jest.fn().mockReturnValue(transactionId);
 
-        const environmentType = TestBed.inject(ENVIRONMENT_TYPE);
-        const expectedCustomerForest = `MepWbsCustomerForest_${customerId}_${environmentType}`;
+        const expectedCustomerForest = 'MepWbsCustomerForest';
+        hcuiWbsApiStub.customerForestId = signal(expectedCustomerForest);
 
         initComponent();
         jest.spyOn(component, 'isEstimateDataFormInvalid').mockReturnValue(false);
@@ -2694,17 +2679,17 @@ describe('ManageEstimateComponent', () => {
         const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
         const startCreateEstimateSpy = jest.spyOn(estimatesFacade, 'startCreateEstimate');
         const applicationSettingsApiStub: ApplicationSettingsApi = TestBed.inject(ApplicationSettingsApi);
+        const hcuiWbsApiStub = TestBed.inject(HcuiWbsApi);
 
-        const customerId = '12345678';
         jest
           .spyOn(applicationSettingsApiStub, 'applicationSettings$', 'get')
-          .mockReturnValue(of(<any>{ region: 'US', tenant: customerId }));
+          .mockReturnValue(of(<any>{ region: 'US' }));
 
         const transactionId = 'transactionId1';
         Guid.create = jest.fn().mockReturnValue(transactionId);
 
-        const environmentType = TestBed.inject(ENVIRONMENT_TYPE);
-        const expectedCustomerForest = `MepWbsCustomerForest_${customerId}_${environmentType}`;
+        const expectedCustomerForest = 'MepWbsCustomerForest';
+        hcuiWbsApiStub.customerForestId = signal(expectedCustomerForest);
 
         initComponent();
         jest.spyOn(component, 'isEstimateDataFormInvalid').mockReturnValue(false);
@@ -2747,11 +2732,12 @@ describe('ManageEstimateComponent', () => {
         const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
         const startCreateEstimateSpy = jest.spyOn(estimatesFacade, 'startCreateEstimate');
         const applicationSettingsApiStub: ApplicationSettingsApi = TestBed.inject(ApplicationSettingsApi);
+        const hcuiWbsApiStub = TestBed.inject(HcuiWbsApi);
         const projectsApiStub: ProjectsApi = TestBed.inject(ProjectsApi);
-        const customerId = '12345678';
+
         jest
           .spyOn(applicationSettingsApiStub, 'applicationSettings$', 'get')
-          .mockReturnValue(of(<any>{ region: 'US', tenant: customerId }));
+          .mockReturnValue(of(<any>{ region: 'US' }));
 
         const trimbleConnectLicenseId = 'connectlicenseid1';
         projectsApiStub.connectLicenseId$ = of(trimbleConnectLicenseId);
@@ -2759,8 +2745,8 @@ describe('ManageEstimateComponent', () => {
         const transactionId = 'transactionId1';
         Guid.create = jest.fn().mockReturnValue(transactionId);
 
-        const environmentType = TestBed.inject(ENVIRONMENT_TYPE);
-        const expectedCustomerForest = `MepWbsCustomerForest_${customerId}_${environmentType}`;
+        const expectedCustomerForest = 'MepWbsCustomerForest';
+        hcuiWbsApiStub.customerForestId = signal(expectedCustomerForest);
 
         initComponent();
         jest.spyOn(component, 'isEstimateDataFormInvalid').mockReturnValue(false);
