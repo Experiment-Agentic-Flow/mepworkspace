@@ -25,6 +25,7 @@ import {
   canActivateWithValidAuthentication,
 } from '@hcworkspace/shared-platform-mep-authenticate-feature';
 import { contactsFeatureRoutes } from '@hcworkspace/shared-platform-mep-contacts-feature';
+import { ContactsBreadcrumbResolver } from '@hcworkspace/shared-platform-mep-contacts-feature';
 import {
   canActivateWithFeature,
   canActivateWithValidSelectedCustomerRegionAndAcceptedTerms,
@@ -651,9 +652,14 @@ const appRoutes: Routes = [
     children: [...contactsFeatureRoutes],
     canActivate: [canActivateWithValidAuthentication, canActivateWithValidSelectedCustomerRegionAndAcceptedTerms],
     data: {
-      breadcrumb: { skip: true },
+      breadcrumb: {
+        label: (breadcrumb, activatedRouteSnapshot) => activatedRouteSnapshot.data.breadcrumbData,
+      },
       menuType: menuType.home,
       menuItemIds: ['menuContacts'],
+    },
+    resolve: {
+      breadcrumbData: ContactsBreadcrumbResolver,
     },
   },
   {
