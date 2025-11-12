@@ -24,7 +24,7 @@
 .company-details-snackbar {
   position: absolute;
   top: 170px;
-  right: 15px;
+  right: $spacing-03;
   max-width: 500px;
   padding: 10px;
   background-color: $col_blue_pale;
@@ -39,14 +39,14 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 16px;
+    gap: $spacing-03;
   }
 
   .snackbar-info {
     flex: 1;
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: $spacing-01;
     color: $col_trimble_brand_neutral_gray;
 
     .snackbar-icon-info {
@@ -65,20 +65,20 @@
   }
 
   .snackbar-description {
-    font-size: 13px;
+    font-size: $font-size-12;
     color: $col_neutral_gray_6;
     margin-left: 30px;
   }
 
   .snackbar-icon {
-    margin-right: 8px;
+    margin-right: $spacing-02;
   }
 
   .snackbar-buttons {
     display: flex;
-    gap: 8px;
+    gap: $spacing-02;
     align-items: center;
-    margin-left: 15px;
+    margin-left: $spacing-03;
     flex-shrink: 0;
   }
 
@@ -89,7 +89,7 @@
     background-color: $col_blue_pale;
     border: 1px solid $col_trimble_brand_neutral_gray;
     border-radius: 4px;
-    font-size: 14px;
+    font-size: $font-size-14;
     cursor: pointer;
 
     &:active {
@@ -99,6 +99,6 @@
 
   .snackbar-close-btn {
     border: none;
-    font-size: 16px;
+    font-size: $font-size-16;
   }
 }
