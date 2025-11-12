@@ -737,6 +737,7 @@ namespace liveCount_e2e.Steps.MeasurementSummary
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoordsSource);
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(425, 250, "merge");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
+      _canvasMeasurementSummaryPage.ClickSortAscendingCountColumn();
       _waitHelper.PowerNap("medium");
       _canvasMeasurementSummaryPage.ClickSortAscendingLengthColumn();
       _waitHelper.PowerNap("medium");
