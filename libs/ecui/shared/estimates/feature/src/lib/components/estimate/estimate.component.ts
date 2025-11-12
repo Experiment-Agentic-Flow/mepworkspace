@@ -64,6 +64,7 @@ import {
   FieldUtils,
   UndoRedoStack,
   MultiWindowManager,
+  FormatParse,
 } from '@hcworkspace/ecui/utils-common';
 import {
   ConditionCriteria,
@@ -1210,6 +1211,9 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.takeoffCalculatorService.changes$.subscribe((change) => {
       if (change.key === TakeoffCalculatorMessageKey.MoveToNextItem) {
         if (change.value != undefined) {
+          let data = change.value as { previous: boolean };
+          // Remove this console.log when MEPTW-5879 no longer has issues from the 2D Takeoff Calculator
+          console.log("estimate component received takeoffCalculatorService message: MoveToNextItem with 'previous' set to " + data.previous + " at time " + new Date().toISOString());
           this.onMoveSelectionToNextPrevItem(change.value)
         }
       } else {
@@ -3293,7 +3297,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         this.sendMultiWindowSelectedItemMessage(this.estimate.id, "estimateItem", estimateItemJson);
       }
     }
-    console.log("setTakeoffCalculatorEstimateItem", estimateItem);
 
     this.takeoffCalculatorEstimateItem = estimateItem;
     if (this.takeoffQuantityChange)
@@ -3346,7 +3349,9 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   onMoveSelectionToNextPrevItem(event: {previous: boolean, moveToZero: boolean}) {
     if (this.viewTypeIsEstimateItem) {
       const selection = this.viewState.getSelection();
-    
+      // Remove this console.log when MEPTW-5879 no longer has issues from the 2D Takeoff Calculator
+      console.log("estimate component onMoveSelectionToNextPrevItem invoked with 'previous' set to " + event.previous + " at time " + new Date().toISOString());
+
       if (selection.range) {
         const currentRowIndex = selection.range.row1;
   
@@ -3384,6 +3389,10 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
         if (row.dataItem instanceof EstimateItem) {
           const estimateItem = row.dataItem as EstimateItem;
+
+          if (estimateItem.isCombinedTotalItem) {
+            continue;
+          }
 
           if (isTakeoffView) {
             if (estimateItem.isAssemblyMember || estimateItem.isAssemblyFooter) {
@@ -3427,6 +3436,10 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         const row = this.viewState.getRowAtIndex(ix-1);
         if (row.dataItem instanceof EstimateItem) {
           const estimateItem = row.dataItem as EstimateItem;
+
+          if (estimateItem.isCombinedTotalItem) {
+            continue;
+          }
 
           if (isTakeoffView) {
             if (estimateItem.isAssemblyMember || estimateItem.isAssemblyFooter) {
