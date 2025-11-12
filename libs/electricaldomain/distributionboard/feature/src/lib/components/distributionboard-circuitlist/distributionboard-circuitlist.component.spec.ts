@@ -416,4 +416,12 @@ describe('DistributionboardCircuitlistComponent', () => {
     result = component.getPhaseDisplayName(circuit);
     expect(result).toBe("");
   });
+
+  it('should set getBulkCombinationOptionsHasBeenCalled to false on ngOnDestroy', () => {
+    // Act
+    component.ngOnDestroy();
+
+    // Assert
+    expect(navigationService.getBulkCombinationOptionsHasBeenCalled).toBe(false);
+  });
 });
