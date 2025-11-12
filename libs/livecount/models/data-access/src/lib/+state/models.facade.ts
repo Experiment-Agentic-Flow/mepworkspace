@@ -20,6 +20,7 @@ export class ModelsFacade {
   model3DProperties$ = this.store.select(ModelsQuery.getModel3DProperties);
   templates$ = this.store.select(ModelsQuery.getTemplates);
   templatesLoaded$ = this.store.select(ModelsQuery.getTemplatesLoaded);
+  modelDeleted$ = this.store.select(ModelsQuery.getIsModelDeleted);
   templateSaveResponse$ = merge(
     this.actions$.pipe(
       ofType(ModelsActions.saveTemplateSuccess),

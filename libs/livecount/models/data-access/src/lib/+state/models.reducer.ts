@@ -21,6 +21,7 @@ export interface ModelsState {
   templates: Template[];
   templatesLoaded?: boolean;
   modelsOrchestratorState: ModelsOrchestratorState;
+  isModelDeleted: boolean;
 }
 export const initialState: ModelsState = {
   modelsList: [],
@@ -33,6 +34,7 @@ export const initialState: ModelsState = {
   templates: [],
   templatesLoaded: false,
   modelsOrchestratorState: modelsOrchestratorInitialState,
+  isModelDeleted: undefined
 };
 
 export const partialModelsReducer = createReducer<ModelsState>(
@@ -86,7 +88,12 @@ export const partialModelsReducer = createReducer<ModelsState>(
   })),
   on(ModelsActions.deleteModelSuccess, (state, action) => ({
     ...state,
+    isModelDeleted: true,
     modelsList: state.modelsList.filter((model) => model.id !== action.modelId),
+  })),
+  on(ModelsActions.deleteModelError, (state, action) => ({
+    ...state,
+    isModelDeleted: false,
   })),
   on(ModelsActions.updateModelsSuccess, (state, action) => {
     let updatedModelsList = [...state.modelsList];
