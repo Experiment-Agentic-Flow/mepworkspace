@@ -51,21 +51,21 @@ describe('CloseoutQuotesService', () => {
 
   describe('updateQuoteCost()', () => {
     it('should update the quote cost', () => {
-      closeoutQuotesService.updateQuoteCost('quoteId', 100).subscribe();
+      closeoutQuotesService.updateQuoteCost('estimateId', 'quoteId', 100).subscribe();
 
       const req = httpTestingController.expectOne("http://service/closeouts/quotes/quote");
       expect(req.request.method).toEqual('PATCH');
-      expect(req.request.body).toEqual({ Id: 'quoteId', Cost: 100 });
+      expect(req.request.body).toEqual({ EstimateId: 'estimateId', Id: 'quoteId', Cost: 100 });
     });
   });
 
   describe('updateTaxCost()', () => {
     it('should update the quote tax', () => {
-      closeoutQuotesService.updateQuoteTax('quoteId', 100).subscribe();
+      closeoutQuotesService.updateQuoteTax('estimateId', 'quoteId', 100).subscribe();
 
       const req = httpTestingController.expectOne("http://service/closeouts/quotes/quote");
       expect(req.request.method).toEqual('PATCH');
-      expect(req.request.body).toEqual({ Id: 'quoteId', Tax: 100 });
+      expect(req.request.body).toEqual({ EstimateId: 'estimateId', Id: 'quoteId', Tax: 100 });
     });
   });
 
@@ -81,39 +81,39 @@ describe('CloseoutQuotesService', () => {
 
   describe('updateMarkupCost()', () => {
     it('should update the quote markup', () => {
-      closeoutQuotesService.updateQuoteMarkup('quoteId', 100).subscribe();
+      closeoutQuotesService.updateQuoteMarkup('estimateId', 'quoteId', 100).subscribe();
 
       const req = httpTestingController.expectOne("http://service/closeouts/quotes/quote");
       expect(req.request.method).toEqual('PATCH');
-      expect(req.request.body).toEqual({ Id: 'quoteId', Markup: 100 });
+      expect(req.request.body).toEqual({ EstimateId: 'estimateId', Id: 'quoteId', Markup: 100 });
     });
   });
 
-   describe('updateOverheadCost()', () => {
+  describe('updateOverheadCost()', () => {
     it('should update the quote overhead', () => {
-      closeoutQuotesService.updateQuoteOverhead('quoteId', 100).subscribe();
+      closeoutQuotesService.updateQuoteOverhead('estimateId', 'quoteId', 100).subscribe();
 
       const req = httpTestingController.expectOne("http://service/closeouts/quotes/quote");
       expect(req.request.method).toEqual('PATCH');
-      expect(req.request.body).toEqual({ Id: 'quoteId', Overhead: 100 });
+      expect(req.request.body).toEqual({ EstimateId: 'estimateId', Id: 'quoteId', Overhead: 100 });
     });
   });
 
   describe('updateQuoteCostAdjustment()', () => {
     it('should update the quote cost adjustment by percent', () => {
-      closeoutQuotesService.updateQuoteCostAdjustment('quoteId', 15).subscribe();
+      closeoutQuotesService.updateQuoteCostAdjustment('estimateId', 'quoteId', 15).subscribe();
 
       const req = httpTestingController.expectOne("http://service/closeouts/quotes/quote");
       expect(req.request.method).toEqual('PATCH');
-      expect(req.request.body).toEqual({ Id: 'quoteId', CostAdjPercent: 15, CostAdjAmount: undefined });
+      expect(req.request.body).toEqual({ EstimateId: 'estimateId', Id: 'quoteId', CostAdjPercent: 15, CostAdjAmount: undefined });
     });
 
     it('should update the quote cost adjustment by amount', () => {
-      closeoutQuotesService.updateQuoteCostAdjustment('quoteId', undefined, 75).subscribe();
+      closeoutQuotesService.updateQuoteCostAdjustment('estimateId', 'quoteId', undefined, 75).subscribe();
 
       const req = httpTestingController.expectOne("http://service/closeouts/quotes/quote");
       expect(req.request.method).toEqual('PATCH');
-      expect(req.request.body).toEqual({ Id: 'quoteId', CostAdjPercent: undefined, CostAdjAmount: 75 });
+      expect(req.request.body).toEqual({ EstimateId: 'estimateId', Id: 'quoteId', CostAdjPercent: undefined, CostAdjAmount: 75 });
     });
   });
 

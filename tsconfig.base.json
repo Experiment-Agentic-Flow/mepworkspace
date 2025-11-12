@@ -443,6 +443,11 @@
       ],
       "@hcworkspace/shared/estimating/autocount/feature": ["libs/shared/estimating/autocount/feature/src/index.ts"],
       "@hcworkspace/shared/estimating/autocount/model": ["libs/shared/estimating/autocount/model/src/index.ts"],
+      "@hcworkspace/shared/estimating/schedules/api": ["libs/shared/estimating/schedules/api/src/index.ts"],
+      "@hcworkspace/shared/estimating/schedules/data-access": [
+        "libs/shared/estimating/schedules/data-access/src/index.ts"
+      ],
+      "@hcworkspace/shared/estimating/schedules/feature": ["libs/shared/estimating/schedules/feature/src/index.ts"],
       "@hcworkspace/shared/estimating/autocount/tokens": ["libs/shared/estimating/autocount/tokens.ts"],
       "@hcworkspace/shared/estimating/content-provider/favorite-lists/api": [
         "libs/shared/estimating/content-provider/favorite-lists/api/src/index.ts"
@@ -852,6 +857,7 @@
       "flat": ["node_modules/flat/index.js"],
       "jszip": ["node_modules/jszip/dist/jszip.min.js"],
       "mep-tile": ["libs/shared/user-interface/mep-tile/src/index.ts"],
+      "sld": ["libs/electricaldomain/sld/src/index.ts"],
       "specific-phase": ["libs/electricaldomain/common/components/specific-phase/src/index.ts"],
       "wijmo-validator": ["wijmo-license-validator.ts"]
     }
