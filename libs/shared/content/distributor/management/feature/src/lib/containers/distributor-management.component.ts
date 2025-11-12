@@ -1,9 +1,10 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { TranslocoService } from '@jsverse/transloco';
-import { BehaviorSubject, Subject } from 'rxjs';
-import { filter, map, takeUntil } from 'rxjs/operators';
+import { BehaviorSubject } from 'rxjs';
+import { filter, map } from 'rxjs/operators';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'mep-distributor-management',
@@ -11,20 +12,16 @@ import { filter, map, takeUntil } from 'rxjs/operators';
   styleUrls: ['./distributor-management.component.scss'],
   standalone: false
 })
-export class DistributorManagementComponent implements OnInit, OnDestroy {
+export class DistributorManagementComponent implements OnInit {
   private urlChange = new BehaviorSubject<string>('');
-  private unsubscribe = new Subject<void>();
 
   breadcrumbList$ = this.urlChange.pipe(map((url) => this.setupBreadCrumb(url)));
 
   constructor(private router: Router, private translocoService: TranslocoService) {
     this.router.events
-      .pipe(
-        filter((event) => event instanceof NavigationEnd),
-        takeUntil(this.unsubscribe)
-      )
+      .pipe(filter((event) => event instanceof NavigationEnd), takeUntilDestroyed())
       .subscribe((navEnd: NavigationEnd) => {
-        this.urlChange.next(navEnd.url);
+        this.urlChange.next((navEnd as NavigationEnd).url);
       });
   }
 
@@ -59,9 +56,5 @@ export class DistributorManagementComponent implements OnInit, OnDestroy {
     }
 
     return base; // fallback: show base only for unexpected nested paths
-  }
-
-  ngOnDestroy() {
-    this.unsubscribe.next();
   }
 }
