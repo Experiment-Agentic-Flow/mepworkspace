@@ -1,22 +1,32 @@
 <div class="chart-wrapper">
-  <svg [attr.width]="2*(radius+strokeWidth)" [attr.height]="2*(radius+strokeWidth)">
-    <g [attr.transform]="'translate(' + (radius + strokeWidth) + ',' + (radius + strokeWidth) + ')'">
-      <circle
-        *ngFor="let section of sections; let i = index"
-        [attr.r]="radius"
-        fill="none"
-        [attr.stroke]="section.color"
-        [attr.stroke-width]="strokeWidth"
-        stroke-linecap="butt"
-        [attr.stroke-dasharray]="sectionAngles[i].length + ' ' + (circumference - sectionAngles[i].length)"
-        [attr.stroke-dashoffset]="-sectionAngles[i].offset">
-      </circle>
+  <div class="pies-container">
+    <dx-pie-chart
+      class="pie-chart"
+      [dataSource]="sections"
+      [palette]="palette"
+      [animation]="true"
+      resolveLabelOverlapping="shift"
+      type="doughnut"
+      centerTemplate="centerTemplate"
+      [innerRadius]="0.65"
+      [tooltip]="{ enabled: true, customizeTooltip: customizeTooltip }"
+    >
+      <dxo-size [width]="350" [height]="350"></dxo-size>
+      <dxi-series argumentField="label" valueField="value"></dxi-series>
+      <dxo-legend [visible]="false"></dxo-legend>
 
-      <text #totalText text-anchor="middle" dominant-baseline="middle" font-weight="bold" font-size="20">
-        {{ total }}
-      </text>
-    </g>
-  </svg>
+      <svg *dxTemplate="let pieChart of 'centerTemplate'">
+        <text
+          id="totalText"
+          text-anchor="middle"
+          x="100"
+          y="110"
+        >
+          <tspan class="total-text" x="100" dy="0">{{ total | number:'1.0-0' }}</tspan>
+        </text>
+      </svg>
+    </dx-pie-chart>
+  </div>
   
   <div class="legend">
     <div class="legend-row" *ngFor="let s of sections">
@@ -24,17 +34,17 @@
         <div class="legend-color" [style.background]="s.color"></div>
         <span>{{ s.label }}</span>
       </div>
-      <div class="legend-value">{{ s.value }}</div>
+      <div class="legend-value">{{ s.value | number:'1.0-0' }}</div>
       <div class="legend-percentage">{{ s.percentage }}%</div>
     </div>
   </div>
 </div>
 
 <dx-tooltip
-  [target]="totalText"
+  [target]="'#totalText'"
   position="bottom"
   showEvent="dxhoverstart"
   hideEvent="dxhoverend"
   container="body">
-    {{ total }}
+    {{ total | number:'1.0-0' }}
 </dx-tooltip>

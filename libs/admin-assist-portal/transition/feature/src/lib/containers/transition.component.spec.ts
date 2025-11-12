@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed } from "@angular/core/testing";
+import { ComponentFixture, fakeAsync, TestBed, tick } from "@angular/core/testing";
 import { TransitionComponent } from "./transition.component";
 import { ActivatedRoute, Router } from "@angular/router";
 import { MepAuthenticateFacade, MepCredentialService } from "@hcworkspace/shared-platform-mep-authenticate-data-access";
@@ -28,6 +28,9 @@ describe('TransitionComponent', () => {
 
     mepAuthenticateFacade = MockService(MepAuthenticateFacade, {
       hasIdToken$: EMPTY,
+      validAuthentication$: EMPTY,
+      tokenRefreshSuccess$: EMPTY,
+      authenticatedLogin: jest.fn(),
       authorize: jest.fn(),
       login: jest.fn(),
     });
@@ -253,6 +256,54 @@ describe('TransitionComponent', () => {
     expect(mepAuthenticateFacade.login).not.toHaveBeenCalled();
     expect(component.window.location.href).toEqual('http://localhost/curentUrl');
   });
+
+  it('should not call authenticatedLogin in order to refresh token', () => {
+    const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+
+    mepAuthenticateFacade.hasIdToken$ = of(false);
+    mepAuthenticateFacade.validAuthentication$ = of(true);
+
+    createComponent().window = <any>{
+      location: {
+        _href: 'http://localhost/curentUrl/?automation=true',
+        get href() {
+          return this._href;
+        },
+        set href(value: string) {
+          this._href = value;
+        },
+      },
+    };
+
+    expect(mepAuthenticateFacade.authenticatedLogin).not.toHaveBeenCalled();
+  });
+
+  it('should call authenticatedLogin in order to refresh token and navigate to home', fakeAsync(() => {
+    const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+    const router = TestBed.inject(Router);
+    const navigateSpy = jest.spyOn(router, 'navigate');
+
+    mepAuthenticateFacade.hasIdToken$ = of(true);
+    mepAuthenticateFacade.validAuthentication$ = of(false);
+    mepAuthenticateFacade.tokenRefreshSuccess$ = of(void 0);
+
+    createComponent().window = <any>{
+      location: {
+        _href: 'http://localhost/curentUrl/?automation=true',
+        get href() {
+          return this._href;
+        },
+        set href(value: string) {
+          this._href = value;
+        },
+      },
+    };
+
+    tick(100);
+
+    expect(mepAuthenticateFacade.authenticatedLogin).toHaveBeenCalled();
+    expect(navigateSpy).toHaveBeenCalledWith([`/${AdminAssistPortalRoutes.Home}`]);
+  }));
 
   //#endregion
 });

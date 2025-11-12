@@ -24,10 +24,10 @@ export class HomeComponent implements OnInit {
   
   //Counts
   priceFilesCount: number = 0;
-  distributorHqsCount: string = '0';
-  distributorBranchesCount: string = '0';
-  relationshipsApprovedCount: string = '0';
-  newlyApprovedRelationshipsCount: string = '0';
+  distributorHqsCount: number = 0;
+  distributorBranchesCount: number = 0;
+  relationshipsApprovedCount: number = 0;
+  newlyApprovedRelationshipsCount: number = 0;
 
   //Percentages
   distributorHqsPercentage: number = 0;
@@ -99,12 +99,12 @@ export class HomeComponent implements OnInit {
     const approvedRelationships = this.getCounterValue(this.distributorsSummary.summaryCounters, CounterTypeEnum.RelationshipsApprovedCount);
 
     this.pieSections = [
-      { label: 'Requested', value: contractorRequestedRelationships.toLocaleString(), color: PieColorEnum.Orange },
-      { label: 'Submitted to Distributor', value: submittedToDistributorRelationships.toLocaleString(), color: PieColorEnum.Blue },
-      { label: 'Authorized for Approval', value: authorizedForApprovalRelationships.toLocaleString(), color: PieColorEnum.GreenLight },
-      { label: 'Approved', value: approvedRelationships.toLocaleString(), color: PieColorEnum.GreenDark },
-      { label: 'Rejected', value: rejectedRelationships.toLocaleString(), color: PieColorEnum.Red },
-      { label: 'Expired', value: expiredRelationships.toLocaleString(), color: PieColorEnum.Grey },
+      { label: 'Requested', value: contractorRequestedRelationships, color: PieColorEnum.Orange },
+      { label: 'Submitted to Distributor', value: submittedToDistributorRelationships, color: PieColorEnum.Blue },
+      { label: 'Authorized for Approval', value: authorizedForApprovalRelationships, color: PieColorEnum.GreenLight },
+      { label: 'Approved', value: approvedRelationships, color: PieColorEnum.GreenDark },
+      { label: 'Rejected', value: rejectedRelationships, color: PieColorEnum.Red },
+      { label: 'Expired', value: expiredRelationships, color: PieColorEnum.Grey },
     ] as Array<PieSection>;
   }
 
@@ -112,16 +112,13 @@ export class HomeComponent implements OnInit {
     counters: SummaryCounters[],
     currentType: CounterTypeEnum,
     previousType: CounterTypeEnum
-  ): { current: string; previous: string; percentage: number } {
-    const currentValue = this.getCounterValue(counters, currentType);
-    const previousValue = this.getCounterValue(counters, previousType);
+  ): { current: number; previous: number; percentage: number } {
+    const current = this.getCounterValue(counters, currentType);
+    const previous = this.getCounterValue(counters, previousType);
 
-    const percentage = previousValue 
-      ? parseFloat(((currentValue - previousValue) / previousValue * 100).toFixed(2)) 
+    const percentage = previous 
+      ? parseFloat(((current - previous) / previous * 100).toFixed(2)) 
       : 0;
-
-    const current = currentValue.toLocaleString();
-    const previous = previousValue.toLocaleString();
 
     return { current, previous, percentage };
   }

@@ -10,37 +10,28 @@ import { PieSection } from '../models/pie-section.model';
 export class PieChartComponent implements OnInit {
   @Input() sections: PieSection[] = [];
 
-  total: string = '0';
-  radius: number = 120;  
-  strokeWidth: number = 50; 
-  circumference: number = 0; 
-  sectionAngles: { offset: number, length: number }[] = [];
+  total: number = 0;
+  palette: string[] = [];
 
   ngOnInit(): void {
-    let totalValue = this.sections.reduce((sum, s) => sum + this.parseNumber(s.value), 0);
-    this.total = totalValue.toLocaleString();
+    this.total = this.sections.reduce((sum, s) => sum + s.value, 0);
 
     this.sections.forEach(s => {
-      s.percentage = +(this.parseNumber(s.value) / totalValue * 100).toFixed(2);
+      s.percentage = +(s.value / this.total * 100).toFixed(2);
     });
 
-    this.circumference = 2 * Math.PI * this.radius;
-
-    let offset = 0;
-    const gapPx = this.circumference * 0.002;
-
-    this.sectionAngles = this.sections.map(s => {
-      const rawLength = (s.percentage! / 100) * this.circumference;
-      const length = Math.max(0, rawLength - gapPx);
-
-      const result = { offset, length };
-      offset += rawLength;
-
-      return result;
-    });
+    this.palette = this.sections.map(s => s.color);
   }
 
-  private parseNumber(str: string): number {
-    return Number(str.replace(/,/g, ''));
+  customizeTooltip = (arg: any) => {
+    const section = this.sections[arg.point.index];
+    const formattedValue = Number(section.value).toLocaleString();
+    
+    return {
+      html: `<div style="text-align:center;">
+               <span><strong>${section.label}</strong></span>
+               <div>${formattedValue} - ${section.percentage}%</div>
+             </div>`
+    };
   }
 }

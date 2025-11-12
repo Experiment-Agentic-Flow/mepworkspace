@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AdminAssistPortalRoutes } from '@hcworkspace/admin-assist-portal/settings/admin-assist-portal-routes';
 import { MepAuthenticateFacade, MepCredentialService } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { take } from 'rxjs';
+import { filter, switchMap, take, tap } from 'rxjs';
 
 @Component({
   selector: 'mep-transition',
@@ -49,6 +49,15 @@ export class TransitionComponent {
               this.mepAuthenticateFacade.login(code, productId);
               break;
           }
+        });
+      } else {
+        this.mepAuthenticateFacade.validAuthentication$.pipe(take(1)).subscribe((validAuthentication) => { 
+          if (!validAuthentication) { 
+            this.mepAuthenticateFacade.authenticatedLogin(); 
+            this.mepAuthenticateFacade.tokenRefreshSuccess$.pipe(take(1)).subscribe(() => { 
+              this.router.navigate([`/${AdminAssistPortalRoutes.Home}`]); 
+            }); 
+          } 
         });
       }
     });
