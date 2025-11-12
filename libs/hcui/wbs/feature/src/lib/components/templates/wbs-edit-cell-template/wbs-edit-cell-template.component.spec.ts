@@ -22,7 +22,7 @@ describe('WbsEditCellTemplateComponent', () => {
 
   beforeEach(async () => {
     mockEstimatesApi = {
-      getEstimateWbsTreeByName: jest.fn().mockReturnValue(mockWbsTree)
+      getEstimateWbsTreeByName: jest.fn().mockReturnValue(mockWbsTree),
     };
 
     await TestBed.configureTestingModule({
@@ -35,7 +35,7 @@ describe('WbsEditCellTemplateComponent', () => {
               workBreakdown1: 'Work Breakdown 1',
               workBreakdown2: 'Work Breakdown 2',
               workBreakdown3: 'Work Breakdown 3',
-            }
+            },
           },
           translocoConfig: {
             availableLangs: ['en'],
@@ -43,9 +43,7 @@ describe('WbsEditCellTemplateComponent', () => {
           },
         }),
       ],
-      providers: [
-        { provide: HcuiEstimatesApi, useValue: mockEstimatesApi }
-      ],
+      providers: [{ provide: HcuiEstimatesApi, useValue: mockEstimatesApi }],
     }).compileComponents();
 
     translocoService = TestBed.inject(TranslocoService);
@@ -74,7 +72,7 @@ describe('WbsEditCellTemplateComponent', () => {
 
       const mockCell = {
         column: { dataField: 'workBreakdown1' },
-        data: { id: '1' }
+        data: { id: '1' },
       };
 
       const result = component.getCategoryInfo(mockCell);
@@ -91,7 +89,7 @@ describe('WbsEditCellTemplateComponent', () => {
 
       const mockCell = {
         column: { dataField: 'workBreakdown2' },
-        data: { id: '1' }
+        data: { id: '1' },
       };
 
       // First call
@@ -104,18 +102,17 @@ describe('WbsEditCellTemplateComponent', () => {
       expect(result1).toEqual(result2);
     });
 
-
     it('should handle different wbs categories independently', () => {
       createComponent();
 
       const mockCell1 = {
         column: { dataField: 'workBreakdown1' },
-        data: { id: '1' }
+        data: { id: '1' },
       };
 
       const mockCell2 = {
         column: { dataField: 'workBreakdown3' },
-        data: { id: '2' }
+        data: { id: '2' },
       };
 
       component.getCategoryInfo(mockCell1);
@@ -141,7 +138,7 @@ describe('WbsEditCellTemplateComponent', () => {
         column: { dataField: 'workBreakdown1' },
         data: { id: '1' },
         setValue: mockSetValue,
-        component: { closeEditCell: mockCloseEditCell }
+        component: { closeEditCell: mockCloseEditCell },
       };
     });
 
@@ -204,7 +201,7 @@ describe('WbsEditCellTemplateComponent', () => {
       createComponent();
       mockCell = {
         column: { dataField: 'workBreakdown1' },
-        data: { id: '1' }
+        data: { id: '1' },
       };
     });
 
@@ -278,4 +275,5 @@ describe('WbsEditCellTemplateComponent', () => {
         workBreakdown2: 300,
       });
     });
+  });
 });

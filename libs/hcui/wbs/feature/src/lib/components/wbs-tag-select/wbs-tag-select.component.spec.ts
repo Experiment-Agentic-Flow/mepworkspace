@@ -654,7 +654,7 @@ describe('WbsTagSelectComponent', () => {
       fixture.detectChanges();
 
       // Simulate tag selection
-      component.onTagChanged({ id: '2'} as WbsNode);
+      component.onTagChanged({ id: '2' } as WbsNode);
       fixture.detectChanges();
 
       expect(component.selectedNodeId()).toBe('2');
@@ -665,7 +665,7 @@ describe('WbsTagSelectComponent', () => {
       fixture.detectChanges();
 
       // Simulate tag selection
-      component.onTagChanged({ id: '2'} as WbsNode);
+      component.onTagChanged({ id: '2' } as WbsNode);
       fixture.detectChanges();
 
       expect(component.selectedNodeId()).not.toBeDefined();
@@ -698,25 +698,27 @@ describe('WbsTagSelectComponent', () => {
     });
 
     [undefined, null].forEach((width) => {
-    it(`should return empty object when isSimpleMode and column width is ${width}`, () => {
-      createComponent({ isSimpleMode: true });
-      fixture.componentRef.setInput('columnWidth', width);
-      fixture.detectChanges();
+      it(`should return empty object when isSimpleMode and column width is ${width}`, () => {
+        createComponent({ isSimpleMode: true });
+        fixture.componentRef.setInput('columnWidth', width);
+        fixture.detectChanges();
 
-      const cssVars = component.dropdownCSSVariables();
+        const cssVars = component.dropdownCSSVariables();
 
-      expect(cssVars).toEqual({});
+        expect(cssVars).toEqual({});
+      });
     });
 
     [undefined, null].forEach((width) => {
-    it(`should return empty object when isSimpleMode=false and column width is ${width}`, () => {
-      createComponent({ isSimpleMode: false });
-      fixture.componentRef.setInput('columnWidth', width);
-      fixture.detectChanges();
+      it(`should return empty object when isSimpleMode=false and column width is ${width}`, () => {
+        createComponent({ isSimpleMode: false });
+        fixture.componentRef.setInput('columnWidth', width);
+        fixture.detectChanges();
 
-      const cssVars = component.dropdownCSSVariables();
+        const cssVars = component.dropdownCSSVariables();
 
-      expect(cssVars).toEqual({});
+        expect(cssVars).toEqual({});
+      });
     });
 
     it('should update CSS variables when columnWidth changes', () => {

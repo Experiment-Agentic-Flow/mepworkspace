@@ -110,7 +110,7 @@ export class WbsTagSelectComponent {
     return {};
   });
 
-  onSearchTextChanged(searchText) {
+  onSearchTextChanged(searchText: string) {
     this.searchText.set(searchText);
   }
 
