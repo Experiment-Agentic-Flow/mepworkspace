@@ -4,7 +4,7 @@ import { CostType } from './CostType';
 import { CostItem, CostItemBase } from './CostItem';
 import { EstimateItem } from './EstimateItem';
 import { WbsHierarchy } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
-import { CostCategory } from '@hcworkspace/ecui/shared/cost-library/model';
+import { CostCategory } from '@hcworkspace/ecui/shared/cost-types/model';
 
 describe('EstimateDataSource Coverage', () => {
     const eid = 'eid';
