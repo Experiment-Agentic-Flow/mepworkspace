@@ -13,6 +13,7 @@ import { cloneDeep } from 'lodash';
 import { MockService } from 'ng-mocks';
 import { Subject, of, throwError } from 'rxjs';
 import * as AssemblyTakeoffAction from '../../lib/+state/shared/assembly-takeoff.actions';
+import { AssembliesContentProviderFactory } from '../services/assemblies-content-provider-factory';
 import { AssemblyTakeoffService } from '../services/assembly-takeoff.service';
 import * as AssemblyItemsAction from './assembly-items/assembly-items.actions';
 import { AssemblyTakeoffEffects } from './assembly-takeoff.effects';
@@ -20,7 +21,6 @@ import { ASSEMBLY_TAKEOFF_FEATURE_KEY, AssemblyTakeoffState, initialState } from
 import * as AssemblyTakeoffQuery from './assembly-takeoff.selectors';
 import * as AssemblyAction from './assembly/assembly.actions';
 import * as SharedAssemblyTakeoffAction from './shared/assembly-takeoff.actions';
-import { AssembliesContentProviderFactory } from '../services/assemblies-content-provider-factory';
 describe('AssemblyTakeoffEffects', () => {
   let actions$: Subject<Action>;
   let assemblyTakeoffService: AssemblyTakeoffService;
@@ -590,7 +590,7 @@ describe('AssemblyTakeoffEffects', () => {
       effect.generateLineItem$.subscribe((action) => emits.push(action));
 
       // Act
-      actions$.next(AssemblyAction.takeoffCommitted({}));
+      actions$.next(AssemblyAction.takeoffCommitted());
 
       // Assert
       expect(emits[0]).toEqual(
@@ -602,7 +602,6 @@ describe('AssemblyTakeoffEffects', () => {
             children: [],
             isAssembly: true,
           }),
-          annotationGroups: undefined,
         })
       );
     });
@@ -621,7 +620,7 @@ describe('AssemblyTakeoffEffects', () => {
       effect.generateLineItem$.subscribe((action) => emits.push(action));
 
       // Act
-      actions$.next(AssemblyAction.takeoffCommitted({}));
+      actions$.next(AssemblyAction.takeoffCommitted());
 
       // Assert
       expect(emits[0]).toEqual(
@@ -633,42 +632,6 @@ describe('AssemblyTakeoffEffects', () => {
             children: [],
             isAssembly: true,
           }),
-          annotationGroups: undefined,
-        })
-      );
-    });
-
-    it('should pass annotationGroups to generateLineItem action and include drawingId from the first annotation group', () => {
-      const annotationGroups = [
-        {
-          id: 'group1',
-          annotations: [{ id: '1' }],
-          drawingId: 'drawing1',
-          estimateId: 'estimate1',
-          estimateLineItemId: 'lineItem1',
-        },
-      ] as any[];
-
-      const storeMock = TestBed.inject(Store) as MockStore;
-      storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyTakeoffState, {
-        assemblyItems: [],
-        assemblyType: AssemblyType.Count,
-      } as any);
-      storeMock.overrideSelector(CoreTakeoffQuery.getTakeoff, { catalog: 'test-catalog' } as any);
-      const effect = TestBed.inject(AssemblyTakeoffEffects);
-      const emits = [];
-      effect.generateLineItem$.subscribe((action) => emits.push(action));
-
-      // Act
-      actions$.next(AssemblyAction.takeoffCommitted({ annotationGroups }));
-
-      // Assert
-      expect(emits[0]).toEqual(
-        TakeoffOrchestratorAction.generateLineItem({
-          estimateLineItem: expect.objectContaining({
-            drawingId: 'drawing1',
-          }),
-          annotationGroups,
         })
       );
     });
