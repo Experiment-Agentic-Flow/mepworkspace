@@ -77,11 +77,18 @@ export class CompanyDetailsComponent implements OnDestroy, AfterViewInit {
       this.companyDetailsModel = this.applicationSettingsApi.companyDetails();
       this.patchForm();
 
+      const error = this.applicationSettingsApi.companyDetailsError();
+
       // Process the uploaded file preview only once when present
       if (this.uploadedFile !== null) {
-        const fileToPreview = this.uploadedFile;
-        this.uploadedFile = null; // Clear immediately to prevent reprocessing
-        this.setUploadedLogoPreview(fileToPreview);
+        if (error) {
+          this.uploadedFile = null;
+          return;
+        } else {
+          const fileToPreview = this.uploadedFile;
+          this.uploadedFile = null; // Clear immediately to prevent reprocessing
+          this.setUploadedLogoPreview(fileToPreview);
+        }
       }
     });
 

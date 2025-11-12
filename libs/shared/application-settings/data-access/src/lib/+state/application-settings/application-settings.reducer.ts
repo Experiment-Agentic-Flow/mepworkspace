@@ -71,7 +71,7 @@ const applicationSettingsReducer = createReducer(
     error: null,
   })),
   on(ApplicationSettingsActions.saveApplicationSettingsSuccess, (state, action) => {
-
+    
     return {
       ...state,
       applicationSettings: action.applicationSettings,
@@ -82,7 +82,7 @@ const applicationSettingsReducer = createReducer(
     ...state,
     isApplicationSettingsPending: isApplicationSettingsPending,
   })),
-
+  
 
   on(ApplicationSettingsActions.loadCompanyDetailsSuccess, (state, { companyDetails }) => ({
     ...state,
@@ -92,7 +92,13 @@ const applicationSettingsReducer = createReducer(
   on(ApplicationSettingsActions.saveCompanyDetailsSuccess, (state, { companyDetails }) => ({
     ...state,
     companyDetails,
+    error: null,
   })),
+
+  on(ApplicationSettingsActions.saveCompanyDetailsFailure, (state, { error }) => ({
+    ...state,
+    error: { type: 'companyDetails', details: error },
+  }))
 );
 
 export function reducer(state: ApplicationSettingsState | undefined, action: Action) {
