@@ -5,7 +5,11 @@ import { of, ReplaySubject } from 'rxjs';
 import * as QuantityTakeoffManagerAction from './quantity-takeoff-manager.actions';
 import { QuantityTakeoffManagerFacade } from './quantity-takeoff-manager.facade';
 import * as QuantityTakeoffManagerSelector from './quantity-takeoff-manager.selectors';
-import { QuantityTakeoffItem, QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
+import {
+  OriginType,
+  QuantityTakeoffItem,
+  QuantityTakeoffItemType,
+} from '@hcworkspace/livecount/quantity-takeoff/model';
 import { Model3D } from '@hcworkspace/livecount/models/model';
 import { QuantityTakeoffService } from '../../services/quantity-takeoff.service';
 import { ChangeSetUpdateRequest } from '../../models/change-set-details';
@@ -297,6 +301,18 @@ describe('QuantityTakeoffManagerFacade', () => {
     });
   });
 
+  describe('requestAddElement', () => {
+    it('should dispatch requestAddElement action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
+
+      const subject = TestBed.inject(QuantityTakeoffManagerFacade);
+      subject.requestAddElement();
+
+      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.requestAddElement());
+    });
+  });
+
   describe('publishTakeoffData', () => {
     it('should dispatch publishTakeoffData action with takeoffDataPublishRequest', () => {
       const storeMock = TestBed.inject(MockStore);
@@ -431,6 +447,20 @@ describe('QuantityTakeoffManagerFacade', () => {
     });
   });
 
+  describe('addElementRequest$', () => {
+  it('should emit true when requestAddElement action is dispatched', (done) => {
+    facade = TestBed.inject(QuantityTakeoffManagerFacade);
+    const action = QuantityTakeoffManagerAction.requestAddElement();
+
+    facade.addElementRequest$.subscribe((result) => {
+      expect(result).toBe(true);
+      done();
+    });
+
+    actions$.next(action);
+  });
+  });
+
   describe('isQuantityTakeoffLoading', () => {
     [true, false].forEach((expectedResult) => {
       it(`should return ${expectedResult} when quantity takeoff is ${expectedResult ? 'loading' : 'not loading'}`, () => {
@@ -442,6 +472,21 @@ describe('QuantityTakeoffManagerFacade', () => {
 
         expect(actualResult).toEqual(expectedResult);
       });
+    });
+  });
+
+  describe('deleteManualTakeoff', () => {
+    it('should dispatch deleteManualTakeoff action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
+
+      const subject = TestBed.inject(QuantityTakeoffManagerFacade);
+      const manualTakeoffId = 'manual-takeoff-123';
+      subject.deleteManualTakeoff(manualTakeoffId);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        QuantityTakeoffManagerAction.deleteManualTakeoff({ id: manualTakeoffId })
+      );
     });
   });
 });

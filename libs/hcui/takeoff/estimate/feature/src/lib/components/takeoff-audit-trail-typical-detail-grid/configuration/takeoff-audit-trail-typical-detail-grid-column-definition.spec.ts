@@ -3,14 +3,13 @@ import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { TakeoffAuditTrailTypicalDetailGridColumnDefinition } from './takeoff-audit-trail-typical-detail-grid-column-definition';
 import { AssemblyType, CalculationBaseType, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
-import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { EMPTY, of } from 'rxjs';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
 import { Origin } from '@hcworkspace/takeoff/estimate/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
-import { CountLengthCellTemplateComponent } from '@hcworkspace/hcui/takeoff/shared/ui';
 import { QuantityColumnFactory } from '../../../services/quantity-column.factory';
+import { WbsColumnFactory } from '@hcworkspace/hcui/wbs/feature';
 
 describe('TakeoffAuditTrailTypicalDetailGridColumnDefinition', () => {
   beforeEach(() => {
@@ -29,6 +28,10 @@ describe('TakeoffAuditTrailTypicalDetailGridColumnDefinition', () => {
       selectedEstimatePhysicalDrawings$: EMPTY,
     };
 
+    const wbsColumnFactory = {
+      createColumns: () => [],
+    };
+
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -45,6 +48,7 @@ describe('TakeoffAuditTrailTypicalDetailGridColumnDefinition', () => {
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: HcuiEstimatesApi, useFactory: () => hcuiEstimatesApiStub },
         { provide: DrawingsApi, useFactory: () => drawingsApiStub },
+        { provide: WbsColumnFactory, useFactory: () => wbsColumnFactory },
       ],
     });
   });
@@ -179,75 +183,6 @@ describe('TakeoffAuditTrailTypicalDetailGridColumnDefinition', () => {
     });
   });
 
-  describe('formatWbsField', () => {
-    it('should return workBreakdown1 if the default tree name is Work Breakdown', () => {
-      const definitions = TestBed.inject(TakeoffAuditTrailTypicalDetailGridColumnDefinition);
-      const result = definitions.formatWbsField('Work Breakdown');
-      expect(result).toEqual('workBreakdown1');
-    });
-
-    it('formatWbsField should return workBreakdown[x] with lowercase first letter if the default tree name is not Work Breakdown', () => {
-      const definitions = TestBed.inject(TakeoffAuditTrailTypicalDetailGridColumnDefinition);
-      const result = definitions.formatWbsField('WorkBreakdown2');
-      expect(result).toEqual('workBreakdown2');
-    });
-  });
-
-  describe('workBreakdown columns', () => {
-    it('workBreakdownExtendedColumns should contain workBreakdown columns based on estimateWbsTrees$', () => {
-      const hcuiEstimatesApi = TestBed.inject(HcuiEstimatesApi);
-      const wbsTreeList: WorkBreakdownTree[] = [
-        <WorkBreakdownTree>{
-          id: '1232-1312-3123-4587',
-          name: 'WorkBreakdown2',
-        },
-        <WorkBreakdownTree>{
-          id: '4587-1312-3123-',
-          name: 'WorkBreakdown3',
-        },
-      ];
-      hcuiEstimatesApi.estimateWbsTreeList$ = of(wbsTreeList);
-
-      const expectedColumns = [
-        {
-          dataField: 'workBreakdown2',
-          allowEditing: false,
-          width: 100,
-          name: 'workBreakdown2',
-          caption: 'workBreakdownStructure.treeNames.WorkBreakdown2',
-        },
-        {
-          dataField: 'workBreakdown3',
-          allowEditing: false,
-          width: 100,
-          name: 'workBreakdown3',
-          caption: 'workBreakdownStructure.treeNames.WorkBreakdown3',
-        },
-      ];
-
-      const definitions = TestBed.inject(TakeoffAuditTrailTypicalDetailGridColumnDefinition);
-
-      expect(definitions.wbsColumns).toBeDefined();
-      expect(definitions.wbsColumns.length).toEqual(wbsTreeList.length);
-
-      expectedColumns.forEach((column, index) => {
-        Object.keys(column).forEach((key) => {
-          expect(definitions.wbsColumns[index][key]).toEqual(expectedColumns[index][key]);
-        });
-      });
-    });
-
-    it('workBreakdownExtendedColumns should be empty when estimateWbsTrees$ is empty', () => {
-      const hcuiEstimatesApi = TestBed.inject(HcuiEstimatesApi);
-      hcuiEstimatesApi.estimateWbsTreeList$ = of([]);
-
-      const definitions = TestBed.inject(TakeoffAuditTrailTypicalDetailGridColumnDefinition);
-
-      expect(definitions.wbsColumns).toBeDefined();
-      expect(definitions.wbsColumns.length).toEqual(0);
-    });
-  });
-
   describe('drawingCalculateDisplayValue', () => {
     it('should display the drawingName from physicalDrawings for a line item with origin = Model3D', () => {
       const selectedEstimatePhysicalDrawings: PhysicalDrawing[] = [
@@ -347,5 +282,173 @@ describe('TakeoffAuditTrailTypicalDetailGridColumnDefinition', () => {
     const definitions = TestBed.inject(TakeoffAuditTrailTypicalDetailGridColumnDefinition);
 
     expect(definitions.physicalDrawings).toEqual(physicalDrawings);
+  });
+
+  describe('wbsColumns', () => {
+    let wbsColumnFactory;
+    const mockWbsColumns = [
+      { dataField: 'wbs1', caption: 'WBS 1', setCellValue: undefined },
+      { dataField: 'wbs2', caption: 'WBS 2', setCellValue: undefined },
+    ];
+    beforeEach(() => {
+      wbsColumnFactory = TestBed.inject(WbsColumnFactory);
+      jest.spyOn(wbsColumnFactory, 'createColumns').mockReturnValue(mockWbsColumns);
+    });
+
+    it('should initialize wbsColumns with filtering and editing enabled', () => {
+      const definitions = TestBed.inject(TakeoffAuditTrailTypicalDetailGridColumnDefinition);
+
+      expect(wbsColumnFactory.createColumns).toHaveBeenCalledWith({
+        allowFiltering: true,
+        allowEditing: true,
+      });
+      expect(definitions.wbsColumns).toEqual(mockWbsColumns);
+    });
+
+    it('should add setCellValue handler to each WBS column', () => {
+      TestBed.inject(TakeoffAuditTrailTypicalDetailGridColumnDefinition);
+
+      mockWbsColumns.forEach((column) => {
+        expect(typeof column.setCellValue).toBe('function');
+      });
+    });
+
+    describe('setCellValue', () => {
+      it('should set tag value and metadata when a WBS tag is selected', () => {
+        TestBed.inject(TakeoffAuditTrailTypicalDetailGridColumnDefinition);
+
+        const newData = {};
+        const wbsNodeWithMetadata = {
+          value: 'Selected Tag',
+          nodeId: 'node-123',
+          forestId: 'forest-456',
+          treeId: 'tree-789',
+          categoryName: 'Work Breakdown 1',
+        };
+        const currentData = {
+          wbsMetadata: {},
+        };
+
+        // Call setCellValue on the first column
+        mockWbsColumns[0].setCellValue(newData, wbsNodeWithMetadata, currentData);
+
+        // Verify the tag value is set
+        expect(newData['wbs1']).toBe('Selected Tag');
+
+        // Verify metadata is set correctly
+        expect(newData['wbsMetadata']).toEqual({
+          wbs1: {
+            nodeId: 'node-123',
+            forestId: 'forest-456',
+            treeId: 'tree-789',
+            categoryName: 'Work Breakdown 1',
+          },
+        });
+      });
+
+      it('should clear tag value and remove metadata when a WBS tag is cleared', () => {
+        TestBed.inject(TakeoffAuditTrailTypicalDetailGridColumnDefinition);
+
+        const newData = {};
+        const wbsNodeWithMetadata = {
+          value: null, // Clearing the tag
+        };
+        const currentData = {
+          wbs1: 'Existing Tag',
+          wbsMetadata: {
+            wbs1: {
+              nodeId: 'node-123',
+              forestId: 'forest-456',
+              treeId: 'tree-789',
+              categoryName: 'Work Breakdown 1',
+            },
+          },
+        };
+
+        // Call setCellValue on the first column
+        mockWbsColumns[0].setCellValue(newData, wbsNodeWithMetadata, currentData);
+
+        // Verify the tag value is cleared
+        expect(newData['wbs1']).toBeNull();
+
+        // Verify metadata is removed for this field
+        expect(newData['wbsMetadata']).toEqual({});
+      });
+
+      it('should preserve existing metadata for other WBS fields when updating one field', () => {
+        TestBed.inject(TakeoffAuditTrailTypicalDetailGridColumnDefinition);
+
+        const newData = {};
+        const wbsNodeWithMetadata = {
+          value: 'New Tag',
+          nodeId: 'node-new',
+          forestId: 'forest-new',
+          treeId: 'tree-new',
+          categoryName: 'Work Breakdown 1',
+        };
+        const currentData = {
+          wbs1: 'Existing Tag 1',
+          wbs2: 'Existing Tag 2',
+          wbsMetadata: {
+            wbs2: {
+              nodeId: 'node-existing',
+              forestId: 'forest-existing',
+              treeId: 'tree-existing',
+              categoryName: 'Work Breakdown 2',
+            },
+          },
+        };
+
+        // Call setCellValue on the first column (wbs1)
+        mockWbsColumns[0].setCellValue(newData, wbsNodeWithMetadata, currentData);
+
+        // Verify wbs1 is updated
+        expect(newData['wbs1']).toBe('New Tag');
+
+        // Verify wbs1 metadata is added
+        expect(newData['wbsMetadata']['wbs1']).toEqual({
+          nodeId: 'node-new',
+          forestId: 'forest-new',
+          treeId: 'tree-new',
+          categoryName: 'Work Breakdown 1',
+        });
+
+        // Verify wbs2 metadata is preserved
+        expect(newData['wbsMetadata']['wbs2']).toEqual({
+          nodeId: 'node-existing',
+          forestId: 'forest-existing',
+          treeId: 'tree-existing',
+          categoryName: 'Work Breakdown 2',
+        });
+      });
+
+      it('should handle undefined currentData gracefully', () => {
+        TestBed.inject(TakeoffAuditTrailTypicalDetailGridColumnDefinition);
+
+        const newData = {};
+        const wbsNodeWithMetadata = {
+          value: 'Tag Value',
+          nodeId: 'node-123',
+          forestId: 'forest-456',
+          treeId: 'tree-789',
+          categoryName: 'Work Breakdown 1',
+        };
+        const currentData = {}; // No wbsMetadata
+
+        // Call setCellValue on the first column
+        mockWbsColumns[0].setCellValue(newData, wbsNodeWithMetadata, currentData);
+
+        // Verify it works without existing metadata
+        expect(newData['wbs1']).toBe('Tag Value');
+        expect(newData['wbsMetadata']).toEqual({
+          wbs1: {
+            nodeId: 'node-123',
+            forestId: 'forest-456',
+            treeId: 'tree-789',
+            categoryName: 'Work Breakdown 1',
+          },
+        });
+      });
+    });
   });
 });

@@ -6,6 +6,7 @@ import {
 import { cloneDeep } from 'lodash';
 import * as quantityTakeoffManagerAction from './quantity-takeoff-manager.actions';
 import {
+  OriginType,
   PropertyResetRequest,
   QuantityTakeoffItem,
   QuantityTakeoffItemType,
@@ -82,16 +83,16 @@ describe('QunatityTakeoffItemDetailReducer', () => {
       const quantityTakeoffIds = ['item1', 'item2'];
       const result = quantityTakeoffManagerReducer(
         state,
-        quantityTakeoffManagerAction.itemDeleteSuccess({ quantityTakeoffIds: quantityTakeoffIds })
+        quantityTakeoffManagerAction.takeoffEntryDeleteSuccess({ quantityTakeoffIds: quantityTakeoffIds })
       );
 
       expect(result.quantityTakeoffIdsForDeletion).toEqual(quantityTakeoffIds);
     });
 
     it('should set isTakeoffItemDeleted false', () => {
-      const result = quantityTakeoffManagerReducer(state, quantityTakeoffManagerAction.itemDeleteFailed());
+      const result = quantityTakeoffManagerReducer(state, quantityTakeoffManagerAction.takeoffEntryDeleteFailure({ error: new Error('test') }));
 
-      expect(result.quantityTakeoffIdsForDeletion).toBeUndefined();
+      expect(result.quantityTakeoffIdsForDeletion).toBeFalsy();
     });
   });
 

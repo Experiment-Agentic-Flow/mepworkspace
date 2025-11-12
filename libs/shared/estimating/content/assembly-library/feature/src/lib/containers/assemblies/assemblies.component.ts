@@ -3,8 +3,8 @@ import { AngularSplitModule } from 'angular-split';
 import { ProviderScope, TRANSLOCO_SCOPE, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { cloneDeep } from 'lodash';
 import { filter, take, takeUntil } from 'rxjs/operators';
-import { AiDesignationsFacade, AssembliesFacade } from '@hcworkspace/shared/estimating/content/assembly-library/data-access';
-import { ContentList, SplitterConfig } from '@hcworkspace/shared/estimating/content/assembly-library/model';
+import { AssembliesFacade } from '@hcworkspace/shared/estimating/content/assembly-library/data-access';
+import { SplitterConfig } from '@hcworkspace/shared/estimating/content/assembly-library/model';
 import { AssembliesGridComponent } from '../../components/assemblies/assemblies-grid.component';
 import { featureScopeFactory, featureScopeName } from '../../transloco.scope';
 import { SharedContentListManagementFeatureModule } from '@hcworkspace/shared/content/list-management/feature';
@@ -14,12 +14,14 @@ import { Subject } from 'rxjs';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureFlags } from '../../../../../custom-assemblies-flags';
-import { DesignationsAutoCreateComponent } from '../designations-auto-create/designations-auto-create.component';
 import { DxPopupModule } from 'devextreme-angular';
 import { DropDownButtonItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { SharedSchedulesFeatureModule } from '@hcworkspace/shared/estimating/schedules/feature';
+import { ContentList } from '@hcworkspace/shared/content/list-management/model';
+import { SchedulesApi } from '@hcworkspace/shared/estimating/schedules/api';
 
 @Component({
   selector: 'mep-assemblies',
@@ -29,7 +31,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
     SharedContentListManagementFeatureModule,
     AssembliesGridComponent,
     AngularSplitModule,
-    DesignationsAutoCreateComponent,
+    SharedSchedulesFeatureModule,
     DxPopupModule,
     TranslocoDirective,
   ],
@@ -54,6 +56,7 @@ export class AssembliesComponent {
   customAddActions: DropDownButtonItem[] = [];
   showDesignationsAutoCreate: boolean = false;
   translationScope: ProviderScope | undefined;
+  showInProgressSpinner: boolean = false;
 
   @Input() assemblyCategory: string;
 
@@ -67,7 +70,7 @@ export class AssembliesComponent {
     private estimatesApi: EstimatesApi,
     private featureFlagsApi: FeatureFlagsApi,
     private translocoService: TranslocoService,
-    private aiDesignationsFacade: AiDesignationsFacade,
+    private schedulesApi: SchedulesApi,
     private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
     @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[]
   ) {
@@ -90,7 +93,8 @@ export class AssembliesComponent {
 
     this.translationScope = scopes.find((x) => x.scope === featureScopeName);
 
-    aiDesignationsFacade.createAiDesignationsSuccess$.pipe(takeUntilDestroyed()).subscribe(() => {
+    schedulesApi.createAiDesignationsSuccess$.pipe(takeUntilDestroyed()).subscribe(() => {
+      this.showInProgressSpinner = false;
       this.closePopUp();
     });
   }
@@ -138,8 +142,26 @@ export class AssembliesComponent {
   }
 
   closePopUp() {
-    this.aiDesignationsFacade.aiDrawingSelected(null);
+    this.schedulesApi.scheduleDrawingSelected(null);
     this.showDesignationsAutoCreate = false;
-    this.sharedGraphicalTakeoffApi.cancelSelectionRectangle();
+    this.sharedGraphicalTakeoffApi.cancelAllSelectionRectangles();
+    this.schedulesApi.deleteAllSchedules();
+  }
+
+  onProcessDesignations(currentSchedule) {
+    this.showInProgressSpinner = true;
+    const listCategories = 'Estimating:Designations';
+    const contentList = {
+      description: currentSchedule?.name,
+      parentId: null,
+      entityId: this.estimatesApi.selectedEstimateId(),
+    } as ContentList;
+    this.schedulesApi.createAiDesignationsAndContentList(
+      this.estimatesApi.selectedEstimateId(),
+      currentSchedule?.designations,
+      contentList,
+      listCategories,
+      currentSchedule?.drawingId
+    );
   }
 }

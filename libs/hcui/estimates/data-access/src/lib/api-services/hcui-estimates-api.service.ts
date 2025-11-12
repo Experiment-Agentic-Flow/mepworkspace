@@ -29,6 +29,10 @@ export class HcuiEstimatesApiService implements HcuiEstimatesApi, OnDestroy {
     this.selectedEstimatePhysicalDrawings$ = this.hcuiEstimatesFacade.selectedEstimatePhysicalDrawings$;
     this.selectedEstimatePhysicalDrawings = this.hcuiEstimatesFacade.selectedEstimatePhysicalDrawings;
   }
+  getEstimateWbsTreeByName(treeName: string): WorkBreakdownTree | null {
+    this.hcuiEstimatesFacade.wbsTreeList();
+    return this.hcuiEstimatesFacade.wbsTreeList().find((tree) => tree.name === treeName);
+  }
 
   ngOnDestroy() {
     this.alive = false;

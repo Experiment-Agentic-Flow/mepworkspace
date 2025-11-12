@@ -5,6 +5,7 @@ export type FabricSelectionRectangle = fabric.Rect & {
   groupId: string;
   id: string;
   type: 'rect';
+  drawingId: string;
 };
 
 export interface SelectionRectangle {
@@ -20,5 +21,15 @@ export interface SelectionRectangle {
     bl?: { x: number; y: number };
     br?: { x: number; y: number };
   };
+  id: string;  
+  drawingId: string;
+  status: SelectionRectangleStatus;
+  text?: string;
 }
 
+export enum SelectionRectangleStatus {
+  InProgress = 'In Progress',
+  Success = 'Success',
+  None = 'None',
+  NoResultsFound = 'No Results Found'
+}

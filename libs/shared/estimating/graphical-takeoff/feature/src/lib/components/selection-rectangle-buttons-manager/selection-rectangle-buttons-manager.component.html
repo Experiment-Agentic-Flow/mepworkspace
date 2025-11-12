@@ -1,0 +1,7 @@
+@for (buttonItem of buttonsItems(); track buttonItem.id) {
+  <mep-selection-rectangle-buttons
+    (onSubmit)="onSelectionRectangleSubmit($event)"
+    (onCancel)="onSelectionRectangleCancel()"
+    [buttonItem]="buttonItem"
+  ></mep-selection-rectangle-buttons>
+}
