@@ -38,7 +38,7 @@ export class TakeoffInProgressComponent {
 
   constructor(
     private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
-    private userSettingsApi: UserSettingsApi,
+    private readonly userSettingsApi: UserSettingsApi,
     private translocoService: TranslocoService
   ) {
     effect(() => {

@@ -1,8 +1,8 @@
 {
-  "name": "admin-assist-portal-distributor-branches-feature",
+  "name": "admin-assist-portal-branch-search-feature",
   "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
-  "sourceRoot": "libs/admin-assist-portal/distributor-branches/feature/src",
+  "sourceRoot": "libs/admin-assist-portal/branch-search/feature/src",
   "prefix": "mep",
   "tags": ["scope:admin-assist-portal", "type:feature"],
   "generators": {
@@ -15,17 +15,17 @@
       "executor": "@angular-eslint/builder:lint",
       "options": {
         "lintFilePatterns": [
-          "libs/admin-assist-portal/distributor-branches/feature/**/*.ts",
-          "libs/admin-assist-portal/distributor-branches/feature/**/*.html"
+          "libs/admin-assist-portal/branch-search/feature/**/*.ts",
+          "libs/admin-assist-portal/branch-search/feature/**/*.html"
         ]
       }
     },
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "libs/admin-assist-portal/distributor-branches/feature/jest.config.ts"
+        "jestConfig": "libs/admin-assist-portal/branch-search/feature/jest.config.ts"
       },
-      "outputs": ["{workspaceRoot}/testreports/admin-assist-portal-distributor-branches-feature"]
+      "outputs": ["{workspaceRoot}/testreports/admin-assist-portal-branch-search-feature"]
     }
   }
 }
