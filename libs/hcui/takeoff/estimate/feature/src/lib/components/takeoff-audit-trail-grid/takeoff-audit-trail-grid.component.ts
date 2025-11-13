@@ -632,14 +632,9 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         this.onToggleSpinner(false);
       });
 
-    combineLatest([this.takeoffOrchestratorApi.unlinkErrorInformation$])
-      .pipe(
-        takeUntil(this.unsubscribe$),
-        filter(([unlinkErrorInformation]) => unlinkErrorInformation?.errorMessage != null)
-      )
-      .subscribe(() => {
-        this.onToggleSpinner(false);
-      });
+    this.takeoffOrchestratorApi.unlinkErrorInformation$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.onToggleSpinner(false);
+    });
 
     combineLatest([this.annotationsApi.isAnnotationGroupsUpdated$, this.annotationsApi.isAnnotationGroupDeleted$])
       .pipe(
