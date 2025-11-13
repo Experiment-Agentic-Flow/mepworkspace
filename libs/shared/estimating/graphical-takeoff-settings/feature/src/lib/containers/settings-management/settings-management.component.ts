@@ -39,7 +39,7 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
   constructor(
     private sharedGraphicalTakeoffSettingsFacade: SharedGraphicalTakeoffSettingsFacade,
     private location: Location,
-    private userSettingsApi: UserSettingsApi,
+    private readonly userSettingsApi: UserSettingsApi,
     private featureFlagsApi: FeatureFlagsApi,
     private graphicalTakeoffSettingsFeatures: GraphicalTakeoffSettingsFeatures
   ) {}
