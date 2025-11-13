@@ -1,4 +1,5 @@
-import { ConversionUnitKey, CostItemFlags,CostLibraryItemService,CostLibraryDto,ItemDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { CostLibraryItemService,CostLibraryDto,ItemDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { ConversionUnitKey, CostItemFlags } from '@hcworkspace/ecui/shared/cost-types/model';
 import { FieldPath } from '@hcworkspace/ecui/utils-common';
 import { ColumnInfo, DataType, SimpleColumnInfo } from '@hcworkspace/ecui/utils-common-model';
 import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';

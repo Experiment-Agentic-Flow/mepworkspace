@@ -42,7 +42,7 @@ import {
 } from '@hcworkspace/ecui/utils-common-model';
 import { Subscription } from 'rxjs';
 import { Guid } from 'guid-typescript';
-import { CostType } from '@hcworkspace/ecui/shared/cost-types/data-access';
+import { CostType } from '@hcworkspace/ecui/shared/cost-types/model';
 import { moveItemInArray } from '@angular/cdk/drag-drop';
 import { cloneDeep } from 'lodash';
 import { TotalsPageItem, TotalsPageItemType } from '../../../data/totalspageitem';

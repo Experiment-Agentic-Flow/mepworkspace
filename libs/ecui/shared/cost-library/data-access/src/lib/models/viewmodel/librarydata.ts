@@ -1,6 +1,6 @@
 import { CostCenter as CostCenterVM} from './costcenter';
 import { Item as ItemVM } from './item';
-import { CostType as CostTypeVM, CostTypeDto } from '@hcworkspace/ecui/shared/cost-types/data-access';
+import { CostType as CostTypeVM, CostTypeDto } from '@hcworkspace/ecui/shared/cost-types/model';
 import { LibraryDataDto } from '../dto/costlibraries/librarydata';
 import { UnitWithCode } from "@hcworkspace/ecui/shared/units/data-access";
 import { Formula } from '@hcworkspace/ecui/shared/formulas/model';
