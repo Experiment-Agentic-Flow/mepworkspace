@@ -9,12 +9,12 @@ import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
 import { catchError, concatMap, debounceTime, filter, map, switchMap, withLatestFrom } from 'rxjs/operators';
 import * as AssemblyTakeoffAction from '../../lib/+state/shared/assembly-takeoff.actions';
+import { AssembliesContentProviderFactory } from '../services/assemblies-content-provider-factory';
 import { AssemblyTakeoffService } from '../services/assembly-takeoff.service';
 import * as AssemblyItemAction from './assembly-items/assembly-items.actions';
 import * as AssemblyTakeoffQuery from './assembly-takeoff.selectors';
 import * as AssemblyAction from './assembly/assembly.actions';
 import * as SharedAssemblyTakeoffAction from './shared/assembly-takeoff.actions';
-import { AssembliesContentProviderFactory } from '../services/assemblies-content-provider-factory';
 
 @Injectable()
 export class AssemblyTakeoffEffects {
@@ -175,12 +175,10 @@ export class AssemblyTakeoffEffects {
             this.assemblyMapperService.mapAssemblyItemToLineItem
           ) as EstimateLineItem[],
           isAssembly: true,
-          drawingId: action.annotationGroups?.[0]?.drawingId, // In MPR we give the line item the drawingId of the first annotation group
         };
 
         return TakeoffOrchestratorAction.generateLineItem({
           estimateLineItem: line,
-          annotationGroups: action?.annotationGroups,
         });
       })
     )

@@ -1,11 +1,10 @@
 import { Component } from '@angular/core';
-import { CoreTakeoffFacade, TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
-import { takeUntil } from 'rxjs/operators';
-import { Subject } from 'rxjs';
 import { HvacTakeoffFacade } from '@hcworkspace/hcui/takeoff/hvac/data-access';
+import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
 import { HvacTakeoffToolbarOptions } from '../../models/HvacTakeoffToolbarOptions';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
 @Component({
   selector: 'mep-hvac-takeoff-panel',
@@ -23,8 +22,8 @@ export class HvacTakeoffPanelComponent {
     private coreTakeoffFacade: CoreTakeoffFacade
   ) {}
 
-  onTakeoffItemCommitted(annotationGroups: AnnotationGroup[]) {
-    this.hvacTakeoffFacade.takeoffCommitted(annotationGroups);
+  onTakeoffItemCommitted() {
+    this.hvacTakeoffFacade.takeoffCommitted();
   }
 
   ngOnInit(): void {
