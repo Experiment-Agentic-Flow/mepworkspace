@@ -61,16 +61,8 @@
     </button>
   </div>
 
-  @if (showScanSchedulesPopup) {
-    <mep-ai-schedule-reader 
-      (cancelButtonClicked)="onSchedulePopupCancelButtonClicked()"
-      (processButtonClicked)="onProcessDesignations($event)"
-      [showInProgressSpinner]="showInProgressSpinner"
-      [title]="scheduleReaderTile"
-      [description]="scheduleReaderDescription"
-    ></mep-ai-schedule-reader>
-  }
-
+  
+     <ng-container #dynamicComponentContainer></ng-container>
 
 </ng-container>
 
