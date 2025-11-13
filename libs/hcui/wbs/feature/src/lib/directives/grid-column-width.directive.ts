@@ -17,8 +17,11 @@ export class GridColumnWidthDirective implements OnInit, OnDestroy {
 
   ngOnInit() {
     const tdCell = this.elementRef.nativeElement.closest('td');
-    if (tdCell) this.resizeObserver.observe(tdCell);
-    else console.warn('No TD cell found for column width detection');
+    if (tdCell) {
+      this.resizeObserver.observe(tdCell);
+    } else {
+      console.warn('No TD cell found for column width detection');
+    }
   }
 
   ngOnDestroy() {
