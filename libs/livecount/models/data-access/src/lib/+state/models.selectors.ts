@@ -22,10 +22,6 @@ export const getModelOrchestratorState = createSelector(
   getModelsState,
   (state) => state.modelsOrchestratorState
 );
-export const getIsModelDeleted = createSelector(
-  getModelsState,
-  (state) => state.isModelDeleted
-);
 
 export const ModelsQuery = {
   getAllModels,
@@ -38,5 +34,4 @@ export const ModelsQuery = {
   getTemplates,
   getTemplatesLoaded,
   getModelOrchestratorState,
-  getIsModelDeleted
 };

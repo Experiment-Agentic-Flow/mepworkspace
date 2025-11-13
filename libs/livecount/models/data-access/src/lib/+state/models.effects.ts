@@ -12,6 +12,9 @@ import {
 import { MODELS_TEMPLATE_APP_SETTING_KEY } from './models.reducer';
 import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { ENVIRONMENT_APPLICATION_ID } from '@hcworkspace/shared/platform/tokens';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { TranslocoService } from '@jsverse/transloco';
+import { featureScopeName } from '../../../../feature/src/lib/transloco.scope';
 
 @Injectable()
 export class ModelsEffects {
@@ -38,10 +41,16 @@ export class ModelsEffects {
         return this.modelsService.deleteModels(_action.modelIds).pipe(
           map((isDeleted) => {
             if (isDeleted) {
+              this.toastService.success(
+              this.translocoService.translate(`${featureScopeName}.newModelList.deleteModel.deleteSuccessful`)
+            );
               return ModelsActions.deleteModelSuccess({ modelIds: _action.modelIds });
             }
           }),
           catchError((error) => {
+            this.toastService.error(
+              this.translocoService.translate(`${featureScopeName}.newModelList.deleteModel.deleteFailed`)
+            );
             return of(ModelsActions.deleteModelError(error));
           })
         );
@@ -158,7 +167,9 @@ export class ModelsEffects {
     private modelsService: ModelsService,
     private applicationSettingsGroupService: ApplicationSettingsGroupService,
     @Inject(ENVIRONMENT_APPLICATION_ID) private applicationId: string,
-    private readonly licenseApi: LicenseApi
+    private readonly licenseApi: LicenseApi,
+    private toastService: MepToastService,
+    private translocoService: TranslocoService
   ) {}
 }
 

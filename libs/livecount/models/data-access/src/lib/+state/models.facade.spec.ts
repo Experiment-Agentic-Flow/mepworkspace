@@ -209,25 +209,10 @@ describe('ModelsFacade', () => {
       const storeMock = TestBed.inject(MockStore);
       const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
       const subject = TestBed.inject(ModelsFacade);
-      let model: Model3D = {
-        id: 'modelID',
-        estimateId: '',
-        connectFileId: '',
-        name: '3D Model File Name',
-        thumbnailPath: '',
-        createdDate: '',
-        status: '',
-        groupingDefinition: [],
-        selectedItemTypes: [],
-        activeProperties: [],
-        customerId: 'CustomerId',
-        projectId: 'ProjectId',
-        versionId: '1',
-        isModelConverted: false,
-      };
-      subject.deleteModel(model);
+      const modelIds = ['modelID1', 'modelID2', 'modelID3'];
+      subject.deleteModels(modelIds);
       const action = dispatchSpy.mock.calls[0][0];
-      expect(action).toEqual(ModelsAction.deleteModel({ model }));
+      expect(action).toEqual(ModelsAction.deleteModels({ modelIds }));
     });
   });
 
@@ -479,28 +464,4 @@ describe('ModelsFacade', () => {
       expect(action).toEqual(ModelsAction.handleModelConversionFailure({ jobModelId }));
     });
   });
-
-  describe('modelDeleted$', () => {
-  it('should fetch the modelDeleted status from state when true', () => {
-    const expectedDeletedStatus = true;
-    const storeMock = TestBed.inject(MockStore);
-    storeMock.overrideSelector(ModelsSelector.ModelsQuery.getIsModelDeleted, expectedDeletedStatus);
-    const subject = TestBed.inject(ModelsFacade);
-    let actualDeletedStatus;
-    subject.modelDeleted$.subscribe((status) => (actualDeletedStatus = status));
-
-    expect(actualDeletedStatus).toEqual(expectedDeletedStatus);
-  });
-
-  it('should fetch the modelDeleted status from state when false', () => {
-    const expectedDeletedStatus = false;
-    const storeMock = TestBed.inject(MockStore);
-    storeMock.overrideSelector(ModelsSelector.ModelsQuery.getIsModelDeleted, expectedDeletedStatus);
-    const subject = TestBed.inject(ModelsFacade);
-    let actualDeletedStatus;
-    subject.modelDeleted$.subscribe((status) => (actualDeletedStatus = status));
-
-    expect(actualDeletedStatus).toEqual(expectedDeletedStatus);
-  });
-});
 });

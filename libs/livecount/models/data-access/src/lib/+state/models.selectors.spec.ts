@@ -166,18 +166,4 @@ describe('models selectors', () => {
     const results = ModelsQuery.getModelOrchestratorState(storeState);
     expect(results).toEqual(modelsState.modelsOrchestratorState);
   });
-
-  describe('getIsModelDeleted', () => {
-  it('should return true when model deletion succeeds', () => {
-    modelsState.isModelDeleted = true;
-    const results = ModelsQuery.getIsModelDeleted(storeState);
-    expect(results).toBe(true);
-  });
-
-  it('should return false when model deletion fails', () => {
-    modelsState.isModelDeleted = false;
-    const results = ModelsQuery.getIsModelDeleted(storeState);
-    expect(results).toBe(false);
-  });
-});
 });
