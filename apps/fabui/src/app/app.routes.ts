@@ -191,7 +191,9 @@ export const appRoutes: Route[] = [
   {
     path: 'projects',
     loadComponent: () =>
-      import('@hcworkspace/fabui/learning/feature').then((m) => m.ProjectsPageComponent),
+      import('libs/fabui/learning/feature/src/lib/components/projects/projects-page.component').then(
+        (m) => m.ProjectsPageComponent
+      ),
     canActivate: [canActivateWithValidAuthentication],
     data: {
       topBarElements: {
