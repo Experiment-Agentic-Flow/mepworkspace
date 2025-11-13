@@ -38,7 +38,6 @@ import {
   deleteTakeoffSuccess,
   discardPendingAnnotationGroup,
   discardPendingAnnotationGroupsByMultiPageId,
-  linkAnnotationSuccess,
   loadDrawingAnnotations,
   loadDrawingAnnotationsSuccess,
   manuallyAlignDrawingsError,
@@ -755,7 +754,6 @@ export function annotationsReducer(
       break;
     }
 
-    case linkAnnotationSuccess.type:
     case AnnotationCommands.syncLinkedAnnotationGroup.type: {
       const annotationGroups = [...state.annotationGroups];
       const linkedAnnotationGroup = annotationGroups.find(

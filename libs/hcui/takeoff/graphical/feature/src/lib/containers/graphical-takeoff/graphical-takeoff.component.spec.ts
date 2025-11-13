@@ -1477,7 +1477,7 @@ describe('GraphicalTakeoffComponent', () => {
           } as TakeoffInProgress);
         });
 
-        it('should call commitTakeoff on coreTakeoffFacade', () => {
+        it('should call commitTakeoff on coreTakeoffFacade when selected line item is not the same with takeoff in progress', () => {
           const annotationGroup = {
             id: 'annotationGroupId',
             estimateId: 'estimateId',
@@ -1510,7 +1510,7 @@ describe('GraphicalTakeoffComponent', () => {
           } as TakeoffInProgress);
         });
 
-        it('should call linkLineItemAnnotation on stateService', () => {
+        it('should call linkLineItemAnnotation on stateService when selected line item is the same with takeoff in progress', () => {
           let groupQuantities: Quantities = {
             countedCount: 3,
             countedLength: 3.5,
