@@ -56,7 +56,7 @@ export class TakeoffOrchestratorFacade {
     itemDescription: string;
     annotationSourceName: string;
     drawingId: string;
-    annotationGroupToSave?: AnnotationGroup;
+    annotationGroupsToSave?: AnnotationGroup[];
   }) {
     this.store.dispatch(TakeoffOrchestratorActions.linkLineItemAnnotation({ linkItem }));
   }

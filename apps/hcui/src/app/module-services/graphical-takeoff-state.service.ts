@@ -93,7 +93,7 @@ export class GraphicalTakeoffStateService extends StateService {
     itemDescription: string;
     annotationSourceName: string;
     drawingId: string;
-    annotationGroupToSave?: AnnotationGroup;
+    annotationGroupsToSave?: AnnotationGroup[];
   }) {
     this.takeoffOrchestratorFacade.linkLineItemAnnotation(linkItem);
   }
