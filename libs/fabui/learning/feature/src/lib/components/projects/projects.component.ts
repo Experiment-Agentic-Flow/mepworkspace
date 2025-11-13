@@ -730,5 +730,28 @@ export class ProjectsComponent implements OnInit {
     const slug = projectNameToSlug(project.name);
     this.router.navigate(['/projects', slug]);
   }
+
+  /**
+   * Get badge color based on project status
+   * Used in simple fallback card when FAB_6_ENHANCED_CARDS is disabled
+   */
+  getStatusColor(status: string): 'primary' | 'secondary' | 'tertiary' | 'success' | 'warning' | 'danger' {
+    switch (status.toLowerCase()) {
+      case 'active':
+      case 'in progress':
+        return 'primary';
+      case 'planning':
+        return 'secondary';
+      case 'completed':
+        return 'success';
+      case 'on hold':
+        return 'warning';
+      case 'delayed':
+      case 'at risk':
+        return 'danger';
+      default:
+        return 'tertiary';
+    }
+  }
 }
 
