@@ -58,14 +58,14 @@ export class ProjectsComponent implements OnInit {
   private featureFlagsApi = inject(FeatureFlagsApi);
   
   /**
-   * FAB-6 Feature Flags: Granular control for each UI enhancement
+   * Corsa Feature Flags: Granular control for each UI enhancement
    * Engineering can implement and remove flags incrementally as features complete
    */
-  showStatsCards = this.featureFlagsApi.getFlagStatus('FAB_6_STATS_CARDS');
-  showFiltersToolbar = this.featureFlagsApi.getFlagStatus('FAB_6_FILTERS_TOOLBAR');
-  showViewToggle = this.featureFlagsApi.getFlagStatus('FAB_6_VIEW_TOGGLE');
-  showAdvancedModal = this.featureFlagsApi.getFlagStatus('FAB_6_ADVANCED_MODAL');
-  showEnhancedCards = this.featureFlagsApi.getFlagStatus('FAB_6_ENHANCED_CARDS');
+  showStatsCards = this.featureFlagsApi.getFlagStatus('Corsa_Projects_StatsCards');
+  showFiltersToolbar = this.featureFlagsApi.getFlagStatus('Corsa_Projects_FiltersToolbar');
+  showViewToggle = this.featureFlagsApi.getFlagStatus('Corsa_Projects_ViewToggle');
+  showAdvancedModal = this.featureFlagsApi.getFlagStatus('Corsa_Projects_AdvancedModal');
+  showEnhancedCards = this.featureFlagsApi.getFlagStatus('Corsa_Projects_EnhancedCards');
 
   projects = signal<Project[]>([]);
   filteredProjects = signal<Project[]>([]);
@@ -729,6 +729,29 @@ export class ProjectsComponent implements OnInit {
   onProjectClick(project: Project): void {
     const slug = projectNameToSlug(project.name);
     this.router.navigate(['/projects', slug]);
+  }
+
+  /**
+   * Get badge color based on project status
+   * Used in simple fallback card when Corsa_Projects_EnhancedCards is disabled
+   */
+  getStatusColor(status: string): 'primary' | 'secondary' | 'tertiary' | 'success' | 'warning' | 'danger' {
+    switch (status.toLowerCase()) {
+      case 'active':
+      case 'in progress':
+        return 'primary';
+      case 'planning':
+        return 'secondary';
+      case 'completed':
+        return 'success';
+      case 'on hold':
+        return 'warning';
+      case 'delayed':
+      case 'at risk':
+        return 'danger';
+      default:
+        return 'tertiary';
+    }
   }
 }
 
