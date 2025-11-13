@@ -3,8 +3,8 @@ alwaysApply: true
 ---
 # FAB UI Architecture Guide
 
-> **Last Updated:** November 4, 2025  
-> **Based on:** Mike Warden's refactoring (commit ed2a4cb)  
+> **Last Updated:** November 13, 2025  
+> **Based on:** Mike Warden's refactoring (commit ed2a4cb) + Feature flag improvements (commit 9eaee345d5b)  
 > **SCSS Pattern:** Adrian's approach from FAB-3 (components import `trimbleThemes/theme.scss` directly)
 
 ## 📋 Overview
@@ -484,6 +484,158 @@ Then:
 6. Export in `feature/src/index.ts`
 7. Add route in `app.routes.ts`
 8. Build and test!
+
+---
+
+## 🆕 Recent Improvements (November 2025)
+
+### Feature Flag Best Practices
+
+Based on Mike Warden's code review and improvements:
+
+**✅ DO: Use `FeatureFlagsApi.getFlagStatus()` with Signals**
+
+```typescript
+import { inject } from '@angular/core';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+
+export class MyComponent {
+  private featureFlagsApi = inject(FeatureFlagsApi);
+  
+  // ✅ CORRECT: Get Signal, auto-updates reactively
+  showFeature = this.featureFlagsApi.getFlagStatus('Corsa_Projects_StatsCards');
+  
+  // Use in template
+  // @if (showFeature()) { ... }
+}
+```
+
+**❌ DON'T: Cache flags or use MepFeatureService**
+
+```typescript
+// ❌ WRONG: Don't cache flags in constructor
+private featureFlags: string[] = [];
+
+constructor(private mepFeatureService: MepFeatureService) {
+  mepFeatureService.requestFeatureFlags()
+    .subscribe(flags => this.featureFlags = flags);
+}
+```
+
+**See:** `.github/instructions/feature-flags.instructions.md` for complete guide
+
+---
+
+### Standalone Components (No NgModules)
+
+FAB UI has migrated to **standalone components** exclusively:
+
+**✅ DO: Use standalone components with direct imports**
+
+```typescript
+import { Component } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { ModusWcButton } from '@trimble-oss/moduswebcomponents-angular';
+
+@Component({
+  selector: 'fabui-my-component',
+  standalone: true,  // ✅ Required
+  imports: [CommonModule, ModusWcButton],  // ✅ Direct imports
+  // NO schemas needed for Modus 2.0
+  template: `<modus-wc-button>Click</modus-wc-button>`
+})
+export class MyComponent {}
+```
+
+**✅ DO: Use `loadComponent()` in routes**
+
+```typescript
+// app.routes.ts
+{
+  path: 'projects',
+  loadComponent: () => 
+    import('libs/fabui/learning/feature/src/lib/components/projects/projects.component')
+      .then(m => m.ProjectsComponent)
+}
+```
+
+**❌ DON'T: Create feature modules**
+
+```typescript
+// ❌ WRONG: No NgModules in FAB UI
+@NgModule({
+  declarations: [MyComponent],
+  imports: [CommonModule]
+})
+export class MyFeatureModule {}
+```
+
+**See:** `.github/instructions/angular-standalone-components.instructions.md` for complete guide
+
+---
+
+### NgRx Testing Patterns
+
+Mike Warden added comprehensive NgRx testing patterns:
+
+**✅ DO: Test Actions, Reducers, Effects, Selectors, Facades**
+
+```typescript
+// Example: Testing a Facade
+describe('DataAccessFacade', () => {
+  let facade: DataAccessFacade;
+  let store: MockStore;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [
+        DataAccessFacade,
+        provideMockStore({
+          selectors: [
+            { selector: ProjectsSelectors.selectProjects, value: [] }
+          ]
+        })
+      ]
+    });
+
+    facade = TestBed.inject(DataAccessFacade);
+    store = TestBed.inject(MockStore);
+    spyOn(store, 'dispatch');
+  });
+
+  it('should dispatch getProjects action', () => {
+    facade.getProjects();
+    expect(store.dispatch).toHaveBeenCalledWith(ProjectsActions.getProjects());
+  });
+});
+```
+
+**See:** `.github/instructions/ngrx-testing.instructions.md` for complete patterns
+
+---
+
+## 📚 New Documentation Resources
+
+### Comprehensive Guides Added
+
+1. **Feature Flags** → `.github/instructions/feature-flags.instructions.md`
+   - ✅ Correct pattern: `getFlagStatus()` with Signals
+   - ❌ Anti-pattern: Caching flags in constructor
+   - Three-level naming convention
+   - UI prototyping vs production defaults
+
+2. **Standalone Components** → `.github/instructions/angular-standalone-components.instructions.md`
+   - ✅ Standalone component setup
+   - ✅ Direct `loadComponent()` routing
+   - ❌ No NgModules required
+   - Migration patterns from modules
+
+3. **NgRx Testing** → `.github/instructions/ngrx-testing.instructions.md`
+   - Actions test patterns
+   - Reducers test patterns
+   - Effects test patterns (marble testing)
+   - Selectors test patterns
+   - Facades test patterns
 
 ---
 
