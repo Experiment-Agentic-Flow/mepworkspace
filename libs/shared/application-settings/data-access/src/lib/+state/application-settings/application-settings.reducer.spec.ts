@@ -234,6 +234,7 @@ describe('ApplicationSettings Reducer', () => {
     const newState: ApplicationSettingsState = reducer(state, action);
 
     expect(newState.companyDetails).toEqual(companyDetails);
+    expect(newState.error).toBeNull();
   });
 
   it('should set companyDetails on saveCompanyDetailsSuccess', () => {
