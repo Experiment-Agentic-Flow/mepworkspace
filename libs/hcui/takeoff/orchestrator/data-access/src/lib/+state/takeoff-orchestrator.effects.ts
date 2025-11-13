@@ -4,7 +4,6 @@ import { TakeoffOrchestratorApi, TakeoffOrchestratorEvents } from '@hcworkspace/
 import { TAKEOFF_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/hcui/takeoff/orchestrator/tokens';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { AnnotationCommands } from '@hcworkspace/shared/estimating/annotations/api';
-import * as AnnotationsActions from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
   AnnotationGroup,
   AnnotationGroupSaveObject,
@@ -53,9 +52,9 @@ export class TakeoffOrchestratorEffects {
     private store: Store<TakeoffOrchestratorPartialState>
   ) {}
 
-  private linkLineItemAnnotation_annotationGroupsToSave: Map<string, AnnotationGroup> = new Map<
+  private linkLineItemAnnotation_annotationGroupsToSave: Map<string, AnnotationGroup[]> = new Map<
     string,
-    AnnotationGroup
+    AnnotationGroup[]
   >();
 
   /**
@@ -132,7 +131,7 @@ export class TakeoffOrchestratorEffects {
               );
 
               if (this.linkLineItemAnnotation_annotationGroupsToSave.has(linkResultInformation.measurementId)) {
-                const annotationGroupToSave = this.linkLineItemAnnotation_annotationGroupsToSave.get(
+                const annotationGroupsToSave = this.linkLineItemAnnotation_annotationGroupsToSave.get(
                   linkResultInformation.measurementId
                 );
 
@@ -140,15 +139,15 @@ export class TakeoffOrchestratorEffects {
 
                 // save annotation group to state
                 this.store.dispatch(
-                  TakeoffOrchestratorAction.syncSavedAnnotationGroups({ annotationGroups: [annotationGroupToSave] })
+                  TakeoffOrchestratorAction.syncSavedAnnotationGroups({ annotationGroups: annotationGroupsToSave })
                 );
               } else {
                 this.store.dispatch(
-                  AnnotationsActions.linkAnnotationSuccess(
-                    linkResultInformation.estimateLineItemId,
-                    linkResultInformation.measurementId,
-                    linkResultInformation.itemDescription
-                  )
+                  TakeoffOrchestratorAction.syncLinkedAnnotationGroup({
+                    estimateLineItemId: linkResultInformation.estimateLineItemId,
+                    measurementId: linkResultInformation.measurementId,
+                    itemDescription: linkResultInformation.itemDescription,
+                  })
                 );
               }
 
@@ -494,11 +493,11 @@ export class TakeoffOrchestratorEffects {
     this.actions$.pipe(
       ofType(TakeoffOrchestratorActions.linkLineItemAnnotation),
       switchMap((action) => {
-        if (action.linkItem.annotationGroupToSave) {
+        if (action.linkItem.annotationGroupsToSave) {
           // keep annotation group to save
           this.linkLineItemAnnotation_annotationGroupsToSave.set(
             action.linkItem.measurementId,
-            action.linkItem.annotationGroupToSave
+            action.linkItem.annotationGroupsToSave
           );
         }
 
@@ -700,6 +699,19 @@ export class TakeoffOrchestratorEffects {
       ofType(TakeoffOrchestratorAction.syncSavedAnnotationGroups),
       map((action) => {
         return AnnotationCommands.syncSavedAnnotationGroups(action.annotationGroups);
+      })
+    )
+  );
+
+  syncLinkedAnnotationGroup$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(TakeoffOrchestratorAction.syncLinkedAnnotationGroup),
+      map((action) => {
+        return AnnotationCommands.syncLinkedAnnotationGroup(
+          action.estimateLineItemId,
+          action.measurementId,
+          action.itemDescription
+        );
       })
     )
   );
