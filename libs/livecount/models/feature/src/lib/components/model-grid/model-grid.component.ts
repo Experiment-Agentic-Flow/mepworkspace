@@ -266,9 +266,8 @@ export class ModelGridComponent implements OnInit, AfterViewInit, OnDestroy {
 
     deleteDialog.afterClosed$.subscribe((deleteConfirmed) => {
       if (deleteConfirmed) {
-        selectedModels.forEach((selectedModel) => {
-          this.modelsFacade.deleteModel(selectedModel);
-        });
+        const modelIds = selectedModels.map(model => model.id);
+        this.modelsFacade.deleteModels(modelIds);
         this.mepGrid.dxGrid?.instance?.deselectAll();
       }
     });

@@ -89,7 +89,7 @@ export const partialModelsReducer = createReducer<ModelsState>(
   on(ModelsActions.deleteModelSuccess, (state, action) => ({
     ...state,
     isModelDeleted: true,
-    modelsList: state.modelsList.filter((model) => model.id !== action.modelId),
+    modelsList: state.modelsList.filter((model) => !action.modelIds.includes(model.id)),
   })),
   on(ModelsActions.deleteModelError, (state, action) => ({
     ...state,

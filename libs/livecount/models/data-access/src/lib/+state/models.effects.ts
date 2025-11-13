@@ -31,14 +31,14 @@ export class ModelsEffects {
     )
   );
 
-  deleteModel$ = createEffect(() =>
+  deleteModels$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(ModelsActions.deleteModel),
+      ofType(ModelsActions.deleteModels),
       concatMap((_action) => {
-        return this.modelsService.deleteModel(_action.model).pipe(
+        return this.modelsService.deleteModels(_action.modelIds).pipe(
           map((isDeleted) => {
             if (isDeleted) {
-              return ModelsActions.deleteModelSuccess({ modelId: _action.model.id });
+              return ModelsActions.deleteModelSuccess({ modelIds: _action.modelIds });
             }
           }),
           catchError((error) => {
