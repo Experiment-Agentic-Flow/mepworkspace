@@ -299,14 +299,9 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
         this.takeoffOrchestratorApi.createTakeoffHubConnection(selectedEstimateId, userId, this.transactionId);
       });
 
-    this.stateService.linkErrorInformation$
-      .pipe(
-        takeUntil(this.unsubscribe$),
-        filter((linkErrorInformation) => linkErrorInformation != null)
-      )
-      .subscribe(() => {
-        this.onToggleSpinner(false);
-      });
+    this.takeoffOrchestratorApi.linkErrorInformation$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.onToggleSpinner(false);
+    });
 
     this.stateService.linkSuccessResult$
       .pipe(
