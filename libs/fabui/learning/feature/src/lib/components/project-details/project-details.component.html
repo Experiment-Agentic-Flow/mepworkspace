@@ -41,18 +41,26 @@
             <!-- Tabs -->
             <div class="tabs-container">
               <div class="tabs">
-                <button 
-                  class="tab" 
-                  [class.active]="activeTab() === 'corsa-views'" 
-                  (click)="onTabChange('corsa-views')">
-                  Corsa Views
-                </button>
-                <button 
-                  class="tab" 
-                  [class.active]="activeTab() === 'models'" 
-                  (click)="onTabChange('models')">
-                  Models
-                </button>
+                <!-- Corsa_ProjectDetails_CorsaViews: Corsa Views Tab -->
+                @if (showCorsaViews()) {
+                  <button 
+                    class="tab" 
+                    [class.active]="activeTab() === 'corsa-views'" 
+                    (click)="onTabChange('corsa-views')">
+                    Corsa Views
+                  </button>
+                }
+                
+                <!-- Corsa_ProjectDetails_ModelsTab: Models Tab -->
+                @if (showModelsTab()) {
+                  <button 
+                    class="tab" 
+                    [class.active]="activeTab() === 'models'" 
+                    (click)="onTabChange('models')">
+                    Models
+                  </button>
+                }
+                
                 <button 
                   class="tab" 
                   [class.active]="activeTab() === 'activity'" 
@@ -69,28 +77,31 @@
             </div>
 
             <!-- Filter Toolbar (only for models tab) -->
-            @if (activeTab() === 'models') {
+            <!-- Corsa_ProjectDetails_AdvancedFiltering: Filter Toolbar -->
+            @if (activeTab() === 'models' && showAdvancedFiltering()) {
         <div class="filter-toolbar">
           <div class="filter-toolbar-main">
-            <!-- View Toggle -->
-            <div class="view-toggle-group">
-              <modus-wc-button
-                [variant]="viewMode() === 'grid' ? 'fill' : 'outlined'"
-                color="tertiary"
-                size="md"
-                ariaLabel="Grid view"
-                (buttonClick)="viewMode.set('grid')">
-                <i class="modus-icons">view_grid</i>
-              </modus-wc-button>
-              <modus-wc-button
-                [variant]="viewMode() === 'list' ? 'fill' : 'outlined'"
-                color="tertiary"
-                size="md"
-                ariaLabel="List view"
-                (buttonClick)="viewMode.set('list')">
-                <i class="modus-icons">view_list</i>
-              </modus-wc-button>
-            </div>
+            <!-- Corsa_ProjectDetails_ViewToggle: View Toggle -->
+            @if (showViewToggle()) {
+              <div class="view-toggle-group">
+                <modus-wc-button
+                  [variant]="viewMode() === 'grid' ? 'fill' : 'outlined'"
+                  color="tertiary"
+                  size="md"
+                  ariaLabel="Grid view"
+                  (buttonClick)="viewMode.set('grid')">
+                  <i class="modus-icons">view_grid</i>
+                </modus-wc-button>
+                <modus-wc-button
+                  [variant]="viewMode() === 'list' ? 'fill' : 'outlined'"
+                  color="tertiary"
+                  size="md"
+                  ariaLabel="List view"
+                  (buttonClick)="viewMode.set('list')">
+                  <i class="modus-icons">view_list</i>
+                </modus-wc-button>
+              </div>
+            }
 
             <!-- Type Filter -->
             <div class="custom-dropdown">
@@ -185,7 +196,8 @@
     <!-- Scrollable Content Area -->
     <div class="scrollable-content">
       <!-- Corsa Views Tab -->
-      @if (activeTab() === 'corsa-views') {
+      <!-- Corsa_ProjectDetails_CorsaViews: Corsa Views Content -->
+      @if (activeTab() === 'corsa-views' && showCorsaViews()) {
         <div class="corsa-views-section">
           <div class="section-header">
             <div class="header-left">
@@ -257,7 +269,8 @@
       }
 
       <!-- Models Tab -->
-      @if (activeTab() === 'models') {
+      <!-- Corsa_ProjectDetails_ModelsTab: Models Content -->
+      @if (activeTab() === 'models' && showModelsTab()) {
         <div class="models-section">
           <div class="section-header">
             <div class="header-left">
@@ -356,6 +369,27 @@
       }
 
       <!-- Activity Tab -->
+      <!-- Fallback: When Corsa Views and Models tabs are disabled -->
+      @if (activeTab() === 'corsa-views' && !showCorsaViews()) {
+        <div class="fallback-content">
+          <div class="fallback-message">
+            <i class="modus-icons fallback-icon">view_in_ar</i>
+            <h3>Corsa Views</h3>
+            <p>This feature is currently unavailable.</p>
+          </div>
+        </div>
+      }
+      
+      @if (activeTab() === 'models' && !showModelsTab()) {
+        <div class="fallback-content">
+          <div class="fallback-message">
+            <i class="modus-icons fallback-icon">folder</i>
+            <h3>Models</h3>
+            <p>This feature is currently unavailable.</p>
+          </div>
+        </div>
+      }
+      
       @if (activeTab() === 'activity') {
         <div class="tab-content">
           <div class="coming-soon">
@@ -437,7 +471,9 @@
     </div>
 
     <!-- Right Sidebar -->
-    <div class="sidebar">
+    <!-- Corsa_ProjectDetails_Sidebar: Project Details Sidebar -->
+    @if (showSidebar()) {
+      <div class="sidebar">
       <div class="sidebar-content">
         <h3 class="sidebar-title">Project Details</h3>
         
@@ -498,5 +534,6 @@
         </div>
       </div>
     </div>
+    }
   }
 </div>

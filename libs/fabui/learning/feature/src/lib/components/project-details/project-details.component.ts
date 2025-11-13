@@ -1,4 +1,4 @@
-import { Component, OnInit, signal, computed, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { Component, OnInit, signal, computed, inject, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -11,6 +11,7 @@ import {
   Project,
   projectNameToSlug,
 } from '@hcworkspace/fabui/learning/data-access';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 // Mock file interface
 interface ProjectFile {
@@ -58,6 +59,19 @@ interface FilterOption {
   styleUrls: ['./project-details.component.scss'],
 })
 export class ProjectDetailsComponent implements OnInit {
+  // ===== Feature Flags - Corsa Project Details =====
+  private featureFlagsApi = inject(FeatureFlagsApi);
+  
+  /**
+   * Corsa_ProjectDetails Feature Flags: Granular control for each UI section
+   * Engineering can implement and remove flags incrementally as features complete
+   */
+  showCorsaViews = this.featureFlagsApi.getFlagStatus('Corsa_ProjectDetails_CorsaViews');
+  showModelsTab = this.featureFlagsApi.getFlagStatus('Corsa_ProjectDetails_ModelsTab');
+  showViewToggle = this.featureFlagsApi.getFlagStatus('Corsa_ProjectDetails_ViewToggle');
+  showAdvancedFiltering = this.featureFlagsApi.getFlagStatus('Corsa_ProjectDetails_AdvancedFiltering');
+  showSidebar = this.featureFlagsApi.getFlagStatus('Corsa_ProjectDetails_Sidebar');
+  
   // State
   projectSlug = signal<string>('');
   project = signal<Project | null>(null);
