@@ -1,6 +1,5 @@
 import { Injectable, Signal } from '@angular/core';
 import { HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
-import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { Menu, MenuOptions } from '@hcworkspace/shared/application/navigation/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
@@ -15,6 +14,7 @@ import { AllEstimatesMenuService } from '../services/all-estimates-menu.service'
 import { MyContentMenuService } from '../services/my-content-menu.service';
 import { MenuDefinition } from './menu-definition';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
+import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 
 @Injectable({
   providedIn: 'root',
@@ -33,7 +33,7 @@ export class MenuEstimatesConfig {
     private myContentMenuService: MyContentMenuService,
     private allEstimatesService: AllEstimatesMenuService,
     private applicationSettingsApi: ApplicationSettingsApi,
-    private wbsFacade: WbsFacade,
+    private hcuiWbsApi: HcuiWbsApi,
     private featureFlagsApi: FeatureFlagsApi
   ) {
     this.getMenuItems();
@@ -98,7 +98,7 @@ export class MenuEstimatesConfig {
     ]).pipe(
       map(([estimate, companySettings]) => {
         const entry = [];
-        const companyCategories = this.wbsFacade.getCompanyCategoriesWithoutTier(
+        const companyCategories = this.hcuiWbsApi.getCompanyCategoriesWithoutTier(
           companySettings.region,
           this.setAvailableIndustry(this.hvacIndustryEnabled())
         );
