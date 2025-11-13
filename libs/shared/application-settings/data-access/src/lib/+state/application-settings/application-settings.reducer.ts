@@ -87,6 +87,7 @@ const applicationSettingsReducer = createReducer(
   on(ApplicationSettingsActions.loadCompanyDetailsSuccess, (state, { companyDetails }) => ({
     ...state,
     companyDetails,
+    error: null,
   })),
 
   on(ApplicationSettingsActions.saveCompanyDetailsSuccess, (state, { companyDetails }) => ({

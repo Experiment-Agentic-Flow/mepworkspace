@@ -80,7 +80,7 @@ export class CompanyDetailsComponent implements OnDestroy, AfterViewInit {
       const error = this.applicationSettingsApi.companyDetailsError();
 
       // Process the uploaded file preview only once when present
-      if (this.uploadedFile !== null) {
+      if (this.uploadedFile) {
         if (error) {
           this.uploadedFile = null;
           return;
