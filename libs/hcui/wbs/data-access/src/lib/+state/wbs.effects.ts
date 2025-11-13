@@ -6,7 +6,6 @@ import { TranslocoService } from '@jsverse/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Observable, of, zip } from 'rxjs';
 import { catchError, exhaustMap, map, switchMap, take, tap, withLatestFrom } from 'rxjs/operators';
-import { WbsStateService } from '../application-services/wbs-state.service';
 import { WbsTreeResponse } from '../models/wbsTreeResponse';
 import { WbsService } from '../services/wbs.service';
 import { WbsReferenceData } from './../models/wbsReferenceData';
@@ -18,6 +17,7 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureFlags } from '../../../../wbs-flags';
 import { MOCK_REFERENCE_WBS_TREES } from '../mock-reference-wbs-trees';
+import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 
 @Injectable()
 export class WbsEffects {
@@ -31,7 +31,7 @@ export class WbsEffects {
     private mepToastService: MepToastService,
     private router: Router,
     private wbsFacade: WbsFacade,
-    private wbsStateService: WbsStateService,
+    private applicationSettingsApi: ApplicationSettingsApi,
     private translocoService: TranslocoService,
     private toastService: ToastService,
     private featureFlagsApi: FeatureFlagsApi,
@@ -41,7 +41,7 @@ export class WbsEffects {
   checkForCustomerWbsForest$ = createEffect(() =>
     this.actions$.pipe(
       ofType(WbsActions.checkForCustomerWbsForest),
-      withLatestFrom(this.wbsStateService.companySettings$),
+      withLatestFrom(this.applicationSettingsApi.applicationSettings$),
       switchMap(([action, companySettings]) => {
         const customerForestId = this.getCustomerForestId(companySettings.tenant);
 
@@ -215,7 +215,7 @@ export class WbsEffects {
   loadReferenceDataSuccess$ = createEffect(() =>
     this.actions$.pipe(
       ofType(WbsActions.loadWbsReferenceDataSuccess),
-      withLatestFrom(this.wbsStateService.companySettings$),
+      withLatestFrom(this.applicationSettingsApi.applicationSettings$),
       switchMap(([_, companySettings]) => {
         return this.wbsFacade.getRegionalWbsReferenceData(companySettings.region).pipe(
           take(1),
@@ -342,7 +342,7 @@ export class WbsEffects {
   setOrCreateCustomerTrees$ = createEffect(() =>
     this.actions$.pipe(
       ofType(WbsActions.checkExistingCustomerTrees),
-      withLatestFrom(this.wbsStateService.companySettings$),
+      withLatestFrom(this.applicationSettingsApi.applicationSettings$),
       switchMap(([action, companySettings]) => {
         let categoriesToCreate: { treeId: string; treeName: string }[] = [];
         const loadCategoriesRequests: Observable<WbsTreeResponse>[] = [];
@@ -450,7 +450,7 @@ export class WbsEffects {
       withLatestFrom(
         this.wbsFacade.customerForestId$,
         this.wbsFacade.additionalTreesToCreate$,
-        this.wbsStateService.companySettings$
+        this.applicationSettingsApi.applicationSettings$
       ),
       map(([_, customerForestId, additionalTreesToCreate, companySettings]) => {
         if (additionalTreesToCreate?.length > 0) {

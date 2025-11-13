@@ -35,7 +35,6 @@ import {
 } from '@hcworkspace/hcui/takeoff/split-window/feature';
 import { StateService as SummaryStateServiceInterface } from '@hcworkspace/hcui/takeoff/summary/data-access';
 import { ManageTypicalsComponent } from '@hcworkspace/hcui/typicals/feature';
-import { WbsStateService as WbsStateServiceInterface } from '@hcworkspace/hcui/wbs/data-access';
 import { HcuiWbsOrchestrationDataAccessModule } from '@hcworkspace/hcui/wbs/orchestration/data-access';
 import {
   HttpInterceptService,
@@ -242,7 +241,6 @@ import { TakeoffRecommendedFeatureStateService } from './module-services/takeoff
 import { TermsStateService } from './module-services/terms-state.service';
 import { UtilsCommonStateService } from './module-services/utils-common-state.service';
 import { ViewsDataAccessStateService } from './module-services/views-data-access-state.service';
-import { WbsStateApiService } from './module-services/wbs-state.service';
 import { NavigationService } from './services/navigation.service';
 import { stateSanitizer } from './stateSanitizer';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
@@ -361,10 +359,6 @@ const providers: EnvironmentProviders | Provider = [
   {
     provide: McaaFeatureStateServiceInterface,
     useExisting: McaaFeatureStateService,
-  },
-  {
-    provide: WbsStateServiceInterface,
-    useExisting: WbsStateApiService,
   },
   {
     provide: ProjectsDataAccessStateServiceInterface,
