@@ -2914,13 +2914,32 @@ describe('SummaryGridComponent', () => {
     });
 
     it('should save grid state when state changes', () => {
-      const mockState = { columns: [100, 200], filterPanel: [], filterValues: [] };
+      const mockState = {
+        columns: [
+          { dataField: 'name', visibleIndex: 0, visible: true, width: 100 },
+          { dataField: 'age', visibleIndex: 1, visible: false, width: 50 },
+        ],
+        filterPanel: [],
+        filterValues: [],
+        selectedRowKeys: [1, 2, 3],
+        searchText: 'test',
+        pageIndex: 5,
+      };
       const userSettingsApiSpy = jest.spyOn(userSettingsApi, 'updateUserSettings');
 
       const savingFunc = mepGrid.gridOptions.stateStoring?.customSave as (state: any) => void;
       savingFunc(mockState);
 
-      expect(userSettingsApiSpy).toHaveBeenCalledWith('summaryGrid', mockState);
+      expect(userSettingsApiSpy).toHaveBeenCalledWith('summaryGrid', {
+        columns: [
+          { dataField: 'name', visibleIndex: 0, visible: true, width: 100 },
+          { dataField: 'age', visibleIndex: 1, visible: false, width: 50 },
+        ],
+      });
+      // Verify transient properties were deleted
+      expect(mockState.selectedRowKeys).toBeUndefined();
+      expect(mockState.searchText).toBeUndefined();
+      expect(mockState.pageIndex).toBeUndefined();
     });
 
     it('should handle empty user settings when loading state', () => {
