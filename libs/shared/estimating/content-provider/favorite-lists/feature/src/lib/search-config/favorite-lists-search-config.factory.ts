@@ -1,6 +1,10 @@
 import { Inject, Injectable } from '@angular/core';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
-import { createGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import {
+  createGridOptions,
+  createLocalStorageSave,
+  createLocalStorageLoad,
+} from '@hcworkspace/shared/user-interface/mep-grid';
 import { ProviderScope, TranslocoService, TRANSLOCO_SCOPE } from '@jsverse/transloco';
 import { forkJoin, Observable } from 'rxjs';
 import { map, take } from 'rxjs/operators';
@@ -48,17 +52,13 @@ export class FavoriteListsSearchConfigFactory {
           components: {
             resultsComponent: {
               componentConfig: {
-                gridOptions: createGridOptions({ 
+                gridOptions: createGridOptions({
                   columns,
                   stateStoring: {
                       enabled: true,
                       type: 'custom',
-                      customSave: (state) => {
-                        this.customSave(state, gridStoreKey);
-                      },
-                      customLoad: () => {
-                        return this.customLoad(gridStoreKey);
-                      },
+                      customSave: createLocalStorageSave({ storageKey: gridStoreKey }),
+                      customLoad: createLocalStorageLoad({ storageKey: gridStoreKey }),
                     },
                }),
                 beginYourSearchTextTitle,
@@ -74,16 +74,4 @@ export class FavoriteListsSearchConfigFactory {
     );
     return config$;
   }
-
-  private customLoad(gridStoreKey: string): any {
-    const storedState = localStorage.getItem(gridStoreKey);
-    const state = JSON.parse(storedState);
-    if (state) delete state.pageIndex; // Delete pageIndex for the users that have it stored already to avoid issues with pagination
-    return state;
-  };
-
-  private customSave(state: any, gridStoreKey: string) {
-    state.selectedRowKeys = []; // Empties selected row keys before state is saved
-    localStorage.setItem(gridStoreKey, JSON.stringify(state));
-  };
 }

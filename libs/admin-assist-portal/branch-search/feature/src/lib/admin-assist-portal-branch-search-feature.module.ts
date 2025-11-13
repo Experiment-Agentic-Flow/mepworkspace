@@ -5,12 +5,12 @@ import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { featureScopeFactory } from './transloco.scope';
 import { ModusAngularComponentsModule } from '@trimble-oss/moduswebcomponents-angular';
-import { DistributorBranchesComponent } from './containers/distributor-branches.component';
+import { BranchSearchComponent } from './containers/branch-search.component';
 
-export const distributorBranchesFeatureRoutes: Routes = [
+export const branchSearchFeatureRoutes: Routes = [
   {
     path: '',
-    component: DistributorBranchesComponent,
+    component: BranchSearchComponent,
   }
 ];
 
@@ -20,9 +20,9 @@ export const distributorBranchesFeatureRoutes: Routes = [
     TranslocoModule,
     TranslocoLocaleModule,
     ModusAngularComponentsModule,
-    RouterModule.forChild(distributorBranchesFeatureRoutes)
+    RouterModule.forChild(branchSearchFeatureRoutes)
   ],
-  declarations: [DistributorBranchesComponent],
+  declarations: [BranchSearchComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
@@ -32,4 +32,4 @@ export const distributorBranchesFeatureRoutes: Routes = [
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
-export class AdminAssistPortalDistributorBranchesFeatureModule {}
+export class AdminAssistPortalBranchSearchFeatureModule {}
