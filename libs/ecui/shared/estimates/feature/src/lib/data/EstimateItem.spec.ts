@@ -1,6 +1,6 @@
 import { EstimateItem, EstimateItemGroupRow, EstimateItemParentHeader, EstimateItemParentFooter } from './EstimateItem';
 import { Estimate } from "./Estimate"
-import { CostItem, CostItemBase, CostItemFlags } from "./CostItem";
+import { CostItem, CostItemBase } from "./CostItem";
 import { CostType } from "./CostType";
 import { WbsItem } from "./WbsItem";
 import { EstimateDataSource } from './EstimateDataSource';
@@ -21,7 +21,7 @@ import { WbsType } from './WbsType';
 import { WbsHierarchy } from './WbsHierarchy';
 import { TypeId } from './TypeId';
 import { KeyQuantityType } from "@hcworkspace/ecui/shared/keyquantitytypes/data-access";
-import { CostCategory, CostTypeFlags } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { CostCategory, CostItemFlags, CostTypeFlags } from '@hcworkspace/ecui/shared/cost-types/model';
 
 describe('EstimateItem', () => {
     let estimate: Estimate;

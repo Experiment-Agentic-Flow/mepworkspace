@@ -7,7 +7,7 @@ import { canActivateWithValidAuthentication } from '../guards/with-valid-authent
 const routes: Routes = [
    { 
     path: '', 
-    redirectTo: AdminAssistPortalRoutes.Login, 
+    redirectTo: AdminAssistPortalRoutes.Home, 
     pathMatch: 'full' 
   },
   { 
@@ -26,9 +26,9 @@ const routes: Routes = [
     loadChildren: () => import('@hcworkspace/admin-assist-portal/home/feature').then(m => m.AdminAssistPortalHomeFeatureModule) 
   },
   { 
-    path: AdminAssistPortalRoutes.DistributorBranches, 
+    path: AdminAssistPortalRoutes.BranchSearch, 
     canActivate: [canActivateWithValidAuthentication],
-    loadChildren: () => import('@hcworkspace/admin-assist-portal/distributor-branches/feature').then(m => m.AdminAssistPortalDistributorBranchesFeatureModule) 
+    loadChildren: () => import('@hcworkspace/admin-assist-portal/branch-search/feature').then(m => m.AdminAssistPortalBranchSearchFeatureModule) 
   },
   {
     path: 'externalRedirect',
@@ -36,7 +36,7 @@ const routes: Routes = [
   },
   { 
     path: '**', 
-    redirectTo: AdminAssistPortalRoutes.Login 
+    redirectTo: AdminAssistPortalRoutes.Home 
   }
 ];
 
