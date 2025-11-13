@@ -30,6 +30,7 @@ import { SettingsToolbarComponent } from '../settings-toolbar/settings-toolbar.c
 import { SettingsManagementComponent } from './settings-management.component';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { GraphicalTakeoffSettingsFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
+import { ActivatedRoute } from '@angular/router';
 
 describe('SettingsManagementComponent', () => {
   let component: SettingsManagementComponent;
@@ -37,7 +38,8 @@ describe('SettingsManagementComponent', () => {
   let location;
   let sharedGraphicalTakeoffSettingsFacade: SharedGraphicalTakeoffSettingsFacade;
   let userSettingsApi: UserSettingsApi;
-
+ let activatedRoute: ActivatedRoute;
+ 
   @Component({
     selector: 'mep-user-settings',
     template: '',
@@ -117,6 +119,8 @@ describe('SettingsManagementComponent', () => {
     graphicalTakeoffSettingsFeatures = MockService(GraphicalTakeoffSettingsFeatures, {
       companyDetails : signal(false),
     });
+    activatedRoute = MockService(ActivatedRoute);
+    activatedRoute.queryParams = of({"section": "takeoff"});
 
     await TestBed.configureTestingModule({
       imports: [
@@ -152,6 +156,10 @@ describe('SettingsManagementComponent', () => {
         {
           provide: GraphicalTakeoffSettingsFeatures,
           useValue: graphicalTakeoffSettingsFeatures,
+        },
+        {
+          provide: ActivatedRoute,
+          useValue: activatedRoute,
         },
       ],
     }).compileComponents();
@@ -226,6 +234,33 @@ describe('SettingsManagementComponent', () => {
       });
     });
   });
+
+describe('ngOnInit - queryParams section parameter', () => {
+  it('should set selectedSettingLink from queryParams section when present', () => {
+    activatedRoute.queryParams = of({ section: 'performance' });
+
+    createComponent();
+
+    expect(component.selectedSettingLink).toBe('performance');
+  });
+  it('should not override selectedSettingLink when queryParams section is undefined', () => {
+    activatedRoute.queryParams = of({});
+
+    createComponent();
+
+    expect(component.selectedSettingLink).toBe('takeoff');
+  });
+  
+    it('should use queryParams section after setSelectedSettingLink', () => {
+    history.pushState({ tabName: 'stylesList' }, '');
+    activatedRoute.queryParams = of({ section: 'keyboardShortcutsSettings.keyboardShortcuts' });
+
+    createComponent();
+
+    expect(component.selectedSettingLink).toBe('keyboardShortcutsSettings.keyboardShortcuts');
+  });
+});
+
 
   it('should add company details link when feature flags TruEst_DEV_Company_Details are enabled and have companyDetails feature', () => {
     const featureFlagsApi = TestBed.inject(FeatureFlagsApi);

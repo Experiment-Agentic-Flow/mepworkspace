@@ -1,0 +1,44 @@
+.chart-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 50px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.legend {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.legend-row {
+  display: grid;
+  grid-template-columns: 1fr 35px 35px;
+  align-items: center;
+  gap: 40px;
+}
+
+.legend-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.legend-color {
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+}
+
+.total-text {
+  font-family: 'Open Sans', sans-serif;
+  font-size: 36px;
+  font-weight: 800;
+  fill: #171C1E;
+  line-height: 44px;
+  max-width: 70%;
+  white-space: nowrap;       
+  overflow: hidden;         
+  text-overflow: ellipsis;  
+}

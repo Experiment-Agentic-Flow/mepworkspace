@@ -94,7 +94,7 @@ export class AppComponent implements OnInit {
     this.userCard.name = name;
     this.userCard.email = email;
     this.userCard.avatarSrc = picture.includes('default_profile') ? undefined : picture;
-    this.userCard.initials = name.split(' ').map(word => word[0]).join('').toUpperCase();
+    this.userCard.initials = name;
   }
 
   private isLayoutElementsHidden(route: ActivatedRoute): boolean {
