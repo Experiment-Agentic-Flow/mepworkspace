@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnDestroy, OnInit, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, signal, HostListener } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
@@ -23,6 +23,8 @@ import { Subject } from 'rxjs';
 })
 export class FabuiLayoutComponent implements OnInit, OnDestroy {
   private destroy$ = new Subject<void>();
+  private isMobileView = false;
+  private isMediumView = false;
 
   // Navigation state signals
   sideNavExpanded = signal(true);
@@ -84,7 +86,45 @@ export class FabuiLayoutComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    // Component initialization
+    // Check initial screen size and set mobile view
+    this.checkScreenSize();
+  }
+  
+  /**
+   * Listen for window resize events to detect mobile/desktop transitions
+   */
+  @HostListener('window:resize')
+  onResize(): void {
+    this.checkScreenSize();
+  }
+  
+  /**
+   * Check screen size and auto-collapse nav on mobile/tablet
+   * Tablet view collapses by default but can be expanded via hamburger menu
+   */
+  private checkScreenSize(): void {
+    const wasMobile = this.isMobileView;
+    const wasMedium = this.isMediumView;
+    const width = window.innerWidth;
+    
+    this.isMobileView = width <= 768;
+    this.isMediumView = width > 768 && width <= 1200;
+    
+    // Auto-collapse when switching to mobile view
+    if (!wasMobile && this.isMobileView) {
+      this.sideNavExpanded.set(false);
+      this.navigationFacade.setIsSidebarExpanded(false);
+    }
+    // Auto-collapse when switching to medium (tablet) view (default collapsed, but can be expanded)
+    else if (!wasMedium && this.isMediumView) {
+      this.sideNavExpanded.set(false);
+      this.navigationFacade.setIsSidebarExpanded(false);
+    }
+    // Auto-expand when switching to desktop view (>1200px)
+    else if ((wasMobile || wasMedium) && !this.isMobileView && !this.isMediumView) {
+      this.sideNavExpanded.set(true);
+      this.navigationFacade.setIsSidebarExpanded(true);
+    }
   }
 
   ngOnDestroy(): void {
@@ -146,6 +186,22 @@ export class FabuiLayoutComponent implements OnInit, OnDestroy {
     if (item.href && item.href !== '#') {
       this.router.navigate([item.href]);
     }
+    
+    // Close nav on mobile after navigation
+    if (this.isMobileView) {
+      this.sideNavExpanded.set(false);
+      this.navigationFacade.setIsSidebarExpanded(false);
+    }
+  }
+  
+  /**
+   * Handle mobile backdrop click to close nav
+   */
+  onMobileBackdropClick(): void {
+    if (this.isMobileView) {
+      this.sideNavExpanded.set(false);
+      this.navigationFacade.setIsSidebarExpanded(false);
+    }
   }
 
   /**
@@ -156,7 +212,11 @@ export class FabuiLayoutComponent implements OnInit, OnDestroy {
     
     const iconMap: Record<string, string> = {
       'home.svg': 'home',
-      'icon-project.svg': 'folder_open',
+      'icon-project.svg': 'folder_project',
+      'component.svg': 'component',
+      'gears.svg': 'gears',
+      'bar_graph.svg': 'bar_graph',
+      'table.svg': 'table',
       'settings.svg': 'settings',
       'help.svg': 'help',
       'dashboard.svg': 'dashboard'
