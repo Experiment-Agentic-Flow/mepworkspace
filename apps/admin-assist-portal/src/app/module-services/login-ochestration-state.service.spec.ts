@@ -18,6 +18,9 @@ describe('LoginOrchestrationStateService', () => {
       get isAuthenticated$() {
         return of(true);
       },
+      get validAuthentication$() {
+        return of(true);
+      },
       get sessionToken$() {
         return of({ token: 'abc123' });
       },
@@ -58,6 +61,14 @@ describe('LoginOrchestrationStateService', () => {
     const subject = TestBed.inject(LoginOrchestrationStateService);
     const emits = [];
     subject.isAuthenticated$.subscribe((e) => emits.push(e));
+
+    expect(emits[0]).toEqual(true);
+  });
+
+  it('should provide the validAuthentication', () => {
+    const subject = TestBed.inject(LoginOrchestrationStateService);
+    const emits = [];
+    subject.validAuthentication$.subscribe((e) => emits.push(e));
 
     expect(emits[0]).toEqual(true);
   });
