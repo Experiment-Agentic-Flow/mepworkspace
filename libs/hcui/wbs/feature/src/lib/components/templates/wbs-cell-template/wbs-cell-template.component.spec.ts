@@ -224,7 +224,7 @@ describe('WbsCellTemplateComponent', () => {
       expect(cellInfo1Again).toBe(cellInfo1);
     });
 
-    it('should handle undefined category color gracefully', () => {
+    it('should return undefined if the wbs category does not exists', () => {
       // Modify mock to return undefined
       (mockEstimatesApi.getEstimateWbsTreeByName as jest.Mock).mockReturnValueOnce(undefined);
       const mockCell = {
@@ -233,9 +233,7 @@ describe('WbsCellTemplateComponent', () => {
       };
       const cellInfo = wbsCellComponent.getCellInfo(mockCell);
       const info = cellInfo();
-      expect(info.color).toBeUndefined();
-      expect(info.isTagValueHidden).toBe(false);
-      expect(info.isReadOnly).toBe(false);
+      expect(info).toBeUndefined();
       expect(mockEstimatesApi.getEstimateWbsTreeByName).toHaveBeenCalledWith('Work Breakdown');
     });
   });
