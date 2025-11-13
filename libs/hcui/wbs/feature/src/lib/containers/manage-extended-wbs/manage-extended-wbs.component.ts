@@ -1,5 +1,4 @@
 import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
-import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { WbsNode, WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import {
   MEPColumnOptions,
@@ -22,6 +21,7 @@ import { map, takeUntil } from 'rxjs/operators';
 import { ManageExtendedWbsGridColumnDefinition } from '../../components/configuration/manage-extended-wbs-grid-column-definition';
 import { WBSGridExtensionMethods } from '../../components/configuration/wbs-grid-extension-methods';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
+import { HcuiWbsApi } from 'libs/hcui/wbs/api/src/hcui-wbs-api';
 
 @Component({
   selector: 'mep-manage-extended-wbs',
@@ -71,7 +71,7 @@ export class ManageExtendedWbsComponent implements OnInit, OnDestroy, OnChanges 
   ];
 
   constructor(
-    private wbsFacade: WbsFacade,
+    private hcuiWbsApi: HcuiWbsApi,
     private columnDefinitions: ManageExtendedWbsGridColumnDefinition,
     private hcuiEstimatesApi: HcuiEstimatesApi,
     private translocoService: TranslocoService
@@ -82,22 +82,18 @@ export class ManageExtendedWbsComponent implements OnInit, OnDestroy, OnChanges 
   });
 
   ngOnInit() {
-    this.wbsFacade.defaultNodeCopies$.pipe(takeUntil(this.unsubscribe)).subscribe((defaultNodeCopies) => {
+    this.hcuiWbsApi.defaultNodeCopies$.pipe(takeUntil(this.unsubscribe)).subscribe((defaultNodeCopies) => {
       this.defaultNodeCopies = cloneDeep(defaultNodeCopies);
     });
 
-    this.wbsFacade.deletedWbsNodes$.pipe(takeUntil(this.unsubscribe)).subscribe((deletedWbsNodes) => {
+    this.hcuiWbsApi.deletedWbsNodes$.pipe(takeUntil(this.unsubscribe)).subscribe((deletedWbsNodes) => {
       this.deletedWbsNodes = cloneDeep(deletedWbsNodes);
     });
 
-    combineLatest([
-      this.wbsFacade.wbsNodes$,
-      this.hcuiEstimatesApi.estimateWbsTreeList$,
-      this.wbsFacade.customerForestId$,
-    ])
+    combineLatest([this.hcuiWbsApi.wbsNodesList$, this.hcuiEstimatesApi.estimateWbsTreeList$])
       .pipe(takeUntil(this.unsubscribe))
-      .subscribe(([customerWbsNodes, wbsTreeList, customerForestId]) => {
-        this.customerForestId = customerForestId;
+      .subscribe(([customerWbsNodes, wbsTreeList]) => {
+        this.customerForestId = this.hcuiWbsApi.customerForestId();
         this.customerWbsNodes = this.mapExtendedNodes(wbsTreeList, cloneDeep(customerWbsNodes));
 
         this.emptyCategories = wbsTreeList.filter((x) => !this.customerWbsNodes.find((tree) => x.id === tree.treeId));
@@ -165,7 +161,7 @@ export class ManageExtendedWbsComponent implements OnInit, OnDestroy, OnChanges 
 
     dxGridInstance.deleteRow(selectedRowIndex);
     this.selectedRowId.next(null);
-    this.wbsFacade.bulkUpdateNodes([this.nodeToBeDeleted], this.customerForestId, this.nodeToBeDeleted.treeId);
+    this.hcuiWbsApi.bulkUpdateNodes([this.nodeToBeDeleted], this.customerForestId, this.nodeToBeDeleted.treeId);
   }
 
   onCancel() {
@@ -274,7 +270,7 @@ export class ManageExtendedWbsComponent implements OnInit, OnDestroy, OnChanges 
         newNode.deleted = false;
         this.isNodeReactivated = true;
 
-        this.wbsFacade.bulkUpdateNodes([newNode], this.customerForestId, nodeForReactivation.treeId);
+        this.hcuiWbsApi.bulkUpdateNodes([newNode], this.customerForestId, nodeForReactivation.treeId);
       } else {
         newNode = {
           id: this.newWbsTagNode.id,
@@ -284,7 +280,7 @@ export class ManageExtendedWbsComponent implements OnInit, OnDestroy, OnChanges 
           deleted: false,
         };
 
-        this.wbsFacade.createNode(newNode);
+        this.hcuiWbsApi.createNode(newNode);
       }
     }
   };

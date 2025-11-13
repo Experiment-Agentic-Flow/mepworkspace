@@ -2,18 +2,18 @@ import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
-import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { of } from 'rxjs';
 import { switchMap, take, withLatestFrom } from 'rxjs/operators';
 import { FeatureFlags } from '../../../../wbs-flags';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
+import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 
 export const canActivateEstimateWbs: CanActivateFn = (next) => {
   const estimatesFacade = inject(HcuiEstimatesFacade);
   const applicationSettingsApi = inject(ApplicationSettingsApi);
-  const wbsFacade = inject(WbsFacade);
+  const hcuiWbsApi = inject(HcuiWbsApi);
   const router = inject(Router);
   const featureFlagsApi = inject(FeatureFlagsApi);
 
@@ -23,7 +23,7 @@ export const canActivateEstimateWbs: CanActivateFn = (next) => {
     withLatestFrom(applicationSettingsApi.applicationSettings$),
     switchMap(([estimate, companySettings]) => {
       let companyWbsList = [];
-      const companyCategories = wbsFacade.getCompanyCategoriesWithoutTier(
+      const companyCategories = hcuiWbsApi.getCompanyCategoriesWithoutTier(
         companySettings.region,
         setAvailableIndustry(hvacIndustryEnabled())
       );
