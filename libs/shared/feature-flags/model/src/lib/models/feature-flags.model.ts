@@ -141,16 +141,16 @@ export const initialFeatureData: FeatureToggleData = {
   C2F_Repair: false,
   
   // Corsa (FAB UI) Feature Flags - Projects Area (all enabled by default for UI prototyping)
-  Corsa_Projects_StatsCards: true,           // Stats cards visible during development
-  Corsa_Projects_FiltersToolbar: true,       // Filters visible during development
-  Corsa_Projects_ViewToggle: true,           // View toggle visible during development
-  Corsa_Projects_AdvancedModal: true,        // Advanced modal visible during development
-  Corsa_Projects_EnhancedCards: true,        // Enhanced cards visible during development
+  Corsa_Projects_StatsCards: false,           // Stats cards visible during development
+  Corsa_Projects_FiltersToolbar: false,       // Filters visible during development
+  Corsa_Projects_ViewToggle: false,           // View toggle visible during development
+  Corsa_Projects_AdvancedModal: false,        // Advanced modal visible during development
+  Corsa_Projects_EnhancedCards: false,        // Enhanced cards visible during development
   
   // Corsa (FAB UI) Feature Flags - Project Details Area (all enabled by default for UI prototyping)
-  Corsa_ProjectDetails_CorsaViews: true,         // Corsa Views tab visible during development
-  Corsa_ProjectDetails_ModelsTab: true,          // Models tab visible during development
-  Corsa_ProjectDetails_ViewToggle: true,         // View toggle visible during development
-  Corsa_ProjectDetails_AdvancedFiltering: true,  // Advanced filtering visible during development
-  Corsa_ProjectDetails_Sidebar: true             // Sidebar visible during development
+  Corsa_ProjectDetails_CorsaViews: false,         // Corsa Views tab visible during development
+  Corsa_ProjectDetails_ModelsTab: false,          // Models tab visible during development
+  Corsa_ProjectDetails_ViewToggle: false,         // View toggle visible during development
+  Corsa_ProjectDetails_AdvancedFiltering: false,  // Advanced filtering visible during development
+  Corsa_ProjectDetails_Sidebar: false             // Sidebar visible during development
 };
