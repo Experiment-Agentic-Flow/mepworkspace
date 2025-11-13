@@ -44,7 +44,6 @@ import {
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { filter, map, switchMap, take, takeUntil, tap } from 'rxjs/operators';
 import { BehaviorSubject, combineLatest, firstValueFrom, fromEvent, Subject } from 'rxjs';
-import { Store } from '@ngrx/store';
 import { QuantityTakeoffGridExtensionMethods } from './configuration/quantity-takeoff-grid-extension-methods';
 import DataSource from 'devextreme/data/data_source';
 import $ from 'jquery';
@@ -329,32 +328,14 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   }
 
   onAddTakeoffCommit() {
-    const currentWorkflow = this.activeWorkflowSubject.getValue();
+      this.beginCustomLoading();
 
-    // Handle item workflow commit
-    if (currentWorkflow === ActiveWorkflow.AddItem) {
-      if (this.hasValidGridInstance()) {
-        this.beginCustomLoading();
-        const insertedRow = this.extractInsertedRowData();
-        if (!insertedRow) {
-          this.handleAddTakeoffEntryFailure();
-          this.endCustomLoading();
-          return;
-        }
-
-        this.removeNewRowPendingAnnotationCellData();
-        this.saveAnnotationGroups();
-        this.sharedGraphicalTakeoffApi.cancelRun(true);
-
-        const manualTakeoffData = this.buildTakeoffItemWithElements(insertedRow);
-        this.quantityTakeoffManagerFacade.addTakeoffEntry(manualTakeoffData);
-      }
-    }
-    // Handle element workflow commit
-    else if (currentWorkflow === ActiveWorkflow.AddElement) {
-      this.mepGrid?.dxGrid?.instance?.cancelEditData();
-      this.activeWorkflowSubject.next(ActiveWorkflow.None);
-    }
+      // Cleanup annotations before saving
+      this.removeNewRowPendingAnnotationCellData();
+      this.saveAnnotationGroups();
+      this.sharedGraphicalTakeoffApi.cancelRun(true);
+      
+      this.mepGrid?.dxGrid?.instance?.saveEditData();
   }
 
   saveAnnotationGroups(): void {
@@ -369,6 +350,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
 
   handleAddTakeoffEntryFailure() {
     this.mepGrid?.dxGrid?.instance?.cancelEditData();
+    this.activeWorkflowSubject.next(ActiveWorkflow.None);
     this.toastService.error(
       this.translocoService.translate('quantityTakeoffFeature.addTakeoff.addTakeoffEntryFailureMessage')
     );
@@ -1503,36 +1485,6 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
 
   private validateAddRow(newRowData: ConnectFileItem) {
     this.isAddRowInvalidSubject.next(!newRowData?.itemDescription || newRowData.itemDescription.trim().length === 0);
-  }
-
-  private buildTakeoffItemWithElements(rowData: any): ConnectFileItem[] {
-    // Create the item with only necessary properties
-    const takeoffItem: ConnectFileItem = {
-      // Preserve specific properties from rowData
-      ...rowData,
-      // Override with new values
-      id: Guid.create().toString(),
-      estimateId: this.selectedEstimateId,
-    };
-
-    Object.keys(takeoffItem).forEach((key) => {
-      if (typeof takeoffItem[key] === 'object' && !!takeoffItem[key]) {
-        takeoffItem[key] = { value: takeoffItem[key].value };
-      }
-    });
-
-    // Create the element with relation to the parent
-    const takeoffElement: ConnectFileItem = {
-      // Preserve specific properties from rowData, except itemDescription
-      ...rowData,
-      // Override with new values
-      id: Guid.create().toString(),
-      parentId: takeoffItem.id,
-      estimateId: this.selectedEstimateId,
-      itemDescription: `${rowData.itemDescription} (1)`,
-    };
-
-    return [takeoffItem, takeoffElement];
   }
 
   /**

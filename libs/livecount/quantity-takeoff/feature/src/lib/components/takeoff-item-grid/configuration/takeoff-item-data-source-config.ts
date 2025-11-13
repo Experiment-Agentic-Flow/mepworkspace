@@ -16,11 +16,20 @@ import { Store } from '@ngrx/store';
 import DataSource from 'devextreme/data/data_source';
 import CustomStore from 'devextreme/data/custom_store';
 import { Model3D, PropertyType } from '@hcworkspace/livecount/models/model';
-import { filter, firstValueFrom, lastValueFrom, Subject, takeUntil } from 'rxjs';
+import { filter, firstValueFrom, lastValueFrom, Subject, takeUntil, map } from 'rxjs';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { PropertyDetail, PropertyResetRequest } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { ModelsApi } from '@hcworkspace/livecount/models/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { Guid } from 'guid-typescript';
+
+/**
+ * Defines the types of operations that can trigger parent item updates
+ */
+enum ParentUpdateOperation {
+  Insertion = 'insertion',
+  Deletion = 'deletion',
+}
 
 @Injectable({ providedIn: 'root' })
 export class TakeoffItemDataSourceConfig {
@@ -126,6 +135,7 @@ export class TakeoffItemDataSourceConfig {
       store: new CustomStore({
         key: 'id',
         load: () => this.loadTakeoffData(parentId),
+        insert: (values) => this.handleGridInsert(values),
         update: (key, values) => this.handleGridUpdate(parentId, key, values),
         remove: (key) => this.handleGridDelete(key),
       }),
@@ -158,6 +168,178 @@ export class TakeoffItemDataSourceConfig {
         console.error(`Failed to load takeoff items for estimate ${this.selectedEstimateId}:`, error);
         return { data: [], totalCount: 0 }; // Return properly structured empty result
       });
+      
+  }
+
+  /**
+   * Handles grid insert by creating item + element and dispatching action
+   * @param values Partial row data from the grid
+   * @returns Promise resolving to the inserted item
+   */
+  private async handleGridInsert(values: Partial<ConnectFileItem>): Promise<ConnectFileItem> {
+    const manualTakeoffData = await this.buildTakeoffItemWithElements(values);
+
+    // Dispatch the action (response will be handled by existing subscription in component)
+    this.quantityTakeoffManagerFacade.addTakeoffEntry(manualTakeoffData);
+    
+    // Return the appropriate item based on context:
+    // - If parentId exists, we're adding an element to existing parent → return the element (last item)
+    // - Otherwise, we're creating a new parent item → return the parent (first item)
+    return values.parentId ? manualTakeoffData[manualTakeoffData.length - 1] : manualTakeoffData[0];
+  }
+
+  /**
+   * Builds takeoff data - either a new item with its initial element, or just an element
+   * @param rowData Partial row data from the grid
+   * @returns Array containing either [parent item, child element] or [element only]
+   */
+  private async buildTakeoffItemWithElements(rowData: Partial<ConnectFileItem>): Promise<ConnectFileItem[]> {
+    const baseItem: ConnectFileItem = {
+      ...rowData,
+      id: Guid.create().toString(),
+      estimateId: this.selectedEstimateId,
+    } as ConnectFileItem;
+
+    // If parentId exists, we're adding an element to an existing item
+    if (rowData.parentId) {
+      return await this.buildChildElement(baseItem, rowData.parentId);
+    }
+
+    // Creating a new item with its first element
+    return this.buildNewItemWithFirstElement(baseItem, rowData);
+  }
+
+  /**
+   * Builds a child element for an existing parent item
+   * @param baseItem The base element item to normalize
+   * @param parentId The ID of the parent item
+   * @returns Array containing the normalized element
+   */
+  private async buildChildElement(baseItem: ConnectFileItem, parentId: string): Promise<ConnectFileItem[]> {
+    // Get the parent item to copy missing properties
+    const parentItem = await this.getItemFromOPFS(parentId);
+    
+    // Normalize existing object properties to only contain value and propertyType
+    this.normalizeObjectProperties(baseItem);
+
+    // Add missing properties from parent with undefined values to ensure proper "Varies" detection
+    if (parentItem) {
+      this.copyMissingPropertiesFromParent(baseItem, parentItem);
+    }
+
+    // Update parent item to reflect the new element addition
+    await this.updateParentAfterElementChange(parentId, baseItem);
+    
+    return [baseItem];
+  }
+
+  /**
+   * Builds a new parent item with its first child element
+   * @param baseItem The base parent item
+   * @param rowData Original row data from the grid
+   * @returns Array containing [parent item, child element]
+   */
+  private buildNewItemWithFirstElement(baseItem: ConnectFileItem, rowData: Partial<ConnectFileItem>): ConnectFileItem[] {
+    // Normalize all object properties to only contain value
+    this.normalizeObjectProperties(baseItem, false);
+
+    // Create the child element
+    const takeoffElement: ConnectFileItem = {
+      ...rowData,
+      id: Guid.create().toString(),
+      parentId: baseItem.id,
+      estimateId: this.selectedEstimateId,
+      itemDescription: `${rowData.itemDescription} (1)`,
+    } as ConnectFileItem;
+
+    return [baseItem, takeoffElement];
+  }
+
+  /**
+   * Normalizes object properties to contain only value and optionally propertyType
+   * @param item The item whose properties should be normalized
+   * @param includePropertyType Whether to include propertyType in normalization (default: true)
+   */
+  private normalizeObjectProperties(item: ConnectFileItem, includePropertyType: boolean = true): void {
+    Object.keys(item).forEach((key) => {
+      if (typeof item[key] === 'object' && !!item[key]) {
+        const value = item[key].value;
+        
+        if (includePropertyType) {
+          const propertyType = this.getPropertyTypeForItemProperty(item, key);
+          item[key] = { value, propertyType };
+        } else {
+          item[key] = { value };
+        }
+      }
+    });
+  }
+
+  /**
+   * Copies missing properties from parent to child with undefined values
+   * This ensures proper "Varies" detection during aggregation
+   * @param childItem The child element to add properties to
+   * @param parentItem The parent item to copy properties from
+   */
+  private copyMissingPropertiesFromParent(childItem: ConnectFileItem, parentItem: ConnectFileItem): void {
+    Object.keys(parentItem).forEach((key) => {
+      if (!this.isPrimitiveField(key) && !(key in childItem) && this.isPropertyDetail(parentItem[key])) {
+        const propertyType = this.getPropertyTypeForItemProperty(parentItem, key);
+        childItem[key] = { value: undefined, propertyType };
+      }
+    });
+  }
+
+  /**
+   * Updates a parent item by recomputing properties from its child elements
+   * @param parentId The ID of the parent item to update
+   * @param elementToInclude Optional element to include in recomputation (for insertions before element is saved)
+   * @param operation Operation type that triggered the update (defaults to Insertion for manual updates)
+   */
+  private async updateParentAfterElementChange(
+    parentId: string, 
+    elementToInclude?: ConnectFileItem,
+    operation: ParentUpdateOperation = ParentUpdateOperation.Insertion
+  ): Promise<void> {
+    try {
+      // Get the parent item
+      const parentItem = await this.getItemFromOPFS(parentId);
+      if (!parentItem) {
+        console.warn(`Parent item ${parentId} not found for updating after element ${operation}`);
+        return;
+      }
+
+      // Load existing child elements from OPFS
+      const existingElements = await firstValueFrom(
+        this.quantityTakeoffOPFSService.loadEstimateElementsByParentId(parentId)
+      );
+
+      // If an element is provided (insertion case), include it in the aggregation
+      const allElements = elementToInclude ? [...existingElements, elementToInclude] : existingElements;
+
+      // Use the data processor worker to recompute item properties from elements
+      const recomputedValues = await firstValueFrom(
+        this.quantityTakeoffOPFSService.recomputeItemProperties(allElements)
+      );
+
+      // Skip update if no recomputed values are available
+      if (!recomputedValues?.propertyValues) {
+        console.warn(`No recomputed values available for updating parent item after element ${operation}`);
+        return;
+      }
+
+      // Apply the recomputed values to the parent
+      this.updateParentPropertiesWithRecomputedValues(parentItem, recomputedValues.propertyValues);
+
+      // Replace the parent item with updated properties
+      const replaceSuccess = await this.quantityTakeoffOPFSService.replaceEstimateItem(parentItem);
+
+      if (!replaceSuccess) {
+        console.error(`Failed to replace parent item ${parentId} during update after element ${operation}`);
+      }
+    } catch (error) {
+      console.error(`Error updating parent after element ${operation}:`, error);
+    }
   }
 
   /**
@@ -242,55 +424,12 @@ export class TakeoffItemDataSourceConfig {
       }
 
       // Always update the parent item after element deletion
-      await this.updateParentAfterElementDeletion(parentId);
+      await this.updateParentAfterElementChange(parentId, undefined, ParentUpdateOperation.Deletion);
 
       return true;
     } catch (error) {
       console.error('Error deleting takeoff element:', error);
       return false;
-    }
-  }
-
-  /**
-   * Updates a parent item after an element is deleted
-   * @param parentId The ID of the parent item
-   */
-  private async updateParentAfterElementDeletion(parentId: string): Promise<void> {
-    try {
-      // Get the parent item
-      const parentItem = await this.getItemFromOPFS(parentId);
-      if (!parentItem) {
-        console.warn(`Parent item ${parentId} not found for updating after element deletion`);
-        return;
-      }
-
-      // Get all remaining child elements
-      const childElements = await firstValueFrom(
-        this.quantityTakeoffOPFSService.loadEstimateElementsByParentId(parentId)
-      );
-
-      // Use the data processor worker to recompute item properties from remaining elements
-      const recomputedValues = await firstValueFrom(
-        this.quantityTakeoffOPFSService.recomputeItemProperties(childElements)
-      );
-
-      // Skip update if no recomputed values are available
-      if (!recomputedValues?.propertyValues) {
-        console.warn('No recomputed values available for updating parent item');
-        return;
-      }
-
-      // Apply the recomputed values to the parent
-      this.updateParentPropertiesWithRecomputedValues(parentItem, recomputedValues.propertyValues);
-
-      // Replace the parent item with updated properties
-      const replaceSuccess = await this.quantityTakeoffOPFSService.replaceEstimateItem(parentItem);
-
-      if (!replaceSuccess) {
-        console.error(`Failed to replace parent item ${parentId} during update after element deletion`);
-      }
-    } catch (error) {
-      console.error('Error updating parent after element deletion:', error);
     }
   }
 
@@ -653,11 +792,18 @@ export class TakeoffItemDataSourceConfig {
       return;
     }
     const childPropertyValues = childElementsOfParent.map((child) => child[prop]?.value);
-    // Determine the new value for the parent property.
-    const firstVal = childPropertyValues[0];
-    const allSame = childPropertyValues.every((v) => v === firstVal);
-
-    return allSame ? firstVal : this.varies;
+    
+    // Get unique values, treating null, undefined, and empty string as distinct values
+    const uniqueValues = new Set(childPropertyValues);
+    
+    // If there's more than one unique value (including null/undefined/empty as separate values),
+    // or if we have different combinations of null/undefined/empty with actual values, return 'Varies'
+    if (uniqueValues.size > 1) {
+      return this.varies;
+    }
+    
+    // If all values are the same (including all null, all undefined, or all empty), return that value
+    return childPropertyValues[0];
   }
 
   /**
@@ -718,17 +864,21 @@ export class TakeoffItemDataSourceConfig {
     parentItem: ConnectFileItem,
     recomputedValues: { [key: string]: string | number }
   ): void {
-    // Create a Map for constant-time property lookups
     const keys = Object.keys(recomputedValues);
 
-    // Process only keys that exist in the parent item
+    // Handle properties that were recomputed
     for (const key of keys) {
-      if (!(key in parentItem)) continue;
-
-      const parentProp = parentItem[key];
       const recomputedValue = recomputedValues[key];
+      const parentProp = parentItem[key];
 
-      // Handle PropertyDetail objects
+      // Case 1: Property doesn't exist on parent - create it
+      if (!parentProp) {
+        const propertyType = this.getPropertyTypeForItemProperty(parentItem, key);
+        parentItem[key] = this.createNewPropertyDetail(recomputedValue, false, propertyType);
+        continue;
+      }
+
+      // Case 2: Property exists as PropertyDetail
       if (this.isPropertyDetail(parentProp)) {
         if (parentProp.isManuallyEdited) {
           // For manually edited properties, only update originalValue
@@ -738,9 +888,43 @@ export class TakeoffItemDataSourceConfig {
           parentProp.value = recomputedValue;
         }
       } else {
-        // For primitive fields, set the value directly
+        // Case 3: Property exists as primitive field - update directly
         parentItem[key] = recomputedValue;
       }
+    }
+
+    // Handle properties that exist on parent but are NOT in recomputed values
+    // This happens when all child elements are deleted or no child has a value for this property
+    this.resetPropertiesNotInRecomputedValues(parentItem, recomputedValues);
+  }
+
+  /**
+   * Resets parent properties that are not present in the recomputed values.
+   * This handles cases where all elements are deleted or no elements have values for certain properties.
+   * @param parentItem The parent item to update
+   * @param recomputedValues The recomputed property values (used to identify missing properties)
+   */
+  private resetPropertiesNotInRecomputedValues(
+    parentItem: ConnectFileItem,
+    recomputedValues: { [key: string]: string | number }
+  ): void {
+    // Get all non-primitive property keys from the parent item
+    const parentPropertyKeys = Object.keys(parentItem).filter(
+      key => !this.isPrimitiveField(key) && this.isPropertyDetail(parentItem[key])
+    );
+
+    // Find properties that exist on parent but are NOT in recomputed values
+    const propertiesToReset = parentPropertyKeys.filter(
+      key => !(key in recomputedValues) && !parentItem[key]?.isManuallyEdited
+    );
+
+    // Reset these properties to null (they have no child values)
+    for (const key of propertiesToReset) {
+      const parentProp = parentItem[key];
+      
+      // Reset auto-calculated properties to null (no child values exist)
+      parentProp.value = null;
+      parentProp.originalValue = null;
     }
   }
 

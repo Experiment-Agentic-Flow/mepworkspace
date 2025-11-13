@@ -161,6 +161,25 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
     this.gridOptions.onRowUpdated = (e) => this.onRowUpdated(e);
     this.gridOptions.onEditingStart = (e) => this.onEditingStart(e);
     this.gridOptions.onCellPrepared = (e) => this.onCellPrepared(e);
+    this.gridOptions.onInitNewRow = (e) => this.onInitNewRow(e);
+  }
+
+  private onInitNewRow(e): void {
+    const dataSource = e.component.getDataSource();
+    const currentElementCount = dataSource?.items().length || 0;
+    const elementSequence = currentElementCount + 1;
+    const baseDescription = this.selectedRow?.itemDescription || '';
+
+    e.data.itemDescription = `${baseDescription} (${elementSequence})`;
+    e.data.itemType = this.selectedRow?.itemType ?? '';
+    e.data.origin = OriginType.manual;
+    e.data.parentId = this.selectedRow?.id;
+    
+    // Preserve jobModelId from parent if it originated from a 3D model or has mixed origins
+    if (this.selectedRow?.origin === OriginType.model3D || 
+        this.selectedRow?.origin === OriginType.varies) {
+      e.data.jobModelId = this.selectedRow.jobModelId;
+    }
   }
 
   private onEditingStart(e): void {
@@ -231,8 +250,8 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
 
   private async handleAddManualElementToItem(): Promise<void> {
     const gridInstance = this.elementGrid?.dxGrid?.instance;
-
     const dataSource = gridInstance.getDataSource();
+
     try {
       await dataSource.load();
     } catch (error) {
@@ -241,15 +260,6 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
     }
 
     this.scrollElementGridToTop();
-    const totalElements = dataSource.totalCount ? dataSource.totalCount() : dataSource.items().length;
-    const newElementNumber = totalElements + 1;
-
     gridInstance.addRow();
-    const baseDescription = this.selectedRow?.itemDescription || '';
-    gridInstance.cellValue(0, 'itemDescription', `${baseDescription} (${newElementNumber})`);
-    const itemTypeValue = this.selectedRow?.itemType ?? '';
-    gridInstance.cellValue(0, 'itemType', itemTypeValue);
-    gridInstance.cellValue(0, 'origin', OriginType.manual);
-    gridInstance.repaint();
   }
 }
