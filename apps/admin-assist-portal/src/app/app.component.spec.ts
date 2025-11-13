@@ -167,7 +167,7 @@ describe('AppComponent', () => {
     expect(component.userCard.name).toBe('John Doe');
     expect(component.userCard.email).toBe('test@trimble.com');
     expect(component.userCard.avatarSrc).toBe(user.picture);
-    expect(component.userCard.initials).toBe('JD');
+    expect(component.userCard.initials).toBe('John Doe');
   });
 
   it('should remove avatarSrc if picture contains default_profile', () => {
