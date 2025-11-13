@@ -3,7 +3,6 @@ import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { RouterModule } from '@angular/router';
 import { FabuiDataAccessModule } from '@hcworkspace/fabui/learning/data-access';
-import { FabuiFeatureModule } from '@hcworkspace/fabui/learning/feature';
 import {
   HttpInterceptService,
   MepAuthenticateEffects,
@@ -33,13 +32,13 @@ import { metaReducers, reducers } from './+state/app.reducer';
 import { AuthRedirectEffects } from './+state/auth-redirect.effects';
 import { AppComponent } from './app.component';
 import { appRoutes } from './app.routes';
+import { FabuiLayoutComponent } from './layout/fabui-layout.component';
 import { mepAuthenticateDataAccessConfig } from './module-configs/mep-authenticate-data-access.config';
 import { mepFeatureConfig } from './module-configs/mep-feature.config';
 import { navigationConfig } from './module-configs/navigation.config';
 import { NavigationStateService } from './module-services/navigation-state.service';
 import { UtilsCommonStateService } from './module-services/utils-common-state.service';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
-import { FabuiLayoutComponent } from './layout/fabui-layout.component';
 
 @NgModule({
   declarations: [AppComponent],
@@ -61,8 +60,7 @@ import { FabuiLayoutComponent } from './layout/fabui-layout.component';
     StoreDevtoolsModule.instrument({ maxAge: 25, logOnly: false }),
     TranslocoModule,
     TranslocoLocaleModule,
-    FabuiFeatureModule,
-    FabuiLayoutComponent,  // FAB UI-specific Modus 2.0 layout
+    FabuiLayoutComponent, // FAB UI-specific Modus 2.0 layout
   ],
   providers: [
     { provide: ENVIRONMENT_TYPE, useFactory: () => environment.type },
