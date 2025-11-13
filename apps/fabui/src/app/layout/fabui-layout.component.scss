@@ -5,6 +5,9 @@
   flex-direction: column;
   height: 100vh;
   overflow: hidden;
+  
+  // Prevent bounce/overscroll for entire app
+  overscroll-behavior: contain;
 }
 
 // Top navigation bar
@@ -128,7 +131,7 @@
   background-color: white;
   box-shadow: 2px 0 8px rgba(0, 0, 0, 0.05);
   overflow-y: auto;
-  transition: width 0.3s ease, min-width 0.3s ease;
+  transition: width 0.3s ease, min-width 0.3s ease, transform 0.3s ease;
   z-index: 10;
   
   &.collapsed {
@@ -142,6 +145,27 @@
     .nav-link {
       justify-content: center;
       padding: 0.75rem;
+    }
+  }
+  
+  // Tablet/Medium screens: respect collapsed state (can be toggled)
+  // No forced styles here - the .collapsed class handles the visual state
+  @media (min-width: 769px) and (max-width: 1200px) {
+    // Default full width when expanded, respects .collapsed class when collapsed
+  }
+  
+  // Mobile: position absolutely and slide in/out
+  @media (max-width: 768px) {
+    position: absolute;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 250px;
+    z-index: 1001; // Above backdrop
+    transform: translateX(-100%);
+    
+    &:not(.collapsed) {
+      transform: translateX(0);
     }
   }
 }
@@ -207,21 +231,41 @@
 .main-content {
   flex: 1;
   overflow-y: auto;
+  overflow-x: hidden; // Prevent horizontal scroll
   background-color: #f9fafb;
   position: relative;
+  
+  // Fix for scroll bounce on iOS/Mac
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain; // Prevent bounce/overscroll
+}
+
+// Mobile backdrop for side nav
+.mobile-nav-backdrop {
+  display: none;
+  
+  @media (max-width: 768px) {
+    display: block;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.5);
+    z-index: 1000;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+    
+    &.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+  }
 }
 
 // Responsive adjustments
 @media (max-width: 768px) {
-  .side-navigation {
-    width: 240px;
-    
-    &.collapsed {
-      width: 56px;
-      min-width: 56px;
-    }
-  }
-
   .nav-link {
     padding: 0.625rem 0.75rem;
     font-size: 0.8125rem;

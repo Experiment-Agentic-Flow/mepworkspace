@@ -61,6 +61,13 @@
 
   <!-- Layout container -->
   <div class="layout-container">
+    <!-- Mobile backdrop overlay (only visible on small screens when nav is open) -->
+    <div 
+      class="mobile-nav-backdrop" 
+      [class.visible]="sideNavExpanded()"
+      (click)="onMobileBackdropClick()">
+    </div>
+    
     <!-- Custom Side Navigation (Modus 2.0 styled) -->
     <aside class="side-navigation" [class.collapsed]="!sideNavExpanded()">
       <nav class="side-nav-content">
