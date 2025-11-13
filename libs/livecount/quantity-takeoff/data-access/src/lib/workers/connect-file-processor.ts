@@ -56,6 +56,7 @@ export class ConnectFileProcessor {
 
   /**
    * Normalizes item property units and groups items by composite key
+   * Manual elements are handled separately - they are grouped by their parentId instead of property values
    * @param processingRequest Contains items to process, grouping criteria, and metric/imperial flag
    * @param psetDefMap Map of property set definitions for unit conversion
    * @returns Map of grouped items by composite key
@@ -65,17 +66,25 @@ export class ConnectFileProcessor {
     psetDefMap: Map<string, PsetDefinition>
   ): Map<string, ConnectFileItem[]> {
     let groups = new Map<string, ConnectFileItem[]>();
+    const manualElements: ConnectFileItem[] = [];
 
+    // Process only 3D elements 
     for (const item of processingRequest.Items) {
-      // Skip conversion for manual elements (origin === 'Manual');
-      const convertedItem = item.origin === OriginType.manual
-        ? item 
-        : this.convertItemPropertyValues(item, processingRequest.isMetricJob, psetDefMap);
-      
-      groups = this.addItemToGroup(convertedItem, processingRequest.groupBy, processingRequest.modelId, groups);
+      if (item.origin === OriginType.manual) {
+        // Collect manual elements
+        manualElements.push(item);
+      } else {
+        // Convert and group 3D elements
+        const convertedItem = this.convertItemPropertyValues(item, processingRequest.isMetricJob, psetDefMap);
+        groups = this.addItemToGroup(convertedItem, processingRequest.groupBy, processingRequest.modelId, groups);
+      }
     }
 
-    // Group converted items by composite key
+    // Add manual elements based on their parentId
+    for (const manualElement of manualElements) {
+      groups = this.addManualElementToGroup(manualElement, processingRequest.modelId, groups);
+    }
+
     return groups;
   }
 
@@ -153,6 +162,49 @@ export class ConnectFileProcessor {
 
     // Add to group
     groups.get(compositeKey).push(itemWithModelId);
+    return groups;
+  }
+
+  /**
+   * Adds a manual element to groups based on its parentId
+   * Manual elements are not grouped by property values - instead they are grouped by their intended parent
+   * @param manualElement The manual element to add to a group
+   * @param modelId Model ID to use for constructing expected parent IDs
+   * @param groups Existing map of grouped items to update
+   * @returns Updated map with the manual element added to its appropriate group
+   */
+  private addManualElementToGroup(
+    manualElement: ConnectFileItem,
+    modelId: string,
+    groups: Map<string, ConnectFileItem[]>
+  ): Map<string, ConnectFileItem[]> {
+    // Manual elements should have a parentId that matches a header record ID
+    // The parentId format is: modelId_compositeKey (e.g., "model-1_ProductName")
+    // We need to extract the compositeKey part to find the matching group
+
+    const expectedParentId = manualElement.parentId;
+
+    // Extract composite key from the parentId
+    // Format: "modelId_compositeKey" or just "compositeKey" (if no modelId)
+    let compositeKey: string;
+    if (modelId) {
+      const prefix = `${modelId}_`;
+      compositeKey = expectedParentId.startsWith(prefix) 
+        ? expectedParentId.slice(prefix.length)
+        : expectedParentId;
+    } else {
+      compositeKey = expectedParentId;
+    }
+
+    // Check if this group already exists
+    if (groups.has(compositeKey)) {
+      // Add to existing group
+      groups.get(compositeKey).push(manualElement);
+    } else {
+      // Create new group for this manual element
+      groups.set(compositeKey, [manualElement]);
+    }
+
     return groups;
   }
 

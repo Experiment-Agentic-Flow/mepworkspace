@@ -197,6 +197,11 @@ export class TakeoffItemGridColumnDefinition {
   }
 
   private getDocumentName = (rowData: ConnectFileItem) => {
+    // Manual elements should not display a document name
+    if (rowData.origin === OriginType.manual) {
+      return '';
+    }
+
     const documentNames: { id: string; name: string }[] = this.stateService.getAllDocumentNames();
 
     if (!!rowData.jobModelId) {
