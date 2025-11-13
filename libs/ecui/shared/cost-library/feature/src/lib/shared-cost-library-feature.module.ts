@@ -25,7 +25,6 @@ import { AssembliesContainerComponent } from './containers/assemblies-container/
 import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { HttpClientModule } from '@angular/common/http';
 import { canActivateWithValidAuthentication } from '@hcworkspace/shared-platform-mep-authenticate-feature';
-import { SharedApplicationNavigationFeatureModule } from '@hcworkspace/shared/application/navigation/feature';
 import { TwineSharedComponentsModule } from '@hcworkspace/ecui/shared/components';
 import { SharedLabEqDbFeatureModule } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
 import { EcuiSharedTakeoffCalculatorFeatureModule } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
@@ -58,7 +57,6 @@ export const librariesRoutes: Route[] = [
     TranslocoLocaleModule,
     EcuiSharedTakeoffCalculatorFeatureModule,
     TwineSharedComponentsModule,
-    SharedApplicationNavigationFeatureModule,
     SharedLabEqDbFeatureModule,
   ],
   declarations: [
