@@ -15,7 +15,8 @@ import {
 } from '@angular/core';
 import { Router } from '@angular/router';
 import { VariableValue } from '@hcworkspace/ecui/shared/formulas/model';
-import { CosttypeService, CostTypeDto, CostType } from '@hcworkspace/ecui/shared/cost-types/data-access';
+import { CosttypeService } from '@hcworkspace/ecui/shared/cost-types/data-access';
+import { CostTypeDto, CostType } from '@hcworkspace/ecui/shared/cost-types/model';
 import {
   EstimateItemService,
   MEPEstimateDto,
@@ -150,10 +151,10 @@ import { EstimateViewSortOrGroup } from '../../views/EstimateViewSortOrGroup';
 import { EstimateStatusBar } from './estimate-statusbar';
 import {
   BrowserListItem,
-  CostCategory,
   CostLibraryDto,
   CostLibraryItemService,
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { CostCategory } from "@hcworkspace/ecui/shared/cost-types/model";
 import {
   CostLibrariesFacade,
   DuplicateImage,
@@ -403,9 +404,9 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   ];
 
   // Helpers
-  readonly chipHelper: ChipHelper = new ChipHelper(this.viewState);
+  readonly chipHelper: ChipHelper;
   readonly panelToolbarHelper: PanelToolbarHelper = new PanelToolbarHelper(this.createPanelToolbarItems());
-  readonly toolbarHelper: ToolbarHelper = new ToolbarHelper(this.translation, this.toolbarItems);
+  readonly toolbarHelper: ToolbarHelper;
 
   private _gridOptions: GridOptions;
   get gridOptions() {
@@ -491,6 +492,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     private userAppSettingManager: UserAppSettingManager,
     private featureFlagsApi: FeatureFlagsApi
   ) {
+      this.chipHelper = new ChipHelper(this.viewState);
+      this.toolbarHelper = new ToolbarHelper(this.translation, this.toolbarItems);
     this.featureFlagsApi.flagsLoaded$.pipe(takeUntil(this.unsubscribe)).subscribe((flagLoaded) => {
       this.featureFlagsApi.featureFlagData$.pipe(takeUntil(this.unsubscribe)).subscribe((data) => {
         if (flagLoaded && data != undefined) {

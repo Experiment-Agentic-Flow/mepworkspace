@@ -6,7 +6,7 @@ import { Scale } from 'libs/shared/estimating/drawing-scales/model/src/lib/model
 
 export const generateLineItem = createAction(
   '[TakeoffOrchestrator] Generate Line Item',
-  props<{ estimateLineItem: Partial<EstimateLineItem>; annotationGroups?: AnnotationGroup[] }>()
+  props<{ estimateLineItem: Partial<EstimateLineItem> }>()
 );
 
 export const editLineItem = createAction(
@@ -188,6 +188,11 @@ export const editTypicalFailed = createAction(
   props<{ errorMessage: string }>()
 );
 
+export const setTakeoffAnnotationGroups = createAction(
+  '[TakeoffOrchestrator] Set Takeoff Annotation Groups',
+  props<{ annotationGroups: AnnotationGroup[] }>()
+);
+
 const takeoffOrchestratorActions = union({
   takeoffOrchestratorDisconnected,
   takeoffCreated,
@@ -211,6 +216,7 @@ const takeoffOrchestratorActions = union({
   editTypical,
   editTypicalSuccess,
   editTypicalFailed,
+  setTakeoffAnnotationGroups,
 });
 
 export type TakeoffOrchestratorActions = typeof takeoffOrchestratorActions;
