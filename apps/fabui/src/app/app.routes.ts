@@ -206,4 +206,22 @@ export const appRoutes: Route[] = [
       menuType: menuType.home,
     },
   },
+  {
+    path: 'projects/:slug',
+    loadComponent: () =>
+      import('libs/fabui/learning/feature/src/lib/components/project-details/project-details-page.component').then(
+        (m) => m.ProjectDetailsPageComponent
+      ),
+    canActivate: [canActivateWithValidAuthentication],
+    data: {
+      topBarElements: {
+        isToggleAndTitleHidden: false,
+        isApplicationIconInteractive: true,
+        isGainsightHidden: true,
+        isUserSettingsHidden: false,
+      },
+      isSidebarShown: true,
+      menuType: menuType.home,
+    },
+  },
 ];

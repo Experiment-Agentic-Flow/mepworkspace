@@ -700,26 +700,10 @@ export class ProjectsComponent implements OnInit {
     }
 
     const project = this.newProject();
-    const newProjectData: Project = {
-      id: `PROJ-${Math.random().toString(36).substr(2, 9).toUpperCase()}`,
-      name: project.name!,
-      location: project.location!,
-      description: project.description!,
-      status: project.status!,
-      priority: project.priority!,
-      materialType: project.materialType!,
-      teamSize: project.teamSize!,
-      budget: project.budget!,
-      spent: project.spent || 0,
-      completion: project.completion || 0,
-      startDate: project.startDate || new Date().toISOString(),
-      estimatedCompletion: project.estimatedCompletion!,
-    };
-
-    // Add to projects list
-    const currentProjects = this.projects();
-    this.projects.set([...currentProjects, newProjectData]);
-    this.applyFilters();
+    
+    // Dispatch create project action through facade
+    // The facade will handle the API call and update the store
+    this.dataAccessFacade.createProject(project);
 
     // Close modal
     this.closeCreateModal();

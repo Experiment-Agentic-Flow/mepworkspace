@@ -1,0 +1,502 @@
+<div class="project-details-container">
+  <!-- Loading State -->
+  @if (loading()) {
+    <div class="page-loading">
+      <div class="spinner"></div>
+      <p>Loading project...</p>
+    </div>
+  }
+  
+  <!-- Error State -->
+  @if (error()) {
+    <div class="page-error">
+      <p>{{ error() }}</p>
+      <modus-wc-button variant="outlined" color="tertiary" (buttonClick)="onBackToProjects()">
+        Back to Projects
+      </modus-wc-button>
+    </div>
+  }
+  
+  <!-- Main Content -->
+  @if (!loading() && project(); as proj) {
+    <!-- Content Wrapper (Left Column) -->
+    <div class="content-wrapper">
+      <!-- Fixed Header Container -->
+      <div class="fixed-header-container">
+      <!-- Page Header with Integrated Breadcrumb -->
+      <div class="page-header">
+        <div class="header-content">
+          <div>
+            <!-- Integrated Breadcrumb in H1 -->
+            <h1 class="breadcrumb-title">
+              <a class="breadcrumb-link" (click)="onBackToProjects()">Projects</a>
+              <span class="breadcrumb-separator">›</span>
+              <span class="current-project">{{ proj.name }}</span>
+            </h1>
+            <p class="subtitle">{{ proj.description || 'Project details and files' }}</p>
+          </div>
+        </div>
+      </div>
+
+            <!-- Tabs -->
+            <div class="tabs-container">
+              <div class="tabs">
+                <button 
+                  class="tab" 
+                  [class.active]="activeTab() === 'corsa-views'" 
+                  (click)="onTabChange('corsa-views')">
+                  Corsa Views
+                </button>
+                <button 
+                  class="tab" 
+                  [class.active]="activeTab() === 'models'" 
+                  (click)="onTabChange('models')">
+                  Models
+                </button>
+                <button 
+                  class="tab" 
+                  [class.active]="activeTab() === 'activity'" 
+                  (click)="onTabChange('activity')">
+                  Activity
+                </button>
+                <button 
+                  class="tab" 
+                  [class.active]="activeTab() === 'settings'" 
+                  (click)="onTabChange('settings')">
+                  Settings
+                </button>
+              </div>
+            </div>
+
+            <!-- Filter Toolbar (only for models tab) -->
+            @if (activeTab() === 'models') {
+        <div class="filter-toolbar">
+          <div class="filter-toolbar-main">
+            <!-- View Toggle -->
+            <div class="view-toggle-group">
+              <modus-wc-button
+                [variant]="viewMode() === 'grid' ? 'fill' : 'outlined'"
+                color="tertiary"
+                size="md"
+                ariaLabel="Grid view"
+                (buttonClick)="viewMode.set('grid')">
+                <i class="modus-icons">view_grid</i>
+              </modus-wc-button>
+              <modus-wc-button
+                [variant]="viewMode() === 'list' ? 'fill' : 'outlined'"
+                color="tertiary"
+                size="md"
+                ariaLabel="List view"
+                (buttonClick)="viewMode.set('list')">
+                <i class="modus-icons">view_list</i>
+              </modus-wc-button>
+            </div>
+
+            <!-- Type Filter -->
+            <div class="custom-dropdown">
+              <button 
+                type="button" 
+                class="filter-dropdown-trigger" 
+                (click)="toggleTypeDropdown()">
+                <i class="modus-icons trigger-icon">description</i>
+                <span class="trigger-label">{{ getTypeLabel() }}</span>
+                <i class="modus-icons expand-icon">
+                  @if (showTypeDropdown()) {
+                    expand_less
+                  } @else {
+                    expand_more
+                  }
+                </i>
+              </button>
+              @if (showTypeDropdown()) {
+                <div class="dropdown-menu">
+                  @for (option of typeOptions; track option.value) {
+                    <div 
+                      class="dropdown-item" 
+                      [class.selected]="selectedTypeFilter() === option.value" 
+                      (click)="selectType(option.value)">
+                      {{ option.label }}
+                    </div>
+                  }
+                </div>
+              }
+            </div>
+
+            <!-- Status Filter -->
+            <div class="custom-dropdown">
+              <button 
+                type="button" 
+                class="filter-dropdown-trigger" 
+                (click)="toggleStatusDropdown()">
+                <i class="modus-icons trigger-icon">check</i>
+                <span class="trigger-label">{{ getStatusLabel() }}</span>
+                <i class="modus-icons expand-icon">
+                  @if (showStatusDropdown()) {
+                    expand_less
+                  } @else {
+                    expand_more
+                  }
+                </i>
+              </button>
+              @if (showStatusDropdown()) {
+                <div class="dropdown-menu">
+                  @for (option of statusOptions; track option.value) {
+                    <div 
+                      class="dropdown-item" 
+                      [class.selected]="selectedStatusFilter() === option.value" 
+                      (click)="selectStatus(option.value)">
+                      {{ option.label }}
+                    </div>
+                  }
+                </div>
+              }
+            </div>
+
+            <!-- Show Archived Checkbox -->
+            <label class="checkbox-item">
+              <input 
+                type="checkbox" 
+                [checked]="showArchived()"
+                (change)="onShowArchivedChange($event)"
+              />
+              <span class="checkbox-label">Show Archived</span>
+            </label>
+
+            <!-- Model Count -->
+            <span class="count-text">{{ filteredFiles().length }} of {{ allFiles().length }} models</span>
+
+            <!-- Spacer -->
+            <div style="flex: 1;"></div>
+
+            <!-- Import Button -->
+            <modus-wc-button 
+              variant="outlined" 
+              color="primary" 
+              size="md" 
+              (buttonClick)="onImportFiles()">
+              <i class="modus-icons">upload</i>
+              Import
+            </modus-wc-button>
+          </div>
+        </div>
+      }
+    </div>
+
+    <!-- Scrollable Content Area -->
+    <div class="scrollable-content">
+      <!-- Corsa Views Tab -->
+      @if (activeTab() === 'corsa-views') {
+        <div class="corsa-views-section">
+          <div class="section-header">
+            <div class="header-left">
+              <i class="modus-icons section-icon">view_in_ar</i>
+              <h2 class="section-title">Corsa Views</h2>
+              <span class="section-count">{{ corsaViews().length }}</span>
+            </div>
+            <modus-wc-button 
+              variant="outlined" 
+              color="primary" 
+              size="sm"
+              (buttonClick)="onCreateNewView()">
+              <i class="modus-icons">add</i>
+              New View
+            </modus-wc-button>
+          </div>
+
+          <div class="corsa-views-grid">
+            @for (view of corsaViews(); track view.id) {
+              <div 
+                class="corsa-view-card"
+                (click)="onCorsaViewClick(view)">
+                
+                <!-- Badges - Top Right -->
+                <div class="view-badges">
+                  <modus-wc-badge color="primary" size="small">
+                    {{ view.modelIds.length }} Models
+                  </modus-wc-badge>
+                  <modus-wc-badge color="secondary" size="small">
+                    {{ view.workPackageCount }} WP
+                  </modus-wc-badge>
+                </div>
+                
+                <!-- Card Header with Title -->
+                <div class="view-card-header">
+                  <h3 class="view-name">{{ view.name }}</h3>
+                </div>
+                
+                <!-- Model Thumbnails Grid -->
+                <div class="view-thumbnails">
+                  @for (modelName of view.modelNames; track modelName; let idx = $index) {
+                    @if (idx < 3) {
+                      <div class="thumbnail-item">
+                        <div class="thumbnail-preview">
+                          <i class="modus-icons">cube</i>
+                        </div>
+                        <span class="thumbnail-label">{{ modelName }}</span>
+                      </div>
+                    }
+                  }
+                  @if (view.modelNames.length > 3) {
+                    <div class="thumbnail-item more-models">
+                      <div class="thumbnail-preview">
+                        <span class="more-count">+{{ view.modelNames.length - 3 }}</span>
+                      </div>
+                      <span class="thumbnail-label">More models</span>
+                    </div>
+                  }
+                </div>
+
+                <!-- View Footer -->
+                <div class="view-footer">
+                  <span class="view-date">Modified {{ formatDate(view.lastModified) }}</span>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      }
+
+      <!-- Models Tab -->
+      @if (activeTab() === 'models') {
+        <div class="models-section">
+          <div class="section-header">
+            <div class="header-left">
+              <i class="modus-icons section-icon">folder</i>
+              <h2 class="section-title">All Models</h2>
+              <span class="section-count">{{ filteredFiles().length }}</span>
+            </div>
+            @if (selectedFilesCount() > 0) {
+              <modus-wc-button 
+                variant="fill" 
+                color="primary" 
+                size="sm"
+                (buttonClick)="onLoadSelectedModels()">
+                <i class="modus-icons">cube</i>
+                Open {{ selectedFilesCount() }} in 3D
+              </modus-wc-button>
+            }
+          </div>
+
+          @if (filteredFiles().length > 0) {
+            <div class="models-grid" [class.list-view]="viewMode() === 'list'">
+              @for (file of filteredFiles(); track file.id) {
+                <div 
+                  class="model-card" 
+                  [class.selected]="file.selected"
+                  (click)="onFileCardClick(file)">
+                  
+                <!-- Thumbnail -->
+                <div class="model-thumbnail">
+                  <div class="thumbnail-overlay">
+                    <i class="modus-icons">cube</i>
+                  </div>
+                  <!-- Badges - Left Side -->
+                  <div class="card-badges">
+                    <modus-wc-badge color="primary" size="small">
+                      {{ getFileTypeLabel(file.type) }}
+                    </modus-wc-badge>
+                  </div>
+                  <!-- Selection Indicator - Top Right -->
+                  @if (file.selected) {
+                    <div class="selection-indicator">
+                      <i class="modus-icons">check_circle</i>
+                    </div>
+                  }
+                </div>
+
+                <!-- Content -->
+                <div class="model-content">
+                  <h3 class="model-title">{{ file.name }}</h3>
+                  <p class="model-description">{{ file.version || 'Latest version' }}</p>
+
+                  <!-- Metadata -->
+                  <div class="model-meta">
+                    <div class="meta-item">
+                      <i class="modus-icons">person</i>
+                      <span>{{ file.uploadedBy }}</span>
+                    </div>
+                    <div class="meta-item">
+                      <i class="modus-icons">calendar_today</i>
+                      <span>{{ formatDate(file.uploadDate) }}</span>
+                    </div>
+                    <div class="meta-item">
+                      <i class="modus-icons">insert_drive_file</i>
+                      <span>{{ formatFileSize(file.size) }}</span>
+                    </div>
+                  </div>
+
+                  <!-- Source Badge -->
+                  <div class="model-footer">
+                    <span class="footer-label">Source:</span>
+                    <modus-wc-badge 
+                      [color]="getSourceBadge(file.source).color" 
+                      size="small">
+                      {{ getSourceBadge(file.source).label }}
+                    </modus-wc-badge>
+                  </div>
+                </div>
+
+                <!-- Badges on Right (List View Only) -->
+                <div class="list-badges">
+                  <modus-wc-badge color="primary" size="small">
+                    {{ getFileTypeLabel(file.type) }}
+                  </modus-wc-badge>
+                </div>
+              </div>
+            }
+          </div>
+        } @else {
+          <div class="empty-state">
+            <i class="modus-icons">folder_open</i>
+            <h3>No Models Found</h3>
+            <p>Try adjusting your filters or import new files</p>
+          </div>
+        }
+        </div>
+      }
+
+      <!-- Activity Tab -->
+      @if (activeTab() === 'activity') {
+        <div class="tab-content">
+          <div class="coming-soon">
+            <i class="modus-icons">schedule</i>
+            <h3>Activity Timeline</h3>
+            <p>View project activity history and recent changes</p>
+          </div>
+        </div>
+      }
+
+      <!-- Settings Tab -->
+      @if (activeTab() === 'settings') {
+        <div class="settings-tab-content">
+          <!-- Settings Placeholder - Will be replaced with full component -->
+          <div class="settings-placeholder">
+            <div class="placeholder-header">
+              <i class="modus-icons">settings</i>
+              <div>
+                <h3>Project Settings</h3>
+                <p>Configure project information, team access, integrations, and notifications</p>
+              </div>
+            </div>
+            
+            <div class="settings-preview-grid">
+              <!-- Project Setup Preview -->
+              <div class="preview-card">
+                <div class="preview-icon">
+                  <i class="modus-icons">document</i>
+                </div>
+                <h4>Project Setup</h4>
+                <p>General information, budget, schedule, and shipping details</p>
+              </div>
+              
+              <!-- Team & Access Preview -->
+              <div class="preview-card">
+                <div class="preview-icon">
+                  <i class="modus-icons">accessibility</i>
+                </div>
+                <h4>Team & Access</h4>
+                <p>Manage team members, roles, and permissions</p>
+              </div>
+              
+              <!-- Integrations Preview -->
+              <div class="preview-card">
+                <div class="preview-icon">
+                  <i class="modus-icons">hammer</i>
+                </div>
+                <h4>Integrations & Tools</h4>
+                <p>Connect external tools and services</p>
+              </div>
+              
+              <!-- Notifications Preview -->
+              <div class="preview-card">
+                <div class="preview-icon">
+                  <i class="modus-icons">notifications</i>
+                </div>
+                <h4>Notifications</h4>
+                <p>Configure alerts and email notifications</p>
+              </div>
+              
+              <!-- Advanced Preview -->
+              <div class="preview-card">
+                <div class="preview-icon">
+                  <i class="modus-icons">settings_applications</i>
+                </div>
+                <h4>Advanced</h4>
+                <p>Data retention, archiving, and danger zone</p>
+              </div>
+            </div>
+            
+            <div class="placeholder-note">
+              <i class="modus-icons">info</i>
+              <span>Full settings interface coming soon. Settings component will provide comprehensive project configuration options.</span>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+    </div>
+
+    <!-- Right Sidebar -->
+    <div class="sidebar">
+      <div class="sidebar-content">
+        <h3 class="sidebar-title">Project Details</h3>
+        
+        <!-- Project Info -->
+        <div class="project-info-box">
+          <h4 class="project-name">{{ proj.name }}</h4>
+          <p class="project-desc">{{ proj.description }}</p>
+        </div>
+
+        <!-- Divider -->
+        <div class="sidebar-divider"></div>
+
+        <!-- Stats Grid in Sidebar -->
+        <div class="sidebar-stats-grid">
+          <div class="sidebar-stat-card">
+            <div class="stat-label">Models</div>
+            <div class="stat-value">{{ totalModels() }}</div>
+          </div>
+          <div class="sidebar-stat-card">
+            <div class="stat-label">Work Packages</div>
+            <div class="stat-value">{{ totalWorkPackages() }}</div>
+          </div>
+          <div class="sidebar-stat-card">
+            <div class="stat-label">Progress</div>
+            <div class="stat-value">{{ progressPercentage() }}%</div>
+          </div>
+          <div class="sidebar-stat-card">
+            <div class="stat-label">Team Members</div>
+            <div class="stat-value">{{ teamMembers() }}</div>
+          </div>
+        </div>
+
+        <!-- Divider -->
+        <div class="sidebar-divider"></div>
+        
+        <div class="detail-item">
+          <i class="modus-icons detail-icon">location_on</i>
+          <div class="detail-info">
+            <div class="detail-label">Location:</div>
+            <div class="detail-value">{{ proj.location }}</div>
+          </div>
+        </div>
+
+        <div class="detail-item">
+          <i class="modus-icons detail-icon">calendar_today</i>
+          <div class="detail-info">
+            <div class="detail-label">Due Date:</div>
+            <div class="detail-value">{{ formatDate(proj.estimatedCompletion) }}</div>
+          </div>
+        </div>
+
+        <div class="detail-item">
+          <i class="modus-icons detail-icon">schedule</i>
+          <div class="detail-info">
+            <div class="detail-label">Status:</div>
+            <div class="detail-value status">{{ proj.status }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</div>

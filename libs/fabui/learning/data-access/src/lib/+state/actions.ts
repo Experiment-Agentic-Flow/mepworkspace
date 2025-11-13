@@ -18,3 +18,7 @@ export const getUsersFailure = createAction('[DataAccess] Get Users Failure', pr
 export const getTasks = createAction('[DataAccess] Get Tasks');
 export const getTasksSuccess = createAction('[DataAccess] Get Tasks Success', props<{ tasks: Task[] }>());
 export const getTasksFailure = createAction('[DataAccess] Get Tasks Failure', props<{ error: any }>());
+
+export const createProject = createAction('[DataAccess] Create Project', props<{ project: Partial<Project> }>());
+export const createProjectSuccess = createAction('[DataAccess] Create Project Success', props<{ project: Project }>());
+export const createProjectFailure = createAction('[DataAccess] Create Project Failure', props<{ error: any }>());

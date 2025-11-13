@@ -227,7 +227,7 @@
 
   <!-- Projects Grid -->
   @if (!loading()) {
-    <div class="projects-grid">
+    <div class="projects-grid" [class.list-view]="viewMode() === 'list'">
       @for (project of filteredProjects(); track project.id) {
         <!-- FAB_6_ENHANCED_CARDS: Enhanced project cards with detailed info -->
         @if (showEnhancedCards()) {
