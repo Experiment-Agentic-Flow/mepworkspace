@@ -882,6 +882,8 @@
       "WorkBreakdown2": "System",
       "WorkBreakdown3": "Phase",
       "WorkBreakdown4": "Bereich",
+      "WorkBreakdown5": "WBS 1",
+      "WorkBreakdown6": "WBS 2",
       "emptyCategory": "Fügen Sie bitte einen Tag zu dieser Kategorie hinzu"
     },
     "workBreakdownSelection": {

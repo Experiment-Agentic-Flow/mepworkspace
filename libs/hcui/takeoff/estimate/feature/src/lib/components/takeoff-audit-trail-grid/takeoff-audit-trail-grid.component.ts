@@ -52,6 +52,8 @@ import {
   MepGridContextMenuComponent,
   createExtensionMethods,
   createSelectionOptions,
+  createCustomSave,
+  createCustomLoad,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
   MEPToolbarItem,
@@ -140,7 +142,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   private drawingsApi = inject(DrawingsApi);
   private environmentInjector = inject(EnvironmentInjector);
   private contextMenuComponentRef?: ComponentRef<MepGridContextMenuComponent<TakeoffContextMenuAction>>;
-  private userSettingsApi = inject(UserSettingsApi);
+  private readonly userSettingsApi = inject(UserSettingsApi);
 
   selectedItemIds: string[] = [];
   injector = inject(Injector);
@@ -214,20 +216,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     });
   }
 
-  private customLoad(gridStoreKey: string): any {
-    return this.userSettingsApi.userSettings()?.[gridStoreKey];
-  }
-
-  private customSave(state: any, gridStoreKey: string) {
-    // Store only column settings and exclude estimate-specific data
-    const settingsToStore = {
-      columns: state.columns, // Stores visibility, width and order
-      filterValues: state.filterValues,
-      filterPanel: state.filterPanel,
-    };
-    this.userSettingsApi.updateUserSettings(gridStoreKey, settingsToStore);
-  }
-
   private createGridOptions() {
     this.gridOptions.masterDetail = {
       enabled: true,
@@ -257,12 +245,15 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.gridOptions.stateStoring = {
       enabled: true,
       type: 'custom',
-      customSave: (state) => {
-        this.customSave(state, auditTrailGrid_settingsKey);
-      },
-      customLoad: () => {
-        return this.customLoad(auditTrailGrid_settingsKey);
-      },
+      customSave: createCustomSave({
+        userSettingsApi: this.userSettingsApi,
+        storageKey: auditTrailGrid_settingsKey,
+        stateParts: ['columns', 'filterValues', 'filterPanel'],
+      }),
+      customLoad: createCustomLoad({
+        userSettingsApi: this.userSettingsApi,
+        storageKey: auditTrailGrid_settingsKey,
+      }),
     };
 
     this.gridOptions.selection = createSelectionOptions({
@@ -641,14 +632,9 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         this.onToggleSpinner(false);
       });
 
-    combineLatest([this.takeoffOrchestratorApi.unlinkErrorInformation$])
-      .pipe(
-        takeUntil(this.unsubscribe$),
-        filter(([unlinkErrorInformation]) => unlinkErrorInformation?.errorMessage != null)
-      )
-      .subscribe(() => {
-        this.onToggleSpinner(false);
-      });
+    this.takeoffOrchestratorApi.unlinkErrorInformation$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.onToggleSpinner(false);
+    });
 
     combineLatest([this.annotationsApi.isAnnotationGroupsUpdated$, this.annotationsApi.isAnnotationGroupDeleted$])
       .pipe(
@@ -787,25 +773,24 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   }
 
   onEditingStart(e) {
-    if (e.data.catalog === Catalog.Typical) {
-      e.cancel = true;
-    } else if (e.column.dataField === this.columnDefinitions.discountMultiplier.dataField && e.data.unitPrice === 0) {
-      e.cancel = true;
-    } else if (
-      !!e.data.annotationGroupId &&
-      (e.column.dataField === this.columnDefinitions.count.dataField ||
-        e.column.dataField === this.columnDefinitions.length.dataField)
-    ) {
-      e.cancel = true;
-    } else if (
-      e.column.dataField === this.columnDefinitions.count.dataField &&
-      e.data.measureType === ItemMeasureType.Length
-    ) {
-      e.cancel = true;
-    } else if (
-      e.column.dataField === this.columnDefinitions.length.dataField &&
-      e.data.measureType === ItemMeasureType.Count
-    ) {
+    const { data, column } = e;
+    const { dataField } = column;
+
+    const shouldCancelEditing =
+      // Cancel editing for typical items
+      data.catalog === Catalog.Typical ||
+      // Cancel editing discount multiplier when unit price is 0
+      (dataField === this.columnDefinitions.discountMultiplier.dataField && data.unitPrice === 0) ||
+      // Cancel editing count/length for items with annotations
+      (data.annotationGroupId &&
+        (dataField === this.columnDefinitions.count.dataField ||
+          dataField === this.columnDefinitions.length.dataField)) ||
+      // Cancel editing count for length-based items
+      (dataField === this.columnDefinitions.count.dataField && data.measureType === ItemMeasureType.Length) ||
+      // Cancel editing length for count-based items
+      (dataField === this.columnDefinitions.length.dataField && data.measureType === ItemMeasureType.Count);
+
+    if (shouldCancelEditing) {
       e.cancel = true;
     }
   }
