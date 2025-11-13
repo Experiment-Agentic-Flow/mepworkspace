@@ -103,6 +103,124 @@ describe('ConnectFileProcessor', () => {
       expect(result).toEqual([]);
     });
 
+    it('should handle manual elements with proper grouping, preservation, and aggregation', () => {
+      const threeDItems: ConnectFileItem[] = [
+        {
+          id: '1',
+          itemType: QuantityTakeoffItemType.objectType,
+          referenceId: 'ref1',
+          origin: OriginType.model3D,
+          count: { value: 1 },
+          'Product Name,Product_model-1': 'Product A',
+        },
+        {
+          id: '2',
+          itemType: QuantityTakeoffItemType.objectType,
+          referenceId: 'ref2',
+          origin: OriginType.model3D,
+          count: { value: 2 },
+          'Product Name,Product_model-1': 'Product B',
+        },
+      ];
+
+      const manualItems: ConnectFileItem[] = [
+        {
+          id: 'custom-manual-id-A',
+          itemType: QuantityTakeoffItemType.objectType,
+          referenceId: 'ref-manual-1',
+          origin: OriginType.manual,
+          parentId: 'model-1_Product A',
+          itemDescription: 'Custom Manual Description A',
+          count: { value: 3 },
+          'Product Name,Product_model-1': { 
+            value: 'Different Product Name',
+            propertyType: PropertyType.StringValue 
+          } as PropertyDetail,
+        },
+        {
+          id: 'custom-manual-id-B',
+          itemType: QuantityTakeoffItemType.objectType,
+          referenceId: 'ref-manual-2',
+          origin: OriginType.manual,
+          parentId: 'model-1_Product B',
+          itemDescription: 'Custom Manual Description B',
+          count: { value: 4 },
+          'Product Name,Product_model-1': { 
+            value: 'Another Different Name',
+            propertyType: PropertyType.StringValue 
+          } as PropertyDetail,
+        },
+      ];
+
+      const changeSetDetails: ChangeSetDetails[] = [
+        {
+          id: 'model-1_Product A',
+          estimateId: 'est-1',
+          changesets: [{ fieldName: 'itemType', value: 'customType' }],
+        },
+        {
+          id: 'model-1_1',
+          estimateId: 'est-1',
+          changesets: [{ fieldName: 'count', value: '50' }],
+        },
+      ];
+
+      const processingRequest: ConnectFileProcessingRequest = {
+        Items: [...threeDItems, ...manualItems],
+        groupBy: ['Product Name,Product_model-1'],
+        modelId: 'model-1',
+        isMetricJob: true,
+        psetDefinitions: mockPsetDefinitions,
+        changeSetDetails,
+      };
+
+      const result = processor.convertAndAggregateItemsByGroup(processingRequest);
+
+      // 1. Verify manual elements are grouped by their parentId, not property values
+      const manualUnderA = result.find((item) => item.id === 'custom-manual-id-A');
+      expect(manualUnderA.parentId).toBe('model-1_Product A');
+
+      const manualUnderB = result.find((item) => item.id === 'custom-manual-id-B');
+      expect(manualUnderB.parentId).toBe('model-1_Product B');
+
+      // 2. Verify manual element ID and description are preserved
+      expect(manualUnderA.id).toBe('custom-manual-id-A');
+      expect(manualUnderA.itemDescription).toBe('Custom Manual Description A');
+      expect(manualUnderB.id).toBe('custom-manual-id-B');
+      expect(manualUnderB.itemDescription).toBe('Custom Manual Description B');
+
+      // 3. Verify manual element properties were NOT converted (remain as-is)
+      expect(manualUnderA['Product Name,Product_model-1']).toEqual({ 
+        value: 'Different Product Name',
+        propertyType: PropertyType.StringValue 
+      });
+      
+      // 4. Verify 3D elements were converted with additional PropertyDetail fields
+      const threeDElement = result.find((item) => item.id === 'model-1_1');
+      expect(threeDElement['Product Name,Product_model-1']).toHaveProperty('unit');
+      expect(threeDElement['Product Name,Product_model-1']).toHaveProperty('isManuallyEdited');
+
+      // 5. Verify headers include manual items in aggregation
+      const headerA = result.find((item) => item.id === 'model-1_Product A' && item.parentId === null);
+      expect(headerA.count.value).toBe(53); // 50 (3D with changeset) + 3 (manual)
+
+      const headerB = result.find((item) => item.id === 'model-1_Product B' && item.parentId === null);
+      expect(headerB.count.value).toBe(6); // 2 (3D) + 4 (manual)
+
+      // 6. Verify mixed origin groups show "Varies"
+      expect(headerA.origin).toBe(OriginType.varies);
+      expect(headerB.origin).toBe(OriginType.varies);
+
+      // 7. Verify itemType propagation to both 3D and manual children
+      const threeDChild = result.find((item) => item.id === 'model-1_1');
+      expect(threeDChild.itemType).toBe('customType');
+      expect(manualUnderA.itemType).toBe('customType');
+
+      // 8. Verify 3D element has changeset applied
+      expect(threeDElement.count.value).toBe(50);
+      expect(threeDElement.count.isManuallyEdited).toBe(true);
+    });
+
     it('should return empty array for null input', () => {
       const processingRequest: ConnectFileProcessingRequest = {
         Items: null,
