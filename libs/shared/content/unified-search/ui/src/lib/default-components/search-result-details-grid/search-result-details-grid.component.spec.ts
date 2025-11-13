@@ -12,16 +12,7 @@ describe('SearchResultDetailsGridComponent ', () => {
   let component: SearchResultDetailsGridComponent;
   let fixture: ComponentFixture<SearchResultDetailsGridComponent>;
 
-  const details = [
-    {
-      id: 'id1',
-      items: [{ id: 'id1' }],
-    },
-    {
-      id: 'id2',
-      items: [{ id: 'id2' }],
-    },
-  ];
+  const details = [{ id: 'id1' }, { id: 'id2' }];
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -34,8 +25,7 @@ describe('SearchResultDetailsGridComponent ', () => {
     fixture = TestBed.createComponent(SearchResultDetailsGridComponent);
     component = fixture.componentInstance;
     component.detailsGridOptions = signal(defaultMEPGridOptions) as any;
-    component.details = signal(details) as any;
-    component.resultId = signal('id1') as any;
+    component.details = details;
     fixture.detectChanges();
   }
 
@@ -44,56 +34,151 @@ describe('SearchResultDetailsGridComponent ', () => {
     expect(component).toBeTruthy();
   });
 
-  describe('ngOnInit', () => {
-    describe('grid configuration', () => {
-      it(`should set the datasource to the details input value`, () => {
-        initComponent();
-        component.refreshGrid = jest.fn();
+  describe('Grid Detail Data', () => {
+    it('should load the details on first load', () => {
+      initComponent();
+      expect(component.gridOptions.dataSource).toEqual(details);
+    });
+    it('should refresh the details when details change', () => {
+      initComponent();
 
-        expect(component.gridOptions.dataSource).toEqual(details[0].items);
+      const optionSpy = jest.fn();
+      component.detailsGrid = <any>{ dxGrid: <any>{ instance: <any>{ option: optionSpy } } };
+
+      // Simulate input change
+      const newDetails = [{ id: 'id3' }, { id: 'id4' }];
+      component.details = newDetails;
+      component.ngOnChanges({
+        details: {
+          currentValue: newDetails,
+          previousValue: details,
+          firstChange: false,
+          isFirstChange: () => false,
+        },
       });
 
-      it(`should set the datasource to empty if input value is not available`, () => {
-        fixture = TestBed.createComponent(SearchResultDetailsGridComponent);
-        component = fixture.componentInstance;
-        component.detailsGridOptions = signal(defaultMEPGridOptions) as any;
-        component.refreshGrid = jest.fn();
-
-        fixture.detectChanges();
-
-        expect(component.gridOptions.dataSource).toEqual([]);
-      });
+      expect(optionSpy).toHaveBeenCalledWith('dataSource', newDetails);
     });
 
-    describe('grid options', () => {
-      it(`should set the grid options and call createGridOptions `, () => {
-        initComponent();
+    it('should validate the details are unique', () => {
+      // Test with unique IDs - should not throw
+      fixture = TestBed.createComponent(SearchResultDetailsGridComponent);
+      component = fixture.componentInstance;
+      component.detailsGridOptions = signal(defaultMEPGridOptions) as any;
+      component.details = [{ id: 'id1' }, { id: 'id2' }, { id: 'id3' }];
 
-        expect(component.gridOptions.editing.mode).toEqual('cell');
-      });
+      expect(() => fixture.detectChanges()).not.toThrow();
+    });
+
+    it('should throw error when details have missing id property', () => {
+      fixture = TestBed.createComponent(SearchResultDetailsGridComponent);
+      component = fixture.componentInstance;
+      component.detailsGridOptions = signal(defaultMEPGridOptions) as any;
+      component.details = [{ id: 'id1' }, { id: null }, { id: 'id3' }] as any;
+
+      expect(() => fixture.detectChanges()).toThrow(
+        "[SearchResultDetailsGrid] item(s) missing required 'id' property."
+      );
+    });
+
+    it('should throw error when details have undefined id property', () => {
+      fixture = TestBed.createComponent(SearchResultDetailsGridComponent);
+      component = fixture.componentInstance;
+      component.detailsGridOptions = signal(defaultMEPGridOptions) as any;
+      component.details = [{ id: 'id1' }, { id: undefined }, { id: 'id3' }] as any;
+
+      expect(() => fixture.detectChanges()).toThrow(
+        "[SearchResultDetailsGrid] item(s) missing required 'id' property."
+      );
+    });
+
+    it('should throw error when details have duplicate ids', () => {
+      fixture = TestBed.createComponent(SearchResultDetailsGridComponent);
+      component = fixture.componentInstance;
+      component.detailsGridOptions = signal(defaultMEPGridOptions) as any;
+      component.details = [{ id: 'id1' }, { id: 'id2' }, { id: 'id1' }];
+
+      expect(() => fixture.detectChanges()).toThrow('[SearchResultDetailsGrid] Duplicate id(s) detected');
+    });
+
+    it('should not throw error when details array is empty', () => {
+      fixture = TestBed.createComponent(SearchResultDetailsGridComponent);
+      component = fixture.componentInstance;
+      component.detailsGridOptions = signal(defaultMEPGridOptions) as any;
+      component.details = [];
+
+      expect(() => fixture.detectChanges()).not.toThrow();
+    });
+
+    it('should not throw error when details array is null', () => {
+      fixture = TestBed.createComponent(SearchResultDetailsGridComponent);
+      component = fixture.componentInstance;
+      component.detailsGridOptions = signal(defaultMEPGridOptions) as any;
+      component.details = null as any;
+
+      expect(() => fixture.detectChanges()).not.toThrow();
     });
   });
 
-  describe('refresh grid', () => {
-    it('should refresh the grid when refreshGrid is called', () => {
+  describe('Grid Configuration', () => {
+    it('should set keyExpr to be id', () => {
       initComponent();
-      component.detailsGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() {} } } };
-      const refreshGridSpy = jest.spyOn(component, 'refreshGrid');
-
-      component.refreshGrid();
-
-      expect(refreshGridSpy).toHaveBeenCalledTimes(1);
+      expect(component.gridOptions.keyExpr).toBe('id');
     });
-  });
 
-  describe('ngOnDestroy', () => {
-    it('should unsubscribe', () => {
+    it('should configure scrolling to show scrollbar on hover', () => {
       initComponent();
-      jest.spyOn(component.unsubscribe$, 'next');
+      expect(component.gridOptions.scrolling.showScrollbar).toBe('onHover');
+    });
 
-      component.ngOnDestroy();
+    it('should configure scrolling with virtual row rendering mode', () => {
+      initComponent();
+      expect(component.gridOptions.scrolling.rowRenderingMode).toBe('virtual');
+    });
 
-      expect(component.unsubscribe$.next).toHaveBeenCalled();
+    it('should configure scrolling mode as virtual', () => {
+      initComponent();
+      expect(component.gridOptions.scrolling.mode).toBe('virtual');
+    });
+
+    it('should set page size to 100', () => {
+      initComponent();
+      expect(component.gridOptions.paging.pageSize).toBe(100);
+    });
+
+    it('should enable column reordering', () => {
+      initComponent();
+      expect(component.gridOptions.allowColumnReordering).toBe(true);
+    });
+
+    it('should clone provided grid options to avoid mutation', () => {
+      const originalOptions = defaultMEPGridOptions;
+      fixture = TestBed.createComponent(SearchResultDetailsGridComponent);
+      component = fixture.componentInstance;
+      component.detailsGridOptions = signal(originalOptions) as any;
+      component.details = details;
+      fixture.detectChanges();
+
+      // Modify the component's grid options
+      component.gridOptions.paging.pageSize = 50;
+
+      // Original should remain unchanged
+      expect(originalOptions.paging.pageSize).not.toBe(50);
+    });
+
+    it('should preserve provided options columns configuration', () => {
+      const customOptions = {
+        ...defaultMEPGridOptions,
+        columns: [{ dataField: 'testColumn', caption: 'Test' }],
+      };
+
+      fixture = TestBed.createComponent(SearchResultDetailsGridComponent);
+      component = fixture.componentInstance;
+      component.detailsGridOptions = signal(customOptions) as any;
+      component.details = details;
+      fixture.detectChanges();
+
+      expect(component.gridOptions.columns).toEqual([{ dataField: 'testColumn', caption: 'Test' }]);
     });
   });
 });
