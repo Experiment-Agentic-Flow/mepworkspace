@@ -346,7 +346,6 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
   }
 
   setDetails(allRowDetails: { id: string; items: any[] }[]) {
-    console.log("Setting details for rows", allRowDetails);
     // Everytime we expand a row we receive details data for ALL rows.
     // We only need to update the relevant signals in the cache e.g. the row that was just expanded
     allRowDetails.forEach((rowDetails) => {

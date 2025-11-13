@@ -9,7 +9,7 @@ import { createGridOptions, MEPGridComponent, MEPGridHelperService } from '@hcwo
 import DataSource from 'devextreme/data/data_source';
 import { Renderer2 } from '@angular/core';
 import { ResultsGridColumnFilterComponent } from '../result-grid-column-filter/result-grid-column-filter.component';
-import { NO_ERRORS_SCHEMA } from "@angular/core";
+import { NO_ERRORS_SCHEMA } from '@angular/core';
 
 describe('ResultsGridComponent', () => {
   let component: ResultsGridComponent;
@@ -55,7 +55,7 @@ describe('ResultsGridComponent', () => {
         { provide: MEPGridHelperService, useValue: mepGridHelperService },
         { provide: Renderer2, useValue: renderer2 },
       ],
-      schemas: [NO_ERRORS_SCHEMA]
+      schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ResultsGridComponent);
@@ -332,7 +332,7 @@ describe('ResultsGridComponent', () => {
 
   describe('Grid details columns configuration', () => {
     it('should set the details grid columns from the config', () => {
-      expect(component.detailsOptions).toBeDefined();
+      expect(component.detailsGridOptions).toBeDefined();
     });
 
     it('should configure masterDetail grid option', () => {
@@ -535,60 +535,154 @@ describe('ResultsGridComponent', () => {
     });
   });
 
-  describe('Set Details', () => {
-    it('should set details when search result details are available', () => {
-      component.setDetails([{ id: 'id', items: [{ id: 'id' }] }]);
+  describe('Expanded Row Details', () => {
+    describe('SetDetails', () => {
+      it('should update details lookup when search result details are available', () => {
+        const config = { columns: [], detailColumns: [] } as any;
+        component.config = config;
+        fixture.detectChanges();
 
-      expect(component.resultDetails).toEqual([{ id: 'id', items: [{ id: 'id' }] }]);
+        // First, populate the cache by calling getDetailsForItem
+        const signal1 = component.getDetailsForItem('item-1');
+        const signal2 = component.getDetailsForItem('item-2');
+
+        expect(signal1()).toEqual([]);
+        expect(signal2()).toEqual([]);
+
+        // Now call setDetails with new data
+        const detailsData = [
+          { id: 'item-1', items: [{ name: 'detail 1' }, { name: 'detail 2' }] },
+          { id: 'item-2', items: [{ name: 'detail 3' }] },
+        ];
+
+        component.setDetails(detailsData);
+
+        // Verify the signals were updated
+        expect(signal1()).toEqual([{ name: 'detail 1' }, { name: 'detail 2' }]);
+        expect(signal2()).toEqual([{ name: 'detail 3' }]);
+      });
+
+      it('should not update signal if the items data has not changed', () => {
+        const config = { columns: [], detailColumns: [] } as any;
+        component.config = config;
+        fixture.detectChanges();
+
+        const signal1 = component.getDetailsForItem('item-1');
+        const items = [{ name: 'detail 1' }];
+
+        // Set initial data
+        component.setDetails([{ id: 'item-1', items }]);
+        expect(signal1()).toBe(items);
+
+        // Call setDetails again with the same data reference
+        component.setDetails([{ id: 'item-1', items }]);
+
+        // Signal should not be updated since the reference is the same
+        expect(signal1()).toEqual(items);
+      });
+
+      it('should update signal if items data reference changes', () => {
+        const config = { columns: [], detailColumns: [] } as any;
+        component.config = config;
+        fixture.detectChanges();
+        
+        // Initialize signal with empty data
+        const signal1 = component.getDetailsForItem('item-1');
+
+        // Call setDetails with new array reference
+        const items2 = [{ name: 'detail 1' }];
+        component.setDetails([{ id: 'item-1', items: items2 }]);
+
+        // Signal should be updated since the reference changed
+        expect(signal1()).toEqual(items2);
+      });
+
+      it('should handle empty details array', () => {
+        const config = { columns: [], detailColumns: [] } as any;
+        component.config = config;
+        fixture.detectChanges();
+
+        const signal1 = component.getDetailsForItem('item-1');
+        component.setDetails([{ id: 'item-1', items: [{ name: 'detail 1' }] }]);
+
+        expect(signal1()).toEqual([{ name: 'detail 1' }]);
+
+        // Call with empty array
+        component.setDetails([]);
+
+        // Signal should remain unchanged
+        expect(signal1()).toEqual([{ name: 'detail 1' }]);
+      });
     });
-  });
 
-  describe('onRowExpanded', () => {
-    it('should emit detailsExpanded event with the expanded row id', () => {
-      jest.spyOn(component.detailsExpanded, 'emit');
+    describe('onRowExpanded', () => {
+      it('should emit detailsExpanded event with the expanded row id', () => {
+        jest.spyOn(component.detailsExpanded, 'emit');
 
-      const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-      grid.gridOptions.onRowExpanded({ key: 'id' } as any);
+        const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+        grid.gridOptions.onRowExpanded({ key: 'id' } as any);
 
-      expect(component.detailsExpanded.emit).toHaveBeenCalledWith('id');
-    });
-  });
-
-   describe('onRowPrepared', () => {
-    it('should remove the expand/collapse icon for rows that are not expandable', () => {
-      const rowElement = document.createElement('div');
-      rowElement.classList.add('dx-command-expand');
-      rowElement.append(document.createElement('div'));
-
-      const event = {
-        rowType: 'data',
-        data: { hasDetails: false },
-        rowElement: rowElement,
-      };
-
-      jest.spyOn(event.rowElement, 'querySelector').mockReturnValue(rowElement);
-      const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-      grid.gridOptions.onRowPrepared(event as any);
-
-      expect(event.rowElement.querySelector).toHaveBeenCalledWith('.dx-command-expand');
+        expect(component.detailsExpanded.emit).toHaveBeenCalledWith('id');
+      });
     });
 
-    it('should show the expand/collapse icon for rows that are expandable', () => {
-      const rowElement = document.createElement('div');
-      rowElement.classList.add('dx-command-expand');
-      rowElement.append(document.createElement('div'));
+    describe('getDetailsForItem', () => {
+      it('should return a signal for the details of the specified item', () => {
+        const config = { columns: [], detailColumns: [] } as any;
+        component.config = config;
+        fixture.detectChanges();
 
-      const event = {
-        rowType: 'data',
-        data: { hasDetails: true },
-        rowElement: rowElement,
-      };
+        const signal = component.getDetailsForItem('item-1');
+        expect(signal()).toEqual([]);
+      });
 
-      jest.spyOn(event.rowElement, 'querySelector').mockReturnValue(rowElement);
-      const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-      grid.gridOptions.onRowPrepared(event as any);
+      it('should return the same signal for the details of the specified item when called multiple times', () => {
+        const config = { columns: [], detailColumns: [] } as any;
+        component.config = config;
+        fixture.detectChanges();
 
-      expect(event.rowElement.querySelector).not.toHaveBeenCalled();
+        const signal1 = component.getDetailsForItem('item-1');
+        const signal2 = component.getDetailsForItem('item-1');
+        expect(signal1).toEqual(signal2);
+      });
+    });
+
+    describe('onRowPrepared', () => {
+      it('should remove the expand/collapse icon for rows that are not expandable', () => {
+        const rowElement = document.createElement('div');
+        rowElement.classList.add('dx-command-expand');
+        rowElement.append(document.createElement('div'));
+
+        const event = {
+          rowType: 'data',
+          data: { hasDetails: false },
+          rowElement: rowElement,
+        };
+
+        jest.spyOn(event.rowElement, 'querySelector').mockReturnValue(rowElement);
+        const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+        grid.gridOptions.onRowPrepared(event as any);
+
+        expect(event.rowElement.querySelector).toHaveBeenCalledWith('.dx-command-expand');
+      });
+
+      it('should show the expand/collapse icon for rows that are expandable', () => {
+        const rowElement = document.createElement('div');
+        rowElement.classList.add('dx-command-expand');
+        rowElement.append(document.createElement('div'));
+
+        const event = {
+          rowType: 'data',
+          data: { hasDetails: true },
+          rowElement: rowElement,
+        };
+
+        jest.spyOn(event.rowElement, 'querySelector').mockReturnValue(rowElement);
+        const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+        grid.gridOptions.onRowPrepared(event as any);
+
+        expect(event.rowElement.querySelector).not.toHaveBeenCalled();
+      });
     });
   });
 

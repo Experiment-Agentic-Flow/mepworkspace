@@ -73,7 +73,6 @@ export class SearchResultDetailsGridComponent implements OnInit {
     options.scrolling.mode = 'virtual';
     options.paging.pageSize = 100;
     options.allowColumnReordering = true;
-    options.selection.showRowSelector = false;
 
     return options;
   }
