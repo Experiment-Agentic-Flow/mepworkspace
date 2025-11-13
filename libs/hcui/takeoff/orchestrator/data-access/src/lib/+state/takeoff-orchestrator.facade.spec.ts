@@ -1,4 +1,6 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { Actions } from '@ngrx/effects';
 import { ScannedActionsSubject, Store } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
@@ -238,6 +240,63 @@ describe('Service: TakeoffOrchestrator', () => {
       );
 
       expect(facade.isChangeScaleInProgress()).toBe(false);
+    });
+  });
+
+  describe('takeoffAnnotationGroups and setTakeoffAnnotationGroups', () => {
+    it('setTakeoffAnnotationGroups() should dispatch setTakeoffAnnotationGroups action with annotation groups', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jest.fn();
+      const subject = TestBed.inject(TakeoffOrchestratorFacade);
+      const annotationGroups: AnnotationGroup[] = [
+        {
+          id: 'group-1',
+        } as AnnotationGroup,
+        {
+          id: 'group-2',
+        } as AnnotationGroup,
+      ];
+
+      subject.setTakeoffAnnotationGroups(annotationGroups);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        TakeoffOrchestratorActions.setTakeoffAnnotationGroups({ annotationGroups })
+      );
+    });
+
+    it('takeoffAnnotationGroups should return annotation groups signal from store', () => {
+      const storeMock = TestBed.inject(Store);
+      const mockAnnotationGroups: AnnotationGroup[] = [
+        {
+          id: 'group-1',
+        } as AnnotationGroup,
+      ];
+
+      jest.spyOn(storeMock, 'selectSignal').mockImplementation((selector: any) => {
+        if (selector === TakeoffOrchestratorSelectors.getTakeoffAnnotationGroups) {
+          return signal(mockAnnotationGroups);
+        }
+        return signal([]);
+      });
+
+      const subject = TestBed.inject(TakeoffOrchestratorFacade);
+
+      expect(subject.takeoffAnnotationGroups()).toEqual(mockAnnotationGroups);
+    });
+
+    it('takeoffAnnotationGroups should return empty array when no annotation groups exist', () => {
+      const storeMock = TestBed.inject(Store);
+
+      jest.spyOn(storeMock, 'selectSignal').mockImplementation((selector: any) => {
+        if (selector === TakeoffOrchestratorSelectors.getTakeoffAnnotationGroups) {
+          return signal([]);
+        }
+        return signal([]);
+      });
+
+      const subject = TestBed.inject(TakeoffOrchestratorFacade);
+
+      expect(subject.takeoffAnnotationGroups()).toEqual([]);
     });
   });
 });

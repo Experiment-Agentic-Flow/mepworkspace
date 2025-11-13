@@ -19,6 +19,7 @@ export class TakeoffOrchestratorFacade {
   deleteTakeoffInformation$ = this.store.select(takeoffOrchestratorQuery.getDeleteTakeoffInformation);
   unlinkErrorInformation$ = this.store.select(takeoffOrchestratorQuery.getUnlinkErrorInformation);
   deleteErrorInformation$ = this.store.select(takeoffOrchestratorQuery.getDeleteErrorInformation);
+  takeoffAnnotationGroups = this.store.selectSignal(takeoffOrchestratorQuery.getTakeoffAnnotationGroups);
   //use this observable to determine if the scale change is in progress in split window takeoff because drawing api is available only in split window drawing
   private _isScaleChangeInProgress = signal(false);
   readonly isChangeScaleInProgress: Signal<boolean> = this._isScaleChangeInProgress.asReadonly();
@@ -64,5 +65,9 @@ export class TakeoffOrchestratorFacade {
     estimateId: string;
   }) {
     this.store.dispatch(TakeoffOrchestratorActions.startDeleteTakeoff({ deleteItems: deleteItems }));
+  }
+
+  setTakeoffAnnotationGroups(annotationGroups: AnnotationGroup[]) {
+    this.store.dispatch(TakeoffOrchestratorActions.setTakeoffAnnotationGroups({ annotationGroups }));
   }
 }
