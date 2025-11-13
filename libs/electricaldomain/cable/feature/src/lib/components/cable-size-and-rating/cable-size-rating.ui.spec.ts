@@ -71,7 +71,7 @@ describe('CableSizeRatingUi', () => {
     expect(component.getDisplayedSelectedSizeId(setting, opts)).toBe(1);
   });
 
-    it('should return setting.id if no auto size option matches', () => {
+    it('should return setting.id if no auto size option matches calculatedPhaseSize', () => {
     const setting: CableSize = { id: 2, isAuto: true } as CableSize;
     const opts: CableSizeOptions = {
       id: {
@@ -100,5 +100,19 @@ describe('CableSizeRatingUi', () => {
 
     expect(component.getDisplayedSelectedSizeId(setting, opts)).toBe(2);
   });
-  
+
+  it('should return first available option value when isAuto and calculatedPhaseSize is null', () => {
+    const setting: CableSize = { id: 2, isAuto: true } as CableSize;
+    const opts: CableSizeOptions = {
+      id: {
+        availableOptions: [
+          { value: 1, size: 10, rating: 100, available: true },
+          { value: 2, size: 16, rating: 120, available: true },
+        ]
+      } as CableSizeSelectionOptions,
+      calculatedPhaseSize: null
+    } as CableSizeOptions;
+
+    expect(component.getDisplayedSelectedSizeId(setting, opts)).toBe(1);
+  });
 });
