@@ -8,7 +8,8 @@ export interface IEnvironment {
     readonly productId: string| null;
     readonly redirectUrl: string| null;
     readonly tpaasUrl: string| null;
-
+    readonly cmsAuthUrl: string| null;
+    readonly agentName: string| null;
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it
@@ -22,4 +23,6 @@ export class IEnvironmentTest implements IEnvironment {
     production = undefined;
     type = null;
     region = null;
+    cmsAuthUrl = null;
+    agentName = null;
   }

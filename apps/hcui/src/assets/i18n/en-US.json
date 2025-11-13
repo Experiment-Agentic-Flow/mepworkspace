@@ -897,6 +897,8 @@
       "WorkBreakdown2": "System",
       "WorkBreakdown3": "Phase",
       "WorkBreakdown4": "Area",
+      "WorkBreakdown5": "WBS 1",
+      "WorkBreakdown6": "WBS 2",
       "emptyCategory": "Please add a tag to this category"
     },
     "workBreakdownSelection": {

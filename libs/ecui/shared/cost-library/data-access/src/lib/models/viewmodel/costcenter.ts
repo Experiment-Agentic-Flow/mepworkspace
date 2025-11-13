@@ -1,4 +1,4 @@
-import { CostCenterDto } from "@hcworkspace/ecui/shared/cost-library/data-access";
+import { CostCenterDto } from '../dto/costlibraries/costcenter';
 
 export class CostCenter {
     id: string;
