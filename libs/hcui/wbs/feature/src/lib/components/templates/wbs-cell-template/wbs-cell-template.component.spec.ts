@@ -149,7 +149,6 @@ describe('WbsCellTemplateComponent', () => {
     let fixture;
     let wbsCellComponent;
 
-
     beforeEach(async () => {
       await TestBed.configureTestingModule({
         imports: [WbsCellTemplateComponent],
@@ -223,6 +222,21 @@ describe('WbsCellTemplateComponent', () => {
       // Accessing cell1 again should return the same cached signal
       const cellInfo1Again = wbsCellComponent.getCellInfo(mockCell1);
       expect(cellInfo1Again).toBe(cellInfo1);
+    });
+
+    it('should handle undefined category color gracefully', () => {
+      // Modify mock to return undefined
+      (mockEstimatesApi.getEstimateWbsTreeByName as jest.Mock).mockReturnValueOnce(undefined);
+      const mockCell = {
+        data: { id: 'test-id', workBreakdown1: 'Test Tag' },
+        column: { dataField: 'workBreakdown1' },
+      };
+      const cellInfo = wbsCellComponent.getCellInfo(mockCell);
+      const info = cellInfo();
+      expect(info.color).toBeUndefined();
+      expect(info.isTagValueHidden).toBe(false);
+      expect(info.isReadOnly).toBe(false);
+      expect(mockEstimatesApi.getEstimateWbsTreeByName).toHaveBeenCalledWith('Work Breakdown');
     });
   });
 });
