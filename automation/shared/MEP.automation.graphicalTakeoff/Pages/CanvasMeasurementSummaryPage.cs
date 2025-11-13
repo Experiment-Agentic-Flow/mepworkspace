@@ -42,17 +42,31 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     private By _bySelectedRowByRowIndex(int rowIndex) => By.CssSelector($"tr.dx-data-row[aria-selected='true'][aria-rowindex='{rowIndex}']");
 
+    private By _bySortCountColumn => By.CssSelector("[data-test-header='count']");
+
+    private By _bySortLengthColumn => By.CssSelector("[data-test-header='length']");
+
+    private By _bySortLinkedColumn => By.CssSelector("[data-test-header='isLinked']");
+
     private By _byUom(int rowIndex) => By.CssSelector($"div[data-test-row='{rowIndex}'][data-test-field='uom']");
 
     private By _byUserName(int rowIndex) => By.CssSelector($"div[data-test-row='{rowIndex}'][data-test-field='userName']");
 
     private By _byWorkspace(int rowIndex) => By.CssSelector($"div[data-test-row='{rowIndex}'][data-test-field='workspaceName']");
 
+
+
     #endregion By Locators
 
     #region Methods
 
     public void ClickFindOnDrawing() => ActionsHelper.Click(_byFindOnDrawing);
+
+    public void ClickSortAscendingCountColumn() => ActionsHelper.Click(_bySortCountColumn);
+
+    public void ClickSortAscendingLengthColumn() => ActionsHelper.Click(_bySortLengthColumn);
+
+    public void ClickSortAscendingLinkedAnnotationColumn() => ActionsHelper.Click(_bySortLinkedColumn);
 
     public IWebElement GetRowByIndex(int rowIndex)
     {
