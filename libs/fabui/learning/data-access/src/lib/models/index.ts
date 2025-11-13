@@ -4,6 +4,8 @@
  */
 
 export * from './project.model';
+export * from './project-settings.model';
+export * from './user.model';
 export * from './worker.model';
 export * from './work-package.model';
 export * from './task.model';

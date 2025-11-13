@@ -79,7 +79,7 @@ export class NavigationStateService implements StateService {
           id: 'mikeTest1',
           text: 'Simple Component',
           link: '/mike-test1',
-          icon: 'icon-project.svg',
+          icon: 'component.svg',
           items: [],
           dataProductId: 'mikeTest1',
         }
@@ -92,7 +92,7 @@ export class NavigationStateService implements StateService {
       id: 'mikeTest2',
       text: 'NgRx Service',
       link: '/mike-test2',
-      icon: 'icon-project.svg',
+      icon: 'gears.svg',
       items: [],
       dataProductId: 'mikeTest2',
     };
@@ -103,7 +103,7 @@ export class NavigationStateService implements StateService {
       id: 'mikeTest3',
       text: 'Sample Pie Chart',
       link: '/mike-test3',
-      icon: 'icon-project.svg',
+      icon: 'bar_graph.svg',
       items: [],
       dataProductId: 'mikeTest3',
     };
@@ -114,7 +114,7 @@ export class NavigationStateService implements StateService {
       id: 'mikeTest4',
       text: 'Sample Data Grid',
       link: '/mike-test4',
-      icon: 'icon-project.svg',
+      icon: 'table.svg',
       items: [],
       dataProductId: 'mikeTest4',
     };
@@ -125,7 +125,7 @@ export class NavigationStateService implements StateService {
       id: 'mikeTest5',
       text: 'Sample Dashboard',
       link: '/mike-test5',
-      icon: 'icon-project.svg',
+      icon: 'dashboard.svg',
       items: [],
       dataProductId: 'mikeTest5',
     };
