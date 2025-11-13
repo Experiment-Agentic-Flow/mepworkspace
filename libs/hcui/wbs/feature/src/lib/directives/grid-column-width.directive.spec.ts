@@ -20,7 +20,7 @@ describe('GridColumnWidthDirective', () => {
 
   beforeAll(() => {
     // Polyfill ResizeObserver for Jest
-    global.ResizeObserver = ResizeObserverMock as any;
+    globalThis.ResizeObserver = ResizeObserverMock as any;
   });
 
   beforeEach(() => {
@@ -33,7 +33,6 @@ describe('GridColumnWidthDirective', () => {
   });
 
   it('should emit width values from ResizeObserver entries', () => {
-    const directive = new GridColumnWidthDirective(new ElementRef(document.createElement('div')));
     const emittedWidths: number[] = [];
 
     directive.columnWidthDetected.subscribe((width) => emittedWidths.push(width));
