@@ -58,7 +58,7 @@ export class CompanyDetailsComponent implements OnDestroy, AfterViewInit {
   // Allowed extensions array used both for DevExtreme validation and constructing the accept attribute
   allowedFileExtensions = ['.png', '.jpeg', '.jpg'];
   acceptedFileExtensions = this.allowedFileExtensions.join(', ');
-  maxFileSize = 10 * 1024 * 1024; // 10 MB
+  maxFileSize = 5 * 1024 * 1024; // 5 MB
   imageSource: SafeUrl | string = '';
   textVisible = true;
 
