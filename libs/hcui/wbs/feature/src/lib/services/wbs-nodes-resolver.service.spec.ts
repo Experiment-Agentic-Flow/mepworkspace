@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/router';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
@@ -28,7 +29,7 @@ describe('WbsNodesResolver', () => {
     });
 
     wbsApi = MockService(HcuiWbsApi, {
-      customerForestId$: of(FOREST_ID),
+      customerForestId: signal(FOREST_ID),
       nodesLoaded$: of(false),
       isForestTreeDataLoaded: jest.fn(),
       loadNodes: jest.fn(),
@@ -76,7 +77,7 @@ describe('WbsNodesResolver', () => {
   });
 
   it('should not try to load nodes if customerForestId is null and complete without emitting', (done) => {
-    wbsApi.customerForestId$ = of(null);
+    wbsApi.customerForestId = signal(null);
     let hasEmitted = false;
 
     TestBed.runInInjectionContext(() => {

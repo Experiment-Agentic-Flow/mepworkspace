@@ -4,18 +4,41 @@ import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
 import { TakeoffOrchestratorState, initialState, takeoffOrchestratorReducer } from './takeoff-orchestrator.reducer';
 
 describe('TakeoffOrchestrator Reducer', () => {
+  describe('setTakeoffAnnotationGroups', () => {
+    it('should set takeoffAnnotationGroups when setTakeoffAnnotationGroups action is dispatched', () => {
+      const annotationGroups: AnnotationGroup[] = [
+        { id: 'group-1', annotations: [], drawingId: 'drawing-1', estimateLineItemId: 'item-1' } as AnnotationGroup,
+        { id: 'group-2', annotations: [], drawingId: 'drawing-2', estimateLineItemId: 'item-2' } as AnnotationGroup,
+      ];
+      const action = TakeoffOrchestratorActions.setTakeoffAnnotationGroups({ annotationGroups });
+
+      const result: TakeoffOrchestratorState = takeoffOrchestratorReducer(initialState, action);
+
+      expect(result).toBeDefined();
+      expect(result.takeoffAnnotationGroups).toEqual(annotationGroups);
+      expect(result.takeoffAnnotationGroups.length).toBe(2);
+    });
+  });
+
   describe('should set takeoffResultInformation', () => {
-    it('should set takeoffResultInformation when takeoffCreated()', () => {
+    it('should set takeoffResultInformation and clear takeoffAnnotationGroups when takeoffCreated()', () => {
+      const stateWithGroups: TakeoffOrchestratorState = {
+        ...initialState,
+        takeoffAnnotationGroups: [
+          { id: 'group-1', annotations: [], drawingId: 'drawing-1', estimateLineItemId: 'item-1' } as AnnotationGroup,
+        ],
+      };
       const takeoffInformation = {
         estimateLineItems: [{ id: '1' } as EstimateLineItem],
         annotationGroups: [{ id: '3' } as AnnotationGroup],
       };
       const action = TakeoffOrchestratorActions.takeoffCreated({ takeoffInformation: takeoffInformation });
 
-      const result: TakeoffOrchestratorState = takeoffOrchestratorReducer(initialState, action);
+      const result: TakeoffOrchestratorState = takeoffOrchestratorReducer(stateWithGroups, action);
 
       expect(result).toBeDefined();
       expect(result.takeoffResultInformation).toBe(takeoffInformation);
+      expect(result.takeoffAnnotationGroups).toEqual([]);
     });
   });
 

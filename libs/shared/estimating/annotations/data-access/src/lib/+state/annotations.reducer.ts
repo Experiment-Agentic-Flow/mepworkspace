@@ -252,6 +252,7 @@ export function annotationsReducer(
       };
       break;
     }
+
     case commitPendingAnnotationGroups.type: {
       // Moving the pending annotation group to be committed to `annotationGroupsBeingSaved`. If the group was
       // still pending and another save request came in, the newest changes would not be saved to the server (see

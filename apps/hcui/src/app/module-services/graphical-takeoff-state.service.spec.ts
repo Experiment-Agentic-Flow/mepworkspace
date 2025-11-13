@@ -271,18 +271,6 @@ describe('GraphicalTakeoffStateService', () => {
     expect(takeoffOrchestratorFacade.linkLineItemAnnotation).toHaveBeenCalledWith(linkInformation);
   });
 
-  it('should set linkErrorInformation$', () => {
-    const linkErrorInformation = { errorMessage: 'Error message' };
-    const takeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
-    jest.spyOn(takeoffOrchestratorFacade, 'linkErrorInformation$', 'get').mockReturnValue(of(linkErrorInformation));
-    const subject: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
-
-    const emit = [];
-    subject.linkErrorInformation$.subscribe((result) => emit.push(result));
-
-    expect(emit[0]).toEqual(linkErrorInformation);
-  });
-
   [true, false].forEach((testcase) => {
     it('should set isDeleteTakeoffSuccessfully$', () => {
       const takeoffOrchestratorFacade: TakeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
