@@ -427,9 +427,18 @@ describe('EstimateDataService', () => {
         trimbleConnectLicenseId: 'id1',
       };
       const transactionId = 'transactionId';
+      const supportMoreWBS = true;
 
       subject
-        .createEstimateByOrchestrator(estimate, isNewEstimate, projectInfo, templateEstimateId, transactionId)
+        .createEstimateByOrchestrator(
+          estimate,
+          isNewEstimate,
+          projectInfo,
+          templateEstimateId,
+          'customerForestId',
+          transactionId,
+          supportMoreWBS
+        )
         .subscribe();
 
       const requestResult = httpTestingController.expectOne(estimateDataUri + '/estimateorchestrator/estimate');
@@ -441,6 +450,7 @@ describe('EstimateDataService', () => {
       expect(requestResult.request.body.projectId).toEqual(projectInfo.projectId);
       expect(requestResult.request.body.projectName).toEqual(projectInfo.projectName);
       expect(requestResult.request.body.trimbleConnectLicenseId).toEqual(projectInfo.trimbleConnectLicenseId);
+      expect(requestResult.request.body.supportMoreWBS).toEqual(true);
     });
   });
 });

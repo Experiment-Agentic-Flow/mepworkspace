@@ -9,6 +9,7 @@ import * as env from '../../environments/environment';
 export class LoginOrchestrationStateService {
   userProfile$: Observable<UserProfile>;
   isAuthenticated$: Observable<boolean>;
+  validAuthentication$: Observable<boolean>;
   sessionToken$: Observable<SessionToken>;
   tradeServiceUrl: string;
   myProfileUrl: string;
@@ -20,6 +21,7 @@ export class LoginOrchestrationStateService {
     this.userProfile$ = this.loginFacade.userProfile$;
     this.sessionToken$ = this.mepAuthenticationFacade.sessionToken$;
     this.isAuthenticated$ = this.mepAuthenticationFacade.isAuthenticated$;
+    this.validAuthentication$ = this.mepAuthenticationFacade.validAuthentication$;
     this.tradeServiceUrl = env.environment.tradeServiceUrl;
     this.myProfileUrl = env.environment.myProfileUrl;
   }

@@ -20,8 +20,16 @@
     <SpecFlowObsoleteCodeBehindFiles Remove="Features\Annotations\FreehandHighlighter\Delete\**" />
   </ItemGroup>
   <ItemGroup>
+    <None Remove="AppExecutionEnv.json" />
+  </ItemGroup>
+  <ItemGroup>
     <UpToDateCheckInput Remove="features\settings\KeyboardShortcuts.feature" />
     <UpToDateCheckInput Remove="features\settings\SymbolPoints.feature" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="AppExecutionEnv.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Magick.NET-Q8-AnyCPU" Version="14.9.1" />
@@ -149,9 +157,6 @@
     </Compile>
   </ItemGroup>
   <ItemGroup>
-    <None Update="AppExecutionEnv.json">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
     <None Update="DevEnv.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
