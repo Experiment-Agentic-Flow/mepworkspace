@@ -88,5 +88,23 @@ export const dataAccessReducer = createReducer(
     ...state,
     loading: false,
     error,
+  })),
+  
+  // Create Project
+  on(DataAccessActions.createProject, (state) => ({
+    ...state,
+    loading: true,
+    error: null,
+  })),
+  on(DataAccessActions.createProjectSuccess, (state, { project }) => ({
+    ...state,
+    projects: [...state.projects, project],
+    loading: false,
+    error: null,
+  })),
+  on(DataAccessActions.createProjectFailure, (state, { error }) => ({
+    ...state,
+    loading: false,
+    error,
   }))
 );

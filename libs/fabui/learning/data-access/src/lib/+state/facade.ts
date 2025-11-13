@@ -40,4 +40,8 @@ export class DataAccessFacade {
   public getTasks(): void {
     this.store.dispatch(DataAccessActions.getTasks());
   }
+
+  public createProject(project: Partial<Project>): void {
+    this.store.dispatch(DataAccessActions.createProject({ project }));
+  }
 }

@@ -54,6 +54,18 @@ export class DataAccessEffects {
     )
   );
 
+  createProject$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(DataAccessActions.createProject),
+      mergeMap((action) =>
+        this.dataAccessService.createProject(action.project).pipe(
+          map((project) => DataAccessActions.createProjectSuccess({ project })),
+          catchError(error => of(DataAccessActions.createProjectFailure({ error })))
+        )
+      )
+    )
+  );
+
   constructor(
     private actions$: Actions,
     private dataAccessService: DataAccessService
