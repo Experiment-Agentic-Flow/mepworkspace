@@ -11,7 +11,7 @@ import {
   canActivateWithSelectedProject,
 } from '@hcworkspace/hcui/estimates/feature';
 import { McaaAuthenticationComponent } from '@hcworkspace/hcui/mcaa/feature';
-import { ProjectsComponent } from '@hcworkspace/hcui/projects/feature';
+import { ProjectsComponent, ProjectsBreadcrumbResolver } from '@hcworkspace/hcui/projects/feature';
 import { ReportsComponent, ReportsGuard } from '@hcworkspace/hcui/shared/reports/feature';
 import {
   DesignationsBreadcrumbResolver,
@@ -296,9 +296,15 @@ const appRoutes: Routes = [
     resolve: {
       ProjectsResolverService,
       user: UserResolverService,
+      breadcrumbData: ProjectsBreadcrumbResolver,
     },
     data: {
-      breadcrumb: { skip: true },
+      breadcrumb: {
+        showBreadcrumb: true,
+        label: (breadcrumb, activatedRouteSnapshot) => {
+          return activatedRouteSnapshot.data.breadcrumbData;
+        },
+      },
       featureFlagGuard: { name: 'TruEst_Projects', redirectTo: '', useDefaultRedirect: true },
       menuType: menuType.home,
       menuItemIds: ['menuProjects'],
