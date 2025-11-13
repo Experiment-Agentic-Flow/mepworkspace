@@ -1,7 +1,7 @@
 import { Injectable, OnDestroy, Signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { WbsNode, WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
-import { map, Observable } from 'rxjs';
+import { WbsNode, WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
+import { Observable } from 'rxjs';
 import { WbsFacade } from '../+state/wbs.facade';
 import { HcuiWbsApi } from '../../../../api/src';
 import { WbsReferenceData } from '../models/wbsReferenceData';
@@ -21,12 +21,13 @@ export class HcuiWbsApiService implements HcuiWbsApi, OnDestroy {
   readonly lastCreatedNode: Signal<WbsNode>;
   readonly nodesLoaded$: Observable<boolean>;
   readonly createNodeSuccess$: Observable<void>;
+  readonly estimateWbsTreeList$: Observable<WorkBreakdownTree[]>;
 
   readonly isForestTreeDataLoaded: (forestId: string, treeIds: string[]) => boolean = (forestId, treeIds) =>
     this.wbsFacade.isForestTreeDataLoaded(forestId, treeIds);
-  readonly estimateWbsReferenceTrees$: Observable<WbsReferenceData[]>;
   readonly getRegionalWbsReferenceData: (region: Region) => Observable<WbsReferenceData[]> = (region) =>
     this.wbsFacade.getRegionalWbsReferenceData(region);
+
   constructor(private wbsFacade: WbsFacade) {
     this.wbsNodesList$ = this.wbsFacade.wbsNodes$;
     this.wbsNodesList = this.wbsFacade.wbsNodes;
@@ -37,14 +38,13 @@ export class HcuiWbsApiService implements HcuiWbsApi, OnDestroy {
     this.lastCreatedNode = toSignal(this.wbsFacade.lastCreatedNode$);
     this.nodesLoaded$ = this.wbsFacade.nodesLoaded$;
     this.createNodeSuccess$ = this.wbsFacade.createNodeSuccess$;
-
   }
 
   setSelectedTags(wbsNodesExtended: WbsNodeExtended[]) {
     this.wbsFacade.setSelectedTags(wbsNodesExtended);
   }
 
-   loadNodes(treesInformation: { forestId: string; treeId: string; deletedNodes: boolean }[]) {
+  loadNodes(treesInformation: { forestId: string; treeId: string; deletedNodes: boolean }[]) {
     this.wbsFacade.loadNodes(treesInformation);
   }
 
