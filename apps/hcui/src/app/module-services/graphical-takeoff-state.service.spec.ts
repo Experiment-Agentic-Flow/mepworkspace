@@ -262,7 +262,7 @@ describe('GraphicalTakeoffStateService', () => {
       itemDescription: 'itemDescription',
       annotationSourceName: 'recepticle',
       drawingId: 'drawingId1',
-      annotationGroupToSave: { id: 'annotationGroupId1', annotations: [] } as AnnotationGroup,
+      annotationGroupsToSave: [{ id: 'annotationGroupId1', annotations: [] } as AnnotationGroup],
     };
 
     const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);

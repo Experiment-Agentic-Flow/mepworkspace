@@ -180,8 +180,9 @@ describe('WindowDrawingFacade', () => {
       estimateLineItemId: 'estimateLineItemId1',
       length: 0,
       itemDescription: 'itemDescription',
-      annotationSourceName: 'Recepticle',
+      annotationSourceName: 'Receptacle',
       drawingId: 'drawingId',
+      annotationGroupsToSave: [{ id: 'annotationGroupId' } as AnnotationGroup],
     };
 
     facade.linkLineItemAnnotation(linkItem);
@@ -273,7 +274,7 @@ describe('WindowDrawingFacade', () => {
 
     expect(spy).toHaveBeenCalledWith(
       SplitWindowDrawingActions.updateLineItemsByChangingAnnotationGroups({
-        batchToSend
+        batchToSend,
       })
     );
   });
