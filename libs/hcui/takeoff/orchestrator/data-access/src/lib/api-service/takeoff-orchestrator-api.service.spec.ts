@@ -2,13 +2,14 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { TakeoffOrchestratorEvents } from '@hcworkspace/hcui/takeoff/orchestrator/api';
 import { TAKEOFF_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/hcui/takeoff/orchestrator/tokens';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Store } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
 import { createSignalRHub, findHub, ISignalRHub, stopSignalRHub } from 'ngrx-signalr-core';
-import { Subject } from 'rxjs';
+import { EMPTY, of, Subject } from 'rxjs';
 import * as TakeoffOrchestratorActions from '../+state/takeoff-orchestrator.actions';
 import { TakeoffOrchestratorFacade } from '../+state/takeoff-orchestrator.facade';
 import { TakeoffOrchestratorApiService } from './takeoff-orchestrator-api.service';
@@ -31,6 +32,12 @@ describe('TakeoffOrchestratorApiService', () => {
 
     takeoffOrchestratorFacade = MockService(TakeoffOrchestratorFacade, {
       isChangeScaleInProgress: signal(false),
+      get linkErrorInformation$() {
+        return EMPTY;
+      },
+      get unlinkErrorInformation$() {
+        return EMPTY;
+      },
     });
     spyOnAllFunctions(takeoffOrchestratorFacade);
 
@@ -149,6 +156,43 @@ describe('TakeoffOrchestratorApiService', () => {
     });
   });
 
+  describe('setTakeoffAnnotationGroups', () => {
+    it('should call setTakeoffAnnotationGroups() from the facade', () => {
+      const takeoffOrchestratorApi = TestBed.inject(TakeoffOrchestratorApiService);
+      const annotationGroups = [
+        {
+          id: 'group-1',
+          annotations: [],
+          drawingId: 'drawing-1',
+          estimateLineItemId: 'item-1',
+          estimateId: 'est-1',
+          order: 1,
+        },
+        {
+          id: 'group-2',
+          annotations: [],
+          drawingId: 'drawing-2',
+          estimateLineItemId: 'item-2',
+          estimateId: 'est-1',
+          order: 2,
+        },
+      ] as AnnotationGroup[];
+
+      takeoffOrchestratorApi.setTakeoffAnnotationGroups(annotationGroups);
+
+      expect(takeoffOrchestratorFacade.setTakeoffAnnotationGroups).toHaveBeenCalledWith(annotationGroups);
+    });
+
+    it('should call setTakeoffAnnotationGroups() with empty array', () => {
+      const takeoffOrchestratorApi = TestBed.inject(TakeoffOrchestratorApiService);
+      const annotationGroups = [];
+
+      takeoffOrchestratorApi.setTakeoffAnnotationGroups(annotationGroups);
+
+      expect(takeoffOrchestratorFacade.setTakeoffAnnotationGroups).toHaveBeenCalledWith(annotationGroups);
+    });
+  });
+
   describe('updateTakeoffByScaleChangeSuccess$', () => {
     it('should map updateTakeoffByScaleChangeSuccess action to drawingId', (done) => {
       const api = TestBed.inject(TakeoffOrchestratorApiService);
@@ -186,6 +230,42 @@ describe('TakeoffOrchestratorApiService', () => {
           estimateLineItemIds: mockEstimateLineItemIds,
         })
       );
+    });
+  });
+
+  describe('linkErrorInformation$', () => {
+    it('should map linkErrorInformation$ to undefined', (done) => {
+      jest.spyOn(takeoffOrchestratorFacade, 'linkErrorInformation$', 'get').mockReturnValue(
+        of({
+          type: '[TakeoffOrchestrator] Link LineItem Annotation Failed',
+          linkErrorInformation: { errorMessage: 'test error' },
+        } as any)
+      );
+
+      const api = TestBed.inject(TakeoffOrchestratorApiService);
+
+      api.linkErrorInformation$.subscribe((result) => {
+        expect(result).toBeUndefined();
+        done();
+      });
+    });
+  });
+
+  describe('unlinkErrorInformation$', () => {
+    it('should map unlinkErrorInformation$ to undefined', (done) => {
+      jest.spyOn(takeoffOrchestratorFacade, 'unlinkErrorInformation$', 'get').mockReturnValue(
+        of({
+          type: '[TakeoffOrchestrator] Unlink Annotation Failed',
+          unlinkErrorInformation: { errorMessage: 'test error' },
+        } as any)
+      );
+
+      const api = TestBed.inject(TakeoffOrchestratorApiService);
+
+      api.unlinkErrorInformation$.subscribe((result) => {
+        expect(result).toBeUndefined();
+        done();
+      });
     });
   });
 });

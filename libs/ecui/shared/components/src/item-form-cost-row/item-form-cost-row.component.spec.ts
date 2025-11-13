@@ -13,13 +13,13 @@ import { ItemFormCostRowColumns, ItemFormCostRowComponent } from './item-form-co
 import { CostCenter } from '@hcworkspace/ecui/shared/cost-library/data-access';
 
 import { Cost as CostItem, CostLibraryItemService, MockCostLibraryItemService, Item } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { CostTypeTemplates } from '@hcworkspace/ecui/shared/cost-types/feature';
+import { AdjustmentMethod, CostTypeTemplates } from '@hcworkspace/ecui/shared/cost-types/model';
 import { Observable, of, throwError } from 'rxjs';
 import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';
-import { Estimate, EstimateDataSource, AdjustmentMethod, CostItemValueToTextMaps, CostItem as EstimateCostItem } from '@hcworkspace/ecui/shared/estimates/feature';
+import { Estimate, EstimateDataSource, CostItem as EstimateCostItem } from '@hcworkspace/ecui/shared/estimates/feature';
 import { ItemRow, ItemRowCollections, ItemUpdate } from '@hcworkspace/ecui/shared/cost-library/feature';
 import { ValueToText } from '@hcworkspace/ecui/utils-common-model';
-import { CostType } from '@hcworkspace/ecui/shared/cost-types/data-access';
+import { CostType } from '@hcworkspace/ecui/shared/cost-types/model';
 import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { TestHelper } from '@hcworkspace/ecui/ui-common';
 import { FieldPath, FormatParse, TrackableChangeUpdate } from '@hcworkspace/ecui/utils-common';
