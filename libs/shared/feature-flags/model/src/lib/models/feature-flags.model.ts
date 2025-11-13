@@ -37,6 +37,13 @@ export interface IFeatureToggle {
   Corsa_Projects_ViewToggle: boolean;         // Grid/List view mode toggle
   Corsa_Projects_AdvancedModal: boolean;      // Advanced project creation modal with tabs
   Corsa_Projects_EnhancedCards: boolean;      // Enhanced project cards with detailed info
+  
+  // Corsa (FAB UI) Feature Flags - Project Details Area
+  Corsa_ProjectDetails_CorsaViews: boolean;      // Corsa Views tab with model groupings and work packages
+  Corsa_ProjectDetails_ModelsTab: boolean;       // Models tab with file management and grid/list views
+  Corsa_ProjectDetails_ViewToggle: boolean;      // Grid/List view toggle for model files
+  Corsa_ProjectDetails_AdvancedFiltering: boolean; // Advanced filter toolbar (type, status, archived)
+  Corsa_ProjectDetails_Sidebar: boolean;         // Project details information sidebar
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -85,6 +92,13 @@ export class FeatureToggleData implements IFeatureToggle {
   Corsa_Projects_ViewToggle: boolean;         // Grid/List view mode toggle
   Corsa_Projects_AdvancedModal: boolean;      // Advanced project creation modal with tabs
   Corsa_Projects_EnhancedCards: boolean;      // Enhanced project cards with detailed info
+  
+  // Corsa (FAB UI) Feature Flags - Project Details Area
+  Corsa_ProjectDetails_CorsaViews: boolean;      // Corsa Views tab with model groupings and work packages
+  Corsa_ProjectDetails_ModelsTab: boolean;       // Models tab with file management and grid/list views
+  Corsa_ProjectDetails_ViewToggle: boolean;      // Grid/List view toggle for model files
+  Corsa_ProjectDetails_AdvancedFiltering: boolean; // Advanced filter toolbar (type, status, archived)
+  Corsa_ProjectDetails_Sidebar: boolean;         // Project details information sidebar
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -131,5 +145,12 @@ export const initialFeatureData: FeatureToggleData = {
   Corsa_Projects_FiltersToolbar: true,       // Filters visible during development
   Corsa_Projects_ViewToggle: true,           // View toggle visible during development
   Corsa_Projects_AdvancedModal: true,        // Advanced modal visible during development
-  Corsa_Projects_EnhancedCards: true         // Enhanced cards visible during development
+  Corsa_Projects_EnhancedCards: true,        // Enhanced cards visible during development
+  
+  // Corsa (FAB UI) Feature Flags - Project Details Area (all enabled by default for UI prototyping)
+  Corsa_ProjectDetails_CorsaViews: true,         // Corsa Views tab visible during development
+  Corsa_ProjectDetails_ModelsTab: true,          // Models tab visible during development
+  Corsa_ProjectDetails_ViewToggle: true,         // View toggle visible during development
+  Corsa_ProjectDetails_AdvancedFiltering: true,  // Advanced filtering visible during development
+  Corsa_ProjectDetails_Sidebar: true             // Sidebar visible during development
 };

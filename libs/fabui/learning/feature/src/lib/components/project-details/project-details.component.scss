@@ -839,6 +839,33 @@
       font-weight: 600;
       color: #252a2e;
     }
+  }
+  
+  // Fallback content for disabled features
+  .fallback-content {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 400px;
+    padding: 3rem 2rem;
+  }
+  
+  .fallback-message {
+    text-align: center;
+    max-width: 400px;
+    
+    .fallback-icon {
+      font-size: 64px;
+      color: #d1d5db;
+      margin-bottom: 1rem;
+    }
+    
+    h3 {
+      margin: 0 0 0.5rem 0;
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: #252a2e;
+    }
     
     p {
       margin: 0;
