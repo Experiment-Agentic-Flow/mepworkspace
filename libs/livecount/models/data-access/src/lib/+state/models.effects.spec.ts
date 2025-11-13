@@ -16,6 +16,8 @@ import { ModelsService } from '../services/models.service';
 import * as ModelsActions from './models.actions';
 import { mapSettingsGroupToTemplate, mapTemplateToSettingsGroup, ModelsEffects } from './models.effects';
 import { MODELS_TEMPLATE_APP_SETTING_KEY } from './models.reducer';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { TranslocoService } from '@jsverse/transloco';
 
 describe(ModelsEffects.name, () => {
   let actions: Observable<any>;
@@ -53,6 +55,7 @@ describe(ModelsEffects.name, () => {
     groupingDefinition: ['Class,Tekla Common'],
     activeProperties: [],
   };
+  let translocoService: jest.Mocked<Partial<TranslocoService>>;
   const applicationId = 'test-application-id';
   const customerId = 'customerId';
   const licenseApi$ = new BehaviorSubject(customerId);
@@ -64,6 +67,8 @@ describe(ModelsEffects.name, () => {
         return licenseApi$;
       },
     });
+    const toastService = MockService(MepToastService);
+    translocoService = { translate: jest.fn() };
 
     TestBed.configureTestingModule({
       imports: [StoreModule.forRoot({}), EffectsModule.forRoot([])],
@@ -74,6 +79,8 @@ describe(ModelsEffects.name, () => {
         { provide: ApplicationSettingsGroupService, useFactory: () => applicationSettingsGroupService },
         { provide: LicenseApi, useValue: licenseApi },
         { provide: ENVIRONMENT_APPLICATION_ID, useValue: applicationId },
+        { provide: MepToastService, useValue: toastService },
+        { provide: TranslocoService, useValue: translocoService },
       ],
     });
     effects = TestBed.inject(ModelsEffects);
@@ -163,28 +170,29 @@ describe(ModelsEffects.name, () => {
   });
 
   describe('deleteModel$', () => {
+    const modelIds = ['id1', 'id2', 'id3'];
     it('should dispatch deleteModelSuccess', () => {
       const serviceStub = TestBed.inject(ModelsService);
-      const serviceSpy = jest.spyOn(serviceStub, 'deleteModel').mockReturnValue(of(true));
+      const serviceSpy = jest.spyOn(serviceStub, 'deleteModels').mockReturnValue(of(true));
 
-      actions = hot('-a-|', { a: ModelsActions.deleteModel({ model }) });
+      actions = hot('-a-|', { a: ModelsActions.deleteModels({ modelIds }) });
       const expected = hot('-a-|', {
-        a: ModelsActions.deleteModelSuccess({ modelId: model.id }),
+        a: ModelsActions.deleteModelSuccess({ modelIds }),
       });
 
-      expect(effects.deleteModel$).toBeObservable(expected);
+      expect(effects.deleteModels$).toBeObservable(expected);
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
 
     it('should emit an error action when there has been error deleting model', () => {
-      actions = hot('a', { a: ModelsActions.deleteModel({ model }) });
+      actions = hot('a', { a: ModelsActions.deleteModels({ modelIds }) });
 
       const serviceStub = TestBed.inject(ModelsService);
-      jest.spyOn(serviceStub, 'deleteModel').mockReturnValue(throwError('test-error'));
+      jest.spyOn(serviceStub, 'deleteModels').mockReturnValue(throwError('test-error'));
 
       const subject: ModelsEffects = TestBed.inject(ModelsEffects);
 
-      subject.deleteModel$.subscribe((result) => expect(result.type).toEqual(ModelsActions.deleteModelError.type));
+      subject.deleteModels$.subscribe((result) => expect(result.type).toEqual(ModelsActions.deleteModelError.type));
     });
   });
 

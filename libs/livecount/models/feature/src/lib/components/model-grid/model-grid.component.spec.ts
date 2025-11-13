@@ -89,12 +89,12 @@ describe('ModelGridComponent', () => {
           isModelConverted: false,
         } as Model3D,
       ]),
-      modelDeleted$: of(undefined),
       modelsLoaded$: of(true),
       modelsLoadError$: of(false),
       selectedConnectFileId$: of(''),
       model3DTakeoffItemsAdded$: of(undefined),
       model3DTakeoffItemsAdding$: of(true),
+      deleteModels: jest.fn(),
     });
     spyOnAllFunctions(modelsFacade);
 
@@ -218,26 +218,6 @@ describe('ModelGridComponent', () => {
       expect(component.models).not.toBe(testModels); // Different reference
       expect(component.models[0]).not.toBe(testModels[0]); // Different object reference
       expect(component.models).toEqual(testModels); // Same content
-    });
-  });
-
-  describe('modelDeleted$ subscription', () => {
-    it('should show success toast when model is deleted successfully', () => {
-      modelsFacade.modelDeleted$ = of(true);
-
-      createComponent();
-
-      expect(toastService.success).toHaveBeenCalledWith('modelsFeature.newModelList.deleteModel.deleteSuccessful');
-      expect(toastService.error).not.toHaveBeenCalled();
-    });
-
-    it('should show error toast when model deletion fails', () => {
-      modelsFacade.modelDeleted$ = of(false);
-
-      createComponent();
-
-      expect(toastService.error).toHaveBeenCalledWith('modelsFeature.newModelList.deleteModel.deleteFailed');
-      expect(toastService.success).not.toHaveBeenCalled();
     });
   });
 
@@ -579,6 +559,34 @@ describe('ModelGridComponent', () => {
         versionId: '1',
         isModelConverted: true,
       },
+      {
+        id: 'id2',
+        name: '3DModel2',
+        thumbnailPath: 'model2.png',
+        status: '1',
+        createdDate: '21/06/23',
+        estimateId: 'estimateId',
+        connectFileId: 'connectFileId2',
+        groupingDefinition: [],
+        selectedItemTypes: [],
+        activeProperties: [],
+        versionId: '1',
+        isModelConverted: true,
+      },
+      {
+        id: 'id3',
+        name: '3DModel3',
+        thumbnailPath: 'model3.png',
+        status: '1',
+        createdDate: '21/06/23',
+        estimateId: 'estimateId',
+        connectFileId: 'connectFileId3',
+        groupingDefinition: [],
+        selectedItemTypes: [],
+        activeProperties: [],
+        versionId: '1',
+        isModelConverted: true,
+      },
     ];
 
     jest.spyOn(mepDialogService, 'customDialog').mockReturnValue({ afterClosed$: of(true) });
@@ -596,7 +604,7 @@ describe('ModelGridComponent', () => {
     deleteModelsButton.itemClicked(undefined);
 
     expect(mepDialogService.customDialog).toHaveBeenCalled();
-    expect(modelsFacade.deleteModel).toHaveBeenCalledWith(models[0]);
+    expect(modelsFacade.deleteModels).toHaveBeenCalledWith(['id1', 'id2', 'id3']);
   });
 
   it('should show success toast when 3D takeoff is completed', () => {

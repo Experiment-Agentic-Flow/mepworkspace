@@ -54,18 +54,6 @@ export class ModelGridComponent implements OnInit, AfterViewInit, OnDestroy {
       .subscribe((isHubConnected) => {
         this.isHubConnected = isHubConnected;
       });
-
-    this.modelsFacade.modelDeleted$.pipe(takeUntil(this.unsubscribe$),filter((isDeleted) => isDeleted !== undefined)).subscribe((isDeleted) => {
-      if (isDeleted) {
-        this.toastService.success(
-          this.translocoService.translate(`${featureScopeName}.newModelList.deleteModel.deleteSuccessful`)
-        );
-      } else {
-        this.toastService.error(
-          this.translocoService.translate(`${featureScopeName}.newModelList.deleteModel.deleteFailed`)
-        );
-      }
-    });
   }
 
   ngOnInit(): void {
