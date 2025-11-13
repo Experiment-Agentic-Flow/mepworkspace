@@ -81,7 +81,6 @@ import { VersionDrawingsComponent } from './components/version-drawings/version-
 import { DrawingComponent } from './containers/drawing/drawing.component';
 import { featureScopeFactory } from './transloco.scope';
 import { AddDrawingsAutoRenameCheckboxComponent } from './components/add-drawings-auto-rename-checkbox/add-drawings-auto-rename-checkbox.component';
-import { AiScheduleReaderComponent } from '@hcworkspace/shared/estimating/schedules/feature';
 
 export const drawingRoutes: Route[] = [
   { path: '', component: DrawingComponent, canActivate: [canActivateWithValidAuthentication] },
