@@ -1552,7 +1552,7 @@ describe('GraphicalTakeoffComponent', () => {
             itemDescription: undefined,
             annotationSourceName: annotationGroup.sourceName,
             drawingId: annotationGroup.drawingId,
-            annotationGroupToSave: annotationGroup,
+            annotationGroupsToSave: [annotationGroup],
           });
         });
       });
@@ -1673,7 +1673,7 @@ describe('GraphicalTakeoffComponent', () => {
             itemDescription: 'itemDescription',
             annotationSourceName: 'recepticle',
             drawingId: selectedAnnotationGroup.drawingId,
-            annotationGroupToSave: null,
+            annotationGroupsToSave: null,
           });
         });
 
@@ -1720,7 +1720,7 @@ describe('GraphicalTakeoffComponent', () => {
             itemDescription: 'itemDescription',
             annotationSourceName: 'recepticle',
             drawingId: 'revision-1', // Coming from multiDrawingLink.allCounts[0].revisionId
-            annotationGroupToSave: null,
+            annotationGroupsToSave: null,
           });
         });
       });
