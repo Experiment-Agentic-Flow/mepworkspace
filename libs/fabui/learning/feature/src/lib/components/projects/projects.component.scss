@@ -16,29 +16,31 @@ $select-icon-padding: 2.5rem;
 $transition-speed: 0.2s;
 $transition-easing: ease;
 
-// Page Container - Fixed header layout
+// Page Container
 .page-container {
   background-color: #f9fafb;
-  padding: 0;
-  min-height: 100vh;
+  padding: 0; // Remove default padding - moved to child containers
+  height: 100%; // Fill parent height instead of min-height: 100vh
+  overflow-y: auto; // Make THIS the scroll container
   position: relative;
 }
 
 // Fixed Header Container - Contains page header, stats, and filter toolbar
 .fixed-header-container {
-  position: sticky; // Use sticky instead of fixed
+  position: sticky; // Use sticky, NOT fixed
   top: 0; // Stick to top of scroll container
-  z-index: 5; // Lower than side nav (z-index: 10) so nav shadow shows above
+  z-index: 5; // Lower than side nav (10) so nav shadow shows above
   background-color: #f9fafb;
   padding: 1.5rem 2rem 1rem 2rem;
   margin: 0; // No margins to ensure full-width
-  // No left/right positioning needed with sticky
+  // NO box-shadow by default (per design requirements)
+  // NO left/right positioning (sticky naturally takes full width)
 }
 
 // Scrollable Content Area
 .scrollable-content {
   padding: 0 2rem 3rem 2rem;
-  // No padding-top needed - sticky header doesn't take up layout space like fixed does
+  // NO padding-top needed - sticky doesn't take up layout space
 }
 
 // Page Header Styles - Matches page-layout-standards.mdc
@@ -128,6 +130,8 @@ $transition-easing: ease;
   grid-template-columns: repeat(3, 1fr); // Always 3 columns
   gap: 1rem;
   margin-bottom: 1rem; // Reduced from 2rem for fixed header
+  width: 100%; // Ensure stats grid fills container
+  box-sizing: border-box; // Include any borders in width
 }
 
 .stat-card-wrapper {
@@ -209,6 +213,8 @@ $transition-easing: ease;
   margin-bottom: 1rem; // Reduced from 1.5rem for fixed header
   box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
   overflow: visible;
+  width: 100%; // Ensure toolbar fills container
+  box-sizing: border-box; // Include borders in width
 
   .filter-toolbar-main {
     display: flex;
@@ -482,8 +488,10 @@ $transition-easing: ease;
 
 .projects-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+  grid-template-columns: repeat(2, 1fr); // Fixed 2 columns - cards will stretch to fill
   gap: 1.5rem;
+  width: 100%; // Ensure grid fills container width
+  box-sizing: border-box; // Include any borders/padding in width calculation
 }
 
 .project-card {
@@ -694,7 +702,7 @@ $transition-easing: ease;
 // Responsive adjustments
 @media (max-width: 1200px) {
   .projects-grid {
-    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+    grid-template-columns: repeat(2, 1fr); // Keep 2 columns on medium screens
   }
   
   // Keep stats in 3 columns for medium screens
@@ -708,7 +716,7 @@ $transition-easing: ease;
   .fixed-header-container {
     padding: 1rem 1rem 0.75rem 1rem;
   }
-
+  
   .scrollable-content {
     padding: 0 1rem 3rem 1rem;
   }

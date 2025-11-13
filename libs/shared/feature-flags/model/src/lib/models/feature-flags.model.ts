@@ -31,12 +31,12 @@ export interface IFeatureToggle {
   TruEst_DEV_Designations_AutoCreate_MR: boolean;
   C2F_Repair: boolean;
   
-  // FAB UI Feature Flags - Epic FAB-6: Enhanced Projects UI
-  FAB_6_STATS_CARDS: boolean;        // Project metrics dashboard (active projects, spools, completion)
-  FAB_6_FILTERS_TOOLBAR: boolean;     // Filter toolbar with status, priority, sort, search
-  FAB_6_VIEW_TOGGLE: boolean;         // Grid/List view mode toggle
-  FAB_6_ADVANCED_MODAL: boolean;      // Advanced project creation modal with tabs
-  FAB_6_ENHANCED_CARDS: boolean;      // Enhanced project cards with detailed info
+  // Corsa (FAB UI) Feature Flags - Projects Area
+  Corsa_Projects_StatsCards: boolean;        // Project metrics dashboard (active projects, spools, completion)
+  Corsa_Projects_FiltersToolbar: boolean;     // Filter toolbar with status, priority, sort, search
+  Corsa_Projects_ViewToggle: boolean;         // Grid/List view mode toggle
+  Corsa_Projects_AdvancedModal: boolean;      // Advanced project creation modal with tabs
+  Corsa_Projects_EnhancedCards: boolean;      // Enhanced project cards with detailed info
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -79,12 +79,12 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_DEV_Designations_AutoCreate_MR: boolean;
   C2F_Repair: boolean;
   
-  // FAB UI Feature Flags - Epic FAB-6: Enhanced Projects UI
-  FAB_6_STATS_CARDS: boolean;        // Project metrics dashboard (active projects, spools, completion)
-  FAB_6_FILTERS_TOOLBAR: boolean;     // Filter toolbar with status, priority, sort, search
-  FAB_6_VIEW_TOGGLE: boolean;         // Grid/List view mode toggle
-  FAB_6_ADVANCED_MODAL: boolean;      // Advanced project creation modal with tabs
-  FAB_6_ENHANCED_CARDS: boolean;      // Enhanced project cards with detailed info
+  // Corsa (FAB UI) Feature Flags - Projects Area
+  Corsa_Projects_StatsCards: boolean;        // Project metrics dashboard (active projects, spools, completion)
+  Corsa_Projects_FiltersToolbar: boolean;     // Filter toolbar with status, priority, sort, search
+  Corsa_Projects_ViewToggle: boolean;         // Grid/List view mode toggle
+  Corsa_Projects_AdvancedModal: boolean;      // Advanced project creation modal with tabs
+  Corsa_Projects_EnhancedCards: boolean;      // Enhanced project cards with detailed info
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -126,10 +126,10 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_DEV_Designations_AutoCreate_MR: false,
   C2F_Repair: false,
   
-  // FAB UI Feature Flags - Epic FAB-6 (all enabled by default for UI prototyping)
-  FAB_6_STATS_CARDS: true,           // Stats cards visible during development
-  FAB_6_FILTERS_TOOLBAR: true,       // Filters visible during development
-  FAB_6_VIEW_TOGGLE: true,           // View toggle visible during development
-  FAB_6_ADVANCED_MODAL: true,        // Advanced modal visible during development
-  FAB_6_ENHANCED_CARDS: true         // Enhanced cards visible during development
+  // Corsa (FAB UI) Feature Flags - Projects Area (all enabled by default for UI prototyping)
+  Corsa_Projects_StatsCards: true,           // Stats cards visible during development
+  Corsa_Projects_FiltersToolbar: true,       // Filters visible during development
+  Corsa_Projects_ViewToggle: true,           // View toggle visible during development
+  Corsa_Projects_AdvancedModal: true,        // Advanced modal visible during development
+  Corsa_Projects_EnhancedCards: true         // Enhanced cards visible during development
 };
