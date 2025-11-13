@@ -84,7 +84,7 @@ describe('Service: TakeoffOrchestrator', () => {
       estimateLineItemId: 'estimateLineItemId1',
       length: 0,
       itemDescription: 'itemDescription',
-      annotationSourceName: 'recepticle',
+      annotationSourceName: 'receptacle',
       drawingId: 'drawing-1',
     };
 

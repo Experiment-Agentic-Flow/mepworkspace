@@ -116,7 +116,7 @@ export const linkLineItemAnnotation = createAction(
       itemDescription: string;
       annotationSourceName: string;
       drawingId: string;
-      annotationGroupToSave?: AnnotationGroup;
+      annotationGroupsToSave?: AnnotationGroup[];
     };
   }>()
 );
@@ -144,6 +144,11 @@ export const linkLineItemAnnotationCompleted = createAction('[TakeoffOrchestrato
 export const syncSavedAnnotationGroups = createAction(
   '[TakeoffOrchestrator] Sync Saved Annotation Groups',
   props<{ annotationGroups: AnnotationGroup[] }>()
+);
+
+export const syncLinkedAnnotationGroup = createAction(
+  '[TakeoffOrchestrator] Sync Linked Annotation Group',
+  props<{ estimateLineItemId: string; measurementId: string; itemDescription: string }>()
 );
 
 export const updateTakeoffByScaleChange = createAction(
@@ -199,6 +204,7 @@ const takeoffOrchestratorActions = union({
   unlinkAnnotationFailed,
   unlinkLineItemAnnotationCompleted,
   syncSavedAnnotationGroups,
+  syncLinkedAnnotationGroup,
   startDeleteTakeoff,
   deleteTakeoff,
   deleteTakeoffSuccess,
