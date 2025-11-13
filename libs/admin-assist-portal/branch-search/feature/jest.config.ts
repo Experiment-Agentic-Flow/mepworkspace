@@ -1,7 +1,7 @@
 import jestConfigBuilder from '../../../../jest.config-builder';
 
 const config = {
-  ...jestConfigBuilder('admin-assist-portal/distributor-branches/feature'),
+  ...jestConfigBuilder('admin-assist-portal/branch-search/feature'),
   coverageThreshold: {
     global: {
       branches: 100,
