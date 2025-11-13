@@ -382,7 +382,7 @@ describe('TakeoffOrchestratorEffects', () => {
       expect(toastService.success).toHaveBeenCalledWith(message);
     });
 
-    it('should remove annotationGroupToSave from map after LinkLineItemAnnotationCompleted event and dispatch syncSavedAnnotationGroups', () => {
+    it('should remove annotationGroupsToSave from map after LinkLineItemAnnotationCompleted event and dispatch syncSavedAnnotationGroups', () => {
       const linkResult = {
         success: true,
         estimateLineItemId: 'lineItem_id1',
@@ -419,8 +419,8 @@ describe('TakeoffOrchestratorEffects', () => {
       });
 
       const linkLineItemAnnotation_annotationGroupsToSaveMap = new Map<string, AnnotationGroup[]>();
-      const annotationGroupToSave: AnnotationGroup = { id: 'annotation_group_id1' } as AnnotationGroup;
-      linkLineItemAnnotation_annotationGroupsToSaveMap.set('measurement_id1', [annotationGroupToSave]);
+      const annotationGroupsToSave: AnnotationGroup[] = [{ id: 'annotation_group_id1' } as AnnotationGroup];
+      linkLineItemAnnotation_annotationGroupsToSaveMap.set('measurement_id1', annotationGroupsToSave);
 
       const takeoffOrchestratorEffect = TestBed.inject(TakeoffOrchestratorEffects);
       takeoffOrchestratorEffect['linkLineItemAnnotation_annotationGroupsToSave'] =
@@ -436,7 +436,7 @@ describe('TakeoffOrchestratorEffects', () => {
       );
 
       expect(store.dispatch).toHaveBeenCalledWith(
-        TakeoffOrchestratorActions.syncSavedAnnotationGroups({ annotationGroups: [annotationGroupToSave] })
+        TakeoffOrchestratorActions.syncSavedAnnotationGroups({ annotationGroups: annotationGroupsToSave })
       );
       expect(linkLineItemAnnotation_annotationGroupsToSaveMap.size).toBe(0);
     });
