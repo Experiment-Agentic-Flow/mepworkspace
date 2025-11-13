@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { AdminAssistPortalRoutes } from '@hcworkspace/admin-assist-portal/settings/admin-assist-portal-routes';
 import { StateService } from '../application-services/state.service';
+import { combineLatest } from 'rxjs';
 
 @Component({
   selector: 'mep-login',
@@ -20,6 +21,15 @@ export class LoginComponent implements OnInit {
   ) {}
 
   ngOnInit() { 
+    combineLatest([
+      this.stateService.isAuthenticated$,
+      this.stateService.validAuthentication$
+    ]).subscribe(([isAuthenticated, validAuthentication]) => {
+      if (isAuthenticated && validAuthentication) {
+        this.router.navigate(['/', AdminAssistPortalRoutes.Home]);
+      }
+    });
+
     this.tradeServiceLink = `<a href="${this.stateService.tradeServiceUrl}" target="_blank">Trade Service</a>`;
     window.addEventListener('load', () => this.showErrorModal());
   }

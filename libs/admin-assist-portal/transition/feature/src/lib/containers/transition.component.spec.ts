@@ -5,6 +5,7 @@ import { MepAuthenticateFacade, MepCredentialService } from "@hcworkspace/shared
 import { MockService } from "ng-mocks";
 import { EMPTY, of, Subject } from "rxjs";
 import { AdminAssistPortalRoutes } from "@hcworkspace/admin-assist-portal/settings/admin-assist-portal-routes";
+import { CUSTOM_ELEMENTS_SCHEMA } from "@angular/core";
 
 describe('TransitionComponent', () => {
   let component: TransitionComponent;
@@ -27,11 +28,10 @@ describe('TransitionComponent', () => {
     });
 
     mepAuthenticateFacade = MockService(MepAuthenticateFacade, {
-      hasIdToken$: EMPTY,
+      token$: EMPTY,
       validAuthentication$: EMPTY,
       tokenRefreshSuccess$: EMPTY,
       authenticatedLogin: jest.fn(),
-      authorize: jest.fn(),
       login: jest.fn(),
     });
 
@@ -43,12 +43,14 @@ describe('TransitionComponent', () => {
         { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacade },
         { provide: MepCredentialService, useValue: {} }
       ],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA]
     }).compileComponents();
   });
 
   beforeEach(() => {
     component = undefined;
     fixture = undefined;
+    mepAuthenticateFacade.token$ = of('fake-token');
   });
 
   function createComponent() {
@@ -93,7 +95,6 @@ describe('TransitionComponent', () => {
     };
     activatedRoute$.next({} as QueryParams);
 
-    expect(mepAuthenticateFacade.authorize).not.toHaveBeenCalled();
     expect(mepAuthenticateFacade.login).not.toHaveBeenCalled();
   });
 
@@ -109,7 +110,7 @@ describe('TransitionComponent', () => {
     mepCredentialService.productId = 'productId';
 
     const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-    mepAuthenticateFacade.hasIdToken$ = of(false);
+    mepAuthenticateFacade.token$ = of(undefined);
 
     const router = TestBed.inject(Router);
     router.getCurrentNavigation = jest.fn().mockReturnValue({
@@ -134,7 +135,6 @@ describe('TransitionComponent', () => {
     activatedRoute$.next({} as QueryParams);
 
     expect(component.window.location.href).toEqual('tpaasUrl/redirectUrl/clientIdQ/consumerKey');
-    expect(mepAuthenticateFacade.authorize).not.toHaveBeenCalled();
     expect(mepAuthenticateFacade.login).not.toHaveBeenCalled();
   });
 
@@ -150,7 +150,7 @@ describe('TransitionComponent', () => {
     mepCredentialService.productId = 'productId';
 
     const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-    mepAuthenticateFacade.hasIdToken$ = of(false);
+    mepAuthenticateFacade.token$ = of(undefined);
 
     const router = TestBed.inject(Router);
     const navigateSpy = jest.spyOn(router, 'navigate');
@@ -169,7 +169,6 @@ describe('TransitionComponent', () => {
     activatedRoute$.next({} as QueryParams);
 
     expect(navigateSpy).toHaveBeenCalledWith([`/${AdminAssistPortalRoutes.Login}`]);
-    expect(mepAuthenticateFacade.authorize).not.toHaveBeenCalled();
     expect(mepAuthenticateFacade.login).not.toHaveBeenCalled();
   });
 
@@ -185,7 +184,7 @@ describe('TransitionComponent', () => {
     mepCredentialService.productId = 'productId';
 
     const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-    mepAuthenticateFacade.hasIdToken$ = of(false);
+    mepAuthenticateFacade.token$ = of(undefined);
 
     createComponent().window = <any>{
       location: {
@@ -201,66 +200,12 @@ describe('TransitionComponent', () => {
     activatedRoute$.next({ code: 'code' } as QueryParams);
 
     expect(mepAuthenticateFacade.login).toHaveBeenCalledWith('code', 'productId');
-    expect(mepAuthenticateFacade.authorize).not.toHaveBeenCalled();
-    expect(component.window.location.href).toEqual('http://localhost/curentUrl');
-  });
-
-  it('should authorize with accessToken ("accesstoken") from query params if it exists', () => {
-    const activatedRoute$ = new Subject<QueryParams>();
-    activatedRoute.queryParams = activatedRoute$;
-    const accesstoken = 'test-access-token';
-
-    const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-    mepAuthenticateFacade.hasIdToken$ = of(false);
-
-    createComponent().window = <any>{
-      location: {
-        _href: 'http://localhost/curentUrl',
-        get href() {
-          return this._href;
-        },
-        set href(value: string) {
-          this._href = value;
-        },
-      },
-    };
-    activatedRoute$.next({ accesstoken } as QueryParams);
-
-    expect(mepAuthenticateFacade.authorize).toHaveBeenCalledWith(accesstoken);
-    expect(mepAuthenticateFacade.login).not.toHaveBeenCalled();
-    expect(component.window.location.href).toEqual('http://localhost/curentUrl');
-  });
-
-  it('should authorize with accessToken ("token") from query params if it exists', () => {
-    const activatedRoute$ = new Subject<QueryParams>();
-    activatedRoute.queryParams = activatedRoute$;
-    const token = 'test-access-token';
-
-    const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-    mepAuthenticateFacade.hasIdToken$ = of(false);
-
-    createComponent().window = <any>{
-      location: {
-        _href: 'http://localhost/curentUrl',
-        get href() {
-          return this._href;
-        },
-        set href(value: string) {
-          this._href = value;
-        },
-      },
-    };
-    activatedRoute$.next({ token } as QueryParams);
-
-    expect(mepAuthenticateFacade.authorize).toHaveBeenCalledWith(token);
-    expect(mepAuthenticateFacade.login).not.toHaveBeenCalled();
     expect(component.window.location.href).toEqual('http://localhost/curentUrl');
   });
 
   it('should not call authenticatedLogin in order to refresh token', () => {
     const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
 
-    mepAuthenticateFacade.hasIdToken$ = of(false);
     mepAuthenticateFacade.validAuthentication$ = of(true);
 
     createComponent().window = <any>{
@@ -283,7 +228,6 @@ describe('TransitionComponent', () => {
     const router = TestBed.inject(Router);
     const navigateSpy = jest.spyOn(router, 'navigate');
 
-    mepAuthenticateFacade.hasIdToken$ = of(true);
     mepAuthenticateFacade.validAuthentication$ = of(false);
     mepAuthenticateFacade.tokenRefreshSuccess$ = of(void 0);
 

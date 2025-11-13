@@ -7,7 +7,7 @@ import { canActivateWithValidAuthentication } from '../guards/with-valid-authent
 const routes: Routes = [
    { 
     path: '', 
-    redirectTo: AdminAssistPortalRoutes.Login, 
+    redirectTo: AdminAssistPortalRoutes.Home, 
     pathMatch: 'full' 
   },
   { 
@@ -36,7 +36,7 @@ const routes: Routes = [
   },
   { 
     path: '**', 
-    redirectTo: AdminAssistPortalRoutes.Login 
+    redirectTo: AdminAssistPortalRoutes.Home 
   }
 ];
 
