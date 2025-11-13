@@ -5,6 +5,9 @@ import { LoginOrchestrationStateService } from './module-services/login-ochestra
 import { AdminAssistPortalRoutes } from '../settings/admin-assist-portal-routes';
 import jwt_decode from 'jwt-decode';
 import { UserCard } from './models/user-card.model';
+import { validateDevExtremeLicense } from 'devextreme-validator';
+
+validateDevExtremeLicense();
 
 @Component({
   selector: 'mep-root',
