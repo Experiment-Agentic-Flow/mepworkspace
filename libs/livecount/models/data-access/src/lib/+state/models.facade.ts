@@ -84,8 +84,8 @@ export class ModelsFacade {
     this.store.dispatch(ModelsActions.resetModel3DTakeoffItemsAdded());
   }
 
-  deleteModel(model: Model3D) {
-    this.store.dispatch(ModelsActions.deleteModel({ model }));
+  deleteModels(modelIds: string[]) {
+    this.store.dispatch(ModelsActions.deleteModels({ modelIds }));
   }
 
   saveTemplate(template: Template) {
@@ -107,7 +107,7 @@ export class ModelsFacade {
   updateJobModelFileDownloadUrl(jobModelId: string, downloadUrl: string) {
     this.store.dispatch(ModelsActions.updateJobModelFileDownloadUrl({ jobModelId, downloadUrl }));
   }
-  
+
   handleModelConversionFailure(jobModelId: string) {
     this.store.dispatch(ModelsActions.handleModelConversionFailure({ jobModelId }));
   }

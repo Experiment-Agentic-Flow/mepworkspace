@@ -92,7 +92,7 @@ describe('Models Reducer', () => {
 
     it('should remove deleted model from modelsList', () => {
       const state = { modelsList: models, isModelDeleted: undefined };
-      const action = ModelsActions.deleteModelSuccess({ modelId: models[0].id });
+      const action = ModelsActions.deleteModelSuccess({ modelIds: models[0].id });
       const result: ModelsState = modelsReducer(<any>state, action);
 
       expect(result.modelsList.length).toBe(0);
