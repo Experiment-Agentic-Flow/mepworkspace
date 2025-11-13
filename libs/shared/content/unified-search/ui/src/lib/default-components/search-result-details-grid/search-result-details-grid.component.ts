@@ -1,7 +1,10 @@
-import { Component, effect, input, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { MEPGridOptions, MEPGridComponent, SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
+import { Component, Input, input, OnInit, SimpleChanges, ViewChild } from '@angular/core';
+import {
+  MEPGridComponent,
+  MEPGridOptions,
+  SharedUserInterfaceMepGridModule,
+} from '@hcworkspace/shared/user-interface/mep-grid';
 import { cloneDeep } from 'lodash';
-import { Subject } from 'rxjs';
 
 @Component({
   selector: 'mep-search-result-details-grid',
@@ -9,47 +12,69 @@ import { Subject } from 'rxjs';
   styleUrl: './search-result-details-grid.component.scss',
   imports: [SharedUserInterfaceMepGridModule],
 })
-export class SearchResultDetailsGridComponent implements OnInit, OnDestroy {
+export class SearchResultDetailsGridComponent implements OnInit {
   @ViewChild(MEPGridComponent, { static: true }) detailsGrid: MEPGridComponent;
-  details = input<any[]>([]);
-  resultId = input<string>();
+  @Input() details: { id: any }[] = [];
   detailsGridOptions = input<MEPGridOptions>();
-
-  unsubscribe$ = new Subject<void>();
   gridOptions: MEPGridOptions;
 
-  constructor() {
-    effect(() => {
-      if (this.gridOptions) {
-        this.gridOptions.dataSource = this.details().find((detail) => detail.id === this.resultId())?.items ?? [];
-        this.refreshGrid();
-      }
-    });
+  constructor() {}
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['details'] && this.detailsGrid.dxGrid) {
+      this.detailsGrid.dxGrid.instance.option('dataSource', this.ensureUniqueIds(this.details));
+    }
   }
 
   ngOnInit(): void {
-    this.gridOptions = cloneDeep(this.detailsGridOptions());
-    this.createGridOptions();
+    this.gridOptions = this.createGridOptions(this.detailsGridOptions());
+    this.gridOptions.dataSource = this.ensureUniqueIds(this.details);
   }
 
-  refreshGrid() {
-    this.detailsGrid?.dxGrid?.instance.refresh();
+  /**
+   * Ensures that each item in the data array has a unique 'id' property.
+   * Throws an error if any item is missing the 'id' property or if there are duplicate 'id' values.
+   * 
+   * This is critical for the grid component to function correctly and avoid issues with change detection
+   * as internally the grid will cause continious CD cycles to occur if duplicate rows are present.
+   * By duplicate row we mean rows which share all identical properties.
+   */
+  private ensureUniqueIds(data: { id: any }[]): { id: any }[] {
+    if (!data || data.length === 0) {
+      return data;
+    }
+
+    // Check for missing IDs
+    data.forEach(item => {
+      // Check for missing Ids
+      if (!item.id) {
+        throw new Error(
+          `[SearchResultDetailsGrid] item(s) missing required 'id' property.`
+        );
+      }
+
+      // Check for duplicated IDs
+      const ids = data.map(item => item.id);
+      const uniqueIds = new Set(ids);
+      if (uniqueIds.size !== ids.length) {
+        throw new Error(
+        `[SearchResultDetailsGrid] Duplicate id(s) detected`);
+      }
+    });
+
+    return data;
   }
 
-  private createGridOptions() {
-    this.gridOptions.editing.mode = 'cell';
-    this.gridOptions.scrolling.showScrollbar = 'onHover';
-    this.gridOptions.remoteOperations = false;
-    this.gridOptions.scrolling.rowRenderingMode = 'virtual';
-    this.gridOptions.scrolling.mode = 'virtual';
-    this.gridOptions.paging.pageSize = 100;
-    this.gridOptions.allowColumnReordering = false;
-    this.gridOptions.filterRow.showOperationChooser = true;
-    this.gridOptions.selection.showRowSelector = false;
-    this.gridOptions.toolbarOptions.visible = false;
-  }
+  private createGridOptions(defaultOptions: MEPGridOptions): MEPGridOptions {
+    var options = cloneDeep(defaultOptions);
+    options.keyExpr = 'id';
+    options.scrolling.showScrollbar = 'onHover';
+    options.scrolling.rowRenderingMode = 'virtual';
+    options.scrolling.mode = 'virtual';
+    options.paging.pageSize = 100;
+    options.allowColumnReordering = true;
+    options.selection.showRowSelector = false;
 
-  ngOnDestroy() {
-    this.unsubscribe$.next();
+    return options;
   }
 }

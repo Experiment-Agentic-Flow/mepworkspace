@@ -1,4 +1,5 @@
 import {
+  ChangeDetectionStrategy,
   Component,
   EventEmitter,
   Input,
@@ -6,33 +7,37 @@ import {
   OnInit,
   Output,
   Renderer2,
+  Signal,
+  signal,
   TemplateRef,
   ViewChild,
   ViewContainerRef,
+  WritableSignal
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ResultFilterCategory } from '@hcworkspace/shared/content/unified-search/data-access';
 import {
-  MEPGridComponent,
   createSelectionOptions,
-  MEPGridOptions,
+  MEPGridComponent,
   MEPGridHelperService,
+  MEPGridOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@jsverse/transloco';
 import CustomStore from 'devextreme/data/custom_store';
 import DataSource from 'devextreme/data/data_source';
+import { cloneDeep } from 'lodash';
 import { BehaviorSubject, Subject } from 'rxjs';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { ResultsComponentConfig } from '../../models/results-component-config';
 import { ISearchResultsPanelComponent, PageChangeParams } from '../../models/results-panel-component';
-import { cloneDeep } from 'lodash';
-import { ResultFilterCategory } from '@hcworkspace/shared/content/unified-search/data-access';
-import { SingleMultipleOrNone } from 'devextreme/common';
+import { SingleMultipleOrNone } from 'devextreme-angular/common';
 
 @Component({
   selector: 'mep-content-search-results',
   templateUrl: './results-grid.component.html',
   styleUrls: ['./results-grid.component.scss'],
   standalone: false,
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ResultsGridComponent implements ISearchResultsPanelComponent, OnInit, OnDestroy {
   @ViewChild('mepGrid') resultsGrid: MEPGridComponent;
@@ -77,7 +82,7 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
   private gridDataSource: DataSource;
   private isPageLoading = false;
   gridOptions: MEPGridOptions;
-  detailsOptions: MEPGridOptions;
+  detailsGridOptions: MEPGridOptions;
   private unableLoadDataSubject = new BehaviorSubject<boolean>(false);
   private unableLoadData$ = this.unableLoadDataSubject.asObservable();
   private contentReadySubject = new BehaviorSubject<boolean>(false);
@@ -95,13 +100,14 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
   @Input() resultFilterCategoriesLoading: boolean = true;
 
   currentFilterCategory: ResultFilterCategory = null;
-  resultDetails: any[] = [];
+  rowDetailsCache = new Map<string, WritableSignal<any[]>>();
+  hasResultChanged: Signal<any>;
 
   constructor(
     private translocoService: TranslocoService,
     private viewContainerRef: ViewContainerRef,
     private mepGridHelperService: MEPGridHelperService,
-    private renderer: Renderer2
+    private renderer: Renderer2,
   ) {
     this.contentReady$
       .pipe(
@@ -124,7 +130,7 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
 
   ngOnInit(): void {
     this.gridOptions = cloneDeep(this.config.gridOptions);
-    this.detailsOptions = cloneDeep(this.config.detailsOptions);
+    this.detailsGridOptions = cloneDeep(this.config.detailsOptions);
 
     this.gridDataSource = new DataSource(
       new CustomStore({
@@ -339,8 +345,33 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
     }
   }
 
-  setDetails(details: any[]) {
-    this.resultDetails = details;
+  setDetails(allRowDetails: { id: string; items: any[] }[]) {
+    console.log("Setting details for rows", allRowDetails);
+    // Everytime we expand a row we receive details data for ALL rows.
+    // We only need to update the relevant signals in the cache e.g. the row that was just expanded
+    allRowDetails.forEach((rowDetails) => {
+      var cachedDetailItems = this.rowDetailsCache.get(rowDetails.id)!;
+      // Update the signal for the relevant row only
+      if (cachedDetailItems() !== rowDetails.items) {
+        cachedDetailItems.set(rowDetails.items);
+      }
+    });
+  }
+
+  /**
+   * Returns a static signal containing detail items for the given Id
+   * This signal will be updated when setDetails() is called with new data for the given ID
+   * The benefits of this are:
+   *  1. Each grid is only notified of changes to its own data
+   *  2. Avoid unnecessary re-renders of all detail grids when one changes e.g. is expanded
+   *  3. We can re-populate with quick lookup when details grid must re-render e.g. switching results pages / sets
+   */
+  getDetailsForItem(itemId: any) {
+    if (!this.rowDetailsCache.has(itemId)) {
+      this.rowDetailsCache.set(itemId, signal<any[]>([]));
+    }
+    var details = this.rowDetailsCache.get(itemId)!;
+    return details!;
   }
 
   private onRowExpanded(e: any) {
