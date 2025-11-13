@@ -12,7 +12,7 @@ import { GridRefreshService } from '@hcworkspace/hcui/takeoff/core/feature';
 import { TakeoffOrchestratorApi } from '@hcworkspace/hcui/takeoff/orchestrator/api';
 import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
-import { WbsNode, WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
+import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
@@ -207,9 +207,9 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
     const columnDefinitionsStub = {
       count: { dataField: 'count' },
-      length: { dataField: 'length'},
-      discountMultiplier: { dataField: 'discountMultiplier'},
-      laborUnit: { },
+      length: { dataField: 'length' },
+      discountMultiplier: { dataField: 'discountMultiplier' },
+      laborUnit: {},
       pricePerUnit: {},
       priceUnit: {},
       workBreakdownColumns: [],
@@ -2350,7 +2350,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       const takeoffOrchestratorApi = TestBed.inject(TakeoffOrchestratorApi);
       jest
         .spyOn(takeoffOrchestratorApi, 'unlinkErrorInformation$', 'get')
-        .mockReturnValue(of({ errorMessage: 'My error' }));
+        .mockReturnValue(of({ unlinkErrorInformation: { errorMessage: 'My error' } }));
 
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;

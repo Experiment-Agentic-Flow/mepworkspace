@@ -66,7 +66,6 @@ export class GraphicalTakeoffStateService extends StateService {
     this.userName$ = this.mepAuthenticationFacade.userName$;
 
     this.linkSuccessResult$ = this.takeoffOrchestratorFacade.linkSuccessResult$;
-    this.linkErrorInformation$ = this.takeoffOrchestratorFacade.linkErrorInformation$;
     this.linkAnnotation$ = this.estimateTakeoffFacade.linkAnnotation$;
     this.isDeleteTakeoffSuccessfully$ = this.takeoffOrchestratorFacade.isDeleteTakeoffSuccessfully$;
     this.deleteErrorInformation$ = this.takeoffOrchestratorFacade.deleteErrorInformation$;
