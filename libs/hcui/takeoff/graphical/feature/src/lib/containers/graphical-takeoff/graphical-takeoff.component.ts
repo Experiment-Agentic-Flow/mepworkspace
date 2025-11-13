@@ -584,16 +584,19 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
   private saveTakeoffInProgress(takeoffInProgress: TakeoffInProgress, data: AnnotationGroupPersistenceData) {
     if (takeoffInProgress.takeoffId === this.selectedLineItemId) {
       // using first group: even if the measurement is multi-page, linking is initiated from a single group
-      this.linkAnnotationGroupToSelectedLineItem(data.groupsToSave[0], takeoffInProgress.isLinkToEstimatingStep);
+      this.linkAnnotationGroupToSelectedLineItem(data.groupsToSave, takeoffInProgress.isLinkToEstimatingStep);
     } else {
       this.takeoffOrchestratorApi.setTakeoffAnnotationGroups(data.groupsToSave);
       this.coreTakeoffFacade.commitTakeoff();
     }
   }
 
-  private linkAnnotationGroupToSelectedLineItem(annotationGroup: AnnotationGroup, isLinkToEstimatingStep: boolean) {
+  private linkAnnotationGroupToSelectedLineItem(annotationGroups: AnnotationGroup[], isLinkToEstimatingStep: boolean) {
     this.onToggleSpinner(true);
 
+    // the last annotations group has updated information on annotations for multi-drawing link
+    // so we calculate correctly quantities (using allCounts from multiDrawingLink)
+    const annotationGroup = annotationGroups[annotationGroups.length - 1];
     const groupQuantities = this.annotationQuantityProcessor.getGroupQuantities(annotationGroup);
 
     const drawingId = annotationGroup.multiPageId
@@ -611,7 +614,7 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
       itemDescription: this.itemDescription,
       annotationSourceName: annotationGroup.sourceName,
       drawingId: drawingId,
-      annotationGroupToSave: isLinkToEstimatingStep ? null : annotationGroup,
+      annotationGroupsToSave: isLinkToEstimatingStep ? null : annotationGroups,
     });
   }
 
