@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { ProjectsComponent } from './projects.component';
 
 /**
@@ -10,5 +10,9 @@ import { ProjectsComponent } from './projects.component';
   imports: [ProjectsComponent],
   template: `<fabui-projects></fabui-projects>`,
 })
-export class ProjectsPageComponent {}
+export class ProjectsPageComponent implements OnInit {
+  ngOnInit(): void {
+    console.log('🎯 [ProjectsPageComponent] LOADED - This is the wrapper component');
+  }
+}
 
