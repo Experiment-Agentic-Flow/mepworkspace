@@ -54,7 +54,7 @@ export class WbsCellTemplateComponent extends BaseCellTemplateComponent {
       var isTagValueHidden = this.extensionMethods.isWbsCellHidden ? this.extensionMethods.isWbsCellHidden(cell) : false;
 
       const result: WbsCellInfo = {
-        color: wbsCategoryForCell.color,
+        color: wbsCategoryForCell?.color ?? undefined,
         isTagValueHidden,
         isReadOnly: this.extensionMethods.isWbsCellReadOnly ? this.extensionMethods.isWbsCellReadOnly(cell) : false,
       };
