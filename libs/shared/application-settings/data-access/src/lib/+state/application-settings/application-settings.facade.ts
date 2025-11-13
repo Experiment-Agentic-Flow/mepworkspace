@@ -15,6 +15,8 @@ export class ApplicationSettingsFacade {
 
   companyDetails = this.store.selectSignal(applicationSettingsQuery.getCompanyDetails);
 
+  companyDetailsError = this.store.selectSignal(applicationSettingsQuery.getCompanyDetailsError);
+
   region$ = this.store.select(applicationSettingsQuery.getRegion);
   region = toSignal(this.region$);
 
