@@ -266,7 +266,7 @@ function processAllModels(
   
   // Add manual-only hierarchy (manual items + their elements) at the end
   if (manualOnlyItems.length > 0) {
-    allItems = [...allItems, ...manualOnlyItems];
+    allItems = [...manualOnlyItems, ...allItems];
   }
 
   return allItems;
