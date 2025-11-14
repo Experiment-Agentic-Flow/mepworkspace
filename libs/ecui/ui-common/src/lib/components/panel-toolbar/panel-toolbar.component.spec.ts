@@ -9,8 +9,8 @@ describe(PanelToolbarComponent.name, () => {
 
   beforeEach(async() => {
     await TestBed.configureTestingModule({
-      imports: [UiCommonModule],
-      declarations: [PanelToolbarComponent],
+      imports: [PanelToolbarComponent, UiCommonModule],
+      declarations: [],
       providers: []
     }).compileComponents();
   });
