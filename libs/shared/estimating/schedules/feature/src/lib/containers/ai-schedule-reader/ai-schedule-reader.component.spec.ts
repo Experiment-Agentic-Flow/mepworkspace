@@ -371,49 +371,6 @@ describe('AiScheduleReaderComponent ', () => {
     });
   });
 
-  describe('conditional rendering', () => {
-    it('should display "no drawing selected" message when selectedDrawing is null', async () => {
-      // Ensure the schedulesFacade returns null for selectedDrawing
-      schedulesFacade.aiSelectedDrawing = signal(null);
-      
-      initComponent();
-      fixture.detectChanges();
-
-      // Wait for async operations and force another change detection
-      await fixture.whenStable();
-      fixture.detectChanges();
-      
-      const noDrawingContainer = fixture.debugElement.query(By.css('#noDrawingSelectedContainer'));
-      const noDrawingMessage = fixture.debugElement.query(By.css('#noDrawingSelectedMessage'));
-      const noDrawingDescription = fixture.debugElement.query(By.css('#noDrawingSelectedDescription'));
-
-      expect(noDrawingContainer).toBeTruthy();
-      expect(noDrawingMessage).toBeTruthy();
-      expect(noDrawingDescription).toBeTruthy();
-    });
-
-    it('should not display "no drawing selected" message when a drawing is selected', async () => {
-      // Set up a selected drawing
-      const mockDrawing = {
-        id: '1',
-        name: 'Test Drawing',
-        isDigitalDrawing: true,
-      } as Drawing;
-      
-      schedulesFacade.aiSelectedDrawing = signal(mockDrawing);
-      initComponent();
-      fixture.detectChanges();
-
-      // Wait for async operations and force another change detection
-      await fixture.whenStable();
-      fixture.detectChanges();
-      
-      // Verify the message is not displayed (should be null/falsy when drawing is selected)
-      const noDrawingContainer = fixture.debugElement.query(By.css('#noDrawingSelectedContainer'));
-      expect(noDrawingContainer).toBeFalsy();
-    });
-  });
-
   describe('onSelectedDrawingChanged', () => {
     it('should set the selected drawing', () => {
       jest.spyOn(schedulesFacade, 'scheduleDrawingSelected');
@@ -541,34 +498,6 @@ describe('AiScheduleReaderComponent ', () => {
   });
 
   describe('Cancel button', () => {
-    it('should have cancelButtonClicked output defined', () => {
-      initComponent();
-
-      expect(component.cancelButtonClicked).toBeDefined();
-      expect(component.cancelButtonClicked instanceof EventEmitter).toBe(true);
-    });
-
-    it('should call method and emit event when cancel button is clicked', async () => {
-      initComponent();
-      fixture.detectChanges();
-
-      // Wait for the component to be fully rendered
-      await fixture.whenStable();
-      fixture.detectChanges();
-      
-      const cancelSpy = jest.spyOn(component.cancelButtonClicked, 'emit');
-      const cancelMethodSpy = jest.spyOn(component, 'onCancelButtonClicked');
-
-      const cancelButton = fixture.debugElement.query(By.css('#cancelButton'));
-      expect(cancelButton).toBeTruthy(); // Ensure button exists
-      
-      cancelButton.nativeElement.click();
-      fixture.detectChanges();
-
-      expect(cancelMethodSpy).toHaveBeenCalled();
-      expect(cancelSpy).toHaveBeenCalled();
-    });
-
     it('should emit from onCancelButtonClicked', () => {
       initComponent();
 

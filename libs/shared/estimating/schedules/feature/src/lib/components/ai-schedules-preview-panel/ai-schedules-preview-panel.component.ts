@@ -8,7 +8,7 @@ import { AiSchedulesPreviewGridComponent } from '../ai-schedules-preview-grid/ai
   selector: 'mep-ai-schedules-preview-panel',
   templateUrl: './ai-schedules-preview-panel.component.html',
   styleUrls: ['./ai-schedules-preview-panel.component.scss'],
-   imports: [CommonModule, TranslocoDirective, AiSchedulesPreviewGridComponent],
+  imports: [CommonModule, TranslocoDirective, AiSchedulesPreviewGridComponent],
   standalone: true,
 })
 export class AiSchedulesPreviewPanelComponent {
