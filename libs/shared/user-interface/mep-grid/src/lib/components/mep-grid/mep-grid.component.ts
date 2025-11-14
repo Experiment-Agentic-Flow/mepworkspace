@@ -22,6 +22,7 @@ import {
   defaultCustomButtonToolbarItem,
   defaultCustomHtmlToolbarItem,
   getDefaultCustomButtonToolbarItem,
+  getToolbarSeparator,
   MEPToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@jsverse/transloco';
@@ -65,6 +66,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   @ViewChild('columnPickerPopupTemplate') columnPickerTemplate: TemplateRef<any>;
   @ViewChild('columnGroupingPopupTemplate') columnGroupingTemplate: TemplateRef<any>;
   @ViewChild('itemsCountTemplate', { static: true }) itemsCountTemplate: TemplateRef<any>;
+  @ViewChild('filtersCountTemplate', { static: true }) filtersCountTemplate: TemplateRef<any>;
   @ContentChildren(MEPTemplateDirective) mepTemplateDirectives: QueryList<MEPTemplateDirective>;
   @Input() isLoadPanelDisabled = false;
   @Input() gridOptions: MEPGridOptions;
@@ -90,6 +92,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
 
   totalItemsCount = signal(0);
   selectedItemsCount = signal(0);
+  filtersCount = signal(0);
 
   private isDataGridEmpty$ = new BehaviorSubject(false);
   private isRowOrderingActive = signal(false);
@@ -100,6 +103,8 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   private readonly disabledColor = '#F1F1F6';
   private isGridEmpty: Signal<boolean>;
   private readonly SELECTED_ITEMS_COUNT_ID = 'selectedItemsCount';
+  private readonly FILTERS_COUNT_ID = 'filtersCount';
+  private readonly FILTERS_SEPARATOR_ID = 'filtersSeparator';
 
   constructor(
     private translocoService: TranslocoService,
@@ -342,6 +347,9 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
     if (this.gridOptions.showSelectedItemsCount && this.gridOptions.summary?.totalItems) {
       this.totalItemsCount.set(event.component.getTotalSummaryValue('count'));
     }
+    if (this.gridOptions.showFiltersCount) {
+      this.updateFiltersCount();
+    }
     if (this.gridOptions.summary?.totalsLabelText) {
       this.addSummaryTotalsLabel(event, this.gridOptions.summary.totalsLabelText);
     }
@@ -373,6 +381,10 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
         this.setupGridSelectedItemsCountLabel(toolbarItems);
       }
 
+      if (this.gridOptions.showFiltersCount) {
+        this.setupGridFiltersCountLabel(toolbarItems);
+      }
+
       if (this.gridOptions.toolbarOptions.reorderItems.isVisible) {
         this.setupReorderItems(toolbarItems);
       }
@@ -402,6 +414,11 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   onClearGridSelection() {
+    this.dxGrid.instance.clearSelection();
+  }
+
+  onClearFilters() {
+    //this.dxGrid.instance.clearFilter();
     this.dxGrid.instance.clearSelection();
   }
 
@@ -715,6 +732,56 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
       htmlTemplateRef: this.itemsCountTemplate,
       visible: true,
     } as MEPToolbarItem);
+  }
+
+  private setupGridFiltersCountLabel(gridToolbarItems: any[]) {
+    if (gridToolbarItems.some((item) => item.id === this.FILTERS_COUNT_ID)) {
+      return;
+    }
+
+    gridToolbarItems.push({
+      ...getToolbarSeparator('before'),
+      id: this.FILTERS_SEPARATOR_ID,
+      visible: true,
+    } as MEPToolbarItem);
+
+    gridToolbarItems.push({
+      ...defaultCustomHtmlToolbarItem,
+      location: 'before',
+      id: this.FILTERS_COUNT_ID,
+      htmlTemplateRef: this.filtersCountTemplate,
+      visible: true,
+    } as MEPToolbarItem);
+  }
+
+  private updateFiltersCount() {
+    const filterValue = this.dxGrid.instance.getCombinedFilter();
+    if (!filterValue) {
+      this.filtersCount.set(0);
+      return;
+    }
+
+    // Count the number of filter conditions
+    let count = 0;
+    const countFilters = (filter: any) => {
+      if (Array.isArray(filter)) {
+        if (filter.length === 3 && typeof filter[0] === 'string') {
+          // This is a simple filter condition [field, operator, value]
+          count++;
+        } else {
+          // This is a complex filter with logical operators
+          filter.forEach((item) => {
+            if (item !== 'and' && item !== 'or' && item !== '!') {
+              countFilters(item);
+            }
+          });
+        }
+      }
+    };
+
+    countFilters(filterValue);
+    count--; //remove 1 filter because I know that takeoff audit trail has estimateId filer set in Datasource
+    this.filtersCount.set(count);
   }
 
   ngOnDestroy(): void {
