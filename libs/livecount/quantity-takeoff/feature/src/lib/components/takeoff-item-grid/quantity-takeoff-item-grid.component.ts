@@ -469,7 +469,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     this.inactiveColumnsList = JSON.parse(JSON.stringify(this.previousInactiveColumnsList));
   }
 
-  private setDefaultView() {
+  private configureDefaultView() {
     this.defaultView = {
       id: 'QUANTITY_TAKEOFF_DEFAULT_VIEW',
       name: this.translocoService.translate('quantityTakeoffFeature.views.defaultView'),
@@ -810,7 +810,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     await this.gridConfig.initializeConfigurations();
     await this.initializeDataSourceAfterModelProcessing();
     this.setUpGridOptions();
-    this.setDefaultView();
+    this.configureDefaultView();
     this.changeDetectorRef.detectChanges();
     this.mepGrid.dxGrid?.instance.on('cellClick', this.onCellClick);
     this.initializeSubscriptions();
@@ -1705,7 +1705,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         columns: [...this.gridOptions.columns, ...columnsToAdd],
       };
 
-      this.setDefaultView();
+      this.configureDefaultView();
     }
 
     const clonedStateColumns = cloneDeep(this.currentGridStateInfo.columns);
