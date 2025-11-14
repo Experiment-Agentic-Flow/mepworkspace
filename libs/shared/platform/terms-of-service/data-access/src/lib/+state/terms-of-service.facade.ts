@@ -3,8 +3,9 @@ import { TermsPartialState } from './terms-of-service.reducer';
 import { Store } from '@ngrx/store';
 import * as TermsActions from './terms-of-service.actions';
 import { termsQuery } from './terms-of-service.selectors';
-import { StateService } from '../application-services/state.service';
 import { AcceptedTerms } from '../models/accepted-terms.model';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { CustomerApi } from '@hcworkspace/shared/platform/mep-license/api';
 
 @Injectable({ providedIn: 'root' })
 export class TermsOfServiceFacade {
@@ -12,9 +13,10 @@ export class TermsOfServiceFacade {
   isTermsLoaded$ = this.store.select(termsQuery.isTermsLoaded);
   termsOfService$ = this.store.select(termsQuery.getTermsOfService);
   isTermsAccepted$ = this.store.select(termsQuery.getTermsAcceptedStatus);
-  sku$ = this.stateService.sku$;
+  sku$ = this.customerApi.sku$;
+  validAuthentication$ = this.authenticateApi.validAuthentication$;
 
-  constructor(private store: Store<TermsPartialState>, private stateService: StateService) {}
+  constructor(private store: Store<TermsPartialState>, private customerApi: CustomerApi, private authenticateApi: AuthenticateApi) {}
 
   getTermsOfService(sku: string, getByTag: boolean) {
     this.store.dispatch(TermsActions.getTermsOfService(sku, getByTag));
@@ -29,6 +31,6 @@ export class TermsOfServiceFacade {
   }
 
   logout() {
-    this.stateService.logout();
+    this.authenticateApi.logout();
   }
 }

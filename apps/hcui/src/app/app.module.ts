@@ -64,7 +64,6 @@ import {
   StateService as SharedContentPricingStateServiceInterface,
 } from '@hcworkspace/shared/content/distributor/pricing/feature';
 import { SharedContentProviderAssemblyLibraryAssembliesDataAccessModule } from '@hcworkspace/shared/content/provider/assembly-library/assemblies/data-access';
-import { SharedEstimatingContentTopazDataAccessModule } from '@hcworkspace/shared/estimating/content/topaz/data-access';
 import {
   SharedLayersDataAccessModule,
   LayersStateService as layersStateServiceInterface,
@@ -94,11 +93,11 @@ import {
   CustomAssembliesApiService,
   SharedAssembliesDataAccessModule,
 } from '@hcworkspace/shared/estimating/content/assembly-library/data-access';
-import { SharedSchedulesDataAccessModule } from '@hcworkspace/shared/estimating/schedules/data-access';
 import {
   AssembliesComponent,
   AssemblyBuilderComponent,
 } from '@hcworkspace/shared/estimating/content/assembly-library/feature';
+import { SharedEstimatingContentTopazDataAccessModule } from '@hcworkspace/shared/estimating/content/topaz/data-access';
 import { SharedScalesDataAccessModule } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
 import { StateService as SharedScalesStateServiceInterface } from '@hcworkspace/shared/estimating/drawing-scales/feature';
 import {
@@ -108,22 +107,23 @@ import {
 import { SharedDrawingsDataAccessModule } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { SharedGraphicalTakeoffSettingsDataAccessModule } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-data-access';
 import { provideIndustriesConfig } from '@hcworkspace/shared/estimating/industries/api';
+import { SharedSchedulesDataAccessModule } from '@hcworkspace/shared/estimating/schedules/data-access';
 
-import { DrawingsNavigationService } from '@hcworkspace/shared/estimating/drawings/feature';
-import { SHARED_ESTIMATING_DRAWINGS_CONFIG } from '@hcworkspace/shared/estimating/drawings/tokens';
-import { EstimatesConfig } from '@hcworkspace/shared/estimating/estimates/data-access';
 import {
   StateService as FavoriteListsFeatureStateServiceInterface,
   SharedEstimatingFavoriteListsFeatureModule,
 } from '@hcworkspace/shared/estimating/content/favorites/feature';
-import { provideSharedGraphicalTakeoffConfig } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
-import { StateService as SharedEstimatingGraphicalTakeoffDataAccessStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { StateService as SharedGraphicalTakeoffFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import {
   StateService as ItemLibraryFeatureStateServiceInterface,
   SharedEstimatingItemLibraryFeatureModule,
 } from '@hcworkspace/shared/estimating/content/item-library/feature';
 import { SharedEstimatingItemLibraryUtilModule } from '@hcworkspace/shared/estimating/content/item-library/util';
+import { DrawingsNavigationService } from '@hcworkspace/shared/estimating/drawings/feature';
+import { SHARED_ESTIMATING_DRAWINGS_CONFIG } from '@hcworkspace/shared/estimating/drawings/tokens';
+import { EstimatesConfig } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { provideSharedGraphicalTakeoffConfig } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { StateService as SharedEstimatingGraphicalTakeoffDataAccessStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { StateService as SharedGraphicalTakeoffFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { SharedFeatureFlagsDataAccessModule } from '@hcworkspace/shared/feature-flags/data-access';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
@@ -146,9 +146,7 @@ import {
 } from '@hcworkspace/shared/platform/projects/data-access';
 import { StateService as ProjectSharedFeatureStateServiceInterface } from '@hcworkspace/shared/platform/projects/feature';
 import {
-  SharedTermsOfServiceDataAccessModule,
-  StateService as TermsStateServiceInterface,
-} from '@hcworkspace/shared/platform/terms-of-service/data-access';
+  SharedTermsOfServiceDataAccessModule } from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { TERMS_CONFIG_COMMON_TAG } from '@hcworkspace/shared/platform/terms-of-service/tokens';
 import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 import { SharedUserSettingsDataAccessModule } from '@hcworkspace/shared/platform/user-settings-data-access';
@@ -160,6 +158,7 @@ import { HcuiTakeoffSummaryDataAccessModule } from '@hcworkspace/hcui/takeoff/su
 import { ConnectionInterruptedComponent } from '@hcworkspace/shared/application/network/feature';
 import { provideAssembliesListDeletionHandler } from '@hcworkspace/shared/estimating/content/assembly-library/feature';
 import { provideDrawingsConfig } from '@hcworkspace/shared/estimating/drawings/api';
+import { provideGraphicalTakeoffSettingsConfig } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
 import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { SharedEstimatingUserInterfaceDirectivesModule } from '@hcworkspace/shared/estimating/user-interface/directives';
 import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
@@ -239,14 +238,12 @@ import { TakeoffFavoritesFeatureStateService } from './module-services/takeoff-f
 import { TakeoffLibraryStateService } from './module-services/takeoff-library-state.service';
 import { TakeoffOrchestratorDataAccessStateService } from './module-services/takeoff-orchestrator-data-access-state.service';
 import { TakeoffRecommendedFeatureStateService } from './module-services/takeoff-recommended-feature-state.service';
-import { TermsStateService } from './module-services/terms-state.service';
 import { UtilsCommonStateService } from './module-services/utils-common-state.service';
 import { ViewsDataAccessStateService } from './module-services/views-data-access-state.service';
 import { WbsStateApiService } from './module-services/wbs-state.service';
 import { NavigationService } from './services/navigation.service';
 import { stateSanitizer } from './stateSanitizer';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
-import { provideGraphicalTakeoffSettingsConfig } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
 
 const providers: EnvironmentProviders | Provider = [
   {
@@ -289,7 +286,6 @@ const providers: EnvironmentProviders | Provider = [
   { provide: SummaryStateServiceInterface, useExisting: SummaryFeatureStateService },
   { provide: HcuiTakeoffLibraryFeatureStateService, useExisting: TakeoffLibraryStateService },
   { provide: LibraryTakeoffDataAccessStateService, useExisting: LibraryTakeoffStateService },
-  { provide: TermsStateServiceInterface, useExisting: TermsStateService },
   { provide: UtilsCommonStateServiceInterface, useExisting: UtilsCommonStateService },
   { provide: LicenseStateServiceInterface, useExisting: LicenseStateService },
   { provide: GraphicalTakeoffStateServiceInterface, useExisting: GraphicalTakeoffStateService },

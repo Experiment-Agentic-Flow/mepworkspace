@@ -60,11 +60,10 @@ import {
 import { projectsConfig } from './app/module-configs/projects.config';
 import { ProjectsConfig, ProjectsService, ProjectsEffects } from '@hcworkspace/shared/platform/projects/data-access';
 import { SharedPlatformGainsightUtilModule } from '@hcworkspace/shared/platform/gainsight/util';
-import { TermsStateService } from './app/module-services/terms-state.service';
 import {
-  StateService as TermsStateServiceInterface,
   SharedTermsOfServiceDataAccessModule,
 } from '@hcworkspace/shared/platform/terms-of-service/data-access';
+import { TermsOfServiceApi } from '@hcworkspace/shared/platform/terms-of-service/api';
 import { NavigationStateService } from './app/module-services/navigation-state.service';
 import {
   NAVIGATION_STATE_SERVICE,
@@ -164,7 +163,6 @@ bootstrapApplication(AppComponent, {
       provide: NAVIGATION_STATE_SERVICE,
       useExisting: NavigationStateService,
     },
-    { provide: TermsStateServiceInterface, useExisting: TermsStateService },
     {
       provide: ProjectsConfig,
       useValue: projectsConfig,
