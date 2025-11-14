@@ -1,4 +1,7 @@
 import { Component, Input, ViewChild, AfterViewInit } from "@angular/core";
+import { NgIf } from "@angular/common";
+import { TextInputOnInputValidatorDirective } from "@hcworkspace/ecui/utils-common";
+import { TextInputOnChangeValidatorDirective } from "@hcworkspace/ecui/utils-common";
 
 /**
  * A simple text input with optional: label, placeholder, input/change validators.
@@ -10,7 +13,7 @@ import { Component, Input, ViewChild, AfterViewInit } from "@angular/core";
   selector: "simple-text-input",
   templateUrl: "./simple-text-input.component.html",
   styleUrls: ["./simple-text-input.component.css"],
-  standalone: false
+  imports: [NgIf, TextInputOnInputValidatorDirective, TextInputOnChangeValidatorDirective]
 })
 export class SimpleTextInputComponent {
     @Input() id: string;

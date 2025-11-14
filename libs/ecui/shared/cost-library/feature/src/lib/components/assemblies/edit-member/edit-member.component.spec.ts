@@ -9,7 +9,7 @@ import { AutoCompleteComponent, BsComponentModalComponent, InputLabelComponent, 
 import { EditFormulaDefinitionComponent } from '../edit-formula-definition/edit-formula-definition.component';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
-import { TextInputLogic } from 'libs/ecui/ui-common/src/lib/components/textinput/logic/text-input-logic';
+import { TextInputLogic } from '@hcworkspace/ecui/ui-common';
 import { MockComponent } from 'ng-mocks';
 import { of } from 'rxjs';
 import { EditAssemblyMemberComponent } from './edit-member.component';

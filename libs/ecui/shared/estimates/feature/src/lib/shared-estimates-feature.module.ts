@@ -17,7 +17,7 @@ import { SharedWorkBreakdownStructuresFeatureModule } from 'libs/ecui/shared/wor
 import { ImportEstimateComponent } from './components/import-estimate/import-estimate.component';
 import { DuplicateEstimateComponent } from './components/duplicate-estimate/duplicate-estimate.component';
 import { UtilsCommonModule, UserAppDataResolverService, ModalUrlService } from '@hcworkspace/ecui/utils-common';
-import { UiCommonModule } from 'libs/ecui/ui-common/src/lib/ui-common.module';
+import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { SharedApplicationNavigationFeatureModule } from '@hcworkspace/shared/application/navigation/feature';
 import { EcuiSharedTakeoffCalculatorFeatureModule } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
 import { TwineSharedComponentsModule } from '@hcworkspace/ecui/shared/components';
