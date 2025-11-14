@@ -159,7 +159,7 @@ export class SearchEffects extends ScopedEffects {
           .loadResultDetails(action.itemId)
           .pipe(
             map((result) => SearchActions.loadResultDetailsSuccess({ itemId: action.itemId, result })),
-            catchError(() => of(SearchActions.loadResultDetailsFailed()))
+            catchError(() => of(SearchActions.loadResultDetailsFailed({ itemId: action.itemId })))
           );
       })
     )

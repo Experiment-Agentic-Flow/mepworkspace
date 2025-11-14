@@ -146,6 +146,15 @@ const reducer = createReducer<SearchState>(
         ? state.resultDetails
         : [...state.resultDetails, { id: action.itemId, items: action.result.items }],
     };
+  }),
+  on(SearchActions.loadResultDetailsFailed, (state, action) => {
+    const exists = state.resultDetails.some((detail) => detail.id === action.itemId);
+    return {
+      ...state,
+      resultDetails: exists
+        ? state.resultDetails
+        : [...state.resultDetails, { id: action.itemId, items: [] }],
+    };
   })
 );
 

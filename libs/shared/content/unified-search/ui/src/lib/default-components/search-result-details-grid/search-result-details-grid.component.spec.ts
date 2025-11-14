@@ -39,6 +39,22 @@ describe('SearchResultDetailsGridComponent ', () => {
       initComponent();
       expect(component.gridOptions.dataSource).toEqual(details);
     });
+
+    it('should show spinner when grid is shown and data is not loaded', () => {
+      const fixture = TestBed.createComponent(SearchResultDetailsGridComponent);
+      const component = fixture.componentInstance;
+      component.detailsGridOptions = signal(defaultMEPGridOptions) as any;
+      component.details = [];
+      fixture.detectChanges();
+
+      expect(component.spinnerVisible).toBe(true);
+    });
+
+    it('should not show spinner when grid is shown and data is loaded', () => {
+      initComponent();
+      expect(component.spinnerVisible).toBe(false);
+    });
+
     it('should refresh the details when details change', () => {
       initComponent();
 
@@ -58,6 +74,27 @@ describe('SearchResultDetailsGridComponent ', () => {
       });
 
       expect(optionSpy).toHaveBeenCalledWith('dataSource', newDetails);
+    });
+
+    it('should hide spinner after grid is populated', () => {
+      initComponent();
+
+      const optionSpy = jest.fn();
+      component.detailsGrid = <any>{ dxGrid: <any>{ instance: <any>{ option: optionSpy } } };
+
+      // Simulate input change
+      const newDetails = [{ id: 'id3' }, { id: 'id4' }];
+      component.details = newDetails;
+      component.ngOnChanges({
+        details: {
+          currentValue: newDetails,
+          previousValue: details,
+          firstChange: false,
+          isFirstChange: () => false,
+        },
+      });
+
+      expect(component.spinnerVisible).toBe(false);
     });
 
     it('should validate the details are unique', () => {
@@ -124,6 +161,11 @@ describe('SearchResultDetailsGridComponent ', () => {
     it('should set keyExpr to be id', () => {
       initComponent();
       expect(component.gridOptions.keyExpr).toBe('id');
+    });
+
+    it('should set editing mode to be cell', () => {
+      initComponent();
+      expect(component.gridOptions.editing.mode).toBe('cell');
     });
 
     it('should configure scrolling to show scrollbar on hover', () => {

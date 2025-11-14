@@ -771,7 +771,7 @@ describe('Search Effects:', () => {
       expect(actions).toHaveLength(1);
       expect(actions[0]).toEqual({
         scopeKey,
-        ...SearchActions.loadResultDetailsFailed(),
+        ...SearchActions.loadResultDetailsFailed({ itemId: 'id' }),
       });
       expect(mockProvider.searchAdapter.loadResultDetails).toHaveBeenCalled();
     }));

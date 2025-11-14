@@ -81,7 +81,10 @@ describe('ResultsGridComponent', () => {
     });
 
     it('should set the Begin Your Search title txt to the title in the config if set', () => {
-      component.config = component.config = <any>{
+      const fixture = TestBed.createComponent(ResultsGridComponent);
+      const component = fixture.componentInstance;
+      component.config = {
+        gridOptions: createGridOptions({ columns: [{}] }),
         beginYourSearchTextTitle: 'test title',
         beginYourSearchTextMessage: 'test message',
       };
@@ -585,7 +588,7 @@ describe('ResultsGridComponent', () => {
         const config = { columns: [], detailColumns: [] } as any;
         component.config = config;
         fixture.detectChanges();
-        
+
         // Initialize signal with empty data
         const signal1 = component.getDetailsForItem('item-1');
 

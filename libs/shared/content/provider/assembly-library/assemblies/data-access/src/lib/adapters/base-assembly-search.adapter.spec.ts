@@ -148,17 +148,33 @@ describe('BaseAssemblySearchAdapter (TestAdapter)', () => {
   });
 
   describe('loadResultDetails', () => {
-    it('should load result details for a given assembly ID', () => {
+    it('should load result details for a given assembly ID stored in the items field', () => {
       const assemblyLibrarySearchService = TestBed.inject(AssemblyLibrarySearchService);
       jest.spyOn(assemblyLibrarySearchService, 'getAssemblyDetails').mockReturnValue(
-        of([{ id: 'id', productName: 'name' }])
+        of({ assemblyId: 'id', items: [{ id: 'id1' }] })
       );
 
       const subject = TestBed.inject(BaseAssemblySearchAdapter);
       const emits: any[] = [];
       subject.loadResultDetails('id').subscribe((details) => emits.push(details));
 
-      expect(emits[0][0]).toEqual(expect.objectContaining({ id: 'id', productName: 'name' }));
+      const assembly = emits[0];
+      expect(assembly.items.length).toEqual(1);
+      expect(assembly.assemblyId).toEqual('id');
+    });
+
+    it('should load result details for a given assembly ID, all components having an unique identifier stored in the id field', () => {
+      const assemblyLibrarySearchService = TestBed.inject(AssemblyLibrarySearchService);
+      jest.spyOn(assemblyLibrarySearchService, 'getAssemblyDetails').mockReturnValue(
+        of({ assemblyId: 'id', items: [{ id: 'id1' }] })
+      );
+
+      const subject = TestBed.inject(BaseAssemblySearchAdapter);
+      const emits: any[] = [];
+      subject.loadResultDetails('id').subscribe((details) => emits.push(details));
+
+      var assembly = emits[0];
+      expect(assembly.items[0].id).toBeDefined();
     });
   });
 });
