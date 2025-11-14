@@ -26,14 +26,20 @@
       <!-- Page Header with Integrated Breadcrumb -->
       <div class="page-header">
         <div class="header-content">
-          <div>
-            <!-- Integrated Breadcrumb in H1 -->
-            <h1 class="breadcrumb-title">
-              <a class="breadcrumb-link" (click)="onBackToProjects()">Projects</a>
-              <span class="breadcrumb-separator">›</span>
-              <span class="current-project">{{ proj.name }}</span>
-            </h1>
-            <p class="subtitle">{{ proj.description || 'Project details and files' }}</p>
+          <div class="header-title-section">
+            <!-- Back Button -->
+            <button 
+              class="back-button"
+              aria-label="Back to Projects"
+              (click)="onBackToProjects()">
+              <i class="modus-icons">arrow_back</i>
+            </button>
+            
+            <!-- Title -->
+            <div>
+              <h1 class="page-title">{{ proj.name }}</h1>
+              <p class="subtitle">{{ proj.description || 'Project details and files' }}</p>
+            </div>
           </div>
         </div>
       </div>
