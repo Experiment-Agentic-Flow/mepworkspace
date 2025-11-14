@@ -57,6 +57,7 @@ import { Logger } from '@hcworkspace/shared/utilities/logger';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
 import { FabricExtensionsAmorphousVertex } from '../extensions/fabric.extensions.amorphous-vertex';
+import { FabricExtensionsAvoidanceArea } from '../extensions/fabric.extensions.avoidance-area';
 import { FabricExtensionsLinkedView } from '../extensions/fabric.extensions.linked-view';
 import { FabricExtensionsObject } from '../extensions/fabric.extensions.object';
 import { FabricExtensionsPolygonWorkspace } from '../extensions/fabric.extensions.polygon-workspace';
@@ -82,6 +83,7 @@ describe('FabricAnnotationConverter', () => {
     spyOnAllFunctions(svgRenderer);
 
     new FabricExtensionsLinkedView(svgRenderer).initialize();
+    new FabricExtensionsAvoidanceArea().initialize();
 
     FabricExtensionsObject.initialize();
     FabricExtensionsAmorphousVertex.initialize();

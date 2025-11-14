@@ -1,10 +1,14 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ActionType, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
-import { CanvasTool, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import {
+  CanvasTool,
+  FabricAvoidanceAreaAnnotation,
+  MODES,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoService } from '@jsverse/transloco';
-import { Canvas, Polygon } from 'fabric/fabric-impl';
+import { Canvas } from 'fabric/fabric-impl';
 import { MockService } from 'ng-mocks';
 import ActiveMode from '../+state/active-mode';
 import { SharedGraphicalTakeoffFacade } from '../../..';
@@ -291,9 +295,8 @@ describe('AvoidanceAreaAnnotationToolHandler', () => {
         .mockReturnValueOnce(mockLine2)
         .mockReturnValueOnce(mockLineInProgress);
 
-      const polygon = { setCoords: jest.fn() } as any as Polygon;
-      jest.spyOn(objectFactory, 'buildPolygon').mockReturnValue(polygon);
-      jest.spyOn(objectFactory, 'getIndexedValue').mockReturnValue('Avoidance Area 1');
+      const polygon = { setCoords: jest.fn() } as any as FabricAvoidanceAreaAnnotation;
+      jest.spyOn(objectFactory, 'buildAvoidanceArea').mockReturnValue(polygon);
 
       // have to drawn minimum 3 line
       tool.onMouseUp(mouseUpEvent);
@@ -302,7 +305,7 @@ describe('AvoidanceAreaAnnotationToolHandler', () => {
 
       tool.endRun();
 
-      expect(objectFactory.buildPolygon).toHaveBeenCalled();
+      expect(objectFactory.buildAvoidanceArea).toHaveBeenCalled();
       expect(polygon.setCoords).toHaveBeenCalled();
       expect(utilities.setObjectSpecialStyle).toHaveBeenCalledWith(polygon);
       expect(canvas.add).toHaveBeenCalledWith(polygon);
@@ -315,7 +318,7 @@ describe('AvoidanceAreaAnnotationToolHandler', () => {
         actionType: ActionType.createGroup,
       });
       expect(canvas.requestRenderAll).toHaveBeenCalled();
-      const pointsOfPolygon = (objectFactory.buildPolygon as jest.Mock).mock.calls[0][1];
+      const pointsOfPolygon = (objectFactory.buildAvoidanceArea as jest.Mock).mock.calls[0][1];
       expect(pointsOfPolygon.length).toBe(3);
       expect(pointsOfPolygon).toEqual([
         { x: 3, y: 4 },
@@ -330,8 +333,8 @@ describe('AvoidanceAreaAnnotationToolHandler', () => {
       const mockLine = { id: 'line1', set: jest.fn(), setCoords: jest.fn(), x1: 1, y1: 2, x2: 3, y2: 4 };
       (objectFactory.buildLine as jest.Mock).mockReturnValue(mockLine);
 
-      const polygon = { setCoords: jest.fn() } as any as Polygon;
-      jest.spyOn(objectFactory, 'buildPolygon').mockReturnValue(polygon);
+      const polygon = { setCoords: jest.fn() } as any as FabricAvoidanceAreaAnnotation;
+      jest.spyOn(objectFactory, 'buildAvoidanceArea').mockReturnValue(polygon);
 
       // have to drawn minimum 3 line
       tool.onMouseUp(mouseUpEvent);
