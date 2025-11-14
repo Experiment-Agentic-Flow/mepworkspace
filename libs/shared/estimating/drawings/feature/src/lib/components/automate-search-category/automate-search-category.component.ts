@@ -31,7 +31,6 @@ export class AutomateSearchCategoryComponent {
   @Output() onClose = new EventEmitter<void>();
 
   showInProgressSpinner: boolean = false;
-  showScanSchedulesPopup: boolean = false;
   areCheckedCategories = false;
   private readonly automateTakeoffInternalTestingEnabled = this.featureFlagsApi.getFlagStatus(
     'LC_2DCanvas_AutomateTakeoffInternalTesting'
@@ -162,7 +161,6 @@ export class AutomateSearchCategoryComponent {
     //Stil to implement getting list of schedule keys and using on auto takeff.
     //For now just closing the popup.
     this.showInProgressSpinner = false;
-    this.showScanSchedulesPopup = false;
   }
 
   private setCheckedCategories() {
