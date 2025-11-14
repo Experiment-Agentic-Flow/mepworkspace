@@ -417,7 +417,7 @@
 .corsa-views-grid {
   // ✅ TRUE MASONRY: Multi-column layout fills all vertical gaps
   // Cards flow down columns like newspaper text, creating efficient "waterfall" layout
-  columns: 340px auto; // Create columns of min 340px width (auto-calculates column count)
+  columns: 340px 3; // Min 340px width, max 3 columns (prevents too many columns on large screens)
   column-gap: 1rem;
   margin-top: 1rem;
   
@@ -475,7 +475,7 @@
   
   .view-thumbnails {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+    grid-template-columns: repeat(3, 1fr); // Always 3 columns (max 3 items: 2 models + +X)
     gap: 0.5rem;
     margin-bottom: 0.75rem;
     
@@ -1304,7 +1304,7 @@
   
   // Tablet: 2-column masonry grid for Corsa Views
   .corsa-views-grid {
-    columns: 300px auto; // Slightly narrower columns on tablet
+    columns: 300px 2; // Min 300px width, max 2 columns on tablet
     column-gap: 1rem;
   }
   
