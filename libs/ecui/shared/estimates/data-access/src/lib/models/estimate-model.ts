@@ -1,6 +1,6 @@
 import { BrowserListItem, ItemDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { Guid } from 'guid-typescript';
-import { CostType } from '@hcworkspace/ecui/shared/cost-types/data-access';
+import { CostType } from '@hcworkspace/ecui/shared/cost-types/model';
 import { TextInputLogic } from 'libs/ecui/ui-common/src/lib/components/textinput/logic/text-input-logic';
 import { cloneDeep } from 'lodash';
 import { AssemblyDto } from '@hcworkspace/ecui/shared/cost-library/data-access';

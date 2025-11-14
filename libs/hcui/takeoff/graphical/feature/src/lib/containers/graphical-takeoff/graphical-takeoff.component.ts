@@ -299,14 +299,9 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
         this.takeoffOrchestratorApi.createTakeoffHubConnection(selectedEstimateId, userId, this.transactionId);
       });
 
-    this.stateService.linkErrorInformation$
-      .pipe(
-        takeUntil(this.unsubscribe$),
-        filter((linkErrorInformation) => linkErrorInformation != null)
-      )
-      .subscribe(() => {
-        this.onToggleSpinner(false);
-      });
+    this.takeoffOrchestratorApi.linkErrorInformation$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.onToggleSpinner(false);
+    });
 
     this.stateService.linkSuccessResult$
       .pipe(
@@ -589,15 +584,19 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
   private saveTakeoffInProgress(takeoffInProgress: TakeoffInProgress, data: AnnotationGroupPersistenceData) {
     if (takeoffInProgress.takeoffId === this.selectedLineItemId) {
       // using first group: even if the measurement is multi-page, linking is initiated from a single group
-      this.linkAnnotationGroupToSelectedLineItem(data.groupsToSave[0], takeoffInProgress.isLinkToEstimatingStep);
+      this.linkAnnotationGroupToSelectedLineItem(data.groupsToSave, takeoffInProgress.isLinkToEstimatingStep);
     } else {
-      this.coreTakeoffFacade.commitTakeoff(data.groupsToSave);
+      this.takeoffOrchestratorApi.setTakeoffAnnotationGroups(data.groupsToSave);
+      this.coreTakeoffFacade.commitTakeoff();
     }
   }
 
-  private linkAnnotationGroupToSelectedLineItem(annotationGroup: AnnotationGroup, isLinkToEstimatingStep: boolean) {
+  private linkAnnotationGroupToSelectedLineItem(annotationGroups: AnnotationGroup[], isLinkToEstimatingStep: boolean) {
     this.onToggleSpinner(true);
 
+    // the last annotations group has updated information on annotations for multi-drawing link
+    // so we calculate correctly quantities (using allCounts from multiDrawingLink)
+    const annotationGroup = annotationGroups[annotationGroups.length - 1];
     const groupQuantities = this.annotationQuantityProcessor.getGroupQuantities(annotationGroup);
 
     const drawingId = annotationGroup.multiPageId
@@ -615,7 +614,7 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
       itemDescription: this.itemDescription,
       annotationSourceName: annotationGroup.sourceName,
       drawingId: drawingId,
-      annotationGroupToSave: isLinkToEstimatingStep ? null : annotationGroup,
+      annotationGroupsToSave: isLinkToEstimatingStep ? null : annotationGroups,
     });
   }
 
