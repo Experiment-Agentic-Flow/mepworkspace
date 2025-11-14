@@ -1,4 +1,8 @@
-<div *dxTemplate="let cell of templateName">
+<div
+  *dxTemplate="let cell of templateName"
+  [attr.data-test-row]="cell.rowIndex"
+  [attr.data-test-field]="cell.column.dataField"
+>
   <mep-wbs-tag-select
     [wbsTree]="getCategoryInfo(cell)"
     [selectedNodeId]="cell.data.wbsMetadata?.[cell.column.dataField]?.nodeId"
