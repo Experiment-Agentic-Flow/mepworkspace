@@ -259,15 +259,23 @@ describe('SelectionRectangleService', () => {
     });
 
     it('should not attempt to lock the selection rectangle if it is not in the list', () => {
-       const mockRectangleList = [{ id: '456' } as FabricSelectionRectangle];
+      const mockRectangle: FabricSelectionRectangle = {
+        id: '123',
+        type: 'rect',
+        set: jest.fn(),
+        canvas: {
+          requestRenderAll: jest.fn()
+        }
+      } as unknown as FabricSelectionRectangle;  
+      
       // Arrange
-      service['selectionRectangleAnnotations'] = mockRectangleList;
+      service['selectionRectangleAnnotations'] = [mockRectangle];
 
       // Act
-      service.lockSelectionRectangle("123");
+      service.lockSelectionRectangle("456");
 
       // Assert
-       expect(mockSharedGraphicalTakeoffFacade.saveSelectionRectangle).not.toHaveBeenCalled();
+       expect(mockRectangle.set).not.toHaveBeenCalled();
     });
   });
 
