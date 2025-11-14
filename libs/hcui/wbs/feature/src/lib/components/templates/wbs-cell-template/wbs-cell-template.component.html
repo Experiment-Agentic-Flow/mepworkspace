@@ -1,7 +1,7 @@
 <div
   *dxTemplate="let cell of templateName"
   [attr.data-test-row]="cell.rowIndex"
-  [class.read-only-cell]="getCellInfo(cell)().isReadOnly"
+  [class.read-only-cell]="getCellInfo(cell)()?.isReadOnly ?? false"
   class="wbsCell"
 >
   @let cellInfo = getCellInfo(cell)();

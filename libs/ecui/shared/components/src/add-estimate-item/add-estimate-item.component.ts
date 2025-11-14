@@ -30,7 +30,8 @@ import {
 } from '@hcworkspace/ecui/utils-common';
 import { ChangeType } from '@hcworkspace/ecui/utils-common-model';
 import { AssemblyDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { CostTypeDto, CosttypeService, CostType } from '@hcworkspace/ecui/shared/cost-types/data-access';
+import { CosttypeService } from '@hcworkspace/ecui/shared/cost-types/data-access';
+import { CostTypeDto, CostType } from '@hcworkspace/ecui/shared/cost-types/model';
 import {
   BsComboBoxComponent,
   SnackbarEntryActionType,

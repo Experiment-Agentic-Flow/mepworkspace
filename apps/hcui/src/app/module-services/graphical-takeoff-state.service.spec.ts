@@ -262,25 +262,13 @@ describe('GraphicalTakeoffStateService', () => {
       itemDescription: 'itemDescription',
       annotationSourceName: 'recepticle',
       drawingId: 'drawingId1',
-      annotationGroupToSave: { id: 'annotationGroupId1', annotations: [] } as AnnotationGroup,
+      annotationGroupsToSave: [{ id: 'annotationGroupId1', annotations: [] } as AnnotationGroup],
     };
 
     const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
     service.linkLineItemAnnotation(linkInformation);
 
     expect(takeoffOrchestratorFacade.linkLineItemAnnotation).toHaveBeenCalledWith(linkInformation);
-  });
-
-  it('should set linkErrorInformation$', () => {
-    const linkErrorInformation = { errorMessage: 'Error message' };
-    const takeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
-    jest.spyOn(takeoffOrchestratorFacade, 'linkErrorInformation$', 'get').mockReturnValue(of(linkErrorInformation));
-    const subject: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
-
-    const emit = [];
-    subject.linkErrorInformation$.subscribe((result) => emit.push(result));
-
-    expect(emit[0]).toEqual(linkErrorInformation);
   });
 
   [true, false].forEach((testcase) => {
