@@ -386,25 +386,33 @@ export class ProjectDetailsComponent implements OnInit {
   }
 
   /**
-   * Get the models to display in a Corsa View card (max 3)
+   * Get the models to display in a Corsa View card
+   * - If ≤3 models: Show all models
+   * - If >3 models: Show first 2 models (leave space for +X card)
    * @param view The Corsa View
-   * @returns Array of up to 3 model names
+   * @returns Array of model names to display
    */
   getVisibleModels(view: CorsaView): string[] {
-    return view.modelNames.slice(0, 3);
+    // If more than 3 models, only show first 2 (to make room for +X card)
+    if (view.modelNames.length > 3) {
+      return view.modelNames.slice(0, 2);
+    }
+    // Otherwise show all models (1-3)
+    return view.modelNames;
   }
 
   /**
    * Get the count of additional models not displayed
    * @param view The Corsa View
-   * @returns Number of additional models (0 if 3 or fewer)
+   * @returns Number of additional models beyond the first 2
    */
   getAdditionalModelCount(view: CorsaView): number {
-    return Math.max(0, view.modelNames.length - 3);
+    // If more than 3, show count of models beyond first 2
+    return Math.max(0, view.modelNames.length - 2);
   }
 
   /**
-   * Check if a Corsa View has more than 3 models
+   * Check if a Corsa View has more than 3 models (needs +X indicator)
    * @param view The Corsa View
    * @returns True if more than 3 models
    */
