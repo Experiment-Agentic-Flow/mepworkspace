@@ -22,11 +22,11 @@ export class DetailsColumnsFactory {
     }),
 
     createColumnOptions({
-      dataField: 'frequency',
+      dataField: 'quantity',
     }),
 
     createColumnOptions({
-      dataField: 'quantity',
+      dataField: 'frequency',
     }),
 
     createColumnOptions({
@@ -34,15 +34,11 @@ export class DetailsColumnsFactory {
     }),
 
     createColumnOptions({
-      dataField: 'installationType',
-    }),
-
-    createColumnOptions({
       dataField: 'manufacturerName',
     }),
 
     createColumnOptions({
-      dataField: 'material',
+      dataField: 'installationType',
     }),
 
     createColumnOptions({
@@ -50,11 +46,11 @@ export class DetailsColumnsFactory {
     }),
 
     createColumnOptions({
-      dataField: 'finish',
+      dataField: 'material',
     }),
 
     createColumnOptions({
-      dataField: 'isQuotedItem',
+      dataField: 'finish',
     }),
   ];
 

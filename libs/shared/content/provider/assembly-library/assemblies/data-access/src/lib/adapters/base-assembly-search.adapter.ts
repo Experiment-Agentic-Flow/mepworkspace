@@ -112,6 +112,12 @@ export abstract class BaseAssemblySearchAdapter implements ContentSearchAdapter 
   }
 
   loadResultDetails(itemId: string): Observable<any> {
-    return this.assemblyLibrarySearchService.getAssemblyDetails(itemId);
+    return this.assemblyLibrarySearchService.getAssemblyDetails(itemId).pipe(
+      map((assembly) => {
+         // add unique identifier to each item to avoid issues with grids requiring unique keys
+        assembly.items = assembly.items.map(item => ({ ...item, id: Guid.create().toString() }));
+        return assembly;
+      })
+    );
   }
 }
