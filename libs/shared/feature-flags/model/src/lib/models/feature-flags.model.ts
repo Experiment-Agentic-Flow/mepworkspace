@@ -41,9 +41,17 @@ export interface IFeatureToggle {
   // Corsa (FAB UI) Feature Flags - Project Details Area
   Corsa_ProjectDetails_CorsaViews: boolean;      // Corsa Views tab with model groupings and work packages
   Corsa_ProjectDetails_ModelsTab: boolean;       // Models tab with file management and grid/list views
+  Corsa_ProjectDetails_FilesTab: boolean;        // Files tab with Trimble Connect and ProjectSight file browsing
   Corsa_ProjectDetails_ViewToggle: boolean;      // Grid/List view toggle for model files
   Corsa_ProjectDetails_AdvancedFiltering: boolean; // Advanced filter toolbar (type, status, archived)
   Corsa_ProjectDetails_Sidebar: boolean;         // Project details information sidebar
+  
+  // Corsa (FAB UI) Feature Flags - Development/Test Components
+  Corsa_Dev_TestPage1: boolean;                  // Mike test page 1: Page layout standards
+  Corsa_Dev_TestPage2: boolean;                  // Mike test page 2: NgRx facade with data access
+  Corsa_Dev_TestPage3: boolean;                  // Mike test page 3: Work package status chart (DevExtreme pie chart)
+  Corsa_Dev_TestPage4: boolean;                  // Mike test page 4: Work packages data grid (DevExtreme grid)
+  Corsa_Dev_TestPage5: boolean;                  // Mike test page 5: Dashboard with charts and progress indicators
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -96,9 +104,17 @@ export class FeatureToggleData implements IFeatureToggle {
   // Corsa (FAB UI) Feature Flags - Project Details Area
   Corsa_ProjectDetails_CorsaViews: boolean;      // Corsa Views tab with model groupings and work packages
   Corsa_ProjectDetails_ModelsTab: boolean;       // Models tab with file management and grid/list views
+  Corsa_ProjectDetails_FilesTab: boolean;        // Files tab with Trimble Connect and ProjectSight file browsing
   Corsa_ProjectDetails_ViewToggle: boolean;      // Grid/List view toggle for model files
   Corsa_ProjectDetails_AdvancedFiltering: boolean; // Advanced filter toolbar (type, status, archived)
   Corsa_ProjectDetails_Sidebar: boolean;         // Project details information sidebar
+  
+  // Corsa (FAB UI) Feature Flags - Development/Test Components
+  Corsa_Dev_TestPage1: boolean;                  // Mike test page 1: Page layout standards
+  Corsa_Dev_TestPage2: boolean;                  // Mike test page 2: NgRx facade with data access
+  Corsa_Dev_TestPage3: boolean;                  // Mike test page 3: Work package status chart (DevExtreme pie chart)
+  Corsa_Dev_TestPage4: boolean;                  // Mike test page 4: Work packages data grid (DevExtreme grid)
+  Corsa_Dev_TestPage5: boolean;                  // Mike test page 5: Dashboard with charts and progress indicators
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -141,16 +157,24 @@ export const initialFeatureData: FeatureToggleData = {
   C2F_Repair: false,
   
   // Corsa (FAB UI) Feature Flags - Projects Area (all enabled by default for UI prototyping)
-  Corsa_Projects_StatsCards: false,           // Stats cards visible during development
-  Corsa_Projects_FiltersToolbar: false,       // Filters visible during development
-  Corsa_Projects_ViewToggle: false,           // View toggle visible during development
-  Corsa_Projects_AdvancedModal: false,        // Advanced modal visible during development
-  Corsa_Projects_EnhancedCards: false,        // Enhanced cards visible during development
+  Corsa_Projects_StatsCards: true,           // Stats cards visible during development
+  Corsa_Projects_FiltersToolbar: true,       // Filters visible during development
+  Corsa_Projects_ViewToggle: true,           // View toggle visible during development
+  Corsa_Projects_AdvancedModal: true,        // Advanced modal visible during development
+  Corsa_Projects_EnhancedCards: true,        // Enhanced cards visible during development
   
   // Corsa (FAB UI) Feature Flags - Project Details Area (all enabled by default for UI prototyping)
-  Corsa_ProjectDetails_CorsaViews: false,         // Corsa Views tab visible during development
-  Corsa_ProjectDetails_ModelsTab: false,          // Models tab visible during development
-  Corsa_ProjectDetails_ViewToggle: false,         // View toggle visible during development
-  Corsa_ProjectDetails_AdvancedFiltering: false,  // Advanced filtering visible during development
-  Corsa_ProjectDetails_Sidebar: false             // Sidebar visible during development
+  Corsa_ProjectDetails_CorsaViews: true,         // Corsa Views tab visible during development
+  Corsa_ProjectDetails_ModelsTab: true,          // Models tab visible during development
+  Corsa_ProjectDetails_FilesTab: true,           // Files tab visible during development
+  Corsa_ProjectDetails_ViewToggle: true,         // View toggle visible during development
+  Corsa_ProjectDetails_AdvancedFiltering: true,  // Advanced filtering visible during development
+  Corsa_ProjectDetails_Sidebar: true,            // Sidebar visible during development
+  
+  // Corsa (FAB UI) Feature Flags - Development/Test Components (enabled by default for testing)
+  Corsa_Dev_TestPage1: true,                     // Test page 1 visible during development
+  Corsa_Dev_TestPage2: true,                     // Test page 2 visible during development
+  Corsa_Dev_TestPage3: true,                     // Test page 3 visible during development
+  Corsa_Dev_TestPage4: true,                     // Test page 4 visible during development
+  Corsa_Dev_TestPage5: true                      // Test page 5 visible during development
 };

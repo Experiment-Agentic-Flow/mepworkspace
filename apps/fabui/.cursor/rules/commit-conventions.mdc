@@ -70,7 +70,7 @@ Implement enhanced projects page with 5 granular feature flags
 for incremental engineering implementation.
 
 Feature Flags (all default to true for development):
-- FAB_6_STATS_CARDS: Project metrics dashboard (active projects, spools, completion)
+- FAB_6_STATS_CARDS: Project metrics dashboard (active projects, assemblies, completion)
 - FAB_6_FILTERS_TOOLBAR: Filter toolbar with status/priority/sort/search
 - FAB_6_VIEW_TOGGLE: Grid/list view mode toggle
 - FAB_6_ADVANCED_MODAL: Advanced project creation modal with tabs
@@ -94,7 +94,7 @@ This enables:
 feat(fabui): implement functional stats cards (FAB-6)
 
 - Connect stats to real project data from NgRx store
-- Add calculated signals for active projects, total spools, avg completion
+- Add calculated signals for active projects, total assemblies, avg completion
 - Add loading states and error handling
 - Add unit tests for calculations
 - Remove FAB_6_STATS_CARDS feature flag (complete)
@@ -103,7 +103,7 @@ This feature is now production-ready and always enabled.
 
 Tests:
 - Stats correctly count active projects  
-- Spool totals aggregate from all projects
+- Assembly totals aggregate from all projects
 - Average completion rounds to nearest percent
 - Loading state shows while fetching projects
 ```

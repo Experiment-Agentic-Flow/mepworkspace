@@ -5,12 +5,12 @@
 @import 'modal-form-alignment';
 
 // SCSS Variables for form inputs and filters
-$filter-select-min-width: 180px;
-$input-height: 40px;
+$filter-select-min-width: 11.25rem; // 180px
+$input-height: 2.5rem; // 40px
 $input-padding-vertical: 0.5rem;
 $input-border-radius: 0.375rem;
 $input-font-size: 0.875rem;
-$icon-size-medium: 20px;
+$icon-size-medium: 1.25rem; // 20px
 $select-arrow-padding: 2.5rem;
 $select-icon-padding: 2.5rem;
 $transition-speed: 0.2s;
@@ -111,7 +111,7 @@ $transition-easing: ease;
   margin-top: 4rem; // Increased spacing from previous section
   padding-top: 2rem; // Additional internal padding
   margin-bottom: 2rem;
-  border-top: 1px solid #e5e7eb; // Subtle separator line
+  border-top: 1px solid var(--modus-gray-2, #e5e7eb); // Subtle separator line
 }
 
 // Modal body content
@@ -137,7 +137,7 @@ $transition-easing: ease;
 .stat-card-wrapper {
   background: white;
   border: 1px solid var(--modus-gray-3, #cbcdd6);
-  border-radius: 8px;
+  border-radius: 0.5rem; // 8px
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
   padding: 0.75rem;
   transition: box-shadow 0.2s ease;
@@ -159,19 +159,26 @@ $transition-easing: ease;
   justify-content: center;
   width: 2.5rem;
   height: 2.5rem;
-  border-radius: 6px;
+  border-radius: 0.375rem; // 6px
   flex-shrink: 0;
 
-  &.active {
-    background-color: #e3f2fd;
+  i {
+    font-size: 1.5rem;
   }
 
-  &.spools {
-    background-color: #fff3e0;
+  &.active {
+    background-color: var(--modus-blue-light, #e3f2fd);
+    color: var(--modus-blue, #1976d2);
+  }
+
+  &.assemblies {
+    background-color: var(--modus-orange-light, #fff3e0);
+    color: var(--modus-orange, #f57c00);
   }
 
   &.completion {
-    background-color: #e8f5e9;
+    background-color: var(--modus-green-light, #e8f5e9);
+    color: var(--modus-green, #388e3c);
   }
 }
 
@@ -207,8 +214,8 @@ $transition-easing: ease;
 
 // Filter Toolbar
 .filter-toolbar {
-  background: white;
-  border: 1px solid #e5e7eb;
+  background: var(--modus-white, white);
+  border: 1px solid var(--modus-gray-3, #e5e7eb);
   border-radius: 0.5rem;
   margin-bottom: 1rem; // Reduced from 1.5rem for fixed header
   box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
@@ -233,10 +240,10 @@ $transition-easing: ease;
     modus-wc-button {
       ::ng-deep {
         button {
-          height: 40px !important;
-          min-height: 40px !important;
-          width: 40px !important;
-          min-width: 40px !important;
+          height: 2.5rem !important; // 40px
+          min-height: 2.5rem !important;
+          width: 2.5rem !important;
+          min-width: 2.5rem !important;
           padding: 0 !important;
           display: flex;
           align-items: center;
@@ -255,18 +262,18 @@ $transition-easing: ease;
     border-radius: 0.375rem; // ✅ Fixed: Modus standard border radius
     cursor: pointer;
     transition: background-color 0.2s;
-    height: 40px; // Match button height
+    height: 2.5rem; // 40px - Match button height
     margin: 0; // Remove default margin
 
     &:hover {
-      background: #f3f4f6;
+      background: var(--modus-gray-1, #f3f4f6);
     }
 
     input[type="checkbox"] {
       width: 1rem;
       height: 1rem;
       cursor: pointer;
-      border: 2px solid #d1d5db;
+      border: 2px solid var(--modus-gray-3, #d1d5db);
       border-radius: 0.25rem; // Keep 0.25rem for checkboxes (per Modus spec)
       transition: all 0.2s;
       flex-shrink: 0;
@@ -285,7 +292,7 @@ $transition-easing: ease;
 
     .checkbox-label {
       font-size: 0.875rem;
-      color: #374151;
+      color: var(--modus-gray-8, #374151);
       font-weight: 500;
       user-select: none;
       line-height: 1; // Prevent extra line height
@@ -356,8 +363,8 @@ $transition-easing: ease;
       left: 0;
       min-width: 200px;
       max-width: 280px;
-      background: white;
-      border: 1px solid #d1d5db;
+      background: var(--modus-white, white);
+      border: 1px solid var(--modus-gray-3, #d1d5db);
       border-radius: 0.375rem;
       box-shadow:
         0 4px 6px -1px rgba(0, 0, 0, 0.1),
@@ -369,22 +376,22 @@ $transition-easing: ease;
       .dropdown-item {
         padding: 0.5rem 1rem;
         font-size: 0.875rem;
-        color: #374151;
+        color: var(--modus-gray-8, #374151);
         cursor: pointer;
         transition: background-color 0.15s ease;
         white-space: nowrap;
 
         &:hover {
-          background-color: #f3f4f6;
-          color: #111827;
+          background-color: var(--modus-gray-1, #f3f4f6);
+          color: var(--modus-gray-9, #111827);
         }
 
         &:active {
-          background-color: #e5e7eb;
+          background-color: var(--modus-gray-2, #e5e7eb);
         }
 
         &.selected {
-          background-color: #eff6ff;
+          background-color: var(--modus-blue-pale, #eff6ff);
           color: var(--modus-primary, #0063a3);
           font-weight: 600;
         }
@@ -466,7 +473,7 @@ $transition-easing: ease;
   .count-text {
     margin-left: auto;
     font-weight: 500;
-    color: #6b7280;
+    color: var(--modus-gray-7, #6b7280);
     font-size: 0.875rem;
     white-space: nowrap;
   }
@@ -572,9 +579,9 @@ $transition-easing: ease;
 }
 
 .project-card {
-  background: white;
+  background: var(--modus-white, white);
   border: 1px solid var(--modus-gray-3, #cbcdd6);
-  border-radius: 8px;
+  border-radius: 0.5rem; // 8px
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
   transition: transform 0.2s ease, box-shadow 0.2s ease;
   overflow: hidden;
@@ -589,7 +596,7 @@ $transition-easing: ease;
 
 .project-thumbnail {
   width: 100%;
-  height: 80px;
+  height: 5rem; // 80px
   display: flex;
   align-items: flex-start;
   justify-content: flex-end;
@@ -611,7 +618,7 @@ $transition-easing: ease;
 .project-id {
   background: rgba(255, 255, 255, 0.95);
   padding: 0.375rem 0.75rem;
-  border-radius: 4px;
+  border-radius: 0.25rem; // 4px
   font-weight: 600;
   font-size: 0.875rem;
   color: var(--modus-primary, #0e416c);
@@ -680,7 +687,7 @@ $transition-easing: ease;
   gap: 0.5rem;
   padding: 0.625rem;
   background-color: var(--modus-gray-1, #f1f1f6);
-  border-radius: 4px;
+  border-radius: 0.25rem; // 4px
 }
 
 .detail-row {
@@ -887,7 +894,7 @@ $transition-easing: ease;
 .modal-subtitle {
   margin: 0.25rem 0 0 0;
   font-size: 0.875rem;
-  color: #6b7280;
+  color: var(--modus-gray-7, #6b7280);
   font-weight: 400;
 }
 
@@ -1155,7 +1162,7 @@ $transition-easing: ease;
 .modal-tabs {
   display: flex;
   border-bottom: 2px solid var(--modus-gray-2, #e0e1e9);
-  background: white;
+  background: var(--modus-white, white);
   padding: 0 1.5rem;
   margin-top: 0; // Remove top spacing
   gap: 0;
@@ -1331,7 +1338,7 @@ $transition-easing: ease;
   border-radius: 0.375rem;
   margin-bottom: 1rem;
   overflow: hidden;
-  background: white;
+  background: var(--modus-white, white);
   transition: box-shadow 0.2s ease;
 
   &:hover {
@@ -1349,18 +1356,18 @@ $transition-easing: ease;
   justify-content: space-between;
   align-items: center;
   padding: 1rem 1.25rem;
-  background: #f9fafb;
+  background: var(--modus-gray-0, #f9fafb);
   border: none;
   cursor: pointer;
   transition: all 0.2s ease;
   
   &:hover {
-    background: #f3f4f6;
+    background: var(--modus-gray-1, #f3f4f6);
   }
 
   &.open {
-    background: #eff6ff;
-    border-bottom: 1px solid #e5e7eb;
+    background: var(--modus-blue-pale, #eff6ff);
+    border-bottom: 1px solid var(--modus-gray-2, #e5e7eb);
     
     .accordion-icon {
       color: var(--modus-primary, #0e416c);
@@ -1371,14 +1378,14 @@ $transition-easing: ease;
 .accordion-title {
   font-size: 1rem;
   font-weight: 600;
-  color: #111827;
+  color: var(--modus-gray-9, #111827);
   text-align: left;
 }
 
 .accordion-icon {
   font-size: 1.25rem;
   font-weight: 600;
-  color: #6b7280;
+  color: var(--modus-gray-7, #6b7280);
   transition: transform 0.2s ease, color 0.2s ease;
   min-width: 20px;
   text-align: center;
@@ -1387,7 +1394,7 @@ $transition-easing: ease;
 .accordion-content {
   padding: 1.5rem;
   animation: slideDown 0.3s ease;
-  background: white;
+  background: var(--modus-white, white);
 }
 
 // Advanced content scroll

@@ -1,10 +1,12 @@
-import { Component, OnInit, signal, computed, inject, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { Component, OnInit, signal, computed, inject, CUSTOM_ELEMENTS_SCHEMA, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { trigger, state, style, transition, animate } from '@angular/animations';
 import {
   ModusWcButton,
   ModusWcBadge,
+  ModusWcCheckbox,
 } from '@trimble-oss/moduswebcomponents-angular';
 import {
   DataAccessFacade,
@@ -13,7 +15,39 @@ import {
 } from '@hcworkspace/fabui/learning/data-access';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
-// Mock file interface
+// File and folder interfaces
+interface FileItem {
+  id: string;
+  name: string;
+  type: 'ifc' | 'trb' | 'rvt' | 'dwg' | 'pdf' | 'nwd' | 'nwc' | 'skp' | 'fbx' | 'obj' | 'dae' | 'stl' | '3ds' | 'dxf' | 'dgn';
+  size: number;
+  uploadDate: string;
+  uploadedBy: string;
+  version?: string;
+  status: 'active' | 'archived';
+  selected?: boolean;
+  parentFolderId?: string;
+}
+
+interface FolderItem {
+  id: string;
+  name: string;
+  parentFolderId?: string;
+  itemCount: number;
+  uploadDate: string;
+  uploadedBy: string;
+}
+
+interface FileSource {
+  name: 'trimble-connect' | 'project-sight';
+  displayName: string;
+  buttonText: string;
+  files: FileItem[];
+  folders: FolderItem[];
+  expanded: boolean;
+}
+
+// Legacy interface for backward compatibility (Models tab)
 interface ProjectFile {
   id: string;
   name: string;
@@ -53,10 +87,19 @@ interface FilterOption {
     CommonModule,
     ModusWcButton,
     ModusWcBadge,
+    ModusWcCheckbox,
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './project-details.component.html',
   styleUrls: ['./project-details.component.scss'],
+  animations: [
+    trigger('drillDown', [
+      transition('* => *', [
+        style({ transform: 'translateX(30px)', opacity: 0 }),
+        animate('300ms ease-out', style({ transform: 'translateX(0)', opacity: 1 }))
+      ])
+    ])
+  ]
 })
 export class ProjectDetailsComponent implements OnInit {
   // ===== Feature Flags - Corsa Project Details =====
@@ -68,6 +111,7 @@ export class ProjectDetailsComponent implements OnInit {
    */
   showCorsaViews = this.featureFlagsApi.getFlagStatus('Corsa_ProjectDetails_CorsaViews');
   showModelsTab = this.featureFlagsApi.getFlagStatus('Corsa_ProjectDetails_ModelsTab');
+  showFilesTab = this.featureFlagsApi.getFlagStatus('Corsa_ProjectDetails_FilesTab');
   showViewToggle = this.featureFlagsApi.getFlagStatus('Corsa_ProjectDetails_ViewToggle');
   showAdvancedFiltering = this.featureFlagsApi.getFlagStatus('Corsa_ProjectDetails_AdvancedFiltering');
   showSidebar = this.featureFlagsApi.getFlagStatus('Corsa_ProjectDetails_Sidebar');
@@ -77,15 +121,28 @@ export class ProjectDetailsComponent implements OnInit {
   project = signal<Project | null>(null);
   loading = signal(false);
   error = signal<string | null>(null);
-  activeTab = signal<'corsa-views' | 'models' | 'activity' | 'settings'>('corsa-views');
+  activeTab = signal<'corsa-views' | 'models' | 'files' | 'activity' | 'settings'>('corsa-views');
 
-  // View & Filter State
+  // View & Filter State (Models Tab)
   viewMode = signal<'grid' | 'list'>('grid');
   selectedTypeFilter = signal<string>('all');
   selectedStatusFilter = signal<string>('all');
   showArchived = signal(false);
   showTypeDropdown = signal(false);
   showStatusDropdown = signal(false);
+
+  // Files Tab State
+  fileSources = signal<FileSource[]>([]);
+  selectedFileTypes = signal<string[]>([]); // Multi-select support
+  showFileTypeDropdown = signal(false);
+  
+  // Separate navigation state for each source
+  trimbleConnectBreadcrumbs = signal<{ id: string; name: string }[]>([]);
+  trimbleConnectFolderId = signal<string | null>(null);
+  trimbleConnectAnimationTrigger = signal<number>(0);
+  projectSightBreadcrumbs = signal<{ id: string; name: string }[]>([]);
+  projectSightFolderId = signal<string | null>(null);
+  projectSightAnimationTrigger = signal<number>(0);
 
   // Mock files data
   allFiles = signal<ProjectFile[]>([
@@ -155,7 +212,7 @@ export class ProjectDetailsComponent implements OnInit {
     },
   ]);
 
-  // Filter options
+  // Filter options (Models Tab)
   typeOptions: FilterOption[] = [
     { label: 'All Types', value: 'all' },
     { label: 'IFC Models', value: 'ifc' },
@@ -163,6 +220,21 @@ export class ProjectDetailsComponent implements OnInit {
     { label: 'Revit Files', value: 'rvt' },
     { label: 'AutoCAD', value: 'dwg' },
     { label: 'PDF Documents', value: 'pdf' },
+  ];
+
+  // File type options (Files Tab - Multi-select)
+  fileTypeOptions: FilterOption[] = [
+    { label: 'IFC Models', value: 'ifc' },
+    { label: 'TRB Models', value: 'trb' },
+    { label: 'Revit Files', value: 'rvt' },
+    { label: 'AutoCAD', value: 'dwg' },
+    { label: 'PDF Documents', value: 'pdf' },
+    { label: 'Navisworks', value: 'nwd' },
+    { label: 'SketchUp', value: 'skp' },
+    { label: 'FBX', value: 'fbx' },
+    { label: 'OBJ', value: 'obj' },
+    { label: 'STL', value: 'stl' },
+    { label: 'DXF', value: 'dxf' },
   ];
 
   statusOptions: FilterOption[] = [
@@ -273,6 +345,9 @@ export class ProjectDetailsComponent implements OnInit {
       this.projectSlug.set(slug);
     }
 
+    // Initialize mock file sources data
+    this.initializeFileSources();
+
     // Subscribe to loading state
     this.dataAccessFacade.loading$
       .pipe(takeUntilDestroyed())
@@ -321,8 +396,73 @@ export class ProjectDetailsComponent implements OnInit {
     this.router.navigate(['/projects']);
   }
 
-  onTabChange(tab: 'corsa-views' | 'models' | 'activity' | 'settings'): void {
+  onTabChange(tab: 'corsa-views' | 'models' | 'files' | 'activity' | 'settings'): void {
     this.activeTab.set(tab);
+  }
+
+  // Initialize mock file sources
+  private initializeFileSources(): void {
+    const mockSources: FileSource[] = [
+      {
+        name: 'trimble-connect',
+        displayName: 'Trimble Connect',
+        buttonText: 'Upload files to Connect',
+        expanded: true,
+        folders: [
+          { id: 'tc-folder-1', name: 'Architectural', parentFolderId: undefined, itemCount: 12, uploadDate: '2025-11-01T10:00:00Z', uploadedBy: 'John Smith' },
+          { id: 'tc-folder-2', name: 'Structural', parentFolderId: undefined, itemCount: 8, uploadDate: '2025-11-02T11:30:00Z', uploadedBy: 'Sarah Johnson' },
+          { id: 'tc-folder-3', name: 'MEP', parentFolderId: undefined, itemCount: 15, uploadDate: '2025-11-03T09:15:00Z', uploadedBy: 'Mike Wilson' },
+          { id: 'tc-folder-1-1', name: 'Floor Plans', parentFolderId: 'tc-folder-1', itemCount: 5, uploadDate: '2025-11-04T14:20:00Z', uploadedBy: 'John Smith' },
+          { id: 'tc-folder-1-2', name: 'Elevations', parentFolderId: 'tc-folder-1', itemCount: 7, uploadDate: '2025-11-05T08:45:00Z', uploadedBy: 'Emily Davis' },
+        ],
+        files: [
+          // Original Files tab mock data
+          { id: 'tc-file-1', name: 'Building A - Ground Floor.ifc', type: 'ifc', size: 45800000, uploadDate: '2025-11-10T14:30:00Z', uploadedBy: 'John Smith', version: 'v2.4', status: 'active', selected: false, parentFolderId: 'tc-folder-1' },
+          { id: 'tc-file-2', name: 'HVAC System Layout.trb', type: 'trb', size: 32400000, uploadDate: '2025-11-08T09:15:00Z', uploadedBy: 'Sarah Johnson', version: 'v1.2', status: 'active', selected: false, parentFolderId: 'tc-folder-3' },
+          { id: 'tc-file-3', name: 'Structural Model.rvt', type: 'rvt', size: 87600000, uploadDate: '2025-11-01T11:20:00Z', uploadedBy: 'Emily Davis', version: 'v3.1', status: 'active', selected: false, parentFolderId: 'tc-folder-2' },
+          { id: 'tc-file-4', name: 'Floor Plan - Level 1.dwg', type: 'dwg', size: 12300000, uploadDate: '2025-11-05T16:45:00Z', uploadedBy: 'Mike Wilson', status: 'active', selected: false, parentFolderId: 'tc-folder-1-1' },
+          { id: 'tc-file-5', name: 'Site Plan.pdf', type: 'pdf', size: 2100000, uploadDate: '2025-10-25T13:30:00Z', uploadedBy: 'Sarah Johnson', status: 'active', selected: false, parentFolderId: undefined },
+          { id: 'tc-file-6', name: 'Coordination Model.nwd', type: 'nwd', size: 125000000, uploadDate: '2025-11-12T10:00:00Z', uploadedBy: 'John Smith', version: 'v1.5', status: 'active', selected: false, parentFolderId: 'tc-folder-3' },
+          { id: 'tc-file-7', name: 'Building Elevation - North.pdf', type: 'pdf', size: 3200000, uploadDate: '2025-11-06T15:20:00Z', uploadedBy: 'Emily Davis', status: 'active', selected: false, parentFolderId: 'tc-folder-1-2' },
+          { id: 'tc-file-8', name: 'Electrical Layout.dwg', type: 'dwg', size: 8900000, uploadDate: '2025-11-09T11:10:00Z', uploadedBy: 'Mike Wilson', status: 'active', selected: false, parentFolderId: 'tc-folder-3' },
+          
+          // Files from Models tab (Trimble Connect source)
+          { id: 'file-001', name: 'Building A - Ground Floor.ifc', type: 'ifc', size: 45800000, uploadDate: '2025-11-10T14:30:00Z', uploadedBy: 'John Smith', version: 'v2.4', status: 'active', selected: false, parentFolderId: undefined },
+          { id: 'file-002', name: 'HVAC System Layout.trb', type: 'trb', size: 32400000, uploadDate: '2025-11-08T09:15:00Z', uploadedBy: 'Sarah Johnson', version: 'v1.2', status: 'active', selected: false, parentFolderId: undefined },
+          { id: 'file-005', name: 'MEP Coordination.ifc', type: 'ifc', size: 54200000, uploadDate: '2025-10-28T08:00:00Z', uploadedBy: 'John Smith', version: 'v2.0', status: 'active', selected: false, parentFolderId: undefined },
+        ],
+      },
+      {
+        name: 'project-sight',
+        displayName: 'ProjectSight',
+        buttonText: 'Upload files to ProjectSight',
+        expanded: true,
+        folders: [
+          { id: 'ps-folder-1', name: 'Submittals', parentFolderId: undefined, itemCount: 18, uploadDate: '2025-10-28T09:00:00Z', uploadedBy: 'Sarah Johnson' },
+          { id: 'ps-folder-2', name: 'RFIs', parentFolderId: undefined, itemCount: 24, uploadDate: '2025-10-29T10:30:00Z', uploadedBy: 'John Smith' },
+          { id: 'ps-folder-3', name: 'Shop Drawings', parentFolderId: undefined, itemCount: 32, uploadDate: '2025-10-30T08:15:00Z', uploadedBy: 'Mike Wilson' },
+          { id: 'ps-folder-1-1', name: 'Mechanical', parentFolderId: 'ps-folder-1', itemCount: 8, uploadDate: '2025-11-01T13:45:00Z', uploadedBy: 'Emily Davis' },
+          { id: 'ps-folder-1-2', name: 'Electrical', parentFolderId: 'ps-folder-1', itemCount: 10, uploadDate: '2025-11-02T09:30:00Z', uploadedBy: 'Sarah Johnson' },
+        ],
+        files: [
+          // Original Files tab mock data
+          { id: 'ps-file-1', name: 'RFI-001 - Foundation Details.pdf', type: 'pdf', size: 4200000, uploadDate: '2025-11-11T09:20:00Z', uploadedBy: 'John Smith', status: 'active', selected: false, parentFolderId: 'ps-folder-2' },
+          { id: 'ps-file-2', name: 'Submittal - HVAC Units.pdf', type: 'pdf', size: 8500000, uploadDate: '2025-11-07T14:15:00Z', uploadedBy: 'Sarah Johnson', status: 'active', selected: false, parentFolderId: 'ps-folder-1-1' },
+          { id: 'ps-file-3', name: 'Shop Drawing - Structural Steel.dwg', type: 'dwg', size: 15600000, uploadDate: '2025-11-04T11:00:00Z', uploadedBy: 'Mike Wilson', status: 'active', selected: false, parentFolderId: 'ps-folder-3' },
+          { id: 'ps-file-4', name: 'Electrical Panel Schedule.pdf', type: 'pdf', size: 1800000, uploadDate: '2025-11-03T16:30:00Z', uploadedBy: 'Emily Davis', status: 'active', selected: false, parentFolderId: 'ps-folder-1-2' },
+          { id: 'ps-file-5', name: 'Plumbing Isometric.dwg', type: 'dwg', size: 9200000, uploadDate: '2025-11-02T10:45:00Z', uploadedBy: 'Sarah Johnson', status: 'active', selected: false, parentFolderId: 'ps-folder-3' },
+          { id: 'ps-file-6', name: 'Project Specifications.pdf', type: 'pdf', size: 12400000, uploadDate: '2025-10-31T08:00:00Z', uploadedBy: 'John Smith', status: 'active', selected: false, parentFolderId: undefined },
+          { id: 'ps-file-7', name: 'RFI-002 - Window Details.pdf', type: 'pdf', size: 3700000, uploadDate: '2025-11-10T13:50:00Z', uploadedBy: 'Mike Wilson', status: 'active', selected: false, parentFolderId: 'ps-folder-2' },
+          
+          // Files from Models tab (Autodesk/Local source -> ProjectSight)
+          { id: 'file-003', name: 'Electrical Plans.dwg', type: 'dwg', size: 12300000, uploadDate: '2025-11-05T16:45:00Z', uploadedBy: 'Mike Wilson', status: 'active', selected: false, parentFolderId: undefined },
+          { id: 'file-004', name: 'Structural Model.rvt', type: 'rvt', size: 87600000, uploadDate: '2025-11-01T11:20:00Z', uploadedBy: 'Emily Davis', version: 'v3.1', status: 'active', selected: false, parentFolderId: undefined },
+          { id: 'file-006', name: 'Site Plan.pdf', type: 'pdf', size: 2100000, uploadDate: '2025-10-25T13:30:00Z', uploadedBy: 'Sarah Johnson', status: 'archived', selected: false, parentFolderId: undefined },
+        ],
+      },
+    ];
+    
+    this.fileSources.set(mockSources);
   }
 
   // Settings Management  
@@ -428,9 +568,81 @@ export class ProjectDetailsComponent implements OnInit {
     );
     this.allFiles.set(updatedFiles);
   }
+  
+  // Toggle file selection in Files tab
+  onFilesTabFileClick(file: FileItem, sourceName: 'trimble-connect' | 'project-sight'): void {
+    const sources = this.fileSources();
+    const updatedSources = sources.map(source => {
+      if (source.name === sourceName) {
+        return {
+          ...source,
+          files: source.files.map(f => 
+            f.id === file.id ? { ...f, selected: !f.selected } : f
+          )
+        };
+      }
+      return source;
+    });
+    this.fileSources.set(updatedSources);
+  }
+  
+  // Load selected 3D models into 3D viewer
+  onLoadSelectedModelsIn3D(): void {
+    const model3DTypes = ['ifc', 'rvt', 'trb', 'nwd', 'nwc', 'skp', 'fbx', 'obj', 'dae', 'stl', '3ds'];
+    const selectedModels: FileItem[] = [];
+    this.fileSources().forEach(source => {
+      selectedModels.push(...source.files.filter(f => f.selected && model3DTypes.includes(f.type)));
+    });
+    console.log('Opening selected 3D models:', selectedModels);
+    // TODO: Open 3D viewer with selected models
+  }
+  
+  // Open selected documents in reader
+  onOpenSelectedDocumentsInReader(): void {
+    const model3DTypes = ['ifc', 'rvt', 'trb', 'nwd', 'nwc', 'skp', 'fbx', 'obj', 'dae', 'stl', '3ds'];
+    const selectedDocs: FileItem[] = [];
+    this.fileSources().forEach(source => {
+      selectedDocs.push(...source.files.filter(f => f.selected && !model3DTypes.includes(f.type)));
+    });
+    console.log('Opening selected documents in reader:', selectedDocs);
+    // TODO: Open document reader with selected files
+  }
+  
+  // Clear all selections in Files tab
+  onClearFileSelections(): void {
+    const sources = this.fileSources();
+    const updatedSources = sources.map(source => ({
+      ...source,
+      files: source.files.map(f => ({ ...f, selected: false }))
+    }));
+    this.fileSources.set(updatedSources);
+  }
 
   selectedFilesCount = computed(() => {
     return this.allFiles().filter(f => f.selected).length;
+  });
+  
+  // Selected files count for Files tab (across all sources)
+  selectedFilesInFilesTab = computed(() => {
+    return this.fileSources().reduce((count, source) => {
+      return count + source.files.filter(f => f.selected).length;
+    }, 0);
+  });
+  
+  // Count selected 3D models (IFC, RVT, TRB, NWD, NWC, SKP, FBX, OBJ, DAE, STL, 3DS)
+  selected3DModels = computed(() => {
+    const model3DTypes = ['ifc', 'rvt', 'trb', 'nwd', 'nwc', 'skp', 'fbx', 'obj', 'dae', 'stl', '3ds'];
+    return this.fileSources().reduce((count, source) => {
+      return count + source.files.filter(f => f.selected && model3DTypes.includes(f.type)).length;
+    }, 0);
+  });
+  
+  // Count selected documents (PDFs, DWGs, etc - non-3D files)
+  selectedDocuments = computed(() => {
+    const model3DTypes = ['ifc', 'rvt', 'trb', 'nwd', 'nwc', 'skp', 'fbx', 'obj', 'dae', 'stl', '3ds'];
+    return this.fileSources().reduce((count, source) => {
+      return count + source.files.filter(f => f.selected && !model3DTypes.includes(f.type)).length;
+    }, 0);
   });
 
   onLoadSelectedModels(): void {
@@ -479,4 +691,235 @@ export class ProjectDetailsComponent implements OnInit {
     };
     return badges[source] || { label: source, color: 'secondary' };
   }
+
+  // ===== Files Tab Methods =====
+
+  // Toggle accordion expansion
+  toggleAccordion(sourceName: 'trimble-connect' | 'project-sight'): void {
+    const sources = this.fileSources();
+    const updated = sources.map(source => 
+      source.name === sourceName 
+        ? { ...source, expanded: !source.expanded }
+        : source
+    );
+    this.fileSources.set(updated);
+  }
+
+  // Get filtered files and folders for a source
+  getFilteredItems(source: FileSource): { files: FileItem[]; folders: FolderItem[] } {
+    const selectedTypes = this.selectedFileTypes();
+    
+    // Get the current folder ID for this specific source
+    const currentFolderId = source.name === 'trimble-connect' 
+      ? this.trimbleConnectFolderId() 
+      : this.projectSightFolderId();
+    
+    // Filter folders by current parent (or show root folders)
+    let folders = currentFolderId !== null
+      ? source.folders.filter(folder => folder.parentFolderId === currentFolderId)
+      : source.folders.filter(folder => folder.parentFolderId === undefined);
+    
+    // Filter files by current parent (or show root files)
+    let files = currentFolderId !== null
+      ? source.files.filter(file => file.parentFolderId === currentFolderId)
+      : source.files.filter(file => file.parentFolderId === undefined);
+    
+    // Apply file type filter if any types are selected
+    if (selectedTypes.length > 0) {
+      files = files.filter(file => selectedTypes.includes(file.type));
+    }
+    
+    return { files, folders };
+  }
+
+  // Navigate into a folder
+  onFolderClick(folder: FolderItem, sourceName: 'trimble-connect' | 'project-sight'): void {
+    console.log('onFolderClick:', { folderName: folder.name, sourceName });
+    if (sourceName === 'trimble-connect') {
+      this.trimbleConnectFolderId.set(folder.id);
+      const breadcrumbs = this.trimbleConnectBreadcrumbs();
+      breadcrumbs.push({ id: folder.id, name: folder.name });
+      this.trimbleConnectBreadcrumbs.set([...breadcrumbs]);
+      this.trimbleConnectAnimationTrigger.update(v => v + 1); // Trigger animation
+      console.log('Trimble Connect breadcrumbs after update:', this.trimbleConnectBreadcrumbs());
+    } else {
+      this.projectSightFolderId.set(folder.id);
+      const breadcrumbs = this.projectSightBreadcrumbs();
+      breadcrumbs.push({ id: folder.id, name: folder.name });
+      this.projectSightBreadcrumbs.set([...breadcrumbs]);
+      this.projectSightAnimationTrigger.update(v => v + 1); // Trigger animation
+      console.log('ProjectSight breadcrumbs after update:', this.projectSightBreadcrumbs());
+    }
+  }
+
+  // Navigate via breadcrumb
+  onBreadcrumbClick(index: number, sourceName: 'trimble-connect' | 'project-sight'): void {
+    if (sourceName === 'trimble-connect') {
+      if (index === -1) {
+        // Clicked root - go back to root
+        this.trimbleConnectFolderId.set(null);
+        this.trimbleConnectBreadcrumbs.set([]);
+      } else {
+        // Clicked a breadcrumb - navigate to that level
+        const breadcrumbs = this.trimbleConnectBreadcrumbs();
+        const targetBreadcrumb = breadcrumbs[index];
+        this.trimbleConnectFolderId.set(targetBreadcrumb.id);
+        this.trimbleConnectBreadcrumbs.set(breadcrumbs.slice(0, index + 1));
+      }
+      this.trimbleConnectAnimationTrigger.update(v => v + 1); // Trigger animation
+    } else {
+      if (index === -1) {
+        // Clicked root - go back to root
+        this.projectSightFolderId.set(null);
+        this.projectSightBreadcrumbs.set([]);
+      } else {
+        // Clicked a breadcrumb - navigate to that level
+        const breadcrumbs = this.projectSightBreadcrumbs();
+        const targetBreadcrumb = breadcrumbs[index];
+        this.projectSightFolderId.set(targetBreadcrumb.id);
+        this.projectSightBreadcrumbs.set(breadcrumbs.slice(0, index + 1));
+      }
+      this.projectSightAnimationTrigger.update(v => v + 1); // Trigger animation
+    }
+  }
+  
+  // Check if we're browsing inside this source
+  isInSource(sourceName: 'trimble-connect' | 'project-sight'): boolean {
+    const result = sourceName === 'trimble-connect' 
+      ? this.trimbleConnectBreadcrumbs().length > 0
+      : this.projectSightBreadcrumbs().length > 0;
+    console.log('isInSource check:', { sourceName, result, 
+      tcBreadcrumbs: this.trimbleConnectBreadcrumbs().length,
+      psBreadcrumbs: this.projectSightBreadcrumbs().length 
+    });
+    return result;
+  }
+  
+  // Get breadcrumbs for a specific source
+  getBreadcrumbs(sourceName: 'trimble-connect' | 'project-sight'): { id: string; name: string }[] {
+    return sourceName === 'trimble-connect' 
+      ? this.trimbleConnectBreadcrumbs()
+      : this.projectSightBreadcrumbs();
+  }
+  
+  // Get drill-down animation state - returns a number that changes each navigation
+  getDrillDownState(sourceName: 'trimble-connect' | 'project-sight'): number {
+    return sourceName === 'trimble-connect' 
+      ? this.trimbleConnectAnimationTrigger() 
+      : this.projectSightAnimationTrigger();
+  }
+
+  // Toggle file type selection (multi-select)
+  toggleFileType(type: string): void {
+    const selected = this.selectedFileTypes();
+    if (selected.includes(type)) {
+      this.selectedFileTypes.set(selected.filter(t => t !== type));
+    } else {
+      this.selectedFileTypes.set([...selected, type]);
+    }
+  }
+
+  // Check if file type is selected
+  isFileTypeSelected(type: string): boolean {
+    return this.selectedFileTypes().includes(type);
+  }
+
+  // Clear all file type filters
+  clearFileTypeFilters(): void {
+    this.selectedFileTypes.set([]);
+  }
+
+  // Get file type filter label
+  getFileTypeFilterLabel(): string {
+    const count = this.selectedFileTypes().length;
+    if (count === 0) return 'All Types';
+    if (count === 1) {
+      const type = this.selectedFileTypes()[0];
+      const option = this.fileTypeOptions.find(o => o.value === type);
+      return option?.label || type.toUpperCase();
+    }
+    return `${count} Types Selected`;
+  }
+
+  // Toggle file type dropdown
+  toggleFileTypeDropdown(): void {
+    this.showFileTypeDropdown.update(v => !v);
+  }
+  
+  // Close dropdowns when clicking outside
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: MouseEvent): void {
+    const target = event.target as HTMLElement;
+    
+    // Check if click is outside file type dropdown
+    if (this.showFileTypeDropdown()) {
+      const clickedInsideFileTypeDropdown = target.closest('.custom-dropdown');
+      if (!clickedInsideFileTypeDropdown) {
+        this.showFileTypeDropdown.set(false);
+      }
+    }
+    
+    // Check if click is outside type dropdown (Models tab)
+    if (this.showTypeDropdown()) {
+      const clickedInsideTypeDropdown = target.closest('.custom-dropdown');
+      if (!clickedInsideTypeDropdown) {
+        this.showTypeDropdown.set(false);
+      }
+    }
+    
+    // Check if click is outside status dropdown (Models tab)
+    if (this.showStatusDropdown()) {
+      const clickedInsideStatusDropdown = target.closest('.custom-dropdown');
+      if (!clickedInsideStatusDropdown) {
+        this.showStatusDropdown.set(false);
+      }
+    }
+  }
+
+  // Import files for a specific source
+  onImportFromSource(sourceName: 'trimble-connect' | 'project-sight'): void {
+    console.log(`Import files from ${sourceName}`);
+    // TODO: Open import dialog for specific source
+  }
+
+  // Get file icon based on type
+  getFileIcon(type: string): string {
+    // 3D Model types get special icons
+    const modelIcons: Record<string, string> = {
+      'ifc': 'cube',
+      'trb': 'cube',
+      'rvt': 'apartment',
+      'nwd': 'view_in_ar',
+      'nwc': 'view_in_ar',
+      'skp': 'view_in_ar',
+      'fbx': 'view_in_ar',
+      'obj': 'view_in_ar',
+      'dae': 'view_in_ar',
+      'stl': 'view_in_ar',
+      '3ds': 'view_in_ar',
+    };
+    
+    // Return model icon if it's a 3D model, otherwise use generic 'file' icon for all documents
+    return modelIcons[type] || 'file';
+  }
+
+  // Computed: Total file count across all sources
+  totalFilesCount = computed(() => {
+    return this.fileSources().reduce((sum, source) => sum + source.files.length, 0);
+  });
+
+  // Computed: Filtered file count
+  filteredFilesCount = computed(() => {
+    const sources = this.fileSources();
+    const selectedTypes = this.selectedFileTypes();
+    
+    if (selectedTypes.length === 0) {
+      return this.totalFilesCount();
+    }
+    
+    return sources.reduce((sum, source) => {
+      const filtered = source.files.filter(file => selectedTypes.includes(file.type));
+      return sum + filtered.length;
+    }, 0);
+  });
 }

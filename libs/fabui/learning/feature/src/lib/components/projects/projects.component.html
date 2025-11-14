@@ -40,9 +40,7 @@
         <div class="stat-card-wrapper">
           <div class="stat-card">
             <div class="stat-icon active">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="#1976d2">
-                <path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3zm6 9.09c0 4-2.55 7.7-6 8.83-3.45-1.13-6-4.82-6-8.83V6.31l6-2.12 6 2.12v4.78z"/>
-              </svg>
+              <i class="modus-icons">check_circle</i>
             </div>
             <div class="stat-content">
               <div class="stat-value">{{ activeProjectsCount }}</div>
@@ -53,14 +51,12 @@
 
         <div class="stat-card-wrapper">
           <div class="stat-card">
-            <div class="stat-icon spools">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="#f57c00">
-                <path d="M22 21H2v-2h1V6c0-1.11.89-2 2-2h4c1.11 0 2 .89 2 2v13h2V4c0-1.11.89-2 2-2h4c1.11 0 2 .89 2 2v15h1v2zM5 19h4V6H5v13zm10 0h4V4h-4v15z"/>
-              </svg>
+            <div class="stat-icon assemblies">
+              <i class="modus-icons">view_list</i>
             </div>
             <div class="stat-content">
               <div class="stat-value">{{ projects().length * 12 }}</div>
-              <div class="stat-label">{{ 'projects.totalSpools' | transloco }}</div>
+              <div class="stat-label">{{ 'projects.totalAssemblies' | transloco }}</div>
             </div>
           </div>
         </div>
@@ -68,9 +64,7 @@
         <div class="stat-card-wrapper">
           <div class="stat-card">
             <div class="stat-icon completion">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="#388e3c">
-                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
-              </svg>
+              <i class="modus-icons">check_circle</i>
             </div>
             <div class="stat-content">
               <div class="stat-value">{{ averageCompletion }}%</div>

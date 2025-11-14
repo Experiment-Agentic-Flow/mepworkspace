@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
-import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, inject } from '@angular/core';
 import { DxPieChartModule } from 'devextreme-angular';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 class WorkPackageData {
   status?: string;
@@ -16,6 +17,14 @@ class WorkPackageData {
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class MikeTestComp3Component {
+  // Feature Flag
+  private featureFlagsApi = inject(FeatureFlagsApi);
+  
+  /**
+   * Corsa_Dev_TestPage3: Feature flag for test page 3 visibility
+   */
+  showTestPage = this.featureFlagsApi.getFlagStatus('Corsa_Dev_TestPage3');
+  
   totalQty = 39;
   wpStatData: WorkPackageData[] = [
     {

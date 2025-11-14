@@ -194,6 +194,31 @@
     gap: 0.75rem;
     padding: 0.75rem 1rem;
     flex-wrap: wrap;
+    
+    // Selection actions in toolbar (appears on the right)
+    .selection-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      
+      .selection-count {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.9375rem;
+        font-weight: 600;
+        color: var(--modus-primary, #0063a3);
+        
+        i {
+          font-size: 1.25rem;
+          color: var(--modus-success, #1e8a44);
+        }
+      }
+      
+      modus-wc-button {
+        white-space: nowrap;
+      }
+    }
   }
   
   .view-toggle-group {
@@ -428,19 +453,14 @@
 }
 
 .corsa-views-grid {
-  // ✅ TRUE MASONRY: Multi-column layout fills all vertical gaps
-  // Cards flow down columns like newspaper text, creating efficient "waterfall" layout
-  columns: 340px 3; // Min 340px width, max 3 columns (prevents too many columns on large screens)
-  column-gap: 1rem;
+  // Safari-friendly grid layout (replaces CSS columns for better compatibility)
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 1rem;
   margin-top: 1rem;
 }
 
 .corsa-view-card {
-  // Masonry column behavior
-  break-inside: avoid; // Prevent cards from splitting across columns
-  margin-bottom: 1rem; // Space between cards (replaces grid gap)
-  width: 100%; // Card fills the column width
-  
   // Card styling
   background: white;
   border: 2px solid var(--modus-gray-2, #e5e7eb);
@@ -453,10 +473,16 @@
   position: relative;
   box-sizing: border-box; // Include padding/border in width calculation
   
+  // Safari-specific fixes
+  -webkit-backface-visibility: hidden; // Prevents rendering glitches
+  -webkit-transform: translateZ(0); // Forces GPU acceleration
+  transform: translateZ(0);
+  will-change: transform; // Optimizes animations
+  
   &:hover {
     border-color: #0063a3;
     box-shadow: 0 2px 8px rgba(0, 99, 163, 0.1);
-    transform: translateY(-2px);
+    transform: translateY(-2px) translateZ(0); // Maintains GPU acceleration
   }
   
   .view-badges {
@@ -552,6 +578,73 @@
       color: #90939e;
     }
   }
+}
+
+// ============================================================
+// Skeleton Loading Animation
+// ============================================================
+@keyframes skeleton-loading {
+  0% {
+    background-position: -200px 0;
+  }
+  100% {
+    background-position: calc(200px + 100%) 0;
+  }
+}
+
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--modus-gray-1, #f1f1f6) 0%,
+    var(--modus-gray-2, #e5e7eb) 20%,
+    var(--modus-gray-1, #f1f1f6) 40%,
+    var(--modus-gray-1, #f1f1f6) 100%
+  );
+  background-size: 200px 100%;
+  animation: skeleton-loading 1.5s ease-in-out infinite;
+  border-radius: 0.25rem;
+}
+
+.skeleton-card {
+  pointer-events: none; // Disable interactions on skeleton cards
+  cursor: default;
+  
+  &:hover {
+    transform: none; // Disable hover effects on skeleton
+    box-shadow: none;
+    border-color: var(--modus-gray-2, #e5e7eb);
+  }
+}
+
+.skeleton-badge {
+  width: 4.5rem; // ~72px
+  height: 1.25rem; // ~20px
+  border-radius: 0.75rem;
+}
+
+.skeleton-title {
+  width: 70%;
+  height: 1.25rem; // ~20px
+  border-radius: 0.25rem;
+}
+
+.skeleton-thumbnail {
+  width: 100%;
+  height: 5rem; // 80px - matches thumbnail height
+  border-radius: 0.375rem;
+}
+
+.skeleton-label {
+  width: 100%;
+  height: 0.75rem; // ~12px
+  margin-top: 0.25rem;
+  border-radius: 0.25rem;
+}
+
+.skeleton-date {
+  width: 9rem; // ~144px
+  height: 0.75rem; // ~12px
+  border-radius: 0.25rem;
 }
 
 // ============================================================
@@ -683,8 +776,14 @@
   position: relative;
   border: 2px solid transparent;
   
+  // Safari-specific fixes
+  -webkit-backface-visibility: hidden; // Prevents rendering glitches
+  -webkit-transform: translateZ(0); // Forces GPU acceleration
+  transform: translateZ(0);
+  will-change: transform; // Optimizes animations
+  
   &:hover {
-    transform: translateY(-4px);
+    transform: translateY(-4px) translateZ(0); // Maintains GPU acceleration
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
   }
   
@@ -1188,10 +1287,10 @@
     grid-template-columns: 1fr;
   }
   
-  // Corsa Views on mobile - single column
+  // Corsa Views on mobile - single column grid
   .corsa-views-grid {
-    columns: 1; // Single column on mobile (no masonry needed)
-    column-gap: 0;
+    grid-template-columns: 1fr; // Single column on mobile
+    gap: 1rem;
   }
   
   .corsa-view-card {
@@ -1304,20 +1403,10 @@
 }
 
 // ============================================================
-// Tablet Responsive
+// Desktop Responsive - Hide Sidebar at 1420px
 // ============================================================
-@media (max-width: 1024px) {
-  .models-grid {
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  }
-  
-  // Tablet: 2-column masonry grid for Corsa Views
-  .corsa-views-grid {
-    columns: 300px 2; // Min 300px width, max 2 columns on tablet
-    column-gap: 1rem;
-  }
-  
-  // Hide sidebar on tablet
+@media (max-width: 1420px) {
+  // Hide sidebar at 1420px and below
   .sidebar {
     display: none;
   }
@@ -1325,6 +1414,788 @@
   // Content takes full width without sidebar
   .content-wrapper {
     max-width: 100%;
+  }
+}
+
+// ============================================================
+// Tablet Responsive
+// ============================================================
+@media (max-width: 1024px) {
+  .models-grid {
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  }
+  
+  // Tablet: 2-column grid for Corsa Views
+  .corsa-views-grid {
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1rem;
+  }
+}
+
+// ============================================================
+// Files Tab Styles
+// ============================================================
+.files-section {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.file-source-accordion {
+  background: white;
+  border: 1px solid var(--modus-gray-2, #e0e1e9);
+  border-radius: 0.5rem;
+  overflow: hidden;
+  
+  .accordion-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 1.5rem;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+    background-color: var(--modus-gray-0, #f9fafb);
+    border-bottom: 1px solid var(--modus-gray-2, #e0e1e9);
+    
+    &:hover {
+      background-color: var(--modus-gray-1, #f1f1f6);
+    }
+    
+    .accordion-header-left {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex: 1;
+      
+      .accordion-icon {
+        font-size: 1.5rem;
+        color: var(--modus-gray-6, #90939e);
+        transition: transform 0.3s ease;
+      }
+      
+      .source-icon {
+        font-size: 1.5rem;
+        color: var(--modus-primary, #0063a3);
+      }
+      
+      .accordion-title {
+        font-size: 1.125rem;
+        font-weight: 600;
+        color: var(--modus-gray-9, #252a2e);
+        margin: 0;
+      }
+      
+      .item-count {
+        font-size: 0.875rem;
+        color: var(--modus-gray-6, #90939e);
+      }
+    }
+    
+    .accordion-header-right {
+      modus-wc-button {
+        // Prevent button click from triggering accordion toggle
+        pointer-events: auto;
+      }
+    }
+  }
+  
+  .accordion-content {
+    background: white;
+  }
+}
+
+// View Controls inside accordion
+.source-view-controls {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 1.5rem 0.5rem;
+  border-bottom: 1px solid var(--modus-gray-2, #e0e1e9);
+  
+  .view-toggle-group {
+    display: flex;
+    gap: 0.5rem;
+    
+    modus-wc-button {
+      min-width: 2.5rem;
+    }
+  }
+  
+  .breadcrumb-nav {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.25rem 0.5rem;
+    background-color: var(--modus-gray-1, #f1f1f6);
+    border-radius: 0.25rem;
+    
+      .breadcrumb-item {
+        background: none;
+        border: none;
+        padding: 0.25rem 0.5rem;
+        font-size: 0.875rem;
+        line-height: 1.25rem; // 20px - matches icon height
+        min-height: 1.75rem; // 28px - consistent height for all items
+        color: var(--modus-primary, #0063a3);
+        cursor: pointer;
+        border-radius: 0.25rem;
+        transition: background-color 0.2s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.25rem;
+        
+        &:hover {
+          background-color: var(--modus-gray-2, #e0e1e9);
+        }
+        
+        &.active {
+          background-color: var(--modus-gray-2, #e0e1e9);
+          color: var(--modus-gray-9, #252a2e);
+          font-weight: 600;
+          cursor: default;
+        }
+        
+        i {
+          font-size: 1rem; // 16px icon
+          line-height: 1; // Prevents icon from adding extra height
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+      }
+    
+    .breadcrumb-separator {
+      font-size: 1rem;
+      color: var(--modus-gray-6, #90939e);
+    }
+  }
+}
+
+// Files Grid (matching Models tab styling)
+// Folders and Files Sections
+.folders-section {
+  .folders-grid {
+    padding: 1.5rem 1.5rem 0.75rem;
+  }
+}
+
+.files-section-content {
+  .files-grid {
+    padding: 0.75rem 1.5rem 1.5rem;
+  }
+}
+
+.files-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 1.5rem;
+  padding: 1.5rem;
+  
+  // List View - Compact
+  &.list-view {
+    grid-template-columns: 1fr;
+    gap: 0.5rem; // Reduced from 1rem
+    
+    .file-card.model-card {
+      flex-direction: row;
+      height: auto;
+      min-height: 60px; // Compact height
+      
+      .model-thumbnail {
+        width: 60px; // Reduced from 80px
+        height: 60px; // Reduced from 80px
+        flex-shrink: 0;
+        
+        .thumbnail-overlay i {
+          font-size: 1.75rem; // Smaller icon
+        }
+      }
+      
+      .model-content {
+        flex: 1;
+        padding: 0.5rem 0.75rem; // Reduced from 1rem
+        gap: 0.25rem; // Tighter vertical spacing
+        
+        .model-title {
+          font-size: 0.875rem; // Smaller title
+          margin: 0;
+          line-height: 1.3;
+        }
+        
+        .model-description {
+          font-size: 0.75rem; // Smaller description
+          line-height: 1.3;
+          margin: 0;
+          -webkit-line-clamp: 1; // Single line
+        }
+        
+        .model-meta {
+          gap: 0.5rem;
+          margin-top: 0.125rem;
+          
+          .meta-item {
+            font-size: 0.6875rem; // Even smaller meta text
+            
+            i {
+              font-size: 0.875rem; // Smaller icons
+            }
+          }
+        }
+      }
+      
+      .list-badges {
+        display: flex;
+        align-items: center;
+        padding-right: 0.75rem; // Reduced from 1rem
+        gap: 0.375rem; // Tighter badge spacing
+      }
+      
+      .card-badges {
+        display: none;
+      }
+    }
+    
+    // Folders - More compact
+    .folder-card {
+      min-height: 50px; // More compact
+      padding: 0.625rem 1rem; // Reduced vertical padding
+      
+      .folder-icon i {
+        font-size: 1.5rem; // Smaller folder icon
+      }
+      
+      .folder-info {
+        gap: 0.125rem; // Tighter spacing
+        
+        .folder-name {
+          font-size: 0.875rem; // Smaller font
+          line-height: 1.3;
+        }
+        
+        .folder-count {
+          font-size: 0.6875rem; // Smaller count text
+        }
+      }
+      
+      .folder-nav-arrow i {
+        font-size: 1.25rem; // Smaller arrow
+      }
+    }
+  }
+}
+
+.file-card {
+  background: white;
+  border: 1px solid var(--modus-gray-2, #e0e1e9);
+  border-radius: 0.5rem;
+  overflow: hidden;
+  transition: all 0.2s ease;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  
+  &:hover {
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    transform: translateY(-2px);
+  }
+  
+  &.selected {
+    border-color: var(--modus-primary, #0063a3);
+    box-shadow: 0 0 0 2px var(--modus-primary-light, #217cbb);
+  }
+  
+  &.folder-card {
+    flex-direction: row;
+    height: auto;
+    min-height: 70px;
+    padding: 1rem 1.25rem;
+    border-color: var(--modus-gray-3, #cbcdd6);
+    background-color: var(--modus-gray-0, #f9fafb);
+    gap: 1rem;
+    align-items: center;
+    transition: all 0.2s ease;
+
+    &:hover {
+      border-color: var(--modus-primary, #0063a3);
+      background-color: var(--modus-primary-lightest, #e6f2f7);
+      transform: translateX(4px); // Slide right on hover to indicate drill-down
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      
+      .folder-nav-arrow i {
+        transform: translateX(4px);
+        color: var(--modus-primary, #0063a3);
+      }
+    }
+    
+    .file-thumbnail {
+      display: none; // Remove thumbnail for folders
+    }
+    
+    .file-content {
+      display: none; // Hide default file content structure
+    }
+    
+    .folder-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      
+      i {
+        font-size: 1.75rem; // Reduced from 2.5rem (40px) to 1.75rem (28px)
+        color: var(--modus-secondary, #6a6e79);
+      }
+    }
+    
+    .folder-info {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      min-width: 0; // Allow text truncation
+      
+      .folder-name {
+        font-size: 1rem;
+        font-weight: 600;
+        color: var(--modus-gray-9, #252a2e);
+        margin: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      
+      .folder-details {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.875rem;
+        color: var(--modus-gray-6, #90939e);
+        
+        .folder-count {
+          font-weight: 500;
+        }
+        
+        .folder-separator {
+          color: var(--modus-gray-4, #cbcdd6);
+        }
+        
+        .folder-date {
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
+      }
+    }
+    
+    .folder-nav-arrow {
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+
+      i {
+        font-size: 1.5rem;
+        color: var(--modus-gray-5, #a7aab1);
+        transition: all 0.2s ease;
+      }
+    }
+  }
+  
+  // Model cards use gradient thumbnails like Models tab
+  &.model-card {
+    .model-thumbnail {
+      position: relative;
+      width: 100%;
+      height: 180px;
+      background: var(--modus-gray-1, #e0e1e9); // Gray background for documents
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      
+      .thumbnail-overlay {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        
+        i {
+          font-size: 4rem;
+          color: var(--modus-gray-5, #90939f); // Gray icon color
+          opacity: 0.6;
+        }
+      }
+      
+      .card-badges {
+        position: absolute;
+        top: 0.5rem;
+        left: 0.5rem;
+        display: flex;
+        gap: 0.25rem;
+        flex-wrap: wrap;
+        max-width: calc(100% - 3rem);
+      }
+      
+      .selection-indicator {
+        position: absolute;
+        top: 0.5rem;
+        right: 0.5rem;
+        
+        i {
+          font-size: 1.5rem;
+          color: var(--modus-success, #1e8a44);
+          filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
+        }
+      }
+    }
+    
+    .model-content {
+      padding: 1rem;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      
+      .model-title {
+        font-size: 0.9375rem;
+        font-weight: 600;
+        color: var(--modus-gray-9, #252a2e);
+        margin: 0 0 0.25rem 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      
+      .model-description {
+        font-size: 0.8125rem;
+        color: var(--modus-gray-6, #90939e);
+        margin: 0 0 0.75rem 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      
+      .model-meta {
+        display: flex;
+        flex-direction: column;
+        gap: 0.375rem;
+        
+        .meta-item {
+          display: flex;
+          align-items: center;
+          gap: 0.5rem;
+          font-size: 0.8125rem;
+          color: var(--modus-gray-6, #90939e);
+          
+          i {
+            font-size: 1rem;
+            color: var(--modus-gray-5, #a7aab1);
+          }
+          
+          span {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+          }
+        }
+      }
+    }
+  }
+  
+  .list-badges {
+    display: none; // Hidden in grid view
+  }
+  
+  .folder-nav-arrow {
+    position: absolute;
+    top: 50%;
+    right: 1rem;
+    transform: translateY(-50%);
+    
+    i {
+      font-size: 2rem;
+      color: var(--modus-primary, #0063a3);
+    }
+  }
+}
+
+.empty-state-small {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem 1rem;
+  text-align: center;
+  
+  i {
+    font-size: 3rem;
+    color: var(--modus-gray-4, #cbcdd6);
+    margin-bottom: 1rem;
+  }
+  
+  p {
+    font-size: 0.9375rem;
+    color: var(--modus-gray-6, #90939e);
+    margin: 0;
+  }
+}
+
+// Breadcrumb Navigation styles are now in .source-view-controls
+
+// File Type Multi-Select Dropdown
+.file-type-dropdown {
+  min-width: 220px;
+  max-height: 400px;
+  overflow-y: auto;
+  
+  .dropdown-checkbox-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.625rem 1rem;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+    
+    &:hover {
+      background-color: var(--modus-gray-1, #f1f1f6);
+    }
+    
+    input[type="checkbox"] {
+      cursor: pointer;
+      width: 1rem;
+      height: 1rem;
+      accent-color: var(--modus-primary, #0063a3);
+    }
+    
+    .checkbox-label {
+      flex: 1;
+      font-size: 0.875rem;
+      color: var(--modus-gray-9, #252a2e);
+      cursor: pointer;
+      user-select: none;
+    }
+  }
+  
+  .dropdown-divider {
+    height: 1px;
+    background-color: var(--modus-gray-2, #e0e1e9);
+    margin: 0.5rem 0;
+  }
+  
+  .dropdown-action {
+    width: 100%;
+    padding: 0.625rem 1rem;
+    background: none;
+    border: none;
+    text-align: left;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--modus-primary, #0063a3);
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+    
+    &:hover {
+      background-color: var(--modus-gray-1, #f1f1f6);
+    }
+  }
+}
+
+// Mobile Responsive - Files Tab
+@media (max-width: 768px) {
+  .files-section {
+    gap: 1rem;
+  }
+  
+  .filter-toolbar-main {
+    flex-direction: column;
+    align-items: stretch;
+    
+    .selection-actions {
+      width: 100%;
+      justify-content: center;
+      flex-wrap: wrap;
+      padding-top: 0.5rem;
+      border-top: 1px solid var(--modus-gray-2, #e0e1e9);
+      
+      .selection-count {
+        font-size: 0.875rem;
+        width: 100%;
+        justify-content: center;
+        margin-bottom: 0.5rem;
+      }
+      
+      modus-wc-button {
+        flex: 1;
+        min-width: 120px;
+      }
+    }
+  }
+  
+  .file-source-accordion {
+    .accordion-header {
+      padding: 0.75rem 1rem;
+      flex-direction: column;
+      gap: 0.75rem;
+      align-items: flex-start;
+      
+      .accordion-header-left {
+        gap: 0.5rem;
+        
+        .accordion-icon {
+          font-size: 1.25rem;
+        }
+        
+        .source-icon {
+          font-size: 1.25rem;
+        }
+        
+        .accordion-title {
+          font-size: 1rem;
+        }
+        
+        .item-count {
+          font-size: 0.75rem;
+        }
+      }
+      
+      .accordion-header-right {
+        width: 100%;
+        
+        modus-wc-button {
+          width: 100%;
+        }
+      }
+    }
+  }
+  
+  .source-view-controls {
+    padding: 0.75rem 1rem 0.5rem;
+  }
+  
+  .files-grid {
+    grid-template-columns: 1fr; // Single column on mobile
+    gap: 1rem;
+    padding: 1rem;
+    
+    &.list-view {
+      .file-card {
+        .file-thumbnail {
+          width: 60px;
+          height: 60px;
+        }
+        
+        .file-content {
+          padding: 0.75rem;
+        }
+      }
+    }
+  }
+  
+  .file-card.model-card {
+    .model-thumbnail {
+      height: 140px;
+      
+      .thumbnail-overlay i {
+        font-size: 3rem;
+      }
+      
+      .card-badges {
+        top: 0.375rem;
+        left: 0.375rem;
+      }
+      
+      .selection-indicator {
+        top: 0.375rem;
+        right: 0.375rem;
+        
+        i {
+          font-size: 1.25rem;
+        }
+      }
+    }
+    
+    .model-content {
+      padding: 0.75rem;
+      
+      .model-title {
+        font-size: 0.875rem;
+      }
+      
+      .model-description {
+        font-size: 0.75rem;
+      }
+      
+      .model-meta {
+        gap: 0.25rem;
+        
+        .meta-item {
+          font-size: 0.75rem;
+          
+          i {
+            font-size: 0.875rem;
+          }
+        }
+      }
+    }
+  }
+  
+  // Folder cards on mobile
+  .folder-card {
+    min-height: 60px;
+    padding: 0.75rem 1rem;
+    gap: 0.75rem;
+    
+    .folder-icon {
+      i {
+        font-size: 1.5rem; // Reduced from 2rem (32px) to 1.5rem (24px)
+      }
+    }
+    
+    .folder-info {
+      gap: 0.188rem;
+      
+      .folder-name {
+        font-size: 0.875rem;
+      }
+      
+      .folder-details {
+        font-size: 0.75rem;
+        gap: 0.375rem;
+      }
+    }
+    
+    .folder-nav-arrow {
+      i {
+        font-size: 1.25rem;
+      }
+    }
+  }
+  
+  // Breadcrumbs on mobile (inside source-view-controls)
+  .source-view-controls {
+    flex-wrap: wrap;
+    
+    .breadcrumb-nav {
+      flex-wrap: wrap;
+      
+      .breadcrumb-item {
+        font-size: 0.75rem;
+        padding: 0.188rem 0.375rem;
+        
+        i {
+          font-size: 0.875rem;
+        }
+      }
+      
+      .breadcrumb-separator {
+        font-size: 0.875rem;
+      }
+    }
+  }
+}
+
+// Tablet Responsive - Files Tab
+@media (max-width: 1024px) {
+  .files-grid {
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
   }
 }
 
