@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { Observable } from 'rxjs';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
@@ -18,7 +18,7 @@ import { UiconfigDirective } from 'electricaldomain-common-directives';
     templateUrl: './distributionboard-circuitlist.component.html',
     styleUrls: ['./distributionboard-circuitlist.component.scss']
 })
-export class DistributionboardCircuitlistComponent implements OnInit, OnDestroy {
+export class DistributionboardCircuitlistComponent implements OnInit {
   SpecificPhase = SpecificPhase;
 
   projectId: string;
@@ -34,10 +34,6 @@ export class DistributionboardCircuitlistComponent implements OnInit, OnDestroy 
 
     this.projectId = route.parent?.snapshot.paramMap.get('projectId') ?? '';
     this.dbId = route.parent?.snapshot.paramMap.get('dbId') ?? '';
-  }
-
-  ngOnDestroy(): void {
-    this.navigationService.getBulkCombinationOptionsHasBeenCalled = false;
   }
 
   ngOnInit(): void {
