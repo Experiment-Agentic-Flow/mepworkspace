@@ -58,6 +58,7 @@ describe('ProjectsComponent', () => {
 
       await TestBed.configureTestingModule({
         imports: [
+          MockComponent(ComboTitleComponent),
           RouterTestingModule,
           HttpClientTestingModule,
           FormsModule,
@@ -74,7 +75,6 @@ describe('ProjectsComponent', () => {
           FormatDatePipe,
           ProjectsComponent,
           NonDeletedPipe,
-          MockComponent(ComboTitleComponent),
           MockComponent(PrimaryButtonComponent),
           MockComponent(MoreMenuComponent),
           MockComponent(IconButtonComponent),
