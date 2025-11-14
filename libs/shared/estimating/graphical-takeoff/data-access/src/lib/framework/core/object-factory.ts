@@ -10,6 +10,7 @@ import {
 import { LinePatternProvider } from '@hcworkspace/shared/estimating/annotations/util';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import {
+  FabricAvoidanceAreaAnnotation,
   FabricLinkedViewAnnotation,
   FabricNoteAnnotation,
   FabricPolygonWorkspaceAnnotation,
@@ -237,7 +238,7 @@ export class ObjectFactory {
     return polygon;
   }
 
-  buildPolygonWorkspace(options, points: [{ x: number; y: number }]) {
+  buildPolygonWorkspace(options, points: [{ x: number; y: number }]): FabricPolygonWorkspaceAnnotation {
     const properties = this.buildPolygonProperties(options);
     properties.label = this.getIndexedValue(
       this.translocoService.translate('sharedGraphicalTakeoffFeature.canvas.polygonWorkspaceLabel'),
@@ -247,6 +248,18 @@ export class ObjectFactory {
 
     const polygonWorkspace = new fabric.PolygonWorkspace(points, properties);
     return polygonWorkspace as FabricPolygonWorkspaceAnnotation;
+  }
+
+  buildAvoidanceArea(options, points: { x: number; y: number }[]): FabricAvoidanceAreaAnnotation {
+    const properties = this.buildPolygonProperties(options);
+    properties.customDescription = this.getIndexedValue(
+      this.translocoService.translate('sharedGraphicalTakeoffFeature.takeoff.avoidanceArea'),
+      'customDescription',
+      AnnotationGroupType.avoidanceArea
+    );
+
+    const avoidanceArea = new fabric.AvoidanceArea(points, properties);
+    return avoidanceArea as FabricAvoidanceAreaAnnotation;
   }
 
   buildNoteAnnotation(options: any, top: number, left: number, width: number, height: number) {

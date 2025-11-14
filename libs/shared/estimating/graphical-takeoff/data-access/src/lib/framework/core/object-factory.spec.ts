@@ -29,7 +29,7 @@ describe('objectFactory', () => {
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let utilities: Utilities;
 
-  beforeEach(function () {
+  beforeEach(() => {
     annotationLayersApi = MockService(AnnotationLayersApi, {
       get activeLayerId() {
         return signal('test-layer-id');
@@ -377,6 +377,50 @@ describe('objectFactory', () => {
       const result = objectFactory.buildCircle({}, 11, 12) as FabricLengthTakeoffCircleAnnotation;
 
       expect(result.elevation).toBe(0);
+    });
+  });
+
+  describe('buildAvoidanceArea()', () => {
+    beforeEach(() => {
+      fabric.AvoidanceArea = function (points: { x: number; y: number }[], properties) {
+        return Object.assign({}, properties, {
+          type: AnnotationType.avoidanceArea,
+          groupType: AnnotationGroupType.avoidanceArea,
+          points,
+        });
+      } as any;
+    });
+
+    it('should set custom customDescription for avoidance area', () => {
+      const options = {};
+      const points = [
+        { x: 1, y: 2 },
+        { x: 3, y: 4 },
+        { x: 5, y: 6 },
+      ];
+
+      jest.spyOn(objectFactory, 'getIndexedValue').mockReturnValue('Avoidance Area 1');
+
+      const result = objectFactory.buildAvoidanceArea(options, points);
+
+      expect(result.groupType).toEqual(AnnotationGroupType.avoidanceArea);
+      expect(result.type).toEqual(AnnotationType.avoidanceArea);
+      expect(result.customDescription).toEqual('Avoidance Area 1');
+    });
+
+    it('should set points for avoidance area', () => {
+      const options = {};
+      const points = [
+        { x: 1, y: 2 },
+        { x: 3, y: 4 },
+        { x: 5, y: 6 },
+      ];
+
+      const result = objectFactory.buildAvoidanceArea(options, points);
+
+      expect(result.groupType).toEqual(AnnotationGroupType.avoidanceArea);
+      expect(result.type).toEqual(AnnotationType.avoidanceArea);
+      expect(result.points).toEqual(points);
     });
   });
 });

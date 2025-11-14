@@ -128,11 +128,6 @@ export class AvoidanceAreaAnnotationToolHandler extends CanvasToolHandler {
     const polygon = this.drawPolygon(polygonPoints) as FabricAvoidanceAreaAnnotation;
     polygon.type = AnnotationType.avoidanceArea;
     polygon.groupType = AnnotationGroupType.avoidanceArea;
-    polygon.customDescription = this.objectFactory.getIndexedValue(
-      this.translocoService.translate('sharedGraphicalTakeoffFeature.takeoff.avoidanceArea'),
-      'customDescription',
-      AnnotationGroupType.avoidanceArea
-    );
 
     // initially the polygon is build with coords of center as top and left
     this.canvas.add(polygon);
@@ -220,7 +215,7 @@ export class AvoidanceAreaAnnotationToolHandler extends CanvasToolHandler {
   }
 
   private drawPolygon(points: { x: number; y: number }[]) {
-    const polygon = this.objectFactory.buildPolygon(this.options, points);
+    const polygon = this.objectFactory.buildAvoidanceArea(this.options, points);
     polygon.strokeDashArray = [0, 0];
 
     return polygon;

@@ -483,7 +483,7 @@ export class FabricAnnotationConverter {
       },
     };
     const polygonPoints = annotation.points.map((p) => new fabric.Point(p.x, p.y));
-    const result = new fabric.Polygon(polygonPoints, props.fabricProperties) as FabricAvoidanceAreaAnnotation;
+    const result = new fabric.AvoidanceArea(polygonPoints, props.fabricProperties) as FabricAvoidanceAreaAnnotation;
     Object.assign(result, props.annotationProperties);
     return result;
   }
