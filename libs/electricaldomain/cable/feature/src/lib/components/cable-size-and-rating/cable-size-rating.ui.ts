@@ -40,7 +40,7 @@ export class CableSizeRatingUi {
     if (!setting.isAuto) {
       return setting.id;
     }
-    if (opts.calculatedPhaseSize == null) {
+    if (opts.calculatedPhaseSize == null && opts.id.availableOptions.length > 0) {
       return opts.id.availableOptions[0].value;
     }
     return opts.id.availableOptions.find((opt) => opt.size === opts.calculatedPhaseSize)?.value ?? setting.id;
