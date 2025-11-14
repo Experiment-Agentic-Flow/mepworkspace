@@ -3,8 +3,8 @@ import { LoginComponent } from "./login.component";
 import { Router } from "@angular/router";
 import { CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA } from "@angular/core";
 import { AdminAssistPortalRoutes } from "@hcworkspace/admin-assist-portal/settings/admin-assist-portal-routes";
-import { EMPTY, of } from "rxjs";
 import { StateService } from "../application-services/state.service";
+import { EMPTY, of } from "rxjs";
 
 describe('LoginComponent', () => {
     let component: LoginComponent;
@@ -18,6 +18,7 @@ describe('LoginComponent', () => {
 
     const stateServiceStub = {
         isAuthenticated$: EMPTY,
+        validAuthentication$: EMPTY,
         tradeServiceUrl: 'https://example.com/trade-service'
     };
 
@@ -42,6 +43,8 @@ describe('LoginComponent', () => {
     });
 
     afterEach(() => {
+        stateServiceStub.isAuthenticated$ = EMPTY;
+        stateServiceStub.validAuthentication$ = EMPTY;
         jest.clearAllMocks(); 
     });
 
@@ -61,19 +64,6 @@ describe('LoginComponent', () => {
 
     it("should initialize tradeServiceLink correctly", () => {
         expect(component.tradeServiceLink).toBe(`<a href="${stateServiceStub.tradeServiceUrl}" target="_blank">Trade Service</a>`);
-    });
-
-    it("should navigate to the Home page on signInClick", () => {
-        const fixture = TestBed.createComponent(LoginComponent);
-        const router = TestBed.inject(Router);
-        const navigateSpy = jest.spyOn(router, 'navigate');
-        const stateService = TestBed.inject(StateService);
-
-        stateService.isAuthenticated$ = of(true);
-
-        fixture.detectChanges();
-
-        expect(navigateSpy).toHaveBeenCalledWith(['/', AdminAssistPortalRoutes.Home]);
     });
 
     it("should navigate to the Transition page on signInClick", () => {
@@ -129,6 +119,45 @@ describe('LoginComponent', () => {
         expect(localStorage.getItem('isInternalUser')).toBeNull();
         
         dialog.remove();
+    });
+
+    it('should navigate to Home page if the authentication is valid', () => { 
+        const router = TestBed.inject(Router);
+        const stateService = TestBed.inject(StateService);
+        const navigateSpy = jest.spyOn(router, 'navigate');
+
+        stateService.isAuthenticated$ = of(true);
+        stateService.validAuthentication$ = of(true);
+
+        component.ngOnInit();
+
+        expect(navigateSpy).toHaveBeenCalledWith(['/', AdminAssistPortalRoutes.Home]);
+    });
+
+    it('should not navigate to Home page if the authentication is invalid', () => { 
+        const router = TestBed.inject(Router);
+        const stateService = TestBed.inject(StateService);
+        const navigateSpy = jest.spyOn(router, 'navigate');
+
+        stateService.isAuthenticated$ = of(true);
+        stateService.validAuthentication$ = of(false);
+
+        component.ngOnInit();
+
+        expect(navigateSpy).not.toHaveBeenCalledWith(['/', AdminAssistPortalRoutes.Home]);
+    });
+
+    it('should not navigate to Home page in case user is not authenticated', () => { 
+        const router = TestBed.inject(Router);
+        const stateService = TestBed.inject(StateService);
+        const navigateSpy = jest.spyOn(router, 'navigate');
+
+        stateService.isAuthenticated$ = of(false);
+        stateService.validAuthentication$ = of(false);
+
+        component.ngOnInit();
+
+        expect(navigateSpy).not.toHaveBeenCalledWith(['/', AdminAssistPortalRoutes.Home]);
     });
 
     //#endregion

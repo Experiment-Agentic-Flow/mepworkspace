@@ -1,3 +1,5 @@
+@use 'trimbleThemes/theme.scss' as *;
+
 .mep-reports-container {
   height: 100%;
   padding-bottom: 5px;
@@ -16,5 +18,87 @@
 
   iframe {
     border: none;
+  }
+}
+
+.company-details-snackbar {
+  position: absolute;
+  top: 170px;
+  right: $spacing-03;
+  max-width: 500px;
+  padding: 10px;
+  background-color: $col_blue_pale;
+  border: 1px solid $col_trimble_blue;
+  border-left-width: 10px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  .snackbar-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: $spacing-03;
+  }
+
+  .snackbar-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-01;
+    color: $col_trimble_brand_neutral_gray;
+
+    .snackbar-icon-info {
+      display: inline-block;
+      width: 25px;
+      height: 25px;
+      margin-right: 5px;
+      vertical-align: middle;
+      background: $col_blue_pale url(/assets/shared/images/icon-info-blue.svg) center no-repeat;
+    }
+
+    .snackbar-icon-text {
+      vertical-align: middle;
+      font-weight: bold;
+    }
+  }
+
+  .snackbar-description {
+    font-size: $font-size-12;
+    color: $col_neutral_gray_6;
+    margin-left: 30px;
+  }
+
+  .snackbar-icon {
+    margin-right: $spacing-02;
+  }
+
+  .snackbar-buttons {
+    display: flex;
+    gap: $spacing-02;
+    align-items: center;
+    margin-left: $spacing-03;
+    flex-shrink: 0;
+  }
+
+  .snackbar-settings-btn,
+  .snackbar-close-btn {
+    padding: 6px 12px;
+    font-weight: $font-weight-semi-bold;
+    background-color: $col_blue_pale;
+    border: 1px solid $col_trimble_brand_neutral_gray;
+    border-radius: 4px;
+    font-size: $font-size-14;
+    cursor: pointer;
+
+    &:active {
+      outline: none;
+    }
+  }
+
+  .snackbar-close-btn {
+    border: none;
+    font-size: $font-size-16;
   }
 }
