@@ -4,7 +4,7 @@ import * as ModelsActions from './models.actions';
 import { ModelsService } from '../services/models.service';
 import { catchError, concatMap, filter, map, switchMap, withLatestFrom } from 'rxjs/operators';
 import { Observable, of } from 'rxjs';
-import { Model3D, PropertyInfo, Template } from '@hcworkspace/livecount/models/model';
+import { Model3D, Template } from '@hcworkspace/livecount/models/model';
 import {
   ApplicationSettingsGroup,
   ApplicationSettingsGroupService,
@@ -12,9 +12,6 @@ import {
 import { MODELS_TEMPLATE_APP_SETTING_KEY } from './models.reducer';
 import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { ENVIRONMENT_APPLICATION_ID } from '@hcworkspace/shared/platform/tokens';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { TranslocoService } from '@jsverse/transloco';
-import { featureScopeName } from '../../../../feature/src/lib/transloco.scope';
 
 @Injectable()
 export class ModelsEffects {
@@ -40,18 +37,12 @@ export class ModelsEffects {
       concatMap((_action) => {
         return this.modelsService.deleteModels(_action.modelIds).pipe(
           map((isDeleted) => {
-            if (isDeleted) {
-              this.toastService.success(
-              this.translocoService.translate(`${featureScopeName}.newModelList.deleteModel.deleteSuccessful`)
-            );
-              return ModelsActions.deleteModelSuccess({ modelIds: _action.modelIds });
-            }
+            return isDeleted
+              ? ModelsActions.deleteModelsSuccess({ modelIds: _action.modelIds })
+              : ModelsActions.deleteModelsFailure({ error: 'Delete operation failed' });
           }),
           catchError((error) => {
-            this.toastService.error(
-              this.translocoService.translate(`${featureScopeName}.newModelList.deleteModel.deleteFailed`)
-            );
-            return of(ModelsActions.deleteModelError(error));
+            return of(ModelsActions.deleteModelsFailure(error));
           })
         );
       })
@@ -167,9 +158,7 @@ export class ModelsEffects {
     private modelsService: ModelsService,
     private applicationSettingsGroupService: ApplicationSettingsGroupService,
     @Inject(ENVIRONMENT_APPLICATION_ID) private applicationId: string,
-    private readonly licenseApi: LicenseApi,
-    private toastService: MepToastService,
-    private translocoService: TranslocoService
+    private readonly licenseApi: LicenseApi
   ) {}
 }
 

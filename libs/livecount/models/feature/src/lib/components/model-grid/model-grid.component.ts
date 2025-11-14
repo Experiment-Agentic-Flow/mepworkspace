@@ -10,7 +10,7 @@ import { defaultCreateToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace
 import { BehaviorSubject, Observable, Subject, of } from 'rxjs';
 import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { filter, takeUntil } from 'rxjs/operators';
+import { filter, take, takeUntil } from 'rxjs/operators';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 @Component({
@@ -99,7 +99,7 @@ export class ModelGridComponent implements OnInit, AfterViewInit, OnDestroy {
   ngAfterViewInit(): void {}
   ngOnDestroy(): void {
     this.unsubscribe$.next();
-     this.modelsOrchestratorFacade.disconnectHub();
+    this.modelsOrchestratorFacade.disconnectHub();
   }
   private configureGridOptions() {
     this.gridOptions = this.newModelListGridConfig.getGridOptions();
@@ -151,7 +151,7 @@ export class ModelGridComponent implements OnInit, AfterViewInit, OnDestroy {
     this.gridOptions.onCellClick = (event) => this.onCellClick(event);
   }
 
-   openAdddModal() {
+  openAdddModal() {
     this.toggleAddModelModal();
     if (!this.isHubConnected) {
       this.modelsFacade.addModelsButtonClicked();
@@ -254,9 +254,21 @@ export class ModelGridComponent implements OnInit, AfterViewInit, OnDestroy {
 
     deleteDialog.afterClosed$.subscribe((deleteConfirmed) => {
       if (deleteConfirmed) {
-        const modelIds = selectedModels.map(model => model.id);
+        const modelIds = selectedModels.map((model) => model.id);
         this.modelsFacade.deleteModels(modelIds);
         this.mepGrid.dxGrid?.instance?.deselectAll();
+
+        this.modelsFacade.deleteModelsSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
+          this.toastService.success(
+            this.translocoService.translate(`${featureScopeName}.newModelList.deleteModel.deleteSuccessful`)
+          );
+        });
+
+        this.modelsFacade.deleteModelsFailure$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
+          this.toastService.error(
+            this.translocoService.translate(`${featureScopeName}.newModelList.deleteModel.deleteFailed`)
+          );
+        });
       }
     });
   }

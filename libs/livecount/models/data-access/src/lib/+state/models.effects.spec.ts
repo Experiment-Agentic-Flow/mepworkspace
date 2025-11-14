@@ -67,8 +67,6 @@ describe(ModelsEffects.name, () => {
         return licenseApi$;
       },
     });
-    const toastService = MockService(MepToastService);
-    translocoService = { translate: jest.fn() };
 
     TestBed.configureTestingModule({
       imports: [StoreModule.forRoot({}), EffectsModule.forRoot([])],
@@ -79,8 +77,6 @@ describe(ModelsEffects.name, () => {
         { provide: ApplicationSettingsGroupService, useFactory: () => applicationSettingsGroupService },
         { provide: LicenseApi, useValue: licenseApi },
         { provide: ENVIRONMENT_APPLICATION_ID, useValue: applicationId },
-        { provide: MepToastService, useValue: toastService },
-        { provide: TranslocoService, useValue: translocoService },
       ],
     });
     effects = TestBed.inject(ModelsEffects);
@@ -131,8 +127,8 @@ describe(ModelsEffects.name, () => {
   describe('add3DModelAndTakeoffItems$', () => {
     it('should dispatch addModelSuccess with isSuccess=true when response is not null', () => {
       const serviceStub = TestBed.inject(ModelsService);
-      const addModelResponse: Model3D = { 
-        ...model, 
+      const addModelResponse: Model3D = {
+        ...model,
         fileDownloadUrl: 'https://example.com/model-download',
       };
       const serviceSpy = jest.spyOn(serviceStub, 'addModel').mockReturnValue(of(addModelResponse));
@@ -177,7 +173,20 @@ describe(ModelsEffects.name, () => {
 
       actions = hot('-a-|', { a: ModelsActions.deleteModels({ modelIds }) });
       const expected = hot('-a-|', {
-        a: ModelsActions.deleteModelSuccess({ modelIds }),
+        a: ModelsActions.deleteModelsSuccess({ modelIds }),
+      });
+
+      expect(effects.deleteModels$).toBeObservable(expected);
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+
+     it('should dispatch deleteModelsFailure when delete operation fails', () => {
+      const serviceStub = TestBed.inject(ModelsService);
+      const serviceSpy = jest.spyOn(serviceStub, 'deleteModels').mockReturnValue(of(false));
+
+      actions = hot('-a-|', { a: ModelsActions.deleteModels({ modelIds }) });
+      const expected = hot('-a-|', {
+        a: ModelsActions.deleteModelsFailure({ error: 'Delete operation failed' }),
       });
 
       expect(effects.deleteModels$).toBeObservable(expected);
@@ -192,10 +201,9 @@ describe(ModelsEffects.name, () => {
 
       const subject: ModelsEffects = TestBed.inject(ModelsEffects);
 
-      subject.deleteModels$.subscribe((result) => expect(result.type).toEqual(ModelsActions.deleteModelError.type));
+      subject.deleteModels$.subscribe((result) => expect(result.type).toEqual(ModelsActions.deleteModelsFailure.type));
     });
   });
-
 
   describe('saveTemplate$', () => {
     it('should dispatch saveTemplateSuccess', () => {
@@ -399,7 +407,6 @@ describe(ModelsEffects.name, () => {
     });
   });
 });
-  
 
 function getSampleTemplateAndAppSettingData(): { template: Template; appSetting: ApplicationSettingsGroup } {
   const template: Template = {

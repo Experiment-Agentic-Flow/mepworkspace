@@ -50,6 +50,8 @@ export class ModelsFacade {
       map((action) => ({ isSuccess: false, template: action.template }))
     )
   );
+  deleteModelsSuccess$ = this.actions$.pipe(ofType(ModelsActions.deleteModelsSuccess));
+  deleteModelsFailure$ = this.actions$.pipe(ofType(ModelsActions.deleteModelsFailure));
   constructor(
     private store: Store<any>,
     private actions$: Actions
