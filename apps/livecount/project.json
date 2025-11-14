@@ -47,6 +47,11 @@
             "glob": "pdf.worker.*",
             "input": "node_modules/pdfjs-dist/legacy/build/",
             "output": "/assets"
+          },
+          {
+ 	          "glob": "**/*",
+            "input": "libs/shared/platform/mep-chat-bot/feature/src/lib/assets/images",
+            "output": "assets/mep-chat-bot"
           }
         ],
         "styles": [
