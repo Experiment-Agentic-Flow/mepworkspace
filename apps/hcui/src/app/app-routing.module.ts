@@ -30,7 +30,7 @@ import {
   canActivateWithValidSelectedCustomerRegionAndAcceptedTerms,
 } from '@hcworkspace/shared/application/guard/feature';
 import { TopBarElements } from '@hcworkspace/shared/application/navigation/model';
-import { distributorsFeatureRoutes } from '@hcworkspace/shared/content/distributor/management/feature';
+import { distributorsFeatureRoutes, MyDistributorsBreadcrumbResolver } from '@hcworkspace/shared/content/distributor/management/feature';
 import { attachmentsFeatureRoutes } from '@hcworkspace/shared/estimating/attachments/feature';
 import { ROUTE_PATHS } from '@hcworkspace/shared/estimating/content/assembly-library/data-access';
 import {
@@ -342,21 +342,27 @@ const appRoutes: Routes = [
     },
     resolve: {
       breadcrumbData: ItemLibraryBreadcrumbResolver,
-      TrimbleContentExplorerResolver,
     },
   },
   {
     path: 'mydistributors',
     children: [...distributorsFeatureRoutes],
     canActivate: [canActivateWithValidAuthentication, canActivateWithValidSelectedCustomerRegionAndAcceptedTerms],
+    runGuardsAndResolvers: 'always',
     data: {
-      breadcrumb: { skip: true },
+      breadcrumb: {
+        label: (breadcrumb, activatedRouteSnapshot) => activatedRouteSnapshot.data.breadcrumbData,
+      },
+      showBreadcrumb: true,
       distributorGuard: {
         redirectTo: '',
         useDefaultRedirect: true,
       },
       menuType: menuType.home,
       menuItemIds: ['menuMyDistributors'],
+    },
+    resolve: {
+      breadcrumbData: MyDistributorsBreadcrumbResolver,
     },
   },
   {

@@ -34,6 +34,11 @@ body {
   height: 100%;
 }
 
+/* HCUI-specific: hide distributor management library breadcrumb (library keeps it for other apps) */
+.distributor-management-breadcrumbs {
+  display: none !important;
+}
+
 input {
   font-family: $primary-font;
   font-size: $font-size-small;
