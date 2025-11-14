@@ -9,7 +9,6 @@ import { getTakeoff } from '../core-takeoff.selectors';
 import * as TakeoffPanelAction from './takeoff-panel.actions';
 import { TakeoffPanelFacade } from './takeoff-panel.facade';
 import { getIsTakeoffPanelBusy, getIsTakeoffPanelOpen } from './takeoff-panel.selectors';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
 describe('TakeoffPanelFacade', () => {
   let actions$: ReplaySubject<any>;
@@ -48,16 +47,15 @@ describe('TakeoffPanelFacade', () => {
   });
 
   describe('commitTakeoff$', () => {
-    it('should emit annotation groups when a commit takeoff action is received', () => {
+    it('should emit when a commit takeoff action is received', () => {
       const subject = TestBed.inject(TakeoffPanelFacade);
-      const mockAnnotationGroups = [{ id: 'group1' } as AnnotationGroup, { id: 'group2' } as AnnotationGroup];
       const emits = [];
 
-      subject.commitTakeoff$.subscribe((annotationGroups) => emits.push(annotationGroups));
+      subject.commitTakeoff$.subscribe((action) => emits.push(action));
 
-      actions$.next(CoreTakeoffAction.commitTakeoff({ annotationGroups: mockAnnotationGroups }));
+      actions$.next(CoreTakeoffAction.commitTakeoff());
 
-      expect(emits[0]).toEqual(mockAnnotationGroups);
+      expect(emits[0]).toEqual(CoreTakeoffAction.commitTakeoff());
     });
   });
 

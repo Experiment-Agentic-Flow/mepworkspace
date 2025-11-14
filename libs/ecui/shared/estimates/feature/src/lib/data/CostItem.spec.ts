@@ -1,14 +1,13 @@
-import { CostCategory,CostTypeFlags } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { FieldPath, Undefined } from "@hcworkspace/ecui/utils-common";;
-import { CostItem, AdjustmentMethod, CostItemFlags, ConversionUnitKey } from './CostItem';
 import { CostType } from './CostType';
 import { Estimate } from "./Estimate"
 import { EstimateItem, EstimateItemGroupRow } from './EstimateItem';
 import { UnitDto, UnitTypeDto } from '@hcworkspace/ecui/shared/units/data-access';
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 import { ChangeMethod } from  '@hcworkspace/ecui/utils-common-model';
-import { CostTypeTemplates } from "@hcworkspace/ecui/shared/cost-types/feature";
+import { CostTypeTemplates, AdjustmentMethod,  CostItemFlags, ConversionUnitKey, CostCategory, CostTypeFlags } from "@hcworkspace/ecui/shared/cost-types/model";
 import { LabEqCrewDto, LabEqDbDto, LabEqRateTableDto, LabEqRateTableMemberDto, LabEqType, MockLabEqCrewDto, MockLabEqDbDto, MockLabEqRateTableDto, MockLabEqRateTableMemberDto } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
+import { CostItem } from "./CostItem";
 
 describe('CostItem', () => {
     let subject: CostItem;

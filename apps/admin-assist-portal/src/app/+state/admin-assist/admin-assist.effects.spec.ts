@@ -1,0 +1,89 @@
+import { Observable, of, ReplaySubject, throwError } from "rxjs";
+import { SummaryCounters } from "../../models/summary-counters.model";
+import { DistributorsSummary } from "../../models/distributors-summary.model";
+import { AdminAssistService } from "../../services/admin-assist.service";
+import { TestBed } from "@angular/core/testing";
+import { provideMockActions } from "@ngrx/effects/testing";
+import { AdminAssistEffects } from "./admin-assist.effects";
+import * as AdminAssistActions from './admin-assist.actions';
+
+describe('AdminAssistEffects', () => {
+    let actions$: Observable<any> | ReplaySubject<any>;
+    let mockDistributorsSummary = {
+        lastRefreshedDateTimeUtc: new Date().toString(),
+        summaryCounters: [
+            { counterType: 'TotalDistributors', counterValue: 150 },
+            { counterType: 'ActiveDistributors', counterValue: 120 },
+            { counterType: 'InactiveDistributors', counterValue: 30 }
+        ] as Array<SummaryCounters>
+    } as DistributorsSummary;
+
+    const mockAdminAssistService = {
+        getDistributorsSummary: jest.fn()
+    } as Partial<AdminAssistService>;
+
+    beforeEach(() => {
+        TestBed.configureTestingModule({
+          providers: [
+            AdminAssistEffects,
+            { provide: AdminAssistService, useFactory: () => mockAdminAssistService },
+            provideMockActions(() => actions$),
+          ],
+        });
+    });
+
+    it('should be created', () => {
+        const effects = TestBed.inject(AdminAssistEffects);
+        expect(effects).toBeTruthy();
+    });
+
+    describe('loadDistributorsSummary$', () => {
+        it('should dispatch the LoadDistributorsSummarySuccess action when loading succeeds', () => {
+            actions$ = of(new AdminAssistActions.LoadDistributorsSummary());
+
+            const emits = [];
+            const adminAssistService = TestBed.inject(AdminAssistService);
+            const getDistributorsSummarySpy = jest.spyOn(adminAssistService, 'getDistributorsSummary').mockReturnValue(of(mockDistributorsSummary));
+
+            const effect = TestBed.inject(AdminAssistEffects);
+            effect.loadDistributorsSummary$.subscribe((result) => {
+              emits.push(result);
+            });
+
+            expect(getDistributorsSummarySpy).toHaveBeenCalled();
+            expect(emits[0]).toStrictEqual(new AdminAssistActions.LoadDistributorsSummarySuccess(mockDistributorsSummary));
+        });
+
+        it('should dispatch the LoadDistributorsSummaryFailure action when loading succeeds but the response is invalid', () => {
+            actions$ = of(new AdminAssistActions.LoadDistributorsSummary());
+
+            const emits = [];
+            const adminAssistService = TestBed.inject(AdminAssistService);
+            const getDistributorsSummarySpy = jest.spyOn(adminAssistService, 'getDistributorsSummary').mockReturnValue(of(undefined));
+
+            const effect = TestBed.inject(AdminAssistEffects);
+            effect.loadDistributorsSummary$.subscribe((result) => {
+              emits.push(result);
+            });
+
+            expect(getDistributorsSummarySpy).toHaveBeenCalled();
+            expect(emits[0]).toStrictEqual(new AdminAssistActions.LoadDistributorsSummaryFailure('No distributor summaries found.'));
+        });
+
+        it('should dispatch the LoadDistributorsSummaryFailure action when loading fails', () => {
+            actions$ = of(new AdminAssistActions.LoadDistributorsSummary());
+
+            const emits = [];
+            const adminAssistService = TestBed.inject(AdminAssistService);
+            const getDistributorsSummarySpy = jest.spyOn(adminAssistService, 'getDistributorsSummary').mockReturnValue(throwError('Error'));
+
+            const effect = TestBed.inject(AdminAssistEffects);
+            effect.loadDistributorsSummary$.subscribe((result) => {
+              emits.push(result);
+            });
+
+            expect(getDistributorsSummarySpy).toHaveBeenCalled();
+            expect(emits[0]).toStrictEqual(new AdminAssistActions.LoadDistributorsSummaryFailure('Error'));
+        });
+    });
+});

@@ -15,7 +15,7 @@ export const canActivateWithValidAuthentication: CanActivateFn = () => {
         mepAuthenticateFacade.authenticatedLogin();
         return of(true);
       } else {
-        return buildTree(AdminAssistPortalRoutes.Login);
+        return buildTree(AdminAssistPortalRoutes.Transition);
       }
     })
   );

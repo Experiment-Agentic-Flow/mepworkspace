@@ -1,4 +1,4 @@
-import { Injectable, Signal, computed, inject, signal } from '@angular/core';
+import { Injectable, Signal, inject, signal } from '@angular/core';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
 import { Actions, ofType } from '@ngrx/effects';
@@ -9,9 +9,8 @@ import * as CoreTakeoffAction from './core-takeoff.actions';
 import * as TakeoffQuery from './core-takeoff.selectors';
 import * as TakeoffMeasureAction from './takeoff-measure/takeoff-measure.actions';
 import * as TakeoffMeasureQuery from './takeoff-measure/takeoff-measure.selectors';
-import * as TakeoffPanelQuery from './takeoff-panel/takeoff-panel.selectors';
 import * as TakeoffPanelAction from './takeoff-panel/takeoff-panel.actions';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import * as TakeoffPanelQuery from './takeoff-panel/takeoff-panel.selectors';
 /**
  * Ngrx facade provides access to core takeoff feature state
  * @remarks For use within the various takeoff feature libraries
@@ -59,8 +58,9 @@ export class CoreTakeoffFacade {
       )
     );
 
-    this.takeoffSaveSuccess$ = this.actions$
-      .pipe(ofType(CoreTakeoffAction.takeoffEditSuccess, CoreTakeoffAction.takeoffCommitSuccess));
+    this.takeoffSaveSuccess$ = this.actions$.pipe(
+      ofType(CoreTakeoffAction.takeoffEditSuccess, CoreTakeoffAction.takeoffCommitSuccess)
+    );
 
     this.panelCommitted$ = this.actions$.pipe(ofType(TakeoffPanelAction.panelCommitted));
 
@@ -77,8 +77,8 @@ export class CoreTakeoffFacade {
     this.store.dispatch(CoreTakeoffAction.cancelTakeoff());
   }
 
-  commitTakeoff(annotationGroups?: AnnotationGroup[]) {
-    this.store.dispatch(CoreTakeoffAction.commitTakeoff({ annotationGroups: annotationGroups }));
+  commitTakeoff() {
+    this.store.dispatch(CoreTakeoffAction.commitTakeoff());
   }
 
   updateTakeoffCount(quantity: number) {
