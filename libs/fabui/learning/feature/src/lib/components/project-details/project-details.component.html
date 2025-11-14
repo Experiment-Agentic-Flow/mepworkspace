@@ -236,22 +236,20 @@
                   <h3 class="view-name">{{ view.name }}</h3>
                 </div>
                 
-                <!-- Model Thumbnails Grid -->
+                <!-- Model Thumbnails Grid (max 3 visible + more indicator) -->
                 <div class="view-thumbnails">
-                  @for (modelName of view.modelNames; track modelName; let idx = $index) {
-                    @if (idx < 3) {
-                      <div class="thumbnail-item">
-                        <div class="thumbnail-preview">
-                          <i class="modus-icons">cube</i>
-                        </div>
-                        <span class="thumbnail-label">{{ modelName }}</span>
+                  @for (modelName of getVisibleModels(view); track modelName) {
+                    <div class="thumbnail-item">
+                      <div class="thumbnail-preview">
+                        <i class="modus-icons">cube</i>
                       </div>
-                    }
+                      <span class="thumbnail-label">{{ modelName }}</span>
+                    </div>
                   }
-                  @if (view.modelNames.length > 3) {
+                  @if (hasMoreModels(view)) {
                     <div class="thumbnail-item more-models">
                       <div class="thumbnail-preview">
-                        <span class="more-count">+{{ view.modelNames.length - 3 }}</span>
+                        <span class="more-count">+{{ getAdditionalModelCount(view) }}</span>
                       </div>
                       <span class="thumbnail-label">More models</span>
                     </div>

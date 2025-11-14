@@ -206,6 +206,23 @@ export class ProjectDetailsComponent implements OnInit {
       createdBy: 'Sarah Johnson',
       lastModified: '2025-11-11T08:20:00Z',
     },
+    {
+      id: 'view-004',
+      name: 'Full Building Coordination',
+      description: 'Complete building view with all systems and floors',
+      modelIds: ['file-001', 'file-002', 'file-003', 'file-004', 'file-005'],
+      modelNames: [
+        'Building A - Ground Floor.ifc',
+        'HVAC System Layout.trb',
+        'Electrical Plans.dwg',
+        'Structural Model.rvt',
+        'MEP Coordination.ifc',
+      ],
+      workPackageCount: 24,
+      createdDate: '2025-10-30T09:00:00Z',
+      createdBy: 'John Smith',
+      lastModified: '2025-11-12T16:45:00Z',
+    },
   ]);
 
   // Computed values
@@ -366,6 +383,33 @@ export class ProjectDetailsComponent implements OnInit {
   onCreateNewView(): void {
     console.log('Create new Corsa View');
     // TODO: Open create view dialog
+  }
+
+  /**
+   * Get the models to display in a Corsa View card (max 3)
+   * @param view The Corsa View
+   * @returns Array of up to 3 model names
+   */
+  getVisibleModels(view: CorsaView): string[] {
+    return view.modelNames.slice(0, 3);
+  }
+
+  /**
+   * Get the count of additional models not displayed
+   * @param view The Corsa View
+   * @returns Number of additional models (0 if 3 or fewer)
+   */
+  getAdditionalModelCount(view: CorsaView): number {
+    return Math.max(0, view.modelNames.length - 3);
+  }
+
+  /**
+   * Check if a Corsa View has more than 3 models
+   * @param view The Corsa View
+   * @returns True if more than 3 models
+   */
+  hasMoreModels(view: CorsaView): boolean {
+    return view.modelNames.length > 3;
   }
 
   // File selection actions
