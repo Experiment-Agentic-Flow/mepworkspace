@@ -48,7 +48,7 @@ export class CableDepthOfLayUi implements OnInit {
   ngOnInit() {
     const depthOfLayWithOptions = this.cableFacade.depthOfLayWithOptionsSignal();
 
-    if(depthOfLayWithOptions.options){
+    if(depthOfLayWithOptions.options?.available){
 
       const isValid = this.checkIfDepthOfLayValid(depthOfLayWithOptions.value, depthOfLayWithOptions.options);
 
