@@ -152,7 +152,7 @@ export class SelectionRectangleService {
   lockSelectionRectangle(rectangleId: string): void {
     const selectionRectangle = this.selectionRectangleAnnotations.find(r => r.id === rectangleId);
     if (!selectionRectangle) {
-      return null;
+      return;
     }
 
     selectionRectangle.set({
