@@ -13,7 +13,6 @@ import { provideTransloco } from '@jsverse/transloco';
 import { provideTranslocoLocale } from '@jsverse/transloco-locale';
 import { TranslocoHttpLoader, getTranslocoConfig } from './app/transloco-root.module';
 import { NavigationStateService } from './app/module-services/navigation-state.service';
-import { TermsStateService } from './app/module-services/terms-state.service';
 import { LoginOrchestrationStateService } from './app/module-services/login-ochestration-state.service';
 import {
   HttpInterceptService,
@@ -45,7 +44,6 @@ import { applicationSettingsConfig } from './app/module-configs/application-sett
 import { featureFlagsConfig } from './app/module-configs/feature-flags.config';
 import { navigationConfig } from './app/module-configs/navigation.config';
 import { logrocketDataAccessConfig } from './app/module-configs/logrocket-data-access.config';
-import { StateService as TermsStateServiceInterface } from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import {
   CustomAssembliesApiService,
   SharedAssembliesDataAccessModule,
@@ -155,7 +153,6 @@ bootstrapApplication(AppComponent, {
       provide: NAVIGATION_STATE_SERVICE,
       useExisting: NavigationStateService,
     },
-    { provide: TermsStateServiceInterface, useExisting: TermsStateService },
     { provide: CustomAssembliesApi, useExisting: CustomAssembliesApiService },
     { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
     { provide: UtilsCommonStateServiceInterface, useExisting: UtilsCommonStateService },
