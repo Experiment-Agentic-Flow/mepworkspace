@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, CUSTOM_ELEMENTS_SCHEMA, signal, inject } from '@angular/core';
 import { DxDataGridModule } from 'devextreme-angular';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 interface ProjectData {
   id: number;
@@ -25,6 +26,14 @@ interface ProjectData {
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class MikeTestComp4Component {
+  // Feature Flag
+  private featureFlagsApi = inject(FeatureFlagsApi);
+  
+  /**
+   * Corsa_Dev_TestPage4: Feature flag for test page 4 visibility
+   */
+  showTestPage = this.featureFlagsApi.getFlagStatus('Corsa_Dev_TestPage4');
+  
   dataSource = signal<ProjectData[]>([
     {
       id: 1,

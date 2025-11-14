@@ -78,7 +78,7 @@
                 [href]="item.href"
                 (click)="onNavItemClick(item); $event.preventDefault()"
                 class="nav-link"
-                [class.active]="router.url === item.href">
+                [class.active]="isLinkActive(item.href)">
                 @if (item.icon) {
                   <i class="modus-icons nav-icon">{{ item.icon }}</i>
                 }

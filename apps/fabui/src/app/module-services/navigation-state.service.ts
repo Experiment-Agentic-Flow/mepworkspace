@@ -5,7 +5,7 @@ import { StateService } from '@hcworkspace/shared/application/navigation/feature
 import { Menu, MenuOptions } from '@hcworkspace/shared/application/navigation/model';
 import { FeatureFlagsApiService } from '@hcworkspace/shared/feature-flags/data-access';
 import { combineLatest, Observable, of } from 'rxjs';
-import { filter, map } from 'rxjs/operators';
+import { filter, map, distinctUntilChanged } from 'rxjs/operators';
 
 @Injectable({ providedIn: 'root' })
 export class NavigationStateService implements StateService {
@@ -27,6 +27,10 @@ export class NavigationStateService implements StateService {
       this.navigationFacade.menuType$.pipe(filter((menuType) => !!menuType)),
       this.featureFlagsApi.featureFlagData$,
     ]).pipe(
+      // Only rebuild menu when feature flags actually change (deep comparison)
+      distinctUntilChanged((prev, curr) => {
+        return JSON.stringify(prev[1]) === JSON.stringify(curr[1]);
+      }),
       map(([menuType, featureFlags]) => {
         console.log('🔄 Menu rebuilding with feature flags:', featureFlags);
         return this.defaultMenu();

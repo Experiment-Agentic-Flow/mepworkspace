@@ -33,3 +33,32 @@ body {
   font-weight: 400; // Explicit normal weight
   line-height: 1.5; // Consistent line height
 }
+
+/* ========================================
+   🎨 MODUS ICONS FONT CONFIGURATION
+   ======================================== */
+
+// Required CSS class for Modus Material Icons
+.modus-icons {
+  font-family: 'modus-icons' !important;
+  font-size: 24px;
+  font-style: normal;
+  font-weight: normal;
+  display: inline-block;
+  line-height: 1;
+  text-transform: none;
+  letter-spacing: normal;
+  word-wrap: normal;
+  white-space: nowrap;
+  direction: ltr;
+  
+  // Font smoothing
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  
+  // Enable ligatures for icon names
+  font-feature-settings: 'liga';
+  -webkit-font-feature-settings: 'liga';
+  -moz-font-feature-settings: 'liga';
+}

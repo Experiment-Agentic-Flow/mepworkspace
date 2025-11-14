@@ -205,6 +205,34 @@ export class FabuiLayoutComponent implements OnInit, OnDestroy {
   }
 
   /**
+   * Check if a navigation item is active (including child routes)
+   * For example, /projects/:id should keep the /projects tab active
+   */
+  isLinkActive(href: string): boolean {
+    if (!href || href === '#') return false;
+    
+    const currentUrl = this.router.url;
+    
+    // Special handling for root route "/" to prevent it from matching everything
+    if (href === '/' || href === '/home') {
+      // Only match exactly / or /home (with optional query params)
+      const urlWithoutQuery = currentUrl.split('?')[0];
+      return urlWithoutQuery === '/' || urlWithoutQuery === '/home';
+    }
+    
+    // Exact match
+    if (currentUrl === href) return true;
+    
+    // Child route match: /projects should be active for /projects/123
+    // Remove trailing slashes for comparison
+    const normalizedHref = href.replace(/\/$/, '');
+    const normalizedUrl = currentUrl.split('?')[0].replace(/\/$/, ''); // Remove query params and trailing slash
+    
+    // Check if current URL starts with the href (child route)
+    return normalizedUrl.startsWith(normalizedHref + '/');
+  }
+
+  /**
    * Map SVG icon names to Modus icon names
    */
   private getModusIconName(svgIcon?: string): string {

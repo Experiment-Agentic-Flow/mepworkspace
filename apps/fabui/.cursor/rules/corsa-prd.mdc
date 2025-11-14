@@ -223,7 +223,7 @@ Corsa streamlines the fabrication process by connecting office planning with sho
 
 **Affected Work Identification**
 - Identifies impacted:
-  - Spools (assemblies)
+  - Assemblies (including pipe/duct spools for MEP)
   - Work packages
   - Production status
 
@@ -271,43 +271,44 @@ Corsa streamlines the fabrication process by connecting office planning with sho
 
 ---
 
-## 5. Fabrication Preparation (Spooling & Work Packages)
+## 5. Fabrication Preparation (Assembly & Work Packages)
 
-### 5.1 Spool Creation & Management
+### 5.1 Assembly Creation & Management
 
-**Visual Spool Creation**
-- Use 3D model for intuitive spool definition:
+**Visual Assembly Creation**
+- Use 3D model for intuitive assembly definition:
   - **End-to-end selection**: Click start and end points
   - **Dimension viewing**: Real-time length/weight display
   - **Area/zone/level filtering**: Focus on specific locations
-  - **Continuous workflow**: Create multiple spools without exiting mode
+  - **Continuous workflow**: Create multiple assemblies without exiting mode
 
-**Cross-Model Spools**
-- Support for spools spanning multiple Revit exports
+**Cross-Model Assemblies**
+- Support for assemblies spanning multiple model exports
 - Maintains relationships across imports
 
-**Spool Modification**
-- Add or remove parts from existing spools
-- Merge or split spools
+**Assembly Modification**
+- Add or remove parts from existing assemblies
+- Merge or split assemblies
 - Reassign components
 
 **Standardized Tagging**
-- Configurable spool nomenclature:
+- Configurable assembly nomenclature:
   - Project code + sequential number
   - Area/zone + type + number
   - Custom shop standards
 
 **Visual Status Indicators**
 - Color-coded model visualization:
-  - **Gray**: Unspooled
-  - **Blue**: Spooled, not released
+  - **Gray**: Not assembled
+  - **Blue**: Assembled, not released
   - **Yellow**: Released to fab
   - **Green**: In production
   - **Purple**: Shipped
 
-**Import Existing Spools**
-- Import spool definitions from:
-  - Revit (fabrication spools)
+**Import Existing Assemblies**
+- Import assembly definitions from:
+  - Revit (fabrication assemblies/spools)
+  - Tekla Structures
   - Smart Tools
   - Excel/CSV
 
@@ -318,11 +319,11 @@ Corsa streamlines the fabrication process by connecting office planning with sho
 - Prepare packages without triggering production
 
 **Flexible Workflow**
-- **Package-first**: Create package, then assign spools
-- **Spool-first**: Create spools, then group into packages
+- **Package-first**: Create package, then assign assemblies
+- **Assembly-first**: Create assemblies, then group into packages
 
 **Easy Assignment**
-- Drag-and-drop unassigned components and spools
+- Drag-and-drop unassigned components and assemblies
 - Bulk selection and assignment
 - Visual feedback in 3D model
 
@@ -333,12 +334,12 @@ Corsa streamlines the fabrication process by connecting office planning with sho
 - **Custom properties**: Customer PO, installation phase
 
 **Release to Fab**
-- "Release to Fab" action sets all contained spools to "ready for fab"
+- "Release to Fab" action sets all contained assemblies to "ready for fab"
 - Triggers material requests
 - Notifies production teams
 
 **Bulk Actions**
-- Update status for multiple spools simultaneously
+- Update status for multiple assemblies simultaneously
 - Reassign packages to different work areas
 - Modify dates across selections
 
@@ -361,14 +362,14 @@ Corsa streamlines the fabrication process by connecting office planning with sho
 - **Transport restrictions**: Truck bed size, overhead clearance
 
 **Custom Validation Rules**
-- Maximum length/weight per spool
+- Maximum length/weight per assembly
 - Minimum/maximum components per assembly
 - Shop-specific constraints
 
 **Suggested Cut Points**
 - AI suggests optimal cutting points based on constraints
 - Minimizes waste
-- Balances spool sizes
+- Balances assembly sizes
 
 **Material Availability**
 - Material request initiation before release
@@ -477,7 +478,7 @@ Corsa streamlines the fabrication process by connecting office planning with sho
 
 **To-Do List**
 - Prioritized list of work items:
-  - Assigned spools ready for user's checkpoint
+  - Assigned assemblies ready for user's checkpoint
   - High-priority items flagged
   - Due date indicators
 
@@ -501,13 +502,13 @@ Corsa streamlines the fabrication process by connecting office planning with sho
 ### 7.2 Part Tracking & Identification
 
 **QR Code System**
-- Print QR code labels for spools and components
-- Encode spool ID, work package, destination
+- Print QR code labels for assemblies and components
+- Encode assembly ID, work package, destination
 - Durable label materials for shop environment
 
 **QR Scanning**
 - Scan to instantly:
-  - Pull up spool/part details
+  - Pull up assembly/part details
   - Filter to scanned item
   - Update checkpoint status
 - Mobile device or fixed scanner support
@@ -536,9 +537,9 @@ Corsa streamlines the fabrication process by connecting office planning with sho
 
 ### 7.3 Visualization & Interaction
 
-**2D/Flat Spool Views**
+**2D/Flat Assembly Views**
 - Optimized for tablet viewing on shop floor:
-  - Flattened pipe diagrams
+  - Flattened diagrams (isometric for piping, elevation/plan for structural)
   - Dimension tagging
   - Cut marks and annotations
 - Printable for workstations without screens
@@ -546,20 +547,20 @@ Corsa streamlines the fabrication process by connecting office planning with sho
 **Embedded 3D Model Viewer**
 - Lightweight viewer for shop devices
 - Rotate and zoom for visual verification
-- Highlight current spool in context
+- Highlight current assembly in context
 
 **Voice Command Support**
 - Hands-free status updates:
   - "Complete checkpoint"
-  - "Start spool 1234"
+  - "Start assembly 1234"
   - "Show materials needed"
 - Reduces need to touch screens with dirty hands
 
 **AI Language Assistant**
 - Conversational interaction:
-  - "What spools are ready for welding?"
+  - "What assemblies are ready for welding?"
   - "Show me materials for work package 5"
-  - "How much time on current spool?"
+  - "How much time on current assembly?"
 - Natural language processing for queries
 
 ---
@@ -594,16 +595,16 @@ Corsa streamlines the fabrication process by connecting office planning with sho
 
 **Visual Verification**
 - Confirm filtered selections in 3D before actions
-- Visual review of spool groupings
+- Visual review of assembly groupings
 - Identify errors in model or data
 
 ### 8.2 Visualization Features
 
 **Color-Coding System**
-- **By spool**: Each spool in unique color
+- **By assembly**: Each assembly in unique color
 - **By status**: 
-  - Gray: Unspooled
-  - Blue: Spooled
+  - Gray: Not assembled
+  - Blue: Assembled
   - Yellow: Released
   - Green: In production
   - Purple: Complete
@@ -616,9 +617,9 @@ Corsa streamlines the fabrication process by connecting office planning with sho
   - Connection sizes
 - Toggle tags on/off
 
-**Spool Maps / Installation Drawings**
+**Assembly Maps / Installation Drawings**
 - Auto-generate 2D installation drawings:
-  - Isometric views of spools
+  - Isometric/elevation views of assemblies
   - Dimension callouts
   - Part lists
   - Installation sequence
@@ -642,9 +643,9 @@ Corsa streamlines the fabrication process by connecting office planning with sho
   - Installation phase
 - Custom bundle rules per project
 
-**Shipping Load Assembly**
+**Shipping Load Preparation**
 - Combine into shipping loads:
-  - Spools
+  - Assemblies
   - Bundles
   - Loose parts and fittings
 - Optimize truck loading
@@ -670,12 +671,12 @@ Corsa streamlines the fabrication process by connecting office planning with sho
 
 **On-Site Checkpoint Updates**
 - Update installation progress via:
-  - QR scanning of spool labels
+  - QR scanning of assembly labels
   - Voice commands
   - Touch interface
 
 **Installation Drawings**
-- Access spool maps and installation drawings on mobile
+- Access assembly drawings and installation maps on mobile
 - Zoom and pan for detail
 - Mark up drawings for as-built documentation
 
@@ -726,7 +727,7 @@ Corsa streamlines the fabrication process by connecting office planning with sho
 **Front Office Journey Tracking**
 - Track progress through planning phases:
   - **BOM Import**: Model imported and validated
-  - **Spooling**: Spools created and reviewed
+  - **Assembly Definition**: Assemblies created and reviewed
   - **Package Prep**: Work packages defined and released
 - Identify bottlenecks in planning process
 
@@ -769,12 +770,12 @@ Corsa streamlines the fabrication process by connecting office planning with sho
 
 ### 11.1 Intelligent Assistance
 
-**Spooling Recommendations**
+**Assembly Recommendations**
 - AI analyzes historical patterns:
-  - Similar project spooling strategies
-  - Optimal spool sizes for material types
+  - Similar project assembly strategies
+  - Optimal assembly sizes for material types
   - Installation sequence efficiency
-- Suggests spool boundaries
+- Suggests assembly boundaries
 
 **Schedule Optimization**
 - AI Schedule Assistant optimizes production:
@@ -800,13 +801,13 @@ Corsa streamlines the fabrication process by connecting office planning with sho
 **Language Assistant**
 - Natural language queries:
   - "What's behind schedule?"
-  - "Show me high-priority copper spools"
+  - "Show me high-priority copper assemblies"
   - "How much work is in the welding department?"
 - Conversational interface for data entry and retrieval
 
 **Voice Command Processing**
 - Hands-free operation:
-  - "Complete spool"
+  - "Complete assembly"
   - "Start checkpoint"
   - "Show next task"
 - Ideal for shop floor environment
@@ -841,7 +842,7 @@ Corsa streamlines the fabrication process by connecting office planning with sho
 **Connect to Fab Data Conversion**
 - Import historical project data from Connect to Fab:
   - Projects and BOMs
-  - Spool definitions
+  - Assembly/spool definitions
   - Production history
 - Migration tools and documentation
 
@@ -1003,15 +1004,15 @@ Corsa streamlines the fabrication process by connecting office planning with sho
 - Basic BOM management and filtering
 - User authentication and permissions
 
-**Phase 2: Spooling and Work Package Workflows**
-- Visual spool creation with 3D model
+**Phase 2: Assembly and Work Package Workflows**
+- Visual assembly creation with 3D model
 - Work package definition and release
 - Workshop configuration and fabrication routes
 - Shop floor interface (Corsa Shop) basic functionality
 
 **Phase 3: Advanced Features**
 - Change management and model comparison
-- AI spooling recommendations
+- AI assembly recommendations
 - Schedule optimization
 - QR code tracking and scanning
 - Field interface (Corsa Field/Go)
@@ -1050,7 +1051,7 @@ Corsa streamlines the fabrication process by connecting office planning with sho
 
 ### Office/Manager User
 - **Goals**: Efficient project planning, accurate material requirements, on-time delivery
-- **Key Features**: BOM management, spooling, work packages, change management, reporting
+- **Key Features**: BOM management, assembly creation, work packages, change management, reporting
 - **Interface**: Full-featured web application with all planning and reporting tools
 
 ### Shop Floor Worker
@@ -1092,7 +1093,7 @@ Corsa streamlines the fabrication process by connecting office planning with sho
 ### Revit
 - Model import and data extraction
 - Status parameter updates
-- Fabrication spool definitions
+- Fabrication assembly/spool definitions
 - Bi-directional data sync
 
 ### MEP Estimation Software
@@ -1115,7 +1116,7 @@ Corsa streamlines the fabrication process by connecting office planning with sho
 
 **Role-Optimized Interfaces**: Specialized UX for office, shop, and field users instead of one-size-fits-all
 
-**Visual Workflows**: 3D model-driven processes for intuitive spool creation and change management
+**Visual Workflows**: 3D model-driven processes for intuitive assembly creation and change management
 
 **AI-Powered Intelligence**: Machine learning for scheduling, spooling, and continuous improvement
 
