@@ -1,5 +1,5 @@
-<div id="allEstimatesPage" *transloco="let t">
-  <div class="allEstimatesContainer hasBreadcrumbs">
+<div id="allEstimatesPage" *transloco="let t" class="hasBreadcrumbs">
+  <div class="allEstimatesContainer">
     <mep-hcui-all-estimate-grid *ngIf="isAuthenticated$ | async"></mep-hcui-all-estimate-grid>
 
     <div class="logout-container" *ngIf="!(isAuthenticated$ | async)">
