@@ -11,8 +11,7 @@ describe(BsSimpleModalComponent.name, () => {
 
     beforeEach(async() => {
       await TestBed.configureTestingModule({
-            declarations: [ BsSimpleModalComponent, PrimaryButtonComponent ],
-            imports: [RouterTestingModule]
+            imports: [RouterTestingModule, BsSimpleModalComponent, PrimaryButtonComponent]
         })
         .compileComponents();
     });

@@ -5,7 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { EditingUnitRow, UnitDto, UnitOfMeasureAndMetadata, UnitRepository, UnitsFacade, UnitSystemDto, UnitSystem as UnitSystemVM, UnitTypeDto, UnitType as UnitTypeVM, Unit as UnitVM } from '@hcworkspace/ecui/shared/units/data-access';
 import { UnitRowContainerComponent, UnitRowExpandedComponent } from '@hcworkspace/ecui/shared/units/feature';
-import { BreadcrumbComponent, BsSimpleModalComponent, ComboTitleComponent, MoreMenuComponent, PrimaryButtonComponent, SectionHeaderComponent, SnackbarService, SpinnerComponent, TextInputComponent } from '@hcworkspace/ecui/ui-common';
+import { BreadcrumbComponent, BsSimpleModalComponent, ComboTitleComponent, MoreMenuComponent, SectionHeaderComponent, SnackbarService, SpinnerComponent, TextInputComponent } from '@hcworkspace/ecui/ui-common';
 import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
@@ -158,6 +158,7 @@ describe('UnitComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [
+        ComboTitleComponent,
         RouterTestingModule,
         FormsModule,
         HttpClientModule,
@@ -172,7 +173,7 @@ describe('UnitComponent', () => {
         TranslocoLocaleModule,
         StoreModule.forRoot({})
       ],
-      declarations: [UnitComponent, UnitRowContainerComponent, UnitRowExpandedComponent, ComboTitleComponent, SectionHeaderComponent,BreadcrumbComponent, PrimaryButtonComponent, SpinnerComponent, BsSimpleModalComponent, MockComponent(MoreMenuComponent)],
+      declarations: [UnitComponent, UnitRowContainerComponent, UnitRowExpandedComponent, SectionHeaderComponent,BreadcrumbComponent, SpinnerComponent, BsSimpleModalComponent, MockComponent(MoreMenuComponent)],
       providers: [
         SnackbarService,
         { provide: Store },
