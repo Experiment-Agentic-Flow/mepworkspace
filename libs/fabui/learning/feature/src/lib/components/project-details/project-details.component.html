@@ -324,20 +324,15 @@
                 <div class="accordion-content" [@drillDown]="getDrillDownState(source.name)">
                   @let items = getFilteredItems(source);
                   
-                  @if (items.folders.length === 0 && items.files.length === 0) {
-                    <div class="empty-state-small">
-                      <i class="modus-icons">folder_open</i>
-                      <p>No files or folders found</p>
-                    </div>
-                  } @else {
-                    <!-- View Toggle and Breadcrumbs for this source -->
+                  <!-- View Toggle and Breadcrumbs for this source (always visible when inside a folder) -->
+                  @if (isInSource(source.name)) {
                     <div class="source-view-controls">
                       <!-- Breadcrumbs (always visible, showing current location) -->
                       <div class="breadcrumb-nav">
                         <button 
                           type="button" 
                           class="breadcrumb-item" 
-                          [class.active]="!isInSource(source.name)"
+                          [class.active]="false"
                           (click)="onBreadcrumbClick(-1, source.name)">
                           <i class="modus-icons">home</i>
                         </button>
@@ -357,7 +352,7 @@
                       <div style="flex: 1;"></div>
                       
                       <!-- View Toggle -->
-                      @if (showViewToggle()) {
+                      @if (showViewToggle() && (items.folders.length > 0 || items.files.length > 0)) {
                         <div class="view-toggle-group">
                           <modus-wc-button
                             [variant]="viewMode() === 'grid' ? 'fill' : 'outlined'"
@@ -378,6 +373,14 @@
                         </div>
                       }
                     </div>
+                  }
+                  
+                  @if (items.folders.length === 0 && items.files.length === 0) {
+                    <div class="empty-state-small">
+                      <i class="modus-icons">folder_open</i>
+                      <p>No files or folders found</p>
+                    </div>
+                  } @else {
 
                     <!-- Grid/List View for Files and Folders -->
                     <!-- Folders Section -->
