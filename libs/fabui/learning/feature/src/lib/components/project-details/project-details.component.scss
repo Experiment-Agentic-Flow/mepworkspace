@@ -420,17 +420,15 @@
   columns: 340px 3; // Min 340px width, max 3 columns (prevents too many columns on large screens)
   column-gap: 1rem;
   margin-top: 1rem;
-  
-  // Each card becomes a column item
-  .corsa-view-card {
-    break-inside: avoid; // Prevent cards from splitting across columns
-    margin-bottom: 1rem; // Space between cards (replaces grid gap)
-    display: inline-block; // Required for break-inside to work properly
-    width: 100%; // Card fills the column width
-  }
 }
 
 .corsa-view-card {
+  // Masonry column behavior
+  break-inside: avoid; // Prevent cards from splitting across columns
+  margin-bottom: 1rem; // Space between cards (replaces grid gap)
+  width: 100%; // Card fills the column width
+  
+  // Card styling
   background: white;
   border: 2px solid var(--modus-gray-2, #e5e7eb);
   border-radius: 0.5rem;
@@ -440,8 +438,7 @@
   display: flex;
   flex-direction: column;
   position: relative;
-  overflow: hidden; // Prevent content overflow
-  box-sizing: border-box; // Include padding in width calculation
+  box-sizing: border-box; // Include padding/border in width calculation
   
   &:hover {
     border-color: #0063a3;
@@ -477,9 +474,10 @@
   
   .view-thumbnails {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); // Flexible columns, max 3 items
+    grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); // Flexible grid
     gap: 0.5rem;
     margin-bottom: 0.75rem;
+    width: 100%; // Full card width
     max-width: 100%; // Prevent overflow
     
     .thumbnail-item {
