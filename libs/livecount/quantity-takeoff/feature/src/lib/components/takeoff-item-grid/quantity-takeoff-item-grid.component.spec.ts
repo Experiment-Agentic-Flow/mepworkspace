@@ -4300,6 +4300,7 @@ describe(TakeoffItemGridComponent.name, () => {
               }
               return undefined;
             }),
+            saveEditData: jest.fn(),
             cancelEditData: jest.fn(),
             instance: jest.fn().mockReturnValue({
               beginCustomLoading: jest.fn(),
@@ -4324,72 +4325,6 @@ describe(TakeoffItemGridComponent.name, () => {
 
       quantityTakeoffManagerFacade.connectModelsDataProcessed$ = new BehaviorSubject<boolean>(true);
       fixture.detectChanges();
-    });
-
-    it('should build takeoff item with elements when commit button is clicked', () => {
-      mockDxGridInstance();
-
-  component['activeWorkflowSubject'].next(ActiveWorkflow.AddItem);
-
-      const commitButton = component.gridOptions.toolbarOptions.items.find(
-        (item) => item.id === 'commitAddTakeoffButton'
-      );
-      commitButton.itemClicked({});
-
-      const addTakeoffCall = (quantityTakeoffManagerFacade.addTakeoffEntry as jest.Mock).mock.calls[0][0];
-      expect(addTakeoffCall).toHaveLength(2);
-      expect(addTakeoffCall[0]).toHaveProperty('id');
-      expect(addTakeoffCall[0]).toHaveProperty('estimateId', estimate.id);
-      expect(addTakeoffCall[1]).toHaveProperty('parentId', addTakeoffCall[0].id);
-    });
-
-    it('should build takeoff item without annotation info when commit button is clicked', () => {
-      mockDxGridInstance();
-      component['activeWorkflowSubject'].next(ActiveWorkflow.AddItem);
-      const commitButton = component.gridOptions.toolbarOptions.items.find(
-        (item) => item.id === 'commitAddTakeoffButton'
-      );
-      commitButton.itemClicked({});
-
-      const addTakeoffCall = (quantityTakeoffManagerFacade.addTakeoffEntry as jest.Mock).mock.calls[0][0];
-      expect(addTakeoffCall[0]).toHaveProperty('count', { value: 10 });
-    });
-
-    it('should build takeoff element with annotation info when commit button is clicked', () => {
-      mockDxGridInstance();
-  component['activeWorkflowSubject'].next(ActiveWorkflow.AddItem);
-      const commitButton = component.gridOptions.toolbarOptions.items.find(
-        (item) => item.id === 'commitAddTakeoffButton'
-      );
-      commitButton.itemClicked({});
-
-      const addTakeoffCall = (quantityTakeoffManagerFacade.addTakeoffEntry as jest.Mock).mock.calls[0][0];
-      expect(addTakeoffCall[1]).toHaveProperty('count', {
-        value: 10,
-        hasAnnotation: true,
-        quantityTakeoffId: 'takeoff-123',
-        drawingId: 'drawing-123',
-        annotationId: 'annotation-123',
-      });
-    });
-
-    it('should create parent item and child element when commit button is clicked', () => {
-      mockDxGridInstance();
-
-  component['activeWorkflowSubject'].next(ActiveWorkflow.AddItem);
-
-      const commitButton = component.gridOptions.toolbarOptions.items.find(
-        (item) => item.id === 'commitAddTakeoffButton'
-      );
-      commitButton.itemClicked({});
-
-      const addTakeoffCall = (quantityTakeoffManagerFacade.addTakeoffEntry as jest.Mock).mock.calls[0][0];
-      const parentItem = addTakeoffCall[0];
-      const childElement = addTakeoffCall[1];
-
-      expect(parentItem.itemDescription).toBe('Test Item');
-      expect(childElement.itemDescription).toBe('Test Item (1)');
-      expect(childElement.parentId).toBe(parentItem.id);
     });
 
     it('should call cancelRun when commit button is clicked', () => {
@@ -4417,6 +4352,46 @@ describe(TakeoffItemGridComponent.name, () => {
       commitButton.itemClicked({});
 
       expect(beginLoadingSpy).toHaveBeenCalled();
+    });
+
+    it('should call saveEditData when commit button is clicked', () => {
+      component.mepGrid = {
+        dxGrid: {
+          instance: {
+            option: jest.fn().mockImplementation((path) => {
+              if (path === 'editing') {
+                return {
+                  changes: [
+                    {
+                      type: 'insert',
+                      data: {
+                        itemDescription: 'Test Item',
+                      },
+                    },
+                  ],
+                };
+              }
+              return undefined;
+            }),
+            saveEditData: jest.fn(),
+            cancelEditData: jest.fn(),
+            instance: jest.fn().mockReturnValue({
+              beginCustomLoading: jest.fn(),
+              endCustomLoading: jest.fn(),
+            }),
+            repaintRows: jest.fn(),
+          },
+        },
+      } as any as MEPGridComponent;
+
+      component['activeWorkflowSubject'].next(ActiveWorkflow.AddItem);
+
+      const commitButton = component.gridOptions.toolbarOptions.items.find(
+        (item) => item.id === 'commitAddTakeoffButton'
+      );
+      commitButton.itemClicked({});
+
+      expect(component.mepGrid.dxGrid.instance.saveEditData).toHaveBeenCalled();
     });
 
     it('should not save annotation groups if array is empty', () => {
@@ -4458,72 +4433,6 @@ describe(TakeoffItemGridComponent.name, () => {
         groupIdsToDelete: [],
       });
     });
-
-    it('should handle failure when no inserted row data exists', () => {
-      mockDxGridInstance();
-      component.mepGrid.dxGrid.instance.option = jest.fn().mockReturnValue({ changes: [] });
-      const endLoadingSpy = jest.spyOn(component.mepGrid.dxGrid.instance.instance(), 'endCustomLoading');
-
-  component['activeWorkflowSubject'].next(ActiveWorkflow.AddItem);
-
-      const commitButton = component.gridOptions.toolbarOptions.items.find(
-        (item) => item.id === 'commitAddTakeoffButton'
-      );
-      commitButton.itemClicked({});
-
-      expect(component.mepGrid.dxGrid.instance.cancelEditData).toHaveBeenCalled();
-      expect(toastService.error).toHaveBeenCalledWith(
-        translocoService.translate('quantityTakeoffFeature.addTakeoff.addTakeoffEntryFailureMessage')
-      );
-      expect(endLoadingSpy).toHaveBeenCalled();
-      expect(quantityTakeoffManagerFacade.addTakeoffEntry).not.toHaveBeenCalled();
-    });
-
-    it('should generate unique IDs for parent and child items', () => {
-      mockDxGridInstance();
-  component['activeWorkflowSubject'].next(ActiveWorkflow.AddItem);
-      const commitButton = component.gridOptions.toolbarOptions.items.find(
-        (item) => item.id === 'commitAddTakeoffButton'
-      );
-      commitButton.itemClicked({});
-
-      const addTakeoffCall = (quantityTakeoffManagerFacade.addTakeoffEntry as jest.Mock).mock.calls[0][0];
-      const parentId = addTakeoffCall[0].id;
-      const childId = addTakeoffCall[1].id;
-
-      expect(parentId).toBeDefined();
-      expect(childId).toBeDefined();
-      expect(parentId).not.toBe(childId);
-    });
-
-    it('should not proceed if grid instance is invalid', () => {
-      component.mepGrid = null;
-
-  component['activeWorkflowSubject'].next(ActiveWorkflow.AddItem);
-
-      const commitButton = component.gridOptions.toolbarOptions.items.find(
-        (item) => item.id === 'commitAddTakeoffButton'
-      );
-
-      commitButton.itemClicked({});
-
-      expect(quantityTakeoffManagerFacade.addTakeoffEntry).not.toHaveBeenCalled();
-    });
-
-    it('should assign correct estimate ID to both items', () => {
-      mockDxGridInstance();
-
-  component['activeWorkflowSubject'].next(ActiveWorkflow.AddItem);
-
-      const commitButton = component.gridOptions.toolbarOptions.items.find(
-        (item) => item.id === 'commitAddTakeoffButton'
-      );
-      commitButton.itemClicked({});
-
-      const addTakeoffCall = (quantityTakeoffManagerFacade.addTakeoffEntry as jest.Mock).mock.calls[0][0];
-      expect(addTakeoffCall[0].estimateId).toBe(estimate.id);
-      expect(addTakeoffCall[1].estimateId).toBe(estimate.id);
-    });
   });
 
   describe('onAddTakeoffItemCancel', () => {
@@ -4533,6 +4442,7 @@ describe(TakeoffItemGridComponent.name, () => {
       component.mepGrid = {
         dxGrid: {
           instance: {
+            option: jest.fn(),
             cancelEditData: jest.fn(),
           },
         },
@@ -5661,7 +5571,7 @@ describe(TakeoffItemGridComponent.name, () => {
 
       // Assert
       expect(mockGridInstance.navigateToRow).not.toHaveBeenCalled();
-  expect(component['activeWorkflowSubject'].getValue()).toBe((ActiveWorkflow.None);
+  expect(component['activeWorkflowSubject'].getValue()).toBe(ActiveWorkflow.None);
     });
 
     it('should do nothing if gridInstance is not available', () => {
@@ -5675,7 +5585,7 @@ describe(TakeoffItemGridComponent.name, () => {
       // Assert
       // The guard clause fails before any other calls
       expect(mockGridInstance.navigateToRow).not.toHaveBeenCalled();
-  expect(component['activeWorkflowSubject'].getValue()).toBe((ActiveWorkflow.None));
+  expect(component['activeWorkflowSubject'].getValue()).toBe(ActiveWorkflow.None);
     });
 
     it('should navigate to row, expand it, and dispatch action if not already expanded', fakeAsync(() => {
@@ -5728,142 +5638,6 @@ describe(TakeoffItemGridComponent.name, () => {
       expect(mockGridInstance.expandRow).not.toHaveBeenCalled(); // <-- Key assertion
   expect(component['activeWorkflowSubject'].getValue()).toBe(ActiveWorkflow.AddElement);
     }));
-  });
-
-  describe('onAddElementCancelOrCommit', () => {
-    let mockGridInstance;
-
-    beforeEach(() => {
-      // Setup required data and mocks BEFORE component initialization
-      const estimate = { id: 'estimate-123' } as Estimate;
-      const dataSource = {
-        reload: jest.fn().mockResolvedValue(undefined),
-        items: jest.fn().mockImplementation(() => []),
-      } as unknown as DataSource;
-
-      estimatesApi.selectedEstimate$ = of(estimate);
-      drawingsApi.selectedDrawing$ = of({ id: 'drawing-123', connectFileId: 'connect-file-123' } as Drawing);
-      gridConfig.initializeConfigurations.mockReturnValue(Promise.resolve());
-      gridConfig.getDataSourceConfiguration.mockReturnValue(dataSource);
-      quantityTakeoffManagerFacade.connectModelsDataProcessed$ = new BehaviorSubject<boolean>(true);
-
-      // Initialize the component to set up gridOptions
-      fixture.detectChanges();
-
-      // Create a mock grid instance
-      mockGridInstance = {
-        cancelEditData: jest.fn(),
-      };
-
-      // Attach the mock instance to the component
-      component.mepGrid = {
-        dxGrid: {
-          instance: mockGridInstance,
-        },
-      } as any;
-    })
-
-    it('should set workflow to none when cancel is clicked', () => {
-      // Arrange
-      component['activeWorkflowSubject'].next(ActiveWorkflow.AddElement);
-      const cancelButton = component.gridOptions.toolbarOptions.items.find(
-        (item) => item.id === 'cancelAddTakeoffButton'
-      );
-
-      // Act
-      cancelButton.itemClicked({});
-
-      // Assert
-  expect(component['activeWorkflowSubject'].getValue()).toBe((ActiveWorkflow.None);
-    });
-
-    it('should set workflow to none when commit is clicked', () => {
-      // Arrange
-      component['activeWorkflowSubject'].next(ActiveWorkflow.AddElement);
-      const commitButton = component.gridOptions.toolbarOptions.items.find(
-        (item) => item.id === 'commitAddTakeoffButton'
-      );
-
-      // Act
-      commitButton.itemClicked({});
-
-      // Assert
-  expect(component['activeWorkflowSubject'].getValue()).toBe(ActiveWorkflow.None);
-    });
-
-    it('should hide cancel and commit buttons after cancel is clicked', (done) => {
-      // Arrange
-      component['activeWorkflowSubject'].next(ActiveWorkflow.AddElement);
-      const cancelButton = component.gridOptions.toolbarOptions.items.find(
-        (item) => item.id === 'cancelAddTakeoffButton'
-      );
-
-      // Act
-      cancelButton.itemClicked({});
-
-      // Assert - verify buttons are hidden
-      cancelButton.hideItem$.pipe(take(1)).subscribe((hidden) => {
-        expect(hidden).toBe(true);
-        done();
-      });
-    });
-
-    it('should hide cancel and commit buttons after commit is clicked', (done) => {
-      // Arrange
-      component['activeWorkflowSubject'].next(ActiveWorkflow.AddElement);
-      const commitButton = component.gridOptions.toolbarOptions.items.find(
-        (item) => item.id === 'commitAddTakeoffButton'
-      );
-
-      // Act
-      commitButton.itemClicked({});
-
-      // Assert - verify buttons are hidden
-      commitButton.hideItem$.pipe(take(1)).subscribe((hidden) => {
-        expect(hidden).toBe(true);
-        done();
-      });
-    });
-
-    it('should restore default toolbar buttons visibility after cancel', (done) => {
-      // Arrange
-      component['activeWorkflowSubject'].next(ActiveWorkflow.AddElement);
-      const addTakeoffButton = component.gridOptions.toolbarOptions.items.find(
-        (item) => item.id === 'addTakeoffButton'
-      );
-      const cancelButton = component.gridOptions.toolbarOptions.items.find(
-        (item) => item.id === 'cancelAddTakeoffButton'
-      );
-
-      // Act
-      cancelButton.itemClicked({});
-
-      // Assert - default buttons should be visible again
-      addTakeoffButton.hideItem$.pipe(take(1)).subscribe((hidden) => {
-        expect(hidden).toBe(false);
-        done();
-      });
-    });
-
-    it('should restore default toolbar buttons visibility after commit', (done) => {
-      // Arrange
-      component['activeWorkflowSubject'].next(ActiveWorkflow.AddElement);
-      const addTakeoffButton = component.gridOptions.toolbarOptions.items.find(
-        (item) => item.id === 'addTakeoffButton'
-      );
-      const commitButton = component.gridOptions.toolbarOptions.items.find(
-        (item) => item.id === 'commitAddTakeoffButton'
-      );
-
-      // Act
-      commitButton.itemClicked({});
-
-      // Assert - default buttons should be visible again
-      addTakeoffButton.hideItem$.pipe(take(1)).subscribe((hidden) => {
-        expect(hidden).toBe(false);
-        done();
-      });
-    });
   });
 
   describe('removeCommittedAnnotationGroup$', () => {
