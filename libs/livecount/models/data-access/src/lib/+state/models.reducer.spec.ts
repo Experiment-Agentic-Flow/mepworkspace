@@ -91,25 +91,11 @@ describe('Models Reducer', () => {
     });
 
     it('should remove deleted model from modelsList', () => {
-      const state = { modelsList: models, isModelDeleted: undefined };
-      const action = ModelsActions.deleteModelSuccess({ modelIds: models[0].id });
+      const state = { modelsList: models };
+      const action = ModelsActions.deleteModelsSuccess({ modelIds: models[0].id });
       const result: ModelsState = modelsReducer(<any>state, action);
 
       expect(result.modelsList.length).toBe(0);
-      expect(result.isModelDeleted).toBeTrue();
-    });
-
-    it('should set isModelDeleted to false on delete error', () => {
-      const state = {
-        modelsList: models,
-        isModelDeleted: undefined,
-      };
-      const action = ModelsActions.deleteModelError({ error: 'delete error' });
-      const result: ModelsState = modelsReducer(<any>state, action);
-
-      expect(result.isModelDeleted).toBe(false);
-      expect(result.modelsList.length).toBe(1);
-      expect(result.modelsList).toEqual(models);
     });
 
     it('should set model3DTakeoffItemsAdded as true', () => {
