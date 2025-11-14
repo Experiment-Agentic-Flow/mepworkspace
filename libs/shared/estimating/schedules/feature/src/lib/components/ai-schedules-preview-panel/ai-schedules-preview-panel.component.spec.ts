@@ -1,18 +1,12 @@
 import { ScrollingModule } from '@angular/cdk/scrolling';
-import { signal, SimpleChange, SimpleChanges, WritableSignal } from '@angular/core';
-import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { signal, WritableSignal } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
-import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
-import { DrawingsApiService } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { ConnectDrawingsDropdownFoldersComponent } from '@hcworkspace/shared/estimating/drawings/feature';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { MockComponent, MockModule, MockService } from 'ng-mocks';
+import { MockComponent, MockModule } from 'ng-mocks';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
-import { of } from 'rxjs';
 import { AiSchedulesPreviewPanelComponent } from './ai-schedules-preview-panel.component';
 import { AiSchedulesPreviewGridComponent } from '../ai-schedules-preview-grid/ai-schedules-preview-grid.component';
 import { AISchedule } from '@hcworkspace/shared/estimating/content/assembly-library/model';
@@ -21,18 +15,12 @@ import { By } from '@angular/platform-browser';
 describe('AiDesignationsPreviewPanelComponent  ', () => {
   let component: AiSchedulesPreviewPanelComponent;
   let fixture: ComponentFixture<AiSchedulesPreviewPanelComponent>;
-  let SchedulesFacade: SchedulesFacade;
   let selectedDrawingSignal: WritableSignal<Drawing>;
   let aiSchedulesSignal: WritableSignal<AISchedule[]>;
 
   beforeEach(async () => {
     selectedDrawingSignal = signal(null);
     aiSchedulesSignal = signal([]);
-
-    SchedulesFacade = MockService(SchedulesFacade, {
-      aiSchedules: aiSchedulesSignal,
-      aiSelectedDrawing: selectedDrawingSignal,
-    });
 
     await TestBed.configureTestingModule({
       imports: [
@@ -49,7 +37,6 @@ describe('AiDesignationsPreviewPanelComponent  ', () => {
         MockModule(ScrollingModule),
       ],
       declarations: [AiSchedulesPreviewPanelComponent, MockComponent(AiSchedulesPreviewGridComponent)],
-      providers: [{ provide: SchedulesFacade, useValue: SchedulesFacade }],
     }).compileComponents();
   });
 

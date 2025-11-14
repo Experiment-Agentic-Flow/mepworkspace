@@ -1,5 +1,5 @@
 import { CUSTOM_ELEMENTS_SCHEMA, signal, EventEmitter, Directive, Input }    from '@angular/core';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-styles/api';
@@ -7,7 +7,7 @@ import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { AISchedule } from '@hcworkspace/shared/estimating/content/assembly-library/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { SchedulesDrawingThumbnailsListComponent } from '../../components/schedules-drawing-thumbnails-list/schedules-drawing-thumbnails-list.component';
-import { MockComponent, MockService } from 'ng-mocks';
+import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
@@ -15,6 +15,7 @@ import {
   CanvasComponent,
   CanvasLassoToolbarComponent,
   CanvasLayoutComponent,
+  SharedEstimatingGraphicalTakeoffFeatureModule,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { CommonModule } from '@angular/common';
 import { Industry } from '@hcworkspace/shared/estimating/industries/model';
@@ -71,11 +72,13 @@ describe('AiScheduleReaderComponent ', () => {
 
     estimatesApi = MockService(EstimatesApi);
     estimatesApi.selectedEstimateId = signal(null);
-    estimatesApi.selectedEstimateId$ = EMPTY;
-    estimatesApi.selectedEstimate$ = EMPTY; // Default value to prevent undefined errors
+    estimatesApi.selectedEstimateId$ = of(null);
+    estimatesApi.selectedEstimate$ = of(null); // Default value to prevent undefined errors
 
-    sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi);
-    sharedGraphicalTakeoffApi.cancelSelectionRectangle = jest.fn();
+    sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
+      cancelSelectionRectangle: jest.fn(),
+      cancelAllSelectionRectangles: jest.fn(),
+    });
 
     authenticateApi = MockService(AuthenticateApi, {
       userId: signal('test-user-id'),
@@ -86,6 +89,7 @@ describe('AiScheduleReaderComponent ', () => {
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       imports: [
         AiScheduleReaderComponent,
+        MockModule(SharedEstimatingGraphicalTakeoffFeatureModule),
         MockComponent(CanvasComponent),
         MockComponent(SchedulesDrawingThumbnailsListComponent),
         MockComponent(CanvasLayoutComponent),
@@ -109,7 +113,13 @@ describe('AiScheduleReaderComponent ', () => {
         { provide: EstimatesApi, useFactory: () => estimatesApi },
         { provide: AnnotationStylesApi, useValue: annotationStylesApi },
       ],
-    }).compileComponents();
+    }).overrideComponent(AiScheduleReaderComponent, {
+        set: {
+          providers: [
+            { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
+          ],
+        },
+      }).compileComponents();
    
   });
 
@@ -134,76 +144,116 @@ describe('AiScheduleReaderComponent ', () => {
 
   describe('Constructor effect', () => {
     describe('load job styles ', () => {
-      it('should load job styles when they are not loaded', () => {
-        const annotationStylesApi = TestBed.inject(AnnotationStylesApi);
-
-        jobStylesSubject.next([]); // No job styles loaded
-
+      it('should load job styles when they are not loaded', fakeAsync(() => {
         const estimate: Estimate = {
-          id: 'id',
+          id: '123',
           name: 'estimateName',
           industry: Industry.Electrical,
         } as Estimate;
 
-        const estimatesApi = TestBed.inject(EstimatesApi);
-        estimatesApi.selectedEstimate$ = of(estimate);
-        estimatesApi.selectedEstimateId$ = of('id');
+        // Create fresh BehaviorSubjects for this test
+        const estimateIdSubject = new BehaviorSubject('123');
+        const selectedEstimateSubject = new BehaviorSubject(estimate);
+        const testJobStylesSubject = new BehaviorSubject<any>([]);
+
+        // Configure TestBed with properly configured mocks
+        TestBed.overrideProvider(EstimatesApi, {
+          useValue: {
+            selectedEstimateId: signal('123'),
+            selectedEstimateId$: estimateIdSubject.asObservable(),
+            selectedEstimate$: selectedEstimateSubject.asObservable(),
+          }
+        });
+
+        TestBed.overrideProvider(AnnotationStylesApi, {
+          useValue: {
+            jobStyles$: testJobStylesSubject.asObservable(),
+            loadJobStyles: jest.fn(),
+          }
+        });
 
         initComponent();
+        tick(); // Allow async operations to complete
 
-        fixture.detectChanges();
-
-        expect(annotationStylesApi.loadJobStyles).toHaveBeenCalledWith('id', Industry.Electrical);
-      });
-
-      it('should load job styles when they are loaded for another job', () => {
         const annotationStylesApi = TestBed.inject(AnnotationStylesApi);
+        expect(annotationStylesApi.loadJobStyles).toHaveBeenCalledWith('123', Industry.Electrical);
+      }));
 
-        jobStylesSubject.next([
-          { id: '1', jobId: 'job-id', name: 'style-name-1' } as Style,
-          { id: '2', jobId: 'job-id', name: 'style-name-2' } as Style,
+      it('should load job styles when they are loaded for another job', fakeAsync(() => {
+        const estimate: Estimate = {
+          id: 'current-job-id',
+          name: 'estimateName',
+          industry: Industry.Electrical,
+        } as Estimate;
+
+        // Create fresh BehaviorSubjects for this test
+        const estimateIdSubject = new BehaviorSubject('current-job-id');
+        const selectedEstimateSubject = new BehaviorSubject(estimate);
+        const testJobStylesSubject = new BehaviorSubject<any>([
+          { id: '1', jobId: 'different-job-id', name: 'style-name-1' } as Style,
+          { id: '2', jobId: 'different-job-id', name: 'style-name-2' } as Style,
         ]);
 
+        // Configure TestBed with properly configured mocks
+        TestBed.overrideProvider(EstimatesApi, {
+          useValue: {
+            selectedEstimateId: signal('current-job-id'),
+            selectedEstimateId$: estimateIdSubject.asObservable(),
+            selectedEstimate$: selectedEstimateSubject.asObservable(),
+          }
+        });
+
+        TestBed.overrideProvider(AnnotationStylesApi, {
+          useValue: {
+            jobStyles$: testJobStylesSubject.asObservable(),
+            loadJobStyles: jest.fn(),
+          }
+        });
+
+        initComponent();
+        tick(); // Allow async operations to complete
+
+        const annotationStylesApi = TestBed.inject(AnnotationStylesApi);
+        expect(annotationStylesApi.loadJobStyles).toHaveBeenCalledWith('current-job-id', Industry.Electrical);
+      }));
+
+      it('should not load job styles when they are already loaded for the same job', fakeAsync(() => {
         const estimate: Estimate = {
-          id: 'id',
+          id: 'same-job-id',
           name: 'estimateName',
           industry: Industry.Electrical,
         } as Estimate;
 
-        const estimatesApi = TestBed.inject(EstimatesApi);
-        estimatesApi.selectedEstimate$ = of(estimate);
-        estimatesApi.selectedEstimateId$ = of('id');
-
-        initComponent();
-
-        fixture.detectChanges();
-
-        expect(annotationStylesApi.loadJobStyles).toHaveBeenCalledWith('id', Industry.Electrical);
-      });
-
-      it('should not load job styles when they are already loaded for the same job', () => {
-        const annotationStylesApi = TestBed.inject(AnnotationStylesApi);
-
-        jobStylesSubject.next([
-          { id: '1', jobId: 'job-id', name: 'style-name-1' } as Style,
-          { id: '2', jobId: 'job-id', name: 'style-name-2' } as Style,
+        // Create fresh BehaviorSubjects for this test
+        const estimateIdSubject = new BehaviorSubject('same-job-id');
+        const selectedEstimateSubject = new BehaviorSubject(estimate);
+        const testJobStylesSubject = new BehaviorSubject<any>([
+          { id: '1', jobId: 'same-job-id', name: 'style-name-1' } as Style,
+          { id: '2', jobId: 'same-job-id', name: 'style-name-2' } as Style,
         ]);
 
-        const estimate: Estimate = {
-          id: 'id',
-          name: 'estimateName',
-          industry: Industry.Electrical,
-        } as Estimate;
+        // Configure TestBed with properly configured mocks
+        TestBed.overrideProvider(EstimatesApi, {
+          useValue: {
+            selectedEstimateId: signal('same-job-id'),
+            selectedEstimateId$: estimateIdSubject.asObservable(),
+            selectedEstimate$: selectedEstimateSubject.asObservable(),
+          }
+        });
 
-        const estimatesApi = TestBed.inject(EstimatesApi);
-        estimatesApi.selectedEstimate$ = of(estimate);
-        estimatesApi.selectedEstimateId$ = of('job-id');
+        TestBed.overrideProvider(AnnotationStylesApi, {
+          useValue: {
+            jobStyles$: testJobStylesSubject.asObservable(),
+            loadJobStyles: jest.fn(),
+          }
+        });
+
         initComponent();
+        tick(); // Allow async operations to complete
 
-        fixture.detectChanges();
-
+        const annotationStylesApi = TestBed.inject(AnnotationStylesApi);
         expect(annotationStylesApi.loadJobStyles).not.toHaveBeenCalled();
-      });
+      }));
     });
 
     it('should update getAiSchedulesSuccess and processSchedulesButtonDisabled when aiSchedules changes and is for the current drawing', () => {
@@ -322,13 +372,17 @@ describe('AiScheduleReaderComponent ', () => {
   });
 
   describe('conditional rendering', () => {
-    it('should display "no drawing selected" message when selectedDrawing is null', () => {
+    it('should display "no drawing selected" message when selectedDrawing is null', async () => {
+      // Ensure the schedulesFacade returns null for selectedDrawing
+      schedulesFacade.aiSelectedDrawing = signal(null);
+      
       initComponent();
-      // Default state: selectedDrawing is null
-
-      // Verify the message is displayed
       fixture.detectChanges();
 
+      // Wait for async operations and force another change detection
+      await fixture.whenStable();
+      fixture.detectChanges();
+      
       const noDrawingContainer = fixture.debugElement.query(By.css('#noDrawingSelectedContainer'));
       const noDrawingMessage = fixture.debugElement.query(By.css('#noDrawingSelectedMessage'));
       const noDrawingDescription = fixture.debugElement.query(By.css('#noDrawingSelectedDescription'));
@@ -338,19 +392,24 @@ describe('AiScheduleReaderComponent ', () => {
       expect(noDrawingDescription).toBeTruthy();
     });
 
-    it('should not display "no drawing selected" message when a drawing is selected', () => {
-      schedulesFacade.aiSelectedDrawing = signal({
+    it('should not display "no drawing selected" message when a drawing is selected', async () => {
+      // Set up a selected drawing
+      const mockDrawing = {
         id: '1',
         name: 'Test Drawing',
         isDigitalDrawing: true,
-      } as Drawing);
+      } as Drawing;
+      
+      schedulesFacade.aiSelectedDrawing = signal(mockDrawing);
       initComponent();
-
       fixture.detectChanges();
 
-      // Verify the message is not displayed
+      // Wait for async operations and force another change detection
+      await fixture.whenStable();
+      fixture.detectChanges();
+      
+      // Verify the message is not displayed (should be null/falsy when drawing is selected)
       const noDrawingContainer = fixture.debugElement.query(By.css('#noDrawingSelectedContainer'));
-
       expect(noDrawingContainer).toBeFalsy();
     });
   });
@@ -366,6 +425,31 @@ describe('AiScheduleReaderComponent ', () => {
       component.onSelectedDrawingChanged(<any>mockDrawing);
 
       expect(schedulesFacade.scheduleDrawingSelected).toHaveBeenCalledWith(mockDrawing);
+    });
+  });
+
+   describe('onClosePopUp', () => {
+    it('should emit cancelButton clicked', () => {
+      initComponent();
+      jest.spyOn(component.cancelButtonClicked, 'emit');
+
+      component.onClosePopUp();
+      expect(component.cancelButtonClicked.emit).toHaveBeenCalled();
+    });
+  });
+
+  describe('resetReader', () => {
+    it('should reset the reader state', () => {
+      jest.spyOn(schedulesFacade, 'scheduleDrawingSelected');
+      jest.spyOn(sharedGraphicalTakeoffApi, 'cancelAllSelectionRectangles');
+      jest.spyOn(schedulesFacade, 'deleteAllSchedules');
+      initComponent();  
+
+      component.resetReader();
+
+      expect(schedulesFacade.scheduleDrawingSelected).toHaveBeenCalledWith(null);
+      expect(sharedGraphicalTakeoffApi.cancelAllSelectionRectangles).toHaveBeenCalled();
+      expect(schedulesFacade.deleteAllSchedules).toHaveBeenCalled();
     });
   });
 
@@ -464,14 +548,22 @@ describe('AiScheduleReaderComponent ', () => {
       expect(component.cancelButtonClicked instanceof EventEmitter).toBe(true);
     });
 
-    it('should call method and emit event when cancel button is clicked', () => {
+    it('should call method and emit event when cancel button is clicked', async () => {
       initComponent();
+      fixture.detectChanges();
 
+      // Wait for the component to be fully rendered
+      await fixture.whenStable();
+      fixture.detectChanges();
+      
       const cancelSpy = jest.spyOn(component.cancelButtonClicked, 'emit');
       const cancelMethodSpy = jest.spyOn(component, 'onCancelButtonClicked');
 
       const cancelButton = fixture.debugElement.query(By.css('#cancelButton'));
+      expect(cancelButton).toBeTruthy(); // Ensure button exists
+      
       cancelButton.nativeElement.click();
+      fixture.detectChanges();
 
       expect(cancelMethodSpy).toHaveBeenCalled();
       expect(cancelSpy).toHaveBeenCalled();
