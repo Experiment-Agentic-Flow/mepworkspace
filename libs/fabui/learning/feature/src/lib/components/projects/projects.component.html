@@ -443,129 +443,133 @@
               <div class="form-section">
                 <h3 class="section-title">External System Integration</h3>
                 
-                <!-- ProjectSight -->
-                <div class="integration-group">
-                  <label class="field-label-bold">Project Sight</label>
-                  <div class="radio-group">
-                    <label class="radio-label">
-                      <input
-                        type="radio"
-                        name="projectSightMode"
-                        value="create"
-                        [checked]="newProject().projectSightMode === 'create'"
-                        (change)="onSelectChange('projectSightMode', $event)"
-                      />
-                      Create new Project Sight project
-                    </label>
-                    <label class="radio-label">
-                      <input
-                        type="radio"
-                        name="projectSightMode"
-                        value="link"
-                        [checked]="newProject().projectSightMode === 'link'"
-                        (change)="onSelectChange('projectSightMode', $event)"
-                      />
-                      Link to existing Project Sight project
-                    </label>
-                  </div>
-
-                  <!-- Conditional: Portfolio input when Create is selected -->
-                  @if (newProject().projectSightMode === 'create') {
-                    <div class="form-field form-field-spaced">
-                      <modus-wc-text-input
-                        label="Portfolio"
-                        placeholder="Select or enter portfolio name"
-                        [value]="newProject().projectSightPortfolio || ''"
-                        [required]="true"
-                        helper-text="Projects will be grouped in this portfolio for administration"
-                        (inputChange)="onModusInputChange('projectSightPortfolio', $event)"
-                      ></modus-wc-text-input>
+                <!-- ProjectSight Container -->
+                <div class="integration-container">
+                  <div class="integration-group">
+                    <label class="field-label-bold">Project Sight</label>
+                    <div class="radio-group">
+                      <label class="radio-label">
+                        <input
+                          type="radio"
+                          name="projectSightMode"
+                          value="create"
+                          [checked]="newProject().projectSightMode === 'create'"
+                          (change)="onSelectChange('projectSightMode', $event)"
+                        />
+                        Create new Project Sight project
+                      </label>
+                      <label class="radio-label">
+                        <input
+                          type="radio"
+                          name="projectSightMode"
+                          value="link"
+                          [checked]="newProject().projectSightMode === 'link'"
+                          (change)="onSelectChange('projectSightMode', $event)"
+                        />
+                        Link to existing Project Sight project
+                      </label>
                     </div>
 
-                    <!-- Project Number Components -->
-                    <div class="form-row form-row-three">
-                      <div class="form-field">
+                    <!-- Conditional: Portfolio input when Create is selected -->
+                    @if (newProject().projectSightMode === 'create') {
+                      <div class="form-field form-field-spaced">
                         <modus-wc-text-input
-                          label="Prefix"
-                          placeholder="Prefix"
-                          [value]="newProject().prefix || ''"
-                          (inputChange)="onModusInputChange('prefix', $event)"
-                        ></modus-wc-text-input>
-                      </div>
-                      <div class="form-field">
-                        <modus-wc-text-input
-                          label="Sequence"
-                          placeholder="Sequence"
-                          [value]="newProject().sequence || ''"
+                          label="Portfolio"
+                          placeholder="Select or enter portfolio name"
+                          [value]="newProject().projectSightPortfolio || ''"
                           [required]="true"
-                          (inputChange)="onModusInputChange('sequence', $event)"
+                          helper-text="Projects will be grouped in this portfolio for administration"
+                          (inputChange)="onModusInputChange('projectSightPortfolio', $event)"
                         ></modus-wc-text-input>
+                      </div>
+
+                      <!-- Project Number Components -->
+                      <div class="form-row form-row-three">
+                        <div class="form-field">
+                          <modus-wc-text-input
+                            label="Prefix"
+                            placeholder="Prefix"
+                            [value]="newProject().prefix || ''"
+                            (inputChange)="onModusInputChange('prefix', $event)"
+                          ></modus-wc-text-input>
+                        </div>
+                        <div class="form-field">
+                          <modus-wc-text-input
+                            label="Sequence"
+                            placeholder="Sequence"
+                            [value]="newProject().sequence || ''"
+                            [required]="true"
+                            (inputChange)="onModusInputChange('sequence', $event)"
+                          ></modus-wc-text-input>
+                        </div>
+                        <div class="form-field">
+                          <modus-wc-text-input
+                            label="Suffix"
+                            placeholder="Suffix"
+                            [value]="newProject().suffix || ''"
+                            (inputChange)="onModusInputChange('suffix', $event)"
+                          ></modus-wc-text-input>
+                        </div>
                       </div>
                       <div class="form-field">
                         <modus-wc-text-input
-                          label="Suffix"
-                          placeholder="Suffix"
-                          [value]="newProject().suffix || ''"
-                          (inputChange)="onModusInputChange('suffix', $event)"
+                          label="Number"
+                          placeholder="Auto-generated from prefix-sequence-suffix"
+                          [value]="projectNumber()"
+                          [disabled]="true"
                         ></modus-wc-text-input>
                       </div>
-                    </div>
-                    <div class="form-field">
-                      <modus-wc-text-input
-                        label="Number"
-                        placeholder="Auto-generated from prefix-sequence-suffix"
-                        [value]="projectNumber()"
-                        [disabled]="true"
-                      ></modus-wc-text-input>
-                    </div>
-                  }
+                    }
 
-                  <!-- Conditional: Project selector when Link is selected -->
-                  @if (newProject().projectSightMode === 'link') {
-                    <div class="conditional-field">
-                      <label class="field-label">Select Project</label>
-                      <div class="empty-state-box">
-                        <p class="empty-state-text">No Project Sight projects available</p>
+                    <!-- Conditional: Project selector when Link is selected -->
+                    @if (newProject().projectSightMode === 'link') {
+                      <div class="conditional-field">
+                        <label class="field-label">Select Project</label>
+                        <div class="empty-state-box">
+                          <p class="empty-state-text">No Project Sight projects available</p>
+                        </div>
                       </div>
-                    </div>
-                  }
+                    }
+                  </div>
                 </div>
 
-                <!-- Trimble Connect -->
-                <div class="integration-group">
-                  <label class="field-label-bold">Trimble Connect</label>
-                  <div class="radio-group">
-                    <label class="radio-label">
-                      <input
-                        type="radio"
-                        name="trimbleConnectMode"
-                        value="create"
-                        [checked]="newProject().trimbleConnectMode === 'create'"
-                        (change)="onSelectChange('trimbleConnectMode', $event)"
-                      />
-                      Create new Trimble Connect project
-                    </label>
-                    <label class="radio-label">
-                      <input
-                        type="radio"
-                        name="trimbleConnectMode"
-                        value="link"
-                        [checked]="newProject().trimbleConnectMode === 'link'"
-                        (change)="onSelectChange('trimbleConnectMode', $event)"
-                      />
-                      Link to existing Trimble Connect project
-                    </label>
-                  </div>
-
-                  <!-- Conditional: Project selector when Link is selected -->
-                  @if (newProject().trimbleConnectMode === 'link') {
-                    <div class="conditional-field">
-                      <label class="field-label">Select Project</label>
-                      <div class="empty-state-box">
-                        <p class="empty-state-text">No Trimble Connect projects available</p>
-                      </div>
+                <!-- Trimble Connect Container -->
+                <div class="integration-container">
+                  <div class="integration-group">
+                    <label class="field-label-bold">Trimble Connect</label>
+                    <div class="radio-group">
+                      <label class="radio-label">
+                        <input
+                          type="radio"
+                          name="trimbleConnectMode"
+                          value="create"
+                          [checked]="newProject().trimbleConnectMode === 'create'"
+                          (change)="onSelectChange('trimbleConnectMode', $event)"
+                        />
+                        Create new Trimble Connect project
+                      </label>
+                      <label class="radio-label">
+                        <input
+                          type="radio"
+                          name="trimbleConnectMode"
+                          value="link"
+                          [checked]="newProject().trimbleConnectMode === 'link'"
+                          (change)="onSelectChange('trimbleConnectMode', $event)"
+                        />
+                        Link to existing Trimble Connect project
+                      </label>
                     </div>
-                  }
+
+                    <!-- Conditional: Project selector when Link is selected -->
+                    @if (newProject().trimbleConnectMode === 'link') {
+                      <div class="conditional-field">
+                        <label class="field-label">Select Project</label>
+                        <div class="empty-state-box">
+                          <p class="empty-state-text">No Trimble Connect projects available</p>
+                        </div>
+                      </div>
+                    }
+                  </div>
                 </div>
 
                 <!-- Automatically sync user access -->
