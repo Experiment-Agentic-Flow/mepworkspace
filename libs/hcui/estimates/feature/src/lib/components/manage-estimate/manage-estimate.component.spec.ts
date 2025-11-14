@@ -28,6 +28,7 @@ import { HcuiMcaaApi } from '@hcworkspace/hcui/mcaa/api';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 import { McaaAuthDetails } from '@hcworkspace/hcui/mcaa/models';
+import { support } from 'jquery';
 
 validateDevExtremeLicense();
 
@@ -92,6 +93,7 @@ describe('ManageEstimateComponent', () => {
 
     const featureFlagsApiStub = {
       isUkLicenseFlag$: EMPTY,
+      getFlagStatus: () => signal(false),
     };
 
     const authenticateApiStub = {
@@ -2634,7 +2636,9 @@ describe('ManageEstimateComponent', () => {
         const startCreateEstimateSpy = jest.spyOn(estimatesFacade, 'startCreateEstimate');
         const applicationSettingsApiStub: ApplicationSettingsApi = TestBed.inject(ApplicationSettingsApi);
         const hcuiWbsApiStub = TestBed.inject(HcuiWbsApi);
+        const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
 
+        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
         jest
           .spyOn(applicationSettingsApiStub, 'applicationSettings$', 'get')
           .mockReturnValue(of(<ApplicationSettings>{ region: 'US' }));
@@ -2666,6 +2670,7 @@ describe('ManageEstimateComponent', () => {
           },
           templateEstimateId: testData.selectedEstimateForCopy?.id,
           customerForest: expectedCustomerForest,
+          supportMoreWBS: true
         });
       });
     });
@@ -2719,6 +2724,7 @@ describe('ManageEstimateComponent', () => {
           },
           templateEstimateId: testData.selectedEstimateForCopy?.id,
           customerForest: expectedCustomerForest,
+          supportMoreWBS: false
         });
       });
     });
@@ -2778,6 +2784,7 @@ describe('ManageEstimateComponent', () => {
           },
           templateEstimateId: testData.selectedEstimateForCopy?.id,
           customerForest: expectedCustomerForest,
+          supportMoreWBS: false
         });
       });
     });

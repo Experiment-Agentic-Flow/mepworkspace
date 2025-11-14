@@ -1,5 +1,6 @@
 import { Inject, Injectable, signal, Signal } from '@angular/core';
 import { TAKEOFF_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/hcui/takeoff/orchestrator/tokens';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { TakeoffOrchestratorApi, TakeoffOrchestratorEvents } from '@hcworkspace/takeoff/orchestrator/api';
 import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
@@ -32,7 +33,8 @@ export class TakeoffOrchestratorApiService implements TakeoffOrchestratorApi {
   linkSuccessResult$ = this.store.select(takeoffOrchestratorQuery.getLinkSuccessResult);
   isDeleteTakeoffSuccessfully$ = this.store.select(takeoffOrchestratorQuery.getDeleteTakeoffSuccessResult);
   deleteErrorInformation$ = this.store.select(takeoffOrchestratorQuery.getDeleteErrorInformation);
-  unlinkErrorInformation$ = this.store.select(takeoffOrchestratorQuery.getUnlinkErrorInformation);
+  linkErrorInformation$ = this.takeoffOrchestratorFacade.linkErrorInformation$.pipe(map(() => undefined));
+  unlinkErrorInformation$ = this.takeoffOrchestratorFacade.unlinkErrorInformation$.pipe(map(() => undefined));
   isUnlinkedSuccessfully$ = this.store.select(takeoffOrchestratorQuery.getUnlinkSuccessResult);
   updateTakeoffByScaleChangeSuccess$ = this.actions$.pipe(
     ofType(TakeoffOrchestratorActions.updateTakeoffByScaleChangeSuccess),
@@ -78,5 +80,9 @@ export class TakeoffOrchestratorApiService implements TakeoffOrchestratorApi {
 
   unlinkLineItemAnnotation(unlinkItem: { estimateLineItemId: string; estimateId: string; annotationGroupId: string }) {
     this.takeoffOrchestratorFacade.unlinkLineItemAnnotation(unlinkItem);
+  }
+
+  setTakeoffAnnotationGroups(annotationGroups: AnnotationGroup[]) {
+    this.takeoffOrchestratorFacade.setTakeoffAnnotationGroups(annotationGroups);
   }
 }
