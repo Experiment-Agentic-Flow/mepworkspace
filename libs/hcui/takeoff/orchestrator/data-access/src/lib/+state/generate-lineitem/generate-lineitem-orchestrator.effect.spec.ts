@@ -603,6 +603,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
       };
 
       automaticFittingsFacade.fittingsSolutions$ = of([fittingSolution]);
+      annotationGroupsSignal.set(annotationGroups);
 
       const lineItem = createPartialLineItem();
       const mappedLineItem = {
@@ -619,7 +620,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
 
       const emits = [];
       effect.generateEstimateLineItem$.subscribe((action) => emits.push(action));
-      actions$.next(TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: lineItem, annotationGroups }));
+      actions$.next(TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: lineItem }));
 
       expect(emits[0]).toEqual(
         TakeoffOrchestratorAction.createComponentLineItemsAnnotations({
