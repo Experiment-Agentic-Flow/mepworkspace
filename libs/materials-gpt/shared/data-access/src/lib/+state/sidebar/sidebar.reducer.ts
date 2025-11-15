@@ -3,15 +3,21 @@ import * as SidebarActions from './sidebar.actions';
 
 export const SIDEBAR_FEATURE_KEY = 'sidebar';
 
-export interface SidebarState {}
+export interface SidebarState {
+  toggleSidebar: boolean;
+}
 
 export interface SidebarPartialState {
   readonly [SIDEBAR_FEATURE_KEY]: SidebarState;
 }
 
-export const initialState: SidebarState = {};
+export const initialState: SidebarState = {
+  toggleSidebar: false,
+};
 
-const emptyStateCopy: SidebarState = {};
+const emptyStateCopy: SidebarState = {
+  toggleSidebar: false,
+};
 
 export const sidebarReducer = createReducer(
   initialState,
@@ -21,5 +27,14 @@ export const sidebarReducer = createReducer(
   })),
   on(SidebarActions.resetState, () => {
     return emptyStateCopy;
-  })
+  }),
+  on(SidebarActions.toggleSidebar, (state, { toggleSidebar }) => ({
+    ...state,
+    toggleSidebar,
+  })),
+
+  on(SidebarActions.resetToggleSidebar, (state) => ({
+    ...state,
+    toggleSidebar: emptyStateCopy.toggleSidebar,
+  }))
 );

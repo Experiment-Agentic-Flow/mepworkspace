@@ -22,7 +22,7 @@ export const linkLineItemAnnotation = createAction(
       itemDescription: string;
       annotationSourceName: string;
       drawingId: string;
-      annotationGroupToSave?: AnnotationGroup;
+      annotationGroupsToSave?: AnnotationGroup[];
     };
   }) => ({ payload })
 );
