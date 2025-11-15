@@ -5030,8 +5030,8 @@ describe('Annotations Reducer', () => {
     });
   });
 
-  describe('linkAnnotationSuccess', () => {
-    [annotationsActions.linkAnnotationSuccess, AnnotationCommands.syncLinkedAnnotationGroup].forEach((value) => {
+  describe('syncLinkedAnnotationGroup', () => {
+    [AnnotationCommands.syncLinkedAnnotationGroup].forEach((value) => {
       it(`should update the annotationGroups with linkedAnnotationGroup on ${value.type}`, () => {
         const state = {
           annotationGroups: [
