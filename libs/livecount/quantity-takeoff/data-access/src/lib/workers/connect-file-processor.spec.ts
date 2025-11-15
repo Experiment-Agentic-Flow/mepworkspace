@@ -674,8 +674,9 @@ describe('ConnectFileProcessor', () => {
       expect(result.propertyValues.level).toBe('Varies');
       expect(result.propertyValues.origin).toBe('Varies');
       
-      // Verify properties only present in one item use the actual value rather than 'Varies'
-      expect(result.propertyValues.type).toBe('Type 1');
+      // Verify properties only present in one item (missing from another) use 'Varies'
+      // Changed: Previously expected 'Type 1', now expects 'Varies' because the field is missing from element-2
+      expect(result.propertyValues.type).toBe('Varies');
     });
 
     it('should handle empty elements array', () => {
@@ -972,7 +973,7 @@ describe('ConnectFileProcessor', () => {
         // Verify string properties
         expect(result.aggregatedProperties.familyName.value).toBe('Family A'); // Same value in both items
         expect(result.aggregatedProperties.Level.value).toBe('Varies'); // Different values
-        expect(result.aggregatedProperties.familyType.value).toBe('Type A'); // Only in first item
+        expect(result.aggregatedProperties.familyType.value).toBe('Varies'); // Only in first item - missing from second item
         
         // Verify property types are preserved
         expect(result.aggregatedProperties.count.propertyType).toBe(null);
@@ -1125,8 +1126,9 @@ describe('ConnectFileProcessor', () => {
       );
       const header = result[result.length - 1];
       // Should include the property even though it's not in the first item
+      // Changed: Now expects 'Varies' because the property is missing from the first item
       expect(header['Product Name_Product']).toBeDefined();
-      expect(header['Product Name_Product'].value).toBe('Product 2');
+      expect(header['Product Name_Product'].value).toBe('Varies');
     });
 
     it('should aggregate non-measure type properties as the value if all are the same', () => {
@@ -1215,7 +1217,8 @@ describe('ConnectFileProcessor', () => {
         psetMap
       );
       const header = result[result.length - 1];
-      expect(header['Product Name_Product'].value).toBe('Product 1');
+      // Changed: Now expects 'Varies' because 'Product Name_Product' is missing from the first item
+      expect(header['Product Name_Product'].value).toBe('Varies');
     });
   });
 

@@ -202,46 +202,26 @@ export class TakeoffItemDataSourceConfig {
 
     // If parentId exists, we're adding an element to an existing item
     if (rowData.parentId) {
-      return await this.buildChildElement(baseItem, rowData.parentId);
+      // Get the parent item to copy missing properties
+      const parentItem = await this.getItemFromOPFS(rowData.parentId);
+      
+      // Copy jobModelId from parent to child element (needed for property type resolution)
+      if (parentItem?.jobModelId) {
+        baseItem.jobModelId = parentItem.jobModelId;
+      }
+      
+      // Normalize existing object properties to include propertyType while preserving other properties
+      this.normalizeItemProperties(baseItem, true);
+
+      // Update parent item to reflect the new element addition
+      await this.updateParentAfterElementChange(rowData.parentId, baseItem);
+      
+      return [baseItem];
     }
 
     // Creating a new item with its first element
-    return this.buildNewItemWithFirstElement(baseItem, rowData);
-  }
-
-  /**
-   * Builds a child element for an existing parent item
-   * @param baseItem The base element item to normalize
-   * @param parentId The ID of the parent item
-   * @returns Array containing the normalized element
-   */
-  private async buildChildElement(baseItem: ConnectFileItem, parentId: string): Promise<ConnectFileItem[]> {
-    // Get the parent item to copy missing properties
-    const parentItem = await this.getItemFromOPFS(parentId);
-    
-    // Normalize existing object properties to only contain value and propertyType
-    this.normalizeObjectProperties(baseItem);
-
-    // Add missing properties from parent with undefined values to ensure proper "Varies" detection
-    if (parentItem) {
-      this.copyMissingPropertiesFromParent(baseItem, parentItem);
-    }
-
-    // Update parent item to reflect the new element addition
-    await this.updateParentAfterElementChange(parentId, baseItem);
-    
-    return [baseItem];
-  }
-
-  /**
-   * Builds a new parent item with its first child element
-   * @param baseItem The base parent item
-   * @param rowData Original row data from the grid
-   * @returns Array containing [parent item, child element]
-   */
-  private buildNewItemWithFirstElement(baseItem: ConnectFileItem, rowData: Partial<ConnectFileItem>): ConnectFileItem[] {
-    // Normalize all object properties to only contain value
-    this.normalizeObjectProperties(baseItem, false);
+    // Normalize all object properties to preserve existing properties (no propertyType for parent)
+    this.normalizeItemProperties(baseItem, false);
 
     // Create the child element
     const takeoffElement: ConnectFileItem = {
@@ -256,36 +236,25 @@ export class TakeoffItemDataSourceConfig {
   }
 
   /**
-   * Normalizes object properties to contain only value and optionally propertyType
-   * @param item The item whose properties should be normalized
-   * @param includePropertyType Whether to include propertyType in normalization (default: true)
+   * Normalizes object properties in a ConnectFileItem
+   * @param item The item to normalize
+   * @param includePropertyType Whether to include propertyType (true for elements, false for parent items)
+   * @remarks
+   * - For elements (includePropertyType=true): Preserves all existing properties and adds propertyType
+   * - For parent items (includePropertyType=false): Extracts only the value property
    */
-  private normalizeObjectProperties(item: ConnectFileItem, includePropertyType: boolean = true): void {
+  private normalizeItemProperties(item: ConnectFileItem, includePropertyType: boolean): void {
     Object.keys(item).forEach((key) => {
       if (typeof item[key] === 'object' && !!item[key]) {
-        const value = item[key].value;
-        
         if (includePropertyType) {
+          // For elements: preserve all properties and add propertyType
           const propertyType = this.getPropertyTypeForItemProperty(item, key);
-          item[key] = { value, propertyType };
+          item[key] = { ...item[key], propertyType };
         } else {
+          // For parent items: extract only the value property
+          const value = item[key].value;
           item[key] = { value };
         }
-      }
-    });
-  }
-
-  /**
-   * Copies missing properties from parent to child with undefined values
-   * This ensures proper "Varies" detection during aggregation
-   * @param childItem The child element to add properties to
-   * @param parentItem The parent item to copy properties from
-   */
-  private copyMissingPropertiesFromParent(childItem: ConnectFileItem, parentItem: ConnectFileItem): void {
-    Object.keys(parentItem).forEach((key) => {
-      if (!this.isPrimitiveField(key) && !(key in childItem) && this.isPropertyDetail(parentItem[key])) {
-        const propertyType = this.getPropertyTypeForItemProperty(parentItem, key);
-        childItem[key] = { value: undefined, propertyType };
       }
     });
   }
@@ -696,6 +665,12 @@ export class TakeoffItemDataSourceConfig {
       );
       return psetDef?.propertyType;
     }
+    
+    // Try to match by propertyName only (for simple properties without pSetName)
+    const propDef = activePropsInfo.activeProperties.find(
+      (def) => def.propertyName === strippedPropKey
+    );
+    return propDef?.propertyType;
   }
 
   /**
