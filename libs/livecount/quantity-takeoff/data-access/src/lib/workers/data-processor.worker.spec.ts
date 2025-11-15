@@ -867,6 +867,311 @@ describe('Data Processor Worker', () => {
       );
     });
 
+    it('should process manual elements linked to 3D models and merge them with processed items', async () => {
+      const requestId = 'process-data-manual-elements';
+      
+      // Create mock models list
+      const mockModelsList: Model3D[] = [
+        {
+          id: 'model1',
+          connectFileId: 'file1',
+          groupingDefinition: ['Product Name,Product_model1'],
+          estimateId: '',
+          name: '',
+          thumbnailPath: '',
+          createdDate: '',
+          status: '',
+          selectedItemTypes: [],
+          activeProperties: [],
+          isModelConverted: false,
+        },
+      ];
+
+      // Create manual elements that have jobModelId (these should be merged with 3D model items)
+      const mockManualElementsWithJobModelId = [
+        {
+          id: 'manual-element-1',
+          jobModelId: 'model1', // This links it to model1
+          itemDescription: 'Manual Element for Model 1',
+          itemType: 'Object',
+          origin: 'Manual',
+          estimateId: 'test-estimate-id',
+          count: { value: 2 },
+        },
+        {
+          id: 'manual-element-2',
+          jobModelId: 'model1', // This also links to model1
+          itemDescription: 'Another Manual Element for Model 1',
+          itemType: 'Object',
+          origin: 'Manual',
+          estimateId: 'test-estimate-id',
+          count: { value: 3 },
+        },
+      ];
+
+      // Mock the OPFS service to return manual elements with jobModelId
+      const mockOPFSService = require('../services/opfs.service').OPFSService;
+      const mockInstance = new mockOPFSService();
+      mockInstance.loadManualTakeoffData.mockResolvedValue(mockManualElementsWithJobModelId);
+
+      // Mock convertAndAggregateItemsByGroup to verify it receives the merged items (3D + manual)
+      const convertAndAggregateMock = jest.fn().mockImplementation((processingRequest) => {
+        // Verify that the Items array contains both 3D items and manual elements
+        expect(processingRequest.Items).toEqual(
+          expect.arrayContaining([
+            // Original 3D items (from mockConnectFilesData with processed keys)
+            expect.objectContaining({
+              id: 'item1',
+              'Product Name,Product_model1': 'A',
+            }),
+            expect.objectContaining({
+              id: 'item2', 
+              'Product Name,Product_model1': 'B',
+            }),
+            // Manual elements that should be merged
+            expect.objectContaining({
+              id: 'manual-element-1',
+              jobModelId: 'model1',
+              itemDescription: 'Manual Element for Model 1',
+            }),
+            expect.objectContaining({
+              id: 'manual-element-2',
+              jobModelId: 'model1', 
+              itemDescription: 'Another Manual Element for Model 1',
+            }),
+          ])
+        );
+        
+        return [
+          {
+            id: 'processed-item-1',
+            jobModelId: 'model1',
+            itemType: 'Type1',
+            origin: 'Origin1',
+          },
+        ];
+      });
+      
+      jest
+        .spyOn(ConnectFileProcessor.prototype, 'convertAndAggregateItemsByGroup')
+        .mockImplementation(convertAndAggregateMock);
+
+      jest.spyOn(ConnectFileProcessor.prototype, 'segregateItemsByParentId').mockReturnValue({
+        parentItems: [
+          {
+            id: 'processed-item-1',
+            jobModelId: 'model1',
+            itemType: 'Type1',
+            origin: 'Origin1',
+            count: { value: 1 },
+          },
+        ],
+        childItems: [],
+      });
+
+      const request: ProcessConnectFileDataRequest = {
+        connectFileIds: ['file1'],
+        modelsList: mockModelsList,
+        isMetricJob: false,
+        estimateId: 'test-estimate-id',
+      };
+
+      await simulateWorkerMessage({
+        type: DataProcessorMessageType.ProcessConnectFileData,
+        payload: request,
+        requestId,
+      });
+
+      // Verify that convertAndAggregateItemsByGroup was called (and our assertions in the mock passed)
+      expect(convertAndAggregateMock).toHaveBeenCalled();
+      
+      expect(postMessageSpy).toHaveBeenCalledWith(
+        expect.objectContaining({
+          type: DataProcessorMessageType.Success,
+          payload: expect.objectContaining({
+            success: true,
+          }),
+        })
+      );
+    });
+
+    it('should separate manual-only items from 3D-linked manual elements', async () => {
+      const requestId = 'process-data-manual-separation';
+      
+      const mockModelsList: Model3D[] = [
+        {
+          id: 'model1',
+          connectFileId: 'file1',
+          groupingDefinition: ['Product Name,Product_model1'],
+          estimateId: '',
+          name: '',
+          thumbnailPath: '',
+          createdDate: '',
+          status: '',
+          selectedItemTypes: [],
+          activeProperties: [],
+          isModelConverted: false,
+        },
+      ];
+
+      // Create mixed manual takeoff data: some with jobModelId, some without
+      const mockMixedManualData = [
+        {
+          id: 'manual-item-1',
+          // No jobModelId - this is a manual-only item
+          itemDescription: 'Manual Only Item 1',
+          itemType: 'Object',
+          origin: 'Manual',
+          estimateId: 'test-estimate-id',
+          count: { value: 1 },
+        },
+        {
+          id: 'manual-element-1',
+          jobModelId: 'model1', // Has jobModelId - this should be merged with 3D model
+          itemDescription: 'Manual Element for 3D Model',
+          itemType: 'Object', 
+          origin: 'Manual',
+          estimateId: 'test-estimate-id',
+          count: { value: 2 },
+        },
+        {
+          id: 'manual-item-2',
+          parentId: 'manual-item-1', // Child of manual-only item
+          itemDescription: 'Manual Only Item 1 (1)',
+          itemType: 'Object',
+          origin: 'Manual',
+          estimateId: 'test-estimate-id',
+          count: { value: 1 },
+        },
+      ];
+
+      // Mock OPFS service to return the mixed manual data
+      const mockOPFSService = require('../services/opfs.service').OPFSService;
+      const mockInstance = new mockOPFSService();
+      mockInstance.loadManualTakeoffData.mockResolvedValue(mockMixedManualData);
+
+      let capturedProcessingRequest: any;
+      const convertAndAggregateMock = jest.fn().mockImplementation((processingRequest) => {
+        capturedProcessingRequest = processingRequest;
+        
+        // Verify that only the manual element with jobModelId was merged with 3D items
+        expect(processingRequest.Items).toEqual(
+          expect.arrayContaining([
+            // Original 3D items should be present
+            expect.objectContaining({ id: 'item1' }),
+            expect.objectContaining({ id: 'item2' }),
+            // Manual element with jobModelId should be merged
+            expect.objectContaining({
+              id: 'manual-element-1',
+              jobModelId: 'model1',
+            }),
+          ])
+        );
+        
+        // Should NOT contain manual-only items (those without jobModelId)
+        expect(processingRequest.Items).not.toEqual(
+          expect.arrayContaining([
+            expect.objectContaining({ id: 'manual-item-1' }),
+            expect.objectContaining({ id: 'manual-item-2' }),
+          ])
+        );
+        
+        return [{
+          id: 'processed-3d-item',
+          jobModelId: 'model1',
+          itemType: 'Type1',
+          origin: 'Origin1',
+        }];
+      });
+      
+      jest
+        .spyOn(ConnectFileProcessor.prototype, 'convertAndAggregateItemsByGroup')
+        .mockImplementation(convertAndAggregateMock);
+
+      // Mock segregateItemsByParentId to verify it receives both processed 3D items AND manual-only items
+      const segregateItemsMock = jest.fn().mockImplementation((allItems) => {
+        // Verify that allItems contains:
+        // 1. Processed 3D items (result of convertAndAggregateItemsByGroup)
+        // 2. Manual-only items (added at the end)
+        expect(allItems).toEqual(
+          expect.arrayContaining([
+            // Processed 3D item from convertAndAggregateItemsByGroup
+            expect.objectContaining({
+              id: 'processed-3d-item',
+              jobModelId: 'model1',
+            }),
+            // Manual-only items (without jobModelId) should be added at the end
+            expect.objectContaining({
+              id: 'manual-item-1',
+              itemDescription: 'Manual Only Item 1',
+            }),
+            expect.objectContaining({
+              id: 'manual-item-2', 
+              parentId: 'manual-item-1',
+            }),
+          ])
+        );
+        
+        return {
+          parentItems: [
+            {
+              id: 'processed-3d-item',
+              jobModelId: 'model1',
+              itemType: 'Type1',
+              origin: 'Origin1',
+              count: { value: 1 },
+            },
+            {
+              id: 'manual-item-1',
+              itemDescription: 'Manual Only Item 1',
+              itemType: 'Object',
+              origin: 'Manual',
+              count: { value: 1 },
+            },
+          ],
+          childItems: [
+            {
+              id: 'manual-item-2',
+              parentId: 'manual-item-1',
+              itemDescription: 'Manual Only Item 1 (1)',
+              itemType: 'Object',
+              origin: 'Manual',
+            },
+          ],
+        };
+      });
+      
+      jest
+        .spyOn(ConnectFileProcessor.prototype, 'segregateItemsByParentId')
+        .mockImplementation(segregateItemsMock);
+
+      const request: ProcessConnectFileDataRequest = {
+        connectFileIds: ['file1'],
+        modelsList: mockModelsList,
+        isMetricJob: false,
+        estimateId: 'test-estimate-id',
+      };
+
+      await simulateWorkerMessage({
+        type: DataProcessorMessageType.ProcessConnectFileData,
+        payload: request,
+        requestId,
+      });
+
+      // Verify both methods were called and our assertions passed
+      expect(convertAndAggregateMock).toHaveBeenCalled();
+      expect(segregateItemsMock).toHaveBeenCalled();
+      
+      expect(postMessageSpy).toHaveBeenCalledWith(
+        expect.objectContaining({
+          type: DataProcessorMessageType.Success,
+          payload: expect.objectContaining({
+            success: true,
+          }),
+        })
+      );
+    });
+
     it('should handle errors during processing and send sucess as false', async () => {
       const requestId = 'process-error-req';
       const request: ProcessConnectFileDataRequest = {
