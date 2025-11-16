@@ -8,125 +8,16 @@ import {
 } from '../models/data-processor';
 import { Model3D } from '@hcworkspace/livecount/models/model';
 import { ConnectFilePsetDefinition } from '@hcworkspace/livecount/quantity-takeoff/model';
-import { throwError } from 'rxjs';
 
 // Mock the entire worker file so we can control `self` and its interactions
 // This is important because the worker file directly uses `self`
 let postMessageSpy: jest.SpyInstance;
 let addEventListenerSpy: jest.SpyInstance;
 let messageHandler: ((event: MessageEvent) => void) | undefined;
-const mockConnectFilesData: ConnectFileItem[] = [
-  {
-    id: 'item1',
-    'Product Name,Product': 'A',
-    Product: 'Category A',
-    Length: 10,
-    Width: 5,
-    itemType: 'Type1',
-    origin: 'Origin1',
-  },
-  {
-    id: 'item2',
-    'Product Name,Product': 'B',
-    Product: 'Category B',
-    Length: 15,
-    Width: 8,
-    itemType: 'Type1',
-    origin: 'Origin1',
-  },
-  {
-    id: 'item3',
-    'Product Name,Product': 'C',
-    Product: 'Category C',
-    Length: 12,
-    Width: 6,
-    itemType: 'Type2',
-    origin: 'Origin2',
-  },
-];
-
-const mockPsetDefinitionsForConnectFileIds: ConnectFilePsetDefinition[] = [
-  {
-    connectFileId: 'file1',
-    pSetDefinitions: [
-      {
-        pSetName: 'Product',
-        propertyName: 'Product Name',
-        propertyType: 5,
-      },
-    ],
-  },
-  {
-    connectFileId: 'file2',
-    pSetDefinitions: [
-      {
-        pSetName: 'Product',
-        propertyName: 'Product Name',
-        propertyType: 5,
-      },
-    ],
-  },
-];
-
-const mockManualTakeoffData: ConnectFileItem[] = [
-  {
-    id: 'manual-item1',
-    itemDescription: 'Manual Item 1',
-    itemType: 'Object',
-    origin: 'Manual',
-    estimateId: 'test-estimate-id',
-    count: { value: 5 },
-  },
-  {
-    id: 'manual-item2',
-    parentId: 'manual-item1',
-    itemDescription: 'Manual Item 1 (1)',
-    itemType: 'Object',
-    origin: 'Manual',
-    estimateId: 'test-estimate-id',
-    count: { value: 5 },
-  },
-];
-
-// At the top of your test file, before any worker code is loaded
-// Modified mock implementation with more debugging and explicit ID mapping
-jest.mock('../services/opfs.service', () => {
-  const mockOPFSService = jest.fn().mockImplementation(() => ({
-    initialize: jest.fn().mockResolvedValue(true),
-    loadConnectFileData: jest.fn().mockImplementation((id) => {
-      if (id === 'process-error-id') {
-        return Promise.reject(new Error('Simulated load error'));
-      }
-      // Return mock data for any connectFileId passed in
-      return Promise.resolve(mockConnectFilesData);
-    }),
-    loadPSetDefinitions: jest.fn().mockResolvedValue(mockPsetDefinitionsForConnectFileIds),
-    loadChangesets: jest.fn().mockResolvedValue([]),
-    loadManualTakeoffData: jest.fn().mockResolvedValue(mockManualTakeoffData),
-    saveEstimateItems: jest.fn().mockImplementation((id) => {
-      if (id === 'process-error-id') {
-        return Promise.resolve(false);
-      }
-      return Promise.resolve(true);
-    }),
-    saveEstimateElements: jest.fn().mockImplementation((id, items) => {
-      if (id === 'process-error-id') {
-        return Promise.resolve(false);
-      }
-      // Return mock data for any connectFileId passed in
-      return Promise.resolve(true);
-    }),
-    saveEstimateElementsForParent: jest.fn().mockImplementation((estimateId, parentId, items) => {
-      if (estimateId === 'process-error-id') {
-        return Promise.resolve(false);
-      }
-      return Promise.resolve(true);
-    }),
-  }));
-  return {
-    OPFSService: mockOPFSService,
-  };
-});
+let mockConnectFilesData: ConnectFileItem[];
+let mockPsetDefinitionsForConnectFileIds: ConnectFilePsetDefinition[];
+let mockManualTakeoffData: ConnectFileItem[];
+let mockOPFSServiceFunctions: any;
 
 // Helper to simulate a message being sent to the worker
 async function simulateWorkerMessage(message: DataProcessorMessage) {
@@ -136,6 +27,123 @@ async function simulateWorkerMessage(message: DataProcessorMessage) {
 
 describe('Data Processor Worker', () => {
   beforeEach(() => {
+    mockConnectFilesData = [
+      {
+        id: 'item1',
+        'Product Name,Product': 'A',
+        Product: 'Category A',
+        Length: 10,
+        Width: 5,
+        itemType: 'Type1',
+        origin: 'Origin1',
+      },
+      {
+        id: 'item2',
+        'Product Name,Product': 'B',
+        Product: 'Category B',
+        Length: 15,
+        Width: 8,
+        itemType: 'Type1',
+        origin: 'Origin1',
+      },
+      {
+        id: 'item3',
+        'Product Name,Product': 'C',
+        Product: 'Category C',
+        Length: 12,
+        Width: 6,
+        itemType: 'Type2',
+        origin: 'Origin2',
+      },
+    ];
+
+    mockPsetDefinitionsForConnectFileIds = [
+      {
+        connectFileId: 'file1',
+        pSetDefinitions: [
+          {
+            pSetName: 'Product',
+            propertyName: 'Product Name',
+            propertyType: 5,
+          },
+        ],
+      },
+      {
+        connectFileId: 'file2',
+        pSetDefinitions: [
+          {
+            pSetName: 'Product',
+            propertyName: 'Product Name',
+            propertyType: 5,
+          },
+        ],
+      },
+    ];
+
+    mockManualTakeoffData = [
+      {
+        id: 'manual-item1',
+        itemDescription: 'Manual Item 1',
+        itemType: 'Object',
+        origin: 'Manual',
+        estimateId: 'test-estimate-id',
+        count: { value: 5 },
+      },
+      {
+        id: 'manual-item2',
+        parentId: 'manual-item1',
+        itemDescription: 'Manual Item 1 (1)',
+        itemType: 'Object',
+        origin: 'Manual',
+        estimateId: 'test-estimate-id',
+        count: { value: 5 },
+      },
+    ];
+
+    // At the top of your test file, before any worker code is loaded
+    // Modified mock implementation with more debugging and explicit ID mapping
+    jest.mock('../services/opfs.service', () => {
+      mockOPFSServiceFunctions = {
+        initialize: jest.fn().mockResolvedValue(true),
+        loadConnectFileData: jest.fn().mockImplementation((id) => {
+          if (id === 'process-error-id') {
+            ``;
+            return Promise.reject(new Error('Simulated load error'));
+          }
+          // Return mock data for any connectFileId passed in
+          return Promise.resolve(mockConnectFilesData);
+        }),
+        loadPSetDefinitions: jest.fn().mockResolvedValue(mockPsetDefinitionsForConnectFileIds),
+        loadChangesets: jest.fn().mockResolvedValue([]),
+        loadManualTakeoffData: jest.fn().mockImplementation(() => {
+          return Promise.resolve(mockManualTakeoffData);
+        }),
+        saveEstimateItems: jest.fn().mockImplementation((id) => {
+          if (id === 'process-error-id') {
+            return Promise.resolve(false);
+          }
+          return Promise.resolve(true);
+        }),
+        saveEstimateElements: jest.fn().mockImplementation((id, items) => {
+          if (id === 'process-error-id') {
+            return Promise.resolve(false);
+          }
+          // Return mock data for any connectFileId passed in
+          return Promise.resolve(true);
+        }),
+        saveEstimateElementsForParent: jest.fn().mockImplementation((estimateId, parentId, items) => {
+          if (estimateId === 'process-error-id') {
+            return Promise.resolve(false);
+          }
+          return Promise.resolve(true);
+        }),
+      };
+      const mockOPFSService = jest.fn().mockImplementation(() => mockOPFSServiceFunctions);
+      return {
+        OPFSService: mockOPFSService,
+      };
+    });
+
     // Reset the `self` mocks and message handler before each test
     // This is crucial for isolated tests
     messageHandler = undefined;
@@ -807,12 +815,12 @@ describe('Data Processor Worker', () => {
 
     it('should use default grouping fields if groupingDefinition is empty', async () => {
       const requestId = 'process-data-default-grouping';
-      
+
       // Setup mocks before sending the message
-      const convertAndAggregateMock = jest.fn().mockReturnValue([
-        { id: 'grouped1', jobModelId: 'model1', itemType: 'Type1', origin: 'Origin1' },
-      ]);
-      
+      const convertAndAggregateMock = jest
+        .fn()
+        .mockReturnValue([{ id: 'grouped1', jobModelId: 'model1', itemType: 'Type1', origin: 'Origin1' }]);
+
       jest
         .spyOn(ConnectFileProcessor.prototype, 'convertAndAggregateItemsByGroup')
         .mockImplementation(convertAndAggregateMock);
@@ -850,7 +858,7 @@ describe('Data Processor Worker', () => {
         isMetricJob: false,
         estimateId: 'test-estimate-id',
       };
-      
+
       await simulateWorkerMessage({
         type: DataProcessorMessageType.ProcessConnectFileData,
         payload: request,
@@ -869,7 +877,7 @@ describe('Data Processor Worker', () => {
 
     it('should process manual elements linked to 3D models and merge them with processed items', async () => {
       const requestId = 'process-data-manual-elements';
-      
+
       // Create mock models list
       const mockModelsList: Model3D[] = [
         {
@@ -888,12 +896,13 @@ describe('Data Processor Worker', () => {
       ];
 
       // Create manual elements that have jobModelId (these should be merged with 3D model items)
-      const mockManualElementsWithJobModelId = [
+      mockManualTakeoffData = [
         {
           id: 'manual-element-1',
           jobModelId: 'model1', // This links it to model1
           itemDescription: 'Manual Element for Model 1',
           itemType: 'Object',
+          parentId: 'model1_A', // Link to a parent item from model1
           origin: 'Manual',
           estimateId: 'test-estimate-id',
           count: { value: 2 },
@@ -903,71 +912,12 @@ describe('Data Processor Worker', () => {
           jobModelId: 'model1', // This also links to model1
           itemDescription: 'Another Manual Element for Model 1',
           itemType: 'Object',
+          parentId: 'model1_A', // Link to another parent item from model1
           origin: 'Manual',
           estimateId: 'test-estimate-id',
           count: { value: 3 },
         },
       ];
-
-      // Mock the OPFS service to return manual elements with jobModelId
-      const mockOPFSService = require('../services/opfs.service').OPFSService;
-      const mockInstance = new mockOPFSService();
-      mockInstance.loadManualTakeoffData.mockResolvedValue(mockManualElementsWithJobModelId);
-
-      // Mock convertAndAggregateItemsByGroup to verify it receives the merged items (3D + manual)
-      const convertAndAggregateMock = jest.fn().mockImplementation((processingRequest) => {
-        // Verify that the Items array contains both 3D items and manual elements
-        expect(processingRequest.Items).toEqual(
-          expect.arrayContaining([
-            // Original 3D items (from mockConnectFilesData with processed keys)
-            expect.objectContaining({
-              id: 'item1',
-              'Product Name,Product_model1': 'A',
-            }),
-            expect.objectContaining({
-              id: 'item2', 
-              'Product Name,Product_model1': 'B',
-            }),
-            // Manual elements that should be merged
-            expect.objectContaining({
-              id: 'manual-element-1',
-              jobModelId: 'model1',
-              itemDescription: 'Manual Element for Model 1',
-            }),
-            expect.objectContaining({
-              id: 'manual-element-2',
-              jobModelId: 'model1', 
-              itemDescription: 'Another Manual Element for Model 1',
-            }),
-          ])
-        );
-        
-        return [
-          {
-            id: 'processed-item-1',
-            jobModelId: 'model1',
-            itemType: 'Type1',
-            origin: 'Origin1',
-          },
-        ];
-      });
-      
-      jest
-        .spyOn(ConnectFileProcessor.prototype, 'convertAndAggregateItemsByGroup')
-        .mockImplementation(convertAndAggregateMock);
-
-      jest.spyOn(ConnectFileProcessor.prototype, 'segregateItemsByParentId').mockReturnValue({
-        parentItems: [
-          {
-            id: 'processed-item-1',
-            jobModelId: 'model1',
-            itemType: 'Type1',
-            origin: 'Origin1',
-            count: { value: 1 },
-          },
-        ],
-        childItems: [],
-      });
 
       const request: ProcessConnectFileDataRequest = {
         connectFileIds: ['file1'],
@@ -982,9 +932,10 @@ describe('Data Processor Worker', () => {
         requestId,
       });
 
-      // Verify that convertAndAggregateItemsByGroup was called (and our assertions in the mock passed)
-      expect(convertAndAggregateMock).toHaveBeenCalled();
-      
+      expect((mockOPFSServiceFunctions.saveEstimateElementsForParent as jest.SpyInstance).mock.calls[0][2]).toEqual(
+        expect.arrayContaining(mockManualTakeoffData)
+      );
+
       expect(postMessageSpy).toHaveBeenCalledWith(
         expect.objectContaining({
           type: DataProcessorMessageType.Success,
@@ -996,8 +947,9 @@ describe('Data Processor Worker', () => {
     });
 
     it('should separate manual-only items from 3D-linked manual elements', async () => {
-      const requestId = 'process-data-manual-separation';
-      
+      const requestId = 'process-data-manual-elements';
+
+      // Create mock models list
       const mockModelsList: Model3D[] = [
         {
           id: 'model1',
@@ -1014,8 +966,8 @@ describe('Data Processor Worker', () => {
         },
       ];
 
-      // Create mixed manual takeoff data: some with jobModelId, some without
-      const mockMixedManualData = [
+      // Create manual elements that have jobModelId (these should be merged with 3D model items)
+      mockManualTakeoffData = [
         {
           id: 'manual-item-1',
           // No jobModelId - this is a manual-only item
@@ -1029,7 +981,8 @@ describe('Data Processor Worker', () => {
           id: 'manual-element-1',
           jobModelId: 'model1', // Has jobModelId - this should be merged with 3D model
           itemDescription: 'Manual Element for 3D Model',
-          itemType: 'Object', 
+          itemType: 'Object',
+          parentId: 'model1_A',
           origin: 'Manual',
           estimateId: 'test-estimate-id',
           count: { value: 2 },
@@ -1045,105 +998,80 @@ describe('Data Processor Worker', () => {
         },
       ];
 
-      // Mock OPFS service to return the mixed manual data
-      const mockOPFSService = require('../services/opfs.service').OPFSService;
-      const mockInstance = new mockOPFSService();
-      mockInstance.loadManualTakeoffData.mockResolvedValue(mockMixedManualData);
+      const request: ProcessConnectFileDataRequest = {
+        connectFileIds: ['file1'],
+        modelsList: mockModelsList,
+        isMetricJob: false,
+        estimateId: 'test-estimate-id',
+      };
 
-      let capturedProcessingRequest: any;
-      const convertAndAggregateMock = jest.fn().mockImplementation((processingRequest) => {
-        capturedProcessingRequest = processingRequest;
-        
-        // Verify that only the manual element with jobModelId was merged with 3D items
-        expect(processingRequest.Items).toEqual(
-          expect.arrayContaining([
-            // Original 3D items should be present
-            expect.objectContaining({ id: 'item1' }),
-            expect.objectContaining({ id: 'item2' }),
-            // Manual element with jobModelId should be merged
-            expect.objectContaining({
-              id: 'manual-element-1',
-              jobModelId: 'model1',
-            }),
-          ])
-        );
-        
-        // Should NOT contain manual-only items (those without jobModelId)
-        expect(processingRequest.Items).not.toEqual(
-          expect.arrayContaining([
-            expect.objectContaining({ id: 'manual-item-1' }),
-            expect.objectContaining({ id: 'manual-item-2' }),
-          ])
-        );
-        
-        return [{
-          id: 'processed-3d-item',
-          jobModelId: 'model1',
-          itemType: 'Type1',
-          origin: 'Origin1',
-        }];
+      await simulateWorkerMessage({
+        type: DataProcessorMessageType.ProcessConnectFileData,
+        payload: request,
+        requestId,
       });
-      
-      jest
-        .spyOn(ConnectFileProcessor.prototype, 'convertAndAggregateItemsByGroup')
-        .mockImplementation(convertAndAggregateMock);
 
-      // Mock segregateItemsByParentId to verify it receives both processed 3D items AND manual-only items
-      const segregateItemsMock = jest.fn().mockImplementation((allItems) => {
-        // Verify that allItems contains:
-        // 1. Processed 3D items (result of convertAndAggregateItemsByGroup)
-        // 2. Manual-only items (added at the end)
-        expect(allItems).toEqual(
-          expect.arrayContaining([
-            // Processed 3D item from convertAndAggregateItemsByGroup
-            expect.objectContaining({
-              id: 'processed-3d-item',
-              jobModelId: 'model1',
-            }),
-            // Manual-only items (without jobModelId) should be added at the end
-            expect.objectContaining({
-              id: 'manual-item-1',
-              itemDescription: 'Manual Only Item 1',
-            }),
-            expect.objectContaining({
-              id: 'manual-item-2', 
-              parentId: 'manual-item-1',
-            }),
-          ])
-        );
-        
-        return {
-          parentItems: [
-            {
-              id: 'processed-3d-item',
-              jobModelId: 'model1',
-              itemType: 'Type1',
-              origin: 'Origin1',
-              count: { value: 1 },
-            },
-            {
-              id: 'manual-item-1',
-              itemDescription: 'Manual Only Item 1',
-              itemType: 'Object',
-              origin: 'Manual',
-              count: { value: 1 },
-            },
-          ],
-          childItems: [
-            {
-              id: 'manual-item-2',
-              parentId: 'manual-item-1',
-              itemDescription: 'Manual Only Item 1 (1)',
-              itemType: 'Object',
-              origin: 'Manual',
-            },
-          ],
-        };
-      });
-      
-      jest
-        .spyOn(ConnectFileProcessor.prototype, 'segregateItemsByParentId')
-        .mockImplementation(segregateItemsMock);
+      expect((mockOPFSServiceFunctions.saveEstimateElementsForParent as jest.SpyInstance).mock.calls[0][2]).toEqual(
+        expect.arrayContaining([
+          {
+            id: 'manual-item-2',
+            parentId: 'manual-item-1', // Child of manual-only item
+            itemDescription: 'Manual Only Item 1 (1)',
+            itemType: 'Object',
+            origin: 'Manual',
+            estimateId: 'test-estimate-id',
+            count: { value: 1 },
+          },
+        ])
+      );
+
+      expect((mockOPFSServiceFunctions.saveEstimateElementsForParent as jest.SpyInstance).mock.calls[1][2]).toEqual(
+        expect.arrayContaining([
+          {
+            id: 'manual-element-1',
+            jobModelId: 'model1', // Has jobModelId - this should be merged with 3D model
+            itemDescription: 'Manual Element for 3D Model',
+            itemType: 'Object',
+            parentId: 'model1_A',
+            origin: 'Manual',
+            estimateId: 'test-estimate-id',
+            count: { value: 2 },
+          },
+        ])
+      );
+
+      expect(postMessageSpy).toHaveBeenCalledWith(
+        expect.objectContaining({
+          type: DataProcessorMessageType.Success,
+          payload: expect.objectContaining({
+            success: true,
+          }),
+        })
+      );
+    });
+
+    it('should handle empty manual takeoff data', async () => {
+      const requestId = 'process-data-manual-elements';
+
+      // Create mock models list
+      const mockModelsList: Model3D[] = [
+        {
+          id: 'model1',
+          connectFileId: 'file1',
+          groupingDefinition: ['Product Name,Product_model1'],
+          estimateId: '',
+          name: '',
+          thumbnailPath: '',
+          createdDate: '',
+          status: '',
+          selectedItemTypes: [],
+          activeProperties: [],
+          isModelConverted: false,
+        },
+      ];
+
+      // Create manual elements that have jobModelId (these should be merged with 3D model items)
+      mockManualTakeoffData = [];
 
       const request: ProcessConnectFileDataRequest = {
         connectFileIds: ['file1'],
@@ -1158,10 +1086,14 @@ describe('Data Processor Worker', () => {
         requestId,
       });
 
-      // Verify both methods were called and our assertions passed
-      expect(convertAndAggregateMock).toHaveBeenCalled();
-      expect(segregateItemsMock).toHaveBeenCalled();
-      
+      for (const call of (mockOPFSServiceFunctions.saveEstimateElementsForParent as jest.SpyInstance).mock.calls) {
+        expect(call[2]).not.toContainEqual(
+          expect.objectContaining({
+            origin: 'Manual',
+          })
+        );
+      }
+
       expect(postMessageSpy).toHaveBeenCalledWith(
         expect.objectContaining({
           type: DataProcessorMessageType.Success,
@@ -1245,17 +1177,16 @@ describe('Data Processor Worker', () => {
       consoleErrorSpy.mockRestore();
 
       expect(postMessageSpy).toHaveBeenCalledTimes(2);
-      expect(postMessageSpy).toHaveBeenCalledWith(
-        {
-          type: DataProcessorMessageType.Error,
-          payload: {
-            errorMessage: "Simulated postMessage error",
-            success: false,
-          },
-          requestId,
-        }
-      );
+      expect(postMessageSpy).toHaveBeenCalledWith({
+        type: DataProcessorMessageType.Error,
+        payload: {
+          errorMessage: 'Simulated postMessage error',
+          success: false,
+        },
+        requestId,
+      });
     });
+
     it('should handle unknown message types', async () => {
       const initRequestId = 'init-req-123';
       await simulateWorkerMessage({ type: DataProcessorMessageType.Init, requestId: initRequestId });
