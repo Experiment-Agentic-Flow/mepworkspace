@@ -12,20 +12,10 @@ export abstract class HcuiWbsApi {
   wbsNodesList$: Observable<WbsNode[]>;
   wbsNodesList: Signal<WbsNode[]>;
   allWbsNodesList$: Observable<WbsNode[]>;
-  allWbsReferenceData$: Observable<WbsReferenceData[]>;
   customerForestId: Signal<string>;
   lastCreatedNode: Signal<WbsNode>;
   nodesLoaded$: Observable<boolean>;
   createNodeSuccess$: Observable<void>;
-  selectedCategory$: Observable<{
-    id: string;
-    name: string;
-    treeName: string;
-    forestId: string;
-    industry: Industry;
-  }>;
-  defaultNodeCopies$: Observable<WbsNode[]>;
-  deletedWbsNodes$: Observable<WbsNode[]>;
   abstract selectedTags: Signal<WbsNodeExtended[]>;
   abstract setSelectedTags(wbsNodesExtended: WbsNodeExtended[]): void;
   abstract suggestedTags: Signal<WbsNodeExtended[]>;
@@ -36,6 +26,4 @@ export abstract class HcuiWbsApi {
     region: Region,
     availableIndustries: Industry[]
   ): Observable<WbsTreeResponse[]>;
-  abstract bulkUpdateNodes(wbsNodes: WbsNode[], forestId: string, treeId: string): void;
-  abstract createNode(wbsNode: WbsNode): void;
 }

@@ -173,8 +173,7 @@ describe('CompanyWbsComponent', () => {
       dataSource: <any>{},
     });
 
-    const appSettingsApi = TestBed.inject(ApplicationSettingsApi);
-    jest.spyOn(appSettingsApi, 'applicationSettings$', 'get').mockReturnValue(of(companySettings));
+    jest.spyOn(applicationSettingsApi, 'applicationSettings$', 'get').mockReturnValue(of(companySettings));
 
     const wbsFacade = TestBed.inject(WbsFacade);
     jest.spyOn(wbsFacade, 'getCompanyCategoriesWithoutTier').mockReturnValue(of(companyCategories));
@@ -298,8 +297,7 @@ describe('CompanyWbsComponent', () => {
       region: region,
     };
 
-    const appSettingsApi = TestBed.inject(ApplicationSettingsApi);
-    jest.spyOn(appSettingsApi, 'applicationSettings$', 'get').mockReturnValue(of(companySettings));
+    jest.spyOn(applicationSettingsApi, 'applicationSettings$', 'get').mockReturnValue(of(companySettings));
     jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(false));
 
     const wbsFacade = TestBed.inject(WbsFacade);
@@ -383,8 +381,7 @@ describe('CompanyWbsComponent', () => {
       region: region,
     };
 
-    const appSettingsApi = TestBed.inject(ApplicationSettingsApi);
-    jest.spyOn(appSettingsApi, 'applicationSettings$', 'get').mockReturnValue(of(companySettings));
+    jest.spyOn(applicationSettingsApi, 'applicationSettings$', 'get').mockReturnValue(of(companySettings));
     jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
 
     const wbsFacade = TestBed.inject(WbsFacade);

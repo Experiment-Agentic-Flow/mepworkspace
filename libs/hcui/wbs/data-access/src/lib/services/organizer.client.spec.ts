@@ -1,11 +1,11 @@
 import { fakeAsync, TestBed } from '@angular/core/testing';
 import { ORGANIZER_URI } from '@hcworkspace/hcui/wbs/tokens';
 import { EMPTY, of } from 'rxjs';
-import { WbsStateService } from '../application-services/wbs-state.service';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { OrganizerClient } from './organizer.client';
 
 describe('OrganizerClient', () => {
-  const wbsStateService: WbsStateService = <any>{
+  const authenticateApi: AuthenticateApi = <any>{
     accessToken$: EMPTY,
   };
 
@@ -15,7 +15,7 @@ describe('OrganizerClient', () => {
       providers: [
         OrganizerClient,
         { provide: ORGANIZER_URI, useFactory: () => 'https://org-test.uri.com' },
-        { provide: WbsStateService, useFactory: () => wbsStateService },
+        { provide: AuthenticateApi, useFactory: () => authenticateApi },
       ],
     })
   );
@@ -26,9 +26,9 @@ describe('OrganizerClient', () => {
   });
 
   it('should populate config when token is defined', () => {
-    const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
+    const authenticateApi: AuthenticateApi = TestBed.inject(AuthenticateApi);
     const TOKEN: string = '1234567890';
-    wbsStateService.accessToken$ = of(TOKEN);
+    authenticateApi.accessToken$ = of(TOKEN);
 
     const organizerURI = TestBed.inject(ORGANIZER_URI) + '/';
 
@@ -54,12 +54,12 @@ describe('OrganizerClient', () => {
   test.each([cases])(
     'should NOT populate config when token is undefined',
     fakeAsync((value) => {
-      const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
-      wbsStateService.accessToken$ = of(value.token);
+      const authenticateApi: AuthenticateApi = TestBed.inject(AuthenticateApi);
+      authenticateApi.accessToken$ = of(value.token);
 
       const organizerURI = TestBed.inject(ORGANIZER_URI);
 
-      const orgClient: OrganizerClient = new OrganizerClient(organizerURI, wbsStateService);
+      const orgClient: OrganizerClient = new OrganizerClient(organizerURI, authenticateApi);
 
       expect(orgClient).toBeTruthy();
       expect(orgClient.config).toBeTruthy();
