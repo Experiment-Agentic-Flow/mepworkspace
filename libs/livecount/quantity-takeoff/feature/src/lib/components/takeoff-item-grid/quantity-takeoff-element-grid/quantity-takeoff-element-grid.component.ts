@@ -1,5 +1,6 @@
 import { Component, EventEmitter, OnInit, Output, OnDestroy, AfterViewInit, Input, ViewChild } from '@angular/core';
 import {
+  MEPColumnOptions,
   MEPGridComponent,
   MEPGridOptions,
   createExtensionMethods,
@@ -14,6 +15,7 @@ import { OriginType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { QuantityTakeoffGridExtensionMethods } from '../configuration/quantity-takeoff-grid-extension-methods';
 import { CellClickEvent } from 'devextreme/ui/data_grid';
 import { clearSelectedAnnotation } from '../../../constants/constants';
+import { cloneDeep } from 'lodash';
 
 @Component({
   selector: 'mep-quantity-takeoff-element-grid',
@@ -30,6 +32,7 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
   private selectedRows = new BehaviorSubject<QuantityTakeoffItem[]>([]);
 
   @Input() id: any;
+  @Input() columns: MEPColumnOptions[];
   @Input() selectedEstimateId: string;
   @Input() gridState: any;
   @Input() set scrollLeft(value: number) {
@@ -101,7 +104,6 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
 
   ngAfterViewInit(): void {
     this.setGridState();
-    this.elementGrid.dxGrid?.instance.columnOption(this.gridConfig.rowSelector, 'fixed', true);
     this.elementGrid.dxGrid?.instance.on('cellClick', this.onCellClick);
   }
 
@@ -121,13 +123,14 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
   }
 
   private setUpGridOptions() {
-    let gridColumns = this.gridConfig.getGridColumns();
-    gridColumns = gridColumns.map((col) => ({
+    let clonedColumns = cloneDeep(this.columns);
+    clonedColumns = clonedColumns.map((col) => ({
       ...col,
       allowFiltering: false,
     }));
+
     this.gridOptions = createGridOptions({
-      columns: gridColumns,
+      columns: clonedColumns,
     });
     this.gridOptions.showColumnHeaders = false;
     this.gridOptions.scrolling = {
@@ -145,9 +148,6 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.disabled = false;
     this.gridOptions.sorting.mode = 'multiple';
-    this.gridOptions.remoteOperations = {
-      filtering: true,
-    };
     this.gridOptions.dataSource = this.buildStore();
     this.gridOptions.editing.trimValues = true;
     this.gridOptions.selection.showRowSelector = true;
