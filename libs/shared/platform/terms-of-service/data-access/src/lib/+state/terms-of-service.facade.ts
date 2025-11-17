@@ -21,8 +21,4 @@ export class TermsOfServiceFacade {
   acceptTermsOfService(acceptedTerms: AcceptedTerms) {
     this.store.dispatch(TermsActions.acceptTermsOfService(acceptedTerms));
   }
-
-  getAcceptanceTermsStatus(sku: string, getByTag: boolean) {
-    this.store.dispatch(TermsActions.getAcceptanceTermsStatus(sku, getByTag));
-  }
 }
