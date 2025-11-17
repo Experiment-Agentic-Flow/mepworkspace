@@ -56,6 +56,6 @@ export class AiSchedulesPreviewPanelComponent {
   }
 
   onCategoryChange(category: TranslatedCategory) {
-    this.schedulesFacade.updateScheduleCategory(this.currentSchedule.id,  category;
+    this.schedulesFacade.updateScheduleCategory(this.currentSchedule.id,  category.key);
   }
 }

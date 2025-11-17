@@ -72,7 +72,7 @@ export class SchedulesEffects {
           }),
           catchError((error) => {
             this.toastService.error(
-              this.translocoService.translate('assemblies.designationsAutoCreate.getAiDesignationsFailed')
+              this.translocoService.translate('schedules.scheduleReader.getAiDesignationsFailed')
             );
             return of(
               SchedulesActions.getAiDesignationsFailed({
@@ -136,12 +136,12 @@ export class SchedulesEffects {
 
               if (!result.schedules[0].designations || result.schedules[0].designations.length == 0) {
                 this.toastService.error(
-                  this.translocoService.translate('assemblies.designationsAutoCreate.getAiDesignationsNoResultsFound')
+                  this.translocoService.translate('schedules.scheduleReader.getAiDesignationsNoResultsFound')
                 );
                 return SchedulesActions.getAiDesignationsNoResultsFound({ aiSchedule: result.schedules[0] });
               } else {
                 this.toastService.success(
-                  this.translocoService.translate('assemblies.designationsAutoCreate.getAiDesignationsSuccess')
+                  this.translocoService.translate('schedules.scheduleReader.getAiDesignationsSuccess')
                 );
                 return SchedulesActions.getAiDesignationsReturned({
                   aiSchedule: this.getSchedule(result.schedules),
@@ -192,7 +192,7 @@ export class SchedulesEffects {
               }
 
               this.toastService.error(
-                this.translocoService.translate('assemblies.designationsAutoCreate.getAiDesignationsFailed')
+                this.translocoService.translate('schedules.scheduleReader.getAiDesignationsFailed')
               );
               return SchedulesActions.getAiDesignationsFailed({
                 aiSchedule: {
@@ -264,8 +264,8 @@ export class SchedulesEffects {
   //This will be removed when we implement they key and description columns in the UI
   private getSchedule(schedules): AISchedule {
     const schedule = schedules[0];
-    const pageTranslated = this.translocoService.translate('assemblies.designationsAutoCreate.page');
-    const scheduleTranslated = this.translocoService.translate('assemblies.designationsAutoCreate.schedule');
+    const pageTranslated = this.translocoService.translate('schedules.scheduleReader.page');
+    const scheduleTranslated = this.translocoService.translate('schedules.scheduleReader.schedule');
     schedule.name = !!schedule.name
       ? schedule.name
       : `${this.schedulesFacade.aiSelectedDrawing()?.name}, ${pageTranslated} ${this.schedulesFacade.aiSelectedDrawing().pageNumber}: ${scheduleTranslated}`;
