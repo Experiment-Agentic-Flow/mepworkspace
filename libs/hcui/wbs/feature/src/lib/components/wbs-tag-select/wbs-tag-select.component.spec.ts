@@ -654,7 +654,7 @@ describe('WbsTagSelectComponent', () => {
       fixture.detectChanges();
 
       // Simulate tag selection
-      component.onTagChanged({ id: '2'} as WbsNode);
+      component.onTagChanged({ id: '2' } as WbsNode);
       fixture.detectChanges();
 
       expect(component.selectedNodeId()).toBe('2');
@@ -665,10 +665,76 @@ describe('WbsTagSelectComponent', () => {
       fixture.detectChanges();
 
       // Simulate tag selection
-      component.onTagChanged({ id: '2'} as WbsNode);
+      component.onTagChanged({ id: '2' } as WbsNode);
       fixture.detectChanges();
 
       expect(component.selectedNodeId()).not.toBeDefined();
+    });
+  });
+
+  describe('dropdownCSSVariables', () => {
+    it('should return CSS variables when in simple mode with column width defined', () => {
+      createComponent({ isSimpleMode: true });
+      fixture.componentRef.setInput('columnWidth', 250);
+      fixture.detectChanges();
+
+      const cssVars = component.dropdownCSSVariables();
+
+      expect(cssVars).toEqual({
+        '--dropdown-width': '250px',
+        '--dropdown-min-width': '250px',
+        '--dropdown-max-width': '250px',
+      });
+    });
+
+    it('should return empty object when not in simple mode', () => {
+      createComponent({ isSimpleMode: false });
+      fixture.componentRef.setInput('columnWidth', 250);
+      fixture.detectChanges();
+
+      const cssVars = component.dropdownCSSVariables();
+
+      expect(cssVars).toEqual({});
+    });
+
+    [undefined, null].forEach((width) => {
+      it(`should return empty object when isSimpleMode and column width is ${width}`, () => {
+        createComponent({ isSimpleMode: true });
+        fixture.componentRef.setInput('columnWidth', width);
+        fixture.detectChanges();
+
+        const cssVars = component.dropdownCSSVariables();
+
+        expect(cssVars).toEqual({});
+      });
+    });
+
+    [undefined, null].forEach((width) => {
+      it(`should return empty object when isSimpleMode=false and column width is ${width}`, () => {
+        createComponent({ isSimpleMode: false });
+        fixture.componentRef.setInput('columnWidth', width);
+        fixture.detectChanges();
+
+        const cssVars = component.dropdownCSSVariables();
+
+        expect(cssVars).toEqual({});
+      });
+    });
+
+    it('should update CSS variables when columnWidth changes', () => {
+      createComponent({ isSimpleMode: true });
+      fixture.componentRef.setInput('columnWidth', 200);
+      fixture.detectChanges();
+
+      let cssVars = component.dropdownCSSVariables();
+      expect(cssVars['--dropdown-width']).toBe('200px');
+
+      // Change column width
+      fixture.componentRef.setInput('columnWidth', 350);
+      fixture.detectChanges();
+
+      cssVars = component.dropdownCSSVariables();
+      expect(cssVars['--dropdown-width']).toBe('350px');
     });
   });
 });
