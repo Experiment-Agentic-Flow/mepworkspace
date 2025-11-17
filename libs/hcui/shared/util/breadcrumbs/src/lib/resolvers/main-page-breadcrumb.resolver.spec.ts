@@ -6,18 +6,18 @@ import { BreadcrumbData } from '@hcworkspace/hcui/shared/ui';
 import { featureScopeName } from '../transloco.scope';
 import { TRANSLOCO_SCOPE, TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { MainPageBreadcrumbResolver } from './main-page-breadcrumb.resolver';
-import { BreadcrumbsStateService } from '../application-services/state.service';
 import { ActivatedRouteSnapshot } from '@angular/router';
 import { Action } from '@ngrx/store';
+import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 
 describe('MainPageBreadcrumbResolver', () => {
   let subject: MainPageBreadcrumbResolver;
   let actions$: Subject<Action>;
-  let stateServiceStub: Partial<BreadcrumbsStateService>;
+  let projectsApiMock: Partial<ProjectsApi>;
 
   beforeEach(() => {
     actions$ = new Subject();
-    stateServiceStub = <BreadcrumbsStateService>{
+    projectsApiMock = <ProjectsApi>{
       get selectedProject$() { return of({}); },
       get allUserProjects$() { return of({}); },
     }
@@ -35,8 +35,8 @@ describe('MainPageBreadcrumbResolver', () => {
       providers: [
         MainPageBreadcrumbResolver,
         {
-          provide: BreadcrumbsStateService,
-          useFactory: () => stateServiceStub
+          provide: ProjectsApi,
+          useFactory: () => projectsApiMock
         },
         {
           provide: TRANSLOCO_SCOPE,
@@ -59,9 +59,9 @@ describe('MainPageBreadcrumbResolver', () => {
     } as ProjectResponse;
 
     const allUserProjects: ProjectResponse[] = [project];
-    
-    jest.spyOn(stateServiceStub, 'selectedProject$', "get").mockReturnValue(of(project));
-    jest.spyOn(stateServiceStub, 'allUserProjects$', "get").mockReturnValue(of(allUserProjects));
+
+    jest.spyOn(projectsApiMock, 'selectedProject$', "get").mockReturnValue(of(project));
+    jest.spyOn(projectsApiMock, 'allUserProjects$', "get").mockReturnValue(of(allUserProjects));
 
     const expectedBreadcrumbsData: BreadcrumbData[] = [
       {
@@ -96,9 +96,9 @@ describe('MainPageBreadcrumbResolver', () => {
   ].forEach((testCase) => {
     it('should load the list of allEstimates breadcrumbs if the estimates are without project', () => {
       const allUserProjects: ProjectResponse[] = [{} as ProjectResponse];
-      
-      jest.spyOn(stateServiceStub, 'selectedProject$', "get").mockReturnValue(of(testCase as ProjectResponse));
-      jest.spyOn(stateServiceStub, 'allUserProjects$', "get").mockReturnValue(of(allUserProjects));
+
+      jest.spyOn(projectsApiMock, 'selectedProject$', "get").mockReturnValue(of(testCase as ProjectResponse));
+      jest.spyOn(projectsApiMock, 'allUserProjects$', "get").mockReturnValue(of(allUserProjects));
 
       const expectedBreadcrumbsData: BreadcrumbData[] = [
         {
@@ -133,9 +133,9 @@ describe('MainPageBreadcrumbResolver', () => {
     } as ProjectResponse;
 
     const allUserProjects: ProjectResponse[] = [project];
-    
-    jest.spyOn(stateServiceStub, 'selectedProject$', "get").mockReturnValue(of(selectedProject));
-    jest.spyOn(stateServiceStub, 'allUserProjects$', "get").mockReturnValue(of(allUserProjects));
+
+    jest.spyOn(projectsApiMock, 'selectedProject$', "get").mockReturnValue(of(selectedProject));
+    jest.spyOn(projectsApiMock, 'allUserProjects$', "get").mockReturnValue(of(allUserProjects));
 
     const expectedBreadcrumbsData: BreadcrumbData[] = [
       {

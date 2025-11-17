@@ -22,6 +22,7 @@ describe('ProjectsApiService', () => {
       {
         selectedProject$: of(<any>{id: 'testId'}),
         filesAndFolders$: of(<any>{id: 'F1'}),
+        allUserProjects$: of([{ id: '6789', name: 'Project1' },{ id: '587269', name: 'Project2' }] as ProjectResponse[]),
       } 
     );
    
@@ -181,6 +182,15 @@ describe('ProjectsApiService', () => {
 
       expect(projectsServiceMock.getFileProcessingStatus).toHaveBeenCalledWith(fileId, 'trb');
       expect(result).toEqual({ fileId, status: expectedStatus });
+    });
+  });
+
+  describe('allUserProjects$', () => {
+    it('should provide allUserProjects', (done) => {
+      projectsApiService.allUserProjects$.subscribe((result) => {
+        expect(result).toEqual([{ id: '6789', name: 'Project1' },{ id: '587269', name: 'Project2' }] as ProjectResponse[]);
+        done();
+      });
     });
   });
 });
