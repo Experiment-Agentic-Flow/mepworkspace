@@ -154,12 +154,11 @@ Before proceeding to git operations, the generated PRD will be validated in Step
 
 Pattern: `{prefix}{JIRA-KEY}`
 
-- Bug/Defect → `bugs/`
+- Bug/Defect → `bugfix/`
 - Hotfix → `hotfix/`
 - Story/Task/Feature/Epic → `feature/`
 
-Examples: `bugs/HON-123`, `hotfix/HON-456`, `feature/HON-789`
-
+Examples: `bugfix/HON-123`, `hotfix/HON-456`, `feature/HON-789`
 ### Workflow
 
 1. **Preflight Checks**
