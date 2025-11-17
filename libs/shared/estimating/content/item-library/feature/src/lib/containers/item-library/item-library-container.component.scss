@@ -1,5 +1,6 @@
 .mep-item-library-container {
   height: calc(100% - 40px) !important;
+  overflow: hidden !important;
 }
 
 ::ng-deep .import-items-dialog {
