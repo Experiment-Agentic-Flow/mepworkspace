@@ -230,7 +230,7 @@ describe('LoginOrchestrationEffects', () => {
     it(`should setup the Gainsight  with customer details and set the first name and last name to unknown
       and set isElectricalUser to true and isMechanicalUser to true`, () => {
       const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-      mepAuthenticateFacade.sessionToken$ = of({ uuid: 'uuid', email: 'email', name: 'name', jwt: 'jwtToken' } as any);
+      mepAuthenticateFacade.sessionToken$ = of({ uuid: 'uuid', email: 'email', name: 'name' } as any);
 
       const customer = { accountId: 'accountId', accountName: 'accountName', sku: 'sku' } as any;
       const stateService: StateService = TestBed.inject(StateService);
@@ -276,7 +276,6 @@ describe('LoginOrchestrationEffects', () => {
         uuid: 'uuid',
         email: 'email',
         name: 'name',
-        jwt: 'jwtToken',
       } as MepAuthenticateActions.SessionToken);
 
       const customer = { accountId: 'accountId', accountName: 'accountName', sku: 'sku' } as Customer;

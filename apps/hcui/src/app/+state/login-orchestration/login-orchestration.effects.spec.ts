@@ -210,7 +210,7 @@ describe('LoginOrchestrationEffects', () => {
 
     expect(subject.sameCustomerSelection$).toBeObservable(hot('a', { a: LicenseActions.sameCustomerSelection() }));
     subject.sameCustomerSelection$.subscribe(() => {
-      expect(routerSpy).toHaveBeenCalledWith(['']);
+      expect(routerSpy).toHaveBeenCalledWith(['all-estimates']);
     });
   });
 
