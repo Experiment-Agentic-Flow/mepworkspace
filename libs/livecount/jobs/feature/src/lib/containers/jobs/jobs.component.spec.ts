@@ -355,16 +355,16 @@ describe('JobsComponent', () => {
   });
 
   describe('showTitle', () => {
-    it('should have title if the showAllJobs is true', () => {
+    it('should NOT have title if the showAllJobs is true (breadcrumb is shown instead)', () => {
       createComponent();
       component.showAllJobs = true;
       fixture.detectChanges();
 
       const title = fixture.debugElement.query(By.css('#jobsTitle'));
-      expect(title).toBeTruthy();
+      expect(title).toBeFalsy();
     });
 
-    it('should have title if the showAllJobs is false', () => {
+    it('should NOT have title if the showAllJobs is false', () => {
       createComponent();
       component.showAllJobs = false;
       fixture.detectChanges();
