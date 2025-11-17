@@ -378,10 +378,10 @@ describe('AssemblySearchAdapter', () => {
   });
 
   describe('loadResultDetails', () => {
-    it('should load result details for a given assembly ID stored in the items field', () => {
+    it('should load result details for a given assembly ID stored in the components field', () => {
       const assemblySearchService = TestBed.inject(AssemblySearchService);
       jest.spyOn(assemblySearchService, 'getAssemblyDetails').mockReturnValue(
-        of({ assemblyId: 'id', items: [{componentId: 'id1'}] })
+        of({ assemblyId: 'id', components: [{componentId: 'id1'}] })
       );
 
       const subject = TestBed.inject(AssemblySearchAdapter);
@@ -396,7 +396,7 @@ describe('AssemblySearchAdapter', () => {
     it('should load result details for a given assembly ID, all components having an unique identifier stored in the id field', () => {
       const assemblySearchService = TestBed.inject(AssemblySearchService);
       jest.spyOn(assemblySearchService, 'getAssemblyDetails').mockReturnValue(
-        of({ assemblyId: 'id', items: [{ componentId: 'id1' }] })
+        of({ assemblyId: 'id', components: [{ componentId: 'id1' }] })
       );
 
       const subject = TestBed.inject(AssemblySearchAdapter);

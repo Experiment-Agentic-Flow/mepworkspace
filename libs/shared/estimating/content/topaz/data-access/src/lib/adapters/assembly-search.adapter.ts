@@ -166,7 +166,7 @@ export class AssemblySearchAdapter implements ContentSearchAdapter {
     return this.assemblySearchService.getAssemblyDetails(itemId).pipe(
       map((assembly) => {
         // add unique identifier to each item to avoid issues with grids requiring unique keys
-        return assembly.items.map(item => ({ ...item, id: Guid.create().toString() }));
+        return assembly.components.map(item => ({ ...item, id: Guid.create().toString() }));
       })
     );
   }

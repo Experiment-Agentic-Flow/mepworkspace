@@ -390,6 +390,14 @@ describe('ResultsGridComponent', () => {
 
       expect(spy).toHaveBeenCalled();
     });
+
+     it('should not emit on double click if rowType is detail', () => {
+      const spy = jest.spyOn(component.rowDblClicked, 'emit');
+      const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+
+      grid.gridOptions.onRowDblClick({ rowType: 'detail' } as any);
+      expect(spy).not.toHaveBeenCalled();
+    });
   });
 
   describe('onSelectionChanged', () => {
