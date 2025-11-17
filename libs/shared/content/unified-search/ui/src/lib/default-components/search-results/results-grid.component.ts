@@ -222,7 +222,7 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
     this.gridOptions.pager = { visible: 'auto', showInfo: false, showNavigationButtons: false };
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.onContentReady = (e) => this.gridContentReady(e);
-    this.gridOptions.onRowDblClick = () => this.onRowDblClicked();
+    this.gridOptions.onRowDblClick = (e) => this.onRowDblClicked(e);
     this.gridOptions.onSelectionChanged = (e) => this.selectedRowChanged(e);
     this.gridOptions.onOptionChanged = (e) => this.onOptionChanged(e);
     this.gridOptions.onCellPrepared = (e) => this.onCellPrepared(e);
@@ -315,7 +315,11 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
     }
   }
 
-  onRowDblClicked() {
+  onRowDblClicked(e) {
+    if (e.rowType === 'detail'){
+      // no action on detail row
+      return;
+    }
     this.rowDblClicked.emit();
   }
 
