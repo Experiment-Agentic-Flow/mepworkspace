@@ -193,7 +193,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
       },
     });
 
-    this.composeEventHandlers()
+    this.composeEventHandlers();
 
     if (!this.gridOptions?.columns) throw new Error('invalid grid configuration. columns options missing');
 
@@ -739,11 +739,12 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
       return;
     }
 
-    gridToolbarItems.push({
-      ...getToolbarSeparator('before'),
-      id: this.FILTERS_SEPARATOR_ID,
-      visible: true,
-    } as MEPToolbarItem);
+    gridToolbarItems.push(
+      getToolbarSeparator({
+        id: this.FILTERS_SEPARATOR_ID,
+        isVisible: computed(() => this.filtersCount() > 0),
+      })
+    );
 
     gridToolbarItems.push({
       ...defaultCustomHtmlToolbarItem,
