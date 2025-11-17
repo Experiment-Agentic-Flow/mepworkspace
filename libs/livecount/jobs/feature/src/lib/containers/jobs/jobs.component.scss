@@ -3,8 +3,5 @@
 #jobsContainer {
   background-color: $col_white;
   padding: 16px 16px 0;
-
-  &.hasBreadcrumbs {
-    height: calc(100% - 35px);
-  }
+  height: calc(100% - 35px);
 }
