@@ -956,18 +956,6 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         }
       });
 
-    this.stateService.selectedView$
-      .pipe(
-        filter((selectedView) => !!selectedView),
-        distinctUntilChanged((prev, curr) => prev.id === curr.id),
-        takeUntil(this.unsubscribe$)
-      )
-      .subscribe((selectedView) => {
-        this.sessionStorage.set(USER_SELECTED_VIEW, selectedView.name);
-        this.selectedView = selectedView;
-        this.updateGridState();
-      });
-
     this.stateService.isGridViewUpdated$
       .pipe(
         takeUntil(this.unsubscribe$),
@@ -1009,6 +997,18 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         this.mepGrid.dxGrid.dataSource.reload();
       }
     });
+
+      this.stateService.selectedView$
+      .pipe(
+        filter((selectedView) => !!selectedView),
+        distinctUntilChanged((prev, curr) => prev.id === curr.id),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe((selectedView) => {
+        this.sessionStorage.set(USER_SELECTED_VIEW, selectedView.name);
+        this.selectedView = selectedView;
+        this.updateGridState();
+      });
 
     this.quantityTakeoffManagerFacade.getPropertyCellDataToReset$
       .pipe(
