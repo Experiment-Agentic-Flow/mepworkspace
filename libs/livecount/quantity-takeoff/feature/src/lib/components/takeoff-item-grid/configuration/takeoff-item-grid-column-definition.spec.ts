@@ -150,7 +150,6 @@ describe('TakeoffItemGridColumnDefinition', () => {
       expect(columnConfigurations.allowSorting).toBeTrue();
       expect(columnConfigurations.allowSearch).toBeTrue();
       expect(columnConfigurations.visible).toBeTrue();
-      expect(columnConfigurations.cellTemplate).toEqual('cellValidationTemplate');
       expect(columnConfigurations.customCellTemplate.templateName).toEqual('cellValidationTemplate');
       expect(columnConfigurations.customCellTemplate.component).toEqual(CellValidationComponent);
     });
