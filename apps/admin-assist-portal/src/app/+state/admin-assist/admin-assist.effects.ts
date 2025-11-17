@@ -2,7 +2,8 @@ import { Injectable } from "@angular/core";
 import { Actions, createEffect, ofType } from "@ngrx/effects";
 import { catchError, map, of, switchMap } from "rxjs";
 import { AdminAssistService } from "../../services/admin-assist.service";
-import { AdminAssistActionTypes, LoadDistributorsSummaryFailure, LoadDistributorsSummarySuccess } from "./admin-assist.actions";
+import { AdminAssistActionTypes, LoadDistributorSummaryFailure, LoadDistributorSummarySuccess, SearchDistributorBranches, SearchDistributorBranchesFailure, SearchDistributorBranchesSuccess } from "./admin-assist.actions";
+import { SearchDistributorBranches as SearchDistributorBranchesRequest } from "../../models/requests/search-distributor-branches.model";
 
 @Injectable()
 export class AdminAssistEffects {
@@ -11,21 +12,43 @@ export class AdminAssistEffects {
     private adminAssistService: AdminAssistService
   ) {}
 
-  loadDistributorsSummary$ = createEffect(() =>
+  loadDistributorSummary$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(AdminAssistActionTypes.LoadDistributorsSummary),
+      ofType(AdminAssistActionTypes.LoadDistributorSummary),
       switchMap((_) => {
-        return this.adminAssistService.getDistributorsSummary().pipe(
-          map((distributorsSummary) => {
-            if(distributorsSummary) {
-              return new LoadDistributorsSummarySuccess(distributorsSummary);
+        return this.adminAssistService.getDistributorSummary().pipe(
+          map((distributorSummary) => {
+            if(distributorSummary) {
+              return new LoadDistributorSummarySuccess(distributorSummary);
             } else {
-              return new LoadDistributorsSummaryFailure('No distributor summaries found.');
+              return new LoadDistributorSummaryFailure('No distributor summaries found.');
             }
           }),
           catchError((error) => {
             console.error('Distributors Summary Load Error', error);
-            return of(new LoadDistributorsSummaryFailure(error));
+            return of(new LoadDistributorSummaryFailure(error));
+          })
+        );
+      })
+    )
+  );
+
+  searchDistributorBranches$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AdminAssistActionTypes.SearchDistributorBranches),
+      map((action: SearchDistributorBranchesRequest) => action),
+      switchMap((request) => {
+        return this.adminAssistService.searchDistributorBranches(request).pipe(
+          map((companySearchResults) => {
+            if(companySearchResults) {
+              return new SearchDistributorBranchesSuccess(companySearchResults);
+            } else {
+              return new SearchDistributorBranchesFailure('No search results found.');
+            }
+          }),
+          catchError((error) => {
+            console.error('Distributors Summary Load Error', error);
+            return of(new SearchDistributorBranchesFailure(error));
           })
         );
       })

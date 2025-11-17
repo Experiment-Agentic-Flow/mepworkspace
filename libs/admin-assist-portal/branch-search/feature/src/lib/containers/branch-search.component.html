@@ -1,126 +1,116 @@
 <div class="page-container" *transloco="let t; read: 'branchSearch'">
-    <div class="search-container">
-        <div class="flex-column">
-            <span class="title">{{ t('title') }}</span>
-            <span class="normal-text">{{ t('subtitle') }}</span>
+  <div class="search-container">
+    <div class="flex-column">
+      <span class="title">{{ t('title') }}</span>
+      <span class="normal-text">{{ t('subtitle') }}</span>
+    </div>
+
+    <modus-wc-card layout="vertical" padding="normal">
+      <div class="flex-column gap-25">
+        <div class="distributor-container gap-15">
+          <modus-wc-text-input
+            input-id="distributor"
+            name="distributor"
+            [label]="t('distributorLabel')"
+            [placeholder]="t('distributorPlaceholder')"
+            bordered="true"
+            inputmode="text"
+            size="md"
+            type="text">
+          </modus-wc-text-input>
+
+          <modus-wc-text-input
+            input-id="address"
+            name="address"
+            [label]="t('addressLabel')"
+            [placeholder]="t('addressPlaceholder')"
+            bordered="true"
+            inputmode="text"
+            size="md"
+            type="text">
+          </modus-wc-text-input>
+
+          <modus-wc-text-input
+            input-id="phone"
+            name="phone"
+            [label]="t('phoneLabel')"
+            bordered="true"
+            inputmode="text"
+            size="md"
+            type="text">
+          </modus-wc-text-input>
         </div>
 
-        <modus-wc-card layout="vertical" padding="normal">
-            <div class="flex-column gap-25">
-                <div class="distributor-container gap-15">
-                    <modus-wc-text-input 
-                        input-id="distributor"
-                        name="distributor"
-                        [label]="t('distributorLabel')"
-                        [placeholder]="t('distributorPlaceholder')"
-                        bordered="true" 
-                        inputmode="text" 
-                        size="md" 
-                        type="text">
-                    </modus-wc-text-input>
+        <div class="branch-container gap-15">
+          <div class="row-inputs">
+            <modus-wc-text-input
+              class="column-input"
+              input-id="branchType"
+              name="branchType"
+              [label]="t('branchLabel')"
+              [placeholder]="t('branchPlaceholder')"
+              bordered="true"
+              inputmode="text"
+              size="md"
+              type="text">
+            </modus-wc-text-input>
 
-                    <modus-wc-text-input 
-                        input-id="address"
-                        name="address"
-                        [label]="t('addressLabel')"
-                        [placeholder]="t('addressPlaceholder')"
-                        bordered="true" 
-                        inputmode="text" 
-                        size="md" 
-                        type="text">
-                    </modus-wc-text-input>
+            <modus-wc-text-input
+              class="column-input"
+              input-id="status"
+              name="status"
+              [label]="t('statusLabel')"
+              [placeholder]="t('statusPlaceholder')"
+              bordered="true"
+              inputmode="text"
+              size="md"
+              type="text">
+            </modus-wc-text-input>
+          </div>
 
-                    <modus-wc-text-input 
-                        input-id="phone"
-                        name="phone"
-                        [label]="t('phoneLabel')"
-                        bordered="true" 
-                        inputmode="text" 
-                        size="md" 
-                        type="text">
-                    </modus-wc-text-input>
-                </div>
+          <div class="row-inputs">
+            <div class="flex-column column-input">
+              <modus-wc-text-input
+                input-id="userName"
+                name="userName"
+                [label]="t('userNameLabel')"
+                bordered="true"
+                inputmode="text"
+                size="md"
+                type="text">
+              </modus-wc-text-input>
 
-                <div class="branch-container gap-15">
-                    <div class="row-inputs">
-                        <modus-wc-text-input
-                            class="column-input" 
-                            input-id="branchType"
-                            name="branchType"
-                            [label]="t('branchLabel')"
-                            [placeholder]="t('branchPlaceholder')"
-                            bordered="true" 
-                            inputmode="text" 
-                            size="md" 
-                            type="text">
-                        </modus-wc-text-input>
-
-                        <modus-wc-text-input 
-                            class="column-input" 
-                            input-id="status"
-                            name="status"
-                            [label]="t('statusLabel')"
-                            [placeholder]="t('statusPlaceholder')"
-                            bordered="true" 
-                            inputmode="text" 
-                            size="md" 
-                            type="text">
-                        </modus-wc-text-input>
-                    </div>
-
-                    <div class="row-inputs">
-                        <div class="flex-column column-input">
-                            <modus-wc-text-input 
-                                input-id="userName"
-                                name="userName"
-                                [label]="t('userNameLabel')"
-                                bordered="true" 
-                                inputmode="text" 
-                                size="md" 
-                                type="text">
-                            </modus-wc-text-input>
-                        
-                            <span class="info-text">{{ t('infoText') }}</span>
-                        </div>
-                    
-                        <div class="flex-column column-input">
-                            <modus-wc-text-input 
-                                input-id="email"
-                                name="email"
-                                [label]="t('emailLabel')"
-                                bordered="true" 
-                                inputmode="text" 
-                                size="md" 
-                                type="text">
-                            </modus-wc-text-input>
-                        
-                            <span class="info-text">{{ t('infoText') }}</span>
-                        </div>
-                    </div>
-                </div>
+              <span class="info-text">{{ t('infoText') }}</span>
             </div>
 
-            <div slot="actions">
-                <div class="buttons-container">
-                    <modus-wc-button 
-                        color="tertiary" 
-                        shape="rectangle" 
-                        size="md" 
-                        type="button" 
-                        variant="outlined">
-                        {{ t('resetButton') }}
-                    </modus-wc-button>
-                    
-                    <modus-wc-button 
-                        color="primary" 
-                        shape="rectangle" 
-                        size="md" 
-                        type="button" 
-                        variant="filled">
-                        {{ t('searchButton') }}
-                    </modus-wc-button>
-                </div>
+            <div class="flex-column column-input">
+              <modus-wc-text-input
+                input-id="email"
+                name="email"
+                [label]="t('emailLabel')"
+                bordered="true"
+                inputmode="text"
+                size="md"
+                type="text">
+              </modus-wc-text-input>
+
+              <span class="info-text">{{ t('infoText') }}</span>
             </div>
-        </modus-wc-card>
-    </div>
+          </div>
+        </div>
+      </div>
+
+      <div slot="actions">
+        <div class="buttons-container">
+          <modus-wc-button color="tertiary" shape="rectangle" size="md" type="button" variant="outlined">
+            {{ t('resetButton') }}
+          </modus-wc-button>
+
+          <modus-wc-button color="primary" shape="rectangle" size="md" type="button" variant="filled">
+            {{ t('searchButton') }}
+          </modus-wc-button>
+        </div>
+      </div>
+    </modus-wc-card>
+  </div>
 </div>
