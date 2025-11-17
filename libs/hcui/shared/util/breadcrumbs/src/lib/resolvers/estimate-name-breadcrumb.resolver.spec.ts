@@ -4,21 +4,21 @@ import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
 import { of, Subject } from 'rxjs';
-import { BreadcrumbsStateService } from '../application-services/state.service';
 import { EstimateNameBreadcrumbResolver } from './estimate-name-breadcrumb.resolver';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { MockService } from 'ng-mocks';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 describe('EstimateNameBreadcrumbResolver', () => {
   let subject: EstimateNameBreadcrumbResolver;
   let actions$: Subject<Action>;
-  let stateServiceStub: Partial<BreadcrumbsStateService>;
   let drawingsApiMock: Partial<DrawingsApi>;
+  let estimatesApiMock: Partial<EstimatesApi>;
 
   beforeEach(() => {
     actions$ = new Subject();
-    stateServiceStub = <BreadcrumbsStateService>{
+    estimatesApiMock = <EstimatesApi>{
       get selectedEstimate$() {
         return of({});
       },
@@ -31,8 +31,8 @@ describe('EstimateNameBreadcrumbResolver', () => {
       providers: [
         EstimateNameBreadcrumbResolver,
         {
-          provide: BreadcrumbsStateService,
-          useFactory: () => stateServiceStub,
+          provide: EstimatesApi,
+          useFactory: () => estimatesApiMock,
         },
         {
           provide: DrawingsApi,
@@ -49,7 +49,7 @@ describe('EstimateNameBreadcrumbResolver', () => {
     const estimate = {
       name: 'My estimate',
     } as Estimate;
-    jest.spyOn(stateServiceStub, 'selectedEstimate$', 'get').mockReturnValue(of(estimate));
+    jest.spyOn(estimatesApiMock, 'selectedEstimate$', 'get').mockReturnValue(of(estimate));
 
     const expectedBreadcrumbsData: BreadcrumbData = {
       name: estimate.name,
@@ -72,7 +72,7 @@ describe('EstimateNameBreadcrumbResolver', () => {
       { isDigitalDrawing: false, id: 'drawing2' },
     ] as Drawing[];
 
-    jest.spyOn(stateServiceStub, 'selectedEstimate$', 'get').mockReturnValue(of(estimate));
+    jest.spyOn(estimatesApiMock, 'selectedEstimate$', 'get').mockReturnValue(of(estimate));
     drawingsApiMock.allActiveDrawings$ = of(digitalDrawings);
 
     let result: BreadcrumbData[];
@@ -92,7 +92,7 @@ describe('EstimateNameBreadcrumbResolver', () => {
 
     const digitalDrawings = [{ isDigitalDrawing: false, id: 'drawing1' }] as Drawing[];
 
-    jest.spyOn(stateServiceStub, 'selectedEstimate$', 'get').mockReturnValue(of(estimate));
+    jest.spyOn(estimatesApiMock, 'selectedEstimate$', 'get').mockReturnValue(of(estimate));
     drawingsApiMock.allActiveDrawings$ = of(digitalDrawings);
 
     let result: BreadcrumbData[];
@@ -106,7 +106,7 @@ describe('EstimateNameBreadcrumbResolver', () => {
   });
 
   it('should not load list of breadcrumbs if selectedEstimate is not defined', () => {
-    jest.spyOn(stateServiceStub, 'selectedEstimate$', 'get').mockReturnValue(of(null));
+    jest.spyOn(estimatesApiMock, 'selectedEstimate$', 'get').mockReturnValue(of(null));
 
     let result: BreadcrumbData[];
     subject.resolve().subscribe((r) => (result = r));
