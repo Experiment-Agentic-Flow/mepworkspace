@@ -9,6 +9,7 @@ import { createSignalRHub, stopSignalRHub } from 'ngrx-signalr-core';
 import { ContentList } from '@hcworkspace/shared/content/list-management/model';
 import { Actions, ofType } from '@ngrx/effects';
 import { SchedulesPartialState } from './schedules.reducer';
+import { ScheduleCategory } from '@hcworkspace/shared/estimating/schedules/model';
 
 @Injectable({
   providedIn: 'root',
@@ -87,7 +88,7 @@ export class SchedulesFacade {
     );
   }
 
-  updateScheduleCategory(scheduleId: string, newCategory: string) {
+  updateScheduleCategory(scheduleId: string, newCategory: ScheduleCategory) {
     this.store.dispatch(SchedulessActions.updateScheduleCategory({ scheduleId, newCategory }));
   }
 }

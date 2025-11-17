@@ -3,6 +3,7 @@ import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { createAction, props } from '@ngrx/store';
 import { AiDesignationsOrchestrationRequest } from '@hcworkspace/shared/estimating/content/assembly-library/model';
 import { ContentList } from '@hcworkspace/shared/content/list-management/model';
+import { ScheduleCategory } from '@hcworkspace/shared/estimating/schedules/model';
 
 export const showAISchedulesPreviewPanel = createAction('[AISchedules] Show AI Schedules Preview Panel');
 
@@ -69,5 +70,5 @@ export const deleteAllSchedules = createAction('[AI Designations] Delete All Sch
 
 export const updateScheduleCategory = createAction(
   '[AI Designations] Update Schedule Category',
-  props<{ scheduleId: string; newCategory: string }>()
+  props<{ scheduleId: string; newCategory: ScheduleCategory }>()
 );

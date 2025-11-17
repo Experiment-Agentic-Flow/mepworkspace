@@ -1,4 +1,4 @@
-import { Designation } from "./designation.model";
+import { Designation } from "../../../../../../schedules/model/src/lib/designation.model";
 
 export class CreateAiDesignationsAndContentListRequest {
   categories: string[];

@@ -1,9 +1,13 @@
 import { CommonModule } from '@angular/common';
-import { Component, Input } from '@angular/core';
+import { Component, Inject, Input } from '@angular/core';
 import { AISchedule } from '@hcworkspace/shared/estimating/content/assembly-library/model';
-import { TranslocoDirective } from '@jsverse/transloco';
+import { ProviderScope, TRANSLOCO_SCOPE, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { AiSchedulesPreviewGridComponent } from '../ai-schedules-preview-grid/ai-schedules-preview-grid.component';
-import { I } from '@angular/cdk/a11y-module.d-DBHGyKoh';
+import { ScheduleCategory, TranslatedCategory } from '@hcworkspace/shared/estimating/schedules/model';
+import { NgSelectModule } from '@ng-select/ng-select';
+import { FormsModule } from '@angular/forms';
+import { featureScopeFactory } from '../../transloco.scope';
+import { SchedulesFacade } from '@hcworkspace/shared/estimating/schedules/data-access';
 
 @Component({
   selector: 'mep-ai-schedules-preview-panel',
@@ -13,7 +17,15 @@ import { I } from '@angular/cdk/a11y-module.d-DBHGyKoh';
     CommonModule, 
     TranslocoDirective, 
     AiSchedulesPreviewGridComponent,
-
+    NgSelectModule,
+    FormsModule
+  ],
+   providers: [
+    {
+      provide: TRANSLOCO_SCOPE,
+      useFactory: featureScopeFactory,
+      multi: true,
+    },
   ],
   standalone: true,
 })
@@ -22,13 +34,28 @@ export class AiSchedulesPreviewPanelComponent {
   @Input() currentSchedule: AISchedule;
   @Input() showScheduleCategories: boolean = false;
 
-  scheduleCategories: Record<ScheduleCategory, string> = {
-  constructor() {
-    schedule
+  currentScheduleCategory: TranslatedCategory;
+  translatedScheduleCategories: TranslatedCategory[] = [];
 
+  constructor(
+    private translocoService: TranslocoService,
+    private schedulesFacade: SchedulesFacade,
+    @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[]
+  ) { }
+
+  ngOnInit() {
+    this.translocoService.selectTranslateObject('schedules.scheduleCategories')
+      .subscribe(translations => {
+        this.translatedScheduleCategories = Object.values(ScheduleCategory).map(categoryKey => {
+          return {
+          key: categoryKey,
+          value: translations[categoryKey.toString()]
+        };
+      });
+    });
   }
 
-  categoryUpdated(event: any) {
-    console.log('Category updated to: ', event);
+  onCategoryChange(category: TranslatedCategory) {
+    this.schedulesFacade.updateScheduleCategory(this.currentSchedule.id,  category;
   }
 }
