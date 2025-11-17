@@ -7,12 +7,19 @@ import { MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { AssembliesContentProvider } from './assemblies-content-provider';
 import { TrimbleLibraryAssembliesContentProvider } from './trimble-library-assemblies-content-provider';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { signal } from '@angular/core';
+import { WorkbenchAssembliesContentProvider } from '../workbench-assemblies/workbench-assemblies-content-provider';
 
 describe('TrimbleLibraryAssembliesContentProvider', () => {
   let subject: TrimbleLibraryAssembliesContentProvider;
   let assembliesContentProvider: AssembliesContentProvider;
   let estimateApi: EstimatesApi;
   let trimbleContentExplorerApi: TrimbleContentExplorerApi;
+  let workbenchAssembliesContentProvider: WorkbenchAssembliesContentProvider;
+  let featureFlagsApi: FeatureFlagsApi;
+  featureFlagsApi = MockService(FeatureFlagsApi);
+  featureFlagsApi.getFlagStatus = () => signal(false);
 
   beforeEach(() => {
     assembliesContentProvider = MockService(AssembliesContentProvider, {
@@ -38,12 +45,20 @@ describe('TrimbleLibraryAssembliesContentProvider', () => {
       },
     });
 
+    workbenchAssembliesContentProvider = MockService(WorkbenchAssembliesContentProvider, {
+      getAssemblySeededDetails() {
+        return EMPTY;
+      },
+    });
+
     TestBed.configureTestingModule({
       providers: [
         TrimbleLibraryAssembliesContentProvider,
         { provide: AssembliesContentProvider, useValue: assembliesContentProvider },
         { provide: EstimatesApi, useValue: estimateApi },
         { provide: TrimbleContentExplorerApi, useValue: trimbleContentExplorerApi },
+        { provide: WorkbenchAssembliesContentProvider, useValue: workbenchAssembliesContentProvider },
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
       ],
     });
 
@@ -63,6 +78,20 @@ describe('TrimbleLibraryAssembliesContentProvider', () => {
 
     subject.getContentDetails(assemblyId).subscribe((result) => {
       expect(assembliesContentProvider.getContentDetails).toHaveBeenCalledWith(assemblyId);
+      done();
+    });
+  });
+
+  it('should call get assembly seeded details when feature flag is enabled', (done) => {
+    const assemblyId = 'test-assembly-id';
+    const children = [{ itemId: 'child-1' } as ContentItem];
+    const contentItem: ContentItem = { itemId: assemblyId, children: children } as ContentItem;
+    featureFlagsApi.getFlagStatus = () => signal(true);
+    
+    spyOn(workbenchAssembliesContentProvider, 'getAssemblySeededDetails').and.returnValue(of(contentItem));
+
+    subject.getContentDetails(assemblyId).subscribe(() => {
+      expect(workbenchAssembliesContentProvider.getAssemblySeededDetails).toHaveBeenCalledWith(assemblyId);
       done();
     });
   });
