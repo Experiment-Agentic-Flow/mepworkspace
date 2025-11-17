@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { EstimateWbsComponent } from './estimate-wbs.component';
-import { Component, CUSTOM_ELEMENTS_SCHEMA, Input, signal } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MockService } from 'ng-mocks';
 import { EstimateCategoryGridConfig } from './configuration/estimate-category-grid-config';
@@ -15,16 +15,6 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { By } from '@angular/platform-browser';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-
-@Component({
-  selector: 'mep-wbs-category-grid',
-  template: '',
-  standalone: true,
-})
-class WbsCategoryGridComponentStub {
-  @Input() gridOptions: MEPGridOptions;
-  @Input() onRowClick: (data: any) => void;
-}
 
 describe('EstimateWbsComponent', () => {
   let hcuiEstimatesApi: HcuiEstimatesApi;
@@ -101,7 +91,7 @@ describe('EstimateWbsComponent', () => {
     })
       .overrideComponent(EstimateWbsComponent, {
         set: {
-          imports: [WbsCategoryGridComponentStub, CommonModule],
+          imports: [CommonModule],
           schemas: [CUSTOM_ELEMENTS_SCHEMA],
           providers: [
             { provide: EstimateCategoryGridConfig, useValue: gridConfigStub },
