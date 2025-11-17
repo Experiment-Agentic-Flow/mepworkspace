@@ -4,7 +4,7 @@
   height: 100%;
   margin-left: 48px;
   border-left: 3.5px solid $col_trimble_brand_blue;
-  display: flex;
+  display: block;
   position: relative;
 
   ::ng-deep .row-selector.read-only-cell {
