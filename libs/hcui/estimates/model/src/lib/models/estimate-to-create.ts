@@ -8,4 +8,5 @@ export class EstimateToCreate {
   templateEstimateId?: string;
   customerForest?: string;
   withTakeoff?: boolean;
+  supportMoreWBS?: boolean;
 }

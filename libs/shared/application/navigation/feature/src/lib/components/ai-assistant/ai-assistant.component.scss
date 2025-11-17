@@ -25,5 +25,14 @@
 
   .ai-assistant-content {
     padding: 10px 10px 5px 10px;
+    height: 100%;
+  }
+}
+
+// THis scss is temporary until changes to how styling is provided to the chat bot component are implemented
+:host ::ng-deep .chat-bot-container {
+  height: calc(100% - 40px) !important;
+  [class*='-166crih'] {
+    height: 89vh !important;
   }
 }
