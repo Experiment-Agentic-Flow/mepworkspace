@@ -1,6 +1,6 @@
 import { Component, Input } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { TermsOfServiceFacade } from '@hcworkspace/shared/platform/terms-of-service/data-access';
+import { TermsOfServiceApi } from '@hcworkspace/shared/platform/terms-of-service/api';
 import { PdfViewerConfig } from '@hcworkspace/shared/platform/terms-of-service/ui';
 import { MockComponent } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
@@ -19,7 +19,7 @@ describe('TermsRendererComponent', () => {
   let component: TermsRendererComponent;
   let fixture: ComponentFixture<TermsRendererComponent>;
 
-  const termsOfServiceFacadeStub = {
+  const termsOfServiceApiStub: TermsOfServiceApi = <any>{
     termsDownloadUrl$: EMPTY
   };
 
@@ -27,7 +27,7 @@ describe('TermsRendererComponent', () => {
     TestBed.configureTestingModule({
       declarations: [ TermsRendererComponent,  MockComponent(TermsViewComponent) ],
       providers: [
-        { provide: TermsOfServiceFacade, useFactory: () => termsOfServiceFacadeStub }
+        { provide: TermsOfServiceApi, useValue: termsOfServiceApiStub }
       ]
     })
     .compileComponents();
@@ -43,18 +43,18 @@ describe('TermsRendererComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should set the pdfUrl$ with the url from termsFacade', () => {
-    const termsFacade = TestBed.inject(TermsOfServiceFacade);
-    termsFacade.termsDownloadUrl$ = of("test-url");
+  it('should set the pdfUrl$ with the url from TermsOfServiceApi', () => {
+    const termsApi = TestBed.inject(TermsOfServiceApi);
+    termsApi.termsDownloadUrl$ = of('test-url');
 
     fixture = TestBed.createComponent(TermsRendererComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
 
-    const emits = [];
+    const emits: string[] = [];
     component.pdfUrl$.subscribe(e => emits.push(e));
 
-    expect(emits[0]).toEqual("test-url");
+    expect(emits[0]).toEqual('test-url');
   });
 
   it('should set showDownloadButton to true on pdfViewerConfiguration object', () => {
