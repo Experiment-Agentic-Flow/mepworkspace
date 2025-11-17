@@ -111,15 +111,6 @@ describe('UnitComponent', () => {
               return false;
           }
       };
-
-      // const unitServiceStub: UnitService = <any>{
-      //   getUnits() {},
-      //   add() {},
-      //   update() {},
-      //   delete() {},
-      //   restore() {},
-      //   getUnitsMetaData() {}
-      // };
             
       const unitsFacadeStub = <any>{
       get unitOfMeasureAndMetadataLoaded$() {
@@ -177,8 +168,7 @@ describe('UnitComponent', () => {
       providers: [
         SnackbarService,
         { provide: Store },
-        { provide: UnitRepository, useFactory: () => unitRepositoryStub },
-        //{ provide: UnitService, useFactory: () => unitServiceStub },        
+        { provide: UnitRepository, useFactory: () => unitRepositoryStub },  
         { provide: UnitsFacade, useFactory: () => unitsFacadeStub }
       ]
     }).compileComponents();
@@ -343,18 +333,6 @@ describe('UnitComponent', () => {
     component.ngOnInit();
     expect(unitsFacade.clearUnitsError).toHaveBeenCalled();
   });
-
-  //createdId$ not used
-  // it('should check ngOnInit calls - createUnit 1', () => {
-  //   const unitsFacade = TestBed.inject(UnitsFacade);
-  //   const snackbarService = TestBed.inject(SnackbarService);
-  //   const createdUnit = spyOnProperty(unitsFacade, 'createdId$', 'get');
-  //   spyOn(snackbarService, 'show');
-  //   createdUnit.and.returnValue(of('2'));
-  //   component.ngOnInit();
-  //   // TODO: Expectation
-  //   // expect(snackbarService.show).toHaveBeenCalledWith('units', SnackbarEntryMessageType.Success, component.getElementText('units.addSuccess'), SnackbarEntryActionType.None);
-  // });
 
   it('should check ngOnInit calls - createUnit 2', () => {
     const unitsFacade = TestBed.inject(UnitsFacade);
