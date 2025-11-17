@@ -1,1 +1,2 @@
-export * from './lib/schedule-categories.ts';
+export * from './lib/schedule-category';
+export * from './lib/translated-category.model';
