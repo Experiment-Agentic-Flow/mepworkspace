@@ -86,4 +86,8 @@ export class SchedulesFacade {
       SchedulessActions.createAiDesignationsAndContentList({ estimateId, designations, contentList, listCategories, drawingId })
     );
   }
+
+  updateScheduleCategory(scheduleId: string, newCategory: string) {
+    this.store.dispatch(SchedulessActions.updateScheduleCategory({ scheduleId, newCategory }));
+  }
 }

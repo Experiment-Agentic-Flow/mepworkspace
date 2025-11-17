@@ -115,6 +115,22 @@ const schedulesReducer = createReducer(
       aiSchedules: [...updatedSchedules],
     };
   }),
+  on(SchedulesActions.updateScheduleCategory, (state, action) => {
+    const updatedSchedules = state.aiSchedules.map((schedule) => {
+      if (schedule.id === action.scheduleId) {
+        return {
+          ...schedule,
+          category: action.newCategory,
+        };
+      }
+      return schedule;
+    });
+
+    return {
+      ...state,
+      aiSchedules: [...updatedSchedules],
+    };
+  }),
    on(SchedulesActions.createAiDesignationsCancelled, (state, action) => {
     const aiSchedulesFiltered = state.aiSchedules.filter((schedule) => schedule.drawingId !== action.drawingId);
 

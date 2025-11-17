@@ -66,3 +66,8 @@ export const createAiDesignationsCancelled = createAction(
 );
 
 export const deleteAllSchedules = createAction('[AI Designations] Delete All Schedules');
+
+export const updateScheduleCategory = createAction(
+  '[AI Designations] Update Schedule Category',
+  props<{ scheduleId: string; newCategory: string }>()
+);

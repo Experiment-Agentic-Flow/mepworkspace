@@ -1,5 +1,10 @@
 @if (scheduleLoaded) {
   <div id="ai-designations-preview-panel" *transloco="let t; read: 'sharedAnnotations.drawingsPanel'">
+
+    <ng-select [items]="typeOptions" bindLabel="name" bindValue="value" [(ngModel)]="laborModel.rateType"
+      id="rateTypeSelect" (change)="categoryUpdated($event)" [clearable]='false' [hideSelected]="true" lang="{{getLanguage()}}">
+    </ng-select>
+
     <div class="schedule-name">
       {{ currentSchedule?.name }}
     </div>
