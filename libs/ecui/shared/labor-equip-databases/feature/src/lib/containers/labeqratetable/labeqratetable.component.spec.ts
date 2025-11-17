@@ -117,6 +117,7 @@ describe(LabEqRateTableComponent.name, () => {
         WjFlexGrid,
         WjFlexGridColumn,
         WjFlexGridCellTemplate,
+        FormatDatePipe,       
       ],
       imports: [
         CustomCheckBoxComponent,
@@ -125,7 +126,6 @@ describe(LabEqRateTableComponent.name, () => {
         SpinnerComponent, 
         PrimaryButtonComponent, 
         BsComponentModalComponent,
-        FormatDatePipe,       
         UtilsCommonModule,
         UiCommonModule,
         RouterTestingModule,
