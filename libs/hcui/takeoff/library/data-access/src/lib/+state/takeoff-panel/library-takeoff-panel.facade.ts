@@ -1,7 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import * as LibraryTakeoffAction from '../library-takeoff.actions';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
 /**
  * Ngrx facade that exposes state that is relevant for the LibraryTakeoffPanelComponent
@@ -12,7 +11,7 @@ import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/mode
 export class LibraryTakeoffPanelFacade {
   constructor(private store: Store<any>) {}
 
-  takeoffCommitted(annotationGroups?: AnnotationGroup[]) {
-    this.store.dispatch(LibraryTakeoffAction.takeoffCommitted({ annotationGroups }));
+  takeoffCommitted() {
+    this.store.dispatch(LibraryTakeoffAction.takeoffCommitted());
   }
 }

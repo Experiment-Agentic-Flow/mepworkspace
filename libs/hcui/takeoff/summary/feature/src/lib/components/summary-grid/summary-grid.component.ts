@@ -21,6 +21,8 @@ import {
   createScrollOptions,
   addOrRemoveReadOnlyCSS,
   createMEPCellNotification,
+  createCustomSave,
+  createCustomLoad,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
   EstimateLineItemSummaryService,
@@ -54,7 +56,6 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { IdentifierSource, PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
 import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
-/* Lines 56-66 omitted */
 import { NotificationService } from '../../services/notification.service';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { EstimateLineItem, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
@@ -167,8 +168,8 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     private cd: ChangeDetectorRef,
     private notificationService: NotificationService,
     private manufacturerPriceUpdateFacade: ManufacturerPriceUpdateFacade,
-    private dialogService: MepDialogService,
-    private userSettingsApi: UserSettingsApi
+    private readonly dialogService: MepDialogService,
+    private readonly userSettingsApi: UserSettingsApi
   ) {
     this.stateService.selectedEstimate$
       .pipe(takeUntil(this.unsubscribe$))
@@ -569,20 +570,6 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     };
   }
 
-  private customLoad(gridStoreKey: string): any {
-    return this.userSettingsApi.userSettings()?.[gridStoreKey];
-  }
-
-  private customSave(state: any, gridStoreKey: string) {
-    // Store only column settings and exclude estimate-specific data
-    const settingsToStore = {
-      columns: state.columns, // Stores visibility, width and order
-      filterValues: state.filterValues,
-      filterPanel: state.filterPanel,
-    };
-    this.userSettingsApi.updateUserSettings(gridStoreKey, settingsToStore);
-  }
-
   private setupGridOptions() {
     // config
     this.gridOptions.editing.mode = 'cell';
@@ -599,12 +586,15 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     this.gridOptions.stateStoring = {
       enabled: true,
       type: 'custom',
-      customSave: (state) => {
-        this.customSave(state, summaryGrid_settingsKey);
-      },
-      customLoad: () => {
-        return this.customLoad(summaryGrid_settingsKey);
-      },
+      customSave: createCustomSave({
+        userSettingsApi: this.userSettingsApi,
+        storageKey: summaryGrid_settingsKey,
+        stateParts: ['columns'],
+      }),
+      customLoad: createCustomLoad({
+        userSettingsApi: this.userSettingsApi,
+        storageKey: summaryGrid_settingsKey,
+      }),
     };
     this.gridOptions.scrolling = createScrollOptions({
       showScrollbar: 'onHover',
