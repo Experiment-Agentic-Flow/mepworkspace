@@ -27,5 +27,5 @@ export interface ContentSearchAdapter {
     categoryFilters?: SearchFilterCategory[]
   ) => Observable<Array<ResultFilterCategory>>;
 
-  loadResultDetails?: (itemId: string) => Observable<any>;
+  loadResultDetails?: (itemId: string) => Observable<{ id: any }[]>;
 }

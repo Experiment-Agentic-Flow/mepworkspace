@@ -318,21 +318,29 @@ describe('Content Search Reducer', () => {
     });
   });
 
-   describe('loadResultDetailsSuccess', () => {
+  describe('loadResultDetailsSuccess', () => {
     it('should update the search results details', () => {
       const initialState: SearchState = <any>{ resultDetails: [] };
-      const action = SearchActions.loadResultDetailsSuccess({ itemId: 'id', result:{ items:[{ id: 'id', productName: 'name' }] } });
+      const action = SearchActions.loadResultDetailsSuccess({
+        itemId: 'id',
+        result: [{ id: 'id', productName: 'name' }],
+      });
       const newState: SearchState = searchReducer(initialState, action);
 
-      expect(newState.resultDetails).toEqual([{ id: 'id', items:[{ id: 'id', productName: 'name' }] }]);
+      expect(newState.resultDetails).toEqual([{ id: 'id', items: [{ id: 'id', productName: 'name' }] }]);
     });
 
     it('should not update the search results details when already present', () => {
-      const initialState: SearchState = <any>{ resultDetails: [{ id: 'id', items:[{ id: 'id', productName: 'name' }] }] };
-      const action = SearchActions.loadResultDetailsSuccess({ itemId: 'id', result:{ items:[{ id: 'id', productName: 'name' }] } });
+      const initialState: SearchState = <any>{
+        resultDetails: [{ id: 'id', items: [{ id: 'id', productName: 'name' }] }],
+      };
+      const action = SearchActions.loadResultDetailsSuccess({
+        itemId: 'id',
+        result: [{ id: 'id', productName: 'name' }],
+      });
       const newState: SearchState = searchReducer(initialState, action);
 
-      expect(newState.resultDetails).toEqual([{ id: 'id', items:[{ id: 'id', productName: 'name' }] }]);
+      expect(newState.resultDetails).toEqual([{ id: 'id', items: [{ id: 'id', productName: 'name' }] }]);
     });
   });
 
@@ -342,15 +350,17 @@ describe('Content Search Reducer', () => {
       const action = SearchActions.loadResultDetailsFailed({ itemId: 'id' });
       const newState: SearchState = searchReducer(initialState, action);
 
-      expect(newState.resultDetails).toEqual([{ id: 'id', items:[] }]);
+      expect(newState.resultDetails).toEqual([{ id: 'id', items: [] }]);
     });
 
     it('should not update the search results details when already present', () => {
-      const initialState: SearchState = <any>{ resultDetails: [{ id: 'id', items:[{ id: 'id', productName: 'name' }] }] };
-      const action = SearchActions.loadResultDetailsFailed({ itemId: 'id'});
+      const initialState: SearchState = <any>{
+        resultDetails: [{ id: 'id', items: [{ id: 'id', productName: 'name' }] }],
+      };
+      const action = SearchActions.loadResultDetailsFailed({ itemId: 'id' });
       const newState: SearchState = searchReducer(initialState, action);
 
-      expect(newState.resultDetails).toEqual([{ id: 'id', items:[{ id: 'id', productName: 'name' }] }]);
+      expect(newState.resultDetails).toEqual([{ id: 'id', items: [{ id: 'id', productName: 'name' }] }]);
     });
   });
 });

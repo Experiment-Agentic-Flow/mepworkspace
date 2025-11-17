@@ -616,6 +616,15 @@ describe('ResultsGridComponent', () => {
         // Signal should remain unchanged
         expect(signal1()).toEqual([{ name: 'detail 1' }]);
       });
+
+      it('should set details spinner visibility on false', () => {
+        const config = { columns: [], detailColumns: [] } as any;
+        component.config = config;
+        fixture.detectChanges();
+        component.setDetails([]);
+
+        expect(component.detailsSpinnerVisible).toBeFalse();
+      });
     });
 
     describe('onRowExpanded', () => {
@@ -647,6 +656,27 @@ describe('ResultsGridComponent', () => {
         const signal1 = component.getDetailsForItem('item-1');
         const signal2 = component.getDetailsForItem('item-1');
         expect(signal1).toEqual(signal2);
+      });
+
+      it('should set details spinner visibility on true when details for an item was not already loaded', () => {
+        const config = { columns: [], detailColumns: [] } as any;
+        component.config = config;
+        fixture.detectChanges();
+        component.getDetailsForItem('item-1');
+
+        expect(component.detailsSpinnerVisible).toBeTrue();
+      });
+
+      it('should not set details spinner visibility on true when details for an item was already loaded', () => {
+        const config = { columns: [], detailColumns: [] } as any;
+        component.config = config;
+        fixture.detectChanges();
+        component.getDetailsForItem('item-1');
+        component.setDetails([{ id: 'item-1', items: [{ name: 'detail 1' }] }]);
+
+        component.getDetailsForItem('item-1');
+
+        expect(component.detailsSpinnerVisible).toBeFalse();
       });
     });
 

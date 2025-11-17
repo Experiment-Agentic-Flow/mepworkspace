@@ -144,7 +144,7 @@ const reducer = createReducer<SearchState>(
       ...state,
       resultDetails: exists
         ? state.resultDetails
-        : [...state.resultDetails, { id: action.itemId, items: action.result.items }],
+        : [...state.resultDetails, { id: action.itemId, items: action.result }],
     };
   }),
   on(SearchActions.loadResultDetailsFailed, (state, action) => {

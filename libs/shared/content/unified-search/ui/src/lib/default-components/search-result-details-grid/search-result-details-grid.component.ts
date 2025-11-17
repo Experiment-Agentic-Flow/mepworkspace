@@ -16,9 +16,10 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
 export class SearchResultDetailsGridComponent implements OnInit {
   @ViewChild(MEPGridComponent, { static: true }) detailsGrid: MEPGridComponent;
   @Input() details: { id: any }[] = [];
+  @Input() detailsSpinnerVisible: boolean = false;
   detailsGridOptions = input<MEPGridOptions>();
   gridOptions: MEPGridOptions;
-  spinnerVisible = false;
+  spinnerVisible: boolean = false;
 
   constructor() {}
 
@@ -30,10 +31,7 @@ export class SearchResultDetailsGridComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    if (this.details?.length === 0) {
-      this.spinnerVisible = true;
-    }
-
+    this.spinnerVisible = this.detailsSpinnerVisible;
     this.gridOptions = this.createGridOptions(this.detailsGridOptions());
     this.gridOptions.dataSource = this.ensureUniqueIds(this.details);
   }
