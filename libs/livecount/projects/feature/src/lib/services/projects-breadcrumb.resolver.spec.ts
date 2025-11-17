@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { ActivatedRouteSnapshot } from '@angular/router';
 import { TranslocoService } from '@jsverse/transloco';
 import { MockService } from 'ng-mocks';
+import { of } from 'rxjs';
 import { BreadcrumbData } from '@hcworkspace/hcui/shared/ui';
 import { ProjectsBreadcrumbResolver } from './projects-breadcrumb.resolver';
 
@@ -10,7 +11,9 @@ describe('ProjectsBreadcrumbResolver', () => {
   let translocoService: TranslocoService;
 
   beforeEach(() => {
-    translocoService = MockService(TranslocoService);
+    translocoService = MockService(TranslocoService, {
+      selectTranslate: jest.fn().mockReturnValue(of('Projects'))
+    });
 
     TestBed.configureTestingModule({
       providers: [ProjectsBreadcrumbResolver, { provide: TranslocoService, useValue: translocoService }],
@@ -23,12 +26,16 @@ describe('ProjectsBreadcrumbResolver', () => {
     expect(resolver).toBeTruthy();
   });
 
-  it('should resolve breadcrumb data for Projects', () => {
+  it('should resolve breadcrumb data for Projects', (done) => {
     const route = {} as ActivatedRouteSnapshot;
-    const result = resolver.resolve(route) as BreadcrumbData[];
+    const result$ = resolver.resolve(route);
 
-    expect(result).toHaveLength(1);
-    expect(result[0].path).toBe('/projects');
-    expect(translocoService.selectTranslate).toHaveBeenCalledWith('leftNavigation.projects');
+    result$.subscribe((result) => {
+      expect(result).toHaveLength(1);
+      expect(result[0].path).toBe('/projects');
+      expect(result[0].name).toBe('Projects');
+      expect(translocoService.selectTranslate).toHaveBeenCalledWith('leftNavigation.projects');
+      done();
+    });
   });
 });
