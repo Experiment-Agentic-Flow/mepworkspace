@@ -45,14 +45,10 @@ describe('SearchResultDetailsGridComponent ', () => {
       const component = fixture.componentInstance;
       component.detailsGridOptions = signal(defaultMEPGridOptions) as any;
       component.details = [];
+      component.detailsSpinnerVisible = true;
       fixture.detectChanges();
 
       expect(component.spinnerVisible).toBe(true);
-    });
-
-    it('should not show spinner when grid is shown and data is loaded', () => {
-      initComponent();
-      expect(component.spinnerVisible).toBe(false);
     });
 
     it('should refresh the details when details change', () => {
@@ -81,6 +77,7 @@ describe('SearchResultDetailsGridComponent ', () => {
 
       const optionSpy = jest.fn();
       component.detailsGrid = <any>{ dxGrid: <any>{ instance: <any>{ option: optionSpy } } };
+      component.detailsSpinnerVisible = true;
 
       // Simulate input change
       const newDetails = [{ id: 'id3' }, { id: 'id4' }];

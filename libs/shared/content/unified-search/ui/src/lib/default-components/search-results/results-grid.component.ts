@@ -102,6 +102,7 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
   currentFilterCategory: ResultFilterCategory = null;
   rowDetailsCache = new Map<string, WritableSignal<any[]>>();
   hasResultChanged: Signal<any>;
+  detailsSpinnerVisible: boolean = false;
 
   constructor(
     private translocoService: TranslocoService,
@@ -355,6 +356,7 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
         cachedDetailItems.set(rowDetails.items);
       }
     });
+    this.detailsSpinnerVisible = false;
   }
 
   /**
@@ -368,6 +370,7 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
   getDetailsForItem(itemId: any) {
     if (!this.rowDetailsCache.has(itemId)) {
       this.rowDetailsCache.set(itemId, signal<any[]>([]));
+      this.detailsSpinnerVisible = true;
     }
     var details = this.rowDetailsCache.get(itemId)!;
     return details!;

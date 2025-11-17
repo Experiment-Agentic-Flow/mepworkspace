@@ -162,12 +162,11 @@ export class AssemblySearchAdapter implements ContentSearchAdapter {
     return updatedFilters;
   }
 
-   loadResultDetails(itemId: string): Observable<any> {
+   loadResultDetails(itemId: string): Observable<{ id: any }[]> {
     return this.assemblySearchService.getAssemblyDetails(itemId).pipe(
       map((assembly) => {
         // add unique identifier to each item to avoid issues with grids requiring unique keys
-        assembly.items = assembly.items.map(item => ({ ...item, id: Guid.create().toString() }));
-        return assembly;
+        return assembly.items.map(item => ({ ...item, id: Guid.create().toString() }));
       })
     );
   }

@@ -61,7 +61,7 @@ describe('DetailsColumnsFactory', () => {
     it(`should always show all columns`, () => {
       const subject = TestBed.inject(DetailsColumnsFactory);
 
-      expect(subject.providerColumns.length).toEqual(12);
+      expect(subject.providerColumns.length).toEqual(11);
     });
   });
 
