@@ -58,7 +58,7 @@ export class CompanyDetailsComponent implements OnDestroy, AfterViewInit {
   // Allowed extensions array used both for DevExtreme validation and constructing the accept attribute
   allowedFileExtensions = ['.png', '.jpeg', '.jpg'];
   acceptedFileExtensions = this.allowedFileExtensions.join(', ');
-  maxFileSize = 10 * 1024 * 1024; // 10 MB
+  maxFileSize = 5 * 1024 * 1024; // 5 MB
   imageSource: SafeUrl | string = '';
   textVisible = true;
 
@@ -77,11 +77,18 @@ export class CompanyDetailsComponent implements OnDestroy, AfterViewInit {
       this.companyDetailsModel = this.applicationSettingsApi.companyDetails();
       this.patchForm();
 
+      const error = this.applicationSettingsApi.companyDetailsError();
+
       // Process the uploaded file preview only once when present
-      if (this.uploadedFile !== null) {
-        const fileToPreview = this.uploadedFile;
-        this.uploadedFile = null; // Clear immediately to prevent reprocessing
-        this.setUploadedLogoPreview(fileToPreview);
+      if (this.uploadedFile) {
+        if (error) {
+          this.uploadedFile = null;
+          return;
+        } else {
+          const fileToPreview = this.uploadedFile;
+          this.uploadedFile = null; // Clear immediately to prevent reprocessing
+          this.setUploadedLogoPreview(fileToPreview);
+        }
       }
     });
 
