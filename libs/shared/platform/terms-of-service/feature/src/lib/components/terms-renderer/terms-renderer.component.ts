@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { TermsOfServiceApi } from '@hcworkspace/shared/platform/terms-of-service/api';
+import { TermsOfServiceFacade } from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { defaultPdfViewerConfig, PdfViewerConfig } from '@hcworkspace/shared/platform/terms-of-service/ui';
 import { Observable } from 'rxjs';
 
@@ -17,8 +17,8 @@ export class TermsRendererComponent implements OnInit {
     height: '90vh',
   };
 
-  constructor(private termsOfServiceApi: TermsOfServiceApi) {
-    this.pdfUrl$ = this.termsOfServiceApi.termsDownloadUrl$;
+  constructor(private termsFacade: TermsOfServiceFacade) {
+    this.pdfUrl$ = this.termsFacade.termsDownloadUrl$;
   }
 
   ngOnInit() {}
