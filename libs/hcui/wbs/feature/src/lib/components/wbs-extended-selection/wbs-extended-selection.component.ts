@@ -11,7 +11,6 @@ import { BehaviorSubject, combineLatest, Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { WbsSelectionGridColumnDefinition } from '../configuration/wbs-selection-grid-column-definition';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
-import { HcuiWbsApi } from 'libs/hcui/wbs/api/src/hcui-wbs-api';
 
 @Component({
   selector: 'mep-wbs-extended-selection',
@@ -45,7 +44,6 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
   constructor(
     private translocoService: TranslocoService,
     private wbsFacade: WbsFacade,
-    private wbsApi: HcuiWbsApi,
     private columnDefinitions: WbsSelectionGridColumnDefinition,
     private hcuiEstimatesApi: HcuiEstimatesApi
   ) {}
@@ -73,7 +71,7 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
       this.useSugestedTags = false;
     }
 
-    combineLatest([this.hcuiEstimatesApi.estimateWbsTreeList$, this.wbsApi.wbsNodesList$])
+    combineLatest([this.hcuiEstimatesApi.estimateWbsTreeList$, this.wbsFacade.wbsNodes$])
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe(([wbsTreeList, customerWbsNodes]) => {
         this.activeWbsNodesExtended = this.items

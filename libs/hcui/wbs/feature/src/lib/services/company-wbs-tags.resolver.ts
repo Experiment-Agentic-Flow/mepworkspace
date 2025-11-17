@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/router';
-import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
+import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { Actions, ofType } from '@ngrx/effects';
@@ -12,15 +12,15 @@ import { combineLatest, merge, of, switchMap, take, throwError } from 'rxjs';
 })
 export class CompanyWbsTagsResolver {
   constructor(
-    private hcuiWbsApi: HcuiWbsApi,
+    private wbsFacade: WbsFacade,
     private applicationSettingsApi: ApplicationSettingsApi,
     private actions$: Actions
   ) {}
 
   resolve(_route: ActivatedRouteSnapshot, _state: RouterStateSnapshot) {
     combineLatest([
-      this.hcuiWbsApi.selectedCategory$,
-      this.hcuiWbsApi.allWbsReferenceData$,
+      this.wbsFacade.selectedCategory$,
+      this.wbsFacade.allWbsReferenceData$,
       this.applicationSettingsApi.applicationSettings$,
     ])
       .pipe(take(1))
@@ -51,7 +51,7 @@ export class CompanyWbsTagsResolver {
           });
         }
 
-        this.hcuiWbsApi.loadNodes(treeInformationList);
+        this.wbsFacade.loadNodes(treeInformationList);
       });
 
     const success$ = this.actions$.pipe(

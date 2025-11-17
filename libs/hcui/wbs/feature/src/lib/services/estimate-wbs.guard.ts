@@ -8,12 +8,12 @@ import { of } from 'rxjs';
 import { switchMap, take, withLatestFrom } from 'rxjs/operators';
 import { FeatureFlags } from '../../../../wbs-flags';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
-import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
+import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 
 export const canActivateEstimateWbs: CanActivateFn = (next) => {
   const estimatesFacade = inject(HcuiEstimatesFacade);
   const applicationSettingsApi = inject(ApplicationSettingsApi);
-  const hcuiWbsApi = inject(HcuiWbsApi);
+  const wbsFacade = inject(WbsFacade);
   const router = inject(Router);
   const featureFlagsApi = inject(FeatureFlagsApi);
 
@@ -23,7 +23,7 @@ export const canActivateEstimateWbs: CanActivateFn = (next) => {
     withLatestFrom(applicationSettingsApi.applicationSettings$),
     switchMap(([estimate, companySettings]) => {
       let companyWbsList = [];
-      const companyCategories = hcuiWbsApi.getCompanyCategoriesWithoutTier(
+      const companyCategories = wbsFacade.getCompanyCategoriesWithoutTier(
         companySettings.region,
         setAvailableIndustry(hvacIndustryEnabled())
       );
