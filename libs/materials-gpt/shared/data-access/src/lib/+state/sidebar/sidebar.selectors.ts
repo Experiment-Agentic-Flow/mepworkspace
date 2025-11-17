@@ -1,6 +1,10 @@
-import { createFeatureSelector } from '@ngrx/store';
+import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { SIDEBAR_FEATURE_KEY, SidebarState } from './sidebar.reducer';
 
 export const selectSidebarState = createFeatureSelector<SidebarState>(SIDEBAR_FEATURE_KEY);
 
-export const sidebarQuery = {};
+const getToggleSidebar = createSelector(selectSidebarState, (state) => state.toggleSidebar);
+
+export const sidebarQuery = {
+  getToggleSidebar,
+};

@@ -20,16 +20,21 @@
             class="company-files-dropzone"
             [ngClass]="{ 'dropzone-active': isCompanyDropActive }"
           >
-            @if (imageSource) {
+           @if (uploadedFile) {
+              <div id="companyLogoUploadStatus">
+                <modus-spinner></modus-spinner>
+              </div>
+            }
+            @if (!uploadedFile && imageSource) {
               <img id="companyDropzoneImage" [src]="imageSource" alt="Company Logo" />
             }
-            @if (textVisible) {
+            @if (!uploadedFile && textVisible) {
               <div id="companyDropzoneText" class="company-dropzone-text">
                 <span>{{ t('companyDetailsSettings.uploadAreaMessage') }} </span
                 ><span class="company-browse-button">{{ t('companyDetailsSettings.uploadAreaMessageBrowse') }}</span
                 ><span>{{ t('companyDetailsSettings.uploadAreaMessageAction') }}</span>
               </div>
-            }
+            }           
           </div>
         </div>
         <div class="logo-info-section">
@@ -37,7 +42,12 @@
             <h3 class="logo-title">{{ t('companyDetailsSettings.companyLogo') }}</h3>
             <p class="logo-subtitle">{{ t('companyDetailsSettings.fileTypesAndSize') }}</p>
           </div>
-          <button type="button" id="btnUploadNewLogo" aria-label="Select a company logo file">
+          <button
+            type="button"
+            id="btnUploadNewLogo"
+            aria-label="Select a company logo file"
+            [disabled]="uploadedFile !== null"
+          >
             {{ t('companyDetailsSettings.uploadYourLogo') }}
           </button>
         </div>
@@ -62,6 +72,7 @@
       [uploadChunk]="uploadCompanyLogo"
       [chunkSize]="maxFileSize"
       [maxFileSize]="maxFileSize"
+      [disabled]="uploadedFile !== null"
       (onDropZoneEnter)="onCompanyDropZoneEnter($event)"
       (onDropZoneLeave)="onCompanyDropZoneLeave($event)"
     ></dx-file-uploader>

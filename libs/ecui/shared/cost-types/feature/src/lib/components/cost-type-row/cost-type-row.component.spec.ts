@@ -5,7 +5,8 @@ import { ElementRef } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';
-import { CostTypeDto, CosttypeService, CosttypesFacade, CostType as CostTypeVM } from '@hcworkspace/ecui/shared/cost-types/data-access';
+import { CostTypeDto, CostType as CostTypeVM } from '@hcworkspace/ecui/shared/cost-types/model';
+import { CosttypeService, CosttypesFacade } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { BsComboBoxComponent, BsSimpleModalComponent, DropdownItem, MoreKeys, MoreMenuComponent, PrimaryButtonComponent, TextInputComponent, TextInputErrorComponent, TextInputLogic } from '@hcworkspace/ecui/ui-common';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
@@ -15,8 +16,8 @@ import { TestHelper } from '@hcworkspace/ecui/ui-common';
 import { MockComponent } from 'ng-mocks';
 import { of, throwError } from 'rxjs';
 import { CostTypeTableComponent } from '../../containers/cost-type/cost-type.component';
-import { CostTypeTemplates } from '../../cost-type-templates';
-import { EditingCostTypeRow } from '../../editing-cost-type-row';
+import { CostTypeTemplates} from '@hcworkspace/ecui/shared/cost-types/model';
+import { EditingCostTypeRow } from './editing-cost-type-row';
 import { CostTypeRowComponent } from './cost-type-row.component';
 
 describe('CostTypeRowComponent', () => {

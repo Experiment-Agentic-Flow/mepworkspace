@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
 import { TranslocoService } from '@jsverse/transloco';
 import { DxTemplateModule } from 'devextreme-angular';
@@ -6,13 +6,14 @@ import { upperFirst } from 'lodash';
 import { CommonModule } from '@angular/common';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { WbsTagSelectComponent } from '../../wbs-tag-select/wbs-tag-select.component';
+import { GridColumnWidthDirective } from '../../../directives/grid-column-width.directive';
 
 @Component({
   selector: 'mep-wbs-edit-cell',
   templateUrl: './wbs-edit-cell-template.component.html',
   styleUrl: './wbs-edit-cell-template.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [WbsTagSelectComponent, CommonModule, DxTemplateModule],
+  imports: [WbsTagSelectComponent, CommonModule, DxTemplateModule, GridColumnWidthDirective],
 })
 export class WbsEditCellTemplateComponent {
   static templateName = 'wbsEditCellTemplate';
@@ -21,8 +22,8 @@ export class WbsEditCellTemplateComponent {
   private translocoService = inject(TranslocoService);
   private wbsCategoryLookup = new Map<string, { id: string; name: string }>();
   private estimatesApi = inject(HcuiEstimatesApi);
-  
-  constructor() {}
+
+  columnWidths = signal<Record<string, number>>({});
 
   getCategoryInfo(cell) {
     var wbsCategoryField = cell.column.dataField;
@@ -35,12 +36,24 @@ export class WbsEditCellTemplateComponent {
     var wbsCategoryName = this.getWbsCategoryNameFromDatafield(wbsCategoryField);
     var wbsCategoryForCell = this.estimatesApi.getEstimateWbsTreeByName(wbsCategoryName);
 
-    var wbsCategoryInfo =  {
+    var wbsCategoryInfo = {
       id: wbsCategoryForCell.id,
       name: wbsCategoryForCell.name,
     };
     this.wbsCategoryLookup.set(wbsCategoryField, wbsCategoryInfo);
     return wbsCategoryInfo;
+  }
+
+  onColumnWidthDetected(width: number, cell) {
+    const columnKey = cell.column.dataField;
+    if (this.columnWidths()[columnKey] === width) {
+      return;
+    }
+
+    this.columnWidths.update((widths) => ({
+      ...widths,
+      [columnKey]: width,
+    }));
   }
 
   onWbsTagSelectionChanged(selectedTag: WbsNodeExtended, cell) {

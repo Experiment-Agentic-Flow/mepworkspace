@@ -1,9 +1,272 @@
+.flex-direction-column {
+  display: flex;
+  flex-direction: column;
+}
+
+.flex-direction-row {
+  display: flex;
+  flex-direction: row;
+}
+
+.flex-space-between {
+  justify-content: space-between;
+}
+
+.text-center {
+  text-align: center;
+}
+
+.red {
+  color: #DC2626 !important;
+}
+
+.flex-1 {
+  flex: 1;
+}
+
+.gap-5 {
+  gap: 5px;
+}
+
+.gap-15 {
+  gap: 15px !important;
+}
+
+.gap-25 {
+  gap: 25px;
+}
+
+.gap-100 {
+  gap: 100px;
+}
+
+.margin-top-10 {
+  margin-top: 10px;
+}
+
+.margin-left-30 {
+  margin-left: 30px;
+}
+
+.skeleton-container {
+  @extend .flex-direction-row;
+  gap: 50px;
+  align-items: flex-start;
+}
+
 .page-container {
-    display: flex;
+  @extend .flex-direction-column;
+  gap: 25px;
+}
+
+.welcome-section, 
+.learn-more-container,
+.explore-services-container {
+  @extend .flex-direction-row;
+  @extend .gap-15;
+}
+
+.explore-services-section,
+.learn-more-section {
+  @extend .flex-direction-column;
+  @extend .gap-15;
+}
+
+.stats-cards-container,
+.distributors-stats-container {
+  @extend .flex-direction-column;
+  @extend .gap-15;
+  flex: 1;
+}
+
+.pie-container,
+.welcome-card-container {
+  @extend .flex-direction-column;
+  flex: 2;
+}
+
+.card-container {
+  @extend .flex-direction-row;
+  gap: 35px;
+  padding-top: 45px;
+  padding-left: 15px;
+}
+
+.new-feature-container {
+  @extend .flex-direction-column;
+  @extend .gap-15;
+  max-width: 30%;
+}
+
+.percentage-container {
+  @extend .flex-direction-row;
+  gap: 2px;
+  align-items: center;
+}
+
+.percentage, .no-data {
+  font-family: "Open Sans","Segoe UI","Noto Sans","San Francisco","Helvetica","Arial",sans-serif;
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 32px;
+
+  &.red {
+    color: #DC2626;
+  }
+
+  &.green {
+    color: #16A34A;
+  }
+}
+
+.flex-row {
+  @extend .flex-direction-row;
+  @extend .gap-5;
+  align-items: center;
+}
+
+.flex-column {
+  @extend .flex-direction-column;
+  @extend .gap-5;
+}
+
+.normal-text {
+  font-family: "Open Sans","Segoe UI","Noto Sans","San Francisco","Helvetica","Arial",sans-serif;
+  font-weight: 400;
+  color: #000000;
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.bold-text {
+  @extend .normal-text;
+  color: #171C1E;
+  font-weight: 600;
+  font-size: 20px;
+  line-height: 32px;
+}
+
+.welcome-text {
+  @extend .normal-text;
+  font-size: 20px;
+  line-height: 32px;
+}
+
+.title-text {
+  @extend .normal-text;
+  font-size: 36px;
+  line-height: 44px;
+  margin-top: 5px;
+}
+
+.section-title {
+  @extend .normal-text;
+  font-size: 30px;
+  line-height: 40px;
+}
+
+.subtitle-text {
+  @extend .normal-text;
+  margin-top: 5px;
+}
+
+.card-title {
+  @extend .normal-text;
+  color: #6A6E79;
+}
+
+.weekly-comparison {
+  @extend .normal-text;
+  font-size: 12px;
+  color: #6A6E79;
+  line-height: 20px;
+}
+
+.count {
+  @extend .normal-text;
+  font-size: 36px;
+  font-weight: 800;
+  color: #171C1E;
+  line-height: 44px;
+  max-width: 70%;
+  white-space: nowrap;       
+  overflow: hidden;         
+  text-overflow: ellipsis;  
+}
+
+.modus-icons {
+  font-size: 28px;
+  color: #6A6E79;
+  line-height: 1;
+
+  &.red {
+    font-size: 25px;
+    color: #DC2626;
+  }
+
+  &.green {
+    font-size: 25px;
+    color: #16A34A;
+  }
+}
+
+span {
+  margin-bottom: 0px;
+}
+
+@media (max-width: 1024px) {
+  .welcome-section,
+  .learn-more-container,
+  .explore-services-container {
+    flex-wrap: wrap;
     flex-direction: column;
-    gap: 25px;
-    height: 100%;
-    width: 100%;
-    align-items: center;
+  }
+
+  .stats-cards-container,
+  .new-feature-section {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+}
+
+:host ::ng-deep {
+  .custom-card-padding {
+    padding: 10px;
+  }
+  
+  .modus-wc-card-body {
     justify-content: center;
+    padding: 15px 25px 15px 25px;
+  }
+
+  modus-wc-card {
+    flex: 1;
+    display: flex;
+    align-self: stretch;
+  }
+
+  .modus-wc-rounded-card {
+    flex: 1;
+  }
+
+  .modus-wc-card-title, 
+  .modus-wc-card-subtitle,
+  .modus-wc-card-actions {
+    display: none;
+  }
+
+  .height-auto {
+    height: auto;
+  }
+
+  .outlined-icon {
+    display: flex;
+    align-items: center;
+    width: 40px;
+    height: 40px;
+    background-color: #DCEDF9;
+    padding: 8px;
+    border-radius: 8px;
+    color: #0063A3;
+  }
 }

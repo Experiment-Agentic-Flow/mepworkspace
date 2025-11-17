@@ -26,7 +26,7 @@ import { Estimate } from '../../../data/Estimate';
 import { TotalsPageItem } from '../../../data/totalspageitem';
 import { WbsItem } from '../../../data/WbsItem';
 import { Pass, PassValue } from '../../../data/pass';
-import { ConversionUnitKey, CostItem } from '../../../data/CostItem';
+import { CostItem } from '../../../data/CostItem';
 import {
   ChangeHistoryRow,
   ChangeHistoryRowEntry,
@@ -37,6 +37,7 @@ import { ViewConditionInfo } from '@hcworkspace/ecui/ui-common';
 import { EstimatingEntity, TwineRec } from '../../../data/TwineRec';
 import { TotalsPageRowItem } from '../../../data/totalspagerowitem';
 import { cloneDeep } from 'lodash';
+import { ConversionUnitKey } from '@hcworkspace/ecui/shared/cost-types/model';
 
 
 // Helper class to handle Estimate and EstiatemItem change history so that EstimateComponent won't be more and more complicated

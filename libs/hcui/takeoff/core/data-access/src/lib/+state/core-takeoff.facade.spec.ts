@@ -9,7 +9,6 @@ import * as TakeoffSelectors from './core-takeoff.selectors';
 import * as TakeoffMeasureAction from './takeoff-measure/takeoff-measure.actions';
 import * as TakeoffPanelAction from './takeoff-panel/takeoff-panel.actions';
 import * as TakeoffPanelQuery from './takeoff-panel/takeoff-panel.selectors';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
 describe('CoreTakeoffFacade', () => {
   let actions$: ReplaySubject<any>;
@@ -291,14 +290,11 @@ describe('CoreTakeoffFacade', () => {
     it('should dispatch an action to commit takeoff', () => {
       const storeMock = TestBed.inject(MockStore);
       storeMock.dispatch = jest.fn();
-      const mockAnnotationGroups = [{ id: 'group1' } as AnnotationGroup, { id: 'group2' } as AnnotationGroup];
 
       const subject = TestBed.inject(CoreTakeoffFacade);
-      subject.commitTakeoff(mockAnnotationGroups);
+      subject.commitTakeoff();
 
-      expect(storeMock.dispatch).toHaveBeenCalledWith(
-        CoreTakeoffAction.commitTakeoff({ annotationGroups: mockAnnotationGroups })
-      );
+      expect(storeMock.dispatch).toHaveBeenCalledWith(CoreTakeoffAction.commitTakeoff());
     });
   });
 
