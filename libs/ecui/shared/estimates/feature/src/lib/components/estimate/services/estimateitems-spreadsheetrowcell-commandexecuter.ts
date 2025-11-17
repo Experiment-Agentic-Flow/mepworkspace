@@ -42,7 +42,7 @@ import { Estimate, LabEqRateTable } from '../../../data/Estimate';
 import { EstimateDataSource } from '../../../data/EstimateDataSource';
 import { TranslocoService } from '@jsverse/transloco';
 import { RowCellCommandExecuter } from '@hcworkspace/ecui/shared/spreadsheet/feature';
-import { CostCategory } from "@hcworkspace/ecui/shared/cost-library/data-access";
+import { CostCategory } from "@hcworkspace/ecui/shared/cost-types/model";
 import { SpreadsheetRowCellCommandNames } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { ModifyCellsCommand } from './modify-cells-command';
 import { CombineLikeItemsCommand } from './combine-like-items-command';
