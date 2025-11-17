@@ -2,6 +2,7 @@ import { Injectable, Injector, ProviderToken } from '@angular/core';
 import { ArrowAnnotationToolHandler } from './arrow-annotation.tool-handler';
 import { AutoCountTakeoffAnnotationToolHandler } from './auto-count-takeoff-annotation.tool-handler';
 import { AutocountMissedSymbolsToolHandler } from './autocount-missed-symbols.tool-handler';
+import { AvoidanceAreaAnnotationToolHandler } from './avoidance-area-annotation.tool-handler';
 import { CircleAnnotationToolHandler } from './circle-annotation.tool-handler';
 import { DimensionAnnotationToolHandler } from './dimension-annotation.tool-handler';
 import { FreehandHighlighterAnnotationToolHandler } from './freehand-highlighter-annotation.tool-handler';
@@ -51,6 +52,7 @@ export class CanvasToolHandlersProvider {
       DimensionAnnotationToolHandler,
       LinkedViewAnnotationToolHandler,
       PathwayAnnotationToolHandler,
+      AvoidanceAreaAnnotationToolHandler,
 
       // not annotations
       PatternSearchToolHandler,
