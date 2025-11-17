@@ -1,15 +1,10 @@
 @use 'trimbleThemes/core/colors.scss' as *;
 
 #jobsContainer {
-  height: calc(100% - 1px);
   background-color: $col_white;
   padding: 16px 16px 0;
 
   &.hasBreadcrumbs {
-    height: calc(100% - 35px - 30px);
+    height: calc(100% - 35px);
   }
-}
-
-#jobsContainer.all-jobs-page{
-  height: calc(100% - 30px);
 }
