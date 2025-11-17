@@ -1,5 +1,6 @@
 <div
   id="jobsContainer"
+  class="hasBreadcrumbs"
   [ngClass]="{
     'all-jobs-page': showAllJobs,
   }"
@@ -8,8 +9,6 @@
   mepSpinnerSize="large"
   mepSpinnerPosition="centre"
 >
-  <h2 id="jobsTitle" class="title" *ngIf="showAllJobs">{{ t('allJobsTitle') }}</h2>
-
   @if (isDataLoaded) {
     <mep-estimate-grid
       id="mepEstimateGrid"
