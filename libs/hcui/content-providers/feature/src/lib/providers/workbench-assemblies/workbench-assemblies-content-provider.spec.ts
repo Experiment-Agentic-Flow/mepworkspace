@@ -57,6 +57,14 @@ describe('WorkbenchAssembliesContentProvider', () => {
           assemblyType: AssemblyType.Count,
         });
       },
+      getAssemblySeededDetails(assemblyId) {
+        return of({
+          assemblyId: '12345',
+          name: '100A 240V SERVICE',
+          components: [],
+          assemblyType: AssemblyType.Length,
+        });
+      },
     });
     featureAssemblyItemsEnhancemfent$ = new BehaviorSubject(false);
 
@@ -735,6 +743,59 @@ describe('WorkbenchAssembliesContentProvider', () => {
           );
           done();
         });
+      });
+    });
+  });
+
+   describe('getAssemblySeededDetails', () => {
+    it('should call getAssemblySeededDetails', () => {
+      const searchService = TestBed.inject(AssemblyLibrarySearchService);
+      const assemblyDetails: LengthCountAssemblyDetail = {
+        assemblyId: '42336',
+        name: '100A 480V SERVICE',
+        components: [
+          <any>{
+            itemDescription: 'Test1',
+            itemId: '99',
+          },
+        ],
+
+        assemblyType: AssemblyType.Count,
+      };
+      searchService.getAssemblySeededDetails = jasmine.createSpy('getAssemblySeededDetails').and.returnValue(of(assemblyDetails));
+      const subject = TestBed.inject(WorkbenchAssembliesContentProvider);
+
+      const emits = [];
+      subject.getAssemblySeededDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
+      expect(searchService.getAssemblySeededDetails).toHaveBeenCalled();
+    });
+
+    [
+      { assemblyCategory: AssemblyCategory.Assembly, expectedAssemblyCategory: AssemblyCategory.Assembly },
+      { assemblyCategory: AssemblyCategory.Designation, expectedAssemblyCategory: AssemblyCategory.Designation },
+      { assemblyCategory: null, expectedAssemblyCategory: AssemblyCategory.Assembly },
+    ].forEach((testCase) => {
+      it(`should have content item assembly category ${testCase.expectedAssemblyCategory}`, () => {
+        const searchService = TestBed.inject(AssemblyLibrarySearchService);
+        const assemblyDetails = {
+          assemblyId: '42336',
+          name: '100A 480V SERVICE',
+          assemblyCategory: testCase.assemblyCategory,
+          components: [
+            {
+              itemDescription: 'Test1',
+              itemId: '99',
+            } as any,
+          ],
+          assemblyType: AssemblyType.Count,
+        } as LengthCountAssemblyDetail;
+        searchService.getAssemblySeededDetails = jasmine.createSpy('getAssemblySeededDetails').and.returnValue(of(assemblyDetails));
+        const subject = TestBed.inject(WorkbenchAssembliesContentProvider);
+
+        const emits = [];
+        subject.getAssemblySeededDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
+
+        expect(emits[0].assemblyCategory).toEqual(testCase.expectedAssemblyCategory);
       });
     });
   });
