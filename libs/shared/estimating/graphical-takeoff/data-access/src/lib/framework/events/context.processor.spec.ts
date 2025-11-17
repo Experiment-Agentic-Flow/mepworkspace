@@ -259,6 +259,8 @@ describe('ContextProcessor', () => {
       { groupType: AnnotationGroupType.areaTakeoff, runLength: 0, expected: true },
       { groupType: AnnotationGroupType.polygon, expected: true },
       { groupType: AnnotationGroupType.polygonWorkspace, expected: true },
+      { groupType: AnnotationGroupType.avoidanceArea, runLength: 3, expected: true },
+      { groupType: AnnotationGroupType.avoidanceArea, runLength: 1, expected: false },
       { groupType: AnnotationGroupType.arrow, expected: false },
       { groupType: MiscFabricGroupType.scaleCalibration, expected: false },
       { groupType: AnnotationGroupType.circle, expected: false },
