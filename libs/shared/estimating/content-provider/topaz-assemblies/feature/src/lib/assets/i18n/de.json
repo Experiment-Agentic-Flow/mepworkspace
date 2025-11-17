@@ -3,7 +3,6 @@
     "name": "Beschreibung der Baugruppe"
   },
   "detailsColumns": {
-    "isQuotedItem": "Quoted?",
     "productName": "Item Description",
     "componentName": "Size",
     "calculationType": "Base",

@@ -3,7 +3,6 @@
     "name": "Description de l'assemblage"
   },
   "detailsColumns": {
-    "isQuotedItem": "Cité ?",
     "productName": "Description de l'élément",
     "componentName": "Taille",
     "calculationType": "Base",
