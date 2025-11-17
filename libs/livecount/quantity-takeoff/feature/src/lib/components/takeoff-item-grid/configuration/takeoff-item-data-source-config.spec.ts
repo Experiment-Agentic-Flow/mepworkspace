@@ -693,37 +693,10 @@ describe('TakeoffItemDataSourceConfig', () => {
     });
   });
 
-  describe('getPropertyTypeForItemProperty', () => {
-    let config: TakeoffItemDataSourceConfig;
-    beforeEach(() => {
-      config = TestBed.inject(TakeoffItemDataSourceConfig);
-      (config as any).modelsList = [
-        {
-          id: 'model-1',
-          activeProperties: [
-            { propertyName: 'Length', pSetName: 'Dims', propertyType: PropertyType.LengthMeasure },
-            { propertyName: 'Area', pSetName: 'Dims', propertyType: PropertyType.AreaMeasure },
-            { propertyName: 'Volume', pSetName: 'Dims', propertyType: PropertyType.VolumeMeasure },
-          ],
-        },
-      ];
-    });
-
-    it('resolves propertyType for "propertyName,pSetName" (with optional _jobModelId suffix) and returns undefined when no match', () => {
-      const itemMatch = { jobModelId: 'model-1' } as ConnectFileItem;
-      // positive cases: plain key and suffixed key
-      expect((config as any).getPropertyTypeForItemProperty(itemMatch, 'Area,Dims')).toBe(PropertyType.AreaMeasure);
-      expect((config as any).getPropertyTypeForItemProperty(itemMatch, 'Length,Dims_model-1')).toBe(
-        PropertyType.LengthMeasure
-      );
-
-      // negative cases: different jobModelId, mismatched suffix, and keys without comma
-      const itemNoModel = { jobModelId: 'model-2' } as ConnectFileItem;
-      expect((config as any).getPropertyTypeForItemProperty(itemNoModel, 'Length,Dims')).toBeUndefined();
-      expect((config as any).getPropertyTypeForItemProperty(itemMatch, 'Length,Dims_model-2')).toBeUndefined();
-      expect((config as any).getPropertyTypeForItemProperty(itemMatch, 'NoCommaKey')).toBeUndefined();
-    });
-  });
+  // Property type resolution is tested through public behaviors:
+  // - handleGridInsert: Tests property type assignment when creating elements
+  // - applyItemUpdate: Tests property type resolution when updating custom properties
+  // - updateParentPropertiesWithRecomputedValues: Tests property type assignment for parent properties
 
   describe('updateParentItemOnElementUpdate', () => {
     let config: TakeoffItemDataSourceConfig;
@@ -749,8 +722,8 @@ describe('TakeoffItemDataSourceConfig', () => {
         itemType: 'TypeA',
         origin: 'Manual',
       } as ConnectFileItem;
-      config['updateParentItemOnElementUpdate'](parentItem, 'Length,Dims', 10, 0);
-      expect(parentItem['Length,Dims'].value).toBe(10);
+      config['updateParentItemOnElementUpdate'](parentItem, 'Length,Dims_model-1', 10, 0);
+      expect(parentItem['Length,Dims_model-1'].value).toBe(10);
       expect((config as any).updateDescriptiveProperty).not.toHaveBeenCalled();
     });
 
@@ -772,11 +745,11 @@ describe('TakeoffItemDataSourceConfig', () => {
         id: 'p3',
         itemType: 'TypeA',
         origin: 'Manual',
-        'Length,Dims': { value: 5, isManuallyEdited: false, propertyType: PropertyType.LengthMeasure },
+        'Length,Dims_model-1': { value: 5, isManuallyEdited: false, propertyType: PropertyType.LengthMeasure },
       } as ConnectFileItem;
-      config['updateParentItemOnElementUpdate'](parentItem, 'Length,Dims', 10, 5);
-      expect(parentItem['Length,Dims'].originalValue).toBe(5);
-      expect(parentItem['Length,Dims'].value).toBe(10);
+      config['updateParentItemOnElementUpdate'](parentItem, 'Length,Dims_model-1', 10, 5);
+      expect(parentItem['Length,Dims_model-1'].originalValue).toBe(5);
+      expect(parentItem['Length,Dims_model-1'].value).toBe(10);
       expect((config as any).updateDescriptiveProperty).not.toHaveBeenCalled();
     });
 
@@ -798,11 +771,11 @@ describe('TakeoffItemDataSourceConfig', () => {
         id: 'p5',
         itemType: 'TypeA',
         origin: 'Manual',
-        'Length,Dims': { value: 5, isManuallyEdited: true, originalValue: 2, propertyType: PropertyType.LengthMeasure },
+        'Length,Dims_model-1': { value: 5, isManuallyEdited: true, originalValue: 2, propertyType: PropertyType.LengthMeasure },
       } as ConnectFileItem;
-      config['updateParentItemOnElementUpdate'](parentItem, 'Length,Dims', 10, 5);
-      expect(parentItem['Length,Dims'].originalValue).toBe(2 + (10 - 5));
-      expect(parentItem['Length,Dims'].value).toBe(5); // value unchanged
+      config['updateParentItemOnElementUpdate'](parentItem, 'Length,Dims_model-1', 10, 5);
+      expect(parentItem['Length,Dims_model-1'].originalValue).toBe(2 + (10 - 5));
+      expect(parentItem['Length,Dims_model-1'].value).toBe(5); // value unchanged
       expect((config as any).updateDescriptiveProperty).not.toHaveBeenCalled();
     });
 
@@ -1131,15 +1104,15 @@ describe('TakeoffItemDataSourceConfig', () => {
               parentId,
               itemType: QuantityTakeoffItemType.objectType,
               origin: OriginType.model3D,
-              count: { value: 10 },
-              length: { value: 20.5 },
+              'count_12345': { value: 10 },
+              'length_12345': { value: 20.5 },
             } as ConnectFileItem,
           ]));
         jest.spyOn(quantityTakeoffOPFSServiceStub, 'recomputeItemProperties')
           .mockReturnValue(of({
             propertyValues: {
-              count: 13,
-              length: 25.5,
+              'count_12345': 13,
+              'length_12345': 25.5,
             },
           }));
         jest.spyOn(quantityTakeoffOPFSServiceStub, 'replaceEstimateItem').mockResolvedValue(true);
@@ -1151,8 +1124,8 @@ describe('TakeoffItemDataSourceConfig', () => {
           estimateId, // Set by onInitNewRow in component
           parentId,
           itemDescription: 'New Element',
-          count: { value: 3 },
-          length: { value: 5 },
+          'count_12345': { value: 3 },
+          'length_12345': { value: 5 },
         };
 
         const ds = config.getDataSourceConfiguration();
@@ -1167,8 +1140,8 @@ describe('TakeoffItemDataSourceConfig', () => {
               id: expect.any(String),
               parentId,
               itemDescription: 'New Element',
-              count: { value: 3, propertyType: PropertyType.IntValue },
-              length: { value: 5, propertyType: PropertyType.LengthMeasure },
+              'count_12345': { value: 3, propertyType: PropertyType.IntValue },
+              'length_12345': { value: 5, propertyType: PropertyType.LengthMeasure },
               estimateId,
             }),
           ])
@@ -1190,8 +1163,8 @@ describe('TakeoffItemDataSourceConfig', () => {
         const rowData = {
           estimateId, // Set by onInitNewRow in component
           parentId,
-          count: { value: 7, hasAnnotation: true, annotationId: 'ann-1', quantityTakeoffId: 'qtf-789', pendingAnnotation: false },
-          length: { value: 12, hasAnnotation: false, drawingId: 'dwg-1' },
+          'count_12345': { value: 7, hasAnnotation: true, annotationId: 'ann-1', quantityTakeoffId: 'qtf-789', pendingAnnotation: false },
+          'length_12345': { value: 12, hasAnnotation: false, drawingId: 'dwg-1' },
         };
 
         const ds = config.getDataSourceConfiguration();
@@ -1203,7 +1176,7 @@ describe('TakeoffItemDataSourceConfig', () => {
         const callArgs = (quantityTakeoffManagerFacade.addTakeoffEntry as jest.Mock).mock.calls[0][0];
         const element = callArgs[0];
         
-        expect(element.count).toEqual({
+        expect(element['count_12345']).toEqual({
           value: 7,
           hasAnnotation: true,
           annotationId: 'ann-1',
@@ -1212,7 +1185,7 @@ describe('TakeoffItemDataSourceConfig', () => {
           propertyType: PropertyType.IntValue, // Should match from modelsList
         });
         
-        expect(element.length).toEqual({
+        expect(element['length_12345']).toEqual({
           value: 12,
           hasAnnotation: false,
           drawingId: 'dwg-1',
@@ -1225,8 +1198,8 @@ describe('TakeoffItemDataSourceConfig', () => {
         const rowData = {
           estimateId, // Set by onInitNewRow in component
           parentId,
-          count: { value: 3 },
-          length: { value: 5 },
+          'count_12345': { value: 3 },
+          'length_12345': { value: 5 },
         };
 
         const ds = config.getDataSourceConfiguration();
@@ -1240,8 +1213,8 @@ describe('TakeoffItemDataSourceConfig', () => {
         expect(quantityTakeoffOPFSServiceStub.replaceEstimateItem).toHaveBeenCalledWith(
           expect.objectContaining({
             id: parentId,
-            count: expect.objectContaining({ value: 13 }),
-            length: expect.objectContaining({ value: 25.5 }),
+            'count_12345': expect.objectContaining({ value: 13 }),
+            'length_12345': expect.objectContaining({ value: 25.5 }),
           })
         );
       });
@@ -1385,12 +1358,19 @@ describe('TakeoffItemDataSourceConfig', () => {
               { propertyName: 'Length', pSetName: 'Dimensions', propertyType: PropertyType.LengthMeasure },
               { propertyName: 'Area', pSetName: 'Dimensions', propertyType: PropertyType.AreaMeasure },
               { propertyName: 'Name', pSetName: 'Product', propertyType: PropertyType.StringValue },
+              { propertyName: 'Height', pSetName: null, propertyType: PropertyType.LengthMeasure }, // Property without pSetName
+            ],
+          } as Model3D,
+          {
+            id: 'model-2',
+            activeProperties: [
+              { propertyName: 'Width', pSetName: 'Dimensions', propertyType: PropertyType.LengthMeasure },
             ],
           } as Model3D,
         ];
       });
 
-      it('should resolve property types for 3D properties when creating element', async () => {
+      it('should resolve property types for properties with propertyName,pSetName_jobModelId format when creating element', async () => {
         // Arrange
         const mockParent = {
           id: 'parent-1',
@@ -1407,23 +1387,11 @@ describe('TakeoffItemDataSourceConfig', () => {
           .mockReturnValue(of({ propertyValues: {} }));
         jest.spyOn(quantityTakeoffOPFSServiceStub, 'replaceEstimateItem').mockResolvedValue(true);
 
-        // Update modelsList to match the mockParent's jobModelId
-        config['modelsList'] = [
-          {
-            id: 'model-1',
-            activeProperties: [
-              { propertyName: 'Length', pSetName: 'Dimensions', propertyType: PropertyType.LengthMeasure },
-              { propertyName: 'Area', pSetName: 'Dimensions', propertyType: PropertyType.AreaMeasure },
-              { propertyName: 'Name', pSetName: 'Product', propertyType: PropertyType.StringValue },
-            ],
-          } as Model3D,
-        ];
-
         const rowData = {
-          estimateId, // Set by onInitNewRow in component
+          estimateId,
           parentId: 'parent-1',
-          'Area,Dimensions': { value: 25 },
-          'Length,Dimensions': { value: 100 },
+          'Area,Dimensions_model-1': { value: 25, hasAnnotation: false },
+          'Length,Dimensions_model-1': { value: 100, annotationId: 'ann-1' },
         };
 
         const ds = config.getDataSourceConfiguration();
@@ -1431,17 +1399,135 @@ describe('TakeoffItemDataSourceConfig', () => {
         // Act
         await (ds as any).store().insert(rowData);
 
-        // Assert - Property types should be resolved for properties that exist in rowData
+        // Assert - Property types should be resolved from jobModelId in property key
         const callArgs = (quantityTakeoffManagerFacade.addTakeoffEntry as jest.Mock).mock.calls[0][0];
         const element = callArgs[0];
         
-        expect(element['Area,Dimensions']).toEqual({
+        expect(element['Area,Dimensions_model-1']).toEqual({
           value: 25,
-          propertyType: PropertyType.AreaMeasure,
+          hasAnnotation: false,
+          propertyType: PropertyType.AreaMeasure, // Resolved from model-1
         });
-        expect(element['Length,Dimensions']).toEqual({
+        
+        expect(element['Length,Dimensions_model-1']).toEqual({
           value: 100,
-          propertyType: PropertyType.LengthMeasure,
+          annotationId: 'ann-1',
+          propertyType: PropertyType.LengthMeasure, // Resolved from model-1
+        });
+      });
+
+      it('should resolve property types for properties without pSetName (propertyName_jobModelId format)', async () => {
+        // Arrange
+        const mockParent = {
+          id: 'parent-1',
+          jobModelId: 'model-1',
+          itemType: QuantityTakeoffItemType.objectType,
+          origin: OriginType.model3D,
+        } as ConnectFileItem;
+
+        jest.spyOn(config as any, 'getItemFromOPFS').mockResolvedValue(mockParent);
+        jest.spyOn(quantityTakeoffOPFSServiceStub, 'loadEstimateElementsByParentId').mockReturnValue(of([]));
+        jest.spyOn(quantityTakeoffOPFSServiceStub, 'recomputeItemProperties')
+          .mockReturnValue(of({ propertyValues: {} }));
+        jest.spyOn(quantityTakeoffOPFSServiceStub, 'replaceEstimateItem').mockResolvedValue(true);
+
+        const rowData = {
+          estimateId,
+          parentId: 'parent-1',
+          'Height_model-1': { value: 50 }, // Property without pSetName
+        };
+
+        const ds = config.getDataSourceConfiguration();
+        
+        // Act
+        await (ds as any).store().insert(rowData);
+
+        // Assert
+        const callArgs = (quantityTakeoffManagerFacade.addTakeoffEntry as jest.Mock).mock.calls[0][0];
+        const element = callArgs[0];
+        
+        expect(element['Height_model-1']).toEqual({
+          value: 50,
+          propertyType: PropertyType.LengthMeasure, // Resolved without pSetName
+        });
+      });
+
+      it('should resolve property types for manual items using jobModelId from property key', async () => {
+        // This tests the original bug: manual items don't have jobModelId on item object,
+        // but the property key contains it, so we extract it from there
+        
+        // Arrange - Manual parent item (no jobModelId on item)
+        const mockParent = {
+          id: 'manual-parent-1',
+          itemType: QuantityTakeoffItemType.other,
+          origin: OriginType.manual,
+          // Note: No jobModelId property on manual items
+        } as ConnectFileItem;
+
+        jest.spyOn(config as any, 'getItemFromOPFS').mockResolvedValue(mockParent);
+        jest.spyOn(quantityTakeoffOPFSServiceStub, 'loadEstimateElementsByParentId').mockReturnValue(of([]));
+        jest.spyOn(quantityTakeoffOPFSServiceStub, 'recomputeItemProperties')
+          .mockReturnValue(of({ propertyValues: {} }));
+        jest.spyOn(quantityTakeoffOPFSServiceStub, 'replaceEstimateItem').mockResolvedValue(true);
+
+        const rowData = {
+          estimateId,
+          parentId: 'manual-parent-1',
+          'Length,Dimensions_model-1': { value: 15 },
+          'Width,Dimensions_model-2': { value: 8 }, // Property from different model
+        };
+
+        const ds = config.getDataSourceConfiguration();
+        
+        // Act
+        await (ds as any).store().insert(rowData);
+
+        // Assert - Property types resolved even though item doesn't have jobModelId
+        const callArgs = (quantityTakeoffManagerFacade.addTakeoffEntry as jest.Mock).mock.calls[0][0];
+        const element = callArgs[0];
+        
+        expect(element['Length,Dimensions_model-1']).toEqual({
+          value: 15,
+          propertyType: PropertyType.LengthMeasure, // Resolved from model-1 in key
+        });
+        
+        expect(element['Width,Dimensions_model-2']).toEqual({
+          value: 8,
+          propertyType: PropertyType.LengthMeasure, // Resolved from model-2 in key
+        });
+      });
+
+      it('should handle properties with unknown jobModelId gracefully', async () => {
+        // Arrange
+        const mockParent = {
+          id: 'parent-1',
+          jobModelId: 'model-1',
+        } as ConnectFileItem;
+
+        jest.spyOn(config as any, 'getItemFromOPFS').mockResolvedValue(mockParent);
+        jest.spyOn(quantityTakeoffOPFSServiceStub, 'loadEstimateElementsByParentId').mockReturnValue(of([]));
+        jest.spyOn(quantityTakeoffOPFSServiceStub, 'recomputeItemProperties')
+          .mockReturnValue(of({ propertyValues: {} }));
+        jest.spyOn(quantityTakeoffOPFSServiceStub, 'replaceEstimateItem').mockResolvedValue(true);
+
+        const rowData = {
+          estimateId,
+          parentId: 'parent-1',
+          'SomeProperty,Set_unknown-model': { value: 42 }, // Model ID not in modelsList
+        };
+
+        const ds = config.getDataSourceConfiguration();
+        
+        // Act
+        await (ds as any).store().insert(rowData);
+
+        // Assert - Should preserve property but propertyType will be undefined
+        const callArgs = (quantityTakeoffManagerFacade.addTakeoffEntry as jest.Mock).mock.calls[0][0];
+        const element = callArgs[0];
+        
+        expect(element['SomeProperty,Set_unknown-model']).toEqual({
+          value: 42,
+          propertyType: undefined, // Cannot resolve from unknown model
         });
       });
     });
@@ -1658,7 +1744,7 @@ describe('TakeoffItemDataSourceConfig', () => {
       const recomputedValues = {
         count: 4,
         length: 15,
-        area: 20,
+        'area_model-1': 20, // Property keys in recomputed values include jobModelId suffix (matches model-1)
         origin: OriginType.varies, // Special case property
       };
 
@@ -1674,11 +1760,11 @@ describe('TakeoffItemDataSourceConfig', () => {
       expect(parentItem.length.isManuallyEdited).toBe(false);
       expect(parentItem.length.propertyType).toBe(PropertyType.LengthMeasure);
 
-      // Verify area property - didn't exist before, should be created with propertyType
-      expect(parentItem).toHaveProperty('area');
-      expect(parentItem.area.value).toBe(20);
-      expect(parentItem.area.isManuallyEdited).toBe(false);
-      expect(parentItem.area.propertyType).toBe(PropertyType.AreaMeasure); // NEW: Verify propertyType is set
+      // Verify area property - didn't exist before, should be created with propertyType resolved
+      expect(parentItem).toHaveProperty('area_model-1');
+      expect(parentItem['area_model-1'].value).toBe(20);
+      expect(parentItem['area_model-1'].isManuallyEdited).toBe(false);
+      expect(parentItem['area_model-1'].propertyType).toBe(PropertyType.AreaMeasure); // Resolved from key suffix
       
       expect(parentItem.origin).toBe(OriginType.varies); // origin should update directly
     });

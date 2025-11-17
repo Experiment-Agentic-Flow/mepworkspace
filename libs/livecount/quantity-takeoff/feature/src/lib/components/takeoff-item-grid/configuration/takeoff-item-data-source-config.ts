@@ -248,7 +248,7 @@ export class TakeoffItemDataSourceConfig {
       if (typeof item[key] === 'object' && !!item[key]) {
         if (includePropertyType) {
           // For elements: preserve all properties and add propertyType
-          const propertyType = this.getPropertyTypeForItemProperty(item, key);
+          const propertyType = this.getPropertyTypeForItemProperty(key);
           item[key] = { ...item[key], propertyType };
         } else {
           // For parent items: extract only the value property
@@ -570,7 +570,7 @@ export class TakeoffItemDataSourceConfig {
     }
     // Create new PropertyDetail for custom properties
     else if (!existingProperty && !this.isPrimitiveField(propertyName)) {
-      const propertyType = this.getPropertyTypeForItemProperty(item, propertyName);
+      const propertyType = this.getPropertyTypeForItemProperty(propertyName);
       item[propertyName] = this.createNewPropertyDetail(newValue, true, propertyType);
     }
 
@@ -646,15 +646,26 @@ export class TakeoffItemDataSourceConfig {
     return false;
   }
 
-  private getPropertyTypeForItemProperty(item: ConnectFileItem, propKey: string): PropertyType | undefined {
-    // Find the ActivePropertiesInfo for the parent item's jobModelId
-    const activePropsInfo = this.modelsList.find((info) => info.id === item?.jobModelId);
-    if (!activePropsInfo) return undefined;
+  private getPropertyTypeForItemProperty(propKey: string): PropertyType | undefined {
+    // Extract jobModelId and find active properties in a single loop
+    let activePropsInfo: Model3D | undefined;
+    let jobModelId: string | undefined;
+    
+    for (const model of this.modelsList) {
+      if (propKey.includes(model.id)) {
+        jobModelId = model.id;
+        activePropsInfo = model;
+        break;
+      }
+    }
 
-    // Handle potential suffix in propKey based on jobModelId
-    const suffix = `_${item?.jobModelId}`;
+    // If no jobModelId found in propKey, cannot determine property type
+    if (!jobModelId || !activePropsInfo) {
+      return undefined;
+    }
 
-    // Strip suffix if present
+    // Strip the jobModelId suffix to get the actual property name
+    const suffix = `_${jobModelId}`;
     const strippedPropKey = propKey.endsWith(suffix) ? propKey.split(suffix)[0] : propKey;
 
     // Try to match by propertyName,pSetName format if prop contains a comma
@@ -701,7 +712,7 @@ export class TakeoffItemDataSourceConfig {
     newValue: number | string,
     prevValue: number | string
   ): Promise<void> {
-    const propertyType = this.getPropertyTypeForItemProperty(parentItem, prop);
+    const propertyType = this.getPropertyTypeForItemProperty(prop);
     const isQuantitative = this.isQuantitativeProperty(propertyType, prop);
 
     // Branch 1: Property does not exist
@@ -848,7 +859,7 @@ export class TakeoffItemDataSourceConfig {
 
       // Case 1: Property doesn't exist on parent - create it
       if (!parentProp) {
-        const propertyType = this.getPropertyTypeForItemProperty(parentItem, key);
+        const propertyType = this.getPropertyTypeForItemProperty(key);
         parentItem[key] = this.createNewPropertyDetail(recomputedValue, false, propertyType);
         continue;
       }
