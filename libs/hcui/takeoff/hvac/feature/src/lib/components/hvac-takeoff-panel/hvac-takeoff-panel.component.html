@@ -1,5 +1,5 @@
 <mep-takeoff-panel id="hvacTakeoffPanel" [title]="'coreTakeoffFeature.takeoffPanel.takeoffItem' | transloco"
-  data-test="hvacTakeoffPanel" (committed)="onTakeoffItemCommitted($event)">
+  data-test="hvacTakeoffPanel" (committed)="onTakeoffItemCommitted()">
   <div *mepFormTemplate="let form of 'details'">
     <div class="theme-form-group">
       <mep-item-description [description]="takeoffDetail.description"></mep-item-description>

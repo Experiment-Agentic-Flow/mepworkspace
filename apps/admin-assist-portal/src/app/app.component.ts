@@ -5,6 +5,9 @@ import { LoginOrchestrationStateService } from './module-services/login-ochestra
 import { AdminAssistPortalRoutes } from '../settings/admin-assist-portal-routes';
 import jwt_decode from 'jwt-decode';
 import { UserCard } from './models/user-card.model';
+import { validateDevExtremeLicense } from 'devextreme-validator';
+
+validateDevExtremeLicense();
 
 @Component({
   selector: 'mep-root',
@@ -94,7 +97,7 @@ export class AppComponent implements OnInit {
     this.userCard.name = name;
     this.userCard.email = email;
     this.userCard.avatarSrc = picture.includes('default_profile') ? undefined : picture;
-    this.userCard.initials = name.split(' ').map(word => word[0]).join('').toUpperCase();
+    this.userCard.initials = name;
   }
 
   private isLayoutElementsHidden(route: ActivatedRoute): boolean {

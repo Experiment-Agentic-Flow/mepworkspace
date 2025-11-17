@@ -879,11 +879,17 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   }
 
   onNextItemClicked(event: Event) {
+    // Remove this console.log when MEPTW-5879 no longer has issues from the 2D Takeoff Calculator
+    console.log("takeoff calculator onNextItemClicked invoked at time " + new Date().toISOString());
+
     const moveToZero = event instanceof MouseEvent && event.shiftKey;
     this.moveToNextPrevItem.emit({previous: false, moveToZero: moveToZero});
   }
   
   onPreviousItemClicked(event: Event) {
+    // Remove this console.log when MEPTW-5879 no longer has issues from the 2D Takeoff Calculator
+    console.log("takeoff calculator onPreviousItemClicked invoked at time " + new Date().toISOString());
+
     const moveToZero = event instanceof MouseEvent && event.shiftKey;    
     this.moveToNextPrevItem.emit({previous: true, moveToZero: moveToZero});
   }
