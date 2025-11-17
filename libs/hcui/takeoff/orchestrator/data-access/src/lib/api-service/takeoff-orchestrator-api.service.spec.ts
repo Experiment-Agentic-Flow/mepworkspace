@@ -9,7 +9,7 @@ import { Store } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
 import { createSignalRHub, findHub, ISignalRHub, stopSignalRHub } from 'ngrx-signalr-core';
-import { Subject } from 'rxjs';
+import { EMPTY, of, Subject } from 'rxjs';
 import * as TakeoffOrchestratorActions from '../+state/takeoff-orchestrator.actions';
 import { TakeoffOrchestratorFacade } from '../+state/takeoff-orchestrator.facade';
 import { TakeoffOrchestratorApiService } from './takeoff-orchestrator-api.service';
@@ -32,6 +32,12 @@ describe('TakeoffOrchestratorApiService', () => {
 
     takeoffOrchestratorFacade = MockService(TakeoffOrchestratorFacade, {
       isChangeScaleInProgress: signal(false),
+      get linkErrorInformation$() {
+        return EMPTY;
+      },
+      get unlinkErrorInformation$() {
+        return EMPTY;
+      },
     });
     spyOnAllFunctions(takeoffOrchestratorFacade);
 
@@ -224,6 +230,42 @@ describe('TakeoffOrchestratorApiService', () => {
           estimateLineItemIds: mockEstimateLineItemIds,
         })
       );
+    });
+  });
+
+  describe('linkErrorInformation$', () => {
+    it('should map linkErrorInformation$ to undefined', (done) => {
+      jest.spyOn(takeoffOrchestratorFacade, 'linkErrorInformation$', 'get').mockReturnValue(
+        of({
+          type: '[TakeoffOrchestrator] Link LineItem Annotation Failed',
+          linkErrorInformation: { errorMessage: 'test error' },
+        } as any)
+      );
+
+      const api = TestBed.inject(TakeoffOrchestratorApiService);
+
+      api.linkErrorInformation$.subscribe((result) => {
+        expect(result).toBeUndefined();
+        done();
+      });
+    });
+  });
+
+  describe('unlinkErrorInformation$', () => {
+    it('should map unlinkErrorInformation$ to undefined', (done) => {
+      jest.spyOn(takeoffOrchestratorFacade, 'unlinkErrorInformation$', 'get').mockReturnValue(
+        of({
+          type: '[TakeoffOrchestrator] Unlink Annotation Failed',
+          unlinkErrorInformation: { errorMessage: 'test error' },
+        } as any)
+      );
+
+      const api = TestBed.inject(TakeoffOrchestratorApiService);
+
+      api.unlinkErrorInformation$.subscribe((result) => {
+        expect(result).toBeUndefined();
+        done();
+      });
     });
   });
 });
