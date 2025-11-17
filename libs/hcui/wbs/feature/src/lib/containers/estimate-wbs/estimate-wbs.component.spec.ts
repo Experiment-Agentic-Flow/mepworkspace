@@ -139,8 +139,7 @@ describe('EstimateWbsComponent', () => {
       dataSource: <any>{},
     });
 
-    const hcuiEstimatesApiInstance: HcuiEstimatesApi = TestBed.inject(HcuiEstimatesApi);
-    hcuiEstimatesApiInstance.estimateWbsTreeList$ = of(<any>[{ id: '1', name: 'Area', color: '#363545' }]);
+    hcuiEstimatesApi.estimateWbsTreeList$ = of(<any>[{ id: '1', name: 'Area', color: '#363545' }]);
     const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
     wbsFacade.customerForestId$ = of('id1234');
 
