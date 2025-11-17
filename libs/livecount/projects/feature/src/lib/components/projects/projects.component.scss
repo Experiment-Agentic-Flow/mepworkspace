@@ -1,3 +1,7 @@
 .projects-livecount-view-container {
   height: 100%;
+
+  &.hasBreadcrumbs {
+    height: calc(100% - 35px - 30px);
+  }
 }
