@@ -86,7 +86,8 @@
       "mechanical": "Mechanical",
       "electrical": "Electrical",
       "search": "Search",
-      "projectName": "Project"
+      "projectName": "Project",
+      "lastOpenedDate": "Last Opened By Me"
     },
     "saveEstimateError": "Failed to save job",
     "deleteEstimateError": "Failed to delete job",

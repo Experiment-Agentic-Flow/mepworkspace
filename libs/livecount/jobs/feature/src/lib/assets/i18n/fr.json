@@ -86,7 +86,8 @@
       "mechanical": "CVS",
       "electrical": "Électricité",
       "search": "Recherche",
-      "projectName": "Projet"
+      "projectName": "Projet",
+      "lastOpenedDate": "Dernière ouverture par moi"
     },
     "saveEstimateError": "Échec de l'économie d'emploi",
     "deleteEstimateError": "Échec de la suppression de l'emploi",
