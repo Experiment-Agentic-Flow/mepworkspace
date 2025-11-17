@@ -17,14 +17,6 @@ import { TermsOfServiceFacade } from '../+state/terms-of-service.facade';
 export class TermsOfServiceApiService implements TermsOfServiceApi {
   private termsOfServiceFacade = inject(TermsOfServiceFacade);
 
-  /** Current SKU observable sourced from facade selector */
-  readonly sku$ = this.termsOfServiceFacade.sku$;
-  
-  /** Emits true when the user's authentication satisfies Terms of Service preconditions */
-  readonly validAuthentication$ = this.termsOfServiceFacade.validAuthentication$;
-
-  logout() {
-    // Delegates logout domain action to facade; keeps API surface minimal & implementation-agnostic
-    this.termsOfServiceFacade.logout();
-  }
+  readonly isTermsAccepted$ = this.termsOfServiceFacade.isTermsAccepted$;
+  readonly termsDownloadUrl$ = this.termsOfServiceFacade.termsDownloadUrl$;
 }
