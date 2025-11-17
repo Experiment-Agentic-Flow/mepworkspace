@@ -49,7 +49,9 @@ export class SelectionRectangleButtonsComponent {
         );
          
         this.isDesignationCreated = true;
-        this.selectionRectangleService.lockSelectionRectangle(this.buttonItem().selectionRectangle.id);
+        // Lock all rectangles when a designation is created successfully
+        this.selectionRectangleService.lockAllSelectionRectangles();
+        // this.selectionRectangleService.lockSelectionRectangle(this.buttonItem().selectionRectangle.id);
       }
     });
 

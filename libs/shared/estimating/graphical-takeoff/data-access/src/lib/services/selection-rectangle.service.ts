@@ -149,25 +149,50 @@ export class SelectionRectangleService {
     }
   }
 
-  lockSelectionRectangle(rectangleId: string): void {
-    const selectionRectangle = this.selectionRectangleAnnotations.find(r => r.id === rectangleId);
-    if (!selectionRectangle) {
-      return;
-    }
+  // lockSelectionRectangle(rectangleId: string): void {
+  //   const selectionRectangle = this.selectionRectangleAnnotations.find(r => r.id === rectangleId);
+  //   if (!selectionRectangle) {
+  //     return;
+  //   }
 
-    selectionRectangle.set({
-      selectable: false,
-      evented: false,
-      hasControls: false,
-      lockMovementX: true,
-      lockMovementY: true,
-      lockScalingX: true,
-      lockScalingY: true,
-      lockRotation: true,
-    } as any);
+  //   selectionRectangle.set({
+  //     selectable: false,
+  //     evented: false,
+  //     hasControls: false,
+  //     lockMovementX: true,
+  //     lockMovementY: true,
+  //     lockScalingX: true,
+  //     lockScalingY: true,
+  //     lockRotation: true,
+  //   } as any);
 
-    if (selectionRectangle.canvas) {
-      selectionRectangle.canvas.requestRenderAll();
+  //   if (selectionRectangle.canvas) {
+  //     selectionRectangle.canvas.requestRenderAll();
+  //   }
+  // }
+
+  lockAllSelectionRectangles(): void {
+    this.selectionRectangleAnnotations.forEach(rectangle => {
+      if (rectangle) {
+        rectangle.set({
+          selectable: false,
+          evented: false,
+          hasControls: false,
+          perPixelTargetFind: false,
+          lockMovementX: true,
+          lockMovementY: true,
+          lockScalingX: true,
+          lockScalingY: true,
+          lockRotation: true,
+        } as any);
+      }
+      if (rectangle.canvas) {
+        rectangle.canvas.requestRenderAll();
+      }
+    });
+
+    if (this.selectionRectangleAnnotations.length > 0 && this.selectionRectangleAnnotations[0].canvas) {
+      this.selectionRectangleAnnotations[0].canvas.requestRenderAll();
     }
   }
 

@@ -227,40 +227,19 @@ describe('SelectionRectangleService', () => {
     });
   });
 
-  describe('lockSelectionRectangle', () => {
-    it('should lock the selection rectangle specified', () => {
-      // Arrange
-      const mockRectangle: FabricSelectionRectangle = {
+  describe('lockAllSelectionRectangles', () => {
+    it('should lock all selection rectangles', () => {
+       const mockRectangle1: FabricSelectionRectangle = {
         id: '123',
         type: 'rect',
         set: jest.fn(),
         canvas: {
           requestRenderAll: jest.fn()
         }
-      } as unknown as FabricSelectionRectangle;
+      } as unknown as FabricSelectionRectangle;  
 
-      const mockRectangleList = [mockRectangle, { id: '456' } as FabricSelectionRectangle];
-      service['selectionRectangleAnnotations'] = mockRectangleList;
-
-      // Act
-      service.lockSelectionRectangle("123");
-
-      // Assert
-      expect(mockRectangle.set).toHaveBeenCalledWith({
-        selectable: false,
-        evented: false,
-        hasControls: false,
-        lockMovementX: true,
-        lockMovementY: true,
-        lockScalingX: true,
-        lockScalingY: true,
-        lockRotation: true,
-      });
-    });
-
-    it('should not attempt to lock the selection rectangle if it is not in the list', () => {
-      const mockRectangle: FabricSelectionRectangle = {
-        id: '123',
+      const mockRectangle2: FabricSelectionRectangle = {
+        id: '456',
         type: 'rect',
         set: jest.fn(),
         canvas: {
@@ -269,13 +248,40 @@ describe('SelectionRectangleService', () => {
       } as unknown as FabricSelectionRectangle;  
       
       // Arrange
-      service['selectionRectangleAnnotations'] = [mockRectangle];
+      const rectangleList = [mockRectangle1, mockRectangle2];
+      service['selectionRectangleAnnotations'] = rectangleList;
 
       // Act
-      service.lockSelectionRectangle("456");
+      service.lockAllSelectionRectangles();
+      service.lockAllSelectionRectangles();
 
       // Assert
-       expect(mockRectangle.set).not.toHaveBeenCalled();
+      expect(mockRectangle1.set).toHaveBeenCalledWith(expect.objectContaining({
+        selectable: false,
+        evented: false,
+        hasControls: false,
+        perPixelTargetFind: false,
+        lockMovementX: true,
+        lockMovementY: true,
+        lockScalingX: true,
+        lockScalingY: true,
+        lockRotation: true,
+    }));
+
+      expect(mockRectangle2.set).toHaveBeenCalledWith(expect.objectContaining({
+        selectable: false,
+        evented: false,
+        hasControls: false,
+        perPixelTargetFind: false,
+        lockMovementX: true,
+        lockMovementY: true,
+        lockScalingX: true,
+        lockScalingY: true,
+        lockRotation: true,
+      }));
+
+      expect(mockRectangle1.canvas.requestRenderAll).toHaveBeenCalled();
+      expect(mockRectangle2.canvas.requestRenderAll).toHaveBeenCalled();
     });
   });
 

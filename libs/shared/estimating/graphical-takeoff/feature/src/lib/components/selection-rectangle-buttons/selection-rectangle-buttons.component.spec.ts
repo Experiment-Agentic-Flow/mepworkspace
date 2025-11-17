@@ -38,7 +38,7 @@ describe('SelectionRectangleButtonsComponent', () => {
       updateSelectionRectangleStyle: jest.fn(),
       cancelSelectionRectangle: jest.fn(),
       getSelectionAsImageUrl: jest.fn().mockResolvedValue('mockImageUrl'),
-      lockSelectionRectangle: jest.fn(),
+      lockAllSelectionRectangles: jest.fn(),
     });
 
     await TestBed.configureTestingModule({
@@ -94,7 +94,7 @@ describe('SelectionRectangleButtonsComponent', () => {
     describe('isDesignationCreated state', () => {
       it('should set isDesignationCreated to true and update the annotation style if buttonItem aiScheduleSuccess is true and is loading', fakeAsync(() => {
         selectionRectangleService.updateSelectionRectangleStyle = jest.fn();
-        const lockSpy = jest.spyOn(selectionRectangleService, 'lockSelectionRectangle');
+        const lockSpy = jest.spyOn(selectionRectangleService, 'lockAllSelectionRectangles');
 
         initComponent({
           ...mockButtonItem,
@@ -114,7 +114,7 @@ describe('SelectionRectangleButtonsComponent', () => {
         expect(component.isLoading).toBe(false);
         expect(selectionRectangleService.updateSelectionRectangleStyle).toHaveBeenCalledWith(
           StyleConstants.SELECTION_RECTANGLE_SUCCESS_STYLE, mockButtonItem.selectionRectangle.id);
-        expect(selectionRectangleService.lockSelectionRectangle).toHaveBeenCalledWith(mockButtonItem.selectionRectangle.id);
+        expect(selectionRectangleService.lockAllSelectionRectangles).toHaveBeenCalled();
       }));
     });
 
