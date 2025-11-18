@@ -11,12 +11,12 @@
   },
   "targets": {
     "build": {
-      "executor": "@angular-devkit/build-angular:browser",
+      "executor": "@angular-devkit/build-angular:application",
       "options": {
         "outputPath": "dist/apps/ecui",
         "index": "apps/ecui/src/index.html",
-        "main": "apps/ecui/src/main.ts",
-        "polyfills": "apps/ecui/src/polyfills.ts",
+        "browser": "apps/ecui/src/main.ts",
+        "polyfills": ["apps/ecui/src/polyfills.ts"],
         "tsConfig": "apps/ecui/tsconfig.app.json",
         "assets": [
           "apps/ecui/src/favicon.ico",
@@ -64,13 +64,10 @@
           "node_modules/bootstrap/dist/js/bootstrap.bundle.js"
         ],
         "stylePreprocessorOptions": {
-          "includePaths": ["apps/ecui/src/styles"]
+          "includePaths": ["apps/ecui/src/styles", "."]
         },
         "allowedCommonJsDependencies": ["jquery", "devextreme", "flat", "rxjs/Rx", "bootstrap"],
-        "aot": false,
-        "vendorChunk": true,
-        "extractLicenses": false,
-        "buildOptimizer": false,
+        "externalDependencies": ["vectortracer"],
         "sourceMap": true,
         "optimization": false,
         "namedChunks": true
@@ -87,10 +84,7 @@
           "outputHashing": "all",
           "sourceMap": false,
           "namedChunks": false,
-          "aot": true,
-          "extractLicenses": true,
-          "vendorChunk": false,
-          "buildOptimizer": true
+          "extractLicenses": true
         },
         "stg": {
           "budgets": [
@@ -109,10 +103,7 @@
           "outputHashing": "all",
           "sourceMap": false,
           "namedChunks": false,
-          "aot": true,
-          "extractLicenses": true,
-          "vendorChunk": false,
-          "buildOptimizer": true
+          "extractLicenses": true
         },
         "prod": {
           "budgets": [
@@ -131,10 +122,7 @@
           "outputHashing": "all",
           "sourceMap": false,
           "namedChunks": false,
-          "aot": true,
-          "extractLicenses": true,
-          "vendorChunk": false,
-          "buildOptimizer": true
+          "extractLicenses": true
         }
       },
       "defaultConfiguration": ""

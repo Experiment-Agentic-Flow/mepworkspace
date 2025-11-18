@@ -10,15 +10,16 @@ import {
   OnDestroy
 } from '@angular/core';
 import { Router } from '@angular/router';
-import { TranslocoService } from '@jsverse/transloco';
+import { TranslocoService, TranslocoDirective, TranslocoPipe } from '@jsverse/transloco';
 import { Subject } from 'rxjs';
 import { WbsLoadSaveService, WbsTypeClients, WbsTypeDto  } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { WbsCreateHierarchyLevel, WbsCreationComponentConsts } from '../../wbs-model';
-import { KeyboardEventKey, PlusMinusTextInputComponent, TextInputLogic, TextInputLogicMode } from '@hcworkspace/ecui/ui-common';
+import { KeyboardEventKey, PlusMinusTextInputComponent, PrimaryButtonComponent, SecondaryButtonComponent, TextInputComponent, TextInputLogic, TextInputLogicMode } from '@hcworkspace/ecui/ui-common';
 import { FieldUtils, FocusHelper, FormatParse, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import { WbsHierarchy, WbsType } from "@hcworkspace/ecui/shared/work-breakdown-structures/data-access";
 import { HttpErrorResponse } from '@angular/common/http';
 import { Guid } from 'guid-typescript';
+import { NgStyle, NgIf, NgClass, NgFor } from '@angular/common';
 
 export class WbsClientInfo {
   constructor(public clientType: WbsTypeClients, public clientId: string, public caller: string) {}
@@ -41,7 +42,8 @@ export const enum StepIndicators {
   host: {
     '(document:keyup)': 'onKeyUp($event)'
   },
-  standalone: false
+  imports: [TranslocoDirective, NgStyle, NgIf, NgClass, TextInputComponent, 
+    PlusMinusTextInputComponent, NgFor, PrimaryButtonComponent, SecondaryButtonComponent, TranslocoPipe]
 })
 export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewChecked, OnDestroy {
   @ViewChild(PlusMinusTextInputComponent) child: PlusMinusTextInputComponent;

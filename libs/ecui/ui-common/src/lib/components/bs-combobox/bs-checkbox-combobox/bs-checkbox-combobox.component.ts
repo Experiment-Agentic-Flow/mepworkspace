@@ -1,7 +1,8 @@
 import { Component, Input, Output, SimpleChanges, EventEmitter, ChangeDetectorRef, OnInit, OnChanges, AfterContentChecked } from "@angular/core";
-import { FieldUtils } from "@hcworkspace/ecui/utils-common";
 import { BaseDropdown, BsBaseItem } from "../../bs-dropdown/base-dropdown/base-dropdown";
 import { KeyboardEventKey } from '../../common/keyboard';
+import { NgClass, NgIf, NgFor } from "@angular/common";
+import { CustomCheckBoxComponent } from "../../custom-checkbox/custom-checkbox.component";
 
 export class SelectAllCheckbox {
     id: string;
@@ -18,7 +19,7 @@ export class SelectAllCheckbox {
         "./../bs-combobox.component.css",
         "./bs-checkbox-combobox.component.css"
     ],
-  standalone: false
+    imports: [NgClass, NgIf, NgFor, CustomCheckBoxComponent]
 })
 export class BsCheckBoxComboBoxComponent extends BaseDropdown implements OnInit, OnChanges, AfterContentChecked {
     // Optional
