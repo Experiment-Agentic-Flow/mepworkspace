@@ -1,7 +1,7 @@
 import { Action, createReducer, on } from '@ngrx/store';
 import * as SchedulesActions from './schedules.actions';
-import { AISchedule } from '@hcworkspace/shared/estimating/content/assembly-library/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { AISchedule } from '@hcworkspace/shared/estimating/schedules/model';
 
 export const SCHEDULES_FEATURE_KEY = 'schedules';
 

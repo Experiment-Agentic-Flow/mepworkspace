@@ -1,9 +1,8 @@
 import { CommonModule } from '@angular/common';
 import { Component, Inject, Input } from '@angular/core';
-import { AISchedule } from '@hcworkspace/shared/estimating/content/assembly-library/model';
 import { ProviderScope, TRANSLOCO_SCOPE, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { AiSchedulesPreviewGridComponent } from '../ai-schedules-preview-grid/ai-schedules-preview-grid.component';
-import { ScheduleCategory, TranslatedCategory } from '@hcworkspace/shared/estimating/schedules/model';
+import { AISchedule, ScheduleCategory, TranslatedCategory } from '@hcworkspace/shared/estimating/schedules/model';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { FormsModule } from '@angular/forms';
 import { featureScopeFactory } from '../../transloco.scope';
