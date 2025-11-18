@@ -20,13 +20,14 @@ import {
 import { EditingWbsRow } from '../../wbs-model';
 import { takeUntil } from 'rxjs/operators';
 import { Observable, Subject } from 'rxjs';
-import { TranslocoService } from '@jsverse/transloco';
+import { TranslocoService, TranslocoDirective } from '@jsverse/transloco';
 import {
   AutoCompleteComponent,
   NameSearchProvider,
   SuggestionSelection,
   UnitSearchProvider,
-  KeyboardEventKey
+  KeyboardEventKey,
+  MoreMenuComponent
 } from '@hcworkspace/ecui/ui-common';
 import {
   BaseModalData,
@@ -46,13 +47,14 @@ import {
   TranslationLanguageChanged,
 } from '@hcworkspace/ecui/utils-common';
 import { KeyQuantityType } from "@hcworkspace/ecui/shared/keyquantitytypes/data-access";
-
+import { NgStyle, NgIf, NgClass } from '@angular/common';
 
 @Component({
   selector: "wbs-item-row",
   templateUrl: './wbs-item-row.component.html',
   styleUrls: ['./wbs-item-row.component.scss'],
-  standalone: false
+  imports: [TranslocoDirective, NgStyle, NgIf, NgClass, TextInputComponent, AutoCompleteComponent,
+     MoreMenuComponent, BsConfirmModalComponent, BsSimpleModalComponent]
 })
 export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked {
   // Also used as snackbar id
