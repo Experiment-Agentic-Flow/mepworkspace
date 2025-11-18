@@ -39,7 +39,7 @@ import dxDataGrid, {
 } from 'devextreme/ui/data_grid';
 import $ from 'jquery';
 import { BehaviorSubject, Observable, Subject } from 'rxjs';
-import { filter, map, takeUntil, tap } from 'rxjs/operators';
+import { debounceTime, filter, map, takeUntil, tap } from 'rxjs/operators';
 import { MepGridApi } from '../../models/mep-grid-api';
 import { MepGridRowEditingService } from '../../services/mep-grid-row-editing.service';
 import { ColumnPickerItem } from '../column-picker/column-picker-item.model';
@@ -237,6 +237,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
     //set up toolbar before loading the Group state
     this.prepareToolbar();
     this.loadColumnGroupingState();
+    this.setupFilterRowMonitoring();
   }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -261,7 +262,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
    * Determines if the column configuration has changed between two sets of columns.
    * This method performs a deep comparison to detect structural changes in the column definitions
    * that would require re-initialization of grid templates and grouping configurations.
-   * 
+   *
    * @param previousColumns - The previous column configuration
    * @param currentColumns - The current column configuration
    * @returns true if columns have changed, false if they are identical
@@ -274,18 +275,18 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
 
     // Create normalized copies for comparison to avoid mutating the original arrays
     // Sort by column name (case-insensitive) to ensure consistent comparison order
-    const normalizedPreviousColumns = [...previousColumns].sort((a, b) => 
+    const normalizedPreviousColumns = [...previousColumns].sort((a, b) =>
       a.name.toLowerCase().localeCompare(b.name.toLowerCase())
     );
-    
-    const normalizedCurrentColumns = [...currentColumns].sort((a, b) => 
+
+    const normalizedCurrentColumns = [...currentColumns].sort((a, b) =>
       a.name.toLowerCase().localeCompare(b.name.toLowerCase())
     );
 
     // Extract column names for comparison (case-insensitive)
     // This focuses on structural changes rather than property-level changes
-    const previousColumnNames = normalizedPreviousColumns.map(column => column.name.toLowerCase());
-    const currentColumnNames = normalizedCurrentColumns.map(column => column.name.toLowerCase());
+    const previousColumnNames = normalizedPreviousColumns.map((column) => column.name.toLowerCase());
+    const currentColumnNames = normalizedCurrentColumns.map((column) => column.name.toLowerCase());
 
     // Compare the serialized column name arrays to detect any differences
     return JSON.stringify(previousColumnNames) !== JSON.stringify(currentColumnNames);
@@ -308,6 +309,22 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
         }
       }
     }
+  }
+
+  private setupFilterRowMonitoring() {
+    if (!this.gridOptions.showFiltersCount) {
+      return;
+    }
+    // onContentReady fires after all filter changes and ensures grid state is stable
+    // This catches all filter types: filter row, header filters, search panel, etc.
+    this.dxGrid.onContentReady
+      .pipe(
+        takeUntil(this.destroyed$),
+        debounceTime(50) // Debounce multiple rapid events during filter operations
+      )
+      .subscribe(() => {
+        this.updateFiltersCount();
+      });
   }
 
   setCellElementDisabled(cellElement: HTMLElement) {
@@ -461,7 +478,25 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   onClearFilters() {
-    //this.dxGrid.instance.clearFilter();
+    const visibleColumns = this.dxGrid.instance.getVisibleColumns();
+
+    this.dxGrid.instance.beginUpdate();
+
+    visibleColumns.forEach((column) => {
+      // Clear filter row value
+      if (column.filterValue !== null && column.filterValue !== undefined) {
+        this.dxGrid.instance.columnOption(column.dataField || column.name, 'filterValue', null);
+      }
+
+      // Clear header filter values (multi-select filters)
+      if (column.filterValues && column.filterValues.length > 0) {
+        this.dxGrid.instance.columnOption(column.dataField || column.name, 'filterValues', null);
+        console.log('cleared header filter for column:', column.dataField || column.name);
+      }
+    });
+
+    this.dxGrid.instance.endUpdate();
+
     this.dxGrid.instance.clearSelection();
   }
 
@@ -816,33 +851,35 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   private updateFiltersCount() {
-    const filterValue = this.dxGrid.instance.getCombinedFilter();
-    if (!filterValue) {
+    // Get all visible columns and check their filter values
+    const visibleColumns = this.dxGrid.instance.getVisibleColumns();
+
+    if (!visibleColumns?.length) {
       this.filtersCount.set(0);
       return;
     }
-
-    // Count the number of filter conditions
     let count = 0;
-    const countFilters = (filter: any) => {
-      if (Array.isArray(filter)) {
-        if (filter.length === 3 && typeof filter[0] === 'string') {
-          // This is a simple filter condition [field, operator, value]
-          count++;
-        } else {
-          // This is a complex filter with logical operators
-          filter.forEach((item) => {
-            if (item !== 'and' && item !== 'or' && item !== '!') {
-              countFilters(item);
-            }
-          });
-        }
-      }
-    };
 
-    countFilters(filterValue);
-    count--; //remove 1 filter because I know that takeoff audit trail has estimateId filer set in Datasource
+    for (const column of visibleColumns) {
+      if (this.hasActiveFilterValue(column.filterValue)) {
+        count++;
+        continue;
+      }
+      // Only check filterValues if filterValue wasn't found
+      if (this.hasActiveFilterValues(column.filterValues)) {
+        count++;
+      }
+    }
+
     this.filtersCount.set(count);
+  }
+
+  private hasActiveFilterValue(value: any): boolean {
+    return value !== null && value !== undefined && value !== '';
+  }
+
+  private hasActiveFilterValues(values: any[]): boolean {
+    return Array.isArray(values) && values.length > 0;
   }
 
   ngOnDestroy(): void {
