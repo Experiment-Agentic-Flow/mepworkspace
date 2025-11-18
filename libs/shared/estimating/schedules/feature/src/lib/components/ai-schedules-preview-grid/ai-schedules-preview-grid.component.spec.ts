@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { MockComponent, MockService } from 'ng-mocks';
+import { MEPGridComponent, MEPGridOptions, SharedUserInterfaceMepGridModule  } from '@hcworkspace/shared/user-interface/mep-grid';
+import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import { AiSchedulesPreviewGridConfig } from './configuration/ai-schedules-preview-grid-config';
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input, signal } from '@angular/core';
 import { AiSchedulesPreviewGridComponent } from './ai-schedules-preview-grid.component';
@@ -44,9 +44,9 @@ describe('AiSchedulesPreviewGridComponent', () => {
     });
 
     await TestBed.configureTestingModule({
-      declarations: [AiSchedulesPreviewGridComponent, MockComponent(MEPGridComponent)],
       imports: [
-        ,
+        AiSchedulesPreviewGridComponent, 
+        MockModule(SharedUserInterfaceMepGridModule),
         MepSpinnerDirectiveStub,
       ],
       providers: [

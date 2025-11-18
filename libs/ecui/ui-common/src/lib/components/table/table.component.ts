@@ -1,18 +1,25 @@
 import { Component, OnInit, Input, Output, EventEmitter, OnDestroy, OnChanges, SimpleChanges } from '@angular/core';
-import { SortingColumnHeadersLogic } from '../sorting-column-header/sorting-column-header.component';
+import { SortingColumnHeadersLogic, SortingColumnHeaderComponent } from '../sorting-column-header/sorting-column-header.component';
 import { TranslocoService } from '@jsverse/transloco';
-import { CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
+import { CdkDragDrop, moveItemInArray, CdkDropList, CdkDrag } from '@angular/cdk/drag-drop';
 import { ColumnInfo } from '@hcworkspace/ecui/utils-common-model';
 import { ValueToText } from '@hcworkspace/ecui/utils-common-model';
 import { FormatValue } from "@hcworkspace/ecui/utils-common";
 import { DropdownItem } from '../bs-dropdown/base-dropdown/base-dropdown';
-import { MoreKeys } from '../more-menu/more-menu.component';
+import { MoreKeys, MoreMenuComponent } from '../more-menu/more-menu.component';
 import { FieldUtils } from "@hcworkspace/ecui/utils-common";
 import { KeyboardEventKey } from '../common/keyboard';
-import { BreadcrumbItem } from '../breadcrumb/breadcrumb.component';
-import { EmptyStateData } from '../empty-state/empty-state.component';
+import { BreadcrumbItem, BreadcrumbComponent } from '../breadcrumb/breadcrumb.component';
+import { EmptyStateData, EmptyStateComponent } from '../empty-state/empty-state.component';
 import { FindState } from '../find/find-state';
 import { TextInputLogic } from '../textinput/logic/text-input-logic';
+import { NgClass, NgStyle, NgIf, NgFor } from '@angular/common';
+import { SectionHeaderComponent } from '../section-header/section-header.component';
+import { TextInputComponent } from '../textinput/textinput.component';
+import { IconButtonComponent } from '../buttons/icon-button/icon-button.component';
+import { PrimaryButtonComponent } from '../buttons/primary-button/primary-button.component';
+import { BsDropdownComponent } from '../bs-dropdown/bs-dropdown.component';
+import { ClickOnEnterOrSpaceDirective } from '@hcworkspace/ecui/utils-common';
 
 export enum ButtonTypes {
   None = "None",
@@ -36,7 +43,7 @@ export class TableGetRowInfo {
   selector: 'twineworkspace-table',
   templateUrl: './table.component.html',
   styleUrls: ['./table.component.scss'],
-  standalone: false
+  imports: [NgClass, NgStyle, SectionHeaderComponent, NgIf, BreadcrumbComponent, TextInputComponent, NgFor, IconButtonComponent, PrimaryButtonComponent, BsDropdownComponent, SortingColumnHeaderComponent, CdkDropList, CdkDrag, ClickOnEnterOrSpaceDirective, MoreMenuComponent, EmptyStateComponent]
 })
 export class TableComponent implements OnInit {
   public focusOnTextInput = false;

@@ -159,6 +159,26 @@ describe('SearchFacade', () => {
     });
   });
 
+     describe('resultDetails$', () => {
+    it('should return the result details of search results', () => {
+      const mockStore = TestBed.inject(ScopedStore);
+      mockStore.select = jest.fn().mockName('select').mockImplementation((selector) => {
+        if (selector.name === SearchQuery.getResultDetails.name) {
+          return of([{ id: 'id', items:[{ id: 'id', productName: 'name' }] }]);
+        }
+
+        return EMPTY;
+      });
+
+      const subject = TestBed.inject(SearchFacade);
+
+      const emits = [];
+      subject.resultDetails$.subscribe((result) => emits.push(result));
+
+      expect(emits[0]).toEqual([{ id: 'id', items:[{ id: 'id', productName: 'name' }] }]);
+    });
+  });
+
   describe('clearState', () => {
     it('should dispatch an action to clear the search state', () => {
       const mockStore = TestBed.inject(ScopedStore);
@@ -232,6 +252,18 @@ describe('SearchFacade', () => {
       subject.clearSelectedSearchResults();
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(SearchActions.clearSearchResultsKeys());
+    });
+  });
+
+  describe('loadResultDetails', () => {
+    it('should dispatch an action to load the details of a specific search result', () => {
+      const mockStore = TestBed.inject(ScopedStore);
+      mockStore.dispatch = jest.fn().mockName('dispatch');
+      const subject = <SearchFacade>TestBed.inject(SearchFacade);
+
+      subject.loadResultDetails('id');
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(SearchActions.loadResultDetails({ itemId: 'id' }));
     });
   });
 });

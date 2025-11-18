@@ -39,6 +39,7 @@ import { MockService } from 'ng-mocks';
 import { EMPTY, Observable, of } from 'rxjs';
 import * as OrchestrationActions from './orchestration.actions';
 import { OrchestrationEffects } from './orchestration.effects';
+import { EstimateLastOpenedService } from '@hcworkspace/shared/estimating/estimates/feature';
 
 describe('OrchestrationEffects', () => {
   let actions$: Observable<any>;
@@ -69,6 +70,10 @@ describe('OrchestrationEffects', () => {
       navigate: jest.fn(),
     });
 
+    const estimateLastOpenedServiceStub = MockService(EstimateLastOpenedService, {
+      updateEstimateLastOpened: jest.fn(),
+    });
+
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -86,6 +91,7 @@ describe('OrchestrationEffects', () => {
         { provide: LivecountJobsFacade, useValue: livecountJobsFacade },
         { provide: FeatureFlagsApi, useValue: featureFlagApi },
         { provide: Router, useValue: router },
+        { provide: EstimateLastOpenedService, useFactory: () => estimateLastOpenedServiceStub },
         provideMockActions(() => actions$),
       ],
     });
@@ -360,7 +366,10 @@ describe('OrchestrationEffects', () => {
   describe('clearPendingJobAfterJobSaved$', () => {
     it('should dispatch clearPendingJobToSave action on updateSelectedEstimateSuccess', () => {
       actions$ = hot('a', {
-        a: EstimateActions.updateSelectedEstimateSuccess({ estimate: { id: 'some-id' } as Estimate, showSuccessToast: true}),
+        a: EstimateActions.updateSelectedEstimateSuccess({
+          estimate: { id: 'some-id' } as Estimate,
+          showSuccessToast: true,
+        }),
       });
 
       const subject = TestBed.inject(OrchestrationEffects);
@@ -388,9 +397,11 @@ describe('OrchestrationEffects', () => {
   });
 
   describe('openJobOnCreateSuccess$', () => {
-    it(`should dispatch ${LayersActions.initializeEstimateTree} and ${AnnotationsActions.updateCurrentAdderOrElevationValue} actions on ${EstimateActions.createEstimateSuccess}`, () => {
+    it(`should dispatch ${LayersActions.initializeEstimateTree} and ${AnnotationsActions.updateCurrentAdderOrElevationValue} actions on ${EstimateActions.createEstimateSuccess} and update the last opened estimate`, () => {
       featureFlagApi.featureFlagData$ = of(<FeatureToggleData>{ LC_3dQuantityTakeoff: true });
       actions$ = hot('a', { a: EstimateActions.createEstimateSuccess({ estimate: { id: 'some-id' } as Estimate }) });
+      const estimateLastOpenedService = TestBed.inject(EstimateLastOpenedService);
+
       const subject = TestBed.inject(OrchestrationEffects);
       expect(subject.openJobOnCreateSuccess$).toBeObservable(
         cold('(ab)', {
@@ -398,6 +409,10 @@ describe('OrchestrationEffects', () => {
           b: AnnotationsActions.updateCurrentAdderOrElevationValue(null),
         })
       );
+
+      subject.openJobOnCreateSuccess$.subscribe(() => {
+        expect(estimateLastOpenedService.updateEstimateLastOpened).toHaveBeenCalledWith('some-id');
+      });
     });
 
     it(`should navigate to "${ROUTE_PATHS.MODELS}" route when has access to LC_3dQuantityTakeoff FF and on "${
@@ -406,11 +421,13 @@ describe('OrchestrationEffects', () => {
       featureFlagApi.featureFlagData$ = of(<FeatureToggleData>{ LC_3dQuantityTakeoff: true });
 
       actions$ = of({ type: EstimateActions.createEstimateSuccess({ estimate: { id: '' } as Estimate }).type });
+      const estimateLastOpenedService = TestBed.inject(EstimateLastOpenedService);
 
       const subject = TestBed.inject(OrchestrationEffects);
 
       subject.openJobOnCreateSuccess$.subscribe(() => {
         expect(router.navigate).toHaveBeenCalledWith([ROUTE_PATHS.MODELS], { state: { waitForResolver: false } });
+        expect(estimateLastOpenedService.updateEstimateLastOpened).toHaveBeenCalledWith('some-id');
       });
     });
 
@@ -420,11 +437,12 @@ describe('OrchestrationEffects', () => {
       featureFlagApi.featureFlagData$ = of(<FeatureToggleData>{ LC_3dQuantityTakeoff: false });
 
       actions$ = of({ type: EstimateActions.createEstimateSuccess({ estimate: { id: '' } as Estimate }).type });
-
+      const estimateLastOpenedService = TestBed.inject(EstimateLastOpenedService);
       const subject = TestBed.inject(OrchestrationEffects);
 
       subject.openJobOnCreateSuccess$.subscribe(() => {
         expect(router.navigate).toHaveBeenCalledWith([ROUTE_PATHS.DRAWINGS], { state: { waitForResolver: false } });
+        expect(estimateLastOpenedService.updateEstimateLastOpened).toHaveBeenCalledWith('some-id');
       });
     });
   });

@@ -15,7 +15,7 @@ import { LeftCanvasPanelType } from '@hcworkspace/shared/estimating/graphical-ta
 import { MeasurementsApi, MeasurementsFeatures } from '@hcworkspace/shared/estimating/measurements/api';
 import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
 import { TranslocoService } from '@jsverse/transloco';
-import { BehaviorSubject, combineLatest, map, of } from 'rxjs';
+import { combineLatest, map, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { ToolbarButtonData, ToolbarButtonDataGroup } from './toolbar-buttons.component';
 
@@ -145,6 +145,7 @@ export class ToolbarButtonsConfig {
       description: this.translocoService.translate(this.translatePath('length')),
     },
   };
+
   readonly pathway: ToolbarButtonData = {
     onClick: () => {
       this.sharedGraphicalTakeoffFacade.toggleCanvasTool({ name: AnnotationGroupType.pathway });
@@ -167,13 +168,15 @@ export class ToolbarButtonsConfig {
     dataProductId: 'pathwayToolbarButton',
   };
 
-  // Temporary BehaviorSubject to manage avoidanceArea button active state
-  private activeAvoidanceAreaBehaviorSubject = new BehaviorSubject<boolean>(false);
   readonly avoidanceArea: ToolbarButtonData = {
     onClick: () => {
-      this.activeAvoidanceAreaBehaviorSubject.next(!this.activeAvoidanceAreaBehaviorSubject.value);
+      this.sharedGraphicalTakeoffFacade.toggleCanvasTool({ name: AnnotationGroupType.avoidanceArea });
     },
-    isActive$: this.activeAvoidanceAreaBehaviorSubject,
+    isActive$: this.sharedGraphicalTakeoffFacade.canvasTool$.pipe(
+      map((canvasTools) => {
+        return canvasTools?.name === AnnotationGroupType.avoidanceArea;
+      })
+    ),
     isDisabled$: combineLatest([this.canDrawAnnotations$, this.isScaleNotSetOrIso$]).pipe(
       map(
         ([canDraw, isScaleNotSetOrIso]) =>
