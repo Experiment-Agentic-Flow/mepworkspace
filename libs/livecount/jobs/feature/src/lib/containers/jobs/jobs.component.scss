@@ -3,5 +3,8 @@
 #jobsContainer {
   background-color: $col_white;
   padding: 16px 16px 0;
-  height: calc(100% - 35px);
+  height: calc(100% - 1px);
+  &.all-jobs-page{
+    height: calc(100% - 35px);
+  }
 }
