@@ -36,9 +36,8 @@ export class AdminAssistEffects {
   searchDistributorBranches$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AdminAssistActionTypes.SearchDistributorBranches),
-      map((action: SearchDistributorBranchesRequest) => action),
-      switchMap((request) => {
-        return this.adminAssistService.searchDistributorBranches(request).pipe(
+      switchMap((action: SearchDistributorBranches) => {
+        return this.adminAssistService.searchDistributorBranches(action.request).pipe(
           map((companySearchResults) => {
             if(companySearchResults) {
               return new SearchDistributorBranchesSuccess(companySearchResults);

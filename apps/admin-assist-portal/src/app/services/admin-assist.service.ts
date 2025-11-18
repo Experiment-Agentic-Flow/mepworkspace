@@ -24,12 +24,12 @@ export class AdminAssistService {
 
   searchDistributorBranches(request: SearchDistributorBranches) {
     const queryParams = new URLSearchParams({
-      PageNumber: request.pagination.pageNumber.toString(),
-      PageSize: request.pagination.pageSize.toString(),
-      Property: request.sortBy.property,
-      IsDescending: request.sortBy.direction
+      'Pagination.PageNumber': request.pagination?.pageNumber.toString(),
+      'Pagination.PageSize': request.pagination?.pageSize.toString(),
+      'SortBy.Property': request.sortBy?.property,
+      'SortBy.Direction': request.sortBy?.direction
     });
-    const url = `${this.baseUri}/Companies/Search?${queryParams.toString()}`;
+    const url = `${this.baseUri}/Companies/Searches?${queryParams.toString()}`;
 
     return this.httpClient.post<CompanySearchResults<CompanySummary>>(url, request);
   }
