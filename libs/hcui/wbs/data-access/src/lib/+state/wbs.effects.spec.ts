@@ -17,6 +17,7 @@ import { MockService } from 'ng-mocks';
 import { WbsService } from '../services/wbs.service';
 import * as WbsActions from './wbs.actions';
 import { WbsEffects } from './wbs.effects';
+import { HcuiWbsCommands, HcuiWbsEvents } from '@hcworkspace/hcui/wbs/api';
 import { WbsFacade } from './wbs.facade';
 import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
@@ -300,7 +301,7 @@ describe('WbsEffects', () => {
 
   describe('loadReferenceData$', () => {
     it('should return wbsReferenceDataSuccess action when feature flag is OFF', fakeAsync(() => {
-      actions$ = of(WbsActions.loadWbsReferenceData());
+      actions$ = of(HcuiWbsCommands.loadWbsReferenceData());
       const wbsService = TestBed.inject(WbsService);
 
       jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation(() => {
@@ -334,7 +335,7 @@ describe('WbsEffects', () => {
     }));
 
     it('should return wbsReferenceDataSuccess action with mock reference trees when feature flag is ON', fakeAsync(() => {
-      actions$ = of(WbsActions.loadWbsReferenceData());
+      actions$ = of(HcuiWbsCommands.loadWbsReferenceData());
       const wbsService = TestBed.inject(WbsService);
 
       jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
@@ -373,7 +374,7 @@ describe('WbsEffects', () => {
     }));
 
     it('should return wbsSetupError action when there is an error from WbsService', fakeAsync(() => {
-      actions$ = of(WbsActions.loadWbsReferenceData());
+      actions$ = of(HcuiWbsCommands.loadWbsReferenceData());
       const wbsService = TestBed.inject(WbsService);
       const translocoService = TestBed.inject(TranslocoService);
 
@@ -393,7 +394,7 @@ describe('WbsEffects', () => {
     }));
 
     it('should NOT add mock reference trees when feature flag is ON but WorkBreakdown5 and WorkBreakdown6 already exist', fakeAsync(() => {
-      actions$ = of(WbsActions.loadWbsReferenceData());
+      actions$ = of(HcuiWbsCommands.loadWbsReferenceData());
       const wbsService = TestBed.inject(WbsService);
 
       jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
@@ -901,7 +902,7 @@ describe('WbsEffects', () => {
       const effects = TestBed.inject(WbsEffects);
 
       expect(effects.setOrCreateCustomerTrees$).toBeObservable(
-        hot('a', { a: WbsActions.setCustomerTrees({ customerTrees: treeListResponse }) })
+        hot('a', { a: HcuiWbsEvents.setCustomerTrees({ customerTrees: treeListResponse }) })
       );
       expect(wbsServiceStub.getCategory).toHaveBeenCalledTimes(1);
     });
@@ -1009,7 +1010,7 @@ describe('WbsEffects', () => {
       const effects = TestBed.inject(WbsEffects);
 
       expect(effects.setOrCreateCustomerTrees$).toBeObservable(
-        hot('a', { a: WbsActions.setCustomerTrees({ customerTrees: treeListResponse }) })
+        hot('a', { a: HcuiWbsEvents.setCustomerTrees({ customerTrees: treeListResponse }) })
       );
       expect(wbsServiceStub.getCategory).toHaveBeenCalledTimes(2);
     });
@@ -1044,7 +1045,7 @@ describe('WbsEffects', () => {
       const effects = TestBed.inject(WbsEffects);
 
       expect(effects.setOrCreateCustomerTrees$).toBeObservable(
-        hot('a', { a: WbsActions.setCustomerTrees({ customerTrees: treeListResponse }) })
+        hot('a', { a: HcuiWbsEvents.setCustomerTrees({ customerTrees: treeListResponse }) })
       );
       expect(wbsServiceStub.getCategory).toHaveBeenCalledTimes(2);
     });
@@ -1082,7 +1083,7 @@ describe('WbsEffects', () => {
 
       expect(effects.createAdditionalTreesForForest$).toBeObservable(
         hot('a', {
-          a: WbsActions.createAdditionalTreesForForestSuccess({
+          a: HcuiWbsEvents.createAdditionalTreesForForestSuccess({
             customerTrees: treesResponse,
           }),
         })
@@ -1174,42 +1175,6 @@ describe('WbsEffects', () => {
           }),
         })
       );
-    });
-
-    const treeCases = [
-      {
-        additionalTrees: [],
-      },
-      {
-        additionalTrees: null,
-      },
-    ];
-    treeCases.forEach((testData) => {
-      it('should return additionalTreesForForestChecked action when there are no additional trees to create on checkAdditionalTreesForForest payload', () => {
-        jest.spyOn(applicationSettingsApi, 'applicationSettings$', 'get').mockReturnValue(
-          of(<any>{
-            tenant: 'test_customerId',
-          })
-        );
-
-        const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-        const forestId = 'forestId';
-        jest.spyOn(wbsFacade, 'customerForestId$', 'get').mockReturnValue(of(forestId));
-        jest.spyOn(wbsFacade, 'additionalTreesToCreate$', 'get').mockReturnValue(of(testData.additionalTrees));
-        actions$ = hot('a', {
-          a: WbsActions.checkAdditionalTreesForForest({
-            forestId: 'forestId',
-            existingTrees: [],
-            additionalTreeIdNameList: [{ treeId: 'testTree1', treeName: 'Tree 1' }],
-          }),
-        });
-
-        const effects = TestBed.inject(WbsEffects);
-
-        expect(effects.checkAdditionalTreesForForest$).toBeObservable(
-          hot('a', { a: WbsActions.additionalTreesForForestChecked() })
-        );
-      });
     });
   });
 

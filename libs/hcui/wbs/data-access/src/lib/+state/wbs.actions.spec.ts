@@ -1,3 +1,4 @@
+import { HcuiWbsCommands, HcuiWbsEvents } from '@hcworkspace/hcui/wbs/api';
 import { WbsReferenceData } from '../models/wbsReferenceData';
 import { WbsTreeResponse } from '../models/wbsTreeResponse';
 import * as fromWbs from './wbs.actions';
@@ -28,7 +29,7 @@ describe('Wbs Actions', () => {
   });
 
   it('should return loadWbsReferenceData action', () => {
-    expect(fromWbs.loadWbsReferenceData().type).toBe('[Wbs] Load Reference Data');
+    expect(HcuiWbsCommands.loadWbsReferenceData().type).toBe('[Wbs] Load Reference Data');
   });
 
   it('should return loadReferenceDataSuccess action', () => {
@@ -84,12 +85,6 @@ describe('Wbs Actions', () => {
     ).toBe('[Wbs] Create Additional Trees For Forest');
   });
 
-  it('should return createAdditionalTreesForForestSuccess action', () => {
-    expect(fromWbs.createAdditionalTreesForForestSuccess({ customerTrees: [<any>{}] }).type).toBe(
-      '[Wbs] Create Additional Trees For Forest Success'
-    );
-  });
-
   it('should return createTree action', () => {
     expect(fromWbs.createTree({ forestId: '', treeId: '' }).type).toBe('[Wbs] Create Tree');
   });
@@ -101,7 +96,7 @@ describe('Wbs Actions', () => {
   });
 
   it('should return setCustomerTrees action', () => {
-    expect(fromWbs.setCustomerTrees({ customerTrees: [<any>{}] }).type).toBe('[Wbs] Set Customer Trees');
+    expect(HcuiWbsEvents.setCustomerTrees({ customerTrees: [<any>{}] }).type).toBe('[Wbs] Set Customer Trees');
   });
 
   it('should return checkAdditionalTreesForForest action', () => {
@@ -112,10 +107,6 @@ describe('Wbs Actions', () => {
         existingTrees: [],
       }).type
     ).toBe('[Wbs] Check Additional Trees For Forest');
-  });
-
-  it('should return additionalTreesForForestChecked action', () => {
-    expect(fromWbs.additionalTreesForForestChecked().type).toBe('[Wbs] Additional Trees For Forest Checked');
   });
 
   it('should return checkAndCreateCustomerWbsForest action', () => {
