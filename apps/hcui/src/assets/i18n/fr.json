@@ -42,6 +42,8 @@
   "workBreakdown2": "System",
   "workBreakdown3": "Phase",
   "workBreakdown4": "Area",
+  "workBreakdown5": "Subdivision 1",
+  "workBreakdown6": "Subdivision 2",
   "menu": {
     "drawings": "Dessins",
     "systems": "Systèmes",
