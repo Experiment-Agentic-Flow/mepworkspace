@@ -64,17 +64,17 @@ describe('KeyQuantityTypeTableComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [
         KeyQuantityTypeTableComponent,
+        MockComponent(MoreMenuComponent),
+      ],
+      imports: [
         PrimaryButtonComponent,
         BreadcrumbComponent,
         TableComponent,
-        ComboTitleComponent,
         SpinnerComponent,
         BsSimpleModalComponent,
         TextInputComponent,
         TextInputErrorComponent,
-        MockComponent(MoreMenuComponent),
-      ],
-      imports: [
+        ComboTitleComponent,
         UtilsCommonModule,
         RouterTestingModule,
         FormsModule,

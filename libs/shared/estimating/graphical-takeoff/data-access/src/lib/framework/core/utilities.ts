@@ -205,7 +205,8 @@ export default class Utilities implements OnDestroy {
         object.lockMovementY = Boolean(object.locked);
         break;
       }
-      case AnnotationType.polygon: {
+      case AnnotationType.polygon:
+      case AnnotationType.avoidanceArea: {
         object.hasControls = object.hasBorders = false;
         object.objectCaching = false;
         object.hasRotatingPoint = false;
