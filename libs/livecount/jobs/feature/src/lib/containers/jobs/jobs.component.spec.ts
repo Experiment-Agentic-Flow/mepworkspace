@@ -354,23 +354,23 @@ describe('JobsComponent', () => {
     });
   });
 
-  describe('showTitle', () => {
-    it('should NOT have title if the showAllJobs is true (breadcrumb is shown instead)', () => {
+  describe('breadcrumb visibility', () => {
+    it('should have all-jobs-page classes when showAllJobs is true', () => {
       createComponent();
       component.showAllJobs = true;
       fixture.detectChanges();
 
-      const title = fixture.debugElement.query(By.css('#jobsTitle'));
-      expect(title).toBeFalsy();
+      const container = fixture.debugElement.query(By.css('#jobsContainer'));
+      expect(container.nativeElement.classList.contains('all-jobs-page')).toBe(true);
     });
 
-    it('should NOT have title if the showAllJobs is false', () => {
+    it('should not have all-jobs-page class when showAllJobs is false', () => {
       createComponent();
       component.showAllJobs = false;
       fixture.detectChanges();
 
-      const title = fixture.debugElement.query(By.css('#jobsTitle'));
-      expect(title).toBeFalsy();
+      const container = fixture.debugElement.query(By.css('#jobsContainer'));
+      expect(container.nativeElement.classList.contains('all-jobs-page')).toBe(false);
     });
   });
 
