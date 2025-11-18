@@ -15,8 +15,10 @@ describe('CreationWizardComponent', () => {
 
   beforeEach(async() => {
     await TestBed.configureTestingModule({
-      declarations: [CreationWizardComponent],
-      imports: [FormsModule, 
+      declarations: [],
+      imports: [
+        CreationWizardComponent,
+        FormsModule, 
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {

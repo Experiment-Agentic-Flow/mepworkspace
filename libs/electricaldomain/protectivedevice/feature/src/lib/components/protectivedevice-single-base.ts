@@ -95,7 +95,9 @@ export abstract class ProtectivedeviceSingleBaseComponent implements OnInit, OnD
     }
 
     onRemoveDevice(deviceType: CircuitProtectionDeviceType): void {
-        this.protectivedeviceFacade.removeDevice(deviceType);
+        if (this._projectId && this._ownerId && this._locationId) {
+            this.protectivedeviceFacade.removeDevice(this._projectId, this._ownerId, this._locationId, deviceType);
+        }
     }
 
     saveCableProtection(): void {

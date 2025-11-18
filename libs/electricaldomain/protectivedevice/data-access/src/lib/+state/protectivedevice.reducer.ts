@@ -1,7 +1,6 @@
 import { Action, createReducer, on } from '@ngrx/store';
-import { CircuitProtectionDeviceType, DeviceCombinationEntity, DeviceCombinationEntityByLocationId } from '../../../../../common/data-access/src/lib/common.models';
+import { DeviceCombinationEntity, DeviceCombinationEntityByLocationId } from '../../../../../common/data-access/src/lib/common.models';
 import * as ProtectivedeviceActions from './protectivedevice.actions';
-import { updateCurrentStateProtectiveDevice } from './protectivedevice.helper';
 import { DeviceData, GetFilteredResponse } from './protectivedevice.models';
 
 export const PROTECTIVEDEVICE_FEATURE_KEY = 'protectivedevice';
@@ -42,8 +41,7 @@ const reducer = createReducer(
     getFilteredResponse: getFilteredResponse
   })),
   on(ProtectivedeviceActions.getFilteredFailure, (state, { error }) => ({ ...state, error, loaded: true })),
-
-  on(ProtectivedeviceActions.getCombinationOptions, () => initialProtectivedeviceState),
+  on(ProtectivedeviceActions.getCombinationOptions, (state) => ({ ...state, loaded: false, error: null, deviceCombinationEntity: undefined })),
   on(ProtectivedeviceActions.getCombinationOptionsSuccess, (state, { deviceCombinationEntity }) => ({
     ...state,
     loaded: true,
@@ -78,22 +76,6 @@ const reducer = createReducer(
     error: error, 
     isApplying: false,
   })),
-
-  on(ProtectivedeviceActions.removeDevice, (state, { deviceType }) => {
-    switch (deviceType) {
-      case CircuitProtectionDeviceType.Ocpd:
-        return updateCurrentStateProtectiveDevice(state, 'ocpd', null);
-      case CircuitProtectionDeviceType.AddOnRcd:
-        return updateCurrentStateProtectiveDevice(state, 'rcd', null);
-      case CircuitProtectionDeviceType.AddOnAfdd:
-        return updateCurrentStateProtectiveDevice(state, 'afdd', null);
-      default:
-        return {
-          ...state,
-          loaded: true
-        };
-    }
-  }),
 
   on(ProtectivedeviceActions.getCurrentlySelectedDevice, (state) => ({ ...state, loaded: false, error: null })),
   on(ProtectivedeviceActions.getCurrentlySelectedDeviceSuccess, (state, { getDeviceResponse }) => ({
