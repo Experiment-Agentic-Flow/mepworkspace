@@ -103,4 +103,12 @@ describe('search selectors', () => {
       });
     });
   });
+
+  describe('getResultDetails', () => {
+    it('should return the result details for a given assembly ID', () => {
+      contentSearchState.search.resultDetails = [{ id: 'id', items:[{ id: 'id', productName: 'name' }] }];
+      const result = SearchQuery.getResultDetails(contentSearchState);
+      expect(result).toEqual([{ id: 'id', items:[{ id: 'id', productName: 'name' }] }]);
+    });
+  });
 });
