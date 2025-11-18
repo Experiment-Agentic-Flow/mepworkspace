@@ -1,11 +1,13 @@
-import { effect, Injectable, Signal, signal } from '@angular/core';
+import { effect, Injectable, Signal } from '@angular/core';
 import { SharedGraphicalTakeoffFacade } from '../+state/shared-graphical-takeoff.facade';
 import { FabricSelectionRectangle, SelectionRectangle, SelectionRectangleStatus } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import ActiveCanvas from '../framework/+state/active-canvas';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import Calculate from '../framework/core/calculate';
 import { ImageService } from '@hcworkspace/shared/utilities/image';
 import { PNG_CONVERSION_DPI } from '@hcworkspace/shared/estimating/drawings/model';
+import { Actions, ofType } from '@ngrx/effects';
+import { drawingSelected } from '@hcworkspace/shared/estimating/schedules/data-access';
 
 @Injectable({
   providedIn: 'root',
@@ -20,43 +22,59 @@ export class SelectionRectangleService {
   readonly cancelAllSelectionRectangles$ = this.sharedGraphicalTakeoffFacade.cancelAllSelectionRectangles$;
   private currentDrawingId: string = null;
   
+  private readonly selectedDrawing = toSignal(
+    this.actions$.pipe(ofType(drawingSelected)),
+    { initialValue: null }
+  );
+  
   constructor(
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade, 
     private calculate: Calculate,
     private imageService: ImageService,
+    private actions$: Actions,
   ){
     ActiveCanvas.position$.pipe(takeUntilDestroyed()).subscribe(() => {
       this.repositionSelectionRectangleButtons();
     });
     
-    //This is the code required to keep selection rectangles in sync with drawing changes
-    //Sorry did more code than I realised for the task I was on
-    //Just comment out when required
-    // effect(() => {
-   
-    //   const loadedDrawing = this.sharedGraphicalTakeoffFacade.loadedDrawingId();
-
-    //   //when drawing changes, clear all selection rectangles from the canvas that are not for the current drawing and add the ones that are
-    //   if (loadedDrawing !== this.currentDrawingId) {
-    //     this.currentDrawingId = loadedDrawing;
-    //     this.selectionRectangleAnnotations.forEach(rectangle => {
-    //       if (rectangle){
-    //         if (rectangle.drawingId !== this.sharedGraphicalTakeoffFacade.loadedDrawingId()) {
-    //           if (this.canvas) {
-    //             this.canvas.remove(rectangle);
-    //             this.canvas.requestRenderAll();
-    //           }
-    //         } else{
-    //           if (this.canvas) {
-    //             this.canvas.add(rectangle);
-    //             this.canvas.requestRenderAll();
-    //           }
-    //         }
-    //       }
-    //     });
-    //     this.repositionSelectionRectangleButtons();
-    //   }
-    // });
+    // Listen to drawing selection changes using effect
+    effect(() => {
+      const action = this.selectedDrawing();
+      if (!action) return;
+      
+      const newDrawingId = action.drawing.id;
+      
+      // When drawing changes, batch remove/add rectangles
+      if (newDrawingId !== this.currentDrawingId) {
+        this.currentDrawingId = newDrawingId;
+        if (this.canvas) {
+          // Rectangles for the new drawing before removing
+          const rectanglesToAdd = this.selectionRectangleAnnotations.filter(
+            rectangle => rectangle && rectangle.drawingId === newDrawingId
+          );
+          
+          // Remove all rectangles without rendering
+          this.selectionRectangleAnnotations.forEach(rectangle => {
+            if (rectangle) {
+              this.canvas.remove(rectangle);
+            }
+          });
+          
+          // Add only rectangles for the current drawing
+          rectanglesToAdd.forEach(rectangle => {
+            this.canvas.add(rectangle);
+          });
+          
+          // Render and reposition AFTER viewport is centered
+          this.canvas.requestRenderAll();
+          
+          // Only reposition buttons for rectangles that are now visible
+          if (rectanglesToAdd.length > 0) {
+            this.repositionSelectionRectangleButtons();
+          }
+        }
+      }
+    });
   }
 
   getSelectionRectanglesForDrawing(drawingId: string): SelectionRectangle[] {
@@ -131,8 +149,8 @@ export class SelectionRectangleService {
     
   }
 
-  updateSelectionRectangleStatus(status: SelectionRectangleStatus, rectangleId: string, text?: string): void {
-    this.sharedGraphicalTakeoffFacade.updateSelectionRectangleStatus(status, rectangleId, text);
+  updateSelectionRectangleStatus(status: SelectionRectangleStatus, rectangleId: string, text?: string, scheduleId?: string): void {
+    this.sharedGraphicalTakeoffFacade.updateSelectionRectangleStatus(status, rectangleId, text, scheduleId);
   }
 
   updateSelectionRectangleStyle(

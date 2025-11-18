@@ -57,12 +57,12 @@ export class AiScheduleReaderComponent {
     userName: this.authenticateApi.userName(),
   };
 
-  aiScheduleTitle: string = '';
   processSchedulesButtonDisabled: boolean = true;
   getAiSchedulesSuccess: boolean = false;
   noResultsFound: boolean = false;
   scheduleLoaded: boolean = false;
   currentSchedule: AISchedule = null;
+  aiSchedules: AISchedule[] = null;
 
   constructor(
     private schedulesFacade: SchedulesFacade,
@@ -77,20 +77,20 @@ export class AiScheduleReaderComponent {
     effect(() => {
       const selectedDrawing = this.schedulesFacade.aiSelectedDrawing();
       const aiSchedules = this.schedulesFacade.aiSchedules();
+      const currentSchedule = this.schedulesFacade.currentSchedule();
 
       this.scheduleLoaded = false;
-      this.aiScheduleTitle = '';
       this.processSchedulesButtonDisabled = true;
       this.getAiSchedulesSuccess = false;
+      this.aiSchedules = null;
       this.currentSchedule = null;
 
       if (selectedDrawing && aiSchedules && aiSchedules.length > 0) {
-        //At the moment we are only expecting one schedule back from the AI so this will always be the first item in the array
-        const schedule = aiSchedules.find((s) => s.drawingId == selectedDrawing.id);
-        if (schedule && schedule.designations && schedule.designations.length > 0) {
-          this.currentSchedule = { ...schedule };
+        const aiSchedulesFiltered = aiSchedules.filter((s) => s.drawingId == selectedDrawing.id);
+        if (aiSchedulesFiltered.length > 0 && aiSchedulesFiltered[0].designations && aiSchedulesFiltered[0].designations.length > 0) {
+          this.aiSchedules = aiSchedulesFiltered;
+          this.currentSchedule = currentSchedule;
           this.scheduleLoaded = true;
-          this.aiScheduleTitle = this.currentSchedule.name;
           this.processSchedulesButtonDisabled = false;
           this.noResultsFound = false;
           this.getAiSchedulesSuccess = true;

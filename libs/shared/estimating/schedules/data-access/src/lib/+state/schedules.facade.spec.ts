@@ -130,6 +130,16 @@ describe('SchedulesFacade', () => {
     expect(subject.aiSchedulesInProgress()).toEqual(expectedValue);
   });
 
+  it('currentSchedule should return the current schedule in progress', () => {
+    const expectedValue = <any>['test_1234'];
+    const storeMock = TestBed.inject(Store) as MockStore;
+    storeMock.overrideSelector(schedulesQuery.getCurrentSchedule, expectedValue);
+
+    const subject = TestBed.inject(SchedulesFacade);
+
+    expect(subject.currentSchedule()).toEqual(expectedValue);
+  });
+
   it('showAISchedulesPreviewPanel should true if the panel should be shown', () => {
     const storeMock = TestBed.inject(Store) as MockStore;
     storeMock.overrideSelector(schedulesQuery.getShowAISchedulesPreviewPanel, true);
