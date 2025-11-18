@@ -8,7 +8,7 @@
           </div>
         </div>
         <ng-container *ngIf="category === 'unknown' || headerMode == 1 || searchText?.length >= searchTextMinLength || categorisedData[category].header.isExpanded">
-          <div class="row" *ngFor="let field of categorisedData[category]?.result"><!-- | search: searchText:searchTextMinLength:'displayName'-->
+          <div class="row" *ngFor="let field of categorisedData[category]?.result">
             <div class="col">
               <ng-container *ngTemplateOutlet="fieldTemplate;context:{data: field, category: category}">
               </ng-container>

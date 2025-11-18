@@ -43,10 +43,8 @@ describe('WbsCreateComponent', () => {
         StoreModule.forRoot({}),
         RouterTestingModule.withRoutes([
           { path: 'wbs/123', component: WbsComponent }
-        ])
-      ],
-      declarations: [
-        WbsCreateComponent,
+        ]),
+        WbsCreateComponent
       ],
       providers: [
         { provide: Store },
