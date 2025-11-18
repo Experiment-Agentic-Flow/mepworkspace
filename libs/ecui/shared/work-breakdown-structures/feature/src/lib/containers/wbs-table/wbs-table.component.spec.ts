@@ -83,7 +83,6 @@ describe('WbsHierarchyTableComponent', () => {
         PrimaryButtonComponent,
         BreadcrumbComponent,
         TableComponent,
-        ComboTitleComponent,
         SpinnerComponent,
         BsSimpleModalComponent,
         TextInputComponent,
@@ -91,6 +90,7 @@ describe('WbsHierarchyTableComponent', () => {
         MockComponent(MoreMenuComponent),
       ],
       imports: [
+        ComboTitleComponent,
         UtilsCommonModule,
         RouterTestingModule,
         FormsModule,

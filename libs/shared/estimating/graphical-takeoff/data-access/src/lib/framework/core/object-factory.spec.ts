@@ -29,7 +29,7 @@ describe('objectFactory', () => {
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let utilities: Utilities;
 
-  beforeEach(function () {
+  beforeEach(() => {
     annotationLayersApi = MockService(AnnotationLayersApi, {
       get activeLayerId() {
         return signal('test-layer-id');
@@ -132,7 +132,7 @@ describe('objectFactory', () => {
       fabric.RectangleWorkspace = function (properties) {
         return Object.assign(this, properties);
       } as any;
-      jest.spyOn(objectFactory, 'getWorkspaceIndexedLabel').mockReturnValue('Indexed Label 1');
+      jest.spyOn(objectFactory, 'getIndexedValue').mockReturnValue('Indexed Label 1');
 
       const result = objectFactory.buildRectangleWorkspace(
         { label: 'label that should be overriden by the indexed one' },
@@ -154,7 +154,7 @@ describe('objectFactory', () => {
         });
       } as any;
 
-      jest.spyOn(objectFactory, 'getWorkspaceIndexedLabel').mockReturnValue('Indexed Label 1');
+      jest.spyOn(objectFactory, 'getIndexedValue').mockReturnValue('Indexed Label 1');
 
       const result = objectFactory.buildPolygonWorkspace({}, [{ x: 1, y: 2 }]);
       expect(result).toEqual(
@@ -240,10 +240,10 @@ describe('objectFactory', () => {
     });
   });
 
-  describe('getWorkspaceIndexedLabel()', () => {
+  describe('getIndexedValue()', () => {
     describe('if ActiveTool.properties.label is NOT defined', () => {
       it('it should use given label', () => {
-        const groupType = 'testGroupType';
+        const groupType = AnnotationGroupType.manualCountTakeoff;
         ActiveCanvas.canvas = {
           getObjects: () => [
             { groupType, label: 'Test Label 1' },
@@ -254,13 +254,13 @@ describe('objectFactory', () => {
           ],
         } as any;
 
-        const result = objectFactory.getWorkspaceIndexedLabel('Test Label', groupType);
+        const result = objectFactory.getIndexedValue('Test Label', 'label', groupType);
 
         expect(result).toBe('Test Label 3');
       });
 
       it('should avoid existing label in an unordered array', () => {
-        const groupType = 'testGroupType';
+        const groupType = AnnotationGroupType.manualCountTakeoff;
         ActiveCanvas.canvas = {
           getObjects: () => [
             { groupType, label: 'Test Label 1' },
@@ -269,13 +269,13 @@ describe('objectFactory', () => {
           ],
         } as any;
 
-        const result = objectFactory.getWorkspaceIndexedLabel('Test Label', groupType);
+        const result = objectFactory.getIndexedValue('Test Label', 'label', groupType);
 
         expect(result).toBe('Test Label 4');
       });
 
       it('should avoid existing label in an array of non-unique labels', () => {
-        const groupType = 'testGroupType';
+        const groupType = AnnotationGroupType.manualCountTakeoff;
         ActiveCanvas.canvas = {
           getObjects: () => [
             { groupType, label: 'Test Label 1' },
@@ -284,13 +284,13 @@ describe('objectFactory', () => {
           ],
         } as any;
 
-        const result = objectFactory.getWorkspaceIndexedLabel('Test Label', groupType);
+        const result = objectFactory.getIndexedValue('Test Label', 'label', groupType);
 
         expect(result).toBe('Test Label 3');
       });
 
       it('should avoid existing workspace by id', () => {
-        const groupType = 'testGroupType';
+        const groupType = AnnotationGroupType.manualCountTakeoff;
         ActiveCanvas.canvas = {
           getObjects: () => [
             { id: 'id_1', groupType, label: 'Test Label 1' },
@@ -298,7 +298,7 @@ describe('objectFactory', () => {
           ],
         } as any;
 
-        const result = objectFactory.getWorkspaceIndexedLabel('Test Label', groupType, 'id_1');
+        const result = objectFactory.getIndexedValue('Test Label', 'label', groupType, 'id_1');
 
         expect(result).toBe('Test Label 1');
       });
@@ -377,6 +377,50 @@ describe('objectFactory', () => {
       const result = objectFactory.buildCircle({}, 11, 12) as FabricLengthTakeoffCircleAnnotation;
 
       expect(result.elevation).toBe(0);
+    });
+  });
+
+  describe('buildAvoidanceArea()', () => {
+    beforeEach(() => {
+      fabric.AvoidanceArea = function (points: { x: number; y: number }[], properties) {
+        return Object.assign({}, properties, {
+          type: AnnotationType.avoidanceArea,
+          groupType: AnnotationGroupType.avoidanceArea,
+          points,
+        });
+      } as any;
+    });
+
+    it('should set custom customDescription for avoidance area', () => {
+      const options = {};
+      const points = [
+        { x: 1, y: 2 },
+        { x: 3, y: 4 },
+        { x: 5, y: 6 },
+      ];
+
+      jest.spyOn(objectFactory, 'getIndexedValue').mockReturnValue('Avoidance Area 1');
+
+      const result = objectFactory.buildAvoidanceArea(options, points);
+
+      expect(result.groupType).toEqual(AnnotationGroupType.avoidanceArea);
+      expect(result.type).toEqual(AnnotationType.avoidanceArea);
+      expect(result.customDescription).toEqual('Avoidance Area 1');
+    });
+
+    it('should set points for avoidance area', () => {
+      const options = {};
+      const points = [
+        { x: 1, y: 2 },
+        { x: 3, y: 4 },
+        { x: 5, y: 6 },
+      ];
+
+      const result = objectFactory.buildAvoidanceArea(options, points);
+
+      expect(result.groupType).toEqual(AnnotationGroupType.avoidanceArea);
+      expect(result.type).toEqual(AnnotationType.avoidanceArea);
+      expect(result.points).toEqual(points);
     });
   });
 });

@@ -2,7 +2,7 @@
 
 // import { Component, Input, Output, EventEmitter, ViewChildren, QueryList, AfterViewInit } from '@angular/core';
 // import { FieldUtils, FocusHelper } from '@hcworkspace/ecui/utils-common';
-// import { BsComboBoxComponent } from 'libs/ecui/ui-common/src/lib/components/bs-combobox/bs-combobox.component';
+// import { BsComboBoxComponent } from '@hcworkspace/ecui/ui-common';
 
 // //callback interfaces
 // export interface IsChoosable {
@@ -42,8 +42,8 @@
 //   templateUrl: './choose-box.component.html',
 //   styleUrls: ['./choose-box.component.scss']
 //,
-  standalone: false
-})
+//  standalone: false
+//})
 // export class ChooseBoxComponent implements AfterViewInit {
 //   constructor() {
 //     this.focusHelper = new FocusHelper();
