@@ -104,7 +104,7 @@ describe('TrimbleLibraryAssembliesContentProvider', () => {
 
     spyOn(assembliesContentProvider, 'getContentDetails').and.returnValue(of(contentItem));
 
-    spyOn(trimbleContentExplorerApi, 'updateContentItemsWithCustomProperties').and.returnValue(Promise.resolve([]));
+    spyOn(trimbleContentExplorerApi, 'updateContentItemsWithCustomProperties').and.returnValue(Promise.resolve(children));
 
     subject.getContentDetails('id-1').subscribe(() => {
       expect(trimbleContentExplorerApi.updateContentItemsWithCustomProperties).toHaveBeenCalledOnceWith(
