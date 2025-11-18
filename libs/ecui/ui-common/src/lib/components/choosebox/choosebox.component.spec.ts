@@ -16,6 +16,7 @@ describe('ChooseBoxComponent', () => {
   beforeEach(async() => {
     await TestBed.configureTestingModule({
       imports: [
+        ChooseBoxComponent, BsComboBoxComponent,
         RouterTestingModule,
         FormsModule,
         HttpClientModule,
@@ -30,7 +31,6 @@ describe('ChooseBoxComponent', () => {
         StoreModule.forRoot({}),
         TranslocoLocaleModule
       ],
-      declarations: [ChooseBoxComponent, BsComboBoxComponent],
       providers: [
         { provide: Store }
       ]

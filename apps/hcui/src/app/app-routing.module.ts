@@ -1,5 +1,6 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
+import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
 import { estimateCloseoutRoutes } from '@hcworkspace/hcui/closeout/feature';
 import {
   AllEstimatesComponent,
@@ -23,13 +24,13 @@ import {
   LogoutComponent,
   canActivateWithValidAuthentication,
 } from '@hcworkspace/shared-platform-mep-authenticate-feature';
-import { contactsFeatureRoutes } from '@hcworkspace/shared-platform-mep-contacts-feature';
+import { ContactsBreadcrumbResolver, contactsFeatureRoutes } from '@hcworkspace/shared-platform-mep-contacts-feature';
 import {
   canActivateWithFeature,
   canActivateWithValidSelectedCustomerRegionAndAcceptedTerms,
 } from '@hcworkspace/shared/application/guard/feature';
 import { TopBarElements } from '@hcworkspace/shared/application/navigation/model';
-import { distributorsFeatureRoutes } from '@hcworkspace/shared/content/distributor/management/feature';
+import { distributorsFeatureRoutes, MyDistributorsBreadcrumbResolver } from '@hcworkspace/shared/content/distributor/management/feature';
 import { attachmentsFeatureRoutes } from '@hcworkspace/shared/estimating/attachments/feature';
 import { ROUTE_PATHS } from '@hcworkspace/shared/estimating/content/assembly-library/data-access';
 import {
@@ -37,6 +38,14 @@ import {
   AssemblyBuilderComponent,
   canActivateAssemblyBuilder,
 } from '@hcworkspace/shared/estimating/content/assembly-library/feature';
+import {
+  FavoriteListsBreadcrumbResolver,
+  FavoriteListsContainerComponent,
+} from '@hcworkspace/shared/estimating/content/favorites/feature';
+import {
+  ItemLibraryBreadcrumbResolver,
+  TrimbleContentExplorerResolver,
+} from '@hcworkspace/shared/estimating/content/item-library/feature';
 import {
   TakeoffOptionsComponent,
   drawingRoutes,
@@ -46,8 +55,6 @@ import {
   AllEstimatesResolverService,
   EstimateLandingPageComponent,
 } from '@hcworkspace/shared/estimating/estimates/feature';
-import { FavoriteListsContainerComponent } from '@hcworkspace/shared/estimating/content/favorites/feature';
-import { TrimbleContentExplorerResolver } from '@hcworkspace/shared/estimating/content/item-library/feature';
 import { canActivateWithFeatureFlag } from '@hcworkspace/shared/legacy/utils-common';
 import {
   CustomerResolverService,
@@ -65,7 +72,6 @@ import { ROUTE_PATHS as APP_ROUTE_PATHS } from './app.constants';
 import { McaaUserSettingComponent } from './mcaa-user-setting/mcaa-user-setting.component';
 import { menuType } from './menu/menu-type';
 import { BreadcrumbRoutingResolver } from './services/breadcrumb-resolvers/breadcrumb-routing.resolver';
-import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
 import { WbsNodesLazyResolver } from './services/wbs-nodes-lazy-resolver';
 
 const appRoutes: Routes = [
@@ -309,11 +315,16 @@ const appRoutes: Routes = [
     pathMatch: 'full',
     canActivate: [canActivateWithValidAuthentication, canActivateWithValidSelectedCustomerRegionAndAcceptedTerms],
     data: {
-      breadcrumb: { skip: true },
+      breadcrumb: {
+        label: (breadcrumb, activatedRouteSnapshot) => activatedRouteSnapshot.data.breadcrumbData,
+      },
       menuType: menuType.home,
       menuItemIds: ['menuFavorites', 'menuMycontent'],
     },
-    resolve: { TrimbleContentExplorerResolver },
+    resolve: {
+      breadcrumbData: FavoriteListsBreadcrumbResolver,
+      TrimbleContentExplorerResolver,
+    },
   },
   {
     path: 'mycontent/item-library',
@@ -322,25 +333,36 @@ const appRoutes: Routes = [
         (m) => m.SharedEstimatingItemLibraryFeatureModule
       ),
     canActivate: [canActivateWithValidAuthentication, canActivateWithValidSelectedCustomerRegionAndAcceptedTerms],
-    resolve: { TrimbleContentExplorerResolver },
     data: {
-      breadcrumb: { skip: true },
+      breadcrumb: {
+        label: (breadcrumb, activatedRouteSnapshot) => activatedRouteSnapshot.data.breadcrumbData,
+      },
       menuType: menuType.home,
       menuItemIds: ['menuItemLibrary', 'menuMycontent'],
+    },
+    resolve: {
+      breadcrumbData: ItemLibraryBreadcrumbResolver,
     },
   },
   {
     path: 'mydistributors',
     children: [...distributorsFeatureRoutes],
     canActivate: [canActivateWithValidAuthentication, canActivateWithValidSelectedCustomerRegionAndAcceptedTerms],
+    runGuardsAndResolvers: 'always',
     data: {
-      breadcrumb: { skip: true },
+      breadcrumb: {
+        label: (breadcrumb, activatedRouteSnapshot) => activatedRouteSnapshot.data.breadcrumbData,
+      },
+      showBreadcrumb: true,
       distributorGuard: {
         redirectTo: '',
         useDefaultRedirect: true,
       },
       menuType: menuType.home,
       menuItemIds: ['menuMyDistributors'],
+    },
+    resolve: {
+      breadcrumbData: MyDistributorsBreadcrumbResolver,
     },
   },
   {
@@ -643,9 +665,14 @@ const appRoutes: Routes = [
     children: [...contactsFeatureRoutes],
     canActivate: [canActivateWithValidAuthentication, canActivateWithValidSelectedCustomerRegionAndAcceptedTerms],
     data: {
-      breadcrumb: { skip: true },
+      breadcrumb: {
+        label: (breadcrumb, activatedRouteSnapshot) => activatedRouteSnapshot.data.breadcrumbData,
+      },
       menuType: menuType.home,
       menuItemIds: ['menuContacts'],
+    },
+    resolve: {
+      breadcrumbData: ContactsBreadcrumbResolver,
     },
   },
   {

@@ -9,7 +9,7 @@ import {
   OnInit,
   OnChanges
 } from '@angular/core';
-import { TranslocoService } from '@jsverse/transloco';
+import { TranslocoService, TranslocoDirective } from '@jsverse/transloco';
 import $ from 'jquery';
 import { takeUntil, filter } from 'rxjs/operators';
 import { Subject } from 'rxjs';
@@ -26,6 +26,9 @@ import { KeyboardEventKey } from '../../components/common/keyboard';
 import { FieldUtils } from '@hcworkspace/ecui/utils-common';
 import { StateService } from '../../application-services/state.service';
 import { UserAppDataViewModel, UserDataModelValue } from '@hcworkspace/ecui/ui-common-model';
+import { NgIf, NgClass, NgFor } from '@angular/common';
+import { ClickOnEnterOrSpaceDirective } from '@hcworkspace/ecui/utils-common';
+import { SearchComponent as SearchComponent_1 } from '../search/search.component';
 
 export class ViewSection {
   viewType: ViewInfoType;
@@ -53,7 +56,7 @@ export class ViewItem extends BsBaseItem {
     '../bs-dropdown/base-dropdown/base-dropdown.css',
     '../bs-combobox/bs-combobox.component.css'
   ],
-  standalone: false
+  imports: [TranslocoDirective, NgIf, NgClass, ClickOnEnterOrSpaceDirective, NgFor, SearchComponent_1]
 })
 export class ViewManagerComponent extends BaseDropdown implements OnInit, OnDestroy, OnChanges {
   consts = { name: { maxLength: ViewInfo.constraints.name.maxLength } };

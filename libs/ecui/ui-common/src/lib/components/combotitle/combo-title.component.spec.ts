@@ -7,7 +7,7 @@ describe(ComboTitleComponent.name, () => {
   
     beforeEach(async() => {
       await TestBed.configureTestingModule({
-        declarations: [ComboTitleComponent]
+        imports: [ComboTitleComponent]
       }).compileComponents();
     });
   

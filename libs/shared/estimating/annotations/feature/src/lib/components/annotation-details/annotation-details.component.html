@@ -99,25 +99,25 @@
     </div>
   }
 
-  @if (canApplyPathwayDescription()) {
-    <form id="updatePathwayForm" [formGroup]="pathwayForm">
+  @if (canApplyRequiredDescription()) {
+    <form id="updateRequiredDescriptionForm" [formGroup]="requiredDescriptionForm">
       <div class="form-group">
         <label for="updatePathwayDescriptionInput" class="theme-input-label theme-input-required-asterisk">
-          {{ t('pathwayDescription') }}
+          {{ t('description') }}
         </label>
         <input
-          #updatePathwayDescriptionInput
-          id="updatePathwayDescriptionInput"
+          #updateRequiredDescriptionInput
+          id="updateRequiredDescriptionInput"
           class="theme-input"
-          [class.invalid]="pathwayForm.controls.customDescription.errors"
+          [class.invalid]="requiredDescriptionForm.controls.customDescription.errors"
           formControlName="customDescription"
           [value]="customDescription()"
-          (change)="onChangePathwayCustomDescriptionText($event.target['value'])"
+          (change)="onChangeRequiredCustomDescriptionText($event.target['value'])"
         />
-        @if (pathwayForm.controls.customDescription.errors; as errs) {
+        @if (requiredDescriptionForm.controls.customDescription.errors; as errs) {
           @if (errs?.required || errs?.whitespace) {
             <label class="theme-input-error-message">
-              {{ t('pathwayDescriptionRequired') }}
+              {{ t('requiredDescription') }}
             </label>
           }
         }
