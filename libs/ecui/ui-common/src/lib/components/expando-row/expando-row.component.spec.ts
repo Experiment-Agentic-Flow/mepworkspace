@@ -11,7 +11,6 @@ describe(ExpandoRowComponent.name, () => {
   beforeEach(async() => {
     await TestBed.configureTestingModule({
       imports: [BsComboBoxComponent, TextInputErrorComponent, RouterTestingModule],
-      declarations: []
     }).compileComponents();
   });
 
