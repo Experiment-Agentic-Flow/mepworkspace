@@ -15,6 +15,7 @@ import { AssemblyLibrarySearchAdapterFactory } from '@hcworkspace/shared/content
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { signal } from '@angular/core';
 import { ContentFilterFactory } from './content-filters/content-filter.factory';
+import { DetailsColumnsFactory } from './columns/details-columns/details-columns.factory';
 
 describe('TopazAssembliesSearchConfigFactory', () => {
   let featureFlagsApi: FeatureFlagsApi;
@@ -124,6 +125,26 @@ describe('TopazAssembliesSearchConfigFactory', () => {
         subject.getSearchConfig(provider).subscribe((result) => (searchConfig = result));
 
         expect(searchConfig.components.resultsComponent.componentConfig.gridOptions.columns).toEqual(expectedColumns);
+      });
+    });
+  });
+
+  [
+    TopazAssembliesProvider.ElectricalNA,
+    TopazAssembliesProvider.ElectricalUK,
+    TopazAssembliesProvider.MechanicalUK,
+  ].forEach((provider) => {
+    describe('Details Column Configuration', () => {
+      it('should return configuration with the supported details columns', () => {
+        const expectedColumns = [{ dataField: 'column-a', caption: '' }];
+        const detailsColumnsFactory = TestBed.inject(DetailsColumnsFactory);
+        jest.spyOn(detailsColumnsFactory, 'getColumns').mockReturnValue(of(expectedColumns));
+
+        let searchConfig: ContentSearchProviderConfig;
+        const subject = TestBed.inject(TopazAssembliesSearchConfigFactory);
+        subject.getSearchConfig(provider).subscribe((result) => (searchConfig = result));
+
+        expect(searchConfig.components.resultsComponent.componentConfig.detailsOptions.columns).toEqual(expectedColumns);
       });
     });
   });
