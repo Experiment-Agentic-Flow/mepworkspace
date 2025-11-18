@@ -149,28 +149,6 @@ export class SelectionRectangleService {
     }
   }
 
-  // lockSelectionRectangle(rectangleId: string): void {
-  //   const selectionRectangle = this.selectionRectangleAnnotations.find(r => r.id === rectangleId);
-  //   if (!selectionRectangle) {
-  //     return;
-  //   }
-
-  //   selectionRectangle.set({
-  //     selectable: false,
-  //     evented: false,
-  //     hasControls: false,
-  //     lockMovementX: true,
-  //     lockMovementY: true,
-  //     lockScalingX: true,
-  //     lockScalingY: true,
-  //     lockRotation: true,
-  //   } as any);
-
-  //   if (selectionRectangle.canvas) {
-  //     selectionRectangle.canvas.requestRenderAll();
-  //   }
-  // }
-
   lockAllSelectionRectangles(): void {
     this.selectionRectangleAnnotations.forEach(rectangle => {
       if (rectangle) {
