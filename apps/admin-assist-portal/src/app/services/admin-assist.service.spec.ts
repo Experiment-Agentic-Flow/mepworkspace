@@ -47,4 +47,20 @@ describe('AdminAssistService', () => {
         expect(request.request.method).toEqual('GET');
         expect(request.request.url).toEqual(`${adminAssistURI}/Users/Internal/Me`);
     });
+
+    it('should get information about distributors', () => {
+        const adminAssistURI = TestBed.inject(ADMIN_ASSIST_BASE_URI);
+        const httpTestingController = TestBed.inject(HttpTestingController);
+        const subject = TestBed.inject(AdminAssistService);
+        const results = [];
+
+        subject.getDistributorsSummary().subscribe((result) => results.push(result));
+
+        const request = httpTestingController.expectOne(`${adminAssistURI}/Distributors/Summary`);
+        request.flush(mockUserProfile);
+
+        expect(results[0]).toEqual(mockUserProfile);
+        expect(request.request.method).toEqual('GET');
+        expect(request.request.url).toEqual(`${adminAssistURI}/Distributors/Summary`);
+    });
 });

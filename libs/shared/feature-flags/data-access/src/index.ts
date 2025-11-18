@@ -8,4 +8,3 @@ export * from './lib/+state/feature-flags/feature-flags.facade';
 export * from './lib/+state/feature-flags/feature-flags.reducer';
 export * from './lib/+state/feature-flags/feature-flags.selectors';
 export * from './lib/api-services/feature-flags-api.service';
-

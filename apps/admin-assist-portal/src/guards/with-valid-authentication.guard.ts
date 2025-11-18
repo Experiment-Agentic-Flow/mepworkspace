@@ -12,9 +12,10 @@ export const canActivateWithValidAuthentication: CanActivateFn = () => {
   return mepAuthenticateFacade.validAuthentication$.pipe(
     switchMap((valid) => {
       if (valid) {
+        mepAuthenticateFacade.authenticatedLogin();
         return of(true);
       } else {
-        return buildTree(AdminAssistPortalRoutes.Login);
+        return buildTree(AdminAssistPortalRoutes.Transition);
       }
     })
   );

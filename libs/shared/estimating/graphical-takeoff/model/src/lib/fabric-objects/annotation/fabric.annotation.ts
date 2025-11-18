@@ -1,6 +1,7 @@
 import { FabricAreaTakeoffAnnotation } from './fabric.area-takeoff-annotation';
 import { FabricArrowAnnotation } from './fabric.arrow-annotation';
 import { FabricAutoCountTakeoffAnnotation } from './fabric.auto-count-takeoff-annotation';
+import { FabricAvoidanceAreaAnnotation } from './fabric.avoidance-area-annotation';
 import { FabricCircleAnnotation } from './fabric.circle-annotation';
 import { FabricDimensionAnnotation } from './fabric.dimension-annotation';
 import { FabricFreehandHighlighterAnnotation } from './fabric.freehand-highlighter-annotation';
@@ -38,4 +39,5 @@ export type FabricNonTakeoffAnnotation =
   | FabricPenAnnotation
   | FabricDimensionAnnotation
   | FabricLinkedViewAnnotation
-  | FabricPathwayAnnotation;
+  | FabricPathwayAnnotation
+  | FabricAvoidanceAreaAnnotation;

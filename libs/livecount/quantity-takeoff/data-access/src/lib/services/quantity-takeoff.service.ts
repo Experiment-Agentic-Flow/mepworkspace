@@ -46,6 +46,12 @@ export class QuantityTakeoffService {
       headers: this.getHeaders(),
     });
   }
+
+  deleteManualTakeoffEntry(id: string): Observable<boolean> {
+    return this.httpClient.delete<boolean>(`${this.quantityTakeoffBaseURI}/ManualTakeoff/${id}`, {
+      headers: this.getHeaders(),
+    });
+  }
   
   publishTakeoffData(connectFileItems: ConnectFileItem[]): Observable<boolean> {
     const jobId = this.estimatesApi.selectedEstimateId();

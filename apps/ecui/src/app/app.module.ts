@@ -120,8 +120,8 @@ import { StoreRouterConnectingModule } from '@ngrx/router-store';
 import { StoreModule } from '@ngrx/store';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 import { BnNgIdleService } from 'bn-ng-idle';
-import { SharedKeyQuantityTypesFeatureModule } from 'libs/ecui/shared/keyquantitytypes/feature/src/lib/shared-keyquantitytypes-feature.module';
-import { SharedWorkBreakdownStructuresFeatureModule } from 'libs/ecui/shared/work-breakdown-structures/feature/src/lib/shared-work-breakdown-structures-feature.module';
+import { SharedKeyQuantityTypesFeatureModule } from '@hcworkspace/ecui/shared/keyquantitytypes/feature';
+import { SharedWorkBreakdownStructuresFeatureModule } from '@hcworkspace/ecui/shared/work-breakdown-structures/feature';
 import LogRocket from 'logrocket';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { MultiWindowModule, WindowSaveStrategy } from 'ngx-multi-window';
@@ -289,11 +289,7 @@ const env = browserWindow['__environment'] || {};
     },
     provideGraphicalTakeoffSettingsConfig(() => {
       return {
-        feature_companyDetails : computed(() => {
-          const feature = env.environment.licenseFeatures.map((f) => f.coreFeature).indexOf('FEA-MEP-CORE');
-
-          return feature !== -1;
-        }),
+        feature_companyDetails: signal(environment.featureCompanyDetails)
       };
     }),
   ],

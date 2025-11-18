@@ -6,12 +6,10 @@ export const uploadsEffectsInit = createAction('[Uploads] Init');
 export const updateUploadsState = createAction('[Uploads] Update State', props<{ restoredState: UploadsState }>());
 export const resetState = createAction('[Uploads] Reset Uploads State');
 
-export const uploadFile = createAction('[Uploads] Upload File', props<{ file: File, documentType: string }>());
-export const uploadFileSuccess = createAction('[Uploads] Upload File Success');
-export const uploadFileFailure = createAction(
-  '[Uploads]  Upload File Failure',
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  props<{ errorMessage: any }>()
+export const uploadFiles = createAction('[Uploads] Upload Files', props<{ files: File[]; documentType: string }>());
+export const uploadFilesComplete = createAction(
+  '[Uploads] Upload Files Complete',
+  props<{ results: { fileName: string; success: boolean }[] }>()
 );
 
 export const clearFileUploaded = createAction('[Uploads] Clear File Uploaded');
@@ -34,11 +32,7 @@ export const clearFileUploads = createAction('[Uploads] Clear File Uploads');
 export const reloadFileUploadsGrid = createAction('[Uploads] Reload File Uploads Grid');
 export const resetReloadFileUploads = createAction('[Uploads] Reset Reload File Uploads');
 
-export const deleteFile = createAction(
-  '[Uploads] Delete File',
-  props<{ fileId: number; fileName: string }>()
-);
+export const deleteFile = createAction('[Uploads] Delete File', props<{ fileId: number; fileName: string }>());
 export const deleteFileSuccess = createAction('[Uploads] Delete File Success');
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const deleteFileFailure = createAction('[Uploads] Delete File Failure', props<{ errorMessage: any }>());
-

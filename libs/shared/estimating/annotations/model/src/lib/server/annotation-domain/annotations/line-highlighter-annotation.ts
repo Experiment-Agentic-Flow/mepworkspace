@@ -8,6 +8,7 @@ import {
 
 type CommonLineHighlighterAnnotationProps = CommonAnnotationProps & {
   groupType: AnnotationGroupType.lineHighlighter;
+  ordinal: number;
 };
 
 export type LineHighlighterCircleAnnotation = CommonLineHighlighterAnnotationProps &

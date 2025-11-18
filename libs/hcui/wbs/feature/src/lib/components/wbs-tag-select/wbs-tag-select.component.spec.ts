@@ -66,7 +66,7 @@ describe('WbsTagSelectComponent', () => {
       providers: [
         { provide: TRANSLOCO_SCOPE, useValue: 'hcuiWbsFeature' },
         { provide: WbsFacade, useValue: wbsFacade },
-        provideNgReflectAttributes()
+        provideNgReflectAttributes(),
       ],
     })
       .overrideComponent(WbsTagSelectComponent, {
@@ -313,7 +313,13 @@ describe('WbsTagSelectComponent', () => {
           treeName: 'Tree 2',
         },
       ] as WbsNodeExtended[];
-      const expectedTagSelectionChanged =  { id: '1', treeId: '1', nodeName: 'Node 1', forestId: 'Forest 1', treeName: 'Tree 1' } as WbsNodeExtended;
+      const expectedTagSelectionChanged = {
+        id: '1',
+        treeId: '1',
+        nodeName: 'Node 1',
+        forestId: 'Forest 1',
+        treeName: 'Tree 1',
+      } as WbsNodeExtended;
 
       expect(wbsFacade.setSelectedTags).toHaveBeenCalledWith(expectedSelectedTags);
       expect(onWbsTagSelectionChangedSpy).toHaveBeenCalledWith(expectedTagSelectionChanged);
@@ -350,6 +356,8 @@ describe('WbsTagSelectComponent', () => {
           {
             treeId: '1',
             treeName: 'Tree 1',
+            id: null,
+            nodeName: null,
           },
           {
             id: '44',
@@ -590,6 +598,7 @@ describe('WbsTagSelectComponent', () => {
       expect(component.onTagChanged).not.toHaveBeenCalled();
     });
   });
+
   describe('onOpenWbsSelect()', () => {
     it('should set focus on the text search input when wbs dropdown is opened', () => {
       wbsFacade.wbsNodes = signal([]);
@@ -602,6 +611,130 @@ describe('WbsTagSelectComponent', () => {
       ngSelect.dispatchEvent(new Event('open'));
 
       expect(setFocusSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('selectedNodeId', () => {
+    it('should set the selected tag that matches the selectedNodeId', () => {
+      wbsFacade.wbsNodes = signal(allWbsList);
+      createComponent({ wbsTree: { id: '1', name: 'Tree 1' } });
+      component.selectedNodeId.set('2');
+      fixture.detectChanges();
+
+      const selectedTag = component.selectedTag();
+      expect(selectedTag.id).toBe('2');
+      expect(selectedTag.nodeName).toBe('Node 2');
+    });
+
+    it('should not set a selected tag when the selectedNodeId is null', () => {
+      wbsFacade.wbsNodes = signal(allWbsList);
+      createComponent({ wbsTree: { id: '1', name: 'Tree 1' } });
+      component.selectedNodeId.set(null);
+      fixture.detectChanges();
+
+      const selectedTag = component.selectedTag();
+      expect(selectedTag).toBeUndefined();
+    });
+
+    it('should clear selectedNodeId when a tag is cleared', () => {
+      // Set selectedNodeId first
+      component.selectedNodeId.set('1');
+      fixture.detectChanges();
+
+      // Simulate tag clearing
+      component.onTagChanged(null);
+      fixture.detectChanges();
+
+      expect(component.selectedNodeId()).toBeNull();
+    });
+
+    it('should update the selectedNodeId when a tag selection is made and the selectedNodeId was set', () => {
+      // Set selectedNodeId first
+      component.selectedNodeId.set('1');
+      fixture.detectChanges();
+
+      // Simulate tag selection
+      component.onTagChanged({ id: '2' } as WbsNode);
+      fixture.detectChanges();
+
+      expect(component.selectedNodeId()).toBe('2');
+    });
+
+    it('should NOT update the selectedNodeId when a tag selection is made and the selectedNodeId was never set', () => {
+      component.selectedNodeId.set(undefined);
+      fixture.detectChanges();
+
+      // Simulate tag selection
+      component.onTagChanged({ id: '2' } as WbsNode);
+      fixture.detectChanges();
+
+      expect(component.selectedNodeId()).not.toBeDefined();
+    });
+  });
+
+  describe('dropdownCSSVariables', () => {
+    it('should return CSS variables when in simple mode with column width defined', () => {
+      createComponent({ isSimpleMode: true });
+      fixture.componentRef.setInput('columnWidth', 250);
+      fixture.detectChanges();
+
+      const cssVars = component.dropdownCSSVariables();
+
+      expect(cssVars).toEqual({
+        '--dropdown-width': '250px',
+        '--dropdown-min-width': '250px',
+        '--dropdown-max-width': '250px',
+      });
+    });
+
+    it('should return empty object when not in simple mode', () => {
+      createComponent({ isSimpleMode: false });
+      fixture.componentRef.setInput('columnWidth', 250);
+      fixture.detectChanges();
+
+      const cssVars = component.dropdownCSSVariables();
+
+      expect(cssVars).toEqual({});
+    });
+
+    [undefined, null].forEach((width) => {
+      it(`should return empty object when isSimpleMode and column width is ${width}`, () => {
+        createComponent({ isSimpleMode: true });
+        fixture.componentRef.setInput('columnWidth', width);
+        fixture.detectChanges();
+
+        const cssVars = component.dropdownCSSVariables();
+
+        expect(cssVars).toEqual({});
+      });
+    });
+
+    [undefined, null].forEach((width) => {
+      it(`should return empty object when isSimpleMode=false and column width is ${width}`, () => {
+        createComponent({ isSimpleMode: false });
+        fixture.componentRef.setInput('columnWidth', width);
+        fixture.detectChanges();
+
+        const cssVars = component.dropdownCSSVariables();
+
+        expect(cssVars).toEqual({});
+      });
+    });
+
+    it('should update CSS variables when columnWidth changes', () => {
+      createComponent({ isSimpleMode: true });
+      fixture.componentRef.setInput('columnWidth', 200);
+      fixture.detectChanges();
+
+      let cssVars = component.dropdownCSSVariables();
+      expect(cssVars['--dropdown-width']).toBe('200px');
+
+      // Change column width
+      fixture.componentRef.setInput('columnWidth', 350);
+      fixture.detectChanges();
+
+      cssVars = component.dropdownCSSVariables();
+      expect(cssVars['--dropdown-width']).toBe('350px');
     });
   });
 });

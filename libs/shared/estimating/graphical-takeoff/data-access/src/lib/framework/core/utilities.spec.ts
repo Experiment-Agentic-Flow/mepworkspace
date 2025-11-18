@@ -945,46 +945,56 @@ describe('Utilities', () => {
       expect(object.lockScalingY).toBe(true);
     });
 
-    it('should set behavior for unlocked polygon', () => {
-      const object = {
-        type: AnnotationType.polygon,
-        groupType: AnnotationGroupType.polygon,
-        set: jest.fn().mockName('object.set'),
-        locked: false,
-      } as any;
+    [
+      { groupType: AnnotationGroupType.polygon, type: AnnotationType.polygon },
+      { groupType: AnnotationGroupType.avoidanceArea, type: AnnotationType.avoidanceArea },
+    ].forEach(({ groupType, type }) => {
+      it(`should set behavior for unlocked ${type} from ${groupType}`, () => {
+        const object = {
+          type: type,
+          groupType: groupType,
+          set: jest.fn().mockName('object.set'),
+          locked: false,
+        } as any;
 
-      const utilities = TestBed.inject(Utilities);
-      utilities.setObjectSelectionBehavior(object);
+        const utilities = TestBed.inject(Utilities);
+        utilities.setObjectSelectionBehavior(object);
 
-      expect(object.selectable).toBe(true);
-      expect(object.hasBorders).toBe(false);
-      expect(object.hasControls).toBe(false);
-      expect(object.hasRotatingPoint).toBe(false);
-      expect(object.lockMovementX).toBe(false);
-      expect(object.lockMovementX).toBe(false);
-      expect(object.lockScalingX).toBe(true);
-      expect(object.lockScalingY).toBe(true);
+        expect(object.selectable).toBe(true);
+        expect(object.hasBorders).toBe(false);
+        expect(object.hasControls).toBe(false);
+        expect(object.hasRotatingPoint).toBe(false);
+        expect(object.lockMovementX).toBe(false);
+        expect(object.lockMovementX).toBe(false);
+        expect(object.lockScalingX).toBe(true);
+        expect(object.lockScalingY).toBe(true);
+      });
     });
 
-    it('should set behavior for locked polygon', () => {
-      const object = {
-        type: AnnotationType.polygon,
-        groupType: AnnotationGroupType.polygon,
-        set: jest.fn().mockName('object.set'),
-        locked: true,
-      } as any;
+    [
+      { groupType: AnnotationGroupType.polygon, type: AnnotationType.polygon },
+      { groupType: AnnotationGroupType.avoidanceArea, type: AnnotationType.avoidanceArea },
+    ].forEach(({ groupType, type }) => {
+      it(`should set behavior for locked ${type} from ${groupType}`, () => {
+        const object = {
+          type: type,
+          groupType: groupType,
+          set: jest.fn().mockName('object.set'),
+          locked: true,
+        } as any;
 
-      const utilities = TestBed.inject(Utilities);
-      utilities.setObjectSelectionBehavior(object);
+        const utilities = TestBed.inject(Utilities);
+        utilities.setObjectSelectionBehavior(object);
 
-      expect(object.selectable).toBe(true);
-      expect(object.hasBorders).toBe(false);
-      expect(object.hasControls).toBe(false);
-      expect(object.hasRotatingPoint).toBe(false);
-      expect(object.lockMovementX).toBe(true);
-      expect(object.lockMovementX).toBe(true);
-      expect(object.lockScalingX).toBe(true);
-      expect(object.lockScalingY).toBe(true);
+        expect(object.selectable).toBe(true);
+        expect(object.hasBorders).toBe(false);
+        expect(object.hasControls).toBe(false);
+        expect(object.hasRotatingPoint).toBe(false);
+        expect(object.lockMovementX).toBe(true);
+        expect(object.lockMovementX).toBe(true);
+        expect(object.lockScalingX).toBe(true);
+        expect(object.lockScalingY).toBe(true);
+      });
     });
 
     it('should set object borderColor and borderScaleFactor properties with the values from user settings if toggle is active', () => {
@@ -1435,7 +1445,6 @@ describe('Utilities', () => {
         jest.spyOn(sharedGraphicalTakeoffFacade, 'takeoffInProgress').mockReturnValue({
           isLinkToEstimatingStep: testCase.isLinkToEstimatingStep,
           annotationGroupType: AnnotationGroupType.lengthTakeoff,
-          canDraw: true,
         } as TakeoffInProgress);
 
         const utilities = TestBed.inject(Utilities);
@@ -1456,7 +1465,6 @@ describe('Utilities', () => {
         jest.spyOn(sharedGraphicalTakeoffFacade, 'takeoffInProgress').mockReturnValue({
           isLinkToEstimatingStep: testCase.isLinkToEstimatingStep,
           annotationGroupType: AnnotationGroupType.lengthTakeoff,
-          canDraw: true,
         } as TakeoffInProgress);
 
         const utilities = TestBed.inject(Utilities);
@@ -1550,6 +1558,88 @@ describe('Utilities', () => {
 
       expect(ActiveCanvas.activeSelectionGroupId).toBe('');
       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+    });
+  });
+
+  describe('move to main canvas', () => {
+    it('should do nothing if object has no canvas reference', () => {
+      const obj: any = { id: 'OBJ_1' };
+
+      const targetCanvas = ActiveCanvas.canvas;
+      jest.spyOn(targetCanvas, 'add');
+      const utilities = TestBed.inject(Utilities);
+
+      utilities.moveToMainCanvas(obj);
+
+      expect(targetCanvas.add as jest.Mock).not.toHaveBeenCalled();
+    });
+
+    it('should not move object if already on main canvas', () => {
+      const targetCanvas = ActiveCanvas.canvas;
+      jest.spyOn(targetCanvas, 'add');
+      jest.spyOn(targetCanvas, 'remove');
+
+      const obj: any = { id: 'OBJ_2', canvas: targetCanvas };
+      const utilities = TestBed.inject(Utilities);
+
+      utilities.moveToMainCanvas(obj);
+
+      expect(targetCanvas.remove as jest.Mock).not.toHaveBeenCalled();
+      expect(targetCanvas.add as jest.Mock).not.toHaveBeenCalled();
+    });
+
+    it('should move object from a different canvas to the main canvas', () => {
+      const sourceCanvas: any = FabricCanvasMock.getCanvas();
+      jest.spyOn(sourceCanvas, 'remove');
+      const targetCanvas = ActiveCanvas.canvas;
+      jest.spyOn(targetCanvas, 'add');
+
+      const obj: any = { id: 'OBJ_3', canvas: sourceCanvas };
+
+      const utilities = TestBed.inject(Utilities);
+      utilities.moveToMainCanvas(obj);
+
+      expect(sourceCanvas.remove).toHaveBeenCalledWith(obj);
+      expect(targetCanvas.add).toHaveBeenCalledWith(obj);
+    });
+
+    it('should move all objects passed to moveObjectsToMainCanvas', () => {
+      const sourceCanvas: any = FabricCanvasMock.getCanvas();
+      jest.spyOn(sourceCanvas, 'remove');
+      const targetCanvas = ActiveCanvas.canvas;
+      jest.spyOn(targetCanvas, 'add');
+
+      const obj1: any = { id: 'OBJ_A', canvas: sourceCanvas };
+      const obj2: any = { id: 'OBJ_B', canvas: sourceCanvas };
+
+      const utilities = TestBed.inject(Utilities);
+      utilities.moveObjectsToMainCanvas([obj1, obj2]);
+
+      expect(sourceCanvas.remove).toHaveBeenCalledWith(obj1);
+      expect(sourceCanvas.remove).toHaveBeenCalledWith(obj2);
+      expect(targetCanvas.add).toHaveBeenCalledWith(obj1);
+      expect(targetCanvas.add).toHaveBeenCalledWith(obj2);
+    });
+
+    it('should move decoration objects along with the parent object', () => {
+      const sourceCanvas: any = FabricCanvasMock.getCanvas();
+      jest.spyOn(sourceCanvas, 'remove');
+      const targetCanvas = ActiveCanvas.canvas;
+      jest.spyOn(targetCanvas, 'add');
+
+      const decoration1: any = { id: 'DEC_1', canvas: sourceCanvas };
+      const decoration2: any = { id: 'DEC_2', canvas: sourceCanvas };
+      const parent: any = { id: 'OBJ_WITH_DECS', canvas: sourceCanvas, decorations: [decoration1, decoration2] };
+
+      const utilities = TestBed.inject(Utilities);
+      utilities.moveToMainCanvas(parent);
+
+      expect(sourceCanvas.remove).toHaveBeenCalledWith(parent);
+      expect(targetCanvas.add).toHaveBeenCalledWith(parent);
+      expect(sourceCanvas.remove).toHaveBeenCalledWith(decoration1);
+      expect(sourceCanvas.remove).toHaveBeenCalledWith(decoration2);
+      expect(targetCanvas.add).toHaveBeenCalledWith(decoration1);
+      expect(targetCanvas.add).toHaveBeenCalledWith(decoration2);
     });
   });
 });

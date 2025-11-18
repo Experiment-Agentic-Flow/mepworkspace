@@ -205,7 +205,8 @@ export default class Utilities implements OnDestroy {
         object.lockMovementY = Boolean(object.locked);
         break;
       }
-      case AnnotationType.polygon: {
+      case AnnotationType.polygon:
+      case AnnotationType.avoidanceArea: {
         object.hasControls = object.hasBorders = false;
         object.objectCaching = false;
         object.hasRotatingPoint = false;
@@ -687,11 +688,15 @@ export default class Utilities implements OnDestroy {
     this.connection.connect(circle, [connection1]);
   }
 
-  moveToMainCanvas(obj) {
+  moveToMainCanvas(obj: FabricObject) {
     this.moveToCanvas(obj, ActiveCanvas.canvas);
   }
 
-  private moveToCanvas(obj, targetCanvas) {
+  moveObjectsToMainCanvas(objects: FabricObject[]) {
+    objects.forEach((obj) => this.moveToMainCanvas(obj));
+  }
+
+  private moveToCanvas(obj: FabricObject, targetCanvas: fabric.Canvas) {
     if (!obj.canvas || obj.canvas === targetCanvas) {
       // no moving required
       return;
@@ -700,7 +705,7 @@ export default class Utilities implements OnDestroy {
     obj.canvas.remove(obj);
     targetCanvas.add(obj);
 
-    if (Array.isArray(obj.decorations)) {
+    if ('decorations' in obj && Array.isArray(obj.decorations)) {
       obj.decorations.forEach((obj) => this.moveToCanvas(obj, targetCanvas));
     }
   }

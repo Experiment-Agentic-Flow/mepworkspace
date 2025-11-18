@@ -70,5 +70,32 @@ describe('HcuiEstimatesApiService', () => {
   
       expect(subject.estimateWbsTreeList()).toEqual(wbsTreeListExpected);
     });
+
+    describe('getEstimateWbsTreeByName', () => {
+      it('should return the WBS tree with the matching name', () => {
+        const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
+        const wbsTreeList = [
+          <WorkBreakdownTree>{
+            id: 'id1',
+            name: 'Work Breakdown',
+            color: 'red',
+          },
+          <WorkBreakdownTree>{
+            id: 'id2',
+            name: 'WorkBreakdown2',
+            color: 'blue',
+          },
+        ];
+        estimatesFacade.wbsTreeList = signal(wbsTreeList);
+
+        const subject = TestBed.inject(HcuiEstimatesApiService);
+
+        const result = subject.getEstimateWbsTreeByName('WorkBreakdown2');
+
+        expect(result).toEqual(wbsTreeList[1]);
+        expect(result?.id).toBe('id2');
+        expect(result?.name).toBe('WorkBreakdown2');
+      });
+    });
   });
   

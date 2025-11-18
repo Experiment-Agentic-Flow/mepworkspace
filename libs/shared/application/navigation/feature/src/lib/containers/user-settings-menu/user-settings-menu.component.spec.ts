@@ -269,4 +269,34 @@ describe('UserSettingsMenuComponent', () => {
 
     expect(stateService.iconClick).toHaveBeenCalled();
   });
+
+  describe('onClickTrimbleAssistant', () => {
+    it('should toggle isTrimbleAssistantPopUpVisible from false to true', () => {
+      initComponent();
+      component.isTrimbleAssistantPopUpVisible = false;
+
+      component.onClickTrimbleAssistant();
+
+      expect(component.isTrimbleAssistantPopUpVisible).toBe(true);
+    });
+
+    it('should toggle isTrimbleAssistantPopUpVisible from true to false', () => {
+      initComponent();
+      component.isTrimbleAssistantPopUpVisible = true;
+
+      component.onClickTrimbleAssistant();
+
+      expect(component.isTrimbleAssistantPopUpVisible).toBe(false);
+    });
+  });
+  describe('closeTrimbleAssistantPopUp', () => {
+    it('should set isTrimbleAssistantPopUpVisible to false when called', () => {
+      initComponent();
+      component.isTrimbleAssistantPopUpVisible = true;
+
+      component.closeTrimbleAssistantPopUp();
+      
+      expect(component.isTrimbleAssistantPopUpVisible).toBe(false);
+    });
+  });
 });

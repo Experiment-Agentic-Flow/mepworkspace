@@ -9,19 +9,19 @@ import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
 import { AnnotationAddPointProcessor } from './annotation-add-point.processor';
+import AnnotationSaveProcessor from './annotation-save-processor';
 import Connection from './connection';
-import DataSerializer from './data-serializer';
 import Utilities from './utilities';
 
 describe('AnnotationAddPointProcessor', () => {
   let annotationAddPointProcessor: AnnotationAddPointProcessor;
   let utilities: Utilities;
-  let dataSerializer: DataSerializer;
+  let annotationSaveProcessor: AnnotationSaveProcessor;
   let connection: Connection;
 
   beforeEach(() => {
-    dataSerializer = MockService(DataSerializer);
-    spyOnAllFunctions(dataSerializer);
+    annotationSaveProcessor = MockService(AnnotationSaveProcessor);
+    spyOnAllFunctions(annotationSaveProcessor);
 
     utilities = MockService(Utilities);
     spyOnAllFunctions(utilities);
@@ -34,8 +34,8 @@ describe('AnnotationAddPointProcessor', () => {
     annotationAddPointProcessor = TestBed.configureTestingModule({
       providers: [
         {
-          provide: DataSerializer,
-          useValue: dataSerializer,
+          provide: AnnotationSaveProcessor,
+          useValue: annotationSaveProcessor,
         },
         {
           provide: Utilities,
@@ -80,7 +80,7 @@ describe('AnnotationAddPointProcessor', () => {
       return null;
     });
 
-    saveSpy = dataSerializer.saveObjects = jest.fn();
+    saveSpy = annotationSaveProcessor.saveAnnotationObjects = jest.fn();
 
     const canvas = { add: function () {}, requestRenderAll: function () {} };
     annotationCircle1 = {

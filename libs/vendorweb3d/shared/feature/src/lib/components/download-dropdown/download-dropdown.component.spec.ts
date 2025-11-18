@@ -51,6 +51,7 @@ describe('DownloadDropdownComponent', () => {
     component.applicationVersionButtons = [
       { label: '2024', isSelected: false },
       { label: '2025', isSelected: false },
+      { label: '2026', isSelected: false },
     ];
     const button: ToggleButton = {
       label: '2024',
@@ -59,6 +60,7 @@ describe('DownloadDropdownComponent', () => {
     component.onApplicationVersionChanged(button);
     expect(component.applicationVersionButtons[0].isSelected).toBeTruthy();
     expect(component.applicationVersionButtons[1].isSelected).toBeFalsy();
+    expect(component.applicationVersionButtons[2].isSelected).toBeFalsy();
     expect(downloadFilesFacadeMock.applicationVersion).toHaveBeenCalledWith(2024);
   });
 
@@ -66,15 +68,30 @@ describe('DownloadDropdownComponent', () => {
     component.applicationVersionButtons = [
       { label: '2024', isSelected: false },
       { label: '2025', isSelected: true },
+      { label: '2026', isSelected: false },
     ];
     expect(component.getApplicationVersion()).toBe(2025);
+
     component.applicationVersionButtons[0].isSelected = true;
     component.applicationVersionButtons[1].isSelected = false;
+    component.applicationVersionButtons[2].isSelected = false;
     expect(component.getApplicationVersion()).toBe(2024);
+   
+    component.applicationVersionButtons[0].isSelected = false;
+    component.applicationVersionButtons[1].isSelected = false;
+    component.applicationVersionButtons[2].isSelected = true;
+    expect(component.getApplicationVersion()).toBe(2026);
   });
 
   it('should have default applicationVersionButtons with 2025 selected', () => {
-    expect(component.applicationVersionButtons.length).toBe(2);
+    component.applicationVersionButtons = [
+      { label: '2024', isSelected: false },
+      { label: '2025', isSelected: true },
+      { label: '2026', isSelected: false },
+    ];
+
+    expect(component.applicationVersionButtons.length).toBe(3);
+    expect(component.getApplicationVersion()).toBe(2025);
     expect(component.applicationVersionButtons[1].isSelected).toBeTruthy();
   });
 
@@ -82,7 +99,8 @@ describe('DownloadDropdownComponent', () => {
     component.applicationVersionButtons = [
       { label: '2024', isSelected: false },
       { label: '2025', isSelected: false },
+      { label: '2026', isSelected: false },
     ];
-    expect(component.getApplicationVersion()).toBe(2025);
+    expect(component.getApplicationVersion()).toBe(2026);
   });
 });

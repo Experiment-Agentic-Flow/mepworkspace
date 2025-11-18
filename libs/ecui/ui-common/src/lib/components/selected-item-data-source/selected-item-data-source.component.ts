@@ -7,7 +7,6 @@ import { Component, Input, Output, EventEmitter, ChangeDetectorRef, ChangeDetect
   selector: "selected-item-data-source",
   template: "",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: true
 })
 export class SelectedItemDataSourceComponent {
 

@@ -1,9 +1,9 @@
 import { Component, OnInit, Input, ViewChild, OnDestroy } from '@angular/core';
-import { JsonPatch } from '@hcworkspace/ecui/utils-common';
+import { FormatDatePipe, JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { CostLibraryService } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
-import { TranslocoService } from '@jsverse/transloco';
+import { TranslocoService, TranslocoDirective, TranslocoPipe } from '@jsverse/transloco';
 import {
   WbsTypeClients,
   WbsHierarchy, 
@@ -26,14 +26,20 @@ import {
   SnackbarService,
   SnackbarEntryActionType,
   SnackbarEntryMessageType,
+  AttributeListPanelComponent,
+  Attribute,
 } from '@hcworkspace/ecui/ui-common';
 import { FieldUtils, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
+import { NgIf, NgClass, NgFor } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { WbsSettingsLevelComponent } from './wbs-settings-level/wbs-settings-level.component';
 
 @Component({
   selector: 'twineworkspace-wbssettings',
   templateUrl: './wbs-settings.component.html',
   styleUrls: ['./wbs-settings.component.scss'],
-  standalone: false
+  imports: [TranslocoDirective, TextInputComponent, NgIf, AttributeListPanelComponent, Attribute, NgClass, 
+    FormsModule, NgFor, WbsSettingsLevelComponent, BsSimpleModalComponent, FormatDatePipe, TranslocoPipe]
 })
 export class WbsSettingsComponent implements OnInit, OnDestroy {
   @ViewChild(PlusMinusTextInputComponent) child: PlusMinusTextInputComponent;

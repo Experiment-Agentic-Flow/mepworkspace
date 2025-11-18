@@ -19,11 +19,11 @@ import AnnotationsHelper from '../../../../test/annotations/annotations-helper';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
 import { SelectionRectangleService } from '../../services/selection-rectangle.service';
 import { AnnotationDeleteProcessor } from './annotation-delete.processor';
+import AnnotationSaveProcessor from './annotation-save-processor';
 import { AnnotationObjectStyler } from './annotation.object.styler';
 import { AnnotationReverter } from './annotation.reverter';
 import Calculate from './calculate';
 import Connection from './connection';
-import DataSerializer from './data-serializer';
 import Selector from './selector';
 import Utilities from './utilities';
 import { ObjectUtils } from './utilities.object';
@@ -36,7 +36,7 @@ describe('AnnotationDeleteProcessor', () => {
   let annotationsApi: AnnotationsApi;
   let calculate: Calculate;
   let connection: Connection;
-  let dataSerializer: DataSerializer;
+  let annotationSaveProcessor: AnnotationSaveProcessor;
   let destroySpy;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let toastService: MepToastService;
@@ -68,8 +68,8 @@ describe('AnnotationDeleteProcessor', () => {
     connection = MockService(Connection);
     spyOnAllFunctions(connection);
 
-    dataSerializer = MockService(DataSerializer);
-    spyOnAllFunctions(dataSerializer);
+    annotationSaveProcessor = MockService(AnnotationSaveProcessor);
+    spyOnAllFunctions(annotationSaveProcessor);
 
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       get canvasTool() {
@@ -110,7 +110,7 @@ describe('AnnotationDeleteProcessor', () => {
         { provide: AnnotationObjectStyler, useValue: annotationObjectStyler },
         { provide: AnnotationReverter, useValue: annotationReverter },
         { provide: Calculate, useValue: calculate },
-        { provide: DataSerializer, useValue: dataSerializer },
+        { provide: AnnotationSaveProcessor, useValue: annotationSaveProcessor },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: Utilities, useValue: utilities },
         { provide: WorkspaceUtil, useValue: workspaceUtil },
@@ -226,16 +226,16 @@ describe('AnnotationDeleteProcessor', () => {
   });
 
   describe('deleteObjects()', () => {
-    it('should call cancelSelectionRectangle if a selection rectangle', () => {
+    it('should call cancelSelectionRectangle if a selection rectangle passing its id', () => {
       const selectionRectangle = {
-        groupId: '123',
+        id: '123',
         groupType: MiscFabricGroupType.selectionRectangle,
       };
 
       const objectDeleted = annotationDeleteProcessor.deleteObjects([selectionRectangle]);
 
       expect(objectDeleted).toBe(false);
-      expect(selectionRectangleService.cancelSelectionRectangle).toHaveBeenCalled();
+      expect(selectionRectangleService.cancelSelectionRectangle).toHaveBeenCalledWith("123");
     });
 
     describe('delete Linked View', () => {
@@ -267,7 +267,7 @@ describe('AnnotationDeleteProcessor', () => {
 
         annotationDeleteProcessor.deleteObjects([linkedViewObject]);
 
-        expect(dataSerializer.saveObjects).not.toHaveBeenCalled();
+        expect(annotationSaveProcessor.saveAnnotationObjects).not.toHaveBeenCalled();
       });
     });
 
@@ -367,7 +367,7 @@ describe('AnnotationDeleteProcessor', () => {
         annotationDeleteProcessor.deleteObjects(objectsToDelete);
 
         // ASSERT
-        expect(dataSerializer.saveObjects).not.toHaveBeenCalled();
+        expect(annotationSaveProcessor.saveAnnotationObjects).not.toHaveBeenCalled();
         expect(annotationReverter.registerObjectToRevert).toHaveBeenCalled();
         expect(Object.getOwnPropertyNames(expectedToBeReverted).length).toBe(0);
         expect(annotationReverter.revert).toHaveBeenCalled();
@@ -446,7 +446,7 @@ describe('AnnotationDeleteProcessor', () => {
         annotationDeleteProcessor.deleteObjects(objectsToDelete);
 
         // ASSERT
-        expect(dataSerializer.saveObjects).not.toHaveBeenCalled();
+        expect(annotationSaveProcessor.saveAnnotationObjects).not.toHaveBeenCalled();
         expect(annotationReverter.registerObjectToRevert).toHaveBeenCalled();
         expect(Object.getOwnPropertyNames(expectedToBeReverted)).toEqual([]);
         expect(annotationReverter.revert).toHaveBeenCalled();
@@ -470,7 +470,7 @@ describe('AnnotationDeleteProcessor', () => {
         annotationDeleteProcessor.deleteObjects(objectsToDelete);
 
         // ASSERT
-        expect(dataSerializer.saveObjects).not.toHaveBeenCalled();
+        expect(annotationSaveProcessor.saveAnnotationObjects).not.toHaveBeenCalled();
         expect(annotationsApi.handleGroupDeletion).toHaveBeenCalled();
         expect(annotationReverter.revert).not.toHaveBeenCalled();
         expect(annotationReverter.clearObjectsToRevert).toHaveBeenCalled();
@@ -493,7 +493,7 @@ describe('AnnotationDeleteProcessor', () => {
         annotationDeleteProcessor.deleteObjects(objectsToDelete);
 
         // ASSERT
-        expect(dataSerializer.saveObjects).toHaveBeenCalled();
+        expect(annotationSaveProcessor.saveAnnotationObjects).toHaveBeenCalled();
         expect(annotationReverter.revert).not.toHaveBeenCalled();
         expect(annotationReverter.clearObjectsToRevert).toHaveBeenCalled();
       });
@@ -529,7 +529,7 @@ describe('AnnotationDeleteProcessor', () => {
           // delete next line
           expect(ObjectUtils.destroy).toHaveBeenCalledWith(nextLine);
           // reconnect previous line to next circle
-          expect(dataSerializer.saveObjects).toHaveBeenCalled();
+          expect(annotationSaveProcessor.saveAnnotationObjects).toHaveBeenCalled();
           const nextCircle = connectedLine[6];
           expect(
             connectedLine.some(
@@ -573,7 +573,7 @@ describe('AnnotationDeleteProcessor', () => {
           // delete next line
           expect(ObjectUtils.destroy).toHaveBeenCalledWith(nextLine);
           // reconnect previous line to next circle
-          expect(dataSerializer.saveObjects).toHaveBeenCalled();
+          expect(annotationSaveProcessor.saveAnnotationObjects).toHaveBeenCalled();
           const nextCircle = connectedLine[6];
           expect(
             connectedLine.some(
@@ -618,7 +618,7 @@ describe('AnnotationDeleteProcessor', () => {
           // delete next line
           expect(ObjectUtils.destroy).toHaveBeenCalledWith(nextLine);
           // reconnect previous line to next circle
-          expect(dataSerializer.saveObjects).toHaveBeenCalled();
+          expect(annotationSaveProcessor.saveAnnotationObjects).toHaveBeenCalled();
           const nextCircle = connectedLine[6];
           expect(
             connectedLine.some(
@@ -675,7 +675,7 @@ describe('AnnotationDeleteProcessor', () => {
           expect(updatedGroup[3].counted).toBe(false);
           expect(updatedGroup[5].counted).toBe(true);
           // reconnect previous line to next circle
-          expect(dataSerializer.saveObjects).toHaveBeenCalled();
+          expect(annotationSaveProcessor.saveAnnotationObjects).toHaveBeenCalled();
           expect(
             connectedLine.some(
               (obj) =>
@@ -724,7 +724,7 @@ describe('AnnotationDeleteProcessor', () => {
           expect(updatedGroup[3].counted).toBe(false);
           expect(updatedGroup[5].counted).toBe(true);
           // reconnect previous line to next circle
-          expect(dataSerializer.saveObjects).toHaveBeenCalled();
+          expect(annotationSaveProcessor.saveAnnotationObjects).toHaveBeenCalled();
           expect(
             connectedLine.some(
               (obj) =>
@@ -804,8 +804,8 @@ describe('AnnotationDeleteProcessor', () => {
           expect(result).toEqual(true);
 
           // ASSERT
-          expect(dataSerializer.saveObjects).toHaveBeenCalled();
-          const objectsToSave = jest.spyOn(dataSerializer, 'saveObjects').mock.lastCall[0];
+          expect(annotationSaveProcessor.saveAnnotationObjects).toHaveBeenCalled();
+          const objectsToSave = jest.spyOn(annotationSaveProcessor, 'saveAnnotationObjects').mock.lastCall[0];
           expect(objectsToSave.length).toBe(7);
           expect(objectsToSave).toEqual([pointA, lineAX, pointB, lineCX, pointC, lineDX, pointD]);
           expect(pointA.connections).toEqual([{ attach: 'start', line: lineAX }]);
@@ -857,7 +857,7 @@ describe('AnnotationDeleteProcessor', () => {
         expect(destroySpy.mock.calls.length).toBe(2);
         expect(destroySpy).toHaveBeenCalledWith(objectToDelete);
         expect(destroySpy).toHaveBeenCalledWith(objectToDeleteEndLine);
-        expect(dataSerializer.saveObjects).toHaveBeenCalled();
+        expect(annotationSaveProcessor.saveAnnotationObjects).toHaveBeenCalled();
         expect(previousCircle.connectionIds as ObjectConnectionIds[]).toEqual([
           { attach: 'end', lineId: previousCircleEndLine.id },
         ]);
@@ -883,8 +883,8 @@ describe('AnnotationDeleteProcessor', () => {
         annotationDeleteProcessor.deleteObject(objectToDelete);
 
         // Assert
-        expect(dataSerializer.saveObjects).toHaveBeenCalled();
-        const lastCall = (dataSerializer.saveObjects as jest.Mock).mock.lastCall;
+        expect(annotationSaveProcessor.saveAnnotationObjects).toHaveBeenCalled();
+        const lastCall = (annotationSaveProcessor.saveAnnotationObjects as jest.Mock).mock.lastCall;
         const options = lastCall[1] as {
           annotationsToDeleteInfo: AnnotationToDeleteInfo[];
           actionType: ActionType;
@@ -932,7 +932,7 @@ describe('AnnotationDeleteProcessor', () => {
         annotationDeleteProcessor.deleteObjects([objectToDelete]);
 
         expect(annotationsApi.handleGroupDeletion).toHaveBeenCalled();
-        expect(dataSerializer.updateAndSaveCollidingObjects).toHaveBeenCalledWith(
+        expect(annotationSaveProcessor.updateAndSaveCollidingObjects).toHaveBeenCalledWith(
           expect.anything(),
           ActionType.deleteWorkspace
         );
@@ -945,7 +945,7 @@ describe('AnnotationDeleteProcessor', () => {
         annotationDeleteProcessor.deleteObjects([objectToDelete]);
 
         expect(annotationsApi.handleGroupDeletion).toHaveBeenCalled();
-        expect(dataSerializer.updateAndSaveCollidingObjects).not.toHaveBeenCalled();
+        expect(annotationSaveProcessor.updateAndSaveCollidingObjects).not.toHaveBeenCalled();
       });
     });
   });

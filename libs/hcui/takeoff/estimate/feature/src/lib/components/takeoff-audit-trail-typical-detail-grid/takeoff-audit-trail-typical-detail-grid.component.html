@@ -1,9 +1,8 @@
-<div id="takeoff-audit-trail-typical-detail-grid-container" [ngStyle]="{'height': hasItems ? '100%' : '185px'}">
-    <mep-grid  [isLoadPanelDisabled]="false" [gridOptions]="gridOptions">
-    </mep-grid>
+<div id="takeoff-audit-trail-typical-detail-grid-container" [ngStyle]="{ height: hasItems ? '100%' : '185px' }">
+  <mep-grid [isLoadPanelDisabled]="false" [gridOptions]="gridOptions">
+  </mep-grid>
 </div>
 
 <ng-template #noItemsTemplate *transloco="let t; read: 'estimateTakeoffFeature.typicalItemsGrid'">
-    <mep-no-data-placeholder [title]="t('noDataTitle')" [message]="t('noDataDescription')">
-    </mep-no-data-placeholder>
+  <mep-no-data-placeholder [title]="t('noDataTitle')" [message]="t('noDataDescription')"> </mep-no-data-placeholder>
 </ng-template>

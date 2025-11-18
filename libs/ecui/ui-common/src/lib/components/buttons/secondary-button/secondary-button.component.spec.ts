@@ -9,8 +9,8 @@ describe(SecondaryButtonComponent.name, () => {
 
   beforeEach(async() => {
     await TestBed.configureTestingModule({
-      imports: [RouterTestingModule],
-      declarations: [SecondaryButtonComponent]
+      imports: [RouterTestingModule, SecondaryButtonComponent],
+      declarations: []
     })
     .compileComponents();
   });

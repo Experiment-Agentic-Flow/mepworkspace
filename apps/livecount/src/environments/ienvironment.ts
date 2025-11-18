@@ -39,6 +39,8 @@ export interface IEnvironment {
   readonly trimbleConnectEnvironment: string;
   readonly psetsURI: string;
   readonly mantaEmailServiceURI: string;
+  readonly cmsAuthUrl: string;
+  readonly agentName: string;
 }
 
 interface IEnvironmentFeatures {
@@ -49,6 +51,7 @@ interface IEnvironmentFeatures {
   useLicenseV4: LicenseV4Using;
   organizeDrawings: boolean;
   isProjectAddressVisible: boolean;
+  supportAssistant: boolean;
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it
@@ -85,4 +88,6 @@ export class IEnvironmentTest implements IEnvironment {
   trimbleConnectEnvironment = null;
   psetsURI = null;
   mantaEmailServiceURI = null;
+  cmsAuthUrl = null;
+  agentName = null;
 }

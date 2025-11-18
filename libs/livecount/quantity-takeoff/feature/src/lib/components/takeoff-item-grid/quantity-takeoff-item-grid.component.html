@@ -1,8 +1,9 @@
 <div id="takeoff-item-grid" class="takeoff-item-grid-container mep-grid mep-grid-compact" *ngIf="gridOptions">
-  <mep-grid id="takeoffItemGrid" [gridOptions]="gridOptions">
+  <mep-grid id="takeoffItemGrid" (gridApiReady)="onGridApiReady($event)" [gridOptions]="gridOptions">
     <div *mepTemplate="let itemData of 'takeoffElementGridTemplate'">
       <mep-quantity-takeoff-element-grid
         [id]="itemData.key"
+        [columns]="gridOptions?.columns"
         [gridState]="currentGridStateInfo"
         [selectedEstimateId]="selectedEstimateId"
         [scrollLeft]="scrollLeft"
@@ -35,13 +36,9 @@
 </ng-template>
 
 <ng-template #defineTakeoffItemsButton>
-  <mep-define-takeoff-items
-    (groupingDefinitionUpdated)="onGroupingDefinitionUpdated()"
-    >
-  </mep-define-takeoff-items>
+  <mep-define-takeoff-items (groupingDefinitionUpdated)="onGroupingDefinitionUpdated()"> </mep-define-takeoff-items>
 </ng-template>
 
 <ng-template #dividerTemplate>
   <img src="assets/shared/images/divider.svg" class="view-divider" alt="" />
 </ng-template>
-

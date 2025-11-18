@@ -4,9 +4,6 @@ import { DrawingGridConfig } from './drawing-grid.config';
 
 describe('DrawingGridConfig', () => {
   const DrawingGridColumnDefinitionMock = {
-    highlighter: {
-      dataField: 'highlighter',
-    },
     selection: {
       dataField: '',
     },
@@ -41,9 +38,6 @@ describe('DrawingGridConfig', () => {
     showHidePreviousVersions: {
       dataField: 'previousVersions',
     },
-    blank1: {
-      dataField: 'blank1',
-    },
   };
 
   beforeEach(() => {
@@ -62,7 +56,6 @@ describe('DrawingGridConfig', () => {
 
   it('should provide the right columns', () => {
     const dataFields = [
-      'highlighter',
       '',
       'thumbnailPath',
       'numberText',
@@ -74,7 +67,6 @@ describe('DrawingGridConfig', () => {
       'scale',
       'createdDate',
       'previousVersions',
-      'blank1',
     ];
     const config = TestBed.inject(DrawingGridConfig);
 

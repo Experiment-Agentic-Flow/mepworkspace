@@ -1,6 +1,6 @@
 import { DragDropModule } from '@angular/cdk/drag-drop';
 import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
-import { EnvironmentProviders, NgModule, Provider, computed, inject } from '@angular/core';
+import { EnvironmentProviders, NgModule, Provider, computed, inject, signal } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { HcuiCloseoutDataAccessModule } from '@hcworkspace/hcui/closeout/data-access';
 import { HcuiCloseoutFeatureModule } from '@hcworkspace/hcui/closeout/feature';
@@ -94,6 +94,7 @@ import {
   CustomAssembliesApiService,
   SharedAssembliesDataAccessModule,
 } from '@hcworkspace/shared/estimating/content/assembly-library/data-access';
+import { SharedSchedulesDataAccessModule } from '@hcworkspace/shared/estimating/schedules/data-access';
 import {
   AssembliesComponent,
   AssemblyBuilderComponent,
@@ -333,6 +334,7 @@ const providers: EnvironmentProviders | Provider = [
       feature_mergeSplit: featureFlagsApi.getFlagStatus('TruEst_LC_MergeSplitAnnotations'),
       feature_multiPage: featureFlagsApi.getFlagStatus('TruEst_LC_MultiPageRuns'),
       feature_ai_takeoff_receptacles: featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutomateTakeoffReceptacles'),
+      feature_ai_takeoff_schedules: featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutomateTakeoffSchedules'),
       feature_ai_takeoff_all: computed(
         () => !disableAiFeatures() && featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutomateTakeoffAll')()
       ),
@@ -353,11 +355,7 @@ const providers: EnvironmentProviders | Provider = [
 
   provideGraphicalTakeoffSettingsConfig(() => {
     return {
-      feature_companyDetails: computed(() => {
-        const feature = env.environment.licenseFeatures.map((f) => f.coreFeature).indexOf('FEA-MEP-CORE');
-
-        return feature !== -1;
-      }),
+      feature_companyDetails: signal(env.environment.featureCompanyDetails),
     };
   }),
   {
@@ -580,6 +578,7 @@ if (env.environment.type === 'dev') {
     AssembliesComponent,
     AssemblyBuilderComponent,
     SharedAssembliesDataAccessModule,
+    SharedSchedulesDataAccessModule,
     SharedEstimatingContentProviderTopazAssembliesFeatureModule,
     HcuiSharedUtilBreadcrumbsModule,
     SharedEstimatingContentProviderWorkbenchAssembliesFeatureModule,

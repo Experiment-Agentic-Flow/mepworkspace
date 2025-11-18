@@ -1,18 +1,22 @@
 import { Component, OnInit } from '@angular/core';
 import {
   getFailedToLoadUploads,
-  getIsFileUploaded,
-  getFailedToUploadFile,
-  getIsFileUploading,
+  getAreFilesUploaded,
+  getFailedToUploadFiles,
+  getAreFilesUploading,
   getLastLoadedAt,
-  getUploadedFileName,
+  getUploadingFileNames,
+  getSuccessfulUploadsFileNames,
+  getFailedUploadsFileNames,
   getIsDeleted,
   MaterialsGptUploadsFacade,
+  getDeleteFileName,
 } from '@hcworkspace/materials-gpt/feedme/data-access';
 import { ActionType, ToastConfig, UploadFile } from '@hcworkspace/materials-gpt/feedme/model';
 import { Store } from '@ngrx/store';
 import { Subject, takeUntil } from 'rxjs';
 import { ToastControlService } from '../../services/toast-control/toast-control.service';
+import { SidebarFacade } from '@hcworkspace/materials-gpt/shared/data-access';
 
 @Component({
   selector: 'mep-feedme',
@@ -22,30 +26,39 @@ import { ToastControlService } from '../../services/toast-control/toast-control.
 })
 export class FeedmeComponent implements OnInit {
   private readonly unsubscribe$ = new Subject<void>();
-  isFileUploading: boolean = false;
+  areFilesUploading: boolean = false;
   uploads: UploadFile[];
   lastLoadedAt: Date;
   showToastNotification: boolean;
   toastConfig: ToastConfig;
-  uploadedFileName: string;
+  uploadingFileNames: string;
+  successfulUploadsFileNames: string;
+  failedUploadsFileNames: string;
+  deleteFileName: string;
   totalResultCount: number;
   loading: boolean;
+  isMiniSidebar: boolean = false;
 
   constructor(
     private store: Store,
     private uploadsFacade: MaterialsGptUploadsFacade,
-    private toastControlService: ToastControlService
+    private toastControlService: ToastControlService,
+    private sidebarFacade: SidebarFacade
   ) {}
 
   ngOnInit(): void {
     this.loading = true;
     this.subscribeToLastLoaded();
-    this.subscribeToUploadedFileName();
-    this.subscribeToFileUploading();
-    this.subscribeToFileUploaded();
+    this.subscribeToUploadingFileNames();
+    this.subscribeToSuccessfulUploadsFileNames();
+    this.subscribeToFailedUploadsFileNames();
+    this.subscribeToDeleteFileName();
+    this.subscribeToFilesUploading();
+    this.subscribeToFilesUploaded();
     this.subscribeToFailedToLoadUploads();
-    this.subscribeToFailedToUploadFile();
+    this.subscribeToFailedToUploadFiles();
     this.subscribeToDelete();
+    this.subscribeToToggleSidebar();
   }
 
   private subscribeToLastLoaded(): void {
@@ -59,37 +72,73 @@ export class FeedmeComponent implements OnInit {
       });
   }
 
-  private subscribeToFileUploading(): void {
+  private subscribeToFilesUploading(): void {
     this.store
-      .select(getIsFileUploading)
+      .select(getAreFilesUploading)
       .pipe(takeUntil(this.unsubscribe$))
-      .subscribe((isFileUploading) => {
-        if (isFileUploading) {
-          this.toastConfig = this.toastControlService.getInfoToastConfig(ActionType.Uploading, this.uploadedFileName);
+      .subscribe((areFilesUploading) => {
+        if (areFilesUploading) {
+          this.toastConfig = this.toastControlService.getInfoToastConfig(ActionType.Uploading, this.uploadingFileNames);
           this.showToastNotification = true;
         }
-        this.isFileUploading = isFileUploading;
+        this.areFilesUploading = areFilesUploading;
       });
   }
 
-  private subscribeToUploadedFileName(): void {
+  private subscribeToUploadingFileNames(): void {
     this.store
-      .select(getUploadedFileName)
+      .select(getUploadingFileNames)
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((fileNames) => {
+        if (fileNames) {
+          this.uploadingFileNames = fileNames;
+        }
+      });
+  }
+
+  private subscribeToSuccessfulUploadsFileNames(): void {
+    this.store
+      .select(getSuccessfulUploadsFileNames)
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((fileNames) => {
+        if (fileNames) {
+          this.successfulUploadsFileNames = fileNames;
+        }
+      });
+  }
+
+  private subscribeToFailedUploadsFileNames(): void {
+    this.store
+      .select(getFailedUploadsFileNames)
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((fileNames) => {
+        if (fileNames) {
+          this.failedUploadsFileNames = fileNames;
+        }
+      });
+  }
+
+  private subscribeToDeleteFileName(): void {
+    this.store
+      .select(getDeleteFileName)
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((fileName) => {
         if (fileName) {
-          this.uploadedFileName = fileName;
+          this.deleteFileName = fileName;
         }
       });
   }
 
-  private subscribeToFileUploaded(): void {
+  private subscribeToFilesUploaded(): void {
     this.store
-      .select(getIsFileUploaded)
+      .select(getAreFilesUploaded)
       .pipe(takeUntil(this.unsubscribe$))
-      .subscribe((isFileUploaded) => {
-        if (isFileUploaded) {
-          this.toastConfig = this.toastControlService.getSuccessToastConfig(ActionType.Uploaded, this.uploadedFileName);
+      .subscribe((areFilesUploaded) => {
+        if (areFilesUploaded) {
+          this.toastConfig = this.toastControlService.getSuccessToastConfig(
+            ActionType.Uploaded,
+            this.successfulUploadsFileNames
+          );
           this.showToastNotification = true;
           this.uploadsFacade.clearFileUploaded();
         }
@@ -109,17 +158,18 @@ export class FeedmeComponent implements OnInit {
       });
   }
 
-  private subscribeToFailedToUploadFile(): void {
+  private subscribeToFailedToUploadFiles(): void {
     this.store
-      .select(getFailedToUploadFile)
+      .select(getFailedToUploadFiles)
       .pipe(takeUntil(this.unsubscribe$))
-      .subscribe((isFailedToUploadFile) => {
-        if (isFailedToUploadFile) {
+      .subscribe((isFailedToUploadFiles) => {
+        if (isFailedToUploadFiles) {
           this.toastConfig = this.toastControlService.getFailedToastConfig(
             ActionType.UploadingFailed,
-            this.uploadedFileName
+            this.failedUploadsFileNames
           );
           this.showToastNotification = true;
+          this.uploadsFacade.clearFileUploaded();
         }
       });
   }
@@ -130,14 +180,17 @@ export class FeedmeComponent implements OnInit {
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((isDeleted) => {
         if (isDeleted) {
-          this.toastConfig = this.toastControlService.getSuccessToastConfig(
-            ActionType.Deleted,
-            this.uploadedFileName
-          );
+          this.toastConfig = this.toastControlService.getSuccessToastConfig(ActionType.Deleted, this.deleteFileName);
           this.showToastNotification = true;
           this.reloadUploads();
         }
       });
+  }
+
+  private subscribeToToggleSidebar(): void {
+    this.sidebarFacade.toggleSidebar$.pipe(takeUntil(this.unsubscribe$)).subscribe((toggleSidebar) => {
+      this.isMiniSidebar = toggleSidebar;
+    });
   }
 
   ngOnDestroy(): void {

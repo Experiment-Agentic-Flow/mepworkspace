@@ -1,13 +1,13 @@
 import {
   AnnotationGroupType,
   AnnotationType,
+  DimensionVertexAnnotation,
   WorkspaceDetailScale,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import 'fabric';
 import { DecorationSpecialTypes } from './common/fabric.common-decoration-props';
-import { MiscFabricType } from './fabric.type';
 import { FabricObject, FabricObjectWith } from './fabric.object';
-
+import { MiscFabricType } from './fabric.type';
 
 export type PositionSettings = {
   scale: number;
@@ -79,6 +79,13 @@ declare global {
       };
     }
 
+    export type IPolygonWorkspaceOptions = IPolylineOptions & {
+      label?: string;
+      fontSize?: number;
+      fontFamily?: string;
+      fontWeight?: string;
+    };
+
     export class PolygonWorkspace extends fabric.Polygon {
       type: AnnotationType.polygonWorkspace;
       groupType: AnnotationGroupType.polygonWorkspace;
@@ -87,10 +94,7 @@ declare global {
       fontSize: number;
       fontFamily: string;
       fontWeight: string;
-      constructor(
-        points: { x: number; y: number }[],
-        options?: IPolylineOptions & { label?: string; fontSize?: number; fontFamily?: string; fontWeight?: string }
-      );
+      constructor(points: { x: number; y: number }[], options?: IPolygonWorkspaceOptions);
     }
 
     export class MepCanvas extends fabric.Canvas {
@@ -148,11 +152,15 @@ declare global {
       getActiveObjects(): FabricObject[];
     }
 
+    export interface IAmorphousVertexOptions extends IObjectOptions {
+      lineEnding: DimensionVertexAnnotation['lineEnding'];
+    }
+
     export class AmorphousVertex extends fabric.Object {
       readonly type: AnnotationType.amorphousVertex;
-      lineEnding: 'singleLine' | 'doubleLine' | 'circle' | 'arrow' | 'reverseArrow';
+      lineEnding: DimensionVertexAnnotation['lineEnding'];
       static fromObject(object: any, callback?: any, forceAsync?: any): AmorphousVertex;
-      constructor(options?: ICircleOptions & { polygon?: any });
+      constructor(options?: IAmorphousVertexOptions);
       initialize(this: AmorphousVertex, options?: IObjectOptions): AmorphousVertex;
     }
 
@@ -175,12 +183,17 @@ declare global {
       resizeToTextWidth(this: StickyNote): void;
     }
 
+    export type IRectangleWorkspaceOptions = IRectOptions & {
+      label?: string;
+      fontSize?: number;
+      fontFamily?: string;
+      fontWeight?: string;
+    };
+
     export class RectangleWorkspace extends fabric.Rect {
       type: AnnotationType.rectangularWorkspace;
       groupType: AnnotationGroupType.rectangularWorkspace;
-      constructor(
-        options?: IRectOptions & { label?: string; fontSize?: number; fontFamily?: string; fontWeight?: string }
-      );
+      constructor(options?: IRectangleWorkspaceOptions);
       detailScale: WorkspaceDetailScale;
       label: string;
       fontSize: number;
@@ -217,6 +230,22 @@ declare global {
       readonly type: MiscFabricType.outline;
       constructor();
       initialize(this: AnnotationOutline, points: any, options?: IPolylineOptions): any;
+    }
+
+    export type IAvoidanceAreaOptions = IPolylineOptions & {
+      customDescription?: string;
+      fontSize?: number;
+      fontFamily?: string;
+      fontWeight?: string;
+    };
+    export class AvoidanceArea extends fabric.Polygon {
+      type: AnnotationType.avoidanceArea;
+      groupType: AnnotationGroupType.avoidanceArea;
+      customDescription: string;
+      fontSize: number;
+      fontFamily: string;
+      fontWeight: string;
+      constructor(points: { x: number; y: number }[], options?: IAvoidanceAreaOptions);
     }
   }
 }

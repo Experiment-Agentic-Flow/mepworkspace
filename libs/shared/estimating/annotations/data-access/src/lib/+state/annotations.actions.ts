@@ -256,15 +256,6 @@ export const linkAnnotationGroup = createAction(
   (payload: { groupId: string; takeoffId: string }) => payload
 );
 
-export const linkAnnotationSuccess = createAction(
-  '[Annotations] Link Annotation Success',
-  (estimateLineItemId: string, measurementId: string, itemDescription: string) => ({
-    estimateLineItemId,
-    measurementId,
-    itemDescription,
-  })
-);
-
 export const unlinkTakeoffs = createAction(
   '[Annotations] Unlink Takeoffs',
   (payload: { unlinkTakeoffIds: UnlinkTakeoffId[] }) => payload
@@ -468,7 +459,6 @@ const allAnnotationActions = union({
   automaticallyAlignDrawingsSuccess,
   automaticallyAlignDrawingsError,
   linkAnnotationGroup,
-  linkAnnotationSuccess,
   unlinkTakeoffs,
   unlinkTakeoffsSuccess,
   unlinkTakeoffsError,

@@ -52,6 +52,7 @@ export const environment: IEnvironment = {
     useLicenseV4: LicenseV4Using.On,
     organizeDrawings: false,
     isProjectAddressVisible: false,
+    supportAssistant: true,
   },
   scalesURI: 'https://dev-services.trimbleplatform.ninja/drawings/scales',
   organizerURI: 'https://org-api.us-east-1.stage.connect.trimble.com/v1/',
@@ -66,4 +67,6 @@ export const environment: IEnvironment = {
     //return 'https://localhost:50015/emails';
     return 'https://dev-services.trimbleplatform.ninja/emails';
   },
+  cmsAuthUrl: 'https://dev-services.trimbleplatform.ninja/cmsauthtokens',
+  agentName: 'LiveCountAssistantAgent',
 };

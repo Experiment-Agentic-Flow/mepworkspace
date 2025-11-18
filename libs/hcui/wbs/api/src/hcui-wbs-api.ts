@@ -1,4 +1,3 @@
-import { createNode } from './../../data-access/src/lib/+state/wbs.actions';
 import { Signal } from '@angular/core';
 import { WbsNode, WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
 import { Observable } from 'rxjs';
@@ -12,7 +11,7 @@ export abstract class HcuiWbsApi {
   wbsNodesList$: Observable<WbsNode[]>;
   wbsNodesList: Signal<WbsNode[]>;
   allWbsNodesList$: Observable<WbsNode[]>;
-  customerForestId$: Observable<string>;
+  customerForestId: Signal<string>;
   lastCreatedNode: Signal<WbsNode>;
   estimateWbsReferenceTrees$: Observable<WbsReferenceData[]>;
   nodesLoaded$: Observable<boolean>;

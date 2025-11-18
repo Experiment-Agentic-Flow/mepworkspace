@@ -15,12 +15,12 @@ describe(FieldListDropdownComponent.name, () => {
 
   beforeEach(async() => {
     await TestBed.configureTestingModule({
-      imports: [FormsModule],
-      declarations: [
+      imports: [
         FieldListDropdownComponent, 
         TextInputErrorComponent, 
         TextInputComponent, 
-        FieldListComponent
+        FieldListComponent,
+        FormsModule
       ],
       providers: [
         provideRouter([])

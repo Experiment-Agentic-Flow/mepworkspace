@@ -1,4 +1,6 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { Actions } from '@ngrx/effects';
 import { ScannedActionsSubject, Store } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
@@ -84,7 +86,7 @@ describe('Service: TakeoffOrchestrator', () => {
       estimateLineItemId: 'estimateLineItemId1',
       length: 0,
       itemDescription: 'itemDescription',
-      annotationSourceName: 'recepticle',
+      annotationSourceName: 'receptacle',
       drawingId: 'drawing-1',
     };
 
@@ -155,25 +157,54 @@ describe('Service: TakeoffOrchestrator', () => {
     expect(emits[0]).toEqual({ deleteErrorInformation: deleteErrorInformation });
   });
 
-  describe('isChangeScaleInProgress$', () => {
+  it('unlinkErrorInformation$ should emit when unlinkAnnotationFailed action is dispatched', () => {
+    const facade = TestBed.inject(TakeoffOrchestratorFacade);
+    const errorPayload = {
+      unlinkErrorInformation: {
+        errorMessage: 'Failed to unlink annotation',
+      },
+    };
+
+    const emits: any[] = [];
+    facade.unlinkErrorInformation$.subscribe((result) => emits.push(result));
+
+    actionsSubject.next(TakeoffOrchestratorActions.unlinkAnnotationFailed(errorPayload));
+
+    expect(emits).toHaveLength(1);
+    expect(emits[0].unlinkErrorInformation).toEqual(errorPayload.unlinkErrorInformation);
+  });
+
+  it('linkErrorInformation$ should emit when linkLineItemAnnotationFailed action is dispatched', () => {
+    const facade = TestBed.inject(TakeoffOrchestratorFacade);
+    const errorPayload = {
+      linkErrorInformation: {
+        errorMessage: 'Failed to link line item',
+      },
+    };
+
+    const emits: any[] = [];
+    facade.linkErrorInformation$.subscribe((result) => emits.push(result));
+
+    actionsSubject.next(TakeoffOrchestratorActions.linkLineItemAnnotationFailed(errorPayload));
+
+    expect(emits).toHaveLength(1);
+    expect(emits[0].linkErrorInformation).toEqual(errorPayload.linkErrorInformation);
+  });
+
+  describe('isChangeScaleInProgress', () => {
     let facade: TakeoffOrchestratorFacade;
 
     beforeEach(() => {
+      jest.useFakeTimers();
       facade = TestBed.inject(TakeoffOrchestratorFacade);
     });
 
-    it('should emit true when updateTakeoffByScaleChange action is dispatched', (done) => {
-      jest.useFakeTimers();
+    afterEach(() => {
+      jest.useRealTimers();
+    });
 
-      const emittedValues: boolean[] = [];
-      const subscription = facade.isChangeScaleInProgress$.subscribe((value) => {
-        emittedValues.push(value);
-        if (value === true) {
-          expect(emittedValues).toEqual([true]);
-          subscription.unsubscribe();
-          done();
-        }
-      });
+    it('should emit true when updateTakeoffByScaleChange action is dispatched', () => {
+      expect(facade.isChangeScaleInProgress()).toBe(false);
 
       actionsSubject.next(
         TakeoffOrchestratorActions.updateTakeoffByScaleChange({
@@ -187,12 +218,25 @@ describe('Service: TakeoffOrchestrator', () => {
       );
 
       jest.advanceTimersByTime(200);
-      jest.useRealTimers();
+
+      expect(facade.isChangeScaleInProgress()).toBe(true);
     });
 
-    it('should emit false when updateTakeoffByScaleChangeSuccess action is dispatched', (done) => {
-      const isInProgress = jest.fn();
-      const subscription = facade.isChangeScaleInProgress$.subscribe(isInProgress);
+    it('should emit false when updateTakeoffByScaleChangeSuccess action is dispatched', () => {
+      actionsSubject.next(
+        TakeoffOrchestratorActions.updateTakeoffByScaleChange({
+          updateByScaleChange: {
+            estimateId: 'test-estimate',
+            newScale: { id: 'scale-id' } as any,
+            drawingId: 'drawing-123',
+            scaleMultiplierRatio: 1.5,
+          },
+        })
+      );
+
+      jest.advanceTimersByTime(200);
+
+      expect(facade.isChangeScaleInProgress()).toBe(true);
 
       actionsSubject.next(
         TakeoffOrchestratorActions.updateTakeoffByScaleChangeSuccess({
@@ -203,21 +247,24 @@ describe('Service: TakeoffOrchestrator', () => {
         })
       );
 
-      setTimeout(() => {
-        expect(isInProgress).toHaveBeenCalledWith(false);
-        subscription.unsubscribe();
-        done();
-      }, 0);
+      expect(facade.isChangeScaleInProgress()).toBe(false);
     });
 
-    it('should emit false when updateTakeoffByScaleChangeFailed action is dispatched', (done) => {
-      const subscription = facade.isChangeScaleInProgress$.subscribe((value) => {
-        if (value === false) {
-          expect(value).toBe(false);
-          subscription.unsubscribe();
-          done();
-        }
-      });
+    it('should emit false when updateTakeoffByScaleChangeFailed action is dispatched', () => {
+      actionsSubject.next(
+        TakeoffOrchestratorActions.updateTakeoffByScaleChange({
+          updateByScaleChange: {
+            estimateId: 'test-estimate',
+            newScale: { id: 'scale-id' } as any,
+            drawingId: 'drawing-123',
+            scaleMultiplierRatio: 1.5,
+          },
+        })
+      );
+
+      jest.advanceTimersByTime(200);
+
+      expect(facade.isChangeScaleInProgress()).toBe(true);
 
       actionsSubject.next(
         TakeoffOrchestratorActions.updateTakeoffByScaleChangeFailed({
@@ -225,6 +272,65 @@ describe('Service: TakeoffOrchestrator', () => {
           drawingId: 'drawing-123',
         })
       );
+
+      expect(facade.isChangeScaleInProgress()).toBe(false);
+    });
+  });
+
+  describe('takeoffAnnotationGroups and setTakeoffAnnotationGroups', () => {
+    it('setTakeoffAnnotationGroups() should dispatch setTakeoffAnnotationGroups action with annotation groups', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jest.fn();
+      const subject = TestBed.inject(TakeoffOrchestratorFacade);
+      const annotationGroups: AnnotationGroup[] = [
+        {
+          id: 'group-1',
+        } as AnnotationGroup,
+        {
+          id: 'group-2',
+        } as AnnotationGroup,
+      ];
+
+      subject.setTakeoffAnnotationGroups(annotationGroups);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        TakeoffOrchestratorActions.setTakeoffAnnotationGroups({ annotationGroups })
+      );
+    });
+
+    it('takeoffAnnotationGroups should return annotation groups signal from store', () => {
+      const storeMock = TestBed.inject(Store);
+      const mockAnnotationGroups: AnnotationGroup[] = [
+        {
+          id: 'group-1',
+        } as AnnotationGroup,
+      ];
+
+      jest.spyOn(storeMock, 'selectSignal').mockImplementation((selector: any) => {
+        if (selector === TakeoffOrchestratorSelectors.getTakeoffAnnotationGroups) {
+          return signal(mockAnnotationGroups);
+        }
+        return signal([]);
+      });
+
+      const subject = TestBed.inject(TakeoffOrchestratorFacade);
+
+      expect(subject.takeoffAnnotationGroups()).toEqual(mockAnnotationGroups);
+    });
+
+    it('takeoffAnnotationGroups should return empty array when no annotation groups exist', () => {
+      const storeMock = TestBed.inject(Store);
+
+      jest.spyOn(storeMock, 'selectSignal').mockImplementation((selector: any) => {
+        if (selector === TakeoffOrchestratorSelectors.getTakeoffAnnotationGroups) {
+          return signal([]);
+        }
+        return signal([]);
+      });
+
+      const subject = TestBed.inject(TakeoffOrchestratorFacade);
+
+      expect(subject.takeoffAnnotationGroups()).toEqual([]);
     });
   });
 });

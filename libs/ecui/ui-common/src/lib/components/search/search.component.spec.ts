@@ -10,8 +10,7 @@ describe(SearchComponent.name, () => {
 
   beforeEach(async() => {
     await TestBed.configureTestingModule({
-      imports: [FormsModule],
-      declarations:[SearchComponent]
+      imports: [SearchComponent, FormsModule],
     }).compileComponents();
   });
 

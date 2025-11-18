@@ -1,5 +1,5 @@
 import { Component, OnInit, ViewChild, Input, Output, EventEmitter, OnDestroy, ElementRef } from '@angular/core';
-import { CostTypeDto } from '@hcworkspace/ecui/shared/cost-types/data-access';
+import { CostTypeDto } from '@hcworkspace/ecui/shared/cost-types/model';
 import { CosttypesFacade } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { CosttypeService } from '@hcworkspace/ecui/shared/cost-types/data-access';
@@ -13,13 +13,12 @@ import {
   SnackbarService,
   BaseModalData,
   SnackbarEntryActionType,
-  BsComboBoxComponent,
   MoreKeys,
   SnackbarEntryMessageType
 } from '@hcworkspace/ecui/ui-common';
 import { FieldUtils } from '@hcworkspace/ecui/utils-common';
-import { EditingCostTypeRow } from '../../editing-cost-type-row';
-import { CostTypeTemplate, CostTypeTemplates } from '../../cost-type-templates';
+import { CostTypeTemplates } from '@hcworkspace/ecui/shared/cost-types/model';
+import { EditingCostTypeRow } from './editing-cost-type-row';
 
 @Component({
   selector: 'twineworkspace-cost-type-row',
@@ -69,7 +68,7 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
 
   private unsubscribe = new Subject<void>();
 
-  public costTypesTemplates: CostTypeTemplate[] = [];
+  public costTypesTemplates: CostTypeTemplates[] = [];
   public costTypeNameMaxLength = CostTypeDto.constraints.name.maxLength;
   public costTypeNameMinLength = CostTypeDto.constraints.name.minLength;
 
