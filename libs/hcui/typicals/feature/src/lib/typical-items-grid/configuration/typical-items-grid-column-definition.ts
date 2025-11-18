@@ -7,9 +7,8 @@ import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { Origin } from '@hcworkspace/takeoff/estimate/model';
 import { PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
-import { SourceCellTemplateComponent } from '@hcworkspace/takeoff/estimate/feature';
+import { QuantityColumnFactory, SourceCellTemplateComponent } from '@hcworkspace/takeoff/estimate/feature';
 import { DiscountMultiplierCellTemplateComponent } from '@hcworkspace/takeoff/estimate/ui';
-import { CountLengthCellTemplateComponent } from '@hcworkspace/hcui/takeoff/shared/ui';
 import { WbsColumnFactory } from '@hcworkspace/hcui/wbs/feature';
 
 @Injectable()
@@ -21,6 +20,8 @@ export class TypicalItemsGridColumnDefinition implements OnDestroy {
   drawings: Drawing[];
   physicalDrawings: PhysicalDrawing[];
   private readonly unsubscribe$ = new Subject<void>();
+  private readonly quantityColumnFactory = inject(QuantityColumnFactory);
+  
   constructor(
     private translocoService: TranslocoService,
     private hcuiEstimatesApi: HcuiEstimatesApi,
@@ -86,46 +87,11 @@ export class TypicalItemsGridColumnDefinition implements OnDestroy {
     allowSorting: false,
   });
 
-  length = createColumnOptions({
-    alignment: 'right',
-    caption: this.translocoService.translate('typicals.typicalItems.grid.length'),
-    dataField: 'length',
-    name: 'length',
-    width: 95,
-    customCellTemplate: {
-      templateName: 'countLengthTemplate',
-      component: CountLengthCellTemplateComponent,
-    },
-    allowEditing: false,
-    allowSorting: false,
-    showInColumnChooser: false,
-  });
+  length = this.quantityColumnFactory.createQuantityColumn('length');
 
-  count = createColumnOptions({
-    alignment: 'right',
-    caption: this.translocoService.translate('typicals.typicalItems.grid.count'),
-    dataField: 'count',
-    name: 'count',
-    width: 95,
-    customCellTemplate: {
-      templateName: 'countLengthTemplate',
-      component: CountLengthCellTemplateComponent,
-    },
-    allowEditing: false,
-    allowSorting: false,
-    showInColumnChooser: false,
-  });
+  count = this.quantityColumnFactory.createQuantityColumn('count');
 
-  quantityCountLength = createColumnOptions({
-    alignment: 'center',
-    dataField: undefined,
-    name: 'countlength',
-    isBand: true,
-    caption: this.translocoService.translate('typicals.typicalItems.grid.quantity'),
-    columns: [this.length, this.count],
-    allowEditing: true,
-    allowSorting: false,
-  });
+  quantityCountLength = this.quantityColumnFactory.createQuantityColumnGroup(this.length, this.count);
 
   price = createColumnOptions({
     alignment: 'right',
