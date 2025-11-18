@@ -37,6 +37,7 @@ describe('WbsItemsRowComponent', () => {
   beforeEach(async() => {
     await TestBed.configureTestingModule({
       imports: [
+        PrimaryButtonComponent,
         RouterTestingModule,
         FormsModule,
         HttpClientModule,
@@ -55,7 +56,7 @@ describe('WbsItemsRowComponent', () => {
         WbsItemsContainerComponent,
         WbsItemRowComponent,
         WbsSettingsComponent,
-        WbsSettingsLevelComponent, MockComponent(MoreMenuComponent), TextInputComponent, TextInputErrorComponent, BsSimpleModalComponent, BsConfirmModalComponent, PrimaryButtonComponent, 
+        WbsSettingsLevelComponent, MockComponent(MoreMenuComponent), TextInputComponent, TextInputErrorComponent, BsSimpleModalComponent, BsConfirmModalComponent, 
       ],
       providers: [
         { provide: Store },

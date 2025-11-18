@@ -49,6 +49,11 @@ describe('ProtectivedeviceSingleBaseComponent', () => {
     let protectivedeviceFacade: MockProtectivedeviceFacade;
     let navigationService: MockNavigationService;
 
+    // Shared test constants
+    const projectId = 'project1';
+    const ownerId = 'owner1';
+    const locationId = 'location1';
+
     beforeEach(() => {
         TestBed.configureTestingModule({
             providers: [
@@ -58,7 +63,7 @@ describe('ProtectivedeviceSingleBaseComponent', () => {
                 {
                     provide: ActivatedRoute,
                     useValue: {
-                      params: of({ projectId: 'project1', ownerId: 'owner1', locationId: 'location1' }),
+                      params: of({ projectId, ownerId, locationId }),
                       snapshot: {
                         paramMap: new Map([
                           ['projectId', 'testProject'],
@@ -85,20 +90,20 @@ describe('ProtectivedeviceSingleBaseComponent', () => {
         navigationService = TestBed.inject(ProtectivedeviceSelectorNavigationService) as unknown as MockNavigationService;
 
         component = TestBed.inject(TestProtectivedeviceSingleComponent);
-        component['_projectId'] = 'project1';
-        component['_ownerId'] = 'owner1';
-        component['_locationId'] = 'location1';
+        component['_projectId'] = projectId;
+        component['_ownerId'] = ownerId;
+        component['_locationId'] = locationId;
     });
 
     it('should initialize and handle navigation action if action is Select', () => {
         component.ngOnInit();
-        expect(protectivedeviceFacade.handleNavigationAction).toHaveBeenCalledWith('project1', 'owner1', 'location1');
+        expect(protectivedeviceFacade.handleNavigationAction).toHaveBeenCalledWith(projectId, ownerId, locationId);
     });
 
     it('should initialize but not get combination options if action is not Select', () => {
         navigationService.action = NavigationServiceAction.NoAction;        
         component.ngOnInit();
-        expect(protectivedeviceFacade.getCombinationOptions).not.toHaveBeenCalledWith('project1', 'owner1', 'location1');
+        expect(protectivedeviceFacade.getCombinationOptions).not.toHaveBeenCalledWith(projectId, ownerId, locationId);
     });
 
     it('should show protective device if deviceCombinationEntity exists and showPdc returns true', () => {
@@ -108,16 +113,16 @@ describe('ProtectivedeviceSingleBaseComponent', () => {
 
     it('should add a device when onAddDevice is called', () => {
         component.onAddDevice(CircuitProtectionDeviceType.Ocpd);
-        expect(protectivedeviceFacade.addDevice).toHaveBeenCalledWith('project1', 'owner1', 'location1', CircuitProtectionDeviceType.Ocpd);
+        expect(protectivedeviceFacade.addDevice).toHaveBeenCalledWith(projectId, ownerId, locationId, CircuitProtectionDeviceType.Ocpd);
     });
 
     it('should remove a device when onRemoveDevice is called', () => {
         component.onRemoveDevice(CircuitProtectionDeviceType.Ocpd);
-        expect(protectivedeviceFacade.removeDevice).toHaveBeenCalledWith(CircuitProtectionDeviceType.Ocpd);
+        expect(protectivedeviceFacade.removeDevice).toHaveBeenCalledWith(projectId, ownerId, locationId,CircuitProtectionDeviceType.Ocpd);
     });
 
     it('should save cable protection when saveCableProtection is called', () => {
         component.saveCableProtection();
-        expect(protectivedeviceFacade.applyCombinationChanges).toHaveBeenCalledWith('project1', 'owner1', 'location1');
+        expect(protectivedeviceFacade.applyCombinationChanges).toHaveBeenCalledWith(projectId, ownerId, locationId);
     });
 });
