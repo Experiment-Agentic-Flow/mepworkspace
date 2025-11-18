@@ -123,7 +123,6 @@ describe(TabsComponent.name, () => {
     </twn-tabs>
   `,
   imports: [TabsComponent, TabComponent],
-  standalone: true
 })
 class TestTabsComponent {
   @ViewChild(TabsComponent) tabsComp: TabsComponent;

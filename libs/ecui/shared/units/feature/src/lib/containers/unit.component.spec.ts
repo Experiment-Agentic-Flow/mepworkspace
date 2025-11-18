@@ -159,17 +159,17 @@ describe('UnitComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
         TranslocoLocaleModule,
-        StoreModule.forRoot({})
+        StoreModule.forRoot({}),
+        UnitComponent, UnitRowContainerComponent, UnitRowExpandedComponent, SectionHeaderComponent, BreadcrumbComponent, SpinnerComponent, BsSimpleModalComponent, MockComponent(MoreMenuComponent)
       ],
-      declarations: [UnitComponent, UnitRowContainerComponent, UnitRowExpandedComponent, SectionHeaderComponent,BreadcrumbComponent, SpinnerComponent, BsSimpleModalComponent, MockComponent(MoreMenuComponent)],
       providers: [
         SnackbarService,
         { provide: Store },
-        { provide: UnitRepository, useFactory: () => unitRepositoryStub },  
+        { provide: UnitRepository, useFactory: () => unitRepositoryStub },
         { provide: UnitsFacade, useFactory: () => unitsFacadeStub }
       ]
     }).compileComponents();
