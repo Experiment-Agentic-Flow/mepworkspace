@@ -6,6 +6,7 @@ import { TranslocoModule } from '@jsverse/transloco';
   selector: 'mep-grid-filters-count',
   templateUrl: './grid-filters-count.component.html',
   styleUrls: ['./grid-filters-count.component.scss'],
+  standalone: true,
   imports: [CommonModule, TranslocoModule],
 })
 export class GridFiltersCountComponent {

@@ -237,7 +237,6 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
     //set up toolbar before loading the Group state
     this.prepareToolbar();
     this.loadColumnGroupingState();
-    this.setupFilterRowMonitoring();
   }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -309,22 +308,6 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
         }
       }
     }
-  }
-
-  private setupFilterRowMonitoring() {
-    if (!this.gridOptions.showFiltersCount) {
-      return;
-    }
-    // onContentReady fires after all filter changes and ensures grid state is stable
-    // This catches all filter types: filter row, header filters, search panel, etc.
-    this.dxGrid.onContentReady
-      .pipe(
-        takeUntil(this.destroyed$),
-        debounceTime(50) // Debounce multiple rapid events during filter operations
-      )
-      .subscribe(() => {
-        this.updateFiltersCount();
-      });
   }
 
   setCellElementDisabled(cellElement: HTMLElement) {
@@ -483,15 +466,15 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
     this.dxGrid.instance.beginUpdate();
 
     visibleColumns.forEach((column) => {
+      const columnIdentifier = column.dataField || column.name;
       // Clear filter row value
-      if (column.filterValue !== null && column.filterValue !== undefined) {
-        this.dxGrid.instance.columnOption(column.dataField || column.name, 'filterValue', null);
+      if (this.hasActiveFilterValue(column.filterValue)) {
+        this.dxGrid.instance.columnOption(columnIdentifier, 'filterValue', null);
       }
 
       // Clear header filter values (multi-select filters)
-      if (column.filterValues && column.filterValues.length > 0) {
-        this.dxGrid.instance.columnOption(column.dataField || column.name, 'filterValues', null);
-        console.log('cleared header filter for column:', column.dataField || column.name);
+      if (this.hasActiveFilterValues(column.filterValues)) {
+        this.dxGrid.instance.columnOption(columnIdentifier, 'filterValues', null);
       }
     });
 
@@ -858,20 +841,15 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
       this.filtersCount.set(0);
       return;
     }
-    let count = 0;
 
-    for (const column of visibleColumns) {
+    const activeFiltersCount = visibleColumns.filter((column) => {
       if (this.hasActiveFilterValue(column.filterValue)) {
-        count++;
-        continue;
+        return true;
       }
-      // Only check filterValues if filterValue wasn't found
-      if (this.hasActiveFilterValues(column.filterValues)) {
-        count++;
-      }
-    }
+      return this.hasActiveFilterValues(column.filterValues);
+    }).length;
 
-    this.filtersCount.set(count);
+    this.filtersCount.set(activeFiltersCount);
   }
 
   private hasActiveFilterValue(value: any): boolean {
