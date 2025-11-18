@@ -11,3 +11,4 @@ export * from './lib/transloco.scope';
 export * from './lib/components/adaptive-layout-takeoff-container/adaptive-layout-takeoff-container.component';
 export * from './lib/components/takeoff-container-switcher/takeoff-container-switcher.component';
 export * from './lib/services/takeoff-toolbar-items.service';
+export * from './lib/services/quantity-column.factory';

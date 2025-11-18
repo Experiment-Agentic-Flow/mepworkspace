@@ -116,28 +116,12 @@ describe('TypicalItemsGridColumnDefinition', () => {
         propertyName: 'count',
         expected: {
           dataField: 'count',
-          alignment: 'right',
-          width: 95,
-          customCellTemplate: {
-            templateName: 'countLengthTemplate',
-            component: CountLengthCellTemplateComponent,
-          },
-          allowSorting: false,
-          allowEditing: false,
         },
       },
       {
         propertyName: 'length',
         expected: {
           dataField: 'length',
-          alignment: 'right',
-          width: 95,
-          customCellTemplate: {
-            templateName: 'countLengthTemplate',
-            component: CountLengthCellTemplateComponent,
-          },
-          allowSorting: false,
-          allowEditing: false,
         },
       },
       {
