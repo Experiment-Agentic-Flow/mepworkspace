@@ -52,7 +52,7 @@ All code must follow **Angular 20+** practices:
 
 ### Code Quality & Reviews
 
-All review commands utilize the dedicated Angular Reviewer chat mode (`angular-reviewer.chatmode.md`) which enforces:
+All review commands utilize the dedicated Angular Reviewer agent mode (`agents/angular-reviewer.agent.md`) which enforces:
 - Nx layering & architectural boundaries
 - Modern Angular 20+ patterns (standalone, signals, `@if/@for/@defer`)
 - RxJS hygiene & subscription management (`takeUntilDestroyed`)
@@ -77,7 +77,7 @@ All review commands utilize the dedicated Angular Reviewer chat mode (`angular-r
 
 #### Pull Request Reviews (Bitbucket)
 
-**IMPORTANT:** All PR reviews MUST be performed via the **Bitbucket MCP server** with the following repository details:
+**IMPORTANT:** All PR reviews MUST be performed via the **Bitbucket MCP server** using the Angular Reviewer agent mode (`agents/angular-reviewer.agent.md`) with the following repository details:
 - **Bitbucket Project:** `MP`
 - **Bitbucket Repository:** `mepworkspace`
 
@@ -85,13 +85,13 @@ All review commands utilize the dedicated Angular Reviewer chat mode (`angular-r
 
 When a user requests a PR review (e.g. `/review pr 1234`):
 1. Use `bitbucket-mcp` to fetch the pull request metadata (title, author, branches).
-2. Call the `get_diff` method to retrieve all file changes for the PR.
-3. Classify each changed file by Nx layer (apps / libs/{domain}/{feature}/{type}).
-4. Detect forbidden imports (ui→feature/data-access, data-access→feature/ui, cross-domain feature coupling).
-5. Run Angular Reviewer rule set over each diff hunk (architecture, Angular patterns, signals/RxJS, performance, security, a11y, testing).
-6. Aggregate findings; deduplicate repeated violations (one generalized recommendation with examples).
-7. Compute Risk Score: `score = 20 + 5*log10(added+1) + 10*violations + 8*security + 4*missing_tests` → classify (Low/Moderate/High/Critical).
-8. Output structured review using the response template defined in `angular-reviewer.chatmode.md` (Summary → Risk Matrix → Detailed Findings → Suggested Patches → Metrics → Follow-up).
+3. Call the `get_diff` method to retrieve all file changes for the PR.
+4. Classify each changed file by Nx layer (apps / libs/{domain}/{feature}/{type}).
+5. Detect forbidden imports (ui→feature/data-access, data-access→feature/ui, cross-domain feature coupling).
+6. Run Angular Reviewer rule set over each diff hunk (architecture, Angular patterns, signals/RxJS, performance, security, a11y, testing).
+7. Aggregate findings; deduplicate repeated violations (one generalized recommendation with examples).
+8. Compute Risk Score: `score = 20 + 5*log10(added+1) + 10*violations + 8*security + 4*missing_tests` → classify (Low/Moderate/High/Critical).
+9. Output structured review using the response template defined in `agents/angular-reviewer.agent.md` (Summary → Risk Matrix → Detailed Findings → Suggested Patches → Metrics → Follow-up).
 
 If the PR includes new services/components/effects without corresponding spec updates, flag as at least Medium severity (Testing) and include an action item.
 
@@ -121,7 +121,7 @@ When a user requests to fix review comments on a specific PR (e.g. `/fix pr 1234
 5. For each actionable comment:
    - Read the affected file(s) using `read_file` tool
    - Analyze the context and suggested fix
-   - **Apply fixes following Angular Reviewer principles** from `angular-reviewer.chatmode.md`
+   - **Apply fixes following Angular Reviewer principles** from `agents/angular-reviewer.agent.md`
    - Apply changes using `replace_string_in_file` or `insert_edit_into_file`
    - Validate with `get_errors` tool
 6. Provide summary of changes made and any items requiring manual intervention.

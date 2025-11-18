@@ -8,7 +8,7 @@
 .github/
 ├── README.md                    # This file - navigation and overview
 ├── copilot-instructions.md      # Main Copilot configuration entry point
-├── chatmodes/                   # Custom chat modes for specialized tasks
+├── agents/                      # Custom agent modes for specialized tasks
 ├── instructions/                # Workflow processes and guidelines
 ├── prompts/                     # AI generation prompts and templates
 └── templates/                   # Reusable output format templates
@@ -39,11 +39,11 @@
 |------|---------|---------|
 | [`copilot-instructions.md`](copilot-instructions.md) | **Main entry point** - references all other configs, defines Angular 20+ standards, quick commands | GitHub Copilot (auto-loaded) |
 
-### 💬 Chat Modes
+### 💬 Agent Modes
 
 | File | Purpose | Trigger |
 |------|---------|---------|
-| [`chatmodes/angular-reviewer.chatmode.md`](chatmodes/angular-reviewer.chatmode.md) | Specialized code review mode with Nx layering, Angular patterns, security, and performance analysis | `/review`, `/review branch`, `/review pr` commands |
+| [`agents/angular-reviewer.agent.md`](agents/angular-reviewer.agent.md) | Specialized code review mode with Nx layering, Angular patterns, security, and performance analysis | `/review`, `/review branch`, `/review pr` commands |
 
 ### 📖 Instructions (Workflows & Guidelines)
 
@@ -87,21 +87,21 @@
 
 | Command | Description | Configuration |
 |---------|-------------|---------------|
-| `/review` | General code review of current file/staged changes | `chatmodes/angular-reviewer.chatmode.md` |
-| `/review performance` | Performance bottleneck analysis | `chatmodes/angular-reviewer.chatmode.md` |
-| `/review security` | Security vulnerability scan | `chatmodes/angular-reviewer.chatmode.md` |
-| `/review best-practices` | Angular best practices suggestions | `chatmodes/angular-reviewer.chatmode.md` |
-| `/review accessibility` | Accessibility (a11y) review | `chatmodes/angular-reviewer.chatmode.md` |
-| `/review complexity` | Code complexity & refactoring opportunities | `chatmodes/angular-reviewer.chatmode.md` |
+| `/review` | General code review of current file/staged changes | `agents/angular-reviewer.agent.md` |
+| `/review performance` | Performance bottleneck analysis | `agents/angular-reviewer.agent.md` |
+| `/review security` | Security vulnerability scan | `agents/angular-reviewer.agent.md` |
+| `/review best-practices` | Angular best practices suggestions | `agents/angular-reviewer.agent.md` |
+| `/review accessibility` | Accessibility (a11y) review | `agents/angular-reviewer.agent.md` |
+| `/review complexity` | Code complexity & refactoring opportunities | `agents/angular-reviewer.agent.md` |
 | `/review branch` | Comprehensive branch review vs develop | `prompts/review-branch-changes.prompt.md` |
-| `/review pr <id>` | Review specific pull request (Bitbucket) | `chatmodes/angular-reviewer.chatmode.md` |
+| `/review pr <id>` | Review specific pull request (Bitbucket) | `agents/angular-reviewer.agent.md` |
 
 ### Automation
 
 | Command | Description | Configuration |
 |---------|-------------|---------------|
 | `/create-prd <JIRA-KEY>` | Generate implementation-ready PRD from Jira ticket | `instructions/create-prd.instructions.md` |
-| `/refactor` | Get refactoring suggestions | `chatmodes/angular-reviewer.chatmode.md` |
+| `/refactor` | Get refactoring suggestions | `agents/angular-reviewer.agent.md` |
 | `/doc generate` | Create component/service documentation | `chatmodes/angular-reviewer.chatmode.md` |
 | `/commit` | Generate conventional commit message | `chatmodes/angular-reviewer.chatmode.md` |
 | `/scan secrets` | Check for committed credentials | `chatmodes/angular-reviewer.chatmode.md` |
