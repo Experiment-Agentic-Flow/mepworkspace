@@ -165,6 +165,7 @@ import { NavigationService } from './services/navigation.service';
 import { SetJobErrorComponent } from './set-job-error/set-job-error.component';
 import { SetJobComponent } from './set-job/set-job.component';
 import { TranslocoHttpLoader } from './transloco.loader';
+import { SharedSchedulesDataAccessModule } from '@hcworkspace/shared/estimating/schedules/data-access';
 
 @NgModule({
   declarations: [AppComponent, SetJobComponent, SetJobErrorComponent],
@@ -239,6 +240,7 @@ import { TranslocoHttpLoader } from './transloco.loader';
     LivecountMepGridViewsDataAccessModule,
     LivecountMepGridViewsFeatureModule,
     ConnectionInterruptedComponent,
+    SharedSchedulesDataAccessModule,
   ],
   providers: [
     {
