@@ -168,10 +168,6 @@ export class SelectionRectangleService {
         rectangle.canvas.requestRenderAll();
       }
     });
-
-    if (this.selectionRectangleAnnotations.length > 0 && this.selectionRectangleAnnotations[0].canvas) {
-      this.selectionRectangleAnnotations[0].canvas.requestRenderAll();
-    }
   }
 
    async getSelectionAsImageUrl(pngPath: string, rectangleId: string) {
