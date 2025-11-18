@@ -102,6 +102,8 @@ export class ContextProcessor {
       case AnnotationGroupType.manualCountTakeoff:
       case AnnotationGroupType.autoCountTakeoff:
         return contextInfo.runLength >= 1;
+      case AnnotationGroupType.avoidanceArea:
+        return contextInfo.runLength > 2;
       case AnnotationGroupType.polygonWorkspace:
       case AnnotationGroupType.polygon:
       case AnnotationGroupType.areaTakeoff:

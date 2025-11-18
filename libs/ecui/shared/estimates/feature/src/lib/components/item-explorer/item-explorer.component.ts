@@ -26,7 +26,7 @@ import {
 } from '@hcworkspace/ecui/shared/cost-library/feature';
 
 import { FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
-import { TabsComponent } from 'libs/ecui/ui-common/src/lib/components/tabs/tabs.component';
+import { TabsComponent } from '@hcworkspace/ecui/ui-common';
 import { FieldPath, FieldUtils, FocusHelper } from '@hcworkspace/ecui/utils-common';
 import { FileHelper } from 'libs/ecui/utils-common/src/lib/components/file-helper/file-helper';
 import { ChipItem, FilterChipConfig, ModalAdapterComponent, SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarService } from '@hcworkspace/ecui/ui-common';

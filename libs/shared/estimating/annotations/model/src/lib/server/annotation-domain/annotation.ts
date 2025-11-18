@@ -1,6 +1,7 @@
 import { AreaTakeoffAnnotation } from './annotations/area-takeoff-annotation';
 import { ArrowAnnotation } from './annotations/arrow-annotation';
 import { AutoCountTakeoffAnnotation } from './annotations/auto-count-takeoff-annotation';
+import { AvoidanceAreaAnnotation } from './annotations/avoidance-area-annotation';
 import { CircleAnnotation } from './annotations/circle-annotation';
 import { DimensionAnnotation } from './annotations/dimension-annotation';
 import { FreehandHighlighterAnnotation } from './annotations/freehand-highlighter-annotation';
@@ -37,4 +38,5 @@ export type NonTakeoffAnnotation =
   | DimensionAnnotation
   | LinkedViewAnnotation
   | ImageAnnotation
-  | PathwayAnnotation;
+  | PathwayAnnotation
+  | AvoidanceAreaAnnotation;

@@ -114,7 +114,7 @@ import {
   TakeoffCalculatorState,
   TakeoffCalculatorMessageKey
 } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
-import { StateService as EcuiUiCommonStateService } from 'libs/ecui/ui-common/src/lib/application-services/state.service';
+import { StateService as EcuiUiCommonStateService } from '@hcworkspace/ecui/ui-common';
 import { ChooseCrewComponent, SharedLabEqDbFeatureModule } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
 import { LaborEquipDatabasesConfig, SharedLabEqDbDataAccessModule } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { LabEqDbsFacadeStub } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access-testing';

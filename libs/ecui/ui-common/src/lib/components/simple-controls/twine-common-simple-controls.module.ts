@@ -14,11 +14,9 @@ import { SelectedItemDataSourceComponent } from "../selected-item-data-source/se
     TwineCommonDirectivesModule,
     GetSuggestionsDataSourceComponent,
     SelectedItemDataSourceComponent,
-  ],
-  declarations: [
     SimpleComboBoxComponent,
     SimpleTextInputComponent,
-    SimpleTextInputWithAutoSuggestOptionsComponent
+    SimpleTextInputWithAutoSuggestOptionsComponent,
   ],
   exports: [
     SimpleComboBoxComponent,

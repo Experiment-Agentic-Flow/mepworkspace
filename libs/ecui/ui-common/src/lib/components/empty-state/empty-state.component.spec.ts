@@ -7,8 +7,7 @@ describe(EmptyStateComponent.name, () => {
   
     beforeEach(async () => {
       await TestBed.configureTestingModule({
-        imports: [],
-        declarations: [EmptyStateComponent],
+        imports: [ EmptyStateComponent ],
       }).compileComponents();
     });
     beforeEach(() => {

@@ -1,9 +1,11 @@
 // TODO: Move to common if shared w/ others
 import { Component, Input, Output, EventEmitter, SimpleChanges, ViewChild, OnChanges } from "@angular/core";
 import { CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
-import { ChipItem, BaseChipConfig, ChipSelectionLogic, ChipSelection } from "../chip/chip.component";
+import { ChipItem, BaseChipConfig, ChipSelectionLogic, ChipSelection, ChipComponent } from "../chip/chip.component";
 import { ChipPanelService } from "./chip-panel-service";
 import { ExpandoRowComponent } from "../expando-row/expando-row.component";
+import { NgIf, NgFor } from "@angular/common";
+import { SecondaryButtonComponent } from "../buttons/secondary-button/secondary-button.component";
 
 // NOTE: ChipPanelComponent wasnt made generic (TName) for searchProvider because TestBed.createComponent can't create generic component!
 // Seems like we should find some way to do this or an alternate solution.
@@ -20,7 +22,7 @@ import { ExpandoRowComponent } from "../expando-row/expando-row.component";
     styleUrls: [
         "./chip-panel.component.css"
     ],
-  standalone: false
+    imports: [NgIf, ExpandoRowComponent, SecondaryButtonComponent, NgFor, ChipComponent]
 })
 export class ChipPanelComponent implements OnChanges{
 

@@ -98,8 +98,6 @@ import { ChooseBoxComponent } from './components/choosebox/choosebox.component';
     TranslocoModule,
     TranslocoLocaleModule,
     WjInputModule,
-  ],
-  declarations: [
     TrimbleButtonComponent,
     TrimbleInputFieldComponent,
     TrimbleInfoBoxComponent,
