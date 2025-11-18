@@ -8,6 +8,7 @@ import { SortByPropertyEnum } from '../enums/sort-by-property.enum';
 import { StateService } from '../application-services/state.service';
 import { filter } from 'rxjs';
 import { TypeEnum } from '../enums/type.enum';
+import { HierarchyLevelEnum } from '../enums/hierarchy-level.enum';
 
 @Component({
   selector: 'mep-branch-search',
@@ -18,6 +19,7 @@ import { TypeEnum } from '../enums/type.enum';
 export class BranchSearchComponent implements OnInit {
   searchFormGroup: FormGroup;
   showToast: boolean = false;
+  branchTypeS = Object.values(HierarchyLevelEnum);
 
   get distributorControl() {
     return this.searchFormGroup?.get("distributor");
