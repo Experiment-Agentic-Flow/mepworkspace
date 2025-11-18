@@ -17,7 +17,7 @@ import { AI_DESIGNATIONS_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/esti
 import { Guid } from 'guid-typescript';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import * as SchedulesActions from './schedules.actions';
-import { AiDesignationsOrchestrationRequest, AISchedule } from '@hcworkspace/shared/estimating/content/assembly-library/model';
+import { AiDesignationsOrchestrationRequest } from '@hcworkspace/shared/estimating/content/assembly-library/model';
 import { TranslocoService } from '@jsverse/transloco';
 import {
   ContentListManagementEvents,
@@ -28,6 +28,7 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { SchedulesFacade } from './schedules.facade';
 import { SchedulesPartialState } from './schedules.reducer';
 import { SchedulesService } from '../services/schedules.service';
+import { AISchedule } from '@hcworkspace/shared/estimating/schedules/model';
 
 export const ngrxSignalr = {
   switchMapHubToAction,
