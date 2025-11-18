@@ -16,6 +16,7 @@ import { ActionType, ToastConfig, UploadFile } from '@hcworkspace/materials-gpt/
 import { Store } from '@ngrx/store';
 import { Subject, takeUntil } from 'rxjs';
 import { ToastControlService } from '../../services/toast-control/toast-control.service';
+import { SidebarFacade } from '@hcworkspace/materials-gpt/shared/data-access';
 
 @Component({
   selector: 'mep-feedme',
@@ -36,11 +37,13 @@ export class FeedmeComponent implements OnInit {
   deleteFileName: string;
   totalResultCount: number;
   loading: boolean;
+  isMiniSidebar: boolean = false;
 
   constructor(
     private store: Store,
     private uploadsFacade: MaterialsGptUploadsFacade,
-    private toastControlService: ToastControlService
+    private toastControlService: ToastControlService,
+    private sidebarFacade: SidebarFacade
   ) {}
 
   ngOnInit(): void {
@@ -55,6 +58,7 @@ export class FeedmeComponent implements OnInit {
     this.subscribeToFailedToLoadUploads();
     this.subscribeToFailedToUploadFiles();
     this.subscribeToDelete();
+    this.subscribeToToggleSidebar();
   }
 
   private subscribeToLastLoaded(): void {
@@ -181,6 +185,12 @@ export class FeedmeComponent implements OnInit {
           this.reloadUploads();
         }
       });
+  }
+
+  private subscribeToToggleSidebar(): void {
+    this.sidebarFacade.toggleSidebar$.pipe(takeUntil(this.unsubscribe$)).subscribe((toggleSidebar) => {
+      this.isMiniSidebar = toggleSidebar;
+    });
   }
 
   ngOnDestroy(): void {
