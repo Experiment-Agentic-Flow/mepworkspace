@@ -15,6 +15,11 @@ describe('SupplyProtectionComponent', () => {
   let navigationService: ProtectivedeviceSelectorNavigationService;
   let saveService: ProtectivedeviceSaveService;
 
+  // Shared test constants
+  const projectId = 'projectId';
+  const supplyId = 'supplyId';
+  const locationId = 'locationId';
+
   beforeEach(async () => {
     protectivedeviceFacadeStub = {
       handleNavigationAction: jest.fn(),
@@ -49,9 +54,6 @@ describe('SupplyProtectionComponent', () => {
 
   it('should ngOnInit -> handleNavigationAction', () => {
     const handleNavigationAction = jest.spyOn(protectivedeviceFacadeStub, 'handleNavigationAction');
-    const projectId = 'projectId';
-    const supplyId = 'supplyId';
-    const locationId = 'locationId';
 
     component.projectId = projectId;
     component.supplyId = supplyId;
@@ -85,9 +87,6 @@ describe('SupplyProtectionComponent', () => {
 
   it('should onAddDevice', () => {
     const addDevice = jest.spyOn(protectivedeviceFacadeStub, 'addDevice');
-    const projectId = 'projectId';
-    const supplyId = 'supplyId';
-    const locationId = 'locationId';
     const deviceType = CircuitProtectionDeviceType.AddOnRcd;
 
     component.projectId = projectId;
@@ -100,9 +99,6 @@ describe('SupplyProtectionComponent', () => {
 
   it('should onRemoveDevice', () => {
     const removeDevice = jest.spyOn(protectivedeviceFacadeStub, 'removeDevice');
-    const projectId = 'projectId';
-    const supplyId = 'supplyId';
-    const locationId = 'locationId';
     const deviceType = CircuitProtectionDeviceType.AddOnRcd;
 
     component.projectId = projectId;
@@ -115,9 +111,6 @@ describe('SupplyProtectionComponent', () => {
 
   it('should saveSupplyProtection', () => {
     const applyCombinationChanges = jest.spyOn(protectivedeviceFacadeStub, 'applyCombinationChanges');
-    const projectId = 'projectId';
-    const supplyId = 'supplyId';
-    const locationId = 'locationId';
 
     component.projectId = projectId;
     component.supplyId = supplyId;

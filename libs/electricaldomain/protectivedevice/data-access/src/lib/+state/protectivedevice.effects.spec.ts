@@ -21,6 +21,10 @@ import { ProtectivedeviceFacade } from './protectivedevice.facade';
 import { DeviceData, GetDeviceRequest, GetFilteredRequest, GetFilteredResponse } from './protectivedevice.models';
 
 describe('ProtectivedeviceEffects', () => {
+  // Shared test constants
+  const projectId = 'projectId';
+  const ownerId = 'ownerId';
+  const locationId = 'locationId';
   let actions$: Observable<Action>;
   let effects: ProtectivedeviceEffects;
   let facade: Partial<ProtectivedeviceFacade>;
@@ -100,9 +104,9 @@ describe('ProtectivedeviceEffects', () => {
   describe('getCombinationOptions effect', () => {
     it('getCombinationOptions -> should return a success action', () => {
       const action = ProtectivedeviceActions.getCombinationOptions({
-        projectId: 'projectId',
-        ownerId: 'ownerId',
-        locationId: 'locationId'
+        projectId,
+        ownerId,
+        locationId
       });
       const response = {} as DeviceCombinationEntity;
       const outcome = ProtectivedeviceActions.getCombinationOptionsSuccess({ deviceCombinationEntity: response });
@@ -116,9 +120,9 @@ describe('ProtectivedeviceEffects', () => {
 
     it('getCombinationOptions -> should return a failure action on error', () => {
       const action = ProtectivedeviceActions.getCombinationOptions({
-        projectId: 'projectId',
-        ownerId: 'ownerId',
-        locationId: 'locationId'
+        projectId,
+        ownerId,
+        locationId
       });
       const error = new Error('Error');
       const outcome = ProtectivedeviceActions.getCombinationOptionsFailure({ error });
@@ -134,9 +138,9 @@ describe('ProtectivedeviceEffects', () => {
   describe('getCombinationOptionsWithCurrentState effect', () => {
     it('getCombinationOptionsWithCurrentState -> should return a success action', () => {
       const action = ProtectivedeviceActions.updateCombinationOptions({
-        projectId: 'projectId',
-        ownerId: 'ownerId',
-        locationId: 'locationId',
+        projectId,
+        ownerId,
+        locationId,
         currentState: {} as DeviceCombination
       });
       const response = {} as DeviceCombinationEntity;
@@ -151,9 +155,9 @@ describe('ProtectivedeviceEffects', () => {
 
     it('getCombinationOptionsWithCurrentState -> should return a failure action on error', () => {
       const action = ProtectivedeviceActions.updateCombinationOptions({
-        projectId: 'projectId',
-        ownerId: 'ownerId',
-        locationId: 'locationId',
+        projectId,
+        ownerId,
+        locationId,
         currentState: {} as DeviceCombination
       });
       const error = new Error('Error');
@@ -172,9 +176,9 @@ describe('ProtectivedeviceEffects', () => {
       deviceCombination = undefined;
       deviceCombinationSubject.next(deviceCombination);
       const action = ProtectivedeviceActions.applyCombinationChanges({
-        projectId: 'projectId',
-        ownerId: 'ownerId',
-        locationId: 'locationId'
+        projectId,
+        ownerId,
+        locationId
       });
       const outcome = ProtectivedeviceActions.applyCombinationChangesFailure({ error: 'Device combination is undefined' });
       const expected = cold('b', { b: outcome });
@@ -188,9 +192,9 @@ describe('ProtectivedeviceEffects', () => {
       deviceCombination = {} as DeviceCombination;
       deviceCombinationSubject.next(deviceCombination);
       const action = ProtectivedeviceActions.applyCombinationChanges({
-        projectId: 'projectId',
-        ownerId: 'ownerId',
-        locationId: 'locationId'
+        projectId,
+        ownerId,
+        locationId
       });
       const response = {} as ApplyResponse;
       const outcome = ProtectivedeviceActions.applyCombinationChangesSuccess({ applyResponse: response });
@@ -206,9 +210,9 @@ describe('ProtectivedeviceEffects', () => {
       deviceCombination = {} as DeviceCombination;
       deviceCombinationSubject.next(deviceCombination);
       const action = ProtectivedeviceActions.applyCombinationChanges({
-        projectId: 'projectId',
-        ownerId: 'ownerId',
-        locationId: 'locationId'
+        projectId,
+        ownerId,
+        locationId
       });
       const error = new Error('Error');
       const outcome = ProtectivedeviceActions.applyCombinationChangesFailure({ error });
@@ -271,9 +275,9 @@ describe('ProtectivedeviceEffects', () => {
       deviceCombination = undefined;
       deviceCombinationSubject.next(deviceCombination);
       const action = ProtectivedeviceActions.changeDevice({
-        projectId: 'projectId',
-        ownerId: 'ownerId',
-        locationId: 'locationId',
+        projectId,
+        ownerId,
+        locationId,
         deviceDataId: {} as DeviceData,
         deviceType: CircuitProtectionDeviceType.Ocpd,
         isAutoRating: true,
@@ -310,9 +314,9 @@ describe('ProtectivedeviceEffects', () => {
       };
       deviceCombinationSubject.next(deviceCombination);
       const action = ProtectivedeviceActions.changeDevice({
-        projectId: 'projectId',
-        ownerId: 'ownerId',
-        locationId: 'locationId',
+        projectId,
+        ownerId,
+        locationId,
         deviceDataId: {
           manufacturer: "m2",
           family: "f2",
@@ -324,9 +328,9 @@ describe('ProtectivedeviceEffects', () => {
         rating: 4,
       });
       const outcome = ProtectivedeviceActions.updateCombinationOptions({
-        projectId: 'projectId',
-        ownerId: 'ownerId',
-        locationId: 'locationId',
+        projectId,
+        ownerId,
+        locationId,
         currentState: {
           ...deviceCombination,
           ocpd: {
@@ -379,9 +383,9 @@ describe('ProtectivedeviceEffects', () => {
       };
       deviceCombinationSubject.next(deviceCombination);
       const action = ProtectivedeviceActions.changeDevice({
-        projectId: 'projectId',
-        ownerId: 'ownerId',
-        locationId: 'locationId',
+        projectId,
+        ownerId,
+        locationId,
         deviceDataId: {
           manufacturer: "m2",
           family: "f2",
@@ -393,9 +397,9 @@ describe('ProtectivedeviceEffects', () => {
         rating: 4,
       });
       const outcome = ProtectivedeviceActions.updateCombinationOptions({
-        projectId: 'projectId',
-        ownerId: 'ownerId',
-        locationId: 'locationId',
+        projectId,
+        ownerId,
+        locationId,
         currentState: {
           ...deviceCombination,
           rcd: {
@@ -448,9 +452,9 @@ describe('ProtectivedeviceEffects', () => {
       };
       deviceCombinationSubject.next(deviceCombination);
       const action = ProtectivedeviceActions.changeDevice({
-        projectId: 'projectId',
-        ownerId: 'ownerId',
-        locationId: 'locationId',
+        projectId,
+        ownerId,
+        locationId,
         deviceDataId: {
           manufacturer: "m2",
           family: "f2",
@@ -462,9 +466,9 @@ describe('ProtectivedeviceEffects', () => {
         rating: 4,
       });
       const outcome = ProtectivedeviceActions.updateCombinationOptions({
-        projectId: 'projectId',
-        ownerId: 'ownerId',
-        locationId: 'locationId',
+        projectId,
+        ownerId,
+        locationId,
         currentState: {
           ...deviceCombination,
           afdd: {
@@ -500,9 +504,9 @@ describe('ProtectivedeviceEffects', () => {
       deviceCombination = undefined;
       deviceCombinationSubject.next(deviceCombination);
       const action = ProtectivedeviceActions.addDevice({
-        projectId: 'projectId',
-        ownerId: 'ownerId',
-        locationId: 'locationId',
+        projectId,
+        ownerId,
+        locationId,
         deviceType: CircuitProtectionDeviceType.Ocpd
       });
       const outcome = ProtectivedeviceActions.updateCombinationOptionsFailure({ error: 'Device combination is undefined' });
@@ -523,9 +527,9 @@ describe('ProtectivedeviceEffects', () => {
         deviceType: CircuitProtectionDeviceType.Ocpd
       });
       const outcome = ProtectivedeviceActions.updateCombinationOptions({
-        projectId: 'projectId',
-        ownerId: 'ownerId',
-        locationId: 'locationId',
+        projectId,
+        ownerId,
+        locationId,
         currentState: { ...deviceCombination, ocpd: {} as ProtectiveDevice }
       });
       const expected = cold('b', { b: outcome });
@@ -539,15 +543,15 @@ describe('ProtectivedeviceEffects', () => {
       deviceCombination = {} as DeviceCombination;
       deviceCombinationSubject.next(deviceCombination);
       const action = ProtectivedeviceActions.addDevice({
-        projectId: 'projectId',
-        ownerId: 'ownerId',
-        locationId: 'locationId',
+        projectId,
+        ownerId,
+        locationId,
         deviceType: CircuitProtectionDeviceType.AddOnRcd
       });
       const outcome = ProtectivedeviceActions.updateCombinationOptions({
-        projectId: 'projectId',
-        ownerId: 'ownerId',
-        locationId: 'locationId',
+        projectId,
+        ownerId,
+        locationId,
         currentState: { ...deviceCombination, rcd: {} as ProtectiveDevice }
       });
       const expected = cold('b', { b: outcome });
@@ -561,15 +565,15 @@ describe('ProtectivedeviceEffects', () => {
       deviceCombination = {} as DeviceCombination;
       deviceCombinationSubject.next(deviceCombination);
       const action = ProtectivedeviceActions.addDevice({
-        projectId: 'projectId',
-        ownerId: 'ownerId',
-        locationId: 'locationId',
+        projectId,
+        ownerId,
+        locationId,
         deviceType: CircuitProtectionDeviceType.AddOnAfdd
       });
       const outcome = ProtectivedeviceActions.updateCombinationOptions({
-        projectId: 'projectId',
-        ownerId: 'ownerId',
-        locationId: 'locationId',
+        projectId,
+        ownerId,
+        locationId,
         currentState: { ...deviceCombination, afdd: {} as ProtectiveDevice }
       });
       const expected = cold('b', { b: outcome });
@@ -641,8 +645,8 @@ describe('ProtectivedeviceEffects', () => {
   describe('getBulkCombinationOptions effect', () => {
     it('getBulkCombinationOptions -> should return a success action', () => {
       const action = ProtectivedeviceActions.getBulkCombinationOptions({
-        projectId: 'projectId',
-        ownerId: 'ownerId'
+        projectId,
+        ownerId
       });
       const response = {} as DeviceCombinationEntityByLocationId;
       const outcome = ProtectivedeviceActions.getBulkCombinationOptionsSuccess({ getBulkCombinationOptionsResponse: response });
@@ -656,8 +660,8 @@ describe('ProtectivedeviceEffects', () => {
 
     it('getBulkCombinationOptions -> should return a failure action on error', () => {
       const action = ProtectivedeviceActions.getBulkCombinationOptions({
-        projectId: 'projectId',
-        ownerId: 'ownerId'
+        projectId,
+        ownerId
       });
       const error = new Error('Error');
       const outcome = ProtectivedeviceActions.getBulkCombinationOptionsFailure({ error });
@@ -780,9 +784,9 @@ describe('ProtectivedeviceEffects', () => {
       deviceCombination = undefined;
       deviceCombinationSubject.next(deviceCombination);
       const action = ProtectivedeviceActions.removeDevice({
-        projectId: 'projectId',
-        ownerId: 'ownerId',
-        locationId: 'locationId',
+        projectId,
+        ownerId,
+        locationId,
         deviceType: CircuitProtectionDeviceType.Ocpd
       });
       const outcome = ProtectivedeviceActions.updateCombinationOptionsFailure({ error: 'Device combination is undefined' });
@@ -818,15 +822,15 @@ describe('ProtectivedeviceEffects', () => {
       };
       deviceCombinationSubject.next(deviceCombination);
       const action = ProtectivedeviceActions.removeDevice({
-        projectId: 'projectId',
-        ownerId: 'ownerId',
-        locationId: 'locationId',
+        projectId,
+        ownerId,
+        locationId,
         deviceType: CircuitProtectionDeviceType.Ocpd
       });
       const outcome = ProtectivedeviceActions.updateCombinationOptions({
-        projectId: 'projectId',
-        ownerId: 'ownerId',
-        locationId: 'locationId',
+        projectId,
+        ownerId,
+        locationId,
         currentState: { ...deviceCombination, ocpd: null }
       });
       const expected = cold('b', { b: outcome });
@@ -861,15 +865,15 @@ describe('ProtectivedeviceEffects', () => {
       };
       deviceCombinationSubject.next(deviceCombination);
       const action = ProtectivedeviceActions.removeDevice({
-        projectId: 'projectId',
-        ownerId: 'ownerId',
-        locationId: 'locationId',
+        projectId,
+        ownerId,
+        locationId,
         deviceType: CircuitProtectionDeviceType.AddOnRcd
       });
       const outcome = ProtectivedeviceActions.updateCombinationOptions({
-        projectId: 'projectId',
-        ownerId: 'ownerId',
-        locationId: 'locationId',
+        projectId,
+        ownerId,
+        locationId,
         currentState: { ...deviceCombination, rcd: null }
       });
       const expected = cold('b', { b: outcome });
@@ -904,15 +908,15 @@ describe('ProtectivedeviceEffects', () => {
       };
       deviceCombinationSubject.next(deviceCombination);
       const action = ProtectivedeviceActions.removeDevice({
-        projectId: 'projectId',
-        ownerId: 'ownerId',
-        locationId: 'locationId',
+        projectId,
+        ownerId,
+        locationId,
         deviceType: CircuitProtectionDeviceType.AddOnAfdd
       });
       const outcome = ProtectivedeviceActions.updateCombinationOptions({
-        projectId: 'projectId',
-        ownerId: 'ownerId',
-        locationId: 'locationId',
+        projectId,
+        ownerId,
+        locationId,
         currentState: { ...deviceCombination, afdd: null }
       });
       const expected = cold('b', { b: outcome });
@@ -950,15 +954,15 @@ describe('ProtectivedeviceEffects', () => {
 
       // 1. Test removeDevice$ emits updateCombinationOptions
       const removeAction = ProtectivedeviceActions.removeDevice({
-        projectId: 'projectId',
-        ownerId: 'ownerId',
-        locationId: 'locationId',
+        projectId,
+        ownerId,
+        locationId,
         deviceType: CircuitProtectionDeviceType.Ocpd
       });
       const updateCombinationOptionsAction = ProtectivedeviceActions.updateCombinationOptions({
-        projectId: 'projectId',
-        ownerId: 'ownerId',
-        locationId: 'locationId',
+        projectId,
+        ownerId,
+        locationId,
         currentState: { ...deviceCombination, ocpd: null }
       });
       actions$ = hot('a', { a: removeAction });

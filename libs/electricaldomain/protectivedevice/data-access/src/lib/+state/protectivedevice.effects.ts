@@ -344,7 +344,7 @@ export class ProtectivedeviceEffects {
   );
 
   private resetDeviceCombination(deviceCombination: DeviceCombination, deviceType: CircuitProtectionDeviceType,value: ProtectiveDevice | null): void {
-    if (!deviceCombination){
+    if (!deviceCombination) {
       return;
     }
     switch (deviceType) {
