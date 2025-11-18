@@ -25,9 +25,11 @@ export interface ResultsComponentConfig {
   // Showing the selectedItemHasNoResultsImage is an optional feature of a search
   enableSelectedItemHasNoResultsImage?: boolean;
   // Title text that will appear in the results panel when the selected left panel item has no results
-  selectedItemHasNoResultsTextTitle?: string;  
+  selectedItemHasNoResultsTextTitle?: string;
   // Message text that will appear in the results panel when the selected left panel item has no results
-  selectedItemHasNoResultsTextMessage?: string;  
+  selectedItemHasNoResultsTextMessage?: string;
   // Path of image that will appear in the results panel when the selected left panel item has no results
-  selectedItemHasNoResultsImagePath?: string;  
+  selectedItemHasNoResultsImagePath?: string;
+  // Details Options
+  detailsOptions?: MEPGridOptions;
 }

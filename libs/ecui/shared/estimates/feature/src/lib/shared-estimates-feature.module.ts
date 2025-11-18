@@ -13,11 +13,11 @@ import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 
 import { WjGridModule } from '@mescius/wijmo.angular2.grid';
 import { WjInputModule } from '@mescius/wijmo.angular2.input';
-import { SharedWorkBreakdownStructuresFeatureModule } from 'libs/ecui/shared/work-breakdown-structures/feature/src/lib/shared-work-breakdown-structures-feature.module';
+import { SharedWorkBreakdownStructuresFeatureModule } from '@hcworkspace/ecui/shared/work-breakdown-structures/feature';
 import { ImportEstimateComponent } from './components/import-estimate/import-estimate.component';
 import { DuplicateEstimateComponent } from './components/duplicate-estimate/duplicate-estimate.component';
 import { UtilsCommonModule, UserAppDataResolverService, ModalUrlService } from '@hcworkspace/ecui/utils-common';
-import { UiCommonModule } from 'libs/ecui/ui-common/src/lib/ui-common.module';
+import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { EcuiSharedTakeoffCalculatorFeatureModule } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
 import { TwineSharedComponentsModule } from '@hcworkspace/ecui/shared/components';
 import { EstimateInfoComponent } from './components/estimate/estimate-info/estimate-info.component';

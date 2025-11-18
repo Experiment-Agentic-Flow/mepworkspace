@@ -42,6 +42,8 @@
   "workBreakdown2": "System",
   "workBreakdown3": "Phase",
   "workBreakdown4": "Area",
+  "workBreakdown5": "WBS 1",
+  "workBreakdown6": "WBS 2",
   "menu": {
     "drawings": "Zeichnungen",
     "systems": "Systeme",

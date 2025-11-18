@@ -151,9 +151,9 @@ describe('UnitsRowContainerComponent', () => {
           }
         }),
         TranslocoLocaleModule,
-        StoreModule.forRoot({})
+        StoreModule.forRoot({}),
+        UnitRowContainerComponent, UnitRowExpandedComponent, MockComponent(MoreMenuComponent), BsComboBoxComponent, TextInputComponent, TextInputErrorComponent
       ],
-      declarations: [UnitRowContainerComponent, UnitRowExpandedComponent, MockComponent(MoreMenuComponent), BsComboBoxComponent, TextInputComponent, TextInputErrorComponent],
       providers: [
         SnackbarService, { provide: Store },
         //{ provide: UnitService, useFactory: () => unitServiceStub },        
