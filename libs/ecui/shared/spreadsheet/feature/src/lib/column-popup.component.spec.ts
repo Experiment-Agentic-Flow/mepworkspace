@@ -14,15 +14,9 @@ describe(ColumnPopupComponent.name, () => {
   let fixture: ComponentFixture<ColumnPopupComponent>;
 
   beforeEach(async() => {
-    // const appSettingsFacadeStub = <any>{
-    //   get userAppData$() {
-    //     return of({ value: { settings: { Views: new ViewSettingsDto() } } });
-    //   },
-    //   saveUserAppSettings: () => {}
-    // };
 
     await TestBed.configureTestingModule({
-      imports: [FormsModule, RouterTestingModule, UiCommonModule, 
+      imports: [FormsModule, RouterTestingModule, UiCommonModule, ColumnPopupComponent,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
@@ -30,10 +24,9 @@ describe(ColumnPopupComponent.name, () => {
              defaultLang: 'en',
           }
         }),
-        HttpClientModule
-      ],
-      declarations:[ColumnPopupComponent],
-      providers: []
+        HttpClientModule, 
+        ColumnPopupComponent
+      ]
     }).compileComponents();
   });
 

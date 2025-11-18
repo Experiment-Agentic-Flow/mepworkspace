@@ -12,7 +12,6 @@ describe(WaitingTextComponent.name, () => {
   beforeEach(async() => {
     await TestBed.configureTestingModule({
       imports: [WaitingTextComponent, RouterTestingModule, FormsModule, HttpClientModule],
-      declarations: []
     }).compileComponents();
   });
 
