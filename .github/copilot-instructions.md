@@ -75,6 +75,69 @@ All review commands utilize the dedicated Angular Reviewer agent mode (`agents/a
 | `/scan secrets` | Check for committed credentials | Pattern + heuristic scan for tokens/passwords |
 | `/fix pr <id>` | Fix review comments on specific PR | Fetches PR review comments and applies fixes following Angular Reviewer best practices |
 
+### Workflow Automation
+
+| Command | Purpose | Mode Behavior |
+|---------|---------|---------------|
+| `/create-prd <JIRA-KEY>` | Generate implementation-ready PRD from Jira ticket | Fetches Jira ticket → analyzes codebase → generates PRD → validates quality → creates branch → commits → updates Jira |
+
+#### AI-Powered PRD Generation
+
+The `/create-prd` command provides end-to-end automation for converting Jira tickets into detailed, implementation-ready Product Requirements Documents (PRDs).
+
+**Usage**:
+```
+/create-prd HON-123
+```
+
+**What it does**:
+1. **Fetches Jira Ticket**: Retrieves ticket details including summary, description, acceptance criteria
+2. **Analyzes Codebase**: Uses semantic search to find similar features, existing patterns, and technical constraints
+3. **Generates PRD**: Creates comprehensive technical plan following workspace patterns (Angular 20+, Nx layering, NgRx state)
+4. **Validates Quality**: Runs Angular Reviewer to ensure PRD meets quality standards (architecture, security, testing)
+5. **Creates Feature Branch**: Branches from `develop` with naming convention (`feature/HON-123`, `bugfix/HON-123`)
+6. **Commits PRD**: Saves PRD file (`PRD-HON-123-Plan.md`) with validation results
+7. **Updates Jira**: Attaches PRD and adds comment with quality metrics, branch link, complexity estimate
+
+**Example Workflow**:
+```
+User: /create-prd HON-456
+
+Copilot:
+✅ PRD Generation Complete
+
+Branch Created: feature/HON-456
+PRD File: PRD-HON-456-Plan.md
+Quality Score: 85/100
+Complexity: 8 story points
+Risk: Moderate
+
+View Branch: https://bitbucket.trimble.tools/projects/MP/repos/mepworkspace/browse?at=refs%2Fheads%2Ffeature%2FHON-456
+
+Next Steps:
+1. Review the PRD in the branch
+2. Discuss in grooming/planning session
+3. Begin implementation once approved
+```
+
+**PRD Contents Include**:
+- Overview (goal, success criteria, complexity estimate)
+- Background & context (business need, user story)
+- Functional & non-functional requirements (performance, security, accessibility)
+- Technical architecture (Nx library structure, component design, state management)
+- Implementation plan (step-by-step with file paths, code examples)
+- Security analysis (threat vectors, mitigation strategies)
+- Testing strategy (unit, integration, e2e tests)
+- Acceptance criteria checklist
+- Risk assessment & mitigation plan
+
+**Quality Gates**:
+- Score ≥80: ✅ Proceed (high quality, ready for review)
+- Score 60-79: ⚠️ Iterate (apply improvements, max 2 cycles)
+- Score <60: ❌ Abort (requires human review, may need ticket clarification)
+
+**Configuration**: See detailed workflow in [`instructions/create-prd.instructions.md`](instructions/create-prd.instructions.md)
+
 #### Pull Request Reviews (Bitbucket)
 
 **IMPORTANT:** All PR reviews MUST be performed via the **Bitbucket MCP server** using the Angular Reviewer agent mode (`agents/angular-reviewer.agent.md`) with the following repository details:
