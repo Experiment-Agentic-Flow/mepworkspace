@@ -319,7 +319,10 @@ export class TakeoffQuantityChange {
     areaValueAndUnit: ValueAndUnit,
     rebuildGridOnUpdate: boolean,
     spinnerController: EstimateCommandSpinnerController) {
-    
+
+    const selectedEstimateItem = this.viewState.getActiveViewRec() as EstimateItem;
+    const selectedEstimateItemId = selectedEstimateItem?.typeId === EstimateItem.typeId ? selectedEstimateItem?.id : '';
+      
     const estimateItemsMapById = new Map<string, EstimateItem>();
     estimateItems.forEach((estimateItem) => {
       estimateItemsMapById.set(estimateItem.id, estimateItem);
@@ -332,6 +335,8 @@ export class TakeoffQuantityChange {
     measurement.count = countValueAndUnit.value;
     measurement.length = lengthValueAndUnit.value;
     measurement.area = areaValueAndUnit.value;
+
+    let reportSelectedItemPassesUpdated = false;
 
     spinnerController.showSpinner();
 
@@ -372,6 +377,9 @@ export class TakeoffQuantityChange {
 
                   if (!failureReason) {
                     successfullyUpdatedPassesCount++;
+                    if (currentItem.estimateItem.id === selectedEstimateItemId) {
+                      reportSelectedItemPassesUpdated = true;
+                    }                        
                   }
                 } catch (e) {
                   console.error(`Failed to replace pass ${currentPass.originalPass.passNumber} for item ${currentItem.estimateItem.id}:`, e);
@@ -393,6 +401,10 @@ export class TakeoffQuantityChange {
         } finally {
           spinnerController.hideSpinner();
         }
+
+        if (reportSelectedItemPassesUpdated) {
+          this.takeoffCalculatorService.store(TakeoffCalculatorMessageKey.PassesChanged, new PassesChange(selectedEstimateItem.id, selectedEstimateItem.passesByNumber));                      
+        }        
       },
       error: (err) => {
         this.snackbarService.show(

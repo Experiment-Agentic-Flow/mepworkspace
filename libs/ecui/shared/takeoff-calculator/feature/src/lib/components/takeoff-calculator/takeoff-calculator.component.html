@@ -97,7 +97,6 @@
                 [alwaysShowLabel]="true"
                 [placeHolder]=""
                 [textInput]="formulaSelectLogic"
-                [overrideCss]="true"
                 [isCssNoBorder]="false"
                 [staticText]="true"
                 [isCssMedium]="true"
@@ -468,7 +467,6 @@
               icon="arrow_prev"
               [rightIcon]="false"
               [isButtonMedium]="true"
-              [darkGreyBgColor]="true"
               height="2.5em"
               [disabled]="disablePassPreviousButton"
               (onButton)="onPassPreviousClicked()"
@@ -490,7 +488,6 @@
               icon="arrow_next"
               [rightIcon]="true"
               [isButtonMedium]="true"
-              [darkGreyBgColor]="true"
               height="2.5em"
               [disabled]="disablePassNextButton"
               (onButton)="onPassNextClicked()"
@@ -514,7 +511,7 @@
           maxTextWidth="320px"
           [title]="tl(emptyStateTitleTranslocoKey)"
           [innerText]="tl(emptyStateInnerTextTranslocoKey)"
-          [backgroundColor]="transparent">
+          [backgroundColor]="'transparent'">
         </twineworkspace-empty-state>
         }
         @if (isLoading)
@@ -527,7 +524,7 @@
           maxTextWidth="320px"
           [title]="tl('takeoffCalculator.emptyStateLoadingTitle')"
           [innerText]="tl('takeoffCalculator.emptyStateLoadingInnerText')"
-          [backgroundColor]="transparent">
+          [backgroundColor]="'transparent'">
         </twineworkspace-empty-state>
         }
       </div>

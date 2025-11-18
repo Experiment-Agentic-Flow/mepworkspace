@@ -251,7 +251,20 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     this.passesLoaded(passesArray);
   }
 
+  getExistingNewPass(): Pass {
+    let existingNewPass: Pass;
+    if (this.passTable && this.passTable.passes?.length) {
+      let lastPass = this.passTable.passes.last();
+      if (lastPass?.type == PassType.New)
+        existingNewPass = lastPass;
+    }
+
+    return existingNewPass;
+  }
+
   passesLoaded(passes: Pass[]) {
+    let existingNewPass = this.getExistingNewPass();
+
     this.passTable = new PassTable();
     this.showPassRemark = true;
     if (passes.length && passes[0].type === PassType.Initial)
@@ -262,11 +275,13 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     this.initializeTakeoffVariables(this.variablesList);
 
     this.numberOfPasses = passes.length;
-    if (this.passPanelIsExpanded)
-      this.numberOfOutOfSyncPasses = this.getNumberOfOutOfSyncPasses();
+    this.numberOfOutOfSyncPasses = this.getNumberOfOutOfSyncPasses();
 
     // add a "new" pass at the end, this makes it easier to review passes.  This will not be saved off anywhere, it is just for UI
-    this.passTable.createNewPass(PassType.New, "", this.takeoffCalculatorValues ?? [], new PassValue("", this.takeoffCalculatorState.formulaResult.unit, 0));
+    if (existingNewPass)
+      this.passTable.addPass(existingNewPass.type, existingNewPass.remark, existingNewPass.values, existingNewPass.result);
+    else
+      this.passTable.createNewPass(PassType.New, "", this.takeoffCalculatorValues ?? [], new PassValue("", this.takeoffCalculatorState.formulaResult.unit, 0));
     
     // set ourself to the New Pass state
     if (this.initialPassIndex < 0)
@@ -482,9 +497,15 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     this.takeoffCalculatorState.status = TakeoffCalculatorStatus.Loading;
 
     this.formulaCalculationCompleteSubscription = this.takeoffCalculatorState.formulaCalculationComplete$.subscribe((change) => {
-      if (this.formulaId === change.formulaId)
-        this.setResultValue(this.takeoffCalculatorState.formulaResult);      
+      if (this.formulaId === change.formulaId) {
+        const newPass = this.getExistingNewPass();
+        if (newPass) {
+          newPass.result.value = this.takeoffCalculatorState.formulaResult.value;
+        }
+
+        this.setResultValue(this.takeoffCalculatorState.formulaResult);
         this.takeoffCalculatorState.status =  TakeoffCalculatorStatus.None;
+      }
     });
 
     this.languageChanged();
@@ -502,7 +523,15 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     });
 
     this.stateService.annotationsSaved$.pipe(takeUntil(this.unsubscribe)).subscribe((annotationsSaved) => {
-      this.annotationWasCommitted(annotationsSaved);
+      if (annotationsSaved) {
+        const annotationGroup = this.annotationGroups.find((annotationGroup) => annotationGroup.id === annotationsSaved.annotationGroupIds[0]);
+
+        if (annotationsSaved.replacedAnnotationGroups.length) {
+          this.annotationWasUpdated(annotationGroup);
+        } else {
+          this.annotationWasCommitted(annotationGroup);
+        }
+      }
     });
 
     this.stateService.currentAnnotation$.pipe(takeUntil(this.unsubscribe)).subscribe((currentAnnotationGroup) => {
@@ -1034,7 +1063,12 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
 
     if (this.editingExistingPass) {
       let formulaId = this.passTable.currentPass.formulaId;
-      result = this.formulaRepository.getById(formulaId);
+      if (formulaId) {
+        result = this.formulaRepository.getById(formulaId);
+      } else {
+        const formula = this.createAutoFormulaFromUnit(this.passTable.currentPass.result.unit);
+        result = of(formula);        
+      }      
     } else if (this.useSelectedFormula) {
       result = of(this.formula);
     } else if (estimateItem.formulaId) {
@@ -1056,17 +1090,25 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   createAutoFormulaFromEstItem(estimateItem: EstimateItem): Formula {
     let formula: Formula = undefined;
     if (!estimateItem.isAssemblyHeader && !estimateItem.isAssemblyMember) {
-      const unitNumber = this.allUnits.find((unitWithCode) => unitWithCode.code === "");
-      const unitTypeNameOfNumber = unitNumber.unitTypeDisplayName;
-      formula = FormulaTools.createAutoFormula(
-        estimateItem.takeoffUnit,
-        (code: string) => this.unitByCodeRepository.getByKey(code),
-        unitTypeNameOfNumber
-      );
+      formula = this.createAutoFormulaFromUnit(estimateItem.takeoffUnit);
     }
 
     return formula;
   }
+
+  createAutoFormulaFromUnit(unit: string): Formula {
+    let formula: Formula = undefined;
+    const unitNumber = this.allUnits.find((unitWithCode) => unitWithCode.code === "");
+    const unitTypeNameOfNumber = unitNumber.unitTypeDisplayName;
+    formula = FormulaTools.createAutoFormula(
+      unit,
+      (code: string) => this.unitByCodeRepository.getByKey(code),
+      unitTypeNameOfNumber
+    );
+
+    return formula;
+  }
+
 
   getFormulaById(formulaId: string): Observable<Formula> {
     let result: Observable<Formula> = of(undefined);
@@ -1239,13 +1281,18 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
       if (this.takeoffCalculatorEstimateItem.isAssemblyHeader || this.takeoffCalculatorEstimateItem.isAssemblyMember) {
         this.takeoffCalculatorState.formulaNotFound = true;
       }
-      formulas.forEach((formula, i) => {
+
+      formulas.forEach((formula, index) => {
         if (!formula) {
-          this.takeoffCalculatorState.errorArgs?.push(
-            this.takeoffCalculatorEstimateItem.childItems[i - 1]?.description
-          );
+          if (this.takeoffCalculatorEstimateItem.childItems) {
+            const childItem = this.takeoffCalculatorEstimateItem.childItems[index - 1];
+            if (childItem) {
+              this.takeoffCalculatorState.errorArgs?.push(childItem.description);
+            }
+          }
         }
       });
+
       formulas = formulas.filter((item) => item !== undefined);
     }
     this.doCalculateQuantityResult(formulas, values);
@@ -1631,9 +1678,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     if ( ! this.passPanelIsExpanded) {
       this.passTable.currentPassIndex = this.passTable.passes.length-1;
       this.changedCurrentPass();
-    } else {
-      this.numberOfOutOfSyncPasses = this.getNumberOfOutOfSyncPasses();      
-    }
+    } 
   }
 
   get editingExistingPass(): boolean {
@@ -1757,8 +1802,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     }
   }
   
-  annotationWasCommitted(annotation: { annotationGroupIds: string[]; correlationId: string; }) {
-    const annotationGroup = this.annotationGroups.find((annotationGroup) => annotationGroup.id === annotation.annotationGroupIds[0]);
+  annotationWasCommitted(annotationGroup: AnnotationGroup) {
 
     this.currentAnnotationGroupInProgress = undefined;
 
@@ -1783,12 +1827,25 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     }
   }
 
-  currentAnnotationGroupChanging(currentAnnotationGroup: AnnotationGroup) {
-    this.currentAnnotationGroupInProgress = currentAnnotationGroup;
+  annotationWasUpdated(annotationGroup: AnnotationGroup) {
+    if (annotationGroup) {
+      for (let variable of this.variablesList) {
+        if (variable.annotationId === annotationGroup.id) {
+          this.applyAnnotationGroupToTakeoffVariable(variable, annotationGroup);
+          this.onChangeVariableValue(variable);
+        }
+      }
+    }
+  }  
 
-    const takeoffVariableCurrentAutoLink = this.getCurrentAutoLinkVariable();
-    if (takeoffVariableCurrentAutoLink) {
-      this.applyAnnotationGroupToTakeoffVariable(takeoffVariableCurrentAutoLink, currentAnnotationGroup);
+  currentAnnotationGroupChanging(currentAnnotationGroup: AnnotationGroup) {
+    if (currentAnnotationGroup) {
+      this.currentAnnotationGroupInProgress = currentAnnotationGroup;
+
+      const takeoffVariableCurrentAutoLink = this.getCurrentAutoLinkVariable();
+      if (takeoffVariableCurrentAutoLink) {
+        this.applyAnnotationGroupToTakeoffVariable(takeoffVariableCurrentAutoLink, currentAnnotationGroup);
+      }
     }
   }
 
