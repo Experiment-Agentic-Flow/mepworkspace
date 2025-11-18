@@ -82,16 +82,14 @@ describe('ModelsFacade', () => {
     });
   });
 
-  describe('model3DTakeoffItemsAdding$', () => {
-    it('should fetch the model3DTakeoffItemsAdding from state', () => {
-      const expectedModelstatus = true;
-      const storeMock = TestBed.inject(MockStore);
-      storeMock.overrideSelector(ModelsSelector.ModelsQuery.getModel3DTakeoffItemsAdding, expectedModelstatus);
-      const subject = TestBed.inject(ModelsFacade);
-      let actualModelstatus;
-      subject.model3DTakeoffItemsAdding$.subscribe((status) => (actualModelstatus = status));
-
-      expect(actualModelstatus).toEqual(expectedModelstatus);
+  describe('isModelsOperationInProgress', () => {
+    [true, false].forEach((inProgress) => {
+      it('should fetch the isModelsOperationInProgress from state', () => {
+        const storeMock = TestBed.inject(MockStore);
+        storeMock.overrideSelector(ModelsSelector.ModelsQuery.getIsModelsOperationInProgress, inProgress);
+        const subject = TestBed.inject(ModelsFacade);
+        expect(subject.isModelsOperationInProgress()).toEqual(inProgress);
+      });
     });
   });
 

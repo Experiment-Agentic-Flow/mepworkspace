@@ -16,7 +16,7 @@ export class ModelsFacade {
   modelsLoadError$ = this.store.pipe(select(ModelsQuery.getModelsLoadError));
   selectedConnectFileId$ = this.store.select(ModelsQuery.getSelectedConnectFileId);
   model3DTakeoffItemsAdded$ = this.store.select(ModelsQuery.getModel3DTakeoffItemsAdded);
-  model3DTakeoffItemsAdding$ = this.store.select(ModelsQuery.getModel3DTakeoffItemsAdding);
+  isModelsOperationInProgress = this.store.selectSignal(ModelsQuery.getIsModelsOperationInProgress);
   model3DProperties$ = this.store.select(ModelsQuery.getModel3DProperties);
   templates$ = this.store.select(ModelsQuery.getTemplates);
   templatesLoaded$ = this.store.select(ModelsQuery.getTemplatesLoaded);
