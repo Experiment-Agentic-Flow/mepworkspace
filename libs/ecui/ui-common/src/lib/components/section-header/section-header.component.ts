@@ -17,8 +17,7 @@ import { Component } from "@angular/core";
     templateUrl: "./section-header.component.html",
     styleUrls: [
         "./section-header.component.css"
-    ],
-  standalone: false
+    ]
 })
 export class SectionHeaderComponent {
 }

@@ -7,8 +7,8 @@ describe(BannerComponent.name, () => {
 
     beforeEach(async() => {
       await TestBed.configureTestingModule({
-            imports: [],
-            declarations: [BannerComponent],
+            imports: [BannerComponent],
+            declarations: [],
             providers: []
         }).compileComponents();
     });

@@ -10,8 +10,8 @@ describe(UserAvatarComponent.name, () => {
 
   beforeEach(async() => {
     await TestBed.configureTestingModule({
-      imports: [RouterTestingModule, FormsModule, HttpClientModule],
-      declarations: [UserAvatarComponent]
+      imports: [UserAvatarComponent, RouterTestingModule, FormsModule, HttpClientModule],
+      declarations: []
     }).compileComponents();
   });
 

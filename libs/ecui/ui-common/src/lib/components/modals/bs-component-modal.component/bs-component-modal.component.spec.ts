@@ -23,7 +23,7 @@ describe('BsComponentModalComponent', () => {
 
   beforeEach(async() => {
     await TestBed.configureTestingModule({
-      declarations: [BsComponentModalComponent]
+      imports: [BsComponentModalComponent]
     }).compileComponents();
   });
 
