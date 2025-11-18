@@ -23,11 +23,25 @@
 - **Reusable Components**: {shared components that can be leveraged}
 - **API Contracts**: {existing interfaces/DTOs relevant to feature}
 
+## Security Context
+- **Existing Security Controls**:
+  - Authentication patterns: {guards used in similar features}
+  - Authorization patterns: {permission checks, role-based access}
+  - Input validation: {form validators, sanitizers currently in use}
+  - XSS prevention: {DomSanitizer usage, safe binding patterns}
+- **User Input Points**: {forms, search boxes, file uploads in existing code}
+- **Sensitive Data Handling**: {how PII/credentials are currently managed}
+- **Security Incidents**: {any past vulnerabilities in similar features}
+
 ## Technical Constraints
-- **Angular Version**: 20.0.0 (standalone components, signals, modern control flow required)
+- **Angular Version**: {{ANGULAR_VERSION}} (standalone components, signals, modern control flow required)
+- **Nx Version**: {{NX_VERSION}}
+- **RxJS Version**: {{RXJS_VERSION}}
 - **Third-Party Libraries**: {DevExtreme/Wijmo components identified}
 - **Security Requirements**: {authentication, guards, XSS prevention patterns}
 - **Testing Framework**: {Jest/Karma, existing test patterns}
+
+> **Note**: Version placeholders are dynamically populated from `package.json` during PRD generation.
 
 ## Key Files to Modify/Create
 - {file-path-1}: {reason for modification}

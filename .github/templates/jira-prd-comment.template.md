@@ -6,7 +6,9 @@ A comprehensive Technical Plan/PRD has been automatically generated based on thi
 
 - **Quality Score**: {score}/100 ({interpretation})
 - **Estimated Complexity**: {points} story points ({size})
-- **Risk Level**: {risk-level}
+- **Risk Level**: {risk-level} (🟢 Low: 0-25 | 🟡 Moderate: 26-35 | 🟠 High: 36-45 | 🔴 Critical: 46+)
+
+> For risk calculation details, see: `.github/instructions/create-prd.instructions.md` - Risk Scoring Methodology
 
 ### 📦 Resources
 

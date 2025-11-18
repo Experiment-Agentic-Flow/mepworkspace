@@ -96,12 +96,25 @@ Analyze the codebase to inform PRD generation with concrete architectural patter
 
 5. **Technical Constraints**
    - Check `package.json` for dependency versions (Angular, RxJS, NgRx, DevExtreme, Wijmo)
+   - **Extract Version Information**:
+     - Read `package.json` at workspace root
+     - Extract `@angular/core` version → store as `ANGULAR_VERSION`
+     - Extract `nx` version → store as `NX_VERSION`
+     - Extract `rxjs` version → store as `RXJS_VERSION`
    - Review affected `project.json` for custom build/test configurations
    - Note third-party library usage and licensing requirements
 
 6. **Security & Performance Context**
    - Reference `.github/instructions/security.instructions.md` for applicable patterns
    - Identify performance-critical areas (large lists, real-time updates, complex calculations)
+   - **Security Context Gathering** (CRITICAL):
+     - Identify existing authentication patterns (guards used in similar features)
+     - Document authorization patterns (permission checks, RBAC)
+     - List input validation approaches (form validators, sanitizers)
+     - Note XSS prevention patterns (DomSanitizer usage, safe bindings)
+     - Identify user input points (forms, search, file uploads)
+     - Document sensitive data handling practices (PII, credentials)
+     - Review past security incidents in similar features
 
 ### Output Format
 
@@ -112,8 +125,14 @@ Compile findings into a structured Technical Context document with:
 - Current architecture and library structure
 - Existing patterns (components, state management, routing)
 - Code examples and references to similar features
-- Technical constraints and dependencies
+- Technical constraints and dependencies (with version placeholders)
+- Security context (authentication, authorization, input validation patterns)
 - Risks and considerations
+
+**Important**: Replace version placeholders in the technical context:
+- `{{ANGULAR_VERSION}}` → Extracted `@angular/core` version
+- `{{NX_VERSION}}` → Extracted `nx` version
+- `{{RXJS_VERSION}}` → Extracted `rxjs` version
 
 ## Step 3: Generate the Product Requirements Document (PRD)
 
@@ -333,6 +352,12 @@ The Angular Reviewer will assess:
 - **Architectural Compliance**: Library types, no forbidden dependencies
 - **Security & Best Practices**: Security requirements, performance, accessibility
 - **Implementation Clarity**: Actionable steps, specific file paths, code examples
+- **Security Analysis** (MANDATORY): Presence of Section 5 with explicit threat vector identification
+
+**Critical Validation Checkpoint**:
+- PRD MUST include Section 5 (Security Analysis) with explicit threat vectors identified
+- Missing or incomplete security analysis = Critical severity issue
+- Triggers ABORT workflow if not addressed
 
 ### Quality Gate Decision
 
@@ -341,6 +366,59 @@ The Angular Reviewer will assess:
 | **A: High Quality** | Score ≥80, no Critical issues | ✅ PROCEED to Final Confirmation |
 | **B: Minor Issues** | Score 60-79 or 1-2 High issues | ⚠️ ITERATE (max 2 cycles): Apply fixes, re-commit, re-validate |
 | **C: Poor Quality** | Score <60 or any Critical issues | ❌ ABORT: Preserve PRD in branch, request human review |
+
+### Risk Scoring Methodology
+
+The risk score is calculated using a weighted formula that evaluates multiple dimensions of the proposed changes:
+
+**Formula**:
+```
+Risk Score = Base + Complexity + Violations + Security + Testing
+           = 20 + 5×log₁₀(lines_added + 1) + 10×violations + 8×security_issues + 4×missing_tests
+```
+
+**Parameter Definitions**:
+
+| Parameter | Description | Weight | Rationale |
+|-----------|-------------|--------|-----------|
+| **Base** | Minimum risk baseline | 20 points | Any change carries inherent integration risk |
+| **Complexity** | `5 × log₁₀(lines_added + 1)` | Logarithmic | Large changes are risky but not linearly; diminishing returns |
+| **Violations** | Architectural/pattern violations | 10 pts each | High impact; violates established standards |
+| **Security** | Security issues detected | 8 pts each | Critical; potential vulnerabilities or exploits |
+| **Testing** | Missing test coverage | 4 pts each | Moderate; increases regression risk |
+
+**Risk Level Classification**:
+
+| Score Range | Risk Level | Interpretation | Required Actions |
+|-------------|-----------|----------------|------------------|
+| **0-25** | 🟢 **Low** | Standard feature work | Normal review process |
+| **26-35** | 🟡 **Moderate** | Complex or cross-cutting | Senior dev review, extra testing |
+| **36-45** | 🟠 **High** | Significant architectural impact | Architecture review, phased rollout |
+| **46+** | 🔴 **Critical** | Major system changes | Mandatory arch review, POC/spike first, detailed risk mitigation plan |
+
+**Calculation Examples**:
+
+1. **Small Feature** (100 lines, 0 violations, 0 security, 0 missing tests)
+   - Score = 20 + 5×log₁₀(101) + 0 + 0 + 0 = 20 + 10 = **30 (Moderate)**
+
+2. **Medium Feature** (500 lines, 2 violations, 0 security, 1 missing test)
+   - Score = 20 + 5×log₁₀(501) + 20 + 0 + 4 = 20 + 13.5 + 20 + 4 = **57.5 (Critical)**
+
+3. **Large Clean Feature** (2000 lines, 0 violations, 0 security, 0 missing tests)
+   - Score = 20 + 5×log₁₀(2001) + 0 + 0 + 0 = 20 + 16.5 = **36.5 (High)**
+
+4. **Small Security Issue** (50 lines, 0 violations, 1 security, 0 missing tests)
+   - Score = 20 + 5×log₁₀(51) + 0 + 8 + 0 = 20 + 8.5 + 8 = **36.5 (High)**
+
+**Usage in Workflow**:
+- Risk score is calculated automatically during validation (Step 6)
+- Reported in Final Confirmation summary
+- Used to determine if architectural review is required
+- Included in Jira comment for team visibility
+
+**References**:
+- Risk reporting format: `.github/templates/validation-report.template.md`
+- Jira comment template: `.github/templates/jira-prd-comment.template.md`
 
 ### Iteration Process (Scenario B)
 
