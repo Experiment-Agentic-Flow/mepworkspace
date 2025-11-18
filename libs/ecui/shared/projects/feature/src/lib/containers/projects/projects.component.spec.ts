@@ -70,9 +70,9 @@ describe('ProjectsComponent', () => {
             }
           }),
           TranslocoLocaleModule,
-        ],
-        declarations: [
           FormatDatePipe,
+        ],
+        declarations: [          
           ProjectsComponent,
           NonDeletedPipe,
           MockComponent(PrimaryButtonComponent),
