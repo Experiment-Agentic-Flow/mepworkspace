@@ -49,7 +49,8 @@ a:not([href]):not([tabindex]) {
 
 // Remove margin when breadcrumb trail is empty (no visible text content)
 ::ng-deep .xng-breadcrumb-trail:empty,
-::ng-deep .xng-breadcrumb-trail:not(:has(*:not(mep-xng-breadcrumb-template:empty))) {
+::ng-deep .xng-breadcrumb-trail:has(mep-xng-breadcrumb-template:only-child):not(:has(a)),
+::ng-deep .xng-breadcrumb-trail:not(:has(:not(:empty))) {
   margin-bottom: 0;
 }
 
