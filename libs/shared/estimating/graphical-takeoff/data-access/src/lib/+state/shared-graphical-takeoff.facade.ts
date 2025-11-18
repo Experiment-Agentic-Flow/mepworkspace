@@ -452,8 +452,8 @@ export class SharedGraphicalTakeoffFacade {
     this.store.dispatch(SharedGraphicalTakeoffActions.cancelAllSelectionRectangles());
   }
 
-  updateSelectionRectangleStatus(status: SelectionRectangleStatus, rectangleId: string, text?: string) {
-    this.store.dispatch(SharedGraphicalTakeoffActions.updateSelectionRectangleStatus({status, rectangleId, text}));
+  updateSelectionRectangleStatus(status: SelectionRectangleStatus, rectangleId: string, text?: string, scheduleId?: string) {
+    this.store.dispatch(SharedGraphicalTakeoffActions.updateSelectionRectangleStatus({status, rectangleId, text, scheduleId}));
   }
 
   changeCanvasMode(mode: MODES) {

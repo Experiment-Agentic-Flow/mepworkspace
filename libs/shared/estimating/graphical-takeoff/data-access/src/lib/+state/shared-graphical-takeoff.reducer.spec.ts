@@ -190,7 +190,7 @@ describe('SharedGraphicalTakeoff Reducer', () => {
   describe('updateSelectionRectangleStatus', () => {
     it('should update the status and text of a selection rectangle', () => {
       const action = SharedGraphicalTakeoffActions.updateSelectionRectangleStatus(
-        { rectangleId: 'rect1', status: SelectionRectangleStatus.Success, text: 'New Text' });
+        { rectangleId: 'rect1', status: SelectionRectangleStatus.Success, text: 'New Text', scheduleId: 'scheduleId' });
       const state  = {
         ...initialSharedGraphicalTakeoffState,
         selectionRectangles: <any>[
@@ -199,14 +199,16 @@ describe('SharedGraphicalTakeoff Reducer', () => {
             patternCoords: { tl: { x: 70, y: 90 }, tr: { x: 80, y: 100 } },
             id: 'rect1',
             status: SelectionRectangleStatus.InProgress,
-            text: 'Old Text'
+            text: 'Old Text',
+            scheduleId: 'oldScheduleId'
           },
           {
             rectCoords: { tl: { x: 15, y: 15 }, tr: { x: 25, y: 25 } },
             patternCoords: { tl: { x: 35, y: 35 }, tr: { x: 45, y: 45 } },
             id: 'rect2',
             status: SelectionRectangleStatus.NoResultsFound,
-            text: 'Some Text'
+            text: 'Some Text',
+            scheduleId: 'someScheduleId'
 
           }
         ],
@@ -220,14 +222,16 @@ describe('SharedGraphicalTakeoff Reducer', () => {
             patternCoords: { tl: { x: 70, y: 90 }, tr: { x: 80, y: 100 } },
             id: 'rect1',
             status: SelectionRectangleStatus.Success,
-            text: 'New Text'
+            text: 'New Text',
+            scheduleId: 'scheduleId'
           },
           {
             rectCoords: { tl: { x: 15, y: 15 }, tr: { x: 25, y: 25 } },
             patternCoords: { tl: { x: 35, y: 35 }, tr: { x: 45, y: 45 } },
             id: 'rect2',
             status: SelectionRectangleStatus.NoResultsFound,
-            text: 'Some Text'
+            text: 'Some Text',
+            scheduleId: 'someScheduleId'
           }
         ]);
     });

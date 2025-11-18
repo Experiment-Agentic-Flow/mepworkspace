@@ -69,8 +69,9 @@ describe('SchedulesEffects', () => {
     });
 
     schedulesFacade = MockService(SchedulesFacade, {
-     aiSelectedDrawing: signal(null),
+      aiSelectedDrawing: signal(null),
       aiSchedulesInProgress: signal([]),
+      aiSchedules: signal([]),
     });
 
     toastService = MockService(MepToastService);
@@ -96,7 +97,7 @@ describe('SchedulesEffects', () => {
         { provide: MepToastService, useValue: toastService },
         { provide: AI_DESIGNATIONS_SAGA_HUB_HOST_URI_BASE, useFactory: () => aiDesignationsSagaHub },
         { provide: EstimatesApi, useFactory: () => estimatesApi },
-        { provide: schedulesFacade, useValue: schedulesFacade },
+        { provide: SchedulesFacade, useValue: schedulesFacade },
       ],
     });
   });
@@ -823,6 +824,8 @@ describe('SchedulesEffects', () => {
     it('should filter on only designation categories and the estimate id and then check if the list exists and if so append the date a time to the new list', () => {
       const estimatesApi = TestBed.inject(EstimatesApi);
       estimatesApi.selectedEstimateId = signal('1098765');
+      const schedulesFacade = TestBed.inject(SchedulesFacade);
+      schedulesFacade.aiSchedules = signal([]);
 
       const action = ContentListManagementEvents.checkListExistsComplete({
         categories: ['Estimating:Designations'],
@@ -845,6 +848,87 @@ describe('SchedulesEffects', () => {
     it('should filter on only designation categories and then check if the list exists and if not return the current list name', () => {
       const estimatesApi = TestBed.inject(EstimatesApi);
       estimatesApi.selectedEstimateId = signal('1098765');
+      const schedulesFacade = TestBed.inject(SchedulesFacade);
+      schedulesFacade.aiSchedules = signal([]);
+
+      const action = ContentListManagementEvents.checkListExistsComplete({
+        categories: ['Estimating:Designations'],
+        description: 'Schedule 1',
+        exists: false,
+        parentId: null,
+        entityId: '1098765',
+      });
+      actions$ = of(action);
+
+      const subject = TestBed.inject(SchedulesEffects);
+      const emits = [];
+      subject.checkListExistsComplete$.subscribe((result) => emits.push(result));
+      const expectedListName = `Schedule 1`;
+
+      expect(emits[0].type).toEqual('[AI Designations] Get AI Designations Success');
+      expect(emits[0].listName).toEqual(expectedListName);
+    });
+
+    it('should append timestamp when schedule name exists in aiSchedules even if content list does not exist', () => {
+      const estimatesApi = TestBed.inject(EstimatesApi);
+      estimatesApi.selectedEstimateId = signal('1098765');
+      const schedulesFacade = TestBed.inject(SchedulesFacade);
+      schedulesFacade.aiSchedules = signal([
+        { id: '1', name: 'Schedule 1', drawingId: 'draw-1', designations: [] },
+        { id: '2', name: 'Schedule 2', drawingId: 'draw-2', designations: [] },
+      ]);
+
+      const action = ContentListManagementEvents.checkListExistsComplete({
+        categories: ['Estimating:Designations'],
+        description: 'Schedule 1',
+        exists: false,
+        parentId: null,
+        entityId: '1098765',
+      });
+      actions$ = of(action);
+
+      const subject = TestBed.inject(SchedulesEffects);
+      const emits = [];
+      subject.checkListExistsComplete$.subscribe((result) => emits.push(result));
+      const expectedListName = `Schedule 1_2025-12-01_09-30-00`;
+
+      expect(emits[0].type).toEqual('[AI Designations] Get AI Designations Success');
+      expect(emits[0].listName).toEqual(expectedListName);
+    });
+
+    it('should append timestamp when schedule name exists in both content lists and aiSchedules', () => {
+      const estimatesApi = TestBed.inject(EstimatesApi);
+      estimatesApi.selectedEstimateId = signal('1098765');
+      const schedulesFacade = TestBed.inject(SchedulesFacade);
+      schedulesFacade.aiSchedules = signal([
+        { id: '1', name: 'Schedule 1', drawingId: 'draw-1', designations: [] },
+      ]);
+
+      const action = ContentListManagementEvents.checkListExistsComplete({
+        categories: ['Estimating:Designations'],
+        description: 'Schedule 1',
+        exists: true,
+        parentId: null,
+        entityId: '1098765',
+      });
+      actions$ = of(action);
+
+      const subject = TestBed.inject(SchedulesEffects);
+      const emits = [];
+      subject.checkListExistsComplete$.subscribe((result) => emits.push(result));
+      const expectedListName = `Schedule 1_2025-12-01_09-30-00`;
+
+      expect(emits[0].type).toEqual('[AI Designations] Get AI Designations Success');
+      expect(emits[0].listName).toEqual(expectedListName);
+    });
+
+    it('should not append timestamp when schedule name does not exist in content lists or aiSchedules', () => {
+      const estimatesApi = TestBed.inject(EstimatesApi);
+      estimatesApi.selectedEstimateId = signal('1098765');
+      const schedulesFacade = TestBed.inject(SchedulesFacade);
+      schedulesFacade.aiSchedules = signal([
+        { id: '1', name: 'Different Schedule', drawingId: 'draw-1', designations: [] },
+      ]);
 
       const action = ContentListManagementEvents.checkListExistsComplete({
         categories: ['Estimating:Designations'],
@@ -867,6 +951,8 @@ describe('SchedulesEffects', () => {
     it('should not emit if not a designation category list', () => {
       const estimatesApi = TestBed.inject(EstimatesApi);
       estimatesApi.selectedEstimateId = signal('1098765');
+      const schedulesFacade = TestBed.inject(SchedulesFacade);
+      schedulesFacade.aiSchedules = signal([]);
 
       const action = ContentListManagementEvents.checkListExistsComplete({
         categories: ['Estimating:Test_1098765'],
@@ -886,6 +972,8 @@ describe('SchedulesEffects', () => {
     it('should not emit if for a different estimate', () => {
       const estimatesApi = TestBed.inject(EstimatesApi);
       estimatesApi.selectedEstimateId = signal('1098765');
+      const schedulesFacade = TestBed.inject(SchedulesFacade);
+      schedulesFacade.aiSchedules = signal([]);
 
       const action = ContentListManagementEvents.checkListExistsComplete({
         categories: ['Estimating:Designations'],

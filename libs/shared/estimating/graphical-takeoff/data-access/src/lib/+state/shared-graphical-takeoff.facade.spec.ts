@@ -1808,13 +1808,14 @@ describe('SharedGraphicalTakeoffFacade', () => {
       const dispatchSpy = jest.spyOn(store, 'dispatch');
       const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
 
-      facade.updateSelectionRectangleStatus(SelectionRectangleStatus.InProgress, "12345", "Schedule 1");
+      facade.updateSelectionRectangleStatus(SelectionRectangleStatus.InProgress, "12345", "Schedule 1", "scheduleId");
 
       expect(dispatchSpy).toHaveBeenCalledTimes(1);
       expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.updateSelectionRectangleStatus({
           status: SelectionRectangleStatus.InProgress,
           rectangleId: "12345",
           text: "Schedule 1",
+          scheduleId: "scheduleId",
       }));
     });
   });

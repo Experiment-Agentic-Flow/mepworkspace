@@ -1,12 +1,14 @@
-import { Component, effect, EventEmitter, Output, Signal } from '@angular/core';
-import { DxListModule } from 'devextreme-angular';
+import { Component, effect, EventEmitter, Output, ViewChild } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { DxListComponent, DxListModule } from 'devextreme-angular';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { combineLatest } from 'rxjs';
-import { CommonModule } from '@angular/common';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { SchedulesFacade } from '@hcworkspace/shared/estimating/schedules/data-access';
+import { SelectionRectangleStatus } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { AISchedule } from '@hcworkspace/shared/estimating/content/assembly-library/model';
 
 @Component({
   selector: 'mep-schedules-drawing-thumbnails-list',
@@ -18,10 +20,13 @@ import { SchedulesFacade } from '@hcworkspace/shared/estimating/schedules/data-a
 })
 export class SchedulesDrawingThumbnailsListComponent {
   @Output() selectedDrawingChanged = new EventEmitter<Drawing | null>();
+  @ViewChild(DxListComponent, { static: false }) listComponent: DxListComponent;
 
   selectedDrawings: Drawing[] = [];
-
+  aiSchedules: AISchedule[] = null;
+  drawingsDisabled: boolean = false;
   drawings: any[] = [];
+    
   constructor(
     private drawingsFacade: DrawingsFacade,
     private schedulesFacade: SchedulesFacade,
@@ -29,8 +34,12 @@ export class SchedulesDrawingThumbnailsListComponent {
   ) {
     effect(() => {
       const selectedDrawing = this.schedulesFacade.aiSelectedDrawing();
+      const aiSchedules = this.schedulesFacade.aiSchedules();
 
-      //clear the selected drawings on close
+      // Always keep all schedules for correct per-drawing counts
+      this.aiSchedules = aiSchedules;
+
+      // Only clear the selected drawings if not already empty and selectedDrawing is null
       if (!selectedDrawing) {
         this.selectedDrawings = [];
       }
@@ -39,12 +48,14 @@ export class SchedulesDrawingThumbnailsListComponent {
     effect(() => {
       const selectionRectangles = this.sharedGraphicalTakeoffApi.selectionRectangles();
 
-      //Rectangle selection in progress
-      if (selectionRectangles.length > 0) {
-          this.disableUnselectedDrawings();
+      const allSuccess = Array.isArray(selectionRectangles) && selectionRectangles.length > 0 &&
+        selectionRectangles.every((rect: any) => rect.status === SelectionRectangleStatus.Success);
+
+      if (selectionRectangles.length > 0 && !allSuccess) {
+        this.disableUnselectedDrawings();
       } else {
-          this.enableAllDrawings();
-        }
+        this.enableAllDrawings();
+      }
     });
 
     combineLatest([this.drawingsFacade.currentActiveDrawings$, this.schedulesFacade.aiSchedules$])
@@ -67,33 +78,66 @@ export class SchedulesDrawingThumbnailsListComponent {
           return 0;
         });
 
+        const scrollTop = this.listComponent?.instance?.scrollTop();
+
         this.drawings = filteredResults.map((drawing) => {
           const aiSchedule = aiSchedules?.find((schedule) => schedule.drawingId === drawing.id);
+          const aiSchedulesFiltered = aiSchedules.filter((s) => s.drawingId == drawing.id);
           return {
             ...drawing,
-            aiSchedule: aiSchedule ? aiSchedule : null,
+            // aiSchedule: aiSchedule ? aiSchedule : null,
+            aiSchedule: aiSchedulesFiltered ? aiSchedulesFiltered : null,
             hasAiSchedule: !!aiSchedule,
             disabled: false,
           };
+        });
+
+        // Restore scroll position after change detection
+        requestAnimationFrame(() => {
+          if (scrollTop !== undefined && this.listComponent?.instance) {
+            this.listComponent.instance.scrollTo(scrollTop);
+          }
         });
       });
   }
 
   disableUnselectedDrawings() {
+    if (this.drawingsDisabled) return;
+    this.drawingsDisabled = true;
+    const scrollTop = this.listComponent?.instance?.scrollTop();
+
     this.drawings = this.drawings.map((drawing) => {
       return {
         ...drawing,
         disabled: drawing.id !== this.schedulesFacade.aiSelectedDrawing()?.id,
       };
     });
+    
+    // Restore scroll position after change detection
+    requestAnimationFrame(() => {
+      if (scrollTop !== undefined && this.listComponent?.instance) {
+        this.listComponent.instance.scrollTo(scrollTop);
+      }
+    });
   }
 
   enableAllDrawings() {
+    if (!this.drawingsDisabled) return;
+    this.drawingsDisabled = false;
+    const scrollTop = this.listComponent?.instance?.scrollTop();
+
     this.drawings = this.drawings.map((drawing) => {
       return {
         ...drawing,
         disabled: false,
       };
+    });
+
+    // Restore scroll position after change detection
+    requestAnimationFrame(() => {
+      if (scrollTop !== undefined && this.listComponent?.instance) {
+        this.listComponent.instance.scrollTo(scrollTop);
+      }
     });
   }
 
@@ -103,4 +147,8 @@ export class SchedulesDrawingThumbnailsListComponent {
       this.selectedDrawingChanged.emit(selectedDrawing);
     }
   }
+
+  getScheduleCountForDrawing(drawingId: string): number {
+  return this.aiSchedules.filter(s => s.drawingId === drawingId).length;
+}
 }

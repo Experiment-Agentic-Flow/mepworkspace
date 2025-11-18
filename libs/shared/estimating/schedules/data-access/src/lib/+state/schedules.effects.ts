@@ -237,7 +237,12 @@ export class SchedulesEffects {
           action.entityId === this.estimatesApi.selectedEstimateId()
       ),
       map((action) => {
-        const listName = action.exists ? `${action.description}_${this.getDateTimeString()}` : action.description;
+        const existsInContentLists = action.exists;
+        const existsInAiSchedules = this.schedulesFacade.aiSchedules().some(
+          schedule => schedule.name === action.description
+        );
+        const isDuplicate = existsInContentLists || existsInAiSchedules;
+        const listName = isDuplicate ? `${action.description}_${this.getDateTimeString()}` : action.description;
         return SchedulesActions.getAiDesignationsSuccess({ listName });
       })
     )
@@ -264,6 +269,7 @@ export class SchedulesEffects {
   //This will be removed when we implement they key and description columns in the UI
   private getSchedule(schedules): AISchedule {
     const schedule = schedules[0];
+
     const pageTranslated = this.translocoService.translate('assemblies.designationsAutoCreate.page');
     const scheduleTranslated = this.translocoService.translate('assemblies.designationsAutoCreate.schedule');
     schedule.name = !!schedule.name
