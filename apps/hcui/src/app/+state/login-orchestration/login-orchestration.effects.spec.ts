@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router } from '@angular/router';
 import * as McaaActions from '@hcworkspace/hcui/mcaa/data-access';
 import { McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
-import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
+import { HcuiWbsCommands, HcuiWbsEvents } from '@hcworkspace/hcui/wbs/api';
 import {
   AuthorizationClaims,
   GetSession,
@@ -210,7 +210,7 @@ describe('LoginOrchestrationEffects', () => {
 
     expect(subject.sameCustomerSelection$).toBeObservable(hot('a', { a: LicenseActions.sameCustomerSelection() }));
     subject.sameCustomerSelection$.subscribe(() => {
-      expect(routerSpy).toHaveBeenCalledWith(['all-estimates']);
+      expect(routerSpy).toHaveBeenCalledWith(['']);
     });
   });
 
@@ -430,7 +430,9 @@ describe('LoginOrchestrationEffects', () => {
       });
       const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
-      expect(subject.featureFlagsByGroupSuccess$).toBeObservable(hot('a', { a: WbsActions.loadWbsReferenceData() }));
+      expect(subject.featureFlagsByGroupSuccess$).toBeObservable(
+        hot('a', { a: HcuiWbsCommands.loadWbsReferenceData() })
+      );
     });
   });
 
@@ -460,8 +462,8 @@ describe('LoginOrchestrationEffects', () => {
   });
 
   describe('setCustomerTrees$', () => {
-    it('should dispatch doWorkBehindFeatureFlag action on WbsActions.createAdditionalTreesForForestSuccess', () => {
-      actions$ = hot('a', { a: WbsActions.createAdditionalTreesForForestSuccess({ customerTrees: [] }) });
+    it('should dispatch doWorkBehindFeatureFlag action on HcuiWbsEvents.createAdditionalTreesForForestSuccess', () => {
+      actions$ = hot('a', { a: HcuiWbsEvents.createAdditionalTreesForForestSuccess({ customerTrees: [] }) });
 
       const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
@@ -472,8 +474,8 @@ describe('LoginOrchestrationEffects', () => {
       );
     });
 
-    it('should dispatch doWorkBehindFeatureFlag action on WbsActions.setCustomerTrees', () => {
-      actions$ = hot('a', { a: WbsActions.setCustomerTrees({ customerTrees: [] }) });
+    it('should dispatch doWorkBehindFeatureFlag action on HcuiWbsEvents.setCustomerTrees', () => {
+      actions$ = hot('a', { a: HcuiWbsEvents.setCustomerTrees({ customerTrees: [] }) });
 
       const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
@@ -484,8 +486,8 @@ describe('LoginOrchestrationEffects', () => {
       );
     });
 
-    it('should dispatch doWorkBehindFeatureFlag action on WbsActions.additionalTreesForForestChecked', () => {
-      actions$ = hot('a', { a: WbsActions.additionalTreesForForestChecked() });
+    it('should dispatch doWorkBehindFeatureFlag action on HcuiWbsEvents.additionalTreesForForestChecked', () => {
+      actions$ = hot('a', { a: HcuiWbsEvents.additionalTreesForForestChecked() });
 
       const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 

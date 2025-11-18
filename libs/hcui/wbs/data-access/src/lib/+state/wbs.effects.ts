@@ -11,6 +11,7 @@ import { WbsService } from '../services/wbs.service';
 import { WbsReferenceData } from './../models/wbsReferenceData';
 import { WbsTreeToCreate } from './../models/wbsTreeToCreate';
 import * as WbsActions from './wbs.actions';
+import { HcuiWbsCommands, HcuiWbsEvents } from '@hcworkspace/hcui/wbs/api';
 import { WbsFacade } from './wbs.facade';
 import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
@@ -184,7 +185,7 @@ export class WbsEffects {
 
   loadReferenceData$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(WbsActions.loadWbsReferenceData),
+      ofType(HcuiWbsCommands.loadWbsReferenceData),
       switchMap(() => {
         return this.wbsService.loadReferenceData().pipe(
           map((data) => {
@@ -379,7 +380,7 @@ export class WbsEffects {
               });
             }
 
-            return WbsActions.setCustomerTrees({
+            return HcuiWbsEvents.setCustomerTrees({
               customerTrees: existingCategories,
             });
           }),
@@ -419,7 +420,7 @@ export class WbsEffects {
         });
         return this.wbsService.createCategories(treesToCreate).pipe(
           map((result) => {
-            return WbsActions.createAdditionalTreesForForestSuccess({ customerTrees: result });
+            return HcuiWbsEvents.createAdditionalTreesForForestSuccess({ customerTrees: result });
           }),
           catchError((error) => {
             if (error.retry === true) {
@@ -461,7 +462,7 @@ export class WbsEffects {
           });
         }
 
-        return WbsActions.additionalTreesForForestChecked();
+        return HcuiWbsEvents.additionalTreesForForestChecked();
       })
     )
   );
