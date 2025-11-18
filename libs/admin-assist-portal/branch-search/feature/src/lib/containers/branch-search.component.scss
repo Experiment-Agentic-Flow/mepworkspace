@@ -79,6 +79,23 @@
   flex: 1;
 }
 
+.dropdown-label {
+  @extend .normal-text;
+  color: #6A6E79;
+  font-size: 12px;
+  font-weight: 700;
+  margin: 0px 0px 8px 5px;
+  line-height: 18px;
+}
+
+.dropdown {
+  height: 40px;
+  border-radius: 8px;
+  border: 1px solid #6A6E79;
+  margin: 0px 0px 8px;
+  padding: 0px 15px;
+}
+
 :host ::ng-deep {
   .modus-wc-card-body {
     gap: 25px;

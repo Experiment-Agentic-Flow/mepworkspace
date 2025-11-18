@@ -55,6 +55,19 @@
 
         <div class="branch-container gap-15">
           <div class="row-inputs">
+            <div class="flex-column">
+              <label class="dropdown-label">{{ t('branchLabel') }}</label>
+              <select name="branchType" class="dropdown">
+                <option value="" disabled selected hidden>
+                  {{ t('branchPlaceholder') }}
+                </option>
+                
+                <option *ngFor="let option of branchTypeS" [value]="option">
+                  {{ option }}
+                </option>
+              </select>
+            </div>
+
             <modus-wc-text-input
               class="column-input"
               input-id="branchType"
