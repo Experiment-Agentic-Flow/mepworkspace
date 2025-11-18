@@ -20,7 +20,7 @@ import { LibrariesComponent } from './containers/libraries/libraries.component';
 import { ScrollingModule } from '@angular/cdk/scrolling';
 import { DragDropModule } from '@angular/cdk/drag-drop';
 import { ModalUrlService, UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
-import { SharedWorkBreakdownStructuresFeatureModule } from 'libs/ecui/shared/work-breakdown-structures/feature/src/lib/shared-work-breakdown-structures-feature.module';
+import { SharedWorkBreakdownStructuresFeatureModule } from '@hcworkspace/ecui/shared/work-breakdown-structures/feature';
 import { AssembliesContainerComponent } from './containers/assemblies-container/assemblies-container.component';
 import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { HttpClientModule } from '@angular/common/http';

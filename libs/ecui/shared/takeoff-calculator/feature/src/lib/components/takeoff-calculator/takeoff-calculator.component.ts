@@ -27,7 +27,7 @@ import {
   FieldPath
 } from '@hcworkspace/ecui/utils-common';
 import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
-import { FormulaEngineManager } from 'libs/ecui/shared/estimates/feature/src/lib/components/estimate/view/formulaengine-manager';
+import { FormulaEngineManager } from '@hcworkspace/ecui/shared/estimates/feature';
 import { TakeoffCalculatorState } from './takeoff-calculator-state';
 import { forkJoin, Observable, of, Subject, Subscription } from 'rxjs';
 import { AssemblyFormulaRepository, FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
@@ -35,7 +35,7 @@ import { UnitRepository, UnitTypeTypeName, UnitWithCode } from '@hcworkspace/ecu
 import { StateService } from '../../application-services/state.service';
 import { AnnotationGroup, AnnotationGroupType, UnlinkTakeoffId } from '@hcworkspace/shared/estimating/annotations/model';
 import { takeUntil } from 'rxjs/operators';
-import { Pass, PassTable, PassType, PassValue } from 'libs/ecui/shared/estimates/feature/src/lib/data/pass';
+import { Pass, PassTable, PassType, PassValue } from '@hcworkspace/ecui/shared/estimates/feature';
 import { FormulaEngineService } from "@hcworkspace/ecui/shared/formula-engine/data-access";
 import { FormulaSearchProvider } from "@hcworkspace/ecui/shared/components";
 import { SuggestionSelection } from '@hcworkspace/ecui/ui-common';
