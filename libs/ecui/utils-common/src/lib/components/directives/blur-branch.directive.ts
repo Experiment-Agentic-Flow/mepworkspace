@@ -7,10 +7,7 @@ import {Directive, Output, EventEmitter, OnInit, HostListener, ElementRef} from 
  * A branch includes the element the directive is applied
  * to and all of its children.
  */
-@Directive({
-  selector: '[blurbranch]',
-  standalone: false
-})
+@Directive({ selector: '[blurbranch]' })
 export class BlurBranchDirective {
 
   constructor(private _host: ElementRef) {  }

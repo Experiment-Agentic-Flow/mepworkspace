@@ -4,7 +4,6 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { EditingUnitRow, UnitDto, UnitOfMeasureAndMetadata, UnitRepository, UnitsFacade, UnitSystemDto, UnitSystem as UnitSystemVM, UnitTypeDto, UnitType as UnitTypeVM, Unit as UnitVM } from '@hcworkspace/ecui/shared/units/data-access';
-import { UnitRowContainerComponent, UnitRowExpandedComponent } from '@hcworkspace/ecui/shared/units/feature';
 import { BreadcrumbComponent, BsSimpleModalComponent, ComboTitleComponent, MoreMenuComponent, SectionHeaderComponent, SnackbarService, SpinnerComponent, TextInputComponent } from '@hcworkspace/ecui/ui-common';
 import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
 import { TranslocoTestingModule } from '@jsverse/transloco';
@@ -13,6 +12,8 @@ import { Store, StoreModule } from '@ngrx/store';
 import { MockComponent } from 'ng-mocks';
 import { of } from 'rxjs';
 import { UnitComponent } from './unit.component';
+import { UnitRowContainerComponent } from '../components/unit-row-container/unit-row-container.component';
+import { UnitRowExpandedComponent } from '../components/unit-row-expanded/unit-row-expanded.component';
 
 describe('UnitComponent', () => {
   let component: UnitComponent;
