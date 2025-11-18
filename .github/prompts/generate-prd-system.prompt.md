@@ -1,6 +1,6 @@
 ---
-mode: 'agent'
-tools: ['codebase', 'semantic_search', 'read_file']
+agent: 'agent'
+tools: ['search/textSearch', 'search/readFile', 'search/codebase', 'search/searchResults']
 description: 'System instruction for generating implementation-ready PRDs from Jira tickets and technical context'
 ---
 
@@ -77,7 +77,7 @@ The PRD MUST follow this exact structure and include all sections:
 
 #### 4.2 Component Architecture
 
-> **Reference**: Follow Angular 20+ patterns from `.github/copilot-instructions.md` and code templates in `.github/prompts/snippet-ts.prompt.md`
+> **Reference**: Follow Angular{{ANGULAR_VERSION}} patterns from `.github/copilot-instructions.md` and code templates in `.github/prompts/snippet-ts.prompt.md`
 
 **Smart Components** (feature libs):
 
@@ -364,7 +364,7 @@ Provide phased approach with specific, ordered steps:
 
 **Technical**:
 
-- [ ] All new code follows Angular 20+ patterns
+- [ ] All new code follows Angular {{ANGULAR_VERSION}} patterns
 - [ ] Nx dependency graph has no violations
 - [ ] All tests pass (unit, integration)
 - [ ] Code coverage >80% for new code

@@ -1,4 +1,4 @@
-# Angular Reviewer Chat Mode
+# Angular Reviewer Agent Mode
 
 Specialized review mode for Angular 20+ / Nx 21 monorepo pull requests and local diffs.
 
