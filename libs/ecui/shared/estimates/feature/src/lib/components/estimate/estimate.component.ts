@@ -674,6 +674,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       this.viewState,
       this.undoRedoStack,
       this.snackbarService,
+      this.takeoffCalculatorService,      
       this.translation,
       this.modalAdapters,
       this.itemService,

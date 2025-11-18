@@ -51,6 +51,7 @@ import { UpdateEstimateItemsFromLinkedMeasurementsCommand } from './update-from-
 import { EnvironmentInjector, inject } from '@angular/core';
 import { EstimateItemPassModifier } from '../estimate-item-pass-modifier';
 import { ModalAdapterIds } from '../modal-adapter-ids';
+import { TakeoffCalculatorService } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
 
 interface ItemsBatchUpdateRequestCounts {
   costLibraryItemsTotalCount : number;
@@ -73,6 +74,7 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
       public viewState: ViewState,
       public undoRedoStack: UndoRedoStack,
       public snackbarService: SnackbarService,
+      public takeoffCalculatorService: TakeoffCalculatorService,     
       public translation: TranslocoService,
       modalAdapters: ModalAdapter[],
       itemService: CostLibraryItemService,
@@ -415,6 +417,7 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
         this.undoRedoStack, 
         this.translation,
         this.snackbarService,
+        this.takeoffCalculatorService,        
         (this.viewState.viewRecManager as EstimateViewRecManager).estimateDataAccess,
         null,
         new EstimateItemPassModifier(),
@@ -432,6 +435,7 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
         this.undoRedoStack, 
         this.translation,
         this.snackbarService,
+        this.takeoffCalculatorService,        
         (this.viewState.viewRecManager as EstimateViewRecManager).estimateDataAccess,
         null,
         new EstimateItemPassModifier(),

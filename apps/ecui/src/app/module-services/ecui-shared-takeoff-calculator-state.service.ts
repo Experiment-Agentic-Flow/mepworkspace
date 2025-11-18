@@ -16,7 +16,7 @@ import { Observable } from 'rxjs';
 })
 export class EcuiSharedTakeoffCalculatorStateService extends StateService {
   annotationGroups$: Observable<AnnotationGroup[]>;
-  annotationsSaved$: Observable<{ annotationGroupIds: string[]; correlationId: string }>;
+  annotationsSaved$: Observable<{ annotationGroupIds: string[]; drawingId: string; replacedAnnotationGroups: AnnotationGroup[]; correlationId: string }>;
   currentAnnotation$: Observable<AnnotationGroup>;
   isMetricAnnotations = false;
 

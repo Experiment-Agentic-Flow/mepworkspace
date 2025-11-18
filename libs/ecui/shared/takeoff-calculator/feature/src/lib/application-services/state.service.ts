@@ -4,7 +4,7 @@ import { Observable } from 'rxjs';
 
 export abstract class StateService {
   abstract annotationGroups$: Observable<AnnotationGroup[]>;
-  abstract annotationsSaved$: Observable<{ annotationGroupIds: string[]; correlationId: string }>;
+  abstract annotationsSaved$: Observable<{ annotationGroupIds: string[]; drawingId: string; replacedAnnotationGroups: AnnotationGroup[]; correlationId: string; }>;
   abstract currentAnnotation$: Observable<AnnotationGroup>;
 
   abstract linkAnnotationGroup(groupId: string, takeoffId: string);
