@@ -10,7 +10,7 @@ import { EstimateError, EstimatesFacade, MEPEstimateDto } from '@hcworkspace/ecu
 import { UnitRepository, UnitsFacade } from '@hcworkspace/ecui/shared/units/data-access';
 import { KeyboardEventKey, UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { Estimate } from '@hcworkspace/ecui/shared/estimates/feature';
-import { FormatDatePipe } from 'libs/ecui/utils-common/src/lib/components/pipes/format-date.pipe';
+import { FormatDatePipe } from '@hcworkspace/ecui/utils-common';
 
 describe(EstimateInfoComponent.name, () => {
   let component: EstimateInfoComponent;
