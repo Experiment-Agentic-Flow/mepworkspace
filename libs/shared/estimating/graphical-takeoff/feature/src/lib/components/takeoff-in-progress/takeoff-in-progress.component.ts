@@ -1,9 +1,9 @@
 import { Component, computed, effect, linkedSignal } from '@angular/core';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
+import { SharedUserInterfaceMepSnackbarModule } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { LinkToEstimatingComponent } from '../link-to-estimating/link-to-estimating.component';
-import { SharedUserInterfaceMepSnackbarModule } from '@hcworkspace/shared/user-interface/mep-snackbar';
 
 @Component({
   selector: 'mep-takeoff-in-progress',
@@ -38,12 +38,12 @@ export class TakeoffInProgressComponent {
 
   constructor(
     private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
-    private userSettingsApi: UserSettingsApi,
+    private readonly userSettingsApi: UserSettingsApi,
     private translocoService: TranslocoService
   ) {
     effect(() => {
       const takeoffInProgress = this.takeoffInProgress();
-      if (!takeoffInProgress || !takeoffInProgress.canDraw) {
+      if (!takeoffInProgress) {
         return;
       }
 

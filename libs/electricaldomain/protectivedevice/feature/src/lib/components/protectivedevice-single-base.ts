@@ -1,14 +1,13 @@
-import { inject, Injectable, OnDestroy, OnInit, Signal, signal } from '@angular/core';
+import { inject, Injectable, OnDestroy, OnInit, Signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Params, Route, Router } from '@angular/router';
+import { ActivatedRoute, Params, Router } from '@angular/router';
 import { TranslocoService } from '@jsverse/transloco';
-
-import { ProtectivedeviceFacade } from '../../../../../protectivedevice/data-access/src/lib/+state/protectivedevice.facade';
+import { Subscription } from 'rxjs';
+import { noExternalNavRequired } from '../../../../../common/data-access/src/lib/common.constants';
 import { CircuitProtectionDeviceType, DeviceCombinationEntity, DeviceUseCase, NavigationServiceAction } from '../../../../../common/data-access/src/lib/common.models';
 import { ProtectivedeviceSelectorNavigationService } from '../../../../../common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
 import { setupTransloco } from '../../../../../common/data-access/src/lib/transloco.helper';
-import { Subscription } from 'rxjs';
-import { noExternalNavRequired } from '../../../../../common/data-access/src/lib/common.constants';
+import { ProtectivedeviceFacade } from '../../../../../protectivedevice/data-access/src/lib/+state/protectivedevice.facade';
 
 @Injectable()
 export abstract class ProtectivedeviceSingleBaseComponent implements OnInit, OnDestroy {
@@ -44,9 +43,6 @@ export abstract class ProtectivedeviceSingleBaseComponent implements OnInit, OnD
         setupTransloco(translocoService, lang);
 
         protectivedeviceFacade.deviceCombinationEntity$.pipe(takeUntilDestroyed()).subscribe((deviceCombinationEntity) => {
-
-            if (!deviceCombinationEntity) { return; }
-
             this.deviceCombinationEntity = deviceCombinationEntity;
 
             let pdTypeName = CircuitProtectionDeviceType[this.pdType]?.toLowerCase();
@@ -99,7 +95,9 @@ export abstract class ProtectivedeviceSingleBaseComponent implements OnInit, OnD
     }
 
     onRemoveDevice(deviceType: CircuitProtectionDeviceType): void {
-        this.protectivedeviceFacade.removeDevice(deviceType);
+        if (this._projectId && this._ownerId && this._locationId) {
+            this.protectivedeviceFacade.removeDevice(this._projectId, this._ownerId, this._locationId, deviceType);
+        }
     }
 
     saveCableProtection(): void {

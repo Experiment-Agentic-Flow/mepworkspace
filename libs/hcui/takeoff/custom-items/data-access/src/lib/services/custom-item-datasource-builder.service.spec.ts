@@ -13,6 +13,7 @@ import { CustomItemDataSourceBuilderService } from './custom-item-datasource-bui
 import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
 import { EstimateItemUpdateNotificationsService } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { RequestOptions } from '@hcworkspace/takeoff/estimate/data-access';
 
 jest.mock('devextreme-aspnet-data-nojquery', () => {
   return {
@@ -81,6 +82,36 @@ describe('CustomItemDataSourceBuilderService', () => {
     jest.spyOn(AspNetData, 'createStore').mockReturnValueOnce(getStore(options));
 
     expect(() => customItemDataSourceBuilderService.getDataSourceConfiguration(null)).toThrow();
+  });
+
+  it('should append estimateId on options data before making update request', () => {
+    const stateService = TestBed.inject(StateService);
+    stateService.selectedEstimateId$ = of('123');
+
+    const getStore = (options: any) => {
+      const store = new CustomStore(options);
+      store.load = (): any => {
+        return Promise.resolve([{ id: 123, itemName: 'widget' }]);
+      };
+      return store;
+    };
+
+    const options: AspNetData.Options = {
+      key: 'id',
+      onBeforeSend: (method: any, options: any) => {},
+      loadUrl: `estimateLineItemUri`,
+      errorHandler: (error) => {},
+    };
+
+    const service = TestBed.inject(CustomItemDataSourceBuilderService);
+
+    const createStoreSpy = jest.spyOn(AspNetData, 'createStore').mockReturnValue(getStore(options));
+    
+    service.getDataSourceConfiguration(null);
+    const beforeSendOptions = { headers: <any>{}, data: {} as any };
+    createStoreSpy.mock.calls[0][0].onBeforeSend('update', beforeSendOptions);
+
+    expect(beforeSendOptions.data.estimateId).toEqual('123');
   });
 
   it('should append token on header before making request', () => {

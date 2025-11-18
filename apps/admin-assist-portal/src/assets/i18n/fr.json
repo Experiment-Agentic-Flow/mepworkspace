@@ -1,1 +1,7 @@
-{ }
+{
+    "home": "Home",
+    "branchSearch": "Branch Search",
+    "signOut": "Sign out",
+    "copyright": "©[{{currentYear}}], Trimble Inc.",
+    "manageMyTrimble": "Manage my Trimble ID"
+}

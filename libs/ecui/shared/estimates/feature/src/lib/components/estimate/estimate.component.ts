@@ -15,7 +15,8 @@ import {
 } from '@angular/core';
 import { Router } from '@angular/router';
 import { VariableValue } from '@hcworkspace/ecui/shared/formulas/model';
-import { CosttypeService, CostTypeDto, CostType } from '@hcworkspace/ecui/shared/cost-types/data-access';
+import { CosttypeService } from '@hcworkspace/ecui/shared/cost-types/data-access';
+import { CostTypeDto, CostType } from '@hcworkspace/ecui/shared/cost-types/model';
 import {
   EstimateItemService,
   MEPEstimateDto,
@@ -64,6 +65,7 @@ import {
   FieldUtils,
   UndoRedoStack,
   MultiWindowManager,
+  FormatParse,
 } from '@hcworkspace/ecui/utils-common';
 import {
   ConditionCriteria,
@@ -91,18 +93,18 @@ import { FormulaEngineManager } from './view/formulaengine-manager';
 import { FormulaRepository, AssemblyFormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { AddEstimateItemComponent } from '@hcworkspace/ecui/shared/components';
 import { ChooseWbsItemComponent } from '@hcworkspace/ecui/shared/components';
-import { SidePanelComponent } from 'libs/ecui/ui-common/src/lib/components/side-panel/side-panel.component';
+import { SidePanelComponent } from '@hcworkspace/ecui/ui-common';
 import {
   BsConfirmModalComponent,
   ConfirmModalData,
-} from 'libs/ecui/ui-common/src/lib/components/modals/bs-confirm-modal.component/bs-confirm-modal.component';
-import { SnackbarService } from 'libs/ecui/ui-common/src/lib/components/snackbar/snackbar.service';
+} from '@hcworkspace/ecui/ui-common';
+import { SnackbarService } from '@hcworkspace/ecui/ui-common';
 import {
   SnackbarEntryActionType,
   SnackbarEntryMessageType,
-} from 'libs/ecui/ui-common/src/lib/components/snackbar/snackbar-entry';
-import { BsComponentModalComponent } from 'libs/ecui/ui-common/src/lib/components/modals/bs-component-modal.component/bs-component-modal.component';
-import { MoreKeys } from 'libs/ecui/ui-common/src/lib/components/more-menu/more-menu.component';
+} from '@hcworkspace/ecui/ui-common';
+import { BsComponentModalComponent } from '@hcworkspace/ecui/ui-common';
+import { MoreKeys } from '@hcworkspace/ecui/ui-common';
 import { FormulaEngineService } from '@hcworkspace/ecui/shared/formula-engine/data-access';
 import {
   CommandRouter,
@@ -138,7 +140,7 @@ import { EstimateChangeNotifier } from '../../services/EstimateDataAccess';
 
 import { TypeId } from '../../data/TypeId';
 import { UnitRepository, UnitService } from '@hcworkspace/ecui/shared/units/data-access';
-import { ModalAdapter } from 'libs/ecui/ui-common/src/lib/components/modals/modal-adapter';
+import { ModalAdapter } from '@hcworkspace/ecui/ui-common';
 import { EstimateItemCommandExecuter } from './services/estimateitem-commandexecuter';
 import { EstimateItemsSpreadsheetRowCellCommandExecuter } from './services/estimateitems-spreadsheetrowcell-commandexecuter';
 import { TotalsPageItemsSpreadsheetRowCellCommandExecuter } from './services/totalspageitems-spreadsheetrowcell-commandexecuter';
@@ -150,10 +152,10 @@ import { EstimateViewSortOrGroup } from '../../views/EstimateViewSortOrGroup';
 import { EstimateStatusBar } from './estimate-statusbar';
 import {
   BrowserListItem,
-  CostCategory,
   CostLibraryDto,
   CostLibraryItemService,
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { CostCategory } from "@hcworkspace/ecui/shared/cost-types/model";
 import {
   CostLibrariesFacade,
   DuplicateImage,
@@ -406,7 +408,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
   // Helpers
   readonly chipHelper: ChipHelper;
-  readonly panelToolbarHelper: PanelToolbarHelper;
+  readonly panelToolbarHelper: PanelToolbarHelper = new PanelToolbarHelper(this.createPanelToolbarItems());
   readonly toolbarHelper: ToolbarHelper;
 
   private _gridOptions: GridOptions;
@@ -494,10 +496,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     private userAppSettingManager: UserAppSettingManager,
     private featureFlagsApi: FeatureFlagsApi
   ) {
-    this.chipHelper = new ChipHelper(this.viewState);
-    this.panelToolbarHelper = new PanelToolbarHelper(this.createPanelToolbarItems());
-    this.toolbarHelper = new ToolbarHelper(this.translation, this.toolbarItems);
-
+      this.chipHelper = new ChipHelper(this.viewState);
+      this.toolbarHelper = new ToolbarHelper(this.translation, this.toolbarItems);
     this.featureFlagsApi.flagsLoaded$.pipe(takeUntil(this.unsubscribe)).subscribe((flagLoaded) => {
       this.featureFlagsApi.featureFlagData$.pipe(takeUntil(this.unsubscribe)).subscribe((data) => {
         if (flagLoaded && data != undefined) {
@@ -1219,6 +1219,9 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.takeoffCalculatorService.changes$.subscribe((change) => {
       if (change.key === TakeoffCalculatorMessageKey.MoveToNextItem) {
         if (change.value != undefined) {
+          let data = change.value as { previous: boolean };
+          // Remove this console.log when MEPTW-5879 no longer has issues from the 2D Takeoff Calculator
+          console.log("estimate component received takeoffCalculatorService message: MoveToNextItem with 'previous' set to " + data.previous + " at time " + new Date().toISOString());
           this.onMoveSelectionToNextPrevItem(change.value)
         }
       } else {
@@ -3309,7 +3312,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         this.sendMultiWindowSelectedItemMessage(this.estimate.id, "estimateItem", estimateItemJson);
       }
     }
-    
+
     this.takeoffCalculatorEstimateItem = estimateItem;
     if (this.takeoffQuantityChange)
       this.takeoffQuantityChange.takeoffCalculatorEstimateItem = estimateItem;
@@ -3361,7 +3364,9 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   onMoveSelectionToNextPrevItem(event: {previous: boolean, moveToZero: boolean}) {
     if (this.viewTypeIsEstimateItem) {
       const selection = this.viewState.getSelection();
-    
+      // Remove this console.log when MEPTW-5879 no longer has issues from the 2D Takeoff Calculator
+      console.log("estimate component onMoveSelectionToNextPrevItem invoked with 'previous' set to " + event.previous + " at time " + new Date().toISOString());
+
       if (selection.range) {
         const currentRowIndex = selection.range.row1;
   
@@ -3399,6 +3404,10 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
         if (row.dataItem instanceof EstimateItem) {
           const estimateItem = row.dataItem as EstimateItem;
+
+          if (estimateItem.isCombinedTotalItem) {
+            continue;
+          }
 
           if (isTakeoffView) {
             if (estimateItem.isAssemblyMember || estimateItem.isAssemblyFooter) {
@@ -3442,6 +3451,10 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         const row = this.viewState.getRowAtIndex(ix-1);
         if (row.dataItem instanceof EstimateItem) {
           const estimateItem = row.dataItem as EstimateItem;
+
+          if (estimateItem.isCombinedTotalItem) {
+            continue;
+          }
 
           if (isTakeoffView) {
             if (estimateItem.isAssemblyMember || estimateItem.isAssemblyFooter) {

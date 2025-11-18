@@ -10,10 +10,11 @@ export class AssembliesGridColumnDefinition {
     return createColumnOptions({
       caption: this.translocoService.translate('assemblies.assembliesGrid.assemblyDescription'),
       dataField: 'description',
-      allowResizing: false,
+      allowResizing: true,
       allowSorting: false,
       allowFiltering: false,
-      width: '33%',
+      width: '60%',
+      minWidth: 150,
     });
   }
 
@@ -21,10 +22,11 @@ export class AssembliesGridColumnDefinition {
     return createColumnOptions({
       caption: this.translocoService.translate('assemblies.assembliesGrid.designationDescription'),
       dataField: 'description',
-      allowResizing: false,
+      allowResizing: true,
       allowSorting: false,
       allowFiltering: false,
-      width: '33%',
+      width: '40%',
+      minWidth: 150,
     });
   }
 
@@ -34,10 +36,11 @@ export class AssembliesGridColumnDefinition {
       dataField: 'assemblyType',
       calculateDisplayValue: (rowData) =>
         this.translocoService.translate(`assemblies.assemblyDetails.takeoffType_${rowData.assemblyType}`),
-      allowResizing: false,
+      allowResizing: true,
       allowSorting: false,
       allowFiltering: false,
-      width: '33%',
+      width: '26%',
+      minWidth: 100,
     });
   }
 
@@ -48,10 +51,11 @@ export class AssembliesGridColumnDefinition {
       cssClass: 'read-only-cell',
       dataType: 'date',
       format: getDateFormatter(true, this.translocoService.getActiveLang()),
-      allowResizing: false,
+      allowResizing: true,
       allowSorting: false,
       allowFiltering: false,
-      width: '33%',
+      width: '17%',
+      minWidth: 100,
     });
   }
 
@@ -62,10 +66,11 @@ export class AssembliesGridColumnDefinition {
       cssClass: 'read-only-cell',
       dataType: 'date',
       format: getDateFormatter(true, this.translocoService.getActiveLang()),
-      allowResizing: false,
+      allowResizing: true,
       allowSorting: false,
       allowFiltering: false,
-      width: '33%',
+      width: '17%',
+      minWidth: 100,
     });
   }
 }

@@ -14,6 +14,7 @@ import {
   QueryList,
   Signal,
   signal,
+  SimpleChanges,
   TemplateRef,
   ViewChild,
 } from '@angular/core';
@@ -111,6 +112,20 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
     this.isGridEmpty = toSignal(this.isDataGridEmpty$);
   }
 
+  private composeEventHandlers() {
+    // Editing Start
+    const consumerOnEditingStart = this.gridOptions.onEditingStart;
+    this.gridOptions.onEditingStart = (e: DxDataGridTypes.EditingStartEvent) => {
+      // Call consumer handler first
+      consumerOnEditingStart?.call(this, e);
+
+      // Proceed if not cancelled
+      if (!e.cancel) {
+        this.mepGridRowEditingService.onEditingStart(e);
+      }
+    };
+  }
+
   onSaved(e) {
     this.mepGridRowEditingService.onSaved(e);
   }
@@ -168,29 +183,21 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
       isRowValid: this.mepGridRowEditingService.isRowValid,
       isRowDirty: this.mepGridRowEditingService.isRowDirty,
       isRowEditing: this.mepGridRowEditingService.isRowEditing,
-      focusLastEditedCell: this.focusLastEditedCell.bind(this),
+      focusLastEditedCell: () => this.mepGridRowEditingService.focusLastEditedCell(this.dxGrid),
       deactivateReordering: () => {
         this.isRowOrderingActive.set(false);
       },
     });
 
+    this.composeEventHandlers();
+
     if (!this.gridOptions?.columns) throw new Error('invalid grid configuration. columns options missing');
 
     this.mepGridRowEditingService.setEditingOptions(this.gridOptions.editing);
 
-    if (this.gridOptions.selection?.showRowSelector && this.gridOptions.selection.showCheckBoxesMode === 'none') {
-      const columns = this.gridOptions.columns.filter((column) => column.name !== rowSelectorColumn.name);
-      this.gridOptions.columns = [{ ...rowSelectorColumn }, ...columns];
-    }
-
-    this.customCellTemplateComponents = this.customCellTemplateLoaderService.loadCustomCellTemplates(
-      this.gridOptions.columns,
-      this.gridOptions.extensionMethods,
-      this.templateHost
-    );
+    this.setupColumnsAndTemplates();
 
     this.applySummaryTotalsStyles();
-    this.applyReadOnlyColumnStyles(this.gridOptions.columns);
 
     if (this.gridOptions.noDataInfoGraphic) {
       this.setupInfoGraphic();
@@ -225,6 +232,58 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
     //set up toolbar before loading the Group state
     this.prepareToolbar();
     this.loadColumnGroupingState();
+  }
+
+  ngOnChanges(changes: SimpleChanges) {
+    if (
+      changes.gridOptions &&
+      !changes.gridOptions.firstChange &&
+      this.hasColumnsChanged(changes.gridOptions.previousValue.columns, changes.gridOptions.currentValue.columns)
+    ) {
+      this.setupColumnsAndTemplates();
+
+      // Note: This requestAnimationFrame is kept separate from setupColumnsAndTemplates() because
+      // during component initialization (ngOnInit/ngAfterViewInit), loadColumnGroupingState() is called
+      // synchronously, but in ngOnChanges it requires requestAnimationFrame to ensure DOM updates
+      // are complete before loading the grouping state
+      requestAnimationFrame(() => {
+        this.loadColumnGroupingState();
+      });
+    }
+  }
+
+  /**
+   * Determines if the column configuration has changed between two sets of columns.
+   * This method performs a deep comparison to detect structural changes in the column definitions
+   * that would require re-initialization of grid templates and grouping configurations.
+   * 
+   * @param previousColumns - The previous column configuration
+   * @param currentColumns - The current column configuration
+   * @returns true if columns have changed, false if they are identical
+   */
+  private hasColumnsChanged(previousColumns: MEPColumnOptions[], currentColumns: MEPColumnOptions[]): boolean {
+    // Quick check: if the number of columns differs, they have definitely changed
+    if (previousColumns.length !== currentColumns.length) {
+      return true;
+    }
+
+    // Create normalized copies for comparison to avoid mutating the original arrays
+    // Sort by column name (case-insensitive) to ensure consistent comparison order
+    const normalizedPreviousColumns = [...previousColumns].sort((a, b) => 
+      a.name.toLowerCase().localeCompare(b.name.toLowerCase())
+    );
+    
+    const normalizedCurrentColumns = [...currentColumns].sort((a, b) => 
+      a.name.toLowerCase().localeCompare(b.name.toLowerCase())
+    );
+
+    // Extract column names for comparison (case-insensitive)
+    // This focuses on structural changes rather than property-level changes
+    const previousColumnNames = normalizedPreviousColumns.map(column => column.name.toLowerCase());
+    const currentColumnNames = normalizedCurrentColumns.map(column => column.name.toLowerCase());
+
+    // Compare the serialized column name arrays to detect any differences
+    return JSON.stringify(previousColumnNames) !== JSON.stringify(currentColumnNames);
   }
 
   // this code is based an an support example from the DevExtreme forum
@@ -274,7 +333,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   // HON-25923 - Move disableCellEditor to editing options and compose functionality using the grid row editing service
   onEditorPreparing(event: EditorPreparingEvent) {
     this.mepGridRowEditingService.onEditorPreparing(event);
-    if (event.parentType === 'dataRow') {
+    if (event.parentType === 'dataRow' && event.dataField) {
       if (this.gridOptions.disableCellEditor) {
         const disabled = this.gridOptions.disableCellEditor(event.dataField, event.row.rowIndex, event.row.data);
         if (disabled) {
@@ -443,6 +502,23 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
     });
   }
 
+  private setupColumnsAndTemplates() {
+    if (this.gridOptions.selection?.showRowSelector && this.gridOptions.selection.showCheckBoxesMode === 'none') {
+      const columns = this.gridOptions.columns.filter((column) => column.name !== rowSelectorColumn.name);
+      this.gridOptions.columns = [{ ...rowSelectorColumn }, ...columns];
+    }
+    this.applyReadOnlyColumnStyles(this.gridOptions.columns);
+    this.customCellTemplateComponents = this.customCellTemplateLoaderService.loadCustomCellTemplates(
+      this.gridOptions.columns,
+      this.gridOptions.extensionMethods,
+      this.templateHost
+    );
+    this.allGroups = this.gridOptions.columns
+      .filter((column) => column.allowGrouping)
+      .map((columnWithGrouping) => ({ id: columnWithGrouping.name, name: columnWithGrouping.caption }))
+      .sort((grouping1, grouping2) => (grouping1.name > grouping2.name ? 1 : -1));
+  }
+
   private applySummaryTotalsStyles() {
     this.gridOptions.summary?.totalItems?.forEach((item) => {
       item.cssClass = [item.cssClass, 'overall-total'].join(' ');
@@ -453,9 +529,11 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
     const columnPickerId = 'columnPicker';
     if (gridToolbarItems.some((item) => item.id === columnPickerId)) return;
 
+    const pickerLocation = this.gridOptions.toolbarOptions.columnPickerLocation || 'left';
+    const location = pickerLocation === 'left' ? 'before' : 'after';
     gridToolbarItems.unshift({
       ...defaultCustomButtonToolbarItem,
-      location: 'before',
+      location: location,
       id: columnPickerId,
       imageSrc: 'assets/shared/images/column-picker.svg',
       tooltipText: this.translocoService.translate('mepGrid.toolbar.showHideColumns'),
@@ -685,20 +763,12 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
     }
   }
 
-  private focusLastEditedCell() {
-    const columnIndex = this.dxGrid.focusedColumnIndex;
-    const rowIndex = this.dxGrid.focusedRowIndex;
-    this.dxGrid.instance.editCell(rowIndex, columnIndex);
-    const lastFocusedCell = this.dxGrid.instance.getCellElement(rowIndex, columnIndex);
-    this.dxGrid.instance.focus(lastFocusedCell);
-  }
-
   private setupGridSelectedItemsCountLabel(gridToolbarItems: any[]) {
     if (gridToolbarItems.some((item) => item.id === this.SELECTED_ITEMS_COUNT_ID)) {
       return;
     }
 
-    gridToolbarItems.unshift({
+    gridToolbarItems.push({
       ...defaultCustomHtmlToolbarItem,
       location: 'before',
       id: this.SELECTED_ITEMS_COUNT_ID,

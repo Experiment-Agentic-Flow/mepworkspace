@@ -22,6 +22,7 @@ export class NavigationFacade {
   isUserSettingsPopoverVisible$ = this.store.select(navigationQuery.getIsUserSettingsPopoverVisible);
   isGainsightBotPopoverVisible$ = this.store.select(navigationQuery.getIsGainsightBotPopoverVisible);
   userSettings$ = this.store.select(navigationQuery.getUserSettings);
+  isTrimbleAssistantVisible = this.store.selectSignal(navigationQuery.getIsTrimbleAssistantVisible);
 
   constructor(private store: Store<NavigationPartialState>) {}
 
@@ -71,5 +72,9 @@ export class NavigationFacade {
 
   setUserSettings(userSettings: UserSetting[]) {
     this.store.dispatch(NavigationActions.setUserSettings({ userSettings }));
+  }
+
+  setTrimbleAssistantVisible(isTrimbleAssistantVisible: boolean) {
+    this.store.dispatch(NavigationActions.setTrimbleAssistantVisible({ isTrimbleAssistantVisible }));
   }
 }

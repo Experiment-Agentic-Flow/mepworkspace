@@ -23,6 +23,7 @@ import { GraphicalTakeoffStateService } from './graphical-takeoff-state.service'
 describe('GraphicalTakeoffStateService', () => {
   let annotationsFacade: AnnotationsFacade;
   let splitWindowDrawingFacade: SplitWindowDrawingFacade;
+  let takeoffOrchestratorFacade: TakeoffOrchestratorFacade;
 
   beforeEach(() => {
     const estimatesFacadeStub = {
@@ -49,11 +50,9 @@ describe('GraphicalTakeoffStateService', () => {
 
     annotationsFacade = MockService(AnnotationsFacade, {
       get annotationGroups$() {
-        return of({ objects: [{ id: '1234' }] });
+        return of([{ id: '1234' } as AnnotationGroup]);
       },
-      isAnnotationGroupUpdated$: of(false),
       isAnnotationGroupError$: of(false),
-      updateDescriptionsByTakeoffIds(descriptionByTakeoffIds: DescriptionByTakeoffIds[]) {},
     });
 
     const estimateLineItemService = {
@@ -71,10 +70,8 @@ describe('GraphicalTakeoffStateService', () => {
       username$: of(),
     };
 
-    const takeoffOrchestratorFacadeStub = <any>{
+    takeoffOrchestratorFacade = MockService(TakeoffOrchestratorFacade, {
       linkSuccessResult$: of(),
-      linkLineItemAnnotation() {},
-      startDeleteTakeoff() {},
       get linkErrorInformation$() {
         return EMPTY;
       },
@@ -84,8 +81,7 @@ describe('GraphicalTakeoffStateService', () => {
       get deleteErrorInformation$() {
         return EMPTY;
       },
-      updateScale() {},
-    };
+    });
 
     const notifyDetachedWindowService = <any>{
       notifyActiveAnnotationsUpdated() {},
@@ -113,7 +109,7 @@ describe('GraphicalTakeoffStateService', () => {
         { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
         { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacade },
         { provide: WbsFacade, useFactory: () => wbsFacadeStub },
-        { provide: TakeoffOrchestratorFacade, useFactory: () => takeoffOrchestratorFacadeStub },
+        { provide: TakeoffOrchestratorFacade, useValue: takeoffOrchestratorFacade },
         { provide: NotifyDetachedWindowService, useValue: notifyDetachedWindowService },
         { provide: SplitWindowDrawingFacade, useValue: splitWindowDrawingFacade },
       ],
@@ -256,7 +252,7 @@ describe('GraphicalTakeoffStateService', () => {
 
   it('should call linkLineItemAnnotation on the TakeoffOrchestratorFacade', () => {
     const takeoffOrchestratorFacade: TakeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
-    jest.spyOn(takeoffOrchestratorFacade, 'linkLineItemAnnotation');
+    jest.spyOn(takeoffOrchestratorFacade, 'linkLineItemAnnotation').mockImplementation();
     const linkInformation = {
       estimateLineItemId: 'eliId1',
       estimateId: 'estId1',
@@ -266,24 +262,13 @@ describe('GraphicalTakeoffStateService', () => {
       itemDescription: 'itemDescription',
       annotationSourceName: 'recepticle',
       drawingId: 'drawingId1',
+      annotationGroupsToSave: [{ id: 'annotationGroupId1', annotations: [] } as AnnotationGroup],
     };
 
     const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
     service.linkLineItemAnnotation(linkInformation);
 
     expect(takeoffOrchestratorFacade.linkLineItemAnnotation).toHaveBeenCalledWith(linkInformation);
-  });
-
-  it('should set linkErrorInformation$', () => {
-    const linkErrorInformation = { errorMessage: 'Error message' };
-    const takeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
-    jest.spyOn(takeoffOrchestratorFacade, 'linkErrorInformation$', 'get').mockReturnValue(of(linkErrorInformation));
-    const subject: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
-
-    const emit = [];
-    subject.linkErrorInformation$.subscribe((result) => emit.push(result));
-
-    expect(emit[0]).toEqual(linkErrorInformation);
   });
 
   [true, false].forEach((testcase) => {

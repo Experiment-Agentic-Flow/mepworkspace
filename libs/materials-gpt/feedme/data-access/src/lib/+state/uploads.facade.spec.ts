@@ -6,7 +6,7 @@ import { MaterialsGptUploadsFacade } from './uploads.facade';
 import { UploadsPartialState } from './uploads.reducer';
 import { provideMockActions } from '@ngrx/effects/testing';
 import * as UploadsActions from './uploads.actions';
-import { DocumentType } from '@hcworkspace/materials-gpt/feedme/model';
+import { DocumentType } from '@hcworkspace/materials-gpt/shared/model';
 
 describe('MaterialsGptUploadsFacade', () => {
   let actions$: ReplaySubject<any>;
@@ -31,11 +31,11 @@ describe('MaterialsGptUploadsFacade', () => {
     expect(facade).toBeTruthy();
   });
 
-  it('should dispatch uploadFile action', () => {
-    const file = new File(['content'], 'test.txt', { type: 'text/plain' });
+  it('should dispatch uploadFiles action', () => {
+    const files = [new File(['content'], 'test.txt', { type: 'text/plain' })];
     const documentType = DocumentType.Catalog;
-    facade.uploadFile(file, documentType);
-    expect(store.dispatch).toHaveBeenCalledWith(UploadsActions.uploadFile({ file, documentType }));
+    facade.uploadFiles(files, documentType);
+    expect(store.dispatch).toHaveBeenCalledWith(UploadsActions.uploadFiles({ files, documentType }));
   });
 
   it('should dispatch loadFileUploads action', () => {

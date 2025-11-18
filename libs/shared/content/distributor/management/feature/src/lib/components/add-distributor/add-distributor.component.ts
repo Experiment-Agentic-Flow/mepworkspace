@@ -234,7 +234,7 @@ export class AddDistributorComponent implements OnInit, OnDestroy {
   }
 
   private onRecommendSupplierClicked() {
-    this.router.navigate(['/mydistributors/recommendSupplier']);
+    this.router.navigate(['/mydistributors', 'recommendSupplier']);
   }
 
   ngOnDestroy() {

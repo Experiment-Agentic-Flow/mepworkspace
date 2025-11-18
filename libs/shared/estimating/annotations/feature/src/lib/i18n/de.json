@@ -13,7 +13,8 @@
     "unlinked": "Unverknüpft",
     "unknown": "Unbekannt",
     "takeoff": "[Takeoff]",
-    "workspaces": "[Workspaces]"
+    "workspaces": "[Workspaces]",
+    "pathways": "[Pathways]"
   },
   "views": {
     "views": "Ansichten"
@@ -49,6 +50,7 @@
     "connectedLine": "Länge",
     "pathway": "Weg",
     "connectedPolygon": "Polygon",
+    "avoidanceArea": "Vermeidungsbereich",
     "areaAnnotation": "Bereich",
     "rectangle": "Rechteck",
     "circle": "Zirkel",
@@ -88,8 +90,8 @@
     "highlighter-label": "Textmarker",
     "selectAnyAnnotation": "Wählen Sie eine beliebige Anmerkung in der Zeichnung aus, um deren Stil, Ebene und Eigenschaften anzuzeigen.",
     "selectSingleAnnotationGroup": "[Multiple annotation groups have been selected. Select a single annotation group to see its style, layer and properties.]",
-    "pathwayDescription": "[Description]",
-    "pathwayDescriptionRequired": "[Description is required]"
+    "description": "[Description]",
+    "requiredDescription": "[Description is required]"
   },
   "canvas": {
     "flyout": {

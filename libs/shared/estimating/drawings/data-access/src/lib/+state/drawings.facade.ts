@@ -1,5 +1,5 @@
-import { computed, Injectable } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { computed, Injectable, Signal, signal } from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { NOT_SET_SCALE_ID, Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsConfigService, DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
 import {
@@ -17,9 +17,10 @@ import {
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
-import { firstValueFrom, merge, Observable } from 'rxjs';
+import { firstValueFrom } from 'rxjs';
 import { delay, map, take, withLatestFrom } from 'rxjs/operators';
 import { TrimbleConversionService } from '../services/trimble-conversion.service';
 import {
@@ -62,21 +63,21 @@ import {
   selectNextSelectedDrawing,
   selectPreviouslySelectedDrawing,
   setCurrentDrawingsSelection,
+  setDrawingsAutoRenameCheckbox,
   setDrawingsListFilterText,
   setRenameDrawingContext,
   setScaleDetectionVerified,
   sortDrawings,
   updateDrawingOverlay,
-  setDrawingsAutoRenameCheckbox,
 } from './drawings.actions';
 import { drawingsQuery } from './drawings.selectors';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Injectable({
   providedIn: 'root',
 })
 export class DrawingsFacade {
-  isScaleChangeInProgress$: Observable<boolean>;
+  private readonly _isScaleChangeInProgress = signal(false);
+  readonly isScaleChangeInProgress: Signal<boolean> = this._isScaleChangeInProgress.asReadonly();
 
   constructor(
     private readonly store: Store<any>,
@@ -87,21 +88,17 @@ export class DrawingsFacade {
     private readonly actions$: Actions,
     private readonly drawingsConfigService: DrawingsConfigService
   ) {
-    this.isScaleChangeInProgress$ = merge(
-      this.actions$.pipe(
-        ofType(scaleChange),
-        map(() => true),
-        delay(200)
-      ),
-      this.actions$.pipe(
-        ofType(scaleChangeSuccess),
-        map(() => false)
-      ),
-      this.actions$.pipe(
-        ofType(scaleChangeFailed),
-        map(() => false)
-      )
-    );
+    this.actions$
+      .pipe(ofType(scaleChange), delay(200), takeUntilDestroyed())
+      .subscribe(() => this._isScaleChangeInProgress.set(true));
+
+    this.actions$
+      .pipe(ofType(scaleChangeSuccess), takeUntilDestroyed())
+      .subscribe(() => this._isScaleChangeInProgress.set(false));
+
+    this.actions$
+      .pipe(ofType(scaleChangeFailed), takeUntilDestroyed())
+      .subscribe(() => this._isScaleChangeInProgress.set(false));
   }
 
   private readonly extractTitleBlock = this.sharedGraphicalTakeoffFeatures.aiRename;
@@ -127,8 +124,6 @@ export class DrawingsFacade {
 
   selectedId$ = this.store.select(drawingsQuery.getSelectedId);
 
-  allDrawingScales$ = this.store.select(drawingsQuery.getAllDrawingScales);
-
   readonly isAutoRenameEnabled = this.store.selectSignal(drawingsQuery.getIsAutoRenameEnabled);
 
   allActiveDrawings$ = this.store.select(drawingsQuery.getAllActiveDrawings).pipe(
@@ -152,6 +147,7 @@ export class DrawingsFacade {
       return conversions ? conversions.filter((drawing) => drawing.estimateId === estId) : [];
     })
   );
+  convertingDrawings = toSignal(this.convertingDrawings$);
 
   selectedDrawingIds$ = this.store.select(drawingsQuery.getSelectedDrawingIds);
 
@@ -172,6 +168,7 @@ export class DrawingsFacade {
   currentActiveDrawings$ = this.store.select(drawingsQuery.getCurrentActiveDrawings);
 
   currentActiveAndInactiveDrawings$ = this.store.select(drawingsQuery.getCurrentActiveAndInactiveDrawings);
+  currentActiveAndInactiveDrawings = toSignal(this.currentActiveAndInactiveDrawings$);
 
   activeDrawingsFilesAndFolders$ = this.store.select(drawingsQuery.getActiveDrawingsFilesAndFolders);
 
@@ -352,8 +349,8 @@ export class DrawingsFacade {
     this.store.dispatch(getDrawingsWithAnnotations({ estimateId: estimateId }));
   }
 
-  restoreDrawing(drawingId: string) {
-    this.store.dispatch(restoreDrawing({ drawingId }));
+  restoreDrawing(drawingId: string, warningMessage?: string) {
+    this.store.dispatch(restoreDrawing({ drawingId, warningMessage }));
   }
 
   sortDrawings(sortOptions: { sortBy: keyof Drawing; sortOrder: 'asc' | 'desc' }[]) {

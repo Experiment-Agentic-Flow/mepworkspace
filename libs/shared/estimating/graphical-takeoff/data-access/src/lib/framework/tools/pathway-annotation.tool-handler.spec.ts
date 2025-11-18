@@ -2,12 +2,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-styles/api';
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
-import {
-  ActionType,
-  AnnotationGroupType,
-  AnnotationType,
-  UngroupedAnnotation,
-} from '@hcworkspace/shared/estimating/annotations/model';
+import { ActionType, AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   CanvasTool,
   FabricPathwayCircleAnnotation,
@@ -20,8 +15,8 @@ import { MockService } from 'ng-mocks';
 import ActiveMode from '../+state/active-mode';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Constants from '../config/constants';
+import AnnotationSaveProcessor from '../core/annotation-save-processor';
 import Connection from '../core/connection';
-import DataSerializer from '../core/data-serializer';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
@@ -34,7 +29,7 @@ describe('PathwayAnnotationToolHandler', () => {
   let annotationStylesApi: AnnotationStylesApi;
   let connection: Connection;
   let canvas: Canvas;
-  let dataSerializer: DataSerializer;
+  let annotationSaveProcessor: AnnotationSaveProcessor;
   let objectFactory: ObjectFactory;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let utilities: Utilities;
@@ -50,10 +45,10 @@ describe('PathwayAnnotationToolHandler', () => {
     connection = MockService(Connection);
     spyOnAllFunctions(connection);
 
-    dataSerializer = MockService(DataSerializer, {
-      saveObjects: jest
+    annotationSaveProcessor = MockService(AnnotationSaveProcessor, {
+      saveAnnotationObjects: jest
         .fn()
-        .mockName('dataSerializer.saveObjects')
+        .mockName('dataSerializer.saveAnnotationObjects')
         .mockImplementation((objects) => objects),
       serializeAllObjects: jest
         .fn()
@@ -134,7 +129,7 @@ describe('PathwayAnnotationToolHandler', () => {
       providers: [
         { provide: AnnotationStylesApi, useValue: annotationStylesApi },
         { provide: Connection, useValue: connection },
-        { provide: DataSerializer, useValue: dataSerializer },
+        { provide: AnnotationSaveProcessor, useValue: annotationSaveProcessor },
         { provide: ObjectFactory, useValue: objectFactory },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: Utilities, useValue: utilities },
@@ -160,7 +155,8 @@ describe('PathwayAnnotationToolHandler', () => {
       tool.onMouseUp({ e: { button: 0 } } as any);
       expect(canvas.add).toHaveBeenCalledTimes(2);
       expect(connection.connect).toHaveBeenCalledTimes(1);
-      expect(dataSerializer.serializeAllObjects).toHaveBeenCalledTimes(1);
+      // saveAnnotationObjects is only called in endRun, not during incremental onMouseUp events
+      expect(annotationSaveProcessor.saveAnnotationObjects).not.toHaveBeenCalled();
       expect(sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup).toHaveBeenCalledTimes(1);
       expect(tool['lines'].length).toBe(1);
       expect(tool['objectsToSave'].length).toBe(2);
@@ -198,17 +194,9 @@ describe('PathwayAnnotationToolHandler', () => {
     });
 
     it('should calculate custom description depending how many pathways exist on canvas', () => {
-      jest
-        .spyOn(sharedGraphicalTakeoffFacade, 'loadedAnnotations')
-        .mockImplementation(
-          signal([
-            { groupId: 'group-1', groupType: AnnotationGroupType.pathway } as UngroupedAnnotation,
-            { groupId: 'group-1', groupType: AnnotationGroupType.pathway } as UngroupedAnnotation,
-            { groupId: 'group-2', groupType: AnnotationGroupType.pathway } as UngroupedAnnotation,
-            { groupId: 'group-2', groupType: AnnotationGroupType.pathway } as UngroupedAnnotation,
-            { groupId: 'group-3', groupType: AnnotationGroupType.circle } as UngroupedAnnotation,
-          ])
-        );
+      jest.spyOn(objectFactory, 'getIndexedValue').mockImplementation((label) => {
+        return `${label} 3`;
+      });
 
       tool.onMouseUp({ e: { button: 0 } } as any);
       const objectsToSave = tool['objectsToSave'];
@@ -253,7 +241,7 @@ describe('PathwayAnnotationToolHandler', () => {
   describe('onKeyDown', () => {
     it('should do nothing if the key pressed is not Escape or Enter', () => {
       tool.onKeyDown({ which: 65 } as any);
-      expect(dataSerializer.saveObjects).not.toHaveBeenCalled();
+      expect(annotationSaveProcessor.saveAnnotationObjects).not.toHaveBeenCalled();
       expect(canvas.remove).not.toHaveBeenCalled();
       expect(connection.connect).not.toHaveBeenCalled();
     });
@@ -274,7 +262,7 @@ describe('PathwayAnnotationToolHandler', () => {
   describe('endRun', () => {
     it('should do nothing if there are not enough objects to save', () => {
       tool.endRun();
-      expect(dataSerializer.saveObjects).not.toHaveBeenCalled();
+      expect(annotationSaveProcessor.saveAnnotationObjects).not.toHaveBeenCalled();
       expect(canvas.remove).not.toHaveBeenCalled();
       expect(connection.connect).not.toHaveBeenCalled();
     });
@@ -289,26 +277,40 @@ describe('PathwayAnnotationToolHandler', () => {
       (connection.connect as jest.Mock).mockClear();
 
       const lines = tool['lines'];
-      const objectsToSave = [...tool['objectsToSave']];
-      const lastCircle = objectsToSave[objectsToSave.length - 2] as FabricPathwayCircleAnnotation;
+      const preEndObjects = [...tool['objectsToSave']];
+      const lastCircle = preEndObjects[preEndObjects.length - 2] as FabricPathwayCircleAnnotation;
 
       expect(lines.length).toBe(2);
-      expect(objectsToSave.length).toBe(4);
+      expect(preEndObjects.length).toBe(4);
 
-      // the latest is removed in endRun
-      const lastLine = objectsToSave.pop();
+      const expectedRemovedLine = preEndObjects[preEndObjects.length - 1];
 
       tool.endRun();
 
-      expect(lastCircle.removeConnection).toHaveBeenCalledExactlyOnceWith(lastLine.id);
-      expect(canvas.remove).toHaveBeenCalledExactlyOnceWith(lastLine);
+      expect(lastCircle.removeConnection).toHaveBeenCalledExactlyOnceWith(expectedRemovedLine.id);
+      expect(canvas.remove).toHaveBeenCalledExactlyOnceWith(expectedRemovedLine);
       expect(connection.connect).not.toHaveBeenCalled();
-      expect(dataSerializer.saveObjects).toHaveBeenCalledExactlyOnceWith(objectsToSave, {
-        isNew: true,
-        unCount: false,
-        notify: false,
-        actionType: ActionType.createGroup,
+
+      expect(annotationSaveProcessor.saveAnnotationObjects).toHaveBeenCalledTimes(1);
+      const saveCall = (annotationSaveProcessor.saveAnnotationObjects as jest.Mock).mock.calls[0];
+      const savedObjects = saveCall[0];
+      const saveOptions = saveCall[1];
+      expect(savedObjects.length).toBe(3);
+      savedObjects.forEach((obj, idx) => {
+        expect(obj.groupType).toBe(AnnotationGroupType.pathway);
+        expect(obj.ordinal).toBeGreaterThan(0);
       });
+      expect(saveOptions).toEqual(
+        expect.objectContaining({
+          isNew: true,
+          notify: false,
+          actionType: ActionType.createGroup,
+        })
+      );
+
+      expect(utilities.moveObjectsToMainCanvas).toHaveBeenCalledBefore(
+        annotationSaveProcessor.saveAnnotationObjects as jest.Mock
+      );
 
       expect(tool['runStarted']).toBe(false);
       expect(tool['lines'].length).toBe(0);
@@ -323,7 +325,7 @@ describe('PathwayAnnotationToolHandler', () => {
       expect(canvas.remove).not.toHaveBeenCalled();
       expect(canvas.requestRenderAll).toHaveBeenCalledOnce();
 
-      expect(dataSerializer.saveObjects).not.toHaveBeenCalled();
+      expect(annotationSaveProcessor.saveAnnotationObjects).not.toHaveBeenCalled();
     });
 
     it('should remove all objects and reset the tool state if there are objects to remove', () => {
@@ -341,7 +343,7 @@ describe('PathwayAnnotationToolHandler', () => {
       expect(canvas.remove).toHaveBeenCalledExactlyOnceWith(...objectsToSave);
       expect(canvas.requestRenderAll).toHaveBeenCalledOnce();
 
-      expect(dataSerializer.saveObjects).not.toHaveBeenCalled();
+      expect(annotationSaveProcessor.saveAnnotationObjects).not.toHaveBeenCalled();
       expect(tool['runStarted']).toBe(false);
       expect(tool['lines'].length).toBe(0);
       expect(tool['objectsToSave'].length).toBe(0);

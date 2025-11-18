@@ -1,27 +1,33 @@
-import { TestBed } from '@angular/core/testing';
+import { signal } from '@angular/core';
+import { fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { ActivatedRoute, Router } from '@angular/router';
+import { BreakdownType } from '@hcworkspace/hcui/closeout/data-access';
 import { ReportsFacade } from '@hcworkspace/hcui/shared/reports/data-access';
 import { EmbedToken, ReportConfiguration } from '@hcworkspace/hcui/shared/reports/model';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
+import { ApplicationSettings, CompanyDetails } from '@hcworkspace/shared/application-settings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { Currency } from '@hcworkspace/shared/utilities/region';
-import { TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoModule, TranslocoTestingModule } from '@jsverse/transloco';
 import { Action } from '@ngrx/store';
 import { MockService } from 'ng-mocks';
 import * as pbi from 'powerbi-client';
 import { IPaginatedReportLoadConfiguration } from 'powerbi-models';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, Subject } from 'rxjs';
 import { ReportsComponent } from './reports.component';
-import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
-import { signal } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
-import { BreakdownType } from '@hcworkspace/hcui/closeout/data-access';
 
 describe('ReportsComponent', () => {
   let component: ReportsComponent;
   let reportsFacade: ReportsFacade;
   let estimatesApi: EstimatesApi;
   let activatedRoute: ActivatedRoute;
+  let authenticateApi: AuthenticateApi;
+  let applicationSettingsApi: ApplicationSettingsApi;
+  let tokenRefreshSubject: Subject<void>;
+  let companyDetails: CompanyDetails;
 
   beforeEach(() => {
     reportsFacade = MockService(ReportsFacade);
@@ -36,19 +42,40 @@ describe('ReportsComponent', () => {
 
     estimatesApi = MockService(EstimatesApi);
     estimatesApi.selectedEstimate$ = new BehaviorSubject<Estimate>(null);
+    tokenRefreshSubject = new Subject<void>();
 
-    const authenticateApi = {
-      get accessToken() {
-        return signal('mock-access-token');
-      },
+    authenticateApi = MockService(AuthenticateApi, {
+      accessToken: signal('mock-access-token'),
+    });
+    authenticateApi.tokenRefreshSuccess$ = tokenRefreshSubject.asObservable();
+
+    companyDetails = {
+      id: '',
+      tenant: '',
+      companyName: '',
+      addressLine1: '',
+      addressLine2: '',
+      city: '',
+      stateProvince: '',
+      postalCode: '',
     };
+    applicationSettingsApi = MockService(ApplicationSettingsApi, {
+      applicationSettings: signal({ tenant: 'test-customer-id' } as ApplicationSettings),
+      loadCompanyDetails: jest.fn(),
+      companyDetails: signal(companyDetails),
+    });
 
     activatedRoute = {
       queryParams: new BehaviorSubject({}),
     } as any;
 
+    const router: Router = {
+      navigate: () => {},
+    } as any;
+
     TestBed.configureTestingModule({
       imports: [
+        TranslocoModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
@@ -63,7 +90,8 @@ describe('ReportsComponent', () => {
         { provide: EstimatesApi, useValue: estimatesApi },
         { provide: AuthenticateApi, useValue: authenticateApi },
         { provide: ActivatedRoute, useValue: activatedRoute },
-
+        { provide: ApplicationSettingsApi, useValue: applicationSettingsApi },
+        { provide: Router, useFactory: () => router },
       ],
     }).compileComponents();
     component = TestBed.inject(ReportsComponent);
@@ -131,6 +159,7 @@ describe('ReportsComponent', () => {
         { name: 'TotalPrice', value: '100' },
         { name: 'EstimateName', value: 'test' },
         { name: 'WbsCategory', value: null },
+        { name: 'CustomerId', value: 'test-customer-id' },
       ]);
       expect(component.reportConfiguration.accessToken).toEqual('token');
     });
@@ -140,11 +169,27 @@ describe('ReportsComponent', () => {
         beforeEach(() => {
           TestBed.resetTestingModule();
 
-          const authenticateApi = {
-            get accessToken() {
-              return signal('mock-access-token');
-            },
-          };
+          authenticateApi = MockService(AuthenticateApi, {
+            accessToken: signal('mock-access-token'),
+          });
+          authenticateApi.tokenRefreshSuccess$ = new Subject<void>();
+
+          applicationSettingsApi = MockService(ApplicationSettingsApi, {
+            applicationSettings: signal({ tenant: 'test-customer-id' } as ApplicationSettings),
+
+            loadCompanyDetails: jest.fn(),
+            companyDetails: signal({
+              id: '1',
+              tenant: 'tenant-1',
+              companyName: 'Test Company',
+              addressLine1: '123 Test St',
+              addressLine2: '',
+              city: 'Test City',
+              stateProvince: 'Test State',
+              postalCode: '12345',
+            }),
+          });
+
           TestBed.configureTestingModule({
             imports: [
               TranslocoTestingModule.forRoot({
@@ -161,6 +206,7 @@ describe('ReportsComponent', () => {
               { provide: EstimatesApi, useValue: estimatesApi },
               { provide: AuthenticateApi, useValue: authenticateApi },
               { provide: ActivatedRoute, useValue: activatedRoute },
+              { provide: ApplicationSettingsApi, useValue: applicationSettingsApi },
             ],
           }).compileComponents();
         });
@@ -195,6 +241,7 @@ describe('ReportsComponent', () => {
             { name: 'TotalPrice', value: '100' },
             { name: 'EstimateName', value: 'test' },
             { name: 'WbsCategory', value: null },
+            { name: 'CustomerId', value: 'test-customer-id' },
           ]);
         });
       });
@@ -427,5 +474,287 @@ describe('ReportsComponent', () => {
     (reportsFacade.closeoutFinalPrice$ as BehaviorSubject<number>).next(100);
 
     expect(authenticateApi.accessToken).toHaveBeenCalled();
+  });
+
+  describe('mepAuthenticateApi.tokenRefreshSuccess$', () => {
+    let mockReset;
+    let mockEmbed;
+    beforeEach(() => {
+      component.reportConfiguration = {
+        type: 'report',
+        embedUrl: 'https://example.com/embed',
+        tokenType: 1,
+        accessToken: 'old-token',
+        id: 'report-id-123',
+        parameterValues: [
+          { name: 'Language', value: 'en-US' },
+          { name: 'EstimateId', value: 'estimate-123' },
+          { name: 'AccessToken', value: 'old-access-token' },
+          { name: 'Currency', value: '$' },
+        ],
+      };
+      const mockContainer = document.createElement('div');
+      mockContainer.id = 'embedPaginatedReport';
+      document.body.appendChild(mockContainer);
+      mockReset = jest.fn();
+      mockEmbed = jest.fn();
+
+      const mockedService = {
+        reset: mockReset,
+        embed: mockEmbed,
+      };
+      jest.clearAllMocks();
+
+      const mockElement = {
+        remove: jest.fn(),
+      };
+      document.getElementById = jest.fn().mockReturnValue(mockElement);
+
+      Object.defineProperty(component, 'powerBi', {
+        get: jest.fn().mockReturnValue(mockedService),
+      });
+    });
+
+    afterEach(() => {
+      const container = document.getElementById('embedPaginatedReport');
+      if (container) {
+        container.remove();
+      }
+    });
+
+    it('should update AccessToken parameter when token refresh succeeds', () => {
+      const newAccessToken = 'new-access-token-456';
+      authenticateApi.accessToken = signal(newAccessToken);
+
+      tokenRefreshSubject.next();
+
+      const accessTokenParam = component.reportConfiguration.parameterValues?.find(
+        (param) => param.name === 'AccessToken'
+      );
+      expect(accessTokenParam?.value).toBe(newAccessToken);
+    });
+
+    it('should call resetAndEmbedReport with reset and embed when reportContainer exists', () => {
+      jest.spyOn(component as any, 'resetAndEmbedReport');
+      const newAccessToken = 'new-access-token-456';
+      authenticateApi.accessToken = signal(newAccessToken);
+      tokenRefreshSubject.next();
+      // Assertions
+      expect(component['resetAndEmbedReport']).toHaveBeenCalledTimes(1);
+      expect(document.getElementById).toHaveBeenCalledWith('embedPaginatedReport');
+      expect(mockReset).toHaveBeenCalledTimes(1);
+      expect(mockEmbed).toHaveBeenCalledTimes(1);
+    });
+
+    it('should not call reset and embed when reportContainer does not exist', () => {
+      document.getElementById = jest.fn().mockReturnValue(null);
+      const newAccessToken = 'new-access-token-456';
+      authenticateApi.accessToken = signal(newAccessToken);
+      tokenRefreshSubject.next();
+
+      expect(document.getElementById).toHaveBeenCalledWith('embedPaginatedReport');
+      expect(mockReset).toHaveBeenCalledTimes(0);
+      expect(mockEmbed).toHaveBeenCalledTimes(0);
+    });
+  });
+
+  describe('closeSnackbar', () => {
+    it('should set isShowWarningCompanyDetails to false', () => {
+      component.isShowWarningCompanyDetails = true;
+
+      component.closeSnackbar();
+
+      expect(component.isShowWarningCompanyDetails).toBe(false);
+    });
+  });
+
+  describe('openSettings', () => {
+    it('should navigate to settings with companyDetails section query parameter', () => {
+      const router = TestBed.inject(Router);
+      const navigateSpy = jest.spyOn(router, 'navigate');
+
+      component.openSettings();
+
+      expect(navigateSpy).toHaveBeenCalledWith(['/settings'], {
+        queryParams: { section: 'companyDetails' },
+      });
+    });
+  });
+
+  describe('company details snackbar warning', () => {
+    function setupCompanyDetails(incompleteCompanyDetails: CompanyDetails) {
+      TestBed.resetTestingModule();
+
+      applicationSettingsApi = MockService(ApplicationSettingsApi, {
+        applicationSettings: signal({ tenant: 'test-customer-id' } as ApplicationSettings),
+        loadCompanyDetails: jest.fn(),
+        companyDetails: signal(incompleteCompanyDetails),
+      });
+      TestBed.configureTestingModule({
+        imports: [
+          TranslocoModule,
+          TranslocoTestingModule.forRoot({
+            langs: { en: {} },
+            translocoConfig: {
+              availableLangs: ['en-US', 'en-GB'],
+              defaultLang: 'en-US',
+            },
+          }),
+        ],
+        providers: [
+          ReportsComponent,
+          { provide: ReportsFacade, useValue: reportsFacade },
+          { provide: EstimatesApi, useValue: estimatesApi },
+          { provide: AuthenticateApi, useValue: authenticateApi },
+          { provide: ActivatedRoute, useValue: activatedRoute },
+          { provide: ApplicationSettingsApi, useValue: applicationSettingsApi },
+          { provide: Router, useFactory: () => ({ navigate: () => {} }) },
+        ],
+      }).compileComponents();
+
+      component = TestBed.inject(ReportsComponent);
+    }
+
+    it('should show company details warning when all company details fields are empty', fakeAsync(() => {
+      const incompleteCompanyDetails = {
+        id: '',
+        tenant: '',
+        companyName: '',
+        addressLine1: '',
+        addressLine2: '',
+        city: '',
+        stateProvince: '',
+        postalCode: '',
+        companyLogoDetails: { fileId: '' },
+      };
+
+      setupCompanyDetails(incompleteCompanyDetails);
+      tick();
+      expect(component.isShowWarningCompanyDetails).toBe(true);
+    }));
+
+    it('should show company details warning when company details object is undefined', fakeAsync(() => {
+      setupCompanyDetails(undefined);
+      tick();
+      expect(component.isShowWarningCompanyDetails).toBe(true);
+    }));
+
+    it('should not show company details warning when companyName is not empty', fakeAsync(() => {
+      const incompleteCompanyDetails = {
+        id: '',
+        tenant: '',
+        companyName: 'company',
+        addressLine1: '',
+        addressLine2: '',
+        city: '',
+        stateProvince: '',
+        postalCode: '',
+      };
+
+      setupCompanyDetails(incompleteCompanyDetails);
+      tick();
+      expect(component.isShowWarningCompanyDetails).toBe(false);
+    }));
+
+    it('should not show company details warning when addressLine1 is not empty', fakeAsync(() => {
+      const incompleteCompanyDetails = {
+        id: '',
+        tenant: '',
+        companyName: '',
+        addressLine1: 'addressLine1',
+        addressLine2: '',
+        city: '',
+        stateProvince: '',
+        postalCode: '',
+      };
+
+      setupCompanyDetails(incompleteCompanyDetails);
+      tick();
+      expect(component.isShowWarningCompanyDetails).toBe(false);
+    }));
+
+    it('should not show company details warning when addressLine2 is not empty', fakeAsync(() => {
+      const incompleteCompanyDetails = {
+        id: '',
+        tenant: '',
+        companyName: '',
+        addressLine1: '',
+        addressLine2: 'addressLine2',
+        city: '',
+        stateProvince: '',
+        postalCode: '',
+      };
+
+      setupCompanyDetails(incompleteCompanyDetails);
+      tick();
+      expect(component.isShowWarningCompanyDetails).toBe(false);
+    }));
+
+    it('should not show company details warning when city is not empty', fakeAsync(() => {
+      const incompleteCompanyDetails = {
+        id: '',
+        tenant: '',
+        companyName: '',
+        addressLine1: '',
+        addressLine2: '',
+        city: 'city',
+        stateProvince: '',
+        postalCode: '',
+      };
+      setupCompanyDetails(incompleteCompanyDetails);
+      tick();
+      expect(component.isShowWarningCompanyDetails).toBe(false);
+    }));
+
+    it('should not show company details warning when stateProvince is not empty', fakeAsync(() => {
+      const incompleteCompanyDetails = {
+        id: '',
+
+        tenant: '',
+        companyName: '',
+        addressLine1: '',
+        addressLine2: '',
+        city: '',
+        stateProvince: 'stateProvince',
+        postalCode: '',
+      };
+      setupCompanyDetails(incompleteCompanyDetails);
+      tick();
+      expect(component.isShowWarningCompanyDetails).toBe(false);
+    }));
+
+    it('should not show company details warning when postalCode is not empty', fakeAsync(() => {
+      const incompleteCompanyDetails = {
+        id: '',
+        tenant: '',
+        companyName: '',
+        addressLine1: '',
+        addressLine2: '',
+        city: '',
+        stateProvince: '',
+        postalCode: 'postalCode',
+      };
+      setupCompanyDetails(incompleteCompanyDetails);
+      tick();
+      expect(component.isShowWarningCompanyDetails).toBe(false);
+    }));
+
+    it('should not show company details warning when companyLogoDetails.fileId is not empty', fakeAsync(() => {
+      const incompleteCompanyDetails = {
+        id: '',
+        tenant: '',
+        companyName: '',
+        addressLine1: '',
+        addressLine2: '',
+        city: '',
+        stateProvince: '',
+        postalCode: '',
+        companyLogoDetails: { fileId: 'fileId' },
+      };
+
+      setupCompanyDetails(incompleteCompanyDetails);
+      tick();
+      expect(component.isShowWarningCompanyDetails).toBe(false);
+    }));
   });
 });

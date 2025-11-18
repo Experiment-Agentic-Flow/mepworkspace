@@ -18,11 +18,11 @@
       [hideCreateEstimateButton]="false"
       [hideCopyEstimateButton]="hideCopyEstimateButton"
       [hideCopyEstimateWithTakeoffButton]="hideCopyEstimateWithTakeoffButton"
-      [hideEditEstimateButton]="hideEditEstimateButton"
+      [hideEditEstimateButton]="false"
       (createEstimateEvent)="onCreateEstimate()"
       (copyEstimateEvent)="onCopyEstimate($event)"
-      (rowDoubleClickEvent)="onRowDblClick($event)"
       (editEstimateEvent)="onEditEstimate($event)"
+      (rowDoubleClickEvent)="onRowDblClick($event)"
     >
       <mep-manage-job
         manageEstimateComponent

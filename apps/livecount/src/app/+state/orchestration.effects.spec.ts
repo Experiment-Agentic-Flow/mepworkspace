@@ -1,7 +1,11 @@
 import { inject, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { CompanySettings } from '@hcworkspace/data-models/estimate-models';
-import { LivecountJobsActions, LivecountJobsFacade } from '@hcworkspace/livecount/jobs/data-access';
+import {
+  LivecountJobsActions,
+  LivecountJobsFacade,
+  PendingJobOperation,
+} from '@hcworkspace/livecount/jobs/data-access';
 import { LivecountProjectsActions } from '@hcworkspace/livecount/projects/data-access';
 import { ROUTE_PATHS } from '@hcworkspace/livecount/utilities/routing';
 import {
@@ -35,6 +39,7 @@ import { MockService } from 'ng-mocks';
 import { EMPTY, Observable, of } from 'rxjs';
 import * as OrchestrationActions from './orchestration.actions';
 import { OrchestrationEffects } from './orchestration.effects';
+import { EstimateLastOpenedService } from '@hcworkspace/shared/estimating/estimates/feature';
 
 describe('OrchestrationEffects', () => {
   let actions$: Observable<any>;
@@ -53,7 +58,8 @@ describe('OrchestrationEffects', () => {
       license$: of(undefined),
     });
     livecountJobsFacade = MockService(LivecountJobsFacade, {
-      pendingJobToCreate$: EMPTY,
+      pendingJobToSave$: EMPTY,
+      pendingJobOperation$: EMPTY,
     });
 
     featureFlagApi = MockService(FeatureFlagsApi, {
@@ -62,6 +68,10 @@ describe('OrchestrationEffects', () => {
 
     router = MockService(Router, {
       navigate: jest.fn(),
+    });
+
+    const estimateLastOpenedServiceStub = MockService(EstimateLastOpenedService, {
+      updateEstimateLastOpened: jest.fn(),
     });
 
     TestBed.configureTestingModule({
@@ -81,6 +91,7 @@ describe('OrchestrationEffects', () => {
         { provide: LivecountJobsFacade, useValue: livecountJobsFacade },
         { provide: FeatureFlagsApi, useValue: featureFlagApi },
         { provide: Router, useValue: router },
+        { provide: EstimateLastOpenedService, useFactory: () => estimateLastOpenedServiceStub },
         provideMockActions(() => actions$),
       ],
     });
@@ -276,48 +287,121 @@ describe('OrchestrationEffects', () => {
     });
   });
 
-  describe('createProjectFromJobCreation$', () => {
-    it('should dispatch a createProjectFromJobCreation action when manageJobWithNewProject is dispatched', () => {
+  describe('createProjectForJob$', () => {
+    it('should dispatch a createProjectForJob action when manageJobWithNewProject is dispatched', () => {
       actions$ = hot('a', {
         a: LivecountJobsActions.manageJobWithNewProject({
-          pendingJob: <any>{ name: 'test' },
+          pendingJobToSave: <Estimate>{ name: 'test' },
+          operation: PendingJobOperation.Create,
         }),
       });
 
       const subject = TestBed.inject(OrchestrationEffects);
 
-      expect(subject.createProjectFromJobCreation$).toBeObservable(
+      expect(subject.createProjectForJob$).toBeObservable(
         hot('a', {
-          a: LivecountProjectsActions.createProjectFromJobCreation('test'),
+          a: LivecountProjectsActions.createProjectForJob('test'),
+        })
+      );
+    });
+
+    it('should dispatch a createProjectForJob action when updateJobWithNewProject is dispatched', () => {
+      actions$ = hot('a', {
+        a: LivecountJobsActions.updateJobWithNewProject({
+          pendingJobToSave: <Estimate>{ name: 'test' },
+          operation: PendingJobOperation.Update,
+        }),
+      });
+
+      const subject = TestBed.inject(OrchestrationEffects);
+
+      expect(subject.createProjectForJob$).toBeObservable(
+        hot('a', {
+          a: LivecountProjectsActions.createProjectForJob('test'),
         })
       );
     });
   });
 
-  describe('createJobWhenNewProjectWasCreated$', () => {
-    it('should dispatch actions to selectProject and createEstimate when createJobWhenNewProjectWasCreated is dispatched', () => {
+  describe('handleJobAfterProjectCreation$', () => {
+    it('should dispatch actions to selectProject and createEstimate when createProjectForJobSuccess is dispatched with Create operation', () => {
       const livecountJobsFacade = TestBed.inject(LivecountJobsFacade);
-      livecountJobsFacade.pendingJobToCreate$ = of(<any>{ projectId: 'test' });
+      livecountJobsFacade.pendingJobToSave$ = of(<Estimate>{ projectId: 'test' });
+      livecountJobsFacade.pendingJobOperation$ = of(PendingJobOperation.Create);
 
       actions$ = hot('a', {
-        a: LivecountProjectsActions.createProjectFromJobCreationSuccess({ id: 'test', name: 'test', rootId: 'test' }),
+        a: LivecountProjectsActions.createProjectForJobSuccess({ id: 'test', name: 'test', rootId: 'test' }),
       });
 
       const subject = TestBed.inject(OrchestrationEffects);
 
-      expect(subject.createJobWhenNewProjectWasCreated$).toBeObservable(
+      expect(subject.handleJobAfterProjectCreation$).toBeObservable(
         hot('(ab)', {
           a: ProjectsActions.selectProject('test'),
-          b: EstimateActions.createEstimate({ estimate: <any>{ projectId: 'test' } }),
+          b: EstimateActions.createEstimate({ estimate: <Estimate>{ projectId: 'test' } }),
+        })
+      );
+    });
+
+    it('should dispatch actions to selectProject and updateSelectedEstimate when createProjectForJobSuccess is dispatched with Update operation', () => {
+      const livecountJobsFacade = TestBed.inject(LivecountJobsFacade);
+      livecountJobsFacade.pendingJobToSave$ = of(<Estimate>{ projectId: 'test' });
+      livecountJobsFacade.pendingJobOperation$ = of(PendingJobOperation.Update);
+
+      actions$ = hot('a', {
+        a: LivecountProjectsActions.createProjectForJobSuccess({ id: 'test', name: 'test', rootId: 'test' }),
+      });
+
+      const subject = TestBed.inject(OrchestrationEffects);
+
+      expect(subject.handleJobAfterProjectCreation$).toBeObservable(
+        hot('(ab)', {
+          a: ProjectsActions.selectProject('test'),
+          b: EstimateActions.updateSelectedEstimate({ estimate: <Estimate>{ projectId: 'test' } }),
+        })
+      );
+    });
+  });
+
+  describe('clearPendingJobAfterJobSaved$', () => {
+    it('should dispatch clearPendingJobToSave action on updateSelectedEstimateSuccess', () => {
+      actions$ = hot('a', {
+        a: EstimateActions.updateSelectedEstimateSuccess({
+          estimate: { id: 'some-id' } as Estimate,
+          showSuccessToast: true,
+        }),
+      });
+
+      const subject = TestBed.inject(OrchestrationEffects);
+
+      expect(subject.clearPendingJobAfterJobSaved$).toBeObservable(
+        hot('a', {
+          a: LivecountJobsActions.clearPendingJobToSave(),
+        })
+      );
+    });
+
+    it('should dispatch clearPendingJobToSave action on createEstimateSuccess', () => {
+      actions$ = hot('a', {
+        a: EstimateActions.createEstimateSuccess({ estimate: { id: 'some-id' } as Estimate }),
+      });
+
+      const subject = TestBed.inject(OrchestrationEffects);
+
+      expect(subject.clearPendingJobAfterJobSaved$).toBeObservable(
+        hot('a', {
+          a: LivecountJobsActions.clearPendingJobToSave(),
         })
       );
     });
   });
 
   describe('openJobOnCreateSuccess$', () => {
-    it(`should dispatch ${LayersActions.initializeEstimateTree} and ${AnnotationsActions.updateCurrentAdderOrElevationValue} actions on ${EstimateActions.createEstimateSuccess}`, () => {
+    it(`should dispatch ${LayersActions.initializeEstimateTree} and ${AnnotationsActions.updateCurrentAdderOrElevationValue} actions on ${EstimateActions.createEstimateSuccess} and update the last opened estimate`, () => {
       featureFlagApi.featureFlagData$ = of(<FeatureToggleData>{ LC_3dQuantityTakeoff: true });
       actions$ = hot('a', { a: EstimateActions.createEstimateSuccess({ estimate: { id: 'some-id' } as Estimate }) });
+      const estimateLastOpenedService = TestBed.inject(EstimateLastOpenedService);
+
       const subject = TestBed.inject(OrchestrationEffects);
       expect(subject.openJobOnCreateSuccess$).toBeObservable(
         cold('(ab)', {
@@ -325,6 +409,10 @@ describe('OrchestrationEffects', () => {
           b: AnnotationsActions.updateCurrentAdderOrElevationValue(null),
         })
       );
+
+      subject.openJobOnCreateSuccess$.subscribe(() => {
+        expect(estimateLastOpenedService.updateEstimateLastOpened).toHaveBeenCalledWith('some-id');
+      });
     });
 
     it(`should navigate to "${ROUTE_PATHS.MODELS}" route when has access to LC_3dQuantityTakeoff FF and on "${
@@ -333,11 +421,13 @@ describe('OrchestrationEffects', () => {
       featureFlagApi.featureFlagData$ = of(<FeatureToggleData>{ LC_3dQuantityTakeoff: true });
 
       actions$ = of({ type: EstimateActions.createEstimateSuccess({ estimate: { id: '' } as Estimate }).type });
+      const estimateLastOpenedService = TestBed.inject(EstimateLastOpenedService);
 
       const subject = TestBed.inject(OrchestrationEffects);
 
       subject.openJobOnCreateSuccess$.subscribe(() => {
         expect(router.navigate).toHaveBeenCalledWith([ROUTE_PATHS.MODELS], { state: { waitForResolver: false } });
+        expect(estimateLastOpenedService.updateEstimateLastOpened).toHaveBeenCalledWith('some-id');
       });
     });
 
@@ -347,11 +437,12 @@ describe('OrchestrationEffects', () => {
       featureFlagApi.featureFlagData$ = of(<FeatureToggleData>{ LC_3dQuantityTakeoff: false });
 
       actions$ = of({ type: EstimateActions.createEstimateSuccess({ estimate: { id: '' } as Estimate }).type });
-
+      const estimateLastOpenedService = TestBed.inject(EstimateLastOpenedService);
       const subject = TestBed.inject(OrchestrationEffects);
 
       subject.openJobOnCreateSuccess$.subscribe(() => {
         expect(router.navigate).toHaveBeenCalledWith([ROUTE_PATHS.DRAWINGS], { state: { waitForResolver: false } });
+        expect(estimateLastOpenedService.updateEstimateLastOpened).toHaveBeenCalledWith('some-id');
       });
     });
   });

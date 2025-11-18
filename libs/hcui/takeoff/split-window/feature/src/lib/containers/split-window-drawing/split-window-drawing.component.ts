@@ -2,11 +2,11 @@ import { AfterViewInit, Component, effect, HostListener, inject, Signal } from '
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
+import { AnnotationPersistencePreparationService } from '@hcworkspace/hcui/takeoff/shared/util';
 import {
   PRIMARY_APPLICATION_WINDOW_NAME,
   SplitWindowDrawingFacade,
 } from '@hcworkspace/hcui/takeoff/split-window/data-access';
-import { AnnotationPersistencePreparationService } from '@hcworkspace/hcui/takeoff/shared/util';
 import { AnnotationGroupPersistenceData, AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationGroup, AnnotationGroupType, AnnotationWith } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
@@ -182,9 +182,7 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
       const { unlinkedPersistenceData, linkedPersistenceData } =
         this.annotationPersistencePreparationService.prepareAnnotationGroupsByLinkage(allData);
 
-      this.splitWindowDrawingFacade.updateLineItemsByChangingAnnotationGroups(
-        linkedPersistenceData
-      );
+      this.splitWindowDrawingFacade.updateLineItemsByChangingAnnotationGroups(linkedPersistenceData);
       this.annotationsApi.persistGroups(unlinkedPersistenceData);
     }
   }
@@ -229,7 +227,6 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
           itemDescription: this.selectedLineItemDescription,
           annotationGroupType,
           isLinkToEstimatingStep: true,
-          canDraw: false,
           presentation: 'primary',
         });
       });
@@ -281,14 +278,18 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
   saveTakeoffInProgress(takeoffInProgress: TakeoffInProgress, data: AnnotationGroupPersistenceData) {
     if (takeoffInProgress.takeoffId === this.selectedLineItemId) {
       // using first group: even if the measurement is multi-page, linking is initiated from a single group
-      this.linkAnnotationGroupToSelectedLineItem(data.groupsToSave[0]);
+      this.linkAnnotationGroupToSelectedLineItem(data.groupsToSave, takeoffInProgress.isLinkToEstimatingStep);
     } else {
       this.splitWindowDrawingFacade.commitTakeoff(data.groupsToSave);
     }
   }
 
-  private linkAnnotationGroupToSelectedLineItem(annotationGroup: AnnotationGroup) {
+  private linkAnnotationGroupToSelectedLineItem(annotationGroups: AnnotationGroup[], isLinkToEstimatingStep: boolean) {
     this.isSpinnerVisible = true;
+
+    // the last annotations group has updated information on annotations for multi-drawing link
+    // so we calculate correctly quantities (using allCounts from multiDrawingLink)
+    const annotationGroup = annotationGroups[annotationGroups.length - 1];
 
     const drawingId = annotationGroup.multiPageId
       ? annotationGroup.annotations.find((annotation): annotation is AnnotationWith<'multiDrawingLink'> => {
@@ -307,6 +308,7 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
       itemDescription: this.selectedLineItemDescription,
       annotationSourceName: annotationGroup.sourceName,
       drawingId: drawingId,
+      annotationGroupsToSave: isLinkToEstimatingStep ? null : annotationGroups,
     });
   }
 
@@ -321,7 +323,6 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
       itemDescription,
       annotationGroupType,
       isLinkToEstimatingStep: false,
-      canDraw: true,
       presentation: 'secondary',
     });
   }

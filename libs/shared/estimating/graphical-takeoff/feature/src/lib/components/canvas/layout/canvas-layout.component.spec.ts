@@ -80,6 +80,17 @@ describe('CanvasLayoutComponent', () => {
     });
   });
 
+   describe('onRightPanelCloseClick', () => {
+    it('should emit rightPanelClose', () => {
+      createComponent();
+      jest.spyOn(component.rightPanelClose, 'emit').mockImplementation(() => {});
+
+      component.onRightPanelCloseClick();
+
+      expect(component.rightPanelClose.emit).toHaveBeenCalled();
+    });
+  });
+
   describe('onHorizontalDragEnd', () => {
     it('when left panel is open, should remember horizontal sizes and save to local storage', () => {
       localStorageService.set(HORIZONTAL_SIZES_STORAGE_KEY, [300, '*', 400]);

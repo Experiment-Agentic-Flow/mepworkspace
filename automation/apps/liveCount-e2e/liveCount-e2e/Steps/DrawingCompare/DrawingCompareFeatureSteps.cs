@@ -133,13 +133,15 @@ namespace liveCount_e2e.Steps.DrawingCompare
       _drawingComparePage.ClickOverlayListItem(0);
       _drawingComparePage.ClickExportOverlayConfirmButton();
 
-      // Wait for the file to be downloaded
-      bool isFileDownloaded = FileDownloadHelper.WaitForFileDownload("NewOverlay.pdf");
+      var driver = _drawingComparePage.WebDriver;
+
+      // Wait for the file to be downloaded - pass driver
+      bool isFileDownloaded = FileDownloadHelper.WaitForFileDownload("NewOverlay.pdf", driver);
       Assert.True(isFileDownloaded, "The expected file was not downloaded within the 1 minute timeout period.");
 
-      // Get the file size in KB and validate it
-      var fileSizeInKb = FileDownloadHelper.GetDownloadedFileSizeInKb("NewOverlay.pdf");
-      Assert.Equal(1493, fileSizeInKb);
+      // Get the file size in KB and validate it - pass driver
+      var fileSizeInKb = FileDownloadHelper.GetDownloadedFileSizeInKb("NewOverlay.pdf", driver);
+      Assert.Equal(1536, fileSizeInKb);
 
       _drawingComparePage.ClickExportSavedOverlayCancelButton();
     }

@@ -1,10 +1,11 @@
 import { Component, Input } from "@angular/core"
+import { NgIf } from "@angular/common";
 
 @Component({
   selector: "twineworkspace-empty-state",
-    templateUrl: "./empty-state.component.html",
-    styleUrls: [ "./empty-state.component.css" ],
-  standalone: false
+  templateUrl: "./empty-state.component.html",
+  styleUrls: ["./empty-state.component.css"],
+  imports: [NgIf]
 })
 export class EmptyStateComponent {
     noIcon = EmptyStateData.noIcon;

@@ -1,25 +1,70 @@
-<button
-  *ngFor="let buttonData of dataSource()"
-  #toolbarButton
-  [ngClass]="{ 'btn-active': buttonData.isActive$ | async }"
-  (click)="buttonData.onClick()"
-  [disabled]="buttonData.isDisabled$ | async"
-  [attr.data-test-id]="buttonData.dataTestId"
-  [attr.data-product-id]="buttonData.dataProductId"
->
-  <svg-icon class="canvas-toolbar-svg-icon" [src]="(buttonData.icon$ | async).svgSrc"></svg-icon>
-
-  <dx-tooltip [target]="toolbarButton" showEvent="dxhoverstart" hideEvent="dxhoverend" [position]="tooltipPosition()">
-    <div *dxTemplate="let data of 'content'">
-      {{ buttonData.tooltipText$ | async }}
-      @if (buttonData.keyboardShortcut) {
-        &nbsp;
-        <span class="keyboard-shortcut">
-          {{ buttonData.keyboardShortcut.combo$ | async | upperCaseKeyboardShortcut }}
-        </span>
-      }
-    </div>
-  </dx-tooltip>
-</button>
+@for (btn of buttons(); track btn) {
+  <div id="button-group-container">
+    <button
+      #toolbarButton
+      [ngClass]="{ 'btn-active': btn.value.isActive$ | async }"
+      (click)="btn.value.onClick()"
+      [disabled]="btn.value.isDisabled$ | async"
+      [attr.data-test-id]="btn.value.dataTestId"
+      [attr.data-product-id]="btn.value.dataProductId"
+    >
+      <svg-icon [src]="(btn.value.icon$ | async).svgSrc"></svg-icon>
+      <dx-tooltip
+        [target]="toolbarButton"
+        showEvent="dxhoverstart"
+        hideEvent="dxhoverend"
+        [position]="tooltipPosition()"
+      >
+        <div *dxTemplate="let data of 'content'">
+          {{ btn.value.tooltipText$ | async }}
+          @if (btn.value.keyboardShortcut) {
+            &nbsp;
+            <span class="keyboard-shortcut">
+              {{ btn.value.keyboardShortcut.combo$ | async | upperCaseKeyboardShortcut }}
+            </span>
+          }
+        </div>
+      </dx-tooltip>
+    </button>
+    @if (btn.options.length > 0) {
+      <button
+        #buttonPickerButton
+        id="button-picker"
+        [ngClass]="{ 'picker-active': isButtonPickerVisible() }"
+        (click)="dropdownOnClick()"
+      >
+        <i class="modus-icons">{{ isButtonPickerVisible() ? 'caret_up' : 'caret_down' }}</i>
+      </button>
+      <dx-popup
+        [wrapperAttr]="{ id: 'popup-buttons-container' }"
+        [width]="294"
+        [height]="auto"
+        [showTitle]="false"
+        [dragEnabled]="false"
+        [closeOnOutsideClick]="true"
+        [visible]="isButtonPickerVisible()"
+        [animation]="false"
+        (onHiding)="onDropdownHiding()"
+      >
+        <dxo-position my="top left" at="left bottom" [of]="buttonPickerButton"></dxo-position>
+        @for (btnOption of btn.options; track btnOption) {
+          <button
+            [ngClass]="{ 'btn-active': btnOption.isActive$ | async }"
+            (click)="onOptionClick(btn.key, btnOption)"
+            [disabled]="btnOption.isDisabled$ | async"
+            [attr.data-test-id]="btnOption.dataTestId"
+            [attr.data-product-id]="btnOption.dataProductId"
+          >
+            <svg-icon [src]="(btnOption.icon$ | async).svgSrc"></svg-icon>
+            <div id="dropdown-button-name">{{ btnOption.tooltipText$ | async }}</div>
+            @if (btnOption.id === btn.value.id) {
+              <i class="modus-icons">check</i>
+            }
+          </button>
+        }
+      </dx-popup>
+    }
+  </div>
+}
 
 <mep-gt-keyboard-shortcuts [dataSource]="keyboardShortcutDataSource()" />

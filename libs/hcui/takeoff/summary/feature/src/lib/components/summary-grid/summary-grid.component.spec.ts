@@ -21,6 +21,7 @@ import { MEPGridComponent, MEPToolbarOptions } from '@hcworkspace/shared/user-in
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { provideTranslocoLocale, TranslocoLocaleModule, TranslocoLocaleService } from '@jsverse/transloco-locale';
 import DataSource from 'devextreme/data/data_source';
@@ -163,6 +164,13 @@ describe('SummaryGridComponent', () => {
         { provide: NotificationService, useFactory: () => notificationServiceStub },
         { provide: ManufacturerPriceUpdateFacade, useFactory: () => manufacturerPriceUpdateFacadeStub },
         { provide: MepDialogService, useFactory: () => dialogServiceStub },
+        {
+          provide: UserSettingsApi,
+          useValue: {
+            updateUserSettings: jest.fn(),
+            userSettings: () => ({}),
+          },
+        },
         provideTranslocoLocale(),
       ],
     })
@@ -2884,5 +2892,72 @@ describe('SummaryGridComponent', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       expect(mepGrid.isLoadPanelDisabled).toBeTruthy();
     }));
+  });
+
+  describe('User Settings', () => {
+    let userSettingsApi: UserSettingsApi;
+    let fixture: ComponentFixture<SummaryGridComponent>;
+    let component: SummaryGridComponent;
+    let mepGrid: MEPGridComponent;
+
+    beforeEach(() => {
+      fixture = TestBed.createComponent(SummaryGridComponent);
+      component = fixture.componentInstance;
+      userSettingsApi = TestBed.inject(UserSettingsApi);
+      fixture.detectChanges();
+      mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+    });
+
+    it('should configure grid with stateStoring enabled', () => {
+      expect(mepGrid.gridOptions.stateStoring?.enabled).toBe(true);
+      expect(mepGrid.gridOptions.stateStoring?.type).toBe('custom');
+    });
+
+    it('should save grid state when state changes', () => {
+      const mockState = {
+        columns: [
+          { dataField: 'name', visibleIndex: 0, visible: true, width: 100 },
+          { dataField: 'age', visibleIndex: 1, visible: false, width: 50 },
+        ],
+        filterPanel: [],
+        filterValues: [],
+        selectedRowKeys: [1, 2, 3],
+        searchText: 'test',
+        pageIndex: 5,
+      };
+      const userSettingsApiSpy = jest.spyOn(userSettingsApi, 'updateUserSettings');
+
+      const savingFunc = mepGrid.gridOptions.stateStoring?.customSave as (state: any) => void;
+      savingFunc(mockState);
+
+      expect(userSettingsApiSpy).toHaveBeenCalledWith('summaryGrid', {
+        columns: [
+          { dataField: 'name', visibleIndex: 0, visible: true, width: 100 },
+          { dataField: 'age', visibleIndex: 1, visible: false, width: 50 },
+        ],
+      });
+      // Verify transient properties were deleted
+      expect(mockState.selectedRowKeys).toBeUndefined();
+      expect(mockState.searchText).toBeUndefined();
+      expect(mockState.pageIndex).toBeUndefined();
+    });
+
+    it('should handle empty user settings when loading state', () => {
+      jest.spyOn(userSettingsApi, 'userSettings').mockReturnValue({});
+
+      const loadingFunc = mepGrid.gridOptions.stateStoring?.customLoad as () => any;
+      const state = loadingFunc();
+
+      expect(state).toBeUndefined();
+    });
+
+    it('should handle null user settings when loading state', () => {
+      jest.spyOn(userSettingsApi, 'userSettings').mockReturnValue(null);
+
+      const loadingFunc = mepGrid.gridOptions.stateStoring?.customLoad as () => any;
+      const state = loadingFunc();
+
+      expect(state).toBeUndefined();
+    });
   });
 });

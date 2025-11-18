@@ -29,6 +29,7 @@ describe(ViewManagerComponent.name, () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
+        ViewManagerComponent,
         FormsModule,
         RouterTestingModule,
         TranslocoLocaleModule,
@@ -41,7 +42,7 @@ describe(ViewManagerComponent.name, () => {
         }),
         UiCommonModule,
       ],
-      declarations: [ViewManagerComponent],
+      declarations: [],
       providers: [
         { provide: StateService, useFactory: () => stateServiceStub },
       ],

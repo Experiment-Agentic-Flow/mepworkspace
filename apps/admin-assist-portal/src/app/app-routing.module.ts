@@ -7,21 +7,28 @@ import { canActivateWithValidAuthentication } from '../guards/with-valid-authent
 const routes: Routes = [
    { 
     path: '', 
-    redirectTo: AdminAssistPortalRoutes.Login, 
+    redirectTo: AdminAssistPortalRoutes.Home, 
     pathMatch: 'full' 
   },
   { 
     path: AdminAssistPortalRoutes.Login,
-    loadChildren: () => import('@hcworkspace/admin-assist-portal/login/feature').then(m => m.AdminAssistPortalLoginFeatureModule) 
+    loadChildren: () => import('@hcworkspace/admin-assist-portal/login/feature').then(m => m.AdminAssistPortalLoginFeatureModule),
+    data: { hideLayoutElements: true }
   },
   { 
     path: AdminAssistPortalRoutes.Transition,
-    loadChildren: () => import('@hcworkspace/admin-assist-portal/transition/feature').then(m => m.AdminAssistPortalTransitionFeatureModule) 
+    loadChildren: () => import('@hcworkspace/admin-assist-portal/transition/feature').then(m => m.AdminAssistPortalTransitionFeatureModule),
+    data: { hideLayoutElements: true }
   },
   { 
     path: AdminAssistPortalRoutes.Home, 
     canActivate: [canActivateWithValidAuthentication],
     loadChildren: () => import('@hcworkspace/admin-assist-portal/home/feature').then(m => m.AdminAssistPortalHomeFeatureModule) 
+  },
+  { 
+    path: AdminAssistPortalRoutes.BranchSearch, 
+    canActivate: [canActivateWithValidAuthentication],
+    loadChildren: () => import('@hcworkspace/admin-assist-portal/branch-search/feature').then(m => m.AdminAssistPortalBranchSearchFeatureModule) 
   },
   {
     path: 'externalRedirect',
@@ -29,7 +36,7 @@ const routes: Routes = [
   },
   { 
     path: '**', 
-    redirectTo: AdminAssistPortalRoutes.Login 
+    redirectTo: AdminAssistPortalRoutes.Home 
   }
 ];
 

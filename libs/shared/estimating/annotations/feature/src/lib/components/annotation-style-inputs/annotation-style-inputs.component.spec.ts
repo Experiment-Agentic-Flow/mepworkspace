@@ -228,7 +228,20 @@ describe('AnnotationStyleInputsComponent', () => {
 
       selectedAnnotationIdsSubject.next(['id_1']);
 
-      expect(component.updateAnnotationStyleForm.reset).toHaveBeenCalledWith({}, { emitEvent: false });
+      expect(component.updateAnnotationStyleForm.reset).toHaveBeenCalledWith(
+        {
+          angle: null,
+          fontFamily: null,
+          fontSize: null,
+          fontWeight: null,
+          linePattern: 0,
+          pointText: 'Text',
+          radius: 5,
+          strokeWidth: 8,
+          transparency: 0,
+        },
+        { emitEvent: false }
+      );
     });
 
     it('should populate the angle input with the angle of the selected circle annotation', () => {
@@ -275,6 +288,30 @@ describe('AnnotationStyleInputsComponent', () => {
 
       expect(component.updateAnnotationStyleForm).toBeDefined();
       expect(component.updateAnnotationStyleForm.controls.pointText.value).toEqual('Text');
+    });
+
+    it('should not throw when pointText is undefined on the selected circle annotation', async () => {
+      annotationsFacade.selectedAnnotationGroup$ = of({
+        annotations: [
+          {
+            id: 'id_1',
+            type: AnnotationType.circle,
+            groupType: AnnotationGroupType.manualCountTakeoff,
+            pointText: undefined,
+            radius: 5,
+            opacity: 0.7,
+            strokeWidth: 8,
+            angle: 123.45,
+          },
+        ],
+      } as AnnotationGroup);
+      annotationsFacade.selectedAnnotationIds$ = of(['id_1']);
+
+      createComponent();
+
+      expect(component.updateAnnotationStyleForm.controls.radius.value).toEqual(5);
+      expect(component.updateAnnotationStyleForm.controls.pointText.value).toEqual(null);
+      expect(component.updateAnnotationStyleForm.controls.transparency.value).toEqual(30);
     });
 
     it('should calculate position of degree symbol for angle input', () => {
@@ -679,6 +716,42 @@ describe('AnnotationStyleInputsComponent', () => {
         strokeWidth: 8,
       });
     }));
+
+    it('should set linePattern to null when baseStrokeDashArray is not defined on line annotation', fakeAsync(() => {
+      annotationsFacade.selectedAnnotationGroup$ = of({
+        annotations: [
+          {
+            id: 'id_1',
+            opacity: 1,
+            strokeWidth: 8,
+            fontFamily: 'font Family',
+            fontSize: '12',
+            fontWeight: 'font Weight',
+            groupId: 'gid1',
+            angle: 12.3,
+          },
+        ],
+      } as AnnotationGroup);
+      annotationsFacade.selectedAnnotationIds$ = of(['id_1']);
+
+      createComponent();
+
+      component.updateAnnotationStyleForm.controls.linePattern.markAsDirty();
+      component.updateAnnotationStyleForm.patchValue({
+        linePattern: 0,
+      });
+      tick(1001);
+      expect(annotationsFacade.scheduleAnnotationGroupUpdate).toHaveBeenCalledWith('gid1', expect.any(Function));
+
+      const updateFn = (annotationsFacade.scheduleAnnotationGroupUpdate as jest.Mock).mock.lastCall[1];
+      const group = { id: 'group-to-update' } as AnnotationGroup;
+      updateFn(group);
+      expect(annotationsFacade.updateHelper.updateGroup_setProperties).toHaveBeenCalledWith(group, {
+        baseStrokeDashArray: null,
+        linePattern: 0,
+        selectedAnnotationIds: ['id_1'],
+      });
+    }));
   });
 
   describe('canApplyPointAngle$', () => {
@@ -932,6 +1005,7 @@ describe('AnnotationStyleInputsComponent', () => {
       { groupType: AnnotationGroupType.lineHighlighter, expected: true },
       { groupType: AnnotationGroupType.pen, expected: true },
       { groupType: AnnotationGroupType.pathway, expected: true },
+      { groupType: AnnotationGroupType.avoidanceArea, expected: true },
       { groupType: 'another', expected: false },
     ].forEach((testCase) => {
       it(`should emit (${testCase.expected}) if annotation groupType is ${testCase.groupType}`, (done) => {

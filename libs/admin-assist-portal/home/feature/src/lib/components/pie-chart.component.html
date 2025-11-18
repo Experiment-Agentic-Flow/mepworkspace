@@ -1,0 +1,50 @@
+<div class="chart-wrapper">
+  <div class="pies-container">
+    <dx-pie-chart
+      class="pie-chart"
+      [dataSource]="sections"
+      [palette]="palette"
+      [animation]="true"
+      resolveLabelOverlapping="shift"
+      type="doughnut"
+      centerTemplate="centerTemplate"
+      [innerRadius]="0.65"
+      [tooltip]="{ enabled: true, customizeTooltip: customizeTooltip }"
+    >
+      <dxo-size [width]="350" [height]="350"></dxo-size>
+      <dxi-series argumentField="label" valueField="value"></dxi-series>
+      <dxo-legend [visible]="false"></dxo-legend>
+
+      <svg *dxTemplate="let pieChart of 'centerTemplate'">
+        <text
+          id="totalText"
+          text-anchor="middle"
+          x="100"
+          y="110"
+        >
+          <tspan class="total-text" x="100" dy="0">{{ total | number:'1.0-0' }}</tspan>
+        </text>
+      </svg>
+    </dx-pie-chart>
+  </div>
+  
+  <div class="legend">
+    <div class="legend-row" *ngFor="let s of sections">
+      <div class="legend-label">
+        <div class="legend-color" [style.background]="s.color"></div>
+        <span>{{ s.label }}</span>
+      </div>
+      <div class="legend-value">{{ s.value | number:'1.0-0' }}</div>
+      <div class="legend-percentage">{{ s.percentage }}%</div>
+    </div>
+  </div>
+</div>
+
+<dx-tooltip
+  [target]="'#totalText'"
+  position="bottom"
+  showEvent="dxhoverstart"
+  hideEvent="dxhoverend"
+  container="body">
+    {{ total | number:'1.0-0' }}
+</dx-tooltip>
