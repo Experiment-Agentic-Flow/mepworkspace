@@ -7,7 +7,7 @@ import { WbsCellTemplateComponent } from './wbs-cell-template.component';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { WbsCellTemplateExtensions } from './wbs-cell-template.extensions';
 import { MockComponent, MockDirective } from 'ng-mocks';
-import { ChipComponent } from '@hcworkspace/ecui/ui-common';
+import { ChipComponent } from '@hcworkspace/shared/user-interface/mep-chips';
 
 validateDevExtremeLicense();
 
@@ -50,7 +50,7 @@ describe('WbsCellTemplateComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [DxDataGridModule, DxTemplateModule, WbsCellTemplateComponent],
-      declarations: [WrapperComponent, MockComponent(ChipComponent)],
+      declarations: [WrapperComponent],
       providers: [provideNgReflectAttributes(), { provide: HcuiEstimatesApi, useFactory: () => mockEstimatesApi }],
     }).compileComponents();
   });

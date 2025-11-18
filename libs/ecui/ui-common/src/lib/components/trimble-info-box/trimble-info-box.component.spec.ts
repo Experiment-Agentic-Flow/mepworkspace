@@ -11,6 +11,7 @@ describe('TrimbleInfoBoxComponent', () => {
   beforeEach(async() => {
     await TestBed.configureTestingModule({
       imports: [
+        TrimbleInfoBoxComponent, TrimbleInfoBoxComponent,
         RouterTestingModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
@@ -20,7 +21,7 @@ describe('TrimbleInfoBoxComponent', () => {
           }
         }),
         TranslocoLocaleModule],
-      declarations: [ TrimbleInfoBoxComponent, TrimbleInfoBoxComponent],
+      declarations: [],
       providers: []
     })
     .compileComponents();

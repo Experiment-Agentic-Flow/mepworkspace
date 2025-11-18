@@ -21,9 +21,9 @@ describe(ImportPopupComponent.name, () => {
              defaultLang: 'en',
           }
         }),
-        HttpClientModule
+        HttpClientModule,
+        ImportPopupComponent
       ],
-      declarations:[ImportPopupComponent],
       providers: []
     }).compileComponents();
   });
