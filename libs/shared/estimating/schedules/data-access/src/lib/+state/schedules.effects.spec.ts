@@ -162,7 +162,7 @@ describe('SchedulesEffects', () => {
         drawingId: 'Test 1234',
         estimateId: '1098765',
       });
-      expect(toastSpy).toHaveBeenCalledWith('assemblies.designationsAutoCreate.getAiDesignationsFailed');
+      expect(toastSpy).toHaveBeenCalledWith('schedules.scheduleReader.getAiDesignationsFailed');
     });
   });
 
@@ -357,7 +357,7 @@ describe('SchedulesEffects', () => {
         }),
         expect.objectContaining({ type: '@ngrx/signalr/startHub' }),
       ]);
-      expect(translateSpy).toHaveBeenCalledWith('assemblies.designationsAutoCreate.getAiDesignationsSuccess');
+      expect(translateSpy).toHaveBeenCalledWith('schedules.scheduleReader.getAiDesignationsSuccess');
       expect(toastSpy).toHaveBeenCalledWith('AI Designations created successfully');
     });
 
@@ -496,8 +496,8 @@ describe('SchedulesEffects', () => {
         }),
         expect.objectContaining({ type: '@ngrx/signalr/startHub' }),
       ]);
-      expect(translateSpy).toHaveBeenCalledWith('assemblies.designationsAutoCreate.getAiDesignationsNoResultsFound');
-      expect(toastSpy).toHaveBeenCalledWith('assemblies.designationsAutoCreate.getAiDesignationsNoResultsFound');
+      expect(translateSpy).toHaveBeenCalledWith('schedules.scheduleReader.getAiDesignationsNoResultsFound');
+      expect(toastSpy).toHaveBeenCalledWith('schedules.scheduleReader.getAiDesignationsNoResultsFound');
     });
 
     it(`should start hub, handle "GetAIDesignationsSuccess" event, show success toast, 
@@ -568,15 +568,15 @@ describe('SchedulesEffects', () => {
         AiDesignationsOrchestratorActions.getAiDesignationsReturned({
           aiSchedule: <any>{
             id: '1',
-            name: 'Test Drawing, key_assemblies.designationsAutoCreate.page 2: key_assemblies.designationsAutoCreate.schedule',
+            name: 'Test Drawing, key_schedules.scheduleReader.page 2: key_schedules.scheduleReader.schedule',
             designations: [{ description: 'Des 1' }],
             drawingId: 'Test_1234',
           },
         }),
         expect.objectContaining({ type: '@ngrx/signalr/startHub' }),
       ]);
-      expect(translateSpy).toHaveBeenCalledWith('assemblies.designationsAutoCreate.getAiDesignationsSuccess');
-      expect(toastSpy).toHaveBeenCalledWith('key_assemblies.designationsAutoCreate.getAiDesignationsSuccess');
+      expect(translateSpy).toHaveBeenCalledWith('schedules.scheduleReader.getAiDesignationsSuccess');
+      expect(toastSpy).toHaveBeenCalledWith('key_schedules.scheduleReader.getAiDesignationsSuccess');
     });
 
     it(`should start hub, handle "GetAIDesignationsSuccess" event, show success toast, 
@@ -650,7 +650,7 @@ describe('SchedulesEffects', () => {
         }),
         expect.objectContaining({ type: '@ngrx/signalr/startHub' }),
       ]);
-      expect(translateSpy).toHaveBeenCalledWith('assemblies.designationsAutoCreate.getAiDesignationsSuccess');
+      expect(translateSpy).toHaveBeenCalledWith('schedules.scheduleReader.getAiDesignationsSuccess');
       expect(toastSpy).toHaveBeenCalledWith('AI Designations created successfully');
     });
 
@@ -719,8 +719,8 @@ describe('SchedulesEffects', () => {
         }),
         expect.objectContaining({ type: '@ngrx/signalr/startHub' }),
       ]);
-      expect(translateSpy).toHaveBeenCalledWith('assemblies.designationsAutoCreate.getAiDesignationsFailed');
-      expect(toastSpy).toHaveBeenCalledWith('key_assemblies.designationsAutoCreate.getAiDesignationsFailed');
+      expect(translateSpy).toHaveBeenCalledWith('schedules.scheduleReader.getAiDesignationsFailed');
+      expect(toastSpy).toHaveBeenCalledWith('key_schedules.scheduleReader.getAiDesignationsFailed');
     });
 
     it(`should start hub, handle "GetAiDesignationsFailed" event and not show an error toast, and dispatch no action if the request was cancelled`, () => {
