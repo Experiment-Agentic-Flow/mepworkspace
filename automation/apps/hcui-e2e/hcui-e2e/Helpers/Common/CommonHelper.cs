@@ -754,7 +754,7 @@ namespace hcui_e2e.Helpers.Common
     public void CommonStepsToTakeoffATrimbleRecommendedListInFullscreen(EstimateLineItemData content)
     {
       CommonStepsTillTakeOffWithoutDrawings();
-      _favoritesHelper.SearchForFavorites(listIndex);
+      _favoritesHelper.SearchForFavorites(1);
       _favoritesHelper.DrilldownSearch();
       _contentSearchPage.ClickFirstDataRow();
       _contentSearchPage.ClickTakeoffButton();
@@ -779,7 +779,7 @@ namespace hcui_e2e.Helpers.Common
       CommonStepsTillTakeOffWithDrawings();
       CommonStepsToUploadASinglePageDrawingAndSetScale();
       _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
-      _favoritesHelper.SearchForFavoritesInGraphical(listIndex);
+      _favoritesHelper.SearchForFavoritesInGraphical(1);
       _favoritesHelper.DrilldownSearch();
       TakeOffMyContentInGraphicalTakeOff();
       CommonStepsToDrawInCanvasAndContextMenuCommit();
