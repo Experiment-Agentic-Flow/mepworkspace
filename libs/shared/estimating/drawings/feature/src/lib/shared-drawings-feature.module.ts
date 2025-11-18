@@ -137,7 +137,6 @@ export const drawingRoutes: Route[] = [
     DrawingFullNamePipe,
     DrawingFullNameCellTemplateComponent,
     AddDrawingsAutoRenameCheckboxComponent,
-    //AiScheduleReaderComponent,
   ],
   declarations: [
     AddDrawingsComponent,
