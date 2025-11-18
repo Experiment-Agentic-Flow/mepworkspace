@@ -7,6 +7,7 @@ import { TextFilterSourceEnum } from '../enums/text-filter-source.enum';
 import { SortByPropertyEnum } from '../enums/sort-by-property.enum';
 import { StateService } from '../application-services/state.service';
 import { filter } from 'rxjs';
+import { TypeEnum } from '../enums/type.enum';
 
 @Component({
   selector: 'mep-branch-search',
@@ -75,8 +76,9 @@ export class BranchSearchComponent implements OnInit {
           property: SortByPropertyEnum.CompanyName, 
           direction: SortDirectionEnum.Asc 
         }, //set a default sorting because the grid doesn`t exist
-        companyType: this.branchTypeControl.value,
+        companyType: TypeEnum.Distributor,
         companyStatus: this.statusControl.value,
+        companyHierarchyLevel:this.branchTypeControl.value,
         textFilterReferences: this.setTextFilterReferences()
       } as SearchDistributorBranches;
 
