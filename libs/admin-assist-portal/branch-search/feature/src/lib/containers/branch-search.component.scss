@@ -104,6 +104,7 @@
     padding-left: 15px !important;
     padding-right: 15px !important;
     border-color: #6A6E79;
+    flex-direction: row-reverse;
 
     &:focus-within {
       outline-color: #217cbb;
