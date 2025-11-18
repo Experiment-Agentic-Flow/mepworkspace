@@ -339,7 +339,7 @@ If both attachment and comment fail:
 
 Validate generated PRD using the Angular Reviewer to ensure quality, accuracy, and adherence to standards.
 
-> **Review Mode**: `.github/chatmodes/angular-reviewer.chatmode.md`
+> **Review Mode**: `.github/agents/angular-reviewer.agent.md`
 
 ### Action
 
