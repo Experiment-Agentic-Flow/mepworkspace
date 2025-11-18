@@ -3,7 +3,7 @@ import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
-import { FileHelper } from '../../../../../../../utils-common/src/lib/components/file-helper/file-helper';
+import { FileHelper } from '@hcworkspace/ecui/utils-common';
 import { Router } from '@angular/router';
 import {
   ProjectDto,

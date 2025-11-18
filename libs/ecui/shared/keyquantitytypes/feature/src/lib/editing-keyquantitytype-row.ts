@@ -1,5 +1,5 @@
 import { FieldUtils } from "@hcworkspace/ecui/utils-common";
-import { TextInputLogic, TextInputValidator } from "libs/ecui/ui-common/src/lib/components/textinput/logic/text-input-logic";
+import { TextInputLogic, TextInputValidator } from "@hcworkspace/ecui/ui-common";
 import { KeyQuantityTypeDto } from "../../../data-access/src/lib/models/dto/keyquantitytype";
 import { KeyQuantityType } from "../../../data-access/src/lib/models/viewmodel/keyquantitytype";
 
