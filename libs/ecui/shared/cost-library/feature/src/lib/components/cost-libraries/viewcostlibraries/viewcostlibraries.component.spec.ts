@@ -12,7 +12,7 @@ import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { Router } from '@angular/router';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
-import { BsConfirmModalComponent, KeyboardEventKey, SnackbarService, MoreMenuComponent, TextInputComponent, PrimaryButtonComponent, TextInputErrorComponent } from '@hcworkspace/ecui/ui-common';
+import { BsConfirmModalComponent, KeyboardEventKey, SnackbarService, MoreMenuComponent, TextInputErrorComponent } from '@hcworkspace/ecui/ui-common';
 import { FormatDatePipe } from 'libs/ecui/utils-common/src/lib/components/pipes/format-date.pipe';
 import { MockComponent } from 'ng-mocks';
 import { WbsLoadSaveServiceStub } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
@@ -67,7 +67,6 @@ describe(ViewCostLibrariesComponent.name, () => {
         FormatDatePipe,
         MockComponent(MoreMenuComponent),
         BsConfirmModalComponent,
-        PrimaryButtonComponent,
         TextInputErrorComponent
       ],
       imports: [

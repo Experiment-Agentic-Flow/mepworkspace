@@ -12,8 +12,7 @@ describe(BreadcrumbComponent.name, () => {
 
   beforeEach(async() => {
     await TestBed.configureTestingModule({
-      imports: [RouterTestingModule, UtilsCommonModule],
-      declarations: [BreadcrumbComponent]
+      imports: [BreadcrumbComponent, RouterTestingModule, UtilsCommonModule],
     }).compileComponents();
   });
 

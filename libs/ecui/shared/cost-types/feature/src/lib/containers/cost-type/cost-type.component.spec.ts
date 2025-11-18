@@ -113,9 +113,7 @@ describe('CostTypeTableComponent', () => {
       declarations: [
         CostTypeTableComponent,
         CostTypeRowComponent,
-        PrimaryButtonComponent,
         BreadcrumbComponent,
-        ComboTitleComponent,
         SpinnerComponent,
         BsSimpleModalComponent,
         TextInputComponent,
@@ -123,6 +121,8 @@ describe('CostTypeTableComponent', () => {
         MockComponent(MoreMenuComponent),
       ],
       imports: [
+        PrimaryButtonComponent,
+        ComboTitleComponent,
         UtilsCommonModule,
         RouterTestingModule,
         FormsModule,

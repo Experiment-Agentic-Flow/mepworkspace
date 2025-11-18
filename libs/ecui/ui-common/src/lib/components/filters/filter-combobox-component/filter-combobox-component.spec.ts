@@ -21,7 +21,10 @@ describe(FilterComboBoxComponent.name, () => {
 
     beforeEach(async() => {
       await TestBed.configureTestingModule({
-          imports: [RouterTestingModule, FormsModule, 
+          imports: [
+            CustomCheckBoxComponent, PrimaryButtonComponent, SecondaryButtonComponent, ComboBoxComponent,
+            FilterComboBoxComponent, FilterConditionComponent, InnerFilterComponent,
+            RouterTestingModule, FormsModule, 
             TranslocoTestingModule.forRoot({
               langs: { en: {} },
               translocoConfig: {
@@ -31,10 +34,6 @@ describe(FilterComboBoxComponent.name, () => {
             }),
             TranslocoLocaleModule
           ],
-          declarations: [
-              CustomCheckBoxComponent, PrimaryButtonComponent, SecondaryButtonComponent, ComboBoxComponent,
-              FilterComboBoxComponent, FilterConditionComponent, InnerFilterComponent
-            ]
         })
         .compileComponents();
     });
