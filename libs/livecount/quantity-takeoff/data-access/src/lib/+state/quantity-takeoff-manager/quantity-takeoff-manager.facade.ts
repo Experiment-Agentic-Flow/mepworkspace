@@ -131,8 +131,8 @@ export class QuantityTakeoffManagerFacade {
     this.store.dispatch(quantityTakeoffManagerAction.setFieldsToProject({ value }));
   }
 
-  addTakeoffEntry(manualTakeoffEntries: ConnectFileItem[]) {
-    this.store.dispatch(quantityTakeoffManagerAction.addTakeoffEntry({ manualTakeoffEntries }));
+  addTakeoffEntry(manualTakeoffEntries: ConnectFileItem[], parentToUpdate?: ConnectFileItem) {
+    this.store.dispatch(quantityTakeoffManagerAction.addTakeoffEntry({ manualTakeoffEntries, parentToUpdate }));
   }
   
   public requestAddElement(): void {

@@ -53,6 +53,7 @@ describe('TakeoffItemDataSourceConfig', () => {
     isPropertyChangesetRemoved$: new Subject<boolean>(),
     getPropertyCellDataToReset$: new Subject<{ fieldName: string; takeoffData: ConnectFileItem }>(),
     selectedRowItem$: new Subject<ConnectFileItem>(),
+    addTakeoffEntryResponse$: new Subject<{ isSuccess: boolean }>(),
   } as any);
 
   const storeMock = {
@@ -1118,7 +1119,7 @@ describe('TakeoffItemDataSourceConfig', () => {
         jest.spyOn(quantityTakeoffOPFSServiceStub, 'replaceEstimateItem').mockResolvedValue(true);
       });
 
-      it('should create child element for existing parent item', async () => {
+      it('should create child element for existing 3D parent item', async () => {
         // Arrange
         const rowData = {
           estimateId, // Set by onInitNewRow in component
@@ -1133,23 +1134,27 @@ describe('TakeoffItemDataSourceConfig', () => {
         // Act
         const result = await (ds as any).store().insert(rowData);
 
-        // Assert - Only one element should be created
-        expect(quantityTakeoffManagerFacade.addTakeoffEntry).toHaveBeenCalledWith(
-          expect.arrayContaining([
-            expect.objectContaining({
-              id: expect.any(String),
-              parentId,
-              itemDescription: 'New Element',
-              'count_12345': { value: 3, propertyType: PropertyType.IntValue },
-              'length_12345': { value: 5, propertyType: PropertyType.LengthMeasure },
-              estimateId,
-            }),
-          ])
-        );
-
-        // Verify it's an array with only one element
-        const callArgs = (quantityTakeoffManagerFacade.addTakeoffEntry as jest.Mock).mock.calls[0][0];
-        expect(callArgs).toHaveLength(1);
+        // Assert - Verify both entriesToCreate and parentToUpdate parameters
+        const [entriesToCreate, parentToUpdate] = (quantityTakeoffManagerFacade.addTakeoffEntry as jest.Mock).mock.calls[0];
+        
+        // Verify only one element in entriesToCreate (3D items send only element to API)
+        expect(entriesToCreate).toHaveLength(1);
+        expect(entriesToCreate[0]).toMatchObject({
+          id: expect.any(String),
+          parentId,
+          itemDescription: 'New Element',
+          jobModelId: '12345', // Copied from parent
+          'count_12345': { value: 3, propertyType: PropertyType.IntValue },
+          'length_12345': { value: 5, propertyType: PropertyType.LengthMeasure },
+          estimateId,
+        });
+        
+        // Verify parentToUpdate contains recomputed parent
+        expect(parentToUpdate).toMatchObject({
+          id: parentId,
+          'count_12345': expect.objectContaining({ value: 13 }), // Recomputed
+          'length_12345': expect.objectContaining({ value: 25.5 }), // Recomputed
+        });
 
         // Verify returned item is the element
         expect(result).toMatchObject({
@@ -1193,7 +1198,7 @@ describe('TakeoffItemDataSourceConfig', () => {
         });
       });
 
-      it('should update parent item after adding new element', async () => {
+      it('should update parent item properties during element insertion (not persisted until effect)', async () => {
         // Arrange
         const rowData = {
           estimateId, // Set by onInitNewRow in component
@@ -1207,16 +1212,20 @@ describe('TakeoffItemDataSourceConfig', () => {
         // Act
         await (ds as any).store().insert(rowData);
 
-        // Assert - Parent update flow should be triggered
+        // Assert - Parent properties should be recomputed
         expect(quantityTakeoffOPFSServiceStub.loadEstimateElementsByParentId).toHaveBeenCalledWith(parentId);
         expect(quantityTakeoffOPFSServiceStub.recomputeItemProperties).toHaveBeenCalled();
-        expect(quantityTakeoffOPFSServiceStub.replaceEstimateItem).toHaveBeenCalledWith(
-          expect.objectContaining({
-            id: parentId,
-            'count_12345': expect.objectContaining({ value: 13 }),
-            'length_12345': expect.objectContaining({ value: 25.5 }),
-          })
-        );
+        
+        // Verify the recomputed parent is passed to addTakeoffEntry (will be persisted by effect)
+        const [entriesToCreate, parentToUpdate] = (quantityTakeoffManagerFacade.addTakeoffEntry as jest.Mock).mock.calls[0];
+        expect(parentToUpdate).toMatchObject({
+          id: parentId,
+          'count_12345': expect.objectContaining({ value: 13 }),
+          'length_12345': expect.objectContaining({ value: 25.5 }),
+        });
+        
+        // BUT parent should NOT be persisted to OPFS yet (deferred to effect after API success)
+        expect(quantityTakeoffOPFSServiceStub.replaceEstimateItem).not.toHaveBeenCalled();
       });
 
       it('should handle parent item not found gracefully', async () => {
@@ -1234,19 +1243,23 @@ describe('TakeoffItemDataSourceConfig', () => {
         // Act
         await (ds as any).store().insert(rowData);
 
-        // Assert - Element created without copying parent properties
-        expect(quantityTakeoffManagerFacade.addTakeoffEntry).toHaveBeenCalledWith(
-          expect.arrayContaining([
-            expect.objectContaining({
-              parentId: 'non-existent-parent',
-              count: expect.any(Object),
-            }),
-          ])
-        );
+        // Assert - Verify both parameters to addTakeoffEntry
+        const [entriesToCreate, parentToUpdate] = (quantityTakeoffManagerFacade.addTakeoffEntry as jest.Mock).mock.calls[0];
+        
+        // Element created without jobModelId (parent not found)
+        expect(entriesToCreate).toHaveLength(1);
+        expect(entriesToCreate[0]).toMatchObject({
+          parentId: 'non-existent-parent',
+          count: expect.any(Object),
+        });
+        expect(entriesToCreate[0].jobModelId).toBeUndefined();
+        
+        // No parent to update (parent not found)
+        expect(parentToUpdate).toBeUndefined();
       });
 
-      it('should handle parent update failure gracefully', async () => {
-        // Arrange
+      it('should not persist parent during insertion (deferred to effect after API success)', async () => {
+        // Arrange - Even if we mock replaceEstimateItem to return false, it shouldn't be called
         jest.spyOn(quantityTakeoffOPFSServiceStub, 'replaceEstimateItem').mockResolvedValue(false);
         
         const rowData = {
@@ -1260,11 +1273,14 @@ describe('TakeoffItemDataSourceConfig', () => {
         // Act
         await (ds as any).store().insert(rowData);
 
-        // Assert - Element still created, error logged
-        expect(console.error).toHaveBeenCalledWith(
-          expect.stringContaining(`Failed to replace parent item ${parentId}`)
-        );
+        // Assert - Element created and parent passed for later persistence
         expect(quantityTakeoffManagerFacade.addTakeoffEntry).toHaveBeenCalled();
+        
+        // Parent persistence is deferred to effect, so replaceEstimateItem should NOT be called
+        expect(quantityTakeoffOPFSServiceStub.replaceEstimateItem).not.toHaveBeenCalled();
+        
+        // No error should be logged since we're not trying to persist yet
+        expect(console.error).not.toHaveBeenCalled();
       });
     });
 

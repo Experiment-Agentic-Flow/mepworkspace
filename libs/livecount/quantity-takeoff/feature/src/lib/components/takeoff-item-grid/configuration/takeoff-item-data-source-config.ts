@@ -31,6 +31,15 @@ enum ParentUpdateOperation {
   Deletion = 'deletion',
 }
 
+/**
+ * Result structure for takeoff entry creation
+ */
+interface TakeoffInsertResult {
+  entriesToCreate: ConnectFileItem[];  // Items/elements to send to backend API
+  parentToUpdate?: ConnectFileItem;     // Parent item to update in OPFS after API success (only for element insertions)
+  itemToReturn: ConnectFileItem;        // Item to return to the grid for display
+}
+
 @Injectable({ providedIn: 'root' })
 export class TakeoffItemDataSourceConfig {
   varies: string = 'Varies';
@@ -177,23 +186,27 @@ export class TakeoffItemDataSourceConfig {
    * @returns Promise resolving to the inserted item
    */
   private async handleGridInsert(values: Partial<ConnectFileItem>): Promise<ConnectFileItem> {
-    const manualTakeoffData = await this.buildTakeoffItemWithElements(values);
+    const insertResult = await this.buildTakeoffItemWithElements(values);
 
-    // Dispatch the action (response will be handled by existing subscription in component)
-    this.quantityTakeoffManagerFacade.addTakeoffEntry(manualTakeoffData);
+    // Dispatch the action with entries to send to API and parent to update after success
+    this.quantityTakeoffManagerFacade.addTakeoffEntry(
+      insertResult.entriesToCreate,
+      insertResult.parentToUpdate
+    );
     
-    // Return the appropriate item based on context:
-    // - If parentId exists, we're adding an element to existing parent → return the element (last item)
-    // - Otherwise, we're creating a new parent item → return the parent (first item)
-    return values.parentId ? manualTakeoffData[manualTakeoffData.length - 1] : manualTakeoffData[0];
+    // Return the appropriate item to display in the grid
+    return insertResult.itemToReturn;
   }
 
   /**
    * Builds takeoff data - either a new item with its initial element, or just an element
    * @param rowData Partial row data from the grid
-   * @returns Array containing either [parent item, child element] or [element only]
+   * @returns TakeoffInsertResult containing entries to create, optional parent to update, and item to return to grid
+   * @remarks 
+   * - For new items: Returns parent+element to create, parent to return to grid
+   * - For elements under existing items: Returns only element to create, parent to update after API success, element to return to grid
    */
-  private async buildTakeoffItemWithElements(rowData: Partial<ConnectFileItem>): Promise<ConnectFileItem[]> {
+  private async buildTakeoffItemWithElements(rowData: Partial<ConnectFileItem>): Promise<TakeoffInsertResult> {
     const baseItem: ConnectFileItem = {
       ...rowData,
       id: Guid.create().toString(),
@@ -214,9 +227,29 @@ export class TakeoffItemDataSourceConfig {
       this.normalizeItemProperties(baseItem, true);
 
       // Update parent item to reflect the new element addition
-      await this.updateParentAfterElementChange(rowData.parentId, baseItem);
-      
-      return [baseItem];
+      // This will recompute parent properties but NOT persist to OPFS yet
+      const updatedParent = await this.updateParentAfterElementChange(rowData.parentId, baseItem);
+
+      // Check if this is a manual item (no jobModelId from 3D model)
+      const isManualItem = !parentItem?.jobModelId;
+
+      if (isManualItem && updatedParent) {
+        // For manual items: Send both element and updated parent to backend API
+        // But for OPFS, we'll persist element via add and parent via replace (to avoid duplicates)
+        return {
+          entriesToCreate: [baseItem, updatedParent],  // Both go to API for DB persistence
+          parentToUpdate: updatedParent,  // Parent will be replaced in OPFS after API success
+          itemToReturn: baseItem
+        };
+      } else {
+        // For 3D items: Send only the element to backend API
+        // Parent update will be persisted to OPFS after API success
+        return {
+          entriesToCreate: [baseItem],
+          parentToUpdate: updatedParent,
+          itemToReturn: baseItem
+        };
+      }
     }
 
     // Creating a new item with its first element
@@ -232,7 +265,18 @@ export class TakeoffItemDataSourceConfig {
       itemDescription: `${rowData.itemDescription} (1)`,
     } as ConnectFileItem;
 
-    return [baseItem, takeoffElement];
+    // Normalize element properties to include propertyType (element needs full property details)
+    this.normalizeItemProperties(takeoffElement, true);
+
+    // Return:
+    // - Both parent and element to send to API
+    // - No parent update needed (new item creation)
+    // - Parent to return to grid for display
+    return {
+      entriesToCreate: [baseItem, takeoffElement],
+      parentToUpdate: undefined,
+      itemToReturn: baseItem
+    };
   }
 
   /**
@@ -263,19 +307,24 @@ export class TakeoffItemDataSourceConfig {
    * Updates a parent item by recomputing properties from its child elements
    * @param parentId The ID of the parent item to update
    * @param elementToInclude Optional element to include in recomputation (for insertions before element is saved)
-   * @param operation Operation type that triggered the update (defaults to Insertion for manual updates)
+   * @param operation Operation type that triggered the update (Insertion or Deletion)
+   * @returns The updated parent item, or undefined if update failed
+   * @remarks 
+   * - For Insertions: Parent is recomputed but NOT persisted to OPFS. The caller MUST persist after 
+   *   successful API response to ensure data consistency (parent should only reflect successfully saved elements).
+   * - For Deletions: Parent is recomputed and immediately persisted to OPFS (element already deleted).
    */
   private async updateParentAfterElementChange(
     parentId: string, 
     elementToInclude?: ConnectFileItem,
     operation: ParentUpdateOperation = ParentUpdateOperation.Insertion
-  ): Promise<void> {
+  ): Promise<ConnectFileItem | undefined> {
     try {
       // Get the parent item
       const parentItem = await this.getItemFromOPFS(parentId);
       if (!parentItem) {
         console.warn(`Parent item ${parentId} not found for updating after element ${operation}`);
-        return;
+        return undefined;
       }
 
       // Load existing child elements from OPFS
@@ -294,20 +343,26 @@ export class TakeoffItemDataSourceConfig {
       // Skip update if no recomputed values are available
       if (!recomputedValues?.propertyValues) {
         console.warn(`No recomputed values available for updating parent item after element ${operation}`);
-        return;
+        return undefined;
       }
 
       // Apply the recomputed values to the parent
       this.updateParentPropertiesWithRecomputedValues(parentItem, recomputedValues.propertyValues);
 
-      // Replace the parent item with updated properties
-      const replaceSuccess = await this.quantityTakeoffOPFSService.replaceEstimateItem(parentItem);
-
-      if (!replaceSuccess) {
-        console.error(`Failed to replace parent item ${parentId} during update after element ${operation}`);
+      // Persist immediately for deletions, defer for insertions (await API success)
+      if (operation === ParentUpdateOperation.Deletion) {
+        const replaceSuccess = await this.quantityTakeoffOPFSService.replaceEstimateItem(parentItem);
+        if (!replaceSuccess) {
+          console.error(`Failed to replace parent item ${parentId} during update after element ${operation}`);
+          return undefined;
+        }
       }
+      
+      // Return the updated parent item
+      return parentItem;
     } catch (error) {
       console.error(`Error updating parent after element ${operation}:`, error);
+      return undefined;
     }
   }
 

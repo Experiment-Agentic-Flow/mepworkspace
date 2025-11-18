@@ -197,7 +197,7 @@ export const setFieldsToProject = createAction(
 
 export const addTakeoffEntry = createAction(
   QuantityTakeoffManagerActionTypes.AddTakeoffEntry,
-  props<{ manualTakeoffEntries: ConnectFileItem[] }>()
+  props<{ manualTakeoffEntries: ConnectFileItem[]; parentToUpdate?: ConnectFileItem }>()
 );
 
 export const addTakeoffEntrySuccess = createAction(
