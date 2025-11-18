@@ -69,8 +69,12 @@ describe('EditFormulaDefinitionComponent', () => {
 
   beforeEach(async() => {
     await TestBed.configureTestingModule({
-      declarations: [EditFormulaDefinitionComponent, AutoCompleteComponent, InputLabelComponent, TextInputComponent, TextInputErrorComponent],
+      declarations: [EditFormulaDefinitionComponent],
       imports: [
+        AutoCompleteComponent,
+        TextInputErrorComponent,
+        InputLabelComponent,
+        TextInputComponent,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {

@@ -17,8 +17,7 @@ import { SharedWorkBreakdownStructuresFeatureModule } from 'libs/ecui/shared/wor
 import { ImportEstimateComponent } from './components/import-estimate/import-estimate.component';
 import { DuplicateEstimateComponent } from './components/duplicate-estimate/duplicate-estimate.component';
 import { UtilsCommonModule, UserAppDataResolverService, ModalUrlService } from '@hcworkspace/ecui/utils-common';
-import { UiCommonModule } from 'libs/ecui/ui-common/src/lib/ui-common.module';
-import { SharedApplicationNavigationFeatureModule } from '@hcworkspace/shared/application/navigation/feature';
+import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { EcuiSharedTakeoffCalculatorFeatureModule } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
 import { TwineSharedComponentsModule } from '@hcworkspace/ecui/shared/components';
 import { EstimateInfoComponent } from './components/estimate/estimate-info/estimate-info.component';
@@ -83,7 +82,6 @@ export class TwineTranslocoMissingHandler implements TranslocoMissingHandler {
     TwineSpreadsheetModule,
     SharedWorkBreakdownStructuresFeatureModule,
     TwineSharedComponentsModule,
-    SharedApplicationNavigationFeatureModule,
     EcuiSharedTakeoffCalculatorFeatureModule,
     SharedLabEqDbDataAccessModule,
     SharedLabEqDbFeatureModule,
