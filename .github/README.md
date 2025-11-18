@@ -102,10 +102,10 @@
 |---------|-------------|---------------|
 | `/create-prd <JIRA-KEY>` | Generate implementation-ready PRD from Jira ticket | `instructions/create-prd.instructions.md` |
 | `/refactor` | Get refactoring suggestions | `agents/angular-reviewer.agent.md` |
-| `/doc generate` | Create component/service documentation | `chatmodes/angular-reviewer.chatmode.md` |
-| `/commit` | Generate conventional commit message | `chatmodes/angular-reviewer.chatmode.md` |
-| `/scan secrets` | Check for committed credentials | `chatmodes/angular-reviewer.chatmode.md` |
-| `/fix pr <id>` | Fix review comments on specific PR | `chatmodes/angular-reviewer.chatmode.md` |
+| `/doc generate` | Create component/service documentation | `agents/angular-reviewer.agent.md` |
+| `/commit` | Generate conventional commit message | `agents/angular-reviewer.agent.md` |
+| `/scan secrets` | Check for committed credentials | `agents/angular-reviewer.agent.md` |
+| `/fix pr <id>` | Fix review comments on specific PR | `agents/angular-reviewer.agent.md` |
 
 ---
 
@@ -126,7 +126,7 @@ instructions/create-prd.instructions.md (orchestrator)
     ├─→ Step 5: Update Jira
     │      └─→ templates/jira-prd-comment.template.md
     └─→ Step 6: Validate PRD
-           ├─→ chatmodes/angular-reviewer.chatmode.md
+           ├─→ agents/angular-reviewer.agent.md
            └─→ templates/validation-report.template.md
 ```
 
@@ -135,7 +135,7 @@ instructions/create-prd.instructions.md (orchestrator)
 ```text
 /review [target]
     ↓
-chatmodes/angular-reviewer.chatmode.md
+agents/angular-reviewer.agent.md
     ├─→ Loads: instructions/nx.instructions.md (layering rules)
     ├─→ Loads: instructions/security.instructions.md (security patterns)
     ├─→ Loads: instructions/workspace-context.instructions.md (domain context)
@@ -246,7 +246,7 @@ When adding or modifying configuration files:
 instructions/{action}-{target}.instructions.md
 prompts/{action}-{target}-system.prompt.md
 templates/{output-type}-{context}.template.md
-chatmodes/{mode-name}.chatmode.md
+agents/{mode-name}.agent.md
 ```
 
 ---
