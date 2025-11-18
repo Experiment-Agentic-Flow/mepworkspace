@@ -18,8 +18,10 @@ describe(TextInputComponent.name, () => {
 
   beforeEach(async() => {
     await TestBed.configureTestingModule({
-      declarations: [TextInputComponent, InputLabelComponent, TextInputErrorComponent],
-      imports: [FormsModule, 
+      declarations: [],
+      imports: [
+        TextInputComponent, InputLabelComponent, TextInputErrorComponent,
+        FormsModule, 
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {

@@ -1005,6 +1005,7 @@ describe('AnnotationStyleInputsComponent', () => {
       { groupType: AnnotationGroupType.lineHighlighter, expected: true },
       { groupType: AnnotationGroupType.pen, expected: true },
       { groupType: AnnotationGroupType.pathway, expected: true },
+      { groupType: AnnotationGroupType.avoidanceArea, expected: true },
       { groupType: 'another', expected: false },
     ].forEach((testCase) => {
       it(`should emit (${testCase.expected}) if annotation groupType is ${testCase.groupType}`, (done) => {

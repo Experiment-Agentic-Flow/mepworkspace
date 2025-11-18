@@ -23,9 +23,15 @@ describe('WbsCreateComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [
+        PrimaryButtonComponent,
+        TextInputComponent,
+        PlusMinusTextInputComponent,
+        TextInputErrorComponent,
+        SecondaryButtonComponent,
         RouterTestingModule,
         FormsModule,
         HttpClientModule,
+        InputLabelComponent,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
@@ -37,16 +43,8 @@ describe('WbsCreateComponent', () => {
         StoreModule.forRoot({}),
         RouterTestingModule.withRoutes([
           { path: 'wbs/123', component: WbsComponent }
-        ])
-      ],
-      declarations: [
-        WbsCreateComponent,
-        PrimaryButtonComponent,
-        TextInputComponent,
-        PlusMinusTextInputComponent,
-        InputLabelComponent,
-        TextInputErrorComponent,
-        SecondaryButtonComponent
+        ]),
+        WbsCreateComponent
       ],
       providers: [
         { provide: Store },

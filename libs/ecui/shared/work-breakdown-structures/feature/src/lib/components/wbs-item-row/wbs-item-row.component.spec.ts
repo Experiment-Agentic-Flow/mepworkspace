@@ -37,6 +37,7 @@ describe('WbsItemsRowComponent', () => {
   beforeEach(async() => {
     await TestBed.configureTestingModule({
       imports: [
+        PrimaryButtonComponent,
         RouterTestingModule,
         FormsModule,
         HttpClientModule,
@@ -48,18 +49,16 @@ describe('WbsItemsRowComponent', () => {
           }
         }),
         TranslocoLocaleModule,
-        StoreModule.forRoot({})
-      ],
-      declarations: [
+        StoreModule.forRoot({}),
         WbsComponent,
         WbsItemsContainerComponent,
         WbsItemRowComponent,
         WbsSettingsComponent,
-        WbsSettingsLevelComponent, MockComponent(MoreMenuComponent), TextInputComponent, TextInputErrorComponent, BsSimpleModalComponent, BsConfirmModalComponent, PrimaryButtonComponent, 
+        WbsSettingsLevelComponent, MockComponent(MoreMenuComponent), TextInputComponent, TextInputErrorComponent, BsSimpleModalComponent, BsConfirmModalComponent
       ],
       providers: [
         { provide: Store },
-        WbsLoadSaveServiceStub.provide(),        
+        WbsLoadSaveServiceStub.provide(),
         { provide: UnitRepository, useFactory: () => unitRepositoryStub },
       ]
     }).compileComponents();

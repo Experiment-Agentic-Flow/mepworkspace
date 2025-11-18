@@ -1,4 +1,5 @@
 import { Component, Input } from "@angular/core"
+import { NgIf } from "@angular/common";
 
 @Component({
     selector: "user-avatar",
@@ -6,7 +7,7 @@ import { Component, Input } from "@angular/core"
     styleUrls: [
         "./user-avatar.component.css"
     ],
-  standalone: false
+    imports: [NgIf]
 })
 export class UserAvatarComponent {
     static readonly constEmailMember = "EmailMember.png"

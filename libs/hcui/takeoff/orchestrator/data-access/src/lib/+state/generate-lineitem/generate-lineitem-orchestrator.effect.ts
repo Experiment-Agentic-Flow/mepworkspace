@@ -208,6 +208,8 @@ export class GenerateLineItemOrchestratorEffects {
       lineFitting.workBreakdown2 = estimateLineItem.workBreakdown2;
       lineFitting.workBreakdown3 = estimateLineItem.workBreakdown3;
       lineFitting.workBreakdown4 = estimateLineItem.workBreakdown4;
+      lineFitting.workBreakdown5 = estimateLineItem.workBreakdown5;
+      lineFitting.workBreakdown6 = estimateLineItem.workBreakdown6;
       lineFitting.annotationGroupId = estimateLineItem.annotationGroupId;
     });
   }

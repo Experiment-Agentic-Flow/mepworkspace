@@ -1,10 +1,7 @@
 
 import { Directive, AfterViewInit, ElementRef, Renderer2, DoCheck } from "@angular/core"
 
-@Directive({
-  selector: "[size-to-parent]",
-  standalone: false
-})
+@Directive({ selector: "[size-to-parent]" })
 export class SizeToParentDirective implements AfterViewInit, DoCheck {
 
     private _parent: HTMLElement;
