@@ -1,7 +1,7 @@
 import { Component, OnInit, Output, EventEmitter, Input, ViewChild, OnDestroy, AfterViewChecked } from '@angular/core';
 import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
 import { CostItem } from '@hcworkspace/ecui/shared/estimates/feature';
-import { ItemFieldNames, CostLibraryItemService } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { CostLibraryItemService } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 import { Formula } from '@hcworkspace/ecui/shared/formulas/model';
 import {
@@ -10,12 +10,6 @@ import {
 
 import { TranslocoService } from '@jsverse/transloco';
 import { Subject } from 'rxjs';
-// import { EstimateDataAccess } from 'libs/ecui/shared/estimates/feature/src/lib/services/EstimateDataAccess';
-// import {
-//   EstimateService,
-//   EstimateItemService,
-//   EstimateTotalsService
-// } from '@twineworkspace/ecui/shared/estimates/data-access';
 import { CostType } from '@hcworkspace/ecui/shared/cost-types/model';
 
 import {
