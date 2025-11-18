@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, OnDestroy, OnInit, Signal, ViewChild } from '@angular/core';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { ModelGridConfig } from './configuration/model-grid.config';
 import { TranslocoService } from '@jsverse/transloco';
@@ -30,7 +30,7 @@ export class ModelGridComponent implements OnInit, AfterViewInit, OnDestroy {
   isAddModelsModalVisible = false;
   disableDeleteModelsButton$ = new BehaviorSubject(true);
   private unsubscribe$ = new Subject<void>();
-  isSpinnerVisible$: Observable<boolean> = of(false);
+  isModelsOperationInProgress: Signal<boolean>;
   selectedEstimateId: string;
   isHubConnected: boolean;
 
@@ -57,7 +57,7 @@ export class ModelGridComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    this.isSpinnerVisible$ = this.modelsFacade.model3DTakeoffItemsAdding$;
+    this.isModelsOperationInProgress = this.modelsFacade.isModelsOperationInProgress;
 
     // Get the selected estimate ID
     this.estimatesApi.selectedEstimateId$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedEstimateId) => {

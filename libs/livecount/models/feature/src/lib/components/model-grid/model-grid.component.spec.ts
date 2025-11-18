@@ -3,7 +3,7 @@ import { ModelGridComponent } from './model-grid.component';
 import { ModelsFacade, ModelsOrchestratorFacade } from '@hcworkspace/livecount/models/data-access';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
-import { MockComponent, MockService } from 'ng-mocks';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { EMPTY, of, Subject } from 'rxjs';
 import { By } from '@angular/platform-browser';
 import { Model3D, Update3DModelRequest } from '@hcworkspace/livecount/models/model';
@@ -16,8 +16,9 @@ import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog'
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
-import { NO_ERRORS_SCHEMA } from '@angular/core';
+import { NO_ERRORS_SCHEMA, signal } from '@angular/core';
 import { featureScopeName } from '../../transloco.scope';
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 describe('ModelGridComponent', () => {
   let component: ModelGridComponent;
@@ -85,7 +86,7 @@ describe('ModelGridComponent', () => {
       modelsLoadError$: of(false),
       selectedConnectFileId$: of(''),
       model3DTakeoffItemsAdded$: of(undefined),
-      model3DTakeoffItemsAdding$: of(true),
+      isModelsOperationInProgress: signal(false),
       deleteModels: jest.fn(),
       deleteModelsSuccess$: EMPTY,
       deleteModelsFailure$: EMPTY,
@@ -115,6 +116,7 @@ describe('ModelGridComponent', () => {
         MockComponent(MEPGridComponent),
         MockComponent(DxPopupComponent),
         MockComponent(AddModelsComponent),
+        MockDirective(SpinnerDirective)
       ],
       providers: [
         { provide: ModelsFacade, useFactory: () => modelsFacade },
@@ -665,7 +667,7 @@ describe('ModelGridComponent', () => {
     expect(toastService.success).toHaveBeenCalledWith(`${featureScopeName}.newModelList.deleteModel.deleteSuccessful`);
   });
 
-   it('should show delete failure toast when models are deleted failed', () => {
+  it('should show delete failure toast when models are deleted failed', () => {
     const models: Model3D[] = [
       {
         id: 'id1',
@@ -724,7 +726,7 @@ describe('ModelGridComponent', () => {
     const deleteModelsButton = component.gridOptions.toolbarOptions.items.find((i) => i.id === 'delete-models-button');
     deleteModelsButton.itemClicked(undefined);
 
-    deleteModelsFailureSubject.next({error: 'Delete failed'});
+    deleteModelsFailureSubject.next({ error: 'Delete failed' });
 
     expect(toastService.error).toHaveBeenCalledWith(`${featureScopeName}.newModelList.deleteModel.deleteFailed`);
   });
@@ -745,18 +747,20 @@ describe('ModelGridComponent', () => {
     expect(modelsFacade.resetModel3DTakeoffItemsAdded).toHaveBeenCalled();
   });
 
-  it('should show spinner when 3D takeoff is in progress', () => {
-    const mockModel3DTakeoffItemsAdding = true;
-    modelsFacade.model3DTakeoffItemsAdding$ = of(mockModel3DTakeoffItemsAdding);
+  it('should show spinner when models operation is in progress', () => {
+    modelsFacade.isModelsOperationInProgress = signal(true);
     createComponent();
-    component.isSpinnerVisible$.subscribe((visible) => expect(visible).toBeTruthy());
+
+    const mepBusySpinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
+    expect(mepBusySpinner.mepSpinner).toBeTruthy();
   });
 
-  it('should stop spinner when 3D takeoff completed', () => {
-    const mockModel3DTakeoffItemsAdding = false;
-    modelsFacade.model3DTakeoffItemsAdding$ = of(mockModel3DTakeoffItemsAdding);
+  it('should stop spinner when models operation is completed', () => {
+    modelsFacade.isModelsOperationInProgress = signal(false);
     createComponent();
-    component.isSpinnerVisible$.subscribe((visible) => expect(visible).toBeFalsy());
+
+    const mepBusySpinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
+    expect(mepBusySpinner.mepSpinner).toBeFalsy();
   });
 
   it('should close the add model model on clicking cancel button', () => {
