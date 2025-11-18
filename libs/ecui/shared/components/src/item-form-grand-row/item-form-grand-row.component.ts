@@ -4,8 +4,8 @@ import { Observable, Subscription } from "rxjs";
 import { DataTypeUtils, TranslationLanguageChanged, TrackableChangeUpdate } from "@hcworkspace/ecui/utils-common";
 import { DataEntryMode, DataType } from '@hcworkspace/ecui/utils-common-model';
 import { TranslocoService } from '@jsverse/transloco';
-import { EstimateItem } from "libs/ecui/shared/estimates/feature/src/lib/data/EstimateItem";
-import { GrandCostItem, ItemRow, ItemUpdate } from "libs/ecui/shared/cost-library/feature/src/lib/item-row";
+import { EstimateItem } from "@hcworkspace/ecui/shared/estimates/feature";
+import { GrandCostItem, ItemRow, ItemUpdate } from "@hcworkspace/ecui/shared/cost-library/feature";
 import { FieldUtils } from "@hcworkspace/ecui/utils-common";
 import { DataEntryInfo, DataEntryLogic } from '../data-entry/data-entry-logic';
 

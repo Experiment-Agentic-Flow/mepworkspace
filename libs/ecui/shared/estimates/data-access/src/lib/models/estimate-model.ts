@@ -9,8 +9,8 @@ import {
   EstimateItem,
   EstimateItemGroupRow,
   EstimateItemParentHeader,
-} from 'libs/ecui/shared/estimates/feature/src/lib/data/EstimateItem';
-import { CostItem } from 'libs/ecui/shared/estimates/feature/src/lib/data/CostItem';
+} from '@hcworkspace/ecui/shared/estimates/feature';
+import { CostItem } from '@hcworkspace/ecui/shared/estimates/feature';
 
 // NOTE:
 // The name for this file, estimate-model.ts, is confusing.  

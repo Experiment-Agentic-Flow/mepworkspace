@@ -4,7 +4,7 @@ import { WbsTypeClients } from '@hcworkspace/ecui/shared/work-breakdown-structur
 import { Subject } from 'rxjs';
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { Formula } from '@hcworkspace/ecui/shared/formulas/model';
-import { TypeId } from 'libs/ecui/shared/estimates/feature/src/lib/data/TypeId';
+import { TypeId } from '@hcworkspace/ecui/shared/estimates/feature';
 import { KeyQuantityType } from "@hcworkspace/ecui/shared/keyquantitytypes/data-access";
 import { LabEqCrewDto, LabEqDbDto, LabEqRateTableDto } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 import { Enumerable } from '@hcworkspace/ecui/utils-common';
