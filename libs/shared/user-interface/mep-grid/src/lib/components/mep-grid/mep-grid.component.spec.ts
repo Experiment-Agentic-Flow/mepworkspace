@@ -3050,13 +3050,6 @@ describe('MEPGridComponent', () => {
         },
         showFiltersCount: true,
       }));
-      //todo failing test maybe
-      // const contentReadyEvent = {
-      //   component: {
-      //     updateDimensions: jest.fn().mockImplementation(() => {}),
-      //   },
-      // };
-      // component.onGridContentReady(contentReadyEvent);
     });
 
     describe('Toolbar integration', () => {
@@ -3106,6 +3099,54 @@ describe('MEPGridComponent', () => {
         const filtersCountItems = toolbarArgs.items.filter((item) => item.id === filtersCountId);
 
         expect(filtersCountItems.length).toEqual(1);
+      });
+
+      it('should return early from setupGridFiltersCountLabel when filters count item already exists', () => {
+        fixture.detectChanges();
+
+        // Create a toolbar items array that already contains the filters count item
+        const existingToolbarItems = [
+          { id: 'filtersCount', name: 'existing filters count' },
+          { id: 'other', name: 'other item' },
+        ];
+
+        // Call setupGridFiltersCountLabel directly
+        (component as any).setupGridFiltersCountLabel(existingToolbarItems);
+
+        // Should return early and not add another filters count item
+        const filtersCountItems = existingToolbarItems.filter((item) => item.id === 'filtersCount');
+        expect(filtersCountItems.length).toEqual(1);
+        expect(filtersCountItems[0].name).toEqual('existing filters count');
+      });
+
+      it('should add separator and filters count item when called directly', () => {
+        fixture.detectChanges();
+        const toolbarItems = [];
+
+        (component as any).setupGridFiltersCountLabel(toolbarItems);
+
+        expect(toolbarItems).toHaveLength(2);
+
+        const [separatorItem, filtersCountItem] = toolbarItems;
+
+        expect(separatorItem).toMatchObject({
+          id: filtersSeparatorId,
+          template: 'toolbarSeparator',
+          location: 'before',
+        });
+        expect(filtersCountItem).toMatchObject({
+          id: filtersCountId,
+          location: 'before',
+          visible: true,
+        });
+        expect(filtersCountItem.htmlTemplateRef).toBe(component.filtersCountTemplate);
+
+        // Test separator visibility based on filters count
+        component.filtersCount.set(0);
+        expect(separatorItem.isVisible()).toBe(false);
+
+        component.filtersCount.set(1);
+        expect(separatorItem.isVisible()).toBe(true);
       });
     });
 
@@ -3167,6 +3208,22 @@ describe('MEPGridComponent', () => {
 
         expect(component.filtersCount()).toBe(0);
       });
+
+      it('should set filters count to 0 when no visible columns exist', () => {
+        component.dxGrid.instance.getVisibleColumns = jest.fn().mockReturnValue([]);
+
+        (component as any).updateFiltersCount();
+
+        expect(component.filtersCount()).toBe(0);
+      });
+
+      it('should set filters count to 0 when getVisibleColumns returns null', () => {
+        component.dxGrid.instance.getVisibleColumns = jest.fn().mockReturnValue(null);
+
+        (component as any).updateFiltersCount();
+
+        expect(component.filtersCount()).toBe(0);
+      });
     });
 
     describe('Filter count updates', () => {
@@ -3185,60 +3242,59 @@ describe('MEPGridComponent', () => {
       });
     });
 
-    //todo failing test
-    // describe('Clear filters functionality', () => {
-    //   beforeEach(() => {
-    //     fixture.detectChanges();
+    describe('Clear filters functionality', () => {
+      beforeEach(() => {
+        fixture.detectChanges();
 
-    //     // Ensure dxGrid instance is properly mocked with all required methods
-    //     component.dxGrid.instance = {
-    //       ...component.dxGrid.instance,
-    //       getVisibleColumns: jest.fn().mockReturnValue([
-    //         { name: 'itemId', filterValue: 'test', filterValues: null },
-    //         { name: 'description', filterValue: null, filterValues: ['value1'] },
-    //       ]),
-    //       columnOption: jest.fn(),
-    //       beginUpdate: jest.fn(),
-    //       endUpdate: jest.fn(),
-    //       clearSelection: jest.fn(),
-    //     } as any;
-    //   });
+        // Ensure dxGrid instance is properly mocked with all required methods
+        component.dxGrid.instance = {
+          ...component.dxGrid.instance,
+          getVisibleColumns: jest.fn().mockReturnValue([
+            { name: 'itemId', filterValue: 'test', filterValues: null },
+            { name: 'description', filterValue: null, filterValues: ['value1'] },
+          ]),
+          columnOption: jest.fn(),
+          beginUpdate: jest.fn(),
+          endUpdate: jest.fn(),
+          clearSelection: jest.fn(),
+        } as any;
+      });
 
-    //   it('should clear all filter row values', () => {
-    //     component.onClearFilters();
+      it('should clear all filter row values', () => {
+        component.onClearFilters();
 
-    //     expect(component.dxGrid.instance.columnOption).toHaveBeenCalledWith('itemId', 'filterValue', null);
-    //   });
+        expect(component.dxGrid.instance.columnOption).toHaveBeenCalledWith('itemId', 'filterValue', null);
+      });
 
-    //   it('should clear all header filter values', () => {
-    //     component.onClearFilters();
+      it('should clear all header filter values', () => {
+        component.onClearFilters();
 
-    //     expect(component.dxGrid.instance.columnOption).toHaveBeenCalledWith('description', 'filterValues', null);
-    //   });
+        expect(component.dxGrid.instance.columnOption).toHaveBeenCalledWith('description', 'filterValues', null);
+      });
 
-    //   it('should use beginUpdate and endUpdate for batch operations', () => {
-    //     component.onClearFilters();
+      it('should use beginUpdate and endUpdate for batch operations', () => {
+        component.onClearFilters();
 
-    //     expect(component.dxGrid.instance.beginUpdate).toHaveBeenCalled();
-    //     expect(component.dxGrid.instance.endUpdate).toHaveBeenCalled();
-    //   });
+        expect(component.dxGrid.instance.beginUpdate).toHaveBeenCalled();
+        expect(component.dxGrid.instance.endUpdate).toHaveBeenCalled();
+      });
 
-    //   it('should clear selection after clearing filters', () => {
-    //     component.onClearFilters();
+      it('should clear selection after clearing filters', () => {
+        component.onClearFilters();
 
-    //     expect(component.dxGrid.instance.clearSelection).toHaveBeenCalled();
-    //   });
+        expect(component.dxGrid.instance.clearSelection).toHaveBeenCalled();
+      });
 
-    //   it('should handle columns with no active filters', () => {
-    //     component.dxGrid.instance.getVisibleColumns = jest.fn().mockReturnValue([
-    //       { name: 'itemId', filterValue: null, filterValues: null },
-    //       { name: 'description', filterValue: undefined, filterValues: [] },
-    //     ]);
+      it('should handle columns with no active filters', () => {
+        component.dxGrid.instance.getVisibleColumns = jest.fn().mockReturnValue([
+          { name: 'itemId', filterValue: null, filterValues: null },
+          { name: 'description', filterValue: undefined, filterValues: [] },
+        ]);
 
-    //     expect(() => component.onClearFilters()).not.toThrow();
-    //     expect(component.dxGrid.instance.columnOption).not.toHaveBeenCalled();
-    //   });
-    // });
+        expect(() => component.onClearFilters()).not.toThrow();
+        expect(component.dxGrid.instance.columnOption).not.toHaveBeenCalled();
+      });
+    });
   });
 
   describe('Helper methods for filters', () => {
