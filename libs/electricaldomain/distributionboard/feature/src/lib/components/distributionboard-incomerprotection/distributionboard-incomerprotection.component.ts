@@ -70,7 +70,7 @@ export class DistributionBoardIncomerProtectionComponent implements OnInit, OnDe
   }
 
   onRemoveDevice(deviceType: CircuitProtectionDeviceType): void {
-    this.protectivedeviceFacade.removeDevice(deviceType);
+    this.protectivedeviceFacade.removeDevice(this.projectId, this.dbId, this.locationId, deviceType);
   }
 
   saveDbIncomerProtection(): void {

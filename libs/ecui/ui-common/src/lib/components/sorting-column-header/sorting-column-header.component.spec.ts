@@ -19,6 +19,7 @@ describe('SortingColumnHeaderComponent', () => {
   beforeEach(async() => {
     await TestBed.configureTestingModule({
       imports: [
+        SortingColumnHeaderComponent,
         RouterTestingModule,
         HttpClientTestingModule,
         FormsModule,
@@ -32,7 +33,7 @@ describe('SortingColumnHeaderComponent', () => {
         }),
         TranslocoLocaleModule
       ],
-      declarations: [SortingColumnHeaderComponent],
+      declarations: [],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
       ]

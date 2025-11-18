@@ -4,10 +4,7 @@ import { TextInputBase } from './text-input-base';
 /**
  * Allows the association of an object to a text input, representing a selected item.
  */
-@Directive({
-  selector: 'text-input-selected-item',
-  standalone: false
-})
+@Directive({ selector: 'text-input-selected-item' })
 export class TextInputSelectedItemDirective extends TextInputBase implements OnChanges {
   private _selectedItem: any;
   private _formatter: (value: any) => string;
