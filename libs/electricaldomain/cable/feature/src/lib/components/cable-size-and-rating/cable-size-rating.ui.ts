@@ -43,6 +43,6 @@ export class CableSizeRatingUi {
     if (opts.calculatedPhaseSize == null && opts.id.availableOptions.length > 0) {
       return opts.id.availableOptions[0].value;
     }
-    return opts.id.availableOptions.find((opt) => opt.size === opts.calculatedPhaseSize)?.value ?? setting.id;
+    return opts.id.availableOptions.find((opt) => opt.size === opts.calculatedPhaseSize)?.value ?? opts.id.availableOptions[0].value;
   }
 }
