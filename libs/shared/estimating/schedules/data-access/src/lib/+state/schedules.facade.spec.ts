@@ -13,6 +13,7 @@ import * as AiDesignationsActions from './schedules.actions';
 import { schedulesQuery } from './schedules.selectors';
 import { AI_DESIGNATIONS_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/content/assembly-library/tokens';
 import { createSignalRHub, stopSignalRHub } from 'ngrx-signalr-core';
+import { ScheduleCategory } from '@hcworkspace/shared/estimating/schedules/model';
 
 describe('SchedulesFacade', () => {
   const initialState = {
@@ -186,6 +187,16 @@ describe('SchedulesFacade', () => {
       expect(store.dispatch).toHaveBeenCalledWith(AiDesignationsActions.deleteAllSchedules());
     });
   });
+
+   describe('updateScheduleCategory', () => {
+    it('should dispatch updateScheduleCategory action', () => {
+      const subject = TestBed.inject(SchedulesFacade);
+      subject.updateScheduleCategory("12345", ScheduleCategory.controlsAndSensors);
+
+      expect(store.dispatch).toHaveBeenCalledWith(AiDesignationsActions.updateScheduleCategory({scheduleId: "12345", newCategory: ScheduleCategory.controlsAndSensors}));
+    });
+  });
+
 
   it('on createAiDesignations should dispatch createAiDesignations action', () => {
     const subject = TestBed.inject(SchedulesFacade);
