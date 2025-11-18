@@ -1,7 +1,6 @@
 import { FieldUtils } from "@hcworkspace/ecui/utils-common";
 import { TextInputLogic, TextInputValidator } from "@hcworkspace/ecui/ui-common";
-import { KeyQuantityTypeDto } from "../../../data-access/src/lib/models/dto/keyquantitytype";
-import { KeyQuantityType } from "../../../data-access/src/lib/models/viewmodel/keyquantitytype";
+import { KeyQuantityTypeDto, KeyQuantityType } from "@hcworkspace/ecui/shared/keyquantitytypes/data-access";
 
 export class KeyQuantityTypeRow {
   public keyQuantityType: KeyQuantityType;
