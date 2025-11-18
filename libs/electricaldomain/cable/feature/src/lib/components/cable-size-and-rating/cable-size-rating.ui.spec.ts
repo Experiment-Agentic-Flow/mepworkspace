@@ -119,10 +119,7 @@ describe('CableSizeRatingUi', () => {
   it('should return setting.id when isAuto and calculatedPhaseSize is null and no available options', () => {
     const setting: CableSize = { id: 1, isAuto: true } as CableSize;
     const opts: CableSizeOptions = {
-      id: { availableOptions: [
-        { value: 1, size: 10, rating: 100, available: true },
-        { value: 2, size: 16, rating: 120, available: true },
-      ] } as CableSizeSelectionOptions,
+      id: { availableOptions: [] } as CableSizeSelectionOptions,
       calculatedPhaseSize: null,
     } as CableSizeOptions;
 
