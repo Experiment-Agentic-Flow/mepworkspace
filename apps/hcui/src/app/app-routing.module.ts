@@ -4,6 +4,7 @@ import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
 import { estimateCloseoutRoutes } from '@hcworkspace/hcui/closeout/feature';
 import {
   AllEstimatesComponent,
+  AllEstimatesBreadcrumbResolver,
   CreateEstimateResolverService,
   EstimatesComponent,
   UserResolverService,
@@ -11,7 +12,7 @@ import {
   canActivateWithSelectedProject,
 } from '@hcworkspace/hcui/estimates/feature';
 import { McaaAuthenticationComponent } from '@hcworkspace/hcui/mcaa/feature';
-import { ProjectsComponent } from '@hcworkspace/hcui/projects/feature';
+import { ProjectsComponent, ProjectsBreadcrumbResolver } from '@hcworkspace/hcui/projects/feature';
 import { ReportsComponent, ReportsGuard } from '@hcworkspace/hcui/shared/reports/feature';
 import {
   DesignationsBreadcrumbResolver,
@@ -301,9 +302,15 @@ const appRoutes: Routes = [
     resolve: {
       ProjectsResolverService,
       user: UserResolverService,
+      breadcrumbData: ProjectsBreadcrumbResolver,
     },
     data: {
-      breadcrumb: { skip: true },
+      breadcrumb: {
+        showBreadcrumb: true,
+        label: (breadcrumb, activatedRouteSnapshot) => {
+          return activatedRouteSnapshot.data.breadcrumbData;
+        },
+      },
       featureFlagGuard: { name: 'TruEst_Projects', redirectTo: '', useDefaultRedirect: true },
       menuType: menuType.home,
       menuItemIds: ['menuProjects'],
@@ -718,9 +725,14 @@ const appRoutes: Routes = [
     component: AllEstimatesComponent,
     canActivate: [canActivateWithValidAuthentication, canActivateWithValidSelectedCustomerRegionAndAcceptedTerms],
     canDeactivate: [canDeactivate],
-    resolve: { ProjectsResolverService, AllEstimatesResolverService, user: UserResolverService },
+    resolve: { ProjectsResolverService, AllEstimatesResolverService, user: UserResolverService, breadcrumbData: AllEstimatesBreadcrumbResolver },
     data: {
-      breadcrumb: { skip: true },
+      breadcrumb: {
+        label: (breadcrumb, activatedRouteSnapshot) => {
+          return activatedRouteSnapshot.data.breadcrumbData;
+        },
+        showBreadcrumb: true,
+      },
       menuType: menuType.home,
       menuItemIds: ['menuAllEstimates'],
     },
