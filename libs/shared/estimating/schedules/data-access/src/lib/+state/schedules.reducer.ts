@@ -6,11 +6,13 @@ import { AISchedule } from '@hcworkspace/shared/estimating/schedules/model';
 export const SCHEDULES_FEATURE_KEY = 'schedules';
 
 export interface SchedulesState {
-   aiSchedules: AISchedule[];
+  aiSchedules: AISchedule[];
   showAISchedulesPreviewPanel: boolean;
   aiSelectedDrawing: Drawing;
   currentSchedule: AISchedule;
   aiSchedulesInProgress: string[]; //list of drawing ids that are in progress for AI Schedule generation
+  forceUniqueScheduleNames?: boolean;
+
 }
 
 export interface SchedulesPartialState {
@@ -23,6 +25,7 @@ export const initialState: SchedulesState = {
   aiSelectedDrawing: null, // Drawing selected for AI Schedules
   currentSchedule: null,
   aiSchedulesInProgress: [],
+  forceUniqueScheduleNames: false,
 };
 
 const schedulesReducer = createReducer(
@@ -54,6 +57,7 @@ const schedulesReducer = createReducer(
     return {
       ...state,
       aiSchedulesInProgress: [...state.aiSchedulesInProgress, action.aiDesignationsRequest.drawingId],
+      forceUniqueScheduleNames: action.forceUniqueScheduleNames ?? false,
     };
   }),
   on(SchedulesActions.getAiDesignationsSuccess, (state, action) => {
