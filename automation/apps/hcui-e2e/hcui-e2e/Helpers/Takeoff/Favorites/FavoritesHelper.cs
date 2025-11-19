@@ -31,7 +31,7 @@ namespace hcui_e2e.Helpers.Takeoff.favoritesHelper
       _waitHelper = waitHelper;
     }
 
-    public void SearchForFavorites(int index = 1)
+    public void SearchForFavorites(int index = 2)
     {
       _waitHelper.WaitUntilUrlContains("estimate-takeoff");
       _contentSearchPage.ClickFavoritesLink();
@@ -43,17 +43,17 @@ namespace hcui_e2e.Helpers.Takeoff.favoritesHelper
     public void DrilldownSearch()
     {
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _contentSearchPage.ClickRow2Drilldown();
+      _contentSearchPage.Click3RowDrilldown();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _contentSearchPage.ClickRow3Drilldown();
+      _contentSearchPage.Click4RowDrilldown();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _contentSearchPage.ClickRow4Drilldown();
+      _contentSearchPage.Click5RowDrilldown();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _contentSearchPage.ClickRow5Drilldown();
+      _contentSearchPage.Click6RowDrilldown();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
 
-    public void SearchForFavoritesInGraphical(int index = 1)
+    public void SearchForFavoritesInGraphical(int index = 2)
     {
       _contentSearchPage.ClickFavoritesLink();
       _contentSearchPage.ClickFavoritesFirstItem(index);
