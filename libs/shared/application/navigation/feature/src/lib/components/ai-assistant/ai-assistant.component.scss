@@ -1,0 +1,38 @@
+@use 'trimbleThemes/theme.scss' as *;
+
+.ai-assistant-container {
+  height: calc(100% - 56px);
+  border: 1px solid $col_gray_2;
+  border-radius: 5px;
+  position: absolute;
+  right: 0;
+  z-index: 100;
+  width: 400px;
+  margin-right: 105px;
+  background-color: $col_neutral_white;
+  margin-top: 27px;
+
+  .close-icon-holder {
+    font-size: 20px;
+    padding: 0 10px;
+    color: $col_neutral_gray_5;
+    background-color: $col_neutral_white;
+    position: absolute;
+    top: 0;
+    right: 0;
+    cursor: pointer;
+  }
+
+  .ai-assistant-content {
+    padding: 10px 10px 5px 10px;
+    height: 100%;
+  }
+}
+
+// THis scss is temporary until changes to how styling is provided to the chat bot component are implemented
+:host ::ng-deep .chat-bot-container {
+  height: calc(100% - 40px) !important;
+  [class*='-166crih'] {
+    height: 89vh !important;
+  }
+}

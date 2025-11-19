@@ -1,0 +1,106 @@
+{
+  "importItems": {
+    "title": "Importer des articles",
+    "description": "Importer des éléments externes dans la bibliothèque d'éléments. Un seul fichier est autorisé.",
+    "uploadAreaDragFileHereMessage": "Faites glisser un fichier ici ou ",
+    "uploadAreaBrowseMessage": "parcourez-le",
+    "uploadAreaUploadMessage": " pour le télécharger",
+    "uploadAreaErrorMessage": "Seuls les fichiers .zip sont pris en charge",
+    "cancel": "Annuler",
+    "import": "Importation",
+    "exportTool": "Obtenir l'outil d'exportation de fichiers",
+    "retryImport": "Réessayer l'importation",
+    "uploadingFile": {
+      "messageUploading": "Étape 1 de 3, Téléchargement du fichier",
+      "messageProcessing": "Étape 2 sur 3, Traitement du dossier",
+      "messagePreparingImport": "Étape 2 sur 3, Préparation à l'importation",
+      "delete": "Supprimer"
+    },
+    "percentComplete": "{{percent}}% des travaux sont terminés",
+    "estimatedTimeRemainingMinutes": "Temps restant estimé: {{estimatedTime}} minutes",
+    "estimatedTimeRemainingSeconds": "Temps restant estimé: {{estimatedTime}} secondes",
+    "lessThanASecond": "Il reste moins d'une seconde",
+    "errorUploading": "Erreur de téléchargement. Veuillez réessayer",
+    "errorProcessing": "Erreur de traitement du fichier",
+    "importSuccess": "Les données ont été importées avec succès",
+    "confirmingImportFailed": "Erreur d'importation du fichier",
+    "dataAlreadyExtractedError": "La même base de données ne peut pas être importée deux fois"
+  },
+  "columns": {
+    "description": {
+      "caption": "Description de l'article",
+      "requiredError": "La description est requise"
+    },
+    "material": "Matériel",
+    "itemType": "Type d'article",
+    "size": "Taille",
+    "manufacturer": "Fabricant",
+    "price": {
+      "caption": "Prix",
+      "maxRangeError": "Un maximum de 12 chiffres est autorisé"
+    },
+    "discountMultiplier": {
+      "caption": "Facteur de réduction",
+      "maxRangeError": "La valeur doit être comprise entre 0 et 10"
+    },
+    "netPrice": {
+      "caption": "Prix net",
+      "minRangeError": "Prix net défini doit être un nombre supérieur ou égal à 0.00"
+    },
+    "laborHours": {
+      "caption": "Travail 1",
+      "maxRangeError": "Travail 1 must be between 0.00 and 99999.00"
+    },
+    "labor2Hours": {
+      "caption": "Travail 2",
+      "maxRangeError": "Travail 2 must be between 0.00 and 99999.00"
+    },
+    "labor3Hours": {
+      "caption": "Travail 3",
+      "maxRangeError": "Travail 3 must be between 0.00 and 99999.00"
+    },
+    "necaNormal": {
+      "caption": "NECA normal",
+      "maxRangeError": "NECA normal must be between 0.00 and 99999.00"
+    },
+    "necaDifficult": {
+      "caption": "NECA difficile",
+      "maxRangeError": "NECA difficile must be between 0.00 and 99999.00"
+    },
+    "necaVeryDifficult": {
+      "caption": "NECA très difficile",
+      "maxRangeError": "NECA très difficile must be between 0.00 and 99999.00"
+    },
+    "measureType": "Takeoff Base",
+    "measureTypeLookup": {
+      "count": "Basé sur le comptage",
+      "length": "Basé sur la longueur"
+    },
+    "catalogNumber": "Référence catalogue",
+    "priceQuantity": "Unité de prix",
+    "laborQuantity": "Unité de travail"
+  },
+  "itemLibraryToolbar": {
+    "trimbleLibrary": "Bibliothèque Trimble",
+    "customLibrary": "Bibliothèque personnalisée"
+  },
+  "trimbleContentExplorer": {
+    "searchResults": {
+      "noResultsText": "Aucun résultat trouvé"
+    },
+    "gridColumns": {
+      "discountMultiplier": "Facteur de réduction",
+      "netPrice": "Prix net",
+      "customLabor": "Travail 1 (Hrs)",
+      "laborUnit": "Unité de travail",
+      "discountMultiplierGreater": "La valeur doit être comprise entre 0 et 10",
+      "netPriceGreater": "Prix net défini doit être un nombre supérieur ou égal à 0.00",
+      "laborGreater": "La main d'œuvre doit être une valeur égale à 0.000 ou plus",
+      "laborHours": "Travail de Trimble (Hrs)"
+    },
+    "errors": {
+      "unableToSaveData": "Un problème est survenu lors de l'enregistrement des données. Veuillez réessayer."
+    }
+  },
+  "itemLibraryBreadcrumb": "Bibliothèque d'articles"
+}

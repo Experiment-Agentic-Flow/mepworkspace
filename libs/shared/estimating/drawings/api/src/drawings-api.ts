@@ -54,7 +54,7 @@ export abstract class DrawingsApi {
    */
   activeDrawingScale$: Observable<Scale>;
 
-  isChangeScaleInProgress$: Observable<boolean>;
+  isChangeScaleInProgress: Signal<boolean>;
 
   isLoadDrawingsWithAnnotationsSuccess$: Observable<boolean>;
 

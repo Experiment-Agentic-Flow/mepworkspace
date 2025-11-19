@@ -3,8 +3,11 @@ import {
   AnnotationGroup,
   AnnotationGroupType,
   AnnotationType,
+  AreaTakeoffAnnotation,
+  DimensionAnnotation,
   DrawingCount,
   MultiDrawingLink,
+  RectangleAnnotation,
   UngroupedAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { MockService } from 'ng-mocks';
@@ -200,7 +203,7 @@ describe('AnnotationQuantityProcessor', () => {
         totalArea: 0,
       });
 
-      const result = annotationQuantityProcessor.getGroupQuantities(annotationGroup, true);
+      const result = annotationQuantityProcessor.getGroupQuantities(annotationGroup);
       expect(result).toEqual({
         countedCount: 9,
         countedLength: 51,
@@ -233,7 +236,7 @@ describe('AnnotationQuantityProcessor', () => {
         totalArea: 0,
       });
 
-      const result = annotationQuantityProcessor.getGroupQuantities(annotationGroup, true);
+      const result = annotationQuantityProcessor.getGroupQuantities(annotationGroup);
       expect(result).toEqual({
         totalCount: 5,
         countedCount: 4,
@@ -382,6 +385,49 @@ describe('AnnotationQuantityProcessor', () => {
         countedLength: 0,
         totalArea: 0,
       });
+    });
+
+    it('should calculate totalArea and totalLength for area annotations', () => {
+      const annotations = [
+        {
+          type: AnnotationType.polygon,
+          area: 20,
+          length: 15,
+          groupType: AnnotationGroupType.areaTakeoff,
+        },
+      ] as UngroupedAnnotation<AreaTakeoffAnnotation>[];
+
+      const result = annotationQuantityProcessor.getQuantities(annotations);
+      expect(result.totalArea).toEqual(20);
+      expect(result.totalLength).toEqual(15);
+    });
+
+    it('should calculate totalLength and countedLength for dimension annotations', () => {
+      const annotations = [
+        {
+          type: AnnotationType.line,
+          length: 15,
+          groupType: AnnotationGroupType.dimension,
+        },
+      ] as UngroupedAnnotation<DimensionAnnotation>[];
+
+      const result = annotationQuantityProcessor.getQuantities(annotations);
+      expect(result.totalLength).toEqual(15);
+      expect(result.countedLength).toEqual(15);
+    });
+
+    it('should calculate totalLength and countedLength for rectangle annotations', () => {
+      const annotations = [
+        {
+          type: AnnotationType.rectangle,
+          length: 40,
+          groupType: AnnotationGroupType.rectangle,
+        },
+      ] as UngroupedAnnotation<RectangleAnnotation>[];
+
+      const result = annotationQuantityProcessor.getQuantities(annotations);
+      expect(result.totalLength).toEqual(40);
+      expect(result.countedLength).toEqual(40);
     });
 
     describe('adder', () => {

@@ -1,0 +1,34 @@
+<div class="assemblies-container grid-container" *transloco="let t; read: 'assemblies'">
+  <as-split direction="horizontal" class="horizontal-splitter-container" (dragEnd)="onDragEnd($event)">
+    <as-split-area [size]="config.columns[0].size" [minSize]="config.columns[0].minSize">
+      <as-split direction="vertical">
+        <as-split-area>
+          <mep-content-list-tree
+            class="content-list-tree"
+            [categories]="categories"
+            [customDataTestField]="'list-description'"
+            (dropElementToList)="onDropElementToList($event)"
+            [customAddActions]="customAddActions"
+            (customAddActionClicked)="onCustomAddActionClicked($event)"
+            [scope]="translationScope.scope"
+            [entityId]="estimateId"
+          ></mep-content-list-tree>
+        </as-split-area>
+      </as-split>
+    </as-split-area>
+
+    <as-split-area [size]="config.columns[1].size" [minSize]="config.columns[1].minSize">
+      <mep-assemblies-grid [assemblyCategory]="assemblyCategory"></mep-assemblies-grid>
+    </as-split-area>
+  </as-split>
+
+  @if (showDesignationsAutoCreate) {
+    <mep-ai-schedule-reader 
+      (cancelButtonClicked)="onCancelButtonClicked()"
+      (processButtonClicked)="onProcessDesignations($event)"
+      [showInProgressSpinner]="showInProgressSpinner"
+      [title]="scheduleReaderTile"
+      [description]="scheduleReaderDescription"
+    ></mep-ai-schedule-reader>
+  }
+</div>

@@ -153,15 +153,13 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.BasicDraw
       PointCoords[] selectSourceDimension = { new(100, 85) };
       PointCoords[] deSelectDimension = { new(500, 500) };
       PointCoords[] deSelectPastedDimension = { new(600, 600) };
-      PointCoords[] selectPastedDimension = { new(560, 517) };
+      PointCoords[] selectPastedDimension = { new(625, 525) };
 
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftDoubleLeftClick(selectSourceDimension);
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(85, 85, "copy");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectDimension);
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(500, 500, "paste");
-      _waitHelper.PowerNap("medium");
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectPastedDimension);
-      _waitHelper.PowerNap("large");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectDimension);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPastedDimension);
       _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
       _assertHelper.DimensionAssertHelper(_defaultStyleData, _updatedStyleData);
@@ -217,7 +215,7 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.BasicDraw
     [Then(@"the estimator copy and pastes the dimension on a different drawing")]
     public void ThenTheEstimatorCopyAndPastesTheDimensionOnADifferentDrawing()
     {
-      PointCoords[] selectPastedDimensionCoords = { new(490, 475) };
+      PointCoords[] selectPastedDimensionCoords = { new(637, 517) };
       PointCoords[] deSelectDimensionCoords = { new(160, 160) };
 
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(85, 85, "copy");

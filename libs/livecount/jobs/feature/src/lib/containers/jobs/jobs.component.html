@@ -8,8 +8,6 @@
   mepSpinnerSize="large"
   mepSpinnerPosition="centre"
 >
-  <h2 id="jobsTitle" class="title" *ngIf="showAllJobs">{{ t('allJobsTitle') }}</h2>
-
   @if (isDataLoaded) {
     <mep-estimate-grid
       id="mepEstimateGrid"
@@ -18,11 +16,11 @@
       [hideCreateEstimateButton]="false"
       [hideCopyEstimateButton]="hideCopyEstimateButton"
       [hideCopyEstimateWithTakeoffButton]="hideCopyEstimateWithTakeoffButton"
-      [hideEditEstimateButton]="hideEditEstimateButton"
+      [hideEditEstimateButton]="false"
       (createEstimateEvent)="onCreateEstimate()"
       (copyEstimateEvent)="onCopyEstimate($event)"
-      (rowDoubleClickEvent)="onRowDblClick($event)"
       (editEstimateEvent)="onEditEstimate($event)"
+      (rowDoubleClickEvent)="onRowDblClick($event)"
     >
       <mep-manage-job
         manageEstimateComponent

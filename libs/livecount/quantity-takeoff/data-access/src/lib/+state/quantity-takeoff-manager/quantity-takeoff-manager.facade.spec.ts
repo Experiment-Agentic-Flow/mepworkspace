@@ -5,10 +5,15 @@ import { of, ReplaySubject } from 'rxjs';
 import * as QuantityTakeoffManagerAction from './quantity-takeoff-manager.actions';
 import { QuantityTakeoffManagerFacade } from './quantity-takeoff-manager.facade';
 import * as QuantityTakeoffManagerSelector from './quantity-takeoff-manager.selectors';
-import { QuantityTakeoffItem, QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
+import {
+  OriginType,
+  QuantityTakeoffItem,
+  QuantityTakeoffItemType,
+} from '@hcworkspace/livecount/quantity-takeoff/model';
 import { Model3D } from '@hcworkspace/livecount/models/model';
 import { QuantityTakeoffService } from '../../services/quantity-takeoff.service';
 import { ChangeSetUpdateRequest } from '../../models/change-set-details';
+import { Objects3DIdentifier } from '../../models/objects-3D-Identifier';
 
 describe('QuantityTakeoffManagerFacade', () => {
   let actions$: ReplaySubject<any>;
@@ -63,6 +68,18 @@ describe('QuantityTakeoffManagerFacade', () => {
       subject.rowSelected(row);
 
       expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.rowSelected({ value: row }));
+    });
+  });
+
+  describe('clearRowSelection', () => {
+    it('should dispatch clearRowSelection action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
+
+      const subject = TestBed.inject(QuantityTakeoffManagerFacade);
+      subject.clearRowSelection();
+
+      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.clearRowSelection());
     });
   });
 
@@ -126,7 +143,10 @@ describe('QuantityTakeoffManagerFacade', () => {
     it('should dispatch set3DObjectsToHighlight action', () => {
       const storeMock = TestBed.inject(MockStore);
       const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
-      const value = [1, 2, 3];
+      const value: Objects3DIdentifier = {
+        referenceId: 'test-reference-id',
+        modelIndices: [1, 2, 3],
+      };
 
       const subject = TestBed.inject(QuantityTakeoffManagerFacade);
       subject.set3DObjectsToHighlight(value);
@@ -281,6 +301,18 @@ describe('QuantityTakeoffManagerFacade', () => {
     });
   });
 
+  describe('requestAddElement', () => {
+    it('should dispatch requestAddElement action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
+
+      const subject = TestBed.inject(QuantityTakeoffManagerFacade);
+      subject.requestAddElement();
+
+      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.requestAddElement());
+    });
+  });
+
   describe('publishTakeoffData', () => {
     it('should dispatch publishTakeoffData action with takeoffDataPublishRequest', () => {
       const storeMock = TestBed.inject(MockStore);
@@ -415,6 +447,20 @@ describe('QuantityTakeoffManagerFacade', () => {
     });
   });
 
+  describe('addElementRequest$', () => {
+  it('should emit true when requestAddElement action is dispatched', (done) => {
+    facade = TestBed.inject(QuantityTakeoffManagerFacade);
+    const action = QuantityTakeoffManagerAction.requestAddElement();
+
+    facade.addElementRequest$.subscribe((result) => {
+      expect(result).toBe(true);
+      done();
+    });
+
+    actions$.next(action);
+  });
+  });
+
   describe('isQuantityTakeoffLoading', () => {
     [true, false].forEach((expectedResult) => {
       it(`should return ${expectedResult} when quantity takeoff is ${expectedResult ? 'loading' : 'not loading'}`, () => {
@@ -426,6 +472,21 @@ describe('QuantityTakeoffManagerFacade', () => {
 
         expect(actualResult).toEqual(expectedResult);
       });
+    });
+  });
+
+  describe('deleteManualTakeoff', () => {
+    it('should dispatch deleteManualTakeoff action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
+
+      const subject = TestBed.inject(QuantityTakeoffManagerFacade);
+      const manualTakeoffId = 'manual-takeoff-123';
+      subject.deleteManualTakeoff(manualTakeoffId);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        QuantityTakeoffManagerAction.deleteManualTakeoff({ id: manualTakeoffId })
+      );
     });
   });
 });

@@ -66,7 +66,7 @@ export class TakeoffChangeWorkBreakdownsComponent {
       }
     });
     effect(() => {
-      if (this.estimateTakeoffFacade.isWbsUpdatedSuccessfully()) {
+      if (this.estimateTakeoffFacade.isWbsUpdatedSuccessfully() && this.visible()) {
         this.isBusy = false;
         this.wbsUpdateSuccess.emit(true);
         this.isPopUpOpen.emit(false);

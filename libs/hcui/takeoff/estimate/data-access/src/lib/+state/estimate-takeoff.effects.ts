@@ -79,7 +79,7 @@ export class EstimateTakeoffEffects {
             this.toastService.success(
               this.translocoService.translate('estimateTakeoffFeature.updateEstimateLineItemsWbs.updateSuccess')
             );
-            return EstimateTakeoffActions.updateEstimateLineItemsWbsSuccess();
+            return EstimateTakeoffActions.updateEstimateLineItemsWbsSuccess({ lineIds: action.wbsUpdateRequest.lineIds});
           }),
           catchError(() => {
             this.toastService.error(
@@ -96,7 +96,7 @@ export class EstimateTakeoffEffects {
     this.actions$.pipe(
       ofType(EstimateTakeoffActions.updateLineItemsQuantities),
       switchMap((action) => {
-        const updateObservables = action.estimateLineItemsDataBatch.map((item) =>
+        const updateObservables = action.quantityUpdates.map((item) =>
           this.estimateItemService.updateLineItemQuantities(item.itemId, item.count, item.length).pipe(
             // Return the item ID for each successful update
             map(() => item.itemId),
@@ -161,11 +161,11 @@ export class EstimateTakeoffEffects {
       ofType(EstimateTakeoffActions.getTypicalLineItemDetails),
       concatMap((action) =>
         this.typicalsApi.getTypicalRowDetails(action.estimateId, action.typicalLineItemId).pipe(
-          map((contents) => {
+          map((typicalDefinition) => {
             return EstimateTakeoffActions.expandedRowItemDetailsLoaded({
-              items: contents.items,
+              items: typicalDefinition.items,
               rowId: action.typicalLineItemId,
-              selectedWbsCategoryName: contents.categoryName,
+              selectedWbsCategoryName: typicalDefinition.categoryName,
             });
           }),
           catchError((error) => {

@@ -18,7 +18,7 @@ import { TopazComponentProvider } from '@hcworkspace/shared/estimating/content-p
 import { TrimbleLibrarySearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/trimble-library/feature';
 import { WorkbenchAssembliesSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/feature';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
-import { StateService } from '@hcworkspace/shared/estimating/favorite-lists/feature';
+import { StateService } from '@hcworkspace/shared/estimating/content/favorites/feature';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { Observable, forkJoin, of } from 'rxjs';
 import { switchMap } from 'rxjs/operators';

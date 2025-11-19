@@ -42,6 +42,8 @@
   "workBreakdown2": "System",
   "workBreakdown3": "Phase",
   "workBreakdown4": "Area",
+  "workBreakdown5": "WBS 1",
+  "workBreakdown6": "WBS 2",
   "menu": {
     "drawings": "Zeichnungen",
     "systems": "Systeme",
@@ -838,7 +840,12 @@
     "stateProvincePlaceholder": "Bundesland / Provinz / Region eingeben",
     "postalCodePlaceholder": "Postleitzahl eingeben",
     "countryPlaceholder": "Land eingeben",
-    "noCountriesFound": "Kein Land gefunden"
+    "noCountriesFound": "Kein Land gefunden",
+    "addressLine1Invalid": "Adresszeile 1 ist erforderlich",
+    "addressLine2Invalid": "Adresszeile 2 ist erforderlich",
+    "cityInvalid": "Stadt ist erforderlich",
+    "stateProvinceInvalid": "Bundesland / Landkreis / Region ist erforderlich",
+    "postalCodeInvalid": "Postleitzahl ist erforderlich"
   },
   "country-select": {
     "countryPlaceholder": "Land eingeben",
@@ -877,6 +884,8 @@
       "WorkBreakdown2": "System",
       "WorkBreakdown3": "Phase",
       "WorkBreakdown4": "Bereich",
+      "WorkBreakdown5": "WBS 1",
+      "WorkBreakdown6": "WBS 2",
       "emptyCategory": "Fügen Sie bitte einen Tag zu dieser Kategorie hinzu"
     },
     "workBreakdownSelection": {
@@ -1216,5 +1225,6 @@
     "title": "[Uh-oh. No license was found.]",
     "message": "[No Estimation MEP license associated with this email was found. Don’t let your time with Estimation MEP end! Contact your system administrator today to renew your license.]",
     "logOut": "Ausloggen"
-  }
+  },
+  "failedSaveCompanyDetails": "Failed to save details, please try again."
 }

@@ -11,5 +11,8 @@
   },
   "wbsSelection": {
     "sectionTitle": "Work Breakdowns"
+  },
+  "filter": {
+    "blank": "(Blank)"
   }
 }

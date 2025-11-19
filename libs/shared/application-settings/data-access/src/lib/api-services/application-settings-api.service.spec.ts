@@ -4,7 +4,7 @@ import { MockService } from 'ng-mocks';
 import { ApplicationSettingsFacade } from '../+state/application-settings/application-settings.facade';
 import { ApplicationSettingsApiService } from './application-settings-api.service';
 import { of } from 'rxjs';
-import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
+import { ApplicationSettings, CompanyDetails } from '@hcworkspace/shared/application-settings/model';
 
 describe('ApplicationSettingsApiService', () => {
   let applicationSettingsFacade: ApplicationSettingsFacade;
@@ -44,6 +44,46 @@ describe('ApplicationSettingsApiService', () => {
     it('should be applicationSettings from ApplicationSettingsFacade', () => {
       const api = TestBed.inject(ApplicationSettingsApiService);
       expect(api.applicationSettings).toBe(applicationSettingsFacade.applicationSettings);
+    });
+  });
+  describe('saveCompanyDetails', () => {
+    it('should call applicationSettingsFacade.saveCompanyDetails with provided company details', () => {
+      const api = TestBed.inject(ApplicationSettingsApiService);
+      const companyDetails: CompanyDetails = {
+        companyName: 'Test Company',
+        addressLine1: '123 Test St',
+        addressLine2: '',
+        city: 'Test City',
+        stateProvince: 'TS',
+        postalCode: '12345',
+        country: 'Test Country'
+      } as CompanyDetails;
+
+      jest.spyOn(applicationSettingsFacade, 'saveCompanyDetails');
+
+      api.saveCompanyDetails(companyDetails);
+
+      expect(applicationSettingsFacade.saveCompanyDetails).toHaveBeenCalledWith(companyDetails);
+    });
+  });
+
+  describe('loadCompanyDetails', () => {
+    it('should call applicationSettingsFacade.loadCompanyDetails', () => {
+      const api = TestBed.inject(ApplicationSettingsApiService);
+      const mockResult = of({ success: true });
+
+      jest.spyOn(applicationSettingsFacade, 'loadCompanyDetails');
+
+      const result = api.loadCompanyDetails('customerId123');
+
+      expect(applicationSettingsFacade.loadCompanyDetails).toHaveBeenCalledWith('customerId123');
+    });
+  });
+
+  describe('companyDetails', () => {
+    it('should be companyDetails from ApplicationSettingsFacade', () => {
+      const api = TestBed.inject(ApplicationSettingsApiService);
+      expect(api.companyDetails).toBe(applicationSettingsFacade.companyDetails);
     });
   });
 });

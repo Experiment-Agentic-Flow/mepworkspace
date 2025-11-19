@@ -10,8 +10,8 @@ import { fabric } from 'fabric';
 import ActiveCanvas from '../+state/active-canvas';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Constants from '../config/constants';
+import AnnotationSaveProcessor from '../core/annotation-save-processor';
 import Calculate from '../core/calculate';
-import DataSerializer from '../core/data-serializer';
 import { LocalizationUtilities } from '../core/localization-utilities';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
@@ -34,7 +34,7 @@ export class PolygonAnnotationToolHandler extends CanvasToolHandler {
   constructor(
     private calculate: Calculate,
     private cursorEventsProcessor: CursorEventsProcessor,
-    private dataSerializer: DataSerializer,
+    private annotationSaveProcessor: AnnotationSaveProcessor,
     private localizationUtilities: LocalizationUtilities,
     private objectFactory: ObjectFactory,
     private utilities: Utilities,
@@ -92,7 +92,7 @@ export class PolygonAnnotationToolHandler extends CanvasToolHandler {
     this.canvas.add(this.line);
     this.objectsToRemove.push(this.line);
 
-    const serializesObjects = this.dataSerializer.serializeAllObjects(this.objectsToRemove);
+    const serializesObjects = this.annotationSaveProcessor.serializeAllObjects(this.objectsToRemove);
     this.sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup(serializesObjects);
   }
 
@@ -210,9 +210,10 @@ export class PolygonAnnotationToolHandler extends CanvasToolHandler {
 
     const notify = polygon.groupType === AnnotationGroupType.areaTakeoff;
 
-    this.dataSerializer.saveObjects(this.objectsToSave, {
+    this.utilities.moveObjectsToMainCanvas(this.objectsToSave);
+
+    this.annotationSaveProcessor.saveAnnotationObjects(this.objectsToSave, {
       isNew: true,
-      unCount: false,
       notify,
       runEnded: true,
       actionType: ActionType.createGroup,
@@ -253,7 +254,7 @@ export class PolygonAnnotationToolHandler extends CanvasToolHandler {
       this.resetRun();
     }
 
-    const serializedObjects = this.dataSerializer.serializeAllObjects(this.objectsToRemove);
+    const serializedObjects = this.annotationSaveProcessor.serializeAllObjects(this.objectsToRemove);
     this.sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup(serializedObjects);
   }
 

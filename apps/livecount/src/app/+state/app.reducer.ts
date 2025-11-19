@@ -1,4 +1,5 @@
 import { MODELS_FEATURE_KEY } from '@hcworkspace/livecount/models/data-access';
+import { ROUTE_PATHS, windowLocationIsLogin } from '@hcworkspace/livecount/utilities/routing';
 import {
   MEP_AUTHENTICATE_FEATURE_KEY,
   MepAuthenticateActionTypes,
@@ -52,6 +53,30 @@ const ignoredActionPrefixes = [ANNOTATIONS_ACTIONS_SOURCE, SHARED_GRAPHICAL_TAKE
   (source) => `[${source}] `
 );
 
+const commonKeys = [
+  MEP_AUTHENTICATE_FEATURE_KEY,
+  PROJECTS_FEATURE_KEY,
+  CUSTOMER_FEATURE_KEY,
+  LICENSE_FEATURE_KEY,
+  SCALES_FEATURE_KEY,
+  SYMBOL_POINTS_FEATURE_KEY,
+  USER_SETTINGS_FEATURE_KEY,
+  STYLES_FEATURE_KEY,
+  LAYERS_FEATURE_KEY,
+  APPLICATION_SETTINGS_FEATURE_KEY,
+  TERMS_FEATURE_KEY,
+  MODELS_FEATURE_KEY,
+  FEATURE_FLAGS_FEATURE_KEY,
+];
+const featureKeys = [...commonKeys, ESTIMATES_FEATURE_KEY, DRAWINGS_FEATURE_KEY];
+const localStorageSyncKeys = [...commonKeys, ESTIMATES_LOCAL_STORAGE_SYNC_KEYS, DRAWINGS_LOCAL_STORAGE_SYNC_KEYS];
+
+if (windowLocationIsLogin()) {
+  featureKeys.forEach((key) => {
+    localStorage.removeItem(key);
+  });
+}
+
 export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionReducer<any> {
   return (state: State<AppState>, action: any) => {
     if (
@@ -62,25 +87,6 @@ export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionRedu
     ) {
       return reducer(state, action);
     }
-
-    const commonKeys = [
-      MEP_AUTHENTICATE_FEATURE_KEY,
-      PROJECTS_FEATURE_KEY,
-      CUSTOMER_FEATURE_KEY,
-      LICENSE_FEATURE_KEY,
-      SCALES_FEATURE_KEY,
-      SYMBOL_POINTS_FEATURE_KEY,
-      USER_SETTINGS_FEATURE_KEY,
-      STYLES_FEATURE_KEY,
-      LAYERS_FEATURE_KEY,
-      APPLICATION_SETTINGS_FEATURE_KEY,
-      TERMS_FEATURE_KEY,
-      MODELS_FEATURE_KEY,
-      FEATURE_FLAGS_FEATURE_KEY,
-    ];
-
-    const featureKeys = [...commonKeys, ESTIMATES_FEATURE_KEY, DRAWINGS_FEATURE_KEY];
-    const localStorageSyncKeys = [...commonKeys, ESTIMATES_LOCAL_STORAGE_SYNC_KEYS, DRAWINGS_LOCAL_STORAGE_SYNC_KEYS];
 
     if (action.type === STORAGE && featureKeys.includes(action.payload)) {
       // https://www.npmjs.com/package/ngrx-store-localstorage/v/9.0.0
@@ -94,11 +100,20 @@ export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionRedu
       return nextState;
     }
 
+    const isDetachedWindow = window.location.pathname.includes(ROUTE_PATHS.DRAWING_VIEWER);
+
     return localStorageSync({
       keys: localStorageSyncKeys,
       rehydrate: true,
       removeOnUndefined: true,
-      syncCondition: (nextState) => featureKeys.some((key) => nextState[key] !== state[key]),
+      syncCondition: (nextState) => {
+        if (isDetachedWindow) {
+          // Don't sync state in detached window to avoid conflicts with main window
+          // don't write into localStorage from detached window
+          return false;
+        }
+        return featureKeys.some((key) => nextState[key] !== state[key]);
+      },
     })(reducer)(state, action);
   };
 }

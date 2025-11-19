@@ -34,16 +34,6 @@
   background-color: $col_white;
 }
 
-mep-typical-items-grid {
-  flex: 4;
-  width: 100%;
-}
-
-mep-work-breakdown-quantity-grid {
-  flex-grow: initial;
-  width: 100%;
-}
-
 ::ng-deep .dx-popup-bottom.dx-toolbar {
   border-top: 1px solid $col_gray_0;
   height: 63px;
@@ -56,15 +46,17 @@ mep-work-breakdown-quantity-grid {
   display: flex;
   flex-direction: column;
   flex: 1;
-  justify-content: space-around;
   align-items: flex-start;
   width: 100%;
   height: 100%;
+  overflow: hidden;
+
   .typicals-name.form-group {
     display: grid;
     padding-right: 16px;
     padding-left: 16px;
     width: 41%;
+    flex-shrink: 0;
 
     .theme-input-label {
       font-size: 12px;
@@ -79,8 +71,93 @@ mep-work-breakdown-quantity-grid {
     }
   }
 
-  ::ng-deep #itemsAccordion,
-  ::ng-deep #workBreakdownAccordion {
+  ::ng-deep #typicalsAccordion {
+    flex: 1;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+
+    .dx-accordion {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .dx-accordion-wrapper {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      height: 100%;
+    }
+
+    .dx-item {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+
+      &.dx-item-selected {
+        flex: 1 1 auto;
+      }
+
+      &:not(.dx-item-selected) {
+        flex: 0 0 auto;
+      }
+    }
+
+    .dx-item:first-child.dx-item-selected {
+      flex: 0 1 auto;
+    }
+
+    .dx-item:last-child.dx-item-selected {
+      flex: 1 1 auto;
+    }
+
+    .dx-accordion-item-title {
+      font-size: 16px;
+      line-height: 21px;
+      padding: 10px 16px;
+      height: 66px;
+      flex-shrink: 0;
+    }
+
+    .dx-accordion-item-body {
+      margin: 0 0 2px 1px;
+      padding: 0 18px 0 0;
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: auto;
+
+      #workBreakdown {
+        border: 0;
+        padding-bottom: 1px;
+
+        .ng-select-container {
+          border-radius: 4px;
+          border: 1px solid $col_gray_6;
+          margin-bottom: 5px;
+
+          .ng-value-container {
+            padding-left: 7px;
+          }
+        }
+      }
+    }
+
+    .dx-accordion-item{
+      &:last-child,
+      &:first-child {
+        border-left: 0;
+        border-right: 0;
+      }
+
+      &.dx-state-focused {
+        border-color: #ddd;
+      }
+    }
+
     .dx-scrollbar-vertical .dx-scrollbar-hoverable,
     .dx-scrollbar-vertical.dx-scrollbar-hoverable.dx-state-hover,
     .dx-scrollbar-vertical .dx-scrollable-scroll,
@@ -94,5 +171,21 @@ mep-work-breakdown-quantity-grid {
     .dx-scrollbar-horizontal.dx-scrollbar-hoverable.dx-scrollable-scrollbar-active {
       height: 8px !important;
     }
+  }
+
+  mep-work-breakdown-quantity-grid,
+  mep-typical-items-grid {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+
+  #workBreakdownSection,
+  #typicalItemsSection {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
   }
 }

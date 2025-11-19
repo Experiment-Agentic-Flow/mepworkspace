@@ -10,6 +10,7 @@ import {
 import { LinePatternProvider } from '@hcworkspace/shared/estimating/annotations/util';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import {
+  FabricAvoidanceAreaAnnotation,
   FabricLinkedViewAnnotation,
   FabricNoteAnnotation,
   FabricPolygonWorkspaceAnnotation,
@@ -19,7 +20,6 @@ import {
 import { TranslocoService } from '@jsverse/transloco';
 import { fabric } from 'fabric';
 import { Object as FabricObject } from 'fabric/fabric-impl';
-import $ from 'jquery';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveUser from '../+state/active-user';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
@@ -56,48 +56,48 @@ export class ObjectFactory {
     const linePattern = LinePatternProvider.getLinePatternFromLinePatternType(style.linePattern);
 
     const defaults = {
-      id: '',
+      baseFill: style.fillColor,
+      baseStroke: style.lineColor,
+      baseStrokeDashArray: linePattern.strokeDashArray,
+      baseVertexStroke: style.pointColor,
+      circleStyle: style.pointStyle,
+      counted: true,
+      customDescription: style.annotationDescription,
+      description: this.sharedGraphicalTakeoffFacade.takeoffInProgress()?.itemDescription,
+      elevation: this.elevationValue(),
+      fill: style.fillColor,
       groupId: '',
       groupType: '',
-      systemId: '',
-      ordinal: 0,
-      left: 0,
-      top: 0,
-      fill: style.fillColor,
-      baseFill: style.fillColor,
-      stroke: style.lineColor,
-      highlighterStroke: style.highlighterColor,
-      baseStroke: style.lineColor,
-      vertexStroke: style.pointColor,
-      baseVertexStroke: style.pointColor,
-      strokeWidth: style.strokeWidth,
-      highlighterWidth: style.highlighterWidth,
-      radius: style.pointSize || 2,
-      opacity: style.opacity,
-      selectable: false,
-      locked: false,
-      counted: true,
-      elevation: this.elevationValue(),
-      length: 0,
-      rawLength: 0,
-      totalIsoLength: 0,
-      linePattern,
-      strokeDashArray: linePattern.strokeDashArray,
-      baseStrokeDashArray: linePattern.strokeDashArray,
       hidden: false,
-      description: this.sharedGraphicalTakeoffFacade.takeoffInProgress()?.itemDescription,
-      customDescription: style.annotationDescription,
+      highlighterStroke: style.highlighterColor,
+      highlighterWidth: style.highlighterWidth,
+      id: '',
       industry: ActiveCanvas.industry,
       layerId: this.annotationLayersApi.activeLayerId(),
-      styleId: style.id,
-      version: LATEST_ANNOTATION_VERSION,
-      supportHover: false,
-      circleStyle: style.pointStyle,
-      symbolPointId: style.symbolPointId,
+      left: 0,
+      length: 0,
+      linePattern,
+      locked: false,
+      multiPageId: null,
+      opacity: style.opacity,
+      ordinal: 0,
       pointText: null,
       pointTextBackground: DEFAULT_POINT_TEXT_BACKGROUND,
       pointTextColor: DEFAULT_POINT_TEXT_COLOR,
-      multiPageId: null,
+      radius: style.pointSize || 2,
+      rawLength: 0,
+      selectable: false,
+      stroke: style.lineColor,
+      strokeDashArray: linePattern.strokeDashArray,
+      strokeWidth: style.strokeWidth,
+      styleId: style.id,
+      supportHover: false,
+      symbolPointId: style.symbolPointId,
+      systemId: '',
+      top: 0,
+      totalIsoLength: 0,
+      version: LATEST_ANNOTATION_VERSION,
+      vertexStroke: style.pointColor,
     };
     return Object.assign(this.getActiveProperties(), defaults);
   }
@@ -108,6 +108,7 @@ export class ObjectFactory {
       userName: ActiveUser.user.name,
       drawingId: this.sharedGraphicalTakeoffFacade.loadedDrawingId(),
       isIsometric: this.sharedGraphicalTakeoffFacade.isIsometric(),
+      estimateId: this.estimatesApi.selectedEstimateId(),
       subJobId: this.estimatesApi.selectedSubJob()?.id,
     };
   }
@@ -196,8 +197,9 @@ export class ObjectFactory {
     properties.top = top;
     properties.left = left;
     properties.stroke = properties.vertexStroke;
-    properties.label = this.getWorkspaceIndexedLabel(
+    properties.label = this.getIndexedValue(
       this.translocoService.translate('sharedGraphicalTakeoffFeature.canvas.rectangleWorkspaceLabel'),
+      'label',
       AnnotationGroupType.rectangularWorkspace
     );
 
@@ -236,15 +238,28 @@ export class ObjectFactory {
     return polygon;
   }
 
-  buildPolygonWorkspace(options, points: [{ x: number; y: number }]) {
+  buildPolygonWorkspace(options, points: [{ x: number; y: number }]): FabricPolygonWorkspaceAnnotation {
     const properties = this.buildPolygonProperties(options);
-    properties.label = this.getWorkspaceIndexedLabel(
+    properties.label = this.getIndexedValue(
       this.translocoService.translate('sharedGraphicalTakeoffFeature.canvas.polygonWorkspaceLabel'),
+      'label',
       AnnotationGroupType.polygonWorkspace
     );
 
     const polygonWorkspace = new fabric.PolygonWorkspace(points, properties);
     return polygonWorkspace as FabricPolygonWorkspaceAnnotation;
+  }
+
+  buildAvoidanceArea(options, points: { x: number; y: number }[]): FabricAvoidanceAreaAnnotation {
+    const properties = this.buildPolygonProperties(options);
+    properties.customDescription = this.getIndexedValue(
+      this.translocoService.translate('sharedGraphicalTakeoffFeature.takeoff.avoidanceArea'),
+      'customDescription',
+      AnnotationGroupType.avoidanceArea
+    );
+
+    const avoidanceArea = new fabric.AvoidanceArea(points, properties);
+    return avoidanceArea as FabricAvoidanceAreaAnnotation;
   }
 
   buildNoteAnnotation(options: any, top: number, left: number, width: number, height: number) {
@@ -322,31 +337,33 @@ export class ObjectFactory {
   }
 
   /**
-   * Creates a unique label for a workspace.
+   * Creates a unique value.
    */
-  getWorkspaceIndexedLabel(label: string, groupType: string, excludeId: string = null) {
+  getIndexedValue(
+    propertyValue: string,
+    propertyName: string,
+    groupType: AnnotationGroupType,
+    excludeId: string = null
+  ): string {
     const canvasObjects = ActiveCanvas.canvas.getObjects() as any[];
     const existingLabels = canvasObjects
       .filter((obj) => obj.groupType === groupType && obj.id !== excludeId)
-      .map((obj) => obj.label);
+      .map((obj) => obj[propertyName]);
 
-    let finalLabel: string;
+    let finalValue: string;
     let alreadyExists: boolean;
     let index = 0;
     do {
       index++;
-      finalLabel = `${label} ${index}`;
-      alreadyExists = existingLabels.some((label) => label === finalLabel);
+      finalValue = `${propertyValue} ${index}`;
+      alreadyExists = existingLabels.some((label) => label === finalValue);
     } while (alreadyExists);
 
-    return finalLabel;
+    return finalValue;
   }
 
   private buildProperties(options: any) {
-    // use jquery.extend to merge options object with defaults object and create our object properties
-    // we want a new object or defaults would change and that wouldn't really make it full of defaults now would it?
-    // defaults are stored in a function so they won't be executed at load time and cause an error if utils hasn't loaded yet
-    const properties = $.extend({}, this.getDefaults(), options);
+    const properties = { ...this.getDefaults(), ...options };
     if (properties.id === '') {
       properties.id = ObjectUtils.generateGuid();
     }

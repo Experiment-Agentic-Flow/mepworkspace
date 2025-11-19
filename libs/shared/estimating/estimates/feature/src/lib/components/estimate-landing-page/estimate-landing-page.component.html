@@ -1,0 +1,23 @@
+<ng-container *transloco="let t; read: 'sharedEstimatesFeature'">
+  <div class="estimate-landing-page">
+    <div class="landing-header">
+      <h1 class="landing-title">{{ estimateName() }}</h1>
+      <p class="landing-subtitle">
+        {{ t('estimateLandingPage.subtitle') }}
+      </p>
+    </div>
+
+    <div class="landing-tiles">
+      @for (tile of tiles; track tile.titleKey) {
+        <mep-tile
+          [icon]="tile.icon"
+          [title]="t(tile.titleKey)"
+          [description]="t(tile.descriptionKey)"
+          [subDescriptions]="translateKeys(tile.subDescriptionsKeys, t)"
+          [buttonText]="t(tile.buttonTextKey)"
+          (buttonClick)="tile.action()"
+        />
+      }
+    </div>
+  </div>
+</ng-container>

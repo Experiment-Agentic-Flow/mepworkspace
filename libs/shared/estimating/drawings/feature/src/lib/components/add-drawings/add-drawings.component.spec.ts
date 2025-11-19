@@ -1,4 +1,6 @@
+import { signal } from '@angular/core';
 import { ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import {
   ConnectFileOrFolderItem,
@@ -6,22 +8,21 @@ import {
   FILE_TYPE,
   FOLDER_TYPE,
 } from '@hcworkspace/shared/estimating/drawings/model';
+import { SHARED_ESTIMATING_DRAWINGS_CONFIG } from '@hcworkspace/shared/estimating/drawings/tokens';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { ProjectFilesFacade } from '@hcworkspace/shared/platform/project-files/data-access';
 import { ProjectFilesSelectorComponent } from '@hcworkspace/shared/platform/project-files/feature';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 import { NO_ACCESS, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
-import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { DxPopupComponent, DxScrollViewComponent } from 'devextreme-angular';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { FSObject } from 'trimble-connect-sdk';
 import { AddDrawingsComponent } from './add-drawings.component';
-import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { SHARED_ESTIMATING_DRAWINGS_CONFIG } from '@hcworkspace/shared/estimating/drawings/tokens';
-import { signal } from '@angular/core';
 
 describe('AddDrawingsComponent', () => {
   let component: AddDrawingsComponent;
@@ -72,21 +73,6 @@ describe('AddDrawingsComponent', () => {
       selectedEstimate$: of({ id: 'selected_estimate_Id', name: 'selected_estimate' } as Estimate),
     });
 
-    const translocoServiceStub: TranslocoService = <any>{
-      translate(value: any) {
-        return value;
-      },
-      getActiveLang() {
-        return '';
-      },
-      config: {
-        availableLangs: ['ro-ro'],
-        defaultLang: 'ro-ro',
-        reRenderOnLangChange: false,
-      },
-      langChanges$: of(),
-    };
-
     jest.spyOn(console, 'log').mockImplementation();
 
     await TestBed.configureTestingModule({
@@ -113,7 +99,6 @@ describe('AddDrawingsComponent', () => {
           provide: SHARED_ESTIMATING_DRAWINGS_CONFIG,
           useFactory: () => configFactory(),
         },
-        { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: EstimatesApi, useValue: estimatesApi },
       ],
     }).compileComponents();
@@ -137,6 +122,56 @@ describe('AddDrawingsComponent', () => {
       createComponent();
 
       expect(component.fileName).toBe('drawingsFeature.newDrawingList.drawingName');
+    });
+  });
+
+  describe('auto-rename checkbox visibility', () => {
+    describe('Add Drawings tab', () => {
+      it('should display auto-rename checkbox when drawing extraction is enabled', () => {
+        jest.spyOn(drawingsFacade, 'runTitleBlockExtraction').mockImplementation(signal(true));
+        createComponent();
+        component.activeTabId = component.addFromFileTabId;
+        fixture.detectChanges();
+
+        const checkbox = fixture.debugElement.query(By.css('#addDrawingsAutoRenameCheckbox'));
+
+        expect(checkbox).toBeTruthy();
+      });
+
+      it('should not display auto-rename checkbox when drawing extraction is disabled', () => {
+        jest.spyOn(drawingsFacade, 'runTitleBlockExtraction').mockImplementation(signal(false));
+        createComponent();
+        component.activeTabId = component.addFromFileTabId;
+        fixture.detectChanges();
+
+        const checkbox = fixture.debugElement.query(By.css('#addDrawingsAutoRenameCheckbox'));
+
+        expect(checkbox).toBeFalsy();
+      });
+    });
+
+    describe('Upload Drawings tab', () => {
+      it('should display auto-rename checkbox when drawing extraction is enabled', () => {
+        jest.spyOn(drawingsFacade, 'runTitleBlockExtraction').mockImplementation(signal(true));
+        createComponent();
+        component.activeTabId = component.uploadTabId;
+        fixture.detectChanges();
+
+        const checkbox = fixture.debugElement.query(By.css('#uploadDrawingsAutoRenameCheckbox'));
+
+        expect(checkbox).toBeTruthy();
+      });
+
+      it('should not display auto-rename checkbox when drawing extraction is disabled', () => {
+        jest.spyOn(drawingsFacade, 'runTitleBlockExtraction').mockImplementation(signal(false));
+        createComponent();
+        component.activeTabId = component.uploadTabId;
+        fixture.detectChanges();
+
+        const checkbox = fixture.debugElement.query(By.css('#uploadDrawingsAutoRenameCheckbox'));
+
+        expect(checkbox).toBeFalsy();
+      });
     });
   });
 

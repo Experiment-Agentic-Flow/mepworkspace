@@ -17,7 +17,7 @@ export const environment: IEnvironment = {
   region: 'NA',
   termsCommonTag: 'MEP-COMMON',
   tpaasUrl:
-    'https://id.trimble.com/oauth/authorize?scope=openid%20mep_materialsgpt_prod%20Materials-Purchasing-Assistant&response_type=code&redirect_uri=',
+    'https://id.trimble.com/oauth/authorize?scope=openid%20agents%20mep_materialsgpt_prod%20Materials-Purchasing-Assistant&response_type=code&redirect_uri=',
   type: 'prod',
   features: {
     showBreadcrumbs: false,
@@ -26,5 +26,10 @@ export const environment: IEnvironment = {
     showDistributorStock: true,
     showCurrencySymbol: true,
     showRelationsAdditionalColumns: true,
+  },
+  agentChatFeatures: {
+    chatEnv: 'stage',
+    chatAgentId: 'a96eb542-8bf8-4aa1-94f3-14037cde1009',
+    agenticIframeUrl: 'https://studio.stage.trimble-ai.com/embedded',
   },
 };

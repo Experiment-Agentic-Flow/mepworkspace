@@ -1,5 +1,6 @@
 import { Component, EventEmitter, OnInit, Output, OnDestroy, AfterViewInit, Input, ViewChild } from '@angular/core';
 import {
+  MEPColumnOptions,
   MEPGridComponent,
   MEPGridOptions,
   createExtensionMethods,
@@ -9,9 +10,12 @@ import { TakeoffItemGridConfig } from '../configuration/takeoff-item-grid-config
 import { QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { QuantityTakeoffManagerFacade } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { BehaviorSubject, Subject, takeUntil } from 'rxjs';
+import { filter } from 'rxjs/operators';
+import { OriginType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { QuantityTakeoffGridExtensionMethods } from '../configuration/quantity-takeoff-grid-extension-methods';
 import { CellClickEvent } from 'devextreme/ui/data_grid';
 import { clearSelectedAnnotation } from '../../../constants/constants';
+import { cloneDeep } from 'lodash';
 
 @Component({
   selector: 'mep-quantity-takeoff-element-grid',
@@ -28,6 +32,7 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
   private selectedRows = new BehaviorSubject<QuantityTakeoffItem[]>([]);
 
   @Input() id: any;
+  @Input() columns: MEPColumnOptions[];
   @Input() selectedEstimateId: string;
   @Input() gridState: any;
   @Input() set scrollLeft(value: number) {
@@ -60,7 +65,7 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
           row.parentId !== null &&
           this.selectedRow &&
           this.selectedRow?.parentId !== null &&
-          this.selectedRow?.parentId !== row.parentId // takeoff element from a different parent is selected
+          this.selectedRow?.parentId !== row.parentId
         ) {
           this.doNotTriggerOnSelectionChanged = true;
           this.elementGrid.dxGrid?.instance?.deselectRows([this.selectedRow.id]);
@@ -69,6 +74,17 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
         this.selectedRow = row;
       }
     });
+
+    this.quantityTakeoffManagerFacade.addElementRequest$
+      .pipe(
+        takeUntil(this.unsubscribe$),
+        filter((shouldAddElement) => shouldAddElement === true)
+      )
+      .subscribe(() => {
+        if (this.id === this.selectedRow?.id) {
+          this.handleAddManualElementToItem();
+        }
+      });
   }
 
   ngOnChanges(changes: any) {
@@ -88,7 +104,6 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
 
   ngAfterViewInit(): void {
     this.setGridState();
-    this.elementGrid.dxGrid?.instance.columnOption(this.gridConfig.rowSelector, 'fixed', true);
     this.elementGrid.dxGrid?.instance.on('cellClick', this.onCellClick);
   }
 
@@ -108,13 +123,14 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
   }
 
   private setUpGridOptions() {
-    let gridColumns = this.gridConfig.getGridColumns();
-    gridColumns = gridColumns.map((col) => ({
+    let clonedColumns = cloneDeep(this.columns);
+    clonedColumns = clonedColumns.map((col) => ({
       ...col,
       allowFiltering: false,
     }));
+
     this.gridOptions = createGridOptions({
-      columns: gridColumns,
+      columns: clonedColumns,
     });
     this.gridOptions.showColumnHeaders = false;
     this.gridOptions.scrolling = {
@@ -132,20 +148,31 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.disabled = false;
     this.gridOptions.sorting.mode = 'multiple';
-    this.gridOptions.remoteOperations = {
-      filtering: true,
-    };
     this.gridOptions.dataSource = this.buildStore();
     this.gridOptions.editing.trimValues = true;
     this.gridOptions.selection.showRowSelector = true;
     this.gridOptions.extensionMethods = createExtensionMethods(<QuantityTakeoffGridExtensionMethods>{
       loadCellLookupData: this.gridConfig.loadItemTypeCellLookupData,
-      customCellDisplayValue: this.gridConfig.getCustomCellDisplayValue,
+      getQuantityCellPropertyType: this.gridConfig.getQuantityCellPropertyType,
     });
     this.gridOptions.onSelectionChanged = (e) => this.onSelectionChanged(e);
     this.gridOptions.onContentReady = (e) => this.onContentReady(e);
     this.gridOptions.onRowUpdating = (e) => this.onRowUpdating(e);
     this.gridOptions.onRowUpdated = (e) => this.onRowUpdated(e);
+    this.gridOptions.onEditingStart = (e) => this.onEditingStart(e);
+    this.gridOptions.onCellPrepared = (e) => this.onCellPrepared(e);
+  }
+
+  private onEditingStart(e): void {
+    if (!!e.data?.[e.column.name]?.hasAnnotation) {
+      e.cancel = true;
+    }
+  }
+
+  private onCellPrepared(e): void {
+    if (e.data?.[e.column.name]?.hasAnnotation) {
+      e.cellElement.classList.add('read-only-cell');
+    }
   }
 
   private onRowUpdating(e): void {
@@ -196,4 +223,33 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
       }
     }
   };
+
+  private scrollElementGridToTop(): void {
+    const scrollable = this.elementGrid?.dxGrid?.instance?.getScrollable();
+    scrollable?.scrollTo({ top: 0, left: this.parentGridScrollValue ?? 0 });
+  }
+
+  private async handleAddManualElementToItem(): Promise<void> {
+    const gridInstance = this.elementGrid?.dxGrid?.instance;
+
+    const dataSource = gridInstance.getDataSource();
+    try {
+      await dataSource.load();
+    } catch (error) {
+      console.error('Failed to load element data source before adding row', error);
+      return;
+    }
+
+    this.scrollElementGridToTop();
+    const totalElements = dataSource.totalCount ? dataSource.totalCount() : dataSource.items().length;
+    const newElementNumber = totalElements + 1;
+
+    gridInstance.addRow();
+    const baseDescription = this.selectedRow?.itemDescription || '';
+    gridInstance.cellValue(0, 'itemDescription', `${baseDescription} (${newElementNumber})`);
+    const itemTypeValue = this.selectedRow?.itemType ?? '';
+    gridInstance.cellValue(0, 'itemType', itemTypeValue);
+    gridInstance.cellValue(0, 'origin', OriginType.manual);
+    gridInstance.repaint();
+  }
 }

@@ -27,7 +27,8 @@ EstimateItemParentFooter,
 } from '../../../data/EstimateItem';
 import { EstimateViewRecManager } from '../../../data/EstimateViewRecManager';
 import { TranslocoService } from '@jsverse/transloco';
-import { CostCategory, CostLibraryItemService, ItemsPatchChunk } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { CostLibraryItemService, ItemsPatchChunk } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { CostCategory } from "@hcworkspace/ecui/shared/cost-types/model";
 import {
 RepriceDetails,
 RepriceEstimateItem,
@@ -47,6 +48,10 @@ import { ChooseCrewResult } from '@hcworkspace/ecui/shared/labor-equip-databases
 import { UserAppSettingsReprice } from '@hcworkspace/ecui/ui-common-model';
 import { SpreadsheetRowCellCommandNames } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { WbsItem } from '../../../data/wbs-hierarchy-type-item';
+import { UpdateEstimateItemsFromLinkedMeasurementsCommand } from './update-from-linked-measurements/update-estimateitems-from-linked-measurements-command';
+import { EnvironmentInjector, inject } from '@angular/core';
+import { EstimateItemPassModifier } from '../estimate-item-pass-modifier';
+import { ModalAdapterIds } from '../modal-adapter-ids';
 
 interface ItemsBatchUpdateRequestCounts {
   costLibraryItemsTotalCount : number;
@@ -62,6 +67,7 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
     private _costTypeService: CosttypeService;
     private _costLibraryFacade: CostLibrariesFacade;
     private userAppData: UserAppDataViewModel = new UserAppDataViewModel();
+    private environmentInjector = inject(EnvironmentInjector); // Helps with the injection of services in commands.
 
     constructor(
       public commandRouter: CommandRouter,      
@@ -402,6 +408,40 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
         return true;
       }
       return false;
+    }
+
+    public queryUpdateEstimateItemsFromLinkedMeasurements(state: CommandState, arg?: any): boolean {
+      const confirmLongOperationModal = this._modalAdapters.find((ma) => ma.id === ModalAdapterIds.UpdateFromLinkedMeasurementsConfirmModal);
+      
+      const command = new UpdateEstimateItemsFromLinkedMeasurementsCommand(
+        this.viewState, 
+        this.undoRedoStack, 
+        this.translation,
+        this.snackbarService,
+        (this.viewState.viewRecManager as EstimateViewRecManager).estimateDataAccess,
+        null,
+        new EstimateItemPassModifier(),
+        confirmLongOperationModal,
+        this.environmentInjector);
+        
+      return command.queryCommand(state, arg);
+    }
+
+    public executeUpdateEstimateItemsFromLinkedMeasurements(arg?: any): boolean {
+      const confirmLongOperationModal = this._modalAdapters.find((ma) => ma.id === ModalAdapterIds.UpdateFromLinkedMeasurementsConfirmModal);
+
+      const command = new UpdateEstimateItemsFromLinkedMeasurementsCommand(
+        this.viewState, 
+        this.undoRedoStack, 
+        this.translation,
+        this.snackbarService,
+        (this.viewState.viewRecManager as EstimateViewRecManager).estimateDataAccess,
+        null,
+        new EstimateItemPassModifier(),
+        confirmLongOperationModal,
+        this.environmentInjector);
+
+      return command.executeCommand(arg);
     }
 
     public costLibraryItemsBatchUpdate(

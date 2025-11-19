@@ -84,7 +84,7 @@ export function estimatesTakeoffReducer(
     }
     case EstimateTakeoffActions.editAssemblySuccess.type: {
       const auditTrailExpandedDetails = [...state.auditTrailExpandedRowDetails];
-      const index = auditTrailExpandedDetails.findIndex((item) => item.lineItemId === action.assembly.id);
+      const index = auditTrailExpandedDetails.findIndex((item) => item.parentLineItemId === action.assembly.id);
       if (index > -1) {
         const updatedAssemblyDetails = { ...auditTrailExpandedDetails[index], rowUpdated: true };
         auditTrailExpandedDetails.splice(index, 1, updatedAssemblyDetails);
@@ -142,7 +142,7 @@ export function estimatesTakeoffReducer(
     }
     case EstimateTakeoffActions.auditTrailRowUpdated.type: {
       const auditTrailExpandedDetails = [...state.auditTrailExpandedRowDetails];
-      const index = auditTrailExpandedDetails.findIndex((item) => item.lineItemId === action.lineItemId);
+      const index = auditTrailExpandedDetails.findIndex((item) => item.parentLineItemId === action.lineItemId);
       if (index > -1) {
         const updatedAssemblyDetails = { ...auditTrailExpandedDetails[index], rowUpdated: true };
         auditTrailExpandedDetails.splice(index, 1, updatedAssemblyDetails);
@@ -163,16 +163,16 @@ export function estimatesTakeoffReducer(
     }
     case EstimateTakeoffActions.expandedRowItemDetailsLoaded.type: {
       const auditTrailExpandedDetails = [...state.auditTrailExpandedRowDetails];
-      const lineItemDetails = {} as AuditTrailExpandedRowDetails;
-      lineItemDetails.lineItemId = action.rowId;
-      lineItemDetails.lineItems = action.items;
-      lineItemDetails.rowUpdated = false;
-      lineItemDetails.selectedWbsCategoryName = action.selectedWbsCategoryName;
-      const index = auditTrailExpandedDetails.findIndex((item) => item.lineItemId === action.rowId);
+      const expandedRowDetails = {} as AuditTrailExpandedRowDetails;
+      expandedRowDetails.parentLineItemId = action.rowId;
+      expandedRowDetails.lineItems = action.items;
+      expandedRowDetails.rowUpdated = false;
+      expandedRowDetails.selectedWbsCategoryName = action.selectedWbsCategoryName;
+      const index = auditTrailExpandedDetails.findIndex((item) => item.parentLineItemId === action.rowId);
       if (index === -1) {
-        auditTrailExpandedDetails.push(lineItemDetails);
+        auditTrailExpandedDetails.push(expandedRowDetails);
       } else {
-        auditTrailExpandedDetails.splice(index, 1, lineItemDetails);
+        auditTrailExpandedDetails.splice(index, 1, expandedRowDetails);
       }
       state = {
         ...state,
@@ -237,7 +237,7 @@ export function estimatesTakeoffReducer(
       const auditTrailExpandedDetails = [...state.auditTrailExpandedRowDetails];
 
       action.lineItemId.forEach((lineItemId) => {
-        const index = auditTrailExpandedDetails.findIndex((item) => item.lineItemId === lineItemId);
+        const index = auditTrailExpandedDetails.findIndex((item) => item.parentLineItemId === lineItemId);
         if (index > -1) {
           const updatedAssemblyDetails = { ...auditTrailExpandedDetails[index], rowUpdated: true };
           auditTrailExpandedDetails.splice(index, 1, updatedAssemblyDetails);
@@ -254,6 +254,7 @@ export function estimatesTakeoffReducer(
 
       state = {
         ...state,
+        isAuditTrailLoaded: false,
         isLineItemsQuantitiesUpdated: true,
         auditTrailExpandedRowDetails: auditTrailExpandedDetails,
       };
@@ -285,12 +286,18 @@ export function estimatesTakeoffReducer(
       break;
     }
     case EstimateTakeoffActions.updateEstimateLineItemsWbsSuccess.type: {
+      // Create new state with updated flags
       state = {
         ...state,
         selectedEstimateLineItem: undefined,
         isUpdatedWbsSuccessfully: true,
         isEstimateItemError: false,
+        auditTrailExpandedRowDetails: updateExpandedAuditTrailDetailsForLineChange(
+          state.auditTrailExpandedRowDetails,
+          action.lineIds
+        ),
       };
+
       break;
     }
     case EstimateTakeoffActions.resetIsUpdatedWbsSuccessfully.type: {
@@ -302,4 +309,21 @@ export function estimatesTakeoffReducer(
     }
   }
   return state;
+}
+
+function updateExpandedAuditTrailDetailsForLineChange(
+  details: AuditTrailExpandedRowDetails[],
+  lineIds: string[]
+): AuditTrailExpandedRowDetails[] {
+  // Check if any entries would be affected
+  const hasMatchingEntries = details.some((entry) => entry.lineItems.some((lineItem) => lineIds.includes(lineItem.id)));
+
+  // Only create new array if there are actual updates needed
+  if (!hasMatchingEntries) {
+    return details;
+  }
+  // Map to new array with updated rowUpdated flags
+  return details.map((entry) =>
+    entry.lineItems.some((lineItem) => lineIds.includes(lineItem.id)) ? { ...entry, rowUpdated: true } : entry
+  );
 }

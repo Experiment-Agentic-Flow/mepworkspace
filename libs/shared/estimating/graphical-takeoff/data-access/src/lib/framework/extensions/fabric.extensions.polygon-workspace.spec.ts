@@ -22,7 +22,7 @@ describe('FabricExtensionsPolygonWorkspace', () => {
     it('should set defaults if not given options', () => {
       const obj = new fabric.PolygonWorkspace(points);
       expect(obj.label).toBe('');
-      expect(obj.fontSize).toBe(10);
+      expect(obj.fontSize).toBe(20);
       expect(obj.fontFamily).toBe('Helvetica');
       expect(obj.fontWeight).toBe('normal');
       expect(obj.type).toBe('polygonWorkspace');
@@ -33,12 +33,6 @@ describe('FabricExtensionsPolygonWorkspace', () => {
       const label = 'Workspace 33';
       const obj = new fabric.PolygonWorkspace(points, { label });
       expect(obj.label).toBe(label);
-    });
-
-    it('should set given fontSize', () => {
-      const fontSize = 13;
-      const obj = new fabric.PolygonWorkspace(points, { fontSize });
-      expect(obj.fontSize).toBe(fontSize);
     });
 
     it('should set given fontFamily', () => {
@@ -93,7 +87,6 @@ describe('FabricExtensionsPolygonWorkspace', () => {
     it('should render label text', () => {
       const obj = new fabric.PolygonWorkspace(points, {
         fontWeight: 'bold',
-        fontSize: 16,
         fontFamily: 'Arial',
         stroke: 'pink',
         label: 'My Workspace',
@@ -107,9 +100,9 @@ describe('FabricExtensionsPolygonWorkspace', () => {
 
       obj._render(ctx);
 
-      expect(ctx.font).toBe('bold 16px Arial');
+      expect(ctx.font).toBe('bold 20px Arial');
       expect(ctx.fillStyle).toBe('pink');
-      expect(ctx.fillText).toHaveBeenCalledWith('My Workspace', -45, -179);
+      expect(ctx.fillText).toHaveBeenCalledWith('My Workspace', -45, -175);
     });
 
     it('should call super _render() before rendering text', () => {

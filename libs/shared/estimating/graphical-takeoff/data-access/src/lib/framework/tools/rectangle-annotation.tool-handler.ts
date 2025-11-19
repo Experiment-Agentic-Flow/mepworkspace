@@ -1,10 +1,10 @@
 import { Injectable } from '@angular/core';
-import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { ActionType, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { CancelRunData } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { FabricRectangleAnnotation } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import ActiveCanvas from '../+state/active-canvas';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
-import Constants from '../config/constants';
+import AnnotationSaveProcessor from '../core/annotation-save-processor';
 import Calculate from '../core/calculate';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
@@ -26,6 +26,7 @@ export class RectangleAnnotationToolHandler extends CanvasToolHandler {
 
   constructor(
     private calculate: Calculate,
+    private annotationSaveProcessor: AnnotationSaveProcessor,
     private objectFactory: ObjectFactory,
     private utilities: Utilities,
     private workspaceUtil: WorkspaceUtil,
@@ -77,7 +78,13 @@ export class RectangleAnnotationToolHandler extends CanvasToolHandler {
       } else {
         this.rectangle.setCoords();
 
-        this.canvas.fire(Constants.EVENTS.newObjectAdded, this.rectangle);
+        this.utilities.moveToMainCanvas(this.rectangle);
+        this.annotationSaveProcessor.saveAnnotationObjects([this.rectangle], {
+          isNew: true,
+          notify: true,
+          context: null,
+          actionType: ActionType.createGroup,
+        });
 
         this.resetToolState();
       }

@@ -1,8 +1,9 @@
-import { Component, Input, Output, EventEmitter, OnInit, OnDestroy, OnChanges, AfterViewChecked, SimpleChanges } from "@angular/core";
-import { TranslocoService } from '@jsverse/transloco';
-import { FocusHelper, TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
+import { Component, Input, Output, EventEmitter, OnDestroy } from "@angular/core";
+import { TranslocoService, TranslocoDirective, TranslocoPipe } from '@jsverse/transloco';
+import { TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
 import { LabEqType } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
-import { KeyboardEventKey, TextInputLogic } from "@hcworkspace/ecui/ui-common";
+import { CustomCheckBoxComponent, EmptyStateComponent, KeyboardEventKey, TextInputComponent, TextInputLogic } from "@hcworkspace/ecui/ui-common";
+import { NgIf, NgFor } from "@angular/common";
 
 export class TradePieceListCheckBox {
   id: string;
@@ -34,7 +35,7 @@ export class TradePieceListCheckBoxChange {
     selector: "tradepiecelist-sidepanel",
     templateUrl: "./tradepiecelist-sidepanel.component.html",
     styleUrls: ["./tradepiecelist-sidepanel.component.css"],
-  standalone: false
+    imports: [TranslocoDirective, NgIf, TextInputComponent, CustomCheckBoxComponent, NgFor, EmptyStateComponent, TranslocoPipe]
 })
 export class TradePieceListSidePanelComponent implements /*OnInit,*/ OnDestroy /*, AfterViewChecked*/ {
     allCheckBoxId = TradePieceListCheckBoxChange.allCheckBoxId; // non-static property for access inside this component's HTML

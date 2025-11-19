@@ -1,0 +1,30 @@
+{
+  "columns": {
+    "catalogNumber": "Numéro de catalogue",
+    "description": "Description de l'article",
+    "installationType": "Type d'installation",
+    "material": "Matériel",
+    "color": "Couleur",
+    "finish": "Finition",
+    "size": "Taille",
+    "itemType": "Type d'élément",
+    "manufacturer": "Fabricant",
+    "itemSource": "Source de l'article"
+  },
+  "source": {
+    "ItemLibrary": "Bibliothèque d'articles",
+    "Assemblies": "Assemblages Trimble",
+    "BuildingData": "Trade Service",
+    "Custom": "Personnaliser",
+    "EstimateItems": "Articles d'estimation",
+    "Luckins": "Luckins",
+    "LuckinsIGH": "IGH",
+    "TopazComponent": "Trade Service",
+    "TopazNaElectrical": "Trade Service",
+    "CustomAssembly": "Assemblage personnalisé",
+    "AssemblyLibrary": "Bibliothèque des assemblages",
+    "UPCCODE": "Prix du fournisseur",
+    "EstimateAssembly": "Assemblage d'estimation"
+  },
+  "breadcrumbFavoritesLists": "Listes préférées"
+}

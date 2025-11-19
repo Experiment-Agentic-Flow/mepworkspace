@@ -1,0 +1,14 @@
+@if (visible()) {
+  <div class="ai-assistant-container">
+    <div class="ai-assistant-header">
+      <button #closePanelButton id="closePanel" type="button" class="btn close-icon-holder" (click)="closePopUp()">
+        <i class="ticons ticons-content_close"></i>
+      </button>
+    </div>
+
+    <div class="ai-assistant-content">
+      <h3>LiveCount Agent</h3>
+      <mep-chat-bot></mep-chat-bot>
+    </div>
+  </div>
+}

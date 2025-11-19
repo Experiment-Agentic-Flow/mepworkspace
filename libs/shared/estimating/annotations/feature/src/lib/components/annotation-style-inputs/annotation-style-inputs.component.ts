@@ -81,7 +81,7 @@ export class AnnotationStyleInputsComponent implements OnDestroy, AfterViewInit 
   defaultPointTextColor = DEFAULT_POINT_TEXT_COLOR;
   defaultPointTextBackground = DEFAULT_POINT_TEXT_BACKGROUND;
 
-  selectedAnnotations$ = combineLatest([
+  readonly selectedAnnotations$ = combineLatest([
     this.annotationsFacade.selectedAnnotationGroup$,
     this.annotationsFacade.selectedAnnotationIds$,
   ]).pipe(
@@ -168,6 +168,7 @@ export class AnnotationStyleInputsComponent implements OnDestroy, AfterViewInit 
         AnnotationGroupType.polygonWorkspace,
         AnnotationGroupType.areaTakeoff,
         AnnotationGroupType.polygon,
+        AnnotationGroupType.avoidanceArea,
         AnnotationGroupType.rectangle,
         AnnotationGroupType.lengthTakeoff,
         AnnotationGroupType.arrow,
@@ -206,6 +207,7 @@ export class AnnotationStyleInputsComponent implements OnDestroy, AfterViewInit 
           AnnotationGroupType.areaTakeoff,
           MiscFabricGroupType.polygonCircle,
           AnnotationGroupType.polygon,
+          AnnotationGroupType.avoidanceArea,
           AnnotationGroupType.rectangle,
           AnnotationGroupType.circle,
           AnnotationGroupType.manualCountTakeoff,
@@ -230,6 +232,7 @@ export class AnnotationStyleInputsComponent implements OnDestroy, AfterViewInit 
         AnnotationGroupType.areaTakeoff,
         MiscFabricGroupType.polygonCircle,
         AnnotationGroupType.polygon,
+        AnnotationGroupType.avoidanceArea,
         AnnotationGroupType.rectangle,
         AnnotationGroupType.circle,
         AnnotationGroupType.manualCountTakeoff,
@@ -333,9 +336,7 @@ export class AnnotationStyleInputsComponent implements OnDestroy, AfterViewInit 
 
         if (this.selectedAnnotation) {
           //reset the form to clear the previous values -- see the bug HON-21887
-          this.updateAnnotationStyleForm.reset({}, { emitEvent: false });
-
-          this.updateAnnotationStyleForm.setValue(
+          this.updateAnnotationStyleForm.reset(
             {
               radius:
                 'radius' in this.selectedAnnotation && !this.differentValues.areDifferentValuesForRadius
@@ -349,19 +350,19 @@ export class AnnotationStyleInputsComponent implements OnDestroy, AfterViewInit 
                 'pointText' in this.selectedAnnotation && !this.differentValues.areDifferentValuesForPointText
                   ? this.selectedAnnotation.pointText
                   : null,
-              linePattern:
-                'baseStrokeDashArray' in this.selectedAnnotation &&
-                !this.differentValues.areDifferentValuesForLinePattern
-                  ? LinePatternProvider.getLinePatternTypeFromStrokeDashArray(
-                      this.selectedAnnotation.baseStrokeDashArray
-                    )
-                  : null,
+              linePattern: !this.differentValues.areDifferentValuesForLinePattern
+                ? LinePatternProvider.getLinePatternTypeFromStrokeDashArray(
+                    'baseStrokeDashArray' in this.selectedAnnotation
+                      ? this.selectedAnnotation.baseStrokeDashArray
+                      : null
+                  )
+                : null,
               strokeWidth: !this.differentValues.areDifferentValuesForStrokeWidth
                 ? this.selectedAnnotation.strokeWidth
                 : null,
               transparency: this.opacityToTransparency(this.selectedAnnotation.opacity),
               fontFamily: 'fontFamily' in this.selectedAnnotation ? this.selectedAnnotation.fontFamily : null,
-              fontSize: 'fontSize' in this.selectedAnnotation ? this.selectedAnnotation.fontSize : null,
+              fontSize: 'fontSize' in this.selectedAnnotation ? String(this.selectedAnnotation.fontSize) : null,
               fontWeight: 'fontWeight' in this.selectedAnnotation ? this.selectedAnnotation.fontWeight : null,
             },
             { emitEvent: false }

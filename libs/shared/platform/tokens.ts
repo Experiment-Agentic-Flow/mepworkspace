@@ -124,6 +124,24 @@ export const TRIMBLE_CLOUD_API_URI_FACTORY = new InjectionToken<EnvironmentRegio
 });
 
 /**
+  URI factory for the Trimble Cloud Stage Default API
+**/
+export const TRIMBLE_CLOUD_API_URI_FACTORY_STAGE_DEFAULT = new InjectionToken<EnvironmentRegionUriFactory>('TRIMBLE_CLOUD_API_URI_FACTORY_STAGE_DEFAULT', {
+  providedIn: 'root',
+  factory: () => (env: string, region: 'EU' | 'NA' = 'NA') => {
+    switch (env) {
+      case 'dev':
+      case 'stg':
+        return 'https://cloud.stage.api.trimblecloud.com';
+      case 'prod':
+        return region === 'EU' ? 'https://eu1.api.trimble.com' : 'https://cloud.api.trimble.com';
+      default:
+        throw new Error(`Unsupported environment type: ${env}`);
+    }
+  },
+});
+
+/**
   URI factory for the Trimble Organizer API
 **/
 export const TRIMBLE_ORGANIZER_API_URI_FACTORY = new InjectionToken<EnvironmentRegionUriFactory>('TRIMBLE_ORGANIZER_API_URI_FACTORY', {

@@ -10,6 +10,7 @@ import {
   DrawingViewport,
   LeftCanvasPanelContext,
   RightCanvasPanelData,
+  SelectionRectangleStatus,
   SelectTakeoffsRequest,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { map } from 'rxjs';
@@ -45,7 +46,7 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
       return undefined;
     }
 
-    return this.annotationQuantityProcessor.getGroupQuantities(group, true);
+    return this.annotationQuantityProcessor.getGroupQuantities(group);
   });
 
   takeoffQtyOrLinkChanged$ = this.sharedGraphicalTakeoffFacade.takeoffQtyOrLinkChanged$;
@@ -67,7 +68,10 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
 
   splitMode = this.sharedGraphicalTakeoffFacade.splitMode;
 
-  selectionRectangle = this.sharedGraphicalTakeoffFacade.selectionRectangle;
+  selectionRectangles = this.sharedGraphicalTakeoffFacade.selectionRectangles;
+
+  selectionRectangleInProgress$ = this.sharedGraphicalTakeoffFacade.selectionRectangleInProgress$;
+  selectionRectangleInProgress = this.sharedGraphicalTakeoffFacade.selectionRectangleInProgress;
 
   isMigratingCompanyStylesInProgress$ = this.sharedGraphicalTakeoffFacade.isMigratingCompanyStylesInProgress$;
 
@@ -183,8 +187,16 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
     return this.exportService.exportDrawings(drawingIds, estimateName);
   }
 
-  cancelSelectionRectangle(): void {
-    this.selectionRectangleService.cancelSelectionRectangle();
+  cancelSelectionRectangle(rectangleId: string): void {
+    this.selectionRectangleService.cancelSelectionRectangle(rectangleId);
+  }
+
+  cancelAllSelectionRectangles(): void {
+    this.selectionRectangleService.cancelAllSelectionRectangles();
+  }
+
+  updateSelectionRectangleStatus(status: SelectionRectangleStatus, rectangleId: string, text?: string): void {
+    this.sharedGraphicalTakeoffFacade.updateSelectionRectangleStatus(status, rectangleId, text);
   }
 
   setShowAddEndpointPopup(show: boolean): void {

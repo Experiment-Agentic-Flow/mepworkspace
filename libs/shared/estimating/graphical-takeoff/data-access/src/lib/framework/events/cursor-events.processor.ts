@@ -9,7 +9,7 @@ import {
 import { fabric } from 'fabric';
 import ActiveCanvas from '../+state/active-canvas';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
-import DataSerializer from '../core/data-serializer';
+import AnnotationSaveProcessor from '../core/annotation-save-processor';
 import Utilities from '../core/utilities';
 import { UncountUtils } from '../core/utilities.uncount';
 
@@ -22,7 +22,7 @@ export class CursorEventsProcessor {
 
   constructor(
     private annotatonObjectInfo: AnnotationObjectInfo,
-    private dataSerializer: DataSerializer,
+    private annotationSaveProcessor: AnnotationSaveProcessor,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private utilities: Utilities
   ) {}
@@ -37,9 +37,8 @@ export class CursorEventsProcessor {
     if (UncountUtils.isUncountActive() && this.annotatonObjectInfo.isTakeoffType(target)) {
       target.counted = !target.counted;
       this.utilities.setObjectSpecialStyle(target);
-      this.dataSerializer.saveGroupByObject(target, {
+      this.annotationSaveProcessor.saveGroupByObject(target, {
         isNew: false,
-        unCount: false,
         notify: true,
         context: null,
         runEnded: false,

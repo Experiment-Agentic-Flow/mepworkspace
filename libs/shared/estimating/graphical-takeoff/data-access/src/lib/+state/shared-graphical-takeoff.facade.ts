@@ -37,6 +37,8 @@ import {
   PendingCalibrationScale,
   RightCanvasPanelData,
   SelectionInfo,
+  SelectionRectangle,
+  SelectionRectangleStatus,
   SelectTakeoffsRequest,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
@@ -89,6 +91,7 @@ export class SharedGraphicalTakeoffFacade {
   openLayerSelector$ = this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.openLayerSelector));
   openStyleSelector$ = this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.openStyleSelector));
   calculateCanvasViewPort$ = this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.calculateCanvasViewPort));
+  cancelAllSelectionRectangles$ = this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.cancelAllSelectionRectangles));
 
   getPendingCalibration$ = this.store.pipe(select(SharedGraphicalTakeoffSelectors.getPendingCalibration));
   pendingCalibration = toSignal(this.getPendingCalibration$);
@@ -106,8 +109,10 @@ export class SharedGraphicalTakeoffFacade {
   pointText$ = this.store.select(SharedGraphicalTakeoffSelectors.getPointText);
   pointText = toSignal(this.pointText$);
 
-  selectionRectangle$ = this.store.select(SharedGraphicalTakeoffSelectors.getSelectionRectangle);
-  selectionRectangle = this.store.selectSignal(SharedGraphicalTakeoffSelectors.getSelectionRectangle);
+  selectionRectangles$ = this.store.select(SharedGraphicalTakeoffSelectors.getSelectionRectangles);
+  selectionRectangles = this.store.selectSignal(SharedGraphicalTakeoffSelectors.getSelectionRectangles);
+  selectionRectangleInProgress$ = this.store.select(SharedGraphicalTakeoffSelectors.getSelectionRectangleInProgress);
+  selectionRectangleInProgress = this.store.selectSignal(SharedGraphicalTakeoffSelectors.getSelectionRectangleInProgress);
 
   loadedAnnotations = toSignal(this.store.select(SharedGraphicalTakeoffSelectors.getLoadedAnnotations));
 
@@ -116,7 +121,8 @@ export class SharedGraphicalTakeoffFacade {
       .map((annotation) =>
         'endPoint' in annotation && annotation.endPoint ? { annotationId: annotation.id, ...annotation.endPoint } : null
       )
-      .filter((ep) => ep !== null);
+      .filter((ep) => ep !== null)
+      .sort((a, b) => a.name.localeCompare(b.name));
   });
 
   areAnnotationsHidden$ = this.store.select(SharedGraphicalTakeoffSelectors.getAreAnnotationsHidden);
@@ -430,16 +436,24 @@ export class SharedGraphicalTakeoffFacade {
     }
   }
 
-  saveSelectionRectangle(rectCoords, patternCoords) {
+  saveSelectionRectangle(selectionRectangle: SelectionRectangle) {
     this.store.dispatch(
       SharedGraphicalTakeoffActions.saveSelectionRectangle({
-        rectangleToSave: { rectCoords: rectCoords, patternCoords: patternCoords },
+        rectangleToSave: selectionRectangle,
       })
     );
   }
 
-  cancelSelectionRectangle() {
-    this.store.dispatch(SharedGraphicalTakeoffActions.cancelSelectionRectangle());
+  cancelSelectionRectangle(rectangleId: string) {
+    this.store.dispatch(SharedGraphicalTakeoffActions.cancelSelectionRectangle({rectangleId}));
+  }
+
+  cancelAllSelectionRectangles() {
+    this.store.dispatch(SharedGraphicalTakeoffActions.cancelAllSelectionRectangles());
+  }
+
+  updateSelectionRectangleStatus(status: SelectionRectangleStatus, rectangleId: string, text?: string) {
+    this.store.dispatch(SharedGraphicalTakeoffActions.updateSelectionRectangleStatus({status, rectangleId, text}));
   }
 
   changeCanvasMode(mode: MODES) {
@@ -568,14 +582,14 @@ export class SharedGraphicalTakeoffFacade {
 
   private waitDrawingLoadedForAnnotationsRequested = new Subject<void>();
 
-  async waitDrawingLoadedForAnnotations(annotations: UngroupedAnnotation[]) {
+  async waitDrawingLoadedForAnnotations(annotationGroups: AnnotationGroup[]) {
     this.waitDrawingLoadedForAnnotationsRequested.next();
-    if (annotations.length < 1) {
+    if (annotationGroups.length < 1) {
       // no particular drawing needed, the loaded one is ok
       return true;
     }
 
-    const drawingId = annotations[0].drawingId;
+    const drawingId = annotationGroups[0].drawingId;
 
     const loadedDrawingId = await firstValueFrom(
       race(

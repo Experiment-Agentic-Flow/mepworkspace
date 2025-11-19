@@ -54,6 +54,12 @@ describe(CreateCostlibraryComponent.name, () => {
         RouterTestingModule,
         FormsModule,
         HttpClientModule,
+        ChipWbsBoxComponent,
+        MockComponent(ChipComponent),
+        TextInputComponent,
+        InputLabelComponent,
+        TextInputErrorComponent,
+        MockComponent(PrimaryButtonComponent),
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
@@ -69,12 +75,6 @@ describe(CreateCostlibraryComponent.name, () => {
       ],
       declarations: [
         CreateCostlibraryComponent,
-        ChipWbsBoxComponent,
-        MockComponent(ChipComponent),
-        TextInputComponent,
-        TextInputErrorComponent,
-        InputLabelComponent,
-        MockComponent(PrimaryButtonComponent),
       ],
       providers: [
         { provide: Store },
