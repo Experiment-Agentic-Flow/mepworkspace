@@ -5,7 +5,7 @@ import { StateService } from '@hcworkspace/shared/application/navigation/feature
 import { Menu, MenuOptions } from '@hcworkspace/shared/application/navigation/model';
 import { FeatureFlagsApiService } from '@hcworkspace/shared/feature-flags/data-access';
 import { combineLatest, Observable, of } from 'rxjs';
-import { filter, map, distinctUntilChanged } from 'rxjs/operators';
+import { distinctUntilChanged, filter, map } from 'rxjs/operators';
 
 @Injectable({ providedIn: 'root' })
 export class NavigationStateService implements StateService {
@@ -31,7 +31,9 @@ export class NavigationStateService implements StateService {
       distinctUntilChanged((prev, curr) => {
         return JSON.stringify(prev[1]) === JSON.stringify(curr[1]);
       }),
-      map(([menuType, featureFlags]) => this.defaultMenu())
+      map(([menuType, featureFlags]) => {
+        return this.defaultMenu();
+      })
     );
 
     navigationFacade.setMenuType('Home');
