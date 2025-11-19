@@ -38,12 +38,36 @@ describe('AdminAssistEffects', () => {
     });
   });
 
+  afterEach(() => {
+    jest.clearAllMocks(); 
+  });
+
   it('should be created', () => {
     const effects = TestBed.inject(AdminAssistEffects);
     expect(effects).toBeTruthy();
   });
 
   describe('loadDistributorsSummary$', () => {
+    it('should dispatch the ResetDistributorsSummaryCache action', () => {
+      actions$ = of(new AdminAssistActions.LoadDistributorsSummary());
+
+      const emits = [];
+      const adminAssistService = TestBed.inject(AdminAssistService);
+      const getDistributorsSummarySpy = jest
+        .spyOn(adminAssistService, 'getDistributorsSummary')
+        .mockReturnValue(of(mockDistributorsSummary));
+
+      const effect = TestBed.inject(AdminAssistEffects);
+      effect.loadDistributorsSummary$.subscribe((result) => {
+        emits.push(result);
+      });
+
+      const result = emits[0];
+      
+      expect(getDistributorsSummarySpy).toHaveBeenCalled();
+      expect(result).toBeInstanceOf(AdminAssistActions.ResetDistributorsSummaryCache);
+    });
+
     it('should dispatch the LoadDistributorsSummarySuccess action when loading succeeds', () => {
       actions$ = of(new AdminAssistActions.LoadDistributorsSummary());
 
@@ -58,8 +82,13 @@ describe('AdminAssistEffects', () => {
         emits.push(result);
       });
 
+      const result = emits[1];
+      const { lastCacheRefresh, ...rest } = result.distributorsSummary;
+
       expect(getDistributorsSummarySpy).toHaveBeenCalled();
-      expect(emits[0]).toStrictEqual(new AdminAssistActions.LoadDistributorsSummarySuccess(mockDistributorsSummary));
+      expect(result).toBeInstanceOf(AdminAssistActions.LoadDistributorsSummarySuccess);
+      expect(rest).toEqual(mockDistributorsSummary);
+      expect(lastCacheRefresh).toBeInstanceOf(Date);
     });
 
     it('should dispatch the LoadDistributorsSummaryFailure action when loading succeeds but the response is invalid', () => {
@@ -77,7 +106,7 @@ describe('AdminAssistEffects', () => {
       });
 
       expect(getDistributorsSummarySpy).toHaveBeenCalled();
-      expect(emits[0]).toStrictEqual(
+      expect(emits[1]).toStrictEqual(
         new AdminAssistActions.LoadDistributorsSummaryFailure('No distributor summaries found.')
       );
     });
@@ -97,14 +126,14 @@ describe('AdminAssistEffects', () => {
       });
 
       expect(getDistributorsSummarySpy).toHaveBeenCalled();
-      expect(emits[0]).toStrictEqual(new AdminAssistActions.LoadDistributorsSummaryFailure('Error'));
+      expect(emits[1]).toStrictEqual(new AdminAssistActions.LoadDistributorsSummaryFailure('Error'));
     });
 
     it('should return cached data if it is still valid', () => {
       const adminAssistFacade = TestBed.inject(AdminAssistFacade);
       const cachedSummary = {
         ...mockDistributorsSummary,
-        cacheExpires: new Date(Date.now() + 10 * 60 * 1000),
+        lastCacheRefresh: new Date(Date.now() + 10 * 60 * 1000),
       } as DistributorsSummary;
       adminAssistFacade.distributorsSummary$ = of(cachedSummary);
 

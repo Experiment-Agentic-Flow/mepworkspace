@@ -1,11 +1,10 @@
 import { DistributorsSummary } from "../../models/distributors-summary.model";
 import { SummaryCounters } from "../../models/summary-counters.model";
-import { LoadDistributorsSummary, LoadDistributorsSummaryFailure, LoadDistributorsSummarySuccess } from "./admin-assist.actions";
+import { LoadDistributorsSummaryFailure, LoadDistributorsSummarySuccess, ResetDistributorsSummaryCache } from "./admin-assist.actions";
 import { adminAssistInitialState, adminAssistReducer, AdminAssistState } from "./admin-assist.reducer";
 
 describe('AdminAssistReducer', () => {
   let mockDistributorsSummary = {
-    cacheExpires: new Date(),
     lastRefreshedDateTimeUtc: new Date().toString(),
     summaryCounters: [
       { counterType: 'TotalDistributors', counterValue: 150 },
@@ -32,13 +31,7 @@ describe('AdminAssistReducer', () => {
     const action = new LoadDistributorsSummarySuccess(mockDistributorsSummary);
     const newState = adminAssistReducer(initial, action);
 
-    const { cacheExpires, ...rest } = newState.distributorsSummary;
-
-    expect(cacheExpires).toBeInstanceOf(Date);
-    expect(rest).toEqual({
-      lastRefreshedDateTimeUtc: mockDistributorsSummary.lastRefreshedDateTimeUtc,
-      summaryCounters: mockDistributorsSummary.summaryCounters
-    });
+    expect(newState.distributorsSummary).toEqual(mockDistributorsSummary);
   });
 
   it('should clear the distributorsSummary object in state if the LoadDistributorsSummaryFailure action is dispatched', () => {
@@ -46,6 +39,16 @@ describe('AdminAssistReducer', () => {
     fake.distributorsSummary = mockDistributorsSummary;
 
     const action = new LoadDistributorsSummaryFailure(null);
+    const newState = adminAssistReducer(fake, action);
+    
+    expect(newState.distributorsSummary).toEqual(null);
+  });
+
+  it('should clear the distributorsSummary object in state if the ResetDistributorsSummaryCache action is dispatched', () => {
+    const fake = new FakeState();
+    fake.distributorsSummary = mockDistributorsSummary;
+
+    const action = new ResetDistributorsSummaryCache();
     const newState = adminAssistReducer(fake, action);
     
     expect(newState.distributorsSummary).toEqual(null);

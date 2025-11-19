@@ -16,10 +16,16 @@ export function adminAssistReducer(
   action: AdminAssistActions.AdminAssistActionsUnion
 ): AdminAssistState {
   switch (action.type) {
+    case AdminAssistActions.AdminAssistActionTypes.ResetDistributorsSummaryCache:
+      return {
+        ...state,
+        distributorsSummary: null
+      };
+
     case AdminAssistActions.AdminAssistActionTypes.LoadDistributorsSummarySuccess:
       return {
         ...state,
-        distributorsSummary: { ...action.distributorsSummary, cacheExpires: new Date() }
+        distributorsSummary: action.distributorsSummary
       };
 
     case AdminAssistActions.AdminAssistActionTypes.LoadDistributorsSummaryFailure:

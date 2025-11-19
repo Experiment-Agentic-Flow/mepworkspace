@@ -1,11 +1,12 @@
 import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { catchError, map, of, switchMap, withLatestFrom } from 'rxjs';
+import { catchError, concat, map, of, switchMap, withLatestFrom } from 'rxjs';
 import { AdminAssistService } from '../../services/admin-assist.service';
 import {
   AdminAssistActionTypes,
   LoadDistributorsSummaryFailure,
   LoadDistributorsSummarySuccess,
+  ResetDistributorsSummaryCache,
 } from './admin-assist.actions';
 import { AdminAssistFacade } from './admin-assist.facade';
 
@@ -25,24 +26,28 @@ export class AdminAssistEffects {
         const FIFTEEN_MIN = 15 * 60 * 1000;
 
         if (
-          distributorsSummaryCached?.cacheExpires &&
-          Date.now() - new Date(distributorsSummaryCached.cacheExpires).getTime() < FIFTEEN_MIN
+          distributorsSummaryCached?.lastCacheRefresh &&
+          Date.now() - new Date(distributorsSummaryCached.lastCacheRefresh).getTime() < FIFTEEN_MIN
         ) {
           return of(new LoadDistributorsSummarySuccess(distributorsSummaryCached));
         }
 
-        return this.adminAssistService.getDistributorsSummary().pipe(
-          map((distributorsSummary) => {
-            if (distributorsSummary) {
-              return new LoadDistributorsSummarySuccess(distributorsSummary);
-            } else {
-              return new LoadDistributorsSummaryFailure('No distributor summaries found.');
-            }
-          }),
-          catchError((error) => {
-            console.error('Distributors Summary Load Error', error);
-            return of(new LoadDistributorsSummaryFailure(error));
-          })
+        return concat(
+          of(new ResetDistributorsSummaryCache()), //clear existing data from state to display skeleton loader
+          this.adminAssistService.getDistributorsSummary().pipe(
+            map((distributorsSummary) => {
+              if (distributorsSummary) {
+                let response = { ...distributorsSummary, lastCacheRefresh: new Date() };
+                return new LoadDistributorsSummarySuccess(response);
+              } else {
+                return new LoadDistributorsSummaryFailure('No distributor summaries found.');
+              }
+            }),
+            catchError((error) => {
+              console.error('Distributors Summary Load Error', error);
+              return of(new LoadDistributorsSummaryFailure(error));
+            })
+          )
         );
       })
     )
