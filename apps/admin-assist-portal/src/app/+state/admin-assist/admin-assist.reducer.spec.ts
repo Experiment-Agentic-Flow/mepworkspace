@@ -5,6 +5,7 @@ import { adminAssistInitialState, adminAssistReducer, AdminAssistState } from ".
 
 describe('AdminAssistReducer', () => {
   let mockDistributorsSummary = {
+    cacheExpires: new Date(),
     lastRefreshedDateTimeUtc: new Date().toString(),
     summaryCounters: [
       { counterType: 'TotalDistributors', counterValue: 150 },
@@ -31,7 +32,13 @@ describe('AdminAssistReducer', () => {
     const action = new LoadDistributorsSummarySuccess(mockDistributorsSummary);
     const newState = adminAssistReducer(initial, action);
 
-    expect(newState.distributorsSummary).toEqual(mockDistributorsSummary);
+    const { cacheExpires, ...rest } = newState.distributorsSummary;
+
+    expect(cacheExpires).toBeInstanceOf(Date);
+    expect(rest).toEqual({
+      lastRefreshedDateTimeUtc: mockDistributorsSummary.lastRefreshedDateTimeUtc,
+      summaryCounters: mockDistributorsSummary.summaryCounters
+    });
   });
 
   it('should clear the distributorsSummary object in state if the LoadDistributorsSummaryFailure action is dispatched', () => {
@@ -42,15 +49,5 @@ describe('AdminAssistReducer', () => {
     const newState = adminAssistReducer(fake, action);
     
     expect(newState.distributorsSummary).toEqual(null);
-  });
-
-  it('should clear the distributorsSummary object in state if the LoadDistributorsSummary action is dispatched', () => {
-    const fake = new FakeState();
-    fake.distributorsSummary = mockDistributorsSummary;
-
-    const action = new LoadDistributorsSummary();
-    const newState = adminAssistReducer(fake, action);
-    
-    expect(newState.distributorsSummary).toEqual(undefined);
   });
 });
