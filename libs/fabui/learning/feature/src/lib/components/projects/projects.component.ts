@@ -223,6 +223,12 @@ export class ProjectsComponent implements OnInit {
     private router: Router,
     featureFlagsApi: FeatureFlagsApi
   ) {
+    this.showStatsCards = featureFlagsApi.getFlagStatus('Corsa_Projects_StatsCards');
+    this.showFiltersToolbar = featureFlagsApi.getFlagStatus('Corsa_Projects_FiltersToolbar');
+    this.showViewToggle = featureFlagsApi.getFlagStatus('Corsa_Projects_ViewToggle');
+    this.showAdvancedModal = featureFlagsApi.getFlagStatus('Corsa_Projects_AdvancedModal');
+    this.showEnhancedCards = featureFlagsApi.getFlagStatus('Corsa_Projects_EnhancedCards');
+
     // Subscribe to projects from the store
     this.dataAccessFacade.projects$.pipe(takeUntilDestroyed()).subscribe((projects: Project[]) => {
       this.projects.set(projects);
