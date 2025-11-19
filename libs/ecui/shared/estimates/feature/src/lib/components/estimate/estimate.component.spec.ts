@@ -319,9 +319,9 @@ export async function estCompBeforeEachAsync() {
       SharedLabEqDbDataAccessModule.forRoot(new LaborEquipDatabasesConfig()),
       SharedLabEqDbFeatureModule,
       EffectsModule.forRoot([]),
-      ],
-    declarations: [
       FormatDatePipe,
+    ],
+    declarations: [      
       EstimateComponent,
       WjMenu,
       WjContextMenu,

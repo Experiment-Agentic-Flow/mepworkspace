@@ -1,4 +1,4 @@
-import { NonDeletedPipe } from './pipe';
+import { NonDeletedPipe } from './non-deleted-pipe';
 
 describe('Pipe', () => {
   it('pipe transform', () => {

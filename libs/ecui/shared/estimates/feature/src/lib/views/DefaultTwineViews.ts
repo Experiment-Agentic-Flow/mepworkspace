@@ -30,11 +30,11 @@ export class DefaultTwineViews {
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());  
 
     // we already have removed unused deleted cost types fro estimate.costTypes
-    this.laborCostType = costTypes.firstOrDefault(ct => ct.isLaborCostType);
-    this.matCostType = costTypes.firstOrDefault(ct => ct.isMaterialCostType);
-    this.equipCostType = costTypes.firstOrDefault(ct => ct.isEquipmentCostType);
-    this.subsCostType = costTypes.firstOrDefault(ct => ct.isSubcontractorCostType);
-    this.otherCostType = costTypes.firstOrDefault(ct => ct.isOtherCostType);
+    this.laborCostType = costTypes.find(ct => ct.isLaborCostType);
+    this.matCostType = costTypes.find(ct => ct.isMaterialCostType);
+    this.equipCostType = costTypes.find(ct => ct.isEquipmentCostType);
+    this.subsCostType = costTypes.find(ct => ct.isSubcontractorCostType);
+    this.otherCostType = costTypes.find(ct => ct.isOtherCostType);
   }
 
   dispose() {
@@ -55,11 +55,11 @@ export class DefaultTwineViews {
   private findField(fieldName: string, viewRecTypeId = TypeId.EstimateItem): FieldInfo {
     let fieldInfo:FieldInfo;
     if (viewRecTypeId === TypeId.EstimateItem)
-      fieldInfo = this.masterEstimateItemFieldList.firstOrDefault(f => f.fieldName === fieldName);
+      fieldInfo = this.masterEstimateItemFieldList.find(f => f.fieldName === fieldName);
     else if (viewRecTypeId === TypeId.TotalsPageRowItem)
-      fieldInfo = this.masterTotalsPageItemFieldList.firstOrDefault(f => f.fieldName === fieldName);
+      fieldInfo = this.masterTotalsPageItemFieldList.find(f => f.fieldName === fieldName);
     else if (viewRecTypeId === TypeId.WbsItem)
-      fieldInfo = this.masterWbsItemFieldList.firstOrDefault(f => f.fieldName === fieldName);
+      fieldInfo = this.masterWbsItemFieldList.find(f => f.fieldName === fieldName);
 
     if (!fieldInfo) {
     }
@@ -869,7 +869,7 @@ export class DefaultTwineViews {
 
     const columns = this.createColumns(columnFieldNames, viewName, WbsItem.typeId);
 
-    const column  = columns.firstOrDefault(c => c.fieldName == FieldPath.nameof<WbsItem>("keyQuantityType"));
+    const column  = columns.find(c => c.fieldName == FieldPath.nameof<WbsItem>("keyQuantityType"));
     if (column)
         column.hidden = true; // unhide later if needed
 
@@ -957,7 +957,7 @@ export class DefaultTwineViews {
   // temp hack;
   getViewByName(name: string): ViewInfo {
 
-    const entry = this.namedViews.firstOrDefault(e => e.name === name);
+    const entry = this.namedViews.find(e => e.name === name);
     if (entry && entry.creator)
       return entry.creator();
 

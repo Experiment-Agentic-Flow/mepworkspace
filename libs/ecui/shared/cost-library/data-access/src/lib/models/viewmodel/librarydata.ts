@@ -219,8 +219,8 @@ export class LibraryData {
         for (const key in item.costItemsByCode) {
           if (key) {
             const ctCode = CostCenterVM.removeCostCenterFromCostKey(key);
-            if (!this.itemCostTypes.any(ict => ict.code === ctCode)) {
-              const ct = this.systemCostTypes.firstOrDefault(sct => sct.code === ctCode);
+            if (!this.itemCostTypes.some(ict => ict.code === ctCode)) {
+              const ct = this.systemCostTypes.find(sct => sct.code === ctCode);
               if (ct) {
                 this.itemCostTypes.push(ct);
               }
@@ -232,10 +232,10 @@ export class LibraryData {
   }
 
   itemUsesCostTypeById(id: string): boolean {
-    return this.itemCostTypes.any(ict => ict.id === id);
+    return this.itemCostTypes.some(ict => ict.id === id);
   }
 
   itemUsesCostTypeByCode(code: string): boolean {
-    return this.itemCostTypes.any(ict => ict.code === code);
+    return this.itemCostTypes.some(ict => ict.code === code);
   }
 }

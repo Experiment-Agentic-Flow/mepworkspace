@@ -194,7 +194,7 @@ export class CreateProjectComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.projectsFacade.allProjectTypes$.pipe(takeUntil(this.ngUnSubscribe)).subscribe((projectTypes) => {
-      if (!projectTypes.firstOrDefault((pt) => pt.name === '')) {
+      if (!projectTypes.find((pt) => pt.name === '')) {
         const type: ProjectTypeDto = { name: '', id: '-1', isDeleted: false };
         projectTypes.splice(0, 0, type);
       }

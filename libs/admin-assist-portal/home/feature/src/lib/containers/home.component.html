@@ -77,16 +77,16 @@
     <div class="explore-services-container">
       <modus-wc-card layout="vertical" custom-class="custom-card-padding">
         <ng-container *ngIf="!showSkeleton; else skeletonTemplate3">
-          <span slot="title" class="w-100">
+          <span class="w-100">
             <div class="flex-row flex-space-between">
               <span class="bold-text">{{ t('viewAndEdit') }}</span>
               
               <modus-wc-icon name="pencil" size="md" custom-class="outlined-icon"></modus-wc-icon>
             </div>
           </span>
-          <span slot="subtitle">{{ t('searchFor') }}</span>
+          <span>{{ t('searchFor') }}</span>
 
-          <div slot="actions" class="modus-wc-justify-end margin-top-10">
+          <div class="modus-wc-justify-end margin-top-10">
             <modus-wc-button aria-label="Search" (click)="onSearchClick()" size="sm">{{ t('searchBtn') }}</modus-wc-button>
           </div>
         </ng-container>
@@ -94,16 +94,16 @@
 
       <modus-wc-card layout="vertical" custom-class="custom-card-padding">
         <ng-container *ngIf="!showSkeleton; else skeletonTemplate3">
-          <span slot="title" class="w-100">
+          <span class="w-100">
             <div class="flex-row flex-space-between">
               <span class="bold-text">{{ t('trackDistributor') }}</span>
 
               <modus-wc-icon name="between" size="md" custom-class="outlined-icon"></modus-wc-icon>
             </div>
           </span>
-          <span slot="subtitle">{{ t('monitorStatus') }}</span>
+          <span>{{ t('monitorStatus') }}</span>
 
-          <div slot="actions" class="modus-wc-justify-end margin-top-10">
+          <div class="modus-wc-justify-end margin-top-10">
             <modus-wc-badge color="secondary" size="md" variant="counter">{{ t('comingSoon') }}</modus-wc-badge>
           </div>
         </ng-container>
@@ -111,16 +111,16 @@
 
       <modus-wc-card layout="vertical" custom-class="custom-card-padding">
         <ng-container *ngIf="!showSkeleton; else skeletonTemplate3">
-          <span slot="title" class="w-100">
+          <span class="w-100">
             <div class="flex-row flex-space-between">
               <span class="bold-text">{{ t('viewIntegrated') }}</span>
 
               <modus-wc-icon name="check_circle" size="md" custom-class="outlined-icon"></modus-wc-icon>
             </div>
           </span>
-          <span slot="subtitle">{{ t('seeAllDistributors') }}</span>
+          <span>{{ t('seeAllDistributors') }}</span>
 
-          <div slot="actions" class="modus-wc-justify-end margin-top-10">
+          <div class="modus-wc-justify-end margin-top-10">
             <modus-wc-badge color="secondary" size="md" variant="counter">{{ t('comingSoon') }}</modus-wc-badge>
           </div>
         </ng-container>
