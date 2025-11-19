@@ -63,8 +63,14 @@ describe('CostTypeRowComponent', () => {
     };
 
     await TestBed.configureTestingModule({
-      declarations: [CostTypeRowComponent, CostTypeTableComponent, MockComponent(MoreMenuComponent), BsSimpleModalComponent, BsComboBoxComponent, TextInputComponent, TextInputErrorComponent],
       imports: [
+        CostTypeRowComponent,
+        CostTypeTableComponent,
+        MockComponent(MoreMenuComponent),
+        BsSimpleModalComponent,
+        BsComboBoxComponent,
+        TextInputComponent,
+        TextInputErrorComponent,
         PrimaryButtonComponent,
         FormatDatePipe,
         RouterTestingModule,
@@ -78,8 +84,7 @@ describe('CostTypeRowComponent', () => {
           }
         }),
         TranslocoLocaleModule,
-        StoreModule.forRoot({}),
-        CostTypeRowComponent, CostTypeTableComponent, MockComponent(MoreMenuComponent), BsSimpleModalComponent, BsComboBoxComponent, TextInputComponent, TextInputErrorComponent
+        StoreModule.forRoot({})
       ],
       providers: [
         { provide: Store },

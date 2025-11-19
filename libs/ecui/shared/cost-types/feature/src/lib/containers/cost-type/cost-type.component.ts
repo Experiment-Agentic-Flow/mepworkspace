@@ -25,7 +25,8 @@ import {
 import { FieldUtils, JsonPatch, NonDeletedPipe } from '@hcworkspace/ecui/utils-common';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { CostTypeTemplates } from '@hcworkspace/ecui/shared/cost-types/model';
-import { CostTypeRowComponent, EditingCostTypeRow } from '@hcworkspace/ecui/shared/cost-types/feature';
+import { CostTypeRowComponent } from '../../components/cost-type-row/cost-type-row.component';
+import { EditingCostTypeRow } from '../../components/cost-type-row/editing-cost-type-row';
 import { CostCategory } from '@hcworkspace/ecui/shared/cost-types/model';
 import { TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
 import { cloneDeep } from 'lodash';
