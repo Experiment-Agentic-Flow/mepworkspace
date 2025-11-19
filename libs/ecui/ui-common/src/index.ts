@@ -29,7 +29,7 @@ export * from './lib/components/chip-wbsbox/chip-wbsbox.component';
 export * from './lib/components/chips/chip-lite-delete.component/chip-lite-delete.component';
 export * from './lib/components/chips/chip-lite-select.component/chip-lite-select.component';
 export * from './lib/components/chips/chip-lite.component/chip-lite.component';
-export * from './lib/components/chips/chip-lite.module';
+
 export * from './lib/components/combobox/checkbox-combobox/checkbox-combobox.component';
 export * from './lib/components/combobox/combobox.component';
 export * from './lib/components/combotitle/combo-title.component';
@@ -74,7 +74,7 @@ export * from './lib/components/side-panel/side-panel.component';
 export * from './lib/components/simple-controls/simple-combo-box/simple-combo-box.component';
 export * from './lib/components/simple-controls/simple-text-input/simple-text-input.component';
 export * from './lib/components/simple-controls/simple-text-input-with-auto-suggest-options/simple-text-input-with-auto-suggest-options.component';
-export * from './lib/components/simple-controls/twine-common-simple-controls.module';
+
 export * from './lib/components/snackbar/snackbar-entry';
 export * from './lib/components/snackbar/snackbar.component';
 export * from './lib/components/snackbar/snackbar.service';

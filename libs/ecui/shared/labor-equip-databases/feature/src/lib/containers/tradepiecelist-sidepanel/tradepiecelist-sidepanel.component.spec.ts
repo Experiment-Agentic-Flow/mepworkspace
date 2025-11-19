@@ -30,11 +30,9 @@ describe(TradePieceListSidePanelComponent.name, () => {
              defaultLang: 'en',
           }
         }),
-        CustomCheckBoxComponent, TextInputComponent
+        CustomCheckBoxComponent, TextInputComponent,
+        TradePieceListSidePanelComponent
       ],
-      declarations: [TradePieceListSidePanelComponent],
-      providers: [
-      ]
     }).compileComponents();
   });
 
