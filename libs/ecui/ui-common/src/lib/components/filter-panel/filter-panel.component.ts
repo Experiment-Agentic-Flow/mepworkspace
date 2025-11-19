@@ -88,7 +88,7 @@ export class FilterPanelComponent implements AfterViewChecked, OnDestroy {
   get visibleFilters() { return this.filters.filter(fm => !fm.isHidden); }
 
   get hasNewRow(): boolean {
-    return this.filters.any(
+    return this.filters.some(
       sortItem => sortItem.isNewRow
     );
   }
@@ -214,7 +214,7 @@ export class FilterPanelComponent implements AfterViewChecked, OnDestroy {
         values.forEach(value => {
           let checked = false;
           if ((add || changeType === ChangeType.Delete) && vci.setOfValues.length) {
-            checked = vci.setOfValues.any(v => value.key === v.toString());
+            checked = vci.setOfValues.some(v => value.key === v.toString());
           }
           filter.filterSource.filterByValueChecked[value.key] = { checked: checked, filterValue: value };
         });

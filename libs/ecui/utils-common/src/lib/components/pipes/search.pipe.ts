@@ -16,6 +16,6 @@ export class SearchPipe implements PipeTransform {
   private searchTextByFields(item: any, searchText: string, ...fields: string[]): boolean {
     if (!item) return false;
 
-    return fields.any(field => item[field] && FieldUtils.toLocaleLowerCase(item[field].toString().trim()).includes(searchText));
+    return fields.some(field => item[field] && FieldUtils.toLocaleLowerCase(item[field].toString().trim()).includes(searchText));
   }
 }

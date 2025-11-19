@@ -116,7 +116,7 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
       });
 
       if (this.tableType === TableType.databases) {
-        let labEqDbDto = items.firstOrDefault(dto => dto.id == this.tableType);
+        let labEqDbDto = items.find(dto => dto.id == this.tableType);
         if (labEqDbDto) {
           this.labEqDbDto = labEqDbDto as LabEqDbDto;
         } else {
@@ -148,7 +148,7 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
           error.errorCode = "fieldIsRequired";
         this.disableCreateButton = true;
       } else {
-        const dupValue = table.items.firstOrDefault(item => item != row && FieldUtils.sameLocaleLowerCase(item[fieldName], value));
+        const dupValue = table.items.find(item => item != row && FieldUtils.sameLocaleLowerCase(item[fieldName], value));
 
         if (dupValue) {
           error.errorCode = isCodeField ? "codeAlreadyExists2" : "nameAlreadyExists2";
@@ -528,11 +528,11 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
     for (let i = 1; ; i++) {
       temp = `${deafultValue} ${i}`;
       if (fieldName === 'code') {
-        if (!this.table.items.any((item) => item.code === temp)) {
+        if (!this.table.items.some((item) => item.code === temp)) {
           break;
         }
       } else if (fieldName === 'name') {
-        if (!this.table.items.any((item) => item.name === temp)) {
+        if (!this.table.items.some((item) => item.name === temp)) {
           break;
         }
       }

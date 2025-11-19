@@ -437,7 +437,7 @@ export class ViewConditionInfo implements ConditionInfo {
     addValue(viewRec: ViewRec, checks: Array<[string, boolean]>) {
         if (this.setOfValuesSourceType !== SetOfValuesSourceTypes.Estimate) return;
 
-        let value = this.setOfValues.firstOrDefault(sv => sv.id === viewRec.id);
+        let value = this.setOfValues.find(sv => sv.id === viewRec.id);
         if (value) return;
 
         // Use spread operator to "extend" ViewRec w/ new prop
@@ -446,7 +446,7 @@ export class ViewConditionInfo implements ConditionInfo {
 
         // Restore checked from backup if found
         if (checks) {
-            const check = checks.firstOrDefault(ch => ch[0] === value.id);
+            const check = checks.find(ch => ch[0] === value.id);
             if (check) value.checked = check[1];
         }
     }
@@ -462,7 +462,7 @@ export class ViewConditionInfo implements ConditionInfo {
     removeValues(ids: string[]) {
         if (this.setOfValuesSourceType === SetOfValuesSourceTypes.Estimate) {
             ids.forEach(id => {
-                const val = this.setOfValues.firstOrDefault(sv => sv.id === id);
+                const val = this.setOfValues.find(sv => sv.id === id);
                 if (val) this.setOfValues.remove(val);
             });
         }
@@ -472,17 +472,17 @@ export class ViewConditionInfo implements ConditionInfo {
         switch (this.setOfValuesSourceType)
         {
             case SetOfValuesSourceTypes.Estimate:
-                const vr = this.setOfValues.firstOrDefault(sv => sv.id === value.id);
+                const vr = this.setOfValues.find(sv => sv.id === value.id);
                 return vr? vr.checked : false;
             case SetOfValuesSourceTypes.Unit:
                 const uvalue = FieldPath.getValueFromPropertyPath(value, this.fieldName);
-                const uv = this.setOfValues.firstOrDefault(sv => sv.unit === uvalue);
+                const uv = this.setOfValues.find(sv => sv.unit === uvalue);
                 return uv? uv.checked : false;
             default:
                 if (this.setOfValues) {
                     const wbses = value.wbsItems.getAll();
                     for (let sv of this.setOfValues) {
-                        const wbs = wbses.firstOrDefault((wi: any) => wi.id === sv.id);
+                        const wbs = wbses.find((wi: any) => wi.id === sv.id);
                         if (wbs && !sv.checked) return false;
                     }
                 }

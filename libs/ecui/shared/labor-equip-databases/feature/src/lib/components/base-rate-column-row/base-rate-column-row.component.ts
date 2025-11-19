@@ -58,7 +58,7 @@ export class LabEqBaseRateColumnRowComponent {
   changedName() {
     const newName = this.baseRateColumnRow.nameLogic.value.trim();
     const oldValue = this.baseRateColumnRow.name;
-    const dupName = this.allBaseRateColumnRows.firstOrDefault((bcr) => bcr != this.baseRateColumnRow && bcr.name.toLowerCase() == newName.toLowerCase());
+    const dupName = this.allBaseRateColumnRows.find((bcr) => bcr != this.baseRateColumnRow && bcr.name.toLowerCase() == newName.toLowerCase());
     if (oldValue !== newName) {
     if (this.rowUpdated)
       this.rowUpdated.emit({ row: this.baseRateColumnRow, fieldName: FieldPath.nameof<BaseRateColumnRow>("name"), oldValue: oldValue });
