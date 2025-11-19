@@ -7,13 +7,13 @@ import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
 import { Origin } from '@hcworkspace/takeoff/estimate/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { DiscountMultiplierCellTemplateComponent } from '@hcworkspace/takeoff/estimate/ui';
 import { Column } from 'devextreme/ui/data_grid';
 import { CountLengthCellTemplateComponent } from '@hcworkspace/hcui/takeoff/shared/ui';
-import { SourceCellTemplateComponent } from '@hcworkspace/takeoff/estimate/feature';
+import { QuantityColumnFactory, SourceCellTemplateComponent } from '@hcworkspace/takeoff/estimate/feature';
 import { MockService } from 'ng-mocks';
 import { WbsColumnFactory } from '@hcworkspace/hcui/wbs/feature';
+import { MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 
 describe('TypicalItemsGridColumnDefinition', () => {
   beforeEach(() => {
@@ -31,7 +31,33 @@ describe('TypicalItemsGridColumnDefinition', () => {
     const drawingsApiStub = {
       allActiveDrawings$: EMPTY,
     };
-    const wbsColumnFactory =  MockService(WbsColumnFactory)
+    const wbsColumnFactory = MockService(WbsColumnFactory);
+    const quantityColumnFactory = {
+      createQuantityColumn: jest.fn((columnName: string) => {
+        return {
+          dataField: columnName,
+          alignment: 'right',
+          width: 95,
+          customCellTemplate: {
+            templateName: 'countLengthTemplate',
+            component: CountLengthCellTemplateComponent,
+          },
+          allowSorting: false,
+          allowEditing: false,
+        };
+      }),
+      createQuantityColumnGroup: jest.fn((lengthColumn: MEPColumnOptions, countColumn: MEPColumnOptions) => {
+        return {
+          alignment: 'center',
+          dataField: undefined,
+          name: 'countlength',
+          columns: [lengthColumn, countColumn],
+          isBand: true,
+          allowEditing: true,
+          allowSorting: false,
+        };
+      }),
+    };
 
     TestBed.configureTestingModule({
       imports: [
@@ -49,6 +75,7 @@ describe('TypicalItemsGridColumnDefinition', () => {
         { provide: HcuiEstimatesApi, useFactory: () => hcuiEstimatesApiStub },
         { provide: DrawingsApi, useFactory: () => drawingsApiStub },
         { provide: WbsColumnFactory, useFactory: () => wbsColumnFactory },
+        { provide: QuantityColumnFactory, useFactory: () => quantityColumnFactory },
       ],
     });
   });
@@ -116,12 +143,28 @@ describe('TypicalItemsGridColumnDefinition', () => {
         propertyName: 'count',
         expected: {
           dataField: 'count',
+          alignment: 'right',
+          width: 95,
+          customCellTemplate: {
+            templateName: 'countLengthTemplate',
+            component: CountLengthCellTemplateComponent,
+          },
+          allowSorting: false,
+          allowEditing: false,
         },
       },
       {
         propertyName: 'length',
         expected: {
           dataField: 'length',
+          alignment: 'right',
+          width: 95,
+          customCellTemplate: {
+            templateName: 'countLengthTemplate',
+            component: CountLengthCellTemplateComponent,
+          },
+          allowSorting: false,
+          allowEditing: false,
         },
       },
       {
