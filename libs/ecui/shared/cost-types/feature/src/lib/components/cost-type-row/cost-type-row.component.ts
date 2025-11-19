@@ -263,12 +263,12 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
         this.costType.costTypeHasError
       );
       if (canDuplicate) {
-        const duplicateEntry = this.moreMenuItems.firstOrDefault(mmi => mmi.key === MoreKeys.Duplicate);
+        const duplicateEntry = this.moreMenuItems.find(mmi => mmi.key === MoreKeys.Duplicate);
         available.push(duplicateEntry);
       }
       const data = this.allCostTypes.filter(d => d.costType.isDeleted !== true);
       if (data.length > 1) {
-        const deleteEntry = this.moreMenuItems.firstOrDefault(mmi => mmi.key === MoreKeys.Delete);
+        const deleteEntry = this.moreMenuItems.find(mmi => mmi.key === MoreKeys.Delete);
         available.push(deleteEntry);
       }
     }
@@ -307,7 +307,7 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
 
       const nameInUse =
         this.allCostTypes &&
-        this.allCostTypes.any(
+        this.allCostTypes.some(
           r =>
             !r.costType.isDeleted &&
             r.costType.id !== this.costType.costType.id &&
@@ -406,7 +406,7 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
       return this.costType.isCreateSave;
     }
 
-    return this.allCostTypes.any(
+    return this.allCostTypes.some(
       ct =>
         ct.pendingRestore ||
         (!ct.costType.isDeleted &&

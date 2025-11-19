@@ -77,7 +77,7 @@ describe('AttributeComponent', () => {
     wbs.id = "5";
     wbs.code = "W12";
     wbs.name = "WBS 12";
-    wbs.parentWbsItem = component.allWbsItems.firstOrDefault(wi => wi.id == "1");
+    wbs.parentWbsItem = component.allWbsItems.find(wi => wi.id == "1");
     wbs.wbsType = wbsType3;
     wbsType3.wbsItems.push(wbs);
     component.allWbsItems.push(wbs);
@@ -86,7 +86,7 @@ describe('AttributeComponent', () => {
     wbs.id = "4";
     wbs.code = "W11";
     wbs.name = "WBS 11";
-    wbs.parentWbsItem = component.allWbsItems.firstOrDefault(wi => wi.id == "1");
+    wbs.parentWbsItem = component.allWbsItems.find(wi => wi.id == "1");
     wbs.wbsType = wbsType3;
     wbsType3.wbsItems.push(wbs);
     component.allWbsItems.push(wbs);
@@ -95,7 +95,7 @@ describe('AttributeComponent', () => {
     wbs.id = "6";
     wbs.code = "W21";
     wbs.name = "WBS 21";
-    wbs.parentWbsItem = component.allWbsItems.firstOrDefault(wi => wi.id == "2");
+    wbs.parentWbsItem = component.allWbsItems.find(wi => wi.id == "2");
     wbs.wbsType = wbsType3;
     wbsType3.wbsItems.push(wbs);
     component.allWbsItems.push(wbs);
@@ -104,7 +104,7 @@ describe('AttributeComponent', () => {
     wbs.id = "7";
     wbs.code = "W22";
     wbs.name = "WBS 22";
-    wbs.parentWbsItem = component.allWbsItems.firstOrDefault(wi => wi.id == "2");
+    wbs.parentWbsItem = component.allWbsItems.find(wi => wi.id == "2");
     wbs.wbsType = wbsType3;
     wbsType3.wbsItems.push(wbs);
     component.allWbsItems.push(wbs);
@@ -113,7 +113,7 @@ describe('AttributeComponent', () => {
     wbs.id = "8";
     wbs.code = "W31";
     wbs.name = "WBS 31";
-    wbs.parentWbsItem = component.allWbsItems.firstOrDefault(wi => wi.id == "3");
+    wbs.parentWbsItem = component.allWbsItems.find(wi => wi.id == "3");
     wbs.wbsType = wbsType3;
     wbsType3.wbsItems.push(wbs);
     component.allWbsItems.push(wbs);
@@ -122,7 +122,7 @@ describe('AttributeComponent', () => {
     wbs.id = "9";
     wbs.code = "W32";
     wbs.name = "WBS 32";
-    wbs.parentWbsItem = component.allWbsItems.firstOrDefault(wi => wi.id == "3");
+    wbs.parentWbsItem = component.allWbsItems.find(wi => wi.id == "3");
     wbs.wbsType = wbsType3;
     wbsType3.wbsItems.push(wbs);
     component.allWbsItems.push(wbs);
@@ -174,7 +174,7 @@ describe('AttributeComponent', () => {
     wbs.id = "1";
     wbs.code = "W1";
     wbs.name = "WBS 1";
-    wbs.wbsType = wbsHierarchy.wbsTypes.firstOrDefault(wt => wt.id == "2");
+    wbs.wbsType = wbsHierarchy.wbsTypes.find(wt => wt.id == "2");
     wbs.wbsType.wbsItems.push(wbs);
     component.allWbsItems.push(wbs);
 
@@ -182,7 +182,7 @@ describe('AttributeComponent', () => {
     wbs.id = "2";
     wbs.code = "W11";
     wbs.name = "WBS 11";
-    wbs.wbsType = wbsHierarchy.wbsTypes.firstOrDefault(wt => wt.id == "3");
+    wbs.wbsType = wbsHierarchy.wbsTypes.find(wt => wt.id == "3");
     wbs.wbsType.wbsItems.push(wbs);
     wbs.parentWbsItem = component.allWbsItems[0];
     component.allWbsItems.push(wbs);
@@ -191,7 +191,7 @@ describe('AttributeComponent', () => {
     wbs.id = "3";
     wbs.code = "W111";
     wbs.name = "WBS 111";
-    wbs.wbsType = wbsHierarchy.wbsTypes.firstOrDefault(wt => wt.id == "4");
+    wbs.wbsType = wbsHierarchy.wbsTypes.find(wt => wt.id == "4");
     wbs.wbsType.wbsItems.push(wbs);
     wbs.parentWbsItem = component.allWbsItems[1];
     component.allWbsItems.push(wbs);

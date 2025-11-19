@@ -561,7 +561,7 @@ export class Transition {
             TranslationUtils.suppressConsoleWarnings(this.translation, prevSuppress);
         }
 
-        const keyWbsType = wbsTypes.firstOrDefault(wt => wt.isKeyType);
+        const keyWbsType = wbsTypes.find(wt => wt.isKeyType);
         // We got all needed so update TWINE views
 
         this.defaultTwineViews = new DefaultTwineViews(this.translation, this.allEstimateItemFields, this.allTotalsPageRowItemFields, this.allWbsItemFields, costTypes, keyWbsType);
@@ -665,7 +665,7 @@ export class Transition {
       const wbsLabel = this.translation.translate("fieldDisplayNames.displayCategory.wbsHeader");      
       const fieldInfos = this.allEstimateItemFields;
       
-      wbsTypes = wbsTypes.filter(wt => (wt.wbsTypeClient === WbsTypeClients.system) && ! wbsTypes.firstOrDefault(wtp => wtp.parentWbsTypeId === wt.id) && wt.isOnline);
+      wbsTypes = wbsTypes.filter(wt => (wt.wbsTypeClient === WbsTypeClients.system) && ! wbsTypes.find(wtp => wtp.parentWbsTypeId === wt.id) && wt.isOnline);
 
       cats = CategorizeFields.estimateItemFieldsForReprice(fieldInfos, costTypes, wbsTypes, wbsLabel);
 

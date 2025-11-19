@@ -279,7 +279,7 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy, AfterVi
       if ( ! row.isNewItem)
         error.errorCode = "fieldIsRequired";
     } else {
-        const dupValue = rows.firstOrDefault(kqt => kqt != row && kqt.keyQuantityType[fieldName] === value);
+        const dupValue = rows.find(kqt => kqt != row && kqt.keyQuantityType[fieldName] === value);
       
         if (dupValue) {
         error.errorCode = "nameAlreadyExists2";
