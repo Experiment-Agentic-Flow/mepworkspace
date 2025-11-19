@@ -46,6 +46,7 @@ export class AiScheduleReaderComponent {
   @Input() showInProgressSpinner: boolean = false;
   @Input() title: string = '';
   @Input() description: string = '';
+  @Input() processButtonText: string = '';
 
   readonly showPreviewPanel = this.schedulesFacade.showAISchedulesPreviewPanel;
   readonly selectedDrawing = this.schedulesFacade.aiSelectedDrawing;
