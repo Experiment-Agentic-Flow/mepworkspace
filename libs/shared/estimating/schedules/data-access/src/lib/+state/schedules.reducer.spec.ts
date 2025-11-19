@@ -50,6 +50,7 @@ describe('Assemblies Reducer', () => {
       expect(newState).toEqual({
         ...initialState,
         aiSelectedDrawing: selectedDrawing,
+        currentSchedule: null,
       });
     });
   });

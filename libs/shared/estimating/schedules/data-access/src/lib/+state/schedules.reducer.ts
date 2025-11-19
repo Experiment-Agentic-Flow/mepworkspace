@@ -37,6 +37,7 @@ const schedulesReducer = createReducer(
     return {
       ...state,
       aiSelectedDrawing: action.drawing,
+      currentSchedule: null,
     };
   }),
   on(SchedulesActions.getAiDesignationsReturned, (state, action) => {
