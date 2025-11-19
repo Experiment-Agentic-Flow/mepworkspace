@@ -298,6 +298,7 @@ describe('AiScheduleReaderComponent ', () => {
       expect(component.scheduleLoaded).toBe(false);
       expect(component.getAiSchedulesSuccess).toBe(false);
       expect(component.processSchedulesButtonDisabled).toBe(true);
+      expect(component.aiSchedules).toBeNull();
     });
 
     it('should set aiSchedules to null if there are no schedules for the current drawing', () => {
@@ -361,6 +362,56 @@ describe('AiScheduleReaderComponent ', () => {
       expect(component.getAiSchedulesSuccess).toBe(false);
       expect(component.processSchedulesButtonDisabled).toBe(true);
       expect(component.scheduleLoaded).toBe(false);
+    });
+
+    it('should filter out schedules without designations and only include those with valid designations', () => {
+      const schedulesFacade = TestBed.inject(SchedulesFacade);
+      const fixture = TestBed.createComponent(AiScheduleReaderComponent);
+      const component = fixture.componentInstance;
+
+      const aiSchedules: AISchedule[] = [
+        { id: 'schedule1', drawingId: 'drawing1', designations: [], name: 'Schedule 1' },
+        { id: 'schedule2', drawingId: 'drawing1', designations: [<any>{ id: '123' }], name: 'Schedule 2' },
+        { id: 'schedule3', drawingId: 'drawing1', designations: null, name: 'Schedule 3' },
+        { id: 'schedule4', drawingId: 'drawing1', designations: [<any>{ id: '456' }], name: 'Schedule 4' },
+      ];
+
+      jest.spyOn(schedulesFacade, 'aiSchedules').mockReturnValue(aiSchedules);
+      jest.spyOn(schedulesFacade, 'aiSelectedDrawing').mockReturnValue({ id: 'drawing1' } as Drawing);
+
+      fixture.detectChanges();
+
+      expect(component.aiSchedules).toHaveLength(2);
+      expect(component.aiSchedules[0].id).toBe('schedule2');
+      expect(component.aiSchedules[1].id).toBe('schedule4');
+      expect(component.getAiSchedulesSuccess).toBe(true);
+      expect(component.processSchedulesButtonDisabled).toBe(false);
+      expect(component.scheduleLoaded).toBe(true);
+      expect(component.noResultsFound).toBe(false);
+    });
+
+    it('should filter schedules from multiple drawings and only show those matching the selected drawing with designations', () => {
+      const schedulesFacade = TestBed.inject(SchedulesFacade);
+      const fixture = TestBed.createComponent(AiScheduleReaderComponent);
+      const component = fixture.componentInstance;
+
+      const aiSchedules: AISchedule[] = [
+        { id: 'schedule1', drawingId: 'drawing1', designations: [<any>{ id: '123' }], name: 'Schedule 1' },
+        { id: 'schedule2', drawingId: 'drawing2', designations: [<any>{ id: '456' }], name: 'Schedule 2' },
+        { id: 'schedule3', drawingId: 'drawing1', designations: [], name: 'Schedule 3' },
+        { id: 'schedule4', drawingId: 'drawing1', designations: [<any>{ id: '789' }], name: 'Schedule 4' },
+      ];
+
+      jest.spyOn(schedulesFacade, 'aiSchedules').mockReturnValue(aiSchedules);
+      jest.spyOn(schedulesFacade, 'aiSelectedDrawing').mockReturnValue({ id: 'drawing1' } as Drawing);
+
+      fixture.detectChanges();
+
+      expect(component.aiSchedules).toHaveLength(2);
+      expect(component.aiSchedules[0].id).toBe('schedule1');
+      expect(component.aiSchedules[1].id).toBe('schedule4');
+      expect(component.getAiSchedulesSuccess).toBe(true);
+      expect(component.processSchedulesButtonDisabled).toBe(false);
     });
 
     it('should call createAiDesignationsHub with the selectedEstimateId and userId', () => {
