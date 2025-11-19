@@ -1,10 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
 import { ASSEMBLY_BASE_URI } from '@hcworkspace/shared/estimating/content/assembly-library/tokens';
-import {
-  CreateAiDesignationsAndContentListRequest,
-} from '@hcworkspace/shared/estimating/content/assembly-library/model';
-import { AiDesignationsOrchestrationRequest } from '@hcworkspace/shared/estimating/schedules/model';
+import { AiDesignationsOrchestrationRequest, CreateAiDesignationsAndContentListRequest } from '@hcworkspace/shared/estimating/schedules/model';
 
 @Injectable({
   providedIn: 'root',
