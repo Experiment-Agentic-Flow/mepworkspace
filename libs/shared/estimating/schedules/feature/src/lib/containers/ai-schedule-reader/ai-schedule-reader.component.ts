@@ -48,6 +48,7 @@ export class AiScheduleReaderComponent {
   @Input() description: string = '';
   @Input() processButtonText: string = '';
   @Input() showScheduleCategories: boolean = false;
+  @Input() forceUniqueScheduleNames: boolean = false;
 
   readonly showPreviewPanel = this.schedulesFacade.showAISchedulesPreviewPanel;
   readonly selectedDrawing = this.schedulesFacade.aiSelectedDrawing;
@@ -145,7 +146,7 @@ export class AiScheduleReaderComponent {
       drawingId: this.schedulesFacade.aiSelectedDrawing()?.id,
       snapshotImageUrl: e.drawingSnapshotUrl,
       estimateId: this.estimatesApi.selectedEstimateId(),
-    });
+    }, this.forceUniqueScheduleNames);
   }
 
   onSelectionRectangleCancel() {

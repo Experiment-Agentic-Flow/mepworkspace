@@ -28,6 +28,5 @@ export * from './lib/models/topaz-item';
 export * from './lib/models/content-list-items-by-ids-response';
 export * from './lib/models/content-search-type';
 export * from './lib/models/assembly-orchestration-request';
-export * from './lib/models/ai-designations-orchestration-request';
 export * from './lib/models/create-ai-designations-and-content-list-request';
 export * from './lib/models/designation-component';

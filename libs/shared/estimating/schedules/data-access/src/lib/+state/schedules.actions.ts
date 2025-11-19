@@ -1,8 +1,7 @@
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { createAction, props } from '@ngrx/store';
-import { AiDesignationsOrchestrationRequest } from '@hcworkspace/shared/estimating/content/assembly-library/model';
 import { ContentList } from '@hcworkspace/shared/content/list-management/model';
-import { AISchedule, Designation, ScheduleCategory } from '@hcworkspace/shared/estimating/schedules/model';
+import { AISchedule, Designation, ScheduleCategory, AiDesignationsOrchestrationRequest } from '@hcworkspace/shared/estimating/schedules/model';
 
 export const showAISchedulesPreviewPanel = createAction('[AISchedules] Show AI Schedules Preview Panel');
 
@@ -25,7 +24,7 @@ export const getAiDesignationsSuccess = createAction(
 
 export const orchestrateGetAiDesignations = createAction(
   '[AI Designations] Get AI Designations',
-  props<{ aiDesignationsRequest: AiDesignationsOrchestrationRequest }>()
+  props<{ aiDesignationsRequest: AiDesignationsOrchestrationRequest, forceUniqueScheduleNames?: boolean }>()
 );
 
 export const getAiDesignationsStarted = createAction('[AI Designations] Get AI Designations started');
