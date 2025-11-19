@@ -61,8 +61,9 @@ describe(ItemFormCostRowComponent.name, () => {
       .and.callFake(mockLocalStorage.setItem);
 
     await TestBed.configureTestingModule({
-      declarations: [ItemFormCostRowComponent, ChooseCrewComponent],
+      declarations: [ItemFormCostRowComponent],
       imports: [
+        ChooseCrewComponent,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
