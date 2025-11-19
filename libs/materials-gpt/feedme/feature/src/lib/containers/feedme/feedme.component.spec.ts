@@ -1,0 +1,80 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { FeedmeComponent } from './feedme.component';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { Store } from '@ngrx/store';
+import { of } from 'rxjs';
+import { MaterialsGptUploadsFacade, UploadsService } from '@hcworkspace/materials-gpt/feedme/data-access';
+import { SidebarFacade } from '@hcworkspace/materials-gpt/shared/data-access';
+
+describe('FeedmeComponent', () => {
+  let component: FeedmeComponent;
+  let fixture: ComponentFixture<FeedmeComponent>;
+  let storeStub: Partial<jest.Mocked<Store<any>>>;
+  let uploadsFacade: any;
+  let uploadsService: any;
+  let sidebarFacade: any;
+
+  beforeEach(async () => {
+    uploadsFacade = {
+      reloadFileUploadsGrid: jest.fn(),
+      reloadResultUploadsGrid: jest.fn(),
+      clearFileUploaded: jest.fn(),
+    };
+
+    uploadsService = {
+      downloadFile: jest.fn(),
+    };
+
+    sidebarFacade = {
+      toggleSidebar$: of(true),
+    };
+
+    storeStub = {
+      select: jest.fn().mockReturnValue(of(true)),
+    };
+
+    await TestBed.configureTestingModule({
+      declarations: [FeedmeComponent],
+      providers: [
+        { provide: Store, useFactory: () => storeStub },
+        { provide: MaterialsGptUploadsFacade, useValue: uploadsFacade },
+        { provide: UploadsService, useValue: uploadsService },
+        { provide: SidebarFacade, useValue: sidebarFacade },
+      ],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(FeedmeComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+
+  it('should call reloadFileUploadsGrid', () => {
+    component.reloadUploads();
+    expect(uploadsFacade.reloadFileUploadsGrid).toHaveBeenCalled();
+  });
+
+  it('showToastNotificationChange should update showToastNotification to false', () => {
+    component.showToastNotification = true;
+    component.showToastNotificationChange(false);
+    expect(component.showToastNotification).toBe(false);
+  });
+
+  it('setTotalResultCount should set totalResultCount and loading to false', () => {
+    const totalResultCount = 22;
+    component.loading = true;
+    component.setTotalResultCount(totalResultCount);
+    expect(component.totalResultCount).toBe(totalResultCount);
+    expect(component.loading).toBe(false);
+  });
+
+  it('should update isMiniSidebar when sidebarFacade emits', () => {
+    component.isMiniSidebar = false;
+    component['subscribeToToggleSidebar']();
+    expect(component.isMiniSidebar).toBe(true);
+  });
+});

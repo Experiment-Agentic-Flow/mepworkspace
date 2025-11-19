@@ -764,6 +764,19 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
   }
 
   /**
+   * Load a parent's child elements and map each to its model3DItemIdIndex.idx.
+   * @param parentId The parent takeoff item id.
+   * @returns Observable<number[]> of idx values.
+   */
+  getModel3DIndicesAssociatedWithTakeoffItem$(parentId: string): Observable<number[]> {
+    return this.loadEstimateElementsByParentId(parentId).pipe(
+      map((elements) =>
+        elements.map((el) => el.model3DItemIdIndex?.idx)
+      )
+    );
+  }
+
+  /**
    * Clean up when service is destroyed
    */
   ngOnDestroy(): void {

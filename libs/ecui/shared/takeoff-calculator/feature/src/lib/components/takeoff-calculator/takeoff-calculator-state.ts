@@ -2,14 +2,13 @@ import { TranslocoService } from "@jsverse/transloco";
 import { Formula, FormulaMetaData, FormulaResult, Variable, VariableValue} from "@hcworkspace/ecui/shared/formulas/model";
 import { UnitWithCode } from "@hcworkspace/ecui/shared/units/data-access";
 import { ErrorMessageUtils, TwineException } from "@hcworkspace/ecui/utils-common";
-import { FormulaEngineManager } from "libs/ecui/shared/estimates/feature/src/lib/components/estimate/view/formulaengine-manager";
+import { FormulaEngineManager } from '@hcworkspace/ecui/shared/estimates/feature';
 import { TakeoffCalculatorStatus } from "./takeoff-calculator.component";
 import { Subject } from "rxjs";
 import { HttpErrorResponse } from "@angular/common/http";
 
 export class TakeoffCalculatorState {
     public readonly messageSeparator = "\r\n\r\n";
-    public values: VariableValue[]; // keeps track of values generated from takeoff calc locallly
     public result: FormulaResult = new FormulaResult(); // input for takeoff calc
     public memberResults: VariableValue[] = []; // input for takeoff calc
     public variablesList: Variable[]; // new name for variablesList
@@ -55,7 +54,6 @@ export class TakeoffCalculatorState {
 
     clear() {
         this.result = new FormulaResult();
-        this.values = [];
         this.variablesList = [];
         this.clearErrorMessage();
         this.unitMismatch = false;
@@ -90,11 +88,6 @@ export class TakeoffCalculatorState {
             this.formulaUnit = formula.unit;
             this.result = new FormulaResult(formula.id, formula.name, 0, formula.unit);
             this.status = TakeoffCalculatorStatus.None;
-            // variables always defined
-            //if (formula.variables) 
-            {
-                this.values = formula.variables.map(v => Variable.toVariableValue(v));
-            }
             this.unitMismatch = ! this.canConvertUnits(this.formulaUnit, this.itemUnit);
 
             let variables = [...formula.variables.sort((v1, v2) => v1.order - v2.order)];
@@ -207,14 +200,6 @@ export class TakeoffCalculatorState {
         }
 
         try {
-            if (values) {
-                values.forEach(valueSrc => {
-                    const valueDst = this.values.firstOrDefault(v => v.name === valueSrc.name);
-                    if (valueDst)
-                        valueDst.value = valueSrc.value;
-                });
-            }
-
             this.status = TakeoffCalculatorStatus.Calculating;
             if (memberResults)
                 memberResults.forEach(member => member.value = 0);
@@ -298,12 +283,6 @@ export class TakeoffCalculatorState {
                 this.result = new FormulaResult(formula.id, formula.name, result.resultVariableValue.value ?? 0, result.resultVariableValue.unit ?? "");
                 this.formulaCalculationCompleteSubject.next({formulaId: formula.id});
               } else {
-                values.forEach(valueSrc => {
-                    const valueDst = this.values.firstOrDefault(v => v.name === valueSrc.name);
-                    if (valueDst)
-                        valueDst.value = valueSrc.value;
-                });
-
                 this.status = TakeoffCalculatorStatus.Calculating;
                 this._primaryErrorMessage = "";
                 this._primaryWarningMessage = "";

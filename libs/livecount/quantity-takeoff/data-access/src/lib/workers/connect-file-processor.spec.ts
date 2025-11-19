@@ -371,7 +371,7 @@ describe('ConnectFileProcessor', () => {
         id: '1',
         itemType: 'Object',
         referenceId: 'ref1',
-        origin: '3D Model',
+        origin: 'Model3D',
         count: { value: 5 },
         'Product Name,Product': {
           quantityTakeoffId: null,
@@ -390,7 +390,7 @@ describe('ConnectFileProcessor', () => {
         id: '2',
         itemType: 'Object',
         referenceId: 'ref2',
-        origin: '3D Model',
+        origin: 'Model3D',
         count: { value: 10 },
         'Product Name,Product': {
           quantityTakeoffId: null,

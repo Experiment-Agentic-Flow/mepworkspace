@@ -3,7 +3,7 @@ import { EstimateItem } from '../../../data/EstimateItem';
 import { CostItem } from '../../../data/CostItem';
 import { DataType, FieldInfo} from '@hcworkspace/ecui/utils-common-model';
 import { CombineLikeItemsInfo } from '@hcworkspace/ecui/ui-common';
-import { CostCategory } from "@hcworkspace/ecui/shared/cost-library/data-access";
+import { CostCategory } from "@hcworkspace/ecui/shared/cost-types/model";
 
 export class EstimateItemCombineLikeItemsLoader {
   static loadCombineLikeItemsInfo(estimate: Estimate, combineLikeItemsInfo: CombineLikeItemsInfo) {

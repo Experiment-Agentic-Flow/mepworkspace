@@ -7,21 +7,40 @@
 
 :host ::ng-deep #takeoffItemGrid {
   .dx-datagrid-content {
-      td.item-type-class {
-        padding-left: 8px;
-      }
-  
-      tr.dx-row.dx-data-row.dx-row-inserted {
+    margin-bottom: 0px;
+    td.item-type-class {
+      padding-left: 8px;
+    }
+
+    tr.dx-row.dx-data-row {
+      .dx-row-inserted {
         &.dx-state-hover td,
         &:hover td {
           background-color: $col_blue_pale;
-  
+
           & div.dx-template-wrapper {
             background-color: $col_blue_pale;
           }
         }
       }
+
+      &.row-disabled {
+        td,
+        td div {
+          pointer-events: none;
+          opacity: 0.5;
+        }
+      }
     }
+
+    tr.dx-row.dx-master-detail-row.row-disabled {
+      td,
+      td div {
+        pointer-events: none;
+        opacity: 0.85;
+      }
+    }
+  }
 
   #itemTypeLookup {
     input.dx-texteditor-input {
@@ -71,25 +90,25 @@
 }
 
 ::ng-deep mep-custom-dialog div#modalContainer {
-  div#modalMessage.modal-message{
+  div#modalMessage.modal-message {
     width: 90%;
   }
 }
 
 ::ng-deep #takeoff-item-grid {
   position: relative;
-  
+
   .dx-datagrid.dx-gridbase-container.dx-datagrid-borders {
     position: unset;
   }
-  
+
   .dx-datagrid .dx-datagrid-header-panel {
     position: absolute;
     top: 0;
     left: 0;
     width: 100%;
   }
-  
+
   .dx-datagrid .dx-datagrid-headers {
     margin-top: 48px;
   }
@@ -114,5 +133,4 @@
   #toggle3DViewButton svg {
     width: 96px;
   }
-
 }

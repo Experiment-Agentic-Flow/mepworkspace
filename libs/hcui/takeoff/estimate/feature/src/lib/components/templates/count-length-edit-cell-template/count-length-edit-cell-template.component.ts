@@ -1,13 +1,15 @@
 import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 import { BaseCellTemplateComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { CountLengthCellTemplateExtensionMethods } from '@hcworkspace/hcui/takeoff/shared/ui';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { AssemblyType, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-count-length-edit-cell-template',
   templateUrl: './count-length-edit-cell-template.component.html',
   styleUrls: ['./count-length-edit-cell-template.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: false
+  standalone: false,
 })
 export class CountLengthEditCellTemplateComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: CountLengthCellTemplateExtensionMethods;
@@ -18,11 +20,71 @@ export class CountLengthEditCellTemplateComponent extends BaseCellTemplateCompon
   }
 
   onDataChange($event, cellInfo) {
-    cellInfo.setValue($event.value);
+    let value = $event.value;
+    const roundedValue = value != null ? Math.round(value * 100) / 100 : value;
+    cellInfo.setValue(roundedValue);
   }
 
-  showAnnotation(cellData) {
-    const { showAnnotationIcon } = this.extensionMethods.loadCellLookupData(cellData);
+  showAnnotation(cellData: any) {
+    const { showAnnotationIcon } = this.loadCellLookupData(cellData);
     return showAnnotationIcon;
+  }
+
+  loadCellLookupData = (cell) => {
+    let quantityToDisplay = null;
+    let isReadOnlyCell = false;
+    let showAnnotation = false;
+
+    [quantityToDisplay, isReadOnlyCell, showAnnotation] = this.getCountLengthInfo(cell);
+    return {
+      cellText: quantityToDisplay,
+      isReadOnly: isReadOnlyCell,
+      showAnnotationIcon: showAnnotation,
+    };
+  };
+
+  private getCountLengthInfo(cellData) {
+    let quantityToDisplay = null;
+    let isReadOnlyCell = false;
+    let shouldDisplayAnnotationIcon = true;
+
+    const currentLineItem: EstimateLineItem = cellData.data;
+    const columnName = cellData.column.name;
+    const isLinked = !!currentLineItem.annotationGroupId;
+    switch (columnName) {
+      case 'count': {
+        if (
+          AssemblyType.Count === currentLineItem.assemblyType ||
+          AssemblyType.LengthAndCount === currentLineItem.assemblyType
+        ) {
+          quantityToDisplay = currentLineItem.assemblyCount;
+        } else if (currentLineItem.measureType.toLowerCase() === ItemMeasureType.Count) {
+          quantityToDisplay = currentLineItem.quantity;
+        } else {
+          isReadOnlyCell = true;
+          shouldDisplayAnnotationIcon = false;
+        }
+        break;
+      }
+      case 'length': {
+        if (
+          AssemblyType.Length === currentLineItem.assemblyType ||
+          AssemblyType.LengthAndCount === currentLineItem.assemblyType
+        ) {
+          quantityToDisplay = currentLineItem.assemblyLength;
+        } else if (currentLineItem.measureType.toLowerCase() === ItemMeasureType.Length) {
+          quantityToDisplay = currentLineItem.quantity;
+        } else {
+          isReadOnlyCell = true;
+          shouldDisplayAnnotationIcon = false;
+        }
+        break;
+      }
+    }
+
+    isReadOnlyCell = isReadOnlyCell || isLinked;
+    const showAnnotation = shouldDisplayAnnotationIcon && isLinked;
+
+    return [quantityToDisplay, isReadOnlyCell, showAnnotation];
   }
 }

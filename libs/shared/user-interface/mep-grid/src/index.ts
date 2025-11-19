@@ -27,3 +27,13 @@ export * from './lib/components/mep-grid/options/editing-options';
 export * from './lib/models/mep-grid-api';
 export * from './lib/components/mep-grid/services/mep-grid-helper.service';
 export * from './lib/models/row-move.model';
+export * from './lib/models/mep-grid-context-menu';
+export * from './lib/components/context-menu/mep-grid-context-menu.component';
+export {
+  createCustomSave,
+  createCustomLoad,
+  createLocalStorageSave,
+  createLocalStorageLoad,
+  GridStateStoringOptions,
+  GridLocalStorageOptions,
+} from './lib/utils/state-storing-helpers';

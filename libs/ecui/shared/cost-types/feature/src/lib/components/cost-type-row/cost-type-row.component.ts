@@ -1,11 +1,11 @@
 import { Component, OnInit, ViewChild, Input, Output, EventEmitter, OnDestroy, ElementRef } from '@angular/core';
-import { CostTypeDto } from '@hcworkspace/ecui/shared/cost-types/data-access';
+import { CostTypeDto } from '@hcworkspace/ecui/shared/cost-types/model';
 import { CosttypesFacade } from '@hcworkspace/ecui/shared/cost-types/data-access';
-import { JsonPatch } from '@hcworkspace/ecui/utils-common';
+import { FormatDatePipe, JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { CosttypeService } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { Subject } from 'rxjs';
 import { takeUntil, filter } from 'rxjs/operators';
-import { TranslocoService } from '@jsverse/transloco';
+import { TranslocoService, TranslocoDirective } from '@jsverse/transloco';
 import {
   TextInputComponent,
   DropdownItem,
@@ -13,19 +13,21 @@ import {
   SnackbarService,
   BaseModalData,
   SnackbarEntryActionType,
-  BsComboBoxComponent,
   MoreKeys,
-  SnackbarEntryMessageType
+  SnackbarEntryMessageType,
+  MoreMenuComponent
 } from '@hcworkspace/ecui/ui-common';
 import { FieldUtils } from '@hcworkspace/ecui/utils-common';
-import { EditingCostTypeRow } from '../../editing-cost-type-row';
-import { CostTypeTemplate, CostTypeTemplates } from '../../cost-type-templates';
+import { CostTypeTemplates } from '@hcworkspace/ecui/shared/cost-types/model';
+import { EditingCostTypeRow } from './editing-cost-type-row';
+import { NgClass } from '@angular/common';
 
 @Component({
   selector: 'twineworkspace-cost-type-row',
   templateUrl: './cost-type-row.component.html',
   styleUrls: ['./cost-type-row.component.scss'],
-  standalone: false
+  imports: [TranslocoDirective, NgClass, TextInputComponent, MoreMenuComponent, 
+    BsSimpleModalComponent, FormatDatePipe]
 })
 export class CostTypeRowComponent implements OnInit, OnDestroy {
   @Input('costType') set setCostType(value: EditingCostTypeRow) {
@@ -69,7 +71,7 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
 
   private unsubscribe = new Subject<void>();
 
-  public costTypesTemplates: CostTypeTemplate[] = [];
+  public costTypesTemplates: CostTypeTemplates[] = [];
   public costTypeNameMaxLength = CostTypeDto.constraints.name.maxLength;
   public costTypeNameMinLength = CostTypeDto.constraints.name.minLength;
 

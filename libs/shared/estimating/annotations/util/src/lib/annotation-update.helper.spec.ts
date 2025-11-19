@@ -8,6 +8,7 @@ import {
   AreaTakeoffAnnotation,
   ArrowAnnotation,
   AutoCountTakeoffAnnotation,
+  AvoidanceAreaAnnotation,
   CircleAnnotation,
   CircleStyle,
   DimensionAnnotation,
@@ -23,10 +24,10 @@ import {
   RectangularWorkspaceAnnotation,
   UngroupedAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
+import { MockService } from 'ng-mocks';
+import { AnnotationQuantityProcessor, Quantities } from './annotation-quantity.processor';
 import { AnnotationUpdateHelper } from './annotation-update.helper';
 import { AnnotationSerializer } from './annotation.serializer';
-import { AnnotationQuantityProcessor, Quantities } from './annotation-quantity.processor';
-import { MockService } from 'ng-mocks';
 
 describe('AnnotationUpdateHelper', () => {
   let annotationSerializer: AnnotationSerializer;
@@ -304,6 +305,8 @@ describe('AnnotationUpdateHelper', () => {
               pointText: 'new point text',
               pointTextColor: 'new point text color',
               pointTextBackground: 'new point text background',
+              height: 14,
+              width: 14,
             },
             {
               id: 'line2',
@@ -335,6 +338,8 @@ describe('AnnotationUpdateHelper', () => {
               pointText: 'new point text',
               pointTextColor: 'new point text color',
               pointTextBackground: 'new point text background',
+              height: 14,
+              width: 14,
             },
             {
               id: 'line3',
@@ -721,6 +726,48 @@ describe('AnnotationUpdateHelper', () => {
             },
           ],
         } as AnnotationGroup<PolygonAnnotation>,
+      },
+      AvoidanceArea: {
+        originalGroup: {
+          id: 'group-id',
+          annotations: [
+            {
+              id: 'a-id',
+              type: AnnotationType.avoidanceArea,
+              groupType: AnnotationGroupType.avoidanceArea,
+              styleId: 'old-style-id',
+              baseFill: 'old fill',
+              baseVertexStroke: 'old outline',
+              baseStrokeDashArray: [1],
+              strokeWidth: 1,
+              opacity: 0.75,
+            },
+          ],
+        } as AnnotationGroup<AvoidanceAreaAnnotation>,
+        props: {
+          styleId: 'new-style-id',
+          baseFill: 'new fill',
+          baseVertexStroke: 'new outline',
+          baseStrokeDashArray: [2, 2],
+          strokeWidth: 2,
+          opacity: 0.25,
+        },
+        expectedGroup: {
+          id: 'group-id',
+          annotations: [
+            {
+              id: 'a-id',
+              type: AnnotationType.avoidanceArea,
+              groupType: AnnotationGroupType.avoidanceArea,
+              styleId: 'new-style-id',
+              baseFill: 'new fill',
+              baseVertexStroke: 'new outline',
+              baseStrokeDashArray: [2, 2],
+              strokeWidth: 2,
+              opacity: 0.25,
+            },
+          ],
+        } as AnnotationGroup<AvoidanceAreaAnnotation>,
       },
       Rectangle: {
         originalGroup: {

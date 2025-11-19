@@ -1,7 +1,7 @@
-import { Component, EventEmitter, Output } from '@angular/core';
+import { Component } from '@angular/core';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { take } from 'rxjs/operators';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { take } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-add-drawings-without-connect',
@@ -10,9 +10,6 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
   standalone: false,
 })
 export class AddDrawingsWithoutConnectComponent {
-  @Output() close = new EventEmitter();
-  @Output() isCreateNewProjectPopupVisible = new EventEmitter<boolean>();
-  @Output() isSelectExistingProjectPopupVisible = new EventEmitter<boolean>();
   readonly isAutoRenameEnabled = this.drawingsFacade.isAutoRenameEnabled;
   readonly isDrawingExtractionEnabled = this.drawingsFacade.runTitleBlockExtraction;
   isDropZoneActive = false;

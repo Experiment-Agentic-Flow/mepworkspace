@@ -143,7 +143,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.BasicDraw
     public void ThenTheEstimatorCopyAndPastesTheAreaOnTheSameDrawing()
     {
       PointCoords[] deSelectAreaCoords = { new(500, 500) };
-      PointCoords[] selectAreaCoords = { new(540, 515) };
+      PointCoords[] selectAreaCoords = { new(650, 550) };
 
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(100, 100, "copy");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectAreaCoords);
@@ -191,7 +191,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.BasicDraw
     [Then(@"the estimator copy and pastes the area on a different drawing")]
     public void ThenTheEstimatorCopyAndPastesTheAreaOnADifferentDrawing()
     {
-      PointCoords[] selectPolygonCoords = { new(540, 515) };
+      PointCoords[] selectPolygonCoords = { new(600, 500) };
       PointCoords[] deSelectPolygonCoords = { new(85, 85) };
 
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(150, 150, "copy");

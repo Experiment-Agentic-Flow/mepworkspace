@@ -18,7 +18,7 @@
       isEditTypicals ? t('typicals.manageTypicals.editTypicals') : t('typicals.manageTypicals.createNewTypicals')
     }}"
     [wrapperAttr]="{ class: 'manage-typicals-dialog' }"
-    (onHiding)="onPopupHiding($event)"
+    (onHiding)="onPopupHiding()"
   >
     <dxi-toolbar-item toolbar="top" location="after">
       <button id="closeManageTypicalsPopUp" type="button" class="btn close-icon-holder" (click)="closePopUp()">
@@ -60,16 +60,37 @@
             {{ t('typicals.manageTypicals.validationMessage.typicalsNameUnique') }}
           </label>
         </div>
-        <mep-work-breakdown-quantity-grid
-          [selectedCategory]="selectedWbsCategory"
-          [wbsTagsList]="wbsTags"
-          (onCategoryChanged)="onCategoryChanged($event)"
-          (onWbsTagListUpdated)="onWbsTagListUpdated($event)"
-        ></mep-work-breakdown-quantity-grid>
-        <mep-typical-items-grid
-          [selectedWbsCategory]="selectedWbsCategory"
-          (onItemRemoved)="onItemRemoved($event)"
-        ></mep-typical-items-grid>
+
+        <dx-accordion
+          id="typicalsAccordion"
+          [collapsible]="true"
+          [multiple]="true"
+          [dataSource]="accordionItems"
+          [selectedItems]="accordionSelectedItems"
+          (onSelectionChanged)="onAccordionSelectionChanged($event)"
+        >
+          <div *dxTemplate="let item of 'item'">
+            @switch (item.id) {
+              @case (0) {
+                <mep-work-breakdown-quantity-grid
+                  [selectedCategory]="selectedWbsCategory"
+                  [wbsTagsList]="wbsTags"
+                  (onCategoryChanged)="onCategoryChanged($event)"
+                  (onWbsTagListUpdated)="onWbsTagListUpdated($event)"
+                />
+              }
+              @case (1) {
+                <mep-typical-items-grid
+                  [selectedWbsCategory]="selectedWbsCategory"
+                  (onItemRemoved)="onItemRemoved($event)"
+                />
+              }
+            }
+          </div>
+          <div *dxTemplate="let item of 'title'">
+            {{ item.id === 0 ? t('typicals.workBreakdown.workBreakdownQuantity') : t('typicals.typicalItems.items') }}
+          </div>
+        </dx-accordion>
       </form>
     </div>
     <dxi-toolbar-item toolbar="bottom" location="after">
@@ -85,7 +106,6 @@
         form="manageTypicalsForm"
         type="submit"
         [attr.data-product-id]="isEditTypicals ? 'editTypicalsButton' : 'createTypicalsButton'"
-        [disabled]="isDisabledSaveButton"
       >
         {{ isEditTypicals ? t('typicals.manageTypicals.save') : t('typicals.manageTypicals.create') }}
       </button>

@@ -2,16 +2,16 @@ import {
   AfterViewInit,
   Component,
   computed,
+  effect,
   ElementRef,
+  input,
   Input,
-  OnChanges,
   OnDestroy,
   OnInit,
-  SimpleChanges,
   ViewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { SharedGraphicalTakeoffSettingsApi } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
 import {
@@ -37,13 +37,13 @@ import { IntervalUtils } from './interval-utils';
   styleUrls: ['./canvas.component.css'],
   standalone: false,
 })
-export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDestroy {
+export class CanvasComponent implements OnInit, AfterViewInit, OnDestroy {
   @Input() userSettings: {
     userId: string;
     userName: string;
   };
-  @Input() activeAnnotations: UngroupedAnnotation[];
-  @Input() activeDrawing: Drawing;
+  readonly annotationGroups = input<AnnotationGroup[]>([]);
+  readonly activeDrawing = input<Drawing>();
   @Input() detachedMode = false;
 
   @ViewChild('canvasContainer') canvasContainerElementRef: ElementRef;
@@ -98,6 +98,20 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
 
     this.sharedGraphicalTakeoffFacade.calculateCanvasViewPort$.pipe(takeUntilDestroyed()).subscribe(() => {
       this.setCanvasViewPort();
+    });
+
+    effect(() => {
+      const activeDrawing = this.activeDrawing();
+      this.sharedGraphicalTakeoffFacade.whenViewportIsSet(() => {
+        this.canvasManager.loadDrawing({ ...activeDrawing });
+      });
+    });
+
+    effect(() => {
+      const annotationGroups = this.annotationGroups();
+      this.sharedGraphicalTakeoffFacade.whenCanvasManagerIsInitialized(() => {
+        this.canvasManager.loadAnnotations(annotationGroups);
+      });
     });
   }
 
@@ -229,19 +243,5 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
     const height = this.canvasLayoutElement.offsetHeight;
     const width = this.canvasLayoutElement.offsetWidth;
     return { width: width, height: height };
-  }
-
-  ngOnChanges(changes: SimpleChanges) {
-    if (changes.activeDrawing) {
-      this.sharedGraphicalTakeoffFacade.whenViewportIsSet(() => {
-        this.canvasManager.loadDrawing({ ...this.activeDrawing });
-      });
-    }
-
-    if (changes.activeAnnotations) {
-      this.sharedGraphicalTakeoffFacade.whenCanvasManagerIsInitialized(() => {
-        this.canvasManager.loadAnnotations(changes.activeAnnotations.currentValue);
-      });
-    }
   }
 }

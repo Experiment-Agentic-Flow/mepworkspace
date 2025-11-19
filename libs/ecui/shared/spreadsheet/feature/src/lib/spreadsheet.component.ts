@@ -1,5 +1,5 @@
 import { Component, Input, Output, EventEmitter, ViewChild, OnInit, AfterViewInit, OnDestroy } from '@angular/core';
-import { StateService } from "@hcworkspace/ecui/ui-common";
+import { AutoCompleteComponent, BsComboBoxComponent, StateService } from "@hcworkspace/ecui/ui-common";
 import {
   FlexGrid, Row, SelectionMode, KeyAction, CellType, FormatItemEventArgs, CellRangeEventArgs
 } from '@mescius/wijmo.grid';
@@ -34,13 +34,18 @@ import { ToolbarHelper } from './toolbar/toolbar-helper';
 
 import { EstimateItemCommandNames } from './estimate/estimateitem-commandnames'
 import { GridOptions, RowHeight } from '@hcworkspace/ecui/ui-common-model';
-import { UnitCustomEditor } from "./unit-editor/unit-editor.component";
+import { UnitCustomEditor, UnitEditorComponent } from "./unit-editor/unit-editor.component";
 import { take } from 'rxjs/operators';
 import { UserAppSettingManager } from '@hcworkspace/ecui/ui-common';
 import { BannerService } from '@hcworkspace/ecui/ui-common';
 import { SpreadsheetClipboard } from '@hcworkspace/ecui/ui-common';
 import { ContextMenu, TwineContextMenu, ContextMenuCommand } from './twine-context-menu/twine-context-menu';
 import { InputUtils } from '@hcworkspace/ecui/ui-common';
+import { WjInputModule } from '@mescius/wijmo.angular2.input';
+import { WjGridModule } from '@mescius/wijmo.angular2.grid';
+import { NgFor, NgIf, NgClass, NgStyle } from '@angular/common';
+import { ClipboardInstructionComponent } from './clipboard-instruction/clipboard-instruction.component';
+import { GridOptionsPopupComponent } from './grid-options-popup.component';
 
 export interface AutoCompleteCustomEditor {
   getTextLogic: (fieldName: string) => TextInputLogic;
@@ -65,7 +70,9 @@ export interface AutoCompleteCustomEditor {
   selector: 'twine-spreadsheet',
   templateUrl: './spreadsheet.component.html',
   styleUrls: ['./spreadsheet.component.css'],
-  standalone: false
+  imports: [WjInputModule, WjGridModule, NgFor, NgIf, NgClass, NgStyle, UnitEditorComponent, 
+    AutoCompleteComponent, BsComboBoxComponent, BsComponentModalComponent, 
+    GridOptionsPopupComponent, ColumnPopupComponent, InsertColumnComponent, PrintOptionComponent, ClipboardInstructionComponent]
 })
 export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
   // Public for UT
@@ -813,8 +820,8 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
         {
           commandName: SpreadsheetRowCellCommandNames.AddNew,
           menuLabel: this.translation.translate("commands.labels." + SpreadsheetRowCellCommandNames.AddNew),
-          buttonLabel: "",//this.translation.translate('commands.labels.delete'),
-          tooltip: "",//this.translation.translate('commands.labels.delete')
+          buttonLabel: "",
+          tooltip: "",
         },        
         {
           commandName: SpreadsheetRowCellCommandNames.ClipboardPasteInsert,
@@ -831,8 +838,8 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
         {
           commandName: SpreadsheetRowCellCommandNames.ModifyCells,
           menuLabel: this.translation.translate("commands.labels." + SpreadsheetRowCellCommandNames.ModifyCells),
-          buttonLabel: "",//this.translation.translate('commands.labels.fillDown'),
-          tooltip: "",//this.translation.translate('commands.labels.fillDown')
+          buttonLabel: "",
+          tooltip: "",
         },
         {
           commandName: SpreadsheetRowCellCommandNames.CombineLikeItems,
@@ -849,38 +856,44 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
         {
           commandName: SpreadsheetRowCellCommandNames.ExpandAllRows,
           menuLabel: this.translation.translate("commands.labels." + SpreadsheetRowCellCommandNames.ExpandAllRows),
-          buttonLabel: "",//this.translation.translate('commands.labels.fillDown'),
-          tooltip: "",//this.translation.translate('commands.labels.fillDown')
+          buttonLabel: "",
+          tooltip: "",
         },
         {
           commandName: SpreadsheetRowCellCommandNames.CollapseAllRows,
           menuLabel: this.translation.translate("commands.labels." + SpreadsheetRowCellCommandNames.CollapseAllRows),
-          buttonLabel: "",//this.translation.translate('commands.labels.fillDown'),
-          tooltip: "",//this.translation.translate('commands.labels.fillDown')
+          buttonLabel: "",
+          tooltip: "",
         },
         {
           commandName: SpreadsheetRowCellCommandNames.ExpandRow,
           menuLabel: this.translation.translate("commands.labels." + SpreadsheetRowCellCommandNames.ExpandRow),
-          buttonLabel: "",//this.translation.translate('commands.labels.fillDown'),
-          tooltip: "",//this.translation.translate('commands.labels.fillDown')
+          buttonLabel: "",
+          tooltip: "",
         },
         {
           commandName: SpreadsheetRowCellCommandNames.CollapseRow,
           menuLabel: this.translation.translate("commands.labels." + SpreadsheetRowCellCommandNames.CollapseRow),
-          buttonLabel: "",//this.translation.translate('commands.labels.fillDown'),
-          tooltip: "",//this.translation.translate('commands.labels.fillDown')
+          buttonLabel: "",
+          tooltip: "",
         },
         {
           commandName: EstimateItemCommandNames.RepriceEstimateItem,
           menuLabel: this.translation.translate("commands.labels." + EstimateItemCommandNames.RepriceEstimateItem),
-          buttonLabel: "",//this.translation.translate('commands.labels.fillDown'),
-          tooltip: "",//this.translation.translate('commands.labels.fillDown')
+          buttonLabel: "",
+          tooltip: "",
         },
         {
-        commandName: EstimateItemCommandNames.RepriceCostLibraryItem,
-        menuLabel: this.translation.translate("commands.labels." + EstimateItemCommandNames.RepriceCostLibraryItem),
-        buttonLabel: "",//this.translation.translate('commands.labels.fillDown'),
-        tooltip: "",//this.translation.translate('commands.labels.fillDown')
+          commandName: EstimateItemCommandNames.RepriceCostLibraryItem,
+          menuLabel: this.translation.translate("commands.labels." + EstimateItemCommandNames.RepriceCostLibraryItem),
+          buttonLabel: "",
+          tooltip: "",
+        },
+        {
+          commandName: EstimateItemCommandNames.UpdateEstimateItemsFromLinkedMeasurements,
+          menuLabel: this.translation.translate("commands.labels." + EstimateItemCommandNames.UpdateEstimateItemsFromLinkedMeasurements),
+          buttonLabel: "",
+          tooltip: "",
         }
     ];
 

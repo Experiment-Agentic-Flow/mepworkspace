@@ -2,13 +2,12 @@ import { Injectable } from '@angular/core';
 import { ActionType, AnnotationGroupType, ObjectConnectionIds } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import { MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { TranslocoService } from '@jsverse/transloco';
 import { groupBy, sortBy } from 'lodash';
 import ActiveCanvas from '../+state/active-canvas';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
+import AnnotationSaveProcessor from '../core/annotation-save-processor';
 import { AnnotationObjectStyler } from '../core/annotation.object.styler';
 import Connection from '../core/connection';
-import DataSerializer from '../core/data-serializer';
 import Decoration from '../core/decoration';
 import { ObjectFactory } from '../core/object-factory';
 import { PasteManager } from '../core/paste-manager';
@@ -27,17 +26,16 @@ export class AnnotationClipboard {
   private _idsCache: Map<string, string> = new Map();
 
   constructor(
-    private annotationObjectStyler: AnnotationObjectStyler,
     private annotationObjectInfo: AnnotationObjectInfo,
-    private connection: Connection,
+    private annotationObjectStyler: AnnotationObjectStyler,
+    private annotationSaveProcessor: AnnotationSaveProcessor,
     private clipboardRulesService: ClipboardRulesService,
+    private connection: Connection,
     private cursorEventsProcessor: CursorEventsProcessor,
-    private dataSerializer: DataSerializer,
     private decoration: Decoration,
     private objectFactory: ObjectFactory,
     private pasteManager: PasteManager,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
-    private translocoService: TranslocoService,
     private workspaceUtil: WorkspaceUtil
   ) {}
 
@@ -198,7 +196,7 @@ export class AnnotationClipboard {
       this._groupIdCache.clear();
       this._idsCache.clear();
 
-      this.dataSerializer.saveObjects(clonedObjects, { isNew: true, actionType: ActionType.paste });
+      this.annotationSaveProcessor.saveAnnotationObjects(clonedObjects, { isNew: true, actionType: ActionType.paste });
     });
   }
 
@@ -302,10 +300,6 @@ export class AnnotationClipboard {
       case AnnotationGroupType.polygonWorkspace:
       case AnnotationGroupType.rectangularWorkspace: {
         const workspace = clonedObjects[0];
-        let label = this.translocoService.translate(`canvas.${workspace.groupType}Label`);
-        label = this.objectFactory.getWorkspaceIndexedLabel(label, workspace.groupType, workspace.id);
-        workspace.label = label;
-
         const collidingObjects = this.workspaceUtil.getCollidingObjects(workspace);
 
         if (collidingObjects.length > 0) {

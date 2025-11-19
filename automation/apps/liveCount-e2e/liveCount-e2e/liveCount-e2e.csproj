@@ -10,26 +10,29 @@
   <ItemGroup>
     <Compile Remove="Features\Annotations\FreehandHighlighter\CopyPaste\**" />
     <Compile Remove="Features\Annotations\FreehandHighlighter\Delete\**" />
-    <Compile Remove="Steps\Annotations\LinkedLength\ScaleChange\**" />
     <EmbeddedResource Remove="Features\Annotations\FreehandHighlighter\CopyPaste\**" />
     <EmbeddedResource Remove="Features\Annotations\FreehandHighlighter\Delete\**" />
-    <EmbeddedResource Remove="Steps\Annotations\LinkedLength\ScaleChange\**" />
     <None Remove="Features\Annotations\FreehandHighlighter\CopyPaste\**" />
     <None Remove="Features\Annotations\FreehandHighlighter\Delete\**" />
-    <None Remove="Steps\Annotations\LinkedLength\ScaleChange\**" />
     <SpecFlowFeatureFiles Remove="Features\Annotations\FreehandHighlighter\CopyPaste\**" />
     <SpecFlowFeatureFiles Remove="Features\Annotations\FreehandHighlighter\Delete\**" />
-    <SpecFlowFeatureFiles Remove="Steps\Annotations\LinkedLength\ScaleChange\**" />
     <SpecFlowObsoleteCodeBehindFiles Remove="Features\Annotations\FreehandHighlighter\CopyPaste\**" />
     <SpecFlowObsoleteCodeBehindFiles Remove="Features\Annotations\FreehandHighlighter\Delete\**" />
-    <SpecFlowObsoleteCodeBehindFiles Remove="Steps\Annotations\LinkedLength\ScaleChange\**" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Remove="AppExecutionEnv.json" />
   </ItemGroup>
   <ItemGroup>
     <UpToDateCheckInput Remove="features\settings\KeyboardShortcuts.feature" />
     <UpToDateCheckInput Remove="features\settings\SymbolPoints.feature" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="Magick.NET-Q8-AnyCPU" Version="14.8.2" />
+    <Content Include="AppExecutionEnv.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Magick.NET-Q8-AnyCPU" Version="14.9.1" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
     <PackageReference Include="Selenium.WebDriver.ChromeDriver" Version="141.0.7390.5400" />
     <PackageReference Include="SpecFlow.xUnit" Version="3.9.74" />
@@ -154,9 +157,6 @@
     </Compile>
   </ItemGroup>
   <ItemGroup>
-    <None Update="AppExecutionEnv.json">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
     <None Update="DevEnv.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
@@ -330,8 +330,6 @@
     <Folder Include="Features\Annotations\FreehandHighlighter\BasicDraw\" />
     <Folder Include="Features\Annotations\LineHighlighter\Basic Draw\" />
     <Folder Include="Features\Annotations\LinkedLength\Isometric\" />
-    <Folder Include="Features\Annotations\LinkedLength\Move\" />
-    <Folder Include="Features\Annotations\LinkedLength\ScaleChange\" />
     <Folder Include="Features\Annotations\LinkedViews\BasicDraw\" />
     <Folder Include="Features\Annotations\AutomatedTakeoff\" />
     <Folder Include="Features\Annotations\VisibilitySettings\" />

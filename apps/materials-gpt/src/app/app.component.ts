@@ -13,14 +13,13 @@ validateDevExtremeLicense();
 })
 export class AppComponent {
   private unsubscribe$ = new Subject<void>();
-
   constructor(private mepAuthenticateFacade: MepAuthenticateFacade) {}
 
   ngOnInit(): void {
     this.mepAuthenticateFacade.sessionToken$.pipe(takeUntil(this.unsubscribe$)).subscribe((sessionToken) => {
       if (sessionToken) {
         this.mepAuthenticateFacade.authenticatedLogin();
-      } 
+      }
     });
   }
 

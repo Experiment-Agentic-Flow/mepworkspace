@@ -45,16 +45,14 @@ describe('WbsItemsContainerComponent', () => {
           }
         }),
         TranslocoLocaleModule,
-        StoreModule.forRoot({})
-      ],
-      declarations: [
+        StoreModule.forRoot({}),
         WbsComponent,
         WbsItemsContainerComponent,
         WbsItemRowComponent,
         WbsSettingsComponent,
-        WbsSettingsLevelComponent, 
+        WbsSettingsLevelComponent,
         MockComponent(MoreMenuComponent),
-        TextInputComponent, TextInputErrorComponent, BsSimpleModalComponent, BsConfirmModalComponent, PrimaryButtonComponent,
+        TextInputComponent, TextInputErrorComponent, BsSimpleModalComponent, BsConfirmModalComponent, PrimaryButtonComponent
       ],
       providers: [
         { provide: Store },

@@ -79,4 +79,77 @@ describe('ApplicationSettings Selectors', () => {
       expect(result).toBe(false);
     });
   });
+  it('getCompanyDetails should return the company details from state', () => {
+    const companyDetails = { name: 'Test Company', id: '12345' };
+    storeState = {
+      applicationSettings: {
+        ...storeState.applicationSettings,
+        companyDetails: companyDetails,
+      },
+    };
+
+    const result = applicationSettingsQuery.getCompanyDetails(storeState);
+    expect(result).toEqual(companyDetails);
+  });
+
+  it('getCompanyDetails should return undefined when company details are not present', () => {
+    storeStateNotLoaded = {
+      applicationSettings: {
+        ...storeStateNotLoaded.applicationSettings,
+        companyDetails: undefined,
+      },
+    };
+
+    const result = applicationSettingsQuery.getCompanyDetails(storeStateNotLoaded);
+    expect(result).toBeUndefined();
+  });
+
+  it('getCompanyDetailsError should return error details when error type is "companyDetails"', () => {
+    const errorDetails = { message: 'Failed to save company details', code: 500 };
+    storeState = {
+      applicationSettings: {
+        ...storeState.applicationSettings,
+        error: { type: 'companyDetails', details: errorDetails },
+      },
+    };
+
+    const result = applicationSettingsQuery.getCompanyDetailsError(storeState);
+    expect(result).toEqual(errorDetails);
+  });
+
+  it('getCompanyDetailsError should return null when error type is not "companyDetails"', () => {
+    storeState = {
+      applicationSettings: {
+        ...storeState.applicationSettings,
+        error: { type: 'otherError', details: { message: 'Some other error' } },
+      },
+    };
+
+    const result = applicationSettingsQuery.getCompanyDetailsError(storeState);
+    expect(result).toBeNull();
+  });
+
+  it('getCompanyDetailsError should return null when error is null', () => {
+    storeState = {
+      applicationSettings: {
+        ...storeState.applicationSettings,
+        error: null,
+      },
+    };
+
+    const result = applicationSettingsQuery.getCompanyDetailsError(storeState);
+    expect(result).toBeNull();
+  });
+
+  it('getCompanyDetailsError should return null when error is undefined', () => {
+    storeState = {
+      applicationSettings: {
+        ...storeState.applicationSettings,
+        error: undefined,
+      },
+    };
+
+    const result = applicationSettingsQuery.getCompanyDetailsError(storeState);
+    expect(result).toBeNull();
+  });
 });

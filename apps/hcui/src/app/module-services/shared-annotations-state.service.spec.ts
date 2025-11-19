@@ -1,4 +1,6 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
@@ -8,20 +10,21 @@ import { ViewsFacade } from '@hcworkspace/shared/estimating/drawing-views/data-a
 import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
+import { SharedGraphicalTakeoffSettingsApi } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
 import { SharedGraphicalTakeoffSettingsFacade } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-data-access';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { SharedAnnotationStateService } from './shared-annotations-state.service';
-import { SharedGraphicalTakeoffSettingsApi } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
-import { signal } from '@angular/core';
-import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 
 describe('SharedAnnotationStateService', () => {
   let viewsFacade: ViewsFacade;
   let sharedGraphicalTakeoffSettingsApi: SharedGraphicalTakeoffSettingsApi;
+  let takeoffPanelFacade: TakeoffPanelFacade;
+
   const featureFlagsApiStub = <any>{
     featureFlagData$: of(),
   };
@@ -97,6 +100,9 @@ describe('SharedAnnotationStateService', () => {
 
   beforeEach(() => {
     viewsFacade = MockService(ViewsFacade);
+    takeoffPanelFacade = MockService(TakeoffPanelFacade, {
+      isTakeoffPanelOpen$: of(false),
+    });
 
     TestBed.configureTestingModule({
       imports: [
@@ -124,6 +130,7 @@ describe('SharedAnnotationStateService', () => {
         { provide: ViewsFacade, useFactory: () => viewsFacade },
         { provide: AnnotationsFacade, useFactory: () => MockService(AnnotationsFacade) },
         { provide: SharedGraphicalTakeoffSettingsApi, useValue: sharedGraphicalTakeoffSettingsApi },
+        { provide: TakeoffPanelFacade, useValue: takeoffPanelFacade },
       ],
     });
   });
@@ -339,6 +346,26 @@ describe('SharedAnnotationStateService', () => {
     subject.drawingsListFilterText$.subscribe((text) => {
       expect(text).toEqual(searchText);
       done();
+    });
+  });
+
+  describe('showFlyoutForCurrentRun$', () => {
+    it('should emit true when takeoff panel is closed', () => {
+      const subject = TestBed.inject(SharedAnnotationStateService);
+
+      const emits = [];
+      subject.showFlyoutForCurrentRun$.subscribe((e) => emits.push(e));
+
+      expect(emits[0]).toBe(true);
+    });
+
+    it('should emit false when takeoff panel is open', () => {
+      const takeoffPanelFacade = TestBed.inject(TakeoffPanelFacade);
+      takeoffPanelFacade.isTakeoffPanelOpen$ = of(true);
+      const subject = TestBed.inject(SharedAnnotationStateService);
+      const emits = [];
+      subject.showFlyoutForCurrentRun$.subscribe((e) => emits.push(e));
+      expect(emits[0]).toBe(false);
     });
   });
 });

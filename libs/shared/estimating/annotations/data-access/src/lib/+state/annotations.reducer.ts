@@ -38,7 +38,6 @@ import {
   deleteTakeoffSuccess,
   discardPendingAnnotationGroup,
   discardPendingAnnotationGroupsByMultiPageId,
-  linkAnnotationSuccess,
   loadDrawingAnnotations,
   loadDrawingAnnotationsSuccess,
   manuallyAlignDrawingsError,
@@ -187,6 +186,9 @@ export function annotationsReducer(
         Object.values(baseFilters.workspaces).forEach((workspace) => {
           workspace.isVisible = false;
         });
+        Object.values(baseFilters.pathways).forEach((pathway) => {
+          pathway.isVisible = false;
+        });
 
         state = {
           ...state,
@@ -249,6 +251,7 @@ export function annotationsReducer(
       };
       break;
     }
+
     case commitPendingAnnotationGroups.type: {
       // Moving the pending annotation group to be committed to `annotationGroupsBeingSaved`. If the group was
       // still pending and another save request came in, the newest changes would not be saved to the server (see
@@ -372,6 +375,7 @@ export function annotationsReducer(
       Object.values(baseFilters.users).forEach((x) => (x.isVisible = false));
       Object.values(baseFilters.layers).forEach((x) => (x.isVisible = false));
       Object.values(baseFilters.workspaces).forEach((x) => (x.isVisible = false));
+      Object.values(baseFilters.pathways).forEach((x) => (x.isVisible = false));
       action.annotationGroups.forEach((group) => {
         if (group.annotations.some((annotation) => annotation.hidden === true)) {
           return;
@@ -397,6 +401,15 @@ export function annotationsReducer(
             baseFilters.workspaces[workspaceLabel].isVisible = true;
           } else {
             baseFilters.workspaces[workspaceLabel] = { checked: true, isVisible: true };
+          }
+        }
+
+        const pathwayDescription = 'customDescription' in group ? group.customDescription : undefined;
+        if (pathwayDescription) {
+          if (baseFilters.pathways[pathwayDescription]) {
+            baseFilters.pathways[pathwayDescription].isVisible = true;
+          } else {
+            baseFilters.pathways[pathwayDescription] = { checked: true, isVisible: true };
           }
         }
       });
@@ -742,7 +755,6 @@ export function annotationsReducer(
       break;
     }
 
-    case linkAnnotationSuccess.type:
     case AnnotationCommands.syncLinkedAnnotationGroup.type: {
       const annotationGroups = [...state.annotationGroups];
       const linkedAnnotationGroup = annotationGroups.find(
@@ -978,8 +990,7 @@ function onSave(previousState: AnnotationsState, saveObjects: AnnotationGroupSav
       if (saveObject.crudOperation === CrudOperation.delete) {
         annotationGroups.splice(existingIndex, 1);
         deletedGroupIds.push(saveObject.annotationGroup.id);
-      } else {
-        // if save
+      } else if (saveObject.crudOperation === CrudOperation.save) {
         const replaced = annotationGroups[existingIndex];
         replacedAnnotationGroups.push(replaced);
         savedGroupIds.push(saveObject.annotationGroup.id);
@@ -993,8 +1004,7 @@ function onSave(previousState: AnnotationsState, saveObjects: AnnotationGroupSav
     } else {
       if (saveObject.crudOperation === CrudOperation.delete) {
         deletedGroupIds.push(saveObject.annotationGroup.id);
-      } else {
-        // if save
+      } else if (saveObject.crudOperation === CrudOperation.save) {
         if (saveObject.annotationGroup.drawingId === previousState.drawingId) {
           // update first any multi-page groups associated with the current drawing and saved group
           updateMultiPageGroups(annotationGroups, saveObject.annotationGroup);
@@ -1069,7 +1079,7 @@ function updateMultiPagePendingAnnotations(
               ) &&
               pendingGroup.annotations.some(
                 (annotation) =>
-                  'multiDrawingLink' in annotation && annotation.multiDrawingLink.linkPointId === 'PENDING'
+                  'multiDrawingLink' in annotation && annotation.multiDrawingLink?.linkPointId === 'PENDING'
               )
           )
         );

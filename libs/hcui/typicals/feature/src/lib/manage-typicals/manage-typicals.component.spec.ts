@@ -11,6 +11,7 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockModule } from 'ng-mocks';
 import { of } from 'rxjs';
 import { ManageTypicalsComponent } from './manage-typicals.component';
+import { signal } from '@angular/core';
 
 describe('ManageTypicalsComponent', () => {
   let component: ManageTypicalsComponent;
@@ -60,7 +61,7 @@ describe('ManageTypicalsComponent', () => {
     };
 
     const wbsHcuiApiStub = {
-      customerForestId$: of('123456'),
+      customerForestId: signal('123456'),
     };
 
     await TestBed.configureTestingModule({
@@ -466,7 +467,7 @@ describe('ManageTypicalsComponent', () => {
       const createTypicalSpy = jest.spyOn(typicalsFacade, 'createTypical');
 
       const wbsApi: HcuiWbsApi = TestBed.inject(HcuiWbsApi);
-      wbsApi.customerForestId$ = of('123456');
+      wbsApi.customerForestId = signal('123456');
 
       const wbsTag: WbsTagForTypical = { id: '123', name: 'tag', quantity: 3 };
       component.onWbsTagListUpdated(wbsTag);
@@ -877,6 +878,215 @@ describe('ManageTypicalsComponent', () => {
       component.ngOnDestroy();
 
       expect(setSelectedItemsSpy).toHaveBeenCalledWith([]);
+    });
+  });
+
+  describe('initializeAccordion', () => {
+    beforeEach(() => {
+      localStorage.clear();
+    });
+
+    it('should initialize accordionItems with two items', () => {
+      component.initializeAccordion();
+
+      expect(component.accordionItems).toEqual([
+        { id: 0, title: 'wbs' },
+        { id: 1, title: 'items' },
+      ]);
+    });
+
+    it('should initialize accordionSelectedItems with both items when neither is collapsed', () => {
+      localStorage.setItem('typicals-wbs', 'expand');
+      localStorage.setItem('typicals-items', 'expand');
+
+      component.initializeAccordion();
+
+      expect(component.accordionSelectedItems).toEqual([
+        { id: 0, title: 'wbs' },
+        { id: 1, title: 'items' },
+      ]);
+    });
+
+    it('should initialize accordionSelectedItems with only first item when items is collapsed', () => {
+      localStorage.setItem('typicals-wbs', 'expand');
+      localStorage.setItem('typicals-items', 'collapse');
+
+      component.initializeAccordion();
+
+      expect(component.accordionSelectedItems).toEqual([{ id: 0, title: 'wbs' }]);
+    });
+
+    it('should initialize accordionSelectedItems with only second item when wbs is collapsed', () => {
+      localStorage.setItem('typicals-wbs', 'collapse');
+      localStorage.setItem('typicals-items', 'expand');
+
+      component.initializeAccordion();
+
+      expect(component.accordionSelectedItems).toEqual([{ id: 1, title: 'items' }]);
+    });
+
+    it('should initialize accordionSelectedItems as empty when both are collapsed', () => {
+      localStorage.setItem('typicals-wbs', 'collapse');
+      localStorage.setItem('typicals-items', 'collapse');
+
+      component.initializeAccordion();
+
+      expect(component.accordionSelectedItems).toEqual([]);
+    });
+
+    it('should treat missing localStorage items as expanded by default', () => {
+      component.initializeAccordion();
+
+      expect(component.accordionSelectedItems).toEqual([
+        { id: 0, title: 'wbs' },
+        { id: 1, title: 'items' },
+      ]);
+    });
+  });
+
+  describe('onAccordionSelectionChanged', () => {
+    beforeEach(() => {
+      localStorage.clear();
+      component.initializeAccordion();
+    });
+
+    it('should set wbs to expand and items to expand when both items are selected', () => {
+      const selectedItems = [component.accordionItems[0], component.accordionItems[1]];
+      const mockEvent = {
+        component: {
+          option: jest.fn((key: string) => {
+            if (key === 'selectedItems') {
+              return selectedItems;
+            }
+            if (key === 'items') {
+              return component.accordionItems;
+            }
+            return [];
+          }),
+        },
+      };
+
+      component.onAccordionSelectionChanged(mockEvent);
+
+      expect(localStorage.getItem('typicals-wbs')).toBe('expand');
+      expect(localStorage.getItem('typicals-items')).toBe('expand');
+    });
+
+    it('should set wbs to expand and items to collapse when only first item is selected', () => {
+      const selectedItems = [component.accordionItems[0]];
+      const mockEvent = {
+        component: {
+          option: jest.fn((key: string) => {
+            if (key === 'selectedItems') {
+              return selectedItems;
+            }
+            if (key === 'items') {
+              return component.accordionItems;
+            }
+            return [];
+          }),
+        },
+      };
+
+      component.onAccordionSelectionChanged(mockEvent);
+
+      expect(localStorage.getItem('typicals-wbs')).toBe('expand');
+      expect(localStorage.getItem('typicals-items')).toBe('collapse');
+    });
+
+    it('should set wbs to collapse and items to expand when only second item is selected', () => {
+      const selectedItems = [component.accordionItems[1]];
+      const mockEvent = {
+        component: {
+          option: jest.fn((key: string) => {
+            if (key === 'selectedItems') {
+              return selectedItems;
+            }
+            if (key === 'items') {
+              return component.accordionItems;
+            }
+            return [];
+          }),
+        },
+      };
+
+      component.onAccordionSelectionChanged(mockEvent);
+
+      expect(localStorage.getItem('typicals-wbs')).toBe('collapse');
+      expect(localStorage.getItem('typicals-items')).toBe('expand');
+    });
+
+    it('should set both to collapse when no items are selected', () => {
+      const mockEvent = {
+        component: {
+          option: jest.fn((key: string) => {
+            if (key === 'selectedItems') {
+              return [];
+            }
+            if (key === 'items') {
+              return component.accordionItems;
+            }
+            return [];
+          }),
+        },
+      };
+
+      component.onAccordionSelectionChanged(mockEvent);
+
+      expect(localStorage.getItem('typicals-wbs')).toBe('collapse');
+      expect(localStorage.getItem('typicals-items')).toBe('collapse');
+    });
+
+    it('should handle null or undefined selectedItems gracefully', () => {
+      const mockEvent = {
+        component: {
+          option: jest.fn((key: string) => {
+            if (key === 'selectedItems') {
+              return null;
+            }
+            if (key === 'items') {
+              return component.accordionItems;
+            }
+            return [];
+          }),
+        },
+      };
+
+      expect(() => component.onAccordionSelectionChanged(mockEvent)).not.toThrow();
+      expect(localStorage.getItem('typicals-wbs')).toBe('collapse');
+      expect(localStorage.getItem('typicals-items')).toBe('collapse');
+    });
+
+    it('should call component.option with "selectedItems" and "items" parameters', () => {
+      const selectedItems = [component.accordionItems[0]];
+      const mockEvent = {
+        component: {
+          option: jest.fn((key: string) => {
+            if (key === 'selectedItems') {
+              return selectedItems;
+            }
+            if (key === 'items') {
+              return component.accordionItems;
+            }
+            return [];
+          }),
+        },
+      };
+
+      component.onAccordionSelectionChanged(mockEvent);
+
+      expect(mockEvent.component.option).toHaveBeenCalledWith('selectedItems');
+      expect(mockEvent.component.option).toHaveBeenCalledWith('items');
+    });
+  });
+
+  describe('ngOnInit - accordion initialization', () => {
+    it('should call initializeAccordion on component initialization', () => {
+      const initializeAccordionSpy = jest.spyOn(component, 'initializeAccordion');
+
+      component.ngOnInit();
+
+      expect(initializeAccordionSpy).toHaveBeenCalled();
     });
   });
 });

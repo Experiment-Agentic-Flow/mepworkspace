@@ -11,7 +11,7 @@ import { MockEstimate } from './mockestimate'
 import { WbsTypeClients } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { TwineException } from "@hcworkspace/ecui/utils-common";
 import { TotalsPageItem } from './totalspageitem'
-import { WbsEstimateIntersectDto } from "libs/ecui/shared/work-breakdown-structures/data-access/src/lib/models/dto/wbs-estimate-intersect"
+import { WbsEstimateIntersectDto } from "@hcworkspace/ecui/shared/work-breakdown-structures/data-access"
 import { KeyQuantityType } from "@hcworkspace/ecui/shared/keyquantitytypes/data-access"
 import { WbsHierarchy as WbsHierarchyVM  } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 

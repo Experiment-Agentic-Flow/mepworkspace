@@ -1,5 +1,5 @@
 import { UpdateTakeoffSagaRequest } from '@hcworkspace/hcui/takeoff/orchestrator/model';
-import { ActionType, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { createAction, props } from '@ngrx/store';
@@ -22,6 +22,7 @@ export const linkLineItemAnnotation = createAction(
       itemDescription: string;
       annotationSourceName: string;
       drawingId: string;
+      annotationGroupsToSave?: AnnotationGroup[];
     };
   }) => ({ payload })
 );
@@ -54,7 +55,7 @@ export const updateLineItemsByChangingAnnotationGroups = createAction(
   (payload: {
     batchToSend: {
       annotationDetails: { annotationGroup: AnnotationGroup; countedCount: number; countedLength: number };
-    }[],
+    }[];
   }) => ({ payload })
 );
 

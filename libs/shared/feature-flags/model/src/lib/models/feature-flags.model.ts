@@ -1,4 +1,5 @@
 export interface IFeatureToggle {
+  [key: string]: boolean;
   PriceSummary: boolean;
   BreakdownFactor: boolean;
   TruEst_UKLicense: boolean;
@@ -17,6 +18,7 @@ export interface IFeatureToggle {
   LC_3dQuantityTakeoff: boolean;
   TruEst_LC_BranchLengthTakeoff: boolean;
   TruEst_Hvac_Dynamic_Forms: boolean;
+  TruEst_DEV_EstimateLandingPage: boolean;
   TruEst_DEV_TopazPriceUpdate_Mock: boolean;
   TruEst_DEV_RecommendedProducts: boolean;
   TruEst_DEV_ShowSourceName: boolean;
@@ -26,9 +28,12 @@ export interface IFeatureToggle {
   TruEst_DEV_FilterTopazResults: boolean;
   DEV_TruEst_Quotes: boolean;
   TruEst_Designations_AutoCreate: boolean;
+  TruEst_DEV_Designations_AutoCreate_MR: boolean;
+  C2F_Repair: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
+  [key: string]: boolean;
   PriceSummary: boolean;
   BreakdownFactor: boolean;
   TruEst_UKLicense: boolean;
@@ -51,6 +56,7 @@ export class FeatureToggleData implements IFeatureToggle {
   LC_3dQuantityTakeoff: boolean;
   TruEst_LC_BranchLengthTakeoff: boolean;
   TruEst_Hvac_Dynamic_Forms: boolean;
+  TruEst_DEV_EstimateLandingPage: boolean;
   TruEst_DEV_SaveEditedAssembly: boolean;
   TruEst_DEV_TopazPriceUpdate_Mock: boolean;
   TruEst_DEV_RecommendedProducts: boolean;
@@ -63,6 +69,8 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_DEV_FilterTopazResults: boolean;
   DEV_TruEst_Quotes: boolean;
   TruEst_Designations_AutoCreate: boolean;
+  TruEst_DEV_Designations_AutoCreate_MR: boolean;
+  C2F_Repair: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -88,6 +96,7 @@ export const initialFeatureData: FeatureToggleData = {
   LC_3dQuantityTakeoff: false,
   TruEst_LC_BranchLengthTakeoff: false,
   TruEst_Hvac_Dynamic_Forms: false,
+  TruEst_DEV_EstimateLandingPage: false,
   TruEst_DEV_SaveEditedAssembly: false,
   TruEst_DEV_TopazPriceUpdate_Mock: false,
   TruEst_DEV_RecommendedProducts: false,
@@ -100,4 +109,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_DEV_FilterTopazResults: false,
   DEV_TruEst_Quotes: false,
   TruEst_Designations_AutoCreate: false,
+  TruEst_DEV_Designations_AutoCreate_MR: false,
+  C2F_Repair: false
 };

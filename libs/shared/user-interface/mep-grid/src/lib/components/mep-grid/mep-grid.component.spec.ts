@@ -118,7 +118,7 @@ describe('MEPGridComponent', () => {
         MockComponent(ToolbarTemplatesComponent),
         MockComponent(MepInfographicComponent),
       ],
-      schemas: [ CUSTOM_ELEMENTS_SCHEMA ]
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
     TestBed.overrideProvider(MepGridRowEditingService, { useValue: rowEditingService });
     TestBed.overrideProvider(CustomCellTemplateLoaderService, { useValue: customCellTemplateLoaderService });
@@ -204,6 +204,7 @@ describe('MEPGridComponent', () => {
       Object.defineProperty(rowService, 'isRowDirty', {
         get: jest.fn().mockReturnValue(newRowHasChangesSignal),
       });
+      jest.spyOn(rowService, 'focusLastEditedCell');
       const { fixture, component } = initComponent();
 
       const emitSpy = jest.spyOn(component.gridApiReady, 'emit');
@@ -217,9 +218,7 @@ describe('MEPGridComponent', () => {
 
       api.focusLastEditedCell();
 
-      expect(component.dxGrid.instance.editCell).toHaveBeenCalledWith(0, 2);
-      expect(component.dxGrid.instance.getCellElement).toHaveBeenCalledWith(0, 2);
-      expect(component.dxGrid.instance.focus).toHaveBeenCalledWith(lastFocusedCell);
+      expect(rowService.focusLastEditedCell).toHaveBeenCalledWith(component.dxGrid);
     });
   });
 
@@ -439,6 +438,42 @@ describe('MEPGridComponent', () => {
         expect(eventSpy).toHaveBeenCalledWith(eventArgs);
       });
     });
+
+    it(`should NOT delegate editingStart to the row editing service if consumer cancelled`, () => {
+      const consumerCancellingEditingStart = (e) => {
+        e.cancel = true;
+      };
+      const rowService = TestBed.inject(MepGridRowEditingService);
+      const eventSpy = jest.spyOn(rowService, 'onEditingStart' as any);
+      const { fixture, component } = initComponent();
+      component.gridOptions.onEditingStart = consumerCancellingEditingStart;
+      fixture.detectChanges();
+
+      // Act
+      const eventArgs = { cancel: false };
+      consumerCancellingEditingStart(eventArgs);
+      component.gridOptions.onEditingStart(eventArgs as any);
+
+      expect(eventSpy).not.toHaveBeenCalledWith(eventArgs);
+    });
+
+    it(`should delegate editingStart to the row editing service if consumer did NOT cancel`, () => {
+      const consumerNonCancellingEditingStart = (e) => {
+        e.cancel = false;
+      };
+      const rowService = TestBed.inject(MepGridRowEditingService);
+      const eventSpy = jest.spyOn(rowService, 'onEditingStart' as any);
+      const { fixture, component } = initComponent();
+      component.gridOptions.onEditingStart = consumerNonCancellingEditingStart;
+      fixture.detectChanges();
+
+      // Act
+      const eventArgs = { cancel: false };
+      consumerNonCancellingEditingStart(eventArgs);
+      component.gridOptions.onEditingStart(eventArgs as any);
+
+      expect(eventSpy).toHaveBeenCalledWith(eventArgs);
+    });
   });
 
   describe('Templates', () => {
@@ -478,6 +513,52 @@ describe('MEPGridComponent', () => {
         const loadCustomCellTemplatesSpy = jest.spyOn(customCellTemplateLoaderService, 'loadCustomCellTemplates');
 
         component.ngOnInit();
+
+        expect(loadCustomCellTemplatesSpy).toHaveBeenCalledWith(
+          component.gridOptions.columns,
+          component.gridOptions.extensionMethods,
+          component.templateHost
+        );
+      });
+
+      it('should call the loadCustomCellTemplates with the correct parameters when grid options are changed', () => {
+        const customCellTemplateLoaderService = TestBed.inject(CustomCellTemplateLoaderService);
+
+        const loadCustomCellTemplatesSpy = jest.spyOn(customCellTemplateLoaderService, 'loadCustomCellTemplates');
+
+        component.gridOptions = {
+          columns: [
+            {
+              dataField: 'newColumn2',
+              name: 'newColumn2 ',
+            },
+            {
+              dataField: 'newColumn1',
+              name: 'newColumn1',
+            },
+          ],
+        };
+
+        component.ngOnChanges({
+          gridOptions: {
+            previousValue: {
+              ...component.gridOptions,
+              columns: [
+                {
+                  dataField: 'oldColumn1',
+                  name: 'oldColumn1',
+                },
+                 {
+                  dataField: 'oldColumn2',
+                  name: 'oldColumn2',
+                },
+              ],
+            },
+            currentValue: component.gridOptions,
+            firstChange: false,
+            isFirstChange: () => false,
+          },
+        });
 
         expect(loadCustomCellTemplatesSpy).toHaveBeenCalledWith(
           component.gridOptions.columns,
@@ -852,6 +933,7 @@ describe('MEPGridComponent', () => {
 
       const epEventWrongType = { parentType: '' } as EditorPreparingEvent;
       const epEvent = {
+        dataField: 'anyField',
         parentType: 'dataRow',
         editorElement: { style: {} },
         editorOptions: { disabled: false },
@@ -887,9 +969,10 @@ describe('MEPGridComponent', () => {
     });
   });
 
-  describe('Summary read only cell', () => {
+  describe('Grid read only cell', () => {
     let fixture: ComponentFixture<MEPGridComponent>;
     let component: MEPGridComponent;
+
     beforeEach(() => {
       ({ fixture, component } = initComponent({
         editing: {
@@ -902,6 +985,7 @@ describe('MEPGridComponent', () => {
         ],
       }));
     });
+
     it('should apply read only class for disable column editing', () => {
       fixture.detectChanges();
 
@@ -926,6 +1010,37 @@ describe('MEPGridComponent', () => {
       const columns = fixture.componentInstance.gridOptions.columns;
       expect(columns[0].cssClass).toEqual('custom-class read-only-cell');
       expect(columns[1].cssClass).toEqual('read-only-cell');
+    });
+
+    it('should apply read only class for column(s) allow editing is false when grid options change', () => {
+      fixture.detectChanges();
+      component.gridOptions.editing.allowUpdating = true;
+      component.gridOptions.columns = [
+        {
+          name: 'column1',
+          allowEditing: false,
+          cssClass: 'custom-class',
+        },
+        {
+          name: 'column2',
+          allowEditing: true,
+        },
+      ];
+
+      component.ngOnChanges({
+        gridOptions: {
+          previousValue: {
+            ...component.gridOptions,
+            columns: [component.gridOptions.columns[0]],
+          },
+          currentValue: component.gridOptions,
+          firstChange: false,
+          isFirstChange: () => false,
+        },
+      });
+
+      const columns = fixture.componentInstance.gridOptions.columns;
+      expect(columns[0].cssClass).toEqual('custom-class read-only-cell');
     });
   });
 
@@ -1080,6 +1195,38 @@ describe('MEPGridComponent', () => {
         showCheckBoxesMode: 'none',
       };
       fixture.detectChanges();
+
+      expect(fixture.componentInstance.gridOptions.columns[0].dataField).toEqual(rowSelectorColumn.dataField);
+    });
+
+    it('should show the row selector column when grid does not have checkbox mode selection and showRowSelector is enabled when gridOptions change', () => {
+      fixture.detectChanges();
+      component.gridOptions.selection = {
+        showRowSelector: true,
+        showCheckBoxesMode: 'none',
+      };
+      component.gridOptions.columns = [
+        {
+          dataField: 'itemId',
+          name: 'itemId',
+        },
+        {
+          dataField: 'anotherField',
+          name: 'anotherField',
+        },
+      ];
+
+      component.ngOnChanges({
+        gridOptions: {
+          previousValue: {
+            ...component.gridOptions,
+            columns: [component.gridOptions.columns[0]],
+          },
+          currentValue: component.gridOptions,
+          firstChange: false,
+          isFirstChange: () => false,
+        },
+      });
 
       expect(fixture.componentInstance.gridOptions.columns[0].dataField).toEqual(rowSelectorColumn.dataField);
     });
@@ -1771,13 +1918,33 @@ describe('MEPGridComponent', () => {
         );
       });
 
-      it('should be positioned in the left side of the toolbar', () => {
+      it('should be positioned in the left side of the toolbar by default', () => {
         fixture.detectChanges();
 
         const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
 
         const columnPickerItem = toolbarArgs.items.find((i) => i.id === columnPickerActionId);
         expect(columnPickerItem).toEqual(expect.objectContaining({ id: columnPickerActionId, location: 'before' }));
+      });
+
+      it('should be positioned in the left side of the toolbar when columnPickerLocation is "left"', () => {
+        component.gridOptions.toolbarOptions.columnPickerLocation = 'left';
+        fixture.detectChanges();
+
+        const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
+
+        const columnPickerItem = toolbarArgs.items.find((i) => i.id === columnPickerActionId);
+        expect(columnPickerItem).toEqual(expect.objectContaining({ id: columnPickerActionId, location: 'before' }));
+      });
+
+      it('should be positioned in the right side of the toolbar when columnPickerLocation is "right"', () => {
+        component.gridOptions.toolbarOptions.columnPickerLocation = 'right';
+        fixture.detectChanges();
+
+        const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
+
+        const columnPickerItem = toolbarArgs.items.find((i) => i.id === columnPickerActionId);
+        expect(columnPickerItem).toEqual(expect.objectContaining({ id: columnPickerActionId, location: 'after' }));
       });
 
       it('should display the column picker image', () => {
@@ -2362,7 +2529,7 @@ describe('MEPGridComponent', () => {
         // Act
         component.onColumnPickerSelectionChanged({
           selection: [
-            { key: 'columnA', isSelected: false },
+            { key: 'columnA', isSelected: false, dataField: 'columnA' },
             { key: 'columnB', isSelected: false },
           ] as any,
         });
@@ -2657,6 +2824,31 @@ describe('MEPGridComponent', () => {
       expect(mockCustomCellTemplateComponent.instance.isGroupingApplied).toBeTrue();
     });
 
+    it('should set grouping applied on custom components when grid options changes', (done) => {
+      component.allGroups = [
+        { id: 'itemType', name: 'itemType' },
+        { id: 'supplier', name: 'supplier' },
+      ];
+
+      component.ngOnChanges({
+        gridOptions: {
+          previousValue: {
+            ...component.gridOptions,
+            columns: [component.gridOptions.columns[0]],
+          },
+          currentValue: component.gridOptions,
+          firstChange: false,
+          isFirstChange: () => false,
+        },
+      });
+
+      requestAnimationFrame(() => {
+        expect(component.isGroupingApplied).toBeTrue();
+        expect(mockCustomCellTemplateComponent.instance.isGroupingApplied).toBeTrue();
+        done();
+      });
+    });
+
     it('should show selected groupings in selection popup if column have allow grouping enabled', () => {
       component.gridOptions.selection = { showRowSelector: true };
       component.gridOptions.columns = [
@@ -2768,7 +2960,8 @@ describe('MEPGridComponent', () => {
     it('should not be added as a toolbar item if it already exists', () => {
       fixture.detectChanges();
 
-      component.gridOptions.toolbarOptions.items = [{ id: selectedItemsCountId }];const transloco = TestBed.inject(TranslocoService);
+      component.gridOptions.toolbarOptions.items = [{ id: selectedItemsCountId }];
+      const transloco = TestBed.inject(TranslocoService);
       transloco.translate = jest
         .fn()
         .mockName('translate')
@@ -2822,8 +3015,8 @@ describe('MEPGridComponent', () => {
         instance: {
           clearSelection: jest.fn().mockImplementation(() => {
             component.onSelectionChanged({} as any);
-          })
-        }
+          }),
+        },
       } as any;
       jest.spyOn(component.dxGrid.instance, 'clearSelection');
       component.onClearGridSelection();

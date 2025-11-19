@@ -1,9 +1,9 @@
 import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { RouterModule, Routes } from '@angular/router';
-import { ChangeAssociatedProjectComponent, JobsComponent, jobsRoutes } from '@hcworkspace/livecount/jobs/feature';
+import { ChangeAssociatedProjectComponent, JobsComponent, jobsRoutes, AllJobsBreadcrumbResolver } from '@hcworkspace/livecount/jobs/feature';
 import { ModelsResolver } from '@hcworkspace/livecount/models/feature';
-import { ManageProjectComponent, projectRoutes } from '@hcworkspace/livecount/projects/feature';
+import { ManageProjectComponent, projectRoutes, ProjectsBreadcrumbResolver } from '@hcworkspace/livecount/projects/feature';
 import { QuantityTakeoffResolver } from '@hcworkspace/livecount/quantity-takeoff/feature';
 import { ROUTE_PATHS } from '@hcworkspace/livecount/utilities/routing';
 import {
@@ -23,6 +23,7 @@ import {
 } from '@hcworkspace/shared/platform/mep-license/feature';
 import { ProjectsResolverService } from '@hcworkspace/shared/platform/projects/feature';
 import { RedirectComponent, canDeactivate } from '@hcworkspace/shared/utilities/routing';
+import { LiveCountEmbedLoginComponent } from './login/livecount-embed-login.component';
 import { menuType } from './menu/menu-type';
 import { canActivateCustomerSelection } from './services/guards/customer-selection.guard';
 import { canActivateWithActiveDrawings } from './services/guards/with-active-drawings.guard';
@@ -111,8 +112,14 @@ const routes: Routes = [
     path: ROUTE_PATHS.PROJECTS,
     children: [...projectRoutes],
     canActivate: [canActivateWithValidAuthentication, canActivateWithValidSelectedCustomerAndRegion],
-    resolve: { ProjectsResolverService },
+    resolve: { ProjectsResolverService, breadcrumbData: ProjectsBreadcrumbResolver },
     data: {
+      breadcrumb: {
+        showBreadcrumb: true,
+        label: (breadcrumb, activatedRouteSnapshot) => {
+          return activatedRouteSnapshot.data.breadcrumbData;
+        },
+      },
       menuType: menuType.home,
       menuItemIds: ['menuProjects'],
     },
@@ -142,8 +149,14 @@ const routes: Routes = [
       canActivateWithConnectLicense,
     ],
     canDeactivate: [canDeactivate],
-    resolve: { ProjectsResolverService, AllEstimatesResolverService },
+    resolve: { ProjectsResolverService, AllEstimatesResolverService, breadcrumbData: AllJobsBreadcrumbResolver },
     data: {
+      breadcrumb: {
+        label: (breadcrumb, activatedRouteSnapshot) => {
+          return activatedRouteSnapshot.data.breadcrumbData;
+        },
+        showBreadcrumb: true,
+      },
       standaloneBrowserAppGuard: { redirectTo: ROUTE_PATHS.DRAWINGS },
       connectLicenseGuard: { redirectTo: ROUTE_PATHS.JOBS },
       menuType: menuType.home,
@@ -222,7 +235,7 @@ const routes: Routes = [
       canActivateWithSelectedJob,
       canActivateWithFeatureFlag,
     ],
-    resolve: [ModelsResolver, QuantityTakeoffResolver],
+    resolve: [ModelsResolver, drawingsResolver, QuantityTakeoffResolver],
     data: {
       jobsGuard: { redirectTo: ROUTE_PATHS.JOBS },
       menuType: menuType.jobs,
@@ -255,7 +268,7 @@ const routes: Routes = [
   },
   { path: ROUTE_PATHS.TAKEOFF, redirectTo: ROUTE_PATHS.GRAPHICAL_TAKEOFF, pathMatch: 'full' },
   {
-    path: 'login',
+    path: ROUTE_PATHS.LOGIN,
     component: LoginComponent,
     data: {
       breadcrumb: { skip: true },
@@ -284,7 +297,8 @@ const routes: Routes = [
   },
   {
     // this route is used for Classic/CM
-    path: 'home/login',
+    // DEPRECATED: encourage consumers to use /embed instead
+    path: ROUTE_PATHS.HOME_LOGIN,
     component: LoginComponent,
     data: {
       breadcrumb: { skip: true },
@@ -299,8 +313,23 @@ const routes: Routes = [
   },
   {
     // this route is used for Anywhere
-    path: 'home/login2',
+    // DEPRECATED: encourage consumers to use /embed instead
+    path: ROUTE_PATHS.HOME_LOGIN2,
     component: LoginComponent,
+    data: {
+      breadcrumb: { skip: true },
+      topBarElements: <TopBarElements>{
+        isToggleAndTitleHidden: true,
+        isApplicationIconInteractive: false,
+        isGainsightHidden: true,
+        isUserSettingsHidden: true,
+      },
+      isSidebarShown: false,
+    },
+  },
+  {
+    path: ROUTE_PATHS.EMBED_LOGIN,
+    component: LiveCountEmbedLoginComponent,
     data: {
       breadcrumb: { skip: true },
       topBarElements: <TopBarElements>{

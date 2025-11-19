@@ -1,20 +1,23 @@
 import { Component, Input, Output, EventEmitter, AfterViewChecked, OnDestroy } from '@angular/core';
 import { DisplayCategory, FieldUtils, FocusHelper, TranslationLanguageChanged, ValuesProvider } from "@hcworkspace/ecui/utils-common";
 import { ConditionCriteria, ChangeType, DataType } from "@hcworkspace/ecui/utils-common-model";
-import { TranslocoService } from '@jsverse/transloco';
+import { TranslocoService, TranslocoDirective } from '@jsverse/transloco';
 import { Guid } from 'guid-typescript';
 import { Subject, Subscription } from 'rxjs';
 import { FilterChangeTypes, FilterChangeEvent } from '@hcworkspace/ecui/ui-common-model';
 import { ViewConditionInfo } from '../../view/view-info';
 import { FilterModel } from './filter-model';
-import { EmptyStateData } from '../empty-state/empty-state.component';
+import { EmptyStateData, EmptyStateComponent } from '../empty-state/empty-state.component';
 import { FilterItem } from '../filters/filter-conditions/filter-source';
+import { ClickOnEnterOrSpaceDirective } from '@hcworkspace/ecui/utils-common';
+import { NgClass, NgIf, NgFor } from '@angular/common';
+import { FilterRowComponent } from './filter-row.component';
 
 @Component({
   selector: 'twineworkspace-filter-panel',
   templateUrl: './filter-panel.component.html',
   styleUrls: ['./filter-panel.component.scss'],
-  standalone: false
+  imports: [TranslocoDirective, ClickOnEnterOrSpaceDirective, NgClass, EmptyStateComponent, NgIf, NgFor, FilterRowComponent]
 })
 export class FilterPanelComponent implements AfterViewChecked, OnDestroy {
   @Input('allViewConditionInfo') set setAllViewConditionInfo(value: ViewConditionInfo[]) {
@@ -90,8 +93,7 @@ export class FilterPanelComponent implements AfterViewChecked, OnDestroy {
     );
   }
 
-  constructor(private readonly translation: TranslocoService, /*private readonly filteringService: FilteringService*/
-    ) {
+  constructor(private readonly translation: TranslocoService) {
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
     this.languageChanged();  
     }

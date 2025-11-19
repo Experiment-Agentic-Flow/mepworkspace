@@ -327,4 +327,138 @@ describe('TakeoffAuditTrailGridToolbarHelperService', () => {
       expect(result).toEqual(`${featureScopeName}.disabledEditAssemblyButtonTooltip`);
     });
   });
+
+  describe('allowDuplicate', () => {
+    it('should return "DissableDuplicateButton" when no rows are selected', () => {
+      // Arrange
+      const rows: EstimateLineItem[] = [];
+
+      // Act
+      const result = service.allowDuplicate(rows);
+
+      // Assert
+      expect(result).toEqual('DissableDuplicateButton');
+    });
+
+    it('should return "InvalidSelectionForDuplicate" when selection contains a typical', () => {
+      // Arrange
+      const rows: EstimateLineItem[] = [
+        { id: '1', catalog: Catalog.Custom } as EstimateLineItem,
+        { id: '2', catalog: Catalog.Typical } as EstimateLineItem,
+      ];
+
+      // Act
+      const result = service.allowDuplicate(rows);
+
+      // Assert
+      expect(result).toEqual('InvalidSelectionForDuplicate');
+    });
+
+    it('should return "InvalidSelectionForDuplicate" when all selected items are typicals', () => {
+      // Arrange
+      const rows: EstimateLineItem[] = [
+        { id: '1', catalog: Catalog.Typical } as EstimateLineItem,
+        { id: '2', catalog: Catalog.Typical } as EstimateLineItem,
+      ];
+
+      // Act
+      const result = service.allowDuplicate(rows);
+
+      // Assert
+      expect(result).toEqual('InvalidSelectionForDuplicate');
+    });
+
+    it('should return "ValidSelectionForDuplicate" when a single non-typical item is selected', () => {
+      // Arrange
+      const rows: EstimateLineItem[] = [{ id: '1', catalog: Catalog.Custom } as EstimateLineItem];
+
+      // Act
+      const result = service.allowDuplicate(rows);
+
+      // Assert
+      expect(result).toEqual('ValidSelectionForDuplicate');
+    });
+
+    it('should return "ValidSelectionForDuplicate" when multiple non-typical items are selected', () => {
+      // Arrange
+      const rows: EstimateLineItem[] = [
+        { id: '1', catalog: Catalog.Custom } as EstimateLineItem,
+        { id: '2', catalog: Catalog.Assemblies } as EstimateLineItem,
+        { id: '3', catalog: Catalog.TopazComponent } as EstimateLineItem,
+      ];
+
+      // Act
+      const result = service.allowDuplicate(rows);
+
+      // Assert
+      expect(result).toEqual('ValidSelectionForDuplicate');
+    });
+  });
+
+  describe('allowChangeWorkBreakdown', () => {
+    it('should return "DissableChangeWorkBreakdownButton" when no rows are selected', () => {
+      // Arrange
+      const rows: EstimateLineItem[] = [];
+
+      // Act
+      const result = service.allowChangeWorkBreakdown(rows);
+
+      // Assert
+      expect(result).toEqual('DissableChangeWorkBreakdownButton');
+    });
+
+    it('should return "InvalidSelectionForChangeWorkBreakdown" when selection contains a typical', () => {
+      // Arrange
+      const rows: EstimateLineItem[] = [
+        { id: '1', catalog: Catalog.Custom } as EstimateLineItem,
+        { id: '2', catalog: Catalog.Typical } as EstimateLineItem,
+      ];
+
+      // Act
+      const result = service.allowChangeWorkBreakdown(rows);
+
+      // Assert
+      expect(result).toEqual('InvalidSelectionForChangeWorkBreakdown');
+    });
+
+    it('should return "InvalidSelectionForChangeWorkBreakdown" when all selected items are typicals', () => {
+      // Arrange
+      const rows: EstimateLineItem[] = [
+        { id: '1', catalog: Catalog.Typical } as EstimateLineItem,
+        { id: '2', catalog: Catalog.Typical } as EstimateLineItem,
+      ];
+
+      // Act
+      const result = service.allowChangeWorkBreakdown(rows);
+
+      // Assert
+      expect(result).toEqual('InvalidSelectionForChangeWorkBreakdown');
+    });
+
+    it('should return "ValidSelectionForChangeWorkBreakdown" when a single non-typical item is selected', () => {
+      // Arrange
+      const rows: EstimateLineItem[] = [{ id: '1', catalog: Catalog.Custom } as EstimateLineItem];
+
+      // Act
+      const result = service.allowChangeWorkBreakdown(rows);
+
+      // Assert
+      expect(result).toEqual('ValidSelectionForChangeWorkBreakdown');
+    });
+
+    it('should return "ValidSelectionForChangeWorkBreakdown" when multiple non-typical items are selected', () => {
+      // Arrange
+      const rows: EstimateLineItem[] = [
+        { id: '1', catalog: Catalog.Custom } as EstimateLineItem,
+        { id: '2', catalog: Catalog.Assemblies } as EstimateLineItem,
+        { id: '3', catalog: Catalog.TopazComponent } as EstimateLineItem,
+      ];
+
+      // Act
+      const result = service.allowChangeWorkBreakdown(rows);
+
+      // Assert
+      expect(result).toEqual('ValidSelectionForChangeWorkBreakdown');
+    });
+  });
 });

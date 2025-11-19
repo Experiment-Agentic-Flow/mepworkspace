@@ -7,20 +7,18 @@ import { HttpClientModule } from '@angular/common/http';
 import { StoreModule } from '@ngrx/store';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
-import { CosttypesFacade } from '@hcworkspace/ecui/shared/cost-types/data-access';
-import { CostTypeDto, CosttypeService } from '@hcworkspace/ecui/shared/cost-types/data-access';
-import { CostType as CostTypeVM } from '@hcworkspace/ecui/shared/cost-types/data-access';
+import { CosttypesFacade, CosttypeService } from '@hcworkspace/ecui/shared/cost-types/data-access';
+import { CostTypeDto, CostType as CostTypeVM } from '@hcworkspace/ecui/shared/cost-types/model';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { ChangeDetectorRef } from '@angular/core';
-import { CostCategory } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { CostCategory } from '@hcworkspace/ecui/shared/cost-types/model';
 import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';
 import {
   SnackbarService,
   TextInputComponent,
   SnackbarEntryMessageType,
   SnackbarEntryActionType,
-  SnackbarEntry,
   PrimaryButtonComponent,
   BreadcrumbComponent,
   ComboTitleComponent,
@@ -30,10 +28,10 @@ import {
   MoreMenuComponent,
 } from '@hcworkspace/ecui/ui-common';
 import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
-import { CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
+import { CdkDragDrop } from '@angular/cdk/drag-drop';
 import { MockComponent } from 'ng-mocks';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
-import { EditingCostTypeRow } from '../../editing-cost-type-row';
+import { EditingCostTypeRow } from '@hcworkspace/ecui/shared/cost-types/feature';
 
 describe('CostTypeTableComponent', () => {
   let component: CostTypeTableComponent;
@@ -112,19 +110,9 @@ describe('CostTypeTableComponent', () => {
     };
 
     await TestBed.configureTestingModule({
-      declarations: [
-        CostTypeTableComponent,
-        CostTypeRowComponent,
-        PrimaryButtonComponent,
-        BreadcrumbComponent,
-        ComboTitleComponent,
-        SpinnerComponent,
-        BsSimpleModalComponent,
-        TextInputComponent,
-        TextInputErrorComponent,
-        MockComponent(MoreMenuComponent),
-      ],
       imports: [
+        PrimaryButtonComponent,
+        ComboTitleComponent,
         UtilsCommonModule,
         RouterTestingModule,
         FormsModule,
@@ -138,6 +126,14 @@ describe('CostTypeTableComponent', () => {
         }),
         TranslocoLocaleModule,
         StoreModule.forRoot({}),
+        CostTypeTableComponent,
+        CostTypeRowComponent,
+        BreadcrumbComponent,
+        SpinnerComponent,
+        BsSimpleModalComponent,
+        TextInputComponent,
+        TextInputErrorComponent,
+        MockComponent(MoreMenuComponent),
       ],
       providers: [
         { provide: Store },
@@ -146,8 +142,8 @@ describe('CostTypeTableComponent', () => {
         { provide: SnackbarService, useFactory: () => snackBarServiceStub },
         { provide: NavigationFacade, useFactory: () => navigationFacadeStub },
         { provide: CosttypeService, useFactory: () => costTypeSerivceStub },
-      ],
-    }).compileComponents();
+    ],
+}).compileComponents();
   });
 
   beforeEach(() => {
