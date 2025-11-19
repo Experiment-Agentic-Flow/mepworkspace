@@ -212,6 +212,10 @@ export class UpdateEstimateItemsFromLinkedMeasurementsCommand {
           } finally {
             spinnerController.hideSpinner();
           }
+
+          if (reportSelectedItemPassesUpdated) {
+            this.takeoffCalculatorService.store(TakeoffCalculatorMessageKey.PassesChanged, new PassesChange(selectedEstimateItem.id, selectedEstimateItem.passesByNumber));                      
+          }
         },
         error: (err) => {
           this.snackbarService.show(
@@ -224,10 +228,6 @@ export class UpdateEstimateItemsFromLinkedMeasurementsCommand {
           spinnerController.hideSpinner();
         }
       });
-
-      if (reportSelectedItemPassesUpdated) {
-        this.takeoffCalculatorService.store(TakeoffCalculatorMessageKey.PassesChanged, new PassesChange(selectedEstimateItem.id, selectedEstimateItem.passesByNumber));                      
-      }
     });
   }
 
