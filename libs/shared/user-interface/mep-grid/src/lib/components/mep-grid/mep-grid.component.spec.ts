@@ -3279,8 +3279,8 @@ describe('MEPGridComponent', () => {
         component.dxGrid.instance = {
           ...component.dxGrid.instance,
           getVisibleColumns: jest.fn().mockReturnValue([
-            { name: 'itemId', filterValue: 'test', filterValues: null },
-            { name: 'description', filterValue: null, filterValues: ['value1'] },
+            { name: 'itemId', filterValue: 'test', filterValues: null, selectedFilterOperation: null },
+            { name: 'description', filterValue: null, filterValues: ['value1'], selectedFilterOperation: null },
           ]),
           columnOption: jest.fn(),
           beginUpdate: jest.fn(),
@@ -3301,6 +3301,34 @@ describe('MEPGridComponent', () => {
         expect(component.dxGrid.instance.columnOption).toHaveBeenCalledWith('description', 'filterValues', null);
       });
 
+      it('should clear selected filter operations if set', () => {
+        component.dxGrid.instance.getVisibleColumns = jest.fn().mockReturnValue([
+          { name: 'itemId', filterValue: 'test', filterValues: null, selectedFilterOperation: 'contains' },
+          { name: 'description', filterValue: null, filterValues: ['value1'], selectedFilterOperation: 'startswith' },
+          { name: 'price', filterValue: 100, filterValues: null, selectedFilterOperation: null },
+          { name: 'category', filterValue: null, filterValues: null, selectedFilterOperation: undefined },
+        ]);
+
+        component.onClearFilters();
+
+        expect(component.dxGrid.instance.columnOption).toHaveBeenCalledWith('itemId', 'selectedFilterOperation', null);
+        expect(component.dxGrid.instance.columnOption).toHaveBeenCalledWith(
+          'description',
+          'selectedFilterOperation',
+          null
+        );
+        expect(component.dxGrid.instance.columnOption).not.toHaveBeenCalledWith(
+          'price',
+          'selectedFilterOperation',
+          null
+        );
+        expect(component.dxGrid.instance.columnOption).not.toHaveBeenCalledWith(
+          'category',
+          'selectedFilterOperation',
+          null
+        );
+      });
+
       it('should use beginUpdate and endUpdate for batch operations', () => {
         component.onClearFilters();
 
@@ -3316,8 +3344,8 @@ describe('MEPGridComponent', () => {
 
       it('should handle columns with no active filters', () => {
         component.dxGrid.instance.getVisibleColumns = jest.fn().mockReturnValue([
-          { name: 'itemId', filterValue: null, filterValues: null },
-          { name: 'description', filterValue: undefined, filterValues: [] },
+          { name: 'itemId', filterValue: null, filterValues: null, selectedFilterOperation: null },
+          { name: 'description', filterValue: undefined, filterValues: [], selectedFilterOperation: undefined },
         ]);
 
         expect(() => component.onClearFilters()).not.toThrow();
@@ -3326,13 +3354,23 @@ describe('MEPGridComponent', () => {
 
       it('should clear filters with edge case values', () => {
         component.dxGrid.instance.getVisibleColumns = jest.fn().mockReturnValue([
-          { name: 'stringValue', filterValue: 'non-empty string', filterValues: null },
-          { name: 'zeroValue', filterValue: 0, filterValues: null },
-          { name: 'falseValue', filterValue: false, filterValues: null },
-          { name: 'arrayValue', filterValue: null, filterValues: ['non-empty array'] },
-          { name: 'numberArrayValue', filterValue: null, filterValues: [123] },
-          { name: 'nullValue', filterValue: null, filterValues: null },
-          { name: 'emptyString', filterValue: '', filterValues: [] },
+          {
+            name: 'stringValue',
+            filterValue: 'non-empty string',
+            filterValues: null,
+            selectedFilterOperation: 'contains',
+          },
+          { name: 'zeroValue', filterValue: 0, filterValues: null, selectedFilterOperation: 'between' },
+          { name: 'falseValue', filterValue: false, filterValues: null, selectedFilterOperation: '=' },
+          {
+            name: 'arrayValue',
+            filterValue: null,
+            filterValues: ['non-empty array'],
+            selectedFilterOperation: 'startswith',
+          },
+          { name: 'numberArrayValue', filterValue: null, filterValues: [123], selectedFilterOperation: 'endswith' },
+          { name: 'nullValue', filterValue: null, filterValues: null, selectedFilterOperation: null },
+          { name: 'emptyString', filterValue: '', filterValues: [], selectedFilterOperation: undefined },
         ]);
 
         component.onClearFilters();
@@ -3344,9 +3382,46 @@ describe('MEPGridComponent', () => {
         expect(component.dxGrid.instance.columnOption).toHaveBeenCalledWith('arrayValue', 'filterValues', null);
         expect(component.dxGrid.instance.columnOption).toHaveBeenCalledWith('numberArrayValue', 'filterValues', null);
 
+        // Should clear active filter operations
+        expect(component.dxGrid.instance.columnOption).toHaveBeenCalledWith(
+          'stringValue',
+          'selectedFilterOperation',
+          null
+        );
+        expect(component.dxGrid.instance.columnOption).toHaveBeenCalledWith(
+          'zeroValue',
+          'selectedFilterOperation',
+          null
+        );
+        expect(component.dxGrid.instance.columnOption).toHaveBeenCalledWith(
+          'falseValue',
+          'selectedFilterOperation',
+          null
+        );
+        expect(component.dxGrid.instance.columnOption).toHaveBeenCalledWith(
+          'arrayValue',
+          'selectedFilterOperation',
+          null
+        );
+        expect(component.dxGrid.instance.columnOption).toHaveBeenCalledWith(
+          'numberArrayValue',
+          'selectedFilterOperation',
+          null
+        );
+
         // Should not clear inactive filters (null, undefined, empty)
         expect(component.dxGrid.instance.columnOption).not.toHaveBeenCalledWith('nullValue', 'filterValue', null);
         expect(component.dxGrid.instance.columnOption).not.toHaveBeenCalledWith('emptyString', 'filterValue', null);
+        expect(component.dxGrid.instance.columnOption).not.toHaveBeenCalledWith(
+          'nullValue',
+          'selectedFilterOperation',
+          null
+        );
+        expect(component.dxGrid.instance.columnOption).not.toHaveBeenCalledWith(
+          'emptyString',
+          'selectedFilterOperation',
+          null
+        );
       });
     });
   });

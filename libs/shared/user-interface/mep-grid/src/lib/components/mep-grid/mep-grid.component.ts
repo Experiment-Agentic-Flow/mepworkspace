@@ -476,6 +476,11 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
       if (this.hasActiveFilterValues(column.filterValues)) {
         this.dxGrid.instance.columnOption(columnIdentifier, 'filterValues', null);
       }
+
+      // Clear selected filter operation
+      if (column.selectedFilterOperation) {
+        this.dxGrid.instance.columnOption(columnIdentifier, 'selectedFilterOperation', null);
+      }
     });
 
     this.dxGrid.instance.endUpdate();
