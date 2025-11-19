@@ -26,7 +26,9 @@
     "applyFields": "Velden toepassen",
     "deleteModel": {
       "deleteModelAndTakeoffItems": "Model en items verwijderen",
-      "deleteModelAndTakeoffItemsMessage": "Als u een model verwijdert, worden ook alle bijbehorende items met hoeveelheden in uw project verwijderd. <br/> <br/> Weet u zeker dat u het model wilt verwijderen? Dit kan niet ongedaan gemaakt worden. <br/> <br/>"
+      "deleteModelAndTakeoffItemsMessage": "Als u een model verwijdert, worden ook alle bijbehorende items met hoeveelheden in uw project verwijderd. <br/> <br/> Weet u zeker dat u het model wilt verwijderen? Dit kan niet ongedaan gemaakt worden. <br/> <br/>",
+      "deleteSuccessful": "Succesvol verwijderd",
+      "deleteFailed": "Kon niet worden verwijderd"
     },
     "selectItemTypes": {
       "title": "Selecteer itemtypen",

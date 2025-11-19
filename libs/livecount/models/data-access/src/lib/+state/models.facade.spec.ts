@@ -6,7 +6,13 @@ import { ModelsFacade } from './models.facade';
 import * as ModelsSelector from './models.selectors';
 import * as ModelsAction from './models.actions';
 import * as ModelsOrchestratorActions from './models-orchestrator/models-orchestrator.actions';
-import { AddModelDetails, Model3D, PropertyType, Template, Update3DModelRequest } from '@hcworkspace/livecount/models/model';
+import {
+  AddModelDetails,
+  Model3D,
+  PropertyType,
+  Template,
+  Update3DModelRequest,
+} from '@hcworkspace/livecount/models/model';
 
 describe('ModelsFacade', () => {
   let actions$ = new Subject<any>();
@@ -76,16 +82,14 @@ describe('ModelsFacade', () => {
     });
   });
 
-  describe('model3DTakeoffItemsAdding$', () => {
-    it('should fetch the model3DTakeoffItemsAdding from state', () => {
-      const expectedModelstatus = true;
-      const storeMock = TestBed.inject(MockStore);
-      storeMock.overrideSelector(ModelsSelector.ModelsQuery.getModel3DTakeoffItemsAdding, expectedModelstatus);
-      const subject = TestBed.inject(ModelsFacade);
-      let actualModelstatus;
-      subject.model3DTakeoffItemsAdding$.subscribe((status) => (actualModelstatus = status));
-
-      expect(actualModelstatus).toEqual(expectedModelstatus);
+  describe('isModelsOperationInProgress', () => {
+    [true, false].forEach((inProgress) => {
+      it('should fetch the isModelsOperationInProgress from state', () => {
+        const storeMock = TestBed.inject(MockStore);
+        storeMock.overrideSelector(ModelsSelector.ModelsQuery.getIsModelsOperationInProgress, inProgress);
+        const subject = TestBed.inject(ModelsFacade);
+        expect(subject.isModelsOperationInProgress()).toEqual(inProgress);
+      });
     });
   });
 
@@ -209,32 +213,17 @@ describe('ModelsFacade', () => {
       const storeMock = TestBed.inject(MockStore);
       const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
       const subject = TestBed.inject(ModelsFacade);
-      let model: Model3D = {
-        id: 'modelID',
-        estimateId: '',
-        connectFileId: '',
-        name: '3D Model File Name',
-        thumbnailPath: '',
-        createdDate: '',
-        status: '',
-        groupingDefinition: [],
-        selectedItemTypes: [],
-        activeProperties: [],
-        customerId: 'CustomerId',
-        projectId: 'ProjectId',
-        versionId: '1',
-        isModelConverted: false,
-      };
-      subject.deleteModel(model);
+      const modelIds = ['modelID1', 'modelID2', 'modelID3'];
+      subject.deleteModels(modelIds);
       const action = dispatchSpy.mock.calls[0][0];
-      expect(action).toEqual(ModelsAction.deleteModel({ model }));
+      expect(action).toEqual(ModelsAction.deleteModels({ modelIds }));
     });
   });
 
   describe('model3DProperties$', () => {
     it('should fetch the model3DProperties from state', () => {
       const expectedModelProperties = [
-        { id: 'Class,Tekla Common', name: 'Class', setName: 'Tekla Common', type: PropertyType.StringValue},
+        { id: 'Class,Tekla Common', name: 'Class', setName: 'Tekla Common', type: PropertyType.StringValue },
         { id: 'Weight,Tekla Quantity', name: 'Weight', setName: 'Tekla Quantity', type: PropertyType.IntValue },
       ];
       const storeMock = TestBed.inject(MockStore);
@@ -295,7 +284,7 @@ describe('ModelsFacade', () => {
       const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
       const subject = TestBed.inject(ModelsFacade);
       const template = {
-        id: 'templateId'
+        id: 'templateId',
       } as Template;
 
       subject.deleteTemplate(template);
@@ -359,7 +348,7 @@ describe('ModelsFacade', () => {
         done();
       });
 
-      actions$.next(ModelsAction.saveTemplateSuccess( { template } ));
+      actions$.next(ModelsAction.saveTemplateSuccess({ template }));
     });
 
     it('should emit false for failure in addition to the template', (done) => {
@@ -371,7 +360,7 @@ describe('ModelsFacade', () => {
         done();
       });
 
-      actions$.next(ModelsAction.saveTemplateFailure( { template } ));
+      actions$.next(ModelsAction.saveTemplateFailure({ template }));
     });
   });
 
@@ -380,26 +369,24 @@ describe('ModelsFacade', () => {
       const subject = TestBed.inject(ModelsFacade);
       const template = { id: 'success' } as Template;
 
-      subject.templateDeleteResponse$.pipe(
-      ).subscribe((value) => {
+      subject.templateDeleteResponse$.pipe().subscribe((value) => {
         expect(value).toEqual({ template, isSuccess: true });
         done();
       });
 
-      actions$.next(ModelsAction.deleteTemplateSuccess( { template } ));
+      actions$.next(ModelsAction.deleteTemplateSuccess({ template }));
     });
 
     it('should emit false for failure in addition to the template', (done) => {
       const subject = TestBed.inject(ModelsFacade);
       const template = { id: 'failure' } as Template;
 
-      subject.templateDeleteResponse$.pipe(
-      ).subscribe((value) => {
+      subject.templateDeleteResponse$.pipe().subscribe((value) => {
         expect(value).toEqual({ template, isSuccess: false });
         done();
       });
 
-      actions$.next(ModelsAction.deleteTemplateFailure( { template } ));
+      actions$.next(ModelsAction.deleteTemplateFailure({ template }));
     });
   });
 
@@ -408,26 +395,50 @@ describe('ModelsFacade', () => {
       const subject = TestBed.inject(ModelsFacade);
       const template = { id: 'success' } as Template;
 
-      subject.templateUpdateResponse$.pipe(
-      ).subscribe((value) => {
+      subject.templateUpdateResponse$.pipe().subscribe((value) => {
         expect(value).toEqual({ template, isSuccess: true });
         done();
       });
 
-      actions$.next(ModelsAction.updateTemplateSuccess( { template } ));
+      actions$.next(ModelsAction.updateTemplateSuccess({ template }));
     });
 
     it('should emit false for failure in addition to the template', (done) => {
       const subject = TestBed.inject(ModelsFacade);
       const template = { id: 'failure' } as Template;
 
-      subject.templateUpdateResponse$.pipe(
-      ).subscribe((value) => {
+      subject.templateUpdateResponse$.pipe().subscribe((value) => {
         expect(value).toEqual({ template, isSuccess: false });
         done();
       });
 
-      actions$.next(ModelsAction.updateTemplateFailure( { template } ));
+      actions$.next(ModelsAction.updateTemplateFailure({ template }));
+    });
+  });
+
+  describe('deleteModelsSuccess$', () => {
+    it('should emit action when deleteModels got success', (done) => {
+      const subject = TestBed.inject(ModelsFacade);
+
+      subject.deleteModelsSuccess$.pipe().subscribe((value) => {
+        expect(value).toEqual(ModelsAction.deleteModelsSuccess({ modelIds: ['id1', 'id2'] }));
+        done();
+      });
+
+      actions$.next(ModelsAction.deleteModelsSuccess({ modelIds: ['id1', 'id2'] }));
+    });
+  });
+
+  describe('deleteModelsFailure$', () => {
+    it('should emit action when deleteModels got failed', (done) => {
+      const subject = TestBed.inject(ModelsFacade);
+
+      subject.deleteModelsFailure$.pipe().subscribe((value) => {
+        expect(value).toEqual(ModelsAction.deleteModelsFailure({ error: 'Delete failed' }));
+        done();
+      });
+
+      actions$.next(ModelsAction.deleteModelsFailure({ error: 'Delete failed' }));
     });
   });
 
@@ -442,14 +453,16 @@ describe('ModelsFacade', () => {
         fieldName: 'name',
         updatedValue: 'updated Name',
       };
-      
+
       // Call updateModels with an array containing the single request
       subject.updateModels([update3DModelRequest]);
-      
+
       const action = dispatchSpy.mock.calls[0][0];
-      expect(action).toEqual(ModelsAction.updateModels({ 
-        update3DModelsRequest: [update3DModelRequest] 
-      }));
+      expect(action).toEqual(
+        ModelsAction.updateModels({
+          update3DModelsRequest: [update3DModelRequest],
+        })
+      );
     });
   });
 
@@ -466,7 +479,7 @@ describe('ModelsFacade', () => {
       expect(action).toEqual(ModelsAction.updateJobModelFileDownloadUrl({ jobModelId, downloadUrl }));
     });
   });
-  
+
   describe('handleModelConversionFailure', () => {
     it('should dispatch a handleModelConversionFailure action with the jobModelId', () => {
       const storeMock = TestBed.inject(MockStore);

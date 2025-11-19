@@ -36,10 +36,7 @@ describe('WbsSettingsLevelComponent', () => {
              defaultLang: 'en',
           }
         }),
-        TranslocoLocaleModule, StoreModule.forRoot({})
-      ],
-      declarations: [
-        WbsSettingsLevelComponent,
+        TranslocoLocaleModule, StoreModule.forRoot({}), WbsSettingsLevelComponent,
         WbsSettingsComponent,
         WbsComponent,
         WbsItemRowComponent,

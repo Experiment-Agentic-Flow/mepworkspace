@@ -185,8 +185,8 @@ describe('AssemblySearchAdapter', () => {
       expect(emits[0]).toEqual({
         totalCount: 30,
         data: [
-          { id: '1', assemblyId: '1', assemblyName: 'assemblyName 1' },
-          { id: '2', assemblyId: '2', assemblyName: 'assemblyName 2' },
+          { id: '1', assemblyId: '1', assemblyName: 'assemblyName 1', hasDetails: true },
+          { id: '2', assemblyId: '2', assemblyName: 'assemblyName 2', hasDetails: true },
         ],
       });
     });
@@ -374,6 +374,37 @@ describe('AssemblySearchAdapter', () => {
 
       // Assert
       expect(result.every((r) => r.hasChildren)).toBeFalse();
+    });
+  });
+
+  describe('loadResultDetails', () => {
+    it('should load result details for a given assembly ID stored in the components field', () => {
+      const assemblySearchService = TestBed.inject(AssemblySearchService);
+      jest.spyOn(assemblySearchService, 'getAssemblyDetails').mockReturnValue(
+        of({ assemblyId: 'id', components: [{componentId: 'id1'}] })
+      );
+
+      const subject = TestBed.inject(AssemblySearchAdapter);
+      const emits: any[] = [];
+      subject.loadResultDetails('id').subscribe((details) => emits.push(details));
+
+      const items = emits[0];
+      expect(items.length).toEqual(1);
+      expect(items[0].componentId).toEqual('id1');
+    });
+
+    it('should load result details for a given assembly ID, all components having an unique identifier stored in the id field', () => {
+      const assemblySearchService = TestBed.inject(AssemblySearchService);
+      jest.spyOn(assemblySearchService, 'getAssemblyDetails').mockReturnValue(
+        of({ assemblyId: 'id', components: [{ componentId: 'id1' }] })
+      );
+
+      const subject = TestBed.inject(AssemblySearchAdapter);
+      const emits: any[] = [];
+      subject.loadResultDetails('id').subscribe((details) => emits.push(details));
+
+      var items = emits[0];
+      expect(items[0].id).toBeDefined();
     });
   });
 });
