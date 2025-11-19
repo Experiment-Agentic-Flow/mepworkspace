@@ -161,6 +161,60 @@ describe('SelectionRectangleService', () => {
       expect(canvas.remove).not.toHaveBeenCalled();
       expect(canvas.add).not.toHaveBeenCalled();
     }));
+
+    it('should reset currentDrawingId and canvas when action is null or has no drawing', fakeAsync(() => {
+      const mockRectangle: FabricSelectionRectangle = { 
+        id: '123', 
+        type: 'rect',
+        drawingId: 'draw_123',
+        oCoords: { tl: { x: 0, y: 0 }, tr: { x: 10, y: 0 }, bl: { x: 0, y: 10 }, br: { x: 10, y: 10 } },
+        aCoords: { tl: { x: 5, y: 5 }, tr: { x: 15, y: 5 }, bl: { x: 5, y: 15 }, br: { x: 15, y: 15 } },
+        canvas: canvas,
+        setCoords: jest.fn(),
+      } as any;
+
+      service.saveSelectionRectangle(mockRectangle);
+      
+      actions$.next(drawingSelected({ drawing: { id: 'draw_123' } as any }));
+      TestBed.flushEffects();
+
+      expect(service['currentDrawingId']).toBe('draw_123');
+      expect(service['canvas']).toBe(canvas);
+
+      // Action with undefined drawing
+      actions$.next(drawingSelected({ drawing: undefined as any }));
+      TestBed.flushEffects();
+
+      expect(service['currentDrawingId']).toBeNull();
+      expect(service['canvas']).toBeNull();
+    }));
+
+    it('should reset currentDrawingId and canvas when drawing property is null', fakeAsync(() => {
+      const mockRectangle: FabricSelectionRectangle = { 
+        id: '456', 
+        type: 'rect',
+        drawingId: 'draw_123',
+        oCoords: { tl: { x: 0, y: 0 }, tr: { x: 10, y: 0 }, bl: { x: 0, y: 10 }, br: { x: 10, y: 10 } },
+        aCoords: { tl: { x: 5, y: 5 }, tr: { x: 15, y: 5 }, bl: { x: 5, y: 15 }, br: { x: 15, y: 15 } },
+        canvas: canvas,
+        setCoords: jest.fn(),
+      } as any;
+
+      service.saveSelectionRectangle(mockRectangle);
+      
+      actions$.next(drawingSelected({ drawing: { id: 'draw_123' } as any }));
+      TestBed.flushEffects();
+
+      expect(service['currentDrawingId']).toBe('draw_123');
+      expect(service['canvas']).toBe(canvas);
+
+      // Action with null drawing
+      actions$.next(drawingSelected({ drawing: null as any }));
+      TestBed.flushEffects();
+
+      expect(service['currentDrawingId']).toBeNull();
+      expect(service['canvas']).toBeNull();
+    }));
   });
 
   describe('saveSelectionRectangle', () => {

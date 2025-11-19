@@ -39,7 +39,11 @@ export class SelectionRectangleService {
     
     effect(() => {
       const action = this.selectedDrawing();
-      if (!action) return;
+      if (!action || !action.drawing) {
+        this.currentDrawingId = null;
+        this.canvas = null;
+        return;
+      }
       
       const newDrawingId = action.drawing.id;
       
