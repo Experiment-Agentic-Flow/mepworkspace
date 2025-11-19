@@ -156,25 +156,25 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_DEV_Designations_AutoCreate_MR: false,
   C2F_Repair: false,
   
-  // Corsa (FAB UI) Feature Flags - Projects Area (all enabled by default for UI prototyping)
-  Corsa_Projects_StatsCards: true,           // Stats cards visible during development
-  Corsa_Projects_FiltersToolbar: true,       // Filters visible during development
-  Corsa_Projects_ViewToggle: true,           // View toggle visible during development
-  Corsa_Projects_AdvancedModal: true,        // Advanced modal visible during development
-  Corsa_Projects_EnhancedCards: true,        // Enhanced cards visible during development
+  // Corsa (FAB UI) Feature Flags - Projects Area (controlled by Statsig at runtime)
+  Corsa_Projects_StatsCards: false,           // Stats cards - enable via Statsig for testing/production
+  Corsa_Projects_FiltersToolbar: false,       // Filters - enable via Statsig for testing/production
+  Corsa_Projects_ViewToggle: false,           // View toggle - enable via Statsig for testing/production
+  Corsa_Projects_AdvancedModal: false,        // Advanced modal - enable via Statsig for testing/production
+  Corsa_Projects_EnhancedCards: false,        // Enhanced cards - enable via Statsig for testing/production
   
-  // Corsa (FAB UI) Feature Flags - Project Details Area (all enabled by default for UI prototyping)
-  Corsa_ProjectDetails_CorsaViews: true,         // Corsa Views tab visible during development
-  Corsa_ProjectDetails_ModelsTab: true,          // Models tab visible during development
-  Corsa_ProjectDetails_FilesTab: true,           // Files tab visible during development
-  Corsa_ProjectDetails_ViewToggle: true,         // View toggle visible during development
-  Corsa_ProjectDetails_AdvancedFiltering: true,  // Advanced filtering visible during development
-  Corsa_ProjectDetails_Sidebar: true,            // Sidebar visible during development
+  // Corsa (FAB UI) Feature Flags - Project Details Area (controlled by Statsig at runtime)
+  Corsa_ProjectDetails_CorsaViews: false,         // Corsa Views tab - enable via Statsig for testing/production
+  Corsa_ProjectDetails_ModelsTab: false,          // Models tab - enable via Statsig for testing/production
+  Corsa_ProjectDetails_FilesTab: false,           // Files tab - enable via Statsig for testing/production
+  Corsa_ProjectDetails_ViewToggle: false,         // View toggle - enable via Statsig for testing/production
+  Corsa_ProjectDetails_AdvancedFiltering: false,  // Advanced filtering - enable via Statsig for testing/production
+  Corsa_ProjectDetails_Sidebar: false,            // Sidebar - enable via Statsig for testing/production
   
-  // Corsa (FAB UI) Feature Flags - Development/Test Components (enabled by default for testing)
-  Corsa_Dev_TestPage1: true,                     // Test page 1 visible during development
-  Corsa_Dev_TestPage2: true,                     // Test page 2 visible during development
-  Corsa_Dev_TestPage3: true,                     // Test page 3 visible during development
-  Corsa_Dev_TestPage4: true,                     // Test page 4 visible during development
-  Corsa_Dev_TestPage5: true                      // Test page 5 visible during development
+  // Corsa (FAB UI) Feature Flags - Development/Test Components (controlled by Statsig at runtime)
+  Corsa_Dev_TestPage1: false,                     // Test page 1 - enable via Statsig for testing
+  Corsa_Dev_TestPage2: false,                     // Test page 2 - enable via Statsig for testing
+  Corsa_Dev_TestPage3: false,                     // Test page 3 - enable via Statsig for testing
+  Corsa_Dev_TestPage4: false,                     // Test page 4 - enable via Statsig for testing
+  Corsa_Dev_TestPage5: false                      // Test page 5 - enable via Statsig for testing
 };

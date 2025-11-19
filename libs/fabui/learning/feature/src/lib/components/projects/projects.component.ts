@@ -10,12 +10,10 @@ import {
   ModusWcBadge,
   ModusWcProgress,
   ModusWcLoader,
-  ModusWcAlert,
   ModusWcTextInput,
   ModusWcTextarea,
   ModusWcSelect,
   ModusWcCheckbox,
-  ModusWcRadio,
   ModusWcDate,
   ModusWcNumberInput
 } from '@trimble-oss/moduswebcomponents-angular';
@@ -40,12 +38,10 @@ import { ModalComponent } from '../shared/modal/modal.component';
     ModusWcBadge,
     ModusWcProgress,
     ModusWcLoader,
-    ModusWcAlert,
     ModusWcTextInput,
     ModusWcTextarea,
     ModusWcSelect,
     ModusWcCheckbox,
-    ModusWcRadio,
     ModusWcDate,
     ModusWcNumberInput
   ],
@@ -226,39 +222,23 @@ export class ProjectsComponent implements OnInit {
     private dataAccessFacade: DataAccessFacade,
     private router: Router
   ) {
-    console.log('[ProjectsComponent] constructor called');
     // Subscribe to projects from the store
     this.dataAccessFacade.projects$.pipe(takeUntilDestroyed()).subscribe((projects: Project[]) => {
-      console.log('[ProjectsComponent] Received projects from store:', projects.length, 'projects');
       this.projects.set(projects);
       this.filteredProjects.set(projects);
     });
 
     // Subscribe to loading state
     this.dataAccessFacade.loading$.pipe(takeUntilDestroyed()).subscribe((loading: boolean) => {
-      console.log('[ProjectsComponent] Loading state changed:', loading);
       this.loading.set(loading);
     });
   }
 
   ngOnInit(): void {
-    console.log('[ProjectsComponent] ngOnInit called');
-    console.log('[ProjectsComponent] Modus components imported:', {
-      Badge: ModusWcBadge,
-      Progress: ModusWcProgress
-    });
-    
-    // Check if web components are defined
-    console.log('[ProjectsComponent] Web components defined:', {
-      'modus-wc-badge': customElements.get('modus-wc-badge'),
-      'modus-wc-progress': customElements.get('modus-wc-progress')
-    });
-    
     this.loadProjects();
   }
 
   private loadProjects(): void {
-    console.log('[ProjectsComponent] loadProjects called, dispatching action');
     this.dataAccessFacade.getProjects(true);
   }
 
@@ -538,7 +518,6 @@ export class ProjectsComponent implements OnInit {
 
   onImageLoad(event: Event): void {
     const img = event.target as HTMLImageElement;
-    console.log('Successfully loaded project image:', img.src);
   }
 
   private darkenColor(color: string): string {
@@ -622,12 +601,9 @@ export class ProjectsComponent implements OnInit {
 
   // Modus component event handlers
   onModusInputChange(field: string, event: CustomEvent): void {
-    console.log('onModusInputChange called:', { field, event, detail: event.detail });
     // For modus-wc-text-input, the value is on event.target.value, not event.detail
     const value = (event.target as any).value || event.detail;
-    console.log('Extracted value:', value);
     this.updateProjectField(field, value);
-    console.log('After update, newProject:', this.newProject());
   }
 
   onModusSelectChange(field: string, event: CustomEvent): void {

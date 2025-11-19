@@ -32,7 +32,6 @@ export class NavigationStateService implements StateService {
         return JSON.stringify(prev[1]) === JSON.stringify(curr[1]);
       }),
       map(([menuType, featureFlags]) => {
-        console.log('🔄 Menu rebuilding with feature flags:', featureFlags);
         return this.defaultMenu();
       })
     );
