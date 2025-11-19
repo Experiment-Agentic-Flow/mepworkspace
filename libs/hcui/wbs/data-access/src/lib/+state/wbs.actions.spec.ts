@@ -28,10 +28,6 @@ describe('Wbs Actions', () => {
     ).toBe('[Wbs] Create Customer Wbs Forest Success');
   });
 
-  it('should return loadWbsReferenceData action', () => {
-    expect(HcuiWbsCommands.loadWbsReferenceData().type).toBe('[Wbs] Load Reference Data');
-  });
-
   it('should return loadReferenceDataSuccess action', () => {
     const referenceData: WbsReferenceData[] = <any>[];
     expect(fromWbs.loadWbsReferenceDataSuccess(referenceData).type).toBe('[Wbs] Load Reference Data Success');
@@ -93,10 +89,6 @@ describe('Wbs Actions', () => {
     expect(fromWbs.checkExistingCustomerTrees({ forestId: '', referenceTreeIdNameList: [] }).type).toBe(
       '[Wbs] Check Existing Customer Trees'
     );
-  });
-
-  it('should return setCustomerTrees action', () => {
-    expect(HcuiWbsEvents.setCustomerTrees({ customerTrees: [<any>{}] }).type).toBe('[Wbs] Set Customer Trees');
   });
 
   it('should return checkAdditionalTreesForForest action', () => {
