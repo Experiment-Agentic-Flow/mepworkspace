@@ -78,7 +78,8 @@ describe('CostTypeRowComponent', () => {
           }
         }),
         TranslocoLocaleModule,
-        StoreModule.forRoot({})
+        StoreModule.forRoot({}),
+        CostTypeRowComponent, CostTypeTableComponent, MockComponent(MoreMenuComponent), BsSimpleModalComponent, BsComboBoxComponent, TextInputComponent, TextInputErrorComponent
       ],
       providers: [
         { provide: Store },
