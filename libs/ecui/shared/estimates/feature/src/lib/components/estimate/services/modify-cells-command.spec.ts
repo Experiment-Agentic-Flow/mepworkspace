@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { ModifyCellsCommand } from './modify-cells-command';
 import { CommandState, ModalAdapter, SelectionCellRange, ViewColumnInfo, ViewGroupRow, ViewInfo, ViewInfoKeys, ViewRow, ViewSelection, ViewState } from '@hcworkspace/ecui/ui-common';
-import { UndoRedoStack } from '@hcworkspace/ecui/utils-common';
+import { RepositoryByKey, UndoRedoStack } from '@hcworkspace/ecui/utils-common';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { Estimate } from '../../../data/Estimate';
@@ -10,6 +10,7 @@ import { EstimateViewRecManager } from '../../../data/EstimateViewRecManager';
 import { ModalAdapterIds } from '../modal-adapter-ids';
 import { ChangeMethod, DataType, FieldInfo } from '@hcworkspace/ecui/utils-common-model';
 import { ModifyCellsCellData, ModifyCellsConfirmResult, ModifyCellsNotAllowedError, ModifyCellsOperation, ModifyCellsState } from '@hcworkspace/ecui/shared/spreadsheet/feature';
+import { UnitRepository, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 
 describe('ModifyCellsCommand', () => {
     let subject: ModifyCellsCommand;
@@ -17,6 +18,8 @@ describe('ModifyCellsCommand', () => {
     let modal = { show: () => {}, hide: () => {}, init: (data: any) => {} };
     let modal2 = { show: () => {}, hide: () => {}, init: (data: any) => {} };
     let undoRedoStack = new UndoRedoStack();
+    let unitRepository: UnitRepository;
+    let unitRepositoryByKey =  new RepositoryByKey<UnitWithCode>("code");
     let translation: TranslocoService;
     let modifyCellsModalAdapter = new ModalAdapter(ModalAdapterIds.ModifyCells, modal);
     let errorMessageModalAdapter = new ModalAdapter(ModalAdapterIds.SimpleModal, modal2);
@@ -24,11 +27,15 @@ describe('ModifyCellsCommand', () => {
     const ei1 = new EstimateItem(estimate, '1');
     ei1.code = 'code';
     ei1.takeoffUnit = 'sqft';
+    ei1.partNumber = '';    
     const ei2 = new EstimateItem(estimate, '2');
     ei2.code = 'code';
     ei2.takeoffUnit = 'sqft';
+    ei2.partNumber = '';    
 
     const columnDescr = new ViewColumnInfo(EstimateItem.nameof("description"), "Description", DataType.String);
+    const columnPartNumber = new ViewColumnInfo(EstimateItem.nameof("partNumber"), "Part Number", DataType.String);
+    const columnMatUnit = new ViewColumnInfo(EstimateItem.nameof("costItemsByCode")+".Material.unit", "Material Unit", DataType.String);
     const columnTQ = new ViewColumnInfo(EstimateItem.nameof("takeoffQuantity"), "TakeoffQty", DataType.Number);
     const columnTU = new ViewColumnInfo(EstimateItem.nameof("takeoffUnit"), "Takeoff Unit", DataType.String);
     const columnTQA = new ViewColumnInfo(EstimateItem.nameof("takeoffQuantityAdjusted"), "TakeoffQtyAdj", DataType.Number);
@@ -38,14 +45,17 @@ describe('ModifyCellsCommand', () => {
     const cell1 = { rowIndex: 0, colIndex: 0 };
     const cell2 = { rowIndex: 0, colIndex: 1 };
     let rows: ViewRow[] = [row1, row2];
-    let columns = [ columnDescr, columnTQ, columnTU, columnTQA];
+    let columns = [ columnDescr, columnTQ, columnTU, columnTQA, columnPartNumber, columnMatUnit];
     let cells = [cell1, cell2];    
     let fieldInfos = columns.map(c => new FieldInfo(c.fieldName, c.fieldDisplayName, c.dataType));
 
     columnDescr.maxLengthOrValue = 300;
     columnTU.maxLengthOrValue = 30;
+    columnMatUnit.maxLengthOrValue = 30;
+    columnPartNumber.maxLengthOrValue = 50;
     fieldInfos[0].maxLengthOrValue = 300;
     fieldInfos[2].maxLengthOrValue = 30;
+    fieldInfos[4].maxLengthOrValue = 50;
 
     estimate.estimateItems.add(ei1);
     estimate.estimateItems.add(ei2);
@@ -71,14 +81,16 @@ describe('ModifyCellsCommand', () => {
 
     beforeEach(() => {
       translation = TestBed.inject(TranslocoService);
-      subject = new ModifyCellsCommand(viewState, undoRedoStack, translation, [modifyCellsModalAdapter, errorMessageModalAdapter]);
+
+      unitRepository = { getRepositoryByKey: () => { return unitRepositoryByKey; }} as UnitRepository;
+
+      subject = new ModifyCellsCommand(viewState, undoRedoStack, unitRepository, translation, [modifyCellsModalAdapter, errorMessageModalAdapter]);
       subject.viewState.viewRecManager = estimateViewRecManager;
 
-      columns = [columnDescr, columnTQ, columnTU, columnTQA];
+      columns = [columnDescr, columnTQ, columnTU, columnTQA, columnPartNumber, columnMatUnit];
       rows = [row1, row2];
       cells = [cell1, cell2];
     });    
-
 
     describe("query and execute", () => {
       it ("should disallow rows", () => {
@@ -188,12 +200,31 @@ describe('ModifyCellsCommand', () => {
       it ("should load string operations and maxLengthInputText", () => {
         columns.clear();
         columns.push(columnDescr);
-        columns.push(columnTU);
+        columns.push(columnPartNumber);
   
         subject.loadModifyCellsState(modifyCellsState, fieldInfos);
         expect(modifyCellsState.operations.includes(ModifyCellsOperation.PrefixText)).toBeTrue();
         expect(modifyCellsState.maxLengthInputText).toBe(Math.min(columnDescr.maxLengthOrValue, columnDescr.maxLengthOrValue));
       });      
+
+      it ("should load unit operations", () => {
+        columns.clear();
+        columns.push(columnTU);
+        columns.push(columnMatUnit);
+  
+        subject.loadModifyCellsState(modifyCellsState, fieldInfos);
+        expect(modifyCellsState.operations.length).toBe(1);        
+        expect(subject.notAllowedError).toBe(ModifyCellsNotAllowedError.None);
+      });     
+
+      it ("should load unit operations failed", () => {
+        columns.clear();
+        columns.push(columnDescr);
+        columns.push(columnTU);
+  
+        subject.loadModifyCellsState(modifyCellsState, fieldInfos);
+        expect(subject.notAllowedError).toBe(ModifyCellsNotAllowedError.MixedDataTypesUnit);
+      });     
 
       it ("should load number operations", () => {
         columns.clear();

@@ -1,4 +1,4 @@
-import { ModalAdapter } from '@hcworkspace/ecui/ui-common';
+import { ModalAdapter, SearchProvider } from '@hcworkspace/ecui/ui-common';
 import { DataType, FieldInfo } from '@hcworkspace/ecui/utils-common-model';
 
 export enum ModifyCellsOperation {
@@ -14,6 +14,7 @@ export enum ModifyCellsNotAllowedError {
   None = "none",
   MixedDataTypes1 = "mixedDataTypes1",
   MixedDataTypes2 = "mixedDataTypes2",
+  MixedDataTypesUnit = "mixedDataTypesUnit",
   DisallowedCell = "disallowedCell",
   ReadonlyCell = "readonlyCell",
   NonEditableCell = "nonEditableCell",
@@ -60,5 +61,6 @@ export class ModifyCellsState {
   value: string | number;
   skipEmptyCells = false;  
   dataType: DataType;
+  searchProvider: SearchProvider
   maxLengthInputText = 0;
 }
