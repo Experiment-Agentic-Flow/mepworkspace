@@ -3,8 +3,8 @@ import { ModelGridComponent } from './model-grid.component';
 import { ModelsFacade, ModelsOrchestratorFacade } from '@hcworkspace/livecount/models/data-access';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
-import { MockComponent, MockService } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
+import { EMPTY, of, Subject } from 'rxjs';
 import { By } from '@angular/platform-browser';
 import { Model3D, Update3DModelRequest } from '@hcworkspace/livecount/models/model';
 import { StateService } from '../../application-services/state.service';
@@ -16,7 +16,9 @@ import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog'
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
-import { NO_ERRORS_SCHEMA } from '@angular/core';
+import { NO_ERRORS_SCHEMA, signal } from '@angular/core';
+import { featureScopeName } from '../../transloco.scope';
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 describe('ModelGridComponent', () => {
   let component: ModelGridComponent;
@@ -45,15 +47,7 @@ describe('ModelGridComponent', () => {
     fixture.detectChanges();
     return component;
   }
-  const partialExpectedGridOptions = {
-    keyExpr: 'id',
-    sorting: {
-      mode: 'multiple',
-    },
-    editing: {
-      mode: 'cell',
-    },
-  };
+
   const stateServiceStub = MockService(StateService, {
     selectedEstimate$: EMPTY,
     userId$: EMPTY,
@@ -61,7 +55,6 @@ describe('ModelGridComponent', () => {
 
   const modelsOrchestratorFacade = MockService(ModelsOrchestratorFacade, {
     isHubConnected$: of(true),
-    isModelConversionInProgress$: of(false),
     disconnectHub: () => {},
     resetHubConnection: () => {},
   });
@@ -92,8 +85,11 @@ describe('ModelGridComponent', () => {
       modelsLoaded$: of(true),
       modelsLoadError$: of(false),
       selectedConnectFileId$: of(''),
-      model3DTakeoffItemsAdded$: of(true),
-      model3DTakeoffItemsAdding$: of(true),
+      model3DTakeoffItemsAdded$: of(undefined),
+      isModelsOperationInProgress: signal(false),
+      deleteModels: jest.fn(),
+      deleteModelsSuccess$: EMPTY,
+      deleteModelsFailure$: EMPTY,
     });
     spyOnAllFunctions(modelsFacade);
 
@@ -120,6 +116,7 @@ describe('ModelGridComponent', () => {
         MockComponent(MEPGridComponent),
         MockComponent(DxPopupComponent),
         MockComponent(AddModelsComponent),
+        MockDirective(SpinnerDirective)
       ],
       providers: [
         { provide: ModelsFacade, useFactory: () => modelsFacade },
@@ -558,6 +555,34 @@ describe('ModelGridComponent', () => {
         versionId: '1',
         isModelConverted: true,
       },
+      {
+        id: 'id2',
+        name: '3DModel2',
+        thumbnailPath: 'model2.png',
+        status: '1',
+        createdDate: '21/06/23',
+        estimateId: 'estimateId',
+        connectFileId: 'connectFileId2',
+        groupingDefinition: [],
+        selectedItemTypes: [],
+        activeProperties: [],
+        versionId: '1',
+        isModelConverted: true,
+      },
+      {
+        id: 'id3',
+        name: '3DModel3',
+        thumbnailPath: 'model3.png',
+        status: '1',
+        createdDate: '21/06/23',
+        estimateId: 'estimateId',
+        connectFileId: 'connectFileId3',
+        groupingDefinition: [],
+        selectedItemTypes: [],
+        activeProperties: [],
+        versionId: '1',
+        isModelConverted: true,
+      },
     ];
 
     jest.spyOn(mepDialogService, 'customDialog').mockReturnValue({ afterClosed$: of(true) });
@@ -575,7 +600,135 @@ describe('ModelGridComponent', () => {
     deleteModelsButton.itemClicked(undefined);
 
     expect(mepDialogService.customDialog).toHaveBeenCalled();
-    expect(modelsFacade.deleteModel).toHaveBeenCalledWith(models[0]);
+    expect(modelsFacade.deleteModels).toHaveBeenCalledWith(['id1', 'id2', 'id3']);
+  });
+
+  it('should show delete success toast when models are deleted successfully', () => {
+    const models: Model3D[] = [
+      {
+        id: 'id1',
+        name: '3DModel1',
+        thumbnailPath: 'model.png',
+        status: '1',
+        createdDate: '21/06/23',
+        estimateId: 'estimateId',
+        connectFileId: 'connectFileId',
+        groupingDefinition: [],
+        selectedItemTypes: [],
+        activeProperties: [],
+        versionId: '1',
+        isModelConverted: true,
+      },
+      {
+        id: 'id2',
+        name: '3DModel2',
+        thumbnailPath: 'model2.png',
+        status: '1',
+        createdDate: '21/06/23',
+        estimateId: 'estimateId',
+        connectFileId: 'connectFileId2',
+        groupingDefinition: [],
+        selectedItemTypes: [],
+        activeProperties: [],
+        versionId: '1',
+        isModelConverted: true,
+      },
+      {
+        id: 'id3',
+        name: '3DModel3',
+        thumbnailPath: 'model3.png',
+        status: '1',
+        createdDate: '21/06/23',
+        estimateId: 'estimateId',
+        connectFileId: 'connectFileId3',
+        groupingDefinition: [],
+        selectedItemTypes: [],
+        activeProperties: [],
+        versionId: '1',
+        isModelConverted: true,
+      },
+    ];
+    jest.spyOn(mepDialogService, 'customDialog').mockReturnValue({ afterClosed$: of(true) });
+    createComponent();
+    component.mepGrid.dxGrid = <any>{
+      instance: <any>{
+        deselectAll: jest.fn(),
+        getSelectedRowsData: jest.fn(() => models),
+      },
+    };
+    const modelsFacade = TestBed.inject(ModelsFacade);
+    const deleteModelsSuccessSubject = new Subject<string[]>();
+    (modelsFacade.deleteModelsSuccess$ as any) = deleteModelsSuccessSubject.asObservable();
+    const deleteModelsButton = component.gridOptions.toolbarOptions.items.find((i) => i.id === 'delete-models-button');
+    deleteModelsButton.itemClicked(undefined);
+
+    deleteModelsSuccessSubject.next(['id1', 'id2', 'id3']);
+
+    expect(toastService.success).toHaveBeenCalledWith(`${featureScopeName}.newModelList.deleteModel.deleteSuccessful`);
+  });
+
+  it('should show delete failure toast when models are deleted failed', () => {
+    const models: Model3D[] = [
+      {
+        id: 'id1',
+        name: '3DModel1',
+        thumbnailPath: 'model.png',
+        status: '1',
+        createdDate: '21/06/23',
+        estimateId: 'estimateId',
+        connectFileId: 'connectFileId',
+        groupingDefinition: [],
+        selectedItemTypes: [],
+        activeProperties: [],
+        versionId: '1',
+        isModelConverted: true,
+      },
+      {
+        id: 'id2',
+        name: '3DModel2',
+        thumbnailPath: 'model2.png',
+        status: '1',
+        createdDate: '21/06/23',
+        estimateId: 'estimateId',
+        connectFileId: 'connectFileId2',
+        groupingDefinition: [],
+        selectedItemTypes: [],
+        activeProperties: [],
+        versionId: '1',
+        isModelConverted: true,
+      },
+      {
+        id: 'id3',
+        name: '3DModel3',
+        thumbnailPath: 'model3.png',
+        status: '1',
+        createdDate: '21/06/23',
+        estimateId: 'estimateId',
+        connectFileId: 'connectFileId3',
+        groupingDefinition: [],
+        selectedItemTypes: [],
+        activeProperties: [],
+        versionId: '1',
+        isModelConverted: true,
+      },
+    ];
+    jest.spyOn(mepDialogService, 'customDialog').mockReturnValue({ afterClosed$: of(true) });
+    createComponent();
+    component.mepGrid.dxGrid = <any>{
+      instance: <any>{
+        deselectAll: jest.fn(),
+        getSelectedRowsData: jest.fn(() => models),
+      },
+    };
+    const modelsFacade = TestBed.inject(ModelsFacade);
+    const deleteModelsFailureSubject = new Subject<any>();
+    (modelsFacade.deleteModelsFailure$ as any) = deleteModelsFailureSubject.asObservable();
+    const deleteModelsButton = component.gridOptions.toolbarOptions.items.find((i) => i.id === 'delete-models-button');
+    deleteModelsButton.itemClicked(undefined);
+
+    deleteModelsFailureSubject.next({ error: 'Delete failed' });
+
+    expect(toastService.error).toHaveBeenCalledWith(`${featureScopeName}.newModelList.deleteModel.deleteFailed`);
   });
 
   it('should show success toast when 3D takeoff is completed', () => {
@@ -594,18 +747,20 @@ describe('ModelGridComponent', () => {
     expect(modelsFacade.resetModel3DTakeoffItemsAdded).toHaveBeenCalled();
   });
 
-  it('should show spinner when 3D takeoff is in progress', () => {
-    const mockModel3DTakeoffItemsAdding = true;
-    modelsFacade.model3DTakeoffItemsAdding$ = of(mockModel3DTakeoffItemsAdding);
+  it('should show spinner when models operation is in progress', () => {
+    modelsFacade.isModelsOperationInProgress = signal(true);
     createComponent();
-    component.isSpinnerVisible$.subscribe((visible) => expect(visible).toBeTruthy());
+
+    const mepBusySpinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
+    expect(mepBusySpinner.mepSpinner).toBeTruthy();
   });
 
-  it('should stop spinner when 3D takeoff completed', () => {
-    const mockModel3DTakeoffItemsAdding = false;
-    modelsFacade.model3DTakeoffItemsAdding$ = of(mockModel3DTakeoffItemsAdding);
+  it('should stop spinner when models operation is completed', () => {
+    modelsFacade.isModelsOperationInProgress = signal(false);
     createComponent();
-    component.isSpinnerVisible$.subscribe((visible) => expect(visible).toBeFalsy());
+
+    const mepBusySpinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
+    expect(mepBusySpinner.mepSpinner).toBeFalsy();
   });
 
   it('should close the add model model on clicking cancel button', () => {

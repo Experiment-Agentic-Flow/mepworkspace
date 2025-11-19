@@ -49,6 +49,13 @@ export class AnnotationStyleComponent {
           props.baseStroke = style.lineColor;
           props.radius = style.pointSize;
           props.strokeWidth = style.strokeWidth;
+        } else if (groupType === AnnotationGroupType.avoidanceArea) {
+          props.baseFill = style.fillColor;
+          props.baseVertexStroke = style.pointColor;
+          props.baseStrokeDashArray = LinePatternProvider.getStrokeDashArrayFromLinePatternType(style.linePattern);
+          props.strokeWidth = style.strokeWidth;
+          props.opacity = style.opacity;
+          props.customDescription = style.annotationDescription ? style.annotationDescription : group.customDescription;
         } else if (groupType === AnnotationGroupType.circle) {
           props.baseFill = style.fillColor;
           props.baseVertexStroke = style.pointColor;

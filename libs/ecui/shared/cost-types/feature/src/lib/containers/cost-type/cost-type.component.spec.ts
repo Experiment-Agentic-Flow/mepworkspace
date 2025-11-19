@@ -110,19 +110,9 @@ describe('CostTypeTableComponent', () => {
     };
 
     await TestBed.configureTestingModule({
-      declarations: [
-        CostTypeTableComponent,
-        CostTypeRowComponent,
-        PrimaryButtonComponent,
-        BreadcrumbComponent,
-        ComboTitleComponent,
-        SpinnerComponent,
-        BsSimpleModalComponent,
-        TextInputComponent,
-        TextInputErrorComponent,
-        MockComponent(MoreMenuComponent),
-      ],
       imports: [
+        PrimaryButtonComponent,
+        ComboTitleComponent,
         UtilsCommonModule,
         RouterTestingModule,
         FormsModule,
@@ -136,6 +126,14 @@ describe('CostTypeTableComponent', () => {
         }),
         TranslocoLocaleModule,
         StoreModule.forRoot({}),
+        CostTypeTableComponent,
+        CostTypeRowComponent,
+        BreadcrumbComponent,
+        SpinnerComponent,
+        BsSimpleModalComponent,
+        TextInputComponent,
+        TextInputErrorComponent,
+        MockComponent(MoreMenuComponent),
       ],
       providers: [
         { provide: Store },
@@ -144,8 +142,8 @@ describe('CostTypeTableComponent', () => {
         { provide: SnackbarService, useFactory: () => snackBarServiceStub },
         { provide: NavigationFacade, useFactory: () => navigationFacadeStub },
         { provide: CosttypeService, useFactory: () => costTypeSerivceStub },
-      ],
-    }).compileComponents();
+    ],
+}).compileComponents();
   });
 
   beforeEach(() => {

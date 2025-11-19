@@ -12,7 +12,9 @@ describe(MoreMenuComponent.name, () => {
 
   beforeEach(async() => {
     await TestBed.configureTestingModule({
-      imports: [RouterTestingModule, FormsModule, HttpClientModule, 
+      imports: [
+        MoreMenuComponent,
+        RouterTestingModule, FormsModule, HttpClientModule, 
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
@@ -21,7 +23,6 @@ describe(MoreMenuComponent.name, () => {
           }
         }),
       ],
-      declarations: [MoreMenuComponent],
     })
     .compileComponents();
   });

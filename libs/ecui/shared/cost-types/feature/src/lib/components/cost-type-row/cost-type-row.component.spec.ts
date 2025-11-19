@@ -63,8 +63,16 @@ describe('CostTypeRowComponent', () => {
     };
 
     await TestBed.configureTestingModule({
-      declarations: [CostTypeRowComponent, CostTypeTableComponent, FormatDatePipe, MockComponent(MoreMenuComponent), BsSimpleModalComponent, BsComboBoxComponent, PrimaryButtonComponent, TextInputComponent, TextInputErrorComponent],
       imports: [
+        CostTypeRowComponent,
+        CostTypeTableComponent,
+        MockComponent(MoreMenuComponent),
+        BsSimpleModalComponent,
+        BsComboBoxComponent,
+        TextInputComponent,
+        TextInputErrorComponent,
+        PrimaryButtonComponent,
+        FormatDatePipe,
         RouterTestingModule,
         FormsModule,
         HttpClientModule,

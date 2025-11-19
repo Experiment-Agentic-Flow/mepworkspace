@@ -50,54 +50,54 @@ describe('WbsCategoryGridComponent', () => {
   it('ngOnInit should set the grid options', () => {
     initComponent();
 
-    expect(component.gridOptions.onRowDblClick).toBeDefined();
+    expect(component.gridOptions.onRowClick).toBeDefined();
     expect(component.gridOptions.scrolling.showScrollbar).toBe('onHover');
   });
 
-  describe('onRowDblClick', () => {
+  describe('onRowClick', () => {
     [null, undefined].forEach((testCase) => {
-      it('should not emit rowDblClickEvent if the event is undefined', () => {
+      it('should not emit rowClickEvent if the event is undefined', () => {
         initComponent();
-        const rowDblClickEventStub = jest.spyOn(component.rowDblClickEvent, 'emit');
+        const rowClickEventStub = jest.spyOn(component.rowClickEvent, 'emit');
 
         const mepGrid = fixture.debugElement.query(By.directive(MepGridComponentStub))
           .componentInstance as MepGridComponentStub;
-        mepGrid.gridOptions.onRowDblClick = (event) => component.onRowDblClick(event);
+        mepGrid.gridOptions.onRowClick = (event) => component.onRowClick(event);
 
-        mepGrid.gridOptions.onRowDblClick(testCase);
+        mepGrid.gridOptions.onRowClick(testCase);
 
-        expect(rowDblClickEventStub).not.toHaveBeenCalled();
+        expect(rowClickEventStub).not.toHaveBeenCalled();
       });
     });
 
     [null, undefined].forEach((testCase) => {
-      it('should not emit rowDblClickEvent if the event data is undefined', () => {
+      it('should not emit rowClickEvent if the event data is undefined', () => {
         initComponent();
 
-        const rowDblClickEventStub = jest.spyOn(component.rowDblClickEvent, 'emit');
+        const rowClickEventStub = jest.spyOn(component.rowClickEvent, 'emit');
 
         const mepGrid = fixture.debugElement.query(By.directive(MepGridComponentStub))
           .componentInstance as MepGridComponentStub;
-        mepGrid.gridOptions.onRowDblClick = (event) => component.onRowDblClick(event);
+        mepGrid.gridOptions.onRowClick = (event) => component.onRowClick(event);
 
-        mepGrid.gridOptions.onRowDblClick(<any>{ data: testCase });
+        mepGrid.gridOptions.onRowClick(<any>{ data: testCase });
 
-        expect(rowDblClickEventStub).not.toHaveBeenCalled();
+        expect(rowClickEventStub).not.toHaveBeenCalled();
       });
     });
 
-    it('should emit the rowDblClickEvent on onRowDblClick event for grid when the event is defined', () => {
+    it('should emit the rowClickEvent on onRowClick event for grid when the event is defined', () => {
       initComponent();
-      const rowDblClickEventStub = jest.spyOn(component.rowDblClickEvent, 'emit');
+      const rowClickEventStub = jest.spyOn(component.rowClickEvent, 'emit');
 
       const mepGrid = fixture.debugElement.query(By.directive(MepGridComponentStub))
         .componentInstance as MepGridComponentStub;
-      mepGrid.gridOptions.onRowDblClick = (event) => component.onRowDblClick(event);
+      mepGrid.gridOptions.onRowClick = (event) => component.onRowClick(event);
 
       const eventData = <any>{ id: '1', name: 'wbs1' };
-      mepGrid.gridOptions.onRowDblClick(<any>{ data: eventData });
+      mepGrid.gridOptions.onRowClick(<any>{ data: eventData });
 
-      expect(rowDblClickEventStub).toHaveBeenCalledWith(eventData);
+      expect(rowClickEventStub).toHaveBeenCalledWith(eventData);
     });
   });
 });

@@ -12,8 +12,9 @@ import { SchedulesFacade } from '@hcworkspace/shared/estimating/schedules/data-a
   selector: 'mep-schedules-drawing-thumbnails-list',
   templateUrl: './schedules-drawing-thumbnails-list.component.html',
   styleUrls: ['./schedules-drawing-thumbnails-list.component.scss'],  
+  imports: [DxListModule, CommonModule],
   providers: [],
-  standalone: false
+  standalone: true
 })
 export class SchedulesDrawingThumbnailsListComponent {
   @Output() selectedDrawingChanged = new EventEmitter<Drawing | null>();
