@@ -194,10 +194,8 @@ describe('SelectionRectangleButtonsManagerComponent', () => {
         fixture.componentRef.setInput('currentSchedule', mockSchedule);
         fixture.detectChanges();
 
-        // Spy on updateItem after initialization to avoid capturing effect calls
         component.updateItem = jest.fn();
 
-        // Dispatch the action
         actions$.next(getAiDesignationsSuccess({ 
           listName: 'Unique Schedule Name'
         }));
@@ -228,14 +226,11 @@ describe('SelectionRectangleButtonsManagerComponent', () => {
         fixture.componentRef.setInput('selectedDrawing', { id: 'drawing1', pngPath: 'path/to/png' } as any);
         fixture.detectChanges();
 
-        // Ensure selectionRectangleInProgress is null
         component.selectionRectangleInProgress = null;
 
-        // Spy on updateItem and reset service mock after initialization
         component.updateItem = jest.fn();
         jest.clearAllMocks();
 
-        // Dispatch the action
         actions$.next(getAiDesignationsSuccess({ 
           listName: 'Unique Schedule Name'
         }));

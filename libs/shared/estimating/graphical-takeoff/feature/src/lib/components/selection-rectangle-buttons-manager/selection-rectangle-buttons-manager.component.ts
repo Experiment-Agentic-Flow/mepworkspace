@@ -96,14 +96,13 @@ export class SelectionRectangleButtonsManagerComponent {
 
     });
 
-    // Listen for the getAiDesignationsSuccess action which fires AFTER uniqueness checking
     this.actions$.pipe(
       ofType(getAiDesignationsSuccess),
       filter(() => this.selectionRectangleInProgress !== null),
       takeUntilDestroyed()
     ).subscribe((action) => {
       const schedule = this.currentSchedule();
-      const scheduleTitle = action.listName; // This is the unique name after checkListExistsComplete
+      const scheduleTitle = action.listName;
       const scheduleId = schedule?.id;
 
       this.updateItem({
@@ -123,7 +122,6 @@ export class SelectionRectangleButtonsManagerComponent {
       );
     });
 
-    // Handle no results found separately
     effect(() => {
       const noResultsFound = this.noResultsFound();
       

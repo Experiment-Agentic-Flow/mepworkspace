@@ -61,7 +61,6 @@ describe('SelectionRectangleService', () => {
 
   describe('drawing selection effect', () => {
     it('should manage rectangles when drawing changes', fakeAsync(() => {
-      // Arrange - use the global canvas from beforeEach
       const mockRectangle1: FabricSelectionRectangle = { 
         id: '123', 
         type: 'rect',
@@ -85,21 +84,17 @@ describe('SelectionRectangleService', () => {
       service.saveSelectionRectangle(mockRectangle1);
       service.saveSelectionRectangle(mockRectangle2);
 
-      // Initialize currentDrawingId by emitting an initial drawing selection
       actions$.next(drawingSelected({ drawing: { id: 'draw_123' } as any }));
       TestBed.flushEffects();
 
-      // Spy on canvas operations AFTER initialization and clear any previous calls
       const removeSpy = jest.spyOn(canvas, 'remove').mockClear();
       const addSpy = jest.spyOn(canvas, 'add').mockClear();
       const renderSpy = jest.spyOn(canvas, 'requestRenderAll').mockClear();
       jest.spyOn(service, 'repositionSelectionRectangleButtons');
 
-      // Act - emit drawing selection action for drawing 456
       actions$.next(drawingSelected({ drawing: { id: 'draw_456' } as any }));
       TestBed.flushEffects();
 
-      // Assert
       expect(removeSpy).toHaveBeenCalledTimes(2); // Both rectangles removed
       expect(addSpy).toHaveBeenCalledTimes(1); // Only rectangle2 added back
       expect(addSpy).toHaveBeenCalledWith(mockRectangle2);
@@ -108,7 +103,6 @@ describe('SelectionRectangleService', () => {
     }));
 
     it('should not reposition buttons when no rectangles for the new drawing', fakeAsync(() => {
-      // Arrange - use the global canvas from beforeEach
       const mockRectangle: FabricSelectionRectangle = { 
         id: '123', 
         type: 'rect',
@@ -121,41 +115,32 @@ describe('SelectionRectangleService', () => {
 
       service.saveSelectionRectangle(mockRectangle);
 
-      // Initialize currentDrawingId
       actions$.next(drawingSelected({ drawing: { id: 'draw_123' } as any }));
       TestBed.flushEffects();
 
       jest.spyOn(service, 'repositionSelectionRectangleButtons');
 
-      // Act - emit drawing selection action for a drawing with no rectangles
       actions$.next(drawingSelected({ drawing: { id: 'draw_999' } as any }));
       TestBed.flushEffects();
 
-      // Assert
       expect(service.repositionSelectionRectangleButtons).not.toHaveBeenCalled();
     }));
 
     it('should do nothing when drawing id does not change', fakeAsync(() => {
-      // Arrange - use the global canvas from beforeEach
-      
-      // Initialize currentDrawingId
       actions$.next(drawingSelected({ drawing: { id: 'draw_123' } as any }));
       TestBed.flushEffects();
       
       jest.spyOn(canvas, 'remove');
       jest.spyOn(canvas, 'add');
       
-      // Act - emit the same drawing again
       actions$.next(drawingSelected({ drawing: { id: 'draw_123' } as any }));
       TestBed.flushEffects();
 
-      // Assert - should not process since drawing id hasn't changed
       expect(canvas.remove).not.toHaveBeenCalled();
       expect(canvas.add).not.toHaveBeenCalled();
     }));
 
     it('should do nothing when action is null', fakeAsync(() => {
-      // Arrange
       const mockRectangle: FabricSelectionRectangle = { 
         id: '123', 
         type: 'rect',
@@ -171,10 +156,8 @@ describe('SelectionRectangleService', () => {
       jest.spyOn(canvas, 'remove');
       jest.spyOn(canvas, 'add');
       
-      // Act - the initial value is null from toSignal
       TestBed.flushEffects();
 
-      // Assert - should not process since action is null
       expect(canvas.remove).not.toHaveBeenCalled();
       expect(canvas.add).not.toHaveBeenCalled();
     }));
@@ -307,28 +290,22 @@ describe('SelectionRectangleService', () => {
 
   describe('updateSelectionRectangleStatus', () => {
     it('should call updateSelectionRectangleStatus on facade with status and rectangleId', () => {
-      // Arrange
       const status = SelectionRectangleStatus.InProgress;
       const rectangleId = '123';
 
-      // Act
       service.updateSelectionRectangleStatus(status, rectangleId);
 
-      // Assert
       expect(mockSharedGraphicalTakeoffFacade.updateSelectionRectangleStatus).toHaveBeenCalledWith(status, rectangleId, undefined, undefined);
     });
 
     it('should call updateSelectionRectangleStatus on facade with all parameters', () => {
-      // Arrange
       const status = SelectionRectangleStatus.InProgress;
       const rectangleId = '123';
       const text = 'Test text';
       const scheduleId = 'schedule-456';
 
-      // Act
       service.updateSelectionRectangleStatus(status, rectangleId, text, scheduleId);
 
-      // Assert
       expect(mockSharedGraphicalTakeoffFacade.updateSelectionRectangleStatus).toHaveBeenCalledWith(status, rectangleId, text, scheduleId);
     });
   });

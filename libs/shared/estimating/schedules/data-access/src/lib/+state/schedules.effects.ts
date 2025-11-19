@@ -269,7 +269,6 @@ export class SchedulesEffects {
   //This will be removed when we implement they key and description columns in the UI
   private getSchedule(schedules): AISchedule {
     const schedule = schedules[0];
-
     const pageTranslated = this.translocoService.translate('assemblies.designationsAutoCreate.page');
     const scheduleTranslated = this.translocoService.translate('assemblies.designationsAutoCreate.schedule');
     schedule.name = !!schedule.name
