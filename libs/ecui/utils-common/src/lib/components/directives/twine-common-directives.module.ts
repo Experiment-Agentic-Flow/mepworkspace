@@ -14,10 +14,20 @@ import { JQueryEventToDomEventDirective } from "./jquery-event-to-dom-event.dire
 import { KeysDownDirective } from "./on-keys/keysdown.directive";
 
 @NgModule({
-    imports: [
-      CommonModule
-    ],
-    declarations: [
+  imports: [
+      CommonModule,      BlurBranchDirective,
+      ClickOnEnterDirective,
+      ClickOnEnterOrSpaceDirective,
+      ClickOnKeysDirective,
+      KeysDownDirective,
+      JQueryEventToDomEventDirective,
+      SizeToParentDirective,
+      TextInputAutoSuggestDirective,
+      TextInputOnChangeValidatorDirective,
+      TextInputOnInputValidatorDirective,
+      TextInputSelectedItemDirective
+  ],
+  exports: [
       BlurBranchDirective,
       ClickOnEnterDirective,
       ClickOnEnterOrSpaceDirective,
@@ -29,19 +39,6 @@ import { KeysDownDirective } from "./on-keys/keysdown.directive";
       TextInputOnChangeValidatorDirective,
       TextInputOnInputValidatorDirective,
       TextInputSelectedItemDirective
-    ],
-    exports: [
-      BlurBranchDirective,
-      ClickOnEnterDirective,
-      ClickOnEnterOrSpaceDirective,
-      ClickOnKeysDirective,
-      KeysDownDirective,
-      JQueryEventToDomEventDirective,
-      SizeToParentDirective,
-      TextInputAutoSuggestDirective,
-      TextInputOnChangeValidatorDirective,
-      TextInputOnInputValidatorDirective,
-      TextInputSelectedItemDirective
-    ]
-  })
-  export class TwineCommonDirectivesModule { }
+  ]
+})
+export class TwineCommonDirectivesModule { }

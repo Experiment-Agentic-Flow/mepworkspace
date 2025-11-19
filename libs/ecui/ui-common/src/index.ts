@@ -16,6 +16,7 @@ export * from './lib/components/buttons/icon-button/icon-button.component';
 export * from './lib/components/buttons/primary-button/primary-button.component';
 export * from './lib/components/buttons/secondary-button/secondary-button.component';
 export * from './lib/components/buttons/text-button/text-button';
+export * from './lib/components/button-group/button-group.component';
 export * from './lib/components/custom-checkbox/custom-checkbox.component';
 export * from './lib/components/change-history/change-history.component';
 export * from './lib/components/change-history/change-history-row/change-history-row.component';
@@ -112,7 +113,6 @@ export * from './lib/spreadsheet-clipboard/spreadsheet-clipboard';
 
 export * from './lib/view/default-view-rec-manager';
 export * from './lib/view/flexgrid-updatable-wrapper';
-export * from './lib/view/group-row-item-formatter.directive';
 export * from './lib/view/view-column';
 export * from './lib/view/view-info';
 export * from './lib/view/view-rec-manager';

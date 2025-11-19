@@ -247,6 +247,7 @@ describe('AnnotationPropertiesComponent', () => {
       { groupType: AnnotationGroupType.arrow, expected: true },
       { groupType: AnnotationGroupType.note, expected: true },
       { groupType: AnnotationGroupType.pathway, expected: true },
+      { groupType: AnnotationGroupType.avoidanceArea, expected: true },
 
       { groupType: AnnotationGroupType.freehandHighlighter, expected: false },
       { groupType: AnnotationGroupType.lineHighlighter, expected: false },
@@ -277,6 +278,7 @@ describe('AnnotationPropertiesComponent', () => {
       { groupType: AnnotationGroupType.polygon, expected: true },
       { groupType: AnnotationGroupType.rectangle, expected: true },
       { groupType: AnnotationGroupType.pathway, expected: true },
+      { groupType: AnnotationGroupType.avoidanceArea, expected: true },
 
       { groupType: AnnotationGroupType.freehandHighlighter, expected: false },
       { groupType: AnnotationGroupType.pen, expected: false },

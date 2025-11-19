@@ -11,8 +11,7 @@ import { ChipLiteComponent } from "../chip-lite.component/chip-lite.component";
         "./../chip-lite.component/chip-lite.component.css",
         "./chip-lite-select.component.css"
     ],
-    encapsulation: ViewEncapsulation.None,
-  standalone: false
+    encapsulation: ViewEncapsulation.None
 })
 export class ChipLiteSelectComponent extends ChipLiteComponent {
 

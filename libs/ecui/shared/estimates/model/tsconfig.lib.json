@@ -13,6 +13,6 @@
     "enableResourceInlining": true,
     "strictTemplates": true
   },
-  "exclude": ["src/test.ts", "**/*.spec.ts"],
-  "include": ["**/*.ts"]
+  "include": ["**/*.ts"],
+  "exclude": ["src/test.ts", "**/*.spec.ts"]
 }

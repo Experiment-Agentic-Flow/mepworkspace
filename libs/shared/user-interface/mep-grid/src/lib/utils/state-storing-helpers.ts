@@ -51,13 +51,41 @@ export function createCustomSave(options: GridStateStoringOptions) {
 }
 
 /**
+ * Recursively extracts dataField from columns and their sub-columns
+ * @param columns Array of columns to extract dataFields from
+ * @returns Array of dataField
+ */
+function extractDataFields(columns: any[]) {
+  const dataFields: string[] = [];
+
+  for (const col of columns) {
+    dataFields.push(col.dataField);
+
+    // Recursively process sub-columns if they exist
+    if (col.columns && Array.isArray(col.columns)) {
+      dataFields.push(...extractDataFields(col.columns));
+    }
+  }
+
+  return dataFields;
+}
+
+/**
  * Creates customLoad function for grid state storing with UserSettingsApi
  * @param options Configuration for state storing
  * @returns Function to load grid state from user settings
  */
-export function createCustomLoad(options: GridStateStoringOptions) {
+export function createCustomLoad(options: GridStateStoringOptions, columns?: any[]) {
   return () => {
-    return options.userSettingsApi.userSettings()?.[options.storageKey];
+    {
+      const userSettings = options.userSettingsApi.userSettings()?.[options.storageKey];
+
+      if (columns && extractDataFields(columns).length !== userSettings.columns.length) {
+        return undefined;
+      }
+
+      return userSettings;
+    }
   };
 }
 

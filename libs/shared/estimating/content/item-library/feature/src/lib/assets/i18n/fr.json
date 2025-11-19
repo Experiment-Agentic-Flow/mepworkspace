@@ -101,5 +101,6 @@
     "errors": {
       "unableToSaveData": "Un problème est survenu lors de l'enregistrement des données. Veuillez réessayer."
     }
-  }
+  },
+  "itemLibraryBreadcrumb": "Bibliothèque d'articles"
 }
