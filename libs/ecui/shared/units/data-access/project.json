@@ -16,11 +16,10 @@
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
-        "main": "libs/ecui/shared/units/data-access/src/test.ts",
-        "tsConfig": "libs/ecui/shared/units/data-access/tsconfig.spec.json",
-        "karmaConfig": "libs/ecui/shared/units/data-access/karma.conf.js"
+        "jestConfig": "libs/ecui/shared/units/data-access/jest.config.ts",
+        "passWithNoTests": true
       },
       "outputs": ["{workspaceRoot}/testreports/ecui-shared-units-data-access"]
     }
