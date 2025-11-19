@@ -666,7 +666,7 @@ describe('EstimateLineItemService', () => {
           `${estimateLineItemURI}/v2/estimatelineitem/components/replace`
         );
         expect(request.request.body.substituteItem.id).toBeUndefined();
-        expect(request.request.method).toEqual('PUT');
+        expect(request.request.method).toEqual('POST');
         expect(request.request.body.estimateId).toEqual(requestData.estimateId);
         expect(request.request.body.itemToReplaceId).toEqual(requestData.itemToReplaceId);
         expect(request.request.body.substituteItem).toEqual(requestData.substituteItem);
