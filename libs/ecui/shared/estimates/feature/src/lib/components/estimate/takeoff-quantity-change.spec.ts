@@ -111,7 +111,7 @@ describe('TakeoffQuantityChange', () => {
   takeoffCalculatorService = MockService(TakeoffCalculatorService);
   takeoffCalculatorService.changes$ = EMPTY;
   takeoffCalculatorService.store = (key: string, data: any) => {};
-
+  
   beforeEach(() => {
     const unitRepositoryStub = <any>{
       doUnitConversion: (value: number, fromUnit: string, toUnit: string) => {
@@ -143,7 +143,7 @@ describe('TakeoffQuantityChange', () => {
     viewState.columns[0] = new ViewColumnInfo('', '', DataType.Boolean);
     viewState.columns[0].hidden = true;
     viewState.columns[1] = new ViewColumnInfo('', '', DataType.Boolean);
-
+    
     unitRepository = unitRepositoryStub as UnitRepository;
     undoRedoStack = new UndoRedoStack();
     snackbarService = TestBed.inject(SnackbarService);
@@ -344,12 +344,17 @@ describe('TakeoffQuantityChange', () => {
     const spyStartBlock = spyOn(undoRedoStack, "startBlock");
     const spyEndBlock = spyOn(undoRedoStack, "endBlock");    
     const spySnackbar = spyOn(snackbarService, "show");
+    const spyTakeoffCalculatorService = spyOn(takeoffCalculatorService, "store");
     const spyRefreshGrid = spyOn(viewState, "refreshGrid");
     const spyBatchBegin = spyOn(estimateDataAccess, "batchUpdateBegin");
     const spyBatchEnd = spyOn(estimateDataAccess, "batchUpdateEnd").and.callFake((cb: Function) => cb(1));
     const spyPassModifier = spyOn(subject.estimateItemPassModifier, 'replaceItemTakeoffQty').and.returnValue({ failureReason: undefined });
     const spinnerController = new EstimateCommandSpinnerController();
     
+    viewState.getActiveViewRec = () => { 
+      return selectedItem; 
+    }
+
     subject.updateEstimateItemsFromAnnotationChange([selectedItem], annotationId, vuCount, vuLength, vuArea, true, spinnerController);
 
     expect(linkedMeasurementsService.getUpdatedValuesFromOneChangedMeasurement).toHaveBeenCalledTimes(1);
@@ -399,6 +404,7 @@ describe('TakeoffQuantityChange', () => {
     itemsWithOutOfSyncMeasurementsSubject.next(resultPayload);
     itemsWithOutOfSyncMeasurementsSubject.complete();
 
+    expect(spyTakeoffCalculatorService).toHaveBeenCalled();
     expect(spyRefreshGrid).toHaveBeenCalled();
     expect(spySnackbar).not.toHaveBeenCalled();
     expect(spyStartBlock).toHaveBeenCalled();

@@ -17,7 +17,9 @@ class ViewStateMock {
   private rows: any[] = [];
   private viewKey: string = 'SomeOtherPage';
   viewRecManager: any = {};
+  viewRec: { id: string, typeId: string } = { id: '1', typeId: EstimateItem.typeId };
   refreshGrid = jasmine.createSpy('refreshGrid');
+  getActiveViewRec() { return this.viewRec; }
   getSelection() { return this.selection; }
   getSelectedRows() { return this.rows; }
   setSelectedRows(r: any[]) { this.rows = r; }
@@ -32,6 +34,10 @@ class UndoRedoStackMock {
 
 class SnackbarServiceMock { 
   show = jasmine.createSpy('show'); 
+}
+
+class TakeoffCalculatorServiceMock { 
+  store = jasmine.createSpy('store'); 
 }
 
 class EstimateDataAccessMock { 
@@ -71,6 +77,7 @@ describe('UpdateEstimateItemsFromLinkedMeasurementsCommand', () => {
   let viewState: ViewStateMock;
   let undoRedo: UndoRedoStackMock;
   let snackbar: SnackbarServiceMock;
+  let takeoffCalculatorService: TakeoffCalculatorServiceMock;
   let estimateDataAccess: EstimateDataAccessMock;
   let linkedMeasurementsService: LinkedMeasurementsServiceMock;
   let unitRepo: UnitRepositoryMock;
@@ -96,6 +103,7 @@ describe('UpdateEstimateItemsFromLinkedMeasurementsCommand', () => {
     viewState = new ViewStateMock();
     undoRedo = new UndoRedoStackMock();
     snackbar = new SnackbarServiceMock();
+    takeoffCalculatorService = new TakeoffCalculatorServiceMock();
     estimateDataAccess = new EstimateDataAccessMock();
 
     spyShow = spyOn(confirmModalAdapter, "show");
@@ -110,6 +118,7 @@ describe('UpdateEstimateItemsFromLinkedMeasurementsCommand', () => {
         undoRedo as any,
         translation,
         snackbar as any,
+        takeoffCalculatorService as any,   
         estimateDataAccess as any,
         defaultUiContext,
         { replaceItemTakeoffQty: () => {} } as any,
@@ -358,10 +367,14 @@ describe('UpdateEstimateItemsFromLinkedMeasurementsCommand', () => {
       expect(snackbar.show).toHaveBeenCalled();
     }));
 
-    it('should wrap updates in undo/redo block and show snackbar after batch end', () => {
+    it('should wrap updates in undo/redo block and show snackbar and announce the active rec passes changed after batch end', () => {
       const selectedItem = createEstimateItem('i1');
       const secondItem = createEstimateItem('i2');
       viewState.setSelectedRows([{ dataItem: selectedItem }, { dataItem: secondItem }]);
+
+      viewState.getActiveViewRec = () => { 
+        return selectedItem;
+      };
 
       const itemsWithOutOfSyncMeasurementsSubject = new Subject<any>();
       linkedMeasurementsService.getUpdatedValuesFromOutOfSyncMeasurements.and.returnValue(itemsWithOutOfSyncMeasurementsSubject.asObservable());
@@ -424,6 +437,7 @@ describe('UpdateEstimateItemsFromLinkedMeasurementsCommand', () => {
       expect(estimateDataAccess.batchUpdateEnd).toHaveBeenCalled();
       expect(passModifierSpy).toHaveBeenCalledTimes(3);
       expect(snackbar.show).toHaveBeenCalled();
+      expect(takeoffCalculatorService.store).toHaveBeenCalled();
     });
 
     it('should log error and continue when replaceItemTakeoffQty throws for a pass', () => {
@@ -535,6 +549,7 @@ describe('UpdateEstimateItemsFromLinkedMeasurementsCommand', () => {
         undoRedo as any,
         translation,
         snackbar as any,
+        takeoffCalculatorService as any,        
         estimateDataAccess as any,
         defaultUiContext,
         estimateItemPassModifierMock,

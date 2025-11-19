@@ -1234,12 +1234,16 @@ describe('TakeoffCalculatorComponent', () => {
       new Pass(PassType.Add, 1),
     ];
     
+    component.passTable = new PassTable();
+    component.passTable.createNewPass(PassType.New, "", [new PassValue("", "sqft", 5)], new PassValue("", "sqft", 5));
+
     spyOn(PassTable.prototype, 'getTotal').and.returnValue(mockTotal);
     
     // Act
     component.passesLoaded(passesArray);
     
     // Assert
+    expect(component.passTable.passes.last().values[0].value).toEqual(5);
     expect(component.takeoffQuantityLogic.value).toEqual(mockTotal.toString());
     expect(PassTable.prototype.getTotal).toHaveBeenCalledWith('sqft', jasmine.any(Function));
   });
@@ -1495,11 +1499,12 @@ describe('TakeoffCalculatorComponent', () => {
     expect(component.takeoffVariableIsAutoLinkable(takeoffVariableArea)).toBe(false);
   });
 
-  it('should update current variable when annotationWasCommitted', () => {
+  it('should update current variable when annotationWasCommitted or annotationWasUpdated', () => {
     const annotationValue = { value: 1, unit: "ft", annotationUnitTypeName: UnitTypeTypeName.Length  };
     spyOn(component, "getAnnotationValueByUnit").and.returnValue(annotationValue);
 
     component.variablesList = [takeoffVariableLength];
+    component.initializeTakeoffVariables(component.variablesList);
 
     let annotationGroup = { id: 'group-id-123' } as AnnotationGroup;
 
@@ -1509,6 +1514,11 @@ describe('TakeoffCalculatorComponent', () => {
 
     component.annotationWasCommitted(annotationGroup);
     expect(takeoffVariableLength.annotationId).toBe('group-id-123');
+
+    annotationValue.value = 2;
+    component.annotationWasUpdated(annotationGroup);
+    let variableValue = component.takeoffCalculatorValues.firstOrDefault((v) => v.name == takeoffVariableLength.variable.name);
+    expect(variableValue.value).toBe(2);
   });
 
   it('should generate autoLinkPlaceholderKey from canvasTool', () => {
