@@ -13,7 +13,7 @@ import {
   switchMapHubToAction,
 } from 'ngrx-signalr-core';
 import { catchError, filter, map, merge, of, switchMap } from 'rxjs';
-import { AI_DESIGNATIONS_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/content/assembly-library/tokens';
+import { AI_DESIGNATIONS_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/schedules/tokens';
 import { Guid } from 'guid-typescript';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import * as SchedulesActions from './schedules.actions';
