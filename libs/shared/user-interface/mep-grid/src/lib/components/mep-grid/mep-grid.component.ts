@@ -14,6 +14,7 @@ import {
   QueryList,
   Signal,
   signal,
+  SimpleChanges,
   TemplateRef,
   ViewChild,
 } from '@angular/core';
@@ -188,25 +189,15 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
       },
     });
 
-    this.composeEventHandlers()
+    this.composeEventHandlers();
 
     if (!this.gridOptions?.columns) throw new Error('invalid grid configuration. columns options missing');
 
     this.mepGridRowEditingService.setEditingOptions(this.gridOptions.editing);
 
-    if (this.gridOptions.selection?.showRowSelector && this.gridOptions.selection.showCheckBoxesMode === 'none') {
-      const columns = this.gridOptions.columns.filter((column) => column.name !== rowSelectorColumn.name);
-      this.gridOptions.columns = [{ ...rowSelectorColumn }, ...columns];
-    }
-
-    this.customCellTemplateComponents = this.customCellTemplateLoaderService.loadCustomCellTemplates(
-      this.gridOptions.columns,
-      this.gridOptions.extensionMethods,
-      this.templateHost
-    );
+    this.setupColumnsAndTemplates();
 
     this.applySummaryTotalsStyles();
-    this.applyReadOnlyColumnStyles(this.gridOptions.columns);
 
     if (this.gridOptions.noDataInfoGraphic) {
       this.setupInfoGraphic();
@@ -241,6 +232,58 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
     //set up toolbar before loading the Group state
     this.prepareToolbar();
     this.loadColumnGroupingState();
+  }
+
+  ngOnChanges(changes: SimpleChanges) {
+    if (
+      changes.gridOptions &&
+      !changes.gridOptions.firstChange &&
+      this.hasColumnsChanged(changes.gridOptions.previousValue.columns, changes.gridOptions.currentValue.columns)
+    ) {
+      this.setupColumnsAndTemplates();
+
+      // Note: This requestAnimationFrame is kept separate from setupColumnsAndTemplates() because
+      // during component initialization (ngOnInit/ngAfterViewInit), loadColumnGroupingState() is called
+      // synchronously, but in ngOnChanges it requires requestAnimationFrame to ensure DOM updates
+      // are complete before loading the grouping state
+      requestAnimationFrame(() => {
+        this.loadColumnGroupingState();
+      });
+    }
+  }
+
+  /**
+   * Determines if the column configuration has changed between two sets of columns.
+   * This method performs a deep comparison to detect structural changes in the column definitions
+   * that would require re-initialization of grid templates and grouping configurations.
+   * 
+   * @param previousColumns - The previous column configuration
+   * @param currentColumns - The current column configuration
+   * @returns true if columns have changed, false if they are identical
+   */
+  private hasColumnsChanged(previousColumns: MEPColumnOptions[], currentColumns: MEPColumnOptions[]): boolean {
+    // Quick check: if the number of columns differs, they have definitely changed
+    if (previousColumns.length !== currentColumns.length) {
+      return true;
+    }
+
+    // Create normalized copies for comparison to avoid mutating the original arrays
+    // Sort by column name (case-insensitive) to ensure consistent comparison order
+    const normalizedPreviousColumns = [...previousColumns].sort((a, b) => 
+      a.name.toLowerCase().localeCompare(b.name.toLowerCase())
+    );
+    
+    const normalizedCurrentColumns = [...currentColumns].sort((a, b) => 
+      a.name.toLowerCase().localeCompare(b.name.toLowerCase())
+    );
+
+    // Extract column names for comparison (case-insensitive)
+    // This focuses on structural changes rather than property-level changes
+    const previousColumnNames = normalizedPreviousColumns.map(column => column.name.toLowerCase());
+    const currentColumnNames = normalizedCurrentColumns.map(column => column.name.toLowerCase());
+
+    // Compare the serialized column name arrays to detect any differences
+    return JSON.stringify(previousColumnNames) !== JSON.stringify(currentColumnNames);
   }
 
   // this code is based an an support example from the DevExtreme forum
@@ -457,6 +500,23 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
         this.applyReadOnlyColumnStyles(column.columns);
       }
     });
+  }
+
+  private setupColumnsAndTemplates() {
+    if (this.gridOptions.selection?.showRowSelector && this.gridOptions.selection.showCheckBoxesMode === 'none') {
+      const columns = this.gridOptions.columns.filter((column) => column.name !== rowSelectorColumn.name);
+      this.gridOptions.columns = [{ ...rowSelectorColumn }, ...columns];
+    }
+    this.applyReadOnlyColumnStyles(this.gridOptions.columns);
+    this.customCellTemplateComponents = this.customCellTemplateLoaderService.loadCustomCellTemplates(
+      this.gridOptions.columns,
+      this.gridOptions.extensionMethods,
+      this.templateHost
+    );
+    this.allGroups = this.gridOptions.columns
+      .filter((column) => column.allowGrouping)
+      .map((columnWithGrouping) => ({ id: columnWithGrouping.name, name: columnWithGrouping.caption }))
+      .sort((grouping1, grouping2) => (grouping1.name > grouping2.name ? 1 : -1));
   }
 
   private applySummaryTotalsStyles() {

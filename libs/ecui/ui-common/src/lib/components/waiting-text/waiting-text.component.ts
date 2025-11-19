@@ -1,5 +1,6 @@
 import { Component, Input } from "@angular/core"
 import { WaitingTextLogic } from '@hcworkspace/ecui/utils-common';
+import { NgIf, NgClass } from "@angular/common";
 
 @Component({
     selector: "waiting-text",
@@ -7,7 +8,7 @@ import { WaitingTextLogic } from '@hcworkspace/ecui/utils-common';
     styleUrls: [
         "./waiting-text.component.css"
     ],
-  standalone: false
+    imports: [NgIf, NgClass]
 })
 export class WaitingTextComponent {
     @Input() waitingTextLogic: WaitingTextLogic;

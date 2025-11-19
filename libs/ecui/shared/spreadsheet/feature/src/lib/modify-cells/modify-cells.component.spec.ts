@@ -3,7 +3,6 @@ import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { ModifyCellsComponent } from './modify-cells.component';
-import { ModalAdapterIds } from "@hcworkspace/ecui/shared/estimates/feature";
 import { DataType, FieldInfo } from '@hcworkspace/ecui/utils-common-model';
 import { HttpClientModule } from '@angular/common/http';
 import { ModifyCellsCellData, ModifyCellsOperation, ModifyCellsState } from './modify-cells-model';
@@ -15,7 +14,7 @@ describe(ModifyCellsComponent.name, () => {
   let fixture: ComponentFixture<ModifyCellsComponent>;
 
   const modal = { show: () => {}, hide: () => {}, init: (data: any) => {} };
-  const modifyCellsModalAdapter = new ModalAdapter(ModalAdapterIds.ModifyCells, modal);
+  const modifyCellsModalAdapter = new ModalAdapter("modifyCells", modal); // TODOSS replace string with ModalAdapterIds.ModifyCells when available (circular dependency)
   
   beforeEach(async() => {
     await TestBed.configureTestingModule({

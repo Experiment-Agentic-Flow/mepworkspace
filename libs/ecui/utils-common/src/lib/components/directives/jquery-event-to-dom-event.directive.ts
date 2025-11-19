@@ -9,10 +9,7 @@ import $ from 'jquery';
  * The original JQuery event is included in the "detail.jqueryEvent"
  * value of the $event.
  */
-@Directive({
-  selector: '[jquery-event-to-dom-event]',
-  standalone: false
-})
+@Directive({ selector: '[jquery-event-to-dom-event]' })
 export class JQueryEventToDomEventDirective implements OnChanges, OnDestroy {
   // It supports multiple events "show.bs.dropdown, hide.bs.dropdown"
   @Input('jquery-event-to-dom-event') eventName: string;
@@ -21,7 +18,7 @@ export class JQueryEventToDomEventDirective implements OnChanges, OnDestroy {
   constructor(private _host: ElementRef) {}
 
   private eventHandler = (e: any): any => {
-    const evn = this.evtNames.firstOrDefault(en => en.startsWith(e.type));
+    const evn = this.evtNames.find(en => en.startsWith(e.type));
     if (!evn) return;
 
     const ce = new CustomEvent(evn, {

@@ -17,6 +17,7 @@ describe(ChangeFilterComponent.name, () => {
     beforeEach(async() => {
       await TestBed.configureTestingModule({
             imports: [
+              ChangeFilterComponent, AutoCompleteComponent, TextInputErrorComponent, TextInputComponent,
               FormsModule,
               RouterTestingModule,
               TranslocoTestingModule.forRoot({
@@ -28,7 +29,6 @@ describe(ChangeFilterComponent.name, () => {
               }),
             
             ],
-            declarations: [ChangeFilterComponent, AutoCompleteComponent, TextInputErrorComponent, TextInputComponent],
       }).compileComponents();
     });
 

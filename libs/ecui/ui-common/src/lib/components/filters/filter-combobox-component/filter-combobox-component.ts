@@ -1,5 +1,9 @@
 import { Component, Input, Output, EventEmitter } from "@angular/core";
 import { FilterItem, FilterSource } from "../filter-conditions/filter-source";
+import { TranslocoDirective } from "@jsverse/transloco";
+import { InnerFilterComponent } from "../inner-filter.component/inner-filter.component";
+import { SecondaryButtonComponent } from "../../buttons/secondary-button/secondary-button.component";
+import { PrimaryButtonComponent } from "../../buttons/primary-button/primary-button.component";
 
 @Component({
     selector: "filter-combobox",
@@ -7,7 +11,7 @@ import { FilterItem, FilterSource } from "../filter-conditions/filter-source";
     styleUrls: [
         "./filter-combobox-component.css"
     ],
-  standalone: false
+    imports: [TranslocoDirective, InnerFilterComponent, SecondaryButtonComponent, PrimaryButtonComponent]
 })
 export class FilterComboBoxComponent {
 
@@ -50,7 +54,7 @@ export class FilterComboBoxComponent {
             temp.forEach(fi => fi.checked = false);
 
             this.backupItems.forEach(bi => {
-                const fi = temp.firstOrDefault(ti => ti.value === bi);
+                const fi = temp.find(ti => ti.value === bi);
                 if (fi)
                     fi.checked = true;
             });

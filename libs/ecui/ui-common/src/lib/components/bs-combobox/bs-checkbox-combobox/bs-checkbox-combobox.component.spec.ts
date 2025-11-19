@@ -13,8 +13,7 @@ describe(BsCheckBoxComboBoxComponent.name, () => {
 
   beforeEach(async() => {
     await TestBed.configureTestingModule({
-      imports: [RouterTestingModule],
-      declarations: [BsCheckBoxComboBoxComponent, CustomCheckBoxComponent]
+      imports: [BsCheckBoxComboBoxComponent, CustomCheckBoxComponent, RouterTestingModule],
     })
       .compileComponents();
   });

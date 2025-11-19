@@ -14,6 +14,7 @@ describe(ChangeHistoryRowComponent.name, () => {
     beforeEach(async() => { 
       await TestBed.configureTestingModule({ 
             imports: [ 
+              ChangeHistoryRowComponent,
               FormsModule, 
               RouterTestingModule, 
               TranslocoTestingModule.forRoot({
@@ -26,9 +27,6 @@ describe(ChangeHistoryRowComponent.name, () => {
               
               UtilsCommonModule 
             ], 
-            declarations: [ChangeHistoryRowComponent], 
-            providers: [ 
-                  ] 
           }).compileComponents(); 
     }); 
  
