@@ -83,6 +83,7 @@ import { StateService as SharedGraphicalTakeoffFeatureStateServiceInterface } fr
 import { provideIndustriesConfig } from '@hcworkspace/shared/estimating/industries/api';
 import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { provideMeasurementsConfig } from '@hcworkspace/shared/estimating/measurements/api';
+import { SharedSchedulesDataAccessModule } from '@hcworkspace/shared/estimating/schedules/data-access';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { SharedFeatureFlagsDataAccessModule } from '@hcworkspace/shared/feature-flags/data-access';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
@@ -95,9 +96,7 @@ import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/platform/m
 import { SharedMepLicenseFeatureModule } from '@hcworkspace/shared/platform/mep-license/feature';
 import { ProjectsConfig } from '@hcworkspace/shared/platform/projects/data-access';
 import { StateService as ProjectSharedFeatureStateServiceInterface } from '@hcworkspace/shared/platform/projects/feature';
-import {
-  SharedTermsOfServiceDataAccessModule
-} from '@hcworkspace/shared/platform/terms-of-service/data-access';
+import { SharedTermsOfServiceDataAccessModule } from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { TERMS_CONFIG_COMMON_TAG } from '@hcworkspace/shared/platform/terms-of-service/tokens';
 import { ENVIRONMENT_APPLICATION_ID, ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 import { SharedUserSettingsDataAccessModule } from '@hcworkspace/shared/platform/user-settings-data-access';
@@ -240,6 +239,7 @@ import { TranslocoHttpLoader } from './transloco.loader';
     LivecountMepGridViewsDataAccessModule,
     LivecountMepGridViewsFeatureModule,
     ConnectionInterruptedComponent,
+    SharedSchedulesDataAccessModule,
     SharedMepChatBotDataAccessModule.forRoot(mepChatBotDataAccessConfig),
     SharedMepChatBotFeatureModule,
   ],

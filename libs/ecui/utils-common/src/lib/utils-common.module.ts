@@ -6,29 +6,25 @@ import './components/extensions/extensions.module';
 import { CookieService } from 'ngx-cookie-service';
 import { TranslocoModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
-import { SearchPipe } from './components/pipes/search.pipe';
 import { FormatDatePipe } from './components/pipes/format-date.pipe';
 import { TwineCommonDirectivesModule } from './components/directives/twine-common-directives.module';
-import { NonDeletedPipe } from './components/pipes/pipe';
-import { SafeHtmlPipe } from './components/pipes/safehtml.pipe';
+import { NonDeletedPipe } from './components/pipes/non-deleted-pipe';
 
 @NgModule({
-  imports: [
-    CommonModule,
-    TwineCommonDirectivesModule,
-    TranslocoModule,
-    TranslocoLocaleModule
-  ],
-  declarations: [BusyDirective, SearchPipe, FormatDatePipe, NonDeletedPipe, SafeHtmlPipe],
-  exports: [
-    BusyDirective,
-    TwineCommonDirectivesModule,
-    FormatDatePipe,
-    SearchPipe,
-    NonDeletedPipe,
-    SafeHtmlPipe
-  ],
-  providers: [CookieService]
+    imports: [
+        CommonModule,
+        TwineCommonDirectivesModule,
+        TranslocoModule,
+        TranslocoLocaleModule,
+        BusyDirective, FormatDatePipe, NonDeletedPipe
+    ],
+    exports: [
+        BusyDirective,
+        TwineCommonDirectivesModule,
+        FormatDatePipe,
+        NonDeletedPipe,
+    ],
+    providers: [CookieService]
 })
 export class UtilsCommonModule {
   public static forRoot(): ModuleWithProviders<UtilsCommonModule> {

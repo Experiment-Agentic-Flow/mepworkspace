@@ -7,18 +7,45 @@ import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { distinctUntilChanged, filter, withLatestFrom } from 'rxjs';
 import { SchedulesFacade } from '@hcworkspace/shared/estimating/schedules/data-access';
+import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { DxPopupModule } from 'devextreme-angular';
+import { TRANSLOCO_SCOPE, TranslocoDirective } from '@jsverse/transloco';
+import { featureScopeFactory } from '../../transloco.scope';
+import { SharedEstimatingGraphicalTakeoffFeatureModule } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { SchedulesDrawingThumbnailsListComponent } from '../../components/schedules-drawing-thumbnails-list/schedules-drawing-thumbnails-list.component';
+import { AiSchedulesPreviewPanelComponent } from '../../components/ai-schedules-preview-panel/ai-schedules-preview-panel.component';
+import { CommonModule } from '@angular/common';
 
 
 @Component({
   selector: 'mep-ai-schedule-reader',
+  imports: [
+    DxPopupModule,
+    CommonModule,
+    TranslocoDirective,
+    SharedEstimatingGraphicalTakeoffFeatureModule,
+    SharedUserInterfaceMepSpinnerModule,
+    AiSchedulesPreviewPanelComponent,
+    SchedulesDrawingThumbnailsListComponent
+  ],
+  providers: [
+  {
+    provide: TRANSLOCO_SCOPE,
+    useFactory: featureScopeFactory,
+    multi: true,
+  },
+  ],
   templateUrl: './ai-schedule-reader.component.html',
   styleUrls: ['./ai-schedule-reader.component.scss'],
-  standalone: false
+  standalone: true
 })
 export class AiScheduleReaderComponent {
   @Output() cancelButtonClicked = new EventEmitter<void>();
   @Output() processButtonClicked = new EventEmitter<AISchedule>();
   @Input() showInProgressSpinner: boolean = false;
+  @Input() title: string = '';
+  @Input() description: string = '';
 
   readonly showPreviewPanel = this.schedulesFacade.showAISchedulesPreviewPanel;
   readonly selectedDrawing = this.schedulesFacade.aiSelectedDrawing;
@@ -41,8 +68,12 @@ export class AiScheduleReaderComponent {
     private schedulesFacade: SchedulesFacade,
     private authenticateApi: AuthenticateApi,
     private estimatesApi: EstimatesApi,
-    private annotationStylesApi: AnnotationStylesApi
+    private annotationStylesApi: AnnotationStylesApi,
+    private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
   ) {
+    //clear any schedules that were left over from the previous time the panel was opened
+    this.resetReader();
+
     effect(() => {
       const selectedDrawing = this.schedulesFacade.aiSelectedDrawing();
       const aiSchedules = this.schedulesFacade.aiSchedules();
@@ -91,8 +122,13 @@ export class AiScheduleReaderComponent {
   }
 
   onCancelButtonClicked(e) {
-    this.schedulesFacade.createAiDesignationsCancelled(this.selectedDrawing()?.id);
-    this.cancelButtonClicked.emit();
+    this.onClosePopUp();
+  }
+
+  resetReader(){
+    this.schedulesFacade.scheduleDrawingSelected(null);
+    this.sharedGraphicalTakeoffApi.cancelAllSelectionRectangles();
+    this.schedulesFacade.deleteAllSchedules();
   }
 
   onCloseSchedulesPanel() {
@@ -116,6 +152,10 @@ export class AiScheduleReaderComponent {
 
   onProcessSchedulesButtonClicked(e) {
    this.processButtonClicked.emit(this.currentSchedule);
+  }
+
+  onClosePopUp() {
+    this.cancelButtonClicked.emit();
   }
 
   ngOnDestroy() {

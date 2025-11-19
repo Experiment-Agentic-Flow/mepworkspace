@@ -16,6 +16,7 @@ xdescribe(TitleBarDropdownComponent.name, () => {
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [
+        TitleBarDropdownComponent,
         FormsModule,
         RouterTestingModule,
         TranslocoLocaleModule,
@@ -28,7 +29,6 @@ xdescribe(TitleBarDropdownComponent.name, () => {
         }),
         UiCommonModule
       ],
-      declarations: [TitleBarDropdownComponent],
     })
       .compileComponents();
   }));

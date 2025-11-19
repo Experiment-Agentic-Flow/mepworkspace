@@ -1,5 +1,6 @@
 .mep-item-library-container {
-  height: calc(100% - 40px) !important;
+  // 40px for header, 35px for breadcrumbs
+  height: calc(100% - 40px - 35px) !important;
 }
 
 ::ng-deep .import-items-dialog {

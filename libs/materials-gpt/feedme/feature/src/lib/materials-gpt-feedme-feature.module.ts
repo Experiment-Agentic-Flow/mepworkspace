@@ -29,6 +29,7 @@ import { RefreshUploadsComponent } from './components/refresh-uploads/refresh-up
 import { ToastComponent } from './components/toast/toast.component';
 import { ConfirmationPopupComponent } from './components/confirmation-popup/confirmation-popup.component';
 import { DocumentTypeIconPipe } from './pipes/document-type-icon.pipe';
+import { MaterialsGptSharedFeatureModule } from '@hcworkspace/materials-gpt/shared/feature';
 
 export const feedmeRoutes: Route[] = [
   {
@@ -60,7 +61,8 @@ export const feedmeRoutes: Route[] = [
     UploadStatusClassPipe,
     UploadStatusTooltipPipe,
     DocumentTypeIconPipe,
-    DxDropDownButtonModule
+    DxDropDownButtonModule,
+    MaterialsGptSharedFeatureModule
   ],
   declarations: [
     FeedmeComponent,

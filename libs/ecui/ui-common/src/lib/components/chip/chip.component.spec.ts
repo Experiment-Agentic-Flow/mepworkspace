@@ -16,8 +16,8 @@ describe(`Filter ${ChipComponent.name}`, () => {
 
   beforeEach(async() => {
     await TestBed.configureTestingModule({
-      declarations: [ChipComponent],
       imports: [
+        ChipComponent,
         FormsModule,
         HttpClientModule,
         UiCommonModule,
@@ -77,8 +77,7 @@ describe(`Input ${ChipComponent.name}`, () => {
 
   beforeEach(async() => {
     await TestBed.configureTestingModule({
-      declarations: [ChipComponent],
-      imports: [FormsModule, HttpClientModule, UiCommonModule]
+      imports: [ChipComponent, FormsModule, HttpClientModule, UiCommonModule]
     }).compileComponents();
   });
 

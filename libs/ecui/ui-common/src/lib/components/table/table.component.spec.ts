@@ -50,6 +50,7 @@ describe('TableComponent', () => {
   beforeEach(async() => {
     await TestBed.configureTestingModule({
       imports: [
+        TableComponent, SectionHeaderComponent, PrimaryButtonComponent,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
@@ -59,7 +60,6 @@ describe('TableComponent', () => {
         }),
         TranslocoLocaleModule, RouterTestingModule
       ],
-      declarations: [TableComponent, SectionHeaderComponent, PrimaryButtonComponent],
       providers: [
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: Event, useFactory: () => eventStub }
