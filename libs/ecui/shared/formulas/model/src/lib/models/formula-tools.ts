@@ -219,7 +219,7 @@ export class FormulaTools {
         if (variableNames.indexOf(deletedVariableName) < 0)
             variableNames.push(deletedVariableName);
 
-        const found = true;// TODO: restore this once formula metatadata is reliable: formulaMetaData.variablesUsed.firstOrDefault(vun => vun == deletedVariableName);
+        const found = true;// TODO: restore this once formula metatadata is reliable: formulaMetaData.variablesUsed.find(vun => vun == deletedVariableName);
         if (found && deletedVariableName) {
             if (! replacementVariableName) {
                 replacementVariableName = FormulaTools.toIdentifier(deletedVariableName);
@@ -244,7 +244,7 @@ export class FormulaTools {
             variableNames.push(name);
         }
 
-        const found = true;// TODO: restore this once formula metatadata is reliable: formulaMetaData.variablesUsed.firstOrDefault(vun => vun == oldName);
+        const found = true;// TODO: restore this once formula metatadata is reliable: formulaMetaData.variablesUsed.find(vun => vun == oldName);
         if (found && oldName && newName) {
             newDefinition = FormulaTools.renameVariableInDefinition(variableNames, formulaNames, newDefinition, oldName, newName);
         }

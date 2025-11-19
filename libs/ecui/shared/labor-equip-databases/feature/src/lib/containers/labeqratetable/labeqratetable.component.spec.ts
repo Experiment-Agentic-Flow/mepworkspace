@@ -211,7 +211,7 @@ describe(LabEqRateTableComponent.name, () => {
  it("should createPanelToolbarItems", () => {
     const items = component.createPanelToolbarItems();
     expect(items.length).toBe(4);
-    expect(items.firstOrDefault(item => item.name == PtbItemNames.TradePieceList)).toBeTruthy();
+    expect(items.find(item => item.name == PtbItemNames.TradePieceList)).toBeTruthy();
   });
 
   it("should ngAfterViewChecked", () => {

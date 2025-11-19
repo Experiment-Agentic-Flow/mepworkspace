@@ -370,7 +370,7 @@ export class WbsComponent implements OnInit, OnDestroy, AfterViewChecked {
   }
 
   get hasWbsError(): boolean {
-    const errorRow = this.allWbsRows.firstOrDefault((row) => row.wbsHasError);
+    const errorRow = this.allWbsRows.find((row) => row.wbsHasError);
     if (errorRow) { return true; }
     return EditingWbsRow.errorId !== '' && EditingWbsRow.errorId !== 'new';
   }
@@ -477,7 +477,7 @@ export class WbsComponent implements OnInit, OnDestroy, AfterViewChecked {
   }
 
   waitingForService() {
-    return this.allWbsRows.any(wr => wr.isCreateSaving || wr.isUpdateSaving);
+    return this.allWbsRows.some(wr => wr.isCreateSaving || wr.isUpdateSaving);
   }
 
   // This component is displayed on top of EC for estimate WBS and system alternate
