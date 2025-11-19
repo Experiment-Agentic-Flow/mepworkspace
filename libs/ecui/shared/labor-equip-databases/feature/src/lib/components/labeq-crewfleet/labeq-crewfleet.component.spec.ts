@@ -26,23 +26,21 @@ describe(LabEqCrewFleetComponent.name, () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-            declarations: [
-              LabEqCrewFleetComponent,
-            ],
             imports: [
                 UtilsCommonModule,
                 UiCommonModule,
                 FormsModule,
                 HttpClientModule,
                 TranslocoTestingModule.forRoot({
-                langs: { en: {} },
-                translocoConfig: {
-                  availableLangs: ['en'],
-                   defaultLang: 'en',
-                }
-              }),
+                    langs: { en: {} },
+                    translocoConfig: {
+                        availableLangs: ['en'],
+                        defaultLang: 'en',
+                    }
+                }),
                 TranslocoLocaleModule,
-                StoreModule.forRoot({})
+                StoreModule.forRoot({}),
+                LabEqCrewFleetComponent
             ],
             providers: [
                 { provide: SnackbarService, useFactory: () => snackBarServiceStub },

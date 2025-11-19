@@ -1,7 +1,7 @@
 import { Component, OnInit, ViewChild, OnDestroy, Input, Output, EventEmitter, AfterViewChecked, AfterViewInit } from '@angular/core';
 import { LabEqDbDto, LabEqDbsFacade, LabEqType } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { Subject } from 'rxjs';
-import { TranslocoService } from '@jsverse/transloco';
+import { TranslocoService, TranslocoDirective } from '@jsverse/transloco';
 import {
   SnackbarService,
   TextInputLogic,
@@ -20,15 +20,16 @@ import { LabEqService } from "../../utils/labeq-service";
 import { filter, takeUntil } from 'rxjs/operators';
 import { UserAppSettingManager } from '@hcworkspace/ecui/ui-common';
 import { UserAppSettingsLabEqDb, UserDataModelValue } from '@hcworkspace/ecui/ui-common-model';
+import { NgIf, NgClass } from '@angular/common';
 
 @Component({
   selector: 'twineworkspace-labor-equipment-dbs-table',
   templateUrl: './labeq-db-table.component.html',
   styleUrls: ['./labeq-db-table.component.scss'],
-  standalone: false
+  imports: [TranslocoDirective, NgIf, NgClass, TableComponent, BsConfirmModalComponent]
 })
 export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecked, AfterViewInit {
-  @Input() items: LabEqItem[]; //@Input() items: Observable<LabEqItem[]>;
+  @Input() items: LabEqItem[];
   @Input() table: LabEqDbTableDefinition;
   @Input() tableType: TableType;
   @Input() showConfirmDeleteDialog = false;

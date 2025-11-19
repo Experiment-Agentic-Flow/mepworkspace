@@ -12,7 +12,7 @@ import {
 import { ActivatedRoute, Router } from '@angular/router';
 import { filter, take, takeUntil } from 'rxjs/operators';
 import { forkJoin, Subject, Subscription } from 'rxjs';
-import { TranslocoService } from '@jsverse/transloco';
+import { TranslocoService, TranslocoDirective } from '@jsverse/transloco';
 import { ContextMenu } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { LabEqRateTableStatusBar } from './labeqratetable-statusbar';
 import {
@@ -51,6 +51,14 @@ import {
   TitleBarService,
   TitleBarMode,
   TextInputLogicMode,
+  PrimaryButtonComponent,
+  IconButtonComponent,
+  TabsComponent,
+  InputLabelComponent,
+  PanelToolbarComponent,
+  SpinnerComponent,
+  StatusBarComponent,
+  TabComponent,
 } from '@hcworkspace/ecui/ui-common';
 import {
   CommandRouter,
@@ -100,11 +108,15 @@ import {
   LabEqRateTableViewRecManager,
   LabEqTypeId,
 } from './labeqratetable-viewrec-manager';
-import { TradePieceListCheckBox } from '../tradepiecelist-sidepanel/tradepiecelist-sidepanel.component';
+import { TradePieceListCheckBox, TradePieceListSidePanelComponent } from '../tradepiecelist-sidepanel/tradepiecelist-sidepanel.component';
 import { LabEqService } from '../../utils/labeq-service';
 import { UserAppSettingManager } from '@hcworkspace/ecui/ui-common';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { UserDataModelValue } from '@hcworkspace/ecui/ui-common-model';
+import { NgClass, NgFor, NgIf } from '@angular/common';
+import { LabEqRateTableInfoComponent } from './labeq-rate-table-info/labeq-rate-table-info-component';
+import { LabEqBaseRateColumnRowComponent } from '../../components/base-rate-column-row/base-rate-column-row.component';
+import { LabEqUserRateColumnRowComponent } from '../../components/user-rate-column-row/user-rate-column-row.component';
 
 export enum PtbItemNames {
   Info = 'info',
@@ -117,7 +129,14 @@ export enum PtbItemNames {
   selector: 'twineworkspace-labeq-rate-table',
   templateUrl: './labeqratetable.component.html',
   styleUrls: ['./labeqratetable.component.scss'],
-  standalone: false,
+  imports: [
+    TranslocoDirective, NgClass, PrimaryButtonComponent,
+    NgFor, IconButtonComponent, NgIf, TextInputComponent,
+    SpreadsheetComponent, LabEqRateTableInfoComponent, TradePieceListSidePanelComponent, LabEqBaseRateColumnRowComponent,
+    TabsComponent, TabComponent, LabEqUserRateColumnRowComponent, InputLabelComponent, PanelToolbarComponent,
+    StatusBarComponent, BsComponentModalComponent, SpinnerComponent, TablePopupComponent, BsSimpleModalComponent,
+    SidePanelComponent,
+  ],
 })
 export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit, AfterViewChecked {
   public labEqRateTable = new LabEqRateTable(new LabEqRateTableDto(), '', LabEqType.Labor);
