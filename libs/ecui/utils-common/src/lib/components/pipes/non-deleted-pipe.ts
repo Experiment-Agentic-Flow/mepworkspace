@@ -1,9 +1,6 @@
 import { Pipe, PipeTransform } from "@angular/core";
 
-@Pipe({
-  name: 'nonDeleted',
-  standalone: false
-})
+@Pipe({ name: 'nonDeleted' })
 export class NonDeletedPipe implements PipeTransform {
   transform(items: any[], property: string): any[] {
     if (!items) return [];

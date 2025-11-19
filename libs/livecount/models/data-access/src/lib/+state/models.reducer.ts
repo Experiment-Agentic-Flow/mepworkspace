@@ -15,7 +15,7 @@ export interface ModelsState {
   modelsLoaded: boolean;
   modelsLoadError?: any;
   selectedConnectFileId?: string;
-  model3DTakeoffItemsAdding?: boolean;
+  isModelsOperationInProgress: boolean;
   model3DTakeoffItemsAdded?: boolean;
   properties: PropertyInfo[];
   templates: Template[];
@@ -27,7 +27,7 @@ export const initialState: ModelsState = {
   modelsLoaded: false,
   modelsLoadError: undefined,
   selectedConnectFileId: undefined,
-  model3DTakeoffItemsAdding: false,
+  isModelsOperationInProgress: false,
   model3DTakeoffItemsAdded: undefined,
   properties: undefined,
   templates: [],
@@ -44,7 +44,7 @@ export const partialModelsReducer = createReducer<ModelsState>(
       modelsLoaded: false,
       modelsLoadError: undefined,
       model3DTakeoffItemsAdded: undefined,
-      model3DTakeoffItemsAdding: false,
+      isModelsOperationInProgress: false,
       selectedConnectFileId: state.selectedConnectFileId,
       modelsOrchestratorState: modelsOrchestratorInitialState,
     };
@@ -63,18 +63,18 @@ export const partialModelsReducer = createReducer<ModelsState>(
   on(ModelsActions.addModel, (state, action) => ({
     ...state,
     model3DTakeoffItemsAdded: undefined,
-    model3DTakeoffItemsAdding: true,
+    isModelsOperationInProgress: true,
   })),
   on(ModelsActions.addModelSuccess, (state, action) => ({
     ...state,
     modelsList: [...(state.modelsList ?? []), action.model],
     model3DTakeoffItemsAdded: action.model.isModelConverted === true ? true : undefined,
-    model3DTakeoffItemsAdding: !action.model.isModelConverted,
+    isModelsOperationInProgress: !action.model.isModelConverted,
   })),
   on(ModelsActions.addModelError, (state, action) => ({
     ...state,
     model3DTakeoffItemsAdded: false,
-    model3DTakeoffItemsAdding: false,
+    isModelsOperationInProgress: false,
   })),
   on(ModelsActions.selectedModel, (state, action) => ({
     ...state,
@@ -84,9 +84,18 @@ export const partialModelsReducer = createReducer<ModelsState>(
     ...state,
     model3DTakeoffItemsAdded: undefined,
   })),
-  on(ModelsActions.deleteModelSuccess, (state, action) => ({
+  on(ModelsActions.deleteModels, (state, action) => ({
     ...state,
-    modelsList: state.modelsList.filter((model) => model.id !== action.modelId),
+    isModelsOperationInProgress: true,
+  })),
+  on(ModelsActions.deleteModelsSuccess, (state, action) => ({
+    ...state,
+    modelsList: state.modelsList.filter((model) => !action.modelIds.includes(model.id)),
+    isModelsOperationInProgress: false,
+  })),
+  on(ModelsActions.deleteModelsFailure, (state, action) => ({
+    ...state,
+    isModelsOperationInProgress: false,
   })),
   on(ModelsActions.updateModelsSuccess, (state, action) => {
     let updatedModelsList = [...state.modelsList];
@@ -130,13 +139,13 @@ export const partialModelsReducer = createReducer<ModelsState>(
       model.id === action.jobModelId ? { ...model, fileDownloadUrl: action.downloadUrl } : model
     ),
     model3DTakeoffItemsAdded: true,
-    model3DTakeoffItemsAdding: false,
+    isModelsOperationInProgress: false,
   })),
   on(ModelsActions.handleModelConversionFailure, (state, action) => ({
     ...state,
-    model3DTakeoffItemsAdding: false,
+    isModelsOperationInProgress: false,
     modelsList: state.modelsList.filter((model) => model.id !== action.jobModelId),
-    model3DTakeoffItemsAdded: false
+    model3DTakeoffItemsAdded: false,
   }))
 );
 

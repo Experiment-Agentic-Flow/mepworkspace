@@ -91,3 +91,10 @@
   max-height: 110px;
   min-height: 70px;
 }
+
+:host ::ng-deep #resultsGrid .dx-datagrid-rowsview .dx-master-detail-row>.dx-master-detail-cell{
+  padding-right: 0px;
+  padding-top: 24px;
+  padding-bottom: 24px;
+  background-color: white;
+}

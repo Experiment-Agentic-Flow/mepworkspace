@@ -15,8 +15,9 @@ describe(SidePanelComponent.name, () => {
 
   beforeEach(async() => {
     await TestBed.configureTestingModule({
-      declarations: [SidePanelComponent, IconButtonComponent],
-      imports: [FormsModule, HttpClientModule, 
+      imports: [
+        SidePanelComponent, IconButtonComponent,
+        FormsModule, HttpClientModule, 
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {

@@ -10,7 +10,7 @@ describe('TablePopupComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ TablePopupComponent ]
+      imports: [TablePopupComponent]
     })
     .compileComponents();
   });

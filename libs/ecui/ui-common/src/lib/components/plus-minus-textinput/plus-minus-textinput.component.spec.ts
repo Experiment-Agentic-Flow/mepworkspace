@@ -16,7 +16,7 @@ describe(PlusMinusTextInputComponent.name, () => {
 
   beforeEach(async() => {
     await TestBed.configureTestingModule({
-      imports: [RouterTestingModule, FormsModule, 
+      imports: [PlusMinusTextInputComponent, TextInputErrorComponent, RouterTestingModule, FormsModule, 
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
@@ -26,9 +26,7 @@ describe(PlusMinusTextInputComponent.name, () => {
         }),
         TranslocoLocaleModule,
       ],
-      declarations: [PlusMinusTextInputComponent, TextInputErrorComponent],
-      providers: [
-      ]
+      providers: []
     }).compileComponents();
   });
 
