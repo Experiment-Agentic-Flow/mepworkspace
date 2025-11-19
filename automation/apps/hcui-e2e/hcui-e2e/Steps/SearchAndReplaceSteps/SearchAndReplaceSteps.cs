@@ -679,7 +679,7 @@ namespace hcui_e2e.Steps.SearchAndReplaceSteps
     [When(@"the estimator choose to replace with favorite list item")]
     public void WhenTheEstimatorChooseToReplaceMultipleInstanceTradeServiceItemWithFavoriteListItem()
     {
-      _searchReplaceHelper.SearchReplaceWithFavoriteItemInAuditTrail(0, 1, true);
+      _searchReplaceHelper.SearchReplaceWithFavoriteItemInAuditTrail(0, 2, true);
     }
 
     [When(@"the estimator choose to replace multiple instance count based Trade service item with length based Item Library item")]
