@@ -135,8 +135,8 @@ describe('AssemblyLibrarySearchAdapter', () => {
       expect(emits[0]).toEqual({
         totalCount: 30,
         data: [
-          { id: '1', assemblyId: '1', assemblyName: 'assemblyName 1' },
-          { id: '2', assemblyId: '2', assemblyName: 'assemblyName 2' },
+          { id: '1', assemblyId: '1', assemblyName: 'assemblyName 1', hasDetails: true },
+          { id: '2', assemblyId: '2', assemblyName: 'assemblyName 2', hasDetails: true },
         ],
       });
     });
@@ -233,8 +233,8 @@ describe('AssemblyLibrarySearchAdapter', () => {
       expect(emits[0]).toEqual({
         totalCount: 30,
         data: [
-          { id: '1', assemblyId: '1', assemblyName: 'assemblyName 1' },
-          { id: '2', assemblyId: '2', assemblyName: 'assemblyName 2' },
+          { id: '1', assemblyId: '1', assemblyName: 'assemblyName 1', hasDetails: true },
+          { id: '2', assemblyId: '2', assemblyName: 'assemblyName 2', hasDetails: true },
         ],
       });
     });

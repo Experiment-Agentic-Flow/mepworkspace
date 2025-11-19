@@ -13,7 +13,8 @@ describe(GridOptionsPopupComponent.name, () => {
 
   beforeEach(async() => {
     await TestBed.configureTestingModule({
-      imports: [FormsModule, RouterTestingModule, UiCommonModule, 
+      imports: [FormsModule, RouterTestingModule, UiCommonModule,
+        GridOptionsPopupComponent,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
@@ -21,9 +22,9 @@ describe(GridOptionsPopupComponent.name, () => {
              defaultLang: 'en',
           }
         }),
-        HttpClientModule
+        HttpClientModule,
       ],
-      declarations:[GridOptionsPopupComponent],
+      declarations:[],
       providers: []
     }).compileComponents();
   });

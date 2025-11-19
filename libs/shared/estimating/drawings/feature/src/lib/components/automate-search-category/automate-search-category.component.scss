@@ -52,6 +52,10 @@
   align-items: center;
   margin-top: 16px;
 }
+
+.scan-schedules-container:hover {
+  cursor: pointer;
+}
   
 .scan-schedules {
   font-size: $font-size-14;

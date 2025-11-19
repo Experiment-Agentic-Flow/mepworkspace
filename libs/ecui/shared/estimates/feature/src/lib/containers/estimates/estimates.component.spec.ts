@@ -125,6 +125,7 @@ describe('EstimatesComponent', () => {
           FormsModule,
           UiCommonModule,
           UtilsCommonModule,
+          FormatDatePipe,
           TranslocoTestingModule.forRoot({
             langs: { en: {} },
             translocoConfig: {
@@ -134,7 +135,7 @@ describe('EstimatesComponent', () => {
           }),
           TranslocoLocaleModule,
         ],
-        declarations: [EstimatesComponent, ImportEstimateComponent, FormatDatePipe],
+        declarations: [EstimatesComponent, ImportEstimateComponent],
         providers: [
             { provide: MepAuthenticateFacade, useFactory: () => authFacadeStub },
           { provide: EstimateService, useFactory: () => estimateServiceStub },

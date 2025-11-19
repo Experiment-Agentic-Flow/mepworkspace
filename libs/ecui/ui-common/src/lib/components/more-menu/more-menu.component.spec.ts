@@ -23,7 +23,6 @@ describe(MoreMenuComponent.name, () => {
           }
         }),
       ],
-      declarations: [],
     })
     .compileComponents();
   });

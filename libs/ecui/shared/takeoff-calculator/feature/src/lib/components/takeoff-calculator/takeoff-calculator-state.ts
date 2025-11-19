@@ -193,7 +193,7 @@ export class TakeoffCalculatorState {
     }
 
     calculateQuantityResultMultiple(formulas: Formula[], variables: Variable[], values: VariableValue[], memberResults: FormulaResult[], getUnitByKey: (unit: string) => UnitWithCode) {
-        if ( ! formulas || formulas.any(f => f == undefined)) {
+        if ( ! formulas || formulas.some(f => f == undefined)) {
           TwineException.logException({});
           this.status = TakeoffCalculatorStatus.None;
           return;        

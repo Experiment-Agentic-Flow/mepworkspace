@@ -39,7 +39,7 @@ export class ChangeHistoryComponent {
 
     private checkTabs() {
         const visTabs = this.tabsComp.tabs.filter(tab => tab.visible);
-        if (visTabs.length && !visTabs.any(tab => tab.active)) {
+        if (visTabs.length && !visTabs.some(tab => tab.active)) {
             this.tabsComp.selectTab(visTabs[0]);
         }
     }

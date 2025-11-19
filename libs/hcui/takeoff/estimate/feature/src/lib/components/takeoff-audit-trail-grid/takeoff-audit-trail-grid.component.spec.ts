@@ -741,7 +741,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       it('should load grid state from user settings', () => {
         const savedState = {
-          columns: [{ dataField: 'test', visible: true }],
+          columns: [{ dataField: 'catalog' }, { dataField: 'drawingName' }, { dataField: 'origin' }],
           filterValues: ['value1'],
           filterPanel: { filterEnabled: true },
         };
@@ -757,7 +757,9 @@ describe('TakeoffAuditTrailGridComponent', () => {
       });
 
       it('should handle missing user settings when loading grid state', () => {
-        jest.spyOn(userSettingsApi, 'userSettings').mockReturnValue({});
+        jest.spyOn(userSettingsApi, 'userSettings').mockReturnValue({
+          auditTrailGrid: { columns: [] },
+        });
 
         initComponent();
 
@@ -766,7 +768,9 @@ describe('TakeoffAuditTrailGridComponent', () => {
       });
 
       it('should handle null user settings when loading grid state', () => {
-        jest.spyOn(userSettingsApi, 'userSettings').mockReturnValue(null);
+        jest.spyOn(userSettingsApi, 'userSettings').mockReturnValue({
+          auditTrailGrid: { columns: [] },
+        });
 
         initComponent();
 
