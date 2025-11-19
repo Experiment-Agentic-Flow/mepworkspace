@@ -3,7 +3,7 @@ import { Store } from '@ngrx/store';
 import * as SchedulessActions from './schedules.actions';
 import { schedulesQuery } from './schedules.selectors';
 import { Drawing } from 'libs/shared/estimating/drawings/model/src/lib/models/drawing-model';
-import { AI_DESIGNATIONS_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/content/assembly-library/tokens';
+import { AI_DESIGNATIONS_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/schedules/tokens';
 import { createSignalRHub, stopSignalRHub } from 'ngrx-signalr-core';
 import { ContentList } from '@hcworkspace/shared/content/list-management/model';
 import { Actions, ofType } from '@ngrx/effects';
