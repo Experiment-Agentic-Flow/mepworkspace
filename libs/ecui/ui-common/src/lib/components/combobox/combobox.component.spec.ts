@@ -14,8 +14,7 @@ describe(ComboBoxComponent.name, () => {
 
   beforeEach(async() => {
     await TestBed.configureTestingModule({
-      imports: [RouterTestingModule, FormsModule, HttpClientModule, UtilsCommonModule],
-      declarations: [ComboBoxComponent]
+      imports: [ComboBoxComponent, RouterTestingModule, FormsModule, HttpClientModule, UtilsCommonModule],
     }).compileComponents();
   });
 

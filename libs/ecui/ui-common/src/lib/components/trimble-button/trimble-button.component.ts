@@ -3,8 +3,7 @@ import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 @Component({
   selector: 'trimble-button',
   templateUrl: './trimble-button.component.html',
-  styleUrls: ['./trimble-button.component.scss'],
-  standalone: false
+  styleUrls: ['./trimble-button.component.scss']
 })
 export class TrimbleButtonComponent implements OnInit {
 

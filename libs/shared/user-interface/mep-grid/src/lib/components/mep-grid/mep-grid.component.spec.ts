@@ -440,8 +440,9 @@ describe('MEPGridComponent', () => {
     });
 
     it(`should NOT delegate editingStart to the row editing service if consumer cancelled`, () => {
-
-      const consumerCancellingEditingStart = (e) => { e.cancel = true };
+      const consumerCancellingEditingStart = (e) => {
+        e.cancel = true;
+      };
       const rowService = TestBed.inject(MepGridRowEditingService);
       const eventSpy = jest.spyOn(rowService, 'onEditingStart' as any);
       const { fixture, component } = initComponent();
@@ -449,7 +450,7 @@ describe('MEPGridComponent', () => {
       fixture.detectChanges();
 
       // Act
-      const eventArgs = { cancel: false }
+      const eventArgs = { cancel: false };
       consumerCancellingEditingStart(eventArgs);
       component.gridOptions.onEditingStart(eventArgs as any);
 
@@ -457,8 +458,9 @@ describe('MEPGridComponent', () => {
     });
 
     it(`should delegate editingStart to the row editing service if consumer did NOT cancel`, () => {
-
-      const consumerNonCancellingEditingStart = (e) => { e.cancel = false };
+      const consumerNonCancellingEditingStart = (e) => {
+        e.cancel = false;
+      };
       const rowService = TestBed.inject(MepGridRowEditingService);
       const eventSpy = jest.spyOn(rowService, 'onEditingStart' as any);
       const { fixture, component } = initComponent();
@@ -466,15 +468,13 @@ describe('MEPGridComponent', () => {
       fixture.detectChanges();
 
       // Act
-      const eventArgs = { cancel: false }
+      const eventArgs = { cancel: false };
       consumerNonCancellingEditingStart(eventArgs);
       component.gridOptions.onEditingStart(eventArgs as any);
 
       expect(eventSpy).toHaveBeenCalledWith(eventArgs);
     });
   });
-
-  describe('', () => {});
 
   describe('Templates', () => {
     let fixture: ComponentFixture<MEPGridComponent>;
@@ -513,6 +513,52 @@ describe('MEPGridComponent', () => {
         const loadCustomCellTemplatesSpy = jest.spyOn(customCellTemplateLoaderService, 'loadCustomCellTemplates');
 
         component.ngOnInit();
+
+        expect(loadCustomCellTemplatesSpy).toHaveBeenCalledWith(
+          component.gridOptions.columns,
+          component.gridOptions.extensionMethods,
+          component.templateHost
+        );
+      });
+
+      it('should call the loadCustomCellTemplates with the correct parameters when grid options are changed', () => {
+        const customCellTemplateLoaderService = TestBed.inject(CustomCellTemplateLoaderService);
+
+        const loadCustomCellTemplatesSpy = jest.spyOn(customCellTemplateLoaderService, 'loadCustomCellTemplates');
+
+        component.gridOptions = {
+          columns: [
+            {
+              dataField: 'newColumn2',
+              name: 'newColumn2 ',
+            },
+            {
+              dataField: 'newColumn1',
+              name: 'newColumn1',
+            },
+          ],
+        };
+
+        component.ngOnChanges({
+          gridOptions: {
+            previousValue: {
+              ...component.gridOptions,
+              columns: [
+                {
+                  dataField: 'oldColumn1',
+                  name: 'oldColumn1',
+                },
+                 {
+                  dataField: 'oldColumn2',
+                  name: 'oldColumn2',
+                },
+              ],
+            },
+            currentValue: component.gridOptions,
+            firstChange: false,
+            isFirstChange: () => false,
+          },
+        });
 
         expect(loadCustomCellTemplatesSpy).toHaveBeenCalledWith(
           component.gridOptions.columns,
@@ -923,9 +969,10 @@ describe('MEPGridComponent', () => {
     });
   });
 
-  describe('Summary read only cell', () => {
+  describe('Grid read only cell', () => {
     let fixture: ComponentFixture<MEPGridComponent>;
     let component: MEPGridComponent;
+
     beforeEach(() => {
       ({ fixture, component } = initComponent({
         editing: {
@@ -938,6 +985,7 @@ describe('MEPGridComponent', () => {
         ],
       }));
     });
+
     it('should apply read only class for disable column editing', () => {
       fixture.detectChanges();
 
@@ -962,6 +1010,37 @@ describe('MEPGridComponent', () => {
       const columns = fixture.componentInstance.gridOptions.columns;
       expect(columns[0].cssClass).toEqual('custom-class read-only-cell');
       expect(columns[1].cssClass).toEqual('read-only-cell');
+    });
+
+    it('should apply read only class for column(s) allow editing is false when grid options change', () => {
+      fixture.detectChanges();
+      component.gridOptions.editing.allowUpdating = true;
+      component.gridOptions.columns = [
+        {
+          name: 'column1',
+          allowEditing: false,
+          cssClass: 'custom-class',
+        },
+        {
+          name: 'column2',
+          allowEditing: true,
+        },
+      ];
+
+      component.ngOnChanges({
+        gridOptions: {
+          previousValue: {
+            ...component.gridOptions,
+            columns: [component.gridOptions.columns[0]],
+          },
+          currentValue: component.gridOptions,
+          firstChange: false,
+          isFirstChange: () => false,
+        },
+      });
+
+      const columns = fixture.componentInstance.gridOptions.columns;
+      expect(columns[0].cssClass).toEqual('custom-class read-only-cell');
     });
   });
 
@@ -1116,6 +1195,38 @@ describe('MEPGridComponent', () => {
         showCheckBoxesMode: 'none',
       };
       fixture.detectChanges();
+
+      expect(fixture.componentInstance.gridOptions.columns[0].dataField).toEqual(rowSelectorColumn.dataField);
+    });
+
+    it('should show the row selector column when grid does not have checkbox mode selection and showRowSelector is enabled when gridOptions change', () => {
+      fixture.detectChanges();
+      component.gridOptions.selection = {
+        showRowSelector: true,
+        showCheckBoxesMode: 'none',
+      };
+      component.gridOptions.columns = [
+        {
+          dataField: 'itemId',
+          name: 'itemId',
+        },
+        {
+          dataField: 'anotherField',
+          name: 'anotherField',
+        },
+      ];
+
+      component.ngOnChanges({
+        gridOptions: {
+          previousValue: {
+            ...component.gridOptions,
+            columns: [component.gridOptions.columns[0]],
+          },
+          currentValue: component.gridOptions,
+          firstChange: false,
+          isFirstChange: () => false,
+        },
+      });
 
       expect(fixture.componentInstance.gridOptions.columns[0].dataField).toEqual(rowSelectorColumn.dataField);
     });
@@ -2711,6 +2822,31 @@ describe('MEPGridComponent', () => {
 
       expect(component.isGroupingApplied).toBeTrue();
       expect(mockCustomCellTemplateComponent.instance.isGroupingApplied).toBeTrue();
+    });
+
+    it('should set grouping applied on custom components when grid options changes', (done) => {
+      component.allGroups = [
+        { id: 'itemType', name: 'itemType' },
+        { id: 'supplier', name: 'supplier' },
+      ];
+
+      component.ngOnChanges({
+        gridOptions: {
+          previousValue: {
+            ...component.gridOptions,
+            columns: [component.gridOptions.columns[0]],
+          },
+          currentValue: component.gridOptions,
+          firstChange: false,
+          isFirstChange: () => false,
+        },
+      });
+
+      requestAnimationFrame(() => {
+        expect(component.isGroupingApplied).toBeTrue();
+        expect(mockCustomCellTemplateComponent.instance.isGroupingApplied).toBeTrue();
+        done();
+      });
     });
 
     it('should show selected groupings in selection popup if column have allow grouping enabled', () => {

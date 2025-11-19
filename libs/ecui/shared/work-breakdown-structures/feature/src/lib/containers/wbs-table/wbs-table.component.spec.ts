@@ -78,19 +78,8 @@ describe('WbsHierarchyTableComponent', () => {
     };
     
     await TestBed.configureTestingModule({
-      declarations: [
-        WbsHierarchyTableComponent,
-        PrimaryButtonComponent,
-        BreadcrumbComponent,
-        TableComponent,
-        ComboTitleComponent,
-        SpinnerComponent,
-        BsSimpleModalComponent,
-        TextInputComponent,
-        TextInputErrorComponent,
-        MockComponent(MoreMenuComponent),
-      ],
       imports: [
+        ComboTitleComponent,
         UtilsCommonModule,
         RouterTestingModule,
         FormsModule,
@@ -104,6 +93,15 @@ describe('WbsHierarchyTableComponent', () => {
         }),
         TranslocoLocaleModule,
         StoreModule.forRoot({}),
+        WbsHierarchyTableComponent,
+        PrimaryButtonComponent,
+        BreadcrumbComponent,
+        TableComponent,
+        SpinnerComponent,
+        BsSimpleModalComponent,
+        TextInputComponent,
+        TextInputErrorComponent,
+        MockComponent(MoreMenuComponent),
       ],
       providers: [
         { provide: Store },

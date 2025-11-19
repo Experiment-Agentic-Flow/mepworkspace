@@ -9,7 +9,6 @@ import {
     selector: "get-suggestions-data-source",
     template: "",
     changeDetection: ChangeDetectionStrategy.OnPush,
-    standalone: true,
 })
 export class GetSuggestionsDataSourceComponent  
 {

@@ -4,8 +4,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { EditingUnitRow, UnitDto, UnitOfMeasureAndMetadata, UnitRepository, UnitsFacade, UnitSystemDto, UnitSystem as UnitSystemVM, UnitTypeDto, UnitType as UnitTypeVM, Unit as UnitVM } from '@hcworkspace/ecui/shared/units/data-access';
-import { UnitRowContainerComponent, UnitRowExpandedComponent } from '@hcworkspace/ecui/shared/units/feature';
-import { BreadcrumbComponent, BsSimpleModalComponent, ComboTitleComponent, MoreMenuComponent, PrimaryButtonComponent, SectionHeaderComponent, SnackbarService, SpinnerComponent, TextInputComponent } from '@hcworkspace/ecui/ui-common';
+import { BreadcrumbComponent, BsSimpleModalComponent, ComboTitleComponent, MoreMenuComponent, SectionHeaderComponent, SnackbarService, SpinnerComponent, TextInputComponent } from '@hcworkspace/ecui/ui-common';
 import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
@@ -13,6 +12,8 @@ import { Store, StoreModule } from '@ngrx/store';
 import { MockComponent } from 'ng-mocks';
 import { of } from 'rxjs';
 import { UnitComponent } from './unit.component';
+import { UnitRowContainerComponent } from '../components/unit-row-container/unit-row-container.component';
+import { UnitRowExpandedComponent } from '../components/unit-row-expanded/unit-row-expanded.component';
 
 describe('UnitComponent', () => {
   let component: UnitComponent;
@@ -111,15 +112,6 @@ describe('UnitComponent', () => {
               return false;
           }
       };
-
-      // const unitServiceStub: UnitService = <any>{
-      //   getUnits() {},
-      //   add() {},
-      //   update() {},
-      //   delete() {},
-      //   restore() {},
-      //   getUnitsMetaData() {}
-      // };
             
       const unitsFacadeStub = <any>{
       get unitOfMeasureAndMetadataLoaded$() {
@@ -158,6 +150,7 @@ describe('UnitComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [
+        ComboTitleComponent,
         RouterTestingModule,
         FormsModule,
         HttpClientModule,
@@ -166,18 +159,17 @@ describe('UnitComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
         TranslocoLocaleModule,
-        StoreModule.forRoot({})
+        StoreModule.forRoot({}),
+        UnitComponent, UnitRowContainerComponent, UnitRowExpandedComponent, SectionHeaderComponent, BreadcrumbComponent, SpinnerComponent, BsSimpleModalComponent, MockComponent(MoreMenuComponent)
       ],
-      declarations: [UnitComponent, UnitRowContainerComponent, UnitRowExpandedComponent, ComboTitleComponent, SectionHeaderComponent,BreadcrumbComponent, PrimaryButtonComponent, SpinnerComponent, BsSimpleModalComponent, MockComponent(MoreMenuComponent)],
       providers: [
         SnackbarService,
         { provide: Store },
         { provide: UnitRepository, useFactory: () => unitRepositoryStub },
-        //{ provide: UnitService, useFactory: () => unitServiceStub },        
         { provide: UnitsFacade, useFactory: () => unitsFacadeStub }
       ]
     }).compileComponents();
@@ -342,18 +334,6 @@ describe('UnitComponent', () => {
     component.ngOnInit();
     expect(unitsFacade.clearUnitsError).toHaveBeenCalled();
   });
-
-  //createdId$ not used
-  // it('should check ngOnInit calls - createUnit 1', () => {
-  //   const unitsFacade = TestBed.inject(UnitsFacade);
-  //   const snackbarService = TestBed.inject(SnackbarService);
-  //   const createdUnit = spyOnProperty(unitsFacade, 'createdId$', 'get');
-  //   spyOn(snackbarService, 'show');
-  //   createdUnit.and.returnValue(of('2'));
-  //   component.ngOnInit();
-  //   // TODO: Expectation
-  //   // expect(snackbarService.show).toHaveBeenCalledWith('units', SnackbarEntryMessageType.Success, component.getElementText('units.addSuccess'), SnackbarEntryActionType.None);
-  // });
 
   it('should check ngOnInit calls - createUnit 2', () => {
     const unitsFacade = TestBed.inject(UnitsFacade);

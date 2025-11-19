@@ -1,7 +1,6 @@
 import { Inject, Injectable, OnDestroy } from '@angular/core';
 import { ReducerManager, STORE_FEATURES, StateObservable } from '@ngrx/store';
 import { contentSearchReducers, CONTENTSEARCH_FEATURE_KEY } from '../content-search.reducer';
-import { StoreFeature } from '@ngrx/store/src/models';
 import { Observable, ReplaySubject, Subject } from 'rxjs';
 import { EffectSources } from '@ngrx/effects';
 import { ScopedEffects } from './scoped.effects';
@@ -9,16 +8,24 @@ import { Guid } from 'guid-typescript';
 import { scopeReducer } from './scope.reducer';
 import { audit, filter, take, takeUntil, tap } from 'rxjs/operators';
 
+interface StoreFeature<T = any, V = any> {
+  key: string;
+  reducers: Record<string, any>;
+  reducerFactory: any;
+  metaReducers?: any[];
+  initialState?: any;
+}
+
 @Injectable()
 export class ScopeService implements OnDestroy {
   registeredScope$: Observable<string>;
   readonly scopeKey = Guid.create().toString();
-  private readonly contentSearchFeature: StoreFeature<any, any>;
+  private readonly contentSearchFeature: StoreFeature;
   private readonly registeredScopeSubject = new ReplaySubject<string>(1);
   private readonly unsubscribe = new Subject<void>();
 
   constructor(
-    @Inject(STORE_FEATURES) features: StoreFeature<any, any>[],
+    @Inject(STORE_FEATURES) features: StoreFeature[],
     private reducerManager: ReducerManager,
     private effectSources: EffectSources,
     state$: StateObservable

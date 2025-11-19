@@ -4,12 +4,15 @@ import $ from "jquery";
 import { DisplayCategory } from "@hcworkspace/ecui/utils-common";
 import { KeyboardEventKey } from '../common/keyboard';
 import { SearchPipe } from '@hcworkspace/ecui/utils-common';
+import { NgFor, NgIf, NgTemplateOutlet, NgClass } from '@angular/common';
+import { ClickOnEnterOrSpaceDirective } from '@hcworkspace/ecui/utils-common';
+import { CustomCheckBoxComponent } from '../custom-checkbox/custom-checkbox.component';
 
 @Component({
   selector: 'twineworkspace-field-list',
   templateUrl: './field-list.component.html',
   styleUrls: ['./field-list.component.scss'],
-  standalone: false
+  imports: [NgFor, NgIf, NgTemplateOutlet, ClickOnEnterOrSpaceDirective, NgClass, CustomCheckBoxComponent]
 })
 export class FieldListComponent implements OnChanges {
   @ViewChild('fieldContainer') fieldContainer: ElementRef;
