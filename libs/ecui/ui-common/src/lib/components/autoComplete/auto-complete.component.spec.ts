@@ -26,7 +26,6 @@ describe(AutoCompleteComponent.name, () => {
 
   beforeEach(async() => {
     await TestBed.configureTestingModule({
-      declarations: [],
       imports: [
         AutoCompleteComponent, TextInputComponent, InputLabelComponent, TextInputErrorComponent,
         FormsModule, 

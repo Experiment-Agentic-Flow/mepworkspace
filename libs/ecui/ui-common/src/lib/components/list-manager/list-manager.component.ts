@@ -267,7 +267,7 @@ export class ListManagerComponent implements OnDestroy, OnInit {
   
   reloadDisplayAvailableItems() {
     if(this.mappedItems.length > 0) {
-      let uniqueValues = this.originalAvailableItems.filter(orig => this.mappedItems.firstOrDefault(mi => mi && mi[this.keyPath] === orig[this.keyPath]) == undefined);
+      let uniqueValues = this.originalAvailableItems.filter(orig => this.mappedItems.find(mi => mi && mi[this.keyPath] === orig[this.keyPath]) == undefined);
       this.availableItems = uniqueValues;
     }
   }

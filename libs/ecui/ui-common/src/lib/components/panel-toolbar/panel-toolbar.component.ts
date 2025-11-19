@@ -39,7 +39,7 @@ export class PanelToolbarComponent {
             const item = this.items.mustFind(it => it.name === name);
             if (item.disabled) return;
 
-            const selected = this.items.firstOrDefault(it => it.selected);
+            const selected = this.items.find(it => it.selected);
             if (selected) selected.selected = false;
             
             item.selected = true;
@@ -55,7 +55,7 @@ export class PanelToolbarComponent {
 
     @Input() set sidePanelVisible(value: boolean) {
         if (!value) {
-            const item = this.items.firstOrDefault(it => it.selected);
+            const item = this.items.find(it => it.selected);
             if (item) item.selected = false;
         }
     }

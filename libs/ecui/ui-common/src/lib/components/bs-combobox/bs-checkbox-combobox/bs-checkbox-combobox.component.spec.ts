@@ -14,7 +14,6 @@ describe(BsCheckBoxComboBoxComponent.name, () => {
   beforeEach(async() => {
     await TestBed.configureTestingModule({
       imports: [BsCheckBoxComboBoxComponent, CustomCheckBoxComponent, RouterTestingModule],
-      declarations: []
     })
       .compileComponents();
   });

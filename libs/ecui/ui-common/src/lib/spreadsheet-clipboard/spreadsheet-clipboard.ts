@@ -103,7 +103,7 @@ export class SpreadsheetClipboard {
         let cellCount = 0;
 
         for (let colIndex = minColIndex; colIndex <= maxColIndex; ++colIndex) {
-          let cell = cellEntries.firstOrDefault(c => c.columnIndex == colIndex && c.rowIndex == rowIndex);
+          let cell = cellEntries.find(c => c.columnIndex == colIndex && c.rowIndex == rowIndex);
           if ( ! cell)
             cellText.push("");
           else {
@@ -127,7 +127,7 @@ export class SpreadsheetClipboard {
       const maxRowIndex = this.rowEntries.max((a,b) => a.rowIndex > b.rowIndex ? 1 : 0).rowIndex;
 
       for (let rowIndex = minRowIndex; rowIndex <= maxRowIndex; ++rowIndex) {
-        let row = this.rowEntries.firstOrDefault(c => c.rowIndex == rowIndex);
+        let row = this.rowEntries.find(c => c.rowIndex == rowIndex);
         if (row)
           this.clipboardAsText += row.textValue + "\n";
       }

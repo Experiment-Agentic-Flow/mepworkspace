@@ -293,7 +293,7 @@ export class EditVariableComponent implements OnInit, OnDestroy, OnChanges, Afte
         if (this.allVariables && this.variableToEdit.name && FieldUtils.sameLocaleLowerCase(this.variableToEdit.name.trim(), lower)) {
           newName = false;
         }
-        if (this.allVariables.any(v => FieldUtils.sameLocaleLowerCase(v.name.trim(), lower) && newName)) {
+        if (this.allVariables.some(v => FieldUtils.sameLocaleLowerCase(v.name.trim(), lower) && newName)) {
           this.variableNameLogic.errorCode = "variableNameAlreadyExists";
           return false;
         }
@@ -447,7 +447,7 @@ export class EditVariableComponent implements OnInit, OnDestroy, OnChanges, Afte
       const newCode = choiceRow.codeLogic.floatingPointValue;
 
       if (oldCode != newCode) {
-        const duplicate = this.variableChoiceRows.any(vcr => vcr.code === newCode);
+        const duplicate = this.variableChoiceRows.some(vcr => vcr.code === newCode);
         if (duplicate)
           choiceRow.codeLogic.errorCode = "codeAlreadyExists2";
         else {
@@ -538,7 +538,7 @@ export class EditVariableComponent implements OnInit, OnDestroy, OnChanges, Afte
 
   validateInitialValue() {
     if (this.variableToEdit.initialValue) {
-      const match = this.variableToEdit.choices.firstOrDefault(c => c.code === this.variableToEdit.initialValue);
+      const match = this.variableToEdit.choices.find(c => c.code === this.variableToEdit.initialValue);
       if ( ! match) {
         this.variableToEdit.initialValue = 0;
         this.initialValueLogic.setValueDirect(this.variableToEdit.initialValue);
@@ -556,7 +556,7 @@ export class EditVariableComponent implements OnInit, OnDestroy, OnChanges, Afte
         error.errorCode = "fieldIsRequired";
       else {
         const newCode = FormatParse.parseFloat(value);
-        const match = this.variableChoiceRows.firstOrDefault(vcr => vcr.code === newCode);
+        const match = this.variableChoiceRows.find(vcr => vcr.code === newCode);
         if (match && match !== row) {
           error.errorCode = "codeAlreadyExists2";        
         } 

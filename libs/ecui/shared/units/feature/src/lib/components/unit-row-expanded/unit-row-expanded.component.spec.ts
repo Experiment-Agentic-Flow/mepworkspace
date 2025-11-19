@@ -27,8 +27,8 @@ describe('UnitsRowExpandedComponent', () => {
           }
         }),
         TranslocoLocaleModule,
-      ],
-      declarations: [UnitRowExpandedComponent, MockComponent(MoreMenuComponent), BsComboBoxComponent, TextInputComponent, TextInputErrorComponent]
+        UnitRowExpandedComponent, MockComponent(MoreMenuComponent), BsComboBoxComponent, TextInputComponent, TextInputErrorComponent,
+      ]
     }).compileComponents();
   });
 

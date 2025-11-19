@@ -177,7 +177,7 @@ export class BsCheckBoxComboBoxComponent extends BaseDropdown implements OnInit,
                 commaTextList += ", " + this.selectAllItem.name;
             } else {
                 this.itemsSource.forEach(item => {
-                    if (this.checkedItemIds.any(id => id === item.id)) {
+                    if (this.checkedItemIds.some(id => id === item.id)) {
                         commaTextList += ", " + item.name;
                     }
                 });
@@ -200,7 +200,7 @@ export class BsCheckBoxComboBoxComponent extends BaseDropdown implements OnInit,
         if (this.selectAllItem) {
             const index = this.checkedItemIds.indexOf(key);
 
-            if (!this.checkedItemIds.any(id => id === this.selectAllItem.id) && this.selectAllItem.id === key) {
+            if (!this.checkedItemIds.some(id => id === this.selectAllItem.id) && this.selectAllItem.id === key) {
                 this.checkedItemIds = [];
                 this.isSelectAllOptionSelected = true;
                 this.itemsSource.forEach(item => {
@@ -260,6 +260,6 @@ export class BsCheckBoxComboBoxComponent extends BaseDropdown implements OnInit,
     }
 
     isChecked(key: string): boolean {
-        return this.checkedItemIds && this.checkedItemIds.any(id => id === key);
+        return this.checkedItemIds && this.checkedItemIds.some(id => id === key);
     }
 }

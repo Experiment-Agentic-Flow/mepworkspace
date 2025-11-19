@@ -26,7 +26,6 @@ describe(PlusMinusTextInputComponent.name, () => {
         }),
         TranslocoLocaleModule,
       ],
-      declarations: [],
       providers: []
     }).compileComponents();
   });

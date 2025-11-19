@@ -82,19 +82,19 @@ describe(SpreadsheetComponent.name, () => {
           }
         }),
         HttpClientModule,
-      ],
-      declarations: [
         SpreadsheetComponent,
         InsertColumnComponent,
         UnitEditorComponent,
         PrintOptionComponent,
+        ColumnPopupComponent,
+        ClipboardInstructionComponent,
+      ],
+      declarations: [
         WjMenu,
         WjContextMenu,
         WjFlexGrid,
         WjFlexGridColumn,
         WjFlexGridCellTemplate,
-        ColumnPopupComponent,
-        ClipboardInstructionComponent
       ],
       providers: [
         { provide: Store },

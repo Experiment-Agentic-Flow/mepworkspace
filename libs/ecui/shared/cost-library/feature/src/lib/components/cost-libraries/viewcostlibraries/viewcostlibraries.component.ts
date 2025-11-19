@@ -171,14 +171,14 @@ export class ViewCostLibrariesComponent implements OnInit, OnDestroy {
   getMoreItems(costLibrary: CostLibraryDto): DropdownItem[] {
     const available: DropdownItem[] = [];
     if (costLibrary.isOnline) {
-      const offline = this.moreMenuItems.firstOrDefault((mmi) => mmi.key === VclMoreKeys.statusOffline);
+      const offline = this.moreMenuItems.find((mmi) => mmi.key === VclMoreKeys.statusOffline);
       available.push(offline);
     } else {
-      const online = this.moreMenuItems.firstOrDefault((mmi) => mmi.key === VclMoreKeys.statusOnline);
+      const online = this.moreMenuItems.find((mmi) => mmi.key === VclMoreKeys.statusOnline);
       available.push(online);
     }
 
-    const deleteItem = this.moreMenuItems.firstOrDefault((mmi) => mmi.key === MoreKeys.Delete);
+    const deleteItem = this.moreMenuItems.find((mmi) => mmi.key === MoreKeys.Delete);
     available.push(deleteItem);
 
     return available;
@@ -199,7 +199,7 @@ export class ViewCostLibrariesComponent implements OnInit, OnDestroy {
         if (results) {
           if(costLibrary.id === results.id) costLibrary.isOnline = results.isOnline;
           const data = <CostLibraryDto>results;
-          const lib = this.costLibraryCollection.firstOrDefault((x) => x.id === costLibrary.id);
+          const lib = this.costLibraryCollection.find((x) => x.id === costLibrary.id);
           if (lib) {
             lib.lastModified = data?.lastModified;
           }
