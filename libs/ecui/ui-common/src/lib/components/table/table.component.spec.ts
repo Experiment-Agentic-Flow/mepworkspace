@@ -60,7 +60,6 @@ describe('TableComponent', () => {
         }),
         TranslocoLocaleModule, RouterTestingModule
       ],
-      declarations: [],
       providers: [
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: Event, useFactory: () => eventStub }

@@ -13,7 +13,6 @@ describe(BsDropdownComponent.name, () => {
   beforeEach(async() => {
     await TestBed.configureTestingModule({
       imports: [BsDropdownComponent, RouterTestingModule],
-      declarations: []
     })
     .compileComponents();
   });

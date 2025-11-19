@@ -49,18 +49,16 @@ describe('WbsItemsRowComponent', () => {
           }
         }),
         TranslocoLocaleModule,
-        StoreModule.forRoot({})
-      ],
-      declarations: [
+        StoreModule.forRoot({}),
         WbsComponent,
         WbsItemsContainerComponent,
         WbsItemRowComponent,
         WbsSettingsComponent,
-        WbsSettingsLevelComponent, MockComponent(MoreMenuComponent), TextInputComponent, TextInputErrorComponent, BsSimpleModalComponent, BsConfirmModalComponent, 
+        WbsSettingsLevelComponent, MockComponent(MoreMenuComponent), TextInputComponent, TextInputErrorComponent, BsSimpleModalComponent, BsConfirmModalComponent
       ],
       providers: [
         { provide: Store },
-        WbsLoadSaveServiceStub.provide(),        
+        WbsLoadSaveServiceStub.provide(),
         { provide: UnitRepository, useFactory: () => unitRepositoryStub },
       ]
     }).compileComponents();

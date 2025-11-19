@@ -63,13 +63,13 @@ describe(ViewCostLibrariesComponent.name, () => {
   beforeEach(async() => {
     await TestBed.configureTestingModule({
       declarations: [
-        ViewCostLibrariesComponent,
-        FormatDatePipe,
+        ViewCostLibrariesComponent,        
         MockComponent(MoreMenuComponent),
         BsConfirmModalComponent,
         TextInputErrorComponent
       ],
       imports: [
+        FormatDatePipe,
         RouterTestingModule,
         FormsModule,
         HttpClientModule,

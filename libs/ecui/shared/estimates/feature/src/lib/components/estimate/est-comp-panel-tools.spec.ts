@@ -199,7 +199,7 @@
 //         spyOnProperty(router, 'url').and.returnValue('/estimates/1/wbs' as any);
         
 //         setupGrid(component);
-//         const item = component.panelToolbarHelper.items.firstOrDefault(it => it.selected);
+//         const item = component.panelToolbarHelper.items.find(it => it.selected);
 //         expect(item).toBeDefined();
 //         expect(item.name).toBe(PtbItemNames.estimateWbs);
 //     });
