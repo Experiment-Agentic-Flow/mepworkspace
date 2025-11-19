@@ -25,6 +25,7 @@ describe('Assemblies Reducer', () => {
       aiSelectedDrawing: null,
       aiSchedulesInProgress: [],
       currentSchedule: null,
+      forceUniqueScheduleNames: false,
     };
   });
 
@@ -90,14 +91,16 @@ describe('Assemblies Reducer', () => {
   });
 
   describe('orchestrateGetAiDesignations', () => {
-    it('should add the current selected drawing id to the list of drawings in progress', () => {
+    it('should add the current selected drawing id to the list of drawings in progress and set if each schedule should have a unique name', () => {
       const action = SchedulesActions.orchestrateGetAiDesignations({
         aiDesignationsRequest: <any>{ id: '1', name: 'Schedule 1', drawingId: 'drawing-123' },
+        forceUniqueScheduleNames: true,
       });
 
       const result: SchedulesState = reducer(initialState, action);
 
       expect(result.aiSchedulesInProgress).toEqual(['drawing-123']);
+      expect(result.forceUniqueScheduleNames).toBe(true);
     });
   });
 

@@ -24,7 +24,7 @@ export const getAiDesignationsSuccess = createAction(
 
 export const orchestrateGetAiDesignations = createAction(
   '[AI Designations] Get AI Designations',
-  props<{ aiDesignationsRequest: AiDesignationsOrchestrationRequest, forceUniqueScheduleNames?: boolean }>()
+  props<{ aiDesignationsRequest: AiDesignationsOrchestrationRequest, forceUniqueScheduleNames: boolean }>()
 );
 
 export const getAiDesignationsStarted = createAction('[AI Designations] Get AI Designations started');

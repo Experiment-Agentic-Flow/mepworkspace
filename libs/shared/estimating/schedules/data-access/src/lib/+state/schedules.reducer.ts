@@ -11,7 +11,7 @@ export interface SchedulesState {
   aiSelectedDrawing: Drawing;
   currentSchedule: AISchedule;
   aiSchedulesInProgress: string[]; //list of drawing ids that are in progress for AI Schedule generation
-  forceUniqueScheduleNames?: boolean;
+  forceUniqueScheduleNames: boolean;
 
 }
 
@@ -57,7 +57,7 @@ const schedulesReducer = createReducer(
     return {
       ...state,
       aiSchedulesInProgress: [...state.aiSchedulesInProgress, action.aiDesignationsRequest.drawingId],
-      forceUniqueScheduleNames: action.forceUniqueScheduleNames ?? false,
+      forceUniqueScheduleNames: action.forceUniqueScheduleNames,
     };
   }),
   on(SchedulesActions.getAiDesignationsSuccess, (state, action) => {

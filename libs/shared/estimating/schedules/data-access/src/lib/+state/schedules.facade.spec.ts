@@ -1,19 +1,18 @@
 import { TestBed } from '@angular/core/testing';
 import {
-  AiDesignationsOrchestrationRequest,
   ListCategories,
 } from '@hcworkspace/shared/estimating/content/assembly-library/model';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { ReplaySubject } from 'rxjs';
 import { SchedulesFacade } from './schedules.facade';
-import { SchedulesPartialState, SchedulesState } from './schedules.reducer';
+import { SchedulesPartialState } from './schedules.reducer';
 import { provideMockActions } from '@ngrx/effects/testing';
 import * as AiDesignationsActions from './schedules.actions';
 import { schedulesQuery } from './schedules.selectors';
-import { AI_DESIGNATIONS_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/content/assembly-library/tokens';
 import { createSignalRHub, stopSignalRHub } from 'ngrx-signalr-core';
-import { ScheduleCategory } from '@hcworkspace/shared/estimating/schedules/model';
+import { AiDesignationsOrchestrationRequest, ScheduleCategory } from '@hcworkspace/shared/estimating/schedules/model';
+import { AI_DESIGNATIONS_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/schedules/tokens';
 
 describe('SchedulesFacade', () => {
   const initialState = {
@@ -158,10 +157,10 @@ describe('SchedulesFacade', () => {
       estimateId: '1098765',
     };
 
-    subject.getAiDesignations(aiDesignationsRequest);
+    subject.getAiDesignations(aiDesignationsRequest, true);
 
     expect(store.dispatch).toHaveBeenCalledWith(
-      AiDesignationsActions.orchestrateGetAiDesignations({ aiDesignationsRequest })
+      AiDesignationsActions.orchestrateGetAiDesignations({ aiDesignationsRequest, forceUniqueScheduleNames: true })
     );
   });
 
