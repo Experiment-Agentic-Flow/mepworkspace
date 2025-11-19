@@ -41,7 +41,7 @@
         "description": "Identify, measure, and quantify every component.",
         "subDescriptions": {
           "materialDatabase": "Takeoff from integrated databases",
-          "countObjects": "Use Auto Count for automated counting"
+          "countObjects": "Use Auto Count for automated counting in drawings"
         },
         "buttonText": "Perform takeoff"
       }
