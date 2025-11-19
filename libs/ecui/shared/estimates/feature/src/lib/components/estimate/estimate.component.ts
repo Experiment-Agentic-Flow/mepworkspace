@@ -92,18 +92,18 @@ import { FormulaEngineManager } from './view/formulaengine-manager';
 import { FormulaRepository, AssemblyFormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { AddEstimateItemComponent } from '@hcworkspace/ecui/shared/components';
 import { ChooseWbsItemComponent } from '@hcworkspace/ecui/shared/components';
-import { SidePanelComponent } from 'libs/ecui/ui-common/src/lib/components/side-panel/side-panel.component';
+import { SidePanelComponent } from '@hcworkspace/ecui/ui-common';
 import {
   BsConfirmModalComponent,
   ConfirmModalData,
-} from 'libs/ecui/ui-common/src/lib/components/modals/bs-confirm-modal.component/bs-confirm-modal.component';
-import { SnackbarService } from 'libs/ecui/ui-common/src/lib/components/snackbar/snackbar.service';
+} from '@hcworkspace/ecui/ui-common';
+import { SnackbarService } from '@hcworkspace/ecui/ui-common';
 import {
   SnackbarEntryActionType,
   SnackbarEntryMessageType,
-} from 'libs/ecui/ui-common/src/lib/components/snackbar/snackbar-entry';
-import { BsComponentModalComponent } from 'libs/ecui/ui-common/src/lib/components/modals/bs-component-modal.component/bs-component-modal.component';
-import { MoreKeys } from 'libs/ecui/ui-common/src/lib/components/more-menu/more-menu.component';
+} from '@hcworkspace/ecui/ui-common';
+import { BsComponentModalComponent } from '@hcworkspace/ecui/ui-common';
+import { MoreKeys } from '@hcworkspace/ecui/ui-common';
 import { FormulaEngineService } from '@hcworkspace/ecui/shared/formula-engine/data-access';
 import {
   CommandRouter,
@@ -139,7 +139,7 @@ import { EstimateChangeNotifier } from '../../services/EstimateDataAccess';
 
 import { TypeId } from '../../data/TypeId';
 import { UnitRepository, UnitService } from '@hcworkspace/ecui/shared/units/data-access';
-import { ModalAdapter } from 'libs/ecui/ui-common/src/lib/components/modals/modal-adapter';
+import { ModalAdapter } from '@hcworkspace/ecui/ui-common';
 import { EstimateItemCommandExecuter } from './services/estimateitem-commandexecuter';
 import { EstimateItemsSpreadsheetRowCellCommandExecuter } from './services/estimateitems-spreadsheetrowcell-commandexecuter';
 import { TotalsPageItemsSpreadsheetRowCellCommandExecuter } from './services/totalspageitems-spreadsheetrowcell-commandexecuter';

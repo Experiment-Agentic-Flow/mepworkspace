@@ -1,7 +1,7 @@
 import { Component, OnInit, Input, ViewChild, Output, EventEmitter, ElementRef, OnDestroy } from '@angular/core';
 import { UnitsFacade, EditingUnitRow, UnitOfMeasureToFrom, UnitService, UnitTypeTypeName, UnitSystemName } from '@hcworkspace/ecui/shared/units/data-access';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
-import { TranslocoService } from '@jsverse/transloco';
+import { TranslocoService, TranslocoDirective } from '@jsverse/transloco';
 import { takeUntil, filter } from 'rxjs/operators';
 import { Subject } from 'rxjs';
 import { UnitType as UnitTypeVM } from '@hcworkspace/ecui/shared/units/data-access';
@@ -15,10 +15,14 @@ import {
   MoreKeys,
   SnackbarEntryActionType,
   KeyboardEventKey,
-  SnackbarEntryMessageType
+  SnackbarEntryMessageType,
+  BsComboBoxComponent,
+  MoreMenuComponent
 } from '@hcworkspace/ecui/ui-common';
 import { FieldUtils } from '@hcworkspace/ecui/utils-common';
 import { UnitDto } from '@hcworkspace/ecui/shared/units/data-access';
+import { NgClass, NgIf } from '@angular/common';
+import { UnitRowExpandedComponent } from '../unit-row-expanded/unit-row-expanded.component';
 
 export const UnitComponentConsts = {
   maxLengths: {
@@ -37,7 +41,8 @@ export const UnitComponentConsts = {
   selector: 'twineworkspace-unit-row-container',
   templateUrl: './unit-row-container.component.html',
   styleUrls: ['./unit-row-container.component.scss'],
-  standalone: false
+  imports: [TranslocoDirective, NgClass, NgIf, TextInputComponent, BsComboBoxComponent, 
+    MoreMenuComponent, UnitRowExpandedComponent]
 })
 export class UnitRowContainerComponent implements OnInit, OnDestroy {
   @Input('unitRow') set setUnit(value: EditingUnitRow) {

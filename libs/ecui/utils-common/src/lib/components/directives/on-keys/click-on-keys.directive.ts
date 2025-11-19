@@ -4,10 +4,7 @@ import { KeyCombination } from "./KeyCombination";
 /**
  * Executes a click event on the target when a specified combination of keys are pressed.
  */
-@Directive({
-  selector: "[click-on-keys]",
-  standalone: false
-})
+@Directive({ selector: "[click-on-keys]" })
 export class ClickOnKeysDirective {
     private _keys: KeyCombination[];
     /**
