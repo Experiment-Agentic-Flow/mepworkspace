@@ -662,7 +662,9 @@ describe('EstimateLineItemService', () => {
         subject.replaceEstimateLineItem(requestData).subscribe();
 
         const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
-        const request = httpTestingController.expectOne(`${estimateLineItemURI}/v2/estimatelineitem/records/replace`);
+        const request = httpTestingController.expectOne(
+          `${estimateLineItemURI}/v2/estimatelineitem/components/replace`
+        );
         expect(request.request.body.substituteItem.id).toBeUndefined();
         expect(request.request.method).toEqual('PUT');
         expect(request.request.body.estimateId).toEqual(requestData.estimateId);
@@ -684,7 +686,7 @@ describe('EstimateLineItemService', () => {
 
       // Assert - respond to the HTTP request
       const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
-      const request = httpTestingController.expectOne(`${estimateLineItemURI}/v2/estimatelineitem/records/replace`);
+      const request = httpTestingController.expectOne(`${estimateLineItemURI}/v2/estimatelineitem/components/replace`);
       request.flush({ success: true });
 
       // Assert - verify the notification was triggered
@@ -702,7 +704,7 @@ describe('EstimateLineItemService', () => {
 
       // Assert - respond to the HTTP request
       const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
-      const request = httpTestingController.expectOne(`${estimateLineItemURI}/v2/estimatelineitem/records/replace`);
+      const request = httpTestingController.expectOne(`${estimateLineItemURI}/v2/estimatelineitem/components/replace`);
       request.flush({ success: true });
 
       // Assert - verify the notification was not triggered
@@ -720,7 +722,7 @@ describe('EstimateLineItemService', () => {
 
       // Assert - respond with error to the HTTP request
       const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
-      const request = httpTestingController.expectOne(`${estimateLineItemURI}/v2/estimatelineitem/records/replace`);
+      const request = httpTestingController.expectOne(`${estimateLineItemURI}/v2/estimatelineitem/components/replace`);
       request.flush({ message: 'Network error' }, { status: 500, statusText: 'Server Error' });
 
       // Assert - verify the notification was not triggered
