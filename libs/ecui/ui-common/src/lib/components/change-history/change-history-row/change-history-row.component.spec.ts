@@ -27,8 +27,6 @@ describe(ChangeHistoryRowComponent.name, () => {
               
               UtilsCommonModule 
             ], 
-            declarations: [], 
-            providers: [] 
           }).compileComponents(); 
     }); 
  
