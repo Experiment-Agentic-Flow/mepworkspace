@@ -227,6 +227,64 @@ describe('SelectionRectangleService', () => {
     });
   });
 
+  describe('lockAllSelectionRectangles', () => {
+    it('should lock all selection rectangles', () => {
+       const mockRectangle1: FabricSelectionRectangle = {
+        id: '123',
+        type: 'rect',
+        set: jest.fn(),
+        canvas: {
+          requestRenderAll: jest.fn()
+        }
+      } as unknown as FabricSelectionRectangle;  
+
+      const mockRectangle2: FabricSelectionRectangle = {
+        id: '456',
+        type: 'rect',
+        set: jest.fn(),
+        canvas: {
+          requestRenderAll: jest.fn()
+        }
+      } as unknown as FabricSelectionRectangle;  
+      
+      // Arrange
+      const rectangleList = [mockRectangle1, mockRectangle2];
+      service['selectionRectangleAnnotations'] = rectangleList;
+
+      // Act
+      service.lockAllSelectionRectangles();
+      service.lockAllSelectionRectangles();
+
+      // Assert
+      expect(mockRectangle1.set).toHaveBeenCalledWith(expect.objectContaining({
+        selectable: false,
+        evented: false,
+        hasControls: false,
+        perPixelTargetFind: false,
+        lockMovementX: true,
+        lockMovementY: true,
+        lockScalingX: true,
+        lockScalingY: true,
+        lockRotation: true,
+    }));
+
+      expect(mockRectangle2.set).toHaveBeenCalledWith(expect.objectContaining({
+        selectable: false,
+        evented: false,
+        hasControls: false,
+        perPixelTargetFind: false,
+        lockMovementX: true,
+        lockMovementY: true,
+        lockScalingX: true,
+        lockScalingY: true,
+        lockRotation: true,
+      }));
+
+      expect(mockRectangle1.canvas.requestRenderAll).toHaveBeenCalled();
+      expect(mockRectangle2.canvas.requestRenderAll).toHaveBeenCalled();
+    });
+  });
+
   describe('getSelectionAsImageUrl', () => {
     beforeEach(() => {
       const backgroundImage = {
