@@ -1176,6 +1176,42 @@ describe('WbsEffects', () => {
         })
       );
     });
+
+    const treeCases = [
+      {
+        additionalTrees: [],
+      },
+      {
+        additionalTrees: null,
+      },
+    ];
+    treeCases.forEach((testData) => {
+      it('should return additionalTreesForForestChecked action when there are no additional trees to create on checkAdditionalTreesForForest payload', () => {
+        jest.spyOn(applicationSettingsApi, 'applicationSettings$', 'get').mockReturnValue(
+          of(<any>{
+            tenant: 'test_customerId',
+          })
+        );
+
+        const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+        const forestId = 'forestId';
+        jest.spyOn(wbsFacade, 'customerForestId$', 'get').mockReturnValue(of(forestId));
+        jest.spyOn(wbsFacade, 'additionalTreesToCreate$', 'get').mockReturnValue(of(testData.additionalTrees));
+        actions$ = hot('a', {
+          a: WbsActions.checkAdditionalTreesForForest({
+            forestId: 'forestId',
+            existingTrees: [],
+            additionalTreeIdNameList: [{ treeId: 'testTree1', treeName: 'Tree 1' }],
+          }),
+        });
+
+        const effects = TestBed.inject(WbsEffects);
+
+        expect(effects.checkAdditionalTreesForForest$).toBeObservable(
+          hot('a', { a: HcuiWbsEvents.additionalTreesForForestChecked() })
+        );
+      });
+    });
   });
 
   describe('checkAndCreateCustomerWbsForest$', () => {
