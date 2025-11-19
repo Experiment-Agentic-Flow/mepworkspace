@@ -37,7 +37,6 @@ export class SelectionRectangleService {
       this.repositionSelectionRectangleButtons();
     });
     
-    // Listen to drawing selection changes using effect
     effect(() => {
       const action = this.selectedDrawing();
       if (!action) return;
@@ -48,27 +47,24 @@ export class SelectionRectangleService {
       if (newDrawingId !== this.currentDrawingId) {
         this.currentDrawingId = newDrawingId;
         if (this.canvas) {
-          // Rectangles for the new drawing before removing
           const rectanglesToAdd = this.selectionRectangleAnnotations.filter(
             rectangle => rectangle && rectangle.drawingId === newDrawingId
           );
           
-          // Remove all rectangles without rendering
+          // Remove rectangles
           this.selectionRectangleAnnotations.forEach(rectangle => {
             if (rectangle) {
               this.canvas.remove(rectangle);
             }
           });
           
-          // Add only rectangles for the current drawing
+          // Add rectangles for the current drawing
           rectanglesToAdd.forEach(rectangle => {
             this.canvas.add(rectangle);
           });
           
-          // Render and reposition AFTER viewport is centered
           this.canvas.requestRenderAll();
           
-          // Only reposition buttons for rectangles that are now visible
           if (rectanglesToAdd.length > 0) {
             this.repositionSelectionRectangleButtons();
           }

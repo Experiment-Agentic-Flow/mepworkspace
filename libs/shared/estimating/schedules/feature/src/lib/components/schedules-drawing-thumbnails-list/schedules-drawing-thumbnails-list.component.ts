@@ -23,7 +23,6 @@ export class SchedulesDrawingThumbnailsListComponent {
   @ViewChild(DxListComponent, { static: false }) listComponent: DxListComponent;
 
   selectedDrawings: Drawing[] = [];
-  aiSchedules: AISchedule[] = null;
   drawingsDisabled: boolean = false;
   drawings: any[] = [];
     
@@ -34,12 +33,8 @@ export class SchedulesDrawingThumbnailsListComponent {
   ) {
     effect(() => {
       const selectedDrawing = this.schedulesFacade.aiSelectedDrawing();
-      const aiSchedules = this.schedulesFacade.aiSchedules();
 
-      // Always keep all schedules for correct per-drawing counts
-      this.aiSchedules = aiSchedules;
-
-      // Only clear the selected drawings if not already empty and selectedDrawing is null
+      //clear the selected drawings on close
       if (!selectedDrawing) {
         this.selectedDrawings = [];
       }
@@ -48,9 +43,10 @@ export class SchedulesDrawingThumbnailsListComponent {
     effect(() => {
       const selectionRectangles = this.sharedGraphicalTakeoffApi.selectionRectangles();
 
-      const allSuccess = Array.isArray(selectionRectangles) && selectionRectangles.length > 0 &&
+      const allSuccess = selectionRectangles.length > 0 &&
         selectionRectangles.every((rect: any) => rect.status === SelectionRectangleStatus.Success);
 
+      //Rectangle selection in progress
       if (selectionRectangles.length > 0 && !allSuccess) {
         this.disableUnselectedDrawings();
       } else {
@@ -81,13 +77,11 @@ export class SchedulesDrawingThumbnailsListComponent {
         const scrollTop = this.listComponent?.instance?.scrollTop();
 
         this.drawings = filteredResults.map((drawing) => {
-          const aiSchedule = aiSchedules?.find((schedule) => schedule.drawingId === drawing.id);
-          const aiSchedulesFiltered = aiSchedules.filter((s) => s.drawingId == drawing.id);
+          const aiSchedulesFiltered = aiSchedules?.filter((s) => s.drawingId == drawing.id) ?? [];
           return {
             ...drawing,
-            // aiSchedule: aiSchedule ? aiSchedule : null,
-            aiSchedule: aiSchedulesFiltered ? aiSchedulesFiltered : null,
-            hasAiSchedule: !!aiSchedule,
+            aiSchedules: aiSchedulesFiltered.length > 0? aiSchedulesFiltered : null,
+            hasAiSchedule: aiSchedulesFiltered.length > 0,
             disabled: false,
           };
         });
@@ -147,8 +141,4 @@ export class SchedulesDrawingThumbnailsListComponent {
       this.selectedDrawingChanged.emit(selectedDrawing);
     }
   }
-
-  getScheduleCountForDrawing(drawingId: string): number {
-  return this.aiSchedules.filter(s => s.drawingId === drawingId).length;
-}
 }

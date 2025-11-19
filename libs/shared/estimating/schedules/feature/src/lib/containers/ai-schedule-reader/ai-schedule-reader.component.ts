@@ -77,19 +77,16 @@ export class AiScheduleReaderComponent {
     effect(() => {
       const selectedDrawing = this.schedulesFacade.aiSelectedDrawing();
       const aiSchedules = this.schedulesFacade.aiSchedules();
-      const currentSchedule = this.schedulesFacade.currentSchedule();
 
       this.scheduleLoaded = false;
       this.processSchedulesButtonDisabled = true;
       this.getAiSchedulesSuccess = false;
       this.aiSchedules = null;
-      this.currentSchedule = null;
 
       if (selectedDrawing && aiSchedules && aiSchedules.length > 0) {
         const aiSchedulesFiltered = aiSchedules.filter((s) => s.drawingId == selectedDrawing.id);
         if (aiSchedulesFiltered.length > 0 && aiSchedulesFiltered[0].designations && aiSchedulesFiltered[0].designations.length > 0) {
           this.aiSchedules = aiSchedulesFiltered;
-          this.currentSchedule = currentSchedule;
           this.scheduleLoaded = true;
           this.processSchedulesButtonDisabled = false;
           this.noResultsFound = false;
@@ -151,7 +148,7 @@ export class AiScheduleReaderComponent {
   }
 
   onProcessSchedulesButtonClicked(e) {
-   this.processButtonClicked.emit(this.currentSchedule);
+   this.processButtonClicked.emit(this.schedulesFacade.currentSchedule());
   }
 
   onClosePopUp() {
