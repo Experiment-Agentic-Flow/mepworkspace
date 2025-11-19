@@ -121,7 +121,7 @@ namespace hcui_e2e.Steps.TakeoffSteps
     [Given(@"the estimator has selected to continue without drawing")]
     public void GivenTheEstimatorHasSelectedToContinueWithoutDrawing()
     {
-      _takeoffOptionsPage.WaitForPageLoad();
+      //_takeoffOptionsPage.WaitForPageLoad(); 
       _estimateHelper.ClickPerformTakeoffInEstimateLandingPage();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
