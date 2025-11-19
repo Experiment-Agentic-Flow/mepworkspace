@@ -1,7 +1,7 @@
 import { Component, OnInit, ViewChild, OnDestroy, Input, Output, EventEmitter, AfterViewChecked, AfterViewInit } from "@angular/core";
 import { CrewMember, LabEqCrewDto, LabEqRateTableDto, LabEqRateTableMemberDto, LabEqTradeDto, LabEqType } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 import { Observable, Subject } from "rxjs";
-import { TranslocoService } from "@jsverse/transloco";
+import { TranslocoService, TranslocoDirective } from "@jsverse/transloco";
 import {
   SnackbarService,
   TextInputLogic,
@@ -13,18 +13,24 @@ import {
   NameSearchProvider,
   ViewColumnInfo,
   BreadcrumbItem,
-  SuggestionSelection
+  SuggestionSelection,
+  AutoCompleteComponent,
+  BreadcrumbComponent,
+  StatusBarComponent,
+  TextInputComponent
 } from "@hcworkspace/ecui/ui-common";
 import { FieldPath, FieldUtils, FocusHelper, FormatParse, TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
 import { DataType, SimpleColumnInfo } from '@hcworkspace/ecui/utils-common-model';
 import { DropdownItem, EmptyStateData, FindState, SearchProvider } from '@hcworkspace/ecui/ui-common';
-import { TradePieceListCheckBox, TradePieceListCheckBoxChange } from "../../containers/tradepiecelist-sidepanel/tradepiecelist-sidepanel.component";
+import { TradePieceListCheckBox, TradePieceListCheckBoxChange, TradePieceListSidePanelComponent } from "../../containers/tradepiecelist-sidepanel/tradepiecelist-sidepanel.component";
+import { NgIf } from "@angular/common";
 
 @Component({
   selector: "twineworkspace-labeq-creworfleet",
   templateUrl: "./labeq-crewfleet.component.html",
   styleUrls: ["./labeq-crewfleet.component.scss"],
-  standalone: false
+  imports: [TranslocoDirective, BreadcrumbComponent, NgIf, TextInputComponent, AutoCompleteComponent, TableComponent, 
+    StatusBarComponent, TradePieceListSidePanelComponent]
 })
 export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChecked, AfterViewInit {
   @Input('crewOrFleet') crewOrFleet: LabEqCrewDto;

@@ -3,8 +3,8 @@ import { CosttypesFacade, CosttypeService } from '@hcworkspace/ecui/shared/cost-
 import { Subject, Subscription } from 'rxjs';
 import { takeUntil, filter } from 'rxjs/operators';
 import { CostType as CostTypeVM, CostTypeDto } from '@hcworkspace/ecui/shared/cost-types/model';
-import { TranslocoService } from '@jsverse/transloco';
-import { CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
+import { TranslocoService, TranslocoDirective, TranslocoPipe } from '@jsverse/transloco';
+import { CdkDragDrop, moveItemInArray, CdkDropList, CdkDrag } from '@angular/cdk/drag-drop';
 import {
   SidePanelComponent,
   BsSimpleModalComponent,
@@ -16,14 +16,20 @@ import {
   TitleBarMode,
   EmptyStateData,
   DropdownItem,
+  BreadcrumbComponent,
+  BsDropdownComponent,
+  ComboTitleComponent,
+  EmptyStateComponent,
+  SpinnerComponent,
 } from '@hcworkspace/ecui/ui-common';
-import { FieldUtils, JsonPatch } from '@hcworkspace/ecui/utils-common';
+import { FieldUtils, JsonPatch, NonDeletedPipe } from '@hcworkspace/ecui/utils-common';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { CostTypeTemplates } from '@hcworkspace/ecui/shared/cost-types/model';
-import { EditingCostTypeRow } from '@hcworkspace/ecui/shared/cost-types/feature';
+import { CostTypeRowComponent, EditingCostTypeRow } from '@hcworkspace/ecui/shared/cost-types/feature';
 import { CostCategory } from '@hcworkspace/ecui/shared/cost-types/model';
 import { TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
 import { cloneDeep } from 'lodash';
+import { NgIf, NgFor } from '@angular/common';
 
 class CostTypeQueueElement {
   row: EditingCostTypeRow;
@@ -38,7 +44,7 @@ class CostTypeQueueElement {
   selector: 'twineworkspace-costtypetable',
   templateUrl: './cost-type.component.html',
   styleUrls: ['./cost-type.component.scss'],
-  standalone: false
+  imports: [TranslocoDirective, NgIf, ComboTitleComponent, BreadcrumbComponent, BsDropdownComponent, CdkDropList, NgFor, CdkDrag, CostTypeRowComponent, EmptyStateComponent, SpinnerComponent, NonDeletedPipe, TranslocoPipe]
 })
 export class CostTypeTableComponent implements OnInit, OnDestroy {
   private translationLanguageChanged: TranslationLanguageChanged;
