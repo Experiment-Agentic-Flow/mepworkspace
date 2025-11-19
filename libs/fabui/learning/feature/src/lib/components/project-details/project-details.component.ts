@@ -6,7 +6,6 @@ import { trigger, state, style, transition, animate } from '@angular/animations'
 import {
   ModusWcButton,
   ModusWcBadge,
-  ModusWcCheckbox,
 } from '@trimble-oss/moduswebcomponents-angular';
 import {
   DataAccessFacade,
@@ -87,7 +86,6 @@ interface FilterOption {
     CommonModule,
     ModusWcButton,
     ModusWcBadge,
-    ModusWcCheckbox,
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './project-details.component.html',
@@ -467,7 +465,6 @@ export class ProjectDetailsComponent implements OnInit {
 
   // Settings Management  
   onSaveSettings(updatedProject: Partial<Project>): void {
-    console.log('Saving project settings:', updatedProject);
     // TODO: Implement settings save via facade
     if (this.project()) {
       this.project.set({ ...this.project()!, ...updatedProject });
@@ -516,12 +513,10 @@ export class ProjectDetailsComponent implements OnInit {
 
   // Corsa View actions
   onCorsaViewClick(view: CorsaView): void {
-    console.log('Opening Corsa View:', view);
     // TODO: Open view in 3D viewer with models from this view
   }
 
   onCreateNewView(): void {
-    console.log('Create new Corsa View');
     // TODO: Open create view dialog
   }
 
@@ -593,7 +588,6 @@ export class ProjectDetailsComponent implements OnInit {
     this.fileSources().forEach(source => {
       selectedModels.push(...source.files.filter(f => f.selected && model3DTypes.includes(f.type)));
     });
-    console.log('Opening selected 3D models:', selectedModels);
     // TODO: Open 3D viewer with selected models
   }
   
@@ -604,7 +598,6 @@ export class ProjectDetailsComponent implements OnInit {
     this.fileSources().forEach(source => {
       selectedDocs.push(...source.files.filter(f => f.selected && !model3DTypes.includes(f.type)));
     });
-    console.log('Opening selected documents in reader:', selectedDocs);
     // TODO: Open document reader with selected files
   }
   
@@ -647,12 +640,10 @@ export class ProjectDetailsComponent implements OnInit {
 
   onLoadSelectedModels(): void {
     const selected = this.allFiles().filter(f => f.selected);
-    console.log('Load selected models:', selected);
     // TODO: Load selected models
   }
 
   onImportFiles(): void {
-    console.log('Import files clicked');
     // TODO: Open file import dialog
   }
 
@@ -734,21 +725,18 @@ export class ProjectDetailsComponent implements OnInit {
 
   // Navigate into a folder
   onFolderClick(folder: FolderItem, sourceName: 'trimble-connect' | 'project-sight'): void {
-    console.log('onFolderClick:', { folderName: folder.name, sourceName });
     if (sourceName === 'trimble-connect') {
       this.trimbleConnectFolderId.set(folder.id);
       const breadcrumbs = this.trimbleConnectBreadcrumbs();
       breadcrumbs.push({ id: folder.id, name: folder.name });
       this.trimbleConnectBreadcrumbs.set([...breadcrumbs]);
       this.trimbleConnectAnimationTrigger.update(v => v + 1); // Trigger animation
-      console.log('Trimble Connect breadcrumbs after update:', this.trimbleConnectBreadcrumbs());
     } else {
       this.projectSightFolderId.set(folder.id);
       const breadcrumbs = this.projectSightBreadcrumbs();
       breadcrumbs.push({ id: folder.id, name: folder.name });
       this.projectSightBreadcrumbs.set([...breadcrumbs]);
       this.projectSightAnimationTrigger.update(v => v + 1); // Trigger animation
-      console.log('ProjectSight breadcrumbs after update:', this.projectSightBreadcrumbs());
     }
   }
 
@@ -788,10 +776,6 @@ export class ProjectDetailsComponent implements OnInit {
     const result = sourceName === 'trimble-connect' 
       ? this.trimbleConnectBreadcrumbs().length > 0
       : this.projectSightBreadcrumbs().length > 0;
-    console.log('isInSource check:', { sourceName, result, 
-      tcBreadcrumbs: this.trimbleConnectBreadcrumbs().length,
-      psBreadcrumbs: this.projectSightBreadcrumbs().length 
-    });
     return result;
   }
   
@@ -878,7 +862,6 @@ export class ProjectDetailsComponent implements OnInit {
 
   // Import files for a specific source
   onImportFromSource(sourceName: 'trimble-connect' | 'project-sight'): void {
-    console.log(`Import files from ${sourceName}`);
     // TODO: Open import dialog for specific source
   }
 
