@@ -21,7 +21,7 @@ import {
   SharedEstimatesFeatureModule,
 } from '@hcworkspace/ecui/shared/estimates/feature';
 import { SharedFormulaEngineDataAccessModule } from '@hcworkspace/ecui/shared/formula-engine/data-access';
-import { SharedFormulaEngineFeatureModule } from '@hcworkspace/ecui/shared/formula-engine/feature';
+
 import { SharedFormulasDataAccessModule } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { FormulasModule } from '@hcworkspace/ecui/shared/formulas/feature';
 import { SharedLabEqDbDataAccessModule } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
@@ -312,12 +312,12 @@ const env = browserWindow['__environment'] || {};
     SharedScalesDataAccessModule.forRoot(scalesConfig),
     SharedViewsDataAccessModule.forRoot(viewsConfig),
     MultiWindowModule.forRoot({
-      keyPrefix: 'ngxmw_',
-      heartbeat: 1000,
-      newWindowScan: 5000,
-      messageTimeout: 90000, // setInterval for inactive tabs will not actually execute on the heartbeat time, can actually go up to a minute, prevent the messages from being discarded
-      windowTimeout: 90000, // setInterval for inactive tabs will not actually execute on the heartbeat time, can actually go up to a minute, prevent the window from being discarded
-      windowSaveStrategy: WindowSaveStrategy.NONE,
+        keyPrefix: 'ngxmw_',
+        heartbeat: 1000,
+        newWindowScan: 5000,
+        messageTimeout: 90000, // setInterval for inactive tabs will not actually execute on the heartbeat time, can actually go up to a minute, prevent the messages from being discarded
+        windowTimeout: 90000, // setInterval for inactive tabs will not actually execute on the heartbeat time, can actually go up to a minute, prevent the window from being discarded
+        windowSaveStrategy: WindowSaveStrategy.NONE,
     }),
     UtilsCommonModule,
     SharedEstimatesFeatureModule,
@@ -328,13 +328,13 @@ const env = browserWindow['__environment'] || {};
     SharedUnitsDataAccessModule.forRoot(unitConfig),
     FormulasModule,
     StoreModule.forRoot(reducers, {
-      metaReducers,
-      runtimeChecks: {
-        strictStateImmutability: true,
-        strictActionImmutability: true,
-        strictStateSerializability: false,
-        strictActionSerializability: false,
-      },
+        metaReducers,
+        runtimeChecks: {
+            strictStateImmutability: true,
+            strictActionImmutability: true,
+            strictStateSerializability: false,
+            strictActionSerializability: false,
+        },
     }),
     StoreModule.forFeature(COMPANY_SETUP_FEATURE_KEY, companySetupReducer, { initialState: initialCompanySetupState }),
     StoreRouterConnectingModule.forRoot(),
@@ -350,7 +350,6 @@ const env = browserWindow['__environment'] || {};
     TwineSharedComponentsModule,
     SharedCostTypesFeatureModule,
     SharedCostLibraryFeatureModule,
-    SharedFormulaEngineFeatureModule,
     SharedCostLibraryDataAccessModule,
     SharedKeyQuantityTypesFeatureModule,
     SharedCostTypesDataAccessModule,
@@ -376,7 +375,7 @@ const env = browserWindow['__environment'] || {};
     SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig),
     SharedApplicationSettingsDataAccessModule.forRoot(applicationSettingsConfig),
     SharedPlatformProjectsDataAccessModule,
-  ],
+],
   bootstrap: [AppComponent],
 })
 
