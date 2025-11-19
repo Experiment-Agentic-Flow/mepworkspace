@@ -5,7 +5,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { DataAccessFacade, Project, projectNameToSlug } from '@hcworkspace/fabui/learning/data-access';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { ModusWcBadge, ModusWcButton, ModusWcCheckbox } from '@trimble-oss/moduswebcomponents-angular';
+import { ModusWcBadge, ModusWcButton } from '@trimble-oss/moduswebcomponents-angular';
 
 // File and folder interfaces
 interface FileItem {
@@ -90,7 +90,7 @@ interface FilterOption {
 @Component({
   selector: 'fabui-project-details',
   standalone: true,
-  imports: [CommonModule, ModusWcButton, ModusWcBadge, ModusWcCheckbox],
+  imports: [CommonModule, ModusWcButton, ModusWcBadge],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './project-details.component.html',
   styleUrls: ['./project-details.component.scss'],

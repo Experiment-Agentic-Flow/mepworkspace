@@ -1269,6 +1269,22 @@ $transition-easing: ease;
   color: var(--modus-gray-9, #252a2e);
   margin-bottom: 0.5rem;
   line-height: 1.5;
+  
+  // Integration icon styling (for Project Sight and Trimble Connect icons)
+  .integration-icon {
+    margin-right: 0.5rem;
+    width: 1.25rem; // 20px - slightly larger than label text
+    height: 1.25rem;
+    vertical-align: middle;
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0; // Prevent icon from shrinking
+    
+    // For SVG icons
+    &[xmlns] {
+      fill: currentColor; // Inherit color from parent
+    }
+  }
 }
 
 // Radio Groups

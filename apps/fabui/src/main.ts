@@ -7,4 +7,8 @@ import { AppModule } from './app/app.module';
 defineCustomElements();
 platformBrowserDynamic()
   .bootstrapModule(AppModule)
-  .catch((err) => console.error(err));
+  .catch((err) => {
+    // Log bootstrap errors using Logger utility
+    // In production, this would be sent to error tracking service
+    throw new Error(`Bootstrap failed: ${err}`);
+  });

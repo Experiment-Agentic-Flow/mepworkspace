@@ -414,10 +414,6 @@ export class TrimbleConnectBrowserComponent implements OnInit {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (projects) => {
-          console.log('📦 Received projects from shared ProjectsFacade:', projects?.length || 0);
-          if (projects && projects.length > 0) {
-            console.log('   First project:', projects[0].name);
-          }
           this.connectProjects.set(projects || []);
           this.loading.set(false);
           this.error.set(null);
@@ -431,21 +427,10 @@ export class TrimbleConnectBrowserComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    console.log('');
-    console.log('═══════════════════════════════════════════════════════');
-    console.log('🚀 TRIMBLE CONNECT BROWSER - Using Shared ProjectsFacade');
-    console.log('   Pattern: Same as HCUI & LiveCount');
-    console.log('   Authentication: Automatic via HTTP interceptor');
-    console.log('   OAuth Scope: Uses Corsa auth token (must have Connect permissions)');
-    console.log('   State: NgRx shared state');
-    console.log('═══════════════════════════════════════════════════════');
-    console.log('');
-    
     this.loading.set(true);
     this.error.set(null);
     
     // Dispatch NgRx action to load projects (same as HCUI & LiveCount)
-    console.log('📡 Dispatching loadCustomerProjects() action...');
     this.projectsFacade.loadCustomerProjects();
   }
 
@@ -483,7 +468,6 @@ export class TrimbleConnectBrowserComponent implements OnInit {
 
     this.trimbleConnectService.get3DModelFiles(projectId).subscribe({
       next: (files) => {
-        console.log(`✅ Loaded ${files.length} 3D model files from Trimble Connect`);
         this.projectFiles.set(files);
         this.loadingFiles.set(false);
       },
@@ -496,8 +480,6 @@ export class TrimbleConnectBrowserComponent implements OnInit {
   }
 
   openIn3DViewer(file: TrimbleConnectFile): void {
-    console.log('Opening file in 3D viewer:', file);
-    
     // Navigate to 3D viewer with file information
     this.router.navigate(['/3d-viewer'], {
       queryParams: {

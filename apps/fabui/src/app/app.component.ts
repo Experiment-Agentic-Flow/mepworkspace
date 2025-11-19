@@ -73,7 +73,6 @@ export class AppComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe(isAuthenticated => {
         if (!isAuthenticated && this.initialized) {
-          console.log('Authentication state: logged out');
           // We'll show an info message for logout events
           this.toastService.info(
             'You have been logged out',
@@ -95,7 +94,6 @@ export class AppComponent implements OnInit, OnDestroy {
       takeUntil(this.unsubscribe$)
     ).subscribe((action: { type: string }) => {
       if (action.type === MepAuthenticateActionTypes.LogoutSuccess) {
-        console.log('LogoutSuccess action detected');
         this.toastService.success(
           'You have been successfully logged out from the application',
           'logoutActionSuccess',
@@ -103,7 +101,6 @@ export class AppComponent implements OnInit, OnDestroy {
         );
         // No need to redirect here as the LogoutComponent will handle the navigation
       } else if (action.type === MepAuthenticateActionTypes.SetToken) {
-        console.log('SetToken action detected - successful login');
         this.toastService.success(
           'Authentication successful! Welcome to Corsa.',
           'loginActionSuccess',
@@ -136,7 +133,7 @@ export class AppComponent implements OnInit, OnDestroy {
         take(1)
       )
       .subscribe((token) => {
-        console.log('Authentication session initialized');
+        // Authentication session initialized
       });
   }
 

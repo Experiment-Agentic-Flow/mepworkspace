@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, ElementRef, HostListener, OnInit, ViewChild, computed, inject, signal } from '@angular/core';
+import { Component, ElementRef, HostListener, OnInit, ViewChild, computed, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import {
@@ -12,7 +12,6 @@ import {
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { TranslocoModule } from '@jsverse/transloco';
 import {
-  ModusWcAlert,
   ModusWcBadge,
   ModusWcButton,
   ModusWcCheckbox,
@@ -20,7 +19,6 @@ import {
   ModusWcLoader,
   ModusWcNumberInput,
   ModusWcProgress,
-  ModusWcRadio,
   ModusWcSelect,
   ModusWcTextInput,
   ModusWcTextarea,
@@ -46,12 +44,10 @@ interface SelectOption {
     ModusWcBadge,
     ModusWcProgress,
     ModusWcLoader,
-    ModusWcAlert,
     ModusWcTextInput,
     ModusWcTextarea,
     ModusWcSelect,
     ModusWcCheckbox,
-    ModusWcRadio,
     ModusWcDate,
     ModusWcNumberInput,
   ],
@@ -227,39 +223,19 @@ export class ProjectsComponent implements OnInit {
     private router: Router,
     featureFlagsApi: FeatureFlagsApi
   ) {
-    this.showStatsCards = featureFlagsApi.getFlagStatus('Corsa_Projects_StatsCards');
-    this.showFiltersToolbar = featureFlagsApi.getFlagStatus('Corsa_Projects_FiltersToolbar');
-    this.showViewToggle = featureFlagsApi.getFlagStatus('Corsa_Projects_ViewToggle');
-    this.showAdvancedModal = featureFlagsApi.getFlagStatus('Corsa_Projects_AdvancedModal');
-    this.showEnhancedCards = featureFlagsApi.getFlagStatus('Corsa_Projects_EnhancedCards');
-
     // Subscribe to projects from the store
     this.dataAccessFacade.projects$.pipe(takeUntilDestroyed()).subscribe((projects: Project[]) => {
-      // console.log('[ProjectsComponent] Received projects from store:', projects.length, 'projects');
       this.projects.set(projects);
       this.filteredProjects.set(projects);
     });
 
     // Subscribe to loading state
     this.dataAccessFacade.loading$.pipe(takeUntilDestroyed()).subscribe((loading: boolean) => {
-      // console.log('[ProjectsComponent] Loading state changed:', loading);
       this.loading.set(loading);
     });
   }
 
   ngOnInit(): void {
-    // console.log('[ProjectsComponent] ngOnInit called');
-    // console.log('[ProjectsComponent] Modus components imported:', {
-    //   Badge: ModusWcBadge,
-    //   Progress: ModusWcProgress,
-    // });
-
-    // // Check if web components are defined
-    // console.log('[ProjectsComponent] Web components defined:', {
-    //   'modus-wc-badge': customElements.get('modus-wc-badge'),
-    //   'modus-wc-progress': customElements.get('modus-wc-progress'),
-    // });
-
     this.loadProjects();
   }
 
