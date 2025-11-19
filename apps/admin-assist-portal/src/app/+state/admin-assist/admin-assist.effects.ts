@@ -10,6 +10,8 @@ import {
 } from './admin-assist.actions';
 import { AdminAssistFacade } from './admin-assist.facade';
 
+let isBrowserRefreshed: boolean = true;
+
 @Injectable()
 export class AdminAssistEffects {
   constructor(
@@ -25,12 +27,14 @@ export class AdminAssistEffects {
       switchMap(([_, distributorsSummaryCached]) => {
         const FIFTEEN_MIN = 15 * 60 * 1000;
 
-        if (
+        if (!isBrowserRefreshed &&
           distributorsSummaryCached?.lastCacheRefresh &&
           Date.now() - new Date(distributorsSummaryCached.lastCacheRefresh).getTime() < FIFTEEN_MIN
         ) {
           return of(new LoadDistributorsSummarySuccess(distributorsSummaryCached));
         }
+
+        isBrowserRefreshed = false;
 
         return concat(
           of(new ResetDistributorsSummaryCache()), //clear existing data from state to display skeleton loader
