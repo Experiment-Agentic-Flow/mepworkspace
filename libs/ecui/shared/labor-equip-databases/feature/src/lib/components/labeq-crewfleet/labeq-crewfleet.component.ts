@@ -207,7 +207,7 @@ export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChec
         }
       });
 
-      this.tradeOrPieceCheckboxes = this.tradesOrPieces.map(trade => new TradePieceListCheckBox(trade, this.memberRows.any(m => m.tradeId === trade.id)));
+      this.tradeOrPieceCheckboxes = this.tradesOrPieces.map(trade => new TradePieceListCheckBox(trade, this.memberRows.some(m => m.tradeId === trade.id)));
       this.tradesList = this.tradeOrPieceCheckboxes;
     }
 
@@ -245,7 +245,7 @@ export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChec
           newName = false;
         }
         if (
-          this.crews.any(p => FieldUtils.sameLocaleLowerCase(p.code.trim(), lower) && newName)
+          this.crews.some(p => FieldUtils.sameLocaleLowerCase(p.code.trim(), lower) && newName)
         ) {
           this.crewCodeLogic.errorCode = "codeAlreadyExists2";
           return false;
@@ -421,8 +421,8 @@ export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChec
     // unless we support drag-reorder, there is no reason to not sort these rows
     this.memberRows.sort((a,b) => {
       let cmp = 0;
-      let aTrade = this.tradesOrPieces.firstOrDefault(elem => elem.id === a.tradeId);
-      let bTrade = this.tradesOrPieces.firstOrDefault(elem => elem.id === b.tradeId);
+      let aTrade = this.tradesOrPieces.find(elem => elem.id === a.tradeId);
+      let bTrade = this.tradesOrPieces.find(elem => elem.id === b.tradeId);
       
       if (aTrade && bTrade) {
         cmp = FieldUtils.compareStrings(aTrade.code, bTrade.code);
@@ -456,7 +456,7 @@ export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChec
   }
 
   removeTradeOrPiece(tradeId: string) {
-    const row = this.memberRows.firstOrDefault(row => row.tradeId === tradeId)
+    const row = this.memberRows.find(row => row.tradeId === tradeId)
     this.removeItemRow(row);
     this.crewOrFleet.crewMembers = [];
     this.memberRows.forEach(row => { 
@@ -520,7 +520,7 @@ export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChec
       if (!this.selectedRow)
         return undefined;
 
-      const selectedItem = this.memberRows.firstOrDefault(item => item === this.selectedRow);
+      const selectedItem = this.memberRows.find(item => item === this.selectedRow);
       const rowIndex = selectedItem ? this.memberRows.indexOf(selectedItem) : 0;
       return { rowIndex: rowIndex, columnIndex: 0 };
     };
@@ -611,11 +611,11 @@ export class LabEqCrewMemberRow {
   }
 
   private tradeById(id: string): { id: string, code: string, name: string } {
-    return this.trades.firstOrDefault(t => t.id == id) ?? {id: id,  code: "", name: ""};
+    return this.trades.find(t => t.id == id) ?? {id: id,  code: "", name: ""};
   }
 
   // private tradeByCode(code: string): { id: string, code: string, name: string } {
-  //   return this.trades.firstOrDefault(t => t.code == code) ?? { id: "", code: code, name: ""};
+  //   return this.trades.find(t => t.code == code) ?? { id: "", code: code, name: ""};
   // }
 
   get code(): string {return this._code ?? "";}

@@ -258,7 +258,7 @@ export class UnitComponent implements OnInit, OnDestroy {
   }
 
   get hasUnitError(): boolean {
-    return this.allUnitRows.any(
+    return this.allUnitRows.some(
       unit => !unit.unit.isDeleted && (unit.isNewUnit || unit.unitHasError || unit.pendingDelete || unit.pendingRestore)
     );
   }

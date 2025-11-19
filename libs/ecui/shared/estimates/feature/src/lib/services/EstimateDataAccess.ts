@@ -473,7 +473,7 @@ export class EstimateDataAccess {
           this.doneBatch(ChangeType.Update, [], completed, typeId);
         } else {
           const dto = dtos[0];
-          const tcu = pendingUpdateTotalsPageItems.firstOrDefault(
+          const tcu = pendingUpdateTotalsPageItems.find(
             (pa) => pa.entity.id === dto.id
           ).trackableChangeUpdate;
 
@@ -713,7 +713,7 @@ export class EstimateDataAccess {
 
         const trackableChanges: TrackableChange[] = [];
         estimateItems.forEach((estimateItem) => {
-          const pa = pendingAddEstimateItems.firstOrDefault(
+          const pa = pendingAddEstimateItems.find(
             (pa) => pa.entity instanceof EstimateItem && pa.entity.id === estimateItem.id
           );
           const method = pa ? pa.addMethod : ChangeMethod.Unknown;
@@ -763,7 +763,7 @@ export class EstimateDataAccess {
             const dto = dtos[0];
             dtos.remove(dto);
 
-            const pa = pendingAdds.firstOrDefault((pa) => pa.entity.id === dto.id);
+            const pa = pendingAdds.find((pa) => pa.entity.id === dto.id);
             const method = pa ? pa.addMethod : ChangeMethod.Unknown;
             const trackableChanges: TrackableChangeAddRecord[] = [];
             const trackableChangeAdd = this.trackableChangeAddRecord(dto, method, typeId);
@@ -932,7 +932,7 @@ export class EstimateDataAccess {
 
       const trackableChanges: TrackableChange[] = [];
       estimateItems.forEach((estimateItem) => {
-        const pd = pendingDeletes.firstOrDefault((pd) => pd.entity.id === estimateItem.id);
+        const pd = pendingDeletes.find((pd) => pd.entity.id === estimateItem.id);
         const method = pd ? pd.deleteMethod : ChangeMethod.Unknown;
         const trackableChangeDelete = new TrackableChangeDeleteRecord(estimateItem, method);
         trackableChangeDelete.baseItemId = this.estimateId;
@@ -973,7 +973,7 @@ export class EstimateDataAccess {
           totalsPageItems.remove(totalsPageItem);
 
           const dto = TotalsPageItem.toDto(totalsPageItem);
-          const pa = pendingDeletes.firstOrDefault((pa) => pa.entity.id === dto.id);
+          const pa = pendingDeletes.find((pa) => pa.entity.id === dto.id);
           const trackableChangeDelete = this.trackableChangeDeleteRecord(dto, pa.deleteMethod, typeId);
 
           this.estimateTotalsService.deleteEstimateTotalsById(totalsPageItem.id).subscribe(

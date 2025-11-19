@@ -58,7 +58,7 @@ export class LabEqRateTableInfoComponent implements OnInit {
         const existsErrorCode = "nameAlreadyExists2";
         const newName = this.rateTableNameLogic.value.trim();
 
-        const duplicateName = this.allLabEqRateTableData.any((rt) => rt.name == newName && rt.id != this.labEqRateTable.id);
+        const duplicateName = this.allLabEqRateTableData.some((rt) => rt.name == newName && rt.id != this.labEqRateTable.id);
         if (duplicateName) {
             this.rateTableNameLogic.errorCode = existsErrorCode;
         } else if (this.rateTableNameLogic.errorCode == existsErrorCode) {

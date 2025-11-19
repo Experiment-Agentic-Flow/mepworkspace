@@ -112,7 +112,7 @@ export class AddEstimateTakeoffItem extends BrowserListItem {
       if (!CostItem.isCostItemEmpty(cost)) {
         let costType = estimate.costTypes?.getById(cost.costTypeId);
         if ( ! costType) {
-            costType = estimate.costTypes?.firstOrDefault(ct => ct.code == costTypeCode);
+            costType = estimate.costTypes?.find(ct => ct.code == costTypeCode);
         }
 
         const costTypeFlags = costType ? costType.costTypeFlags : CostItem.defaultCostCategoryFlags(cost.costCategory);

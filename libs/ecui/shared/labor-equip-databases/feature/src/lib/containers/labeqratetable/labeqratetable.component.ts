@@ -559,7 +559,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
 
   itemFieldChanged(id: string, fieldName: string, method: ChangeMethod) {
     // user edited a cell.
-    let member = this.labEqRateTable.memberRows.firstOrDefault((m) => m.id === id);
+    let member = this.labEqRateTable.memberRows.find((m) => m.id === id);
 
     // TODO: any additional reponse to a change (e.g. changing UI, updating data to service)
   }
@@ -690,13 +690,13 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
         const errorRows = this.baseRateColumnRows.filter((br) => br.nameLogic.errorCode === 'nameAlreadyExists2');
         if (errorRows.length > 0) {
           if (
-            !br[0]?.any((baserate) => baserate.nameLogic._valueOriginal.toLowerCase() === defaultName.toLowerCase())
+            !br[0]?.some((baserate) => baserate.nameLogic._valueOriginal.toLowerCase() === defaultName.toLowerCase())
           ) {
             break;
           }
         } else {
           if (
-            !this.labEqRateTable.baseRateColumns?.any(
+            !this.labEqRateTable.baseRateColumns?.some(
               (baserate) => baserate.name.toLowerCase() === defaultName.toLowerCase()
             )
           ) {
@@ -705,7 +705,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
         }
       } else if (translocoKey === 'userRate') {
         br.push(this.userRateColumnRows);
-        if (!br[0]?.any((userrate) => userrate.nameLogic._valueOriginal.toLowerCase() === defaultName.toLowerCase())) {
+        if (!br[0]?.some((userrate) => userrate.nameLogic._valueOriginal.toLowerCase() === defaultName.toLowerCase())) {
           break;
         }
       }
@@ -958,7 +958,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     this.rateTableIsLoading = true;
 
     this.labEqDbsFacade.allRateTables$.pipe(take(1)).subscribe((allRateTables) => {
-      let rateTable = allRateTables.firstOrDefault((dto) => dto.id == labEqRateTableId);
+      let rateTable = allRateTables.find((dto) => dto.id == labEqRateTableId);
       if (rateTable && rateTable.databaseId) {
         this.labEqDbsFacade.setSelectedDbId(rateTable.databaseId);
         this.labEqDbsFacade.setSelectedRateTableId(labEqRateTableId);
@@ -974,7 +974,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
             let allRateTableMembers = results[2];
 
             let database = allDatabases
-              ? allDatabases.firstOrDefault((dto) => dto.id == rateTable.databaseId)
+              ? allDatabases.find((dto) => dto.id == rateTable.databaseId)
               : undefined;
 
             this.loadRateTableData(rateTable, database, allRateTables, allRateTableMembers, allTrades);
@@ -1028,8 +1028,8 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
       this.allRateTableMemberDtos = allRateTableMemberDtos.filter((rtm) => rtm.rateTableId === rateTableDto.id);
       this.allRateTableMemberDtos.sort((a, b) => {
         let cmp = 0;
-        let aTrade = this.allLabEqTradeDtos.firstOrDefault((elem) => elem.id === a.tradeId);
-        let bTrade = this.allLabEqTradeDtos.firstOrDefault((elem) => elem.id === b.tradeId);
+        let aTrade = this.allLabEqTradeDtos.find((elem) => elem.id === a.tradeId);
+        let bTrade = this.allLabEqTradeDtos.find((elem) => elem.id === b.tradeId);
 
         if (aTrade && bTrade) {
           cmp = FieldUtils.compareStrings(aTrade.code, bTrade.code);
@@ -1077,7 +1077,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     // let databaseId = this.labEqRateTable.databaseId;
 
     // this.allLabEqTradeDtos.forEach((trade) => {
-    //   let memberDto = this.allRateTableMemberDtos.firstOrDefault((mem) => mem.tradeId == trade.id);
+    //   let memberDto = this.allRateTableMemberDtos.find((mem) => mem.tradeId == trade.id);
     //   let isNewItem = false;
     //   if (!memberDto) {
     //     memberDto = new LabEqRateTableMemberDto();
@@ -1118,7 +1118,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     this.labEqRateTable.memberRows = [];
 
     this.allLabEqTradeDtos.forEach((trade) => {
-      let memberDto = this.allRateTableMemberDtos.firstOrDefault((mem) => mem.tradeId == trade.id);
+      let memberDto = this.allRateTableMemberDtos.find((mem) => mem.tradeId == trade.id);
       let isNewItem = false;
       if (!memberDto) {
         memberDto = new LabEqRateTableMemberDto();
@@ -1173,7 +1173,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     let thisRowHasAnError = !!logic.errorCode;
     if (thisRowHasAnError) return false;
 
-    const anyRowErrors = this.baseRateColumnRows.any((elem) => {
+    const anyRowErrors = this.baseRateColumnRows.some((elem) => {
       let rowIndex = this.baseRateColumnRows.indexOf(elem);
       logic = this.baseRateColumnRows[rowIndex].nameLogic;
       let thisRowHasAnError = logic ? !!logic.errorCode : false;
@@ -1196,7 +1196,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     let thisRowHasAnError = !!logic.errorCode;
     if (thisRowHasAnError) return false;
 
-    const anyRowErrors = this.userRateColumnRows.any((elem) => {
+    const anyRowErrors = this.userRateColumnRows.some((elem) => {
       let rowIndex = this.userRateColumnRows.indexOf(elem);
       logic = this.userRateColumnRows[rowIndex].nameLogic;
       let thisRowHasAnError = logic ? !!logic.errorCode : false;
@@ -1271,7 +1271,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
   }
 
   simplePopupOk() {
-    // const modalAdapter = this.modalAdapters.firstOrDefault(mw => mw.id == "simpleModal");
+    // const modalAdapter = this.modalAdapters.find(mw => mw.id == "simpleModal");
     // if (modalAdapter) {
     //   modalAdapter.confirmClicked();
     // }
@@ -1331,7 +1331,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
 
   closeTableModal(event) {
     // if(event){
-    //   const modalAdapter = this.modalAdapters.firstOrDefault((mw) => mw.id == "tableModal");
+    //   const modalAdapter = this.modalAdapters.find((mw) => mw.id == "tableModal");
     //   if (modalAdapter) {
     //         modalAdapter.confirmClicked();
     //   }
@@ -1387,7 +1387,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
   }
 
   onPanelTooblarItem(name: string) {
-    const item = this.panelToolbarHelper.items.firstOrDefault((pti) => pti.name == name);
+    const item = this.panelToolbarHelper.items.find((pti) => pti.name == name);
     const prefix = 'labEqRateTable.panelToolbar.' + (item.translateKey ? item.translateKey : item.name);
     this.sidePanelTitle = this.translation.translate(prefix + '.panelTitle');
 
@@ -1447,7 +1447,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     this.expandCollapseTitles[1] = this.translation.translate(prefix + 'collapse');
 
     // if (this.selectedPanelToolbarName) {
-    //   const pti = this.panelToolbarHelper.items.firstOrDefault(item => item.name == this.selectedPanelToolbarName);
+    //   const pti = this.panelToolbarHelper.items.find(item => item.name == this.selectedPanelToolbarName);
     //   const key = pti.translateKey ? pti.translateKey : pti.name;
     //   this.sidePanelTitle = this.translation.translate(prefix + key + ".panelTitle");
     // }
@@ -1892,7 +1892,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
           (i) => i.userRateColumnId === selectedCellIsUserRateColumn?.id
         );
         if (memberUserRate) {
-          memberItem.memberDto.memberUserRates.firstOrDefault(
+          memberItem.memberDto.memberUserRates.find(
             (x) => x.userRateColumnId === memberUserRate.userRateColumnId
           ).value = newValue;
           let indexOfSelectedUserRateColumn = this.userRateColumnRows.indexOf(selectedCellIsUserRateColumn);
@@ -1925,10 +1925,10 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     }
 
     const index = this.baseRateColumnRows.indexOf(baseRateColumnRow);
-    let dupBaseRateColumnName = this.baseRateColumnRows.firstOrDefault(
+    let dupBaseRateColumnName = this.baseRateColumnRows.find(
       (bcr) => bcr != baseRateColumnRow && bcr.name.toLowerCase() == newName.toLowerCase()
     );
-    let dupCustomRateColumnName = this.userRateColumnRows.firstOrDefault((ucr) => ucr.name == newName);
+    let dupCustomRateColumnName = this.userRateColumnRows.find((ucr) => ucr.name == newName);
     this.duplicateAndUniqueNames(this.baseRateColumnRows);
     this.uniqueNames.forEach((x) => {
       if (
@@ -1985,7 +1985,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
         if (this.labEqRateTable.userRateColumns) {
           const index = this.userRateColumnRows.indexOf(x);
           let ciNewName = this.createUserRateColumnInfo(index);
-          let match = this.viewState.columns.firstOrDefault((ci) => ci.fieldName == ciNewName.fieldName);
+          let match = this.viewState.columns.find((ci) => ci.fieldName == ciNewName.fieldName);
           if (match) {
             match.fieldDisplayName = x.name;
             match.label = match.fieldDisplayName;
@@ -2003,7 +2003,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
   }
 
   updateColumns(newName: ViewColumnInfo) {
-    let match = this.viewState.columns.firstOrDefault((ci) => ci.fieldName == newName.fieldName);
+    let match = this.viewState.columns.find((ci) => ci.fieldName == newName.fieldName);
     if (match) {
       match.fieldDisplayName = newName.fieldDisplayName;
       match.label = match.fieldDisplayName;
@@ -2079,10 +2079,10 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     if (userRateColumnRow.name != newName) {
       userRateColumnRow.name = newName;
     }
-    let dupNameInUserRateColumn = this.userRateColumnRows.firstOrDefault(
+    let dupNameInUserRateColumn = this.userRateColumnRows.find(
       (ucr) => ucr != userRateColumnRow && ucr.name.toLowerCase() == newName.toLowerCase()
     );
-    let dupNameInBaseRateColumn = this.baseRateColumnRows.firstOrDefault((bcr) => bcr.name == newName);
+    let dupNameInBaseRateColumn = this.baseRateColumnRows.find((bcr) => bcr.name == newName);
     this.duplicateAndUniqueNames(this.userRateColumnRows);
     this.uniqueNames.forEach((x) => {
       if (
@@ -2094,7 +2094,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
         x.nameLogic.errorCode = '';
         const index = this.userRateColumnRows.indexOf(x);
         let ciNewName = this.createUserRateColumnInfo(index);
-        let match = this.viewState.columns.firstOrDefault((ci) => ci.fieldName == ciNewName.fieldName);
+        let match = this.viewState.columns.find((ci) => ci.fieldName == ciNewName.fieldName);
         if (match) {
           match.fieldDisplayName = x.name;
           match.label = match.fieldDisplayName;
@@ -2108,7 +2108,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
         userRateColumnRow.name = newName;
       } else {
         let ciNewName = this.createUserRateColumnInfo(index);
-        let match = this.viewState.columns.firstOrDefault((ci) => ci.fieldName == ciNewName.fieldName);
+        let match = this.viewState.columns.find((ci) => ci.fieldName == ciNewName.fieldName);
         if (match) {
           match.fieldDisplayName = newName;
           match.label = match.fieldDisplayName;

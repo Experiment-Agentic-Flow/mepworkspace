@@ -82,7 +82,7 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
       else {
         this.labEqDbsFacade.databases$.pipe(take(1)).subscribe(databases => {
           if (databases) {
-            let database = databases.firstOrDefault(db => db.id === idAndType.databaseId);
+            let database = databases.find(db => db.id === idAndType.databaseId);
             this.setDatabase(database);
           }
         });
@@ -193,7 +193,7 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
           newName = false;
         }
         if (
-          this.databases.any(p => FieldUtils.sameLocaleLowerCase(p.name.trim(), lower) && newName)
+          this.databases.some(p => FieldUtils.sameLocaleLowerCase(p.name.trim(), lower) && newName)
         ) {
           this.databaseNameLogic.errorCode = "nameAlreadyExists2";
           return false;

@@ -51,7 +51,7 @@ export class LabEqFleetContainerComponent implements OnDestroy, OnInit {
   }
 
   fleetsLoaded(fleetId: string, fleets: LabEqCrewDto[]) {
-    this.fleet = fleets.firstOrDefault(fleet => fleet.id == fleetId);
+    this.fleet = fleets.find(fleet => fleet.id == fleetId);
     this.filterPieces();
   }
 
