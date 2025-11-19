@@ -1013,6 +1013,8 @@ describe('TakeoffCalculatorComponent', () => {
     const mockAnnotationsSaved = {
       annotationGroupIds: ['test-1-group-id', 'test-2-group-id'],
       correlationId: '1',
+      replacedAnnotationGroups: [],
+      drawingId: '2'      
     };
 
     const stateService = TestBed.inject(StateService);
@@ -1500,18 +1502,12 @@ describe('TakeoffCalculatorComponent', () => {
     component.variablesList = [takeoffVariableLength];
 
     let annotationGroup = { id: 'group-id-123' } as AnnotationGroup;
-    let annotation = { annotationGroupIds: ["group-id-123"], correlationId: "1" };
 
     component.canLinkVariables  = true;
     component.autoLinkEnabled = true;
     takeoffVariableLength.isCurrentAutoLink = true;
 
-    component.annotationGroups = [];
-    component.annotationWasCommitted(annotation);
-    expect(takeoffVariableLength.annotationId).toBeFalsy();
-
-    component.annotationGroups = [annotationGroup];
-    component.annotationWasCommitted(annotation);
+    component.annotationWasCommitted(annotationGroup);
     expect(takeoffVariableLength.annotationId).toBe('group-id-123');
   });
 

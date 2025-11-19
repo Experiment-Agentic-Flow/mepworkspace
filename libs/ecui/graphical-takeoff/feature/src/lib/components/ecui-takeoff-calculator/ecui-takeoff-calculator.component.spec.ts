@@ -349,6 +349,8 @@ describe('EcuiTakeoffCalculatorComponent', () => {
     const mockAnnotationsSaved = {
       annotationGroupIds: ['test-1-group-id', 'test-2-group-id'],
       correlationId: '1',
+      replacedAnnotationGroups: [],
+      drawingId: '2'
     };
 
     sharedTakeoffCalulatorFeatureStateService.annotationGroups$ = of(mockAnnotationGroups);
