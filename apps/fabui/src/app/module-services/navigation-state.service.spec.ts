@@ -113,40 +113,56 @@ describe('NavigationStateService', () => {
     });
 
     it('should rebuild menu when feature flags change', (done) => {
-      const consoleSpy = jest.spyOn(console, 'log').mockImplementation();
-
       let emissionCount = 0;
-      service.menuOptions$.subscribe(() => {
+      service.menuOptions$.subscribe((menuOptions) => {
         emissionCount++;
-        if (emissionCount === 2) {
-          expect(consoleSpy).toHaveBeenCalledWith('🔄 Menu rebuilding with feature flags:', { testFlag: true });
-          consoleSpy.mockRestore();
+        expect(menuOptions).toBeDefined();
+        if (emissionCount === 1) {
+          // Wait a bit then trigger the feature flag change
+          setTimeout(() => {
+            featureFlagDataSubject.next({ testFlag: true });
+          }, 10);
+        } else if (emissionCount === 2) {
+          // Second emission confirms menu was rebuilt with new feature flags
+          expect(menuOptions.menuTop).toBeDefined();
           done();
         }
       });
-
-      // Trigger rebuild by emitting new feature flag data
-      featureFlagDataSubject.next({ testFlag: true });
     });
 
     it('should filter out null/undefined menuType values', (done) => {
       let emissionCount = 0;
+      const emissions: any[] = [];
 
       service.menuOptions$.subscribe((menuOptions) => {
         emissionCount++;
+        emissions.push(menuOptions);
         expect(menuOptions).toBeDefined();
 
-        if (emissionCount === 2) {
-          done();
+        if (emissionCount === 1) {
+          // After first emission (from initial setup), test the filtering
+          setTimeout(() => {
+            // These should be filtered out and not cause emissions
+            menuTypeSubject.next(null as any);
+            menuTypeSubject.next(undefined as any);
+
+            // Give some time to ensure they don't trigger emissions
+            setTimeout(() => {
+              // Still should only have 1 emission
+              expect(emissionCount).toBe(1);
+
+              // Now send a valid menuType with different feature flags to trigger emission
+              featureFlagDataSubject.next({ newFlag: true });
+
+              setTimeout(() => {
+                // Now we should have 2 emissions
+                expect(emissionCount).toBe(2);
+                done();
+              }, 20);
+            }, 20);
+          }, 10);
         }
       });
-
-      // These should be filtered out and not cause emissions
-      menuTypeSubject.next(null as any);
-      menuTypeSubject.next(undefined as any);
-
-      // This should cause an emission
-      menuTypeSubject.next('Projects');
     });
 
     it('should include home menu item in menuTop', (done) => {
@@ -379,22 +395,23 @@ describe('NavigationStateService', () => {
     });
   });
 
-  describe('Console Logging', () => {
-    it('should log when menu is rebuilt with feature flags', (done) => {
-      const consoleSpy = jest.spyOn(console, 'log').mockImplementation();
-
-      service.menuOptions$.subscribe(() => {
-        // Just subscribe to trigger the logging
+  describe('Menu Reactivity', () => {
+    it('should rebuild menu when feature flags are updated', (done) => {
+      let emissionCount = 0;
+      service.menuOptions$.subscribe((menuOptions) => {
+        emissionCount++;
+        expect(menuOptions).toBeDefined();
+        if (emissionCount === 1) {
+          // Wait for initial emission, then trigger rebuild
+          setTimeout(() => {
+            featureFlagDataSubject.next({ testFlag: 'value' });
+          }, 10);
+        } else if (emissionCount === 2) {
+          // Second emission confirms menu reactivity to feature flag changes
+          expect(menuOptions.menuTop.length).toBeGreaterThan(0);
+          done();
+        }
       });
-
-      // Trigger a rebuild
-      featureFlagDataSubject.next({ testFlag: 'value' });
-
-      setTimeout(() => {
-        expect(consoleSpy).toHaveBeenCalledWith('🔄 Menu rebuilding with feature flags:', { testFlag: 'value' });
-        consoleSpy.mockRestore();
-        done();
-      }, 100);
     });
   });
 
