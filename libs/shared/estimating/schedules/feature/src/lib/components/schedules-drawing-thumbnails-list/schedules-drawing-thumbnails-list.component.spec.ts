@@ -442,7 +442,7 @@ describe('SchedulesDrawingThumbnailsListComponent', () => {
       expect(component.drawings[1].disabled).toBe(false);
     });
 
-    it('should disable drawings when there are multiple rectangles and not all are successful', () => {
+    it('should disable drawings when rectangles are not all are successful', () => {
       selectedDrawingSignal.set(<any>{ id: '1' });
       
       initComponent();

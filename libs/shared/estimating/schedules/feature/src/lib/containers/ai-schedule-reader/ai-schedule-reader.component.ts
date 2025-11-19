@@ -84,6 +84,7 @@ export class AiScheduleReaderComponent {
       this.aiSchedules = null;
 
       if (selectedDrawing && aiSchedules && aiSchedules.length > 0) {
+        //At the moment we are only expecting one schedule back from the AI so this will always be the first item in the array
         const aiSchedulesFiltered = aiSchedules.filter((s) => s.drawingId == selectedDrawing.id);
         if (aiSchedulesFiltered.length > 0 && aiSchedulesFiltered[0].designations && aiSchedulesFiltered[0].designations.length > 0) {
           this.aiSchedules = aiSchedulesFiltered;

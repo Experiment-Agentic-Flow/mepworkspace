@@ -77,10 +77,10 @@ export class SchedulesDrawingThumbnailsListComponent {
         const scrollTop = this.listComponent?.instance?.scrollTop();
 
         this.drawings = filteredResults.map((drawing) => {
-          const aiSchedulesFiltered = aiSchedules?.filter((s) => s.drawingId == drawing.id) ?? [];
+          const aiSchedulesFiltered = aiSchedules?.filter((schedule) => schedule.drawingId == drawing.id) ?? [];
           return {
             ...drawing,
-            aiSchedules: aiSchedulesFiltered.length > 0? aiSchedulesFiltered : null,
+            aiSchedules: aiSchedulesFiltered.length > 0 ? aiSchedulesFiltered : null,
             hasAiSchedule: aiSchedulesFiltered.length > 0,
             disabled: false,
           };
