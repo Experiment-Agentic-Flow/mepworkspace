@@ -1,4 +1,4 @@
-<div id="models-container" [mepSpinner]="isSpinnerVisible$ | async" mepSpinnerSize="small" mepSpinnerPosition="centre">
+<div id="models-container" [mepSpinner]="isModelsOperationInProgress()" mepSpinnerSize="small" mepSpinnerPosition="centre">
   <mep-add-models *ngIf="isAddModelsModalVisible" (close)="toggleAddModelModal()"></mep-add-models>
   <mep-grid id="newModelListGrid" [gridOptions]="gridOptions"></mep-grid>
 </div>

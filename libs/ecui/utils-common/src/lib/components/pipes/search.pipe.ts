@@ -1,10 +1,7 @@
 //Basically this pipe for search the text from the list; FieldListComponent uses it
 import { Pipe, PipeTransform } from '@angular/core';
 import { FieldUtils } from '../field/field-utils';
-@Pipe({
-  name: 'search',
-  standalone: false
-})
+@Pipe({ name: 'search' })
 export class SearchPipe implements PipeTransform {
   transform(items: any[], searchText: string, searchTextLength: number, ...fields: string[]  /* Added for multiple field search */): any[] {
     if (!items) return [];

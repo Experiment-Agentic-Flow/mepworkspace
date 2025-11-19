@@ -76,6 +76,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
   @Input() showSelectedItemHasNoResultsImage = false;
   @Input() selectedFilterCategories: Array<ResultFilterCategory> = [];
   @Input() resultFilterCategoriesLoading: boolean = true;
+  @Input() setDetails: (details: any[]) => void;
 
   _filterCategories: Array<ResultFilterCategory> = [];
   @Input() set filterCategories(value: Array<ResultFilterCategory>) {
@@ -94,6 +95,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
   @Output() componentBusyChange: EventEmitter<boolean> = new EventEmitter();
   @Output() rowDblClicked: EventEmitter<void> = new EventEmitter();
   @Output() resultFiltersApplied = new EventEmitter<Array<ResultFilterCategory>>();
+  @Output() detailsExpanded: EventEmitter<string> = new EventEmitter<string>();
 
   private readonly unsubscribe$ = new Subject<void>();
   private filterCategoriesSubject = new BehaviorSubject<Array<ResultFilterCategory>>([]);

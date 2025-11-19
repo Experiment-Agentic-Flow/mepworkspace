@@ -343,10 +343,10 @@ describe(CostLibraryComponent.name, () => {
         TranslocoLocaleModule,
         UiCommonModule,
         UtilsCommonModule,
+        FormatDatePipe,
       ],
       // Don't declare UiCommonModule's components here
-      declarations: [
-        FormatDatePipe,
+      declarations: [        
         CostLibraryComponent,
         ItemsContainerComponent,
         ItemRowContainerComponent,
