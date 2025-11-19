@@ -6,9 +6,7 @@ import { ChipLiteSelectComponent } from "./chip-lite-select.component/chip-lite-
 
 @NgModule({
     imports: [
-        CommonModule
-    ],
-    declarations: [
+        CommonModule,
         ChipLiteComponent,
         ChipLiteDeleteComponent,
         ChipLiteSelectComponent

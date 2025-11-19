@@ -64,10 +64,11 @@ describe(CostLibrarySettingsComponent.name, () => {
              defaultLang: 'en',
           }
         }),
+        FormatDatePipe,
         TranslocoLocaleModule
       ],
       // Don't declare UiCommonModule's components here
-      declarations: [CostLibrarySettingsComponent, FormatDatePipe],
+      declarations: [CostLibrarySettingsComponent],
       providers: [
         { provide: CostLibraryConfig, useValue: { costLibraryURI: 'http://localhost:49792/costlibraries' } },
         { provide: CostLibraryService, useFactory: () => costLibraryServiceStub },

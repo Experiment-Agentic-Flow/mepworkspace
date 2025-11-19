@@ -1,3 +1,4 @@
+using hcui_e2e.Helpers.Estimates;
 using hcui_e2e.Pages.TakeoffOptions;
 using MEP.automation.core;
 using MEP.automation.core.Configuration;
@@ -14,18 +15,20 @@ namespace hcui_e2e.Steps.DrawingSteps
     private TakeoffOptionsPage _takeoffOptionsPage;
     private WebDriverManager _webDriverManager;
     private ProjectHelper _projectHelper;
+    private EstimateHelper _estimateHelper;
 
-    public ContinueWithoutDrawingStep(WebDriverManager webDriverManager, TakeoffOptionsPage takeoffOptionsPage, ProjectHelper projectHelper)
+    public ContinueWithoutDrawingStep(WebDriverManager webDriverManager, TakeoffOptionsPage takeoffOptionsPage, ProjectHelper projectHelper, EstimateHelper estimateHelper)
     {
       _takeoffOptionsPage = takeoffOptionsPage;
       _webDriverManager = webDriverManager;
       _projectHelper = projectHelper;
+      _estimateHelper = estimateHelper;
     }
 
     [When(@"the estimator selects an option to continue without drawing")]
     public void WhenTheEstimatorSelectsAnOptionToContinueWithoutDrawing()
     {
-      _takeoffOptionsPage.ClickContinueWithoutDrawingButton();
+      _estimateHelper.ClickPerformTakeoffInEstimateLandingPage();
     }
 
     [Then(@"the fullscreen takeoff page is displayed")]

@@ -12,6 +12,7 @@ import { ContentFilterFactory } from './content-filters/content-filter.factory';
 import { AssemblyLibrarySearchAdapterFactory } from '@hcworkspace/shared/content/provider/assembly-library/assemblies/data-access';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureFlags } from '../../../../../content-provider-flags';
+import { DetailsColumnsFactory } from './columns/details-columns/details-columns.factory';
 
 @Injectable({ providedIn: 'root' })
 export class TopazAssembliesSearchConfigFactory {
@@ -23,6 +24,7 @@ export class TopazAssembliesSearchConfigFactory {
     private assemblyLibrarySearchAdapterFactory: AssemblyLibrarySearchAdapterFactory,
     private translocoService: TranslocoService,
     private columnFactory: ColumnFactory,
+    private detailsColumnsFactory: DetailsColumnsFactory,
     private contentFilterFactory: ContentFilterFactory,
     private featureFlagsApi: FeatureFlagsApi
   ) {
@@ -32,9 +34,10 @@ export class TopazAssembliesSearchConfigFactory {
   getSearchConfig(provider: TopazAssembliesProvider): Observable<ContentSearchProviderConfig> {
     const config$ = forkJoin([
       this.translocoService.selectTranslate('providerName', {}, this.translationScope).pipe(take(1)),
-      this.columnFactory.getColumns()
+      this.columnFactory.getColumns(),
+      this.detailsColumnsFactory.getColumns()
     ]).pipe(
-      map(([providerName, columns]) => {
+      map(([providerName, columns, detailsColumns]) => {
         const isMigrateAssemblyEnabled = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_MigrateAssemblies);
         const filters = this.contentFilterFactory.getFilters(provider);
         //HON-34595 Pass the region from the search config factory once feature is enabled and Topaz adapter is deprecated
@@ -47,6 +50,7 @@ export class TopazAssembliesSearchConfigFactory {
             resultsComponent: {
               componentConfig: {
                 gridOptions: createGridOptions({ columns }),
+                detailsOptions: createGridOptions({ columns: detailsColumns }),
               },
             },
           },

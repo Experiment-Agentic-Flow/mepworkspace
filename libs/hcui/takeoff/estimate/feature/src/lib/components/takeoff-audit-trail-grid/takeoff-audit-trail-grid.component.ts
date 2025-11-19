@@ -250,10 +250,13 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         storageKey: auditTrailGrid_settingsKey,
         stateParts: ['columns', 'filterValues', 'filterPanel'],
       }),
-      customLoad: createCustomLoad({
-        userSettingsApi: this.userSettingsApi,
-        storageKey: auditTrailGrid_settingsKey,
-      }),
+      customLoad: createCustomLoad(
+        {
+          userSettingsApi: this.userSettingsApi,
+          storageKey: auditTrailGrid_settingsKey,
+        },
+        this.gridOptions.columns
+      ),
     };
 
     this.gridOptions.selection = createSelectionOptions({

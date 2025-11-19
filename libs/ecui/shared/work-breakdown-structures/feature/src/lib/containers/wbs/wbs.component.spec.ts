@@ -72,9 +72,7 @@ describe('WbsComponent', () => {
           }
         }),
         TranslocoLocaleModule,
-        StoreModule.forRoot({})
-      ],
-      declarations: [
+        StoreModule.forRoot({}),
         WbsComponent,
         WbsSettingsLevelComponent,
         WbsItemsContainerComponent,
