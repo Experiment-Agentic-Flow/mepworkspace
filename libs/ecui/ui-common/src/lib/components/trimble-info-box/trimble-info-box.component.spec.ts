@@ -21,8 +21,6 @@ describe('TrimbleInfoBoxComponent', () => {
           }
         }),
         TranslocoLocaleModule],
-      declarations: [],
-      providers: []
     })
     .compileComponents();
   });

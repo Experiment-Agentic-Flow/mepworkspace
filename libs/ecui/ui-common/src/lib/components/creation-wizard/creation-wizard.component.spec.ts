@@ -15,7 +15,6 @@ describe('CreationWizardComponent', () => {
 
   beforeEach(async() => {
     await TestBed.configureTestingModule({
-      declarations: [],
       imports: [
         CreationWizardComponent,
         FormsModule, 

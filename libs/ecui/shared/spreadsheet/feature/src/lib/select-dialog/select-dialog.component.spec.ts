@@ -11,7 +11,6 @@ describe('CostcenterDialogueBoxComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [SelectDialogComponent],
       imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
@@ -20,9 +19,8 @@ describe('CostcenterDialogueBoxComponent', () => {
              defaultLang: 'en',
           }
         }),
+        SelectDialogComponent,
       ],
-      providers: [
-      ]
     }).compileComponents();
   });
 
