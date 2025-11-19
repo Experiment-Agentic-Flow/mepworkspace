@@ -168,7 +168,6 @@ export class FabuiLayoutComponent implements OnInit, OnDestroy {
   onSettings(): void {
     this.closeProfileDropdown();
     // TODO: Navigate to settings when route exists
-    console.log('Navigate to settings');
   }
 
   /**

@@ -1,12 +1,12 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, CUSTOM_ELEMENTS_SCHEMA, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { DxChartModule } from 'devextreme-angular';
 import { DxChartTypes } from 'devextreme-angular/ui/chart';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 class Data {
-  type: string;
-  value: number;
+  type?: string;
+  value?: number;
 }
 
 @Component({
@@ -19,14 +19,8 @@ class Data {
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class MikeTestComp5Component {
-  // Feature Flag
-  private featureFlagsApi = inject(FeatureFlagsApi);
-  
-  /**
-   * Corsa_Dev_TestPage5: Feature flag for test page 5 visibility
-   */
-  showTestPage = this.featureFlagsApi.getFlagStatus('Corsa_Dev_TestPage5');
-  
+  showTestPage = () => false;
+
   dataSource: Data[] = [
     {
       type: 'Hours Spent',
@@ -53,4 +47,9 @@ export class MikeTestComp5Component {
   // customizeTooltip = ({ valueText, seriesName }) => ({
   //   text: `${valueText}h`,
   // });
+
+  constructor(featureFlagsApi: FeatureFlagsApi) {
+    // Corsa_Dev_TestPage5: Feature flag for test page 5 visibility
+    this.showTestPage = featureFlagsApi.getFlagStatus('Corsa_Dev_TestPage5');
+  }
 }

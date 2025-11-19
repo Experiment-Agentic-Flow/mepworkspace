@@ -31,10 +31,7 @@ export class NavigationStateService implements StateService {
       distinctUntilChanged((prev, curr) => {
         return JSON.stringify(prev[1]) === JSON.stringify(curr[1]);
       }),
-      map(([menuType, featureFlags]) => {
-        console.log('🔄 Menu rebuilding with feature flags:', featureFlags);
-        return this.defaultMenu();
-      })
+      map(([menuType, featureFlags]) => this.defaultMenu())
     );
 
     navigationFacade.setMenuType('Home');

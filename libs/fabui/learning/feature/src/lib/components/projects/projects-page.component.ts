@@ -12,7 +12,7 @@ import { ProjectsComponent } from './projects.component';
 })
 export class ProjectsPageComponent implements OnInit {
   ngOnInit(): void {
-    console.log('🎯 [ProjectsPageComponent] LOADED - This is the wrapper component');
+    // console.log('🎯 [ProjectsPageComponent] LOADED - This is the wrapper component');
   }
 }
 

@@ -1,31 +1,37 @@
 import { CommonModule } from '@angular/common';
-import { Component, HostListener, OnInit, signal, ElementRef, ViewChild, computed, inject } from '@angular/core';
-import { Router } from '@angular/router';
+import { Component, ElementRef, HostListener, OnInit, ViewChild, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { TranslocoModule } from '@jsverse/transloco';
+import { Router } from '@angular/router';
+import {
+  DataAccessFacade,
+  Project,
+  ProjectPriority,
+  ProjectStatus,
+  projectNameToSlug,
+} from '@hcworkspace/fabui/learning/data-access';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { DataAccessFacade, Project, ProjectPriority, ProjectStatus, projectNameToSlug } from '@hcworkspace/fabui/learning/data-access';
-import { 
-  ModusWcButton, 
-  ModusWcBadge,
-  ModusWcProgress,
-  ModusWcLoader,
+import { TranslocoModule } from '@jsverse/transloco';
+import {
   ModusWcAlert,
+  ModusWcBadge,
+  ModusWcButton,
+  ModusWcCheckbox,
+  ModusWcDate,
+  ModusWcLoader,
+  ModusWcNumberInput,
+  ModusWcProgress,
+  ModusWcRadio,
+  ModusWcSelect,
   ModusWcTextInput,
   ModusWcTextarea,
-  ModusWcSelect,
-  ModusWcCheckbox,
-  ModusWcRadio,
-  ModusWcDate,
-  ModusWcNumberInput
 } from '@trimble-oss/moduswebcomponents-angular';
+import { ModalComponent } from '../shared/modal/modal.component';
 
 // Select options interfaces
 interface SelectOption {
   value: string;
   label: string;
 }
-import { ModalComponent } from '../shared/modal/modal.component';
 // import { TrimbleConnectBrowserComponent } from './trimble-connect-browser.component';
 
 @Component({
@@ -36,7 +42,7 @@ import { ModalComponent } from '../shared/modal/modal.component';
     TranslocoModule,
     ModalComponent,
     // TrimbleConnectBrowserComponent, // TODO: Re-enable when TrimbleConnectService is available
-    ModusWcButton, 
+    ModusWcButton,
     ModusWcBadge,
     ModusWcProgress,
     ModusWcLoader,
@@ -47,25 +53,21 @@ import { ModalComponent } from '../shared/modal/modal.component';
     ModusWcCheckbox,
     ModusWcRadio,
     ModusWcDate,
-    ModusWcNumberInput
+    ModusWcNumberInput,
   ],
   templateUrl: './projects.component.html',
   styleUrls: ['./projects.component.scss'],
 })
 export class ProjectsComponent implements OnInit {
-  
-  // Feature Flags - Epic FAB-6
-  private featureFlagsApi = inject(FeatureFlagsApi);
-  
   /**
    * Corsa Feature Flags: Granular control for each UI enhancement
    * Engineering can implement and remove flags incrementally as features complete
    */
-  showStatsCards = this.featureFlagsApi.getFlagStatus('Corsa_Projects_StatsCards');
-  showFiltersToolbar = this.featureFlagsApi.getFlagStatus('Corsa_Projects_FiltersToolbar');
-  showViewToggle = this.featureFlagsApi.getFlagStatus('Corsa_Projects_ViewToggle');
-  showAdvancedModal = this.featureFlagsApi.getFlagStatus('Corsa_Projects_AdvancedModal');
-  showEnhancedCards = this.featureFlagsApi.getFlagStatus('Corsa_Projects_EnhancedCards');
+  showStatsCards = () => false;
+  showFiltersToolbar = () => false;
+  showViewToggle = () => false;
+  showAdvancedModal = () => false;
+  showEnhancedCards = () => false;
 
   projects = signal<Project[]>([]);
   filteredProjects = signal<Project[]>([]);
@@ -76,7 +78,7 @@ export class ProjectsComponent implements OnInit {
   searchTerm = signal<string>('');
   viewMode = signal<'grid' | 'list'>('grid');
   showArchived = signal(false);
-  
+
   // Dropdown visibility signals for custom dropdowns
   showStatusDropdown = signal(false);
   showPriorityDropdown = signal(false);
@@ -87,7 +89,7 @@ export class ProjectsComponent implements OnInit {
     { value: 'north-america', label: 'North America' },
     { value: 'europe', label: 'Europe' },
     { value: 'asia', label: 'Asia' },
-    { value: 'australia', label: 'Australia' }
+    { value: 'australia', label: 'Australia' },
   ];
 
   @ViewChild('filterToolbar', { read: ElementRef }) filterToolbar?: ElementRef;
@@ -96,7 +98,7 @@ export class ProjectsComponent implements OnInit {
   showCreateModal = signal(false);
   activeTab = signal<'quick' | 'advanced'>('quick');
   openAccordions = signal<Set<string>>(new Set(['project-identification'])); // First section open by default
-  
+
   newProject = signal<Partial<Project>>({
     name: '',
     location: '',
@@ -122,12 +124,10 @@ export class ProjectsComponent implements OnInit {
   // Computed signal for project number - automatically updates when prefix/sequence/suffix change
   projectNumber = computed(() => {
     const project = this.newProject();
-    const parts = [
-      project.prefix || '',
-      project.sequence || '',
-      project.suffix || ''
-    ].filter(part => part.trim() !== '');
-    
+    const parts = [project.prefix || '', project.sequence || '', project.suffix || ''].filter(
+      (part) => part.trim() !== ''
+    );
+
     return parts.length > 0 ? parts.join('-') : '';
   });
 
@@ -140,7 +140,7 @@ export class ProjectsComponent implements OnInit {
     { value: '', label: 'No shop assigned' },
     { value: 'shop-1', label: 'Shop 1' },
     { value: 'shop-2', label: 'Shop 2' },
-    { value: 'shop-3', label: 'Shop 3' }
+    { value: 'shop-3', label: 'Shop 3' },
   ];
 
   statusOptions: SelectOption[] = [
@@ -148,7 +148,7 @@ export class ProjectsComponent implements OnInit {
     { value: ProjectStatus.Planning, label: 'Planning' },
     { value: ProjectStatus.Active, label: 'Active' },
     { value: ProjectStatus.OnHold, label: 'On Hold' },
-    { value: ProjectStatus.Completed, label: 'Completed' }
+    { value: ProjectStatus.Completed, label: 'Completed' },
   ];
 
   priorityOptions: SelectOption[] = [
@@ -156,13 +156,13 @@ export class ProjectsComponent implements OnInit {
     { value: ProjectPriority.Low, label: 'Low' },
     { value: ProjectPriority.Medium, label: 'Medium' },
     { value: ProjectPriority.High, label: 'High' },
-    { value: ProjectPriority.Critical, label: 'Critical' }
+    { value: ProjectPriority.Critical, label: 'Critical' },
   ];
 
   sortOptions: SelectOption[] = [
     { value: 'name', label: 'Name' },
     { value: 'completion', label: 'Completion' },
-    { value: 'dueDate', label: 'Due Date' }
+    { value: 'dueDate', label: 'Due Date' },
   ];
 
   buildingTypeOptions: SelectOption[] = [
@@ -170,7 +170,7 @@ export class ProjectsComponent implements OnInit {
     { value: 'commercial', label: 'Commercial' },
     { value: 'industrial', label: 'Industrial' },
     { value: 'residential', label: 'Residential' },
-    { value: 'infrastructure', label: 'Infrastructure' }
+    { value: 'infrastructure', label: 'Infrastructure' },
   ];
 
   materialOptions: SelectOption[] = [
@@ -178,27 +178,27 @@ export class ProjectsComponent implements OnInit {
     { value: 'steel', label: 'Steel' },
     { value: 'concrete', label: 'Concrete' },
     { value: 'aluminum', label: 'Aluminum' },
-    { value: 'composite', label: 'Composite' }
+    { value: 'composite', label: 'Composite' },
   ];
 
   materialTypeOptions: SelectOption[] = [
     { value: 'steel', label: 'Steel' },
     { value: 'piping', label: 'Piping' },
     { value: 'mechanical', label: 'Mechanical' },
-    { value: 'mixed', label: 'Mixed' }
+    { value: 'mixed', label: 'Mixed' },
   ];
 
   countryOptions: SelectOption[] = [
     { value: 'Canada', label: 'Canada' },
     { value: 'USA', label: 'United States' },
-    { value: 'Mexico', label: 'Mexico' }
+    { value: 'Mexico', label: 'Mexico' },
   ];
 
   contractTypeOptions: SelectOption[] = [
     { value: '', label: 'Select type' },
     { value: 'fixed-price', label: 'Fixed Price' },
     { value: 'time-material', label: 'Time & Material' },
-    { value: 'cost-plus', label: 'Cost Plus' }
+    { value: 'cost-plus', label: 'Cost Plus' },
   ];
 
   // Computed properties for counts
@@ -212,7 +212,7 @@ export class ProjectsComponent implements OnInit {
 
   // Stats computed properties
   get activeProjectsCount(): number {
-    return this.projects().filter(p => p.status === ProjectStatus.Active).length;
+    return this.projects().filter((p) => p.status === ProjectStatus.Active).length;
   }
 
   get averageCompletion(): number {
@@ -224,59 +224,64 @@ export class ProjectsComponent implements OnInit {
 
   constructor(
     private dataAccessFacade: DataAccessFacade,
-    private router: Router
+    private router: Router,
+    featureFlagsApi: FeatureFlagsApi
   ) {
-    console.log('[ProjectsComponent] constructor called');
+    this.showStatsCards = featureFlagsApi.getFlagStatus('Corsa_Projects_StatsCards');
+    this.showFiltersToolbar = featureFlagsApi.getFlagStatus('Corsa_Projects_FiltersToolbar');
+    this.showViewToggle = featureFlagsApi.getFlagStatus('Corsa_Projects_ViewToggle');
+    this.showAdvancedModal = featureFlagsApi.getFlagStatus('Corsa_Projects_AdvancedModal');
+    this.showEnhancedCards = featureFlagsApi.getFlagStatus('Corsa_Projects_EnhancedCards');
+
     // Subscribe to projects from the store
     this.dataAccessFacade.projects$.pipe(takeUntilDestroyed()).subscribe((projects: Project[]) => {
-      console.log('[ProjectsComponent] Received projects from store:', projects.length, 'projects');
+      // console.log('[ProjectsComponent] Received projects from store:', projects.length, 'projects');
       this.projects.set(projects);
       this.filteredProjects.set(projects);
     });
 
     // Subscribe to loading state
     this.dataAccessFacade.loading$.pipe(takeUntilDestroyed()).subscribe((loading: boolean) => {
-      console.log('[ProjectsComponent] Loading state changed:', loading);
+      // console.log('[ProjectsComponent] Loading state changed:', loading);
       this.loading.set(loading);
     });
   }
 
   ngOnInit(): void {
-    console.log('[ProjectsComponent] ngOnInit called');
-    console.log('[ProjectsComponent] Modus components imported:', {
-      Badge: ModusWcBadge,
-      Progress: ModusWcProgress
-    });
-    
-    // Check if web components are defined
-    console.log('[ProjectsComponent] Web components defined:', {
-      'modus-wc-badge': customElements.get('modus-wc-badge'),
-      'modus-wc-progress': customElements.get('modus-wc-progress')
-    });
-    
+    // console.log('[ProjectsComponent] ngOnInit called');
+    // console.log('[ProjectsComponent] Modus components imported:', {
+    //   Badge: ModusWcBadge,
+    //   Progress: ModusWcProgress,
+    // });
+
+    // // Check if web components are defined
+    // console.log('[ProjectsComponent] Web components defined:', {
+    //   'modus-wc-badge': customElements.get('modus-wc-badge'),
+    //   'modus-wc-progress': customElements.get('modus-wc-progress'),
+    // });
+
     this.loadProjects();
   }
 
   private loadProjects(): void {
-    console.log('[ProjectsComponent] loadProjects called, dispatching action');
     this.dataAccessFacade.getProjects(true);
   }
 
   // Dropdown toggle methods
   toggleStatusDropdown(): void {
-    this.showStatusDropdown.update(value => !value);
+    this.showStatusDropdown.update((value) => !value);
     this.showPriorityDropdown.set(false);
     this.showSortDropdown.set(false);
   }
 
   togglePriorityDropdown(): void {
-    this.showPriorityDropdown.update(value => !value);
+    this.showPriorityDropdown.update((value) => !value);
     this.showStatusDropdown.set(false);
     this.showSortDropdown.set(false);
   }
 
   toggleSortDropdown(): void {
-    this.showSortDropdown.update(value => !value);
+    this.showSortDropdown.update((value) => !value);
     this.showStatusDropdown.set(false);
     this.showPriorityDropdown.set(false);
   }
@@ -302,17 +307,17 @@ export class ProjectsComponent implements OnInit {
 
   // Get label for dropdowns (no parameters - for dropdown trigger display)
   getDropdownStatusLabel(): string {
-    const option = this.statusOptions.find(opt => opt.value === this.selectedStatus());
+    const option = this.statusOptions.find((opt) => opt.value === this.selectedStatus());
     return option?.label || 'All Status';
   }
 
   getDropdownPriorityLabel(): string {
-    const option = this.priorityOptions.find(opt => opt.value === this.selectedPriority());
+    const option = this.priorityOptions.find((opt) => opt.value === this.selectedPriority());
     return option?.label || 'All Priority';
   }
 
   getDropdownSortLabel(): string {
-    const option = this.sortOptions.find(opt => opt.value === this.sortBy());
+    const option = this.sortOptions.find((opt) => opt.value === this.sortBy());
     return option?.label || 'Name';
   }
 
@@ -376,7 +381,7 @@ export class ProjectsComponent implements OnInit {
 
   private applyFilters(): void {
     let filtered = this.projects();
-    
+
     // Apply status filter
     const status = this.selectedStatus();
     if (status !== 'all') {
@@ -421,7 +426,7 @@ export class ProjectsComponent implements OnInit {
 
   getStatusBadgeColor(status: ProjectStatus): string {
     if (!status) return 'secondary';
-    
+
     switch (status) {
       case ProjectStatus.Active:
         return 'success';
@@ -438,7 +443,7 @@ export class ProjectsComponent implements OnInit {
 
   getPriorityBadgeColor(priority: ProjectPriority): string {
     if (!priority) return 'secondary';
-    
+
     switch (priority) {
       case ProjectPriority.Critical:
         return 'danger';
@@ -474,7 +479,7 @@ export class ProjectsComponent implements OnInit {
   getStatusLabel(status: string | ProjectStatus): string {
     if (status === 'all') return 'All Status';
     if (!status) return 'Unknown';
-    
+
     switch (status) {
       case ProjectStatus.Active:
         return 'Active';
@@ -513,18 +518,18 @@ export class ProjectsComponent implements OnInit {
   getProjectAddress(project: Project): string {
     // Build full address from shipping fields
     const parts: string[] = [];
-    
+
     if (project.shippingStreetAddress) parts.push(project.shippingStreetAddress);
     if (project.shippingCity) parts.push(project.shippingCity);
     if (project.shippingProvinceState) parts.push(project.shippingProvinceState);
     if (project.shippingPostalCode) parts.push(project.shippingPostalCode);
     if (project.shippingCountry) parts.push(project.shippingCountry);
-    
+
     // If we have address fields, return formatted address
     if (parts.length > 0) {
       return parts.join(', ');
     }
-    
+
     // Fallback to location field if no address fields
     return project.location || 'No location specified';
   }
@@ -538,7 +543,6 @@ export class ProjectsComponent implements OnInit {
 
   onImageLoad(event: Event): void {
     const img = event.target as HTMLImageElement;
-    console.log('Successfully loaded project image:', img.src);
   }
 
   private darkenColor(color: string): string {
@@ -610,7 +614,7 @@ export class ProjectsComponent implements OnInit {
       ...current,
       [field]: value,
     };
-    
+
     this.newProject.set(updated);
   }
 
@@ -622,12 +626,9 @@ export class ProjectsComponent implements OnInit {
 
   // Modus component event handlers
   onModusInputChange(field: string, event: CustomEvent): void {
-    console.log('onModusInputChange called:', { field, event, detail: event.detail });
     // For modus-wc-text-input, the value is on event.target.value, not event.detail
     const value = (event.target as any).value || event.detail;
-    console.log('Extracted value:', value);
     this.updateProjectField(field, value);
-    console.log('After update, newProject:', this.newProject());
   }
 
   onModusSelectChange(field: string, event: CustomEvent): void {
@@ -668,12 +669,10 @@ export class ProjectsComponent implements OnInit {
   // Generate project number from prefix-sequence-suffix
   getProjectNumber(): string {
     const project = this.newProject();
-    const parts = [
-      project.prefix || '',
-      project.sequence || '',
-      project.suffix || ''
-    ].filter(part => part.trim() !== '');
-    
+    const parts = [project.prefix || '', project.sequence || '', project.suffix || ''].filter(
+      (part) => part.trim() !== ''
+    );
+
     return parts.length > 0 ? parts.join('-') : '';
   }
 
@@ -700,7 +699,7 @@ export class ProjectsComponent implements OnInit {
     }
 
     const project = this.newProject();
-    
+
     // Dispatch create project action through facade
     // The facade will handle the API call and update the store
     this.dataAccessFacade.createProject(project);
@@ -738,4 +737,3 @@ export class ProjectsComponent implements OnInit {
     }
   }
 }
-
