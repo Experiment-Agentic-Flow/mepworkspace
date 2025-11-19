@@ -22,7 +22,6 @@ export class AuthRedirectEffects {
           // Check for returnUrl in query params
           const returnUrl = this.activatedRoute.snapshot.queryParams['returnUrl'];
           if (returnUrl) {
-            console.log('🔀 Navigating to returnUrl:', returnUrl);
             this.router
               .navigateByUrl(returnUrl)
               .then
@@ -30,7 +29,6 @@ export class AuthRedirectEffects {
               // error => console.error('❌ Navigation to returnUrl failed:', error)
               ();
           } else {
-            console.log('🔀 Navigating to /home');
             this.router
               .navigateByUrl('/home')
               .then
