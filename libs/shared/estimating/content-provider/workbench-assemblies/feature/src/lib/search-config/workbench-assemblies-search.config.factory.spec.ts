@@ -196,7 +196,7 @@ describe('WorkbenchAssembliesSearchConfigFactory', () => {
 
       let searchConfig: ContentSearchProviderConfig;
       const subject = TestBed.inject(WorkbenchAssembliesSearchConfigFactory);
-      subject.getSearchConfig().subscribe((result) => (searchConfig = result));
+      subject.getDesignationsSearchConfig().subscribe((result) => (searchConfig = result));
 
       expect(searchConfig.components.resultsComponent.componentConfig.detailsOptions.columns).toEqual(expectedColumns);
     });
