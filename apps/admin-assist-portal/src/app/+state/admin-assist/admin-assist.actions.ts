@@ -5,17 +5,18 @@ import { CompanySearchResults } from "../../models/responses/company-search-resu
 import { CompanySummary } from "../../models/responses/company-summary.model";
 
 export enum AdminAssistActionTypes {
-  LoadDistributorSummary = '[Admin Assist] Load Distributor Summary',
-  LoadDistributorSummarySuccess = '[Admin Assist] Load Distributor Summary Success',
-  LoadDistributorSummaryFailure = '[Admin Assist] Load Distributor Summary Failure',
-
-  SearchDistributorBranches = '[Admin Assist] Search Distributor Branches',
-  SearchDistributorBranchesSuccess = '[Admin Assist] Search Distributor Branches Success',
-  SearchDistributorBranchesFailure = '[Admin Assist] Search Distributor Branches Failure'
+  ResetDistributorsSummaryCache = '[Admin Assist] Reset Distributors Summary Cache',
+  LoadDistributorsSummary = '[Admin Assist] Load Distributors Summary',
+  LoadDistributorsSummarySuccess = '[Admin Assist] Load Distributors Summary Success',
+  LoadDistributorsSummaryFailure = '[Admin Assist] Load Distributors Summary Failure',
 }
 
-export class LoadDistributorSummary implements Action {
-  readonly type = AdminAssistActionTypes.LoadDistributorSummary;
+export class ResetDistributorsSummaryCache implements Action {
+  readonly type = AdminAssistActionTypes.ResetDistributorsSummaryCache;
+}
+
+export class LoadDistributorsSummary implements Action {
+  readonly type = AdminAssistActionTypes.LoadDistributorsSummary;
 }
 
 export class LoadDistributorSummarySuccess implements Action {
@@ -44,9 +45,7 @@ export class SearchDistributorBranchesFailure implements Action {
 }
 
 export type AdminAssistActionsUnion =
-  | LoadDistributorSummary
-  | LoadDistributorSummarySuccess
-  | LoadDistributorSummaryFailure
-  | SearchDistributorBranches
-  | SearchDistributorBranchesSuccess
-  | SearchDistributorBranchesFailure;
+  | ResetDistributorsSummaryCache
+  | LoadDistributorsSummary
+  | LoadDistributorsSummarySuccess
+  | LoadDistributorsSummaryFailure;

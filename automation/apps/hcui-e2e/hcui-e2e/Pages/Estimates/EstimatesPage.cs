@@ -1,6 +1,7 @@
 using MEP.automation.core;
 using MEP.automation.core.Values;
 using OpenQA.Selenium;
+using System.Runtime.CompilerServices;
 
 namespace hcui_e2e.Pages.Estimates
 {
@@ -40,6 +41,8 @@ namespace hcui_e2e.Pages.Estimates
     private By _byYesDeleteButton = By.Id("modalSubmit");
     private By _byEstimateIndustry = By.CssSelector("[data-test-field='industry']");
     private By _byEstimateSubmitDateTime = By.CssSelector("[data-test-field='dueDate']");
+    private By _performTakeoff = By.CssSelector("[aria-label='Perform takeoff']");
+    private By _addDrawings = By.CssSelector("[aria-label='Add drawings']");
 
     #endregion By Elements
 
@@ -155,6 +158,10 @@ namespace hcui_e2e.Pages.Estimates
     public void WaitUntilPopUpInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byPopUp);
 
     public bool IsCreateEstimateButtonNotDisplayed() => ActionsHelper.IsElementVisible(_byCreateEstimateButton,Times.FIVE_SECONDS);
+
+    public void ClickPerformTakeoffButton() => ActionsHelper.Click(_performTakeoff);
+
+    public void ClickAddDrawingsButton() => ActionsHelper.Click(_addDrawings);
 
     #endregion Methods
   }

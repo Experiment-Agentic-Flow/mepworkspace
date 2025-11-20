@@ -1,9 +1,9 @@
 import * as AdminAssistActions from "./admin-assist.actions";
 
 describe('Admin Assist Actions', () => {
-  it('should return load distributor summary action', () => {
-    const action = new AdminAssistActions.LoadDistributorSummary();
-    expect(action.type).toEqual('[Admin Assist] Load Distributor Summary');
+  it('should return load distributors summary action', () => {
+    const action = new AdminAssistActions.LoadDistributorsSummary();
+    expect(action.type).toEqual('[Admin Assist] Load Distributors Summary');
   });
 
   it('should return load distributor summary success action', () => {

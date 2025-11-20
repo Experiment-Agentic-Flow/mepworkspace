@@ -250,10 +250,13 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         storageKey: auditTrailGrid_settingsKey,
         stateParts: ['columns', 'filterValues', 'filterPanel'],
       }),
-      customLoad: createCustomLoad({
-        userSettingsApi: this.userSettingsApi,
-        storageKey: auditTrailGrid_settingsKey,
-      }),
+      customLoad: createCustomLoad(
+        {
+          userSettingsApi: this.userSettingsApi,
+          storageKey: auditTrailGrid_settingsKey,
+        },
+        this.gridOptions.columns
+      ),
     };
 
     this.gridOptions.selection = createSelectionOptions({
@@ -265,6 +268,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
     this.gridOptions.selection.showRowSelector = true;
     this.gridOptions.showSelectedItemsCount = true;
+    this.gridOptions.showFiltersCount = true;
     this.gridOptions.syncLookupFilterValues = false;
     this.gridOptions.onContentReady = (event) => {
       // Using requestAnimationFrame to ensure DOM is stable after grid dimension updates

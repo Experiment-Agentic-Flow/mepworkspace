@@ -113,12 +113,16 @@ export class HomeComponent implements OnInit {
     currentType: CounterTypeEnum,
     previousType: CounterTypeEnum
   ): { current: number; previous: number; percentage: number } {
+    let percentage = 0;
     const current = this.getCounterValue(counters, currentType);
     const previous = this.getCounterValue(counters, previousType);
 
-    const percentage = previous 
-      ? parseFloat(((current - previous) / previous * 100).toFixed(2)) 
-      : 0;
+    if (previous === 0) {
+      percentage = current > 0 ? 100 : 0;
+    } else {
+      const raw = ((current - previous) / previous) * 100;
+      percentage = isNaN(raw) ? 0 : parseFloat(raw.toFixed(2));
+    }
 
     return { current, previous, percentage };
   }

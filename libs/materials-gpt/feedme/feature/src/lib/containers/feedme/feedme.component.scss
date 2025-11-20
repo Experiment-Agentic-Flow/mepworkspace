@@ -1,6 +1,23 @@
 @use 'trimbleThemes/theme.scss' as *;
 
+$sidebar-mini-width: 64px;
+$sidebar-full-width: 280px;
+
+
+.feedme-container {
+  display: flex;
+  overflow: hidden;
+}
+
 .uploads-container {
+  flex-grow: 1;
+
+  &.uploads-mini-width {
+    width: calc(100vw - #{$sidebar-mini-width});
+  }
+  &.uploads-full-width {
+    width: calc(100vw - #{$sidebar-full-width});
+  }
 
   .grid-container {
     margin: 0 24px;

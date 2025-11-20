@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed, tick, fakeAsync, whenStable } from '@angular/core/testing';
+import { ComponentFixture, TestBed, tick, fakeAsync } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { MEPGridComponent, createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { NgSelectModule } from '@ng-select/ng-select';
@@ -86,47 +86,6 @@ describe('TakeoffElementGridComponent', () => {
         onChanged: () => {}, // Mock the onChanged handler
       })
     ),
-    getGridColumns: jest.fn().mockReturnValue([
-      {
-        dataField: 'itemDescription',
-        caption: 'Item Description',
-        allowFiltering: true,
-        allowEditing: true,
-        allowSorting: true,
-        cssClass: 'item-description-class',
-        width: '30%',
-      },
-      {
-        dataField: 'itemType',
-        caption: 'Item Type',
-        allowFiltering: true,
-        allowSorting: true,
-        cssClass: 'item-type-class',
-        width: '30%',
-      },
-      {
-        dataField: 'origin',
-        caption: 'Origin',
-        allowFiltering: true,
-        allowSorting: true,
-        width: '30%',
-      },
-      {
-        dataField: 'jobModelId',
-        name: 'documentName',
-        dataType: 'string',
-        filterOperations: ['contains'],
-        allowFiltering: true,
-      },
-      {
-        dataField: 'count',
-        name: 'count',
-        caption: 'Count',
-        allowSorting: true,
-        allowFiltering: true,
-        allowSearch: true,
-      },
-    ]),
   });
 
   const estimatesApiStub = MockService(EstimatesApi);
@@ -220,6 +179,47 @@ describe('TakeoffElementGridComponent', () => {
 
     fixture = TestBed.createComponent(TakeoffElementGridComponent);
     component = fixture.componentInstance;
+    component.columns = [
+      {
+        dataField: 'itemDescription',
+        caption: 'Item Description',
+        allowFiltering: true,
+        allowEditing: true,
+        allowSorting: true,
+        cssClass: 'item-description-class',
+        width: '30%',
+      },
+      {
+        dataField: 'itemType',
+        caption: 'Item Type',
+        allowFiltering: true,
+        allowSorting: true,
+        cssClass: 'item-type-class',
+        width: '30%',
+      },
+      {
+        dataField: 'origin',
+        caption: 'Origin',
+        allowFiltering: true,
+        allowSorting: true,
+        width: '30%',
+      },
+      {
+        dataField: 'jobModelId',
+        name: 'documentName',
+        dataType: 'string',
+        filterOperations: ['contains'],
+        allowFiltering: true,
+      },
+      {
+        dataField: 'count',
+        name: 'count',
+        caption: 'Count',
+        allowSorting: true,
+        allowFiltering: true,
+        allowSearch: true,
+      },
+    ];
     fixture.detectChanges();
 
     component.elementGrid.dxGrid = <any>{
@@ -281,9 +281,6 @@ describe('TakeoffElementGridComponent', () => {
           stateStoring: expect.objectContaining({
             type: 'custom',
             enabled: true,
-          }),
-          remoteOperations: expect.objectContaining({
-            filtering: true,
           }),
           paging: expect.objectContaining({
             enabled: true,

@@ -3,7 +3,7 @@ import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
-import { FileHelper } from '../../../../../../../utils-common/src/lib/components/file-helper/file-helper';
+import { FileHelper } from '@hcworkspace/ecui/utils-common';
 import { Router } from '@angular/router';
 import {
   ProjectDto,
@@ -194,7 +194,7 @@ export class CreateProjectComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.projectsFacade.allProjectTypes$.pipe(takeUntil(this.ngUnSubscribe)).subscribe((projectTypes) => {
-      if (!projectTypes.firstOrDefault((pt) => pt.name === '')) {
+      if (!projectTypes.find((pt) => pt.name === '')) {
         const type: ProjectTypeDto = { name: '', id: '-1', isDeleted: false };
         projectTypes.splice(0, 0, type);
       }

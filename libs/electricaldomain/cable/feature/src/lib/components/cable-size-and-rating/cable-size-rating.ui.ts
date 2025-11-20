@@ -37,11 +37,13 @@ export class CableSizeRatingUi {
     if (!setting || !opts) {
       return -1;
     }
-    if (setting.isAuto && opts.calculatedPhaseSize != undefined && opts.calculatedPhaseSize != null) {
-      const matchedAutoSizeOption = opts.id.availableOptions.find((opt) => opt.size === opts.calculatedPhaseSize);
-      return matchedAutoSizeOption?.value ?? setting.id;
+    if (!setting.isAuto) {
+      return setting.id;
     }
-    return setting.id;
+    if (opts.calculatedPhaseSize == null && opts.id.availableOptions.length > 0) {
+      return opts.id.availableOptions[0].value;
+    }
+    const matchedOption = opts.id.availableOptions.find(opt => opt.size === opts.calculatedPhaseSize);
+    return matchedOption?.value ?? opts.id.availableOptions[0]?.value ?? setting.id;
   }
-
 }
