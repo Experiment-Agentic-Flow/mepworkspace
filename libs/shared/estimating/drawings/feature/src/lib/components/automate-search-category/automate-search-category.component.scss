@@ -26,6 +26,11 @@
   font-size: $font-size-14;
 }
 
+.receptacles-title {
+ margin-bottom: 8px;
+}
+
+
 .schedules-title-container {
   display: flex;
   align-items: center;
@@ -36,7 +41,6 @@
   display: flex;
   align-items: center;
   padding-left: 8px;
-  padding-bottom: 8px;
 }
 
 .no-schedules {
@@ -49,7 +53,7 @@
 .scan-schedules-container {
   display: flex;
   align-items: center;
-  margin-top: 8px;
+  padding-left: 6px;
 }
 
 .scan-schedules-container:hover {
@@ -60,4 +64,14 @@
   font-size: $font-size-14;
   color: $col_trimble_brand_blue;
   padding-left: 8px;
+}
+
+.ai-schedules-section {
+ display: flex;
+ flex-direction: column;
+ gap: 4px;
+}
+
+.no-schedules-container {
+  padding: 4px 0 8px 0;
 }
