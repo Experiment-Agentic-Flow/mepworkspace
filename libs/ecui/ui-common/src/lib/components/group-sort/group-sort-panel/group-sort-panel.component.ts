@@ -84,7 +84,7 @@ export class GroupSortPanelComponent implements AfterViewChecked {
   }
 
   get hasNewSortRow(): boolean {
-    return this.allEditingViewSortInfo.any(
+    return this.allEditingViewSortInfo.some(
       sortItem => sortItem.isNewSortRow
     );
   }

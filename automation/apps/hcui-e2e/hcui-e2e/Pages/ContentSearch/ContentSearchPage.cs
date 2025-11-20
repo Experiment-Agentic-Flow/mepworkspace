@@ -58,10 +58,10 @@ namespace hcui_e2e.Pages.ContentSearch
     private By _bySelectLevel3Row5Drilldown = By.CssSelector("[aria-level='3'][aria-rowindex='6']");
     private By _bySelectRow1Drilldown = By.CssSelector("[aria-rowindex='1']");
     private By _bySelectLevel2Drilldown = By.CssSelector("[aria-level='2'][aria-rowindex='3']");
-    private By _bySelectRow2Drilldown = By.CssSelector("[aria-rowindex='2']");
-    private By _bySelectRow3Drilldown = By.CssSelector("[aria-level='3'][aria-rowindex='3']");
-    private By _bySelectRow4Drilldown = By.CssSelector("[aria-level='4'][aria-rowindex='4']");
-    private By _bySelectRow5Drilldown = By.CssSelector("[aria-level='5'][aria-rowindex='5']");
+    private By _byRow3Drilldown = By.CssSelector("[aria-rowindex='3']");
+    private By _byRow4Drilldown = By.CssSelector("[aria-level='3'][aria-rowindex='4']");
+    private By _byRow5Drilldown = By.CssSelector("[aria-level='4'][aria-rowindex='5']");
+    private By _byRow6Drilldown = By.CssSelector("[aria-level='5'][aria-rowindex='6']");
     private By _bySelectSizeDropdown = By.CssSelector("[data-test-select='itemSize']");
     private By _bySelectSizeDropdownOptions = By.CssSelector(".ng-dropdown-panel-items.scroll-host .ng-option-label");
     private By _bySize = By.CssSelector("div[data-test-readonly-info-text='itemSize']");
@@ -93,16 +93,9 @@ namespace hcui_e2e.Pages.ContentSearch
 
     public void ClickContentSourcesDropdownArrow() => ActionsHelper.Click(_byContentSources);
 
-    public void ClickFavoritesFirstItem(int index = 1)
+    public void ClickFavoritesFirstItem(int index = 2)
     {
-      if (index == 1)
-      {
-        ActionsHelper.Click(_byFavoritesFirstItem, index: 1);
-      }
-      else
-      {
-        ActionsHelper.Click(_byFavoritesFirstItem);
-      }
+      ActionsHelper.Click(_byFavoritesFirstItem, index: index);
     }
 
     public void ClickFavoritesLink() => ActionsHelper.Click(_byFavoritesTakeoff);
@@ -129,15 +122,15 @@ namespace hcui_e2e.Pages.ContentSearch
 
     public void ClickRow1Drilldown() => ActionsHelper.Click(_bySelectRow1Drilldown);
 
-    public void ClickRow2Drilldown() => ActionsHelper.Click(_bySelectRow2Drilldown);
+    public void Click3RowDrilldown() => ActionsHelper.Click(_byRow3Drilldown);
 
     public void ClickLevel2Drilldown() => ActionsHelper.Click(_bySelectLevel2Drilldown);
 
-    public void ClickRow3Drilldown() => ActionsHelper.Click(_bySelectRow3Drilldown);
+    public void Click4RowDrilldown() => ActionsHelper.Click(_byRow4Drilldown);
 
-    public void ClickRow4Drilldown() => ActionsHelper.Click(_bySelectRow4Drilldown);
+    public void Click5RowDrilldown() => ActionsHelper.Click(_byRow5Drilldown);
 
-    public void ClickRow5Drilldown() => ActionsHelper.Click(_bySelectRow5Drilldown);
+    public void Click6RowDrilldown() => ActionsHelper.Click(_byRow6Drilldown);
 
     public void ClickSearchButton() => ActionsHelper.Click(_bySearchButton);
 
@@ -226,7 +219,7 @@ namespace hcui_e2e.Pages.ContentSearch
 
     public string ReturnTextForEstimateAssembliesModifiedDate() => ActionsHelper.ReturnText(_byFirstDataRowEstimateAssembliesModifiedDate);
 
-    public string ReturnTextFrom5Drilldown() => ActionsHelper.ReturnText(_bySelectRow5Drilldown);
+    public string ReturnTextFrom5Drilldown() => ActionsHelper.ReturnText(_byRow6Drilldown);
 
     public void SelectAssemblySource(string contentSource) => ActionsHelper.ClickOnEqualText(_byAllAssemblySourcesDisplayed, contentSource);
 

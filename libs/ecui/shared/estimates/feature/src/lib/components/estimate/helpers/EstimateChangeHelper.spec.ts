@@ -120,7 +120,7 @@ describe(EstimateChangeHelper.name, () => {
         );
 
         let cm = subject.toChangeModel(uid, userName, tcu);
-        expect(cm.values.firstOrDefault(v => v.fieldName == "takeoffUnit")).toBeTruthy();
+        expect(cm.values.find(v => v.fieldName == "takeoffUnit")).toBeTruthy();
         subject.load(new ChangeHistoryRow(), cm);
 
         const ca = new TrackableChangeAddRecord(ei);

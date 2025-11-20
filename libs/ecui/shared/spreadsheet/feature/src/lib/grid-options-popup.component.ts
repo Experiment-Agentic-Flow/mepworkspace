@@ -1,6 +1,6 @@
 import { Component, Input, Output, EventEmitter, OnDestroy } from '@angular/core';
-import { TranslocoService } from '@jsverse/transloco';
-import { KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
+import { TranslocoService, TranslocoDirective } from '@jsverse/transloco';
+import { KeyboardEventKey, PrimaryButtonComponent } from '@hcworkspace/ecui/ui-common';
 import { TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import { GridOptions, RowHeight } from '@hcworkspace/ecui/ui-common-model';
 
@@ -10,7 +10,7 @@ import { GridOptions, RowHeight } from '@hcworkspace/ecui/ui-common-model';
   styleUrls: [
     '../../../../../ui-common/src/lib/components/modals/bs-modal.css'
   ],
-  standalone: false
+  imports: [TranslocoDirective, PrimaryButtonComponent]
 })
 export class GridOptionsPopupComponent implements OnDestroy {
   private _gridOptions: GridOptions = new GridOptions();

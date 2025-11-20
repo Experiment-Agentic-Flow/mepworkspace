@@ -11,15 +11,15 @@ describe('ArrayExtensions.ts tests', () => {
 
   // Test cases/methods
   it('any() success', () => {
-    expect(subject.any(a => a === 3)).toBe(true);
+    expect(subject.some(a => a === 3)).toBe(true);
   });
 
   it('any() failure', () => {
-    expect(subject.any(a => a === 0)).toBe(false);
+    expect(subject.some(a => a === 0)).toBe(false);
   });
 
   it('any() failure on empty array', () => {
-    expect([].any(a => a == 3)).toBe(false);
+    expect([].some(a => a == 3)).toBe(false);
   });
 
   it('clear() success and set length to 0', () => {
