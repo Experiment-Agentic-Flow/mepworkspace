@@ -1,0 +1,33 @@
+@use 'trimbleThemes/theme.scss' as *;
+
+:host ::ng-deep .dx-treeview-toggle-item-visibility {
+  display: none !important;
+  width: 0 !important;
+  flex-basis: 0 !important;
+}
+
+:host ::ng-deep .dx-checkbox-icon {
+  font-weight: 400;
+  font-size: 14px;
+}
+
+/* 2. ROOT LEVEL: Keep root nodes flush to the left */
+:host ::ng-deep .dx-treeview > .dx-treeview-node-container {
+  padding-left: 0px !important;
+}
+
+/* 3. CHILD LEVEL: Indent nested items slightly 
+    Change '20px' to whatever indentation you prefer */
+:host ::ng-deep .dx-treeview-node-container .dx-treeview-node {
+  padding-left: 0; 
+  //padding-inline-start: 0px;
+}
+
+:host ::ng-deep .dx-treeview-item {
+  padding: 8px 0 0 0 ;
+  gap: 6px;
+}
+
+:host ::ng-deep .dx-treeview-expander-icon-stub {
+  width: 12px;
+}

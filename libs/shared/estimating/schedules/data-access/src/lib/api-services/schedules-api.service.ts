@@ -3,6 +3,7 @@ import { Observable, of } from 'rxjs';
 import { SchedulesFacade } from '../+state/schedules.facade';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { ContentList } from '@hcworkspace/shared/content/list-management/model';
+import { AISchedule } from '@hcworkspace/shared/estimating/schedules/model';
 
 /**
  * `SchedulesApiService`
@@ -15,6 +16,7 @@ export class SchedulesApiService {
   readonly createAiDesignationsSuccess$: Observable<{drawingId: string}> = this.schedulesFacade.createAiDesignationsSuccess$;
   readonly aiSelectedDrawing: Signal<Drawing | undefined> = this.schedulesFacade.aiSelectedDrawing;
   readonly aiSelectedDrawing$: Observable<Drawing | undefined> = this.schedulesFacade.aiSelectedDrawing$;
+  readonly aiSchedules: Signal<AISchedule[]> = this.schedulesFacade.aiSchedules;
   
   constructor(private schedulesFacade: SchedulesFacade) {}
 

@@ -23,7 +23,17 @@
           </dx-tooltip>
         </span>
       </div>
-      <span class="no-schedules">{{ t('runAIOnDrawings.noSchedules') }}</span>
+      
+      
+      @if (!aiSchedules() || aiSchedules().length === 0) {
+        <span class="no-schedules">{{ t('runAIOnDrawings.noSchedules') }}</span>
+      } 
+      @else {
+        <mep-ai-schedules-list
+          [aiSchedules]="aiSchedules()"
+        ></mep-ai-schedules-list>
+      }
+
       <div class="scan-schedules-container" (click)="onScanSchedulesClicked()">
         <svg-icon
           id="scan-schedules-icon"

@@ -1,0 +1,10 @@
+ <dx-tree-view
+    id="simple-treeview"
+    [items]="treeDataSource()"
+    width="100%"
+    showCheckBoxesMode="normal"
+    selectionMode="multiple"
+    [selectNodesRecursive]="true"
+    [selectByClick]="true"
+    (onItemCollapsed)="preventCollapse($event)"> 
+  ></dx-tree-view>
