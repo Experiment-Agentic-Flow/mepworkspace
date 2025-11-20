@@ -224,4 +224,22 @@ export const appRoutes: Route[] = [
       menuType: menuType.home,
     },
   },
+  {
+    path: '3d-viewer',
+    loadComponent: () =>
+      import('libs/fabui/learning/feature/src/lib/components/viewer-3d/viewer-3d-page.component').then(
+        (m) => m.Viewer3dPageComponent
+      ),
+    canActivate: [canActivateWithValidAuthentication],
+    data: {
+      topBarElements: {
+        isToggleAndTitleHidden: false,
+        isApplicationIconInteractive: true,
+        isGainsightHidden: true,
+        isUserSettingsHidden: false,
+      },
+      isSidebarShown: true,
+      menuType: menuType.home,
+    },
+  },
 ];

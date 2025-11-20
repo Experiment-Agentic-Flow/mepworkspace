@@ -1,0 +1,23 @@
+<div class="viewer-page-container">
+  <!-- 3D Viewer with fabrication toolbar preset -->
+  <tc-fab-viewer-3d
+    #viewer
+    web3d-path="/assets/web3d"
+    [attr.model-url]="modelUrl()"
+    background-color="#f9fafb"
+    show-toolbar="true"
+    use-connect-toolbar="true"
+    toolbar-preset="fabrication"
+    fit-to-view="true">
+  </tc-fab-viewer-3d>
+
+  <!-- Layers/Model Tree Button - Top Left -->
+  <div class="custom-toolbar-layers">
+    <button 
+      class="custom-tool-button" 
+      title="Layers / Model Tree"
+      (click)="onLayersButtonClick()">
+      <i class="modus-icons">layer</i>
+    </button>
+  </div>
+</div>
