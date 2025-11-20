@@ -2,9 +2,27 @@
 
 > Comprehensive development guidelines for the FAB UI application (Corsa fabrication UI)
 
+---
+
+## 🎯 Quick Navigation
+
+| I Want To... | Go To... |
+|-------------|----------|
+| **Understand what we're building** | [Corsa PRD](#tier-1-architecture--core-patterns-required-reading) |
+| **Learn code organization** | [FAB UI Architecture](#tier-1-architecture--core-patterns-required-reading) |
+| **See real examples** | [FAB UI Modern Patterns](#tier-1-architecture--core-patterns-required-reading) |
+| **Understand Mike's expectations** | [Mike's Workflow Patterns](#tier-3-quality-standards--mikes-bar) ⭐ |
+| **Check before committing** | [Pre-Commit Checklist](./mikes-workflow-patterns.mdc#pre-commit-checklist-mikes-standard) |
+| **Fix console.log issues** | [No Console.log](./no-console-log.mdc) |
+| **Write better commit messages** | [Commit Conventions](./commit-conventions.mdc) |
+| **Use Modus components** | [Modus 2.0 Components](./modus-2.0-components.mdc) |
+| **Implement a new feature** | [Creating a New Feature](#creating-a-new-feature) |
+
+---
+
 ## 📚 Core Rule Sets (Priority Order)
 
-### 🎯 Start Here
+### 🎯 Tier 1: Architecture & Core Patterns (REQUIRED READING)
 
 1. **[Corsa PRD](./corsa-prd.mdc)** - Product Requirements & Business Context
    - System overview and executive summary
@@ -19,10 +37,6 @@
    - User personas and workflows
    - AI and automation capabilities
    - Success metrics
-
----
-
-### 🏗️ FAB UI Architecture (REQUIRED)
 
 3. **[FAB UI Architecture](./fabui-architecture.mdc)** ⭐ **CRITICAL**
    - Directory structure (apps vs libs)
@@ -53,10 +67,6 @@
    - Testing NgRx components
    - **This is how we manage shared state**
 
----
-
-### 🎨 UI Components
-
 6. **[Modus 2.0 Components](./modus-2.0-components.mdc)** ⭐ **FAB UI ONLY**
    - Component naming: **ModusWc prefix** (ModusWcButton, ModusWcBadge, etc.)
    - HTML tags: **modus-wc- prefix** (`<modus-wc-button>`, `<modus-wc-badge>`, etc.)
@@ -65,17 +75,11 @@
    - **Package:** `@trimble-oss/moduswebcomponents-angular@1.0.0-ng19`
    - **This is Modus 2.0 - FAB UI uses Modus 2.0, not Modus 1.0**
 
-7. **[Modus Icons](./modus-icons.mdc)**
-   - Available icon names
-   - Icon usage patterns
-   - Size and color customization
-   - **ALWAYS check this before adding icons**
-
 ---
 
-### 💻 Angular Development
+### 🛠️ Tier 2: Development Guides
 
-8. **[Angular Patterns](./angular-patterns.mdc)**
+7. **[Angular Patterns](./angular-patterns.mdc)**
    - Standalone components (required)
    - Modern control flow syntax (`@if`, `@for`)
    - Signal-based reactivity
@@ -85,11 +89,7 @@
    - Dependency injection patterns
    - RxJS best practices
 
----
-
-### 🔧 Code Quality & Standards
-
-9. **[TypeScript Standards](./typescript-standards.mdc)**
+8. **[TypeScript Standards](./typescript-standards.mdc)**
    - Strict mode (required)
    - No `any` types
    - Type guards and narrowing
@@ -98,7 +98,44 @@
    - Null safety
    - Documentation with TSDoc
 
-10. **[Code Quality](./code-quality.mdc)**
+9. **[Feature Flag Workflow](./feature-flag-workflow.mdc)**
+   - UI prototyping workflow
+   - Engineering implementation workflow
+   - Feature flag removal process
+   - Granular feature flags pattern
+
+10. **[Testing Standards](./testing-standards.mdc)**
+    - Test pyramid and coverage goals (80%+)
+    - Unit testing (components, services, pipes)
+    - Integration testing
+    - E2E testing with Playwright
+    - Test utilities and helpers
+    - Best practices (AAA pattern, descriptive names)
+
+11. **[Implementation Guides](./implementation-guides.mdc)**
+    - Feature development workflows
+    - Integration patterns
+    - Code quality standards for AI-generated components
+    - Separation of concerns
+    - Localization requirements
+    - Branch management
+
+---
+
+### ✅ Tier 3: Quality Standards & Mike's Bar
+
+12. **[Mike's Workflow Patterns](./mikes-workflow-patterns.mdc)** ⭐ **NEW - QUALITY CHECKLIST**
+    - **Mike's Golden Rule:** Production safety first
+    - Feature flags default to `false` (controlled by Statsig)
+    - No console.log in production code
+    - Tests must pass before committing
+    - Feature flags initialized in constructor
+    - Small, focused commits with clear messages
+    - Proactive code quality maintenance
+    - **Pre-commit checklist for every commit**
+    - See also: [No Console.log](./no-console-log.mdc), [Commit Conventions](./commit-conventions.mdc)
+
+13. **[Code Quality](./code-quality.mdc)**
     - SOLID principles
     - DRY, YAGNI, KISS
     - Code organization
@@ -108,33 +145,66 @@
     - Security best practices
     - Code review checklist
 
-11. **[Testing Standards](./testing-standards.mdc)**
-    - Test pyramid and coverage goals (80%+)
-    - Unit testing (components, services, pipes)
-    - Integration testing
-    - E2E testing with Playwright
-    - Test utilities and helpers
-    - Best practices (AAA pattern, descriptive names)
+---
+
+### 📖 Tier 4: Detailed References & Patterns
+
+14. **[Commit Conventions](./commit-conventions.mdc)**
+    - Conventional commit format
+    - Good vs bad examples
+    - Feature flag commits
+    - Breaking changes
+
+15. **[No Console.log](./no-console-log.mdc)**
+    - Console.log prohibition details
+    - Logger utility usage
+    - Pre-commit search commands
+
+16. **[Modus Icons](./modus-icons.mdc)**
+    - Available icon names
+    - Icon usage patterns
+    - Size and color customization
+
+17. **[Modus Styling Guidelines](./modus-styling-guidelines.mdc)**
+    - Color variables and tokens
+    - Spacing standards (rem units)
+    - Icon implementation rules
+
+18. **[Page Layout Standards](./page-layout-standards.mdc)**
+    - Page container patterns
+    - Page header standards
+    - Responsive breakpoints
+
+19. **[Fixed Header Pattern](./fixed-header-pattern.mdc)**
+    - Sticky header implementation
+    - Z-index hierarchy
+    - Scroll behavior
+
+20. **[Modal Form Alignment Pattern](./modal-form-alignment-pattern.mdc)**
+    - Modal form layout
+    - Field alignment rules
+    - Grid patterns
+
+21. **[Card Design Standards](./card-design-standards.mdc)**
+    - Card height standards
+    - Card grid layouts
+    - Full-width patterns
+
+22. **[File Organization](./file-organization.mdc)**
+    - File structure rules
+    - Naming conventions
 
 ---
 
-### 📖 Implementation Guides
+### 🚀 Tier 5: Implementation Examples
 
-12. **[Implementation Guides](./implementation-guides.mdc)**
-    - Feature development workflows
-    - Integration patterns
-    - Code quality standards for AI-generated components
-    - Separation of concerns
-    - Localization requirements
-    - Branch management
-
-13. **[Planner Implementation Guide](./planner-implementation-guide.mdc)**
+23. **[Planner Implementation Guide](./planner-implementation-guide.mdc)**
     - Planner feature architecture
-    - Gantt chart implementation
+    - Drag-and-drop implementation
+    - Work package splitting
     - Timeline management
-    - Drag-and-drop functionality
 
-14. **[Enhanced Split Modal Implementation](./enhanced-split-modal-implementation.mdc)**
+24. **[Enhanced Split Modal Implementation](./enhanced-split-modal-implementation.mdc)**
     - Modal component patterns
     - Split view implementation
     - Form handling in modals
@@ -143,7 +213,7 @@
 
 ### 🧪 Testing Tools
 
-15. **[Chrome DevTools Testing](./chrome-devtools-testing.mdc)**
+25. **[Chrome DevTools Testing](./chrome-devtools-testing.mdc)**
     - Browser automation for testing
     - Page interaction and navigation
     - Element inspection
@@ -155,6 +225,7 @@
 
 ### For New FAB UI Developers
 
+**Phase 1: Understanding (Day 1)**
 - [ ] **Read Corsa PRD** - Understand the product (30 min)
 - [ ] **Read FAB UI Architecture** - Understand code organization (20 min)
 - [ ] **Read FAB UI Modern Patterns** - See real examples (20 min)
@@ -162,9 +233,21 @@
 - [ ] **Read Modus 2.0 Components** - Learn UI library (15 min)
 - [ ] **Skim Angular Patterns** - Modern Angular practices (10 min)
 - [ ] **Skim TypeScript Standards** - Type safety rules (10 min)
+
+**Phase 2: Quality Standards (Day 1)**
+- [ ] **Read Mike's Workflow Patterns** ⭐ - Understand quality expectations (15 min)
+- [ ] **Print Pre-Commit Checklist** - Keep at your desk
 - [ ] **Bookmark for reference** - Keep rules open while coding
 
-**Total time:** ~2 hours to become productive
+**Total time:** ~2.5 hours to become productive
+
+### Before Your First Commit
+
+- [ ] Review [Mike's Workflow Patterns](./mikes-workflow-patterns.mdc) pre-commit checklist
+- [ ] Verify feature flags are set to `false`
+- [ ] Remove any console.log statements
+- [ ] Ensure tests pass
+- [ ] Follow commit message conventions
 
 ---
 
