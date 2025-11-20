@@ -27,7 +27,7 @@ import { ModifyCellsState, ModifyCellsOperation, ModifyCellsNotAllowedError, Mod
 import { Estimate } from '../../../data/Estimate';
 import { ModalAdapterIds } from '../modal-adapter-ids';
 import { CostItem } from '../../../data/CostItem';
-import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
+import { UnitRepository, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 
 export class ModifyCellsCommand  {
   // remember the settings during the session
@@ -90,14 +90,16 @@ export class ModifyCellsCommand  {
     this.modifyCellsState = new ModifyCellsState();
     this.modifyCellsState.modalAdapter = this.modifyCellsModalAdapter;
 
-    this.loadModifyCellsState(this.modifyCellsState, fieldInfos);
+    this.unitRepository.getUnits().subscribe((units) => {
+      this.loadModifyCellsState(this.modifyCellsState, fieldInfos, units);
     
-    if (this.notAllowed) {
-      this.showCantModifyModal();
-    } else {
-      this.showModifyModal();
-    }
-  
+      if (this.notAllowed) {
+        this.showCantModifyModal();
+      } else {
+        this.showModifyModal();
+      }
+    });
+
     return true;
   }
 
@@ -181,7 +183,7 @@ export class ModifyCellsCommand  {
     return false;
   }
 
-  loadModifyCellsState(modifyCellsState: ModifyCellsState, fieldInfos: FieldInfo[]) {
+  loadModifyCellsState(modifyCellsState: ModifyCellsState, fieldInfos: FieldInfo[], units: UnitWithCode[]) {
     const cellCoordinates = this.getSortedCellCoordinates();
     let dataType: DataType;
     let previousDataType: DataType;
@@ -291,7 +293,7 @@ export class ModifyCellsCommand  {
     if (!this.notAllowed) {
       if (modifyingUnits) {
         const unitSearchProvider = new UnitSearchProvider();
-        unitSearchProvider.setItems(this.unitRepository.getRepositoryByKey().getAll());
+        unitSearchProvider.setItems(units);
         modifyCellsState.searchProvider = unitSearchProvider;
       }
   
