@@ -54,7 +54,7 @@ export class DesignationsSearchAdapter implements ContentSearchAdapter {
       map((response) => {
         const assemblyLibrarySearchResults: PagedSearchResults = {
           totalCount: response.totalItems,
-          data: response.items.map((assembly) => ({ ...assembly, id: assembly.assemblyId })),
+          data: response.items.map((assembly) => ({ ...assembly, id: assembly.assemblyId, hasDetails: true })),
         };
 
         return assemblyLibrarySearchResults;
@@ -103,5 +103,14 @@ export class DesignationsSearchAdapter implements ContentSearchAdapter {
           )
         )
       );
+  }
+
+  loadResultDetails(itemId: string): Observable<{ id: any }[]> {
+    return this.assemblyLibrarySearchService.getAssemblyDetails(itemId).pipe(
+      map((designation) => {
+         // add unique identifier to each item to avoid issues with grids requiring unique keys
+        return designation.items.map(item => ({ ...item, id: Guid.create().toString() }));
+      })
+    );
   }
 }

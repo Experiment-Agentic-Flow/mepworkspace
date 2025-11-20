@@ -30,7 +30,7 @@ export class WorkbenchAssembliesSearchConfigFactory {
     const config$ = forkJoin([
       this.translocoService.selectTranslate('providerName', {}, this.translationScope).pipe(take(1)),
       this.columnFactory.getColumns(),
-      this.columnsDetailsFactory.getColumns()
+      this.columnsDetailsFactory.getAssemblyColumns()
     ]).pipe(
       map(([providerName, columns, detailsColumns]) => {
         const config = {
@@ -60,8 +60,9 @@ export class WorkbenchAssembliesSearchConfigFactory {
       this.translocoService.selectTranslate('beginYourSearchTextTitle', {}, this.translationScope).pipe(take(1)),
       this.translocoService.selectTranslate('beginYourSearchTextMessage', {}, this.translationScope).pipe(take(1)),
       this.designationColumnFactory.getColumns(),
+      this.columnsDetailsFactory.getDesignationColumns()
     ]).pipe(
-      map(([providerName, beginYourSearchTextTitle, beginYourSearchTextMessage, columns]) => {
+      map(([providerName, beginYourSearchTextTitle, beginYourSearchTextMessage, columns, detailsColumns]) => {
         const config = {
           searchAdapter: this.factory.createDesignationsAdapter('orderKey'),
           providerName,
@@ -70,6 +71,7 @@ export class WorkbenchAssembliesSearchConfigFactory {
             resultsComponent: {
               componentConfig: {
                 gridOptions: createGridOptions({ columns }),
+                detailsOptions: createGridOptions({ columns: detailsColumns }),
                 beginYourSearchTextTitle,
                 beginYourSearchTextMessage,
               },

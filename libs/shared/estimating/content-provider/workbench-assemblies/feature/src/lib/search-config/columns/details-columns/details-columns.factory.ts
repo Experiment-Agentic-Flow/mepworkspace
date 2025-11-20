@@ -61,8 +61,23 @@ export class DetailsColumnsFactory {
     this.translationScope = scopes.find((x) => x.scope === featureScopeName);
   }
 
-  getColumns(): Observable<MEPColumnOptions[]> {
-    const translatedColumns = this.providerColumns.map((column) => {
+  getAssemblyColumns(): Observable<MEPColumnOptions[]> {
+    return this.getColumns([...DetailsColumnsFactory.columns]);
+  }
+
+  getDesignationColumns(): Observable<MEPColumnOptions[]> {
+    return this.getColumns([
+      createColumnOptions({
+        dataField: 'isQuotedItem',
+        dataType: 'boolean',
+        showEditorAlways: true,
+      }),
+      ...DetailsColumnsFactory.columns,
+    ]);
+  }
+
+  private getColumns(providerColumns: MEPColumnOptions[]): Observable<MEPColumnOptions[]> {
+    const translatedColumns = providerColumns.map((column) => {
       return this.translocoService
         .selectTranslate(`detailsColumns.${column.dataField}`, {}, this.translationScope)
         .pipe(
@@ -72,9 +87,5 @@ export class DetailsColumnsFactory {
     });
 
     return forkJoin(translatedColumns);
-  }
-
-  get providerColumns(): MEPColumnOptions[] {
-    return [...DetailsColumnsFactory.columns];
   }
 }
