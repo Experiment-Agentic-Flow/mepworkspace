@@ -2,12 +2,10 @@ import { effect, Injectable, Signal } from '@angular/core';
 import { SharedGraphicalTakeoffFacade } from '../+state/shared-graphical-takeoff.facade';
 import { FabricSelectionRectangle, SelectionRectangle, SelectionRectangleStatus } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import ActiveCanvas from '../framework/+state/active-canvas';
-import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import Calculate from '../framework/core/calculate';
 import { ImageService } from '@hcworkspace/shared/utilities/image';
 import { PNG_CONVERSION_DPI } from '@hcworkspace/shared/estimating/drawings/model';
-import { Actions, ofType } from '@ngrx/effects';
-import { drawingSelected } from '@hcworkspace/shared/estimating/schedules/data-access';
 
 @Injectable({
   providedIn: 'root',
@@ -22,30 +20,24 @@ export class SelectionRectangleService {
   readonly cancelAllSelectionRectangles$ = this.sharedGraphicalTakeoffFacade.cancelAllSelectionRectangles$;
   private currentDrawingId: string = null;
   
-  private readonly selectedDrawing = toSignal(
-    this.actions$.pipe(ofType(drawingSelected)),
-    { initialValue: null }
-  );
-  
   constructor(
-    private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade, 
+    private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private calculate: Calculate,
     private imageService: ImageService,
-    private actions$: Actions,
   ){
     ActiveCanvas.position$.pipe(takeUntilDestroyed()).subscribe(() => {
       this.repositionSelectionRectangleButtons();
     });
     
     effect(() => {
-      const action = this.selectedDrawing();
-      if (!action || !action.drawing) {
+      const drawing = this.sharedGraphicalTakeoffFacade.loadedDrawing();
+      if (!drawing) {
         this.currentDrawingId = null;
         this.canvas = null;
         return;
       }
       
-      const newDrawingId = action.drawing.id;
+      const newDrawingId = drawing.id;
       
       // When drawing changes, batch remove/add rectangles
       if (newDrawingId !== this.currentDrawingId) {

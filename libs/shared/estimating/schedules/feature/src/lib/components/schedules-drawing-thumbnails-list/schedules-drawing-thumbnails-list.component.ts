@@ -8,7 +8,6 @@ import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphi
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { SchedulesFacade } from '@hcworkspace/shared/estimating/schedules/data-access';
 import { SelectionRectangleStatus } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { AISchedule } from '@hcworkspace/shared/estimating/content/assembly-library/model';
 
 @Component({
   selector: 'mep-schedules-drawing-thumbnails-list',
@@ -74,8 +73,6 @@ export class SchedulesDrawingThumbnailsListComponent {
           return 0;
         });
 
-        const scrollTop = this.listComponent?.instance?.scrollTop();
-
         this.drawings = filteredResults.map((drawing) => {
           const aiSchedulesFiltered = aiSchedules?.filter((schedule) => schedule.drawingId == drawing.id) ?? [];
           return {
@@ -86,19 +83,13 @@ export class SchedulesDrawingThumbnailsListComponent {
           };
         });
 
-        // Restore scroll position after change detection
-        requestAnimationFrame(() => {
-          if (scrollTop !== undefined && this.listComponent?.instance) {
-            this.listComponent.instance.scrollTo(scrollTop);
-          }
-        });
+        this.preserveScrollPosition();
       });
   }
 
   disableUnselectedDrawings() {
     if (this.drawingsDisabled) return;
     this.drawingsDisabled = true;
-    const scrollTop = this.listComponent?.instance?.scrollTop();
 
     this.drawings = this.drawings.map((drawing) => {
       return {
@@ -107,18 +98,12 @@ export class SchedulesDrawingThumbnailsListComponent {
       };
     });
     
-    // Restore scroll position after change detection
-    requestAnimationFrame(() => {
-      if (scrollTop !== undefined && this.listComponent?.instance) {
-        this.listComponent.instance.scrollTo(scrollTop);
-      }
-    });
+    this.preserveScrollPosition();
   }
 
   enableAllDrawings() {
     if (!this.drawingsDisabled) return;
     this.drawingsDisabled = false;
-    const scrollTop = this.listComponent?.instance?.scrollTop();
 
     this.drawings = this.drawings.map((drawing) => {
       return {
@@ -127,12 +112,7 @@ export class SchedulesDrawingThumbnailsListComponent {
       };
     });
 
-    // Restore scroll position after change detection
-    requestAnimationFrame(() => {
-      if (scrollTop !== undefined && this.listComponent?.instance) {
-        this.listComponent.instance.scrollTo(scrollTop);
-      }
-    });
+    this.preserveScrollPosition();
   }
 
   onDrawingSelected(e: any) {
@@ -140,5 +120,15 @@ export class SchedulesDrawingThumbnailsListComponent {
       const selectedDrawing = e.itemData as Drawing;
       this.selectedDrawingChanged.emit(selectedDrawing);
     }
+  }
+
+  private preserveScrollPosition(): void {
+    const scrollTop = this.listComponent?.instance?.scrollTop();
+    
+    requestAnimationFrame(() => {
+      if (scrollTop !== undefined && this.listComponent?.instance) {
+        this.listComponent.instance.scrollTo(scrollTop);
+      }
+    });
   }
 }

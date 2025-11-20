@@ -289,6 +289,76 @@ describe('SchedulesDrawingThumbnailsListComponent', () => {
     });
   });
 
+  describe('preserveScrollPosition', () => {
+    it('should retrieve and restore scroll position using requestAnimationFrame', (done) => {
+      initComponent();
+
+      const mockScrollTop = 250;
+      const mockScrollToSpy = jest.fn();
+      const mockScrollTopGetter = jest.fn().mockReturnValue(mockScrollTop);
+
+      component.listComponent = {
+        instance: {
+          scrollTop: mockScrollTopGetter,
+          scrollTo: mockScrollToSpy,
+        }
+      } as any;
+
+      (component as any).preserveScrollPosition();
+
+      setTimeout(() => {
+        expect(mockScrollTopGetter).toHaveBeenCalled();
+        expect(mockScrollToSpy).toHaveBeenCalledWith(mockScrollTop);
+        done();
+      }, 20);
+    });
+
+    it('should handle undefined scrollTop gracefully', (done) => {
+      initComponent();
+
+      const mockScrollToSpy = jest.fn();
+      component.listComponent = {
+        instance: {
+          scrollTop: jest.fn().mockReturnValue(undefined),
+          scrollTo: mockScrollToSpy,
+        }
+      } as any;
+
+      (component as any).preserveScrollPosition();
+
+      setTimeout(() => {
+        expect(mockScrollToSpy).not.toHaveBeenCalled();
+        done();
+      }, 20);
+    });
+
+    it('should handle missing listComponent instance gracefully', (done) => {
+      initComponent();
+
+      component.listComponent = {
+        instance: null
+      } as any;
+
+      expect(() => {
+        (component as any).preserveScrollPosition();
+      }).not.toThrow();
+
+      done();
+    });
+
+    it('should handle missing listComponent gracefully', (done) => {
+      initComponent();
+
+      component.listComponent = null;
+
+      expect(() => {
+        (component as any).preserveScrollPosition();
+      }).not.toThrow();
+
+      done();
+    });
+  });
+
   describe('scroll position preservation', () => {
     it('should preserve scroll position when disabling unselected drawings', (done) => {
       selectedDrawingSignal.set(<any>{ id: '1' });

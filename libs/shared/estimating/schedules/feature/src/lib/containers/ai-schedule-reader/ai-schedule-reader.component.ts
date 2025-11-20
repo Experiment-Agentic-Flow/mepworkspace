@@ -75,6 +75,14 @@ export class AiScheduleReaderComponent {
     this.resetReader();
 
     effect(() => {
+      // Capture current schedule prior to processing the schedule
+      const currentSchedule = this.schedulesFacade.currentSchedule();
+      if (currentSchedule) {
+        this.currentSchedule = currentSchedule;
+      }
+    });
+
+    effect(() => {
       const selectedDrawing = this.schedulesFacade.aiSelectedDrawing();
       const aiSchedules = this.schedulesFacade.aiSchedules();
 
@@ -151,7 +159,7 @@ export class AiScheduleReaderComponent {
   }
 
   onProcessSchedulesButtonClicked(e) {
-   this.processButtonClicked.emit(this.schedulesFacade.currentSchedule());
+   this.processButtonClicked.emit(this.currentSchedule);
   }
 
   onClosePopUp() {
