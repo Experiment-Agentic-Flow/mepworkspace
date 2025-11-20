@@ -14,6 +14,15 @@ import { UnitCustomEditor, UnitEditorComponent } from './unit-editor/unit-editor
 import { ViewState } from '@hcworkspace/ecui/ui-common';
 import { DataEntryMode } from  '@hcworkspace/ecui/utils-common-model';
 import { HttpClientModule } from '@angular/common/http';
+
+// Polyfill PointerEvent for jsdom test environment
+if (typeof PointerEvent === 'undefined') {
+  (global as any).PointerEvent = class PointerEvent extends MouseEvent {
+    constructor(type: string, params: PointerEventInit = {}) {
+      super(type, params);
+    }
+  };
+}
 import {
   UiCommonModule,
   KeyboardEventKey,
@@ -110,6 +119,11 @@ describe(SpreadsheetComponent.name, () => {
     component.customUnitEditor = { showingDropdown: false } as UnitCustomEditor;
 
     fixture.detectChanges();
+    
+    // Mock scrollIntoView to prevent errors in test environment where DOM is not fully initialized
+    if (component.flexGrid) {
+      jest.spyOn(component.flexGrid, 'scrollIntoView').mockImplementation(() => true);
+    }
   });
 
   it('should create', () => {
@@ -315,10 +329,6 @@ describe(SpreadsheetComponent.name, () => {
 
   describe('onKeyDownGrid', () => {
     beforeEach(() => {
-      fixture = TestBed.createComponent(SpreadsheetComponent);
-      component = fixture.componentInstance;
-      component.viewState = new ViewState();
-
       component.getRowCount = () => 1;
       component.getColumnCount = () => 1;
     });      
