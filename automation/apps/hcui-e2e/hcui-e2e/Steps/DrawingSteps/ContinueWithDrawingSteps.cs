@@ -1,3 +1,4 @@
+using hcui_e2e.Helpers.Estimates;
 using hcui_e2e.Pages.TakeoffOptions;
 using MEP.automation.core;
 using MEP.automation.core.Configuration;
@@ -12,20 +13,21 @@ namespace hcui_e2e.Steps.DrawingSteps
   {
     private WebDriverManager _webDriverManager;
     private TakeoffOptionsPage _takeoffOptionsPage;
+    private EstimateHelper _estimateHelper;
 
-    public ContinueWithDrawingSteps(WebDriverManager webDriverManager, TakeoffOptionsPage takeoffOptionsPage)
+    public ContinueWithDrawingSteps(WebDriverManager webDriverManager, TakeoffOptionsPage takeoffOptionsPage, EstimateHelper estimateHelper)
     {
       _webDriverManager = webDriverManager;
       _takeoffOptionsPage = takeoffOptionsPage;
+      _estimateHelper = estimateHelper;
     }
 
     [When(@"the estimator clicks on Continue with drawing button")]
     public void WhenTheEstimatorClicksOnContinueWithDrawingButton()
     {
       WaitHelper waitHelper = new WaitHelper(_webDriverManager);
-      waitHelper.WaitUntilUrlContains("takeoff-options");
-
-      _takeoffOptionsPage.ClickContinueWithDrawingButton();
+      waitHelper.WaitUntilUrlContains("estimate-landing-page");
+      _estimateHelper.ClickAddDrawingsInEstimateLandingPage();
     }
 
     [Then(@"upload drawing page is displayed")]

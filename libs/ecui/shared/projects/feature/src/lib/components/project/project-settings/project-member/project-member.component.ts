@@ -81,7 +81,7 @@ export class ProjectMemberComponent {
             return false;
         }
         const email = FieldUtils.toLocaleLowerCase(this.inviteLogic.value.trim());
-        const person = this.members.firstOrDefault(m => FieldUtils.compareStrings(m.email, email, false, true) === 0); //m.email.toLocaleLowerCase().localeCompare(email)
+        const person = this.members.find(m => FieldUtils.compareStrings(m.email, email, false, true) === 0); //m.email.toLocaleLowerCase().localeCompare(email)
         if (person) {
             this.inviteLogic.errorCode = 'emailAddressInProject';
             return false;

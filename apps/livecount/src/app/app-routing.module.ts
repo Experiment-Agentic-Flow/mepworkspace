@@ -1,9 +1,9 @@
 import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { RouterModule, Routes } from '@angular/router';
-import { ChangeAssociatedProjectComponent, JobsComponent, jobsRoutes } from '@hcworkspace/livecount/jobs/feature';
+import { ChangeAssociatedProjectComponent, JobsComponent, jobsRoutes, AllJobsBreadcrumbResolver } from '@hcworkspace/livecount/jobs/feature';
 import { ModelsResolver } from '@hcworkspace/livecount/models/feature';
-import { ManageProjectComponent, projectRoutes } from '@hcworkspace/livecount/projects/feature';
+import { ManageProjectComponent, projectRoutes, ProjectsBreadcrumbResolver } from '@hcworkspace/livecount/projects/feature';
 import { QuantityTakeoffResolver } from '@hcworkspace/livecount/quantity-takeoff/feature';
 import { ROUTE_PATHS } from '@hcworkspace/livecount/utilities/routing';
 import {
@@ -112,8 +112,14 @@ const routes: Routes = [
     path: ROUTE_PATHS.PROJECTS,
     children: [...projectRoutes],
     canActivate: [canActivateWithValidAuthentication, canActivateWithValidSelectedCustomerAndRegion],
-    resolve: { ProjectsResolverService },
+    resolve: { ProjectsResolverService, breadcrumbData: ProjectsBreadcrumbResolver },
     data: {
+      breadcrumb: {
+        showBreadcrumb: true,
+        label: (breadcrumb, activatedRouteSnapshot) => {
+          return activatedRouteSnapshot.data.breadcrumbData;
+        },
+      },
       menuType: menuType.home,
       menuItemIds: ['menuProjects'],
     },
@@ -143,8 +149,14 @@ const routes: Routes = [
       canActivateWithConnectLicense,
     ],
     canDeactivate: [canDeactivate],
-    resolve: { ProjectsResolverService, AllEstimatesResolverService },
+    resolve: { ProjectsResolverService, AllEstimatesResolverService, breadcrumbData: AllJobsBreadcrumbResolver },
     data: {
+      breadcrumb: {
+        label: (breadcrumb, activatedRouteSnapshot) => {
+          return activatedRouteSnapshot.data.breadcrumbData;
+        },
+        showBreadcrumb: true,
+      },
       standaloneBrowserAppGuard: { redirectTo: ROUTE_PATHS.DRAWINGS },
       connectLicenseGuard: { redirectTo: ROUTE_PATHS.JOBS },
       menuType: menuType.home,

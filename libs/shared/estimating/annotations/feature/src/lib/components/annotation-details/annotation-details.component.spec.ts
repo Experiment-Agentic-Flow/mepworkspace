@@ -937,37 +937,41 @@ describe('AnnotationDetailsComponent', () => {
     });
   });
 
-  describe('canApplyPathwayDescription', () => {
-    it(`should return true if group type is ${AnnotationGroupType.pathway}`, () => {
-      jest.spyOn(annotationsFacade, 'selectedAnnotationGroups').mockImplementation(
-        signal([
-          {
-            id: 'gid',
-            annotations: [{ id: 'aid', groupType: AnnotationGroupType.pathway }],
-          },
-        ] as AnnotationGroup[])
-      );
-      jest.spyOn(annotationsFacade, 'selectedAnnotationIds').mockImplementation(signal(['aid']));
+  describe('canApplyRequiredDescription', () => {
+    [AnnotationGroupType.pathway, AnnotationGroupType.avoidanceArea].forEach((groupType) => {
+      it(`should return true if group type is ${groupType}`, () => {
+        jest.spyOn(annotationsFacade, 'selectedAnnotationGroups').mockImplementation(
+          signal([
+            {
+              id: 'gid',
+              annotations: [{ id: 'aid', groupType }],
+            },
+          ] as AnnotationGroup[])
+        );
+        jest.spyOn(annotationsFacade, 'selectedAnnotationIds').mockImplementation(signal(['aid']));
 
-      createComponent();
+        createComponent();
 
-      expect(component.canApplyPathwayDescription()).toEqual(true);
+        expect(component.canApplyRequiredDescription()).toEqual(true);
+      });
     });
 
-    it(`should return false if group type is NOT ${AnnotationGroupType.pathway}`, () => {
-      jest.spyOn(annotationsFacade, 'selectedAnnotationGroups').mockImplementation(
-        signal([
-          {
-            id: 'gid',
-            annotations: [{ id: 'aid', groupType: 'not' + AnnotationGroupType.rectangle }],
-          },
-        ] as AnnotationGroup[])
-      );
-      jest.spyOn(annotationsFacade, 'selectedAnnotationIds').mockImplementation(signal(['aid']));
+    [AnnotationGroupType.pathway, AnnotationGroupType.avoidanceArea].forEach((groupType) => {
+      it(`should return false if group type is NOT ${groupType}`, () => {
+        jest.spyOn(annotationsFacade, 'selectedAnnotationGroups').mockImplementation(
+          signal([
+            {
+              id: 'gid',
+              annotations: [{ id: 'aid', groupType: 'not' + groupType }],
+            },
+          ] as AnnotationGroup[])
+        );
+        jest.spyOn(annotationsFacade, 'selectedAnnotationIds').mockImplementation(signal(['aid']));
 
-      createComponent();
+        createComponent();
 
-      expect(component.canApplyPathwayDescription()).toEqual(false);
+        expect(component.canApplyRequiredDescription()).toEqual(false);
+      });
     });
   });
 
@@ -1165,7 +1169,7 @@ describe('AnnotationDetailsComponent', () => {
     });
   });
 
-  describe('onChangePathwayCustomDescriptionText()', () => {
+  describe('onChangeRequiredCustomDescriptionText()', () => {
     it('should update customDescription of selected pathway annotation group', () => {
       const group = { id: 'test-group-id', customDescription: 'old description', annotations: [] } as AnnotationGroup;
       jest.spyOn(annotationsFacade, 'selectedAnnotationGroups').mockImplementation(signal([group]));
@@ -1173,9 +1177,9 @@ describe('AnnotationDetailsComponent', () => {
 
       createComponent();
 
-      jest.spyOn(component.pathwayForm, 'invalid', 'get').mockReturnValue(false);
+      jest.spyOn(component.requiredDescriptionForm, 'invalid', 'get').mockReturnValue(false);
 
-      component.onChangePathwayCustomDescriptionText('new description');
+      component.onChangeRequiredCustomDescriptionText('new description');
 
       expect(annotationsFacade.scheduleAnnotationGroupUpdate).toHaveBeenCalledWith(
         'test-group-id',
@@ -1193,9 +1197,9 @@ describe('AnnotationDetailsComponent', () => {
 
       createComponent();
 
-      jest.spyOn(component.pathwayForm, 'invalid', 'get').mockReturnValue(true);
+      jest.spyOn(component.requiredDescriptionForm, 'invalid', 'get').mockReturnValue(true);
 
-      component.onChangePathwayCustomDescriptionText('new description');
+      component.onChangeRequiredCustomDescriptionText('new description');
 
       expect(annotationsFacade.scheduleAnnotationGroupUpdate).not.toHaveBeenCalled();
       expect(group.customDescription).toEqual('old description');
@@ -1208,9 +1212,9 @@ describe('AnnotationDetailsComponent', () => {
 
       createComponent();
 
-      jest.spyOn(component.pathwayForm, 'invalid', 'get').mockReturnValue(false);
+      jest.spyOn(component.requiredDescriptionForm, 'invalid', 'get').mockReturnValue(false);
 
-      component.onChangePathwayCustomDescriptionText('old description');
+      component.onChangeRequiredCustomDescriptionText('old description');
 
       expect(annotationsFacade.scheduleAnnotationGroupUpdate).not.toHaveBeenCalled();
       expect(group.customDescription).toEqual('old description');
@@ -1223,9 +1227,9 @@ describe('AnnotationDetailsComponent', () => {
 
       createComponent();
 
-      jest.spyOn(component.pathwayForm, 'invalid', 'get').mockReturnValue(false);
+      jest.spyOn(component.requiredDescriptionForm, 'invalid', 'get').mockReturnValue(false);
 
-      component.onChangePathwayCustomDescriptionText('    new description     ');
+      component.onChangeRequiredCustomDescriptionText('    new description     ');
 
       expect(annotationsFacade.scheduleAnnotationGroupUpdate).toHaveBeenCalledWith(
         'test-group-id',

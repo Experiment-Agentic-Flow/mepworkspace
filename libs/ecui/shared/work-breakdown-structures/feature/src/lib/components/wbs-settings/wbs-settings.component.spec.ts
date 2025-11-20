@@ -59,9 +59,7 @@ describe('WbsSettingsComponent', () => {
           }
         }),
         TranslocoLocaleModule,
-        StoreModule.forRoot({})
-      ],
-      declarations: [
+        StoreModule.forRoot({}),
         FormatDatePipe,
         WbsSettingsComponent,
         WbsSettingsLevelComponent,
@@ -72,7 +70,7 @@ describe('WbsSettingsComponent', () => {
       providers: [
         { provide: Store },
         { provide: CostLibraryService, useFactory: () => costLibraryServiceStub },
-        WbsLoadSaveServiceStub.provide(),                
+        WbsLoadSaveServiceStub.provide(),
         { provide: WorkBreakdownStructuresConfig, useValue: { wbsURI: 'http://localhost:60888/wbs' } }
       ]
     }).compileComponents();

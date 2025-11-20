@@ -251,7 +251,7 @@ export class AppComponent implements OnInit, OnDestroy {
   titleBarItemNameChange(nameAndId: { id: string; name: string }): TitleBarItem {
     this.titleBarItem = undefined;
     if (this.allTitleBarItems && nameAndId) {
-      const me = this.allTitleBarItems.firstOrDefault((dto) => dto.id === nameAndId.id);
+      const me = this.allTitleBarItems.find((dto) => dto.id === nameAndId.id);
       if (me) {
         me.name = nameAndId.name;
       }
@@ -358,7 +358,7 @@ export class AppComponent implements OnInit, OnDestroy {
           this.router.navigate([ROUTE_PATHS.ACCESS_FORBIDDEN]);
         }
 
-      const selectedMenuItem = this.featureMenuItems.firstOrDefault((mi) => mi.selected === true);
+      const selectedMenuItem = this.featureMenuItems.find((mi) => mi.selected === true);
       if (selectedMenuItem) {
         localStorage.setItem('selectedFeature', selectedMenuItem.link);
       }
@@ -417,7 +417,7 @@ export class AppComponent implements OnInit, OnDestroy {
     });
 
     this.multiWindowManager.multiWindowRelationStatusChanged$.pipe(takeUntil(this.unsubscribe)).subscribe((status) => {
-      let drawingsMenu = this.featureMenuItems.firstOrDefault((mi) => mi.featureName === this.featureName2DTO); // Not available in the graphical takeoff window
+      let drawingsMenu = this.featureMenuItems.find((mi) => mi.featureName === this.featureName2DTO); // Not available in the graphical takeoff window
       if (status.isConnected) {
         if (drawingsMenu && !drawingsMenu.selected) {
           drawingsMenu.selected = true;
@@ -596,7 +596,7 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   clickMenu(menuId: string, menuLink: string) {
-    const matchMenu = this.featureMenuItems.firstOrDefault((mi) => mi.id == menuId);
+    const matchMenu = this.featureMenuItems.find((mi) => mi.id == menuId);
 
     if (matchMenu) {
       //de-select all
@@ -605,15 +605,15 @@ export class AppComponent implements OnInit, OnDestroy {
       matchMenu.selected = true;
     }
 
-    let match = this.featureMenuItems.firstOrDefault((mi) => mi.id == menuId);
+    let match = this.featureMenuItems.find((mi) => mi.id == menuId);
 
     if (match) {
       localStorage.setItem('selectedFeature', match.link);
       //de-select all
       this.deSelectAll();
       if (this.showRightNavMenu && match.featureName === this.featureName2DTO) {
-        match = this.featureMenuItems.firstOrDefault((mi) => mi.featureName === this.featureNameEstimates);
-        let drawingsMenu = this.featureMenuItems.firstOrDefault((mi) => mi.featureName === this.featureName2DTO);
+        match = this.featureMenuItems.find((mi) => mi.featureName === this.featureNameEstimates);
+        let drawingsMenu = this.featureMenuItems.find((mi) => mi.featureName === this.featureName2DTO);
         if (match) {
           match.selected = true;
         }

@@ -13,6 +13,7 @@ import {
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { SidebarComponent } from './components/sidebar/sidebar.component';
 import { UserSettingsComponent } from './components/user-settings/user-settings.component';
+import { MaterialsGptSharedDataAccessModule } from '@hcworkspace/materials-gpt/shared/data-access';
 
 @NgModule({
   imports: [
@@ -25,7 +26,8 @@ import { UserSettingsComponent } from './components/user-settings/user-settings.
     RouterModule,
     SharedUserInterfaceMepSpinnerModule,
     DxDropDownBoxModule,
-    DxDrawerModule
+    DxDrawerModule,
+    MaterialsGptSharedDataAccessModule
   ],
   declarations: [SidebarComponent, UserSettingsComponent],
   exports: [SidebarComponent, UserSettingsComponent],

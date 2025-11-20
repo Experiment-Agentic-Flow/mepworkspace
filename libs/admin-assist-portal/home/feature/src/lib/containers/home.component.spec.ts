@@ -133,7 +133,7 @@ describe('HomeComponent', () => {
     expect(result).toEqual({ current: 10, previous: 5, percentage: 100 });
   });
 
-  it('should return 0 percentage when previous is 0', () => {
+  it('should return 100 percentage when previous is 0 and current is greater than 0', () => {
     const counters: SummaryCounters[] = [
       { counterType: CounterTypeEnum.DistributorHqsCount, counterValue: 5 },
       { counterType: CounterTypeEnum.DistributorHqsPreviousCount, counterValue: 0 },
@@ -147,6 +147,25 @@ describe('HomeComponent', () => {
 
     expect(result).toEqual({
       current: 5,
+      previous: 0,
+      percentage: 100,
+    });
+  });
+
+  it('should return 0 percentage when previous and current are 0', () => {
+    const counters: SummaryCounters[] = [
+      { counterType: CounterTypeEnum.DistributorHqsCount, counterValue: 0 },
+      { counterType: CounterTypeEnum.DistributorHqsPreviousCount, counterValue: 0 },
+    ];
+
+    const result = component['calculateCounterData'](
+      counters,
+      CounterTypeEnum.DistributorHqsCount,
+      CounterTypeEnum.DistributorHqsPreviousCount
+    );
+
+    expect(result).toEqual({
+      current: 0,
       previous: 0,
       percentage: 0,
     });

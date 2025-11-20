@@ -5,6 +5,7 @@ import { cloneDeep } from 'lodash';
 import { WbsReferenceData } from '../models/wbsReferenceData';
 import { WbsTreeResponse } from '../models/wbsTreeResponse';
 import * as WbsActions from './wbs.actions';
+import { HcuiWbsEvents } from '@hcworkspace/hcui/wbs/api';
 
 export const WBS_FEATURE_KEY = 'workBreakdownStructures';
 
@@ -125,11 +126,11 @@ export const reducer = createReducer(
     ...state,
     customerTrees: action.existingTrees != null ? [...action.existingTrees] : [...state.customerTrees],
   })),
-  on(WbsActions.createAdditionalTreesForForestSuccess, (state, action) => ({
+  on(HcuiWbsEvents.createAdditionalTreesForForestSuccess, (state, action) => ({
     ...state,
     customerTrees: [...state.customerTrees, ...action.customerTrees],
   })),
-  on(WbsActions.setCustomerTrees, (state, action) => ({
+  on(HcuiWbsEvents.setCustomerTrees, (state, action) => ({
     ...state,
     customerTrees: [...state.customerTrees, ...action.customerTrees],
   })),

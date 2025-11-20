@@ -24,12 +24,12 @@ describe(UnitEditorComponent.name, () => {
                 TranslocoTestingModule.forRoot({
                     langs: { en: {} },
                     translocoConfig: {
-                      availableLangs: ['en'],
-                       defaultLang: 'en',
+                        availableLangs: ['en'],
+                        defaultLang: 'en',
                     }
-                  }),
+                }),
+                UnitEditorComponent,
             ],
-            declarations: [UnitEditorComponent],
             providers: [
                 { provide: Store },
                 { provide: StateService, useFactory: () => stateServiceStub }

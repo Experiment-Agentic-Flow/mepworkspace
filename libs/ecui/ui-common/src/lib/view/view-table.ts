@@ -274,7 +274,7 @@ export class ViewTable {
           let index = 0;
           // gather all the indexes of the viewrecs that match any id to delete
           this._viewRecs.forEach(viewRec => {
-              if (viewRec && viewRecIds.any(id => id === viewRec.id)) {
+              if (viewRec && viewRecIds.some(id => id === viewRec.id)) {
                   indexes.push(index);
               }
               ++index;
@@ -294,7 +294,7 @@ export class ViewTable {
           // gather all the indexes of the viewrecs that match any id to delete
           this._rows.forEach(row => {
               const viewRec = row.dataItem as ViewRec;
-              if (viewRec && viewRecIds.any(id => id === viewRec.id)) {
+              if (viewRec && viewRecIds.some(id => id === viewRec.id)) {
                   indexes.push(index);
               }
               ++index;
