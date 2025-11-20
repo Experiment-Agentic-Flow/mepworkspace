@@ -26,7 +26,9 @@
       
       
       @if (!aiSchedules() || aiSchedules().length === 0) {
-        <span class="no-schedules">{{ t('runAIOnDrawings.noSchedules') }}</span>
+        <div class="no-schedules-container">
+          <div class="no-schedules">{{ t('runAIOnDrawings.noSchedules') }}</div>
+        </div>
       } 
       @else {
         <mep-ai-schedules-list

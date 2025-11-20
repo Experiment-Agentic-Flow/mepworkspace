@@ -11,23 +11,19 @@
   font-size: 14px;
 }
 
-/* 2. ROOT LEVEL: Keep root nodes flush to the left */
 :host ::ng-deep .dx-treeview > .dx-treeview-node-container {
   padding-left: 0px !important;
 }
 
-/* 3. CHILD LEVEL: Indent nested items slightly 
-    Change '20px' to whatever indentation you prefer */
 :host ::ng-deep .dx-treeview-node-container .dx-treeview-node {
   padding-left: 0; 
-  //padding-inline-start: 0px;
 }
 
 :host ::ng-deep .dx-treeview-item {
-  padding: 8px 0 0 0 ;
-  gap: 6px;
+  padding: 0 0 3px 0;
+  gap: 4px;
 }
 
 :host ::ng-deep .dx-treeview-expander-icon-stub {
-  width: 12px;
+  width: 14px;
 }
