@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, Inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
-import { WbsFacade, WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
+import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import {
@@ -17,21 +17,23 @@ import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
 import { Observable, combineLatest, of } from 'rxjs';
 import { EstimateCategoryGridConfig } from './configuration/estimate-category-grid-config';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 
 @Component({
-    selector: 'mep-estimate-wbs',
-    templateUrl: './estimate-wbs.component.html',
-    styleUrls: ['./estimate-wbs.component.scss'],
-    imports: [CommonModule, WbsCategoryGridComponent],
-    providers: [
-        EstimateCategoryGridConfig,
-        WbsGridColumnDefinition,
-        {
-            provide: TRANSLOCO_SCOPE,
-            useFactory: featureScopeFactory,
-            multi: true,
-        },
-    ]
+  selector: 'mep-estimate-wbs',
+  templateUrl: './estimate-wbs.component.html',
+  styleUrls: ['./estimate-wbs.component.scss'],
+  imports: [CommonModule, WbsCategoryGridComponent],
+  providers: [
+    EstimateCategoryGridConfig,
+    WbsGridColumnDefinition,
+    {
+      provide: TRANSLOCO_SCOPE,
+      useFactory: featureScopeFactory,
+      multi: true,
+    },
+  ],
 })
 export class EstimateWbsComponent {
   gridOptions: MEPGridOptions;
@@ -45,8 +47,9 @@ export class EstimateWbsComponent {
   wbsInfoMessageSuffix: string;
 
   constructor(
-    private wbsStateService: WbsStateService,
+    private hcuiEstimatesApi: HcuiEstimatesApi,
     private wbsFacade: WbsFacade,
+    private estimateApi: EstimatesApi,
     private estimateCategoryGridConfig: EstimateCategoryGridConfig,
     private translocoService: TranslocoService,
     private router: Router,
@@ -55,13 +58,12 @@ export class EstimateWbsComponent {
     this.translationScope = translationScopes.find((x) => x.scope === featureScopeName);
 
     combineLatest([
-      this.wbsStateService.estimateWbsTreeList$,
-      this.wbsStateService.estimateIndustry$,
+      this.hcuiEstimatesApi.estimateWbsTreeList$,
       this.wbsFacade.customerForestId$,
       this.translocoService.selectTranslate('grid.name', {}, this.translationScope),
     ])
       .pipe(takeUntilDestroyed())
-      .subscribe(([estimateWbsTreeList, estimateIndustry, customerForestId]) => {
+      .subscribe(([estimateWbsTreeList, customerForestId]) => {
         this.isTranslationLoaded$ = of(true);
         this.gridOptions = this.estimateCategoryGridConfig.getGridOptions();
 
@@ -70,7 +72,7 @@ export class EstimateWbsComponent {
           name: this.translocoService.translate('workBreakdownStructure.treeNames.' + category.name),
           treeName: category.name,
           forestId: customerForestId,
-          industry: estimateIndustry,
+          industry: this.estimateApi.selectedEstimateIndustry(),
         }));
 
         this.sortWbsByNameAndIndustry(this.wbsList);

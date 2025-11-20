@@ -14,7 +14,7 @@ import { DxDataGridComponent } from 'devextreme-angular';
       useExisting: forwardRef(() => DxDataGridTestDoubleComponent),
     },
   ],
-  standalone: false
+  standalone: false,
 })
 export class DxDataGridTestDoubleComponent {
   @Input() dataSource;
@@ -58,29 +58,37 @@ export class DxDataGridTestDoubleComponent {
     clearFilter: jest.fn().mockName('clearFilter'),
     clearGrouping: jest.fn().mockName('clearGrouping'),
     clearSorting: jest.fn().mockName('clearSorting'),
-    getDataSource: jest.fn().mockName('getDataSource').mockReturnValue({ 
-      load: jest.fn().mockName('load') 
-    }),
+    getDataSource: jest
+      .fn()
+      .mockName('getDataSource')
+      .mockReturnValue({
+        load: jest.fn().mockName('load'),
+      }),
     saveEditData: jest.fn().mockName('saveEditData'),
     hasEditData: jest.fn().mockName('hasEditData').mockReturnValue(false),
     totalCount: jest.fn().mockName('totalCount'),
-    getVisibleRows: jest.fn().mockName('getVisibleRows').mockReturnValue([
-      { row: { rowIndex: null }, rowIndex: null }
-    ]),
+    getVisibleRows: jest
+      .fn()
+      .mockName('getVisibleRows')
+      .mockReturnValue([{ row: { rowIndex: null }, rowIndex: null }]),
     pageIndex: jest.fn().mockName('pageIndex').mockReturnValue(0),
     getVisibleColumns: jest.fn().mockName('getVisibleColumns').mockReturnValue([]),
     beginUpdate: jest.fn().mockName('beginUpdate'),
     endUpdate: jest.fn().mockName('endUpdate'),
     repaint: jest.fn().mockName('repaint'),
-    element: jest.fn().mockName('element').mockReturnValue({ 
-      querySelector: jest.fn().mockName('querySelector')
-    }),
+    element: jest
+      .fn()
+      .mockName('element')
+      .mockReturnValue({
+        querySelector: jest.fn().mockName('querySelector'),
+      }),
     onEditorPreparing: jest.fn().mockName('onEditorPreparing'),
     editCell: jest.fn().mockName('editCell'),
     focus: jest.fn().mockName('focus'),
     getCellElement: jest.fn().mockName('getCellElement'),
     getKeyByRowIndex: jest.fn().mockName('getKeyByRowIndex'),
     getSelectedRowKeys: jest.fn().mockName('getSelectedRowKeys').mockReturnValue([]),
+    updateDimensions: jest.fn().mockName('updateDimensions'),
   };
 
   summary = {};
@@ -89,8 +97,9 @@ export class DxDataGridTestDoubleComponent {
 }
 
 @Component({
-    selector: 'dxo-header-filter', template: '',
-    standalone: false
+  selector: 'dxo-header-filter',
+  template: '',
+  standalone: false,
 })
 export class DxoHeaderFilterTestDoubleComponent {
   @Input() visible;
@@ -98,8 +107,9 @@ export class DxoHeaderFilterTestDoubleComponent {
 }
 
 @Component({
-    selector: 'dxo-load-panel', template: '',
-    standalone: false
+  selector: 'dxo-load-panel',
+  template: '',
+  standalone: false,
 })
 export class DxoLoadPanelTestDoubleComponent {
   @Input() enabled;
@@ -107,8 +117,9 @@ export class DxoLoadPanelTestDoubleComponent {
 }
 
 @Component({
-    selector: 'dxo-pager', template: '',
-    standalone: false
+  selector: 'dxo-pager',
+  template: '',
+  standalone: false,
 })
 export class DxoPagerTestDoubleComponent {
   @Input() showNavigationButtons;
@@ -118,8 +129,9 @@ export class DxoPagerTestDoubleComponent {
 }
 
 @Component({
-    selector: 'dxo-search-panel', template: '',
-    standalone: false
+  selector: 'dxo-search-panel',
+  template: '',
+  standalone: false,
 })
 export class DxoSearchPanelTestDoubleComponent {
   @Input() visible;
@@ -128,8 +140,9 @@ export class DxoSearchPanelTestDoubleComponent {
 }
 
 @Component({
-    selector: 'dxo-filter-panel', template: '',
-    standalone: false
+  selector: 'dxo-filter-panel',
+  template: '',
+  standalone: false,
 })
 export class DxoFilterPanelTestDoubleComponent {
   @Input() visible;
@@ -137,8 +150,9 @@ export class DxoFilterPanelTestDoubleComponent {
 }
 
 @Component({
-    selector: 'dxo-filter-row', template: '',
-    standalone: false
+  selector: 'dxo-filter-row',
+  template: '',
+  standalone: false,
 })
 export class DxoFilterRowTestDoubleComponent {
   @Input() visible;
@@ -146,8 +160,9 @@ export class DxoFilterRowTestDoubleComponent {
 }
 
 @Component({
-    selector: 'dxo-paging', template: '',
-    standalone: false
+  selector: 'dxo-paging',
+  template: '',
+  standalone: false,
 })
 export class DxoPagingTestDoubleComponent {
   @Input() enabled;
@@ -156,8 +171,9 @@ export class DxoPagingTestDoubleComponent {
 }
 
 @Component({
-    selector: 'dxo-editing', template: '',
-    standalone: false
+  selector: 'dxo-editing',
+  template: '',
+  standalone: false,
 })
 export class DxoEditingTestDoubleComponent {
   @Input() allowUpdating;
@@ -169,16 +185,18 @@ export class DxoEditingTestDoubleComponent {
 }
 
 @Component({
-    selector: 'dxo-texts', template: '',
-    standalone: false
+  selector: 'dxo-texts',
+  template: '',
+  standalone: false,
 })
 export class DxoTextsTestDoubleComponent {
   @Input() confirmDeleteMessage;
 }
 
 @Component({
-    selector: 'dxi-column', template: '',
-    standalone: false
+  selector: 'dxi-column',
+  template: '',
+  standalone: false,
 })
 export class DxiColumnTestDoubleComponent {
   @Input() visible;
@@ -212,8 +230,9 @@ export class DxiColumnTestDoubleComponent {
 }
 
 @Component({
-    selector: 'dxo-selection', template: '',
-    standalone: false
+  selector: 'dxo-selection',
+  template: '',
+  standalone: false,
 })
 export class DxoSelectionTestDoubleComponent {
   @Input() mode;
@@ -221,8 +240,9 @@ export class DxoSelectionTestDoubleComponent {
 }
 
 @Component({
-    selector: 'dxo-column-chooser', template: '',
-    standalone: false
+  selector: 'dxo-column-chooser',
+  template: '',
+  standalone: false,
 })
 export class DxoColumnChooserTestDoubleComponent {
   @Input() mode;
@@ -230,8 +250,9 @@ export class DxoColumnChooserTestDoubleComponent {
 }
 
 @Component({
-    selector: 'dxo-export', template: '',
-    standalone: false
+  selector: 'dxo-export',
+  template: '',
+  standalone: false,
 })
 export class DxoExportTestDoubleComponent {
   @Input() enabled;
@@ -241,8 +262,9 @@ export class DxoExportTestDoubleComponent {
 }
 
 @Component({
-    selector: 'dxo-grouping', template: '',
-    standalone: false
+  selector: 'dxo-grouping',
+  template: '',
+  standalone: false,
 })
 export class DxoGroupingTestDoubleComponent {
   @Input() contextMenuEnabled;
@@ -252,24 +274,27 @@ export class DxoGroupingTestDoubleComponent {
 }
 
 @Component({
-    selector: 'dxo-group-panel', template: '',
-    standalone: false
+  selector: 'dxo-group-panel',
+  template: '',
+  standalone: false,
 })
 export class DxoGroupPanelTestDoubleComponent {
   @Input() visible;
 }
 
 @Component({
-    selector: 'dxo-summary', template: '',
-    standalone: false
+  selector: 'dxo-summary',
+  template: '',
+  standalone: false,
 })
 export class DxoSummaryTestDoubleComponent {
   @Input() calculateCustomSummary;
 }
 
 @Component({
-    selector: 'dxi-group-item', template: '',
-    standalone: false
+  selector: 'dxi-group-item',
+  template: '',
+  standalone: false,
 })
 export class DxiGroupItemTestDoubleComponent {
   @Input() column;
@@ -282,8 +307,9 @@ export class DxiGroupItemTestDoubleComponent {
 }
 
 @Component({
-    selector: 'dxi-sort-by-group-summary-info', template: '',
-    standalone: false
+  selector: 'dxi-sort-by-group-summary-info',
+  template: '',
+  standalone: false,
 })
 export class DxiSortByGroupSummaryInfoTestDoubleComponent {
   @Input() summaryItem;
@@ -292,8 +318,9 @@ export class DxiSortByGroupSummaryInfoTestDoubleComponent {
 }
 
 @Component({
-    selector: 'dxo-format', template: '',
-    standalone: false
+  selector: 'dxo-format',
+  template: '',
+  standalone: false,
 })
 export class DxoFormatTestDoubleComponent {
   @Input() type;
@@ -301,8 +328,9 @@ export class DxoFormatTestDoubleComponent {
 }
 
 @Component({
-    selector: 'dxo-scrolling', template: '',
-    standalone: false
+  selector: 'dxo-scrolling',
+  template: '',
+  standalone: false,
 })
 export class DxoScrollingTestDoubleComponent {
   @Input() mode;
@@ -311,8 +339,9 @@ export class DxoScrollingTestDoubleComponent {
 }
 
 @Component({
-    selector: 'dxo-sorting', template: '',
-    standalone: false
+  selector: 'dxo-sorting',
+  template: '',
+  standalone: false,
 })
 export class DxoSortingTestDoubleComponent {
   @Input() mode;
@@ -320,8 +349,9 @@ export class DxoSortingTestDoubleComponent {
 }
 
 @Component({
-    selector: 'dxo-state-storing', template: '',
-    standalone: false
+  selector: 'dxo-state-storing',
+  template: '',
+  standalone: false,
 })
 export class DxoStateStoringTestDoubleComponent {
   @Input() enabled;

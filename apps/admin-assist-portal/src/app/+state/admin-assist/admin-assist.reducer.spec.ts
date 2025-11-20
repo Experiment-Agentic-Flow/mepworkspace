@@ -1,6 +1,6 @@
 import { DistributorsSummary } from "../../models/distributors-summary.model";
 import { SummaryCounters } from "../../models/summary-counters.model";
-import { LoadDistributorsSummary, LoadDistributorsSummaryFailure, LoadDistributorsSummarySuccess } from "./admin-assist.actions";
+import { LoadDistributorsSummaryFailure, LoadDistributorsSummarySuccess, ResetDistributorsSummaryCache } from "./admin-assist.actions";
 import { adminAssistInitialState, adminAssistReducer, AdminAssistState } from "./admin-assist.reducer";
 
 describe('AdminAssistReducer', () => {
@@ -44,13 +44,13 @@ describe('AdminAssistReducer', () => {
     expect(newState.distributorsSummary).toEqual(null);
   });
 
-  it('should clear the distributorsSummary object in state if the LoadDistributorsSummary action is dispatched', () => {
+  it('should clear the distributorsSummary object in state if the ResetDistributorsSummaryCache action is dispatched', () => {
     const fake = new FakeState();
     fake.distributorsSummary = mockDistributorsSummary;
 
-    const action = new LoadDistributorsSummary();
+    const action = new ResetDistributorsSummaryCache();
     const newState = adminAssistReducer(fake, action);
     
-    expect(newState.distributorsSummary).toEqual(undefined);
+    expect(newState.distributorsSummary).toEqual(null);
   });
 });

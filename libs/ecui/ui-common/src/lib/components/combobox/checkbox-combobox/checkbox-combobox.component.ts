@@ -64,7 +64,7 @@ export class CheckBoxComboBoxComponent extends ComboBoxComponent {
         let countSelected = 0;
         if (this.source && Array.isArray(this.source) && this.source.forEach) {
             this.source.forEach(item => {
-                if (this.checkedItemIds.any(id => id === item.id)) {
+                if (this.checkedItemIds.some(id => id === item.id)) {
                     commaTextList += ", " + item.name;
                     countSelected++;
                 }
@@ -110,7 +110,7 @@ export class CheckBoxComboBoxComponent extends ComboBoxComponent {
     }
 
     public isChecked(item: { id: string }): boolean {
-        return this.checkedItemIds && this.checkedItemIds.any(id => id === item.id);
+        return this.checkedItemIds && this.checkedItemIds.some(id => id === item.id);
     }
 
     public onSelect(item: any) {

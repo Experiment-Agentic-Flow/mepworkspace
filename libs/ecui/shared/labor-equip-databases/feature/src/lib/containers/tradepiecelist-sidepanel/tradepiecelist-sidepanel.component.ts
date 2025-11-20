@@ -137,7 +137,7 @@ export class TradePieceListSidePanelComponent implements /*OnInit,*/ OnDestroy /
         this.allChecked = ! this.allChecked;
         this.checkBoxChanged.emit(new TradePieceListCheckBoxChange(id, this.allChecked));
       } else {
-        const trade = this.tradePieceList.firstOrDefault(t => t.id == id);
+        const trade = this.tradePieceList.find(t => t.id == id);
         if (trade) {
           trade.isChecked = ! trade.isChecked;
           this.checkBoxChanged.emit(new TradePieceListCheckBoxChange(id, trade.isChecked));
@@ -150,7 +150,7 @@ export class TradePieceListSidePanelComponent implements /*OnInit,*/ OnDestroy /
       if (id == this.allCheckBoxId)
         isChecked = this.allChecked;
       else {
-        const trade = this.tradePieceList.firstOrDefault(t => t.id == id);
+        const trade = this.tradePieceList.find(t => t.id == id);
         if (trade)
           isChecked = trade.isChecked;
       }

@@ -684,6 +684,9 @@
       "@hcworkspace/shared/platform/terms-of-service/data-access": [
         "libs/shared/platform/terms-of-service/data-access/src/index.ts"
       ],
+      "@hcworkspace/shared/platform/terms-of-service/api": [
+        "libs/shared/platform/terms-of-service/api/index.ts"
+      ],
       "@hcworkspace/shared/platform/terms-of-service/feature": [
         "libs/shared/platform/terms-of-service/feature/src/index.ts"
       ],
