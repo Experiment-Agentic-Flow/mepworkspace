@@ -108,7 +108,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   takeoffItems: DataSource;
   hasQuantityTakeoffIds: boolean;
   selectedView: View;
-  defaultView: View;
+  allActivePropertiesView: View;
   isGridEdited: boolean;
   isGridLoaded: boolean;
   currentGridStateInfo: any;
@@ -470,28 +470,28 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   }
 
   private configureDefaultView() {
-    this.defaultView = {
+    this.allActivePropertiesView = {
       id: 'QUANTITY_TAKEOFF_ALL_ACTIVE_PROPERTIES',
       name: this.translocoService.translate('quantityTakeoffFeature.views.allActiveProperties'),
       gridConfig: {},
       isDefaultView: true,
     };
 
-    this.defaultView = {
-      ...this.defaultView,
+    this.allActivePropertiesView = {
+      ...this.allActivePropertiesView,
       gridConfig: {
-        ...this.defaultView.gridConfig,
-        columns: this.getDefaultViewColumns(),
+        ...this.allActivePropertiesView.gridConfig,
+        columns: this.allActivePropertiesViewColumns(),
       },
     };
-    this.mepGridViewsApiService.setDefaultView(this.defaultView);
+    this.mepGridViewsApiService.setDefaultView(this.allActivePropertiesView);
   }
 
   /**
    * Gets the default view columns with proper visibility and order
    * @returns Array of column configurations for the default view
    */
-  getDefaultViewColumns(): MEPColumnOptions[] {
+  allActivePropertiesViewColumns(): MEPColumnOptions[] {
     // 1. Get base columns from grid options (these already have the correct initial order)
     const baseColumns = this.gridOptions.columns;
 
@@ -952,7 +952,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         if (exists) {
           this.mepGridViewsApiService.getAllMepGridViews();
         } else {
-          this.mepGridViewsApiService.setSelectedView(this.defaultView);
+          this.mepGridViewsApiService.setSelectedView(this.allActivePropertiesView);
         }
       });
 
