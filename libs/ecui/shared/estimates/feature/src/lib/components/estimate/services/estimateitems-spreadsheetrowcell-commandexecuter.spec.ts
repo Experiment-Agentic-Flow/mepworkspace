@@ -67,6 +67,24 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
     const ecNotifier = new EstimateChangeNotifier();
 
 
+    const unitRepositoryStub = <any>{
+        doUnitConversion: () => {
+          return 0;
+        },
+        getRepositoryByKey: () => {
+          return unitRepositoryByKey;
+        },
+        getUnits: () => {
+          return of([]);
+        },
+        getBaseLengthUnit: () => {
+          return 'ft';
+        },
+        getBaseAreaUnit: () => {
+          return 'sqft';
+        },
+      };
+
     function createUnitDto(code: string, name: string, unitTypeId?: string) {
         const dto = new UnitDto();
         dto.code = code;
@@ -110,7 +128,7 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
 
         modalAdapters = [];
 
-        unitRepository = { getRepositoryByKey: () => { return unitRepositoryByKey; }} as UnitRepository;
+        unitRepository = unitRepositoryStub as UnitRepository;
 
         undoRedoStack = new UndoRedoStack();
         snackbarService = TestBed.inject(SnackbarService);
@@ -797,7 +815,7 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
         expect(subject.queryModifyCells(state)).toBe(true);
     });
 
-    it("should execute  ModifyCells", () => {
+    it("should execute ModifyCells", () => {
         let estimate = new Estimate("1", "1");
         const ei = new EstimateItem('eid', '1');
         let modal = { show: () => {}, hide: () => {}, init: (data: any) => {} };

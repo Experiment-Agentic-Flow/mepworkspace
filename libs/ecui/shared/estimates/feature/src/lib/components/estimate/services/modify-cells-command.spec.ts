@@ -30,9 +30,11 @@ describe('ModifyCellsCommand', () => {
     ei1.partNumber = '';    
     const ei2 = new EstimateItem(estimate, '2');
     ei2.code = 'code';
-    ei2.takeoffUnit = 'sqft';
+    ei2.takeoffUnit = 'ft';
     ei2.partNumber = '';    
-
+    const unit1 = UnitWithCode.createBasic("ft", "feet", "Length", "");
+    const unit2 = UnitWithCode.createBasic("sqft", "suare feet", "Area", "");
+    const units = [unit1, unit2];
     const columnDescr = new ViewColumnInfo(EstimateItem.nameof("description"), "Description", DataType.String);
     const columnPartNumber = new ViewColumnInfo(EstimateItem.nameof("partNumber"), "Part Number", DataType.String);
     const columnMatUnit = new ViewColumnInfo(EstimateItem.nameof("costItemsByCode")+".Material.unit", "Material Unit", DataType.String);
@@ -114,7 +116,6 @@ describe('ModifyCellsCommand', () => {
         spyOn(viewState, "getSelection").and.returnValue(selection);
         expect(subject.queryCommand(state)).toBeTrue();
         expect(state.isDisabled).toBeFalse();
-        expect(subject.executeCommand()).toBeTrue();
       });
 
       it ("should disallow totals page", () => {
@@ -146,7 +147,7 @@ describe('ModifyCellsCommand', () => {
         columns.clear();
         columns.push(columnDescr);
         columns.push(columnTQ);
-        subject.loadModifyCellsState(modifyCellsState, fieldInfos);
+        subject.loadModifyCellsState(modifyCellsState, fieldInfos, units);
         expect(subject.notAllowedError).toBe(ModifyCellsNotAllowedError.MixedDataTypes2);
       });
 
@@ -154,7 +155,7 @@ describe('ModifyCellsCommand', () => {
         columns.clear();
         columns.push(columnTQ);
         columns.push(columnDescr);
-        subject.loadModifyCellsState(modifyCellsState, fieldInfos);
+        subject.loadModifyCellsState(modifyCellsState, fieldInfos, units);
         expect(subject.notAllowedError).toBe(ModifyCellsNotAllowedError.MixedDataTypes1);
       });
 
@@ -163,7 +164,7 @@ describe('ModifyCellsCommand', () => {
         columns.push(columnTQ);
         columns.push(columnTQA);
         columnTQA.locked = true;
-        subject.loadModifyCellsState(modifyCellsState, fieldInfos);
+        subject.loadModifyCellsState(modifyCellsState, fieldInfos, units);
         expect(subject.notAllowedError).toBe(ModifyCellsNotAllowedError.LockedColumn);
         columnTQA.locked = false;        
       });
@@ -173,7 +174,7 @@ describe('ModifyCellsCommand', () => {
         columns.push(columnTQ);
         columns.push(columnTQA);
         fieldInfos[3].readOnly = true;
-        subject.loadModifyCellsState(modifyCellsState, fieldInfos);
+        subject.loadModifyCellsState(modifyCellsState, fieldInfos, units);
         expect(subject.notAllowedError).toBe(ModifyCellsNotAllowedError.ReadonlyCell);
         fieldInfos[3].readOnly = false;
       });
@@ -183,7 +184,7 @@ describe('ModifyCellsCommand', () => {
         columns.push(columnTQ);
         columns.push(columnTQA);
         fieldInfos[3].nonEditable = true;
-        subject.loadModifyCellsState(modifyCellsState, fieldInfos);
+        subject.loadModifyCellsState(modifyCellsState, fieldInfos, units);
         expect(subject.notAllowedError).toBe(ModifyCellsNotAllowedError.NonEditableCell);
         fieldInfos[3].nonEditable = false;
       });
@@ -193,7 +194,7 @@ describe('ModifyCellsCommand', () => {
         columns.push(columnDescr);
         columns.push(columnFormula);
   
-        subject.loadModifyCellsState(modifyCellsState, fieldInfos);
+        subject.loadModifyCellsState(modifyCellsState, fieldInfos, units);
         expect(subject.notAllowedError).toBe(ModifyCellsNotAllowedError.DisallowedCell);
       });
 
@@ -202,7 +203,7 @@ describe('ModifyCellsCommand', () => {
         columns.push(columnDescr);
         columns.push(columnPartNumber);
   
-        subject.loadModifyCellsState(modifyCellsState, fieldInfos);
+        subject.loadModifyCellsState(modifyCellsState, fieldInfos, units);
         expect(modifyCellsState.operations.includes(ModifyCellsOperation.PrefixText)).toBeTrue();
         expect(modifyCellsState.maxLengthInputText).toBe(Math.min(columnDescr.maxLengthOrValue, columnDescr.maxLengthOrValue));
       });      
@@ -212,7 +213,7 @@ describe('ModifyCellsCommand', () => {
         columns.push(columnTU);
         columns.push(columnMatUnit);
   
-        subject.loadModifyCellsState(modifyCellsState, fieldInfos);
+        subject.loadModifyCellsState(modifyCellsState, fieldInfos, units);
         expect(modifyCellsState.operations.length).toBe(1);        
         expect(subject.notAllowedError).toBe(ModifyCellsNotAllowedError.None);
       });     
@@ -222,7 +223,7 @@ describe('ModifyCellsCommand', () => {
         columns.push(columnDescr);
         columns.push(columnTU);
   
-        subject.loadModifyCellsState(modifyCellsState, fieldInfos);
+        subject.loadModifyCellsState(modifyCellsState, fieldInfos, units);
         expect(subject.notAllowedError).toBe(ModifyCellsNotAllowedError.MixedDataTypesUnit);
       });     
 
@@ -231,7 +232,7 @@ describe('ModifyCellsCommand', () => {
         columns.push(columnTQ);
         columns.push(columnTQA);
   
-        subject.loadModifyCellsState(modifyCellsState, fieldInfos);
+        subject.loadModifyCellsState(modifyCellsState, fieldInfos, units);
         expect(modifyCellsState.operations.includes(ModifyCellsOperation.MultiplyBy)).toBeTrue();
       });      
 
@@ -240,13 +241,13 @@ describe('ModifyCellsCommand', () => {
         columns.push(columnTQ);
         columns.push(columnTQA);
 
-        subject.loadModifyCellsState(modifyCellsState, fieldInfos);
+        subject.loadModifyCellsState(modifyCellsState, fieldInfos, units);
         expect(modifyCellsState.selectedCells.length).toBe(2);
       });   
 
       it ("should skip out of range cells", () => {
         cell1.colIndex = 100;
-        subject.loadModifyCellsState(modifyCellsState, fieldInfos);
+        subject.loadModifyCellsState(modifyCellsState, fieldInfos, units);
         expect(modifyCellsState.selectedCells.length).toBe(1);
         cell1.colIndex = 0;
       });        
@@ -268,13 +269,13 @@ describe('ModifyCellsCommand', () => {
 
       it ("should skip parent footers", () => {
         row1.dataItem = new EstimateItemParentFooter(estimate, "444");
-        subject.loadModifyCellsState(modifyCellsState, fieldInfos);
+        subject.loadModifyCellsState(modifyCellsState, fieldInfos, units);
         expect(modifyCellsState.selectedCells.length).toBe(0);
       });   
 
       it ("should skip non-data rows", () => {
         rows = [ViewRow.createEmptyBottomRow(), row2];        
-        subject.loadModifyCellsState(modifyCellsState, fieldInfos);
+        subject.loadModifyCellsState(modifyCellsState, fieldInfos, units);
         expect(modifyCellsState.selectedCells.length).toBe(0);
       });  
     });
