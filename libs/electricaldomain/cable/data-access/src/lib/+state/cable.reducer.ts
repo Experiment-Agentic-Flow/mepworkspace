@@ -247,11 +247,47 @@ const reducer = createReducer(
     },
   })),
 
-  on(CableActions.setCableLength, (state, { cableLength }) => ({
+  on(CableActions.setCableLength, (state, { length }) => ({
     ...state,
     cableEntity: {
       ...state.cableEntity,
-      currentState: { ...state.cableEntity?.currentState, cableLength: cableLength },
+      currentState: {
+        ...state.cableEntity?.currentState,
+        cableLength: { ...state.cableEntity?.currentState?.cableLength!, length: length }
+      },
+    },
+  })),
+
+  on(CableActions.setOverrideDesignAllowance, (state, { overrideDesignAllowance }) => ({
+    ...state,
+    cableEntity: {
+      ...state.cableEntity,
+      currentState: {
+        ...state.cableEntity?.currentState,
+        cableLength: { ...state.cableEntity?.currentState?.cableLength!, overrideDesignAllowance: overrideDesignAllowance }
+      },
+    },
+  })),
+
+  on(CableActions.setShouldOverrideDesignAllowance, (state, { shouldOverrideDesignAllowance }) => ({
+  		  ...state,
+    cableEntity: {
+      ...state.cableEntity,
+      currentState: {
+        ...state.cableEntity?.currentState,
+        cableLength: { ...state.cableEntity?.currentState?.cableLength!, shouldOverrideDesignAllowance: shouldOverrideDesignAllowance }
+      },
+    },
+  })),
+
+  on(CableActions.setOverrideDesignAllowanceType, (state, { overrideDesignAllowanceType }) => ({
+    ...state,
+    cableEntity: {
+      ...state.cableEntity,
+      currentState: {
+        ...state.cableEntity?.currentState,
+        cableLength: { ...state.cableEntity?.currentState?.cableLength!, overrideDesignAllowanceType: overrideDesignAllowanceType }
+      },
     },
   })),
 
