@@ -1,14 +1,13 @@
-import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit, Signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit, Signal } from '@angular/core';
 import { FormsModule, NgModel } from '@angular/forms';
+import { CableFacade } from '@hcworkspace/electricaldomain/cable/data-access';
 import { OverrideButtonsComponent } from '@hcworkspace/electricaldomain/common/components/override-buttons';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { CableFacade } from '@hcworkspace/electricaldomain/cable/data-access';
-import { Observable } from 'rxjs';
-import { BooleanOptions, NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
-import { isNumberValid } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { isNumberValid } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
+import { BooleanOptions, NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { Observable } from 'rxjs';
 
 defineCustomElements();
 
@@ -30,9 +29,6 @@ export class CableGroupedDeratingComponent implements OnInit {
   shouldOverrideCgOpts$: Observable<BooleanOptions | undefined>;
   calculatedCg$: Observable<number | null | undefined>;
 
-  overrideCg: number | null = null;
-  stateOverrideCg: number | null = null;
-
   isOverrideCgValid: boolean;
 
   isInputEnabledSignal: Signal<boolean>;
@@ -45,12 +41,6 @@ export class CableGroupedDeratingComponent implements OnInit {
     this.shouldOverrideCgOpts$ = cableFacade.shouldOverrideCgOpts$;
     this.isOverrideCgValid = true;
     this.isInputEnabledSignal = cableFacade.inputEnabledSignal;
-
-    cableFacade.overrideCg$.pipe(takeUntilDestroyed()).subscribe(ocg => {
-
-      this.stateOverrideCg = ocg ?? null;
-      this.overrideCg = this.stateOverrideCg;
-    });
   }
 
   ngOnInit() {
@@ -65,8 +55,6 @@ export class CableGroupedDeratingComponent implements OnInit {
     this.cableFacade.updateShouldOverrideCg(shouldOverrideCg);
 
     if (!shouldOverrideCg) {
-      this.overrideCg = this.stateOverrideCg;
-
       this.cableFacade.updateGroupingValidationErrors(
         true,
         CableGroupedDeratingComponent.validationGroup,
