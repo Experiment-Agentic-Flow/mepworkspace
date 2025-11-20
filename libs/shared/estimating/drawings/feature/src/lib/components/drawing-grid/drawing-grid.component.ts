@@ -166,7 +166,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   isVersionDrawingsModalVisible = false;
   isVersionDrawingsLinkModalVisible = false;
   isConversionPopoverVisible = false;
-  readonly isDownloadComponentVisible = signal(false);
+  readonly drawingsToDownload = signal<Drawing[]>(undefined);
 
   private readonly connectDropdownToolbarItemId = 'connect-folders-dropdown';
   private readonly totalDrawingsItemId = 'total-drawings';
@@ -461,7 +461,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
         tooltipText: this.translocoService.translate(`${featureScopeName}.newDrawingList.download`),
         templateCssClass: 'ticons ticons-file_download',
         iconOnly: true,
-        itemClicked: () => this.isDownloadComponentVisible.set(true),
+        itemClicked: () => this.drawingsToDownload.set(this.selectedDrawings),
       },
       {
         ...defaultDeleteToolbarItem,
