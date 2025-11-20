@@ -56,23 +56,12 @@ export class DownloadDrawingsComponent {
   readonly drawings = input.required<Drawing[]>();
   readonly done = output<void>();
 
-  readonly includeVerticalLengths = linkedSignal(
-    () => this.userSettingsApi.userSettings()?.[downloadDrawings_verticalLengths_settingsKey] ?? true
+  readonly includeVerticalLengths = this.userSettingsApi.linkedSetting(
+    downloadDrawings_verticalLengths_settingsKey,
+    true
   );
 
   readonly inProgress = signal(false);
-
-  constructor() {
-    effect(() => {
-      this.updateSettingIfDifferent(downloadDrawings_verticalLengths_settingsKey, this.includeVerticalLengths());
-    });
-  }
-
-  private updateSettingIfDifferent(key: string, value: boolean) {
-    if (this.userSettingsApi.userSettings()?.[key] !== value) {
-      this.userSettingsApi.updateUserSettings(key, value);
-    }
-  }
 
   onPopupHidden() {
     if (!this.inProgress()) {
