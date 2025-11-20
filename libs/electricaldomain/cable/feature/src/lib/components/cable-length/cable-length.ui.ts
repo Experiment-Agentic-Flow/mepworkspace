@@ -127,10 +127,8 @@ export class CableLengthUi implements OnInit {
     }
   }
 
-  updateOverrideDesignAllowance(overrideVal: boolean, cableLength: CableLength): void {
-    cableLength.shouldOverrideDesignAllowance = overrideVal;
+  updateShouldOverrideDesignAllowance(overrideVal: boolean, cableLength: CableLength): void {
     if (!overrideVal) {
-      cableLength.overrideDesignAllowance = 0;
       this.cableFacade.updateDetailsValidationErrors(true, CableLengthUi.validationGroup, this.overrideDesignAllowanceInputName);
     }
     this.cableFacade.updateShouldOverrideDesignAllowance(overrideVal);
@@ -139,7 +137,6 @@ export class CableLengthUi implements OnInit {
   }
 
   updateOverrideDesignAllowanceType(allowanceType: AllowanceType, cableLength: CableLength): void {
-    cableLength.overrideDesignAllowanceType = allowanceType;
     this.cableFacade.updateOverrideDesignAllowanceType(allowanceType);
     this.calculateLengths(cableLength);
   }
