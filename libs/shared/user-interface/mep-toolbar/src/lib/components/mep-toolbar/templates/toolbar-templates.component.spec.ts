@@ -555,13 +555,14 @@ describe('ToolbarTemplatesComponent', () => {
   });
 
   describe('toolbarSeparator', () => {
-    it('should render a toolbar separator with a separator line within', () => {
+    it('should render a toolbar separator with a separator line within when isVisible is true', () => {
       fixture = TestBed.createComponent(WrapperComponent);
       component = fixture.componentInstance;
       component.toolbarItems = [
         {
           template: 'toolbarSeparator',
           location: 'before',
+          isVisible: signal(true),
         },
       ];
 
@@ -571,6 +572,25 @@ describe('ToolbarTemplatesComponent', () => {
       expect(separator).toBeTruthy();
       const separatorLine = separator.querySelector('.separator-line') as HTMLElement;
       expect(separatorLine).toBeTruthy();
+    });
+
+    it('should not render a toolbar separator when isVisible is false', () => {
+      fixture = TestBed.createComponent(WrapperComponent);
+      component = fixture.componentInstance;
+      component.toolbarItems = [
+        {
+          template: 'toolbarSeparator',
+          location: 'before',
+          isVisible: signal(false),
+        },
+      ];
+
+      fixture.detectChanges();
+
+      const separator = fixture.debugElement.nativeElement.querySelector('.toolbar-separator') as HTMLElement;
+      expect(separator).toBeTruthy();
+      const separatorLine = separator.querySelector('.separator-line') as HTMLElement;
+      expect(separatorLine).toBeNull();
     });
   });
 });
