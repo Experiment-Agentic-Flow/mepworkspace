@@ -102,10 +102,10 @@
   max-width: none;
   height: 32px;
   padding: 8px 0;
-  border: 1px solid colors.$col_trimble_brand_blue;
+  border: 1px solid colors.$col_blue;
   border-radius: 8px;
   background-color: transparent;
-  color: colors.$col_trimble_brand_blue;
+  color: colors.$col_blue;
   font-family: font.$sans-serif;
   font-weight: font.$font-weight-semi-bold;
   font-size: 14px;
@@ -114,9 +114,9 @@
 
   &:hover:not(.dx-state-disabled),
   &.dx-state-hover:not(.dx-state-disabled) {
-    background-color: colors.$col_neutral_gray_0;
-    border-color: colors.$col_neutral_gray_9;
-    color: colors.$col_neutral_gray_9;
+    background-color: rgba(colors.$col_blue, 0.17);
+    border-color: colors.$col_blue;
+    color: colors.$col_light_blue_structural_4;
   }
 
   &:focus,
@@ -128,12 +128,23 @@
 
   &:focus:not(.dx-state-disabled),
   &:focus-visible:not(.dx-state-disabled),
+  &.dx-state-focused:not(.dx-state-disabled) {
+    background-color: rgba(colors.$col_blue, 0.2);
+    border-color: colors.$col_blue;
+    color: colors.$col_light_blue_structural_3;
+  }
+
   &:active:not(.dx-state-disabled),
-  &.dx-state-focused:not(.dx-state-disabled),
   &.dx-state-active:not(.dx-state-disabled) {
-    background-color: colors.$col_neutral_gray_1;
-    border-color: colors.$col_trimble_brand_blue;
-    color: colors.$col_trimble_brand_blue;
+    background-color: rgba(colors.$col_blue, 0.2);
+    border-color: colors.$col_blue;
+    color: colors.$col_light_blue_structural_3;
+  }
+
+  &.dx-state-disabled {
+    background-color: transparent;
+    border-color: rgba(colors.$col_blue, 0.3);
+    color: rgba(colors.$col_blue, 0.3);
   }
 
   .dx-button-content {
