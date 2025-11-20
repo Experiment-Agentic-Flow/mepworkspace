@@ -246,7 +246,7 @@ describe(SpreadsheetComponent.name, () => {
   it('should click menu item', () => {
     const sender = component.ctxMenu;
     component.moreMenuVisible = false;
-    const refreshGridSpy = spyOn(component.refreshGrid, 'emit');
+    const refreshGridSpy = jest.spyOn(component.refreshGrid, 'emit');
     component.initializeGrid();
     component.menuInit(sender);
     expect(component.menu.items).toBeTruthy();
@@ -255,7 +255,7 @@ describe(SpreadsheetComponent.name, () => {
 
     component.menu.onContextMenu(new PointerEvent('contextmenu', { clientX: 10, clientY: 10 }));
 
-    spyOnProperty(sender, 'selectedItem').and.returnValue(component.menu.items[0] as any);
+    jest.spyOn(sender, 'selectedItem', 'get').mockReturnValue(component.menu.items[0] as any);
     component.menuItemClicked(sender);
     component.hideContextMenu();
   });
@@ -430,7 +430,7 @@ describe(SpreadsheetComponent.name, () => {
       component.customEditEnded(0, 0);
       fixture.detectChanges();
 
-      // spyOn(component, 'isAssemblyRowFormulaCell').and.returnValue(true);
+      // jest.spyOn(component, 'isAssemblyRowFormulaCell').mockReturnValue(true);
       expect(component.onKeyDownGrid(createKeyboardEvent('F2'))).toBeUndefined();
     })
   })
@@ -596,7 +596,7 @@ describe(SpreadsheetComponent.name, () => {
       expect(component.flexGrid.selection.isSingleCell).toBeTruthy();
 
       const event = { preventDefault: () => {}, stopPropagation: () => {} } as MouseEvent;
-      const spy = spyOn(event, 'preventDefault');
+      const spy = jest.spyOn(event, 'preventDefault');
 
       component.clickCell(event, { row: { index: 0 } as ViewRow, col: { index: 3 } as ViewColumn });
       expect(spy).toHaveBeenCalled();
@@ -608,7 +608,7 @@ describe(SpreadsheetComponent.name, () => {
   });
 
   it('showInsertColumnModal', () => {
-    const spy1 = spyOn(component.insertColumnModal, 'show');
+    const spy1 = jest.spyOn(component.insertColumnModal, 'show');
     component.showInsertColumnModal();
     expect(spy1).toHaveBeenCalled();
   });
@@ -705,7 +705,7 @@ describe(SpreadsheetComponent.name, () => {
   it('unhideColumnRight', () => {
     expect(component.unhideColumnRight(1)).toEqual(-1);
     // Cover for contextMenu
-    spyOn(component.flexGrid, 'hitTest').and.returnValue(<any>{panel: {}} as any);
+    jest.spyOn(component.flexGrid, 'hitTest').mockReturnValue(<any>{panel: {}} as any);
     component.contextMenu(new PointerEvent('contextmenu', { clientX: 10, clientY: 10 }));
   });
 
@@ -719,7 +719,7 @@ describe(SpreadsheetComponent.name, () => {
     component.getFormattedGridFooterText(component.flexGrid.rows[0], column1);
 
     // Cover for contextMenu
-    spyOn(component.flexGrid, 'hitTest').and.returnValue(<any>{} as any);
+    jest.spyOn(component.flexGrid, 'hitTest').mockReturnValue(<any>{} as any);
     component.contextMenu(new PointerEvent('contextmenu', { clientX: 10, clientY: 10 }));
   });
 
@@ -843,7 +843,7 @@ describe(SpreadsheetComponent.name, () => {
     state.setFooterDescriptionOrName('footer');
     state.clearGridRows();
 
-    spyOn(state, 'updateRows').and.throwError('error');
+    jest.spyOn(state, 'updateRows').mockImplementation(() => { throw new Error('error'); });
     state.viewTableRowsChanged(ViewTableRowsChangedReason.refresh);
     wrapper.numberOfPaddingRows += 2;
     wrapper.resetNumberOfPaddingRows();
@@ -953,7 +953,7 @@ describe(SpreadsheetComponent.name, () => {
     component.onCustomDroplistChanged('f1');
     component.initCustomEditor(document.createElement('input'), false);
 
-    spyOn(component, 'isAssemblyRow').and.returnValue(true as any);
+    jest.spyOn(component, 'isAssemblyRow').mockReturnValue(true as any);
     component.autoCompleteCellTextColor(0, 1);
 
     // taxable
@@ -986,7 +986,7 @@ describe(SpreadsheetComponent.name, () => {
 
     component.createDroplistSourceColumnInfo(viewColumns[0]);
 
-    const spy = spyOn(component.columnModal, 'show');
+    const spy = jest.spyOn(component.columnModal, 'show');
     component.onTextInputKeydown(createKeyboardEvent('c', true, false));
     component.editColumnLabel(1);
     component.editColumnFormat(1);
@@ -1000,9 +1000,9 @@ describe(SpreadsheetComponent.name, () => {
     gridOptions.rowHeight = RowHeight.medium;    
 
     const service: UserAppSettingManager = TestBed.inject(UserAppSettingManager);
-    const serviceSpyOn = spyOn(service, 'getSettings');  
+    const serviceSpyOn = jest.spyOn(service, 'getSettings');  
     userDataModelValue.gridSettings = { gridOptions };
-    serviceSpyOn.and.returnValue(of(userDataModelValue));
+    serviceSpyOn.mockReturnValue(of(userDataModelValue));
 
     component.ngOnInit();
     component.ngAfterViewInit();
@@ -1018,7 +1018,7 @@ describe(SpreadsheetComponent.name, () => {
     const range2 = SelectionCellRange.createCellSelection(1,2,3,2);
     
     selection.ranges = [range1];
-    spyOn(component.viewState, 'getSelection').and.returnValue(selection);  
+    jest.spyOn(component.viewState, 'getSelection').mockReturnValue(selection);  
 
     let result = component.getSelectedSingleCellIndexes();
     expect(result.rowIndex).toBe(1);
