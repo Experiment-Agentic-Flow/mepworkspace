@@ -263,6 +263,26 @@ describe('TakeoffCalculatorComponent', () => {
     expect(emit).toHaveBeenCalledWith({previous: true, moveToZero: true});
   });
 
+  it('should clear the new pass when is called onAddOrSubtractOrUpdateClicked', () => {
+    component.passTable = new PassTable();
+    component.passTable.createNewPass(PassType.New, "", [new PassValue("", "sqft", 5)], new PassValue("", "sqft", 5));
+
+    let existingPass = component.passTable.passes.last();
+
+    existingPass.values = [{ name: "test", value: 5, unit:"ft"}]
+    existingPass.result.value = 10;
+    existingPass.result.unit = "ft";
+    existingPass.remark = "remark";
+
+    component.onUpdateClicked();
+
+    expect(existingPass.values[0].value).toBe(0);
+    expect(existingPass.values[0].unit).toBe("ft");
+    expect(existingPass.result.value).toBe(0);
+    expect(existingPass.result.unit).toBe("ft");
+    expect(existingPass.remark).toBe("");
+  });
+
   it('should emit onAddResult and onSubtractResult', () => {
     component.calculationResultLogic.setValueDirect(12);
     const onAddSpy = spyOn(component.addToQuantity, 'emit');
