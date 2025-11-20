@@ -6,7 +6,7 @@ import { FocusHelper, FormatParse, TranslationLanguageChanged } from '@hcworkspa
 import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { ModifyCellsCellData, ModifyCellsConfirmResult, ModifyCellsOperation, ModifyCellsState } from './modify-cells-model';
 import { ModifyCellsUtils } from './modify-cells-utils';
-import { CommonModule } from '@angular/common';
+
 import { FormsModule } from '@angular/forms';
 
 @Component({
@@ -15,7 +15,7 @@ import { FormsModule } from '@angular/forms';
   styleUrls: [
     './modify-cells.component.css'
   ],
-  imports: [CommonModule, TranslocoModule, UiCommonModule, FormsModule]
+  imports: [TranslocoModule, UiCommonModule, FormsModule]
 })
 export class ModifyCellsComponent implements OnDestroy, AfterViewChecked {
   readonly dialogWidth = 350;

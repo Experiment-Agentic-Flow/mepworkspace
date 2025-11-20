@@ -23,14 +23,13 @@ import { FieldPath, FieldUtils, FocusHelper, FormatParse, TranslationLanguageCha
 import { DataType, SimpleColumnInfo } from '@hcworkspace/ecui/utils-common-model';
 import { DropdownItem, EmptyStateData, FindState, SearchProvider } from '@hcworkspace/ecui/ui-common';
 import { TradePieceListCheckBox, TradePieceListCheckBoxChange, TradePieceListSidePanelComponent } from "../../containers/tradepiecelist-sidepanel/tradepiecelist-sidepanel.component";
-import { NgIf } from "@angular/common";
+
 
 @Component({
   selector: "twineworkspace-labeq-creworfleet",
   templateUrl: "./labeq-crewfleet.component.html",
   styleUrls: ["./labeq-crewfleet.component.scss"],
-  imports: [TranslocoDirective, BreadcrumbComponent, NgIf, TextInputComponent, AutoCompleteComponent, TableComponent, 
-    StatusBarComponent, TradePieceListSidePanelComponent]
+  imports: [TranslocoDirective, BreadcrumbComponent, TextInputComponent, AutoCompleteComponent, TableComponent, StatusBarComponent, TradePieceListSidePanelComponent]
 })
 export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChecked, AfterViewInit {
   @Input('crewOrFleet') crewOrFleet: LabEqCrewDto;

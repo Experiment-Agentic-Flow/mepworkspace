@@ -10,14 +10,14 @@ import { FilterModel } from './filter-model';
 import { EmptyStateData, EmptyStateComponent } from '../empty-state/empty-state.component';
 import { FilterItem } from '../filters/filter-conditions/filter-source';
 import { ClickOnEnterOrSpaceDirective } from '@hcworkspace/ecui/utils-common';
-import { NgClass, NgIf, NgFor } from '@angular/common';
+import { NgClass } from '@angular/common';
 import { FilterRowComponent } from './filter-row.component';
 
 @Component({
   selector: 'twineworkspace-filter-panel',
   templateUrl: './filter-panel.component.html',
   styleUrls: ['./filter-panel.component.scss'],
-  imports: [TranslocoDirective, ClickOnEnterOrSpaceDirective, NgClass, EmptyStateComponent, NgIf, NgFor, FilterRowComponent]
+  imports: [TranslocoDirective, ClickOnEnterOrSpaceDirective, NgClass, EmptyStateComponent, FilterRowComponent]
 })
 export class FilterPanelComponent implements AfterViewChecked, OnDestroy {
   @Input('allViewConditionInfo') set setAllViewConditionInfo(value: ViewConditionInfo[]) {

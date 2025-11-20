@@ -10,14 +10,14 @@ import { LabEqItem } from '../../models/labeqitemrow';
 import { LabEqDbTableDefinition, TableType } from '../../models/tables';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { TitleBarMode, TitleBarService } from '@hcworkspace/ecui/ui-common';
-import { NgIf } from '@angular/common';
+
 import { LabEqDbTableComponent } from '../../components/labeq-db-table/labeq-db-table.component';
 
 @Component({
   selector: 'twineworkspace-labeqdb-tables',
   templateUrl: './db-tables-container.html',
   styleUrls: ['./db-tables-container.scss'],
-  imports: [TranslocoDirective, BreadcrumbComponent, TextInputComponent, NgIf, LabEqDbTableComponent, SpinnerComponent]
+  imports: [TranslocoDirective, BreadcrumbComponent, TextInputComponent, LabEqDbTableComponent, SpinnerComponent]
 })
 export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
   readonly breadcrumbItems: BreadcrumbItem[] = [];

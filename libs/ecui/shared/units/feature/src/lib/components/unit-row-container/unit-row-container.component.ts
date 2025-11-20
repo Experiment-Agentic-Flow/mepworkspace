@@ -21,7 +21,7 @@ import {
 } from '@hcworkspace/ecui/ui-common';
 import { FieldUtils } from '@hcworkspace/ecui/utils-common';
 import { UnitDto } from '@hcworkspace/ecui/shared/units/data-access';
-import { NgClass, NgIf } from '@angular/common';
+import { NgClass } from '@angular/common';
 import { UnitRowExpandedComponent } from '../unit-row-expanded/unit-row-expanded.component';
 
 export const UnitComponentConsts = {
@@ -41,8 +41,7 @@ export const UnitComponentConsts = {
   selector: 'twineworkspace-unit-row-container',
   templateUrl: './unit-row-container.component.html',
   styleUrls: ['./unit-row-container.component.scss'],
-  imports: [TranslocoDirective, NgClass, NgIf, TextInputComponent, BsComboBoxComponent, 
-    MoreMenuComponent, UnitRowExpandedComponent]
+  imports: [TranslocoDirective, NgClass, TextInputComponent, BsComboBoxComponent, MoreMenuComponent, UnitRowExpandedComponent]
 })
 export class UnitRowContainerComponent implements OnInit, OnDestroy {
   @Input('unitRow') set setUnit(value: EditingUnitRow) {

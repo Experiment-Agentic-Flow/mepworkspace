@@ -6,31 +6,34 @@
         (click)="addNewSortRow()" click-on-enter-or-space>
         <div id="add-sort-group" class="row align-items-center">
           <i id="add-circle-icon" ngClass="ticons ticons ticons-add_circle" class="col-auto"
-            style="line-height: inherit !important; font-size:23px"></i>
+          style="line-height: inherit !important; font-size:23px"></i>
           <span style="font-size: 12px; padding-left: 5px;"
-            class="col-auto">{{tl('addSort')}}</span>
+          class="col-auto">{{tl('addSort')}}</span>
         </div>
       </div>
     </div>
-    <ng-template #noSortGroupApplied>
-      <twineworkspace-empty-state
-        [id]="id + '-noSortGroupApplied'"
-        icon="info_outline.svg"
-        iconWidth="60px"
-        [isHorizontal]="false"
-        maxTextWidth="320px"
-        [title]="(disabled && disabledEmptyStateData) ? disabledEmptyStateData.title : emptyStateData.title"
-        [innerText]="(disabled && disabledEmptyStateData) ? disabledEmptyStateData.innerText : emptyStateData.innerText">
-      </twineworkspace-empty-state>
-    </ng-template>
   </div>
-  <div *ngIf="allEditingViewSortInfo?.length > 0; else noSortGroupApplied">
-    <div #divSortGroupRow *ngFor="let editingSortInfo of allEditingViewSortInfo">
-      <twineworkspace-group-sort-row [editingViewSortInfo]="editingSortInfo" [allEditingViewSortInfo]="allEditingViewSortInfo"
-        [fieldInfoDisplayCategories]="fieldInfoDisplayCategories" [divSortGroupRow]="divSortGroupRow" [showTrashIcon]="showTrashIcon" 
-        [createGroupOrSortHeadingTotals]="createGroupOrSortHeadingTotals"
-        (onEditingViewSortInfoUpdate)="updateSortRow($event)" (sortRemoved)="sortRemoved.emit($event)">
-      </twineworkspace-group-sort-row>
+  @if (allEditingViewSortInfo?.length > 0) {
+    <div>
+      @for (editingSortInfo of allEditingViewSortInfo; track editingSortInfo) {
+        <div #divSortGroupRow>
+          <twineworkspace-group-sort-row [editingViewSortInfo]="editingSortInfo" [allEditingViewSortInfo]="allEditingViewSortInfo"
+            [fieldInfoDisplayCategories]="fieldInfoDisplayCategories" [divSortGroupRow]="divSortGroupRow" [showTrashIcon]="showTrashIcon"
+            [createGroupOrSortHeadingTotals]="createGroupOrSortHeadingTotals"
+            (onEditingViewSortInfoUpdate)="updateSortRow($event)" (sortRemoved)="sortRemoved.emit($event)">
+          </twineworkspace-group-sort-row>
+        </div>
+      }
     </div>
-  </div>
+  } @else {
+    <twineworkspace-empty-state
+      [id]="id + '-noSortGroupApplied'"
+      icon="info_outline.svg"
+      iconWidth="60px"
+      [isHorizontal]="false"
+      maxTextWidth="320px"
+      [title]="(disabled && disabledEmptyStateData) ? disabledEmptyStateData.title : emptyStateData.title"
+      [innerText]="(disabled && disabledEmptyStateData) ? disabledEmptyStateData.innerText : emptyStateData.innerText">
+    </twineworkspace-empty-state>
+  }
 </div>

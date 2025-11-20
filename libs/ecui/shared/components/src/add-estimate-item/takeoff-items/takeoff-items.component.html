@@ -10,50 +10,53 @@
   (mouseenter)="showIcons = true"
   (mouseleave)="showIcons = false"
   #estimateTakeoffItem
->
+  >
   <!-- [style.backgroundColor]="backgroundColor" -->
   <!-- <div id="Takeoff-item-row-haticon" class="col-auto pl-3 pr-3" style="height: 17px; margin-top: 2px;">
-    <i class="ticons ticons-hard_hat" style="font-size: 16px; color:#363545;"></i>
-  </div> -->
-  <div class="col h-100 pl-3" style="width: calc(100% - 70px)">
-    <div id="Takeoff-item-row-code-desc" class="row align-items-center h-100">
-      <div
-        id="Takeoff-item-row-code"
-        class="col-auto pr-2 takeoff-item-text text-truncate"
-        title="{{ item?.keyFieldDisplayValue }}"
-        style="width: 75px; height: 24px; margin-top: 4px"
+  <i class="ticons ticons-hard_hat" style="font-size: 16px; color:#363545;"></i>
+</div> -->
+<div class="col h-100 pl-3" style="width: calc(100% - 70px)">
+  <div id="Takeoff-item-row-code-desc" class="row align-items-center h-100">
+    <div
+      id="Takeoff-item-row-code"
+      class="col-auto pr-2 takeoff-item-text text-truncate"
+      title="{{ item?.keyFieldDisplayValue }}"
+      style="width: 75px; height: 24px; margin-top: 4px"
       >
-        {{ item?.keyFieldDisplayValue }}
-      </div>
-      <div
-        id="Takeoff-item-row-description"
-        class="col-auto h-100 pl-2 pr-5 mt-1"
-        style="width: calc(100% - 75px); outline: none"
-      >
-        <text-input
-          [id]="'item-' + item?.id + index"
-          [textInput]="item?.descriptionLogic"
-          placeHolder="{{ tl(item?.isAssembly ? 'enterAssemblyNamePlaceholder' : 'enterItemDescriptionPlaceholder') }}"
-          [isCssMedium]="true"
-          [isReadOnly]="!item.onEditDesc"
-          [inheritBackground]="true"
-          [isCssNoBorder]="true"
-          [cursor]= "!item.onEditDesc ? 'pointer' : ''"
-          title="{{ item?.descriptionLogic?.value }}"
-          (editingComplete)="descriptionEditingComplete()"
-          (focusin)="onFocusDescription()"
-          [isBubbleErrorToolTip]="true"
-          [maxLength]="consts.maxLengths.description + 1"
-          [restoreFocusOnError]="false"
-          [simulateNextInputControlOnEnter]="false"
-          #descriptionInput
-        >
-        </text-input>
-      </div>
+      {{ item?.keyFieldDisplayValue }}
     </div>
-    <div *ngIf="showSpace" style="height: 85px"></div>
+    <div
+      id="Takeoff-item-row-description"
+      class="col-auto h-100 pl-2 pr-5 mt-1"
+      style="width: calc(100% - 75px); outline: none"
+      >
+      <text-input
+        [id]="'item-' + item?.id + index"
+        [textInput]="item?.descriptionLogic"
+        placeHolder="{{ tl(item?.isAssembly ? 'enterAssemblyNamePlaceholder' : 'enterItemDescriptionPlaceholder') }}"
+        [isCssMedium]="true"
+        [isReadOnly]="!item.onEditDesc"
+        [inheritBackground]="true"
+        [isCssNoBorder]="true"
+        [cursor]= "!item.onEditDesc ? 'pointer' : ''"
+        title="{{ item?.descriptionLogic?.value }}"
+        (editingComplete)="descriptionEditingComplete()"
+        (focusin)="onFocusDescription()"
+        [isBubbleErrorToolTip]="true"
+        [maxLength]="consts.maxLengths.description + 1"
+        [restoreFocusOnError]="false"
+        [simulateNextInputControlOnEnter]="false"
+        #descriptionInput
+        >
+      </text-input>
+    </div>
   </div>
-  <div *ngIf="item?.isRowSelected || showIcons || isSelected" id="Takeoff-item-edit-icon" class="col-auto pr-3" style="height: 15px" title="{{ tl(item?.isAssembly ? 'editAssemblyDescriptionTooltip' : 'editItemDescriptionTooltip') }}">
+  @if (showSpace) {
+    <div style="height: 85px"></div>
+  }
+</div>
+@if (item?.isRowSelected || showIcons || isSelected) {
+  <div id="Takeoff-item-edit-icon" class="col-auto pr-3" style="height: 15px" title="{{ tl(item?.isAssembly ? 'editAssemblyDescriptionTooltip' : 'editItemDescriptionTooltip') }}">
     <i
       class="ticons ticons-edit takeoff-item-icon"
       (click)="focusDescription()"
@@ -61,13 +64,14 @@
       tabindex="0"
     ></i>
   </div>
+}
+@if (item?.isRowSelected || showIcons || isSelected) {
   <div
-   *ngIf="item?.isRowSelected || showIcons || isSelected"
     id="Takeoff-item-duplicate-icon"
     class="col-auto pr-3"
     style="height: 15px"
     title="{{ tl(item?.isAssembly ? 'duplicateAssemblyTooltip' : 'duplicateItemTooltip') }}"
-  >
+    >
     <i
       class="ticons ticons-library_add takeoff-item-icon"
       (click)="duplicateTakeoffItem(item)"
@@ -75,7 +79,9 @@
       (keydown)="onKeyupDuplicateTakeoffItems($event, item)"
     ></i>
   </div>
-  <div *ngIf="item?.isRowSelected || showIcons || isSelected" id="Takeoff-item-cancel-icon" class="col-auto pr-3" style="height: 15px" title="{{ tl(item?.isAssembly ? 'deleteAssemblyTooltip' : 'deleteItemTooltip') }}">
+}
+@if (item?.isRowSelected || showIcons || isSelected) {
+  <div id="Takeoff-item-cancel-icon" class="col-auto pr-3" style="height: 15px" title="{{ tl(item?.isAssembly ? 'deleteAssemblyTooltip' : 'deleteItemTooltip') }}">
     <i
       class="ticons ticons-cancel takeoff-item-icon"
       (click)="removeTakeoffItem(item)"
@@ -83,4 +89,5 @@
       (keydown)="onKeyupRemoveTakeoffItems($event, item)"
     ></i>
   </div>
+}
 </div>

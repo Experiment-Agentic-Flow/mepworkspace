@@ -20,13 +20,13 @@ import { LabEqService } from "../../utils/labeq-service";
 import { filter, takeUntil } from 'rxjs/operators';
 import { UserAppSettingManager } from '@hcworkspace/ecui/ui-common';
 import { UserAppSettingsLabEqDb, UserDataModelValue } from '@hcworkspace/ecui/ui-common-model';
-import { NgIf, NgClass } from '@angular/common';
+import { NgClass } from '@angular/common';
 
 @Component({
   selector: 'twineworkspace-labor-equipment-dbs-table',
   templateUrl: './labeq-db-table.component.html',
   styleUrls: ['./labeq-db-table.component.scss'],
-  imports: [TranslocoDirective, NgIf, NgClass, TableComponent, BsConfirmModalComponent]
+  imports: [TranslocoDirective, NgClass, TableComponent, BsConfirmModalComponent]
 })
 export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecked, AfterViewInit {
   @Input() items: LabEqItem[];

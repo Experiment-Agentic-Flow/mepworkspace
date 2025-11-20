@@ -1,35 +1,41 @@
 <div *transloco="let tl" style="width: 497px;">
-    <div style="font-size: 14px; font-weight: 600; padding-bottom: 5px;">{{tl('projects.projectMember.title')}}</div>
-    <div *ngIf="connectRole==='ADMIN'" class="row w-100" style="padding-bottom: 5px">
-        <div class="col" style="padding-right: 5px;">
-            <text-input [id]="'email'" 
-                placeHolder="{{tl('projects.projectMember.userEmailAddress')}}" label="{{tl('projects.projectMember.inviteNew')}}" 
-                [textInput]="inviteLogic" [maxLength]="maxEmailLength + 1"
-                [isCssMedium]="true" [includeMagicLabel]="true"
-                (keydown)="onKeyDown($event)" [isBubbleErrorToolTip]="true">
-                <!-- Don't handle editingComplete since it may be premature -->
-            </text-input>
-        </div>
-        <div class="col-auto" style="padding-top: 22px;">
-            <primary-button [id]="'invite'" text="{{tl('projects.projectMember.invite')}}" title="{{tl('projects.projectMember.invite')}}" height="37px" 
-                [disabled]="inviteDisabled" (onButton)="invite()">
-            </primary-button>
-        </div>
+  <div style="font-size: 14px; font-weight: 600; padding-bottom: 5px;">{{tl('projects.projectMember.title')}}</div>
+  @if (connectRole==='ADMIN') {
+    <div class="row w-100" style="padding-bottom: 5px">
+      <div class="col" style="padding-right: 5px;">
+        <text-input [id]="'email'"
+          placeHolder="{{tl('projects.projectMember.userEmailAddress')}}" label="{{tl('projects.projectMember.inviteNew')}}"
+          [textInput]="inviteLogic" [maxLength]="maxEmailLength + 1"
+          [isCssMedium]="true" [includeMagicLabel]="true"
+          (keydown)="onKeyDown($event)" [isBubbleErrorToolTip]="true">
+          <!-- Don't handle editingComplete since it may be premature -->
+        </text-input>
+      </div>
+      <div class="col-auto" style="padding-top: 22px;">
+        <primary-button [id]="'invite'" text="{{tl('projects.projectMember.invite')}}" title="{{tl('projects.projectMember.invite')}}" height="37px"
+          [disabled]="inviteDisabled" (onButton)="invite()">
+        </primary-button>
+      </div>
     </div>
-    <table style="width: 100%; margin-top: 10px;">
-        <tr style="background-color: #f9f9fb; height: 37px;" class="align-items-center">
-            <td class="header-label" style="padding-left: 5px;">{{tl('projects.projectMember.columnName')}}</td>
-            <td class="header-label" style="width: 100px">{{tl('projects.projectMember.columnRole')}}</td>
-            <td style="width: 40px"></td>
-        </tr>
-        <tr *ngFor="let member of members" style="height: 37px; border-bottom: 1px solid #e2e2e7;" class="align-items-center">
-            <td style="padding-left: 5px;">{{member.fullname}}</td>
-            <td>{{getRole(member.role)}} </td>
-            <td>
-                <more-menu *ngIf="canRemove(member)" [id]="'more-' + member.id" [items]="moreMenuItems" (onItem)="onMoreMenuItem($event, member.id)"></more-menu>
-            </td>
-        </tr>
-    </table>
+  }
+  <table style="width: 100%; margin-top: 10px;">
+    <tr style="background-color: #f9f9fb; height: 37px;" class="align-items-center">
+      <td class="header-label" style="padding-left: 5px;">{{tl('projects.projectMember.columnName')}}</td>
+      <td class="header-label" style="width: 100px">{{tl('projects.projectMember.columnRole')}}</td>
+      <td style="width: 40px"></td>
+    </tr>
+    @for (member of members; track member) {
+      <tr style="height: 37px; border-bottom: 1px solid #e2e2e7;" class="align-items-center">
+        <td style="padding-left: 5px;">{{member.fullname}}</td>
+        <td>{{getRole(member.role)}} </td>
+        <td>
+          @if (canRemove(member)) {
+            <more-menu [id]="'more-' + member.id" [items]="moreMenuItems" (onItem)="onMoreMenuItem($event, member.id)"></more-menu>
+          }
+        </td>
+      </tr>
+    }
+  </table>
 </div>
 
 <bs-confirm-modal #confirmModal [id]="'removeModal'" (okClicked)="confirmOk()" (cancelClicked)="confirmCancel()" [isBubbleErrorToolTip]="true"></bs-confirm-modal>

@@ -1,10 +1,14 @@
 <div class="flexColumnContainer" [ngClass]="[ isEstimatePage? 'header-alignment': 'project-header' ]" style="align-items: center; display: flex;">
-    <div id="title-header-text" class="flexColumnStatic project-header-text useEllipses">
-        <span *ngIf="!canWrite && title" title="" style="cursor: default;">{{title}}</span>
-        <div *ngIf="canWrite">TODO: text-input</div>
-    </div>
-    <!-- Commenting out search icon for now -->
-    <!-- <div *ngIf="!isSearchIconVisible" class="flexColumnFill">
-            <i class="ticons ticons-search" style="font-size:24px;color:#595868"></i>   
-        </div> -->
+  <div id="title-header-text" class="flexColumnStatic project-header-text useEllipses">
+    @if (!canWrite && title) {
+      <span title="" style="cursor: default;">{{title}}</span>
+    }
+    @if (canWrite) {
+      <div>TODO: text-input</div>
+    }
+  </div>
+  <!-- Commenting out search icon for now -->
+  <!-- <div *ngIf="!isSearchIconVisible" class="flexColumnFill">
+  <i class="ticons ticons-search" style="font-size:24px;color:#595868"></i>
+</div> -->
 </div>

@@ -1,6 +1,6 @@
 import { Component, Input, Output, EventEmitter, ChangeDetectorRef } from "@angular/core";
 import { ComboBoxComponent } from "../combobox.component";
-import { NgClass, NgIf, NgFor } from "@angular/common";
+import { NgClass } from "@angular/common";
 import { CustomCheckBoxComponent } from "../../custom-checkbox/custom-checkbox.component";
 
 @Component({
@@ -16,7 +16,7 @@ import { CustomCheckBoxComponent } from "../../custom-checkbox/custom-checkbox.c
         "(document:wheel)": "onWheel($event)",
         "(body:scroll)": "onScroll($event)"
     },
-    imports: [NgClass, NgIf, NgFor, CustomCheckBoxComponent]
+    imports: [NgClass, CustomCheckBoxComponent]
 })
 export class CheckBoxComboBoxComponent extends ComboBoxComponent {
     @Output() checkBoxChanged = new EventEmitter<string>();

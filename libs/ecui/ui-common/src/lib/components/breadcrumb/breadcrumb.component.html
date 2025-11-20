@@ -1,23 +1,27 @@
 <div class="row crumb-bar centerVertical">
-  <div *ngFor="let item of items; let i = index;" class="col-auto">
-    <div class="row">
-      <div class="col-auto crumb-title crumb-width pl-1 useEllipses"
-        [ngClass]="(items.length > 1 && i === items.length - 1)? 'col' : 'col-auto'"
-        [style.font-weight]="items[i].isLabelItem && ! items[i].isItalic ? 400 : 300" 
-        [style.font-style]="items[i].isItalic ? 'italic' : 'normal'">
-        @if (items[i].isClickItem || items[i].isRouteItem)
-        {
-          <a id="bcrumb{{i}}" tabindex="0" title="{{item.label}}" class="crumb-color" (click)="navigateTo(item)" click-on-enter-or-space>
-            {{((i==0 && item0TextOverride) ? item0TextOverride : item.label) }}
-          </a>
-        }
-        @else
-        {
+  @for (item of items; track item; let i = $index) {
+    <div class="col-auto">
+      <div class="row">
+        <div class="col-auto crumb-title crumb-width pl-1 useEllipses"
+          [ngClass]="(items.length > 1 && i === items.length - 1)? 'col' : 'col-auto'"
+          [style.font-weight]="items[i].isLabelItem && ! items[i].isItalic ? 400 : 300"
+          [style.font-style]="items[i].isItalic ? 'italic' : 'normal'">
+          @if (items[i].isClickItem || items[i].isRouteItem)
+            {
+            <a id="bcrumb{{i}}" tabindex="0" title="{{item.label}}" class="crumb-color" (click)="navigateTo(item)" click-on-enter-or-space>
+              {{((i==0 && item0TextOverride) ? item0TextOverride : item.label) }}
+            </a>
+          }
+          @else
+          {
           <span id="bcrumb{{i}}" title="{{item.label}}"
-            style="cursor: default;">{{((i==0 && item0TextOverride) ? item0TextOverride : item.label) }}</span>
+          style="cursor: default;">{{((i==0 && item0TextOverride) ? item0TextOverride : item.label) }}</span>
         }
       </div>
-      <div *ngIf="i !== items.length - 1" class="col-auto crumb-title" style="cursor: default;">&nbsp;&gt;&nbsp;</div>
+      @if (i !== items.length - 1) {
+        <div class="col-auto crumb-title" style="cursor: default;">&nbsp;&gt;&nbsp;</div>
+      }
     </div>
   </div>
+}
 </div>

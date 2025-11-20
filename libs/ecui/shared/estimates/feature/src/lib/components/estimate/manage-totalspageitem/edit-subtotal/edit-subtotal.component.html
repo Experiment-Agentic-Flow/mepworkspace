@@ -19,39 +19,40 @@
         [alwaysShowLabel]="true"
         (editingComplete)="onNameChange()"
         [restoreFocusOnError]="false"
-      >
+        >
       </text-input>
     </div>
   </div>
-    <!-- According to 2846 commented this -->
+  <!-- According to 2846 commented this -->
   <!-- <div *ngIf="showApplyTo" class="row justify-content-between" style="margin-left: 10px; margin-top: 15px; margin-right: 30px;">
-    <div class="col">
-      <auto-complete
-        rightIconIsMaterial="true"
-        [rightIcon]="'arrow_drop_down'"
-        iconSize="24px"
-        height="37px"
-        inputDivHeight="38px"
-        width="100%"
-        menuWidth="100%"
-        [id]="'apply-subtotals-combo'"
-        label="{{ tl('applyTo') }}"
-        [title]="toolTipApplySubtotalLogic"
-        [includeMagicLabel]="true"
-        [alwaysShowLabel]="true"
-        placeHolder="{{ tl('applyToPlaceholder') }}"
-        [textInput]="subtotalApplyToLogic"
-        [searchProvider]="subtotalSearchProvider"
-        [escapeKeyReverts]="applySubtotalEscKeyReverts"
-        [overrideCss]="true"
-        (suggestionSelected)="onSubtotalApplyToSelected($event)"
-        [isBubbleErrorToolTip]="true"
-        (suggestionEntered)="onSubtotalApplyToEntered()"
+  <div class="col">
+    <auto-complete
+      rightIconIsMaterial="true"
+      [rightIcon]="'arrow_drop_down'"
+      iconSize="24px"
+      height="37px"
+      inputDivHeight="38px"
+      width="100%"
+      menuWidth="100%"
+      [id]="'apply-subtotals-combo'"
+      label="{{ tl('applyTo') }}"
+      [title]="toolTipApplySubtotalLogic"
+      [includeMagicLabel]="true"
+      [alwaysShowLabel]="true"
+      placeHolder="{{ tl('applyToPlaceholder') }}"
+      [textInput]="subtotalApplyToLogic"
+      [searchProvider]="subtotalSearchProvider"
+      [escapeKeyReverts]="applySubtotalEscKeyReverts"
+      [overrideCss]="true"
+      (suggestionSelected)="onSubtotalApplyToSelected($event)"
+      [isBubbleErrorToolTip]="true"
+      (suggestionEntered)="onSubtotalApplyToEntered()"
       >
-      </auto-complete>
-    </div>
-  </div> -->
-  <div *ngIf="showType" class="row justify-content-between" style="margin-left: 10px; margin-top: 15px; margin-right: 30px;">
+    </auto-complete>
+  </div>
+</div> -->
+@if (showType) {
+  <div class="row justify-content-between" style="margin-left: 10px; margin-top: 15px; margin-right: 30px;">
     <div class="row radioButton">
       <div class="col-auto">
         <div class="row">
@@ -63,7 +64,7 @@
               [checked]="compoundingSelected"
               (click)="onRadioButtonSelected(true)"
               tabindex="-1"
-            />
+              />
           </div>
           <div class="col-auto centerVertical">
             <label for="compoundingRadioButton" class="compound-simple ml-2 mb-0">{{
@@ -82,7 +83,7 @@
               [checked]="!compoundingSelected"
               (click)="onRadioButtonSelected(false)"
               tabindex="-1"
-            />
+              />
           </div>
           <div class="col-auto centerVertical">
             <label for="simpleRadioButton" class="compound-simple ml-2 mb-0">{{
@@ -93,4 +94,5 @@
       </div>
     </div>
   </div>
+}
 </div>

@@ -2,9 +2,9 @@
   <div class="row">
     <div class="modal-title">{{ titleText }}</div>
     <div>
-    <i id="cancel" class="ticons ticons-content_close" tabindex="0" (click)="onCancel()" click-on-enter-or-space
-    style="left: 95%;position:absolute;color:#252A2E;font-size: 24px; cursor: pointer;"></i>
-  </div>
+      <i id="cancel" class="ticons ticons-content_close" tabindex="0" (click)="onCancel()" click-on-enter-or-space
+      style="left: 95%;position:absolute;color:#252A2E;font-size: 24px; cursor: pointer;"></i>
+    </div>
   </div>
 
   <div class="row">
@@ -17,25 +17,29 @@
     <table class="table">
       <thead id="Table">
         <tr class ="headerRow">
-          <td *ngFor="let columnInfo of columnInfos" [style.width.px]="columnInfo.width" data-placement="top">
-            {{ columnInfo.fieldDisplayName }}
-          </td>
+          @for (columnInfo of columnInfos; track columnInfo) {
+            <td [style.width.px]="columnInfo.width" data-placement="top">
+              {{ columnInfo.fieldDisplayName }}
+            </td>
+          }
         </tr>
       </thead>
       <tbody id="Table">
-        <tr
-          *ngFor="let row of columnHeadersLogic.rows"
-          style="line-height: 2.5; cursor: pointer; overflow-y: visible; color: #212529"
-        >
-          <td
-            *ngFor="let columnInfo of columnInfos"
-            [style.width.px]="columnInfo.width"
-            data-placement="top"
-            title="{{ row[columnInfo.fieldName] }}"
-          >
-            {{ row[columnInfo.fieldName] }}
-          </td>
-        </tr>
+        @for (row of columnHeadersLogic.rows; track row) {
+          <tr
+            style="line-height: 2.5; cursor: pointer; overflow-y: visible; color: #212529"
+            >
+            @for (columnInfo of columnInfos; track columnInfo) {
+              <td
+                [style.width.px]="columnInfo.width"
+                data-placement="top"
+                title="{{ row[columnInfo.fieldName] }}"
+                >
+                {{ row[columnInfo.fieldName] }}
+              </td>
+            }
+          </tr>
+        }
       </tbody>
     </table>
   </div>

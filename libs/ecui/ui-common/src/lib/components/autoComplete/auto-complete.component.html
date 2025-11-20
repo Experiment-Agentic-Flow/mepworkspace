@@ -1,44 +1,48 @@
-<input-label *ngIf="includeMagicLabel" [inputId]="id" [hasValue]="textInput.hasValue" [label]="label"
+@if (includeMagicLabel) {
+  <input-label [inputId]="id" [hasValue]="textInput.hasValue" [label]="label"
   [isCssMedium]="overrideCss" [alwaysShowLabel]="alwaysShowLabel"></input-label>
-<div id="{{id}}Bar" jquery-event-to-dom-event="show.bs.dropdown, hide.bs.dropdown"   [attr.data-test-field]="dataTestField + '-bar'" 
+}
+<div id="{{id}}Bar" jquery-event-to-dom-event="show.bs.dropdown, hide.bs.dropdown"   [attr.data-test-field]="dataTestField + '-bar'"
   (show.bs.dropdown)="onBsDropdown(true)" (hide.bs.dropdown)="onBsDropdown(false)" data-target="#dropdownList"
   [ngClass]="[overrideCss?'text-input-div-medium':'text-input-div', 'text-input-div-noborder']"
   [style.width]="width" [style.min-height]="height" [style.backgroundColor]="backgroundColor" [style.color]="color" [style.border]= "border"
-  [style]="usedByFlexGrid ? 'top: 0px; z-index: 1000' : ''" 
+  [style]="usedByFlexGrid ? 'top: 0px; z-index: 1000' : ''"
   (mousewheel)="$event.stopPropagation();">
-  <!-- data-toggle is required -->
-  <div id="{{id}}Button" [ngClass]="[disabled? '' : 'dropdown-toggle', 'centerVertical']" click-on-enter-or-space
-    attr.data-toggle="{{disabled? '' : 'dropdownList'}}" [style.width]="width">
-    <text-input #searchTextInput id="{{id}}Input" [textInput]="textInput" [disabled]="disabled" [divHeight]="inputDivHeight" [divWidth]="'calc(width - 2px)'" style="width: 100%"
-      [dataTestField]="dataTestField" 
-      [maxLength]="maxLength" [isCssMedium]="overrideCss" [isCssNoBorder]="isCssNoBorder" [placeHolder]="placeHolder"
-      [title]="title" [icon]="icon" [iconIsMaterial]="iconIsMaterial" [rightIcon]="rightIcon"
-      [rightIconIsMaterial]="rightIconIsMaterial" [iconSize]="iconSize" [escapeKeyReverts]="escapeKeyReverts" [isReadOnly]="isReadOnly" [isReadOnlyCell]="isReadOnlyCell"
-      [rightIconTabIndex]="-1" (focus)="onFocus()" (focusout)="onFocusOut($event)" [simulateNextInputControlOnEnter]="false"
-      (rightIconClick)="onRightIconClick()" (click)="textInputClick()" (keyup)="onKeyUp($event)" (keydown)="onKeyDown($event)" [isBubbleErrorToolTip]="isBubbleErrorToolTip"
-      [leftIcon]="leftIcon" [leftIconFontSize]="leftIconFontSize" [leftIconColor]="leftIconColor" (initialized)="initializer()" (editingComplete)="editingCompleted()"
-      (collapseDropdown)="hideDropdown()" [shouldCompactSpaces]="false">
-      <!-- Don't use TI's label-->
-      <!--[includeMagicLabel]="includeMagicLabel" [label]="label" [alwaysShowLabel]="alwaysShowLabel"-->
-    </text-input>
-  </div>
+<!-- data-toggle is required -->
+<div id="{{id}}Button" [ngClass]="[disabled? '' : 'dropdown-toggle', 'centerVertical']" click-on-enter-or-space
+  attr.data-toggle="{{disabled? '' : 'dropdownList'}}" [style.width]="width">
+  <text-input #searchTextInput id="{{id}}Input" [textInput]="textInput" [disabled]="disabled" [divHeight]="inputDivHeight" [divWidth]="'calc(width - 2px)'" style="width: 100%"
+    [dataTestField]="dataTestField"
+    [maxLength]="maxLength" [isCssMedium]="overrideCss" [isCssNoBorder]="isCssNoBorder" [placeHolder]="placeHolder"
+    [title]="title" [icon]="icon" [iconIsMaterial]="iconIsMaterial" [rightIcon]="rightIcon"
+    [rightIconIsMaterial]="rightIconIsMaterial" [iconSize]="iconSize" [escapeKeyReverts]="escapeKeyReverts" [isReadOnly]="isReadOnly" [isReadOnlyCell]="isReadOnlyCell"
+    [rightIconTabIndex]="-1" (focus)="onFocus()" (focusout)="onFocusOut($event)" [simulateNextInputControlOnEnter]="false"
+    (rightIconClick)="onRightIconClick()" (click)="textInputClick()" (keyup)="onKeyUp($event)" (keydown)="onKeyDown($event)" [isBubbleErrorToolTip]="isBubbleErrorToolTip"
+    [leftIcon]="leftIcon" [leftIconFontSize]="leftIconFontSize" [leftIconColor]="leftIconColor" (initialized)="initializer()" (editingComplete)="editingCompleted()"
+    (collapseDropdown)="hideDropdown()" [shouldCompactSpaces]="false">
+    <!-- Don't use TI's label-->
+    <!--[includeMagicLabel]="includeMagicLabel" [label]="label" [alwaysShowLabel]="alwaysShowLabel"-->
+  </text-input>
+</div>
 </div>
 
-<div class="dropdown" id="dropdownList"> 
+<div class="dropdown" id="dropdownList">
   <ul id="{{id}}DropDown" [class]="'dropdown-menu dropdown-list' + (usedByFlexGrid ? ' show' : '')" [ngClass]="{'dropdown-menu-right': alignMenuRight}"
-      [style.width]="menuWidth" [style.height]="menuHeight" style="max-height: 201px" (mousewheel)="$event.stopPropagation();" 
-      (mousedown)="$event.stopPropagation(); onMouseDownList($event);" (mouseup)="$event.stopPropagation();" (click)="$event.stopPropagation();">
-    <li *ngFor="let suggestion of suggestions; let i = index" id="{{id}}Suggestion{{i}}" tabindex="-1" class="dropdown-item dropdown-Row useEllipses centerVertical"
-      [attr.data-test-field]="dataTestField + '-' + i"  
-      style="color: #363545" [title]="suggestion.toString()"
-      [style.text-align]="itemTextAlign" [style.font-size]="itemFontSize" (click)="selectSuggestion(suggestion, $event)"
-      (focus)="onFocusDropdown();" (blur)="onBlurDropdown();"
-      (keydown)="onKeyDownItem($event, suggestion);"
-      (keyup)="onKeyUpItem($event);"
-      (mousewheel)="$event.stopPropagation();"
-      [style.background-color]="dropListSelectedIndex == i ? '#E2E2E7' : ''">
-      {{suggestionToString(suggestion)}}
-    </li>
+    [style.width]="menuWidth" [style.height]="menuHeight" style="max-height: 201px" (mousewheel)="$event.stopPropagation();"
+    (mousedown)="$event.stopPropagation(); onMouseDownList($event);" (mouseup)="$event.stopPropagation();" (click)="$event.stopPropagation();">
+    @for (suggestion of suggestions; track suggestion; let i = $index) {
+      <li id="{{id}}Suggestion{{i}}" tabindex="-1" class="dropdown-item dropdown-Row useEllipses centerVertical"
+        [attr.data-test-field]="dataTestField + '-' + i"
+        style="color: #363545" [title]="suggestion.toString()"
+        [style.text-align]="itemTextAlign" [style.font-size]="itemFontSize" (click)="selectSuggestion(suggestion, $event)"
+        (focus)="onFocusDropdown();" (blur)="onBlurDropdown();"
+        (keydown)="onKeyDownItem($event, suggestion);"
+        (keyup)="onKeyUpItem($event);"
+        (mousewheel)="$event.stopPropagation();"
+        [style.background-color]="dropListSelectedIndex == i ? '#E2E2E7' : ''">
+        {{suggestionToString(suggestion)}}
+      </li>
+    }
   </ul>
 </div>
 <div class="row">

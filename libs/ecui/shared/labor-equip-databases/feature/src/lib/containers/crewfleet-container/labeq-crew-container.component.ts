@@ -7,14 +7,14 @@ import { Subject } from "rxjs";
 import { takeUntil } from "rxjs/operators";
 import { FieldUtils } from "@hcworkspace/ecui/utils-common";
 import { FeatureFlagsApi } from "@hcworkspace/shared/feature-flags/api";
-import { NgIf } from "@angular/common";
+
 import { LabEqCrewFleetComponent } from "../../components/labeq-crewfleet/labeq-crewfleet.component";
 
 @Component({
   selector: "twineworkspace-labeqdb-crew-container",
   templateUrl: "./labeq-crew-container.component.html",
   styleUrls: ["./labeq-crew-container.component.scss"],
-  imports: [NgIf, LabEqCrewFleetComponent]
+  imports: [LabEqCrewFleetComponent]
 })
 export class LabEqCrewContainerComponent implements OnDestroy, OnInit {
   unsubscribe = new Subject<void>();

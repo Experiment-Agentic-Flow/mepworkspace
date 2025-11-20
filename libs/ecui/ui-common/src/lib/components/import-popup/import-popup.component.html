@@ -40,9 +40,11 @@
   ></list-manager>
 
   <div id="{{id}}-buttons" class="row justify-content-end" style="margin-top: 16px;">
-    <div *ngIf="showWarningMessage" class="mx-auto alert alert-danger alert-dismissible fade show">
+    @if (showWarningMessage) {
+      <div class="mx-auto alert alert-danger alert-dismissible fade show">
         <strong>{{ tl(warningMessageKey, warningMessageArgs) }}</strong>
-    </div>
+      </div>
+    }
     <div class="col-auto pr-4" style="display:inline-block; position: relative;">
       <primary-button [text]="cancelText" (onButton)="onCancel()" isButtonMedium="true" isColorChanged="true"
         width="77px" height="32px" borderRadius="2px" [id]="id + '-cancel'">

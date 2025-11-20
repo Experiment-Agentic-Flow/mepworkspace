@@ -1,14 +1,14 @@
 import { Component, EventEmitter, Output } from '@angular/core';
 import { PrimaryButtonComponent, SortingColumnHeadersLogic } from '@hcworkspace/ecui/ui-common';
 import { ColumnInfo } from '@hcworkspace/ecui/utils-common-model';
-import { NgFor } from '@angular/common';
+
 import { ClickOnEnterOrSpaceDirective } from '@hcworkspace/ecui/utils-common';
 
 @Component({
   selector: 'table-popup',
   templateUrl: './table-popup.component.html',
   styleUrls: ['./table-popup.component.scss'],
-  imports: [ClickOnEnterOrSpaceDirective, NgFor, PrimaryButtonComponent]
+  imports: [ClickOnEnterOrSpaceDirective, PrimaryButtonComponent]
 })
 export class TablePopupComponent {
   columnHeadersLogic = new SortingColumnHeadersLogic<object>();

@@ -1,18 +1,21 @@
-<div class="row align-items-center w-100" *ngFor="let wbsItem of wbsItems">
-  <div class="col">
-    <twineworkspace-estimate-wbs-item-row class="w-100" [wbsItem]="wbsItem" [leafWbsHierarchyId]="leafWbsHierarchyId" 
-    (wbsItemDoubleClicked)="wbsItemChildDoubleClicked($event)"
-    (wbsItemClicked)="wbsItemChildClicked($event)"
-    >
-    </twineworkspace-estimate-wbs-item-row>
-
-    <div class="row" *ngIf="wbsItem?.isExpanded">
-      <div class="col">
-        <twineworkspace-estimate-wbs-item-container [wbsItems]="wbsItem.children" [leafWbsHierarchyId]="leafWbsHierarchyId" 
+@for (wbsItem of wbsItems; track wbsItem) {
+  <div class="row align-items-center w-100">
+    <div class="col">
+      <twineworkspace-estimate-wbs-item-row class="w-100" [wbsItem]="wbsItem" [leafWbsHierarchyId]="leafWbsHierarchyId"
         (wbsItemDoubleClicked)="wbsItemChildDoubleClicked($event)"
-        (wbsItemClicked)="wbsItemChildClicked($event)">
-        </twineworkspace-estimate-wbs-item-container>
-      </div>
+        (wbsItemClicked)="wbsItemChildClicked($event)"
+        >
+      </twineworkspace-estimate-wbs-item-row>
+      @if (wbsItem?.isExpanded) {
+        <div class="row">
+          <div class="col">
+            <twineworkspace-estimate-wbs-item-container [wbsItems]="wbsItem.children" [leafWbsHierarchyId]="leafWbsHierarchyId"
+              (wbsItemDoubleClicked)="wbsItemChildDoubleClicked($event)"
+              (wbsItemClicked)="wbsItemChildClicked($event)">
+            </twineworkspace-estimate-wbs-item-container>
+          </div>
+        </div>
+      }
     </div>
   </div>
-</div>
+}

@@ -1,23 +1,29 @@
-<div *ngIf="visible" class="info-box"
+@if (visible) {
+  <div class="info-box"
   [ngClass]="{
     'info-box-stripe-default': boxType === 'info',
     'info-box-stripe-warning': boxType === 'warning',
     'info-box-stripe-error': boxType === 'error',
     'info-box-expanded': (isExpanded$ | async)
     }">
-
-  <div class="info-box-header" *transloco="let t; read:'summary.warningBox'">
+    <div class="info-box-header" *transloco="let t; read:'summary.warningBox'">
       <span class="info-box-header-title" data-test="header-text">{{headerText}}</span>
-      <a *ngIf="!(isExpanded$ | async)" [routerLink]="" (click)="isExpanded$.next(true)" class="info-box-header-link" data-test="show-details">
+      @if (!(isExpanded$ | async)) {
+        <a [routerLink]="" (click)="isExpanded$.next(true)" class="info-box-header-link" data-test="show-details">
           {{ t('viewDetails') }}
-      </a>
-      <a *ngIf="(isExpanded$ | async)" [routerLink]="" (click)="isExpanded$.next(false)" class="info-box-header-link" data-test="hide-details">
+        </a>
+      }
+      @if ((isExpanded$ | async)) {
+        <a [routerLink]="" (click)="isExpanded$.next(false)" class="info-box-header-link" data-test="hide-details">
           {{ t('hideDetails') }}
-      </a>
+        </a>
+      }
+    </div>
+    @if ((isExpanded$ | async)) {
+      <div class="info-box-body">
+        <ng-content></ng-content>
+      </div>
+    }
   </div>
-
-  <div class="info-box-body" *ngIf="(isExpanded$ | async)">
-    <ng-content></ng-content>
-  </div>
-</div>
+}
 

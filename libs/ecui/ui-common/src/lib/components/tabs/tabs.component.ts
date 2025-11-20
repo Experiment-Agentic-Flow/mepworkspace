@@ -1,6 +1,6 @@
 import { Component, Input, Output, EventEmitter } from "@angular/core"
 import { KeyboardEventKey } from "../common/keyboard";
-import { NgFor, NgIf, NgClass } from "@angular/common";
+import { NgClass } from "@angular/common";
 
 // A simple tabs control since our subscription of Wijmo doesn't have TabsPanel (but 5.20181.462 does); can be replaced by any better one.
 // It's based on https://blog.thoughtram.io/angular/2015/04/09/developing-a-tabs-component-in-angular-2.html
@@ -11,7 +11,7 @@ import { NgFor, NgIf, NgClass } from "@angular/common";
     styleUrls: [
         "./tabs.component.css"
     ],
-    imports: [NgFor, NgIf, NgClass]
+    imports: [NgClass]
 })
 export class TabsComponent {
     @Input() tabWidth: string;

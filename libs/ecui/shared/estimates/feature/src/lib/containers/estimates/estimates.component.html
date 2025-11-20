@@ -1,17 +1,21 @@
 <!-- Old style flex is simpler than BS 4's -->
 <div class="flexRowContainer w-100 m-0 p-0" *transloco="let tl">
-  <div *ngIf="!showTitleInTitleBar" id="libraries-title" class="flexRowStatic m-0">
-    <combo-title title="{{'estimates.title' | transloco}}" isSearchIconVisible="true" style="width: 100%">
-    </combo-title>
-  </div>
+  @if (!showTitleInTitleBar) {
+    <div id="libraries-title" class="flexRowStatic m-0">
+      <combo-title title="{{'estimates.title' | transloco}}" isSearchIconVisible="true" style="width: 100%">
+      </combo-title>
+    </div>
+  }
   <div class="flexRowFill flexRowContainer m-3" style="background-color: white">
     <div [ngClass]="{ 'row align-items-center justify-content-between ml-3 mr-4 mt-4 mb-2' : isProjectsPage }">
-      <div id="project-folder-table" *ngIf="isProjectsPage" class="col useEllipses">
-        <breadcrumb [items]="breadcrumbItems"></breadcrumb>
-      </div>
+      @if (isProjectsPage) {
+        <div id="project-folder-table" class="col useEllipses">
+          <breadcrumb [items]="breadcrumbItems"></breadcrumb>
+        </div>
+      }
 
       <div class="flexRowStatic" style="padding: 1em; height: 65px">
-        <div class="row search-section centerVertical">  
+        <div class="row search-section centerVertical">
           <div class="col mr-3">
             <searchbar
               [showSearch]="searchSettings.showSearch"
@@ -23,131 +27,138 @@
               (searchSettingsChanged)="onSearchSettingsChanged($event)"
             ></searchbar>
           </div>
- 
-          @if (!viewingProjectSpecificEstimates) 
-          {
+
+          @if (!viewingProjectSpecificEstimates)
+            {
             <primary-button class="col-auto" id='add-estimate'
               height="40px" text="{{'estimates.createButton' | transloco}}" (onButton)="navigateToCreate()">
             </primary-button>
           }
-          @else 
+          @else
           {
-            <bs-dropdown id='add-estimate1' [items]="addMenuItems"
-              height="40px" icon="wizard-chevron-down.svg" [isSvgIcon]="true" itemTextAlign="left" itemFontSize="14px" menuWidth="100%"
-              text="{{'estimates.addEstimate.text' | transloco}}" toolTipTextForButton="{{'estimates.addEstimate.text' | transloco}}">
-            </bs-dropdown>
-          }
-        </div>
+          <bs-dropdown id='add-estimate1' [items]="addMenuItems"
+            height="40px" icon="wizard-chevron-down.svg" [isSvgIcon]="true" itemTextAlign="left" itemFontSize="14px" menuWidth="100%"
+            text="{{'estimates.addEstimate.text' | transloco}}" toolTipTextForButton="{{'estimates.addEstimate.text' | transloco}}">
+          </bs-dropdown>
+        }
       </div>
     </div>
-  
-    <!-- Alert -->
-    <div>
-      <div *ngIf="isNotFound" #alert class="alert alert-danger alert-dismissible fade show" role="alert">
+  </div>
+
+  <!-- Alert -->
+  <div>
+    @if (isNotFound) {
+      <div #alert class="alert alert-danger alert-dismissible fade show" role="alert">
         <button type="button" class="close" aria-label="Close" (click)="closeAlert()">
           <span aria-hidden="true">&times;</span>
         </button>
         <strong>{{ notFound }}</strong>
       </div>
-      <div *ngIf="showAlert" #alert class="alert alert-primary " role="alert">
+    }
+    @if (showAlert) {
+      <div #alert class="alert alert-primary " role="alert">
         <strong>{{ alertMessage }}</strong>
       </div>
-    </div>
+    }
+  </div>
 
-    <div class="row">
-      <div class="column-header-row col centerVertical">
-        <div class="row w-100 h-100">
+  <div class="row">
+    <div class="column-header-row col centerVertical">
+      <div class="row w-100 h-100">
         <div class="col-auto column-header-cell" style="width: 52px">&nbsp;</div>
         <div id="header1" class="col-4 column-header-cell centerVertical" style="cursor: pointer">
-        <sorting-column-header 
-            fieldName="name" 
-            [isCssMedium]="true" 
-            label="{{'libraries.systemLevelTables.name' | transloco}}" 
+          <sorting-column-header
+            fieldName="name"
+            [isCssMedium]="true"
+            label="{{'libraries.systemLevelTables.name' | transloco}}"
             (onSortBy)="resortedRows()"
-            [columnHeadersLogic]="columnHeadersLogic"></sorting-column-header>
+          [columnHeadersLogic]="columnHeadersLogic"></sorting-column-header>
         </div>
 
-       <div id="header2" class="col-2 column-header-cell centerVertical" style="cursor: pointer">
-       <sorting-column-header 
-            fieldName="estimatorName" 
-            [isCssMedium]="true" 
-            label="{{'owner' | transloco}}" 
+        <div id="header2" class="col-2 column-header-cell centerVertical" style="cursor: pointer">
+          <sorting-column-header
+            fieldName="estimatorName"
+            [isCssMedium]="true"
+            label="{{'owner' | transloco}}"
             (onSortBy)="resortedRows()"
-            [columnHeadersLogic]="columnHeadersLogic"></sorting-column-header>
+          [columnHeadersLogic]="columnHeadersLogic"></sorting-column-header>
         </div>
 
         <div id="header3" class="col-2 column-header-cell centerVertical" style="cursor: pointer">
-        <sorting-column-header 
-            fieldName="modifiedDate" 
+          <sorting-column-header
+            fieldName="modifiedDate"
             dataType="{{columnHeadersLogic.dataTypeEnum.Date}}"
-            [isCssMedium]="true" 
-            label="{{'lastModified' | transloco}}" 
+            [isCssMedium]="true"
+            label="{{'lastModified' | transloco}}"
             (onSortBy)="resortedRows()"
-            [columnHeadersLogic]="columnHeadersLogic"></sorting-column-header>
+          [columnHeadersLogic]="columnHeadersLogic"></sorting-column-header>
         </div>
-      
+
         @if (!viewingProjectSpecificEstimates)
-        {
+          {
           <div id="header4" class="col-3 column-header-cell centerVertical" style="cursor: pointer">
             <sorting-column-header
-                fieldName="projectName" 
-                dataType="{{columnHeadersLogic.dataTypeEnum.String}}"
-                [isCssMedium]="true" 
-                label="{{'projects.createProject.projectName' | transloco}}" 
-                (onSortBy)="resortedRows()"
-                [columnHeadersLogic]="columnHeadersLogic"></sorting-column-header>
+              fieldName="projectName"
+              dataType="{{columnHeadersLogic.dataTypeEnum.String}}"
+              [isCssMedium]="true"
+              label="{{'projects.createProject.projectName' | transloco}}"
+              (onSortBy)="resortedRows()"
+            [columnHeadersLogic]="columnHeadersLogic"></sorting-column-header>
           </div>
         }
       </div>
-        <div class="col-auto">
+      <div class="col-auto">
         <div class="column-header-cell" style="width: 40px">&nbsp;</div>
       </div>
-      </div>
-      <!-- Scrolling performance is still good even w/ 300 rows (perhaps because each's controls are simple), hence no need for virtualization -->
-      <div class="container" [style.height]="'calc(100vh - 180px)'" style="overflow:auto;" *ngIf="estimatesLoaded">
-        <div *ngFor="let est of displayedEstimates | nonDeleted" id="estimate-row" class="row est-row est-table-row centerVertical"
-          [ngClass]="{ 'focused' : est.focused }">
-          <!-- TODO: Use a unique estimate icon-->
-          <div class="col w-100" style="height: 56px;" (click)="navigateToEstimate(est.id)" (focus)="est.focused = true" (focusout)="est.focused = false"
-            click-on-enter-or-space (keypress)="onKeyPress($event)" tabindex="0">
-            <div class="row">
-              <div style="text-align: center; font-size: 24px;" class="col-auto centerVertical"
-                (click)="navigateToEstimate(est.id)">
-                <i ngClass="ticons ticons-folder_project" style="padding-left: 14px; padding-right: 14px;"></i>
-              </div>
-              <div id="estimate-name" class="col-4 useEllipses est-cell" [title]="est.name" style="width: 'calc(100vw / 4)';"
-                (click)="navigateToEstimate(est.id)">
-                {{est.name}}
-              </div>
-              <div id="estimate-owner" class="col-2 useEllipses est-cell" [title]="est.estimatorName"
-                (click)="navigateToEstimate(est.id)">
-                {{est.estimatorName}}
-              </div>
-              <div id="last-modified-estimate" class="col-2 est-cell useEllipses" (click)="navigateToEstimate(est.id)">
-                {{ est.modifiedDate | formatDate}}
-              </div>
-
-              @if (!viewingProjectSpecificEstimates)
-              {
-                <div [ngClass]="[est.loadingProjectName ? 'project-name-loading' : '', 'col-3', 'est-cell', 'useEllipses']" (click)="navigateToEstimate(est.id)">
-                  <div class="row centerVertical">
-                    @if (est.notInvitedToProject)
-                    {
-                      <img class="col-auto ml-1 mr-1" src="/assets/estimation/images/not-invited-project.svg">
-                    }
-                    <div class="col" [title]="getEstimateDisplayProjectName(est)">{{getEstimateDisplayProjectName(est)}}</div>
-                  </div>
+    </div>
+    <!-- Scrolling performance is still good even w/ 300 rows (perhaps because each's controls are simple), hence no need for virtualization -->
+    @if (estimatesLoaded) {
+      <div class="container" [style.height]="'calc(100vh - 180px)'" style="overflow:auto;">
+        @for (est of displayedEstimates | nonDeleted; track est) {
+          <div id="estimate-row" class="row est-row est-table-row centerVertical"
+            [ngClass]="{ 'focused' : est.focused }">
+            <!-- TODO: Use a unique estimate icon-->
+            <div class="col w-100" style="height: 56px;" (click)="navigateToEstimate(est.id)" (focus)="est.focused = true" (focusout)="est.focused = false"
+              click-on-enter-or-space (keypress)="onKeyPress($event)" tabindex="0">
+              <div class="row">
+                <div style="text-align: center; font-size: 24px;" class="col-auto centerVertical"
+                  (click)="navigateToEstimate(est.id)">
+                  <i ngClass="ticons ticons-folder_project" style="padding-left: 14px; padding-right: 14px;"></i>
                 </div>
-              }
+                <div id="estimate-name" class="col-4 useEllipses est-cell" [title]="est.name" style="width: 'calc(100vw / 4)';"
+                  (click)="navigateToEstimate(est.id)">
+                  {{est.name}}
+                </div>
+                <div id="estimate-owner" class="col-2 useEllipses est-cell" [title]="est.estimatorName"
+                  (click)="navigateToEstimate(est.id)">
+                  {{est.estimatorName}}
+                </div>
+                <div id="last-modified-estimate" class="col-2 est-cell useEllipses" (click)="navigateToEstimate(est.id)">
+                  {{ est.modifiedDate | formatDate}}
+                </div>
+                @if (!viewingProjectSpecificEstimates)
+                  {
+                  <div [ngClass]="[est.loadingProjectName ? 'project-name-loading' : '', 'col-3', 'est-cell', 'useEllipses']" (click)="navigateToEstimate(est.id)">
+                    <div class="row centerVertical">
+                      @if (est.notInvitedToProject)
+                        {
+                        <img class="col-auto ml-1 mr-1" src="/assets/estimation/images/not-invited-project.svg">
+                      }
+                      <div class="col" [title]="getEstimateDisplayProjectName(est)">{{getEstimateDisplayProjectName(est)}}</div>
+                    </div>
+                  </div>
+                }
+              </div>
+            </div>
+            <div class="col-auto more-menu" style="width: 40px;">
+              <more-menu [items]="menuItems" (onItem)="moreClicked(est.id, $event)"></more-menu>
             </div>
           </div>
-          <div class="col-auto more-menu" style="width: 40px;">
-            <more-menu [items]="menuItems" (onItem)="moreClicked(est.id, $event)"></more-menu>
-          </div>
-        </div>
+        }
       </div>
-    </div>
+    }
   </div>
+</div>
 </div>
 
 <bs-confirm-modal #confirmDeleteModal [id]="'bs-confirm'" (okClicked)="confirmDelete($event)"
@@ -157,7 +168,7 @@
 <bs-simple-modal
   #nowhereToMoveToModal
   [id]="'nowhereToMoveToModal'"
->
+  >
 </bs-simple-modal>
 
 <twineworkspace-bs-component-modal [id]="'import-modal'" #importModal [style]="importModalStyle">

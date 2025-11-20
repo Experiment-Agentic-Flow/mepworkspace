@@ -19,7 +19,7 @@
             (initialized)="textAssemblyName.autoFocus(false)"
             [restoreFocusOnError]="true"
             [asterisk]="true"
-          >
+            >
           </text-input>
         </div>
         <div class="col-3">
@@ -36,7 +36,7 @@
             [isCssMedium]="true"
             (editingComplete)="assemblyCodeEditingComplete()"
             [disabled]="assemblyNameLogic.hasError"
-          >
+            >
           </text-input>
         </div>
       </div>
@@ -47,144 +47,157 @@
         <div class="col ml-3 mr-3">
           <div class="form-group mb-0">
             <label class="text-area-label" for="exampleFormControlTextarea1">Memo</label>
-            <label *ngIf="memoMax" class="text-area-label float-right" for="exampleFormControlTextarea1"
-              >{{ memo?.length }}/{{ memoMax }}</label
-            >
-            <textarea
-              class="form-control text-area memo"
-              id="exampleFormControlTextarea1"
-              rows="6"
-              tabindex="0"
-              placeholder=""
-              [maxlength]="memoMax"
-              [disabled]="assemblyNameLogic.hasError"
-              [(ngModel)]="memo"
-              (focusout)="updateAssembly()"
-              [title]="toolTipNote"
-            ></textarea>
-          </div>
-        </div>
-        <div class="col-6" style="align-items: flex-end; overflow: hidden">
-          <label class="text-area-label" for="exampleFormControlTextarea1">{{
-            tl('costLibrary.createAssembly.assemblyImage')
-          }}</label>
-          <div
-            class="justify-content-center image-div border"
-            [ngStyle]="{ cursor: !file && !imgSrc ? 'pointer' : 'default' }"
-            (click)="onAddImageDivClick($event)"
-            [ngClass]="assemblyNameLogic.hasError ? 'disabled-add-image' : ''"
-          >
-            <!-- File upload -->
-            <div class="row">
-              <i
-                *ngIf="!file && !imgSrc"
-                class="mx-auto"
-                (click)="fileBrowse($event)"
-                click-on-enter-or-space
-                tabindex="0"
-                class="ticons ticons-image_outline image-icon mx-auto"
-              >
-              </i>
-            </div>
-
-            <div>
-              <div>
-                <span
-                  *ngIf="!file && !imgSrc"
-                  tabindex="0"
-                  class="d-flex justify-content-center click-to-add-image"
-                  (click)="fileBrowse($event)"
-                  click-on-enter-or-space
-                  >{{ tl('costLibrary.createAssembly.addImage') }}</span
+            @if (memoMax) {
+              <label class="text-area-label float-right" for="exampleFormControlTextarea1"
+                >{{ memo?.length }}/{{ memoMax }}</label
                 >
-                <span *ngIf="!file && !imgSrc" class="d-flex justify-content-center pb-2 click-to-add-image">{{
-                  tl('projects.createProject.supportedImageFormat')
-                }}</span>
-              </div>
+              }
+              <textarea
+                class="form-control text-area memo"
+                id="exampleFormControlTextarea1"
+                rows="6"
+                tabindex="0"
+                placeholder=""
+                [maxlength]="memoMax"
+                [disabled]="assemblyNameLogic.hasError"
+                [(ngModel)]="memo"
+                (focusout)="updateAssembly()"
+                [title]="toolTipNote"
+              ></textarea>
             </div>
-            <!-- Remove file-->
-            <div *ngIf="file || imgSrc" style="display: flex" class="row">
-              <div style="margin: 15px auto 0 auto" class="col">
-                <div class="centerVertical row">
-                  <img
-                    id="img"
-                    src="{{ imgSrc }}"
-                    alt="{{ nomenclatureAssetTypeProject + ' image' }}"
-                    style="display: inline-block; height: 44px; width: 44px; max-width: 100%" class="col-auto"
-                  />
-                  <div
-                    *ngIf="file"
-                    class="filename useEllipses col"
-                    [title]="file?.name"
-                  >
-                    {{ file?.name }}
-                  </div>
-                  <div
-                    *ngIf="!file && imgSrc"
-                    class="filename useEllipses col"
-                    [title]="assembly?.imageName"
-                  >
-                    {{ assembly?.imageName }}
-                  </div>
-                </div>
-                <div class="d-flex justify-content-center pb-2 browse row">
-                  <div class="col-auto" style="width: 44px; max-width: 100%"></div>
-                  <a
-                    *ngIf="file || imgSrc"
-                    (click)="fileRemove($event)"
+          </div>
+          <div class="col-6" style="align-items: flex-end; overflow: hidden">
+            <label class="text-area-label" for="exampleFormControlTextarea1">{{
+              tl('costLibrary.createAssembly.assemblyImage')
+            }}</label>
+            <div
+              class="justify-content-center image-div border"
+              [ngStyle]="{ cursor: !file && !imgSrc ? 'pointer' : 'default' }"
+              (click)="onAddImageDivClick($event)"
+              [ngClass]="assemblyNameLogic.hasError ? 'disabled-add-image' : ''"
+              >
+              <!-- File upload -->
+              <div class="row">
+                @if (!file && !imgSrc) {
+                  <i
+                    class="mx-auto"
+                    (click)="fileBrowse($event)"
                     click-on-enter-or-space
                     tabindex="0"
-                    class="cursor-pointer col"
-                    style="text-align: center; padding-right: 20px;"
-                    >Remove</a
-                  >
+                    class="ticons ticons-image_outline image-icon mx-auto"
+                    >
+                  </i>
+                }
+              </div>
+
+              <div>
+                <div>
+                  @if (!file && !imgSrc) {
+                    <span
+                      tabindex="0"
+                      class="d-flex justify-content-center click-to-add-image"
+                      (click)="fileBrowse($event)"
+                      click-on-enter-or-space
+                      >{{ tl('costLibrary.createAssembly.addImage') }}</span
+                      >
+                    }
+                    @if (!file && !imgSrc) {
+                      <span class="d-flex justify-content-center pb-2 click-to-add-image">{{
+                        tl('projects.createProject.supportedImageFormat')
+                      }}</span>
+                    }
+                  </div>
+                </div>
+                <!-- Remove file-->
+                @if (file || imgSrc) {
+                  <div style="display: flex" class="row">
+                    <div style="margin: 15px auto 0 auto" class="col">
+                      <div class="centerVertical row">
+                        <img
+                          id="img"
+                          src="{{ imgSrc }}"
+                          alt="{{ nomenclatureAssetTypeProject + ' image' }}"
+                          style="display: inline-block; height: 44px; width: 44px; max-width: 100%" class="col-auto"
+                          />
+                        @if (file) {
+                          <div
+                            class="filename useEllipses col"
+                            [title]="file?.name"
+                            >
+                            {{ file?.name }}
+                          </div>
+                        }
+                        @if (!file && imgSrc) {
+                          <div
+                            class="filename useEllipses col"
+                            [title]="assembly?.imageName"
+                            >
+                            {{ assembly?.imageName }}
+                          </div>
+                        }
+                      </div>
+                      <div class="d-flex justify-content-center pb-2 browse row">
+                        <div class="col-auto" style="width: 44px; max-width: 100%"></div>
+                        @if (file || imgSrc) {
+                          <a
+                            (click)="fileRemove($event)"
+                            click-on-enter-or-space
+                            tabindex="0"
+                            class="cursor-pointer col"
+                            style="text-align: center; padding-right: 20px;"
+                            >Remove</a
+                            >
+                          }
+                        </div>
+                      </div>
+                    </div>
+                  }
+                  <input #myFileInput
+                    type="file"
+                    (change)="setFile($event)"
+                    style="border: 1px solid gray; cursor: pointer; margin: 5px; width: 300px"
+                    id="file"
+                    [accept]="accept"
+                    hidden="hidden"
+                    />
                 </div>
               </div>
             </div>
-            <input #myFileInput
-              type="file"
-              (change)="setFile($event)"
-              style="border: 1px solid gray; cursor: pointer; margin: 5px; width: 300px"
-              id="file"
-              [accept]="accept"
-              hidden="hidden"
-            />
           </div>
         </div>
-      </div>
-    </div>
-  </div>
-  <div class="row col-12" style="margin-top: -39px">
-    <div class="row col-6">
-      <!-- check boxes starts -->
-      <div class="row" style="padding-top: 12px">
-        <div class="pt-2">
-          <span id="toggle-cards" class="toggle-cards" [title]="tl('costLibrary.createAssembly.toggleCards')">
-            {{ tl('costLibrary.createAssembly.toggleCards') }}:
-          </span>
+        <div class="row col-12" style="margin-top: -39px">
+          <div class="row col-6">
+            <!-- check boxes starts -->
+            <div class="row" style="padding-top: 12px">
+              <div class="pt-2">
+                <span id="toggle-cards" class="toggle-cards" [title]="tl('costLibrary.createAssembly.toggleCards')">
+                  {{ tl('costLibrary.createAssembly.toggleCards') }}:
+                </span>
+              </div>
+              @for (item of assemblyCards; track item) {
+                <div class="col-auto pt-2" style="padding-right: 8px">
+                  <custom-checkbox
+                    id="checkbox-input-{{ item.key }}"
+                    [value]="item.key"
+                    [checked]="isChecked(item.key)"
+                    (onCheckbox)="checkBoxClicked(item.key)"
+                    [paddingLeft]="22"
+                    [disabled]="isDisabledCheckbox"
+                    >
+                  </custom-checkbox>
+                  <span
+                    id="checkbox-label-{{ item.key }}"
+                    [title]="item.text"
+                    class="useEllipses"
+                    (click)="checkBoxClicked(item.key)"
+                    style="width: 100%; font-size: 14px; cursor: pointer"
+                    >
+                    {{ item.text }}
+                  </span>
+                </div>
+              }
+            </div>
+          </div>
+          <!-- check boxes ends -->
         </div>
-        <div class="col-auto pt-2" style="padding-right: 8px" *ngFor="let item of assemblyCards">
-          <custom-checkbox
-            id="checkbox-input-{{ item.key }}"
-            [value]="item.key"
-            [checked]="isChecked(item.key)"
-            (onCheckbox)="checkBoxClicked(item.key)"
-            [paddingLeft]="22"
-            [disabled]="isDisabledCheckbox"
-          >
-          </custom-checkbox>
-          <span
-            id="checkbox-label-{{ item.key }}"
-            [title]="item.text"
-            class="useEllipses"
-            (click)="checkBoxClicked(item.key)"
-            style="width: 100%; font-size: 14px; cursor: pointer"
-          >
-            {{ item.text }}
-          </span>
-        </div>
       </div>
-    </div>
-    <!-- check boxes ends -->
-  </div>
-</div>

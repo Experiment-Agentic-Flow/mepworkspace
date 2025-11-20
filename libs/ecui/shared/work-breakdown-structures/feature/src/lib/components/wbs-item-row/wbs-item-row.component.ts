@@ -47,14 +47,13 @@ import {
   TranslationLanguageChanged,
 } from '@hcworkspace/ecui/utils-common';
 import { KeyQuantityType } from "@hcworkspace/ecui/shared/keyquantitytypes/data-access";
-import { NgStyle, NgIf, NgClass } from '@angular/common';
+import { NgStyle, NgClass } from '@angular/common';
 
 @Component({
   selector: "wbs-item-row",
   templateUrl: './wbs-item-row.component.html',
   styleUrls: ['./wbs-item-row.component.scss'],
-  imports: [TranslocoDirective, NgStyle, NgIf, NgClass, TextInputComponent, AutoCompleteComponent,
-     MoreMenuComponent, BsConfirmModalComponent, BsSimpleModalComponent]
+  imports: [TranslocoDirective, NgStyle, NgClass, TextInputComponent, AutoCompleteComponent, MoreMenuComponent, BsConfirmModalComponent, BsSimpleModalComponent]
 })
 export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked {
   // Also used as snackbar id

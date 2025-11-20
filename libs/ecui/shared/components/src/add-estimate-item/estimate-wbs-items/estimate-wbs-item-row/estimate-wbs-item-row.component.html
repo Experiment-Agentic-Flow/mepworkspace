@@ -8,15 +8,16 @@
       [ngStyle]="{ 'padding-left': getRowPadding(wbs) + 'px', 'background-color': getRowBackroundColor() }">
       <div class="col-auto pl-2 pr-3">
         <div class="row align-items-end">
-          <div *ngIf="wbs?.children?.length > 0; else noExpandIcon;" tabindex="0" class="col-auto text-center"
-            id="ExpandCollapseIcon" [ngClass]="{ 'div-circle': (wbs?.children?.length > 0)  }"
-            (keyup)="onKeyupExpandOrCollapse($event)" (keypress)="onKeyPressWbsRowControl($event)">
-            <i [ngClass]="'ticons ticons-' + (wbs?.isExpanded ? 'chevron_down' : 'chevron_right')"
+          @if (wbs?.children?.length > 0) {
+            <div tabindex="0" class="col-auto text-center"
+              id="ExpandCollapseIcon" [ngClass]="{ 'div-circle': (wbs?.children?.length > 0)  }"
+              (keyup)="onKeyupExpandOrCollapse($event)" (keypress)="onKeyPressWbsRowControl($event)">
+              <i [ngClass]="'ticons ticons-' + (wbs?.isExpanded ? 'chevron_down' : 'chevron_right')"
               style="font-size: 24px; color: #6A6976; cursor: pointer;"></i>
-          </div>
-          <ng-template #noExpandIcon>
+            </div>
+          } @else {
             <div style="width: 32px;" id="ExpandCollapseIcon"></div>
-          </ng-template>
+          }
         </div>
       </div>
       <div id="estimate-wbs-item-code-description" class="col wbs-code-description text-truncate" [title]="wbs?.title">
