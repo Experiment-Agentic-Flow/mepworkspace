@@ -73,7 +73,7 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
   @ViewChild('costTypeCantDeleteModal') costTypeCantDeleteModal: BsSimpleModalComponent;
 
   disableRowsExceptEditRow(costType: CostTypeVM) {
-    return this.allCostTypes.any((ct) => ct.costType.id !== costType.id);
+    return this.allCostTypes.some((ct) => ct.costType.id !== costType.id);
   }
 
   constructor(
@@ -301,7 +301,7 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
   }
 
   get hasCostTypeError(): boolean {
-    return this.allCostTypes.any(
+    return this.allCostTypes.some(
       (costType) =>
         costType.pendingRestore ||
         (!costType.costType.isDeleted &&
@@ -327,7 +327,7 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
   }
 
   get addButtonIsDisabled(): boolean {
-    return this.allCostTypes.any((ct) => ! ct.costType.id);
+    return this.allCostTypes.some((ct) => ! ct.costType.id);
   }
 
   // a FIFO queue for processing changes to cost type orders

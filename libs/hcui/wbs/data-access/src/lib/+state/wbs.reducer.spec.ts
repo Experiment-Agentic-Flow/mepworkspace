@@ -4,6 +4,7 @@ import { WbsReferenceData } from '../models/wbsReferenceData';
 import { WbsTreeResponse } from '../models/wbsTreeResponse';
 import * as WbsActions from './wbs.actions';
 import { initialState, wbsReducer, WbsState } from './wbs.reducer';
+import { HcuiWbsEvents } from '@hcworkspace/hcui/wbs/api';
 
 describe('Wbs Reducer', () => {
   it('should set customerForest with forestId and the additionalTreesToCreate on createCustomerForestWbsSuccess', () => {
@@ -315,7 +316,7 @@ describe('Wbs Reducer', () => {
 
   it('createAdditionalTreesForForestSuccess action should set customerTrees', () => {
     const expectedCustomerTrees = [<any>{ forestId: 'id', treeId: 'tree123' }];
-    const action = WbsActions.createAdditionalTreesForForestSuccess({ customerTrees: expectedCustomerTrees });
+    const action = HcuiWbsEvents.createAdditionalTreesForForestSuccess({ customerTrees: expectedCustomerTrees });
 
     const newState = wbsReducer(initialState, action);
 
@@ -324,7 +325,7 @@ describe('Wbs Reducer', () => {
 
   it('setCustomerTrees action should set customerTrees', () => {
     const expectedCustomerTrees = [<any>{ forestId: 'id', treeId: 'tree123' }];
-    const action = WbsActions.setCustomerTrees({ customerTrees: expectedCustomerTrees });
+    const action = HcuiWbsEvents.setCustomerTrees({ customerTrees: expectedCustomerTrees });
 
     const newState = wbsReducer(initialState, action);
 

@@ -139,7 +139,7 @@ export class LabEqUserRateColumnRowComponent implements OnInit, OnDestroy {
     const newName = this.userRateColumnRow.nameLogic.value.trim();
       // this.userRateColumnRow.name = newName;
     const oldValue = this.userRateColumnRow.name;
-    const dupName = this.allUserRateColumnRows.firstOrDefault((ucr) => ucr != this.userRateColumnRow && ucr.name.toLowerCase() == newName.toLowerCase());
+    const dupName = this.allUserRateColumnRows.find((ucr) => ucr != this.userRateColumnRow && ucr.name.toLowerCase() == newName.toLowerCase());
     if(oldValue !== newName){
       if (this.rowUpdated)
         this.rowUpdated.emit({row: this.userRateColumnRow, fieldName: FieldPath.nameof<UserRateColumnRow>("name"), oldValue: oldValue});
@@ -237,7 +237,7 @@ export class LabEqUserRateColumnRowComponent implements OnInit, OnDestroy {
       this.checkedBaseRateColumnIds = [];
       if (this.allBaseRateColumns) {
         sumTo.forEach(id => {
-          const column = this.allBaseRateColumns.firstOrDefault(ct => ct.id === id);
+          const column = this.allBaseRateColumns.find(ct => ct.id === id);
           if(column) this.checkedBaseRateColumnIds.push(column.id);
         });
         if (this.allBaseRateColumns.length > 0 && this.allBaseRateColumns.length === this.checkedBaseRateColumnIds.length) {

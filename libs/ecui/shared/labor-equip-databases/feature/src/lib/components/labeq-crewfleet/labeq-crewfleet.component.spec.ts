@@ -102,18 +102,18 @@ describe(LabEqCrewFleetComponent.name, () => {
             let tradePieceIsNotChecked = new TradePieceListCheckBoxChange(trades[1].id, false);
 
             component.onTradeOrPieceChecked(tradePieceIsChecked);
-            let row = component.memberRows.firstOrDefault(mr => mr.tradeId === trades[0].id);
+            let row = component.memberRows.find(mr => mr.tradeId === trades[0].id);
             expect(row).toBeInstanceOf(LabEqCrewMemberRow);
             expect(row.member.tradeId).toBe(component.selectedRow.member.tradeId);
             component.onTradeOrPieceChecked(tradePieceIsNotChecked);
-            row = component.memberRows.firstOrDefault(mr => mr.tradeId === trades[1].id);
+            row = component.memberRows.find(mr => mr.tradeId === trades[1].id);
             expect(row).toBeUndefined();
 
             let memberRow = new LabEqCrewMemberRow(member1, trades);
             let memberRow_1 = new LabEqCrewMemberRow(member2, trades);
             component.memberRows = [memberRow, memberRow_1];
 
-            let row1 = component.memberRows.firstOrDefault(mr => mr.tradeId === trades[1].id);
+            let row1 = component.memberRows.find(mr => mr.tradeId === trades[1].id);
             component.selectedRow = row1;            
             expect( component.memberRows[1]).toEqual(component.selectedRow);
             component.onTradeOrPieceChecked(tradePieceIsChecked);;

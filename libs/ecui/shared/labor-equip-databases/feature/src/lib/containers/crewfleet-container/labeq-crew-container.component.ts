@@ -107,7 +107,7 @@ export class LabEqCrewContainerComponent implements OnDestroy, OnInit {
   }
   
   crewsLoaded(crewId: string, crews: LabEqCrewDto[]) {
-    let crew = crews.firstOrDefault(crew => crew.id == crewId);
+    let crew = crews.find(crew => crew.id == crewId);
     if (crew) {
       this.crew = crew as LabEqCrewDto;
       this.filterTrades();
