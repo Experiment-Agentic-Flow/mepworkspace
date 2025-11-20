@@ -64,7 +64,7 @@ const schedulesReducer = createReducer(
       ...state,
       aiSchedules: [...state.aiSchedules, currentSchedule],
       showAISchedulesPreviewPanel: true,
-      currentSchedule: currentSchedule,
+      currentSchedule: null,
     };
   }),
    on(

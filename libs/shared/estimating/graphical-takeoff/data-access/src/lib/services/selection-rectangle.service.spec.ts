@@ -36,8 +36,11 @@ describe('SelectionRectangleService', () => {
     mockSharedGraphicalTakeoffFacade = {
       saveSelectionRectangle: jest.fn(),
       cancelSelectionRectangle: jest.fn(),
+      cancelAllSelectionRectangles: jest.fn(),
       updateSelectionRectangleStatus: jest.fn(),
-      selectionRectangles: signal([]),
+      selectionRectangles: jest.fn().mockReturnValue([]),
+      selectionRectangleInProgress: signal(null),
+      cancelAllSelectionRectangles$: new Subject(),
       loadedDrawingId: signal("draw_123"),
       dpi: signal(96),
     } as unknown as jest.Mocked<SharedGraphicalTakeoffFacade>;
@@ -57,6 +60,17 @@ describe('SelectionRectangleService', () => {
 
   it('should be created', () => {
     expect(service).toBeTruthy();
+  });
+
+  describe('constructor subscriptions', () => {
+    it('should reposition buttons when ActiveCanvas position changes', () => {
+      jest.spyOn(service, 'repositionSelectionRectangleButtons');
+      
+      // Trigger position change
+      ActiveCanvas.setPosition({ scale: 1.5, x: 100, y: 200 });
+      
+      expect(service.repositionSelectionRectangleButtons).toHaveBeenCalled();
+    });
   });
 
   describe('drawing selection effect', () => {
@@ -243,10 +257,10 @@ describe('SelectionRectangleService', () => {
     });
 
     it('should update the coords if the rectangle already exists in state', () => {
-      const sharedGraphicalTakeoff = TestBed.inject(SharedGraphicalTakeoffFacade);
-      sharedGraphicalTakeoff.selectionRectangles = signal([<any>{
+      mockSharedGraphicalTakeoffFacade.selectionRectangles.mockReturnValue([<any>{
           id: '123',
           drawingId: "draw_123",
+          status: SelectionRectangleStatus.Success,
         }
       ]);
       // Arrange
@@ -262,7 +276,7 @@ describe('SelectionRectangleService', () => {
         patternCoords: mockRectangle.aCoords,
         id: '123',
         drawingId: "draw_123",
-        status: SelectionRectangleStatus.InProgress,
+        status: SelectionRectangleStatus.Success,
        };
 
       // Act
@@ -270,6 +284,46 @@ describe('SelectionRectangleService', () => {
       
       // Assert
       expect(mockSharedGraphicalTakeoffFacade.saveSelectionRectangle).toHaveBeenCalledWith(expectedRectangle);
+    });
+  });
+
+  describe('getSelectionRectanglesForDrawing', () => {
+    it('should return rectangles for the specified drawing', () => {
+      const mockRectangles = [
+        { id: '123', drawingId: 'draw_123' },
+        { id: '456', drawingId: 'draw_456' },
+        { id: '789', drawingId: 'draw_123' },
+      ];
+      
+      mockSharedGraphicalTakeoffFacade.selectionRectangles.mockReturnValue(mockRectangles as any);
+      
+      const result = service.getSelectionRectanglesForDrawing('draw_123');
+      
+      expect(result).toEqual([
+        { id: '123', drawingId: 'draw_123' },
+        { id: '789', drawingId: 'draw_123' },
+      ]);
+    });
+
+    it('should return empty array when no rectangles match the drawing', () => {
+      const mockRectangles = [
+        { id: '123', drawingId: 'draw_456' },
+        { id: '456', drawingId: 'draw_789' },
+      ];
+      
+      mockSharedGraphicalTakeoffFacade.selectionRectangles.mockReturnValue(mockRectangles as any);
+      
+      const result = service.getSelectionRectanglesForDrawing('draw_999');
+      
+      expect(result).toEqual([]);
+    });
+
+    it('should return empty array when no rectangles exist', () => {
+      mockSharedGraphicalTakeoffFacade.selectionRectangles.mockReturnValue([]);
+      
+      const result = service.getSelectionRectanglesForDrawing('draw_123');
+      
+      expect(result).toEqual([]);
     });
   });
 
@@ -314,6 +368,65 @@ describe('SelectionRectangleService', () => {
       
       // Assert
       expect(mockSharedGraphicalTakeoffFacade.cancelSelectionRectangle).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('cancelAllSelectionRectangles', () => {
+    it('should remove all rectangles from canvas and clear state', () => {
+      const mockCanvas1 = {
+        remove: jest.fn(),
+        requestRenderAll: jest.fn()
+      };
+      const mockCanvas2 = {
+        remove: jest.fn(),
+        requestRenderAll: jest.fn()
+      };
+
+      const mockRectangle1: FabricSelectionRectangle = { 
+        id: '123', 
+        type: 'rect',
+        canvas: mockCanvas1 as any
+      } as FabricSelectionRectangle;    
+      
+      const mockRectangle2: FabricSelectionRectangle = { 
+        id: '456', 
+        type: 'rect',
+        canvas: mockCanvas2 as any
+      } as FabricSelectionRectangle;
+
+      service.saveSelectionRectangle(mockRectangle1);
+      service.saveSelectionRectangle(mockRectangle2);
+
+      service.cancelAllSelectionRectangles();
+
+      expect(mockCanvas1.remove).toHaveBeenCalledWith(mockRectangle1);
+      expect(mockCanvas1.requestRenderAll).toHaveBeenCalled();
+      expect(mockCanvas2.remove).toHaveBeenCalledWith(mockRectangle2);
+      expect(mockCanvas2.requestRenderAll).toHaveBeenCalled();
+      expect(mockSharedGraphicalTakeoffFacade.cancelAllSelectionRectangles).toHaveBeenCalled();
+      expect(service['selectionRectangleAnnotations']).toEqual([]);
+    });
+
+    it('should handle empty rectangle list gracefully', () => {
+      service.cancelAllSelectionRectangles();
+
+      expect(mockSharedGraphicalTakeoffFacade.cancelAllSelectionRectangles).toHaveBeenCalled();
+      expect(service['selectionRectangleAnnotations']).toEqual([]);
+    });
+
+    it('should handle rectangles without canvas gracefully', () => {
+      const mockRectangle: FabricSelectionRectangle = { 
+        id: '123', 
+        type: 'rect',
+        canvas: null
+      } as any;
+
+      service['selectionRectangleAnnotations'] = [mockRectangle];
+
+      service.cancelAllSelectionRectangles();
+
+      expect(mockSharedGraphicalTakeoffFacade.cancelAllSelectionRectangles).toHaveBeenCalled();
+      expect(service['selectionRectangleAnnotations']).toEqual([]);
     });
   });
 
