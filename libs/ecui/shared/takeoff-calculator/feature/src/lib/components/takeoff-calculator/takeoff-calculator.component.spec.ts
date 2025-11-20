@@ -1517,7 +1517,7 @@ describe('TakeoffCalculatorComponent', () => {
 
     annotationValue.value = 2;
     component.annotationWasUpdated(annotationGroup);
-    let variableValue = component.takeoffCalculatorValues.firstOrDefault((v) => v.name == takeoffVariableLength.variable.name);
+    let variableValue = component.takeoffCalculatorValues.find((v) => v.name == takeoffVariableLength.variable.name);
     expect(variableValue.value).toBe(2);
   });
 
