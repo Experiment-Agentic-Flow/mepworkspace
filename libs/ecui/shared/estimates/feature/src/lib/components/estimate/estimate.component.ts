@@ -1425,7 +1425,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       (dtos: TrackableChangeDto[]) => {
         this.changeHelper.isLoading = false;
         dtos.forEach((dto) => {
-          if (!this.changeHelper.changes.any((ch) => ch.id === dto.id)) {
+          if (!this.changeHelper.changes.some((ch) => ch.id === dto.id)) {
               const cm = this.changeHelper.toChangeModelFromDto(this.estimate, dto);
               this.changeHelper.receiveChange(cm);
           }
@@ -3795,7 +3795,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   queryWbsItemsInUseInEstimate(estimate: Estimate, ids: string[]): Observable<boolean> {
     let inUse = ids.some((id) => { 
       const wbsItem = estimate.wbsItems.getById(id);
-      const inUse = wbsItem != undefined && estimate.estimateItems.any((ei) => ei.wbsItemsByCode[wbsItem.wbsType.code] === wbsItem);
+      const inUse = wbsItem != undefined && estimate.estimateItems.some((ei) => ei.wbsItemsByCode[wbsItem.wbsType.code] === wbsItem);
       return inUse;
     });
 
@@ -3833,8 +3833,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   private estItemIsLinkedToAnnotationId(estimateItem: EstimateItem, annotationId: string) {
-    return Object.values(estimateItem.passesByNumber).any((pass) => 
-      pass.values.any((value) => value.annotationId === annotationId));
+    return Object.values(estimateItem.passesByNumber).some((pass) => 
+      pass.values.some((value) => value.annotationId === annotationId));
   }
 
   private getRowIndexesForItems(items: EstimateItem[]): number[] {
@@ -3890,7 +3890,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         if (ViewRow.isDataItemRow(viewRow)) {
           const estimateItem = viewRow.dataItem;
           if (estimateItem.isCombinedTotalItem) {
-            combineLikeItemChildren = estimateItem.childItems.any((childItem) => estimateItems.any((ei) => ei.id === childItem.id));
+            combineLikeItemChildren = estimateItem.childItems.some((childItem) => estimateItems.some((ei) => ei.id === childItem.id));
             if (combineLikeItemChildren) {
               break;
             }

@@ -153,7 +153,7 @@ export class RepositoryByKey<T> {
       delete this._elementsArray;
   }
 
-  public firstOrDefault(test: (element: T) => boolean): T | undefined {
+  public find(test: (element: T) => boolean): T | undefined {
     /* Commented out since _elements is always defined
     if (this._elements == undefined) 
       return undefined;*/
@@ -167,10 +167,6 @@ export class RepositoryByKey<T> {
     }
 
     return undefined;
-  }
-
-  public find(test: (element: T) => boolean): T | undefined {
-    return this.firstOrDefault(test);
   }
 
   // Enumerate all the items, applying the enumerator function.
@@ -193,7 +189,7 @@ export class RepositoryByKey<T> {
     return this.getAll().filter(test);
   }
   
-  public any(test: (element: T) => boolean): boolean {
+  public some(test: (element: T) => boolean): boolean {
     return this.getAll().some(test);
   }
 
@@ -448,7 +444,7 @@ export class RepositoryByKeys<T extends object> {
       delete this._elementsArray;
   }
 
-  public firstOrDefault(test: (element: T) => boolean): T | undefined {
+  public find(test: (element: T) => boolean): T | undefined {
     /* Commented out since _elements is always defined
     if (this._elements == undefined) 
       return undefined;*/
@@ -462,10 +458,6 @@ export class RepositoryByKeys<T extends object> {
     }
 
     return undefined;
-  }
-
-  public find(test: (element: T) => boolean): T | undefined {
-    return this.firstOrDefault(test);
   }
 
   // Enumerate all the items, applying the enumerator function.
@@ -488,7 +480,7 @@ export class RepositoryByKeys<T extends object> {
     return this.getAll().filter(test);
   }
   
-  public any(test: (element: T) => boolean): boolean {
+  public some(test: (element: T) => boolean): boolean {
     return this.getAll().some(test);
   }
 

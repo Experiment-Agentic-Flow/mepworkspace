@@ -919,8 +919,8 @@ export class DefaultTwineViews {
 
     wbsHierarchy.wbsTypes.forEach(wbsType => {
       if ( ! wbsTypeSingle || wbsTypeSingle === wbsType) {
-        const hasCodes = wbsType.wbsItems.any(wi => !!wi.code);
-        const hasNames = wbsType.wbsItems.any(wi => !!wi.name);
+        const hasCodes = wbsType.wbsItems.some(wi => !!wi.code);
+        const hasNames = wbsType.wbsItems.some(wi => !!wi.name);
         let fieldName: string;
         if ( ! hasCodes && hasNames)
           fieldName = this.makeWbsFieldName(wbsType.code, FieldPath.nameof<WbsItem>("name"));
