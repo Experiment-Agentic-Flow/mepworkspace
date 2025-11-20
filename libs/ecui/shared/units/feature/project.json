@@ -13,11 +13,9 @@
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
-        "main": "libs/ecui/shared/units/feature/src/test.ts",
-        "tsConfig": "libs/ecui/shared/units/feature/tsconfig.spec.json",
-        "karmaConfig": "libs/ecui/shared/units/feature/karma.conf.js"
+        "jestConfig": "libs/ecui/shared/units/feature/jest.config.ts"
       },
       "outputs": ["{workspaceRoot}/testreports/ecui-shared-units-feature"]
     }
