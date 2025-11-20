@@ -5,7 +5,6 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { TrimbleContentExplorerApi } from '@hcworkspace/shared/estimating/content/item-library/api';
 import { Observable, switchMap, withLatestFrom } from 'rxjs';
 import { AssembliesContentProvider } from './assemblies-content-provider';
-import { WorkbenchAssembliesContentProvider } from '../workbench-assemblies/workbench-assemblies-content-provider';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureFlags } from '../../../../../content-providers-flags';
 
@@ -13,7 +12,6 @@ import { FeatureFlags } from '../../../../../content-providers-flags';
 export class TrimbleLibraryAssembliesContentProvider implements ContentProvider<Assembly> {
   providerKey = TOPAZ_ASSEMBLIES_PROVIDER_KEY;
   private readonly assembliesContentProvider = inject(AssembliesContentProvider);
-  private readonly workbenchAssembliesContentProvider = inject(WorkbenchAssembliesContentProvider);
   private readonly estimateApi = inject(EstimatesApi);
   private readonly trimbleContentExplorerApi = inject(TrimbleContentExplorerApi);
   private readonly featureFlagsApi = inject(FeatureFlagsApi);
@@ -22,7 +20,7 @@ export class TrimbleLibraryAssembliesContentProvider implements ContentProvider<
     const isMigrateAssemblyEnabled = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_MigrateAssemblies);
     
     const itemDetails$ = isMigrateAssemblyEnabled()
-      ? this.workbenchAssembliesContentProvider.getAssemblySeededDetails(assemblyId)
+      ? this.assembliesContentProvider.getAssemblySeededDetails(assemblyId)
       : this.assembliesContentProvider.getContentDetails(assemblyId);
 
     return itemDetails$.pipe(
