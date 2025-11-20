@@ -132,7 +132,7 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
       const vrm = this.viewState.viewRecManager as EstimateViewRecManager;
 
       if (this.queryEstimateItemExplorer(undefined, arg)) {
-        const modalAdapter = this._modalAdapters?.firstOrDefault((ma) => ma.id === 'estimateItemExplorer');
+        const modalAdapter = this._modalAdapters?.find((ma) => ma.id === 'estimateItemExplorer');
         if (modalAdapter) {
           const row = this.viewState.getActiveRow();
           let estimateItem = row.dataItem as EstimateItem;
@@ -262,7 +262,7 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
       let data: { repriceMode: RepriceMode, selectedFields: string[] } = { repriceMode: RepriceMode.RepiceEstimateItemsFromCLItems, selectedFields: [] };
 
       if (this.queryRepriceEstimateItem(undefined, arg)) {
-        const modalAdapter = this._modalAdapters?.firstOrDefault((mw) => mw.id === 'repriceModal');
+        const modalAdapter = this._modalAdapters?.find((mw) => mw.id === 'repriceModal');
         const selectetdRows = this.viewState.getSelectedRows();
         let calculateTotalsPage = false;
         for (let ix = 0; ix < selectetdRows.length; ix++) {
@@ -281,9 +281,9 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
             repriceEstimateItem.applyRepicing(event.repriceDetails).subscribe((result) => {
               if (result) {
                 result.repricedItemIds.forEach((repricedItemId) => {
-                  let estimateItem = result.estimateItems.firstOrDefault((x) => x.id === repricedItemId);
+                  let estimateItem = result.estimateItems.find((x) => x.id === repricedItemId);
                   if (estimateItem) {
-                    const estimateItemsBeingEdited = estimateItemsBeingRepriced.firstOrDefault(
+                    const estimateItemsBeingEdited = estimateItemsBeingRepriced.find(
                       (x) => x.id === estimateItem.id
                     );
                     let calculateTotalsPageOne = this.processChangedEstimateItem(
@@ -368,7 +368,7 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
       let data: { repriceMode: RepriceMode, selectedFields: string[] } = { repriceMode: RepriceMode.RepiceCLItemsFromEstimateItems, selectedFields: [] };
 
       if (this.queryRepriceCostLibraryItem(undefined, arg)) {
-        const modalAdapter = this._modalAdapters?.firstOrDefault((mw) => mw.id === 'repriceModal');
+        const modalAdapter = this._modalAdapters?.find((mw) => mw.id === 'repriceModal');
         const selectetdRows = this.viewState.getSelectedRows();
         // let calculateTotalsPage = false;
         for (let ix = 0; ix < selectetdRows.length; ix++) {
@@ -680,7 +680,7 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
     const estimate = estimateViewRecManager.estimate;
 
     if (this.queryChooseBox(undefined)) {
-      const modalAdapter = this._modalAdapters?.firstOrDefault((ma) => ma.id === "chooseBox");
+      const modalAdapter = this._modalAdapters?.find((ma) => ma.id === "chooseBox");
       if (modalAdapter) {
         const rowAndCol = this.viewState.getFocusCellData();      
         if (rowAndCol && ViewRow.isDataItemRow(rowAndCol.row)) {
@@ -757,7 +757,7 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
   //=============================================================================
   public executeChooseCrew(arg?: any): boolean {
     if (this.queryChooseCrew(undefined)) {
-      const modalAdapter = this._modalAdapters?.firstOrDefault((ma) => ma.id === "chooseCrew");
+      const modalAdapter = this._modalAdapters?.find((ma) => ma.id === "chooseCrew");
       if (modalAdapter) {
         const rowAndCol = this.viewState.getFocusCellData();
         const estimateItem = rowAndCol.row.dataItem as EstimateItem;
@@ -876,7 +876,7 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
     const estimate = estimateViewRecManager.estimate;
 
     if (this.queryChooseBox(undefined)) {
-      const modalAdapter = this._modalAdapters?.firstOrDefault((ma) => ma.id === "chooseWbsItem");
+      const modalAdapter = this._modalAdapters?.find((ma) => ma.id === "chooseWbsItem");
       if (modalAdapter) {
         const wbsCell = this.getFocusCellEstimateItemAndWbsItem();
 
@@ -889,7 +889,7 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
             if (!wbsItemId)
               wbsItem = wbsType.unassignedWbsItem;
             else
-              wbsItem = estimateViewRecManager.estimate.wbsItems.firstOrDefault(wi => wi.id === wbsItemId);
+              wbsItem = estimateViewRecManager.estimate.wbsItems.find(wi => wi.id === wbsItemId);
     
             if (wbsItem) {
               if (estimateItem.isCombinedTotalItem) {

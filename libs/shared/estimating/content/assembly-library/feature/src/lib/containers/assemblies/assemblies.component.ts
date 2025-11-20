@@ -58,6 +58,7 @@ export class AssembliesComponent {
   showInProgressSpinner: boolean = false;
   scheduleReaderTile: string = '';
   scheduleReaderDescription: string = '';
+  processButtonText: string = '';
 
 
   @Input() assemblyCategory: string;
@@ -128,6 +129,14 @@ export class AssembliesComponent {
         .subscribe((translatedText) => {
          this.scheduleReaderDescription = translatedText;
         }); 
+
+      this.translocoService
+        .selectTranslate('designationsAutoCreate.processSchedulesButton', {}, this.translationScope)
+        .pipe(take(1))
+        .subscribe((translatedText) => {
+          this.processButtonText = translatedText;
+      }); 
+
 
       
     }

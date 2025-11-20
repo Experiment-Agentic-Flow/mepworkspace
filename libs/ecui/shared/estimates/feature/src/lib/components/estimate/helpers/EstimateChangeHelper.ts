@@ -179,7 +179,7 @@ export class EstimateChangeHelper extends ChangeHelper {
       // Just use estimate's for latest change instead of caching it
       let fi = this.estimate
         .getFieldInfosByTypeId(EstimateItem.typeId)
-        .firstOrDefault((fi) => fi.fieldName === fieldName);
+        .find((fi) => fi.fieldName === fieldName);
       // Extra for imageName, memo and notes
       if (!fi) {
         switch (fieldName) {
@@ -204,7 +204,7 @@ export class EstimateChangeHelper extends ChangeHelper {
       }
       return fi;
     } else if (objectTypeId === Estimate.typeId || objectTypeId === WbsItem.typeId) {
-      const fi = this.estimate.getFieldInfosByTypeId(objectTypeId).firstOrDefault((fi) => fi.fieldName === fieldName);
+      const fi = this.estimate.getFieldInfosByTypeId(objectTypeId).find((fi) => fi.fieldName === fieldName);
       return fi;
     } else if (objectTypeId === TotalsPageItem.typeId) {
       // Sigh!
@@ -215,7 +215,7 @@ export class EstimateChangeHelper extends ChangeHelper {
 
       let fi = this.estimate
         .getFieldInfosByTypeId(TotalsPageItem.typeId)
-        .firstOrDefault((fi) => fi.fieldName === fieldName);
+        .find((fi) => fi.fieldName === fieldName);
       if (fi) {
         if (fieldName === 'applyToMarkupsAndTotals') {
           fi = this.cloneFieldInfoWithMap(fi, this.createApplyToValuesToTextMap());
@@ -638,8 +638,8 @@ export class EstimateChangeHelper extends ChangeHelper {
     // if (tcu.fromValues.hasOwnProperty(key)) {
     //   // Replace it w/ formulaName
     //   const all = estimateItem.estimate.formulaRepository.getAll();
-    //   const f1 = all.firstOrDefault(f => f.id === tcu.fromValues[key]);
-    //   const f2 = all.firstOrDefault(f => f.id === tcu.toValues[key]);
+    //   const f1 = all.find(f => f.id === tcu.fromValues[key]);
+    //   const f2 = all.find(f => f.id === tcu.toValues[key]);
     //   const name1 = f1? f1.name : '';
     //   const name2 = f2? f2.name : '';
 
@@ -999,7 +999,7 @@ export class EstimateChangeHelper extends ChangeHelper {
                 const fromPass = fromValues[key] as Pass;
                 const toValueNames = toPass.values.map((pv) => pv.name);
                 fromPass.values.forEach((pvFrom, index) => {
-                  const pvTo = toPass.values.firstOrDefault((pv) => pvFrom.name == pv.name);
+                  const pvTo = toPass.values.find((pv) => pvFrom.name == pv.name);
                   if (pvTo) toValueNames.remove(pvTo.name);
 
                   let fc = new HistoryFieldChange(
@@ -1020,7 +1020,7 @@ export class EstimateChangeHelper extends ChangeHelper {
                 });
                 // in case the pass values don't have identical names - unlikey, but be ready
                 toValueNames.forEach((toValueName, index) => {
-                  const pvTo = toPass.values.firstOrDefault((pv) => toValueName == pv.name);
+                  const pvTo = toPass.values.find((pv) => toValueName == pv.name);
                   let fc = new HistoryFieldChange(
                     {
                       fieldName: this.makeArrayPath(fieldNameValues, index),
@@ -1301,7 +1301,7 @@ export class EstimateChangeHelper extends ChangeHelper {
     if (changeHistoryRow.objectTypeId === EstimateItem.typeId && baseFieldName == EstimateItem.nameof('formulaId'))
       baseFieldName = EstimateItem.nameof('formulaName');
 
-    const fieldChange = cm.values.firstOrDefault((v) => v.fieldName === baseFieldName);
+    const fieldChange = cm.values.find((v) => v.fieldName === baseFieldName);
     if (fieldChange) {
       changeHistoryRow.baseEntry = this.createChangeHistoryRowEntry(fieldChange);
       if (
@@ -1331,13 +1331,13 @@ export class EstimateChangeHelper extends ChangeHelper {
         const remarkKey = FieldPath.nameof<Pass>('remark');
         const valuesKey = FieldPath.nameof<Pass>('values');
         const resultKey = FieldPath.nameof<Pass>('result');
-        const passRemark = passEntries.firstOrDefault(
+        const passRemark = passEntries.find(
           (entry) => this.isPassFieldName(entry.fieldName) && entry.fieldName.includes('.' + remarkKey)
         );
         const passValues = passEntries.filter(
           (entry) => this.isPassFieldName(entry.fieldName) && entry.fieldName.includes('.' + valuesKey)
         );
-        const passResult = passEntries.firstOrDefault(
+        const passResult = passEntries.find(
           (entry) => this.isPassFieldName(entry.fieldName) && entry.fieldName.endsWith('.' + resultKey)
         );
 

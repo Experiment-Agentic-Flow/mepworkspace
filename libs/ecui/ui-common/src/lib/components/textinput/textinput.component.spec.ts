@@ -18,7 +18,6 @@ describe(TextInputComponent.name, () => {
 
   beforeEach(async() => {
     await TestBed.configureTestingModule({
-      declarations: [],
       imports: [
         TextInputComponent, InputLabelComponent, TextInputErrorComponent,
         FormsModule, 
