@@ -29,7 +29,7 @@ export class AssembliesContentProvider implements ContentProvider<Assembly> {
 
   constructor(
     private assemblySearchService: AssemblySearchService,
-     private assemblyLibrarySearchService: AssemblyLibrarySearchService,
+    private assemblyLibrarySearchService: AssemblyLibrarySearchService,
     private estimatsApi: EstimatesApi
   ) {
     this.estimatsApi.laborUnits$.subscribe((laborUnits) => (this.laborUnits = laborUnits));
