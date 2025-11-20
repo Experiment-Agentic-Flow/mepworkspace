@@ -25,6 +25,7 @@ export const downloadDrawings_verticalLengths_settingsKey = 'downloadDrawings_ve
         [visible]="true"
         [title]="t('downloadDrawings')"
         [dragEnabled]="false"
+        [showCloseButton]="false"
         height="auto"
         width="auto"
         (onHidden)="onPopupHidden()"
