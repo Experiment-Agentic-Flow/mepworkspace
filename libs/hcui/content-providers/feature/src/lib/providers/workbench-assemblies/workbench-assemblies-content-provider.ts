@@ -43,15 +43,6 @@ export class WorkbenchAssembliesContentProvider implements ContentProvider {
 
   getContentDetails(assemblyId: string): Observable<ContentItem> {
     const assemblyDetails$ = this.assemblyLibrarySearchService.getAssemblyDetails(assemblyId);
-    return this.processAssemblyDetails(assemblyDetails$, assemblyId);
-  }
-
-  getAssemblySeededDetails(assemblyId: string): Observable<ContentItem> {
-    const assemblyDetails$ = this.assemblyLibrarySearchService.getAssemblySeededDetails(assemblyId);
-    return this.processAssemblyDetails(assemblyDetails$, assemblyId);
-  }
-
-  private processAssemblyDetails(assemblyDetails$: Observable<any>, assemblyId: string): Observable<ContentItem> {
     return assemblyDetails$.pipe(
       map((assembly) => {
         const item: ContentItem = {
