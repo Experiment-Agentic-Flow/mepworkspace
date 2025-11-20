@@ -27,7 +27,7 @@ import {
   LicenseFacade,
 } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Customer, LicenseType, TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
-import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
+import { TermsOfServiceCommands, TermsOfServiceEvents } from '@hcworkspace/shared/platform/terms-of-service/api';
 import { RequestLoadUserSettings } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { getBrowserCultureLang } from '@jsverse/transloco';
@@ -201,7 +201,7 @@ describe('LoginOrchestrationEffects', () => {
     });
   });
 
-  it('should navigate to the correct home path on SameCustomerSelection action', () => {
+  it('should navigate to root path on SameCustomerSelection action', () => {
     const router = TestBed.inject(Router);
     const routerSpy = jest.spyOn(router, 'navigate');
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
@@ -238,26 +238,20 @@ describe('LoginOrchestrationEffects', () => {
     );
   });
 
-  it('should dispatch clearApplicationSettings on TermsActions.userHasAcceptedTerms action', () => {
-    const customerFacade: CustomerFacade = TestBed.inject(CustomerFacade);
-    jest.spyOn(customerFacade, 'sku$', 'get').mockReturnValue(of('sku'));
-
+  it('should dispatch clearApplicationSettings on TermsOfServiceEvents.userHasAcceptedTerms action', () => {
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
-    actions$ = hot('a', { a: TermsActions.userHasAcceptedTerms() });
+    actions$ = hot('a', { a: TermsOfServiceEvents.userHasAcceptedTerms() });
 
     expect(subject.clearApplicationSettings$).toBeObservable(
       hot('a', { a: ApplicationSettingsActionTypes.clearApplicationSettings() })
     );
   });
 
-  it('should dispatch clearApplicationSettings on TermsActions.acceptedTermsSuccess action', () => {
-    const customerFacade: CustomerFacade = TestBed.inject(CustomerFacade);
-    jest.spyOn(customerFacade, 'sku$', 'get').mockReturnValue(of('sku'));
-
+  it('should dispatch clearApplicationSettings on TermsOfServiceEvents.acceptedTermsSuccess action', () => {
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
-    actions$ = hot('a', { a: TermsActions.acceptedTermsSuccess() });
+    actions$ = hot('a', { a: TermsOfServiceEvents.acceptedTermsSuccess() });
 
     expect(subject.clearApplicationSettings$).toBeObservable(
       hot('a', { a: ApplicationSettingsActionTypes.clearApplicationSettings() })
@@ -436,7 +430,7 @@ describe('LoginOrchestrationEffects', () => {
     });
   });
 
-  it('should dispatch TermsActions.getAcceptanceTermsStatus with sku and getByTag payload on loadLicenseSuccess action', () => {
+  it('should dispatch TermsOfServiceCommands.getAcceptanceTermsStatus with sku and getByTag payload on loadLicenseSuccess action', () => {
     const customerFacade = TestBed.inject(CustomerFacade);
     const sku = 'sku';
     customerFacade.customer$ = of(<any>{ sku: sku });
@@ -447,7 +441,7 @@ describe('LoginOrchestrationEffects', () => {
     actions$ = hot('a', { a: LicenseActions.loadLicenseSuccess({ license: <any>{} }) });
 
     expect(subject.getAcceptanceTermsStatus$).toBeObservable(
-      hot('a', { a: TermsActions.getAcceptanceTermsStatus(sku, getByTag) })
+      hot('a', { a: TermsOfServiceCommands.getAcceptanceTermsStatus(sku, getByTag) })
     );
   });
 
