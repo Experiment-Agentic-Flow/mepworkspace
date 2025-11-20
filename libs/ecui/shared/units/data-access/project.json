@@ -18,8 +18,7 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "libs/ecui/shared/units/data-access/jest.config.ts",
-        "passWithNoTests": true
+        "jestConfig": "libs/ecui/shared/units/data-access/jest.config.ts"
       },
       "outputs": ["{workspaceRoot}/testreports/ecui-shared-units-data-access"]
     }
