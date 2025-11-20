@@ -877,6 +877,20 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     }
     return changed;
   }
+
+  clearPass(pass: Pass) {
+    pass.formulaId = "";
+    pass.remark = "";
+    pass.result.annotationId = "";
+    pass.result.drawingId = "";
+    pass.result.value = 0;
+    pass.values.forEach((value) => {
+      value.annotationId = "";
+      value.drawingId = "";
+      value.value = 0;
+    });
+  }
+
 /*
   onAddClicked() {
 */
@@ -894,6 +908,14 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
       const snackBarMessageKey = subtract ? "passes.subtractSnackbar" : (update ? "passes.updateSnackbar" : "passes.addSnackbar");
       const valueTrimmed = Number(this.calculationResultLogic.floatingPointValue.toFixed(3));
       const snackBarMessageArg = FormatParse.getFormattedNumberText(valueTrimmed, "") + " " + this.resultUnit;
+      
+      // if the current pass is the last "new pass" then we must clear this out because we might reuse this existingNewPass
+      // when setPasses gets called because that can happen on a resize of an annotation.
+      // When we REFACTOR the takeoff calculator, we need to make sure that any the work in the takeoff calculator is
+      // preserved even when setPasses or its equivalent is called.
+      if (this.passTable.currentPass.type === PassType.New) {
+        this.clearPass(this.passTable.currentPass);
+      }
 
       this.initialPassIndex = -1;
 
