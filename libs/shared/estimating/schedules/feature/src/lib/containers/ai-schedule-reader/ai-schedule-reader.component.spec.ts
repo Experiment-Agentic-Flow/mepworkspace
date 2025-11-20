@@ -62,6 +62,7 @@ describe('AiScheduleReaderComponent ', () => {
       showAISchedulesPreviewPanel: signal(false),
       aiSelectedDrawing: signal(null),
       aiSchedules: signal([]),
+      currentSchedule: signal(null),
       createAiDesignationsSuccess$: EMPTY,
     });
 
@@ -482,7 +483,7 @@ describe('AiScheduleReaderComponent ', () => {
   });
 
   describe('onProcessSchedulesButtonClicked', () => {
-    it('should emit processButtonClicked with the current schedule from facade', () => {
+    it('should emit processButtonClicked with the locally captured schedule', () => {
       const mockSchedule = {
         id: 'schedule-1',
         drawingId: 'drawing-1',
@@ -494,6 +495,9 @@ describe('AiScheduleReaderComponent ', () => {
       jest.spyOn(schedulesFacade, 'currentSchedule').mockReturnValue(mockSchedule);
       
       initComponent();
+      
+      fixture.detectChanges();
+      
       estimatesApi.selectedEstimateId = signal('estimate-1');
       schedulesFacade.aiSelectedDrawing = signal({ id: 'drawing-1' } as Drawing);
 
@@ -502,6 +506,52 @@ describe('AiScheduleReaderComponent ', () => {
       component.onProcessSchedulesButtonClicked({});
 
       expect(component.processButtonClicked.emit).toHaveBeenCalledWith(mockSchedule);
+      expect(component.currentSchedule).toEqual(mockSchedule);
+    });
+
+    it('should capture currentSchedule from facade when it becomes available', () => {
+      const mockSchedule = {
+        id: 'schedule-2',
+        drawingId: 'drawing-2',
+        designations: [<any>{ id: '67890' }],
+        name: 'Schedule 2',
+      };
+      
+      const schedulesFacade = TestBed.inject(SchedulesFacade);
+      schedulesFacade.currentSchedule = signal(mockSchedule);
+      jest.spyOn(schedulesFacade, 'currentSchedule').mockReturnValue(mockSchedule);
+      
+      const fixture = TestBed.createComponent(AiScheduleReaderComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      
+      expect(component.currentSchedule).toEqual(mockSchedule);
+    });
+
+    it('should not overwrite currentSchedule when facade returns null', () => {
+      const schedulesFacade = TestBed.inject(SchedulesFacade);
+      const mockSchedule = {
+        id: 'schedule-3',
+        drawingId: 'drawing-3',
+        designations: [<any>{ id: '11111' }],
+        name: 'Schedule 3',
+      };
+      
+      schedulesFacade.currentSchedule = signal(mockSchedule);
+      jest.spyOn(schedulesFacade, 'currentSchedule').mockReturnValue(mockSchedule);
+      
+      const fixture = TestBed.createComponent(AiScheduleReaderComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      
+      expect(component.currentSchedule).toEqual(mockSchedule);
+      
+      jest.spyOn(schedulesFacade, 'currentSchedule').mockReturnValue(null);
+      schedulesFacade.currentSchedule = signal(null);
+      
+      fixture.detectChanges();
+      
+      expect(component.currentSchedule).toEqual(mockSchedule);
     });
   });
 
