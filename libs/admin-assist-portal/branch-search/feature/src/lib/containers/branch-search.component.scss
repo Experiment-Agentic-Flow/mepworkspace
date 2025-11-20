@@ -1,3 +1,7 @@
+.flex-1 {
+  flex: 1;
+}
+
 .flex-column {
   display: flex;
   flex-direction: column;
@@ -88,7 +92,7 @@
   line-height: 18px;
 }
 
-.dropdown {
+.dropdown-container {
   height: 40px;
   border-radius: 8px;
   border: 1px solid #6A6E79;
@@ -96,7 +100,27 @@
   padding: 0px 15px;
 }
 
+.dx-texteditor.dx-state-focused {
+  outline-offset: 2px;
+  outline-style: solid;
+  outline-width: 2px;
+  outline-color: #217cbb;
+  border-color: #6A6E79;
+}
+
+.dx-texteditor.dx-editor-outlined {
+  height: 40px;
+  border-radius: 8px;
+  border: 1px solid #6A6E79;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
 :host ::ng-deep {
+  input:focus {
+    outline: none;
+  }
+
   .modus-wc-card-body {
     gap: 25px;
     padding: 25px;

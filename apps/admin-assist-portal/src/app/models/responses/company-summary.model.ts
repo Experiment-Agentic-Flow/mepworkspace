@@ -1,5 +1,6 @@
 import { CivicAddress } from "./civic-address.model";
 import { Phone } from "./phone.model";
+import { User } from "./user.model";
 
 export interface CompanySummary {
     companyId: string;
@@ -14,4 +15,5 @@ export interface CompanySummary {
     billingAddress: CivicAddress;
     shippingAddress: CivicAddress;
     phones: Array<Phone>;
+    users: Array<User>;
 }

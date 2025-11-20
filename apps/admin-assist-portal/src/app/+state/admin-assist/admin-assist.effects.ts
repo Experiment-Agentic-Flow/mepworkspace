@@ -7,10 +7,10 @@ import {
   LoadDistributorSummaryFailure,
   LoadDistributorSummarySuccess,
   ResetDistributorSummaryCache,
+  SearchDistributorBranches,
   SearchDistributorBranchesFailure,
   SearchDistributorBranchesSuccess,
 } from './admin-assist.actions';
-import { SearchDistributorBranches as SearchDistributorBranchesRequest } from "../../models/requests/search-distributor-branches.model";
 import { AdminAssistFacade } from './admin-assist.facade';
 
 let isBrowserRefreshed: boolean = true;
@@ -63,9 +63,8 @@ export class AdminAssistEffects {
   searchDistributorBranches$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AdminAssistActionTypes.SearchDistributorBranches),
-      map((action: SearchDistributorBranchesRequest) => action),
-      switchMap((request) => {
-        return this.adminAssistService.searchDistributorBranches(request).pipe(
+      switchMap((action: SearchDistributorBranches) => {
+        return this.adminAssistService.searchDistributorBranches(action.request).pipe(
           map((companySearchResults) => {
             if(companySearchResults) {
               return new SearchDistributorBranchesSuccess(companySearchResults);
