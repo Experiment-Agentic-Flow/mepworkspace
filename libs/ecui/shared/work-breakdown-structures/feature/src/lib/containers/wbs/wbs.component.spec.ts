@@ -112,47 +112,47 @@ describe('WbsComponent', () => {
   it('should setWbsHierarchyId', () => {
 
     const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
-    spyOn(wbsLoadSaveStub, 'getWbsHierarchy').and.returnValue(of(wbsHierarchy) as any);
+    jest.spyOn(wbsLoadSaveStub, 'getWbsHierarchy').mockReturnValue(of(wbsHierarchy) as any);
     component.setWbsHierarchyId(wbsHierarchy.id);
   });
 
   it('should deleteWbsItemSucceeded', () => {
-    const spy = spyOn(component, 'deleteWbsItemSucceeded').and.callThrough();
+    const spy = jest.spyOn(component, 'deleteWbsItemSucceeded');
 
     const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
-    spyOnProperty(wbsLoadSaveStub, 'wbsItemDeleted$', 'get').and.returnValue(of("1") as any);
+    jest.spyOn(wbsLoadSaveStub, 'wbsItemDeleted$', 'get').mockReturnValue(of("1") as any);
     component.ngOnInit();
     expect(spy).toHaveBeenCalled();
   });
 
   it('should wbsHierarchyWasUpdated', () => {
-    const spy = spyOn(component, 'wbsHierarchyWasUpdated').and.callThrough();
+    const spy = jest.spyOn(component, 'wbsHierarchyWasUpdated');
     component.wbsHierarchy = wbsHierarchy;
     const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
     const update = {wbsHierarchy: wbsHierarchy, patch: new JsonPatch()};
     update.patch.replace("name", "hello");
 
-    spyOnProperty(wbsLoadSaveStub, 'wbsHierarchyUpdated$', 'get').and.returnValue(of(update) as any);
+    jest.spyOn(wbsLoadSaveStub, 'wbsHierarchyUpdated$', 'get').mockReturnValue(of(update) as any);
     component.ngOnInit();
     expect(spy).toHaveBeenCalled();
   });
 
   it('should importSucceeded', () => {
-    const spy = spyOn(component, 'importSucceeded').and.callThrough();
+    const spy = jest.spyOn(component, 'importSucceeded');
     component.wbsHierarchy = wbsHierarchy;
     const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
 
-    spyOnProperty(wbsLoadSaveStub, 'wbsItemsImported$', 'get').and.returnValue(of(true) as any);
+    jest.spyOn(wbsLoadSaveStub, 'wbsItemsImported$', 'get').mockReturnValue(of(true) as any);
     component.ngOnInit();
     expect(spy).toHaveBeenCalled();
   });
   
   it('should importFailed', () => {
-    const spy = spyOn(component, 'importFailed').and.callThrough();
+    const spy = jest.spyOn(component, 'importFailed');
     component.wbsHierarchy = wbsHierarchy;
     const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
     const failure: {id: string, error: { error: { status: number}}} = { id: wbsHierarchy.id, error: { error: { status: 404}} }
-    spyOnProperty(wbsLoadSaveStub, 'wbsItemsImportFailed$', 'get').and.returnValue(of(failure) as any);
+    jest.spyOn(wbsLoadSaveStub, 'wbsItemsImportFailed$', 'get').mockReturnValue(of(failure) as any);
     component.ngOnInit();
     expect(spy).toHaveBeenCalled();
   });
@@ -172,7 +172,7 @@ describe('WbsComponent', () => {
     patch.replace("name", "test 1")
 
     const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
-    spyOnProperty(wbsLoadSaveStub, 'wbsHierarchyUpdated$', 'get').and.returnValue(of({wbsHierarchy: wbsHierarchyUpdate, patch: patch}) as any);
+    jest.spyOn(wbsLoadSaveStub, 'wbsHierarchyUpdated$', 'get').mockReturnValue(of({wbsHierarchy: wbsHierarchyUpdate, patch: patch}) as any);
     component.ngOnInit();
     expect(component.wbsHierarchy.id).toBe(wbsHierarchyUpdate.id);
     expect(component.wbsHierarchy.name).toBe(wbsHierarchyUpdate.name);
@@ -256,7 +256,7 @@ describe('WbsComponent', () => {
     wbs.name = 'test 1';
 
     const wbsLoadSaveStub = TestBed.inject(WbsLoadSave);
-    spyOnProperty(wbsLoadSaveStub, 'wbsHierarchyUpdated$', 'get').and.returnValue(of({wbsHierarchy: wbs}) as any);
+    jest.spyOn(wbsLoadSaveStub, 'wbsHierarchyUpdated$', 'get').mockReturnValue(of({wbsHierarchy: wbs}) as any);
 
     component.ngOnInit();
     expect(component.wbsHierarchy.id).not.toBe(wbs.id);
@@ -390,7 +390,7 @@ describe('WbsComponent', () => {
     component.wbsCreateCaller = 'alternate';
     component.wbsHierarchy.clientId = undefined;
 
-    const spy1 = spyOn(component.close, 'emit');
+    const spy1 = jest.spyOn(component.close, 'emit');
     component.breadcrumbClicked();
     expect(spy1).toHaveBeenCalled();
     expect(component.wbsContainerStyleHeight()).toBeDefined();  // Coverage
