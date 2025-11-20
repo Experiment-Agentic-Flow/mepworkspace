@@ -24,11 +24,11 @@
         </div>
       </div>
       <div class="list-box scroll-bar" [id]="id + '-list1'" [style.height]="listHeight" tabindex="0" (keydown)="onKeyDownList1($event)" (keyup)="onKeyUpList1($event)">
-        <ng-container *ngFor="let mapToItem of mapToItems; let ix = index">
-          <div [id]="id + '-list1-item' + ix" 
-               [class]="['w-100', 'flex-row', 'd-flex', 'justify-content-between', ix === selectedItemList1 ? 'list-row-selected' : 'list-row']" 
-               (click)="clickList1(ix)"
-               (dblclick)="doubleClickList1(ix)">
+        @for (mapToItem of mapToItems; track mapToItem; let ix = $index) {
+          <div [id]="id + '-list1-item' + ix"
+            [class]="['w-100', 'flex-row', 'd-flex', 'justify-content-between', ix === selectedItemList1 ? 'list-row-selected' : 'list-row']"
+            (click)="clickList1(ix)"
+            (dblclick)="doubleClickList1(ix)">
             <div class="col w-50">
               {{(ix + 1) + ". " + mapToItem}}
             </div>
@@ -36,7 +36,7 @@
               {{mappedItems[ix] && mappedItems[ix][textPath] ? mappedItems[ix][textPath] : ""}}
             </div>
           </div>
-        </ng-container>
+        }
       </div>
     </div>
     <div class="col-auto buttons-list">
@@ -50,12 +50,12 @@
     <div class="col-auto right-list">
       <div class="list-label" style="position: relative; top: 8px;">{{availableListLabel}}</div>
       <div class="list-box scroll-bar" [id]="id + '-list2'" [style.height]="listHeight" style="margin-top: 16px;" tabindex="0" (keydown)="onKeyDownList2($event)" (keyup)="onKeyUpList2($event)">
-        <ng-container *ngFor="let availableItem of availableItems; let ix = index">
-          <div [id]="id + '-list2-item' + ix" 
-               [class]="['row', ix === selectedItemList2 ? 'list-row-selected' : 'list-row']" 
-               (click)="clickList2(ix)" 
-               (dblclick)="doubleClickList2(ix)">{{availableItem[textPath]}}</div>
-        </ng-container>
+        @for (availableItem of availableItems; track availableItem; let ix = $index) {
+          <div [id]="id + '-list2-item' + ix"
+            [class]="['row', ix === selectedItemList2 ? 'list-row-selected' : 'list-row']"
+            (click)="clickList2(ix)"
+          (dblclick)="doubleClickList2(ix)">{{availableItem[textPath]}}</div>
+        }
       </div>
     </div>
   </div>

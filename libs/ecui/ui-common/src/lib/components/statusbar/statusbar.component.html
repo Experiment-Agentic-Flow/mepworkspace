@@ -1,14 +1,12 @@
 <div class="centerVertical row" style="height: 40px;">
-    <div *ngFor="let entry of columnInfos" [ngClass]="[isSectionLabel(entry) ? 'status-cell-section' : 'status-cell', 'align-items-center']">
-        <ng-container *ngIf="isSectionLabel(entry); then showSection; else showCell"> 
-        </ng-container>
-        
-        <ng-template #showSection> 
-            <div class="status-cell-section-caption">{{getEntryLabel(entry)}}</div>
-        </ng-template>
-        <ng-template #showCell> 
-            <div class="status-cell-caption">{{getEntryLabel(entry)}}</div>
-            <div class="status-cell-text" [style.text-align]="entryAlign(entry)">{{getEntryText(entry)}}</div>
-        </ng-template>
+  @for (entry of columnInfos; track entry) {
+    <div [ngClass]="[isSectionLabel(entry) ? 'status-cell-section' : 'status-cell', 'align-items-center']">
+      @if (isSectionLabel(entry)) {
+        <div class="status-cell-section-caption">{{getEntryLabel(entry)}}</div>
+      } @else {
+        <div class="status-cell-caption">{{getEntryLabel(entry)}}</div>
+        <div class="status-cell-text" [style.text-align]="entryAlign(entry)">{{getEntryText(entry)}}</div>
+      }
     </div>
+  }
 </div>

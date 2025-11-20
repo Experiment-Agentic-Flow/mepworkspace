@@ -1,9 +1,11 @@
 <div class="container-fluid w-100s m-0 p-0" *transloco="let tl">
   <!--Title-->
-  <div *ngIf="!showTitleInTitleBar" id="libraries-title" class="row w-100 m-0">
-    <combo-title title="{{tl('units.title')}}" isVisibleSearchIcon="true" style="width: 100%">
-    </combo-title>
-  </div>
+  @if (!showTitleInTitleBar) {
+    <div id="libraries-title" class="row w-100 m-0">
+      <combo-title title="{{tl('units.title')}}" isVisibleSearchIcon="true" style="width: 100%">
+      </combo-title>
+    </div>
+  }
 
   <div id="div-units-table" class="box-system" style="background-color:white;">
     <div class="row p-3" style="background-color: white">
@@ -13,55 +15,56 @@
           <breadcrumb class="section-title" [items]="breadcrumbItems"></breadcrumb>
 
           <!-- search -->
-          <button-group *ngIf="searchState.showSearch">
-            <bs-combo-box
-              #searchComboBox
-              class="group-combo"               
-              style="width:100%"
-              id="searchComboBox"
-              [itemsSource]="searchState.recentSearchSource"
-              [inheritBackground]="true"
-              [placeholder]="tl('searchPlaceholder')"
-              (onItem)="searchState.onSearchedTextChanged($event)"
-              (editTextChanged)="searchState.onSearchedTextChanged($event)"
-              height="32px"
-              width="100%"
-              menuWidth="100%"
-              menuHeight="auto"
-              fontSize="14px"
-              icon="arrow_drop_down"
-              iconColor="#8C8B96"
-              itemFontSize="14px"
-              iconSize="24px"
-              [isCssNoBorder]="false"
-              [editable]="true"
-              [text]="searchState.searchInputText"
-              [selectedValue]="searchState.searchInputText"
-              (enterKeyPressed)="onSearchGo()"
-            ></bs-combo-box>  
-                  
-            <icon-button [isSvgIcon]="false" icon="arrow_forward" id="searchGo"
-              class="group-button"
-              [disabled]=" ! searchState.searchInputText"
-              [title]="tl('search.searchGo')" (onButton)="onSearchGo()" iconColor="#0063A3" pressedColor="#0063A3">
-            </icon-button>
-            <icon-button [isSvgIcon]="false" icon="clear" id="searchClear"
-            class="group-button"
-            [title]="tl('search.searchClear')" (onButton)="onSearchClear()" iconColor="#0063A3"pressedColor="#0063A3">
-            </icon-button>
-            <icon-button [isSvgIcon]="true" icon="matchcase.svg" id="matchcase"
-            class="group-button"
-            [title]="tl('search.matchCase')" (onButton)="searchState.onMatchCaseClicked()" iconColor="#0063A3" pressedColor="#0063A3"
-              [pressed]="searchState.matchCase">
-            </icon-button>
-            <icon-button [isSvgIcon]="true" icon="matchwholeword.svg" id="matchwholeword"
-            class="group-button"
-            [title]="tl('search.matchWholeWord')" (onButton)="searchState.onMatchWholeWordClicked()" iconColor="#0063A3"
-              [pressed]="searchState.matchWholeWord" pressedColor="#0063A3">
-            </icon-button>
-          </button-group>
+          @if (searchState.showSearch) {
+            <button-group>
+              <bs-combo-box
+                #searchComboBox
+                class="group-combo"
+                style="width:100%"
+                id="searchComboBox"
+                [itemsSource]="searchState.recentSearchSource"
+                [inheritBackground]="true"
+                [placeholder]="tl('searchPlaceholder')"
+                (onItem)="searchState.onSearchedTextChanged($event)"
+                (editTextChanged)="searchState.onSearchedTextChanged($event)"
+                height="32px"
+                width="100%"
+                menuWidth="100%"
+                menuHeight="auto"
+                fontSize="14px"
+                icon="arrow_drop_down"
+                iconColor="#8C8B96"
+                itemFontSize="14px"
+                iconSize="24px"
+                [isCssNoBorder]="false"
+                [editable]="true"
+                [text]="searchState.searchInputText"
+                [selectedValue]="searchState.searchInputText"
+                (enterKeyPressed)="onSearchGo()"
+              ></bs-combo-box>
+              <icon-button [isSvgIcon]="false" icon="arrow_forward" id="searchGo"
+                class="group-button"
+                [disabled]=" ! searchState.searchInputText"
+                [title]="tl('search.searchGo')" (onButton)="onSearchGo()" iconColor="#0063A3" pressedColor="#0063A3">
+              </icon-button>
+              <icon-button [isSvgIcon]="false" icon="clear" id="searchClear"
+                class="group-button"
+                [title]="tl('search.searchClear')" (onButton)="onSearchClear()" iconColor="#0063A3"pressedColor="#0063A3">
+              </icon-button>
+              <icon-button [isSvgIcon]="true" icon="matchcase.svg" id="matchcase"
+                class="group-button"
+                [title]="tl('search.matchCase')" (onButton)="searchState.onMatchCaseClicked()" iconColor="#0063A3" pressedColor="#0063A3"
+                [pressed]="searchState.matchCase">
+              </icon-button>
+              <icon-button [isSvgIcon]="true" icon="matchwholeword.svg" id="matchwholeword"
+                class="group-button"
+                [title]="tl('search.matchWholeWord')" (onButton)="searchState.onMatchWholeWordClicked()" iconColor="#0063A3"
+                [pressed]="searchState.matchWholeWord" pressedColor="#0063A3">
+              </icon-button>
+            </button-group>
+          }
           <icon-button class="mr-2" [isSvgIcon]="false" icon="search" id="search"
-            [title]="tl('searchButton')" (onButton)="searchState.onToggleSearchClicked()" 
+            [title]="tl('searchButton')" (onButton)="searchState.onToggleSearchClicked()"
             [pressed]="searchState.showSearch" pressedColor="#217CBB">
           </icon-button>
 
@@ -93,7 +96,7 @@
               (onSortBy)="resortedRows($event)"
               [columnHeadersLogic]="columnHeadersLogic"
             ></sorting-column-header>
-          </div>             
+          </div>
 
           <div id="aliases-label" class="col-4 column-header-cell centerVertical" style="cursor: pointer">
             <sorting-column-header
@@ -102,7 +105,7 @@
               (onSortBy)="resortedRows($event)"
               [columnHeadersLogic]="columnHeadersLogic"
             ></sorting-column-header>
-          </div>    
+          </div>
 
           <div id="type-label" class="col-2 column-header-cell centerVertical" style="cursor: pointer">
             <sorting-column-header
@@ -111,7 +114,7 @@
               (onSortBy)="resortedRows($event)"
               [columnHeadersLogic]="columnHeadersLogic"
             ></sorting-column-header>
-          </div>    
+          </div>
 
           <div id="system-label" class="col-2 column-header-cell centerVertical" style="cursor: pointer">
             <sorting-column-header
@@ -120,22 +123,28 @@
               (onSortBy)="resortedRows($event)"
               [columnHeadersLogic]="columnHeadersLogic"
             ></sorting-column-header>
-          </div>    
+          </div>
         </div>
       </div>
       <div class="col-auto" style="width:40px;"></div>
     </div>
-    <div class="contanier" style="height: calc(100vh - 270px); overflow-y:auto;" *ngIf="unitsLoaded">
-      <div *ngFor="let unitRow of displayedUnitRows | nonDeleted:'unit.isDeleted'" class="row align-items-center w-100 unit-rows m-0" #divUnitRow>
-        <div class="col">
-          <twineworkspace-unit-row-container [unitRow]="unitRow" [allUnitRows]="allUnitRows" [unitTypes]="unitTypes"
-            [unitSystems]="unitSystems" [divUnitRow]="divUnitRow" (newRowDelete)="onNewRowDelete($event)"
-            (hasError)="showSpaceOnNewRowError($event)">
-          </twineworkspace-unit-row-container>
-        </div>
+    @if (unitsLoaded) {
+      <div class="contanier" style="height: calc(100vh - 270px); overflow-y:auto;">
+        @for (unitRow of displayedUnitRows | nonDeleted:'unit.isDeleted'; track unitRow) {
+          <div class="row align-items-center w-100 unit-rows m-0" #divUnitRow>
+            <div class="col">
+              <twineworkspace-unit-row-container [unitRow]="unitRow" [allUnitRows]="allUnitRows" [unitTypes]="unitTypes"
+                [unitSystems]="unitSystems" [divUnitRow]="divUnitRow" (newRowDelete)="onNewRowDelete($event)"
+                (hasError)="showSpaceOnNewRowError($event)">
+              </twineworkspace-unit-row-container>
+            </div>
+          </div>
+        }
+        @if (showSpace) {
+          <div style="height: 50px;"></div>
+        }
       </div>
-      <div *ngIf="showSpace" style="height: 50px;"></div>
-    </div>
+    }
     <twineworkspace-spinner [loading]="!unitsLoaded && !unitsLoadFailed"></twineworkspace-spinner>
   </div>
 </div>

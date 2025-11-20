@@ -1,7 +1,7 @@
 import { Component, Input, Output, EventEmitter } from "@angular/core";
 import { FilterCondition } from "./filter-conditions"
 import { TranslocoDirective } from "@jsverse/transloco";
-import { NgIf } from "@angular/common";
+
 import { FormsModule } from "@angular/forms";
 
 @Component({
@@ -10,7 +10,7 @@ import { FormsModule } from "@angular/forms";
     styleUrls: [
         "./filter-condition-component.css"
     ],
-    imports: [TranslocoDirective, NgIf, FormsModule]
+    imports: [TranslocoDirective, FormsModule]
 })
 export class FilterConditionComponent{
     @Input() id: string;

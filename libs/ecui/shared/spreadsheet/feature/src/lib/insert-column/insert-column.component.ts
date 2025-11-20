@@ -4,13 +4,13 @@ import { ClickOnEnterOrSpaceDirective, DisplayCategory, FocusHelper } from "@hcw
 import { FieldInfoSelectionMode, FieldInfoHeaderMode, PrimaryButtonComponent, TextInputComponent, FieldListComponent } from '@hcworkspace/ecui/ui-common';
 import { TextInputLogic } from '@hcworkspace/ecui/ui-common';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { NgIf } from '@angular/common';
+
 
 @Component({
   selector: 'twineworkspace-insert-column',
   templateUrl: './insert-column.component.html',
   styleUrls: ['./insert-column.component.scss'],
-  imports: [TranslocoDirective, NgIf, PrimaryButtonComponent, TextInputComponent, FieldListComponent, ClickOnEnterOrSpaceDirective]
+  imports: [TranslocoDirective, PrimaryButtonComponent, TextInputComponent, FieldListComponent, ClickOnEnterOrSpaceDirective]
 })
 export class InsertColumnComponent implements AfterViewChecked{
 

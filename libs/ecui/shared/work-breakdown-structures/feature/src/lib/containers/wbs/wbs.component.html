@@ -1,9 +1,11 @@
 <div class="row d-flex flex-row h-100" *transloco="let tl; read: 'wbs'">
   <div class="col">
     <!--Title-->
-    <div *ngIf="!showTitleInTitleBar" id="wbs-title" class="row m-0">
-      <combo-title [title]="title" isSearchIconVisible="true" style="width: 100%"> </combo-title>
-    </div>
+    @if (!showTitleInTitleBar) {
+      <div id="wbs-title" class="row m-0">
+        <combo-title [title]="title" isSearchIconVisible="true" style="width: 100%"> </combo-title>
+      </div>
+    }
 
     <div class="row">
       <div class="col">
@@ -12,7 +14,7 @@
             <div
               class="row p-3"
               style="margin-left: 15px; margin-right: 15px; margin-top: 23px; background-color: white"
-            >
+              >
               <div class="col">
                 <section-header>
                   <!-- Title -->
@@ -27,7 +29,7 @@
                     style="margin-right: 15px"
                     (onButton)="openSettings()"
                     [disabled]="settingsPanel?.isVisible || loadingData"
-                  >
+                    >
                   </icon-button>
                   <!-- Action buttons -->
                   <primary-button
@@ -41,7 +43,7 @@
                     id="add-level"
                     borderRadius="2px"
                     (onButton)="addLevel()"
-                  >
+                    >
                   </primary-button>
                   <primary-button
                     id="import"
@@ -54,7 +56,7 @@
                     borderRadius="2px"
                     isColorChanged="true"
                     (onButton)="showWbsImportModal()"
-                  >
+                    >
                   </primary-button>
                 </section-header>
                 <div id="wbs-hierarchy-levels-applied" class="hierarchy-levels-label pl-1">
@@ -86,67 +88,73 @@
                   data-placement="top"
                   title="{{ tl('itemRowHeader.name') }}"
                   transloco="wbs.itemRowHeader.name"
-                >
-                </div>
-              </div>
-              <div *ngIf="showUnits" class="col-1 pl-2">
-                <div
-                  id="unit"
-                  class="column-header"
-                  data-toggle="tooltip"
-                  data-placement="top"
-                  title="{{ tl('itemRowHeader.unit') }}"
-                  transloco="wbs.itemRowHeader.unit"
                   >
                 </div>
               </div>
-              <div *ngIf="showKeyQuantityTypes" class="col-2 pl-2">
-                <div
-                  id="keyqtytype"
-                  class="column-header"
-                  data-toggle="tooltip"
-                  data-placement="top"
-                  title="{{ tl('itemRowHeader.keyQuantityType') }}"
-                  transloco="wbs.itemRowHeader.keyQuantityType"
-                  >
+              @if (showUnits) {
+                <div class="col-1 pl-2">
+                  <div
+                    id="unit"
+                    class="column-header"
+                    data-toggle="tooltip"
+                    data-placement="top"
+                    title="{{ tl('itemRowHeader.unit') }}"
+                    transloco="wbs.itemRowHeader.unit"
+                    >
+                  </div>
                 </div>
-              </div>
+              }
+              @if (showKeyQuantityTypes) {
+                <div class="col-2 pl-2">
+                  <div
+                    id="keyqtytype"
+                    class="column-header"
+                    data-toggle="tooltip"
+                    data-placement="top"
+                    title="{{ tl('itemRowHeader.keyQuantityType') }}"
+                    transloco="wbs.itemRowHeader.keyQuantityType"
+                    >
+                  </div>
+                </div>
+              }
             </div>
           </div>
           <div class="col-auto" style="width: 130px"></div>
         </div>
-        <div
-          class="contanier scroll-box"
-          id="wbs-hierarchy-rows"
-          style="margin: 0px 12px 0px 15px;"
-          [style.height]="wbsContainerStyleHeight()"
-          *ngIf="wbsHierarchy"
-        >
-        <!-- height: calc(100vh - 290px);-->
-          <wbs-items-container
-            #wbsItemContainer
-            *ngFor="let wbsRow of wbsRows"
-            [wbsTypes]="wbsTypes"
-            [wbsItemRow]="wbsRow"
-            [parentWbsRows]="wbsRows"
-            [queryWbsItemsInUse]="queryWbsItemsInUse"
-            [allWbsRows]="allDisplayedWbsRows"
-            [showSettingsPanel]="showSettings"
-            [keyQuantityTypes]="keyQuantityTypes"            
-            [showKeyQuantityTypes]="showKeyQuantityTypes"
-            [units]="units"            
-            [showUnits]="showUnits"
-            (wbsDelete)="busy = $event.showLoader"
-          ></wbs-items-container>
-          <ng-container *ngIf=" ! wbsRows || wbsRows.length === 0">
-            <twineworkspace-empty-state 
-              id="noitems"
-              [icon]="'empty-cl-item-asm.svg'"
-              [title]="'wbs.emptyStateNoRowsTitle' | transloco"
-              [innerHtml]="'wbs.emptyStateNoRowsText' | transloco">
-            </twineworkspace-empty-state>
-          </ng-container>          
-        </div>
+        @if (wbsHierarchy) {
+          <div
+            class="contanier scroll-box"
+            id="wbs-hierarchy-rows"
+            style="margin: 0px 12px 0px 15px;"
+            [style.height]="wbsContainerStyleHeight()"
+            >
+            <!-- height: calc(100vh - 290px);-->
+            @for (wbsRow of wbsRows; track wbsRow) {
+              <wbs-items-container
+                #wbsItemContainer
+                [wbsTypes]="wbsTypes"
+                [wbsItemRow]="wbsRow"
+                [parentWbsRows]="wbsRows"
+                [queryWbsItemsInUse]="queryWbsItemsInUse"
+                [allWbsRows]="allDisplayedWbsRows"
+                [showSettingsPanel]="showSettings"
+                [keyQuantityTypes]="keyQuantityTypes"
+                [showKeyQuantityTypes]="showKeyQuantityTypes"
+                [units]="units"
+                [showUnits]="showUnits"
+                (wbsDelete)="busy = $event.showLoader"
+              ></wbs-items-container>
+            }
+            @if ( ! wbsRows || wbsRows.length === 0) {
+              <twineworkspace-empty-state
+                id="noitems"
+                [icon]="'empty-cl-item-asm.svg'"
+                [title]="'wbs.emptyStateNoRowsTitle' | transloco"
+                [innerHtml]="'wbs.emptyStateNoRowsText' | transloco">
+              </twineworkspace-empty-state>
+            }
+          </div>
+        }
       </div>
       <div class="col-auto" style="margin-top: 22px">
         <side-panel
@@ -157,7 +165,7 @@
           style="top: 0; right: 0;"
           (close)="onCloseSettings()"
           [title]="'settings' | transloco"
-        >
+          >
           <twineworkspace-wbssettings #wbsSettingsPanel></twineworkspace-wbssettings>
         </side-panel>
       </div>
@@ -166,10 +174,10 @@
     <twineworkspace-spinner [loading]="busy"></twineworkspace-spinner>
   </div>
 </div>
-<twineworkspace-bs-component-modal 
-  [id]="'wbs-import-modal'" 
-  #wbsImportModal 
-  [style]="wbsImportModalStyle" 
+<twineworkspace-bs-component-modal
+  [id]="'wbs-import-modal'"
+  #wbsImportModal
+  [style]="wbsImportModalStyle"
   (onKeyUp)="onKeyUpWbsImport($event)">
   <import-popup
     #wbsImportPopup

@@ -1,5 +1,5 @@
 import { Component, ContentChildren, QueryList, Directive, Input } from "@angular/core"
-import { NgFor } from "@angular/common";
+
 
 @Directive({ selector: '[attribute]' })
 export class Attribute {
@@ -16,7 +16,7 @@ export class Attribute {
   styleUrls: [
     "./attribute-list-panel.component.css"
   ],
-  imports: [NgFor]
+  imports: []
 })
 export class AttributeListPanelComponent {
 

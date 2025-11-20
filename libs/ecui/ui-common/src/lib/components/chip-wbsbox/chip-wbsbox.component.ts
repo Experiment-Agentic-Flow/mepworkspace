@@ -26,7 +26,7 @@ import {
 } from '../chip/chip.component';
 import { TextInputLogic } from '../textinput/logic/text-input-logic';
 import { FieldUtils, FocusHelper } from "@hcworkspace/ecui/utils-common";
-import { NgIf, NgFor } from '@angular/common';
+
 import { FormsModule } from '@angular/forms';
 import { TextInputErrorComponent } from '../textinput/text-input-error/textinput-error.component';
 import { TranslocoPipe } from '@jsverse/transloco';
@@ -41,7 +41,7 @@ export const ChipWbsBoxConsts = {
   selector: 'chip-wbsbox',
   templateUrl: './chip-wbsbox.component.html',
   styleUrls: ['./chip-wbsbox.component.css'],
-  imports: [NgIf, NgFor, ChipComponent, FormsModule, TextInputErrorComponent, TranslocoPipe]
+  imports: [ChipComponent, FormsModule, TextInputErrorComponent, TranslocoPipe]
 })
 export class ChipWbsBoxComponent implements OnInit, AfterViewInit, OnChanges, AfterViewChecked {
   @Input() id: string;

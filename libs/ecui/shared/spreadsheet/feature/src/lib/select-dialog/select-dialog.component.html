@@ -20,35 +20,37 @@
         <div style="padding: 15px 0" [innerHTML]="popupMessage"></div>
       </div>
 
-      <div *ngFor = "let source of modalInfo?.itemsSourceList; let i = index " id="dropdown-section-{{id}}" style="margin-top: 20px;">
-        <div class="row col-auto mr-1 dropdown-label">{{tl(translationKeyPath + source.dropdownName) }}</div>
-        <div class="row col-100" style="margin-top: 5px;">
-          <bs-combo-box #dropdownComboBox [id]="'dropdown'" [fontSize]="'14px'"
-            [placeholder]="tl(translationKeyPath + source.dropdownName + 'Placeholder')" [disabled]="false" [isCssNoBorder]="false"
-            icon="arrow_drop_down" iconSize="24px" height="37px" width="500px" menuWidth="100%" menuHeight="auto"
-            [itemsSource]="source.dropdownList" [selectedValue]="dropdownSelectionInfo[i].selectedId" (onItem)="selectionChange(i, $event)">
-          </bs-combo-box>
+      @for (source of modalInfo?.itemsSourceList; track source; let i = $index) {
+        <div id="dropdown-section-{{id}}" style="margin-top: 20px;">
+          <div class="row col-auto mr-1 dropdown-label">{{tl(translationKeyPath + source.dropdownName) }}</div>
+          <div class="row col-100" style="margin-top: 5px;">
+            <bs-combo-box #dropdownComboBox [id]="'dropdown'" [fontSize]="'14px'"
+              [placeholder]="tl(translationKeyPath + source.dropdownName + 'Placeholder')" [disabled]="false" [isCssNoBorder]="false"
+              icon="arrow_drop_down" iconSize="24px" height="37px" width="500px" menuWidth="100%" menuHeight="auto"
+              [itemsSource]="source.dropdownList" [selectedValue]="dropdownSelectionInfo[i].selectedId" (onItem)="selectionChange(i, $event)">
+            </bs-combo-box>
+          </div>
+          <div class="col-auto mr-2" style="margin-top: 10px;">
+            <custom-checkbox id="remember-checkbox" [value]="rememberCheckBox"
+              [checked]="dropdownSelectionInfo[i].applyForAll"
+              (onCheckbox)="dropdownSelectionInfo[i].applyForAll = !dropdownSelectionInfo[i].applyForAll" [paddingLeft]="22"
+              [marginLeft]="'0px'" [disabled]="false">
+            </custom-checkbox>
+            <span id="checkbox-label" class="useEllipses"
+              (click)="dropdownSelectionInfo[i].applyForAll = !dropdownSelectionInfo[i].applyForAll"
+              style="width: 100%; font-size: 14px; cursor: pointer; font-weight: 600;">
+              {{tl(translationKeyPath + 'rememberCheckBoxDescription')}}
+            </span>
+          </div>
         </div>
-        <div class="col-auto mr-2" style="margin-top: 10px;">
-          <custom-checkbox id="remember-checkbox" [value]="rememberCheckBox"
-            [checked]="dropdownSelectionInfo[i].applyForAll"
-            (onCheckbox)="dropdownSelectionInfo[i].applyForAll = !dropdownSelectionInfo[i].applyForAll" [paddingLeft]="22"
-            [marginLeft]="'0px'" [disabled]="false">
-          </custom-checkbox>
-          <span id="checkbox-label" class="useEllipses"
-            (click)="dropdownSelectionInfo[i].applyForAll = !dropdownSelectionInfo[i].applyForAll"
-            style="width: 100%; font-size: 14px; cursor: pointer; font-weight: 600;">
-            {{tl(translationKeyPath + 'rememberCheckBoxDescription')}}
-          </span>
-        </div>
-      </div>
+      }
 
       <div id="buttons-{{id}}" class="modal-footer flex-row d-flex" style="margin-top: 50px">
         <primary-button text="{{tl(translationKeyPath + 'cancelButton')}}" title="{{tl(translationKeyPath + 'cancelButton')}}" (onButton)="onCancel()" isButtonMedium="true" width="112px"
-          height="32px" borderRadius="2px" isColorChanged="true" [id]="'cancel-' + id"></primary-button>
+        height="32px" borderRadius="2px" isColorChanged="true" [id]="'cancel-' + id"></primary-button>
 
         <primary-button text="{{tl(translationKeyPath + 'applyButton')}}" title="{{tl(translationKeyPath + 'applyButton')}}" (onButton)="onApply()" [disabled]="applyDisabled"
-          isButtonMedium="true" width="112px" height="32px" borderRadius="2px" [id]="'ok-' + id"></primary-button>
+        isButtonMedium="true" width="112px" height="32px" borderRadius="2px" [id]="'ok-' + id"></primary-button>
       </div>
     </div>
   </div>

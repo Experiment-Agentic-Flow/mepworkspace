@@ -1,6 +1,6 @@
 <div *transloco="let tl; read: 'units.rowExpanded'" style="padding: 16px; background-color: #ECF3F8; border-left: 5px solid #F5F5F5;">
   <div class="card pl-4 pr-2 pt-2 pb-2 mw-100" [style.border-left]="'5px solid #009AD9'">
-    <ng-container *ngIf="unitRow?.unitSystem?.id !== noneUnitSystemId">
+    @if (unitRow?.unitSystem?.id !== noneUnitSystemId) {
       <div class="row">
         <div id="converting-units-title" class="col pb-2" style="font-weight: 600;">
           {{tl('convertingUnitsTitle')}}
@@ -20,7 +20,7 @@
                 icon="arrow_drop_down" iconSize="24px" height="37px" width="100%" menuWidth="100%"
                 [itemsSource]="defaultConversionUnits"
                 [selectedValue]="defaultConversionUnits?.length > 0 ? unitRow?.defaultConversionUnitCode : undefined"
-                textPath="code" keyPath="code" 
+                textPath="code" keyPath="code"
                 (onItem)="onSetConversionUnit($event)" [icon]="'arrow_drop_down'"
                 [disabled]="isDisabled || unitRow?.unitSystem?.id === noneUnitSystemId">
               </bs-combo-box>
@@ -28,8 +28,8 @@
           </div>
         </div>
       </div>
-    </ng-container>
-    <ng-container *ngIf="unitRow?.unit?.isBaseUnit">
+    }
+    @if (unitRow?.unit?.isBaseUnit) {
       <div class="row">
         <div id="conversion-factors-title" class="col pb-2" style="font-weight: 600;">
           {{tl('conversionFactorsTitle')}}
@@ -40,8 +40,8 @@
           {{tl('conversionFactorsDescriptionBaseUnit')}}
         </div>
       </div>
-    </ng-container>
-    <ng-container *ngIf=" ! unitRow?.unit?.isBaseUnit">
+    }
+    @if ( ! unitRow?.unit?.isBaseUnit) {
       <div class="row">
         <div id="conversion-factors-title" class="col pb-2" style="font-weight: 600;">
           {{tl('conversionFactorsTitle')}}
@@ -52,11 +52,11 @@
           {{tl('conversionFactorsDescription')}}
         </div>
       </div>
-    </ng-container>
-    <ng-container *ngIf=" ! unitRow?.unit?.isBaseUnit">
+    }
+    @if ( ! unitRow?.unit?.isBaseUnit) {
       <div class="row col-8">
         <div id="convert-from-number" class="col" style="height: 37px; margin-top: 21px;padding-right: 24px;">
-          <text-input #textConvertFrom [id]="'textConvertFrom' + unitRow?.unit?.id" [textInput]="unitRow?.sourceValueLogic" [title]="unitRow?.sourceValueLogic?.value" 
+          <text-input #textConvertFrom [id]="'textConvertFrom' + unitRow?.unit?.id" [textInput]="unitRow?.sourceValueLogic" [title]="unitRow?.sourceValueLogic?.value"
             [isCssMedium]="true" placeHolder="{{tl('conversionPlaceHolder')}}" [isBubbleErrorToolTip]="true"
             (editingComplete)="updateConversionValues()" [disabled]="isDisabled || unitRow?.unit?.isBaseUnit"
             [restoreFocusOnError]="false" [simulateNextInputControlOnEnter]="false">
@@ -88,10 +88,10 @@
           <div id="convert-to-text" class="data-entryentry">{{tl('convertTo')}}</div>
           <div class="row">
             <div id="convert-to-dropdown" class="col" style="height: 37px;padding-right: 24px;">
-              <bs-combo-box #comboBoxTargetUnits [id]="'convert-to' + unitRow?.unit?.id" fontSize="14px" 
+              <bs-combo-box #comboBoxTargetUnits [id]="'convert-to' + unitRow?.unit?.id" fontSize="14px"
                 icon="arrow_drop_down" iconSize="24px" height="37px" width="100%" menuWidth="100%"
                 [itemsSource]="targetUnits" [selectedValue]="targetUnits?.length > 0 ? unitRow?.targetUnitID : undefined"
-                textPath="code" keyPath="id" 
+                textPath="code" keyPath="id"
                 (onItem)="onSetTargetUnit($event)" [icon]="'arrow_drop_down'"
                 [disabled]="isDisabled || unitRow?.unit?.isBaseUnit">
               </bs-combo-box>
@@ -99,6 +99,6 @@
           </div>
         </div>
       </div>
-    </ng-container>
+    }
   </div>
 </div>

@@ -1,5 +1,5 @@
 import { Component, Input } from "@angular/core"
-import { NgClass, NgIf } from "@angular/common";
+import { NgClass } from "@angular/common";
 
 export const enum ComboTitleCaps {
     Read = 0,
@@ -14,7 +14,7 @@ export const enum ComboTitleCaps {
     styleUrls: [
         "./combo-title.component.css"
     ],
-    imports: [NgClass, NgIf]
+    imports: [NgClass]
 })
 export class ComboTitleComponent {
     @Input() title: string;

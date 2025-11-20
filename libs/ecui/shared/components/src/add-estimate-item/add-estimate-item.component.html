@@ -4,12 +4,16 @@
     <div class="row h-100 row-of-icons">
       <div class="p-4 h-100" [ngClass]="singleSelectFromItemsOnly || hideTakeoffSection ? 'col-12': 'col-8'" (click)="clearTakeoffSelection()">
         <div id="titleRow" class="row" (click)="clearSelection()">
-          <div *ngIf="!singleSelectFromItemsOnly" id="add-estimate-items-title" class="col title">
-            {{ tl('addFromCostLibraryBrowser.addItemToEstimate') }}
-          </div>
-          <div *ngIf="singleSelectFromItemsOnly" id="add-estimate-items-title" class="col title">
-            {{ singleSelectOnlyTitle }}
-          </div>
+          @if (!singleSelectFromItemsOnly) {
+            <div id="add-estimate-items-title" class="col title">
+              {{ tl('addFromCostLibraryBrowser.addItemToEstimate') }}
+            </div>
+          }
+          @if (singleSelectFromItemsOnly) {
+            <div id="add-estimate-items-title" class="col title">
+              {{ singleSelectOnlyTitle }}
+            </div>
+          }
         </div>
         <!-- CL DropDown and Searchbar Row -->
         <div id="dropdownCLRow" class="row align-items-center justify-content-between pb-2" (click)="clearSelection()">
@@ -37,7 +41,7 @@
                   iconSize="24px"
                   isCssNoBorder="true"
                   (focus)="deselectSelectedItem()"
-                >
+                  >
                 </bs-combo-box>
               </div>
             </div>
@@ -45,7 +49,7 @@
           <!-- <div *ngIf="singleSelectFromItemsOnly" class="col-auto"></div> spacer -->
           <div [ngClass]="'col'">
             <div class="row align-items-center prevent-dragdrop" draggable="false">
-              <div class="col-auto mr-1 ml-1 dropdown-label">{{ tl('addFromCostLibraryBrowser.searchLabel') }}</div>              
+              <div class="col-auto mr-1 ml-1 dropdown-label">{{ tl('addFromCostLibraryBrowser.searchLabel') }}</div>
               <div [ngClass]="'col'">
                 <bs-combo-box
                   #searchComboBox
@@ -70,7 +74,7 @@
                   [text]="searchState.searchInputText"
                   [selectedValue]="searchState.searchInputText"
                   (focus)="deselectSelectedSearchItem($event)"
-                ></bs-combo-box>                  
+                ></bs-combo-box>
               </div>
               <icon-button class="col-auto" [isSvgIcon]="false" icon="arrow_forward" id="searchGo"
                 [disabled]="searchButtonDisabled"
@@ -88,9 +92,9 @@
               <icon-button class="col-auto" [isSvgIcon]="true" [icon]="'matchwholeword.svg'" [id]="'matchwholeword'"
                 [title]="tl('search.matchWholeWord')" (onButton)="searchState.onSearchMatchWholeWordClicked()" [iconColor]="'#0063A3'"
                 [pressed]="searchState.matchWholeWord" [pressedColor]="'#0063A3'">
-              </icon-button>                  
-            </div>          
-          </div>          
+              </icon-button>
+            </div>
+          </div>
         </div>
         <!-- Wbs list and item/assembly radios -->
         <div id="dropdownWbsRow" class="row align-items-center justify-content-between pb-1">
@@ -115,103 +119,109 @@
                   iconSize="24px"
                   isCssNoBorder="true"
                   (focus)="deselectSelectedItem()"
-                >
+                  >
                 </bs-combo-box>
               </div>
             </div>
           </div>
           <div class="col-auto">
-            <div class="row align-items-center" *ngIf="!singleSelectFromItemsOnly">
-              <div class="col-auto mr-2 dropdown-label">{{ tl('addFromCostLibraryBrowser.browseForLabel') }}</div>
-              <input
-                id="itemRadioButton"
-                type="radio"
-                class="col-auto ml-2 cursor-pointer"
-                [checked]="browsingForItems"
-                (click)="onBrowseForItems()"
-              />
-              <label for="itemRadioButton" class="col-auto ml-2 mb-0 cursor-pointer" style="margin-top: 1px;">{{tl('addFromCostLibraryBrowser.itemsRadioButton')}}</label>
-              <input
-                id="assemblyRadioButton"
-                type="radio"
-                class="col-auto ml-2 cursor-pointer"
-                [checked]="browsingForAssemblies"
-                (click)="onBrowseForAssemblies()"
-              />
-              <label for="assemblyRadioButton" class="col-auto ml-2 mb-0 cursor-pointer" style="margin-top: 1px;">{{tl('addFromCostLibraryBrowser.assembliesRadioButton')}}</label>
-            </div>
+            @if (!singleSelectFromItemsOnly) {
+              <div class="row align-items-center">
+                <div class="col-auto mr-2 dropdown-label">{{ tl('addFromCostLibraryBrowser.browseForLabel') }}</div>
+                <input
+                  id="itemRadioButton"
+                  type="radio"
+                  class="col-auto ml-2 cursor-pointer"
+                  [checked]="browsingForItems"
+                  (click)="onBrowseForItems()"
+                  />
+                <label for="itemRadioButton" class="col-auto ml-2 mb-0 cursor-pointer" style="margin-top: 1px;">{{tl('addFromCostLibraryBrowser.itemsRadioButton')}}</label>
+                <input
+                  id="assemblyRadioButton"
+                  type="radio"
+                  class="col-auto ml-2 cursor-pointer"
+                  [checked]="browsingForAssemblies"
+                  (click)="onBrowseForAssemblies()"
+                  />
+                <label for="assemblyRadioButton" class="col-auto ml-2 mb-0 cursor-pointer" style="margin-top: 1px;">{{tl('addFromCostLibraryBrowser.assembliesRadioButton')}}</label>
+              </div>
+            }
           </div>
         </div>
         <!-- CL & WBS Column -->
         <div id="wbsCLRowLabels" class="row">
-          <div *ngIf="!isBrowseByWbsNone" [ngClass]="(narrowWbsPanel ? 'col-2' : 'col-5') + ' pr-3'">
-            <div class="row justify-content-between">
-              <div class="col-auto cursor-pointer" (click)="toggleNarrowWbsPanel()">{{narrowWbsPanel ? ' >> ' : ' << '}}</div>
-              <div class="col-auto">{{wbsListResultsLabel}}</div> 
+          @if (!isBrowseByWbsNone) {
+            <div [ngClass]="(narrowWbsPanel ? 'col-2' : 'col-5') + ' pr-3'">
+              <div class="row justify-content-between">
+                <div class="col-auto cursor-pointer" (click)="toggleNarrowWbsPanel()">{{narrowWbsPanel ? ' >> ' : ' << '}}</div>
+                <div class="col-auto">{{wbsListResultsLabel}}</div>
+              </div>
             </div>
-          </div>
+          }
           <div [ngClass]="(isBrowseByWbsNone ? 'col' : (narrowWbsPanel ? 'col-10' : 'col-7'))">
             <div class="row">
               <div class="col-3">{{itemOrAssemblyListLabel}}</div>
-              <div class="col-9" style="text-align: right; text-overflow: ellipsis;">{{itemsAndAssembliesListResultsLabel}}</div> 
+              <div class="col-9" style="text-align: right; text-overflow: ellipsis;">{{itemsAndAssembliesListResultsLabel}}</div>
             </div>
           </div>
         </div>
         <div id="wbsCLRow" class="row" [style.height]="singleSelectFromItemsOnly || hideTakeoffSection ? 'calc(100% - 150px)' : 'calc(100% - 120px)'">
-     
-          <div *ngIf="!isBrowseByWbsNone" [ngClass]="(narrowWbsPanel ? 'col-2' : 'col-5') + ' h-100 pr-3 scroll-box'" (click)="clearSelection()">
-            <div id="estimate-wbs-item-card" class="card h-100 mw-100 rounded-0 card-border">
-              <twineworkspace-estimate-wbs-item-container
-                *ngIf="displayedWbsItems?.length > 0; else noWbses"
-                [wbsItems]="displayedWbsItems"
-                [leafWbsHierarchyId]="leafWbsHierarchyId"
-                (wbsItemClicked)="onWbsItemClicked($event)"
-                (wbsItemDoubleClicked)="onWbsItemDoubleClicked($event)"
-              >
-              </twineworkspace-estimate-wbs-item-container>
+
+          @if (!isBrowseByWbsNone) {
+            <div [ngClass]="(narrowWbsPanel ? 'col-2' : 'col-5') + ' h-100 pr-3 scroll-box'" (click)="clearSelection()">
+              <div id="estimate-wbs-item-card" class="card h-100 mw-100 rounded-0 card-border">
+                @if (displayedWbsItems?.length > 0) {
+                  <twineworkspace-estimate-wbs-item-container
+                    [wbsItems]="displayedWbsItems"
+                    [leafWbsHierarchyId]="leafWbsHierarchyId"
+                    (wbsItemClicked)="onWbsItemClicked($event)"
+                    (wbsItemDoubleClicked)="onWbsItemDoubleClicked($event)"
+                    >
+                  </twineworkspace-estimate-wbs-item-container>
+                } @else {
+                  <twineworkspace-empty-state
+                    [id]="id + '-nowbsitems'"
+                    [icon]="emptyStateDataForWbsItems.icon"
+                    iconWidth="154px"
+                    [isHorizontal]="false"
+                    maxTextWidth="320px"
+                    [title]="emptyStateDataForWbsItems.title"
+                    [innerHtml]="emptyStateDataForWbsItems.innerHtml">
+                  </twineworkspace-empty-state>
+                }
+              </div>
             </div>
-            <ng-template #noWbses>
-              <twineworkspace-empty-state
-                [id]="id + '-nowbsitems'"
-                [icon]="emptyStateDataForWbsItems.icon"
-                iconWidth="154px"
-                [isHorizontal]="false"
-                maxTextWidth="320px"
-                [title]="emptyStateDataForWbsItems.title"
-                [innerHtml]="emptyStateDataForWbsItems.innerHtml">
-            </twineworkspace-empty-state>
-            </ng-template>
-          </div>
+          }
           <div [ngClass]="(isBrowseByWbsNone ? 'col' : (narrowWbsPanel ? 'col-10' : 'col-7')) +' h-100'">
-            <div
-              *ngIf="displayedItemsOrAssemblies?.length > 0; else noSelectedCostLibraryItems"
-              id="estimate-cl-item-card"
-              class="card h-100 mw-100 rounded-0 card-border scroll-box"
-            >
-              <cdk-virtual-scroll-viewport 
-                itemSize="40"
-                style="height: auto; min-height: 100%"
-              >
-                <twineworkspace-estimate-cl-item-row
-                  *cdkVirtualFor="let item of displayedItemsOrAssemblies; let i = index"
-                  (dblclick)="browserListItemDoubleClick(item)"
-                  (click)="onRowSelection($event, item)"
-                  draggable="true"
-                  [isSelected]="selectedBrowserListItems? selectedBrowserListItems.indexOf(item) != -1 : ''"
-                  [costTypeIconsInUse] = "costTypeIconsInUse"
-                  [costTypeCodeToIcons]="costTypeCodeToIcons"
-                  (dragstart)="onDragBrowserListItem($event, item)"
-                  [showCostTypeIcons]="browsingForItems"
-                  [itemOrAssembly]="item"
-                  [itemCodeWidth]="maxCharItemsOrAssemblies.length"
-                  [itemCodeStyleWidth]="itemCodeStyleWidth"
-                  (keydown)="onKeyupSelectedBrowserListItems($event, item, i)"
-                  (keypress)="onKeypressPreventDefault($event)"
+            @if (displayedItemsOrAssemblies?.length > 0) {
+              <div
+                id="estimate-cl-item-card"
+                class="card h-100 mw-100 rounded-0 card-border scroll-box"
                 >
-              </twineworkspace-estimate-cl-item-row>
-              </cdk-virtual-scroll-viewport>
-            </div>
-            <ng-template #noSelectedCostLibraryItems>
+                <cdk-virtual-scroll-viewport
+                  itemSize="40"
+                  style="height: auto; min-height: 100%"
+                  >
+                  <twineworkspace-estimate-cl-item-row
+                    *cdkVirtualFor="let item of displayedItemsOrAssemblies; let i = index"
+                    (dblclick)="browserListItemDoubleClick(item)"
+                    (click)="onRowSelection($event, item)"
+                    draggable="true"
+                    [isSelected]="selectedBrowserListItems? selectedBrowserListItems.indexOf(item) != -1 : ''"
+                    [costTypeIconsInUse] = "costTypeIconsInUse"
+                    [costTypeCodeToIcons]="costTypeCodeToIcons"
+                    (dragstart)="onDragBrowserListItem($event, item)"
+                    [showCostTypeIcons]="browsingForItems"
+                    [itemOrAssembly]="item"
+                    [itemCodeWidth]="maxCharItemsOrAssemblies.length"
+                    [itemCodeStyleWidth]="itemCodeStyleWidth"
+                    (keydown)="onKeyupSelectedBrowserListItems($event, item, i)"
+                    (keypress)="onKeypressPreventDefault($event)"
+                    >
+                  </twineworkspace-estimate-cl-item-row>
+                </cdk-virtual-scroll-viewport>
+              </div>
+            } @else {
               <twineworkspace-empty-state
                 [id]="id + '-noitemsorassemblies'"
                 [icon]="emptyStateDataForItemsAndAssemblies.icon"
@@ -220,180 +230,194 @@
                 [title]="emptyStateDataForItemsAndAssemblies.title"
                 [innerHtml]="emptyStateDataForItemsAndAssemblies.innerHtml">
               </twineworkspace-empty-state>
-            </ng-template>
+            }
           </div>
         </div>
-        <div class="row" *ngIf="singleSelectFromItemsOnly || hideTakeoffSection" style="position: absolute; bottom: 10px; right: 20px;">
-          <div class="col d-flex justify-content-end align-items-center">
-            <secondary-button
-              id="add-item-cancel-button"
-              text="{{tl('cancelButton')}}"
-              title="{{tl('cancelButton')}}"
-              height="32px"
-              width="16px"
-              (onButton)="onCancelDialog()"
-              style="margin-right: 8px"
-            ></secondary-button>
-            <primary-button
-              id="add-item-add-button"
-              text="{{tl(singleSelectFromItemsOnly ? 'ok' : 'addButton')}}"
-              title="{{tl(singleSelectFromItemsOnly ? 'ok' : 'addButton')}}"
-              [rightIcon]="false"
-              isButtonMedium="true"
-              height="32px"
-              width="16px"
-              [disabled]="addButtonDisabled"
-              (onButton)="onConfirmDialog()"
-            >
-            </primary-button>
-          </div>
-        </div>
-      </div>
-      <div *ngIf="!singleSelectFromItemsOnly && !hideTakeoffSection" id="estTakeoffAttributeSection" class="col-4 h-100 p-4 takeoff" (click)="clearSelection('removeTakeoffPaneSelection')">
-        <!-- Takeoff Items Column -->
-        <div class="row h-50" >
-          <div class="col h-100">
-            <div class="row pb-3">
-              <div *ngIf="!singleSelectFromItemsOnly" id="takeoff-items-title" class="col title">
-                {{ tl('addFromCostLibraryBrowser.takeoffItemsTitle', { count: takeoffList?.length }) }}
-              </div>
-            </div>
-            <div class="row" [style.height]="'calc(100% - 32px)'">
-              <div class="col h-100">
-                <div
-                  id="estimate-Takeoff-items-card"
-                  (drop)="dropBrowserListItem($event)"
-                  (dragover)="allowDropBrowserListItem($event)"
-                  class="card h-100 scroll-box mw-100 wbs-item-row rounded-0 border-0"
-                  #divTakeoffList
+        @if (singleSelectFromItemsOnly || hideTakeoffSection) {
+          <div class="row" style="position: absolute; bottom: 10px; right: 20px;">
+            <div class="col d-flex justify-content-end align-items-center">
+              <secondary-button
+                id="add-item-cancel-button"
+                text="{{tl('cancelButton')}}"
+                title="{{tl('cancelButton')}}"
+                height="32px"
+                width="16px"
+                (onButton)="onCancelDialog()"
+                style="margin-right: 8px"
+              ></secondary-button>
+              <primary-button
+                id="add-item-add-button"
+                text="{{tl(singleSelectFromItemsOnly ? 'ok' : 'addButton')}}"
+                title="{{tl(singleSelectFromItemsOnly ? 'ok' : 'addButton')}}"
+                [rightIcon]="false"
+                isButtonMedium="true"
+                height="32px"
+                width="16px"
+                [disabled]="addButtonDisabled"
+                (onButton)="onConfirmDialog()"
                 >
-                  <twineworkspace-takeoff-items
-                    *ngFor="let item of takeoffList; let i = index"
-                    [item]="item"
-                    [items]="takeoffList"
-                    [index]="i"
-                    [isSelected]="selectedTakeoffItems ? selectedTakeoffItems.indexOf(item) != -1: ''"
-                    (click)="onTakeoffRowSelection(item, $event)"
-                    (TakeoffItemRemoveEvent)="getRemovedTakeoffItem($event)"
-                    (TakeoffItemDuplicateEvent)="getDuplicatedTakeoffItem($event)"
-                    (keydown)="onKeyupSelectedTakeoffItems($event, item, i)"
+              </primary-button>
+            </div>
+          </div>
+        }
+      </div>
+      @if (!singleSelectFromItemsOnly && !hideTakeoffSection) {
+        <div id="estTakeoffAttributeSection" class="col-4 h-100 p-4 takeoff" (click)="clearSelection('removeTakeoffPaneSelection')">
+          <!-- Takeoff Items Column -->
+          <div class="row h-50" >
+            <div class="col h-100">
+              <div class="row pb-3">
+                @if (!singleSelectFromItemsOnly) {
+                  <div id="takeoff-items-title" class="col title">
+                    {{ tl('addFromCostLibraryBrowser.takeoffItemsTitle', { count: takeoffList?.length }) }}
+                  </div>
+                }
+              </div>
+              <div class="row" [style.height]="'calc(100% - 32px)'">
+                <div class="col h-100">
+                  <div
+                    id="estimate-Takeoff-items-card"
+                    (drop)="dropBrowserListItem($event)"
+                    (dragover)="allowDropBrowserListItem($event)"
+                    class="card h-100 scroll-box mw-100 wbs-item-row rounded-0 border-0"
+                    #divTakeoffList
                     >
-                    <!-- (TakeoffItemSelectedEvent)="onSelectedTakeoffItem($event)" -->
-                    <!-- (keydown)="onKeyDownSelectedTakeoffItems($event, i)" -->
-                  </twineworkspace-takeoff-items>
+                    @for (item of takeoffList; track item; let i = $index) {
+                      <twineworkspace-takeoff-items
+                        [item]="item"
+                        [items]="takeoffList"
+                        [index]="i"
+                        [isSelected]="selectedTakeoffItems ? selectedTakeoffItems.indexOf(item) != -1: ''"
+                        (click)="onTakeoffRowSelection(item, $event)"
+                        (TakeoffItemRemoveEvent)="getRemovedTakeoffItem($event)"
+                        (TakeoffItemDuplicateEvent)="getDuplicatedTakeoffItem($event)"
+                        (keydown)="onKeyupSelectedTakeoffItems($event, item, i)"
+                        >
+                        <!-- (TakeoffItemSelectedEvent)="onSelectedTakeoffItem($event)" -->
+                        <!-- (keydown)="onKeyDownSelectedTakeoffItems($event, i)" -->
+                      </twineworkspace-takeoff-items>
+                    }
+                  </div>
                 </div>
               </div>
             </div>
           </div>
-        </div>
-        <!-- Attributes & Buttons -->
-        <div class="row h-50">
-          <div class="col h-100 pt-3">
-            <div class="col h-100">
-              <!-- <div class="col h-100"> -->
-              <div class="row pb-3">
-                <div class="col title attributes-title">
-                  <i class="ticons ticons-model_tree"></i>
-                  {{ tl('addFromCostLibraryBrowser.attributesTitle', { count: attributesCount }) }}
-                </div>
-                <div id="add-attribute-button" class="col-auto title add-attributes-title">
-                  <a (click)="onAddAttributes()" tabindex="0" (keydown)="onKeyAddAttributes($event)"
-                    >{{ tl('addFromCostLibraryBrowser.addAttributeButton') }}</a
-                  >
-                </div>
-              </div>
-              <div
-                class="col float-right attributes-choices position-relative"
-                id="attribute-choices"
-                [style.height]="'calc(100% - 80px)'"
-                *ngIf="showAttributeChoices"
-              >
-                <ng-container class="row" *ngFor="let attribute of attributes; let i = index">
-                  <div
-                    class="row attribute-row"
-                    tabindex="0"
-                    [id]="'attribute-choice-' + i"
-                    (click)="handleClickAttribute(i)"
-                    (keydown)="onKeyDownAttribute($event, i)"
-                    (blur)="onBlurAttributeChoice()"
-                  >
+          <!-- Attributes & Buttons -->
+          <div class="row h-50">
+            <div class="col h-100 pt-3">
+              <div class="col h-100">
+                <!-- <div class="col h-100"> -->
+                <div class="row pb-3">
+                  <div class="col title attributes-title">
+                    <i class="ticons ticons-model_tree"></i>
+                    {{ tl('addFromCostLibraryBrowser.attributesTitle', { count: attributesCount }) }}
+                  </div>
+                  <div id="add-attribute-button" class="col-auto title add-attributes-title">
+                    <a (click)="onAddAttributes()" tabindex="0" (keydown)="onKeyAddAttributes($event)"
+                      >{{ tl('addFromCostLibraryBrowser.addAttributeButton') }}</a
+                      >
+                    </div>
+                  </div>
+                  @if (showAttributeChoices) {
                     <div
+                      class="col float-right attributes-choices position-relative"
+                      id="attribute-choices"
+                      [style.height]="'calc(100% - 80px)'"
+                      >
+                      @for (attribute of attributes; track attribute; let i = $index) {
+                        <ng-container class="row">
+                          <div
+                            class="row attribute-row"
+                            tabindex="0"
+                            [id]="'attribute-choice-' + i"
+                            (click)="handleClickAttribute(i)"
+                            (keydown)="onKeyDownAttribute($event, i)"
+                            (blur)="onBlurAttributeChoice()"
+                            >
+                            <div
                       [ngClass]="[
                         'col',
                         'attribute-name',
                         'float-left',
                         attribute.included ? 'attribute-gray' : 'attribute-black'
                       ]"
-                    >
-                      {{ attribute.wbsHierarchy.name }}
+                              >
+                              {{ attribute.wbsHierarchy.name }}
+                            </div>
+                            @if (attribute.included) {
+                              <div class="col-auto float-right">
+                                <i class="ticons ticons-check attribute-check attribute-gray"></i>
+                              </div>
+                            }
+                          </div>
+                        </ng-container>
+                      }
                     </div>
-                    <div class="col-auto float-right" *ngIf="attribute.included">
-                      <i class="ticons ticons-check attribute-check attribute-gray"></i>
+                  }
+                  @if (!showAttributeChoices) {
+                    <div
+                      class="col attributes-wbs-item-trees"
+                      id="attribute-container"
+                      [style.height]="'calc(100% - 80px)'"
+                      [style.font-size]="'14px'"
+                      >
+                      <div class="col-100 attribute-container">
+                        @for (attribute of attributes; track attribute) {
+                          @if (attribute.included) {
+                            <wbs-attribute
+                              [id]="'attribute' + attribute.wbsHierarchy.id"
+                              [attribute]="attribute"
+                              [allWbsItems]="allWbsItems"
+                              [selectedTakeoffItems]="selectedTakeoffItems"
+                              (removeAttributeEvent)="onRemoveAttribute($event)"
+                              (expandAttributeEvent)="onExpandAttribute($event)"
+                              (collapseAttributeEvent)="onCollapseAttribute()"
+                            ></wbs-attribute>
+                          }
+                        }
+                      </div>
                     </div>
+                  }
+                </div>
+                <div class="row" style="position: absolute; bottom: 0px; right: 0px">
+                  <div class="col d-flex justify-content-end align-items-center">
+                    <secondary-button
+                      id="add-item-cancel-button"
+                      text="{{tl('cancelButton')}}"
+                      title="{{tl('cancelButton')}}"
+                      height="32px"
+                      width="16px"
+                      isButtonMedium="true"
+                      (onButton)="onCancelDialog()"
+                      style="margin-right: 8px"
+                    ></secondary-button>
+                    <primary-button
+                      id="add-item-add-button"
+                      text="{{tl('addButton')}}"
+                      title="{{tl('addButton')}}"
+                      [rightIcon]="false"
+                      isButtonMedium="true"
+                      height="32px"
+                      width="16px"
+                      [disabled]="addButtonDisabled"
+                      (onButton)="onConfirmDialog()"
+                      >
+                    </primary-button>
                   </div>
-                </ng-container>
-              </div>
-              <div
-                class="col attributes-wbs-item-trees"
-                id="attribute-container"
-                [style.height]="'calc(100% - 80px)'"
-                [style.font-size]="'14px'"
-                *ngIf="!showAttributeChoices"
-              >
-                <div class="col-100 attribute-container">
-                  <ng-container *ngFor="let attribute of attributes">
-                    <wbs-attribute
-                      *ngIf="attribute.included"
-                      [id]="'attribute' + attribute.wbsHierarchy.id"
-                      [attribute]="attribute"
-                      [allWbsItems]="allWbsItems"
-                      [selectedTakeoffItems]="selectedTakeoffItems"
-                      (removeAttributeEvent)="onRemoveAttribute($event)"
-                      (expandAttributeEvent)="onExpandAttribute($event)"
-                      (collapseAttributeEvent)="onCollapseAttribute()"                      
-                    ></wbs-attribute>
-                  </ng-container>
                 </div>
               </div>
             </div>
-            <div class="row" style="position: absolute; bottom: 0px; right: 0px">
-              <div class="col d-flex justify-content-end align-items-center">
-                <secondary-button
-                  id="add-item-cancel-button"
-                  text="{{tl('cancelButton')}}"
-                  title="{{tl('cancelButton')}}"
-                  height="32px"
-                  width="16px"
-                  isButtonMedium="true"
-                  (onButton)="onCancelDialog()"
-                  style="margin-right: 8px"
-                ></secondary-button>
-                <primary-button
-                  id="add-item-add-button"
-                  text="{{tl('addButton')}}"
-                  title="{{tl('addButton')}}"
-                  [rightIcon]="false"
-                  isButtonMedium="true"
-                  height="32px"
-                  width="16px"
-                  [disabled]="addButtonDisabled"
-                  (onButton)="onConfirmDialog()"
-                >
-                </primary-button>
-              </div>
-            </div>
           </div>
-        </div>
+        }
       </div>
     </div>
   </div>
-</div>
-<twineworkspace-spinner [loading]="loading"></twineworkspace-spinner>
-<bs-confirm-modal
-  #duplicateItemModal
-  [id]="'duplicateItem'"
-  inputType="number"
-  [numberConfig]="numberConfig"
-  (okClicked)="duplicateItemOk()"
-  (cancelClicked)="duplicateItemCancel()"
-></bs-confirm-modal>
+  <twineworkspace-spinner [loading]="loading"></twineworkspace-spinner>
+  <bs-confirm-modal
+    #duplicateItemModal
+    [id]="'duplicateItem'"
+    inputType="number"
+    [numberConfig]="numberConfig"
+    (okClicked)="duplicateItemOk()"
+    (cancelClicked)="duplicateItemCancel()"
+  ></bs-confirm-modal>

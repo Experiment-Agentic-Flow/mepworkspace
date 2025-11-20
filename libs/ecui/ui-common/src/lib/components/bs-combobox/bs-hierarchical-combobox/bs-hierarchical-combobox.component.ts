@@ -19,7 +19,7 @@ import { BaseDropdown, BsBaseItem, HierarchicalItem } from '../../bs-dropdown/ba
 import { TextInputComponent } from '../../textinput/textinput.component';
 import { TextInputLogic } from '../../textinput/logic/text-input-logic';
 import { KeyboardEventKey } from '../../common/keyboard';
-import { NgClass, NgIf, NgFor, NgTemplateOutlet } from '@angular/common';
+import { NgClass, NgTemplateOutlet } from '@angular/common';
 import { ClickOnEnterOrSpaceDirective } from '@hcworkspace/ecui/utils-common';
 import { TextInputErrorComponent } from '../../textinput/text-input-error/textinput-error.component';
 // Declarative combo box based on Bootstrap 4 and supporting built-in types and objects with text/key properties
@@ -29,7 +29,7 @@ import { TextInputErrorComponent } from '../../textinput/text-input-error/textin
   selector: 'bs-hierarchical-combo-box',
   templateUrl: './bs-hierarchical-combobox.component.html',
   styleUrls: ['./../../bs-dropdown/base-dropdown/base-dropdown.css', './bs-hierarchical-combobox.component.css'],
-  imports: [TranslocoDirective, TextInputComponent, NgClass, NgIf, NgFor, NgTemplateOutlet, ClickOnEnterOrSpaceDirective, TextInputErrorComponent]
+  imports: [TranslocoDirective, TextInputComponent, NgClass, NgTemplateOutlet, ClickOnEnterOrSpaceDirective, TextInputErrorComponent]
 })
 export class BsHierarchicalComboBoxComponent extends BaseDropdown implements OnInit, OnChanges, AfterContentChecked{
 

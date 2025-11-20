@@ -7,14 +7,14 @@ import { DataType, FieldInfo } from '@hcworkspace/ecui/utils-common-model';
 import { GroupMode, ViewSortInfo } from '../../../view/view-info';
 import { EmptyStateData, EmptyStateComponent } from '../../empty-state/empty-state.component';
 import { ClickOnEnterOrSpaceDirective } from '@hcworkspace/ecui/utils-common';
-import { NgClass, NgIf, NgFor } from '@angular/common';
+import { NgClass } from '@angular/common';
 import { GroupSortRowComponent } from '../group-sort-row/group-sort-row.component';
 
 @Component({
   selector: 'twineworkspace-group-sort-panel',
   templateUrl: './group-sort-panel.component.html',
   styleUrls: ['./group-sort-panel.component.scss'],
-  imports: [TranslocoDirective, ClickOnEnterOrSpaceDirective, NgClass, EmptyStateComponent, NgIf, NgFor, GroupSortRowComponent]
+  imports: [TranslocoDirective, ClickOnEnterOrSpaceDirective, NgClass, EmptyStateComponent, GroupSortRowComponent]
 })
 export class GroupSortPanelComponent implements AfterViewChecked {
 

@@ -1,7 +1,7 @@
 import { Component, Input, Output, EventEmitter } from "@angular/core";
 import { KeyboardEventKey } from '../../components/common/keyboard';
 import { IconButtonComponent } from "../buttons/icon-button/icon-button.component";
-import { NgFor, NgClass, NgIf } from "@angular/common";
+import { NgClass } from "@angular/common";
 
 export class PanelToolbarItem {
     translateKey: string;
@@ -21,7 +21,7 @@ export class PanelToolbarItem {
     styleUrls: [
         "./panel-toolbar.component.css"
     ],
-    imports: [IconButtonComponent, NgFor, NgClass, NgIf]
+    imports: [IconButtonComponent, NgClass]
 })
 export class PanelToolbarComponent {
     @Input() items: PanelToolbarItem[] = [];

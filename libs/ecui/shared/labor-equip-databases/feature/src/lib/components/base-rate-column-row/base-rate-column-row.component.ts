@@ -3,14 +3,14 @@ import { TranslocoService } from "@jsverse/transloco";
 import { BaseRateColumnRow } from "../../containers/labeqratetable/labeqratetable.component";
 import { BaseRateColumn } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 import { FieldPath } from "@hcworkspace/ecui/utils-common";
-import { NgIf } from "@angular/common";
+
 import { TextInputComponent } from "@hcworkspace/ecui/ui-common";
 
 @Component({
   selector: "twineworkspace-labeq-base-rate-column-row",
   templateUrl: "./base-rate-column-row.component.html",
   styleUrls: ["./base-rate-column-row.component.scss"],
-  imports: [NgIf, TextInputComponent]
+  imports: [TextInputComponent]
 })
 export class LabEqBaseRateColumnRowComponent {
   @Input("row") set setBaseRateColumnRow(value: BaseRateColumnRow) {

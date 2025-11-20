@@ -1,13 +1,13 @@
 import { Component } from '@angular/core';
 import { BsBaseModal } from '../bs-base-modal';
-import { NgClass, NgFor } from '@angular/common';
+import { NgClass } from '@angular/common';
 import { PrimaryButtonComponent } from '../../buttons/primary-button/primary-button.component';
 
 @Component({
   selector: 'bs-simple-modal',
   templateUrl: './bs-simple-modal.component.html',
   styleUrls: ['./../bs-modal.css'],
-  imports: [NgClass, NgFor, PrimaryButtonComponent]
+  imports: [NgClass, PrimaryButtonComponent]
 })
 export class BsSimpleModalComponent extends BsBaseModal {
   show() {

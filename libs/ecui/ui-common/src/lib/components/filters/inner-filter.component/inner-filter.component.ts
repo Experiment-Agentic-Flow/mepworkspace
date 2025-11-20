@@ -6,7 +6,7 @@ import { DataTypeUtils, FieldUtils, TranslationLanguageChanged } from '@hcworksp
 import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { FilterConditionTypes, FilterConditionTypeUtils, NoneCondition } from '../filter-conditions/filter-conditions';
 import { KeyboardEventKey } from '../../common/keyboard';
-import { NgIf, NgClass, NgFor } from '@angular/common';
+import { NgClass } from '@angular/common';
 import { ClickOnEnterOrSpaceDirective } from '@hcworkspace/ecui/utils-common';
 import { ComboBoxComponent } from '../../combobox/combobox.component';
 import { FilterConditionComponent } from '../filter-conditions/filter-condition-component';
@@ -17,7 +17,7 @@ import { CustomCheckBoxComponent } from '../../custom-checkbox/custom-checkbox.c
   selector: 'inner-filter',
   templateUrl: './inner-filter.component.html',
   styleUrls: ['../filter-combobox-component/filter-combobox-component.css'],
-  imports: [TranslocoDirective, NgIf, ClickOnEnterOrSpaceDirective, ComboBoxComponent, FilterConditionComponent, FormsModule, NgClass, NgFor, CustomCheckBoxComponent]
+  imports: [TranslocoDirective, ClickOnEnterOrSpaceDirective, ComboBoxComponent, FilterConditionComponent, FormsModule, NgClass, CustomCheckBoxComponent]
 })
 export class InnerFilterComponent implements OnInit, OnDestroy{
   @Input() id: string;

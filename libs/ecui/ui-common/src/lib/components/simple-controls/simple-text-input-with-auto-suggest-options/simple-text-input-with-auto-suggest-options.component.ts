@@ -5,7 +5,7 @@ import { BlurBranchDirective } from "@hcworkspace/ecui/utils-common";
 import { GetSuggestionsDataSourceComponent } from "../../get-suggestions-data-source/get-suggestions-data-source";
 import { SelectedItemDataSourceComponent } from "../../selected-item-data-source/selected-item-data-source.component";
 import { KeysDownDirective } from "@hcworkspace/ecui/utils-common";
-import { NgIf, NgFor } from "@angular/common";
+
 import { ClickOnEnterOrSpaceDirective } from "@hcworkspace/ecui/utils-common";
 /**
  * A simple text input control that provides a list of suggestioned options.
@@ -14,7 +14,7 @@ import { ClickOnEnterOrSpaceDirective } from "@hcworkspace/ecui/utils-common";
   selector: "simple-text-input-with-auto-suggest-options",
   templateUrl: "./simple-text-input-with-auto-suggest-options.component.html",
   styleUrls: ["./simple-text-input-with-auto-suggest-options.component.css", "../../textinput/text-input-error/textinput-error.component.css"],
-  imports: [JQueryEventToDomEventDirective, BlurBranchDirective, GetSuggestionsDataSourceComponent, SelectedItemDataSourceComponent, KeysDownDirective, NgIf, NgFor, ClickOnEnterOrSpaceDirective]
+  imports: [JQueryEventToDomEventDirective, BlurBranchDirective, GetSuggestionsDataSourceComponent, SelectedItemDataSourceComponent, KeysDownDirective, ClickOnEnterOrSpaceDirective]
 })
 export class SimpleTextInputWithAutoSuggestOptionsComponent {
 

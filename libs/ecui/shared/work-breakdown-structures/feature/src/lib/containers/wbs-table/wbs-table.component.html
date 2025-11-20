@@ -1,8 +1,10 @@
 <div class="container-fluid w-100s m-0 p-0" *transloco="let tl; read:'wbsHierarchies'">
   <!--Title-->
-  <div *ngIf="!showTitleInTitleBar" id="libraries-title" class="row w-100 m-0">
-    <combo-title title="{{tl('title')}}" isVisibleSearchIcon="true" style="width: 100%"></combo-title>
-  </div>
+  @if (!showTitleInTitleBar) {
+    <div id="libraries-title" class="row w-100 m-0">
+      <combo-title title="{{tl('title')}}" isVisibleSearchIcon="true" style="width: 100%"></combo-title>
+    </div>
+  }
 
   <div id="div-wbshierarchy-table" class="box-system" style="background-color:white;">
     <div class="container" [style.height]="'calc(100vh - 120px)'" style="overflow:auto;" >
@@ -14,11 +16,11 @@
         buttonText="{{ tl('addButton') }}"
         [columnInfos]="wbsHierarchyColumnInfos"
         [rowCollection]="allWbsHierarchies"
-        [moreMenuItems]= "moreMenuItems"        
+        [moreMenuItems]= "moreMenuItems"
         (onMoreMenuItem)="invokeCommandOnRow($event)"
         [moreMenuAsToolbarButtons]="false"
         [getRowInfo]="tableGetRowInfo"
-        [border]="true" 
+        [border]="true"
         [notDraggable]="true"
         [selectedRow]="selectedWbsHierarchy"
         [rowToggleColumnFieldName]="activateColumnFieldName"
@@ -26,7 +28,7 @@
         buttonType="Primary"
         (rowClick)="onRowClick($event)"
         (nonRowClick)="onNonRowClick()"
-        (newEntryEvent)="createWbsHierarchy()"        
+        (newEntryEvent)="createWbsHierarchy()"
         [initialSortFieldName]="initialSortFieldName"
         [findState]="findState"
         [breadcrumbItems]="breadcrumbItems"

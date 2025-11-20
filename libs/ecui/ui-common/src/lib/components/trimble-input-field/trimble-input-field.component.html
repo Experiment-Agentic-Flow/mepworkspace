@@ -1,13 +1,17 @@
 
 <div class="form-group">
-  <label *ngIf="labelText">{{labelText}}</label>
+  @if (labelText) {
+    <label>{{labelText}}</label>
+  }
   <input class="form-control"
-          [disabled]="disabled"
-          [type]= "type"
-          [size]="size"
-          [placeholder]="placeholder"
-  />
-  <div *ngIf="errorText"
-       class="invalid-feedback" style="display: block">{{errorText}}</div>
+    [disabled]="disabled"
+    [type]= "type"
+    [size]="size"
+    [placeholder]="placeholder"
+    />
+  @if (errorText) {
+    <div
+    class="invalid-feedback" style="display: block">{{errorText}}</div>
+  }
 
 </div>

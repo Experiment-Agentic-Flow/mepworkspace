@@ -7,7 +7,7 @@
   (isDroppedDownChanging)="menuDropStateChanged($event)"
   (initialized)="menuInit(ctxMenu)"
   (itemClicked)="menuItemClicked(ctxMenu)"
->
+  >
 </wj-menu>
 <wj-flex-grid
   #flex
@@ -26,44 +26,44 @@
   (selectionChanging)="selectionChanging($event)"
   (selectionChanged)="selectionChanged($event)"
   (click)="hideContextMenu()"
->
-  <wj-flex-grid-column
-    *ngFor="let column of gridColumns; let columnIndex = index"
-    [name]="column.fieldName"
-    [visible]="!column.hidden && column.visible"
-    [isReadOnly]="column.readOnly"
-    [header]="column.label"
-    [allowSorting]="false"
-    [allowDragging]="allowColumnReorder? true : false"
-    [width]="column.width"
-    [wordWrap]="false"
   >
-    <!-- Column headers -->
-    <ng-template wjFlexGridCellTemplate [cellType]="'ColumnHeader'">
-      <div
-        class="row align-items-center"
-        [id]="'header' + column.fieldName"
-        (click)="columnHeaderWasClicked($event, columnIndex)"
-        (dblclick)="columnHeaderWasDblClicked(columnIndex)"
-        (mouseenter)="onMouseEnterColumnHeader(columnIndex)"
-        (mouseleave)="onMouseLeaveColumnHeader(columnIndex)"
-        [style.backgroundColor]="columnHeaderBackgroundColor(columnIndex)"
+  @for (column of gridColumns; track column; let columnIndex = $index) {
+    <wj-flex-grid-column
+      [name]="column.fieldName"
+      [visible]="!column.hidden && column.visible"
+      [isReadOnly]="column.readOnly"
+      [header]="column.label"
+      [allowSorting]="false"
+      [allowDragging]="allowColumnReorder? true : false"
+      [width]="column.width"
+      [wordWrap]="false"
       >
+      <!-- Column headers -->
+      <ng-template wjFlexGridCellTemplate [cellType]="'ColumnHeader'">
         <div
-          *ngIf="!column.hidden && columnToLeftIsHidden(columnIndex)"
-          [id]="column.fieldName + 'unhideleft'"
-          (contextmenu)="contextMenu($event)"
-          (click)="unhideColumnLeft(columnIndex)"
-          [ngClass]="['col-auto', 'h-100', 'align-items-center']"
-          style="background-color: #0085c7; width: 8px; cursor: pointer;"
-        >
-          <i class="ticons ticons-chevron_right" style="color: white; font-size: 8px;"></i>
-        </div>
-
-        <div
-          [id]="'headerName' + column.fieldName"
-          [title]="column?.fieldDisplayName"
-          [ngClass]="['col-auto', 'headerText', 'centerVertical', 'align-items-center', 'text-truncate']"
+          class="row align-items-center"
+          [id]="'header' + column.fieldName"
+          (click)="columnHeaderWasClicked($event, columnIndex)"
+          (dblclick)="columnHeaderWasDblClicked(columnIndex)"
+          (mouseenter)="onMouseEnterColumnHeader(columnIndex)"
+          (mouseleave)="onMouseLeaveColumnHeader(columnIndex)"
+          [style.backgroundColor]="columnHeaderBackgroundColor(columnIndex)"
+          >
+          @if (!column.hidden && columnToLeftIsHidden(columnIndex)) {
+            <div
+              [id]="column.fieldName + 'unhideleft'"
+              (contextmenu)="contextMenu($event)"
+              (click)="unhideColumnLeft(columnIndex)"
+              [ngClass]="['col-auto', 'h-100', 'align-items-center']"
+              style="background-color: #0085c7; width: 8px; cursor: pointer;"
+              >
+              <i class="ticons ticons-chevron_right" style="color: white; font-size: 8px;"></i>
+            </div>
+          }
+          <div
+            [id]="'headerName' + column.fieldName"
+            [title]="column?.fieldDisplayName"
+            [ngClass]="['col-auto', 'headerText', 'centerVertical', 'align-items-center', 'text-truncate']"
           [ngStyle]="{
             'justify-content': 'center',
             'text-align': 'center',
@@ -72,221 +72,235 @@
             left: '5px',
             width: 'calc(100% - ' + (16 + (columnToLeftIsHidden(columnIndex) || columnToRightIsHidden(columnIndex) ? 8 : 0) + 'px')
           }"
-        >
-          {{ column?.label }}
+            >
+            {{ column?.label }}
+          </div>
+          @if (moreMenuVisible) {
+            <div
+              [id]="column.fieldName + 'menu'"
+              style="position: absolute; width: 20px; right: 8px;"
+              class="centerVertical"
+              (click)="onMoreClicked($event)"
+              ><!--(mouseleave)="onContextMenu(columnIndex)"-->
+              @if (isHoveringOverColumnHeader(columnIndex)) {
+                <img
+                  style="font-size: 15px; color: #6A6976; cursor:pointer;"
+                  src="assets/images/common-more-icon.svg"
+                  class="more-icon"
+                  />
+              }
+            </div>
+          }
+          @if (columnIsLastVisible(columnIndex) && !columnToLeftIsHidden(columnIndex) && columnToRightIsHidden(columnIndex)) {
+            <div
+              [id]="column.fieldName + 'unhideright'"
+              (click)="unhideColumnRight(columnIndex)"
+              (contextmenu)="contextMenu($event)"
+              [ngClass]="['col-auto', 'h-100', 'align-items-center', 'float-right']"
+              style="background-color: #0085c7; width: 8px;  cursor: pointer;"
+              >
+              <i class="ticons ticons-chevron_right" style="color: white; font-size: 8px;"></i>
+            </div>
+          }
         </div>
-        <div
-          *ngIf="moreMenuVisible"
-          [id]="column.fieldName + 'menu'"
-          style="position: absolute; width: 20px; right: 8px;"
-          class="centerVertical"
-          (click)="onMoreClicked($event)"
-        ><!--(mouseleave)="onContextMenu(columnIndex)"-->
-          <img
-            *ngIf="isHoveringOverColumnHeader(columnIndex)"
-            style="font-size: 15px; color: #6A6976; cursor:pointer;"
-            src="assets/images/common-more-icon.svg"
-            class="more-icon"
-          />
-        </div>
-        <div
-          *ngIf="columnIsLastVisible(columnIndex) && !columnToLeftIsHidden(columnIndex) && columnToRightIsHidden(columnIndex)"
-          [id]="column.fieldName + 'unhideright'"
-          (click)="unhideColumnRight(columnIndex)"
-          (contextmenu)="contextMenu($event)"
-          [ngClass]="['col-auto', 'h-100', 'align-items-center', 'float-right']"
-          style="background-color: #0085c7; width: 8px;  cursor: pointer;"
-        >
-          <i class="ticons ticons-chevron_right" style="color: white; font-size: 8px;"></i>
-        </div>
-      </div>
-    </ng-template>
-
-    <!-- Grid cells -->
-    <ng-template wjFlexGridCellTemplate [cellType]="'Cell'" let-item="item" let-cell="cell" [autoSizeRows]="false">
-      <div class="row" 
-        [style.padding-left]="'4px'" 
-        [style.padding-right]="'4px'" 
-        [style.padding-top]="topAndBottomCellPadding" 
-        [style.padding-bottom]="'0px'" 
-        [style.overflow]="hidden" 
-        [id]="'cell' + column.fieldName" 
-        *ngIf="! (isDataRow(cell.row) && columnUsesCustomEditor(column) && !notCustomEditing(cell.row.index, cell.col.index))">
-        <!-- UX will come up w/ right cue for rows deactivated for Alternate -->
-        <div *ngIf="!textEditing(cell.row.index, cell.col.index)"
-          class="col cellText useEllipses text-display"
+      </ng-template>
+      <!-- Grid cells -->
+      <ng-template wjFlexGridCellTemplate [cellType]="'Cell'" let-item="item" let-cell="cell" [autoSizeRows]="false">
+        @if (! (isDataRow(cell.row) && columnUsesCustomEditor(column) && !notCustomEditing(cell.row.index, cell.col.index))) {
+          <div class="row"
+            [style.padding-left]="'4px'"
+            [style.padding-right]="'4px'"
+            [style.padding-top]="topAndBottomCellPadding"
+            [style.padding-bottom]="'0px'"
+            [style.overflow]="hidden"
+            [id]="'cell' + column.fieldName"
+            >
+            <!-- UX will come up w/ right cue for rows deactivated for Alternate -->
+            @if (!textEditing(cell.row.index, cell.col.index)) {
+              <div
+                class="col cellText useEllipses text-display"
           [ngStyle]="{
             'justify-content': column?.align === 'right' ? 'flex-end' : column?.align,
             'text-align': column?.align
           }"
-          (mousedown)="clickCell($event, cell)"
-          (dblclick)="dblClickCell($event, cell)"
-        >
-          {{ getFormattedGridText(cell.row, column) }}
-        </div>
-        <!-- [style.color]="!cell.row.deactivated? 'black' : 'gray'" -->
-
-        <input *ngIf="textEditing(cell.row.index, cell.col.index)"
-          autocomplete="off"
-          spellcheck="off"
-          type="text"
-          [id]="'theGridTextInput'"
-          (keydown)="onTextInputKeydown($event)"
-          (change)="onTextInputChange()"
-          (ccontextmenu)="onTextInputContextMenu($event)"
-          (blur)="onTextInputBlur()"
-          [style.background-color]="textEditBackgroundColor"
-          style="width:100%; outline:none; border:none; position:relative; top:0px; display:inline-block;"/>
-      </div>
-      <div class="row align-items-center" 
-        [id]="'cell' + column.fieldName" 
-        [style.padding]="'0px'" 
-        *ngIf="isDataRow(cell.row) && columnUsesCustomEditor(column) && !notCustomEditing(cell.row.index, cell.col.index)">
-        <!-- Explicit component declaration is a bit clunky; See below or old TWINE's ribbonbar for example:
-          https://www.grapecity.com/wijmo/api/classes/wijmo_angular2_core.wjcomponentloader.html
-        -->
-        <ng-container *ngIf="isUnitEditor(column)">
-          <div
-            class="col cellText useEllipses text-display"
-            *ngIf="notCustomEditing(cell.row.index, cell.col.index)"
-            [ngStyle]="{ 'text-align': column.align }"
-            (mousedown)="clickCell($event, cell)"
-            (dblclick)="dblClickCell($event, cell)"
-          >
-            {{ getFormattedGridText(cell.row, column) }}
+                (mousedown)="clickCell($event, cell)"
+                (dblclick)="dblClickCell($event, cell)"
+                >
+                {{ getFormattedGridText(cell.row, column) }}
+              </div>
+            }
+            <!-- [style.color]="!cell.row.deactivated? 'black' : 'gray'" -->
+            @if (textEditing(cell.row.index, cell.col.index)) {
+              <input
+                autocomplete="off"
+                spellcheck="off"
+                type="text"
+                [id]="'theGridTextInput'"
+                (keydown)="onTextInputKeydown($event)"
+                (change)="onTextInputChange()"
+                (ccontextmenu)="onTextInputContextMenu($event)"
+                (blur)="onTextInputBlur()"
+                [style.background-color]="textEditBackgroundColor"
+                style="width:100%; outline:none; border:none; position:relative; top:0px; display:inline-block;"/>
+            }
           </div>
-          <!-- [style.color]="!cell.row.deactivated ? 'black' : 'gray'" -->
-          <unit-editor
-            *ngIf="!notCustomEditing(cell.row.index, cell.col.index)"
-            [height]="rowHeight + 'px'"
-            [inputDivHeight]="rowHeight + 1 + 'px'"
-            [width]="column.width + 'px'"
-            [fieldName]="column.fieldName"
-            [dataItem]="cell.row.dataItem"
-            [customEditor]="customUnitEditor"
-            (editEnded)="unitEditEnded($event, cell.row.index, cell.col.index)"
-            (dropdownChanged)="onUnitDropdownChanged($event)"
-          >
-          </unit-editor>
-        </ng-container>
-
-        <ng-container *ngIf="isAutoCompleteEditor(column)">
-          <div
-            id="formula-name-div"
-            class="col cellText useEllipses text-display"
-            *ngIf="notCustomEditing(cell.row.index, cell.col.index)"
-            [ngStyle]="{ 'text-align': column.align }"
-            (mousedown)="clickCell($event, cell)"
-            (dblclick)="dblClickCell($event, cell)"
-            [style.height]="rowHeight + 'px'"
-            [style.color]="autoCompleteCellTextColor(cell.row.index, cell.col.index)"
-          >
-            {{ getFormattedGridText(cell.row, column) }}
+        }
+        @if (isDataRow(cell.row) && columnUsesCustomEditor(column) && !notCustomEditing(cell.row.index, cell.col.index)) {
+          <div class="row align-items-center"
+            [id]="'cell' + column.fieldName"
+            [style.padding]="'0px'"
+            >
+            <!-- Explicit component declaration is a bit clunky; See below or old TWINE's ribbonbar for example:
+            https://www.grapecity.com/wijmo/api/classes/wijmo_angular2_core.wjcomponentloader.html
+            -->
+            @if (isUnitEditor(column)) {
+              @if (notCustomEditing(cell.row.index, cell.col.index)) {
+                <div
+                  class="col cellText useEllipses text-display"
+                  [ngStyle]="{ 'text-align': column.align }"
+                  (mousedown)="clickCell($event, cell)"
+                  (dblclick)="dblClickCell($event, cell)"
+                  >
+                  {{ getFormattedGridText(cell.row, column) }}
+                </div>
+              }
+              <!-- [style.color]="!cell.row.deactivated ? 'black' : 'gray'" -->
+              @if (!notCustomEditing(cell.row.index, cell.col.index)) {
+                <unit-editor
+                  [height]="rowHeight + 'px'"
+                  [inputDivHeight]="rowHeight + 1 + 'px'"
+                  [width]="column.width + 'px'"
+                  [fieldName]="column.fieldName"
+                  [dataItem]="cell.row.dataItem"
+                  [customEditor]="customUnitEditor"
+                  (editEnded)="unitEditEnded($event, cell.row.index, cell.col.index)"
+                  (dropdownChanged)="onUnitDropdownChanged($event)"
+                  >
+                </unit-editor>
+              }
+            }
+            @if (isAutoCompleteEditor(column)) {
+              @if (notCustomEditing(cell.row.index, cell.col.index)) {
+                <div
+                  id="formula-name-div"
+                  class="col cellText useEllipses text-display"
+                  [ngStyle]="{ 'text-align': column.align }"
+                  (mousedown)="clickCell($event, cell)"
+                  (dblclick)="dblClickCell($event, cell)"
+                  [style.height]="rowHeight + 'px'"
+                  [style.color]="autoCompleteCellTextColor(cell.row.index, cell.col.index)"
+                  >
+                  {{ getFormattedGridText(cell.row, column) }}
+                </div>
+              }
+              @if (!notCustomEditing(cell.row.index, cell.col.index)) {
+                <auto-complete
+                  [id]="'autocomplete'"
+                  [rightIconIsMaterial]="true"
+                  [rightIcon]="'arrow_drop_down'"
+                  [iconSize]="'20px'"
+                  [height]="rowHeight + 'px'"
+                  [inputDivHeight]="rowHeight + 2 + 'px'"
+                  [width]="column.width + 'px'"
+                  [menuHeight]="'300px'"
+                  [label]=""
+                  [title]=""
+                  [includeMagicLabel]="false"
+                  [alwaysShowLabel]="false"
+                  [placeHolder]="autoCompletePlaceholder"
+                  [textInput]="autoCompleteTextInputLogic"
+                  [searchProvider]="autoCompleteSearchProvider"
+                  [escapeKeyReverts]="true"
+                  [overrideCss]="true"
+                  [isCssNoBorder]="true"
+                  [shouldGetSuggestions]="true"
+                  [usedByFlexGrid]="true"
+                  [isBubbleErrorToolTip]="true"
+                  [disabled]="autoCompleteDisabled"
+                  [dropListSelectedIndex]="autoCompleteSelectedIndex"
+                  (suggestionSelected)="onAutoCompleteSelected($event)"
+                  (suggestionEntered)="onAutoCompleteEntered($event)"
+                  (dropdownChanged)="onAutoCompleteDropdownChanged($event)"
+                  >
+                  <!--(onFocusEventAutoComplete)="onFormulaFocusEvent()"
+                  (editingComplete)="onFormulaEditingComplete()"-->
+                </auto-complete>
+              }
+            }
+            @if (isBooleanEditor(column)) {
+              @if (notCustomEditing(cell.row.index, cell.col.index)) {
+                <div
+                  id="boolean-value-div"
+                  class="col cellText useEllipses text-display"
+                  [ngStyle]="{ 'text-align': column.align }"
+                  (mousedown)="clickCell($event, cell)"
+                  (dblclick)="dblClickCell($event, cell)"
+                  [style.height]="'37px'"
+                  ><!--[style.color]="booleanTextColor(cell.row.index)"-->
+                  {{ getFormattedGridText(cell.row, column) }}
+                </div>
+              }
+              @if (!notCustomEditing(cell.row.index, cell.col.index)) {
+                <bs-combo-box
+                  #booleanComboBox
+                  [id]="'boolean-combo'"
+                  placeholder=""
+                  [fontSize]="'14px'"
+                  [disabled]="false"
+                  [isCssNoBorder]="false"
+                  [usedByFlexGrid]="true"
+                  [icon]="'arrow_drop_down'"
+                  iconSize="24px"
+                  [height]="rowHeight + 'px'"
+                  [width]="column.width + 'px'"
+                  menuWidth="100%"
+                  [itemsSource]="booleanComboBoxSource"
+                  (onItem)="onBooleanChanged($event)"
+                  [selectedValue]="getBooleanComboBoxSelectedValue(cell.row, column)"
+                  >
+                </bs-combo-box>
+              }
+            }
+            @if (isCustomDroplistEditor(column)) {
+              @if (notCustomEditing(cell.row.index, cell.col.index)) {
+                <div
+                  id="droplist-value-div"
+                  class="col cellText useEllipses text-display"
+                  [ngStyle]="{ 'text-align': column.align }"
+                  (mousedown)="clickCell($event, cell)"
+                  (dblclick)="dblClickCell($event, cell)"
+                  [style.height]="rowHeight + 'px'"
+                  ><!--[style.color]="droplistTextColor(cell.row.index)"-->
+                  {{ getFormattedGridText(cell.row, column) }}
+                </div>
+              }
+              @if (!notCustomEditing(cell.row.index, cell.col.index)) {
+                <bs-combo-box
+                  #customDroplist
+                  [id]="'custom-droplist'"
+                  placeholder=""
+                  [fontSize]="'12px'"
+                  [itemFontSize]="'12px'"
+                  [disabled]="false"
+                  [isCssNoBorder]="false"
+                  [icon]="'arrow_drop_down'"
+                  iconSize="24px"
+                  [height]="rowHeight + 'px'"
+                  [width]="column.width + 'px'"
+                  [menuWidth]="column.width + 'px'"
+                  [itemsSource]="customDroplistSource"
+                  (onItem)="onCustomDroplistChanged($event)"
+                  [selectedValue]="getCustomDroplistSelectedValue(cell.row, column)"
+                  >
+                </bs-combo-box>
+              }
+            }
           </div>
-          <auto-complete
-            *ngIf="!notCustomEditing(cell.row.index, cell.col.index)"
-            [id]="'autocomplete'"
-            [rightIconIsMaterial]="true"
-            [rightIcon]="'arrow_drop_down'"
-            [iconSize]="'20px'"
-            [height]="rowHeight + 'px'"
-            [inputDivHeight]="rowHeight + 2 + 'px'"
-            [width]="column.width + 'px'"
-            [menuHeight]="'300px'"
-            [label]=""
-            [title]=""
-            [includeMagicLabel]="false"
-            [alwaysShowLabel]="false"
-            [placeHolder]="autoCompletePlaceholder"
-            [textInput]="autoCompleteTextInputLogic"
-            [searchProvider]="autoCompleteSearchProvider"
-            [escapeKeyReverts]="true"
-            [overrideCss]="true"
-            [isCssNoBorder]="true"
-            [shouldGetSuggestions]="true"
-            [usedByFlexGrid]="true"
-            [isBubbleErrorToolTip]="true"
-            [disabled]="autoCompleteDisabled"
-            [dropListSelectedIndex]="autoCompleteSelectedIndex"
-            (suggestionSelected)="onAutoCompleteSelected($event)"
-            (suggestionEntered)="onAutoCompleteEntered($event)"
-            (dropdownChanged)="onAutoCompleteDropdownChanged($event)"
-          >
-            <!--(onFocusEventAutoComplete)="onFormulaFocusEvent()"
-            (editingComplete)="onFormulaEditingComplete()"-->
-          </auto-complete>
-        </ng-container>
-
-        <ng-container *ngIf="isBooleanEditor(column)">
-          <div
-            id="boolean-value-div"
-            class="col cellText useEllipses text-display"
-            *ngIf="notCustomEditing(cell.row.index, cell.col.index)"
-            [ngStyle]="{ 'text-align': column.align }"
-            (mousedown)="clickCell($event, cell)"
-            (dblclick)="dblClickCell($event, cell)"
-            [style.height]="'37px'"
-          ><!--[style.color]="booleanTextColor(cell.row.index)"-->
-            {{ getFormattedGridText(cell.row, column) }}
-          </div>
-          <bs-combo-box
-            #booleanComboBox
-            [id]="'boolean-combo'"
-            *ngIf="!notCustomEditing(cell.row.index, cell.col.index)"
-            placeholder=""
-            [fontSize]="'14px'"
-            [disabled]="false"
-            [isCssNoBorder]="false"
-            [usedByFlexGrid]="true"
-            [icon]="'arrow_drop_down'"
-            iconSize="24px"
-            [height]="rowHeight + 'px'"
-            [width]="column.width + 'px'"
-            menuWidth="100%"
-            [itemsSource]="booleanComboBoxSource"
-            (onItem)="onBooleanChanged($event)"
-            [selectedValue]="getBooleanComboBoxSelectedValue(cell.row, column)"
-          >
-          </bs-combo-box>
-        </ng-container>
-        <ng-container *ngIf="isCustomDroplistEditor(column)">
-          <div
-            id="droplist-value-div"
-            class="col cellText useEllipses text-display"
-            *ngIf="notCustomEditing(cell.row.index, cell.col.index)"
-            [ngStyle]="{ 'text-align': column.align }"
-            (mousedown)="clickCell($event, cell)"
-            (dblclick)="dblClickCell($event, cell)"
-            [style.height]="rowHeight + 'px'"
-          ><!--[style.color]="droplistTextColor(cell.row.index)"-->
-            {{ getFormattedGridText(cell.row, column) }}
-          </div>
-          <bs-combo-box
-            #customDroplist
-            [id]="'custom-droplist'"
-            *ngIf="!notCustomEditing(cell.row.index, cell.col.index)"
-            placeholder=""
-            [fontSize]="'12px'"
-            [itemFontSize]="'12px'"
-            [disabled]="false"
-            [isCssNoBorder]="false"
-            [icon]="'arrow_drop_down'"
-            iconSize="24px"
-            [height]="rowHeight + 'px'"
-            [width]="column.width + 'px'"
-            [menuWidth]="column.width + 'px'"
-            [itemsSource]="customDroplistSource"
-            (onItem)="onCustomDroplistChanged($event)"
-            [selectedValue]="getCustomDroplistSelectedValue(cell.row, column)"
-          >
-          </bs-combo-box>
-        </ng-container>
-      </div>
-    </ng-template>
-
-    <!-- Column footer -->
-    <!-- Footer types: pair, single, and empty -->
-    <!-- <ng-template wjFlexGridCellTemplate [cellType]="'ColumnFooter'" let-item="item" let-cell="cell">
+        }
+      </ng-template>
+      <!-- Column footer -->
+      <!-- Footer types: pair, single, and empty -->
+      <!-- <ng-template wjFlexGridCellTemplate [cellType]="'ColumnFooter'" let-item="item" let-cell="cell">
       <div class="grid-footerCellContent useEllipses" style="position: relative; bottom: 0;">
         <ng-container [ngSwitch]="column.footer.type">
           <div *ngSwitchCase="'single'" class="grid-footer-value centerVertical" style="height: 40px">
@@ -300,12 +314,11 @@
         </ng-container>
       </div>
     </ng-template> -->
-
     <!-- Column footer -->
     <!-- just using basic display like oldtwine for now -->
     <ng-template wjFlexGridCellTemplate [cellType]="'ColumnFooter'" let-item="item" let-cell="cell">
-      <div class="row align-items-center" 
-        [id]="'cell' + column.fieldName" 
+      <div class="row align-items-center"
+        [id]="'cell' + column.fieldName"
         [style.margin-left]="'4px'"
         [style.margin-right]="'4px'"
         [style.margin-top]="'6px'">
@@ -315,61 +328,62 @@
             'justify-content': column?.align === 'right' ? 'flex-end' : column?.align,
             'text-align': column?.align
           }"
-        >
+          >
           {{ getFormattedGridFooterText(cell.row, column) }}
         </div>
       </div>
     </ng-template>
   </wj-flex-grid-column>
+}
 
-  <wj-flex-grid-column [isReadOnly]="true" [header]="''" [width]="'*'" [minWidth]="0" [allowResizing]="false" [allowDragging]="false"> 
-    <ng-template wjFlexGridCellTemplate [cellType]="'ColumnHeader'">
-      <div style="background-color: #EEEEEE" (contextmenu)="contextMenu($event)"></div>
-      </ng-template>
-  </wj-flex-grid-column>
-  
-  <!-- Grid top left arow dropdown -->
-  <ng-template wjFlexGridCellTemplate [cellType]="'TopLeft'">
-    <div class="row align-items-center h-50">
-      <div class="col">
-        <i class="ticons ticons-arrow_drop_up" style="font-size: 21px;"></i>
-      </div>
-    </div>
-    <div class="row align-items-center h-50">
-      <div class="col">
-        <i class="ticons ticons-arrow_drop_down" style="font-size: 21px;"></i>
-      </div>
-    </div>
+<wj-flex-grid-column [isReadOnly]="true" [header]="''" [width]="'*'" [minWidth]="0" [allowResizing]="false" [allowDragging]="false">
+  <ng-template wjFlexGridCellTemplate [cellType]="'ColumnHeader'">
+    <div style="background-color: #EEEEEE" (contextmenu)="contextMenu($event)"></div>
   </ng-template>
+</wj-flex-grid-column>
 
-  <!-- Grid row headers -->
-  <ng-template wjFlexGridCellTemplate [cellType]="'RowHeader'" let-cell="cell" let-isGroupRow="cell.row.level != undefined">
-    <div class="row"
+<!-- Grid top left arow dropdown -->
+<ng-template wjFlexGridCellTemplate [cellType]="'TopLeft'">
+  <div class="row align-items-center h-50">
+    <div class="col">
+      <i class="ticons ticons-arrow_drop_up" style="font-size: 21px;"></i>
+    </div>
+  </div>
+  <div class="row align-items-center h-50">
+    <div class="col">
+      <i class="ticons ticons-arrow_drop_down" style="font-size: 21px;"></i>
+    </div>
+  </div>
+</ng-template>
+
+<!-- Grid row headers -->
+<ng-template wjFlexGridCellTemplate [cellType]="'RowHeader'" let-cell="cell" let-isGroupRow="cell.row.level != undefined">
+  <div class="row"
+    [style.backgroundColor]="rowHeaderBackgroundColor(cell.row.index)"
+    (click)="rowHeaderWasClicked($event, cell.row)"
+    (dblclick)="rowHeaderWasDblClicked($event, cell.row)"
+    >
+    <!-- Setting padding to rowHeightBase/2 as the cell.row.height keep increasing -->
+    <div class="col align-items-start"
       [style.backgroundColor]="rowHeaderBackgroundColor(cell.row.index)"
-      (click)="rowHeaderWasClicked($event, cell.row)"
-      (dblclick)="rowHeaderWasDblClicked($event, cell.row)"
+      [style.padding-left]="'3px'"
+      [style.padding-right]="'0px'"
+      [style.padding-top]="topAndBottomRowHeaderPadding"
+      [style.padding-bottom]="topAndBottomRowHeaderPadding"
       >
-       <!-- Setting padding to rowHeightBase/2 as the cell.row.height keep increasing -->
-      <div class="col align-items-start"
-        [style.backgroundColor]="rowHeaderBackgroundColor(cell.row.index)"
-        [style.padding-left]="'3px'"
-        [style.padding-right]="'0px'"
-        [style.padding-top]="topAndBottomRowHeaderPadding"
-        [style.padding-bottom]="topAndBottomRowHeaderPadding"
-      >
-        {{ getRowHeaderIcon(cell.row) }}
-      </div>
-      <div class="col align-items-end"
-        [style.backgroundColor]="rowHeaderBackgroundColor(cell.row.index)"
-        [style.padding-left]="'0px'"
-        [style.padding-right]="'3px'"
-        [style.padding-top]="topAndBottomRowHeaderPadding"
-        [style.padding-bottom]="topAndBottomRowHeaderPadding"
-      >
-        {{ getRowHeaderText(cell.row) || '&nbsp;' }}
-      </div>
+      {{ getRowHeaderIcon(cell.row) }}
     </div>
-  </ng-template>
+    <div class="col align-items-end"
+      [style.backgroundColor]="rowHeaderBackgroundColor(cell.row.index)"
+      [style.padding-left]="'0px'"
+      [style.padding-right]="'3px'"
+      [style.padding-top]="topAndBottomRowHeaderPadding"
+      [style.padding-bottom]="topAndBottomRowHeaderPadding"
+      >
+      {{ getRowHeaderText(cell.row) || '&nbsp;' }}
+    </div>
+  </div>
+</ng-template>
 </wj-flex-grid>
 
 <!== the spreadsheet loses focus momentarily when a custom editor completes and focus will jump to the side panel 'close' button, so this will catch the focus ==>
@@ -395,9 +409,9 @@
   [class]="['h-100', 'p-4']"
   [style]="insertColumnModalStyle"
   #insertColumnModal
->
-  <twineworkspace-insert-column [id]="'insert-column'" [insertColumnManager]="viewState.insertColumnManager" (close)="insertColumnModal.hide()" #insertColumn>
-  </twineworkspace-insert-column>
+  >
+<twineworkspace-insert-column [id]="'insert-column'" [insertColumnManager]="viewState.insertColumnManager" (close)="insertColumnModal.hide()" #insertColumn>
+</twineworkspace-insert-column>
 
 </twineworkspace-bs-component-modal>
 

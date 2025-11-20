@@ -1,44 +1,56 @@
 <div class="invite-members">
-    <div *ngFor="let pi of invitePersonsLogic.listedPersons">
-        <div class="row centerVertical" [ngClass]="invitePersonsLogic.rowBg(pi)" style="padding: 0 8px">
-            <!-- TODO: [avatar]="pi.thumbnail" -->
-            <div class="col-auto" *ngIf="showUserIcon" style="margin-right: 5px">
-                <user-avatar [firstLetter]="pi.fullname[0]"></user-avatar>
-            </div>
-            <div class="col">
-                <div class="person-name" [title]="pi.fullname">{{pi.fullname}}</div>
-            </div>
-            <div class="col-auto centerVertical">
-                <div *ngIf="pi.isOwner" style="text-overflow: ellipsis; white-space: nowrap; margin-right: 3px;" title="{{pi.role.name}}">{{pi.role.name}}</div>
-                <div *ngIf="!pi.isOwner" style="height: 25px;">
-                    <!-- Set its props/handlers here, and don't confuse w/ those of template -->
-                    <bs-combo-box *ngIf="useBsCombo" #personCombo [id]="'pi'+pi.id"
-                                  [itemsSource]="roles" [selectedItem]="pi.role" itemTextAlign="left" textPath="name" keyPath="id" height="25px" comboClass="person-combo"
-                                  (onItem)="onRoleIdSelected($event, pi)">
-                        <ng-template let-item="item">
-                            <div class="flexColumnContainer">
-                                <span class="flexColumnStatic" style="height: 20px; width: 25px;">
-                                    <img [hidden]="item != personCombo.selectedItem" src="assets/images/wizard-tick-icon.svg" style="height: 20px; width: 25px;"/>
-                                </span>
-                                <!-- Have to call click/keyup to complete events -->
-                                <a class="dropdown-item useEllipses flexColumnFill" href="javascript:void(0)" [style.text-align]="personCombo.itemTextAlign" [title]="item.text"
-                                   (click)="personCombo.itemClicked(item)" (keyup)="personCombo.onKeyUp($event, item)">
-                                    {{item.text}}
-                                </a>
-                            </div>
-                        </ng-template>
-                    </bs-combo-box>
-                    <!-- Uncomment when needed
-                    <combo-box *ngIf="!useBsCombo" [id]="'pi'+pi.id" icon="wizard-chevron-down.svg" [userOption]="true"
-                               [source]="roles" [selectedValue]="pi.role.id" (onSelected)="onRoleSelected($event, pi)">
-                    </combo-box>
-                    -->
-                </div>
-            </div>
-            <div *ngIf="!pi.isOwner" class="col-auto search-cancel" [style.cursor]="pi.isOwner? 'default':'pointer'" style="margin-top: 5px; color: #6A6976"
-                (click)="remove(pi)" (keydown)="onRemoveKeyDown($event, pi)" tabindex="0" click-on-enter-or-space>
-                <i class="ticons ticons-cancel"></i>
-            </div>
+  @for (pi of invitePersonsLogic.listedPersons; track pi) {
+    <div>
+      <div class="row centerVertical" [ngClass]="invitePersonsLogic.rowBg(pi)" style="padding: 0 8px">
+        <!-- TODO: [avatar]="pi.thumbnail" -->
+        @if (showUserIcon) {
+          <div class="col-auto" style="margin-right: 5px">
+            <user-avatar [firstLetter]="pi.fullname[0]"></user-avatar>
+          </div>
+        }
+        <div class="col">
+          <div class="person-name" [title]="pi.fullname">{{pi.fullname}}</div>
         </div>
+        <div class="col-auto centerVertical">
+          @if (pi.isOwner) {
+            <div style="text-overflow: ellipsis; white-space: nowrap; margin-right: 3px;" title="{{pi.role.name}}">{{pi.role.name}}</div>
+          }
+          @if (!pi.isOwner) {
+            <div style="height: 25px;">
+              <!-- Set its props/handlers here, and don't confuse w/ those of template -->
+              @if (useBsCombo) {
+                <bs-combo-box #personCombo [id]="'pi'+pi.id"
+                  [itemsSource]="roles" [selectedItem]="pi.role" itemTextAlign="left" textPath="name" keyPath="id" height="25px" comboClass="person-combo"
+                  (onItem)="onRoleIdSelected($event, pi)">
+                  <ng-template let-item="item">
+                    <div class="flexColumnContainer">
+                      <span class="flexColumnStatic" style="height: 20px; width: 25px;">
+                        <img [hidden]="item != personCombo.selectedItem" src="assets/images/wizard-tick-icon.svg" style="height: 20px; width: 25px;"/>
+                      </span>
+                      <!-- Have to call click/keyup to complete events -->
+                      <a class="dropdown-item useEllipses flexColumnFill" href="javascript:void(0)" [style.text-align]="personCombo.itemTextAlign" [title]="item.text"
+                        (click)="personCombo.itemClicked(item)" (keyup)="personCombo.onKeyUp($event, item)">
+                        {{item.text}}
+                      </a>
+                    </div>
+                  </ng-template>
+                </bs-combo-box>
+              }
+              <!-- Uncomment when needed
+              <combo-box *ngIf="!useBsCombo" [id]="'pi'+pi.id" icon="wizard-chevron-down.svg" [userOption]="true"
+                [source]="roles" [selectedValue]="pi.role.id" (onSelected)="onRoleSelected($event, pi)">
+              </combo-box>
+              -->
+            </div>
+          }
+        </div>
+        @if (!pi.isOwner) {
+          <div class="col-auto search-cancel" [style.cursor]="pi.isOwner? 'default':'pointer'" style="margin-top: 5px; color: #6A6976"
+            (click)="remove(pi)" (keydown)="onRemoveKeyDown($event, pi)" tabindex="0" click-on-enter-or-space>
+            <i class="ticons ticons-cancel"></i>
+          </div>
+        }
+      </div>
     </div>
+  }
 </div>

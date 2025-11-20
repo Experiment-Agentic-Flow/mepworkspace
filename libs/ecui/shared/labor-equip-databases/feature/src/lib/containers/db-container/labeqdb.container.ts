@@ -11,14 +11,14 @@ import { LabEqDbTableDefinition, TableType } from '../../models/tables';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { TitleBarMode, TitleBarService } from '@hcworkspace/ecui/ui-common';
 import { LabEqType } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
-import { NgIf } from '@angular/common';
+
 import { LabEqDbTableComponent } from '../../components/labeq-db-table/labeq-db-table.component';
 
 @Component({
   selector: 'twineworkspace-labeqdb-table',
   templateUrl: './labeqdb.container.html',
   styleUrls: ['./labeqdb.container.scss'],
-  imports: [NgIf, LabEqDbTableComponent]
+  imports: [LabEqDbTableComponent]
 })
 export class LabEqDatabasesContainer implements OnDestroy, OnInit {
   //databases$ = this.labEqDbsFacade.databases$;

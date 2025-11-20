@@ -22,7 +22,7 @@
               [simulateNextInputControlOnEnter]="false"
               (editingComplete)="changeName()"
               (keyup)="onKeyUpName($event)"
-            >
+              >
             </text-input>
           </h1>
         </div>
@@ -43,34 +43,38 @@
               attribute
               attribute-name="{{ tl('lastModified') }}"
               [attribute-value]="estimate.lastModifiedOn | formatDate"
-            />
+              />
             <input
               type="hidden"
               attribute
               attribute-name="{{ tl('lastModifiedBy') }}"
               [attribute-value]="estimate.lastModifiedBy"
-            />
+              />
             <input
               type="hidden"
               attribute
               attribute-name="{{ tl('createdOn') }}"
               [attribute-value]="estimate.createdOn | formatDate"
-            />
+              />
           </attribute-list-panel>
         </div>
       </div>
 
       <div>
         @if (estimateInfoData?.estimateDataEntryLogicRows)
-        {
+          {
           <div class="data-entry-rows">
-            <div class="row data-entry-row" *ngFor="let dataEntryLogicRow of estimateInfoData.estimateDataEntryLogicRows; let ix = index">
-              <div *ngFor="let dataEntryLogic of dataEntryLogicRow; let columnIndex = index" [ngClass]="['col-'+ (dataEntryLogic.colClassNumber ?? (12/dataEntryLogicRow.length))]">
-                  <data-entry [id]="dataEntryLogic.id" [logic]="dataEntryLogic"></data-entry>
+            @for (dataEntryLogicRow of estimateInfoData.estimateDataEntryLogicRows; track dataEntryLogicRow; let ix = $index) {
+              <div class="row data-entry-row">
+                @for (dataEntryLogic of dataEntryLogicRow; track dataEntryLogic; let columnIndex = $index) {
+                  <div [ngClass]="['col-'+ (dataEntryLogic.colClassNumber ?? (12/dataEntryLogicRow.length))]">
+                    <data-entry [id]="dataEntryLogic.id" [logic]="dataEntryLogic"></data-entry>
+                  </div>
+                }
               </div>
-            </div>
+            }
           </div>
-      }
+        }
       </div>
 
     </twn-tab>
@@ -79,16 +83,20 @@
       [tabTitle]="clientTabLabel">
       <div>
         @if (estimateInfoData?.clientDataEntryLogicRows)
-        {
+          {
           <div class="data-entry-rows">
-            <div class="row data-entry-row" *ngFor="let dataEntryLogicRow of estimateInfoData.clientDataEntryLogicRows; let ix = index">
-              <div *ngFor="let dataEntryLogic of dataEntryLogicRow; let columnIndex = index" [ngClass]="['col-'+ (dataEntryLogic.colClassNumber ?? (12/dataEntryLogicRow.length))]">
-                  <data-entry [id]="dataEntryLogic.id" [logic]="dataEntryLogic"></data-entry>
+            @for (dataEntryLogicRow of estimateInfoData.clientDataEntryLogicRows; track dataEntryLogicRow; let ix = $index) {
+              <div class="row data-entry-row">
+                @for (dataEntryLogic of dataEntryLogicRow; track dataEntryLogic; let columnIndex = $index) {
+                  <div [ngClass]="['col-'+ (dataEntryLogic.colClassNumber ?? (12/dataEntryLogicRow.length))]">
+                    <data-entry [id]="dataEntryLogic.id" [logic]="dataEntryLogic"></data-entry>
+                  </div>
+                }
               </div>
-            </div>
+            }
           </div>
         }
       </div>
     </twn-tab>
-  </twn-tabs>  
+  </twn-tabs>
 </div>

@@ -113,7 +113,7 @@ import { LabEqService } from '../../utils/labeq-service';
 import { UserAppSettingManager } from '@hcworkspace/ecui/ui-common';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { UserDataModelValue } from '@hcworkspace/ecui/ui-common-model';
-import { NgClass, NgFor, NgIf } from '@angular/common';
+import { NgClass } from '@angular/common';
 import { LabEqRateTableInfoComponent } from './labeq-rate-table-info/labeq-rate-table-info-component';
 import { LabEqBaseRateColumnRowComponent } from '../../components/base-rate-column-row/base-rate-column-row.component';
 import { LabEqUserRateColumnRowComponent } from '../../components/user-rate-column-row/user-rate-column-row.component';
@@ -130,13 +130,27 @@ export enum PtbItemNames {
   templateUrl: './labeqratetable.component.html',
   styleUrls: ['./labeqratetable.component.scss'],
   imports: [
-    TranslocoDirective, NgClass, PrimaryButtonComponent,
-    NgFor, IconButtonComponent, NgIf, TextInputComponent,
-    SpreadsheetComponent, LabEqRateTableInfoComponent, TradePieceListSidePanelComponent, LabEqBaseRateColumnRowComponent,
-    TabsComponent, TabComponent, LabEqUserRateColumnRowComponent, InputLabelComponent, PanelToolbarComponent,
-    StatusBarComponent, BsComponentModalComponent, SpinnerComponent, TablePopupComponent, BsSimpleModalComponent,
-    SidePanelComponent,
-  ],
+    TranslocoDirective,
+    NgClass,
+    PrimaryButtonComponent,
+    IconButtonComponent,
+    TextInputComponent,
+    SpreadsheetComponent,
+    LabEqRateTableInfoComponent,
+    TradePieceListSidePanelComponent,
+    LabEqBaseRateColumnRowComponent,
+    TabsComponent,
+    TabComponent,
+    LabEqUserRateColumnRowComponent,
+    InputLabelComponent,
+    PanelToolbarComponent,
+    StatusBarComponent,
+    BsComponentModalComponent,
+    SpinnerComponent,
+    TablePopupComponent,
+    BsSimpleModalComponent,
+    SidePanelComponent
+],
 })
 export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit, AfterViewChecked {
   public labEqRateTable = new LabEqRateTable(new LabEqRateTableDto(), '', LabEqType.Labor);

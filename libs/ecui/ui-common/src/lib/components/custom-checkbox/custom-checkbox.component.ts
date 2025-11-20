@@ -1,6 +1,6 @@
 import { Component, Input, Output, EventEmitter } from "@angular/core";
 import { KeyboardEventKey } from '../common/keyboard';
-import { NgStyle, NgIf } from "@angular/common";
+import { NgStyle } from "@angular/common";
 
 // Custom checkbox that works with Edge, which can't render heavy check mark (U+2714)
 // Its hover and focus states should be like those of icon button
@@ -12,7 +12,7 @@ import { NgStyle, NgIf } from "@angular/common";
     styleUrls: [
         "./custom-checkbox.component.scss"
     ],
-    imports: [NgStyle, NgIf]
+    imports: [NgStyle]
 })
 export class CustomCheckBoxComponent {
     @Input() dataTestField = "";

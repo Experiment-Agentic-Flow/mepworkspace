@@ -1,39 +1,45 @@
-<div *ngIf="showDate && !showTime">
-  <wj-input-date
-    #wjInputDate
-    [id]="'wj-input-date-' + id"
-    [isRequired]="false"
-    [ngClass]="isCssMedium ? 'datetime-input-medium' : 'datetime-input'"
-    [(value)]="dateTimeValueInOut"
-    [format]="wijmoFormat"
-    [itemValidator]="dateTimeValidator"
-    (valueChanged)="valueChanged()"
-    >
-  </wj-input-date>
-</div>
-<div *ngIf="showDate && showTime">
-  <wj-input-date-time
-    #wjInputDateTime
-    [id]="'wj-input-date-time-' + id"    
-    [ngClass]="isCssMedium ? 'datetime-input-medium' : 'datetime-input'"
-    [isRequired]="false"
-    [(value)]="dateTimeValueInOut"
-    [format]="wijmoFormat"
-    [itemValidator]="dateTimeValidator"
-    (valueChanged)="valueChanged()"
-    >
-  </wj-input-date-time>
-</div>
-<div *ngIf="!showDate && showTime">
-  <wj-input-time
-    #wjInputTime
-    [id]="'wj-input-time-' + id"    
-    [isRequired]="false"
-    [ngClass]="isCssMedium ? 'datetime-input-medium' : 'datetime-input'"
-    [(value)]="dateTimeValueInOut"
-    [format]="wijmoFormat"
-    [itemValidator]="dateTimeValidator"
-    (valueChanged)="valueChanged()"
-    >
-  </wj-input-time>
-</div>
+@if (showDate && !showTime) {
+  <div>
+    <wj-input-date
+      #wjInputDate
+      [id]="'wj-input-date-' + id"
+      [isRequired]="false"
+      [ngClass]="isCssMedium ? 'datetime-input-medium' : 'datetime-input'"
+      [(value)]="dateTimeValueInOut"
+      [format]="wijmoFormat"
+      [itemValidator]="dateTimeValidator"
+      (valueChanged)="valueChanged()"
+      >
+    </wj-input-date>
+  </div>
+}
+@if (showDate && showTime) {
+  <div>
+    <wj-input-date-time
+      #wjInputDateTime
+      [id]="'wj-input-date-time-' + id"
+      [ngClass]="isCssMedium ? 'datetime-input-medium' : 'datetime-input'"
+      [isRequired]="false"
+      [(value)]="dateTimeValueInOut"
+      [format]="wijmoFormat"
+      [itemValidator]="dateTimeValidator"
+      (valueChanged)="valueChanged()"
+      >
+    </wj-input-date-time>
+  </div>
+}
+@if (!showDate && showTime) {
+  <div>
+    <wj-input-time
+      #wjInputTime
+      [id]="'wj-input-time-' + id"
+      [isRequired]="false"
+      [ngClass]="isCssMedium ? 'datetime-input-medium' : 'datetime-input'"
+      [(value)]="dateTimeValueInOut"
+      [format]="wijmoFormat"
+      [itemValidator]="dateTimeValidator"
+      (valueChanged)="valueChanged()"
+      >
+    </wj-input-time>
+  </div>
+}

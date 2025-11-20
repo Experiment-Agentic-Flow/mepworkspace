@@ -25,13 +25,13 @@ import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { KeyQuantityTypeService, KeyQuantityTypeDto, KeyQuantityType} from "@hcworkspace/ecui/shared/keyquantitytypes/data-access";
 import { KeyQuantityTypeRow } from "../../editing-keyquantitytype-row";
 import { Subject, takeUntil } from "rxjs";
-import { NgIf } from "@angular/common";
+
 
 @Component({
   selector: "twineworkspace-keyquantitytypetable",
   templateUrl: "./keyquantitytype-table.component.html",
   styleUrls: ["./keyquantitytype-table.component.scss"],
-  imports: [TranslocoDirective, NgIf, ComboTitleComponent, TableComponent, SpinnerComponent]
+  imports: [TranslocoDirective, ComboTitleComponent, TableComponent, SpinnerComponent]
 })
 export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy, AfterViewChecked {
   private unsubscribe = new Subject<void>();  

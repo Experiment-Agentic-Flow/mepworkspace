@@ -43,7 +43,7 @@ import { ContextMenu, TwineContextMenu, ContextMenuCommand } from './twine-conte
 import { InputUtils } from '@hcworkspace/ecui/ui-common';
 import { WjInputModule } from '@mescius/wijmo.angular2.input';
 import { WjGridModule } from '@mescius/wijmo.angular2.grid';
-import { NgFor, NgIf, NgClass, NgStyle } from '@angular/common';
+import { NgClass, NgStyle } from '@angular/common';
 import { ClipboardInstructionComponent } from './clipboard-instruction/clipboard-instruction.component';
 import { GridOptionsPopupComponent } from './grid-options-popup.component';
 
@@ -70,9 +70,7 @@ export interface AutoCompleteCustomEditor {
   selector: 'twine-spreadsheet',
   templateUrl: './spreadsheet.component.html',
   styleUrls: ['./spreadsheet.component.css'],
-  imports: [WjInputModule, WjGridModule, NgFor, NgIf, NgClass, NgStyle, UnitEditorComponent, 
-    AutoCompleteComponent, BsComboBoxComponent, BsComponentModalComponent, 
-    GridOptionsPopupComponent, ColumnPopupComponent, InsertColumnComponent, PrintOptionComponent, ClipboardInstructionComponent]
+  imports: [WjInputModule, WjGridModule, NgClass, NgStyle, UnitEditorComponent, AutoCompleteComponent, BsComboBoxComponent, BsComponentModalComponent, GridOptionsPopupComponent, ColumnPopupComponent, InsertColumnComponent, PrintOptionComponent, ClipboardInstructionComponent]
 })
 export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
   // Public for UT

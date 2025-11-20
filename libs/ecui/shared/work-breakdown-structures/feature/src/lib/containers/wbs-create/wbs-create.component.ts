@@ -19,7 +19,7 @@ import { FieldUtils, FocusHelper, FormatParse, TranslationLanguageChanged } from
 import { WbsHierarchy, WbsType } from "@hcworkspace/ecui/shared/work-breakdown-structures/data-access";
 import { HttpErrorResponse } from '@angular/common/http';
 import { Guid } from 'guid-typescript';
-import { NgStyle, NgIf, NgClass, NgFor } from '@angular/common';
+import { NgStyle, NgClass } from '@angular/common';
 
 export class WbsClientInfo {
   constructor(public clientType: WbsTypeClients, public clientId: string, public caller: string) {}
@@ -42,8 +42,7 @@ export const enum StepIndicators {
   host: {
     '(document:keyup)': 'onKeyUp($event)'
   },
-  imports: [TranslocoDirective, NgStyle, NgIf, NgClass, TextInputComponent, 
-    PlusMinusTextInputComponent, NgFor, PrimaryButtonComponent, SecondaryButtonComponent, TranslocoPipe]
+  imports: [TranslocoDirective, NgStyle, NgClass, TextInputComponent, PlusMinusTextInputComponent, PrimaryButtonComponent, SecondaryButtonComponent, TranslocoPipe]
 })
 export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewChecked, OnDestroy {
   @ViewChild(PlusMinusTextInputComponent) child: PlusMinusTextInputComponent;

@@ -4,7 +4,7 @@ import { CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
 import { ChipItem, BaseChipConfig, ChipSelectionLogic, ChipSelection, ChipComponent } from "../chip/chip.component";
 import { ChipPanelService } from "./chip-panel-service";
 import { ExpandoRowComponent } from "../expando-row/expando-row.component";
-import { NgIf, NgFor } from "@angular/common";
+
 import { SecondaryButtonComponent } from "../buttons/secondary-button/secondary-button.component";
 
 // NOTE: ChipPanelComponent wasnt made generic (TName) for searchProvider because TestBed.createComponent can't create generic component!
@@ -22,7 +22,7 @@ import { SecondaryButtonComponent } from "../buttons/secondary-button/secondary-
     styleUrls: [
         "./chip-panel.component.css"
     ],
-    imports: [NgIf, ExpandoRowComponent, SecondaryButtonComponent, NgFor, ChipComponent]
+    imports: [ExpandoRowComponent, SecondaryButtonComponent, ChipComponent]
 })
 export class ChipPanelComponent implements OnChanges{
 

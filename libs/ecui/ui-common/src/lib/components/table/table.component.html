@@ -2,86 +2,104 @@
   class="card h-100 parent-style"
   [ngClass]="fullSize ? 'overflowCss' : ''"
   [ngStyle]="{ 'border-left': border ? 'none' : '5px solid #009ad9' }"
->
+  >
   <div class="row d-flex flex-row justify-content-between w-100 section-header">
     <div class="col" style="margin-right: 40px">
       <section-header>
         <!-- Title -->
-        <div *ngIf=" ! (breadcrumbItems && breadcrumbItems.length)" id="{{id + '-section-title'}}" class="section-title">{{tableTitle}}</div>
-        <breadcrumb *ngIf="(breadcrumbItems && breadcrumbItems.length)" class="section-title" [items]="breadcrumbItems"></breadcrumb>        
+        @if ( ! (breadcrumbItems && breadcrumbItems.length)) {
+          <div id="{{id + '-section-title'}}" class="section-title">{{tableTitle}}</div>
+        }
+        @if ((breadcrumbItems && breadcrumbItems.length)) {
+          <breadcrumb class="section-title" [items]="breadcrumbItems"></breadcrumb>
+        }
         <!-- Action buttons -->
 
-        <div *ngIf="findState" class="section-action btn-group">
-          <ng-container *ngIf="findState.findIsExpanded">
-            <div style.margin-right="20px" class="text-input-wrapper">
-              <text-input
-                #findTextInput
-                id="{{id + '-find-text-input'}}"
-                [textInput]="findState.findLogic"
-                [placeHolder]="findState.textInputPlaceHolder"
-                [isCssMedium]="true"
-                [inheritBackground]="false"
-                [isCssNoBorder]="false"
-                [dontCompleteWhenLoseFocus]="true"
-                (onKey)="findState.findTextOnKeyDown($event)"
-                (escape)="findState.findTextInputEscaped()"
-                (initialized)="findTextInput.autoFocus(false)"
-                [isBubbleErrorToolTip]="true"
-                [maxLength]="undefined"
-                [restoreFocusOnError]="false"
-                [simulateNextInputControlOnEnter]="false"
-                [escapeKeyReverts]="false"
-                backgroundColor="white"
-                divWidth="200px"
-                [leftIconFontSize]="15"                
-                leftIcon="search"
-              ></text-input>
-            </div>
-              <icon-button *ngFor="let item of findState.toolbarItems" 
+        @if (findState) {
+          <div class="section-action btn-group">
+            @if (findState.findIsExpanded) {
+              <div style.margin-right="20px" class="text-input-wrapper">
+                <text-input
+                  #findTextInput
+                  id="{{id + '-find-text-input'}}"
+                  [textInput]="findState.findLogic"
+                  [placeHolder]="findState.textInputPlaceHolder"
+                  [isCssMedium]="true"
+                  [inheritBackground]="false"
+                  [isCssNoBorder]="false"
+                  [dontCompleteWhenLoseFocus]="true"
+                  (onKey)="findState.findTextOnKeyDown($event)"
+                  (escape)="findState.findTextInputEscaped()"
+                  (initialized)="findTextInput.autoFocus(false)"
+                  [isBubbleErrorToolTip]="true"
+                  [maxLength]="undefined"
+                  [restoreFocusOnError]="false"
+                  [simulateNextInputControlOnEnter]="false"
+                  [escapeKeyReverts]="false"
+                  backgroundColor="white"
+                  divWidth="200px"
+                  [leftIconFontSize]="15"
+                  leftIcon="search"
+                ></text-input>
+              </div>
+              @for (item of findState.toolbarItems; track item) {
+                <icon-button
+                  [isSvgIcon]="item.isSvgIcon" [icon]="item.icon" id="{{id + '-' + item.id}}" [title]="item.toolTip" [disabled]="item.disabled"
+                  (onButton)="findState.executeCommand(item.cmdName)" [pressed]="findState.isPressed(item.cmdName)">
+                </icon-button>
+              }
+            }
+            @for (item of [ findState.toggleToolbarItem ]; track item) {
+              <icon-button
                 [isSvgIcon]="item.isSvgIcon" [icon]="item.icon" id="{{id + '-' + item.id}}" [title]="item.toolTip" [disabled]="item.disabled"
                 (onButton)="findState.executeCommand(item.cmdName)" [pressed]="findState.isPressed(item.cmdName)">
               </icon-button>
-          </ng-container>
-          <icon-button *ngFor="let item of [ findState.toggleToolbarItem ]" 
-            [isSvgIcon]="item.isSvgIcon" [icon]="item.icon" id="{{id + '-' + item.id}}" [title]="item.toolTip" [disabled]="item.disabled"
-            (onButton)="findState.executeCommand(item.cmdName)" [pressed]="findState.isPressed(item.cmdName)">
-          </icon-button>
-        </div>
+            }
+          </div>
+        }
 
-        <div *ngIf="moreMenuAsToolbarButtons && moreMenuItems?.length" id="more-buttons" class="section-action btn-group">
-          <icon-button *ngFor="let item of moreMenuItems" 
-              [isSvgIcon]="item.isSvgIcon" [icon]="item.icon" [isCircular]="false" [id]="'moreMenuButton_' + item.text" [title]="item.text" [disabled]="moreMenuItemIsDisabled(item.key)"
-              (onButton)="onMoreMenu(item.key, selectedRow)" >
-          </icon-button>
-        </div>
+        @if (moreMenuAsToolbarButtons && moreMenuItems?.length) {
+          <div id="more-buttons" class="section-action btn-group">
+            @for (item of moreMenuItems; track item) {
+              <icon-button
+                [isSvgIcon]="item.isSvgIcon" [icon]="item.icon" [isCircular]="false" [id]="'moreMenuButton_' + item.text" [title]="item.text" [disabled]="moreMenuItemIsDisabled(item.key)"
+                (onButton)="onMoreMenu(item.key, selectedRow)" >
+              </icon-button>
+            }
+          </div>
+        }
 
-        <div *ngIf="isPrimaryButton" id="add-primary-button" class="section-action btn-group">
-          <primary-button
-            id="add-button"
-            [dataTestField]="dataTestField"
-            style="float: right"
-            [height]="primaryButtonHeight"
-            [text]="buttonText"
-            (onButton)="newEntry(buttonText)"
-            [disabled]="isDisableButton"
-          ></primary-button>
-        </div>
-        <div *ngIf="isDropdownButton" id="add-bsdropdown-button" class="section-action btn-group">
-          <bs-dropdown
-            id="bsdropdown"
-            height="dropdownButtonHeight"
-            icon="wizard-chevron-down.svg"
-            [isSvgIcon]="true" 
-            [text]="buttonText"
-            [toolTipTextForButton]="buttonText"
-            style="float: right"
-            itemTextAlign="left"
-            itemFontSize="14px"
-            [items]="menuItems"
-            [menuWidth]="dropdownWidth ? dropdownWidth : '180px'"
-            [disabled]="isDisableButton"
-          ></bs-dropdown>
-        </div>
+        @if (isPrimaryButton) {
+          <div id="add-primary-button" class="section-action btn-group">
+            <primary-button
+              id="add-button"
+              [dataTestField]="dataTestField"
+              style="float: right"
+              [height]="primaryButtonHeight"
+              [text]="buttonText"
+              (onButton)="newEntry(buttonText)"
+              [disabled]="isDisableButton"
+            ></primary-button>
+          </div>
+        }
+        @if (isDropdownButton) {
+          <div id="add-bsdropdown-button" class="section-action btn-group">
+            <bs-dropdown
+              id="bsdropdown"
+              height="dropdownButtonHeight"
+              icon="wizard-chevron-down.svg"
+              [isSvgIcon]="true"
+              [text]="buttonText"
+              [toolTipTextForButton]="buttonText"
+              style="float: right"
+              itemTextAlign="left"
+              itemFontSize="14px"
+              [items]="menuItems"
+              [menuWidth]="dropdownWidth ? dropdownWidth : '180px'"
+              [disabled]="isDisableButton"
+            ></bs-dropdown>
+          </div>
+        }
       </section-header>
     </div>
   </div>
@@ -90,9 +108,13 @@
     <table class="table" style="width: 100%; height: 100%;">
       <thead>
         <tr style="background-color: #f9f9fb;">
-          <th *ngIf="showRowNumberColumn" [style.width.px]="rowNumberColumnWidthPx"></th>
-          <th *ngIf="showDragVertIcon" [style.width]="'20px'"></th>
-          <ng-container *ngFor="let columnInfo of columnInfos">
+          @if (showRowNumberColumn) {
+            <th [style.width.px]="rowNumberColumnWidthPx"></th>
+          }
+          @if (showDragVertIcon) {
+            <th [style.width]="'20px'"></th>
+          }
+          @for (columnInfo of columnInfos; track columnInfo) {
             <th [style.width.px]="columnInfo.width">
               <sorting-column-header
                 id="{{id + '-column-header-' + columnInfo.label }}"
@@ -104,8 +126,10 @@
                 [notSortable]="notSortable"
               ></sorting-column-header>
             </th>
-          </ng-container>
-          <th *ngIf="!moreMenuAsToolbarButtons" [style.width.px]="10"></th>
+          }
+          @if (!moreMenuAsToolbarButtons) {
+            <th [style.width.px]="10"></th>
+          }
         </tr>
       </thead>
       <tbody
@@ -114,136 +138,162 @@
         (cdkDropListDropped)="dropRow($event)"
         style="overflow:auto;"
         [ngStyle]="{ height: fullSize ? '' : 'calc(100% - 65px)', 'min-height': fullSize ? '150px' : ''}"
-      >
-        <tr
-          *ngFor="let row of columnHeadersLogic.rows; let rowIndex = index"
-          [id]="'table-row:' + row.id"
-          tabindex="0"
-          style="line-height: 2.5; cursor: pointer; overflow-y:visible; color: #212529;"
+        >
+        @for (row of columnHeadersLogic.rows; track row; let rowIndex = $index) {
+          <tr
+            [id]="'table-row:' + row.id"
+            tabindex="0"
+            style="line-height: 2.5; cursor: pointer; overflow-y:visible; color: #212529;"
           [ngStyle]="{
             'background-color': isSelectedRow(row)
               ? 'rgb(188, 213, 231)'
               : bkgdColor(rowIndex),
               cursor: pointer
           }"
-          cdkDrag
-
-          [cdkDragDisabled]="!isDraggable(rowIndex)"
-          class="ellipses"
-          cdkDragLockAxis="y"
-        >
-<!-- 
-        (click)="onRowClick($event, row, rowIndex)"
-        (dblclick)="onDoubleClick($event, row, rowIndex)"
-        (keyup)="onRowKeyUp($event, row)"
-        (keydown)="onRowKeyDown($event, row,rowIndex)" 
-        (keypress)="onKeyPress($event)"
- -->
-
-
-        <td *ngIf="showDragVertIcon" [style.width]="'20px'" [style.cursor]="getDragCursor(rowIndex)">
-          <div *ngIf="isDraggable(rowIndex)">
-            <img src="assets/images/drag.svg" style="color: #6A6E79;"/>           
-          </div>
-        </td>
-        <td *ngIf="showRowNumberColumn"  style="cursor: pointer" [style.width.px]="rowNumberColumnWidthPx" data-placement="top" title="{{ '' + (rowIndex + 1) }}"
-          (click)="onRowClick($event, row, rowIndex)"
-          (dblclick)="onDoubleClick($event, row, rowIndex)"
-          (keyup)="onRowKeyUp($event, row)"
-          (keydown)="onRowKeyDown($event, row,rowIndex)" 
-          (keypress)="onKeyPress($event)"            
-        >
-          <div style.text-align="'right'">{{ '' + (rowIndex + 1) }}</div>
-        </td>
-          <td
-            *ngFor="let columnInfo of columnInfos; let columnIndex = index"
-            [style.width.px]="columnInfo.width"
-            style="cursor: pointer"
-            data-placement="top"
-            title="{{ row[columnInfo.fieldDisplayName] }}"
-            (click)="onRowClick($event, row, rowIndex, columnIndex)"
-            (dblclick)="onDoubleClick($event, row, rowIndex, columnIndex)"
-            (keyup)="onRowKeyUp($event, row, rowIndex, columnIndex)"
-            (keydown)="onRowKeyDown($event, row, rowIndex, columnIndex)" 
-            (keypress)="onKeyPress($event)"                
-          >
-            <div *ngIf="columnIndex === toggleColumnIndex">
-                <div click-on-enter-or-space tabindex="0" style="width: 32px; height: 32px;">
-                  <div *ngIf="getToggleVisible(row)" style="cursor: pointer;">
-                    <div *ngIf="getToggleState(row)">
-                      <i class="ticons ticons-toggle_on" style="color: #005f9e;font-size:32px"></i>
-                    </div>
-                    <div *ngIf="!getToggleState(row)">
-                      <i class="ticons ticons-toggle_off" style="color: #bfbfc6;font-size:32px"></i>
-                    </div>
-                  </div>
-                  <div *ngIf="!getToggleVisible(row)">
-                    <i style="font-size:32px"></i>
-                  </div>
-                </div>
-            </div>
-            <div
-              *ngIf="isTextColumn(columnInfo) && columnHeadersLogic.rows.length > 0"
-              class="useEllipses" [style.text-align]="columnInfo.align ? columnInfo.align : 'left'"
-              [title]="getFormattedFieldText(row, columnInfo)"
-         
+            cdkDrag
+            [cdkDragDisabled]="!isDraggable(rowIndex)"
+            class="ellipses"
+            cdkDragLockAxis="y"
             >
-              {{ getFormattedFieldText(row, columnInfo) }}
-            </div>
-            <div *ngIf="isTextInputColumn(columnInfo) && columnHeadersLogic.rows.length > 0">
-              <text-input
-                [textInput]="getTextLogic(rowIndex, columnIndex)"
-                [id]="getTextInputId(rowIndex, columnIndex)"
-                [placeHolder]="textColumnPlaceholder(columnIndex)"
-                [disabled]="isDisabledRow(rowIndex)"
-                [maxLength]="textColumnMaxLength(columnIndex)"
-                [isCssMedium]="true"
-                [title]=""
-                [escapeKeyReverts]="true"
-                [restoreFocusOnError]="false"
-                [inheritBackground]="false"
-                [simulateNextInputControlOnEnter]="simulateNextInputControlOnEnter"
-                [isBubbleErrorToolTip]="true"
-                (editingComplete)="textInputEditComplete($event, rowIndex, columnIndex)"
-                (focus)="textInputFocus(rowIndex, columnIndex)"
-                (focusout)="textInputFocusOut(rowIndex, columnIndex)"
-              ></text-input>
-            </div>
-            <span *ngIf="isIconColumn(columnInfo)">
-              <i
-                [ngClass]="'ticons ticons-' + getColumnIconName(row, columnInfo)"
-                [ngStyle]="{ color: getIconColor(row) }"
-                style="font-size: 24px"
-              ></i>
-            </span>
-          </td>
-          <td *ngIf=" ! moreMenuAsToolbarButtons"
-            [ngStyle]="{ 'background-color': isSelectedRow(row) ? 'rgb(188, 213, 231) !important' : '' }"
-            [style.text-align]="'right'"
-            [style.width.px]="10"
-            class="more-menu"
-          >
-            <more-menu *ngIf="getMoremenuVisible(row)"
-              [id]="'table-more-menu' + id"
-              [items]="moreMenuItems"
-              (onItem)="onMoreMenu($event, row)"
-              [disabled]="isDisableButton"
-            ></more-menu>
-          </td>
-        </tr>
+            <!--
+            (click)="onRowClick($event, row, rowIndex)"
+            (dblclick)="onDoubleClick($event, row, rowIndex)"
+            (keyup)="onRowKeyUp($event, row)"
+            (keydown)="onRowKeyDown($event, row,rowIndex)"
+            (keypress)="onKeyPress($event)"
+            -->
+            @if (showDragVertIcon) {
+              <td [style.width]="'20px'" [style.cursor]="getDragCursor(rowIndex)">
+                @if (isDraggable(rowIndex)) {
+                  <div>
+                    <img src="assets/images/drag.svg" style="color: #6A6E79;"/>
+                  </div>
+                }
+              </td>
+            }
+            @if (showRowNumberColumn) {
+              <td  style="cursor: pointer" [style.width.px]="rowNumberColumnWidthPx" data-placement="top" title="{{ '' + (rowIndex + 1) }}"
+                (click)="onRowClick($event, row, rowIndex)"
+                (dblclick)="onDoubleClick($event, row, rowIndex)"
+                (keyup)="onRowKeyUp($event, row)"
+                (keydown)="onRowKeyDown($event, row,rowIndex)"
+                (keypress)="onKeyPress($event)"
+                >
+                <div style.text-align="'right'">{{ '' + (rowIndex + 1) }}</div>
+              </td>
+            }
+            @for (columnInfo of columnInfos; track columnInfo; let columnIndex = $index) {
+              <td
+                [style.width.px]="columnInfo.width"
+                style="cursor: pointer"
+                data-placement="top"
+                title="{{ row[columnInfo.fieldDisplayName] }}"
+                (click)="onRowClick($event, row, rowIndex, columnIndex)"
+                (dblclick)="onDoubleClick($event, row, rowIndex, columnIndex)"
+                (keyup)="onRowKeyUp($event, row, rowIndex, columnIndex)"
+                (keydown)="onRowKeyDown($event, row, rowIndex, columnIndex)"
+                (keypress)="onKeyPress($event)"
+                >
+                @if (columnIndex === toggleColumnIndex) {
+                  <div>
+                    <div click-on-enter-or-space tabindex="0" style="width: 32px; height: 32px;">
+                      @if (getToggleVisible(row)) {
+                        <div style="cursor: pointer;">
+                          @if (getToggleState(row)) {
+                            <div>
+                              <i class="ticons ticons-toggle_on" style="color: #005f9e;font-size:32px"></i>
+                            </div>
+                          }
+                          @if (!getToggleState(row)) {
+                            <div>
+                              <i class="ticons ticons-toggle_off" style="color: #bfbfc6;font-size:32px"></i>
+                            </div>
+                          }
+                        </div>
+                      }
+                      @if (!getToggleVisible(row)) {
+                        <div>
+                          <i style="font-size:32px"></i>
+                        </div>
+                      }
+                    </div>
+                  </div>
+                }
+                @if (isTextColumn(columnInfo) && columnHeadersLogic.rows.length > 0) {
+                  <div
+                    class="useEllipses" [style.text-align]="columnInfo.align ? columnInfo.align : 'left'"
+                    [title]="getFormattedFieldText(row, columnInfo)"
+                    >
+                    {{ getFormattedFieldText(row, columnInfo) }}
+                  </div>
+                }
+                @if (isTextInputColumn(columnInfo) && columnHeadersLogic.rows.length > 0) {
+                  <div>
+                    <text-input
+                      [textInput]="getTextLogic(rowIndex, columnIndex)"
+                      [id]="getTextInputId(rowIndex, columnIndex)"
+                      [placeHolder]="textColumnPlaceholder(columnIndex)"
+                      [disabled]="isDisabledRow(rowIndex)"
+                      [maxLength]="textColumnMaxLength(columnIndex)"
+                      [isCssMedium]="true"
+                      [title]=""
+                      [escapeKeyReverts]="true"
+                      [restoreFocusOnError]="false"
+                      [inheritBackground]="false"
+                      [simulateNextInputControlOnEnter]="simulateNextInputControlOnEnter"
+                      [isBubbleErrorToolTip]="true"
+                      (editingComplete)="textInputEditComplete($event, rowIndex, columnIndex)"
+                      (focus)="textInputFocus(rowIndex, columnIndex)"
+                      (focusout)="textInputFocusOut(rowIndex, columnIndex)"
+                    ></text-input>
+                  </div>
+                }
+                @if (isIconColumn(columnInfo)) {
+                  <span>
+                    <i
+                      [ngClass]="'ticons ticons-' + getColumnIconName(row, columnInfo)"
+                      [ngStyle]="{ color: getIconColor(row) }"
+                      style="font-size: 24px"
+                    ></i>
+                  </span>
+                }
+              </td>
+            }
+            @if ( ! moreMenuAsToolbarButtons) {
+              <td
+                [ngStyle]="{ 'background-color': isSelectedRow(row) ? 'rgb(188, 213, 231) !important' : '' }"
+                [style.text-align]="'right'"
+                [style.width.px]="10"
+                class="more-menu"
+                >
+                @if (getMoremenuVisible(row)) {
+                  <more-menu
+                    [id]="'table-more-menu' + id"
+                    [items]="moreMenuItems"
+                    (onItem)="onMoreMenu($event, row)"
+                    [disabled]="isDisableButton"
+                  ></more-menu>
+                }
+              </td>
+            }
+          </tr>
+        }
         <!-- Empty table -->
-        <tr *ngIf="columnHeadersLogic.rows.length <= 0" class="empty-row" style="color: #212529;">
-          <ng-container *ngIf="emptyStateData"> <!-- && emptyStateData.useEmptyStateComponent"> -->
-            <twineworkspace-empty-state  
-              id="{{id + '-noitems'}}"
-              [icon]="emptyStateData.icon ? emptyStateData.icon : 'common-empty-state-item.svg'"
-              [iconWidth]="emptyStateData.iconWidth"
-              [isHorizontal]="emptyStateData.isHorizontal"
-              [title]="emptyStateData.title"
-              [innerHtml]="emptyStateData.innerHtml">
-            </twineworkspace-empty-state>
-          </ng-container>          
-        </tr>
+        @if (columnHeadersLogic.rows.length <= 0) {
+          <tr class="empty-row" style="color: #212529;">
+            @if (emptyStateData) {
+              <!-- && emptyStateData.useEmptyStateComponent"> -->
+              <twineworkspace-empty-state
+                id="{{id + '-noitems'}}"
+                [icon]="emptyStateData.icon ? emptyStateData.icon : 'common-empty-state-item.svg'"
+                [iconWidth]="emptyStateData.iconWidth"
+                [isHorizontal]="emptyStateData.isHorizontal"
+                [title]="emptyStateData.title"
+                [innerHtml]="emptyStateData.innerHtml">
+              </twineworkspace-empty-state>
+            }
+          </tr>
+        }
       </tbody>
     </table>
   </div>
