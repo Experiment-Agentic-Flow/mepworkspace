@@ -75,7 +75,9 @@ export class CompanyDetailsComponent implements OnDestroy, AfterViewInit {
 
     effect(() => {
       this.companyDetailsModel = this.applicationSettingsApi.companyDetails();
-      this.patchForm();
+      if (!this.companyDetailsForm.dirty) {
+        this.patchForm();
+      }
 
       const error = this.applicationSettingsApi.companyDetailsError();
 
@@ -100,7 +102,6 @@ export class CompanyDetailsComponent implements OnDestroy, AfterViewInit {
         switchMap(() => this.prepareCompanyDetailsForSave()),
         tap((companyDetails) => {
           this.companyDetailsModel = companyDetails;
-          this.companyDetailsForm.markAsPristine();
         }),
         takeUntilDestroyed()
       )
