@@ -10,12 +10,15 @@ import { TakeoffItemGridConfig } from '../configuration/takeoff-item-grid-config
 import { QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { QuantityTakeoffManagerFacade } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { BehaviorSubject, Subject, takeUntil } from 'rxjs';
-import { filter } from 'rxjs/operators';
+import { filter, pairwise } from 'rxjs/operators';
 import { OriginType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { QuantityTakeoffGridExtensionMethods } from '../configuration/quantity-takeoff-grid-extension-methods';
 import { CellClickEvent } from 'devextreme/ui/data_grid';
 import { clearSelectedAnnotation } from '../../../constants/constants';
 import { cloneDeep } from 'lodash';
+import { QuantityTakeoffGridsInteractionService } from '../../../services/quantity-takeoff-grids-interaction.service';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { AddTakeoffWorkflow } from '../../../models/add-takeoff-workflow.enum';
 
 @Component({
   selector: 'mep-quantity-takeoff-element-grid',
@@ -49,8 +52,11 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
 
   constructor(
     private gridConfig: TakeoffItemGridConfig,
-    private quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade
-  ) {}
+    private quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade,
+    private quantityTakeoffGridsInteractionService: QuantityTakeoffGridsInteractionService
+  ) {
+    this.setUpAddElementSubscription();
+  }
 
   ngOnInit(): void {
     this.setUpGridOptions();
@@ -74,17 +80,6 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
         this.selectedRow = row;
       }
     });
-
-    this.quantityTakeoffManagerFacade.addElementRequest$
-      .pipe(
-        takeUntil(this.unsubscribe$),
-        filter((shouldAddElement) => shouldAddElement === true)
-      )
-      .subscribe(() => {
-        if (this.id === this.selectedRow?.id) {
-          this.handleAddManualElementToItem();
-        }
-      });
   }
 
   ngOnChanges(changes: any) {
@@ -162,11 +157,14 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
     this.gridOptions.onEditingStart = (e) => this.onEditingStart(e);
     this.gridOptions.onCellPrepared = (e) => this.onCellPrepared(e);
     this.gridOptions.onInitNewRow = (e) => this.onInitNewRow(e);
+    this.gridOptions.onToolbarPreparing = (e) => {
+      e.toolbarOptions.visible = false;
+    };
   }
 
   private onInitNewRow(e): void {
     const dataSource = e.component.getDataSource();
-    const currentElementCount = dataSource?.items().length || 0;
+    const currentElementCount = dataSource?.totalCount() || 0;
     const elementSequence = currentElementCount + 1;
     const baseDescription = this.selectedRow?.itemDescription || '';
 
@@ -174,10 +172,9 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
     e.data.itemType = this.selectedRow?.itemType ?? '';
     e.data.origin = OriginType.manual;
     e.data.parentId = this.selectedRow?.id;
-    
+
     // Preserve jobModelId from parent if it originated from a 3D model or has mixed origins
-    if (this.selectedRow?.origin === OriginType.model3D || 
-        this.selectedRow?.origin === OriginType.varies) {
+    if (this.selectedRow?.origin === OriginType.model3D || this.selectedRow?.origin === OriginType.varies) {
       e.data.jobModelId = this.selectedRow.jobModelId;
     }
   }
@@ -260,6 +257,42 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
     }
 
     this.scrollElementGridToTop();
+    gridInstance.option('editing.mode', 'batch');
     gridInstance.addRow();
+  }
+
+  private setUpAddElementSubscription(): void {
+    this.quantityTakeoffGridsInteractionService.addElementToGrid$
+      .pipe(
+        filter((parentId) => parentId === this.id),
+        takeUntilDestroyed()
+      )
+      .subscribe(() => {
+        this.handleAddManualElementToItem();
+      });
+
+    this.quantityTakeoffGridsInteractionService.commitAddedElement$
+      .pipe(
+        filter((parentId) => parentId === this.id),
+        takeUntilDestroyed()
+      )
+      .subscribe(() => {
+        this.elementGrid.dxGrid.instance.saveEditData();
+      });
+
+    this.quantityTakeoffGridsInteractionService.activeAddTakeoffWorkflow$
+      .pipe(
+        pairwise(),
+        filter(
+          ([previousWorkflow, currentWorkflow]) =>
+            previousWorkflow === AddTakeoffWorkflow.AddElement &&
+            currentWorkflow === AddTakeoffWorkflow.None &&
+            this.elementGrid.dxGrid.instance.option('editing.mode') === 'batch'
+        ),
+        takeUntilDestroyed()
+      )
+      .subscribe(() => {
+        this.elementGrid.dxGrid.instance.option('editing.mode', 'cell');
+      });
   }
 }
