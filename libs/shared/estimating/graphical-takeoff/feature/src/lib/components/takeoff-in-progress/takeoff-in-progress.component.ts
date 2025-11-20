@@ -16,8 +16,9 @@ export class TakeoffInProgressComponent {
 
   readonly takeoffInProgress = this.sharedGraphicalTakeoffApi.takeoffInProgress;
 
-  isLinkedToEstimatingStepSetting = linkedSignal(
-    () => this.userSettingsApi.userSettings()?.[this.IS_LINK_TO_ESTIMATE_STEP_KEY]
+  readonly isLinkedToEstimatingStepSetting = this.userSettingsApi.linkedSetting<boolean>(
+    this.IS_LINK_TO_ESTIMATE_STEP_KEY,
+    undefined
   );
   readonly snackbarConfig = computed(() => {
     const takeoffInProgress = this.takeoffInProgress();
@@ -61,10 +62,8 @@ export class TakeoffInProgressComponent {
     takeoffInProgress.isLinkToEstimatingStep = value;
 
     this.isLinkedToEstimatingStepSetting.set(value);
-    this.userSettingsApi.updateUserSettings(this.IS_LINK_TO_ESTIMATE_STEP_KEY, value);
 
     this.sharedGraphicalTakeoffApi.cancelRun(true);
-
     this.sharedGraphicalTakeoffApi.startTakeoff(takeoffInProgress);
   }
 
