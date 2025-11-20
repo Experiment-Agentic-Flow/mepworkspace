@@ -59,7 +59,10 @@ describe('CableLengthUi', () => {
     cableLengthWithOptionsSignal : signal<NumberWithOptions>({value: 1, options: defNumberOptions}),
     overrideDesignAllowanceWithOptionsSignal: signal<ElectableNumberWithOptions>({value: 15, options: defNumberOptions, elected: false}),
     updateDetailsValidationErrors(isValid: boolean, validationGroup:string, controlName: string): void { },
-    updateCableLength(cableLength: CableLength): void { },
+    updateCableLength(length: number): void { },
+    updateOverrideDesignAllowance(overrideDesignAllowance: number): void { },
+    updateShouldOverrideDesignAllowance(shouldOverrideDesignAllowance: boolean): void { },
+    updateOverrideDesignAllowanceType(overrideDesignAllowanceType: AllowanceType): void { },
   }
 
   beforeEach(async () => {
@@ -158,21 +161,25 @@ describe('CableLengthUi', () => {
 
   describe('updateOverrideDesignAllowanceType (parameterized)', () => {
     it.each`
-      desc                                                                | allowanceType                | cableLength                                                     | expectedType                | shouldCallCalculateLengths | shouldCallUpdateCableLength
+      desc                                                                | allowanceType                | cableLength                                                     | expectedType                | shouldCallCalculateLengths | shouldCallUpdateOverrideDesignAllowanceType
       ${'should update type to Meters and call calculateLengths'}         | ${AllowanceType.Meters}      | ${{ overrideDesignAllowanceType: AllowanceType.Percentage }}    | ${AllowanceType.Meters}     | ${true}                    | ${true}
       ${'should update type to Percentage and call calculateLengths'}     | ${AllowanceType.Percentage}  | ${{ overrideDesignAllowanceType: AllowanceType.Meters }}        | ${AllowanceType.Percentage} | ${true}                    | ${true}
       ${'should keep type as Meters and still call calculateLengths'}     | ${AllowanceType.Meters}      | ${{ overrideDesignAllowanceType: AllowanceType.Meters }}        | ${AllowanceType.Meters}     | ${true}                    | ${true}
       ${'should keep type as Percentage and still call calculateLengths'} | ${AllowanceType.Percentage}  | ${{ overrideDesignAllowanceType: AllowanceType.Percentage }}    | ${AllowanceType.Percentage} | ${true}                    | ${true}
-    `('$desc', ({ allowanceType, cableLength, expectedType, shouldCallCalculateLengths, shouldCallUpdateCableLength }) => {
+    `('$desc', ({ allowanceType, cableLength, expectedType, shouldCallCalculateLengths, shouldCallUpdateOverrideDesignAllowanceType }) => {
       const spyCalc = jest.spyOn(component, 'calculateLengths');
-      const spyFacade = jest.spyOn(cableFacade, 'updateCableLength')
-      component.updateOverrideDesignAllowanceType(allowanceType, cableLength)
+      const spyFacade = jest.spyOn(cableFacade, 'updateOverrideDesignAllowanceType');
+      
+      component.updateOverrideDesignAllowanceType(allowanceType, cableLength);
+      
       expect(cableLength.overrideDesignAllowanceType).toBe(expectedType);
+      
       if (shouldCallCalculateLengths) {
         expect(spyCalc).toHaveBeenCalledWith(cableLength);
       }
-      if (shouldCallUpdateCableLength) {
-        expect(spyFacade).toHaveBeenCalledWith(cableLength);
+      
+      if (shouldCallUpdateOverrideDesignAllowanceType) {
+        expect(spyFacade).toHaveBeenCalledWith(allowanceType);
       }
     });
   });
