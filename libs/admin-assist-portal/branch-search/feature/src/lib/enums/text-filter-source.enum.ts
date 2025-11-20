@@ -1,6 +1,7 @@
 export enum TextFilterSourceEnum {
     CompanyFields = 'CompanyFields',
-    UserFields = 'UserFields',
+    UserNameFields = 'UserNameFields',
+    UserEmailAddress = 'UserEmailAddress',
     AddressFields = 'AddressFields',
     PhoneFields = 'PhoneFields'
 }

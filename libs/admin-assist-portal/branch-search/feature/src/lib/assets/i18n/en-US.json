@@ -1,7 +1,7 @@
 ﻿{ 
     "title": "Branch Search",
     "subtitle": "Search and manage distributor branches",
-    "distributorLabel": "Distributor Name",
+    "distributorLabel": "Distributor",
     "distributorPlaceholder": "Search by distributor name or ID",
     "addressLabel": "Address or Location",
     "addressPlaceholder": "Street, City, State or Zip Code",
