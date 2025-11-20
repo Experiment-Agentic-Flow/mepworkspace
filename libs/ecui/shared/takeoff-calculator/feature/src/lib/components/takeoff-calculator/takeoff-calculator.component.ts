@@ -900,7 +900,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
       if (update) {
         this.updateQuantity.emit(valuesAndResults);
       } else {
-        if (!valuesAndResults.formulaResults.any((r) => r.value != 0)) {
+        if (!valuesAndResults.formulaResults.some((r) => r.value != 0)) {
           const key = "passes." + (subtract ? "nothingtoSubtract" : "nothingtoAdd");  
           this.showSnackBar(key, undefined, SnackbarEntryMessageType.Warning);
           return;
