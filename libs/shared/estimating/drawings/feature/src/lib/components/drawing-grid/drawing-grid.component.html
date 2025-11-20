@@ -148,8 +148,8 @@
     ></mep-automate-search-category>
   </dx-popup>
 
-  @if (isDownloadComponentVisible()) {
-    <mep-download-drawings [drawings]="selectedDrawings" (done)="isDownloadComponentVisible.set(false)" />
+  @if (drawingsToDownload(); as _drawingsToDownload) {
+    <mep-download-drawings [drawings]="_drawingsToDownload" (done)="drawingsToDownload.set(undefined)" />
   }
 
   <dx-context-menu
