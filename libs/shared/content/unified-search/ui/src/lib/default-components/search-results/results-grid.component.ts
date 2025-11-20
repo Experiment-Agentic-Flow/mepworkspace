@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   EventEmitter,
   Input,
@@ -37,7 +36,6 @@ import { SingleMultipleOrNone } from 'devextreme-angular/common';
   templateUrl: './results-grid.component.html',
   styleUrls: ['./results-grid.component.scss'],
   standalone: false,
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ResultsGridComponent implements ISearchResultsPanelComponent, OnInit, OnDestroy {
   @ViewChild('mepGrid') resultsGrid: MEPGridComponent;

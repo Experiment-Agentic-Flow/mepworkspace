@@ -14,6 +14,7 @@
     }
   },
   "detailsColumns": {
+    "isQuotedItem": "Quoted?",
     "productName": "Item Description",
     "componentName": "Size",
     "calculationType": "Base",
