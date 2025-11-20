@@ -1,3 +1,7 @@
+ // The purpose of this file is to define package ownership, in order to facilitate accountability and responsibility
+ // for maintaining those dependencies.
+ // It should be a one to one match to package.json structure, so it is easy to compare for missing packages.
+ // Each new addition or removal from package.json should be reflected here as well.
  "dependencies": {
     "@angular/animations":                             @@CoreDependenciesGroup, // not used
     "@angular/cdk":                                    @@CoreDependenciesGroup,
