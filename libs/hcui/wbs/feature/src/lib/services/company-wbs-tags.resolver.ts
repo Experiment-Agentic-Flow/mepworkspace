@@ -1,7 +1,8 @@
 import { Injectable } from '@angular/core';
 import { ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/router';
 import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
-import { WbsFacade, WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
+import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
+import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { Actions, ofType } from '@ngrx/effects';
 import { combineLatest, merge, of, switchMap, take, throwError } from 'rxjs';
@@ -12,7 +13,7 @@ import { combineLatest, merge, of, switchMap, take, throwError } from 'rxjs';
 export class CompanyWbsTagsResolver {
   constructor(
     private wbsFacade: WbsFacade,
-    private wbsStateService: WbsStateService,
+    private applicationSettingsApi: ApplicationSettingsApi,
     private actions$: Actions
   ) {}
 
@@ -20,7 +21,7 @@ export class CompanyWbsTagsResolver {
     combineLatest([
       this.wbsFacade.selectedCategory$,
       this.wbsFacade.allWbsReferenceData$,
-      this.wbsStateService.companySettings$,
+      this.applicationSettingsApi.applicationSettings$,
     ])
       .pipe(take(1))
       .subscribe(([categoryInfo, allWbsReferenceData, companySettings]) => {
