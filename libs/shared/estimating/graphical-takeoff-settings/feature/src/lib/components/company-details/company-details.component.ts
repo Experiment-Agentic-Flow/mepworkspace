@@ -1,16 +1,7 @@
 import { CompanyDetails, CompanyLogoDetails } from '@hcworkspace/shared/application-settings/model';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import { CommonModule } from '@angular/common';
-import {
-  AfterViewInit,
-  Component,
-  ElementRef,
-  OnDestroy,
-  SecurityContext,
-  ViewChild,
-  effect,
-  inject,
-} from '@angular/core';
+import { AfterViewInit, Component, ElementRef, OnDestroy, ViewChild, effect, inject } from '@angular/core';
 import { AbstractControl, FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { DxFileUploaderModule } from 'devextreme-angular';
@@ -57,13 +48,14 @@ export class CompanyDetailsComponent implements OnDestroy, AfterViewInit {
   isCompanyDropActive = false;
   // Allowed extensions array used both for DevExtreme validation and constructing the accept attribute
   allowedFileExtensions = ['.png', '.jpeg', '.jpg'];
-  acceptedFileExtensions = this.allowedFileExtensions.join(', ');
+  acceptedFileExtensions = this.allowedFileExtensions.join(', '); 
+
   maxFileSize = 5 * 1024 * 1024; // 5 MB
   imageSource: SafeUrl | string = '';
-  textVisible = true;
-
   companyDetailsModel: CompanyDetails;
   private uploadedFile: File | null = null;
+  hasLogo = false;
+  loadImageInProgress = false;
 
   private transloco = inject(TranslocoService);
   private applicationSettingsApi = inject(ApplicationSettingsApi);
@@ -74,21 +66,20 @@ export class CompanyDetailsComponent implements OnDestroy, AfterViewInit {
     this.initForm();
 
     effect(() => {
+      this.loadImageInProgress = false;
       this.companyDetailsModel = this.applicationSettingsApi.companyDetails();
+      this.hasLogo =
+        !!this.companyDetailsModel.companyLogoDetails?.fileContent &&
+        !!this.companyDetailsModel.companyLogoDetails?.mimeType;
+
       this.patchForm();
 
-      const error = this.applicationSettingsApi.companyDetailsError();
-
-      // Process the uploaded file preview only once when present
-      if (this.uploadedFile) {
-        if (error) {
-          this.uploadedFile = null;
-          return;
-        } else {
-          const fileToPreview = this.uploadedFile;
-          this.uploadedFile = null; // Clear immediately to prevent reprocessing
-          this.setUploadedLogoPreview(fileToPreview);
-        }
+      //const error = this.applicationSettingsApi.companyDetailsError();
+      if (this.hasLogo) {
+        this.setCompanyLogoPreview(
+          this.companyDetailsModel.companyLogoDetails.fileContent,
+          this.companyDetailsModel.companyLogoDetails.mimeType
+        );
       }
     });
 
@@ -192,6 +183,19 @@ export class CompanyDetailsComponent implements OnDestroy, AfterViewInit {
     }
   }
 
+  private setCompanyLogoPreview(companyLogoBase64: string, companyLogoMimeType: string): void {
+    // Validate MIME type matches allowed extensions
+    const allowedMimeTypes = ['image/png', 'image/jpeg', 'image/jpg'];
+
+    if (companyLogoBase64 && companyLogoMimeType && allowedMimeTypes.includes(companyLogoMimeType)) {
+      const dataUrl = `data:${companyLogoMimeType};base64,${companyLogoBase64}`;
+      this.imageSource = this.sanitizer.bypassSecurityTrustUrl(dataUrl);
+    } else {
+      this.imageSource = '';
+      console.warn('Invalid or unsupported logo MIME type:', companyLogoMimeType);
+    }
+  }
+
   private focusCompanyInput() {
     setTimeout(() => {
       if (this.companyNameInput?.nativeElement) {
@@ -215,6 +219,8 @@ export class CompanyDetailsComponent implements OnDestroy, AfterViewInit {
   uploadCompanyLogo = async (file: File) => {
     // Store the file for upload
     this.uploadedFile = file;
+    this.loadImageInProgress = true;
+    this.imageSource = '';
 
     // Reset fileId ('') while keeping spaceId and folderId if they exist
     this.companyDetailsForm.get('companyLogoDetails.fileId')?.setValue('');
@@ -258,6 +264,7 @@ export class CompanyDetailsComponent implements OnDestroy, AfterViewInit {
           ...logoDetails,
           fileContent: base64Content,
           fileName: this.uploadedFile.name,
+          mimeType: this.uploadedFile.type,
         }))
       );
     }
@@ -279,17 +286,6 @@ export class CompanyDetailsComponent implements OnDestroy, AfterViewInit {
       };
       reader.readAsDataURL(file);
     });
-  }
-
-  private setUploadedLogoPreview(file: File): void {
-    const fileReader = new FileReader();
-    fileReader.onload = () => {
-      this.isCompanyDropActive = false;
-      const unsafeUrl = fileReader.result as string;
-      this.imageSource = this.sanitizer.sanitize(SecurityContext.URL, unsafeUrl);
-    };
-    fileReader.readAsDataURL(file);
-    this.textVisible = false;
   }
 
   ngOnDestroy(): void {

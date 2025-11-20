@@ -101,6 +101,13 @@ export class ApplicationSettingsEffects {
       switchMap((action) => {
         return this.applicationSettingsService.saveCompanyDetails(action.companyDetails).pipe(
           map((companyDetails) => {
+            // Preserve fileContent and mimeType from the request if they exist
+            if (action.companyDetails.companyLogoDetails?.fileContent && companyDetails.companyLogoDetails) {
+              companyDetails.companyLogoDetails.fileContent = action.companyDetails.companyLogoDetails.fileContent;
+            }
+            if (action.companyDetails.companyLogoDetails?.mimeType && companyDetails.companyLogoDetails) {
+              companyDetails.companyLogoDetails.mimeType = action.companyDetails.companyLogoDetails.mimeType;
+            }
             return ApplicationActions.saveCompanyDetailsSuccess({ companyDetails });
           }),
           catchError((error) => {
