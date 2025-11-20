@@ -152,13 +152,10 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
 
   readonly noDigitalDrawingsSelected$ = new BehaviorSubject(true);
 
-  private readonly isExportInProgress = signal(false);
-
   private readonly drawingsBusy = toSignal(this.drawingsFacade.busy$);
   readonly isBusy = computed(() => {
     return (
       this.drawingsBusy() ||
-      this.isExportInProgress() ||
       (this.drawingsFacade.isScaleChangeInProgress() && this.drawingsFacade.showSpinnerDuringScaleChange)
     );
   });
@@ -169,6 +166,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   isVersionDrawingsModalVisible = false;
   isVersionDrawingsLinkModalVisible = false;
   isConversionPopoverVisible = false;
+  readonly isDownloadComponentVisible = signal(false);
 
   private readonly connectDropdownToolbarItemId = 'connect-folders-dropdown';
   private readonly totalDrawingsItemId = 'total-drawings';
@@ -463,7 +461,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
         tooltipText: this.translocoService.translate(`${featureScopeName}.newDrawingList.download`),
         templateCssClass: 'ticons ticons-file_download',
         iconOnly: true,
-        itemClicked: () => this.download(),
+        itemClicked: () => this.isDownloadComponentVisible.set(true),
       },
       {
         ...defaultDeleteToolbarItem,
@@ -512,7 +510,10 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
       htmlTemplateRef: this.drawingConversionSummary,
     });
 
-    if (this.sharedGraphicalTakeoffFeatures.aiTakeoffReceptacles() || this.sharedGraphicalTakeoffFeatures.aiTakeoffSchedules()) {
+    if (
+      this.sharedGraphicalTakeoffFeatures.aiTakeoffReceptacles() ||
+      this.sharedGraphicalTakeoffFeatures.aiTakeoffSchedules()
+    ) {
       this.gridOptions.toolbarOptions.items.splice(
         this.gridOptions.toolbarOptions.items.filter((x) => x.location !== 'before').length - 1,
         0,
@@ -849,25 +850,6 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
     if (dxFileUploaderComponent._files.every((file) => file._isLoaded)) {
       dxFileUploaderComponent.reset();
     }
-  }
-
-  download() {
-    const selectedDigitalDrawings = this.drawings().filter(
-      (drawing) => drawing.isDigitalDrawing && this.selectedDrawingIds.includes(drawing.id)
-    );
-    const selectedDigitalDrawingIds = selectedDigitalDrawings.map((drawing) => drawing.id);
-
-    this.isExportInProgress.set(true);
-
-    this.sharedGraphicalTakeoffApi
-      .exportDrawings(selectedDigitalDrawingIds, this.selectedEstimateName)
-      .catch((err) => {
-        this.logger.error(err);
-        this.toastService.error(this.translocoService.translate('drawings.drawingExportError'));
-      })
-      .then(() => {
-        this.isExportInProgress.set(false);
-      });
   }
 
   private getDrawingUploadToolbarItem(): MEPToolbarItem {

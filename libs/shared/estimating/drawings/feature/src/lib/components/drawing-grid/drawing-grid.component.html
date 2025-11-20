@@ -148,6 +148,10 @@
     ></mep-automate-search-category>
   </dx-popup>
 
+  @if (isDownloadComponentVisible()) {
+    <mep-download-drawings [drawings]="selectedDrawings" (done)="isDownloadComponentVisible.set(false)" />
+  }
+
   <dx-context-menu
     [dataSource]="scalesMenuData"
     width="auto"

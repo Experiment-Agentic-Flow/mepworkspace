@@ -244,7 +244,14 @@
     "scaleDoNotShowAgain": "Ne plus afficher",
     "editDrawingAIScaleDetectionFailed": "Échec de la mise à jour de l'état de détection de la balance"
   },
-   "schedules": {
+  "downloadDrawings": {
+    "downloadDrawings": "Télécharger les dessins",
+    "selectDetailsToInclude": "Sélectionnez les détails que vous souhaitez inclure dans les dessins téléchargés.",
+    "verticalLengths": "Longueurs verticales",
+    "cancel": "Annuler",
+    "download": "Télécharger"
+  },
+  "schedules": {
     "title": "Pour scanner les horaires",
     "description": "Sélectionnez un dessin téléchargé et mettez en surbrillance les tableaux pour compter automatiquement les éléments. Les tableaux numérisés peuvent être utilisés pour créer des éléments de comptage automatique via la fonction de métré automatique.",
     "processSchedulesButtonText": "Fait"
