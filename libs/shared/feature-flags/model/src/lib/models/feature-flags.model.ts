@@ -30,6 +30,7 @@ export interface IFeatureToggle {
   TruEst_Designations_AutoCreate: boolean;
   TruEst_DEV_Designations_AutoCreate_MR: boolean;
   C2F_Repair: boolean;
+  TruEst_ReplaceAssembly: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -71,6 +72,7 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_Designations_AutoCreate: boolean;
   TruEst_DEV_Designations_AutoCreate_MR: boolean;
   C2F_Repair: boolean;
+  TruEst_ReplaceAssembly: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -110,5 +112,6 @@ export const initialFeatureData: FeatureToggleData = {
   DEV_TruEst_Quotes: false,
   TruEst_Designations_AutoCreate: false,
   TruEst_DEV_Designations_AutoCreate_MR: false,
-  C2F_Repair: false
+  C2F_Repair: false,
+  TruEst_ReplaceAssembly: false,
 };
