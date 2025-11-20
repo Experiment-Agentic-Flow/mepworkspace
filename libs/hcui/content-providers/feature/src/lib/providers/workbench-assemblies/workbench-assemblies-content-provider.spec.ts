@@ -57,14 +57,6 @@ describe('WorkbenchAssembliesContentProvider', () => {
           assemblyType: AssemblyType.Count,
         });
       },
-      getAssemblySeededDetails(assemblyId) {
-        return of({
-          assemblyId: '12345',
-          name: '100A 240V SERVICE',
-          components: [],
-          assemblyType: AssemblyType.Length,
-        });
-      },
     });
     featureAssemblyItemsEnhancemfent$ = new BehaviorSubject(false);
 
