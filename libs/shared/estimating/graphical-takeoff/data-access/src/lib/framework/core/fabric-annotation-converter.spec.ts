@@ -86,10 +86,6 @@ describe('FabricAnnotationConverter', () => {
     svgRenderer = MockService(SvgRenderer);
     spyOnAllFunctions(svgRenderer);
 
-    translocoService = MockService(TranslocoService, {
-      translate: jest.fn().mockReturnValue('No image available'),
-    });
-
     fabricExtensionsConnectImageCache = MockService(FabricExtensionsConnectImageCache, {
       cacheImage: jest.fn().mockResolvedValue(null),
       getImageFromCache: jest.fn().mockReturnValue(null),
