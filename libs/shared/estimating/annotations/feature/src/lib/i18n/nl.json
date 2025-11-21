@@ -96,7 +96,12 @@
     "selectAnyAnnotation": "Selecteer een annotatie op de tekening om zijn stijl, laag en eigenschappen te zien.",
     "selectSingleAnnotationGroup": "Meerdere annotatiegroepen zijn geselecteerd. Selecteer een enkele annotatiegroep om de stijl, laag en eigenschappen te zien.",
     "pathwayDescription": "Beschrijving",
-    "pathwayDescriptionRequired": "Beschrijving is vereist"
+    "pathwayDescriptionRequired": "Beschrijving is vereist",
+    "pathwayContents": "Inhoud van het pad",
+    "description": "Beschrijving",
+    "yes": "Ja",
+    "no": "Nee",
+    "noMeasurements": "Geen metingen"
   },
   "canvas": {
     "flyout": {

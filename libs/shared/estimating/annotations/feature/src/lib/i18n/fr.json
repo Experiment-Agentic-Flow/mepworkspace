@@ -94,7 +94,12 @@
     "selectAnyAnnotation": "Sélectionnez une annotation sur le dessin pour voir son style, son calque et ses propriétés.",
     "selectSingleAnnotationGroup": "Plusieurs groupes d'annotations ont été sélectionnés. Sélectionnez un seul groupe d'annotations pour voir son style, son calque et ses propriétés.",
     "pathwayDescription": "Description",
-    "pathwayDescriptionRequired": "La description est obligatoire"
+    "pathwayDescriptionRequired": "La description est obligatoire",
+    "pathwayContents": "Contenu du parcours",
+    "description": "Description",
+    "yes": "Oui",
+    "no": "Non",
+    "noMeasurements": "Aucune mesure"
   },
   "canvas": {
     "flyout": {
