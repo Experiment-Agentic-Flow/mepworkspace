@@ -216,8 +216,7 @@ describe('SelectionRectangleButtonsManagerComponent', () => {
         expect(selectionRectangleService.updateSelectionRectangleStatus).toHaveBeenCalledWith(
           SelectionRectangleStatus.Success,
           'rect1',
-          'Unique Schedule Name',
-          'schedule123'
+          'Unique Schedule Name'
         );
       });
 

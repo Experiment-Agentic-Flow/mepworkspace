@@ -461,18 +461,17 @@ describe('SelectionRectangleService', () => {
 
       service.updateSelectionRectangleStatus(status, rectangleId);
 
-      expect(mockSharedGraphicalTakeoffFacade.updateSelectionRectangleStatus).toHaveBeenCalledWith(status, rectangleId, undefined, undefined);
+      expect(mockSharedGraphicalTakeoffFacade.updateSelectionRectangleStatus).toHaveBeenCalledWith(status, rectangleId, undefined);
     });
 
     it('should call updateSelectionRectangleStatus on facade with all parameters', () => {
       const status = SelectionRectangleStatus.InProgress;
       const rectangleId = '123';
       const text = 'Test text';
-      const scheduleId = 'schedule-456';
 
-      service.updateSelectionRectangleStatus(status, rectangleId, text, scheduleId);
+      service.updateSelectionRectangleStatus(status, rectangleId, text);
 
-      expect(mockSharedGraphicalTakeoffFacade.updateSelectionRectangleStatus).toHaveBeenCalledWith(status, rectangleId, text, scheduleId);
+      expect(mockSharedGraphicalTakeoffFacade.updateSelectionRectangleStatus).toHaveBeenCalledWith(status, rectangleId, text);
     });
   });
 
