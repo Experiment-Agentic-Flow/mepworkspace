@@ -1,7 +1,6 @@
 import { Injectable } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import * as McaaActions from '@hcworkspace/hcui/mcaa/data-access';
-import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
 import {
   GetSession,
   MepAuthenticateActionTypes,
@@ -22,7 +21,7 @@ import {
   LicenseActions,
   LicenseFacade,
 } from '@hcworkspace/shared/platform/mep-license/data-access';
-import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
+import { TermsOfServiceCommands, TermsOfServiceEvents } from '@hcworkspace/shared/platform/terms-of-service/api';
 import { RequestLoadUserSettings } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { getBrowserCultureLang } from '@jsverse/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
@@ -30,6 +29,7 @@ import { of } from 'rxjs';
 import { map, mergeMap, switchMap, tap, withLatestFrom } from 'rxjs/operators';
 import * as OrchestrationActions from '../orchestration.actions';
 import { OrchestrationFacade } from '../orchestration.facade';
+import { HcuiWbsCommands, HcuiWbsEvents } from '@hcworkspace/hcui/wbs/api';
 
 // LoginOrchestrationEffects class is used to handle the actions dispatched in the login+customer selection process
 // The login+customer selection process is built in a synchronous way so each action waits for another action to be completely executed before continuing the process
@@ -131,13 +131,13 @@ export class LoginOrchestrationEffects {
     this.actions$.pipe(
       ofType(LicenseActions.loadLicenseSuccess),
       withLatestFrom(this.customerFacade.customer$),
-      map(([_, customer]) => TermsActions.getAcceptanceTermsStatus(customer.sku, true))
+      map(([_, customer]) => TermsOfServiceCommands.getAcceptanceTermsStatus(customer.sku, true))
     )
   );
 
   clearApplicationSettings$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(TermsActions.userHasAcceptedTerms, TermsActions.acceptedTermsSuccess),
+      ofType(TermsOfServiceEvents.userHasAcceptedTerms, TermsOfServiceEvents.acceptedTermsSuccess),
       map(() => ApplicationSettingsActionTypes.clearApplicationSettings())
     )
   );
@@ -220,7 +220,7 @@ export class LoginOrchestrationEffects {
     this.actions$.pipe(
       ofType(FeatureFlagsActions.loadFeatureFlagsByGroupSuccess),
       map(() => {
-        return WbsActions.loadWbsReferenceData();
+        return HcuiWbsCommands.loadWbsReferenceData();
       })
     )
   );
@@ -285,9 +285,9 @@ export class LoginOrchestrationEffects {
   setCustomerTrees$ = createEffect(() =>
     this.actions$.pipe(
       ofType(
-        WbsActions.createAdditionalTreesForForestSuccess,
-        WbsActions.setCustomerTrees,
-        WbsActions.additionalTreesForForestChecked
+        HcuiWbsEvents.createAdditionalTreesForForestSuccess,
+        HcuiWbsEvents.setCustomerTrees,
+        HcuiWbsEvents.additionalTreesForForestChecked
       ),
       map(() => OrchestrationActions.doWorkBehindFeatureFlag())
     )

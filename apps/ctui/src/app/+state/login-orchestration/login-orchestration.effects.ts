@@ -1,25 +1,24 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
-import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { map, mergeMap, switchMap, tap, withLatestFrom } from 'rxjs/operators';
-import * as OrchestrationActions from '../orchestration.actions';
 import { GetSession, MepAuthenticateActionTypes } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import * as ApplicationSettingsActionTypes from '@hcworkspace/shared/application-settings/data-access';
 import * as LoginOrchestrationActions from '@hcworkspace/shared/application/login-orchestration/data-access';
+import { ROUTE_PATHS } from '@hcworkspace/shared/estimating/content/assembly-library/data-access';
 import { FeatureFlagsActions } from '@hcworkspace/shared/feature-flags/data-access';
 import { CustomerActions, CustomerFacade, LicenseActions } from '@hcworkspace/shared/platform/mep-license/data-access';
-import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
+import { TermsOfServiceCommands, TermsOfServiceEvents } from '@hcworkspace/shared/platform/terms-of-service/api';
+import { Actions, createEffect, ofType } from '@ngrx/effects';
+import { map, mergeMap, switchMap, tap, withLatestFrom } from 'rxjs/operators';
 import { APPLICATION_SPECIFIC_FEATURE_FLAGS } from '../../util/constants';
-import { ROUTE_PATHS } from '@hcworkspace/shared/estimating/content/assembly-library/data-access';
+import * as OrchestrationActions from '../orchestration.actions';
 
 @Injectable()
 export class LoginOrchestrationEffects {
-
   constructor(
     private actions$: Actions,
     private router: Router,
     private customerFacade: CustomerFacade
-  ) { }
+  ) {}
 
   sameCustomerSelection$ = createEffect(
     () =>
@@ -32,7 +31,7 @@ export class LoginOrchestrationEffects {
 
   clearApplicationSettings$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(TermsActions.userHasAcceptedTerms, TermsActions.acceptedTermsSuccess),
+      ofType(TermsOfServiceEvents.userHasAcceptedTerms, TermsOfServiceEvents.acceptedTermsSuccess),
       map(() => ApplicationSettingsActionTypes.clearApplicationSettings())
     )
   );
@@ -47,7 +46,11 @@ export class LoginOrchestrationEffects {
   loadFeatureFlags$ = createEffect(() =>
     this.actions$.pipe(
       ofType(MepAuthenticateActionTypes.SessionAcquired),
-      map(() => FeatureFlagsActions.loadInitialFeatureFlags({ applicationSpecificFeatureFlags: APPLICATION_SPECIFIC_FEATURE_FLAGS }))
+      map(() =>
+        FeatureFlagsActions.loadInitialFeatureFlags({
+          applicationSpecificFeatureFlags: APPLICATION_SPECIFIC_FEATURE_FLAGS,
+        })
+      )
     )
   );
 
@@ -74,22 +77,25 @@ export class LoginOrchestrationEffects {
         ApplicationSettingsActionTypes.saveApplicationSettingsSuccess
       ),
       mergeMap((action) => [
-        FeatureFlagsActions.loadFeatureFlagsByGroup({ region: action.applicationSettings.region, applicationSpecificFeatureFlags: APPLICATION_SPECIFIC_FEATURE_FLAGS }),
+        FeatureFlagsActions.loadFeatureFlagsByGroup({
+          region: action.applicationSettings.region,
+          applicationSpecificFeatureFlags: APPLICATION_SPECIFIC_FEATURE_FLAGS,
+        }),
         OrchestrationActions.navigateToHome(),
       ])
     )
   );
 
-    navigateToHome$ = createEffect(
-      () =>
-        this.actions$.pipe(
-          ofType(OrchestrationActions.navigateToHome),
-          tap(() => {
-            this.router.navigate([ROUTE_PATHS.ASSEMBLIES])
-          })
-        ),
-      { dispatch: false }
-    );
+  navigateToHome$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(OrchestrationActions.navigateToHome),
+        tap(() => {
+          this.router.navigate([ROUTE_PATHS.ASSEMBLIES]);
+        })
+      ),
+    { dispatch: false }
+  );
 
   dispatchGainSight$ = createEffect(() =>
     this.actions$.pipe(
@@ -122,7 +128,7 @@ export class LoginOrchestrationEffects {
     this.actions$.pipe(
       ofType(LicenseActions.loadLicenseSuccess),
       withLatestFrom(this.customerFacade.customer$),
-      map(([_, customer]) => TermsActions.getAcceptanceTermsStatus(customer.sku, true))
+      map(([_, customer]) => TermsOfServiceCommands.getAcceptanceTermsStatus(customer.sku, true))
     )
   );
 }
