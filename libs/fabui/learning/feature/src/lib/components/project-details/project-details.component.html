@@ -330,7 +330,7 @@
 
               <!-- Accordion Content -->
               @if (source.expanded) {
-                <div class="accordion-content" [@drillDown]="getDrillDownState(source.name)">
+                <div class="accordion-content">
                   @let items = getFilteredItems(source);
                   
                   <!-- View Toggle and Breadcrumbs for this source (always visible) -->

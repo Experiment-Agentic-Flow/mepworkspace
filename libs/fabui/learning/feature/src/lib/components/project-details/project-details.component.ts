@@ -180,10 +180,8 @@ export class ProjectDetailsComponent implements OnInit {
   // Separate navigation state for each source
   trimbleConnectBreadcrumbs = signal<{ id: string; name: string }[]>([]);
   trimbleConnectFolderId = signal<string | null>(null);
-  trimbleConnectAnimationTrigger = signal<number>(0);
   projectSightBreadcrumbs = signal<{ id: string; name: string }[]>([]);
   projectSightFolderId = signal<string | null>(null);
-  projectSightAnimationTrigger = signal<number>(0);
 
   // Mock files data
   allFiles = signal<ProjectFile[]>([
@@ -975,13 +973,11 @@ export class ProjectDetailsComponent implements OnInit {
       const breadcrumbs = this.trimbleConnectBreadcrumbs();
       breadcrumbs.push({ id: folder.id, name: folder.name });
       this.trimbleConnectBreadcrumbs.set([...breadcrumbs]);
-      this.trimbleConnectAnimationTrigger.update(v => v + 1); // Trigger animation
     } else {
       this.projectSightFolderId.set(folder.id);
       const breadcrumbs = this.projectSightBreadcrumbs();
       breadcrumbs.push({ id: folder.id, name: folder.name });
       this.projectSightBreadcrumbs.set([...breadcrumbs]);
-      this.projectSightAnimationTrigger.update(v => v + 1); // Trigger animation
     }
   }
 
@@ -999,7 +995,6 @@ export class ProjectDetailsComponent implements OnInit {
         this.trimbleConnectFolderId.set(targetBreadcrumb.id);
         this.trimbleConnectBreadcrumbs.set(breadcrumbs.slice(0, index + 1));
       }
-      this.trimbleConnectAnimationTrigger.update(v => v + 1); // Trigger animation
     } else {
       if (index === -1) {
         // Clicked root - go back to root
@@ -1012,7 +1007,6 @@ export class ProjectDetailsComponent implements OnInit {
         this.projectSightFolderId.set(targetBreadcrumb.id);
         this.projectSightBreadcrumbs.set(breadcrumbs.slice(0, index + 1));
       }
-      this.projectSightAnimationTrigger.update(v => v + 1); // Trigger animation
     }
   }
   
@@ -1029,13 +1023,6 @@ export class ProjectDetailsComponent implements OnInit {
     return sourceName === 'trimble-connect' 
       ? this.trimbleConnectBreadcrumbs()
       : this.projectSightBreadcrumbs();
-  }
-  
-  // Get drill-down animation state - returns a number that changes each navigation
-  getDrillDownState(sourceName: 'trimble-connect' | 'project-sight'): number {
-    return sourceName === 'trimble-connect' 
-      ? this.trimbleConnectAnimationTrigger() 
-      : this.projectSightAnimationTrigger();
   }
 
   // Toggle file type selection (multi-select)
