@@ -54,7 +54,7 @@ export class FilterComboBoxComponent {
             temp.forEach(fi => fi.checked = false);
 
             this.backupItems.forEach(bi => {
-                const fi = temp.firstOrDefault(ti => ti.value === bi);
+                const fi = temp.find(ti => ti.value === bi);
                 if (fi)
                     fi.checked = true;
             });

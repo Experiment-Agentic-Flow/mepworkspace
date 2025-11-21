@@ -212,7 +212,7 @@ export class PassTable {
     }
 
     public removePass(passNumber: number): boolean {
-        let existing = this.passes.firstOrDefault(p => p.passNumber === passNumber); 
+        let existing = this.passes.find(p => p.passNumber === passNumber); 
         if (existing)
             this.passes.remove(existing);
       
@@ -225,7 +225,7 @@ export class PassTable {
       pass.values = values.map(v => new PassValue(v.name, v.unit, v.value, v.valueName, v.drawingId, v.annotationId));
       pass.result = new PassValue(result.name, result.unit, result.value);
       pass.formulaId = formulaId;
-      let existing = this.passes.firstOrDefault(p => p.passNumber === passNumber); 
+      let existing = this.passes.find(p => p.passNumber === passNumber); 
       if (existing) {
         this.passes.replace(existing, pass);
       }
