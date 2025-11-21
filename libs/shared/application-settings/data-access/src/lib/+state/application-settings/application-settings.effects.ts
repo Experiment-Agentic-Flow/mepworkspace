@@ -101,13 +101,14 @@ export class ApplicationSettingsEffects {
       switchMap((action) => {
         return this.applicationSettingsService.saveCompanyDetails(action.companyDetails).pipe(
           map((companyDetails) => {
-            // Preserve fileContent and mimeType from the request if they exist
-            if (action.companyDetails.companyLogoDetails?.fileContent && companyDetails.companyLogoDetails) {
-              companyDetails.companyLogoDetails.fileContent = action.companyDetails.companyLogoDetails.fileContent;
+            // Preserve fileContent, mimeType, and fileName from the request if they exist
+            if (action.companyDetails.companyLogoDetails) {
+              const { fileContent, mimeType, fileName } = action.companyDetails.companyLogoDetails;
+              companyDetails.companyLogoDetails.fileContent = fileContent;
+              companyDetails.companyLogoDetails.mimeType = mimeType;
+              companyDetails.companyLogoDetails.fileName = fileName;
             }
-            if (action.companyDetails.companyLogoDetails?.mimeType && companyDetails.companyLogoDetails) {
-              companyDetails.companyLogoDetails.mimeType = action.companyDetails.companyLogoDetails.mimeType;
-            }
+            console.log('Company details saved successfully effect:', companyDetails);
             return ApplicationActions.saveCompanyDetailsSuccess({ companyDetails });
           }),
           catchError((error) => {

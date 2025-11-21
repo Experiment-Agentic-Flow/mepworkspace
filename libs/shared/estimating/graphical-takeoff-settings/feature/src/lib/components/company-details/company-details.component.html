@@ -3,7 +3,7 @@
     [formGroup]="companyDetailsForm"
     id="companyDetailsForm"
     #submitCompanyDetailsForm="ngForm"
-    *transloco="let t; read: 'settings'"
+    *transloco="let t; read: 'settings'"    
   >
     <input type="hidden" name="id" formControlName="id" />
     <input type="hidden" name="tenant" formControlName="tenant" />
@@ -11,6 +11,9 @@
       <input type="hidden" formControlName="spaceId" />
       <input type="hidden" formControlName="folderId" />
       <input type="hidden" formControlName="fileId" />
+      <input type="hidden" formControlName="fileName" />
+      <input type="hidden" formControlName="mimeType" />
+      <input type="hidden" formControlName="fileContent" />
     </div>
     <div class="company-logo-section">
       <div id="companyFilesTriggerZone" class="company-files-dropzone-row">
@@ -20,21 +23,21 @@
             class="company-files-dropzone"
             [ngClass]="{ 'dropzone-active': isCompanyDropActive }"
           >
-           @if (loadImageInProgress) {
+            @if (loadImageInProgress) {
               <div id="companyLogoUploadStatus">
-                <modus-spinner></modus-spinner>
+                <modus-spinner />
               </div>
             }
             @if (hasLogo && !loadImageInProgress) {
               <img id="companyDropzoneImage" [src]="imageSource" alt="Company Logo" />
             }
-            @if (!hasLogo) {
+            @if (!hasLogo && !loadImageInProgress) {
               <div id="companyDropzoneText" class="company-dropzone-text">
                 <span>{{ t('companyDetailsSettings.uploadAreaMessage') }} </span
                 ><span class="company-browse-button">{{ t('companyDetailsSettings.uploadAreaMessageBrowse') }}</span
                 ><span>{{ t('companyDetailsSettings.uploadAreaMessageAction') }}</span>
               </div>
-            }           
+            }
           </div>
         </div>
         <div class="logo-info-section">
@@ -46,7 +49,7 @@
             type="button"
             id="btnUploadNewLogo"
             aria-label="Select a company logo file"
-            [disabled]="uploadInProgress"
+            [disabled]="loadImageInProgress"
           >
             {{ t('companyDetailsSettings.uploadYourLogo') }}
           </button>
@@ -72,7 +75,7 @@
       [uploadChunk]="uploadCompanyLogo"
       [chunkSize]="maxFileSize"
       [maxFileSize]="maxFileSize"
-      [disabled]="uploadInProgress"
+      [disabled]="loadImageInProgress"
       (onDropZoneEnter)="onCompanyDropZoneEnter($event)"
       (onDropZoneLeave)="onCompanyDropZoneLeave($event)"
     ></dx-file-uploader>

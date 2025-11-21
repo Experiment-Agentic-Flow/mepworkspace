@@ -1,7 +1,16 @@
 import { CompanyDetails, CompanyLogoDetails } from '@hcworkspace/shared/application-settings/model';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import { CommonModule } from '@angular/common';
-import { AfterViewInit, Component, ElementRef, OnDestroy, ViewChild, effect, inject } from '@angular/core';
+import {
+  AfterViewInit,
+  CUSTOM_ELEMENTS_SCHEMA,
+  Component,
+  ElementRef,
+  OnDestroy,
+  ViewChild,
+  effect,
+  inject,
+} from '@angular/core';
 import { AbstractControl, FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { DxFileUploaderModule } from 'devextreme-angular';
@@ -14,6 +23,7 @@ import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
   selector: 'mep-company-details',
   templateUrl: './company-details.component.html',
   styleUrls: ['./company-details.component.scss'],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
   standalone: true,
   imports: [
     CommonModule,
@@ -40,6 +50,9 @@ export class CompanyDetailsComponent implements OnDestroy, AfterViewInit {
       spaceId: FormControl<string>;
       folderId: FormControl<string>;
       fileId: FormControl<string>;
+      fileContent: FormControl<string>;
+      fileName: FormControl<string>;
+      mimeType: FormControl<string>;
     }>;
   }>;
 
@@ -48,14 +61,14 @@ export class CompanyDetailsComponent implements OnDestroy, AfterViewInit {
   isCompanyDropActive = false;
   // Allowed extensions array used both for DevExtreme validation and constructing the accept attribute
   allowedFileExtensions = ['.png', '.jpeg', '.jpg'];
-  acceptedFileExtensions = this.allowedFileExtensions.join(', '); 
+  acceptedFileExtensions = this.allowedFileExtensions.join(', ');
 
   maxFileSize = 5 * 1024 * 1024; // 5 MB
   imageSource: SafeUrl | string = '';
   companyDetailsModel: CompanyDetails;
   private uploadedFile: File | null = null;
   hasLogo = false;
-  loadImageInProgress = false;
+  loadImageInProgress = true;  
 
   private transloco = inject(TranslocoService);
   private applicationSettingsApi = inject(ApplicationSettingsApi);
@@ -66,20 +79,27 @@ export class CompanyDetailsComponent implements OnDestroy, AfterViewInit {
     this.initForm();
 
     effect(() => {
-      this.loadImageInProgress = false;
-      this.companyDetailsModel = this.applicationSettingsApi.companyDetails();
-      this.hasLogo =
-        !!this.companyDetailsModel.companyLogoDetails?.fileContent &&
-        !!this.companyDetailsModel.companyLogoDetails?.mimeType;
+      this.companyDetailsModel = this.applicationSettingsApi.companyDetails();     
 
-      this.patchForm();
+      if (this.companyDetailsModel) {
+        this.hasLogo =
+          !!this.companyDetailsModel.companyLogoDetails?.fileContent &&
+          !!this.companyDetailsModel.companyLogoDetails?.mimeType;
 
-      //const error = this.applicationSettingsApi.companyDetailsError();
-      if (this.hasLogo) {
-        this.setCompanyLogoPreview(
-          this.companyDetailsModel.companyLogoDetails.fileContent,
-          this.companyDetailsModel.companyLogoDetails.mimeType
-        );
+        if (!this.companyDetailsForm.dirty) {
+          this.patchForm();
+        }
+
+        //const error = this.applicationSettingsApi.companyDetailsError();
+        if (this.hasLogo) {
+          this.setCompanyLogoPreview(
+            this.companyDetailsModel.companyLogoDetails.fileContent,
+            this.companyDetailsModel.companyLogoDetails.mimeType
+          );
+        }
+
+        // Turn off spinner after data is loaded
+        this.loadImageInProgress = false;        
       }
     });
 
@@ -90,12 +110,12 @@ export class CompanyDetailsComponent implements OnDestroy, AfterViewInit {
         filter(() => this.companyDetailsForm.dirty && this.companyDetailsForm.valid),
         switchMap(() => this.prepareCompanyDetailsForSave()),
         tap((companyDetails) => {
-          this.companyDetailsModel = companyDetails;
-          this.companyDetailsForm.markAsPristine();
+          this.companyDetailsModel = companyDetails;          
         }),
         takeUntilDestroyed()
       )
       .subscribe((companyDetails) => {
+        console.log('Saving company details:', companyDetails);
         this.applicationSettingsApi.saveCompanyDetails(companyDetails);
       });
   }
@@ -119,6 +139,9 @@ export class CompanyDetailsComponent implements OnDestroy, AfterViewInit {
         spaceId: new FormControl(''),
         folderId: new FormControl(''),
         fileId: new FormControl(''),
+        fileContent: new FormControl(''),
+        fileName: new FormControl(''),
+        mimeType: new FormControl(''),
       }),
     });
   }
@@ -140,13 +163,20 @@ export class CompanyDetailsComponent implements OnDestroy, AfterViewInit {
     });
 
     if (this.companyDetailsModel.companyLogoDetails) {
+      console.log('Patching company logo details:', this.companyDetailsModel.companyLogoDetails); 
       this.companyDetailsForm.get('companyLogoDetails')?.patchValue({
         spaceId: this.companyDetailsModel.companyLogoDetails.spaceId,
         folderId: this.companyDetailsModel.companyLogoDetails.folderId,
         fileId: this.companyDetailsModel.companyLogoDetails.fileId,
+        fileContent: this.companyDetailsModel.companyLogoDetails.fileContent,
+        fileName: this.companyDetailsModel.companyLogoDetails.fileName,
+        mimeType: this.companyDetailsModel.companyLogoDetails.mimeType,
       });
     } else {
-      this.companyDetailsForm.get('companyLogoDetails')?.reset({ spaceId: '', folderId: '', fileId: '' });
+      console.log('Resetting company logo details form group');
+      this.companyDetailsForm
+        .get('companyLogoDetails')
+        ?.reset({ spaceId: '', folderId: '', fileId: '', fileContent: '', fileName: '', mimeType: '' });
     }
 
     if (Object.keys(this.transloco.translateObject('countries')).includes(this.companyDetailsModel.country)) {
@@ -255,8 +285,12 @@ export class CompanyDetailsComponent implements OnDestroy, AfterViewInit {
       spaceId: companyLogoDetails?.spaceId,
       folderId: companyLogoDetails?.folderId,
       fileId: companyLogoDetails?.fileId,
+      fileContent: companyLogoDetails?.fileContent,
+      fileName: companyLogoDetails?.fileName,
+      mimeType: companyLogoDetails?.mimeType,
     };
 
+    console.log('Preparing logo details:', logoDetails, 'Uploaded file:', this.uploadedFile);
     // Convert File to base64 if present
     if (this.uploadedFile) {
       return this.convertFileToBase64(this.uploadedFile).pipe(
