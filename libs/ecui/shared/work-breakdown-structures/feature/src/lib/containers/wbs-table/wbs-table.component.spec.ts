@@ -78,19 +78,8 @@ describe('WbsHierarchyTableComponent', () => {
     };
     
     await TestBed.configureTestingModule({
-      declarations: [
-        WbsHierarchyTableComponent,
-        PrimaryButtonComponent,
-        BreadcrumbComponent,
-        TableComponent,
-        ComboTitleComponent,
-        SpinnerComponent,
-        BsSimpleModalComponent,
-        TextInputComponent,
-        TextInputErrorComponent,
-        MockComponent(MoreMenuComponent),
-      ],
       imports: [
+        ComboTitleComponent,
         UtilsCommonModule,
         RouterTestingModule,
         FormsModule,
@@ -104,6 +93,15 @@ describe('WbsHierarchyTableComponent', () => {
         }),
         TranslocoLocaleModule,
         StoreModule.forRoot({}),
+        WbsHierarchyTableComponent,
+        PrimaryButtonComponent,
+        BreadcrumbComponent,
+        MockComponent(TableComponent),
+        SpinnerComponent,
+        BsSimpleModalComponent,
+        TextInputComponent,
+        TextInputErrorComponent,
+        MockComponent(MoreMenuComponent),
       ],
       providers: [
         { provide: Store },
@@ -126,18 +124,6 @@ describe('WbsHierarchyTableComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
-
-    // const wh = wh1;
-    // expect(wh.id).toBe(wh1.id);
-    // expect(wh.name).toBe(wh.name);
-    // expect(wh.lastModified).toBe(wh.lastModified);
-
-    // wh.id = '2';
-    // wh.name = 'test2';
-    // wh.lastModified = new Date();
-    // expect(wh.id).toBe(wh.id);
-    // expect(wh.name).toBe(wh.name);
-    // expect(wh.lastModified).toBe(wh.lastModified);
   });
 
   it('should check ngOnInit calls - wbsHierarchyUpdated', () => {
@@ -152,7 +138,7 @@ describe('WbsHierarchyTableComponent', () => {
     component.selectedWbsHierarchy = wh1;
 
     const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
-    spyOnProperty(wbsLoadSaveStub, 'wbsHierarchyUpdated$', 'get').and.returnValue(of({wbsHierarchy: wbsHierarchyUpdate, patch: patch}) as any);
+    jest.spyOn(wbsLoadSaveStub, 'wbsHierarchyUpdated$', 'get').mockReturnValue(of({wbsHierarchy: wbsHierarchyUpdate, patch: patch}) as any);
     component.setupWbsLoadSave();
     expect(wh1.id).toBe(wbsHierarchyUpdate.id);
     expect(wh1.isOnline).toBe(wbsHierarchyUpdate.isOnline);
@@ -162,10 +148,10 @@ describe('WbsHierarchyTableComponent', () => {
     component.allWbsHierarchies = [wh1, wh2];
     component.selectedWbsHierarchy = wh1;
 
-    const spy = spyOn(component, 'loadFailed').and.callThrough();
+    const spy = jest.spyOn(component, 'loadFailed');
 
     const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
-    spyOnProperty(wbsLoadSaveStub, 'wbsHierarchiesLoadFailed$', 'get').and.returnValue(of({error: {}}) as any);
+    jest.spyOn(wbsLoadSaveStub, 'wbsHierarchiesLoadFailed$', 'get').mockReturnValue(of({error: {}}) as any);
     component.setupWbsLoadSave();
     expect(spy).toHaveBeenCalled();
   });
@@ -174,10 +160,10 @@ describe('WbsHierarchyTableComponent', () => {
     component.allWbsHierarchies = [wh1, wh2];
     component.wbsHierarchyToDelete = wh1;
 
-    const spy = spyOn(component, 'deleteSucceeded').and.callThrough();
+    const spy = jest.spyOn(component, 'deleteSucceeded');
 
     const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
-    spyOnProperty(wbsLoadSaveStub, 'wbsHierarchyDeleted$', 'get').and.returnValue(of("1") as any);
+    jest.spyOn(wbsLoadSaveStub, 'wbsHierarchyDeleted$', 'get').mockReturnValue(of("1") as any);
     component.setupWbsLoadSave();
     expect(spy).toHaveBeenCalled();
   });
@@ -186,11 +172,11 @@ describe('WbsHierarchyTableComponent', () => {
     component.allWbsHierarchies = [wh1, wh2];
     component.wbsHierarchyToDelete = wh1;
 
-    const spy = spyOn(component, 'deleteFailed').and.callThrough();
+    const spy = jest.spyOn(component, 'deleteFailed');
 
     const failure = {id: wh1.id, error: { error: {}}}
     const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
-    spyOnProperty(wbsLoadSaveStub, 'wbsHierarchyDeleteFailed$', 'get').and.returnValue(of(failure) as any);
+    jest.spyOn(wbsLoadSaveStub, 'wbsHierarchyDeleteFailed$', 'get').mockReturnValue(of(failure) as any);
     component.setupWbsLoadSave();
     expect(spy).toHaveBeenCalled();
   });
@@ -217,7 +203,7 @@ describe('WbsHierarchyTableComponent', () => {
   it('should invokeCommandOnRow', () => {
     component.allWbsHierarchies = [wh1, wh2];  
     
-    const spy = spyOn(component, 'changeWbsTypeOnlineStatus')
+    const spy = jest.spyOn(component, 'changeWbsTypeOnlineStatus')
 
     // component.invokeCommandOnRow({row: wh1, menuItem: WbsMoreKeys.statusOnline });
     // expect(spy).toHaveBeenCalledTimes(1);
@@ -237,7 +223,7 @@ describe('WbsHierarchyTableComponent', () => {
 
   it('should navigate', () => {
     component.allWbsHierarchies = [wh1, wh2];  
-    const spy = spyOn(component, "navigateTo");
+    const spy = jest.spyOn(component, "navigateTo");
 
     component.onRowClick({row: wh1, textInputFieldName: ""});
     expect(spy).toHaveBeenCalledTimes(1);
@@ -284,19 +270,19 @@ describe('WbsHierarchyTableComponent', () => {
   });
 
   it('cant change wbstype online status', () => {
-    const spy1 = spyOn(costLibraryService, 'checkWbsTypeIsInUseAndOnline').and.returnValue(of(true) as any);
-    const spy = spyOn(component, 'showCantChangeOnlineModal')
+    const spy1 = jest.spyOn(costLibraryService, 'checkWbsTypeIsInUseAndOnline').mockReturnValue(of(true) as any);
+    const spy = jest.spyOn(component, 'showCantChangeOnlineModal')
     component.changeWbsTypeOnlineStatus(allWbsHierarchies[0], false);
     expect(spy).toHaveBeenCalled();
     expect(spy1).toHaveBeenCalled();
 
-    const spy2 = spyOn(component, 'changeOnlineSettings')
+    const spy2 = jest.spyOn(component, 'changeOnlineSettings')
     component.changeWbsTypeOnlineStatus(allWbsHierarchies[0], true);
     expect(spy2).toHaveBeenCalled();
   })
 
   it('should validate error', () => {
-    const spy = spyOn(costLibraryService, 'checkWbsTypeIsInUseAndOnline').and.returnValue(throwError('error') as any);
+    const spy = jest.spyOn(costLibraryService, 'checkWbsTypeIsInUseAndOnline').mockReturnValue(throwError('error') as any);
     component.changeWbsTypeOnlineStatus(allWbsHierarchies[0], false);
     expect(spy).toHaveBeenCalled();
     expect(component.showSnackbar).toBeTruthy();
@@ -304,15 +290,15 @@ describe('WbsHierarchyTableComponent', () => {
     wbsType.id = "";
     wbsType.code = "";
     const wbsHiearchy = new WbsHierarchy(wbsType);
-    const spy1 = spyOn(costLibraryService, 'checkWbsTypeIsInUse').and.returnValue(throwError('error') as any);
+    const spy1 = jest.spyOn(costLibraryService, 'checkWbsTypeIsInUse').mockReturnValue(throwError('error') as any);
     component.promptForDelete(wbsHiearchy);
     expect(spy1).toHaveBeenCalled();
     expect(component.showSnackbar).toBeTruthy();
   })
 
   it('change wbstype online status', () => {
-    const spy1 = spyOn(costLibraryService, 'checkWbsTypeIsInUseAndOnline').and.returnValue(of(false) as any);
-    const spy = spyOn(component, 'changeOnlineSettings')
+    const spy1 = jest.spyOn(costLibraryService, 'checkWbsTypeIsInUseAndOnline').mockReturnValue(of(false) as any);
+    const spy = jest.spyOn(component, 'changeOnlineSettings')
     component.changeWbsTypeOnlineStatus(allWbsHierarchies[0], false);
     expect(spy).toHaveBeenCalled();
     expect(spy1).toHaveBeenCalled();
@@ -320,12 +306,12 @@ describe('WbsHierarchyTableComponent', () => {
 
   it('change online settings to wbs', () => {
     const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
-    spyOn(wbsLoadSaveStub, 'updateWbsHierarchy');
+    jest.spyOn(wbsLoadSaveStub, 'updateWbsHierarchy');
 
     const patch = new JsonPatch();
     patch.replace('isOnline', true);
 
-    const spy = spyOnProperty(wbsLoadSaveStub, 'wbsHierarchyUpdated$', 'get').and.returnValue(of({ wbsType: allWbsHierarchies[0], patch: patch}) as any);
+    const spy = jest.spyOn(wbsLoadSaveStub, 'wbsHierarchyUpdated$', 'get').mockReturnValue(of({ wbsType: allWbsHierarchies[0], patch: patch}) as any);
 
     component.changeOnlineSettings(allWbsHierarchies[0], true);
     //expect(spy).toHaveBeenCalled();
@@ -402,14 +388,14 @@ describe('WbsHierarchyTableComponent', () => {
 
 
   it('showDeletePopup', () => {
-    const spy = spyOn(component, 'showDeleteConfirmModalData')
+    const spy = jest.spyOn(component, 'showDeleteConfirmModalData')
     component.showDeletePopup(allWbsHierarchies[0]);
     expect(spy).toHaveBeenCalled();
   })
 
   it('should close the modal popup when pressing Ok', () => {
     const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
-    const spy = spyOn(wbsLoadSaveStub, 'deleteWbsHierarchy')
+    const spy = jest.spyOn(wbsLoadSaveStub, 'deleteWbsHierarchy')
     component.deleteWbsConfirmOk();
     expect(spy).not.toHaveBeenCalled();
 
@@ -418,8 +404,8 @@ describe('WbsHierarchyTableComponent', () => {
     expect(spy).toHaveBeenCalled();
   });
   it('should not display delete model when check wbstype in use', () => {
-    const spy = spyOn(costLibraryService, 'checkWbsTypeIsInUse').and.returnValue(of(true) as any);
-    spyOn(component, 'showCantDeleteModal')
+    const spy = jest.spyOn(costLibraryService, 'checkWbsTypeIsInUse').mockReturnValue(of(true) as any);
+    jest.spyOn(component, 'showCantDeleteModal')
     component.promptForDelete(allWbsHierarchies[0]);
     fixture.detectChanges();
     expect(spy).toHaveBeenCalled();
@@ -427,8 +413,8 @@ describe('WbsHierarchyTableComponent', () => {
   });
 
   it('should display delete model when check wbstype not in use', () => {
-    const spy1 = spyOn(costLibraryService, 'checkWbsTypeIsInUse').and.returnValue(of(false) as any);
-    spyOn(component, 'showDeletePopup')
+    const spy1 = jest.spyOn(costLibraryService, 'checkWbsTypeIsInUse').mockReturnValue(of(false) as any);
+    jest.spyOn(component, 'showDeletePopup')
     component.promptForDelete(allWbsHierarchies[0]);
     fixture.detectChanges();
     expect(spy1).toHaveBeenCalled();

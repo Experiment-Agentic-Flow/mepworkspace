@@ -127,8 +127,11 @@ export class AnnotationDetailsComponent {
   );
 
   readonly isPathwayAnnotation = computed(() => this.groupType() === AnnotationGroupType.pathway);
+  readonly canApplyRequiredDescription = computed(() =>
+    [AnnotationGroupType.pathway, AnnotationGroupType.avoidanceArea].includes(this.groupType())
+  );
 
-  readonly pathwayForm = new FormGroup({
+  readonly requiredDescriptionForm = new FormGroup({
     customDescription: new FormControl('', {
       nonNullable: true,
       validators: [Validators.required, this.noWhitespaceValidator],
@@ -239,7 +242,7 @@ export class AnnotationDetailsComponent {
       this.endPointForm.controls.name.setValue('endPoint' in firstAnnotation ? firstAnnotation.endPoint?.name : '', {
         emitEvent: false,
       });
-      this.pathwayForm.controls.customDescription.setValue(this.customDescription(), { emitEvent: false });
+      this.requiredDescriptionForm.controls.customDescription.setValue(this.customDescription(), { emitEvent: false });
     });
   }
 
@@ -337,8 +340,8 @@ export class AnnotationDetailsComponent {
     this.saveAnnotationEndpoint({ name: trimmedName });
   }
 
-  onChangePathwayCustomDescriptionText(customDescription: string) {
-    if (this.pathwayForm.invalid) {
+  onChangeRequiredCustomDescriptionText(customDescription: string) {
+    if (this.requiredDescriptionForm.invalid) {
       return;
     }
     const trimmedDescription = customDescription.trim();

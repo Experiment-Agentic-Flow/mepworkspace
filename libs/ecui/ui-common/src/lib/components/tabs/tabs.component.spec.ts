@@ -12,8 +12,7 @@ describe(TabsComponent.name, () => {
 
   beforeEach(async() => {
     await TestBed.configureTestingModule({
-      declarations: [TabComponent, TabsComponent],
-      imports: [UtilsCommonModule]
+      imports: [TabComponent, TabsComponent, UtilsCommonModule]
     }).compileComponents();
   });
 
@@ -123,7 +122,7 @@ describe(TabsComponent.name, () => {
       </twn-tab>
     </twn-tabs>
   `,
-  standalone: false
+  imports: [TabsComponent, TabComponent],
 })
 class TestTabsComponent {
   @ViewChild(TabsComponent) tabsComp: TabsComponent;
@@ -135,8 +134,7 @@ describe(TestTabsComponent.name, () => {
 
   beforeEach(async() => {
     await TestBed.configureTestingModule({
-      declarations: [TestTabsComponent, TabComponent, TabsComponent],
-      imports: [UtilsCommonModule]
+      imports: [TestTabsComponent, TabComponent, TabsComponent, UtilsCommonModule]
     }).compileComponents();
   });
 

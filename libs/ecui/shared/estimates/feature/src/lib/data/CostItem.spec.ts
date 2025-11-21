@@ -1,21 +1,20 @@
-import { CostCategory,CostTypeFlags } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { FieldPath, Undefined } from "@hcworkspace/ecui/utils-common";;
-import { CostItem, AdjustmentMethod, CostItemFlags, ConversionUnitKey } from './CostItem';
 import { CostType } from './CostType';
 import { Estimate } from "./Estimate"
 import { EstimateItem, EstimateItemGroupRow } from './EstimateItem';
 import { UnitDto, UnitTypeDto } from '@hcworkspace/ecui/shared/units/data-access';
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 import { ChangeMethod } from  '@hcworkspace/ecui/utils-common-model';
-import { CostTypeTemplates } from "@hcworkspace/ecui/shared/cost-types/feature";
+import { CostTypeTemplates, AdjustmentMethod,  CostItemFlags, ConversionUnitKey, CostCategory, CostTypeFlags } from "@hcworkspace/ecui/shared/cost-types/model";
 import { LabEqCrewDto, LabEqDbDto, LabEqRateTableDto, LabEqRateTableMemberDto, LabEqType, MockLabEqCrewDto, MockLabEqDbDto, MockLabEqRateTableDto, MockLabEqRateTableMemberDto } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
+import { CostItem } from "./CostItem";
 
 describe('CostItem', () => {
     let subject: CostItem;
     const costType = CostType.defaultRecord();
     const mock = CostTypeTemplates.getMockCostTypes();
     const costTypeMaterial = new CostType("", "", "", "");
-    Object.assign(costTypeMaterial, mock.firstOrDefault(ct => ct.costCategory === CostCategory.Material));
+    Object.assign(costTypeMaterial, mock.find(ct => ct.costCategory === CostCategory.Material));
 
 
     const unitTypeDto = new UnitTypeDto('1', 'unitTypeName');
@@ -676,13 +675,13 @@ describe('CostItem', () => {
 
     describe('field Change Allowed', () => {
       const costTypeLabor = new CostType("", "", "", "");
-      Object.assign(costTypeLabor, mock.firstOrDefault(ct => ct.costCategory === CostCategory.Labor));
+      Object.assign(costTypeLabor, mock.find(ct => ct.costCategory === CostCategory.Labor));
       const costTypeMaterial = new CostType("", "", "", "");
-      Object.assign(costTypeMaterial, mock.firstOrDefault(ct => ct.costCategory === CostCategory.Material));
+      Object.assign(costTypeMaterial, mock.find(ct => ct.costCategory === CostCategory.Material));
       const costTypeOther = new CostType("", "", "", "");
-      Object.assign(costTypeOther, mock.firstOrDefault(ct => ct.costCategory === CostCategory.Other));
+      Object.assign(costTypeOther, mock.find(ct => ct.costCategory === CostCategory.Other));
       const costTypeSubcontractor = new CostType("", "", "", "");
-      Object.assign(costTypeSubcontractor, mock.firstOrDefault(ct => ct.costCategory === CostCategory.Subcontractor));
+      Object.assign(costTypeSubcontractor, mock.find(ct => ct.costCategory === CostCategory.Subcontractor));
 
       beforeEach(() => {
         subject = new CostItem('est-id', 'costitem-id');
@@ -1103,9 +1102,9 @@ describe('CostItem', () => {
       const labEqRateTableMembers: LabEqRateTableMemberDto[] = MockLabEqRateTableMemberDto.getMockRateTableMembers();
 
       const laborDatabases = labEqDatabases.filter(db => db.type == LabEqType.Labor);
-      const laborRateTables = labEqRateTables.filter(rt => laborDatabases.firstOrDefault(db => db.id === rt.databaseId));
+      const laborRateTables = labEqRateTables.filter(rt => laborDatabases.find(db => db.id === rt.databaseId));
       const equipmentDatabases = labEqDatabases.filter(db => db.type == LabEqType.Equipment);
-      const equipmentRateTables = labEqRateTables.filter(rt => equipmentDatabases.firstOrDefault(db => db.id === rt.databaseId));
+      const equipmentRateTables = labEqRateTables.filter(rt => equipmentDatabases.find(db => db.id === rt.databaseId));
 
       subject.recalcOnLabEqChangeFromLabEqData("code", estimate.labEqDatabases, estimate.labEqCrews, estimate.labEqLaborRateTables, estimate.labEqRateTableMembers);
 
@@ -1143,7 +1142,7 @@ describe('CostItem', () => {
       name = subject.labEqCrewName;
       expect(name).toBeTruthy();
  
-      subject.labEqDatabaseName = laborDatabases.firstOrDefault(db => db.id == "db2").name;
+      subject.labEqDatabaseName = laborDatabases.find(db => db.id == "db2").name;
       expect(subject.labEqDatabaseId).toBe("db2");
 
       subject.rate = 88;

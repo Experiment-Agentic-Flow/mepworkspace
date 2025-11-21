@@ -26,6 +26,13 @@ describe(DataEntryComponent.name, () => {
   beforeEach(async() => {
     await TestBed.configureTestingModule({
       imports: [
+        TextInputComponent,
+        BsCheckBoxComboBoxComponent,
+        AutoCompleteComponent,
+        BsComboBoxComponent,
+        InputLabelComponent,
+        CustomCheckBoxComponent,
+        TextInputErrorComponent,
         RouterTestingModule,
         FormsModule,
         HttpClientModule,
@@ -40,13 +47,6 @@ describe(DataEntryComponent.name, () => {
       ],
       declarations: [
         DataEntryComponent,
-        BsCheckBoxComboBoxComponent,
-        TextInputComponent,
-        AutoCompleteComponent,
-        InputLabelComponent,
-        BsComboBoxComponent,
-        CustomCheckBoxComponent,
-        TextInputErrorComponent,
       ],
     }).compileComponents();
   });

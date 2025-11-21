@@ -1,9 +1,7 @@
 import { Input, Output, EventEmitter, Directive } from "@angular/core";
 import { KeyboardEventKey } from '../common/keyboard';
 
-@Directive({
-  standalone: false
-})
+@Directive()
 export class BaseButton {
     // Optional
     @Input() id: string;

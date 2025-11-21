@@ -1,5 +1,5 @@
 import { Component, Input, Output, EventEmitter, OnInit, AfterViewChecked, ViewChild } from '@angular/core';
-import { CostType } from '@hcworkspace/ecui/shared/cost-types/data-access';
+import { CostType } from '@hcworkspace/ecui/shared/cost-types/model';
 import { LibraryData as LibraryDataVM } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import {
   Item as CLItem,
@@ -105,7 +105,7 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
     this.initializeFromWbsHierarchies(this.wbsHierarchies);
 
     if (this.browseByWbsHierarchyId != undefined) {
-      if (this.browseByWbsHierarchyId && !this.wbsHierarchiesAndNone.any((wh) => wh.id == this.browseByWbsHierarchyId))
+      if (this.browseByWbsHierarchyId && !this.wbsHierarchiesAndNone.some((wh) => wh.id == this.browseByWbsHierarchyId))
         this.browseByWbsHierarchyId = this.wbsHierarchiesAndNone[0].id;
 
       this.browseByWbsChanged(this.browseByWbsHierarchyId, true);
@@ -299,7 +299,7 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
 
     this.browseByWbsHierarchyId = wbsHierarchyId;
 
-    this.browseByWbsHierarchy = this.wbsHierarchiesAndNone.firstOrDefault((wh) => wh.id === wbsHierarchyId);
+    this.browseByWbsHierarchy = this.wbsHierarchiesAndNone.find((wh) => wh.id === wbsHierarchyId);
     
     if (this.browseByWbsHierarchy && this.browseByWbsHierarchy.wbsTypes.length) {
       this.leafWbsHierarchyId = this.browseByWbsHierarchy.wbsTypes.last().id;
@@ -569,7 +569,7 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
     if (itemIdOrRow instanceof ItemRow) 
       itemRow = itemIdOrRow;
     else 
-      itemRow = this.itemRows.firstOrDefault((ir) => ir.id === itemIdOrRow);
+      itemRow = this.itemRows.find((ir) => ir.id === itemIdOrRow);
 
     if (itemRow) {
       if (!itemRow.isNewRow) {
@@ -730,7 +730,7 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
     if (itemIdOrRow instanceof ItemRow) 
       itemRow = itemIdOrRow;
     else 
-      itemRow = this.itemRows.firstOrDefault((ir) => ir.id === itemIdOrRow);
+      itemRow = this.itemRows.find((ir) => ir.id === itemIdOrRow);
 
     if (itemRow) {
       //const cloneDto = new ItemDto();
@@ -934,7 +934,7 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
 
   public costCenterDeleted(name: string) {
     if (name) {
-      const costCenter = this.currentCostCentersSelected.firstOrDefault((ct) => ct.name === name);
+      const costCenter = this.currentCostCentersSelected.find((ct) => ct.name === name);
       if (costCenter) this.currentCostCentersSelected.remove(costCenter);
     }
 

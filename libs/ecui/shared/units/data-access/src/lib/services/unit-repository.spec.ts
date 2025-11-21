@@ -10,8 +10,8 @@ import { RepositoryByKey } from '@hcworkspace/ecui/utils-common';
 
 describe('UnitRepository', () => {
   let repository: UnitRepository;
-  let unitServiceMock: jasmine.SpyObj<UnitService>;
-  let translocoServiceMock: jasmine.SpyObj<TranslocoService>;
+  let unitServiceMock: jest.Mocked<UnitService>;
+  let translocoServiceMock: jest.Mocked<TranslocoService>;
   
   const mockUnitTypes : UnitTypeDto[] = [
     { id: '1', typeName: 'Length', localizedTypeName: 'Length', iconName: 'ruler', dimensionLength: 1 },
@@ -50,17 +50,20 @@ describe('UnitRepository', () => {
   };
 
   beforeEach(() => {
-    unitServiceMock = jasmine.createSpyObj('UnitService', ['getUnitsMetaData']);
-    translocoServiceMock = jasmine.createSpyObj('TranslocoService', ['translate', 'selectTranslate', 'langChanges$']);
+    unitServiceMock = {
+      getUnitsMetaData: jest.fn().mockReturnValue(of(mockUnitData))
+    } as any;
     
-    unitServiceMock.getUnitsMetaData.and.returnValue(of(mockUnitData));
-    translocoServiceMock.translate.and.callFake(<T = string>(key: string, params?: Record<string, any>, lang?: string): T => {
-      if (key === 'units.unitType.number') {
-        return 'Number' as unknown as T;
-      }
-      return key as unknown as T;
-    });
-    translocoServiceMock.langChanges$ = of('en');
+    translocoServiceMock = {
+      translate: jest.fn().mockImplementation(<T = string>(key: string, params?: Record<string, any>, lang?: string): T => {
+        if (key === 'units.unitType.number') {
+          return 'Number' as unknown as T;
+        }
+        return key as unknown as T;
+      }),
+      selectTranslate: jest.fn(),
+      langChanges$: of('en')
+    } as any;
     
     TestBed.configureTestingModule({
       providers: [
@@ -96,7 +99,7 @@ describe('UnitRepository', () => {
     it('should return cached units if repository is already initialized', (done) => {
       // First call to initialize the repository
       repository.getUnits().subscribe(() => {
-        unitServiceMock.getUnitsMetaData.calls.reset();
+        unitServiceMock.getUnitsMetaData.mockClear();
         
         // Second call should use cached data
         repository.getUnits().subscribe(units => {

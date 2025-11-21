@@ -1,7 +1,7 @@
 import { Component, Input, Output, EventEmitter, OnChanges, SimpleChanges, OnDestroy } from '@angular/core';
 import { Observable, Subscription, Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
-import { CostType } from '@hcworkspace/ecui/shared/cost-types/data-access';
+import { CostType } from '@hcworkspace/ecui/shared/cost-types/model';
 import {
   ItemDto,
   ItemFieldNames,
@@ -124,10 +124,10 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
 
     this.columnInfos = ItemFormRowColumns.getColumnInfo(this.itemRow);
 
-    if (keys.any(key => key === nameof<ItemFormItemRowComponent>('itemRow'))) 
+    if (keys.some(key => key === nameof<ItemFormItemRowComponent>('itemRow'))) 
       this.initFromInputs();
 
-    if (this.item && keys.any(key => key === nameof<ItemFormItemRowComponent>('updated$'))) 
+    if (this.item && keys.some(key => key === nameof<ItemFormItemRowComponent>('updated$'))) 
       this.initFromUpdated();
   }
 
@@ -175,7 +175,7 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
             // if a field is in an error state, don't update it if we are doing an  "update all" operation
             if (
               updateAllFields &&
-              this.itemRow.errorIds.firstOrDefault(e => e.endsWith(':' + logic.dataEntryInfo.fieldName))
+              this.itemRow.errorIds.find(e => e.endsWith(':' + logic.dataEntryInfo.fieldName))
             )
               doUpdate = false;
 
@@ -432,7 +432,7 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
   }
 
   private errorStateChanged = (elementId: string, inErrorState: boolean) => {
-    const alreadyThere = this.itemRow.errorIds.any(id => id === elementId);
+    const alreadyThere = this.itemRow.errorIds.some(id => id === elementId);
     if (alreadyThere && inErrorState) return;
 
     if (!alreadyThere && !inErrorState) return;
@@ -788,7 +788,7 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
           // DVR: for now we are not testing for uniquness (MEPTW-1907)
           const duplicateKeyError = false;
           if (duplicateKeyError) {
-            //const fieldInfo = this.columnInfos.firstOrDefault(ci => ci.fieldName == this.itemKeyFieldName);
+            //const fieldInfo = this.columnInfos.find(ci => ci.fieldName == this.itemKeyFieldName);
             //const fieldDisplayName = fieldInfo ? fieldInfo.fieldDisplayName : this.itemKeyFieldName;
 
             errorCode = 'itemCodeAlreadyExists';
@@ -835,7 +835,7 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
 
     if (costTypes) {
       costTypes.forEach(ct => {
-        const inUse = usedCostTypeIds.firstOrDefault(ctUsedId => ct.id === ctUsedId);
+        const inUse = usedCostTypeIds.find(ctUsedId => ct.id === ctUsedId);
         if (inUse) selectedIds.push(ct.id);
       });
     }
@@ -865,7 +865,7 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
     });
 
     indexes.forEach(i => {
-      const inUse = this.itemRow.collections.wbsTypes.firstOrDefault(item => i === item.id);
+      const inUse = this.itemRow.collections.wbsTypes.find(item => i === item.id);
       if (inUse) selectedIds.push(inUse.id);
     });
 
@@ -888,7 +888,7 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
     });
 
     ids.forEach(id => {
-      const inUse = this.itemRow.collections.wbsTypes.firstOrDefault(wbsType => id === wbsType.id);
+      const inUse = this.itemRow.collections.wbsTypes.find(wbsType => id === wbsType.id);
       if (inUse) 
         selectedIds.push(inUse.id);
     });
@@ -907,7 +907,7 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
     const costs = this.itemRow.item.costItemsByCode;
     Object.keys(costs).forEach(costItemKey => {
       const ci = costs[costItemKey];
-      const costType = costTypes.firstOrDefault(ct => ct.id === ci.costType.id);
+      const costType = costTypes.find(ct => ct.id === ci.costType.id);
       if (!costTypesInUse.includes(costType)) 
         costTypesInUse.push(costType);
     });
@@ -915,7 +915,7 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
     // figure out which types are in the new list
     // Changed to costTypes from allCostTypes
     // TODO: Find out where allCostTypes comes from
-    const costTypesInSelectedList = costTypes.filter(costType => selectedIds.any(id => id === costType.id));
+    const costTypesInSelectedList = costTypes.filter(costType => selectedIds.some(id => id === costType.id));
 
     // now find the ones to add and the ones to remove
     costTypes.forEach(costType => {

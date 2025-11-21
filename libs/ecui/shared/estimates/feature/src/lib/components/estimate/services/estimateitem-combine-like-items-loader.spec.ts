@@ -1,10 +1,10 @@
-import { CostCategory } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { CostType } from '../../../data/CostType';
 import { Estimate } from '../../../data/Estimate';
 import { EstimateItemCombineLikeItemsLoader } from './estimateitem-combine-like-items-loader';
 import { CombineLikeItemsInfo } from '@hcworkspace/ecui/ui-common';
 import { EstimateItem } from '../../../data/EstimateItem';
 import { WbsHierarchy, WbsType } from '../../../data/wbs-hierarchy-type-item';
+import { CostCategory } from '@hcworkspace/ecui/shared/cost-types/model';
 
 describe(EstimateItemCombineLikeItemsLoader.name, () => {
   it('should return results for loadCombineLikeItemsInfo', () => {

@@ -1,4 +1,4 @@
-import { CostCategory } from "@hcworkspace/ecui/shared/cost-library/data-access";
+import { CostCategory } from "@hcworkspace/ecui/shared/cost-types/model";
 import { ViewColumnInfo, ViewState } from "@hcworkspace/ecui/ui-common";
 import { DataTypeUtils, FieldPath, FormatParse } from "@hcworkspace/ecui/utils-common";
 import { DataType } from "@hcworkspace/ecui/utils-common-model";
@@ -44,7 +44,7 @@ export class EstimateStatusBar {
     }
 
     private loadEntries() {
-        const laborCostType = this._costTypes ? this._costTypes.firstOrDefault(ct => ct.costCategory == CostCategory.Labor) : undefined;
+        const laborCostType = this._costTypes ? this._costTypes.find(ct => ct.costCategory == CostCategory.Labor) : undefined;
         const entries: ViewColumnInfo[] = [];      
         this.statusbarEntries = [];
         this.defaultStatusbarEntries.forEach(entry => {

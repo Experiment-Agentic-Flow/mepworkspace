@@ -10,6 +10,8 @@ import { decimalPlaceFormatter, isNumberValid, numberValidationErrorShort, numbe
 import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { loader } from '../../transloco.scope';
 import { ApplyStateService } from 'libs/electricaldomain/common/data-access/src/lib/services/apply-service';
+import { distinctUntilChanged, filter } from 'rxjs';
+
 
 @Component({
     selector: 'mep-load-loading',
@@ -70,13 +72,11 @@ export class LoadLoadingComponent implements OnInit {
 
     this.initializeFormating();
     
-    this.loadFacade.fetchedLoadingOptions$.pipe(takeUntilDestroyed()).subscribe(loadingOptions => {
+    this.loadFacade.fetchedLoadingOptions$.pipe(
+      filter((loadingOptions): loadingOptions is LoadingOptions => loadingOptions != null),
+      distinctUntilChanged(),
+      takeUntilDestroyed()).subscribe(loadingOptions => {
       //console.log('%cIn fetchedLoadingOptions$.pipe()', 'background: black; color: LightGreen');
-
-      if (!loadingOptions) {
-        console.log("%cLoading options failed to initialize", "background: black; color: red");
-        return;
-      }
 
       this.loadingOptions = loadingOptions;
 
@@ -85,14 +85,11 @@ export class LoadLoadingComponent implements OnInit {
       this.ValidateLoading();
     });
 
-    this.loadFacade.fetchedLoad$.pipe(takeUntilDestroyed()).subscribe(load => {
+    this.loadFacade.fetchedLoad$.pipe(
+      filter((loading): loading is { loading: Loading } => loading != null),
+      distinctUntilChanged(),
+      takeUntilDestroyed()).subscribe(load => {
       //console.log('%cIn fetchedLoad$.pipe() in mep-load-loading', 'background: black; color: LightGreen');
-
-      if (!load) {
-        console.log("%cLoading failed to initialize", "background: black; color: red");
-        return;
-      }
-
       this.loading = load.loading ? { ...load.loading } : null;
       this.initializeDesignCurrent();
 
@@ -101,13 +98,11 @@ export class LoadLoadingComponent implements OnInit {
       //console.log("%cLoading %o", "background: black; color: LightGreen", this.loading);
     });
 
-    this.loadFacade.truePowerOptions$.pipe(takeUntilDestroyed()).subscribe(truePowerOpts => {
+    this.loadFacade.truePowerOptions$.pipe(
+      filter((truePowerOpts): truePowerOpts is TruePowerOptions => truePowerOpts != null),
+      distinctUntilChanged(),
+      takeUntilDestroyed()).subscribe(truePowerOpts => {
       //console.log('%cIn truePowerOptions$.pipe() in mep-load-loading', 'background: black; color: LightGreen');
-
-      if (!truePowerOpts) {
-        console.log("%cTrue Power options failed to initialize", "background: black; color: red");
-        return;
-      }
 
       this.truePowerOptions = truePowerOpts;
       this.initializeCalculatedTruePower();

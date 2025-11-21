@@ -1,6 +1,7 @@
 import { Component, Input } from '@angular/core';
 import { Router } from '@angular/router';
 import { KeyboardEventKey } from '../common/keyboard';
+import { TranslocoPipe } from '@jsverse/transloco';
 
 @Component({
   selector: 'creation-wizard',
@@ -9,7 +10,7 @@ import { KeyboardEventKey } from '../common/keyboard';
   host: {
     '(document:keyup)': 'onKeyUp($event)'
   },
-  standalone: false
+  imports: [TranslocoPipe]
 })
 // Simple wrapper for various creation wizards
 export class CreationWizardComponent {

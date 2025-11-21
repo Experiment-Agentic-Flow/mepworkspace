@@ -48,8 +48,8 @@ export class ModifyCellsCommand  {
     public undoRedoStack: UndoRedoStack,
     public translation: TranslocoService,
     modalAdapters: ModalAdapter[]) {
-      this.modifyCellsModalAdapter = modalAdapters.firstOrDefault((ma) => ma.id === ModalAdapterIds.ModifyCells);
-      this.errorMessageModalAdapter = modalAdapters.firstOrDefault((ma) => ma.id === ModalAdapterIds.SimpleModal);      
+      this.modifyCellsModalAdapter = modalAdapters.find((ma) => ma.id === ModalAdapterIds.ModifyCells);
+      this.errorMessageModalAdapter = modalAdapters.find((ma) => ma.id === ModalAdapterIds.SimpleModal);      
   }
 
   public queryCommand(state: CommandState, arg?: any): boolean {
@@ -223,7 +223,7 @@ export class ModifyCellsCommand  {
       }
 
       // some fields are not editable at all or can be put into readonly state
-      const fieldInfo = fieldInfos.firstOrDefault((fi) => fi.fieldName === columnInfo.fieldName);
+      const fieldInfo = fieldInfos.find((fi) => fi.fieldName === columnInfo.fieldName);
       if (fieldInfo && (fieldInfo.nonEditable || fieldInfo.readOnly)) {
         this.notAllowedError = fieldInfo.nonEditable ? ModifyCellsNotAllowedError.NonEditableCell : ModifyCellsNotAllowedError.ReadonlyCell;
         break;

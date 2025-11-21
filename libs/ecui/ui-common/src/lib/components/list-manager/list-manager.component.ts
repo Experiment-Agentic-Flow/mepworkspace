@@ -3,6 +3,7 @@ import { TranslocoService } from '@jsverse/transloco';
 import { KeyboardEventKey } from '../common/keyboard';
 import { FieldPath, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import { FieldInfoBase } from '@hcworkspace/ecui/utils-common-model';
+import { NgFor } from '@angular/common';
 
 
 @Component({
@@ -11,7 +12,7 @@ import { FieldInfoBase } from '@hcworkspace/ecui/utils-common-model';
   styleUrls: [
     "./list-manager.component.scss"
   ],
-  standalone: false
+  imports: [NgFor]
 })
 export class ListManagerComponent implements OnDestroy, OnInit {
   @Input() id: string = "list-manager";
@@ -266,7 +267,7 @@ export class ListManagerComponent implements OnDestroy, OnInit {
   
   reloadDisplayAvailableItems() {
     if(this.mappedItems.length > 0) {
-      let uniqueValues = this.originalAvailableItems.filter(orig => this.mappedItems.firstOrDefault(mi => mi && mi[this.keyPath] === orig[this.keyPath]) == undefined);
+      let uniqueValues = this.originalAvailableItems.filter(orig => this.mappedItems.find(mi => mi && mi[this.keyPath] === orig[this.keyPath]) == undefined);
       this.availableItems = uniqueValues;
     }
   }
