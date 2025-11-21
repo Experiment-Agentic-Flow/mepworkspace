@@ -153,7 +153,25 @@ export class AssemblyLibrarySearchService {
     // Note: Workbench does not allow assembly to have > 100 items
     // If > 100 items is desired, follow AssembliesService paging implementation
     let pageNumber = 1;
-    return forkJoin([this.getAssemblyDetail(assemblyId), this.getAssemblyItems(assemblyId, pageNumber)]).pipe(
+    return this.processAssemblyDetails(
+      this.getAssemblyDetail(assemblyId),
+      this.getAssemblyItems(assemblyId, pageNumber)
+    );
+  }
+
+  getAssemblySeededDetails(assemblyId): Observable<any> {
+    let pageNumber = 1;
+    return this.processAssemblyDetails(
+      this.getAssemblySeededDetail(assemblyId),
+      this.getAssemblyItemsSeeded(assemblyId, pageNumber)
+    );
+  }
+
+  private processAssemblyDetails(
+    assemblyDetail$: Observable<any>,
+    assemblyItems$: Observable<LengthCountAssemblyDetail>
+  ): Observable<any> {
+    return forkJoin([assemblyDetail$, assemblyItems$]).pipe(
       switchMap(([assemblyDetail, assemblyItems]) => {
         const lengthCountAssemblyDetail = {
           assemblyId: assemblyDetail.id,
@@ -306,6 +324,10 @@ export class AssemblyLibrarySearchService {
     return this.httpClient.get<any>(`${this.assemblyBaseURI}/assemblies/${assemblyId}`);
   }
 
+  getAssemblySeededDetail(assemblyId: string): Observable<AssemblyLibraryDetailResponse> {
+    return this.httpClient.get<any>(`${this.assemblyBaseURI}/assemblies/get-seeded-assembly/${assemblyId}`);
+  }
+
   getAssemblyItems(
     assemblyId: string,
     pageNumber: number,
@@ -316,5 +338,17 @@ export class AssemblyLibrarySearchService {
     queryParams.append('PageNumber', pageNumber.toString());
     queryParams.append('PageSize', pageSize.toString());
     return this.httpClient.get<any>(`${this.assemblyBaseURI}/items?${queryParams.toString()}`);
+  }
+
+  getAssemblyItemsSeeded(
+    assemblyId: string,
+    pageNumber: number,
+    pageSize: number = 100
+  ): Observable<LengthCountAssemblyDetail> {
+    let queryParams = new URLSearchParams();
+    queryParams.append('AssemblyId', assemblyId);
+    queryParams.append('PageNumber', pageNumber.toString());
+    queryParams.append('PageSize', pageSize.toString());
+    return this.httpClient.get<any>(`${this.assemblyBaseURI}/items/get-seeded-items?${queryParams.toString()}`);
   }
 }

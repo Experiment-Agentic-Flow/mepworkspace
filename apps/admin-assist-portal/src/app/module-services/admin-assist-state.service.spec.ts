@@ -1,31 +1,53 @@
 import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
-import { SummaryCounters } from '../models/summary-counters.model';
-import { DistributorsSummary } from '../models/distributors-summary.model';
 import { AdminAssistFacade } from '../+state/admin-assist/admin-assist.facade';
 import { AdminAssistStateService } from './admin-assist-state.service';
 import * as AdminAssistActions from '../+state/admin-assist/admin-assist.actions';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { SummaryCounters } from '../models/responses/summary-counters.model';
+import { DistributorSummary } from '../models/responses/distributor-summary.model';
+import { CompanySummary } from '../models/responses/company-summary.model';
+import { CompanySearchResults } from '../models/responses/company-search-results.model';
+import * as env from '../../environments/environment';
 
 describe('AdminAssistStateService', () => {
-  let mockDistributorsSummary = {
+  let mockDistributorSummary = {
     lastRefreshedDateTimeUtc: new Date().toString(),
     summaryCounters: [
       { counterType: 'TotalDistributors', counterValue: 150 },
       { counterType: 'ActiveDistributors', counterValue: 120 },
       { counterType: 'InactiveDistributors', counterValue: 30 }
     ] as Array<SummaryCounters>
-  } as DistributorsSummary;
+  } as DistributorSummary;
+  
+  let mockCompanySearchResults = {
+    itemCount: 2,
+    pageNumber: 1,
+    pageSize: 10,
+    totalItems: 2,
+    totalPages: 1,
+    items: [
+      { companyId: '1', companyBranchCode: '111', companyName: 'test1', tsoCompanyId: 1 } as CompanySummary,
+      { companyId: '2', companyBranchCode: '222', companyName: 'test2', tsoCompanyId: 2 } as CompanySummary
+    ] as CompanySummary[]
+  } as CompanySearchResults<CompanySummary>;
 
   beforeEach(() => {
     const adminAssistFacadeStub = {
-      get distributorsSummary$() {
-        return of(mockDistributorsSummary);
+      get distributorSummary$() {
+        return of(mockDistributorSummary);
       },
-      get isLoadDistributorsSummaryFailure$() {
-        return of(new AdminAssistActions.LoadDistributorsSummaryFailure({ error: 'error' }));
+      get companySearchResults$() {
+        return of(mockCompanySearchResults);
       },
-      getDistributorsSummary: jest.fn()
+      get isLoadDistributorSummaryFailure$() {
+        return of(new AdminAssistActions.LoadDistributorSummaryFailure({ error: 'error' }));
+      },
+      get isSearchDistributorBranchesFailure$() {
+        return of(new AdminAssistActions.SearchDistributorBranchesFailure({ error: 'error' }));
+      },
+      getDistributorSummary: jest.fn(), 
+      searchDistributorBranches: jest.fn(),
     };
 
     const mepAuthenticationFacadeStub = {
@@ -48,15 +70,34 @@ describe('AdminAssistStateService', () => {
     expect(subject).toBeTruthy();
   });
 
-  it('should provide the distributorsSummary from facade', () => {
-    const subject = TestBed.inject(AdminAssistStateService);
-    const emits = [];
-    subject.distributorsSummary$.subscribe((e) => emits.push(e));
+  it('should assign sourcingReportsUrl from environment', () => {
+    const service = TestBed.inject(AdminAssistStateService);
+    jest.mock('../../environments/environment', () => ({
+      environment: {
+        sourcingReportsUrl: 'https://example.com/sourcing-reports',
+      },
+    }));
 
-    expect(emits[0]).toEqual(mockDistributorsSummary);
+    expect(service.sourcingReportsUrl).toBe(env.environment.sourcingReportsUrl);
   });
 
-  it('should provide the distributorsSummary from facade', () => {
+  it('should provide the distributorSummary from facade', () => {
+    const subject = TestBed.inject(AdminAssistStateService);
+    const emits = [];
+    subject.distributorSummary$.subscribe((e) => emits.push(e));
+
+    expect(emits[0]).toEqual(mockDistributorSummary);
+  });
+
+  it('should provide the companySearchResults from facade', () => {
+    const subject = TestBed.inject(AdminAssistStateService);
+    const emits = [];
+    subject.companySearchResults$.subscribe((e) => emits.push(e));
+
+    expect(emits[0]).toEqual(mockCompanySearchResults);
+  });
+
+  it('should provide the userName from facade', () => {
     const subject = TestBed.inject(AdminAssistStateService);
     const emits = [];
     subject.userName$.subscribe((e) => emits.push(e));
@@ -64,23 +105,43 @@ describe('AdminAssistStateService', () => {
     expect(emits[0]).toEqual('John Doe');
   });
 
-  it('should emit LoadDistributorsSummaryFailure action', () => {
+  it('should emit LoadDistributorSummaryFailure action', () => {
     const emits = [];
     const subject = TestBed.inject(AdminAssistStateService);
-    const action = new AdminAssistActions.LoadDistributorsSummaryFailure({ error: 'error' });
+    const action = new AdminAssistActions.LoadDistributorSummaryFailure({ error: 'error' });
 
-    subject.isLoadDistributorsSummaryFailure$.subscribe((e) => emits.push(e));
+    subject.isLoadDistributorSummaryFailure$.subscribe((e) => emits.push(e));
 
     expect(emits[0]).toEqual(action);
   });
 
-  it('should call getDistributorsSummary operation from AdminAssistFacade', () => {
+  it('should emit SearchDistributorBranchesFailure action', () => {
+    const emits = [];
+    const subject = TestBed.inject(AdminAssistStateService);
+    const action = new AdminAssistActions.SearchDistributorBranchesFailure({ error: 'error' });
+
+    subject.isSearchDistributorBranchesFailure$.subscribe((e) => emits.push(e));
+
+    expect(emits[0]).toEqual(action);
+  });
+
+  it('should call getDistributorSummary operation from AdminAssistFacade', () => {
     const adminAssistFacade = TestBed.inject(AdminAssistFacade);
-    jest.spyOn(adminAssistFacade, 'getDistributorsSummary');
+    jest.spyOn(adminAssistFacade, 'getDistributorSummary');
 
     const subject = TestBed.inject(AdminAssistStateService);
-    subject.getDistributorsSummary();
+    subject.getDistributorSummary();
 
-    expect(adminAssistFacade.getDistributorsSummary).toHaveBeenCalled();
+    expect(adminAssistFacade.getDistributorSummary).toHaveBeenCalled();
+  });
+
+  it('should call searchDistributorBranches operation from AdminAssistFacade', () => {
+    const adminAssistFacade = TestBed.inject(AdminAssistFacade);
+    jest.spyOn(adminAssistFacade, 'searchDistributorBranches');
+
+    const subject = TestBed.inject(AdminAssistStateService);
+    subject.searchDistributorBranches(undefined);
+
+    expect(adminAssistFacade.searchDistributorBranches).toHaveBeenCalled();
   });
 });
