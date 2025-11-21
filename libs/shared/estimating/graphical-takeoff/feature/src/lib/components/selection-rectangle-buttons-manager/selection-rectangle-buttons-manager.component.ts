@@ -117,8 +117,7 @@ export class SelectionRectangleButtonsManagerComponent {
       this.selectionRectangleService.updateSelectionRectangleStatus(
         SelectionRectangleStatus.Success,
         this.selectionRectangleInProgress.id,
-        scheduleTitle,
-        scheduleId
+        scheduleTitle
       );
     });
 
