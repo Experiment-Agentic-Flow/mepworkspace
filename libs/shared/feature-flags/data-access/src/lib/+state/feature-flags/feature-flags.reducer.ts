@@ -1,4 +1,4 @@
-import { FeatureToggleData, initialFeatureData } from "@hcworkspace/shared/feature-flags/model";
+import { FeatureToggleData } from "@hcworkspace/shared/feature-flags/model";
 import { Action, createReducer, on } from "@ngrx/store";
 import * as FeatureFlagsActions from './feature-flags.actions';
 
@@ -18,7 +18,7 @@ export interface FeatureFlagsState {
 export const initialState: FeatureFlagsState = {
   flagsLoaded: false,
   flagsByGroupLoaded: false,
-  featureFlagsData: { ...initialFeatureData }, // Start with default flags
+  featureFlagsData: null,
   flagEMS4: false
 };
 
@@ -37,12 +37,6 @@ const featureFlagsReducer = createReducer(
   on(FeatureFlagsActions.checkFlagAvailabilitySuccess, (state, action) => ({
     ...state,
     flagEMS4: action.isAvailable,
-  })),
-  on(FeatureFlagsActions.loadFeatureFlagsFailure, (state) => ({
-    ...state,
-    flagsLoaded: true,
-    flagsByGroupLoaded: true,
-    featureFlagsData: { ...initialFeatureData }, // Use default feature flags on failure
   })),
 );
 
