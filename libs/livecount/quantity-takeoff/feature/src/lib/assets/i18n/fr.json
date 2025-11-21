@@ -77,7 +77,7 @@
   "manualOverwrittenValue": "La valeur a été écrasée manuellement",
   "linkToAnnotation": "Lien vers l'annotation",
   "views": {
-    "defaultView": "Par défaut",
+    "allActiveProperties": "Toutes les propriétés actives",
     "viewUpdatedSuccessfully": "Les modifications ont été enregistrées sur \" {{ViewName}} \" View."
   },
   "origin": {

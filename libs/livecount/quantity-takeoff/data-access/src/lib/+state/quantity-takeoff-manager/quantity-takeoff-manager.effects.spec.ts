@@ -653,27 +653,28 @@ describe('QuantityTakeoffManagerEffects', () => {
 
   it('should return addTakeoffEntrySuccess when both services succeed', (done) => {
     // Arrange
-    const manualTakeoffEntries = [
-      {
-        id: 'mock-guid-123',
-        itemDescription: 'Test Item',
-        itemType: 'Object',
-        origin: 'Manual',
-        count: { value: 2 },
-        referenceId: 'ref-123',
-        estimateId: 'mock-estimate-id'
-      },
-      {
-        id: 'mock-guid-456',
-        itemDescription: 'Test Item (1)',
-        itemType: 'Object',
-        origin: 'Manual',
-        count: { value: 2 },
-        referenceId: 'ref-123',
-        parentId: 'mock-guid-123',
-        estimateId: 'mock-estimate-id'
-      }
-    ];
+    const parentItem = {
+      id: 'mock-guid-123',
+      itemDescription: 'Test Item',
+      itemType: 'Object',
+      origin: 'Manual',
+      count: { value: 2 },
+      referenceId: 'ref-123',
+      estimateId: 'mock-estimate-id'
+    };
+    
+    const childElement = {
+      id: 'mock-guid-456',
+      itemDescription: 'Test Item (1)',
+      itemType: 'Object',
+      origin: 'Manual',
+      count: { value: 2 },
+      referenceId: 'ref-123',
+      parentId: 'mock-guid-123',
+      estimateId: 'mock-estimate-id'
+    };
+    
+    const manualTakeoffEntries = [parentItem, childElement];
 
     const action = QuantityTakeoffAction.addTakeoffEntry({ manualTakeoffEntries });
     
@@ -690,12 +691,15 @@ describe('QuantityTakeoffManagerEffects', () => {
         QuantityTakeoffAction.addTakeoffEntrySuccess({ result: true })
       );
       expect(quantityTakeoffService.addManualTakeoffEntries).toHaveBeenCalledWith(manualTakeoffEntries);
-      expect(quantityTakeoffOPFSService.addTakeoffEntries).toHaveBeenCalledWith(manualTakeoffEntries);
+      // Effect now filters entries: elements first, then new parents
+      expect(quantityTakeoffOPFSService.addTakeoffEntries).toHaveBeenCalledTimes(2);
+      expect(quantityTakeoffOPFSService.addTakeoffEntries).toHaveBeenNthCalledWith(1, [childElement]);
+      expect(quantityTakeoffOPFSService.addTakeoffEntries).toHaveBeenNthCalledWith(2, [parentItem]);
       done();
     });
   });
 
-  it('should return addTakeoffEntryFailure when first service fails', (done) => {
+  it('should return addTakeoffEntryFailure when API service fails', (done) => {
     // Arrange
     const manualTakeoffEntries = [
       {
@@ -709,7 +713,7 @@ describe('QuantityTakeoffManagerEffects', () => {
     
     const action = QuantityTakeoffAction.addTakeoffEntry({ manualTakeoffEntries });
     
-    // Mock first service call to return false using jest.spyOn
+    // Mock API service call to return false using jest.spyOn
     jest.spyOn(quantityTakeoffService, 'addManualTakeoffEntries').mockReturnValue(of(false));
     jest.spyOn(quantityTakeoffOPFSService, 'addTakeoffEntries');
 
@@ -729,7 +733,7 @@ describe('QuantityTakeoffManagerEffects', () => {
     });
   });
 
-  it('should return addTakeoffEntryFailure when OPFS service fails', (done) => {
+  it('should return addTakeoffEntryFailure when OPFS service throws error', (done) => {
     // Arrange
     const manualTakeoffEntries = [
       {
@@ -757,12 +761,11 @@ describe('QuantityTakeoffManagerEffects', () => {
         QuantityTakeoffAction.addTakeoffEntryFailure({ error })
       );
       expect(quantityTakeoffService.addManualTakeoffEntries).toHaveBeenCalledWith(manualTakeoffEntries);
-      expect(quantityTakeoffOPFSService.addTakeoffEntries).toHaveBeenCalledWith(manualTakeoffEntries);
       done();
     });
   });
 
-  it('should return addTakeoffEntryFailure when first service throws error', (done) => {
+  it('should return success with false result when OPFS operations fail', (done) => {
     // Arrange
     const manualTakeoffEntries = [
       {
@@ -770,16 +773,16 @@ describe('QuantityTakeoffManagerEffects', () => {
         itemDescription: 'Test Item',
         itemType: 'Object',
         origin: 'Manual',
-        estimateId: 'mock-estimate-id'
+        estimateId: 'mock-estimate-id',
+        parentId: 'parent-123' // This is an element
       }
     ];
     
-    const error = new Error('Service error');
     const action = QuantityTakeoffAction.addTakeoffEntry({ manualTakeoffEntries });
     
-    // Mock first service to throw error using jest.spyOn
-    jest.spyOn(quantityTakeoffService, 'addManualTakeoffEntries').mockReturnValue(throwError(() => error));
-    jest.spyOn(quantityTakeoffOPFSService, 'addTakeoffEntries');
+    // Mock API success but OPFS returns false
+    jest.spyOn(quantityTakeoffService, 'addManualTakeoffEntries').mockReturnValue(of(true));
+    jest.spyOn(quantityTakeoffOPFSService, 'addTakeoffEntries').mockReturnValue(of(false));
 
     // Act
     actions$.next(action);
@@ -787,15 +790,23 @@ describe('QuantityTakeoffManagerEffects', () => {
     // Assert
     effects.addTakeoffEntries$.pipe(take(1)).subscribe(resultAction => {
       expect(resultAction).toEqual(
-        QuantityTakeoffAction.addTakeoffEntryFailure({ error })
+        QuantityTakeoffAction.addTakeoffEntrySuccess({ result: false })
       );
       expect(quantityTakeoffService.addManualTakeoffEntries).toHaveBeenCalledWith(manualTakeoffEntries);
-      expect(quantityTakeoffOPFSService.addTakeoffEntries).not.toHaveBeenCalled();
       done();
     });
   });
+  });
 
   describe('deleteManualTakeoff$', () => {
+    let quantityTakeoffService: QuantityTakeoffService;
+    let effects: QuantityTakeoffManagerEffects;
+    
+    beforeEach(() => {
+      quantityTakeoffService = TestBed.inject(QuantityTakeoffService);
+      effects = TestBed.inject(QuantityTakeoffManagerEffects);
+    });
+
     it('should delete manual takeoff entry and return takeoffEntryDeleteSuccess', (done) => {
       // Arrange
       const manualTakeoffId = 'manual-takeoff-123';
@@ -862,7 +873,6 @@ describe('QuantityTakeoffManagerEffects', () => {
       });
     });
   });
-});
 
   afterAll(() => {
     TestBed.resetTestingModule();
