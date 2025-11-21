@@ -15,9 +15,13 @@
   <div class="custom-toolbar-layers">
     <button 
       class="custom-tool-button" 
+      [class.active]="modelPanel?.isOpen()"
       title="Layers / Model Tree"
       (click)="onLayersButtonClick()">
-      <i class="modus-icons">layer</i>
+      <i class="modus-icons">layers</i>
     </button>
   </div>
+
+  <!-- Floating Model Panel - within viewer space -->
+  <fabui-model-panel (modelVisibilityChanged)="onModelVisibilityChanged($event)" />
 </div>

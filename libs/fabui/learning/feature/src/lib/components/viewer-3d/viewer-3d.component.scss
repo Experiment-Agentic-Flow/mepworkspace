@@ -55,7 +55,8 @@ tc-fab-viewer-3d {
     background-color: #e8e8e8;
   }
 
-  &:active {
+  &:active,
+  &.active {
     background-color: #d9d9d9;
   }
 

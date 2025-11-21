@@ -149688,7 +149688,7 @@ const zxA = (g) => {
     const r = "connect-toolbar", a = g.position === "docked-top" ? "connect-toolbar-docked-top" : g.position === "docked-bottom" ? "connect-toolbar-docked-bottom" : "connect-toolbar-floating", B = g.class || "";
     return `${r} ${a} ${B}`.trim();
   }, s = (r) => {
-    const a = r.type === "split" || r.type === "dropdown", B = r.options && r.options.length > 0, Q = !!r.customContent, E = B || Q, c = C(r), u = () => c ? r.color === "default" ? "#6b7280" : "#0063a3" : "transparent", D = () => c ? "white" : "#474655";
+    const a = r.type === "split" || r.type === "dropdown", B = r.options && r.options.length > 0, Q = !!r.customContent, E = B || Q, c = C(r), u = () => c ? "#d9d9d9" : "transparent", D = () => "#474655";
     return (() => {
       var M = bft(), y = M.firstChild;
       return M.style.setProperty("position", "relative"), M.style.setProperty("display", "inline-block"), y.addEventListener("mouseleave", (G) => {
@@ -151503,7 +151503,7 @@ const Fq = {
             AngleMeasurementTool: ge,
             SlopeMeasurementTool: Cg
           } = he;
-          import("./index-C1urX7Jt.js").then((lA) => {
+          import("./index-D4u890sF.js").then((lA) => {
             console.log("✅ @trimble/web3d-providers imported");
             const {
               SnapType: de
@@ -152684,7 +152684,7 @@ const Fq = {
         onSnapModeChange: (be) => {
           OA(be), console.log("🎯 Snap mode changed to:", be);
           const bg = V();
-          bg && import("./index-C1urX7Jt.js").then(({
+          bg && import("./index-D4u890sF.js").then(({
             SnapType: Ig
           }) => {
             const ji = KA(be, Ig);
