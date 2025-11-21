@@ -268,8 +268,9 @@ describe('TakeoffCalculatorComponent', () => {
 
     component.passTable = new PassTable();
     component.passTable.createNewPass(PassType.New, "", [new PassValue("", "sqft", 5)], new PassValue("", "sqft", 5));
-
+    
     let existingPass = component.passTable.passes.last();
+    component.passTable.currentPassIndex = component.passTable.passes.indexOf(existingPass);
 
     existingPass.values = [{ name: "test", value: 5, unit:"ft"}]
     existingPass.result.value = 10;

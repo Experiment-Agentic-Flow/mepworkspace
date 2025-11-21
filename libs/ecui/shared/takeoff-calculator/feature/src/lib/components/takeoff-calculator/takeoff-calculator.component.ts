@@ -913,7 +913,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
       // when setPasses gets called because that can happen on a resize of an annotation.
       // When we REFACTOR the takeoff calculator, we need to make sure that any the work in the takeoff calculator is
       // preserved even when setPasses or its equivalent is called.
-      if (this.passTable.currentPass.type === PassType.New) {
+      if (this.passTable.currentPass?.type === PassType.New) {
         this.clearPass(this.passTable.currentPass);
       }
 
