@@ -188,6 +188,8 @@ export class EstimateLineItemService {
       WorkBreakdown2: wbsUpdaterequest.workBreakdown2,
       WorkBreakdown3: wbsUpdaterequest.workBreakdown3,
       WorkBreakdown4: wbsUpdaterequest.workBreakdown4,
+      WorkBreakdown5: wbsUpdaterequest.workBreakdown5,
+      WorkBreakdown6: wbsUpdaterequest.workBreakdown6,
     });
   }
 
