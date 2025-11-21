@@ -39,7 +39,6 @@
               class="preview-panel-closed"
             ></mep-canvas-lasso-toolbar>
           </div>
-
           <mep-canvas-layout
             [leftPanelTitle]="showPreviewPanel() ? t('listPreview') : ''"
             (leftPanelClose)="onCloseSchedulesPanel()"
@@ -65,7 +64,8 @@
               (onCancel)="onSelectionRectangleCancel()"
               [getAiSchedulesSuccess]="getAiSchedulesSuccess"
               [noResultsFound]="noResultsFound"
-              [aiScheduleTitle]="aiScheduleTitle"
+              [aiSchedules]="aiSchedules"
+              [currentSchedule]="schedulesFacade.currentSchedule()"
             ></mep-selection-rectangle-buttons-manager>
 
             <mep-canvas
