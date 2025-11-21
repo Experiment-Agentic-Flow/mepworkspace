@@ -6,6 +6,7 @@ import { HcuiWbsApiService } from './hcui-wbs-api.service';
 import { WbsReferenceData } from '../models/wbsReferenceData';
 import { Region } from '@hcworkspace/data-models/estimate-models';
 import { Industry } from '@hcworkspace/shared/estimating/industries/model';
+import { WbsTreeResponse } from '../models/wbsTreeResponse';
 
 describe('HcuiWbsApiService', () => {
   let service: HcuiWbsApiService;
@@ -54,6 +55,7 @@ describe('HcuiWbsApiService', () => {
       setSelectedTags: jest.fn(),
       isForestTreeDataLoaded: jest.fn().mockReturnValue(true),
       getRegionalWbsReferenceData: jest.fn().mockReturnValue(of([])),
+      getCompanyCategoriesWithoutTier: jest.fn().mockReturnValue(of([])),
     } as unknown as jest.Mocked<WbsFacade>;
 
     TestBed.configureTestingModule({
@@ -199,6 +201,37 @@ describe('HcuiWbsApiService', () => {
       });
       createNodeSuccessSubject.next();
       expect(service.createNodeSuccess$).toBe(wbsFacade.createNodeSuccess$);
+    });
+  });
+
+  describe('getCompanyCategoriesWithoutTier', () => {
+    it('should call getCompanyCategoriesWithoutTier on facade with provided region and industries', (done) => {
+      const region: Region = 'US';
+      const availableIndustries: Industry[] = [Industry.Mechanical, Industry.Electrical];
+      const mockTreeResponse: WbsTreeResponse[] = [
+        {
+          forestId: 'forest1',
+          id: 'tree1',
+          name: 'Test Tree 1',
+          industry: Industry.Mechanical,
+          region: 'US',
+        } as WbsTreeResponse,
+        {
+          forestId: 'forest2',
+          id: 'tree2',
+          name: 'Test Tree 2',
+          industry: Industry.Electrical,
+          region: 'US',
+        } as WbsTreeResponse,
+      ];
+
+      jest.spyOn(wbsFacade, 'getCompanyCategoriesWithoutTier').mockReturnValue(of(mockTreeResponse));
+
+      service.getCompanyCategoriesWithoutTier(region, availableIndustries).subscribe((data) => {
+        expect(data).toEqual(mockTreeResponse);
+        expect(wbsFacade.getCompanyCategoriesWithoutTier).toHaveBeenCalledWith(region, availableIndustries);
+        done();
+      });
     });
   });
 });
