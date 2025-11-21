@@ -1,11 +1,11 @@
-import { Component, CUSTOM_ELEMENTS_SCHEMA, OnDestroy, OnInit, Signal } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, Signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { MatListModule } from '@angular/material/list';
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { ActivatedRoute, Params, RouterModule } from '@angular/router';
-import { Observable, Subscription } from 'rxjs';
+import { Observable, switchMap, tap } from 'rxjs';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 
 import {
@@ -61,8 +61,6 @@ export class DistributionBoardComponent {
 
   isApplyEnabledSignal: Signal<boolean>;
 
-  subscriptions: Subscription[] = [];
-
   /**
    *
    */
@@ -74,8 +72,6 @@ export class DistributionBoardComponent {
     private uiConfigReaderService: UiConfigReaderService,
     private applyService: ApplyStateService
   ) {
-    this.projectId = route.snapshot.paramMap.get('projectId') ?? '';
-    this.dbId = route.snapshot.paramMap.get('dbId') ?? '';
     this.distributionBoard = {} as ViewDistributionBoard;
     this.isLoaded$ = distributionBoardFacade.isLoaded$;
     this.isApplying$ = distributionBoardFacade.applying$;
@@ -101,24 +97,24 @@ export class DistributionBoardComponent {
     if (configKey.length > 0) {
       this.uiConfigReaderService.setClientConfiguration(configKey);
     }
-    route.params.pipe(takeUntilDestroyed()).subscribe((params) => this.routeChangesHandler(params));
-  }
-
-  private routeChangesHandler(params: Params): void {
-    this.projectId = params['projectId'] ?? '';
-    this.dbId = params['dbId'] ?? '';
-    console.log('Route params changed:', params);
-    console.log('ProjectId:', this.projectId, 'DbId:', this.dbId);
-    this.initializeDb(this.projectId, this.dbId);
-  }
-
-  private initializeDb(prjId: string, dbId: string): void {
-    this.distributionBoardFacade.getDbOptions(prjId, dbId);
-    this.subscriptions.push(this.distributionBoardFacade.distributionBoard$.pipe(takeUntilDestroyed()).subscribe((db) => {
-      if (db) {
-        this.distributionBoard = db;
-      }
-    }));
+    route.params.pipe(
+      takeUntilDestroyed(),
+      switchMap((params: Params) => {
+        this.projectId = params['projectId'] ?? '';
+        this.dbId = params['dbId'] ?? '';
+        console.log('Route params changed:', params);
+        console.log('ProjectId:', this.projectId, 'DbId:', this.dbId);
+        return this.distributionBoardFacade.distributionBoard$;
+      }),
+      tap((db) => {
+        if (!db) {
+          this.distributionBoardFacade.getDbOptions(this.projectId, this.dbId);
+        } 
+        else {
+          this.distributionBoard = db;
+        }
+      })
+    ).subscribe();
   }
 
   saveDb(): void {

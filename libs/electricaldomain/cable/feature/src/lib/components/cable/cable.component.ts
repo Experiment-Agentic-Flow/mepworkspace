@@ -1,4 +1,3 @@
-
 import { CommonModule } from '@angular/common';
 import { CUSTOM_ELEMENTS_SCHEMA, Component, LOCALE_ID, Signal, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -19,7 +18,7 @@ import { ApplyStateService } from 'libs/electricaldomain/common/data-access/src/
 import { GainsightHelperService } from 'libs/electricaldomain/common/data-access/src/lib/services/gainsight-helper-service';
 import { ProtectivedeviceSaveService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-save-service';
 import { UiConfigReaderService } from 'libs/electricaldomain/common/directives/src/lib/services/uiconfigreader.services';
-import { Observable } from 'rxjs';
+import { Observable, switchMap, tap } from 'rxjs';
 import { CableFacade } from "../../../../../data-access/src/lib/+state/cable.facade";
 import { CableEntity, ViewCable } from "../../../../../data-access/src/lib/+state/cable.models";
 import { loader, providerUiConfig } from '../../transloco.scope';
@@ -79,8 +78,6 @@ export class CableComponent {
     private saveService: ProtectivedeviceSaveService, private uiConfigReaderService: UiConfigReaderService,
     private protectivedDeviceFacade: ProtectivedeviceFacade, private router: Router, private applyService: ApplyStateService) {
     this.noExternalNavRequired = this.router.getCurrentNavigation()?.extras?.state?.[noExternalNavRequired] ?? false;
-    this.projectId = route.snapshot.paramMap.get('projectId') ?? '';
-    this.cableId = route.snapshot.paramMap.get('cableId') ?? '';
     this.cable = {} as ViewCable;
     this.isLoaded$ = cableFacade.isLoaded$;
     this.isApplying$ = cableFacade.applying$;
@@ -107,28 +104,27 @@ export class CableComponent {
       this.uiConfigReaderService.setClientConfiguration(configKey);
     }
 
-    route.params.pipe(takeUntilDestroyed()).subscribe(params => this.routeChangesHandler(params));
-  }
-
-  private routeChangesHandler(params: Params): void {
-    console.log('ProjectId:', params['projectId'], 'CableId:', params['cableId']);
-    this.projectId = params['projectId'] ?? '';
-    this.cableId = params['cableId'] ?? '';
-    this.initializeCable(this.projectId, this.cableId);
-    this.gainsightHelperService.prepareGainsightWhenAccessModeExternal();
-  }
-
-  initializeCable(prjId: string, cableId: string): void {
-    if(this.uiConfigReaderService.getUiConfig('cable.navigation.protection').visible && !this.noExternalNavRequired){
-      this.protectivedDeviceFacade.getCombinationOptionsForConductor(prjId, cableId);
-    }
-    this.store.dispatch(getCableOptions({ projectId: prjId, cableId: cableId }));
-    this.cableFacade.fetchedCable$.pipe().subscribe((cable => {
-      if (cable !== null && cable !== undefined) {
-        this.cable = cable;
-      }
-    }));
-    
+    route.params.pipe(
+      takeUntilDestroyed(),
+      switchMap((params: Params) => {
+        console.log('ProjectId:', params['projectId'], 'CableId:', params['cableId']);
+        this.projectId = params['projectId'] ?? '';
+        this.cableId = params['cableId'] ?? '';
+        return this.cableFacade.fetchedCable$;
+      }),
+      tap((cable) => {
+        if (!cable) {
+          if (this.uiConfigReaderService.getUiConfig('cable.navigation.protection')?.visible && !this.noExternalNavRequired) {
+            this.protectivedDeviceFacade.getCombinationOptionsForConductor(this.projectId, this.cableId);
+          }
+          this.store.dispatch(getCableOptions({ projectId: this.projectId, cableId: this.cableId }));
+          this.gainsightHelperService.prepareGainsightWhenAccessModeExternal();
+        } 
+        else {
+          this.cable = cable;
+        }
+      })
+    ).subscribe();
   }
 
   saveCable(projectId: string, cableId: string, cable: ViewCable): void {
