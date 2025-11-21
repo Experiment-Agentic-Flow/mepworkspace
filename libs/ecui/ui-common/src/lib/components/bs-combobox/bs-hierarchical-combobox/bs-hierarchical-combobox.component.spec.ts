@@ -34,7 +34,6 @@ describe(BsHierarchicalComboBoxComponent.name, () => {
         }),
         FormsModule
       ],
-      declarations: []
     })
       .compileComponents();
   });

@@ -15,6 +15,6 @@ export class ModalUrlService {
 
   // Check if URL like /libraries/costs/create is modal
   isModal(url: string): boolean {
-    return this.urls.any(path => url.indexOf(path) !== -1);
+    return this.urls.some(path => url.indexOf(path) !== -1);
   }
 }

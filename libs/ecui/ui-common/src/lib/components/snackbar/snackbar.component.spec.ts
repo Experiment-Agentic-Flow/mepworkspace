@@ -26,7 +26,6 @@ describe(SnackbarComponent.name, () => {
               }),
               TranslocoLocaleModule, RouterModule.forRoot([])
             ],
-            declarations: [],
             providers: [
                 {provide: APP_BASE_HREF, useValue: '/'}
               ]

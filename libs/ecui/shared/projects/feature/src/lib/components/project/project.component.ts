@@ -75,7 +75,7 @@ export class ProjectComponent implements OnInit, OnDestroy {
         this.projectDetails = data;
         this.connectRole = data.userRole;
 
-        const estFolder = this.projectDetails.items.firstOrDefault(pi => pi.itemType === ProjectItemTypes.Estimates);
+        const estFolder = this.projectDetails.items.find(pi => pi.itemType === ProjectItemTypes.Estimates);
         if (estFolder) {
           this.estimatesFolderId = estFolder.id;
         }

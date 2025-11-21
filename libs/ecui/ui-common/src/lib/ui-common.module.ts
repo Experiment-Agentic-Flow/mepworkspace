@@ -15,8 +15,8 @@ import {
 } from './components/attribute-list-panel/attribute-list-panel.component';
 import { AutoCompleteComponent } from './components/autoComplete/auto-complete.component';
 import { BreadcrumbComponent } from './components/breadcrumb/breadcrumb.component';
-import { TwineCommonSimpleControlsModule } from './components/simple-controls/twine-common-simple-controls.module';
-import { ChipLiteModule } from './components/chips/chip-lite.module';
+
+
 import { BsComboBoxComponent } from './components/bs-combobox/bs-combobox.component';
 import { BsHierarchicalComboBoxComponent } from './components/bs-combobox/bs-hierarchical-combobox/bs-hierarchical-combobox.component';
 import { BsCheckBoxComboBoxComponent } from './components/bs-combobox/bs-checkbox-combobox/bs-checkbox-combobox.component';
@@ -90,10 +90,8 @@ import { ChooseBoxComponent } from './components/choosebox/choosebox.component';
     FormsModule,
     ReactiveFormsModule,
     AngularSvgIconModule.forRoot(),
-    ChipLiteModule,
     UtilsCommonModule,
     DragDropModule,
-    TwineCommonSimpleControlsModule,
     ScrollingModule,
     TranslocoModule,
     TranslocoLocaleModule,
@@ -168,7 +166,7 @@ import { ChooseBoxComponent } from './components/choosebox/choosebox.component';
     EmptyStateComponent,
     ImportPopupComponent,
     ListManagerComponent,
-  ],
+],
   exports: [
     TrimbleButtonComponent,
     TrimbleInputFieldComponent,
@@ -191,7 +189,6 @@ import { ChooseBoxComponent } from './components/choosebox/choosebox.component';
     IconButtonComponent,
     CustomCheckBoxComponent,
     CheckBoxComboBoxComponent,
-    ChipLiteModule,
     ComboTitleComponent,
     CreationWizardComponent,
     ExpandoRowComponent,
@@ -225,7 +222,6 @@ import { ChooseBoxComponent } from './components/choosebox/choosebox.component';
     WaitingTextComponent,
     ChipPanelComponent,
     ChipWbsBoxComponent,
-    TwineCommonSimpleControlsModule,
     FilterPanelComponent,
     FilterRowComponent,
     GroupSortRowComponent,
@@ -241,6 +237,6 @@ import { ChooseBoxComponent } from './components/choosebox/choosebox.component';
     EmptyStateComponent,
     ImportPopupComponent,
     ListManagerComponent,
-  ],
+],
 })
 export class UiCommonModule {}

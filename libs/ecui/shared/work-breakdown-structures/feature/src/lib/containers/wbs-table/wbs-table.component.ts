@@ -120,7 +120,7 @@ export class WbsHierarchyTableComponent implements OnInit, OnDestroy, AfterViewC
       if (update) {
         const fieldName = FieldPath.nameof<WbsHierarchy>("isOnline");
         const patchItemOnline = update.patch.getReplacePatchItemByFieldName(fieldName);
-        const wbsHierarchy = this.allWbsHierarchies.firstOrDefault(wh => wh.id == update.wbsHierarchy.id);
+        const wbsHierarchy = this.allWbsHierarchies.find(wh => wh.id == update.wbsHierarchy.id);
         // be sure this firing is the data and change we want
         if (patchItemOnline && wbsHierarchy) {
           update.wbsHierarchy.isOnline = patchItemOnline.value;

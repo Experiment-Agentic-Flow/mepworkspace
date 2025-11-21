@@ -113,6 +113,7 @@ export class AutomateSearchCategoryComponent {
       this.aiScheduleReaderComponentRef.instance.showInProgressSpinner = this.showInProgressSpinner;
       this.aiScheduleReaderComponentRef.instance.title = this.translocoService.translate(`${featureScopeName}.schedules.title`);
       this.aiScheduleReaderComponentRef.instance.description = this.translocoService.translate(`${featureScopeName}.schedules.description`);
+      this.aiScheduleReaderComponentRef.instance.processButtonText = this.translocoService.translate(`${featureScopeName}.schedules.processSchedulesButtonText`);
       this.isLoaded.set(true);
 
     } catch (e) {
