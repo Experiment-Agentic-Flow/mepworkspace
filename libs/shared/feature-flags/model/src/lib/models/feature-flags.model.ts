@@ -166,18 +166,18 @@ export const initialFeatureData: FeatureToggleData = {
   Corsa_Projects_EnhancedCards: false,        // Enhanced cards - enable via Statsig for testing/production
   
   // Corsa (FAB UI) Feature Flags - Project Details Area (controlled by Statsig at runtime)
-  Corsa_ProjectDetails_CorsaViews: true,         // Corsa Views tab - enable via Statsig for testing/production
-  Corsa_ProjectDetails_ModelsTab: true,          // Models tab - enable via Statsig for testing/production
-  Corsa_ProjectDetails_FilesTab: true,           // Files tab - enable via Statsig for testing/production
-  Corsa_ProjectDetails_ViewToggle: true,         // View toggle - enable via Statsig for testing/production
-  Corsa_ProjectDetails_AdvancedFiltering: true,  // Advanced filtering - enable via Statsig for testing/production
-  Corsa_ProjectDetails_Sidebar: true,            // Sidebar - enable via Statsig for testing/production
-  Corsa_ProjectDetails_3DViewer: true,           // 3D Viewer - enable via Statsig for testing/production
+  Corsa_ProjectDetails_CorsaViews: false,         // Corsa Views tab - enable via Statsig for testing/production
+  Corsa_ProjectDetails_ModelsTab: false,          // Models tab - enable via Statsig for testing/production
+  Corsa_ProjectDetails_FilesTab: false,           // Files tab - enable via Statsig for testing/production
+  Corsa_ProjectDetails_ViewToggle: false,         // View toggle - enable via Statsig for testing/production
+  Corsa_ProjectDetails_AdvancedFiltering: false,  // Advanced filtering - enable via Statsig for testing/production
+  Corsa_ProjectDetails_Sidebar: false,            // Sidebar - enable via Statsig for testing/production
+  Corsa_ProjectDetails_3DViewer: false,           // 3D Viewer - enable via Statsig for testing/production
   
   // Corsa (FAB UI) Feature Flags - Development/Test Components (controlled by Statsig at runtime)
-  Corsa_Dev_TestPage1: true,                     // Test page 1 - enable via Statsig for testing
-  Corsa_Dev_TestPage2: true,                     // Test page 2 - enable via Statsig for testing
-  Corsa_Dev_TestPage3: true,                     // Test page 3 - enable via Statsig for testing
-  Corsa_Dev_TestPage4: true,                     // Test page 4 - enable via Statsig for testing
-  Corsa_Dev_TestPage5: true                      // Test page 5 - enable via Statsig for testing
+  Corsa_Dev_TestPage1: false,                     // Test page 1 - enable via Statsig for testing
+  Corsa_Dev_TestPage2: false,                     // Test page 2 - enable via Statsig for testing
+  Corsa_Dev_TestPage3: false,                     // Test page 3 - enable via Statsig for testing
+  Corsa_Dev_TestPage4: false,                     // Test page 4 - enable via Statsig for testing
+  Corsa_Dev_TestPage5: false                      // Test page 5 - enable via Statsig for testing
 };
