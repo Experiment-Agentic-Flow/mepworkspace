@@ -14,6 +14,47 @@
   flex-direction: column;
   overflow: hidden;
   animation: slideIn 0.3s ease-out;
+  user-select: none; // Prevent text selection while resizing
+}
+
+// Resize handle
+.resize-handle {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 6px;
+  height: 100%;
+  cursor: ew-resize;
+  background: transparent;
+  z-index: 100;
+  transition: background 0.2s ease;
+  
+  &::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    right: 2px;
+    transform: translateY(-50%);
+    width: 2px;
+    height: 40px;
+    background: #e0e1e9;
+    border-radius: 1px;
+    transition: background 0.2s ease;
+  }
+  
+  &:hover {
+    &::after {
+      background: var(--modus-primary, #0063a3);
+    }
+  }
+  
+  &:active {
+    background: rgba(0, 99, 163, 0.05);
+    
+    &::after {
+      background: var(--modus-primary, #0063a3);
+    }
+  }
 }
 
 // Panel header

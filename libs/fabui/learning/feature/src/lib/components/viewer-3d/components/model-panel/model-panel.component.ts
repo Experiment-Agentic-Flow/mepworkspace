@@ -1,4 +1,4 @@
-import { Component, signal, output, input, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { Component, signal, output, input, CUSTOM_ELEMENTS_SCHEMA, HostListener, ElementRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { 
   ModusWcButton
@@ -30,11 +30,21 @@ export class ModelPanelComponent {
   // Loading states for each model (modelId -> isLoading)
   modelLoading = signal<Map<string, boolean>>(new Map());
   
+  // Panel width for resizing
+  panelWidth = signal<number>(374); // Default width in pixels
+  
+  // Resize state
+  private isResizing = false;
+  private startX = 0;
+  private startWidth = 0;
+  
   // Output event when panel is closed
   closed = output<void>();
   
   // Output event when model visibility changes
   modelVisibilityChanged = output<{ modelId: string; visible: boolean }>();
+
+  constructor(private elementRef: ElementRef) {}
 
   /**
    * Toggle panel open/close
@@ -105,5 +115,39 @@ export class ModelPanelComponent {
       return newMap;
     });
   }
+
+  /**
+   * Start resizing the panel
+   */
+  onResizeStart(event: MouseEvent): void {
+    event.preventDefault();
+    this.isResizing = true;
+    this.startX = event.clientX;
+    this.startWidth = this.panelWidth();
+    
+    // Add global listeners
+    document.addEventListener('mousemove', this.onResizeMove);
+    document.addEventListener('mouseup', this.onResizeEnd);
+  }
+
+  /**
+   * Handle resize move
+   */
+  private onResizeMove = (event: MouseEvent): void => {
+    if (!this.isResizing) return;
+    
+    const deltaX = event.clientX - this.startX; // Positive delta = wider panel (cursor moves right)
+    const newWidth = Math.max(280, Math.min(800, this.startWidth + deltaX)); // Min 280px, Max 800px
+    this.panelWidth.set(newWidth);
+  };
+
+  /**
+   * Stop resizing
+   */
+  private onResizeEnd = (): void => {
+    this.isResizing = false;
+    document.removeEventListener('mousemove', this.onResizeMove);
+    document.removeEventListener('mouseup', this.onResizeEnd);
+  };
 }
 

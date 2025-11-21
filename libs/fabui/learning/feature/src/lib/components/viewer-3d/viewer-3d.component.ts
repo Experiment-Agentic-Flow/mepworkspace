@@ -109,7 +109,7 @@ export class Viewer3dComponent implements OnInit, AfterViewInit {
   }
 
   onLayersButtonClick(): void {
-    console.log('🎯 Layers/Model Tree button clicked!');
+    console.log('🎯 Project Data button clicked!');
     this.modelPanel?.toggle();
   }
 

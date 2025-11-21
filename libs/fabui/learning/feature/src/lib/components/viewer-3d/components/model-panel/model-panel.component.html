@@ -1,8 +1,11 @@
 @if (isOpen()) {
-  <div class="model-panel">
+  <div class="model-panel" [style.width.px]="panelWidth()">
+    <!-- Resize Handle -->
+    <div class="resize-handle" (mousedown)="onResizeStart($event)"></div>
+    
     <!-- Panel Header -->
     <div class="panel-header">
-      <h3>Model Explorer</h3>
+      <h3>Project Data</h3>
       <button class="close-button" (click)="close()" title="Close panel">
         <i class="modus-icons">close</i>
       </button>
@@ -106,10 +109,13 @@
             <div class="content-header">
               <h4>Assemblies</h4>
               <div class="content-actions">
-                <button class="create-btn">
+                <modus-wc-button
+                  variant="outlined"
+                  color="primary"
+                  size="sm">
                   <i class="modus-icons">add</i>
                   <span>Create</span>
-                </button>
+                </modus-wc-button>
               </div>
             </div>
             
