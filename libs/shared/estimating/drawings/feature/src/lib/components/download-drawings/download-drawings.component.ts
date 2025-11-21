@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, effect, inject, input, linkedSignal, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
@@ -17,7 +17,7 @@ export const downloadDrawings_verticalLengths_settingsKey = 'downloadDrawings_ve
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (inProgress()) {
-      <div [mepSpinner]="true" mepSpinnerSize="large"></div>
+      <div data-test-id="downloadDrawingsSpinner" [mepSpinner]="true" mepSpinnerSize="large"></div>
     } @else {
       <dx-popup
         #popup
@@ -34,13 +34,24 @@ export const downloadDrawings_verticalLengths_settingsKey = 'downloadDrawings_ve
           <p>{{ t('selectDetailsToInclude') }}</p>
 
           <div>
-            <label><input type="checkbox" [(ngModel)]="includeVerticalLengths" />{{ t('verticalLengths') }}</label>
+            <label>
+              <input
+                data-test-id="downloadDrawingsWithVerticalLengths"
+                type="checkbox"
+                [(ngModel)]="includeVerticalLengths"
+              />
+              {{ t('verticalLengths') }}
+            </label>
           </div>
         </main>
 
         <footer>
-          <button (click)="popup.visible = false" class="theme-button-outline">{{ t('cancel') }}</button>
-          <button (click)="download()" class="theme-button-primary btn-primary">{{ t('download') }}</button>
+          <button data-test-id="cancelDownloadDrawings" (click)="popup.visible = false" class="theme-button-outline">
+            {{ t('cancel') }}
+          </button>
+          <button data-test-id="submitDownloadDrawings" (click)="download()" class="theme-button-primary btn-primary">
+            {{ t('download') }}
+          </button>
         </footer>
       </dx-popup>
     }

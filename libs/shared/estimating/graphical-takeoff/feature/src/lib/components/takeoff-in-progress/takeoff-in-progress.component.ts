@@ -5,6 +5,8 @@ import { SharedUserInterfaceMepSnackbarModule } from '@hcworkspace/shared/user-i
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { LinkToEstimatingComponent } from '../link-to-estimating/link-to-estimating.component';
 
+export const isLinkToEstimatingStep_settingsKey = 'isLinkToEstimatingStep';
+
 @Component({
   selector: 'mep-takeoff-in-progress',
   imports: [TranslocoDirective, LinkToEstimatingComponent, SharedUserInterfaceMepSnackbarModule],
@@ -12,12 +14,10 @@ import { LinkToEstimatingComponent } from '../link-to-estimating/link-to-estimat
   styleUrls: ['./takeoff-in-progress.component.scss'],
 })
 export class TakeoffInProgressComponent {
-  private IS_LINK_TO_ESTIMATE_STEP_KEY = 'isLinkToEstimatingStep';
-
   readonly takeoffInProgress = this.sharedGraphicalTakeoffApi.takeoffInProgress;
 
   readonly isLinkedToEstimatingStepSetting = this.userSettingsApi.linkedSetting<boolean>(
-    this.IS_LINK_TO_ESTIMATE_STEP_KEY,
+    isLinkToEstimatingStep_settingsKey,
     undefined
   );
   readonly snackbarConfig = computed(() => {
