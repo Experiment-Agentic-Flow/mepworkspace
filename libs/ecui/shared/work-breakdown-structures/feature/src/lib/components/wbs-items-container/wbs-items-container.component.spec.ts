@@ -78,7 +78,7 @@ describe('WbsItemsContainerComponent', () => {
   });
 
   it('should emit loader status for checking wbs in use', () => {
-    spyOn(component.wbsDelete, 'emit');
+    jest.spyOn(component.wbsDelete, 'emit');
     component.deleteAlert({ showLoader: true });
     expect(component.wbsDelete.emit).toHaveBeenCalled();
   });

@@ -60,7 +60,6 @@ describe(ChangeHistoryComponent.name, () => {
                 }
               }),
             ],
-            declarations: []
           }).compileComponents();
     });
     beforeEach(() => {

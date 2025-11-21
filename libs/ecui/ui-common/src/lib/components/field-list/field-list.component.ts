@@ -173,7 +173,7 @@ export class FieldListComponent implements OnChanges {
     displayCategories.forEach(dc => {
       dc.members.forEach(member => {
         const field = new FieldChooserFieldInfo(member[dc.memberKeyProperty], member[dc.memberNameProperty]);
-        field.isChecked = disabledMembers.any(dm => dm === field.key);
+        field.isChecked = disabledMembers.some(dm => dm === field.key);
         field.isDisabled = field.isChecked;
         field.headerIcon = dc.iconName;
         field.headerName = dc.categoryName;

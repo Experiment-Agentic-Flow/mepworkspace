@@ -179,7 +179,7 @@ export class CostType {
   static displayNameFromFieldName(item: Object, fieldName: string): string | undefined {
     const lookFor = FieldUtils.toLocaleLowerCase(CostType.displayNamePrefix + fieldName);
 
-    const match = Object.keys(item).firstOrDefault(key => FieldUtils.toLocaleLowerCase(key) === lookFor);
+    const match = Object.keys(item).find(key => FieldUtils.toLocaleLowerCase(key) === lookFor);
 
     if (match) {
       const displayName = item[match];
@@ -388,7 +388,7 @@ export class CostType {
       costTypes.clear();
       costTypesNonDeleted.forEach(ct => costTypes.push(ct));
       costTypesDeleted.forEach(deleteCostType => {
-        if ( ! costTypesNonDeleted.firstOrDefault(c => c.code == deleteCostType.code)) {
+        if ( ! costTypesNonDeleted.find(c => c.code == deleteCostType.code)) {
           deleteCostType.order = ++orderMax;
           costTypes.push(deleteCostType);
         }

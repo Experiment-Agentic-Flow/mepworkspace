@@ -14,13 +14,13 @@
     "PriceUnit": "1",
     "LaborUnit": "1",
     "Quantity": "10.00",
-    "Length": "15.08",
+    "Length": "8.94",
     "Count": "2.00",
     "SearchString": "2 x 3\" EB Duct Bank",
     "Size": "",
     "Source": "Estimate Assemblies",
-    "TotalLabor": "1.406",
-    "TotalPrice": "1,799.13",
+    "TotalLabor": "0.891",
+    "TotalPrice": "1,074.71",
     "Area": ""
   },
   // 1 Custom length and count assembly after Graphical takeoff
@@ -38,12 +38,12 @@
     "PriceUnit": "1",
     "LaborUnit": "1",
     "Count": "2.00",
-    "Length": "15.08",
+    "Length": "8.94",
     "SearchString": "2 x 3\" EB Duct Bank",
     "Size": "",
     "Source": "Estimate Assemblies",
-    "TotalLabor": "2.266",
-    "TotalPrice": "1,835.27",
+    "TotalLabor": "1.751",
+    "TotalPrice": "1,110.85",
     "Area": ""
   }
 ]

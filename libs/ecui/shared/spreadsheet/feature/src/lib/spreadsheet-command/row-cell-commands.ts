@@ -136,7 +136,7 @@ export class RowCellCommands  {
       if (vi.key == ViewInfoKeys.Takeoff) {
         canDo = true;
       } else {
-        const hasGroupRows = viewState.sorts.any(sort => sort.grouping != GroupMode.None);
+        const hasGroupRows = viewState.sorts.some(sort => sort.grouping != GroupMode.None);
         if (hasGroupRows)
           canDo = true;
       }

@@ -31,7 +31,7 @@ export class ContentTreeItem {
 
         // Turn off sibling w/ radio button
         if (this.parent && this.state === ContentTreeState.Checkbox && !this.useCheckbox) {
-            const checked = this.parent.children.firstOrDefault(child => child.isChecked === true && child.id !== this.id);
+            const checked = this.parent.children.find(child => child.isChecked === true && child.id !== this.id);
             if (checked) {
                 checked.checkBoxClicked(false, changed);
             }
@@ -71,11 +71,11 @@ export class ContentTreeItem {
     private childChecked(changed: {id: string, checked: boolean}[]) {
         this.isChecked = this.checkChecked();
         if (this.isChecked === true) {
-            if (!changed.any(af => af.id === this.id)) {
+            if (!changed.some(af => af.id === this.id)) {
                 changed.push({id: this.id, checked: this.isChecked});
             }
         } else if (this.isChecked === false) {
-            if (!changed.any(af => af.id === this.id)) {
+            if (!changed.some(af => af.id === this.id)) {
                 changed.push({id: this.id, checked: this.isChecked});
             }
         } 

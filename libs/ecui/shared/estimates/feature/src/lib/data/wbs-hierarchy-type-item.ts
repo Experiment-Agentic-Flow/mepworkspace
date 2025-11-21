@@ -160,7 +160,7 @@ export class WbsHierarchy extends WbsHierarchyBase implements FieldValueRec, Vie
   }
 
   isMyIdOrTypeId(id: string): boolean {
-    return this.id == id || this.wbsTypes.firstOrDefault((wt) => wt.id == id) != undefined;
+    return this.id == id || this.wbsTypes.find((wt) => wt.id == id) != undefined;
   }
 }
 
@@ -386,7 +386,7 @@ export class WbsType extends WbsTypeBase implements FieldValueRec, ViewRecParent
   get unassignedWbsItem(): WbsItem | undefined {
     // cache this the first time it is requested
     if (!this._unassignedWbsItem) {
-      this._unassignedWbsItem = this.wbsItems.firstOrDefault((wbsItem) => wbsItem.isUnassignedWbsItem);
+      this._unassignedWbsItem = this.wbsItems.find((wbsItem) => wbsItem.isUnassignedWbsItem);
     }
 
     return this._unassignedWbsItem;
@@ -681,7 +681,7 @@ export class WbsItem extends WbsItemBase {
       const parentWbsItemId = this.parentWbsItemId;
       const parentWbsType = this.wbsType.parentWbsType;
       if (parentWbsType) {
-        const parentWbsItem = parentWbsType.wbsItems.firstOrDefault(wbsItem => wbsItem.id === parentWbsItemId);
+        const parentWbsItem = parentWbsType.wbsItems.find(wbsItem => wbsItem.id === parentWbsItemId);
         if (parentWbsItem)
           this._parentWbsItem = parentWbsItem;
       }

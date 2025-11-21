@@ -42,7 +42,6 @@ describe('FilterRowComponent', () => {
         }),
         StoreModule.forRoot({}), UiCommonModule
       ],
-      declarations: [],
       providers: [
         { provide: Store },
         { provide: StateService, useFactory: () => stateServiceStub }

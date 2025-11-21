@@ -7,23 +7,21 @@ import { CookieService } from 'ngx-cookie-service';
 import { TranslocoModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { FormatDatePipe } from './components/pipes/format-date.pipe';
-import { TwineCommonDirectivesModule } from './components/directives/twine-common-directives.module';
+
 import { NonDeletedPipe } from './components/pipes/non-deleted-pipe';
 
 @NgModule({
     imports: [
-        CommonModule,
-        TwineCommonDirectivesModule,
-        TranslocoModule,
-        TranslocoLocaleModule,
-        BusyDirective, FormatDatePipe, NonDeletedPipe
-    ],
+    CommonModule,
+    TranslocoModule,
+    TranslocoLocaleModule,
+    BusyDirective, FormatDatePipe, NonDeletedPipe
+],
     exports: [
-        BusyDirective,
-        TwineCommonDirectivesModule,
-        FormatDatePipe,
-        NonDeletedPipe,
-    ],
+    BusyDirective,
+    FormatDatePipe,
+    NonDeletedPipe,
+],
     providers: [CookieService]
 })
 export class UtilsCommonModule {

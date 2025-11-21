@@ -68,7 +68,7 @@ export class AssembliesContainerComponent implements OnInit, OnDestroy {
     this.initializeFromWbsHierarchies(this.wbsHierarchies);
 
     if (this.browseByWbsHierarchyId != undefined) {
-      if (this.browseByWbsHierarchyId && !this.wbsHierarchiesAndNone.any((wh) => wh.id == this.browseByWbsHierarchyId))
+      if (this.browseByWbsHierarchyId && !this.wbsHierarchiesAndNone.some((wh) => wh.id == this.browseByWbsHierarchyId))
         this.browseByWbsHierarchyId = this.wbsHierarchiesAndNone[0].id;
 
       this.browseByWbsChanged(this.browseByWbsHierarchyId, true);
@@ -167,7 +167,7 @@ export class AssembliesContainerComponent implements OnInit, OnDestroy {
 
     this.assembliesFacade.deletedAssemblyId$.pipe(takeUntil(this.unsubscribe)).subscribe(deletedAssemblyId => {
       if (deletedAssemblyId) {
-        const assembly = this.assemblies.firstOrDefault(assembly => assembly.id === this.idRemoving);
+        const assembly = this.assemblies.find(assembly => assembly.id === this.idRemoving);
         if (assembly) this.assemblies.remove(assembly);
 
         this.showSnackbar(
@@ -305,7 +305,7 @@ export class AssembliesContainerComponent implements OnInit, OnDestroy {
     }
 
     if (key === MoreKeys.Duplicate) {
-      const assembly = this.assemblies.firstOrDefault(a => a.id === assemblyId);
+      const assembly = this.assemblies.find(a => a.id === assemblyId);
       const duplicateAssembly = this.cloneAssembly(assembly);
       duplicateAssembly.description = FieldUtils.getCopyOfName(duplicateAssembly.description, this.assemblies.map(e => e.description), 
         AssemblyDto.constraints.description.maxLength, this.translation.translate("copyOf"), this.translation.translate("copyCountOf"));
@@ -352,7 +352,7 @@ export class AssembliesContainerComponent implements OnInit, OnDestroy {
 
     this.browseByWbsHierarchyId = wbsHierarchyId;
 
-    this.browseByWbsHierarchy = this.wbsHierarchiesAndNone.firstOrDefault((wh) => wh.id === wbsHierarchyId);
+    this.browseByWbsHierarchy = this.wbsHierarchiesAndNone.find((wh) => wh.id === wbsHierarchyId);
 
     if (this.browseByWbsHierarchy && this.browseByWbsHierarchy.wbsTypes.length) {
       this.leafWbsHierarchyId = this.browseByWbsHierarchy.wbsTypes.last().id;
@@ -527,7 +527,7 @@ export class AssembliesContainerComponent implements OnInit, OnDestroy {
 
   // Assembly has members and/or variables
   checkForHasDetails(assemblyId) {
-    const assembly = this.assemblies.firstOrDefault(assembly => assembly.id === assemblyId);
+    const assembly = this.assemblies.find(assembly => assembly.id === assemblyId);
     if (assembly) {
       if (assembly.members.length > 0 || assembly.variables.length > 0) {
         this.deleteAssemblyhasDetails = true;
@@ -538,7 +538,7 @@ export class AssembliesContainerComponent implements OnInit, OnDestroy {
   }
 
   assemblyDeleteConfirmOk() {
-    const assembly = this.assemblies.firstOrDefault(assembly => assembly.id === this.idRemoving);
+    const assembly = this.assemblies.find(assembly => assembly.id === this.idRemoving);
     if (assembly) this.assembliesFacade.deleteAssembly(assembly.id);
   }
 

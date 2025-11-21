@@ -17,8 +17,8 @@ import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
     UiCommonModule,
     UtilsCommonModule,
     TranslocoModule,
-    TranslocoLocaleModule
-  ],
-  declarations: [ KeyQuantityTypeTableComponent]
+    TranslocoLocaleModule,
+    KeyQuantityTypeTableComponent
+  ]
 })
 export class SharedKeyQuantityTypesFeatureModule {}

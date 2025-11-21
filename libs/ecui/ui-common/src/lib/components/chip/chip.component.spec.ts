@@ -77,7 +77,6 @@ describe(`Input ${ChipComponent.name}`, () => {
 
   beforeEach(async() => {
     await TestBed.configureTestingModule({
-      declarations: [],
       imports: [ChipComponent, FormsModule, HttpClientModule, UiCommonModule]
     }).compileComponents();
   });
