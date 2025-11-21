@@ -4,7 +4,7 @@
         <div class="size-rating-label-icon-container">
             <label class="size-rating-section-label-text">{{t('cable.details.sizeRating')}}</label>
         </div>
-        <div class="dropdown-container" style="width: 242px;">
+        <div class="dropdown-container" style="width: 424px;">
             <div class="dropdown-label-container">
                 <label class="dropdown-size-label">{{t('cable.details.sizeRating')}}</label>
                 <div class="override-button-container">
@@ -15,7 +15,7 @@
                 </div>
             </div>
              @let isDisabled = cableSize.setting.isAuto || !isInputEnabledSignal();
-            <div class="dropdown-input-container" [ngClass]="{'disabled' : isDisabled }" style="width: 224px;">
+            <div class="dropdown-input-container" [ngClass]="{'disabled' : isDisabled }" style="width: 100%;">
                 <mat-select id="sizerating" class="dropdown-input-text dropdown-icon-16" [ngModel]="getDisplayedSelectedSizeId(cableSize.setting, cableSize.opts)"
                     (selectionChange)="onUpdateSizeId($event)" [ngClass]="{'disabled' : cableSize.setting.isAuto}"
                     [disabled] = isDisabled>
