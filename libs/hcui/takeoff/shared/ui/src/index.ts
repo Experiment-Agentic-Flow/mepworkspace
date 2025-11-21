@@ -1,2 +1,3 @@
 export * from './lib/components/templates/count-length-cell-template/count-length-cell-template.component';
 export * from './lib/components/templates/count-length-cell-template/count-length-cell-template-extension-methods';
+export * from './lib/components/templates/count-length-edit-cell-template/count-length-edit-cell-template.component';

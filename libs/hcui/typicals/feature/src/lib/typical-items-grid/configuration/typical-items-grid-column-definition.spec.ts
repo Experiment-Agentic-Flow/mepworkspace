@@ -10,10 +10,11 @@ import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { DiscountMultiplierCellTemplateComponent } from '@hcworkspace/takeoff/estimate/ui';
 import { Column } from 'devextreme/ui/data_grid';
 import { CountLengthCellTemplateComponent } from '@hcworkspace/hcui/takeoff/shared/ui';
-import { QuantityColumnFactory, SourceCellTemplateComponent } from '@hcworkspace/takeoff/estimate/feature';
+import { SourceCellTemplateComponent } from '@hcworkspace/takeoff/estimate/feature';
 import { MockService } from 'ng-mocks';
 import { WbsColumnFactory } from '@hcworkspace/hcui/wbs/feature';
 import { MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { QuantityColumnFactory } from '@hcworkspace/hcui/takeoff/shared/util';
 
 describe('TypicalItemsGridColumnDefinition', () => {
   beforeEach(() => {

@@ -4,15 +4,17 @@ import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { WbsColumnFactory } from '@hcworkspace/hcui/wbs/feature';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import {
-  createColumnOptions,
-  MEPColumnOptions,
-} from '@hcworkspace/shared/user-interface/mep-grid';
+import { createColumnOptions, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { Origin } from '@hcworkspace/takeoff/estimate/model';
 import { DiscountMultiplierCellTemplateComponent } from '@hcworkspace/takeoff/estimate/ui';
 import { TranslocoService } from '@jsverse/transloco';
-import { QuantityColumnFactory } from '../../../services/quantity-column.factory';
+import { QuantityColumnFactory } from '@hcworkspace/hcui/takeoff/shared/util';
 import { SourceCellTemplateComponent } from '../../templates/source-cell-template/source-cell-template.component';
+import {
+  CountLengthCellTemplateComponent,
+  CountLengthEditCellTemplateComponent,
+} from '@hcworkspace/hcui/takeoff/shared/ui';
+
 @Injectable()
 export class TakeoffAuditTrailGridColumnDefinition {
   workBreakdownColumns: MEPColumnOptions[] = [];
@@ -122,9 +124,28 @@ export class TakeoffAuditTrailGridColumnDefinition {
     allowFiltering: true,
   });
 
-  length = this.quantityColumnFactory.createQuantityColumn('length');
-
-  count = this.quantityColumnFactory.createQuantityColumn('count');
+  length = this.quantityColumnFactory.createQuantityColumn(
+    'length',
+    {
+      templateName: 'countLengthTemplate',
+      component: CountLengthCellTemplateComponent,
+    },
+    {
+      templateName: 'countLengthEditCellTemplate',
+      component: CountLengthEditCellTemplateComponent,
+    }
+  );
+  count = this.quantityColumnFactory.createQuantityColumn(
+    'count',
+    {
+      templateName: 'countLengthTemplate',
+      component: CountLengthCellTemplateComponent,
+    },
+    {
+      templateName: 'countLengthEditCellTemplate',
+      component: CountLengthEditCellTemplateComponent,
+    }
+  );
 
   quantityCountLength = this.quantityColumnFactory.createQuantityColumnGroup(this.length, this.count);
 
@@ -278,5 +299,4 @@ export class TakeoffAuditTrailGridColumnDefinition {
           ? `${drawing.numberText} - ${drawing.name}`
           : drawing.name;
   }
-
 }
