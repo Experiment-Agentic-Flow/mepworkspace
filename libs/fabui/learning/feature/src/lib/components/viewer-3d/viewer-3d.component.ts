@@ -1,5 +1,6 @@
-import { Component, CUSTOM_ELEMENTS_SCHEMA, signal, AfterViewInit, ElementRef, ViewChild, OnInit } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, signal, AfterViewInit, ElementRef, ViewChild, OnInit, inject, Signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { ModelPanelComponent } from './components/model-panel/model-panel.component';
 
 @Component({
@@ -11,13 +12,26 @@ import { ModelPanelComponent } from './components/model-panel/model-panel.compon
   styleUrls: ['./viewer-3d.component.scss'],
 })
 export class Viewer3dComponent implements OnInit, AfterViewInit {
+  private featureFlagsApi = inject(FeatureFlagsApi);
+  
+  // Feature flag for 3D viewer
+  show3DViewer!: Signal<boolean>;
   @ViewChild('viewer', { read: ElementRef }) viewerElement?: ElementRef;
   @ViewChild(ModelPanelComponent) modelPanel?: ModelPanelComponent;
   
   modelUrl = signal<string>('/assets/models/duct-spool-example.trb');
   viewerInstance: any = null; // Will hold the Web3D viewer instance
   
+  constructor() {
+    // Initialize feature flag in constructor (Mike's pattern)
+    this.show3DViewer = this.featureFlagsApi.getFlagStatus('Corsa_ProjectDetails_3DViewer');
+  }
+  
   ngOnInit(): void {
+    // Check feature flag before initializing
+    if (!this.show3DViewer()) {
+      return;
+    }
     // Add global error handlers to catch any unhandled errors
     window.addEventListener('unhandledrejection', (event) => {
       console.error('🚨 Unhandled Promise Rejection:', event.reason);
@@ -51,6 +65,11 @@ export class Viewer3dComponent implements OnInit, AfterViewInit {
   }
   
   ngAfterViewInit(): void {
+    // Check feature flag before initializing viewer
+    if (!this.show3DViewer()) {
+      return;
+    }
+    
     // Listen for viewer events
     if (this.viewerElement) {
       const viewer = this.viewerElement.nativeElement;

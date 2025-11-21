@@ -66,3 +66,19 @@ tc-fab-viewer-3d {
     line-height: 1;
   }
 }
+
+// Feature disabled message
+.feature-disabled-message {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 2rem;
+  background-color: #f9fafb;
+  
+  p {
+    font-size: 1.125rem;
+    color: var(--modus-gray-7, #6a6e79);
+    text-align: center;
+  }
+}
