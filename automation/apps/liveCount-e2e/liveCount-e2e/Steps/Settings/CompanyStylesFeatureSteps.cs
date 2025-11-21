@@ -94,7 +94,7 @@ namespace liveCount_e2e.Steps.Settings
     [When(@"the estimator edit the company style, imports a company style into the job styles and draw an arrow")]
     public void WhenTheEstimatorEditTheCompanyStyleImportsACompanyStyleIntoTheJobStylesAndDrawAnArrow()
     {
-      PointCoords[] selectArrowCoords = { new(140, 85) };
+      PointCoords[] selectArrowCoords = { new(209, 85) };
 
       _settingsStyleHelper.EditSettingStyles();
       _settingsStyleHelper.ImportCompanyStyleToJobStyles();
