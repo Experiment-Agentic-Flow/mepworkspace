@@ -26,10 +26,7 @@ import {
 } from '@hcworkspace/shared/estimating/drawings/model';
 import { SHARED_ESTIMATING_DRAWINGS_CONFIG } from '@hcworkspace/shared/estimating/drawings/tokens';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import {
-  SharedGraphicalTakeoffApi,
-  SharedGraphicalTakeoffFeatures,
-} from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { DialogFnsType } from '@hcworkspace/shared/legacy/util';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
@@ -43,7 +40,6 @@ import {
   defaultDeleteToolbarItem,
   MEPToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { Logger } from '@hcworkspace/shared/utilities/logger';
 import { TranslocoService } from '@jsverse/transloco';
 import { ItemClickEvent } from 'devextreme/ui/context_menu';
 import { RowUpdatedEvent, RowUpdatingEvent } from 'devextreme/ui/data_grid';
@@ -183,12 +179,10 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
     private dialogService: MepDialogService,
     private drawingsFacade: DrawingsFacade,
     private estimatesApi: EstimatesApi,
-    private logger: Logger,
     private newDrawingsListGridConfig: DrawingGridConfig,
     private readonly projectsApi: ProjectsApi,
     private router: Router,
     private scalesService: ScalesService,
-    private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
     private sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures,
     private toastService: ToastService,
     private translocoService: TranslocoService,
