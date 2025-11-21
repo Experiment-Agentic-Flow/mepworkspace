@@ -492,9 +492,7 @@ describe('AnnotationPropertiesComponent', () => {
     });
 
     it('should contain the custom section, if provided as input, in the default order and handle reordering and collapsing', () => {
-      createComponent();
-      fixture.componentRef.setInput('customPanel', { template: '', title: signal('DummyTitle') });
-      fixture.detectChanges();
+      createComponent({ customPanel: { template: '' as any, title: signal('DummyTitle') } });
 
       // Default order
       const sections = component.annotationDetailsSections();
