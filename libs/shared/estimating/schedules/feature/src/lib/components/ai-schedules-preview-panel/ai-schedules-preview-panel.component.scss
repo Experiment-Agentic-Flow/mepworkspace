@@ -1,5 +1,9 @@
 @use 'trimbleThemes/theme.scss' as *;
 
+.schedule {
+  margin-bottom: 16px;
+}
+
 .schedule-name {
   font-size: $font-size-14;
   font-weight: $font-weight-bold;

@@ -240,7 +240,12 @@ export class SchedulesEffects {
           action.entityId === this.estimatesApi.selectedEstimateId()
       ),
       map((action) => {
-        const listName = action.exists ? `${action.description}_${this.getDateTimeString()}` : action.description;
+        const existsInContentLists = action.exists;
+        const existsInAiSchedules = this.schedulesFacade.aiSchedules().some(
+          schedule => schedule.name === action.description
+        );
+        const isDuplicate = existsInContentLists || existsInAiSchedules;
+        const listName = isDuplicate ? `${action.description}_${this.getDateTimeString()}` : action.description;
         return SchedulesActions.getAiDesignationsSuccess({ listName });
       })
     )
