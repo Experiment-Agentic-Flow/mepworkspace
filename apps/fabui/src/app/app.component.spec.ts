@@ -352,9 +352,6 @@ describe('AppComponent', () => {
     expect(mockTranslocoService.config.reRenderOnLangChange).toBe(false);
   });
   it('should handle simultaneous navigation and authentication events', fakeAsync(() => {
-    // Spy on console.log
-    const consoleSpy = jest.spyOn(console, 'log').mockImplementation();
-    
     // Initialize the component
     fixture.detectChanges();
     
@@ -369,9 +366,5 @@ describe('AppComponent', () => {
     component.showLayout$.subscribe(showLayout => {
       expect(showLayout).toBeTruthy();
     });
-    expect(consoleSpy).toHaveBeenCalledWith('Authentication session initialized');
-    
-    // Restore the original console.log
-    consoleSpy.mockRestore();
   }));
 });

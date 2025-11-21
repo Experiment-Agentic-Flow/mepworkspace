@@ -10,7 +10,6 @@ describe(PanelToolbarComponent.name, () => {
   beforeEach(async() => {
     await TestBed.configureTestingModule({
       imports: [PanelToolbarComponent, UiCommonModule],
-      declarations: [],
       providers: []
     }).compileComponents();
   });

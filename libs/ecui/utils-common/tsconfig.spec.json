@@ -4,7 +4,8 @@
     "outDir": "../../../../dist/out-tsc/libs/utils-common",
     "types": ["jest"],
     "useDefineForClassFields": false,
-    "esModuleInterop": true
+    "esModuleInterop": true,
+    "isolatedModules": true
   },
   "files": ["src/test.ts", "src/lib/services/multi-window/mock-multi-window-service.ts"],
   "include": ["**/*.spec.ts", "**/*.d.ts", "src/lib/services/multi-window/mock-multi-window-service.ts"]

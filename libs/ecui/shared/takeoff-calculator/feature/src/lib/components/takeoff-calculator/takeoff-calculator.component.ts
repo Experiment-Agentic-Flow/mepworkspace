@@ -514,7 +514,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     const pass = this.passTable?.currentPass;
     if (pass && pass.values) {
       pass.values.forEach(pv => {
-        const takeoffVariable = this.variablesList.firstOrDefault(tv => tv.variable.name == pv.name);
+        const takeoffVariable = this.variablesList.find(tv => tv.variable.name == pv.name);
         if (takeoffVariable) {
           takeoffVariable.linkedIcon = TakeoffVariable.linkedIcon;
 
@@ -522,7 +522,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
             takeoffVariable.textInputLogic.errorCode = "";
 
           if (pv.annotationId) {
-            const annotation = this.annotationGroups.firstOrDefault(ag => ag.id === pv.annotationId);
+            const annotation = this.annotationGroups.find(ag => ag.id === pv.annotationId);
             if ( ! annotation)
               takeoffVariable.linkedIcon = TakeoffVariable.linkBrokenIcon;
             else {
@@ -541,9 +541,9 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     let numberOf = 0;
     if (this.passTable) {
       this.passTable.passes.forEach(pass => {
-        const outOfSync = pass.values.any(pv => {
+        const outOfSync = pass.values.some(pv => {
           if (pv.annotationId) {
-            const annotation = this.annotationGroups.firstOrDefault(ag => ag.id === pv.annotationId);
+            const annotation = this.annotationGroups.find(ag => ag.id === pv.annotationId);
             if (annotation) {
               const result = this.getAnnotationValueByUnit(annotation, pv.unit);
               if (result.value == undefined || !this.isNearlyEqual(result.value, pv.value)) {
@@ -631,14 +631,14 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   updateLinkButtons() {
     this.showLinkButtons = this.canLinkVariables;
     if (!this.showLinkButtons && this.variablesList) {
-      this.showLinkButtons = this.variablesList.any(takeoffVariable =>  { return !!takeoffVariable.annotationId; });
+      this.showLinkButtons = this.variablesList.some(takeoffVariable =>  { return !!takeoffVariable.annotationId; });
     }
   }
 
   updateShowLinkedButtons() {
     this.showShowLinkedButtons = this.canLinkVariables;
     if (!this.showShowLinkedButtons && this.variablesList) {
-      this.showShowLinkedButtons = this.variablesList.any(takeoffVariable =>  { return !!takeoffVariable.annotationId; });
+      this.showShowLinkedButtons = this.variablesList.some(takeoffVariable =>  { return !!takeoffVariable.annotationId; });
     }
   }
  
@@ -673,7 +673,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   get disabledAddSubtract(): boolean {
     let isDisabled = false;
     let isDisablingError =
-      this.variablesList.any(
+      this.variablesList.some(
         (x) =>
           x.textInputLogic.hasError &&
           x.textInputLogic.errorCode !== TakeoffVariable.valueBelowMinWarnCode &&
@@ -725,7 +725,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
         const value = variable.textInputLogic.floatingPointValue;
         let choiceName = "";
         if (variable.variable.choices) {
-          const choice = variable.variable.choices.firstOrDefault(c => c.code == value);
+          const choice = variable.variable.choices.find(c => c.code == value);
           if (choice)
             choiceName = choice.name;
         }
@@ -774,7 +774,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
       if (this.passTable) {
         const pass = this.passTable.currentPass;
         if (pass.type == PassType.New) {
-          const passValue = pass.values.firstOrDefault(pv => pv.name === variableName);
+          const passValue = pass.values.find(pv => pv.name === variableName);
           if (passValue) {
             passValue.value = value;
             passValue.valueName = valueName;
@@ -795,7 +795,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
 
   updateCalculatorValueChange(values: VariableValue[], variables: Variable[], name: string, value: number, valueName: string, drawingId: string, annotationId: string): boolean {
     let changed = false;
-    const existingValue = values.firstOrDefault((v) => v.name === name);
+    const existingValue = values.find((v) => v.name === name);
 
     if (existingValue) {
       if (existingValue.value !== value) {
@@ -812,7 +812,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
         changed = true;
       }
     } else {
-      const variable = variables.firstOrDefault((v) => v.name === name);
+      const variable = variables.find((v) => v.name === name);
       if (variable) {
         values.push(new VariableValue(variable.name, value, variable.unit, valueName, drawingId, annotationId));
         changed = true;
@@ -843,7 +843,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
       if (update) {
         this.updateQuantity.emit(valuesAndResults);
       } else {
-        if (!valuesAndResults.results.any((r) => r.value != 0)) {
+        if (!valuesAndResults.results.some((r) => r.value != 0)) {
           const key = "passes." + (subtract ? "nothingtoSubtract" : "nothingtoAdd");  
           this.showSnackBar(key, undefined, SnackbarEntryMessageType.Warning);
           return;
@@ -1048,7 +1048,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   createAutoFormulaFromFormulaId(formulaId: string): Formula {
     let formula: Formula = undefined;
     let unit = Formula.decomposeAutoFormulaId(formulaId);
-    const unitNumber = this.allUnits.firstOrDefault((unitWithCode) => unitWithCode.code === "");
+    const unitNumber = this.allUnits.find((unitWithCode) => unitWithCode.code === "");
     const unitTypeNameOfNumber = unitNumber?.unitTypeDisplayName;
     formula = FormulaTools.createAutoFormula(
       unit,
@@ -1299,7 +1299,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     if (this.formulaSelectLogic.hasValue) {
       const formulaName = this.formulaSelectLogic.value;
       if (formulaName) {
-        let match = this.formulasForSelect.firstOrDefault(f => f.name === formulaName);
+        let match = this.formulasForSelect.find(f => f.name === formulaName);
         if (match) {
           this.formulaSelectionChanged(match);
         } else {
@@ -1377,7 +1377,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   private getVariableUnitTypeName(variable: Variable): string {
     let variableUnitTypeName: string = UnitTypeTypeName.Count;
     if (this.allUnits) {
-      const variableUnit = this.allUnits.firstOrDefault((unit) => unit.code === variable.unit);
+      const variableUnit = this.allUnits.find((unit) => unit.code === variable.unit);
 
       if (variableUnit) {
         variableUnitTypeName = variableUnit.unitTypeDisplayName;
@@ -1390,7 +1390,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   getAnnotationValueByUnit(annotationGroup: AnnotationGroup, unit: string): { value: number, unit: string, annotationUnitTypeName: string } {
     let result = { value: 0, unit: "", annotationUnitTypeName: "" };
     if (this.allUnits) {
-      const unitByCode = this.allUnits.firstOrDefault(unitByCode => unitByCode.code === unit);
+      const unitByCode = this.allUnits.find(unitByCode => unitByCode.code === unit);
       if (unitByCode)
         result = this.getAnnotationValueByUnitTypeName(annotationGroup, unit, unitByCode.unitTypeDisplayName);
     }
@@ -1483,8 +1483,8 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     this.showAddSubButtons = pass.type === PassType.New;
     this.showTakeoff2DButton = pass.type === PassType.New && this.enableTakeoff2D;      
     pass.values.forEach(passValue => {
-      const tcv = this.takeoffCalculatorValues.firstOrDefault(tcv => tcv.name === passValue.name);
-      const tv = this.variablesList.firstOrDefault(tv => tv.variable.name === passValue.name);
+      const tcv = this.takeoffCalculatorValues.find(tcv => tcv.name === passValue.name);
+      const tv = this.variablesList.find(tv => tv.variable.name === passValue.name);
       if ( ! tv)
         console.log("passNextPrev no matching TakeoffVariable for: " + passValue.name + "' on pass '" + pass.passNumber + '"');
       else
@@ -1516,7 +1516,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     this.showAddSubButtons = pass.type === PassType.New;
     this.showTakeoff2DButton = pass.type === PassType.New && this.enableTakeoff2D;      
     pass.values.forEach(passValue => {
-      const tv = this.variablesList.firstOrDefault(tv => tv.variable.name === passValue.name);
+      const tv = this.variablesList.find(tv => tv.variable.name === passValue.name);
       if ( ! tv)
         console.log("setupCalcControlsFromPass no matching TakeoffVariable for: '" + passValue.name + "' on pass '" + pass.passNumber + '"');
       else
@@ -1559,7 +1559,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     let numberOfChanges = 0;
     if (variableValues) {
       variableValues?.forEach((variableValue) => {
-        let takeoffVariable = this.variablesList.firstOrDefault(tv => tv.variable.name === variableValue.name);
+        let takeoffVariable = this.variablesList.find(tv => tv.variable.name === variableValue.name);
         if (takeoffVariable) {
           let value = takeoffVariable.textInputLogic.floatingPointValue;
           
@@ -1687,7 +1687,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   }
 
   setVariableIsAutoLink(takeoffVariable: TakeoffVariable) {
-    const variableUnit = this.allUnits.firstOrDefault((unit) => unit.code === takeoffVariable.variable.unit);
+    const variableUnit = this.allUnits.find((unit) => unit.code === takeoffVariable.variable.unit);
     if (variableUnit && !(variableUnit.dimensionWeight || variableUnit.dimensionTime || variableUnit.dimensionMoney)) {
       if (variableUnit.dimensionLength === 0) {
         takeoffVariable.isCurrentAutoLink = true;
@@ -1870,7 +1870,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     if (toolDimensionLength == undefined)
       return false;
 
-    const variableUnit = this.allUnits.firstOrDefault((unit) => unit.code === takeoffVariable.variable.unit);
+    const variableUnit = this.allUnits.find((unit) => unit.code === takeoffVariable.variable.unit);
     if (variableUnit && !(variableUnit.dimensionWeight || variableUnit.dimensionTime || variableUnit.dimensionMoney)) {
       return toolDimensionLength >= variableUnit.dimensionLength;
     }

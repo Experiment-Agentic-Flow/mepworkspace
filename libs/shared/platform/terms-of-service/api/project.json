@@ -1,0 +1,8 @@
+{
+  "name": "shared-platform-terms-of-service-api",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/shared/platform/terms-of-service/api/src",
+  "prefix": "mep",
+  "tags": ["scope:shared", "type:api", "domain:terms-of-service"],
+  "projectType": "library"
+}

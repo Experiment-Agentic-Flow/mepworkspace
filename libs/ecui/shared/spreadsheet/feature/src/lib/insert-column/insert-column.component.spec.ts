@@ -12,8 +12,7 @@ describe('InsertColumnComponent', () => {
 
   beforeEach(async() => {
     await TestBed.configureTestingModule({
-      declarations: [InsertColumnComponent],
-      imports: [RouterTestingModule, UiCommonModule, 
+      imports: [RouterTestingModule, UiCommonModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
@@ -21,7 +20,8 @@ describe('InsertColumnComponent', () => {
              defaultLang: 'en',
           }
         }),
-        TranslocoLocaleModule
+        TranslocoLocaleModule,
+        InsertColumnComponent
       ]
     }).compileComponents();
   });
@@ -43,7 +43,7 @@ describe('InsertColumnComponent', () => {
     component.insertColumnManager.insertedCallback = ids => {
       ids = selectedIds;
     };
-    const closeSpy = spyOn(component.close, 'emit');
+    const closeSpy = jest.spyOn(component.close, 'emit');
     component.onSelectedFieldIds(selectedIds);
     expect(closeSpy).toHaveBeenCalled();
 

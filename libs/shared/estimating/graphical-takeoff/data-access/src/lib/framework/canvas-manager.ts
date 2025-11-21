@@ -236,6 +236,7 @@ export class CanvasManager {
       fireRightClick: true,
       fireMiddleClick: true,
       selection: true,
+      selectionFullyContained: true,
       selectionKey: 'ctrlKey',
     };
     ActiveCanvas.canvas = new fabric.MepCanvas(options.canvasId, canvasOptions);

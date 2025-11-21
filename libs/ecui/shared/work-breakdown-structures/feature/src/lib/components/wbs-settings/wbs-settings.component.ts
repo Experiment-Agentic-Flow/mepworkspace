@@ -172,7 +172,7 @@ export class WbsSettingsComponent implements OnInit, OnDestroy {
       this.lastModifiedBy = update.wbsHierarchy.lastModifiedBy;
 
       if (this.wbsHierarchy.id === update.wbsHierarchy.id) {
-        if (update.patch.items.any(item => item.path.includes("isOnline"))) {
+        if (update.patch.items.some(item => item.path.includes("isOnline"))) {
           if (update.wbsHierarchy.isOnline) {
             this.showSnackbar(
               this.translation.translate('libraries.systemLevelTables.snackBar.successfullySetToOnline'),
@@ -371,7 +371,7 @@ export class WbsSettingsComponent implements OnInit, OnDestroy {
   }
 
   get getHierarchyError() {
-    return this.levels.any((level) => level.nameLogic.hasError);
+    return this.levels.some((level) => level.nameLogic.hasError);
   }
 
   saveSettings() {

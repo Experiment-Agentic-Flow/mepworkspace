@@ -134,7 +134,6 @@ describe(TestTabsComponent.name, () => {
 
   beforeEach(async() => {
     await TestBed.configureTestingModule({
-      declarations: [],
       imports: [TestTabsComponent, TabComponent, TabsComponent, UtilsCommonModule]
     }).compileComponents();
   });

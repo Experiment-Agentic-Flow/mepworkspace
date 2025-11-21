@@ -1,20 +1,20 @@
 import { Injectable } from '@angular/core';
-import { UrlTree, Router } from '@angular/router';
-import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { Router, UrlTree } from '@angular/router';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { TermsOfServiceFacade } from '@hcworkspace/shared/platform/terms-of-service/data-access';
+import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { TermsOfServiceApi } from '@hcworkspace/shared/platform/terms-of-service/api';
 import { Observable, combineLatest, of } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
 import { ROUTE_PATHS } from '../../app.constants';
 @Injectable({
   providedIn: 'root',
 })
-export class AccessGuard  {
+export class AccessGuard {
   constructor(
     private customerFacade: CustomerFacade,
     private licenseFacade: LicenseFacade,
     private mepAuthenticationFacade: MepAuthenticateFacade,
-    private termsOfServiceFacade: TermsOfServiceFacade,
+    private termsOfServiceApi: TermsOfServiceApi,
     private router: Router
   ) {}
 
@@ -23,7 +23,7 @@ export class AccessGuard  {
       this.customerFacade.customerSelected$,
       this.licenseFacade.licenseCheckedOut$,
       this.mepAuthenticationFacade.sessionAcquired$,
-      this.termsOfServiceFacade.isTermsAccepted$
+      this.termsOfServiceApi.isTermsAccepted$,
     ]).pipe(
       switchMap(([isSelectedCustomer, isLicenseCheckedOut, isSessionAcquired, isTermsAccepted]) => {
         if (isSelectedCustomer && isLicenseCheckedOut && isSessionAcquired && isTermsAccepted) {
@@ -36,7 +36,7 @@ export class AccessGuard  {
           if (isLicenseCheckedOut && isSessionAcquired) {
             return this.buildTree(ROUTE_PATHS.ESTIMATES);
           }
-          
+
           if (!isTermsAccepted) {
             this.mepAuthenticationFacade.logout();
             return of(false);

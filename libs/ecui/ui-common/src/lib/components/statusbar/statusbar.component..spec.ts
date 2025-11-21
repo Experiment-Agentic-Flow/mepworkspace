@@ -11,7 +11,6 @@ describe(StatusBarComponent.name, () => {
     beforeEach(async() => {
       await TestBed.configureTestingModule({
         imports: [StatusBarComponent],
-        declarations: []
       }).compileComponents();
     });
   

@@ -192,7 +192,7 @@ export class ChipSelectionLogic {
     const selection = new ChipSelection();
 
     if (!this.multiple) {
-      const current = items.firstOrDefault(i => i.isSelected);
+      const current = items.find(i => i.isSelected);
       if (current && current.id !== chipId) {
         current.deselect();
         selection.addedToDeselected = [current.id];

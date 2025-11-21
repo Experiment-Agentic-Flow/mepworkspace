@@ -29,9 +29,6 @@ describe('FilterPanelComponent', () => {
         }),
         UiCommonModule
       ],
-      declarations: [],
-      providers: [
-      ]
     })
       .compileComponents();
   });

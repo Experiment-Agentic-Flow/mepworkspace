@@ -23,6 +23,7 @@ import {
   defaultCustomButtonToolbarItem,
   defaultCustomHtmlToolbarItem,
   getDefaultCustomButtonToolbarItem,
+  getToolbarSeparator,
   MEPToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@jsverse/transloco';
@@ -66,6 +67,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   @ViewChild('columnPickerPopupTemplate') columnPickerTemplate: TemplateRef<any>;
   @ViewChild('columnGroupingPopupTemplate') columnGroupingTemplate: TemplateRef<any>;
   @ViewChild('itemsCountTemplate', { static: true }) itemsCountTemplate: TemplateRef<any>;
+  @ViewChild('filtersCountTemplate', { static: true }) filtersCountTemplate: TemplateRef<any>;
   @ContentChildren(MEPTemplateDirective) mepTemplateDirectives: QueryList<MEPTemplateDirective>;
   @Input() isLoadPanelDisabled = false;
   @Input() gridOptions: MEPGridOptions;
@@ -91,6 +93,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
 
   totalItemsCount = signal(0);
   selectedItemsCount = signal(0);
+  filtersCount = signal(0);
 
   private isDataGridEmpty$ = new BehaviorSubject(false);
   private isRowOrderingActive = signal(false);
@@ -101,6 +104,8 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   private readonly disabledColor = '#F1F1F6';
   private isGridEmpty: Signal<boolean>;
   private readonly SELECTED_ITEMS_COUNT_ID = 'selectedItemsCount';
+  private readonly FILTERS_COUNT_ID = 'filtersCount';
+  private readonly FILTERS_SEPARATOR_ID = 'filtersSeparator';
 
   constructor(
     private translocoService: TranslocoService,
@@ -256,7 +261,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
    * Determines if the column configuration has changed between two sets of columns.
    * This method performs a deep comparison to detect structural changes in the column definitions
    * that would require re-initialization of grid templates and grouping configurations.
-   * 
+   *
    * @param previousColumns - The previous column configuration
    * @param currentColumns - The current column configuration
    * @returns true if columns have changed, false if they are identical
@@ -269,18 +274,18 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
 
     // Create normalized copies for comparison to avoid mutating the original arrays
     // Sort by column name (case-insensitive) to ensure consistent comparison order
-    const normalizedPreviousColumns = [...previousColumns].sort((a, b) => 
+    const normalizedPreviousColumns = [...previousColumns].sort((a, b) =>
       a.name.toLowerCase().localeCompare(b.name.toLowerCase())
     );
-    
-    const normalizedCurrentColumns = [...currentColumns].sort((a, b) => 
+
+    const normalizedCurrentColumns = [...currentColumns].sort((a, b) =>
       a.name.toLowerCase().localeCompare(b.name.toLowerCase())
     );
 
     // Extract column names for comparison (case-insensitive)
     // This focuses on structural changes rather than property-level changes
-    const previousColumnNames = normalizedPreviousColumns.map(column => column.name.toLowerCase());
-    const currentColumnNames = normalizedCurrentColumns.map(column => column.name.toLowerCase());
+    const previousColumnNames = normalizedPreviousColumns.map((column) => column.name.toLowerCase());
+    const currentColumnNames = normalizedCurrentColumns.map((column) => column.name.toLowerCase());
 
     // Compare the serialized column name arrays to detect any differences
     return JSON.stringify(previousColumnNames) !== JSON.stringify(currentColumnNames);
@@ -385,6 +390,9 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
     if (this.gridOptions.showSelectedItemsCount && this.gridOptions.summary?.totalItems) {
       this.totalItemsCount.set(event.component.getTotalSummaryValue('count'));
     }
+    if (this.gridOptions.showFiltersCount) {
+      this.updateFiltersCount();
+    }
     if (this.gridOptions.summary?.totalsLabelText) {
       this.addSummaryTotalsLabel(event, this.gridOptions.summary.totalsLabelText);
     }
@@ -416,6 +424,10 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
         this.setupGridSelectedItemsCountLabel(toolbarItems);
       }
 
+      if (this.gridOptions.showFiltersCount) {
+        this.setupGridFiltersCountLabel(toolbarItems);
+      }
+
       if (this.gridOptions.toolbarOptions.reorderItems.isVisible) {
         this.setupReorderItems(toolbarItems);
       }
@@ -445,6 +457,34 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   onClearGridSelection() {
+    this.dxGrid.instance.clearSelection();
+  }
+
+  onClearFilters() {
+    const visibleColumns = this.dxGrid.instance.getVisibleColumns();
+
+    this.dxGrid.instance.beginUpdate();
+
+    visibleColumns.forEach((column) => {
+      const columnIdentifier = column.dataField || column.name;
+      // Clear filter row value
+      if (this.hasActiveFilterValue(column.filterValue)) {
+        this.dxGrid.instance.columnOption(columnIdentifier, 'filterValue', null);
+      }
+
+      // Clear header filter values (multi-select filters)
+      if (this.hasActiveFilterValues(column.filterValues)) {
+        this.dxGrid.instance.columnOption(columnIdentifier, 'filterValues', null);
+      }
+
+      // Clear selected filter operation
+      if (column.selectedFilterOperation) {
+        this.dxGrid.instance.columnOption(columnIdentifier, 'selectedFilterOperation', null);
+      }
+    });
+
+    this.dxGrid.instance.endUpdate();
+
     this.dxGrid.instance.clearSelection();
   }
 
@@ -775,6 +815,54 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
       htmlTemplateRef: this.itemsCountTemplate,
       visible: true,
     } as MEPToolbarItem);
+  }
+
+  private setupGridFiltersCountLabel(gridToolbarItems: any[]) {
+    if (gridToolbarItems.some((item) => item.id === this.FILTERS_COUNT_ID)) {
+      return;
+    }
+
+    gridToolbarItems.push(
+      getToolbarSeparator({
+        id: this.FILTERS_SEPARATOR_ID,
+        isVisible: computed(() => this.filtersCount() > 0),
+      })
+    );
+
+    gridToolbarItems.push({
+      ...defaultCustomHtmlToolbarItem,
+      location: 'before',
+      id: this.FILTERS_COUNT_ID,
+      htmlTemplateRef: this.filtersCountTemplate,
+      visible: true,
+    } as MEPToolbarItem);
+  }
+
+  private updateFiltersCount() {
+    // Get all visible columns and check their filter values
+    const visibleColumns = this.dxGrid.instance.getVisibleColumns();
+
+    if (!visibleColumns?.length) {
+      this.filtersCount.set(0);
+      return;
+    }
+
+    const activeFiltersCount = visibleColumns.filter((column) => {
+      if (this.hasActiveFilterValue(column.filterValue)) {
+        return true;
+      }
+      return this.hasActiveFilterValues(column.filterValues);
+    }).length;
+
+    this.filtersCount.set(activeFiltersCount);
+  }
+
+  private hasActiveFilterValue(value: any): boolean {
+    return value !== null && value !== undefined && value !== '';
+  }
+
+  private hasActiveFilterValues(values: any[]): boolean {
+    return Array.isArray(values) && values.length > 0;
   }
 
   ngOnDestroy(): void {

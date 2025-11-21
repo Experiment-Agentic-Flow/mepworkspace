@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { StateService } from '../application-services/state.service';
-import { CounterTypeEnum, DistributorsSummary, SummaryCounters } from '@hcworkspace/admin-assist-portal/app';
+import { CounterTypeEnum, DistributorSummary, SummaryCounters } from '@hcworkspace/admin-assist-portal/app';
 import { PieColorEnum } from '../models/pie-color.enum';
 import { Router } from '@angular/router';
 import { AdminAssistPortalRoutes } from '@hcworkspace/admin-assist-portal/settings/admin-assist-portal-routes';
@@ -19,7 +19,7 @@ export class HomeComponent implements OnInit {
   showSkeleton: boolean = false;
   firstName: string = undefined;
   lastUpdate: string = undefined;
-  distributorsSummary: DistributorsSummary = undefined;
+  distributorSummary: DistributorSummary = undefined;
   pieSections: Array<PieSection> = new Array<PieSection>();
   
   //Counts
@@ -43,42 +43,40 @@ export class HomeComponent implements OnInit {
       this.firstName = userName.split(' ')[0];
     });
 
-    this.stateService.getDistributorsSummary();  
+    this.stateService.getDistributorSummary();  
 
-    this.stateService.isLoadDistributorsSummaryFailure$.subscribe((_) => {
+    this.stateService.isLoadDistributorSummaryFailure$.subscribe((_) => {
       this.showToast = true;
       this.showSkeleton = false;
     });
 
-    this.stateService.distributorsSummary$.pipe(filter((summary): summary is DistributorsSummary => !!summary)).subscribe((summary) => {
-      if(summary) {
-        this.showSkeleton = false;
-        this.distributorsSummary = summary;
+    this.stateService.distributorSummary$.pipe(filter((summary): summary is DistributorSummary => !!summary)).subscribe((summary) => {
+      this.showSkeleton = false;
+      this.distributorSummary = summary;
         
-        const dateTime = new Date(this.distributorsSummary.lastRefreshedDateTimeUtc! + 'Z');
-        const browserTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-        this.lastUpdate = dateTime.toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true, timeZone: browserTimeZone });
+      const dateTime = new Date(this.distributorSummary.lastRefreshedDateTimeUtc! + 'Z');
+      const browserTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      this.lastUpdate = dateTime.toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true, timeZone: browserTimeZone });
 
-        const distributorHqs = this.calculateCounterData(summary.summaryCounters, CounterTypeEnum.DistributorHqsCount, CounterTypeEnum.DistributorHqsPreviousCount);
-        this.distributorHqsCount = distributorHqs.current;
-        this.distributorHqsPercentage = distributorHqs.percentage;
+      const distributorHqs = this.calculateCounterData(summary.summaryCounters, CounterTypeEnum.DistributorHqsCount, CounterTypeEnum.DistributorHqsPreviousCount);
+      this.distributorHqsCount = distributorHqs.current;
+      this.distributorHqsPercentage = distributorHqs.percentage;
 
-        const distributorBranches = this.calculateCounterData(summary.summaryCounters, CounterTypeEnum.DistributorBranchesCount, CounterTypeEnum.DistributorBranchesPreviousCount);
-        this.distributorBranchesCount = distributorBranches.current;
-        this.distributorBranchesPercentage = distributorBranches.percentage;
+      const distributorBranches = this.calculateCounterData(summary.summaryCounters, CounterTypeEnum.DistributorBranchesCount, CounterTypeEnum.DistributorBranchesPreviousCount);
+      this.distributorBranchesCount = distributorBranches.current;
+      this.distributorBranchesPercentage = distributorBranches.percentage;
 
-        const relationshipsApproved = this.calculateCounterData(summary.summaryCounters, CounterTypeEnum.RelationshipsApprovedCount, CounterTypeEnum.RelationshipsApprovedPreviousCount);
-        this.relationshipsApprovedCount = relationshipsApproved.current;
-        this.relationshipsApprovedPercentage = relationshipsApproved.percentage;
+      const relationshipsApproved = this.calculateCounterData(summary.summaryCounters, CounterTypeEnum.RelationshipsApprovedCount, CounterTypeEnum.RelationshipsApprovedPreviousCount);
+      this.relationshipsApprovedCount = relationshipsApproved.current;
+      this.relationshipsApprovedPercentage = relationshipsApproved.percentage;
 
-        const newlyApprovedRelationships = this.calculateCounterData(summary.summaryCounters, CounterTypeEnum.NewlyApprovedRelationshipsCount, CounterTypeEnum.NewlyApprovedRelationshipsPreviousCount);
-        this.newlyApprovedRelationshipsCount = newlyApprovedRelationships.current;
-        this.newlyApprovedRelationshipsPercentage = newlyApprovedRelationships.percentage;
+      const newlyApprovedRelationships = this.calculateCounterData(summary.summaryCounters, CounterTypeEnum.NewlyApprovedRelationshipsCount, CounterTypeEnum.NewlyApprovedRelationshipsPreviousCount);
+      this.newlyApprovedRelationshipsCount = newlyApprovedRelationships.current;
+      this.newlyApprovedRelationshipsPercentage = newlyApprovedRelationships.percentage;
 
-        this.priceFilesCount = this.getCounterValue(summary.summaryCounters, CounterTypeEnum.PriceFilesOldCount);
+      this.priceFilesCount = this.getCounterValue(summary.summaryCounters, CounterTypeEnum.PriceFilesOldCount);
 
-        this.populatePie();
-      }
+      this.populatePie();
     });
   }
 
@@ -91,12 +89,12 @@ export class HomeComponent implements OnInit {
   }
 
   private populatePie() {
-    const expiredRelationships = this.getCounterValue(this.distributorsSummary.summaryCounters, CounterTypeEnum.RelationshipExpiredCount);
-    const authorizedForApprovalRelationships = this.getCounterValue(this.distributorsSummary.summaryCounters, CounterTypeEnum.RelationshipsAuthorizedForApprovalCount);
-    const contractorRequestedRelationships = this.getCounterValue(this.distributorsSummary.summaryCounters, CounterTypeEnum.RelationshipsContractorRequestedCount);
-    const rejectedRelationships = this.getCounterValue(this.distributorsSummary.summaryCounters, CounterTypeEnum.RelationshipsRejectedCount);
-    const submittedToDistributorRelationships = this.getCounterValue(this.distributorsSummary.summaryCounters, CounterTypeEnum.RelationshipsSubmittedToDistributorCount);
-    const approvedRelationships = this.getCounterValue(this.distributorsSummary.summaryCounters, CounterTypeEnum.RelationshipsApprovedCount);
+    const expiredRelationships = this.getCounterValue(this.distributorSummary.summaryCounters, CounterTypeEnum.RelationshipExpiredCount);
+    const authorizedForApprovalRelationships = this.getCounterValue(this.distributorSummary.summaryCounters, CounterTypeEnum.RelationshipsAuthorizedForApprovalCount);
+    const contractorRequestedRelationships = this.getCounterValue(this.distributorSummary.summaryCounters, CounterTypeEnum.RelationshipsContractorRequestedCount);
+    const rejectedRelationships = this.getCounterValue(this.distributorSummary.summaryCounters, CounterTypeEnum.RelationshipsRejectedCount);
+    const submittedToDistributorRelationships = this.getCounterValue(this.distributorSummary.summaryCounters, CounterTypeEnum.RelationshipsSubmittedToDistributorCount);
+    const approvedRelationships = this.getCounterValue(this.distributorSummary.summaryCounters, CounterTypeEnum.RelationshipsApprovedCount);
 
     this.pieSections = [
       { label: 'Requested', value: contractorRequestedRelationships, color: PieColorEnum.Orange },
