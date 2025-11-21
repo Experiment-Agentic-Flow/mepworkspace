@@ -26,6 +26,8 @@ import { SidebarFacade } from '@hcworkspace/materials-gpt/shared/data-access';
 })
 export class FeedmeComponent implements OnInit {
   private readonly unsubscribe$ = new Subject<void>();
+  private readonly catalogSuppliersPageSize = 25;
+  private readonly catalogSuppliersPageIndex = 1;
   areFilesUploading: boolean = false;
   uploads: UploadFile[];
   lastLoadedAt: Date;
@@ -48,6 +50,7 @@ export class FeedmeComponent implements OnInit {
 
   ngOnInit(): void {
     this.loading = true;
+    this.uploadsFacade.loadCatalogSuppliers(this.catalogSuppliersPageSize, this.catalogSuppliersPageIndex);
     this.subscribeToLastLoaded();
     this.subscribeToUploadingFileNames();
     this.subscribeToSuccessfulUploadsFileNames();

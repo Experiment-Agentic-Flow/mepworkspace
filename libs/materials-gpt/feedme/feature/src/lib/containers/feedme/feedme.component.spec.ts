@@ -19,6 +19,7 @@ describe('FeedmeComponent', () => {
       reloadFileUploadsGrid: jest.fn(),
       reloadResultUploadsGrid: jest.fn(),
       clearFileUploaded: jest.fn(),
+      loadCatalogSuppliers: jest.fn(),
     };
 
     uploadsService = {

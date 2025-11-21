@@ -30,6 +30,7 @@ import { ToastComponent } from './components/toast/toast.component';
 import { ConfirmationPopupComponent } from './components/confirmation-popup/confirmation-popup.component';
 import { DocumentTypeIconPipe } from './pipes/document-type-icon.pipe';
 import { MaterialsGptSharedFeatureModule } from '@hcworkspace/materials-gpt/shared/feature';
+import { SupplierNamePopupComponent } from './components/supplier-name-popup/supplier-name-popup.component';
 
 export const feedmeRoutes: Route[] = [
   {
@@ -72,6 +73,7 @@ export const feedmeRoutes: Route[] = [
     RefreshUploadsComponent,
     ToastComponent,
     ConfirmationPopupComponent,
+    SupplierNamePopupComponent
   ],
   exports: [
     FeedmeComponent,
@@ -81,6 +83,7 @@ export const feedmeRoutes: Route[] = [
     RefreshUploadsComponent,
     ToastComponent,
     ConfirmationPopupComponent,
+    SupplierNamePopupComponent
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
