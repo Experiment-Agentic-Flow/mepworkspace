@@ -1,24 +1,48 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { Injector, runInInjectionContext, signal } from '@angular/core';
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
-import { RouterModule } from '@angular/router';
+import { ActivatedRoute, RouterModule } from '@angular/router';
+import { ViewDistributionBoard } from '@hcworkspace/electricaldomain/distributionboard/data-access';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { provideMockStore } from '@ngrx/store/testing';
+import { ApplyStateService } from 'libs/electricaldomain/common/data-access/src/lib/services/apply-service';
+import { ProtectivedeviceSaveService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-save-service';
+import { UiConfigReaderService } from 'libs/electricaldomain/common/directives/src/lib/services/uiconfigreader.services';
 import { MockService } from 'ng-mocks';
+import { EMPTY, Subject } from 'rxjs';
 import { DistributionBoardFacade } from '../../../../../data-access/src/lib/+state/distributionboard.facade';
 import { DistributionBoardComponent } from './distributionboard.component';
 
-describe('DistributionboardComponent', () => {
+describe('DistributionBoardComponent', () => {
   let component: DistributionBoardComponent;
   let fixture: ComponentFixture<DistributionBoardComponent>;
-  const dbFacadeStub = MockService(DistributionBoardFacade);
-
-  function createComponent() {
-    fixture = TestBed.createComponent(DistributionBoardComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-  }
+  let dbFacade: DistributionBoardFacade;
+  let saveService: jest.Mocked<ProtectivedeviceSaveService>;
+  let uiConfigReaderService: jest.Mocked<UiConfigReaderService>;
+  let routeParamsSubject$: Subject<any>;
+  let distributionBoardSubject$: Subject<any>;
 
   beforeEach(async () => {
+    saveService = { emitSaveProtectionEvent: jest.fn() } as unknown as jest.Mocked<ProtectivedeviceSaveService>;
+    
+    routeParamsSubject$ = new Subject();
+    distributionBoardSubject$ = new Subject();
+
+    dbFacade = MockService(DistributionBoardFacade);
+    dbFacade.distributionBoard$ = distributionBoardSubject$.asObservable();
+    dbFacade.isLoaded$ = EMPTY;
+    dbFacade.applying$ = EMPTY;
+    dbFacade.hasDetailsValidationErrorsSignal = signal(false);
+    dbFacade.hasBoardLoadingMethodValidationErrorsSignal = signal(false);
+    dbFacade.isApplyEnabledSignal = signal(false);
+    dbFacade.getDbOptions = jest.fn();
+    dbFacade.applyDbChanges = jest.fn();
+
+    uiConfigReaderService = {
+      getUiConfig: jest.fn().mockReturnValue({ visible: true }),
+      setClientConfiguration: jest.fn()
+    } as unknown as jest.Mocked<UiConfigReaderService>;
+
     await TestBed.configureTestingModule({
       imports: [
         DistributionBoardComponent,
@@ -33,10 +57,27 @@ describe('DistributionboardComponent', () => {
         })
       ],
       providers: [
-        { provide: DistributionBoardFacade, useValue: dbFacadeStub },
-        provideMockStore()
+        { provide: DistributionBoardFacade, useValue: dbFacade },
+        { provide: ProtectivedeviceSaveService, useValue: saveService },
+        { provide: UiConfigReaderService, useValue: uiConfigReaderService },
+        { provide: ApplyStateService, useValue: MockService(ApplyStateService) },
+        provideMockStore(),
+        { 
+          provide: ActivatedRoute, 
+          useValue: { 
+            params: routeParamsSubject$.asObservable(), 
+            snapshot: { 
+              paramMap: { get: () => '' }, 
+              queryParamMap: { get: () => '' } 
+            } 
+          } 
+        },
       ]
     }).compileComponents();
+
+    fixture = TestBed.createComponent(DistributionBoardComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
   });
 
   afterEach(() => {
@@ -45,14 +86,146 @@ describe('DistributionboardComponent', () => {
   });
 
   it('should create', () => {
-    createComponent();
     expect(component).toBeTruthy();
   });
 
-  it('should apply db changes', () => {
-    createComponent();
-    var spy = jest.spyOn(dbFacadeStub, 'applyDbChanges');
+  it('should apply db changes and call emitSaveProtectionEvent', () => {
+    var spy = jest.spyOn(dbFacade, 'applyDbChanges');
     component.saveDb();
-    expect(spy).toHaveBeenCalled();
+    
+    expect(spy).toHaveBeenCalledWith(component.projectId, component.dbId, component.distributionBoard);
+    expect(saveService.emitSaveProtectionEvent).toHaveBeenCalled();
   });
+
+  it('should dispatch getDbOptions only once per route change, but again for a new route', fakeAsync(() => {
+    const injector = TestBed.inject(Injector);
+    runInInjectionContext(injector, () => {
+      const getDbOptionsSpy = jest.spyOn(dbFacade, 'getDbOptions');
+
+      // First route change
+      routeParamsSubject$.next({ projectId: 'prjX', dbId: 'dbX' });
+      tick();
+      distributionBoardSubject$.next(null);
+      tick();
+
+      // Second route change (different params)
+      routeParamsSubject$.next({ projectId: 'prjY', dbId: 'dbY' });
+      tick();
+      distributionBoardSubject$.next(null);
+      tick();
+
+      // Should dispatch once per route change
+      expect(getDbOptionsSpy).toHaveBeenCalledTimes(2);
+      expect(getDbOptionsSpy).toHaveBeenNthCalledWith(1, 'prjX', 'dbX');
+      expect(getDbOptionsSpy).toHaveBeenNthCalledWith(2, 'prjY', 'dbY');
+    });
+  }));
+
+  it('should set distributionBoard when distributionBoard$ emits a value and route params change', fakeAsync(() => {
+    const injector = TestBed.inject(Injector);
+    runInInjectionContext(injector, () => {
+      const validDb: ViewDistributionBoard = { id: 'dbId' } as ViewDistributionBoard;
+
+      // Simulates the route change
+      routeParamsSubject$.next({ projectId: 'prjTest', dbId: 'dbTest' });
+      tick();
+
+      // Assert that distributionBoard is not set before emission
+      expect(component.distributionBoard).toEqual({});
+
+      // Emits the distribution board value after the route change
+      distributionBoardSubject$.next(validDb);
+      tick();
+
+      expect(component.distributionBoard).toEqual(validDb);
+    });
+  }));
+
+  it('should call getDbOptions when distribution board is null', fakeAsync(() => {
+    const injector = TestBed.inject(Injector);
+    runInInjectionContext(injector, () => {
+      routeParamsSubject$.next({ projectId: 'prjX', dbId: 'dbX' });
+      tick();
+      distributionBoardSubject$.next(null);
+      tick();
+
+      expect(dbFacade.getDbOptions).toHaveBeenCalledWith('prjX', 'dbX');
+    });
+  }));
+
+  it('should not call getDbOptions when distribution board already exists', fakeAsync(() => {
+    const injector = TestBed.inject(Injector);
+    runInInjectionContext(injector, () => {
+      const validDb: ViewDistributionBoard = { id: 'dbId' } as ViewDistributionBoard;
+
+      routeParamsSubject$.next({ projectId: 'prjX', dbId: 'dbX' });
+      tick();
+      distributionBoardSubject$.next(validDb);
+      tick();
+
+      expect(dbFacade.getDbOptions).not.toHaveBeenCalled();
+      expect(component.distributionBoard).toEqual(validDb);
+    });
+  }));
+
+  it('should update projectId and dbId on route params change', fakeAsync(() => {
+    const injector = TestBed.inject(Injector);
+    runInInjectionContext(injector, () => {
+      routeParamsSubject$.next({ projectId: 'newPrj', dbId: 'newDb' });
+      tick();
+
+      expect(component.projectId).toBe('newPrj');
+      expect(component.dbId).toBe('newDb');
+    });
+  }));
+
+  it('should handle empty string parameters by setting projectId and dbId to empty strings', fakeAsync(() => {
+    const injector = TestBed.inject(Injector);
+    runInInjectionContext(injector, () => {
+      routeParamsSubject$.next({ projectId: '', dbId: '' });
+      tick();
+
+      expect(component.projectId).toBe('');
+      expect(component.dbId).toBe('');
+    });
+  }));
+
+  it('should dispatch getDbOptions with empty strings when params are empty', fakeAsync(() => {
+    const injector = TestBed.inject(Injector);
+    runInInjectionContext(injector, () => {
+      const getDbOptionsSpy = jest.spyOn(dbFacade, 'getDbOptions');
+
+      routeParamsSubject$.next({ projectId: '', dbId: '' });
+      tick();
+      distributionBoardSubject$.next(null);
+      tick();
+
+      expect(getDbOptionsSpy).toHaveBeenCalledWith('', '');
+    });
+  }));
+
+  it('should handle undefined parameters by using nullish coalescing to empty strings', fakeAsync(() => {
+    const injector = TestBed.inject(Injector);
+    runInInjectionContext(injector, () => {
+      routeParamsSubject$.next({ projectId: undefined, dbId: undefined });
+      tick();
+
+      expect(component.projectId).toBe('');
+      expect(component.dbId).toBe('');
+    });
+  }));
+
+  it('should call getDbOptions with empty strings when params are undefined and db is null', fakeAsync(() => {
+    const injector = TestBed.inject(Injector);
+    runInInjectionContext(injector, () => {
+      const getDbOptionsSpy = jest.spyOn(dbFacade, 'getDbOptions');
+
+      routeParamsSubject$.next({ projectId: undefined, dbId: undefined });
+      tick();
+      distributionBoardSubject$.next(null);
+      tick();
+
+      expect(getDbOptionsSpy).toHaveBeenCalledWith('', '');
+    });
+  }));
 });
