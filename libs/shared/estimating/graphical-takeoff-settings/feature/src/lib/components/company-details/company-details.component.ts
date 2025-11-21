@@ -78,8 +78,11 @@ export class CompanyDetailsComponent implements OnDestroy, AfterViewInit {
     this.applicationSettingsApi.loadCompanyDetails(this.applicationSettingsApi.applicationSettings().tenant);
     this.initForm();
 
-    effect(() => {
-      this.companyDetailsModel = this.applicationSettingsApi.companyDetails();     
+    effect(() => {      
+      this.companyDetailsModel = this.applicationSettingsApi.companyDetails();
+      if (!this.companyDetailsForm.dirty) {
+        this.patchForm();
+      }
 
       if (this.companyDetailsModel) {
         this.hasLogo =
@@ -110,7 +113,7 @@ export class CompanyDetailsComponent implements OnDestroy, AfterViewInit {
         filter(() => this.companyDetailsForm.dirty && this.companyDetailsForm.valid),
         switchMap(() => this.prepareCompanyDetailsForSave()),
         tap((companyDetails) => {
-          this.companyDetailsModel = companyDetails;          
+          this.companyDetailsModel = companyDetails;                    
         }),
         takeUntilDestroyed()
       )
