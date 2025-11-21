@@ -8,6 +8,7 @@ import {
   ElementRef,
   OnDestroy,
   ViewChild,
+  computed,
   effect,
   inject,
 } from '@angular/core';
@@ -18,6 +19,7 @@ import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { debounceTime, distinctUntilChanged, filter, map, Observable, of, switchMap, tap } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 @Component({
   selector: 'mep-company-details',
@@ -32,6 +34,7 @@ import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
     TranslocoModule,
     SharedLegacyUiModule,
     DxFileUploaderModule,
+    SharedUserInterfaceMepSpinnerModule,
   ],
 })
 export class CompanyDetailsComponent implements OnDestroy, AfterViewInit {
@@ -67,8 +70,12 @@ export class CompanyDetailsComponent implements OnDestroy, AfterViewInit {
   imageSource: SafeUrl | string = '';
   companyDetailsModel: CompanyDetails;
   private uploadedFile: File | null = null;
-  hasLogo = false;
-  loadImageInProgress = true;  
+  readonly hasLogo = computed(() => {
+    const details = this.applicationSettingsApi.companyDetails();
+    return !!(details?.companyLogoDetails?.fileContent && details?.companyLogoDetails?.mimeType);
+  });
+  isLoadingCompanyDetails = true;
+  isUploadingLogo = false;
 
   private transloco = inject(TranslocoService);
   private applicationSettingsApi = inject(ApplicationSettingsApi);
@@ -78,23 +85,19 @@ export class CompanyDetailsComponent implements OnDestroy, AfterViewInit {
     this.applicationSettingsApi.loadCompanyDetails(this.applicationSettingsApi.applicationSettings().tenant);
     this.initForm();
 
-    effect(() => {      
+    effect(() => {
       this.companyDetailsModel = this.applicationSettingsApi.companyDetails();
       if (!this.companyDetailsForm.dirty) {
         this.patchForm();
       }
 
       if (this.companyDetailsModel) {
-        this.hasLogo =
-          !!this.companyDetailsModel.companyLogoDetails?.fileContent &&
-          !!this.companyDetailsModel.companyLogoDetails?.mimeType;
-
         if (!this.companyDetailsForm.dirty) {
           this.patchForm();
         }
-
+       
         //const error = this.applicationSettingsApi.companyDetailsError();
-        if (this.hasLogo) {
+        if (this.hasLogo()) {
           this.setCompanyLogoPreview(
             this.companyDetailsModel.companyLogoDetails.fileContent,
             this.companyDetailsModel.companyLogoDetails.mimeType
@@ -102,7 +105,8 @@ export class CompanyDetailsComponent implements OnDestroy, AfterViewInit {
         }
 
         // Turn off spinner after data is loaded
-        this.loadImageInProgress = false;        
+        this.isUploadingLogo = false;
+        this.isLoadingCompanyDetails = false;
       }
     });
 
@@ -113,12 +117,11 @@ export class CompanyDetailsComponent implements OnDestroy, AfterViewInit {
         filter(() => this.companyDetailsForm.dirty && this.companyDetailsForm.valid),
         switchMap(() => this.prepareCompanyDetailsForSave()),
         tap((companyDetails) => {
-          this.companyDetailsModel = companyDetails;                    
+          this.companyDetailsModel = companyDetails;
         }),
         takeUntilDestroyed()
       )
       .subscribe((companyDetails) => {
-        console.log('Saving company details:', companyDetails);
         this.applicationSettingsApi.saveCompanyDetails(companyDetails);
       });
   }
@@ -166,7 +169,6 @@ export class CompanyDetailsComponent implements OnDestroy, AfterViewInit {
     });
 
     if (this.companyDetailsModel.companyLogoDetails) {
-      console.log('Patching company logo details:', this.companyDetailsModel.companyLogoDetails); 
       this.companyDetailsForm.get('companyLogoDetails')?.patchValue({
         spaceId: this.companyDetailsModel.companyLogoDetails.spaceId,
         folderId: this.companyDetailsModel.companyLogoDetails.folderId,
@@ -176,7 +178,6 @@ export class CompanyDetailsComponent implements OnDestroy, AfterViewInit {
         mimeType: this.companyDetailsModel.companyLogoDetails.mimeType,
       });
     } else {
-      console.log('Resetting company logo details form group');
       this.companyDetailsForm
         .get('companyLogoDetails')
         ?.reset({ spaceId: '', folderId: '', fileId: '', fileContent: '', fileName: '', mimeType: '' });
@@ -252,7 +253,7 @@ export class CompanyDetailsComponent implements OnDestroy, AfterViewInit {
   uploadCompanyLogo = async (file: File) => {
     // Store the file for upload
     this.uploadedFile = file;
-    this.loadImageInProgress = true;
+    this.isUploadingLogo = true;
     this.imageSource = '';
 
     // Reset fileId ('') while keeping spaceId and folderId if they exist
@@ -293,7 +294,6 @@ export class CompanyDetailsComponent implements OnDestroy, AfterViewInit {
       mimeType: companyLogoDetails?.mimeType,
     };
 
-    console.log('Preparing logo details:', logoDetails, 'Uploaded file:', this.uploadedFile);
     // Convert File to base64 if present
     if (this.uploadedFile) {
       return this.convertFileToBase64(this.uploadedFile).pipe(
@@ -302,7 +302,10 @@ export class CompanyDetailsComponent implements OnDestroy, AfterViewInit {
           fileContent: base64Content,
           fileName: this.uploadedFile.name,
           mimeType: this.uploadedFile.type,
-        }))
+        })),
+        tap(() => {
+          this.uploadedFile = null;
+        })
       );
     }
 
