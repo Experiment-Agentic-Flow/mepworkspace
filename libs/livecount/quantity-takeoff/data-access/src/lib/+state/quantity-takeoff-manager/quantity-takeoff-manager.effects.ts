@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import * as QuantityTakeoffManagerAction from './quantity-takeoff-manager.actions';
 import { catchError, concatMap, exhaustMap, filter, map, switchMap } from 'rxjs/operators';
-import { of } from 'rxjs';
+import { firstValueFrom, of } from 'rxjs';
 import { QuantityTakeoffService } from '../../services/quantity-takeoff.service';
 import { OriginType, QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
@@ -191,21 +191,35 @@ export class QuantityTakeoffManagerEffects {
   addTakeoffEntries$ = createEffect(() =>
     this.actions$.pipe(
       ofType(QuantityTakeoffManagerAction.addTakeoffEntry),
-      switchMap(({ manualTakeoffEntries }) =>
+      switchMap(({ manualTakeoffEntries, parentToUpdate }) =>
         this.quantityTakeoffService.addManualTakeoffEntries(manualTakeoffEntries).pipe(
-          switchMap((result) => {
-            if (!result) {
-              return of(
-                QuantityTakeoffManagerAction.addTakeoffEntryFailure({
-                  error: new Error('Failed to add takeoff Entries'),
-                })
-              );
+          switchMap(async (apiSuccess) => {
+            if (!apiSuccess) {
+              return QuantityTakeoffManagerAction.addTakeoffEntryFailure({
+                error: new Error('Failed to add takeoff Entries'),
+              });
             }
-            // Chain the OPFS service call and map to success/failure actions
-            return this.quantityTakeoffOPFSService.addTakeoffEntries(manualTakeoffEntries).pipe(
-              map((result) => QuantityTakeoffManagerAction.addTakeoffEntrySuccess({ result })),
-              catchError((error) => of(QuantityTakeoffManagerAction.addTakeoffEntryFailure({ error })))
-            );
+            
+            // Separate entries by type: elements (with parentId) and new parents (without parentId or jobModelId)
+            const elements = manualTakeoffEntries.filter(entry => !!entry.parentId);
+            const newParents = manualTakeoffEntries.filter(entry => !entry.parentId && !entry.jobModelId && !parentToUpdate);
+            
+            // Persist elements and new parents in parallel
+            const [elementsSuccess, newParentsSuccess, parentUpdateSuccess] = await Promise.all([
+              firstValueFrom(this.quantityTakeoffOPFSService.addTakeoffEntries(elements)),
+              newParents.length > 0 
+                ? firstValueFrom(this.quantityTakeoffOPFSService.addTakeoffEntries(newParents))
+                : Promise.resolve(true),
+              parentToUpdate 
+                ? this.quantityTakeoffOPFSService.replaceEstimateItem(parentToUpdate)
+                : Promise.resolve(true)
+            ]);
+            
+            // Calculate overall success
+            const allSuccess = elementsSuccess && newParentsSuccess && parentUpdateSuccess;
+            
+            // Return success action with combined result
+            return QuantityTakeoffManagerAction.addTakeoffEntrySuccess({ result: allSuccess });
           }),
           catchError((error) => of(QuantityTakeoffManagerAction.addTakeoffEntryFailure({ error })))
         )
