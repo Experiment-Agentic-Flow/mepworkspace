@@ -2,7 +2,7 @@ import { Subject, Subscription } from 'rxjs';
 import { Estimate } from './Estimate';
 import { EstimateItem, EstimateItemGroupRow, EstimateItemParentFooter, EstimateItemParentHeader } from './EstimateItem';
 import { EstimatingEntity } from './TwineRec';
-import { ConversionUnitKey, CostItem } from './CostItem';
+import { CostItem } from './CostItem';
 import { TotalsPageEngine } from './TotalsPageEngine';
 import {
   EstimateComponent,
@@ -39,6 +39,7 @@ import { EstimateInfoComponent } from '../components/estimate/estimate-info/esti
 import { Pass } from '../data/pass';
 import { PassesChange, TakeoffCalculatorService, TakeoffCalculatorMessageKey } from "@hcworkspace/ecui/shared/takeoff-calculator/feature";
 import { EstimateViewModel } from '@hcworkspace/shared/estimating/estimates/model';
+import { ConversionUnitKey } from '@hcworkspace/ecui/shared/cost-types/model';
 
 
 export class EstimateViewRecManager implements UndoableViewRecManager {
@@ -179,7 +180,7 @@ export class EstimateViewRecManager implements UndoableViewRecManager {
 
   // we only display certain string fields for combined total items
   private isCombinedTotalItemDisplayedString(fieldName: string) {
-    if (this.combinedTotalItemStringCostItemFields.any((cifn) => EstimateItem.isCostItemFieldName(fieldName, cifn))) {
+    if (this.combinedTotalItemStringCostItemFields.some((cifn) => EstimateItem.isCostItemFieldName(fieldName, cifn))) {
       return true;
     }
 
@@ -196,7 +197,7 @@ export class EstimateViewRecManager implements UndoableViewRecManager {
 
   // we only display certain number fields for combined total items
   private isCombinedTotalItemDisplayedNumber(fieldName: string): boolean {
-    if (this.combinedTotalItemNumberCostItemFields.any((cifn) => EstimateItem.isCostItemFieldName(fieldName, cifn))) {
+    if (this.combinedTotalItemNumberCostItemFields.some((cifn) => EstimateItem.isCostItemFieldName(fieldName, cifn))) {
         return true;
     }
 
@@ -268,7 +269,7 @@ export class EstimateViewRecManager implements UndoableViewRecManager {
       }
 
       if (dataType === DataType.Number && EstimateItem.isCostItemFieldName(fieldName, CostItem.nameof("costAdjustmentMethod"))) {
-        const vtt = valueToTextMap?.firstOrDefault(vtt => vtt.value === value);
+        const vtt = valueToTextMap?.find(vtt => vtt.value === value);
         if (vtt)
           text = vtt.text;
       } else {   
@@ -461,7 +462,7 @@ export class EstimateViewRecManager implements UndoableViewRecManager {
       this.totalsPageEngine = new TotalsPageEngine();
       this.totalsPageEngineSub = this.totalsPageEngine.done$.subscribe((event) => {
         const tpe = event as TotalsPageEngine;
-        const tpiTotal = this.estimate.totalsPageItems.firstOrDefault((tpi) => tpi.isGrandTotal);
+        const tpiTotal = this.estimate.totalsPageItems.find((tpi) => tpi.isGrandTotal);
         this.estimate.total = tpiTotal ? tpiTotal.calculatedTotals.total : 0;
         this.estimate.loadNetCostsFromItems();
         if (this.viewState) {
@@ -976,7 +977,7 @@ export class EstimateViewRecManager implements UndoableViewRecManager {
       calculateTotalsPage = this.estimateItemFieldChangesEffectTotalsPage(estimateItem, fieldNamesFromChanges);
     } else if (uc.typeIdOfRecord == TypeId.TotalsPageItem || uc.typeIdOfRecord == TypeId.TotalsPageRowItem) {
       let tpi = estimate.totalsPageItems.getById(uc.idOfRecord);
-      let tpri = estimate.totalsPageRowItems.firstOrDefault((tpri) => tpri.id == uc.idOfRecord);
+      let tpri = estimate.totalsPageRowItems.find((tpri) => tpri.id == uc.idOfRecord);
 
       entity = uc.typeIdOfRecord == TypeId.TotalsPageItem ? tpi : tpri;
 

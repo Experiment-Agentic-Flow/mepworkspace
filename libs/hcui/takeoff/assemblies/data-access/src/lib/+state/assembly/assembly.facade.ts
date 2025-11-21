@@ -1,6 +1,5 @@
 import { Injectable } from '@angular/core';
 import { AssemblyCategory, AssemblyType } from '@hcworkspace/data-models/estimate-models';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
 import * as AssemblyTakeoffQuery from '../assembly-takeoff.selectors';
@@ -39,8 +38,8 @@ export class AssemblyFacade {
     this.store.dispatch(AssemblyAction.assemblyLengthChanged({ length: length }));
   }
 
-  takeoffCommitted(annotationGroups?: AnnotationGroup[]) {
-    this.store.dispatch(AssemblyAction.takeoffCommitted({ annotationGroups }));
+  takeoffCommitted() {
+    this.store.dispatch(AssemblyAction.takeoffCommitted());
   }
 
   takeoffEdited(drawingId: string) {

@@ -3,6 +3,8 @@ import { TranslocoService } from '@jsverse/transloco';
 import { Subject } from 'rxjs';
 import { takeUntil, filter } from 'rxjs/operators';
 import { IFilterComponent, FilterSource, updateConditionTexts } from "../filter-conditions/filter-source";
+import { NgFor } from "@angular/common";
+import { FilterComboBoxComponent } from "../filter-combobox-component/filter-combobox-component";
 
 @Component({
     selector: "filters",
@@ -10,7 +12,7 @@ import { IFilterComponent, FilterSource, updateConditionTexts } from "../filter-
     styleUrls: [
         "./filter-component.css"
     ],
-  standalone: false
+    imports: [NgFor, FilterComboBoxComponent]
 })
 export class FilterComponent implements IFilterComponent, OnChanges, OnInit, OnDestroy {
 

@@ -36,7 +36,7 @@ describe('UnitsResolver', () => {
 
   it('should return true if unit are loaded', (done) => {
     let unitWithCode = new UnitWithCode('code-1', <any>{});
-    spyOn(resolver.unitRepository, 'getUnits').and.returnValue(of([unitWithCode]));
+    jest.spyOn(resolver.unitRepository, 'getUnits').mockReturnValue(of([unitWithCode]));
 
     resolver.resolve().subscribe((unitsLoaded) => {
       expect(unitsLoaded).toBeTruthy();
@@ -45,7 +45,7 @@ describe('UnitsResolver', () => {
   });
 
   it('should return false if unit are not loaded', (done) => {
-    spyOn(resolver.unitRepository, 'getUnits').and.returnValue(of([]));
+    jest.spyOn(resolver.unitRepository, 'getUnits').mockReturnValue(of([]));
 
     resolver.resolve().subscribe((unitsLoaded) => {
       expect(unitsLoaded).toBeFalsy();

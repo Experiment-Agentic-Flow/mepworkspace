@@ -59,9 +59,7 @@ describe('WbsSettingsComponent', () => {
           }
         }),
         TranslocoLocaleModule,
-        StoreModule.forRoot({})
-      ],
-      declarations: [
+        StoreModule.forRoot({}),
         FormatDatePipe,
         WbsSettingsComponent,
         WbsSettingsLevelComponent,
@@ -72,7 +70,7 @@ describe('WbsSettingsComponent', () => {
       providers: [
         { provide: Store },
         { provide: CostLibraryService, useFactory: () => costLibraryServiceStub },
-        WbsLoadSaveServiceStub.provide(),                
+        WbsLoadSaveServiceStub.provide(),
         { provide: WorkBreakdownStructuresConfig, useValue: { wbsURI: 'http://localhost:60888/wbs' } }
       ]
     }).compileComponents();
@@ -104,7 +102,7 @@ describe('WbsSettingsComponent', () => {
     wbsType.isOnline = true;
 
     const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
-    const spy = spyOnProperty(wbsLoadSaveStub, 'wbsHierarchyUpdated$', 'get').and.returnValue(of({ wbsHierarchy: wbsType, patch: new JsonPatch()}) as any);
+    const spy = jest.spyOn(wbsLoadSaveStub, 'wbsHierarchyUpdated$', 'get').mockReturnValue(of({ wbsHierarchy: wbsType, patch: new JsonPatch()}) as any);
 
     component.ngOnInit();
     expect(spy).toHaveBeenCalled();
@@ -124,7 +122,7 @@ describe('WbsSettingsComponent', () => {
   it('Should test call on ngOnInit - updateError$', () => {
     const error: any = { status: 409 };
     const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
-    spyOnProperty(wbsLoadSaveStub, 'wbsHierarchyUpdateFailed$', 'get').and.returnValue(of({error: error, id: component.wbsHierarchy.id}) as any);
+    jest.spyOn(wbsLoadSaveStub, 'wbsHierarchyUpdateFailed$', 'get').mockReturnValue(of({error: error, id: component.wbsHierarchy.id}) as any);
     component.ngOnInit();
     expect(component.nameLogic.focused).toBeTruthy();
     
@@ -137,7 +135,7 @@ describe('WbsSettingsComponent', () => {
       names.push(row);
     }
     const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
-    const spy = spyOn(wbsLoadSaveStub, 'getBareWbsHierarchies').and.returnValue(of(names) as any);
+    const spy = jest.spyOn(wbsLoadSaveStub, 'getBareWbsHierarchies').mockReturnValue(of(names) as any);
     component.ngOnInit();
     expect(spy).toHaveBeenCalled();
   });
@@ -148,7 +146,7 @@ describe('WbsSettingsComponent', () => {
       
     wbsItem.lastModifiedBy = 'user1 Update';
     const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
-    spyOnProperty(wbsLoadSaveStub, 'wbsItemUpdated$', 'get').and.returnValue(of({wbsItem: wbsItem, patch: new JsonPatch()}) as any);
+    jest.spyOn(wbsLoadSaveStub, 'wbsItemUpdated$', 'get').mockReturnValue(of({wbsItem: wbsItem, patch: new JsonPatch()}) as any);
 
     component.ngOnInit();
     expect(component.lastModifiedBy).toBe(wbsItem.lastModifiedBy);
@@ -177,7 +175,7 @@ describe('WbsSettingsComponent', () => {
       names.push(row);
     }
     const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
-    const spy = spyOn(wbsLoadSaveStub, 'getBareWbsHierarchies').and.returnValue(of(names) as any);
+    const spy = jest.spyOn(wbsLoadSaveStub, 'getBareWbsHierarchies').mockReturnValue(of(names) as any);
     component.ngOnInit();
 
     component.nameLogic.value = '';
@@ -231,26 +229,26 @@ describe('WbsSettingsComponent', () => {
     component.wbsHierarchy.isOnline = false;
 
     const service = TestBed.inject(CostLibraryService);
-    const spy = spyOn(service, 'checkWbsTypeIsInUseAndOnline');
-    spy.and.returnValue(of(true) as any);
-    // spyOn(component.wbsTypeCantChangeOnlineModal,'show');
-    // checkWbsTypeIsInUseAndOnline.and.returnValue(of(true));
+    const spy = jest.spyOn(service, 'checkWbsTypeIsInUseAndOnline');
+    spy.mockReturnValue(of(true) as any);
+    // jest.spyOn(component.wbsTypeCantChangeOnlineModal,'show');
+    // checkWbsTypeIsInUseAndOnline.mockReturnValue(of(true));
 
     component.toggleOnline(false);
     fixture.detectChanges();
     // expect(component.wbsTypeCantChangeOnlineModal.show).toHaveBeenCalled();
     expect(spy).toHaveBeenCalled();
 
-    spy.and.returnValue(of(false) as any);
+    spy.mockReturnValue(of(false) as any);
     component.nameLogic.value = '';
     component.nameLogic.errorCode = 'error';
     component.toggleOnline(false);
 
-    //spy = spyOn(component, 'saveSettings');
+    //spy = jest.spyOn(component, 'saveSettings');
     component.toggleOnline(true);
     expect(spy).toHaveBeenCalled();
 
-    spy.and.returnValue(throwError('error') as any);
+    spy.mockReturnValue(throwError('error') as any);
     component.toggleOnline(false);
     expect(spy).toHaveBeenCalled();
     expect(component.showSnackbar).toBeTruthy();
@@ -266,7 +264,7 @@ describe('WbsSettingsComponent', () => {
     component.levels = [level];
 
     const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
-    const spy = spyOn(wbsLoadSaveStub, 'updateWbsHierarchy');
+    const spy = jest.spyOn(wbsLoadSaveStub, 'updateWbsHierarchy');
     component.onSaveHierarchy();
     component.changeName();
 
@@ -301,7 +299,7 @@ describe('WbsSettingsComponent', () => {
     component.wbsHierarchy.isOnline = true;
     component.wbsTypeCantChangeOnlineModal = new BsSimpleModalComponent();
     const service = TestBed.inject(CostLibraryService);
-    const spy = spyOn(service, 'checkWbsTypeIsInUseAndOnline').and.callThrough();
+    const spy = jest.spyOn(service, 'checkWbsTypeIsInUseAndOnline');
 
     event = { key: KeyboardEventKey.Enter } as KeyboardEvent;
     component.onKeyUpOnline(event);
@@ -329,7 +327,7 @@ describe('WbsSettingsComponent', () => {
     wbsSettingsVM.wbsTypes = wbsSettingsVM.wbsHierarchy.wbsTypes;
     wbsSettingsVM.lastModified = new Date();
     wbsSettingsVM.lastModifiedBy = 'User 1';
-    const spy = spyOn(component, 'validateNameBlur');
+    const spy = jest.spyOn(component, 'validateNameBlur');
 
     component.setWbsSettingsData = wbsSettingsVM;
     component.loadWbsSettingsData(wbsSettingsVM, true);
@@ -340,14 +338,14 @@ describe('WbsSettingsComponent', () => {
   it('Should call Deleted WBS Item on ngOnInit- deletedWbsItem', () => {
 
     const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
-    const deletedWbsItemSpy = spyOnProperty(wbsLoadSaveStub, 'wbsItemDeleted$', 'get');
-    deletedWbsItemSpy.and.returnValue(of('1') as any);
+    const deletedWbsItemSpy = jest.spyOn(wbsLoadSaveStub, 'wbsItemDeleted$', 'get');
+    deletedWbsItemSpy.mockReturnValue(of('1') as any);
     component.ngOnInit();
     expect(component.lastModified).toBeDefined();
 
     // reset last Modified to make another call for else part (branch coverage)
     // component.lastModified = undefined;
-    // deletedWbsItemSpy.and.returnValue(of(undefined)).and.returnValue(of(undefined) as any);
+    // deletedWbsItemSpy.mockReturnValue(of(undefined)).mockReturnValue(of(undefined) as any);
     // component.ngOnInit();
     // expect(component.lastModified).toBeUndefined();
   });

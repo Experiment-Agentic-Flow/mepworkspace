@@ -45,8 +45,8 @@ namespace hcui_e2e.Helpers.Takeoff.Assemblies
       _contentSearchPage.ClickAssembliesLink();
       _waitHelper.WaitUntilUrlContains("estimate-takeoff");
       _contentSearchPage.ClickRow1Drilldown();
-      _contentSearchPage.ClickRow2Drilldown();
-      _contentSearchPage.ClickRow3Drilldown();
+      _contentSearchPage.Click3RowDrilldown();
+      _contentSearchPage.Click4RowDrilldown();
       _contentSearchPage.ClickFirstDataRowForAssemblies();
       _contentSearchPage.ClickTakeoffButton();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();

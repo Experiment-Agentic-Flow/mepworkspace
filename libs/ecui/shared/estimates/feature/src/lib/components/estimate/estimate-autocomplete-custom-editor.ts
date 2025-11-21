@@ -4,7 +4,7 @@ import { AutoCompleteCustomEditor } from '@hcworkspace/ecui/shared/spreadsheet/f
 import { FieldPath, RepositoryByKey } from "@hcworkspace/ecui/utils-common";
 import { ChangeMethod } from "@hcworkspace/ecui/utils-common-model";
 import { EstimateItem } from "../../data/EstimateItem";
-import { CostCategory } from "@hcworkspace/ecui/shared/cost-library/data-access";
+import { CostCategory } from "@hcworkspace/ecui/shared/cost-types/model";
 import { CostItem } from "../../data/CostItem";
 import { BaseRateColumn, LabEqType } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 import { Formula } from "@hcworkspace/ecui/shared/formulas/model";
@@ -205,7 +205,7 @@ export class EstimateAutoCompleteCustomEditor implements AutoCompleteCustomEdito
 
       rateTables.forEach(rt => { 
         rt.baseRateColumns.forEach(baseRateColumn => { 
-          if ( ! baseRateColumns.firstOrDefault(brc => baseRateColumn.name === brc.name)) {
+          if ( ! baseRateColumns.find(brc => baseRateColumn.name === brc.name)) {
             baseRateColumns.push(baseRateColumn);
           }
         });
@@ -216,7 +216,7 @@ export class EstimateAutoCompleteCustomEditor implements AutoCompleteCustomEdito
       const baseRateColumns = [];
       rateTables.forEach(rt => { 
         rt.baseRateColumns.forEach(baseRateColumn => { 
-          if ( ! baseRateColumns.firstOrDefault(brc => baseRateColumn.name === brc.name)) {
+          if ( ! baseRateColumns.find(brc => baseRateColumn.name === brc.name)) {
             baseRateColumns.push(baseRateColumn);
           }
         });
@@ -340,7 +340,7 @@ export class EstimateAutoCompleteCustomEditor implements AutoCompleteCustomEdito
 
   getInitialValue(item: {id: string}, fieldName: string): string | number | undefined {
     if (fieldName == this.fieldNameFormulaName || fieldName == this.fieldNameFormulaId ) {
-      let formula = this.formulas.firstOrDefault(f => f.id === FieldPath.getValueFromPropertyPath(item, this.fieldNameFormulaId))
+      let formula = this.formulas.find(f => f.id === FieldPath.getValueFromPropertyPath(item, this.fieldNameFormulaId))
       return formula ? formula.name: "";
     }
 
@@ -452,7 +452,7 @@ export class EstimateAutoCompleteCustomEditor implements AutoCompleteCustomEdito
     if (this.formulaLogic.hasValue) {
       const formulaName = this.formulaLogic.value;
       if (formulaName) {
-        let match = this.formulas.firstOrDefault(f => f.name === formulaName);
+        let match = this.formulas.find(f => f.name === formulaName);
         if (match) {
           const newFormulaId = match.id;
           this.applyUserChange(item, this.fieldNameFormulaId, newFormulaId, ChangeMethod.CellEdit);
@@ -470,7 +470,7 @@ export class EstimateAutoCompleteCustomEditor implements AutoCompleteCustomEdito
     if (this.keyQuantityTypeLogic.hasValue) {
       const keyQuantityTypeName = this.keyQuantityTypeLogic.value;
       if (keyQuantityTypeName) {
-        let match = this.keyQuantityTypes.firstOrDefault(kqt => kqt.name === keyQuantityTypeName);
+        let match = this.keyQuantityTypes.find(kqt => kqt.name === keyQuantityTypeName);
         if (match) {
           this.applyUserChange(item, this.fieldNameKeyQuantityType, keyQuantityTypeName, ChangeMethod.CellEdit);
         } else {
@@ -486,7 +486,7 @@ export class EstimateAutoCompleteCustomEditor implements AutoCompleteCustomEdito
   onAutoCompleteSelectedFormulas(selected: SuggestionSelection, item: {id: string}): void {
     const value = this.formulaSearchProvider.getSelectedValue(selected);
     const formulaName = value;
-    let match = this.formulas.firstOrDefault(f => f.name === formulaName);
+    let match = this.formulas.find(f => f.name === formulaName);
     let newFormulaId = "";
     if (match)
       newFormulaId = match.id;
@@ -497,7 +497,7 @@ export class EstimateAutoCompleteCustomEditor implements AutoCompleteCustomEdito
   onAutoCompleteSelectedKeyQuantityType(selected: SuggestionSelection, item: {id: string}): void {
     const value = this.keyQuantityTypeSearchProvider.getSelectedValue(selected);
     const keyQuantityTypeName = value;
-    let match = this.keyQuantityTypes.firstOrDefault(kqt => kqt.name === keyQuantityTypeName);
+    let match = this.keyQuantityTypes.find(kqt => kqt.name === keyQuantityTypeName);
     let newKeyQuantityType = "";
     if (match)
       newKeyQuantityType = match.name;
@@ -513,14 +513,14 @@ export class EstimateAutoCompleteCustomEditor implements AutoCompleteCustomEdito
   //   return FieldUtils.sameLocaleLowerCase(code1, code2);
   // }
   //const crewsOrFleets = isEquipmentCostType ? this.fleets : this.crews;
-  //let match = databases.firstOrDefault(db => this.sameLabEqName(db.name, databaseName));
+  //let match = databases.find(db => this.sameLabEqName(db.name, databaseName));
   //const rateTables = isEquipmentCostType ? this.equipmentRateTables : this.laborRateTables;
   //const databases = isEquipmentCostType ? this.equipmentDatabases : this.laborDatabases;
-  //let match = crewsOrFleets.firstOrDefault(cf => this.sameLabEqCode(cof.code, crewOrFleetCode));
-  //let match = databases.firstOrDefault(db => this.sameLabEqName(db.name, databaseName));
-  //let match = rateTables.firstOrDefault(rt => this.sameLabEqName(rt.name, rateTableName));
-  //let match = rateTableColumns.firstOrDefault(rtc => this.sameLabEqName(rtc.name, rateTableColumnName));
-  //let match = crewsOrFleets.firstOrDefault(cf => this.sameLabEqCode(cf.code, crewOrFleetCode));
+  //let match = crewsOrFleets.find(cf => this.sameLabEqCode(cof.code, crewOrFleetCode));
+  //let match = databases.find(db => this.sameLabEqName(db.name, databaseName));
+  //let match = rateTables.find(rt => this.sameLabEqName(rt.name, rateTableName));
+  //let match = rateTableColumns.find(rtc => this.sameLabEqName(rtc.name, rateTableColumnName));
+  //let match = crewsOrFleets.find(cf => this.sameLabEqCode(cf.code, crewOrFleetCode));
 
   onAutoCompleteEnteredLabEq(item: {id: string}, fieldName): void {
     const textLogic = this.textLogics[fieldName];

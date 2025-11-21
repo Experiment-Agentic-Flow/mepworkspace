@@ -1,14 +1,13 @@
-import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit, Signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { CableFacade, InGroundProperties, InGroundPropertiesOptions } from '@hcworkspace/electricaldomain/cable/data-access';
-import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
-import { Observable } from 'rxjs';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, OnInit, Signal } from '@angular/core';
 import { FormsModule, NgModel } from '@angular/forms';
+import { CableFacade, InGroundProperties, InGroundPropertiesOptions } from '@hcworkspace/electricaldomain/cable/data-access';
 import { OverrideButtonsComponent } from '@hcworkspace/electricaldomain/common/components/override-buttons';
-import { isNumberValid } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { isNumberValid } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
+import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { ApplyStateService } from 'libs/electricaldomain/common/data-access/src/lib/services/apply-service';
+import { map, Observable } from 'rxjs';
 
 @Component({
     selector: 'mep-cable-depth-of-lay-ui',
@@ -27,28 +26,29 @@ export class CableDepthOfLayUi implements OnInit {
   inGroudPropertiesOptions$: Observable<InGroundPropertiesOptions | undefined>;
   calculatedCd$: Observable<number | undefined>;
 
-  overrideCd: number | null = null;
-
   isInputEnabledSignal: Signal<boolean>; 
 
   private isDepthOfLayValid: boolean;
   private isOverrideCdValid: boolean;
 
   constructor(private cableFacade: CableFacade, private applyService: ApplyStateService) {
-    this.inGroudProperties$ = cableFacade.inGroudProperties$;
+    this.inGroudProperties$ = cableFacade.inGroudProperties$.pipe(
+      map(inGroudProperties => {
+        // Return a copy to avoid mutating the state directly
+        return { ...inGroudProperties };
+      })
+    );
     this.inGroudPropertiesOptions$ = cableFacade.fetchedInGroundPropertiesOptions$;
     this.calculatedCd$ = cableFacade.fetchedCalculatedCd$;
     this.isDepthOfLayValid = true;
     this.isOverrideCdValid = true;
     this.isInputEnabledSignal = cableFacade.inputEnabledSignal;
-
-    cableFacade.inGroudProperties$.pipe(takeUntilDestroyed()).subscribe(igp => this.overrideCd = igp?.overrideCd ?? null);
   }
 
   ngOnInit() {
     const depthOfLayWithOptions = this.cableFacade.depthOfLayWithOptionsSignal();
 
-    if(depthOfLayWithOptions.options){
+    if(depthOfLayWithOptions.options?.available){
 
       const isValid = this.checkIfDepthOfLayValid(depthOfLayWithOptions.value, depthOfLayWithOptions.options);
 

@@ -12,6 +12,7 @@ import WorkspaceUtil from '../core/utilities.workspace';
 import { ArrowAnnotationToolHandler } from './arrow-annotation.tool-handler';
 import { AutoCountTakeoffAnnotationToolHandler } from './auto-count-takeoff-annotation.tool-handler';
 import { AutocountMissedSymbolsToolHandler } from './autocount-missed-symbols.tool-handler';
+import { AvoidanceAreaAnnotationToolHandler } from './avoidance-area-annotation.tool-handler';
 import { CanvasToolHandlersProvider } from './canvas-tool-handlers.provider';
 import { CircleAnnotationToolHandler } from './circle-annotation.tool-handler';
 import { DimensionAnnotationToolHandler } from './dimension-annotation.tool-handler';
@@ -115,6 +116,7 @@ describe('CanvasToolHandlersProvider', () => {
         { provide: ScaleCalibrationToolHandler, useValue: MockService(ScaleCalibrationToolHandler) },
         { provide: SelectionRectangleToolHandler, useValue: MockService(SelectionRectangleToolHandler) },
         { provide: PathwayAnnotationToolHandler, useValue: MockService(PathwayAnnotationToolHandler) },
+        { provide: AvoidanceAreaAnnotationToolHandler, useValue: MockService(AvoidanceAreaAnnotationToolHandler) },
       ],
     }).inject(CanvasToolHandlersProvider);
   });
@@ -125,7 +127,7 @@ describe('CanvasToolHandlersProvider', () => {
 
   it('should return foreground canvas tools', () => {
     const tools = provider.getForegroundCanvasToolHandlers();
-    expect(tools.length).toBe(20);
+    expect(tools.length).toBe(21);
 
     // workspace annotations
     expect(tools[0]).toEqual(expect.any(RectangularWorkspaceAnnotationToolHandler));
@@ -148,12 +150,13 @@ describe('CanvasToolHandlersProvider', () => {
     expect(tools[13]).toEqual(expect.any(DimensionAnnotationToolHandler));
     expect(tools[14]).toEqual(expect.any(LinkedViewAnnotationToolHandler));
     expect(tools[15]).toEqual(expect.any(PathwayAnnotationToolHandler));
+    expect(tools[16]).toEqual(expect.any(AvoidanceAreaAnnotationToolHandler));
 
     // not annotations
-    expect(tools[16]).toEqual(expect.any(PatternSearchToolHandler));
-    expect(tools[17]).toEqual(expect.any(AutocountMissedSymbolsToolHandler));
-    expect(tools[18]).toEqual(expect.any(ManualDrawingAlignToolHandler));
-    expect(tools[19]).toEqual(expect.any(SelectionRectangleToolHandler));
+    expect(tools[17]).toEqual(expect.any(PatternSearchToolHandler));
+    expect(tools[18]).toEqual(expect.any(AutocountMissedSymbolsToolHandler));
+    expect(tools[19]).toEqual(expect.any(ManualDrawingAlignToolHandler));
+    expect(tools[20]).toEqual(expect.any(SelectionRectangleToolHandler));
   });
 
   it('should return active canvas tools', () => {

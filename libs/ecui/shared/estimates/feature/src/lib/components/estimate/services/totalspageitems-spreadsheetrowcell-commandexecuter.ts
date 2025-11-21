@@ -103,9 +103,9 @@ export class TotalsPageItemsSpreadsheetRowCellCommandExecuter extends RowCellCom
         const totalsPageItems = estimate.totalsPageItems.getAll().filter(tp => tp.active && tp.isMarkup && tp.applyToMarkupsAndTotals && tp.applyToMarkupsAndTotals[0]);
         rows.forEach(row => {
            const totalsPageRowItemToRemove = row.dataItem as TotalsPageRowItem;
-           const totalsPageItemToRemove = totalsPageRowItemToRemove.totalsPageItem ?? totalsPageItems.firstOrDefault(tpi => tpi.id === totalsPageRowItemToRemove.id);
-            const isUsedBy = totalsPageItems.firstOrDefault(tpi => tpi.applyToMarkupsAndTotals[0] === totalsPageItemToRemove.id);
-            if (isUsedBy && !totalsPageItemsInUse.firstOrDefault(tpi => tpi.id === totalsPageItemToRemove.id)) {
+           const totalsPageItemToRemove = totalsPageRowItemToRemove.totalsPageItem ?? totalsPageItems.find(tpi => tpi.id === totalsPageRowItemToRemove.id);
+            const isUsedBy = totalsPageItems.find(tpi => tpi.applyToMarkupsAndTotals[0] === totalsPageItemToRemove.id);
+            if (isUsedBy && !totalsPageItemsInUse.find(tpi => tpi.id === totalsPageItemToRemove.id)) {
                 totalsPageItemsInUse.push(totalsPageItemToRemove);
             }
         });
@@ -125,7 +125,7 @@ export class TotalsPageItemsSpreadsheetRowCellCommandExecuter extends RowCellCom
             const totalsPageItemsInUse = this.getTotalsPageItemsInUse(rows);
             const totalsPageItems = estimate.totalsPageItems.getAll().filter(tp => tp.active && tp.isMarkup && tp.applyToMarkupsAndTotals && tp.applyToMarkupsAndTotals[0]); 
             totalsPageItems.forEach(tpi => {
-                if (totalsPageItemsInUse.firstOrDefault(used => used.id == tpi.applyToMarkupsAndTotals[0])) {
+                if (totalsPageItemsInUse.find(used => used.id == tpi.applyToMarkupsAndTotals[0])) {
                     evrm.fieldWasChanged(tpi, FieldPath.nameof<TotalsPageItem>("applyToMarkupsAndTotals"), [], ChangeMethod.ReferencedItemDeleted);
                     tpi.applyToMarkupsAndTotals = [];
                 }
@@ -134,7 +134,7 @@ export class TotalsPageItemsSpreadsheetRowCellCommandExecuter extends RowCellCom
     }
 
     private showDeleteOrCutConfirmation(isCut: boolean, selection: ViewSelection): boolean {
-        const modalAdapter = this._modalAdapters?.firstOrDefault(mw => mw.id == "totalsPage");
+        const modalAdapter = this._modalAdapters?.find(mw => mw.id == "totalsPage");
 
         if (modalAdapter && selection.isRowSelection) {
             const rows = this.viewState.getSelectedRows().filter(row => ! ViewRow.isDummyRow(row));

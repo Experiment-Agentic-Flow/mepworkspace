@@ -2,12 +2,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-styles/api';
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
-import {
-  ActionType,
-  AnnotationGroupType,
-  AnnotationType,
-  UngroupedAnnotation,
-} from '@hcworkspace/shared/estimating/annotations/model';
+import { ActionType, AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   CanvasTool,
   FabricPathwayCircleAnnotation,
@@ -199,17 +194,9 @@ describe('PathwayAnnotationToolHandler', () => {
     });
 
     it('should calculate custom description depending how many pathways exist on canvas', () => {
-      jest
-        .spyOn(sharedGraphicalTakeoffFacade, 'loadedAnnotations')
-        .mockImplementation(
-          signal([
-            { groupId: 'group-1', groupType: AnnotationGroupType.pathway } as UngroupedAnnotation,
-            { groupId: 'group-1', groupType: AnnotationGroupType.pathway } as UngroupedAnnotation,
-            { groupId: 'group-2', groupType: AnnotationGroupType.pathway } as UngroupedAnnotation,
-            { groupId: 'group-2', groupType: AnnotationGroupType.pathway } as UngroupedAnnotation,
-            { groupId: 'group-3', groupType: AnnotationGroupType.circle } as UngroupedAnnotation,
-          ])
-        );
+      jest.spyOn(objectFactory, 'getIndexedValue').mockImplementation((label) => {
+        return `${label} 3`;
+      });
 
       tool.onMouseUp({ e: { button: 0 } } as any);
       const objectsToSave = tool['objectsToSave'];

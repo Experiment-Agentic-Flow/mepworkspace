@@ -1,10 +1,10 @@
 import { TestBed } from '@angular/core/testing';
-import { EMPTY, of } from 'rxjs';
+import { of } from 'rxjs';
 import { LoginOrchestrationStateService } from './login-ochestration-state.service';
 import { LoginOrchestrationFacade } from '../+state/login-orchestration/login-orchestration.facade';
-import { UserProfile } from '../models/user-profile.model';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import * as env from '../../environments/environment';
+import { UserProfile } from '../models/responses/user-profile.model';
 
 describe('LoginOrchestrationStateService', () => {
   beforeEach(() => {
@@ -16,6 +16,9 @@ describe('LoginOrchestrationStateService', () => {
 
     const mepAuthenticateFacadeStub = {
       get isAuthenticated$() {
+        return of(true);
+      },
+      get validAuthentication$() {
         return of(true);
       },
       get sessionToken$() {
@@ -58,6 +61,14 @@ describe('LoginOrchestrationStateService', () => {
     const subject = TestBed.inject(LoginOrchestrationStateService);
     const emits = [];
     subject.isAuthenticated$.subscribe((e) => emits.push(e));
+
+    expect(emits[0]).toEqual(true);
+  });
+
+  it('should provide the validAuthentication', () => {
+    const subject = TestBed.inject(LoginOrchestrationStateService);
+    const emits = [];
+    subject.validAuthentication$.subscribe((e) => emits.push(e));
 
     expect(emits[0]).toEqual(true);
   });

@@ -3,7 +3,8 @@ import { CostType } from "./CostType";
 import { FieldInfo } from '@hcworkspace/ecui/utils-common-model';
 import { DisplayCategory } from "@hcworkspace/ecui/utils-common";
 import { FieldPath } from "@hcworkspace/ecui/utils-common";
-import { Cost, CostCategory, Item } from "@hcworkspace/ecui/shared/cost-library/data-access";
+import { Cost, Item } from "@hcworkspace/ecui/shared/cost-library/data-access";
+import { CostCategory } from '@hcworkspace/ecui/shared/cost-types/model';
 import { EstimateItem } from "./EstimateItem";
 import { CostItem } from "./CostItem";
 import { Estimate } from "./Estimate";
@@ -39,7 +40,7 @@ export class CategorizeFields {
     members = [];
     wbsTypes.forEach(wt => {
       match = FieldPath.makeObjectPath(wbsItemFieldName, wt.code);
-      const wbsMember = fields.firstOrDefault((f) => f.fieldName === match);
+      const wbsMember = fields.find((f) => f.fieldName === match);
       if (wbsMember) {
         const name = wt.wbsHierarchy.name;
         const fiHierarchy = new FieldInfo(wbsMember.fieldName, name, wbsMember.dataType);
@@ -73,7 +74,7 @@ export class CategorizeFields {
         members = [];
         updatableFieldNames.forEach(fn => {
           match = FieldPath.makeObjectPath(costItemFieldName, ct.code, fn);
-          const matchField = fields.firstOrDefault(fi => fi.fieldName === match);
+          const matchField = fields.find(fi => fi.fieldName === match);
           if (matchField)
             members.push(matchField);
         });
@@ -129,7 +130,7 @@ export class CategorizeFields {
       // The Takeoff order field is user-addable field in WinEst, and it is helpful for the user at times.
       // but for now I will make it a dev mode only field, since I suspect Mala will not like it
       if (environment_dev_or_production) {
-          const orderField = members.firstOrDefault(f => f.fieldName === EstimateItem.nameof("order"));
+          const orderField = members.find(f => f.fieldName === EstimateItem.nameof("order"));
           if (orderField) {
               members.remove(orderField);
           }
@@ -169,7 +170,7 @@ export class CategorizeFields {
 
               // for now I will make costIsPopulatedFieldName a dev mode only field
               if (false) {//environment.production) {
-                  const populated = members.firstOrDefault(f => f.fieldName.indexOf(costIsPopulatedFieldName) >= 0);
+                  const populated = members.find(f => f.fieldName.indexOf(costIsPopulatedFieldName) >= 0);
                   if (populated) {
                       members.remove(populated);
                   }

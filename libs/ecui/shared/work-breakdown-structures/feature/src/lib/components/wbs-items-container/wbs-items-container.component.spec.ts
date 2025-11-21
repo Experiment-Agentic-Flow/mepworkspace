@@ -45,16 +45,14 @@ describe('WbsItemsContainerComponent', () => {
           }
         }),
         TranslocoLocaleModule,
-        StoreModule.forRoot({})
-      ],
-      declarations: [
+        StoreModule.forRoot({}),
         WbsComponent,
         WbsItemsContainerComponent,
         WbsItemRowComponent,
         WbsSettingsComponent,
-        WbsSettingsLevelComponent, 
+        WbsSettingsLevelComponent,
         MockComponent(MoreMenuComponent),
-        TextInputComponent, TextInputErrorComponent, BsSimpleModalComponent, BsConfirmModalComponent, PrimaryButtonComponent,
+        TextInputComponent, TextInputErrorComponent, BsSimpleModalComponent, BsConfirmModalComponent, PrimaryButtonComponent
       ],
       providers: [
         { provide: Store },
@@ -80,7 +78,7 @@ describe('WbsItemsContainerComponent', () => {
   });
 
   it('should emit loader status for checking wbs in use', () => {
-    spyOn(component.wbsDelete, 'emit');
+    jest.spyOn(component.wbsDelete, 'emit');
     component.deleteAlert({ showLoader: true });
     expect(component.wbsDelete.emit).toHaveBeenCalled();
   });

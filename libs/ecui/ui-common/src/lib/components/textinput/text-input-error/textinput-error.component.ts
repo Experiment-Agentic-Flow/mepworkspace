@@ -1,6 +1,7 @@
 import { Component, Input, ViewChild, ElementRef } from "@angular/core"
 import { TranslocoService } from "@jsverse/transloco";
 import { TextInputLogic } from "../logic/text-input-logic";
+import { NgIf } from "@angular/common";
 
 @Component({
   selector: "text-input-error",
@@ -8,7 +9,7 @@ import { TextInputLogic } from "../logic/text-input-logic";
   styleUrls: [
     "./textinput-error.component.css"
   ],
-  standalone: false
+  imports: [NgIf]
 })
 export class TextInputErrorComponent {
   @ViewChild('bubbleErrorTooltipElement') bubbleErrorTooltipElement: ElementRef;
