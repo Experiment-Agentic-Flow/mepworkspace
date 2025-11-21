@@ -137,50 +137,45 @@ describe('CableLengthUi', () => {
     });
   });
 
-  describe('updateOverrideDesignAllowance (parameterized)', () => {
+  describe('updateShouldOverrideDesignAllowance (parameterized)', () => {
     it.each`
-      desc                                                                                          | overrideVal | cableLength                                                             | expectedOverride | shouldCallCalculateLengths
-      ${'should set shouldOverrideDesignAllowance to true and not reset overrideDesignAllowance'}   | ${true}     | ${{ overrideDesignAllowance: 5, shouldOverrideDesignAllowance: false }} | ${5}             | ${true}
-      ${'should set shouldOverrideDesignAllowance to false and reset overrideDesignAllowance to 0'} | ${false}    | ${{ overrideDesignAllowance: 5, shouldOverrideDesignAllowance: true }}  | ${0}             | ${true}
-      ${'should set shouldOverrideDesignAllowance to false and overrideDesignAllowance already 0'}  | ${false}    | ${{ overrideDesignAllowance: 0, shouldOverrideDesignAllowance: true }}  | ${0}             | ${true}
-    `('$desc', ({ overrideVal, cableLength, expectedOverride, shouldCallCalculateLengths }) => {
+      desc                                                        | overrideVal | cableLength                                                             | shouldCallValidation
+      ${'should call facade when setting to true'}                | ${true}     | ${{ overrideDesignAllowance: 5, shouldOverrideDesignAllowance: false }} | ${false}
+      ${'should call facade and validation when setting to false'} | ${false}    | ${{ overrideDesignAllowance: 5, shouldOverrideDesignAllowance: true }}  | ${true}
+      ${'should call facade and validation when already false'}    | ${false}    | ${{ overrideDesignAllowance: 0, shouldOverrideDesignAllowance: true }}  | ${true}
+    `('$desc', ({ overrideVal, cableLength, shouldCallValidation }) => {
       const spy = jest.spyOn(component, 'calculateLengths');
-      const validationSpy = jest.spyOn(cableFacade, 'updateDetailsValidationErrors')
-      component.updateOverrideDesignAllowance(overrideVal, cableLength);
+      const validationSpy = jest.spyOn(cableFacade, 'updateDetailsValidationErrors');
+      const shouldOverrideSpy = jest.spyOn(cableFacade, 'updateShouldOverrideDesignAllowance');
+      
+      component.updateShouldOverrideDesignAllowance(overrideVal, cableLength);
 
-      expect(cableLength.shouldOverrideDesignAllowance).toBe(overrideVal);
-      expect(cableLength.overrideDesignAllowance).toBe(expectedOverride);
-      if (!overrideVal) {
+      // Should always call updateShouldOverrideDesignAllowance
+      expect(shouldOverrideSpy).toHaveBeenCalledWith(overrideVal);
+ 
+      if (shouldCallValidation) {
         expect(validationSpy).toHaveBeenCalledWith(true, CableLengthUi.validationGroup, component.overrideDesignAllowanceInputName);
       }
-      if (shouldCallCalculateLengths) {
-        expect(spy).toHaveBeenCalledWith(cableLength);
-      }
+      
+      expect(spy).toHaveBeenCalledWith(cableLength);
     });
   });
 
   describe('updateOverrideDesignAllowanceType (parameterized)', () => {
     it.each`
-      desc                                                                | allowanceType                | cableLength                                                     | expectedType                | shouldCallCalculateLengths | shouldCallUpdateOverrideDesignAllowanceType
-      ${'should update type to Meters and call calculateLengths'}         | ${AllowanceType.Meters}      | ${{ overrideDesignAllowanceType: AllowanceType.Percentage }}    | ${AllowanceType.Meters}     | ${true}                    | ${true}
-      ${'should update type to Percentage and call calculateLengths'}     | ${AllowanceType.Percentage}  | ${{ overrideDesignAllowanceType: AllowanceType.Meters }}        | ${AllowanceType.Percentage} | ${true}                    | ${true}
-      ${'should keep type as Meters and still call calculateLengths'}     | ${AllowanceType.Meters}      | ${{ overrideDesignAllowanceType: AllowanceType.Meters }}        | ${AllowanceType.Meters}     | ${true}                    | ${true}
-      ${'should keep type as Percentage and still call calculateLengths'} | ${AllowanceType.Percentage}  | ${{ overrideDesignAllowanceType: AllowanceType.Percentage }}    | ${AllowanceType.Percentage} | ${true}                    | ${true}
-    `('$desc', ({ allowanceType, cableLength, expectedType, shouldCallCalculateLengths, shouldCallUpdateOverrideDesignAllowanceType }) => {
+      desc                                                    | allowanceType                | cableLength
+      ${'should call facade when changing to Meters'}         | ${AllowanceType.Meters}      | ${{ overrideDesignAllowanceType: AllowanceType.Percentage }}
+      ${'should call facade when changing to Percentage'}     | ${AllowanceType.Percentage}  | ${{ overrideDesignAllowanceType: AllowanceType.Meters }}
+      ${'should call facade even when type is same (Meters)'} | ${AllowanceType.Meters}      | ${{ overrideDesignAllowanceType: AllowanceType.Meters }}
+      ${'should call facade even when type is same (Percent)'} | ${AllowanceType.Percentage}  | ${{ overrideDesignAllowanceType: AllowanceType.Percentage }}
+    `('$desc', ({ allowanceType, cableLength }) => {
       const spyCalc = jest.spyOn(component, 'calculateLengths');
       const spyFacade = jest.spyOn(cableFacade, 'updateOverrideDesignAllowanceType');
       
       component.updateOverrideDesignAllowanceType(allowanceType, cableLength);
       
-      expect(cableLength.overrideDesignAllowanceType).toBe(expectedType);
-      
-      if (shouldCallCalculateLengths) {
-        expect(spyCalc).toHaveBeenCalledWith(cableLength);
-      }
-      
-      if (shouldCallUpdateOverrideDesignAllowanceType) {
-        expect(spyFacade).toHaveBeenCalledWith(allowanceType);
-      }
+      expect(spyFacade).toHaveBeenCalledWith(allowanceType);
+      expect(spyCalc).toHaveBeenCalledWith(cableLength);
     });
   });
 });
