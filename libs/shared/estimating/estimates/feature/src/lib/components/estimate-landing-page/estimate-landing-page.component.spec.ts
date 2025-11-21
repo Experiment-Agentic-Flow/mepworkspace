@@ -3,6 +3,7 @@ import { Router } from '@angular/router';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { EstimateLandingPageComponent } from './estimate-landing-page.component';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { signal, WritableSignal } from '@angular/core';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
@@ -14,13 +15,24 @@ describe('EstimateLandingPageComponent', () => {
   let fixture: ComponentFixture<EstimateLandingPageComponent>;
   let mockSelectedEstimateSignal: WritableSignal<any>;
   let mockRouter: jest.Mocked<Router>;
+  let mockHasDesignationsPermission: WritableSignal<boolean>;
 
   beforeEach(async () => {
     mockSelectedEstimateSignal = signal(null);
+    mockHasDesignationsPermission = signal(true);
 
     const mockEstimatesApi = {
       selectedEstimate: mockSelectedEstimateSignal,
     } as unknown as EstimatesApi;
+
+    const mockFeatureFlagsApi = {
+      getFlagStatus: jest.fn((flagName: string) => {
+        if (flagName === 'TruEst_Designations') {
+          return mockHasDesignationsPermission;
+        }
+        return signal(false);
+      }),
+    } as unknown as FeatureFlagsApi;
 
     mockRouter = {
       navigate: jest.fn(),
@@ -47,6 +59,7 @@ describe('EstimateLandingPageComponent', () => {
         SvgIconRegistryService,
         { provide: SvgLoader, useValue: mockSvgLoader },
         { provide: EstimatesApi, useValue: mockEstimatesApi },
+        { provide: FeatureFlagsApi, useValue: mockFeatureFlagsApi },
         { provide: Router, useValue: mockRouter },
       ],
     }).compileComponents();
@@ -131,13 +144,24 @@ describe('EstimateLandingPageComponent', () => {
       expect(component.estimateName()).toBe('');
     });
 
-    it('should initialize tiles array with 4 items', () => {
+    it('should initialize tiles computed signal with 4 items when user has TruEst_Designations permission', () => {
+      mockHasDesignationsPermission.set(true);
+      fixture.detectChanges();
+
       expect(component.tiles).toBeDefined();
-      expect(component.tiles.length).toBe(4);
+      expect(component.tiles().length).toBe(4);
+    });
+
+    it('should initialize tiles computed signal with 3 items when user does not have TruEst_Designations permission', () => {
+      mockHasDesignationsPermission.set(false);
+      fixture.detectChanges();
+
+      expect(component.tiles).toBeDefined();
+      expect(component.tiles().length).toBe(3);
     });
 
     it('should have correct tile structure for Drawings', () => {
-      const drawingsTile = component.tiles[0];
+      const drawingsTile = component.tiles()[0];
       expect(drawingsTile.icon).toBe('/assets/images/menu/icon-drawings.svg');
       expect(drawingsTile.titleKey).toBe('estimateLandingPage.tiles.drawings.title');
       expect(drawingsTile.descriptionKey).toBe('estimateLandingPage.tiles.drawings.description');
@@ -150,7 +174,7 @@ describe('EstimateLandingPageComponent', () => {
     });
 
     it('should have correct tile structure for Work Breakdowns', () => {
-      const wbsTile = component.tiles[1];
+      const wbsTile = component.tiles()[1];
       expect(wbsTile.icon).toBe('/assets/estimation/images/wbs-outline.svg');
       expect(wbsTile.titleKey).toBe('estimateLandingPage.tiles.workBreakdowns.title');
       expect(wbsTile.descriptionKey).toBe('estimateLandingPage.tiles.workBreakdowns.description');
@@ -162,8 +186,11 @@ describe('EstimateLandingPageComponent', () => {
       expect(wbsTile.action).toBeDefined();
     });
 
-    it('should have correct tile structure for Designations', () => {
-      const designationsTile = component.tiles[2];
+    it('should have correct tile structure for Designations when user has permission', () => {
+      mockHasDesignationsPermission.set(true);
+      fixture.detectChanges();
+
+      const designationsTile = component.tiles()[2];
       expect(designationsTile.icon).toBe('/assets/images/icon-designations_20.svg');
       expect(designationsTile.titleKey).toBe('estimateLandingPage.tiles.designations.title');
       expect(designationsTile.descriptionKey).toBe('estimateLandingPage.tiles.designations.description');
@@ -175,8 +202,36 @@ describe('EstimateLandingPageComponent', () => {
       expect(designationsTile.action).toBeDefined();
     });
 
-    it('should have correct tile structure for Takeoff', () => {
-      const takeoffTile = component.tiles[3];
+    it('should not include Designations tile when user does not have permission', () => {
+      mockHasDesignationsPermission.set(false);
+      fixture.detectChanges();
+
+      const tiles = component.tiles();
+      const hasDesignationsTile = tiles.some(tile => tile.titleKey === 'estimateLandingPage.tiles.designations.title');
+      expect(hasDesignationsTile).toBe(false);
+    });
+
+    it('should have correct tile structure for Takeoff when user has Designations permission', () => {
+      mockHasDesignationsPermission.set(true);
+      fixture.detectChanges();
+
+      const takeoffTile = component.tiles()[3];
+      expect(takeoffTile.icon).toBe('/assets/images/menu/icon-takeoff.svg');
+      expect(takeoffTile.titleKey).toBe('estimateLandingPage.tiles.takeoff.title');
+      expect(takeoffTile.descriptionKey).toBe('estimateLandingPage.tiles.takeoff.description');
+      expect(takeoffTile.subDescriptionsKeys).toEqual([
+        'estimateLandingPage.tiles.takeoff.subDescriptions.materialDatabase',
+        'estimateLandingPage.tiles.takeoff.subDescriptions.countObjects',
+      ]);
+      expect(takeoffTile.buttonTextKey).toBe('estimateLandingPage.tiles.takeoff.buttonText');
+      expect(takeoffTile.action).toBeDefined();
+    });
+
+    it('should have correct tile structure for Takeoff at index 2 when user does not have Designations permission', () => {
+      mockHasDesignationsPermission.set(false);
+      fixture.detectChanges();
+
+      const takeoffTile = component.tiles()[2];
       expect(takeoffTile.icon).toBe('/assets/images/menu/icon-takeoff.svg');
       expect(takeoffTile.titleKey).toBe('estimateLandingPage.tiles.takeoff.title');
       expect(takeoffTile.descriptionKey).toBe('estimateLandingPage.tiles.takeoff.description');
@@ -256,26 +311,55 @@ describe('EstimateLandingPageComponent', () => {
   describe('Tile action arrow functions', () => {
     it('should call onAddDrawings when first tile action arrow function is executed', () => {
       const spy = jest.spyOn(component, 'onAddDrawings');
-      component.tiles[0].action();
+      component.tiles()[0].action();
       expect(spy).toHaveBeenCalled();
     });
 
     it('should call onSetupWorkBreakdowns when second tile action arrow function is executed', () => {
       const spy = jest.spyOn(component, 'onSetupWorkBreakdowns');
-      component.tiles[1].action();
+      component.tiles()[1].action();
       expect(spy).toHaveBeenCalled();
     });
 
-    it('should call onCreateDesignation when third tile action arrow function is executed', () => {
+    it('should call onCreateDesignation when third tile action arrow function is executed (with permission)', () => {
+      mockHasDesignationsPermission.set(true);
+      fixture.detectChanges();
+
       const spy = jest.spyOn(component, 'onCreateDesignation');
-      component.tiles[2].action();
+      component.tiles()[2].action();
       expect(spy).toHaveBeenCalled();
     });
 
-    it('should call onPerformTakeoff when fourth tile action arrow function is executed', () => {
+    it('should call onPerformTakeoff when fourth tile action arrow function is executed (with permission)', () => {
+      mockHasDesignationsPermission.set(true);
+      fixture.detectChanges();
+
       const spy = jest.spyOn(component, 'onPerformTakeoff');
-      component.tiles[3].action();
+      component.tiles()[3].action();
       expect(spy).toHaveBeenCalled();
+    });
+
+    it('should call onPerformTakeoff when third tile action arrow function is executed (without permission)', () => {
+      mockHasDesignationsPermission.set(false);
+      fixture.detectChanges();
+
+      const spy = jest.spyOn(component, 'onPerformTakeoff');
+      component.tiles()[2].action();
+      expect(spy).toHaveBeenCalled();
+    });
+
+    it('should reactively update tiles when permission changes', () => {
+      mockHasDesignationsPermission.set(true);
+      fixture.detectChanges();
+      expect(component.tiles().length).toBe(4);
+
+      mockHasDesignationsPermission.set(false);
+      fixture.detectChanges();
+      expect(component.tiles().length).toBe(3);
+
+      mockHasDesignationsPermission.set(true);
+      fixture.detectChanges();
+      expect(component.tiles().length).toBe(4);
     });
   });
 });
