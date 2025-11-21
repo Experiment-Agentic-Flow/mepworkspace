@@ -55,7 +55,9 @@ export class MaterialsGptUploadsEffects {
             formData.append('FileName', file.name);
             formData.append('DocumentType', documentType);
             formData.append('Attachment', file);
-            formData.append('CatalogSupplierId', catalogSupplierId);
+            if (documentType === 'Catalog' && catalogSupplierId) {
+              formData.append('CatalogSupplierId', catalogSupplierId);
+            }
             return this.uploadsService.uploadFiles(formData).pipe(
               map(() => ({ fileName: file.name, success: true })),
               catchError(() => of({ fileName: file.name, success: false }))

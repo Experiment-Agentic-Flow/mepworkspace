@@ -314,4 +314,35 @@ describe('UploadsEffects', () => {
 
     actions$.next(UploadsActions.loadCatalogSuppliers({ pageSize: 10, pageNumber: 1 }));
   });
+
+  it('should append CatalogSupplierId for Catalog type with supplierId', (done) => {
+    const files = [new File(['a'], 'a.txt')];
+    const documentType = 'Catalog';
+    const catalogSupplierId = 'SUP123';
+    const uploadSpy = jest.spyOn(uploadsService as any, 'uploadFiles').mockImplementation((formData: FormData) => {
+      expect(formData.get('CatalogSupplierId')).toBe(catalogSupplierId);
+      return of(new FormData());
+    });
+    actions$.next(UploadsActions.uploadFiles({ files, documentType, catalogSupplierId }));
+    effects.uploadFiles$.subscribe((action) => {
+      expect(uploadSpy).toHaveBeenCalled();
+      expect(action).toEqual(UploadsActions.uploadFilesComplete({ results: [{ fileName: 'a.txt', success: true }] }));
+      done();
+    });
+  });
+  it('should NOT append CatalogSupplierId for non-Catalog type', (done) => {
+    const files = [new File(['a'], 'a.txt')];
+    const documentType = 'Invoice';
+    const catalogSupplierId = 'SUP123';
+    const uploadSpy = jest.spyOn(uploadsService as any, 'uploadFiles').mockImplementation((formData: FormData) => {
+      expect(formData.get('CatalogSupplierId')).toBeNull();
+      return of(new FormData());
+    });
+    actions$.next(UploadsActions.uploadFiles({ files, documentType, catalogSupplierId }));
+    effects.uploadFiles$.subscribe((action) => {
+      expect(uploadSpy).toHaveBeenCalled();
+      expect(action).toEqual(UploadsActions.uploadFilesComplete({ results: [{ fileName: 'a.txt', success: true }] }));
+      done();
+    });
+  });
 });
