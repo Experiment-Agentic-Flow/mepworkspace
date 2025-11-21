@@ -13,6 +13,9 @@ import { TakeoffAuditTrailGridColumnDefinition } from './takeoff-audit-trail-gri
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { WbsColumnFactory } from '@hcworkspace/hcui/wbs/feature';
+import { QuantityColumnFactory } from '@hcworkspace/hcui/takeoff/shared/util';
+import { CountLengthCellTemplateComponent } from '@hcworkspace/hcui/takeoff/shared/ui';
+import { MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 
 describe('TakeoffAuditTrailGridColumnDefinition', () => {
   let translocoService: TranslocoService;
@@ -44,6 +47,33 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
       createColumns: () => [],
     });
 
+    const quantityColumnFactory = {
+      createQuantityColumn: jest.fn((columnName: string) => {
+        return {
+          dataField: columnName,
+          alignment: 'right',
+          width: 95,
+          customCellTemplate: {
+            templateName: 'countLengthTemplate',
+            component: CountLengthCellTemplateComponent,
+          },
+          allowSorting: false,
+          allowEditing: false,
+        };
+      }),
+      createQuantityColumnGroup: jest.fn((lengthColumn: MEPColumnOptions, countColumn: MEPColumnOptions) => {
+        return {
+          alignment: 'center',
+          dataField: undefined,
+          name: 'countlength',
+          columns: [lengthColumn, countColumn],
+          isBand: true,
+          allowEditing: true,
+          allowSorting: false,
+        };
+      }),
+    };
+    
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -61,6 +91,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
         { provide: HcuiEstimatesApi, useFactory: () => hcuiEstimatesApi },
         { provide: DrawingsApi, useFactory: () => drawingsApi },
         { provide: WbsColumnFactory, useFactory: () => wbsColumnFactory },
+        { provide: QuantityColumnFactory, useFactory: () => quantityColumnFactory },
       ],
     });
   });
@@ -179,12 +210,28 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
         propertyName: 'count',
         expected: {
           dataField: 'count',
+          alignment: 'right',
+          width: 95,
+          customCellTemplate: {
+            templateName: 'countLengthTemplate',
+            component: CountLengthCellTemplateComponent,
+          },
+          allowSorting: false,
+          allowEditing: false,
         },
       },
       {
         propertyName: 'length',
         expected: {
           dataField: 'length',
+          alignment: 'right',
+          width: 95,
+          customCellTemplate: {
+            templateName: 'countLengthTemplate',
+            component: CountLengthCellTemplateComponent,
+          },
+          allowSorting: false,
+          allowEditing: false,
         },
       },
       {

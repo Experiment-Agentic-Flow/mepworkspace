@@ -1,13 +1,12 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Type } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
 import {
+  BaseCellTemplateComponent,
   MEPColumnOptions,
   createColumnOptions,
   createCustomRule,
   createRangeRule,
 } from '@hcworkspace/shared/user-interface/mep-grid';
-import { CountLengthCellTemplateComponent } from '@hcworkspace/hcui/takeoff/shared/ui';
-import { CountLengthEditCellTemplateComponent } from '../components/templates/count-length-edit-cell-template/count-length-edit-cell-template.component';
 import { AssemblyType, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({
@@ -22,8 +21,10 @@ export class QuantityColumnFactory {
    * @param allowFiltering Whether filtering is allowed for this column
    * @returns MEPColumnOptions configuration for the column
    */
-  createQuantityColumn(
+  createQuantityColumn<T1, T2 extends BaseCellTemplateComponent>(
     type: 'count' | 'length',
+    cellTemplate: { templateName: string; component: Type<T1> },
+    cellEditTemplate?: { templateName: string; component: Type<T2> },
     allowFiltering: boolean = true
   ): MEPColumnOptions {
     const isCount = type === 'count';
@@ -39,15 +40,9 @@ export class QuantityColumnFactory {
       dataField: type,
       name: type,
       width: 95,
-      customCellTemplate: {
-        templateName: 'countLengthTemplate',
-        component: CountLengthCellTemplateComponent,
-      },
-      customEditCellTemplate: {
-        templateName: 'countLengthEditCellTemplate',
-        component: CountLengthEditCellTemplateComponent,
-      },
-      allowEditing: true,
+      customCellTemplate: cellTemplate,
+      customEditCellTemplate: cellEditTemplate,
+      allowEditing: cellEditTemplate ? true : false,
       editorOptions: { format: '#0.00', step: 0, showClearButton: false },
       validationRules: [
         createCustomRule({
