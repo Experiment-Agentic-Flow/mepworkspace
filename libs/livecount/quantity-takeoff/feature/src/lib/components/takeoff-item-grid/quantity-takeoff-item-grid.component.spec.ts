@@ -1161,7 +1161,7 @@ describe(TakeoffItemGridComponent.name, () => {
         it('should set default view as selected view if there are NO application settings available', () => {
           (mepGridViewsApiService.isApplicationSettingsGroupExists$ as Subject<boolean>).next(false);
 
-          expect(mepGridViewsApiService.setSelectedView).toHaveBeenCalledWith(component.defaultView);
+          expect(mepGridViewsApiService.setSelectedView).toHaveBeenCalledWith(component.allActivePropertiesView);
         });
 
         it('should set isGridEdited flag accordingly on facade flag change', () => {
