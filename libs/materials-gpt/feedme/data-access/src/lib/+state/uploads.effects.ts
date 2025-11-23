@@ -2,18 +2,7 @@ import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { MaterialsGptUploadsFacade } from './uploads.facade';
 import { Action, Store } from '@ngrx/store';
-import {
-  catchError,
-  concatMap,
-  map,
-  mergeMap,
-  switchMap,
-  tap,
-  toArray,
-  withLatestFrom,
-  expand,
-  reduce,
-} from 'rxjs/operators';
+import { catchError, concatMap, map, mergeMap, switchMap, tap, toArray, withLatestFrom } from 'rxjs/operators';
 import * as UploadsActions from './uploads.actions';
 import { UPLOADS_FEATURE_KEY, UploadsState, initialState } from './uploads.reducer';
 import { UploadsService } from '../services/uploads/uploads.service';
@@ -144,25 +133,21 @@ export class MaterialsGptUploadsEffects {
 
   private fetchCatalogSuppliersRecursively(
     pageSize: number,
-    currentPage: number
+    currentPage: number,
+    accumulatedData?: Paginated<CatalogSupplier>
   ): Observable<Paginated<CatalogSupplier>> {
     return this.uploadsService.getCatalogSuppliers(pageSize, currentPage).pipe(
-      expand((response: Paginated<CatalogSupplier>) => {
-        if (currentPage + response.pageNumber - 1 < response.totalPages) {
-          return this.uploadsService.getCatalogSuppliers(pageSize, currentPage + response.pageNumber).pipe();
-        } else {
-          return of();
-        }
-      }),
-      reduce((acc: Paginated<CatalogSupplier>, curr: Paginated<CatalogSupplier>) => {
-        if (!acc) {
-          return { ...curr, items: [...curr.items] };
-        }
-        return {
-          ...curr,
-          items: [...acc.items, ...curr.items],
+      switchMap((response: Paginated<CatalogSupplier>) => {
+        const allData = {
+          ...response,
+          items: accumulatedData ? [...accumulatedData.items, ...response.items] : [...response.items],
         };
-      }, undefined)
+        if (currentPage >= response.totalPages) {
+          return of(allData);
+        } else {
+          return this.fetchCatalogSuppliersRecursively(pageSize, currentPage + 1, allData);
+        }
+      })
     );
   }
 }
