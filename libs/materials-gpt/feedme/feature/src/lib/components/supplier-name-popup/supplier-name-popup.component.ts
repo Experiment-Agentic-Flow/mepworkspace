@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { MaterialsGptUploadsFacade } from '@hcworkspace/materials-gpt/feedme/data-access';
 import { CatalogSupplier } from '@hcworkspace/materials-gpt/feedme/model';
 import { DxButtonModule, DxPopupModule, DxSelectBoxModule } from 'devextreme-angular';
@@ -12,7 +12,7 @@ import { filter, Subject, takeUntil } from 'rxjs';
   standalone: true,
   imports: [CommonModule, DxPopupModule, DxSelectBoxModule, DxButtonModule],
 })
-export class SupplierNamePopupComponent implements OnInit {
+export class SupplierNamePopupComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject<void>();
   @Input() visible: boolean;
   @Output() closePopup = new EventEmitter<void>();
@@ -44,5 +44,9 @@ export class SupplierNamePopupComponent implements OnInit {
       this.proceed.emit(this.selectedSupplierId);
       this.selectedSupplierId = null;
     }
+  }
+
+  ngOnDestroy(): void {
+    this.unsubscribe$.next();
   }
 }
