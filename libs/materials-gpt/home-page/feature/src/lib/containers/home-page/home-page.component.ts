@@ -1,4 +1,4 @@
-import { Component, ElementRef, ViewChild } from '@angular/core';
+import { Component, DestroyRef, ElementRef, ViewChild } from '@angular/core';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import {
@@ -35,11 +35,12 @@ export class HomePageComponent {
 
   constructor(
     private sanitizer: DomSanitizer,
-    private mepAuthenticateFacade: MepAuthenticateFacade
+    private mepAuthenticateFacade: MepAuthenticateFacade,
+    private destroyRef: DestroyRef
   ) {}
 
   ngOnInit() {
-    this.mepAuthenticateFacade.sessionToken$.pipe(takeUntilDestroyed()).subscribe((sessionToken) => {
+    this.mepAuthenticateFacade.sessionToken$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((sessionToken) => {
       this.accessToken = sessionToken.accessToken;
     });
     this.iframeUrl = this.sanitizer.bypassSecurityTrustResourceUrl(this.rawUrl);

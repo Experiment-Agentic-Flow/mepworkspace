@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, DestroyRef, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { MaterialsGptUploadsFacade } from '@hcworkspace/materials-gpt/feedme/data-access';
 import { CatalogSupplier } from '@hcworkspace/materials-gpt/feedme/model';
 import { DxButtonModule, DxPopupModule, DxSelectBoxModule } from 'devextreme-angular';
@@ -21,7 +21,10 @@ export class SupplierNamePopupComponent implements OnInit {
   catalogSuppliers: CatalogSupplier[] = [];
   selectedSupplierId: string | null;
 
-  constructor(private uploadsFacade: MaterialsGptUploadsFacade) {}
+  constructor(
+    private uploadsFacade: MaterialsGptUploadsFacade,
+    private destroyRef: DestroyRef
+  ) {}
 
   close(): void {
     this.selectedSupplierId = null;
@@ -31,7 +34,7 @@ export class SupplierNamePopupComponent implements OnInit {
   ngOnInit(): void {
     this.uploadsFacade.catalogSuppliers$
       .pipe(
-        takeUntilDestroyed(),
+        takeUntilDestroyed(this.destroyRef),
         filter((files) => !!files.items.length)
       )
       .subscribe((catalogSuppliers) => {
