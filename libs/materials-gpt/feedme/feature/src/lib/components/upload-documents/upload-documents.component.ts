@@ -1,12 +1,16 @@
 import { Component, ElementRef, Input, ViewChild } from '@angular/core';
 import { MaterialsGptUploadsFacade } from '@hcworkspace/materials-gpt/feedme/data-access';
 import { DocumentType } from '@hcworkspace/materials-gpt/shared/model';
+import { SupplierNamePopupComponent } from '../supplier-name-popup/supplier-name-popup.component';
+import { DxDropDownButtonModule } from 'devextreme-angular';
+import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'mep-upload-documents',
   templateUrl: './upload-documents.component.html',
   styleUrl: './upload-documents.component.scss',
-  standalone: false,
+  standalone: true,
+  imports: [SupplierNamePopupComponent, CommonModule, DxDropDownButtonModule],
 })
 export class UploadDocumentsComponent {
   @Input() areFilesUploading: boolean;
@@ -88,4 +92,3 @@ export class UploadDocumentsComponent {
     this.showSupplierNamePopup = false;
   }
 }
-

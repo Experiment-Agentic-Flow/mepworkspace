@@ -10,12 +10,16 @@ import {
 import { Subject, takeUntil } from 'rxjs';
 import { environment } from '../../../../../../../../apps/materials-gpt/src/environments/environment';
 import { DocumentType } from '@hcworkspace/materials-gpt/shared/model';
+import { CommonModule } from '@angular/common';
+import { SidebarComponent } from '@hcworkspace/materials-gpt/shared/feature';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 @Component({
   selector: 'mep-home-page',
   templateUrl: './home-page.component.html',
   styleUrls: ['./home-page.component.scss'],
-  standalone: false,
+  standalone: true,
+  imports: [CommonModule, SidebarComponent, SharedUserInterfaceMepSpinnerModule],
 })
 export class HomePageComponent {
   @ViewChild('chatIframe') chatIframe!: ElementRef<HTMLIFrameElement>;
@@ -55,7 +59,7 @@ export class HomePageComponent {
         en: {
           chat: {
             input: {
-              placeholder: 'Ask me anything about your uploaded documents'
+              placeholder: 'Ask me anything about your uploaded documents',
             },
           },
         },

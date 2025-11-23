@@ -1,13 +1,16 @@
+import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { MaterialsGptUploadsFacade } from '@hcworkspace/materials-gpt/feedme/data-access';
 import { CatalogSupplier } from '@hcworkspace/materials-gpt/feedme/model';
+import { DxButtonModule, DxPopupModule, DxSelectBoxModule } from 'devextreme-angular';
 import { filter, Subject, takeUntil } from 'rxjs';
 
 @Component({
   selector: 'mep-supplier-name-popup',
   templateUrl: './supplier-name-popup.component.html',
   styleUrl: './supplier-name-popup.component.scss',
-  standalone: false,
+  standalone: true,
+  imports: [CommonModule, DxPopupModule, DxSelectBoxModule, DxButtonModule],
 })
 export class SupplierNamePopupComponent implements OnInit {
   private readonly unsubscribe$ = new Subject<void>();

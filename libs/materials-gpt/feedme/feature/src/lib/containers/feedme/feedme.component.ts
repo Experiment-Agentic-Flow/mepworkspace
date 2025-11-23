@@ -17,12 +17,30 @@ import { Store } from '@ngrx/store';
 import { Subject, takeUntil } from 'rxjs';
 import { ToastControlService } from '../../services/toast-control/toast-control.service';
 import { SidebarFacade } from '@hcworkspace/materials-gpt/shared/data-access';
+import { UploadDocumentsComponent } from '../../components/upload-documents/upload-documents.component';
+import { CommonModule } from '@angular/common';
+import { UploadsGridComponent } from '../../components/uploads-grid/uploads-grid.component';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { MaterialsGptSharedFeatureModule, SidebarComponent } from '@hcworkspace/materials-gpt/shared/feature';
+import { EmptyPageComponent } from '../../components/empty-page/empty-page.component';
+import { RefreshUploadsComponent } from '../../components/refresh-uploads/refresh-uploads.component';
+import { ToastComponent } from '../../components/toast/toast.component';
 
 @Component({
   selector: 'mep-feedme',
   templateUrl: './feedme.component.html',
   styleUrls: ['./feedme.component.scss'],
-  standalone: false,
+  standalone: true,
+  imports: [
+    UploadDocumentsComponent,
+    CommonModule,
+    UploadsGridComponent,
+    SharedUserInterfaceMepSpinnerModule,
+    EmptyPageComponent,
+    RefreshUploadsComponent,
+    ToastComponent,
+    SidebarComponent
+  ],
 })
 export class FeedmeComponent implements OnInit {
   private readonly unsubscribe$ = new Subject<void>();
