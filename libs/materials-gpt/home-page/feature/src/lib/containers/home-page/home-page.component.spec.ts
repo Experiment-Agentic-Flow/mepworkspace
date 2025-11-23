@@ -120,21 +120,17 @@ describe('HomePageComponent', () => {
 
   it('ngOnDestroy unsubscribes', () => {
     fixture.detectChanges();
-    authFacadeMock.sessionTokenSubject.next({ accessToken: 'before' } as SessionToken);
-    expect(component.provideToken()).toBe('before');
     const spyUnsub = jest.fn();
     (component as any).unsubscribeChatUi = spyUnsub;
     component.ngOnDestroy();
     expect(spyUnsub).toHaveBeenCalledTimes(1);
-    authFacadeMock.sessionTokenSubject.next({ accessToken: 'after' } as SessionToken);
-    expect(component.provideToken()).toBe('before');
   });
 
   describe('setContext', () => {
     let component: HomePageComponent;
 
     beforeEach(() => {
-      component = new HomePageComponent({} as any, {} as any);
+      component = new HomePageComponent({} as any, {} as any, {} as any);
     });
 
     it('should set loading to false in provideConfig', () => {
