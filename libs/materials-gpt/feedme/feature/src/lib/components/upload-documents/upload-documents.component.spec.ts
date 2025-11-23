@@ -3,6 +3,7 @@ import { UploadDocumentsComponent } from './upload-documents.component';
 import { MaterialsGptUploadsFacade } from '@hcworkspace/materials-gpt/feedme/data-access';
 import { DocumentType } from '@hcworkspace/materials-gpt/shared/model';
 import { ElementRef } from '@angular/core';
+import { of } from 'rxjs';
 
 describe('UploadDocumentsComponent', () => {
   let component: UploadDocumentsComponent;
@@ -14,10 +15,11 @@ describe('UploadDocumentsComponent', () => {
   beforeEach(async () => {
     uploadsFacadeMock = {
       uploadFiles: jest.fn(),
+      catalogSuppliers$: of({ items: [] }),
     };
 
     await TestBed.configureTestingModule({
-      declarations: [UploadDocumentsComponent],
+      imports: [UploadDocumentsComponent],
       providers: [{ provide: MaterialsGptUploadsFacade, useValue: uploadsFacadeMock }],
     }).compileComponents();
 

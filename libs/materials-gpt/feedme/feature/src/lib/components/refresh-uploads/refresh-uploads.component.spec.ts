@@ -8,8 +8,7 @@ describe('RefreshUploadsComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [RefreshUploadsComponent],
-      imports: [DxTooltipModule],
+      imports: [DxTooltipModule, RefreshUploadsComponent],
     }).compileComponents();
 
     fixture = TestBed.createComponent(RefreshUploadsComponent);

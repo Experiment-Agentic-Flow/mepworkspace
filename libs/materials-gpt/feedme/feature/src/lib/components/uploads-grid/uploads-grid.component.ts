@@ -1,20 +1,34 @@
+import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Output, ViewChild } from '@angular/core';
-import {
-  getReloadFileUploadsGrid,
-  MaterialsGptUploadsFacade
-} from '@hcworkspace/materials-gpt/feedme/data-access';
+import { getReloadFileUploadsGrid, MaterialsGptUploadsFacade } from '@hcworkspace/materials-gpt/feedme/data-access';
 import { UploadStatus } from '@hcworkspace/quick-adds-assistant/uploads/model';
 import { Store } from '@ngrx/store';
-import { DxDataGridComponent } from 'devextreme-angular';
+import { DxDataGridComponent, DxTooltipModule } from 'devextreme-angular';
+import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
 import CustomStore from 'devextreme/data/custom_store';
 import { RowClickEvent } from 'devextreme/ui/data_grid';
 import { filter, firstValueFrom, map, Subject, takeUntil } from 'rxjs';
+import { ConfirmationPopupComponent } from '../confirmation-popup/confirmation-popup.component';
+import { DocumentTypeIconPipe } from '../../pipes/document-type-icon.pipe';
+import { UploadStatusTooltipPipe } from '../../pipes/upload-status-tooltip.pipe';
+import { UploadStatusClassPipe } from '../../pipes/upload-status-class.pipe';
+import { UploadStatusIconPipe } from '../../pipes/upload-status-icon.pipe';
 
 @Component({
   selector: 'mep-uploads-grid',
   templateUrl: './uploads-grid.component.html',
   styleUrl: './uploads-grid.component.scss',
-  standalone: false,
+  standalone: true,
+  imports: [
+    CommonModule,
+    DxDataGridModule,
+    DxTooltipModule,
+    ConfirmationPopupComponent,
+    UploadStatusIconPipe,
+    UploadStatusClassPipe,
+    UploadStatusTooltipPipe,
+    DocumentTypeIconPipe,
+  ],
 })
 export class UploadsGridComponent {
   @Output() totalResultCountChange = new EventEmitter<number>();

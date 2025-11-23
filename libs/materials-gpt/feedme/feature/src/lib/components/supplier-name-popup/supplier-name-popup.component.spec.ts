@@ -22,7 +22,7 @@ describe('SupplierNamePopupComponent', () => {
     };
 
     await TestBed.configureTestingModule({
-      declarations: [SupplierNamePopupComponent],
+      imports: [SupplierNamePopupComponent],
       providers: [{ provide: MaterialsGptUploadsFacade, useValue: uploadsFacade }],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();

@@ -43,12 +43,11 @@ describe('UploadsGridComponent', () => {
     };
 
     await TestBed.configureTestingModule({
-      declarations: [UploadsGridComponent],
       providers: [
         { provide: MaterialsGptUploadsFacade, useValue: uploadsFacade },
         { provide: Store, useValue: storeStub },
       ],
-      imports: [DxDataGridModule, DxiColumnModule],
+      imports: [DxDataGridModule, DxiColumnModule, UploadsGridComponent],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
 
