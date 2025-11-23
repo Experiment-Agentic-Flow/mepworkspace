@@ -1,9 +1,9 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { SidebarFacade } from '@hcworkspace/materials-gpt/shared/data-access';
-import { Subject, takeUntil } from 'rxjs';
 import { UserSettingsComponent } from '../user-settings/user-settings.component';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'mep-sidebar',
@@ -12,8 +12,7 @@ import { RouterModule } from '@angular/router';
   standalone: true,
   imports: [UserSettingsComponent, CommonModule, RouterModule],
 })
-export class SidebarComponent implements OnInit, OnDestroy {
-  private unsubscribe$ = new Subject<void>();
+export class SidebarComponent implements OnInit {
   isMini = false;
 
   constructor(private sidebarFacade: SidebarFacade) {}
@@ -28,12 +27,8 @@ export class SidebarComponent implements OnInit, OnDestroy {
   }
 
   private subscribeToToggleSidebar(): void {
-    this.sidebarFacade.toggleSidebar$.pipe(takeUntil(this.unsubscribe$)).subscribe((toggleSidebar) => {
+    this.sidebarFacade.toggleSidebar$.pipe(takeUntilDestroyed()).subscribe((toggleSidebar) => {
       this.isMini = toggleSidebar;
     });
-  }
-
-  ngOnDestroy(): void {
-    this.unsubscribe$.next();
   }
 }

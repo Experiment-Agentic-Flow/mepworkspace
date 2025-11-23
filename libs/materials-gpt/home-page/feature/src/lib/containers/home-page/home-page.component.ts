@@ -7,12 +7,12 @@ import {
   listenToChatUi,
   ChatUiConfiguration,
 } from '@trimble-agentic-external-npm-local/agentic-platform-sdk-iframe-typescript';
-import { Subject, takeUntil } from 'rxjs';
 import { environment } from '../../../../../../../../apps/materials-gpt/src/environments/environment';
 import { DocumentType } from '@hcworkspace/materials-gpt/shared/model';
 import { CommonModule } from '@angular/common';
 import { SidebarComponent } from '@hcworkspace/materials-gpt/shared/feature';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'mep-home-page',
@@ -24,7 +24,6 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
 export class HomePageComponent {
   @ViewChild('chatIframe') chatIframe!: ElementRef<HTMLIFrameElement>;
   iframeUrl!: SafeResourceUrl;
-  private unsubscribe$ = new Subject<void>();
   private unsubscribeChatUi: () => void = () => {};
   private accessToken: string = '';
   private documentType: string;
@@ -40,7 +39,7 @@ export class HomePageComponent {
   ) {}
 
   ngOnInit() {
-    this.mepAuthenticateFacade.sessionToken$.pipe(takeUntil(this.unsubscribe$)).subscribe((sessionToken) => {
+    this.mepAuthenticateFacade.sessionToken$.pipe(takeUntilDestroyed()).subscribe((sessionToken) => {
       this.accessToken = sessionToken.accessToken;
     });
     this.iframeUrl = this.sanitizer.bypassSecurityTrustResourceUrl(this.rawUrl);
@@ -101,6 +100,5 @@ export class HomePageComponent {
 
   ngOnDestroy() {
     this.unsubscribeChatUi();
-    this.unsubscribe$.next();
   }
 }
