@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, DestroyRef, OnInit } from '@angular/core';
 import { SidebarFacade } from '@hcworkspace/materials-gpt/shared/data-access';
 import { UserSettingsComponent } from '../user-settings/user-settings.component';
 import { CommonModule } from '@angular/common';
@@ -15,7 +15,10 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 export class SidebarComponent implements OnInit {
   isMini = false;
 
-  constructor(private sidebarFacade: SidebarFacade) {}
+  constructor(
+    private sidebarFacade: SidebarFacade,
+    private destroyRef: DestroyRef
+  ) {}
 
   ngOnInit() {
     this.subscribeToToggleSidebar();
@@ -27,7 +30,7 @@ export class SidebarComponent implements OnInit {
   }
 
   private subscribeToToggleSidebar(): void {
-    this.sidebarFacade.toggleSidebar$.pipe(takeUntilDestroyed()).subscribe((toggleSidebar) => {
+    this.sidebarFacade.toggleSidebar$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((toggleSidebar) => {
       this.isMini = toggleSidebar;
     });
   }

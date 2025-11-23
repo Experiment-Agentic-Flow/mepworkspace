@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, Output, ViewChild } from '@angular/core';
+import { Component, DestroyRef, EventEmitter, Output, ViewChild } from '@angular/core';
 import { getReloadFileUploadsGrid, MaterialsGptUploadsFacade } from '@hcworkspace/materials-gpt/feedme/data-access';
 import { UploadStatus } from '@hcworkspace/quick-adds-assistant/uploads/model';
 import { Store } from '@ngrx/store';
@@ -7,7 +7,7 @@ import { DxDataGridComponent, DxTooltipModule } from 'devextreme-angular';
 import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
 import CustomStore from 'devextreme/data/custom_store';
 import { RowClickEvent } from 'devextreme/ui/data_grid';
-import { filter, firstValueFrom, map, takeUntil } from 'rxjs';
+import { filter, firstValueFrom, map } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ConfirmationPopupComponent } from '../confirmation-popup/confirmation-popup.component';
 import { DocumentTypeIconPipe } from '../../pipes/document-type-icon.pipe';
@@ -44,7 +44,8 @@ export class UploadsGridComponent {
 
   constructor(
     private uploadsFacade: MaterialsGptUploadsFacade,
-    private store: Store
+    private store: Store,
+    private destroyRef: DestroyRef
   ) {}
 
   ngOnInit(): void {
@@ -96,7 +97,7 @@ export class UploadsGridComponent {
   private subscribeToReloadUploads(): void {
     this.store
       .select(getReloadFileUploadsGrid)
-      .pipe(takeUntilDestroyed())
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((reloadUploads) => {
         if (reloadUploads) {
           this.uploadsFacade.clearFileUploads();
