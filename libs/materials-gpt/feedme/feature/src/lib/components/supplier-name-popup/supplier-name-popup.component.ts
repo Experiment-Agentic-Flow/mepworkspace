@@ -1,9 +1,10 @@
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { MaterialsGptUploadsFacade } from '@hcworkspace/materials-gpt/feedme/data-access';
 import { CatalogSupplier } from '@hcworkspace/materials-gpt/feedme/model';
 import { DxButtonModule, DxPopupModule, DxSelectBoxModule } from 'devextreme-angular';
-import { filter, Subject, takeUntil } from 'rxjs';
+import { filter } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'mep-supplier-name-popup',
@@ -12,8 +13,7 @@ import { filter, Subject, takeUntil } from 'rxjs';
   standalone: true,
   imports: [CommonModule, DxPopupModule, DxSelectBoxModule, DxButtonModule],
 })
-export class SupplierNamePopupComponent implements OnInit, OnDestroy {
-  private readonly unsubscribe$ = new Subject<void>();
+export class SupplierNamePopupComponent implements OnInit {
   @Input() visible: boolean;
   @Output() closePopup = new EventEmitter<void>();
   @Output() proceed = new EventEmitter<string>();
@@ -31,7 +31,7 @@ export class SupplierNamePopupComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.uploadsFacade.catalogSuppliers$
       .pipe(
-        takeUntil(this.unsubscribe$),
+        takeUntilDestroyed(),
         filter((files) => !!files.items.length)
       )
       .subscribe((catalogSuppliers) => {
@@ -44,9 +44,5 @@ export class SupplierNamePopupComponent implements OnInit, OnDestroy {
       this.proceed.emit(this.selectedSupplierId);
       this.selectedSupplierId = null;
     }
-  }
-
-  ngOnDestroy(): void {
-    this.unsubscribe$.next();
   }
 }

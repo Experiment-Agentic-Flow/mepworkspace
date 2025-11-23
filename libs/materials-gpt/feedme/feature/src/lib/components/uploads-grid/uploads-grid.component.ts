@@ -7,7 +7,8 @@ import { DxDataGridComponent, DxTooltipModule } from 'devextreme-angular';
 import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
 import CustomStore from 'devextreme/data/custom_store';
 import { RowClickEvent } from 'devextreme/ui/data_grid';
-import { filter, firstValueFrom, map, Subject, takeUntil } from 'rxjs';
+import { filter, firstValueFrom, map, takeUntil } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ConfirmationPopupComponent } from '../confirmation-popup/confirmation-popup.component';
 import { DocumentTypeIconPipe } from '../../pipes/document-type-icon.pipe';
 import { UploadStatusTooltipPipe } from '../../pipes/upload-status-tooltip.pipe';
@@ -33,7 +34,6 @@ import { UploadStatusIconPipe } from '../../pipes/upload-status-icon.pipe';
 export class UploadsGridComponent {
   @Output() totalResultCountChange = new EventEmitter<number>();
   @ViewChild('dataGrid', { static: true }) dataGrid: DxDataGridComponent;
-  private readonly unsubscribe$ = new Subject<void>();
 
   uploadStatus = UploadStatus;
   dataSource: CustomStore;
@@ -96,7 +96,7 @@ export class UploadsGridComponent {
   private subscribeToReloadUploads(): void {
     this.store
       .select(getReloadFileUploadsGrid)
-      .pipe(takeUntil(this.unsubscribe$))
+      .pipe(takeUntilDestroyed())
       .subscribe((reloadUploads) => {
         if (reloadUploads) {
           this.uploadsFacade.clearFileUploads();
