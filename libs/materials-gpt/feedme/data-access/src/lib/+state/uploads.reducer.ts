@@ -1,6 +1,6 @@
 import { createReducer, on } from '@ngrx/store';
 import * as UploadsActions from './uploads.actions';
-import { PaginatedFileUploads } from '@hcworkspace/materials-gpt/feedme/model';
+import { Paginated, UploadFile, CatalogSupplier } from '@hcworkspace/materials-gpt/feedme/model';
 
 export const UPLOADS_FEATURE_KEY = 'uploads';
 
@@ -13,10 +13,11 @@ export interface UploadsState {
   failedUploadsFileNames?: string;
   deleteFileName: string;
   reloadFileUploadsGrid: boolean;
-  fileUploads: PaginatedFileUploads;
+  fileUploads: Paginated<UploadFile>;
   failedToLoadUploads: boolean;
   failedToUploadFiles: boolean;
   isDeleted: boolean;
+  catalogSuppliers?: Paginated<CatalogSupplier>;
 }
 
 export interface UploadsPartialState {
@@ -44,6 +45,14 @@ export const initialState: UploadsState = {
   failedToLoadUploads: false,
   failedToUploadFiles: false,
   isDeleted: false,
+  catalogSuppliers: {
+    items: [],
+    itemCount: null,
+    totalPages: null,
+    totalItems: null,
+    pageNumber: null,
+    pageSize: null,
+  },
 };
 
 const emptyStateCopy: UploadsState = {
@@ -67,6 +76,14 @@ const emptyStateCopy: UploadsState = {
   failedToLoadUploads: false,
   failedToUploadFiles: false,
   isDeleted: false,
+  catalogSuppliers: {
+    items: [],
+    itemCount: null,
+    totalPages: null,
+    totalItems: null,
+    pageNumber: null,
+    pageSize: null,
+  },
 };
 
 const emptyPaginatedState = {
@@ -184,6 +201,33 @@ export const uploadsReducer = createReducer(
     return {
       ...state,
       isDeleted: false,
+    };
+  }),
+  on(UploadsActions.loadCatalogSuppliers, (state) => ({
+    ...state,
+    catalogSuppliers: {
+      ...state.catalogSuppliers,
+    },
+  })),
+  on(UploadsActions.loadCatalogSuppliersSuccess, (state, action) => ({
+    ...state,
+    catalogSuppliers: {
+      ...action.catalogSuppliers,
+      items: [...(action.catalogSuppliers?.items ?? [])],
+    },
+  })),
+  on(UploadsActions.loadCatalogSuppliersFailure, (state) => {
+    return {
+      ...state,
+      catalogSuppliers: {
+        ...state.catalogSuppliers,
+      },
+    };
+  }),
+  on(UploadsActions.clearCatalogSuppliers, (state) => {
+    return {
+      ...state,
+      catalogSuppliers: emptyPaginatedState,
     };
   }),
   on(UploadsActions.resetState, () => {
