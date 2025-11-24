@@ -5,7 +5,6 @@ import { Observable } from 'rxjs';
 import * as QuantityTakeoffAction from './quantity-takeoff.actions';
 import * as QuantityTakeoffPanelAction from './quantity-takeoff-panel/quantity-takeoff-panel.actions';
 import * as QuantityTakeoffQuery from './quantity-takeoff.selectors';
-import * as quantityTakeoffManagerAction from './quantity-takeoff-manager/quantity-takeoff-manager.actions';
 import { QuantityTakeoffItem, PropertyDetail } from '@hcworkspace/livecount/quantity-takeoff/model';
 
 /**
@@ -15,7 +14,6 @@ import { QuantityTakeoffItem, PropertyDetail } from '@hcworkspace/livecount/quan
 @Injectable({ providedIn: 'root' })
 export class QuantityTakeoffFacade {
   quantityTakeoffCancelled$: Observable<void>;
-  quantityTakeoffCommitted$: Observable<{ payload: QuantityTakeoffItem; type: string }>;
   quantityTakeoffItem$: Observable<QuantityTakeoffItem>;
   quantityTakeoffPanelOpened$: Observable<boolean>;
   constructor(
@@ -31,8 +29,6 @@ export class QuantityTakeoffFacade {
         QuantityTakeoffPanelAction.quantityTakeoffPanelClosed
       )
     );
-
-    this.quantityTakeoffCommitted$ = this.actions$.pipe(ofType(quantityTakeoffManagerAction.addTakeoffEntrySuccess));
   }
 
   cancelQuantityTakeoff() {

@@ -279,8 +279,8 @@ describe('CostTypeRowComponent', () => {
   it('should perform delete ct check', () => {
     //new ct delete
     component.setCostType = newCostType;
-    spyOn(component.newRowDelete, 'emit');
-    const hasErrorEmitSpy = spyOn(component.hasError,"emit");
+    jest.spyOn(component.newRowDelete, 'emit');
+    const hasErrorEmitSpy = jest.spyOn(component.hasError,"emit");
     component.onMoreMenuItem(MoreKeys.Duplicate);
     expect(component.newRowDelete.emit).not.toHaveBeenCalled();
     component.onMoreMenuItem(MoreKeys.Delete);
@@ -291,7 +291,7 @@ describe('CostTypeRowComponent', () => {
     // existing ct delete
     component.setCostType = allCostTypes[0];
     const costTypeFacade = TestBed.inject(CosttypesFacade);
-    spyOn(costTypeFacade, 'deleteCostType');
+    jest.spyOn(costTypeFacade, 'deleteCostType');
     component.onMoreMenuItem(MoreKeys.Delete);
     expect(component.costType.pendingDelete).toBeTruthy();
     expect(costTypeFacade.deleteCostType).toHaveBeenCalled();
@@ -311,12 +311,12 @@ describe('CostTypeRowComponent', () => {
     component.costType.nameLogic.value = 'Material';
 
     const costTypeFacade = TestBed.inject<CosttypesFacade>(CosttypesFacade);
-    const newService = spyOn(costTypeService, 'getExisitingCostTypeData').and.returnValue(of(undefined) as any);
+    const newService = jest.spyOn(costTypeService, 'getExisitingCostTypeData').mockReturnValue(of(undefined) as any);
 
     const costTypeDto = component.costType.toCostTypeVM().toDto();
     CostTypeTemplates.copyTemplate(costTypeDto, component.costType.costTypeTemplate);
-    const createFacadeSpy = spyOn(costTypeFacade, 'createCostType');
-    const restoreFacade = spyOn(costTypeFacade, 'restoreCostType');
+    const createFacadeSpy = jest.spyOn(costTypeFacade, 'createCostType');
+    const restoreFacade = jest.spyOn(costTypeFacade, 'restoreCostType');
 
     component.saveOrUpdate();
     expect(createFacadeSpy).toHaveBeenCalled();
@@ -343,11 +343,11 @@ describe('CostTypeRowComponent', () => {
     component.costType.costType.id = '';
     component.costType.nameLogic.value = 'Labor';
 
-    const newService = spyOn(costTypeService, 'getExisitingCostTypeData').and.returnValue(of(template) as any);
+    const newService = jest.spyOn(costTypeService, 'getExisitingCostTypeData').mockReturnValue(of(template) as any);
     component.saveOrUpdate();
     expect(newService).toHaveBeenCalled();
 
-    newService.and.returnValue(throwError('error') as any);
+    newService.mockReturnValue(throwError('error') as any);
     component.saveOrUpdate();
     expect(newService).toHaveBeenCalled();
   });
@@ -361,8 +361,8 @@ describe('CostTypeRowComponent', () => {
     component.costType.costType.id = '';
     component.costType.nameLogic.value = 'Labor';
 
-    const newService = spyOn(costTypeService, 'getExisitingCostTypeData').and.returnValue(of(template) as any);
-    newService.and.returnValue(throwError('') as any);
+    const newService = jest.spyOn(costTypeService, 'getExisitingCostTypeData').mockReturnValue(of(template) as any);
+    newService.mockReturnValue(throwError('') as any);
     component.saveOrUpdate();
     expect(newService).toHaveBeenCalled();
   });
@@ -377,12 +377,12 @@ describe('CostTypeRowComponent', () => {
     component.costType.nameLogic.value = 'Material';
 
     const costTypeFacade = TestBed.inject<CosttypesFacade>(CosttypesFacade);
-    const newService = spyOn(costTypeService, 'getExisitingCostTypeData').and.returnValue(of(undefined) as any);
+    const newService = jest.spyOn(costTypeService, 'getExisitingCostTypeData').mockReturnValue(of(undefined) as any);
 
     const costTypeDto = component.costType.toCostTypeVM().toDto();
     CostTypeTemplates.copyTemplate(costTypeDto, component.costType.costTypeTemplate);
-    const createFacadeSpy = spyOn(costTypeFacade, 'createCostType');
-    const restoreFacade = spyOn(costTypeFacade, 'restoreCostType');
+    const createFacadeSpy = jest.spyOn(costTypeFacade, 'createCostType');
+    const restoreFacade = jest.spyOn(costTypeFacade, 'restoreCostType');
 
     component.saveOrUpdate();
     expect(createFacadeSpy).toHaveBeenCalled();
@@ -404,7 +404,7 @@ describe('CostTypeRowComponent', () => {
     component.costType.nameLogic.value = 'Material';
     fixture.detectChanges();
 
-    const newService1 = spyOn(costTypeService, 'getExisitingCostTypeData').and.returnValue(of(undefined) as any);
+    const newService1 = jest.spyOn(costTypeService, 'getExisitingCostTypeData').mockReturnValue(of(undefined) as any);
     component.saveOrUpdate();
     expect(newService1).toHaveBeenCalled();
     fixture.detectChanges();
@@ -427,8 +427,8 @@ describe('CostTypeRowComponent', () => {
     expect(component.costType.originalCostTypeTemplate).toBeDefined();
 
     component.costType.isCreateSave = false;
-    const errorSpy = spyOn(component.newRowDelete,"emit");
-    newService1.and.returnValue(throwError('error') as any);
+    const errorSpy = jest.spyOn(component.newRowDelete,"emit");
+    newService1.mockReturnValue(throwError('error') as any);
     component.saveOrUpdate();
     expect(errorSpy).toHaveBeenCalledWith(component.costType);
   });
@@ -456,7 +456,7 @@ describe('CostTypeRowComponent', () => {
     component.costType.costType.id = undefined;
     component.costType.nameLogic.value = 'Labor';
     component.costType.costType.name = ''
-    const newService = spyOn(costTypeService, 'getExisitingCostTypeData').and.returnValue(of(template) as any);
+    const newService = jest.spyOn(costTypeService, 'getExisitingCostTypeData').mockReturnValue(of(template) as any);
     component.saveOrUpdate();
     expect(newService).toHaveBeenCalled();
   });
@@ -472,7 +472,7 @@ describe('CostTypeRowComponent', () => {
     const costTypeDto = component.costType.toCostTypeVM().toDto();
     CostTypeTemplates.copyTemplate(costTypeDto, component.costType.costTypeTemplate);
 
-    const updateCostTypeSpy = spyOn(facadeStub, 'editCostType');
+    const updateCostTypeSpy = jest.spyOn(facadeStub, 'editCostType');
     component.applyChanges();
     expect(updateCostTypeSpy).toHaveBeenCalled();
 
@@ -515,8 +515,8 @@ describe('CostTypeRowComponent', () => {
     error.error = '424-error'
 
     const costTypesFacade = TestBed.inject(CosttypesFacade);
-    spyOnProperty(costTypesFacade, 'updateError$', 'get').and.returnValue(of(error) as any);
-    const spy = spyOn(costTypesFacade, 'clearCostTypeEditError');
+    jest.spyOn(costTypesFacade, 'updateError$', 'get').mockReturnValue(of(error) as any);
+    const spy = jest.spyOn(costTypesFacade, 'clearCostTypeEditError');
 
     component.ngOnInit();
     fixture.detectChanges();
@@ -534,8 +534,8 @@ describe('CostTypeRowComponent', () => {
     error.error = '421'
 
     const costTypesFacade = TestBed.inject(CosttypesFacade);
-    spyOnProperty(costTypesFacade, 'updateError$', 'get').and.returnValue(of(error) as any);
-    const spy = spyOn(costTypesFacade, 'clearCostTypeEditError');
+    jest.spyOn(costTypesFacade, 'updateError$', 'get').mockReturnValue(of(error) as any);
+    const spy = jest.spyOn(costTypesFacade, 'clearCostTypeEditError');
 
     component.ngOnInit();
     fixture.detectChanges();
@@ -548,7 +548,7 @@ describe('CostTypeRowComponent', () => {
 
     event.textInput.errorCode = "fieldMustBeFewerChars";
 
-    component.costTypeRowItem = { nativeElement: jasmine.createSpyObj('nativeElement', ['scrollIntoView']) } as ElementRef;
+    component.costTypeRowItem = { nativeElement: { scrollIntoView: jest.fn() } } as ElementRef;
     component.onFocus(event);
     expect(component.costTypeRowItem.nativeElement.scrollIntoView).toBeDefined();
   })

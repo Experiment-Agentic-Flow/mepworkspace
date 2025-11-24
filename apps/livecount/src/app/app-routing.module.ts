@@ -57,6 +57,7 @@ const routes: Routes = [
     loadChildren: () =>
       import('@hcworkspace/shared/platform/terms-of-service/feature').then((m) => m.SharedTermsOfServiceFeatureModule),
     data: {
+      breadcrumb: { skip: true },
       topBarElements: <TopBarElements>{
         isToggleAndTitleHidden: true,
         isApplicationIconInteractive: false,
@@ -72,6 +73,7 @@ const routes: Routes = [
     canActivate: [canActivateWithValidAuthentication, canActivateCustomerSelection],
     resolve: { CustomerResolverService },
     data: {
+      breadcrumb: { skip: true },
       topBarElements: <TopBarElements>{
         isToggleAndTitleHidden: true,
         isApplicationIconInteractive: false,
@@ -86,6 +88,7 @@ const routes: Routes = [
     component: SetJobComponent,
     canActivate: [canActivateWithValidAuthentication],
     data: {
+      breadcrumb: { skip: true },
       topBarElements: <TopBarElements>{
         isToggleAndTitleHidden: true,
         isApplicationIconInteractive: false,
@@ -99,6 +102,7 @@ const routes: Routes = [
     path: ROUTE_PATHS.SET_JOB_ERROR,
     component: SetJobErrorComponent,
     data: {
+      breadcrumb: { skip: true },
       topBarElements: <TopBarElements>{
         isToggleAndTitleHidden: true,
         isApplicationIconInteractive: true,
@@ -133,6 +137,7 @@ const routes: Routes = [
       canActivateWithSelectedProject,
     ],
     data: {
+      breadcrumb: { skip: true },
       projectGuard: { redirectTo: ROUTE_PATHS.PROJECTS },
       menuType: menuType.projects,
       menuItemIds: ['menuJobs'],
@@ -169,6 +174,9 @@ const routes: Routes = [
     component: ChangeAssociatedProjectComponent,
     canActivate: [canActivateWithValidAuthentication, canActivateWithValidSelectedCustomerAndRegion],
     outlet: AUX_OUTLET_NAME,
+    data: {
+      breadcrumb: { skip: true },
+    },
   },
   {
     path: ROUTE_PATHS.DRAWINGS,
@@ -180,6 +188,7 @@ const routes: Routes = [
     ],
     resolve: [drawingsResolver],
     data: {
+      breadcrumb: { skip: true },
       jobsGuard: { redirectTo: ROUTE_PATHS.JOBS },
       menuType: menuType.jobs,
       menuItemIds: ['menuDrawings'],
@@ -196,6 +205,7 @@ const routes: Routes = [
     ],
     resolve: [ModelsResolver],
     data: {
+      breadcrumb: { skip: true },
       jobsGuard: { redirectTo: ROUTE_PATHS.JOBS },
       menuType: menuType.jobs,
       menuItemIds: ['menuModels'],
@@ -214,6 +224,7 @@ const routes: Routes = [
       canActivateWithoutFeatureFlag,
     ],
     data: {
+      breadcrumb: { skip: true },
       jobsGuard: { redirectTo: ROUTE_PATHS.JOBS },
       drawingsGuard: { redirectTo: ROUTE_PATHS.DRAWINGS },
       menuType: menuType.jobs,
@@ -237,6 +248,7 @@ const routes: Routes = [
     ],
     resolve: [ModelsResolver, drawingsResolver, QuantityTakeoffResolver],
     data: {
+      breadcrumb: { skip: true },
       jobsGuard: { redirectTo: ROUTE_PATHS.JOBS },
       menuType: menuType.jobs,
       menuItemIds: ['menuQuantityTakeoff'],
@@ -248,6 +260,9 @@ const routes: Routes = [
     component: ManageProjectComponent,
     canActivate: [canActivateWithValidAuthentication, canActivateWithValidSelectedCustomerAndRegion],
     outlet: AUX_OUTLET_NAME,
+    data: {
+      breadcrumb: { skip: true },
+    },
   },
   {
     path: ROUTE_PATHS.SETTINGS,
@@ -257,6 +272,7 @@ const routes: Routes = [
       ),
     canActivate: [canActivateWithValidAuthentication, canActivateWithValidSelectedCustomerAndRegion],
     data: {
+      breadcrumb: { skip: true },
       topBarElements: <TopBarElements>{
         isToggleAndTitleHidden: true,
         isApplicationIconInteractive: true,
@@ -347,6 +363,7 @@ const routes: Routes = [
     loadChildren: () =>
       import('@hcworkspace/shared/application-settings/feature').then((m) => m.SharedApplicationSettingsFeatureModule),
     data: {
+      breadcrumb: { skip: true },
       topBarElements: <TopBarElements>{
         isToggleAndTitleHidden: true,
         isApplicationIconInteractive: true,
@@ -362,6 +379,7 @@ const routes: Routes = [
     loadChildren: () =>
       import('@hcworkspace/shared/application-settings/feature').then((m) => m.SharedApplicationSettingsFeatureModule),
     data: {
+      breadcrumb: { skip: true },
       topBarElements: <TopBarElements>{
         isToggleAndTitleHidden: true,
         isApplicationIconInteractive: true,
@@ -376,6 +394,7 @@ const routes: Routes = [
     loadChildren: () =>
       import('@hcworkspace/shared/application/error/feature').then((m) => m.SharedApplicationErrorFeatureModule),
     data: {
+      breadcrumb: { skip: true },
       topBarElements: {
         isToggleAndTitleHidden: true,
         isApplicationIconInteractive: true,
@@ -390,6 +409,7 @@ const routes: Routes = [
     loadChildren: () =>
       import('@hcworkspace/shared/estimating/graphical-takeoff/feature').then((m) => m.DetachedGraphicalTakeoffModule),
     data: {
+      breadcrumb: { skip: true },
       topBarElements: <TopBarElements>{
         isToggleAndTitleHidden: true,
         isApplicationIconInteractive: false,
@@ -403,6 +423,7 @@ const routes: Routes = [
     path: ROUTE_PATHS.INVALID_LICENSE,
     component: InvalidLicenseComponent,
     data: {
+      breadcrumb: { skip: true },
       topBarElements: <TopBarElements>{
         isToggleAndTitleHidden: true,
         isApplicationIconInteractive: false,
@@ -416,6 +437,7 @@ const routes: Routes = [
     path: ROUTE_PATHS.LOGOUT,
     component: LogoutComponent,
     data: {
+      breadcrumb: { skip: true },
       topBarElements: {
         isToggleAndTitleHidden: true,
         isApplicationIconInteractive: false,
@@ -434,6 +456,7 @@ const routes: Routes = [
       canActivateWithSelectedProject,
     ],
     data: {
+      breadcrumb: { skip: true },
       projectGuard: { redirectTo: ROUTE_PATHS.PROJECTS },
       menuType: menuType.jobs,
       menuItemIds: ['menuDocumentManager'],
