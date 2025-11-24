@@ -4,7 +4,7 @@
     <tc-fab-viewer-3d
       #viewer
       web3d-path="/assets/web3d"
-      [attr.model-url]="modelUrl()"
+      model-url="/assets/models/duct-spool-example.trb"
       background-color="#f9fafb"
       show-toolbar="true"
       use-connect-toolbar="true"
@@ -16,7 +16,7 @@
     <div class="custom-toolbar-layers">
       <button 
         class="custom-tool-button" 
-        [class.active]="modelPanel?.isOpen()"
+        [class.active]="modelPanel?.isOpen() ?? false"
         title="Project Data"
         (click)="onLayersButtonClick()">
         <i class="modus-icons">master_data</i>

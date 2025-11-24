@@ -32,36 +32,6 @@ export class Viewer3dComponent implements OnInit, AfterViewInit {
     if (!this.show3DViewer()) {
       return;
     }
-    // Add global error handlers to catch any unhandled errors
-    window.addEventListener('unhandledrejection', (event) => {
-      console.error('🚨 Unhandled Promise Rejection:', event.reason);
-    });
-    
-    window.addEventListener('error', (event) => {
-      console.error('🚨 Global Error:', event.error || event.message);
-    });
-    
-    // Verify critical Web3D assets are accessible
-    console.log('🔍 Checking Web3D assets...');
-    const assetsToTest = [
-      '/assets/web3d/web3d-plugin-trimbim/dist/workers/TrimbimParser.worker.js',
-      '/assets/web3d/images/square.png',
-      '/fonts/tcw_svg.woff'
-    ];
-    
-    assetsToTest.forEach(asset => {
-      fetch(asset)
-        .then(res => {
-          if (res.ok) {
-            console.log(`✅ Asset OK: ${asset}`);
-          } else {
-            console.error(`❌ Asset 404: ${asset} (Status: ${res.status})`);
-          }
-        })
-        .catch(err => {
-          console.error(`❌ Asset fetch error: ${asset}`, err);
-        });
-    });
   }
   
   ngAfterViewInit(): void {
