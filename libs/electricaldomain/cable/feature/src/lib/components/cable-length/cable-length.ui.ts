@@ -101,6 +101,7 @@ export class CableLengthUi implements OnInit {
     const isValid = this.checkIfDesignLengthValid(cableLength.length, opts);
  
     if ((cableLength.length !== null) && isValid) {
+      this.cableFacade.updateCableLength(cableLength.length);
       this.calculateLengths(cableLength);
     }
   }
@@ -121,22 +122,22 @@ export class CableLengthUi implements OnInit {
     const isValid = this.checkIfDesignAllowanceValid(cableLength.overrideDesignAllowance, opts);
  
     if ((cableLength.overrideDesignAllowance !== null) && isValid) {
+      this.cableFacade.updateOverrideDesignAllowance(cableLength.overrideDesignAllowance);
       this.calculateLengths(cableLength);
     }
   }
 
-  updateOverrideDesignAllowance(overrideVal: boolean, cableLength: CableLength): void {
-    cableLength.shouldOverrideDesignAllowance = overrideVal;
+  updateShouldOverrideDesignAllowance(overrideVal: boolean, cableLength: CableLength): void {
     if (!overrideVal) {
-      cableLength.overrideDesignAllowance = 0;
       this.cableFacade.updateDetailsValidationErrors(true, CableLengthUi.validationGroup, this.overrideDesignAllowanceInputName);
     }
+    this.cableFacade.updateShouldOverrideDesignAllowance(overrideVal);
+
     this.calculateLengths(cableLength);
   }
 
   updateOverrideDesignAllowanceType(allowanceType: AllowanceType, cableLength: CableLength): void {
-    cableLength.overrideDesignAllowanceType = allowanceType;
-    this.cableFacade.updateCableLength(cableLength);
+    this.cableFacade.updateOverrideDesignAllowanceType(allowanceType);
     this.calculateLengths(cableLength);
   }
 
