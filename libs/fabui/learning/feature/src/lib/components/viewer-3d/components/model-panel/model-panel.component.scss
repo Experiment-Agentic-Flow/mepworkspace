@@ -553,6 +553,20 @@
       }
     }
     
+    &.disabled {
+      opacity: 0.5;
+      pointer-events: none;
+      
+      .model-icon {
+        background: #f3f4f6;
+        color: #90939e;
+      }
+      
+      .model-name, .model-meta {
+        color: #90939e;
+      }
+    }
+    
     .model-info {
       display: flex;
       align-items: center;
@@ -794,4 +808,46 @@
     height: 32px;
     border-width: 3px;
   }
+}
+
+// Convert button styling
+.convert-btn {
+  color: #0063a3 !important; // Modus primary blue
+  
+  &:hover:not(:disabled) {
+    background-color: rgba(0, 99, 163, 0.1);
+  }
+  
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+// File type and conversion badges
+.file-type-badge {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 2px 6px;
+  font-size: 0.625rem;
+  font-weight: 600;
+  background-color: #ffc107; // Amber for needs-conversion
+  color: #000;
+  border-radius: 3px;
+  vertical-align: middle;
+  
+  &.unsupported {
+    background-color: #e0e1e9; // Gray for unsupported
+    color: #6a6e79;
+  }
+}
+
+.converted-badge {
+  color: #217346; // Modus success green
+  font-weight: 500;
+}
+
+.unsupported-text {
+  color: #e03c31; // Modus danger red
+  font-weight: 500;
 }

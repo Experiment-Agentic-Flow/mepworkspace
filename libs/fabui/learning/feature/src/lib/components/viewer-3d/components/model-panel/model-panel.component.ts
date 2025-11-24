@@ -1,4 +1,4 @@
-import { Component, signal, output, input, CUSTOM_ELEMENTS_SCHEMA, HostListener, ElementRef, inject } from '@angular/core';
+import { Component, signal, output, input, CUSTOM_ELEMENTS_SCHEMA, HostListener, ElementRef, inject, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { 
@@ -52,6 +52,18 @@ export class ModelPanelComponent {
   // Trimble Connect files/models from selected project
   tcFiles = signal<FSObject[]>([]);
   loadingTCFiles = signal<boolean>(false);
+  
+  // Model conversion tracking (fileId -> conversionStatus)
+  modelConversionStatus = signal<Map<string, 'not-converted' | 'converting' | 'converted'>>(new Map());
+  
+  // Computed: Check if there are any 3D model files (TRB, IFC, or RVT)
+  has3DModelFiles = computed(() => {
+    const files = this.tcFiles();
+    return files.some(file => {
+      const ext = this.getFileExtension(file.nm || '');
+      return ['trb', 'ifc', 'rvt'].includes(ext);
+    });
+  });
   
   // Output event when panel is closed
   closed = output<void>();
@@ -210,6 +222,14 @@ export class ModelPanelComponent {
    * Toggle model visibility and emit event to parent viewer
    */
   toggleModelVisibility(modelId: string): void {
+    // Check if file needs conversion first
+    const file = this.tcFiles().find(f => f.id === modelId);
+    if (file && this.needsConversion(file) && !this.isModelReadyToLoad(file)) {
+      console.warn(`⚠️ Cannot load ${file.nm || 'Unknown'}: File needs conversion first`);
+      console.warn(`   Click the "Convert" button (transform icon) to convert this ${this.getFileExtension(file.nm || '').toUpperCase()} file to TRB format`);
+      return; // Don't proceed with loading
+    }
+    
     const isCurrentlyVisible = this.isModelVisible(modelId);
     const newVisibilityState = !isCurrentlyVisible;
     
@@ -224,6 +244,47 @@ export class ModelPanelComponent {
     // Emit event to parent component to handle loading/unloading
     this.modelVisibilityChanged.emit({ modelId, visible: newVisibilityState });
   }
+  
+  /**
+   * Request model conversion for IFC/RVT files
+   * TODO: Implement actual API call when backend is ready
+   */
+  requestModelConversion(fileId: string): void {
+    const file = this.tcFiles().find(f => f.id === fileId);
+    if (!file) {
+      console.error(`❌ File not found: ${fileId}`);
+      return;
+    }
+    
+    const fileName = file.nm || 'Unknown';
+    const ext = this.getFileExtension(fileName);
+    
+    console.log(`🔄 Requesting conversion for ${fileName} (${ext.toUpperCase()})`);
+    
+    // Set conversion status to 'converting'
+    const newStatusMap = new Map(this.modelConversionStatus());
+    newStatusMap.set(fileId, 'converting');
+    this.modelConversionStatus.set(newStatusMap);
+    
+    // TODO: Call backend API to start conversion
+    // For now, simulate conversion with a timeout
+    console.warn(`⚠️ Model conversion API not yet implemented`);
+    console.warn(`   Backend needs to convert ${fileName} to TRB format`);
+    console.warn(`   Once implemented, this will:`);
+    console.warn(`   1. POST to /api/convert with fileId and fileName`);
+    console.warn(`   2. Monitor conversion status via SignalR or polling`);
+    console.warn(`   3. Update status to 'converted' when complete`);
+    console.warn(`   4. Store converted TRB file URL for loading`);
+    
+    // Simulate conversion (remove this when API is ready)
+    setTimeout(() => {
+      const statusMap = new Map(this.modelConversionStatus());
+      statusMap.set(fileId, 'converted');
+      this.modelConversionStatus.set(statusMap);
+      console.log(`✅ Simulated conversion complete for ${fileName}`);
+      console.log(`   User can now click the eye icon to load the model`);
+    }, 3000);
+  }
 
   /**
    * Check if a model is visible (loaded in viewer)
@@ -237,6 +298,56 @@ export class ModelPanelComponent {
     const defaultVisibility = !isTCModel;
     
     return this.modelVisibility().get(modelId) ?? defaultVisibility;
+  }
+  
+  /**
+   * Get file extension from file name
+   */
+  getFileExtension(fileName: string): string {
+    return fileName.split('.').pop()?.toLowerCase() || '';
+  }
+  
+  /**
+   * Check if a file needs conversion (IFC, RVT, SKP, Tekla)
+   */
+  needsConversion(file: FSObject): boolean {
+    const fileName = file.nm || '';
+    const ext = this.getFileExtension(fileName);
+    return ['ifc', 'rvt', 'skp', 'tekla'].includes(ext);
+  }
+  
+  /**
+   * Check if a file is a valid 3D model file (TRB, IFC, or RVT)
+   * Files that are not these types should be disabled
+   */
+  isValid3DModelFile(file: FSObject): boolean {
+    const fileName = file.nm || '';
+    const ext = this.getFileExtension(fileName);
+    return ['trb', 'ifc', 'rvt'].includes(ext);
+  }
+  
+  /**
+   * Check if model is ready to load (TRB or already converted)
+   */
+  isModelReadyToLoad(file: FSObject): boolean {
+    const fileName = file.nm || '';
+    const ext = this.getFileExtension(fileName);
+    
+    // TRB files can be loaded directly
+    if (ext === 'trb') {
+      return true;
+    }
+    
+    // Check if IFC/RVT has been converted
+    const status = this.modelConversionStatus().get(file.id);
+    return status === 'converted';
+  }
+  
+  /**
+   * Get conversion status for a model
+   */
+  getConversionStatus(fileId: string): 'not-converted' | 'converting' | 'converted' | null {
+    return this.modelConversionStatus().get(fileId) || null;
   }
 
   /**
