@@ -133,13 +133,14 @@ export class AiScheduleReaderComponent {
   }
 
   onCancelButtonClicked(e) {
+    this.resetReader();
     this.onClosePopUp();
   }
 
   resetReader(){
     this.schedulesFacade.scheduleDrawingSelected(null);
     this.sharedGraphicalTakeoffApi.cancelAllSelectionRectangles();
-    //this.schedulesFacade.deleteAllSchedules();
+    this.schedulesFacade.deleteAllSchedules();
   }
 
   onCloseSchedulesPanel() {

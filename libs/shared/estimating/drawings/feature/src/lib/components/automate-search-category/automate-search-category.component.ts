@@ -163,6 +163,7 @@ export class AutomateSearchCategoryComponent {
   }
 
   onCancel() {
+    
     this.onClose.emit();
   }
 
