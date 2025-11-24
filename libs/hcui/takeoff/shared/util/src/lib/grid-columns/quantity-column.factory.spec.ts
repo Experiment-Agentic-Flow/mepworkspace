@@ -28,7 +28,11 @@ describe('QuantityColumnFactory', () => {
 
   describe('createQuantityColumn', () => {
     it('should create a count column', () => {
-      const column = service.createQuantityColumn('count');
+      const column = service.createQuantityColumn(
+        'count',
+        { templateName: 'countCell', component: {} as any },
+        { templateName: 'countEditCell', component: {} as any }
+      );
 
       expect(column.dataField).toBe('count');
       expect(column.name).toBe('count');
@@ -42,7 +46,10 @@ describe('QuantityColumnFactory', () => {
     });
 
     it('should create a length column', () => {
-      const column = service.createQuantityColumn('length');
+      const column = service.createQuantityColumn('length',
+        { templateName: 'countCell', component: {} as any },
+        { templateName: 'countEditCell', component: {} as any }
+      );
 
       expect(column.dataField).toBe('length');
       expect(column.name).toBe('length');
@@ -56,9 +63,28 @@ describe('QuantityColumnFactory', () => {
     });
 
     it('should create a column with custom allowFiltering option', () => {
-      const column = service.createQuantityColumn('count', false);
+      const column = service.createQuantityColumn('count',
+        { templateName: 'countCell', component: {} as any },
+        { templateName: 'countEditCell', component: {} as any },
+        false);
 
       expect(column.allowFiltering).toBe(false);
+      expect(column.calculateFilterExpression).toBeDefined();
+      expect(column.calculateDisplayValue).toBeDefined();
+    });
+
+    it('should create a column with custom allowEditing option false, if there is no cellEdit template provided', () => {
+      const column = service.createQuantityColumn('length',
+        { templateName: 'countCell', component: {} as any },
+      );
+
+      expect(column.dataField).toBe('length');
+      expect(column.name).toBe('length');
+      expect(column.customCellTemplate).toBeDefined();
+      expect(column.customEditCellTemplate).toBeUndefined();
+      expect(column.allowEditing).toBe(false);
+      expect(column.validationRules.length).toBe(2);
+      expect(column.allowFiltering).toBe(true);
       expect(column.calculateFilterExpression).toBeDefined();
       expect(column.calculateDisplayValue).toBeDefined();
     });

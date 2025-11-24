@@ -47,32 +47,32 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
       createColumns: () => [],
     });
 
-    const quantityColumnFactory = {
-      createQuantityColumn: jest.fn((columnName: string) => {
-        return {
-          dataField: columnName,
-          alignment: 'right',
-          width: 95,
-          customCellTemplate: {
-            templateName: 'countLengthTemplate',
-            component: CountLengthCellTemplateComponent,
-          },
-          allowSorting: false,
-          allowEditing: false,
-        };
-      }),
-      createQuantityColumnGroup: jest.fn((lengthColumn: MEPColumnOptions, countColumn: MEPColumnOptions) => {
-        return {
-          alignment: 'center',
-          dataField: undefined,
-          name: 'countlength',
-          columns: [lengthColumn, countColumn],
-          isBand: true,
-          allowEditing: true,
-          allowSorting: false,
-        };
-      }),
-    };
+    // const quantityColumnFactory = {
+    //   createQuantityColumn: jest.fn((columnName: string) => {
+    //     return {
+    //       dataField: columnName,
+    //       alignment: 'right',
+    //       width: 95,
+    //       customCellTemplate: {
+    //         templateName: 'countLengthTemplate',
+    //         component: CountLengthCellTemplateComponent,
+    //       },
+    //       allowSorting: false,
+    //       allowEditing: false,
+    //     };
+    //   }),
+    //   createQuantityColumnGroup: jest.fn((lengthColumn: MEPColumnOptions, countColumn: MEPColumnOptions) => {
+    //     return {
+    //       alignment: 'center',
+    //       dataField: undefined,
+    //       name: 'countlength',
+    //       columns: [lengthColumn, countColumn],
+    //       isBand: true,
+    //       allowEditing: true,
+    //       allowSorting: false,
+    //     };
+    //   }),
+    // };
     
     TestBed.configureTestingModule({
       imports: [
@@ -86,12 +86,12 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
       ],
       providers: [
         TakeoffAuditTrailGridColumnDefinition,
+        QuantityColumnFactory,
         { provide: TranslocoService, useFactory: () => translocoService },
         { provide: HcuiWbsApi, useFactory: () => hcuiWbsApi },
         { provide: HcuiEstimatesApi, useFactory: () => hcuiEstimatesApi },
         { provide: DrawingsApi, useFactory: () => drawingsApi },
         { provide: WbsColumnFactory, useFactory: () => wbsColumnFactory },
-        { provide: QuantityColumnFactory, useFactory: () => quantityColumnFactory },
       ],
     });
   });
@@ -217,7 +217,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
             component: CountLengthCellTemplateComponent,
           },
           allowSorting: false,
-          allowEditing: false,
+          allowEditing: true,
         },
       },
       {
@@ -231,7 +231,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
             component: CountLengthCellTemplateComponent,
           },
           allowSorting: false,
-          allowEditing: false,
+          allowEditing: true,
         },
       },
       {

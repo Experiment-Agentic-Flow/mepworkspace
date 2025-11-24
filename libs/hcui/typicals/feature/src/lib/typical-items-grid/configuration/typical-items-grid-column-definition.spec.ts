@@ -33,33 +33,7 @@ describe('TypicalItemsGridColumnDefinition', () => {
       allActiveDrawings$: EMPTY,
     };
     const wbsColumnFactory = MockService(WbsColumnFactory);
-    const quantityColumnFactory = {
-      createQuantityColumn: jest.fn((columnName: string) => {
-        return {
-          dataField: columnName,
-          alignment: 'right',
-          width: 95,
-          customCellTemplate: {
-            templateName: 'countLengthTemplate',
-            component: CountLengthCellTemplateComponent,
-          },
-          allowSorting: false,
-          allowEditing: false,
-        };
-      }),
-      createQuantityColumnGroup: jest.fn((lengthColumn: MEPColumnOptions, countColumn: MEPColumnOptions) => {
-        return {
-          alignment: 'center',
-          dataField: undefined,
-          name: 'countlength',
-          columns: [lengthColumn, countColumn],
-          isBand: true,
-          allowEditing: true,
-          allowSorting: false,
-        };
-      }),
-    };
-
+    
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -72,11 +46,11 @@ describe('TypicalItemsGridColumnDefinition', () => {
       ],
       providers: [
         TypicalItemsGridColumnDefinition,
+        QuantityColumnFactory,
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: HcuiEstimatesApi, useFactory: () => hcuiEstimatesApiStub },
         { provide: DrawingsApi, useFactory: () => drawingsApiStub },
         { provide: WbsColumnFactory, useFactory: () => wbsColumnFactory },
-        { provide: QuantityColumnFactory, useFactory: () => quantityColumnFactory },
       ],
     });
   });
