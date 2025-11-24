@@ -117,8 +117,12 @@
             <div class="content-header">
               <h4>Project Models</h4>
               <div class="content-actions">
-                <button class="action-icon-btn" title="Refresh models">
-                  <i class="modus-icons">refresh</i>
+                <button 
+                  class="action-icon-btn" 
+                  title="Refresh models"
+                  [disabled]="loadingTCFiles() || !selectedProject()"
+                  (click)="selectedProject() && loadProjectFiles(selectedProject()!.id)">
+                  <i class="modus-icons" [class.spinning]="loadingTCFiles()">refresh</i>
                 </button>
                 <button class="action-icon-btn" title="Upload model">
                   <i class="modus-icons">upload</i>
@@ -133,44 +137,56 @@
                 <input type="text" placeholder="Search models..." />
               </div>
               
-              <!-- Model items -->
-              <div class="model-item loaded">
-                <div class="model-info">
-                  <div class="model-icon">
-                    <i class="modus-icons">view_in_ar</i>
-                  </div>
-                  <div class="model-details">
-                    <div class="model-name">duct-spool-example.trb</div>
-                    <div class="model-meta">245 MB • Loaded</div>
-                  </div>
+              <!-- Loading state -->
+              @if (loadingTCFiles()) {
+                <div class="loading-state">
+                  <i class="modus-icons spinning">progress_activity</i>
+                  <p>Loading models from Trimble Connect...</p>
                 </div>
-                <div class="model-actions">
-                  <button 
-                    class="action-icon-btn visibility-toggle"
-                    [class.active]="isModelVisible('duct-spool-example.trb')"
-                    [disabled]="isModelLoading('duct-spool-example.trb')"
-                    [title]="isModelLoading('duct-spool-example.trb') ? 'Loading...' : (isModelVisible('duct-spool-example.trb') ? 'Unload model' : 'Load model')"
-                    (click)="toggleModelVisibility('duct-spool-example.trb')">
-                    @if (isModelLoading('duct-spool-example.trb')) {
-                      <i class="modus-icons loading-spinner">progress_activity</i>
-                    } @else {
-                      <i class="modus-icons">
-                        {{ isModelVisible('duct-spool-example.trb') ? 'visibility_on' : 'visibility_off' }}
-                      </i>
-                    }
-                  </button>
-                  <button class="action-icon-btn" title="More options">
-                    <i class="modus-icons">more_vert</i>
-                  </button>
-                </div>
-              </div>
+              }
               
-              <!-- Empty state placeholder -->
-              <div class="empty-state-compact">
-                <i class="modus-icons">cloud_upload</i>
-                <p>No additional models</p>
-                <span class="hint">Upload or link models from Trimble Connect</span>
-              </div>
+              <!-- Model items from Trimble Connect -->
+              @for (file of getModelFiles(); track file.id) {
+                <div class="model-item">
+                  <div class="model-info">
+                    <div class="model-icon">
+                      <i class="modus-icons">view_in_ar</i>
+                    </div>
+                    <div class="model-details">
+                      <div class="model-name">{{ file.nm || file.name || 'Unnamed' }}</div>
+                      <div class="model-meta">{{ getFileSize(file) }} • From Trimble Connect</div>
+                    </div>
+                  </div>
+                  <div class="model-actions">
+                    <button 
+                      class="action-icon-btn visibility-toggle"
+                      [class.active]="isModelVisible(file.id)"
+                      [disabled]="isModelLoading(file.id)"
+                      [title]="isModelLoading(file.id) ? 'Loading...' : (isModelVisible(file.id) ? 'Unload model' : 'Load model')"
+                      (click)="toggleModelVisibility(file.id)">
+                      @if (isModelLoading(file.id)) {
+                        <i class="modus-icons loading-spinner">progress_activity</i>
+                      } @else {
+                        <i class="modus-icons">
+                          {{ isModelVisible(file.id) ? 'visibility_on' : 'visibility_off' }}
+                        </i>
+                      }
+                    </button>
+                    <button class="action-icon-btn" title="More options">
+                      <i class="modus-icons">more_vert</i>
+                    </button>
+                  </div>
+                </div>
+              }
+              
+              <!-- Empty state -->
+              @if (!loadingTCFiles() && getModelFiles().length === 0) {
+                <div class="empty-state-compact">
+                  <i class="modus-icons">cloud_upload</i>
+                  <p>No models found</p>
+                  <span class="hint">Upload models to {{ selectedProject()?.name || 'this project' }} in Trimble Connect</span>
+                </div>
+              }
             </div>
           </div>
         }
