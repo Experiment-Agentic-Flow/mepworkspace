@@ -1,6 +1,20 @@
-<div class="mike-test-comp4-container">
-  <h2>Work Packages</h2>
-  <dx-data-grid
+<!-- Corsa_Dev_TestPage4: Test page 4 feature flag -->
+@if (showTestPage()) {
+  <div class="page-container">
+    
+    <!-- Page Header -->
+    <div class="page-header">
+      <div class="header-content">
+        <div>
+          <h1>Mike Test Page 4</h1>
+          <p class="subtitle">Work Packages Data Grid</p>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Page Content -->
+    <div class="content">
+      <dx-data-grid
     [dataSource]="dataSource()"
     [allowColumnReordering]="true"
     [allowColumnResizing]="true"
@@ -133,4 +147,18 @@
       </modus-badge>
     </div>
   </dx-data-grid>
+  </div>
+  
 </div>
+} @else {
+  <div class="page-container">
+    <div class="page-header">
+      <div class="header-content">
+        <div>
+          <h1>Feature Not Available</h1>
+          <p class="subtitle">This test page is currently disabled via feature flag.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+}

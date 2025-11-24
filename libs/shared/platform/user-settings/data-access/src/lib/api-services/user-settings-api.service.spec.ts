@@ -3,13 +3,16 @@ import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-he
 import { MockService } from 'ng-mocks';
 import { SharedUserSettingsFacade } from '../+state/user-settings.facade';
 import { UserSettingsApiService } from './user-settings-api.service';
+import { signal } from '@angular/core';
 
 describe('UserSettingsApiService', () => {
   let sharedUserSettingsFacade: SharedUserSettingsFacade;
 
   beforeEach(() => {
-    sharedUserSettingsFacade = MockService(SharedUserSettingsFacade);
-    spyOnAllFunctions(sharedUserSettingsFacade);
+    sharedUserSettingsFacade = MockService(SharedUserSettingsFacade, {
+      userSettings: signal({}),
+      updateUserSettings: jest.fn(),
+    });
 
     TestBed.configureTestingModule({
       providers: [{ provide: SharedUserSettingsFacade, useValue: sharedUserSettingsFacade }],
@@ -47,6 +50,46 @@ describe('UserSettingsApiService', () => {
         propertyValue,
         toastTranslationKeys
       );
+    });
+  });
+
+  describe('linkedSetting', () => {
+    it('should update default value into user setting if never set, and new values', () => {
+      const userSettings = signal({});
+      jest.spyOn(sharedUserSettingsFacade, 'userSettings').mockImplementation(userSettings);
+
+      const api = TestBed.inject(UserSettingsApiService);
+      const key = 'theme';
+      const defaultValue = 'light';
+
+      const linkedSetting = TestBed.runInInjectionContext(() => api.linkedSetting<string>(key, defaultValue));
+
+      expect(linkedSetting()).toBe(defaultValue);
+
+      TestBed.tick();
+      expect(sharedUserSettingsFacade.updateUserSettings).toHaveBeenCalledWith(key, defaultValue, undefined);
+
+      const newValue = 'dark';
+      linkedSetting.set(newValue);
+
+      TestBed.tick();
+      expect(sharedUserSettingsFacade.updateUserSettings).toHaveBeenCalledWith(key, newValue, undefined);
+    });
+
+    it('should not update user setting if value is in user settings', () => {
+      const userSettings = signal({
+        theme: 'dark',
+      });
+      jest.spyOn(sharedUserSettingsFacade, 'userSettings').mockImplementation(userSettings);
+
+      const api = TestBed.inject(UserSettingsApiService);
+
+      const linkedSetting = TestBed.runInInjectionContext(() => api.linkedSetting<string>('theme', 'light'));
+
+      expect(linkedSetting()).toBe('dark');
+
+      TestBed.tick();
+      expect(sharedUserSettingsFacade.updateUserSettings).not.toHaveBeenCalled();
     });
   });
 });

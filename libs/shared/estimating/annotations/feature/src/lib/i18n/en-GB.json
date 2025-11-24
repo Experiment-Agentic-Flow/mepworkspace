@@ -16,7 +16,8 @@
     "estimatingFiltersEnabledWarning": "While Estimating filters are active, LiveCount filters will be disabled. To enable the use of LiveCount filters, please switch Estimating filters off.",
     "takeoff": "Takeoff",
     "workspaces": "Workspaces",
-    "pathways": "Pathways"
+    "pathways": "Pathways",
+    "avoidanceAreas": "Avoidance Areas"
   },
   "views": {
     "views": "Views"
