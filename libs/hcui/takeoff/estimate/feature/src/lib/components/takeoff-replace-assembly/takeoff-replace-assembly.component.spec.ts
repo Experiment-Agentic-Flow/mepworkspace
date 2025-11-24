@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TakeoffReplaceAssemblyComponent } from './takeoff-replace-assembly.component';
-import { getTranslocoModule } from '@hcworkspace/shared/user-interface/test-helpers';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 
 describe('TakeoffReplaceAssemblyComponent', () => {
   let component: TakeoffReplaceAssemblyComponent;
@@ -8,7 +8,7 @@ describe('TakeoffReplaceAssemblyComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TakeoffReplaceAssemblyComponent, getTranslocoModule()],
+      imports: [TakeoffReplaceAssemblyComponent, TranslocoTestingModule.forRoot({ langs: {} })],
     }).compileComponents();
 
     fixture = TestBed.createComponent(TakeoffReplaceAssemblyComponent);
