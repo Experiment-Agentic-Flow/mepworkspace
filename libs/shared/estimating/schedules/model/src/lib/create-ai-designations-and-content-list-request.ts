@@ -1,4 +1,4 @@
-import { Designation } from "./designation.model";
+import { Designation } from "@hcworkspace/shared/estimating/schedules/model";
 
 export class CreateAiDesignationsAndContentListRequest {
   categories: string[];
