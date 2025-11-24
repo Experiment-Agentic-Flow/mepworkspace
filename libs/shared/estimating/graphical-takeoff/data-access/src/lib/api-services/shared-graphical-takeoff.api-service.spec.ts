@@ -508,9 +508,9 @@ describe('SharedGraphicalTakeoffApiService', () => {
       const api = TestBed.inject(SharedGraphicalTakeoffApiService);
       jest.spyOn(exportService, 'exportDrawings').mockResolvedValue();
 
-      exportService.exportDrawings(['drawing-id'], 'estimate-name');
+      exportService.exportDrawings(['drawing-id'], { includeVerticalLengths: true });
 
-      expect(exportService.exportDrawings).toHaveBeenCalledWith(['drawing-id'], 'estimate-name');
+      expect(exportService.exportDrawings).toHaveBeenCalledWith(['drawing-id'], { includeVerticalLengths: true });
     });
   });
 

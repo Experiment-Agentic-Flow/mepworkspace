@@ -44,13 +44,13 @@ describe('ManageJobComponent', () => {
         { id: 'test', name: 'test' },
         { id: 'test1', name: 'test1' },
       ] as ProjectResponse[]),
-      createEstimate: () => {},
+      createEstimate: () => { },
     });
     spyOnAllFunctions(stateService);
 
     livecountJobsFacade = MockService(LivecountJobsFacade, {
-      manageJobWithNewProject: () => {},
-      updateJobWithNewProject: () => {},
+      manageJobWithNewProject: () => { },
+      updateJobWithNewProject: () => { },
     });
     spyOnAllFunctions(livecountJobsFacade);
 
@@ -119,8 +119,8 @@ describe('ManageJobComponent', () => {
     }).compileComponents();
 
     const _localStorage = Object.getPrototypeOf(localStorage);
-    jest.spyOn(_localStorage, 'getItem').mockImplementation(() => {});
-    jest.spyOn(_localStorage, 'setItem').mockImplementation(() => {});
+    jest.spyOn(_localStorage, 'getItem').mockImplementation(() => { });
+    jest.spyOn(_localStorage, 'setItem').mockImplementation(() => { });
   });
 
   function createComponent() {
@@ -258,7 +258,7 @@ describe('ManageJobComponent', () => {
   describe('closePopUp', () => {
     it('should emit close event', () => {
       const component = createComponent();
-      jest.spyOn(component.close, 'emit').mockImplementation(() => {});
+      jest.spyOn(component.close, 'emit').mockImplementation(() => { });
 
       component.closePopUp();
 
@@ -277,7 +277,7 @@ describe('ManageJobComponent', () => {
       component.isPopUpVisible = true;
       fixture.detectChanges();
 
-      jest.spyOn(component.jobNameInput.nativeElement, 'focus').mockImplementation(() => {});
+      jest.spyOn(component.jobNameInput.nativeElement, 'focus').mockImplementation(() => { });
 
       component.onShown();
 
@@ -341,6 +341,15 @@ describe('ManageJobComponent', () => {
     });
 
     it('should initialize industry for a non-new job', () => {
+      jest.spyOn(industriesApi, 'getIndustries').mockReturnValue(
+        [
+          { type: Industry.Mechanical, name: 'mechanical' },
+          { type: Industry.Electrical, name: 'electrical' },
+          { type: Industry.ICT, name: 'ict' },
+          { type: Industry.SheetMetal, name: 'sheetMetal' },
+          { type: Industry.SpecialtyConstruction, name: 'specialtyConstruction' },
+        ]
+      );
       const component = createComponent();
       component.isNewJob = false;
       component.selectedEstimate = {
@@ -351,12 +360,10 @@ describe('ManageJobComponent', () => {
         status: 'InProgress',
       } as Estimate;
 
-      jest.spyOn(translocoServiceMock, 'translate').mockReturnValue('Electrical');
-
       component.onShowing();
 
-      expect(component.currentIndustry).toEqual({ type: Industry.Electrical, name: 'Electrical' });
-      expect(component.availableIndustries).toEqual([{ type: Industry.Electrical, name: 'Electrical' }]);
+      expect(component.currentIndustry).toEqual({ type: Industry.Electrical, name: 'electrical' });
+      expect(component.availableIndustries).toEqual([{ type: Industry.Electrical, name: 'electrical' }]);
     });
 
     it('should set measurement system from the selected estimate for a non-new job', () => {
@@ -565,9 +572,9 @@ describe('ManageJobComponent', () => {
         industry: Industry.Electrical,
         status: 'InProgress',
       } as Estimate;
-      
+
       component.onShowing();
-      
+
       expect(component.jobForm.controls.name.value).toEqual('Existing Job Name');
       expect(component.jobForm.controls.measurementSystem.value).toEqual(MeasurementSystem.MetricScale);
 
@@ -575,7 +582,7 @@ describe('ManageJobComponent', () => {
       component.isNewJob = true;
       component.projectId = 'project-id';
       component.isOnAllJobsPage = false;
-      
+
       component.onShowing();
 
       expect(component.jobForm.controls.name.value).toEqual('');
@@ -629,7 +636,7 @@ describe('ManageJobComponent', () => {
 
     it('should set selected status', () => {
       const component = createComponent();
-      jest.spyOn(component.close, 'emit').mockImplementation(() => {});
+      jest.spyOn(component.close, 'emit').mockImplementation(() => { });
       component.currentIndustry = { name: 'test', type: Industry.Mechanical };
       component.isNewJob = true;
       component.user = 'testUserName';
