@@ -172,9 +172,10 @@ export class AutomateSearchCategoryComponent {
   }
 
   onProcessSchedulesClicked() {
-     this.aiScheduleReaderComponentRef.destroy();
+    this.aiScheduleReaderComponentRef.destroy();
     //Stil to implement getting list of schedule keys and using on auto takeff.
     //For now just closing the popup.
+    this.isLoaded.set(false);
     this.showInProgressSpinner = false;
   }
 
