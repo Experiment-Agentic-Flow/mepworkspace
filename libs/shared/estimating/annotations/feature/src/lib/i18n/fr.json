@@ -14,7 +14,8 @@
     "unknown": "Inconnu",
     "takeoff": "Saisie",
     "workspaces": "Espaces de travail",
-    "pathways": "Chemins"
+    "pathways": "Chemins",
+    "avoidanceAreas": "Zones d'évitement"
   },
   "views": {
     "views": "Vues"

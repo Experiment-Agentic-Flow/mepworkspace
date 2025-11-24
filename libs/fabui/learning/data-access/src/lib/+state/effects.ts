@@ -18,6 +18,54 @@ export class DataAccessEffects {
     )
   );
 
+  getProjects$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(DataAccessActions.getProjects),
+      mergeMap(() =>
+        this.dataAccessService.getProjects().pipe(
+          map((projects) => DataAccessActions.getProjectsSuccess({ projects })),
+          catchError(error => of(DataAccessActions.getProjectsFailure({ error })))
+        )
+      )
+    )
+  );
+
+  getUsers$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(DataAccessActions.getUsers),
+      mergeMap(() =>
+        this.dataAccessService.getUsers().pipe(
+          map((users) => DataAccessActions.getUsersSuccess({ users })),
+          catchError(error => of(DataAccessActions.getUsersFailure({ error })))
+        )
+      )
+    )
+  );
+
+  getTasks$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(DataAccessActions.getTasks),
+      mergeMap(() =>
+        this.dataAccessService.getTasks().pipe(
+          map((tasks) => DataAccessActions.getTasksSuccess({ tasks })),
+          catchError(error => of(DataAccessActions.getTasksFailure({ error })))
+        )
+      )
+    )
+  );
+
+  createProject$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(DataAccessActions.createProject),
+      mergeMap((action) =>
+        this.dataAccessService.createProject(action.project).pipe(
+          map((project) => DataAccessActions.createProjectSuccess({ project })),
+          catchError(error => of(DataAccessActions.createProjectFailure({ error })))
+        )
+      )
+    )
+  );
+
   constructor(
     private actions$: Actions,
     private dataAccessService: DataAccessService

@@ -101,6 +101,18 @@ describe('AiSchedulesPreviewPanelComponent   ', () => {
       "communications": "Communications",
       "conduitsAndRaceways": "Conduits and Raceways",
       "controlsAndSensors": "Controls and Sensors",
+      "fittings": "Fittings",
+      "grillesAndDiffusers": "Grilles and Diffusers",
+      "pumps": "Pumps",
+      "security": "Security",
+      "switchesAndSensors": "Switches and Sensors",
+      "tanksAndStorage": "Tanks and Storage",
+      "terminalUnits": "Terminal Units",
+      "trapsAndDrains": "Traps and Drains",
+      "valves": "Valves",
+      "ventsAndLouvers": "Vents and Louvers",
+      "heatExchangers": "Heat Exchangers",
+      "hvacSystems": "HVAC Systems",
       "dampers": "Dampers",
       "ductwork": "Ductwork",
       "expansionTanks": "Expansion Tanks",
@@ -108,10 +120,6 @@ describe('AiSchedulesPreviewPanelComponent   ', () => {
       "filters": "Filters",
       "fireAlarm": "Fire Alarm",
       "fireProtectionSystems": "Fire Protection Systems",
-      "fittings": "Fittings",
-      "grillesAndDiffusers": "Grilles and Diffusers",
-      "heatExchangers": "Heat Exchangers",
-      "hvacSystems": "HVAC Systems",
       "insulation": "Insulation",
       "lightingFixtures": "Lighting Fixtures",
       "mechanicalEquipment": "Mechanical Equipment",
@@ -122,14 +130,6 @@ describe('AiSchedulesPreviewPanelComponent   ', () => {
       "pipingSystems": "Piping Systems",
       "plumbingFixtures": "Plumbing Fixtures",
       "powerDistributionEquipment": "Power Distribution Equipment",
-      "pumps": "Pumps",
-      "security": "Security",
-      "switchesAndSensors": "Switches and Sensors",
-      "tanksAndStorage": "Tanks and Storage",
-      "terminalUnits": "Terminal Units",
-      "trapsAndDrains": "Traps and Drains",
-      "valves": "Valves",
-      "ventsAndLouvers": "Vents and Louvers"
     };
 
     schedulesFacade = MockService(SchedulesFacade, {
@@ -232,7 +232,7 @@ describe('AiSchedulesPreviewPanelComponent   ', () => {
     });
   });
 
-  describe('translate scheduled categories', () => {
+  describe('translate scheduled categories and sort', () => {
     it('should create a list of translated schedule categories', () => {
       initComponent();
      
