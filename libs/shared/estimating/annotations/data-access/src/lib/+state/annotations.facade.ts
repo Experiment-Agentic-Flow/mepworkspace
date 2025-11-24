@@ -275,7 +275,7 @@ export class AnnotationsFacade {
 
   /**
    * Sets (initializes or replaces) a pending annotation group, which is only available on the client side and not yet
-   * saved to the server. Call `commitPendingAnnotationGroup` afterwards to save the pending group to the server, or
+   * saved to the server. Call `commitPendingAnnotationGroup*` afterwards to save the pending group to the server, or
    * `discardPendingAnnotationGroup` to discard it.
    *
    * Example use case: Image annotations are created as pending groups and are only saved to the server once the source

@@ -322,14 +322,13 @@ export class ContextProcessor {
   }
 
   canConnectToEndpoint(contextInfo: ContextInfo) {
-    const { activeRun, selectedObject, groups } = contextInfo;
+    const { activeRun, objects } = contextInfo;
 
     return (
       this.sharedGraphicalTakeoffFeatures.autoBranching() &&
       !activeRun &&
-      groups.length === 1 &&
-      Boolean(selectedObject) &&
-      this.annotationObjectInfo.supportConnectToEndpoint(selectedObject)
+      Boolean(objects.length) &&
+      objects.every((selectedObject) => this.annotationObjectInfo.supportConnectToEndpoint(selectedObject))
     );
   }
 
