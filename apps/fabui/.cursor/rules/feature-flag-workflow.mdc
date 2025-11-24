@@ -1,0 +1,777 @@
+# Feature Flag Development Workflow
+
+*Based on Mike Warden's FAB-6 implementation patterns*
+
+## Overview
+
+This workflow enables systematic UI prototyping and engineering implementation through granular feature flags, allowing independent feature development while avoiding long-lived branches.
+
+---
+
+## 🎯 Core Principles
+
+### 1. Maximize UI Value
+- Use UI prototypes directly in final implementation
+- No throwaway work - all UI code is production-ready structure
+- Engineering enhances, not rebuilds
+
+### 2. Granular Feature Flags
+- **One flag per distinct UI feature** - enables independent implementation
+- Each flag controls a self-contained piece of functionality
+- Flags default to `true` during UI prototyping phase
+- Engineering removes flags incrementally as features complete
+
+### 3. Systematic Development
+- Small, focused task branches (1-2 days max)
+- Frequent merges to `develop` branch
+- Clear handoff points between UI and engineering
+
+---
+
+## 📋 Feature Flag Naming Convention
+
+### Format
+```
+{APP_PREFIX}_{EPIC_NUMBER}_{FEATURE_NAME}
+```
+
+### Examples from FAB-6
+```typescript
+// Good - Descriptive and grouped by epic
+FAB_6_STATS_CARDS          // Project metrics dashboard
+FAB_6_FILTERS_TOOLBAR      // Filter toolbar with status/priority/sort
+FAB_6_VIEW_TOGGLE          // Grid/List view mode toggle
+FAB_6_ADVANCED_MODAL       // Advanced project creation modal
+FAB_6_ENHANCED_CARDS       // Enhanced project cards
+
+// Bad - Too vague
+FAB_6_FEATURE_1           // What feature?
+SHOW_STATS                // Missing context
+FILTERS                   // Which filters? What epic?
+```
+
+### Naming Rules
+1. **Prefix with app**: `FAB_`, `HCUI_`, `ECUI_`, etc.
+2. **Include epic number**: `_6_`, `_7_`, etc.
+3. **Descriptive name**: Clear what the flag controls
+4. **SCREAMING_SNAKE_CASE**: Consistent with codebase
+5. **Group related flags**: Use same prefix for epic
+
+---
+
+## 🎨 UI Prototyping Workflow
+
+### Step 1: Define Feature Flags
+
+**Before writing any UI code**, identify distinct features and create flags:
+
+```typescript
+// libs/shared/feature-flags/model/src/lib/models/feature-flags.model.ts
+
+export interface IFeatureToggle {
+  // ... existing flags ...
+  
+  // ===== FAB UI Feature Flags - Epic FAB-6: Enhanced Projects UI =====
+  FAB_6_STATS_CARDS: boolean;        // Project metrics dashboard (active projects, assemblies, completion)
+  FAB_6_FILTERS_TOOLBAR: boolean;     // Filter toolbar with status, priority, sort, search
+  FAB_6_VIEW_TOGGLE: boolean;         // Grid/List view mode toggle
+  FAB_6_ADVANCED_MODAL: boolean;      // Advanced project creation modal with tabs/accordion
+  FAB_6_ENHANCED_CARDS: boolean;      // Enhanced project cards with detailed project info
+}
+
+export const initialFeatureData: FeatureToggleData = {
+  // ... existing flags ...
+  
+  // ===== FAB UI - Epic FAB-6 (all enabled by default for UI prototyping) =====
+  FAB_6_STATS_CARDS: true,           // Enable during development
+  FAB_6_FILTERS_TOOLBAR: true,       // Enable during development
+  FAB_6_VIEW_TOGGLE: true,           // Enable during development
+  FAB_6_ADVANCED_MODAL: true,        // Enable during development
+  FAB_6_ENHANCED_CARDS: true         // Enable during development
+};
+```
+
+**Best Practices:**
+- ✅ Group flags with comments showing epic context
+- ✅ Add inline comments describing what each flag controls
+- ✅ Default to `true` for UI prototyping
+- ✅ Use consistent naming within epic
+
+### Step 2: Inject Feature Flags in Component
+
+```typescript
+import { inject } from '@angular/core';
+import { FeatureFlagsApi } from '@mep-workspace/shared/feature-flags/data-access';
+
+export class ProjectsComponent implements OnInit {
+  
+  // ===== Feature Flags - Epic FAB-6 =====
+  private featureFlagsApi = inject(FeatureFlagsApi);
+  
+  /**
+   * FAB-6 Feature Flags: Granular control for each UI enhancement
+   * Engineering can implement and remove flags incrementally as features complete
+   */
+  showStatsCards = this.featureFlagsApi.getFlagStatus('FAB_6_STATS_CARDS');
+  showFiltersToolbar = this.featureFlagsApi.getFlagStatus('FAB_6_FILTERS_TOOLBAR');
+  showViewToggle = this.featureFlagsApi.getFlagStatus('FAB_6_VIEW_TOGGLE');
+  showAdvancedModal = this.featureFlagsApi.getFlagStatus('FAB_6_ADVANCED_MODAL');
+  showEnhancedCards = this.featureFlagsApi.getFlagStatus('FAB_6_ENHANCED_CARDS');
+  
+  // ... rest of component
+}
+```
+
+**Pattern Details:**
+- Use `inject()` for feature flags API (modern Angular pattern)
+- Group flag signals together with clear comment
+- Include JSDoc explaining the purpose
+- Use descriptive signal names (e.g., `showStatsCards` not `flag1`)
+
+### Step 3: Wrap UI Features with Flags
+
+```html
+<!-- FAB-6: Enhanced Projects UI -->
+<div class="page-container">
+  
+  <!-- Fixed Header Container -->
+  <div class="fixed-header-container">
+    <!-- Page Header - Always visible -->
+    <div class="page-header">
+      <div class="header-content">
+        <h1>{{ 'projects.title' | transloco }}</h1>
+        <p class="subtitle">{{ 'projects.subtitle' | transloco }}</p>
+      </div>
+    </div>
+
+    <!-- FAB_6_STATS_CARDS: Stats Cards Section -->
+    @if (showStatsCards() && !loading()) {
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon active">
+            <!-- icon SVG -->
+          </div>
+          <div class="stat-content">
+            <div class="stat-value">{{ activeProjectsCount }}</div>
+            <div class="stat-label">Active Projects</div>
+          </div>
+        </div>
+        <!-- More stat cards... -->
+      </div>
+    }
+
+    <!-- FAB_6_FILTERS_TOOLBAR: Filter Toolbar -->
+    @if (showFiltersToolbar()) {
+      <div class="filter-toolbar">
+        
+        <!-- FAB_6_VIEW_TOGGLE: View Toggle (nested flag) -->
+        @if (showViewToggle()) {
+          <div class="view-toggle-group">
+            <modus-wc-button
+              [variant]="viewMode() === 'grid' ? 'fill' : 'outlined'"
+              color="tertiary"
+              (buttonClick)="onViewModeChange('grid')">
+              <i class="modus-icons">view_grid</i>
+            </modus-wc-button>
+            <!-- List button... -->
+          </div>
+        }
+        
+        <!-- Filter dropdowns... -->
+      </div>
+    }
+  </div>
+
+  <!-- Scrollable Content -->
+  <div class="scrollable-content">
+    <div class="projects-grid">
+      @for (project of filteredProjects(); track project.id) {
+        
+        <!-- FAB_6_ENHANCED_CARDS: Enhanced vs Simple Cards -->
+        @if (showEnhancedCards()) {
+          <div class="project-card">
+            <!-- Full featured card with thumbnail, badges, details, progress -->
+            <div class="project-thumbnail" [style.background]="getProjectThumbnail(project)">
+              @if (project.projectPhoto) {
+                <img [src]="project.projectPhoto" [alt]="project.name" />
+              }
+            </div>
+            
+            <div class="project-card-content">
+              <div class="card-header">
+                <h3>{{ project.name }}</h3>
+                <div class="project-badges">
+                  <modus-wc-badge [color]="getStatusBadgeColor(project.status)">
+                    {{ getStatusLabel(project.status) }}
+                  </modus-wc-badge>
+                </div>
+              </div>
+              
+              <p class="project-description">{{ project.description }}</p>
+              
+              <!-- More details... -->
+            </div>
+          </div>
+        } @else {
+          <!-- Simple fallback card (always functional) -->
+          <div class="project-card-simple">
+            <h3>{{ project.name }}</h3>
+            <p>{{ project.location }}</p>
+            <modus-wc-badge [color]="getStatusColor(project.status)">
+              {{ project.status }}
+            </modus-wc-badge>
+          </div>
+        }
+        
+      }
+    </div>
+  </div>
+</div>
+```
+
+**Flag Wrapping Best Practices:**
+1. **Comment each flag**: `<!-- FAB_6_STATS_CARDS: Stats Cards Section -->`
+2. **Nested flags allowed**: View toggle inside filter toolbar
+3. **Always provide fallback**: `@else` block with simpler UI
+4. **Combine with loading states**: `@if (showStatsCards() && !loading())`
+5. **Keep HTML readable**: Clear structure even with multiple flags
+
+### Step 4: Commit Strategy
+
+**Separate commits for different concerns:**
+
+```bash
+# Commit 1: Feature flags definition
+git add libs/shared/feature-flags/model/
+git commit -m "feat(feature-flags): add granular feature flags for FAB-6 enhanced projects UI
+
+- FAB_6_STATS_CARDS: Project metrics dashboard
+- FAB_6_FILTERS_TOOLBAR: Filter toolbar with status, priority, sort, search
+- FAB_6_VIEW_TOGGLE: Grid/List view mode toggle
+- FAB_6_ADVANCED_MODAL: Advanced project creation modal
+- FAB_6_ENHANCED_CARDS: Enhanced project cards with detailed info
+
+All flags default to true for UI development. Engineering will
+disable and remove flags incrementally as features are implemented."
+
+# Commit 2: UI implementation with feature flags
+git add libs/fabui/learning/feature/src/lib/components/projects/
+git commit -m "feat(fabui): add enhanced projects UI with granular feature flags
+
+Implement enhanced projects page with 5 granular feature flags
+for incremental engineering implementation.
+
+Feature Flags (all default to true for development):
+- FAB_6_STATS_CARDS: Project metrics dashboard (active projects, assemblies, completion)
+- FAB_6_FILTERS_TOOLBAR: Filter toolbar with status/priority/sort/search
+- FAB_6_VIEW_TOGGLE: Grid/list view mode toggle
+- FAB_6_ADVANCED_MODAL: Advanced project creation modal with tabs
+- FAB_6_ENHANCED_CARDS: Enhanced project cards with detailed info
+
+Implementation Details:
+- Each UI section wrapped in its own feature flag
+- All flags default to true for UI prototyping phase
+- Simple fallbacks provided when flags are disabled
+- Engineering can implement and remove flags incrementally
+
+This enables:
+- Independent feature implementation
+- Granular rollout control
+- Easy testing of individual features
+- Incremental flag removal as work completes"
+
+# Commit 3: Bug fixes or styling refinements
+git add libs/fabui/learning/feature/src/lib/components/projects/projects.component.scss
+git commit -m "fix(FAB-6): Fix sticky header and horizontal alignment in projects page
+
+- Fixed missing closing div tag for .fixed-header-container
+- Implemented fixed header pattern per documentation
+- Fixed horizontal alignment by centralizing padding
+- Header, stats, and filters now stay fixed while scrolling
+
+Related to FAB_6_STATS_CARDS, FAB_6_FILTERS_TOOLBAR feature flags"
+```
+
+**Commit Message Rules:**
+- Use conventional commit format: `type(scope): subject`
+- Reference epic in scope or subject: `(FAB-6)` or `(fabui)`
+- List all affected flags in body
+- Explain what each flag controls
+- Note default values
+- Keep related changes together
+
+---
+
+## 💻 Engineering Implementation Workflow
+
+### Step 1: Create Task Branch
+
+```bash
+# Branch naming: task/TICKET-NUMBER-short-description
+git checkout develop
+git pull origin develop
+git checkout -b task/FAB-6-implement-stats-cards
+```
+
+### Step 2: Implement Feature Functionality
+
+**Keep the flag wrapping in place**, but make the feature fully functional:
+
+```typescript
+export class ProjectsComponent implements OnInit {
+  
+  // Feature flag still present
+  showStatsCards = this.featureFlagsApi.getFlagStatus('FAB_6_STATS_CARDS');
+  
+  // Now connect to real data
+  projects$ = this.projectsFacade.projects$;
+  
+  // Computed signals with real business logic
+  activeProjectsCount = computed(() => {
+    const projects = this.projects();
+    return projects.filter(p => p.status === ProjectStatus.Active).length;
+  });
+  
+  totalAssembliesCount = computed(() => {
+    const projects = this.projects();
+    return projects.reduce((sum, p) => sum + (p.assemblyCount || 0), 0);
+  });
+  
+  averageCompletion = computed(() => {
+    const projects = this.projects();
+    if (projects.length === 0) return 0;
+    const total = projects.reduce((sum, p) => sum + p.completion, 0);
+    return Math.round(total / projects.length);
+  });
+  
+  constructor() {
+    // Load projects from API
+    this.projectsFacade.loadProjects();
+  }
+}
+```
+
+**Implementation Checklist:**
+- ✅ Connect to real APIs/services
+- ✅ Add proper error handling
+- ✅ Add loading states
+- ✅ Write unit tests
+- ✅ Add integration tests if needed
+- ✅ Update documentation
+
+### Step 3: Remove Feature Flag (When Complete)
+
+**Only remove when feature is:**
+- ✅ Fully implemented
+- ✅ Tested (unit + integration)
+- ✅ Code reviewed
+- ✅ PM approved
+- ✅ Merged to develop
+
+**Three places to update:**
+
+**1. Component Template:**
+```html
+<!-- Before (with flag): -->
+@if (showStatsCards() && !loading()) {
+  <div class="stats-grid">
+    <!-- ... stats card content ... -->
+  </div>
+}
+
+<!-- After (flag removed, always shown): -->
+@if (!loading()) {
+  <div class="stats-grid">
+    <!-- ... stats card content ... -->
+  </div>
+}
+```
+
+**2. Component TypeScript:**
+```typescript
+// Before
+export class ProjectsComponent {
+  private featureFlagsApi = inject(FeatureFlagsApi);
+  showStatsCards = this.featureFlagsApi.getFlagStatus('FAB_6_STATS_CARDS');
+  // ...
+}
+
+// After (remove flag signal)
+export class ProjectsComponent {
+  // showStatsCards removed - no longer needed
+  // ...
+}
+```
+
+**3. Feature Flags Model:**
+```typescript
+// Remove from IFeatureToggle interface
+export interface IFeatureToggle {
+  // FAB_6_STATS_CARDS: boolean;  // ← Remove this line
+  FAB_6_FILTERS_TOOLBAR: boolean;
+  // ... other flags remain
+}
+
+// Remove from initialFeatureData
+export const initialFeatureData: FeatureToggleData = {
+  // FAB_6_STATS_CARDS: true,  // ← Remove this line
+  FAB_6_FILTERS_TOOLBAR: true,
+  // ... other flags remain
+};
+```
+
+### Step 4: Commit and Merge
+
+```bash
+git add .
+git commit -m "feat(fabui): implement functional stats cards (FAB-6)
+
+- Connect stats to real project data from NgRx store
+- Add calculated signals for active projects, total assemblies, avg completion
+- Add loading states and error handling
+- Add unit tests for calculations
+- Remove FAB_6_STATS_CARDS feature flag (complete)
+
+This feature is now production-ready and always enabled.
+
+Tests:
+- Stats correctly count active projects
+- Assembly totals aggregate from all projects
+- Average completion rounds to nearest percent
+- Loading state shows while fetching projects"
+
+git push origin task/FAB-6-implement-stats-cards
+# Create PR to develop
+```
+
+**Commit Message for Flag Removal:**
+- Start with `feat` or `refactor` depending on changes
+- Clearly state "Remove [FLAG_NAME] feature flag (complete)"
+- List what was implemented
+- Note that feature is now always enabled
+- Include test coverage notes
+
+### Step 5: Small, Frequent Merges
+
+**Key Points:**
+- Complete individual features in 1-2 days
+- Don't wait for entire epic to finish
+- Each task branch = ONE feature = ONE flag removed
+- Merge to develop as soon as feature is complete
+- Enables incremental rollout and faster feedback
+
+---
+
+## 🧪 Testing Feature Flags
+
+### Browser Console Testing
+
+```javascript
+// Disable a specific flag
+localStorage.setItem('FAB_6_STATS_CARDS', 'false');
+location.reload();
+
+// Enable a flag
+localStorage.setItem('FAB_6_STATS_CARDS', 'true');
+location.reload();
+
+// Disable all FAB-6 flags (test fallback UI)
+['FAB_6_STATS_CARDS', 'FAB_6_FILTERS_TOOLBAR', 'FAB_6_VIEW_TOGGLE', 
+ 'FAB_6_ADVANCED_MODAL', 'FAB_6_ENHANCED_CARDS'].forEach(flag => {
+  localStorage.setItem(flag, 'false');
+});
+location.reload();
+
+// Clear all overrides (use defaults)
+localStorage.clear();
+location.reload();
+```
+
+### Unit Test Examples
+
+```typescript
+describe('ProjectsComponent with Feature Flags', () => {
+  
+  it('should show stats cards when FAB_6_STATS_CARDS is enabled', () => {
+    // Arrange
+    mockFeatureFlagsApi.getFlagStatus.mockReturnValue(signal(true));
+    
+    // Act
+    fixture.detectChanges();
+    
+    // Assert
+    const statsGrid = fixture.debugElement.query(By.css('.stats-grid'));
+    expect(statsGrid).toBeTruthy();
+  });
+  
+  it('should hide stats cards when FAB_6_STATS_CARDS is disabled', () => {
+    // Arrange
+    mockFeatureFlagsApi.getFlagStatus.mockReturnValue(signal(false));
+    
+    // Act
+    fixture.detectChanges();
+    
+    // Assert
+    const statsGrid = fixture.debugElement.query(By.css('.stats-grid'));
+    expect(statsGrid).toBeFalsy();
+  });
+  
+  it('should show enhanced cards when FAB_6_ENHANCED_CARDS is enabled', () => {
+    // Arrange
+    mockFeatureFlagsApi.getFlagStatus.mockReturnValue(signal(true));
+    component.filteredProjects.set([mockProject]);
+    
+    // Act
+    fixture.detectChanges();
+    
+    // Assert
+    const enhancedCard = fixture.debugElement.query(By.css('.project-card'));
+    const simpleCard = fixture.debugElement.query(By.css('.project-card-simple'));
+    expect(enhancedCard).toBeTruthy();
+    expect(simpleCard).toBeFalsy();
+  });
+  
+  it('should show fallback simple cards when FAB_6_ENHANCED_CARDS is disabled', () => {
+    // Arrange
+    mockFeatureFlagsApi.getFlagStatus.mockReturnValue(signal(false));
+    component.filteredProjects.set([mockProject]);
+    
+    // Act
+    fixture.detectChanges();
+    
+    // Assert
+    const enhancedCard = fixture.debugElement.query(By.css('.project-card'));
+    const simpleCard = fixture.debugElement.query(By.css('.project-card-simple'));
+    expect(enhancedCard).toBeFalsy();
+    expect(simpleCard).toBeTruthy();
+  });
+});
+```
+
+---
+
+## 📋 Checklists
+
+### UI Prototyping PR Checklist
+
+- [ ] Feature flags defined in `feature-flags.model.ts`
+- [ ] All flags default to `true` for development
+- [ ] Each flag has descriptive inline comment
+- [ ] Flags grouped by epic with section comment
+- [ ] UI wrapped in appropriate `@if` blocks
+- [ ] Each flag section has HTML comment: `<!-- FLAG_NAME: Description -->`
+- [ ] Fallback UI provided with `@else` blocks
+- [ ] No compilation errors (`npx nx build fabui`)
+- [ ] Tested with dev server (`npx nx serve fabui`)
+- [ ] Tested flag toggling in browser console
+- [ ] All flags can be disabled without breaking UI
+- [ ] Mobile responsive (if applicable)
+- [ ] Follows established patterns (layout, styling, components)
+- [ ] Uses Modus 2.0 components
+- [ ] PR description lists all flags and what they control
+- [ ] Commit messages follow convention
+
+### Engineering Implementation PR Checklist
+
+- [ ] Feature fully functional (not just UI)
+- [ ] Connected to real APIs/services via NgRx/facade
+- [ ] Error handling implemented (try-catch, error states)
+- [ ] Loading states implemented
+- [ ] Unit tests added (minimum 80% coverage)
+- [ ] Integration tests if needed
+- [ ] Edge cases handled
+- [ ] Code reviewed by peer
+- [ ] PM approved feature completion
+- [ ] Feature flag removed from template
+- [ ] Feature flag signal removed from component
+- [ ] Flag removed from `IFeatureToggle` interface
+- [ ] Flag removed from `initialFeatureData`
+- [ ] No compilation errors after flag removal
+- [ ] Tested in dev environment
+- [ ] Regression tested (other features still work)
+- [ ] Documentation updated if API changes
+- [ ] Commit message notes flag removal
+
+---
+
+## 🚨 Common Pitfalls
+
+### 1. Forgetting to Remove Flag from All Three Places
+
+**Problem:** Flag removed from template but still in model/component
+
+**Solution:** Use this search pattern:
+```bash
+# Find all references to a flag
+git grep "FAB_6_STATS_CARDS"
+
+# Should return nothing after flag is fully removed
+```
+
+### 2. No Fallback UI
+
+**Problem:** App breaks when flag is disabled
+
+**Solution:** Always provide `@else` block or alternative:
+```html
+<!-- Good -->
+@if (showEnhancedCards()) {
+  <div class="enhanced">...</div>
+} @else {
+  <div class="simple">...</div>
+}
+
+<!-- Bad (breaks when flag is false) -->
+@if (showEnhancedCards()) {
+  <div class="enhanced">...</div>
+}
+<!-- No fallback! -->
+```
+
+### 3. Removing Flags Too Early
+
+**Problem:** Flag removed before feature is complete/tested
+
+**Solution:** Only remove when all checklist items are ✅
+
+### 4. Flag Naming Inconsistency
+
+**Problem:** Different naming styles within same epic
+
+**Solution:** Follow strict naming convention:
+```typescript
+// Good - Consistent pattern
+FAB_6_STATS_CARDS
+FAB_6_FILTERS_TOOLBAR
+FAB_6_VIEW_TOGGLE
+
+// Bad - Inconsistent
+FAB6_STATS          // Missing underscore
+FABUI_6_FILTERS     // Wrong prefix
+FAB_6_view_toggle   // Wrong case
+```
+
+### 5. Merge Conflicts from Stale Branch
+
+**Problem:** Feature branch out of date with develop
+
+**Solution:** Merge develop frequently:
+```bash
+# At least once per day
+git checkout feature/FAB-6
+git pull origin develop
+git merge develop
+# Resolve conflicts
+git push origin feature/FAB-6
+```
+
+---
+
+## 🔍 When to Use This Pattern
+
+### ✅ Use Feature Flags When:
+- Building new UI features that will be implemented in phases
+- Large epic that can be broken into independent pieces
+- Coordinating between UI designer and engineering team
+- Need to merge UI work before backend is ready
+- Want incremental rollout of features
+- Working on long-running feature development
+
+### ❌ Don't Use Feature Flags When:
+- Simple bug fix (just fix it)
+- Refactoring existing code (no new features)
+- Emergency hotfix (merge directly)
+- Feature is small and can be completed in one PR
+- No need for incremental rollout
+- Only one person working on the feature
+
+---
+
+## 📚 References
+
+- Feature Flag Workflow Guide: `docs/workflows/FEATURE-FLAG-WORKFLOW.md`
+- FAB UI Architecture: `apps/fabui/.cursor/rules/fabui-architecture.mdc`
+- NgRx State Management: `apps/fabui/.cursor/rules/ngrx-state-management.mdc`
+- Testing Standards: `apps/fabui/.cursor/rules/testing-standards.mdc`
+
+---
+
+## 📝 Example: Complete Feature Flag Lifecycle
+
+### Phase 1: UI Prototyping (Pablo)
+```bash
+# Create feature branch
+git checkout -b feature/FAB-7-reports
+
+# Add flags to model
+# - FAB_7_REPORT_FILTERS
+# - FAB_7_EXPORT_OPTIONS
+# - FAB_7_PREVIEW_MODE
+# All default to true
+
+# Implement UI with flags
+# Each section wrapped in @if (showReportFilters())
+
+# Commit and push
+git commit -m "feat(fabui): add reports UI with granular flags (FAB-7)"
+git push origin feature/FAB-7
+
+# Create PR to develop
+```
+
+### Phase 2: Engineering Implementation (Team)
+
+**Task 1: Report Filters**
+```bash
+git checkout -b task/FAB-7-implement-filters
+
+# Implement filter logic
+# Connect to API
+# Add tests
+# Remove FAB_7_REPORT_FILTERS flag
+
+git commit -m "feat(fabui): implement report filters (FAB-7)
+- Remove FAB_7_REPORT_FILTERS flag (complete)"
+
+# Merge to develop
+```
+
+**Task 2: Export Options**
+```bash
+git checkout -b task/FAB-7-implement-export
+
+# Implement export functionality
+# Add PDF/Excel/CSV options
+# Add tests
+# Remove FAB_7_EXPORT_OPTIONS flag
+
+git commit -m "feat(fabui): implement report export (FAB-7)
+- Remove FAB_7_EXPORT_OPTIONS flag (complete)"
+
+# Merge to develop
+```
+
+**Task 3: Preview Mode**
+```bash
+git checkout -b task/FAB-7-implement-preview
+
+# Implement preview
+# Add print layout
+# Add tests
+# Remove FAB_7_PREVIEW_MODE flag
+
+git commit -m "feat(fabui): implement report preview (FAB-7)
+- Remove FAB_7_PREVIEW_MODE flag (complete)"
+
+# Merge to develop
+```
+
+### Phase 3: Complete
+- All flags removed ✅
+- All features merged to develop ✅
+- Reports epic (FAB-7) complete ✅
+- No long-lived branches ✅
+
+---
+
+*Last updated: Based on FAB-6 implementation by Mike Warden*
