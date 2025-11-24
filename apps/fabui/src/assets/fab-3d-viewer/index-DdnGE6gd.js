@@ -179805,7 +179805,7 @@ const QO = {
       }
     }), null), Ge(Ke, Te(ig, {
       get when() {
-        return si(() => !!A.showToolbar)() && C() === "loaded";
+        return si(() => !!A.showToolbar)();
       },
       get children() {
         var qe = cKe();

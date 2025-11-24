@@ -40,6 +40,14 @@ export class Viewer3dComponent implements OnInit, AfterViewInit {
     if (!this.show3DViewer()) {
       return;
     }
+    
+    // Auto-open the Project Data panel on page load
+    setTimeout(() => {
+      if (this.modelPanel && !this.modelPanel.isOpen()) {
+        this.modelPanel.open();
+        console.log('📂 Auto-opened Project Data panel');
+      }
+    }, 500); // Small delay to ensure panel is initialized
   }
   
   ngAfterViewInit(): void {
@@ -77,6 +85,39 @@ export class Viewer3dComponent implements OnInit, AfterViewInit {
           if (typeof (web3dElement as any).getModels === 'function') {
             this.viewerInstance = web3dElement;
             console.log('✅ The web3d-viewer element IS the viewer API!');
+            
+            // Check for toolbar-related properties/methods
+            console.log('🔍 Checking toolbar API on viewer instance:');
+            console.log('   viewer.showToolbar:', (web3dElement as any).showToolbar);
+            console.log('   viewer.toolbar:', (web3dElement as any).toolbar);
+            console.log('   viewer.toolbarVisible:', (web3dElement as any).toolbarVisible);
+            
+            // Also check the parent tc-fab-viewer-3d element
+            const tcFabViewer = viewer;
+            console.log('🔍 Checking toolbar API on tc-fab-viewer-3d:');
+            console.log('   tcFabViewer.showToolbar:', (tcFabViewer as any).showToolbar);
+            console.log('   tcFabViewer.toolbar:', (tcFabViewer as any).toolbar);
+            console.log('   Attributes:', Array.from(tcFabViewer.attributes).map((a: any) => `${a.name}="${a.value}"`));
+            
+            // CRITICAL: Force tc-fab-viewer-3d into "loaded" state to show toolbar
+            console.log('🔧 Attempting to force toolbar visibility...');
+            try {
+              // Try setting internal state property directly
+              if ('state' in tcFabViewer) {
+                (tcFabViewer as any).state = 'loaded';
+                console.log('✅ Set tc-fab-viewer-3d state to "loaded"');
+              }
+              
+              // Also try forcing showToolbar property
+              (tcFabViewer as any).showToolbar = true;
+              
+              // Dispatch a custom event to trigger re-render
+              tcFabViewer.dispatchEvent(new CustomEvent('model-loaded', { detail: { loaded: true } }));
+              console.log('✅ Dispatched model-loaded event');
+            } catch (err) {
+              console.warn('⚠️ Could not force toolbar visibility:', err);
+            }
+            
             clearInterval(pollInterval);
             
             // Log models
@@ -237,91 +278,50 @@ export class Viewer3dComponent implements OnInit, AfterViewInit {
           modelLoadUrl = modelId;
         }
         
-        // Load the model into the viewer via API (not via model-url attribute)
-        // This prevents duplicate model loading
+        // Load the model directly using viewer.load() API
+        console.log(`🔧 Calling viewer.load() with URL: ${modelLoadUrl.substring(0, 100)}...`);
+        
         const model = await this.viewerInstance.load(modelLoadUrl, {
           modelId: modelId,
           fitToView: true
         });
         
         console.log(`✅ Model loaded successfully:`, model);
-        
-        // Ensure toolbar is visible after first model loads
-        this.showToolbar.set(true);
       } else {
-        // ❌ UNLOAD MODEL - using viewer.unload() API
-        console.log(`📤 START: Unloading model: "${modelId}"`);
-        console.log(`   Viewer instance type:`, this.viewerInstance.constructor?.name || typeof this.viewerInstance);
-        console.log(`   Has getModels:`, typeof this.viewerInstance.getModels);
-        console.log(`   Has unload:`, typeof this.viewerInstance.unload);
+        // UNLOAD MODEL using viewer.unload() API
+        console.log(`📤 Unloading model: "${modelId}"`);
         
-        // Get the actual modelId from loaded models
-        console.log(`   Calling getModels()...`);
+        // Get currently loaded models
         const models = await this.viewerInstance.getModels();
-        console.log(`   getModels() returned:`, models?.length, 'models');
-        console.log(`📦 Currently loaded models (${models.length}):`, models.map((m: any) => ({
-          modelId: m.modelId,
-          type: m.modelId.includes('markup') ? 'markup' : 'model'
-        })));
-        
-        // Filter out markup models
         const nonMarkupModels = models.filter((m: any) => !m.modelId.includes('markup'));
-        console.log(`📦 Non-markup models (${nonMarkupModels.length}):`, nonMarkupModels.map((m: any) => m.modelId));
+        console.log(`📦 Currently loaded models: ${nonMarkupModels.length}`);
         
-        // Try to find the model by exact modelId match first
+        // Find the model to unload
         let matchingModel = nonMarkupModels.find((m: any) => m.modelId === modelId);
         
-        // If not found, try to match by TC file ID (stored in loadedTCModels)
+        // If not found, try matching by TC file ID
         if (!matchingModel && this.loadedTCModels.has(modelId)) {
-          console.log(`🔍 Looking for TC model with fileId: ${modelId}`);
-          const tcModelInfo = this.loadedTCModels.get(modelId);
-          console.log(`   Stored TC model info:`, tcModelInfo);
-          
-          // Try to match by URL fragments or file ID in the modelId
-          matchingModel = nonMarkupModels.find((m: any) => {
-            const matches = m.modelId.includes(modelId) || 
-                          (tcModelInfo?.url && m.modelId.includes(tcModelInfo.url.split('/').pop()?.split('?')[0] || ''));
-            if (matches) {
-              console.log(`   ✓ Match found: ${m.modelId}`);
-            }
-            return matches;
-          });
+          matchingModel = nonMarkupModels.find((m: any) => m.modelId.includes(modelId));
         }
         
-        // If still not found, and there's only one non-markup model, use that
+        // If still not found and only one model, unload it
         if (!matchingModel && nonMarkupModels.length === 1) {
-          console.log(`🎯 Only one model loaded, using that one`);
           matchingModel = nonMarkupModels[0];
         }
         
         if (matchingModel) {
-          console.log(`🎯 Found model to unload: "${matchingModel.modelId}"`);
+          console.log(`🔧 Calling viewer.unload() with modelId: "${matchingModel.modelId}"`);
           
-          try {
-            await this.viewerInstance.unload(matchingModel.modelId, {
-              fitToView: false  // Don't fit to view if models remain
-            });
-            
-            console.log(`✅ Model unloaded from viewer`);
-            
-            // Clean up TC model tracking
-            this.loadedTCModels.delete(modelId);
-            
-            // Check if any non-markup models remain
-            const remainingModels = await this.viewerInstance.getModels();
-            const remainingNonMarkup = remainingModels.filter((m: any) => !m.modelId.includes('markup'));
-            
-            console.log(`📦 Remaining non-markup models: ${remainingNonMarkup.length}`);
-            console.log(`✅ Model unload complete`);
-          } catch (unloadError) {
-            console.error(`❌ Error during unload:`, unloadError);
-            throw unloadError;
-          }
+          await this.viewerInstance.unload(matchingModel.modelId, {
+            fitToView: false
+          });
+          
+          console.log(`✅ Model unloaded successfully`);
+          
+          // Clean up tracking
+          this.loadedTCModels.delete(modelId);
         } else {
-          console.warn(`⚠️ No matching model found to unload with ID: ${modelId}`);
-          console.warn(`   Requested: ${modelId}`);
-          console.warn(`   Available: ${nonMarkupModels.map((m: any) => m.modelId).join(', ')}`);
-          console.warn(`   TC models map:`, Array.from(this.loadedTCModels.entries()));
+          console.warn(`⚠️ No model found to unload with ID: ${modelId}`);
         }
       }
     } catch (error) {

@@ -5,22 +5,25 @@
       #viewer
       web3d-path="/assets/web3d"
       background-color="#f9fafb"
-      [attr.show-toolbar]="showToolbar() ? 'true' : 'false'"
+      show-toolbar="true"
       use-connect-toolbar="true"
       toolbar-preset="fabrication"
+      toolbar-position="floating"
       fit-to-view="false">
     </tc-fab-viewer-3d>
 
-    <!-- Project Data Button - Top Left -->
-    <div class="custom-toolbar-layers">
-      <button 
-        class="custom-tool-button" 
-        [class.active]="modelPanel?.isOpen() ?? false"
-        title="Project Data"
-        (click)="onLayersButtonClick()">
-        <i class="modus-icons">master_data</i>
-      </button>
-    </div>
+    <!-- Project Data Button - Top Left (only show if there are 3D model files) -->
+    @if (modelPanel?.has3DModelFiles()) {
+      <div class="custom-toolbar-layers">
+        <button 
+          class="custom-tool-button" 
+          [class.active]="modelPanel?.isOpen() ?? false"
+          title="Project Data"
+          (click)="onLayersButtonClick()">
+          <i class="modus-icons">master_data</i>
+        </button>
+      </div>
+    }
 
     <!-- Floating Model Panel - within viewer space -->
     <fabui-model-panel (modelVisibilityChanged)="onModelVisibilityChanged($event)" />

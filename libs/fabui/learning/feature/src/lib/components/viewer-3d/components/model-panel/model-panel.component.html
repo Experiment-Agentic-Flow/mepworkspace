@@ -147,32 +147,74 @@
               
               <!-- Model items from Trimble Connect -->
               @for (file of getModelFiles(); track file.id) {
-                <div class="model-item">
+                <div class="model-item" [class.disabled]="!isValid3DModelFile(file)">
                   <div class="model-info">
                     <div class="model-icon">
                       <i class="modus-icons">view_in_ar</i>
                     </div>
                     <div class="model-details">
-                      <div class="model-name">{{ file.nm || file.name || 'Unnamed' }}</div>
-                      <div class="model-meta">{{ getFileSize(file) }} • From Trimble Connect</div>
+                      <div class="model-name">
+                        {{ file.nm || 'Unnamed' }}
+                        @if (needsConversion(file)) {
+                          <span class="file-type-badge">{{ getFileExtension(file.nm || '').toUpperCase() }}</span>
+                        }
+                        @if (!isValid3DModelFile(file)) {
+                          <span class="file-type-badge unsupported">{{ getFileExtension(file.nm || '').toUpperCase() }}</span>
+                        }
+                      </div>
+                      <div class="model-meta">
+                        {{ getFileSize(file) }} • From Trimble Connect
+                        @if (getConversionStatus(file.id) === 'converted') {
+                          <span class="converted-badge">• Converted</span>
+                        }
+                        @if (!isValid3DModelFile(file)) {
+                          <span class="unsupported-text">• Not supported for 3D viewing</span>
+                        }
+                      </div>
                     </div>
                   </div>
                   <div class="model-actions">
-                    <button 
-                      class="action-icon-btn visibility-toggle"
-                      [class.active]="isModelVisible(file.id)"
-                      [disabled]="isModelLoading(file.id)"
-                      [title]="isModelLoading(file.id) ? 'Loading...' : (isModelVisible(file.id) ? 'Unload model' : 'Load model')"
-                      (click)="toggleModelVisibility(file.id)">
-                      @if (isModelLoading(file.id)) {
-                        <div class="spinner-icon"></div>
-                      } @else {
-                        <i class="modus-icons">
-                          {{ isModelVisible(file.id) ? 'visibility_on' : 'visibility_off' }}
-                        </i>
-                      }
-                    </button>
-                    <button class="action-icon-btn" title="More options">
+                    <!-- Main action button: Load/Unload or Convert -->
+                    @if (!isValid3DModelFile(file)) {
+                      <!-- Unsupported file type - show disabled button -->
+                      <button 
+                        class="action-icon-btn visibility-toggle"
+                        [disabled]="true"
+                        title="File type not supported for 3D viewing">
+                        <i class="modus-icons">visibility_off</i>
+                      </button>
+                    } @else if (needsConversion(file) && !isModelReadyToLoad(file)) {
+                      <!-- IFC/RVT needs conversion -->
+                      <button 
+                        class="action-icon-btn convert-btn"
+                        [disabled]="getConversionStatus(file.id) === 'converting'"
+                        [title]="getConversionStatus(file.id) === 'converting' ? 'Converting model...' : 'Convert to view'"
+                        (click)="requestModelConversion(file.id)">
+                        @if (getConversionStatus(file.id) === 'converting') {
+                          <div class="spinner-icon"></div>
+                        } @else {
+                          <i class="modus-icons">update</i>
+                        }
+                      </button>
+                    } @else {
+                      <!-- Normal load/unload button -->
+                      <button 
+                        class="action-icon-btn visibility-toggle"
+                        [class.active]="isModelVisible(file.id)"
+                        [disabled]="isModelLoading(file.id)"
+                        [title]="isModelLoading(file.id) ? 'Loading...' : (isModelVisible(file.id) ? 'Unload model' : 'Load model')"
+                        (click)="toggleModelVisibility(file.id)">
+                        @if (isModelLoading(file.id)) {
+                          <div class="spinner-icon"></div>
+                        } @else {
+                          <i class="modus-icons">
+                            {{ isModelVisible(file.id) ? 'visibility_on' : 'visibility_off' }}
+                          </i>
+                        }
+                      </button>
+                    }
+                    
+                    <button class="action-icon-btn" [disabled]="!isValid3DModelFile(file)" title="More options">
                       <i class="modus-icons">more_vert</i>
                     </button>
                   </div>
