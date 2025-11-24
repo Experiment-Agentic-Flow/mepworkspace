@@ -66,6 +66,7 @@ export class NavigationStateService implements StateService {
           items: [],
           dataProductId: 'projects',
         },
+        this.viewer3D(),
         this.mikeTest1(),
         this.mikeTest2(),
         this.mikeTest3(),
@@ -74,6 +75,20 @@ export class NavigationStateService implements StateService {
       ],
       menuBottom: [],
     };
+  }
+
+  private viewer3D(): Menu {
+    const menu = this.getFeatureFlagStatus('Corsa_ProjectDetails_3DViewer')
+      ? {
+          id: 'viewer3d',
+          text: '3D Viewer',
+          link: '/3d-viewer',
+          icon: 'view_in_ar.svg',
+          items: [],
+          dataProductId: 'viewer3d',
+        }
+      : ({ id: 'viewer3d', text: '', items: [] } as Menu);
+    return menu;
   }
 
   private mikeTest1(): Menu {

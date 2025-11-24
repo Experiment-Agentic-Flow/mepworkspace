@@ -45,6 +45,7 @@ export interface IFeatureToggle {
   Corsa_ProjectDetails_ViewToggle: boolean; // Grid/List view toggle for model files
   Corsa_ProjectDetails_AdvancedFiltering: boolean; // Advanced filter toolbar (type, status, archived)
   Corsa_ProjectDetails_Sidebar: boolean; // Project details information sidebar
+  Corsa_ProjectDetails_3DViewer: boolean; // Embedded 3D model viewer with Trimble Connect integration
 
   // Corsa (FAB UI) Feature Flags - Development/Test Components
   Corsa_Dev_TestPage1: boolean; // Mike test page 1: Page layout standards
@@ -108,6 +109,7 @@ export class FeatureToggleData implements IFeatureToggle {
   Corsa_ProjectDetails_ViewToggle: boolean; // Grid/List view toggle for model files
   Corsa_ProjectDetails_AdvancedFiltering: boolean; // Advanced filter toolbar (type, status, archived)
   Corsa_ProjectDetails_Sidebar: boolean; // Project details information sidebar
+  Corsa_ProjectDetails_3DViewer: boolean; // Embedded 3D model viewer with Trimble Connect integration
 
   // Corsa (FAB UI) Feature Flags - Development/Test Components
   Corsa_Dev_TestPage1: boolean; // Mike test page 1: Page layout standards
@@ -170,6 +172,7 @@ export const initialFeatureData: FeatureToggleData = {
   Corsa_ProjectDetails_ViewToggle: false,         // View toggle - enable via Statsig for testing/production
   Corsa_ProjectDetails_AdvancedFiltering: false,  // Advanced filtering - enable via Statsig for testing/production
   Corsa_ProjectDetails_Sidebar: false,            // Sidebar - enable via Statsig for testing/production
+  Corsa_ProjectDetails_3DViewer: false,           // 3D Viewer - enable via Statsig for testing/production
   
   // Corsa (FAB UI) Feature Flags - Development/Test Components (controlled by Statsig at runtime)
   Corsa_Dev_TestPage1: false,                     // Test page 1 - enable via Statsig for testing

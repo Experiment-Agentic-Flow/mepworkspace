@@ -1,0 +1,162 @@
+@if (isOpen()) {
+  <div class="model-panel" [style.width.px]="panelWidth()">
+    <!-- Resize Handle -->
+    <div class="resize-handle" (mousedown)="onResizeStart($event)"></div>
+    
+    <!-- Panel Header -->
+    <div class="panel-header">
+      <h3>Project Data</h3>
+      <button class="close-button" (click)="close()" title="Close panel">
+        <i class="modus-icons">close</i>
+      </button>
+    </div>
+
+    <!-- Tabs -->
+    <div class="panel-tabs">
+      <div class="tab-buttons">
+        <button 
+          class="tab-button"
+          [class.active]="activeTab() === 'models'"
+          (click)="switchTab('models')">
+          <i class="modus-icons">view_in_ar</i>
+          <span>Models</span>
+        </button>
+        <button 
+          class="tab-button"
+          [class.active]="activeTab() === 'assemblies'"
+          (click)="switchTab('assemblies')">
+          <i class="modus-icons">inventory_2</i>
+          <span>Assemblies</span>
+        </button>
+        <button 
+          class="tab-button"
+          [class.active]="activeTab() === 'workPackages'"
+          (click)="switchTab('workPackages')">
+          <i class="modus-icons">work</i>
+          <span>Work Packages</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Tab Content -->
+    <div class="panel-content">
+      @switch (activeTab()) {
+        @case ('models') {
+          <div class="tab-content">
+            <div class="content-header">
+              <h4>Project Models</h4>
+              <div class="content-actions">
+                <button class="action-icon-btn" title="Refresh models">
+                  <i class="modus-icons">refresh</i>
+                </button>
+                <button class="action-icon-btn" title="Upload model">
+                  <i class="modus-icons">upload</i>
+                </button>
+              </div>
+            </div>
+            
+            <div class="models-list">
+              <!-- Search bar -->
+              <div class="search-bar">
+                <i class="modus-icons">search</i>
+                <input type="text" placeholder="Search models..." />
+              </div>
+              
+              <!-- Model items -->
+              <div class="model-item loaded">
+                <div class="model-info">
+                  <div class="model-icon">
+                    <i class="modus-icons">view_in_ar</i>
+                  </div>
+                  <div class="model-details">
+                    <div class="model-name">duct-spool-example.trb</div>
+                    <div class="model-meta">245 MB • Loaded</div>
+                  </div>
+                </div>
+                <div class="model-actions">
+                  <button 
+                    class="action-icon-btn visibility-toggle"
+                    [class.active]="isModelVisible('duct-spool-example.trb')"
+                    [disabled]="isModelLoading('duct-spool-example.trb')"
+                    [title]="isModelLoading('duct-spool-example.trb') ? 'Loading...' : (isModelVisible('duct-spool-example.trb') ? 'Unload model' : 'Load model')"
+                    (click)="toggleModelVisibility('duct-spool-example.trb')">
+                    @if (isModelLoading('duct-spool-example.trb')) {
+                      <i class="modus-icons loading-spinner">progress_activity</i>
+                    } @else {
+                      <i class="modus-icons">
+                        {{ isModelVisible('duct-spool-example.trb') ? 'visibility_on' : 'visibility_off' }}
+                      </i>
+                    }
+                  </button>
+                  <button class="action-icon-btn" title="More options">
+                    <i class="modus-icons">more_vert</i>
+                  </button>
+                </div>
+              </div>
+              
+              <!-- Empty state placeholder -->
+              <div class="empty-state-compact">
+                <i class="modus-icons">cloud_upload</i>
+                <p>No additional models</p>
+                <span class="hint">Upload or link models from Trimble Connect</span>
+              </div>
+            </div>
+          </div>
+        }
+        
+        @case ('assemblies') {
+          <div class="tab-content">
+            <div class="content-header">
+              <h4>Assemblies</h4>
+              <div class="content-actions">
+                <modus-wc-button
+                  variant="outlined"
+                  color="primary"
+                  size="sm">
+                  <i class="modus-icons">add</i>
+                  <span>Create</span>
+                </modus-wc-button>
+              </div>
+            </div>
+            
+            <div class="assembly-list">
+              <!-- Placeholder content for assemblies -->
+              <div class="empty-state">
+                <i class="modus-icons">inventory_2</i>
+                <p>No assemblies created</p>
+                <span class="hint">Select components and create an assembly</span>
+              </div>
+            </div>
+          </div>
+        }
+        
+        @case ('workPackages') {
+          <div class="tab-content">
+            <div class="content-header">
+              <h4>Work Packages</h4>
+              <div class="content-actions">
+                <modus-wc-button
+                  variant="outlined"
+                  color="primary"
+                  size="sm">
+                  <i class="modus-icons">add</i>
+                  <span>Create</span>
+                </modus-wc-button>
+              </div>
+            </div>
+            
+            <div class="work-package-list">
+              <!-- Placeholder content for work packages -->
+              <div class="empty-state">
+                <i class="modus-icons">work</i>
+                <p>No work packages created</p>
+                <span class="hint">Group assemblies into work packages</span>
+              </div>
+            </div>
+          </div>
+        }
+      }
+    </div>
+  </div>
+}
+

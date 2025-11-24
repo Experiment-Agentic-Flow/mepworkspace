@@ -246,7 +246,8 @@ export class FabuiLayoutComponent implements OnInit, OnDestroy {
       'table.svg': 'table',
       'settings.svg': 'settings',
       'help.svg': 'help',
-      'dashboard.svg': 'dashboard'
+      'dashboard.svg': 'dashboard',
+      'view_in_ar.svg': 'cube'
     };
 
     return iconMap[svgIcon] || 'circle';
