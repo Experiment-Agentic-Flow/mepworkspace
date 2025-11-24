@@ -11,6 +11,77 @@
       </button>
     </div>
 
+    <!-- Project Selector -->
+    <div class="project-selector-container">
+      <label class="project-selector-label">
+        <i class="modus-icons label-icon">folder</i>
+        Project
+      </label>
+      
+      <div class="project-selector-dropdown" (click)="toggleProjectDropdown()">
+        <div class="selected-project">
+          @if (loadingProjects()) {
+            <div class="project-info loading">
+              <i class="modus-icons spinning">progress_activity</i>
+              <span>Loading projects...</span>
+            </div>
+          } @else if (selectedProject()) {
+            <div class="project-info">
+              <div class="project-name">{{ selectedProject()!.name }}</div>
+              @if (selectedProject()!.location) {
+                <div class="project-meta">
+                  <i class="modus-icons meta-icon">location_on</i>
+                  <span>{{ selectedProject()!.location }}</span>
+                </div>
+              }
+            </div>
+          } @else {
+            <div class="project-info placeholder">
+              <div class="project-name">{{ getSelectedProjectName() }}</div>
+            </div>
+          }
+        </div>
+        <i class="modus-icons dropdown-icon">
+          {{ showProjectDropdown() ? 'expand_less' : 'expand_more' }}
+        </i>
+      </div>
+
+      <!-- Dropdown Menu -->
+      @if (showProjectDropdown()) {
+        <div class="project-dropdown-menu">
+          @if (tcProjects().length === 0) {
+            <div class="project-dropdown-empty">
+              <i class="modus-icons">folder_off</i>
+              <p>No projects found</p>
+            </div>
+          }
+          
+          @for (project of tcProjects(); track project.id) {
+            <div 
+              class="project-dropdown-item"
+              [class.selected]="selectedProject()?.id === project.id"
+              (click)="selectProjectFromDropdown(project)">
+              <div class="project-item-content">
+                <div class="project-item-name">{{ project.name }}</div>
+                @if (project.location) {
+                  <div class="project-item-meta">
+                    <i class="modus-icons meta-icon">location_on</i>
+                    <span>{{ project.location }}</span>
+                  </div>
+                }
+                @if (project.description) {
+                  <div class="project-item-description">{{ project.description }}</div>
+                }
+              </div>
+              @if (selectedProject()?.id === project.id) {
+                <i class="modus-icons check-icon">check</i>
+              }
+            </div>
+          }
+        </div>
+      }
+    </div>
+
     <!-- Tabs -->
     <div class="panel-tabs">
       <div class="tab-buttons">
