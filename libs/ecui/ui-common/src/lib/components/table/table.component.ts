@@ -239,7 +239,7 @@ export class TableComponent implements OnInit {
           if (option.text !== '') {
             const item = new DropdownItem(option.text);
             item.action = () => {
-              const entry = options.firstOrDefault(option => option.text === item.text)
+              const entry = options.find(option => option.text === item.text)
               if (entry)
                 this.newEntry(entry.value);
             };
@@ -384,7 +384,7 @@ export class TableComponent implements OnInit {
       if (this.moreMenuAsToolbarButtons && !this.selectedRow)
         disabled = true;
       else {
-        let item = this.moreMenuItems.firstOrDefault(mmi => mmi.key == key);
+        let item = this.moreMenuItems.find(mmi => mmi.key == key);
         if (item)
           disabled = item.disabled;
       }
@@ -506,7 +506,7 @@ export class TableComponent implements OnInit {
 
   initializeSortHeader(reSort = false) {
     if (this._rowCollection && this.columnInfos && this.initialSortFieldName) {
-      let columnInfo = this.columnInfos.firstOrDefault(ci => ci.fieldName == this.initialSortFieldName);
+      let columnInfo = this.columnInfos.find(ci => ci.fieldName == this.initialSortFieldName);
       if (columnInfo && reSort) {
         this.columnHeadersLogic.addSort(columnInfo.fieldName, columnInfo.dataType);
         this.columnHeadersLogic.sortRows();
@@ -519,7 +519,7 @@ export class TableComponent implements OnInit {
     if (this._rowCollection && this.columnInfos && this.textInputFieldNames) {
       this._rowCollection.forEach((row, rowIndex) => {
         this.textInputFieldNames.forEach(textInputFieldName => {
-          let columnInfo = this.columnInfos.firstOrDefault(ci => ci.fieldName === textInputFieldName);
+          let columnInfo = this.columnInfos.find(ci => ci.fieldName === textInputFieldName);
           if (columnInfo) {
             let columnIndex = this.columnInfos.indexOf(columnInfo);
             let logic: TextInputLogic = this.getTextLogic(rowIndex, columnIndex);
@@ -559,7 +559,7 @@ export class TableComponent implements OnInit {
 
   textColumnMaxLength(columnIndex: number): number {
     if (this.textInputFieldNames && columnIndex < this.textInputFieldNames.length && this.columnInfos) {
-      let colInfo = this.columnInfos.firstOrDefault(ci => ci.fieldName === this.textInputFieldNames[columnIndex]);
+      let colInfo = this.columnInfos.find(ci => ci.fieldName === this.textInputFieldNames[columnIndex]);
 
       if (colInfo && colInfo.maxLengthOrValue)
         return colInfo.maxLengthOrValue;
@@ -635,7 +635,7 @@ export class TableComponent implements OnInit {
       }
     }
 
-    const anyRowErrors = this._rowCollection.any(elem => {
+    const anyRowErrors = this._rowCollection.some(elem => {
       let rowIndex = this._rowCollection.indexOf(elem);
       for (let columnIndex = 0; columnIndex < this.textInputFieldNames?.length; ++columnIndex) {
         let logic = this.getTextLogic(rowIndex, columnIndex);

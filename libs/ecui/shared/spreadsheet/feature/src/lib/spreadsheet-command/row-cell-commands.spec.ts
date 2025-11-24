@@ -20,8 +20,8 @@ describe('RowCellCommands', () => {
 
     it('should doExecuteRefresh', () => {
         const selection = new ViewSelection();
-        const spy = spyOn(subject.viewState, "refreshGrid");
-        spyOn(subject.viewState, "getSelection").and.returnValue(selection);
+        const spy = jest.spyOn(subject.viewState, "refreshGrid");
+        jest.spyOn(subject.viewState, "getSelection").mockReturnValue(selection);
 
         selection.ranges = [SelectionCellRange.createRowSelection(0,0)];
         subject.doExecuteRefresh();
@@ -41,7 +41,7 @@ describe('RowCellCommands', () => {
         const commandState = new CommandState()
         const viewInfo = new ViewInfo()
         
-        spyOn(subject.viewState, "getViewInfo").and.returnValue(viewInfo);
+        jest.spyOn(subject.viewState, "getViewInfo").mockReturnValue(viewInfo);
 
         let result = subject.doQueryExpandCollapseAllRows(false, commandState);
         expect(result).toBe(false);
@@ -60,8 +60,8 @@ describe('RowCellCommands', () => {
         const grouprow = new ViewGroupRow({id: "1"});
         // const x = spyOnProperty(grouprow, "isCollapsed", "get")
         const rows : ViewRow[] = [grouprow, new ViewRow({id: "2"})]
-        spyOn(subject.viewState, "getRowCount").and.returnValue(rows.length);
-        spyOn(subject.viewState, "getRowAtIndex").and.callFake((index) => { 
+        jest.spyOn(subject.viewState, "getRowCount").mockReturnValue(rows.length);
+        jest.spyOn(subject.viewState, "getRowAtIndex").mockImplementation((index) => { 
             return rows[index];
         });
 

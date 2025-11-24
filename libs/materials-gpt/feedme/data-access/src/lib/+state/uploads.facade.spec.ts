@@ -69,4 +69,14 @@ describe('MaterialsGptUploadsFacade', () => {
     facade.deleteFile(fileId, fileName);
     expect(store.dispatch).toHaveBeenCalledWith(UploadsActions.deleteFile({ fileId, fileName }));
   });
+
+  it('should dispatch loadCatalogSuppliers action', () => {
+    facade.loadCatalogSuppliers(15, 1);
+    expect(store.dispatch).toHaveBeenCalledWith(UploadsActions.loadCatalogSuppliers({ pageSize: 15, pageNumber: 1 }));
+  });
+
+  it('should dispatch clearCatalogSuppliers action', () => {
+    facade.clearCatalogSuppliers();
+    expect(store.dispatch).toHaveBeenCalledWith(UploadsActions.clearCatalogSuppliers());
+  });
 });

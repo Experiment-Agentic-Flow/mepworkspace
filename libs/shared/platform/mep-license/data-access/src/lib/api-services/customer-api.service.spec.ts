@@ -1,39 +1,66 @@
 import { TestBed } from '@angular/core/testing';
 import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { MockService } from 'ng-mocks';
-import { of } from 'rxjs';
-import { LicenseApiService } from './license-api.service';
+import { BehaviorSubject, of } from 'rxjs';
 import { CustomerApiService } from './customer-api.service';
 
 describe('CustomerApiService ', () => {
   let customerFacade: CustomerFacade;
 
+  let customerSubject: BehaviorSubject<any>;
+
   beforeEach(() => {
+    customerSubject = new BehaviorSubject(<any>{ accountId: '1234' });
     customerFacade = MockService(CustomerFacade, {
-      customer$: of(<any>{accountId: '1234'}),
-      selectedCustomerId$: of('5678')
+      customer$: customerSubject.asObservable(),
+      customerSelected: <any>(() => true),
+      selectedCustomerId$: of('5678'),
+      sku$: of('SKU-001'),
     });
     TestBed.configureTestingModule({
-      providers: [
-        CustomerApiService, 
-        { provide: CustomerFacade, useValue: customerFacade }
-      ],
+      providers: [CustomerApiService, { provide: CustomerFacade, useValue: customerFacade }],
     });
   });
 
   describe('customer', () => {
     it('should convert customerFacade.customer$ to a signal', () => {
       const service = TestBed.inject(CustomerApiService);
-      
-      expect(service.customer()).toEqual({accountId: '1234'});
+
+      expect(service.customer()).toEqual({ accountId: '1234' });
     });
   });
 
   describe('selectedCustomerId', () => {
     it('should convert customerFacade.selectedCustomerId$ to a signal', () => {
       const service = TestBed.inject(CustomerApiService);
-      
+
       expect(service.selectedCustomerId()).toEqual('5678');
+    });
+  });
+
+  describe('customerSelected', () => {
+    it('should expose customerSelected signal value from facade', () => {
+      const service = TestBed.inject(CustomerApiService);
+      expect(service.customerSelected()).toBe(true);
+    });
+  });
+
+  describe('sku$', () => {
+    it('should expose sku$ from facade', (done) => {
+      const service = TestBed.inject(CustomerApiService);
+      service.sku$.subscribe((sku) => {
+        expect(sku).toBe('SKU-001');
+        done();
+      });
+    });
+  });
+
+  describe('reactive customer signal updates', () => {
+    it('should update customer signal when facade.customer$ emits new value', () => {
+      const service = TestBed.inject(CustomerApiService);
+      expect(service.customer()).toEqual({ accountId: '1234' });
+      customerSubject.next({ accountId: '9999' });
+      expect(service.customer()).toEqual({ accountId: '9999' });
     });
   });
 });

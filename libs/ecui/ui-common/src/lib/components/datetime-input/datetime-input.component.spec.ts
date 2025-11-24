@@ -11,7 +11,6 @@ describe(DateTimeInputComponent.name, () => {
     beforeEach(async () => {
       await TestBed.configureTestingModule({
         imports: [DateTimeInputComponent],
-        declarations: [],
       }).compileComponents();
     });
     beforeEach(() => {

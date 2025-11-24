@@ -8,8 +8,7 @@ describe('ConfirmationPopupComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ConfirmationPopupComponent],
-      imports: [DxPopupModule],
+      imports: [DxPopupModule, ConfirmationPopupComponent],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ConfirmationPopupComponent);

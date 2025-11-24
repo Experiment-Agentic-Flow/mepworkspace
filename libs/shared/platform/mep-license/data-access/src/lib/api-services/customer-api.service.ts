@@ -17,6 +17,7 @@ export class CustomerApiService implements CustomerApi {
   readonly customer = toSignal(this.customerFacade.customer$);
   readonly customerSelected = this.customerFacade.customerSelected;
   readonly selectedCustomerId = toSignal(this.customerFacade.selectedCustomerId$);
+  readonly sku$ = this.customerFacade.sku$;
 
   constructor(private customerFacade: CustomerFacade) {}
 }

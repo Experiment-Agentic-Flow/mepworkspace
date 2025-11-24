@@ -15,21 +15,26 @@ import { TranslocoTestingModule } from '@jsverse/transloco'
 import { ApplyStateService } from 'libs/electricaldomain/common/data-access/src/lib/services/apply-service';
 import { AllowanceType, CableEntity, CableLength, ViewCable } from './cable.models';
 
+const mockProjectId = 'project-id';
+const mockCableId = 'cable-id';
+
+const mockCable: ViewCable = {
+  id: mockCableId,
+  inGroundProperties: { depthOfLay: 0.5 },
+  cableType: { id: 406665078 },
+  installationMethod: { id: 46 },
+  connectionType: 1,
+  size: { id: 5, isAuto: true },
+  cableThermalSettings: { temperature: 55 },
+  cableLength: { length: 10 },
+} as ViewCable;
+
 function createCableFacade(options: { isInGround?: boolean } = {}): Partial<CableFacade> {
   return {
-    fetchedCable$: of({
-      id: 'cable-id',
-      inGroundProperties: { depthOfLay: 0.5 },
-      cableType: { id: 406665078 },
-      installationMethod: { id: 46 },
-      connectionType: 1,
-      size: { id: 5, isAuto: true },
-      cableThermalSettings: { temperature: 55 },
-      cableLength: { length: 10 },
-    } as ViewCable),
+    fetchedCable$: of(mockCable),
     regulation$: of(8),
-    fetchedProjectId$: of('project-id'),
-    fetchedCableId$: of('cable-id'),
+    fetchedProjectId$: of(mockProjectId),
+    fetchedCableId$: of(mockCableId),
     fetchedCableThermalSettingsOptions$: of({ isInGround: options.isInGround ?? false }),
     };
   }
@@ -53,19 +58,10 @@ describe('CableEffects', () => {
     applyService = { applyAfterChangeState: false } as unknown as jest.Mocked<ApplyStateService>;
 
     cableFacade = {
-      fetchedCable$: of({
-        id: 'cable-id',
-        inGroundProperties: { depthOfLay: 0.5 },
-        cableType: { id: 406665078 },
-        installationMethod: { id: 46 },
-        connectionType: 1,
-        size: { id: 5, isAuto: true },
-        cableThermalSettings: { temperature: 55 },
-        cableLength: { length: 10 },
-      } as ViewCable),
+      fetchedCable$: of(mockCable),
       regulation$: of(8),
-      fetchedProjectId$: of('project-id'),
-      fetchedCableId$: of('cable-id'),
+      fetchedProjectId$: of(mockProjectId),
+      fetchedCableId$: of(mockCableId),
       fetchedCableThermalSettingsOptions$: of({ isInGround: false }),
     };
 
@@ -99,7 +95,7 @@ describe('CableEffects', () => {
 
   describe('getCableOptionsWithCurrentState$', () => {
     it('should dispatch updateCableOptionsSuccess when service returns successfully and applyAfterChangeState is false', () => {
-      const action = CableActions.updateCableOptions({ projectId: 'project-id', cableId: 'cable-id', cable: {} as ViewCable });
+      const action = CableActions.updateCableOptions({ projectId: mockProjectId, cableId: mockCableId, cable: {} as ViewCable });
       const response = {} as CableEntity;
       const outcome = CableActions.updateCableOptionsSuccess({ cable: response });
       const expected = cold('a', { a: outcome });
@@ -112,10 +108,10 @@ describe('CableEffects', () => {
     });
 
     it('should dispatch updateCableOptionsSuccess and applyCableChanges when applyAfterChangeState is true', () => {
-      const action = CableActions.updateCableOptions({ projectId: 'project-id', cableId: 'cable-id', cable: {} as ViewCable });
+      const action = CableActions.updateCableOptions({ projectId: mockProjectId, cableId: mockCableId, cable: {} as ViewCable });
       const response = {} as CableEntity;
       const outcome1 = CableActions.updateCableOptionsSuccess({ cable: response });
-      const outcome2 = CableActions.applyCableChanges({ projectId: 'project-id', cableId: 'cable-id', cable: {} as ViewCable });
+      const outcome2 = CableActions.applyCableChanges({ projectId: mockProjectId, cableId: mockCableId, cable: {} as ViewCable });
       const expected = cold('(ab)', { a: outcome1, b: outcome2 });
 
       actions$ = hot('a', { a: action });
@@ -127,7 +123,7 @@ describe('CableEffects', () => {
     });
 
     it('should dispatch updateCableOptionsFailure when service throws error', () => {
-      const action = CableActions.updateCableOptions({ projectId: 'project-id', cableId: 'cable-id', cable: {} as ViewCable });
+      const action = CableActions.updateCableOptions({ projectId: mockProjectId, cableId: mockCableId, cable: {} as ViewCable });
       const error = new Error('fail');
       const outcome = CableActions.updateCableOptionsFailure({ error });
       const expected = cold('a', { a: outcome });
@@ -157,26 +153,16 @@ describe('CableEffects', () => {
     it('should dispatch getCalculatedCdSuccess and applyCableChanges when applyAfterChangeState is true', () => {
       const action = CableActions.getCalculatedCd();
       const response = 1.02;
-      const cable = {
-        id: 'cable-id',
-        inGroundProperties: { depthOfLay: 0.5 },
-        cableType: { id: 406665078 },
-        installationMethod: { id: 46 },
-        connectionType: 1,
-        size: { id: 5, isAuto: true },
-        cableThermalSettings: { temperature: 55 },
-        cableLength: { length: 10 },
-      } as ViewCable;
-      cableFacade.fetchedCable$ = of(cable);
+      cableFacade.fetchedCable$ = of(mockCable);
 
       const outcome1 = CableActions.getCalculatedCdSuccess({ calculatedCd: response });
       const outcome2 = CableActions.applyCableChanges({
-        projectId: 'project-id',
-        cableId: 'cable-id',
+        projectId: mockProjectId,
+        cableId: mockCableId,
         cable: {
-          ...cable,
+          ...mockCable,
           inGroundProperties: {
-            ...cable.inGroundProperties,
+            ...mockCable.inGroundProperties,
             depthOfLay: 0.5,
           },
         },
@@ -222,26 +208,16 @@ describe('CableEffects', () => {
      it('should dispatch getCalculatedCaSuccess and applyCableChanges when applyAfterChangeState is true', () => {
        const action = CableActions.getCalculatedCa();
        const response = 33.7;
-       const cable = {
-        id: 'cable-id',
-        inGroundProperties: { depthOfLay: 0.5 },
-        cableType: { id: 406665078 },
-        installationMethod: { id: 46 },
-        connectionType: 1,
-        size: { id: 5, isAuto: true },
-        cableThermalSettings: { temperature: 55 },
-        cableLength: { length: 10 },
-       } as ViewCable;
 
        const outcome1 = CableActions.getCalculatedCaSuccess({ calculatedCa: response });
        const outcome2 = CableActions.applyCableChanges({
-         projectId: 'project-id',
-         cableId: 'cable-id',
+         projectId: mockProjectId,
+         cableId: mockCableId,
          cable: {
-           ...cable,
+           ...mockCable,
            cableThermalSettings: {
-             ...cable.cableThermalSettings,
-             temperature: cable.cableThermalSettings.temperature,
+             ...mockCable.cableThermalSettings,
+             temperature: mockCable.cableThermalSettings.temperature,
            },
          },
        });
@@ -294,26 +270,16 @@ describe('CableEffects', () => {
 
        const action = CableActions.getCalculatedCa();
        const response = 99.9;
-       const cable = {
-        id: 'cable-id',
-        inGroundProperties: { depthOfLay: 0.5 },
-        cableType: { id: 406665078 },
-        installationMethod: { id: 46 },
-        connectionType: 1,
-        size: { id: 5, isAuto: true },
-        cableThermalSettings: { temperature: 55 },
-        cableLength: { length: 10 },
-       } as ViewCable;
 
        const outcome1 = CableActions.getCalculatedCaSuccess({ calculatedCa: response });
        const outcome2 = CableActions.applyCableChanges({
-         projectId: 'project-id',
-         cableId: 'cable-id',
+         projectId: mockProjectId,
+         cableId: mockCableId,
          cable: {
-           ...cable,
+           ...mockCable,
            cableThermalSettings: {
-             ...cable.cableThermalSettings,
-             temperature: cable.cableThermalSettings.temperature,
+             ...mockCable.cableThermalSettings,
+             temperature: mockCable.cableThermalSettings.temperature,
            },
          },
        });
@@ -363,35 +329,18 @@ describe('CableEffects', () => {
      });
   });
 
-  describe('callCableActionsUpdateCableOptions$', () => {
-    it('should dispatch updateCableOptions when setCableLength is dispatched', () => {
-      const cable = {
-        id: 'cable-id',
-        inGroundProperties: { depthOfLay: 0.5 },
-        cableType: { id: 406665078 },
-        installationMethod: { id: 46 },
-        connectionType: 1,
-        size: { id: 5, isAuto: true },
-        cableThermalSettings: { temperature: 55 },
-        cableLength: { length: 10 },
-      } as ViewCable;
-      const cableLength: CableLength = {
-        length: 10,
-        distance: 0,
-        overrideDesignAllowance: 0,
-        overrideDesignAllowanceType: AllowanceType.Meters,
-        shouldOverrideDesignAllowance: false
-      };
-      const action = CableActions.setCableLength({ cableLength: cableLength });
+    it('should dispatch updateCableOptions when setOverrideDesignAllowanceType is dispatched', () => {
+      const action = CableActions.setOverrideDesignAllowanceType({ 
+        overrideDesignAllowanceType: AllowanceType.Percentage 
+      });
       const expected = CableActions.updateCableOptions({
-        projectId: 'project-id',
-        cableId: 'cable-id',
-        cable,
+        projectId: mockProjectId,
+        cableId: mockCableId,
+        cable: mockCable,
       });
 
       actions$ = hot('a', { a: action });
 
       expect(effects.callCableActionsUpdateCableOptions$).toBeObservable(cold('a', { a: expected }));
     });
-  });
 });

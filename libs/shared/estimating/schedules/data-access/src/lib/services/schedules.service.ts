@@ -1,27 +1,24 @@
 import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
-import { ASSEMBLY_BASE_URI } from '@hcworkspace/shared/estimating/content/assembly-library/tokens';
-import {
-  AiDesignationsOrchestrationRequest,
-  CreateAiDesignationsAndContentListRequest,
-} from '@hcworkspace/shared/estimating/content/assembly-library/model';
+import { SCHEDULES_BASE_URI } from '@hcworkspace/shared/estimating/schedules/tokens';
+import { AiDesignationsOrchestrationRequest, CreateAiDesignationsAndContentListRequest } from '@hcworkspace/shared/estimating/schedules/model';
 
 @Injectable({
   providedIn: 'root',
 })
 export class SchedulesService {
   constructor(
-    @Inject(ASSEMBLY_BASE_URI) private assemblyBaseURI,
+    @Inject(SCHEDULES_BASE_URI) private schedulesBaseURI,
     private httpClient: HttpClient
   ) {}
 
   getAiSchedules(request: AiDesignationsOrchestrationRequest) {
-    return this.httpClient.post<any>(`${this.assemblyBaseURI}/aiDesignationsOrchestrator/getAiDesignations`, request);
+    return this.httpClient.post<any>(`${this.schedulesBaseURI}/aiDesignationsOrchestrator/getAiDesignations`, request);
   }
 
    createAiDesignationsAndContentList(request: CreateAiDesignationsAndContentListRequest) {
     return this.httpClient.post<any>(
-      `${this.assemblyBaseURI}/aiDesignationsOrchestrator/CreateAiDesignationsAndContentList`,
+      `${this.schedulesBaseURI}/aiDesignationsOrchestrator/CreateAiDesignationsAndContentList`,
       request
     );
   }

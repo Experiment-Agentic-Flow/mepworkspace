@@ -1,10 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import * as MepAuthenticateActionTypes from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { provideMockActions } from '@ngrx/effects/testing';
-import { getTestScheduler, hot } from 'jasmine-marbles';
-import { EMPTY, Observable, of } from 'rxjs';
-
+import { EstimatesFacade } from '@hcworkspace/ecui/shared/estimates/data-access';
 import {
   GetSession,
   MepAuthenticateEffects,
@@ -13,6 +9,10 @@ import {
   SessionAcquired,
   TokenParserService,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import { loadScales } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
+import { FeatureFlagsActions } from '@hcworkspace/shared/feature-flags/data-access';
+import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import {
   CustomerActions,
   CustomerFacade,
@@ -20,18 +20,15 @@ import {
   LicenseFacade,
 } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Customer, LicenseType } from '@hcworkspace/shared/platform/mep-license/model';
-
-import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
-import { loadScales } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
-import { FeatureFlagsActions } from '@hcworkspace/shared/feature-flags/data-access';
-import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
-import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
+import { TermsOfServiceCommands, TermsOfServiceEvents } from '@hcworkspace/shared/platform/terms-of-service/api';
 import { RequestLoadUserSettings } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { getBrowserCultureLang } from '@jsverse/transloco';
+import { provideMockActions } from '@ngrx/effects/testing';
 import { provideMockStore } from '@ngrx/store/testing';
+import { getTestScheduler, hot } from 'jasmine-marbles';
+import { EMPTY, Observable, of } from 'rxjs';
 import * as OrchestrationActions from '../orchestration.actions';
 import { LoginOrchestrationEffects } from './login-orchestration.effects';
-import { EstimatesFacade } from '@hcworkspace/ecui/shared/estimates/data-access';
 
 describe('LoginOrchestrationEffects', () => {
   let actions$: Observable<any>;
@@ -107,6 +104,8 @@ describe('LoginOrchestrationEffects', () => {
       actions$ = hot('a', { a: LicenseActions.sameCustomerSelection() });
 
       expect(subject.sameCustomerSelection$).toBeObservable(hot('a', { a: LicenseActions.sameCustomerSelection() }));
+      // Subscribe to ensure side-effect executes
+      subject.sameCustomerSelection$.subscribe(() => {});
       expect(routerSpy).toHaveBeenCalledWith(['estimates']);
     });
   });
@@ -122,7 +121,7 @@ describe('LoginOrchestrationEffects', () => {
       actions$ = hot('a', { a: LicenseActions.loadLicenseSuccess({} as any) });
 
       expect(subject.getAcceptanceTermsStatus$).toBeObservable(
-        hot('a', { a: TermsActions.getAcceptanceTermsStatus('sku', true) })
+        hot('a', { a: TermsOfServiceCommands.getAcceptanceTermsStatus('sku', true) })
       );
     });
   });
@@ -141,15 +140,15 @@ describe('LoginOrchestrationEffects', () => {
     expect(subject.customerSelection$).toBeObservable(hot('a', { a: CustomerActions.CustomerSelected({ customer }) }));
   });
 
-  it('should dispatch GetSession on userHasAcceptedTerms action', () => {
+  it('should dispatch GetSession on TermsOfServiceEvents.userHasAcceptedTerms action', () => {
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
-    actions$ = hot('a', { a: TermsActions.userHasAcceptedTerms() });
+    actions$ = hot('a', { a: TermsOfServiceEvents.userHasAcceptedTerms() });
     expect(subject.getSession$).toBeObservable(hot('a', { a: new GetSession() }));
   });
 
-  it('should dispatch GetSession on acceptedTermsSuccess action', () => {
+  it('should dispatch GetSession on TermsOfServiceEvents.acceptedTermsSuccess action', () => {
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
-    actions$ = hot('a', { a: TermsActions.acceptedTermsSuccess() });
+    actions$ = hot('a', { a: TermsOfServiceEvents.acceptedTermsSuccess() });
     expect(subject.getSession$).toBeObservable(hot('a', { a: new GetSession() }));
   });
 
@@ -198,7 +197,7 @@ describe('LoginOrchestrationEffects', () => {
   describe('sendGainSightInfo', () => {
     it('should setup the gain sight with customer details and set the first name and last name with values from the token', () => {
       const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-      mepAuthenticateFacade.sessionToken$ = of(<any>{ uuid: 'uuid', email: 'email', name: 'name' });
+      mepAuthenticateFacade.sessionToken$ = of(<any>{ uuid: 'uuid', email: 'email', name: 'name', jwt: 'jwt' });
       const licenseFacade = TestBed.inject(LicenseFacade);
       licenseFacade.license$ = of(<any>{ productSku: 'productSku' });
       const customerFacade = TestBed.inject(CustomerFacade);
@@ -241,7 +240,7 @@ describe('LoginOrchestrationEffects', () => {
     it(`should setup the gain sight with customer details and set the first name and last name with null since the
       token claims family_name and given_name are null`, () => {
       const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-      mepAuthenticateFacade.sessionToken$ = of(<any>{ uuid: 'uuid', email: 'email', name: 'name' });
+      mepAuthenticateFacade.sessionToken$ = of(<any>{ uuid: 'uuid', email: 'email', name: 'name', jwt: 'jwt' });
       const licenseFacade = TestBed.inject(LicenseFacade);
       licenseFacade.license$ = of(<any>{ productSku: 'productSku' });
       const customerFacade = TestBed.inject(CustomerFacade);
@@ -282,7 +281,7 @@ describe('LoginOrchestrationEffects', () => {
 
     it('should setup the gain sight with customer details and set the first name and last name to unknown', () => {
       const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-      mepAuthenticateFacade.sessionToken$ = of(<any>{ uuid: 'uuid', email: 'email', name: 'name' });
+      mepAuthenticateFacade.sessionToken$ = of(<any>{ uuid: 'uuid', email: 'email', name: 'name', jwt: 'jwt' });
       const licenseFacade = TestBed.inject(LicenseFacade);
       licenseFacade.license$ = of(<any>{ productSku: 'productSku' });
       const customerFacade = TestBed.inject(CustomerFacade);

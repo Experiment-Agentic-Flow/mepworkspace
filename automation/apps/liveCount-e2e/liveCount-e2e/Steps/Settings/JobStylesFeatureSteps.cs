@@ -91,7 +91,7 @@ namespace liveCount_e2e.Steps.Settings
     [When(@"the estimator edit the job style and draw an arrow")]
     public void WhenTheEstimatorEditTheJobStyleAndDrawAnArrow()
     {
-      PointCoords[] selectArrowCoords = { new(140, 85) };
+      PointCoords[] selectArrowCoords = { new(209, 85) };
 
       _settingsStyleHelper.EditSettingStyles();
       _headerPage.ClickGoBackLink();

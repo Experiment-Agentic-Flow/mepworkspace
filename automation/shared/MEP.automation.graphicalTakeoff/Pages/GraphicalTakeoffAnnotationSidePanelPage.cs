@@ -307,8 +307,8 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public void SendKeysJobStyleNameField(string styleName)
     {
-      ActionsHelper.Clear(_byJobStyleNameField);
-      ActionsHelper.SendKeys(_byJobStyleNameField, styleName);
+      ActionsHelper.Clear(_byStyleFilterActivated);
+      ActionsHelper.SendKeys(_byStyleFilterActivated, styleName);
     }
 
     public void SendKeysNoteTextField(string noteText)

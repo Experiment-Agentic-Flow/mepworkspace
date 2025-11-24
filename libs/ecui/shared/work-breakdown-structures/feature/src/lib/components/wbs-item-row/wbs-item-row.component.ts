@@ -524,7 +524,7 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
   hasDuplication(): boolean {
     const siblingWbses: EditingWbsRow[] = this.getSiblingWbses();
     if (siblingWbses)
-      return siblingWbses.filter((wbs) => wbs.wbs.id !== this.wbsRow.wbs.id).any((wbs) => this.checkDuplication(wbs));
+      return siblingWbses.filter((wbs) => wbs.wbs.id !== this.wbsRow.wbs.id).some((wbs) => this.checkDuplication(wbs));
 
     return false;
   }
@@ -737,7 +737,7 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
   }
 
   get isCodeOrDescriptionHasError(): boolean {
-    const errorRow = this.allWbsRows.firstOrDefault((row) => row.wbsHasError);
+    const errorRow = this.allWbsRows.find((row) => row.wbsHasError);
     if (errorRow) { 
       return true;
     }

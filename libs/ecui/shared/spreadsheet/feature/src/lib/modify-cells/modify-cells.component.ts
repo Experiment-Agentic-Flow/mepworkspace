@@ -15,7 +15,6 @@ import { FormsModule } from '@angular/forms';
   styleUrls: [
     './modify-cells.component.css'
   ],
-  standalone: true,
   imports: [CommonModule, TranslocoModule, UiCommonModule, FormsModule]
 })
 export class ModifyCellsComponent implements OnDestroy, AfterViewChecked {
