@@ -50,6 +50,7 @@ import {
 } from '@hcworkspace/shared/platform/mep-authenticate/tokens';
 import { LICENSE_HOST_URI_OVERRIDE } from '@hcworkspace/shared/platform/mep-license/tokens';
 import { REPORTS_MANAGER_SERVICE_HOST_URI_OVERRIDE } from '@hcworkspace/hcui/shared/reports/tokens';
+import { SCHEDULES_HOST_URI_OVERRIDE } from '@hcworkspace/shared/estimating/schedules/tokens';
 
 @NgModule({
   providers: [
@@ -83,6 +84,7 @@ import { REPORTS_MANAGER_SERVICE_HOST_URI_OVERRIDE } from '@hcworkspace/hcui/sha
     // { provide: PROCUREMENT_MANAGER_SIGNALR_HOST_OVERRIDE_URI, useValue: 'https://localhost:39417' },
     // { provide: REPORTS_MANAGER_SERVICE_HOST_URI_OVERRIDE, useValue: 'https://localhost:11299' },
     // { provide: RELATIONSHIP_MANAGER_BASE_URI, useValue: 'http://localhost:6248' },
+    // { provide: SCHEDULES_HOST_URI_OVERRIDE, useValue: 'https://localhost:55272' },
     // { provide: SYMBOL_POINTS_HOST_URI_OVERRIDE, useValue: 'http://localhost:7966' },
     // { provide: TAKEOFF_ORCHESTRATOR_HOST_URI_OVERRIDE, useValue: 'https://localhost:57947' },
     // { provide: TAKEOFF_SAGA_HUB_HOST_URI_OVERRIDE, useValue: 'https://localhost:57947' },

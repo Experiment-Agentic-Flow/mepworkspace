@@ -3,6 +3,7 @@
 :host ::ng-deep .dx-list-item-content {
   padding: 2px 12px;
   height: 172px;
+  position: relative;
 }
 
 :host ::ng-deep .dx-list-item {
@@ -58,15 +59,15 @@
 
 .designations-indicator {
   width: 14px;
-  height: 13px;
+  height: 14px;
   background-color: $col_trimble_brand_blue;
   border-radius: 50%;
   float: right;
   z-index: 1;
   color: white;
-  position: relative;
-  top: 4px;
-  left: -162px;
+  position: absolute;
+  top: 7px;
+  left: 17px;
 }
 
 .schedule-number {

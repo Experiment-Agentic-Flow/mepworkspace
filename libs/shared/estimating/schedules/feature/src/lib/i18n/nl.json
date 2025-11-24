@@ -1,5 +1,6 @@
 {
   "scheduleReader": {
+    "description": "Description",
     "processSchedulesButton": "Create Designations",
     "cancel": "Cancel",
     "createDesignationsFromListTitle": "Create Designations from Schedules",
@@ -12,5 +13,43 @@
     "getAiDesignationsFailed": "There was a problem attempting to read the designations, please try again",
     "page": "page",
     "schedule": "Schedule"
+  },
+  "scheduleCategories": {
+   "communications": "Communicatie",
+    "conduitsAndRaceways": "Buizen en goten",
+    "controlsAndSensors": "Bedieningselementen en sensoren",
+    "dampers": "Dempers",
+    "ductwork": "Kanaalwerk",
+    "expansionTanks": "Expansievaten",
+    "fansAndBlowers": "Fans en blowers",
+    "filters": "Filters",
+    "fireAlarm": "Brandalarm",
+    "fireProtectionSystems": "Brandbeveiligingssystemen",
+    "fittings": "Fittingen",
+    "grillesAndDiffusers": "Roosters en diffusers",
+    "heatExchangers": "Warmtewisselaars",
+    "hvacSystems": "HVAC-systemen",
+    "insulation": "Isolatie",
+    "lightingFixtures": "Verlichtingsarmaturen",
+    "mechanicalEquipment": "Werktuigbouwkundige apparatuur",
+    "meters": "Meters",
+    "motorizedAndHVACEquipment": "Gemotoriseerd en HVAC-apparatuur",
+    "motorsAndControls": "Motoren en bedieningselementen",
+    "outletsAndReceptacles": "Stopcontacten",
+    "pipingSystems": "Leidingsystemen",
+    "plumbingFixtures": "Loodgieterswerk",
+    "powerDistributionEquipment": "Apparatuur voor stroomdistributie",
+    "pumps": "Pompen",
+    "security": "Beveiliging",
+    "switchesAndSensors": "Schakelaars en sensoren",
+    "tanksAndStorage": "Vaten en opslag",
+    "terminalUnits": "Eindeenheden",
+    "trapsAndDrains": "Sifonnen en afvoeren",
+    "valves": "Kleppen",
+    "ventsAndLouvers": "Ventilatieopeningen en lamellen"
+  },
+   "previewPanel": {
+    "category": "Categorie",
+    "selectCategory": "Selecteer categorie"
   }
 }
