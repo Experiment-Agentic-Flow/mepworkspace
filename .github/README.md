@@ -60,7 +60,7 @@
 |------|-------|---------|---------|
 | [`prompts/snippet-ts.prompt.md`](prompts/snippet-ts.prompt.md) | ~150 | TypeScript/Angular code templates (components, services, tests) | `/snippet component`, `/snippet service`, `/snippet test` |
 | [`prompts/review-branch-changes.prompt.md`](prompts/review-branch-changes.prompt.md) | ~100 | Branch comparison and change review guidance | `/review branch` command |
-| [`prompts/generate-prd-system.prompt.md`](prompts/generate-prd-system.prompt.md) | ~300 | AI system prompt for generating implementation-ready PRDs from Jira tickets | `create-prd.instructions.md` Step 3 |
+ 
 
 ### 📄 Templates (Reusable Formats)
 
@@ -121,7 +121,7 @@ instructions/create-prd.instructions.md (orchestrator)
     ├─→ Step 2: Gather Context
     │      └─→ templates/technical-context.template.md
     ├─→ Step 3: Generate PRD
-    │      └─→ prompts/generate-prd-system.prompt.md
+    
     ├─→ Step 4: Git Operations
     ├─→ Step 5: Update Jira
     │      └─→ templates/jira-prd-comment.template.md
@@ -185,8 +185,6 @@ For breaking changes to prompts or instructions:
 
 ```text
 prompts/
-├── generate-prd-system.prompt.md        # Current version
-└── generate-prd-system.v1.prompt.md     # Legacy (if needed)
 ```
 
 Update references in instruction files when versions change.
