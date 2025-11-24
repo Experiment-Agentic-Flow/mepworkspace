@@ -17,6 +17,9 @@ import {
   StateService as ProjectsHcuiFeatureStateServiceInterface,
 } from '@hcworkspace/hcui/projects/feature';
 import { ReportsComponent } from '@hcworkspace/hcui/shared/reports/feature';
+import {
+  HcuiSharedUtilBreadcrumbsModule,
+} from '@hcworkspace/hcui/shared/util/breadcrumbs';
 import { StateService as TakeoffCustomItemsDataAccessStateServiceInterface } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 import { StateService as TakeoffCustomItemsStateServiceInterface } from '@hcworkspace/hcui/takeoff/custom-items/feature';
 import { StateService as TakeoffEstimateAssembliesStateServiceInterface } from '@hcworkspace/hcui/takeoff/estimate-assemblies/feature';
@@ -574,6 +577,7 @@ if (env.environment.type === 'dev') {
     SharedAssembliesDataAccessModule,
     SharedSchedulesDataAccessModule,
     SharedEstimatingContentProviderTopazAssembliesFeatureModule,
+    HcuiSharedUtilBreadcrumbsModule,
     SharedEstimatingContentProviderWorkbenchAssembliesFeatureModule,
     SharedEstimatingFavoriteListsFeatureModule,
     HcuiEstimatesDataAccessModule,
