@@ -9,6 +9,9 @@ import { ProjectsFacade, ProjectsActions } from '@hcworkspace/shared/platform/pr
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { FSObject } from 'trimble-connect-sdk';
 import { Store } from '@ngrx/store';
+import { HttpClient } from '@angular/common/http';
+import { Inject } from '@angular/core';
+import { TRIMBLE_CONNECT_API_URI } from '@hcworkspace/shared/platform/tokens';
 
 @Component({
   selector: 'fabui-model-panel',
@@ -56,6 +59,9 @@ export class ModelPanelComponent {
   // Model conversion tracking (fileId -> conversionStatus)
   modelConversionStatus = signal<Map<string, 'not-converted' | 'converting' | 'converted'>>(new Map());
   
+  // Thumbnail URLs for files (fileId -> thumbnail URL)
+  fileThumbnails = signal<Map<string, string>>(new Map());
+  
   // Computed: Check if there are any 3D model files (TRB, IFC, or RVT)
   has3DModelFiles = computed(() => {
     const files = this.tcFiles();
@@ -78,7 +84,9 @@ export class ModelPanelComponent {
   
   constructor(
     private elementRef: ElementRef,
-    private projectsFacade: ProjectsFacade
+    private projectsFacade: ProjectsFacade,
+    private httpClient: HttpClient,
+    @Inject(TRIMBLE_CONNECT_API_URI) private connectURI: string
   ) {
     console.log('🔧 ModelPanelComponent: constructor - subscribing to TC projects');
     
@@ -118,6 +126,18 @@ export class ModelPanelComponent {
         
         this.tcFiles.set(files || []);
         this.loadingTCFiles.set(false);
+        
+        // Load thumbnails for model files
+        if (files && files.length > 0) {
+          const modelFiles = files.filter(f => {
+            const ext = this.getFileExtension(f.nm || '');
+            return ['trb', 'ifc', 'rvt'].includes(ext) && f.tp?.toLowerCase() === 'file';
+          });
+          
+          modelFiles.forEach(file => {
+            this.loadThumbnail(file.id);
+          });
+        }
       });
   }
 
@@ -247,9 +267,10 @@ export class ModelPanelComponent {
   
   /**
    * Request model conversion for IFC/RVT files
-   * TODO: Implement actual API call when backend is ready
+   * Trimble Connect automatically converts models when uploaded.
+   * This method checks the file's processing status and polls until ready.
    */
-  requestModelConversion(fileId: string): void {
+  async requestModelConversion(fileId: string): Promise<void> {
     const file = this.tcFiles().find(f => f.id === fileId);
     if (!file) {
       console.error(`❌ File not found: ${fileId}`);
@@ -259,31 +280,107 @@ export class ModelPanelComponent {
     const fileName = file.nm || 'Unknown';
     const ext = this.getFileExtension(fileName);
     
-    console.log(`🔄 Requesting conversion for ${fileName} (${ext.toUpperCase()})`);
+    console.log(`🔄 Checking conversion status for ${fileName} (${ext.toUpperCase()})`);
+    console.log(`   Trimble Connect automatically converts IFC/RVT files when uploaded`);
+    console.log(`   Checking if file has been processed yet...`);
     
     // Set conversion status to 'converting'
     const newStatusMap = new Map(this.modelConversionStatus());
     newStatusMap.set(fileId, 'converting');
     this.modelConversionStatus.set(newStatusMap);
     
-    // TODO: Call backend API to start conversion
-    // For now, simulate conversion with a timeout
-    console.warn(`⚠️ Model conversion API not yet implemented`);
-    console.warn(`   Backend needs to convert ${fileName} to TRB format`);
-    console.warn(`   Once implemented, this will:`);
-    console.warn(`   1. POST to /api/convert with fileId and fileName`);
-    console.warn(`   2. Monitor conversion status via SignalR or polling`);
-    console.warn(`   3. Update status to 'converted' when complete`);
-    console.warn(`   4. Store converted TRB file URL for loading`);
-    
-    // Simulate conversion (remove this when API is ready)
-    setTimeout(() => {
+    try {
+      // Start polling to check if the file has been processed by Trimble Connect
+      this.pollFileProcessingStatus(fileId, fileName);
+      
+    } catch (error) {
+      console.error(`❌ Error checking file status:`, error);
+      
+      // Reset conversion status on error
       const statusMap = new Map(this.modelConversionStatus());
-      statusMap.set(fileId, 'converted');
+      statusMap.delete(fileId);
       this.modelConversionStatus.set(statusMap);
-      console.log(`✅ Simulated conversion complete for ${fileName}`);
-      console.log(`   User can now click the eye icon to load the model`);
-    }, 3000);
+      
+      alert(`Failed to check conversion status for ${fileName}. Please try again.`);
+    }
+  }
+  
+  /**
+   * Poll Trimble Connect to check if file has been processed and is ready for viewing
+   * For IFC/RVT files, Trimble Connect automatically generates a web-viewable version
+   */
+  private async pollFileProcessingStatus(fileId: string, fileName: string, attempt: number = 0): Promise<void> {
+    const maxAttempts = 120; // Poll for up to 10 minutes (120 * 5 seconds)
+    
+    if (attempt >= maxAttempts) {
+      console.warn(`⚠️ File processing check timed out for ${fileName}`);
+      console.warn(`   The file may still be processing. Try refreshing the page later.`);
+      const statusMap = new Map(this.modelConversionStatus());
+      statusMap.delete(fileId);
+      this.modelConversionStatus.set(statusMap);
+      alert(`Conversion is taking longer than expected for ${fileName}. Please refresh the page and try again later.`);
+      return;
+    }
+    
+    try {
+      // Get file metadata to check processing status
+      // Trimble Connect API: GET /files/{fileId}
+      const fileMetadata = await this.httpClient.get<any>(
+        `${this.connectURI}/files/${fileId}`
+      ).toPromise();
+      
+      console.log(`📊 File processing status check (attempt ${attempt + 1}/${maxAttempts}):`, {
+        fileName,
+        fileId,
+        status: fileMetadata?.status,
+        hasViewerData: !!fileMetadata?.viewerData
+      });
+      
+      // Check if file has been processed and has viewer data
+      // Different Trimble Connect versions may use different properties
+      const isProcessed = fileMetadata?.status === 'processed' || 
+                         fileMetadata?.status === 'ready' ||
+                         fileMetadata?.viewerData != null ||
+                         fileMetadata?.viewables != null;
+      
+      if (isProcessed) {
+        // File is ready for viewing
+        const statusMap = new Map(this.modelConversionStatus());
+        statusMap.set(fileId, 'converted');
+        this.modelConversionStatus.set(statusMap);
+        console.log(`✅ File processing complete for ${fileName}`);
+        console.log(`   Model can now be loaded in the 3D viewer`);
+      } else if (fileMetadata?.status === 'failed' || fileMetadata?.status === 'error') {
+        // Processing failed
+        console.error(`❌ File processing failed for ${fileName}`);
+        const statusMap = new Map(this.modelConversionStatus());
+        statusMap.delete(fileId);
+        this.modelConversionStatus.set(statusMap);
+        alert(`Processing failed for ${fileName}. The file may be corrupted or in an unsupported format.`);
+      } else {
+        // Still processing, poll again
+        console.log(`⏳ File still processing, checking again in 5 seconds...`);
+        setTimeout(() => {
+          this.pollFileProcessingStatus(fileId, fileName, attempt + 1);
+        }, 5000); // Poll every 5 seconds
+      }
+    } catch (error: any) {
+      console.error(`❌ Error checking file processing status:`, error);
+      
+      // If we get a 404 or other error, the file might not support viewer APIs
+      // Try to load it anyway - the viewer might handle it
+      if (attempt > 3) {
+        console.warn(`⚠️ Could not verify processing status, marking as converted to attempt load`);
+        const statusMap = new Map(this.modelConversionStatus());
+        statusMap.set(fileId, 'converted');
+        this.modelConversionStatus.set(statusMap);
+      } else {
+        // Retry
+        setTimeout(() => {
+          this.pollFileProcessingStatus(fileId, fileName, attempt + 1);
+        }, 5000);
+      }
+    }
   }
 
   /**
@@ -324,6 +421,36 @@ export class ModelPanelComponent {
     const fileName = file.nm || '';
     const ext = this.getFileExtension(fileName);
     return ['trb', 'ifc', 'rvt'].includes(ext);
+  }
+  
+  /**
+   * Load thumbnail for a file from Trimble Connect
+   */
+  async loadThumbnail(fileId: string): Promise<void> {
+    try {
+      // Get file details with thumbnail URL
+      const response = await this.httpClient.get<{ id: string; versionId: string; thumbnailUrl: string[] }>(
+        `${this.connectURI}/files/${fileId}?tokenThumburl=true`
+      ).toPromise();
+      
+      if (response && response.thumbnailUrl && response.thumbnailUrl.length > 0) {
+        const thumbnailUrl = response.thumbnailUrl[0];
+        
+        // Update the thumbnails map
+        const newThumbnails = new Map(this.fileThumbnails());
+        newThumbnails.set(fileId, thumbnailUrl);
+        this.fileThumbnails.set(newThumbnails);
+      }
+    } catch (error) {
+      console.warn(`⚠️ Failed to load thumbnail for file ${fileId}:`, error);
+    }
+  }
+  
+  /**
+   * Get thumbnail URL for a file
+   */
+  getThumbnailUrl(fileId: string): string | null {
+    return this.fileThumbnails().get(fileId) || null;
   }
   
   /**

@@ -149,8 +149,14 @@
               @for (file of getModelFiles(); track file.id) {
                 <div class="model-item" [class.disabled]="!isValid3DModelFile(file)">
                   <div class="model-info">
-                    <div class="model-icon">
-                      <i class="modus-icons">view_in_ar</i>
+                    <div class="model-icon" [class.has-thumbnail]="getThumbnailUrl(file.id) && !needsConversion(file)" [class.placeholder]="!getThumbnailUrl(file.id) || needsConversion(file)">
+                      @if (getThumbnailUrl(file.id) && !needsConversion(file)) {
+                        <img [src]="getThumbnailUrl(file.id)" [alt]="file.nm || 'Model thumbnail'" class="thumbnail-image" />
+                      } @else {
+                        <div class="thumbnail-placeholder">
+                          <span class="file-extension">{{ getFileExtension(file.nm || '').toUpperCase() }}</span>
+                        </div>
+                      }
                     </div>
                     <div class="model-details">
                       <div class="model-name">
