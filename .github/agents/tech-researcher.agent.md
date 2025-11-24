@@ -20,6 +20,14 @@ Operates over: Entire workspace (apps, libs), existing documentation.
     - List all files that will need modification.
     - List new files/components to be created.
     - Identify dependencies (internal and external).
+4.  **Plan Agent Integration**:
+        - When generating the "Technical Context" or performing any planning mode, the VS Code/system MUST invoke the dedicated "Plan Agent" (for example using the `runSubagent` tool) to produce a structured implementation plan and task breakdown.
+        - The Plan Agent's responsibilities:
+            - Produce a concise, ordered list of actionable steps with exact file paths to create or modify.
+            - Provide concrete Nx generator commands (`npx nx g ...`) where applicable.
+            - Estimate complexity and list risks, migration notes, and rollout recommendations.
+        - The Tech Researcher MUST embed the Plan Agent's output verbatim under a subsection titled "Plan Agent Output" inside the generated "Technical Context" document.
+        - If the Plan Agent cannot be invoked (tooling unavailable or permissions), the Tech Researcher MUST document the reason and include a minimal manual plan instead.
 4.  **Technical Design**:
     - Propose API changes (endpoints, signatures).
     - Propose Database Schema changes (if applicable).
