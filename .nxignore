@@ -7,6 +7,8 @@ workspace.json
 # sxui
 /apps/sxui/
 /libs/sxui/
+/libs/shared/user-interface/mep-applied-result-filter
+/libs/shared/user-interface/mep-last-edit
 
 # csui
 /apps/csui/

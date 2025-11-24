@@ -1,8 +1,13 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SidebarComponent } from './sidebar.component';
 import { SidebarFacade } from '@hcworkspace/materials-gpt/shared/data-access';
-import { of } from 'rxjs';
+import { BehaviorSubject, of } from 'rxjs';
+import { ActivatedRoute } from '@angular/router';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
+class MepAuthenticateFacadeMock {
+  userName$ = new BehaviorSubject<string>('Test User').asObservable();
+}
 
 describe('SidebarComponent', () => {
   let component: SidebarComponent;
@@ -16,9 +21,11 @@ describe('SidebarComponent', () => {
     };
 
     await TestBed.configureTestingModule({
-      declarations: [SidebarComponent],
+      imports: [SidebarComponent],
       providers: [
         { provide: SidebarFacade, useValue: sidebarFacade },
+        { provide: ActivatedRoute, useValue: {} },
+        { provide: MepAuthenticateFacade, useClass: MepAuthenticateFacadeMock },
       ],
     }).compileComponents();
 
