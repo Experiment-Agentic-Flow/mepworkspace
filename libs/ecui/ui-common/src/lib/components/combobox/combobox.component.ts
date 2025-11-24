@@ -149,8 +149,8 @@ export class ComboBoxComponent extends BaseComboComponent implements AfterViewIn
     }
 
     public loadSelectedText() {
-        if (this.source && Array.isArray(this.source) && this.source.firstOrDefault) {
-            const item = this.source.firstOrDefault(i => i.id === this.selectedValue);
+        if (this.source && Array.isArray(this.source)) {
+            const item = this.source.find(i => i.id === this.selectedValue);
             if (item) {
                 this.selectedText = item.name;
             }

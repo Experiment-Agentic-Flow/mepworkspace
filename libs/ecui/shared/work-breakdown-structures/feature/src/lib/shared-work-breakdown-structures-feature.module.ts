@@ -24,9 +24,7 @@ import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
     UiCommonModule,
     UtilsCommonModule,
     TranslocoModule,
-    TranslocoLocaleModule
-  ],
-  declarations: [
+    TranslocoLocaleModule,
     WbsComponent,
     WbsItemsContainerComponent,
     WbsItemRowComponent,

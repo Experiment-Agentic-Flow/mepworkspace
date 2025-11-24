@@ -5,7 +5,7 @@ import { BusyDirective } from './busy.directive';
 
 @Component({
   template: `<input type="text" [mepBusy]="busy" [mepBusySize]="size" [mepBusyPosition]="position">`,
-  standalone: false
+  imports: [BusyDirective]
 })
 class TestBusyComponent {
   busy = false;
@@ -19,11 +19,9 @@ describe('BusyDirective', () => {
 
   beforeEach(async() => {
     await TestBed.configureTestingModule({
-      declarations: [TestBusyComponent, BusyDirective]
+      imports: [BusyDirective, TestBusyComponent],
     }).compileComponents();
-  });
 
-  beforeEach(() => {
     fixture = TestBed.createComponent(TestBusyComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();

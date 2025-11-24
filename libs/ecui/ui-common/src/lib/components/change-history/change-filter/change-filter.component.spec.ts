@@ -29,7 +29,6 @@ describe(ChangeFilterComponent.name, () => {
               }),
             
             ],
-            declarations: [],
       }).compileComponents();
     });
 

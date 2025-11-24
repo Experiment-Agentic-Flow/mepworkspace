@@ -1,5 +1,3 @@
-<div [mepSpinner]="isBusy$ | async" mepSpinnerSize="large"></div>
-
 <ng-container *transloco="let t; read: 'drawingsFeature.newDrawingList'">
   @for (drawing of previousDrawings(); track drawing.id) {
     <div class="row">
@@ -36,10 +34,14 @@
       </section>
 
       <section>
-        <button class="btn download" (click)="downloadPreviousVersion(drawing)">
+        <button class="btn download" (click)="drawingToDownload.set(drawing)">
           <i class="ticons ticons-file_download"></i> {{ t('download') }}
         </button>
       </section>
     </div>
   }
 </ng-container>
+
+@if (drawingToDownload(); as _drawingToDownload) {
+  <mep-download-drawings [drawings]="[_drawingToDownload]" (done)="drawingToDownload.set(undefined)" />
+}

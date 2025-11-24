@@ -1,0 +1,105 @@
+/**
+ * Modal Form Alignment Utilities
+ * 
+ * Reusable SCSS partial for ensuring consistent form field alignment in modals.
+ * Use these mixins when creating modals with Modus Web Components to ensure
+ * proper visual alignment regardless of component type.
+ * 
+ * @see apps/fabui/docs/modal-form-alignment-guide.md for usage examples
+ */
+
+// ✅ Mixin: Apply to modal content containers
+@mixin modal-form-alignment {
+  // Ensure proper box model
+  box-sizing: border-box;
+  
+  // Form field containers
+  .form-field,
+  .form-row,
+  .form-row-two,
+  .form-row-three {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0; // Remove any inherited padding
+    margin-left: 0; // Ensure left alignment
+    margin-right: 0; // Ensure right alignment
+  }
+  
+  // Ensure all Modus Web Components are properly sized and aligned
+  modus-wc-text-input,
+  modus-wc-select,
+  modus-wc-date,
+  modus-wc-number-input,
+  modus-wc-textarea {
+    width: 100%;
+    max-width: 100%;
+    display: block;
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+  
+  // Checkboxes and radios have inline labels, need different alignment
+  modus-wc-checkbox,
+  modus-wc-radio {
+    display: inline-flex !important; // Force inline-flex for horizontal layout
+    align-items: center;
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    // Don't force width: 100% on checkboxes - let them size naturally
+    
+    // Set CSS custom properties for Modus components
+    --modus-checkbox-label-font-size: 0.9375rem; // 15px
+    --modus-radio-label-font-size: 0.9375rem; // 15px
+    
+    // Use ::part to style the label (pierces Shadow DOM) - backup approach
+    &::part(label) {
+      font-size: 0.9375rem !important; // 15px
+      color: var(--modus-gray-8, #464b52) !important;
+      margin-left: 0.5rem !important; // Space between checkbox/radio and label
+    }
+    
+    // Additional Shadow DOM override for all text elements
+    ::ng-deep {
+      label,
+      .label-text,
+      span {
+        font-size: 0.9375rem !important; // 15px
+      }
+    }
+  }
+}
+
+// ✅ Mixin: Apply to form grid containers
+@mixin modal-form-grid-alignment {
+  // Ensure the grid itself doesn't add extra spacing
+  align-items: start;
+  
+  // Ensure all Modus components in grid rows are properly sized
+  modus-wc-text-input,
+  modus-wc-select,
+  modus-wc-date,
+  modus-wc-number-input {
+    width: 100%;
+    display: block;
+    box-sizing: border-box;
+    margin: 0;
+  }
+  
+  // Ensure consistent alignment in grid cells
+  .form-field {
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+// ✅ Utility Classes (apply directly in HTML if needed)
+.modal-form-container {
+  @include modal-form-alignment;
+}
+
+.modal-form-grid {
+  @include modal-form-grid-alignment;
+}
+

@@ -29,7 +29,6 @@ xdescribe(TitleBarDropdownComponent.name, () => {
         }),
         UiCommonModule
       ],
-      declarations: [],
     })
       .compileComponents();
   }));

@@ -11,7 +11,6 @@ describe(UserAvatarComponent.name, () => {
   beforeEach(async() => {
     await TestBed.configureTestingModule({
       imports: [UserAvatarComponent, RouterTestingModule, FormsModule, HttpClientModule],
-      declarations: []
     }).compileComponents();
   });
 

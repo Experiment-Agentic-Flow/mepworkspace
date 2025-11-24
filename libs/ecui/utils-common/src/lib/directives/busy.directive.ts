@@ -1,9 +1,6 @@
 import { Directive, Input, Renderer2, ElementRef, OnChanges, SimpleChanges } from '@angular/core';
 
-@Directive({
-  selector: '[mepBusy]',
-  standalone: false
-})
+@Directive({ selector: '[mepBusy]' })
 export class BusyDirective implements OnChanges {
   constructor(elementRef: ElementRef, private renderer: Renderer2) {
     this.background = renderer.createElement('div');

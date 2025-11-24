@@ -121,7 +121,7 @@ describe('Hcui Estimates Selectors', () => {
         { treeName: 'WorkBreakdown3', assignedColor: '#FFBE00' },
         { treeName: 'WorkBreakdown4', assignedColor: '#A45DC3' },
       ].forEach((testCase) => {
-        it(`should assign the ${testCase.assignedColor} wbs category color for ${testCase.treeName} tree of the selected estimate`, () => {
+        it(`should assign the ${testCase.assignedColor} wbs category color for ${testCase.treeName} tree from reference data`, () => {
           storeState.estimates.selectedEstimate = {
             id: 'PRODUCT-BBB',
             workBreakdownTreeList: [
@@ -132,6 +132,20 @@ describe('Hcui Estimates Selectors', () => {
             ],
           } as HcuiEstimate;
           storeState.estimates.loaded = true;
+          storeState.workBreakdownStructures = {
+            wbsReferenceDataList: [
+              {
+                id: 'ref1',
+                treeName: testCase.treeName,
+                color: testCase.assignedColor,
+                forestId: 'forest1',
+                industry: 'Mechanical',
+                region: 'US',
+                tier: 1,
+                treeId: 'tree1',
+              },
+            ],
+          };
           const result = hcuiEstimatesQuery.getWbsTreeList(storeState);
 
           expect(result).toEqual([
@@ -144,7 +158,7 @@ describe('Hcui Estimates Selectors', () => {
         });
       });
 
-      it('should return the list of wbs tree, for each estimate', () => {
+      it('should return the list of wbs trees with colors from reference data', () => {
         storeState.estimates.selectedEstimate = {
           id: 'PRODUCT-BBB',
           workBreakdownTreeList: [
@@ -155,11 +169,84 @@ describe('Hcui Estimates Selectors', () => {
           ],
         } as HcuiEstimate;
         storeState.estimates.loaded = true;
+        storeState.workBreakdownStructures = {
+          wbsReferenceDataList: [
+            {
+              id: 'ref1',
+              treeName: 'Work Breakdown',
+              color: '#363545',
+              forestId: 'forest1',
+              industry: 'Mechanical',
+              region: 'US',
+              tier: 1,
+              treeId: 'tree1',
+            },
+          ],
+        };
         const result = hcuiEstimatesQuery.getWbsTreeList(storeState);
 
         expect(result).toEqual([
           <WorkBreakdownTree>{
             color: '#363545',
+            id: 'treeId1',
+            name: 'Work Breakdown',
+          },
+        ]);
+      });
+
+      it('should not assign color if no matching reference data found', () => {
+        storeState.estimates.selectedEstimate = {
+          id: 'PRODUCT-BBB',
+          workBreakdownTreeList: [
+            <WorkBreakdownTree>{
+              id: 'treeId1',
+              name: 'UnknownTree',
+            },
+          ],
+        } as HcuiEstimate;
+        storeState.estimates.loaded = true;
+        storeState.workBreakdownStructures = {
+          wbsReferenceDataList: [
+            {
+              id: 'ref1',
+              treeName: 'Work Breakdown',
+              color: '#363545',
+              forestId: 'forest1',
+              industry: 'Mechanical',
+              region: 'US',
+              tier: 1,
+              treeId: 'tree1',
+            },
+          ],
+        };
+        const result = hcuiEstimatesQuery.getWbsTreeList(storeState);
+
+        expect(result).toEqual([
+          <WorkBreakdownTree>{
+            id: 'treeId1',
+            name: 'UnknownTree',
+          },
+        ]);
+      });
+
+      it('should return trees without colors if reference data is empty', () => {
+        storeState.estimates.selectedEstimate = {
+          id: 'PRODUCT-BBB',
+          workBreakdownTreeList: [
+            <WorkBreakdownTree>{
+              id: 'treeId1',
+              name: 'Work Breakdown',
+            },
+          ],
+        } as HcuiEstimate;
+        storeState.estimates.loaded = true;
+        storeState.workBreakdownStructures = {
+          wbsReferenceDataList: [],
+        };
+        const result = hcuiEstimatesQuery.getWbsTreeList(storeState);
+
+        expect(result).toEqual([
+          <WorkBreakdownTree>{
             id: 'treeId1',
             name: 'Work Breakdown',
           },
@@ -171,6 +258,9 @@ describe('Hcui Estimates Selectors', () => {
       const updatedState = {
         estimates: {
           loaded: false,
+        },
+        workBreakdownStructures: {
+          wbsReferenceDataList: [],
         },
       };
 

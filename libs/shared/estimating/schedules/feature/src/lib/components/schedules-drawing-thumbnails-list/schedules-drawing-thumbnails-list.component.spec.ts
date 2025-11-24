@@ -37,10 +37,9 @@ describe('SchedulesDrawingThumbnailsListComponent', () => {
       selectionRectangles: selectionRectanglesSignal
     });
 
-    TestBed.configureTestingModule({
-      declarations: [SchedulesDrawingThumbnailsListComponent],
+    TestBed.configureTestingModule({      
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
-      imports: [CommonModule, DxListModule],
+      imports: [CommonModule, DxListModule, SchedulesDrawingThumbnailsListComponent],
       providers: [
         { provide: DrawingsFacade, useValue: drawingsFacadeMock },
         { provide: SchedulesFacade, useValue: schedulesFacade },

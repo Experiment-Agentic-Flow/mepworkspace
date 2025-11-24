@@ -42,7 +42,6 @@ describe(ViewManagerComponent.name, () => {
         }),
         UiCommonModule,
       ],
-      declarations: [],
       providers: [
         { provide: StateService, useFactory: () => stateServiceStub },
       ],

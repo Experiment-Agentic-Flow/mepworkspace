@@ -328,8 +328,8 @@ export class ViewPopupComponent {
       // For now, view names are unique within each type
       const uviews = this.views.filter(uv => uv.type === this.selectedViewType);
       const found = (this.operation !== ViewInfoOperations.SaveAs && this.operation !== MoreKeys.Duplicate)?
-        uviews.firstOrDefault(uv => FieldUtils.toLocaleLowerCase(uv.name) === ln && uv.id !== this.view.id):
-        uviews.firstOrDefault(uv => FieldUtils.toLocaleLowerCase(uv.name) === ln);
+        uviews.find(uv => FieldUtils.toLocaleLowerCase(uv.name) === ln && uv.id !== this.view.id):
+        uviews.find(uv => FieldUtils.toLocaleLowerCase(uv.name) === ln);
 
       if (found) {
         if (this.operation !== ViewInfoOperations.SaveAs) {

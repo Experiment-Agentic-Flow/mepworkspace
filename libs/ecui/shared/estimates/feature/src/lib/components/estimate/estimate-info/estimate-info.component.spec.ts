@@ -50,6 +50,7 @@ describe(EstimateInfoComponent.name, () => {
         RouterTestingModule,
         HttpClientTestingModule,
         UiCommonModule,
+        FormatDatePipe,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
@@ -59,7 +60,7 @@ describe(EstimateInfoComponent.name, () => {
         }),
       
       ],
-      declarations: [EstimateInfoComponent, FormatDatePipe],
+      declarations: [EstimateInfoComponent],
       providers: [
         { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: UnitsFacade, useFactory: () => unitsFacadeStub },
