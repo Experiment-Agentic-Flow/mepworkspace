@@ -1,4 +1,9 @@
-<div class="company-details" [mepSpinner]="isLoadingCompanyDetails()" mepSpinnerSize="large">
+<div class="company-details" >
+   @if (isLoadingCompanyDetails()) {
+    <div class="spinner-overlay">
+      <modus-spinner [size]="SPINNER_SIZE" />
+    </div>
+  }
   <form
     [formGroup]="companyDetailsForm"
     id="companyDetailsForm"
