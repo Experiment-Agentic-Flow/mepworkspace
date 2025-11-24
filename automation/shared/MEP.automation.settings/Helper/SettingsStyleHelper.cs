@@ -44,6 +44,7 @@ namespace MEP.automation.settings.Helper
         _settingsStylePage.ClickCompanyStylesLink();
       }
       _waitHelper.PowerNap("large");
+      DeleteEditStyleIfOneExists();
       DeleteCustomStyleIfOneExists();
       _waitHelper.PowerNap("large");
       _settingsStylePage.ClickCreateNewStyleButton();
@@ -167,8 +168,10 @@ namespace MEP.automation.settings.Helper
       _settingsStylePage.ClickConfirmDeleteStyleButton();
       _settingsStylePage.WaitUntilCustomStyleElementRemoved();
       _waitHelper.PowerNap("large");
+
       if (_scenarioContext.ScenarioInfo.Tags.Contains("companyStyles"))
       {
+        _settingsStylePage.ClearStylesListSearchField();
         _settingsStylePage.ClickCompanyStylesLink();
         _settingsStylePage.ClickEditLcnStyle();
         _settingsStylePage.ClickEditStyleButton();
@@ -177,6 +180,18 @@ namespace MEP.automation.settings.Helper
         CreateCustomStyle();
         _waitHelper.PowerNap("large");
         DeleteCustomStyleIfOneExists();
+        _waitHelper.PowerNap("large");
+      }
+    }
+
+    public void DeleteEditStyleIfOneExists()
+    {
+      var editStyleVisible = _settingsStylePage.IsLcnEditStyleVisible();
+      if (editStyleVisible == true)
+      {
+        _settingsStylePage.ClickEditLcnStyle();
+        _settingsStylePage.ClickDeleteStyleButton();
+        _settingsStylePage.ClickConfirmDeleteStyleButton();
         _waitHelper.PowerNap("large");
       }
     }
