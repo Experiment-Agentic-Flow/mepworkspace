@@ -18,6 +18,7 @@ export interface ApplicationSettingsState {
   isApplicationSettingsPending: boolean;
   applicationSettings: ApplicationSettings;
   companyDetails?: CompanyDetails;
+  isCompanyDetailsLoaded: boolean;
   error?: any; // last known error (if any)
 }
 
@@ -30,6 +31,7 @@ export const initialState: ApplicationSettingsState = {
   isApplicationSettingsPending: false,
   error: null,
   companyDetails: <CompanyDetails>{},
+  isCompanyDetailsLoaded: false,
 };
 
 const applicationSettingsReducer = createReducer(
@@ -103,9 +105,16 @@ const applicationSettingsReducer = createReducer(
     isApplicationSettingsPending: isApplicationSettingsPending,
   })),
 
+  on(ApplicationSettingsActions.loadCompanyDetails, (state) => ({
+    ...state,
+    isCompanyDetailsLoaded: false,
+    error: null,
+  })),
+
   on(ApplicationSettingsActions.loadCompanyDetailsSuccess, (state, { companyDetails }) => ({
     ...state,
     companyDetails,
+    isCompanyDetailsLoaded: true,
     error: null,
   })),
 
@@ -113,6 +122,12 @@ const applicationSettingsReducer = createReducer(
     ...state,
     companyDetails,
     error: null,
+  })),
+
+  on(ApplicationSettingsActions.loadCompanyDetailsFailure, (state, { error }) => ({
+    ...state,
+    isCompanyDetailsLoaded: false,
+    error: { type: 'companyDetails', details: error },
   })),
 
   on(ApplicationSettingsActions.saveCompanyDetailsFailure, (state, { error }) => ({

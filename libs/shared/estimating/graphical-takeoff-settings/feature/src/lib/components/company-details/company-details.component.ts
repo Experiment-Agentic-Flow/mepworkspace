@@ -70,11 +70,18 @@ export class CompanyDetailsComponent implements OnDestroy, AfterViewInit {
   imageSource: SafeUrl | string = '';
   companyDetailsModel: CompanyDetails;
   private uploadedFile: File | null = null;
+
   readonly hasLogo = computed(() => {
     const details = this.applicationSettingsApi.companyDetails();
     return !!(details?.companyLogoDetails?.fileContent && details?.companyLogoDetails?.mimeType);
   });
-  isLoadingCompanyDetails = true;
+
+  readonly isLoadingCompanyDetails = computed(() => {
+    const hasData = !!this.applicationSettingsApi.companyDetails()?.id;
+    const isLoaded = this.applicationSettingsApi.isCompanyDetailsLoaded();
+    return !hasData && !isLoaded;
+  });
+
   isUploadingLogo = false;
 
   private transloco = inject(TranslocoService);
@@ -95,7 +102,7 @@ export class CompanyDetailsComponent implements OnDestroy, AfterViewInit {
         if (!this.companyDetailsForm.dirty) {
           this.patchForm();
         }
-       
+
         //const error = this.applicationSettingsApi.companyDetailsError();
         if (this.hasLogo()) {
           this.setCompanyLogoPreview(
@@ -105,8 +112,7 @@ export class CompanyDetailsComponent implements OnDestroy, AfterViewInit {
         }
 
         // Turn off spinner after data is loaded
-        this.isUploadingLogo = false;
-        this.isLoadingCompanyDetails = false;
+        this.isUploadingLogo = false;        
       }
     });
 
