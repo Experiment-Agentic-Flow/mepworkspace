@@ -43,7 +43,7 @@ describe('CompanyDetailsComponent', () => {
       stateProvince: 'Test State',
       postalCode: '12345',
     });
-    
+
     applicationSettingsApi = MockService(ApplicationSettingsApi, {
       saveCompanyDetails: jest.fn(),
       loadCompanyDetails: jest.fn(),
@@ -51,7 +51,7 @@ describe('CompanyDetailsComponent', () => {
       companyDetailsError: signal<Error | null>(null),
       get applicationSettings(): Signal<ApplicationSettings> {
         return signal({ tenant: 'test-tenant' } as ApplicationSettings);
-      },     
+      },
     });
 
     await TestBed.configureTestingModule({
@@ -66,7 +66,7 @@ describe('CompanyDetailsComponent', () => {
             defaultLang: 'en',
           },
         }),
-      ],     
+      ],
       providers: [
         { provide: TranslocoService },
         { provide: ApplicationSettingsApi, useFactory: () => applicationSettingsApi },
@@ -193,6 +193,50 @@ describe('CompanyDetailsComponent', () => {
           },
         })
       );
+    });
+
+    it('should dispatch patchForm method only when companyDetailsForm is not dirty', () => {
+      const patchFormSpy = jest.spyOn(component, 'patchForm');
+      const companyDetailsSignal = applicationSettingsApi.companyDetails as ReturnType<typeof signal<CompanyDetails>>;
+
+      component.companyDetailsForm.markAsPristine();
+
+      companyDetailsSignal.set({
+        id: '123',
+        tenant: 'test-tenant',
+        companyName: 'Updated Company',
+        addressLine1: '456 New St',
+        addressLine2: '',
+        city: 'New City',
+        stateProvince: 'New State',
+        postalCode: '54321',
+      });
+
+      fixture.detectChanges();
+
+      expect(patchFormSpy).toHaveBeenCalled();
+    });
+
+    it('should not dispatch patchForm method when companyDetailsForm is updated', () => {
+      const patchFormSpy = jest.spyOn(component, 'patchForm');
+      const companyDetailsSignal = applicationSettingsApi.companyDetails as ReturnType<typeof signal<CompanyDetails>>;
+
+      component.companyDetailsForm.markAsDirty();
+
+      companyDetailsSignal.set({
+        id: '123',
+        tenant: 'test-tenant',
+        companyName: 'Updated Company',
+        addressLine1: '456 New St',
+        addressLine2: '',
+        city: 'New City',
+        stateProvince: 'New State',
+        postalCode: '54321',
+      });
+
+      fixture.detectChanges();
+
+      expect(patchFormSpy).not.toHaveBeenCalled();
     });
   });
 
@@ -874,8 +918,8 @@ describe('CompanyDetailsComponent', () => {
       const spinner = fixture.nativeElement.querySelector('#companyLogoUploadStatus');
       const uploadButton = fixture.nativeElement.querySelector('#btnUploadNewLogo') as HTMLButtonElement;
 
-      expect(spinner).toBeTruthy(); 
-      expect(uploadButton.disabled).toBe(true); 
+      expect(spinner).toBeTruthy();
+      expect(uploadButton.disabled).toBe(true);
     });
 
     it('should hide spinner and enable button after successful file upload', async () => {
@@ -891,7 +935,9 @@ describe('CompanyDetailsComponent', () => {
       globalThis.FileReader = jest.fn(() => mockFileReader) as unknown as typeof FileReader;
 
       const companyDetailsSignal = applicationSettingsApi.companyDetails as ReturnType<typeof signal<CompanyDetails>>;
-      const companyDetailsErrorSignal = applicationSettingsApi.companyDetailsError as ReturnType<typeof signal<Error | null>>;
+      const companyDetailsErrorSignal = applicationSettingsApi.companyDetailsError as ReturnType<
+        typeof signal<Error | null>
+      >;
 
       await component.uploadCompanyLogo(mockFile);
       fixture.detectChanges();
@@ -929,8 +975,8 @@ describe('CompanyDetailsComponent', () => {
       spinner = fixture.nativeElement.querySelector('#companyLogoUploadStatus');
       uploadButton = fixture.nativeElement.querySelector('#btnUploadNewLogo') as HTMLButtonElement;
 
-      expect(spinner).toBeFalsy(); 
-      expect(uploadButton.disabled).toBe(false); 
+      expect(spinner).toBeFalsy();
+      expect(uploadButton.disabled).toBe(false);
       expect(mockFileReader.readAsDataURL).toHaveBeenCalledWith(mockFile);
     });
 
@@ -939,7 +985,9 @@ describe('CompanyDetailsComponent', () => {
       const mockError = new Error('Failed to save company details');
 
       const companyDetailsSignal = applicationSettingsApi.companyDetails as ReturnType<typeof signal<CompanyDetails>>;
-      const companyDetailsErrorSignal = applicationSettingsApi.companyDetailsError as ReturnType<typeof signal<Error | null>>;
+      const companyDetailsErrorSignal = applicationSettingsApi.companyDetailsError as ReturnType<
+        typeof signal<Error | null>
+      >;
 
       await component.uploadCompanyLogo(mockFile);
       fixture.detectChanges();
@@ -948,8 +996,8 @@ describe('CompanyDetailsComponent', () => {
       let spinner = fixture.nativeElement.querySelector('#companyLogoUploadStatus');
       let uploadButton = fixture.nativeElement.querySelector('#btnUploadNewLogo') as HTMLButtonElement;
 
-      expect(spinner).toBeTruthy(); 
-      expect(uploadButton.disabled).toBe(true); 
+      expect(spinner).toBeTruthy();
+      expect(uploadButton.disabled).toBe(true);
 
       // Simulate the save failing - set the error signal FIRST
       companyDetailsErrorSignal.set(mockError);
@@ -974,8 +1022,8 @@ describe('CompanyDetailsComponent', () => {
       spinner = fixture.nativeElement.querySelector('#companyLogoUploadStatus');
       uploadButton = fixture.nativeElement.querySelector('#btnUploadNewLogo') as HTMLButtonElement;
 
-      expect(spinner).toBeFalsy(); 
-      expect(uploadButton.disabled).toBe(false); 
+      expect(spinner).toBeFalsy();
+      expect(uploadButton.disabled).toBe(false);
     });
   });
 });

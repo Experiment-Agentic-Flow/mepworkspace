@@ -1,6 +1,7 @@
-import { Action, on, createReducer } from '@ngrx/store';
-import * as TermsActions from './terms-of-service.actions';
+import * as TermsOfServiceEvents from '@hcworkspace/shared/platform/terms-of-service/api';
+import { Action, createReducer, on } from '@ngrx/store';
 import { Terms } from '../models/terms.model';
+import * as TermsActions from './terms-of-service.actions';
 
 export const TERMS_FEATURE_KEY = 'terms';
 
@@ -15,18 +16,18 @@ export interface TermsState {
 
 export const initialState: TermsState = {
   termsOfService: null,
-  termsAccepted: false
+  termsAccepted: false,
 };
 
 export const termsReducer = createReducer(
   initialState,
   on(TermsActions.loadTermsSuccess, (state, action) => ({
     ...state,
-    termsOfService: action.payload
+    termsOfService: action.payload,
   })),
-  on(TermsActions.acceptedTermsSuccess, TermsActions.userHasAcceptedTerms, state => ({
+  on(TermsOfServiceEvents.acceptedTermsSuccess, TermsOfServiceEvents.userHasAcceptedTerms, (state) => ({
     ...state,
-    termsAccepted: true
+    termsAccepted: true,
   }))
 );
 

@@ -13,7 +13,6 @@ describe(PrimaryButtonComponent.name, () => {
   beforeEach(async() => {
     await TestBed.configureTestingModule({
       imports: [RouterTestingModule, PrimaryButtonComponent],
-      declarations: []
     })
     .compileComponents();
   });

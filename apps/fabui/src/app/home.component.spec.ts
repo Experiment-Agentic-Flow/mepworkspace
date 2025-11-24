@@ -58,8 +58,7 @@ describe('HomeComponent', () => {
     const h1Element = fixture.nativeElement.querySelector('h1');
 
     // Check the translated content
-    //expect(h1Element.textContent).toContain('Hello World');
-    expect(h1Element.textContent).toEqual('helloWorld');
+    expect(h1Element.textContent).toEqual('home.title');
   });
 
   it('should have the correct selector', () => {

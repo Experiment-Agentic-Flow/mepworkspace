@@ -10,7 +10,7 @@
 
           <span class="title-text">{{ t('title') }}</span>
 
-          <span *ngIf="distributorsSummary; else noData" class="subtitle-text">{{ t('subtitle', { lastUpdate: lastUpdate }) }}</span>
+          <span *ngIf="distributorSummary; else noData" class="subtitle-text">{{ t('subtitle', { lastUpdate: lastUpdate }) }}</span>
         </div>
 
         <img src="assets/images/customer-support.png" alt="Customer Support" width="auto" height="auto"/>
@@ -26,7 +26,7 @@
           </div>
 
           <div class="flex-row align-items-baseline">
-            <modus-wc-tooltip *ngIf="distributorsSummary; else noData" [content]="distributorHqsCount | number:'1.0-0'" position="bottom">
+            <modus-wc-tooltip *ngIf="distributorSummary; else noData" [content]="distributorHqsCount | number:'1.0-0'" position="bottom">
               <span class="count">{{ distributorHqsCount | number:'1.0-0'}}</span>
             </modus-wc-tooltip>
 
@@ -51,7 +51,7 @@
           </div>
 
           <div class="flex-row align-items-baseline">
-            <modus-wc-tooltip *ngIf="distributorsSummary; else noData" [content]="distributorBranchesCount | number:'1.0-0'" position="bottom">
+            <modus-wc-tooltip *ngIf="distributorSummary; else noData" [content]="distributorBranchesCount | number:'1.0-0'" position="bottom">
               <span class="count">{{ distributorBranchesCount | number:'1.0-0' }}</span>
             </modus-wc-tooltip>
             
@@ -77,16 +77,16 @@
     <div class="explore-services-container">
       <modus-wc-card layout="vertical" custom-class="custom-card-padding">
         <ng-container *ngIf="!showSkeleton; else skeletonTemplate3">
-          <span slot="title" class="w-100">
+          <span class="w-100">
             <div class="flex-row flex-space-between">
               <span class="bold-text">{{ t('viewAndEdit') }}</span>
               
               <modus-wc-icon name="pencil" size="md" custom-class="outlined-icon"></modus-wc-icon>
             </div>
           </span>
-          <span slot="subtitle">{{ t('searchFor') }}</span>
+          <span>{{ t('searchFor') }}</span>
 
-          <div slot="actions" class="modus-wc-justify-end margin-top-10">
+          <div class="modus-wc-justify-end margin-top-10">
             <modus-wc-button aria-label="Search" (click)="onSearchClick()" size="sm">{{ t('searchBtn') }}</modus-wc-button>
           </div>
         </ng-container>
@@ -94,16 +94,16 @@
 
       <modus-wc-card layout="vertical" custom-class="custom-card-padding">
         <ng-container *ngIf="!showSkeleton; else skeletonTemplate3">
-          <span slot="title" class="w-100">
+          <span class="w-100">
             <div class="flex-row flex-space-between">
               <span class="bold-text">{{ t('trackDistributor') }}</span>
 
               <modus-wc-icon name="between" size="md" custom-class="outlined-icon"></modus-wc-icon>
             </div>
           </span>
-          <span slot="subtitle">{{ t('monitorStatus') }}</span>
+          <span>{{ t('monitorStatus') }}</span>
 
-          <div slot="actions" class="modus-wc-justify-end margin-top-10">
+          <div class="modus-wc-justify-end margin-top-10">
             <modus-wc-badge color="secondary" size="md" variant="counter">{{ t('comingSoon') }}</modus-wc-badge>
           </div>
         </ng-container>
@@ -111,16 +111,16 @@
 
       <modus-wc-card layout="vertical" custom-class="custom-card-padding">
         <ng-container *ngIf="!showSkeleton; else skeletonTemplate3">
-          <span slot="title" class="w-100">
+          <span class="w-100">
             <div class="flex-row flex-space-between">
               <span class="bold-text">{{ t('viewIntegrated') }}</span>
 
               <modus-wc-icon name="check_circle" size="md" custom-class="outlined-icon"></modus-wc-icon>
             </div>
           </span>
-          <span slot="subtitle">{{ t('seeAllDistributors') }}</span>
+          <span>{{ t('seeAllDistributors') }}</span>
 
-          <div slot="actions" class="modus-wc-justify-end margin-top-10">
+          <div class="modus-wc-justify-end margin-top-10">
             <modus-wc-badge color="secondary" size="md" variant="counter">{{ t('comingSoon') }}</modus-wc-badge>
           </div>
         </ng-container>
@@ -153,7 +153,7 @@
             </div>
 
             <div class="flex-row align-items-baseline">
-              <modus-wc-tooltip *ngIf="distributorsSummary; else noData" [content]="relationshipsApprovedCount | number:'1.0-0'" position="bottom">
+              <modus-wc-tooltip *ngIf="distributorSummary; else noData" [content]="relationshipsApprovedCount | number:'1.0-0'" position="bottom">
                 <span class="count">{{ relationshipsApprovedCount | number:'1.0-0' }}</span>
               </modus-wc-tooltip>
 
@@ -178,7 +178,7 @@
             </div>
 
             <div class="flex-row align-items-baseline">
-              <modus-wc-tooltip *ngIf="distributorsSummary; else noData" [content]="newlyApprovedRelationshipsCount | number:'1.0-0'" position="bottom">
+              <modus-wc-tooltip *ngIf="distributorSummary; else noData" [content]="newlyApprovedRelationshipsCount | number:'1.0-0'" position="bottom">
                 <span class="count">{{ newlyApprovedRelationshipsCount | number:'1.0-0' }}</span>
               </modus-wc-tooltip>
 
@@ -202,7 +202,7 @@
               <span class="card-title">{{ t('priceFile') }}</span>
             </div>
 
-            <modus-wc-tooltip *ngIf="distributorsSummary; else noData" [content]="priceFilesCount" position="bottom">
+            <modus-wc-tooltip *ngIf="distributorSummary; else noData" [content]="priceFilesCount" position="bottom">
               <span class="count" [ngClass]="{'red': priceFilesCount > 0 }">{{ priceFilesCount }}</span>
             </modus-wc-tooltip>
 

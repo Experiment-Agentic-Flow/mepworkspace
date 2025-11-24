@@ -74,7 +74,7 @@ export class ItemFormCostRowComponent implements OnChanges, OnDestroy {
             this.columnInfos = ItemFormCostRowColumns.getColumnInfosForCostType(this.translation, this.costType, this.itemRow);
 
             this.dataEntryLogics.forEach(del => {
-                const ci = this.columnInfos.firstOrDefault(ci => ci.fieldName == del.dataEntryInfo.fieldName);
+                const ci = this.columnInfos.find(ci => ci.fieldName == del.dataEntryInfo.fieldName);
                 if (ci)
                     del.dataEntryInfo.fieldDisplayName = ci.fieldDisplayName;
             });
@@ -90,13 +90,13 @@ export class ItemFormCostRowComponent implements OnChanges, OnDestroy {
 
       const keys = Object.keys(changes);
         //console.log("ItemFormCostRowComponent ngOnChanges:" + JSON.stringify(Object.keys(changes)));
-        if (keys.any(key => key === FieldPath.nameof<ItemFormCostRowComponent>("item") || key === FieldPath.nameof<ItemFormCostRowComponent>("costItem")))
+        if (keys.some(key => key === FieldPath.nameof<ItemFormCostRowComponent>("item") || key === FieldPath.nameof<ItemFormCostRowComponent>("costItem")))
             this.initFromInputs();
 
-        if (this.costItem && keys.any(key => key === FieldPath.nameof<ItemFormCostRowComponent>("updated$")))
+        if (this.costItem && keys.some(key => key === FieldPath.nameof<ItemFormCostRowComponent>("updated$")))
             this.initFromUpdated();
 
-        if (this.costItem && keys.any(key => key === FieldPath.nameof<ItemFormCostRowComponent>("crewUpdated$")))
+        if (this.costItem && keys.some(key => key === FieldPath.nameof<ItemFormCostRowComponent>("crewUpdated$")))
             this.assignChosenCrew();
     }
 
@@ -303,14 +303,14 @@ export class ItemFormCostRowComponent implements OnChanges, OnDestroy {
         return;
 
       if (! logic || logic.dataEntryInfo.fieldName === FieldPath.nameof<EstimateCostItem>("labEqDatabaseName")) {
-          const databaseLogic = logic ?? this.dataEntryLogics.firstOrDefault(entry => entry.dataEntryInfo.fieldName === EstimateCostItem.nameof("labEqDatabaseName"));
+          const databaseLogic = logic ?? this.dataEntryLogics.find(entry => entry.dataEntryInfo.fieldName === EstimateCostItem.nameof("labEqDatabaseName"));
           const type = isLabEqLabor ? LabEqType.Labor : LabEqType.Equipment;
           const labEqDatabases = this.itemRow.collections.labEqDbs.filter(db => db.type === type);
           databaseLogic.setUpLabEqDatabases(labEqDatabases);
       }
 
       if (! logic || logic.dataEntryInfo.fieldName === FieldPath.nameof<EstimateCostItem>("code")) {
-        const codeLogic = logic ?? this.dataEntryLogics.firstOrDefault(entry => entry.dataEntryInfo.fieldName === EstimateCostItem.nameof("code"));
+        const codeLogic = logic ?? this.dataEntryLogics.find(entry => entry.dataEntryInfo.fieldName === EstimateCostItem.nameof("code"));
         const crewsOrFleets = isLabEqLabor ? this.itemRow.collections.labEqCrews : this.itemRow.collections.labEqFleets;
         const crewsOrFleetsThisDb = labEqDatabaseId ? crewsOrFleets.filter(cf => cf.databaseId === labEqDatabaseId) : [];
         
@@ -325,13 +325,13 @@ export class ItemFormCostRowComponent implements OnChanges, OnDestroy {
       const rateTablesThisDb = labEqDatabaseId ? rateTables.filter(rt => rt.databaseId === labEqDatabaseId) : [];
 
       if (! logic || logic.dataEntryInfo.fieldName === FieldPath.nameof<EstimateCostItem>("labEqRateTableName")) {
-        const labEqRateTableNameLogic = logic ?? this.dataEntryLogics.firstOrDefault(entry => entry.dataEntryInfo.fieldName === EstimateCostItem.nameof("labEqRateTableName"));
+        const labEqRateTableNameLogic = logic ?? this.dataEntryLogics.find(entry => entry.dataEntryInfo.fieldName === EstimateCostItem.nameof("labEqRateTableName"));
         labEqRateTableNameLogic.setUpLabEqRateTables(rateTablesThisDb);
       }
 
       if (! logic || logic.dataEntryInfo.fieldName === FieldPath.nameof<EstimateCostItem>("labEqRateTableColumnName")) {
-        const labEqRateTableColumnNameLogic = logic ?? this.dataEntryLogics.firstOrDefault(entry => entry.dataEntryInfo.fieldName === EstimateCostItem.nameof("labEqRateTableColumnName"));
-        const rateTable = rateTablesThisDb.firstOrDefault(rt => rt.name == labEqRateTableName);
+        const labEqRateTableColumnNameLogic = logic ?? this.dataEntryLogics.find(entry => entry.dataEntryInfo.fieldName === EstimateCostItem.nameof("labEqRateTableColumnName"));
+        const rateTable = rateTablesThisDb.find(rt => rt.name == labEqRateTableName);
 
         labEqRateTableColumnNameLogic.setUpLabEqRateTableColumns(rateTable ? rateTable.baseRateColumns : []);
       }
@@ -351,7 +351,7 @@ export class ItemFormCostRowComponent implements OnChanges, OnDestroy {
         // is unit is a produnit, then newValue is id of combobox entries
         // TODO: DVR finish this
         if (fieldName === FieldPath.nameof<EstimateCostItem>("conversionUnit")) {
-            const match = this.prodUnits.firstOrDefault(u => u.id === newValue);
+            const match = this.prodUnits.find(u => u.id === newValue);
             if (match)
                  newValue = match.id;
         } else if (fieldName === FieldPath.nameof<EstimateCostItem>("costAdjustmentMethod")) {
@@ -471,7 +471,7 @@ export class ItemFormCostRowComponent implements OnChanges, OnDestroy {
     clearFieldErrors(keys: string[]) {
         // clear any errors
         keys.forEach(key => {
-          const logic = this.dataEntryLogics.firstOrDefault(del => del.dataEntryInfo.fieldName === key);
+          const logic = this.dataEntryLogics.find(del => del.dataEntryInfo.fieldName === key);
           if (logic && logic.textInputLogic?.errorCode === 'fieldMustBeNumeric') {
             if (this.errorStateChanged) {
                 this.errorStateChanged(logic.id, false);
@@ -504,7 +504,7 @@ export class ItemFormCostRowComponent implements OnChanges, OnDestroy {
     }
 
     private errorStateChanged = (elementId: string, inErrorState: boolean) => {
-      const alreadyThere = this.itemRow.errorIds.any(id => id === elementId);
+      const alreadyThere = this.itemRow.errorIds.some(id => id === elementId);
       if (alreadyThere && inErrorState)
           return;
 

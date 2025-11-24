@@ -2,9 +2,9 @@ import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { LoginOrchestrationStateService } from './login-ochestration-state.service';
 import { LoginOrchestrationFacade } from '../+state/login-orchestration/login-orchestration.facade';
-import { UserProfile } from '../models/user-profile.model';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import * as env from '../../environments/environment';
+import { UserProfile } from '../models/responses/user-profile.model';
 
 describe('LoginOrchestrationStateService', () => {
   beforeEach(() => {

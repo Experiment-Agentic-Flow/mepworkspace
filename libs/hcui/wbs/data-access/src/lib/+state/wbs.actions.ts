@@ -1,7 +1,6 @@
 import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { WbsNode, WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
 import { createAction, props, union } from '@ngrx/store';
-import { TreeResponse } from 'trimble-connect-sdk/organizer';
 import { WbsReferenceData } from '../models/wbsReferenceData';
 import { WbsTreeResponse } from './../models/wbsTreeResponse';
 
@@ -37,8 +36,6 @@ export const wbsSetupError = createAction(
 
 export const wbsError = createAction('[Wbs] WorkBreakdownStructures Error');
 
-export const loadWbsReferenceData = createAction('[Wbs] Load Reference Data');
-
 export const loadWbsReferenceDataSuccess = createAction(
   '[Wbs] Load Reference Data Success',
   (payload: WbsReferenceData[]) => ({ payload })
@@ -70,19 +67,12 @@ export const createAdditionalTreesForForest = createAction(
   }>()
 );
 
-export const createAdditionalTreesForForestSuccess = createAction(
-  '[Wbs] Create Additional Trees For Forest Success',
-  props<{ customerTrees: WbsTreeResponse[] }>()
-);
-
 export const createTree = createAction('[Wbs] Create Tree', props<{ forestId: string; treeId: string }>());
 
 export const checkExistingCustomerTrees = createAction(
   '[Wbs] Check Existing Customer Trees',
   props<{ forestId: string; referenceTreeIdNameList: { treeId: string; treeName: string }[] }>()
 );
-
-export const setCustomerTrees = createAction('[Wbs] Set Customer Trees', props<{ customerTrees: TreeResponse[] }>());
 
 export const checkAdditionalTreesForForest = createAction(
   '[Wbs] Check Additional Trees For Forest',
@@ -92,8 +82,6 @@ export const checkAdditionalTreesForForest = createAction(
     existingTrees: WbsTreeResponse[];
   }>()
 );
-
-export const additionalTreesForForestChecked = createAction('[Wbs] Additional Trees For Forest Checked');
 
 export const checkAndCreateCustomerWbsForest = createAction(
   '[Wbs] Check And Create Customer Wbs Forest',
@@ -138,7 +126,6 @@ const wbsActions = union({
   createCustomerForestWbsSuccess,
   wbsSetupError,
   wbsError,
-  loadWbsReferenceData,
   loadWbsReferenceDataSuccess,
   setCustomerForest,
   loadNodes,
@@ -146,12 +133,9 @@ const wbsActions = union({
   createNode,
   createNodeSuccess,
   createAdditionalTreesForForest,
-  createAdditionalTreesForForestSuccess,
   createTree,
   checkExistingCustomerTrees,
-  setCustomerTrees,
   checkAdditionalTreesForForest,
-  additionalTreesForForestChecked,
   checkAndCreateCustomerWbsForest,
   bulkUpdateDefaultNodes,
   bulkUpdateDefaultNodesSuccess,

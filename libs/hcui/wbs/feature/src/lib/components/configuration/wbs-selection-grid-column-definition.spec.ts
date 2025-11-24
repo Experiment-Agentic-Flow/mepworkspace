@@ -1,18 +1,21 @@
 import { TestBed } from '@angular/core/testing';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
-import { EMPTY, of } from 'rxjs';
-import { WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
+import { of } from 'rxjs';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { WbsSelectionGridColumnDefinition } from './wbs-selection-grid-column-definition';
+import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
+import { MockService } from 'ng-mocks';
 
 describe('WbsSelectionGridColumnDefinition', () => {
+  let hcuiEstimatesApi: HcuiEstimatesApi;
+
   beforeEach(() => {
-    const stateServiceStub = {
+    hcuiEstimatesApi = MockService(HcuiEstimatesApi, {
       get estimateWbsTreeList$() {
-        return EMPTY;
+        return of<WorkBreakdownTree[]>([]);
       },
-    };
+    });
 
     TestBed.configureTestingModule({
       imports: [
@@ -25,7 +28,7 @@ describe('WbsSelectionGridColumnDefinition', () => {
         }),
         TranslocoLocaleModule,
       ],
-      providers: [WbsSelectionGridColumnDefinition, { provide: WbsStateService, useFactory: () => stateServiceStub }],
+      providers: [WbsSelectionGridColumnDefinition, { provide: HcuiEstimatesApi, useValue: hcuiEstimatesApi }],
     });
   });
 
@@ -84,8 +87,7 @@ describe('WbsSelectionGridColumnDefinition', () => {
           .mockImplementation((arg) => 'workBreakdownStructure.treeNames.' + testCase.name)
           .mockReturnValue(testCase.translateValue);
 
-        const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
-        jest.spyOn(wbsStateService, 'estimateWbsTreeList$', 'get').mockReturnValue(of([workBreakdownTree]));
+        jest.spyOn(hcuiEstimatesApi, 'estimateWbsTreeList$', 'get').mockReturnValue(of([workBreakdownTree]));
 
         const definitions = TestBed.inject(WbsSelectionGridColumnDefinition);
         const result = definitions.getTreeName({ treeId: 'treeId' });
@@ -106,8 +108,7 @@ describe('WbsSelectionGridColumnDefinition', () => {
         return <any>'Work Breakdown';
       };
 
-      const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
-      jest.spyOn(wbsStateService, 'estimateWbsTreeList$', 'get').mockReturnValue(of([workBreakdownTree]));
+      jest.spyOn(hcuiEstimatesApi, 'estimateWbsTreeList$', 'get').mockReturnValue(of([workBreakdownTree]));
 
       const definitions = TestBed.inject(WbsSelectionGridColumnDefinition);
       const result = definitions.getTreeName({ treeId: 'treeId2' });

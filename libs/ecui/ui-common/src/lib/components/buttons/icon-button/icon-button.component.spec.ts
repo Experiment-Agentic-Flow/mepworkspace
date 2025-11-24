@@ -15,7 +15,6 @@ describe(IconButtonComponent.name, () => {
   beforeEach(async() => {
     await TestBed.configureTestingModule({
       imports: [IconButtonComponent, RouterTestingModule],
-      declarations: []
     })
     .compileComponents();
   });

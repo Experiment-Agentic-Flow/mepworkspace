@@ -268,8 +268,6 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
             groupType: AnnotationGroupType.manualCountTakeoff,
             ordinal: 1,
             decorationText: null,
-            width: 25,
-            height: 25,
           })
         );
 
@@ -286,8 +284,7 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
             counted: true,
             takeoffId: 'test_takeoffId',
             decorationText: null,
-            width: 25,
-            height: 25,
+
             selectable: false,
           })
         );
@@ -309,8 +306,6 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
             takeoffId: null,
             ordinal: 1,
             decorationText: null,
-            width: 25,
-            height: 25,
           })
         );
 
@@ -323,13 +318,12 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
             groupId: 'newTestGuid',
             groupType: AnnotationGroupType.manualCountTakeoff,
             takeoffId: null,
-            height: 25,
+
             left: 2,
             ordinal: 1,
             selectable: false,
             top: 3,
             type: 'circle',
-            width: 25,
           })
         );
 
@@ -360,8 +354,6 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
             takeoffId: null,
             ordinal: 3,
             decorationText: null,
-            width: 25,
-            height: 25,
             pointText: null,
           })
         );
@@ -382,8 +374,6 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
             ordinal: 1,
             counted: true,
             decorationText: null,
-            width: 25,
-            height: 25,
             selectable: false,
           })
         );
@@ -398,8 +388,6 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
             ordinal: 2,
             counted: true,
             decorationText: null,
-            width: 25,
-            height: 25,
             selectable: false,
           })
         );
@@ -414,8 +402,7 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
             ordinal: 3,
             counted: true,
             decorationText: null,
-            width: 25,
-            height: 25,
+
             selectable: false,
           })
         );
@@ -455,8 +442,6 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
             takeoffId: undefined,
             ordinal: 1 + 1, // add to run
             decorationText: null,
-            width: 25,
-            height: 25,
             pointText: '',
           })
         );
@@ -470,13 +455,11 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
             groupId: 'defined-groupId',
             groupType: AnnotationGroupType.manualCountTakeoff,
             takeoffId: undefined,
-            height: 25,
             left: 12,
             ordinal: 1 + 1, // add to run
             selectable: false,
             top: 13,
             type: 'circle',
-            width: 25,
           })
         );
       });
@@ -681,8 +664,6 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
           multiPageId: mockRunInfo.multiPageId,
           description: mockRunInfo.additionOptions.description,
           takeoffId: mockRunInfo.additionOptions.takeoffId,
-          width: 25,
-          height: 25,
         });
 
         const addedCircle: any = jest.spyOn(ActiveCanvas.canvas, 'add').mock.calls[0][0];

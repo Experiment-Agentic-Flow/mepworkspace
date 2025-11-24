@@ -57,7 +57,7 @@
       margin-top: -4px;
       margin-left: 13px;
       font-weight: 600;
-      font-size: 12px;
+      font-size: $font-size-small;
 
       &.linked-item {
         background-color: $col_trimble_green;
@@ -108,6 +108,86 @@
       color: $col_trimble_blue;
     }
   }
+
+  .pathway-measurements-table {
+    margin: $spacing-02 0;
+
+    .no-measurements {
+      padding: $spacing-02;
+      color: $col_trimble_gray;
+      font-size: $font-size-small;
+      font-style: italic;
+    }
+
+    .measurements-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: $font-size-small;
+      border: 1px solid $col_neutral_gray_2;
+      table-layout: fixed;
+
+      thead {
+        background-color: $col_neutral_gray_0;
+
+        th {
+          padding: $spacing-02;
+          text-align: left;
+          font-weight: $font-weight-semi-bold;
+          border: 1px solid $col_neutral_gray_2;
+
+          &:first-child {
+            width: 50%;
+          }
+
+          &:nth-child(2) {
+            width: 20%;
+          }
+
+          &:last-child {
+            width: 30%;
+            text-align: right;
+          }
+        }
+      }
+
+      tbody {
+        tr {
+          td {
+            padding: $spacing-02;
+            border: 1px solid $col_neutral_gray_2;
+            overflow: hidden;
+
+            &:last-child {
+              text-align: right;
+            }
+
+            .description-with-icon {
+              display: flex;
+              align-items: center;
+              justify-content: space-between;
+              gap: $spacing-02;
+
+              .description-text {
+                flex: 1;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+                max-width: 150px;
+              }
+
+              .linked-icon {
+                width: 16px;
+                height: 16px;
+                flex-shrink: 0;
+                color: $col_trimble_blue;
+                margin-left: auto;
+              }
+            }
+          }
+        }
+      }
+    }
+  }
 }
 
 form {
@@ -121,7 +201,7 @@ form {
 #annotation-description-textbox {
   border-radius: 4px;
   background: $col_neutral_gray_0;
-  font-size: 12px;
+  font-size: $font-size-small;
   padding: 7px 8px;
 }
 

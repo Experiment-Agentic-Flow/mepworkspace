@@ -7,7 +7,7 @@
     [showTitle]="true"
     [width]="'95%'"
     [height]="'95%'"
-    [wrapperAttr]="{ id: 'designationsAutoCreatePopup' }"
+    [wrapperAttr]="{ id: 'scheduleReaderPopup' }"
   >
     <div *dxTemplate="let data of 'title'" class="header-toolbar">
       <div>
@@ -46,11 +46,12 @@
           >
             @for (schedule of aiSchedules; track $index) {
               <mep-ai-schedules-preview-panel
-                      class="canvas-layout-left-panel"
-                      *ngIf="showPreviewPanel()"
-                      leftCanvasPanel
-                      [scheduleLoaded]="scheduleLoaded"
-                      [currentSchedule]="schedule"
+                class="canvas-layout-left-panel"
+                *ngIf="showPreviewPanel()"
+                leftCanvasPanel
+                [scheduleLoaded]="scheduleLoaded"
+                [currentSchedule]="schedule"
+                [showScheduleCategories]="showScheduleCategories"
               ></mep-ai-schedules-preview-panel>
             }
             <mep-canvas-lasso-toolbar
@@ -111,7 +112,7 @@
               [disabled]="processSchedulesButtonDisabled"
               (click)="onProcessSchedulesButtonClicked($event)"
             >
-              {{ t('processSchedulesButton') }}
+              {{ processButtonText }}
             </button>
           </div>
         </div>

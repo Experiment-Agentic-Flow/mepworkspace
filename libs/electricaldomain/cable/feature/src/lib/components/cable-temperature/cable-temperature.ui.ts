@@ -1,17 +1,15 @@
-import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit, Signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, OnInit, Signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule, NgModel } from '@angular/forms';
-import { filter, Observable, pairwise } from 'rxjs';
-import { TranslocoDirective } from '@jsverse/transloco';
-
 import { CableFacade, CableThermalProperties, CableThermalPropertiesOptions } from '@hcworkspace/electricaldomain/cable/data-access';
 import { OverrideButtonsComponent } from "@hcworkspace/electricaldomain/common/components/override-buttons";
+import { TranslocoDirective } from '@jsverse/transloco';
 import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
-
-import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { isNumberValid, validateNumberModel } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
+import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { ApplyStateService } from 'libs/electricaldomain/common/data-access/src/lib/services/apply-service';
+import { filter, map, Observable, pairwise } from 'rxjs';
 
 defineCustomElements();
 
@@ -32,22 +30,23 @@ export class CableTemperatureUi implements OnInit {
   cableThermalSettingsOptions$: Observable<CableThermalPropertiesOptions | undefined>;
   calculatedCa$: Observable<number | undefined>;
 
-  overrideCa: number | null = null;
-
   isInputEnabledSignal: Signal<boolean>; 
 
   private isTempValid: boolean;
   private isOverrideCaValid: boolean;
 
   constructor(private cableFacade: CableFacade, private applyService: ApplyStateService) {
-    this.cableThermalSettings$ = cableFacade.thermalSettings$;
+    this.cableThermalSettings$ = cableFacade.thermalSettings$.pipe(
+      map(thermalSettings => {
+        // Return a copy to avoid mutating the state directly
+        return { ...thermalSettings };
+      })
+    );
     this.cableThermalSettingsOptions$ = cableFacade.fetchedCableThermalSettingsOptions$;
     this.calculatedCa$ = cableFacade.fetchedCalculatedCa$;
     this.isTempValid = true;
     this.isOverrideCaValid = true; 
     this.isInputEnabledSignal = cableFacade.inputEnabledSignal;
-
-    cableFacade.thermalSettings$.pipe(takeUntilDestroyed()).subscribe(ctp => this.overrideCa = ctp?.overrideCa ?? null);
 
     cableFacade.fetchedDefaultTemperature$.pipe(
       pairwise(),

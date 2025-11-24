@@ -82,7 +82,7 @@ export class InvitePersonsLogic {
     // Reset
     this.listedPersons.clear();
 
-    const po = this.roles.firstOrDefault(r => r.nameKey === RoleDto.nameKeys.projectOwner);
+    const po = this.roles.find(r => r.nameKey === RoleDto.nameKeys.projectOwner);
     /*if (!po) // fallback, should not happen when things are correctly configured
             po = this.roles.mustFind(r => r.nameKey == RoleDto.nameKeys.twineViewer);*/
 
@@ -101,7 +101,7 @@ export class InvitePersonsLogic {
       let lower = '';
       if (personOrEmail.email && typeof personOrEmail.email === 'string') FieldUtils.sameLocaleLowerCase(lower, personOrEmail.email);
 
-      return this.listedPersons.firstOrDefault(lp => lp.matches(lower)) !== null;
+      return this.listedPersons.find(lp => lp.matches(lower)) !== null;
     }
 
     lower = FieldUtils.toLocaleLowerCase(personOrEmail);

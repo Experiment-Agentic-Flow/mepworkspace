@@ -33,10 +33,7 @@ describe('SortingColumnHeaderComponent', () => {
         }),
         TranslocoLocaleModule
       ],
-      declarations: [],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
-      providers: [
-      ]
     }).compileComponents();
   });
 
