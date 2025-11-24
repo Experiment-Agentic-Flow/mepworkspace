@@ -155,16 +155,17 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_DEV_FilterTopazResults: false,
   DEV_TruEst_Quotes: false,
   TruEst_Designations_AutoCreate: false,
+  TruEst_DEV_Designations_AutoCreate_MR: false,
   C2F_Repair: false,
   TruEst_ReplaceAssembly: false,
-  
+
   // Corsa (FAB UI) Feature Flags - Projects Area (controlled by Statsig at runtime)
   Corsa_Projects_StatsCards: false,           // Stats cards - enable via Statsig for testing/production
   Corsa_Projects_FiltersToolbar: false,       // Filters - enable via Statsig for testing/production
   Corsa_Projects_ViewToggle: false,           // View toggle - enable via Statsig for testing/production
   Corsa_Projects_AdvancedModal: false,        // Advanced modal - enable via Statsig for testing/production
   Corsa_Projects_EnhancedCards: false,        // Enhanced cards - enable via Statsig for testing/production
-  
+
   // Corsa (FAB UI) Feature Flags - Project Details Area (controlled by Statsig at runtime)
   Corsa_ProjectDetails_CorsaViews: false,         // Corsa Views tab - enable via Statsig for testing/production
   Corsa_ProjectDetails_ModelsTab: false,          // Models tab - enable via Statsig for testing/production
@@ -172,7 +173,7 @@ export const initialFeatureData: FeatureToggleData = {
   Corsa_ProjectDetails_ViewToggle: false,         // View toggle - enable via Statsig for testing/production
   Corsa_ProjectDetails_AdvancedFiltering: false,  // Advanced filtering - enable via Statsig for testing/production
   Corsa_ProjectDetails_Sidebar: false,            // Sidebar - enable via Statsig for testing/production
-  
+
   // Corsa (FAB UI) Feature Flags - Development/Test Components (controlled by Statsig at runtime)
   Corsa_Dev_TestPage1: false,                     // Test page 1 - enable via Statsig for testing
   Corsa_Dev_TestPage2: false,                     // Test page 2 - enable via Statsig for testing
