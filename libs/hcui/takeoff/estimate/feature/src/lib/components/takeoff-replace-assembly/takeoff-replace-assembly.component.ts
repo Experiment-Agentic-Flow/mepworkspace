@@ -1,8 +1,7 @@
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { TRANSLOCO_SCOPE, TranslocoDirective } from '@jsverse/transloco';
 import { DxPopupModule, DxTooltipModule } from 'devextreme-angular';
-import { Subject } from 'rxjs';
 import { featureScopeName } from '../../transloco.scope';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 
@@ -19,12 +18,11 @@ import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
   ],
   standalone: true,
 })
-export class TakeoffReplaceAssemblyComponent implements OnInit, OnDestroy {
+export class TakeoffReplaceAssemblyComponent implements OnInit {
   @Input() assemblyToReplace: EstimateLineItem;
   @Output() close = new EventEmitter<void>();
 
   showReplaceAssemblyDialog = false;
-  private readonly unsubscribe$ = new Subject<void>();
 
   ngOnInit(): void {
     this.showReplaceAssemblyDialog = true;
@@ -38,10 +36,5 @@ export class TakeoffReplaceAssemblyComponent implements OnInit, OnDestroy {
   onReplaceAssembly(): void {
     // TODO: Implement replace assembly logic
     this.onClose();
-  }
-
-  ngOnDestroy(): void {
-    this.unsubscribe$.next();
-    this.unsubscribe$.complete();
   }
 }
