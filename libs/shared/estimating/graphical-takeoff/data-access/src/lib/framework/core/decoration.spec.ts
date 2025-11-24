@@ -128,7 +128,7 @@ describe('Decoration', () => {
 
           it('show adder decoration', function () {
             objWithDecorations.adder = 1;
-            Config.showAdderAndElevation = true;
+            decoration.showAdderAndElevation = true;
 
             objWithDecorations.decorations.length = 1;
             decorations[0].specialType = DecorationSpecialTypes.adderDecoration;
@@ -146,7 +146,7 @@ describe('Decoration', () => {
           it('show yellow arrow when linkDecoration', function () {
             objWithDecorations.adder = 1;
             objWithDecorations.text = '3';
-            Config.showAdderAndElevation = false;
+            decoration.showAdderAndElevation = false;
 
             objWithDecorations.decorations.length = 1;
             decorations[0].specialType = DecorationSpecialTypes.linkDecoration;
@@ -164,7 +164,7 @@ describe('Decoration', () => {
 
           it('skip adder decoration', function () {
             objWithDecorations.adder = 1;
-            Config.showAdderAndElevation = false;
+            decoration.showAdderAndElevation = false;
 
             objWithDecorations.decorations.length = 1;
             decorations[0].specialType = DecorationSpecialTypes.adderDecoration;
@@ -181,7 +181,7 @@ describe('Decoration', () => {
 
           it('show elevation decoration', function () {
             objWithDecorations.elevation = 1;
-            Config.showAdderAndElevation = true;
+            decoration.showAdderAndElevation = true;
 
             objWithDecorations.decorations.length = 1;
             decorations[0].specialType = DecorationSpecialTypes.elevationDecoration;
@@ -215,7 +215,7 @@ describe('Decoration', () => {
 
           it('skip elevation decoration', function () {
             objWithDecorations.elevation = 1;
-            Config.showAdderAndElevation = false;
+            decoration.showAdderAndElevation = false;
 
             objWithDecorations.decorations.length = 1;
             decorations[0].specialType = DecorationSpecialTypes.elevationDecoration;
@@ -232,7 +232,7 @@ describe('Decoration', () => {
 
           it('show cross point decoration (no flatten)', function () {
             objWithDecorations.elevation = 1;
-            Config.showAdderAndElevation = false;
+            decoration.showAdderAndElevation = false;
 
             objWithDecorations.decorations.length = 1;
             decorations[0].specialType = DecorationSpecialTypes.crossPoint;
@@ -251,7 +251,7 @@ describe('Decoration', () => {
 
           it('show cross point decoration (and flatten)', function () {
             objWithDecorations.elevation = 1;
-            Config.showAdderAndElevation = false;
+            decoration.showAdderAndElevation = false;
 
             objWithDecorations.decorations.length = 1;
             decorations[0].specialType = DecorationSpecialTypes.crossPoint;
@@ -306,7 +306,7 @@ describe('Decoration', () => {
 
           describe('if showing adder and elevation', function () {
             beforeEach(function () {
-              Config.showAdderAndElevation = true;
+              decoration.showAdderAndElevation = true;
               decorations[0].specialType = DecorationSpecialTypes.adderDecoration;
             });
 
@@ -333,7 +333,7 @@ describe('Decoration', () => {
           });
 
           it('should hide decoration, if not showing adder and elevation', function () {
-            Config.showAdderAndElevation = false;
+            decoration.showAdderAndElevation = false;
 
             objWithDecorations.showDecorations(false);
 
