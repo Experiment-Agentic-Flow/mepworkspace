@@ -152,6 +152,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   @Output() selectedItemId = new EventEmitter<string>();
   @Output() editSelectedRowClicked = new EventEmitter<EstimateLineItem>();
   @Output() replaceSelectedRowClicked = new EventEmitter<EstimateLineItem>();
+  @Output() replaceAssemblyClicked = new EventEmitter<EstimateLineItem>();
   @Output() isMultipleDuplicateItemsPopUpVisible = new EventEmitter<boolean>();
   isChangeWorkBreakdownsPopUpVisible = output<boolean>();
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
@@ -731,7 +732,12 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   }
 
   replaceSelectedRow() {
-    this.replaceSelectedRowClicked.emit(this.selectedRows.value[0]);
+    const selectedRow = this.selectedRows.value[0];
+    if (selectedRow.isAssembly) {
+      this.replaceAssemblyClicked.emit(selectedRow);
+    } else {
+      this.replaceSelectedRowClicked.emit(selectedRow);
+    }
   }
 
   unlinkLineItemAnnotation() {

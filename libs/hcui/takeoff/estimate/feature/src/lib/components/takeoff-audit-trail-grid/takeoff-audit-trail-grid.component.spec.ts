@@ -4254,6 +4254,40 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(emitSpy).toHaveBeenCalledWith(selectedRows[0]);
     });
 
+    it('should emit replaceAssemblyClicked when action is "replace" and selected item is an assembly', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      const mepGridApi = { isRowEditing: signal(false) };
+      component.onGridApiReady(mepGridApi);
+      fixture.detectChanges();
+
+      const selectedAssembly = { id: '1', isAssembly: true, catalog: Catalog.Assemblies };
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [selectedAssembly] });
+
+      const emitSpy = jest.spyOn(component.replaceAssemblyClicked, 'emit');
+
+      component.replaceSelectedRow();
+
+      expect(emitSpy).toHaveBeenCalledWith(selectedAssembly);
+    });
+
+    it('should emit replaceSelectedRowClicked when action is "replace" and selected item is not an assembly', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      const mepGridApi = { isRowEditing: signal(false) };
+      component.onGridApiReady(mepGridApi);
+      fixture.detectChanges();
+
+      const selectedItem = { id: '1', isAssembly: false, catalog: Catalog.Topaz };
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [selectedItem] });
+
+      const emitSpy = jest.spyOn(component.replaceSelectedRowClicked, 'emit');
+
+      component.replaceSelectedRow();
+
+      expect(emitSpy).toHaveBeenCalledWith(selectedItem);
+    });
+
     it('should emit isChangeWorkBreakdownsPopUpVisible when action is "changeBreakdowns"', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;

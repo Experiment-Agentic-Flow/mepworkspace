@@ -94,6 +94,12 @@
     "replaceCustomItemsText": "{{numberOfLineItems}} identische Artikel im Prüfprotokoll werden ersetzt.",
     "replaceFavoritesLuckinsError": "Artikel konnte nicht durch den ausgewählten Favoriten ersetzt werden"
   },
+  "replaceAssembly": {
+    "title": "Baugruppe ersetzen",
+    "closeButtonTooltip": "Schließen",
+    "cancel": "Abbrechen",
+    "replaceButton": "Baugruppe ersetzen"
+  },
   "footer": {
     "nextSummary": "Weiter: Zusammenfassung"
   },

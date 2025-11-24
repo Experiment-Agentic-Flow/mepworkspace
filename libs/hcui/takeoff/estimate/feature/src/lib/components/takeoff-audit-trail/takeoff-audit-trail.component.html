@@ -5,6 +5,7 @@
     (selectedItemId)="onSelectItemId($event)"
     (editSelectedRowClicked)="onAuditTrailGridEditRowClicked($event)"
     (replaceSelectedRowClicked)="onAuditTrailGridReplaceRowClicked($event)"
+    (replaceAssemblyClicked)="onAuditTrailGridReplaceAssemblyClicked($event)"
     (isMultipleDuplicateItemsPopUpVisible)="onMultipleDuplicateItemsPopUpVisible($event)"
     (isChangeWorkBreakdownsPopUpVisible)="onChangeWorkBreakdownsPopUpVisible($event)"
   >
@@ -27,6 +28,12 @@
     [itemToReplace]="itemToReplace"
     [(isOpen)]="isReplaceTakeoffPanelOpen"
   ></mep-takeoff-replace-item>
+
+  <mep-takeoff-replace-assembly
+    *ngIf="isReplaceAssemblyDialogOpen"
+    [assemblyToReplace]="assemblyToReplace"
+    (close)="onReplaceAssemblyDialogClosed()"
+  ></mep-takeoff-replace-assembly>
 
   <mep-edit-assembly-panel *ngIf="isEditTakeoffPanelOpen" [editItem]="editItem"></mep-edit-assembly-panel>
 </div>
