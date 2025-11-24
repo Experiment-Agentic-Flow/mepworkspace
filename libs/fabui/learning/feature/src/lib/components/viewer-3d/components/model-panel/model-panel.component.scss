@@ -777,3 +777,21 @@
     transform: rotate(360deg);
   }
 }
+
+// Simple CSS spinner for loading states
+.spinner-icon {
+  width: 16px;
+  height: 16px;
+  border: 2px solid #e0e1e9;
+  border-top-color: #0063a3;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  display: inline-block;
+  flex-shrink: 0;
+  
+  &.spinner-large {
+    width: 32px;
+    height: 32px;
+    border-width: 3px;
+  }
+}

@@ -26,9 +26,9 @@ export class Viewer3dComponent implements OnInit, AfterViewInit {
   // Track loaded TC models: modelId -> { url, fileId }
   private loadedTCModels = new Map<string, { url: string; fileId: string }>();
   
-  // Track current model URL for toolbar initialization
-  // The toolbar requires a model-url to initialize properly
-  currentModelUrl = signal<string | null>(null);
+  // Track if toolbar should be shown
+  // The toolbar needs to be initialized, but we load models via API instead of model-url attribute
+  showToolbar = signal<boolean>(true);
   
   constructor() {
     // Initialize feature flag in constructor (Mike's pattern)
@@ -114,14 +114,23 @@ export class Viewer3dComponent implements OnInit, AfterViewInit {
    * Handle model visibility change event from panel
    */
   async onModelVisibilityChanged(event: { modelId: string; visible: boolean }): Promise<void> {
+    console.log(`🎬 onModelVisibilityChanged START: modelId=${event.modelId}, visible=${event.visible}`);
+    
     // Set loading state in the panel
     if (this.modelPanel) {
       this.modelPanel.setModelLoading(event.modelId, true);
+      console.log(`✅ Loading state set to TRUE in onModelVisibilityChanged`);
     }
+
+    // Add a small delay to allow Angular change detection to render the loader
+    // This ensures the UI shows the loading state before the async operation starts
+    await new Promise(resolve => setTimeout(resolve, 50));
 
     try {
       // Perform the load/unload operation
+      console.log(`⏳ About to call setModelVisibility...`);
       await this.setModelVisibility(event.modelId, event.visible);
+      console.log(`✅ setModelVisibility completed`);
       
       // Update visibility state in the panel after successful load/unload
       if (this.modelPanel) {
@@ -134,8 +143,10 @@ export class Viewer3dComponent implements OnInit, AfterViewInit {
       console.error(`❌ Failed to ${event.visible ? 'load' : 'unload'} model:`, error);
     } finally {
       // Clear loading state
+      console.log(`🏁 Finally block: clearing loading state`);
       if (this.modelPanel) {
         this.modelPanel.setModelLoading(event.modelId, false);
+        console.log(`✅ Loading state set to FALSE in finally block`);
       }
     }
   }
@@ -190,10 +201,12 @@ export class Viewer3dComponent implements OnInit, AfterViewInit {
     if (!this.viewerInstance) {
       console.error('❌ Viewer instance not ready. Cannot toggle model.');
       console.error('   The 3D viewer is still initializing. Please wait a few seconds and try again.');
-      return;
+      throw new Error('Viewer instance not ready');
     }
 
     console.log(`🔍 ${visible ? 'Loading' : 'Unloading'} model: "${modelId}"`);
+    console.log(`   Viewer instance available:`, !!this.viewerInstance);
+    console.log(`   Has unload method:`, typeof this.viewerInstance.unload);
     
     try {
       if (visible) {
@@ -224,72 +237,99 @@ export class Viewer3dComponent implements OnInit, AfterViewInit {
           modelLoadUrl = modelId;
         }
         
-        // ⭐ Set the current model URL to trigger toolbar initialization
-        // The fab-3d-viewer toolbar requires model-url attribute to initialize properly
-        this.currentModelUrl.set(modelLoadUrl);
-        
-        // Load the model into the viewer
+        // Load the model into the viewer via API (not via model-url attribute)
+        // This prevents duplicate model loading
         const model = await this.viewerInstance.load(modelLoadUrl, {
           modelId: modelId,
           fitToView: true
         });
         
         console.log(`✅ Model loaded successfully:`, model);
+        
+        // Ensure toolbar is visible after first model loads
+        this.showToolbar.set(true);
       } else {
         // ❌ UNLOAD MODEL - using viewer.unload() API
-        console.log(`📤 Unloading model: "${modelId}"`);
+        console.log(`📤 START: Unloading model: "${modelId}"`);
+        console.log(`   Viewer instance type:`, this.viewerInstance.constructor?.name || typeof this.viewerInstance);
+        console.log(`   Has getModels:`, typeof this.viewerInstance.getModels);
+        console.log(`   Has unload:`, typeof this.viewerInstance.unload);
         
         // Get the actual modelId from loaded models
+        console.log(`   Calling getModels()...`);
         const models = await this.viewerInstance.getModels();
-        console.log(`📦 Currently loaded models:`, models.map((m: any) => m.modelId));
+        console.log(`   getModels() returned:`, models?.length, 'models');
+        console.log(`📦 Currently loaded models (${models.length}):`, models.map((m: any) => ({
+          modelId: m.modelId,
+          type: m.modelId.includes('markup') ? 'markup' : 'model'
+        })));
+        
+        // Filter out markup models
+        const nonMarkupModels = models.filter((m: any) => !m.modelId.includes('markup'));
+        console.log(`📦 Non-markup models (${nonMarkupModels.length}):`, nonMarkupModels.map((m: any) => m.modelId));
         
         // Try to find the model by exact modelId match first
-        let matchingModel = models.find((m: any) => m.modelId === modelId);
+        let matchingModel = nonMarkupModels.find((m: any) => m.modelId === modelId);
         
         // If not found, try to match by TC file ID (stored in loadedTCModels)
         if (!matchingModel && this.loadedTCModels.has(modelId)) {
           console.log(`🔍 Looking for TC model with fileId: ${modelId}`);
-          // The viewer might have assigned a different modelId, so find it by matching URL or other properties
-          matchingModel = models.find((m: any) => 
-            m.modelId.includes(modelId) || 
-            (!m.modelId.includes('markup') && m.modelId.endsWith('.trb'))
-          );
+          const tcModelInfo = this.loadedTCModels.get(modelId);
+          console.log(`   Stored TC model info:`, tcModelInfo);
+          
+          // Try to match by URL fragments or file ID in the modelId
+          matchingModel = nonMarkupModels.find((m: any) => {
+            const matches = m.modelId.includes(modelId) || 
+                          (tcModelInfo?.url && m.modelId.includes(tcModelInfo.url.split('/').pop()?.split('?')[0] || ''));
+            if (matches) {
+              console.log(`   ✓ Match found: ${m.modelId}`);
+            }
+            return matches;
+          });
         }
         
-        // Fallback: find any .trb model (for backward compatibility with local models)
-        if (!matchingModel) {
-          const trbModels = models.filter((m: any) => 
-            !m.modelId.includes('markup') && 
-            (m.modelId.endsWith('.trb') || m.modelId.endsWith('.ifc') || m.modelId.endsWith('.rvt'))
-          );
-          matchingModel = trbModels.length > 0 ? trbModels[0] : null;
+        // If still not found, and there's only one non-markup model, use that
+        if (!matchingModel && nonMarkupModels.length === 1) {
+          console.log(`🎯 Only one model loaded, using that one`);
+          matchingModel = nonMarkupModels[0];
         }
         
         if (matchingModel) {
           console.log(`🎯 Found model to unload: "${matchingModel.modelId}"`);
           
-          await this.viewerInstance.unload(matchingModel.modelId, {
-            fitToView: true  // Re-fit camera after unloading
-          });
-          
-          // Clean up TC model tracking
-          this.loadedTCModels.delete(modelId);
-          
-          // Clear the current model URL if no models remain
-          const remainingModels = await this.viewerInstance.getModels();
-          const nonMarkupModels = remainingModels.filter((m: any) => !m.modelId.includes('markup'));
-          if (nonMarkupModels.length === 0) {
-            this.currentModelUrl.set(null);
+          try {
+            await this.viewerInstance.unload(matchingModel.modelId, {
+              fitToView: false  // Don't fit to view if models remain
+            });
+            
+            console.log(`✅ Model unloaded from viewer`);
+            
+            // Clean up TC model tracking
+            this.loadedTCModels.delete(modelId);
+            
+            // Check if any non-markup models remain
+            const remainingModels = await this.viewerInstance.getModels();
+            const remainingNonMarkup = remainingModels.filter((m: any) => !m.modelId.includes('markup'));
+            
+            console.log(`📦 Remaining non-markup models: ${remainingNonMarkup.length}`);
+            console.log(`✅ Model unload complete`);
+          } catch (unloadError) {
+            console.error(`❌ Error during unload:`, unloadError);
+            throw unloadError;
           }
-          
-          console.log(`✅ Model unloaded successfully`);
         } else {
-          console.warn(`⚠️ No model found to unload with ID: ${modelId}`);
-          console.warn(`   Available models:`, models.map((m: any) => m.modelId));
+          console.warn(`⚠️ No matching model found to unload with ID: ${modelId}`);
+          console.warn(`   Requested: ${modelId}`);
+          console.warn(`   Available: ${nonMarkupModels.map((m: any) => m.modelId).join(', ')}`);
+          console.warn(`   TC models map:`, Array.from(this.loadedTCModels.entries()));
         }
       }
     } catch (error) {
       console.error(`❌ Error ${visible ? 'loading' : 'unloading'} model:`, error);
+      console.error(`   Error type:`, error instanceof Error ? error.constructor.name : typeof error);
+      console.error(`   Error message:`, error instanceof Error ? error.message : String(error));
+      console.error(`   Stack:`, error instanceof Error ? error.stack : 'No stack trace');
+      throw error; // Re-throw so parent component knows it failed
     }
   }
 }
