@@ -648,12 +648,12 @@ describe('EstimateLineItemService', () => {
         } as EstimateLineItem;
 
         const requestData = {
-          itemToReplaceId: '123456',
-          itemId: '2',
+          estimateLineItemId: '123456',
+          existingItemId: '2',
           estimateId: '888',
-          substituteItem: selectedLineItem,
-          sizeString: '2',
-          isReplaceAllEnabled: isReplaceAllEnabled,
+          replacementComponent: selectedLineItem,
+          existingItemSizeString: '2',
+          isReplaceAllInstances: isReplaceAllEnabled,
         };
 
         const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
@@ -665,19 +665,19 @@ describe('EstimateLineItemService', () => {
         const request = httpTestingController.expectOne(
           `${estimateLineItemURI}/v2/estimatelineitem/components/replace`
         );
-        expect(request.request.body.substituteItem.id).toBeUndefined();
+        expect(request.request.body.replacementComponent.id).toBeUndefined();
         expect(request.request.method).toEqual('POST');
         expect(request.request.body.estimateId).toEqual(requestData.estimateId);
-        expect(request.request.body.itemToReplaceId).toEqual(requestData.itemToReplaceId);
-        expect(request.request.body.substituteItem).toEqual(requestData.substituteItem);
-        expect(request.request.body.sizeString).toEqual(requestData.sizeString);
-        expect(request.request.body.itemId).toEqual(requestData.itemId);
+        expect(request.request.body.estimateLineItemId).toEqual(requestData.estimateLineItemId);
+        expect(request.request.body.replacementComponent).toEqual(requestData.replacementComponent);
+        expect(request.request.body.existingItemSizeString).toEqual(requestData.existingItemSizeString);
+        expect(request.request.body.existingItemId).toEqual(requestData.existingItemId);
       })
     );
 
-    it('should call notifyEstimateItemUpdate when request succeeds and contains an itemId', () => {
+    it('should call notifyEstimateItemUpdate when request succeeds and contains an existingItemId', () => {
       // Arrange
-      const requestData = { itemId: 'test-id' };
+      const requestData = { existingItemId: 'test-id' };
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
 
@@ -693,9 +693,9 @@ describe('EstimateLineItemService', () => {
       expect(estimateItemUpdateNotificationsService.notifyEstimateItemUpdate).toHaveBeenCalledTimes(1);
     });
 
-    it('should not call notifyEstimateItemUpdate when request succeeds but request has no itemId', () => {
+    it('should not call notifyEstimateItemUpdate when request succeeds but request has no existingItemId', () => {
       // Arrange
-      const requestData = { otherData: 'test' }; // Missing itemId
+      const requestData = { otherData: 'test' }; // Missing existingItemId
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
 
@@ -713,7 +713,7 @@ describe('EstimateLineItemService', () => {
 
     it('should not call notifyEstimateItemUpdate when request fails', () => {
       // Arrange
-      const requestData = { itemId: 'test-id' };
+      const requestData = { existingItemId: 'test-id' };
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
 

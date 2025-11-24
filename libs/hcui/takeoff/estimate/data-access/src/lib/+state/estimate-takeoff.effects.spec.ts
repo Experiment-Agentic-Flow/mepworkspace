@@ -488,6 +488,20 @@ describe('EstimateTakeoffEffects', () => {
       expect(emits[0]).toEqual(EstimateTakeoffActions.replaceEstimateLineItemSuccess());
 
       expect(serviceSpy).toHaveBeenCalledTimes(1);
+
+      const expectedRequestData = {
+        estimateId: estimateId,
+        isReplaceAllInstances: isReplaceAllEnabled,
+        existingItemId: itemToReplace.itemId,
+        estimateLineItemId: itemToReplace.id,
+        existingItemSizeString: itemToReplace.sizeString,
+        replacementComponent: expect.objectContaining({
+          ...selectedLineItem,
+          id: null,
+        }),
+      };
+      expect(serviceSpy).toHaveBeenCalledWith(expectedRequestData);
+
       expect(successToastSpy).toHaveBeenCalledTimes(1);
       expect(successToastSpy).toHaveBeenCalledWith('Successfully replaced item(s)');
     });
@@ -732,7 +746,9 @@ describe('EstimateTakeoffEffects', () => {
 
       const emits = [];
       effect.updateEstimateLineItemsWbs$.subscribe((action) => emits.push(action));
-      expect(emits[0]).toEqual(EstimateTakeoffActions.updateEstimateLineItemsWbsSuccess({ lineIds: wbsUpdateRequest.lineIds }));
+      expect(emits[0]).toEqual(
+        EstimateTakeoffActions.updateEstimateLineItemsWbsSuccess({ lineIds: wbsUpdateRequest.lineIds })
+      );
 
       expect(serviceSpy).toHaveBeenCalledTimes(1);
       expect(serviceSpy).toHaveBeenCalledWith(wbsUpdateRequest);

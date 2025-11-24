@@ -69,7 +69,7 @@ export class EstimateLineItemService {
     return this.httpClient.post(`${this.estimateLineItemBaseURI}/v2/estimatelineitem/components/replace`, request).pipe(
       tap(() => {
         // Notify when an item was replaced
-        if (request && request.itemId) {
+        if (request && request.existingItemId) {
           this.estimateItemUpdateNotificationsService.notifyEstimateItemUpdate();
         }
       })
