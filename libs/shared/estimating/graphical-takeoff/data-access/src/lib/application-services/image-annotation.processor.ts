@@ -80,6 +80,7 @@ export class ImageAnnotationProcessor {
       order,
       annotations: [
         {
+          angle: 0,
           connectFileId: pendingConnectFileId,
           drawingId,
           groupId: groupId,
