@@ -140,6 +140,7 @@ export const drawingRoutes: Route[] = [
     DrawingFullNamePipe,
     DrawingFullNameCellTemplateComponent,
     AddDrawingsAutoRenameCheckboxComponent,
+    AiSchedulesListComponent,
   ],
   declarations: [
     AddDrawingsComponent,
@@ -172,7 +173,6 @@ export const drawingRoutes: Route[] = [
     ScaleSelectCellTemplateComponent,
     DrawingsConvertedProgressComponent,
     DrawingConversionSummaryComponent,
-    AiSchedulesListComponent,
   ],
   exports: [
     AddDrawingsComponent,
