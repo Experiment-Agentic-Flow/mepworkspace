@@ -1,13 +1,26 @@
 import { Component, ComponentRef, EventEmitter, inject, Input, Output, signal, ViewContainerRef } from '@angular/core';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { AISchedule } from '@hcworkspace/shared/estimating/schedules/model';
+import { TRANSLOCO_SCOPE } from '@jsverse/transloco';
 import { select } from '@ngrx/store';
+import { DxTreeViewModule } from 'devextreme-angular';
+import { featureScopeFactory } from '../../transloco.scope';
 
 @Component({
   selector: 'mep-ai-schedules-list',
   templateUrl: './ai-schedules-list.component.html',
   styleUrl: './ai-schedules-list.component.scss',
-  standalone: false,
+  imports: [
+    DxTreeViewModule
+  ],
+  providers: [
+    {
+      provide: TRANSLOCO_SCOPE,
+      useFactory: featureScopeFactory,
+      multi: true,
+    },
+  ],
+  standalone: true,
 })
 export class AiSchedulesListComponent {
   treeDataSource = signal<any[]>([]);
