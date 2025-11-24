@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { Action } from '@ngrx/store/src/models';
+import { Action } from '@ngrx/store';
 import { of } from 'rxjs';
 import { catchError, map, switchMap, withLatestFrom } from 'rxjs/operators';
 import { LicenseService } from './../../services/license.service';

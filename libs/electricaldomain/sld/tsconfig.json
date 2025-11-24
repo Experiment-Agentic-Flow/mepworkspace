@@ -3,7 +3,6 @@
   "compilerOptions": {
     "importHelpers": true,
     "target": "es2022",
-    "moduleResolution": "bundler",
     "strict": false,
     "noImplicitOverride": true,
     "noPropertyAccessFromIndexSignature": true,
