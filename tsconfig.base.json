@@ -5,7 +5,7 @@
     "sourceMap": true,
     "resolveJsonModule": true,
     "declaration": false,
-    "moduleResolution": "node",
+    "moduleResolution": "bundler",
     "experimentalDecorators": true,
     "downlevelIteration": true,
     "skipLibCheck": true,
