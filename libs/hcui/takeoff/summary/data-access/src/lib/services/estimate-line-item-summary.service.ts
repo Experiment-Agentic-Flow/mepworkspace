@@ -34,22 +34,76 @@ export class EstimateLineItemSummaryService {
     if (!requestOptions.authorizationToken) throw new Error('invalid options: authorization token not provided');
     if (!requestOptions.estimateId) throw new Error('invalid options: estimate id not provided');
 
+    var dataSource: DataSource;
     const options: Options = {
       key: 'id',
-      onBeforeSend: (method: any, options: any) => this.onBeforeSend(method, options, requestOptions),
+      onBeforeSend: async (method: any, options: any) => {
+        options.headers = {
+          Authorization: `Bearer ${requestOptions.authorizationToken}`,
+        };
+        options.cache = true;
+
+        if (method === 'load') {
+          options.url = `${options.url}?rollUpKeys=${JSON.stringify([
+            ...this.rollUpKeys,
+            ...(requestOptions.groupKeys || []),
+          ])}`;
+        }
+
+        if (method === 'update' && options.data?.values) {
+          options.data.estimateId = requestOptions.estimateId;
+
+          const parsed = JSON.parse(options.data.values);
+
+          const propertyName = Object.keys(parsed)[0];
+          switch (propertyName) {
+            case 'netPrice':
+            case 'labor':
+              this.updateRequestWithComponentIdentifiers(dataSource, options);
+              break;
+          }
+        }
+      },
       loadUrl: `${this.estimateLineItemBaseURI}/summary/${requestOptions.estimateId}`,
       updateUrl: `${this.estimateLineItemBaseURI}/v2/estimatelineitem/records`,
       errorHandler: (error) => this.onErrorHandler(error),
     };
 
-    const store = createStore(options);
-    const dataSource = new DataSource({
-      store: store,
+    var customStore = createStore(options);
+    dataSource = new DataSource({
+      store: customStore,
       reshapeOnPush: true,
-      onChanged: () => this.store.dispatch(new SummaryGridLoadSuccess()),
+      onChanged: (e) => this.store.dispatch(new SummaryGridLoadSuccess()),
       filter: ['estimateId', '=', requestOptions.estimateId],
     });
-    return { store, dataSource };
+    return { store: customStore, dataSource };
+  }
+
+  private updateRequestWithComponentIdentifiers(dataSource: DataSource<any, any>, options: any) {
+    // Find the item in the current data source that matches the composite key sent in the update request125
+    let updateItem;
+    const itemsStack = [...dataSource.items()];
+    while (itemsStack.length > 0) {
+      const item = itemsStack.pop();
+
+      const rowKey = item.id;
+      const updateKey = JSON.parse(options.data.key);
+      if (
+        updateKey.length === rowKey.length &&
+        updateKey.every((updateKeyEntry, index) => updateKeyEntry === rowKey[index])
+      ) {
+        updateItem = item;
+        break;
+      }
+    }
+
+    if (updateItem) {
+      // No longer need to send the composite key that bloats the request. Endpoint is re-used for other updates (discount) so we cannot remove entirely at this time
+      options.data.key = JSON.stringify([]);
+      options.data.itemId = updateItem.itemId;
+      options.data.sizeString = updateItem.sizeString;
+      options.data.alternateReplacedId = updateItem.replacedId;
+    }
   }
 
   getNotifications(estimateId: string): Observable<SummaryNotification> {
@@ -89,36 +143,17 @@ export class EstimateLineItemSummaryService {
     );
   }
 
-  private onBeforeSend(method: any, options: any, requestOptions: SummaryRequestOptions): any {
-    options.headers = {
-      Authorization: `Bearer ${requestOptions.authorizationToken}`,
-    };
-    options.cache = true;
-
-    if (method === 'load') {
-      options.url = `${options.url}?rollUpKeys=${JSON.stringify([
-        ...this.rollUpKeys,
-        ...(requestOptions.groupKeys || []),
-      ])}`;
-    }
-
-    if (method === 'update') {
-      if (options.data) {
-        options.data.estimateId = requestOptions.estimateId;
-      }
-    }
-
-    return options;
-  }
-
   private onErrorHandler(error: Error) {
     this.mepToastService.error('Something went wrong. Please try again later.');
   }
 
   getSummary(estimateId: string) {
     return this.httpClient.get<any>(
-      this.estimateLineItemBaseURI + '/summary/' + estimateId + `?rollUpKeys=${JSON.stringify([...this.rollUpKeys])}` + `&sort=[{"selector":"isDesignation","desc":true}]`,
-
+      this.estimateLineItemBaseURI +
+        '/summary/' +
+        estimateId +
+        `?rollUpKeys=${JSON.stringify([...this.rollUpKeys])}` +
+        `&sort=[{"selector":"isDesignation","desc":true}]`
     );
   }
 }
