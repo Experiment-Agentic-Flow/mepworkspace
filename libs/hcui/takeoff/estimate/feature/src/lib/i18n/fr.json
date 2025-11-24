@@ -114,6 +114,12 @@
     "replaceCustomItemsText": "{{numberOfLineItems}} élément(s) identique(s) dans la liste d'articles seront remplacés.",
     "replaceFavoritesLuckinsError": "Échec du remplacement de l'élément par le favori sélectionné"
   },
+  "replaceAssembly": {
+    "title": "Remplacer l'assemblage",
+    "closeButtonTooltip": "Fermer",
+    "cancel": "Annuler",
+    "replaceButton": "Remplacer l'assemblage"
+  },
   "footer": {
     "nextSummary": "Suivant: Aperçu"
   },
