@@ -2015,6 +2015,28 @@ describe('AnnotationsSelectors', () => {
               user: { id: 'userId1' } as AnnotationGroupUser,
               customDescription: 'pathway2',
             } as AnnotationGroup,
+            {
+              annotations: [
+                {
+                  groupType: AnnotationGroupType.avoidanceArea,
+                  layerId: 'layerId1',
+                  visible: true,
+                } as Annotation,
+              ],
+              user: { id: 'userId1' } as AnnotationGroupUser,
+              customDescription: 'avoidanceArea1',
+            } as AnnotationGroup,
+            {
+              annotations: [
+                {
+                  groupType: AnnotationGroupType.avoidanceArea,
+                  layerId: 'layerId1',
+                  visible: true,
+                } as Annotation,
+              ],
+              user: { id: 'userId1' } as AnnotationGroupUser,
+              customDescription: 'avoidanceArea2',
+            } as AnnotationGroup,
           ] as AnnotationGroup[],
           pendingAnnotationGroupsById: {},
           drawingId: 'anotherDrawingId',
@@ -2033,6 +2055,10 @@ describe('AnnotationsSelectors', () => {
             pathways: {
               pathway1: { checked: true, isVisible: true },
               pathway2: { checked: false, isVisible: true },
+            },
+            avoidanceAreas: {
+              avoidanceArea1: { checked: true, isVisible: true },
+              avoidanceArea2: { checked: false, isVisible: true },
             },
             workspaces: {
               workspace1: { checked: true, isVisible: true },
@@ -2094,6 +2120,17 @@ describe('AnnotationsSelectors', () => {
             } as Annotation,
           ],
           customDescription: 'pathway1',
+          user: { id: 'userId1' } as AnnotationGroupUser,
+        } as AnnotationGroup,
+        {
+          annotations: [
+            {
+              groupType: AnnotationGroupType.avoidanceArea,
+              layerId: 'layerId1',
+              visible: true,
+            } as Annotation,
+          ],
+          customDescription: 'avoidanceArea1',
           user: { id: 'userId1' } as AnnotationGroupUser,
         } as AnnotationGroup,
       ] as AnnotationGroup[]);

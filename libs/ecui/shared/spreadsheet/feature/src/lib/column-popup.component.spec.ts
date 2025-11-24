@@ -165,13 +165,13 @@ describe(ColumnPopupComponent.name, () => {
     component.formatDateTimeChanged('Date.DI');
     component.formatDateTimeChanged('Time.T1');
     component.formatDateTimeChanged('Time.TI');
-    const spy = spyOn(component,'onOk')
+    const spy = jest.spyOn(component,'onOk')
     component.onKeyUpInput({ key: KeyboardEventKey.Enter } as KeyboardEvent);
     expect(spy).toHaveBeenCalled()
 
     component.onKeyUpInput({ key: KeyboardEventKey.Space } as KeyboardEvent);
 
-    const spy1 = spyOn(component,'onCancel')
+    const spy1 = jest.spyOn(component,'onCancel')
     component.onKeyDown({ key: KeyboardEventKey.Escape } as KeyboardEvent);
     expect(spy1).toHaveBeenCalled()
     component.onKeyDown({ key: KeyboardEventKey.Space } as KeyboardEvent);
