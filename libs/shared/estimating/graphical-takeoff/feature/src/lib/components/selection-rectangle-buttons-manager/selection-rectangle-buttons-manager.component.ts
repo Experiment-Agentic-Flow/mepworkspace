@@ -4,10 +4,10 @@ import { SelectionRectangle, SelectionRectangleStatus } from '@hcworkspace/share
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { SelectionRectangleButtonItem } from '../../models/selection-rectangle-button-item';
-import { AISchedule } from '@hcworkspace/shared/estimating/content/assembly-library/model';
 import { Actions, ofType } from '@ngrx/effects';
 import { getAiDesignationsSuccess } from '@hcworkspace/shared/estimating/schedules/data-access';
 import { filter } from 'rxjs';
+import { AISchedule } from '@hcworkspace/shared/estimating/schedules/model';
 
 @Component({
   selector: 'mep-selection-rectangle-buttons-manager',
