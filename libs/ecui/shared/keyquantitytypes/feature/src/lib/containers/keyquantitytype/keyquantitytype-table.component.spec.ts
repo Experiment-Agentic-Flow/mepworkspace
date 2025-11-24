@@ -65,7 +65,7 @@ describe('KeyQuantityTypeTableComponent', () => {
       imports: [
         PrimaryButtonComponent,
         BreadcrumbComponent,
-        TableComponent,
+        MockComponent(TableComponent),
         SpinnerComponent,
         BsSimpleModalComponent,
         TextInputComponent,

@@ -2,8 +2,10 @@ import { createFeatureSelector, createSelector } from "@ngrx/store";
 import { ADMIN_ASSIST_FEATURE_KEY, AdminAssistState } from "./admin-assist.reducer";
 
 const getAdminAssistState = createFeatureSelector<AdminAssistState>(ADMIN_ASSIST_FEATURE_KEY);
-const getDistributorsSummary = createSelector(getAdminAssistState, (state: AdminAssistState) => state.distributorsSummary);
+const getDistributorSummary = createSelector(getAdminAssistState, (state: AdminAssistState) => state.distributorSummary);
+const getCompanySearchResults = createSelector(getAdminAssistState, (state: AdminAssistState) => state.companySearchResults);
 
 export const adminAssistQuery = { 
-    getDistributorsSummary
+    getDistributorSummary,
+    getCompanySearchResults
 };

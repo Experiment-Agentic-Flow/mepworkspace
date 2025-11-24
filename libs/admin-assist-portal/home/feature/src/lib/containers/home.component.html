@@ -10,7 +10,7 @@
 
           <span class="title-text">{{ t('title') }}</span>
 
-          <span *ngIf="distributorsSummary; else noData" class="subtitle-text">{{ t('subtitle', { lastUpdate: lastUpdate }) }}</span>
+          <span *ngIf="distributorSummary; else noData" class="subtitle-text">{{ t('subtitle', { lastUpdate: lastUpdate }) }}</span>
         </div>
 
         <img src="assets/images/customer-support.png" alt="Customer Support" width="auto" height="auto"/>
@@ -26,7 +26,7 @@
           </div>
 
           <div class="flex-row align-items-baseline">
-            <modus-wc-tooltip *ngIf="distributorsSummary; else noData" [content]="distributorHqsCount | number:'1.0-0'" position="bottom">
+            <modus-wc-tooltip *ngIf="distributorSummary; else noData" [content]="distributorHqsCount | number:'1.0-0'" position="bottom">
               <span class="count">{{ distributorHqsCount | number:'1.0-0'}}</span>
             </modus-wc-tooltip>
 
@@ -51,7 +51,7 @@
           </div>
 
           <div class="flex-row align-items-baseline">
-            <modus-wc-tooltip *ngIf="distributorsSummary; else noData" [content]="distributorBranchesCount | number:'1.0-0'" position="bottom">
+            <modus-wc-tooltip *ngIf="distributorSummary; else noData" [content]="distributorBranchesCount | number:'1.0-0'" position="bottom">
               <span class="count">{{ distributorBranchesCount | number:'1.0-0' }}</span>
             </modus-wc-tooltip>
             
@@ -153,7 +153,7 @@
             </div>
 
             <div class="flex-row align-items-baseline">
-              <modus-wc-tooltip *ngIf="distributorsSummary; else noData" [content]="relationshipsApprovedCount | number:'1.0-0'" position="bottom">
+              <modus-wc-tooltip *ngIf="distributorSummary; else noData" [content]="relationshipsApprovedCount | number:'1.0-0'" position="bottom">
                 <span class="count">{{ relationshipsApprovedCount | number:'1.0-0' }}</span>
               </modus-wc-tooltip>
 
@@ -178,7 +178,7 @@
             </div>
 
             <div class="flex-row align-items-baseline">
-              <modus-wc-tooltip *ngIf="distributorsSummary; else noData" [content]="newlyApprovedRelationshipsCount | number:'1.0-0'" position="bottom">
+              <modus-wc-tooltip *ngIf="distributorSummary; else noData" [content]="newlyApprovedRelationshipsCount | number:'1.0-0'" position="bottom">
                 <span class="count">{{ newlyApprovedRelationshipsCount | number:'1.0-0' }}</span>
               </modus-wc-tooltip>
 
@@ -202,7 +202,7 @@
               <span class="card-title">{{ t('priceFile') }}</span>
             </div>
 
-            <modus-wc-tooltip *ngIf="distributorsSummary; else noData" [content]="priceFilesCount" position="bottom">
+            <modus-wc-tooltip *ngIf="distributorSummary; else noData" [content]="priceFilesCount" position="bottom">
               <span class="count" [ngClass]="{'red': priceFilesCount > 0 }">{{ priceFilesCount }}</span>
             </modus-wc-tooltip>
 
