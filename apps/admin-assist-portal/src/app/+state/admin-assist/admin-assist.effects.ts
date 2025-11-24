@@ -4,9 +4,12 @@ import { catchError, concat, map, of, switchMap, withLatestFrom } from 'rxjs';
 import { AdminAssistService } from '../../services/admin-assist.service';
 import {
   AdminAssistActionTypes,
-  LoadDistributorsSummaryFailure,
-  LoadDistributorsSummarySuccess,
-  ResetDistributorsSummaryCache,
+  LoadDistributorSummaryFailure,
+  LoadDistributorSummarySuccess,
+  ResetDistributorSummaryCache,
+  SearchDistributorBranches,
+  SearchDistributorBranchesFailure,
+  SearchDistributorBranchesSuccess,
 } from './admin-assist.actions';
 import { AdminAssistFacade } from './admin-assist.facade';
 
@@ -20,38 +23,59 @@ export class AdminAssistEffects {
     private adminAssistService: AdminAssistService
   ) {}
 
-  loadDistributorsSummary$ = createEffect(() =>
+  loadDistributorSummary$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(AdminAssistActionTypes.LoadDistributorsSummary),
-      withLatestFrom(this.adminAssistFacade.distributorsSummary$),
-      switchMap(([_, distributorsSummaryCached]) => {
+      ofType(AdminAssistActionTypes.LoadDistributorSummary),
+      withLatestFrom(this.adminAssistFacade.distributorSummary$),
+      switchMap(([_, distributorSummaryCached]) => {
         const FIFTEEN_MIN = 15 * 60 * 1000;
 
         if (!isBrowserRefreshed &&
-          distributorsSummaryCached?.lastCacheRefresh &&
-          Date.now() - new Date(distributorsSummaryCached.lastCacheRefresh).getTime() < FIFTEEN_MIN
+          distributorSummaryCached?.lastCacheRefresh &&
+          Date.now() - new Date(distributorSummaryCached.lastCacheRefresh).getTime() < FIFTEEN_MIN
         ) {
-          return of(new LoadDistributorsSummarySuccess(distributorsSummaryCached));
+          return of(new LoadDistributorSummarySuccess(distributorSummaryCached));
         }
 
         isBrowserRefreshed = false;
 
         return concat(
-          of(new ResetDistributorsSummaryCache()), //clear existing data from state to display skeleton loader
-          this.adminAssistService.getDistributorsSummary().pipe(
-            map((distributorsSummary) => {
-              if (distributorsSummary) {
-                let response = { ...distributorsSummary, lastCacheRefresh: new Date() };
-                return new LoadDistributorsSummarySuccess(response);
+          of(new ResetDistributorSummaryCache()), //clear existing data from state to display skeleton loader
+          this.adminAssistService.getDistributorSummary().pipe(
+            map((distributorSummary) => {
+              if (distributorSummary) {
+                let response = { ...distributorSummary, lastCacheRefresh: new Date() };
+                return new LoadDistributorSummarySuccess(response);
               } else {
-                return new LoadDistributorsSummaryFailure('No distributor summaries found.');
+                return new LoadDistributorSummaryFailure('No distributor summaries found.');
               }
             }),
             catchError((error) => {
-              console.error('Distributors Summary Load Error', error);
-              return of(new LoadDistributorsSummaryFailure(error));
+              console.error('Distributor Summary Load Error', error);
+              return of(new LoadDistributorSummaryFailure(error));
             })
           )
+        );
+      })
+    )
+  );
+
+  searchDistributorBranches$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AdminAssistActionTypes.SearchDistributorBranches),
+      switchMap((action: SearchDistributorBranches) => {
+        return this.adminAssistService.searchDistributorBranches(action.request).pipe(
+          map((companySearchResults) => {
+            if(companySearchResults) {
+              return new SearchDistributorBranchesSuccess(companySearchResults);
+            } else {
+              return new SearchDistributorBranchesFailure('No search results found.');
+            }
+          }),
+          catchError((error) => {
+            console.error('Search Distributor Branches Error', error);
+            return of(new SearchDistributorBranchesFailure(error));
+          })
         );
       })
     )

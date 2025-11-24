@@ -1,13 +1,12 @@
-import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit, Signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Observable } from 'rxjs';
-import { CableFacade, CableThermalInsulation, CableThermalInsulationOptions } from '@hcworkspace/electricaldomain/cable/data-access';
-import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
-import { isNumberValid } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, OnInit, Signal } from '@angular/core';
 import { FormsModule, NgModel } from '@angular/forms';
+import { CableFacade, CableThermalInsulation, CableThermalInsulationOptions } from '@hcworkspace/electricaldomain/cable/data-access';
 import { OverrideButtonsComponent } from '@hcworkspace/electricaldomain/common/components/override-buttons';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { isNumberValid } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
+import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { map, Observable } from 'rxjs';
 
 @Component({
     selector: 'mep-cable-distance-ui',
@@ -27,20 +26,21 @@ export class CableDistanceUi implements OnInit {
   calculatedCi$: Observable<number | undefined>;
   isInputEnabledSignal: Signal<boolean>; 
 
-  overrideCi: number | null = null;
-
   private isDistanceValid: boolean;
   private isOverrideCiValid: boolean;
 
   constructor(private cableFacade: CableFacade) {
-    this.cableThermalInsulation$ = cableFacade.thermalInsulation$;
+    this.cableThermalInsulation$ = cableFacade.thermalInsulation$.pipe(
+      map(thermalInsulation => {
+        // Return a copy to avoid mutating the state directly
+        return { ...thermalInsulation };
+      })
+    );;
     this.cableThermalInsulationOptions$ = cableFacade.fetchedthermalInsulationOptions$;
     this.calculatedCi$ = cableFacade.fetchedCalculatedCi$;
     this.isDistanceValid = true;
     this.isOverrideCiValid = true;
     this.isInputEnabledSignal = cableFacade.inputEnabledSignal;
-
-    cableFacade.thermalInsulation$.pipe(takeUntilDestroyed()).subscribe(ctp => this.overrideCi = ctp?.overrideCi ?? null);
   }
   
   ngOnInit() {

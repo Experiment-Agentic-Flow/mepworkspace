@@ -47,7 +47,6 @@ export enum QuantityTakeoffManagerActionTypes {
   AddTakeoffEntrySuccess = '[Quantity Takeoff Manager] Add Takeoff Entry Success',
   AddTakeoffEntryFailure = '[Quantity Takeoff Manager] Add Takeoff Entry Failure',
   DeleteManualTakeoff = '[Quantity Takeoff Manager] Delete Manual Takeoff',
-  RequestAddElement = '[Quantity Takeoff Manager] Request Add Element',
 }
 
 export const rowSelected = createAction(
@@ -197,7 +196,7 @@ export const setFieldsToProject = createAction(
 
 export const addTakeoffEntry = createAction(
   QuantityTakeoffManagerActionTypes.AddTakeoffEntry,
-  props<{ manualTakeoffEntries: ConnectFileItem[] }>()
+  props<{ manualTakeoffEntries: ConnectFileItem[]; parentToUpdate?: ConnectFileItem }>()
 );
 
 export const addTakeoffEntrySuccess = createAction(
@@ -214,7 +213,3 @@ export const deleteManualTakeoff = createAction(
   QuantityTakeoffManagerActionTypes.DeleteManualTakeoff,
   props<{ id: string }>()
 );
-
-export const requestAddElement = createAction(
-  QuantityTakeoffManagerActionTypes.RequestAddElement
-); 

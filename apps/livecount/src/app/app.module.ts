@@ -336,7 +336,6 @@ import { TranslocoHttpLoader } from './transloco.loader';
         feature_mergeSplit: signal(true),
         feature_multiPage: signal(true),
         feature_ai_takeoff_receptacles: featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutomateTakeoffReceptacles'),
-        feature_ai_takeoff_schedules: featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutomateTakeoffSchedules'),
         feature_ai_takeoff_all: computed(
           () => !disableAiFeatures() && featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutomateTakeoffAll')()
         ),
@@ -353,6 +352,9 @@ import { TranslocoHttpLoader } from './transloco.loader';
         feature_autoBranching: computed(
           () => !disableAiFeatures() && featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutoBranching')()
         ),
+        feature_ai_takeoff_schedules: computed(
+        () => !disableAiFeatures() && featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutomateTakeoffSchedules')()
+      ),
       };
     }),
     provideGraphicalTakeoffSettingsConfig(() => {
