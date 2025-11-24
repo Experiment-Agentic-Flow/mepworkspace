@@ -277,7 +277,7 @@ describe('TakeoffAuditTrailComponent', () => {
         .injector.get(TakeoffAuditTrailGridComponent);
 
       // Act
-      auditTrailGrid.replaceSelectedRowClicked.emit(<any>[{ id: 'item-id' }]);
+      auditTrailGrid.replaceItemClicked.emit(<any>[{ id: 'item-id' }]);
       fixture.detectChanges();
 
       const replacePanel = fixture.debugElement
@@ -295,7 +295,7 @@ describe('TakeoffAuditTrailComponent', () => {
         .injector.get(TakeoffAuditTrailGridComponent);
 
       // Act
-      auditTrailGrid.replaceSelectedRowClicked.emit(<any>{ description: 'item-description' });
+      auditTrailGrid.replaceItemClicked.emit(<any>{ description: 'item-description' });
       fixture.detectChanges();
 
       const replacePanel = fixture.debugElement
