@@ -28,9 +28,7 @@ export class ModelPanelComponent {
   activeTab = signal<'models' | 'assemblies' | 'workPackages'>('models');
   
   // Model visibility states (modelId -> visible)
-  modelVisibility = signal<Map<string, boolean>>(new Map([
-    ['duct-spool-example.trb', true] // Default model is visible
-  ]));
+  modelVisibility = signal<Map<string, boolean>>(new Map());
   
   // Loading states for each model (modelId -> isLoading)
   modelLoading = signal<Map<string, boolean>>(new Map());
@@ -207,89 +205,16 @@ export class ModelPanelComponent {
   }
 
   /**
-   * Toggle model visibility and load/unload from viewer
+   * Toggle model visibility and emit event to parent viewer
    */
-  async toggleModelVisibility(modelId: string): Promise<void> {
+  toggleModelVisibility(modelId: string): void {
     const isCurrentlyVisible = this.isModelVisible(modelId);
     const newVisibilityState = !isCurrentlyVisible;
     
     console.log(`🔄 Toggling model "${modelId}" from ${isCurrentlyVisible} to ${newVisibilityState}`);
     
-    // Set loading state
-    this.modelLoading.update(map => {
-      const newMap = new Map(map);
-      newMap.set(modelId, true);
-      return newMap;
-    });
-    
-    try {
-      if (newVisibilityState) {
-        // Load the model
-        await this.loadModelToViewer(modelId);
-      } else {
-        // Unload the model
-        await this.unloadModelFromViewer(modelId);
-      }
-      
-      // Update visibility state
-      this.modelVisibility.update(map => {
-        const newMap = new Map(map);
-        newMap.set(modelId, newVisibilityState);
-        return newMap;
-      });
-      
-      // Emit event to parent component
-      this.modelVisibilityChanged.emit({ modelId, visible: newVisibilityState });
-      console.log(`✅ Model "${modelId}" ${newVisibilityState ? 'loaded' : 'unloaded'} successfully`);
-    } catch (error) {
-      console.error(`❌ Failed to ${newVisibilityState ? 'load' : 'unload'} model "${modelId}":`, error);
-    } finally {
-      // Clear loading state
-      this.modelLoading.update(map => {
-        const newMap = new Map(map);
-        newMap.set(modelId, false);
-        return newMap;
-      });
-    }
-  }
-  
-  /**
-   * Load a model from Trimble Connect to the viewer
-   */
-  private async loadModelToViewer(modelId: string): Promise<void> {
-    console.log(`📥 Loading model ${modelId} to viewer...`);
-    
-    // Find the file in tcFiles
-    const file = this.tcFiles().find(f => f.id === modelId);
-    if (!file) {
-      throw new Error(`File ${modelId} not found in TC files`);
-    }
-    
-    // Get the selected project
-    const project = this.selectedProject();
-    if (!project) {
-      throw new Error('No project selected');
-    }
-    
-    // TODO: Get download URL from Trimble Connect and load into viewer
-    // For now, we'll emit an event to the parent component to handle the actual loading
-    console.log(`📦 Model to load: ${file.nm} from project ${project.name}`);
-    
-    // Simulate loading delay
-    await new Promise(resolve => setTimeout(resolve, 1000));
-  }
-  
-  /**
-   * Unload a model from the viewer
-   */
-  private async unloadModelFromViewer(modelId: string): Promise<void> {
-    console.log(`📤 Unloading model ${modelId} from viewer...`);
-    
-    // TODO: Remove model from viewer
-    // For now, we'll emit an event to the parent component to handle the actual unloading
-    
-    // Simulate unloading delay
-    await new Promise(resolve => setTimeout(resolve, 500));
+    // Emit event to parent component to handle loading/unloading
+    this.modelVisibilityChanged.emit({ modelId, visible: newVisibilityState });
   }
 
   /**

@@ -2,6 +2,7 @@ import { Component, CUSTOM_ELEMENTS_SCHEMA, signal, AfterViewInit, ElementRef, V
 import { CommonModule } from '@angular/common';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { ModelPanelComponent } from './components/model-panel/model-panel.component';
+import { ProjectFilesFacade } from '@hcworkspace/shared/platform/project-files/data-access';
 
 @Component({
   selector: 'fabui-viewer-3d',
@@ -13,14 +14,17 @@ import { ModelPanelComponent } from './components/model-panel/model-panel.compon
 })
 export class Viewer3dComponent implements OnInit, AfterViewInit {
   private featureFlagsApi = inject(FeatureFlagsApi);
+  private projectFilesFacade = inject(ProjectFilesFacade);
   
   // Feature flag for 3D viewer
   show3DViewer!: Signal<boolean>;
   @ViewChild('viewer', { read: ElementRef }) viewerElement?: ElementRef;
   @ViewChild(ModelPanelComponent) modelPanel?: ModelPanelComponent;
   
-  modelUrl = signal<string>('/assets/models/duct-spool-example.trb');
   viewerInstance: any = null; // Will hold the Web3D viewer instance
+  
+  // Track loaded TC models: modelId -> { url, fileId }
+  private loadedTCModels = new Map<string, { url: string; fileId: string }>();
   
   constructor() {
     // Initialize feature flag in constructor (Mike's pattern)
@@ -111,12 +115,24 @@ export class Viewer3dComponent implements OnInit, AfterViewInit {
       this.modelPanel.setModelLoading(event.modelId, true);
     }
 
-    // Perform the load/unload operation
-    await this.setModelVisibility(event.modelId, event.visible);
-
-    // Clear loading state
-    if (this.modelPanel) {
-      this.modelPanel.setModelLoading(event.modelId, false);
+    try {
+      // Perform the load/unload operation
+      await this.setModelVisibility(event.modelId, event.visible);
+      
+      // Update visibility state in the panel after successful load/unload
+      if (this.modelPanel) {
+        const currentVisibility = this.modelPanel.modelVisibility();
+        const newVisibility = new Map(currentVisibility);
+        newVisibility.set(event.modelId, event.visible);
+        this.modelPanel.modelVisibility.set(newVisibility);
+      }
+    } catch (error) {
+      console.error(`❌ Failed to ${event.visible ? 'load' : 'unload'} model:`, error);
+    } finally {
+      // Clear loading state
+      if (this.modelPanel) {
+        this.modelPanel.setModelLoading(event.modelId, false);
+      }
     }
   }
 
@@ -177,10 +193,35 @@ export class Viewer3dComponent implements OnInit, AfterViewInit {
     
     try {
       if (visible) {
-        // ✅ LOAD MODEL - using viewer.load() API
-        console.log(`📥 Loading model from: ${this.modelUrl()}`);
+        // ✅ LOAD MODEL - Check if it's a TC file or local file
+        let modelLoadUrl: string;
         
-        const model = await this.viewerInstance.load(this.modelUrl(), {
+        // Check if this is a Trimble Connect file (has TC file ID format)
+        // TC file IDs are typically alphanumeric like "woC32em2Fb0"
+        const isTCFile = modelId.length < 20 && !modelId.includes('/') && !modelId.includes('.');
+        
+        if (isTCFile) {
+          console.log(`📥 Loading Trimble Connect model: ${modelId}`);
+          
+          // Get download URL from Trimble Connect
+          const downloadUrlResponse = await this.projectFilesFacade.getConnectFileDownloadUrl(modelId);
+          modelLoadUrl = downloadUrlResponse.url;
+          
+          // Store TC model info for later unloading
+          this.loadedTCModels.set(modelId, {
+            url: modelLoadUrl,
+            fileId: modelId
+          });
+          
+          console.log(`✅ Got TC download URL: ${modelLoadUrl.substring(0, 100)}...`);
+        } else {
+          // Local file path (e.g., /assets/models/example.trb)
+          console.log(`📥 Loading local model from path: ${modelId}`);
+          modelLoadUrl = modelId;
+        }
+        
+        // Load the model into the viewer
+        const model = await this.viewerInstance.load(modelLoadUrl, {
           modelId: modelId,
           fitToView: true
         });
@@ -188,23 +229,33 @@ export class Viewer3dComponent implements OnInit, AfterViewInit {
         console.log(`✅ Model loaded successfully:`, model);
       } else {
         // ❌ UNLOAD MODEL - using viewer.unload() API
-        // This actually removes the model from memory (like UX prototype)
         console.log(`📤 Unloading model: "${modelId}"`);
         
         // Get the actual modelId from loaded models
         const models = await this.viewerInstance.getModels();
         console.log(`📦 Currently loaded models:`, models.map((m: any) => m.modelId));
         
-        // Find the matching model
-        // Filter out 'markup' models and match by the .trb extension
-        const trbModels = models.filter((m: any) => 
-          m.modelId.endsWith('.trb') || m.modelId.includes('model-')
-        );
+        // Try to find the model by exact modelId match first
+        let matchingModel = models.find((m: any) => m.modelId === modelId);
         
-        console.log(`📦 TRB models:`, trbModels.map((m: any) => m.modelId));
+        // If not found, try to match by TC file ID (stored in loadedTCModels)
+        if (!matchingModel && this.loadedTCModels.has(modelId)) {
+          console.log(`🔍 Looking for TC model with fileId: ${modelId}`);
+          // The viewer might have assigned a different modelId, so find it by matching URL or other properties
+          matchingModel = models.find((m: any) => 
+            m.modelId.includes(modelId) || 
+            (!m.modelId.includes('markup') && m.modelId.endsWith('.trb'))
+          );
+        }
         
-        // Match the first .trb model (excluding 'markup')
-        const matchingModel = trbModels.length > 0 ? trbModels[0] : null;
+        // Fallback: find any .trb model (for backward compatibility with local models)
+        if (!matchingModel) {
+          const trbModels = models.filter((m: any) => 
+            !m.modelId.includes('markup') && 
+            (m.modelId.endsWith('.trb') || m.modelId.endsWith('.ifc') || m.modelId.endsWith('.rvt'))
+          );
+          matchingModel = trbModels.length > 0 ? trbModels[0] : null;
+        }
         
         if (matchingModel) {
           console.log(`🎯 Found model to unload: "${matchingModel.modelId}"`);
@@ -213,9 +264,13 @@ export class Viewer3dComponent implements OnInit, AfterViewInit {
             fitToView: true  // Re-fit camera after unloading
           });
           
+          // Clean up TC model tracking
+          this.loadedTCModels.delete(modelId);
+          
           console.log(`✅ Model unloaded successfully`);
         } else {
-          console.warn(`⚠️ No TRB model found to unload. Available:`, models.map((m: any) => m.modelId));
+          console.warn(`⚠️ No model found to unload with ID: ${modelId}`);
+          console.warn(`   Available models:`, models.map((m: any) => m.modelId));
         }
       }
     } catch (error) {
