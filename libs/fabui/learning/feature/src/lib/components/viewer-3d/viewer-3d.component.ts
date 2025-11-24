@@ -26,6 +26,10 @@ export class Viewer3dComponent implements OnInit, AfterViewInit {
   // Track loaded TC models: modelId -> { url, fileId }
   private loadedTCModels = new Map<string, { url: string; fileId: string }>();
   
+  // Track current model URL for toolbar initialization
+  // The toolbar requires a model-url to initialize properly
+  currentModelUrl = signal<string | null>(null);
+  
   constructor() {
     // Initialize feature flag in constructor (Mike's pattern)
     this.show3DViewer = this.featureFlagsApi.getFlagStatus('Corsa_ProjectDetails_3DViewer');
@@ -220,6 +224,10 @@ export class Viewer3dComponent implements OnInit, AfterViewInit {
           modelLoadUrl = modelId;
         }
         
+        // ⭐ Set the current model URL to trigger toolbar initialization
+        // The fab-3d-viewer toolbar requires model-url attribute to initialize properly
+        this.currentModelUrl.set(modelLoadUrl);
+        
         // Load the model into the viewer
         const model = await this.viewerInstance.load(modelLoadUrl, {
           modelId: modelId,
@@ -266,6 +274,13 @@ export class Viewer3dComponent implements OnInit, AfterViewInit {
           
           // Clean up TC model tracking
           this.loadedTCModels.delete(modelId);
+          
+          // Clear the current model URL if no models remain
+          const remainingModels = await this.viewerInstance.getModels();
+          const nonMarkupModels = remainingModels.filter((m: any) => !m.modelId.includes('markup'));
+          if (nonMarkupModels.length === 0) {
+            this.currentModelUrl.set(null);
+          }
           
           console.log(`✅ Model unloaded successfully`);
         } else {
