@@ -1,0 +1,2 @@
+export { HierarchyType, PropertyType, GeometryType as TrimbimGeometryType, IdentifierType, Sidedness, LineStyle, AlignmentType, OwnerHistoryState, OwnerHistoryChangeAction } from "./TrimBim_generated/index.js";
+//# sourceMappingURL=public-interfaces.js.map
