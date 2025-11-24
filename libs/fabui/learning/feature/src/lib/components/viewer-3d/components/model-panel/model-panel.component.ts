@@ -1,8 +1,11 @@
 import { Component, signal, output, input, CUSTOM_ELEMENTS_SCHEMA, HostListener, ElementRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { 
   ModusWcButton
 } from '@trimble-oss/moduswebcomponents-angular';
+import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
+import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 
 @Component({
   selector: 'fabui-model-panel',
@@ -38,19 +41,56 @@ export class ModelPanelComponent {
   private startX = 0;
   private startWidth = 0;
   
+  // Trimble Connect project selection state  
+  tcProjects = signal<ProjectResponse[]>([]);
+  selectedProject = signal<ProjectResponse | null>(null);
+  showProjectDropdown = signal<boolean>(false);
+  loadingProjects = signal<boolean>(false);
+  
   // Output event when panel is closed
   closed = output<void>();
   
   // Output event when model visibility changes
   modelVisibilityChanged = output<{ modelId: string; visible: boolean }>();
+  
+  // Output event when TC project is selected
+  projectSelected = output<ProjectResponse>();
 
-  constructor(private elementRef: ElementRef) {}
+  constructor(
+    private elementRef: ElementRef,
+    private projectsFacade: ProjectsFacade
+  ) {
+    console.log('🔧 ModelPanelComponent: constructor - subscribing to TC projects');
+    
+    // Subscribe to Trimble Connect projects from NgRx store
+    this.projectsFacade.allUserProjects$
+      .pipe(takeUntilDestroyed())
+      .subscribe((projects) => {
+        console.log('📦 TC Projects received:', projects.length, projects);
+        this.tcProjects.set(projects);
+        this.loadingProjects.set(false);
+        
+        // Auto-select first project if none selected and projects available
+        if (!this.selectedProject() && projects.length > 0) {
+          this.selectedProject.set(projects[0]);
+          this.projectSelected.emit(projects[0]);
+          console.log('✅ Auto-selected first TC project:', projects[0].name);
+        }
+      });
+  }
 
   /**
    * Toggle panel open/close
    */
+  /**
+   * Toggle the panel open/close
+   */
   toggle(): void {
-    this.isOpen.update(value => !value);
+    if (this.isOpen()) {
+      this.close();
+    } else {
+      this.open();
+    }
   }
 
   /**
@@ -58,6 +98,15 @@ export class ModelPanelComponent {
    */
   open(): void {
     this.isOpen.set(true);
+    
+    // Load Trimble Connect projects when panel opens if not already loaded
+    if (this.tcProjects().length === 0) {
+      console.log('🚀 Loading TC projects...');
+      this.loadingProjects.set(true);
+      this.projectsFacade.loadCustomerProjects();
+    } else {
+      console.log('✅ TC projects already loaded:', this.tcProjects().length);
+    }
   }
 
   /**
@@ -149,5 +198,42 @@ export class ModelPanelComponent {
     document.removeEventListener('mousemove', this.onResizeMove);
     document.removeEventListener('mouseup', this.onResizeEnd);
   };
+
+  /**
+   * Get display name for selected project
+   */
+  getSelectedProjectName(): string {
+    const project = this.selectedProject();
+    return project ? project.name : 'Select a Project';
+  }
+
+  /**
+   * Toggle project dropdown visibility
+   */
+  toggleProjectDropdown(): void {
+    this.showProjectDropdown.update(value => !value);
+  }
+
+  /**
+   * Select a TC project from dropdown
+   */
+  selectProjectFromDropdown(project: ProjectResponse): void {
+    this.selectedProject.set(project);
+    this.showProjectDropdown.set(false);
+    this.projectSelected.emit(project);
+  }
+
+  /**
+   * Close dropdown when clicking outside
+   */
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: MouseEvent): void {
+    const target = event.target as HTMLElement;
+    const clickedInside = this.elementRef.nativeElement.contains(target);
+    
+    if (!clickedInside && this.showProjectDropdown()) {
+      this.showProjectDropdown.set(false);
+    }
+  }
 }
 

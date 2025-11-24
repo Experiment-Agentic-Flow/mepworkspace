@@ -11,4 +11,6 @@ export const environment: IEnvironment = {
   type: 'prod',
   region: 'NA',
   featureFlagURI: 'https://services.trimbleplatform.com/featureflags',
+  connectURI: 'https://app.connect.trimble.com/tc/api/2.0',
+  connectLicensesURI: 'https://app.connect.trimble.com/tc/api/2.0',
 };
