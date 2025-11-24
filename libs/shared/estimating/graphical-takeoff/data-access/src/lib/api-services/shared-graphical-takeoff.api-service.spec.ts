@@ -538,13 +538,12 @@ describe('SharedGraphicalTakeoffApiService', () => {
     it('should call updateSelectionRectangleStatus from the shared graphical takeoff facade ', () => {
       const api = TestBed.inject(SharedGraphicalTakeoffApiService);
 
-      api.updateSelectionRectangleStatus(SelectionRectangleStatus.InProgress, 'test-id', 'Some Text', 'scheduleId');
+      api.updateSelectionRectangleStatus(SelectionRectangleStatus.InProgress, 'test-id', 'Some Text');
 
       expect(sharedGraphicalTakeoffFacade.updateSelectionRectangleStatus).toHaveBeenCalledWith(
         SelectionRectangleStatus.InProgress,
         'test-id',
-        'Some Text',
-        'scheduleId'
+        'Some Text'
       );
     });
   });
