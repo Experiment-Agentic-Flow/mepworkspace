@@ -1,11 +1,13 @@
-import { Component, signal, output, input, CUSTOM_ELEMENTS_SCHEMA, HostListener, ElementRef } from '@angular/core';
+import { Component, signal, output, input, CUSTOM_ELEMENTS_SCHEMA, HostListener, ElementRef, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { 
   ModusWcButton
 } from '@trimble-oss/moduswebcomponents-angular';
-import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
+import { ProjectsFacade, ProjectsActions } from '@hcworkspace/shared/platform/projects/data-access';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { FSObject } from 'trimble-connect-sdk';
+import { Store } from '@ngrx/store';
 
 @Component({
   selector: 'fabui-model-panel',
@@ -47,6 +49,10 @@ export class ModelPanelComponent {
   showProjectDropdown = signal<boolean>(false);
   loadingProjects = signal<boolean>(false);
   
+  // Trimble Connect files/models from selected project
+  tcFiles = signal<FSObject[]>([]);
+  loadingTCFiles = signal<boolean>(false);
+  
   // Output event when panel is closed
   closed = output<void>();
   
@@ -56,6 +62,8 @@ export class ModelPanelComponent {
   // Output event when TC project is selected
   projectSelected = output<ProjectResponse>();
 
+  private store = inject(Store);
+  
   constructor(
     private elementRef: ElementRef,
     private projectsFacade: ProjectsFacade
@@ -75,7 +83,29 @@ export class ModelPanelComponent {
           this.selectedProject.set(projects[0]);
           this.projectSelected.emit(projects[0]);
           console.log('✅ Auto-selected first TC project:', projects[0].name);
+          
+          // Load files for the auto-selected project
+          this.loadProjectFiles(projects[0].id);
         }
+      });
+    
+    // Subscribe to Trimble Connect files/folders from NgRx store
+    this.projectsFacade.filesAndFolders$
+      .pipe(takeUntilDestroyed())
+      .subscribe((files) => {
+        console.log('📁 TC Files received:', files?.length || 0, files);
+        
+        // Debug: Show file types
+        if (files && files.length > 0) {
+          const fileTypes = files.map(f => ({ name: f.nm, type: f.tp, isFile: f.tp?.toLowerCase() === 'file' }));
+          console.log('📋 File types breakdown:', fileTypes);
+          
+          const actualFiles = files.filter(f => f.tp?.toLowerCase() === 'file');
+          console.log('📄 Actual files (not folders):', actualFiles.length, actualFiles);
+        }
+        
+        this.tcFiles.set(files || []);
+        this.loadingTCFiles.set(false);
       });
   }
 
@@ -115,6 +145,58 @@ export class ModelPanelComponent {
   close(): void {
     this.isOpen.set(false);
     this.closed.emit();
+  }
+
+  /**
+   * Load files/models for a specific Trimble Connect project
+   */
+  loadProjectFiles(projectId: string): void {
+    console.log('📂 Loading files for TC project:', projectId);
+    this.loadingTCFiles.set(true);
+    
+    // First, set the selected project in the NgRx store
+    console.log('📝 Dispatching selectProject action with ID:', projectId);
+    this.store.dispatch(ProjectsActions.selectProject(projectId));
+    
+    // Wait a bit for the store to update, then fetch the files
+    // (effect will use selectedProject$ from store)
+    setTimeout(() => {
+      console.log('🔄 Calling getFilesAndFolders after delay...');
+      this.projectsFacade.getFilesAndFolders();
+    }, 100);
+  }
+
+  /**
+   * Get model files from TC files (filter for 3D model file types)
+   * Note: FSObject uses 'tp' property for type, and can be 'file', 'folder', 'FILE', or 'FOLDER'
+   * Files can be nested in folders, but the API returns a flat list
+   */
+  getModelFiles(): FSObject[] {
+    const modelExtensions = ['.ifc', '.trb', '.rvt', '.nwd', '.nwc', '.dwg', '.dxf', '.skp', '.3dm', '.fbx', '.obj', '.stl', '.stp', '.step'];
+    return this.tcFiles().filter(file => {
+      // Check if it's a file (not a folder) - handle both lowercase and uppercase
+      const fileType = file.tp?.toLowerCase();
+      if (fileType !== 'file') return false;
+      
+      // Check if the file name has a model extension
+      const fileName = (file.nm || '').toLowerCase();
+      return modelExtensions.some(ext => fileName.endsWith(ext));
+    });
+  }
+
+  /**
+   * Get file size in human-readable format
+   * FSObject uses 'sz' property for size in bytes
+   */
+  getFileSize(file: FSObject): string {
+    const bytes = file.sz || 0;
+    if (!bytes) return 'Unknown size';
+    const kb = bytes / 1024;
+    if (kb < 1024) return `${Math.round(kb)} KB`;
+    const mb = kb / 1024;
+    if (mb < 1024) return `${mb.toFixed(1)} MB`;
+    const gb = mb / 1024;
+    return `${gb.toFixed(2)} GB`;
   }
 
   /**
@@ -221,6 +303,10 @@ export class ModelPanelComponent {
     this.selectedProject.set(project);
     this.showProjectDropdown.set(false);
     this.projectSelected.emit(project);
+    console.log(`✅ Selected TC project: ${project.name} (${project.id})`);
+    
+    // Load files for the newly selected project
+    this.loadProjectFiles(project.id);
   }
 
   /**
