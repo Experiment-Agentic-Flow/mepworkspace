@@ -11,6 +11,7 @@ export * from './lib/models/filter-options';
 export * from './lib/models/objects-3D-Identifier';
 export * from './lib/services/quantity-takeoff-opfs.service';
 export * from './lib/models/connect-file-data.interface';
+export * from './lib/models/manual-takeoff-batch-modification-request.interface';
 export * from './lib/+state/quantity-takeoff-manager/quantity-takeoff-manager.actions';
 export * from './lib/+state/quantity-takeoff.reducer';
 export * from './lib/utils/unit-conversion.util';

@@ -9,7 +9,6 @@ export interface QuantityTakeoffManagerState {
   isTakeoffManagerLoaded: boolean;
   currentGridState: any;
   isGridEdited: boolean;
-  quantityTakeoffIdsForDeletion: string[];
   objects3DToBeHighlighted: Objects3DIdentifier;
   propertyCellDataToReset: PropertyResetRequest;
   isPropertyChangesetRemoved: boolean;
@@ -27,7 +26,6 @@ export const initialTakeoffManagerState: QuantityTakeoffManagerState = {
   isTakeoffManagerLoaded: false,
   currentGridState: undefined,
   isGridEdited: false,
-  quantityTakeoffIdsForDeletion: undefined,
   objects3DToBeHighlighted: undefined,
   propertyCellDataToReset: undefined,
   isPropertyChangesetRemoved: undefined,
@@ -63,19 +61,16 @@ export const quantityTakeoffManagerReducer = createReducer<QuantityTakeoffManage
     ...state,
     isTakeoffManagerLoaded: false,
   })),
-  on(quantityTakeoffManagerAction.takeoffEntryDeleteSuccess, (state, action) => ({
+  on(quantityTakeoffManagerAction.takeoffEntryDeleteSuccess, (state) => ({
     ...state,
-    quantityTakeoffIdsForDeletion: action.quantityTakeoffIds,
     isTakeoffItemDeleted: true,
   })),
   on(quantityTakeoffManagerAction.takeoffEntryDeleteFailure, (state) => ({
     ...state,
-    quantityTakeoffIdsForDeletion: undefined,
     isTakeoffItemDeleted: false,
   })),
-  on(quantityTakeoffManagerAction.resetQuantityTakeoffIdsAndIsTakeoffItemDeleted, (state) => ({
+  on(quantityTakeoffManagerAction.resetIsTakeoffItemDeleted, (state) => ({
     ...state,
-    quantityTakeoffIdsForDeletion: undefined,
     isTakeoffItemDeleted: undefined,
   })),
   on(quantityTakeoffManagerAction.setCurrentGridState, (state, action) => ({
