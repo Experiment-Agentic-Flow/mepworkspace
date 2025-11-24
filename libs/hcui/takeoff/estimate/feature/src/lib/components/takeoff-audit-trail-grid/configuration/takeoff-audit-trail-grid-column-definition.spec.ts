@@ -46,33 +46,6 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
     const wbsColumnFactory = MockService(WbsColumnFactory, {
       createColumns: () => [],
     });
-
-    // const quantityColumnFactory = {
-    //   createQuantityColumn: jest.fn((columnName: string) => {
-    //     return {
-    //       dataField: columnName,
-    //       alignment: 'right',
-    //       width: 95,
-    //       customCellTemplate: {
-    //         templateName: 'countLengthTemplate',
-    //         component: CountLengthCellTemplateComponent,
-    //       },
-    //       allowSorting: false,
-    //       allowEditing: false,
-    //     };
-    //   }),
-    //   createQuantityColumnGroup: jest.fn((lengthColumn: MEPColumnOptions, countColumn: MEPColumnOptions) => {
-    //     return {
-    //       alignment: 'center',
-    //       dataField: undefined,
-    //       name: 'countlength',
-    //       columns: [lengthColumn, countColumn],
-    //       isBand: true,
-    //       allowEditing: true,
-    //       allowSorting: false,
-    //     };
-    //   }),
-    // };
     
     TestBed.configureTestingModule({
       imports: [
