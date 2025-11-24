@@ -1,11 +1,11 @@
 // Floating side panel - positioned within 3D viewer space
 .model-panel {
   position: absolute;
-  top: 4.25rem; // Just below the layers button (button is ~3.25rem from top including padding)
+  top: 62px; // 8px higher than properties panel (70px - 8px)
   left: 1rem; // Aligned with the layers button
   width: 360px;
   max-width: calc(100% - 2rem);
-  height: calc(100% - 5.25rem); // Full viewer height minus top offset and bottom margin
+  height: calc(100% - 62px - 10px); // Full viewer height minus top position (62px) and bottom spacing (10px)
   background: white;
   border-radius: 0.5rem;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
@@ -584,9 +584,44 @@
         border-radius: 0.375rem;
         color: #6a6976;
         flex-shrink: 0;
+        overflow: hidden;
         
         .modus-icons {
           font-size: 1.25rem;
+        }
+        
+        &.has-thumbnail {
+          background: transparent;
+          padding: 0;
+        }
+        
+        &.placeholder {
+          background: linear-gradient(135deg, #e0e7ff 0%, #c7d2fe 100%);
+          border: 1px solid #a5b4fc;
+        }
+        
+        .thumbnail-image {
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+          border-radius: 0.375rem;
+          border: 1px solid #e0e1e9;
+        }
+        
+        .thumbnail-placeholder {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          width: 100%;
+          height: 100%;
+          
+          .file-extension {
+            font-size: 0.625rem;
+            font-weight: 700;
+            color: #4338ca;
+            letter-spacing: 0.025em;
+            text-transform: uppercase;
+          }
         }
       }
       
