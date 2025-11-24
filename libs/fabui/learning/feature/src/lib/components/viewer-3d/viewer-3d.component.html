@@ -4,12 +4,11 @@
     <tc-fab-viewer-3d
       #viewer
       web3d-path="/assets/web3d"
-      [attr.model-url]="currentModelUrl()"
       background-color="#f9fafb"
-      show-toolbar="true"
+      [attr.show-toolbar]="showToolbar() ? 'true' : 'false'"
       use-connect-toolbar="true"
       toolbar-preset="fabrication"
-      fit-to-view="true">
+      fit-to-view="false">
     </tc-fab-viewer-3d>
 
     <!-- Project Data Button - Top Left -->

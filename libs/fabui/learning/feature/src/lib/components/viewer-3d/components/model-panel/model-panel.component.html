@@ -22,7 +22,7 @@
         <div class="selected-project">
           @if (loadingProjects()) {
             <div class="project-info loading">
-              <i class="modus-icons spinning">progress_activity</i>
+              <div class="spinner-icon"></div>
               <span>Loading projects...</span>
             </div>
           } @else if (selectedProject()) {
@@ -140,7 +140,7 @@
               <!-- Loading state -->
               @if (loadingTCFiles()) {
                 <div class="loading-state">
-                  <i class="modus-icons spinning">progress_activity</i>
+                  <div class="spinner-icon spinner-large"></div>
                   <p>Loading models from Trimble Connect...</p>
                 </div>
               }
@@ -165,7 +165,7 @@
                       [title]="isModelLoading(file.id) ? 'Loading...' : (isModelVisible(file.id) ? 'Unload model' : 'Load model')"
                       (click)="toggleModelVisibility(file.id)">
                       @if (isModelLoading(file.id)) {
-                        <i class="modus-icons spinning">progress_activity</i>
+                        <div class="spinner-icon"></div>
                       } @else {
                         <i class="modus-icons">
                           {{ isModelVisible(file.id) ? 'visibility_on' : 'visibility_off' }}

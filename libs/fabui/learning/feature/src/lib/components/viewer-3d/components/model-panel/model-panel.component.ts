@@ -2,7 +2,8 @@ import { Component, signal, output, input, CUSTOM_ELEMENTS_SCHEMA, HostListener,
 import { CommonModule } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { 
-  ModusWcButton
+  ModusWcButton,
+  ModusWcProgress
 } from '@trimble-oss/moduswebcomponents-angular';
 import { ProjectsFacade, ProjectsActions } from '@hcworkspace/shared/platform/projects/data-access';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
@@ -14,7 +15,8 @@ import { Store } from '@ngrx/store';
   standalone: true,
   imports: [
     CommonModule,
-    ModusWcButton
+    ModusWcButton,
+    ModusWcProgress
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './model-panel.component.html',
