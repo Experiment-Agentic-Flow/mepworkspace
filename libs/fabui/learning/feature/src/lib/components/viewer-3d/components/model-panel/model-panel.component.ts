@@ -207,26 +207,103 @@ export class ModelPanelComponent {
   }
 
   /**
-   * Toggle model visibility
+   * Toggle model visibility and load/unload from viewer
    */
-  toggleModelVisibility(modelId: string): void {
-    const currentVisibility = this.modelVisibility();
-    const newVisibility = new Map(currentVisibility);
-    const isVisible = newVisibility.get(modelId) ?? true;
-    const newVisibilityState = !isVisible;
-    newVisibility.set(modelId, newVisibilityState);
-    this.modelVisibility.set(newVisibility);
+  async toggleModelVisibility(modelId: string): Promise<void> {
+    const isCurrentlyVisible = this.isModelVisible(modelId);
+    const newVisibilityState = !isCurrentlyVisible;
     
-    // Emit event to parent component to update viewer
-    this.modelVisibilityChanged.emit({ modelId, visible: newVisibilityState });
-    console.log(`🔄 Model "${modelId}" visibility toggled to: ${newVisibilityState}`);
+    console.log(`🔄 Toggling model "${modelId}" from ${isCurrentlyVisible} to ${newVisibilityState}`);
+    
+    // Set loading state
+    this.modelLoading.update(map => {
+      const newMap = new Map(map);
+      newMap.set(modelId, true);
+      return newMap;
+    });
+    
+    try {
+      if (newVisibilityState) {
+        // Load the model
+        await this.loadModelToViewer(modelId);
+      } else {
+        // Unload the model
+        await this.unloadModelFromViewer(modelId);
+      }
+      
+      // Update visibility state
+      this.modelVisibility.update(map => {
+        const newMap = new Map(map);
+        newMap.set(modelId, newVisibilityState);
+        return newMap;
+      });
+      
+      // Emit event to parent component
+      this.modelVisibilityChanged.emit({ modelId, visible: newVisibilityState });
+      console.log(`✅ Model "${modelId}" ${newVisibilityState ? 'loaded' : 'unloaded'} successfully`);
+    } catch (error) {
+      console.error(`❌ Failed to ${newVisibilityState ? 'load' : 'unload'} model "${modelId}":`, error);
+    } finally {
+      // Clear loading state
+      this.modelLoading.update(map => {
+        const newMap = new Map(map);
+        newMap.set(modelId, false);
+        return newMap;
+      });
+    }
+  }
+  
+  /**
+   * Load a model from Trimble Connect to the viewer
+   */
+  private async loadModelToViewer(modelId: string): Promise<void> {
+    console.log(`📥 Loading model ${modelId} to viewer...`);
+    
+    // Find the file in tcFiles
+    const file = this.tcFiles().find(f => f.id === modelId);
+    if (!file) {
+      throw new Error(`File ${modelId} not found in TC files`);
+    }
+    
+    // Get the selected project
+    const project = this.selectedProject();
+    if (!project) {
+      throw new Error('No project selected');
+    }
+    
+    // TODO: Get download URL from Trimble Connect and load into viewer
+    // For now, we'll emit an event to the parent component to handle the actual loading
+    console.log(`📦 Model to load: ${file.nm} from project ${project.name}`);
+    
+    // Simulate loading delay
+    await new Promise(resolve => setTimeout(resolve, 1000));
+  }
+  
+  /**
+   * Unload a model from the viewer
+   */
+  private async unloadModelFromViewer(modelId: string): Promise<void> {
+    console.log(`📤 Unloading model ${modelId} from viewer...`);
+    
+    // TODO: Remove model from viewer
+    // For now, we'll emit an event to the parent component to handle the actual unloading
+    
+    // Simulate unloading delay
+    await new Promise(resolve => setTimeout(resolve, 500));
   }
 
   /**
-   * Check if a model is visible
+   * Check if a model is visible (loaded in viewer)
+   * TC models default to hidden (false), local models default to visible (true)
    */
   isModelVisible(modelId: string): boolean {
-    return this.modelVisibility().get(modelId) ?? true;
+    // Check if this is a TC model (FSObject ID) or local model (file path)
+    const isTCModel = this.tcFiles().some(f => f.id === modelId);
+    
+    // TC models default to hidden, local models default to visible
+    const defaultVisibility = !isTCModel;
+    
+    return this.modelVisibility().get(modelId) ?? defaultVisibility;
   }
 
   /**
