@@ -2,6 +2,7 @@ export * from './lib/+state/shared-graphical-takeoff.actions';
 export * from './lib/+state/shared-graphical-takeoff.facade';
 export * from './lib/application-services/image-annotation.processor';
 export * from './lib/application-services/state.service';
+export * from './lib/framework/auto-branching/auto-branching.manager';
 export * from './lib/framework/canvas-manager';
 export * from './lib/framework/core/annotation-add-point.processor';
 export * from './lib/framework/core/annotation-delete.processor';

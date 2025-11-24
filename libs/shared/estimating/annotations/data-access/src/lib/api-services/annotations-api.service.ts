@@ -142,6 +142,10 @@ export class AnnotationsApiService implements AnnotationsApi {
     });
   }
 
+  commitPendingAnnotationGroupById(groupId: string): void {
+    this.annotationsFacade.commitPendingAnnotationGroupById(groupId);
+  }
+
   discardPendingAnnotationGroups(groupIds: string[]): void {
     groupIds.forEach((groupId) => {
       this.annotationsFacade.discardPendingAnnotationGroup(groupId);
