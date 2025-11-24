@@ -25,7 +25,6 @@ export interface SelectionRectangle {
   drawingId: string;
   status: SelectionRectangleStatus;
   text?: string;
-  scheduleId?: string;
 }
 
 export enum SelectionRectangleStatus {
