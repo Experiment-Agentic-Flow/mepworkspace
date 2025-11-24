@@ -36,7 +36,7 @@ export class EstimateValidator {
 
     if (estimates && name.dirty) {
       const lower = FieldUtils.toLocaleLowerCase(name.value);
-      if (estimates.any((p) => FieldUtils.toLocaleLowerCase(p.name) === lower)) {
+      if (estimates.some((p) => FieldUtils.toLocaleLowerCase(p.name) === lower)) {
         name.errorCode = 'estimateAlreadyExists';
         return false;
       }
@@ -125,7 +125,7 @@ export class CreateEstimateComponent implements OnInit, OnDestroy {
           let temp: string;
           for (let i = 1; ; i++) {
             temp = `${this.untitled} ${i}`;
-            if (!this.estimates.any((est) => est.name === temp)) {
+            if (!this.estimates.some((est) => est.name === temp)) {
               break;
             }
           }
@@ -142,7 +142,7 @@ export class CreateEstimateComponent implements OnInit, OnDestroy {
     this.unitRepository.getUnits().subscribe((units) => {
       this.unitSearchProvider.setItems(units);
 
-      const sqft = units.firstOrDefault((u) => u.code === 'sqft');
+      const sqft = units.find((u) => u.code === 'sqft');
       if (sqft) {
         this.unitLogic.value = sqft.code;
       }

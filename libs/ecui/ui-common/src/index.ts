@@ -16,6 +16,7 @@ export * from './lib/components/buttons/icon-button/icon-button.component';
 export * from './lib/components/buttons/primary-button/primary-button.component';
 export * from './lib/components/buttons/secondary-button/secondary-button.component';
 export * from './lib/components/buttons/text-button/text-button';
+export * from './lib/components/button-group/button-group.component';
 export * from './lib/components/custom-checkbox/custom-checkbox.component';
 export * from './lib/components/change-history/change-history.component';
 export * from './lib/components/change-history/change-history-row/change-history-row.component';
@@ -28,7 +29,7 @@ export * from './lib/components/chip-wbsbox/chip-wbsbox.component';
 export * from './lib/components/chips/chip-lite-delete.component/chip-lite-delete.component';
 export * from './lib/components/chips/chip-lite-select.component/chip-lite-select.component';
 export * from './lib/components/chips/chip-lite.component/chip-lite.component';
-export * from './lib/components/chips/chip-lite.module';
+
 export * from './lib/components/combobox/checkbox-combobox/checkbox-combobox.component';
 export * from './lib/components/combobox/combobox.component';
 export * from './lib/components/combotitle/combo-title.component';
@@ -73,7 +74,7 @@ export * from './lib/components/side-panel/side-panel.component';
 export * from './lib/components/simple-controls/simple-combo-box/simple-combo-box.component';
 export * from './lib/components/simple-controls/simple-text-input/simple-text-input.component';
 export * from './lib/components/simple-controls/simple-text-input-with-auto-suggest-options/simple-text-input-with-auto-suggest-options.component';
-export * from './lib/components/simple-controls/twine-common-simple-controls.module';
+
 export * from './lib/components/snackbar/snackbar-entry';
 export * from './lib/components/snackbar/snackbar.component';
 export * from './lib/components/snackbar/snackbar.service';
@@ -112,7 +113,6 @@ export * from './lib/spreadsheet-clipboard/spreadsheet-clipboard';
 
 export * from './lib/view/default-view-rec-manager';
 export * from './lib/view/flexgrid-updatable-wrapper';
-export * from './lib/view/group-row-item-formatter.directive';
 export * from './lib/view/view-column';
 export * from './lib/view/view-info';
 export * from './lib/view/view-rec-manager';

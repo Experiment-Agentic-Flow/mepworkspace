@@ -1,0 +1,35 @@
+@use 'trimbleThemes/theme.scss' as *;
+
+main {
+  max-width: 408px;
+
+  font-family: $primary-font;
+  font-size: 14px;
+
+  p {
+    margin-bottom: 20px;
+    line-height: 21px;
+  }
+
+  label {
+    user-select: none;
+    display: flex;
+    gap: 12px;
+
+    margin-bottom: 16px;
+
+    line-height: 16px;
+
+    input[type='checkbox'] {
+      width: 16px;
+      height: 16px;
+    }
+  }
+}
+
+footer {
+  margin-top: 20px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}

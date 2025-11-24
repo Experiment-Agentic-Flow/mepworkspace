@@ -45,33 +45,31 @@ describe('LabEqDatabasesContainer', () => {
 
     beforeEach(async () => {
       await TestBed.configureTestingModule({
-            declarations: [
-                LabEqDatabasesContainer,
-                MockComponent(LabEqDbTableComponent)
-            ],
-            imports: [
-                UtilsCommonModule,
-                UiCommonModule,
-                FormsModule,
-                HttpClientModule,
-                TranslocoTestingModule.forRoot({
+        imports: [
+            UtilsCommonModule,
+            UiCommonModule,
+            FormsModule,
+            HttpClientModule,
+            TranslocoTestingModule.forRoot({
                 langs: { en: {} },
                 translocoConfig: {
-                  availableLangs: ['en'],
-                   defaultLang: 'en',
+                    availableLangs: ['en'],
+                    defaultLang: 'en',
                 }
-              }),
-                TranslocoLocaleModule,
-                RouterTestingModule.withRoutes([{ path: 'labor/fleets/f1', component: LabEqDatabaseTablesContainer }]),
-                StoreModule.forRoot({})
-            ],
-            providers: [
-                        { provide: Store },
-                { provide: FeatureFlagsApi, useFactory: () => featureFlagsApiStub },
-                { provide: LabEqDbsFacade, useFactory: () => LabEqDbFacadeStub },
-                { provide: LaborEquipDatabasesConfig, useValue: { costLibraryURI: 'http://localhost:49792/labeqdbs' } },
-                { provide: SnackbarService, useFactory: () => snackBarServiceStub },
-            ]
+            }),
+            TranslocoLocaleModule,
+            RouterTestingModule.withRoutes([{ path: 'labor/fleets/f1', component: LabEqDatabaseTablesContainer }]),
+            StoreModule.forRoot({}),
+            LabEqDatabasesContainer,
+            MockComponent(LabEqDbTableComponent)
+        ],
+        providers: [
+            { provide: Store },
+            { provide: FeatureFlagsApi, useFactory: () => featureFlagsApiStub },
+            { provide: LabEqDbsFacade, useFactory: () => LabEqDbFacadeStub },
+            { provide: LaborEquipDatabasesConfig, useValue: { costLibraryURI: 'http://localhost:49792/labeqdbs' } },
+            { provide: SnackbarService, useFactory: () => snackBarServiceStub },
+        ]
         }).compileComponents();
     });
 

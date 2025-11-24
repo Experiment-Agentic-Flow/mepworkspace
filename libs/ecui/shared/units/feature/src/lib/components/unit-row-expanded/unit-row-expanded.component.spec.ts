@@ -27,8 +27,8 @@ describe('UnitsRowExpandedComponent', () => {
           }
         }),
         TranslocoLocaleModule,
-      ],
-      declarations: [UnitRowExpandedComponent, MockComponent(MoreMenuComponent), BsComboBoxComponent, TextInputComponent, TextInputErrorComponent]
+        UnitRowExpandedComponent, MockComponent(MoreMenuComponent), BsComboBoxComponent, TextInputComponent, TextInputErrorComponent,
+      ]
     }).compileComponents();
   });
 
@@ -71,7 +71,7 @@ describe('UnitsRowExpandedComponent', () => {
   it('Should have right id for Target Unit', () => {
     component.unitRow.unit = new UnitVM();
     component.unitRow.unit.id = '1';
-    spyOn(component.fieldChanges, 'emit');
+    jest.spyOn(component.fieldChanges, 'emit');
     const targetUnitId = '1';
     component.onSetTargetUnit(targetUnitId);
     expect(component.unitRow.targetUnitID).toBe(targetUnitId);

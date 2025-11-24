@@ -246,13 +246,13 @@ export class FieldUtils {
     static resolveFieldInfoValueToTextMap(fieldInfo: FieldInfo, value: string | number | boolean | object): string {
         let text = "";
         if (fieldInfo.valueToTextMap) {
-            const entry = fieldInfo.valueToTextMap.firstOrDefault(kvp => kvp.value === value);
+            const entry = fieldInfo.valueToTextMap.find(kvp => kvp.value === value);
             if (entry)
                 text = entry.text;
             else if (fieldInfo.dataType === DataType.String || fieldInfo.dataType === DataType.Number || fieldInfo.dataType === DataType.Object) {
                 // if there is a boolean true and or false value, use that to apply an icon when the string value or numeric value is nonempty or empty
-                const entryTrue = fieldInfo.valueToTextMap.firstOrDefault(kvp => kvp.value === true);
-                const entryFalse = fieldInfo.valueToTextMap.firstOrDefault(kvp => kvp.value === false);
+                const entryTrue = fieldInfo.valueToTextMap.find(kvp => kvp.value === true);
+                const entryFalse = fieldInfo.valueToTextMap.find(kvp => kvp.value === false);
                 if (entryTrue && value)
                     text = entryTrue.text;
                 else if (entryFalse && !value)

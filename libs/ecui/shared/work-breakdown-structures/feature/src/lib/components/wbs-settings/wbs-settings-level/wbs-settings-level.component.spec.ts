@@ -36,10 +36,7 @@ describe('WbsSettingsLevelComponent', () => {
              defaultLang: 'en',
           }
         }),
-        TranslocoLocaleModule, StoreModule.forRoot({})
-      ],
-      declarations: [
-        WbsSettingsLevelComponent,
+        TranslocoLocaleModule, StoreModule.forRoot({}), WbsSettingsLevelComponent,
         WbsSettingsComponent,
         WbsComponent,
         WbsItemRowComponent,
@@ -124,7 +121,7 @@ describe('WbsSettingsLevelComponent', () => {
     let event= null;
     component.hierarchyLevelNameChanged();
 
-    const spy = spyOn(component.saveHierarchy, 'emit').and.callThrough();
+    const spy = jest.spyOn(component.saveHierarchy, 'emit');
     component.textInput.input.nativeElement= { style: { width: '50%', minWidth: '30px' }, focus: () => { } };
     event= {} as FocusEvent;
     component.hierarchyLevelNameChanged();
@@ -155,7 +152,7 @@ describe('WbsSettingsLevelComponent', () => {
     component.hierarchyLevel = new HierarchyLevel();
     component.hierarchyLevel.id = '1';
     component.hierarchyLevel.nameLogic.setInitialValue('');
-    let emitSpy= spyOn(component.hasError,"emit");
+    let emitSpy= jest.spyOn(component.hasError,"emit");
     expect(component.validateHierarchyLevelKey()).toBeTruthy();
     expect(emitSpy).toHaveBeenCalled();
 
@@ -174,7 +171,7 @@ describe('WbsSettingsLevelComponent', () => {
   });
 
   it('Should emit error when textinput is focused',()=>{
-    let emitSpy= spyOn(component.hasError,"emit");
+    let emitSpy= jest.spyOn(component.hasError,"emit");
     let textInput = new TextInputComponent(null);
     textInput.textInput = new TextInputLogic();
     textInput.textInput.errorCode = "";

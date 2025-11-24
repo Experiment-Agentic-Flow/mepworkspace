@@ -90,6 +90,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       stateStoring: { storageKey: '' },
       toolbarOptions: {},
       showSelectedItemsCount: undefined,
+      showFiltersCount: undefined,
       syncLookupFilterValues: undefined,
     };
   };
@@ -608,6 +609,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(mepGrid.gridOptions.allowColumnReordering).toBeTruthy();
       expect(mepGrid.gridOptions.selection.showRowSelector).toEqual(true);
       expect(mepGrid.gridOptions.showSelectedItemsCount).toEqual(true);
+      expect(mepGrid.gridOptions.showFiltersCount).toEqual(true);
       expect(mepGrid.gridOptions.syncLookupFilterValues).toEqual(false);
       expect(mepGrid.gridOptions.toolbarOptions.showColumnPicker).toEqual(true);
       expect(mepGrid.gridOptions.toolbarOptions.columnPickerLocation).toEqual('right');
@@ -741,7 +743,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       it('should load grid state from user settings', () => {
         const savedState = {
-          columns: [{ dataField: 'test', visible: true }],
+          columns: [{ dataField: 'catalog' }, { dataField: 'drawingName' }, { dataField: 'origin' }],
           filterValues: ['value1'],
           filterPanel: { filterEnabled: true },
         };
@@ -757,7 +759,9 @@ describe('TakeoffAuditTrailGridComponent', () => {
       });
 
       it('should handle missing user settings when loading grid state', () => {
-        jest.spyOn(userSettingsApi, 'userSettings').mockReturnValue({});
+        jest.spyOn(userSettingsApi, 'userSettings').mockReturnValue({
+          auditTrailGrid: { columns: [] },
+        });
 
         initComponent();
 
@@ -766,7 +770,9 @@ describe('TakeoffAuditTrailGridComponent', () => {
       });
 
       it('should handle null user settings when loading grid state', () => {
-        jest.spyOn(userSettingsApi, 'userSettings').mockReturnValue(null);
+        jest.spyOn(userSettingsApi, 'userSettings').mockReturnValue({
+          auditTrailGrid: { columns: [] },
+        });
 
         initComponent();
 

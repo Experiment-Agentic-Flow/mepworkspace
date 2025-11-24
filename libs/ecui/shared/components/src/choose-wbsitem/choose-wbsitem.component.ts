@@ -140,7 +140,7 @@ export class ChooseWbsItemComponent implements OnInit, OnChanges, OnDestroy, Mod
     this.wbsHierarchy = wbsHierarchy;
     this.initializeFromWbsHierarchy();
 
-    const selected = this.flatWbsItems.firstOrDefault(wi => wi.id == this.selectedWbsItemId);
+    const selected = this.flatWbsItems.find(wi => wi.id == this.selectedWbsItemId);
     if (selected)
       this.selectedWbsItemChanged(selected);
 
@@ -273,7 +273,7 @@ export class ChooseWbsItemComponent implements OnInit, OnChanges, OnDestroy, Mod
     this.displayedWbsItems = this.wbsItemsBrowser.displayedWbsItems;
     this.flatWbsItems = this.wbsItemsBrowser.flatWbsItems;
     
-    const selectedBrowserListWbsItem = this.flatWbsItems.firstOrDefault(wi => wi.id === this.selectedWbsItemId);
+    const selectedBrowserListWbsItem = this.flatWbsItems.find(wi => wi.id === this.selectedWbsItemId);
     
     // delesect the old selection
     if (this.selectedWbsItem) {

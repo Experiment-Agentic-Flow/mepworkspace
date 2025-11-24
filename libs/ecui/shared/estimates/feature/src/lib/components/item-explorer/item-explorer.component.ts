@@ -439,7 +439,7 @@ export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecke
     Object.keys(values).forEach(key => {
       if (key === EstimateItem.nameof('costItemsByCode') || key === EstimateItem.nameof('costs')) {
         Object.keys(values[key]).forEach(code => {
-          const costItem = itemRow.costItems.firstOrDefault(ci => ci.costType.code === code);
+          const costItem = itemRow.costItems.find(ci => ci.costType.code === code);
           if (costItem) {
             const costItemValues = values[key][code];
             if (Object.keys(costItemValues).length) {
