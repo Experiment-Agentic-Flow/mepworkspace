@@ -16,7 +16,8 @@ describe('ApplicationSettingsFacade', () => {
     applicationSettings: <ApplicationSettings>{ region: null },
     isApplicationSettingsPending: false,
     error: null,
-    companyDetails: <CompanyDetails>{},    
+    companyDetails: <CompanyDetails>{},
+    isCompanyDetailsLoaded: false,
   };
 
   const settings: ApplicationSettings = <any>{
@@ -314,5 +315,22 @@ describe('ApplicationSettingsFacade', () => {
 
     expect(facade.companyDetailsError()).toEqual(mockError);
   });
-  
+
+  describe('isCompanyDetailsLoaded', () => {
+    [true, false].forEach((loaded) => {
+      it(`should return isCompanyDetailsLoaded as ${loaded} from the store`, () => {
+        const store: MockStore<ApplicationSettingsPartialState> = TestBed.inject(
+          Store
+        ) as MockStore<ApplicationSettingsPartialState>;
+        jest.spyOn(store, 'selectSignal').mockImplementation((selector) => {
+          if (selector === applicationSettingsQuery.getIsCompanyDetailsLoaded) {
+            return signal(loaded);
+          }
+        });
+        const facade = TestBed.inject(ApplicationSettingsFacade);
+
+        expect(facade.isCompanyDetailsLoaded()).toBe(loaded);
+      });
+    });
+  });
 });

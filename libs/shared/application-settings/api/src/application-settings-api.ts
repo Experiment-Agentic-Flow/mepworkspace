@@ -25,5 +25,7 @@ export abstract class ApplicationSettingsApi {
 
   abstract saveCompanyDetails(companyDetails): void;
 
+  abstract readonly companyDetailsError: Signal<any>;
+
   abstract loadCompanyDetails(customerId: string): void;
 }

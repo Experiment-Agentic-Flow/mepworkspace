@@ -3,6 +3,7 @@ import { Router } from '@angular/router';
 import {
   ApplicationSettings,
   CompanyDetails,
+  CompanyLogoDetails,
   Region,
   RegionalSettings,
 } from '@hcworkspace/shared/application-settings/model';
@@ -379,6 +380,12 @@ describe('ApplicationSettingsEffects', () => {
   });
   describe('saveCompanyDetails$', () => {
     it('should call saveCompanyDetails from service and return saveCompanyDetailsSuccess action', () => {
+      const companyLogoDetails = {
+        fileContent: 'base64encodedstring',
+        mimeType: 'image/png',
+        fileName: 'logo.png',
+      } as CompanyLogoDetails;
+
       const companyDetails = {
         companyName: 'Test Company',
         addressLine1: '123 Test St',
@@ -388,7 +395,8 @@ describe('ApplicationSettingsEffects', () => {
         postalCode: '12345',
         country: 'Test Country',
         tenant: 'tenant123',
-      };
+        companyLogoDetails,
+      } as CompanyDetails;
 
       actions$ = of(ApplicationSettingsActions.saveCompanyDetails({ companyDetails }));
 

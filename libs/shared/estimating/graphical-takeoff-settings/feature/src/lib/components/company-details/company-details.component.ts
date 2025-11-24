@@ -91,14 +91,10 @@ export class CompanyDetailsComponent implements OnDestroy, AfterViewInit {
 
   constructor() {
     this.applicationSettingsApi.loadCompanyDetails(this.applicationSettingsApi.applicationSettings().tenant);
-    this.initForm();
+    this.initForm();   
 
     effect(() => {
-      this.companyDetailsModel = this.applicationSettingsApi.companyDetails();
-      if (!this.companyDetailsForm.dirty) {
-        this.patchForm();
-      }
-
+      this.companyDetailsModel = this.applicationSettingsApi.companyDetails();      
       if (this.companyDetailsModel) {
         if (!this.companyDetailsForm.dirty) {
           this.patchForm();
@@ -113,7 +109,7 @@ export class CompanyDetailsComponent implements OnDestroy, AfterViewInit {
         }
 
         // Turn off spinner after data is loaded
-        this.isUploadingLogo = false;        
+        this.isUploadingLogo = false;
       }
     });
 
@@ -159,11 +155,7 @@ export class CompanyDetailsComponent implements OnDestroy, AfterViewInit {
     });
   }
 
-  patchForm() {
-    if (!this.companyDetailsModel) {
-      return;
-    }
-
+  patchForm() {  
     this.companyDetailsForm.patchValue({
       id: this.companyDetailsModel.id,
       companyName: this.companyDetailsModel.companyName,

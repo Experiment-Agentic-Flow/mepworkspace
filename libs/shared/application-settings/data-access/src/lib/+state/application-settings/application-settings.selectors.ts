@@ -35,6 +35,10 @@ const getIsCompanyDetailsLoaded = createSelector(
   (state: ApplicationSettingsState) => state.isCompanyDetailsLoaded
 );
 
+const getCompanyDetailsError = createSelector(getAppSettingsState, (state: ApplicationSettingsState) =>
+  state.error?.type === 'companyDetails' ? state.error.details : null
+);
+
 export const applicationSettingsQuery = {
   getApplicationSettings,
   getRegionSettings,
@@ -43,4 +47,5 @@ export const applicationSettingsQuery = {
   getIsValidRegion,
   getCompanyDetails,
   getIsCompanyDetailsLoaded,
+  getCompanyDetailsError
 };
