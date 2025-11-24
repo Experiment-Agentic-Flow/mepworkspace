@@ -213,6 +213,12 @@ export class ModelPanelComponent {
     
     console.log(`🔄 Toggling model "${modelId}" from ${isCurrentlyVisible} to ${newVisibilityState}`);
     
+    // Set loading state immediately for instant UI feedback
+    const newLoadingMap = new Map(this.modelLoading());
+    newLoadingMap.set(modelId, true);
+    this.modelLoading.set(newLoadingMap);
+    console.log(`✅ Loading state set in toggleModelVisibility, map size: ${newLoadingMap.size}`);
+    
     // Emit event to parent component to handle loading/unloading
     this.modelVisibilityChanged.emit({ modelId, visible: newVisibilityState });
   }
@@ -235,18 +241,21 @@ export class ModelPanelComponent {
    * Check if a model is currently loading/unloading
    */
   isModelLoading(modelId: string): boolean {
-    return this.modelLoading().get(modelId) ?? false;
+    const map = this.modelLoading();
+    const isLoading = map.get(modelId) ?? false;
+    return isLoading;
   }
 
   /**
    * Set loading state for a model (called by parent component)
    */
   setModelLoading(modelId: string, isLoading: boolean): void {
-    this.modelLoading.update(map => {
-      const newMap = new Map(map);
-      newMap.set(modelId, isLoading);
-      return newMap;
-    });
+    console.log(`📝 setModelLoading called: modelId=${modelId}, isLoading=${isLoading}`);
+    const currentMap = this.modelLoading();
+    const newMap = new Map(currentMap);
+    newMap.set(modelId, isLoading);
+    console.log(`📝 Updated modelLoading map:`, Array.from(newMap.entries()));
+    this.modelLoading.set(newMap); // Use .set() to ensure signal detects the change
   }
 
   /**

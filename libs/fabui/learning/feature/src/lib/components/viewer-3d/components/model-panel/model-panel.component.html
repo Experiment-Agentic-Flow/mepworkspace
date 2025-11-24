@@ -165,7 +165,7 @@
                       [title]="isModelLoading(file.id) ? 'Loading...' : (isModelVisible(file.id) ? 'Unload model' : 'Load model')"
                       (click)="toggleModelVisibility(file.id)">
                       @if (isModelLoading(file.id)) {
-                        <i class="modus-icons loading-spinner">progress_activity</i>
+                        <i class="modus-icons spinning">progress_activity</i>
                       } @else {
                         <i class="modus-icons">
                           {{ isModelVisible(file.id) ? 'visibility_on' : 'visibility_off' }}
