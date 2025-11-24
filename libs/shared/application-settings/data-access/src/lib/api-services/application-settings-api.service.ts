@@ -18,6 +18,7 @@ export class ApplicationSettingsApiService implements ApplicationSettingsApi {
   applicationSettings$ = this.applicationSettingsFacade.applicationSettings$;
   applicationSettings = this.applicationSettingsFacade.applicationSettings;
   companyDetails = this.applicationSettingsFacade.companyDetails;
+  companyDetailsError = this.applicationSettingsFacade.companyDetailsError;
   isCompanyDetailsLoaded = this.applicationSettingsFacade.isCompanyDetailsLoaded;
 
   constructor(private applicationSettingsFacade: ApplicationSettingsFacade) {}

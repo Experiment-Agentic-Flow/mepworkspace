@@ -33,6 +33,8 @@ export class ApplicationSettingsFacade {
     this.store.dispatch(ApplicationSettingsActions.saveCompanyDetails({ companyDetails }));
   }
 
+  companyDetailsError = this.store.selectSignal(applicationSettingsQuery.getCompanyDetailsError);
+
   loadCompanyDetails(customerId: string) {
     this.store.dispatch(ApplicationSettingsActions.loadCompanyDetails({ customerId }));
   }
