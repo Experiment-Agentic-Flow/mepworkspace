@@ -19,7 +19,6 @@ import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { debounceTime, distinctUntilChanged, filter, map, Observable, of, switchMap, tap } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
-import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 @Component({
   selector: 'mep-company-details',
@@ -34,7 +33,6 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
     TranslocoModule,
     SharedLegacyUiModule,
     DxFileUploaderModule,
-    SharedUserInterfaceMepSpinnerModule,
   ],
 })
 export class CompanyDetailsComponent implements OnDestroy, AfterViewInit {
@@ -91,16 +89,17 @@ export class CompanyDetailsComponent implements OnDestroy, AfterViewInit {
 
   constructor() {
     this.applicationSettingsApi.loadCompanyDetails(this.applicationSettingsApi.applicationSettings().tenant);
-    this.initForm();   
+    this.initForm();
 
     effect(() => {
-      this.companyDetailsModel = this.applicationSettingsApi.companyDetails();      
+      this.companyDetailsModel = this.applicationSettingsApi.companyDetails();
+      const error = this.applicationSettingsApi.companyDetailsError();
+
       if (this.companyDetailsModel) {
         if (!this.companyDetailsForm.dirty) {
           this.patchForm();
         }
 
-        //const error = this.applicationSettingsApi.companyDetailsError();
         if (this.hasLogo()) {
           this.setCompanyLogoPreview(
             this.companyDetailsModel.companyLogoDetails.fileContent,
@@ -109,6 +108,11 @@ export class CompanyDetailsComponent implements OnDestroy, AfterViewInit {
         }
 
         // Turn off spinner after data is loaded
+        this.isUploadingLogo = false;
+      }
+
+      // Turn off spinner if there's an error
+      if (error) {
         this.isUploadingLogo = false;
       }
     });
@@ -155,7 +159,7 @@ export class CompanyDetailsComponent implements OnDestroy, AfterViewInit {
     });
   }
 
-  patchForm() {  
+  patchForm() {
     this.companyDetailsForm.patchValue({
       id: this.companyDetailsModel.id,
       companyName: this.companyDetailsModel.companyName,
@@ -220,12 +224,11 @@ export class CompanyDetailsComponent implements OnDestroy, AfterViewInit {
     // Validate MIME type matches allowed extensions
     const allowedMimeTypes = ['image/png', 'image/jpeg', 'image/jpg'];
 
-    if (companyLogoBase64 && companyLogoMimeType && allowedMimeTypes.includes(companyLogoMimeType)) {
+    if (allowedMimeTypes.includes(companyLogoMimeType)) {
       const dataUrl = `data:${companyLogoMimeType};base64,${companyLogoBase64}`;
       this.imageSource = this.sanitizer.bypassSecurityTrustUrl(dataUrl);
     } else {
       this.imageSource = '';
-      console.warn('Invalid or unsupported logo MIME type:', companyLogoMimeType);
     }
   }
 
