@@ -67,6 +67,7 @@ export class CompanyDetailsComponent implements OnDestroy, AfterViewInit {
   acceptedFileExtensions = this.allowedFileExtensions.join(', ');
 
   maxFileSize = 5 * 1024 * 1024; // 5 MB
+  readonly SPINNER_SIZE = '96px';
   imageSource: SafeUrl | string = '';
   companyDetailsModel: CompanyDetails;
   private uploadedFile: File | null = null;
