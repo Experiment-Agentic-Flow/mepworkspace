@@ -695,52 +695,6 @@ describe('CompanyDetailsComponent', () => {
   });
 
   describe('uploadCompanyLogo ', () => {
-    // it('should display uploaded logo preview after file upload completes', () => {
-    //   const mockFile = new File(['test content'], 'test-logo.png', { type: 'image/png' });
-    //   const mockBase64 = 'data:image/png;base64,mockBase64String';
-
-    //   // Mock FileReader to simulate browser behavior
-    //   const mockFileReader: MockFileReader = {
-    //     readAsDataURL: jest.fn(),
-    //     result: mockBase64,
-    //     onload: null,
-    //   };
-
-    //   globalThis.FileReader = jest.fn(() => mockFileReader) as unknown as typeof FileReader;
-
-    //   component.isUploadingLogo = false;
-    //   component.isCompanyDropActive = true;
-    //   component.imageSource = '';
-
-    //   // Trigger the public API - upload a file
-    //   component.uploadCompanyLogo(mockFile);
-
-    //   // Trigger the effect by updating companyDetails to simulate the save completing
-    //   const companyDetailsSignal = applicationSettingsApi.companyDetails as ReturnType<typeof signal<CompanyDetails>>;
-    //   companyDetailsSignal.set({
-    //     id: '1',
-    //     tenant: 'test-tenant',
-    //     companyName: 'Test Company',
-    //     addressLine1: '123 Test St',
-    //     addressLine2: '',
-    //     city: 'Test City',
-    //     stateProvince: 'Test State',
-    //     postalCode: '12345',
-    //   });
-
-    //   fixture.detectChanges();
-
-    //   // Simulate FileReader completing
-    //   if (mockFileReader.onload) {
-    //     mockFileReader.onload();
-    //   }
-
-    //   expect(component.imageSource).toBe(mockBase64);
-    //   expect(component.isCompanyDropActive).toBe(false);
-    //   expect(component.isUploadingLogo).toBe(true);
-    //   expect(mockFileReader.readAsDataURL).toHaveBeenCalledWith(mockFile);
-    // });
-
     it('should mark form as dirty and set companyLogoDetails.fileId to empty when uploading a file', async () => {
       const mockFile = new File(['test content'], 'test-logo.png', { type: 'image/png' });
 
@@ -999,6 +953,113 @@ describe('CompanyDetailsComponent', () => {
 
       expect(spinner).toBeFalsy();
       expect(uploadButton.disabled).toBe(false);
+    });
+  });
+
+  describe('isLoadingCompanyDetails spinner', () => {
+    it('should show spinner when company details are loading', () => {
+      // Set up signals to indicate loading state
+      const companyDetailsSignal = applicationSettingsApi.companyDetails as ReturnType<typeof signal<CompanyDetails>>;
+      const isLoadedSignal = applicationSettingsApi.isCompanyDetailsLoaded as ReturnType<typeof signal<boolean>>;
+
+      // No data yet and not loaded = loading state
+      companyDetailsSignal.set(null);
+      isLoadedSignal.set(false);
+
+      fixture.detectChanges();
+
+      const spinnerOverlay = fixture.nativeElement.querySelector('.spinner-overlay');
+      const spinner = fixture.nativeElement.querySelector('.spinner-overlay modus-spinner');
+
+      expect(spinnerOverlay).toBeTruthy();
+      expect(spinner).toBeTruthy();
+      expect(component.isLoadingCompanyDetails()).toBe(true);
+    });
+
+    it('should hide spinner when company details have loaded', () => {
+      // Set up signals to indicate loaded state
+      const companyDetailsSignal = applicationSettingsApi.companyDetails as ReturnType<typeof signal<CompanyDetails>>;
+      const isLoadedSignal = applicationSettingsApi.isCompanyDetailsLoaded as ReturnType<typeof signal<boolean>>;
+
+      // Data is present and loaded
+      companyDetailsSignal.set({
+        id: '1',
+        tenant: 'test-tenant',
+        companyName: 'Test Company',
+        addressLine1: '123 Test St',
+        addressLine2: '',
+        city: 'Test City',
+        stateProvince: 'Test State',
+        postalCode: '12345',
+      });
+      isLoadedSignal.set(true);
+
+      fixture.detectChanges();
+
+      const spinnerOverlay = fixture.nativeElement.querySelector('.spinner-overlay');
+
+      expect(spinnerOverlay).toBeFalsy();
+      expect(component.isLoadingCompanyDetails()).toBe(false);
+    });
+
+    it('should hide spinner when loading fails (data loaded but no id)', () => {
+      // Set up signals to indicate error/empty state
+      const companyDetailsSignal = applicationSettingsApi.companyDetails as ReturnType<typeof signal<CompanyDetails>>;
+      const isLoadedSignal = applicationSettingsApi.isCompanyDetailsLoaded as ReturnType<typeof signal<boolean>>;
+
+      // No data but marked as loaded (error case)
+      companyDetailsSignal.set(null);
+      isLoadedSignal.set(true);
+
+      fixture.detectChanges();
+
+      const spinnerOverlay = fixture.nativeElement.querySelector('.spinner-overlay');
+
+      expect(spinnerOverlay).toBeFalsy();
+      expect(component.isLoadingCompanyDetails()).toBe(false);
+    });
+
+    it('should hide spinner when company details have data with id', () => {
+      // Set up signals with data present
+      const companyDetailsSignal = applicationSettingsApi.companyDetails as ReturnType<typeof signal<CompanyDetails>>;
+      const isLoadedSignal = applicationSettingsApi.isCompanyDetailsLoaded as ReturnType<typeof signal<boolean>>;
+
+      // Data with id present (even if not marked as loaded)
+      companyDetailsSignal.set({
+        id: '123',
+        tenant: 'test-tenant',
+        companyName: 'Test Company',
+        addressLine1: '123 Test St',
+        addressLine2: '',
+        city: 'Test City',
+        stateProvince: 'Test State',
+        postalCode: '12345',
+      });
+      isLoadedSignal.set(false);
+
+      fixture.detectChanges();
+
+      const spinnerOverlay = fixture.nativeElement.querySelector('.spinner-overlay');
+
+      expect(spinnerOverlay).toBeFalsy();
+      expect(component.isLoadingCompanyDetails()).toBe(false);
+    });
+
+    it('should verify spinner size matches SPINNER_SIZE constant', () => {
+      // Set up loading state
+      const companyDetailsSignal = applicationSettingsApi.companyDetails as ReturnType<typeof signal<CompanyDetails>>;
+      const isLoadedSignal = applicationSettingsApi.isCompanyDetailsLoaded as ReturnType<typeof signal<boolean>>;
+
+      companyDetailsSignal.set(null);
+      isLoadedSignal.set(false);
+
+      fixture.detectChanges();
+
+      const spinner = fixture.nativeElement.querySelector('.spinner-overlay modus-spinner');
+
+      expect(spinner).toBeTruthy();
+      expect(spinner.size).toBe(component.SPINNER_SIZE);
+      expect(component.SPINNER_SIZE).toBe('96px');
     });
   });
 });
