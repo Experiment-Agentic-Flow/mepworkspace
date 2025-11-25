@@ -3,7 +3,7 @@ import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { FieldUtils } from "@hcworkspace/ecui/utils-common";
 import { SortCompareMode, SortInfo } from "@hcworkspace/ecui/utils-common-model";
-import { NgIf, NgClass } from '@angular/common';
+import { NgClass } from '@angular/common';
 import { ClickOnEnterOrSpaceDirective } from '@hcworkspace/ecui/utils-common';
 
 // Copied from oldtwine
@@ -11,7 +11,7 @@ import { ClickOnEnterOrSpaceDirective } from '@hcworkspace/ecui/utils-common';
     selector: 'sorting-column-header',
     templateUrl: './sorting-column-header.component.html',
     styleUrls: ['./sorting-column-header.component.css'],
-    imports: [NgIf, ClickOnEnterOrSpaceDirective, NgClass]
+    imports: [ClickOnEnterOrSpaceDirective, NgClass]
 })
 export class SortingColumnHeaderComponent<T extends object> {
     @Input() id: string;

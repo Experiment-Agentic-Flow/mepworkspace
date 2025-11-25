@@ -114,14 +114,14 @@ describe('WbsItemsRowComponent', () => {
       }
     } as ElementRef;
 
-    spyOnProperty(wbsLoadSaveStub, 'wbsItemCreated$', 'get').and.returnValue(of(wbs) as any);
-    const spy = spyOn(component, 'wbsItemCreateSucceeded');
+    jest.spyOn(wbsLoadSaveStub, 'wbsItemCreated$', 'get').mockReturnValue(of(wbs) as any);
+    const spy = jest.spyOn(component, 'wbsItemCreateSucceeded');
 
     wbs.id = '01';
     wbs.lastModified = new Date();
     wbs.lastModifiedBy = 'user 1';
 
-    spyOnProperty(wbsLoadSaveStub, 'wbsItemUpdated$', 'get').and.returnValue(of({wbsItem: wbs, patch: new JsonPatch()}) as any);
+    jest.spyOn(wbsLoadSaveStub, 'wbsItemUpdated$', 'get').mockReturnValue(of({wbsItem: wbs, patch: new JsonPatch()}) as any);
 
     component.wbsRow.codeInput = new TextInputComponent(null);
     component.wbsRow.codeInput.input = { nativeElement: document.createElement('input') as HTMLElement } as ElementRef;
@@ -166,10 +166,10 @@ describe('WbsItemsRowComponent', () => {
   it('should wbsItemCreated$', () => {
     wbsItem.id = "1";
     let wbsRow = new EditingWbsRow(wbsItem);
-    const spy = spyOn(component, 'wbsItemCreateSucceeded').and.callThrough();
+    const spy = jest.spyOn(component, 'wbsItemCreateSucceeded');
     component.wbsRow = wbsRow;
     const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
-    spyOnProperty(wbsLoadSaveStub, 'wbsItemCreated$', 'get').and.returnValue(of(wbsRow.wbs) as any);
+    jest.spyOn(wbsLoadSaveStub, 'wbsItemCreated$', 'get').mockReturnValue(of(wbsRow.wbs) as any);
     component.ngOnInit();
     expect(spy).toHaveBeenCalled();
   });
@@ -177,11 +177,11 @@ describe('WbsItemsRowComponent', () => {
   it('should wbsItemCreateFailed$', () => {
     wbsItem.id = "1";
     let wbsRow = new EditingWbsRow(wbsItem);
-    const spy = spyOn(component.wbsLoadSave, 'clearCreateWbsItemFailed').and.callThrough();
+    const spy = jest.spyOn(component.wbsLoadSave, 'clearCreateWbsItemFailed');
     component.wbsRow = wbsRow;
     const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
     const failure: {id: string, error: { error: { status: number}}} = { id: wbsRow.wbs.id, error: { error: { status: 404}} }
-    spyOnProperty(wbsLoadSaveStub, 'wbsItemCreateFailed$', 'get').and.returnValue(of(failure) as any);
+    jest.spyOn(wbsLoadSaveStub, 'wbsItemCreateFailed$', 'get').mockReturnValue(of(failure) as any);
     component.ngOnInit();
     expect(spy).toHaveBeenCalled();
   });
@@ -189,10 +189,10 @@ describe('WbsItemsRowComponent', () => {
   it('should wbsItemUpdated$', () => {
     wbsItem.id = "1";
     let wbsRow = new EditingWbsRow(wbsItem);
-    const spy = spyOn(component, 'wbsItemUpdateSucceeded').and.callThrough();
+    const spy = jest.spyOn(component, 'wbsItemUpdateSucceeded');
     component.wbsRow = wbsRow;
     const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
-    spyOnProperty(wbsLoadSaveStub, 'wbsItemUpdated$', 'get').and.returnValue(of({wbsItem: wbsItem, patch: new JsonPatch()}) as any);
+    jest.spyOn(wbsLoadSaveStub, 'wbsItemUpdated$', 'get').mockReturnValue(of({wbsItem: wbsItem, patch: new JsonPatch()}) as any);
     component.ngOnInit();
     expect(spy).toHaveBeenCalled();
   });
@@ -200,11 +200,11 @@ describe('WbsItemsRowComponent', () => {
   it('should wbsItemUpdateFailed$', () => {
     wbsItem.id = "1";
     let wbsRow = new EditingWbsRow(wbsItem);
-    const spy = spyOn(component.wbsLoadSave, 'clearUpdateWbsItemFailed').and.callThrough();
+    const spy = jest.spyOn(component.wbsLoadSave, 'clearUpdateWbsItemFailed');
     component.wbsRow = wbsRow;
     const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
     const failure: {id: string, error: { error: { status: number}}} = { id: wbsRow.wbs.id, error: { error: { status: 404}} }
-    spyOnProperty(wbsLoadSaveStub, 'wbsItemUpdateFailed$', 'get').and.returnValue(of(failure) as any);
+    jest.spyOn(wbsLoadSaveStub, 'wbsItemUpdateFailed$', 'get').mockReturnValue(of(failure) as any);
     component.ngOnInit();
     expect(spy).toHaveBeenCalled();
   });  
@@ -212,11 +212,11 @@ describe('WbsItemsRowComponent', () => {
   it('should wbsItemDeleteFailed$', () => {
     wbsItem.id = "1";
     let wbsRow = new EditingWbsRow(wbsItem);
-    const spy = spyOn(component.wbsLoadSave, 'clearDeleteWbsItemFailed').and.callThrough();
+    const spy = jest.spyOn(component.wbsLoadSave, 'clearDeleteWbsItemFailed');
     component.wbsRow = wbsRow;
     const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
     const failure: {id: string, error: { error: { status: number}}} = { id: wbsRow.wbs.id, error: { error: { status: 404}} }
-    spyOnProperty(wbsLoadSaveStub, 'wbsItemDeleteFailed$', 'get').and.returnValue(of(failure) as any);
+    jest.spyOn(wbsLoadSaveStub, 'wbsItemDeleteFailed$', 'get').mockReturnValue(of(failure) as any);
     component.ngOnInit();
     expect(spy).toHaveBeenCalled();
   });  
@@ -225,11 +225,11 @@ describe('WbsItemsRowComponent', () => {
     let wbsType = wbsItem.wbsType;
     
     let wbsRow = new EditingWbsRow(wbsItem);
-    const spy = spyOn(component.wbsLoadSave, 'clearDeletedWbsItem').and.callThrough();
+    const spy = jest.spyOn(component.wbsLoadSave, 'clearDeletedWbsItem');
     component.wbsRow = wbsRow;
     component.deleteWbsItemId = wbsRow.wbs.id;
     const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
-    spyOnProperty(wbsLoadSaveStub, 'wbsItemDeleted$', 'get').and.returnValue(of({wbsItemId: wbsItem.id, wwbsTypeId: wbsType.id}) as any);
+    jest.spyOn(wbsLoadSaveStub, 'wbsItemDeleted$', 'get').mockReturnValue(of({wbsItemId: wbsItem.id, wwbsTypeId: wbsType.id}) as any);
     component.ngOnInit();
     expect(spy).toHaveBeenCalled();
   });  
@@ -297,8 +297,8 @@ describe('WbsItemsRowComponent', () => {
     } as KeyboardEvent);
 
     let event = { key: KeyboardEventKey.Space, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
-    const spy= spyOn(event, 'preventDefault');
-    spyOn(event, 'stopPropagation');
+    const spy= jest.spyOn(event, 'preventDefault');
+    jest.spyOn(event, 'stopPropagation');
     component.onKeyPressWbsRowControl(event);
 
     expect(spy).toHaveBeenCalled();
@@ -446,15 +446,15 @@ describe('WbsItemsRowComponent', () => {
 
     // const elem1 = document.getElementById('wbsItemsDeleteConfirmModal') as HTMLElement;
     // expect(elem1).toBeFalsy;
-    const queryWbsItemsInUse = spyOn(component, 'queryWbsItemsInUse').withArgs([component.wbsRow].map(wbs => wbs.wbs.id));
-    spyOn(component.wbsItemsCantDeleteModal, 'show');
-    queryWbsItemsInUse.and.returnValue(of(true) as any);
+    const queryWbsItemsInUse = jest.spyOn(component, 'queryWbsItemsInUse');
+    jest.spyOn(component.wbsItemsCantDeleteModal, 'show');
+    queryWbsItemsInUse.mockReturnValue(of(true) as any);
 
     component.moreClicked(MoreKeys.Delete);
     expect(component.wbsItemsCantDeleteModal.show).toHaveBeenCalled();
 
-    queryWbsItemsInUse.and.returnValue(of(false) as any);
-    spyOn(component.wbsItemsDeleteConfirmModal, 'show');
+    queryWbsItemsInUse.mockReturnValue(of(false) as any);
+    jest.spyOn(component.wbsItemsDeleteConfirmModal, 'show');
 
     component.moreClicked(MoreKeys.Delete);
     expect(component.wbsItemsDeleteConfirmModal.show).toHaveBeenCalled();
@@ -469,7 +469,7 @@ describe('WbsItemsRowComponent', () => {
     component.parentWbsRows.push(wbsRow);
     component.allWbsRows = component.parentWbsRows;
     component.wbsRow.isNewWbsRow = true;
-    const spy = spyOn(component, 'deleteWbs');
+    const spy = jest.spyOn(component, 'deleteWbs');
     component.moreClicked(MoreKeys.Delete);
     expect(spy).toHaveBeenCalled();
   });
@@ -485,7 +485,7 @@ describe('WbsItemsRowComponent', () => {
 
     component.wbsTypeClient = WbsTypeClients.estimate;
 
-    const spy = spyOn(component, 'showEstimateWbsItemsDeleteConfirmModal');
+    const spy = jest.spyOn(component, 'showEstimateWbsItemsDeleteConfirmModal');
     component.moreClicked(MoreKeys.Delete);
     expect(spy).toHaveBeenCalled();
   });
@@ -517,7 +517,7 @@ describe('WbsItemsRowComponent', () => {
     component.wbsRow.wbs = new WbsItem();
 
     component.wbsRow.wbs.id = '1';
-    const spy = spyOn(component.wbsRow, 'setFocusOnErrorElement');
+    const spy = jest.spyOn(component.wbsRow, 'setFocusOnErrorElement');
     // component.wbs.wbsHasError;
     component.wbsRow.setFocusOnErrorElement();
     fixture.detectChanges();
@@ -536,7 +536,7 @@ describe('WbsItemsRowComponent', () => {
     wbs.wbs.wbsType = new WbsType();
     wbs.codeLogic.setInitialValue('111');
     const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
-    const spy1 = spyOn(wbsLoadSaveStub, 'createWbsItem');
+    const spy1 = jest.spyOn(wbsLoadSaveStub, 'createWbsItem');
 
     component.saveOrUpdate(wbs);
     expect(spy1).toHaveBeenCalled();
@@ -547,7 +547,7 @@ describe('WbsItemsRowComponent', () => {
     wbs.nameLogic.setInitialValue('new name');
     wbs.nameLogic.dirty = true;
     wbs.isNewWbsRow = false;
-    const spy = spyOn(wbsLoadSaveStub, 'updateWbsItem');
+    const spy = jest.spyOn(wbsLoadSaveStub, 'updateWbsItem');
 
     component.saveOrUpdate(wbs);
     expect(spy).toHaveBeenCalled();
@@ -672,7 +672,7 @@ describe('WbsItemsRowComponent', () => {
 
     component.wbsRow.wbs = wbs.wbs;
 
-    const spy = spyOn(component, 'deleteWbsFromCollection');
+    const spy = jest.spyOn(component, 'deleteWbsFromCollection');
     component.deleteWbs();
 
     expect(spy).toHaveBeenCalled();
@@ -718,7 +718,7 @@ describe('WbsItemsRowComponent', () => {
     component.wbsRow = new EditingWbsRow(new WbsItem());
     component.wbsRow.codeLogic.setInitialValue('avHADTRGRHTRGAMSBMCWUIDVYWEFJWVFYUFGWEFWEFH');
     component.wbsRow.codeLogic.errorCode = 'fieldMustBeFewerChars';
-    const spy = spyOn(component.wbsRow, 'setFocusOnErrorElement');
+    const spy = jest.spyOn(component.wbsRow, 'setFocusOnErrorElement');
 
     component.wbsItemsDeleteConfirmCancel();
     fixture.detectChanges();
@@ -729,10 +729,14 @@ describe('WbsItemsRowComponent', () => {
   it('should confirm wbs item delete', () => {
     component.wbsRow = new EditingWbsRow(new WbsItem());
     component.wbsRow.wbs.id = '1';
+    
+    // Set up parent rows so getSiblingWbses doesn't return undefined
+    component.parentWbsRows = [];
+    component.allWbsRows = [];
 
     const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
-    const deleteWbsItemSpy = spyOn(wbsLoadSaveStub, 'deleteWbsItem');
-    const deleteWbsFromCollectionSpy = spyOn(component, 'deleteWbsFromCollection');
+    const deleteWbsItemSpy = jest.spyOn(wbsLoadSaveStub, 'deleteWbsItem');
+    const deleteWbsFromCollectionSpy = jest.spyOn(component, 'deleteWbsFromCollection');
     component.wbsItemsDeleteConfirmOk();
 
     expect(deleteWbsItemSpy).toHaveBeenCalled();
@@ -808,7 +812,7 @@ describe('WbsItemsRowComponent', () => {
     component.wbsRow = new EditingWbsRow(new WbsItem());
     component.wbsRow.codeLogic.setInitialValue('avHADTRGRHTRGAMSBMCWUIDVYWEFJWVFYUFGWEFWEFH');
     component.wbsRow.codeLogic.errorCode = 'fieldMustBeFewerChars';
-    const spy = spyOn(component.wbsRow, 'setFocusOnErrorElement');
+    const spy = jest.spyOn(component.wbsRow, 'setFocusOnErrorElement');
 
     component.wbsCantDeleteConfirmOk();
     fixture.detectChanges();
@@ -827,7 +831,7 @@ describe('WbsItemsRowComponent', () => {
 
   it('Should show confirmModal when showEstimateWbsItemsDeleteConfirmModal is called with true ', () => {
     component.wbsTypeClient = WbsTypeClients.estimate;
-    const spy = spyOn(component.confirmModal, 'show');
+    const spy = jest.spyOn(component.confirmModal, 'show');
     component.showEstimateWbsItemsDeleteConfirmModal(true);
     expect(spy).toHaveBeenCalled();
   });
@@ -836,7 +840,7 @@ describe('WbsItemsRowComponent', () => {
     component.wbsTypeClient = WbsTypeClients.estimate;
     component.wbsRow.wbs = new WbsItem();
     component.wbsRow.wbs.name = 'test';
-    const spy = spyOn(component.confirmModal, 'show');
+    const spy = jest.spyOn(component.confirmModal, 'show');
     component.showEstimateWbsItemsDeleteConfirmModal(false);
     expect(spy).toHaveBeenCalled();
   });
@@ -860,10 +864,10 @@ describe('WbsItemsRowComponent', () => {
     component.allWbsRows =[];
     component.allWbsRows.push(wbs);
     const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
-    spyOn(wbsLoadSaveStub, 'deleteWbsItem').and.returnValue(of(true) as any);
+    jest.spyOn(wbsLoadSaveStub, 'deleteWbsItem').mockReturnValue(of(true) as any);
 
     component.confirmDeleteOk();
-    const spy = spyOn(component, 'wbsItemDelete');
+    const spy = jest.spyOn(component, 'wbsItemDelete');
     component.wbsTypeClient = WbsTypeClients.system;
     component.confirmDeleteOk();
     expect(spy).toHaveBeenCalled();
@@ -880,7 +884,7 @@ describe('WbsItemsRowComponent', () => {
     event.textInput.errorCode = "fieldMustBeFewerChars";
     component.wbsRowItem = undefined;
 
-    component.wbsRowItem = { nativeElement: jasmine.createSpyObj('nativeElement', ['scrollIntoView']) } as ElementRef;
+    component.wbsRowItem = { nativeElement: { scrollIntoView: jest.fn() } } as ElementRef;
     component.onFocus(event);
     expect(component.wbsRowItem.nativeElement.scrollIntoView).toBeDefined();
   });

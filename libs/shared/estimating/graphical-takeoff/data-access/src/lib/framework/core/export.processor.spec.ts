@@ -85,6 +85,7 @@ describe('ExportProcessor', () => {
     beforeEach(() => {
       jest.clearAllMocks();
     });
+
     it('should return a canvas with given annotations and svg background drawing', async () => {
       // ARRANGE
       const backgroundImage = {
@@ -147,7 +148,8 @@ describe('ExportProcessor', () => {
           imagePath: 'test-image-path',
           scale: { id: 'test-drawing-scale-id' },
         } as Drawing,
-        annotationGroups
+        annotationGroups,
+        { includeVerticalLengths: true }
       );
 
       // ASSERT
@@ -240,7 +242,8 @@ describe('ExportProcessor', () => {
           scale: { id: 'test-drawing-scale-id' },
           rotation: 270,
         } as Drawing,
-        annotationGroups
+        annotationGroups,
+        { includeVerticalLengths: true }
       );
 
       // ASSERT
@@ -336,7 +339,8 @@ describe('ExportProcessor', () => {
           scale: { id: 'test-drawing-scale-id' },
           transformMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
         } as Drawing,
-        annotationGroups
+        annotationGroups,
+        { includeVerticalLengths: true }
       );
 
       // ASSERT
@@ -419,7 +423,7 @@ describe('ExportProcessor', () => {
       const drawing = {
         imagePath: 'test-image-path',
       } as Drawing;
-      const result = await exportProcessor.createCanvasForExport(drawing, []);
+      const result = await exportProcessor.createCanvasForExport(drawing, [], { includeVerticalLengths: true });
 
       // ASSERT
       expect(result).toBe(canvas);
@@ -433,6 +437,82 @@ describe('ExportProcessor', () => {
       );
       expect(legendObj.top).toBe(100);
       expect(legendObj.left).toBe(-100);
+    });
+
+    it('should set apply vertical lengths option when specified', async () => {
+      // ARRANGE
+      const backgroundImage = {
+        left: 0,
+        top: 0,
+        calcACoords: jest.fn(() => ({
+          bl: { x: -40, y: 400 },
+          br: { x: 600, y: 400 },
+          tl: { x: -40, y: -80 },
+          tr: { x: 600, y: -80 },
+        })) as any,
+        setOptions: jest.fn() as any,
+        filters: [] as any,
+        applyFilters: () => {},
+      } as fabric.Image;
+      const canvas = {
+        add: () => {},
+        setWidth: jest.fn(function (width) {
+          this.width = width;
+        }),
+        setHeight: jest.fn(function (height) {
+          this.height = height;
+        }),
+        setBackgroundImage: jest.fn(function (imageUrl, callback, options) {
+          if (imageUrl === 'test-image-path' && options.crossOrigin === 'anonymous') {
+            this.backgroundImage = backgroundImage;
+          }
+          callback();
+        }),
+        requestRenderAll: jest.fn(),
+        toSVG: jest.fn(),
+      } as any as fabric.Canvas;
+      jest.spyOn(fabric, 'Canvas').mockImplementation(function (el, options) {
+        Object.assign(canvas, options);
+        return canvas;
+      });
+
+      const loadedObjects = [
+        {
+          top: 0,
+          left: 0,
+        },
+      ];
+      (annotationObjectLoader.load as jest.Mock).mockReturnValue(Promise.resolve(loadedObjects));
+
+      // ACT
+      await exportProcessor.createCanvasForExport(
+        {
+          imagePath: 'test-image-path',
+        } as Drawing,
+        [],
+        { includeVerticalLengths: true }
+      );
+      expect(decoration.showAdderAndElevation).toBeTrue();
+
+      await exportProcessor.createCanvasForExport(
+        {
+          imagePath: 'test-image-path',
+        } as Drawing,
+        [],
+        { includeVerticalLengths: false }
+      );
+      expect(decoration.showAdderAndElevation).toBeFalse();
+
+      await exportProcessor.createCanvasForExport(
+        {
+          imagePath: 'test-image-path',
+        } as Drawing,
+        [],
+        {
+          // not specifying the option should retain the last value
+        }
+      );
+      expect(decoration.showAdderAndElevation).toBeFalse();
     });
   });
 
@@ -782,7 +862,9 @@ describe('ExportProcessor', () => {
       (annotationObjectLoader.load as jest.Mock).mockReturnValue(Promise.resolve(loadedObjects));
       (imageService.loadImage as jest.Mock).mockReturnValue(Promise.resolve({ src: 'html-image' } as HTMLImageElement));
 
-      const annotationsImage = await exportProcessor.getAnnotationsImage(drawing, annotationGroups, dimensions);
+      const annotationsImage = await exportProcessor.getAnnotationsImage(drawing, annotationGroups, dimensions, {
+        includeVerticalLengths: true,
+      });
 
       expect(annotationObjectLoader.load).toHaveBeenCalledWith(annotationGroups, { canvas, clearCanvas: false });
       expect(connection.bindConnectedObjects).toHaveBeenCalledWith(loadedObjects, true);

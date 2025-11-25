@@ -3,7 +3,7 @@ import { Router, NavigationStart } from "@angular/router"
 import { filter } from "rxjs/operators"
 import { SnackbarService } from "./snackbar.service"
 import { SnackbarEntryActionType } from "./snackbar-entry"
-import { NgIf } from "@angular/common";
+
 import { TranslocoPipe } from "@jsverse/transloco";
 
 // See this for MD Snackbar: https://material.io/design/components/snackbars.html#spec
@@ -14,7 +14,7 @@ import { TranslocoPipe } from "@jsverse/transloco";
     styleUrls: [
         "./snackbar.component.css"
     ],
-    imports: [NgIf, TranslocoPipe]
+    imports: [TranslocoPipe]
 })
 export class SnackbarComponent implements OnInit {
     // Mainly for auto test

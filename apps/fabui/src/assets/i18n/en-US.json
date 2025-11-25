@@ -1,9 +1,26 @@
 {
   "helloWorld": "Hello, world!",
+  "home": {
+    "title": "Welcome to Corsa",
+    "subtitle": "Your fabrication management solution",
+    "welcomeMessage": "Get started by exploring the navigation menu or selecting a project."
+  },
   "menu": {
     "projects": "Projects",
     "settings": "Settings",
     "home": "Home"
+  },
+  "projects": {
+    "title": "Projects",
+    "subtitle": "Manage your fabrication projects and track progress",
+    "newProject": "New Project",
+    "createNewProject": "Create New Project",
+    "createNewProjectSubtitle": "Add a new fabrication project to your workspace",
+    "quickCreate": "Quick Create",
+    "advanced": "Advanced",
+    "activeProjects": "Active Projects",
+    "totalAssemblies": "Total Assemblies",
+    "avgCompletion": "Avg. Completion"
   },
   "takeoff": {
     "footer": {

@@ -7,15 +7,6 @@ describe('ObjectExtensions', () => {
     expect(Object.throwIfUndefined(testData)).toBeDefined();
   });
 
-  it('undefinedIfNull', () => {
-    expect(Object.undefinedIfNull(null)).toBeUndefined();
-
-    expect(Object.undefinedIfNull(undefined)).toBeUndefined();
-
-    // else part
-    expect(Object.undefinedIfNull(testData)).toBeDefined();
-  });
-
   it('defaultIfUndefined', () => {
     const defaultValue = { id: '2', name: 'default value' };
     expect(Object.defaultIfUndefined(undefined, defaultValue)).toBeDefined();

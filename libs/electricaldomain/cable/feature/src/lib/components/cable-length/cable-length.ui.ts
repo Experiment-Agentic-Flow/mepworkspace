@@ -1,16 +1,16 @@
-import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit, Signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
-import { AllowanceType, CableFacade, CableLength, CableLengthOptions } from '@hcworkspace/electricaldomain/cable/data-access';
-import { Observable } from 'rxjs';
-import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
-import { isNumberValid } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, OnInit, Signal } from '@angular/core';
 import { FormsModule, NgModel } from '@angular/forms';
-import { OverrideButtonsComponent } from '@hcworkspace/electricaldomain/common/components/override-buttons';
 import { MatChipsModule } from '@angular/material/chips';
+import { AllowanceType, CableFacade, CableLength, CableLengthOptions } from '@hcworkspace/electricaldomain/cable/data-access';
+import { OverrideButtonsComponent } from '@hcworkspace/electricaldomain/common/components/override-buttons';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { UiConfigReaderService } from 'libs/electricaldomain/common/directives/src/lib/services/uiconfigreader.services';
+import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
 import { UiconfigDirective } from 'electricaldomain-common-directives';
+import { isNumberValid } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
+import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { UiConfigReaderService } from 'libs/electricaldomain/common/directives/src/lib/services/uiconfigreader.services';
+import { map, Observable } from 'rxjs';
 
 defineCustomElements();
 
@@ -38,7 +38,12 @@ export class CableLengthUi implements OnInit {
   //private totalLength: number;
 
   constructor(private cableFacade: CableFacade, private uiconfigReaderService: UiConfigReaderService) {
-    this.length$ = cableFacade.length$;
+    this.length$ = cableFacade.length$.pipe(
+      map(length => {
+        // Return a copy to avoid mutating the state directly
+        return { ...length };
+      })
+    );
     this.lengthOptions$ = cableFacade.fetchedLengthOptions$;
     this.calcDesignAllowance = 0;
     this.isInputEnabledSignal = cableFacade.inputEnabledSignal;
@@ -101,6 +106,7 @@ export class CableLengthUi implements OnInit {
     const isValid = this.checkIfDesignLengthValid(cableLength.length, opts);
  
     if ((cableLength.length !== null) && isValid) {
+      this.cableFacade.updateCableLength(cableLength.length);
       this.calculateLengths(cableLength);
     }
   }
@@ -121,22 +127,22 @@ export class CableLengthUi implements OnInit {
     const isValid = this.checkIfDesignAllowanceValid(cableLength.overrideDesignAllowance, opts);
  
     if ((cableLength.overrideDesignAllowance !== null) && isValid) {
+      this.cableFacade.updateOverrideDesignAllowance(cableLength.overrideDesignAllowance);
       this.calculateLengths(cableLength);
     }
   }
 
-  updateOverrideDesignAllowance(overrideVal: boolean, cableLength: CableLength): void {
-    cableLength.shouldOverrideDesignAllowance = overrideVal;
+  updateShouldOverrideDesignAllowance(overrideVal: boolean, cableLength: CableLength): void {
     if (!overrideVal) {
-      cableLength.overrideDesignAllowance = 0;
       this.cableFacade.updateDetailsValidationErrors(true, CableLengthUi.validationGroup, this.overrideDesignAllowanceInputName);
     }
+    this.cableFacade.updateShouldOverrideDesignAllowance(overrideVal);
+
     this.calculateLengths(cableLength);
   }
 
   updateOverrideDesignAllowanceType(allowanceType: AllowanceType, cableLength: CableLength): void {
-    cableLength.overrideDesignAllowanceType = allowanceType;
-    this.cableFacade.updateCableLength(cableLength);
+    this.cableFacade.updateOverrideDesignAllowanceType(allowanceType);
     this.calculateLengths(cableLength);
   }
 

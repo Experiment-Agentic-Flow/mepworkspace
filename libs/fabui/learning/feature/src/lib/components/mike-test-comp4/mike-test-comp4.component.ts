@@ -1,5 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { DxDataGridModule } from 'devextreme-angular';
 
 interface ProjectData {
@@ -25,6 +26,8 @@ interface ProjectData {
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class MikeTestComp4Component {
+  showTestPage = () => false;
+
   dataSource = signal<ProjectData[]>([
     {
       id: 1,
@@ -82,6 +85,11 @@ export class MikeTestComp4Component {
       activeWorkers: [{ name: 'Alex Rodriguez', initials: 'AR' }],
     },
   ]);
+
+  constructor(featureFlagsApi: FeatureFlagsApi) {
+    // Corsa_Dev_TestPage4: Feature flag for test page 4 visibility
+    this.showTestPage = featureFlagsApi.getFlagStatus('Corsa_Dev_TestPage4');
+  }
 
   getStatusColor(status: string): string {
     switch (status.toLowerCase()) {

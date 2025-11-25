@@ -30,9 +30,6 @@ describe('WbsItemsEffects', () => {
   let effects: WbsItemsEffects;
 
   beforeEach(() => {
-    const mockWbsService = jasmine.createSpyObj('WbsService', ['getWbsItems']);
-    mockWbsService.getWbsItems.and.returnValue(of([]) as any);
-
     const wbsServiceStub: WbsService = <any>{
       getWbsItems() {
         return of([]);
@@ -76,8 +73,9 @@ describe('WbsItemsEffects', () => {
   it('should emit actions for cost library created, with the payload of the created cost library', () => {
     const serviceStub = TestBed.inject(WbsService);
     const createdWbsItemResponse = cold('a', { a: <any>{ id: 'wbsItem-id' } });
-    spyOn(serviceStub, 'add').and.callFake((wbsItem: any) => {
+    jest.spyOn(serviceStub, 'add').mockImplementation((wbsItem: any) => {
       if (wbsItem.id === 'wbsItem-id') return createdWbsItemResponse as any;
+      return createdWbsItemResponse as any;
     });
     actions = hot('-a', { a: new CreateWbsItem(<any>{ id: 'wbsItem-id' }) });
     expect(effects.createWbsItems$).toBeObservable(hot('-a', { a: new WbsItemCreated(<any>{ id: 'wbsItem-id' }) }));
@@ -89,8 +87,9 @@ describe('WbsItemsEffects', () => {
     editWbsItem.id = 'wbsItem-id';
     const editWbsItemResponse = cold('a', { a: editWbsItem });
     const editPatch = new JsonPatch();
-    spyOn(serviceStub, 'update').and.callFake((id, patch) => {
+    jest.spyOn(serviceStub, 'update').mockImplementation((id, patch) => {
       if (id === 'wbsItem-id' && patch === editPatch) return editWbsItemResponse as any;
+      return editWbsItemResponse as any;
     });
     actions = hot('-a', { a: new WbsItemEdit(editWbsItem, editPatch) });
     expect(effects.editWbsItems$).toBeObservable(hot('-a', { a: new WbsItemEdited(editWbsItem) }));
@@ -99,8 +98,9 @@ describe('WbsItemsEffects', () => {
   it('should emit actions for cost library delete, with the payload of the deleted cost library', () => {
     const serviceStub = TestBed.inject(WbsService);
     const deletedWbsItemResponse = cold('a', { a: <any>{ id: 'wbsItem-id' } });
-    spyOn(serviceStub, 'delete').and.callFake((wbsItemId) => {
-      if (wbsItemId === 'wbsItem-id') return deletedWbsItemResponse;
+    jest.spyOn(serviceStub, 'delete').mockImplementation((wbsItemId) => {
+      if (wbsItemId === 'wbsItem-id') return deletedWbsItemResponse as any;
+      return deletedWbsItemResponse as any;
     });
     actions = hot('-a', { a: new WbsItemDelete('wbsItem-id') });
     expect(effects.deleteWbsItems$).toBeObservable(hot('-a', { a: new WbsItemDeleted('wbsItem-id') }));
@@ -109,7 +109,7 @@ describe('WbsItemsEffects', () => {
   it('should emit an error action when there has been error loading wbs items', () => {
     const serviceStub = TestBed.inject(WbsService);
     const loadedWbsItemResponse = cold('#', null, 'error');
-    spyOn(serviceStub, 'getWbsItems').and.returnValue(loadedWbsItemResponse as any);
+    jest.spyOn(serviceStub, 'getWbsItems').mockReturnValue(loadedWbsItemResponse as any);
     actions = hot('-a', { a: new LoadWbsItems() });
     expect(effects.loadWbsItems$).toBeObservable(hot('-a', { a: new WbsItemsLoadError('error') }));
   });
@@ -117,7 +117,7 @@ describe('WbsItemsEffects', () => {
   it('should emit an error action when there has been error creating an wbs item', () => {
     const serviceStub = TestBed.inject(WbsService);
     const createdWbsItemResponse = cold('#', null, 'error');
-    spyOn(serviceStub, 'add').and.returnValue(createdWbsItemResponse as any);
+    jest.spyOn(serviceStub, 'add').mockReturnValue(createdWbsItemResponse as any);
     actions = hot('-a', { a: new CreateWbsItem(<any>{ id: 'wbsItem-id' }) });
     expect(effects.createWbsItems$).toBeObservable(hot('-a', { a: new WbsItemsLoadError('error') }));
   });
@@ -125,7 +125,7 @@ describe('WbsItemsEffects', () => {
   it('should emit an error action when there has been error deleting an wbs item', () => {
     const serviceStub = TestBed.inject(WbsService);
     const deletedWbsItemResponse = cold('#', null, 'error');
-    spyOn(serviceStub, 'delete').and.returnValue(deletedWbsItemResponse as any);
+    jest.spyOn(serviceStub, 'delete').mockReturnValue(deletedWbsItemResponse as any);
     actions = hot('-a', { a: new WbsItemDelete(<any>{ id: 'wbsItem-id' }) });
     expect(effects.deleteWbsItems$).toBeObservable(hot('-a', { a: new WbsItemDeleteError('error') }));
   });
@@ -134,7 +134,7 @@ describe('WbsItemsEffects', () => {
     const serviceStub = TestBed.inject(WbsService);
     const patch = new JsonPatch();
     const editedWbsItemResponse = cold('#', null, 'error');
-    spyOn(serviceStub, 'update').and.returnValue(editedWbsItemResponse as any);
+    jest.spyOn(serviceStub, 'update').mockReturnValue(editedWbsItemResponse as any);
     actions = hot('-a', { a: new WbsItemEdit(<any>{ id: 'wbsItem-id' }, patch) });
     expect(effects.editWbsItems$).toBeObservable(hot('-a', { a: new WbsItemsLoadError('error') }));
   });

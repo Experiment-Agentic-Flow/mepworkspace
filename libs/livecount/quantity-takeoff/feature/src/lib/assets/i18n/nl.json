@@ -77,7 +77,7 @@
   "manualOverwrittenValue": "Waarde is handmatig overschreven",
   "linkToAnnotation": "Aan annotatie linken",
   "views": {
-    "defaultView": "Standaard",
+    "allActiveProperties": "Alle actieve eigenschappen",
     "viewUpdatedSuccessfully": "Wijzigingen zijn opgeslagen in \"{{viewName}}\" weergave."
   },
   "origin": {

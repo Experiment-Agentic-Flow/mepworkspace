@@ -244,7 +244,14 @@
     "scaleDoNotShowAgain": "Don't show again",
     "editDrawingAIScaleDetectionFailed": "Failed to update the scale detection status"
   },
-   "schedules": {
+  "downloadDrawings": {
+    "downloadDrawings": "Download Drawings",
+    "selectDetailsToInclude": "Select which details you would like to include in the downloaded drawings.",
+    "verticalLengths": "Vertical lengths",
+    "cancel": "Cancel",
+    "download": "Download"
+  },
+  "schedules": {
     "title": "Scan schedules",
     "description": "Select an uploaded drawing and highlight the schedules to automatically count items. Scanned schedules can be utilized to create Auto Count items via Auto takeoff.",
     "processSchedulesButtonText": "Done"

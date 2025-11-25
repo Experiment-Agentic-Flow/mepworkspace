@@ -1,9 +1,11 @@
 <div class="container-fluid w-100s m-0 p-0" *transloco="let tl">
 
-  <div *ngIf="!showTitleInTitleBar" id="libraries-title" class="row w-100 m-0">
-    <combo-title title="{{tl('editFormula.title')}}" isVisibleSearchIcon="true" style="width: 100%">
-    </combo-title>
-  </div>
+  @if (!showTitleInTitleBar) {
+    <div id="libraries-title" class="row w-100 m-0">
+      <combo-title title="{{tl('editFormula.title')}}" isVisibleSearchIcon="true" style="width: 100%">
+      </combo-title>
+    </div>
+  }
 
   <!-- header area - formula name, etc -->
   <div class="row w-100s p-3 m-3" style="background-color: white; font-size: 12px; box-shadow: 0px 2px 3px rgba(54,53,69,0.15);">
@@ -92,59 +94,63 @@
     <!-- left panel -->
     <div class="col-auto left-panel scroll-box">
       <div class="inner-ne-resize scroll-box pr-2">
-      <!-- Variables -->
-      <div *ngIf="showVariables" id="variablesDiv" class="row variable-card mb-3" style="height: 370px">
-        <div class="col">
-          <!-- [columnHeadersLogic]="variablesColumnHeadersLogic" -->
-          <twineworkspace-table
-            [id]="'formulaVariables'"
-            tableTitle="{{ tl('editFormula.variables') }}"
-            buttonText="{{ tl('editFormula.addVariable') }}"
-            [columnInfos]="variablesColumnInfos"
-            [rowCollection]="variables"
-            [isDisableButton] = "nameLogic.hasError"
-            buttonType="Primary"
-            [selectedRow]="selectedVariable"
-            (newEntryEvent)="addNewVariable()"
-            (rowClick)="onVariableRowClick($event)"
-            [primaryButtonHeight]="'32px'"
-            [moreMenuItems]= "moreVariableMenuItems"
-            (onMoreMenuItem)="moreMenuSelectedOnVariable($event)"
-            (onRowOrderChange)="onVariablesRowOrderChange()"
-            [emptyStateData]="emptyStateData"            
-            [showDragVertIcon]="true"
-            showRowNumberColumn="true"
-            [notSortable]="true"            
-        > <!--            
-              buttonType="Dropdown"
-              [addOptions]="variableTypeTextMap" -->
-         </twineworkspace-table>
-        </div>
-      </div>
-
-      <!-- Formula -->
-      <!-- No need to set height here,card adjusting height dynamically-->
-      <div *ngIf="showFormula" id="formulaDiv" class="row card formula-card p-3" style="overflow-y: auto; flex-wrap: nowrap; height: 370px;">
-        <div class="row section-header" style="flex-wrap: nowrap">
-          <div class="col">
-            <div id="section-title" class="section-title">
-              {{ tl('editFormula.formula') }}
+        <!-- Variables -->
+        @if (showVariables) {
+          <div id="variablesDiv" class="row variable-card mb-3" style="height: 370px">
+            <div class="col">
+              <!-- [columnHeadersLogic]="variablesColumnHeadersLogic" -->
+              <twineworkspace-table
+                [id]="'formulaVariables'"
+                tableTitle="{{ tl('editFormula.variables') }}"
+                buttonText="{{ tl('editFormula.addVariable') }}"
+                [columnInfos]="variablesColumnInfos"
+                [rowCollection]="variables"
+                [isDisableButton] = "nameLogic.hasError"
+                buttonType="Primary"
+                [selectedRow]="selectedVariable"
+                (newEntryEvent)="addNewVariable()"
+                (rowClick)="onVariableRowClick($event)"
+                [primaryButtonHeight]="'32px'"
+                [moreMenuItems]= "moreVariableMenuItems"
+                (onMoreMenuItem)="moreMenuSelectedOnVariable($event)"
+                (onRowOrderChange)="onVariablesRowOrderChange()"
+                [emptyStateData]="emptyStateData"
+                [showDragVertIcon]="true"
+                showRowNumberColumn="true"
+                [notSortable]="true"
+                > <!--
+                buttonType="Dropdown"
+                [addOptions]="variableTypeTextMap" -->
+              </twineworkspace-table>
             </div>
           </div>
-        </div>
-        <div class="col scroll-box" style="height: 100%;">
-          <twineworkspace-edit-formula-definition 
-            [id]= "formulaId" 
-            [formulaDefinition]="formulaDefinition" 
-            [unit]="formulaUnit" 
-            [variables]="variables" 
-            [formulaMetaData]="formulaMetaData" 
-            (onChanges)="onFormulaDefinitionChanged($event)"
-            (onSelect)="formulaDefinitionSelected()"
-            [isDisable]="nameLogic.hasError" 
-          ></twineworkspace-edit-formula-definition>
-         </div>
-      </div>
+        }
+
+        <!-- Formula -->
+        <!-- No need to set height here,card adjusting height dynamically-->
+        @if (showFormula) {
+          <div id="formulaDiv" class="row card formula-card p-3" style="overflow-y: auto; flex-wrap: nowrap; height: 370px;">
+            <div class="row section-header" style="flex-wrap: nowrap">
+              <div class="col">
+                <div id="section-title" class="section-title">
+                  {{ tl('editFormula.formula') }}
+                </div>
+              </div>
+            </div>
+            <div class="col scroll-box" style="height: 100%;">
+              <twineworkspace-edit-formula-definition
+                [id]= "formulaId"
+                [formulaDefinition]="formulaDefinition"
+                [unit]="formulaUnit"
+                [variables]="variables"
+                [formulaMetaData]="formulaMetaData"
+                (onChanges)="onFormulaDefinitionChanged($event)"
+                (onSelect)="formulaDefinitionSelected()"
+                [isDisable]="nameLogic.hasError"
+              ></twineworkspace-edit-formula-definition>
+            </div>
+          </div>
+        }
       </div>
     </div>
 
@@ -152,72 +158,74 @@
     <div #rightPanelContainer class="col" style="padding-top: 0; padding-left: 8px; height: calc(100vh - 250px);">
       <div class="card h-100">
 
-        <div *ngIf="showEditVariablePanel" class="container">
-          <edit-variable
-            [id]="editVariableId"
-            [variableToEdit]="selectedVariable"
-            [autoSelectNameOnLoad]="selectedVariableIsNew"
-            [allVariables]="formula ? formula.variables : []"
-            (fieldChanged)="onChangedVariable($event)"
-            (choiceChanged)="onChangedVariableChoice($event)"
-            (choicesReordered)="onReorderedVariableChoice($event)"
-            (choiceAdded)="onAddedVariableChoice($event)"
-            (choiceDeleted)="onDeletedVariableChoice($event)"            
-            (disableButtonOnError)="isVariableAddDisabled = $event"
-            (tabSelectionReset) = "selectedVariableIsNew = $event"
-          ></edit-variable>
-        </div>
-
-        <div *ngIf="showCalculatorPanel" class="container hidescrollbar">
-          <div class="row  ml-4 mr-4">
-            <div class="col">
-              <twineworkspace-takeoff-calculator
-                #takeoffCalculator                    
-                [isActive]="true"
-                [showAddSubButtons]="false"
-                [showPassControls]="false"
-                [unitByCodeRepository]="unitByCodeRepository"
-                [formula]="formulaForCalculator"
-                [containerHeight]="rightPanelHeight()"
-                [heightWithoutVariables]="160"
-                [titleHeight]="0"
-              ></twineworkspace-takeoff-calculator>
-            </div>
+        @if (showEditVariablePanel) {
+          <div class="container">
+            <edit-variable
+              [id]="editVariableId"
+              [variableToEdit]="selectedVariable"
+              [autoSelectNameOnLoad]="selectedVariableIsNew"
+              [allVariables]="formula ? formula.variables : []"
+              (fieldChanged)="onChangedVariable($event)"
+              (choiceChanged)="onChangedVariableChoice($event)"
+              (choicesReordered)="onReorderedVariableChoice($event)"
+              (choiceAdded)="onAddedVariableChoice($event)"
+              (choiceDeleted)="onDeletedVariableChoice($event)"
+              (disableButtonOnError)="isVariableAddDisabled = $event"
+              (tabSelectionReset) = "selectedVariableIsNew = $event"
+            ></edit-variable>
           </div>
-        </div>
+        }
 
-        <div *ngIf="! showEditVariablePanel && ! showCalculatorPanel" class="card h-100 mw-100">
-          <div class="row h-100" style="margin: 75px; align-items: center; align-self: center;">
-            <div class="col-auto" id="no-details-icon">
-              <img
-                src="assets/images/empty-details-panel.svg"
-                style="margin-right: 5px; width: 120px; height: 100px"
-              />
-            </div>
-            <div id="no-details-text" class="col m-2">
-              <div class="row">
-                <div class="empty-state-text" style="font-size: 20px">
-                  {{ tl('costLibrary.createAssembly.emptyCard.noDialogue') }}
+        @if (showCalculatorPanel) {
+          <div class="container hidescrollbar">
+            <twineworkspace-takeoff-calculator
+              #takeoffCalculator
+              [isActive]="true"
+              [showAddSubButtons]="false"
+              [showPassControls]="false"
+              [unitByCodeRepository]="unitByCodeRepository"
+              [formula]="formulaForCalculator"
+              [containerHeight]="rightPanelHeight()"
+              [heightWithoutVariables]="160"
+              [titleHeight]="0"
+            ></twineworkspace-takeoff-calculator>
+          </div>
+        }
+
+        @if (! showEditVariablePanel && ! showCalculatorPanel) {
+          <div class="card h-100 mw-100">
+            <div class="row h-100" style="margin: 75px; align-items: center; align-self: center;">
+              <div class="col-auto" id="no-details-icon">
+                <img
+                  src="assets/images/empty-details-panel.svg"
+                  style="margin-right: 5px; width: 120px; height: 100px"
+                  />
+              </div>
+              <div id="no-details-text" class="col m-2">
+                <div class="row">
+                  <div class="empty-state-text" style="font-size: 20px">
+                    {{ tl('costLibrary.createAssembly.emptyCard.noDialogue') }}
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="empty-state-text" style="font-size: 12px">
+                    {{ tl('costLibrary.createAssembly.emptyCard.placeholderForEmptyState') }}
+                  </div>
                 </div>
               </div>
-              <div class="row">
-                <div class="empty-state-text" style="font-size: 12px">
-                  {{ tl('costLibrary.createAssembly.emptyCard.placeholderForEmptyState') }}
-                </div>
-              </div>
             </div>
           </div>
-        </div>
-  
+        }
+
       </div>
     </div>
 
   </div>
   <bs-confirm-modal
-  #formulaVariableDeleteConfirmModal
-  [id]="'formulaVariableDeleteConfirmModal'"
-  (okClicked)="formulaVariableDeleteConfirmOk()"
-  [isBubbleErrorToolTip]="true"
-  >
+    #formulaVariableDeleteConfirmModal
+    [id]="'formulaVariableDeleteConfirmModal'"
+    (okClicked)="formulaVariableDeleteConfirmOk()"
+    [isBubbleErrorToolTip]="true"
+    >
   </bs-confirm-modal>
 </div>

@@ -8,6 +8,7 @@ import { MockService } from 'ng-mocks';
 import { BehaviorSubject, of } from 'rxjs';
 import { AssembliesContentProvider } from './assemblies-content-provider';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { AssemblyLibrarySearchService } from '@hcworkspace/shared/content/provider/assembly-library/assemblies/data-access';
 
 describe('AssembliesContentProvider', () => {
   let laborUnits$: BehaviorSubject<LaborUnits>;
@@ -19,6 +20,8 @@ describe('AssembliesContentProvider', () => {
     const estimatesApiStub = MockService(EstimatesApi, {
       laborUnits$: laborUnits$,
     });
+
+    const assemblyLibrarySearchService = MockService(AssemblyLibrarySearchService);
 
     TestBed.configureTestingModule({
       imports: [
@@ -34,6 +37,7 @@ describe('AssembliesContentProvider', () => {
         AssembliesContentProvider,
         { provide: AssemblySearchService, useFactory: () => assemblySearchServiceStub },
         { provide: EstimatesApi, useFactory: () => estimatesApiStub },
+        { provide: AssemblyLibrarySearchService, useFactory: () => assemblyLibrarySearchService }, 
       ],
     });
   });
@@ -466,6 +470,89 @@ describe('AssembliesContentProvider', () => {
           ])
         );
         done();
+      });
+    });
+  });
+
+  describe('getAssemblySeededDetails', () => {
+    [
+      {
+        assemblyType: null,
+        expectedAssemblyMeasureType: ItemMeasureType.Count,
+        calculationType: null,
+        expectedChildrenMeasureType: ItemMeasureType.Count,
+      },
+      {
+        assemblyType: undefined,
+        expectedAssemblyMeasureType: ItemMeasureType.Count,
+        calculationType: undefined,
+        expectedChildrenMeasureType: ItemMeasureType.Count,
+      },
+      {
+        assemblyType: AssemblyType.Count,
+        expectedAssemblyMeasureType: ItemMeasureType.Count,
+        calculationType: 'CounT',
+        expectedChildrenMeasureType: ItemMeasureType.Count,
+      },
+      {
+        assemblyType: AssemblyType.Length,
+        expectedAssemblyMeasureType: ItemMeasureType.Length,
+        calculationType: 'LENGTH',
+        expectedChildrenMeasureType: ItemMeasureType.Length,
+      },
+      {
+        assemblyType: AssemblyType.LengthAndCount,
+        expectedAssemblyMeasureType: ItemMeasureType.Length,
+        calculationType: 'count',
+        expectedChildrenMeasureType: ItemMeasureType.Count,
+      },
+      {
+        assemblyType: 'default',
+        expectedAssemblyMeasureType: undefined,
+        calculationType: 'default',
+        expectedChildrenMeasureType: 'default',
+      },
+    ].forEach((testCase: any) => {
+      it('should lookup the details of the selected assembly(' + testCase.assemblyType + ')', (done) => {
+        const subject = TestBed.inject(AssembliesContentProvider);
+        const searchService = TestBed.inject(AssemblyLibrarySearchService);
+        const lenghtCountAssemblyDetails: LengthCountAssemblyDetail = {
+          assemblyType: testCase.assemblyType,
+          assemblyId: '42336',
+          name: '100A 480V SERVICE',
+          components: [
+            <any>{
+              productName: 'Test1',
+              componentId: '99',
+              calculationType: testCase.calculationType,
+              frequency: '1',
+            },
+          ],
+        };
+
+        spyOn(searchService, 'getAssemblySeededDetails').withArgs('42336').and.returnValue(of(lenghtCountAssemblyDetails));
+
+        subject.getAssemblySeededDetails('42336').subscribe((assemblyDetail) => {
+          expect(assemblyDetail).toEqual(
+            jasmine.objectContaining({
+              assemblyType: testCase.assemblyType,
+              assemblyCategory: AssemblyCategory.Assembly,
+              itemId: lenghtCountAssemblyDetails.assemblyId,
+              catalog: Catalog.Assemblies,
+              itemDescription: lenghtCountAssemblyDetails.name,
+              measureType: testCase.expectedAssemblyMeasureType,
+              children: [
+                jasmine.objectContaining({
+                  itemDescription: 'Test1',
+                  itemId: '99',
+                  measureType: testCase.expectedChildrenMeasureType,
+                  assemblyItemFrequency: '1',
+                }),
+              ],
+            })
+          );
+          done();
+        });
       });
     });
   });

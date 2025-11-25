@@ -1,0 +1,382 @@
+@import 'trimbleThemes/theme.scss';
+
+.fabui-layout {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+  
+  // Prevent bounce/overscroll for entire app
+  overscroll-behavior: contain;
+}
+
+// Top navigation bar
+.top-navbar {
+  height: 56px;
+  background-color: white;
+  border-bottom: 1px solid rgba($col_neutral_gray_2, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 1rem;
+  flex-shrink: 0;
+  z-index: 1000;
+}
+
+.navbar-left {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.navbar-right {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  position: relative;
+}
+
+// Navbar buttons
+.hamburger-button,
+.logo-button,
+.profile-button {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  color: $col_neutral_gray_9;
+  transition: all 0.2s;
+  border-radius: 0.375rem;
+
+  &:hover {
+    background-color: rgba(0, 0, 0, 0.05);
+  }
+
+  &:focus-visible {
+    outline: 2px solid $col_blue;
+    outline-offset: 2px;
+  }
+}
+
+.hamburger-button {
+  padding: 0.5rem;
+  
+  .modus-icons {
+    font-size: 24px;
+  }
+}
+
+.logo-button {
+  padding: 0.5rem 0.75rem;
+  gap: 0.5rem;
+  
+  .app-logo {
+    height: 24px;
+    width: auto;
+  }
+
+  .app-name {
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: $col_neutral_gray_9;
+  }
+}
+
+.profile-button {
+  padding: 0.375rem 0.75rem;
+  gap: 0.5rem;
+  
+  .user-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background-color: $col_blue;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .user-name {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: $col_neutral_gray_9;
+    
+    @media (max-width: 768px) {
+      display: none;
+    }
+  }
+
+  .chevron-icon {
+    font-size: 20px;
+    color: $col_neutral_gray_6;
+  }
+}
+
+// Layout container
+.layout-container {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+  position: relative;
+}
+
+// Side navigation customization
+.side-navigation {
+  flex-shrink: 0;
+  width: 250px;
+  background-color: white;
+  box-shadow: 2px 0 8px rgba(0, 0, 0, 0.05);
+  overflow-y: auto;
+  transition: width 0.3s ease, min-width 0.3s ease, transform 0.3s ease;
+  z-index: 10;
+  
+  &.collapsed {
+    width: 60px;
+    min-width: 60px;
+    
+    .nav-label {
+      display: none;
+    }
+    
+    .nav-link {
+      justify-content: center;
+      padding: 0.75rem;
+    }
+  }
+  
+  // Tablet/Medium screens: respect collapsed state (can be toggled)
+  // No forced styles here - the .collapsed class handles the visual state
+  @media (min-width: 769px) and (max-width: 1200px) {
+    // Default full width when expanded, respects .collapsed class when collapsed
+  }
+  
+  // Mobile: position absolutely and slide in/out
+  @media (max-width: 768px) {
+    position: absolute;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 250px;
+    z-index: 1001; // Above backdrop
+    transform: translateX(-100%);
+    
+    &:not(.collapsed) {
+      transform: translateX(0);
+    }
+  }
+}
+
+.side-nav-content {
+  height: 100%;
+  padding: 1rem 0;
+}
+
+.nav-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.nav-item {
+  margin: 0.25rem 0;
+}
+
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  color: $col_neutral_gray_9;
+  text-decoration: none;
+  transition: all 0.2s;
+  border-radius: 0.375rem;
+  margin: 0 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+
+  &:hover {
+    background-color: $col_neutral_gray_1;
+    color: $col_blue;
+  }
+
+  &.active {
+    background-color: rgba($col_blue, 0.1);
+    color: $col_blue;
+    font-weight: 600;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $col_blue;
+    outline-offset: -2px;
+  }
+}
+
+.nav-icon {
+  font-size: 20px;
+  flex-shrink: 0;
+}
+
+.nav-label {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+// Main content area
+.main-content {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden; // Prevent horizontal scroll
+  background-color: #f9fafb;
+  position: relative;
+  
+  // Fix for scroll bounce on iOS/Mac
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain; // Prevent bounce/overscroll
+}
+
+// Mobile backdrop for side nav
+.mobile-nav-backdrop {
+  display: none;
+  
+  @media (max-width: 768px) {
+    display: block;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.5);
+    z-index: 1000;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+    
+    &.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+  }
+}
+
+// Responsive adjustments
+@media (max-width: 768px) {
+  .nav-link {
+    padding: 0.625rem 0.75rem;
+    font-size: 0.8125rem;
+  }
+
+  .nav-icon {
+    font-size: 18px;
+  }
+}
+
+// Profile dropdown
+.profile-dropdown-container {
+  position: relative;
+}
+
+.profile-dropdown {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  right: 0;
+  min-width: 240px;
+  background: white;
+  border: 1px solid $col_neutral_gray_2;
+  border-radius: 0.5rem;
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  z-index: 1000;
+  overflow: hidden;
+}
+
+.dropdown-header {
+  padding: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  background: $col_neutral_gray_1;
+}
+
+.dropdown-user-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background-color: $col_blue;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.dropdown-user-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.dropdown-user-name {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: $col_neutral_gray_9;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dropdown-divider {
+  height: 1px;
+  background-color: $col_neutral_gray_2;
+  margin: 0;
+}
+
+.dropdown-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  background: none;
+  border: none;
+  color: $col_neutral_gray_9;
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition: background-color 0.2s;
+  text-align: left;
+
+  .modus-icons {
+    font-size: 1.25rem;
+    color: $col_neutral_gray_7;
+  }
+
+  &:hover {
+    background-color: $col_neutral_gray_1;
+    color: $col_neutral_gray_9;
+
+    .modus-icons {
+      color: $col_blue;
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid $col_blue;
+    outline-offset: -2px;
+  }
+}
+
+.dropdown-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 999;
+  background: transparent;
+}
+

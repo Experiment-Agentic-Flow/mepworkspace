@@ -3,7 +3,7 @@ import { ActivatedRouteSnapshot, GuardResult, Router, RouterStateSnapshot, UrlTr
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { TermsOfServiceFacade } from '@hcworkspace/shared/platform/terms-of-service/data-access';
+import { TermsOfServiceApi } from '@hcworkspace/shared/platform/terms-of-service/api';
 import { MockService } from 'ng-mocks';
 import { EMPTY, firstValueFrom, Observable, of } from 'rxjs';
 import { canActivateWithValidSelectedCustomerRegionAndAcceptedTerms } from './with-valid-selected-customer-region-and-accepted-terms.guard';
@@ -25,7 +25,7 @@ describe('canActivateWithValidSelectedCustomerRegionAndAcceptedTerms', () => {
         return EMPTY;
       },
     };
-    const termsOfServiceFacade = {
+    const termsOfServiceApi = {
       get isTermsAccepted$() {
         return EMPTY;
       },
@@ -54,7 +54,7 @@ describe('canActivateWithValidSelectedCustomerRegionAndAcceptedTerms', () => {
       providers: [
         { provide: CustomerFacade, useFactory: () => customerFacade },
         { provide: LicenseFacade, useFactory: () => licenseFacade },
-        { provide: TermsOfServiceFacade, useFactory: () => termsOfServiceFacade },
+        { provide: TermsOfServiceApi, useFactory: () => termsOfServiceApi },
         { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacade },
         { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticationFacade },
 
@@ -66,14 +66,14 @@ describe('canActivateWithValidSelectedCustomerRegionAndAcceptedTerms', () => {
   it('should activate route when the information about the user and selected customer is acquired', async () => {
     const customerFacade = TestBed.inject(CustomerFacade);
     const licenseFacade = TestBed.inject(LicenseFacade);
-    const termsFacade = TestBed.inject(TermsOfServiceFacade);
+    const termsApi = TestBed.inject(TermsOfServiceApi);
     const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
     const authfacade = TestBed.inject(MepAuthenticateFacade);
 
     jest.spyOn(customerFacade, 'customerSelected$', 'get').mockReturnValue(of(true));
     jest.spyOn(licenseFacade, 'licenseCheckedOut$', 'get').mockReturnValue(of(true));
     jest.spyOn(appSettingsFacade, 'isValidRegion$', 'get').mockReturnValue(of(true));
-    jest.spyOn(termsFacade, 'isTermsAccepted$', 'get').mockReturnValue(of(true));
+    jest.spyOn(termsApi, 'isTermsAccepted$', 'get').mockReturnValue(of(true));
     jest.spyOn(authfacade, 'sessionAcquired$', 'get').mockReturnValue(of(true));
 
     const result = await TestBed.runInInjectionContext(() =>
@@ -91,14 +91,14 @@ describe('canActivateWithValidSelectedCustomerRegionAndAcceptedTerms', () => {
     and set the return url when returnUrl contains create-estimate`, async () => {
     const customerFacade = TestBed.inject(CustomerFacade);
     const licenseFacade = TestBed.inject(LicenseFacade);
-    const termsFacade = TestBed.inject(TermsOfServiceFacade);
+    const termsApi = TestBed.inject(TermsOfServiceApi);
     const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
     const authfacade = TestBed.inject(MepAuthenticateFacade);
 
     jest.spyOn(customerFacade, 'customerSelected$', 'get').mockReturnValue(of(false));
     jest.spyOn(licenseFacade, 'licenseCheckedOut$', 'get').mockReturnValue(of(true));
     jest.spyOn(appSettingsFacade, 'isValidRegion$', 'get').mockReturnValue(of(true));
-    jest.spyOn(termsFacade, 'isTermsAccepted$', 'get').mockReturnValue(of(true));
+    jest.spyOn(termsApi, 'isTermsAccepted$', 'get').mockReturnValue(of(true));
     jest.spyOn(authfacade, 'sessionAcquired$', 'get').mockReturnValue(of(true));
 
     const result = await TestBed.runInInjectionContext(() =>
@@ -117,14 +117,14 @@ describe('canActivateWithValidSelectedCustomerRegionAndAcceptedTerms', () => {
   it('should navigate to customers route when there is no customer selected', async () => {
     const customerFacade = TestBed.inject(CustomerFacade);
     const licenseFacade = TestBed.inject(LicenseFacade);
-    const termsFacade = TestBed.inject(TermsOfServiceFacade);
+    const termsApi = TestBed.inject(TermsOfServiceApi);
     const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
     const authfacade = TestBed.inject(MepAuthenticateFacade);
 
     jest.spyOn(customerFacade, 'customerSelected$', 'get').mockReturnValue(of(false));
     jest.spyOn(licenseFacade, 'licenseCheckedOut$', 'get').mockReturnValue(of(true));
     jest.spyOn(appSettingsFacade, 'isValidRegion$', 'get').mockReturnValue(of(true));
-    jest.spyOn(termsFacade, 'isTermsAccepted$', 'get').mockReturnValue(of(true));
+    jest.spyOn(termsApi, 'isTermsAccepted$', 'get').mockReturnValue(of(true));
     jest.spyOn(authfacade, 'sessionAcquired$', 'get').mockReturnValue(of(true));
 
     const result = await TestBed.runInInjectionContext(() =>
@@ -142,14 +142,14 @@ describe('canActivateWithValidSelectedCustomerRegionAndAcceptedTerms', () => {
   it('should navigate to region route when there is no region for selected customer', async () => {
     const customerFacade = TestBed.inject(CustomerFacade);
     const licenseFacade = TestBed.inject(LicenseFacade);
-    const termsFacade = TestBed.inject(TermsOfServiceFacade);
+    const termsApi = TestBed.inject(TermsOfServiceApi);
     const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
     const authfacade = TestBed.inject(MepAuthenticateFacade);
 
     jest.spyOn(customerFacade, 'customerSelected$', 'get').mockReturnValue(of(true));
     jest.spyOn(licenseFacade, 'licenseCheckedOut$', 'get').mockReturnValue(of(true));
     jest.spyOn(appSettingsFacade, 'isValidRegion$', 'get').mockReturnValue(of(false));
-    jest.spyOn(termsFacade, 'isTermsAccepted$', 'get').mockReturnValue(of(true));
+    jest.spyOn(termsApi, 'isTermsAccepted$', 'get').mockReturnValue(of(true));
     jest.spyOn(authfacade, 'sessionAcquired$', 'get').mockReturnValue(of(true));
 
     const result = await TestBed.runInInjectionContext(() =>
@@ -167,14 +167,14 @@ describe('canActivateWithValidSelectedCustomerRegionAndAcceptedTerms', () => {
   it('should navigate to apiError route when the licensing information is not acquired', async () => {
     const customerFacade = TestBed.inject(CustomerFacade);
     const licenseFacade = TestBed.inject(LicenseFacade);
-    const termsFacade = TestBed.inject(TermsOfServiceFacade);
+    const termsApi = TestBed.inject(TermsOfServiceApi);
     const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
     const authfacade = TestBed.inject(MepAuthenticateFacade);
 
     jest.spyOn(customerFacade, 'customerSelected$', 'get').mockReturnValue(of(true));
     jest.spyOn(licenseFacade, 'licenseCheckedOut$', 'get').mockReturnValue(of(false));
     jest.spyOn(appSettingsFacade, 'isValidRegion$', 'get').mockReturnValue(of(true));
-    jest.spyOn(termsFacade, 'isTermsAccepted$', 'get').mockReturnValue(of(true));
+    jest.spyOn(termsApi, 'isTermsAccepted$', 'get').mockReturnValue(of(true));
     jest.spyOn(authfacade, 'sessionAcquired$', 'get').mockReturnValue(of(false));
 
     const result = await TestBed.runInInjectionContext(() =>
@@ -192,14 +192,14 @@ describe('canActivateWithValidSelectedCustomerRegionAndAcceptedTerms', () => {
   it('should logout when terms are not accepted', async () => {
     const customerFacade = TestBed.inject(CustomerFacade);
     const licenseFacade = TestBed.inject(LicenseFacade);
-    const termsFacade = TestBed.inject(TermsOfServiceFacade);
+    const termsApi = TestBed.inject(TermsOfServiceApi);
     const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
     const authfacade = TestBed.inject(MepAuthenticateFacade);
 
     jest.spyOn(customerFacade, 'customerSelected$', 'get').mockReturnValue(of(true));
     jest.spyOn(licenseFacade, 'licenseCheckedOut$', 'get').mockReturnValue(of(true));
     jest.spyOn(appSettingsFacade, 'isValidRegion$', 'get').mockReturnValue(of(true));
-    jest.spyOn(termsFacade, 'isTermsAccepted$', 'get').mockReturnValue(of(false));
+    jest.spyOn(termsApi, 'isTermsAccepted$', 'get').mockReturnValue(of(false));
     jest.spyOn(authfacade, 'sessionAcquired$', 'get').mockReturnValue(of(true));
 
     const spylogout = jest.spyOn(authfacade, 'logout');
