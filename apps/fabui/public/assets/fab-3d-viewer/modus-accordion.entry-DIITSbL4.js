@@ -1,0 +1,13 @@
+import { a0 as a, a1 as o } from "./index-BIuHaCVz.js";
+const s = '.accordion{border-radius:4px;box-shadow:0 0 2px rgba(37, 42, 46, 0.3);font-family:"Open Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";position:relative}@media (forced-colors: active){.accordion{border:1px solid transparent}}', c = s, r = class {
+  constructor(e) {
+    a(this, e), this.ariaLabel = void 0;
+  }
+  render() {
+    return o("div", { key: "c3e49155ddc4b69b7ac12d3c679c814605e86858", "aria-label": this.ariaLabel || void 0, class: "accordion" }, o("slot", { key: "d22c2cd38bae0126dbbedd6024c127d951cf4727" }));
+  }
+};
+r.style = c;
+export {
+  r as modus_accordion
+};
