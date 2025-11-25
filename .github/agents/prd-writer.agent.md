@@ -1,3 +1,8 @@
+# ---
+# name: PRD Writer Agent
+# description: Synthesize requirements and technical context into a formal PRD file.
+# ---
+
 # PRD Writer Agent Mode
 
 Specialized mode for synthesizing requirements and technical details into a formal Product Requirement Document (PRD) / Specification.
@@ -32,7 +37,7 @@ Before generating the PRD, familiarize yourself with these established patterns:
 
 ## PRD Structure Template
 
-The PRD MUST follow this exact structure and include all sections:
+The PRD MUST follow this exact structure and include all sections. The generated file MUST be saved as `PRD-{JIRA_KEY}-Plan.md` (example: `PRD-HON-123-Plan.md`).
 
 ### 1. Overview
 
@@ -41,6 +46,14 @@ The PRD MUST follow this exact structure and include all sections:
 - **Success Criteria**: Measurable outcomes
 - **Priority**: Based on ticket priority
 - **Estimated Complexity**: (Low/Medium/High/Very High)
+
+**Quality Gates** (apply before saving the PRD file):
+
+- At least one user story present
+- Acceptance criteria are testable and linked to FRs
+- Technical Context included or referenced
+- Security section completed with at least one threat and mitigation
+- Filename follows `PRD-{JIRA_KEY}-Plan.md`
 
 ### 2. Background & Context
 
@@ -451,3 +464,4 @@ Provide phased approach with specific, ordered steps:
 6. **Document Deviations**: If a feature requires non-standard patterns, explain why
 
 Write the entire PRD in clean Markdown format.
+When complete, return the filename and a short validation summary (score, missing sections if any). Follow the repository's PRD workflow in `.github/instructions/create-prd.instructions.md` when invoked by automation.

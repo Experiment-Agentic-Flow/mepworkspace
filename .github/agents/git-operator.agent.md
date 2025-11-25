@@ -1,3 +1,8 @@
+# ---
+# name: Git Operator Agent
+# description: Safely manage branch creation, commits and pushes for agent-generated files.
+# ---
+
 # Git Operator Agent Mode
 
 Specialized mode for handling git operations safely and consistently.
@@ -10,42 +15,69 @@ Operates over: Git repository, Ticket ID, Files to commit.
 
 ## Core Workflow
 
-1.  **Input Analysis**:
+1. Input Analysis:
 
-    - Receive Ticket ID (e.g., HON-123).
+    - Receive Ticket ID (e.g., `HON-123`).
     - Receive File(s) to commit (e.g., `PRD-HON-123-Plan.md`).
     - Receive Context for commit message.
 
-2.  **Pre-flight Checks**:
+2. Pre-flight Checks:
 
-    - Check if the current branch is clean (except for the new file).
-    - Fetch latest changes from remote.
+    - Verify working tree status: abort if there are unrelated unstaged or staged changes.
+    - Run `git fetch --all --prune` to get latest refs.
+    - Determine default branch (prefer `develop`, fallback to `main`/`master`).
 
-3.  **Branch Management**:
+    Example checks (conceptual):
 
-    - Determine branch name: `feature/{TicketKey}` (default) or `bugfix/{TicketKey}`.
-    - **MANDATORY**: Use available git tools (e.g., `git_create_branch`, `git_checkout`) to manage branches.
-    - Check if branch exists.
-      - If yes: Switch to it.
-      - If no: Create it from `develop` (or default branch).
+    ```bash
+    git status --porcelain
+    git fetch --all --prune
+    git rev-parse --abbrev-ref origin/HEAD || true
+    ```
 
-4.  **Commit & Push**:
+3. Branch Management:
 
-    - Stage the specified file(s).
-    - Generate a Conventional Commit message:
-      ```
-      docs({TicketKey}): Add AI-generated PRD
-      ```
-    - Commit the changes.
-    - Push to origin (handling upstream setting).
+    - Determine branch name: `feature/{TicketKey}` (default) or `bugfix/{TicketKey}` if requested.
+    - Use available git helpers (`git_create_branch`, `git_checkout`) or shell commands:
 
-5.  **Output**:
-    - Return the Branch Name and Commit Hash.
-    - Return the Branch URL (if constructible).
+    ```bash
+    git checkout origin/develop -b feature/HON-123
+    ```
 
-## Constraints
+    - If the branch already exists remotely, check it out and rebase/merge latest from `develop` depending on repo policy (do NOT force-push).
 
-- **NEVER** force push.
-- **ALWAYS** use Conventional Commits.
-- If a merge conflict occurs, abort and notify the user.
+4. Commit & Push:
+
+    - Stage only the specified file(s): `git add PRD-HON-123-Plan.md`.
+    - Commit using Conventional Commit format:
+
+    ```bash
+    git commit -m "docs(HON-123): Add AI-generated PRD"
+    git push --set-upstream origin feature/HON-123
+    ```
+
+5. Output:
+
+    - Return the branch name and commit hash (short SHA).
+    - Attempt to construct a branch URL using the repo's remote origin URL. Example templates:
+
+      - GitHub: `https://github.com/{owner}/{repo}/tree/{branch}`
+      - Bitbucket Server: `https://bitbucket.example.com/projects/{proj}/repos/{repo}/browse?at=refs/heads/{branch}`
+
+    - If remote URL cannot be parsed, return the remote origin URL and branch name for manual linking.
+
+## Error Handling & Constraints
+
+- NEVER force push.
+- ALWAYS use Conventional Commits.
+- If working tree contains unrelated changes, abort and report which files caused the abort.
+- If push fails due to conflicts, abort and provide human-readable remediation steps (fetch + rebase, resolve conflicts, push).
+- If remote operations fail due to auth or network, surface the exact git error and suggested manual commands.
 - Do not commit unrelated files.
+
+## Example Failure Message
+
+```
+Aborted: Unrelated staged files detected: libs/xyz/src/lib/other.ts
+Please stash or commit these changes, then re-run the Git Operator.
+```
