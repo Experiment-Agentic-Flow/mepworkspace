@@ -1,100 +1,103 @@
 <!-- This is all borrowed from group-sort-row -->
 <!-- This needs work! -->
-<div *ngIf="userRateColumnRow" class="row align-items-center user-rate-column-row">
-  <div class="col mt-2 mb-2" *transloco="let tl">
-    <div id="{{'label-' + userRateColumnRow.id}}" class="row align-items-center mb-1">
-      <div class="col">
-        <div class="col mr-2 text-truncate">
-          <span class="text-truncate column-name"> {{userRateColumnRow.name}} </span>
+@if (userRateColumnRow) {
+  <div class="row align-items-center user-rate-column-row">
+    <div class="col mt-2 mb-2" *transloco="let tl">
+      <div id="{{'label-' + userRateColumnRow.id}}" class="row align-items-center mb-1">
+        <div class="col">
+          <div class="col mr-2 text-truncate">
+            <span class="text-truncate column-name"> {{userRateColumnRow.name}} </span>
+          </div>
         </div>
-      </div>
-      <div class="col-auto">
-        <i [id]="'trash-' + userRateColumnRow.id" class="cursor-pointer ticons ticons-solid_trash mr-4" tabindex="0"
-          style="font-size: 16px; color: #7b7a86" click-on-enter-or-space (click)="trashClicked()"
+        <div class="col-auto">
+          <i [id]="'trash-' + userRateColumnRow.id" class="cursor-pointer ticons ticons-solid_trash mr-4" tabindex="0"
+            style="font-size: 16px; color: #7b7a86" click-on-enter-or-space (click)="trashClicked()"
           (keypress)="onExpandOrCollapseRowKeypress($event)"></i>
-      </div>
-      <div class="col-auto" id="expandCollapseIcon">
-        <i id="expandCollapseIcon-{{userRateColumnRow.name}}" class="cursor-pointer" style="font-size: 24px;"
-          [ngClass]="userRateColumnRow?.isExpanded ? 'ticons ticons-chevron_down' : 'ticons ticons-chevron_right'"
-          click-on-enter-or-space (click)="expandOrCollapseRow()" (keypress)="onExpandOrCollapseRowKeypress($event)"
+        </div>
+        <div class="col-auto" id="expandCollapseIcon">
+          <i id="expandCollapseIcon-{{userRateColumnRow.name}}" class="cursor-pointer" style="font-size: 24px;"
+            [ngClass]="userRateColumnRow?.isExpanded ? 'ticons ticons-chevron_down' : 'ticons ticons-chevron_right'"
+            click-on-enter-or-space (click)="expandOrCollapseRow()" (keypress)="onExpandOrCollapseRowKeypress($event)"
           tabindex="0"></i>
+        </div>
       </div>
-    </div>
-    <div id="expandedRow" *ngIf="userRateColumnRow?.isExpanded" class="row align-items-center justify-content-between">
-      <div [id]="bodyDivIdPrefix + userRateColumnRow.id" class="col">
-        <!-- Name -->
-        <div class="row">
-          <div class="col">
-            <input-label [label]="tl('labEqRateTable.customRateSidePanelLabels.name')" inputId="name-label"
-              [hasValue]="true"></input-label>
-          </div>
-        </div>
-        <div class="row mb-3 align-items-center justify-content-between">
-          <div class="col">
-            <text-input [id]="nameInputIdPrefix + userRateColumnRow.id"
-              label="{{ tl('labeqratetable.customRateSidePanelLabels.name') }}"
-              [textInput]="userRateColumnRow.nameLogic" [isCssMedium]="true" [isBubbleErrorToolTip]="true"
-              placeHolder="" [maxLength]="userRateColumnRow.maxLengthName + 1" [escapeKeyReverts]="true"
-              [restoreFocusOnError]="false" [simulateNextInputControlOnEnter]="false" [isEditingComplete]="true" (editingComplete)="changedName()">
-            </text-input>
-          </div>
-        </div>
-        <!-- SumTo -->
-        <div class="row justify-content-between restrict-cost-types mb-3" style="align-items: center;">
-          <div class="col">
-            <div>
-              <input-label [label]="tl('labEqRateTable.customRateSidePanelLabels.sumTo')" inputId="sumto-label"
+      @if (userRateColumnRow?.isExpanded) {
+        <div id="expandedRow" class="row align-items-center justify-content-between">
+          <div [id]="bodyDivIdPrefix + userRateColumnRow.id" class="col">
+            <!-- Name -->
+            <div class="row">
+              <div class="col">
+                <input-label [label]="tl('labEqRateTable.customRateSidePanelLabels.name')" inputId="name-label"
                 [hasValue]="true"></input-label>
-              <bs-check-box-combo-box [id]="sumto-baseRateList" icon="arrow_drop_down" iconSize="24px" fontSize="14px"
-                height="37px" width="100%" menuWidth="100%"
-                [placeholder]="tl('labEqRateTable.customRateSidePanelLabels.allBaseRateColumns')"
-                [cssBorderBottom]="'#EAEAEF'" [itemsSource]="allBaseRateColumns" [includeSelectAllOption]="includeSelectAllOption"
-                [checkedItemIds]="checkedBaseRateColumnIds" (allOptionCheckBoxChanged)="allBaseRateColumnChanged($event)">
+              </div>
+            </div>
+            <div class="row mb-3 align-items-center justify-content-between">
+              <div class="col">
+                <text-input [id]="nameInputIdPrefix + userRateColumnRow.id"
+                  label="{{ tl('labeqratetable.customRateSidePanelLabels.name') }}"
+                  [textInput]="userRateColumnRow.nameLogic" [isCssMedium]="true" [isBubbleErrorToolTip]="true"
+                  placeHolder="" [maxLength]="userRateColumnRow.maxLengthName + 1" [escapeKeyReverts]="true"
+                  [restoreFocusOnError]="false" [simulateNextInputControlOnEnter]="false" [isEditingComplete]="true" (editingComplete)="changedName()">
+              </text-input>
+            </div>
+          </div>
+          <!-- SumTo -->
+          <div class="row justify-content-between restrict-cost-types mb-3" style="align-items: center;">
+            <div class="col">
+              <div>
+                <input-label [label]="tl('labEqRateTable.customRateSidePanelLabels.sumTo')" inputId="sumto-label"
+                [hasValue]="true"></input-label>
+                <bs-check-box-combo-box [id]="sumto-baseRateList" icon="arrow_drop_down" iconSize="24px" fontSize="14px"
+                  height="37px" width="100%" menuWidth="100%"
+                  [placeholder]="tl('labEqRateTable.customRateSidePanelLabels.allBaseRateColumns')"
+                  [cssBorderBottom]="'#EAEAEF'" [itemsSource]="allBaseRateColumns" [includeSelectAllOption]="includeSelectAllOption"
+                  [checkedItemIds]="checkedBaseRateColumnIds" (allOptionCheckBoxChanged)="allBaseRateColumnChanged($event)">
               </bs-check-box-combo-box>
             </div>
           </div>
         </div>
-
         <!-- more content will go here -->
         <!-- Type -->
         <div class="row">
           <div class="col">
             <input-label [label]="tl('labEqRateTable.customRateSidePanelLabels.type')" inputId="type-label"
-              [hasValue]="true"></input-label>
+            [hasValue]="true"></input-label>
           </div>
         </div>
-
         <div class="row wizard-combo prevent-dragdrop mb-3" draggable="false">
           <div class="col">
             <bs-combo-box #bsComboBoxValueType [id]="valueType" [itemsSource]="customRateColumnValueType"
               [selectedValue]="selectedType ? selectedType.id : undefined" (onItem)="typeChanged($event)" height="37px"
               width="100%" menuWidth="100%" placeholder="{{ tl('labEqRateTable.customRateSidePanelLabels.type') }}"
               icon="arrow_drop_down" iconColor="#363545" iconSize="24px" fontSize="14px" [cssBorderBottom]="'#EAEAEF'">
-            </bs-combo-box>
-          </div>
+          </bs-combo-box>
         </div>
-
-        <!-- Apply to -->
-        <div class="row" *ngIf="selectedType?.id == valueTypeIsPercent">
+      </div>
+      <!-- Apply to -->
+      @if (selectedType?.id == valueTypeIsPercent) {
+        <div class="row">
           <div class="col">
             <input-label [label]="tl('labEqRateTable.customRateSidePanelLabels.applyTo')" inputId="type-label"
-              [hasValue]="true"></input-label>
+            [hasValue]="true"></input-label>
           </div>
         </div>
-
-        <div *ngIf="selectedType?.id == valueTypeIsPercent" class="row wizard-combo prevent-dragdrop mb-3"
+      }
+      @if (selectedType?.id == valueTypeIsPercent) {
+        <div class="row wizard-combo prevent-dragdrop mb-3"
           draggable="false">
-          <div class="col">
-            <bs-combo-box #bsComboBoxRateColumns [id]="rateColumns" [itemsSource]="allBaseRateAndCustomRateColumns"
-              [selectedValue]="selectedRateColumn? selectedRateColumn.id : undefined"
-              (onItem)="applyToRateColumnChanged($event)" height="37px" width="100%" menuWidth="100%"
-              placeholder="{{ tl('labEqRateTable.customRateSidePanelLabels.chooseRateColumns') }}"
-              icon="arrow_drop_down" iconColor="#363545" iconSize="24px" fontSize="14px" [cssBorderBottom]="'#EAEAEF'">
-            </bs-combo-box>
-          </div>
+        <div class="col">
+          <bs-combo-box #bsComboBoxRateColumns [id]="rateColumns" [itemsSource]="allBaseRateAndCustomRateColumns"
+            [selectedValue]="selectedRateColumn? selectedRateColumn.id : undefined"
+            (onItem)="applyToRateColumnChanged($event)" height="37px" width="100%" menuWidth="100%"
+            placeholder="{{ tl('labEqRateTable.customRateSidePanelLabels.chooseRateColumns') }}"
+            icon="arrow_drop_down" iconColor="#363545" iconSize="24px" fontSize="14px" [cssBorderBottom]="'#EAEAEF'">
+          </bs-combo-box>
         </div>
-
       </div>
-    </div>
+    }
   </div>
 </div>
+}
+</div>
+</div>
+}

@@ -1,8 +1,10 @@
 <div class="container-fluid w-100s m-0 p-0" *transloco="let tl; read:'costTypes'">
   <!--Title-->
-  <div *ngIf="!showTitleInTitleBar" id="libraries-title" class="row w-100 m-0">
-    <combo-title title="{{tl('title')}}" isVisibleSearchIcon="true" style="width: 100%"></combo-title>
-  </div>
+  @if (!showTitleInTitleBar) {
+    <div id="libraries-title" class="row w-100 m-0">
+      <combo-title title="{{tl('title')}}" isVisibleSearchIcon="true" style="width: 100%"></combo-title>
+    </div>
+  }
 
   <div id="div-costtype-table" class="box-system" style="background-color:white;">
     <div class=" d-flex flex-row justify-content-between w-100 m-4">
@@ -11,24 +13,24 @@
       </div>
       <div class="d-flex align-items-center" style="margin-top: 15px;">
         <!-- remove the settings cog icon temporarily
-                <span class="centerVertical" style="padding: 10px; float: right">
-                    <icon-button id="settings" icon="settings" showHighlight="false" title="settings" (onButton)="openSettings()" style="margin-right: 4px">
-                    </icon-button>
-                </span>
-                -->
-<!-- 
+        <span class="centerVertical" style="padding: 10px; float: right">
+          <icon-button id="settings" icon="settings" showHighlight="false" title="settings" (onButton)="openSettings()" style="margin-right: 4px">
+          </icon-button>
+        </span>
+        -->
+        <!--
         <span id="costtype-add-button" class="mr-5 new-library-text">
           <primary-button text="{{tl('addButton')}}" title="{{tl('addButton')}}" height="2.5em"
             (onButton)="addCostType()" [disabled]="snackBarIsOpen || hasCostTypeError">
           </primary-button>
         </span>
- -->
+        -->
         <div class="d-flex align-items-center" style="margin-top:-18px;">
           <span id="new-library-text-button" class="mr-5 new-library-text" style="margin-top:14px;">
             <bs-dropdown id="cost-category-list" height="40px" icon="wizard-chevron-down.svg" [isSvgIcon]="true" [items]="costCategoryMenuItems"
-              text="{{ tl('addButton') }}" toolTipTextForButton="{{ tl('addButton') }}" style="float: right" 
+              text="{{ tl('addButton') }}" toolTipTextForButton="{{ tl('addButton') }}" style="float: right"
               (onItem)="addCostType($event)" [disabled]="addButtonIsDisabled"
-              itemTextAlign="left" itemFontSize="14px"></bs-dropdown>
+            itemTextAlign="left" itemFontSize="14px"></bs-dropdown>
           </span>
         </div>
       </div>
@@ -49,19 +51,23 @@
       </div>
       <div class="col-1"></div>
     </div>
-    <ng-container *ngIf="costTypesLoaded; else noCostTypes">
-
-      <div class="contanier" [style.height]="'calc(100vh - 280px)'" style="overflow:auto;" *ngIf="costTypesLoaded" cdkDropList (cdkDropListDropped)="dropRow($event)">
-        <div #divCostTypeRow class="row align-items-center w-100 cost-type-rows m-0" (cdkDragStarted)="cdkDragStarted($event)"
-          *ngFor="let costType of allCostTypes | nonDeleted:'costType.isDeleted'" cdkDrag cdkDragBoundary=".contanier" cdkDragLockAxis="y">
-          <twineworkspace-cost-type-row class="w-100" id="costcategory" [costType]="costType" [allCostTypes]="allCostTypes"
-            [divCostTypeRow]="divCostTypeRow" (newRowDelete)="onNewRowDelete($event)" (hasError)="showSpaceOnNewRowError($event)" (duplicate)="onDuplicate($event)">
-          </twineworkspace-cost-type-row>
+    @if (costTypesLoaded) {
+      @if (costTypesLoaded) {
+        <div class="contanier" [style.height]="'calc(100vh - 280px)'" style="overflow:auto;" cdkDropList (cdkDropListDropped)="dropRow($event)">
+          @for (costType of allCostTypes | nonDeleted:'costType.isDeleted'; track costType) {
+            <div #divCostTypeRow class="row align-items-center w-100 cost-type-rows m-0" (cdkDragStarted)="cdkDragStarted($event)"
+              cdkDrag cdkDragBoundary=".contanier" cdkDragLockAxis="y">
+              <twineworkspace-cost-type-row class="w-100" id="costcategory" [costType]="costType" [allCostTypes]="allCostTypes"
+                [divCostTypeRow]="divCostTypeRow" (newRowDelete)="onNewRowDelete($event)" (hasError)="showSpaceOnNewRowError($event)" (duplicate)="onDuplicate($event)">
+              </twineworkspace-cost-type-row>
+            </div>
+          }
+          @if (showSpace) {
+            <div style="height: 70px;"></div>
+          }
         </div>
-        <div *ngIf="showSpace" style="height: 70px;"></div>
-      </div>
-    </ng-container>
-    <ng-template #noCostTypes>
+      }
+    } @else {
       <twineworkspace-empty-state
         [id]="id + '-nocosttypes'"
         [icon]="emptyStateData.icon ? emptyStateData.icon : 'common-empty-state-item.svg'"
@@ -70,11 +76,11 @@
         [title]="emptyStateData.title"
         [innerHtml]="emptyStateData.innerHtml">
       </twineworkspace-empty-state>
-    </ng-template>      
+    }
     <twineworkspace-spinner [loading]="!costTypesLoaded && !costTypesLoadError"></twineworkspace-spinner>
     <!-- uncomment it when settings panel in scope
-          <side-panel #costTypeSettingsPanel id="costTypeSettingsPanel" class="drop-shadow-left" (close)="onCloseSettings()" style="top: 0; right: 0;z-index: 1;margin-top: 65px;">
-                <twineworkspace-costtypesettings *ngIf="showSettingsPanel" ></twineworkspace-costtypesettings>
-        </side-panel> -->
+    <side-panel #costTypeSettingsPanel id="costTypeSettingsPanel" class="drop-shadow-left" (close)="onCloseSettings()" style="top: 0; right: 0;z-index: 1;margin-top: 65px;">
+      <twineworkspace-costtypesettings *ngIf="showSettingsPanel" ></twineworkspace-costtypesettings>
+    </side-panel> -->
   </div>
 </div>

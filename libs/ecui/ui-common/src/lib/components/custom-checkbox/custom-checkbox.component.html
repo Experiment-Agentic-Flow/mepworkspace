@@ -1,7 +1,9 @@
 <div [id]="id" (focus)="onFocus()" class="cb-div centerVertical" [ngStyle]="{'padding-left': paddingLeft + 'px', 'margin-left': marginLeft? marginLeft: '15px'}" (mouseenter)="onMouseEnter()" (mouseleave)="onMouseLeave()">
-    <div *ngIf="showHighlight" class="hover-circle" [style.background-color]="highlightColor" [style.opacity]="highlightOpacity"></div>
-    <input type="checkbox" #cb [value]="value" [checked]="checked" [disabled]="disabled" [tabindex]="noFocus? -1 : 0"
+  @if (showHighlight) {
+    <div class="hover-circle" [style.background-color]="highlightColor" [style.opacity]="highlightOpacity"></div>
+  }
+  <input type="checkbox" #cb [value]="value" [checked]="checked" [disabled]="disabled" [tabindex]="noFocus? -1 : 0"
     [attr.data-test-field]="dataTestField" (focus)="onFocus()" (focusout)="onFocusOut()" (keydown)="onKeyDown($event)" (keyup)="onKeyUp($event)" (click)="click()" (change)="click()"/>
-    <!-- This handles click since checkbox is 'hidden' -->
-    <span class="checkmark" (mousedown)="onMouseDown(cb)" (mouseup)="onMouseUp()"></span>
+  <!-- This handles click since checkbox is 'hidden' -->
+  <span class="checkmark" (mousedown)="onMouseDown(cb)" (mouseup)="onMouseUp()"></span>
 </div>

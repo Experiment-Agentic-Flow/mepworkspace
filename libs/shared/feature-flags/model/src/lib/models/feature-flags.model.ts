@@ -52,6 +52,8 @@ export interface IFeatureToggle {
   Corsa_Dev_TestPage3: boolean; // Mike test page 3: Work package status chart (DevExtreme pie chart)
   Corsa_Dev_TestPage4: boolean; // Mike test page 4: Work packages data grid (DevExtreme grid)
   Corsa_Dev_TestPage5: boolean; // Mike test page 5: Dashboard with charts and progress indicators
+
+  TruEst_ReplaceAssembly: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -115,6 +117,8 @@ export class FeatureToggleData implements IFeatureToggle {
   Corsa_Dev_TestPage3: boolean; // Mike test page 3: Work package status chart (DevExtreme pie chart)
   Corsa_Dev_TestPage4: boolean; // Mike test page 4: Work packages data grid (DevExtreme grid)
   Corsa_Dev_TestPage5: boolean; // Mike test page 5: Dashboard with charts and progress indicators
+
+  TruEst_ReplaceAssembly: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -155,6 +159,7 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_Designations_AutoCreate: false,
   TruEst_DEV_Designations_AutoCreate_MR: false,
   C2F_Repair: false,
+  TruEst_ReplaceAssembly: false,
   
   // Corsa (FAB UI) Feature Flags - Projects Area (controlled by Statsig at runtime)
   Corsa_Projects_StatsCards: false,           // Stats cards - enable via Statsig for testing/production

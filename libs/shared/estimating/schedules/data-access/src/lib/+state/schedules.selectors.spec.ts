@@ -43,6 +43,16 @@ describe('AiDesignations Selectors', () => {
     });
   });
 
+   describe('getForceUniqueScheduleNames ()', () => {
+    it('should return the value for getForceUniqueScheduleNames', () => {
+      storeState[SCHEDULES_FEATURE_KEY].forceUniqueScheduleNames = true;
+
+      const result = schedulesQuery.getForceUniqueScheduleNames(storeState);
+
+      expect(result).toEqual(true);
+    });
+  });
+
   describe('getShowAISchedulesPreviewPanel()', () => {
     it('should return the initial show AI schedules preview panel value', () => {
       const result = schedulesQuery.getShowAISchedulesPreviewPanel(storeState);

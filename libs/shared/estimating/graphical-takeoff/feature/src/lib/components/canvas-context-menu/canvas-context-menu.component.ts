@@ -503,7 +503,7 @@ export class CanvasContextMenuComponent {
   }
 
   onItemClick(e: { itemData: ContextMenuItem }) {
-    e.itemData.callback();
+    e.itemData?.callback?.();
     this.keyboardEventsHandler.toggleListeningToKeyboardEvents(true);
   }
 }
