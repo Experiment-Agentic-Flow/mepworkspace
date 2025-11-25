@@ -19,16 +19,20 @@ export class ProjectFilesService {
 
   /**
    * https://app.swaggerhub.com/apis/Trimble-Connect/tcps/2.0#/Files/DownloadURL
+   * @param fileId - The file ID to get download URL for
+   * @param format - Optional format parameter (e.g., 'trb' to get converted model)
    * @returns @example {
    *   "id": "woC32em2Fb0",
    *   "versionId": "sdXH7RAh3Rk",
    *   "url": "https://fs-us1.staging-tdata-cdn.com/i/0e8c6e68-841d-4fe3-a243-29c4455e5ab8?uploadId=W.xWvVTowlp.IDMYmJ7TWoedrSKKUUQhmQdqq3rWwFiR4UyP7ZXvCZ5JKteb3hQyPZoU8YXX7_ojIqyT66EXfm5DHGj_Equ9fDzj9wPEe8R0YxQS_MmkYUWzJqmaZtDqwoyDWJBsWLjQLaJh4yz11Q--&Signature=W8vE0LVJDv0r9a5roKBL6dMc5686iSkulruuovYc7HGquXGdfLy5vk7HehND3lXNzMQJqjiyHE3QJxY"
    * }
    */
-  getConnectFileDownloadUrl(fileId: string): Promise<{ id: string; versionId: string; url: string }> {
-    const request$ = this.httpClient.get<{ id: string; versionId: string; url: string }>(
-      `${this.connectURI}/files/fs/${fileId}/downloadurl`
-    );
+  getConnectFileDownloadUrl(fileId: string, format?: string): Promise<{ id: string; versionId: string; url: string }> {
+    let url = `${this.connectURI}/files/fs/${fileId}/downloadurl`;
+    if (format) {
+      url += `?format=${format}`;
+    }
+    const request$ = this.httpClient.get<{ id: string; versionId: string; url: string }>(url);
     return firstValueFrom(request$);
   }
 
