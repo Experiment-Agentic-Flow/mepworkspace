@@ -98,7 +98,7 @@ describe('TrimbleAssemblySearchAdapter', () => {
       expect(svc.getAssembliesByKeywordSearch).toHaveBeenCalledWith(1, 10, 'needle');
       expect(emits[0]).toEqual({
         totalCount: 3,
-        data: [{ id: 'a', assemblyId: 'a' }, { id: 'b', assemblyId: 'b' }, { id: 'c', assemblyId: 'c' }],
+        data: [{ id: 'a', assemblyId: 'a', hasDetails: true }, { id: 'b', assemblyId: 'b', hasDetails: true }, { id: 'c', assemblyId: 'c', hasDetails: true }],
       });
     });
 

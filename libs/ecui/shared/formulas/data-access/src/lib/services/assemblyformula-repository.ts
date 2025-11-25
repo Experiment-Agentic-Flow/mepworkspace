@@ -76,7 +76,7 @@ export class AssemblyFormulaRepository {
   }
 
   getAssemblyMemberFormulaById(assemblyId: string, memberId: string): Observable<Formula> {
-    if (this._repository?.firstOrDefault(item => item.id === assemblyId)) {
+    if (this._repository?.find(item => item.id === assemblyId)) {
       const foundFormula = this._repository.getById(memberId);
       return of(foundFormula);
     }
@@ -89,7 +89,7 @@ export class AssemblyFormulaRepository {
       }),
       map(assemblyDto => {
         if (assemblyDto) {
-          return this._repository.firstOrDefault(f => f.id === memberId);
+          return this._repository.find(f => f.id === memberId);
         }
         return undefined;
       })

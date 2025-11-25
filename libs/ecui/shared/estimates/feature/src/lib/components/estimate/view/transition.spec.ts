@@ -1,5 +1,5 @@
 import { WbsHierarchy } from "@hcworkspace/ecui/shared/work-breakdown-structures/data-access";
-import { CostTypeDto } from "@hcworkspace/ecui/shared/cost-types/data-access";
+import { CostTypeDto } from "@hcworkspace/ecui/shared/cost-types/model";
 import { Transition } from "./transition";
 import { TranslocoService, TranslocoTestingModule } from "@jsverse/transloco";
 import { EMPTY, empty, of } from "rxjs";

@@ -19,6 +19,12 @@ describe('CableProtectionComponent', () => {
   let deviceCombinationEntity: DeviceCombinationEntity | undefined;
   let deviceCombinationEntitySubject: BehaviorSubject<DeviceCombinationEntity | undefined>;
 
+    // Shared test constants
+  const projectId = 'projectId';
+  const ownerId = 'ownerId';
+  const locationId = 'locationId';
+  const cableId = 'cableId';
+
   beforeEach(async () => {
     deviceCombinationEntity = undefined;
     deviceCombinationEntitySubject = new BehaviorSubject<DeviceCombinationEntity | undefined>(deviceCombinationEntity);
@@ -64,10 +70,6 @@ describe('CableProtectionComponent', () => {
 
   describe('ngOnInit', () => {
     it('should ngOnInit -> handleNavigationAction', () => {
-      const projectId = 'projectId';
-      const cableId = 'cableId';
-      const ownerId = 'ownerId';
-      const locationId = 'locationId';
       component.projectId = projectId;
       component.cableId = cableId;
       component.ownerId = ownerId;
@@ -79,8 +81,6 @@ describe('CableProtectionComponent', () => {
     });
 
     it('should ngOnInit -> getCombinationOptionsForConductor', () => {
-      const projectId = 'projectId';
-      const cableId = 'cableId';
       component.projectId = projectId;
       component.cableId = cableId;
       component.ownerId = undefined;
@@ -92,8 +92,6 @@ describe('CableProtectionComponent', () => {
     });
 
     it('should ngOnInit -> deviceCombinationEntity$', () => {
-      const ownerId = 'ownerId';
-      const locationId = 'locationId';
       deviceCombinationEntity = {
         options: {
           conductor: {
@@ -168,9 +166,6 @@ describe('CableProtectionComponent', () => {
   });
 
   it('should onAddDevice', () => {
-    const projectId = 'projectId';
-    const ownerId = 'ownerId';
-    const locationId = 'locationId';
     const deviceType = CircuitProtectionDeviceType.AddOnRcd;
     component.projectId = projectId;
     component.ownerId = ownerId;
@@ -182,16 +177,16 @@ describe('CableProtectionComponent', () => {
 
   it('should onRemoveDevice', () => {
     const deviceType = CircuitProtectionDeviceType.AddOnRcd;
+    component.projectId = projectId;
+    component.ownerId = ownerId;
+    component.locationId = locationId;
 
     component.onRemoveDevice(deviceType);
 
-    expect(protectivedeviceFacadeStub.removeDevice).toHaveBeenCalledWith(deviceType);
+    expect(protectivedeviceFacadeStub.removeDevice).toHaveBeenCalledWith(projectId, ownerId, locationId, deviceType);
   });
 
   it('should saveCableProtection', () => {
-    const projectId = 'projectId';
-    const ownerId = 'ownerId';
-    const locationId = 'locationId';
 
     component.projectId = projectId;
     component.ownerId = ownerId;

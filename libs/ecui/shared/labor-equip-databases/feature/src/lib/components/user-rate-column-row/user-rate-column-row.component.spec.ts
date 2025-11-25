@@ -26,16 +26,16 @@ describe(LabEqUserRateColumnRowComponent.name, () => {
   beforeEach(async() => {
 
     await TestBed.configureTestingModule({
-      imports: [RouterTestingModule, UiCommonModule, StoreModule.forRoot({}), 
+      imports: [RouterTestingModule, UiCommonModule, StoreModule.forRoot({}),
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
+        LabEqUserRateColumnRowComponent,
       ],
-      declarations: [LabEqUserRateColumnRowComponent],
       providers: [
         { provide: Store },
         { provide: LabEqDbsFacade, useFactory: () => LabEqDbFacadeStub }

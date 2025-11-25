@@ -1,6 +1,7 @@
 using hcui_e2e.Helpers.AssertHelper;
 using hcui_e2e.Helpers.AuditTrail;
 using hcui_e2e.Helpers.Common;
+using hcui_e2e.Helpers.Estimates;
 using hcui_e2e.Helpers.Takeoff.EstimateItems;
 using hcui_e2e.Pages.AuditTrail;
 using hcui_e2e.Pages.ContentSearch;
@@ -48,12 +49,13 @@ namespace hcui_e2e.Steps.TakeoffSteps
     private TakeoffOptionsPage _takeoffOptionsPage;
     private TakeoffPage _takeoffPage;
     private int[] xyCoords = { 0, 0, 348, 0 };
+    private EstimateHelper _estimateHelper;
 
     public CustomItemSteps(
       AssertHelper assertHelper, AuditTrailHelper auditTrailHelper, ScenarioContext scenarioContext, CommonHelper commonHelper,
       AuditTrailPage auditTrailPage, ContentSearchPage contentSearchPage, CustomItemPage customItemPage,
       CreateAndTakeoffItemSliderPage createAndTakeoffItemSliderPage, ProjectHelper projectHelper,
-      Spinners spinner, TakeoffOptionsPage takeoffOptionsPage, TakeoffPage takeoffPage, EstimateItemsHelper estimateItemsHelper
+      Spinners spinner, TakeoffOptionsPage takeoffOptionsPage, TakeoffPage takeoffPage, EstimateItemsHelper estimateItemsHelper, EstimateHelper estimateHelper
       )
     {
       _assertHelper = assertHelper;
@@ -70,6 +72,8 @@ namespace hcui_e2e.Steps.TakeoffSteps
       _estimateItemsHelper = estimateItemsHelper;
       _takeoffOptionsPage = takeoffOptionsPage;
       _takeoffPage = takeoffPage;
+      _estimateHelper = estimateHelper;
+
     }
 
     [Given(@"the estimator creates a custom item")]
@@ -117,8 +121,8 @@ namespace hcui_e2e.Steps.TakeoffSteps
     [Given(@"the estimator has selected to continue without drawing")]
     public void GivenTheEstimatorHasSelectedToContinueWithoutDrawing()
     {
-      _takeoffOptionsPage.WaitForPageLoad();
-      _takeoffOptionsPage.ClickContinueWithoutDrawingButton();
+      //_takeoffOptionsPage.WaitForPageLoad(); 
+      _estimateHelper.ClickPerformTakeoffInEstimateLandingPage();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _takeoffPage.WaitForURLToContainEstimateTakeoff();

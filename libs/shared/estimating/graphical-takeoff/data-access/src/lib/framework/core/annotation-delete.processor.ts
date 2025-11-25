@@ -82,6 +82,7 @@ export class AnnotationDeleteProcessor {
       (tool.name === AnnotationGroupType.areaTakeoff ||
         tool.name === AnnotationGroupType.polygon ||
         tool.name === AnnotationGroupType.polygonWorkspace ||
+        tool.name === AnnotationGroupType.avoidanceArea ||
         tool.name === AnnotationGroupType.lengthTakeoff ||
         tool.name === AnnotationGroupType.lineHighlighter)
     ) {
@@ -189,7 +190,8 @@ export class AnnotationDeleteProcessor {
       groupType === AnnotationGroupType.dimension ||
       groupType === AnnotationGroupType.arrow ||
       groupType === AnnotationGroupType.areaTakeoff ||
-      groupType === AnnotationGroupType.polygon
+      groupType === AnnotationGroupType.polygon ||
+      groupType === AnnotationGroupType.avoidanceArea
     ) {
       removeGroup = true;
     }
@@ -403,7 +405,8 @@ export class AnnotationDeleteProcessor {
       'groupType' in obj &&
       ((obj.groupType === MiscFabricGroupType.polygonWorkspaceCircle &&
         obj.type === MiscFabricType.polygonWorkspaceCircle) ||
-        (obj.groupType === MiscFabricGroupType.polygonCircle && obj.type === MiscFabricType.polygonCircle))
+        (obj.groupType === MiscFabricGroupType.polygonCircle && obj.type === MiscFabricType.polygonCircle) ||
+        (obj.groupType === MiscFabricGroupType.avoidanceAreaCircle && obj.type === MiscFabricType.avoidanceAreaCircle))
     );
   }
 }

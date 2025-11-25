@@ -1,17 +1,20 @@
 import { Injectable } from '@angular/core';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
-import { WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
 import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { take } from 'rxjs/operators';
 import { WbsExtendedCellTemplateComponent } from '../templates/wbs-extended-cell-template/wbs-extended-cell-template.component';
 import { WbsExtendedGroupingCellTemplateComponent } from '../templates/wbs-extended-grouping-cell-template/wbs-extended-grouping-cell-template.component';
 import { TranslocoService } from '@jsverse/transloco';
+import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 
 @Injectable()
 export class WbsSelectionGridColumnDefinition {
   wbsTreeList: WorkBreakdownTree[];
-  constructor(private wbsStateService: WbsStateService, private translocoService: TranslocoService) {
-    this.wbsStateService.estimateWbsTreeList$.pipe(take(1)).subscribe((wbsTreeList) => {
+  constructor(
+    private hcuiEstimatesApi: HcuiEstimatesApi,
+    private translocoService: TranslocoService
+  ) {
+    this.hcuiEstimatesApi.estimateWbsTreeList$.pipe(take(1)).subscribe((wbsTreeList) => {
       this.wbsTreeList = wbsTreeList;
     });
   }

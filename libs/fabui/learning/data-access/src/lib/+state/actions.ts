@@ -1,5 +1,24 @@
 import { createAction, props } from '@ngrx/store';
+import { Project } from '../models/project.model';
+import { User } from '../models/user.model';
+import { Task } from '../models/task.model';
 
 export const getSampleStrings = createAction('[DataAccess] Get Sample Strings');
 export const getSampleStringsSuccess = createAction('[DataAccess] Get Sample Strings Success', props<{ strings: string[] }>());
 export const getSampleStringsFailure = createAction('[DataAccess] Get Sample Strings Failure', props<{ error: any }>());
+
+export const getProjects = createAction('[DataAccess] Get Projects');
+export const getProjectsSuccess = createAction('[DataAccess] Get Projects Success', props<{ projects: Project[] }>());
+export const getProjectsFailure = createAction('[DataAccess] Get Projects Failure', props<{ error: any }>());
+
+export const getUsers = createAction('[DataAccess] Get Users');
+export const getUsersSuccess = createAction('[DataAccess] Get Users Success', props<{ users: User[] }>());
+export const getUsersFailure = createAction('[DataAccess] Get Users Failure', props<{ error: any }>());
+
+export const getTasks = createAction('[DataAccess] Get Tasks');
+export const getTasksSuccess = createAction('[DataAccess] Get Tasks Success', props<{ tasks: Task[] }>());
+export const getTasksFailure = createAction('[DataAccess] Get Tasks Failure', props<{ error: any }>());
+
+export const createProject = createAction('[DataAccess] Create Project', props<{ project: Partial<Project> }>());
+export const createProjectSuccess = createAction('[DataAccess] Create Project Success', props<{ project: Project }>());
+export const createProjectFailure = createAction('[DataAccess] Create Project Failure', props<{ error: any }>());

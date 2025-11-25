@@ -32,3 +32,15 @@ export const searchResultsSelected = createAction(
 );
 
 export const clearSearchResultsKeys = createAction('[Content Search] CLEAR_SEARCH_RESULTS_KEYS');
+
+export const loadResultDetails = createAction('[Content Search] LOAD_RESULT_DETAILS', props<{ itemId: string }>());
+
+export const loadResultDetailsSuccess = createAction(
+  '[Content Search] LOAD_RESULT_DETAILS_SUCCESS',
+  props<{ itemId: string; result: any }>()
+);
+
+export const loadResultDetailsFailed = createAction(
+  '[Content Search] LOAD_RESULT_DETAILS_FAILED',
+  props<{ itemId: string }>()
+);

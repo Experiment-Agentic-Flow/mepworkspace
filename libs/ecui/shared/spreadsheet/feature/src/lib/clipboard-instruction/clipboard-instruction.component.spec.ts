@@ -8,17 +8,17 @@ describe(ClipboardInstructionComponent.name, () => {
 
     beforeEach(async() => {
       await TestBed.configureTestingModule({
-            imports: [
-              TranslocoTestingModule.forRoot({
-                langs: { en: {} },
-                translocoConfig: {
-                  availableLangs: ['en'],
-                   defaultLang: 'en',
-                }
-              }),
-            ],
-            declarations: [ClipboardInstructionComponent],
-              }).compileComponents();
+        imports: [
+          TranslocoTestingModule.forRoot({
+            langs: { en: {} },
+            translocoConfig: {
+              availableLangs: ['en'],
+              defaultLang: 'en',
+            }
+          }),
+          ClipboardInstructionComponent,
+        ],
+      }).compileComponents();
     });
 
     beforeEach(() => {

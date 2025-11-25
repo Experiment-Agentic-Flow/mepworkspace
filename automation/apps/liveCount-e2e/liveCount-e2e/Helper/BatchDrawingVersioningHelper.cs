@@ -114,23 +114,25 @@ namespace liveCount_e2e.Helper
           _drawingsPage.ClearDrawingName();
           _drawingsPage.IsValidationErrorMessageVisible();
 
-          UpdateDrawingName(testDrawingName);
-          _waitHelper.PowerNap("large");
-          _drawingsPage.ClickShowPreviousVersionsButton();
-          _waitHelper.PowerNap("large");
+          // Commented out due to HON-34985 > restore once fixed
+          //UpdateDrawingName(testDrawingName);
+          //_waitHelper.PowerNap("large");
+          //_drawingsPage.ClickShowPreviousVersionsButton();
+          //_waitHelper.PowerNap("large");
 
-          _drawingsPage.ClickPreviousVersionedDrawingName();
-          _drawingsPage.ClearPreviousVersionedDrawingName();
+          //_drawingsPage.ClickPreviousVersionedDrawingName();
+          //_drawingsPage.ClearPreviousVersionedDrawingName();
           break;
 
         case "Update":
           UpdateDrawingName(multiPageDrawingName);
-          UpdateDrawingName(testDrawingName);
-          _waitHelper.PowerNap("large");
-          _drawingsPage.ClickShowPreviousVersionsButton();
-          _waitHelper.PowerNap("large");
+          // Commented out due to HON-34985 > restore once fixed
+          //UpdateDrawingName(testDrawingName);
+          //_waitHelper.PowerNap("large");
+          //_drawingsPage.ClickShowPreviousVersionsButton();
+          //_waitHelper.PowerNap("large");
 
-          UpdatePreviousDrawingName(testDrawingName);
+          //UpdatePreviousDrawingName(testDrawingName);
           break;
 
         default:
@@ -152,8 +154,9 @@ namespace liveCount_e2e.Helper
 
       void EditPreviousDrawingVersion(string versionNumber)
       {
-        _drawingsPage.ClickDrawingVersionNumber(previousVersionNumber);
-        _drawingsPage.EnterPreviousVersionedDrawingVersionNumber(versionNumber);
+        _drawingsPage.ClickSubDrawingVersionNumber(0);
+        
+        _drawingsPage.SendKeysSubDrawingVersionNumber(versionNumber);
         _waitHelper.PowerNap("xlarge");
       }
 

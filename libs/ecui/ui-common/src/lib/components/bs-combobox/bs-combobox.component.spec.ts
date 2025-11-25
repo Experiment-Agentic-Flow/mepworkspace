@@ -14,8 +14,7 @@ describe(BsComboBoxComponent.name, () => {
 
   beforeEach(async() => {
     await TestBed.configureTestingModule({
-      imports: [RouterTestingModule],
-      declarations: [BsComboBoxComponent, TextInputErrorComponent]
+      imports: [BsComboBoxComponent, TextInputErrorComponent, RouterTestingModule],
     })
       .compileComponents();
   });

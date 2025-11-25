@@ -3,13 +3,18 @@ import { hot } from 'jasmine-marbles';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { CompanyWbsTagsResolver } from './company-wbs-tags.resolver';
 import { EMPTY, Observable, of } from 'rxjs';
-import { WbsFacade, WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
+import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
 import { Tier } from '@hcworkspace/hcui/wbs/model';
 import { Industry } from '@hcworkspace/shared/estimating/industries/model';
+import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
+import { MockService } from 'ng-mocks';
+import { CompanySettings } from '@hcworkspace/data-models/estimate-models';
 
 describe('CompanyWbsTagsResolver', () => {
   let actions$: Observable<any> = <any>{};
+  let applicationSettingsApi: ApplicationSettingsApi;
+
   beforeEach(() => {
     const wbsFacade: WbsFacade = <any>{
       selectedCategory$: EMPTY,
@@ -17,15 +22,21 @@ describe('CompanyWbsTagsResolver', () => {
       allWbsReferenceData$: EMPTY,
     };
 
-    const wbsStateService: WbsStateService = <any>{
-      companySettings$: EMPTY,
+    const companySettings: CompanySettings = <any>{
+      region: 'UK',
     };
+
+    applicationSettingsApi = MockService(ApplicationSettingsApi, {
+      get applicationSettings$() {
+        return of(companySettings);
+      },
+    });
 
     TestBed.configureTestingModule({
       providers: [
         CompanyWbsTagsResolver,
         { provide: WbsFacade, useFactory: () => wbsFacade },
-        { provide: WbsStateService, useFactory: () => wbsStateService },
+        { provide: ApplicationSettingsApi, useValue: applicationSettingsApi },
         provideMockActions(() => actions$),
       ],
     });
@@ -41,8 +52,11 @@ describe('CompanyWbsTagsResolver', () => {
     wbsFacade.selectedCategory$ = of(selectedCategory);
     wbsFacade.allWbsReferenceData$ = of([<any>{}]);
 
-    const stateService: WbsStateService = TestBed.inject(WbsStateService);
-    stateService.companySettings$ = of(<any>{ region: 'UK' });
+    const companySettings: CompanySettings = <any>{
+      region: 'UK',
+    };
+
+    jest.spyOn(applicationSettingsApi, 'applicationSettings$', 'get').mockReturnValue(of(companySettings));
 
     const spyOnLoadTags = jest.spyOn(wbsFacade, 'loadNodes');
 
@@ -68,9 +82,11 @@ describe('CompanyWbsTagsResolver', () => {
     wbsFacade.allWbsReferenceData$ = of([<any>{}]);
     const spyOnLoadTags = jest.spyOn(wbsFacade, 'loadNodes').mockImplementation(() => {});
 
-    const stateService: WbsStateService = TestBed.inject(WbsStateService);
-    stateService.companySettings$ = of(<any>{ region: 'UK' });
+    const companySettings: CompanySettings = <any>{
+      region: 'UK',
+    };
 
+    jest.spyOn(applicationSettingsApi, 'applicationSettings$', 'get').mockReturnValue(of(companySettings));
     actions$ = hot('-a', { a: WbsActions.loadNodesSuccess });
 
     const service = TestBed.inject(CompanyWbsTagsResolver);
@@ -88,8 +104,11 @@ describe('CompanyWbsTagsResolver', () => {
     wbsFacade.allWbsReferenceData$ = of([<any>{}]);
     const spyOnLoadTags = jest.spyOn(wbsFacade, 'loadNodes').mockImplementation(() => {});
 
-    const stateService: WbsStateService = TestBed.inject(WbsStateService);
-    stateService.companySettings$ = of(<any>{ region: 'UK' });
+    const companySettings: CompanySettings = <any>{
+      region: 'UK',
+    };
+
+    jest.spyOn(applicationSettingsApi, 'applicationSettings$', 'get').mockReturnValue(of(companySettings));
 
     actions$ = hot('a', { a: WbsActions.loadNodesError });
 
@@ -167,8 +186,11 @@ describe('CompanyWbsTagsResolver', () => {
         },
       ]);
 
-      const stateService: WbsStateService = TestBed.inject(WbsStateService);
-      stateService.companySettings$ = of(<any>{ region: testData.region });
+      const companySettings: CompanySettings = <any>{
+        region: testData.region,
+      };
+
+      jest.spyOn(applicationSettingsApi, 'applicationSettings$', 'get').mockReturnValue(of(companySettings));
 
       const spyOnLoadTags = jest.spyOn(wbsFacade, 'loadNodes');
 

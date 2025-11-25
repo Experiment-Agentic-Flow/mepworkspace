@@ -103,7 +103,7 @@ export class ProtectivedeviceCombinationComponent implements OnInit, OnDestroy {
   }
 
   onRemoveDevice(deviceType: CircuitProtectionDeviceType): void {
-    this.protectivedeviceFacade.removeDevice(deviceType);
+    this.protectivedeviceFacade.removeDevice(this.projectId, this.ownerId, this.locationId, deviceType);
   }
   
   saveProtectionDevice(projectId: string, protectiveDeviceId: string, locationId: string): void {

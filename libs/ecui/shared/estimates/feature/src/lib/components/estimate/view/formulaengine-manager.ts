@@ -234,7 +234,7 @@ export class FormulaEngineManager {
         const isProcedure = formulaIn.formulaMetaData.isProcedure;
 
         if (variablesIn.length === 1 && formulaIn.formulaDefinition.trim() === variablesIn[0].name && variablesIn[0].unit === formulaIn.unit) {
-          const value = values.firstOrDefault(v => v.name === variablesIn[0].name);
+          const value = values.find(v => v.name === variablesIn[0].name);
           if (value) {
             result.resultVariableValue = new FormulaEngineVariableValue("", value.value, formulaIn.unit);
             return result;

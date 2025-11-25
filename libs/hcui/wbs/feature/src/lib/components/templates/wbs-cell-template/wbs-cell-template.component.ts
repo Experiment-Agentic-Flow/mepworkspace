@@ -46,12 +46,17 @@ export class WbsCellTemplateComponent extends BaseCellTemplateComponent {
     var wbsCategoryName = this.getWbsCategoryNameFromDatafield(wbsCategoryField);
 
     // Get the category Id from line metadata
-    
     const computedWbsCellInfo = computed(() => {
       // Need category details to be able to get the color
       var wbsCategoryForCell = this.estimatesApi.getEstimateWbsTreeByName(wbsCategoryName);
 
-      var isTagValueHidden = this.extensionMethods.isWbsCellHidden ? this.extensionMethods.isWbsCellHidden(cell) : false;
+      if (!wbsCategoryForCell) {
+        return;
+      }
+
+      var isTagValueHidden = this.extensionMethods.isWbsCellHidden
+        ? this.extensionMethods.isWbsCellHidden(cell)
+        : false;
 
       const result: WbsCellInfo = {
         color: wbsCategoryForCell.color,

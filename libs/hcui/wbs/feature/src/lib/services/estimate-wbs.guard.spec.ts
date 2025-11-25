@@ -4,18 +4,20 @@ import { ActivatedRouteSnapshot, GuardResult, Router, UrlTree } from '@angular/r
 import { CompanySettings } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
-import { WbsFacade, WbsStateService, WbsTreeResponse } from '@hcworkspace/hcui/wbs/data-access';
+import { WbsFacade, WbsTreeResponse } from '@hcworkspace/hcui/wbs/data-access';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { MockService } from 'ng-mocks';
 import { firstValueFrom, Observable, of } from 'rxjs';
 import { canActivateEstimateWbs } from './estimate-wbs.guard';
+import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 
 describe('canActivateEstimateWbs', () => {
   const featureFlagsApiStub = MockService(FeatureFlagsApi, {
     getFlagStatus: () => signal(false),
   });
+  let applicationSettingsApi: ApplicationSettingsApi;
 
   beforeEach(() => {
     const estimatesFacadeStub = <any>{};
@@ -40,11 +42,11 @@ describe('canActivateEstimateWbs', () => {
       region: region,
     };
 
-    const wbsStateServiceStub: WbsStateService = <any>{
-      get companySettings$() {
+    applicationSettingsApi = MockService(ApplicationSettingsApi, {
+      get applicationSettings$() {
         return of(companySettings);
       },
-    };
+    });
 
     const wbsFacadeStub: WbsFacade = <any>{
       getCompanyCategoriesWithoutTier() {
@@ -56,7 +58,7 @@ describe('canActivateEstimateWbs', () => {
       providers: [
         { provide: HcuiEstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: WbsFacade, useFactory: () => wbsFacadeStub },
-        { provide: WbsStateService, useFactory: () => wbsStateServiceStub },
+        { provide: ApplicationSettingsApi, useFactory: () => applicationSettingsApi },
         { provide: Router, useFactory: () => routerStub },
         { provide: FeatureFlagsApi, useValue: featureFlagsApiStub },
       ],
@@ -129,8 +131,7 @@ describe('canActivateEstimateWbs', () => {
         region: region,
       };
 
-      const wbsStateService = TestBed.inject(WbsStateService);
-      jest.spyOn(wbsStateService, 'companySettings$', 'get').mockReturnValue(of(companySettings));
+      jest.spyOn(applicationSettingsApi, 'applicationSettings$', 'get').mockReturnValue(of(companySettings));
       jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(featureEnabled.hvac));
 
       const wbsFacade = TestBed.inject(WbsFacade);
@@ -196,8 +197,7 @@ describe('canActivateEstimateWbs', () => {
         region: region,
       };
 
-      const wbsStateService = TestBed.inject(WbsStateService);
-      jest.spyOn(wbsStateService, 'companySettings$', 'get').mockReturnValue(of(companySettings));
+      jest.spyOn(applicationSettingsApi, 'applicationSettings$', 'get').mockReturnValue(of(companySettings));
       jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(hvacEnabled));
 
       const wbsFacade = TestBed.inject(WbsFacade);

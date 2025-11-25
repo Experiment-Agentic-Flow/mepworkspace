@@ -1,7 +1,24 @@
-<div id="resultsView" [class.enable-custom-filter-panel]="enableCustomFilterPanel" >
-  <mep-grid [hidden]="showBeginYourSearchImage || showNothingToSearchForImage || showSelectedItemHasNoResultsImage" #mepGrid [gridOptions]="gridOptions"></mep-grid>
+<div id="resultsView" [class.enable-custom-filter-panel]="enableCustomFilterPanel">
+  <mep-grid
+    id="resultsGrid"
+    [hidden]="showBeginYourSearchImage || showNothingToSearchForImage || showSelectedItemHasNoResultsImage"
+    #mepGrid
+    [gridOptions]="gridOptions"
+  >
+    <div *mepTemplate="let item of 'expandedRowTemplate'">
+      @let expandedDetails = getDetailsForItem(item?.data?.id)();
+        <mep-search-result-details-grid
+        [detailsGridOptions]="detailsGridOptions"
+        [details]="expandedDetails"
+        [detailsSpinnerVisible]="detailsSpinnerVisible"
+      ></mep-search-result-details-grid>
+    </div>
+  </mep-grid>
 
-  <div id="begin-your-search" [hidden]="!showBeginYourSearchImage || showNothingToSearchForImage || showSelectedItemHasNoResultsImage">
+  <div
+    id="begin-your-search"
+    [hidden]="!showBeginYourSearchImage || showNothingToSearchForImage || showSelectedItemHasNoResultsImage"
+  >
     <div class="search-infographic">
       <mep-search-infographic
         [title]="
@@ -16,8 +33,11 @@
       ></mep-search-infographic>
     </div>
   </div>
-  <div id="nothing-to-search-for" [hidden]="!showNothingToSearchForImage || showBeginYourSearchImage || showSelectedItemHasNoResultsImage">
-    <div class="search-infographic ">
+  <div
+    id="nothing-to-search-for"
+    [hidden]="!showNothingToSearchForImage || showBeginYourSearchImage || showSelectedItemHasNoResultsImage"
+  >
+    <div class="search-infographic">
       <mep-search-infographic
         [title]="
           config.nothingToSearchForTextTitle ||
@@ -28,10 +48,13 @@
           ('contentSearch.defaultComponents.searchResults.nothingToSearchFor.message' | transloco)
         "
         [imagePath]="config.nothingToSearchForImagePath"
-    ></mep-search-infographic>
+      ></mep-search-infographic>
     </div>
   </div>
-  <div id="selected-item-has-no-results" [hidden]="!showSelectedItemHasNoResultsImage || showBeginYourSearchImage || showNothingToSearchForImage">
+  <div
+    id="selected-item-has-no-results"
+    [hidden]="!showSelectedItemHasNoResultsImage || showBeginYourSearchImage || showNothingToSearchForImage"
+  >
     <div class="search-infographic">
       <mep-search-infographic
         [title]="
@@ -45,14 +68,14 @@
         [imagePath]="config.selectedItemHasNoResultsImagePath"
       ></mep-search-infographic>
     </div>
-  </div>  
+  </div>
 </div>
 
 <ng-template #unableLoadDataTemplate>
   <mep-data-load-error></mep-data-load-error>
 </ng-template>
 
-@if(enableCustomFilterPanel){
+@if (enableCustomFilterPanel) {
   <mep-results-grid-column-filter
     [(visible)]="showFilterPanel"
     [position]="filterPanelPosition"
@@ -63,6 +86,3 @@
     (resultFiltersApplied)="onResultFiltersApplied($event)"
   ></mep-results-grid-column-filter>
 }
-
-
-

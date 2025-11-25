@@ -62,19 +62,15 @@ describe('KeyQuantityTypeTableComponent', () => {
     };
 
     await TestBed.configureTestingModule({
-      declarations: [
-        KeyQuantityTypeTableComponent,
+      imports: [
         PrimaryButtonComponent,
         BreadcrumbComponent,
-        TableComponent,
-        ComboTitleComponent,
+        MockComponent(TableComponent),
         SpinnerComponent,
         BsSimpleModalComponent,
         TextInputComponent,
         TextInputErrorComponent,
-        MockComponent(MoreMenuComponent),
-      ],
-      imports: [
+        ComboTitleComponent,
         UtilsCommonModule,
         RouterTestingModule,
         FormsModule,
@@ -88,6 +84,8 @@ describe('KeyQuantityTypeTableComponent', () => {
         }),
         TranslocoLocaleModule,
         StoreModule.forRoot({}),
+        KeyQuantityTypeTableComponent,
+        MockComponent(MoreMenuComponent),
       ],
       providers: [
         { provide: Store },

@@ -3,11 +3,9 @@ import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { CustomStoreProviderService } from './custom-store-provider.service';
-import { CloseoutFacade } from '../+state/closeout.facade';
 import { CloseoutQuote } from '../models';
 import { CloseoutQuotesFacade } from '../+state/closeout-quotes/closeout-quotes.facade';
 import { Guid } from 'guid-typescript';
-import { create } from 'domain';
 
 describe('CustomStoreProviderService', () => {
   beforeEach(() => {
@@ -18,6 +16,7 @@ describe('CustomStoreProviderService', () => {
       quoteLoadedFailure$: new Subject<any>(),
       quoteDeletedSuccess$: new Subject<any>(),
       quoteDeletedFailure$: new Subject<any>(),
+      quoteUpdatedFailure$: new Subject<any>(),
     });
 
     TestBed.configureTestingModule({
@@ -314,6 +313,25 @@ describe('CustomStoreProviderService', () => {
     });
 
     describe('Update', () => {
+      it('should provide a failure response when quoteUpdatedFailure$ emits for the same key', fakeAsync(() => {
+        const closeoutQuotesFacade = TestBed.inject(CloseoutQuotesFacade);
+        const quoteUpdatedFailureSubject = new Subject<any>();
+        closeoutQuotesFacade.quoteUpdatedFailure$ = quoteUpdatedFailureSubject.asObservable();
+
+        const subject = TestBed.inject(CustomStoreProviderService);
+        const customStore = subject.createCustomStore('estimateId');
+
+        // Act
+        const result = customStore.update('quoteId', { cost: 100 });
+        tick(100);
+
+        // Emit failure for the same key
+        quoteUpdatedFailureSubject.next({ quoteId: 'quoteId' });
+        tick();
+        
+        expect(result).resolves.toEqual({ id: 'quoteId', cost: 100 });
+      }));
+      
       describe('Cost', () => {  
         it('should update cost for the given quote if cost is provided and return promise with user updated values', () => {
           const closeoutQuotesFacade = TestBed.inject(CloseoutQuotesFacade);

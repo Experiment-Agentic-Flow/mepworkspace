@@ -281,7 +281,7 @@ export abstract class SharedGraphicalTakeoffApi {
    */
   abstract closeRightCanvasPanel(idOfPanelToClose?: string): void;
 
-  abstract exportDrawings(drawingIds: string[], estimateName: string): Promise<void>;
+  abstract exportDrawings(drawingIds: string[], options: ExportDrawingOptions): Promise<void>;
 
   abstract cancelSelectionRectangle(rectangleId: string): void;
 
@@ -344,4 +344,8 @@ export interface WorkspaceToCreate {
   workspace: FabricWorkspaceAnnotation;
   saveCallback: (detailScale?: any) => void;
   cancelCallback: () => void;
+}
+
+export interface ExportDrawingOptions {
+  includeVerticalLengths?: boolean;
 }

@@ -42,6 +42,8 @@
   "workBreakdown2": "System",
   "workBreakdown3": "Phase",
   "workBreakdown4": "Area",
+  "workBreakdown5": "Subdivision 1",
+  "workBreakdown6": "Subdivision 2",
   "menu": {
     "drawings": "Dessins",
     "systems": "Systèmes",
@@ -895,6 +897,8 @@
       "WorkBreakdown2": "Système",
       "WorkBreakdown3": "Phase",
       "WorkBreakdown4": "Zone",
+      "WorkBreakdown5": "Subdivision 1",
+      "WorkBreakdown6": "Subdivision 2",
       "emptyCategory": "Veuillez ajouter une étiquette à cette catégorie"
     },
     "workBreakdownSelection": {

@@ -107,24 +107,21 @@ describe(LabEqRateTableComponent.name, () => {
     }
     
     await TestBed.configureTestingModule({
-      declarations: [
-        LabEqRateTableComponent, 
-        TradePieceListSidePanelComponent, 
-        LabEqBaseRateColumnRowComponent, 
-        LabEqUserRateColumnRowComponent, 
-        CustomCheckBoxComponent,
-        TextInputComponent, 
-        FormatDatePipe,        
-        WjMenu,
+      declarations: [WjMenu,
         WjContextMenu,
         WjFlexGrid,
         WjFlexGridColumn,
         WjFlexGridCellTemplate,
-        IconButtonComponent, 
-        SpinnerComponent, 
-        PrimaryButtonComponent, 
-        BsComponentModalComponent ],
+      ],
       imports: [
+        CustomCheckBoxComponent,
+        TextInputComponent,
+        IconButtonComponent,
+        SpinnerComponent,
+        PrimaryButtonComponent,
+        SidePanelComponent,
+        BsComponentModalComponent,
+        FormatDatePipe,
         UtilsCommonModule,
         UiCommonModule,
         RouterTestingModule,
@@ -139,7 +136,11 @@ describe(LabEqRateTableComponent.name, () => {
           }
         }),
         TranslocoLocaleModule,
-        StoreModule.forRoot({})
+        StoreModule.forRoot({}),
+        LabEqRateTableComponent,
+        TradePieceListSidePanelComponent,
+        LabEqBaseRateColumnRowComponent,
+        LabEqUserRateColumnRowComponent
       ],
       providers: [
         { provide: Store },
@@ -149,7 +150,7 @@ describe(LabEqRateTableComponent.name, () => {
         { provide: LaborEquipDatabasesConfig, useValue: { costLibraryURI: "http://localhost:49792/labeqdbs" } },
         { provide: SnackbarService, useFactory: () => snackBarServiceStub },
         { provide: NavigationFacade, useFactory: () => navigationFacadeStub },
-        { provide: LabEqService, useFactory: () => labeqServiceStub}
+        { provide: LabEqService, useFactory: () => labeqServiceStub }
       ],
     })
       .compileComponents();
@@ -210,7 +211,7 @@ describe(LabEqRateTableComponent.name, () => {
  it("should createPanelToolbarItems", () => {
     const items = component.createPanelToolbarItems();
     expect(items.length).toBe(4);
-    expect(items.firstOrDefault(item => item.name == PtbItemNames.TradePieceList)).toBeTruthy();
+    expect(items.find(item => item.name == PtbItemNames.TradePieceList)).toBeTruthy();
   });
 
   it("should ngAfterViewChecked", () => {

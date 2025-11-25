@@ -9,7 +9,6 @@ import {
   ObjectConnection,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { TranslocoService } from '@jsverse/transloco';
-import { groupBy } from 'lodash';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Constants from '../config/constants';
 import { StyleConstants } from '../config/style-constants';
@@ -168,14 +167,11 @@ export class PathwayAnnotationToolHandler extends CanvasToolHandler {
   }
 
   private getCustomDescription() {
-    const loadedAnnotations = this.sharedGraphicalTakeoffFacade
-      .loadedAnnotations()
-      .filter((a) => a.groupType === AnnotationGroupType.pathway);
-
-    const groupedByGroupId = groupBy(loadedAnnotations, 'groupId');
-    const count = Object.keys(groupedByGroupId).length;
-
-    return this.translocoService.translate('sharedGraphicalTakeoffFeature.takeoff.pathway') + ' ' + (count + 1);
+    return this.objectFactory.getIndexedValue(
+      this.translocoService.translate('sharedGraphicalTakeoffFeature.takeoff.pathway'),
+      'customDescription',
+      AnnotationGroupType.pathway
+    );
   }
 
   private getNextPointCoords(mouseEvent) {

@@ -234,6 +234,7 @@ describe('ApplicationSettings Reducer', () => {
     const newState: ApplicationSettingsState = reducer(state, action);
 
     expect(newState.companyDetails).toEqual(companyDetails);
+    expect(newState.error).toBeNull();
   });
 
   it('should set companyDetails on saveCompanyDetailsSuccess', () => {
@@ -253,6 +254,19 @@ describe('ApplicationSettings Reducer', () => {
     const newState: ApplicationSettingsState = reducer(state, action);
 
     expect(newState.companyDetails).toEqual(companyDetails);
+    expect(newState.error).toBeNull();
+  });
 
+  it('should set error with type "companyDetails" on saveCompanyDetailsFailure', () => {
+    const error = { message: 'Failed to save company details', code: 500 };
+    const action = ApplicationSettingsActions.saveCompanyDetailsFailure({ error });
+    const state = {
+      ...initialState,
+      companyDetails: { name: 'Existing Company', tenant: 'tenant456' } as CompanyDetails,
+      error: null,
+    };
+    const newState = reducer(state, action);
+    expect(newState.error).toEqual({ type: 'companyDetails', details: error });
+    expect(newState.companyDetails).toEqual(state.companyDetails);
   });
 });

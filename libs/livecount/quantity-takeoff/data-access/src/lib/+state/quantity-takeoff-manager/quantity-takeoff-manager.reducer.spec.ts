@@ -6,6 +6,7 @@ import {
 import { cloneDeep } from 'lodash';
 import * as quantityTakeoffManagerAction from './quantity-takeoff-manager.actions';
 import {
+  OriginType,
   PropertyResetRequest,
   QuantityTakeoffItem,
   QuantityTakeoffItemType,

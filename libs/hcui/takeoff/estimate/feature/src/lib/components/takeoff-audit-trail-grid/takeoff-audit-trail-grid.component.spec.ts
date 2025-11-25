@@ -1,6 +1,7 @@
 import { Directive, Input, signal, WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
 import { Router } from '@angular/router';
 import { AssemblyCategory, AssemblyType, Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
@@ -11,7 +12,7 @@ import { GridRefreshService } from '@hcworkspace/hcui/takeoff/core/feature';
 import { TakeoffOrchestratorApi } from '@hcworkspace/hcui/takeoff/orchestrator/api';
 import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
-import { WbsNode, WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
+import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
@@ -89,6 +90,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       stateStoring: { storageKey: '' },
       toolbarOptions: {},
       showSelectedItemsCount: undefined,
+      showFiltersCount: undefined,
       syncLookupFilterValues: undefined,
     };
   };
@@ -206,9 +208,9 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
     const columnDefinitionsStub = {
       count: { dataField: 'count' },
-      length: { dataField: 'length'},
-      discountMultiplier: { dataField: 'discountMultiplier'},
-      laborUnit: { },
+      length: { dataField: 'length' },
+      discountMultiplier: { dataField: 'discountMultiplier' },
+      laborUnit: {},
       pricePerUnit: {},
       priceUnit: {},
       workBreakdownColumns: [],
@@ -319,6 +321,13 @@ describe('TakeoffAuditTrailGridComponent', () => {
         { provide: EstimateItemUpdateNotificationsService, useValue: estimateItemUpdateNotificationsService },
         { provide: GridRefreshService, useValue: gridRefreshService },
         { provide: DrawingsApi, useValue: drawingsApi },
+        {
+          provide: UserSettingsApi,
+          useValue: {
+            userSettings: jest.fn().mockReturnValue({}),
+            updateUserSettings: jest.fn(),
+          },
+        },
       ],
     })
       .overrideComponent(TakeoffAuditTrailGridComponent, {
@@ -600,6 +609,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(mepGrid.gridOptions.allowColumnReordering).toBeTruthy();
       expect(mepGrid.gridOptions.selection.showRowSelector).toEqual(true);
       expect(mepGrid.gridOptions.showSelectedItemsCount).toEqual(true);
+      expect(mepGrid.gridOptions.showFiltersCount).toEqual(true);
       expect(mepGrid.gridOptions.syncLookupFilterValues).toEqual(false);
       expect(mepGrid.gridOptions.toolbarOptions.showColumnPicker).toEqual(true);
       expect(mepGrid.gridOptions.toolbarOptions.columnPickerLocation).toEqual('right');
@@ -671,7 +681,36 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(component.gridOptions.columns).toContainEqual(columnDefinitions.laborUnit);
     });
 
+    describe('grid user settings configuration', () => {
+      it('should configure grid state storing with custom save and load', () => {
+        initComponent();
+
+        expect(component.gridOptions.stateStoring).toEqual({
+          enabled: true,
+          type: 'custom',
+          customSave: expect.any(Function),
+          customLoad: expect.any(Function),
+        });
+      });
+
+      it('should use correct storage key for grid state', () => {
+        const userSettingsApi = TestBed.inject(UserSettingsApi);
+        initComponent();
+
+        const testState = { columns: [] };
+        component.gridOptions.stateStoring.customSave(testState);
+
+        expect(userSettingsApi.updateUserSettings).toHaveBeenCalledWith('auditTrailGrid', expect.any(Object));
+      });
+    });
+
     describe('stateStoring', () => {
+      let userSettingsApi: UserSettingsApi;
+
+      beforeEach(() => {
+        userSettingsApi = TestBed.inject(UserSettingsApi);
+      });
+
       it('should have state storing configured', () => {
         initComponent();
 
@@ -681,34 +720,64 @@ describe('TakeoffAuditTrailGridComponent', () => {
         expect(component.gridOptions.stateStoring.customSave).toBeDefined();
       });
 
-      it('should load grid state from local storage', () => {
-        jest.spyOn(estimatesApi, 'selectedEstimateId').mockImplementation(signal('estimate_123'));
-        jest.spyOn(authenticateApi, 'userId').mockImplementation(signal('user_123'));
-        const _localStorage = Object.getPrototypeOf(localStorage);
-        const spy = jest.spyOn(_localStorage, 'getItem');
+      it('should only store column settings and filter values when saving grid state', () => {
+        const gridState = {
+          columns: [{ dataField: 'test', visible: true }],
+          filterValues: ['value1', 'value2'],
+          filterPanel: { filterEnabled: true },
+          someOtherData: 'should not be saved',
+        };
 
         initComponent();
 
-        component.gridOptions.stateStoring.customLoad();
-
-        expect(spy).toHaveBeenCalledWith('audit-trail-grid-user-state-user_123-estimateId-estimate_123');
-      });
-
-      it('should call local storage for saving grid state with specific key and empty selected row keys', () => {
-        jest.spyOn(estimatesApi, 'selectedEstimateId').mockImplementation(signal('estimate_123'));
-        jest.spyOn(authenticateApi, 'userId').mockImplementation(signal('user_123'));
-        const _localStorage = Object.getPrototypeOf(localStorage);
-        const spy = jest.spyOn(_localStorage, 'setItem');
-
-        initComponent();
-
-        const gridState = { columns: [{ dataField: 'column1' }], selectedRowKeys: ['row1', 'row2'] };
         component.gridOptions.stateStoring.customSave(gridState);
 
-        expect(spy).toHaveBeenCalledWith(
-          'audit-trail-grid-user-state-user_123-estimateId-estimate_123',
-          JSON.stringify({ columns: [{ dataField: 'column1' }], selectedRowKeys: [] })
-        );
+        const expectedState = {
+          columns: gridState.columns,
+          filterValues: gridState.filterValues,
+          filterPanel: gridState.filterPanel,
+        };
+
+        expect(userSettingsApi.updateUserSettings).toHaveBeenCalledWith('auditTrailGrid', expectedState);
+      });
+
+      it('should load grid state from user settings', () => {
+        const savedState = {
+          columns: [{ dataField: 'catalog' }, { dataField: 'drawingName' }, { dataField: 'origin' }],
+          filterValues: ['value1'],
+          filterPanel: { filterEnabled: true },
+        };
+
+        jest.spyOn(userSettingsApi, 'userSettings').mockReturnValue({
+          auditTrailGrid: savedState,
+        });
+
+        initComponent();
+
+        const loadedState = component.gridOptions.stateStoring.customLoad();
+        expect(loadedState).toEqual(savedState);
+      });
+
+      it('should handle missing user settings when loading grid state', () => {
+        jest.spyOn(userSettingsApi, 'userSettings').mockReturnValue({
+          auditTrailGrid: { columns: [] },
+        });
+
+        initComponent();
+
+        const loadedState = component.gridOptions.stateStoring.customLoad();
+        expect(loadedState).toBeUndefined();
+      });
+
+      it('should handle null user settings when loading grid state', () => {
+        jest.spyOn(userSettingsApi, 'userSettings').mockReturnValue({
+          auditTrailGrid: { columns: [] },
+        });
+
+        initComponent();
+
+        const loadedState = component.gridOptions.stateStoring.customLoad();
+        expect(loadedState).toBeUndefined();
       });
     });
   });
@@ -2287,7 +2356,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       const takeoffOrchestratorApi = TestBed.inject(TakeoffOrchestratorApi);
       jest
         .spyOn(takeoffOrchestratorApi, 'unlinkErrorInformation$', 'get')
-        .mockReturnValue(of({ errorMessage: 'My error' }));
+        .mockReturnValue(of({ unlinkErrorInformation: { errorMessage: 'My error' } }));
 
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;

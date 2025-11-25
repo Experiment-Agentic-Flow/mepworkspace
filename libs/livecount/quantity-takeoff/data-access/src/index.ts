@@ -16,3 +16,4 @@ export * from './lib/+state/quantity-takeoff.reducer';
 export * from './lib/utils/unit-conversion.util';
 export * from './lib/constants/unit.constants';
 export * from './lib/constants/connect-file.constants';
+export * from './lib/models/takeoff-publish-data-request';

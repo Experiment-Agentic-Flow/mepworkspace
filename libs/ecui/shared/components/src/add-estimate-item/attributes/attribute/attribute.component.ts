@@ -141,7 +141,7 @@ export class AttributeComponent implements OnInit, OnDestroy {
   
   wbsItemUpdated(update: {wbsItem: WbsItem, patch: JsonPatch}) {
     if (this.attribute.wbsHierarchy.id === update.wbsItem.wbsType.wbsHierarchy.id) {
-      const wbsItem = this.attribute.wbsItemsList.firstOrDefault(wi => wi.id === update.wbsItem.id);
+      const wbsItem = this.attribute.wbsItemsList.find(wi => wi.id === update.wbsItem.id);
       if (wbsItem) {
         const patchName = update.patch.getReplacePatchItemByFieldName(FieldPath.nameof<WbsType>("name"));
         const patchCode = update.patch.getReplacePatchItemByFieldName(FieldPath.nameof<WbsType>("code"));
@@ -159,7 +159,7 @@ export class AttributeComponent implements OnInit, OnDestroy {
     if (this.attribute.wbsHierarchy.id === wbsTypeId)
       wbsTypeOrHierarchy = this.attribute.wbsHierarchy;
     else
-      wbsTypeOrHierarchy = this.attribute.wbsHierarchy.wbsTypes.firstOrDefault(wt => wt.id === wbsTypeId);
+      wbsTypeOrHierarchy = this.attribute.wbsHierarchy.wbsTypes.find(wt => wt.id === wbsTypeId);
 
     if (wbsTypeOrHierarchy) {
           wbsTypeOrHierarchy.name = newWbsName;

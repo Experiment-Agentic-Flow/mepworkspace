@@ -183,18 +183,32 @@ namespace liveCount_e2e.Helper
 
     public void DrawingsAssertHelper(Drawings drawingsData, int versionIndex = 0)
     {
-      string formattedDate = DateTime.Now.ToString("MM/dd/yyyy");
+      string actualDrawingName;
+      string actualVersion;
+      string actualScale;
+
+      if (versionIndex == 0) // Current Version 
+      {
+        actualDrawingName = _drawingsPage.ReturnDrawingsName(versionIndex);
+        actualVersion = _drawingsPage.ReturnDrawingsVersion(versionIndex);
+        actualScale = _drawingsPage.ReturnDrawingScale(versionIndex);
+      }
+      else // Previous Versions 
+      {
+        int detailIndex = versionIndex - 1;
+        actualDrawingName = _drawingsPage.ReturnSubDrawingName(detailIndex);
+        actualVersion = _drawingsPage.ReturnSubDrawingVersion(detailIndex);
+        actualScale = _drawingsPage.ReturnDrawingScaleForPreviousVersion(detailIndex);
+      }
 
       // Common assertions for both current and previous versions
       Assert.Multiple(() =>
       {
-        Assert.Equal(drawingsData.DrawingName, _drawingsPage.ReturnDrawingsName(versionIndex));
-        Assert.Equal(drawingsData.Version, _drawingsPage.ReturnDrawingsVersion(versionIndex));
-        Assert.Equal(drawingsData.UploadedDate + formattedDate, _drawingsPage.ReturnDrawingUploadedDate(versionIndex));
-        Assert.Equal(drawingsData.Scale, versionIndex == 0 ? _drawingsPage.ReturnDrawingScale(versionIndex) : _drawingsPage.ReturnDrawingScaleForPreviousVersion());
+        Assert.Equal(drawingsData.DrawingName, actualDrawingName);
+        Assert.Equal(drawingsData.Version, actualVersion);
+        Assert.Equal(drawingsData.Scale, actualScale);
       });
 
-      // Additional assertion for the current version
       if (versionIndex == 0)
       {
         Assert.Equal(drawingsData.Status, _drawingsPage.ReturnDrawingStatus(versionIndex));

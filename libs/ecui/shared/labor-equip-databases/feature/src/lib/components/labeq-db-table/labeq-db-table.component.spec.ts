@@ -45,28 +45,26 @@ describe('LabEqDbTableComponent', () => {
 
     beforeEach(async() => {
         await TestBed.configureTestingModule({
-            declarations: [
-                LabEqDbTableComponent,
-            ],
             imports: [
                 UtilsCommonModule,
                 UiCommonModule,
                 FormsModule,
                 HttpClientModule,
                 TranslocoTestingModule.forRoot({
-                langs: { en: {} },
-                translocoConfig: {
-                  availableLangs: ['en'],
-                   defaultLang: 'en',
-                }
-              }),
+                    langs: { en: {} },
+                    translocoConfig: {
+                        availableLangs: ['en'],
+                        defaultLang: 'en',
+                    }
+                }),
                 TranslocoLocaleModule,
-                StoreModule.forRoot({})
+                StoreModule.forRoot({}),
+                LabEqDbTableComponent
             ],
             providers: [
                 { provide: StateService, useFactory: () => stateServiceStub },
                 { provide: SnackbarService, useFactory: () => snackBarServiceStub },
-                { provide: LabEqService, useFactory: ()=> labeqServiceStub},
+                { provide: LabEqService, useFactory: () => labeqServiceStub },
                 LabEqDbsFacadeStub.provide(),
             ]
         }).compileComponents();

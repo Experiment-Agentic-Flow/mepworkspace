@@ -6,6 +6,7 @@ import {
   AreaTakeoffAnnotation,
   ArrowAnnotation,
   AutoCountTakeoffAnnotation,
+  AvoidanceAreaAnnotation,
   CircleAnnotation,
   CircleStyle,
   DimensionAnnotation,
@@ -34,6 +35,7 @@ import {
   FabricArrowLineAnnotation,
   FabricArrowTriangleAnnotation,
   FabricAutoCountTakeoffAnnotation,
+  FabricAvoidanceAreaAnnotation,
   FabricCircleAnnotation,
   FabricDimensionLineAnnotation,
   FabricDimensionVertexAnnotation,
@@ -58,6 +60,7 @@ import { TranslocoService } from '@jsverse/transloco';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
 import { FabricExtensionsAmorphousVertex } from '../extensions/fabric.extensions.amorphous-vertex';
+import { FabricExtensionsAvoidanceArea } from '../extensions/fabric.extensions.avoidance-area';
 import { FabricExtensionsConnectImage } from '../extensions/fabric.extensions.connect-image';
 import { FabricExtensionsConnectImageCache } from '../extensions/fabric.extensions.connect-image.cache';
 import { FabricExtensionsLinkedView } from '../extensions/fabric.extensions.linked-view';
@@ -97,6 +100,7 @@ describe('FabricAnnotationConverter', () => {
 
     new FabricExtensionsLinkedView(svgRenderer).initialize();
     new FabricExtensionsConnectImage(fabricExtensionsConnectImageCache, svgRenderer, translocoService).initialize();
+    new FabricExtensionsAvoidanceArea().initialize();
 
     FabricExtensionsObject.initialize();
     FabricExtensionsAmorphousVertex.initialize();
@@ -1957,6 +1961,98 @@ describe('FabricAnnotationConverter', () => {
         expect(rectWs.detailScaleMultiplier).toBe(1.3);
         expect(rectWs.userId).toBe(userId);
         expect(rectWs.userName).toBe('Rect WS User');
+      });
+    });
+
+    describe('avoidanceArea', () => {
+      it('should convert to fabric avoidance area annotations correctly', () => {
+        const groupId = 'aa-group-1';
+        const annotationId = 'aa-ann-1';
+        const userId = 'user-aa';
+
+        const group: AnnotationGroup<AvoidanceAreaAnnotation> = {
+          customDescription: 'avoidance area custom',
+          description: 'avoidance area description',
+          detailScaleMultiplier: 0.95,
+          drawingId: 'drawing-AA',
+          estimateId: 'estimate-AA',
+          estimateLineItemId: undefined,
+          id: groupId,
+          multiPageId: 'mp-aa',
+          order: 77,
+          sourceName: 'src-aa',
+          subJobId: 'subJob-aa',
+          totalIsoLength: undefined,
+          user: { id: userId, name: 'avoidance-user-name' },
+          workspaceId: 'ws-aa',
+          annotations: [
+            {
+              type: AnnotationType.avoidanceArea,
+              angle: 0,
+              baseFill: '#dddddd',
+              baseStroke: '#777777',
+              drawingId: 'drawing-AA',
+              groupId,
+              groupType: AnnotationGroupType.avoidanceArea,
+              height: 110,
+              hidden: false,
+              id: annotationId,
+              isIsometric: false,
+              layerId: 'layer-aa',
+              left: 130,
+              locked: false,
+              opacity: 0.3,
+              originX: 'left',
+              originY: 'top',
+              scaleX: 1,
+              scaleY: 1,
+              strokeWidth: 2,
+              styleId: 'style-aa',
+              top: 220,
+              version: 1,
+              visible: true,
+              width: 210,
+              baseStrokeDashArray: [6, 3],
+              baseVertexStroke: '#999999',
+              points: [
+                { x: 1, y: 2 },
+                { x: 3, y: 4 },
+                { x: 5, y: 6 },
+                { x: 7, y: 8 },
+              ],
+            },
+          ],
+        };
+
+        // Act
+        const result = fabricAnnotationConverter.fromAnnotationGroups([group]);
+        // Assert
+        expect(result).toHaveLength(1);
+        const avoidanceArea = result[0] as FabricAvoidanceAreaAnnotation;
+        expect(avoidanceArea.baseFill).toBe('#dddddd');
+        expect(avoidanceArea.baseStroke).toBe('#777777');
+        expect(avoidanceArea.baseStrokeDashArray).toEqual([6, 3]);
+        expect(avoidanceArea.baseVertexStroke).toBe('#999999');
+        expect(avoidanceArea.customDescription).toBe('avoidance area custom');
+        expect(avoidanceArea.detailScaleMultiplier).toBe(0.95);
+        expect(avoidanceArea.description).toBe('avoidance area description');
+        expect(avoidanceArea.groupId).toBe(groupId);
+        expect(avoidanceArea.groupType).toBe(AnnotationGroupType.avoidanceArea);
+        expect(avoidanceArea.height).toBe(6); // the height is calculated from points
+        expect(avoidanceArea.id).toBe(annotationId);
+        expect(avoidanceArea.opacity).toBe(0.3);
+        expect(avoidanceArea.points.length).toBe(4);
+        expect(avoidanceArea.points).toEqual([
+          { x: 1, y: 2 },
+          { x: 3, y: 4 },
+          { x: 5, y: 6 },
+          { x: 7, y: 8 },
+        ]);
+        expect(avoidanceArea.strokeWidth).toBe(2);
+        expect(avoidanceArea.type).toBe(AnnotationType.avoidanceArea);
+        expect(avoidanceArea.width).toBe(6); // the width is calculated from points
+        expect(avoidanceArea.userId).toBe(userId);
+        expect(avoidanceArea.userName).toBe('avoidance-user-name');
       });
     });
   });
@@ -4115,6 +4211,105 @@ describe('FabricAnnotationConverter', () => {
           expect(JSON.parse(ann.penPath)).toEqual(pathData);
           expect(ann.styleId).toBe('style-pen-rev');
         }
+      });
+    });
+
+    describe('avoidance area', () => {
+      it('should convert to avoidance area annotations correctly', () => {
+        const groupId = 'aa-rev-group-1';
+        const annotationId = 'aa-rev-ann-1';
+        const userId = 'aa-rev-user';
+        const avoidance = new fabric.Polygon(
+          [
+            { x: 10, y: 10 },
+            { x: 50, y: 10 },
+            { x: 50, y: 50 },
+            { x: 10, y: 50 },
+          ],
+          {
+            angle: 0,
+            left: 10,
+            top: 10,
+            opacity: 0.5,
+            originX: 'left',
+            originY: 'top',
+            scaleX: 1,
+            scaleY: 1,
+            strokeWidth: 2,
+            height: 400,
+            width: 400,
+            visible: true,
+          }
+        ) as FabricAvoidanceAreaAnnotation;
+
+        avoidance.baseFill = '#dddddd';
+        avoidance.baseStroke = '#444444';
+        avoidance.customDescription = 'avoidance area rev desc';
+        avoidance.description = 'avoidance area rev';
+        avoidance.detailScaleMultiplier = 1.2;
+        avoidance.drawingId = 'drawing-aa-rev';
+        avoidance.estimateId = 'estimate-aa-rev';
+        avoidance.groupId = groupId;
+        avoidance.groupType = AnnotationGroupType.avoidanceArea;
+        avoidance.hidden = false;
+        avoidance.id = annotationId;
+        avoidance.isIsometric = false;
+        avoidance.layerId = 'layer-aa-rev';
+        avoidance.locked = false;
+        avoidance.multiPageId = undefined;
+        avoidance.order = undefined;
+        avoidance.sourceName = undefined;
+        avoidance.styleId = 'style-aa-rev';
+        avoidance.subJobId = undefined;
+        avoidance.userId = userId;
+        avoidance.userName = 'AA User Rev';
+        avoidance.version = 2;
+        avoidance.workspaceId = undefined;
+        avoidance.type = AnnotationType.avoidanceArea;
+
+        (annotationObjectInfo.getAbsoluteCoords as jest.Mock).mockReturnValue({ left: 30, top: 30 });
+
+        // Act
+        const groups = fabricAnnotationConverter.toAnnotationGroups([avoidance]);
+        // Assert
+        expect(groups).toHaveLength(1);
+        const group = groups[0] as AnnotationGroup<AvoidanceAreaAnnotation>;
+        expect(group.id).toBe(groupId);
+        expect(group.detailScaleMultiplier).toBe(1.2);
+        expect(group.drawingId).toBe('drawing-aa-rev');
+        expect(group.estimateId).toBe('estimate-aa-rev');
+        expect(group.user?.id).toBe(userId);
+        expect(group.user?.name).toBe('AA User Rev');
+        expect(group.annotations).toHaveLength(1);
+        expect(group.estimateLineItemId).toBeUndefined();
+        expect(group.sourceName).toBeUndefined();
+        expect(group.order).toBeUndefined();
+        expect(group.multiPageId).toBeUndefined();
+        expect(group.workspaceId).toBeUndefined();
+
+        const ann = group.annotations[0];
+        expect(ann.id).toBe(annotationId);
+        expect(ann.type).toBe(AnnotationType.avoidanceArea);
+        expect(ann.groupType).toBe(AnnotationGroupType.avoidanceArea);
+        expect(ann.angle).toBe(0);
+        expect(ann.baseStrokeDashArray).toBeUndefined();
+        expect(ann.baseVertexStroke).toEqual(undefined);
+        expect(ann.baseFill).toBe('#dddddd');
+        expect(ann.baseStroke).toBe('#444444');
+        expect(ann.left).toBe(30);
+        expect(ann.top).toBe(30);
+        expect(ann.height).toBe(40); // calculated from points
+        expect(ann.width).toBe(40); // calculated from points
+
+        expect(ann.points.length).toBe(4);
+        expect(ann.points).toEqual([
+          { x: 10, y: 10 },
+          { x: 50, y: 10 },
+          { x: 50, y: 50 },
+          { x: 10, y: 50 },
+        ]);
+        expect(ann.styleId).toBe('style-aa-rev');
+        expect(ann.strokeWidth).toBe(2);
       });
     });
   });

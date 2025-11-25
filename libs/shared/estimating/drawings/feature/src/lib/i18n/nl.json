@@ -213,8 +213,14 @@
   "runAIOnDrawings": {
     "runAI": "AI uitvoeren (bèta)",
     "selectFirstDrawing": "Selecteer eerst de tekeningen waarop u het AI-processen wilt laten uitvoeren",
-    "runAIProcesses": "AI-processen uitvoeren",
-    "chooseWhichAIProcesses": "Kies welke AI-processen u wilt uitvoeren op de geselecteerde tekening(en).",
+    "aiTakeoff": "Automatisch tellen",
+    "runaiTakeoff": "Automatisch tellen",
+    "chooseWhichAIProcesses": "Kies welke automatische telprocessen moeten worden uitgevoerd op de geselecteerde tekening(en).",
+    "schedulesForAutoCount": "Gebruik schema's voor automatisch tellen",
+    "schedulesForAutoCountTooltip": "Voer automatische tellingen uit op basis van de sleutels uit schema's. Schema's moeten vooraf worden gescand.",
+    "noSchedules": "Er zijn geen schema's gescand.",
+    "scanSchedules": "Scan schema's",
+    "symbolRecognition": "Generieke symboolherkenning",
     "automateTakeoffInProgress": "Automatisch hoeveelheden bepalen in uitvoering",
     "automateTakeoffProcessCompleted": "Automatisch hoeveelheden bepalen-proces voltooid",
     "beta": "Bèta",
@@ -235,5 +241,17 @@
     "scaleClose": "Annuleren",
     "scaleDoNotShowAgain": "Niet meer tonen",
     "editDrawingAIScaleDetectionFailed": "Het is niet gelukt om de status van de schaaldetectie bij te werkenalance"
+  },
+  "downloadDrawings": {
+    "downloadDrawings": "Tekeningen downloaden",
+    "selectDetailsToInclude": "Selecteer welke details u in de gedownloade tekeningen wilt opnemen.",
+    "verticalLengths": "Verticale lengtes",
+    "cancel": "Annuleren",
+    "download": "Download"
+  },
+  "schedules": {
+    "title": "Scan schema's",
+    "description": "Selecteer een geüploade tekening en markeer de schema's om automatisch items te tellen. Gescande schema's kunnen worden gebruikt om Auto Count-items te maken via Automatisch Tellen.",
+    "processSchedulesButtonText": "Klaar"
   }
 }

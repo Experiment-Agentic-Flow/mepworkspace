@@ -37,7 +37,7 @@ namespace MEP.automation.drawingUpload.Pages
     private By _byAutomatedTakeoffCompleteIcon = By.Id("ai-detection-icon-0");
     private By _byCheckedDrawing = By.CssSelector("[aria-colindex=\"1\"] [aria-checked=\"true\"]");
     private By _byConfirmDrawingDeleteButton = By.CssSelector("[class=\"btn btn-primary modal-button\"]");
-    private By _byCurrentDrawingVersion = By.CssSelector("[aria-colindex=\"6\"] .dx-texteditor-input");
+    private By _byCurrentDrawingVersion = By.CssSelector("[aria-colindex=\"5\"] .dx-texteditor-input");
     private By _byDeleteDrawingsButton = By.Id("new-drawing-list-delete-button");
     private By _byDocumentManagerFileItemLabel = By.CssSelector(".file-item-label");
     private By _byDocumentManagerRootFolder = By.CssSelector("[class=\"tree-item\"]");
@@ -49,7 +49,7 @@ namespace MEP.automation.drawingUpload.Pages
     private By _byDrawingScale = By.CssSelector(".scale-label");
     private By _byDrawingScaleForPreviousVersion = By.CssSelector("[data-test-field='scaleId']");
     private By _byDrawingsName = By.CssSelector("[data-test-field=\"name\"]");
-    private By _byDrawingStatus = By.CssSelector("td:nth-child(9) .dx-selectbox-container .dx-texteditor-input");
+    private By _byDrawingStatus = By.CssSelector("td:nth-child(8) .dx-selectbox-container .dx-texteditor-input");
     private By _byDrawingThumbnail = By.CssSelector("#newDrawingsListGrid .thumbnail-body");
     private By _byDrawingUploadedDate = By.CssSelector("[data-test-field=\"createdDate\"]");
     private By _byHidePreviousVersions = By.Id("hidePreviousVersions");
@@ -75,7 +75,14 @@ namespace MEP.automation.drawingUpload.Pages
     private By _byValidationErrorMessage = By.Id("dxInvalidMessage");
     private By _byVersionDrawingsContainer = By.Id("versionDrawingsContainer");
     private By _byVersionDrawingsMenuButton = By.Id("versionDrawingsMenuButton");
-    private By _byVersionedDrawingNameTextBox = By.CssSelector("[aria-colindex=\"5\"] .dx-texteditor-input");
+    private By _byVersionedDrawingNameTextBox = By.CssSelector("[aria-colindex=\"4\"] .dx-texteditor-input");
+    private By _byPreviousVersionDrawingName = By.CssSelector("mep-previous-drawings input[name='drawingName']");
+    private By _byPreviousVersionDrawingVersion = By.CssSelector("mep-previous-drawings input[name='drawingVersionText']");
+    private By _byPreviousVersionDrawingScale = By.CssSelector("mep-previous-drawings .drawingScaleName");
+    private By _byPreviousVersionDrawingDate = By.CssSelector("mep-previous-drawings .drawingCreatedDate");
+    private By _byPreviousVersionSubDrawingName = By.CssSelector(".dx-master-detail-row input[name='drawingName']");
+    private By _byPreviousVersionSubDrawingVersion = By.CssSelector(".dx-master-detail-row input[name='drawingVersionText']");
+    
 
     #endregion By Locators
 
@@ -192,8 +199,6 @@ namespace MEP.automation.drawingUpload.Pages
 
     public string ReturnDrawingScale(int index) => ActionsHelper.ReturnText(_byDrawingScale, index);
 
-    public string ReturnDrawingScaleForPreviousVersion() => ActionsHelper.ReturnText(_byDrawingScaleForPreviousVersion);
-
     public string ReturnDrawingsName(int index) => ActionsHelper.ReturnText(_byDrawingsName, index);
 
     public string ReturnDrawingStatus(int index) => ActionsHelper.ReturnAttributeValue(_byDrawingStatus, "value", index);
@@ -306,7 +311,16 @@ namespace MEP.automation.drawingUpload.Pages
     public void WaitForVisibilityOfAddDrawingsButton() => WaitHelper.WaitUntilElementIsVisible(_byAddDrawingsButton);
 
     public void WaitForVisibilityOfAiScaleDetectionSpinner() => WaitHelper.WaitUntilElementIsVisible(_byAiScaleDetectionSpinner);
-
+    public string ReturnPreviousVersionDrawingName() => ActionsHelper.ReturnAttributeValue(_byPreviousVersionDrawingName, "value");
+    public string ReturnPreviousVersionDrawingVersion() => ActionsHelper.ReturnAttributeValue(_byPreviousVersionDrawingVersion, "value");
+    public string ReturnPreviousVersionDrawingScale() => ActionsHelper.ReturnText(_byPreviousVersionDrawingScale);
+    public string ReturnPreviousVersionDrawingUploadedDate() => ActionsHelper.ReturnText(_byPreviousVersionDrawingDate);
+    public string ReturnSubDrawingName(int index) => ActionsHelper.ReturnAttributeValue(_byPreviousVersionSubDrawingName, "value", index);
+    public string ReturnSubDrawingVersion(int index) => ActionsHelper.ReturnAttributeValue(_byPreviousVersionSubDrawingVersion, "value", index);
+    public string ReturnDrawingScaleForPreviousVersion(int index) => ActionsHelper.ReturnText(_byPreviousVersionDrawingScale, index);
+    public void ClickSubDrawingVersionNumber(int detailIndex) => ActionsHelper.DoubleClick(_byPreviousVersionSubDrawingVersion, index: detailIndex);
+    public void SendKeysSubDrawingVersionNumber(string versionNumber) => ActionsHelper.SendKeys(_byPreviousVersionSubDrawingVersion, versionNumber + Keys.Enter);
+    
     #endregion Methods
   }
 }

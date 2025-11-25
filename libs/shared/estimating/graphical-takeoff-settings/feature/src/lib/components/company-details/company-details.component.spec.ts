@@ -48,6 +48,7 @@ describe('CompanyDetailsComponent', () => {
       saveCompanyDetails: jest.fn(),
       loadCompanyDetails: jest.fn(),
       companyDetails: companyDetailsSignal,
+      companyDetailsError: signal<Error | null>(null),
       get applicationSettings(): Signal<ApplicationSettings> {
         return signal({ tenant: 'test-tenant' } as ApplicationSettings);
       },
@@ -192,6 +193,50 @@ describe('CompanyDetailsComponent', () => {
           },
         })
       );
+    });
+
+    it('should dispatch patchForm method only when companyDetailsForm is not dirty', () => {
+      const patchFormSpy = jest.spyOn(component, 'patchForm');
+      const companyDetailsSignal = applicationSettingsApi.companyDetails as ReturnType<typeof signal<CompanyDetails>>;
+
+      component.companyDetailsForm.markAsPristine();
+
+      companyDetailsSignal.set({
+        id: '123',
+        tenant: 'test-tenant',
+        companyName: 'Updated Company',
+        addressLine1: '456 New St',
+        addressLine2: '',
+        city: 'New City',
+        stateProvince: 'New State',
+        postalCode: '54321',
+      });
+
+      fixture.detectChanges();
+
+      expect(patchFormSpy).toHaveBeenCalled();
+    });
+
+    it('should not dispatch patchForm method when companyDetailsForm is updated', () => {
+      const patchFormSpy = jest.spyOn(component, 'patchForm');
+      const companyDetailsSignal = applicationSettingsApi.companyDetails as ReturnType<typeof signal<CompanyDetails>>;
+
+      component.companyDetailsForm.markAsDirty();
+
+      companyDetailsSignal.set({
+        id: '123',
+        tenant: 'test-tenant',
+        companyName: 'Updated Company',
+        addressLine1: '456 New St',
+        addressLine2: '',
+        city: 'New City',
+        stateProvince: 'New State',
+        postalCode: '54321',
+      });
+
+      fixture.detectChanges();
+
+      expect(patchFormSpy).not.toHaveBeenCalled();
     });
   });
 
@@ -861,6 +906,124 @@ describe('CompanyDetailsComponent', () => {
       // Verify state didn't change after the second signal update (no reprocessing)
       expect(component.imageSource).toBe(imageSourceAfterFirstUpdate);
       expect(component.textVisible).toBe(textVisibleAfterFirstUpdate);
+    });
+
+    it('should show spinner and disable button while file is being uploaded', async () => {
+      const mockFile = new File(['test content'], 'test-logo.png', { type: 'image/png' });
+
+      // Upload a file - this sets uploadedFile and marks form dirty
+      await component.uploadCompanyLogo(mockFile);
+      fixture.detectChanges();
+
+      const spinner = fixture.nativeElement.querySelector('#companyLogoUploadStatus');
+      const uploadButton = fixture.nativeElement.querySelector('#btnUploadNewLogo') as HTMLButtonElement;
+
+      expect(spinner).toBeTruthy();
+      expect(uploadButton.disabled).toBe(true);
+    });
+
+    it('should hide spinner and enable button after successful file upload', async () => {
+      const mockFile = new File(['test content'], 'test-logo.png', { type: 'image/png' });
+      const mockBase64 = 'data:image/png;base64,mockBase64String';
+
+      const mockFileReader: MockFileReader = {
+        readAsDataURL: jest.fn(),
+        result: mockBase64,
+        onload: null,
+      };
+
+      globalThis.FileReader = jest.fn(() => mockFileReader) as unknown as typeof FileReader;
+
+      const companyDetailsSignal = applicationSettingsApi.companyDetails as ReturnType<typeof signal<CompanyDetails>>;
+      const companyDetailsErrorSignal = applicationSettingsApi.companyDetailsError as ReturnType<
+        typeof signal<Error | null>
+      >;
+
+      await component.uploadCompanyLogo(mockFile);
+      fixture.detectChanges();
+
+      let spinner = fixture.nativeElement.querySelector('#companyLogoUploadStatus');
+      let uploadButton = fixture.nativeElement.querySelector('#btnUploadNewLogo') as HTMLButtonElement;
+
+      expect(spinner).toBeTruthy();
+      expect(uploadButton.disabled).toBe(true);
+
+      // Ensure no error is set (success case)
+      companyDetailsErrorSignal.set(null);
+
+      // Trigger the effect by updating company details (as it would after successful save)
+      companyDetailsSignal.set({
+        id: '1',
+        tenant: 'test-tenant',
+        companyName: 'Test Company',
+        addressLine1: '123 Test St',
+        addressLine2: '',
+        city: 'Test City',
+        stateProvince: 'Test State',
+        postalCode: '12345',
+      });
+
+      fixture.detectChanges();
+
+      // Simulate FileReader completing
+      if (mockFileReader.onload) {
+        mockFileReader.onload();
+      }
+
+      // After successful processing, uploadedFile should be cleared (null)
+      // So spinner should be hidden and button should be enabled again
+      spinner = fixture.nativeElement.querySelector('#companyLogoUploadStatus');
+      uploadButton = fixture.nativeElement.querySelector('#btnUploadNewLogo') as HTMLButtonElement;
+
+      expect(spinner).toBeFalsy();
+      expect(uploadButton.disabled).toBe(false);
+      expect(mockFileReader.readAsDataURL).toHaveBeenCalledWith(mockFile);
+    });
+
+    it('should hide spinner and enable button when save fails with error', async () => {
+      const mockFile = new File(['test content'], 'test-logo.png', { type: 'image/png' });
+      const mockError = new Error('Failed to save company details');
+
+      const companyDetailsSignal = applicationSettingsApi.companyDetails as ReturnType<typeof signal<CompanyDetails>>;
+      const companyDetailsErrorSignal = applicationSettingsApi.companyDetailsError as ReturnType<
+        typeof signal<Error | null>
+      >;
+
+      await component.uploadCompanyLogo(mockFile);
+      fixture.detectChanges();
+
+      // Verify spinner is shown and button is disabled initially (uploadedFile !== null)
+      let spinner = fixture.nativeElement.querySelector('#companyLogoUploadStatus');
+      let uploadButton = fixture.nativeElement.querySelector('#btnUploadNewLogo') as HTMLButtonElement;
+
+      expect(spinner).toBeTruthy();
+      expect(uploadButton.disabled).toBe(true);
+
+      // Simulate the save failing - set the error signal FIRST
+      companyDetailsErrorSignal.set(mockError);
+
+      // Then trigger the effect by updating company details (as it would after the save attempt fails)
+      // This simulates the effect running when companyDetails is updated after a failed save
+      companyDetailsSignal.set({
+        id: '1',
+        tenant: 'test-tenant',
+        companyName: 'Test Company',
+        addressLine1: '123 Test St',
+        addressLine2: '',
+        city: 'Test City',
+        stateProvince: 'Test State',
+        postalCode: '12345',
+      });
+
+      fixture.detectChanges();
+
+      // After error handling, uploadedFile should be cleared (null)
+      // So spinner should be hidden and button should be enabled again
+      spinner = fixture.nativeElement.querySelector('#companyLogoUploadStatus');
+      uploadButton = fixture.nativeElement.querySelector('#btnUploadNewLogo') as HTMLButtonElement;
+
+      expect(spinner).toBeFalsy();
+      expect(uploadButton.disabled).toBe(false);
     });
   });
 });

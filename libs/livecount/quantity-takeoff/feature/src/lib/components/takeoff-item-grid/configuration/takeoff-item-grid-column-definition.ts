@@ -4,15 +4,20 @@ import { TranslocoService } from '@jsverse/transloco';
 import { ItemTypeCellTemplateComponent } from '../templates/item-type-cell-template/item-type-cell-template.component';
 import { StateService } from '../../../application-services/state.service';
 import { CustomCellTemplateComponent } from '../templates/custom-cell-template/custom-cell-template.component';
-import { stripInvisibleUnicodeCharacters } from '../../../constants/constants';
+import { invisibleUnicodeText, stripInvisibleUnicodeCharacters } from '../../../constants/constants';
 import { ValidationCallbackData } from 'devextreme/common';
 import { CellValidationComponent } from '../templates/cell-validation/cell-validation.component';
+import { featureScopeName } from '../../../transloco.scope';
+import { OriginType } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { ConnectFileItem } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class TakeoffItemGridColumnDefinition {
   public static descriptionCustomValidation = function (cellData: ValidationCallbackData) {
     return stripInvisibleUnicodeCharacters(cellData.value ?? '') !== '';
   };
+
+  private readonly varies = 'Varies';
 
   constructor(
     private translocoService: TranslocoService,
@@ -45,6 +50,12 @@ export class TakeoffItemGridColumnDefinition {
         message: this.translocoService.translate('quantityTakeoffFeature.validations.itemDescription.isRequired'),
       },
     ],
+    calculateDisplayValue: (rowData) => {
+      return (rowData.itemDescription as string)?.replace(
+        invisibleUnicodeText,
+        this.translocoService.translate(`quantityTakeoffFeature.itemDescription.unassigned`)
+      );
+    },
   });
 
   itemType = createColumnOptions({
@@ -66,6 +77,11 @@ export class TakeoffItemGridColumnDefinition {
       templateName: 'itemTypeLookupTemplate',
       component: ItemTypeCellTemplateComponent,
     },
+    calculateDisplayValue: (rowData) => {
+      if (!rowData.itemType || typeof rowData.itemType !== 'string') return '';
+
+      return this.translocoService.translate(`${featureScopeName}.itemTypes.${rowData.itemType}`);
+    },
   });
 
   origin = createColumnOptions({
@@ -83,6 +99,15 @@ export class TakeoffItemGridColumnDefinition {
       templateName: 'customCellTemplate',
       component: CustomCellTemplateComponent,
     },
+    calculateDisplayValue: (rowData) => {
+      if (rowData.origin === OriginType.manual) {
+        return this.translocoService.translate(`quantityTakeoffFeature.origin.manual`);
+      } else if (rowData.origin === OriginType.model3D) {
+        return this.translocoService.translate(`quantityTakeoffFeature.origin.model3D`);
+      } else if (rowData.origin === OriginType.varies) {
+        return this.translocoService.translate(`quantityTakeoffFeature.origin.varies`);
+      }
+    },
   });
 
   documentName = createColumnOptions({
@@ -98,6 +123,7 @@ export class TakeoffItemGridColumnDefinition {
       templateName: 'customCellTemplate',
       component: CustomCellTemplateComponent,
     },
+    calculateDisplayValue: (rowData) => this.getDocumentName(rowData),
   });
 
   count = createColumnOptions({
@@ -131,10 +157,15 @@ export class TakeoffItemGridColumnDefinition {
       allowSorting: true,
       allowSearch: true,
       allowFiltering: true,
-      cellTemplate: 'cellValidationTemplate' as any,
       customCellTemplate: {
         templateName: 'cellValidationTemplate',
         component: CellValidationComponent,
+      },
+      calculateDisplayValue: (rowData) => {
+        if (rowData[columnName]?.value && rowData[columnName].value === this.varies) {
+          return this.translocoService.translate(`quantityTakeoffFeature.varies`);
+        }
+        return rowData[columnName]?.value;
       },
     });
   }
@@ -163,4 +194,31 @@ export class TakeoffItemGridColumnDefinition {
     query.push(['jobModelId', '=', matchingFileIds[matchingFileIds.length - 1]]);
     return query;
   }
+
+  private getDocumentName = (rowData: ConnectFileItem) => {
+    const documentNames: { id: string; name: string }[] = this.stateService.getAllDocumentNames();
+
+    // For manual elements, skip jobModelId-based document names
+    // but still check for drawing-based document names below
+    if (rowData.origin !== OriginType.manual && !!rowData.jobModelId) {
+      const jobModelId = rowData.jobModelId;
+      const jobModelDocument = documentNames.find((doc) => doc.id === jobModelId);
+
+      return jobModelDocument?.name;
+    }
+
+    // Check for drawing annotations (applies to both manual and model-based elements)
+    const drawingIds = Object.keys(rowData)
+      .filter((key) => !!rowData[key]?.annotationId)
+      .map((key) => rowData[key].drawingId)
+      .filter((drawingId) => !!drawingId);
+
+    return [...new Set(drawingIds)]
+      .map((drawingId) => {
+        const document = documentNames.find((doc) => doc.id === drawingId);
+        return document?.name;
+      })
+      .filter((name) => !!name)
+      .join(', ');
+  };
 }

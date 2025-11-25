@@ -15,6 +15,6 @@ export class FileHelper {
 
   static isImageFile(filename: string): boolean {
     const ext = FileHelper.getFileExt(filename);
-    return FileHelper.imageExts.any(e => e === ext);
+    return FileHelper.imageExts.some(e => e === ext);
   }
 }

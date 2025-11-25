@@ -31,8 +31,7 @@ describe('UiVersionBannerComponent', () => {
   async function initTestBed() {
 
     await TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule],
-      declarations: [ UiVersionBannerComponent ]
+      imports: [HttpClientTestingModule, UiVersionBannerComponent],
     })
     .overrideProvider(BannerLocationProvider, { useValue: new TestBannerLocationProvider(locationMock)})
     .compileComponents()

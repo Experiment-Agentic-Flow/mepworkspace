@@ -1,14 +1,15 @@
 import { Component, Output, EventEmitter } from '@angular/core';
-import { KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
+import { CustomCheckBoxComponent, KeyboardEventKey, PrimaryButtonComponent } from '@hcworkspace/ecui/ui-common';
 import { PrintOptions } from "./print-options";
+import { TranslocoDirective } from '@jsverse/transloco';
 
 @Component({
   selector: 'twineworkspace-print-option',
-    templateUrl: './print-option.component.html',
-    styleUrls: [
-        '../../../../../../ui-common/src/lib/components/modals/bs-modal.css'
-      ],
-  standalone: false
+  templateUrl: './print-option.component.html',
+  styleUrls: [
+      '../../../../../../ui-common/src/lib/components/modals/bs-modal.css'
+  ],
+  imports: [TranslocoDirective, CustomCheckBoxComponent, PrimaryButtonComponent]
 })
 export class PrintOptionComponent {
     @Output() close = new EventEmitter<PrintOptions>();

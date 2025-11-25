@@ -4,7 +4,7 @@ import { CosttypesPartialState } from './costtypes.reducer';
 import { costtypesQuery } from './costtypes.selectors';
 import { LoadCosttypes, CreateCostType, CostTypeEdit, CostTypeDelete, DuplicateCostType, RestoreCostType, ClearCostTypeEditError, ClearCostTypeLoadError, CostTypeHardDelete, ClearRestoredCostType, ClearDeletedCostType, ClearCostType, ClearDuplicatedCostType, ClearCreatedCostType, ClearUpdatedCostType } from './costtypes.actions';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
-import { CostTypeDto } from '../models/dto/costtype';
+import { CostTypeDto } from '@hcworkspace/ecui/shared/cost-types/model';
 
 @Injectable()
 export class CosttypesFacade {

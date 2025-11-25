@@ -19,7 +19,7 @@ export * from './lib/components/directives/text-input/text-input-validator-base'
 export * from './lib/components/directives/blur-branch.directive';
 export * from './lib/components/directives/jquery-event-to-dom-event.directive';
 export * from './lib/components/directives/size-to-parent.directive';
-export * from './lib/components/directives/twine-common-directives.module';
+
 export * from './lib/components/errormessages/error-message-utils';
 export * from './lib/components/extensions/extensions.module';
 export * from './lib/components/change/change-history';
@@ -47,7 +47,7 @@ export * from './lib/components/localization/datetimeformats';
 export * from './lib/components/localization/formatparse';
 export * from './lib/components/localization/formatvalue';
 export * from './lib/components/localization/localeid';
-export * from './lib/components/pipes/pipe';
+export * from './lib/components/pipes/non-deleted-pipe';
 export * from './lib/components/pipes/search.pipe';
 export * from './lib/components/pipes/format-date.pipe';
 export * from './lib/components/row-helper/row-helper';

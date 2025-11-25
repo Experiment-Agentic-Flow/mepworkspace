@@ -1,4 +1,5 @@
 import { CdkTrapFocus } from '@angular/cdk/a11y';
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import {
   FormBuilder,
@@ -19,10 +20,9 @@ import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { BehaviorSubject, Subject, of } from 'rxjs';
 import { TakeoffMeasureComponent } from '../takeoff-measure/takeoff-measure.component';
 import { TakeoffPanelComponent } from './takeoff-panel.component';
-import { signal } from '@angular/core';
 
 describe('TakeoffPanelComponent', () => {
-  const commitTakeoffSubject = new Subject<any>();
+  const commitTakeoffSubject = new Subject<void>();
   const cancelTakeoffSubject = new Subject<any>();
   const activeTakeoffSubject = new Subject<any>();
   const takeoffErrorSubject = new Subject<any>();
@@ -214,7 +214,7 @@ describe('TakeoffPanelComponent', () => {
   describe('Commit Takeoff', () => {
     const commitActions = [
       (component: TakeoffPanelComponent) => component.onCommitButtonClicked(),
-      (component) => commitTakeoffSubject.next({}),
+      (component) => commitTakeoffSubject.next(),
     ];
     commitActions.forEach((commitAction) => {
       describe('Form valid', () => {
@@ -247,11 +247,10 @@ describe('TakeoffPanelComponent', () => {
           jest.spyOn(component.committed, 'emit');
           fixture.detectChanges();
 
-          const annotationGroups = [{ id: '123', name: 'Test Group' }];
-          commitTakeoffSubject.next(annotationGroups);
+          commitTakeoffSubject.next();
 
           expect(takeoffPanelFacade.takeoffPanelBusy).toHaveBeenCalled();
-          expect(component.committed.emit).toHaveBeenCalledWith(annotationGroups);
+          expect(component.committed.emit).toHaveBeenCalled();
         });
 
         it('should emit committed event when graphicalTakeoff signal is false', () => {

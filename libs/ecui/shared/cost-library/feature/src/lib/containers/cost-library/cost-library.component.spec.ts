@@ -32,7 +32,8 @@ import {
   CostCenterDto,
   Cost as CostVM,
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { CostType, CostType as CostTypeVM, CosttypeService } from '@hcworkspace/ecui/shared/cost-types/data-access';
+import { CostType, CostType as CostTypeVM } from '@hcworkspace/ecui/shared/cost-types/model';
+import { CosttypeService } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { TranslocoTestingModule, TranslocoService } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import {
@@ -42,14 +43,13 @@ import {
   WbsHierarchy, 
 } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { of, throwError } from 'rxjs';
-import { FieldPath, FieldUtils, JsonPatch, DisplayCategory } from '@hcworkspace/ecui/utils-common';
+import { FieldPath, JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { Router, ActivatedRoute } from '@angular/router';
 import { ItemRow, ItemsOrAssembliesRadio } from '@hcworkspace/ecui/shared/cost-library/feature';
-import { CostTypeDto } from '@hcworkspace/ecui/shared/cost-types/data-access';
+import { CostTypeDto } from '@hcworkspace/ecui/shared/cost-types/model';
 import { EditAssembliesContainerComponent } from '../../components/assemblies/edit-assemblies-container/edit-assemblies-container.component';
 import { FieldInfo } from '@hcworkspace/ecui/utils-common-model';
-import { CostCategory } from '@hcworkspace/ecui/shared/cost-library/data-access';
-//TODO: Import should start with @hcworkspace/ecui/
+import { CostCategory } from '@hcworkspace/ecui/shared/cost-types/model';
 import { CostCenter as CostCenterVM } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import {
   NoneCondition,
@@ -343,10 +343,10 @@ describe(CostLibraryComponent.name, () => {
         TranslocoLocaleModule,
         UiCommonModule,
         UtilsCommonModule,
+        FormatDatePipe,
       ],
       // Don't declare UiCommonModule's components here
-      declarations: [
-        FormatDatePipe,
+      declarations: [        
         CostLibraryComponent,
         ItemsContainerComponent,
         ItemRowContainerComponent,

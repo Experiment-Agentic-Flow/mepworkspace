@@ -215,8 +215,14 @@
   "runAIOnDrawings": {
     "runAI": "Exécuter l'IA (Bêta)",
     "selectFirstDrawing": "Sélectionnez d'abord les dessins sur lesquels vous souhaitez exécuter les processus d'IA",
-    "runAIProcesses": "Exécuter des processus d'IA",
-    "chooseWhichAIProcesses": "Choisissez les processus d'IA à exécuter sur le(s) dessin(s) sélectionné(s).",
+    "aiTakeoff": "Décollage automatique",
+    "runaiTakeoff": "Décollage automatique",
+    "chooseWhichAIProcesses": "Choisissez les processus de métrage automatique à exécuter sur le ou les dessins sélectionnés.",
+    "schedulesForAutoCount": "Utilisez les calendriers pour le comptage automatique",
+    "schedulesForAutoCountTooltip": "Exécutez des recherches de comptage automatique basées sur les clés des plannings. Les plannings doivent être scannés au préalable.",
+    "noSchedules": "Aucun horaire n'a été numérisé.",
+    "scanSchedules": "Pour scanner les horaires",
+    "symbolRecognition": "Reconnaissance de symboles génériques",
     "automateTakeoffInProgress": "Décollage automatisé en cours",
     "automateTakeoffProcessCompleted": "Processus de décollage automatisé terminé",
     "beta": "Bêta",
@@ -237,5 +243,17 @@
     "scaleClose": "Annuler",
     "scaleDoNotShowAgain": "Ne plus afficher",
     "editDrawingAIScaleDetectionFailed": "Échec de la mise à jour de l'état de détection de la balance"
+  },
+  "downloadDrawings": {
+    "downloadDrawings": "Télécharger les dessins",
+    "selectDetailsToInclude": "Sélectionnez les détails que vous souhaitez inclure dans les dessins téléchargés.",
+    "verticalLengths": "Longueurs verticales",
+    "cancel": "Annuler",
+    "download": "Télécharger"
+  },
+  "schedules": {
+    "title": "Pour scanner les horaires",
+    "description": "Sélectionnez un dessin téléchargé et mettez en surbrillance les tableaux pour compter automatiquement les éléments. Les tableaux numérisés peuvent être utilisés pour créer des éléments de comptage automatique via la fonction de métré automatique.",
+    "processSchedulesButtonText": "Fait"
   }
 }

@@ -1,4 +1,7 @@
 import { Component, Input, Output, EventEmitter, ViewChild, ElementRef/*, HostListener*/ } from '@angular/core';
+import { TranslocoDirective } from '@jsverse/transloco';
+import { IconButtonComponent } from '../buttons/icon-button/icon-button.component';
+import { ClickOnEnterOrSpaceDirective } from '@hcworkspace/ecui/utils-common';
 
 export const sidePanelConsts = {
   key: 'sidepanel'
@@ -12,7 +15,7 @@ export const sidePanelConsts = {
   },
   templateUrl: './side-panel.component.html',
   styleUrls: ['./side-panel.component.css'],
-  standalone: false
+  imports: [TranslocoDirective, IconButtonComponent, ClickOnEnterOrSpaceDirective]
 })
 export class SidePanelComponent {
   @ViewChild('panel') panel: ElementRef;

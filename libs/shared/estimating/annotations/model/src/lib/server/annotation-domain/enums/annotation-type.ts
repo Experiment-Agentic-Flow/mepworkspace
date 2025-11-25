@@ -11,4 +11,5 @@ export enum AnnotationType {
   rectangularWorkspace = 'rectangleWorkspace',
   triangle = 'triangle',
   connectImage = 'connectImage',
+  avoidanceArea = 'avoidanceArea',
 }

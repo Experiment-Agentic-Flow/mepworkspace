@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, ComponentRef, EventEmitter, inject, Input, Output, signal, ViewContainerRef } from '@angular/core';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { AutocountAICategory } from '@hcworkspace/shared/estimating/autocount/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
@@ -16,6 +16,9 @@ import { featureScopeName } from '../../transloco.scope';
   standalone: false,
 })
 export class AutomateSearchCategoryComponent {
+  isLoaded = signal(false);
+  aiScheduleReaderComponentRef: ComponentRef<any> | null = null;
+
   AICategories: { id: string; name: string; checked: boolean }[] = [
     {
       id: AutocountAICategory.OutletsAndReceptacles,
@@ -27,6 +30,7 @@ export class AutomateSearchCategoryComponent {
   @Input() selectedDrawingIds: string[] = [];
   @Output() onClose = new EventEmitter<void>();
 
+  showInProgressSpinner: boolean = false;
   areCheckedCategories = false;
   private readonly automateTakeoffInternalTestingEnabled = this.featureFlagsApi.getFlagStatus(
     'LC_2DCanvas_AutomateTakeoffInternalTesting'
@@ -37,7 +41,8 @@ export class AutomateSearchCategoryComponent {
     private autocountApi: AutocountApi,
     private featureFlagsApi: FeatureFlagsApi,
     private translocoService: TranslocoService,
-    private sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures
+    private sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures,
+    private viewContainerRef: ViewContainerRef
   ) {
     if (this.sharedGraphicalTakeoffFeatures.aiTakeoffAll()) {
       this.AICategories.push({
@@ -92,6 +97,35 @@ export class AutomateSearchCategoryComponent {
     this.setCheckedCategories();
   }
 
+  async loadAiScheduleReader() {
+    if (this.isLoaded()) return;
+
+    try {
+      // Clear any previous content
+      this.viewContainerRef.clear();
+
+      // Dynamically import the component file and get the ComponentB class
+      const { AiScheduleReaderComponent } = await import('@hcworkspace/shared/estimating/schedules/feature')
+      
+      this.aiScheduleReaderComponentRef = this.viewContainerRef.createComponent(AiScheduleReaderComponent);
+      this.aiScheduleReaderComponentRef.instance.cancelButtonClicked.subscribe(() => this.onSchedulePopupCancelButtonClicked());
+      this.aiScheduleReaderComponentRef.instance.processButtonClicked.subscribe(() => this.onProcessSchedulesClicked());
+      this.aiScheduleReaderComponentRef.instance.showInProgressSpinner = this.showInProgressSpinner;
+      this.aiScheduleReaderComponentRef.instance.title = this.translocoService.translate(`${featureScopeName}.schedules.title`);
+      this.aiScheduleReaderComponentRef.instance.description = this.translocoService.translate(`${featureScopeName}.schedules.description`);
+      this.aiScheduleReaderComponentRef.instance.processButtonText = this.translocoService.translate(`${featureScopeName}.schedules.processSchedulesButtonText`);
+      this.aiScheduleReaderComponentRef.instance.showScheduleCategories = true;
+      this.isLoaded.set(true);
+
+    } catch (e) {
+      console.error('Failed to load AiScheduleReaderComponent', e);
+    }
+  }
+
+  onScanSchedulesClicked() {
+    this.loadAiScheduleReader();
+  }
+
   categorySelectionChanged() {
     this.setCheckedCategories();
   }
@@ -118,6 +152,17 @@ export class AutomateSearchCategoryComponent {
 
   onCancel() {
     this.onClose.emit();
+  }
+
+  onSchedulePopupCancelButtonClicked() {
+    this.aiScheduleReaderComponentRef.destroy();
+    this.isLoaded.set(false);
+  }
+
+  onProcessSchedulesClicked() {
+    //Stil to implement getting list of schedule keys and using on auto takeff.
+    //For now just closing the popup.
+    this.showInProgressSpinner = false;
   }
 
   private setCheckedCategories() {

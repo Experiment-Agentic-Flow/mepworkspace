@@ -1,0 +1,21 @@
+@use 'trimbleThemes/theme.scss' as *;
+
+.schedule-name {
+  font-size: $font-size-14;
+  font-weight: $font-weight-bold;
+  line-height: 24px;
+  padding: 7px 0px;
+   letter-spacing: 0.15px;
+}
+
+.category-name {
+  font-size: $font-size-12;
+  font-weight: $font-weight-bold;
+  line-height: 18px;
+  padding: 7px 0px;
+  letter-spacing: 0.15px;
+}
+
+.schedule-category-select {
+  margin-bottom: 8px;
+}

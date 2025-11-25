@@ -13,8 +13,7 @@ describe('GetSuggestionsDataSourceComponent', () => {
 
   beforeEach(async() => {
     await TestBed.configureTestingModule({
-      declarations: [KeysDownDirective],
-      imports: [FormsModule, RouterTestingModule, 
+      imports: [KeysDownDirective, FormsModule, RouterTestingModule, 
         SelectedItemDataSourceComponent,
         GetSuggestionsDataSourceComponent,
         TranslocoTestingModule.forRoot({

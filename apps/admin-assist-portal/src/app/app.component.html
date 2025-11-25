@@ -78,19 +78,19 @@
             </modus-wc-menu-item>
           </modus-wc-tooltip>
 
-          <modus-wc-tooltip [content]="t('distributorBranches')" position="right">
+          <modus-wc-tooltip [content]="t('branchSearch')" position="right">
             <modus-wc-menu-item 
               [ngClass]="{ 'custom-width': !expanded }"
-              [label]="expanded ? t('distributorBranches') : ''" 
-              [selected]="selectedPath === adminAssistPortalRoutes.DistributorBranches" 
-              (itemSelect)="onSelectMenu(adminAssistPortalRoutes.DistributorBranches)">
+              [label]="expanded ? t('branchSearch') : ''" 
+              [selected]="selectedPath === adminAssistPortalRoutes.BranchSearch" 
+              (itemSelect)="onSelectMenu(adminAssistPortalRoutes.BranchSearch)">
                 <modus-wc-icon slot="start-icon" name="tree_structure"></modus-wc-icon>
             </modus-wc-menu-item>
           </modus-wc-tooltip>
         </modus-wc-menu>
       </modus-wc-side-navigation>
 
-      <div class="panel-content">
+      <div class="page-content">
         <router-outlet></router-outlet>
       </div>
     </div>

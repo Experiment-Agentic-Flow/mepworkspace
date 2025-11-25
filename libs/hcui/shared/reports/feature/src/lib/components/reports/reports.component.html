@@ -3,6 +3,7 @@
   [mepSpinner]="isSpinnerVisible"
   mepSpinnerSize="large"
   mepSpinnerPosition="centre"
+   *transloco="let t; read: 'quotationFeature'"
 >
   <div class="controls" *ngIf="reportConfiguration.id">
     <powerbi-paginated-report
@@ -11,4 +12,22 @@
       [cssClassName]="reportClass"
     ></powerbi-paginated-report>
   </div>
+
+  @if (isShowWarningCompanyDetails) {
+    <div class="company-details-snackbar">
+      <div class="snackbar-content">
+        <div class="snackbar-info">
+          <div class="snackbar-header">
+            <span class="snackbar-icon-info"></span>
+            <span class="snackbar-icon-text">{{ t('addCompanyDetails') }}</span>
+          </div>
+          <div class="snackbar-description">{{ t('goToSettings') }}</div>
+        </div>
+        <div class="snackbar-buttons">
+          <button class="snackbar-settings-btn" (click)="openSettings()">{{ t('settings') }}</button>
+          <button class="snackbar-close-btn" (click)="closeSnackbar()">✕</button>
+        </div>
+      </div>
+    </div>
+  }
 </div>

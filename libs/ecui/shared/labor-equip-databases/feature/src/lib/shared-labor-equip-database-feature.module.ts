@@ -32,9 +32,7 @@ import { TwineSpreadsheetModule } from '@hcworkspace/ecui/shared/spreadsheet/fea
     TranslocoModule,
     DragDropModule,
     SharedLabEqDbDataAccessModule,
-    TranslocoLocaleModule
-  ],
-  declarations: [
+    TranslocoLocaleModule,
     TradePieceListSidePanelComponent,
     LabEqUserRateColumnRowComponent,
     LabEqBaseRateColumnRowComponent,

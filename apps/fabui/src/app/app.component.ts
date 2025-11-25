@@ -8,7 +8,7 @@ import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { validateDevExtremeLicense } from 'devextreme-validator';
 import { Observable, Subject } from 'rxjs';
-import { filter, map, take, takeUntil } from 'rxjs/operators';
+import { filter, map, startWith, take, takeUntil } from 'rxjs/operators';
 import { AppState, Storage } from './+state/app.reducer';
 
 validateDevExtremeLicense();
@@ -44,6 +44,12 @@ export class AppComponent implements OnInit, OnDestroy {
     this.navigationFacade.setIsSidebarExpanded(isSidebarExpanded);
 
     // Set up route observation to determine when to show the layout
+    // Start with checking current URL immediately
+    const initialShowLayout = 
+      !this.router.url.includes('/login') && 
+      !this.router.url.includes('/logout') && 
+      !this.router.url.includes('/externalRedirect');
+    
     this.showLayout$ = this.router.events.pipe(
       filter(event => event instanceof NavigationEnd),
       map(() => {
@@ -52,7 +58,8 @@ export class AppComponent implements OnInit, OnDestroy {
         return !currentUrl.includes('/login') && 
               !currentUrl.includes('/logout') && 
               !currentUrl.includes('/externalRedirect');
-      })
+      }),
+      startWith(initialShowLayout)
     );
   }
 
@@ -66,7 +73,6 @@ export class AppComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe(isAuthenticated => {
         if (!isAuthenticated && this.initialized) {
-          console.log('Authentication state: logged out');
           // We'll show an info message for logout events
           this.toastService.info(
             'You have been logged out',
@@ -88,7 +94,6 @@ export class AppComponent implements OnInit, OnDestroy {
       takeUntil(this.unsubscribe$)
     ).subscribe((action: { type: string }) => {
       if (action.type === MepAuthenticateActionTypes.LogoutSuccess) {
-        console.log('LogoutSuccess action detected');
         this.toastService.success(
           'You have been successfully logged out from the application',
           'logoutActionSuccess',
@@ -96,7 +101,6 @@ export class AppComponent implements OnInit, OnDestroy {
         );
         // No need to redirect here as the LogoutComponent will handle the navigation
       } else if (action.type === MepAuthenticateActionTypes.SetToken) {
-        console.log('SetToken action detected - successful login');
         this.toastService.success(
           'Authentication successful! Welcome to Corsa.',
           'loginActionSuccess',
@@ -129,7 +133,7 @@ export class AppComponent implements OnInit, OnDestroy {
         take(1)
       )
       .subscribe((token) => {
-        console.log('Authentication session initialized');
+        // Authentication session initialized
       });
   }
 

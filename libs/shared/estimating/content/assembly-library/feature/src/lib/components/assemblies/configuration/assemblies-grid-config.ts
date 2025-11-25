@@ -22,18 +22,12 @@ export class AssembliesGridConfig {
   }
 
   private getGridColumnsDesignation() {
-    var columns = [
+    return [
       this.columnDefinitions.designationDescription,
       this.columnDefinitions.assemblyTakeoffType,
       this.columnDefinitions.creationDate,
       this.columnDefinitions.modificationDate,
     ];
-
-    columns.forEach((col) => {
-      col.width = '25%';
-    });
-
-    return columns;
   }
 
   private getGridColumnsAssembly() {

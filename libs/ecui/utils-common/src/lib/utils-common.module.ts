@@ -6,27 +6,56 @@ import './components/extensions/extensions.module';
 import { CookieService } from 'ngx-cookie-service';
 import { TranslocoModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
-import { SearchPipe } from './components/pipes/search.pipe';
 import { FormatDatePipe } from './components/pipes/format-date.pipe';
-import { TwineCommonDirectivesModule } from './components/directives/twine-common-directives.module';
-import { NonDeletedPipe } from './components/pipes/pipe';
-import { SafeHtmlPipe } from './components/pipes/safehtml.pipe';
+
+import { NonDeletedPipe } from './components/pipes/non-deleted-pipe';
+import { BlurBranchDirective } from './components/directives/blur-branch.directive';
+import { JQueryEventToDomEventDirective } from './components/directives/jquery-event-to-dom-event.directive';
+import { ClickOnEnterOrSpaceDirective } from './components/directives/on-keys/click-on-enter-or-space.directive';
+import { ClickOnEnterDirective } from './components/directives/on-keys/click-on-enter.directive';
+import { ClickOnKeysDirective } from './components/directives/on-keys/click-on-keys.directive';
+import { KeysDownDirective } from './components/directives/on-keys/keysdown.directive';
+import { SizeToParentDirective } from './components/directives/size-to-parent.directive';
+import { TextInputAutoSuggestDirective } from './components/directives/text-input/text-input-auto-suggest.directive';
+import { TextInputOnChangeValidatorDirective } from './components/directives/text-input/text-input-on-change-validator.directive';
+import { TextInputOnInputValidatorDirective } from './components/directives/text-input/text-input-on-input-validator.directive';
+import { TextInputSelectedItemDirective } from './components/directives/text-input/text-input-selected-item.directive';
 
 @NgModule({
   imports: [
     CommonModule,
-    TwineCommonDirectivesModule,
     TranslocoModule,
-    TranslocoLocaleModule
+    TranslocoLocaleModule,
+    BlurBranchDirective,
+    ClickOnEnterDirective,
+    ClickOnEnterOrSpaceDirective,
+    ClickOnKeysDirective,
+    KeysDownDirective,
+    JQueryEventToDomEventDirective,
+    SizeToParentDirective,
+    TextInputAutoSuggestDirective,
+    TextInputOnChangeValidatorDirective,
+    TextInputOnInputValidatorDirective,
+    TextInputSelectedItemDirective,
+    BusyDirective, 
+    FormatDatePipe, 
+    NonDeletedPipe
   ],
-  declarations: [BusyDirective, SearchPipe, FormatDatePipe, NonDeletedPipe, SafeHtmlPipe],
   exports: [
+    BlurBranchDirective,
+    ClickOnEnterDirective,
+    ClickOnEnterOrSpaceDirective,
+    ClickOnKeysDirective,
+    KeysDownDirective,
+    JQueryEventToDomEventDirective,
+    SizeToParentDirective,
+    TextInputAutoSuggestDirective,
+    TextInputOnChangeValidatorDirective,
+    TextInputOnInputValidatorDirective,
+    TextInputSelectedItemDirective,
     BusyDirective,
-    TwineCommonDirectivesModule,
     FormatDatePipe,
-    SearchPipe,
     NonDeletedPipe,
-    SafeHtmlPipe
   ],
   providers: [CookieService]
 })

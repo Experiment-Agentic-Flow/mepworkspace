@@ -102,8 +102,6 @@ export class ManualCountTakeoffAnnotationToolHandler extends CanvasToolHandler {
     }
 
     this.options.ordinal = this.options.ordinal + 1;
-    this.options.width = 25;
-    this.options.height = 25;
 
     const point = this.objectFactory.buildCircle(
       this.options,
