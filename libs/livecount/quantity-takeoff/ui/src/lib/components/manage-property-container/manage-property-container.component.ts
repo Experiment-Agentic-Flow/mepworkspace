@@ -56,8 +56,8 @@ export class ManagePropertyContainerComponent implements OnInit, OnDestroy {
     const inactiveColumnIndex = this.inactiveColumnsList?.findIndex((col) => col.id === columnName);
     let indexOfFilteredInactiveColumn = this.filteredInactiveColumnsList?.findIndex((col) => col.id === columnName);
     let activatedColumn = this.inactiveColumnsList.splice(inactiveColumnIndex, 1);
-    this.filteredInactiveColumnsList.splice(indexOfFilteredInactiveColumn, 1); 
-    this.activeColumnsList.push(activatedColumn[0]);
+    this.filteredInactiveColumnsList.splice(indexOfFilteredInactiveColumn, 1);
+    this.activeColumnsList.push({ ...activatedColumn[0], sortDate: new Date() });
     this.categorizeActiveColumn(columnName);
   }
 
@@ -93,7 +93,7 @@ export class ManagePropertyContainerComponent implements OnInit, OnDestroy {
       );
     }
   }
-  
+
   applyColumnChanges() {
     this.columnConfigApplied.emit([...this.activeColumnsList]);
   }

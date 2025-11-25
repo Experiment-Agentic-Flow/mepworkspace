@@ -16,10 +16,7 @@ describe('ManagePropertyContainerComponent', () => {
 
   beforeEach(async () => {
     modelsFacadeMock = {
-      models$: of([
-        { id: '1', name: 'Model 1' } as Model3D,
-        { id: '2', name: 'Model 2' } as Model3D,
-      ])
+      models$: of([{ id: '1', name: 'Model 1' } as Model3D, { id: '2', name: 'Model 2' } as Model3D]),
     };
     await TestBed.configureTestingModule({
       declarations: [
@@ -39,9 +36,7 @@ describe('ManagePropertyContainerComponent', () => {
           },
         }),
       ],
-      providers: [
-        { provide: ModelsFacade, useValue: modelsFacadeMock },
-      ],
+      providers: [{ provide: ModelsFacade, useValue: modelsFacadeMock }],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ManagePropertyContainerComponent);
@@ -88,7 +83,7 @@ describe('ManagePropertyContainerComponent', () => {
       { id: 'itemType', name: 'Item Type' },
       { id: 'itemDescription', name: 'Item Description' },
       { id: 'origin', name: 'origin' },
-      { id: 'count', name: 'count' },
+      { id: 'count', name: 'count', sortDate: expect.any(Date) },
     ]);
     expect(component.inactiveColumnsList).toEqual([]);
     expect(component.fixedActiveColumnsList).toEqual([
@@ -97,7 +92,7 @@ describe('ManagePropertyContainerComponent', () => {
     ]);
     expect(component.draggableActiveColumnsList).toEqual([
       { id: 'origin', name: 'origin' },
-      { id: 'count', name: 'count' },
+      { id: 'count', name: 'count', sortDate: expect.any(Date) },
     ]);
   });
 
@@ -121,12 +116,12 @@ describe('ManagePropertyContainerComponent', () => {
     expect(component.activeColumnsList).toEqual([
       { id: 'itemType', name: 'Item Type' },
       { id: 'origin', name: 'origin' },
-      { id: 'itemDescription', name: 'Item Description' },
+      { id: 'itemDescription', name: 'Item Description', sortDate: expect.any(Date) },
     ]);
     expect(component.inactiveColumnsList).toEqual([]);
     expect(component.fixedActiveColumnsList).toEqual([
       { id: 'itemType', name: 'Item Type' },
-      { id: 'itemDescription', name: 'Item Description' },
+      { id: 'itemDescription', name: 'Item Description', sortDate: expect.any(Date) },
     ]);
     expect(component.draggableActiveColumnsList).toEqual([{ id: 'origin', name: 'origin' }]);
   });
