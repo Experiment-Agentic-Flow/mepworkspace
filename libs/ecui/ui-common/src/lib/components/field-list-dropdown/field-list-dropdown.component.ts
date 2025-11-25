@@ -15,14 +15,14 @@ import { FieldInfoSelectionMode, FieldInfoHeaderMode, FieldChooserFieldInfo } fr
 import { TextInputLogic } from '../textinput/logic/text-input-logic';
 import { FieldListComponent } from '../field-list/field-list.component';
 import $ from "jquery";
-import { NgClass, NgIf } from '@angular/common';
+import { NgClass } from '@angular/common';
 import { TextInputErrorComponent } from '../textinput/text-input-error/textinput-error.component';
 
 @Component({
   selector: 'field-list-dropdown',
   templateUrl: './field-list-dropdown.component.html',
   styleUrls: ['./../bs-dropdown/base-dropdown/base-dropdown.css', './field-list-dropdown.component.scss'],
-  imports: [NgClass, TextInputComponent, FieldListComponent, NgIf, TextInputErrorComponent]
+  imports: [NgClass, TextInputComponent, FieldListComponent, TextInputErrorComponent]
 })
 export class FieldListDropdownComponent implements OnInit {
   // Need true for valid itemTemplate

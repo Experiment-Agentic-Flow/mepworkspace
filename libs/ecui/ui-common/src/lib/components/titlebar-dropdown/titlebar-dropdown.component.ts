@@ -2,7 +2,7 @@ import { Component, Input, EventEmitter, Output, OnInit, OnDestroy } from "@angu
 import { Subject } from "rxjs";
 import { BaseDropdown } from "../bs-dropdown/base-dropdown/base-dropdown";
 import { TranslocoService } from "@jsverse/transloco";
-import { NgClass, NgIf, NgStyle, NgFor } from "@angular/common";
+import { NgClass, NgStyle } from "@angular/common";
 import { AngularSvgIconModule } from "angular-svg-icon";
 import { ClickOnEnterOrSpaceDirective } from "@hcworkspace/ecui/utils-common";
 
@@ -24,7 +24,7 @@ export interface TitleBarItem {
     "./../bs-dropdown/base-dropdown/base-dropdown.css",
     "./../bs-combobox/bs-combobox.component.css"
   ],
-  imports: [NgClass, NgIf, AngularSvgIconModule, ClickOnEnterOrSpaceDirective, NgStyle, NgFor]
+  imports: [NgClass, AngularSvgIconModule, ClickOnEnterOrSpaceDirective, NgStyle]
 })
 export class TitleBarDropdownComponent extends BaseDropdown implements OnInit, OnDestroy {
   public selectedItem: TitleBarItem;
