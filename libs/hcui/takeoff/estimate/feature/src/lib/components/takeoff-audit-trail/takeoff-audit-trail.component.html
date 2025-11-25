@@ -29,7 +29,7 @@
     [(isOpen)]="isReplaceTakeoffPanelOpen"
   ></mep-takeoff-replace-item>
 
-  @defer (when isReplaceAssemblyDialogOpen) {
+  @if (isReplaceAssemblyDialogOpen) {
     <mep-takeoff-replace-assembly
       [assemblyToReplace]="assemblyToReplace"
       (close)="onReplaceAssemblyDialogClosed()"
