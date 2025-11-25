@@ -46,9 +46,11 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   auditTrail: DataSource;
   filter: FilterOptions;
   isReplaceTakeoffPanelOpen = false;
+  isReplaceAssemblyDialogOpen = false;
   isEditTakeoffPanelOpen = false;
   editItem: EstimateLineItem;
   itemToReplace: EstimateLineItem;
+  assemblyToReplace: EstimateLineItem;
   selectedEstimateId = null;
   isAnnotationLinkClicked = false;
   userId: string;
@@ -132,6 +134,16 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   onAuditTrailGridReplaceRowClicked(item: EstimateLineItem) {
     this.itemToReplace = cloneDeep(item);
     this.isReplaceTakeoffPanelOpen = true;
+  }
+
+  onAuditTrailGridReplaceAssemblyClicked(assembly: EstimateLineItem) {
+    this.assemblyToReplace = cloneDeep(assembly);
+    this.isReplaceAssemblyDialogOpen = true;
+  }
+
+  onReplaceAssemblyDialogClosed() {
+    this.isReplaceAssemblyDialogOpen = false;
+    this.assemblyToReplace = null;
   }
 
   onMultipleDuplicateItemsPopUpVisible(isVisible: boolean) {
