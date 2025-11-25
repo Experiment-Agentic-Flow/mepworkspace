@@ -695,8 +695,17 @@ describe('CompanyDetailsComponent', () => {
   });
 
   describe('uploadCompanyLogo ', () => {
-    it('should mark form as dirty and set companyLogoDetails.fileId to empty when uploading a file', async () => {
+    it('should mark form as dirty and update all logo fields with converted file data', async () => {
       const mockFile = new File(['test content'], 'test-logo.png', { type: 'image/png' });
+      const expectedBase64 = 'dGVzdCBjb250ZW50'; // "test content" in base64 without prefix
+
+      // Mock FileReader to simulate base64 conversion
+      const mockFileReader: MockFileReader = {
+        readAsDataURL: jest.fn(),
+        result: `data:image/png;base64,${expectedBase64}`,
+        onload: null,
+      };
+      globalThis.FileReader = jest.fn(() => mockFileReader) as unknown as typeof FileReader;
 
       // Set up initial state with existing logo details
       component.companyDetailsForm.get('companyLogoDetails')?.patchValue({
@@ -704,8 +713,8 @@ describe('CompanyDetailsComponent', () => {
         folderId: 'existing-folder-456',
         fileId: 'existing-file-789',
         fileContent: 'existing-file-content',
-        fileName: 'existing-file-name',
-        mimeType: 'image/png',
+        fileName: 'existing-file-name.jpg',
+        mimeType: 'image/jpeg',
       });
       component.companyDetailsForm.markAsPristine();
 
@@ -715,6 +724,11 @@ describe('CompanyDetailsComponent', () => {
 
       // Upload the file
       await component.uploadCompanyLogo(mockFile);
+
+      // Trigger the FileReader onload callback
+      if (mockFileReader.onload) {
+        mockFileReader.onload();
+      }
 
       // Verify form is marked as dirty
       expect(component.companyDetailsForm.dirty).toBe(true);
@@ -726,20 +740,22 @@ describe('CompanyDetailsComponent', () => {
       // Verify spaceId and folderId remain unchanged
       expect(component.companyDetailsForm.get('companyLogoDetails.spaceId')?.value).toBe('existing-space-123');
       expect(component.companyDetailsForm.get('companyLogoDetails.folderId')?.value).toBe('existing-folder-456');
-      expect(component.companyDetailsForm.get('companyLogoDetails.fileContent')?.value).toBe('existing-file-content');
-      expect(component.companyDetailsForm.get('companyLogoDetails.fileName')?.value).toBe('existing-file-name');
+
+      // Verify new file data is set in the form
+      expect(component.companyDetailsForm.get('companyLogoDetails.fileContent')?.value).toBe(expectedBase64);
+      expect(component.companyDetailsForm.get('companyLogoDetails.fileName')?.value).toBe('test-logo.png');
       expect(component.companyDetailsForm.get('companyLogoDetails.mimeType')?.value).toBe('image/png');
     });
 
-    it('should save company details with uploaded file content and fileName when uploadedFile is present', async () => {
+    it('should save company details with uploaded file content and fileName when file is uploaded', async () => {
       const saveSpy = jest.spyOn(applicationSettingsApi, 'saveCompanyDetails');
       const mockFile = new File(['test content'], 'test-logo.png', { type: 'image/png' });
+      const expectedBase64 = 'dGVzdCBjb250ZW50'; // "test content" in base64 without prefix
 
       // Mock FileReader to simulate base64 conversion
-      const mockBase64 = 'data:image/png;base64,dGVzdCBjb250ZW50'; // "test content" in base64
       const mockFileReader: MockFileReader = {
         readAsDataURL: jest.fn(),
-        result: mockBase64,
+        result: `data:image/png;base64,${expectedBase64}`,
         onload: null,
       };
       globalThis.FileReader = jest.fn(() => mockFileReader) as unknown as typeof FileReader;
@@ -757,22 +773,30 @@ describe('CompanyDetailsComponent', () => {
       });
       component.companyDetailsForm.markAsPristine();
 
-      // Upload the file - this sets uploadedFile internally and marks form as dirty
+      // Upload the file - this converts file immediately and updates form
       await component.uploadCompanyLogo(mockFile);
-
-      // Advance timers to trigger debounce
-      jest.runAllTimers();
 
       // Trigger FileReader.onload to simulate file reading completion
       if (mockFileReader.onload) {
         mockFileReader.onload();
       }
 
-      // Wait for all promises to resolve
-      await Promise.resolve();
+      // Verify FileReader was called
+      expect(mockFileReader.readAsDataURL).toHaveBeenCalledWith(mockFile);
+
+      // Verify form is now dirty and contains the converted file data
+      expect(component.companyDetailsForm.dirty).toBe(true);
+      expect(component.companyDetailsForm.get('companyLogoDetails.fileContent')?.value).toBe(expectedBase64);
+      expect(component.companyDetailsForm.get('companyLogoDetails.fileName')?.value).toBe('test-logo.png');
+      expect(component.companyDetailsForm.get('companyLogoDetails.mimeType')?.value).toBe('image/png');
+
+      // Advance timers to trigger debounce on form valueChanges
+      jest.runAllTimers();
+
+      // Wait for async operations to complete
       await fixture.whenStable();
 
-      expect(mockFileReader.readAsDataURL).toHaveBeenCalledWith(mockFile);
+      // Verify save was called with the converted file data
       expect(saveSpy).toHaveBeenCalledWith(
         expect.objectContaining({
           companyName: 'Test Company with Logo',
@@ -782,8 +806,9 @@ describe('CompanyDetailsComponent', () => {
             spaceId: 'space-123',
             folderId: 'folder-456',
             fileId: '', // fileId is reset to empty when uploading new file
-            fileContent: 'dGVzdCBjb250ZW50', // Base64 without the prefix
+            fileContent: expectedBase64,
             fileName: 'test-logo.png',
+            mimeType: 'image/png',
           }),
         })
       );

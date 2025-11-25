@@ -107,8 +107,7 @@ export class ApplicationSettingsEffects {
               companyDetails.companyLogoDetails.fileContent = fileContent;
               companyDetails.companyLogoDetails.mimeType = mimeType;
               companyDetails.companyLogoDetails.fileName = fileName;
-            }
-            console.log('Company details saved successfully effect:', companyDetails);
+            }            
             return ApplicationActions.saveCompanyDetailsSuccess({ companyDetails });
           }),
           catchError((error) => {

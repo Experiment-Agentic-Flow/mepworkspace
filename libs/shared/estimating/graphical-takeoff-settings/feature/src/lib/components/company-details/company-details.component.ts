@@ -5,6 +5,7 @@ import {
   AfterViewInit,
   CUSTOM_ELEMENTS_SCHEMA,
   Component,
+  DestroyRef,
   ElementRef,
   OnDestroy,
   ViewChild,
@@ -68,7 +69,6 @@ export class CompanyDetailsComponent implements OnDestroy, AfterViewInit {
   readonly SPINNER_SIZE = '96px';
   imageSource: SafeUrl | string = '';
   companyDetailsModel: CompanyDetails;
-  private uploadedFile: File | null = null;
 
   readonly hasLogo = computed(() => {
     const details = this.applicationSettingsApi.companyDetails();
@@ -86,6 +86,7 @@ export class CompanyDetailsComponent implements OnDestroy, AfterViewInit {
   private transloco = inject(TranslocoService);
   private applicationSettingsApi = inject(ApplicationSettingsApi);
   private sanitizer = inject(DomSanitizer);
+  private destroyRef = inject(DestroyRef);
 
   constructor() {
     this.applicationSettingsApi.loadCompanyDetails(this.applicationSettingsApi.applicationSettings().tenant);
@@ -123,9 +124,6 @@ export class CompanyDetailsComponent implements OnDestroy, AfterViewInit {
         distinctUntilChanged(),
         filter(() => this.companyDetailsForm.dirty && this.companyDetailsForm.valid),
         switchMap(() => this.prepareCompanyDetailsForSave()),
-        tap((companyDetails) => {
-          this.companyDetailsModel = companyDetails;
-        }),
         takeUntilDestroyed()
       )
       .subscribe((companyDetails) => {
@@ -253,15 +251,27 @@ export class CompanyDetailsComponent implements OnDestroy, AfterViewInit {
   };
 
   uploadCompanyLogo = async (file: File) => {
-    // Store the file for upload
-    this.uploadedFile = file;
     this.isUploadingLogo = true;
     this.imageSource = '';
 
-    // Reset fileId ('') while keeping spaceId and folderId if they exist
-    this.companyDetailsForm.get('companyLogoDetails.fileId')?.setValue('');
-    this.companyDetailsForm.get('companyLogoDetails')?.markAsDirty();
-    this.companyDetailsForm.markAsDirty();
+    // Convert file to base64 and update form immediately
+    this.convertFileToBase64(file)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (base64Content) => {
+          // Update all logo-related fields in the form
+          this.companyDetailsForm.get('companyLogoDetails.fileId')?.setValue('');
+          this.companyDetailsForm.get('companyLogoDetails.fileContent')?.setValue(base64Content);
+          this.companyDetailsForm.get('companyLogoDetails.fileName')?.setValue(file.name);
+          this.companyDetailsForm.get('companyLogoDetails.mimeType')?.setValue(file.type);
+          this.companyDetailsForm.get('companyLogoDetails')?.markAsDirty();
+          this.companyDetailsForm.markAsDirty();
+        },
+        error: (error) => {
+          console.error('Failed to convert file to base64:', error);
+          this.isUploadingLogo = false;
+        },
+      });
   };
 
   private prepareCompanyDetailsForSave(): Observable<CompanyDetails> {
@@ -270,13 +280,11 @@ export class CompanyDetailsComponent implements OnDestroy, AfterViewInit {
 
     const trimmedTopLevelCompanyDetails = this.trimStringFields(detailsWithoutLogo);
 
-    return this.prepareLogoDetails(companyLogoDetails).pipe(
-      map((logoDetails) => ({
-        ...trimmedTopLevelCompanyDetails,
-        tenant: this.applicationSettingsApi.applicationSettings().tenant,
-        companyLogoDetails: logoDetails,
-      }))
-    );
+    return of({
+      ...trimmedTopLevelCompanyDetails,
+      tenant: this.applicationSettingsApi.applicationSettings().tenant,
+      companyLogoDetails: companyLogoDetails,
+    });
   }
 
   private trimStringFields(details: Partial<CompanyDetails>): CompanyDetails {
@@ -284,34 +292,6 @@ export class CompanyDetailsComponent implements OnDestroy, AfterViewInit {
       acc[key] = typeof value === 'string' ? value.trim() : value;
       return acc;
     }, {} as CompanyDetails);
-  }
-
-  private prepareLogoDetails(companyLogoDetails: CompanyLogoDetails): Observable<CompanyLogoDetails | null> {
-    const logoDetails: CompanyLogoDetails = {
-      spaceId: companyLogoDetails?.spaceId,
-      folderId: companyLogoDetails?.folderId,
-      fileId: companyLogoDetails?.fileId,
-      fileContent: companyLogoDetails?.fileContent,
-      fileName: companyLogoDetails?.fileName,
-      mimeType: companyLogoDetails?.mimeType,
-    };
-
-    // Convert File to base64 if present
-    if (this.uploadedFile) {
-      return this.convertFileToBase64(this.uploadedFile).pipe(
-        map((base64Content) => ({
-          ...logoDetails,
-          fileContent: base64Content,
-          fileName: this.uploadedFile.name,
-          mimeType: this.uploadedFile.type,
-        })),
-        tap(() => {
-          this.uploadedFile = null;
-        })
-      );
-    }
-
-    return of(logoDetails);
   }
 
   private convertFileToBase64(file: File): Observable<string> {
@@ -333,6 +313,5 @@ export class CompanyDetailsComponent implements OnDestroy, AfterViewInit {
   ngOnDestroy(): void {
     this.companyDetailsForm.reset();
     this.selectedCountry = null;
-    this.uploadedFile = null;
   }
 }
