@@ -31,13 +31,16 @@ export class AiSchedulesListComponent {
     }
   }
 
-  private translationScope: ProviderScope | undefined;
+  translatedScheduleCategories: any[] = [];
   
   constructor(  
     private translocoService: TranslocoService,
      @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[]
   ) {
-    this.translationScope = scopes.find((x) => x.scope === featureScopeName);
+     this.translocoService.selectTranslateObject(`${featureScopeName}.scheduleCategories`).pipe(take(1))
+      .subscribe(translations => {
+        this.translatedScheduleCategories = translations;
+      });
   }
 
    // 1. Force nodes to stay open
@@ -46,6 +49,7 @@ export class AiSchedulesListComponent {
   }
 
   convertToTreeViewItems(schedules: AISchedule[]) {
+
     const groupMap = new Map<string, any>();
 
     schedules.sort((a, b) => {
@@ -55,24 +59,20 @@ export class AiSchedulesListComponent {
     schedules.forEach(item => {
       const categoryName = item.category || 'uncategorized';
       
-      this.translocoService.selectTranslate(`scheduleCategories.${categoryName}`, {}, this.translationScope)
-        .pipe(take(1))
-        .subscribe(translatedName => {
-          if (!groupMap.has(categoryName)) {
-            groupMap.set(categoryName, {
-              id: `category_${categoryName}`,
-              text: translatedName,
-              expanded: true,
-              selected: true,
-              items: []
-            });
-          }
-          groupMap.get(categoryName).items.push({
-            id: item.id,
-            text: item.name,
-            data: item // Store original data
-          });
+      if (!groupMap.has(categoryName)) {
+        groupMap.set(categoryName, {
+          id: `category_${categoryName}`,
+          text: this.translatedScheduleCategories[categoryName .toString()],
+          expanded: true,
+          selected: true,
+          items: []
         });
+      }
+      groupMap.get(categoryName).items.push({
+        id: item.id,
+        text: item.name,
+        data: item // Store original data
+      });
     });
 
     const categoryArray = Array.from(groupMap.values());

@@ -256,7 +256,7 @@
     "description": "Select an uploaded drawing and highlight the schedules to automatically count items. Scanned schedules can be utilized to create Auto Count items via Auto takeoff.",
     "processSchedulesButtonText": "Done"
   },
-   "scheduleCategories": {
+  "scheduleCategories": {
     "communications": "Communications",
     "conduitsAndRaceways": "Conduits and Raceways",
     "controlsAndSensors": "Controls and Sensors",

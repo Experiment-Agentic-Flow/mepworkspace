@@ -22,24 +22,12 @@ const featureScopeName = 'mepAiSchedule';
 // 1. Mock the Transloco Service
 class MockTranslocoService {
   // Simulate the translation logic: map the category key to a translated string
-  selectTranslate(key: string, _params: any, scope: ProviderScope) {
-    // Only handle schedule category keys for this mock
-    if (key.startsWith('scheduleCategories.')) {
-      const categoryKey = key.split('.')[1];
-      let translatedText = '';
-
-      if (categoryKey === 'communications') {
-        translatedText = 'Communications';
-      } else if (categoryKey === 'controlsAndSensors') {
-        translatedText = 'Controls and Sensors';
-      } else if (categoryKey === 'uncategorized') {
-        translatedText = 'No Category Assigned';
-      } else {
-        translatedText = categoryKey;
-      }
-      return of(translatedText);
-    }
-    return of(key);
+  selectTranslateObject(scope: string) {
+    return of({
+      communications: 'Communications', 
+      controlsAndSensors: 'Controls and Sensors', 
+      uncategorized: 'No Category Assigned'
+    });
   }
 }
 
