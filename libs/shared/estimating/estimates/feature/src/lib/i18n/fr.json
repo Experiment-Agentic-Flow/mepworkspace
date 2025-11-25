@@ -41,7 +41,7 @@
           "description": "Identifiez, mesurez et quantifiez chaque composant.",
           "subDescriptions": {
             "materialDatabase": "Décollage à partir de bases de données intégrées",
-            "countObjects": "Utilisez Auto Count pour le comptage automatisé"
+            "countObjects": "Utilisez Auto Count pour le comptage automatisé dans les dessins"
           },
           "buttonText": "Ajouter des articles"
         }

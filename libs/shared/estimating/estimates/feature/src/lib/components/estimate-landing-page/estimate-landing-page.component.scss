@@ -5,15 +5,11 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  min-height: 100vh;
+  min-height: 93vh;
   padding: 32px;
   background-color: colors.$col_neutral_gray_light;
-  box-sizing: border-box;
 
   .landing-header {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
     margin-bottom: 32px;
     text-align: center;
   }
@@ -21,7 +17,6 @@
   .landing-title,
   .landing-subtitle {
     margin: 0;
-    font-family: font.$sans-serif;
   }
 
   .landing-title {
@@ -34,7 +29,6 @@
 
   .landing-subtitle {
     max-width: 800px;
-    font-weight: font.$font-weight-regular;
     font-size: 14px;
     line-height: 24px;
     color: colors.$col_neutral_gray_7;
@@ -46,7 +40,6 @@
     display: grid;
     grid-template-columns: repeat(2, 1fr);
     gap: 16px;
-    margin-bottom: 32px;
 
     @media (max-width: 768px) {
       grid-template-columns: 1fr;
