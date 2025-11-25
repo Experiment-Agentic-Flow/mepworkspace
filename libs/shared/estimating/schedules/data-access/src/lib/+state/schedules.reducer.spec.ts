@@ -120,8 +120,8 @@ describe('Assemblies Reducer', () => {
       expect(result.aiSchedules[0]).toEqual({ id: '1', name: 'Schedule 1', drawingId: 'drawing-123' });
       expect(result.aiSchedules[1]).toEqual({ id: '3', name: 'Schedule 3', drawingId: 'drawing-789' });
       expect(result.aiSchedules[2]).toEqual({ id: '2', name: 'schedule 2_2025-10-1-9-30', drawingId: 'drawing-456' });
-      expect(result.currentSchedule).toEqual(null);
       expect(result.showAISchedulesPreviewPanel).toBe(true);
+      expect(result.currentSchedule).toEqual({ id: '2', name: 'schedule 2_2025-10-1-9-30', drawingId: 'drawing-456' });
     });
   });
 
