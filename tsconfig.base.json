@@ -449,6 +449,10 @@
         "libs/shared/estimating/schedules/data-access/src/index.ts"
       ],
       "@hcworkspace/shared/estimating/schedules/feature": ["libs/shared/estimating/schedules/feature/src/index.ts"],
+      "@hcworkspace/shared/estimating/schedules/model": [
+        "libs/shared/estimating/schedules/model/src/index.ts"
+      ],
+      "@hcworkspace/shared/estimating/schedules/tokens": ["libs/shared/estimating/schedules/tokens.ts"],
       "@hcworkspace/shared/estimating/autocount/tokens": ["libs/shared/estimating/autocount/tokens.ts"],
       "@hcworkspace/shared/estimating/content-provider/favorite-lists/api": [
         "libs/shared/estimating/content-provider/favorite-lists/api/src/index.ts"

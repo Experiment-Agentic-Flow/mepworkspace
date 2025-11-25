@@ -2,7 +2,6 @@ import { Component, effect, EventEmitter, Input, Output } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-styles/api';
-import { AISchedule } from '@hcworkspace/shared/estimating/content/assembly-library/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { distinctUntilChanged, filter, withLatestFrom } from 'rxjs';
@@ -16,6 +15,7 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
 import { SchedulesDrawingThumbnailsListComponent } from '../../components/schedules-drawing-thumbnails-list/schedules-drawing-thumbnails-list.component';
 import { AiSchedulesPreviewPanelComponent } from '../../components/ai-schedules-preview-panel/ai-schedules-preview-panel.component';
 import { CommonModule } from '@angular/common';
+import { AISchedule } from '@hcworkspace/shared/estimating/schedules/model';
 
 
 @Component({
@@ -47,6 +47,8 @@ export class AiScheduleReaderComponent {
   @Input() title: string = '';
   @Input() description: string = '';
   @Input() processButtonText: string = '';
+  @Input() showScheduleCategories: boolean = false;
+  @Input() forceUniqueScheduleNames: boolean = false;
 
   readonly showPreviewPanel = this.schedulesFacade.showAISchedulesPreviewPanel;
   readonly selectedDrawing = this.schedulesFacade.aiSelectedDrawing;
@@ -144,7 +146,7 @@ export class AiScheduleReaderComponent {
       drawingId: this.schedulesFacade.aiSelectedDrawing()?.id,
       snapshotImageUrl: e.drawingSnapshotUrl,
       estimateId: this.estimatesApi.selectedEstimateId(),
-    });
+    }, this.forceUniqueScheduleNames);
   }
 
   onSelectionRectangleCancel() {
