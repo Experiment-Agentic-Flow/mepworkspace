@@ -2,7 +2,7 @@ import { Component, CUSTOM_ELEMENTS_SCHEMA, signal, AfterViewInit, ElementRef, V
 import { CommonModule } from '@angular/common';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { ModelPanelComponent } from './components/model-panel/model-panel.component';
-import { ProjectFilesFacade } from '@hcworkspace/shared/platform/project-files/data-access';
+import { FabUi3DViewerService } from '@hcworkspace/fabui/learning/data-access';
 
 @Component({
   selector: 'fabui-viewer-3d',
@@ -14,7 +14,7 @@ import { ProjectFilesFacade } from '@hcworkspace/shared/platform/project-files/d
 })
 export class Viewer3dComponent implements OnInit, AfterViewInit {
   private featureFlagsApi = inject(FeatureFlagsApi);
-  private projectFilesFacade = inject(ProjectFilesFacade);
+  private fabUi3DViewerService = inject(FabUi3DViewerService);
   
   // Feature flag for 3D viewer
   show3DViewer!: Signal<boolean>;
@@ -110,6 +110,31 @@ export class Viewer3dComponent implements OnInit, AfterViewInit {
               
               // Also try forcing showToolbar property
               (tcFabViewer as any).showToolbar = true;
+              
+              // Set default formatting settings for measurements using @fulcrum/lib imperial defaults
+              // These match what TCWeb uses and ensure valid LengthUnit values
+              const defaultFormattingSettings = {
+                unitSystem: 'imperial',
+                lengthUnit: 'in',
+                lengthDecimals: 1,
+                lengthMeasurementUnit: 'in', // ✅ Valid LengthUnit (inches)
+                lengthMeasurementDecimals: 1,
+                lengthFormatting: 'decimal',
+                lengthFractions: 4,
+                lengthMeasurementFormatting: 'decimal',
+                lengthMeasurementFractions: 4,
+                areaUnit: 'ft2',
+                areaDecimals: 2,
+                volumeUnit: 'yd3',
+                volumeDecimals: 3,
+                massUnit: 'ton',
+                massDecimals: 3,
+                angleUnit: 'deg',
+                angleDecimals: 3,
+                genericDecimals: 3,
+              };
+              (tcFabViewer as any).formattingSettings = defaultFormattingSettings;
+              console.log('✅ Set formatting settings on tc-fab-viewer-3d (imperial defaults from @fulcrum/lib)');
               
               // Dispatch a custom event to trigger re-render
               tcFabViewer.dispatchEvent(new CustomEvent('model-loaded', { detail: { loaded: true } }));
@@ -273,19 +298,77 @@ export class Viewer3dComponent implements OnInit, AfterViewInit {
           }
           
           // Get download URL from Trimble Connect (with format parameter if needed)
-          const downloadUrlResponse = await this.projectFilesFacade.getConnectFileDownloadUrl(modelId, format);
-          modelLoadUrl = downloadUrlResponse.url;
-          
-          // Store TC model info for later unloading
-          this.loadedTCModels.set(modelId, {
-            url: modelLoadUrl,
-            fileId: modelId
-          });
-          
-          if (format) {
-            console.log(`✅ Got converted TRB URL from Trimble Connect: ${modelLoadUrl.substring(0, 100)}...`);
-          } else {
-            console.log(`✅ Got TC download URL: ${modelLoadUrl.substring(0, 100)}...`);
+          try {
+            const downloadUrlResponse = await this.fabUi3DViewerService.getConnectFileDownloadUrl(modelId, format);
+            modelLoadUrl = downloadUrlResponse.url;
+            
+            // Store TC model info for later unloading
+            this.loadedTCModels.set(modelId, {
+              url: modelLoadUrl,
+              fileId: modelId
+            });
+            
+            if (format) {
+              console.log(`✅ Got converted TRB URL from Trimble Connect: ${modelLoadUrl.substring(0, 100)}...`);
+            } else {
+              console.log(`✅ Got TC download URL: ${modelLoadUrl.substring(0, 100)}...`);
+            }
+          } catch (downloadError: any) {
+            // Check if this is a 404 for a conversion request
+            if (downloadError?.status === 404 && format === 'trb') {
+              console.warn(`⚠️ TRB conversion not available yet for ${fileName}, attempting to trigger conversion...`);
+              
+              // Try to trigger conversion
+              try {
+                // Get project and file info from model panel
+                const project = (this.modelPanel as any)?.selectedProject?.();
+                const file = (this.modelPanel as any)?.tcFiles?.()?.find((f: any) => f.id === modelId);
+                
+                if (!project || !file) {
+                  throw new Error('Project or file information not available');
+                }
+                
+                console.log(`🔄 Triggering conversion for ${fileName}...`);
+                const fileType = fileName?.split('.').pop()?.toUpperCase() || 'this file';
+                
+                // Show user-friendly message
+                const proceed = confirm(
+                  `This ${fileType} file needs to be converted before viewing.\n\n` +
+                  `This process may take a few minutes. Would you like to start the conversion now?`
+                );
+                
+                if (!proceed) {
+                  throw new Error('Conversion cancelled by user');
+                }
+                
+                // Trigger conversion and wait
+                await this.fabUi3DViewerService.convertFileToTRB(project, file);
+                
+                // After conversion completes, try getting the download URL again
+                console.log(`✅ Conversion complete, fetching converted file...`);
+                const convertedUrlResponse = await this.fabUi3DViewerService.getConnectFileDownloadUrl(modelId, format);
+                modelLoadUrl = convertedUrlResponse.url;
+                
+                // Store TC model info
+                this.loadedTCModels.set(modelId, {
+                  url: modelLoadUrl,
+                  fileId: modelId
+                });
+                
+                console.log(`✅ Got converted TRB URL: ${modelLoadUrl.substring(0, 100)}...`);
+              } catch (conversionError: any) {
+                console.error(`❌ Conversion failed:`, conversionError);
+                const fileType = fileName?.split('.').pop()?.toUpperCase() || 'this file';
+                alert(
+                  `Failed to convert ${fileType} file.\n\n` +
+                  `Error: ${conversionError.message || 'Unknown error'}\n\n` +
+                  `Please try opening this file in Trimble Connect Web first.`
+                );
+                throw conversionError;
+              }
+            } else {
+              throw downloadError; // Re-throw if not a conversion 404
+            }
           }
         } else {
           // Local file path (e.g., /assets/models/example.trb)
