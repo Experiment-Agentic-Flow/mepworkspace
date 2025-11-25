@@ -161,18 +161,12 @@
                     <div class="model-details">
                       <div class="model-name">
                         {{ file.nm || 'Unnamed' }}
-                        @if (needsConversion(file)) {
-                          <span class="file-type-badge">{{ getFileExtension(file.nm || '').toUpperCase() }}</span>
-                        }
                         @if (!isValid3DModelFile(file)) {
                           <span class="file-type-badge unsupported">{{ getFileExtension(file.nm || '').toUpperCase() }}</span>
                         }
                       </div>
                       <div class="model-meta">
                         {{ getFileSize(file) }} • From Trimble Connect
-                        @if (getConversionStatus(file.id) === 'converted') {
-                          <span class="converted-badge">• Converted</span>
-                        }
                         @if (!isValid3DModelFile(file)) {
                           <span class="unsupported-text">• Not supported for 3D viewing</span>
                         }
@@ -189,21 +183,8 @@
                         title="File type not supported for 3D viewing">
                         <i class="modus-icons">visibility_off</i>
                       </button>
-                    } @else if (needsConversion(file) && !isModelReadyToLoad(file)) {
-                      <!-- IFC/RVT needs conversion -->
-                      <button 
-                        class="action-icon-btn convert-btn"
-                        [disabled]="getConversionStatus(file.id) === 'converting'"
-                        [title]="getConversionStatus(file.id) === 'converting' ? 'Converting model...' : 'Convert to view'"
-                        (click)="requestModelConversion(file.id)">
-                        @if (getConversionStatus(file.id) === 'converting') {
-                          <div class="spinner-icon"></div>
-                        } @else {
-                          <i class="modus-icons">update</i>
-                        }
-                      </button>
                     } @else {
-                      <!-- Normal load/unload button -->
+                      <!-- Load/unload button (works for all supported types: TRB, IFC, RVT, SKP) -->
                       <button 
                         class="action-icon-btn visibility-toggle"
                         [class.active]="isModelVisible(file.id)"

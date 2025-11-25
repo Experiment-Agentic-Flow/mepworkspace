@@ -12,6 +12,7 @@ import { Store } from '@ngrx/store';
 import { HttpClient } from '@angular/common/http';
 import { Inject } from '@angular/core';
 import { TRIMBLE_CONNECT_API_URI } from '@hcworkspace/shared/platform/tokens';
+import { firstValueFrom } from 'rxjs';
 
 @Component({
   selector: 'fabui-model-panel',
@@ -56,9 +57,6 @@ export class ModelPanelComponent {
   tcFiles = signal<FSObject[]>([]);
   loadingTCFiles = signal<boolean>(false);
   
-  // Model conversion tracking (fileId -> conversionStatus)
-  modelConversionStatus = signal<Map<string, 'not-converted' | 'converting' | 'converted'>>(new Map());
-  
   // Thumbnail URLs for files (fileId -> thumbnail URL)
   fileThumbnails = signal<Map<string, string>>(new Map());
   
@@ -75,7 +73,7 @@ export class ModelPanelComponent {
   closed = output<void>();
   
   // Output event when model visibility changes
-  modelVisibilityChanged = output<{ modelId: string; visible: boolean }>();
+  modelVisibilityChanged = output<{ modelId: string; visible: boolean; fileName?: string }>();
   
   // Output event when TC project is selected
   projectSelected = output<ProjectResponse>();
@@ -242,18 +240,14 @@ export class ModelPanelComponent {
    * Toggle model visibility and emit event to parent viewer
    */
   toggleModelVisibility(modelId: string): void {
-    // Check if file needs conversion first
     const file = this.tcFiles().find(f => f.id === modelId);
-    if (file && this.needsConversion(file) && !this.isModelReadyToLoad(file)) {
-      console.warn(`⚠️ Cannot load ${file.nm || 'Unknown'}: File needs conversion first`);
-      console.warn(`   Click the "Convert" button (transform icon) to convert this ${this.getFileExtension(file.nm || '').toUpperCase()} file to TRB format`);
-      return; // Don't proceed with loading
-    }
-    
     const isCurrentlyVisible = this.isModelVisible(modelId);
     const newVisibilityState = !isCurrentlyVisible;
     
     console.log(`🔄 Toggling model "${modelId}" from ${isCurrentlyVisible} to ${newVisibilityState}`);
+    if (file && this.needsConversion(file)) {
+      console.log(`   File needs TRB conversion: ${file.nm} (will request format=trb)`);
+    }
     
     // Set loading state immediately for instant UI feedback
     const newLoadingMap = new Map(this.modelLoading());
@@ -262,126 +256,14 @@ export class ModelPanelComponent {
     console.log(`✅ Loading state set in toggleModelVisibility, map size: ${newLoadingMap.size}`);
     
     // Emit event to parent component to handle loading/unloading
-    this.modelVisibilityChanged.emit({ modelId, visible: newVisibilityState });
+    // Include file name so parent can determine the correct format
+    this.modelVisibilityChanged.emit({ 
+      modelId, 
+      visible: newVisibilityState,
+      fileName: file?.nm 
+    });
   }
   
-  /**
-   * Request model conversion for IFC/RVT files
-   * Trimble Connect automatically converts models when uploaded.
-   * This method checks the file's processing status and polls until ready.
-   */
-  async requestModelConversion(fileId: string): Promise<void> {
-    const file = this.tcFiles().find(f => f.id === fileId);
-    if (!file) {
-      console.error(`❌ File not found: ${fileId}`);
-      return;
-    }
-    
-    const fileName = file.nm || 'Unknown';
-    const ext = this.getFileExtension(fileName);
-    
-    console.log(`🔄 Checking conversion status for ${fileName} (${ext.toUpperCase()})`);
-    console.log(`   Trimble Connect automatically converts IFC/RVT files when uploaded`);
-    console.log(`   Checking if file has been processed yet...`);
-    
-    // Set conversion status to 'converting'
-    const newStatusMap = new Map(this.modelConversionStatus());
-    newStatusMap.set(fileId, 'converting');
-    this.modelConversionStatus.set(newStatusMap);
-    
-    try {
-      // Start polling to check if the file has been processed by Trimble Connect
-      this.pollFileProcessingStatus(fileId, fileName);
-      
-    } catch (error) {
-      console.error(`❌ Error checking file status:`, error);
-      
-      // Reset conversion status on error
-      const statusMap = new Map(this.modelConversionStatus());
-      statusMap.delete(fileId);
-      this.modelConversionStatus.set(statusMap);
-      
-      alert(`Failed to check conversion status for ${fileName}. Please try again.`);
-    }
-  }
-  
-  /**
-   * Poll Trimble Connect to check if file has been processed and is ready for viewing
-   * For IFC/RVT files, Trimble Connect automatically generates a web-viewable version
-   */
-  private async pollFileProcessingStatus(fileId: string, fileName: string, attempt: number = 0): Promise<void> {
-    const maxAttempts = 120; // Poll for up to 10 minutes (120 * 5 seconds)
-    
-    if (attempt >= maxAttempts) {
-      console.warn(`⚠️ File processing check timed out for ${fileName}`);
-      console.warn(`   The file may still be processing. Try refreshing the page later.`);
-      const statusMap = new Map(this.modelConversionStatus());
-      statusMap.delete(fileId);
-      this.modelConversionStatus.set(statusMap);
-      alert(`Conversion is taking longer than expected for ${fileName}. Please refresh the page and try again later.`);
-      return;
-    }
-    
-    try {
-      // Get file metadata to check processing status
-      // Trimble Connect API: GET /files/{fileId}
-      const fileMetadata = await this.httpClient.get<any>(
-        `${this.connectURI}/files/${fileId}`
-      ).toPromise();
-      
-      console.log(`📊 File processing status check (attempt ${attempt + 1}/${maxAttempts}):`, {
-        fileName,
-        fileId,
-        status: fileMetadata?.status,
-        hasViewerData: !!fileMetadata?.viewerData
-      });
-      
-      // Check if file has been processed and has viewer data
-      // Different Trimble Connect versions may use different properties
-      const isProcessed = fileMetadata?.status === 'processed' || 
-                         fileMetadata?.status === 'ready' ||
-                         fileMetadata?.viewerData != null ||
-                         fileMetadata?.viewables != null;
-      
-      if (isProcessed) {
-        // File is ready for viewing
-        const statusMap = new Map(this.modelConversionStatus());
-        statusMap.set(fileId, 'converted');
-        this.modelConversionStatus.set(statusMap);
-        console.log(`✅ File processing complete for ${fileName}`);
-        console.log(`   Model can now be loaded in the 3D viewer`);
-      } else if (fileMetadata?.status === 'failed' || fileMetadata?.status === 'error') {
-        // Processing failed
-        console.error(`❌ File processing failed for ${fileName}`);
-        const statusMap = new Map(this.modelConversionStatus());
-        statusMap.delete(fileId);
-        this.modelConversionStatus.set(statusMap);
-        alert(`Processing failed for ${fileName}. The file may be corrupted or in an unsupported format.`);
-      } else {
-        // Still processing, poll again
-        console.log(`⏳ File still processing, checking again in 5 seconds...`);
-        setTimeout(() => {
-          this.pollFileProcessingStatus(fileId, fileName, attempt + 1);
-        }, 5000); // Poll every 5 seconds
-      }
-    } catch (error: any) {
-      console.error(`❌ Error checking file processing status:`, error);
-      
-      // If we get a 404 or other error, the file might not support viewer APIs
-      // Try to load it anyway - the viewer might handle it
-      if (attempt > 3) {
-        console.warn(`⚠️ Could not verify processing status, marking as converted to attempt load`);
-        const statusMap = new Map(this.modelConversionStatus());
-        statusMap.set(fileId, 'converted');
-        this.modelConversionStatus.set(statusMap);
-      } else {
-        // Retry
-        setTimeout(() => {
-          this.pollFileProcessingStatus(fileId, fileName, attempt + 1);
-        }, 5000);
-      }
-    }
-  }
 
   /**
    * Check if a model is visible (loaded in viewer)
@@ -406,6 +288,7 @@ export class ModelPanelComponent {
   
   /**
    * Check if a file needs conversion (IFC, RVT, SKP, Tekla)
+   * These files need to be converted by Trimble Connect before viewing
    */
   needsConversion(file: FSObject): boolean {
     const fileName = file.nm || '';
@@ -414,13 +297,13 @@ export class ModelPanelComponent {
   }
   
   /**
-   * Check if a file is a valid 3D model file (TRB, IFC, or RVT)
+   * Check if a file is a valid 3D model file (TRB, IFC, RVT, SKP)
    * Files that are not these types should be disabled
    */
   isValid3DModelFile(file: FSObject): boolean {
     const fileName = file.nm || '';
     const ext = this.getFileExtension(fileName);
-    return ['trb', 'ifc', 'rvt'].includes(ext);
+    return ['trb', 'ifc', 'rvt', 'skp'].includes(ext);
   }
   
   /**
@@ -453,29 +336,6 @@ export class ModelPanelComponent {
     return this.fileThumbnails().get(fileId) || null;
   }
   
-  /**
-   * Check if model is ready to load (TRB or already converted)
-   */
-  isModelReadyToLoad(file: FSObject): boolean {
-    const fileName = file.nm || '';
-    const ext = this.getFileExtension(fileName);
-    
-    // TRB files can be loaded directly
-    if (ext === 'trb') {
-      return true;
-    }
-    
-    // Check if IFC/RVT has been converted
-    const status = this.modelConversionStatus().get(file.id);
-    return status === 'converted';
-  }
-  
-  /**
-   * Get conversion status for a model
-   */
-  getConversionStatus(fileId: string): 'not-converted' | 'converting' | 'converted' | null {
-    return this.modelConversionStatus().get(fileId) || null;
-  }
 
   /**
    * Check if a model is currently loading/unloading

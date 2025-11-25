@@ -154,8 +154,8 @@ export class Viewer3dComponent implements OnInit, AfterViewInit {
   /**
    * Handle model visibility change event from panel
    */
-  async onModelVisibilityChanged(event: { modelId: string; visible: boolean }): Promise<void> {
-    console.log(`🎬 onModelVisibilityChanged START: modelId=${event.modelId}, visible=${event.visible}`);
+  async onModelVisibilityChanged(event: { modelId: string; visible: boolean; fileName?: string }): Promise<void> {
+    console.log(`🎬 onModelVisibilityChanged START: modelId=${event.modelId}, visible=${event.visible}, fileName=${event.fileName}`);
     
     // Set loading state in the panel
     if (this.modelPanel) {
@@ -170,7 +170,7 @@ export class Viewer3dComponent implements OnInit, AfterViewInit {
     try {
       // Perform the load/unload operation
       console.log(`⏳ About to call setModelVisibility...`);
-      await this.setModelVisibility(event.modelId, event.visible);
+      await this.setModelVisibility(event.modelId, event.visible, event.fileName);
       console.log(`✅ setModelVisibility completed`);
       
       // Update visibility state in the panel after successful load/unload
@@ -197,8 +197,9 @@ export class Viewer3dComponent implements OnInit, AfterViewInit {
    * Based on UX prototype pattern: actually unload/reload models instead of just hiding them
    * @param modelId The model ID or filename to toggle
    * @param visible Whether the model should be loaded (true) or unloaded (false)
+   * @param fileName Optional file name to determine format (IFC/RVT/SKP will request TRB conversion)
    */
-  async setModelVisibility(modelId: string, visible: boolean): Promise<void> {
+  async setModelVisibility(modelId: string, visible: boolean, fileName?: string): Promise<void> {
     // If viewer instance is not set, try one more time to get it directly
     if (!this.viewerInstance && this.viewerElement) {
       console.warn('⚠️ Viewer instance was null, attempting direct capture...');
@@ -261,8 +262,18 @@ export class Viewer3dComponent implements OnInit, AfterViewInit {
         if (isTCFile) {
           console.log(`📥 Loading Trimble Connect model: ${modelId}`);
           
-          // Get download URL from Trimble Connect
-          const downloadUrlResponse = await this.projectFilesFacade.getConnectFileDownloadUrl(modelId);
+          // Determine if file needs TRB conversion (IFC, RVT, SKP, Tekla files)
+          let format: string | undefined;
+          if (fileName) {
+            const ext = fileName.toLowerCase().split('.').pop();
+            if (['ifc', 'rvt', 'skp', 'tekla'].includes(ext || '')) {
+              format = 'trb';
+              console.log(`🔄 Requesting TRB conversion for ${ext?.toUpperCase()} file: ${fileName}`);
+            }
+          }
+          
+          // Get download URL from Trimble Connect (with format parameter if needed)
+          const downloadUrlResponse = await this.projectFilesFacade.getConnectFileDownloadUrl(modelId, format);
           modelLoadUrl = downloadUrlResponse.url;
           
           // Store TC model info for later unloading
@@ -271,7 +282,11 @@ export class Viewer3dComponent implements OnInit, AfterViewInit {
             fileId: modelId
           });
           
-          console.log(`✅ Got TC download URL: ${modelLoadUrl.substring(0, 100)}...`);
+          if (format) {
+            console.log(`✅ Got converted TRB URL from Trimble Connect: ${modelLoadUrl.substring(0, 100)}...`);
+          } else {
+            console.log(`✅ Got TC download URL: ${modelLoadUrl.substring(0, 100)}...`);
+          }
         } else {
           // Local file path (e.g., /assets/models/example.trb)
           console.log(`📥 Loading local model from path: ${modelId}`);
