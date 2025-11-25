@@ -1778,7 +1778,7 @@ describe('AssemblyLibrarySearchService', () => {
       const subject = TestBed.inject(AssemblyLibrarySearchService);
       subject.getAssemblySeededDetails(assemblyId).subscribe((results) => emits.push(results));
 
-      const assemblySeededDetailUrl = `https://assemblyService.com/assemblies/get-seeded-assembly/${assemblyId}`;
+      const assemblySeededDetailUrl = `https://assemblyService.com/seededassemblies/${assemblyId}`;
       const assemblyDetailRequest = httpTestingController.expectOne(assemblySeededDetailUrl);
       assemblyDetailRequest.flush({
         id: '12345',
@@ -1788,7 +1788,7 @@ describe('AssemblyLibrarySearchService', () => {
         modified: new Date(),
       } as AssemblyLibraryDetailResponse);
 
-      const expectedUrl = `https://assemblyService.com/items/get-seeded-items?AssemblyId=${assemblyId}&PageNumber=${pageNumber}&PageSize=${pageSize}`;
+      const expectedUrl = `https://assemblyService.com/seededassemblies/items?AssemblyId=${assemblyId}&PageNumber=${pageNumber}&PageSize=${pageSize}`;
       const testRequest = httpTestingController.expectOne(expectedUrl);
       testRequest.flush(emptyResponse);
 
@@ -1816,7 +1816,7 @@ describe('AssemblyLibrarySearchService', () => {
       const subject = TestBed.inject(AssemblyLibrarySearchService);
       subject.getAssemblySeededDetails(assemblyId).subscribe((results) => emits.push(results));
 
-      const assemblySeededDetailUrl = `https://assemblyService.com/assemblies/get-seeded-assembly/${assemblyId}`;
+      const assemblySeededDetailUrl = `https://assemblyService.com/seededassemblies/${assemblyId}`;
       const assemblyDetailRequest = httpTestingController.expectOne(assemblySeededDetailUrl);
       assemblyDetailRequest.flush({
         id: '12345',
@@ -1826,7 +1826,7 @@ describe('AssemblyLibrarySearchService', () => {
         modified: new Date(),
       } as AssemblyLibraryDetailResponse);
 
-      const expectedUrl = `https://assemblyService.com/items/get-seeded-items?AssemblyId=${assemblyId}&PageNumber=${pageNumber}&PageSize=${pageSize}`;
+      const expectedUrl = `https://assemblyService.com/seededassemblies/items?AssemblyId=${assemblyId}&PageNumber=${pageNumber}&PageSize=${pageSize}`;
       const testRequest = httpTestingController.expectOne(expectedUrl);
       testRequest.flush(null);
 
@@ -1838,6 +1838,265 @@ describe('AssemblyLibrarySearchService', () => {
         items: [],
         totalItems: 0,
         totalPages: 0,
+      });
+
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual(expectedUrl);
+    });
+  });
+  
+  describe('getSeededAssembliesByKeywordSearch', () => {
+    it('should make a request to the API endpoint and convert the results to a search response', () => {
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      const searchString = 'test string';
+      const pageNumber = 1;
+      const size = 100;
+      const results = [];
+
+      const serverResponse = <any>{
+        items: [
+          {
+            id: '1234',
+            description: 'seeded assembly 1',
+            listId: 'listid',
+            assemblyType: 'C',
+          },
+          {
+            id: '5678',
+            description: 'seeded assembly 2',
+            listId: 'listid',
+            assemblyType: 'LnC',
+          },
+        ],
+        totalItems: 53,
+      };
+
+      const expectedResult = {
+        totalItems: 53,
+        items: [
+          {
+            assemblyId: '1234',
+            name: 'seeded assembly 1',
+            assemblyType: 'C',
+          },
+          {
+            assemblyId: '5678',
+            name: 'seeded assembly 2',
+            assemblyType: 'LnC',
+          },
+        ],
+      } as AssemblyLibrarySearchResponse;
+
+      const subject = TestBed.inject(AssemblyLibrarySearchService);
+      subject.getSeededAssembliesByKeywordSearch(pageNumber, size, searchString).subscribe((result) => results.push(result));
+
+      const encodeSearch = encodeURIComponent(searchString);
+      const expectedUrl = `https://assemblyService.com/seededassemblies/search`;
+      const expectedUrlWithParams = `${expectedUrl}?description=${encodeSearch}&pageNumber=${pageNumber}&pageSize=${size}`;
+      const testRequest = httpTestingController.expectOne(expectedUrlWithParams);
+      testRequest.flush(serverResponse);
+
+      expect(results.length).toEqual(1);
+      expect(results[0]).toEqual(expectedResult);
+
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual(expectedUrl);
+      expect(testRequest.request.urlWithParams).toEqual(expectedUrlWithParams);
+    });
+
+    it('should set the response to an empty array if the server response is null', () => {
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const searchString = 'test string';
+      const pageNumber = 1;
+      const size = 100;
+      const results = [];
+
+      const serverResponse = null;
+      const expectedResult = {
+        totalItems: 0,
+        items: [],
+      } as AssemblyLibrarySearchResponse;
+
+      const subject = TestBed.inject(AssemblyLibrarySearchService);
+      subject.getSeededAssembliesByKeywordSearch(pageNumber, size, searchString).subscribe((result) => results.push(result));
+
+      const encodeSearch = encodeURIComponent(searchString);
+      const expectedUrl = `https://assemblyService.com/seededassemblies/search`;
+      const expectedUrlWithParams = `${expectedUrl}?description=${encodeSearch}&pageNumber=${pageNumber}&pageSize=${size}`;
+      const testRequest = httpTestingController.expectOne(expectedUrlWithParams);
+      testRequest.flush(serverResponse);
+
+      expect(results.length).toEqual(1);
+      expect(results[0]).toEqual(expectedResult);
+
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual(expectedUrl);
+      expect(testRequest.request.urlWithParams).toEqual(expectedUrlWithParams);
+    });
+  });
+
+  describe('getSeededAssemblies', () => {
+    it('should get first page seeded assemblies by list id', () => {
+      const httpTestingController = TestBed.inject(HttpTestingController);
+
+      const listId = 'list-id-1';
+      const pageSize = 1;
+      const pageNumber = 1;
+      const assembliesResponse = {
+        totalItems: 2,
+        items: [
+          {
+            id: 'id-1',
+            description: 'seeded description-1',
+            assemblyType: 'C',
+          },
+          {
+            id: 'id-2',
+            description: 'seeded description-2',
+            assemblyType: 'LnC',
+          },
+        ],
+      };
+
+      const emits = [];
+      const subject = TestBed.inject(AssemblyLibrarySearchService);
+      subject.getSeededAssemblies(listId, pageNumber, pageSize).subscribe((response) => emits.push(response));
+
+      const expectedUrl = `https://assemblyService.com/seededassemblies?ListId=${listId}&PageNumber=${pageNumber}&PageSize=${pageSize}`;
+      const testRequest = httpTestingController.expectOne(expectedUrl);
+      testRequest.flush(assembliesResponse);
+
+      expect(emits[0]).toEqual({
+        totalItems: 2,
+        items: [
+          {
+            assemblyId: 'id-1',
+            name: 'seeded description-1',
+            assemblyType: 'C'
+          },
+          {
+            assemblyId: 'id-2',
+            name: 'seeded description-2',
+            assemblyType: 'LnC'
+          },
+        ] as LengthCountAssemblyDetail[],
+      });
+
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual(expectedUrl);
+    });
+
+    it('should get second page seeded assemblies by folder id', () => {
+      const httpTestingController = TestBed.inject(HttpTestingController);
+      const listId = 'list-id-1';
+      const pageSize = 1;
+      const pageNumber = 2;
+      const assembliesResponse = {
+        totalItems: 2,
+        items: [
+          {
+            id: 'id-2',
+            description: 'seeded description-2',
+            assemblyType: 'LnC',
+          },
+        ],
+      };
+
+      const emits = [];
+      const subject = TestBed.inject(AssemblyLibrarySearchService);
+      subject.getSeededAssemblies(listId, pageNumber, pageSize).subscribe((response) => emits.push(response));
+
+      const expectedUrl = `https://assemblyService.com/seededassemblies?ListId=${listId}&PageNumber=${pageNumber}&PageSize=${pageSize}`;
+      const testRequest = httpTestingController.expectOne(expectedUrl);
+      testRequest.flush(assembliesResponse);
+
+      expect(emits[0]).toEqual({
+        totalItems: 2,
+        items: [
+          {
+            assemblyId: 'id-2',
+            name: 'seeded description-2',
+            assemblyType: 'LnC'
+          },
+        ] as LengthCountAssemblyDetail[],
+      });
+
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual(expectedUrl);
+    });
+
+    it('should return emptyResponse if no seeded assembly is returned', () => {
+      const httpTestingController = TestBed.inject(HttpTestingController);
+      const listId = 'list-id-1';
+      const pageSize = 100;
+      const pageNumber = 1;
+      const emptyResponse = {
+        totalItems: 0,
+        items: [],
+      };
+
+      const emits = [];
+      const subject = TestBed.inject(AssemblyLibrarySearchService);
+      subject.getSeededAssemblies(listId, pageNumber).subscribe((response) => emits.push(response));
+
+      const expectedUrl = `https://assemblyService.com/seededassemblies?ListId=${listId}&PageNumber=${pageNumber}&PageSize=${pageSize}`;
+      const testRequest = httpTestingController.expectOne(expectedUrl);
+      testRequest.flush(emptyResponse);
+
+      expect(emits[0]).toEqual({
+        totalItems: 0,
+        items: [] as LengthCountAssemblyDetail[],
+      });
+
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual(expectedUrl);
+    });
+
+    it('should get seeded assemblies by list id with orderBy', () => {
+      const httpTestingController = TestBed.inject(HttpTestingController);
+      const listId = 'list-id-1';
+      const pageSize = 1;
+      const pageNumber = 1;
+      const orderBy = 'orderKey';
+      const assembliesResponse = {
+        totalItems: 2,
+        items: [
+          {
+            id: 'id-1',
+            description: 'seeded description-1',
+            assemblyType: 'C',
+          },
+          {
+            id: 'id-2',
+            description: 'seeded description-2',
+            assemblyType: 'LnC',
+          },
+        ],
+      };
+
+      const emits = [];
+      const subject = TestBed.inject(AssemblyLibrarySearchService);
+      subject.getSeededAssemblies(listId, pageNumber, pageSize, orderBy).subscribe((response) => emits.push(response));
+
+      const expectedUrl = `https://assemblyService.com/seededassemblies?ListId=${listId}&PageNumber=${pageNumber}&PageSize=${pageSize}&OrderBy=${orderBy}`;
+      const testRequest = httpTestingController.expectOne(expectedUrl);
+      testRequest.flush(assembliesResponse);
+
+      expect(emits[0]).toEqual({
+        totalItems: 2,
+        items: [
+          {
+            assemblyId: 'id-1',
+            name: 'seeded description-1',
+            assemblyType: 'C'
+          },
+          {
+            assemblyId: 'id-2',
+            name: 'seeded description-2',
+            assemblyType: 'LnC'
+          },
+        ] as LengthCountAssemblyDetail[],
       });
 
       expect(testRequest.request.method).toEqual('GET');
