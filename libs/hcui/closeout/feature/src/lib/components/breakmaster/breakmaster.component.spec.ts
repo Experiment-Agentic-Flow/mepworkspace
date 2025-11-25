@@ -177,6 +177,34 @@ describe('BreakmasterComponent', () => {
 
       expect(component.showWbsBreakdown4).toEqual(true);
     });
+
+    it('should set showWbsBreakdown5 to true when selectedBreakdown is WorkBreakdown5 on closeoutFacade.breakdown$ subscribe', () => {
+      const closeoutFacade: CloseoutFacade = TestBed.inject(CloseoutFacade);
+      closeoutFacade.breakdown$ = of({
+        selectedBreakdown: BreakdownType.WorkBreakdown5,
+      } as BreakdownPayloadModel);
+
+      const fixture = TestBed.createComponent(BreakmasterComponent);
+      const component = fixture.componentInstance;
+
+      fixture.detectChanges();
+
+      expect(component.showWbsBreakdown5).toEqual(true);
+    });
+
+    it('should set showWbsBreakdown6 to true when selectedBreakdown is WorkBreakdown6 on closeoutFacade.breakdown$ subscribe', () => {
+      const closeoutFacade: CloseoutFacade = TestBed.inject(CloseoutFacade);
+      closeoutFacade.breakdown$ = of({
+        selectedBreakdown: BreakdownType.WorkBreakdown6,
+      } as BreakdownPayloadModel);
+
+      const fixture = TestBed.createComponent(BreakmasterComponent);
+      const component = fixture.componentInstance;
+
+      fixture.detectChanges();
+
+      expect(component.showWbsBreakdown6).toEqual(true);
+    });
   });
 
   it('should call updateGlobalFactors, updateSystemBreakdowns and updateDrawingBreakdowns from closeoutFacade on changes for v1 estimates', () => {
@@ -268,6 +296,8 @@ describe('BreakmasterComponent', () => {
       expect(component.showWbsBreakdown2).toEqual(true);
       expect(component.showWbsBreakdown3).toEqual(false);
       expect(component.showWbsBreakdown4).toEqual(false);
+      expect(component.showWbsBreakdown5).toEqual(false);
+      expect(component.showWbsBreakdown6).toEqual(false);
     });
 
     it('should set correct booleans if existingSelectedBreakdown is WorkBreakdown3', () => {
@@ -284,6 +314,8 @@ describe('BreakmasterComponent', () => {
       expect(component.showWbsBreakdown2).toEqual(false);
       expect(component.showWbsBreakdown3).toEqual(true);
       expect(component.showWbsBreakdown4).toEqual(false);
+      expect(component.showWbsBreakdown5).toEqual(false);
+      expect(component.showWbsBreakdown6).toEqual(false);
     });
 
     it('should set correct booleans if existingSelectedBreakdown is WorkBreakdown4', () => {
@@ -300,6 +332,42 @@ describe('BreakmasterComponent', () => {
       expect(component.showWbsBreakdown2).toEqual(false);
       expect(component.showWbsBreakdown3).toEqual(false);
       expect(component.showWbsBreakdown4).toEqual(true);
+      expect(component.showWbsBreakdown5).toEqual(false);
+      expect(component.showWbsBreakdown6).toEqual(false);
+    });
+
+    it('should set correct booleans if existingSelectedBreakdown is WorkBreakdown5', () => {
+      const fixture = TestBed.createComponent(BreakmasterComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      component.breakdownPayloadModelCopy.selectedBreakdown = BreakdownType.WorkBreakdown5;
+      component.onShowBreakdownType('WorkBreakdown5');
+
+      expect(component.showSystemBreakdown).toEqual(false);
+      expect(component.showDrawingBreakdown).toEqual(false);
+      expect(component.showWbsBreakdown).toEqual(false);
+      expect(component.showWbsBreakdown2).toEqual(false);
+      expect(component.showWbsBreakdown3).toEqual(false);
+      expect(component.showWbsBreakdown4).toEqual(false);
+      expect(component.showWbsBreakdown5).toEqual(true);
+      expect(component.showWbsBreakdown6).toEqual(false);
+    });
+
+    it('should set correct booleans if existingSelectedBreakdown is WorkBreakdown6', () => {
+      const fixture = TestBed.createComponent(BreakmasterComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      component.breakdownPayloadModelCopy.selectedBreakdown = BreakdownType.WorkBreakdown6;
+      component.onShowBreakdownType('WorkBreakdown6');
+
+      expect(component.showSystemBreakdown).toEqual(false);
+      expect(component.showDrawingBreakdown).toEqual(false);
+      expect(component.showWbsBreakdown).toEqual(false);
+      expect(component.showWbsBreakdown2).toEqual(false);
+      expect(component.showWbsBreakdown3).toEqual(false);
+      expect(component.showWbsBreakdown4).toEqual(false);
+      expect(component.showWbsBreakdown5).toEqual(false);
+      expect(component.showWbsBreakdown6).toEqual(true);
     });
   });
 
@@ -560,6 +628,8 @@ describe('BreakmasterComponent', () => {
     { name: 'WorkBreakdown2', selectedBreakdown: BreakdownType.WorkBreakdown2 },
     { name: 'WorkBreakdown3', selectedBreakdown: BreakdownType.WorkBreakdown3 },
     { name: 'WorkBreakdown4', selectedBreakdown: BreakdownType.WorkBreakdown4 },
+    { name: 'WorkBreakdown5', selectedBreakdown: BreakdownType.WorkBreakdown5 },
+    { name: 'WorkBreakdown6', selectedBreakdown: BreakdownType.WorkBreakdown6 },
   ].forEach((testCase) => {
     it(`should display the remove dialog for ${testCase.name}`, () => {
       const closeoutFacade: CloseoutFacade = TestBed.inject(CloseoutFacade);

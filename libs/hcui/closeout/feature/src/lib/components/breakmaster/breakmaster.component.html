@@ -12,7 +12,9 @@
         showWbsBreakdown ||
         showWbsBreakdown2 ||
         showWbsBreakdown3 ||
-        showWbsBreakdown4
+        showWbsBreakdown4 ||
+        showWbsBreakdown5 ||
+        showWbsBreakdown6
       "
     ></mep-breakglobal>
     <div style="margin-top: -4px" *ngIf="showSystemBreakdown">
@@ -23,7 +25,7 @@
     </div>
     <div
       style="margin-top: -4px"
-      *ngIf="(showWbsBreakdown || showWbsBreakdown2 || showWbsBreakdown3 || showWbsBreakdown4)"
+      *ngIf="(showWbsBreakdown || showWbsBreakdown2 || showWbsBreakdown3 || showWbsBreakdown4 || showWbsBreakdown5 || showWbsBreakdown6)"
     >
       <mep-break-work-breakdown-structure
         (wbsBreakdownsChanged)="onWbsBreakdownsChanged($event)"

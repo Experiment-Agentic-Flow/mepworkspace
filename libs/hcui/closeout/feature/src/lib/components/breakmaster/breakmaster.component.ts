@@ -3,7 +3,6 @@ import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { takeWhile } from 'rxjs/operators';
 import { Breakdown, BreakdownPayloadModel, BreakdownType } from '@hcworkspace/hcui/closeout/data-access';
 import { TranslocoService } from '@jsverse/transloco';
-import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 @Component({
@@ -28,6 +27,8 @@ export class BreakmasterComponent implements OnInit, OnDestroy {
   showWbsBreakdown2: boolean;
   showWbsBreakdown3: boolean;
   showWbsBreakdown4: boolean;
+  showWbsBreakdown5: boolean;
+  showWbsBreakdown6: boolean;
   estimateId: string;
 
   constructor(
@@ -92,6 +93,8 @@ export class BreakmasterComponent implements OnInit, OnDestroy {
     this.showWbsBreakdown2 = false;
     this.showWbsBreakdown3 = false;
     this.showWbsBreakdown4 = false;
+    this.showWbsBreakdown5 = false;
+    this.showWbsBreakdown6 = false;
     if (this.breakdownType != null) {
       if (this.breakdownType === BreakdownType.System) {
         this.showSystemBreakdown = true;
@@ -110,6 +113,12 @@ export class BreakmasterComponent implements OnInit, OnDestroy {
         this.modalTitleRemove = this.translocoService.translate('breakdownFactoring.removeWbsBreakdown');
       } else if (this.breakdownType === BreakdownType.WorkBreakdown4) {
         this.showWbsBreakdown4 = true;
+        this.modalTitleRemove = this.translocoService.translate('breakdownFactoring.removeWbsBreakdown');
+      } else if (this.breakdownType === BreakdownType.WorkBreakdown5) {
+        this.showWbsBreakdown5 = true;
+        this.modalTitleRemove = this.translocoService.translate('breakdownFactoring.removeWbsBreakdown');
+      } else if (this.breakdownType === BreakdownType.WorkBreakdown6) {
+        this.showWbsBreakdown6 = true;
         this.modalTitleRemove = this.translocoService.translate('breakdownFactoring.removeWbsBreakdown');
       }
     }
