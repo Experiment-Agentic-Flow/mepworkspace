@@ -5,7 +5,7 @@ import { AutoCompleteComponent, ModalAdapterComponent, PrimaryButtonComponent, S
 import { ChooseCrewState } from './choose-crew-state';
 import { ChooseCrewResult } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { NgFor, NgIf } from '@angular/common';
-import { TertiaryButtonComponent } from 'libs/ecui/ui-common/src/lib/components/buttons/tertiary-button/tertiary-button.component';
+import { TertiaryButtonComponent } from '@hcworkspace/ecui/ui-common';
 
 @Component({
   selector: 'twineworkspace-choose-crew',
