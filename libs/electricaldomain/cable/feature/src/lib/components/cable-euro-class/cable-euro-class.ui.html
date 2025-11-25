@@ -1,106 +1,108 @@
 <div class="euro-class-container" *ngIf="{euroClass: euroClass$ | async, opts: euroClassOpts$ | async} as ec">
     @if(ec.euroClass && ec.opts) {
-        <ng-container *transloco="let t">
-            <div class="euro-class-header-container">
-                <div class="euro-class-label-icon-sub-container">
-                    <div class="euro-class-label-icon-container">
-                        <label class="euro-class-header-label-text">{{t('cable.details.euroClass')}}</label>
+        <div class="euro-class-ng-container">
+            <ng-container *transloco="let t">
+                <div class="euro-class-header-container">
+                    <div class="euro-class-label-icon-sub-container">
+                        <div class="euro-class-label-icon-container">
+                            <label class="euro-class-header-label-text">{{t('cable.details.euroClass')}}</label>
+                        </div>
                     </div>
                 </div>
-            </div>
 
-            <div class="euro-class-dropdown-set-container">
-                @if(ec.euroClass.euroClass !== undefined && ec.opts.euroClass && ec.opts.euroClass.available) {
-                    <div class="euro-class-dropdown-container" style="flex-direction: column;">
-                        <div class="euro-class-dropdown-header-container">
-                            <label class="euro-class-dropdown-header-label-text">{{t('cable.details.euroClass')}}</label>
-                            <mat-icon id="euroClassInfo" class="modus-icons euro-class-help-icon"
-                            matTooltip="{{t('cable.details.euroClassToolTip')}}" matTooltipClass="large-tooltip">help
-                        </mat-icon>
-                        </div>
-                        <div class="dropdown-container">
-                            <div class="dropdown-input-container" [class.disabled]="!isInputEnabledSignal()">
-                                <mat-select id="euroClass" class="dropdown-input-text dropdown-icon-16"
-                                    [(ngModel)]="ec.euroClass.euroClass"
-                                    [ngStyle]="{'color': ec.euroClass.euroClass === 0 ? '#B7B9C3' : '#464B52'}"
-                                    (selectionChange)="onUpdateEuroClass($event,ec.euroClass)"
-                                    [disabled]="!isInputEnabledSignal()">
-                                    <mat-option class="dropdown-input-text dropdown-option-notick"
-                                        [ngStyle]="{'color': item.value === 0 ? '#B7B9C3' : '#464B52'}"
-                                        *ngFor="let item of ec.opts.euroClass.availableOptions"
-                                        [value]="item.value">{{item.displayValue}}</mat-option>
-                                </mat-select>
+                <div class="euro-class-dropdown-set-container">
+                    @if(ec.euroClass.euroClass !== undefined && ec.opts.euroClass && ec.opts.euroClass.available) {
+                        <div class="euro-class-dropdown-container" style="flex-direction: column;">
+                            <div class="euro-class-dropdown-header-container">
+                                <label class="euro-class-dropdown-header-label-text">{{t('cable.details.euroClass')}}</label>
+                                <mat-icon id="euroClassInfo" class="modus-icons euro-class-help-icon"
+                                matTooltip="{{t('cable.details.euroClassToolTip')}}" matTooltipClass="large-tooltip">help
+                            </mat-icon>
+                            </div>
+                            <div class="dropdown-container">
+                                <div class="dropdown-input-container" [class.disabled]="!isInputEnabledSignal()">
+                                    <mat-select id="euroClass" class="dropdown-input-text dropdown-icon-16"
+                                        [(ngModel)]="ec.euroClass.euroClass"
+                                        [ngStyle]="{'color': ec.euroClass.euroClass === 0 ? '#B7B9C3' : '#464B52'}"
+                                        (selectionChange)="onUpdateEuroClass($event,ec.euroClass)"
+                                        [disabled]="!isInputEnabledSignal()">
+                                        <mat-option class="dropdown-input-text dropdown-option-notick"
+                                            [ngStyle]="{'color': item.value === 0 ? '#B7B9C3' : '#464B52'}"
+                                            *ngFor="let item of ec.opts.euroClass.availableOptions"
+                                            [value]="item.value">{{item.displayValue}}</mat-option>
+                                    </mat-select>
+                                </div>
                             </div>
                         </div>
-                    </div>
-                }
+                    }
 
-                @if(ec.euroClass.smokeProduction !== undefined && ec.opts.smokeProduction && ec.opts.smokeProduction.available) {
-                    <div class="euro-class-dropdown-container" style="flex-direction: column;">
-                        <div class="euro-class-dropdown-header-container">
-                            <label class="euro-class-dropdown-header-label-text">{{t('cable.details.smokeProduction')}}</label>
-                        </div>
-                        <div class="dropdown-container">
-                            <div class="dropdown-input-container" [class.disabled]="!isInputEnabledSignal()">
-                                <mat-select id="smokeProduction" class="dropdown-input-text dropdown-icon-16"
-                                    [(ngModel)]="ec.euroClass.smokeProduction"
-                                    (selectionChange)="onUpdateSmokeProduction($event,ec.euroClass)"
-                                    [ngStyle]="{'color': ec.euroClass.smokeProduction === 0 ? '#B7B9C3' : '#464B52'}"
-                                    [disabled]="!isInputEnabledSignal()">
-                                    <mat-option class="dropdown-input-text dropdown-option-notick"
-                                        *ngFor="let item of ec.opts.smokeProduction.availableOptions"
-                                        [ngStyle]="{'color': item.value === 0 ? '#B7B9C3' : '#464B52'}"
-                                        [value]="item.value">{{item.displayValue}}</mat-option>
-                                </mat-select>
+                    @if(ec.euroClass.smokeProduction !== undefined && ec.opts.smokeProduction && ec.opts.smokeProduction.available) {
+                        <div class="euro-class-dropdown-container" style="flex-direction: column;">
+                            <div class="euro-class-dropdown-header-container">
+                                <label class="euro-class-dropdown-header-label-text">{{t('cable.details.smokeProduction')}}</label>
+                            </div>
+                            <div class="dropdown-container">
+                                <div class="dropdown-input-container" [class.disabled]="!isInputEnabledSignal()">
+                                    <mat-select id="smokeProduction" class="dropdown-input-text dropdown-icon-16"
+                                        [(ngModel)]="ec.euroClass.smokeProduction"
+                                        (selectionChange)="onUpdateSmokeProduction($event,ec.euroClass)"
+                                        [ngStyle]="{'color': ec.euroClass.smokeProduction === 0 ? '#B7B9C3' : '#464B52'}"
+                                        [disabled]="!isInputEnabledSignal()">
+                                        <mat-option class="dropdown-input-text dropdown-option-notick"
+                                            *ngFor="let item of ec.opts.smokeProduction.availableOptions"
+                                            [ngStyle]="{'color': item.value === 0 ? '#B7B9C3' : '#464B52'}"
+                                            [value]="item.value">{{item.displayValue}}</mat-option>
+                                    </mat-select>
+                                </div>
                             </div>
                         </div>
-                    </div>
-                }
+                    }
 
-                @if(ec.euroClass.flamingDroplets !== undefined && ec.opts.flamingDroplets && ec.opts.flamingDroplets.available) {
-                    <div class="euro-class-dropdown-container" style="flex-direction: column;">
-                        <div class="euro-class-dropdown-header-container">
-                            <label class="euro-class-dropdown-header-label-text">{{t('cable.details.flamingDroplets')}}</label>
-                        </div>
-                        <div class="dropdown-container">
-                            <div class="dropdown-input-container" [class.disabled]="!isInputEnabledSignal()">
-                                <mat-select id="flamingDroplets" class="dropdown-input-text dropdown-icon-16"
-                                    [(ngModel)]="ec.euroClass.flamingDroplets"
-                                    [ngStyle]="{'color': ec.euroClass.flamingDroplets === 0 ? '#B7B9C3' : '#464B52'}"
-                                    [disabled]="!isInputEnabledSignal()"
-                                    (selectionChange)="onUpdateFlamingDroplets($event,ec.euroClass)">
-                                    <mat-option class="dropdown-input-text dropdown-option-notick"
-                                        *ngFor="let item of ec.opts.flamingDroplets.availableOptions"
-                                        [ngStyle]="{'color': item.value === 0 ? '#B7B9C3' : '#464B52'}"
-                                        [value]="item.value">{{item.displayValue}}</mat-option>
-                                </mat-select>
+                    @if(ec.euroClass.flamingDroplets !== undefined && ec.opts.flamingDroplets && ec.opts.flamingDroplets.available) {
+                        <div class="euro-class-dropdown-container" style="flex-direction: column;">
+                            <div class="euro-class-dropdown-header-container">
+                                <label class="euro-class-dropdown-header-label-text">{{t('cable.details.flamingDroplets')}}</label>
+                            </div>
+                            <div class="dropdown-container">
+                                <div class="dropdown-input-container" [class.disabled]="!isInputEnabledSignal()">
+                                    <mat-select id="flamingDroplets" class="dropdown-input-text dropdown-icon-16"
+                                        [(ngModel)]="ec.euroClass.flamingDroplets"
+                                        [ngStyle]="{'color': ec.euroClass.flamingDroplets === 0 ? '#B7B9C3' : '#464B52'}"
+                                        [disabled]="!isInputEnabledSignal()"
+                                        (selectionChange)="onUpdateFlamingDroplets($event,ec.euroClass)">
+                                        <mat-option class="dropdown-input-text dropdown-option-notick"
+                                            *ngFor="let item of ec.opts.flamingDroplets.availableOptions"
+                                            [ngStyle]="{'color': item.value === 0 ? '#B7B9C3' : '#464B52'}"
+                                            [value]="item.value">{{item.displayValue}}</mat-option>
+                                    </mat-select>
+                                </div>
                             </div>
                         </div>
-                    </div>
-                }
+                    }
 
-                @if(ec.euroClass.acidity !== undefined && ec.opts.acidity && ec.opts.acidity.available) {
-                    <div class="euro-class-dropdown-container" style="flex-direction: column;">
-                        <div class="euro-class-dropdown-header-container">
-                            <label class="euro-class-dropdown-header-label-text">{{t('cable.details.acidity')}}</label>
-                        </div>
-                        <div class="dropdown-container">
-                            <div class="dropdown-input-container" [class.disabled]="!isInputEnabledSignal()">
-                                <mat-select id="acidity" class="modus-text-input dropdown-input-text dropdown-icon-16"
-                                    [(ngModel)]="ec.euroClass.acidity"
-                                    [ngStyle]="{'color': ec.euroClass.acidity === 0 ? '#B7B9C3' : '#464B52'}"
-                                    [disabled]="!isInputEnabledSignal()"
-                                    (selectionChange)="onUpdateAcidity($event,ec.euroClass)">
-                                    <mat-option class="dropdown-input-text dropdown-option-notick"
-                                        *ngFor="let item of ec.opts.acidity.availableOptions"
-                                        [ngStyle]="{'color': item.value === 0 ? '#B7B9C3' : '#464B52'}"
-                                        [value]="item.value">{{item.displayValue}}</mat-option>
-                                </mat-select>
+                    @if(ec.euroClass.acidity !== undefined && ec.opts.acidity && ec.opts.acidity.available) {
+                        <div class="euro-class-dropdown-container" style="flex-direction: column;">
+                            <div class="euro-class-dropdown-header-container">
+                                <label class="euro-class-dropdown-header-label-text">{{t('cable.details.acidity')}}</label>
+                            </div>
+                            <div class="dropdown-container">
+                                <div class="dropdown-input-container" [class.disabled]="!isInputEnabledSignal()">
+                                    <mat-select id="acidity" class="modus-text-input dropdown-input-text dropdown-icon-16"
+                                        [(ngModel)]="ec.euroClass.acidity"
+                                        [ngStyle]="{'color': ec.euroClass.acidity === 0 ? '#B7B9C3' : '#464B52'}"
+                                        [disabled]="!isInputEnabledSignal()"
+                                        (selectionChange)="onUpdateAcidity($event,ec.euroClass)">
+                                        <mat-option class="dropdown-input-text dropdown-option-notick"
+                                            *ngFor="let item of ec.opts.acidity.availableOptions"
+                                            [ngStyle]="{'color': item.value === 0 ? '#B7B9C3' : '#464B52'}"
+                                            [value]="item.value">{{item.displayValue}}</mat-option>
+                                    </mat-select>
+                                </div>
                             </div>
                         </div>
-                    </div>
-                }
-            </div>
-        </ng-container>
+                    }
+                </div>
+            </ng-container>
+        </div>
     }
 </div>
