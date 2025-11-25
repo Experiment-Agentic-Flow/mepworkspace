@@ -1,19 +1,17 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import {
-  AiDesignationsOrchestrationRequest,
   ListCategories,
 } from '@hcworkspace/shared/estimating/content/assembly-library/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { provideMockStore } from '@ngrx/store/testing';
-import { cold, hot } from 'jest-marbles';
+import { hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
-import { EMPTY, endWith, of, ReplaySubject, throwError } from 'rxjs';
+import { EMPTY, of, ReplaySubject, throwError } from 'rxjs';
 import * as AiDesignationsOrchestratorActions from './schedules.actions';
 import { ngrxSignalr } from './schedules.effects';
 import { ISignalRHub, signalrHubUnstarted } from 'ngrx-signalr-core';
-import { AI_DESIGNATIONS_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/content/assembly-library/tokens';
 import { Guid } from 'guid-typescript';
 import { SchedulesEffects } from './schedules.effects';
 import { SchedulesService } from '../services/schedules.service';
@@ -28,6 +26,8 @@ import { MockStore } from '@ngrx/store/testing';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { SchedulesFacade } from './schedules.facade';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { AI_DESIGNATIONS_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/schedules/tokens';
+import { AiDesignationsOrchestrationRequest } from '@hcworkspace/shared/estimating/schedules/model';
 
 describe('SchedulesEffects', () => {
   const initialState = {
@@ -71,6 +71,7 @@ describe('SchedulesEffects', () => {
     schedulesFacade = MockService(SchedulesFacade, {
      aiSelectedDrawing: signal(null),
       aiSchedulesInProgress: signal([]),
+      forceUniqueScheduleNames: signal(false),
     });
 
     toastService = MockService(MepToastService);
@@ -114,7 +115,7 @@ describe('SchedulesEffects', () => {
       const guid = Guid.create();
       jest.spyOn(Guid, 'create').mockReturnValue(guid);
 
-      const action = AiDesignationsOrchestratorActions.orchestrateGetAiDesignations({ aiDesignationsRequest });
+      const action = AiDesignationsOrchestratorActions.orchestrateGetAiDesignations({ aiDesignationsRequest, forceUniqueScheduleNames: false });
       actions$ = of(action);
 
       const subject = TestBed.inject(SchedulesEffects);
@@ -139,7 +140,7 @@ describe('SchedulesEffects', () => {
       const guid = Guid.create();
       jest.spyOn(Guid, 'create').mockReturnValue(guid);
 
-      const action = AiDesignationsOrchestratorActions.orchestrateGetAiDesignations({ aiDesignationsRequest });
+      const action = AiDesignationsOrchestratorActions.orchestrateGetAiDesignations({ aiDesignationsRequest, forceUniqueScheduleNames: true });
       actions$ = of(action);
 
       const subject = TestBed.inject(SchedulesEffects);
@@ -162,7 +163,7 @@ describe('SchedulesEffects', () => {
         drawingId: 'Test 1234',
         estimateId: '1098765',
       });
-      expect(toastSpy).toHaveBeenCalledWith('assemblies.designationsAutoCreate.getAiDesignationsFailed');
+      expect(toastSpy).toHaveBeenCalledWith('schedules.scheduleReader.getAiDesignationsFailed');
     });
   });
 
@@ -357,7 +358,7 @@ describe('SchedulesEffects', () => {
         }),
         expect.objectContaining({ type: '@ngrx/signalr/startHub' }),
       ]);
-      expect(translateSpy).toHaveBeenCalledWith('assemblies.designationsAutoCreate.getAiDesignationsSuccess');
+      expect(translateSpy).toHaveBeenCalledWith('schedules.scheduleReader.getAiDesignationsSuccess');
       expect(toastSpy).toHaveBeenCalledWith('AI Designations created successfully');
     });
 
@@ -496,8 +497,8 @@ describe('SchedulesEffects', () => {
         }),
         expect.objectContaining({ type: '@ngrx/signalr/startHub' }),
       ]);
-      expect(translateSpy).toHaveBeenCalledWith('assemblies.designationsAutoCreate.getAiDesignationsNoResultsFound');
-      expect(toastSpy).toHaveBeenCalledWith('assemblies.designationsAutoCreate.getAiDesignationsNoResultsFound');
+      expect(translateSpy).toHaveBeenCalledWith('schedules.scheduleReader.getAiDesignationsNoResultsFound');
+      expect(toastSpy).toHaveBeenCalledWith('schedules.scheduleReader.getAiDesignationsNoResultsFound');
     });
 
     it(`should start hub, handle "GetAIDesignationsSuccess" event, show success toast, 
@@ -568,15 +569,15 @@ describe('SchedulesEffects', () => {
         AiDesignationsOrchestratorActions.getAiDesignationsReturned({
           aiSchedule: <any>{
             id: '1',
-            name: 'Test Drawing, key_assemblies.designationsAutoCreate.page 2: key_assemblies.designationsAutoCreate.schedule',
+            name: 'Test Drawing, key_schedules.scheduleReader.page 2: key_schedules.scheduleReader.schedule',
             designations: [{ description: 'Des 1' }],
             drawingId: 'Test_1234',
           },
         }),
         expect.objectContaining({ type: '@ngrx/signalr/startHub' }),
       ]);
-      expect(translateSpy).toHaveBeenCalledWith('assemblies.designationsAutoCreate.getAiDesignationsSuccess');
-      expect(toastSpy).toHaveBeenCalledWith('key_assemblies.designationsAutoCreate.getAiDesignationsSuccess');
+      expect(translateSpy).toHaveBeenCalledWith('schedules.scheduleReader.getAiDesignationsSuccess');
+      expect(toastSpy).toHaveBeenCalledWith('key_schedules.scheduleReader.getAiDesignationsSuccess');
     });
 
     it(`should start hub, handle "GetAIDesignationsSuccess" event, show success toast, 
@@ -650,7 +651,7 @@ describe('SchedulesEffects', () => {
         }),
         expect.objectContaining({ type: '@ngrx/signalr/startHub' }),
       ]);
-      expect(translateSpy).toHaveBeenCalledWith('assemblies.designationsAutoCreate.getAiDesignationsSuccess');
+      expect(translateSpy).toHaveBeenCalledWith('schedules.scheduleReader.getAiDesignationsSuccess');
       expect(toastSpy).toHaveBeenCalledWith('AI Designations created successfully');
     });
 
@@ -719,8 +720,8 @@ describe('SchedulesEffects', () => {
         }),
         expect.objectContaining({ type: '@ngrx/signalr/startHub' }),
       ]);
-      expect(translateSpy).toHaveBeenCalledWith('assemblies.designationsAutoCreate.getAiDesignationsFailed');
-      expect(toastSpy).toHaveBeenCalledWith('key_assemblies.designationsAutoCreate.getAiDesignationsFailed');
+      expect(translateSpy).toHaveBeenCalledWith('schedules.scheduleReader.getAiDesignationsFailed');
+      expect(toastSpy).toHaveBeenCalledWith('key_schedules.scheduleReader.getAiDesignationsFailed');
     });
 
     it(`should start hub, handle "GetAiDesignationsFailed" event and not show an error toast, and dispatch no action if the request was cancelled`, () => {
@@ -784,10 +785,12 @@ describe('SchedulesEffects', () => {
   });
 
   describe('getAiDesignationsReturned$', () => {
-    it('should dispatch a command to check if the list already exists', () => {
+    it('should dispatch a command to check if the list already exists if forceUniqueScheduleNames is set to true', () => {
       const estimatesApi = TestBed.inject(EstimatesApi);
       estimatesApi.selectedEstimateId = signal('1098765');
       const aiSchedule = <any>{ id: '1', name: 'Schedule 1' };
+      const schedulesFacade = TestBed.inject(SchedulesFacade);
+      schedulesFacade.forceUniqueScheduleNames = signal(true);
 
       const action = AiDesignationsOrchestratorActions.getAiDesignationsReturned({ aiSchedule });
       actions$ = of(action);
@@ -803,6 +806,25 @@ describe('SchedulesEffects', () => {
           entityId: '1098765',
           parentId: null,
         }),
+      ]);
+    });
+
+    it('should dispatch a success action if forceUniqueScheduleNames is set to false', () => {
+      const estimatesApi = TestBed.inject(EstimatesApi);
+      estimatesApi.selectedEstimateId = signal('1098765');
+      const aiSchedule = <any>{ id: '1', name: 'Schedule 1' };
+      const schedulesFacade = TestBed.inject(SchedulesFacade);
+      schedulesFacade.forceUniqueScheduleNames = signal(false);
+
+      const action = AiDesignationsOrchestratorActions.getAiDesignationsReturned({ aiSchedule });
+      actions$ = of(action);
+
+      const subject = TestBed.inject(SchedulesEffects);
+      const emits = [];
+      subject.getAiDesignationsReturned$.subscribe((result) => emits.push(result));
+
+      expect(emits).toEqual([
+        AiDesignationsOrchestratorActions.getAiDesignationsSuccess({ listName: 'Schedule 1'}),
       ]);
     });
   });

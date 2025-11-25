@@ -235,6 +235,7 @@ export class CanvasContextMenuComponent {
         ...notSelectedEndPoints.map((endPoint) => ({
           id: `connectToEndpoint-${endPoint.annotationId}`,
           text: endPoint.name,
+          callback: () => {},
         }))
       );
 
@@ -498,7 +499,7 @@ export class CanvasContextMenuComponent {
   }
 
   onItemClick(e: { itemData: ContextMenuItem }) {
-    e.itemData.callback();
+    e.itemData?.callback?.();
     this.keyboardEventsHandler.toggleListeningToKeyboardEvents(true);
   }
 }
