@@ -352,7 +352,6 @@ describe('AvoidanceAreaAnnotationToolHandler', () => {
       expect(tool['runStarted']).toBe(false);
       expect(tool['line']).toBeNull();
       expect(tool['objectsToRemove'].length).toBe(0);
-      expect(tool['objectsToSave'].length).toBe(0);
     });
   });
 

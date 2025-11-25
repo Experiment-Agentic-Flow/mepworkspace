@@ -1,5 +1,6 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-styles/api';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { ActionType, AnnotationGroupType, CircleStyle } from '@hcworkspace/shared/estimating/annotations/model';
 import { CancelRunData } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
@@ -13,6 +14,7 @@ import Constants from '../config/constants';
 import { StyleConstants } from '../config/style-constants';
 import AnnotationSaveProcessor from '../core/annotation-save-processor';
 import Connection from '../core/connection';
+import { FabricAnnotationConverter } from '../core/fabric-annotation-converter';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { DisconnectUtils } from '../core/utilities.disconnect';
@@ -24,6 +26,9 @@ import { CanvasToolHandler } from './tool.handler';
   providedIn: 'root',
 })
 export class LineHighlighterAnnotationToolHandler extends CanvasToolHandler {
+  private readonly annotationsApi = inject(AnnotationsApi);
+  private readonly fabricAnnotationConverter = inject(FabricAnnotationConverter);
+
   private runStarted = false;
   private readonly lines: FabricLineHighlighterLineAnnotation[] = [];
   private readonly objectsToSave: FabricLineHighlighterAnnotation[] = [];
@@ -70,8 +75,7 @@ export class LineHighlighterAnnotationToolHandler extends CanvasToolHandler {
     this.objectsToSave.push(line);
     this.canvas.add(line);
 
-    const serializesObjects = this.annotationSaveProcessor.serializeAllObjects(this.objectsToSave);
-    this.sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup(serializesObjects);
+    this.setCurrentAnnotationGroup();
 
     this.canvas.requestRenderAll();
   }
@@ -188,6 +192,15 @@ export class LineHighlighterAnnotationToolHandler extends CanvasToolHandler {
     this.runStarted = false;
 
     super.resetToolState();
+  }
+
+  private setCurrentAnnotationGroup() {
+    if (this.objectsToSave.length > 0 && this.lines.length >= 2) {
+      const currentGroup = this.fabricAnnotationConverter.toAnnotationGroups(this.objectsToSave)[0];
+      this.annotationsApi.setCurrentAnnotationGroup(currentGroup);
+    } else {
+      this.annotationsApi.resetCurrentAnnotationGroup();
+    }
   }
 
   protected getDefaultOptions() {

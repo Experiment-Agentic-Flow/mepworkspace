@@ -6,7 +6,6 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import ActiveCanvas from '../+state/active-canvas';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
-import AnnotationSaveProcessor from '../core/annotation-save-processor';
 import { ObjectFactory } from '../core/object-factory';
 import { ObjectUtils } from '../core/utilities.object';
 import { CanvasToolHandler } from './tool.handler';
@@ -16,7 +15,6 @@ import { CanvasToolHandler } from './tool.handler';
 })
 export class ManualDrawingAlignToolHandler extends CanvasToolHandler {
   constructor(
-    private annotationSaveProcessor: AnnotationSaveProcessor,
     private objectFactory: ObjectFactory,
     sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade
   ) {
@@ -52,9 +50,8 @@ export class ManualDrawingAlignToolHandler extends CanvasToolHandler {
         this.canvas.add(point);
         pointsForThisStep.push(point);
 
-        // setting active run to the current points on the current manual align step, so active run can be used on undo
-        const serializesObjects = this.annotationSaveProcessor.serializeAllObjects(pointsForThisStep);
-        this.sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup(serializesObjects);
+        this.setCurrentToolPoints(pointsForThisStep);
+
         this.canvas.requestRenderAll();
       });
     }
@@ -90,8 +87,7 @@ export class ManualDrawingAlignToolHandler extends CanvasToolHandler {
       ObjectUtils.destroy(lastPoint);
       this.canvas.requestRenderAll();
 
-      const serializesObjects = this.annotationSaveProcessor.serializeAllObjects(pointsForThisStep);
-      this.sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup(serializesObjects);
+      this.setCurrentToolPoints(pointsForThisStep);
     }
   }
 
@@ -122,5 +118,15 @@ export class ManualDrawingAlignToolHandler extends CanvasToolHandler {
 
   protected resetToolState() {
     super.resetToolState();
+  }
+
+  private setCurrentToolPoints(pointsForThisStep: FabricManualDrawingAlignPoint[]) {
+    this.sharedGraphicalTakeoffFacade.setCanvasTool(
+      {
+        name: MiscFabricGroupType.manualDrawingAlign,
+        points: pointsForThisStep.map((p) => ({ x: p.left, y: p.top })),
+      },
+      false
+    );
   }
 }

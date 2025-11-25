@@ -20,7 +20,6 @@ import {
   VerticalLengths,
 } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import {
-  AnnotationReverter,
   CanvasManager,
   SharedGraphicalTakeoffFacade,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
@@ -74,7 +73,6 @@ export class CanvasComponent implements OnInit, AfterViewInit, OnDestroy {
   private canvasMaxZoomLevel: number;
 
   constructor(
-    private annotationReverter: AnnotationReverter,
     public canvasManager: CanvasManager,
     private stateService: StateService,
     private translocoService: TranslocoService,
@@ -113,6 +111,10 @@ export class CanvasComponent implements OnInit, AfterViewInit, OnDestroy {
         this.canvasManager.loadAnnotations(annotationGroups);
       });
     });
+
+    this.sharedGraphicalTakeoffFacade.reloadAnnotationsOnCanvas$.subscribe(() => {
+      this.canvasManager.loadAnnotations(this.annotationGroups());
+    });
   }
 
   ngOnInit() {
@@ -144,12 +146,6 @@ export class CanvasComponent implements OnInit, AfterViewInit, OnDestroy {
       this.stateService.showPointText$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedPointText) => {
         const showPointText = selectedPointText === PointTexts.showAlways;
         this.sharedGraphicalTakeoffFacade.setPointText(showPointText);
-      });
-
-      this.annotationReverter.annotationsReverted$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
-        this.canvasManager.clearSelection();
-        this.canvasManager.bindConnectedObjects();
-        this.canvasManager.bindObjectDecorations();
       });
 
       combineLatest([
