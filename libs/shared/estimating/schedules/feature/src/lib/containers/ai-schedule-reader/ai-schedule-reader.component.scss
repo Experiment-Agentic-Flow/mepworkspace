@@ -43,7 +43,7 @@
 //  background: $col_white !important;
 // }
 
-::ng-deep .dx-popup-content {
+::ng-deep #scheduleReaderPopup .dx-popup-content {
   padding: 0;
 }
 
@@ -141,7 +141,7 @@
   float: right;
 }
 
-::ng-deep #designationsAutoCreatePopup > div {
+::ng-deep #scheduleReaderPopup > div {
   border-radius: 8px;
 }
 

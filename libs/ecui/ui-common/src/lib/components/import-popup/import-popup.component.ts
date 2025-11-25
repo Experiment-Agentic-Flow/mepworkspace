@@ -5,7 +5,7 @@ import { FieldPath, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-c
 import { FieldInfoBase } from '@hcworkspace/ecui/utils-common-model';
 import { KeyboardEventKey } from '../common/keyboard';
 import { ListManagerComponent } from '../list-manager/list-manager.component';
-import { NgIf } from '@angular/common';
+
 import { PrimaryButtonComponent } from '../buttons/primary-button/primary-button.component';
 
 export class ImportOptions {
@@ -38,7 +38,7 @@ export class ImportOptions {
     "./import-popup.component.scss",
     "../modals/bs-modal.css"
   ],
-  imports: [TranslocoDirective, ListManagerComponent, NgIf, PrimaryButtonComponent]
+  imports: [TranslocoDirective, ListManagerComponent, PrimaryButtonComponent]
 })
 export class ImportPopupComponent implements OnDestroy {
   @Input() importOptions = new ImportOptions();

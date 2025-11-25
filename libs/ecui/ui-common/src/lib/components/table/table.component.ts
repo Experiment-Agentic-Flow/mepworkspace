@@ -13,7 +13,7 @@ import { BreadcrumbItem, BreadcrumbComponent } from '../breadcrumb/breadcrumb.co
 import { EmptyStateData, EmptyStateComponent } from '../empty-state/empty-state.component';
 import { FindState } from '../find/find-state';
 import { TextInputLogic } from '../textinput/logic/text-input-logic';
-import { NgClass, NgStyle, NgIf, NgFor } from '@angular/common';
+import { NgClass, NgStyle } from '@angular/common';
 import { SectionHeaderComponent } from '../section-header/section-header.component';
 import { TextInputComponent } from '../textinput/textinput.component';
 import { IconButtonComponent } from '../buttons/icon-button/icon-button.component';
@@ -43,7 +43,7 @@ export class TableGetRowInfo {
   selector: 'twineworkspace-table',
   templateUrl: './table.component.html',
   styleUrls: ['./table.component.scss'],
-  imports: [NgClass, NgStyle, SectionHeaderComponent, NgIf, BreadcrumbComponent, TextInputComponent, NgFor, IconButtonComponent, PrimaryButtonComponent, BsDropdownComponent, SortingColumnHeaderComponent, CdkDropList, CdkDrag, ClickOnEnterOrSpaceDirective, MoreMenuComponent, EmptyStateComponent]
+  imports: [NgClass, NgStyle, SectionHeaderComponent, BreadcrumbComponent, TextInputComponent, IconButtonComponent, PrimaryButtonComponent, BsDropdownComponent, SortingColumnHeaderComponent, CdkDropList, CdkDrag, ClickOnEnterOrSpaceDirective, MoreMenuComponent, EmptyStateComponent]
 })
 export class TableComponent implements OnInit {
   public focusOnTextInput = false;

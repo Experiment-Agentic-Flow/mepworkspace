@@ -2,7 +2,7 @@ import { Component, EventEmitter, Input, Output, ChangeDetectorRef, ElementRef, 
 import { TextInputComponent } from "../textinput/textinput.component";
 import { KeyboardEventKey } from '../common/keyboard';
 import { SpreadsheetClipboard } from "../../spreadsheet-clipboard/spreadsheet-clipboard";
-import { NgClass, NgStyle, NgIf } from "@angular/common";
+import { NgClass, NgStyle } from "@angular/common";
 import { FormsModule } from "@angular/forms";
 import { TextInputErrorComponent } from "../textinput/text-input-error/textinput-error.component";
 
@@ -13,7 +13,7 @@ import { TextInputErrorComponent } from "../textinput/text-input-error/textinput
         "./../textinput/textinput.component.css",
         "./plus-minus-textinput.component.scss"
     ],
-    imports: [NgClass, FormsModule, NgStyle, NgIf, TextInputErrorComponent]
+    imports: [NgClass, FormsModule, NgStyle, TextInputErrorComponent]
 })
 export class PlusMinusTextInputComponent extends TextInputComponent implements AfterViewInit {
     @Input() unitTextForNumber: string;
