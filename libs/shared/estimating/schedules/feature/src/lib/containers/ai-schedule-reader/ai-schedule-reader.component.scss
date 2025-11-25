@@ -25,6 +25,10 @@
   width: calc(100% - 210px);
 }
 
+.canvas-layout-left-panel {
+  margin-bottom: 16px;
+}
+
 //Keep for now as waiting on ux to see if this is needed
 // ::ng-deep .left-split-area.as-split-area {
 //   background: $col_white;
