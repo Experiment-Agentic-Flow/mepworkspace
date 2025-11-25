@@ -29,7 +29,7 @@ export class TrimbleAssemblySearchAdapter extends BaseAssemblySearchAdapter {
     pageSize: number,
     searchTerm: string
   ): Observable<AssemblyLibrarySearchResponse> {
-    return this.assemblyLibrarySearchService.getAssembliesByKeywordSearch(pageNumber, pageSize, searchTerm);
+    return this.assemblyLibrarySearchService.getSeededAssembliesByKeywordSearch(pageNumber, pageSize, searchTerm);
   }
 
   protected performCategorySearch(
@@ -37,6 +37,6 @@ export class TrimbleAssemblySearchAdapter extends BaseAssemblySearchAdapter {
     pageNumber: number,
     pageSize: number
   ): Observable<AssemblyLibrarySearchResponse> {
-    return this.assemblyLibrarySearchService.getAssemblies(filterKey, pageNumber, pageSize, this.orderBy);
+    return this.assemblyLibrarySearchService.getSeededAssemblies(filterKey, pageNumber, pageSize, this.orderBy);
   }
 }

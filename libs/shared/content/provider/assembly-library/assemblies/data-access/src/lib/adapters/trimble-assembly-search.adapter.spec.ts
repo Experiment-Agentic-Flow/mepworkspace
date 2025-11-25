@@ -55,47 +55,47 @@ describe('TrimbleAssemblySearchAdapter', () => {
   });
 
   describe('runPagedSearchQuery', () => {
-    it('should call getAssemblies when no filters provided', () => {
+    it('should call getSeededAssemblies when no filters provided', () => {
       const subject = TestBed.inject(TrimbleAssemblySearchAdapter);
       const svc = TestBed.inject(AssemblyLibrarySearchService);
       const filters: SearchFilterCategory[] = [];
       const pageNumber = 1;
       const pageSize = 50;
-      jest.spyOn(svc, 'getAssemblies').mockReturnValue(of({ items: [] } as any));
+      jest.spyOn(svc, 'getSeededAssemblies').mockReturnValue(of({ items: [] } as any));
 
       const emits: any[] = [];
       subject.runPagedSearchQuery({ pageNumber, pageSize, filters, searchTerm: '' }).subscribe((r) => emits.push(r));
 
-      expect(svc.getAssemblies).toHaveBeenCalledWith(undefined, pageNumber, pageSize, undefined);
+      expect(svc.getSeededAssemblies).toHaveBeenCalledWith(undefined, pageNumber, pageSize, undefined);
     });
 
-    it('should call getAssemblies with last filterKey when filters provided', () => {
+    it('should call getSeededAssemblies with last filterKey when filters provided', () => {
       const subject = TestBed.inject(TrimbleAssemblySearchAdapter);
       const svc = TestBed.inject(AssemblyLibrarySearchService);
       const filters = [{ filterKey: 'one' }, { filterKey: 'two' }] as SearchFilterCategory[];
       const pageNumber = 2;
       const pageSize = 25;
-      jest.spyOn(svc, 'getAssemblies').mockReturnValue(of({ items: [] } as any));
+      jest.spyOn(svc, 'getSeededAssemblies').mockReturnValue(of({ items: [] } as any));
 
       const emits: any[] = [];
       subject.runPagedSearchQuery({ pageNumber, pageSize, filters, searchTerm: '' }).subscribe((r) => emits.push(r));
 
-      expect(svc.getAssemblies).toHaveBeenCalledWith('two', pageNumber, pageSize, undefined);
+      expect(svc.getSeededAssemblies).toHaveBeenCalledWith('two', pageNumber, pageSize, undefined);
     });
 
-    it('should call getAssembliesByKeywordSearch for keyword searches and map results', () => {
+    it('should call getSeededAssembliesByKeywordSearch for keyword searches and map results', () => {
       const subject = TestBed.inject(TrimbleAssemblySearchAdapter);
       const svc = TestBed.inject(AssemblyLibrarySearchService);
 
       const paged = of({ totalItems: 3, items: [{ assemblyId: 'a' }, { assemblyId: 'b' }, { assemblyId: 'c' }] } as any);
-      jest.spyOn(svc, 'getAssembliesByKeywordSearch').mockReturnValue(paged);
+      jest.spyOn(svc, 'getSeededAssembliesByKeywordSearch').mockReturnValue(paged);
 
       const emits: any[] = [];
       subject.runPagedSearchQuery({ pageNumber: 1, pageSize: 10, filters: [], searchTerm: 'needle' }).subscribe((r) =>
         emits.push(r)
       );
 
-      expect(svc.getAssembliesByKeywordSearch).toHaveBeenCalledWith(1, 10, 'needle');
+      expect(svc.getSeededAssembliesByKeywordSearch).toHaveBeenCalledWith(1, 10, 'needle');
       expect(emits[0]).toEqual({
         totalCount: 3,
         data: [{ id: 'a', assemblyId: 'a', hasDetails: true }, { id: 'b', assemblyId: 'b', hasDetails: true }, { id: 'c', assemblyId: 'c', hasDetails: true }],
@@ -109,7 +109,7 @@ describe('TrimbleAssemblySearchAdapter', () => {
       const transloco = TestBed.inject(TranslocoService);
       const error = { status: 0, message: 'net' };
 
-      jest.spyOn(svc, 'getAssembliesByKeywordSearch').mockReturnValue(throwError(error));
+      jest.spyOn(svc, 'getSeededAssembliesByKeywordSearch').mockReturnValue(throwError(error));
       jest.spyOn(toast, 'error');
       const translateSpy = jest.spyOn(transloco, 'translate');
 
@@ -188,9 +188,9 @@ describe('TrimbleAssemblySearchAdapter with OrderBy', () => {
     });
   });
 
-  it('should pass orderBy when calling getAssemblies for category search', () => {
+  it('should pass orderBy when calling getSeededAssemblies for category search', () => {
     const svc = TestBed.inject(AssemblyLibrarySearchService);
-    jest.spyOn(svc, 'getAssemblies').mockReturnValue(of({ items: [] } as any));
+    jest.spyOn(svc, 'getSeededAssemblies').mockReturnValue(of({ items: [] } as any));
 
     const subject = TestBed.inject(TrimbleAssemblySearchAdapter);
     const emits: any[] = [];
@@ -198,7 +198,7 @@ describe('TrimbleAssemblySearchAdapter with OrderBy', () => {
       emits.push(r)
     );
 
-    expect(svc.getAssemblies).toHaveBeenCalledWith(undefined, 1, 50, orderBy);
+    expect(svc.getSeededAssemblies).toHaveBeenCalledWith(undefined, 1, 50, orderBy);
   });
 
   it('should pass orderBy into getRootFolders and getFoldersByParentId', () => {
