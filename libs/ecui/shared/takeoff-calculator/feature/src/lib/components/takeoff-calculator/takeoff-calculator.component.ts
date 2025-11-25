@@ -878,7 +878,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     return changed;
   }
 
-  clearPass(pass: Pass) {
+  private clearPass(pass: Pass) {
     pass.formulaId = "";
     pass.remark = "";
     pass.result.annotationId = "";

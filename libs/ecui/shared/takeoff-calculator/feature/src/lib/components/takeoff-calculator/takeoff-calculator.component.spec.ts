@@ -267,23 +267,18 @@ describe('TakeoffCalculatorComponent', () => {
     const onUpdateSpy = spyOn(component.updateQuantity, 'emit');
 
     component.passTable = new PassTable();
-    component.passTable.createNewPass(PassType.New, "", [new PassValue("", "sqft", 5)], new PassValue("", "sqft", 5));
+    component.passTable.createNewPass(PassType.New, 'remark', [new PassValue('test', 'ft', 5)], new PassValue('', 'ft', 10));
     
     let existingPass = component.passTable.passes.last();
     component.passTable.currentPassIndex = component.passTable.passes.indexOf(existingPass);
 
-    existingPass.values = [{ name: "test", value: 5, unit:"ft"}]
-    existingPass.result.value = 10;
-    existingPass.result.unit = "ft";
-    existingPass.remark = "remark";
-
     component.onUpdateClicked();
 
     expect(existingPass.values[0].value).toBe(0);
-    expect(existingPass.values[0].unit).toBe("ft");
+    expect(existingPass.values[0].unit).toBe('ft');
     expect(existingPass.result.value).toBe(0);
-    expect(existingPass.result.unit).toBe("ft");
-    expect(existingPass.remark).toBe("");
+    expect(existingPass.result.unit).toBe('ft');
+    expect(existingPass.remark).toBe('');
 
     expect(onUpdateSpy).toHaveBeenCalled();    
   });
