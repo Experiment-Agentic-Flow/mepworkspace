@@ -403,12 +403,14 @@ export class LinkedMeasurementsService {
     let fromUnit: string;
 
     if (unitTypeDisplayName === UnitTypeTypeName.Length) {
-      measurementFromValue = measurement.length;
+      // the AnnotationQuantityProcessor rounds lengths to 2 decimal places this way so we do that here for consistency
+      measurementFromValue = Number(measurement.length.toFixed(2));
       if (measurementFromValue !== 0) {
         fromUnit = this.getDrawingLengthUnit();
       }
     } else if (unitTypeDisplayName === UnitTypeTypeName.Area) {
-      measurementFromValue = measurement.area;
+      // the AnnotationQuantityProcessor rounds areas to 2 decimal places this way so we do that here for consistency      
+      measurementFromValue = Number(measurement.area.toFixed(2));
       if (measurementFromValue !== 0) {
         fromUnit = this.getDrawingAreaUnit();
       }
