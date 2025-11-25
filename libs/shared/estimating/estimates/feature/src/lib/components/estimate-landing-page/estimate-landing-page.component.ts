@@ -20,8 +20,8 @@ export class EstimateLandingPageComponent {
   estimateName = computed(() => this.selectedEstimate()?.name || '');
 
   constructor(
-    private estimatesApi: EstimatesApi,
-    private router: Router,
+    private readonly estimatesApi: EstimatesApi,
+    private readonly router: Router,
     private featureFlagsApi: FeatureFlagsApi
   ) {}
 
