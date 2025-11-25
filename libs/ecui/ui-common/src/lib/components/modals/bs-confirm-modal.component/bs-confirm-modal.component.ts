@@ -3,7 +3,7 @@ import { BaseModalData, BsBaseModal } from "../bs-base-modal";
 import { TextInputLogic } from "../../textinput/logic/text-input-logic";
 import { KeyboardEventKey } from '../../common/keyboard';
 import { FieldUtils } from "@hcworkspace/ecui/utils-common";
-import { NgClass, NgFor, NgIf } from "@angular/common";
+import { NgClass } from "@angular/common";
 import { FormsModule } from "@angular/forms";
 import { TextInputErrorComponent } from "../../textinput/text-input-error/textinput-error.component";
 import { PlusMinusTextInputComponent } from "../../plus-minus-textinput/plus-minus-textinput.component";
@@ -28,7 +28,7 @@ export class ConfirmModalData extends BaseModalData
   styleUrls: [
       "./../bs-modal.css"
   ],
-  imports: [NgClass, NgFor, NgIf, FormsModule, TextInputErrorComponent, PlusMinusTextInputComponent, PrimaryButtonComponent]
+  imports: [NgClass, FormsModule, TextInputErrorComponent, PlusMinusTextInputComponent, PrimaryButtonComponent]
 })
 export class BsConfirmModalComponent extends BsBaseModal {
   validatorKey: (logic: any) => boolean;
