@@ -10,7 +10,7 @@ import { ProjectFilesFacade } from '@hcworkspace/shared/platform/project-files/d
   imports: [CommonModule, ModelPanelComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './viewer-3d.component.html',
-  styleUrls: ['./viewer-3d.component.scss'],
+  styleUrls: ['./viewer-3d.component.scss', './viewer-3d-formatting-fix.scss'],
 })
 export class Viewer3dComponent implements OnInit, AfterViewInit {
   private featureFlagsApi = inject(FeatureFlagsApi);
@@ -24,7 +24,7 @@ export class Viewer3dComponent implements OnInit, AfterViewInit {
   viewerInstance: any = null; // Will hold the Web3D viewer instance
   
   // Track loaded TC models: modelId -> { url, fileId }
-  private loadedTCModels = new Map<string, { url: string; fileId: string }>();
+  private loadedTCModels = new Map<string, { url, fileId: string }>();
   
   // Track if toolbar should be shown
   // The toolbar needs to be initialized, but we load models via API instead of model-url attribute
