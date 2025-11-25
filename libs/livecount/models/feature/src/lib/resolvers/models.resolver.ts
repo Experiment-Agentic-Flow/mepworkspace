@@ -21,9 +21,7 @@ export class ModelsResolver {
   resolve(route: ActivatedRouteSnapshot, state: RouterStateSnapshot) {
     combineLatest([this.modelsFacade.modelsLoaded$, this.modelsFacade.models$, this.stateService.selectedEstimate$])
     .pipe(take(1)).subscribe(([loaded, models, estimate]) => {
-      if (!loaded || models?.length === 0 || models?.[0]?.estimateId !== estimate.id) {
-        this.modelsFacade.loadModels(estimate.id);
-      }
+      this.modelsFacade.loadModels(estimate.id);
     });
 
     const { extras: { state: { waitForResolver } = { waitForResolver: false } } = {} } =
