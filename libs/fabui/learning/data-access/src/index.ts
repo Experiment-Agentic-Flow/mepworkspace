@@ -7,6 +7,9 @@ export * from './lib/+state/facade';
 export * from './lib/+state/selectors';
 export * from './lib/+state/reducer';
 
+// Services
+export * from './lib/services/fabui-3d-viewer.service';
+
 // Models
 export * from './lib/models';
 
