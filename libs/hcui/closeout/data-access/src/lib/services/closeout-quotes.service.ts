@@ -29,10 +29,10 @@ export class CloseoutQuotesService {
    * @param quoteId The id of the quote to update
    * @param cost The new cost value
    */
-  updateQuoteCost(quoteId: string, cost: number): Observable<CloseoutQuote> {
+  updateQuoteCost(estimateId: string, quoteId: string, cost: number): Observable<CloseoutQuote> {
     return this.httpClient.patch<CloseoutQuote>(
       `${this.closeoutBaseUri}/quotes/quote`,
-      { Id: quoteId, Cost: cost }
+      { EstimateId: estimateId, Id: quoteId, Cost: cost }
     );
   }
 
@@ -42,10 +42,10 @@ export class CloseoutQuotesService {
    * @param costAdjPercent The new cost adjustment percentage
    * @param costAdjAmount The new cost adjustment amount
    */
-  updateQuoteCostAdjustment(quoteId: string, costAdjPercent?: number, costAdjAmount?: number): Observable<CloseoutQuote> {
+  updateQuoteCostAdjustment(estimateId: string, quoteId: string, costAdjPercent?: number, costAdjAmount?: number): Observable<CloseoutQuote> {
     return this.httpClient.patch<CloseoutQuote>(
       `${this.closeoutBaseUri}/quotes/quote`,
-      { Id: quoteId, CostAdjPercent: costAdjPercent, CostAdjAmount: costAdjAmount }
+      { EstimateId: estimateId, Id: quoteId, CostAdjPercent: costAdjPercent, CostAdjAmount: costAdjAmount }
     );
   }
 
@@ -54,10 +54,10 @@ export class CloseoutQuotesService {
    * @param quoteId The id of the quote to update
    * @param tax The new tax value
    */
-  updateQuoteTax(quoteId: string, tax: number): Observable<CloseoutQuote> {
+  updateQuoteTax(estimateId: string, quoteId: string, tax: number): Observable<CloseoutQuote> {
     return this.httpClient.patch<CloseoutQuote>(
       `${this.closeoutBaseUri}/quotes/quote`,
-      { Id: quoteId, Tax: tax }
+      { EstimateId: estimateId,Id: quoteId, Tax: tax }
     );
   }
   
@@ -66,10 +66,10 @@ export class CloseoutQuotesService {
    * @param quoteId The id of the quote to update
    * @param markup The new markup value
    */
-  updateQuoteMarkup(quoteId: string, markup: number): Observable<CloseoutQuote> {
+  updateQuoteMarkup(estimateId: string,quoteId: string, markup: number): Observable<CloseoutQuote> {
     return this.httpClient.patch<CloseoutQuote>(
       `${this.closeoutBaseUri}/quotes/quote`,
-      { Id: quoteId, Markup: markup }
+      { EstimateId: estimateId, Id: quoteId, Markup: markup }
     );
   }
 
@@ -78,10 +78,10 @@ export class CloseoutQuotesService {
    * @param quoteId The id of the quote to update
    * @param overhead The new overhead value
    */
-  updateQuoteOverhead(quoteId: string, overhead: number): Observable<CloseoutQuote> {
+  updateQuoteOverhead(estimateId: string,quoteId: string, overhead: number): Observable<CloseoutQuote> {
     return this.httpClient.patch<CloseoutQuote>(
       `${this.closeoutBaseUri}/quotes/quote`,
-      { Id: quoteId, Overhead: overhead }
+      { EstimateId: estimateId, Id: quoteId, Overhead: overhead }
     );
   }
   

@@ -30,6 +30,7 @@ import { ProjectsActions } from '@hcworkspace/shared/platform/projects/data-acce
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { filter, map, mergeMap, tap, withLatestFrom } from 'rxjs/operators';
 import * as OrchestrationActions from './orchestration.actions';
+import { EstimateLastOpenedService } from '@hcworkspace/shared/estimating/estimates/feature';
 
 @Injectable()
 export class OrchestrationEffects {
@@ -39,7 +40,8 @@ export class OrchestrationEffects {
     private featureFlagsApi: FeatureFlagsApi,
     private licenseFacade: LicenseFacade,
     private livecountJobsFacade: LivecountJobsFacade,
-    private router: Router
+    private router: Router,
+    private estimateLastOpenedService: EstimateLastOpenedService
   ) {}
 
   loadSettings$ = createEffect(() =>
@@ -173,7 +175,9 @@ export class OrchestrationEffects {
           }))
         )
       ),
-      mergeMap(([_, { model3DAccess }]) => {
+      mergeMap(([estimateAction, { model3DAccess }]) => {
+        // Update the last opened timestamp for newly created estimates
+        this.estimateLastOpenedService.updateEstimateLastOpened(estimateAction.estimate.id);
         const routePath = model3DAccess ? ROUTE_PATHS.MODELS : ROUTE_PATHS.DRAWINGS;
         this.router.navigate([routePath], { state: { waitForResolver: false } });
         return [LayersActions.initializeEstimateTree(), AnnotationsActions.updateCurrentAdderOrElevationValue(null)];

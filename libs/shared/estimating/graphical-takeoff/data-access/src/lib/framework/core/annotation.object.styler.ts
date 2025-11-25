@@ -73,6 +73,7 @@ export class AnnotationObjectStyler {
         AnnotationGroupType.rectangle,
         AnnotationGroupType.rectangularWorkspace,
         AnnotationGroupType.areaTakeoff,
+        AnnotationGroupType.avoidanceArea,
       ].includes(obj.groupType) ||
       [AnnotationType.amorphousVertex, AnnotationType.circle].includes(obj.type) ||
       (obj.groupType === AnnotationGroupType.arrow && obj.type === AnnotationType.triangle)
@@ -111,6 +112,7 @@ export class AnnotationObjectStyler {
       obj.type === AnnotationType.polygonWorkspace ||
       obj.type === AnnotationType.rectangle ||
       obj.type === AnnotationType.polygon ||
+      obj.type === AnnotationType.avoidanceArea ||
       obj.groupType === MiscFabricGroupType.patternSearchBox
     ) {
       objectStyles.fill = this.convertHexToRGBA(objectStyles.fill, StyleConstants.STYLE_OPTIONS.fillOpacity);

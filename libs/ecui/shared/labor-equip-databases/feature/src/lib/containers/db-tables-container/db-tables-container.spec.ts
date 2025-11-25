@@ -89,32 +89,30 @@ describe(LabEqDatabaseTablesContainer.name, () => {
 
     beforeEach(async () => {
       await TestBed.configureTestingModule({
-            declarations: [
-                LabEqDatabaseTablesContainer,
-                MockComponent(LabEqDbTableComponent)
-            ],
-            imports: [
-                UtilsCommonModule,
-                UiCommonModule,
-                FormsModule,
-                HttpClientModule,
-                TranslocoTestingModule.forRoot({
+        imports: [
+            UtilsCommonModule,
+            UiCommonModule,
+            FormsModule,
+            HttpClientModule,
+            TranslocoTestingModule.forRoot({
                 langs: { en: {} },
                 translocoConfig: {
-                  availableLangs: ['en'],
-                   defaultLang: 'en',
+                    availableLangs: ['en'],
+                    defaultLang: 'en',
                 }
-              }),
-                TranslocoLocaleModule,
-                StoreModule.forRoot({})
-            ],
-            providers: [
-                        { provide: Store },
-                { provide: FeatureFlagsApi, useFactory: () => featureFlagsApiStub },
-                { provide: LabEqDbsFacade, useFactory: () => LabEqDbFacadeStub },
-                { provide: LaborEquipDatabasesConfig, useValue: { costLibraryURI: 'http://localhost:49792/labeqdbs' } },
-                { provide: SnackbarService, useFactory: () => snackBarServiceStub },
-            ]
+            }),
+            TranslocoLocaleModule,
+            StoreModule.forRoot({}),
+            LabEqDatabaseTablesContainer,
+            MockComponent(LabEqDbTableComponent)
+        ],
+        providers: [
+            { provide: Store },
+            { provide: FeatureFlagsApi, useFactory: () => featureFlagsApiStub },
+            { provide: LabEqDbsFacade, useFactory: () => LabEqDbFacadeStub },
+            { provide: LaborEquipDatabasesConfig, useValue: { costLibraryURI: 'http://localhost:49792/labeqdbs' } },
+            { provide: SnackbarService, useFactory: () => snackBarServiceStub },
+        ]
         }).compileComponents();
     });
 

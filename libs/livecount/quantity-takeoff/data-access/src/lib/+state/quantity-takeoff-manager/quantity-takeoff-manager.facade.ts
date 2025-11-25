@@ -3,7 +3,7 @@ import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import * as quantityTakeoffManagerAction from './quantity-takeoff-manager.actions';
 import * as quantityTakeoffManagerQuery from './quantity-takeoff-manager.selectors';
-import { QuantityTakeoffItem, RestoreTakeoffQuantity } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { map, Subject, merge } from 'rxjs';
 import { Model3D } from '@hcworkspace/livecount/models/model';
 import { ChangeSetUpdateRequest } from '../../models/change-set-details';
@@ -30,7 +30,6 @@ export class QuantityTakeoffManagerFacade {
   connectModelsDataProcessed$ = this.store.select(quantityTakeoffManagerQuery.getConnectModelsDataProcessed);
   getFieldsToProject$ = this.store.select(quantityTakeoffManagerQuery.getFieldsToProject);
   isElementResetting$ = this.store.select(quantityTakeoffManagerQuery.getIsElementResetting);
-
   isQuantityTakeoffLoading = this.store.selectSignal(quantityTakeoffManagerQuery.getIsQuantityTakeoffLoading);
 
   publishTakeoffDataResponse$ = merge(
@@ -127,8 +126,8 @@ export class QuantityTakeoffManagerFacade {
     this.store.dispatch(quantityTakeoffManagerAction.setFieldsToProject({ value }));
   }
 
-  addTakeoffEntry(manualTakeoffEntries: ConnectFileItem[]) {
-    this.store.dispatch(quantityTakeoffManagerAction.addTakeoffEntry({ manualTakeoffEntries }));
+  addTakeoffEntry(manualTakeoffEntries: ConnectFileItem[], parentToUpdate?: ConnectFileItem) {
+    this.store.dispatch(quantityTakeoffManagerAction.addTakeoffEntry({ manualTakeoffEntries, parentToUpdate }));
   }
 
   deleteManualTakeoff(id: string) {

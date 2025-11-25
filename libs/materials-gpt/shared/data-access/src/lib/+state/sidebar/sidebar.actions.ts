@@ -7,3 +7,10 @@ export const updateSidebarState = createAction(
   props<{ restoredState: SidebarState }>()
 );
 export const resetState = createAction('[Sidebar] Reset State');
+
+export const toggleSidebar = createAction(
+  '[Sidebar] Toggle Sidebar',
+  props<{ toggleSidebar: boolean }>()
+);
+
+export const resetToggleSidebar = createAction('[Sidebar] Reset Toggle Sidebar');

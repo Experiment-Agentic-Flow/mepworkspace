@@ -1,5 +1,5 @@
 import { Component, Input, ViewChild, Output, EventEmitter } from '@angular/core';
-import { TranslocoService } from '@jsverse/transloco';
+import { TranslocoService, TranslocoDirective } from '@jsverse/transloco';
 import { Guid } from 'guid-typescript';
 import { EditingViewSortInfo, SortData } from '../group-sort-model';
 import { FieldInfo } from '@hcworkspace/ecui/utils-common-model';
@@ -9,12 +9,16 @@ import { FieldInfoSelectionMode, FieldInfoHeaderMode } from '../../../components
 import { FieldChooserFieldInfo } from '../../../components/field-list/field-list.model';
 import { KeyboardEventKey } from '../../../components/common/keyboard';
 import { GroupMode, ViewSortInfo } from '../../../view/view-info';
+import { NgClass } from '@angular/common';
+import { FieldListDropdownComponent as FieldListDropdownComponent_1 } from '../../field-list-dropdown/field-list-dropdown.component';
+import { ClickOnEnterOrSpaceDirective } from '@hcworkspace/ecui/utils-common';
+import { FormsModule } from '@angular/forms';
 
 @Component({
   selector: 'twineworkspace-group-sort-row',
   templateUrl: './group-sort-row.component.html',
   styleUrls: ['./group-sort-row.component.scss'],
-  standalone: false
+  imports: [TranslocoDirective, FieldListDropdownComponent_1, ClickOnEnterOrSpaceDirective, NgClass, FormsModule]
 })
 export class GroupSortRowComponent {
   @ViewChild('fieldListDropdownPanel')

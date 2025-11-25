@@ -1,6 +1,6 @@
 import { CostType } from './CostType';
-import { CostTypeFlags, CostCategory } from "@hcworkspace/ecui/shared/cost-library/data-access";
-import { CostType as CostTypeVM } from "@hcworkspace/ecui/shared/cost-types/data-access";
+import { CostTypeFlags, CostCategory } from "@hcworkspace/ecui/shared/cost-types/model";
+import { CostType as CostTypeVM } from "@hcworkspace/ecui/shared/cost-types/model";
 
 describe('Cost Type', () => {
     let costType: CostType;

@@ -11,6 +11,7 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockModule } from 'ng-mocks';
 import { of } from 'rxjs';
 import { ManageTypicalsComponent } from './manage-typicals.component';
+import { signal } from '@angular/core';
 
 describe('ManageTypicalsComponent', () => {
   let component: ManageTypicalsComponent;
@@ -60,7 +61,7 @@ describe('ManageTypicalsComponent', () => {
     };
 
     const wbsHcuiApiStub = {
-      customerForestId$: of('123456'),
+      customerForestId: signal('123456'),
     };
 
     await TestBed.configureTestingModule({
@@ -466,7 +467,7 @@ describe('ManageTypicalsComponent', () => {
       const createTypicalSpy = jest.spyOn(typicalsFacade, 'createTypical');
 
       const wbsApi: HcuiWbsApi = TestBed.inject(HcuiWbsApi);
-      wbsApi.customerForestId$ = of('123456');
+      wbsApi.customerForestId = signal('123456');
 
       const wbsTag: WbsTagForTypical = { id: '123', name: 'tag', quantity: 3 };
       component.onWbsTagListUpdated(wbsTag);

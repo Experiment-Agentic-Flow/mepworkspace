@@ -110,21 +110,11 @@ export class TakeoffItemGridConfig {
    */
   public async initializeConfigurations(): Promise<void> {
     this.options = createGridOptions({
-      columns: this.getGridColumns(),
+      columns: this.getAllApplicableColumns(),
       toolbarOptions: createToolbarOptions(),
     });
     const userId = await firstValueFrom(this.stateService.userId$);
     this.options.stateStoring.storageKey = `takeoff-manager-grid-user-state-${userId}`;
-  }
-
-  getGridColumns(): MEPColumnOptions[] {
-    return [
-      this.takeoffItemGridColumnDefinition.itemDescription,
-      this.takeoffItemGridColumnDefinition.itemType,
-      this.takeoffItemGridColumnDefinition.origin,
-      this.takeoffItemGridColumnDefinition.documentName,
-      this.takeoffItemGridColumnDefinition.count,
-    ];
   }
 
   getOriginValues = (): OriginTypeTranslated[] => {
@@ -189,17 +179,17 @@ export class TakeoffItemGridConfig {
   private getDocumentName = (cell) => {
     const documentNames: { id: string; name: string }[] = this.stateService.getAllDocumentNames();
 
-    if(!!cell.data.jobModelId) {
+    if (!!cell.data.jobModelId) {
       const jobModelId = cell.data.jobModelId;
       const jobModelDocument = documentNames.find((doc) => doc.id === jobModelId);
-    
+
       return jobModelDocument.name;
     }
 
     const drawingIds = Object.keys(cell.data)
       .filter((key) => !!cell.data[key]?.annotationId)
       .map((key) => cell.data[key].drawingId)
-      .filter(drawingId => !!drawingId);
+      .filter((drawingId) => !!drawingId);
 
     return [...new Set(drawingIds)]
       .map((drawingId) => {
@@ -280,7 +270,7 @@ export class TakeoffItemGridConfig {
         return [
           ...result,
           ...model.activeProperties.map((prop) =>
-            this.getPropertiesColumnConfiguration(`${prop.propertyName},${prop.pSetName}`)
+            this.getPropertiesColumnConfiguration(`${prop.propertyName},${prop.pSetName}_${model.id}`)
           ),
         ];
       }

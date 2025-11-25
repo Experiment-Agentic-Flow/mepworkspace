@@ -1,0 +1,59 @@
+import { Action } from "@ngrx/store";
+import { DistributorSummary } from "../../models/responses/distributor-summary.model";
+import { SearchDistributorBranches as SearchDistributorBranchesRequest } from "../../models/requests/search-distributor-branches.model";
+import { CompanySearchResults } from "../../models/responses/company-search-results.model";
+import { CompanySummary } from "../../models/responses/company-summary.model";
+
+export enum AdminAssistActionTypes {
+  ResetDistributorSummaryCache = '[Admin Assist] Reset Distributor Summary Cache',
+
+  LoadDistributorSummary = '[Admin Assist] Load Distributor Summary',
+  LoadDistributorSummarySuccess = '[Admin Assist] Load Distributor Summary Success',
+  LoadDistributorSummaryFailure = '[Admin Assist] Load Distributor Summary Failure',
+
+  SearchDistributorBranches = '[Admin Assist] Search Distributor Branches',
+  SearchDistributorBranchesSuccess = '[Admin Assist] Search Distributor Branches Success',
+  SearchDistributorBranchesFailure = '[Admin Assist] Search Distributor Branches Failure'
+}
+
+export class ResetDistributorSummaryCache implements Action {
+  readonly type = AdminAssistActionTypes.ResetDistributorSummaryCache;
+}
+
+export class LoadDistributorSummary implements Action {
+  readonly type = AdminAssistActionTypes.LoadDistributorSummary;
+}
+
+export class LoadDistributorSummarySuccess implements Action {
+  readonly type = AdminAssistActionTypes.LoadDistributorSummarySuccess;
+  constructor(public distributorSummary: DistributorSummary) {}
+}
+
+export class LoadDistributorSummaryFailure implements Action {
+  readonly type = AdminAssistActionTypes.LoadDistributorSummaryFailure;
+  constructor(public error: any) {}
+}
+
+export class SearchDistributorBranches implements Action {
+  readonly type = AdminAssistActionTypes.SearchDistributorBranches;
+  constructor(public request: SearchDistributorBranchesRequest) {}
+}
+
+export class SearchDistributorBranchesSuccess implements Action {
+  readonly type = AdminAssistActionTypes.SearchDistributorBranchesSuccess;
+  constructor(public companySearchResults: CompanySearchResults<CompanySummary>) {}
+}
+
+export class SearchDistributorBranchesFailure implements Action {
+  readonly type = AdminAssistActionTypes.SearchDistributorBranchesFailure;
+  constructor(public error: any) {}
+}
+
+export type AdminAssistActionsUnion =
+  | ResetDistributorSummaryCache
+  | LoadDistributorSummary
+  | LoadDistributorSummarySuccess
+  | LoadDistributorSummaryFailure
+  | SearchDistributorBranches
+  | SearchDistributorBranchesSuccess
+  | SearchDistributorBranchesFailure;

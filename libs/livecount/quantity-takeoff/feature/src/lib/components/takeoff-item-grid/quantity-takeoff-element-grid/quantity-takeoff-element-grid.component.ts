@@ -1,5 +1,6 @@
 import { Component, EventEmitter, OnInit, Output, OnDestroy, AfterViewInit, Input, ViewChild } from '@angular/core';
 import {
+  MEPColumnOptions,
   MEPGridComponent,
   MEPGridOptions,
   createExtensionMethods,
@@ -9,9 +10,15 @@ import { TakeoffItemGridConfig } from '../configuration/takeoff-item-grid-config
 import { QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { QuantityTakeoffManagerFacade } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { BehaviorSubject, Subject, takeUntil } from 'rxjs';
+import { filter, pairwise } from 'rxjs/operators';
+import { OriginType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { QuantityTakeoffGridExtensionMethods } from '../configuration/quantity-takeoff-grid-extension-methods';
 import { CellClickEvent } from 'devextreme/ui/data_grid';
 import { clearSelectedAnnotation } from '../../../constants/constants';
+import { cloneDeep } from 'lodash';
+import { QuantityTakeoffGridsInteractionService } from '../../../services/quantity-takeoff-grids-interaction.service';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { AddTakeoffWorkflow } from '../../../models/add-takeoff-workflow.enum';
 
 @Component({
   selector: 'mep-quantity-takeoff-element-grid',
@@ -28,6 +35,7 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
   private selectedRows = new BehaviorSubject<QuantityTakeoffItem[]>([]);
 
   @Input() id: any;
+  @Input() columns: MEPColumnOptions[];
   @Input() selectedEstimateId: string;
   @Input() gridState: any;
   @Input() set scrollLeft(value: number) {
@@ -44,8 +52,11 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
 
   constructor(
     private gridConfig: TakeoffItemGridConfig,
-    private quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade
-  ) {}
+    private quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade,
+    private quantityTakeoffGridsInteractionService: QuantityTakeoffGridsInteractionService
+  ) {
+    this.setUpAddElementSubscription();
+  }
 
   ngOnInit(): void {
     this.setUpGridOptions();
@@ -60,7 +71,7 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
           row.parentId !== null &&
           this.selectedRow &&
           this.selectedRow?.parentId !== null &&
-          this.selectedRow?.parentId !== row.parentId // takeoff element from a different parent is selected
+          this.selectedRow?.parentId !== row.parentId
         ) {
           this.doNotTriggerOnSelectionChanged = true;
           this.elementGrid.dxGrid?.instance?.deselectRows([this.selectedRow.id]);
@@ -88,7 +99,6 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
 
   ngAfterViewInit(): void {
     this.setGridState();
-    this.elementGrid.dxGrid?.instance.columnOption(this.gridConfig.rowSelector, 'fixed', true);
     this.elementGrid.dxGrid?.instance.on('cellClick', this.onCellClick);
   }
 
@@ -108,13 +118,14 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
   }
 
   private setUpGridOptions() {
-    let gridColumns = this.gridConfig.getGridColumns();
-    gridColumns = gridColumns.map((col) => ({
+    let clonedColumns = cloneDeep(this.columns);
+    clonedColumns = clonedColumns.map((col) => ({
       ...col,
       allowFiltering: false,
     }));
+
     this.gridOptions = createGridOptions({
-      columns: gridColumns,
+      columns: clonedColumns,
     });
     this.gridOptions.showColumnHeaders = false;
     this.gridOptions.scrolling = {
@@ -132,15 +143,12 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.disabled = false;
     this.gridOptions.sorting.mode = 'multiple';
-    this.gridOptions.remoteOperations = {
-      filtering: true,
-    };
     this.gridOptions.dataSource = this.buildStore();
     this.gridOptions.editing.trimValues = true;
     this.gridOptions.selection.showRowSelector = true;
     this.gridOptions.extensionMethods = createExtensionMethods(<QuantityTakeoffGridExtensionMethods>{
       loadCellLookupData: this.gridConfig.loadItemTypeCellLookupData,
-      customCellDisplayValue: this.gridConfig.getCustomCellDisplayValue,
+      getQuantityCellPropertyType: this.gridConfig.getQuantityCellPropertyType,
     });
     this.gridOptions.onSelectionChanged = (e) => this.onSelectionChanged(e);
     this.gridOptions.onContentReady = (e) => this.onContentReady(e);
@@ -148,6 +156,27 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
     this.gridOptions.onRowUpdated = (e) => this.onRowUpdated(e);
     this.gridOptions.onEditingStart = (e) => this.onEditingStart(e);
     this.gridOptions.onCellPrepared = (e) => this.onCellPrepared(e);
+    this.gridOptions.onInitNewRow = (e) => this.onInitNewRow(e);
+    this.gridOptions.onToolbarPreparing = (e) => {
+      e.toolbarOptions.visible = false;
+    };
+  }
+
+  private onInitNewRow(e): void {
+    const dataSource = e.component.getDataSource();
+    const currentElementCount = dataSource?.totalCount() || 0;
+    const elementSequence = currentElementCount + 1;
+    const baseDescription = this.selectedRow?.itemDescription || '';
+
+    e.data.itemDescription = `${baseDescription} (${elementSequence})`;
+    e.data.itemType = this.selectedRow?.itemType ?? '';
+    e.data.origin = OriginType.manual;
+    e.data.parentId = this.selectedRow?.id;
+
+    // Preserve jobModelId from parent if it originated from a 3D model or has mixed origins
+    if (this.selectedRow?.origin === OriginType.model3D || this.selectedRow?.origin === OriginType.varies) {
+      e.data.jobModelId = this.selectedRow.jobModelId;
+    }
   }
 
   private onEditingStart(e): void {
@@ -210,4 +239,60 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
       }
     }
   };
+
+  private scrollElementGridToTop(): void {
+    const scrollable = this.elementGrid?.dxGrid?.instance?.getScrollable();
+    scrollable?.scrollTo({ top: 0, left: this.parentGridScrollValue ?? 0 });
+  }
+
+  private async handleAddManualElementToItem(): Promise<void> {
+    const gridInstance = this.elementGrid?.dxGrid?.instance;
+    const dataSource = gridInstance.getDataSource();
+
+    try {
+      await dataSource.load();
+    } catch (error) {
+      console.error('Failed to load element data source before adding row', error);
+      return;
+    }
+
+    this.scrollElementGridToTop();
+    gridInstance.option('editing.mode', 'batch');
+    gridInstance.addRow();
+  }
+
+  private setUpAddElementSubscription(): void {
+    this.quantityTakeoffGridsInteractionService.addElementToGrid$
+      .pipe(
+        filter((parentId) => parentId === this.id),
+        takeUntilDestroyed()
+      )
+      .subscribe(() => {
+        this.handleAddManualElementToItem();
+      });
+
+    this.quantityTakeoffGridsInteractionService.commitAddedElement$
+      .pipe(
+        filter((parentId) => parentId === this.id),
+        takeUntilDestroyed()
+      )
+      .subscribe(() => {
+        this.elementGrid.dxGrid.instance.saveEditData();
+      });
+
+    this.quantityTakeoffGridsInteractionService.activeAddTakeoffWorkflow$
+      .pipe(
+        pairwise(),
+        filter(
+          ([previousWorkflow, currentWorkflow]) =>
+            previousWorkflow === AddTakeoffWorkflow.AddElement &&
+            currentWorkflow === AddTakeoffWorkflow.None &&
+            this.elementGrid.dxGrid.instance.option('editing.mode') === 'batch'
+        ),
+        takeUntilDestroyed()
+      )
+      .subscribe(() => {
+        this.elementGrid.dxGrid.instance.option('editing.mode', 'cell');
+      });
+  }
 }

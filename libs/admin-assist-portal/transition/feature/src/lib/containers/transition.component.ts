@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AdminAssistPortalRoutes } from '@hcworkspace/admin-assist-portal/settings/admin-assist-portal-routes';
 import { MepAuthenticateFacade, MepCredentialService } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { take } from 'rxjs';
+import { filter, switchMap, take, tap } from 'rxjs';
 
 @Component({
   selector: 'mep-transition',
@@ -21,27 +21,32 @@ export class TransitionComponent {
   ) {
     const prevUrl = this.router.getCurrentNavigation()?.previousNavigation?.finalUrl?.toString();
 
-    this.mepAuthenticateFacade.hasIdToken$.pipe(take(1)).subscribe((hasIdToken) => {
-      if (!hasIdToken) {
+    this.mepAuthenticateFacade.token$.pipe(take(1)).subscribe((token) => {
+      if (token) {
+        this.mepAuthenticateFacade.validAuthentication$.pipe(take(1)).subscribe((validAuthentication) => { 
+          if (!validAuthentication) { 
+            this.mepAuthenticateFacade.authenticatedLogin(); 
+            
+            this.mepAuthenticateFacade.tokenRefreshSuccess$.pipe(take(1)).subscribe(() => { 
+              this.router.navigate([`/${AdminAssistPortalRoutes.Home}`]); 
+            }); 
+          } 
+        });
+      } else {   
         this.activatedRoute.queryParams.pipe(take(1)).subscribe((queryParams) => {
           const redirectUrl = this.mepCredentialService.redirectUrl;
           const clientIdQ = this.mepCredentialService.clientIdQ;
           const clientId = this.mepCredentialService.consumerKey;
           const productId = this.mepCredentialService.productId;
-          const { code, accesstoken, token } = queryParams;
-          const accessToken = accesstoken || token;
+          const { code} = queryParams;
 
           switch(true) {
-            case accessToken !== undefined: 
-              this.mepAuthenticateFacade.authorize(accessToken);
-              break;
-
-          case code === undefined && prevUrl === `/${AdminAssistPortalRoutes.Login}`:
+            case code === undefined && prevUrl !== undefined:
               const tpaasUrl = this.mepCredentialService.tpaasUrl;
               this.window.location.href = tpaasUrl + redirectUrl + clientIdQ + clientId;
               break;
 
-            case code === undefined:
+            case code === undefined && prevUrl === undefined:
               this.router.navigate([`/${AdminAssistPortalRoutes.Login}`]);
               break;
 

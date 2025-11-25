@@ -50,7 +50,7 @@ export class LabEqDbTableDefinition {
   }
 
   set selectedId(value: string) {
-    this.selectedRow = this.items.firstOrDefault(item => item.id === value);
+    this.selectedRow = this.items.find(item => item.id === value);
   }
 
   constructor(tableType: TableType, private translation: TranslocoService, snackbarService: SnackbarService) {
@@ -63,7 +63,7 @@ export class LabEqDbTableDefinition {
     this.findState = new FindState(translation, snackbarService);
     this.columnInfos = this.createTableColumnInfos();    
 
-    this.hasCodeField = this.columnInfos.any(ci => ci.fieldName == FieldPath.nameof<LabEqItemRow>("code"));
+    this.hasCodeField = this.columnInfos.some(ci => ci.fieldName == FieldPath.nameof<LabEqItemRow>("code"));
     this.initialSortFieldName = this.columnInfos[0].fieldName;
     if (this.hasCodeField)
       this.textInputFieldNames = [FieldPath.nameof<LabEqItemRow>("code"), FieldPath.nameof<LabEqItemRow>("name")];
@@ -160,7 +160,7 @@ export class LabEqDbTableDefinition {
       if (!this.selectedId)
         return undefined;
 
-      const selectedItem = this.items.firstOrDefault(item => item.id === this.selectedId);
+      const selectedItem = this.items.find(item => item.id === this.selectedId);
       const rowIndex = selectedItem ? this.items.indexOf(selectedItem) : 0;
       return { rowIndex: rowIndex, columnIndex: 0 };
     };

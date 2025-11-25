@@ -269,7 +269,7 @@ namespace hcui_e2e.Helpers.Common
       _projectHelper.CreateProject("ProjectTest");
       _estimatesPage.IsEstimatesPageVisible();
       _estimateHelper.CreateNECANormalEstimate();
-      _takeoffOptionsPage.ClickContinueWithDrawingButton();
+      _estimateHelper.ClickAddDrawingsInEstimateLandingPage();
     }
 
     public void CommonStepsTillNECANormalTakeOffWithoutDrawings()
@@ -280,7 +280,7 @@ namespace hcui_e2e.Helpers.Common
       _projectHelper.CreateProject("ProjectTest");
       _estimatesPage.IsEstimatesPageVisible();
       _estimateHelper.CreateNECANormalEstimate();
-      _takeoffOptionsPage.ClickContinueWithoutDrawingButton();
+      _estimateHelper.ClickPerformTakeoffInEstimateLandingPage();
     }
 
     public void CommonStepsTillNECADifficultTakeOffWithoutDrawings()
@@ -291,7 +291,7 @@ namespace hcui_e2e.Helpers.Common
       _projectHelper.CreateProject("ProjectTest");
       _estimatesPage.IsEstimatesPageVisible();
       _estimateHelper.CreateNECADifficultEstimate();
-      _takeoffOptionsPage.ClickContinueWithoutDrawingButton();
+      _estimateHelper.ClickPerformTakeoffInEstimateLandingPage();
     }
 
     public void CommonStepsTillNECAVeryDifficultTakeOffWithoutDrawings()
@@ -302,7 +302,7 @@ namespace hcui_e2e.Helpers.Common
       _projectHelper.CreateProject("ProjectTest");
       _estimatesPage.IsEstimatesPageVisible();
       _estimateHelper.CreateNECAVeryDifficultEstimate();
-      _takeoffOptionsPage.ClickContinueWithoutDrawingButton();
+      _estimateHelper.ClickPerformTakeoffInEstimateLandingPage();
     }
 
     public void CommonStepsTillMCAATakeOffWithoutDrawings()
@@ -314,7 +314,7 @@ namespace hcui_e2e.Helpers.Common
       _projectHelper.CreateProject("ProjectTest");
       _estimatesPage.IsEstimatesPageVisible();
       _estimateHelper.CreateMechanicalMCAAEstimate();
-      _takeoffOptionsPage.ClickContinueWithoutDrawingButton();
+      _estimateHelper.ClickPerformTakeoffInEstimateLandingPage();
     }
 
     public void CommonStepsTillTakeOffWithDrawings(bool NECANormal = false)
@@ -331,7 +331,7 @@ namespace hcui_e2e.Helpers.Common
       {
         _estimateHelper.CreateEstimate();
       }
-      _takeoffOptionsPage.ClickContinueWithDrawingButton();
+      _estimateHelper.ClickAddDrawingsInEstimateLandingPage();
     }
 
     public void CommonStepsTillTakeOffWithoutDrawings()
@@ -341,7 +341,7 @@ namespace hcui_e2e.Helpers.Common
       _estimateHelper.NavigateToAllEstimates();
       _estimatesPage.IsEstimatesPageVisible();
       _estimateHelper.CreateEstimate();
-      _takeoffOptionsPage.ClickContinueWithoutDrawingButton();
+      _estimateHelper.ClickPerformTakeoffInEstimateLandingPage();
     }
 
     public void CommonStepsTillLaborTakeOffWithoutDrawings(string estimateType)
@@ -372,7 +372,7 @@ namespace hcui_e2e.Helpers.Common
           _estimateHelper.CreateLaborEstimate(_createLabor3EstimateData);
           break;
       }
-      _takeoffOptionsPage.ClickContinueWithoutDrawingButton();
+      _estimateHelper.ClickPerformTakeoffInEstimateLandingPage();
     }
 
     public void CommonStepsToAddACountBasedItemLibraryItemToFavorite()
@@ -754,7 +754,7 @@ namespace hcui_e2e.Helpers.Common
     public void CommonStepsToTakeoffATrimbleRecommendedListInFullscreen(EstimateLineItemData content)
     {
       CommonStepsTillTakeOffWithoutDrawings();
-      _favoritesHelper.SearchForFavorites(listIndex);
+      _favoritesHelper.SearchForFavorites(1);
       _favoritesHelper.DrilldownSearch();
       _contentSearchPage.ClickFirstDataRow();
       _contentSearchPage.ClickTakeoffButton();
@@ -779,7 +779,7 @@ namespace hcui_e2e.Helpers.Common
       CommonStepsTillTakeOffWithDrawings();
       CommonStepsToUploadASinglePageDrawingAndSetScale();
       _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
-      _favoritesHelper.SearchForFavoritesInGraphical(listIndex);
+      _favoritesHelper.SearchForFavoritesInGraphical(1);
       _favoritesHelper.DrilldownSearch();
       TakeOffMyContentInGraphicalTakeOff();
       CommonStepsToDrawInCanvasAndContextMenuCommit();

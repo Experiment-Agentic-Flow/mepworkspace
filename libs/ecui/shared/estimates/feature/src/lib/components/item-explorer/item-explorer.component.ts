@@ -1,7 +1,7 @@
 import { Component, OnInit, Output, EventEmitter, Input, ViewChild, OnDestroy, AfterViewChecked } from '@angular/core';
 import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
 import { CostItem } from '@hcworkspace/ecui/shared/estimates/feature';
-import { ItemFieldNames, CostLibraryItemService } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { CostLibraryItemService } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 import { Formula } from '@hcworkspace/ecui/shared/formulas/model';
 import {
@@ -10,13 +10,7 @@ import {
 
 import { TranslocoService } from '@jsverse/transloco';
 import { Subject } from 'rxjs';
-// import { EstimateDataAccess } from 'libs/ecui/shared/estimates/feature/src/lib/services/EstimateDataAccess';
-// import {
-//   EstimateService,
-//   EstimateItemService,
-//   EstimateTotalsService
-// } from '@twineworkspace/ecui/shared/estimates/data-access';
-import { CostType } from '@hcworkspace/ecui/shared/cost-types/data-access';
+import { CostType } from '@hcworkspace/ecui/shared/cost-types/model';
 
 import {
   GrandCostItem,
@@ -26,7 +20,7 @@ import {
 } from '@hcworkspace/ecui/shared/cost-library/feature';
 
 import { FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
-import { TabsComponent } from 'libs/ecui/ui-common/src/lib/components/tabs/tabs.component';
+import { TabsComponent } from '@hcworkspace/ecui/ui-common';
 import { FieldPath, FieldUtils, FocusHelper } from '@hcworkspace/ecui/utils-common';
 import { FileHelper } from 'libs/ecui/utils-common/src/lib/components/file-helper/file-helper';
 import { ChipItem, FilterChipConfig, ModalAdapterComponent, SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarService } from '@hcworkspace/ecui/ui-common';
@@ -445,7 +439,7 @@ export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecke
     Object.keys(values).forEach(key => {
       if (key === EstimateItem.nameof('costItemsByCode') || key === EstimateItem.nameof('costs')) {
         Object.keys(values[key]).forEach(code => {
-          const costItem = itemRow.costItems.firstOrDefault(ci => ci.costType.code === code);
+          const costItem = itemRow.costItems.find(ci => ci.costType.code === code);
           if (costItem) {
             const costItemValues = values[key][code];
             if (Object.keys(costItemValues).length) {

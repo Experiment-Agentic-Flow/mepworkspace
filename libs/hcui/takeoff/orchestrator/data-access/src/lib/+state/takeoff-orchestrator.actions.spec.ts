@@ -1,4 +1,4 @@
-import { ActionType } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
 
 describe('TakeoffOrchestrator Actions', () => {
@@ -175,7 +175,7 @@ describe('TakeoffOrchestrator Actions', () => {
             },
           ],
           annotationGroups: [],
-        }
+        },
       }).type
     ).toBe('[TakeoffOrchestrator] Update Takeoff');
   });
@@ -254,6 +254,14 @@ describe('TakeoffOrchestrator Actions', () => {
           errorMessage: 'Failed to edit typical',
         }).type
       ).toBe('[TakeoffOrchestrator] Edit Typical Failed');
+    });
+
+    it('should return setTakeoffAnnotationGroups action', () => {
+      expect(
+        TakeoffOrchestratorActions.setTakeoffAnnotationGroups({
+          annotationGroups: [{} as AnnotationGroup],
+        }).type
+      ).toBe('[TakeoffOrchestrator] Set Takeoff Annotation Groups');
     });
   });
 });

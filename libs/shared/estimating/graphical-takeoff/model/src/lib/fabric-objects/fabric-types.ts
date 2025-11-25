@@ -236,5 +236,21 @@ declare global {
       constructor();
       initialize(this: AnnotationOutline, points: any, options?: IPolylineOptions): any;
     }
+
+    export type IAvoidanceAreaOptions = IPolylineOptions & {
+      customDescription?: string;
+      fontSize?: number;
+      fontFamily?: string;
+      fontWeight?: string;
+    };
+    export class AvoidanceArea extends fabric.Polygon {
+      type: AnnotationType.avoidanceArea;
+      groupType: AnnotationGroupType.avoidanceArea;
+      customDescription: string;
+      fontSize: number;
+      fontFamily: string;
+      fontWeight: string;
+      constructor(points: { x: number; y: number }[], options?: IAvoidanceAreaOptions);
+    }
   }
 }

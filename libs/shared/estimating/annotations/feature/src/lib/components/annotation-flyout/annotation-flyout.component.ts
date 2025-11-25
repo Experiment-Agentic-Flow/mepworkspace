@@ -10,7 +10,7 @@ import { StateService } from '../../application-services/state.service';
   selector: 'mep-annotation-flyout',
   templateUrl: './annotation-flyout.component.html',
   styleUrls: ['./annotation-flyout.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class AnnotationFlyoutComponent implements OnDestroy {
   currentRunAnnotationGroup: AnnotationGroup;
@@ -38,7 +38,7 @@ export class AnnotationFlyoutComponent implements OnDestroy {
       this.setCanDisplayFlyoutForCurrentRunGroupType();
 
       if (this.currentRunAnnotationGroup) {
-        const quantities = this.annotationQuantityProcessor.getGroupQuantities(this.currentRunAnnotationGroup, true);
+        const quantities = this.annotationQuantityProcessor.getGroupQuantities(this.currentRunAnnotationGroup);
         this.countedCount = quantities.countedCount;
         this.totalCount = quantities.totalCount;
         this.countedSegments = quantities.countedSegments;

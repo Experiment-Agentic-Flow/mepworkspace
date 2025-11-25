@@ -229,4 +229,19 @@ describe('CountLengthEditCellTemplateComponent', () => {
     expect(result.isReadOnly).toBe(false);
     expect(result.showAnnotationIcon).toBe(false);
   });
+
+  it('should correctly round and set values for various inputs', () => {
+    const testCases = [
+      { input: 100, expected: 100 },
+      { input: 5.4467, expected: 5.45 },
+      { input: 3.99, expected: 3.99 },
+      { input: null, expected: null },
+      { input: '7.123', expected: 7.12 },
+    ];
+    testCases.forEach(({ input, expected }) => {
+      const cellInfo = { setValue: jest.fn() };
+      component.onDataChange({ value: input }, cellInfo);
+      expect(cellInfo.setValue).toHaveBeenCalledWith(expected);
+    });
+  });
 });

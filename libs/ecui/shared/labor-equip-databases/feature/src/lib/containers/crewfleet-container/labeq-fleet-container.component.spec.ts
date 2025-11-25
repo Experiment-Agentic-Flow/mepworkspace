@@ -42,28 +42,26 @@ describe(LabEqFleetContainerComponent.name, () => {
 
     beforeEach(async () => {
         TestBed.configureTestingModule({
-            declarations: [
-              LabEqFleetContainerComponent,
-                MockComponent(LabEqFleetContainerComponent)
-            ],
             imports: [
                 UtilsCommonModule,
                 UiCommonModule,
                 FormsModule,
                 HttpClientModule,
                 TranslocoTestingModule.forRoot({
-                langs: { en: {} },
-                translocoConfig: {
-                  availableLangs: ['en'],
-                   defaultLang: 'en',
-                }
-              }),
+                    langs: { en: {} },
+                    translocoConfig: {
+                        availableLangs: ['en'],
+                        defaultLang: 'en',
+                    }
+                }),
                 TranslocoLocaleModule,
                 RouterTestingModule.withRoutes([{ path: "labor/crews/c1", component: LabEqFleetContainerComponent }]),
-                StoreModule.forRoot({})
+                StoreModule.forRoot({}),
+                LabEqFleetContainerComponent,
+                MockComponent(LabEqFleetContainerComponent)
             ],
             providers: [
-                        { provide: Store },
+                { provide: Store },
                 { provide: FeatureFlagsApi, useFactory: () => featureFlagsApiStub },
                 { provide: LabEqDbsFacade, useFactory: () => LabEqDbFacadeStub },
                 { provide: LaborEquipDatabasesConfig, useValue: { costLibraryURI: "http://localhost:49792/labeqdbs" } },

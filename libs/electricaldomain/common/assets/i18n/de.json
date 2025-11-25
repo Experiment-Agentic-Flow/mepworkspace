@@ -7,7 +7,7 @@
         "rcdCannotBeSelected": "Das ausgewählte Überstromschutzgerät ist mit einer Erdschlussschutzfunktion kombiniert.",
         "afddCannotBeSelected": "Das ausgewählte Überstromschutzgerät ist mit der Lichtbogenfehlererkennungsfunktion kombiniert.",
         "setByClientApplication": "Bitte richten Sie das Gerät mit der Client-Anwendung so ein, dass es hier sichtbar ist."
-    },
+    }, 
     "protection": {
         "overcurrentProtectiveDevice": "Überstromschutzgerät",
         "residualCurrentDevice": "Fehlerstromschutzschalter (RCD)",

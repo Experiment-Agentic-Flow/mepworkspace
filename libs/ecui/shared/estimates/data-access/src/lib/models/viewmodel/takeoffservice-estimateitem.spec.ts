@@ -5,8 +5,8 @@ import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
 import { Estimate } from "@hcworkspace/ecui/shared/estimates/feature"
 import { TranslocoTestingModule, TranslocoService  } from "@jsverse/transloco";
 import { TestBed } from "@angular/core/testing";
+import { EstimateFieldsLoader } from '@hcworkspace/ecui/shared/estimates/feature';
 import { TranslocoHelper } from 'libs/ecui/utils-common/src/lib/test/transloco-helper';
-import { EstimateFieldsLoader } from 'libs/ecui/shared/estimates/feature/src/lib/data/EstimateFieldsLoader';
 
 describe('TakeoffServiceEstimateItem', () => {
     let estimate: Estimate;

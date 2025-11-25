@@ -26,7 +26,7 @@ import {
 } from './costtypes.actions';
 import { map, mapTo, mergeMap } from 'rxjs/operators';
 import { HttpErrorResponse } from '@angular/common/http';
-import { CostTypeDto } from '../models/dto/costtype';
+import { CostTypeDto } from '@hcworkspace/ecui/shared/cost-types/model';
 import { CosttypeService } from '../services/costtypes.service';
 
 @Injectable()

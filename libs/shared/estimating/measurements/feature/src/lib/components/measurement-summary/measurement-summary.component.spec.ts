@@ -1,5 +1,5 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ElementRef, Signal, signal } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AnnotationLayersApi } from '@hcworkspace/shared/estimating/annotation-layers/api';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
@@ -16,10 +16,10 @@ import { Measurement } from '@hcworkspace/shared/estimating/measurements/model';
 import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { ColumnPickerItem, SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoDirective, TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import CustomStore from 'devextreme/data/custom_store';
 import dxDataGrid, { Column, ContextMenuPreparingEvent, InitializedEvent } from 'devextreme/ui/data_grid';
-import { MockDirective, MockModule, MockService } from 'ng-mocks';
+import { MockModule, MockService } from 'ng-mocks';
 import { EMPTY, of, Subject } from 'rxjs';
 import {
   MeasurementRowData,
@@ -63,8 +63,7 @@ describe('MeasurementSummaryComponent', () => {
     });
 
     userSettingsApi = MockService(UserSettingsApi, {
-      userSettings: signal(undefined),
-      updateUserSettings: jest.fn(),
+      linkedSetting: (_key, defaultValue) => signal(defaultValue),
     });
 
     await TestBed.configureTestingModule({
@@ -294,11 +293,12 @@ describe('MeasurementSummaryComponent', () => {
             } as Measurement,
           ])
         );
-        jest.spyOn(userSettingsApi, 'userSettings').mockImplementation(
-          signal({
-            [measurementSummary_showOnlyFromCurrentDrawing_settingsKey]: true,
-          })
-        );
+        jest.spyOn(userSettingsApi, 'linkedSetting').mockImplementation((key, defaultValue) => {
+          if (key === measurementSummary_showOnlyFromCurrentDrawing_settingsKey) {
+            return signal(true);
+          }
+          return signal(defaultValue);
+        });
 
         createComponent();
 
@@ -604,11 +604,12 @@ describe('MeasurementSummaryComponent', () => {
       });
 
       it('should set the visibility of columns with values from user settings', async () => {
-        jest.spyOn(userSettingsApi, 'userSettings').mockImplementation(
-          signal({
-            [measurementSummary_hiddenColumns_settingsKey]: ['isLinked'],
-          })
-        );
+        jest.spyOn(userSettingsApi, 'linkedSetting').mockImplementation((key, defaultValue) => {
+          if (key === measurementSummary_hiddenColumns_settingsKey) {
+            return signal(['isLinked']);
+          }
+          return signal(defaultValue);
+        });
         const columnOption = jest.fn().mockName('columnOption');
 
         createComponent().onMepGridInit({ component: { columnOption: columnOption as any } } as InitializedEvent);
@@ -619,11 +620,12 @@ describe('MeasurementSummaryComponent', () => {
       });
 
       it(`should set the visibility of 'Item Description' and 'Linked' columns with false if data source does not contain takeoffs`, () => {
-        jest.spyOn(userSettingsApi, 'userSettings').mockImplementation(
-          signal({
-            [measurementSummary_hiddenColumns_settingsKey]: [],
-          })
-        );
+        jest.spyOn(userSettingsApi, 'linkedSetting').mockImplementation((key, defaultValue) => {
+          if (key === measurementSummary_hiddenColumns_settingsKey) {
+            return signal([]);
+          }
+          return signal(defaultValue);
+        });
         jest.spyOn(measurementsFacade, 'selectedEstimateMeasurements').mockImplementation(
           signal([
             {
@@ -788,8 +790,6 @@ describe('MeasurementSummaryComponent', () => {
 
   describe('showOnlyFromCurrentDrawing', () => {
     it('should have default value as false when nothing found in user settings', () => {
-      jest.spyOn(userSettingsApi, 'userSettings').mockImplementation(signal(undefined));
-
       createComponent();
 
       expect(component.showOnlyFromCurrentDrawing()).toBe(false);
@@ -797,11 +797,12 @@ describe('MeasurementSummaryComponent', () => {
 
     [true, false].forEach((showOnlyFromCurrentDrawing) => {
       it('should take the value from user settings', () => {
-        jest
-          .spyOn(userSettingsApi, 'userSettings')
-          .mockImplementation(
-            signal({ [measurementSummary_showOnlyFromCurrentDrawing_settingsKey]: showOnlyFromCurrentDrawing })
-          );
+        jest.spyOn(userSettingsApi, 'linkedSetting').mockImplementation((key, defaultValue) => {
+          if (key === measurementSummary_showOnlyFromCurrentDrawing_settingsKey) {
+            return signal(showOnlyFromCurrentDrawing);
+          }
+          return signal(defaultValue);
+        });
 
         createComponent();
 
@@ -816,10 +817,6 @@ describe('MeasurementSummaryComponent', () => {
         createComponent().setShowOnlyFromCurrentDrawing(showOnlyFromCurrentDrawing);
 
         expect(component.showOnlyFromCurrentDrawing()).toEqual(showOnlyFromCurrentDrawing);
-        expect(userSettingsApi.updateUserSettings).toHaveBeenCalledWith(
-          measurementSummary_showOnlyFromCurrentDrawing_settingsKey,
-          showOnlyFromCurrentDrawing
-        );
       });
     });
   });
@@ -1254,11 +1251,12 @@ describe('MeasurementSummaryComponent', () => {
         { dataField: 'layerId', name: 'layerId' },
         { dataField: 'type', name: 'type' },
       ];
-      jest.spyOn(userSettingsApi, 'userSettings').mockImplementation(
-        signal({
-          [measurementSummary_hiddenColumns_settingsKey]: ['quantity'],
-        })
-      );
+      jest.spyOn(userSettingsApi, 'linkedSetting').mockImplementation((key, defaultValue) => {
+        if (key === measurementSummary_hiddenColumns_settingsKey) {
+          return signal(['quantity']);
+        }
+        return signal(defaultValue);
+      });
       const dxGridInstance = {
         columnOption: jest.fn().mockName('columnOption') as any,
         refresh: jest.fn().mockName('refresh') as any,
@@ -1299,11 +1297,12 @@ describe('MeasurementSummaryComponent', () => {
     });
 
     it('should update column picker items when columns change', () => {
-      jest.spyOn(userSettingsApi, 'userSettings').mockImplementation(
-        signal({
-          [measurementSummary_hiddenColumns_settingsKey]: [],
-        })
-      );
+      jest.spyOn(userSettingsApi, 'linkedSetting').mockImplementation((key, defaultValue) => {
+        if (key === measurementSummary_hiddenColumns_settingsKey) {
+          return signal([]);
+        }
+        return signal(defaultValue);
+      });
       const dxGridInstance = {
         beginUpdate: jest.fn().mockName('beginUpdate') as any,
         endUpdate: jest.fn().mockName('endUpdate') as any,

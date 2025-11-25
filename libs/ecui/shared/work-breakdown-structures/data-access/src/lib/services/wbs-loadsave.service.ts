@@ -126,7 +126,7 @@ export class WbsLoadSaveService  {
       this.wbsTypeService.importItems(wbsHierarchyId, formData).subscribe({
         next: (success) => {
           if (success === true) {
-            const wbsHierarchy = this.allWbsHierarchies.firstOrDefault(wh => wh.id === wbsHierarchyId);
+            const wbsHierarchy = this.allWbsHierarchies.find(wh => wh.id === wbsHierarchyId);
             if (wbsHierarchy) {
               // remove the whole hierarchy, anyone listening to wbsItemsImported$ will reload
               wbsHierarchy.wbsTypes.forEach(wt => {
@@ -152,7 +152,7 @@ export class WbsLoadSaveService  {
     deleteWbsHierarchy(id: string) {
       this.wbsTypeService.delete(id).subscribe({
         next: (unused) => {
-          let wbsHierarchy = this.allWbsHierarchies.firstOrDefault(wh => wh.id == id);
+          let wbsHierarchy = this.allWbsHierarchies.find(wh => wh.id == id);
           if (wbsHierarchy) {
             wbsHierarchy.wbsTypes.forEach(wt => {
               wt.wbsItems.forEach(wi => this.allWbsItems.remove(wi));
@@ -176,7 +176,7 @@ export class WbsLoadSaveService  {
       this.wbsTypeService.update<WbsTypeDto>(wbsTypeToUpdate.id, patch).subscribe({
         next: (result) => {
           if (result) {
-            const wbsType = this.allWbsTypes.firstOrDefault(wt => wt.id == wbsTypeToUpdate.id);
+            const wbsType = this.allWbsTypes.find(wt => wt.id == wbsTypeToUpdate.id);
             if (wbsType) {
               patch.items.forEach(patchItem => FieldUtils.applyJsonPatch(wbsType.wbsTypeDto, patchItem));
             }
@@ -206,7 +206,7 @@ export class WbsLoadSaveService  {
   deleteWbsItem(wbsItemToDelete: WbsItem) {
     this.wbsItemService.delete(wbsItemToDelete.id).subscribe({
       next: (unused) => {
-        const wbsItem = this.allWbsItems.firstOrDefault(wi => wi.id == wbsItemToDelete.id);
+        const wbsItem = this.allWbsItems.find(wi => wi.id == wbsItemToDelete.id);
         if (wbsItem) {
           wbsItem.wbsType.wbsItems.remove(wbsItem);
           this.allWbsItems.remove(wbsItem);
@@ -232,7 +232,7 @@ export class WbsLoadSaveService  {
     this.wbsItemService.update<WbsItemDto>(wbsItemToUpdate.id, patch).subscribe({ 
       next: (result) => {
         Object.assign(wbsItemToUpdate.wbsItemDto, result);
-        const wbsItemCached = this.allWbsItems.firstOrDefault(wi => wi.id == wbsItemToUpdate.id);
+        const wbsItemCached = this.allWbsItems.find(wi => wi.id == wbsItemToUpdate.id);
 
         if (wbsItemCached) {
           patch.items.forEach(patchItem => FieldUtils.applyJsonPatch(wbsItemCached.wbsItemDto, patchItem));
@@ -249,7 +249,7 @@ export class WbsLoadSaveService  {
   }    
 
   updateWbsHierarchy(wbsHierarchyToUpdate: WbsHierarchy, patch: JsonPatch) {
-    let wbsHierarchy = this.allWbsHierarchies.firstOrDefault(wh => wh.id == wbsHierarchyToUpdate.id);
+    let wbsHierarchy = this.allWbsHierarchies.find(wh => wh.id == wbsHierarchyToUpdate.id);
     if (wbsHierarchy)
       patch.items.forEach(patchItem => FieldUtils.applyJsonPatch(wbsHierarchy.wbsHierarchyTypeDto, patchItem));
 
@@ -321,7 +321,7 @@ export class WbsLoadSaveService  {
   
 
     getWbsHierarchy(wbsHierarchyId: string): Observable<WbsHierarchy> {
-      let wbsHierarchy = this.allWbsHierarchies.firstOrDefault(wh => wh.id === wbsHierarchyId);
+      let wbsHierarchy = this.allWbsHierarchies.find(wh => wh.id === wbsHierarchyId);
       if (wbsHierarchy)
         return of(wbsHierarchy);
 
@@ -446,10 +446,10 @@ export class WbsLoadSaveService  {
 
           this.allWbsItems.push(wbsItem);
 
-          const wbsType = this.allWbsTypes.firstOrDefault(wt => wt.id === wbsItem.wbsType.id);
+          const wbsType = this.allWbsTypes.find(wt => wt.id === wbsItem.wbsType.id);
           if (wbsType) {
             // this might have been added to the wbsType already by other code, so only add if not there yet
-            if ( ! wbsType.wbsItems.firstOrDefault(wi => wi.id == wbsItem.id)) { 
+            if (!wbsType.wbsItems.find(wi => wi.id == wbsItem.id)) { 
               wbsType.wbsItems.push(wbsItem);
             }
           }

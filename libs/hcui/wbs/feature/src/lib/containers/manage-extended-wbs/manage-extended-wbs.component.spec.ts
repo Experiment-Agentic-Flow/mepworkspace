@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { WbsNode, WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
-import { WbsFacade, WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
+import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
@@ -11,16 +11,17 @@ import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-tool
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { CustomRule, RequiredRule, ValidationCallbackData } from 'devextreme/ui/validation_rules';
 import { Guid } from 'guid-typescript';
-import { using } from 'jasmine-test-cases';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { ManageExtendedWbsGridColumnDefinition } from '../../components/configuration/manage-extended-wbs-grid-column-definition';
 import { WBSGridExtensionMethods } from '../../components/configuration/wbs-grid-extension-methods';
 import { ManageExtendedWbsComponent } from './manage-extended-wbs.component';
+import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 
 describe('ManageExtendedWbsComponent', () => {
   let component: ManageExtendedWbsComponent;
   let fixture: ComponentFixture<ManageExtendedWbsComponent>;
+  let hcuiEstimatesApi: HcuiEstimatesApi;
 
   beforeEach(async () => {
     const wbsFacade = MockService(WbsFacade, {
@@ -32,8 +33,10 @@ describe('ManageExtendedWbsComponent', () => {
       createNode: jest.fn(),
     });
 
-    const wbsStateService = MockService(WbsStateService, {
-      estimateWbsTreeList$: of([]),
+    hcuiEstimatesApi = MockService(HcuiEstimatesApi, {
+      get estimateWbsTreeList$() {
+        return of([]);
+      },
     });
 
     await TestBed.configureTestingModule({
@@ -58,7 +61,7 @@ describe('ManageExtendedWbsComponent', () => {
       providers: [
         ManageExtendedWbsGridColumnDefinition,
         { provide: WbsFacade, useFactory: () => wbsFacade },
-        { provide: WbsStateService, useFactory: () => wbsStateService },
+        { provide: HcuiEstimatesApi, useValue: hcuiEstimatesApi },
       ],
     }).compileComponents();
   });
@@ -195,8 +198,7 @@ describe('ManageExtendedWbsComponent', () => {
       const wbsTree2: WorkBreakdownTree = { id: 'treeId2', name: 'Tree2', color: 'red' };
 
       const wbsTrees: WorkBreakdownTree[] = [wbsTree1, wbsTree2];
-      const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
-      wbsStateService.estimateWbsTreeList$ = of(wbsTrees);
+      jest.spyOn(hcuiEstimatesApi, 'estimateWbsTreeList$', 'get').mockReturnValue(of(wbsTrees));
 
       const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
 
@@ -247,8 +249,7 @@ describe('ManageExtendedWbsComponent', () => {
       const wbsTree2: WorkBreakdownTree = { id: 'treeId2', name: 'System', color: 'red' };
       const wbsTrees: WorkBreakdownTree[] = [wbsTree1, wbsTree2];
 
-      const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
-      wbsStateService.estimateWbsTreeList$ = of(wbsTrees);
+      jest.spyOn(hcuiEstimatesApi, 'estimateWbsTreeList$', 'get').mockReturnValue(of(wbsTrees));
 
       const forestId = 'customerForestId';
       const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);

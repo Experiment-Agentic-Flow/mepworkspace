@@ -19,7 +19,12 @@ describe(BsHierarchicalComboBoxComponent.name, () => {
 
   beforeEach(async() => {
     await TestBed.configureTestingModule({
-      imports: [RouterTestingModule, 
+      imports: [
+        BsHierarchicalComboBoxComponent,
+        InputLabelComponent,
+        TextInputErrorComponent,
+        TextInputComponent,
+        RouterTestingModule, 
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
@@ -29,12 +34,6 @@ describe(BsHierarchicalComboBoxComponent.name, () => {
         }),
         FormsModule
       ],
-      declarations: [
-        BsHierarchicalComboBoxComponent,
-        InputLabelComponent,
-        TextInputErrorComponent,
-        TextInputComponent,
-      ]
     })
       .compileComponents();
   });

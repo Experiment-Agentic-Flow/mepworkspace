@@ -26,8 +26,9 @@ describe(AutoCompleteComponent.name, () => {
 
   beforeEach(async() => {
     await TestBed.configureTestingModule({
-      declarations: [AutoCompleteComponent, TextInputComponent, InputLabelComponent, TextInputErrorComponent],
-      imports: [FormsModule, 
+      imports: [
+        AutoCompleteComponent, TextInputComponent, InputLabelComponent, TextInputErrorComponent,
+        FormsModule, 
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {

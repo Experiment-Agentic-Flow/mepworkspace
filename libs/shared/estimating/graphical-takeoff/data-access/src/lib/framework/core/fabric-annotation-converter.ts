@@ -10,6 +10,7 @@ import {
   ArrowLineAnnotation,
   ArrowTriangleAnnotation,
   AutoCountTakeoffAnnotation,
+  AvoidanceAreaAnnotation,
   CircleAnnotation,
   DimensionAnnotation,
   DimensionLineAnnotation,
@@ -44,6 +45,7 @@ import {
   FabricArrowLineAnnotation,
   FabricArrowTriangleAnnotation,
   FabricAutoCountTakeoffAnnotation,
+  FabricAvoidanceAreaAnnotation,
   FabricCircleAnnotation,
   FabricDimensionAnnotation,
   FabricDimensionLineAnnotation,
@@ -94,6 +96,9 @@ export class FabricAnnotationConverter {
         switch (group.annotations[0].groupType) {
           case AnnotationGroupType.areaTakeoff: {
             return [this.fromAreaTakeoffAnnotationGroup(group as AnnotationGroup<AreaTakeoffAnnotation>)];
+          }
+          case AnnotationGroupType.avoidanceArea: {
+            return [this.fromAvoidanceAreaAnnotationGroup(group as AnnotationGroup<AvoidanceAreaAnnotation>)];
           }
           case AnnotationGroupType.arrow: {
             return this.fromArrowAnnotationGroup(group as AnnotationGroup<ArrowAnnotation>);
@@ -188,6 +193,16 @@ export class FabricAnnotationConverter {
           }
 
           results.push(this.toAreaTakeoffAnnotationGroup(fabricGroup[0] as FabricAreaTakeoffAnnotation));
+          break;
+        }
+        case AnnotationGroupType.avoidanceArea: {
+          if (fabricGroup.length !== 1) {
+            this.logger.error(
+              `Expected exactly one fabric avoidance area for groupId ${first.groupId}, found ${fabricGroup.length}`
+            );
+            break;
+          }
+          results.push(this.toAvoidanceAreaAnnotationGroup(fabricGroup[0] as FabricAvoidanceAreaAnnotation));
           break;
         }
         case AnnotationGroupType.circle: {
@@ -421,6 +436,116 @@ export class FabricAnnotationConverter {
       drawingId: obj.drawingId,
       estimateId: obj.estimateId,
       estimateLineItemId: obj.takeoffId,
+      id: obj.groupId,
+      multiPageId: obj.multiPageId,
+      order: obj.order,
+      sourceName: obj.sourceName,
+      subJobId: obj.subJobId,
+      totalIsoLength: obj.totalIsoLength,
+      user: { id: obj.userId, name: obj.userName },
+      workspaceId: obj.workspaceId,
+      annotations,
+    };
+  }
+
+  private fromAvoidanceAreaAnnotationGroup(
+    group: AnnotationGroup<AvoidanceAreaAnnotation>
+  ): FabricAvoidanceAreaAnnotation {
+    const annotation = group.annotations[0];
+
+    const props: PropertiesFromAnnotation<AvoidanceAreaAnnotation, IPolygonWorkspaceOptions, 'points'> = {
+      fabricProperties: {
+        angle: annotation.angle,
+        height: annotation.height,
+        left: annotation.left,
+        opacity: annotation.opacity,
+        originX: annotation.originX,
+        originY: annotation.originY,
+        scaleX: annotation.scaleX,
+        scaleY: annotation.scaleY,
+        strokeWidth: annotation.strokeWidth,
+        top: annotation.top,
+        type: AnnotationType.avoidanceArea,
+        visible: annotation.visible,
+        width: annotation.width,
+      },
+      annotationProperties: {
+        baseFill: annotation.baseFill,
+        baseStroke: annotation.baseStroke,
+        baseStrokeDashArray: annotation.baseStrokeDashArray,
+        baseVertexStroke: annotation.baseVertexStroke,
+        customDescription: group.customDescription,
+        description: group.description,
+        detailScaleMultiplier: group.detailScaleMultiplier,
+        drawingId: annotation.drawingId,
+        estimateId: group.estimateId,
+        groupId: annotation.groupId,
+        groupType: AnnotationGroupType.avoidanceArea,
+        hidden: annotation.hidden,
+        id: annotation.id,
+        isIsometric: annotation.isIsometric,
+        layerId: annotation.layerId,
+        locked: annotation.locked,
+        multiPageId: group.multiPageId,
+        order: group.order,
+        sourceName: group.sourceName,
+        styleId: annotation.styleId,
+        subJobId: group.subJobId,
+        totalIsoLength: undefined,
+        userId: group.user?.id,
+        userName: group.user?.name,
+        version: annotation.version,
+        workspaceId: group.workspaceId,
+      },
+    };
+    const polygonPoints = annotation.points.map((p) => new fabric.Point(p.x, p.y));
+    const result = new fabric.AvoidanceArea(polygonPoints, props.fabricProperties) as FabricAvoidanceAreaAnnotation;
+    Object.assign(result, props.annotationProperties);
+    return result;
+  }
+
+  private toAvoidanceAreaAnnotationGroup(obj: FabricAvoidanceAreaAnnotation): AnnotationGroup<AvoidanceAreaAnnotation> {
+    const absoluteCoords = this.annotationObjectInfo.getAbsoluteCoords(obj);
+
+    const annotations: Required<AvoidanceAreaAnnotation>[] = [
+      {
+        angle: obj.angle,
+        baseFill: obj.baseFill,
+        baseStroke: obj.baseStroke,
+        baseStrokeDashArray: obj.baseStrokeDashArray,
+        baseVertexStroke: obj.baseVertexStroke,
+        drawingId: obj.drawingId,
+        groupId: obj.groupId,
+        groupType: AnnotationGroupType.avoidanceArea,
+        height: obj.height,
+        hidden: obj.hidden,
+        id: obj.id,
+        isIsometric: obj.isIsometric,
+        layerId: obj.layerId,
+        left: absoluteCoords.left,
+        locked: obj.locked,
+        opacity: obj.opacity,
+        originX: obj.originX,
+        originY: obj.originY,
+        points: obj.points.map((p) => ({ x: p.x, y: p.y })),
+        scaleX: obj.scaleX,
+        scaleY: obj.scaleY,
+        strokeWidth: obj.strokeWidth,
+        styleId: obj.styleId,
+        top: absoluteCoords.top,
+        type: AnnotationType.avoidanceArea,
+        version: obj.version,
+        visible: obj.visible,
+        width: obj.width,
+      },
+    ];
+    return {
+      customDescription: obj.customDescription,
+      description: obj.description,
+      detailScaleMultiplier: obj.detailScaleMultiplier,
+      drawingId: obj.drawingId,
+      estimateId: obj.estimateId,
+      estimateLineItemId: undefined,
       id: obj.groupId,
       multiPageId: obj.multiPageId,
       order: obj.order,
@@ -2997,4 +3122,3 @@ type PropertiesFromAnnotation<TAnnotation extends Annotation, FabricOptions, Omi
   fabricProperties: Omit<Intersection<UngroupedAnnotation<TAnnotation>, FabricOptions>, OmitKeys>;
   annotationProperties: Diff<UngroupedAnnotation<TAnnotation>, FabricOptions>;
 };
-// type result = Diff<CircleAnnotation, ICircleOptions>;

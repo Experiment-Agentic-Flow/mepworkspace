@@ -22,7 +22,7 @@ export class DistributionBoardView implements IComponentView {
   }
 
   isOutputConnector(connectorId: string): boolean {
-    let regexp = /^OUTPUT_WAY.*_PHASE.*$/;
+    let regexp = /^((OUTPUT_WAY\d*)|(OUTPUT_WAY\d*_PHASESingle[ABC]*))$/;
     let test = regexp.test(connectorId);
     return test;
   }

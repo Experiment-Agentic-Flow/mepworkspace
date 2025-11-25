@@ -31,6 +31,8 @@ import { ProtectivedeviceOcpdComponent } from 'libs/electricaldomain/protectived
 import { ProtectivedeviceAddonrcdComponent } from 'libs/electricaldomain/protectivedevice/feature/src/lib/components/protectivedevice-addonrcd/protectivedevice-addonrcd.component';
 import { ProtectivedeviceAddonafddComponent } from 'libs/electricaldomain/protectivedevice/feature/src/lib/components/protectivedevice-addonafdd/protectivedevice-addonafdd.component';
 
+import { SldComponent } from 'libs/electricaldomain/sld/src/lib/sld/sld.component';
+
 import { DesktopAccessTokenLoginGuard } from './guards/desktop-access-token-login.guard';
 import { DesktopAccessTokenGuard } from './guards/desktop-access-token.guard';
 
@@ -142,6 +144,12 @@ export const appRoutes: Route[] = [
       routeTranslationKey: 'singlelinediagram',
       component: SingleLineDiagramComponent,
     },
+    canActivate: [DesktopAccessTokenGuard],
+  },
+  ,
+  {
+    path: 'sld/:projectId',
+    component: SldComponent,
     canActivate: [DesktopAccessTokenGuard],
   },
   {

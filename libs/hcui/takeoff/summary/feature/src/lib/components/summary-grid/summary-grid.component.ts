@@ -21,6 +21,8 @@ import {
   createScrollOptions,
   addOrRemoveReadOnlyCSS,
   createMEPCellNotification,
+  createCustomSave,
+  createCustomLoad,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
   EstimateLineItemSummaryService,
@@ -53,6 +55,7 @@ import {
   defaultCustomHtmlToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { IdentifierSource, PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
+import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
 import { NotificationService } from '../../services/notification.service';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { EstimateLineItem, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
@@ -66,6 +69,8 @@ import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-
 
 type fileSaverType = { saveAs: Function };
 type excelExporterType = { exportDataGrid };
+
+export const summaryGrid_settingsKey = 'summaryGrid';
 
 @Component({
   selector: 'mep-summary-grid',
@@ -163,7 +168,8 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     private cd: ChangeDetectorRef,
     private notificationService: NotificationService,
     private manufacturerPriceUpdateFacade: ManufacturerPriceUpdateFacade,
-    private dialogService: MepDialogService
+    private readonly dialogService: MepDialogService,
+    private readonly userSettingsApi: UserSettingsApi
   ) {
     this.stateService.selectedEstimate$
       .pipe(takeUntil(this.unsubscribe$))
@@ -303,7 +309,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
         // Attempting to unmerge cells in row 1 first does not resolve this.
         // Wiping internal state relating to what cells have been merged to workaround this limitation.
         // https://github.com/exceljs/exceljs/issues/2317
-        worksheet._merges = {}; 
+        worksheet._merges = {};
         worksheet.mergeCells(1, 1, 1, worksheet.columnCount);
         worksheet.views = [{ state: 'frozen', ySplit: 3 }];
 
@@ -447,9 +453,11 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
 
   private showCellNotification = (cell: { data?: any; column?: Column }) => {
     // Skip notifications for designation items in specific fields
-    if (cell.data?.isDesignation &&
-        (cell.column.dataField === this.summaryGridColumnDefinition.labor.dataField ||
-         cell.column.dataField === this.summaryGridColumnDefinition.netPrice.dataField)) {
+    if (
+      cell.data?.isDesignation &&
+      (cell.column.dataField === this.summaryGridColumnDefinition.labor.dataField ||
+        cell.column.dataField === this.summaryGridColumnDefinition.netPrice.dataField)
+    ) {
       return;
     }
 
@@ -572,6 +580,21 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
       grouping: true,
       sorting: true,
       summary: true,
+    };
+
+    // Add state storing configuration to persist column settings
+    this.gridOptions.stateStoring = {
+      enabled: true,
+      type: 'custom',
+      customSave: createCustomSave({
+        userSettingsApi: this.userSettingsApi,
+        storageKey: summaryGrid_settingsKey,
+        stateParts: ['columns'],
+      }),
+      customLoad: createCustomLoad({
+        userSettingsApi: this.userSettingsApi,
+        storageKey: summaryGrid_settingsKey,
+      }),
     };
     this.gridOptions.scrolling = createScrollOptions({
       showScrollbar: 'onHover',
@@ -756,14 +779,14 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
       }
 
       switch (options.gridCell.column.dataField) {
-        case "quantityCount":
+        case 'quantityCount':
           if (options.gridCell.data.quantityCount === 0) {
             options.excelCell.value = null;
           }
           break;
-        case "quantityLength":
+        case 'quantityLength':
           if (options.gridCell.data.quantityLength === 0) {
-              options.excelCell.value = null;
+            options.excelCell.value = null;
           }
           break;
         case 'discountMultiplier':

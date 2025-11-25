@@ -1,6 +1,6 @@
 import { EstimateItem, EstimateItemGroupRow, EstimateItemParentHeader, EstimateItemParentFooter } from './EstimateItem';
 import { Estimate } from "./Estimate"
-import { CostItem, CostItemBase, CostItemFlags } from "./CostItem";
+import { CostItem, CostItemBase } from "./CostItem";
 import { CostType } from "./CostType";
 import { WbsItem } from "./WbsItem";
 import { EstimateDataSource } from './EstimateDataSource';
@@ -21,7 +21,7 @@ import { WbsType } from './WbsType';
 import { WbsHierarchy } from './WbsHierarchy';
 import { TypeId } from './TypeId';
 import { KeyQuantityType } from "@hcworkspace/ecui/shared/keyquantitytypes/data-access";
-import { CostCategory, CostTypeFlags } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { CostCategory, CostItemFlags, CostTypeFlags } from '@hcworkspace/ecui/shared/cost-types/model';
 
 describe('EstimateItem', () => {
     let estimate: Estimate;
@@ -152,7 +152,7 @@ describe('EstimateItem', () => {
     it('remove/add repo item WbsItem', () => {
         const recs = estimate.estimateItems.getAll();
 
-        const item = recs.firstOrDefault(i => i.getWbsItemsAsArray().length > 0);
+        const item = recs.find(i => i.getWbsItemsAsArray().length > 0);
         const wbsItems = item.getWbsItemsAsArray();
 
         // Coverage
@@ -298,7 +298,7 @@ describe('EstimateItem', () => {
 
     it('createCostItem', () => {
         const recs = estimate.estimateItems.getAll();
-        const item = recs.firstOrDefault(i => i.getCostItemsAsArray().length > 0);
+        const item = recs.find(i => i.getCostItemsAsArray().length > 0);
         expect(item.createCostItem(undefined)).toBeUndefined();
 
         const costType = estimate.costTypes.getAll()[0];
@@ -320,7 +320,7 @@ describe('EstimateItem', () => {
 
     it('recalcOnFieldChange', () => {
         const recs = estimate.estimateItems.getAll();
-        const item = recs.firstOrDefault(i => i.getCostItemsAsArray().length > 0);
+        const item = recs.find(i => i.getCostItemsAsArray().length > 0);
         
         // costItemsByCode
         item.recalcOnFieldChange('costItemsByCode.Labor.quantity', 2, 1);
@@ -349,7 +349,7 @@ describe('EstimateItem', () => {
 
     it('recalcOnTotalChange aka recalcOnFieldChange', () => {
         const recs = estimate.estimateItems.getAll();
-        const item = recs.firstOrDefault(i => i.getCostItemsAsArray().length > 0);
+        const item = recs.find(i => i.getCostItemsAsArray().length > 0);
 
         item.takeoffQuantity = 0;
         item.takeoffQuantityMultiplier = 1;
@@ -376,7 +376,7 @@ describe('EstimateItem', () => {
         expect(item.total).toEqual(20);
 
         costItems = item.getCostItemsAsArray();
-        const costItem = costItems.firstOrDefault(ci => ci.total !== 0);
+        const costItem = costItems.find(ci => ci.total !== 0);
 
         // TODO: Fix it
         //expect(costItem).toBeTruthy();
@@ -398,7 +398,7 @@ describe('EstimateItem', () => {
         const recs = estimate.estimateItems.getAll();
         const costType = estimate.costTypes.getAll()[0];
 
-        const item = recs.firstOrDefault(i => i.getCostItemsAsArray().length > 0);
+        const item = recs.find(i => i.getCostItemsAsArray().length > 0);
         item.costItemsByCode[costType.code] = new CostItem("", "");
         item.total = 5;
         item.totalUnitCost = 10;
@@ -411,7 +411,7 @@ describe('EstimateItem', () => {
     it('fieldChangeRequiresRecalc',()=>{
         const recs = estimate.estimateItems.getAll();
         const codeFieldName = EstimateItem.nameof("code");
-        const item = recs.firstOrDefault(i => i.getCostItemsAsArray().length > 0);
+        const item = recs.find(i => i.getCostItemsAsArray().length > 0);
         expect(item.fieldChangeRequiresRecalc(codeFieldName)).toBeFalsy();
         expect(item.fieldChangeRequiresRecalc('total')).toBeTruthy();
 
@@ -456,8 +456,8 @@ describe('EstimateItem', () => {
         
         beforeEach(() => {
             recs = estimate.estimateItems.getAll();
-            costTypeLabor = estimate.costTypes.firstOrDefault((ct) => ct.costCategory === CostCategory.Labor);
-            costTypeMaterial = estimate.costTypes.firstOrDefault((ct) => ct.costCategory === CostCategory.Material);
+            costTypeLabor = estimate.costTypes.find((ct) => ct.costCategory === CostCategory.Labor);
+            costTypeMaterial = estimate.costTypes.find((ct) => ct.costCategory === CostCategory.Material);
             item = new EstimateItemGroupRow(estimate, "@combined-total-id", ViewRecGroupType.CombinedTotal);
             item.childItems = [recs[0], recs[1], recs[2]];
             item.childItems[0].createCostItem(costTypeLabor); 
@@ -614,7 +614,7 @@ describe('EstimateItem', () => {
 
     it('isUnassignedField',() => {
         const recs = estimate.estimateItems.getAll();
-        const item = recs.firstOrDefault(i => i.getCostItemsAsArray().length > 0);
+        const item = recs.find(i => i.getCostItemsAsArray().length > 0);
         item.description = 'item';
 
         item.copyFieldValue(item,'description');
@@ -626,7 +626,7 @@ describe('EstimateItem', () => {
 
     it('Copy field value',()=>{
         const recs = estimate.estimateItems.getAll();
-        const itemSrc = recs.firstOrDefault(i => i.getCostItemsAsArray().length > 0);
+        const itemSrc = recs.find(i => i.getCostItemsAsArray().length > 0);
         const itemDst = recs[1];
 
         itemSrc.description = 'item';
@@ -651,7 +651,7 @@ describe('EstimateItem', () => {
     //TODO FIX: TypeError: Cannot read property 'costItemsByCode' of null
     xit('recalcOnFieldChange - cost', () => {
         const recs = estimate.estimateItems.getAll();
-        const laborItem = recs.firstOrDefault(r => r.costItemsByCode["Labor"] !== undefined && r.getCostItemsAsArray().length === 1);
+        const laborItem = recs.find(r => r.costItemsByCode["Labor"] !== undefined && r.getCostItemsAsArray().length === 1);
         const laborCostItem = laborItem.costItemsByCode["Labor"];
 
         laborCostItem.clearCalculationValues();

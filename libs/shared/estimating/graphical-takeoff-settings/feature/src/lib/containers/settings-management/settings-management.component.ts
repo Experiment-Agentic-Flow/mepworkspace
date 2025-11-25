@@ -1,5 +1,5 @@
 import { Location } from '@angular/common';
-import { Component, OnDestroy, OnInit, Signal } from '@angular/core';
+import { Component, inject, OnDestroy, OnInit, Signal } from '@angular/core';
 import { SharedGraphicalTakeoffSettingsFacade } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-data-access';
 import {
   CanvasSettings,
@@ -10,10 +10,11 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
 import { Observable } from 'rxjs';
-import { map, takeWhile } from 'rxjs/operators';
+import { map, take, takeWhile } from 'rxjs/operators';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureFlags } from '../../../../../featureFlags';
 import { GraphicalTakeoffSettingsFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
+import { ActivatedRoute } from '@angular/router';
 
 @Component({
   selector: 'mep-settings-management',
@@ -35,11 +36,12 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
   private readonly isTruEst_DEV_Company_Details: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
     FeatureFlags.TruEst_DEV_Company_Details
   );
+  private router = inject(ActivatedRoute);
 
   constructor(
     private sharedGraphicalTakeoffSettingsFacade: SharedGraphicalTakeoffSettingsFacade,
     private location: Location,
-    private userSettingsApi: UserSettingsApi,
+    private readonly userSettingsApi: UserSettingsApi,
     private featureFlagsApi: FeatureFlagsApi,
     private graphicalTakeoffSettingsFeatures: GraphicalTakeoffSettingsFeatures
   ) {}
@@ -113,6 +115,12 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
     this.settingsToolbarSections.push(companySettingsSection);
 
     this.setSelectedSettingLink();
+
+    this.router.queryParams.pipe(take(1)).subscribe((params) => {
+      if (params['section']) {
+        this.selectedSettingLink = params['section'];
+      }
+    });
   }
 
   goBack() {

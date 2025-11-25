@@ -1,8 +1,7 @@
 import { Component, OnInit, Input, Output, EventEmitter, ViewChild, ElementRef } from '@angular/core';
 import { AddEstimateTakeoffItem } from '@hcworkspace/ecui/shared/estimates/data-access';
-import { TextInputComponent } from '../../../../../ui-common/src/lib/components/textinput/textinput.component';
-import { KeyboardEventKey } from '../../../../../ui-common/src/lib/components/common/keyboard';
-import { AssemblyDto, ItemDto } from "@hcworkspace/ecui/shared/cost-library/data-access";
+import { TextInputComponent } from '@hcworkspace/ecui/ui-common';
+import { KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
 
 export const TakeoffItemsComponentConsts = {
   maxLengths: {

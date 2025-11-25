@@ -16,6 +16,7 @@ import {
   PropertyResetRequest,
   QuantityTakeoffItem,
   QuantityTakeoffItemType,
+  OriginType,
 } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { ConnectFileItem } from '../../models/connect-file-data.interface';
 

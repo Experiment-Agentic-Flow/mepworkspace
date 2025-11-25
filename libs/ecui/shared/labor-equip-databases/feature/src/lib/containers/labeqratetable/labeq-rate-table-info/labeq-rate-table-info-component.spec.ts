@@ -17,26 +17,24 @@ describe(LabEqRateTableInfoComponent.name, () => {
     beforeEach(async () => {
 
         await TestBed.configureTestingModule({
-            declarations: [
-                LabEqRateTableInfoComponent,
-            ],
             imports: [
                 UtilsCommonModule,
                 UiCommonModule,
                 FormsModule,
                 HttpClientModule,
                 TranslocoTestingModule.forRoot({
-                langs: { en: {} },
-                translocoConfig: {
-                  availableLangs: ['en'],
-                   defaultLang: 'en',
-                }
-              }),
+                    langs: { en: {} },
+                    translocoConfig: {
+                        availableLangs: ['en'],
+                        defaultLang: 'en',
+                    }
+                }),
                 TranslocoLocaleModule,
-                StoreModule.forRoot({})
+                StoreModule.forRoot({}),
+                LabEqRateTableInfoComponent
             ],
             providers: [
-                        { provide: Store },
+                { provide: Store },
             ],
         })
             .compileComponents();

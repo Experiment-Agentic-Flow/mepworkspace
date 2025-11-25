@@ -20,6 +20,7 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
+import { AssemblyLibrarySearchService } from '@hcworkspace/shared/content/provider/assembly-library/assemblies/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class AssembliesContentProvider implements ContentProvider<Assembly> {
@@ -28,6 +29,7 @@ export class AssembliesContentProvider implements ContentProvider<Assembly> {
 
   constructor(
     private assemblySearchService: AssemblySearchService,
+    private assemblyLibrarySearchService: AssemblyLibrarySearchService,
     private estimatsApi: EstimatesApi
   ) {
     this.estimatsApi.laborUnits$.subscribe((laborUnits) => (this.laborUnits = laborUnits));
@@ -35,6 +37,15 @@ export class AssembliesContentProvider implements ContentProvider<Assembly> {
 
   getContentDetails(assemblyId: string): Observable<ContentItem> {
     const itemDetails$ = this.assemblySearchService.getAssemblyDetails(assemblyId);
+    return this.processAssemblyDetails(itemDetails$);
+  }
+
+  getAssemblySeededDetails(assemblyId: string): Observable<ContentItem> {
+    const itemDetails$ = this.assemblyLibrarySearchService.getAssemblySeededDetails(assemblyId);
+    return this.processAssemblyDetails(itemDetails$);
+  }
+
+   private processAssemblyDetails(itemDetails$: Observable<any>): Observable<ContentItem> {
     return itemDetails$.pipe(
       map((assembly: LengthCountAssemblyDetail) => {
         const item: ContentItem = {
@@ -43,7 +54,9 @@ export class AssembliesContentProvider implements ContentProvider<Assembly> {
           itemId: assembly.assemblyId,
           itemDescription: assembly.name,
           catalogNumber: undefined,
-          children: this.mapSplitPriceLaborAssemblyComponentToContentItem(assembly.components),
+          children: this.mapSplitPriceLaborAssemblyComponentToContentItem(
+            assembly.components ? assembly.components : assembly.items
+          ),
           laborHours: undefined,
           manufacturerName: undefined,
           measureType: undefined,
@@ -53,7 +66,7 @@ export class AssembliesContentProvider implements ContentProvider<Assembly> {
           unitPrice: undefined,
           catalog: Catalog.Assemblies,
           itemProps: {
-            itemType: assembly.group,
+            itemType: assembly.group ? assembly.group : 'Assembly',
           },
         };
 
@@ -86,7 +99,7 @@ export class AssembliesContentProvider implements ContentProvider<Assembly> {
         return item;
       })
     );
-  }
+   }
 
   private mapSplitPriceLaborAssemblyComponentToContentItem(
     assemblyComponents: AssemblyComponent[] | LengthCountAssemblyComponent[]

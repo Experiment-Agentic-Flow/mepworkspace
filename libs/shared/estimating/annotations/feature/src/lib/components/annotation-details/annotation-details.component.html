@@ -99,25 +99,25 @@
     </div>
   }
 
-  @if (canApplyPathwayDescription()) {
-    <form id="updatePathwayForm" [formGroup]="pathwayForm">
+  @if (canApplyRequiredDescription()) {
+    <form id="updateRequiredDescriptionForm" [formGroup]="requiredDescriptionForm">
       <div class="form-group">
         <label for="updatePathwayDescriptionInput" class="theme-input-label theme-input-required-asterisk">
-          {{ t('pathwayDescription') }}
+          {{ t('description') }}
         </label>
         <input
-          #updatePathwayDescriptionInput
-          id="updatePathwayDescriptionInput"
+          #updateRequiredDescriptionInput
+          id="updateRequiredDescriptionInput"
           class="theme-input"
-          [class.invalid]="pathwayForm.controls.customDescription.errors"
+          [class.invalid]="requiredDescriptionForm.controls.customDescription.errors"
           formControlName="customDescription"
           [value]="customDescription()"
-          (change)="onChangePathwayCustomDescriptionText($event.target['value'])"
+          (change)="onChangeRequiredCustomDescriptionText($event.target['value'])"
         />
-        @if (pathwayForm.controls.customDescription.errors; as errs) {
+        @if (requiredDescriptionForm.controls.customDescription.errors; as errs) {
           @if (errs?.required || errs?.whitespace) {
             <label class="theme-input-error-message">
-              {{ t('pathwayDescriptionRequired') }}
+              {{ t('requiredDescription') }}
             </label>
           }
         }
@@ -217,6 +217,47 @@
       </span>
     </div>
   }
+
+  @if (isPathwayAnnotation()) {
+    <div class="pathway-measurements-table">
+      <label>{{ t('pathwayContents') }}</label>
+      @if (measurementsFollowingPathway().length > 0) {
+        <table class="measurements-table">
+          <thead>
+            <tr>
+              <th>{{ t('description') }}</th>
+              <th>{{ t('linked') }}</th>
+              <th>{{ t('totalLength') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (measurement of measurementsFollowingPathway(); track measurement.id) {
+              <tr>
+                <td>
+                  <span class="description-with-icon">
+                    <span class="description-text">{{ measurement.description }}</span>
+                    @if (measurement.isLinked) {
+                      <svg-icon class="linked-icon" [src]="annotationIconSrc"></svg-icon>
+                    }
+                  </span>
+                </td>
+                <td>{{ measurement.isLinked ? t('yes') : t('no') }}</td>
+                <td>
+                  {{
+                    measurement.totalLength | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 }
+                  }}
+                  {{ annotationLengthUom() }}
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      } @else {
+        <div class="no-measurements">{{ t('noMeasurements') }}</div>
+      }
+    </div>
+  }
+
   @if (groupType()?.includes('Note')) {
     <form id="updateNoteForm" [formGroup]="noteForm">
       <div class="form-group">

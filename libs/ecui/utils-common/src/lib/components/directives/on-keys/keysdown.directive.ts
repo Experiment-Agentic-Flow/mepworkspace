@@ -9,10 +9,7 @@ import { KeyCombination } from "./KeyCombination";
  * <div [keysdown]="'Enter'" (keysdown)="onEnterDown()"></div>
  * ```
  */
-@Directive({
-  selector: "[keysdown]",
-  standalone: false
-})
+@Directive({ selector: "[keysdown]" })
 export class KeysDownDirective {
 
     constructor(private _hostElement: ElementRef) { }

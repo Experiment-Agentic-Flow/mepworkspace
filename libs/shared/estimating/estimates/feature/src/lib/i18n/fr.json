@@ -5,6 +5,46 @@
       "messageRight": "you need to associate this job with a Trimble Connect project.",
       "createProject": "Create New Project",
       "selectProject": "Select Existing Project"
+    },
+    "estimateLandingPage": {
+      "subtitle": "Simplifiez votre processus d'estimation grâce à notre suite complète d'outils. Du téléchargement de dessins au comptage automatisé, nous couvrons tous les aspects de votre flux de travail.",
+      "tiles": {
+        "drawings": {
+          "title": "Dessins",
+          "description": "Téléchargez vos dessins pour les compter et les mesurer numériquement.",
+          "subDescriptions": {
+            "uploadPdf": "Téléchargez des fichiers PDF, PNG ou TIFF",
+            "versionTracking": "Gérez les versions de vos dessins"
+          },
+          "buttonText": "Ajouter des dessins"
+        },
+        "workBreakdowns": {
+          "title": "Subdivision",
+          "description": "Organisez votre projet en segments de travail plus petits et plus faciles à gérer.",
+          "subDescriptions": {
+            "createStructure": "Créez des subdivisions au niveau de l'estimation",
+            "phaseTracking": "Attribuez des subdivisions aux composants de votre estimation"
+          },
+          "buttonText": "Configurer les subdivisions"
+        },
+        "designations": {
+          "title": "Désignations",
+          "description": "Définissez les équipements et le matériel afin qu'ils soient disponibles pour le décollage.",
+          "subDescriptions": {
+            "detectFromSchedules": "Automatisez la création des désignations à l'aide de calendriers",
+            "updatePrices": "Marquez les articles pour devis"
+          },
+          "buttonText": "Créer des désignations"
+        },
+        "takeoff": {
+          "title": "Saisie",
+          "description": "Identifiez, mesurez et quantifiez chaque composant.",
+          "subDescriptions": {
+            "materialDatabase": "Décollage à partir de bases de données intégrées",
+            "countObjects": "Utilisez Auto Count pour le comptage automatisé dans les dessins"
+          },
+          "buttonText": "Ajouter des articles"
+        }
+      }
     }
   }
-  

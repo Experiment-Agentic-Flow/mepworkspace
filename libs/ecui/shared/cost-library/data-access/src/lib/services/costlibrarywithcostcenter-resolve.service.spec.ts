@@ -1,7 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { Subject, BehaviorSubject } from 'rxjs';
 import { CostLibraryWithCostCenterResolverService } from './costlibrarywithcostcenter-resolve.service';
-import { CostLibrariesFacade, CostLibrariesLoaded, CostLibrariesLoadError } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { CostLibrariesFacade } from '../+state/costlibraries/costlibraries.facade';
+import { CostLibrariesLoadError, CostLibrariesLoaded } from '../+state/costlibraries/costlibraries.actions';
 import { provideMockActions } from '@ngrx/effects/testing';
 
 describe('CostLibraryWithCostCenterResolverService', () => {

@@ -20,9 +20,9 @@ import {
   CostLibrariesFacade,
   DuplicateImage,
   AssembliesFacade,
-  CostCategory,
   BrowserListItem,
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { CostCategory } from "@hcworkspace/ecui/shared/cost-types/model";
 import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';
 import { ItemDto, CostLibraryItemService } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { UnitRepository, UnitsFacade } from '@hcworkspace/ecui/shared/units/data-access';
@@ -37,7 +37,8 @@ import {
   MEPEstimate,
   MEPEstimateCustomPayload,
 } from '@hcworkspace/ecui/shared/estimates/data-access';
-import { CosttypeService, CostTypeDto } from '@hcworkspace/ecui/shared/cost-types/data-access';
+import { CosttypeService } from '@hcworkspace/ecui/shared/cost-types/data-access';
+import { CostTypeDto } from '@hcworkspace/ecui/shared/cost-types/model';
 import { StateService } from '../../application-services/state.service';
 import { EstimateInfoComponent } from './estimate-info/estimate-info.component';
 import { WbsCreateComponent } from '@hcworkspace/ecui/shared/work-breakdown-structures/feature';
@@ -113,7 +114,7 @@ import {
   TakeoffCalculatorState,
   TakeoffCalculatorMessageKey
 } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
-import { StateService as EcuiUiCommonStateService } from 'libs/ecui/ui-common/src/lib/application-services/state.service';
+import { StateService as EcuiUiCommonStateService } from '@hcworkspace/ecui/ui-common';
 import { ChooseCrewComponent, SharedLabEqDbFeatureModule } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
 import { LaborEquipDatabasesConfig, SharedLabEqDbDataAccessModule } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { LabEqDbsFacadeStub } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access-testing';
@@ -318,9 +319,9 @@ export async function estCompBeforeEachAsync() {
       SharedLabEqDbDataAccessModule.forRoot(new LaborEquipDatabasesConfig()),
       SharedLabEqDbFeatureModule,
       EffectsModule.forRoot([]),
-      ],
-    declarations: [
       FormatDatePipe,
+    ],
+    declarations: [      
       EstimateComponent,
       WjMenu,
       WjContextMenu,
@@ -1142,6 +1143,19 @@ describe('EstimateComponent', () => {
     let row4 = component.viewState.getRowAtIndex(4);
     let estimateItem4 = row4.dataItem as EstimateItem;
     estimateItem4.isNormalItem = false;
+    component.moveToQuantifyNextPrevEstimateItem(3, false);
+    cellIndexes = component.viewState.getSelectedCellIndexes();
+    expect(cellIndexes[0].rowIndex).toBe(5);
+
+    component.moveToQuantifyNextPrevEstimateItem(5, true);
+    cellIndexes = component.viewState.getSelectedCellIndexes();
+    expect(cellIndexes[0].rowIndex).toBe(3);
+
+    let estimateItemCombined = new EstimateItemGroupRow(component.estimate, "cti");
+    estimateItemCombined.groupType = ViewRecGroupType.CombinedTotal;
+
+    row4.dataItem = estimateItemCombined; 
+
     component.moveToQuantifyNextPrevEstimateItem(3, false);
     cellIndexes = component.viewState.getSelectedCellIndexes();
     expect(cellIndexes[0].rowIndex).toBe(5);

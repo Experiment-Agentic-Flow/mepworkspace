@@ -149,6 +149,27 @@ export class SelectionRectangleService {
     }
   }
 
+  lockAllSelectionRectangles(): void {
+    this.selectionRectangleAnnotations.forEach(rectangle => {
+      if (rectangle) {
+        rectangle.set({
+          selectable: false,
+          evented: false,
+          hasControls: false,
+          perPixelTargetFind: false,
+          lockMovementX: true,
+          lockMovementY: true,
+          lockScalingX: true,
+          lockScalingY: true,
+          lockRotation: true,
+        } as any);
+      }
+      if (rectangle.canvas) {
+        rectangle.canvas.requestRenderAll();
+      }
+    });
+  }
+
    async getSelectionAsImageUrl(pngPath: string, rectangleId: string) {
     const selectionRectangle = this.selectionRectangleAnnotations.find(r => r.id === rectangleId);
 

@@ -1,0 +1,19 @@
+﻿{ 
+    "title": "Branch Search",
+    "subtitle": "Search and manage distributor branches",
+    "distributorLabel": "Distributor",
+    "distributorPlaceholder": "Search by distributor name or ID",
+    "addressLabel": "Address or Location",
+    "addressPlaceholder": "Street, City, State or Zip Code",
+    "phoneLabel": "Company Phone",
+    "branchLabel": "Branch Type",
+    "branchPlaceholder": "All Branch Types",
+    "statusLabel": "Status",
+    "statusPlaceholder": "All Statuses",
+    "userNameLabel": "User Name",
+    "emailLabel": "Email",
+    "infoText": "Max of 6 partial match results. Refine your search to be more specific.",
+    "resetButton": "Reset",
+    "searchButton": "Search",
+    "inputErrorMessage": "The maximum length allowed is 100"
+}

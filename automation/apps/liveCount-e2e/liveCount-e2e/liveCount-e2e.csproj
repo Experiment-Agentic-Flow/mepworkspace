@@ -20,8 +20,66 @@
     <SpecFlowObsoleteCodeBehindFiles Remove="Features\Annotations\FreehandHighlighter\Delete\**" />
   </ItemGroup>
   <ItemGroup>
+    <None Remove="AppExecutionEnv.json" />
+    <None Remove="TestData\ComparisonImages\BaselineImage\baselineDrawingLegendDescriptions.webp" />
+    <None Remove="TestData\ComparisonImages\BaselineImage\baselineDrawingLegendImperial.webp" />
+    <None Remove="TestData\ComparisonImages\BaselineImage\baselineDrawingLegendLayerFilter.webp" />
+    <None Remove="TestData\ComparisonImages\BaselineImage\baselineDrawingLegendLinkedFilter.webp" />
+    <None Remove="TestData\ComparisonImages\BaselineImage\baselineDrawingLegendMetric.webp" />
+    <None Remove="TestData\ComparisonImages\BaselineImage\baselineDrawingLegendModified.webp" />
+    <None Remove="TestData\ComparisonImages\BaselineImage\baselineDrawingLegendUpdatedImperial.webp" />
+    <None Remove="TestData\ComparisonImages\BaselineImage\baselineDrawingLegendUpdatedMetric.webp" />
+    <None Remove="TestData\ComparisonImages\BaselineImage\baselineFilterOutCustomLayer.webp" />
+    <None Remove="TestData\ComparisonImages\BaselineImage\baselineFilterOutDefaultLayer.webp" />
+    <None Remove="TestData\ComparisonImages\BaselineImage\baselineFilterOutLinked.webp" />
+    <None Remove="TestData\ComparisonImages\BaselineImage\baselineFilterOutNonTakeoff.webp" />
+    <None Remove="TestData\ComparisonImages\BaselineImage\baselineFilterOutTakeoff.webp" />
+    <None Remove="TestData\ComparisonImages\BaselineImage\baselineFilterOutUnlinked.webp" />
+    <None Remove="TestData\ComparisonImages\BaselineImage\baselineFilterOutUser.webp" />
+    <None Remove="TestData\ComparisonImages\BaselineImage\baselineFilterOutWS.webp" />
+    <None Remove="TestData\ComparisonImages\BaselineImage\baselineManualCount.webp" />
+    <None Remove="TestData\ComparisonImages\BaselineImage\baselineManualCountUpdatedStyle.webp" />
+    <None Remove="TestData\ComparisonImages\BaselineImage\baselineNoFilters.webp" />
+    <None Remove="TestData\ComparisonImages\BaselineImage\baselineReviewOnDrawingAnnotations.webp" />
+    <None Remove="TestData\ComparisonImages\BaselineImage\baselineReviewOnDrawingCanvas.webp" />
+    <None Remove="TestData\ComparisonImages\BaselineImage\baselineRotatedDrawing.webp" />
+  </ItemGroup>
+  <ItemGroup>
     <UpToDateCheckInput Remove="features\settings\KeyboardShortcuts.feature" />
     <UpToDateCheckInput Remove="features\settings\SymbolPoints.feature" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="AppExecutionEnv.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="TestData\ComparisonImages\BaselineImage\baselineDrawingLegendDescriptions.webp" />
+    <EmbeddedResource Include="TestData\ComparisonImages\BaselineImage\baselineDrawingLegendImperial.webp" />
+    <EmbeddedResource Include="TestData\ComparisonImages\BaselineImage\baselineDrawingLegendLayerFilter.webp" />
+    <EmbeddedResource Include="TestData\ComparisonImages\BaselineImage\baselineDrawingLegendLinkedFilter.webp" />
+    <EmbeddedResource Include="TestData\ComparisonImages\BaselineImage\baselineDrawingLegendMetric.webp" />
+    <EmbeddedResource Include="TestData\ComparisonImages\BaselineImage\baselineDrawingLegendModified.webp">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="TestData\ComparisonImages\BaselineImage\baselineDrawingLegendUpdatedImperial.webp" />
+    <EmbeddedResource Include="TestData\ComparisonImages\BaselineImage\baselineDrawingLegendUpdatedMetric.webp" />
+    <EmbeddedResource Include="TestData\ComparisonImages\BaselineImage\baselineFilterOutCustomLayer.webp" />
+    <EmbeddedResource Include="TestData\ComparisonImages\BaselineImage\baselineFilterOutDefaultLayer.webp" />
+    <EmbeddedResource Include="TestData\ComparisonImages\BaselineImage\baselineFilterOutLinked.webp" />
+    <EmbeddedResource Include="TestData\ComparisonImages\BaselineImage\baselineFilterOutNonTakeoff.webp" />
+    <EmbeddedResource Include="TestData\ComparisonImages\BaselineImage\baselineFilterOutTakeoff.webp" />
+    <EmbeddedResource Include="TestData\ComparisonImages\BaselineImage\baselineFilterOutUnlinked.webp" />
+    <EmbeddedResource Include="TestData\ComparisonImages\BaselineImage\baselineFilterOutUser.webp" />
+    <EmbeddedResource Include="TestData\ComparisonImages\BaselineImage\baselineFilterOutWS.webp" />
+    <EmbeddedResource Include="TestData\ComparisonImages\BaselineImage\baselineManualCount.webp" />
+    <EmbeddedResource Include="TestData\ComparisonImages\BaselineImage\baselineManualCountUpdatedStyle.webp" />
+    <EmbeddedResource Include="TestData\ComparisonImages\BaselineImage\baselineNoFilters.webp" />
+    <EmbeddedResource Include="TestData\ComparisonImages\BaselineImage\baselineReviewOnDrawingAnnotations.webp" />
+    <EmbeddedResource Include="TestData\ComparisonImages\BaselineImage\baselineReviewOnDrawingCanvas.webp" />
+    <EmbeddedResource Include="TestData\ComparisonImages\BaselineImage\baselineRotatedDrawing.webp">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </EmbeddedResource>
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Magick.NET-Q8-AnyCPU" Version="14.9.1" />
@@ -149,9 +207,6 @@
     </Compile>
   </ItemGroup>
   <ItemGroup>
-    <None Update="AppExecutionEnv.json">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
     <None Update="DevEnv.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
@@ -178,12 +233,6 @@
     </None>
     <None Update="TestData\CommonAnnotationData\CommonAnnotationData.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-    <None Update="TestData\ComparisonImages\BaselineImage\baselineDrawingLegendModified.webp">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
-    <None Update="TestData\ComparisonImages\BaselineImage\baselineRotatedDrawing.webp">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <None Update="TestData\Dimension\DimensionCommon.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
@@ -342,7 +391,6 @@
     <Folder Include="TestData\ComparisonImages\ActualImage\" />
     <Folder Include="TestData\ComparisonImages\ActualCroppedImage\" />
     <Folder Include="TestData\ComparisonImages\DiffImage\" />
-    <Folder Include="TestData\ComparisonImages\BaselineImage\" />
   </ItemGroup>
   <ItemGroup>
     <SpecFlowFeatureFiles Update="Features\3DQTO\QuantityTakeoff\AddTakeoff\ManualTakeoffWithHardcodedQuantities.feature">

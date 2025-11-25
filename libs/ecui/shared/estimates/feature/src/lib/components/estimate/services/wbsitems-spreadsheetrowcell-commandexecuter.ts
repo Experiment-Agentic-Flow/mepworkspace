@@ -86,8 +86,8 @@ export class WbsItemsSpreadsheetRowCellCommandExecuter extends RowCellCommandExe
         const estimate = evrm.estimate;        
         rows.forEach(row => {
            const wbsItemToRemove = row.dataItem as WbsItem;
-            //const isUsedBy = totalsPageItems.firstOrDefault(tpi => tpi.applyToMarkupsAndTotals[0] === totalsPageItemToRemove.id);
-            //if (isUsedBy && !totalsPageItemsInUse.firstOrDefault(tpi => tpi.id === totalsPageItemToRemove.id)) {
+            //const isUsedBy = totalsPageItems.find(tpi => tpi.applyToMarkupsAndTotals[0] === totalsPageItemToRemove.id);
+            //if (isUsedBy && !totalsPageItemsInUse.find(tpi => tpi.id === totalsPageItemToRemove.id)) {
             //    totalsPageItemsInUse.push(totalsPageItemToRemove);
             //}
         });
@@ -112,7 +112,7 @@ export class WbsItemsSpreadsheetRowCellCommandExecuter extends RowCellCommandExe
     }
 
     private showDeleteOrCutConfirmation(isCut: boolean, selection: ViewSelection): boolean {
-        const modalAdapter = this._modalAdapters?.firstOrDefault(mw => mw.id == "wbsItems");
+        const modalAdapter = this._modalAdapters?.find(mw => mw.id == "wbsItems");
 
         if (modalAdapter && selection.isRowSelection) {
             const rows = this.viewState.getSelectedRows().filter(row => ! ViewRow.isDummyRow(row));

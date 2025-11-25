@@ -1,13 +1,12 @@
 <div
-  class="custom-cell-template"
+  class="custom-cell-template text-truncate"
   *dxTemplate="let cell of 'customCellTemplate'"
   [attr.data-test-group-header]="cell.column.datafield"
   [attr.data-test-group-value]="cell.key"
   [ngClass]="{
     'highlight-text': cell.row.isExpanded,
   }"
+  [title]="cell.text"
 >
-  <span id="cellText">
-    {{ extensionMethods.customCellDisplayValue(cell) }}
-  </span>
+  <span id="cellText"> {{ cell.text }} </span>
 </div>

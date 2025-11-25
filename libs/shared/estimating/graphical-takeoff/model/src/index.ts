@@ -11,6 +11,7 @@ export * from './lib/fabric-objects/annotation/fabric.annotation';
 export * from './lib/fabric-objects/annotation/fabric.area-takeoff-annotation';
 export * from './lib/fabric-objects/annotation/fabric.arrow-annotation';
 export * from './lib/fabric-objects/annotation/fabric.auto-count-takeoff-annotation';
+export * from './lib/fabric-objects/annotation/fabric.avoidance-area-annotation';
 export * from './lib/fabric-objects/annotation/fabric.circle-annotation';
 export * from './lib/fabric-objects/annotation/fabric.dimension-annotation';
 export * from './lib/fabric-objects/annotation/fabric.freehand-highlighter-annotation';

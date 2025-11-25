@@ -23,7 +23,7 @@ export class CloseoutQuotesFacade {
 
   quoteCreatedFailure$ = this.actions$.pipe(
     ofType(CloseoutQuotesActions.quoteCreatedFailure),
-    map((action) => action.quote)
+    map((action) => ({ quoteId: action.quoteId }))
   );
 
   quoteLoadedSuccess$ = this.actions$.pipe(
@@ -42,7 +42,7 @@ export class CloseoutQuotesFacade {
 
   quoteDeletedFailure$ = this.actions$.pipe(
     ofType(CloseoutQuotesActions.quoteDeletedFailure),
-    map((action) => action.error)
+    map((action) => ({ quoteId: action.quoteId }))
   );
 
   quoteDetailsUpdatedSuccess$ = this.actions$.pipe(
@@ -52,7 +52,7 @@ export class CloseoutQuotesFacade {
 
   quoteDetailsUpdatedFailure$ = this.actions$.pipe(
     ofType(CloseoutQuotesActions.updateQuotesDetailsFailure),
-    map((action) => action.error)
+    map((action) => ({ quoteId: action.quoteId }))
   );
 
   quoteCostUpdatedSuccess$ = this.actions$.pipe(
@@ -114,6 +114,16 @@ export class CloseoutQuotesFacade {
         quoteTotal: action.quoteTotal
       };
     })
+  );
+
+  quoteUpdatedFailure$ = this.actions$.pipe(
+    ofType(CloseoutQuotesActions.updateQuotesDetailsFailure, 
+      CloseoutQuotesActions.updateQuoteCostFailure,
+      CloseoutQuotesActions.updateQuoteCostAdjustmentFailure,
+      CloseoutQuotesActions.updateQuoteTaxFailure,
+      CloseoutQuotesActions.updateQuoteOverheadFailure,
+      CloseoutQuotesActions.updateQuoteMarkupFailure),
+    map((action) => ({ quoteId: action.quoteId }))
   );
 
 

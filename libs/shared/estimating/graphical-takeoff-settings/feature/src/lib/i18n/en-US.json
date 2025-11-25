@@ -8,7 +8,7 @@
     "companyNameInvalid": "Company Name is invalid",
     "companyLogo": "Company Logo",
     "uploadYourLogo": "Upload your logo",
-    "fileTypesAndSize": "We support PNG and JPEG up to 10MB.",
+    "fileTypesAndSize": "We support PNG and JPEG up to 5MB.",
     "uploadAreaMessage": "Drag file here or",
     "uploadAreaMessageBrowse": " browse ",
     "uploadAreaMessageAction": "to upload"

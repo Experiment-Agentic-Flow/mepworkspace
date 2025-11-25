@@ -68,6 +68,7 @@ export type LinkedViewAnnotationTool = {
 };
 export type ImageAnnotationTool = { name: AnnotationGroupType.image };
 export type PathwayAnnotationTool = { name: AnnotationGroupType.pathway };
+export type AvoidanceAreaAnnotationTool = { name: AnnotationGroupType.avoidanceArea };
 
 // not annotations
 export const patternSearchToolName = 'patternSearch';
@@ -125,6 +126,7 @@ export type CanvasTool =
   | LinkedViewAnnotationTool
   | ImageAnnotationTool
   | PathwayAnnotationTool
+  | AvoidanceAreaAnnotationTool
   // not annotations
   | PatternSearchTool
   | AutocountMissedSymbolsTool

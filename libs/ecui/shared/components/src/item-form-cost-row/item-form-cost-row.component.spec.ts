@@ -13,13 +13,13 @@ import { ItemFormCostRowColumns, ItemFormCostRowComponent } from './item-form-co
 import { CostCenter } from '@hcworkspace/ecui/shared/cost-library/data-access';
 
 import { Cost as CostItem, CostLibraryItemService, MockCostLibraryItemService, Item } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { CostTypeTemplates } from '@hcworkspace/ecui/shared/cost-types/feature';
+import { AdjustmentMethod, CostTypeTemplates } from '@hcworkspace/ecui/shared/cost-types/model';
 import { Observable, of, throwError } from 'rxjs';
 import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';
-import { Estimate, EstimateDataSource, AdjustmentMethod, CostItemValueToTextMaps, CostItem as EstimateCostItem } from '@hcworkspace/ecui/shared/estimates/feature';
+import { Estimate, EstimateDataSource, CostItem as EstimateCostItem } from '@hcworkspace/ecui/shared/estimates/feature';
 import { ItemRow, ItemRowCollections, ItemUpdate } from '@hcworkspace/ecui/shared/cost-library/feature';
 import { ValueToText } from '@hcworkspace/ecui/utils-common-model';
-import { CostType } from '@hcworkspace/ecui/shared/cost-types/data-access';
+import { CostType } from '@hcworkspace/ecui/shared/cost-types/model';
 import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { TestHelper } from '@hcworkspace/ecui/ui-common';
 import { FieldPath, FormatParse, TrackableChangeUpdate } from '@hcworkspace/ecui/utils-common';
@@ -61,8 +61,9 @@ describe(ItemFormCostRowComponent.name, () => {
       .and.callFake(mockLocalStorage.setItem);
 
     await TestBed.configureTestingModule({
-      declarations: [ItemFormCostRowComponent, ChooseCrewComponent],
+      declarations: [ItemFormCostRowComponent],
       imports: [
+        ChooseCrewComponent,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
@@ -197,22 +198,22 @@ describe(ItemFormCostRowComponent.name, () => {
     expect(inputRate).toBeDefined();
 
     const idUnitCost = component.generateElementId(FieldPath.nameof<CostItem>('unitCost'));
-    const logicuc = component.dataEntryLogics.firstOrDefault(del => del.dataEntryInfo.fieldName === FieldPath.nameof<CostItem>("unitCost"));
+    const logicuc = component.dataEntryLogics.find(del => del.dataEntryInfo.fieldName === FieldPath.nameof<CostItem>("unitCost"));
     component.costItem.unitCost = testUnitCost;
     logicuc.textInputLogic.setInitialValue(testUnitCost);
 
-    let logicp = component.dataEntryLogics.firstOrDefault(del => del.dataEntryInfo.fieldName === FieldPath.nameof<CostItem>("conversionByUnit") );
+    let logicp = component.dataEntryLogics.find(del => del.dataEntryInfo.fieldName === FieldPath.nameof<CostItem>("conversionByUnit") );
 
     if (logicp) {
       component.costItem.conversionByUnit = testProd;
     } else {
-      logicp = component.dataEntryLogics.firstOrDefault(del => del.dataEntryInfo.fieldName === FieldPath.nameof<CostItem>("conversion") );
+      logicp = component.dataEntryLogics.find(del => del.dataEntryInfo.fieldName === FieldPath.nameof<CostItem>("conversion") );
       component.costItem.conversion = testProd;
     }
 
     logicp.textInputLogic.setInitialValue(testProd);
 
-    const logicRate = component.dataEntryLogics.firstOrDefault(del => del.dataEntryInfo.fieldName === FieldPath.nameof<CostItem>("rate"));
+    const logicRate = component.dataEntryLogics.find(del => del.dataEntryInfo.fieldName === FieldPath.nameof<CostItem>("rate"));
     component.costItem.rate = testRate;
     logicRate.textInputLogic.setInitialValue(testRate);
 
@@ -330,7 +331,7 @@ describe(ItemFormCostRowComponent.name, () => {
 
     component.initFromInputs();
 
-    const logicUnit = component.dataEntryLogics.firstOrDefault(
+    const logicUnit = component.dataEntryLogics.find(
       del => del.dataEntryInfo.fieldName === FieldPath.nameof<CostItem>('unitCost')
     );
     expect(logicUnit).toBeTruthy();
@@ -394,7 +395,7 @@ describe(ItemFormCostRowComponent.name, () => {
 
     component.initFromInputs();
 
-    const logicUnit = component.dataEntryLogics.firstOrDefault(
+    const logicUnit = component.dataEntryLogics.find(
       del => del.dataEntryInfo.fieldName === FieldPath.nameof<CostItem>('unitCost')
     );
     expect(logicUnit).toBeTruthy();
@@ -436,7 +437,7 @@ describe(ItemFormCostRowComponent.name, () => {
     component.costItem.costType.conversionFlags = 1;
     component.initFromInputs();
     const oldValue = component.costItem.unitCost;
-    const logicUC = component.dataEntryLogics.firstOrDefault(del => del.dataEntryInfo.fieldName === 'unitCost');
+    const logicUC = component.dataEntryLogics.find(del => del.dataEntryInfo.fieldName === 'unitCost');
     const idUC = component.generateElementId(FieldPath.nameof<CostItem>('unitCost'));
     logicUC.textInputLogic.setValueDirect(oldValue * 3);
     logicUC.onEditCompleted(idUC, true);
@@ -493,7 +494,7 @@ describe(ItemFormCostRowComponent.name, () => {
     const transloco = TestBed.inject(TranslocoService);
     const colInfos = ItemFormCostRowColumns.getColumnInfosForCostType(transloco, costType, itemRow);
 
-    const colInfo = colInfos.firstOrDefault(col => col.fieldName === FieldPath.nameof<CLCostItem>('code'));
+    const colInfo = colInfos.find(col => col.fieldName === FieldPath.nameof<CLCostItem>('code'));
     expect(colInfo).toBeTruthy();
   });
   
