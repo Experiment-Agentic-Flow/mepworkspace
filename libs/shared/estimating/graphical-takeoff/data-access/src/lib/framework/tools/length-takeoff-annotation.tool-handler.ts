@@ -1,5 +1,6 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-styles/api';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import {
   ActionType,
   AnnotationGroupType,
@@ -25,6 +26,7 @@ import AnnotationSaveProcessor from '../core/annotation-save-processor';
 import Calculate from '../core/calculate';
 import Connection from '../core/connection';
 import Decoration from '../core/decoration';
+import { FabricAnnotationConverter } from '../core/fabric-annotation-converter';
 import { ObjectFactory } from '../core/object-factory';
 import Selector from '../core/selector';
 import Utilities from '../core/utilities';
@@ -40,6 +42,9 @@ import { CanvasToolHandler } from './tool.handler';
   providedIn: 'root',
 })
 export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
+  private readonly annotationsApi = inject(AnnotationsApi);
+  private readonly fabricAnnotationConverter = inject(FabricAnnotationConverter);
+
   private additionStarts = 0;
   private checkedDetailScale = false;
   private readonly isoLengthEntries: any[] = [];
@@ -241,8 +246,7 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
 
     this.options.ordinal = this.options.ordinal + 1;
 
-    const serializesObjects = this.annotationSaveProcessor.serializeAllObjects(this.objectsToSave);
-    this.sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup(serializesObjects);
+    this.setCurrentAnnotationGroup();
 
     this.canvas.requestRenderAll();
   }
@@ -306,8 +310,7 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
       this.lineInProgress.elevation = args.elevation;
     }
 
-    const serializesObjects = this.annotationSaveProcessor.serializeAllObjects(this.objectsToSave);
-    this.sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup(serializesObjects);
+    this.setCurrentAnnotationGroup();
   }
 
   endRun(args?: { continueRun?: boolean; notify?: boolean }) {
@@ -507,8 +510,7 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
     if (this.lineInProgress) {
       this.options.ordinal = this.options.ordinal - 2;
 
-      const serializesObjects = this.annotationSaveProcessor.serializeAllObjects(this.objectsToSave);
-      this.sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup(serializesObjects);
+      this.setCurrentAnnotationGroup();
 
       const newLastCircle = this.objectsToSave[this.objectsToSave.length - 1];
       this.options.elevation = newLastCircle.elevation;
@@ -544,7 +546,7 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
     this.objectsToSave.length = 0;
     this.runStarted = false;
 
-    this.sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup([]);
+    this.setCurrentAnnotationGroup();
   }
 
   resetToolState() {
@@ -557,6 +559,15 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
     this.runStarted = false;
 
     super.resetToolState();
+  }
+
+  private setCurrentAnnotationGroup() {
+    if (this.objectsToSave.length > 2) {
+      const currentGroup = this.fabricAnnotationConverter.toAnnotationGroups(this.objectsToSave)[0];
+      this.annotationsApi.setCurrentAnnotationGroup(currentGroup);
+    } else {
+      this.annotationsApi.resetCurrentAnnotationGroup();
+    }
   }
 
   private startAddition() {

@@ -1,4 +1,5 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationGroupType, WorkspaceDetailScale } from '@hcworkspace/shared/estimating/annotations/model';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { CancelRunData } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
@@ -9,6 +10,7 @@ import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-take
 import Constants from '../config/constants';
 import AnnotationSaveProcessor from '../core/annotation-save-processor';
 import Calculate from '../core/calculate';
+import { FabricAnnotationConverter } from '../core/fabric-annotation-converter';
 import { LocalizationUtilities } from '../core/localization-utilities';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
@@ -22,6 +24,9 @@ import { WorkspaceAnnotationToolHandler } from './workspace-annotation.tool-hand
   providedIn: 'root',
 })
 export class PolygonWorkspaceAnnotationToolHandler extends WorkspaceAnnotationToolHandler {
+  private readonly annotationsApi = inject(AnnotationsApi);
+  private readonly fabricAnnotationConverter = inject(FabricAnnotationConverter);
+
   private checkedDetailScale = false;
   private line: fabric.Line;
   private objectsToRemove: fabric.Object[] = [];
@@ -79,6 +84,8 @@ export class PolygonWorkspaceAnnotationToolHandler extends WorkspaceAnnotationTo
 
     this.utilities.setObjectSpecialStyle(this.line);
     this.utilities.setObjectSpecialStyle(vertex);
+
+    this.setCurrentAnnotationGroup();
   }
 
   onMouseMove(event) {
@@ -233,13 +240,26 @@ export class PolygonWorkspaceAnnotationToolHandler extends WorkspaceAnnotationTo
       this.resetRun();
     }
 
-    const serializedObjects = this.annotationSaveProcessor.serializeAllObjects(this.objectsToRemove);
-    this.sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup(serializedObjects);
+    this.setCurrentAnnotationGroup();
   }
 
   protected resetToolState() {
     super.resetToolState();
     this.resetRun();
+  }
+
+  private setCurrentAnnotationGroup() {
+    if (this.objectsToRemove.length >= 5) {
+      // at least 3 vertices (+2 lines) to create a polygon with area > 0
+
+      const polygonPoints = this.findPoints();
+      const polygon = this.drawPolygon(polygonPoints);
+
+      const currentGroup = this.fabricAnnotationConverter.toAnnotationGroups([polygon])[0];
+      this.annotationsApi.setCurrentAnnotationGroup(currentGroup);
+    } else {
+      this.annotationsApi.resetCurrentAnnotationGroup();
+    }
   }
 
   private resetRun(): void {
@@ -266,8 +286,8 @@ export class PolygonWorkspaceAnnotationToolHandler extends WorkspaceAnnotationTo
     return polyPoints;
   }
 
-  private drawPolygon(pointArray) {
-    const polygon = this.objectFactory.buildPolygonWorkspace(this.options, pointArray);
+  private drawPolygon(points: { x: number; y: number }[]) {
+    const polygon = this.objectFactory.buildPolygonWorkspace(this.options, points);
     polygon.strokeDashArray = [0, 0];
     polygon.objectCaching = false;
 
