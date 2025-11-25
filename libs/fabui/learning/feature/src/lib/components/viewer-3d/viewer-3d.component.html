@@ -12,18 +12,16 @@
       fit-to-view="false">
     </tc-fab-viewer-3d>
 
-    <!-- Project Data Button - Top Left (only show if there are 3D model files) -->
-    @if (modelPanel?.has3DModelFiles()) {
-      <div class="custom-toolbar-layers">
-        <button 
-          class="custom-tool-button" 
-          [class.active]="modelPanel?.isOpen() ?? false"
-          title="Project Data"
-          (click)="onLayersButtonClick()">
-          <i class="modus-icons">master_data</i>
-        </button>
-      </div>
-    }
+    <!-- Project Data Button - Top Left -->
+    <div class="custom-toolbar-layers">
+      <button 
+        class="custom-tool-button" 
+        [class.active]="modelPanel?.isOpen() ?? false"
+        title="Project Data"
+        (click)="onLayersButtonClick()">
+        <i class="modus-icons">master_data</i>
+      </button>
+    </div>
 
     <!-- Floating Model Panel - within viewer space -->
     <fabui-model-panel (modelVisibilityChanged)="onModelVisibilityChanged($event)" />
