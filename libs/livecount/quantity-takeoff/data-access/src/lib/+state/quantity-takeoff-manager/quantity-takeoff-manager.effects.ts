@@ -250,9 +250,15 @@ export class QuantityTakeoffManagerEffects {
       ofType(QuantityTakeoffManagerAction.deleteManualTakeoff),
       concatMap(({ id, parentToUpdate }) => {
         // Build the request for the API
+        // Only include parentToUpdate if it's a manual item (manual origin AND no jobModelId)
+        const itemsToUpsert = 
+          parentToUpdate?.origin === OriginType.manual && !parentToUpdate.jobModelId
+            ? [parentToUpdate]
+            : undefined;
+        
         const request: ManualTakeoffBatchModificationRequest = {
           idToDelete: id,
-          itemsToUpsert: parentToUpdate ? [parentToUpdate] : undefined
+          itemsToUpsert
         };
         
         return this.quantityTakeoffService.applyTakeoffChanges(request).pipe(
