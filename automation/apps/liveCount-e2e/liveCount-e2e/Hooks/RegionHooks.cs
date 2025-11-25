@@ -80,7 +80,13 @@ namespace liveCount_e2e.Hooks
 
       string executionType = SauceLabsExecutionTypeHelper.GetExecutionType();
 
-      if (executionType.Equals("remote"))
+      // Force LcSelenium user for @ImageComparison tagged scenarios
+      if (scenarioContext.ScenarioInfo.Tags.Contains("ImageComparison"))
+      {
+        scenarioRegionIndustry = RegionIndustry.LcSelenium.ToString();
+        outputHelper.WriteLine($"[IMAGE COMPARISON TEST] Using dedicated user: {scenarioRegionIndustry}");
+      }
+      else if (executionType.Equals("remote"))
       {
         if (scenarioContext.ContainsKey("ScenarioRegionIndustry"))
         {
@@ -217,54 +223,53 @@ namespace liveCount_e2e.Hooks
   }
 }
 
-    //private void CreateScreenshot()
-    //{
-    //  try
-    //  {
-    //    var fileNameBuilder = new StringBuilder();
-    //    string scenarioTitle = _scenarioContext.ScenarioInfo.Title
-    //     .Replace(' ', '_')
-    //     .Replace("/", string.Empty);
-    //    fileNameBuilder.Append(scenarioTitle);
-    //    fileNameBuilder.Append('_');
-    //    var scenarioArguments = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>()
-    //     .Select(argument => argument.Value?.ToString())
-    //     .Where(text => !string.IsNullOrWhiteSpace(text))
-    //     .Select(text => text.Replace(" ", string.Empty).Replace("/", string.Empty));
-    //    fileNameBuilder.AppendJoin('_', scenarioArguments);
-    //    fileNameBuilder.Append(".png");
-    //    var fileName = fileNameBuilder.ToString();
-    //    Screenshot ss = ((ITakesScreenshot)_webDriverManager.WebDriver).GetScreenshot();
-    //    ss.SaveAsFile(fileName);
-    //    _specFlowOutputHelper.AddAttachment(fileName);
-    //  }
-    //  catch (Exception e)
-    //  {
-    //    _specFlowOutputHelper.WriteLine($"AFTER SCENARIO ERROR: Failed to create screenshot:\n{e}");
-    //  }
-    //}
+//private void CreateScreenshot()
+//{
+//  try
+//  {
+//    var fileNameBuilder = new StringBuilder();
+//    string scenarioTitle = _scenarioContext.ScenarioInfo.Title
+//     .Replace(' ', '_')
+//     .Replace("/", string.Empty);
+//    fileNameBuilder.Append(scenarioTitle);
+//    fileNameBuilder.Append('_');
+//    var scenarioArguments = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>()
+//     .Select(argument => argument.Value?.ToString())
+//     .Where(text => !string.IsNullOrWhiteSpace(text))
+//     .Select(text => text.Replace(" ", string.Empty).Replace("/", string.Empty));
+//    fileNameBuilder.AppendJoin('_', scenarioArguments);
+//    fileNameBuilder.Append(".png");
+//    var fileName = fileNameBuilder.ToString();
+//    Screenshot ss = ((ITakesScreenshot)_webDriverManager.WebDriver).GetScreenshot();
+//    ss.SaveAsFile(fileName);
+//    _specFlowOutputHelper.AddAttachment(fileName);
+//  }
+//  catch (Exception e)
+//  {
+//    _specFlowOutputHelper.WriteLine($"AFTER SCENARIO ERROR: Failed to create screenshot:\n{e}");
+//  }
+//}
 
-    //private void DeleteAllJobs()
-    //{
-    //  try
-    //  {
-    //    _jobsHelper.DeleteAllJobs();
-    //  }
-    //  catch (Exception e)
-    //  {
-    //    _specFlowOutputHelper.WriteLine($"AFTER SCENARIO ERROR: Failed to delete all jobs:\n{e}");
-    //  }
-    //}
+//private void DeleteAllJobs()
+//{
+//  try
+//  {
+//    _jobsHelper.DeleteAllJobs();
+//  }
+//  catch (Exception e)
+//  {
+//    _specFlowOutputHelper.WriteLine($"AFTER SCENARIO ERROR: Failed to delete all jobs:\n{e}");
+//  }
+//}
 
-    //private void DeleteAllProjects()
-    //{
-    //  try
-    //  {
-    //    _projectHelper.DeleteAllProjects();
-    //  }
-    //  catch (Exception e)
-    //  {
-    //    _specFlowOutputHelper.WriteLine($"AFTER SCENARIO ERROR: Failed to delete all projects:\n{e}");
-    //  }
-    //}
-
+//private void DeleteAllProjects()
+//{
+//  try
+//  {
+//    _projectHelper.DeleteAllProjects();
+//  }
+//  catch (Exception e)
+//  {
+//    _specFlowOutputHelper.WriteLine($"AFTER SCENARIO ERROR: Failed to delete all projects:\n{e}");
+//  }
+//}

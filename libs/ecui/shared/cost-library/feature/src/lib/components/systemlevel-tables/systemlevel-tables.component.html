@@ -10,23 +10,29 @@
   </div>
 
   <div class="d-flex flex-row flex-wrap m-2" >
-    <!-- TODO: Make a "system tables card" component when we decide how system table cards should look, 
-              starting with this card below, similar to a cost library card, which is not its own component 
-              either, but could use the system table card if they are similiar enough -->
-    <div *ngFor="let systemTable of systemTables" class="cost-library-card mr-2 ml-2 mb-2" style="height: 200px">
-      <div [id]="'system-level-table-' + systemTable.type" class="cost-library-card-image" (click)="clickSystemTable(systemTable)"
-        (keyup)="onKeyUpSystemTable($event, systemTable)" tabindex="0">
-        <img *ngIf="systemTable.isSvgIcon" src="{{'../assets/images/' + systemTable.icon}}"/>
-        <i *ngIf="!systemTable.isSvgIcon" [ngClass]="['ticons', systemTable.icon]"></i>
-      </div>
-      <div class="cost-library-card-container">
-        <div class="system-table-info">
-          <div class="cost-library-name useEllipses" data-placement="top">
-            <span>{{ tl(systemTable.nameKey) }}</span>
+    <!-- TODO: Make a "system tables card" component when we decide how system table cards should look,
+    starting with this card below, similar to a cost library card, which is not its own component
+    either, but could use the system table card if they are similiar enough -->
+    @for (systemTable of systemTables; track systemTable) {
+      <div class="cost-library-card mr-2 ml-2 mb-2" style="height: 200px">
+        <div [id]="'system-level-table-' + systemTable.type" class="cost-library-card-image" (click)="clickSystemTable(systemTable)"
+          (keyup)="onKeyUpSystemTable($event, systemTable)" tabindex="0">
+          @if (systemTable.isSvgIcon) {
+            <img src="{{'../assets/images/' + systemTable.icon}}"/>
+          }
+          @if (!systemTable.isSvgIcon) {
+            <i [ngClass]="['ticons', systemTable.icon]"></i>
+          }
+        </div>
+        <div class="cost-library-card-container">
+          <div class="system-table-info">
+            <div class="cost-library-name useEllipses" data-placement="top">
+              <span>{{ tl(systemTable.nameKey) }}</span>
+            </div>
           </div>
         </div>
       </div>
-    </div>
+    }
   </div>
   <div class="col-auto cover-bar"></div>
 </div>

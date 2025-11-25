@@ -1,33 +1,59 @@
 import { Action } from "@ngrx/store";
-import { DistributorsSummary } from "../../models/distributors-summary.model";
+import { DistributorSummary } from "../../models/responses/distributor-summary.model";
+import { SearchDistributorBranches as SearchDistributorBranchesRequest } from "../../models/requests/search-distributor-branches.model";
+import { CompanySearchResults } from "../../models/responses/company-search-results.model";
+import { CompanySummary } from "../../models/responses/company-summary.model";
 
 export enum AdminAssistActionTypes {
-  ResetDistributorsSummaryCache = '[Admin Assist] Reset Distributors Summary Cache',
-  LoadDistributorsSummary = '[Admin Assist] Load Distributors Summary',
-  LoadDistributorsSummarySuccess = '[Admin Assist] Load Distributors Summary Success',
-  LoadDistributorsSummaryFailure = '[Admin Assist] Load Distributors Summary Failure',
+  ResetDistributorSummaryCache = '[Admin Assist] Reset Distributor Summary Cache',
+
+  LoadDistributorSummary = '[Admin Assist] Load Distributor Summary',
+  LoadDistributorSummarySuccess = '[Admin Assist] Load Distributor Summary Success',
+  LoadDistributorSummaryFailure = '[Admin Assist] Load Distributor Summary Failure',
+
+  SearchDistributorBranches = '[Admin Assist] Search Distributor Branches',
+  SearchDistributorBranchesSuccess = '[Admin Assist] Search Distributor Branches Success',
+  SearchDistributorBranchesFailure = '[Admin Assist] Search Distributor Branches Failure'
 }
 
-export class ResetDistributorsSummaryCache implements Action {
-  readonly type = AdminAssistActionTypes.ResetDistributorsSummaryCache;
+export class ResetDistributorSummaryCache implements Action {
+  readonly type = AdminAssistActionTypes.ResetDistributorSummaryCache;
 }
 
-export class LoadDistributorsSummary implements Action {
-  readonly type = AdminAssistActionTypes.LoadDistributorsSummary;
+export class LoadDistributorSummary implements Action {
+  readonly type = AdminAssistActionTypes.LoadDistributorSummary;
 }
 
-export class LoadDistributorsSummarySuccess implements Action {
-  readonly type = AdminAssistActionTypes.LoadDistributorsSummarySuccess;
-  constructor(public distributorsSummary: DistributorsSummary) {}
+export class LoadDistributorSummarySuccess implements Action {
+  readonly type = AdminAssistActionTypes.LoadDistributorSummarySuccess;
+  constructor(public distributorSummary: DistributorSummary) {}
 }
 
-export class LoadDistributorsSummaryFailure implements Action {
-  readonly type = AdminAssistActionTypes.LoadDistributorsSummaryFailure;
+export class LoadDistributorSummaryFailure implements Action {
+  readonly type = AdminAssistActionTypes.LoadDistributorSummaryFailure;
+  constructor(public error: any) {}
+}
+
+export class SearchDistributorBranches implements Action {
+  readonly type = AdminAssistActionTypes.SearchDistributorBranches;
+  constructor(public request: SearchDistributorBranchesRequest) {}
+}
+
+export class SearchDistributorBranchesSuccess implements Action {
+  readonly type = AdminAssistActionTypes.SearchDistributorBranchesSuccess;
+  constructor(public companySearchResults: CompanySearchResults<CompanySummary>) {}
+}
+
+export class SearchDistributorBranchesFailure implements Action {
+  readonly type = AdminAssistActionTypes.SearchDistributorBranchesFailure;
   constructor(public error: any) {}
 }
 
 export type AdminAssistActionsUnion =
-  | ResetDistributorsSummaryCache
-  | LoadDistributorsSummary
-  | LoadDistributorsSummarySuccess
-  | LoadDistributorsSummaryFailure;
+  | ResetDistributorSummaryCache
+  | LoadDistributorSummary
+  | LoadDistributorSummarySuccess
+  | LoadDistributorSummaryFailure
+  | SearchDistributorBranches
+  | SearchDistributorBranchesSuccess
+  | SearchDistributorBranchesFailure;

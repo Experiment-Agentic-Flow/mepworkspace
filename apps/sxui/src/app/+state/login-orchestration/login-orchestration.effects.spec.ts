@@ -1,29 +1,26 @@
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { provideMockActions } from '@ngrx/effects/testing';
-import { cold, hot } from 'jasmine-marbles';
-import { Observable, of } from 'rxjs';
-import * as SxuiLoginOrchestrationActions from './login-orchestration.actions';
-
 import {
   GetSession,
   MepAuthenticateFacade,
   SessionAcquired,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import * as ApplicationSettingsActionTypes from '@hcworkspace/shared/application-settings/data-access';
+import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
+import * as LoginOrchestrationActions from '@hcworkspace/shared/application/login-orchestration/data-access';
+import { FeatureFlagsActions } from '@hcworkspace/shared/feature-flags/data-access';
+import * as FeatureFlagsData from '@hcworkspace/shared/feature-flags/model';
 import { CustomerActions, CustomerFacade, LicenseActions } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Customer, LicenseType, TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
-
-import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
-import { LoginOrchestrationEffects } from './login-orchestration.effects';
-
-import * as FeatureFlagsData from '@hcworkspace/shared/feature-flags/model';
-import * as LoginOrchestrationActions from '@hcworkspace/shared/application/login-orchestration/data-access';
+import { TermsOfServiceCommands, TermsOfServiceEvents } from '@hcworkspace/shared/platform/terms-of-service/api';
+import { DistributorService } from '@hcworkspace/sxui/manage-contractors/data-access';
+import { provideMockActions } from '@ngrx/effects/testing';
+import { cold, hot } from 'jasmine-marbles';
 import { TestObservable } from 'jasmine-marbles/src/test-observables';
-import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
-import { DistributorService } from "@hcworkspace/sxui/manage-contractors/data-access";
-import { MockService } from "ng-mocks";
-import {FeatureFlagsActions} from '@hcworkspace/shared/feature-flags/data-access';
+import { MockService } from 'ng-mocks';
+import { Observable, of } from 'rxjs';
+import * as SxuiLoginOrchestrationActions from './login-orchestration.actions';
+import { LoginOrchestrationEffects } from './login-orchestration.effects';
 
 describe('LoginOrchestrationEffects', () => {
   let actions$: Observable<any>;
@@ -103,44 +100,39 @@ describe('LoginOrchestrationEffects', () => {
     expect(subject.customerSelection$).toBeObservable(hot('a', { a: CustomerActions.CustomerSelected({ customer }) }));
   });
 
-  it('should dispatch clearApplicationSettings on TermsActions.userHasAcceptedTerms action', () => {
+  it('should dispatch clearApplicationSettings on userHasAcceptedTerms event', () => {
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
-
-    actions$ = hot('a', { a: TermsActions.userHasAcceptedTerms() });
+    actions$ = hot('a', { a: TermsOfServiceEvents.userHasAcceptedTerms() });
 
     expect(subject.clearApplicationSettings$).toBeObservable(
       hot('a', { a: ApplicationSettingsActionTypes.clearApplicationSettings() })
     );
   });
 
-  it('should dispatch clearApplicationSettings on TermsActions.acceptedTermsSuccess action', () => {
+  it('should dispatch clearApplicationSettings on acceptedTermsSuccess event', () => {
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
-
-    actions$ = hot('a', { a: TermsActions.acceptedTermsSuccess() });
+    actions$ = hot('a', { a: TermsOfServiceEvents.acceptedTermsSuccess() });
 
     expect(subject.clearApplicationSettings$).toBeObservable(
       hot('a', { a: ApplicationSettingsActionTypes.clearApplicationSettings() })
     );
   });
 
-  it('should dispatch initializeCustomerId on TermsActions.acceptedTermsSuccess action', () => {
+  it('should dispatch initializeCustomerId on acceptedTermsSuccess event', () => {
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
     const distributorService = TestBed.inject(DistributorService);
-    spyOn(distributorService, 'initializeCustomerId').and.returnValue(
-      of({} as any)
-    );
-
-    actions$ = hot('a', { a: TermsActions.acceptedTermsSuccess() });
+    spyOn(distributorService, 'initializeCustomerId').and.returnValue(of({} as any));
+    actions$ = hot('a', { a: TermsOfServiceEvents.acceptedTermsSuccess() });
 
     expect(subject.initializeCustomerId$).toBeObservable(
       hot('a', { a: SxuiLoginOrchestrationActions.initializeCustomerIdSuccess() })
     );
   });
 
-  it('should emit initializeCustomerIdFailure when an error occurs', () => {
+  it('should emit initializeCustomerIdFailure when an error occurs on acceptedTermsSuccess event', () => {
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
     const error = { message: 'Failed to initializeCustomerId', error: 'error' };
-    actions$ = hot('a', { a: TermsActions.acceptedTermsSuccess() });
+    actions$ = hot('a', { a: TermsOfServiceEvents.acceptedTermsSuccess() });
 
     const distributorService = TestBed.inject(DistributorService);
     spyOn(distributorService, 'initializeCustomerId').and.returnValue(cold('#', {}, error));
@@ -176,7 +168,9 @@ describe('LoginOrchestrationEffects', () => {
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
     const settings: ApplicationSettings = {} as ApplicationSettings;
 
-    actions$ = hot('a', { a: ApplicationSettingsActionTypes.selectRegionForApplicationSettings({ applicationSettings: settings }) });
+    actions$ = hot('a', {
+      a: ApplicationSettingsActionTypes.selectRegionForApplicationSettings({ applicationSettings: settings }),
+    });
 
     expect(subject.selectRegion$).toBeObservable(actions$ as TestObservable);
     expect(routerSpy).toHaveBeenCalledWith(['region']);
@@ -196,7 +190,7 @@ describe('LoginOrchestrationEffects', () => {
 
     expect(subject.fetchFlagsByRegion$).toBeObservable(
       hot('(ab)', {
-        a: FeatureFlagsActions.loadFeatureFlagsByGroup({ region: 'UK' , applicationSpecificFeatureFlags: null }),
+        a: FeatureFlagsActions.loadFeatureFlagsByGroup({ region: 'UK', applicationSpecificFeatureFlags: null }),
         b: ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
       })
     );
@@ -208,7 +202,9 @@ describe('LoginOrchestrationEffects', () => {
 
     actions$ = hot('a', { a: new SessionAcquired() });
 
-    expect(subject.loadFeatureFlags$).toBeObservable(hot('a', { a: FeatureFlagsActions.loadInitialFeatureFlags({applicationSpecificFeatureFlags: null}) }));
+    expect(subject.loadFeatureFlags$).toBeObservable(
+      hot('a', { a: FeatureFlagsActions.loadInitialFeatureFlags({ applicationSpecificFeatureFlags: null }) })
+    );
   });
 
   it('should dispatch loadApplicationSettings on loadInitialFeatureFlagsSuccess action', () => {
@@ -222,7 +218,7 @@ describe('LoginOrchestrationEffects', () => {
     );
   });
 
-  it('should dispatch TermsActions.getAcceptanceTermsStatus on LicenseActions.loadLicenseSuccess action with getByTag payload set to true', () => {
+  it('should dispatch getAcceptanceTermsStatus command on LicenseActions.loadLicenseSuccess action with getByTag=true', () => {
     const customer = { id: '1234', sku: 'sku22' } as any;
     const customerFacade: CustomerFacade = TestBed.inject(CustomerFacade);
     spyOnProperty(customerFacade, 'customer$').and.returnValue(of(customer));
@@ -240,7 +236,7 @@ describe('LoginOrchestrationEffects', () => {
     actions$ = hot('a', { a: LicenseActions.loadLicenseSuccess({ license: trimbleLicense }) });
 
     expect(subject.getAcceptanceTermsStatus$).toBeObservable(
-      hot('a', { a: TermsActions.getAcceptanceTermsStatus('sku22', true) })
+      hot('a', { a: TermsOfServiceCommands.getAcceptanceTermsStatus('sku22', true) })
     );
   });
   it('should dispatch sendGainsightInfo on saveApplicationSettingsSuccess action', () => {

@@ -1,15 +1,15 @@
 import { TestBed } from '@angular/core/testing';
 import { WbsTagsGridColumnDefinition } from './wbs-tags-grid-column-definition';
 import { TranslocoService } from '@jsverse/transloco';
-import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
+import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { WbsNode } from '@hcworkspace/hcui/wbs/model';
 import { TRANSLOCO_SCOPE } from '@jsverse/transloco';
 import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 
 describe('WbsTagsGridColumnDefinition', () => {
-  const wbsFacadeStub: WbsFacade = <any>{
-    wbsNodes$: EMPTY,
+  const hcuiWbsApi: HcuiWbsApi = <any>{
+    wbsNodesList$: EMPTY,
     selectedCategory$: EMPTY,
   };
   beforeEach(() => {
@@ -17,7 +17,7 @@ describe('WbsTagsGridColumnDefinition', () => {
       imports: [],
       providers: [
         WbsTagsGridColumnDefinition,
-        { provide: WbsFacade, useFactory: () => wbsFacadeStub },
+        { provide: HcuiWbsApi, useFactory: () => hcuiWbsApi },
         {
           provide: TranslocoService,
           useValue: {
@@ -72,12 +72,12 @@ describe('WbsTagsGridColumnDefinition', () => {
 
   describe('validateUserInputTagAlreadyExists', () => {
     it('should return true when the tag does not exist', () => {
-      wbsFacadeStub.wbsNodes$ = of<WbsNode[]>([
+      hcuiWbsApi.wbsNodesList$ = of<WbsNode[]>([
         { id: '1', treeId: '1', forestId: '1', nodeName: 'tag1' },
         { id: '2', treeId: '2', forestId: '2', nodeName: 'tag2' },
         { id: '3', treeId: '3', forestId: '3', nodeName: 'tag3' },
       ]);
-      wbsFacadeStub.selectedCategory$ = of({
+      hcuiWbsApi.selectedCategory$ = of({
         id: '3',
         name: 'name',
         treeName: 'treeName',
@@ -92,12 +92,12 @@ describe('WbsTagsGridColumnDefinition', () => {
     });
 
     it('should return false when the tag already exists', () => {
-      wbsFacadeStub.wbsNodes$ = of<WbsNode[]>([
+      hcuiWbsApi.wbsNodesList$ = of<WbsNode[]>([
         { id: '1', treeId: '1', forestId: '1', nodeName: 'tag1' },
         { id: '2', treeId: '2', forestId: '2', nodeName: 'tag2' },
         { id: '3', treeId: '3', forestId: '3', nodeName: 'tag3' },
       ]);
-      wbsFacadeStub.selectedCategory$ = of({
+      hcuiWbsApi.selectedCategory$ = of({
         id: '1',
         name: 'name',
         treeName: 'treeName',
@@ -111,12 +111,12 @@ describe('WbsTagsGridColumnDefinition', () => {
     });
 
     it('should return false when the tag already exists', () => {
-      wbsFacadeStub.wbsNodes$ = of<WbsNode[]>([
+      hcuiWbsApi.wbsNodesList$ = of<WbsNode[]>([
         { id: '1', treeId: '1', forestId: '1', nodeName: 'tag1' },
         { id: '2', treeId: '2', forestId: '2', nodeName: 'tag2' },
         { id: '3', treeId: '3', forestId: '3', nodeName: 'tag3' },
       ]);
-      wbsFacadeStub.selectedCategory$ = of({
+      hcuiWbsApi.selectedCategory$ = of({
         id: '1',
         name: 'name',
         treeName: 'treeName',
@@ -130,12 +130,12 @@ describe('WbsTagsGridColumnDefinition', () => {
     });
 
     it('should return false when the tag already exists regardless of case sensitivity', () => {
-      wbsFacadeStub.wbsNodes$ = of<WbsNode[]>([
+      hcuiWbsApi.wbsNodesList$ = of<WbsNode[]>([
         { id: '1', treeId: '1', forestId: '1', nodeName: 'tag1' },
         { id: '2', treeId: '2', forestId: '2', nodeName: 'tag2' },
         { id: '3', treeId: '3', forestId: '3', nodeName: 'tag3' },
       ]);
-      wbsFacadeStub.selectedCategory$ = of({
+      hcuiWbsApi.selectedCategory$ = of({
         id: '1',
         name: 'name',
         treeName: 'treeName',
@@ -149,12 +149,12 @@ describe('WbsTagsGridColumnDefinition', () => {
     });
 
     it('should return false when the tag already exists and have leading spaces', () => {
-      wbsFacadeStub.wbsNodes$ = of<WbsNode[]>([
+      hcuiWbsApi.wbsNodesList$ = of<WbsNode[]>([
         { id: '1', treeId: '1', forestId: '1', nodeName: 'tag1' },
         { id: '2', treeId: '2', forestId: '2', nodeName: 'tag2' },
         { id: '3', treeId: '3', forestId: '3', nodeName: 'tag3' },
       ]);
-      wbsFacadeStub.selectedCategory$ = of({
+      hcuiWbsApi.selectedCategory$ = of({
         id: '2',
         name: 'name',
         treeName: 'treeName',
@@ -168,12 +168,12 @@ describe('WbsTagsGridColumnDefinition', () => {
     });
 
     it('should return false when the tag already exists and have trailing spaces', () => {
-      wbsFacadeStub.wbsNodes$ = of<WbsNode[]>([
+      hcuiWbsApi.wbsNodesList$ = of<WbsNode[]>([
         { id: '1', treeId: '1', forestId: '1', nodeName: 'tag1' },
         { id: '2', treeId: '2', forestId: '2', nodeName: 'tag2' },
         { id: '3', treeId: '3', forestId: '3', nodeName: 'tag3' },
       ]);
-      wbsFacadeStub.selectedCategory$ = of({
+      hcuiWbsApi.selectedCategory$ = of({
         id: '3',
         name: 'name',
         treeName: 'treeName',
@@ -207,9 +207,9 @@ describe('WbsTagsGridColumnDefinition', () => {
     },
   ].forEach((testData) => {
     it('should validate the tag name based on the existing tags on name column', () => {
-      const wbsFacade = TestBed.inject(WbsFacade);
-      wbsFacade.wbsNodes$ = of(testData.existingTags);
-      wbsFacadeStub.selectedCategory$ = of({
+      const hcuiWbsApi = TestBed.inject(HcuiWbsApi);
+      hcuiWbsApi.wbsNodesList$ = of(testData.existingTags);
+      hcuiWbsApi.selectedCategory$ = of({
         id: '1',
         name: 'name',
         treeName: 'treeName',

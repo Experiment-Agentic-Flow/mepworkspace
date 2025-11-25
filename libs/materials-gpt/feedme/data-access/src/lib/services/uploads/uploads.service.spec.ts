@@ -100,4 +100,28 @@ describe('UploadsService', () => {
       req.flush('Invalid request', { status: 400, statusText: 'Bad Request' });
     });
   });
+
+  describe('getCatalogSuppliers', () => {
+    beforeEach(() => {
+      setupTestBed('dev');
+    });
+
+    it('should get catalog suppliers', () => {
+      const mockResponse = {
+        items: [],
+        itemCount: 0,
+        totalPages: 0,
+        totalItems: 0,
+        pageNumber: 1,
+        pageSize: 10,
+        loading: false,
+      };
+      uploadsService.getCatalogSuppliers(10, 1).subscribe((resp) => {
+        expect(resp).toEqual(mockResponse);
+      });
+      const req = httpTestingController.expectOne(`${fullBaseUri}/catalogSuppliers?pageSize=10&pageNumber=1`);
+      expect(req.request.method).toEqual('GET');
+      req.flush(mockResponse);
+    });
+  });
 });

@@ -3,40 +3,38 @@
     <div id="item-calculator-header">
       <h3 id="item-calculator-title">{{itemCalculatorHeader}}</h3>
     </div>
-    <div *ngIf="!selectedEstimateItem" class="mt-2" style="margin-bottom: 6px; padding-left: 15px">
-      <span class="use-this-feature-to">{{noItemSelectedMessage}}</span>
-    </div>
-    <div *ngIf="selectedEstimateItem">
-      <twineworkspace-takeoff-calculator #ecuiAnnotationPropertiesTakeoff 
-        [canLinkVariables]="true"
-        [showAddSubButtons]="true" 
-        [unitByCodeRepository]="unitByCodeRepository"
-        [selectedAnnotationGroup]="selectedAnnotationGroup" 
-        [autoLinkEnabled]="autoLinkEnabled"
-        [autoUpdateEnabled]="autoUpdateEnabled"
-        [showAutoLinkSwitch]="true"
-        [showAutoUpdateSwitch]="true"
-        (isInvalidLink)="setInvalidLink($event)" 
-        [estimateItem]="selectedEstimateItem" 
-        [passes]="passesByNumber" 
-        [itemTitleVisible]="true"
-        [containerHeight]="0"
-        [heightWithoutVariables]="0"
-        [titleHeight]="0"
-        (annotationGroupSelected)="onSelectAnnotationGroup($event)"
-        (autoLinkEnabledChanged)="onAutoLinkEnabledChanged($event)" 
-        (autoUpdateEnabledChanged)="onAutoUpdateEnabledChanged($event)" 
-        (addToQuantity)="onAddToQuantity($event)" 
-        (subtractFromQuantity)="onSubtractFromQuantity($event)"
-        (replacePass)="onReplacePass($event)" 
-        (removePass)="onRemovePass($event)"
-        (updateQuantity)="onUpdateQuantity($event)"
-        (showPassReview)="onShowPassReview($event)"
-        (moveToNextPrevItem)="onMoveSelectionToNextPrevItem($event)"
-      >
-      </twineworkspace-takeoff-calculator>
-
-    </div>
+    @if (!selectedEstimateItem) {
+      <div class="mt-2" style="margin-bottom: 6px; padding-left: 15px">
+        <span class="use-this-feature-to">{{noItemSelectedMessage}}</span>
+      </div>
+    }
+    @if (selectedEstimateItem) {
+      <div>
+        <twineworkspace-takeoff-calculator #ecuiAnnotationPropertiesTakeoff [canLinkVariables]="true"
+          [showAddSubButtons]="true" [unitByCodeRepository]="unitByCodeRepository"
+          [selectedAnnotationGroup]="selectedAnnotationGroup"
+          [autoLinkEnabled]="autoLinkEnabled"
+          [showAutoLinkSwitch]="true"
+          (isInvalidLink)="setInvalidLink($event)"
+          [estimateItem]="selectedEstimateItem"
+          [passes]="passesByNumber"
+          [itemTitleVisible]="true"
+          [containerHeight]="0"
+          [heightWithoutVariables]="0"
+          [titleHeight]="0"
+          (annotationGroupSelected)="onSelectAnnotationGroup($event)"
+          (autoLinkEnabledChanged)="onAutoLinkEnabledChanged($event)"
+          (addToQuantity)="onAddToQuantity($event)"
+          (subtractFromQuantity)="onSubtractFromQuantity($event)"
+          (replacePass)="onReplacePass($event)"
+          (removePass)="onRemovePass($event)"
+          (updateQuantity)="onUpdateQuantity($event)"
+          (showPassReview)="onShowPassReview($event)"
+          (moveToNextPrevItem)="onMoveSelectionToNextPrevItem($event)"
+          >
+        </twineworkspace-takeoff-calculator>
+      </div>
+    }
     <div class="row takeoff-action-buttons-row">
       <div class="col-auto">
         <secondary-button
@@ -45,23 +43,23 @@
           [title]="addItemButtonLabel"
           height="2.5em"
           [isButtonMedium]="true"
-          [darkGreyBgColor]="true"                
+          [darkGreyBgColor]="true"
           [disabled]="disableItemPicker"
           (onButton)="showAddItemPopup()"
         ></secondary-button>
       </div>
-      
+
       <div class="col-auto ml-2">
         <secondary-button
-        id="linked-items-button"
-        [text]="linkedItemsButtonLabel"
-        [title]="linkedItemsButtonLabel"
-        height="2.5em"
-        [isButtonMedium]="true"
-        [darkGreyBgColor]="true"                
-        [disabled]="disableLinkedItemsButton"
-        (onButton)="showLinkedItems()"
-      ></secondary-button>
+          id="linked-items-button"
+          [text]="linkedItemsButtonLabel"
+          [title]="linkedItemsButtonLabel"
+          height="2.5em"
+          [isButtonMedium]="true"
+          [darkGreyBgColor]="true"
+          [disabled]="disableLinkedItemsButton"
+          (onButton)="showLinkedItems()"
+        ></secondary-button>
       </div>
     </div>
   </div>
@@ -70,7 +68,9 @@
 <twineworkspace-bs-component-modal [id]="'add-item-estimate-modal'" [backgroundColor]="'#F3F3F7'"
   [class]="['h-100', 'p-4']" [style]="{ width: '1000px', left: 'calc(50% - 500px)' }" #estimateAddItemPopup
   [modalDialog]="false" [closeClickOutside]="true" [closeOnEsc]="true">
-  <twineworkspace-add-estimate-item *ngIf="showAddItemScreen" [id]="'add-item-estimate'" [hideTakeoffSection]="true"
-    (okClicked)="hideAddItemPopup($event, true)" (cancelClicked)="hideAddItemPopup($event, false)" #estimateAddItem>
-  </twineworkspace-add-estimate-item>
+  @if (showAddItemScreen) {
+    <twineworkspace-add-estimate-item [id]="'add-item-estimate'" [hideTakeoffSection]="true"
+      (okClicked)="hideAddItemPopup($event, true)" (cancelClicked)="hideAddItemPopup($event, false)" #estimateAddItem>
+    </twineworkspace-add-estimate-item>
+  }
 </twineworkspace-bs-component-modal>

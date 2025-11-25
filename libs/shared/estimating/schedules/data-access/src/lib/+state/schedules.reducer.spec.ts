@@ -13,6 +13,7 @@ import {
 import { SchedulesState, initialState as defaultInitialState, reducer } from './schedules.reducer';
 import { AssemblyCategory, AssemblyType } from '@hcworkspace/data-models/estimate-models';
 import * as SchedulesActions from './schedules.actions';
+import { ScheduleCategory } from '@hcworkspace/shared/estimating/schedules/model';
 
 describe('Assemblies Reducer', () => {
   let initialState: SchedulesState;
@@ -24,6 +25,7 @@ describe('Assemblies Reducer', () => {
       aiSelectedDrawing: null,
       aiSchedulesInProgress: [],
       currentSchedule: null,
+      forceUniqueScheduleNames: false,
     };
   });
 
@@ -39,6 +41,25 @@ describe('Assemblies Reducer', () => {
       });
     });
   });
+
+   describe('updateScheduleCategory', () => {
+    it('should update the schedule category for the specifc schedule', () => {
+     initialState.aiSchedules = [
+        <any>{ id: '1', name: 'Schedule 1', drawingId: 'drawing-123' },
+        <any>{ id: '2', name: 'Schedule 2', drawingId: 'drawing-456' },
+        <any>{ id: '3', name: 'Schedule 3', drawingId: 'drawing-789' },
+      ];
+
+      const action = SchedulesActions.updateScheduleCategory({ scheduleId: '2', newCategory: ScheduleCategory.ductwork });
+      const result: SchedulesState = reducer(initialState, action);
+
+      expect(result.aiSchedules.length).toBe(3);
+      expect(result.aiSchedules[0]).toEqual({ id: '1', name: 'Schedule 1', drawingId: 'drawing-123' });
+      expect(result.aiSchedules[2]).toEqual({ id: '3', name: 'Schedule 3', drawingId: 'drawing-789' });
+      expect(result.aiSchedules[1]).toEqual({ id: '2', name: 'Schedule 2', drawingId: 'drawing-456', category: ScheduleCategory.ductwork
+    });
+  });
+
 
   describe('drawingSelected', () => {
     it('should set the aiSelectedDrawing value to the selected drawing', () => {
@@ -70,14 +91,16 @@ describe('Assemblies Reducer', () => {
   });
 
   describe('orchestrateGetAiDesignations', () => {
-    it('should add the current selected drawing id to the list of drawings in progress', () => {
+    it('should add the current selected drawing id to the list of drawings in progress and set if each schedule should have a unique name', () => {
       const action = SchedulesActions.orchestrateGetAiDesignations({
         aiDesignationsRequest: <any>{ id: '1', name: 'Schedule 1', drawingId: 'drawing-123' },
+        forceUniqueScheduleNames: true,
       });
 
       const result: SchedulesState = reducer(initialState, action);
 
       expect(result.aiSchedulesInProgress).toEqual(['drawing-123']);
+      expect(result.forceUniqueScheduleNames).toBe(true);
     });
   });
 

@@ -4,7 +4,6 @@ import { By } from '@angular/platform-browser';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-styles/api';
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
-import { AISchedule } from '@hcworkspace/shared/estimating/content/assembly-library/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { SchedulesDrawingThumbnailsListComponent } from '../../components/schedules-drawing-thumbnails-list/schedules-drawing-thumbnails-list.component';
 import { MockComponent, MockModule, MockService } from 'ng-mocks';
@@ -24,6 +23,7 @@ import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
 import { AiSchedulesPreviewPanelComponent } from '../../components/ai-schedules-preview-panel/ai-schedules-preview-panel.component';
 import { SchedulesFacade } from '@hcworkspace/shared/estimating/schedules/data-access';
 import { AiScheduleReaderComponent } from './ai-schedule-reader.component';
+import { AISchedule } from '@hcworkspace/shared/estimating/schedules/model';
 
 describe('AiScheduleReaderComponent ', () => {
   let component: AiScheduleReaderComponent;
@@ -524,6 +524,7 @@ describe('AiScheduleReaderComponent ', () => {
       jest.spyOn(schedulesFacade, 'getAiDesignations');
       component.getAiSchedulesSuccess = true;
       component.noResultsFound = true;
+      component.forceUniqueScheduleNames = true;
 
       // Call the method with a mock event
       component.onSelectionRectangleSubmit({ drawingSnapshotUrl: 'mock-drawing-snapshot-url' });
@@ -533,7 +534,7 @@ describe('AiScheduleReaderComponent ', () => {
         drawingId: '123',
         snapshotImageUrl: 'mock-drawing-snapshot-url',
         estimateId: '456',
-      });
+      }, true);
       expect(component.getAiSchedulesSuccess).toBe(false);
       expect(component.noResultsFound).toBe(false);
     });

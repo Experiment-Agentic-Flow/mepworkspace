@@ -38,17 +38,14 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { WbsHierarchy, WbsItem, WbsType } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { HttpErrorResponse } from '@angular/common/http';
 import { CostLibraryService } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { NgIf, NgClass, NgFor } from '@angular/common';
+import { NgClass } from '@angular/common';
 import { WbsItemsContainerComponent } from '../../components/wbs-items-container/wbs-items-container.component';
 
 @Component({
   selector: 'twineworkspace-wbs',
   templateUrl: './wbs.component.html',
   styleUrls: ['./wbs.component.scss'],
-  imports: [TranslocoDirective, NgIf, ComboTitleComponent, SectionHeaderComponent, 
-    BreadcrumbComponent, IconButtonComponent, PrimaryButtonComponent, NgClass, NgFor, 
-    WbsItemsContainerComponent, EmptyStateComponent, SidePanelComponent, WbsSettingsComponent, SpinnerComponent, 
-    BsComponentModalComponent, ImportPopupComponent, TranslocoPipe]
+  imports: [TranslocoDirective, ComboTitleComponent, SectionHeaderComponent, BreadcrumbComponent, IconButtonComponent, PrimaryButtonComponent, NgClass, WbsItemsContainerComponent, EmptyStateComponent, SidePanelComponent, WbsSettingsComponent, SpinnerComponent, BsComponentModalComponent, ImportPopupComponent, TranslocoPipe]
 })
 export class WbsComponent implements OnInit, OnDestroy, AfterViewChecked {
   accept = FileHelper.acceptCtsvExts; // Alias

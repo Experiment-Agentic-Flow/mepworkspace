@@ -242,6 +242,13 @@
     "scaleDoNotShowAgain": "Niet meer tonen",
     "editDrawingAIScaleDetectionFailed": "Het is niet gelukt om de status van de schaaldetectie bij te werkenalance"
   },
+  "downloadDrawings": {
+    "downloadDrawings": "Tekeningen downloaden",
+    "selectDetailsToInclude": "Selecteer welke details u in de gedownloade tekeningen wilt opnemen.",
+    "verticalLengths": "Verticale lengtes",
+    "cancel": "Annuleren",
+    "download": "Download"
+  },
   "schedules": {
     "title": "Scan schema's",
     "description": "Selecteer een geüploade tekening en markeer de schema's om automatisch items te tellen. Gescande schema's kunnen worden gebruikt om Auto Count-items te maken via Automatisch Tellen.",

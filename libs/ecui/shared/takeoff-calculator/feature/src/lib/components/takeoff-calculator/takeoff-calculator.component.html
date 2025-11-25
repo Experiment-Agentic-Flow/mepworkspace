@@ -405,7 +405,9 @@
       <div class="row total-quantity-row">
           <div [ngClass]="showLinkButtons ? 'col-9' : 'col-12'">
             <div class="row">
-              <div *ngIf="!takeoffCalculatorState.formulaNotFound || takeoffCalculatorState.isAssemblyHeader" class="col-12">
+              @if (!takeoffCalculatorState.formulaNotFound || takeoffCalculatorState.isAssemblyHeader)
+              {
+              <div class="col-12">
                 <text-input
                   [textInput]="takeoffQuantityLogic"
                   [includeMagicLabel]="true"
@@ -424,6 +426,7 @@
                 >
                 </text-input>
               </div>
+              }
             </div>
           </div>
         </div>

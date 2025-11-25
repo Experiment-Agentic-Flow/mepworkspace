@@ -1,66 +1,125 @@
-import { TestBed } from "@angular/core/testing";
+import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { AdminAssistService } from "./admin-assist.service";
-import { ADMIN_ASSIST_BASE_URI } from "./token";
-import { UserProfile } from "../models/user-profile.model";
-import { ENVIRONMENT_TYPE } from "@hcworkspace/shared/platform/tokens";
+import { AdminAssistService } from './admin-assist.service';
+import { ADMIN_ASSIST_BASE_URI } from './token';
+import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
+import { UserProfile } from '../models/responses/user-profile.model';
+import { SearchDistributorBranches } from '../models/requests/search-distributor-branches.model';
+import { SortDirectionEnum } from '../models/enums/sort-direction.enum';
+import { DistributorSummary } from '../models/responses/distributor-summary.model';
+import { CompanySearchResults } from '../models/responses/company-search-results.model';
+import { CompanySummary } from '../models/responses/company-summary.model';
+import { SummaryCounters } from '../models/responses/summary-counters.model';
 
 describe('AdminAssistService', () => {
-    let mockUserProfile: UserProfile;
+  let mockUserProfile: UserProfile;
+  let mockDistributorSummary: DistributorSummary;
+  let mockCompanySearchResults: CompanySearchResults<CompanySummary>;
 
-    beforeEach(() => {
-        mockUserProfile = {
-            userId: 1,
-            emailAddress: 'test@example.com',
-            firstName: 'Test',
-            lastName: 'User',
-            userRoleTypes: ['Admin']
-        } as UserProfile;
+  beforeEach(() => {
+    mockUserProfile = {
+      userId: 1,
+      emailAddress: 'test@example.com',
+      firstName: 'Test',
+      lastName: 'User',
+      userRoleTypes: ['Admin'],
+    } as UserProfile;
 
-        TestBed.configureTestingModule({
-          imports: [HttpClientTestingModule],
-          providers: [
-            AdminAssistService, 
-            { provide: ADMIN_ASSIST_BASE_URI, useFactory: () => 'http://admin-assist' },
-            { provide: ENVIRONMENT_TYPE, useFactory: () => 'test' }
-          ],
-        });
+    mockDistributorSummary = {
+        lastRefreshedDateTimeUtc: new Date().toString(),
+        summaryCounters: [
+          { counterType: 'TotalDistributors', counterValue: 150 },
+          { counterType: 'ActiveDistributors', counterValue: 120 },
+          { counterType: 'InactiveDistributors', counterValue: 30 },
+        ] as Array<SummaryCounters>,
+      } as DistributorSummary;
+      
+      mockCompanySearchResults = {
+        itemCount: 2,
+        pageNumber: 1,
+        pageSize: 10,
+        totalItems: 2,
+        totalPages: 1,
+        items: [
+          { companyId: '1', companyBranchCode: '111', companyName: 'test1', tsoCompanyId: 1 } as CompanySummary,
+          { companyId: '2', companyBranchCode: '222', companyName: 'test2', tsoCompanyId: 2 } as CompanySummary
+        ] as CompanySummary[]
+      } as CompanySearchResults<CompanySummary>;
+
+    TestBed.configureTestingModule({
+      imports: [HttpClientTestingModule],
+      providers: [
+        AdminAssistService,
+        { provide: ADMIN_ASSIST_BASE_URI, useFactory: () => 'http://admin-assist' },
+        { provide: ENVIRONMENT_TYPE, useFactory: () => 'test' },
+      ],
     });
+  });
 
-    it('should be created', () => {
-        const adminAssistService = TestBed.inject(AdminAssistService);
-        expect(adminAssistService).toBeTruthy();
-    });
+  it('should be created', () => {
+    const adminAssistService = TestBed.inject(AdminAssistService);
+    expect(adminAssistService).toBeTruthy();
+  });
 
-    it('should get information about user', () => {
-        const adminAssistURI = TestBed.inject(ADMIN_ASSIST_BASE_URI);
-        const httpTestingController = TestBed.inject(HttpTestingController);
-        const subject = TestBed.inject(AdminAssistService);
-        const results = [];
+  it('should get information about user', () => {
+    const adminAssistURI = TestBed.inject(ADMIN_ASSIST_BASE_URI);
+    const httpTestingController = TestBed.inject(HttpTestingController);
+    const subject = TestBed.inject(AdminAssistService);
+    const results = [];
 
-        subject.getInternalMe().subscribe((result) => results.push(result));
+    subject.getInternalMe().subscribe((result) => results.push(result));
 
-        const request = httpTestingController.expectOne(`${adminAssistURI}/Users/Internal/Me`);
-        request.flush(mockUserProfile);
+    const request = httpTestingController.expectOne(`${adminAssistURI}/Users/Internal/Me`);
+    request.flush(mockUserProfile);
 
-        expect(results[0]).toEqual(mockUserProfile);
-        expect(request.request.method).toEqual('GET');
-        expect(request.request.url).toEqual(`${adminAssistURI}/Users/Internal/Me`);
-    });
+    expect(results[0]).toEqual(mockUserProfile);
+    expect(request.request.method).toEqual('GET');
+    expect(request.request.url).toEqual(`${adminAssistURI}/Users/Internal/Me`);
+  });
 
-    it('should get information about distributors', () => {
-        const adminAssistURI = TestBed.inject(ADMIN_ASSIST_BASE_URI);
-        const httpTestingController = TestBed.inject(HttpTestingController);
-        const subject = TestBed.inject(AdminAssistService);
-        const results = [];
+  it('should get information about distributors', () => {
+    const adminAssistURI = TestBed.inject(ADMIN_ASSIST_BASE_URI);
+    const httpTestingController = TestBed.inject(HttpTestingController);
+    const subject = TestBed.inject(AdminAssistService);
+    const results = [];
 
-        subject.getDistributorsSummary().subscribe((result) => results.push(result));
+    subject.getDistributorSummary().subscribe((result) => results.push(result));
 
-        const request = httpTestingController.expectOne(`${adminAssistURI}/Distributors/Summary`);
-        request.flush(mockUserProfile);
+    const request = httpTestingController.expectOne(`${adminAssistURI}/Distributors/Summary`);
+    request.flush(mockDistributorSummary);
 
-        expect(results[0]).toEqual(mockUserProfile);
-        expect(request.request.method).toEqual('GET');
-        expect(request.request.url).toEqual(`${adminAssistURI}/Distributors/Summary`);
-    });
+    expect(results[0]).toEqual(mockDistributorSummary);
+    expect(request.request.method).toEqual('GET');
+    expect(request.request.url).toEqual(`${adminAssistURI}/Distributors/Summary`);
+  });
+
+  it('should get the CompanySearchResults base on the search request', () => {
+    const adminAssistURI = TestBed.inject(ADMIN_ASSIST_BASE_URI);
+    const httpTestingController = TestBed.inject(HttpTestingController);
+    const subject = TestBed.inject(AdminAssistService);
+
+    const results = [];
+    const searchRequest = {
+      pagination: { pageNumber: 2, pageSize: 50 },
+      sortBy: { property: 'name', direction: SortDirectionEnum.Asc },
+      companyType: 'distributor',
+      companyStatus: 'active',
+      companyHierarchyLevel: 'level1',
+    } as SearchDistributorBranches;
+    const expectedUrl =
+      `${adminAssistURI}/Companies/Searches?` +
+      'Pagination.PageNumber=2&' +
+      'Pagination.PageSize=50&' +
+      'SortBy.Property=name&' +
+      'SortBy.Direction=Asc';
+
+    subject.searchDistributorBranches(searchRequest).subscribe((result) => results.push(result));
+
+    const request = httpTestingController.expectOne(expectedUrl);
+    request.flush(mockCompanySearchResults);
+
+    expect(results[0]).toEqual(mockCompanySearchResults);
+    expect(request.request.method).toEqual('POST');
+    expect(request.request.url).toEqual(expectedUrl);
+  });
 });
