@@ -1,13 +1,13 @@
 import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { Router } from '@angular/router';
-import { NgFor, NgClass, NgIf } from '@angular/common';
+import { NgClass } from '@angular/common';
 import { ClickOnEnterOrSpaceDirective } from '@hcworkspace/ecui/utils-common';
 
 @Component({
   selector: 'breadcrumb',
   templateUrl: './breadcrumb.component.html',
   styleUrls: ['./breadcrumb.component.css'],
-  imports: [NgFor, NgClass, ClickOnEnterOrSpaceDirective, NgIf]
+  imports: [NgClass, ClickOnEnterOrSpaceDirective]
 })
 export class BreadcrumbComponent {
   // Possible paths:

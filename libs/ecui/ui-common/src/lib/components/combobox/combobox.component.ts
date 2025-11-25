@@ -1,7 +1,7 @@
 import { Component, Input, Output, AfterViewInit, AfterContentChecked, EventEmitter, HostListener, OnChanges, SimpleChanges, ChangeDetectorRef } from "@angular/core";
 import { KeyboardEventKey } from '../common/keyboard';
 import { ComboHelper } from "./base-combo.component";
-import { NgClass, NgIf, NgFor } from "@angular/common";
+import { NgClass } from "@angular/common";
 import { ClickOnEnterOrSpaceDirective } from "@hcworkspace/ecui/utils-common";
 
 export class BaseComboComponent {
@@ -53,7 +53,7 @@ export class BaseComboComponent {
         "(document:wheel)": "onWheel($event)",
         "(body:scroll)": "onScroll($event)"
     },
-    imports: [NgClass, NgIf, ClickOnEnterOrSpaceDirective, NgFor]
+    imports: [NgClass, ClickOnEnterOrSpaceDirective]
 })
 export class ComboBoxComponent extends BaseComboComponent implements AfterViewInit, OnChanges, AfterContentChecked {
     @Input() isSvgIcon = false;

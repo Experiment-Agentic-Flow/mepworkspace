@@ -1,11 +1,11 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
-import { NgIf } from '@angular/common';
+
 
 @Component({
   selector: 'trimble-input-field',
   templateUrl: './trimble-input-field.component.html',
   styleUrls: ['./trimble-input-field.component.scss'],
-  imports: [NgIf]
+  imports: []
 })
 export class TrimbleInputFieldComponent implements OnInit {
 
