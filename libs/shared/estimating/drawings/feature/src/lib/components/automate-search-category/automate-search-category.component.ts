@@ -101,12 +101,6 @@ export class AutomateSearchCategoryComponent {
     this.setCheckedCategories();
 
     this.aiSchedules = this.schedulesApi.aiSchedules;
-
-    effect(() => {
-      const schedules = this.aiSchedules();
-      console.log('AI Schedules updated:', schedules);
-    });
-    
   }
 
   async loadAiScheduleReader() {
@@ -163,7 +157,6 @@ export class AutomateSearchCategoryComponent {
   }
 
   onCancel() {
-    
     this.onClose.emit();
   }
 

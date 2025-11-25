@@ -1,8 +1,6 @@
-import { Component, ComponentRef, EventEmitter, Inject, inject, Input, Output, signal, ViewContainerRef } from '@angular/core';
-import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
+import { Component, Inject, Input, signal } from '@angular/core';
 import { AISchedule } from '@hcworkspace/shared/estimating/schedules/model';
 import { ProviderScope, TRANSLOCO_SCOPE, TranslocoService } from '@jsverse/transloco';
-import { select } from '@ngrx/store';
 import { DxTreeViewModule } from 'devextreme-angular';
 import { featureScopeFactory, featureScopeName } from '../../transloco.scope';
 import { take } from 'rxjs';
