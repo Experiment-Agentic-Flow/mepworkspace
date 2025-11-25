@@ -4,7 +4,7 @@
       <!-- Move it a bit left -->
       <h1 style="font-size: 20px; margin-left: -6px">
         <text-input
-          [id]="'projectName'" 
+          [id]="'projectName'"
           #projectNameInput
           [textInput]="projectName"
           [isCssMedium]="true"
@@ -17,7 +17,7 @@
           [restoreFocusOnError]="false"
           [simulateNextInputControlOnEnter]="false"
           (editingComplete)="saveSettings()"
-        >
+          >
         </text-input>
       </h1>
     </div>
@@ -28,7 +28,7 @@
         (click)="beginEdit()"
         (keyup) ="onTabPencilIcon($event)"
         (keypress)="onKeyPressPencilIcon($event)"
-        ></i>
+      ></i>
     </div>
   </div>
   <!-- Details row -->
@@ -41,41 +41,45 @@
           attribute
           attribute-name="{{ 'lastModified' | transloco }}"
           [attribute-value]="project?.lastModified | formatDate"
-        />
+          />
         <input
           type="hidden"
           attribute
           attribute-name="{{ 'lastModifiedBy' | transloco }}"
           [attribute-value]="project?.lastModifiedBy"
-        />
+          />
         <input
           type="hidden"
           attribute
           attribute-name="{{ 'createdOn' | transloco }}"
           [attribute-value]="project?.created | formatDate"
-        />
+          />
         <input
           type="hidden"
           attribute
           attribute-name="{{'projects.createProject.codeLabel' | transloco}}"
           [attribute-value]="project?.code"
-        />
+          />
         <input
           type="hidden"
           attribute
           attribute-name="{{'projects.createProject.typeLabel' | transloco}}"
           [attribute-value]="projectType"
-        />
+          />
       </attribute-list-panel>
     </div>
   </div>
 
   <div class="row">
     <div class="col centerVertical">
-      <img style="height: 64px;" [src]="project.thumbnailUrl" *ngIf="hasThumbnail">
-      <div style="padding-left: 5px;" *ngIf="connectRole=='ADMIN'">
-        <primary-button [id]="'upload'" text="{{'projects.createProject.uploadNew' | transloco}}" height="37px" (onButton)="fileBrowse()"></primary-button>
-      </div>
+      @if (hasThumbnail) {
+        <img style="height: 64px;" [src]="project.thumbnailUrl">
+      }
+      @if (connectRole=='ADMIN') {
+        <div style="padding-left: 5px;">
+          <primary-button [id]="'upload'" text="{{'projects.createProject.uploadNew' | transloco}}" height="37px" (onButton)="fileBrowse()"></primary-button>
+        </div>
+      }
       <input
         type="file"
         (change)="setFile($event)"
@@ -83,274 +87,274 @@
         id="file"
         [accept]="accept"
         hidden="hidden"
-      />
+        />
     </div>
   </div>
 
   <div class="flexRowContainer" style="margin-top: 10px;">
     <!-- location -->
     <!-- <div class="row w-100 mt-3 mb-1">
-          <auto-complete
-            #projectLocation
-            iconSize="25px"
-            height="45px"
-            width="494px"
-            menuWidth="100%"
-            inputDivHeight="45px"
-            [id]="'project-location'"
-            label="{{ tl('projects.location') }}"
-            includeMagicLabel="true"
-            placeHolder="{{ tl('projects.createProject.locationPlaceholder') }}"
-            [textInput]="locationLogic"
-            [searchProvider]="locationSearchProvider"
-            [escapeKeyReverts]="locationEscapeKeyReverts"
-            (suggestionSelected)="onLocationSelected($event)"
-            (suggestionEntered)="onLocationEntered($event)"
-            [leftIcon]="'location'"
-            [leftIconFontSize]="22"
-            [leftIconColor]="'#005F9E'"
-            [maxLength]="locationMaxLength + 1"
-            [turnOffError]="true"
-            [isBubbleErrorToolTip]="true"
-            (editingComplete)="saveSettings()"
-            >
-          </auto-complete>
-        </div> -->
-    <div style="margin-top: 1em; margin-bottom: 1em">
-      <text-input
-        #projectLocation
-        [id]="'location'"
-        [textInput]="locationLogic"
-        [includeMagicLabel]="true"
-        height="45px"
-        divHeight="45px"
-        width="690px"
-        menuWidth="100%"
-        inputDivHeight="45px"
-        [leftIcon]="'location'"
-        [leftIconFontSize]="22"
-        [leftIconColor]="'#005F9E'"
-        label="{{ tl('projects.location') }}"
-        placeHolder=""
-        [title]="locationLogic?.value ? locationLogic?.value : ''"
-        (editingComplete)="saveSettings()"
-        [maxLength]="locationMaxLength + 1"
-        [isBubbleErrorToolTip]="true"
-        [alwaysShowLabel]="true"
+    <auto-complete
+      #projectLocation
+      iconSize="25px"
+      height="45px"
+      width="494px"
+      menuWidth="100%"
+      inputDivHeight="45px"
+      [id]="'project-location'"
+      label="{{ tl('projects.location') }}"
+      includeMagicLabel="true"
+      placeHolder="{{ tl('projects.createProject.locationPlaceholder') }}"
+      [textInput]="locationLogic"
+      [searchProvider]="locationSearchProvider"
+      [escapeKeyReverts]="locationEscapeKeyReverts"
+      (suggestionSelected)="onLocationSelected($event)"
+      (suggestionEntered)="onLocationEntered($event)"
+      [leftIcon]="'location'"
+      [leftIconFontSize]="22"
+      [leftIconColor]="'#005F9E'"
+      [maxLength]="locationMaxLength + 1"
+      [turnOffError]="true"
+      [isBubbleErrorToolTip]="true"
+      (editingComplete)="saveSettings()"
       >
-      </text-input>
-    </div>
+    </auto-complete>
+  </div> -->
+  <div style="margin-top: 1em; margin-bottom: 1em">
+    <text-input
+      #projectLocation
+      [id]="'location'"
+      [textInput]="locationLogic"
+      [includeMagicLabel]="true"
+      height="45px"
+      divHeight="45px"
+      width="690px"
+      menuWidth="100%"
+      inputDivHeight="45px"
+      [leftIcon]="'location'"
+      [leftIconFontSize]="22"
+      [leftIconColor]="'#005F9E'"
+      label="{{ tl('projects.location') }}"
+      placeHolder=""
+      [title]="locationLogic?.value ? locationLogic?.value : ''"
+      (editingComplete)="saveSettings()"
+      [maxLength]="locationMaxLength + 1"
+      [isBubbleErrorToolTip]="true"
+      [alwaysShowLabel]="true"
+      >
+    </text-input>
+  </div>
 
-    <!-- architect -->
-    <div hidden id="architectsNoneAvailable">{{ 'projects.createProject.noArchitectsAvailable' | transloco }}</div>
-    <div class="row w-100 pt-2 mb-1">
-      <auto-complete
-        rightIconIsMaterial="true"
-        [rightIcon]="'arrow_drop_down'"
-        iconSize="25px"
-        inputDivHeight="45px"
-        height="45px"
-        style="width: 100%"
-        width="100%"
-        menuWidth="100%"
-        [id]="'architect'"
-        label="{{ tl('projects.createProject.architect') }}"
-        includeMagicLabel="true"
-        placeHolder=""
-        [textInput]="architectLogic"
-        [searchProvider]="architectSearchProvider"
-        [escapeKeyReverts]="locationEscapeKeyReverts"
-        (suggestionSelected)="onArchitectSelected($event)"
-        [leftIcon]="'solid_user'"
-        [leftIconFontSize]="15"
-        [leftIconColor]="'#005F9E'"
-        [maxLength]="architectNameMaxLength + 1"
-        [turnOffError]="true"
+  <!-- architect -->
+  <div hidden id="architectsNoneAvailable">{{ 'projects.createProject.noArchitectsAvailable' | transloco }}</div>
+  <div class="row w-100 pt-2 mb-1">
+    <auto-complete
+      rightIconIsMaterial="true"
+      [rightIcon]="'arrow_drop_down'"
+      iconSize="25px"
+      inputDivHeight="45px"
+      height="45px"
+      style="width: 100%"
+      width="100%"
+      menuWidth="100%"
+      [id]="'architect'"
+      label="{{ tl('projects.createProject.architect') }}"
+      includeMagicLabel="true"
+      placeHolder=""
+      [textInput]="architectLogic"
+      [searchProvider]="architectSearchProvider"
+      [escapeKeyReverts]="locationEscapeKeyReverts"
+      (suggestionSelected)="onArchitectSelected($event)"
+      [leftIcon]="'solid_user'"
+      [leftIconFontSize]="15"
+      [leftIconColor]="'#005F9E'"
+      [maxLength]="architectNameMaxLength + 1"
+      [turnOffError]="true"
+      [isBubbleErrorToolTip]="true"
+      [title]="tooltipArchitectCombo(getInnerHtmlById('architectsNoneAvailable'))"
+      (editingComplete)="onSuggestionEntered($event)"
+      isCssNoBorder="false"
+      [border]="'1px solid #eaeaef'"
+      [specialCharacterValidation]="true"
+      [restrictedSpecialCharacter]="restrictedSpecialCharacter"
+      [fieldName]="tl('projects.createProject.architect')"
+      [specialCharacterErrorCode]="specialCharacterErrorCode"
+      [specialCharacterErrorArgs]="specialCharacterErrorArgs"
+      (dropdownChanged)="validateArchitect($event)"
+      [alwaysShowLabel]="true"
+      >
+    </auto-complete>
+  </div>
+
+  <!-- StartDate & Duration -->
+  <div class="row screen2-row">
+    <div class="col">
+      <label for="startDate" class="label-text">{{ 'projects.createProject.startDate' | transloco }}</label>
+      <div class="flexColumnFill">
+        <datetime-input
+          [dateTimeValue]="startDate"
+          (dateTimeValueChanged)="startDateChanged($event)">
+        </datetime-input>
+      </div>
+    </div>
+    <div class="col-5 screen2-right-col" style="width: 250px;">
+      <label for="duration" class="label-text">{{ 'projects.createProject.duration' | transloco }} </label>
+      <plusminus-text-input
+        [id]="'duration'"
+        [textInput]="durationLogic"
+        divHeight="45px"
+        style="cursor:pointer;width:35%;"
+        [title]="durationLogic.value"
+        [ngStyle]="{ width: notVisible ? '70%' : '35%' }"
         [isBubbleErrorToolTip]="true"
-        [title]="tooltipArchitectCombo(getInnerHtmlById('architectsNoneAvailable'))"
-        (editingComplete)="onSuggestionEntered($event)"
+        [incrementBy]="incrementBy"
+        [incrementalMaxValue]="incrementalMaxValue"
+        [unitTextForNumber]="durationLogic.value === '1' || durationLogic.value === '' ? 'month' : 'months'"
+        [marginLeft]="'10px'"
+        [labelPositionChange]="true"
+        (editingComplete)="saveSettings()"
+        (onClickPlusEvent)="saveSettings()"
+        (onClickMinusEvent)="saveSettings()"
         isCssNoBorder="false"
         [border]="'1px solid #eaeaef'"
-        [specialCharacterValidation]="true"
-        [restrictedSpecialCharacter]="restrictedSpecialCharacter"
-        [fieldName]="tl('projects.createProject.architect')"
-        [specialCharacterErrorCode]="specialCharacterErrorCode"
-        [specialCharacterErrorArgs]="specialCharacterErrorArgs"
-        (dropdownChanged)="validateArchitect($event)"
-        [alwaysShowLabel]="true"
-      >
-      </auto-complete>
-    </div>
-
-    <!-- StartDate & Duration -->
-    <div class="row screen2-row">
-      <div class="col">
-        <label for="startDate" class="label-text">{{ 'projects.createProject.startDate' | transloco }}</label>
-        <div class="flexColumnFill">
-          <datetime-input 
-            [dateTimeValue]="startDate" 
-            (dateTimeValueChanged)="startDateChanged($event)">
-          </datetime-input>    
-        </div>
-      </div>
-      <div class="col-5 screen2-right-col" style="width: 250px;">
-        <label for="duration" class="label-text">{{ 'projects.createProject.duration' | transloco }} </label>
-        <plusminus-text-input
-          [id]="'duration'"
-          [textInput]="durationLogic"
-          divHeight="45px"
-          style="cursor:pointer;width:35%;"
-          [title]="durationLogic.value"
-          [ngStyle]="{ width: notVisible ? '70%' : '35%' }"
-          [isBubbleErrorToolTip]="true"
-          [incrementBy]="incrementBy"
-          [incrementalMaxValue]="incrementalMaxValue"
-          [unitTextForNumber]="durationLogic.value === '1' || durationLogic.value === '' ? 'month' : 'months'"
-          [marginLeft]="'10px'"
-          [labelPositionChange]="true"
-          (editingComplete)="saveSettings()"
-          (onClickPlusEvent)="saveSettings()"
-          (onClickMinusEvent)="saveSettings()"
-          isCssNoBorder="false"
-          [border]="'1px solid #eaeaef'"
         >
-        </plusminus-text-input>
-      </div>
+      </plusminus-text-input>
     </div>
+  </div>
 
-    <!-- client name -->
-    <div class="row w-100 mt-3 mb-1">
-      <div hidden id="clientsNoneAvailable">{{ 'projects.createProject.noClientsAvailable' | transloco }}</div>
+  <!-- client name -->
+  <div class="row w-100 mt-3 mb-1">
+    <div hidden id="clientsNoneAvailable">{{ 'projects.createProject.noClientsAvailable' | transloco }}</div>
+    <auto-complete
+      rightIconIsMaterial="true"
+      [rightIcon]="'arrow_drop_down'"
+      iconSize="24px"
+      height="45px"
+      inputDivHeight="45px"
+      style="width: 100%"
+      width="100%"
+      menuWidth="100%"
+      inputDivHeight="45px"
+      isCssNoBorder="false"
+      [border]="'1px solid #eaeaef'"
+      [id]="'clientName'"
+      label="{{ tl('projects.createProject.clientName') }}"
+      includeMagicLabel="true"
+      placeHolder=""
+      [textInput]="clientNameLogic"
+      [searchProvider]="clientSearchProvider"
+      [escapeKeyReverts]="locationEscapeKeyReverts"
+      (suggestionSelected)="onClientNameSelected($event)"
+      [leftIcon]="'solid_user'"
+      [leftIconFontSize]="15"
+      [leftIconColor]="'#005F9E'"
+      [maxLength]="clientNameMaxLength + 1"
+      [turnOffError]="true"
+      [isBubbleErrorToolTip]="true"
+      [title]="tooltipClientCombo(getInnerHtmlById('clientsNoneAvailable'))"
+      (editingComplete)="onSuggestionEntered($event)"
+      [specialCharacterValidation]="true"
+      [restrictedSpecialCharacter]="restrictedSpecialCharacter"
+      [fieldName]="tl('projects.createProject.clientName')"
+      [specialCharacterErrorCode]="specialCharacterErrorCode"
+      [specialCharacterErrorArgs]="specialCharacterErrorArgs"
+      (dropdownChanged)="validateClient($event)"
+      [alwaysShowLabel]="true"
+      >
+    </auto-complete>
+  </div>
+
+  <!-- client address -->
+  <div class="row w-100 mt-3 mb-1">
+    <auto-complete
+      iconSize="25px"
+      inputDivHeight="45px"
+      height="45px"
+      style="width: 100%"
+      width="100%"
+      menuWidth="100%"
+      isCssNoBorder="false"
+      [border]="'1px solid #eaeaef'"
+      [id]="'clientAddress'"
+      label="{{ tl('projects.createProject.clientAddress') }}"
+      includeMagicLabel="true"
+      placeHolder=""
+      [textInput]="clientAddressLogic"
+      [searchProvider]="clientAddressSearchProvider"
+      [escapeKeyReverts]="locationEscapeKeyReverts"
+      (suggestionSelected)="onClientAddress($event)"
+      [leftIcon]="'location'"
+      [leftIconFontSize]="22"
+      [leftIconColor]="'#005F9E'"
+      [maxLength]="clientLocationMaxLength + 1"
+      [turnOffError]="true"
+      [isBubbleErrorToolTip]="true"
+      [alwaysShowLabel]="true"
+      [title]="tooltipAddress"
+      (editingComplete)="onSuggestionEntered($event)"
+      [specialCharacterValidation]="true"
+      [restrictedSpecialCharacter]="restrictedSpecialCharacter"
+      [fieldName]="tl('projects.createProject.clientAddress')"
+      [specialCharacterErrorCode]="specialCharacterErrorCode"
+      [specialCharacterErrorArgs]="specialCharacterErrorArgs"
+      >
+    </auto-complete>
+  </div>
+
+  <!-- Project Size & Unit -->
+  <div class="row justify-content-between mt-4">
+    <div class="col">
+      <text-input
+        [id]="'project-size'"
+        height="45px"
+        divHeight="45px"
+        [textInput]="sizeLogic"
+        [includeMagicLabel]="true"
+        [title]="sizeLogic.value"
+        [maxLength]="maxLength + 1"
+        label="{{ tl('estimates.createEstimate.jobSize') }}"
+        placeHolder=""
+        [isBubbleErrorToolTip]="true"
+        [alwaysShowLabel]="true"
+        [leftIcon]="'project'"
+        [leftIconFontSize]="25"
+        [leftIconColor]="'#005F9E'"
+        (editingComplete)="saveSettings()"
+        >
+        <!-- [divWidth]="'266px'" -->
+      </text-input>
+    </div>
+    <div class="col-5 screen2-right-col" style="width: 200px;">
       <auto-complete
         rightIconIsMaterial="true"
         [rightIcon]="'arrow_drop_down'"
         iconSize="24px"
-        height="45px"
-        inputDivHeight="45px"
-        style="width: 100%"
-        width="100%"
-        menuWidth="100%"
-        inputDivHeight="45px"
-        isCssNoBorder="false"
-        [border]="'1px solid #eaeaef'"
-        [id]="'clientName'"
-        label="{{ tl('projects.createProject.clientName') }}"
-        includeMagicLabel="true"
-        placeHolder=""
-        [textInput]="clientNameLogic"
-        [searchProvider]="clientSearchProvider"
-        [escapeKeyReverts]="locationEscapeKeyReverts"
-        (suggestionSelected)="onClientNameSelected($event)"
-        [leftIcon]="'solid_user'"
-        [leftIconFontSize]="15"
-        [leftIconColor]="'#005F9E'"
-        [maxLength]="clientNameMaxLength + 1"
-        [turnOffError]="true"
-        [isBubbleErrorToolTip]="true"
-        [title]="tooltipClientCombo(getInnerHtmlById('clientsNoneAvailable'))"
-        (editingComplete)="onSuggestionEntered($event)"
-        [specialCharacterValidation]="true"
-        [restrictedSpecialCharacter]="restrictedSpecialCharacter"
-        [fieldName]="tl('projects.createProject.clientName')"
-        [specialCharacterErrorCode]="specialCharacterErrorCode"
-        [specialCharacterErrorArgs]="specialCharacterErrorArgs"
-        (dropdownChanged)="validateClient($event)"
-        [alwaysShowLabel]="true"
-        >
-      </auto-complete>
-    </div>
-
-    <!-- client address -->
-    <div class="row w-100 mt-3 mb-1">
-      <auto-complete
-        iconSize="25px"
-        inputDivHeight="45px"
-        height="45px"
+        height="43px"
+        inputDivHeight="43px"
         style="width: 100%"
         width="100%"
         menuWidth="100%"
         isCssNoBorder="false"
         [border]="'1px solid #eaeaef'"
-        [id]="'clientAddress'"
-        label="{{ tl('projects.createProject.clientAddress') }}"
+        [id]="'project-units-combo'"
+        label="{{ tl('libraries.systemLevelTables.tableName.units') }}"
         includeMagicLabel="true"
-        placeHolder=""
-        [textInput]="clientAddressLogic"
-        [searchProvider]="clientAddressSearchProvider"
-        [escapeKeyReverts]="locationEscapeKeyReverts"
-        (suggestionSelected)="onClientAddress($event)"
-        [leftIcon]="'location'"
-        [leftIconFontSize]="22"
-        [leftIconColor]="'#005F9E'"
-        [maxLength]="clientLocationMaxLength + 1"
-        [turnOffError]="true"
+        placeHolder="{{ tl('itemsContainer.placeHolders.takeoffUnit') }}"
+        [textInput]="unitLogic"
+        [searchProvider]="unitSearchProvider"
+        [escapeKeyReverts]="unitEscapeKeyReverts"
+        (suggestionSelected)="onSuggestionSelected($event)"
         [isBubbleErrorToolTip]="true"
         [alwaysShowLabel]="true"
-        [title]="tooltipAddress"
         (editingComplete)="onSuggestionEntered($event)"
-        [specialCharacterValidation]="true"
-        [restrictedSpecialCharacter]="restrictedSpecialCharacter"
-        [fieldName]="tl('projects.createProject.clientAddress')"
-        [specialCharacterErrorCode]="specialCharacterErrorCode"
-        [specialCharacterErrorArgs]="specialCharacterErrorArgs"
-      >
+        >
       </auto-complete>
     </div>
-
-    <!-- Project Size & Unit -->
-    <div class="row justify-content-between mt-4">
-      <div class="col">
-        <text-input
-          [id]="'project-size'"
-          height="45px"
-          divHeight="45px"
-          [textInput]="sizeLogic"
-          [includeMagicLabel]="true"
-          [title]="sizeLogic.value"
-          [maxLength]="maxLength + 1"
-          label="{{ tl('estimates.createEstimate.jobSize') }}"
-          placeHolder=""
-          [isBubbleErrorToolTip]="true"
-          [alwaysShowLabel]="true"
-          [leftIcon]="'project'"
-          [leftIconFontSize]="25"
-          [leftIconColor]="'#005F9E'"
-          (editingComplete)="saveSettings()"
-        >
-          <!-- [divWidth]="'266px'" -->
-        </text-input>
-      </div>
-      <div class="col-5 screen2-right-col" style="width: 200px;">
-        <auto-complete
-          rightIconIsMaterial="true"
-          [rightIcon]="'arrow_drop_down'"
-          iconSize="24px"
-          height="43px"
-          inputDivHeight="43px"
-          style="width: 100%"
-          width="100%"
-          menuWidth="100%"
-          isCssNoBorder="false"
-          [border]="'1px solid #eaeaef'"
-          [id]="'project-units-combo'"
-          label="{{ tl('libraries.systemLevelTables.tableName.units') }}"
-          includeMagicLabel="true"
-          placeHolder="{{ tl('itemsContainer.placeHolders.takeoffUnit') }}"
-          [textInput]="unitLogic"
-          [searchProvider]="unitSearchProvider"
-          [escapeKeyReverts]="unitEscapeKeyReverts"
-          (suggestionSelected)="onSuggestionSelected($event)"
-          [isBubbleErrorToolTip]="true"
-          [alwaysShowLabel]="true"
-          (editingComplete)="onSuggestionEntered($event)"
-        >
-        </auto-complete>
-      </div>
-    </div>
   </div>
+</div>
 
-  <!-- Project members -->
-  <div style="margin-top: 10px">
-    <twineworkspace-project-member [connectRole]="connectRole" [projectId]="projectId"></twineworkspace-project-member>
-  </div>
+<!-- Project members -->
+<div style="margin-top: 10px">
+  <twineworkspace-project-member [connectRole]="connectRole" [projectId]="projectId"></twineworkspace-project-member>
+</div>
 </div>

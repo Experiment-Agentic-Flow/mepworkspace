@@ -1,45 +1,47 @@
 <div *transloco="let tl" style="padding-left: 5px;">
-    <div class="row justify-content-between" style="margin-left: 10px; margin-top: 10px; margin-right: 30px; width:200px">
-      <div class="col">
-        <auto-complete
-          rightIconIsMaterial="true"
-          [rightIcon]="'arrow_drop_down'"
-          iconSize="20px"
-          height="37px"
-          inputDivHeight="38px"
-          width="100%"
-          menuWidth="100%"
-          [id]="elementID+'unit-combo'"
-          label="{{ tl('costLibrary.createAssembly.formulaHeader.unit') }}"
-          [title]="toolTipFormulaUnitLogic"
-          [includeMagicLabel]="true"
-          [alwaysShowLabel]="true"
-          placeHolder="{{ tl('costLibrary.createAssembly.formulaHeader.unitSelect') }}"
-          [textInput]="unitLogic"
-          [searchProvider]="unitSearchProvider"
-          [escapeKeyReverts]="unitEscapeKeyReverts"
-          [overrideCss]="true"
-          (suggestionSelected)="onUnitSelected($event)"
-          [isBubbleErrorToolTip]="true"
-          (suggestionEntered)="onUnitEntered()"
-          [disabled]="isDisable"
-          (focusEventAutoComplete)= "onFocusUnit()"         
+  <div class="row justify-content-between" style="margin-left: 10px; margin-top: 10px; margin-right: 30px; width:200px">
+    <div class="col">
+      <auto-complete
+        rightIconIsMaterial="true"
+        [rightIcon]="'arrow_drop_down'"
+        iconSize="20px"
+        height="37px"
+        inputDivHeight="38px"
+        width="100%"
+        menuWidth="100%"
+        [id]="elementID+'unit-combo'"
+        label="{{ tl('costLibrary.createAssembly.formulaHeader.unit') }}"
+        [title]="toolTipFormulaUnitLogic"
+        [includeMagicLabel]="true"
+        [alwaysShowLabel]="true"
+        placeHolder="{{ tl('costLibrary.createAssembly.formulaHeader.unitSelect') }}"
+        [textInput]="unitLogic"
+        [searchProvider]="unitSearchProvider"
+        [escapeKeyReverts]="unitEscapeKeyReverts"
+        [overrideCss]="true"
+        (suggestionSelected)="onUnitSelected($event)"
+        [isBubbleErrorToolTip]="true"
+        (suggestionEntered)="onUnitEntered()"
+        [disabled]="isDisable"
+        (focusEventAutoComplete)= "onFocusUnit()"
         >
-        </auto-complete>
-      </div>
+      </auto-complete>
     </div>
+  </div>
 
-    <!-- error notification hint -->
-    <div *ngIf="errorMessage" class="row justify-content-between" style="margin-left: 10px; margin-top: 10px; margin-right: 30px;width:314px; color: #E72B2D">
+  <!-- error notification hint -->
+  @if (errorMessage) {
+    <div class="row justify-content-between" style="margin-left: 10px; margin-top: 10px; margin-right: 30px;width:314px; color: #E72B2D">
       <div >
         <i class="ticons ticons-error pr-2" style="line-height: inherit;"></i>
         <span class="errorDetails">{{ tl('costLibrary.createAssembly.general.errorNotification') }}</span></div>
-    </div>
+      </div>
+    }
 
     <div
       class="row justify-content-between"
       style="margin-top: 10px; font-size: 15px;"
-    >
+      >
       <div class="col ml-3 mr-3">
         <div class="form-group mb-3">
           <label class="text-area-label" style="padding-bottom: 18px;" for="formulaFieldControlTextarea">{{
@@ -63,55 +65,58 @@
       </div>
     </div>
 
-    <div *ngIf="errorMessage"
-      class="row justify-content-between"
-      style="margin-right: 18px; margin-top: 10px; font-size: 15px; padding-bottom: 30px;"
-    >
-      <div class="col ml-3 mr-3">
-        <div class="form-group mb-0">
-          <label class="text-area-label" style="padding-bottom: 18px;" for="errorFieldControlTextarea">{{
-            tl('costLibrary.createAssembly.formulaHeader.definitionErrorLabel')
-          }}</label>
-          <textarea
-            class="form-control text-area-error scroll-panel"
-            id="errorFieldControlTextarea"
-            rows="5"
-            [(ngModel)]="errorMessage"
-            [disabled]="true"
-          ></textarea>
+    @if (errorMessage) {
+      <div
+        class="row justify-content-between"
+        style="margin-right: 18px; margin-top: 10px; font-size: 15px; padding-bottom: 30px;"
+        >
+        <div class="col ml-3 mr-3">
+          <div class="form-group mb-0">
+            <label class="text-area-label" style="padding-bottom: 18px;" for="errorFieldControlTextarea">{{
+              tl('costLibrary.createAssembly.formulaHeader.definitionErrorLabel')
+            }}</label>
+            <textarea
+              class="form-control text-area-error scroll-panel"
+              id="errorFieldControlTextarea"
+              rows="5"
+              [(ngModel)]="errorMessage"
+              [disabled]="true"
+            ></textarea>
+          </div>
         </div>
       </div>
-    </div>
+    }
 
-    <div
-      *ngIf="warningMessage"
-      class="row justify-content-between"
-      style="margin-top: 10px; font-size: 15px;"
-    >
-      <div class="col ml-3 mr-3">
-        <div class="form-group mb-0 text-area">
-          <label class="text-area-label" style="padding-bottom: 18px;" for="warningMessageTextarea">{{
-            tl('takeoffCalculator.warningMessageLabel')
-          }}</label>
-          <textarea
-            class="form-control text-area-warning"
-            id="warningMessageTextarea"
-            rows="3"
-            [(ngModel)]="warningMessage"
-            disabled = "true"
-          ></textarea>
+    @if (warningMessage) {
+      <div
+        class="row justify-content-between"
+        style="margin-top: 10px; font-size: 15px;"
+        >
+        <div class="col ml-3 mr-3">
+          <div class="form-group mb-0 text-area">
+            <label class="text-area-label" style="padding-bottom: 18px;" for="warningMessageTextarea">{{
+              tl('takeoffCalculator.warningMessageLabel')
+            }}</label>
+            <textarea
+              class="form-control text-area-warning"
+              id="warningMessageTextarea"
+              rows="3"
+              [(ngModel)]="warningMessage"
+              disabled = "true"
+            ></textarea>
+          </div>
         </div>
       </div>
-    </div>
+    }
 
     <!-- <div>
-        <textarea *ngIf="errorMessage"
-          class="form-control text-area"
-          id="errorFieldControlTextarea"
-          rows="2"
-          [(ngModel)]="errorMessage"
-          [disabled]="true"
-        ></textarea>
-    </div> -->
+    <textarea *ngIf="errorMessage"
+      class="form-control text-area"
+      id="errorFieldControlTextarea"
+      rows="2"
+      [(ngModel)]="errorMessage"
+      [disabled]="true"
+    ></textarea>
+  </div> -->
 
-  </div>
+</div>
