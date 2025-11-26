@@ -1,6 +1,13 @@
 @use 'trimbleThemes/theme.scss' as *;
 
 .grid-container::ng-deep {
+  .dx-datagrid .dx-datagrid-content tr.dx-data-row:hover td {
+    div.dx-template-wrapper {
+      background-color: $col_blue_pale;
+    }
+    background-color: $col_blue_pale;
+  }
+
   .status-data-row,
   .document-type-data-row {
     min-width: 300px;
