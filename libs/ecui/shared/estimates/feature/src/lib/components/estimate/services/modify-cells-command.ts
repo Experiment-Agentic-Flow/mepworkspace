@@ -271,6 +271,10 @@ export class ModifyCellsCommand  {
         break;
       }
 
+      if ( ! this.viewState.fieldChangeAllowed(row.dataItem as object, fieldInfo.fieldName, ChangeMethod.CellModify)) {
+        continue;
+      }
+
       // OK, we have a cell that the user can modify
       const cellData = new ModifyCellsCellData(cellCoordinate.rowIndex, cellCoordinate.colIndex, fieldInfo);
       if (fieldInfo.dataType === DataType.String) {
@@ -283,6 +287,10 @@ export class ModifyCellsCommand  {
       modifyCellsState.selectedCells.push(cellData);
     }
     
+    if (modifyCellsState.selectedCells.length == 0) {
+      this.notAllowedError = ModifyCellsNotAllowedError.NoModifiableCells;
+    }
+
     this.notAllowed = this.notAllowedError !== ModifyCellsNotAllowedError.None;
 
     if (this.notAllowed) {

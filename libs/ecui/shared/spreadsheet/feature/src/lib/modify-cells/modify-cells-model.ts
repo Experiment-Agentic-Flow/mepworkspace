@@ -18,6 +18,7 @@ export enum ModifyCellsNotAllowedError {
   DisallowedCell = "disallowedCell",
   ReadonlyCell = "readonlyCell",
   NonEditableCell = "nonEditableCell",
+  NoModifiableCells = "noModifiableCells",
   LockedColumn = "lockedColumn"
 }
 export class ModifyCellsCellData {
