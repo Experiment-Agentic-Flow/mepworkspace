@@ -1974,6 +1974,7 @@
         "mixedDataTypes1": "All selected cells must be of the same data type (text or number).  The '{{fieldName}}' cell on row {{rowNumber}} is text and the '{{fieldName2}}' cell on row {{rowNumber2}} is a number",
         "mixedDataTypes2": "All selected cells must be of the same data type (text or number).  The '{{fieldName}}' cell on row {{rowNumber}} is a number and the '{{fieldName2}}' cell on row {{rowNumber2}} is text",
         "mixedDataTypesUnit": "If any Unit fields are selected, then all the selected fields must be Units.  The '{{fieldName}}' cell on row {{rowNumber}} is a Unit and the '{{fieldName2}}' cell on row {{rowNumber2}} is not a Unit",
+        "noModifiableCells": "There are no modifiable cells.",
         "readonlyCell": "The '{{fieldName}}' cell on row {{rowNumber}} is read-only.",
         "nonEditableCell": "The '{{fieldName}}' cell on row {{rowNumber}} is not directly editable.",
         "lockedColumn": "The '{{fieldName}}' cell on row {{rowNumber}} is in a locked column.",

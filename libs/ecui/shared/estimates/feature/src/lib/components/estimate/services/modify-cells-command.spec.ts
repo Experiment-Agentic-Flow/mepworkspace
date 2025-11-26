@@ -271,6 +271,7 @@ describe('ModifyCellsCommand', () => {
         row1.dataItem = new EstimateItemParentFooter(estimate, "444");
         subject.loadModifyCellsState(modifyCellsState, fieldInfos, units);
         expect(modifyCellsState.selectedCells.length).toBe(0);
+        expect(subject.notAllowedError).toBe(ModifyCellsNotAllowedError.NoModifiableCells);
       });   
 
       it ("should skip non-data rows", () => {
