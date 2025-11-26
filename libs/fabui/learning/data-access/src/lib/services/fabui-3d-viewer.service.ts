@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
 import { TRIMBLE_CONNECT_API_URI } from '@hcworkspace/shared/platform/tokens';
 import { firstValueFrom } from 'rxjs';
-import { TCPSClient, Project, FileEntry } from 'trimble-connect-sdk';
+import { Project, FileEntry } from 'trimble-connect-sdk';
 
 /**
  * FAB UI-specific service for 3D Viewer functionality
@@ -55,7 +55,13 @@ export class FabUi3DViewerService {
   async triggerFileConversion(project: Project, file: FileEntry): Promise<void> {
     console.log(`🔄 Triggering TRB conversion for file: ${file.name || file.id}`);
     try {
-      await TCPSClient.assimilateFile(project, file, 'TRB');
+      // Use Angular HttpClient instead of TCPSClient to leverage auth interceptors
+      // POST /tc/api/2.0/files/{fileId}/process?format=TRB
+      const url = `${this.connectURI}/files/${file.id}/process?format=TRB`;
+      console.log(`🔍 POST ${url}`);
+      
+      const request$ = this.httpClient.post(url, {});
+      await firstValueFrom(request$);
       console.log(`✅ Conversion triggered successfully`);
     } catch (error: any) {
       // Check if it's a retry error (file already being processed)
@@ -91,8 +97,11 @@ export class FabUi3DViewerService {
     
     for (let attempt = 1; attempt <= maxAttempts; attempt++) {
       try {
-        const response = await TCPSClient.getFileStatus(project, fileId, versionId, 'trb');
-        const status = response.data.status;
+        // Use Angular HttpClient instead of TCPSClient to leverage auth interceptors
+        // GET /tc/api/2.0/files/{fileId}/status?versionId={versionId}&format=trb
+        const url = `${this.connectURI}/files/${fileId}/status?versionId=${versionId}&format=trb`;
+        const response = await firstValueFrom(this.httpClient.get<{ status: number }>(url));
+        const status = response.status;
         console.log(`📊 Conversion progress: ${status}% (attempt ${attempt}/${maxAttempts})`);
 
         // Status is 0-100 for progress, negative for error, 100 for complete
@@ -128,6 +137,27 @@ export class FabUi3DViewerService {
   async convertFileToTRB(project: Project, file: FileEntry): Promise<void> {
     await this.triggerFileConversion(project, file);
     await this.pollConversionStatus(project, file.id, file.versionId || file.id);
+  }
+
+  /**
+   * Check if a file has already been converted to TRB format
+   * Tries to get the download URL with format=trb parameter
+   * 
+   * @param fileId - The file ID to check
+   * @returns Promise that resolves to true if conversion exists, false otherwise
+   */
+  async isFileConvertedToTRB(fileId: string): Promise<boolean> {
+    try {
+      await this.getConnectFileDownloadUrl(fileId, 'trb');
+      return true; // If we get a URL, it's converted
+    } catch (error: any) {
+      if (error?.status === 404) {
+        return false; // 404 means not converted yet
+      }
+      // For other errors, log and assume not converted
+      console.warn(`⚠️ Error checking conversion status for ${fileId}:`, error);
+      return false;
+    }
   }
 }
 

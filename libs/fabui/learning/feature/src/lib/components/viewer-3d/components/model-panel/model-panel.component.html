@@ -174,7 +174,6 @@
                     </div>
                   </div>
                   <div class="model-actions">
-                    <!-- Main action button: Load/Unload or Convert -->
                     @if (!isValid3DModelFile(file)) {
                       <!-- Unsupported file type - show disabled button -->
                       <button 
@@ -183,8 +182,21 @@
                         title="File type not supported for 3D viewing">
                         <i class="modus-icons">visibility_off</i>
                       </button>
+                    } @else if (needsConversion(file) && !isFileConverted(file.id)) {
+                      <!-- Conversion button for files that need conversion -->
+                      <button 
+                        class="action-icon-btn conversion-btn"
+                        [disabled]="isFileConversionInProgress(file.id)"
+                        [title]="isFileConversionInProgress(file.id) ? 'Converting...' : 'Convert file to viewable format'"
+                        (click)="triggerFileConversion(file)">
+                        @if (isFileConversionInProgress(file.id)) {
+                          <div class="spinner-icon"></div>
+                        } @else {
+                          <i class="modus-icons">update</i>
+                        }
+                      </button>
                     } @else {
-                      <!-- Load/unload button (works for all supported types: TRB, IFC, RVT, SKP) -->
+                      <!-- Load/unload button (for TRB files or already-converted files) -->
                       <button 
                         class="action-icon-btn visibility-toggle"
                         [class.active]="isModelVisible(file.id)"

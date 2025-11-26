@@ -13,6 +13,7 @@ import { HttpClient } from '@angular/common/http';
 import { Inject } from '@angular/core';
 import { TRIMBLE_CONNECT_API_URI } from '@hcworkspace/shared/platform/tokens';
 import { firstValueFrom } from 'rxjs';
+import { FabUi3DViewerService } from '@hcworkspace/fabui/learning/data-access';
 
 @Component({
   selector: 'fabui-model-panel',
@@ -60,6 +61,13 @@ export class ModelPanelComponent {
   // Thumbnail URLs for files (fileId -> thumbnail URL)
   fileThumbnails = signal<Map<string, string>>(new Map());
   
+  // Conversion status for files (fileId -> isConverted)
+  // True if TRB conversion is available, false if needs conversion
+  fileConversionStatus = signal<Map<string, boolean>>(new Map());
+  
+  // Conversion in progress states (fileId -> isConverting)
+  fileConversionInProgress = signal<Map<string, boolean>>(new Map());
+  
   // Computed: Check if there are any 3D model files (TRB, IFC, or RVT)
   has3DModelFiles = computed(() => {
     const files = this.tcFiles();
@@ -79,6 +87,7 @@ export class ModelPanelComponent {
   projectSelected = output<ProjectResponse>();
 
   private store = inject(Store);
+  private fabUi3DViewerService = inject(FabUi3DViewerService);
   
   constructor(
     private elementRef: ElementRef,
@@ -110,7 +119,7 @@ export class ModelPanelComponent {
     // Subscribe to Trimble Connect files/folders from NgRx store
     this.projectsFacade.filesAndFolders$
       .pipe(takeUntilDestroyed())
-      .subscribe((files) => {
+      .subscribe(async (files) => {
         console.log('📁 TC Files received:', files?.length || 0, files);
         
         // Debug: Show file types
@@ -124,6 +133,11 @@ export class ModelPanelComponent {
         
         this.tcFiles.set(files || []);
         this.loadingTCFiles.set(false);
+        
+        // Check conversion status for files that need conversion
+        if (files && files.length > 0) {
+          this.checkConversionStatusForFiles(files);
+        }
         
         // Load thumbnails for model files
         if (files && files.length > 0) {
@@ -430,6 +444,106 @@ export class ModelPanelComponent {
     
     if (!clickedInside && this.showProjectDropdown()) {
       this.showProjectDropdown.set(false);
+    }
+  }
+
+  /**
+   * Check conversion status for files that need conversion (IFC, RVT, SKP, Tekla)
+   * This checks if the TRB converted version is available
+   */
+  async checkConversionStatusForFiles(files: FSObject[]): Promise<void> {
+    const filesToCheck = files.filter(file => this.needsConversion(file));
+    
+    if (filesToCheck.length === 0) {
+      return;
+    }
+    
+    console.log(`🔍 Checking conversion status for ${filesToCheck.length} file(s)...`);
+    
+    // Check each file in parallel
+    const statusChecks = filesToCheck.map(async (file) => {
+      try {
+        const isConverted = await this.fabUi3DViewerService.isFileConvertedToTRB(file.id);
+        const newStatus = new Map(this.fileConversionStatus());
+        newStatus.set(file.id, isConverted);
+        this.fileConversionStatus.set(newStatus);
+        
+        console.log(`   ${file.nm}: ${isConverted ? '✅ Converted' : '⚠️ Needs conversion'}`);
+      } catch (error) {
+        console.warn(`⚠️ Failed to check conversion status for ${file.nm}:`, error);
+      }
+    });
+    
+    await Promise.all(statusChecks);
+  }
+
+  /**
+   * Check if a file is already converted to TRB
+   */
+  isFileConverted(fileId: string): boolean {
+    return this.fileConversionStatus().get(fileId) ?? false;
+  }
+
+  /**
+   * Check if a file conversion is in progress
+   */
+  isFileConversionInProgress(fileId: string): boolean {
+    return this.fileConversionInProgress().get(fileId) ?? false;
+  }
+
+  /**
+   * Trigger conversion for a file
+   */
+  async triggerFileConversion(file: FSObject): Promise<void> {
+    const project = this.selectedProject();
+    if (!project) {
+      alert('No project selected. Please select a project first.');
+      return;
+    }
+
+    const fileType = this.getFileExtension(file.nm || '').toUpperCase();
+    const proceed = confirm(
+      `Convert ${file.nm || 'this file'} to viewable format?\n\n` +
+      `This ${fileType} file needs to be converted before viewing in 3D.\n` +
+      `The conversion process may take a few minutes.\n\n` +
+      `Would you like to start the conversion now?`
+    );
+
+    if (!proceed) {
+      return;
+    }
+
+    // Set conversion in progress
+    const newInProgress = new Map(this.fileConversionInProgress());
+    newInProgress.set(file.id, true);
+    this.fileConversionInProgress.set(newInProgress);
+
+    try {
+      console.log(`🔄 Starting conversion for ${file.nm}...`);
+      
+      // Convert the file using the service
+      await this.fabUi3DViewerService.convertFileToTRB(project as any, file as any);
+      
+      console.log(`✅ Conversion complete for ${file.nm}`);
+      
+      // Update conversion status
+      const newStatus = new Map(this.fileConversionStatus());
+      newStatus.set(file.id, true);
+      this.fileConversionStatus.set(newStatus);
+      
+      alert(`Conversion complete!\n\n${file.nm} is now ready to view in 3D.`);
+    } catch (error: any) {
+      console.error(`❌ Conversion failed for ${file.nm}:`, error);
+      alert(
+        `Conversion failed.\n\n` +
+        `Error: ${error.message || 'Unknown error'}\n\n` +
+        `Please try opening this file in Trimble Connect Web first.`
+      );
+    } finally {
+      // Clear conversion in progress
+      const newInProgress = new Map(this.fileConversionInProgress());
+      newInProgress.delete(file.id);
+      this.fileConversionInProgress.set(newInProgress);
     }
   }
 }
