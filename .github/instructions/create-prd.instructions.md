@@ -7,6 +7,13 @@ description: 'AI-powered workflow for generating implementation-ready PRDs using
 
 This workflow orchestrates a team of specialized AI agents to generate a Product Requirements Document (PRD) from a Jira ticket.
 
+## Mandatory Output File Policy
+
+For all issue types (Epic, Spike, Story, Task), only one file MUST be created in the root of the repository. No other files or folders are to be created by this workflow. All outputs must be consolidated into this single file.
+
+## Non-Negotiable Epic/Spike Split
+
+The split between Epic/Spike and other tasks is **MANDATORY** and **NOT negotiable**. This agent must strictly follow the routing and output conventions for Epics and Spikes as defined in the PRD workflow and related instructions. Any deviation is a validation failure.
 
 ## Overview
 
@@ -25,6 +32,19 @@ This workflow orchestrates a team of specialized AI agents to generate a Product
 
 1.  **Jira Analyst** (`@jira-analyst`): Analyzes requirements.
 2.  **Tech Researcher** (`@tech-researcher`): Plans technical implementation.
+1.5 Route by Issue Type
+
+- After the `Jira Analyst` produces the Requirement Brief, the workflow MUST inspect `issueType` (from `issuetype.name`) and route to a specialized agent flow depending on the value.
+- Routing rules:
+    - `Epic` → Invoke the Epic agents: `tech-researcher-epic` then `prd-writer-epic`.
+    - `Spike` → Invoke the Spike agents: `tech-researcher-spike` then `prd-writer-spike`.
+    - All other types (`Story`, `Task`, etc.) → Invoke the default `tech-researcher` then `prd-writer` (existing flow).
+- Flags and options (accepted by the Git Operator / CLI invocation):
+    - `--push`: Explicitly allow remote push of created branches (required to push Spike branches; Epics/Stories default to push if repo policy allows).
+    - `--create-children`: For Epics only — opt-in to *prepare* a machine-readable list of suggested child issues in the PRD output. This workflow will NOT automatically create Jira issues. Creating child issues requires a separate, explicit Jira operation performed by a human or a dedicated `jira-operator` with appropriate permissions.
+    - `--dry-run`: Do not perform git or Jira writes; only generate PRD files locally and show planned actions.
+
+Note: Specialized Epic/Spike agents are expected to produce different PRD templates and filename patterns (e.g., `PRD-{KEY}-Roadmap.md` for Epics, `PRD-{KEY}-Spike.md` for Spikes). The Git Operator must respect `pushPolicy` derived from the issue type (see Git Operator agent for details).
 3.  **PRD Writer** (`@prd-writer`): Synthesizes the final document.
 
 ## Command Usage
