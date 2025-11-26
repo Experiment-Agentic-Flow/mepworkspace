@@ -892,13 +892,9 @@ export class TakeoffItemDataSourceConfig {
       key => !(key in recomputedValues) && !parentItem[key]?.isManuallyEdited
     );
 
-    // Reset these properties to null (they have no child values)
+    // Delete these properties from the parent (no child values exist for them)
     for (const key of propertiesToReset) {
-      const parentProp = parentItem[key];
-      
-      // Reset auto-calculated properties to null (no child values exist)
-      parentProp.value = null;
-      parentProp.originalValue = null;
+      delete parentItem[key];
     }
   }
 
