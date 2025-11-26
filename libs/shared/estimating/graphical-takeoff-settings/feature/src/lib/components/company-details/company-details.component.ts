@@ -99,6 +99,28 @@ export class CompanyDetailsComponent implements OnDestroy, AfterViewInit {
       if (this.companyDetailsModel) {
         if (!this.companyDetailsForm.dirty) {
           this.patchForm();
+        } else {
+          // Even when form is dirty, update the logo IDs from the server response
+          // This ensures spaceId, folderId, and fileId are always synced after save
+          if (this.companyDetailsModel.companyLogoDetails) {
+            const currentLogoDetails = this.companyDetailsForm.get('companyLogoDetails')?.value;
+            // Only update IDs if they changed (server returned new values)
+            if (
+              currentLogoDetails?.spaceId !== this.companyDetailsModel.companyLogoDetails.spaceId ||
+              currentLogoDetails?.folderId !== this.companyDetailsModel.companyLogoDetails.folderId ||
+              currentLogoDetails?.fileId !== this.companyDetailsModel.companyLogoDetails.fileId
+            ) {
+              this.companyDetailsForm
+                .get('companyLogoDetails.spaceId')
+                ?.setValue(this.companyDetailsModel.companyLogoDetails.spaceId, { emitEvent: false });
+              this.companyDetailsForm
+                .get('companyLogoDetails.folderId')
+                ?.setValue(this.companyDetailsModel.companyLogoDetails.folderId, { emitEvent: false });
+              this.companyDetailsForm
+                .get('companyLogoDetails.fileId')
+                ?.setValue(this.companyDetailsModel.companyLogoDetails.fileId, { emitEvent: false });
+            }
+          }
         }
 
         if (this.hasLogo()) {
@@ -259,8 +281,8 @@ export class CompanyDetailsComponent implements OnDestroy, AfterViewInit {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (base64Content) => {
-          // Update all logo-related fields in the form
-          this.companyDetailsForm.get('companyLogoDetails.fileId')?.setValue('');
+          // Update only the file content fields
+          // IDs (spaceId, folderId, fileId) will be updated from server response in the effect
           this.companyDetailsForm.get('companyLogoDetails.fileContent')?.setValue(base64Content);
           this.companyDetailsForm.get('companyLogoDetails.fileName')?.setValue(file.name);
           this.companyDetailsForm.get('companyLogoDetails.mimeType')?.setValue(file.type);

@@ -533,6 +533,148 @@ describe('CompanyDetailsComponent', () => {
         mimeType: '',
       });
     });
+
+    describe('syncing logo IDs from server response when form is dirty', () => {
+      it('should update logo IDs when server returns new spaceId, folderId, and fileId', () => {
+        // Arrange: Set up form as dirty with empty IDs
+        component.companyDetailsForm.patchValue({
+          companyName: 'Test Company',
+          companyLogoDetails: {
+            spaceId: '',
+            folderId: '',
+            fileId: '',
+            fileContent: 'base64content',
+            fileName: 'logo.png',
+            mimeType: 'image/png',
+          },
+        });
+        component.companyDetailsForm.markAsDirty();
+
+        const spaceIdControl = component.companyDetailsForm.get('companyLogoDetails.spaceId');
+        const folderIdControl = component.companyDetailsForm.get('companyLogoDetails.folderId');
+        const fileIdControl = component.companyDetailsForm.get('companyLogoDetails.fileId');
+        const spaceIdSpy = jest.spyOn(spaceIdControl, 'setValue');
+        const folderIdSpy = jest.spyOn(folderIdControl, 'setValue');
+        const fileIdSpy = jest.spyOn(fileIdControl, 'setValue');
+
+        // Act: Update the companyDetailsModel signal with server response
+        const mockCompanyDetailsWithIds = {
+          id: '123',
+          companyName: 'Test Company',
+          addressLine1: '123 Main St',
+          tenant: 'tenant-1',
+          city: 'Test City',
+          stateProvince: 'Test State',
+          postalCode: '12345',
+          country: 'US',
+          companyLogoDetails: {
+            spaceId: 'space-server-123',
+            folderId: 'folder-server-456',
+            fileId: 'file-server-789',
+            fileContent: 'base64content',
+            fileName: 'logo.png',
+            mimeType: 'image/png',
+          },
+        };
+        const companyDetailsSignal = applicationSettingsApi.companyDetails as ReturnType<typeof signal<CompanyDetails>>;
+        companyDetailsSignal.set(mockCompanyDetailsWithIds);
+        fixture.detectChanges();
+
+        // Assert: Verify IDs were updated with emitEvent: false
+        expect(spaceIdSpy).toHaveBeenCalledWith('space-server-123', { emitEvent: false });
+        expect(folderIdSpy).toHaveBeenCalledWith('folder-server-456', { emitEvent: false });
+        expect(fileIdSpy).toHaveBeenCalledWith('file-server-789', { emitEvent: false });
+      });
+
+      it('should not update logo IDs when they already match server values', () => {
+        // Arrange: Set up form as dirty with IDs already matching server
+        component.companyDetailsForm.patchValue({
+          companyName: 'Test Company',
+          companyLogoDetails: {
+            spaceId: 'space-123',
+            folderId: 'folder-456',
+            fileId: 'file-789',
+            fileContent: 'base64content',
+            fileName: 'logo.png',
+            mimeType: 'image/png',
+          },
+        });
+        component.companyDetailsForm.markAsDirty();
+
+        const spaceIdControl = component.companyDetailsForm.get('companyLogoDetails.spaceId');
+        const folderIdControl = component.companyDetailsForm.get('companyLogoDetails.folderId');
+        const fileIdControl = component.companyDetailsForm.get('companyLogoDetails.fileId');
+        const spaceIdSpy = jest.spyOn(spaceIdControl, 'setValue');
+        const folderIdSpy = jest.spyOn(folderIdControl, 'setValue');
+        const fileIdSpy = jest.spyOn(fileIdControl, 'setValue');
+
+        // Act: Update with same IDs
+        const mockCompanyDetails = {
+          id: '123',
+          companyName: 'Test Company',
+          addressLine1: '123 Main St',
+          tenant: 'tenant-1',
+          city: 'Test City',
+          stateProvince: 'Test State',
+          postalCode: '12345',
+          country: 'US',
+          companyLogoDetails: {
+            spaceId: 'space-123',
+            folderId: 'folder-456',
+            fileId: 'file-789',
+            fileContent: 'base64content',
+            fileName: 'logo.png',
+            mimeType: 'image/png',
+          },
+        };
+        const companyDetailsSignal = applicationSettingsApi.companyDetails as ReturnType<typeof signal<CompanyDetails>>;
+        companyDetailsSignal.set(mockCompanyDetails);
+        fixture.detectChanges();
+
+        // Assert: Verify IDs were not updated since they match
+        expect(spaceIdSpy).not.toHaveBeenCalled();
+        expect(folderIdSpy).not.toHaveBeenCalled();
+        expect(fileIdSpy).not.toHaveBeenCalled();
+      });
+
+      it('should not update logo IDs when companyLogoDetails is null in server response', () => {
+        // Arrange: Set up form as dirty
+        component.companyDetailsForm.patchValue({
+          companyName: 'Test Company',
+          companyLogoDetails: {
+            spaceId: 'space-123',
+            folderId: 'folder-456',
+            fileId: 'file-789',
+            fileContent: 'base64content',
+            fileName: 'logo.png',
+            mimeType: 'image/png',
+          },
+        });
+        component.companyDetailsForm.markAsDirty();
+
+        const spaceIdControl = component.companyDetailsForm.get('companyLogoDetails.spaceId');
+        const spaceIdSpy = jest.spyOn(spaceIdControl, 'setValue');
+
+        // Act: Server response without logo details
+        const mockCompanyDetails = {
+          id: '123',
+          companyName: 'Test Company',
+          addressLine1: '123 Main St',
+          tenant: 'tenant-1',
+          city: 'Test City',
+          stateProvince: 'Test State',
+          postalCode: '12345',
+          country: 'US',
+          companyLogoDetails: null,
+        };
+        const companyDetailsSignal = applicationSettingsApi.companyDetails as ReturnType<typeof signal<CompanyDetails>>;
+        companyDetailsSignal.set(mockCompanyDetails);
+        fixture.detectChanges();
+
+        // Assert: IDs should not be updated
+        expect(spaceIdSpy).not.toHaveBeenCalled();
+      });
+    });
   });
 
   describe('whitespaceValidator', () => {
@@ -734,10 +876,8 @@ describe('CompanyDetailsComponent', () => {
       expect(component.companyDetailsForm.dirty).toBe(true);
       expect(component.companyDetailsForm.get('companyLogoDetails')?.dirty).toBe(true);
 
-      // Verify fileId is set to empty string
-      expect(component.companyDetailsForm.get('companyLogoDetails.fileId')?.value).toBe('');
-
       // Verify spaceId and folderId remain unchanged
+      expect(component.companyDetailsForm.get('companyLogoDetails.fileId')?.value).toBe('existing-file-789');
       expect(component.companyDetailsForm.get('companyLogoDetails.spaceId')?.value).toBe('existing-space-123');
       expect(component.companyDetailsForm.get('companyLogoDetails.folderId')?.value).toBe('existing-folder-456');
 
@@ -805,7 +945,7 @@ describe('CompanyDetailsComponent', () => {
           companyLogoDetails: expect.objectContaining({
             spaceId: 'space-123',
             folderId: 'folder-456',
-            fileId: '', // fileId is reset to empty when uploading new file
+            fileId: 'file-789',
             fileContent: expectedBase64,
             fileName: 'test-logo.png',
             mimeType: 'image/png',
@@ -815,6 +955,9 @@ describe('CompanyDetailsComponent', () => {
     });
 
     it('should handle FileReader error when converting file to base64', async () => {
+      // Suppress console.error for this test since we're intentionally triggering an error
+      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
+
       const mockFile = new File(['test content'], 'test-logo.png', { type: 'image/png' });
       const saveSpy = jest.spyOn(applicationSettingsApi, 'saveCompanyDetails');
 
@@ -875,6 +1018,12 @@ describe('CompanyDetailsComponent', () => {
 
       // The save should not be called because the file conversion failed
       expect(saveSpy).not.toHaveBeenCalled();
+
+      // Verify console.error was called with the error
+      expect(consoleErrorSpy).toHaveBeenCalledWith('Failed to convert file to base64:', expect.any(Error));
+
+      // Restore console.error
+      consoleErrorSpy.mockRestore();
     });
 
     it('should show spinner and disable button while file is being uploaded', async () => {
