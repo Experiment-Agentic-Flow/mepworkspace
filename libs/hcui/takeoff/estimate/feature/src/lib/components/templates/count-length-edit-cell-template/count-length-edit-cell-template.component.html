@@ -47,6 +47,7 @@
         id="unlinedCellText"
         [value]="loadCellLookupData(cell)?.cellText"
         (onValueChanged)="onDataChange($event, cell)"
+        (onInitialized)="onEditorInitialized($event)"
       >
       </dx-number-box>
     </ng-template>
