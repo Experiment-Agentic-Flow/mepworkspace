@@ -39,8 +39,10 @@ describe('MaterialsGptUploadsFacade', () => {
   });
 
   it('should dispatch loadFileUploads action', () => {
-    facade.loadFileUploads(10, 2);
-    expect(store.dispatch).toHaveBeenCalledWith(UploadsActions.loadFileUploads({ pageSize: 10, pageNumber: 2 }));
+    facade.loadFileUploads(10, 2, 'dateUploaded', 'asc');
+    expect(store.dispatch).toHaveBeenCalledWith(
+      UploadsActions.loadFileUploads({ pageSize: 10, pageNumber: 2, sortBy: 'dateUploaded', sortDirection: 'asc' })
+    );
   });
 
   it('should dispatch clearFileUploaded action', () => {

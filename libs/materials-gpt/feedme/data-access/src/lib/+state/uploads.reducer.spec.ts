@@ -124,7 +124,7 @@ describe('Uploads Reducer', () => {
   });
 
   it('should set fileUploads.loading true on loadFileUploads', () => {
-    const action = UploadsActions.loadFileUploads({ pageSize: 10, pageNumber: 1 });
+    const action = UploadsActions.loadFileUploads({ pageSize: 10, pageNumber: 1, sortBy: 'dateUploaded', sortDirection: 'asc' });
     const result = uploadsReducer(initialState, action);
     expect(result.fileUploads.loading).toBe(true);
     expect(result.failedToLoadUploads).toBe(false);
