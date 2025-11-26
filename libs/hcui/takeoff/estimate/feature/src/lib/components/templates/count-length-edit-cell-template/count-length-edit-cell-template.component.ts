@@ -19,6 +19,18 @@ export class CountLengthEditCellTemplateComponent extends BaseCellTemplateCompon
     super();
   }
 
+ onEditorInitialized(e: { component?: any }) {
+    const component = e.component;
+    if (component) {
+      requestAnimationFrame(() => {
+          const inputElement = component.element().querySelector('.dx-texteditor-input');
+          if (inputElement) {
+            inputElement.select();
+          }
+        });
+    }
+  }
+
   onDataChange($event, cellInfo) {
     let value = $event.value;
     const roundedValue = value != null ? Math.round(value * 100) / 100 : value;
