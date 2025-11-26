@@ -375,6 +375,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   public estimateStatusBar: EstimateStatusBar;
   public statusbarEntries: ViewColumnInfo[] = [];
   public statusbarEntryTextGetter = (columnInfo: ViewColumnInfo) => "";
+  projectViews: ProjectViewDto[];
   get undoRedoStack(): UndoRedoStack {
     return this.transition.undoRedoStack;
   }
@@ -1118,7 +1119,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     // No need to call below since it skips null est
     // this.transition.setupFieldInfos(this.estimate);//this.getEstimateData();
     // At this time, TWINE views are created w/ fewer columns since cost types aren't loaded
-    this.initialize();
+    this.doInitialize(this.projectViews); 
     this.updatePanelToolbarTexts();
     this.updateToolbarButtonTooltips(undefined);
 
@@ -1127,18 +1128,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       unitEditor.translations["placeHolder"] = "";
     }
     this.changeHelper.languageChanged();
-  }
-
-  initialize() {
-    const projectId = this.estimate?.projectId;
-    if (projectId === undefined || projectId === null) {
-      this.doInitialize(undefined);
-    } else {
-      this.viewInfoLoader.projectViewService.getForProject(projectId).subscribe(
-        (data) => this.doInitialize(data),
-        (error) => console.log("Error getting PVs", error)
-      );
-    }
   }
 
   loadItemTotalsByWbsViews() {
@@ -1317,13 +1306,22 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   getEstimateData() {
-    const eid = this.parseEstimateIdFromRouter();
-    this.multiWindowManager.registerAsListener(eid);
+    const estimateId = this.parseEstimateIdFromRouter();
+    this.multiWindowManager.registerAsListener(estimateId);
 
     this.estimateIsLoading.set(true);
     this.viewState.clearGridRows();
     this.resetForEstimate();
-    this.loadEstimateFromId(eid);
+
+    //Load the estimate metadata first
+    this.estimateService.getById(estimateId).subscribe((estimate) => {
+      if(!estimate) {
+        this.setEstimateMetadata(estimate);
+        this.loadEstimateData(estimate.id, estimate.projectId);
+      } else {
+        this.estimateIsLoading.set(false);
+      }
+    });
   }
 
   loadLabEqIntoEstimate(
@@ -1371,25 +1369,21 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     }
   }
 
-  loadEstimateFromId(estimateId: string) {
+  loadEstimateData(estimateId: string, projectId?: string) {
     forkJoin([
       this.costTypeService.getAllCostTypes(),
       this.keyQuantityTypeService.getAllKeyQuantityTypes(),
       this.wbsLoadSave.getWbsHierarchies(),
       this.wbsLoadSave.getAllWbsEstimateIntersects(estimateId),
-      this.estimateService.getById(estimateId),
-      this.estimateItemsService.getByEstimateId(estimateId) /*** Construct Estimate Item Service***/,
+      this.estimateItemsService.getByEstimateId(estimateId),
+      this.viewInfoLoader.projectViewService.getForProject(projectId),
       of([]),//this.estimateTotalsService.getEstimateTotalsByEstimateId(estimateId),
       this.labEqDataLoader.loadAll()
     ])
-      .subscribe(([ct, kqt, wh, wei, es, ei, et, le]) => {
-        // es is null for deleted one
-        this.deleted = (es == undefined);
+      .subscribe(([ct, kqt, wh, wei, ei, projectViews, et, le]) => {
+        CostType.cleanupCostTypes(ct);
+        this.gotEstimateData(ct, kqt, wh, wei, ei, projectViews, et, le);
 
-        if (!this.deleted) {
-          CostType.cleanupCostTypes(ct);
-          this.gotEstimateData(ct, kqt, wh, wei, es, ei, et, le);
-        }
         setTimeout(() => {
           this.estimateIsLoading.set(false);
         }, 1000);
@@ -1486,11 +1480,12 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     keyQuantityTypeDtos: KeyQuantityTypeDto[],
     wbsHierarchies: WbsHierarchyVM[],
     wbsEstimateIntersectDtos: WbsEstimateIntersectDto[],
-    mepEstDto: MEPEstimateDto,
     takeoffServiceResults: any,
+    projectViews: ProjectViewDto[],
     totalsPageItemDtos: TotalsPageItemDto[],
     labEqAllData: LabEqAllData
   ) {
+
     // this has to be done before LabEq stuff!
     this.customAutoCompleteEditor.setCostTypes(costTypes);
 
@@ -1498,14 +1493,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       .filter((dto) => !dto.isDeleted)
       .map((dto) => KeyQuantityType.fromDto(dto));
     this.customAutoCompleteEditor.setKeyQuantityTypes(this.keyQuantityTypes);
-
-    if (mepEstDto.modifiedDate == undefined) {
-      // New ones have null modifiedDate, so copy createdDate
-      mepEstDto.modifiedDate = mepEstDto.createdDate;
-    }
-
-    this.estimate = new Estimate(mepEstDto.id, mepEstDto.name);
-    this.estimate.setMepEstimateDto(mepEstDto);
 
     this.setupEstimateDataAccess();
 
@@ -1556,9 +1543,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.transition.setWbsEstimateIntersects(wbsEstimateIntersectDtos);
     this.transition.setTotalsPageItems(totalsPageItemDtos);
 
-    // Copy some props for others like est info
-    this.estimate.copyMepEstimateDates(mepEstDto);
-
     // Check against UT w/ null
     if (takeoffServiceResults) {
       this.estimateItemsLoaded(takeoffServiceResults);
@@ -1570,8 +1554,10 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       this.estimate.costTypes.getAll(),
       this.estimate.wbsTypes.getAll()
     );
+
     // At this time, TWINE views can be created properly since cost types are loaded
-    this.initialize();
+    this.projectViews = projectViews;
+    this.doInitialize(this.projectViews);
 
     //MEPTW-1823 Added the below lines- the grid is getting loaded with no records before reloading the grid header on Language change.
     //So loading the grid after fetching data.
@@ -3788,6 +3774,18 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     });
 
     return of(inUse);
+  }
+
+  private setEstimateMetadata(estimate: MEPEstimateDto) {
+    if (estimate.modifiedDate == undefined) {
+      // New ones have null modifiedDate, so copy createdDate
+      estimate.modifiedDate = estimate.createdDate;
+    }
+
+    this.estimate = new Estimate(estimate.id, estimate.name);
+    this.estimate.setMepEstimateDto(estimate);
+    // Copy some props for others like est info
+    this.estimate.copyMepEstimateDates(estimate);
   }
 
   private selectLinkedItemsInSpreadsheet(annotationId: string): void {
