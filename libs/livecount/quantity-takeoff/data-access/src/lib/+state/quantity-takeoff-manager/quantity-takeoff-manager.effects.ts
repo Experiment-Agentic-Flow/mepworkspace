@@ -34,7 +34,13 @@ export class QuantityTakeoffManagerEffects {
         };
 
         return this.quantityTakeoffService.updateTakeoffItem(deleteRequest).pipe(
-          concatMap(async () => {
+          concatMap(async (result) => {
+            if (!result) {
+              return QuantityTakeoffManagerAction.takeoffEntryDeleteFailure({
+                error: new Error('Failed to delete 3D takeoff entry'),
+              });
+            }
+            
             // API succeeded - now perform OPFS cleanup
             const opfsSuccess = await this.quantityTakeoffOPFSService.performTakeoffDeletion(id, parentToUpdate);
             

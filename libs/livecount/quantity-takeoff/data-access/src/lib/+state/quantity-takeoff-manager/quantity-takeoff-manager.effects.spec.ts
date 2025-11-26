@@ -129,26 +129,91 @@ describe('QuantityTakeoffManagerEffects', () => {
 
       effect.delete3DTakeoffEntry$.pipe(take(1)).subscribe((action) => {
         expect(action).toEqual(QuantityTakeoffAction.takeoffEntryDeleteSuccess());
+        expect(service.updateTakeoffItem).toHaveBeenCalled();
+        expect(quantityTakeoffOPFSService.performTakeoffDeletion).toHaveBeenCalledWith(id, parentToUpdate);
         done();
       });
       
       actions$.next(QuantityTakeoffAction.itemDelete({ id, parentToUpdate }));
     });
 
-    it('should emit error on failure', (done) => {
+    it('should emit error when API service fails', (done) => {
+      const effect = TestBed.inject(QuantityTakeoffManagerEffects);
+      const id = '1';
+      const parentToUpdate = {
+        id: 'parent-1',
+        estimateId: 'est1',
+      } as ConnectFileItem;
+      
+      let service = TestBed.inject(QuantityTakeoffService);
+      jest.spyOn(service, 'updateTakeoffItem').mockReturnValue(of(false));
+      
+      const quantityTakeoffOPFSService = TestBed.inject(QuantityTakeoffOPFSService);
+      jest.spyOn(quantityTakeoffOPFSService, 'performTakeoffDeletion');
+
+      effect.delete3DTakeoffEntry$.pipe(take(1)).subscribe((action) => {
+        expect(action).toEqual(
+          QuantityTakeoffAction.takeoffEntryDeleteFailure({ 
+            error: new Error('Failed to delete 3D takeoff entry') 
+          })
+        );
+        expect(service.updateTakeoffItem).toHaveBeenCalled();
+        // OPFS cleanup should NOT be called when API fails
+        expect(quantityTakeoffOPFSService.performTakeoffDeletion).not.toHaveBeenCalled();
+        done();
+      });
+      
+      actions$.next(QuantityTakeoffAction.itemDelete({ id, parentToUpdate }));
+    });
+
+    it('should emit error when API service throws exception', (done) => {
       const effect = TestBed.inject(QuantityTakeoffManagerEffects);
       const id = '1';
       const error = new Error('Delete failed');
       
       let service = TestBed.inject(QuantityTakeoffService);
       jest.spyOn(service, 'updateTakeoffItem').mockReturnValue(throwError(() => error));
+      
+      const quantityTakeoffOPFSService = TestBed.inject(QuantityTakeoffOPFSService);
+      jest.spyOn(quantityTakeoffOPFSService, 'performTakeoffDeletion');
 
       effect.delete3DTakeoffEntry$.pipe(take(1)).subscribe((action) => {
         expect(action).toEqual(QuantityTakeoffAction.takeoffEntryDeleteFailure({ error }));
+        expect(service.updateTakeoffItem).toHaveBeenCalled();
+        // OPFS cleanup should NOT be called when API throws
+        expect(quantityTakeoffOPFSService.performTakeoffDeletion).not.toHaveBeenCalled();
         done();
       });
       
       actions$.next(QuantityTakeoffAction.itemDelete({ id, parentToUpdate: undefined }));
+    });
+
+    it('should emit error when OPFS cleanup fails after successful API call', (done) => {
+      const effect = TestBed.inject(QuantityTakeoffManagerEffects);
+      const id = '1';
+      const parentToUpdate = {
+        id: 'parent-1',
+        estimateId: 'est1',
+      } as ConnectFileItem;
+
+      let service = TestBed.inject(QuantityTakeoffService);
+      jest.spyOn(service, 'updateTakeoffItem').mockReturnValue(of(true));
+      
+      const quantityTakeoffOPFSService = TestBed.inject(QuantityTakeoffOPFSService);
+      jest.spyOn(quantityTakeoffOPFSService, 'performTakeoffDeletion').mockResolvedValue(false);
+
+      effect.delete3DTakeoffEntry$.pipe(take(1)).subscribe((action) => {
+        expect(action).toEqual(
+          QuantityTakeoffAction.takeoffEntryDeleteFailure({ 
+            error: new Error('Failed to update OPFS after 3D takeoff deletion') 
+          })
+        );
+        expect(service.updateTakeoffItem).toHaveBeenCalled();
+        expect(quantityTakeoffOPFSService.performTakeoffDeletion).toHaveBeenCalledWith(id, parentToUpdate);
+        done();
+      });
+      
+      actions$.next(QuantityTakeoffAction.itemDelete({ id, parentToUpdate }));
     });
   });
 
