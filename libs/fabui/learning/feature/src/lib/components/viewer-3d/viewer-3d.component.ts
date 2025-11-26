@@ -30,6 +30,12 @@ export class Viewer3dComponent implements OnInit, AfterViewInit {
   // The toolbar needs to be initialized, but we load models via API instead of model-url attribute
   showToolbar = signal<boolean>(true);
   
+  // Track current project unit for viewer formatting
+  // TODO: In future, get this from Corsa project settings when available
+  // For now, defaults to Imperial (US standard for fabrication industry)
+  // User can change units in the viewer settings panel, which will persist in localStorage
+  currentProjectUnit = signal<string>('Imperial');
+  
   constructor() {
     // Initialize feature flag in constructor (Mike's pattern)
     this.show3DViewer = this.featureFlagsApi.getFlagStatus('Corsa_ProjectDetails_3DViewer');
