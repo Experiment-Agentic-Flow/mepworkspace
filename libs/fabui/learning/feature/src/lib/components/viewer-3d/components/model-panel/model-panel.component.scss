@@ -468,6 +468,26 @@
         background: #e5e7eb;
         color: var(--modus-primary, #0063a3);
       }
+      
+      // Conversion button - special styling
+      &.conversion-btn {
+        color: #da212c; // Trimble red for attention
+        
+        &:hover {
+          background: #fef2f2;
+          color: #b91c1c; // Darker red on hover
+        }
+        
+        &:active {
+          background: #fee2e2;
+          color: #991b1b;
+        }
+        
+        &:disabled {
+          opacity: 0.6;
+          cursor: not-allowed;
+        }
+      }
     }
     
     .create-btn {
