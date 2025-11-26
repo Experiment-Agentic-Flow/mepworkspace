@@ -17,8 +17,8 @@ export class UploadsService {
     return this.httpClient.post<FormData>(`${this.baseUri}/fileUploads`, formData);
   }
 
-  getFileUploads(pageSize: number, pageNumber: number): Observable<HttpResponse<Paginated<UploadFile>>> {
-    const url = `${this.baseUri}/fileUploads?pageSize=${pageSize}&pageNumber=${pageNumber}`;
+  getFileUploads(pageSize: number, pageNumber: number, sortBy: string, sortDirection: string): Observable<HttpResponse<Paginated<UploadFile>>> {
+    const url = `${this.baseUri}/fileUploads?pageSize=${pageSize}&pageNumber=${pageNumber}&sortBy=${sortBy}&sortDirection=${sortDirection}`;
     return this.httpClient.get<Paginated<UploadFile>>(url, {
       observe: 'response',
     });
