@@ -22,6 +22,9 @@ Operates over: Jira ticket, comments, attachments, linked issues.
 ## Core Workflow
 1. Fetch issue using `mcp_atlassian` tools. If fetch fails, return a clear error with the tool error and stop.
 2. Extract core metadata: summary, reporter, assignee, priority, labels, components, description, acceptance criteria, attachments, comments, linked issues.
+3. Extract issue type: read `issuetype.name` from the Jira payload and include it in the metadata as `issueType`. Also derive booleans `isEpic` and `isSpike` for convenience.
+  - Example: `issueType: Epic|Story|Task|Spike`
+  - Example booleans: `isEpic: true|false`, `isSpike: true|false`
 3. Identify personas and actors referenced in the ticket text.
 4. Produce:
    - Problem statement (1–2 sentences derived from summary + description)

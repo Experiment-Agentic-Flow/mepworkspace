@@ -55,6 +55,15 @@ Before generating the PRD, familiarize yourself with these established patterns:
 - **Security Standards**: `.github/instructions/security.instructions.md` (XSS, CSRF, authentication)
 - **Code Templates**: `.github/prompts/snippet-ts.prompt.md` (component, service, test patterns)
 
+## Specialized Writers
+
+Note: This PRD Writer operates as the default generator for Story/Task PRDs. For `Epic` and `Spike` issue types the workflow routes to specialized writer agents:
+
+- `.github/agents/prd-writer-epic.agent.md` — Produces `PRD-{JIRA_KEY}-Roadmap.md` (Epic roadmap, milestones, suggested child tickets). Use when `issueType: Epic`.
+- `.github/agents/prd-writer-spike.agent.md` — Produces `PRD-{JIRA_KEY}-Spike.md` (Spike research doc with experiments and timebox). Use when `issueType: Spike`.
+
+The top-level `/create-prd` orchestration will choose the appropriate writer based on the `issueType` field emitted by the Jira Analyst agent.
+
 ## PRD Structure Template
 
 The PRD MUST follow this exact structure and include all sections. The generated file MUST be saved as `PRD-{JIRA_KEY}-Plan.md` (example: `PRD-HON-123-Plan.md`).

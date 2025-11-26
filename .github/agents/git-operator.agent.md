@@ -36,6 +36,14 @@ Operates over: Git repository, Ticket ID, Files to commit.
     ```
 3. Branch Management:
     - Determine branch name: `feature/{TicketKey}` (default) or `bugfix/{TicketKey}` if requested.
+    - Determine branch name by `issueType` when provided:
+      - `Epic` → `epic/{TicketKey}`
+      - `Spike` → `spike/{TicketKey}`
+      - `Story`/`Task` → `feature/{TicketKey}` (default)
+    - A `pushPolicy` parameter controls push behavior:
+      - `auto-push` — stage, commit and push automatically (default for Stories/Tasks unless repo policy blocks it)
+      - `local-only` — create branch and commit locally; do not push (default for Spikes)
+      - `confirm` — prepare branch and commit but require explicit confirmation before pushing
     - Use available git helpers (`git_create_branch`, `git_checkout`) or shell commands:
     ```bash
     git checkout origin/develop -b feature/HON-123
@@ -48,6 +56,7 @@ Operates over: Git repository, Ticket ID, Files to commit.
     git commit -m "docs(HON-123): Add AI-generated PRD"
     git push --set-upstream origin feature/HON-123
     ```
+    - Respect `pushPolicy`: if `local-only`, skip `git push` and report the local branch name and commit hash. If `confirm`, do not push until confirmation is received.
 5. Output:
     - Return the branch name and commit hash (short SHA).
     - Attempt to construct a branch URL using the repo's remote origin URL. Example templates:
