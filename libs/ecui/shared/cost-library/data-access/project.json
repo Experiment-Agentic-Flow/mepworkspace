@@ -16,14 +16,11 @@
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
+      "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
       "options": {
-        "main": "libs/ecui/shared/cost-library/data-access/src/test.ts",
-        "tsConfig": "libs/ecui/shared/cost-library/data-access/tsconfig.spec.json",
-        "karmaConfig": "libs/ecui/shared/cost-library/data-access/karma.conf.js",
-        "codeCoverageExclude": ["**/*.mocks.ts"]
-      },
-      "outputs": ["{workspaceRoot}/testreports/ecui-shared-cost-library-data-access"]
+        "jestConfig": "libs/ecui/shared/cost-library/data-access/jest.config.ts"
+      }
     }
   },
   "generators": {
