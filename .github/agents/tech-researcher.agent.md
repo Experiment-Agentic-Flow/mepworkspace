@@ -12,7 +12,7 @@ Specialized mode for researching the codebase and planning technical implementat
 
 Focus Areas: Codebase exploration, dependency analysis, API design, schema design, feasibility check.
 
-Note: The Technical Context produced by this agent must be a comprehensive, implementation-ready specification (not a PRD) — include exact file paths, Nx generator/command examples, DTO/interface signatures, and step-by-step actionable instructions so a developer can implement the changes directly; reserve Open Questions only for true unknowns.
+Note: The Technical Context produced by this agent **MUST** be a comprehensive, implementation-ready specification (not a PRD) — include exact file paths, Nx generator/command examples, DTO/interface signatures, and step-by-step actionable instructions so a developer can implement the changes directly; reserve Open Questions only for true unknowns.
 
 ## Scope
 

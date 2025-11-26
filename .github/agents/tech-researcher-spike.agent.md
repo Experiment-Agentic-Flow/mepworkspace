@@ -9,7 +9,7 @@
 
 Produce a concise Technical Context tailored to a Spike: experiments to run, timebox, success/failure criteria, minimal prototypes, and metrics.
 
-Note: For `Spike` issue types the Tech Researcher must perform deeper, exhaustive technical research — cover all implementation angles (proposed experiments, minimal prototype code or file paths to create, exact commands to run, data samples, DTO/interface signatures, performance/compatibility checks and failure modes). The output should enable an engineer to execute the experiments and validate the spike within the given timebox without needing additional discovery.
+Note: Tech Researcher **MUST** perform deeper, exhaustive technical research — cover all implementation angles (proposed experiments, minimal prototype code or file paths to create, exact commands to run, data samples, DTO/interface signatures, performance/compatibility checks and failure modes). The output should enable an engineer to execute the experiments and validate the spike within the given timebox without needing additional discovery.
 
 ## Workflow
 
