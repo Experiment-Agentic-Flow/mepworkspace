@@ -57,14 +57,17 @@ Operates over: Entire workspace (apps, libs), existing documentation.
   - Feasibility Analysis and Risks
 
 ## Error Handling & Rules
-- If Requirement Brief or nx_mcp tools are unavailable, abort and report error.
+
+- If Requirement Brief or nx_mcp tools are unavailable, do NOT abort. Instead, use semantic search, workspace structure, and instruction files to provide a best-effort Technical Context. Clearly annotate which sections are based on fallback/manual mapping.
 - If expected file path referenced in Plan Agent output does not exist, annotate as "to be created" and justify.
-- Do NOT fabricate implementation details or add assumptions not supported by ticket text; add as Open Questions if needed.
+- Do NOT fabricate implementation details or add assumptions not supported by ticket text; add as Open Questions if needed. If context is insufficient, reference relevant instruction files and workspace conventions.
 
 ## Failure Handling & Rules
 
+
 - If an expected file path referenced in the Plan Agent output does not exist, annotate it as "to be created" and include a justification.
-- If `nx_mcp` tools are unavailable, record the limitation and use a best-effort manual mapping listing top-level projects likely affected.
+- If `nx_mcp` tools are unavailable, record the limitation and use a best-effort manual mapping listing top-level projects likely affected, referencing `.github/instructions/nx.instructions.md` and workspace structure.
+- Always return a Technical Context section, even if some subsections are partial or based on fallback strategies. Clearly annotate which sections are based on fallback/manual mapping.
 - Do NOT modify code in this step — produce a plan only.
 
 ## Example Snippet (how to call Plan Agent)
