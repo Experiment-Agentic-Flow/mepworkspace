@@ -19,11 +19,11 @@ When working in the FAB UI application (`apps/fabui/` or `libs/fabui/`), follow 
 
 ### Architecture
 
-- ✅ **ALL feature code goes in `libs/fabui/learning/`** (NOT in `apps/fabui/src/app/`)
-- ✅ Models → `libs/fabui/learning/data-access/src/lib/models/`
-- ✅ Services → `libs/fabui/learning/data-access/src/lib/services/`
-- ✅ NgRx State → `libs/fabui/learning/data-access/src/lib/+state/`
-- ✅ Components → `libs/fabui/learning/feature/src/lib/components/`
+- ✅ **ALL feature code goes in `libs/fabui/sandbox/`** (NOT in `apps/fabui/src/app/`)
+- ✅ Models → `libs/fabui/sandbox/data-access/src/lib/models/`
+- ✅ Services → `libs/fabui/sandbox/data-access/src/lib/services/`
+- ✅ NgRx State → `libs/fabui/sandbox/data-access/src/lib/+state/`
+- ✅ Components → `libs/fabui/sandbox/feature/src/lib/components/`
 - ✅ Always use two-component pattern (page wrapper + feature component)
 
 ### State Management
@@ -50,7 +50,7 @@ When working in the FAB UI application (`apps/fabui/` or `libs/fabui/`), follow 
 
 ### Imports
 
-- ✅ Use path aliases: `@hcworkspace/fabui/learning/data-access`
+- ✅ Use path aliases: `@hcworkspace/fabui/sandbox/data-access`
 - ❌ NEVER use relative imports across libraries
 - ✅ Always export through barrel files (`index.ts`)
 
@@ -85,7 +85,7 @@ When creating a new feature:
 
 | ❌ Don't | ✅ Do |
 |---|---|
-| Put code in `apps/fabui/src/app/` | Put in `libs/fabui/learning/` |
+| Put code in `apps/fabui/src/app/` | Put in `libs/fabui/sandbox/` |
 | Inject Store directly | Use DataAccessFacade |
 | Use `*ngIf`, `*ngFor` | Use `@if`, `@for` |
 | Use Modus 1.0 | Use Modus 2.0 (`ModusWc*`) |

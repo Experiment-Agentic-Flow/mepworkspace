@@ -70,9 +70,9 @@ export const appRoutes: Route[] = [
     },
   },
   {
-    path: 'mike-test1',
+    path: 'sandbox/mike-test1',
     loadComponent: () =>
-      import('libs/fabui/learning/feature/src/lib/components/mike-test-comp1/mike-test-comp1.component').then(
+      import('libs/fabui/sandbox/feature/src/lib/components/mike-test-comp1/mike-test-comp1.component').then(
         (m) => m.MikeTestComp1Component
       ),
     canActivate: [canActivateWithValidAuthentication],
@@ -88,9 +88,9 @@ export const appRoutes: Route[] = [
     },
   },
   {
-    path: 'mike-test2',
+    path: 'sandbox/mike-test2',
     loadComponent: () =>
-      import('libs/fabui/learning/feature/src/lib/components/mike-test-comp2/mike-test-comp2.component').then(
+      import('libs/fabui/sandbox/feature/src/lib/components/mike-test-comp2/mike-test-comp2.component').then(
         (m) => m.MikeTestComp2Component
       ),
     canActivate: [canActivateWithValidAuthentication],
@@ -106,9 +106,9 @@ export const appRoutes: Route[] = [
     },
   },
   {
-    path: 'mike-test3',
+    path: 'sandbox/mike-test3',
     loadComponent: () =>
-      import('libs/fabui/learning/feature/src/lib/components/mike-test-comp3/mike-test-comp3.component').then(
+      import('libs/fabui/sandbox/feature/src/lib/components/mike-test-comp3/mike-test-comp3.component').then(
         (m) => m.MikeTestComp3Component
       ),
     canActivate: [canActivateWithValidAuthentication],
@@ -124,9 +124,9 @@ export const appRoutes: Route[] = [
     },
   },
   {
-    path: 'mike-test4',
+    path: 'sandbox/mike-test4',
     loadComponent: () =>
-      import('libs/fabui/learning/feature/src/lib/components/mike-test-comp4/mike-test-comp4.component').then(
+      import('libs/fabui/sandbox/feature/src/lib/components/mike-test-comp4/mike-test-comp4.component').then(
         (m) => m.MikeTestComp4Component
       ),
     canActivate: [canActivateWithValidAuthentication],
@@ -142,9 +142,9 @@ export const appRoutes: Route[] = [
     },
   },
   {
-    path: 'mike-test5',
+    path: 'sandbox/mike-test5',
     loadComponent: () =>
-      import('libs/fabui/learning/feature/src/lib/components/mike-test-comp5/mike-test-comp5.component').then(
+      import('libs/fabui/sandbox/feature/src/lib/components/mike-test-comp5/mike-test-comp5.component').then(
         (m) => m.MikeTestComp5Component
       ),
     canActivate: [canActivateWithValidAuthentication],
@@ -189,9 +189,9 @@ export const appRoutes: Route[] = [
     },
   },
   {
-    path: 'projects',
+    path: 'sandbox/projects',
     loadComponent: () =>
-      import('libs/fabui/learning/feature/src/lib/components/projects/projects-page.component').then(
+      import('libs/fabui/sandbox/feature/src/lib/components/projects/projects-page.component').then(
         (m) => m.ProjectsPageComponent
       ),
     canActivate: [canActivateWithValidAuthentication],
@@ -207,9 +207,9 @@ export const appRoutes: Route[] = [
     },
   },
   {
-    path: 'projects/:slug',
+    path: 'sandbox/projects/:slug',
     loadComponent: () =>
-      import('libs/fabui/learning/feature/src/lib/components/project-details/project-details.component').then(
+      import('libs/fabui/sandbox/feature/src/lib/components/project-details/project-details.component').then(
         (m) => m.ProjectDetailsComponent
       ),
     canActivate: [canActivateWithValidAuthentication],
@@ -225,9 +225,9 @@ export const appRoutes: Route[] = [
     },
   },
   {
-    path: '3d-viewer',
+    path: 'sandbox/3d-viewer',
     loadComponent: () =>
-      import('libs/fabui/learning/feature/src/lib/components/viewer-3d/viewer-3d-page.component').then(
+      import('libs/fabui/sandbox/feature/src/lib/components/viewer-3d/viewer-3d-page.component').then(
         (m) => m.Viewer3dPageComponent
       ),
     canActivate: [canActivateWithValidAuthentication],

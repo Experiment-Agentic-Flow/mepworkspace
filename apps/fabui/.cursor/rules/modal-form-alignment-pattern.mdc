@@ -312,7 +312,7 @@ When creating a modal with forms:
 
 ## 📚 Reference Implementation
 
-**See:** `libs/fabui/learning/feature/src/lib/components/projects/projects.component.scss`
+**See:** `libs/fabui/sandbox/feature/src/lib/components/projects/projects.component.scss`
 
 The Create Project modal demonstrates the pattern with:
 - ✅ Full-width fields (Project Name, Location)

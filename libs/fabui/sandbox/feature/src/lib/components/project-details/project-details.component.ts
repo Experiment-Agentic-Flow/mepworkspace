@@ -13,7 +13,7 @@ import {
   DataAccessFacade,
   Project,
   projectNameToSlug,
-} from '@hcworkspace/fabui/learning/data-access';
+} from '@hcworkspace/fabui/sandbox/data-access';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { DxDataGridModule } from 'devextreme-angular';
 

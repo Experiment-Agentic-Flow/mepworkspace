@@ -53,7 +53,7 @@ export class NavigationStateService implements StateService {
         {
           id: 'home',
           text: 'Home',
-          link: '/',
+          link: '/sandbox/projects',
           icon: 'home.svg',
           items: [],
           dataProductId: 'home',
@@ -61,19 +61,37 @@ export class NavigationStateService implements StateService {
         {
           id: 'projects',
           text: 'Projects',
-          link: '/projects',
+          link: '/sandbox/projectsNew',
           icon: 'icon-project.svg',
           items: [],
           dataProductId: 'projects',
         },
-        this.viewer3D(),
-        this.mikeTest1(),
-        this.mikeTest2(),
-        this.mikeTest3(),
-        this.mikeTest4(),
-        this.mikeTest5(),
       ],
-      menuBottom: [],
+      menuBottom: [
+        {
+          id: 'sandbox',
+          text: 'Sandbox',
+          link: '/sandbox',
+          icon: 'labs.svg',
+          items: [
+            {
+              id: 'projects',
+              text: 'Projects Demo',
+              link: '/sandbox/projects',
+              icon: 'icon-project.svg',
+              items: [],
+              dataProductId: 'projectsDemo',
+            },
+            this.viewer3D(),
+            this.mikeTest1(),
+            this.mikeTest2(),
+            this.mikeTest3(),
+            this.mikeTest4(),
+            this.mikeTest5(),
+          ],
+          dataProductId: 'sandbox',
+        },
+      ],
     };
   }
 
@@ -82,8 +100,8 @@ export class NavigationStateService implements StateService {
       ? {
           id: 'viewer3d',
           text: '3D Viewer',
-          link: '/3d-viewer',
-          icon: 'view_in_ar.svg',
+          link: '/sandbox/3d-viewer',
+          icon: 'cube', // Note: Only svg files are currently supported, so this won't work
           items: [],
           dataProductId: 'viewer3d',
         }
@@ -96,8 +114,8 @@ export class NavigationStateService implements StateService {
       ? {
           id: 'mikeTest1',
           text: 'Simple Component',
-          link: '/mike-test1',
-          icon: 'component.svg',
+          link: '/sandbox/mike-test1',
+          icon: 'component', // Note: Only svg files are currently supported, so this won't work
           items: [],
           dataProductId: 'mikeTest1',
         }
@@ -109,8 +127,8 @@ export class NavigationStateService implements StateService {
     return {
       id: 'mikeTest2',
       text: 'NgRx Service',
-      link: '/mike-test2',
-      icon: 'gears.svg',
+      link: '/sandbox/mike-test2',
+      icon: 'gears', // Note: Only svg files are currently supported, so this won't work
       items: [],
       dataProductId: 'mikeTest2',
     };
@@ -120,8 +138,8 @@ export class NavigationStateService implements StateService {
     return {
       id: 'mikeTest3',
       text: 'Sample Pie Chart',
-      link: '/mike-test3',
-      icon: 'bar_graph.svg',
+      link: '/sandbox/mike-test3',
+      icon: 'bar_graph', // Note: Only svg files are currently supported, so this won't work
       items: [],
       dataProductId: 'mikeTest3',
     };
@@ -131,8 +149,8 @@ export class NavigationStateService implements StateService {
     return {
       id: 'mikeTest4',
       text: 'Sample Data Grid',
-      link: '/mike-test4',
-      icon: 'table.svg',
+      link: '/sandbox/mike-test4',
+      icon: 'table', // Note: Only svg files are currently supported, so this won't work
       items: [],
       dataProductId: 'mikeTest4',
     };
@@ -142,8 +160,8 @@ export class NavigationStateService implements StateService {
     return {
       id: 'mikeTest5',
       text: 'Sample Dashboard',
-      link: '/mike-test5',
-      icon: 'dashboard.svg',
+      link: '/sandbox/mike-test5',
+      icon: 'dashboard', // Note: Only svg files are currently supported, so this won't work
       items: [],
       dataProductId: 'mikeTest5',
     };
@@ -154,7 +172,7 @@ export class NavigationStateService implements StateService {
   }
 
   getHeaderIcon() {
-    return '../assets/images/application-logo.svg';
+    return '../assets/images/corsa-icon.svg';
   }
 
   getFeatureFlagStatus(flagName: string): boolean {

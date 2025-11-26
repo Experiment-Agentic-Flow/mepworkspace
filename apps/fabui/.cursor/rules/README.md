@@ -257,30 +257,30 @@
 
 ```bash
 # 1. Create model in data-access
-touch libs/fabui/learning/data-access/src/lib/models/my-feature.model.ts
+touch libs/fabui/sandbox/data-access/src/lib/models/my-feature.model.ts
 
 # 2. Create service in data-access
-touch libs/fabui/learning/data-access/src/lib/services/my-feature.service.ts
+touch libs/fabui/sandbox/data-access/src/lib/services/my-feature.service.ts
 
 # 3. Create NgRx state (if shared across components)
-mkdir -p libs/fabui/learning/data-access/src/lib/+state/my-feature
+mkdir -p libs/fabui/sandbox/data-access/src/lib/+state/my-feature
 # Create actions, reducer, effects, selectors, facade
 
 # 4. Export from data-access
-# Add exports to libs/fabui/learning/data-access/src/index.ts
+# Add exports to libs/fabui/sandbox/data-access/src/index.ts
 
 # 5. Create component folder
-mkdir -p libs/fabui/learning/feature/src/lib/components/my-feature
+mkdir -p libs/fabui/sandbox/feature/src/lib/components/my-feature
 
 # 6. Create components
-touch libs/fabui/learning/feature/src/lib/components/my-feature/my-feature-page.component.ts
-touch libs/fabui/learning/feature/src/lib/components/my-feature/my-feature.component.ts
-touch libs/fabui/learning/feature/src/lib/components/my-feature/my-feature.component.html
-touch libs/fabui/learning/feature/src/lib/components/my-feature/my-feature.component.scss
-touch libs/fabui/learning/feature/src/lib/components/my-feature/my-feature.component.spec.ts
+touch libs/fabui/sandbox/feature/src/lib/components/my-feature/my-feature-page.component.ts
+touch libs/fabui/sandbox/feature/src/lib/components/my-feature/my-feature.component.ts
+touch libs/fabui/sandbox/feature/src/lib/components/my-feature/my-feature.component.html
+touch libs/fabui/sandbox/feature/src/lib/components/my-feature/my-feature.component.scss
+touch libs/fabui/sandbox/feature/src/lib/components/my-feature/my-feature.component.spec.ts
 
 # 7. Export from feature
-# Add exports to libs/fabui/learning/feature/src/index.ts
+# Add exports to libs/fabui/sandbox/feature/src/index.ts
 
 # 8. Add route
 # Update apps/fabui/src/app/app.routes.ts
@@ -324,9 +324,9 @@ npx nx serve fabui
 ✅ Use Modus 2.0 components (`ModusWc*`)  
 ✅ Use NgRx Facade pattern (never inject Store)  
 ✅ Use `takeUntilDestroyed()` for subscriptions  
-✅ Place code in `libs/fabui/learning/` (not `apps/fabui/src/app/`)  
+✅ Place code in `libs/fabui/sandbox/` (not `apps/fabui/src/app/`)  
 ✅ Use two-component pattern (page + feature)  
-✅ Import via path aliases (`@hcworkspace/fabui/learning/*`)  
+✅ Import via path aliases (`@hcworkspace/fabui/sandbox/*`)  
 ✅ Write unit tests with 80%+ coverage  
 ✅ Follow TypeScript strict mode (no `any`)  
 
@@ -357,7 +357,7 @@ apps/fabui/                          # Application shell ONLY
     │   └── module-configs/          # Module configurations
     └── environments/                # Environment configs
 
-libs/fabui/learning/                 # ALL feature code goes here
+libs/fabui/sandbox/                 # ALL feature code goes here
 ├── data-access/                     # Data layer
 │   └── src/lib/
 │       ├── models/                  # TypeScript models
@@ -382,7 +382,7 @@ libs/fabui/learning/                 # ALL feature code goes here
 
 ```typescript
 // ✅ CORRECT: FAB UI pattern
-import { DataAccessFacade } from '@hcworkspace/fabui/learning/data-access';
+import { DataAccessFacade } from '@hcworkspace/fabui/sandbox/data-access';
 
 @Component({...})
 export class MyComponent {
@@ -493,11 +493,11 @@ describe('MyComponent', () => {
 
 | ❌ Don't | ✅ Do |
 |---|---|
-| Put models in `apps/fabui/src/app/models/` | Put in `libs/fabui/learning/data-access/src/lib/models/` |
+| Put models in `apps/fabui/src/app/models/` | Put in `libs/fabui/sandbox/data-access/src/lib/models/` |
 | Inject Store directly | Use DataAccessFacade |
 | Use `*ngIf`, `*ngFor` | Use `@if`, `@for` |
 | Use `any` type | Use proper types |
-| Use relative imports across libs | Use `@hcworkspace/fabui/learning/*` |
+| Use relative imports across libs | Use `@hcworkspace/fabui/sandbox/*` |
 | Forget barrel exports | Always export in `index.ts` |
 | Single component for routes | Use page + feature components |
 | Manual subscription cleanup | Use `takeUntilDestroyed()` |

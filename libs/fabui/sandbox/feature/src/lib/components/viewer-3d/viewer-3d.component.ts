@@ -2,7 +2,7 @@ import { Component, CUSTOM_ELEMENTS_SCHEMA, signal, AfterViewInit, ElementRef, V
 import { CommonModule } from '@angular/common';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { ModelPanelComponent } from './components/model-panel/model-panel.component';
-import { FabUi3DViewerService } from '@hcworkspace/fabui/learning/data-access';
+import { FabUi3DViewerService } from '@hcworkspace/fabui/sandbox/data-access';
 
 @Component({
   selector: 'fabui-viewer-3d',

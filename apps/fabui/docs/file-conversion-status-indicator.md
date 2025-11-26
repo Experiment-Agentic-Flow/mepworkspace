@@ -6,7 +6,7 @@ Added visual indicators to show when RVT/IFC/SKP/Tekla files need to be converte
 ## Implementation
 
 ### 1. FabUi3DViewerService - Conversion Status Check
-**File:** `libs/fabui/learning/data-access/src/lib/services/fabui-3d-viewer.service.ts`
+**File:** `libs/fabui/sandbox/data-access/src/lib/services/fabui-3d-viewer.service.ts`
 
 Added new method to check if a file has already been converted:
 
@@ -40,7 +40,7 @@ async isFileConvertedToTRB(fileId: string): Promise<boolean> {
 - For other errors, assumes not converted
 
 ### 2. ModelPanelComponent - Status Tracking
-**File:** `libs/fabui/learning/feature/src/lib/components/viewer-3d/components/model-panel/model-panel.component.ts`
+**File:** `libs/fabui/sandbox/feature/src/lib/components/viewer-3d/components/model-panel/model-panel.component.ts`
 
 Added three new signals to track conversion state:
 
@@ -77,7 +77,7 @@ fileConversionInProgress = signal<Map<string, boolean>>(new Map());
 - Uses `fabUi3DViewerService.convertFileToTRB()` for the actual conversion
 
 ### 3. UI Changes
-**File:** `libs/fabui/learning/feature/src/lib/components/viewer-3d/components/model-panel/model-panel.component.html`
+**File:** `libs/fabui/sandbox/feature/src/lib/components/viewer-3d/components/model-panel/model-panel.component.html`
 
 #### Conversion Button (Update Icon)
 Added a new button that appears for files needing conversion:
@@ -122,7 +122,7 @@ Modified the visibility toggle button to be disabled when conversion is needed:
 - File needs conversion AND is not yet converted
 
 ### 4. Styling
-**File:** `libs/fabui/learning/feature/src/lib/components/viewer-3d/components/model-panel/model-panel.component.scss`
+**File:** `libs/fabui/sandbox/feature/src/lib/components/viewer-3d/components/model-panel/model-panel.component.scss`
 
 Added special styling for the conversion button:
 
