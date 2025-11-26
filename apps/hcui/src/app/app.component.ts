@@ -1,4 +1,5 @@
 import { Component, OnDestroy, OnInit, Renderer2 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import {
@@ -47,7 +48,7 @@ export class AppComponent implements OnInit, OnDestroy {
     // Get persisted sidebar state or default to true for hcui
     this.navigationSidebarPersistenceService
       .getSidebarState()
-      .pipe(take(1))
+      .pipe(take(1), takeUntilDestroyed())
       .subscribe((persistedState) => {
         const isSidebarExpanded = persistedState?.isSidebarExpanded ?? true;
         this.navigationFacade.setIsSidebarExpanded(isSidebarExpanded);

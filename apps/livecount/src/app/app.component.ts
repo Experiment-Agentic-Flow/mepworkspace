@@ -1,4 +1,5 @@
 import { Component, OnDestroy, OnInit, Renderer2, Signal, computed, effect, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { LiveCountMessageFacade } from '@hcworkspace/livecount/message/data-access';
 import { ROUTE_PATHS } from '@hcworkspace/livecount/utilities/routing';
@@ -108,7 +109,7 @@ export class AppComponent implements OnInit, OnDestroy {
     // Get persisted sidebar state or default to false for livecount
     this.navigationSidebarPersistenceService
       .getSidebarState()
-      .pipe(take(1))
+      .pipe(take(1), takeUntilDestroyed())
       .subscribe((persistedState) => {
         const isSidebarExpanded = persistedState?.isSidebarExpanded ?? false;
         this.navigationFacade.setIsSidebarExpanded(isSidebarExpanded);
