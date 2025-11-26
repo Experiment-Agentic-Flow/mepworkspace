@@ -251,7 +251,7 @@ export class CanvasManager {
     ActiveUser.user.id = options.activeUserId;
     ActiveUser.user.name = options.activeUserName;
     Config.snapAngles = options.snapAngles;
-    Config.showAdderAndElevation = options.showAdderAndElevation !== false;
+    this.decoration.showAdderAndElevation = options.showAdderAndElevation !== false;
     PolarUtils.polarCountEnabled = Boolean(options.polarCountEnabled);
 
     //text

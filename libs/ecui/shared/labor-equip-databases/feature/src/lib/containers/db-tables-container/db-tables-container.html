@@ -8,53 +8,51 @@
           <text-input #databaseNameTextInput [id]="'databaseName-text-input'" [textInput]="databaseNameLogic" placeHolder=""
             [isCssMedium]="true" [inheritBackground]="false" [isCssNoBorder]="false" [isBubbleErrorToolTip]="true"
             [maxLength]="databaseNameMaxLength + 1" [restoreFocusOnError]="false" [escapeKeyReverts]="false"
-            [backgroundColor]="'white'" [divWidth]="'300px'" (editingComplete)="onDatabaseNameChanged()" (initialized)="databaseNameTextInput.autoFocus(false)"></text-input>
+          [backgroundColor]="'white'" [divWidth]="'300px'" (editingComplete)="onDatabaseNameChanged()" (initialized)="databaseNameTextInput.autoFocus(false)"></text-input>
         </div>
       </div>
     </div>
   </div>
 </div>
 
-<div id="featureRateTablesAndCrewsId" *ngIf="featureRateTablesAndCrews">
-  <twineworkspace-labor-equipment-dbs-table 
-    id="trades-table"
-    [items]="trades"
-    [table]="tradesTable"
-    [tableType]="tradeTableType"
-    (createItem)="onTradeCreateItem($event)"
-    (updateItem)="onTradeUpdateItem($event)"
-    (deleteItem)="onTradeDeleteItem($event)"
-    (duplicateItem)="onTradeDuplicateItem($event)"
-    (selectedTable)="selectedTableRow($event)"
-  ></twineworkspace-labor-equipment-dbs-table>
-  
-  <twineworkspace-labor-equipment-dbs-table 
-    id="crews-table"
-    [items]="crews"
-    [table]="crewsTable"
-    [tableType]="crewTableType"
-    (createItem)="onCrewCreateItem($event)"
-    (updateItem)="onCrewUpdateItem($event)"
-    (deleteItem)="onCrewDeleteItem($event)"
-    (duplicateItem)="onCrewDuplicateItem($event)"
-    (editItem)="onCrewEditItem($event)"
-    (selectedTable)="selectedTableRow($event)"
-  ></twineworkspace-labor-equipment-dbs-table>
-
-  <twineworkspace-labor-equipment-dbs-table 
-    id="rate-tables-table"
-    [items]="rateTables"
-    [table]="rateTablesTable"
-    [tableType]="rateTableTableType"
-    (createItem)="onRateTableCreateItem($event)"
-    (updateItem)="onRateTableUpdateItem($event)"
-    (deleteItem)="onRateTableDeleteItem($event)"
-    (duplicateItem)="onRateTableDuplicateItem($event)"
-    (editItem)="onRateTableEditItem($event)"
-    (selectedTable)="selectedTableRow($event)"
+@if (featureRateTablesAndCrews) {
+  <div id="featureRateTablesAndCrewsId">
+    <twineworkspace-labor-equipment-dbs-table
+      id="trades-table"
+      [items]="trades"
+      [table]="tradesTable"
+      [tableType]="tradeTableType"
+      (createItem)="onTradeCreateItem($event)"
+      (updateItem)="onTradeUpdateItem($event)"
+      (deleteItem)="onTradeDeleteItem($event)"
+      (duplicateItem)="onTradeDuplicateItem($event)"
+      (selectedTable)="selectedTableRow($event)"
     ></twineworkspace-labor-equipment-dbs-table>
-
-  <!-- <twineworkspace-labor-equipment-dbs-table 
+    <twineworkspace-labor-equipment-dbs-table
+      id="crews-table"
+      [items]="crews"
+      [table]="crewsTable"
+      [tableType]="crewTableType"
+      (createItem)="onCrewCreateItem($event)"
+      (updateItem)="onCrewUpdateItem($event)"
+      (deleteItem)="onCrewDeleteItem($event)"
+      (duplicateItem)="onCrewDuplicateItem($event)"
+      (editItem)="onCrewEditItem($event)"
+      (selectedTable)="selectedTableRow($event)"
+    ></twineworkspace-labor-equipment-dbs-table>
+    <twineworkspace-labor-equipment-dbs-table
+      id="rate-tables-table"
+      [items]="rateTables"
+      [table]="rateTablesTable"
+      [tableType]="rateTableTableType"
+      (createItem)="onRateTableCreateItem($event)"
+      (updateItem)="onRateTableUpdateItem($event)"
+      (deleteItem)="onRateTableDeleteItem($event)"
+      (duplicateItem)="onRateTableDuplicateItem($event)"
+      (editItem)="onRateTableEditItem($event)"
+      (selectedTable)="selectedTableRow($event)"
+    ></twineworkspace-labor-equipment-dbs-table>
+    <!-- <twineworkspace-labor-equipment-dbs-table
     id="blendedRates-table"
     [items]="blendedRateTables"
     [table]="blendTable"
@@ -65,5 +63,6 @@
     (selectedTable)="selectedTableRow($event)">
   </twineworkspace-labor-equipment-dbs-table> -->
 </div>
+}
 
 <twineworkspace-spinner [loading]="tableLoading"></twineworkspace-spinner>

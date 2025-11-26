@@ -711,7 +711,7 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
     elevationPoint.showDecorations(false);
 
     if (elevationPoint.decorations) {
-      elevationPoint.visibleDecorations = Config.showAdderAndElevation; // force to display the elevation and cross point
+      elevationPoint.visibleDecorations = this.decoration.showAdderAndElevation; // force to display the elevation and cross point
       elevationPoint.updateDecorations(false);
       elevationPoint.showDecorations(true, true);
     }
