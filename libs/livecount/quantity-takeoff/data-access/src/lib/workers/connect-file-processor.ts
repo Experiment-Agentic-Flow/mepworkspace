@@ -285,6 +285,12 @@ export class ConnectFileProcessor {
           return childItem;
         })
         .filter((item) => item !== null);
+
+      // Guard: Skip header creation if all children were deleted/filtered out
+      if (childItems.length === 0) {
+        return; // No valid children, skip this group entirely
+      }
+
       // Add child items to result
       result.push(...childItems);
 
