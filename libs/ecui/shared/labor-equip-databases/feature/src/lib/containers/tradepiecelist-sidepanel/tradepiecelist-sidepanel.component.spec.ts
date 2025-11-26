@@ -55,7 +55,7 @@ describe(TradePieceListSidePanelComponent.name, () => {
     const carp = tradeDtos.find(t => t.code == "CARP");
     const carpCheckBox = tradeCheckboxes.find(t => t.id == carp.id);
 
-    const spy = spyOn(component.checkBoxChanged, "emit");
+    const spy = jest.spyOn(component.checkBoxChanged, "emit");
 
     component.checkBoxClicked(component.allCheckBoxId);
 

@@ -33,7 +33,7 @@ describe('CostLibraryWithCostCenterResolverService', () => {
   it('should call costLibrariesWithCostCenters()', () => {
     const service = TestBed.inject(CostLibraryWithCostCenterResolverService);
     const costLibrariesFacadeStub = TestBed.inject(CostLibrariesFacade);
-    const loadSpy = spyOn(costLibrariesFacadeStub, 'costLibrariesWithCostCenters');
+    const loadSpy = jest.spyOn(costLibrariesFacadeStub, 'costLibrariesWithCostCenters');
 
     service.resolve();
 
