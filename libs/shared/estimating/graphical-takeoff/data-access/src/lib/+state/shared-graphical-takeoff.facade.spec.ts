@@ -1814,7 +1814,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
       expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.updateSelectionRectangleStatus({
           status: SelectionRectangleStatus.InProgress,
           rectangleId: "12345",
-          text: "Schedule 1",
+          text: "Schedule 1"
       }));
     });
   });

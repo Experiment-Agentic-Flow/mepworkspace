@@ -60,12 +60,12 @@ export class AiScheduleReaderComponent {
     userName: this.authenticateApi.userName(),
   };
 
-  aiScheduleTitle: string = '';
   processSchedulesButtonDisabled: boolean = true;
   getAiSchedulesSuccess: boolean = false;
   noResultsFound: boolean = false;
   scheduleLoaded: boolean = false;
   currentSchedule: AISchedule = null;
+  aiSchedules: AISchedule[] = null;
 
   constructor(
     private schedulesFacade: SchedulesFacade,
@@ -78,22 +78,30 @@ export class AiScheduleReaderComponent {
     this.resetReader();
 
     effect(() => {
+      // Capture current schedule prior to processing the schedule
+      const currentSchedule = this.schedulesFacade.currentSchedule();
+      if (currentSchedule) {
+        this.currentSchedule = currentSchedule;
+      }
+    });
+
+    effect(() => {
       const selectedDrawing = this.schedulesFacade.aiSelectedDrawing();
       const aiSchedules = this.schedulesFacade.aiSchedules();
 
       this.scheduleLoaded = false;
-      this.aiScheduleTitle = '';
       this.processSchedulesButtonDisabled = true;
       this.getAiSchedulesSuccess = false;
-      this.currentSchedule = null;
+      this.aiSchedules = null;
 
       if (selectedDrawing && aiSchedules && aiSchedules.length > 0) {
-        //At the moment we are only expecting one schedule back from the AI so this will always be the first item in the array
-        const schedule = aiSchedules.find((s) => s.drawingId == selectedDrawing.id);
-        if (schedule && schedule.designations && schedule.designations.length > 0) {
-          this.currentSchedule = { ...schedule };
+        const aiSchedulesFiltered = aiSchedules.filter(
+          (s) => s.drawingId == selectedDrawing.id && s.designations && s.designations.length > 0
+        );
+        
+        if (aiSchedulesFiltered.length > 0) {
+          this.aiSchedules = aiSchedulesFiltered;
           this.scheduleLoaded = true;
-          this.aiScheduleTitle = this.currentSchedule.name;
           this.processSchedulesButtonDisabled = false;
           this.noResultsFound = false;
           this.getAiSchedulesSuccess = true;

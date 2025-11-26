@@ -1,12 +1,10 @@
-// TODO: Revisit since we may use Wijmo menu instead
 import { Component, OnDestroy } from "@angular/core"
 import { Router, RouterLink } from "@angular/router"
 import { TranslocoService } from '@jsverse/transloco';
-import { takeUntil, filter } from 'rxjs/operators';
 import { Subject } from 'rxjs';
 import { BsDropdownComponent } from "../bs-dropdown/bs-dropdown.component";
 import { TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
-import { NgClass, NgIf, NgFor, NgTemplateOutlet } from "@angular/common";
+import { NgClass, NgTemplateOutlet } from "@angular/common";
 
 @Component({
     selector: "more-menu",
@@ -15,7 +13,7 @@ import { NgClass, NgIf, NgFor, NgTemplateOutlet } from "@angular/common";
         "./../bs-dropdown/base-dropdown/base-dropdown.css",
         "./more-menu.component.css"
     ],
-    imports: [NgClass, NgIf, NgFor, RouterLink, NgTemplateOutlet]
+    imports: [NgClass, RouterLink, NgTemplateOutlet]
 })
 export class MoreMenuComponent extends BsDropdownComponent implements OnDestroy {
     private unsubscribe = new Subject<void>();

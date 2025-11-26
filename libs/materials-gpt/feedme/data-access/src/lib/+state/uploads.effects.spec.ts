@@ -205,8 +205,10 @@ describe('UploadsEffects', () => {
       jest.spyOn(uploadsService, 'getFileUploads').mockReturnValue(of(response));
       let result: Action | null = null;
       effects.loadFileUploads$.subscribe((action) => (result = action));
-      actions$.next(UploadsActions.loadFileUploads({ pageSize: 15, pageNumber: 1 }));
-      expect(uploadsService.getFileUploads).toHaveBeenCalledWith(15, 1);
+      actions$.next(
+        UploadsActions.loadFileUploads({ pageSize: 15, pageNumber: 1, sortBy: 'dateUploaded', sortDirection: 'asc' })
+      );
+      expect(uploadsService.getFileUploads).toHaveBeenCalledWith(15, 1, 'dateUploaded', 'asc');
       expect(result).toEqual(UploadsActions.loadFileUploadsSuccess({ uploads: mockedUploadsData }));
     });
     it('should dispatch loadFileUploadsSuccess with mockUploadsResponse if response.status === 204', () => {
@@ -224,7 +226,9 @@ describe('UploadsEffects', () => {
       (effects as any).mockUploadsResponse = mockUploadsResponse;
       let result: Action | null = null;
       effects.loadFileUploads$.subscribe((action) => (result = action));
-      actions$.next(UploadsActions.loadFileUploads({ pageSize: 15, pageNumber: 1 }));
+      actions$.next(
+        UploadsActions.loadFileUploads({ pageSize: 15, pageNumber: 1, sortBy: 'dateUploaded', sortDirection: 'asc' })
+      );
       expect(result).toEqual(UploadsActions.loadFileUploadsSuccess({ uploads: mockUploadsResponse }));
     });
     it('should dispatch loadFileUploadsFailure on error', () => {
@@ -232,7 +236,9 @@ describe('UploadsEffects', () => {
       jest.spyOn(uploadsService, 'getFileUploads').mockReturnValue(throwError(() => error));
       let result: Action | null = null;
       effects.loadFileUploads$.subscribe((action) => (result = action));
-      actions$.next(UploadsActions.loadFileUploads({ pageSize: 15, pageNumber: 1 }));
+      actions$.next(
+        UploadsActions.loadFileUploads({ pageSize: 15, pageNumber: 1, sortBy: 'dateUploaded', sortDirection: 'asc' })
+      );
       expect(result).toEqual(UploadsActions.loadFileUploadsFailure({ errorMessage: error }));
     });
   });

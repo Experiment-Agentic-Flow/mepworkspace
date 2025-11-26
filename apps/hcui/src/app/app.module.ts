@@ -18,7 +18,6 @@ import {
 } from '@hcworkspace/hcui/projects/feature';
 import { ReportsComponent } from '@hcworkspace/hcui/shared/reports/feature';
 import {
-  BreadcrumbsStateService as BreadcrumbsStateServiceInterface,
   HcuiSharedUtilBreadcrumbsModule,
 } from '@hcworkspace/hcui/shared/util/breadcrumbs';
 import { StateService as TakeoffCustomItemsDataAccessStateServiceInterface } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
@@ -207,7 +206,6 @@ import { viewsConfig } from './module-configs/views.config';
 import { DistributorManagementFeatureStateService } from './module-services/distributor-management-feature-state.service';
 import { FavoriteListsFeatureStateService } from './module-services/favorite-lists-feature-state.service';
 import { GraphicalTakeoffStateService } from './module-services/graphical-takeoff-state.service';
-import { BreadcrumbsApiStateService } from './module-services/hcui-shared-util-breadcrumbs-state.service';
 import { HcuiSplitPrimaryDrawingFeatureStateService } from './module-services/hcui-split-primary-drawing-feature-state.service';
 import { ItemLibraryFeatureStateService } from './module-services/item-library-feature-state.service';
 import { LayersStateApiService } from './module-services/layers-state.service';
@@ -432,7 +430,6 @@ const providers: EnvironmentProviders | Provider = [
   },
   { provide: TakeoffRecommendedFeatureStateServiceInterface, useExisting: TakeoffRecommendedFeatureStateService },
   { provide: TakeoffCustomItemsStateServiceInterface, useExisting: TakeoffCustomItemsStateService },
-  { provide: BreadcrumbsStateServiceInterface, useExisting: BreadcrumbsApiStateService },
   { provide: FavoriteListsFeatureStateServiceInterface, useExisting: FavoriteListsFeatureStateService },
   {
     provide: SharedEstimatingContentProviderFavoriteListsFeatureStateServiceInterface,
