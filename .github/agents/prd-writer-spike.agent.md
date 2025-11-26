@@ -17,6 +17,8 @@ Create a Spike research file PRD-{JIRA_KEY}-Spike.md focusing on objective, time
 - Minimal Repro Steps / Prototype Guidance
 - Recommended Follow-up Stories (titles + acceptance criteria)
 
+Note: The Spike PRD must capture the deeper technical research conducted by the Tech Researcher (experiments, minimal prototype steps, exact commands to run, data samples, DTOs/interfaces, and validation checks). The PRD should allow an engineer to reproduce the spike experiments and evaluate success within the timebox.
+
 ## Output Rules
 
 - Filename: PRD-{JIRA_KEY}-Spike.md
