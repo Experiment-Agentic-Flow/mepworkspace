@@ -13,16 +13,19 @@
       [dataSource]="dataSource"
       [height]="'75vh'"
       [showBorders]="false"
-      [remoteOperations]="{ paging: true }"
+      [remoteOperations]="{ paging: true, sorting: true }"
       [columnAutoWidth]="true"
       [paging]="{ pageSize: 15 }"
       [scrolling]="{ useNative: false }"
+      [sorting]="{ mode: 'single' }"
     >
       >
       <dxo-pager [showPageSizeSelector]="false" [showInfo]="false" [allowedPageSizes]="[15]"></dxo-pager>
+      <dxo-header-filter [visible]="true" height="auto"></dxo-header-filter>
       <dxi-column
         [allowEditing]="false"
-        [allowSorting]="false"
+        [allowSorting]="true"
+        [allowFiltering]="false"
         dataField="fileName"
         caption="File Name"
         alignment="left"
@@ -47,7 +50,9 @@
       </dxi-column>
       <dxi-column
         [allowEditing]="false"
-        [allowSorting]="false"
+        [allowSorting]="true"
+        [allowFiltering]="false"
+        sortOrder="desc"
         dataField="uploadedAt"
         caption="Date Uploaded"
         dataType="date"
@@ -63,7 +68,8 @@
       </dxi-column>
       <dxi-column
         [allowEditing]="false"
-        [allowSorting]="false"
+        [allowSorting]="true"
+        [allowFiltering]="false"
         dataField="status"
         caption="Status"
         cellTemplate="status"
@@ -94,7 +100,8 @@
       </dxi-column>
       <dxi-column
         [allowEditing]="false"
-        [allowSorting]="false"
+        [allowSorting]="true"
+        [allowFiltering]="false"
         dataField="documentType"
         caption="Document Type"
         cellTemplate="documentType"
@@ -109,9 +116,12 @@
       <dxi-column
         [allowEditing]="false"
         [allowSorting]="false"
+        [allowFiltering]="false"
         dataField="action"
         cellTemplate="action"
         caption=""
+        [fixed]="true"
+        fixedPosition="right"
         alignment="center"
         [width]="100"
       >
