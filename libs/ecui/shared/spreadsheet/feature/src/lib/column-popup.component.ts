@@ -5,7 +5,7 @@ import { KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
 import { FieldFormat, FieldFormatBooleanMode, FieldFormatDateMode, FieldFormatMode, FormatParse, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import { ColumnInfo, DataType, AlignText } from '@hcworkspace/ecui/utils-common-model';
 import { ViewColumnInfo } from '@hcworkspace/ecui/ui-common';
-import { NgIf } from '@angular/common';
+
 
 @Component({
   selector: 'column-popup',
@@ -13,7 +13,7 @@ import { NgIf } from '@angular/common';
   styleUrls: [
       '../../../../../ui-common/src/lib/components/modals/bs-modal.css'
   ],
-  imports: [TranslocoDirective, NgIf, TextInputComponent, InputLabelComponent, BsComboBoxComponent, PrimaryButtonComponent]
+  imports: [TranslocoDirective, TextInputComponent, InputLabelComponent, BsComboBoxComponent, PrimaryButtonComponent]
 })
 export class ColumnPopupComponent implements OnDestroy {
   static DateFormatTypePrefix = "Date.";

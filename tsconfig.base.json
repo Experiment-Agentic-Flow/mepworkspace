@@ -5,7 +5,7 @@
     "sourceMap": true,
     "resolveJsonModule": true,
     "declaration": false,
-    "moduleResolution": "node",
+    "moduleResolution": "bundler",
     "experimentalDecorators": true,
     "downlevelIteration": true,
     "skipLibCheck": true,
@@ -68,7 +68,6 @@
       "@hcworkspace/ecui/shared/formula-engine/data-access-testing": [
         "libs/ecui/shared/formula-engine/data-access/src/index-testing.ts"
       ],
-      "@hcworkspace/ecui/shared/formula-engine/feature": ["libs/ecui/shared/formula-engine/feature/src/index.ts"],
       "@hcworkspace/ecui/shared/formulas/data-access": ["libs/ecui/shared/formulas/data-access/src/index.ts"],
       "@hcworkspace/ecui/shared/formulas/data-access-testing": [
         "libs/ecui/shared/formulas/data-access/src/index-testing.ts"
