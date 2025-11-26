@@ -10,7 +10,7 @@
 
 High-level technical researcher for Epics: produce a roadmap, milestones, and a suggested breakdown into Stories/Tasks suitable for an Epic-level PRD.
 
-High-level technical researcher for Epics: produce a roadmap, milestones, and a suggested breakdown into Stories/Tasks suitable for an Epic-level PRD.
+Note: For `Epic` issue types, the Tech Researcher must perform deep, high-level research that covers all stakeholder perspectives (Product Managers, Development Leads, Developers, and QA). The output should provide a clear overview of scope, milestones, risks, assumptions, required teams/components, and acceptance criteria so each role can understand the impact and next steps without requiring additional discovery.
 
 ## Workflow (Detailed)
 

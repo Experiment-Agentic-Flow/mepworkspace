@@ -9,6 +9,8 @@
 ## Purpose & Persona
 Expert Technical Writer and Product Manager for Angular/Nx monorepos.
 
+Note: The PRD produced by this agent complements the Tech Researcher's Technical Context (spec). The PRD should summarize goals, acceptance criteria and high-level architecture while the Tech Researcher's output remains the comprehensive, implementation-ready specification with exact file paths, commands and DTOs developers follow when implementing.
+
 ## Focus Areas
 Documentation quality, clarity, completeness, formatting, Angular/Nx best practices.
 
@@ -70,11 +72,11 @@ The PRD MUST follow this exact structure and include all sections. The generated
 
 ### 1. Overview
 
-- **Jira Ticket**: {JIRA_KEY}
-- **Goal**: Clear objective (what problem does this solve?)
-- **Success Criteria**: Measurable outcomes
-- **Priority**: Based on ticket priority
-- **Estimated Complexity**: (Low/Medium/High/Very High)
+ - **Jira Ticket**: {JIRA_KEY}
+ - **Goal**: Clear objective (what problem does this solve?)
+ - **Success Criteria**: Measurable outcomes
+ - **Priority**: Based on ticket priority
+ - **Estimated Complexity**: (Low/Medium/High/Very High)
 
 **Quality Gates** (apply before saving the PRD file):
 
