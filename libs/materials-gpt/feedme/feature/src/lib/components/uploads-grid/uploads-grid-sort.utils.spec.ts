@@ -10,8 +10,8 @@ describe('uploads-grid-sort.utils', () => {
       expect(mapSortBy('status')).toBe(UploadsGridSortBy.Status);
       expect(mapSortBy('documentType')).toBe(UploadsGridSortBy.DocumentType);
     });
-    it('should return null for unknown selector', () => {
-      expect(mapSortBy('unknown')).toBeNull();
+    it('should return UploadedAt for unknown selector', () => {
+      expect(mapSortBy('unknown')).toBe(UploadsGridSortBy.UploadedAt);
     });
   });
 

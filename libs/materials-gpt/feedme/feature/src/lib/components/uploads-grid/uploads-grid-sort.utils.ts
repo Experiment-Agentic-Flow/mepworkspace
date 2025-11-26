@@ -8,7 +8,7 @@ export function mapSortBy(selector: string): UploadsGridSortBy {
     status: UploadsGridSortBy.Status,
     documentType: UploadsGridSortBy.DocumentType,
   };
-  return sortByMap[selector] ?? null;
+  return sortByMap[selector] ?? UploadsGridSortBy.UploadedAt;
 }
 
 export function mapSortDirection(desc: boolean): UploadsGridSortDirection {
