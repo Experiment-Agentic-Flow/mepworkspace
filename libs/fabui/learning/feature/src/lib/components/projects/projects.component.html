@@ -392,6 +392,43 @@
                   ></modus-wc-text-input>
                 </div>
 
+                <!-- Project Number Components -->
+                <div class="form-row form-row-three">
+                  <div class="form-field">
+                    <modus-wc-text-input
+                      label="Prefix"
+                      placeholder="Prefix"
+                      [value]="newProject().prefix || ''"
+                      (inputChange)="onModusInputChange('prefix', $event)"
+                    ></modus-wc-text-input>
+                  </div>
+                  <div class="form-field">
+                    <modus-wc-text-input
+                      label="Sequence"
+                      placeholder="Sequence"
+                      [value]="newProject().sequence || ''"
+                      [required]="true"
+                      (inputChange)="onModusInputChange('sequence', $event)"
+                    ></modus-wc-text-input>
+                  </div>
+                  <div class="form-field">
+                    <modus-wc-text-input
+                      label="Suffix"
+                      placeholder="Suffix"
+                      [value]="newProject().suffix || ''"
+                      (inputChange)="onModusInputChange('suffix', $event)"
+                    ></modus-wc-text-input>
+                  </div>
+                </div>
+                <div class="form-field">
+                  <modus-wc-text-input
+                    label="Number"
+                    placeholder="Auto-generated from prefix-sequence-suffix"
+                    [value]="projectNumber()"
+                    [disabled]="true"
+                  ></modus-wc-text-input>
+                </div>
+
                 <!-- Location -->
                 <div class="form-field">
                   <modus-wc-select
@@ -436,6 +473,16 @@
                       (valueChange)="onModusDateChange('endDate', $event)"
                     ></modus-wc-date>
                   </div>
+                </div>
+
+                <!-- Project Type -->
+                <div class="form-field">
+                  <modus-wc-select
+                    label="Project Type"
+                    [options]="buildingTypeOptions"
+                    [value]="newProject().buildingType || ''"
+                    (valueChange)="onModusSelectChange('buildingType', $event)"
+                  ></modus-wc-select>
                 </div>
               </div>
 
@@ -485,43 +532,6 @@
                           [required]="true"
                           helper-text="Projects will be grouped in this portfolio for administration"
                           (inputChange)="onModusInputChange('projectSightPortfolio', $event)"
-                        ></modus-wc-text-input>
-                      </div>
-
-                      <!-- Project Number Components -->
-                      <div class="form-row form-row-three">
-                        <div class="form-field">
-                          <modus-wc-text-input
-                            label="Prefix"
-                            placeholder="Prefix"
-                            [value]="newProject().prefix || ''"
-                            (inputChange)="onModusInputChange('prefix', $event)"
-                          ></modus-wc-text-input>
-                        </div>
-                        <div class="form-field">
-                          <modus-wc-text-input
-                            label="Sequence"
-                            placeholder="Sequence"
-                            [value]="newProject().sequence || ''"
-                            [required]="true"
-                            (inputChange)="onModusInputChange('sequence', $event)"
-                          ></modus-wc-text-input>
-                        </div>
-                        <div class="form-field">
-                          <modus-wc-text-input
-                            label="Suffix"
-                            placeholder="Suffix"
-                            [value]="newProject().suffix || ''"
-                            (inputChange)="onModusInputChange('suffix', $event)"
-                          ></modus-wc-text-input>
-                        </div>
-                      </div>
-                      <div class="form-field">
-                        <modus-wc-text-input
-                          label="Number"
-                          placeholder="Auto-generated from prefix-sequence-suffix"
-                          [value]="projectNumber()"
-                          [disabled]="true"
                         ></modus-wc-text-input>
                       </div>
                     }
