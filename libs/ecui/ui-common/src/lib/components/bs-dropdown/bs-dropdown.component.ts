@@ -1,7 +1,7 @@
 import { Component, Input, ContentChild, TemplateRef, SimpleChanges, Output, EventEmitter, OnInit, OnChanges } from "@angular/core"
 import { Router, RouterLink } from "@angular/router"
 import { BaseDropdown, BsBaseItem, DropdownItem } from "./base-dropdown/base-dropdown";
-import { NgClass, NgIf, NgFor, NgTemplateOutlet } from "@angular/common";
+import { NgClass, NgTemplateOutlet } from "@angular/common";
 
 // Declarative drop down menu based on Bootstrap 4 and supporting built-in types and objects with text/key properties
 // Wijmo ComboBox can't be customized to use our down arrow and remove the vertical line on the left
@@ -15,7 +15,7 @@ import { NgClass, NgIf, NgFor, NgTemplateOutlet } from "@angular/common";
         "./base-dropdown/base-dropdown.css",
         "./bs-dropdown.component.css"
     ],
-    imports: [NgClass, NgIf, NgFor, RouterLink, NgTemplateOutlet]
+    imports: [NgClass, RouterLink, NgTemplateOutlet]
 })
 export class BsDropdownComponent extends BaseDropdown implements OnInit, OnChanges {
     @ContentChild(TemplateRef) itemTemplate: TemplateRef<any>;

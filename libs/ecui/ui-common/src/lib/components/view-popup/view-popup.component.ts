@@ -7,7 +7,7 @@ import { DropdownItem } from '../../components/bs-dropdown/base-dropdown/base-dr
 import { MoreKeys } from '../../components/more-menu/more-menu.component';
 import { KeyboardEventKey } from '../../components/common/keyboard';
 import { FieldFormat, FieldUtils } from '@hcworkspace/ecui/utils-common';
-import { NgIf } from '@angular/common';
+
 import { TextInputComponent } from '../textinput/textinput.component';
 import { FormsModule } from '@angular/forms';
 import { ClickOnEnterDirective } from '@hcworkspace/ecui/utils-common';
@@ -21,7 +21,7 @@ import { PrimaryButtonComponent } from '../buttons/primary-button/primary-button
   styleUrls: [
     "../modals/bs-modal.css"
   ],
-  imports: [TranslocoDirective, NgIf, TextInputComponent, FormsModule, ClickOnEnterDirective, InputLabelComponent, BsComboBoxComponent, PrimaryButtonComponent]
+  imports: [TranslocoDirective, TextInputComponent, FormsModule, ClickOnEnterDirective, InputLabelComponent, BsComboBoxComponent, PrimaryButtonComponent]
 })
 export class ViewPopupComponent {
   consts = {

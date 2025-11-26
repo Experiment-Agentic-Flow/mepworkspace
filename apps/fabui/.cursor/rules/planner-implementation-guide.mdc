@@ -1,0 +1,795 @@
+# Planner Implementation Guide - Drag-Drop, Split & Modal Logic
+
+> **Reference Implementation:** `libs/fabui/learning/feature/src/lib/components/planner/`
+
+## 📋 Overview
+
+The Planner component provides a drag-and-drop scheduling interface for work packages across different manufacturing stations. It supports work package splitting across multiple stations and uses a custom modal component for split management.
+
+---
+
+## 🏗️ Architecture
+
+### Key Technologies
+- **Angular CDK Drag & Drop** - `@angular/cdk/drag-drop` for drag-and-drop functionality
+- **Angular Signals** - For reactive state management
+- **NgRx Facade** - For state management via `DataAccessFacade`
+- **Custom Modal Component** - Using Angular CDK Portal for body-level rendering
+- **Modus 2.0 Components** - Button, Badge, Progress, Loader, TextInput
+
+### Data Models
+
+```typescript
+// Core Work Package model for scheduling
+interface ScheduleWorkPackage {
+  id: string;
+  name: string;
+  project: string;
+  hours: number;
+  priority: 'High' | 'Mid' | 'Low';
+  dueDate: string;
+  isSplit?: boolean;           // Flag indicating if WP is split
+  originalWpId?: string;        // Reference to original WP ID before splitting
+  splitIndex?: number;          // Index of this split instance
+  _uniqueKey?: string;          // Unique key for drag-drop tracking
+}
+
+// Station represents a resource (machine, area, etc.)
+interface Station {
+  id: string;
+  name: string;
+  department: string;           // Processing, Assembly, QA, Staging
+  capacity: number;             // Total hours capacity
+  workPackages: ScheduleWorkPackage[];
+}
+
+// Week organizes stations into time periods
+interface Week {
+  id: string;                   // 'current', 'next', 'after'
+  label: string;
+  dateRange: string;
+  stations: Station[];
+}
+```
+
+---
+
+## 🖱️ Drag-and-Drop Implementation
+
+### Setup
+
+**Component Imports:**
+```typescript
+import { CdkDragDrop, DragDropModule, moveItemInArray, transferArrayItem } from '@angular/cdk/drag-drop';
+```
+
+**Template Structure:**
+```html
+<!-- Station Drop Zone -->
+<div 
+  cdkDropList
+  [cdkDropListData]="station.workPackages"
+  [id]="station.id"
+  [cdkDropListConnectedTo]="getAllStationIds()"
+  (cdkDropListDropped)="onDrop($event, station.id, week.id)">
+  
+  <!-- Draggable Work Package Cards -->
+  @for (wp of station.workPackages; track wp._uniqueKey) {
+    <div
+      class="work-package-card"
+      cdkDrag
+      (click)="onSelectWorkPackage(wp)"
+      (dblclick)="onDoubleClickWorkPackage(wp, $event)">
+      <!-- WP content -->
+    </div>
+  }
+</div>
+```
+
+### Key Implementation Details
+
+#### 1. **Connected Drop Lists**
+
+All stations are connected to allow cross-station dragging:
+
+```typescript
+getAllStationIds(): string[] {
+  const allIds: string[] = [];
+  this.weeks().forEach(week => {
+    week.stations.forEach(station => {
+      allIds.push(station.id);
+    });
+  });
+  return allIds;
+}
+```
+
+#### 2. **Drop Handler with Department Restriction**
+
+```typescript
+onDrop(event: CdkDragDrop<ScheduleWorkPackage[]>, targetStationId: string, weekId: string) {
+  const weeks = this.weeks();
+  const weekIndex = weeks.findIndex(w => w.id === weekId);
+  if (weekIndex === -1) return;
+
+  const week = weeks[weekIndex];
+  const sourceStationId = event.previousContainer.id;
+  const targetStation = week.stations.find(s => s.id === targetStationId);
+  const sourceStation = week.stations.find(s => s.id === sourceStationId);
+
+  if (!targetStation) return;
+
+  // Same station - reorder
+  if (event.previousContainer === event.container) {
+    moveItemInArray(event.container.data, event.previousIndex, event.currentIndex);
+  } 
+  // Different stations - check department restriction
+  else if (sourceStation) {
+    // 🚨 CRITICAL: Only allow moves within same department
+    if (sourceStation.department !== targetStation.department) {
+      console.warn(`Cannot move between different departments`);
+      return;
+    }
+    
+    transferArrayItem(
+      event.previousContainer.data,
+      event.container.data,
+      event.previousIndex,
+      event.currentIndex
+    );
+
+    // ✅ Update unique keys after transfer
+    targetStation.workPackages = targetStation.workPackages.map((wp, index) => ({
+      ...wp,
+      _uniqueKey: `${wp.id}-${targetStationId}-${index}`
+    }));
+    
+    if (sourceStation) {
+      sourceStation.workPackages = sourceStation.workPackages.map((wp, index) => ({
+        ...wp,
+        _uniqueKey: `${wp.id}-${sourceStationId}-${index}`
+      }));
+    }
+  }
+
+  // Update the weeks signal to trigger change detection
+  this.weeks.set([...weeks]);
+}
+```
+
+#### 3. **Unique Key Strategy**
+
+The `_uniqueKey` is essential for:
+- **Angular's track-by** - Efficient rendering
+- **Drag-drop stability** - Prevents duplicate key issues
+- **Split WP identification** - Same WP can exist in multiple stations
+
+Format: `${originalWpId}-${stationId}-${index}`
+
+---
+
+## ✂️ Work Package Split Implementation
+
+### Concept
+
+A work package can be **split** across multiple stations, allocating specific hours to each station. This allows parallel work on different aspects of the same package.
+
+### Split State Management
+
+```typescript
+// Component signals
+workPackageToSplit = signal<ScheduleWorkPackage | null>(null);
+showSplitModal = signal(false);
+splitHoursInput = signal<Array<{
+  stationId: string, 
+  stationName: string, 
+  hours: number
+}>>([]);
+```
+
+### Double-Click to Open Split Modal
+
+```typescript
+onDoubleClickWorkPackage(workPackage: ScheduleWorkPackage, event: Event) {
+  event.stopPropagation();
+  this.workPackageToSplit.set(workPackage);
+  this.initializeSplitHours(workPackage);
+  this.showSplitModal.set(true);
+}
+```
+
+### Initialize Split Hours
+
+If already split, populate with existing hours from all instances:
+
+```typescript
+initializeSplitHours(workPackage: ScheduleWorkPackage) {
+  const instances = this.getAllWpInstances(workPackage);
+  const splitHours: Array<{stationId: string, stationName: string, hours: number}> = [];
+  
+  // If already split, populate with existing hours
+  if (workPackage.isSplit && instances.length > 0) {
+    instances.forEach(instance => {
+      const station = this.findStationForWp(instance);
+      if (station) {
+        splitHours.push({
+          stationId: station.id,
+          stationName: station.name,
+          hours: instance.hours
+        });
+      }
+    });
+  }
+  
+  this.splitHoursInput.set(splitHours);
+}
+```
+
+### Get All Instances of a Split WP
+
+```typescript
+getAllWpInstances(workPackage: ScheduleWorkPackage): ScheduleWorkPackage[] {
+  const wpId = workPackage.originalWpId || workPackage.id;
+  const instances: ScheduleWorkPackage[] = [];
+  
+  this.weeks().forEach(week => {
+    week.stations.forEach(station => {
+      station.workPackages.forEach(wp => {
+        if (wp.id === wpId || wp.originalWpId === wpId) {
+          instances.push(wp);
+        }
+      });
+    });
+  });
+  
+  return instances;
+}
+```
+
+### Apply Split Logic
+
+```typescript
+splitWorkPackage(workPackage: ScheduleWorkPackage, splits: Array<{stationId: string, hours: number}>) {
+  const weeks = this.weeks();
+  const originalWpId = workPackage.originalWpId || workPackage.id;
+  
+  // 1️⃣ Remove all existing instances of this WP
+  weeks.forEach(week => {
+    week.stations.forEach(station => {
+      station.workPackages = station.workPackages.filter(
+        wp => wp.id !== originalWpId && wp.originalWpId !== originalWpId
+      );
+    });
+  });
+  
+  // 2️⃣ Add new split instances
+  splits.forEach((split, index) => {
+    const targetWeek = weeks.find(w => w.id === 'current');
+    if (!targetWeek) return;
+    
+    const targetStation = targetWeek.stations.find(s => s.id === split.stationId);
+    if (!targetStation) return;
+    
+    const newWp: ScheduleWorkPackage = {
+      id: `${originalWpId}-${index + 1}`,           // New split ID
+      name: workPackage.name,
+      project: workPackage.project,
+      hours: split.hours,                            // Allocated hours
+      priority: workPackage.priority,
+      dueDate: workPackage.dueDate,
+      isSplit: true,                                 // Flag as split
+      originalWpId: originalWpId,                    // Reference original
+      splitIndex: index,                             // Split index
+      _uniqueKey: `${originalWpId}-${split.stationId}-${index}`,
+    };
+    
+    targetStation.workPackages.push(newWp);
+  });
+  
+  this.weeks.set([...weeks]);
+  this.closeSplitModal();
+}
+```
+
+### Unsplit Logic
+
+Merge all split instances back into one:
+
+```typescript
+unsplitWorkPackage(workPackage: ScheduleWorkPackage, targetStationId: string) {
+  const weeks = this.weeks();
+  const originalWpId = workPackage.originalWpId || workPackage.id;
+  
+  // 1️⃣ Get all instances and calculate total hours
+  const instances = this.getAllWpInstances(workPackage);
+  const totalHours = instances.reduce((sum, wp) => sum + wp.hours, 0);
+  
+  // 2️⃣ Remove all existing instances
+  weeks.forEach(week => {
+    week.stations.forEach(station => {
+      station.workPackages = station.workPackages.filter(
+        wp => wp.id !== originalWpId && wp.originalWpId !== originalWpId
+      );
+    });
+  });
+  
+  // 3️⃣ Add single merged instance
+  const targetWeek = weeks.find(w => w.id === 'current');
+  if (targetWeek) {
+    const targetStation = targetWeek.stations.find(s => s.id === targetStationId);
+    if (targetStation) {
+      const mergedWp: ScheduleWorkPackage = {
+        id: originalWpId,
+        name: workPackage.name,
+        project: workPackage.project,
+        hours: totalHours,                           // Merged total
+        priority: workPackage.priority,
+        dueDate: workPackage.dueDate,
+        isSplit: false,                              // No longer split
+        _uniqueKey: `${originalWpId}-${targetStationId}-0`,
+      };
+      
+      targetStation.workPackages.push(mergedWp);
+    }
+  }
+  
+  this.weeks.set([...weeks]);
+  this.closeSplitModal();
+}
+```
+
+### Selection Handling for Split WPs
+
+When selecting a work package, select **all instances** if it's split:
+
+```typescript
+onSelectWorkPackage(workPackage: ScheduleWorkPackage) {
+  const currentSelected = this.selectedWorkPackageId();
+  const wpIdToSelect = workPackage.originalWpId || workPackage.id;
+  this.selectedWorkPackageId.set(currentSelected === wpIdToSelect ? null : wpIdToSelect);
+}
+
+isWorkPackageSelected(workPackage: ScheduleWorkPackage): boolean {
+  const selected = this.selectedWorkPackageId();
+  if (!selected) return false;
+  
+  // Check if this WP or its original WP ID matches the selection
+  return workPackage.id === selected || workPackage.originalWpId === selected;
+}
+```
+
+---
+
+## 🪟 Modal Implementation
+
+### Custom Modal Component
+
+The modal uses **Angular CDK Portal** to render at the `document.body` level, ensuring proper z-index stacking.
+
+**Key Features:**
+- Portal-based rendering (attaches to `document.body`)
+- Backdrop click to close
+- Prevents body scroll when open
+- Content projection with `ng-content`
+- Footer slot with `ng-content select="[footer]"`
+
+### Modal Component Structure
+
+```typescript
+@Component({
+  selector: 'fabui-modal',
+  standalone: true,
+  imports: [CommonModule, PortalModule],
+  templateUrl: './modal.component.html',
+  styleUrls: ['./modal.component.scss']
+})
+export class ModalComponent implements OnChanges, OnDestroy {
+  @Input() visible = false;
+  @Input() title = '';
+  @Input() subtitle = '';
+  @Input() width = '800px';
+  @Input() maxWidth = '90vw';
+  @Input() maxHeight = '90vh';
+  
+  @Output() closed = new EventEmitter<void>();
+
+  @ViewChild('modalTemplate') modalTemplate!: TemplateRef<any>;
+
+  private portalOutlet?: DomPortalOutlet;
+  private templatePortal?: TemplatePortal;
+
+  // Lifecycle hooks handle portal attachment/detachment
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['visible'] && isPlatformBrowser(this.platformId)) {
+      if (this.visible) {
+        this.attachModalToBody();
+        document.body.style.overflow = 'hidden';
+      } else {
+        this.detachModalFromBody();
+        document.body.style.overflow = '';
+      }
+    }
+  }
+
+  private attachModalToBody(): void {
+    if (!this.portalOutlet) {
+      const modalContainer = document.createElement('div');
+      modalContainer.classList.add('fabui-modal-container');
+      document.body.appendChild(modalContainer);
+      this.portalOutlet = new DomPortalOutlet(
+        modalContainer,
+        this.appRef,
+        this.injector
+      );
+    }
+
+    if (!this.templatePortal) {
+      this.templatePortal = new TemplatePortal(
+        this.modalTemplate,
+        this.viewContainerRef
+      );
+    }
+
+    if (!this.portalOutlet.hasAttached()) {
+      this.portalOutlet.attach(this.templatePortal);
+    }
+  }
+}
+```
+
+### Modal Template
+
+```html
+<ng-template #modalTemplate>
+  <div class="modal-overlay" (click)="onBackdropClick($event)">
+    <div 
+      class="modal-container" 
+      [style.width]="width"
+      [style.max-width]="maxWidth"
+      [style.max-height]="maxHeight">
+      
+      <!-- Header -->
+      <div class="modal-header">
+        <div class="modal-header-content">
+          <h2 class="modal-title">{{ title }}</h2>
+          @if (subtitle) {
+            <p class="modal-subtitle">{{ subtitle }}</p>
+          }
+        </div>
+        <button 
+          class="modal-close-button"
+          type="button"
+          (click)="close()"
+          aria-label="Close modal">
+          <!-- X icon -->
+        </button>
+      </div>
+
+      <!-- Body Content -->
+      <div class="modal-body">
+        <ng-content></ng-content>
+      </div>
+
+      <!-- Footer Actions -->
+      <div class="modal-footer">
+        <ng-content select="[footer]"></ng-content>
+      </div>
+    </div>
+  </div>
+</ng-template>
+```
+
+### Usage in Planner
+
+```html
+<fabui-modal
+  [visible]="showSplitModal()"
+  [title]="'Split Work Package'"
+  [subtitle]="'Allocate hours across multiple stations'"
+  width="700px"
+  (closed)="closeSplitModal()">
+  
+  <!-- Modal Body Content -->
+  <div class="modal-body">
+    <!-- WP Info Card -->
+    <div class="wp-info-card" [class]="getProjectColorClass(workPackageToSplit()!.project)">
+      <div class="wp-card-header">
+        <span class="wp-id">{{ workPackageToSplit()!.id }}</span>
+        <modus-wc-badge [color]="getPriorityBadgeColor(workPackageToSplit()!.priority)">
+          {{ workPackageToSplit()!.priority }}
+        </modus-wc-badge>
+      </div>
+      <div class="wp-card-name">{{ workPackageToSplit()!.name }}</div>
+      <div class="wp-card-project">{{ workPackageToSplit()!.project }}</div>
+      <div class="wp-card-footer">
+        <span>Total Hours</span>
+        <span class="total-hours">{{ getTotalSplitHours(workPackageToSplit()!) }}h</span>
+      </div>
+    </div>
+
+    <!-- Split Distribution -->
+    <div class="split-distribution">
+      <div class="distribution-header">
+        <h3>Distribute Hours</h3>
+        <div class="hours-summary">
+          <span class="allocated">{{ getSplitAllocatedHours() }}h allocated</span>
+          <span class="separator">|</span>
+          <span class="remaining" [class.warning]="getSplitRemainingHours() !== 0">
+            {{ getSplitRemainingHours() }}h remaining
+          </span>
+        </div>
+      </div>
+
+      <!-- Station List with Hour Inputs -->
+      <div class="stations-list">
+        @for (station of getCurrentWeekStations(); track station.id) {
+          <div class="station-split-row" [class.has-hours]="getStationSplitHours(station.id) > 0">
+            <div class="station-info">
+              <div class="station-name-row">
+                <span class="station-name">{{ station.name }}</span>
+                <modus-wc-badge color="secondary" size="small">{{ station.department }}</modus-wc-badge>
+              </div>
+              <div class="station-capacity">
+                <span class="capacity-text">{{ getStationAvailableHours(station) }}h available</span>
+                <div class="capacity-bar">
+                  <div class="capacity-fill" [style.width.%]="getStationUtilization(station)"></div>
+                </div>
+              </div>
+            </div>
+            <div class="station-hours-input">
+              <input 
+                type="number" 
+                min="0" 
+                [max]="station.capacity"
+                step="0.5"
+                [value]="getStationSplitHours(station.id)"
+                (input)="updateStationSplitHours(station.id, station.name, $event)"
+                placeholder="0"
+                class="hours-input"
+              />
+              <span class="hours-label">hours</span>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+  
+  <!-- Footer Actions -->
+  <div footer>
+    <modus-wc-button 
+      color="secondary" 
+      size="medium"
+      (buttonClick)="closeSplitModal()">
+      Cancel
+    </modus-wc-button>
+    @if (workPackageToSplit()?.isSplit) {
+      <modus-wc-button 
+        color="danger" 
+        size="medium"
+        (buttonClick)="unsplitWorkPackage(workPackageToSplit()!, getCurrentWeekStations()[0].id)">
+        Remove Split
+      </modus-wc-button>
+    }
+    <modus-wc-button 
+      color="primary" 
+      size="medium"
+      [disabled]="getSplitRemainingHours() !== 0"
+      (buttonClick)="applySplit()">
+      {{ workPackageToSplit()?.isSplit ? 'Update Split' : 'Apply Split' }}
+    </modus-wc-button>
+  </div>
+</fabui-modal>
+```
+
+---
+
+## 🎨 Styling Patterns
+
+### Work Package Card States
+
+```scss
+.work-package-card {
+  padding: 0.5rem;
+  border-radius: 0.5rem;
+  border: 1px solid;
+  cursor: grab;
+  transition: all 0.2s;
+
+  &:active {
+    cursor: grabbing;
+  }
+
+  // ✅ Selected state (outline + shadow)
+  &.selected {
+    outline: 3px solid #3b82f6;
+    outline-offset: 2px;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+  }
+
+  // ✅ CDK drag animation
+  &.cdk-drag-animating {
+    transition: transform 250ms cubic-bezier(0, 0, 0.2, 1);
+  }
+
+  // Project color classes
+  &.project-alpha {
+    background-color: #d1fae5;
+    border-color: #6ee7b7;
+  }
+
+  &.project-beta {
+    background-color: #dbeafe;
+    border-color: #93c5fd;
+  }
+
+  &.project-gamma {
+    background-color: #fef3c7;
+    border-color: #fcd34d;
+  }
+}
+
+// ✅ Drag preview (visual feedback)
+.cdk-drag-preview {
+  box-sizing: border-box;
+  border-radius: 0.5rem;
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+  opacity: 0.95;
+  transform: rotate(3deg);
+}
+
+// ✅ Placeholder during drag
+.cdk-drag-placeholder {
+  opacity: 0.3;
+}
+```
+
+### Modal Styling
+
+```scss
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+}
+
+.modal-container {
+  background: white;
+  border-radius: 0.75rem;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+```
+
+---
+
+## 📊 State Management Integration
+
+### NgRx Facade Pattern
+
+```typescript
+constructor(private dataAccessFacade: DataAccessFacade) {
+  // Subscribe to weeks schedule from the store
+  this.dataAccessFacade.weeks$.pipe(takeUntilDestroyed()).subscribe((weeks: Week[]) => {
+    this.weeks.set(weeks);
+  });
+
+  // Subscribe to unscheduled work packages from the store
+  this.dataAccessFacade.unscheduledWorkPackages$.pipe(takeUntilDestroyed()).subscribe((wps) => {
+    this.unscheduledWorkPackages.set(wps);
+  });
+
+  // Subscribe to loading state
+  this.dataAccessFacade.loading$.pipe(takeUntilDestroyed()).subscribe((loading) => {
+    this.loading.set(loading);
+  });
+
+  // Subscribe to error state
+  this.dataAccessFacade.error$.pipe(takeUntilDestroyed()).subscribe((error) => {
+    this.error.set(error ? 'Failed to load schedule' : null);
+  });
+}
+
+ngOnInit() {
+  this.loadData();
+}
+
+private loadData() {
+  // Dispatch actions to load data
+  this.dataAccessFacade.getWeekSchedules();
+  this.dataAccessFacade.getUnscheduledWorkPackages();
+}
+```
+
+---
+
+## ✅ Best Practices & Key Learnings
+
+### 1. **Unique Key Management**
+- ✅ Always maintain unique `_uniqueKey` for each WP instance
+- ✅ Update keys after drag-drop operations
+- ✅ Format: `${originalWpId}-${stationId}-${index}`
+
+### 2. **Department Restriction**
+- ✅ Enforce same-department moves only
+- ✅ Prevents invalid cross-department assignments
+
+### 3. **Split WP Tracking**
+- ✅ Use `originalWpId` to link all split instances
+- ✅ Use `isSplit` flag to identify split WPs
+- ✅ Use `splitIndex` for ordering split instances
+
+### 4. **Modal Portal Pattern**
+- ✅ Use Angular CDK Portal for body-level rendering
+- ✅ Prevents z-index issues
+- ✅ Proper cleanup in `ngOnDestroy`
+- ✅ Lock body scroll when modal is open
+
+### 5. **Signal-Based Reactivity**
+- ✅ Use signals for local component state
+- ✅ Subscribe to NgRx facade observables
+- ✅ Update signals to trigger change detection
+
+### 6. **Visual Feedback**
+- ✅ Selected state with outline + shadow
+- ✅ Drag preview with rotation effect
+- ✅ Placeholder during drag
+- ✅ Split icon (⇄) for split WPs
+
+---
+
+## 🔗 File References
+
+| File | Purpose |
+|------|---------|
+| `planner.component.ts` | Main component logic |
+| `planner.component.html` | Template with drag-drop zones |
+| `planner.component.scss` | Styles and animations |
+| `modal.component.ts` | Reusable modal with portal |
+| `modal.component.html` | Modal template structure |
+| `modal.component.scss` | Modal styling |
+| `work-package.model.ts` | Data models |
+| `facade.ts` | NgRx facade for state management |
+
+---
+
+## 🎯 Usage Example
+
+### Drag a Work Package
+1. Click and hold a work package card
+2. Drag to target station (same department only)
+3. Release to drop
+
+### Split a Work Package
+1. Double-click a work package card
+2. Modal opens with station list
+3. Enter hours for each station
+4. Hours must total the original hours
+5. Click "Apply Split"
+
+### Unsplit a Work Package
+1. Double-click a split work package
+2. Click "Remove Split" in modal
+3. All instances merge into one
+
+---
+
+## 📚 Related Documentation
+
+- **Angular CDK Drag-Drop:** https://material.angular.dev/cdk/drag-drop
+- **Angular CDK Portal:** https://material.angular.dev/cdk/portal
+- **NgRx Facade Pattern:** `.cursor/rules/ngrx-state-management.mdc`
+- **FAB UI Architecture:** `.cursor/rules/fabui-architecture.mdc`
+
+---
+
+**Last Updated:** October 31, 2025

@@ -1,44 +1,58 @@
 <!-- Add dropdown needs inline-block -->
-<div id="bb" class="dropdown position-relative" style="display: inline-block; cursor: pointer;"> 
-    <!-- btn and btn-secondary adds border to the button, and the btn-secondary changes its color to gray -->
-    <!-- Button size is independent from its class -->
-    <button id="{{id}}Button" type="button" class="dropdown-toggle d-flex flex-row centerVertical" data-toggle="dropdown" data-boundary="bb" 
-        [disabled]="disabled" [ngClass]="buttonClass" [style.width]="width" [style.height]="height" data-placement="top"
-        [title]="toolTipTextForButton" (focus)="onFocus($event)" (blur)="onBlur($event)">
-        <div class="centerVertical">
-            <span *ngIf="charIcon" class="char-icon mr-2" id="{{id}}CharIcon">{{charIcon}}</span>
-            <span *ngIf="text" class="flex-grow-1" id="{{id}}Text">{{text}}</span>
-            <span *ngIf="isSvgIcon" id="{{id}}SvgIcon">
-                <img src="{{'../assets/images/' + icon}}" [ngClass]="iconClass"/>
-            </span>
-            <span *ngIf="!isSvgIcon" id="{{id}}FontIcon" [ngClass]="iconClass" class="centerVertical" style="font-size: 24px;">
-                <i [ngClass]="'ticons ticons-' + icon"></i>
-            </span>
-        </div>
-    </button>
+<div id="bb" class="dropdown position-relative" style="display: inline-block; cursor: pointer;">
+  <!-- btn and btn-secondary adds border to the button, and the btn-secondary changes its color to gray -->
+  <!-- Button size is independent from its class -->
+  <button id="{{id}}Button" type="button" class="dropdown-toggle d-flex flex-row centerVertical" data-toggle="dropdown" data-boundary="bb"
+    [disabled]="disabled" [ngClass]="buttonClass" [style.width]="width" [style.height]="height" data-placement="top"
+    [title]="toolTipTextForButton" (focus)="onFocus($event)" (blur)="onBlur($event)">
+    <div class="centerVertical">
+      @if (charIcon) {
+        <span class="char-icon mr-2" id="{{id}}CharIcon">{{charIcon}}</span>
+      }
+      @if (text) {
+        <span class="flex-grow-1" id="{{id}}Text">{{text}}</span>
+      }
+      @if (isSvgIcon) {
+        <span id="{{id}}SvgIcon">
+          <img src="{{'../assets/images/' + icon}}" [ngClass]="iconClass"/>
+        </span>
+      }
+      @if (!isSvgIcon) {
+        <span id="{{id}}FontIcon" [ngClass]="iconClass" class="centerVertical" style="font-size: 24px;">
+          <i [ngClass]="'ticons ticons-' + icon"></i>
+        </span>
+      }
+    </div>
+  </button>
 
-    <!-- Others are based on this; changes must be in sync -->
-    <!-- dropdown-item and href are required for up/down nav; href w/ # messes up routing, so use javascript:void(0) -->
-    <ul id="{{id}}List" class="dropdown-menu dropdown-list" [ngClass]="{'dropdown-menu-right': alignMenuRight}" [style.width]="menuWidth">
-        <li *ngFor="let item of visibleItems; let i=index" id="{{id}}-dropdown-item-{{i}}">
-            <!-- Default implementation -->
-            <ng-container *ngIf="!useTemplate">
-                <!-- Prefer url to others -->
-                <a [id]="'bsdropdown-route-item-' +item.text" *ngIf="item.url" class="dropdown-item useEllipses"
-                    [ngClass]="[item.disabled? 'disabled' : '', allignItems ? '': 'dropdown-item-padding']"
-                    [style.text-align]="itemTextAlign" [style.font-size]="itemFontSize" [routerLink]="item.url"
-                    [title]="item.text" (keyup)="onKeyUp($event, item)" (keypress)="onKeyPress($event)">{{item.text}}</a>
-
-                <a [id]="'bsdropdown-noroute-item-' +item.text" *ngIf="!item.url" class="dropdown-item useEllipses"
-                    [ngClass]="[item.disabled? 'disabled' : '', allignItems ? '': 'dropdown-item-padding']"
-                    [style.text-align]="itemTextAlign" [style.font-size]="itemFontSize" href="javascript:void(0)"
-                    [title]="item.text" (click)="itemClicked(item)" (keyup)="onKeyUp($event, item)" (keypress)="onKeyPress($event)">{{item.text}}</a>
-            </ng-container>
-
-            <!-- Custom implementation -->
-            <ng-template *ngIf="useTemplate" [ngTemplateOutlet]="itemTemplate"
-                [ngTemplateOutletContext]="{ item: item }">
-            </ng-template>
-        </li>
-    </ul>
+  <!-- Others are based on this; changes must be in sync -->
+  <!-- dropdown-item and href are required for up/down nav; href w/ # messes up routing, so use javascript:void(0) -->
+  <ul id="{{id}}List" class="dropdown-menu dropdown-list" [ngClass]="{'dropdown-menu-right': alignMenuRight}" [style.width]="menuWidth">
+    @for (item of visibleItems; track item; let i = $index) {
+      <li id="{{id}}-dropdown-item-{{i}}">
+        <!-- Default implementation -->
+        @if (!useTemplate) {
+          <!-- Prefer url to others -->
+          @if (item.url) {
+            <a [id]="'bsdropdown-route-item-' +item.text" class="dropdown-item useEllipses"
+              [ngClass]="[item.disabled? 'disabled' : '', allignItems ? '': 'dropdown-item-padding']"
+              [style.text-align]="itemTextAlign" [style.font-size]="itemFontSize" [routerLink]="item.url"
+            [title]="item.text" (keyup)="onKeyUp($event, item)" (keypress)="onKeyPress($event)">{{item.text}}</a>
+          }
+          @if (!item.url) {
+            <a [id]="'bsdropdown-noroute-item-' +item.text" class="dropdown-item useEllipses"
+              [ngClass]="[item.disabled? 'disabled' : '', allignItems ? '': 'dropdown-item-padding']"
+              [style.text-align]="itemTextAlign" [style.font-size]="itemFontSize" href="javascript:void(0)"
+            [title]="item.text" (click)="itemClicked(item)" (keyup)="onKeyUp($event, item)" (keypress)="onKeyPress($event)">{{item.text}}</a>
+          }
+        }
+        <!-- Custom implementation -->
+        @if (useTemplate) {
+          <ng-template [ngTemplateOutlet]="itemTemplate"
+            [ngTemplateOutletContext]="{ item: item }">
+          </ng-template>
+        }
+      </li>
+    }
+  </ul>
 </div>

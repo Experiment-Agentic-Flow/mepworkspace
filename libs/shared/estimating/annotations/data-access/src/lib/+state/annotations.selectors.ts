@@ -446,8 +446,16 @@ export class AnnotationsSelectors {
         return false;
       }
 
-      const pathwayDescription = 'customDescription' in group ? group.customDescription : undefined;
-      if (pathwayDescription && !baseFilters.pathways[pathwayDescription]?.checked) {
+      const groupType = group.annotations[0].groupType;
+
+      if (groupType === AnnotationGroupType.pathway && !baseFilters.pathways[group.customDescription]?.checked) {
+        return false;
+      }
+
+      if (
+        groupType === AnnotationGroupType.avoidanceArea &&
+        !baseFilters.avoidanceAreas[group.customDescription]?.checked
+      ) {
         return false;
       }
 

@@ -154,22 +154,22 @@ describe(LabEqRateTableMemberSpreadsheetRowCellCommandExecuter.name, () => {
     it("should query and execute Delete Row", () => {
         let state = new CommandState(true);
         const selection = { isSingleRowSelection: false, isRowSelection: true, isSingleCell: false } as any;
-        spyOn(subject.viewState, "getSelection").and.returnValue(selection);
+        jest.spyOn(subject.viewState, "getSelection").mockReturnValue(selection);
         
         subject.queryDelete(state, 1);
 
-        spyOn(subject, "queryDelete").and.returnValue(false);
+        jest.spyOn(subject, "queryDelete").mockReturnValue(false);
         expect(subject.executeDelete(2)).toBeTruthy();
     });
 
     it("should query and execute Delete Cell", () => {
       let state = new CommandState(true);
       const selection = { isSingleRowSelection: false, isRowSelection: false, isSingleCell: true } as any;
-      spyOn(subject.viewState, "getSelection").and.returnValue(selection);
-      spyOn(subject.viewState, "getSelectedCellIndexes").and.returnValue([{ rowIndex: 0, colIndex: 0 }]);
+      jest.spyOn(subject.viewState, "getSelection").mockReturnValue(selection);
+      jest.spyOn(subject.viewState, "getSelectedCellIndexes").mockReturnValue([{ rowIndex: 0, colIndex: 0 }]);
       subject.queryDelete(state, 1);
 
-      spyOn(subject, "queryDelete").and.returnValue(false);
+      jest.spyOn(subject, "queryDelete").mockReturnValue(false);
       expect(subject.executeDelete(2)).toBeTruthy();
   });
 
@@ -177,14 +177,14 @@ describe(LabEqRateTableMemberSpreadsheetRowCellCommandExecuter.name, () => {
         let row = new ViewRow();
         const selection = { isSingleRowSelection: true, isRowSelection: true, isSingleCell: false } as any;
         row.dataItem = new LabEqRateTableMemberRow (new LabEqRateTableMemberDto(), new LabEqTradeDto());
-        //const selectedRowsSpy = spyOn(subject.viewState, "getSelectedRows").and.returnValue([row]);
-        let viewStateSpy = spyOn(subject.viewState, "getSelection").and.returnValue(selection);
-        spyOn(subject.viewState, "getSelectedCellIndexes").and.returnValue([{ rowIndex: 0, colIndex: 0 }]);
+        //const selectedRowsSpy = jest.spyOn(subject.viewState, "getSelectedRows").mockReturnValue([row]);
+        let viewStateSpy = jest.spyOn(subject.viewState, "getSelection").mockReturnValue(selection);
+        jest.spyOn(subject.viewState, "getSelectedCellIndexes").mockReturnValue([{ rowIndex: 0, colIndex: 0 }]);
 
         let state = new CommandState(true);
         subject.queryClipboardCut(state, 2);
 
-        //spyOn(subject, "doClipboardCopyRows").and.returnValue(false);
+        //jest.spyOn(subject, "doClipboardCopyRows").mockReturnValue(false);
         expect(subject.executeClipboardCut()).toBeFalsy();
 
         selection.isSingleCell = true;
@@ -201,8 +201,8 @@ describe(LabEqRateTableMemberSpreadsheetRowCellCommandExecuter.name, () => {
 
     it("should query and execute ClipboardCopy", () => {
         const selection = { isSingleCell: false, isRowSelection: false } as any;
-        let viewStateSpy = spyOn(subject.viewState, "getSelection").and.returnValue(selection);
-        spyOn(subject.viewState, "getSelectedCellIndexes").and.returnValue([{ rowIndex: 0, colIndex: 0 }]);
+        let viewStateSpy = jest.spyOn(subject.viewState, "getSelection").mockReturnValue(selection);
+        jest.spyOn(subject.viewState, "getSelectedCellIndexes").mockReturnValue([{ rowIndex: 0, colIndex: 0 }]);
 
         expect(subject.executeClipboardCopy()).toBeFalsy();
 
@@ -213,8 +213,8 @@ describe(LabEqRateTableMemberSpreadsheetRowCellCommandExecuter.name, () => {
     });
 
     it("should query and execute ClipboardCopy", () => {
-      let viewStateSpy = spyOn(subject.viewState, "getSelection").and.returnValue(throwError("error") as any);
-      spyOn(subject.viewState, "getSelectedCellIndexes").and.returnValue([{ rowIndex: 0, colIndex: 0 }]);
+      let viewStateSpy = jest.spyOn(subject.viewState, "getSelection").mockReturnValue(throwError("error") as any);
+      jest.spyOn(subject.viewState, "getSelectedCellIndexes").mockReturnValue([{ rowIndex: 0, colIndex: 0 }]);
 
       expect(subject.executeClipboardCopy()).toBeFalsy();
     });
@@ -230,9 +230,9 @@ describe(LabEqRateTableMemberSpreadsheetRowCellCommandExecuter.name, () => {
         subject.clipboard = new SpreadsheetClipboard();
         subject.clipboard.clipboardRawTextEntry = "test";
         const selection = { isSingleCell: true, ranges: [{ row1: 1, column1: 1 }] } as any;
-        let viewStateSpy = spyOn(subject.viewState, "getSelection").and.returnValue(selection);
+        let viewStateSpy = jest.spyOn(subject.viewState, "getSelection").mockReturnValue(selection);
         let viewRow = new ViewRow();
-        spyOn(subject.viewState, "getSelectedCellIndexes").and.returnValue([{ rowIndex: 0, colIndex: 0 }]);
+        jest.spyOn(subject.viewState, "getSelectedCellIndexes").mockReturnValue([{ rowIndex: 0, colIndex: 0 }]);
 
         let state = new CommandState();
         expect(subject.queryClipboardPaste(state)).toBeFalsy();
@@ -259,9 +259,9 @@ describe(LabEqRateTableMemberSpreadsheetRowCellCommandExecuter.name, () => {
 
         let row = new ViewRow();
         row.dataItem = new LabEqRateTableMemberRow (new LabEqRateTableMemberDto(), new LabEqTradeDto());
-        let spy = spyOn(viewState, "getRowAtIndex").and.returnValue(row);
-        let viewStateSpy = spyOn(subject.viewState, "getSelection").and.returnValue({ ranges: [{ row1: 1, column1: 1 }] } as any);
-        spyOn(subject.viewState, "getSelectedCellIndexes").and.returnValue([{ rowIndex: 0, colIndex: 0 }]);
+        let spy = jest.spyOn(viewState, "getRowAtIndex").mockReturnValue(row);
+        let viewStateSpy = jest.spyOn(subject.viewState, "getSelection").mockReturnValue({ ranges: [{ row1: 1, column1: 1 }] } as any);
+        jest.spyOn(subject.viewState, "getSelectedCellIndexes").mockReturnValue([{ rowIndex: 0, colIndex: 0 }]);
 
         let rateTable = new LabEqRateTable (new LabEqRateTableDto(), "", LabEqType.Labor);
         expect(subject.checkAndPasteValueToCell(rateTable, "true")).toBeFalsy();

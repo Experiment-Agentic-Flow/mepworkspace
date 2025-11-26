@@ -1,16 +1,18 @@
 import { Action, createReducer, on } from '@ngrx/store';
 import * as SchedulesActions from './schedules.actions';
-import { AISchedule } from '@hcworkspace/shared/estimating/content/assembly-library/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { AISchedule } from '@hcworkspace/shared/estimating/schedules/model';
 
 export const SCHEDULES_FEATURE_KEY = 'schedules';
 
 export interface SchedulesState {
-   aiSchedules: AISchedule[];
+  aiSchedules: AISchedule[];
   showAISchedulesPreviewPanel: boolean;
   aiSelectedDrawing: Drawing;
   currentSchedule: AISchedule;
   aiSchedulesInProgress: string[]; //list of drawing ids that are in progress for AI Schedule generation
+  forceUniqueScheduleNames: boolean;
+
 }
 
 export interface SchedulesPartialState {
@@ -23,6 +25,7 @@ export const initialState: SchedulesState = {
   aiSelectedDrawing: null, // Drawing selected for AI Schedules
   currentSchedule: null,
   aiSchedulesInProgress: [],
+  forceUniqueScheduleNames: false,
 };
 
 const schedulesReducer = createReducer(
@@ -37,6 +40,7 @@ const schedulesReducer = createReducer(
     return {
       ...state,
       aiSelectedDrawing: action.drawing,
+      currentSchedule: null,
     };
   }),
   on(SchedulesActions.getAiDesignationsReturned, (state, action) => {
@@ -54,20 +58,17 @@ const schedulesReducer = createReducer(
     return {
       ...state,
       aiSchedulesInProgress: [...state.aiSchedulesInProgress, action.aiDesignationsRequest.drawingId],
+      forceUniqueScheduleNames: action.forceUniqueScheduleNames,
     };
   }),
   on(SchedulesActions.getAiDesignationsSuccess, (state, action) => {
     const currentSchedule = { ...state.currentSchedule, name: action.listName };
 
-    const aiSchedulesFiltered = state.aiSchedules.filter(
-      (schedule) => schedule.drawingId !== currentSchedule.drawingId
-    );
-
     return {
       ...state,
-      aiSchedules: [...aiSchedulesFiltered, currentSchedule],
+      aiSchedules: [...state.aiSchedules, currentSchedule],
       showAISchedulesPreviewPanel: true,
-      currentSchedule: null,
+      currentSchedule: currentSchedule,
     };
   }),
    on(
@@ -105,6 +106,22 @@ const schedulesReducer = createReducer(
             }
             return designation;
           }),
+        };
+      }
+      return schedule;
+    });
+
+    return {
+      ...state,
+      aiSchedules: [...updatedSchedules],
+    };
+  }),
+  on(SchedulesActions.updateScheduleCategory, (state, action) => {
+    const updatedSchedules = state.aiSchedules.map((schedule) => {
+      if (schedule.id === action.scheduleId) {
+        return {
+          ...schedule,
+          category: action.newCategory,
         };
       }
       return schedule;

@@ -4,14 +4,14 @@ import { Subject } from "rxjs";
 import { takeUntil } from "rxjs/operators";
 import { LabEqCrewDto, LabEqDbsFacade, LabEqTradeDto, LabEqType } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 import { FeatureFlagsApi } from "@hcworkspace/shared/feature-flags/api";
-import { NgIf } from "@angular/common";
+
 import { LabEqCrewFleetComponent } from "../../components/labeq-crewfleet/labeq-crewfleet.component";
 
 @Component({
   selector: "twineworkspace-labeqdb-fleet-container",
   templateUrl: "./labeq-fleet-container.component.html",
   styleUrls: ["./labeq-fleet-container.component.scss"],
-  imports: [NgIf, LabEqCrewFleetComponent]
+  imports: [LabEqCrewFleetComponent]
 })
 export class LabEqFleetContainerComponent implements OnDestroy, OnInit {
   unsubscribe = new Subject<void>();

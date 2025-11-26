@@ -109,27 +109,21 @@ export class BranchSearchComponent implements OnInit {
   private setTextFilterReferences() {
     let textFilterReferences = new Array<TextFilterReferences>();
 
-    switch (true) {
-      case !!this.distributorControl.value:
-        textFilterReferences.push({ source: TextFilterSourceEnum.CompanyFields, identifier: this.distributorControl.value });
-        break;
+    const filterableFields  = [
+      { control: this.distributorControl, source: TextFilterSourceEnum.CompanyFields },
+      { control: this.addressControl, source: TextFilterSourceEnum.AddressFields },
+      { control: this.phoneControl, source: TextFilterSourceEnum.PhoneFields },
+      { control: this.userNameControl, source: TextFilterSourceEnum.UserNameFields },
+      { control: this.emailControl, source: TextFilterSourceEnum.UserEmailAddress },
+    ];
 
-      case !!this.addressControl.value:
-        textFilterReferences.push({ source: TextFilterSourceEnum.AddressFields, identifier: this.addressControl.value });
-        break;
-
-      case !!this.phoneControl.value:
-        textFilterReferences.push({ source: TextFilterSourceEnum.PhoneFields, identifier: this.phoneControl.value });
-        break;
-
-      case !!this.userNameControl.value:
-        textFilterReferences.push({ source: TextFilterSourceEnum.UserNameFields, identifier: this.userNameControl.value });
-        break;
-
-      case !!this.emailControl.value:
-        textFilterReferences.push({ source: TextFilterSourceEnum.UserEmailAddress, identifier: this.emailControl.value });
-        break;
-    }
+    filterableFields.forEach(item => {
+      const value = item.control.value;
+      
+      if (value) {
+        textFilterReferences.push({ source: item.source, identifier: value });
+      }
+    });
 
     return textFilterReferences;
   }

@@ -1138,10 +1138,12 @@ describe('CanvasContextMenuComponent', () => {
                 disabled: true,
               });
               expect(submenuItems[1]).toEqual({
+                callback: expect.any(Function),
                 id: 'connectToEndpoint-annotationId1',
                 text: 'endpoint-name1',
               });
               expect(submenuItems[2]).toEqual({
+                callback: expect.any(Function),
                 id: 'connectToEndpoint-annotationId2',
                 text: 'endpoint-name2',
                 bottomDivider: true,

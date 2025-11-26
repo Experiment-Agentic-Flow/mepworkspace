@@ -1,98 +1,146 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { UploadDocumentsComponent } from './upload-documents.component';
-import { CUSTOM_ELEMENTS_SCHEMA, ElementRef } from '@angular/core';
 import { MaterialsGptUploadsFacade } from '@hcworkspace/materials-gpt/feedme/data-access';
-import { MockService } from 'ng-mocks';
+import { DocumentType } from '@hcworkspace/materials-gpt/shared/model';
+import { ElementRef } from '@angular/core';
+import { of } from 'rxjs';
 
 describe('UploadDocumentsComponent', () => {
   let component: UploadDocumentsComponent;
   let fixture: ComponentFixture<UploadDocumentsComponent>;
-  let uploadsFacade: MaterialsGptUploadsFacade;
+  let uploadsFacadeMock: any;
+
+  let mockInputEl: HTMLInputElement;
 
   beforeEach(async () => {
-    const uploadsFacadeMock = MockService(MaterialsGptUploadsFacade, {
+    uploadsFacadeMock = {
       uploadFiles: jest.fn(),
-    });
+      catalogSuppliers$: of({ items: [] }),
+    };
 
     await TestBed.configureTestingModule({
-      declarations: [UploadDocumentsComponent],
+      imports: [UploadDocumentsComponent],
       providers: [{ provide: MaterialsGptUploadsFacade, useValue: uploadsFacadeMock }],
-      schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
 
-    uploadsFacade = TestBed.inject(MaterialsGptUploadsFacade);
     fixture = TestBed.createComponent(UploadDocumentsComponent);
     component = fixture.componentInstance;
+
+    // mock file input
+    mockInputEl = document.createElement('input');
+    mockInputEl.type = 'file';
+    component.fileInput = new ElementRef(mockInputEl);
+
     fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  it('should set acceptType, selectedDocumentType, reset input and update attributes', () => {
+    const clickSpy = jest.spyOn(mockInputEl, 'click');
+    component.fileInput = new ElementRef(mockInputEl);
+    fixture.detectChanges();
+
+    const event = {
+      itemData: {
+        acceptType: '.pdf',
+        id: DocumentType.Invoice,
+        name: 'Invoices',
+        icon: '',
+      },
+    };
+
+    component.onUploadOptionSelected(event);
+
+    expect(component.acceptType).toBe('.pdf');
+    expect(component.selectedDocumentType).toBe(DocumentType.Invoice);
+    expect(mockInputEl.value).toBe('');
+
+    expect(mockInputEl.getAttribute('accept')).toBe('.pdf');
+    expect(mockInputEl.getAttribute('multiple')).toBe('multiple'); // invoices allow multiple
+
+    expect(clickSpy).toHaveBeenCalled();
   });
 
-  describe('onUploadOptionSelected()', () => {
-    it('should set acceptType, selectedDocumentType, update file input and call click', () => {
-      const clickSpy = jest.fn();
-      const setAttributeSpy = jest.fn();
-      const fileInputMock = {
-        nativeElement: { value: '', setAttribute: setAttributeSpy, click: clickSpy },
-      } as unknown as ElementRef<HTMLInputElement>;
-      component.fileInput = fileInputMock;
-      const event = { itemData: component.uploadOptions[3] };
-      component.onUploadOptionSelected(event);
-      expect(component.acceptType).toBe('.csv,text/csv');
-      expect(component.selectedDocumentType).toBe(component.uploadOptions[3].id);
-      expect(setAttributeSpy).toHaveBeenCalledWith('accept', '.csv,text/csv');
-      expect(clickSpy).toHaveBeenCalled();
-    });
+  it('should remove multiple attribute when Catalog is selected', () => {
+    const event = {
+      itemData: {
+        acceptType: '.csv,text/csv',
+        id: DocumentType.Catalog,
+        name: 'Catalogs',
+        icon: '',
+      },
+    };
+
+    component.onUploadOptionSelected(event);
+
+    expect(component.selectedDocumentType).toBe(DocumentType.Catalog);
+    expect(mockInputEl.getAttribute('multiple')).toBeNull();
   });
 
-  describe('onFileSelected', () => {
-    it('should call uploadFiles with correct args when a file is selected and document type is set', () => {
-      const mockFile = [new File(['test'], 'file.csv', { type: 'csv' })];
-      component.selectedDocumentType = component.uploadOptions[3].id;
-      const event = {
-        target: {
-          files: mockFile,
-          value: '',
-        },
-      } as any;
-      component.onFileSelected(event);
-      expect(uploadsFacade.uploadFiles).toHaveBeenCalledWith(mockFile, component.uploadOptions[3].id);
-    });
+  it('should upload non-catalog files immediately', () => {
+    component.selectedDocumentType = DocumentType.Invoice;
 
-    it('should not call uploadFile if no file is selected', () => {
-      component.selectedDocumentType = component.uploadOptions[0].id;
-      const event = {
-        target: {
-          files: [],
-          value: '',
-        },
-      } as any;
-      component.onFileSelected(event);
-      expect(uploadsFacade.uploadFiles).not.toHaveBeenCalled();
-    });
+    const file = new File(['content'], 'invoice.pdf', { type: 'application/pdf' });
 
-    it('should not call uploadFiles if selectedDocumentType is null', () => {
-      component.selectedDocumentType = null;
-      const mockFile = new File(['test'], 'file.csv', { type: 'csv' });
-      const event = {
-        target: {
-          files: [mockFile],
-          value: '',
-        },
-      } as any;
-      component.onFileSelected(event);
-      expect(uploadsFacade.uploadFiles).not.toHaveBeenCalled();
-    });
+    const event = {
+      target: {
+        files: [file],
+        value: '',
+      },
+    } as any;
 
-    it('should not throw if event.target.files is undefined', () => {
-      component.selectedDocumentType = component.uploadOptions[0].id;
-      const event = {
-        target: {},
-      } as any;
-      expect(() => component.onFileSelected(event)).not.toThrow();
-      expect(uploadsFacade.uploadFiles).not.toHaveBeenCalled();
-    });
+    component.onFileSelected(event);
+
+    expect(uploadsFacadeMock.uploadFiles).toHaveBeenCalledWith([file], DocumentType.Invoice);
+  });
+
+  it('should store catalog files and open the popup', () => {
+    component.selectedDocumentType = DocumentType.Catalog;
+
+    const file = new File(['csv'], 'catalog.csv', { type: 'text/csv' });
+
+    const event = {
+      target: {
+        files: [file],
+        value: '',
+      },
+    } as any;
+
+    component.onFileSelected(event);
+
+    expect(component.catalogFiles.length).toBe(1);
+    expect(component.showSupplierNamePopup).toBe(true);
+    expect(uploadsFacadeMock.uploadFiles).not.toHaveBeenCalled();
+  });
+
+  it('should upload catalog files with supplierId and reset catalogFiles', () => {
+    const file = new File(['csv'], 'catalog.csv');
+    component.catalogFiles = [file];
+    component.showSupplierNamePopup = true;
+
+    component.catalogSupplierSelected('SUPPLIER123');
+
+    expect(component.showSupplierNamePopup).toBe(false);
+
+    expect(uploadsFacadeMock.uploadFiles).toHaveBeenCalledWith([file], DocumentType.Catalog, 'SUPPLIER123');
+
+    expect(component.catalogFiles.length).toBe(0);
+  });
+
+  it('should simply close popup if no catalog files', () => {
+    component.catalogFiles = [];
+    component.showSupplierNamePopup = true;
+
+    component.catalogSupplierSelected('ABC');
+
+    expect(uploadsFacadeMock.uploadFiles).not.toHaveBeenCalled();
+    expect(component.showSupplierNamePopup).toBe(false);
+  });
+
+  it('should close the popup', () => {
+    component.showSupplierNamePopup = true;
+
+    component.closeSupplierNamePopup();
+
+    expect(component.showSupplierNamePopup).toBe(false);
   });
 });

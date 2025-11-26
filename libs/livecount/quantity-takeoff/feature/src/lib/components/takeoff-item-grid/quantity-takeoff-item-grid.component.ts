@@ -8,15 +8,11 @@ import {
   TemplateRef,
   ChangeDetectorRef,
   effect,
-  runInInjectionContext,
-  EnvironmentInjector,
-  inject,
 } from '@angular/core';
 import {
   MEPColumnOptions,
   MEPGridComponent,
   MEPGridOptions,
-  MepGridApi,
   createExtensionMethods,
   rowSelectorColumn,
 } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -38,13 +34,12 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import {
   ConnectFileItem,
-  QuantityTakeoffFacade,
   QuantityTakeoffItemQuantitiesFacade,
   QuantityTakeoffManagerFacade,
   QuantityTakeoffService,
   TakeoffDataPublishRequest,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
-import { distinctUntilChanged, filter, map, switchMap, take, takeUntil, tap } from 'rxjs/operators';
+import { distinctUntilChanged, filter, map, pairwise, switchMap, take, takeUntil, tap } from 'rxjs/operators';
 import { BehaviorSubject, combineLatest, firstValueFrom, fromEvent, Subject } from 'rxjs';
 import { QuantityTakeoffGridExtensionMethods } from './configuration/quantity-takeoff-grid-extension-methods';
 import DataSource from 'devextreme/data/data_source';
@@ -81,6 +76,8 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActiveQuantityAnnotationInfo } from '../../models/active-quantity-annotation-info.model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { cloneDeep } from 'lodash';
+import { QuantityTakeoffGridsInteractionService } from '../../services/quantity-takeoff-grids-interaction.service';
+import { AddTakeoffWorkflow } from '../../models/add-takeoff-workflow.enum';
 
 type fileSaverType = { saveAs: Function };
 type excelExporterType = { exportDataGrid };
@@ -90,6 +87,7 @@ type excelExporterType = { exportDataGrid };
   templateUrl: './quantity-takeoff-item-grid.component.html',
   styleUrls: ['./quantity-takeoff-item-grid.component.scss'],
   standalone: false,
+  providers: [QuantityTakeoffGridsInteractionService],
 })
 export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
@@ -128,8 +126,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   areColumnOptionsLoaded: boolean = false;
   fileSaver: fileSaverType = { saveAs };
   excelExporter: excelExporterType = { exportDataGrid };
-  private activeWorkflowSubject = new BehaviorSubject<ActiveWorkflow>(ActiveWorkflow.None);
-  activeWorkflow$ = this.activeWorkflowSubject.asObservable();
+  private activeAddTakeoffWorkflow = AddTakeoffWorkflow.None;
   private isAddRowInvalidSubject = new BehaviorSubject<boolean>(true);
   isAddRowInvalid$ = this.isAddRowInvalidSubject.asObservable();
 
@@ -149,15 +146,12 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   // Store all annotation groups in an array to accumulate them
   annotationGroups: AnnotationGroup<any>[] = [];
   selectedDrawing = null;
-  private mepGridApi: MepGridApi;
-  private environmentInjector = inject(EnvironmentInjector);
 
   constructor(
     private gridConfig: TakeoffItemGridConfig,
     private translocoService: TranslocoService,
     private quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade,
     private stateService: StateService,
-    private quantityTakeoffFacade: QuantityTakeoffFacade,
     private modelsFacade: ModelsFacade,
     private toastService: MepToastService,
     private dialogService: MepDialogService,
@@ -170,30 +164,29 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     private quantityTakeoffItemQuantitiesFacade: QuantityTakeoffItemQuantitiesFacade,
     private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
     private annotationsApi: AnnotationsApi,
-    private drawingsApi: DrawingsApi
+    private drawingsApi: DrawingsApi,
+    private quantityTakeoffGridsInteractionService: QuantityTakeoffGridsInteractionService
   ) {
     this.initializeAnnotationPersistence();
     this.handleCancelRunSuccess();
     this.setupQuantityUpdateEffect();
     this.setUpEscapeKeyHandler();
+
+    this.quantityTakeoffGridsInteractionService.activeAddTakeoffWorkflow$
+      .pipe(pairwise(), takeUntilDestroyed())
+      .subscribe(([previousWorkflow, currentWorkflow]) => {
+        this.activeAddTakeoffWorkflow = currentWorkflow;
+
+        if (previousWorkflow === AddTakeoffWorkflow.AddItem && currentWorkflow === AddTakeoffWorkflow.None) {
+          this.mepGrid.dxGrid.instance.option('editing.mode', 'cell');
+        }
+      });
   }
 
   ngOnInit(): void {
     this.quantityTakeoffManagerFacade.setGridEdited(false);
     this.initializeAnnotationWorkflowSubscriptions();
     this.initializeGridWithEstimateData();
-  }
-
-  onGridApiReady(mepGridApi: MepGridApi): void {
-    this.mepGridApi = mepGridApi;
-
-    runInInjectionContext(this.environmentInjector, () => {
-      effect(() => {
-        if (!this.mepGridApi.isNewRowActive()) {
-          this.mepGrid.dxGrid.instance.option('editing.mode', 'cell');
-        }
-      });
-    });
   }
 
   /* This method is specifically designed to initialize the Quantity takeoff manager on isTakeoffManagerLoaded subscription.
@@ -217,7 +210,6 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
           this.quantityTakeoffManagerFacade.resetIsTakeoffManagerLoaded();
         } else if (this.loaderEnabled) {
           this.endCustomLoading();
-          this.loaderEnabled = false;
         } else {
           this.hasQuantityTakeoffIds = false;
           this.quantityTakeoffManagerFacade.resetIsTakeoffManagerLoaded();
@@ -303,14 +295,11 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   }
 
   onAddTakeoffCancel() {
-    const currentWorkflow = this.activeWorkflowSubject.getValue();
-
     // Cancel the editing state in the grid
     this.mepGrid?.dxGrid?.instance?.cancelEditData();
-    this.activeWorkflowSubject.next(ActiveWorkflow.None);
 
     // Only handle annotation cleanup for item workflow (not element workflow) as of now
-    if (currentWorkflow === ActiveWorkflow.AddItem && this.annotationGroups.length > 0) {
+    if (this.activeAddTakeoffWorkflow === AddTakeoffWorkflow.AddItem && this.annotationGroups.length > 0) {
       this.annotationsApi.discardPendingAnnotationGroups(this.annotationGroups.map((group) => group.id));
       // Reload annotations for drawing to remove the unsaved annotations
       this.annotationsApi.loadAnnotationsForDrawing(this.selectedDrawing.id);
@@ -318,34 +307,22 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       this.annotationGroups = [];
       this.sharedGraphicalTakeoffApi.cancelRun(true);
     }
+
+    this.quantityTakeoffGridsInteractionService.setActiveAddTakeoffWorkflow(AddTakeoffWorkflow.None);
   }
 
   onAddTakeoffCommit() {
-    const currentWorkflow = this.activeWorkflowSubject.getValue();
+    this.beginCustomLoading();
 
-    // Handle item workflow commit
-    if (currentWorkflow === ActiveWorkflow.AddItem) {
-      if (this.hasValidGridInstance()) {
-        this.beginCustomLoading();
-        const insertedRow = this.extractInsertedRowData();
-        if (!insertedRow) {
-          this.handleAddTakeoffEntryFailure();
-          this.endCustomLoading();
-          return;
-        }
+    if (this.activeAddTakeoffWorkflow === AddTakeoffWorkflow.AddItem) {
+      // Cleanup annotations before saving
+      this.removeNewRowPendingAnnotationCellData();
+      this.saveAnnotationGroups();
+      this.sharedGraphicalTakeoffApi.cancelRun(true);
 
-        this.removeNewRowPendingAnnotationCellData();
-        this.saveAnnotationGroups();
-        this.sharedGraphicalTakeoffApi.cancelRun(true);
-
-        const manualTakeoffData = this.buildTakeoffItemWithElements(insertedRow);
-        this.quantityTakeoffManagerFacade.addTakeoffEntry(manualTakeoffData);
-      }
-    }
-    // Handle element workflow commit
-    else if (currentWorkflow === ActiveWorkflow.AddElement) {
-      this.mepGrid?.dxGrid?.instance?.cancelEditData();
-      this.activeWorkflowSubject.next(ActiveWorkflow.None);
+      this.mepGrid?.dxGrid?.instance?.saveEditData();
+    } else {
+      this.quantityTakeoffGridsInteractionService.commitAddedElement();
     }
   }
 
@@ -357,13 +334,6 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         groupIdsToDelete: [],
       } as AnnotationGroupPersistenceData);
     }
-  }
-
-  handleAddTakeoffEntryFailure() {
-    this.mepGrid?.dxGrid?.instance?.cancelEditData();
-    this.toastService.error(
-      this.translocoService.translate('quantityTakeoffFeature.addTakeoff.addTakeoffEntryFailureMessage')
-    );
   }
 
   selectedElementTakeoffId(takeoffId: string) {
@@ -719,8 +689,8 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   }
 
   private onAddTakeoffItemClick() {
+    this.quantityTakeoffGridsInteractionService.setActiveAddTakeoffWorkflow(AddTakeoffWorkflow.AddItem);
     this.addNewRowToGrid();
-    this.activeWorkflowSubject.next(ActiveWorkflow.AddItem);
   }
 
   private onAddTakeoffElementClick() {
@@ -735,16 +705,17 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       if (!gridInstance.isRowExpanded(rowKey)) {
         gridInstance.expandRow(rowKey);
       }
-      this.activeWorkflowSubject.next(ActiveWorkflow.AddElement);
 
-      this.quantityTakeoffManagerFacade.requestAddElement();
+      requestAnimationFrame(() => {
+        this.quantityTakeoffGridsInteractionService.addElementToGrid(rowKey);
+      });
     });
   }
 
   private setUpEscapeKeyHandler(): void {
     fromEvent<KeyboardEvent>(document, 'keydown')
       .pipe(
-        filter((event) => event.key === 'Escape' && !!this.mepGridApi?.isNewRowActive()),
+        filter((event) => event.key === 'Escape' && this.activeAddTakeoffWorkflow !== AddTakeoffWorkflow.None),
         takeUntilDestroyed()
       )
       .subscribe(() => {
@@ -763,7 +734,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       // Do not clear when scale is initially set (e.g., from 'Not Set' to a specific scale ID) on first annotation click,
       // as the canvas has not yet canceled the annotation drawing at this point.
       if (
-        this.activeWorkflowSubject.getValue() === ActiveWorkflow.AddItem &&
+        this.activeAddTakeoffWorkflow === AddTakeoffWorkflow.AddItem &&
         (previousSelectedDrawingId !== drawing.id ||
           (!!previousSelectedDrawingScaleId &&
             previousSelectedDrawingScaleId !== 'Not Set' &&
@@ -848,15 +819,6 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
           this.groupingDefinitionsChanged = false;
           this.endCustomLoading();
         }
-      });
-
-    this.quantityTakeoffFacade.quantityTakeoffCommitted$
-      .pipe(
-        filter((item) => item != undefined),
-        takeUntil(this.unsubscribe$)
-      )
-      .subscribe(() => {
-        this.takeoffItems.reload();
       });
 
     this.initializeOnTakeoffManagerLoaded();
@@ -998,7 +960,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       }
     });
 
-      this.stateService.selectedView$
+    this.stateService.selectedView$
       .pipe(
         filter((selectedView) => !!selectedView),
         distinctUntilChanged((prev, curr) => prev.id === curr.id),
@@ -1077,9 +1039,10 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         filter((response) => response !== undefined)
       )
       .subscribe((response) => {
+        this.mepGrid.dxGrid.instance.cancelEditData();
+        this.quantityTakeoffGridsInteractionService.setActiveAddTakeoffWorkflow(AddTakeoffWorkflow.None);
+
         if (response.isSuccess) {
-          this.mepGrid.dxGrid.instance.cancelEditData();
-          this.activeWorkflowSubject.next(ActiveWorkflow.None);
           this.takeoffItems.reload().then(() => {
             this.isTakeoffItemsAvailable.next(this.takeoffItems.items().length > 0);
             this.toastService.success(
@@ -1087,8 +1050,11 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
             );
           });
         } else {
-          this.handleAddTakeoffEntryFailure();
+          this.toastService.error(
+            this.translocoService.translate('quantityTakeoffFeature.addTakeoff.addTakeoffEntryFailureMessage')
+          );
         }
+        
         this.endCustomLoading();
       });
 
@@ -1292,7 +1258,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   }
 
   private onGridKeyDown(e) {
-    if (e.event.key === 'Escape' && this.mepGridApi.isNewRowActive()) {
+    if (e.event.key === 'Escape' && this.activeAddTakeoffWorkflow !== AddTakeoffWorkflow.None) {
       e.event.stopPropagation();
       this.onAddTakeoffCancel();
     }
@@ -1321,7 +1287,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     // When adding a new takeoff item, users should only be allowed to edit the new row,
     // not any existing rows in the grid.
     if ((e.rowType === 'data' || e.rowType === 'detail') && !!e.data.id) {
-      if (this.mepGridApi.isNewRowActive()) {
+      if (this.activeAddTakeoffWorkflow === AddTakeoffWorkflow.AddItem) {
         e.rowElement.classList.add('row-disabled');
       } else {
         e.rowElement.classList.remove('row-disabled');
@@ -1361,7 +1327,6 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     if (!!e.row && e.row.isExpanded && !this.ExpandedRowKeys.includes(e.row.key)) {
       this.ExpandedRowKeys.push(e.row.key);
       this.beginCustomLoading();
-      this.loaderEnabled = true;
       setTimeout(() => {
         this.updatedCurrentGridStateInfo();
       }, 2000);
@@ -1460,7 +1425,9 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         disableItem$: this.isTakeoffItemsAvailable.asObservable().pipe(map((isAvailable) => !isAvailable)),
         tooltipText: this.translocoService.translate(featureScopeName + '.publishTakeoffData.tooltip'),
         itemClicked: () => this.publishTakeoffData(),
-        hideItem$: this.activeWorkflow$.pipe(map((workflow) => workflow !== ActiveWorkflow.None)),
+        hideItem$: this.quantityTakeoffGridsInteractionService.activeAddTakeoffWorkflow$.pipe(
+          map((workflow) => workflow !== AddTakeoffWorkflow.None)
+        ),
       },
       {
         ...defaultCustomButtonToolbarItem,
@@ -1472,7 +1439,9 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
           featureScopeName + '.addTakeoff.addTakeoffElement.addTakeoffElementToolTipText'
         ),
         itemClicked: () => this.onAddTakeoffElementClick(),
-        hideItem$: this.activeWorkflow$.pipe(map((workflow) => workflow !== ActiveWorkflow.None)),
+        hideItem$: this.quantityTakeoffGridsInteractionService.activeAddTakeoffWorkflow$.pipe(
+          map((workflow) => workflow !== AddTakeoffWorkflow.None)
+        ),
       },
       {
         ...defaultDeleteToolbarItem,
@@ -1482,7 +1451,9 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         itemClicked: () => {
           this.deleteTakeoffItem();
         },
-        hideItem$: this.activeWorkflow$.pipe(map((workflow) => workflow !== ActiveWorkflow.None)),
+        hideItem$: this.quantityTakeoffGridsInteractionService.activeAddTakeoffWorkflow$.pipe(
+          map((workflow) => workflow !== AddTakeoffWorkflow.None)
+        ),
       },
       {
         ...defaultCustomButtonToolbarItem,
@@ -1494,31 +1465,40 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         iconOnly: true,
         templateCssClass: 'ticons ticons-file_download',
         tooltipText: this.translocoService.translate(featureScopeName + '.downloadTakeoffData.tooltip'),
-        hideItem$: this.activeWorkflow$.pipe(map((workflow) => workflow !== ActiveWorkflow.None)),
+        hideItem$: this.quantityTakeoffGridsInteractionService.activeAddTakeoffWorkflow$.pipe(
+          map((workflow) => workflow !== AddTakeoffWorkflow.None)
+        ),
       },
       {
         ...defaultCreateToolbarItem,
         id: 'addTakeoffButton',
         text: this.translocoService.translate(featureScopeName + '.addTakeoff.addTakeoffButtonText'),
         itemClicked: (_) => this.onAddTakeoffItemClick(),
-        hideItem$: this.activeWorkflow$.pipe(map((workflow) => workflow !== ActiveWorkflow.None)),
+        hideItem$: this.quantityTakeoffGridsInteractionService.activeAddTakeoffWorkflow$.pipe(
+          map((workflow) => workflow !== AddTakeoffWorkflow.None)
+        ),
       },
       {
         ...defaultSecondaryButtonToolbarItem,
         id: 'cancelAddTakeoffButton',
         text: this.translocoService.translate(featureScopeName + '.addTakeoff.cancel'),
         itemClicked: (_) => this.onAddTakeoffCancel(),
-        hideItem$: this.activeWorkflow$.pipe(map((workflow) => workflow === ActiveWorkflow.None)),
+        hideItem$: this.quantityTakeoffGridsInteractionService.activeAddTakeoffWorkflow$.pipe(
+          map((workflow) => workflow === AddTakeoffWorkflow.None)
+        ),
       },
       {
         ...defaultCreateToolbarItem,
         id: 'commitAddTakeoffButton',
         text: this.translocoService.translate(featureScopeName + '.addTakeoff.commit'),
-        disableItem$: combineLatest([this.activeWorkflow$, this.isAddRowInvalid$]).pipe(
-          map(([workflow, isInvalid]) => workflow === ActiveWorkflow.AddItem && isInvalid)
-        ),
+        disableItem$: combineLatest([
+          this.quantityTakeoffGridsInteractionService.activeAddTakeoffWorkflow$,
+          this.isAddRowInvalid$,
+        ]).pipe(map(([workflow, isInvalid]) => workflow === AddTakeoffWorkflow.AddItem && isInvalid)),
         itemClicked: (_) => this.onAddTakeoffCommit(),
-        hideItem$: this.activeWorkflow$.pipe(map((workflow) => workflow === ActiveWorkflow.None)),
+        hideItem$: this.quantityTakeoffGridsInteractionService.activeAddTakeoffWorkflow$.pipe(
+          map((workflow) => workflow === AddTakeoffWorkflow.None)
+        ),
       },
     ];
   }
@@ -1581,36 +1561,6 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
 
   private validateAddRow(newRowData: ConnectFileItem) {
     this.isAddRowInvalidSubject.next(!newRowData?.itemDescription || newRowData.itemDescription.trim().length === 0);
-  }
-
-  private buildTakeoffItemWithElements(rowData: any): ConnectFileItem[] {
-    // Create the item with only necessary properties
-    const takeoffItem: ConnectFileItem = {
-      // Preserve specific properties from rowData
-      ...rowData,
-      // Override with new values
-      id: Guid.create().toString(),
-      estimateId: this.selectedEstimateId,
-    };
-
-    Object.keys(takeoffItem).forEach((key) => {
-      if (typeof takeoffItem[key] === 'object' && !!takeoffItem[key]) {
-        takeoffItem[key] = { value: takeoffItem[key].value };
-      }
-    });
-
-    // Create the element with relation to the parent
-    const takeoffElement: ConnectFileItem = {
-      // Preserve specific properties from rowData, except itemDescription
-      ...rowData,
-      // Override with new values
-      id: Guid.create().toString(),
-      parentId: takeoffItem.id,
-      estimateId: this.selectedEstimateId,
-      itemDescription: `${rowData.itemDescription} (1)`,
-    };
-
-    return [takeoffItem, takeoffElement];
   }
 
   /**
@@ -1802,13 +1752,15 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   private handleCancelRunSuccess() {
     this.sharedGraphicalTakeoffApi.cancelRunSuccess$
       .pipe(
-        filter((data) => data.isExternal === false || (data.isExternal === undefined && !!data.groupId)),
+        filter(
+          (data) =>
+            (data.isExternal === false || (data.isExternal === undefined && !!data.groupId)) &&
+            this.activeAddTakeoffWorkflow === AddTakeoffWorkflow.AddItem
+        ),
         takeUntil(this.unsubscribe$)
       )
       .subscribe(() => {
-        if (this.activeWorkflowSubject.getValue() === ActiveWorkflow.AddItem) {
-          this.removeNewRowPendingAnnotationCellData();
-        }
+        this.removeNewRowPendingAnnotationCellData();
       });
   }
 
@@ -1897,15 +1849,17 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     const gridInstance = this.mepGrid.dxGrid.instance;
     const newRowData = this.extractInsertedRowData();
 
-    Object.keys(newRowData).forEach((fieldName) => {
-      const cellData = newRowData[fieldName];
+    if (!!newRowData) {
+      Object.keys(newRowData).forEach((fieldName) => {
+        const cellData = newRowData[fieldName];
 
-      if (!!cellData?.pendingAnnotation) {
-        delete newRowData[fieldName];
-      }
-    });
+        if (!!cellData?.pendingAnnotation) {
+          delete newRowData[fieldName];
+        }
+      });
 
-    gridInstance.repaintRows([0]); // Repaint only the new row
+      gridInstance.repaintRows([0]); // Repaint only the new row
+    }
   }
 
   private getAnnotationGroupTypeFromQuantityAnnotationType(annotationType: QuantityAnnotationType) {
@@ -1924,32 +1878,33 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
 
   private initializeAnnotationPersistence() {
     this.annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$
-      .pipe(takeUntil(this.unsubscribe$))
+      .pipe(
+        filter(() => this.activeAddTakeoffWorkflow === AddTakeoffWorkflow.AddItem),
+        takeUntil(this.unsubscribe$)
+      )
       .subscribe((data) => {
-        if (this.activeWorkflowSubject.getValue() === ActiveWorkflow.AddItem) {
-          const groupToSave = data.groupsToSave[0];
+        const groupToSave = data.groupsToSave[0];
 
-          // Add the annotation group to our array to accumulate all groups
-          this.annotationGroups.push(groupToSave);
-          this.annotationsApi.setPendingAnnotationGroups([groupToSave]);
+        // Add the annotation group to our array to accumulate all groups
+        this.annotationGroups.push(groupToSave);
+        this.annotationsApi.setPendingAnnotationGroups([groupToSave]);
 
-          const annotationInfo = {
-            annotationId: groupToSave.id,
-            pendingAnnotation: false,
-            drawingId: groupToSave.drawingId,
-          } as ActiveQuantityAnnotationInfo;
+        const annotationInfo = {
+          annotationId: groupToSave.id,
+          pendingAnnotation: false,
+          drawingId: groupToSave.drawingId,
+        } as ActiveQuantityAnnotationInfo;
 
-          if (this.activeQuantity.annotationType === 'area') {
-            annotationInfo.value = groupToSave.annotations[0][this.activeQuantity.annotationType];
-          }
-
-          this.updateOrRemoveNewRowQuantityCellAnnotationInfo(this.activeQuantity.name, 'update', annotationInfo);
-          // Reset the current annotation group in the annotations API
-          this.annotationsApi.resetCurrentAnnotationGroup();
-          this.sharedGraphicalTakeoffApi.cancelRun(true);
-          this.activeQuantity = null;
-          this.activeQuantityTakeoffId = null;
+        if (this.activeQuantity.annotationType === 'area') {
+          annotationInfo.value = groupToSave.annotations[0][this.activeQuantity.annotationType];
         }
+
+        this.updateOrRemoveNewRowQuantityCellAnnotationInfo(this.activeQuantity.name, 'update', annotationInfo);
+        // Reset the current annotation group in the annotations API
+        this.annotationsApi.resetCurrentAnnotationGroup();
+        this.sharedGraphicalTakeoffApi.cancelRun(true);
+        this.activeQuantity = null;
+        this.activeQuantityTakeoffId = null;
       });
   }
 
@@ -1973,9 +1928,4 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
 
 function is3DProperty(property?: string): boolean {
   return property?.includes(',') ?? false;
-}
-export enum ActiveWorkflow {
-  None = 'none',
-  AddItem = 'addItem',
-  AddElement = 'addElement',
 }

@@ -20,6 +20,15 @@ describe('uploads selectors', () => {
       pageSize: 10,
       loading: false,
     },
+    catalogSuppliers: {
+      items: [],
+      itemCount: 0,
+      totalPages: 0,
+      totalItems: 0,
+      pageNumber: 1,
+      pageSize: 10,
+      loading: false,
+    },
     failedToLoadUploads: false,
     failedToUploadFiles: false,
     isDeleted: false,
@@ -71,5 +80,9 @@ describe('uploads selectors', () => {
 
   it('should select deleteFileName', () => {
     expect(selectors.getDeleteFileName.projector(baseState)).toBe('file2.csv');
+  });
+
+  it('should select catalogSuppliers', () => {
+    expect(selectors.getCatalogSuppliers.projector(baseState)).toBe(baseState.catalogSuppliers);
   });
 });

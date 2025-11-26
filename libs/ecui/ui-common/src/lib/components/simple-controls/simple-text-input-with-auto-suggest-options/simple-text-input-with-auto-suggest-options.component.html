@@ -1,10 +1,10 @@
 <!--
-  When the main div is focused we give focus to the input control, which in turn
-  does a click to force open the dropdown (there might be a better way to handle this).
+When the main div is focused we give focus to the input control, which in turn
+does a click to force open the dropdown (there might be a better way to handle this).
 
-  The hide.bs.dropdown event from JQuery is used to keep the dropdown open while the
-  component has focus.  The "leaving ? (!(leaving = false)) : false" allows the dropdown
-  to close when leaving is true and then resets the leaving value to false.
+The hide.bs.dropdown event from JQuery is used to keep the dropdown open while the
+component has focus.  The "leaving ? (!(leaving = false)) : false" allows the dropdown
+to close when leaving is true and then resets the leaving value to false.
 -->
 <div
   class="dropdown"
@@ -13,7 +13,7 @@
   (blurbranch)="dropdownSource.selectedItem || dropdownSource.onBlur(); leaving = true"
   jquery-event-to-dom-event="hide.bs.dropdown"
   (hide.bs.dropdown)="leaving ? !(leaving = false) : false"
->
+  >
   <!-- Data source used to get suggestions for wbs type adds. -->
   <get-suggestions-data-source #suggestionSource [getSuggestions]="getSuggestions"></get-suggestions-data-source>
   <!-- Data source that links the text input to the drop down menu. -->
@@ -21,56 +21,61 @@
     #dropdownSource
     [items]="suggestionSource.suggestions"
     (itemSelected)="optionSelected.emit(dropdownSource.selectedItem)"
-  >
+    >
   </selected-item-data-source>
-  <div [class.float]="isFloating" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true" class="centerVertical">    
+  <div [class.float]="isFloating" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true" class="centerVertical">
     <input
       #input
       id="{{ id }}-input"
       type="text"
-      class="form-control" 
+      class="form-control"
       (input)="suggestionSource.updateSuggestionsFor($event.target.value)"
       (focus)="input.click()"
       [keysdown]="'Enter'"
       (keysdown)="dropdownSource.select(findMatch.bind(this))"
       [placeholder]="!suggestionSource.suggestions.length ? placeHolder : ''"
       [disabled]="!suggestionSource.suggestions.length ? disabled : ''"
-    />
-    <div *ngIf="suggestionSource.suggestions.length === 0" class="bubble-error" style="padding-left: 3px">
-      <i
-        id="text-input-hover-error-icon"
-        class="ticons ticons-info"
-        style="color: #000080; font-size: 20px;"
-        (mouseover)="hoverErrorIcon = true;"
-        (mouseout)="hoverErrorIcon = false;"
-      ></i>
-    </div>
+      />
+    @if (suggestionSource.suggestions.length === 0) {
+      <div class="bubble-error" style="padding-left: 3px">
+        <i
+          id="text-input-hover-error-icon"
+          class="ticons ticons-info"
+          style="color: #000080; font-size: 20px;"
+          (mouseover)="hoverErrorIcon = true;"
+          (mouseout)="hoverErrorIcon = false;"
+        ></i>
+      </div>
+    }
   </div>
-  <span *ngIf="suggestionSource.suggestions.length === 0"
+  @if (suggestionSource.suggestions.length === 0) {
+    <span
       style="z-index: 1000; top: 32px;"
       class="speech-bubble speech-bubble-overlay">
       {{error}}
     </span>
+  }
   <ul
     id="{{ id }}-input-suggestions"
     class="dropdown-menu dropdown-menu-right float w-100"
     attr.aria-labelledby="{{ id }}-input"
     [style.padding]="suggestionSource.suggestions.length? '0.5rem 0' : '0'"
-  >
-    <li
-      #option
-      id="{{ id }}-input-suggestions-option-{{ i }}"
-      class="dropdown-item useEllipses"
-      *ngFor="let item of dropdownSource.items; index as i"
-      [tabindex]="item.id ? 0 : -1"
-      click-on-enter-or-space
-      (mousedown)="leaving = true"
-      (click)="dropdownSource.selectedItem = item"
-      (focus)="input.value = formatter(item)"
-      [class.active]="sameLocaleLowerCase(input.value, formatter(item))"
-      [title]="formatter(item)"
     >
-      {{ formatter(item) }}
-    </li>
+    @for (item of dropdownSource.items; track item; let i = $index) {
+      <li
+        #option
+        id="{{ id }}-input-suggestions-option-{{ i }}"
+        class="dropdown-item useEllipses"
+        [tabindex]="item.id ? 0 : -1"
+        click-on-enter-or-space
+        (mousedown)="leaving = true"
+        (click)="dropdownSource.selectedItem = item"
+        (focus)="input.value = formatter(item)"
+        [class.active]="sameLocaleLowerCase(input.value, formatter(item))"
+        [title]="formatter(item)"
+        >
+        {{ formatter(item) }}
+      </li>
+    }
   </ul>
 </div>

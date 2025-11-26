@@ -9,11 +9,13 @@
   "disabledDuplicateButtonTooltip": "To duplicate, select a row",
   "duplicateButtonTooltipInvalidSelection": "Your selection contains typicals. Typicals cannot be duplicated",
   "replace": "Replace",
-  "enabledReplaceButtonTooltip": "Replace item",
+  "enabledReplaceItemButtonTooltip": "Replace item",
+  "enabledReplaceAssemblyButtonTooltip": "Replace assembly",
   "disabledReplaceButtonTooltip": "To replace an item, select one row",
+  "disabledReplaceButtonTooltipForReplaceAssemblyFeature": "To replace an item or assembly, select one row",
   "disabledReplaceAssemblyTooltip": "Assemblies cannot be replaced",
   "disabledReplaceTypicalTooltip": "Typicals cannot be replaced",
-  "disabeldReplaceDesignationTooltip": "Designations cannot be replaced",
+  "disabledReplaceDesignationTooltip": "Designations cannot be replaced",
   "unlinkButtonTooltip": "Unlink item from annotation",
   "disabledUnlinkButtonTooltip": "To unlink one item from its annotation, select one linked item",
   "automaticBendUnlinkButtonToolTip": "To unlink this item, select the related length item",
@@ -112,6 +114,12 @@
     "replaceCheckboxText": "Replace {{numberOfLineItems}} other identical item(s) in the Audit Trail",
     "replaceCustomItemsText": "{{numberOfLineItems}} identical item(s) in the Audit Trail will be replaced.",
     "replaceFavoritesLuckinsError": "Failed to replace item with selected Favorite"
+  },
+  "replaceAssembly": {
+    "title": "Replace Assembly",
+    "closeButtonTooltip": "Close",
+    "cancel": "Cancel",
+    "replaceButton": "Replace assembly"
   },
   "footer": {
     "nextSummary": "Next: Summary"
