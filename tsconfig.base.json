@@ -168,7 +168,7 @@
       "@hcworkspace/fmsconnect/model": ["libs/fmsconnect/model/src/index.ts"],
       "@hcworkspace/hangers/data-access": ["libs/hangers/data-access/src/index.ts"],
 
-      "@hcworkspace/fabui/learning/data-access": ["libs/fabui/learning/data-access/src/index.ts"],
+      "@hcworkspace/fabui/sandbox/data-access": ["libs/fabui/sandbox/data-access/src/index.ts"],
 
       "@trimble/fab-3d-viewer": ["node_modules/@trimble/fab-3d-viewer/index.d.ts"],
       "@trimble/web3d-capabilities": ["node_modules/@trimble/web3d-capabilities/index.d.ts"],

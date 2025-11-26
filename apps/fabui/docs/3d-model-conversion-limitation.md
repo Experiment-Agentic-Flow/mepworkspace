@@ -169,11 +169,11 @@ To fully support IFC/RVT/SKP files:
 
 ## Files Modified
 
-- `libs/fabui/learning/feature/src/lib/components/viewer-3d/components/model-panel/model-panel.component.ts`
+- `libs/fabui/sandbox/feature/src/lib/components/viewer-3d/components/model-panel/model-panel.component.ts`
   - Updated `requestModelConversion()` to show clear error message
   - Added detailed console warnings explaining the limitation
   
-- `libs/fabui/learning/feature/src/lib/components/viewer-3d/components/model-panel/model-panel.component.html`
+- `libs/fabui/sandbox/feature/src/lib/components/viewer-3d/components/model-panel/model-panel.component.html`
   - Changed convert button icon from `update` to `info`
   - Updated button title to indicate "not yet supported"
 
@@ -182,4 +182,3 @@ To fully support IFC/RVT/SKP files:
 1. **Immediate**: Document this limitation for users and stakeholders
 2. **Short-term**: Prioritize backend API development for model conversion
 3. **Long-term**: Implement full conversion pipeline with real-time updates
-

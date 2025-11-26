@@ -17,7 +17,7 @@ interface ProjectData {
 }
 
 @Component({
-  selector: 'fabui-learning-mike-test-comp4',
+  selector: 'fabui-sandbox-mike-test-comp4',
   standalone: true,
   imports: [CommonModule, DxDataGridModule],
   templateUrl: './mike-test-comp4.component.html',

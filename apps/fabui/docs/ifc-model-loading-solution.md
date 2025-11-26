@@ -81,7 +81,7 @@ getConnectFileDownloadUrl(fileId: string, format?: string): Promise<{ id: string
 
 ### 3. Updated `Viewer3dComponent` (Loading Logic)
 
-**File:** `libs/fabui/learning/feature/src/lib/components/viewer-3d/viewer-3d.component.ts`
+**File:** `libs/fabui/sandbox/feature/src/lib/components/viewer-3d/viewer-3d.component.ts`
 
 ```typescript
 async setModelVisibility(modelId: string, visible: boolean, fileName?: string): Promise<void> {
@@ -115,7 +115,7 @@ async setModelVisibility(modelId: string, visible: boolean, fileName?: string): 
 
 ### 4. Updated `ModelPanelComponent` (UI Layer)
 
-**File:** `libs/fabui/learning/feature/src/lib/components/viewer-3d/components/model-panel/model-panel.component.ts`
+**File:** `libs/fabui/sandbox/feature/src/lib/components/viewer-3d/components/model-panel/model-panel.component.ts`
 
 ```typescript
 toggleModelVisibility(modelId: string): void {
@@ -139,7 +139,7 @@ toggleModelVisibility(modelId: string): void {
 
 ### 5. Simplified UI (Removed Manual Conversion)
 
-**File:** `libs/fabui/learning/feature/src/lib/components/viewer-3d/components/model-panel/model-panel.component.html`
+**File:** `libs/fabui/sandbox/feature/src/lib/components/viewer-3d/components/model-panel/model-panel.component.html`
 
 - Removed "Check conversion status" button
 - Removed conversion status badges
@@ -208,16 +208,16 @@ await this.viewer.load(downloadUrlResponse.url);
 2. `libs/shared/platform/project-files/data-access/src/lib/+state/project-files.facade.ts`
    - Added optional `format` parameter to facade method
    
-3. `libs/fabui/learning/feature/src/lib/components/viewer-3d/viewer-3d.component.ts`
+3. `libs/fabui/sandbox/feature/src/lib/components/viewer-3d/viewer-3d.component.ts`
    - Added `fileName` parameter to `setModelVisibility()`
    - Detects IFC/RVT/SKP files and requests `format=trb`
    
-4. `libs/fabui/learning/feature/src/lib/components/viewer-3d/components/model-panel/model-panel.component.ts`
+4. `libs/fabui/sandbox/feature/src/lib/components/viewer-3d/components/model-panel/model-panel.component.ts`
    - Removed manual conversion logic
    - Passes `fileName` in event emission
    - Simplified `toggleModelVisibility()`
    
-5. `libs/fabui/learning/feature/src/lib/components/viewer-3d/components/model-panel/model-panel.component.html`
+5. `libs/fabui/sandbox/feature/src/lib/components/viewer-3d/components/model-panel/model-panel.component.html`
    - Removed conversion button UI
    - Removed conversion status badges
    - Single load button for all formats

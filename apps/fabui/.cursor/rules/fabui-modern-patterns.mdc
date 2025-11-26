@@ -24,7 +24,7 @@ This guide documents the modern architectural patterns used in FAB UI, derived f
 ```typescript
 // ❌ WRONG: Direct service injection
 import { Component, OnInit, signal } from '@angular/core';
-import { ProjectsService } from '@hcworkspace/fabui/learning/data-access';
+import { ProjectsService } from '@hcworkspace/fabui/sandbox/data-access';
 
 @Component({...})
 export class ProjectsComponent implements OnInit {
@@ -64,7 +64,7 @@ export class ProjectsComponent implements OnInit {
 // ✅ CORRECT: Use Facade with takeUntilDestroyed
 import { Component, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { DataAccessFacade, Project } from '@hcworkspace/fabui/learning/data-access';
+import { DataAccessFacade, Project } from '@hcworkspace/fabui/sandbox/data-access';
 
 @Component({...})
 export class ProjectsComponent implements OnInit {
@@ -299,7 +299,7 @@ this.gridOptions = {
 ### Creating a Facade
 
 ```typescript
-// libs/fabui/learning/data-access/src/lib/+state/facade.ts
+// libs/fabui/sandbox/data-access/src/lib/+state/facade.ts
 import { Injectable } from '@angular/core';
 import { select, Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
@@ -364,7 +364,7 @@ export class DataAccessFacade {
 import { CommonModule } from '@angular/common';
 import { Component, CUSTOM_ELEMENTS_SCHEMA, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { DataAccessFacade, Project } from '@hcworkspace/fabui/learning/data-access';
+import { DataAccessFacade, Project } from '@hcworkspace/fabui/sandbox/data-access';
 
 @Component({
   selector: 'fabui-projects',
@@ -538,7 +538,7 @@ ngOnDestroy() {
 
 ```typescript
 // ❌ WRONG
-import * as actions from '@hcworkspace/fabui/learning/data-access';
+import * as actions from '@hcworkspace/fabui/sandbox/data-access';
 
 this.store.dispatch(actions.getProjects());
 ```

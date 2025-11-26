@@ -85,8 +85,8 @@ After applying the fix:
    - The toolbar should work correctly with loaded models
 
 ## Related Files
-- FAB UI Component: `libs/fabui/learning/feature/src/lib/components/viewer-3d/viewer-3d.component.ts`
-- FAB UI Template: `libs/fabui/learning/feature/src/lib/components/viewer-3d/viewer-3d.component.html`
+- FAB UI Component: `libs/fabui/sandbox/feature/src/lib/components/viewer-3d/viewer-3d.component.ts`
+- FAB UI Template: `libs/fabui/sandbox/feature/src/lib/components/viewer-3d/viewer-3d.component.html`
 - Compiled Asset: `apps/fabui/src/assets/fab-3d-viewer/index-DdnGE6gd.js`
 
 ## Status
@@ -99,4 +99,3 @@ After applying the fix:
 **Last Updated:** November 24, 2025
 **Modified by:** AI Assistant
 **Issue Reported by:** Peter
-

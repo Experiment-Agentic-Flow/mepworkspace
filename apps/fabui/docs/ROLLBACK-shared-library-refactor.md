@@ -44,15 +44,15 @@ git checkout libs/shared/platform/project-files/data-access/src/lib/services/pro
 
 ```bash
 # Restore the viewer component
-git checkout libs/fabui/learning/feature/src/lib/components/viewer-3d/viewer-3d.component.ts
+git checkout libs/fabui/sandbox/feature/src/lib/components/viewer-3d/viewer-3d.component.ts
 ```
 
 ### 3. Delete New FAB UI Service (if created)
 
 ```bash
 # Remove the new service file
-rm libs/fabui/learning/data-access/src/lib/services/fabui-3d-viewer.service.ts
-rm libs/fabui/learning/data-access/src/lib/services/fabui-3d-viewer.service.spec.ts
+rm libs/fabui/sandbox/data-access/src/lib/services/fabui-3d-viewer.service.ts
+rm libs/fabui/sandbox/data-access/src/lib/services/fabui-3d-viewer.service.spec.ts
 ```
 
 ### 4. Verify Application Runs
@@ -65,7 +65,7 @@ npx nx serve fabui
 
 ## Current Working Implementation
 
-The viewer component (`libs/fabui/learning/feature/src/lib/components/viewer-3d/viewer-3d.component.ts`) uses:
+The viewer component (`libs/fabui/sandbox/feature/src/lib/components/viewer-3d/viewer-3d.component.ts`) uses:
 
 ```typescript
 // Line 5: Import
@@ -90,8 +90,8 @@ git checkout .  # Discard all changes (CAREFUL!)
 
 # OR selectively rollback
 git checkout HEAD -- libs/shared/platform/project-files/
-git checkout HEAD -- libs/fabui/learning/feature/src/lib/components/viewer-3d/
-git checkout HEAD -- libs/fabui/learning/data-access/src/lib/services/
+git checkout HEAD -- libs/fabui/sandbox/feature/src/lib/components/viewer-3d/
+git checkout HEAD -- libs/fabui/sandbox/data-access/src/lib/services/
 ```
 
 ## Testing After Rollback
@@ -106,5 +106,3 @@ git checkout HEAD -- libs/fabui/learning/data-access/src/lib/services/
 ## Contact
 
 If rollback issues persist, the shared library implementation was working correctly before this refactor attempt.
-
-

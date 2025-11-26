@@ -1,0 +1,13 @@
+mep-layout {
+  display: block;
+  height: calc(100vh - 20px);
+}
+
+:host ::ng-deep svg {
+  margin-top: 8px;
+  margin-bottom: -5px;
+}
+
+:host ::ng-deep .menu-icon {
+  display: inline-block;
+}

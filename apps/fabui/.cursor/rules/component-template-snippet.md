@@ -244,7 +244,7 @@ Add to `apps/fabui/src/app/app.routes.ts`:
 {
   path: 'your-route',
   loadComponent: () =>
-    import('libs/fabui/learning/feature/src/lib/components/your-component/your-component.component').then(
+    import('libs/fabui/sandbox/feature/src/lib/components/your-component/your-component.component').then(
       (m) => m.YourComponentComponent
     ),
   canActivate: [canActivateWithValidAuthentication],
@@ -272,7 +272,7 @@ import { Component, OnInit, signal, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { DataAccessFacade } from '@hcworkspace/fabui/learning/data-access';
+import { DataAccessFacade } from '@hcworkspace/fabui/sandbox/data-access';
 
 @Component({
   selector: 'fabui-your-component',
@@ -369,16 +369,16 @@ Generate a new component and open it for editing:
 ```bash
 # Generate component
 npx nx g @nx/angular:component your-component \
-  --project=fabui-learning-feature \
-  --path=libs/fabui/learning/feature/src/lib/components \
+  --project=fabui-sandbox-feature \
+  --path=libs/fabui/sandbox/feature/src/lib/components \
   --standalone=true \
   --changeDetection=OnPush \
   --style=scss
 
 # Open files for editing
-code libs/fabui/learning/feature/src/lib/components/your-component/your-component.component.ts
-code libs/fabui/learning/feature/src/lib/components/your-component/your-component.component.html
-code libs/fabui/learning/feature/src/lib/components/your-component/your-component.component.scss
+code libs/fabui/sandbox/feature/src/lib/components/your-component/your-component.component.ts
+code libs/fabui/sandbox/feature/src/lib/components/your-component/your-component.component.html
+code libs/fabui/sandbox/feature/src/lib/components/your-component/your-component.component.scss
 code libs/shared/feature-flags/model/src/lib/models/feature-flags.model.ts
 ```
 

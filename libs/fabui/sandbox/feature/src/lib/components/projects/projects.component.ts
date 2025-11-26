@@ -8,7 +8,7 @@ import {
   ProjectPriority,
   ProjectStatus,
   projectNameToSlug,
-} from '@hcworkspace/fabui/learning/data-access';
+} from '@hcworkspace/fabui/sandbox/data-access';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { TranslocoModule } from '@jsverse/transloco';
 import {

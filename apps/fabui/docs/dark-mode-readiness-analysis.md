@@ -329,7 +329,7 @@ export class DevExtremeThemeService {
 
 **Examples Found:**
 ```scss
-// libs/fabui/learning/feature/src/lib/components/shared/modal/modal.component.scss
+// libs/fabui/sandbox/feature/src/lib/components/shared/modal/modal.component.scss
 .modal-overlay {
   background-color: rgba(0, 0, 0, 0.5); // ⚠️ Hardcoded
 }
@@ -695,7 +695,7 @@ document.documentElement.setAttribute('data-theme', 'modus-modern-dark');
 
 ```bash
 # Find remaining hardcoded colors
-grep -r "background:\s*#" libs/fabui/learning/feature/src --include="*.scss"
+grep -r "background:\s*#" libs/fabui/sandbox/feature/src --include="*.scss"
 
 # Replace with Modus variables
 # Repeat until clean

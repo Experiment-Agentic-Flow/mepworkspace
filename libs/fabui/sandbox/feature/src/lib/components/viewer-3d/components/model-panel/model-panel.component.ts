@@ -13,7 +13,7 @@ import { HttpClient } from '@angular/common/http';
 import { Inject } from '@angular/core';
 import { TRIMBLE_CONNECT_API_URI } from '@hcworkspace/shared/platform/tokens';
 import { firstValueFrom } from 'rxjs';
-import { FabUi3DViewerService } from '@hcworkspace/fabui/learning/data-access';
+import { FabUi3DViewerService } from '@hcworkspace/fabui/sandbox/data-access';
 
 @Component({
   selector: 'fabui-model-panel',

@@ -10,8 +10,8 @@ Successfully migrated all FAB UI components from Material Design-based color var
 ## What Was Migrated
 
 ### Files Updated
-1. ✅ `libs/fabui/learning/feature/src/lib/components/projects/projects.component.scss` (120 variables)
-2. ✅ `libs/fabui/learning/feature/src/lib/components/project-details/project-details.component.scss` (177 variables)
+1. ✅ `libs/fabui/sandbox/feature/src/lib/components/projects/projects.component.scss` (120 variables)
+2. ✅ `libs/fabui/sandbox/feature/src/lib/components/project-details/project-details.component.scss` (177 variables)
 3. ✅ `apps/fabui/src/app/layout/fabui-layout.component.scss` (No old colors found)
 4. ✅ `apps/fabui/src/styles.scss` (No old colors found)
 
