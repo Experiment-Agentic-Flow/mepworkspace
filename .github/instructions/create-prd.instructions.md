@@ -7,9 +7,21 @@ description: 'AI-powered workflow for generating implementation-ready PRDs using
 
 This workflow orchestrates a team of specialized AI agents to generate a Product Requirements Document (PRD) from a Jira ticket.
 
+
 ## Overview
 
-The `/create-prd` command triggers a sequential workflow involving three specialized agents:
+### PRD Creation Workflow Automation Summary
+
+| Step | Description | Automation | User Confirmation Required? |
+|------|-------------|------------|----------------------------|
+| 1    | Requirement Analysis (Jira Analyst) | Fully automated | No |
+| 2    | Technical Research (Tech Researcher) | Fully automated | No |
+| 3    | PRD Generation (PRD Writer) | Fully automated | No |
+| 4    | Git Operations (Git Operator) | External tool | Yes, if required by repo policy |
+| 5    | Jira Update | External tool | Yes, if required by Jira policy |
+| 6    | Validation (Angular Reviewer) | Fully automated | No |
+
+> **Note:** Document generation steps (1–3, 6) are always non-interactive. Only external tool steps (4, 5) may require confirmation.
 
 1.  **Jira Analyst** (`@jira-analyst`): Analyzes requirements.
 2.  **Tech Researcher** (`@tech-researcher`): Plans technical implementation.
@@ -75,6 +87,7 @@ The `/create-prd` command triggers a sequential workflow involving three special
 
 ---
 
+
 ### Step 4: Git Operations (Git Operator)
 
 **Agent**: [Git Operator](../agents/git-operator.agent.md)
@@ -86,8 +99,10 @@ The `/create-prd` command triggers a sequential workflow involving three special
     - Ticket ID: `<JIRA_TICKET_KEY>`
     - File: `PRD-{TicketKey}-Plan.md`
 3.  The agent will handle branch creation (`feature/{TicketKey}`), commit, and push using available **git tools**.
+4.  **User confirmation may be required** if repository or organizational policy mandates it for git operations.
 
 **Output**: Branch Name and URL.
+
 
 ### Step 5: Jira Update
 
@@ -95,6 +110,7 @@ The `/create-prd` command triggers a sequential workflow involving three special
 
 1.  Attach the generated `PRD-{TicketKey}-Plan.md` to the Jira ticket using `mcp_atlassian`.
 2.  Add a comment to the Jira ticket with a link to the feature branch and a summary of the action.
+3.  **User confirmation may be required** if Jira policy mandates it for updates or attachments.
 
 ---
 
@@ -113,12 +129,15 @@ The `/create-prd` command triggers a sequential workflow involving three special
 - If **Tech Researcher** cannot find referenced files, note this in the Technical Context.
 - If **Git/Jira** operations fail, provide manual instructions to the user.
 
+
 ## User Interaction Policy
 
-- **Do Not Prompt:** The PRD generation workflow MUST NOT prompt the user for interactive confirmation at any step. The system should proceed automatically with branch creation, committing, pushing, and attaching the PRD to Jira using the available tools.
-- **Error Reporting:** If an operation cannot be completed non-interactively (for example, a merge conflict or missing credentials), the workflow MUST abort the operation and report a clear error message describing the problem and the manual steps required to resolve it. Under no circumstances should the system suspend and wait for an interactive confirmation.
+- **No Confirmation for PRD Generation:** The PRD creation workflow is fully automated and MUST NOT prompt the user for confirmation during document generation steps (Steps 1–3).
+- **Confirmation for External Tools:** User confirmation MAY be required only when using external tools (e.g., git operations, Jira updates) in Steps 4 and 5. These steps should clearly indicate if confirmation is needed.
+- **Error Reporting:** If an external tool operation cannot be completed non-interactively (e.g., merge conflict, missing credentials), the workflow MUST abort and report a clear error message describing the problem and manual steps to resolve it. Never prompt during document generation.
 - **Destructive Operations:** The workflow MUST NOT perform destructive git operations (force-push, reset --hard, etc.). If a destructive operation would be required, abort and surface the issue to the user with remediation guidance.
+
 
 ### Notes
 
-- The Git Operator agent and any subagents invoked by this workflow should be implemented to run non-interactively and assume consent for the documented automated actions. They must still respect repository policies and abort on unsafe conditions.
+- The Git Operator agent and any subagents invoked by this workflow should be implemented to run non-interactively and assume consent for the documented automated actions. For steps involving external tools, user confirmation may be requested if required by repository or organizational policy. All document generation steps remain fully automated.
