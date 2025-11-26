@@ -18,6 +18,7 @@
       [paging]="{ pageSize: 15 }"
       [scrolling]="{ useNative: false }"
       [sorting]="{ mode: 'single' }"
+      (onContentReady)="onGridContentReady()"
     >
       >
       <dxo-pager [showPageSizeSelector]="false" [showInfo]="false" [allowedPageSizes]="[15]"></dxo-pager>

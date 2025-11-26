@@ -81,4 +81,44 @@ describe('MaterialsGptUploadsFacade', () => {
     facade.clearCatalogSuppliers();
     expect(store.dispatch).toHaveBeenCalledWith(UploadsActions.clearCatalogSuppliers());
   });
+
+  it('should call totalResultCountChange callback and dispatch loadFileUploads in getGridDataSource', async () => {
+    const mockState = {
+      pageSize: 10,
+      pageNumber: 1,
+      totalItems: 99,
+      items: [{ id: 1 }],
+    };
+
+    facade.fileUploads$ = new ReplaySubject(1);
+    (facade.fileUploads$ as ReplaySubject<any>).next(mockState);
+    const callback = jest.fn();
+    const dataSource = facade.getGridDataSource(callback);
+
+    const result = await dataSource.load({ skip: 0, take: 10, sort: [{ selector: 'fileName', desc: false }] });
+    expect(callback).toHaveBeenCalledWith(99);
+    expect(result).toEqual({ data: [{ id: 1 }], totalCount: 99 });
+    expect(store.dispatch).toHaveBeenCalledWith(
+      UploadsActions.loadFileUploads({ pageSize: 10, pageNumber: 1, sortBy: 'fileName', sortDirection: 'asc' })
+    );
+  });
+
+  it('should handle null sortBy and sortDirection when no sortDescriptor', async () => {
+    const mockState = {
+      pageSize: 10,
+      pageNumber: 1,
+      totalItems: 5,
+      items: [{ id: 2 }],
+    };
+    facade.fileUploads$ = new ReplaySubject(1);
+    (facade.fileUploads$ as ReplaySubject<any>).next(mockState);
+    const callback = jest.fn();
+    const dataSource = facade.getGridDataSource(callback);
+    const result = await dataSource.load({ skip: 0, take: 10 });
+    expect(callback).toHaveBeenCalledWith(5);
+    expect(result).toEqual({ data: [{ id: 2 }], totalCount: 5 });
+    expect(store.dispatch).toHaveBeenCalledWith(
+      UploadsActions.loadFileUploads({ pageSize: 10, pageNumber: 1, sortBy: null, sortDirection: null })
+    );
+  });
 });

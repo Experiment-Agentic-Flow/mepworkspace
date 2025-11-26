@@ -5,16 +5,14 @@ import { UploadStatus } from '@hcworkspace/quick-adds-assistant/uploads/model';
 import { Store } from '@ngrx/store';
 import { DxDataGridComponent, DxTooltipModule } from 'devextreme-angular';
 import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
-import CustomStore from 'devextreme/data/custom_store';
 import { RowClickEvent } from 'devextreme/ui/data_grid';
-import { filter, firstValueFrom, map } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ConfirmationPopupComponent } from '../confirmation-popup/confirmation-popup.component';
 import { DocumentTypeIconPipe } from '../../pipes/document-type-icon.pipe';
 import { UploadStatusTooltipPipe } from '../../pipes/upload-status-tooltip.pipe';
 import { UploadStatusClassPipe } from '../../pipes/upload-status-class.pipe';
 import { UploadStatusIconPipe } from '../../pipes/upload-status-icon.pipe';
-import { UploadsGridSortBy, UploadsGridSortDirection } from '@hcworkspace/materials-gpt/feedme/model';
+import CustomStore from 'devextreme/data/custom_store';
 
 @Component({
   selector: 'mep-uploads-grid',
@@ -51,43 +49,14 @@ export class UploadsGridComponent {
 
   ngOnInit(): void {
     this.subscribeToReloadUploads();
-    this.dataSource = new CustomStore({
-      key: 'id',
-      load: (loadOptions) => {
-        const page = Math.floor(loadOptions.skip / loadOptions.take) + 1;
-        const pageSize = loadOptions.take;
-
-        let sortBy: UploadsGridSortBy = null;
-        let sortDirection: UploadsGridSortDirection = null;
-        let sortDescriptor = loadOptions.sort[0];
-
-        if (sortDescriptor) {
-          sortBy = this.mapSortBy(sortDescriptor.selector);
-          sortDirection = this.mapSortDirection(sortDescriptor.desc);
-        }
-
-        this.uploadsFacade.clearFileUploads();
-        this.uploadsFacade.loadFileUploads(pageSize, page, sortBy, sortDirection);
-
-        return firstValueFrom(
-          this.uploadsFacade.fileUploads$.pipe(
-            filter((state) => state.pageSize === pageSize && state.pageNumber === page),
-            map((state) => {
-              this.totalResultCount = state.totalItems;
-              this.totalResultCountChange.emit(state.totalItems);
-              setTimeout(() => {
-                this.dataGrid.instance?.updateDimensions();
-              });
-
-              return {
-                data: state.items,
-                totalCount: state.totalItems,
-              };
-            })
-          )
-        );
-      },
+    this.dataSource = this.uploadsFacade.getGridDataSource((count) => {
+      this.totalResultCount = count;
+      this.totalResultCountChange.emit(count);
     });
+  }
+
+  onGridContentReady() {
+    this.dataGrid.instance?.updateDimensions();
   }
 
   delete(event: RowClickEvent): void {
@@ -112,25 +81,12 @@ export class UploadsGridComponent {
       .subscribe((reloadUploads) => {
         if (reloadUploads) {
           this.uploadsFacade.clearFileUploads();
+          this.dataGrid.instance.clearSorting();
+          this.dataGrid.instance.columnOption('uploadedAt', 'sortOrder', 'desc');
           this.dataGrid.instance.pageIndex(0);
           this.dataGrid.instance.refresh();
           this.uploadsFacade.resetReloadFileUploads();
         }
       });
-  }
-
-  private mapSortBy(selector: string): UploadsGridSortBy {
-    const sortByMap: Record<string, UploadsGridSortBy> = {
-      fileName: UploadsGridSortBy.FileName,
-      uploadedAt: UploadsGridSortBy.UploadedAt,
-      dateUploaded: UploadsGridSortBy.UploadedAt,
-      status: UploadsGridSortBy.Status,
-      documentType: UploadsGridSortBy.DocumentType,
-    };
-    return sortByMap[selector] ?? null;
-  }
-
-  private mapSortDirection(desc: boolean): UploadsGridSortDirection {
-    return desc ? UploadsGridSortDirection.Desc : UploadsGridSortDirection.Asc;
   }
 }
