@@ -13,11 +13,13 @@ describe('AssemblyFormulaRepository', () => {
   assembly.description = 'header';
   assembly.members = [assemblyMember];
   assembly.variables = [];
-  let costLibraryAssemblyService: jasmine.SpyObj<CostLibraryAssemblyService>;
+  let costLibraryAssemblyService: jest.Mocked<CostLibraryAssemblyService>;
   let repository: AssemblyFormulaRepository;
   
   beforeEach(() => {
-    costLibraryAssemblyService = jasmine.createSpyObj<CostLibraryAssemblyService>('CostLibraryAssemblyService', ['getById']);
+    costLibraryAssemblyService = {
+      getById: jest.fn()
+    } as any;
 
     TestBed.configureTestingModule({
       providers: [
@@ -30,7 +32,7 @@ describe('AssemblyFormulaRepository', () => {
 
   describe('getAssemblyFormulaById', () => {
     it('should load and cache formula', fakeAsync(() => {
-      costLibraryAssemblyService.getById.and.returnValue(of(assembly));
+      costLibraryAssemblyService.getById.mockReturnValue(of(assembly));
 
       let formula: any;
       repository.getAssemblyFormulaById('1').subscribe(f => formula = f);
@@ -38,7 +40,7 @@ describe('AssemblyFormulaRepository', () => {
       expect(formula).toBeTruthy();
 
       // second call should return cached value and not call service again
-      costLibraryAssemblyService.getById.calls.reset();
+      costLibraryAssemblyService.getById.mockReset();
       let cached: any;
       repository.getAssemblyFormulaById('1').subscribe(f => cached = f);
       tick();
@@ -48,7 +50,7 @@ describe('AssemblyFormulaRepository', () => {
 
     it('should propagate errors from the service', fakeAsync(() => {
       const err = new Error('not found');
-      costLibraryAssemblyService.getById.and.returnValue(throwError(() => err));
+      costLibraryAssemblyService.getById.mockReturnValue(throwError(() => err));
 
       let caught: any;
       repository.getAssemblyFormulaById('1').subscribe({
@@ -60,7 +62,7 @@ describe('AssemblyFormulaRepository', () => {
     }));
 
     it('reset should clear cached repository and force reload', fakeAsync(() => {
-      costLibraryAssemblyService.getById.and.returnValue(of(assembly));
+      costLibraryAssemblyService.getById.mockReturnValue(of(assembly));
 
       let formula: any;
       repository.getAssemblyFormulaById('1').subscribe(f => formula = f);
@@ -70,8 +72,8 @@ describe('AssemblyFormulaRepository', () => {
       repository.reset();
 
       // After reset the service must be called again
-      costLibraryAssemblyService.getById.calls.reset();
-      costLibraryAssemblyService.getById.and.returnValue(of(assembly));
+      costLibraryAssemblyService.getById.mockReset();
+      costLibraryAssemblyService.getById.mockReturnValue(of(assembly));
 
       let reloaded: any;
       repository.getAssemblyFormulaById('1').subscribe(f => reloaded = f);
@@ -87,7 +89,7 @@ describe('AssemblyFormulaRepository', () => {
       asmNoMembers.members = undefined;
       asmNoMembers.variables = [];
 
-      costLibraryAssemblyService.getById.and.returnValue(of(asmNoMembers));
+      costLibraryAssemblyService.getById.mockReturnValue(of(asmNoMembers));
 
       let formula: any;
       repository.getAssemblyFormulaById('2').subscribe(f => formula = f);
@@ -97,7 +99,7 @@ describe('AssemblyFormulaRepository', () => {
     }));
 
     it('returns undefined when service returns undefined', fakeAsync(() => {
-      costLibraryAssemblyService.getById.and.returnValue(of(undefined));
+      costLibraryAssemblyService.getById.mockReturnValue(of(undefined));
 
       let result: any;
       repository.getAssemblyFormulaById('1').subscribe(r => result = r);
@@ -108,7 +110,7 @@ describe('AssemblyFormulaRepository', () => {
 
   describe('getAssemblyMemberFormulaById', () => {
     it('should return member formula when present', fakeAsync(() => {
-      costLibraryAssemblyService.getById.and.returnValue(of(assembly));
+      costLibraryAssemblyService.getById.mockReturnValue(of(assembly));
 
       let formula: any;
       repository.getAssemblyMemberFormulaById('1', 'm1').subscribe(f => formula = f);
@@ -118,7 +120,7 @@ describe('AssemblyFormulaRepository', () => {
     }));
 
     it('should use cached repository when present', fakeAsync(() => {
-      costLibraryAssemblyService.getById.and.returnValue(of(assembly));
+      costLibraryAssemblyService.getById.mockReturnValue(of(assembly));
 
       // populate cache
       let formula: any;
@@ -127,7 +129,7 @@ describe('AssemblyFormulaRepository', () => {
       expect(formula).toBeTruthy();
 
       // now call member lookup which should use repository without calling service
-      costLibraryAssemblyService.getById.calls.reset();
+      costLibraryAssemblyService.getById.mockReset();
       let member: any;
       repository.getAssemblyMemberFormulaById('1', 'm1').subscribe(m => member = m);
       tick();
@@ -136,7 +138,7 @@ describe('AssemblyFormulaRepository', () => {
     }));
 
     it('returns undefined when service returns undefined', fakeAsync(() => {
-      costLibraryAssemblyService.getById.and.returnValue(of(undefined));
+      costLibraryAssemblyService.getById.mockReturnValue(of(undefined));
 
       let result: any;
       repository.getAssemblyMemberFormulaById('1', 'm1').subscribe(r => result = r);
@@ -147,7 +149,7 @@ describe('AssemblyFormulaRepository', () => {
 
   describe('deleteAssembly', () => {
     it('deleteAssembly should remove assembly and its members from repository', fakeAsync(() => {
-      costLibraryAssemblyService.getById.and.returnValue(of(assembly));
+      costLibraryAssemblyService.getById.mockReturnValue(of(assembly));
 
       let formula: any;
       repository.getAssemblyFormulaById('1').subscribe(f => formula = f);
@@ -158,8 +160,8 @@ describe('AssemblyFormulaRepository', () => {
       repository.deleteAssembly(assembly);
 
       // subsequent member lookup should reload via service
-      costLibraryAssemblyService.getById.calls.reset();
-      costLibraryAssemblyService.getById.and.returnValue(of(assembly));
+      costLibraryAssemblyService.getById.mockReset();
+      costLibraryAssemblyService.getById.mockReturnValue(of(assembly));
 
       let memberReloaded: any;
       repository.getAssemblyMemberFormulaById('1', 'm1').subscribe(m => memberReloaded = m);
@@ -172,7 +174,7 @@ describe('AssemblyFormulaRepository', () => {
 
   describe('deleteAssemblyMemberById', () => {
     it('deleteAssemblyMemberById should remove only the member', fakeAsync(() => {
-      costLibraryAssemblyService.getById.and.returnValue(of(assembly));
+      costLibraryAssemblyService.getById.mockReturnValue(of(assembly));
 
       let formula: any;
       repository.getAssemblyFormulaById('1').subscribe(f => formula = f);
@@ -181,7 +183,7 @@ describe('AssemblyFormulaRepository', () => {
       repository.deleteAssemblyMemberById('m1');
 
       // subsequent member lookup should return undefined from repository and not call service
-      costLibraryAssemblyService.getById.calls.reset();
+      costLibraryAssemblyService.getById.mockReset();
 
       let memberReloaded: any;
       repository.getAssemblyMemberFormulaById('1', 'm1').subscribe(m => memberReloaded = m);
