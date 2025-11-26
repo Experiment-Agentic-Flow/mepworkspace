@@ -114,6 +114,7 @@
   id="{{ action.id + 'Container' }}"
   #customButtonActionContainer
   data-test="customAction"
+  [ngClass]="action.useSignals ? action.isVisible() ? '' : 'hidden' : (action.hideItem$ | async) ? 'hidden' : ''"
 >
   <button
     #customButtonActionElement

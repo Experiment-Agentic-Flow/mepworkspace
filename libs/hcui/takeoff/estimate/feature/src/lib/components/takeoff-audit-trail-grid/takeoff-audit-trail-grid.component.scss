@@ -70,3 +70,7 @@
 ::ng-deep .dx-menu-items-container {
   cursor: default !important;
 }
+
+::ng-deep .dx-toolbar-item.dx-toolbar-button:has(.hidden) {
+  padding-inline-end: 0px !important;
+}

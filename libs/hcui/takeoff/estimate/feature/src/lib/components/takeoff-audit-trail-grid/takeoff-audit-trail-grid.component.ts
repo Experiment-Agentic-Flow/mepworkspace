@@ -458,9 +458,16 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         }),
         tooltip: computed(() => {
           const rows = this.selectedRowsSignal();
-          return rows.length == 1 && !rows.every((row) => !!row.annotationGroupId || row.catalog === Catalog.Typical)
-            ? this.translocoService.translate('estimateTakeoffFeature.linkButtonTooltip')
-            : this.translocoService.translate('estimateTakeoffFeature.disabledLinkButtonTooltip');
+          const defaultTranslation = this.translocoService.translate(
+            'estimateTakeoffFeature.disabledLinkButtonTooltip'
+          );
+          if (!rows || rows.length === 0) return defaultTranslation;
+          if (rows.length === 1 && rows[0].catalog === Catalog.Typical)
+            return this.translocoService.translate('estimateTakeoffFeature.typicalsDisabledLinkButtonTooltip');
+          if (rows.length == 1 && !rows.every((row) => !!row.annotationGroupId))
+            return this.translocoService.translate('estimateTakeoffFeature.linkButtonTooltip');
+
+          return defaultTranslation;
         }),
         itemClicked: (action: MEPToolbarItem) => {
           this.linkAnnotation();
@@ -517,23 +524,22 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
             } else {
               return this.translocoService.translate('estimateTakeoffFeature.unlinkButtonTooltip');
             }
-          } else {
-            return defaultTranslation;
           }
+
+          return defaultTranslation;
         }),
         itemClicked: (action: MEPToolbarItem) => {
           this.unlinkLineItemAnnotation();
         },
         isVisible: computed(() => {
           if (!this.hasGraphicalTakeoff) return false;
-
           const rows = this.selectedRowsSignal();
           if (!rows || rows.length === 0) return false;
-          const result =
-            (rows.length === 1 || rows.length > 1) &&
-            rows.every((row) => row.annotationGroupId && row.catalog !== Catalog.Typical);
 
-          return result;
+          return (
+            (rows.length === 1 || rows.length > 1) &&
+            rows.every((row) => row.annotationGroupId && row.catalog !== Catalog.Typical)
+          );
         }),
         imageSrc: 'assets/estimation/images/link-off.svg',
       } as Partial<MEPToolbarItem>),
