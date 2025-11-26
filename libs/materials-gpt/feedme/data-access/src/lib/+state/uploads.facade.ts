@@ -19,8 +19,8 @@ export class MaterialsGptUploadsFacade {
     this.store.dispatch(UploadsActions.uploadFiles({ files, documentType, catalogSupplierId }));
   }
 
-  loadFileUploads(pageSize: number, pageNumber: number) {
-    this.store.dispatch(UploadsActions.loadFileUploads({ pageSize, pageNumber }));
+  loadFileUploads(pageSize: number, pageNumber: number, sortBy: string, sortDirection: string): void {
+    this.store.dispatch(UploadsActions.loadFileUploads({ pageSize, pageNumber, sortBy, sortDirection }));
   }
 
   reloadFileUploadsGrid(): void {

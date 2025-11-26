@@ -1,6 +1,6 @@
 @use 'trimbleThemes/theme.scss' as *;
 
-.grid-container {
+.grid-container::ng-deep {
   .status-data-row,
   .document-type-data-row {
     min-width: 300px;
@@ -10,6 +10,18 @@
     gap: 4px;
     font-size: $font-size-12;
     font-weight: $font-weight-bold;
+  }
+
+  .dx-datagrid {
+    .dx-sort-down::before,
+    .dx-sort-up::before {
+      color: $col_black;
+      font-weight: $font-weight-bold;
+    }
+
+    .dx-column-indicators {
+      margin-top: 17px;
+    }
   }
 
   .uploaded {

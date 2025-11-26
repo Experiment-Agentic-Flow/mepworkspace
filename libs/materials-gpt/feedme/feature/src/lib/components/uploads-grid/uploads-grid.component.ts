@@ -14,6 +14,7 @@ import { DocumentTypeIconPipe } from '../../pipes/document-type-icon.pipe';
 import { UploadStatusTooltipPipe } from '../../pipes/upload-status-tooltip.pipe';
 import { UploadStatusClassPipe } from '../../pipes/upload-status-class.pipe';
 import { UploadStatusIconPipe } from '../../pipes/upload-status-icon.pipe';
+import { UploadsGridSortBy, UploadsGridSortDirection } from '@hcworkspace/materials-gpt/feedme/model';
 
 @Component({
   selector: 'mep-uploads-grid',
@@ -50,14 +51,23 @@ export class UploadsGridComponent {
 
   ngOnInit(): void {
     this.subscribeToReloadUploads();
-    this.uploadsFacade.clearFileUploads();
     this.dataSource = new CustomStore({
       key: 'id',
       load: (loadOptions) => {
         const page = Math.floor(loadOptions.skip / loadOptions.take) + 1;
         const pageSize = loadOptions.take;
 
-        this.uploadsFacade.loadFileUploads(pageSize, page);
+        let sortBy: UploadsGridSortBy = null;
+        let sortDirection: UploadsGridSortDirection = null;
+        let sortDescriptor = loadOptions.sort[0];
+
+        if (sortDescriptor) {
+          sortBy = this.mapSortBy(sortDescriptor.selector);
+          sortDirection = this.mapSortDirection(sortDescriptor.desc);
+        }
+
+        this.uploadsFacade.clearFileUploads();
+        this.uploadsFacade.loadFileUploads(pageSize, page, sortBy, sortDirection);
 
         return firstValueFrom(
           this.uploadsFacade.fileUploads$.pipe(
@@ -68,6 +78,7 @@ export class UploadsGridComponent {
               setTimeout(() => {
                 this.dataGrid.instance?.updateDimensions();
               });
+
               return {
                 data: state.items,
                 totalCount: state.totalItems,
@@ -106,5 +117,20 @@ export class UploadsGridComponent {
           this.uploadsFacade.resetReloadFileUploads();
         }
       });
+  }
+
+  private mapSortBy(selector: string): UploadsGridSortBy {
+    const sortByMap: Record<string, UploadsGridSortBy> = {
+      fileName: UploadsGridSortBy.FileName,
+      uploadedAt: UploadsGridSortBy.UploadedAt,
+      dateUploaded: UploadsGridSortBy.UploadedAt,
+      status: UploadsGridSortBy.Status,
+      documentType: UploadsGridSortBy.DocumentType,
+    };
+    return sortByMap[selector] ?? null;
+  }
+
+  private mapSortDirection(desc: boolean): UploadsGridSortDirection {
+    return desc ? UploadsGridSortDirection.Desc : UploadsGridSortDirection.Asc;
   }
 }
