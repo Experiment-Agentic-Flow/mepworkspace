@@ -1,4 +1,19 @@
-<div class="mike-test-comp5-container">
+<!-- Corsa_Dev_TestPage5: Test page 5 feature flag -->
+@if (showTestPage()) {
+  <div class="page-container">
+    
+    <!-- Page Header -->
+    <div class="page-header">
+      <div class="header-content">
+        <div>
+          <h1>Mike Test Page 5</h1>
+          <p class="subtitle">Dashboard with Charts and Progress Indicators</p>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Page Content -->
+    <div class="content">
     <div class="dashboard-flex-container">
         <div class="dashboard-card">
             <p [style.fontWeight]="'bold'">Active Work Packages</p>
@@ -65,4 +80,18 @@
         </div>
         <div id="chartName">{{ chartName }}</div>
     </div>
+  </div>
+  
 </div>
+} @else {
+  <div class="page-container">
+    <div class="page-header">
+      <div class="header-content">
+        <div>
+          <h1>Feature Not Available</h1>
+          <p class="subtitle">This test page is currently disabled via feature flag.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+}

@@ -3,7 +3,7 @@ import { FieldUtils, FocusHelper } from '@hcworkspace/ecui/utils-common';
 import { BsComboBoxComponent } from "../bs-combobox/bs-combobox.component";
 import { ModalAdapterComponent } from '../modals/modal-adapter';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { NgFor, NgIf } from '@angular/common';
+
 import { SecondaryButtonComponent } from '../buttons/secondary-button/secondary-button.component';
 import { PrimaryButtonComponent } from '../buttons/primary-button/primary-button.component';
 
@@ -52,7 +52,7 @@ export interface ChooseBoxAccept {
   selector: 'twineworkspace-choose-box',
   templateUrl: './choosebox.component.html',
   styleUrls: ['./choosebox.component.scss'],
-  imports: [TranslocoDirective, NgFor, NgIf, BsComboBoxComponent, SecondaryButtonComponent, PrimaryButtonComponent]
+  imports: [TranslocoDirective, BsComboBoxComponent, SecondaryButtonComponent, PrimaryButtonComponent]
 })
 export class ChooseBoxComponent implements AfterViewInit, ModalAdapterComponent {
   constructor() {

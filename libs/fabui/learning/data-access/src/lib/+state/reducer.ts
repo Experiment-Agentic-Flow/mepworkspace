@@ -1,15 +1,26 @@
 import { createReducer, on } from '@ngrx/store';
+import { Project } from '../models/project.model';
+import { User } from '../models/user.model';
+import { Task } from '../models/task.model';
 import * as DataAccessActions from './actions';
 
 export const FABUI_FEATURE_KEY = 'fabuiDataAccess';
 
 export interface DataAccessState {
   sampleStrings: string[];
+  projects: Project[];
+  users: User[];
+  tasks: Task[];
+  loading: boolean;
   error: any;
 }
 
 export const initialState: DataAccessState = {
   sampleStrings: [],
+  projects: [],
+  users: [],
+  tasks: [],
+  loading: false,
   error: null,
 };
 
@@ -22,6 +33,78 @@ export const dataAccessReducer = createReducer(
   })),
   on(DataAccessActions.getSampleStringsFailure, (state, { error }) => ({
     ...state,
+    error,
+  })),
+  
+  // Projects
+  on(DataAccessActions.getProjects, (state) => ({
+    ...state,
+    loading: true,
+    error: null,
+  })),
+  on(DataAccessActions.getProjectsSuccess, (state, { projects }) => ({
+    ...state,
+    projects,
+    loading: false,
+    error: null,
+  })),
+  on(DataAccessActions.getProjectsFailure, (state, { error }) => ({
+    ...state,
+    loading: false,
+    error,
+  })),
+  
+  // Users
+  on(DataAccessActions.getUsers, (state) => ({
+    ...state,
+    loading: true,
+    error: null,
+  })),
+  on(DataAccessActions.getUsersSuccess, (state, { users }) => ({
+    ...state,
+    users,
+    loading: false,
+    error: null,
+  })),
+  on(DataAccessActions.getUsersFailure, (state, { error }) => ({
+    ...state,
+    loading: false,
+    error,
+  })),
+  
+  // Tasks
+  on(DataAccessActions.getTasks, (state) => ({
+    ...state,
+    loading: true,
+    error: null,
+  })),
+  on(DataAccessActions.getTasksSuccess, (state, { tasks }) => ({
+    ...state,
+    tasks,
+    loading: false,
+    error: null,
+  })),
+  on(DataAccessActions.getTasksFailure, (state, { error }) => ({
+    ...state,
+    loading: false,
+    error,
+  })),
+  
+  // Create Project
+  on(DataAccessActions.createProject, (state) => ({
+    ...state,
+    loading: true,
+    error: null,
+  })),
+  on(DataAccessActions.createProjectSuccess, (state, { project }) => ({
+    ...state,
+    projects: [...state.projects, project],
+    loading: false,
+    error: null,
+  })),
+  on(DataAccessActions.createProjectFailure, (state, { error }) => ({
+    ...state,
+    loading: false,
     error,
   }))
 );

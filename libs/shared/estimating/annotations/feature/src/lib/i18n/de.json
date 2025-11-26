@@ -14,7 +14,8 @@
     "unknown": "Unbekannt",
     "takeoff": "[Takeoff]",
     "workspaces": "[Workspaces]",
-    "pathways": "[Pathways]"
+    "pathways": "[Pathways]",
+    "avoidanceAreas": "[Avoidance Areas]"
   },
   "views": {
     "views": "Ansichten"

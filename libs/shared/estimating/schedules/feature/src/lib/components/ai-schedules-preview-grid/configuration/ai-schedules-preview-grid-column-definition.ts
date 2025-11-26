@@ -8,7 +8,7 @@ export class AiSchedulesPreviewGridColumnDefinition {
 
   get designationDescription() {
     return createColumnOptions({
-      caption: this.translocoService.translate('assemblies.designationsAutoCreate.description'),
+      caption: this.translocoService.translate('schedules.scheduleReader.description'),
       dataField: 'description',
       allowResizing: false,
       allowSorting: false,

@@ -2,66 +2,77 @@
   <div class="col mt-3 mb-3" *transloco="let tl; read:'sortingPanel'">
     <div #wbsListDropdown id="wbsListDropdown" class="row align-items-center mb-1">
       <div class="col mr-2">
-        <field-list-dropdown #fieldListDropdownPanel *ngIf="isEditable; else nonSelectableRowLabel"
-          [id]="'fieldList'" [displayCategories]="fieldInfoDisplayCategories" [disabledMembers]="disabledMembers"
-          placeholder="{{tl('placeholderToSelectField')}}" title="{{tl('placeholderToSelectField')}}" width="100%" height="40px"
-          (itemSelected)="onFieldSelection($event)">
-        </field-list-dropdown>
-      </div>
-      <ng-template #nonSelectableRowLabel>
-        <div #selectedFieldlabel id="selectedFieldlabel" class="row">
-          <div class="col mr-2 text-truncate">
-            <span class="unit-row-label text-truncate"> {{editingViewSortInfo.viewSortInfo.fieldDisplayName}} </span>
+        @if (isEditable) {
+          <field-list-dropdown #fieldListDropdownPanel
+            [id]="'fieldList'" [displayCategories]="fieldInfoDisplayCategories" [disabledMembers]="disabledMembers"
+            placeholder="{{tl('placeholderToSelectField')}}" title="{{tl('placeholderToSelectField')}}" width="100%" height="40px"
+            (itemSelected)="onFieldSelection($event)">
+          </field-list-dropdown>
+        } @else {
+          <div #selectedFieldlabel id="selectedFieldlabel" class="row">
+            <div class="col mr-2 text-truncate">
+              <span class="unit-row-label text-truncate"> {{editingViewSortInfo.viewSortInfo.fieldDisplayName}} </span>
+            </div>
           </div>
-        </div>
-      </ng-template>
+        }
+      </div>
       <div class="col-auto" [hidden]="editingViewSortInfo.isNewSortRow">
-        <i *ngIf="showTrashIcon" id="trash" class="cursor-pointer ticons ticons-solid_trash mr-4" tabindex="0" style="font-size: 16px; color: #7b7a86"
-        click-on-enter-or-space (click)="sortRemoved.emit(editingViewSortInfo)" (keypress)="onExpandorCollapseRowInfoKeypress($event)"></i>
+        @if (showTrashIcon) {
+          <i id="trash" class="cursor-pointer ticons ticons-solid_trash mr-4" tabindex="0" style="font-size: 16px; color: #7b7a86"
+          click-on-enter-or-space (click)="sortRemoved.emit(editingViewSortInfo)" (keypress)="onExpandorCollapseRowInfoKeypress($event)"></i>
+        }
       </div>
       <div class="col-auto" id="sortRow-expandCollapseIcon">
         <i #expandCollapseIcon id="expandCollapseIcon-{{editingViewSortInfo.name}}" class="cursor-pointer" style="font-size: 24px;"
           [ngClass]="editingViewSortInfo?.isExpanded ? 'ticons ticons-chevron_down' : 'ticons ticons-chevron_right'"
           click-on-enter-or-space (click)="expandOrCollapseRowInfo()" (keypress)="onExpandorCollapseRowInfoKeypress($event)"
-          tabindex="0"></i>
+        tabindex="0"></i>
       </div>
     </div>
-    <div #expandedRow id="expandedRow" *ngIf="editingViewSortInfo?.isExpanded"
-      class="row align-items-center justify-content-between">
-      <div class="col">
-        <div class="row  align-items-center justify-content-between" [ngClass]="{'disabled':isEditable}">
-          <div [ngClass]="showingSeparatorControls ? 'col-3' : 'col-4'">
-            <div class="row align-items-center">
-              <div #sortAscending class="col-auto mr-3 focus-icon cursor-pointer" title="{{tl('ascendingIconTooltip')}}" id="sortAscending-{{editingViewSortInfo.name}}"
-                tabindex="0" click-on-enter-or-space (click)="toggleSortDirection(sortAscending)">
-                <i class="ticons ticons-sort_ascending sort-icon" id= "sortRow-ascendingIcon"
-                  [ngClass]="(editingViewSortInfo?.descending === false) ? 'sort-selected' :''"></i>
-              </div>
-              <div #sortDescending class="col-auto mr-3 cursor-pointer focus-icon" title="{{tl('descendingIconTooltip')}}" id="sortDescending-{{editingViewSortInfo.name}}"
-                tabindex="0" click-on-enter-or-space (click)="toggleSortDirection(sortDescending)">
-                <i class="ticons ticons-sort_decending sort-icon" id= "sortRow-descendingIcon"
-                  [ngClass]="(editingViewSortInfo?.descending === true) ? 'sort-selected' :''"></i>
-              </div>
-            </div>
-          </div>
-          <div [ngClass]="showingSeparatorControls ? 'col-4' : 'col-8'">
-            <div class="col cursor-pointer">
+    @if (editingViewSortInfo?.isExpanded) {
+      <div #expandedRow id="expandedRow"
+        class="row align-items-center justify-content-between">
+        <div class="col">
+          <div class="row  align-items-center justify-content-between" [ngClass]="{'disabled':isEditable}">
+            <div [ngClass]="showingSeparatorControls ? 'col-3' : 'col-4'">
               <div class="row align-items-center">
-                <span class="col-auto mr-2 group-by" title="{{ tl('groupByTooltip') }}">{{ tl('groupBy') }}</span>
-                <div id="toggleGroupingSwitch-{{editingViewSortInfo.name}}" tabindex="0" (keyup)="onToggleGroupKeyup($event)"
-                  (click)="toggleGroupingInfo()">
-                  <i id="sortRow-toggleOff" class="ticons ticons-toggle_off col-auto toggle-icon" *ngIf="!editingViewSortInfo.grouping"></i>
-                  <i id="sortRow-toggleOn" class="ticons ticons-toggle_on col-auto toggle-icon" *ngIf="editingViewSortInfo.grouping"
-                    style="color: #005f9e;"></i>
+                <div #sortAscending class="col-auto mr-3 focus-icon cursor-pointer" title="{{tl('ascendingIconTooltip')}}" id="sortAscending-{{editingViewSortInfo.name}}"
+                  tabindex="0" click-on-enter-or-space (click)="toggleSortDirection(sortAscending)">
+                  <i class="ticons ticons-sort_ascending sort-icon" id= "sortRow-ascendingIcon"
+                  [ngClass]="(editingViewSortInfo?.descending === false) ? 'sort-selected' :''"></i>
+                </div>
+                <div #sortDescending class="col-auto mr-3 cursor-pointer focus-icon" title="{{tl('descendingIconTooltip')}}" id="sortDescending-{{editingViewSortInfo.name}}"
+                  tabindex="0" click-on-enter-or-space (click)="toggleSortDirection(sortDescending)">
+                  <i class="ticons ticons-sort_decending sort-icon" id= "sortRow-descendingIcon"
+                  [ngClass]="(editingViewSortInfo?.descending === true) ? 'sort-selected' :''"></i>
                 </div>
               </div>
             </div>
+            <div [ngClass]="showingSeparatorControls ? 'col-4' : 'col-8'">
+              <div class="col cursor-pointer">
+                <div class="row align-items-center">
+                  <span class="col-auto mr-2 group-by" title="{{ tl('groupByTooltip') }}">{{ tl('groupBy') }}</span>
+                  <div id="toggleGroupingSwitch-{{editingViewSortInfo.name}}" tabindex="0" (keyup)="onToggleGroupKeyup($event)"
+                    (click)="toggleGroupingInfo()">
+                    @if (!editingViewSortInfo.grouping) {
+                      <i id="sortRow-toggleOff" class="ticons ticons-toggle_off col-auto toggle-icon"></i>
+                    }
+                    @if (editingViewSortInfo.grouping) {
+                      <i id="sortRow-toggleOn" class="ticons ticons-toggle_on col-auto toggle-icon"
+                      style="color: #005f9e;"></i>
+                    }
+                  </div>
+                </div>
+              </div>
+            </div>
+            @if (showingSeparatorControls) {
+              <div class="col-5">
+                <label for="separator-count" class="separator-label" title="{{ tl('separatorsTooltip') }}">{{tl('separators') + ': '}}</label>
+                <input id="separator-count" [disabled]="!editingViewSortInfo.grouping" class="separator-input" type="number" min="0" max="9" step="1" [(ngModel)]="editingViewSortInfo.separatorCount" (change)="onChangeSeparatorCount()"/>
+              </div>
+            }
           </div>
-          <div *ngIf="showingSeparatorControls" class="col-5">
-            <label for="separator-count" class="separator-label" title="{{ tl('separatorsTooltip') }}">{{tl('separators') + ': '}}</label>
-            <input id="separator-count" [disabled]="!editingViewSortInfo.grouping" class="separator-input" type="number" min="0" max="9" step="1" [(ngModel)]="editingViewSortInfo.separatorCount" (change)="onChangeSeparatorCount()"/>
-          </div>
+        </div>
       </div>
-    </div>
+    }
   </div>
-</div>

@@ -4,7 +4,6 @@ import { By } from '@angular/platform-browser';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-styles/api';
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
-import { AISchedule } from '@hcworkspace/shared/estimating/content/assembly-library/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { SchedulesDrawingThumbnailsListComponent } from '../../components/schedules-drawing-thumbnails-list/schedules-drawing-thumbnails-list.component';
 import { MockComponent, MockModule, MockService } from 'ng-mocks';
@@ -24,6 +23,7 @@ import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
 import { AiSchedulesPreviewPanelComponent } from '../../components/ai-schedules-preview-panel/ai-schedules-preview-panel.component';
 import { SchedulesFacade } from '@hcworkspace/shared/estimating/schedules/data-access';
 import { AiScheduleReaderComponent } from './ai-schedule-reader.component';
+import { AISchedule } from '@hcworkspace/shared/estimating/schedules/model';
 
 describe('AiScheduleReaderComponent ', () => {
   let component: AiScheduleReaderComponent;
@@ -62,6 +62,7 @@ describe('AiScheduleReaderComponent ', () => {
       showAISchedulesPreviewPanel: signal(false),
       aiSelectedDrawing: signal(null),
       aiSchedules: signal([]),
+      currentSchedule: signal(null),
       createAiDesignationsSuccess$: EMPTY,
     });
 
@@ -273,10 +274,11 @@ describe('AiScheduleReaderComponent ', () => {
 
       fixture.detectChanges();
 
-      expect(component.aiScheduleTitle).toBe('Schedule 1');
       expect(component.getAiSchedulesSuccess).toBe(true);
       expect(component.processSchedulesButtonDisabled).toBe(false);
-      expect(component.currentSchedule).toEqual(aiSchedules[0]);
+      expect(component.scheduleLoaded).toBe(true);
+      expect(component.noResultsFound).toBe(false);
+      expect(component.aiSchedules).toEqual(aiSchedules);
     });
 
     it('should set noResultsFound to true when aiSchedules changes and is for the current drawing and there are no designations', () => {
@@ -295,9 +297,12 @@ describe('AiScheduleReaderComponent ', () => {
 
       expect(component.noResultsFound).toBe(true);
       expect(component.scheduleLoaded).toBe(false);
+      expect(component.getAiSchedulesSuccess).toBe(false);
+      expect(component.processSchedulesButtonDisabled).toBe(true);
+      expect(component.aiSchedules).toBeNull();
     });
 
-    it('should set current schedule to null if there are no schedules for the current drawing', () => {
+    it('should set aiSchedules to null if there are no schedules for the current drawing', () => {
       const schedulesFacade = TestBed.inject(SchedulesFacade);
       const fixture = TestBed.createComponent(AiScheduleReaderComponent);
       const component = fixture.componentInstance;
@@ -312,13 +317,13 @@ describe('AiScheduleReaderComponent ', () => {
 
       fixture.detectChanges();
 
-      expect(component.aiScheduleTitle).toBe('');
+      expect(component.aiSchedules).toBeNull();
       expect(component.getAiSchedulesSuccess).toBe(false);
       expect(component.processSchedulesButtonDisabled).toBe(true);
-      expect(component.currentSchedule).toBeNull();
+      expect(component.scheduleLoaded).toBe(false);
     });
 
-    it('should update aiScheduleTitle to empty string when aiSchedules is empty', () => {
+    it('should set aiSchedules to null when aiSchedules is empty', () => {
       const schedulesFacade = TestBed.inject(SchedulesFacade);
       const fixture = TestBed.createComponent(AiScheduleReaderComponent);
       const component = fixture.componentInstance;
@@ -333,12 +338,13 @@ describe('AiScheduleReaderComponent ', () => {
 
       fixture.detectChanges();
 
-      expect(component.aiScheduleTitle).toBe('');
+      expect(component.aiSchedules).toBeNull();
       expect(component.getAiSchedulesSuccess).toBe(false);
       expect(component.processSchedulesButtonDisabled).toBe(true);
+      expect(component.scheduleLoaded).toBe(false);
     });
 
-    it('should update aiScheduleTitle to empty string when selected Drawing is null', () => {
+    it('should set aiSchedules to null when selected Drawing is null', () => {
       const schedulesFacade = TestBed.inject(SchedulesFacade);
       const fixture = TestBed.createComponent(AiScheduleReaderComponent);
       const component = fixture.componentInstance;
@@ -353,9 +359,60 @@ describe('AiScheduleReaderComponent ', () => {
 
       fixture.detectChanges();
 
-      expect(component.aiScheduleTitle).toBe('');
+      expect(component.aiSchedules).toBeNull();
       expect(component.getAiSchedulesSuccess).toBe(false);
       expect(component.processSchedulesButtonDisabled).toBe(true);
+      expect(component.scheduleLoaded).toBe(false);
+    });
+
+    it('should filter out schedules without designations and only include those with valid designations', () => {
+      const schedulesFacade = TestBed.inject(SchedulesFacade);
+      const fixture = TestBed.createComponent(AiScheduleReaderComponent);
+      const component = fixture.componentInstance;
+
+      const aiSchedules: AISchedule[] = [
+        { id: 'schedule1', drawingId: 'drawing1', designations: [], name: 'Schedule 1' },
+        { id: 'schedule2', drawingId: 'drawing1', designations: [<any>{ id: '123' }], name: 'Schedule 2' },
+        { id: 'schedule3', drawingId: 'drawing1', designations: null, name: 'Schedule 3' },
+        { id: 'schedule4', drawingId: 'drawing1', designations: [<any>{ id: '456' }], name: 'Schedule 4' },
+      ];
+
+      jest.spyOn(schedulesFacade, 'aiSchedules').mockReturnValue(aiSchedules);
+      jest.spyOn(schedulesFacade, 'aiSelectedDrawing').mockReturnValue({ id: 'drawing1' } as Drawing);
+
+      fixture.detectChanges();
+
+      expect(component.aiSchedules).toHaveLength(2);
+      expect(component.aiSchedules[0].id).toBe('schedule2');
+      expect(component.aiSchedules[1].id).toBe('schedule4');
+      expect(component.getAiSchedulesSuccess).toBe(true);
+      expect(component.processSchedulesButtonDisabled).toBe(false);
+      expect(component.scheduleLoaded).toBe(true);
+      expect(component.noResultsFound).toBe(false);
+    });
+
+    it('should filter schedules from multiple drawings and only show those matching the selected drawing with designations', () => {
+      const schedulesFacade = TestBed.inject(SchedulesFacade);
+      const fixture = TestBed.createComponent(AiScheduleReaderComponent);
+      const component = fixture.componentInstance;
+
+      const aiSchedules: AISchedule[] = [
+        { id: 'schedule1', drawingId: 'drawing1', designations: [<any>{ id: '123' }], name: 'Schedule 1' },
+        { id: 'schedule2', drawingId: 'drawing2', designations: [<any>{ id: '456' }], name: 'Schedule 2' },
+        { id: 'schedule3', drawingId: 'drawing1', designations: [], name: 'Schedule 3' },
+        { id: 'schedule4', drawingId: 'drawing1', designations: [<any>{ id: '789' }], name: 'Schedule 4' },
+      ];
+
+      jest.spyOn(schedulesFacade, 'aiSchedules').mockReturnValue(aiSchedules);
+      jest.spyOn(schedulesFacade, 'aiSelectedDrawing').mockReturnValue({ id: 'drawing1' } as Drawing);
+
+      fixture.detectChanges();
+
+      expect(component.aiSchedules).toHaveLength(2);
+      expect(component.aiSchedules[0].id).toBe('schedule1');
+      expect(component.aiSchedules[1].id).toBe('schedule4');
+      expect(component.getAiSchedulesSuccess).toBe(true);
+      expect(component.processSchedulesButtonDisabled).toBe(false);
     });
 
     it('should call createAiDesignationsHub with the selectedEstimateId and userId', () => {
@@ -426,30 +483,75 @@ describe('AiScheduleReaderComponent ', () => {
   });
 
   describe('onProcessSchedulesButtonClicked', () => {
-    it('should emit processButtonClicked with the current schedule', () => {
-      initComponent();
-      component.currentSchedule = {
+    it('should emit processButtonClicked with the locally captured schedule', () => {
+      const mockSchedule = {
         id: 'schedule-1',
         drawingId: 'drawing-1',
         designations: [<any>{ id: '12345' }],
         name: 'Schedule 1',
       };
+      
+      schedulesFacade.currentSchedule = signal(mockSchedule);
+      jest.spyOn(schedulesFacade, 'currentSchedule').mockReturnValue(mockSchedule);
+      
+      initComponent();
+      
+      fixture.detectChanges();
+      
       estimatesApi.selectedEstimateId = signal('estimate-1');
       schedulesFacade.aiSelectedDrawing = signal({ id: 'drawing-1' } as Drawing);
 
-      // Spy on the facade method
       jest.spyOn(component.processButtonClicked, 'emit');
 
-      // Call the method
       component.onProcessSchedulesButtonClicked({});
 
-      // Verify the facade method was called
-      expect(component.processButtonClicked.emit).toHaveBeenCalledWith( {
-        id: 'schedule-1',
-        drawingId: 'drawing-1',
-        designations: [<any>{ id: '12345' }],
-        name: 'Schedule 1',
-      });
+      expect(component.processButtonClicked.emit).toHaveBeenCalledWith(mockSchedule);
+      expect(component.currentSchedule).toEqual(mockSchedule);
+    });
+
+    it('should capture currentSchedule from facade when it becomes available', () => {
+      const mockSchedule = {
+        id: 'schedule-2',
+        drawingId: 'drawing-2',
+        designations: [<any>{ id: '67890' }],
+        name: 'Schedule 2',
+      };
+      
+      const schedulesFacade = TestBed.inject(SchedulesFacade);
+      schedulesFacade.currentSchedule = signal(mockSchedule);
+      jest.spyOn(schedulesFacade, 'currentSchedule').mockReturnValue(mockSchedule);
+      
+      const fixture = TestBed.createComponent(AiScheduleReaderComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      
+      expect(component.currentSchedule).toEqual(mockSchedule);
+    });
+
+    it('should not overwrite currentSchedule when facade returns null', () => {
+      const schedulesFacade = TestBed.inject(SchedulesFacade);
+      const mockSchedule = {
+        id: 'schedule-3',
+        drawingId: 'drawing-3',
+        designations: [<any>{ id: '11111' }],
+        name: 'Schedule 3',
+      };
+      
+      schedulesFacade.currentSchedule = signal(mockSchedule);
+      jest.spyOn(schedulesFacade, 'currentSchedule').mockReturnValue(mockSchedule);
+      
+      const fixture = TestBed.createComponent(AiScheduleReaderComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      
+      expect(component.currentSchedule).toEqual(mockSchedule);
+      
+      jest.spyOn(schedulesFacade, 'currentSchedule').mockReturnValue(null);
+      schedulesFacade.currentSchedule = signal(null);
+      
+      fixture.detectChanges();
+      
+      expect(component.currentSchedule).toEqual(mockSchedule);
     });
   });
 
@@ -524,6 +626,7 @@ describe('AiScheduleReaderComponent ', () => {
       jest.spyOn(schedulesFacade, 'getAiDesignations');
       component.getAiSchedulesSuccess = true;
       component.noResultsFound = true;
+      component.forceUniqueScheduleNames = true;
 
       // Call the method with a mock event
       component.onSelectionRectangleSubmit({ drawingSnapshotUrl: 'mock-drawing-snapshot-url' });
@@ -533,7 +636,7 @@ describe('AiScheduleReaderComponent ', () => {
         drawingId: '123',
         snapshotImageUrl: 'mock-drawing-snapshot-url',
         estimateId: '456',
-      });
+      }, true);
       expect(component.getAiSchedulesSuccess).toBe(false);
       expect(component.noResultsFound).toBe(false);
     });

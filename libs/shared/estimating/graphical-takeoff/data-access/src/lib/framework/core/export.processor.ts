@@ -1,6 +1,7 @@
 ﻿import { Injectable } from '@angular/core';
 import { AnnotationGroup, UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { Drawing, DrawingOverlay, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
+import { ExportDrawingOptions } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { FabricObject } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { ImageService } from '@hcworkspace/shared/utilities/image';
 import jsPDF from 'jspdf';
@@ -33,10 +34,10 @@ export class ExportProcessor {
     private legendProcessor: LegendProcessor
   ) {}
 
-  async createCanvasForExport(drawing: Drawing, annotationGroups: AnnotationGroup[]) {
+  async createCanvasForExport(drawing: Drawing, annotationGroups: AnnotationGroup[], options: ExportDrawingOptions) {
     const canvas = await this.createCanvasFromDrawing(drawing);
 
-    await this.addAnnotationsToCanvas(canvas, drawing, annotationGroups);
+    await this.addAnnotationsToCanvas(canvas, drawing, annotationGroups, options);
     canvas.requestRenderAll();
 
     return canvas;
@@ -100,7 +101,8 @@ export class ExportProcessor {
   async getAnnotationsImage(
     drawing: Drawing,
     annotationGroups: AnnotationGroup[],
-    dimensions: { width: number; height: number }
+    dimensions: { width: number; height: number },
+    options: ExportDrawingOptions
   ) {
     const canvas = new fabric.Canvas(null, {
       renderOnAddRemove: false,
@@ -109,7 +111,7 @@ export class ExportProcessor {
     canvas.setWidth(dimensions.width);
     canvas.setHeight(dimensions.height);
 
-    await this.addAnnotationsToCanvas(canvas, drawing, annotationGroups);
+    await this.addAnnotationsToCanvas(canvas, drawing, annotationGroups, options);
 
     const dataUrl = this.canvasToDataURL(canvas, 'PNG');
     canvas.dispose();
@@ -178,10 +180,19 @@ export class ExportProcessor {
     });
   }
 
-  private async addAnnotationsToCanvas(canvas: fabric.Canvas, drawing: Drawing, annotationGroups: AnnotationGroup[]) {
+  private async addAnnotationsToCanvas(
+    canvas: fabric.Canvas,
+    drawing: Drawing,
+    annotationGroups: AnnotationGroup[],
+    options: ExportDrawingOptions
+  ) {
     const annotationObjects = await this.annotationObjectLoader.load(annotationGroups, { canvas, clearCanvas: false });
 
     this.connection.bindConnectedObjects(annotationObjects, true);
+
+    if ('includeVerticalLengths' in options) {
+      this.decoration.showAdderAndElevation = options.includeVerticalLengths;
+    }
     this.decoration.bindObjectDecorations(annotationObjects, drawing.scale);
 
     const legendObject = await this.legendProcessor.generateActiveLegendOnCanvas(
