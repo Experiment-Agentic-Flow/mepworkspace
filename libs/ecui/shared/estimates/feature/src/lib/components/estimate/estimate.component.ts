@@ -1315,7 +1315,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
     //Load the estimate metadata first
     this.estimateService.getById(estimateId).subscribe((estimate) => {
-      if(!estimate) {
+      if(estimate) {
         this.setEstimateMetadata(estimate);
         this.loadEstimateData(estimate.id, estimate.projectId);
       } else {
