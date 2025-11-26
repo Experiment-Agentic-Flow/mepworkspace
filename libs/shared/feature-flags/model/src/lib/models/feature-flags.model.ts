@@ -45,7 +45,6 @@ export interface IFeatureToggle {
   Corsa_ProjectDetails_ViewToggle: boolean; // Grid/List view toggle for model files
   Corsa_ProjectDetails_AdvancedFiltering: boolean; // Advanced filter toolbar (type, status, archived)
   Corsa_ProjectDetails_Sidebar: boolean; // Project details information sidebar
-  Corsa_ProjectDetails_3DViewer: boolean; // Embedded 3D model viewer with Trimble Connect integration
 
   // Corsa (FAB UI) Feature Flags - Development/Test Components
   Corsa_Dev_TestPage1: boolean; // Mike test page 1: Page layout standards
@@ -53,6 +52,8 @@ export interface IFeatureToggle {
   Corsa_Dev_TestPage3: boolean; // Mike test page 3: Work package status chart (DevExtreme pie chart)
   Corsa_Dev_TestPage4: boolean; // Mike test page 4: Work packages data grid (DevExtreme grid)
   Corsa_Dev_TestPage5: boolean; // Mike test page 5: Dashboard with charts and progress indicators
+
+  TruEst_ReplaceAssembly: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -109,7 +110,6 @@ export class FeatureToggleData implements IFeatureToggle {
   Corsa_ProjectDetails_ViewToggle: boolean; // Grid/List view toggle for model files
   Corsa_ProjectDetails_AdvancedFiltering: boolean; // Advanced filter toolbar (type, status, archived)
   Corsa_ProjectDetails_Sidebar: boolean; // Project details information sidebar
-  Corsa_ProjectDetails_3DViewer: boolean; // Embedded 3D model viewer with Trimble Connect integration
 
   // Corsa (FAB UI) Feature Flags - Development/Test Components
   Corsa_Dev_TestPage1: boolean; // Mike test page 1: Page layout standards
@@ -117,6 +117,8 @@ export class FeatureToggleData implements IFeatureToggle {
   Corsa_Dev_TestPage3: boolean; // Mike test page 3: Work package status chart (DevExtreme pie chart)
   Corsa_Dev_TestPage4: boolean; // Mike test page 4: Work packages data grid (DevExtreme grid)
   Corsa_Dev_TestPage5: boolean; // Mike test page 5: Dashboard with charts and progress indicators
+
+  TruEst_ReplaceAssembly: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -157,6 +159,7 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_Designations_AutoCreate: false,
   TruEst_DEV_Designations_AutoCreate_MR: false,
   C2F_Repair: false,
+  TruEst_ReplaceAssembly: false,
   
   // Corsa (FAB UI) Feature Flags - Projects Area (controlled by Statsig at runtime)
   Corsa_Projects_StatsCards: false,           // Stats cards - enable via Statsig for testing/production
@@ -172,7 +175,6 @@ export const initialFeatureData: FeatureToggleData = {
   Corsa_ProjectDetails_ViewToggle: false,         // View toggle - enable via Statsig for testing/production
   Corsa_ProjectDetails_AdvancedFiltering: false,  // Advanced filtering - enable via Statsig for testing/production
   Corsa_ProjectDetails_Sidebar: false,            // Sidebar - enable via Statsig for testing/production
-  Corsa_ProjectDetails_3DViewer: false,           // 3D Viewer - enable via Statsig for testing/production
   
   // Corsa (FAB UI) Feature Flags - Development/Test Components (controlled by Statsig at runtime)
   Corsa_Dev_TestPage1: false,                     // Test page 1 - enable via Statsig for testing

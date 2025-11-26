@@ -6,13 +6,13 @@ import { BsCheckBoxComboBoxComponent, BsComboBoxComponent, InputLabelComponent, 
 import { BaseRateColumn, LabEqDbsFacade, LabEqRateTableDto, LabEqUserRateColumnType, UserRateColumn } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 import { filter, takeUntil } from "rxjs/operators";
 import { Subject } from "rxjs";
-import { NgIf, NgClass } from "@angular/common";
+import { NgClass } from "@angular/common";
 
 @Component({
   selector: "twineworkspace-labeq-user-rate-column-row",
   templateUrl: "./user-rate-column-row.component.html",
   styleUrls: ["./user-rate-column-row.component.scss"],
-  imports: [NgIf, TranslocoDirective, NgClass, InputLabelComponent, TextInputComponent, BsCheckBoxComboBoxComponent, BsComboBoxComponent]
+  imports: [TranslocoDirective, NgClass, InputLabelComponent, TextInputComponent, BsCheckBoxComboBoxComponent, BsComboBoxComponent]
 })
 export class LabEqUserRateColumnRowComponent implements OnInit, OnDestroy {
   @Input("allRows") set setAllUserRateColumnRows(value: UserRateColumnRow[]) {

@@ -5,7 +5,7 @@
     "sourceMap": true,
     "resolveJsonModule": true,
     "declaration": false,
-    "moduleResolution": "node",
+    "moduleResolution": "bundler",
     "experimentalDecorators": true,
     "downlevelIteration": true,
     "skipLibCheck": true,
@@ -68,7 +68,6 @@
       "@hcworkspace/ecui/shared/formula-engine/data-access-testing": [
         "libs/ecui/shared/formula-engine/data-access/src/index-testing.ts"
       ],
-      "@hcworkspace/ecui/shared/formula-engine/feature": ["libs/ecui/shared/formula-engine/feature/src/index.ts"],
       "@hcworkspace/ecui/shared/formulas/data-access": ["libs/ecui/shared/formulas/data-access/src/index.ts"],
       "@hcworkspace/ecui/shared/formulas/data-access-testing": [
         "libs/ecui/shared/formulas/data-access/src/index-testing.ts"
@@ -454,6 +453,10 @@
         "libs/shared/estimating/schedules/data-access/src/index.ts"
       ],
       "@hcworkspace/shared/estimating/schedules/feature": ["libs/shared/estimating/schedules/feature/src/index.ts"],
+      "@hcworkspace/shared/estimating/schedules/model": [
+        "libs/shared/estimating/schedules/model/src/index.ts"
+      ],
+      "@hcworkspace/shared/estimating/schedules/tokens": ["libs/shared/estimating/schedules/tokens.ts"],
       "@hcworkspace/shared/estimating/autocount/tokens": ["libs/shared/estimating/autocount/tokens.ts"],
       "@hcworkspace/shared/estimating/content-provider/favorite-lists/api": [
         "libs/shared/estimating/content-provider/favorite-lists/api/src/index.ts"

@@ -1,80 +1,85 @@
 <div class="row h-100" *transloco="let tl; read:'repriceItems'" #repriceContainer>
-    <div class="col h-100">
-      <div class="row" style="min-height: 56px; background-color: #363545; color: white; font-size: 18px;">
-        <div class="col p-4">
-          <div class="row align-items-center">
-            <div class="col text-truncate" *ngIf="repriceMode == 'RepiceEstimateItemsFromCLItems'">
-            {{ tl('repriceEstimateItemTitle') }}
+  <div class="col h-100">
+    <div class="row" style="min-height: 56px; background-color: #363545; color: white; font-size: 18px;">
+      <div class="col p-4">
+        <div class="row align-items-center">
+          @if (repriceMode == 'RepiceEstimateItemsFromCLItems') {
+            <div class="col text-truncate">
+              {{ tl('repriceEstimateItemTitle') }}
             </div>
-            <div class="col text-truncate" *ngIf="repriceMode == 'RepiceCLItemsFromEstimateItems'">
+          }
+          @if (repriceMode == 'RepiceCLItemsFromEstimateItems') {
+            <div class="col text-truncate">
               {{ tl('repriceCostLibraryItemTitle') }}
-              </div>
-            <div class="col-auto" *ngIf="fieldSelectionMode == 1">
+            </div>
+          }
+          @if (fieldSelectionMode == 1) {
+            <div class="col-auto">
               <primary-button [id]="'repriceApply'" text="{{tl('applyButton')}}" title="{{tl('applyButton')}}" [disabled]="fieldNames?.length == 0"
-                [rightIcon]="false" isButtonMedium="true" height="2.5em" (onButton)="onApply()"></primary-button>
+              [rightIcon]="false" isButtonMedium="true" height="2.5em" (onButton)="onApply()"></primary-button>
             </div>
-          </div>
+          }
         </div>
       </div>
-      <div class="card-body p-0 pl-3 cost-library-dropdown">
-        <div class="row align-items-center" style="height: 60px;">
-          <bs-combo-box 
-                    [id]="'estimateItemCostLibraries'"
-                    [inheritBackground]="true"
-                    [hierarchy]="'costCenters'"
-                    [itemsSource]="costLibraries"
-                    [selectedValue]="originalCLId"
-                    [isHierarchyAvailable]="true"
-                    (onItem)="estimateCostLibraryChanged($event)"
-                    height="37px"
-                    style="width: 290px;"
-                    width="100%"
-                    menuWidth="100%"
-                    menuHeight="auto"
-                    fontSize="12px"
-                    itemFontSize="12px"
-                    [icon]="'arrow_drop_down'"
-                    iconColor="#8C8B96"
-                    iconSize="24px"
-                    isCssNoBorder="true"
-                    (focusout)="focusout()">
-              </bs-combo-box>
-              <div class="col" style="padding-left: 11px">
-                <primary-button [id]="'selectAll-button'" text="{{tl('selectAllButton')}}" title="{{tl('selectAllButton')}}"
-                  [rightIcon]="false" isButtonMedium="true" width="9.4em" height="2.5em" (onButton)="onSelectAll()"></primary-button>
-              </div>
-              <div class="col">
-                <primary-button [id]="'clearAll-button'" text="{{tl('clearAllButton')}}" title="{{tl('clearAllButton')}}"
-                  [rightIcon]="false" isButtonMedium="true" width="9.4em" height="2.5em" (onButton)="onClearAll()"></primary-button>
-              </div>
+    </div>
+    <div class="card-body p-0 pl-3 cost-library-dropdown">
+      <div class="row align-items-center" style="height: 60px;">
+        <bs-combo-box
+          [id]="'estimateItemCostLibraries'"
+          [inheritBackground]="true"
+          [hierarchy]="'costCenters'"
+          [itemsSource]="costLibraries"
+          [selectedValue]="originalCLId"
+          [isHierarchyAvailable]="true"
+          (onItem)="estimateCostLibraryChanged($event)"
+          height="37px"
+          style="width: 290px;"
+          width="100%"
+          menuWidth="100%"
+          menuHeight="auto"
+          fontSize="12px"
+          itemFontSize="12px"
+          [icon]="'arrow_drop_down'"
+          iconColor="#8C8B96"
+          iconSize="24px"
+          isCssNoBorder="true"
+          (focusout)="focusout()">
+        </bs-combo-box>
+        <div class="col" style="padding-left: 11px">
+          <primary-button [id]="'selectAll-button'" text="{{tl('selectAllButton')}}" title="{{tl('selectAllButton')}}"
+          [rightIcon]="false" isButtonMedium="true" width="9.4em" height="2.5em" (onButton)="onSelectAll()"></primary-button>
+        </div>
+        <div class="col">
+          <primary-button [id]="'clearAll-button'" text="{{tl('clearAllButton')}}" title="{{tl('clearAllButton')}}"
+          [rightIcon]="false" isButtonMedium="true" width="9.4em" height="2.5em" (onButton)="onClearAll()"></primary-button>
         </div>
       </div>
-      <div class="row" style="height: calc(100% - 108px);">
-        <div class="col h-100 p-3" style="background-color: #EAEAEF;">
-          <div class="card mb-2">
-            <div class="card-body p-0 pl-3">
-              <text-input [id]="'searchTextInput'" [placeHolder]="tl('searchTextPlaceholder')"
-                [textInput]="searchTextLogic" [isCssMedium]="true" [title]="searchTextLogic?.value"
-                [restoreFocusOnError]="false" [simulateNextInputControlOnEnter]="false" [isCssNoBorder]="true"
-                [leftIcon]="'search'" [leftIconFontSize]="20" [rightIcon]="rightIcon" [iconSize]="'20px'" [rightIconIsMaterial]="true" 
-                [isBubbleErrorToolTip]="true"
-                (rightIconClick)="clearAndFocus()">
-              </text-input>
-            </div>
+    </div>
+    <div class="row" style="height: calc(100% - 108px);">
+      <div class="col h-100 p-3" style="background-color: #EAEAEF;">
+        <div class="card mb-2">
+          <div class="card-body p-0 pl-3">
+            <text-input [id]="'searchTextInput'" [placeHolder]="tl('searchTextPlaceholder')"
+              [textInput]="searchTextLogic" [isCssMedium]="true" [title]="searchTextLogic?.value"
+              [restoreFocusOnError]="false" [simulateNextInputControlOnEnter]="false" [isCssNoBorder]="true"
+              [leftIcon]="'search'" [leftIconFontSize]="20" [rightIcon]="rightIcon" [iconSize]="'20px'" [rightIconIsMaterial]="true"
+              [isBubbleErrorToolTip]="true"
+              (rightIconClick)="clearAndFocus()">
+            </text-input>
           </div>
-          <div class="card scroll-box" style="height: calc(100% - 40px);">
-            <div class="card-body p-0">
-              <twineworkspace-field-list [displayCategories]="displayCategories"
-                [searchText]="searchTextLogic?.hasValue ? searchTextLogic?.value.trim() : ''"
-                [searchTextMinLength]="searchTextMinLength" [selectionMode]="fieldSelectionMode" [headerMode]="fieldHeaderMode"
-                (selectedIds)="onSelectedFieldIds($event)" (searchedCount)="onSearchedCount($event)" [selectedFields]="selectedFields" [selectAll]="selectAll" [clearAll]="clearAll" [isExpandAll]="true"> 
-              </twineworkspace-field-list>
-            </div>
+        </div>
+        <div class="card scroll-box" style="height: calc(100% - 40px);">
+          <div class="card-body p-0">
+            <twineworkspace-field-list [displayCategories]="displayCategories"
+              [searchText]="searchTextLogic?.hasValue ? searchTextLogic?.value.trim() : ''"
+              [searchTextMinLength]="searchTextMinLength" [selectionMode]="fieldSelectionMode" [headerMode]="fieldHeaderMode"
+              (selectedIds)="onSelectedFieldIds($event)" (searchedCount)="onSearchedCount($event)" [selectedFields]="selectedFields" [selectAll]="selectAll" [clearAll]="clearAll" [isExpandAll]="true">
+            </twineworkspace-field-list>
           </div>
         </div>
       </div>
     </div>
   </div>
-  <i id="repriceCancel" class="ticons ticons-cancel" tabindex="0" (click)="onClose()" click-on-enter-or-space
-    style="left: 95%;position:absolute;top: -11px;color: white;font-size: 24px; cursor: pointer;"></i>
-  
+</div>
+<i id="repriceCancel" class="ticons ticons-cancel" tabindex="0" (click)="onClose()" click-on-enter-or-space
+style="left: 95%;position:absolute;top: -11px;color: white;font-size: 24px; cursor: pointer;"></i>

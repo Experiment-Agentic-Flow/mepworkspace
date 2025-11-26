@@ -1,7 +1,6 @@
-import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ChooseCrewComponent } from './choose-crew.component';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { SuggestionSelection, UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { LabEqCrewDto, LabEqDbDto, LabEqRateTableDto, LabEqRateTableMemberDto, LabEqTradeDto, MockLabEqCrewDto, MockLabEqDbDto, MockLabEqRateTableDto, MockLabEqRateTableMemberDto, MockLabEqTradeDto } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 
@@ -15,10 +14,8 @@ describe('ChooseCrewComponent', () => {
   let labEqLaborRateTableMembers: LabEqRateTableMemberDto[];
 
   beforeEach(async () => {
-
     await TestBed.configureTestingModule({
       imports: [
-        HttpClientTestingModule,
         UiCommonModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
@@ -26,12 +23,7 @@ describe('ChooseCrewComponent', () => {
             availableLangs: ['en'],
              defaultLang: 'en',
           }
-        }),
-      
-      ],
-      declarations: [
-      ],
-      providers: [
+        })      
       ]
     }).compileComponents();
   });
@@ -39,7 +31,6 @@ describe('ChooseCrewComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(ChooseCrewComponent);
     component = fixture.componentInstance;
-
 
     let store = {};
     const mocksessionStorage = {
@@ -50,10 +41,8 @@ describe('ChooseCrewComponent', () => {
         store[key] = `${value}`;
       }
     };
-    spyOn(sessionStorage, 'getItem')
-      .and.callFake(mocksessionStorage.getItem);
-    spyOn(sessionStorage, 'setItem')
-      .and.callFake(mocksessionStorage.setItem);
+    jest.spyOn(Storage.prototype, 'getItem').mockImplementation(mocksessionStorage.getItem);
+    jest.spyOn(Storage.prototype, 'setItem').mockImplementation(mocksessionStorage.setItem);
 
     labEqDatabases = MockLabEqDbDto.getMockDbs();
     labEqTrades = MockLabEqTradeDto.getMockTrades();
@@ -81,7 +70,6 @@ describe('ChooseCrewComponent', () => {
   });
 
   it("should set all the details on load from state", () => {
-
     component.state.selectedCrew = labEqCrews[0];
     component.state.selectedDatabase = labEqDatabases[0];
     component.state.selectedRateTable = labEqLaborRateTables[0];
@@ -104,7 +92,7 @@ describe('ChooseCrewComponent', () => {
     component.state.selectedColumn = labEqLaborRateTables[0].baseRateColumns[0];
     component.state.compositeRate = 5;
 
-    let okSpy = spyOn(component.confirmClicked,'emit');
+    let okSpy = jest.spyOn(component.confirmClicked,'emit');
     const selectionResult = { databaseId: labEqDatabases[0].id, crewCode: labEqCrews[0].code, rateTableName: labEqLaborRateTables[0].name, rateTableColumnName: labEqLaborRateTables[0].baseRateColumns[0].name, rate: 5 };
     component.onClickedOk();
     expect(okSpy).toHaveBeenCalledWith(selectionResult);
@@ -113,15 +101,19 @@ describe('ChooseCrewComponent', () => {
   });
 
   it("should emit on cancel click",()=>{
-    let cancelSpy = spyOn(component.cancelClicked,'emit');
-    let selectSpy = spyOn(component,'select');
+    let cancelSpy = jest.spyOn(component.cancelClicked,'emit');
+    let selectSpy = jest.spyOn(component,'select');
     let selection = { databaseId: labEqDatabases[0].id, crewCode: labEqCrews[0].code, rateTableName: labEqLaborRateTables[0].name, rateTableColumnName: labEqLaborRateTables[0].baseRateColumns[0].name, rate: 1 };
+
+    component.state.allDatabases = labEqDatabases;
+    component.state.allCrews = labEqCrews;
+    component.state.allRateTables = labEqLaborRateTables;
+    component.state.allRateTableMembers = labEqLaborRateTableMembers;
 
     sessionStorage.setItem("chooseCrewSelections", JSON.stringify(selection));
     component.onClickedCancel();
     expect(cancelSpy).toHaveBeenCalled();
     expect(selectSpy).toHaveBeenCalled();
-
   });
 
   it("should clear all fields on clicking ClearAllFields button",()=>{

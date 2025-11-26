@@ -13,6 +13,7 @@ import {
   DimensionLineAnnotation,
   DimensionVertexAnnotation,
   FreehandHighlighterAnnotation,
+  ImageAnnotation,
   LengthTakeoffAnnotation,
   LengthTakeoffCircleAnnotation,
   LengthTakeoffLineAnnotation,
@@ -39,6 +40,7 @@ import {
   FabricDimensionLineAnnotation,
   FabricDimensionVertexAnnotation,
   FabricFreehandHighlighterAnnotation,
+  FabricImageAnnotation,
   FabricLengthTakeoffCircleAnnotation,
   FabricLengthTakeoffLineAnnotation,
   FabricLineHighlighterCircleAnnotation,
@@ -54,10 +56,13 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { Logger } from '@hcworkspace/shared/utilities/logger';
+import { TranslocoService } from '@jsverse/transloco';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
 import { FabricExtensionsAmorphousVertex } from '../extensions/fabric.extensions.amorphous-vertex';
 import { FabricExtensionsAvoidanceArea } from '../extensions/fabric.extensions.avoidance-area';
+import { FabricExtensionsConnectImage } from '../extensions/fabric.extensions.connect-image';
+import { FabricExtensionsConnectImageCache } from '../extensions/fabric.extensions.connect-image.cache';
 import { FabricExtensionsLinkedView } from '../extensions/fabric.extensions.linked-view';
 import { FabricExtensionsObject } from '../extensions/fabric.extensions.object';
 import { FabricExtensionsPolygonWorkspace } from '../extensions/fabric.extensions.polygon-workspace';
@@ -71,6 +76,8 @@ describe('FabricAnnotationConverter', () => {
   let annotationObjectInfo: AnnotationObjectInfo;
   let logger: Logger;
   let svgRenderer: SvgRenderer;
+  let translocoService: TranslocoService;
+  let fabricExtensionsConnectImageCache: FabricExtensionsConnectImageCache;
 
   beforeEach(() => {
     annotationObjectInfo = MockService(AnnotationObjectInfo);
@@ -82,7 +89,17 @@ describe('FabricAnnotationConverter', () => {
     svgRenderer = MockService(SvgRenderer);
     spyOnAllFunctions(svgRenderer);
 
+    translocoService = MockService(TranslocoService, {
+      translate: jest.fn().mockReturnValue('No image available'),
+    });
+
+    fabricExtensionsConnectImageCache = MockService(FabricExtensionsConnectImageCache, {
+      cacheImage: jest.fn().mockResolvedValue(null),
+      getImageFromCache: jest.fn().mockReturnValue(null),
+    });
+
     new FabricExtensionsLinkedView(svgRenderer).initialize();
+    new FabricExtensionsConnectImage(fabricExtensionsConnectImageCache, svgRenderer, translocoService).initialize();
     new FabricExtensionsAvoidanceArea().initialize();
 
     FabricExtensionsObject.initialize();
@@ -743,6 +760,86 @@ describe('FabricAnnotationConverter', () => {
         expect(Array.isArray(fh.path)).toBe(true);
         expect(fh.path.length).toBe(pathCommands.length);
         expect(fh.strokeLineCap).toBe('round');
+      });
+    });
+
+    describe('image', () => {
+      it('should convert to fabric image annotation correctly', () => {
+        const groupId = 'img-group-1';
+        const annotationId = 'img-ann-1';
+        const userId = 'user-image';
+        const connectFileId = 'connect-file-123';
+        const annotationGroup: AnnotationGroup<ImageAnnotation> = {
+          customDescription: undefined,
+          description: undefined,
+          detailScaleMultiplier: 1.1,
+          drawingId: 'drawing-IMG',
+          estimateId: 'estimate-IMG',
+          estimateLineItemId: undefined,
+          id: groupId,
+          multiPageId: 'mp-img',
+          order: 10,
+          sourceName: 'src-image',
+          subJobId: 'subJob-image',
+          totalIsoLength: undefined,
+          user: { id: userId, name: 'Image User' },
+          workspaceId: 'ws-image',
+          annotations: [
+            {
+              type: AnnotationType.connectImage,
+              angle: 0,
+              baseStroke: '#334455',
+              connectFileId,
+              drawingId: 'drawing-IMG',
+              groupId,
+              groupType: AnnotationGroupType.image,
+              height: 150,
+              hidden: false,
+              id: annotationId,
+              isIsometric: false,
+              layerId: 'layer-image',
+              left: 100,
+              locked: false,
+              opacity: 0.9,
+              originX: 'left',
+              originY: 'top',
+              scaleX: 1,
+              scaleY: 1,
+              strokeWidth: 2,
+              styleId: 'style-image',
+              top: 200,
+              version: 1,
+              visible: true,
+              width: 200,
+            },
+          ],
+        };
+
+        // Act
+        const result = fabricAnnotationConverter.fromAnnotationGroups([annotationGroup]);
+
+        // Assert
+        expect(result).toHaveLength(1);
+        const img = result[0] as FabricImageAnnotation;
+        expect(img.type).toBe(AnnotationType.connectImage);
+        expect(img.groupType).toBe(AnnotationGroupType.image);
+        expect(img.groupId).toBe(groupId);
+        expect(img.id).toBe(annotationId);
+        expect(img.connectFileId).toBe(connectFileId);
+        expect(img.width).toBe(200);
+        expect(img.height).toBe(150);
+        expect(img.baseStroke).toBe('#334455');
+        expect(img.strokeWidth).toBe(1);
+        expect(img.opacity).toBe(0.9);
+        expect(img.detailScaleMultiplier).toBe(1.1);
+        expect(img.userId).toBe(userId);
+        expect(img.userName).toBe('Image User');
+        expect(img.left).toBe(100);
+        expect(img.top).toBe(200);
+        expect(img.angle).toBe(0);
+        expect(img.visible).toBe(true);
+        expect(img.hidden).toBe(false);
+        expect(img.locked).toBe(false);
       });
     });
 
@@ -3742,6 +3839,95 @@ describe('FabricAnnotationConverter', () => {
           expect(ann.styleId).toBe('style-fh-rev');
           expect(ann.groupType).toBe(AnnotationGroupType.freehandHighlighter);
         }
+      });
+    });
+
+    describe('fabric image', () => {
+      it('should convert to image annotation correctly', () => {
+        // Arrange
+        const groupId = 'grp-image-1';
+        const annotationId = 'image-1';
+        const userId = 'user-image-rev';
+        const connectFileId = 'connect-file-456';
+
+        annotationObjectInfo.getAbsoluteCoords = jest.fn().mockReturnValue({ left: 300, top: 400 });
+
+        const fabricImage = new fabric.ConnectImage({
+          angle: 0,
+          connectFileId,
+          height: 180,
+          left: 50,
+          opacity: 0.85,
+          originX: 'left',
+          originY: 'top',
+          scaleX: 1,
+          scaleY: 1,
+          strokeWidth: 3,
+          top: 60,
+          visible: true,
+          width: 240,
+        }) as FabricImageAnnotation;
+
+        fabricImage.baseStroke = '#556677';
+        fabricImage.customDescription = undefined;
+        fabricImage.description = undefined;
+        fabricImage.detailScaleMultiplier = 1.5;
+        fabricImage.drawingId = 'drawing-image-1';
+        fabricImage.estimateId = 'estimate-image-1';
+        fabricImage.groupId = groupId;
+        fabricImage.groupType = AnnotationGroupType.image;
+        fabricImage.hidden = false;
+        fabricImage.id = annotationId;
+        fabricImage.isIsometric = false;
+        fabricImage.layerId = 'layer-image-rev';
+        fabricImage.locked = false;
+        fabricImage.multiPageId = undefined;
+        fabricImage.order = undefined;
+        fabricImage.sourceName = undefined;
+        fabricImage.styleId = 'style-image';
+        fabricImage.subJobId = undefined;
+        fabricImage.userId = userId;
+        fabricImage.userName = 'Image Reverse User';
+        fabricImage.version = 2;
+        fabricImage.workspaceId = 'ws-image';
+
+        // Act
+        const group = fabricAnnotationConverter.toAnnotationGroups([fabricImage]);
+
+        // Assert
+        expect(group).toHaveLength(1);
+
+        const result = group[0] as AnnotationGroup<ImageAnnotation>;
+        expect(result.id).toBe(groupId);
+        expect(result.detailScaleMultiplier).toBe(1.5);
+        expect(result.customDescription).toBeUndefined();
+        expect(result.description).toBeUndefined();
+        expect(result.drawingId).toBe('drawing-image-1');
+        expect(result.estimateId).toBe('estimate-image-1');
+        expect(result.estimateLineItemId).toBeUndefined();
+        expect(result.user?.id).toBe(userId);
+        expect(result.user?.name).toBe('Image Reverse User');
+        expect(result.annotations).toHaveLength(1);
+
+        const annotation = result.annotations[0];
+        expect(annotation.groupType).toBe(AnnotationGroupType.image);
+        expect(annotation.groupId).toBe(groupId);
+        expect(annotation.id).toBe(annotationId);
+        expect(annotation.type).toBe(AnnotationType.connectImage);
+        expect(annotation.connectFileId).toBe(connectFileId);
+        expect(annotation.width).toBe(240);
+        expect(annotation.height).toBe(180);
+        expect(annotation.baseStroke).toBe('#556677');
+        expect(annotation.strokeWidth).toBe(1);
+        expect(annotation.styleId).toBe('style-image');
+        expect(annotation.left).toBe(300);
+        expect(annotation.top).toBe(400);
+        expect(annotation.angle).toBe(0);
+        expect(annotation.opacity).toBe(0.85);
+        expect(annotation.visible).toBe(true);
+        expect(annotation.hidden).toBe(false);
+        expect(annotation.locked).toBe(false);
+        expect(annotation.version).toBe(2);
       });
     });
 

@@ -339,14 +339,15 @@ describe('AutomateSearchCategoryComponent', () => {
     it('should set component instance properties correctly', async () => {
       component.isLoaded.set(false);
       component.showInProgressSpinner = true;
-      
+
       const mockComponentRef = {
         instance: {
           cancelButtonClicked: { subscribe: jest.fn() },
           processButtonClicked: { subscribe: jest.fn() },
           showInProgressSpinner: false,
           title: '',
-          description: ''
+          description: '',
+          showScheduleCategories : false,
         }
       };
 
@@ -355,6 +356,7 @@ describe('AutomateSearchCategoryComponent', () => {
       await component.loadAiScheduleReader();
 
       expect(mockComponentRef.instance.showInProgressSpinner).toBe(true);
+      expect(mockComponentRef.instance.showScheduleCategories).toBe(true);
       expect(mockComponentRef.instance.title).toBe('drawingsFeature.schedules.title');
       expect(mockComponentRef.instance.description).toBe('drawingsFeature.schedules.description');
     });
