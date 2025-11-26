@@ -1119,7 +1119,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     // No need to call below since it skips null est
     // this.transition.setupFieldInfos(this.estimate);//this.getEstimateData();
     // At this time, TWINE views are created w/ fewer columns since cost types aren't loaded
-    this.doInitialize(this.projectViews); 
+    this.initializeViews(this.projectViews); 
     this.updatePanelToolbarTexts();
     this.updateToolbarButtonTooltips(undefined);
 
@@ -1144,7 +1144,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     }
   }
 
-  private doInitialize(dtos: ProjectViewDto[]) {
+  private initializeViews(dtos: ProjectViewDto[]) {
     //the method gets called in two more places and records get inserted which leads to multiple entries of same record.
     this.views = this.viewInfoLoader.getViewInfoList(dtos);
 
@@ -1557,7 +1557,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
     // At this time, TWINE views can be created properly since cost types are loaded
     this.projectViews = projectViews;
-    this.doInitialize(this.projectViews);
+    this.initializeViews(this.projectViews);
 
     //MEPTW-1823 Added the below lines- the grid is getting loaded with no records before reloading the grid header on Language change.
     //So loading the grid after fetching data.
