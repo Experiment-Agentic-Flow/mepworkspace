@@ -36,6 +36,7 @@ describe('UploadsGridComponent', () => {
       resetReloadFileUploads: jest.fn(),
       clearFileUploads: jest.fn(),
       deleteFile: jest.fn(),
+      getGridDataSource: jest.fn(),
     };
 
     storeStub = {
@@ -59,6 +60,8 @@ describe('UploadsGridComponent', () => {
         pageIndex: jest.fn(),
         refresh: jest.fn(),
         updateDimensions: jest.fn(),
+        clearSorting: jest.fn(),
+        columnOption: jest.fn(),
       },
     } as unknown as DxDataGridComponent;
 
@@ -71,6 +74,8 @@ describe('UploadsGridComponent', () => {
     const pageIndexSpy = jest.spyOn(component.dataGrid.instance, 'pageIndex');
     const refreshSpy = jest.spyOn(component.dataGrid.instance, 'refresh');
     const resetReloadFileUploadsSpy = jest.spyOn(uploadsFacade, 'resetReloadFileUploads');
+    const clearSortingSpy = jest.spyOn(component.dataGrid.instance, 'clearSorting');
+    const columnOptionSpy = jest.spyOn(component.dataGrid.instance, 'columnOption');
 
     fixture = TestBed.createComponent(UploadsGridComponent);
     component = fixture.componentInstance;
@@ -79,6 +84,8 @@ describe('UploadsGridComponent', () => {
         pageIndex: pageIndexSpy,
         refresh: refreshSpy,
         updateDimensions: jest.fn(),
+        clearSorting: clearSortingSpy,
+        columnOption: columnOptionSpy,
       },
     } as unknown as DxDataGridComponent;
     fixture.detectChanges();
@@ -86,6 +93,8 @@ describe('UploadsGridComponent', () => {
     component.ngOnInit();
 
     expect(clearFileUploadsSpy).toHaveBeenCalled();
+    expect(clearSortingSpy).toHaveBeenCalled();
+    expect(columnOptionSpy).toHaveBeenCalledWith('uploadedAt', 'sortOrder', 'desc');
     expect(pageIndexSpy).toHaveBeenCalledWith(0);
     expect(refreshSpy).toHaveBeenCalled();
     expect(resetReloadFileUploadsSpy).toHaveBeenCalled();
@@ -94,36 +103,6 @@ describe('UploadsGridComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
-
-  it('should initialize dataSource and emit totalResultCount', async () => {
-    const emitSpy = jest.spyOn(component.totalResultCountChange, 'emit');
-    const defaultSort = [{ selector: 'uploadedAt', desc: false }];
-    component.ngOnInit();
-
-    const result = await component.dataSource.load({ skip: 0, take: 10, sort: defaultSort });
-
-    expect(uploadsFacade.loadFileUploads).toHaveBeenCalledWith(10, 1, 'dateUploaded', 'asc');
-    expect(result).toEqual({
-      data: mockUploads.items,
-      totalCount: mockUploads.totalItems,
-    });
-    expect(component.totalResultCount).toBe(mockUploads.totalItems);
-    expect(emitSpy).toHaveBeenCalledWith(mockUploads.totalItems);
-  });
-
-  it('should call updateDimensions after data is loaded and timeout completes', fakeAsync(() => {
-    const updateDimensionsSpy = jest.spyOn(component.dataGrid.instance!, 'updateDimensions');
-    const defaultSort = [{ selector: 'uploadedAt', desc: false }];
-
-    component.ngOnInit();
-
-    component.dataSource.load({ skip: 0, take: 10, sort: defaultSort });
-
-    flushMicrotasks();
-
-    tick();
-    expect(updateDimensionsSpy).toHaveBeenCalled();
-  }));
 
   it('should open confirmation popup and store id/name when delete()  is called', () => {
     const event = {
@@ -157,63 +136,15 @@ describe('UploadsGridComponent', () => {
     expect(uploadsFacade.deleteFile).toHaveBeenCalledWith(1, 'test');
     expect(component.showConfirmationPopup).toBe(false);
   });
-});
 
-describe('UploadsGridComponent sorting and data clearing', () => {
-  let component: UploadsGridComponent;
-  let uploadsFacade: any;
-  let fixture: ComponentFixture<UploadsGridComponent>;
-
-  beforeEach(async () => {
-    uploadsFacade = {
-      fileUploads$: of({ pageNumber: 1, pageSize: 10, totalItems: 0, items: [] }),
-      loadFileUploads: jest.fn(),
-      clearFileUploads: jest.fn(),
+  it('should set totalResultCount and emit totalResultCountChange when grid data source callback is called', () => {
+    const emitSpy = jest.spyOn(component.totalResultCountChange, 'emit');
+    uploadsFacade.getGridDataSource = (cb: (count: number) => void) => {
+      cb(42);
+      return {};
     };
-    await TestBed.configureTestingModule({
-      providers: [
-        { provide: MaterialsGptUploadsFacade, useValue: uploadsFacade },
-        { provide: Store, useValue: { select: jest.fn().mockReturnValue(of(false)) } },
-      ],
-      imports: [DxDataGridModule, DxiColumnModule, UploadsGridComponent],
-      schemas: [CUSTOM_ELEMENTS_SCHEMA],
-    }).compileComponents();
-    fixture = TestBed.createComponent(UploadsGridComponent);
-    component = fixture.componentInstance;
-    component.dataGrid = {
-      instance: {
-        pageIndex: jest.fn(),
-        refresh: jest.fn(),
-        updateDimensions: jest.fn(),
-      },
-    } as unknown as DxDataGridComponent;
-    fixture.detectChanges();
-  });
-
-  it('should map sortBy and sortDirection correctly', () => {
-    expect(component['mapSortBy']('fileName')).toBe('fileName');
-    expect(component['mapSortBy']('uploadedAt')).toBe('dateUploaded');
-    expect(component['mapSortBy']('dateUploaded')).toBe('dateUploaded');
-    expect(component['mapSortBy']('status')).toBe('status');
-    expect(component['mapSortBy']('documentType')).toBe('documentType');
-    expect(component['mapSortBy']('unknown')).toBeNull();
-    expect(component['mapSortDirection'](true)).toBe('desc');
-    expect(component['mapSortDirection'](false)).toBe('asc');
-  });
-
-  it('should clear data before loading new data', async () => {
-    const clearSpy = jest.spyOn(uploadsFacade, 'clearFileUploads');
-    const loadSpy = jest.spyOn(uploadsFacade, 'loadFileUploads');
     component.ngOnInit();
-    await component.dataSource.load({ skip: 0, take: 10, sort: [{ selector: 'fileName', desc: false }] });
-    expect(clearSpy).toHaveBeenCalled();
-    expect(loadSpy).toHaveBeenCalledWith(10, 1, 'fileName', 'asc');
-  });
-
-  it('should handle sort mapping for descending', async () => {
-    const loadSpy = jest.spyOn(uploadsFacade, 'loadFileUploads');
-    component.ngOnInit();
-    await component.dataSource.load({ skip: 0, take: 10, sort: [{ selector: 'status', desc: true }] });
-    expect(loadSpy).toHaveBeenCalledWith(10, 1, 'status', 'desc');
+    expect(component.totalResultCount).toBe(42);
+    expect(emitSpy).toHaveBeenCalledWith(42);
   });
 });
