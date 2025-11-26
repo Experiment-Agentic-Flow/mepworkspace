@@ -41,7 +41,7 @@
         "description": "Identificeer, meet en kwantificeer elk onderdeel.",
         "subDescriptions": {
           "materialDatabase": "Hoeveelhedenmeting uit geïntegreerde databases",
-          "countObjects": "Gebruik Auto Count voor geautomatiseerd tellen"
+          "countObjects": "Gebruik Auto Count voor automatisch tellen in tekeningen"
         },
         "buttonText": "Hoeveelhedenmeting uitvoeren"
       }

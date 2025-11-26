@@ -28,18 +28,3 @@ export const ASSEMBLIES_SAGA_HUB_HOST_URI_BASE = new InjectionToken<{ hubName: s
     };
   },
 });
-
-export const AI_DESIGNATIONS_SAGA_HUB_HOST_URI_BASE = new InjectionToken<{ hubName: string; url: string }>('AI_DESIGNATIONS_SAGA_HUB_HOST_URI_BASE', {
-  providedIn: 'root',
-  factory: () => {
-    const platformServicesURI = inject(PLATFORM_SERVICES_URI);
-    const serviceHostOverrideURI = inject(ASSEMBLY_HOST_URI_OVERRIDE);
-
-    return {
-      hubName: 'aiDesignationsHub',
-      url: `${serviceHostOverrideURI || platformServicesURI}/assemblyservices/aiDesignationsHub`,
-    };
-  },
-});
-
-

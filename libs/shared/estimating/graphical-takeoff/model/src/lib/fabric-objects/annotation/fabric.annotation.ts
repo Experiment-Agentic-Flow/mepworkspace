@@ -5,6 +5,7 @@ import { FabricAvoidanceAreaAnnotation } from './fabric.avoidance-area-annotatio
 import { FabricCircleAnnotation } from './fabric.circle-annotation';
 import { FabricDimensionAnnotation } from './fabric.dimension-annotation';
 import { FabricFreehandHighlighterAnnotation } from './fabric.freehand-highlighter-annotation';
+import { FabricImageAnnotation } from './fabric.image-annotation';
 import { FabricLengthTakeoffAnnotation } from './fabric.length-takeoff-annotation';
 import { FabricLineHighlighterAnnotation } from './fabric.line-highlighter-annotation';
 import { FabricLinkedViewAnnotation } from './fabric.linked-view-annotation';
@@ -38,6 +39,7 @@ export type FabricNonTakeoffAnnotation =
   | FabricFreehandHighlighterAnnotation
   | FabricPenAnnotation
   | FabricDimensionAnnotation
+  | FabricImageAnnotation
   | FabricLinkedViewAnnotation
   | FabricPathwayAnnotation
   | FabricAvoidanceAreaAnnotation;

@@ -3,6 +3,8 @@
 .grid-container {
   .status-data-row,
   .document-type-data-row {
+    min-width: 300px;
+    max-width: 600px;
     display: flex;
     align-items: center;
     gap: 4px;
@@ -24,6 +26,10 @@
 
   .failed {
     color: $col_red_dark;
+  }
+  .uploaded-at {
+    max-width: 400px;
+    min-width: 200px;
   }
 }
 

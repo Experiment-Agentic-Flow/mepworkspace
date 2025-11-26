@@ -1,4 +1,3 @@
-
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { UserSettingsComponent } from './user-settings.component';
 import { of } from 'rxjs';
@@ -19,8 +18,7 @@ describe('UserSettingsComponent', () => {
     };
 
     await TestBed.configureTestingModule({
-      declarations: [UserSettingsComponent],
-      imports: [DxPopupModule, DxButtonModule],
+      imports: [DxPopupModule, DxButtonModule, UserSettingsComponent],
       providers: [{ provide: MepAuthenticateFacade, useValue: mepAuthenticateFacadeMock }],
     }).compileComponents();
 
@@ -41,7 +39,6 @@ describe('UserSettingsComponent', () => {
     expect(component.isMini).toBe(false);
   });
 
-
   it('should toggle visibility and set popup position (full)', () => {
     component.isMini = false;
     // Ensure profileBtn is set before toggle
@@ -55,7 +52,6 @@ describe('UserSettingsComponent', () => {
     component.toggle();
     expect(component.isVisible).toBe(false);
   });
-
 
   it('should toggle visibility and set popup position (mini)', () => {
     component.isMini = true;

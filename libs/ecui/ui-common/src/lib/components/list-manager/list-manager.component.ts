@@ -3,7 +3,7 @@ import { TranslocoService } from '@jsverse/transloco';
 import { KeyboardEventKey } from '../common/keyboard';
 import { FieldPath, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import { FieldInfoBase } from '@hcworkspace/ecui/utils-common-model';
-import { NgFor } from '@angular/common';
+
 
 
 @Component({
@@ -12,7 +12,7 @@ import { NgFor } from '@angular/common';
   styleUrls: [
     "./list-manager.component.scss"
   ],
-  imports: [NgFor]
+  imports: []
 })
 export class ListManagerComponent implements OnDestroy, OnInit {
   @Input() id: string = "list-manager";
