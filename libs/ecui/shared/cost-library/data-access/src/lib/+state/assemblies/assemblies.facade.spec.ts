@@ -128,7 +128,7 @@ describe('AssembliesFacade', () => {
 
     it('loadAllAssemblies should dispatch appropriate action', () => {
       const mockStore = TestBed.inject(Store);
-      mockStore.dispatch = jasmine.createSpy('dispatch');
+      mockStore.dispatch = jest.fn();
       facade.loadAllAssemblies();
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(AssembliesActions.loadAssemblies());
@@ -170,7 +170,7 @@ describe('AssembliesFacade', () => {
 
     it('loadAssembliesByLibraryId should dispatch appropriate action', () => {
       const mockStore = TestBed.inject(Store);
-      mockStore.dispatch = jasmine.createSpy('dispatch');
+      mockStore.dispatch = jest.fn();
       facade.loadAssembliesByLibraryId('1');
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(AssembliesActions.loadAssembliesByLibraryId({ payload: '1' }));
@@ -178,7 +178,7 @@ describe('AssembliesFacade', () => {
 
     it('addAssembly should dispatch appropriate action', () => {
       const mockStore = TestBed.inject(Store);
-      mockStore.dispatch = jasmine.createSpy('dispatch');
+      mockStore.dispatch = jest.fn();
       const assembly = createAssembly('3', 'CCC', '12', '1', 'CCS', '', '', '', '', '', '', '', '');
       facade.addAssembly(assembly);
 
@@ -187,7 +187,7 @@ describe('AssembliesFacade', () => {
 
     it('updateAssembly should dispatch appropriate action', () => {
       const mockStore = TestBed.inject(Store);
-      mockStore.dispatch = jasmine.createSpy('dispatch');
+      mockStore.dispatch = jest.fn();
       const assembly = createAssembly('3', 'CCC', '12', '1', 'CCS', '', '', '', '', '', '', '', '');
       const patch = new JsonPatch();
       facade.updateAssembly(assembly.id, patch);
@@ -199,7 +199,7 @@ describe('AssembliesFacade', () => {
 
     it('deleteAssembly should dispatch appropriate action', () => {
       const mockStore = TestBed.inject(Store);
-      mockStore.dispatch = jasmine.createSpy('dispatch');
+      mockStore.dispatch = jest.fn();
       const assembly = createAssembly('3', 'CCC', '12', '1', 'CCS', '', '', '', '', '', '', '', '');
       facade.deleteAssembly(assembly.id);
 
@@ -208,7 +208,7 @@ describe('AssembliesFacade', () => {
 
     it('clearAssembly should dispatch appropriate action', () => {
       const mockStore = TestBed.inject(Store);
-      mockStore.dispatch = jasmine.createSpy('dispatch');
+      mockStore.dispatch = jest.fn();
       facade.clearAssembly();
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(AssembliesActions.clearAssembly());
@@ -216,7 +216,7 @@ describe('AssembliesFacade', () => {
 
     it('clearDeletedAssembly should dispatch appropriate action', () => {
       const mockStore = TestBed.inject(Store);
-      mockStore.dispatch = jasmine.createSpy('dispatch');
+      mockStore.dispatch = jest.fn();
       facade.clearDeletedAssembly();
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(AssembliesActions.clearDeletedAssembly());
@@ -224,7 +224,7 @@ describe('AssembliesFacade', () => {
 
     it('clearDeletedAssembly should dispatch appropriate action', () => {
       const mockStore = TestBed.inject(Store);
-      mockStore.dispatch = jasmine.createSpy('dispatch');
+      mockStore.dispatch = jest.fn();
       facade.clearAssemblyError();
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(AssembliesActions.clearAssemblyError());
@@ -232,7 +232,7 @@ describe('AssembliesFacade', () => {
 
     it('clearAssembly should dispatch appropriate action', () => {
       const mockStore = TestBed.inject(Store);
-      mockStore.dispatch = jasmine.createSpy('dispatch');
+      mockStore.dispatch = jest.fn();
       facade.uploadImage(new FormData());
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(AssembliesActions.uploadImage({ payload: new FormData() }));
@@ -240,7 +240,7 @@ describe('AssembliesFacade', () => {
 
     it('downloadImage should dispatch appropriate action', () => {
       const mockStore = TestBed.inject(Store);
-      mockStore.dispatch = jasmine.createSpy('dispatch');
+      mockStore.dispatch = jest.fn();
       facade.downloadImage('');
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(AssembliesActions.downloadImage({ payload: '' }));
@@ -248,7 +248,7 @@ describe('AssembliesFacade', () => {
 
     it('deleteImage should dispatch appropriate action', () => {
       const mockStore = TestBed.inject(Store);
-      mockStore.dispatch = jasmine.createSpy('dispatch');
+      mockStore.dispatch = jest.fn();
       facade.deleteImage(new FormData());
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(AssembliesActions.deleteImage({ payload: new FormData() }));
