@@ -26,9 +26,24 @@
         dataField="fileName"
         caption="File Name"
         alignment="left"
-        [minWidth]="300"
-        [maxWidth]="700"
+        cellTemplate="fileName"
+        class="file-name"
       >
+        <div *dxTemplate="let mkc of 'fileName'">
+          <span class="file-name-text" [attr.id]="'file-name-' + mkc.data.id">
+            {{ mkc.data.fileName }}
+          </span>
+          <dx-tooltip
+            *ngIf="mkc.data.catalogSupplierName"
+            [target]="'#file-name-' + mkc.data.id"
+            showEvent="mouseenter"
+            hideEvent="mouseleave"
+            [position]="{ my: 'center', at: 'bottom', offset: '0 10' }"
+            [hideOnOutsideClick]="false"
+          >
+            <div *dxTemplate="let data = data of 'content'">Supplier Name: {{ mkc.data.catalogSupplierName }}</div>
+          </dx-tooltip>
+        </div>
       </dxi-column>
       <dxi-column
         [allowEditing]="false"
@@ -38,8 +53,7 @@
         dataType="date"
         cellTemplate="uploadedAt"
         alignment="left"
-        [minWidth]="200"
-        [maxWidth]="400"
+        class="uploaded-at"
       >
         <div *dxTemplate="let mkc of 'uploadedAt'">
           <div class="request-date-data-row">
@@ -54,8 +68,7 @@
         caption="Status"
         cellTemplate="status"
         alignment="left"
-        [minWidth]="300"
-        [maxWidth]="600"
+        class="status"
       >
         <div *dxTemplate="let mkc of 'status'">
           <div class="status-data-row">
@@ -86,8 +99,6 @@
         caption="Document Type"
         cellTemplate="documentType"
         alignment="left"
-        [minWidth]="300"
-        [maxWidth]="600"
       >
         <div *dxTemplate="let mkc of 'documentType'">
           <div class="document-type-data-row">

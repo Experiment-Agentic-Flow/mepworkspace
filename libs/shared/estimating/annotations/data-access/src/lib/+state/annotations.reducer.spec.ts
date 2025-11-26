@@ -5,6 +5,7 @@ import {
   AnnotationFilterState,
   AnnotationGroup,
   AnnotationGroupSaveObject,
+  AnnotationGroupType,
   AnnotationGroupUser,
   AnnotationType,
   AnnotationWith,
@@ -148,6 +149,10 @@ describe('Annotations Reducer', () => {
             pathway1: { checked: true, isVisible: true },
             pathway2: { checked: false, isVisible: false },
           } as Record<string, { checked: boolean; isVisible: boolean }>,
+          avoidanceAreas: {
+            area1: { checked: true, isVisible: true },
+            area2: { checked: false, isVisible: false },
+          } as Record<string, { checked: boolean; isVisible: boolean }>,
           isNonTakeoffChecked: true,
           isLinkedChecked: false,
           isUnlinkedChecked: false,
@@ -178,6 +183,10 @@ describe('Annotations Reducer', () => {
         pathways: {
           pathway1: { checked: true, isVisible: false },
           pathway2: { checked: false, isVisible: false },
+        } as Record<string, { checked: boolean; isVisible: boolean }>,
+        avoidanceAreas: {
+          area1: { checked: true, isVisible: false },
+          area2: { checked: false, isVisible: false },
         } as Record<string, { checked: boolean; isVisible: boolean }>,
         isNonTakeoffChecked: true,
         isLinkedChecked: false,
@@ -1352,32 +1361,32 @@ describe('Annotations Reducer', () => {
     });
   });
 
- describe('commitPendingAnnotationGroups', () => {
+  describe('commitPendingAnnotationGroups', () => {
     it('should remove pending groups and  add it to annotationGroupsBeingSaved', () => {
-        const pendingGroup1 = { id: 'pending-group-1', drawingId: 'drawing-1' } as AnnotationGroup;
-        const pendingGroup2 = { id: 'pending-group-2', drawingId: 'drawing-2' } as AnnotationGroup;
+      const pendingGroup1 = { id: 'pending-group-1', drawingId: 'drawing-1' } as AnnotationGroup;
+      const pendingGroup2 = { id: 'pending-group-2', drawingId: 'drawing-2' } as AnnotationGroup;
 
-        const state: AnnotationsState = {
-          ...initialState,
-          annotationGroupsBeingSaved: [],
-          pendingAnnotationGroupsById: {
-            [pendingGroup1.id]: pendingGroup1,
-            [pendingGroup2.id]: pendingGroup2,
-          },
-        } as AnnotationsState;
+      const state: AnnotationsState = {
+        ...initialState,
+        annotationGroupsBeingSaved: [],
+        pendingAnnotationGroupsById: {
+          [pendingGroup1.id]: pendingGroup1,
+          [pendingGroup2.id]: pendingGroup2,
+        },
+      } as AnnotationsState;
 
-        const groupsToCommit = [
-          { ...pendingGroup1, description: 'committed version of group 1' },
-          { ...pendingGroup2, description: 'committed version of group 2' },
-        ] as AnnotationGroup[];
+      const groupsToCommit = [
+        { ...pendingGroup1, description: 'committed version of group 1' },
+        { ...pendingGroup2, description: 'committed version of group 2' },
+      ] as AnnotationGroup[];
 
       const action = annotationsActions.commitPendingAnnotationGroups(groupsToCommit);
-        const result: AnnotationsState = annotationsReducer(state, action);
+      const result: AnnotationsState = annotationsReducer(state, action);
 
-        expect(result.pendingAnnotationGroupsById).toEqual({});
-        expect(result.annotationGroupsBeingSaved).toEqual(groupsToCommit);
-        expect(result.annotationGroupsBeingSaved).toHaveLength(2);
-      });
+      expect(result.pendingAnnotationGroupsById).toEqual({});
+      expect(result.annotationGroupsBeingSaved).toEqual(groupsToCommit);
+      expect(result.annotationGroupsBeingSaved).toHaveLength(2);
+    });
   });
 
   describe('discardPendingAnnotationGroup', () => {
@@ -5337,6 +5346,9 @@ describe('Annotations Reducer', () => {
           pathways: {
             pathway1: { checked: true, isVisible: false },
           } as Record<string, { checked: boolean; isVisible: boolean }>,
+          avoidanceAreas: {
+            area1: { checked: true, isVisible: false },
+          } as Record<string, { checked: boolean; isVisible: boolean }>,
           isNonTakeoffChecked: true,
           isLinkedChecked: false,
           isUnlinkedChecked: false,
@@ -5367,12 +5379,22 @@ describe('Annotations Reducer', () => {
         {
           id: 'annotation-group-id-7',
           customDescription: 'pathway1',
-          annotations: [{ id: 'annotation-id-7', hidden: false }],
+          annotations: [{ id: 'annotation-id-7', groupType: AnnotationGroupType.pathway, hidden: false }],
         } as AnnotationGroup,
         {
           id: 'annotation-group-id-8',
           customDescription: 'pathway2',
-          annotations: [{ id: 'annotation-id-8', hidden: false }],
+          annotations: [{ id: 'annotation-id-8', groupType: AnnotationGroupType.pathway, hidden: false }],
+        } as AnnotationGroup,
+        {
+          id: 'annotation-group-id-9',
+          customDescription: 'area1',
+          annotations: [{ id: 'annotation-id-9', groupType: AnnotationGroupType.avoidanceArea, hidden: false }],
+        } as AnnotationGroup,
+        {
+          id: 'annotation-group-id-10',
+          customDescription: 'area2',
+          annotations: [{ id: 'annotation-id-10', groupType: AnnotationGroupType.avoidanceArea, hidden: false }],
         } as AnnotationGroup,
       ] as AnnotationGroup[]);
 
@@ -5396,6 +5418,10 @@ describe('Annotations Reducer', () => {
         pathways: {
           pathway1: { checked: true, isVisible: true },
           pathway2: { checked: true, isVisible: true },
+        } as Record<string, { checked: boolean; isVisible: boolean }>,
+        avoidanceAreas: {
+          area1: { checked: true, isVisible: true },
+          area2: { checked: true, isVisible: true },
         } as Record<string, { checked: boolean; isVisible: boolean }>,
         isNonTakeoffChecked: true,
         isLinkedChecked: false,

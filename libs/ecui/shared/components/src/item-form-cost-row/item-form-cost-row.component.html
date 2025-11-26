@@ -1,26 +1,30 @@
 <div>
-    <div style="padding-top: 16px">
-        <div class="cost-icon"><i class="ticons ticons-{{iconName}}"></i></div>
-        <span [id]="costLabelId" class="cost-row-label">{{label}}</span>
-    </div>
+  <div style="padding-top: 16px">
+    <div class="cost-icon"><i class="ticons ticons-{{iconName}}"></i></div>
+    <span [id]="costLabelId" class="cost-row-label">{{label}}</span>
+  </div>
 
-    <ng-container *ngIf="!isEstimateItem">
-      <div>
-        <span *ngFor="let dataEntryLogic of dataEntryLogics" style="display: inline-block; vertical-align: top;">
-            <data-entry [id]="dataEntryLogic.id" [logic]="dataEntryLogic"></data-entry>
+  @if (!isEstimateItem) {
+    <div>
+      @for (dataEntryLogic of dataEntryLogics; track dataEntryLogic) {
+        <span style="display: inline-block; vertical-align: top;">
+          <data-entry [id]="dataEntryLogic.id" [logic]="dataEntryLogic"></data-entry>
         </span>
-      </div>
-    </ng-container>
+      }
+    </div>
+  }
 
-    <ng-container *ngIf="isEstimateItem">  
-      <ng-container *ngFor="let dataEntryLogicBlock of dataEntryLogicBlocks; let ix = index">
-        <div
-            [ngStyle]="{ 'border-bottom': ix === dataEntryLogicBlocks.length-1? '1px solid #e9e3e3' : '', 'padding-bottom': ix === dataEntryLogicBlocks.length-1 ? '13px' : '8px' }">
-            <span *ngFor="let dataEntryLogic of dataEntryLogicBlock" style="display: inline-block; vertical-align: top;">
-                <data-entry [id]="dataEntryLogic.id" [logic]="dataEntryLogic"></data-entry>
-            </span>
-        </div>
-      </ng-container>
-    </ng-container>
-    
+  @if (isEstimateItem) {
+    @for (dataEntryLogicBlock of dataEntryLogicBlocks; track dataEntryLogicBlock; let ix = $index) {
+      <div
+        [ngStyle]="{ 'border-bottom': ix === dataEntryLogicBlocks.length-1? '1px solid #e9e3e3' : '', 'padding-bottom': ix === dataEntryLogicBlocks.length-1 ? '13px' : '8px' }">
+        @for (dataEntryLogic of dataEntryLogicBlock; track dataEntryLogic) {
+          <span style="display: inline-block; vertical-align: top;">
+            <data-entry [id]="dataEntryLogic.id" [logic]="dataEntryLogic"></data-entry>
+          </span>
+        }
+      </div>
+    }
+  }
+
 </div>

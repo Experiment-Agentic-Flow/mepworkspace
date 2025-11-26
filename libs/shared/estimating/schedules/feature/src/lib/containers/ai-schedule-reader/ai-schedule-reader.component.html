@@ -7,7 +7,7 @@
     [showTitle]="true"
     [width]="'95%'"
     [height]="'95%'"
-    [wrapperAttr]="{ id: 'designationsAutoCreatePopup' }"
+    [wrapperAttr]="{ id: 'scheduleReaderPopup' }"
   >
     <div *dxTemplate="let data of 'title'" class="header-toolbar">
       <div>
@@ -39,20 +39,21 @@
               class="preview-panel-closed"
             ></mep-canvas-lasso-toolbar>
           </div>
-
           <mep-canvas-layout
             [leftPanelTitle]="showPreviewPanel() ? t('listPreview') : ''"
             (leftPanelClose)="onCloseSchedulesPanel()"
             class="canvas-layout"
           >
-            <mep-ai-schedules-preview-panel
-              class="canvas-layout-left-panel"
-              *ngIf="showPreviewPanel()"
-              leftCanvasPanel
-              [scheduleLoaded]="scheduleLoaded"
-              [currentSchedule]="currentSchedule"
-            ></mep-ai-schedules-preview-panel>
-
+            @for (schedule of aiSchedules; track $index) {
+              <mep-ai-schedules-preview-panel
+                class="canvas-layout-left-panel"
+                *ngIf="showPreviewPanel()"
+                leftCanvasPanel
+                [scheduleLoaded]="scheduleLoaded"
+                [currentSchedule]="schedule"
+                [showScheduleCategories]="showScheduleCategories"
+              ></mep-ai-schedules-preview-panel>
+            }
             <mep-canvas-lasso-toolbar
               *ngIf="showPreviewPanel()"
               id="canvasLassoToolbar"
@@ -64,7 +65,8 @@
               (onCancel)="onSelectionRectangleCancel()"
               [getAiSchedulesSuccess]="getAiSchedulesSuccess"
               [noResultsFound]="noResultsFound"
-              [aiScheduleTitle]="aiScheduleTitle"
+              [aiSchedules]="aiSchedules"
+              [currentSchedule]="schedulesFacade.currentSchedule()"
             ></mep-selection-rectangle-buttons-manager>
 
             <mep-canvas

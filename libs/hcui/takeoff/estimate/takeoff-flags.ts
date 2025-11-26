@@ -6,4 +6,5 @@ export const FeatureFlags = {
   TruEst_DEV_FaultToleranceUpdate: 'TruEst_DEV_FaultToleranceUpdate',
   TruEst_Designations: 'TruEst_Designations',
   DEV_TruEst_Quotes: 'DEV_TruEst_Quotes',
+  TruEst_ReplaceAssembly: 'TruEst_ReplaceAssembly',
 };

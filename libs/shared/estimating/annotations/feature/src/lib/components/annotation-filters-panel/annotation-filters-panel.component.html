@@ -116,6 +116,26 @@
         </div>
       </div>
     }
+    @if (hasVisibleAvoidanceAreas()) {
+      <div class="filter">
+        <div class="filter-header">
+          {{ t('avoidanceAreas') }}
+        </div>
+        <div *ngFor="let area of baseFilters.avoidanceAreas | keyvalue" class="filter-item">
+          @if (area.value.isVisible) {
+            <label>
+              <input
+                type="checkbox"
+                [(ngModel)]="baseFilters.avoidanceAreas[area.key].checked"
+                [disabled]="areBaseFiltersDisabled$ | async"
+                (change)="onCheckboxChange()"
+              />
+              <span>{{ area.key }}</span>
+            </label>
+          }
+        </div>
+      </div>
+    }
     <div class="filter">
       <div class="filter-header">
         {{ t('layers') }}

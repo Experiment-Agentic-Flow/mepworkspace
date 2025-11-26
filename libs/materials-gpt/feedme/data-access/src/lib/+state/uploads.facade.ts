@@ -8,14 +8,15 @@ import { uploadsQuery } from './uploads.selectors';
 @Injectable()
 export class MaterialsGptUploadsFacade {
   fileUploads$ = this.store.select(uploadsQuery.getFileUploads);
+  catalogSuppliers$ = this.store.select(uploadsQuery.getCatalogSuppliers);
 
   constructor(
     protected store: Store<fromUploads.UploadsPartialState>,
     protected actions$: Actions
   ) {}
 
-  uploadFiles(files: File[], documentType: string): void {
-    this.store.dispatch(UploadsActions.uploadFiles({ files, documentType }));
+  uploadFiles(files: File[], documentType: string, catalogSupplierId?: string): void {
+    this.store.dispatch(UploadsActions.uploadFiles({ files, documentType, catalogSupplierId }));
   }
 
   loadFileUploads(pageSize: number, pageNumber: number) {
@@ -40,5 +41,13 @@ export class MaterialsGptUploadsFacade {
 
   deleteFile(fileId: number, fileName: string): void {
     this.store.dispatch(UploadsActions.deleteFile({ fileId, fileName }));
+  }
+
+  loadCatalogSuppliers(pageSize: number, pageNumber: number): void {
+    this.store.dispatch(UploadsActions.loadCatalogSuppliers({ pageSize, pageNumber }));
+  }
+
+  clearCatalogSuppliers(): void {
+    this.store.dispatch(UploadsActions.clearCatalogSuppliers());
   }
 }
