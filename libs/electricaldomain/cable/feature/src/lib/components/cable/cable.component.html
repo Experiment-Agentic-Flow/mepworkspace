@@ -7,7 +7,7 @@
     </div>
     <div class="common-contentarea" style="width:100%">
         <mat-sidenav-container class="common-side-nav-container">
-            <mat-sidenav #drawer opened="true" mode="side" position="start" class="common-side-nav">
+            <mat-sidenav #drawer opened="true" mode="side" position="start" class="common-side-nav" [disableClose]="true">
                 <mat-nav-list>
                     <mat-list-item id="cableConnectionTab" 
                         routerLink="connection"
