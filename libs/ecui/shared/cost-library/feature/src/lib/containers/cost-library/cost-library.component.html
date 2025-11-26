@@ -2,14 +2,15 @@
   <div class="col d-flex flex-column">
     <!-- Due to MEPTW-3566 removing CL header -->
     <!-- <div id="library-title" class="row">
-      <combo-title title="{{ tl('costLibrary.title') }}" isSearchIconVisible="true" style="width: 100%"> </combo-title>
-    </div> -->
-    <!-- Content -->
-    <div class="row flex-nowrap flex-grow-1 p-3">
-      <!-- All content should have default bootstrap margin (level 3) around it. -->
-      <div class="col d-flex flex-column" style="padding-right: 12px">
-        <!-- Header -->
-        <div *ngIf="!addAssembly" class="row p-3 library-header">
+    <combo-title title="{{ tl('costLibrary.title') }}" isSearchIconVisible="true" style="width: 100%"> </combo-title>
+  </div> -->
+  <!-- Content -->
+  <div class="row flex-nowrap flex-grow-1 p-3">
+    <!-- All content should have default bootstrap margin (level 3) around it. -->
+    <div class="col d-flex flex-column" style="padding-right: 12px">
+      <!-- Header -->
+      @if (!addAssembly) {
+        <div class="row p-3 library-header">
           <div class="col">
             <div class="row align-items-center justify-content-between mr-1">
               <div class="col mt-1 mb-1">
@@ -17,78 +18,74 @@
               </div>
               <!-- Buttons -->
               <div [ngClass]="expandedRow?.isExpanded ? 'd-none' : 'col-auto centerVertical'" style="margin-left: 10px;">
-
-                  <!-- Find logic starts-->
-                  <ng-container *ngIf="searchState.showSearch">
-                    <div class="mr-1">
-                      <bs-combo-box
-                        #searchComboBox
-                        style="width:100%"
-                        id="searchComboBox"
-                        [itemsSource]="searchState.recentSearchSource"
-                        [inheritBackground]="true"
-                        [placeholder]="tl('searchPlaceholder')"
-                        (onItem)="searchState.onSearchedTextChanged($event)"
-                        (editTextChanged)="searchState.onSearchedTextChanged($event)"
-                        height="32px"
-                        width="100%"
-                        menuWidth="100%"
-                        menuHeight="auto"
-                        fontSize="14px"
-                        icon="arrow_drop_down"
-                        iconColor="#8C8B96"
-                        itemFontSize="14px"
-                        iconSize="24px"
-                        [isCssNoBorder]="false"
-                        [editable]="true"
-                        [text]="searchState.searchInputText"
-                        [selectedValue]="searchState.searchInputText"
-                        (enterKeyPressed)="onSearchGo()"
-                      ></bs-combo-box>  
-                    </div>
-                    <icon-button [isSvgIcon]="false" icon="arrow_forward" id="searchGo"
-                      [disabled]=" ! searchState.searchInputText"
-                      [title]="tl('search.searchGo')" (onButton)="onSearchGo()" iconColor="#0063A3" pressedColor="#0063A3">
-                    </icon-button>
-                    <icon-button [isSvgIcon]="false" icon="clear" id="searchClear"
-                      [title]="tl('search.searchClear')" (onButton)="onSearchClear()" iconColor="#0063A3"pressedColor="#0063A3">
-                    </icon-button>
-                    <icon-button [isSvgIcon]="true" [icon]="'matchcase.svg'" [id]="'matchcase'"
-                      [title]="tl('search.matchCase')" (onButton)="searchState.onMatchCaseClicked()" iconColor="#0063A3" pressedColor="#0063A3"
-                      [pressed]="searchState.matchCase">
-                    </icon-button>
-                    <div class="mr-2">
-                      <icon-button [isSvgIcon]="true" [icon]="'matchwholeword.svg'" id="matchwholeword"
-                        [title]="tl('search.matchWholeWord')" (onButton)="searchState.onMatchWholeWordClicked()" iconColor="#0063A3"
-                        [pressed]="searchState.matchWholeWord" pressedColor="#0063A3">
-                      </icon-button>
-                    </div>
-                  </ng-container>
-                  
-                  <icon-button id="find" icon="search" class="library-icon"
-                    [title]="tl('searchButton')" pressedColor="#217CBB" [pressed]="searchState.showSearch" (onButton)="searchState.onToggleSearchClicked()">
+                <!-- Find logic starts-->
+                @if (searchState.showSearch) {
+                  <div class="mr-1">
+                    <bs-combo-box
+                      #searchComboBox
+                      style="width:100%"
+                      id="searchComboBox"
+                      [itemsSource]="searchState.recentSearchSource"
+                      [inheritBackground]="true"
+                      [placeholder]="tl('searchPlaceholder')"
+                      (onItem)="searchState.onSearchedTextChanged($event)"
+                      (editTextChanged)="searchState.onSearchedTextChanged($event)"
+                      height="32px"
+                      width="100%"
+                      menuWidth="100%"
+                      menuHeight="auto"
+                      fontSize="14px"
+                      icon="arrow_drop_down"
+                      iconColor="#8C8B96"
+                      itemFontSize="14px"
+                      iconSize="24px"
+                      [isCssNoBorder]="false"
+                      [editable]="true"
+                      [text]="searchState.searchInputText"
+                      [selectedValue]="searchState.searchInputText"
+                      (enterKeyPressed)="onSearchGo()"
+                    ></bs-combo-box>
+                  </div>
+                  <icon-button [isSvgIcon]="false" icon="arrow_forward" id="searchGo"
+                    [disabled]=" ! searchState.searchInputText"
+                    [title]="tl('search.searchGo')" (onButton)="onSearchGo()" iconColor="#0063A3" pressedColor="#0063A3">
                   </icon-button>
-                  <!-- Find logic ends-->
-                  
-                  <icon-button id="settings" icon="settings" class="library-icon"
-                    title="{{ 'settings' | transloco }}" [disabled]="settingsPanel?.isVisible" (onButton)="settingsPanel.show()">
+                  <icon-button [isSvgIcon]="false" icon="clear" id="searchClear"
+                    [title]="tl('search.searchClear')" (onButton)="onSearchClear()" iconColor="#0063A3"pressedColor="#0063A3">
                   </icon-button>
-
-                  <!-- TODO: Uncomment when needed
-                                  <icon-button
-                                    id="gridon"
-                                    icon="model_grid" class="library-icon"
-                                    title="View Grid"
-                                    (onButton)="importTestData()">
-                                  </icon-button>
-                                  -->
-                  <!-- #filter is required for ViewChild -->
-                  <icon-button *ngIf="displayFilterButton" id="filter" #filter icon="filter" class="library-icon"
+                  <icon-button [isSvgIcon]="true" [icon]="'matchcase.svg'" [id]="'matchcase'"
+                    [title]="tl('search.matchCase')" (onButton)="searchState.onMatchCaseClicked()" iconColor="#0063A3" pressedColor="#0063A3"
+                    [pressed]="searchState.matchCase">
+                  </icon-button>
+                  <div class="mr-2">
+                    <icon-button [isSvgIcon]="true" [icon]="'matchwholeword.svg'" id="matchwholeword"
+                      [title]="tl('search.matchWholeWord')" (onButton)="searchState.onMatchWholeWordClicked()" iconColor="#0063A3"
+                      [pressed]="searchState.matchWholeWord" pressedColor="#0063A3">
+                    </icon-button>
+                  </div>
+                }
+                <icon-button id="find" icon="search" class="library-icon"
+                  [title]="tl('searchButton')" pressedColor="#217CBB" [pressed]="searchState.showSearch" (onButton)="searchState.onToggleSearchClicked()">
+                </icon-button>
+                <!-- Find logic ends-->
+                <icon-button id="settings" icon="settings" class="library-icon"
+                  title="{{ 'settings' | transloco }}" [disabled]="settingsPanel?.isVisible" (onButton)="settingsPanel.show()">
+                </icon-button>
+                <!-- TODO: Uncomment when needed
+                <icon-button
+                  id="gridon"
+                  icon="model_grid" class="library-icon"
+                  title="View Grid"
+                  (onButton)="importTestData()">
+                </icon-button>
+                -->
+                <!-- #filter is required for ViewChild -->
+                @if (displayFilterButton) {
+                  <icon-button id="filter" #filter icon="filter" class="library-icon"
                     pressedColor="#009AD9" [pressed]="showFilter" title="{{ 'filterIcon' | transloco }}" (onButton)="toggleFilter()"
                     [disabled]="!itemSelected">
                   </icon-button>
-
-
+                }
                 <div class="row radioButton">
                   <div class="col-auto">
                     <div class="row">
@@ -96,7 +93,7 @@
                         class="col-auto centerVertical"
                         tabindex="0"
                         (keyup)="onKeyUpRadioButtonSelection($event, itemsRadio)"
-                      >
+                        >
                         <input
                           id="itemsRadioButton"
                           type="radio"
@@ -104,7 +101,7 @@
                           [checked]="itemSelected"
                           (click)="onRadioButtonSelected(itemsRadio)"
                           tabindex="-1"
-                        />
+                          />
                       </div>
                       <div class="col-auto centerVertical">
                         <label for="itemsRadioButton" class="cursor-pointer items-assemblies ml-2 mb-0">{{
@@ -119,7 +116,7 @@
                         class="col-auto centerVertical"
                         tabindex="0"
                         (keyup)="onKeyUpRadioButtonSelection($event, assembliesRadio)"
-                      >
+                        >
                         <input
                           id="assembliesRadioButton"
                           type="radio"
@@ -127,7 +124,7 @@
                           [checked]="!itemSelected"
                           (click)="onRadioButtonSelected(assembliesRadio)"
                           tabindex="-1"
-                        />
+                          />
                       </div>
                       <div class="col-auto centerVertical">
                         <label for="assembliesRadioButton" class="cursor-pointer items-assemblies ml-2 mb-0">{{
@@ -136,23 +133,19 @@
                       </div>
                     </div>
                   </div>
-                </div> 
-                
+                </div>
                 <secondary-button id="merge" text="{{tl('costLibrary.mergeLibrary.merge')}}"
                   title="{{tl('costLibrary.mergeLibrary.merge')}}" [rightIcon]="false" [darkGreyBgColor]="true"
                   height="2.5em" style="margin-left: 10px;" (onButton)="onMerge()">
                 </secondary-button>
-                
                 <tertiary-button id="import" text="{{tl('importButton')}}"
                   title="{{tl('importButton')}}" [rightIcon]="false" height="2.5em" style="margin-left: 10px;"
                   (onButton)="showCostLibraryItemsImportModal()" [disabled]="!itemSelected">
                 </tertiary-button>
-                
                 <primary-button id="add-item" [dataTestField]="'cost-libary-create-item-button'" class="section-action" height="2.5em" style="margin-left: 10px;" text="{{ tl('create') }}"
-                title="{{ tl('create') }}" [disabled]="!library" borderRadius="2px"
-                (onButton)="createItem()">
-              </primary-button>
-              
+                  title="{{ tl('create') }}" [disabled]="!library" borderRadius="2px"
+                  (onButton)="createItem()">
+                </primary-button>
               </div>
               <!--<input type="file" id="fileImport" [accept]="accept" hidden="hidden" (change)="setFile($event)" (click)="$event.target.value=null" *ngIf="itemSelected"/>-->
             </div>
@@ -169,87 +162,94 @@
                   addButtonTitle="{{ tl('costLibrary.addButtonTitleWbs') }}"
                   [itemsSource]="getChipWbsHierarchies()"
                   (onSelect)="onSelectWbsHierarchy($event)"
-                >
+                  >
                   <!-- Add new wbs type editor -->
                 </chip-panel>
                 <div style="width: 200px">
-                  <simple-text-input-with-auto-suggest-options
-                    #panelWbsTypesEditor
-                    id="panelWbsTypes-editor"
-                    *ngIf="panelWbsTypes.isAdding"
-                    (init)="panelWbsTypesEditor.focus()"
-                    [getSuggestions]="getAddWbsHierarchySuggestions.bind(this)"
-                    [formatter]="wbsTypeToStringFormatter"
-                    (optionSelected)="onWbsHierarchyAdd($event)"
-                    isFloating="true"
-                    (keydown)="onKeyDown($event)"
-                    [error]="translate('noMatchesFound')"
-                    [placeHolder]="translate('noWbsFound')"
-                    [disabled]="!itemSelected"
-                  >
-                  </simple-text-input-with-auto-suggest-options>
+                  @if (panelWbsTypes.isAdding) {
+                    <simple-text-input-with-auto-suggest-options
+                      #panelWbsTypesEditor
+                      id="panelWbsTypes-editor"
+                      (init)="panelWbsTypesEditor.focus()"
+                      [getSuggestions]="getAddWbsHierarchySuggestions.bind(this)"
+                      [formatter]="wbsTypeToStringFormatter"
+                      (optionSelected)="onWbsHierarchyAdd($event)"
+                      isFloating="true"
+                      (keydown)="onKeyDown($event)"
+                      [error]="translate('noMatchesFound')"
+                      [placeHolder]="translate('noWbsFound')"
+                      [disabled]="!itemSelected"
+                      >
+                    </simple-text-input-with-auto-suggest-options>
+                  }
                 </div>
               </div>
-              <div class="col-6 pl-3" *ngIf="hasCostCenters && itemSelected">
-                <!-- Hide it if multi-dimensional pricing is OFF. In future, distinguish removing all CC from turning off multi-dim pricing -->
-                <chip-panel
-                  #panelCostCenters
-                  id="panelCostCenters"
-                  [config]="costCenterChipConfig"
-                  [hasError]="costCenterInput.hasError"
-                  maxLength="128"
-                  [multiple]="true"
-                  panelTitle="{{ tl('costLibrary.panelTitleCc') }}"
-                  addButtonTitle="{{ tl('costLibrary.addButtonTitleCc') }}"
-                  [itemsSource]="getChipCostCenters()"
-                  (onSelect)="onSelectCostCenter($event)"
-                >
-                  <!-- Notice [] for id and restoreFocusOnError, where the latter gives up focus for other inputs -->
-                  <text-input
-                    #panelCostCentersEditor
-                    [id]="'panelCostCenters-editor'"
-                    *ngIf="panelCostCenters.isAdding"
-                    style="max-width: 150px; margin: 2px"
-                    [maxLength]="maxCostCenterNameLength + 1"
+              @if (hasCostCenters && itemSelected) {
+                <div class="col-6 pl-3">
+                  <!-- Hide it if multi-dimensional pricing is OFF. In future, distinguish removing all CC from turning off multi-dim pricing -->
+                  <chip-panel
+                    #panelCostCenters
+                    id="panelCostCenters"
+                    [config]="costCenterChipConfig"
+                    [hasError]="costCenterInput.hasError"
+                    maxLength="128"
+                    [multiple]="true"
+                    panelTitle="{{ tl('costLibrary.panelTitleCc') }}"
+                    addButtonTitle="{{ tl('costLibrary.addButtonTitleCc') }}"
+                    [itemsSource]="getChipCostCenters()"
+                    (onSelect)="onSelectCostCenter($event)"
+                    >
+                    <!-- Notice [] for id and restoreFocusOnError, where the latter gives up focus for other inputs -->
+                    @if (panelCostCenters.isAdding) {
+                      <text-input
+                        #panelCostCentersEditor
+                        [id]="'panelCostCenters-editor'"
+                        style="max-width: 150px; margin: 2px"
+                        [maxLength]="maxCostCenterNameLength + 1"
+                        [textInput]="costCenterInput"
+                        placeHolder=""
+                        [divHeight]="'30px'"
+                        [isCssMedium]="true"
+                        [restoreFocusOnError]="false"
+                        (initialized)="panelCostCentersEditor.autoFocus(true)"
+                        (editingComplete)="addCostCenter()"
+                        (focusout)="onCostCenterEditorFocusOut()"
+                        [isBubbleErrorToolTip]="true"
+                        >
+                      </text-input>
+                    }
+                  </chip-panel>
+                  <text-input-error
+                    id="panelCostCentersError"
                     [textInput]="costCenterInput"
-                    placeHolder=""
-                    [divHeight]="'30px'"
-                    [isCssMedium]="true"
-                    [restoreFocusOnError]="false"
-                    (initialized)="panelCostCentersEditor.autoFocus(true)"
-                    (editingComplete)="addCostCenter()"
-                    (focusout)="onCostCenterEditorFocusOut()"
                     [isBubbleErrorToolTip]="true"
-                  >
-                  </text-input>
-                </chip-panel>
-                <text-input-error
-                  id="panelCostCentersError"
-                  [textInput]="costCenterInput"
-                  [isBubbleErrorToolTip]="true"
-                  [leftPosition]="textInputPositionLeft"
-                  [topPosition]="textInputPositionTop"
-                ></text-input-error>
+                    [leftPosition]="textInputPositionLeft"
+                    [topPosition]="textInputPositionTop"
+                  ></text-input-error>
+                </div>
+              }
+            </div>
+            @if (showFilter) {
+              <div class="row" style="width:100%">
+                <filters
+                  [recordSrc]="existingItems"
+                  [source]="filterSource"
+                  [selectedOptionsToFilter]="filterSourceComp"
+                  (filterResult)="updateFilterResult($event)"
+                ></filters>
               </div>
-            </div>
-            <div *ngIf="showFilter" class="row" style="width:100%">
-              <filters
-                [recordSrc]="existingItems"
-                [source]="filterSource"
-                [selectedOptionsToFilter]="filterSourceComp"
-                (filterResult)="updateFilterResult($event)"
-              ></filters>
-            </div>
+            }
           </div>
         </div>
-        <div *ngIf="addAssembly" class="row p-3 library-header">
+      }
+      @if (addAssembly) {
+        <div class="row p-3 library-header">
           <div class="col">
             <div class="row align-items-center justify-content-between mr-1">
               <div class="col">
                 <breadcrumb [items]="breadcrumbItems" (itemClicked)="assemblyBreadcrumbClicked($event)"></breadcrumb>
               </div>
             </div>
-
             <!-- Create assembly -->
             <edit-assemblies-header
               [library]="library"
@@ -261,7 +261,9 @@
             ></edit-assemblies-header>
           </div>
         </div>
-        <div *ngIf="!addAssembly" class="row flex-grow-1 overflow-hidden">
+      }
+      @if (!addAssembly) {
+        <div class="row flex-grow-1 overflow-hidden">
           <div class="col overflow-auto">
             <items-container
               [class.d-none]="!itemSelected"
@@ -273,30 +275,31 @@
               (itemDeleted)="onItemDeleted($event)"
               (itemClicked)="onItemClicked($event)"
               (itemEditingDone)="onItemEditingDone($event)"
-              (browseByWbsHierarchyChanged)="onBrowseByWbsHierarchyChanged($event)"              
+              (browseByWbsHierarchyChanged)="onBrowseByWbsHierarchyChanged($event)"
               (browserWbsItemClicked)="onBrowserWbsItemClicked($event)"
               [browseByWbsHierarchyId]="browseByWbsHierarchyId"
               [selectedWbsItemId]="selectedWbsItemId"
               [tabResize]="tabResize"
               [scrollTo]="scrollTo"
-            >
+              >
             </items-container>
-
             <!-- View assemblies-->
             <twineworkspace-assemblies-container
               [class.d-none]="! (!itemSelected && !addAssembly)"
               [library]="library"
               [costLibraryId]="costLibraryId"
-              [wbsHierarchies]="selectedChipWbsHierarchies"              
-              (browseByWbsHierarchyChanged)="onBrowseByWbsHierarchyChanged($event)"              
+              [wbsHierarchies]="selectedChipWbsHierarchies"
+              (browseByWbsHierarchyChanged)="onBrowseByWbsHierarchyChanged($event)"
               (browserWbsItemClicked)="onBrowserWbsItemClicked($event)"
               [browseByWbsHierarchyId]="browseByWbsHierarchyId"
-              [selectedWbsItemId]="selectedWbsItemId"              
+              [selectedWbsItemId]="selectedWbsItemId"
               (edit)="editAssembly($event)"
             ></twineworkspace-assemblies-container>
           </div>
         </div>
-        <div *ngIf="!itemSelected && addAssembly" class="row flex-grow-1 overflow-hidden">
+      }
+      @if (!itemSelected && addAssembly) {
+        <div class="row flex-grow-1 overflow-hidden">
           <div class="col overflow-auto">
             <edit-assemblies-container
               (wbsLoaded)= "wbsLoaded($event)"
@@ -308,42 +311,43 @@
             ></edit-assemblies-container>
           </div>
         </div>
-      </div>
-      <div class="col-auto" [hidden]="addAssembly || expandedRow?.isExpanded">
-        <side-panel
-          #settingsPanel
-          id="settingsPanel"
-          width="360"
-          class="drop-shadow-left"
-          style="top: 0; right: 0;"
-          [title]="'settings' | transloco"
-          (close)="clSettings.onSidePanelClose()"
+      }
+    </div>
+    <div class="col-auto" [hidden]="addAssembly || expandedRow?.isExpanded">
+      <side-panel
+        #settingsPanel
+        id="settingsPanel"
+        width="360"
+        class="drop-shadow-left"
+        style="top: 0; right: 0;"
+        [title]="'settings' | transloco"
+        (close)="clSettings.onSidePanelClose()"
         >
-          <cost-library-settings
-            #clSettings
-            [library]="library"
-            (libraryUpdated)="onLibraryUpdated($event)"
-            (costCenterRemoved)="removeCostCenter($event)"
-            (costCenterRenamed)="onCostCenterRenamed($event)"
-            (wbsHierarchyRemoved)="onRemoveWbsHierarchy($event)"
-            (showLoader)="busy=$event"
-          ></cost-library-settings>
-        </side-panel>
-      </div>
+        <cost-library-settings
+          #clSettings
+          [library]="library"
+          (libraryUpdated)="onLibraryUpdated($event)"
+          (costCenterRemoved)="removeCostCenter($event)"
+          (costCenterRenamed)="onCostCenterRenamed($event)"
+          (wbsHierarchyRemoved)="onRemoveWbsHierarchy($event)"
+          (showLoader)="busy=$event"
+        ></cost-library-settings>
+      </side-panel>
     </div>
   </div>
+</div>
 </div>
 <twineworkspace-spinner [loading]="busy"></twineworkspace-spinner>
 <bs-simple-modal
   #itemsImportModal
   [id]="'itemsImportModal'"
   (okClicked)="itemsImportOk()"
->
+  >
 </bs-simple-modal>
-<twineworkspace-bs-component-modal 
-  [id]="'cost-library-items-import-modal'" 
-  #costLibraryItemsImportModal 
-  [style]="costLibraryItemsImportModalStyle" 
+<twineworkspace-bs-component-modal
+  [id]="'cost-library-items-import-modal'"
+  #costLibraryItemsImportModal
+  [style]="costLibraryItemsImportModalStyle"
   (onKeyUp)="onKeyUpCostLibraryItemsImport($event)">
   <import-popup
     #costLibraryItemsImportPopup
@@ -355,24 +359,24 @@
 <twineworkspace-bs-component-modal [id]="'merge-modal'" #mergeModal [style]="mergeModalStyle">
   <div class="w-100" style="padding: 24px;" id="import-popup" *transloco="let tl">
     <div class="row">
-        <div id="title" class="modal-title">{{tl('costLibrary.mergeLibrary.mergeCostLibrary')}}</div>
+      <div id="title" class="modal-title">{{tl('costLibrary.mergeLibrary.mergeCostLibrary')}}</div>
     </div>
 
     <div style="height: 87px; padding-top: 12px">
-        <input-label [label]="tl('libraries.costLibraries.title')" inputId="label1" [hasValue]="true" [alwaysShowLabel]="true"></input-label>
-        <bs-combo-box [id]="'combo1'" #combo1
-            [placeholder]="tl('libraries.costLibraries.title')" height="37px" width="100%" menuWidth="100%"
-            fontSize="14px" icon="arrow_drop_down" iconSize="24px" [menuHeight]="'92px'"
-            [items]="mergeClLists" [selectedValue]="selectedItem" [showNoDataFound]="true" [noDataFoundMessage]="tl('costLibrary.mergeLibrary.noCostLibrariesFound')" (onItem)="onSelectedLibrary($event)">
-        </bs-combo-box>
+      <input-label [label]="tl('libraries.costLibraries.title')" inputId="label1" [hasValue]="true" [alwaysShowLabel]="true"></input-label>
+      <bs-combo-box [id]="'combo1'" #combo1
+        [placeholder]="tl('libraries.costLibraries.title')" height="37px" width="100%" menuWidth="100%"
+        fontSize="14px" icon="arrow_drop_down" iconSize="24px" [menuHeight]="'92px'"
+        [items]="mergeClLists" [selectedValue]="selectedItem" [showNoDataFound]="true" [noDataFoundMessage]="tl('costLibrary.mergeLibrary.noCostLibrariesFound')" (onItem)="onSelectedLibrary($event)">
+      </bs-combo-box>
     </div>
 
     <div id="buttons" class="modal-footer flex-row d-flex">
-        <primary-button text="{{tl('cancelButton')}}" title="{{tl('cancelButton')}}" (onButton)="onMergeCancel()" [isButtonMedium]="true" width="77px"
-            height="32px" borderRadius="2px" isColorChanged="true" [id]="'cancel'"></primary-button>
-    
-        <primary-button text="{{tl('costLibrary.mergeLibrary.merge')}}" title="{{tl('costLibrary.mergeLibrary.merge')}}" [disabled]="!selectedItem"  (onButton)="onMergeConfirm()" [isButtonMedium]="true"
-            width="77px" height="32px" style="margin-left: 10px;" borderRadius="2px" [id]="'ok'"></primary-button>
+      <primary-button text="{{tl('cancelButton')}}" title="{{tl('cancelButton')}}" (onButton)="onMergeCancel()" [isButtonMedium]="true" width="77px"
+      height="32px" borderRadius="2px" isColorChanged="true" [id]="'cancel'"></primary-button>
+
+      <primary-button text="{{tl('costLibrary.mergeLibrary.merge')}}" title="{{tl('costLibrary.mergeLibrary.merge')}}" [disabled]="!selectedItem"  (onButton)="onMergeConfirm()" [isButtonMedium]="true"
+      width="77px" height="32px" style="margin-left: 10px;" borderRadius="2px" [id]="'ok'"></primary-button>
     </div>
-</div>
+  </div>
 </twineworkspace-bs-component-modal>

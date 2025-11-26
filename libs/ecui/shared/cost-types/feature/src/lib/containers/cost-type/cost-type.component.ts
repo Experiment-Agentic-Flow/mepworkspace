@@ -30,7 +30,7 @@ import { EditingCostTypeRow } from '../../components/cost-type-row/editing-cost-
 import { CostCategory } from '@hcworkspace/ecui/shared/cost-types/model';
 import { TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
 import { cloneDeep } from 'lodash';
-import { NgIf, NgFor } from '@angular/common';
+
 
 class CostTypeQueueElement {
   row: EditingCostTypeRow;
@@ -45,7 +45,7 @@ class CostTypeQueueElement {
   selector: 'twineworkspace-costtypetable',
   templateUrl: './cost-type.component.html',
   styleUrls: ['./cost-type.component.scss'],
-  imports: [TranslocoDirective, NgIf, ComboTitleComponent, BreadcrumbComponent, BsDropdownComponent, CdkDropList, NgFor, CdkDrag, CostTypeRowComponent, EmptyStateComponent, SpinnerComponent, NonDeletedPipe, TranslocoPipe]
+  imports: [TranslocoDirective, ComboTitleComponent, BreadcrumbComponent, BsDropdownComponent, CdkDropList, CdkDrag, CostTypeRowComponent, EmptyStateComponent, SpinnerComponent, NonDeletedPipe, TranslocoPipe]
 })
 export class CostTypeTableComponent implements OnInit, OnDestroy {
   private translationLanguageChanged: TranslationLanguageChanged;
