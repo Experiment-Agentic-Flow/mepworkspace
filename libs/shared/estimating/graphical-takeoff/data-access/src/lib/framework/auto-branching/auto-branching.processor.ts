@@ -29,7 +29,11 @@ export class AutoBranchingProcessor {
 
       routesPerStartPoint.push([
         ...pathwayRoutes,
-        { pathwayId: undefined, points: orthogonalFromStartToEnd.path, length: orthogonalFromStartToEnd.distance },
+        {
+          pathwayId: undefined,
+          points: orthogonalFromStartToEnd,
+          length: this.getPathDistance(orthogonalFromStartToEnd),
+        },
       ]);
     });
 
@@ -47,12 +51,23 @@ export class AutoBranchingProcessor {
     const pointsInPathway = this.getPointsBetween(closestPointToStart, closestPointToEnd, pathwayPoints);
 
     const fromStartToClosestPoint = this.findOrthogonalPath(startPointCoords, closestPointToStart, avoidanceAreas);
+
     const fromClosestPointToEnd = this.findOrthogonalPath(closestPointToEnd, endpointCoords, avoidanceAreas);
 
-    const pathwayRoute = [...fromStartToClosestPoint.path, ...pointsInPathway.path, ...fromClosestPointToEnd.path];
-    const pathwayRouteDistance =
-      fromStartToClosestPoint.distance + pointsInPathway.distance + fromClosestPointToEnd.distance;
+    const pathwayRoute = [...fromStartToClosestPoint, ...pointsInPathway, ...fromClosestPointToEnd];
+    const pathwayRouteDistance = this.getPathDistance(pathwayRoute);
+
     return { path: pathwayRoute, distance: pathwayRouteDistance };
+  }
+
+  private getPathDistance(path: Point[]): number {
+    let distance = 0;
+    for (let i = 0; i < path.length - 1; i++) {
+      const p1 = path[i];
+      const p2 = path[i + 1];
+      distance += Math.hypot(p2.x - p1.x, p2.y - p1.y);
+    }
+    return distance;
   }
 
   /**
@@ -151,26 +166,21 @@ export class AutoBranchingProcessor {
    * @returns A new array of points representing the "trimmed" path,
    * ordered from startPoint to endPoint.
    */
-  private getPointsBetween(
-    startPoint: Point,
-    endPoint: Point,
-    pathwayPoints: Point[]
-  ): { path: Point[]; distance: number } {
+  private getPointsBetween(startPoint: Point, endPoint: Point, pathwayPoints: Point[]): Point[] {
     const startIndex = this.findSegmentIndex(startPoint, pathwayPoints);
     const endIndex = this.findSegmentIndex(endPoint, pathwayPoints);
 
     const path: Point[] = [];
-    let distance = 0;
 
     if (startIndex === -1 || endIndex === -1) {
       console.error('Could not find start or end point on the polyline.');
-      return { path: [], distance: 0 };
+      return [];
     }
 
     // If start and end are on the same segment, there are no
     // full vertices *between* them.
     if (startIndex === endIndex) {
-      return { path: [], distance: 0 };
+      return [];
     }
 
     // Check if we need to traverse forward or backward
@@ -188,12 +198,7 @@ export class AutoBranchingProcessor {
       }
     }
 
-    // Now, calculate the total distance of the *internal path* we just created
-    for (let i = 0; i < path.length - 1; i++) {
-      distance += this.distanceSquared(path[i], path[i + 1]);
-    }
-
-    return { path, distance };
+    return path;
   }
 
   /**
@@ -266,7 +271,7 @@ export class AutoBranchingProcessor {
    * @param avoidanceAreas An array of rectangles to navigate around.
    * @returns An array of points representing the path from 'a' to 'b'.
    */
-  private findOrthogonalPath(a: Point, b: Point, avoidanceAreas: Point[][]): { path: Point[]; distance: number } {
+  private findOrthogonalPath(a: Point, b: Point, avoidanceAreas: Point[][]): Point[] {
     // Get the "base" nodes: start, end, and the (inflated) corners of all obstacles.
     // These are the primary points of interest.
     const baseNodes = this.buildNodes(a, b, avoidanceAreas);
@@ -419,17 +424,13 @@ export class AutoBranchingProcessor {
 
     // --- 5. Format and Return the Result ---
 
-    // Get the total distance from the Dijkstra map.
-    // This will be 'Infinity' if no path was found.
-    const totalDistance = dist.get(endKey)!;
-
     // If path[0] isn't 'a', it means no path was found.
     if (cleanPath.length === 0 || this.pointKey(cleanPath[0]) !== startKey) {
-      return { path: [], distance: totalDistance }; // No path found
+      return []; // No path found
     }
 
     // A path was found. Return it and its distance.
-    return { path: cleanPath, distance: totalDistance };
+    return cleanPath;
   }
 
   /**

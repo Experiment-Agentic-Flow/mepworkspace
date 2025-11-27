@@ -55,7 +55,8 @@ export class AutoBranchingManager {
       const groupType = group.annotations[0].groupType;
       switch (groupType) {
         case AnnotationGroupType.manualCountTakeoff:
-        case AnnotationGroupType.autoCountTakeoff: {
+        case AnnotationGroupType.autoCountTakeoff:
+        case AnnotationGroupType.lengthTakeoff: {
           group.annotations.forEach((annotation) => {
             if (annotation.id === endpointId) {
               endpointCoords = { x: annotation.left, y: annotation.top };
