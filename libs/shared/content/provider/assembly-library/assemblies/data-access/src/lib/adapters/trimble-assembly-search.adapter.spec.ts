@@ -1,4 +1,3 @@
-import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { MockService } from 'ng-mocks';
 import { of, throwError } from 'rxjs';
@@ -87,18 +86,25 @@ describe('TrimbleAssemblySearchAdapter', () => {
       const subject = TestBed.inject(TrimbleAssemblySearchAdapter);
       const svc = TestBed.inject(AssemblyLibrarySearchService);
 
-      const paged = of({ totalItems: 3, items: [{ assemblyId: 'a' }, { assemblyId: 'b' }, { assemblyId: 'c' }] } as any);
+      const paged = of({
+        totalItems: 3,
+        items: [{ assemblyId: 'a' }, { assemblyId: 'b' }, { assemblyId: 'c' }],
+      } as any);
       jest.spyOn(svc, 'getSeededAssembliesByKeywordSearch').mockReturnValue(paged);
 
       const emits: any[] = [];
-      subject.runPagedSearchQuery({ pageNumber: 1, pageSize: 10, filters: [], searchTerm: 'needle' }).subscribe((r) =>
-        emits.push(r)
-      );
+      subject
+        .runPagedSearchQuery({ pageNumber: 1, pageSize: 10, filters: [], searchTerm: 'needle' })
+        .subscribe((r) => emits.push(r));
 
       expect(svc.getSeededAssembliesByKeywordSearch).toHaveBeenCalledWith(1, 10, 'needle');
       expect(emits[0]).toEqual({
         totalCount: 3,
-        data: [{ id: 'a', assemblyId: 'a', hasDetails: true }, { id: 'b', assemblyId: 'b', hasDetails: true }, { id: 'c', assemblyId: 'c', hasDetails: true }],
+        data: [
+          { id: 'a', assemblyId: 'a', hasDetails: true },
+          { id: 'b', assemblyId: 'b', hasDetails: true },
+          { id: 'c', assemblyId: 'c', hasDetails: true },
+        ],
       });
     });
 
@@ -129,9 +135,9 @@ describe('TrimbleAssemblySearchAdapter', () => {
     it('should call getRootFolders with trimble category and region', () => {
       const svc = TestBed.inject(AssemblyLibrarySearchService);
       const expectedCategories = ['Estimating:TrimbleAssemblies', region];
-      jest.spyOn(svc, 'getRootFolders').mockReturnValue(
-        of([{ id: 'id', description: 'desc', isSeeded: true, parentId: 'p', hasChildren: true }])
-      );
+      jest
+        .spyOn(svc, 'getRootFolders')
+        .mockReturnValue(of([{ id: 'id', description: 'desc', isSeeded: true, parentId: 'p', hasChildren: true }]));
 
       const subject = TestBed.inject(TrimbleAssemblySearchAdapter);
       subject.loadFilterCategories().subscribe();
@@ -143,9 +149,7 @@ describe('TrimbleAssemblySearchAdapter', () => {
       const svc = TestBed.inject(AssemblyLibrarySearchService);
       jest.spyOn(svc, 'getFoldersByParentId').mockImplementation((p) => {
         if (p === 'parent')
-          return of([
-            { id: 'id2', description: 'desc2', isSeeded: true, parentId: 'parent', hasChildren: false },
-          ]);
+          return of([{ id: 'id2', description: 'desc2', isSeeded: true, parentId: 'parent', hasChildren: false }]);
       });
 
       const subject = TestBed.inject(TrimbleAssemblySearchAdapter);
@@ -194,21 +198,21 @@ describe('TrimbleAssemblySearchAdapter with OrderBy', () => {
 
     const subject = TestBed.inject(TrimbleAssemblySearchAdapter);
     const emits: any[] = [];
-    subject.runPagedSearchQuery({ pageNumber: 1, pageSize: 50, filters: [], searchTerm: '' }).subscribe((r) =>
-      emits.push(r)
-    );
+    subject
+      .runPagedSearchQuery({ pageNumber: 1, pageSize: 50, filters: [], searchTerm: '' })
+      .subscribe((r) => emits.push(r));
 
     expect(svc.getSeededAssemblies).toHaveBeenCalledWith(undefined, 1, 50, orderBy);
   });
 
   it('should pass orderBy into getRootFolders and getFoldersByParentId', () => {
     const svc = TestBed.inject(AssemblyLibrarySearchService);
-    jest.spyOn(svc, 'getRootFolders').mockReturnValue(
-      of([{ id: 'id', description: 'desc', isSeeded: true, parentId: 'p', hasChildren: true }])
-    );
-    jest.spyOn(svc, 'getFoldersByParentId').mockReturnValue(
-      of([{ id: 'id2', description: 'desc2', isSeeded: true, parentId: 'p', hasChildren: false }])
-    );
+    jest
+      .spyOn(svc, 'getRootFolders')
+      .mockReturnValue(of([{ id: 'id', description: 'desc', isSeeded: true, parentId: 'p', hasChildren: true }]));
+    jest
+      .spyOn(svc, 'getFoldersByParentId')
+      .mockReturnValue(of([{ id: 'id2', description: 'desc2', isSeeded: true, parentId: 'p', hasChildren: false }]));
 
     const subject = TestBed.inject(TrimbleAssemblySearchAdapter);
     subject.loadFilterCategories().subscribe();
@@ -216,5 +220,110 @@ describe('TrimbleAssemblySearchAdapter with OrderBy', () => {
 
     expect(svc.getRootFolders).toHaveBeenCalledWith(expect.anything(), orderBy);
     expect(svc.getFoldersByParentId).toHaveBeenCalledWith(expect.anything(), expect.anything(), orderBy);
+  });
+
+  describe('loadResultDetails', () => {
+    it('should call getAssemblySeededDetails and map results with unique ids', () => {
+      const subject = TestBed.inject(TrimbleAssemblySearchAdapter);
+      const svc = TestBed.inject(AssemblyLibrarySearchService);
+      const itemId = 'test-assembly-id';
+      const mockResponse = {
+        items: [
+          { name: 'Item 1', description: 'Description 1' },
+          { name: 'Item 2', description: 'Description 2' },
+          { name: 'Item 3', description: 'Description 3' },
+        ],
+      };
+
+      jest.spyOn(svc, 'getAssemblySeededDetails').mockReturnValue(of(mockResponse as any));
+
+      const emits: any[] = [];
+      subject.loadResultDetails(itemId).subscribe((r) => emits.push(r));
+
+      expect(svc.getAssemblySeededDetails).toHaveBeenCalledWith(itemId);
+      expect(emits[0]).toHaveLength(3);
+      expect(emits[0][0]).toEqual(
+        expect.objectContaining({ name: 'Item 1', description: 'Description 1', id: expect.any(String) })
+      );
+      expect(emits[0][1]).toEqual(
+        expect.objectContaining({ name: 'Item 2', description: 'Description 2', id: expect.any(String) })
+      );
+      expect(emits[0][2]).toEqual(
+        expect.objectContaining({ name: 'Item 3', description: 'Description 3', id: expect.any(String) })
+      );
+
+      // Verify all ids are unique
+      const ids = emits[0].map((item: any) => item.id);
+      const uniqueIds = [...new Set(ids)];
+      expect(uniqueIds).toHaveLength(3);
+    });
+
+    it('should handle empty items array', () => {
+      const subject = TestBed.inject(TrimbleAssemblySearchAdapter);
+      const svc = TestBed.inject(AssemblyLibrarySearchService);
+      const itemId = 'empty-assembly-id';
+      const mockResponse = { items: [] };
+
+      jest.spyOn(svc, 'getAssemblySeededDetails').mockReturnValue(of(mockResponse as any));
+
+      const emits: any[] = [];
+      subject.loadResultDetails(itemId).subscribe((r) => emits.push(r));
+
+      expect(svc.getAssemblySeededDetails).toHaveBeenCalledWith(itemId);
+      expect(emits[0]).toEqual([]);
+    });
+
+    it('should propagate errors from getAssemblySeededDetails', () => {
+      const subject = TestBed.inject(TrimbleAssemblySearchAdapter);
+      const svc = TestBed.inject(AssemblyLibrarySearchService);
+      const itemId = 'error-assembly-id';
+      const error = new Error('Service error');
+
+      jest.spyOn(svc, 'getAssemblySeededDetails').mockReturnValue(throwError(error));
+
+      const emits: any[] = [];
+      const errors: any[] = [];
+      subject.loadResultDetails(itemId).subscribe(
+        (r) => emits.push(r),
+        (err) => errors.push(err)
+      );
+
+      expect(svc.getAssemblySeededDetails).toHaveBeenCalledWith(itemId);
+      expect(emits).toHaveLength(0);
+      expect(errors[0]).toEqual(error);
+    });
+
+    it('should preserve original item properties while adding unique id', () => {
+      const subject = TestBed.inject(TrimbleAssemblySearchAdapter);
+      const svc = TestBed.inject(AssemblyLibrarySearchService);
+      const itemId = 'test-assembly-id';
+      const mockResponse = {
+        items: [
+          {
+            name: 'Test Item',
+            description: 'Test Description',
+            assemblyId: 'asm-123',
+            category: 'Test Category',
+            properties: { prop1: 'value1', prop2: 'value2' },
+          },
+        ],
+      };
+
+      jest.spyOn(svc, 'getAssemblySeededDetails').mockReturnValue(of(mockResponse as any));
+
+      const emits: any[] = [];
+      subject.loadResultDetails(itemId).subscribe((r) => emits.push(r));
+
+      expect(emits[0][0]).toEqual(
+        expect.objectContaining({
+          name: 'Test Item',
+          description: 'Test Description',
+          assemblyId: 'asm-123',
+          category: 'Test Category',
+          properties: { prop1: 'value1', prop2: 'value2' },
+          id: expect.any(String),
+        })
+      );
+    });
   });
 });
