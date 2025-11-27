@@ -34,6 +34,14 @@
   .dx-popup-content {
     height: auto !important;
   }
+
+  .dx-dropdowneditor-icon {
+    background-color: transparent !important;
+  }
+
+  .dx-show-clear-button .dx-icon-clear  {
+    color: $col_trimble_brand_neutral_gray;
+  }
 }
 
 .popup-content-container {

@@ -1,26 +1,32 @@
-<input-label *ngIf="includeMagicLabel" [inputId]="id" [hasValue]="showMagicLabel" [label]="label"></input-label>
+@if (includeMagicLabel) {
+  <input-label [inputId]="id" [hasValue]="showMagicLabel" [label]="label"></input-label>
+}
 <div style="position: relative" *transloco="let tl">
-    <div id="{{id}}Bar" [style.border-bottom]="borderBottom">
-        <div class="row text-input-div">
-            <div style="font-size: 2em; color: #005F9E; padding-top: 7px; padding-left: 8px">
-                <i class="ticons ticons-mail_outline"></i>
-            </div>
-            <input id="{{id}}" class="col text-input"
-                   placeholder="{{tl('projects.searchPerson.placeholder')}}"
-                   [(ngModel)]="input" maxlength="256" autocomplete="off"
-                   (focus)="onFocus()" (focusout)="onFocusOut()" (keydown)="onKeyDown($event)"/>
-            <div [hidden]="input.length === 0" style="cursor: pointer; color: #6A6976; font-size: 2em; padding-top: 7px; padding-right: 8px"
-                (click)="setClearAndFocus()" tabindex="0" click-on-enter-or-space>
-                <i class="ticons ticons-cancel"></i>
-            </div>
-        </div>
+  <div id="{{id}}Bar" [style.border-bottom]="borderBottom">
+    <div class="row text-input-div">
+      <div style="font-size: 2em; color: #005F9E; padding-top: 7px; padding-left: 8px">
+        <i class="ticons ticons-mail_outline"></i>
+      </div>
+      <input id="{{id}}" class="col text-input"
+        placeholder="{{tl('projects.searchPerson.placeholder')}}"
+        [(ngModel)]="input" maxlength="256" autocomplete="off"
+        (focus)="onFocus()" (focusout)="onFocusOut()" (keydown)="onKeyDown($event)"/>
+      <div [hidden]="input.length === 0" style="cursor: pointer; color: #6A6976; font-size: 2em; padding-top: 7px; padding-right: 8px"
+        (click)="setClearAndFocus()" tabindex="0" click-on-enter-or-space>
+        <i class="ticons ticons-cancel"></i>
+      </div>
     </div>
-    
-    <ul id="{{id}}DropDown" class="dropdown-list w-100" style="position: absolute" *ngIf="foundPersons.length">
-        <div *ngFor="let fp of foundPersons" (click)="onPersonClick()" click-on-enter-or-space
-             class="dropdown-item centerVertical" [title]="getSearchTitle(fp)" style="height: 37px;"
-             [style.cursor]="state === 3? 'pointer' : 'default'" [tabindex]="state === 3? 0 : -1">
-            {{fp.firstName}} {{fp.lastName}}
+  </div>
+
+  @if (foundPersons.length) {
+    <ul id="{{id}}DropDown" class="dropdown-list w-100" style="position: absolute">
+      @for (fp of foundPersons; track fp) {
+        <div (click)="onPersonClick()" click-on-enter-or-space
+          class="dropdown-item centerVertical" [title]="getSearchTitle(fp)" style="height: 37px;"
+          [style.cursor]="state === 3? 'pointer' : 'default'" [tabindex]="state === 3? 0 : -1">
+          {{fp.firstName}} {{fp.lastName}}
         </div>
+      }
     </ul>
+  }
 </div>

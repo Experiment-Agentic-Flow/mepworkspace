@@ -4,6 +4,9 @@ import { MaterialsGptUploadsFacade } from '@hcworkspace/materials-gpt/feedme/dat
 import { DocumentType } from '@hcworkspace/materials-gpt/shared/model';
 import { ElementRef } from '@angular/core';
 import { of } from 'rxjs';
+import { DxDropDownButtonModule } from 'devextreme-angular';
+import { CommonModule } from '@angular/common';
+import { SupplierNamePopupComponent } from '../supplier-name-popup/supplier-name-popup.component';
 
 describe('UploadDocumentsComponent', () => {
   let component: UploadDocumentsComponent;
@@ -16,10 +19,16 @@ describe('UploadDocumentsComponent', () => {
     uploadsFacadeMock = {
       uploadFiles: jest.fn(),
       catalogSuppliers$: of({ items: [] }),
+      getGridDataSource: jest.fn(),
     };
 
     await TestBed.configureTestingModule({
-      imports: [UploadDocumentsComponent],
+      imports: [
+        UploadDocumentsComponent,
+        SupplierNamePopupComponent,
+        CommonModule,
+        DxDropDownButtonModule
+      ],
       providers: [{ provide: MaterialsGptUploadsFacade, useValue: uploadsFacadeMock }],
     }).compileComponents();
 
