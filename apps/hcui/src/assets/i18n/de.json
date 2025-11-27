@@ -679,6 +679,8 @@
     "workBreakdown2": "System",
     "workBreakdown3": "Phase",
     "workBreakdown4": "Bereich",
+    "workBreakdown5": "WBS 1",
+    "workBreakdown6": "WBS 2",
     "select": "Wählen",
     "removeSystemBreakdown": "Systemgruppe löschen?",
     "removeDrawingBreakdown": "Zeichnungsgruppe löschen?",
