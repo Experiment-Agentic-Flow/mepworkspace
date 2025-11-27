@@ -1,6 +1,5 @@
 import { CommonModule } from '@angular/common';
 import { Component, ElementRef, HostListener, OnInit, ViewChild, computed, signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import {
   DataAccessFacade,
@@ -23,7 +22,7 @@ import {
   ModusWcTextInput,
   ModusWcTextarea,
 } from '@trimble-oss/moduswebcomponents-angular';
-import { ModalComponent } from '../shared/modal/modal.component';
+import { ModalComponent } from '../../../../../../shared/feature/src/lib/components/modal/modal.component';
 
 // Select options interfaces
 interface SelectOption {
@@ -225,13 +224,11 @@ export class ProjectsComponent implements OnInit {
   ) {
     // Note: Feature flags are hardcoded to false in this component (Mike's clean version)
     // The Projects Demo component has all flags enabled and loads from the store
-    
     // Do NOT subscribe to the store - this is Mike's clean version without data
     // this.dataAccessFacade.projects$.pipe(takeUntilDestroyed()).subscribe((projects: Project[]) => {
     //   this.projects.set(projects);
     //   this.filteredProjects.set(projects);
     // });
-
     // this.dataAccessFacade.loading$.pipe(takeUntilDestroyed()).subscribe((loading: boolean) => {
     //   this.loading.set(loading);
     // });
