@@ -88,6 +88,7 @@ export class ApplicationSettingsEffects {
             return ApplicationActions.loadCompanyDetailsSuccess({ companyDetails });
           }),
           catchError((error) => {
+            this.mepToastService.error(this.translocoService.translate('failedLoadCompanyDetails'));
             return of(ApplicationActions.loadCompanyDetailsFailure({ error }));
           })
         )
@@ -107,7 +108,7 @@ export class ApplicationSettingsEffects {
               companyDetails.companyLogoDetails.fileContent = fileContent;
               companyDetails.companyLogoDetails.mimeType = mimeType;
               companyDetails.companyLogoDetails.fileName = fileName;
-            }            
+            }               
             return ApplicationActions.saveCompanyDetailsSuccess({ companyDetails });
           }),
           catchError((error) => {

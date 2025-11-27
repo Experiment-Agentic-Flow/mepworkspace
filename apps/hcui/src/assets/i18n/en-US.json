@@ -858,7 +858,6 @@
     "cityInvalid": "City is invalid",
     "stateProvinceInvalid": "State/Province/County is invalid",
     "postalCodeInvalid": "Postal/Zip Code is invalid"
-
   },
   "country-select": {
     "countryPlaceholder": "Select country",
@@ -1246,5 +1245,6 @@
     "message": "No Estimation MEP license associated with this email was found. Don’t let your time with Estimation MEP end! Contact your system administrator today to renew your license.",
     "logOut": "Log out"
   },
-    "failedSaveCompanyDetails": "Failed to save details, please try again."
+  "failedSaveCompanyDetails": "Failed to save details, please try again.",
+  "failedLoadCompanyDetails": "Failed to retrieve company details, please try again later."
 }

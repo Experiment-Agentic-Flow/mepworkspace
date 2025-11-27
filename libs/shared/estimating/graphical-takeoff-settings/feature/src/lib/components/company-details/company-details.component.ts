@@ -76,9 +76,17 @@ export class CompanyDetailsComponent implements OnDestroy, AfterViewInit {
   });
 
   readonly isLoadingCompanyDetails = computed(() => {
+    if (this.hasCompanyDetailsError()) {
+      return false;
+    }
     const hasData = !!this.applicationSettingsApi.companyDetails()?.id;
     const isLoaded = this.applicationSettingsApi.isCompanyDetailsLoaded();
+
     return !hasData && !isLoaded;
+  });
+
+  readonly hasCompanyDetailsError = computed(() => {
+    return !!this.applicationSettingsApi.companyDetailsError();
   });
 
   isUploadingLogo = false;
@@ -94,7 +102,6 @@ export class CompanyDetailsComponent implements OnDestroy, AfterViewInit {
 
     effect(() => {
       this.companyDetailsModel = this.applicationSettingsApi.companyDetails();
-      const error = this.applicationSettingsApi.companyDetailsError();
 
       if (this.companyDetailsModel) {
         if (!this.companyDetailsForm.dirty) {
@@ -135,7 +142,7 @@ export class CompanyDetailsComponent implements OnDestroy, AfterViewInit {
       }
 
       // Turn off spinner if there's an error
-      if (error) {
+      if (this.hasCompanyDetailsError()) {
         this.isUploadingLogo = false;
       }
     });

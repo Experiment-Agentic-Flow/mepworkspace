@@ -359,6 +359,27 @@ describe('ApplicationSettingsEffects', () => {
       expect(resultData[0]).toEqual(ApplicationSettingsActions.loadCompanyDetailsFailure({ error }));
     });
 
+    it('should emit loadCompanyDetailsFailure and show toast when an error happens', () => {
+      const customerId = 'customer123';
+      actions$ = hot('a', { a: ApplicationSettingsActions.loadCompanyDetails({ customerId }) });
+      const error = 'failed to load company details';
+      jest.spyOn(applicationSettingsServiceStub, 'getCompanyDetails').mockReturnValue(cold('#', {}, error));
+
+      const mepToastServiceSpy = jest.spyOn(mepToastServiceStub, 'error');
+      const translocoServiceSpy = jest
+        .spyOn(TestBed.inject(TranslocoService), 'translate')
+        .mockReturnValue('failedLoadCompanyDetails');
+
+      expect(subject.loadCompanyDetails$).toSatisfyOnFlush(() => {
+        expect(subject.loadCompanyDetails$).toBeObservable(
+          hot('a', { a: ApplicationSettingsActions.loadCompanyDetailsFailure({ error }) })
+        );
+        expect(mepToastServiceSpy).toHaveBeenCalledTimes(1);
+        expect(mepToastServiceSpy).toHaveBeenCalledWith('failedLoadCompanyDetails');
+        expect(translocoServiceSpy).toHaveBeenCalledWith('failedLoadCompanyDetails');
+      });
+    });
+
     it('should return loadCompanyDetailsSuccess with empty object when companyDetails is null', () => {
       const customerId = 'customer123';
       actions$ = of(ApplicationSettingsActions.loadCompanyDetails({ customerId }));

@@ -26,7 +26,10 @@
           <div
             id="companyFilesDropzone"
             class="company-files-dropzone"
-            [ngClass]="{ 'dropzone-active': isCompanyDropActive }"
+            [ngClass]="{
+              'dropzone-active': isCompanyDropActive,
+              'dropzone-error': hasCompanyDetailsError() && !hasLogo() && !isUploadingLogo,
+            }"
           >
             @if (isUploadingLogo) {
               <div id="companyLogoUploadStatus">
@@ -38,9 +41,15 @@
             }
             @if (!hasLogo() && !isUploadingLogo) {
               <div id="companyDropzoneText" class="company-dropzone-text">
-                <span>{{ t('companyDetailsSettings.uploadAreaMessage') }} </span
-                ><span class="company-browse-button">{{ t('companyDetailsSettings.uploadAreaMessageBrowse') }}</span
-                ><span>{{ t('companyDetailsSettings.uploadAreaMessageAction') }}</span>
+                @if (hasCompanyDetailsError()) {
+                  <span class="error-message">{{
+                    t('companyDetailsSettings.failedLoadCompanyDetailsErrorState')
+                  }}</span>
+                } @else {
+                  <span>{{ t('companyDetailsSettings.uploadAreaMessage') }} </span
+                  ><span class="company-browse-button">{{ t('companyDetailsSettings.uploadAreaMessageBrowse') }}</span
+                  ><span>{{ t('companyDetailsSettings.uploadAreaMessageAction') }}</span>
+                }
               </div>
             }
           </div>
