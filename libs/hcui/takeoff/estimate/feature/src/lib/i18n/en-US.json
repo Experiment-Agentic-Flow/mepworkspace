@@ -114,6 +114,12 @@
     "replaceCustomItemsText": "{{numberOfLineItems}} identical item(s) in the Audit Trail will be replaced.",
     "replaceFavoritesLuckinsError": "Failed to replace item with selected Favorite"
   },
+  "replaceAssembly": {
+    "title": "Replace Assembly",
+    "closeButtonTooltip": "Close",
+    "cancel": "Cancel",
+    "replaceButton": "Replace assembly"
+  },
   "footer": {
     "nextSummary": "Next: Summary"
   },

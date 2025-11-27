@@ -79,7 +79,9 @@ export class EstimateTakeoffEffects {
             this.toastService.success(
               this.translocoService.translate('estimateTakeoffFeature.updateEstimateLineItemsWbs.updateSuccess')
             );
-            return EstimateTakeoffActions.updateEstimateLineItemsWbsSuccess({ lineIds: action.wbsUpdateRequest.lineIds});
+            return EstimateTakeoffActions.updateEstimateLineItemsWbsSuccess({
+              lineIds: action.wbsUpdateRequest.lineIds,
+            });
           }),
           catchError(() => {
             this.toastService.error(
@@ -186,11 +188,11 @@ export class EstimateTakeoffEffects {
 
         const requestData = {
           estimateId: action.estimateId,
-          isReplaceAllEnabled: action.isReplaceAllEnabled,
-          itemId: action.itemToReplace.itemId,
-          itemToReplaceId: action.itemToReplace.id,
-          sizeString: action.itemToReplace.sizeString,
-          substituteItem: selectedItemUpdate,
+          isReplaceAllInstances: action.isReplaceAllEnabled,
+          existingItemId: action.itemToReplace.itemId,
+          estimateLineItemId: action.itemToReplace.id,
+          existingItemSizeString: action.itemToReplace.sizeString,
+          replacementComponent: selectedItemUpdate,
         };
 
         return this.estimateItemService.replaceEstimateLineItem(requestData).pipe(
