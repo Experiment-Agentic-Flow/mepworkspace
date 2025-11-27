@@ -139,71 +139,44 @@ export class ProtectivedeviceEffects {
           return of(ProtectivedeviceActions.updateCombinationOptionsFailure({ error: 'Device combination is undefined' }));
         }
 
-        let pdkey = {
+        // Remark: we can safely update the protective device only with the pdkey, isAutoRating and rating,
+        // because it will be checked and coerced to the correct values when calling updateCombinationOptions.
+        const pdkey = {
           manufacturer: action.deviceDataId.manufacturer,
           family: action.deviceDataId.family,
           type: action.deviceDataId.type,
           protection: action.deviceDataId.protection,
         };
 
-        // Remark: we can safely update the protective device only with the pdkey, isAutoRating and rating,
-        // because it will be checked and coerced to the correct values when calling updateCombinationOptions.
-        switch (action.deviceType) {
-          case CircuitProtectionDeviceType.Ocpd:
-            let updatedOcpd = {
-              ...deviceCombination.ocpd,
-              protectiveDeviceType: {
-                ...deviceCombination.ocpd?.protectiveDeviceType,
-                pdKey: pdkey,
-              },
-              isAutoRating: action.isAutoRating,
-              rating: action.rating,
-              manufacturer: null,
-              family: null,
-              type: null,
-              protection: null
-            } as ProtectiveDevice;
+        // Get the current device based on type
+        const currentDevice = action.deviceType === CircuitProtectionDeviceType.Ocpd ? deviceCombination.ocpd
+          : action.deviceType === CircuitProtectionDeviceType.AddOnRcd ? deviceCombination.rcd
+          : deviceCombination.afdd;
 
-            deviceCombination.ocpd = updatedOcpd;
-            break;
-          case CircuitProtectionDeviceType.AddOnRcd:
-            let updatedRcd = {
-              ...deviceCombination.rcd,
-              protectiveDeviceType: {
-                ...deviceCombination.rcd?.protectiveDeviceType,
-                pdKey: pdkey,
-              },
-              isAutoRating: action.isAutoRating,
-              rating: action.rating,
-              manufacturer: null,
-              family: null,
-              type: null,
-              protection: null
-            } as ProtectiveDevice;
+        const updatedDevice: ProtectiveDevice = {
+          ...currentDevice,
+          protectiveDeviceType: {
+            ...currentDevice?.protectiveDeviceType,
+            pdKey: pdkey,
+          },
+          isAutoRating: action.isAutoRating,
+          rating: action.rating,
+          manufacturer: null,
+          family: null,
+          type: null,
+          protection: null
+        } as ProtectiveDevice;
 
-            deviceCombination.rcd = updatedRcd;
-            break;
-          case CircuitProtectionDeviceType.AddOnAfdd:
-            let updatedAfdd = {
-              ...deviceCombination.afdd,
-              protectiveDeviceType: {
-                ...deviceCombination.afdd?.protectiveDeviceType,
-                pdKey: pdkey,
-              },
-              isAutoRating: action.isAutoRating,
-              rating: action.rating,
-              manufacturer: null,
-              family: null,
-              type: null,
-              protection: null
-            } as ProtectiveDevice;
+        const updatedCombination = this.updateDeviceCombination(deviceCombination,action.deviceType, updatedDevice );
 
-            deviceCombination.afdd = updatedAfdd;
-            break;
+        if (!updatedCombination) {
+          return of(ProtectivedeviceActions.updateCombinationOptionsFailure({ 
+            error: `Unknown device type: ${action.deviceType}` 
+          }));
         }
 
         return of(ProtectivedeviceActions.updateCombinationOptions({
-          projectId: action.projectId, ownerId: action.ownerId, locationId: action.locationId, currentState: deviceCombination
+          projectId: action.projectId, ownerId: action.ownerId, locationId: action.locationId, currentState: updatedCombination
         }));
       })
     )
@@ -217,11 +190,23 @@ export class ProtectivedeviceEffects {
         if (deviceCombination === undefined) {
           return of(ProtectivedeviceActions.updateCombinationOptionsFailure({ error: 'Device combination is undefined' }));
         }
+
         // Remark: we can safely set the protective device as a new ProtectiveDevice with default values,
         // because it will be checked and coerced to the correct values when calling updateCombinationOptions.
-        this.resetDeviceCombination(deviceCombination, action.deviceType, {} as ProtectiveDevice);
+        const updatedCombination = this.updateDeviceCombination(
+          deviceCombination,
+          action.deviceType,
+          this.createEmptyDevice()
+        );
+
+        if (!updatedCombination) {
+          return of(ProtectivedeviceActions.updateCombinationOptionsFailure({ 
+            error: `Unknown device type: ${action.deviceType}` 
+          }));
+        }
+
         return of(ProtectivedeviceActions.updateCombinationOptions({
-          projectId: action.projectId, ownerId: action.ownerId, locationId: action.locationId, currentState: deviceCombination
+          projectId: action.projectId, ownerId: action.ownerId, locationId: action.locationId, currentState: updatedCombination
         }));
       })
     )
@@ -236,10 +221,18 @@ export class ProtectivedeviceEffects {
         if (deviceCombination === undefined) {
           return of(ProtectivedeviceActions.updateCombinationOptionsFailure({ error: 'Device combination is undefined' }));
         }
+
         // Set to null for remove
-        this.resetDeviceCombination(deviceCombination, action.deviceType, null);
+        const updatedCombination = this.updateDeviceCombination(deviceCombination, action.deviceType, null);
+
+        if (!updatedCombination) {
+          return of(ProtectivedeviceActions.updateCombinationOptionsFailure({ 
+            error: `Unknown device type: ${action.deviceType}` 
+          }));
+        }
+
         return of(ProtectivedeviceActions.updateCombinationOptions({
-          projectId: action.projectId, ownerId: action.ownerId, locationId: action.locationId, currentState: deviceCombination
+          projectId: action.projectId, ownerId: action.ownerId, locationId: action.locationId, currentState: updatedCombination
         }));
       })
     )
@@ -343,20 +336,43 @@ export class ProtectivedeviceEffects {
     { dispatch: false }
   );
 
-  private resetDeviceCombination(deviceCombination: DeviceCombination, deviceType: CircuitProtectionDeviceType,value: ProtectiveDevice | null): void {
-    if (!deviceCombination) {
-      return;
-    }
+  /**
+   * Creates an empty protective device with null/default values.
+   * The backend will populate correct values via updateCombinationOptions.
+   * @returns Partial protective device with default values
+   */
+  private createEmptyDevice(): Partial<ProtectiveDevice> {
+    return {
+      protectiveDeviceType: null,
+      isAutoRating: true,
+      manufacturer: null,
+      family: null,
+      type: null,
+      protection: null
+    };
+  }
+
+  /**
+   * Updates the device combination immutably based on the device type.
+   * @param deviceCombination The current device combination
+   * @param deviceType The type of device to update
+   * @param deviceValue The new device value (can be ProtectiveDevice, Partial<ProtectiveDevice>, or null)
+   * @returns Updated device combination or null if device type is unknown
+   */
+  private updateDeviceCombination(
+    deviceCombination: DeviceCombination,
+    deviceType: CircuitProtectionDeviceType,
+    deviceValue: ProtectiveDevice | Partial<ProtectiveDevice> | null
+  ): DeviceCombination | null {
     switch (deviceType) {
       case CircuitProtectionDeviceType.Ocpd:
-        deviceCombination.ocpd = value;
-        break;
+        return { ...deviceCombination, ocpd: deviceValue as ProtectiveDevice | null };
       case CircuitProtectionDeviceType.AddOnRcd:
-        deviceCombination.rcd = value;
-        break;
+        return { ...deviceCombination, rcd: deviceValue as ProtectiveDevice | null };
       case CircuitProtectionDeviceType.AddOnAfdd:
-        deviceCombination.afdd = value;
-        break;
+        return { ...deviceCombination, afdd: deviceValue as ProtectiveDevice | null };
+      default:
+        return null;
     }
   }
 }
