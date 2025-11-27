@@ -1,6 +1,5 @@
 import { CommonModule } from '@angular/common';
 import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { DxPieChartModule } from 'devextreme-angular';
 
 class WorkPackageData {
@@ -17,8 +16,6 @@ class WorkPackageData {
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class MikeTestComp3Component {
-  showTestPage = () => false;
-
   totalQty = 39;
   wpStatData: WorkPackageData[] = [
     {
@@ -42,9 +39,4 @@ export class MikeTestComp3Component {
       quantity: 8,
     },
   ];
-
-  constructor(featureFlagsApi: FeatureFlagsApi) {
-    // Corsa_Dev_TestPage3: Feature flag for test page 3 visibility
-    this.showTestPage = featureFlagsApi.getFlagStatus('Corsa_Dev_TestPage3');
-  }
 }
