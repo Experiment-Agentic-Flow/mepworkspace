@@ -101,6 +101,17 @@
     </div>
       }
 
+      <!-- Quick Search Input -->
+      <div class="search-input-wrapper">
+        <i class="modus-icons search-icon">search</i>
+        <modus-wc-text-input
+          placeholder="Search projects..."
+          [value]="searchTerm()"
+          (valueChange)="onSearchInputChange($event)"
+          (inputChange)="onSearchInputChange($event)">
+        </modus-wc-text-input>
+      </div>
+
       <!-- Status Filter (part of FAB_6_FILTERS_TOOLBAR) -->
       <div class="custom-dropdown">
         <button

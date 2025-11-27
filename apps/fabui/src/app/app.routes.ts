@@ -278,4 +278,22 @@ export const appRoutes: Route[] = [
       menuType: menuType.home,
     },
   },
+  {
+    path: 'sandbox/settings',
+    loadComponent: () =>
+      import('libs/fabui/sandbox/feature/src/lib/components/settings/settings-page.component').then(
+        (m) => m.SettingsPageComponent
+      ),
+    canActivate: [canActivateWithValidAuthentication],
+    data: {
+      topBarElements: {
+        isToggleAndTitleHidden: false,
+        isApplicationIconInteractive: true,
+        isGainsightHidden: true,
+        isUserSettingsHidden: false,
+      },
+      isSidebarShown: true,
+      menuType: menuType.home,
+    },
+  },
 ];
