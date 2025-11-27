@@ -1,17 +1,11 @@
 <div class="fabui-layout">
-  <!-- Custom top navigation bar (Modus 2.0 styled) -->
+  <!-- Custom Top Navigation Header -->
   <header class="top-navbar">
     <div class="navbar-left">
-      <button 
-        class="hamburger-button"
-        (click)="onHamburgerClick()"
-        aria-label="Toggle navigation menu">
+      <button class="hamburger-button" (click)="onHamburgerClick()" aria-label="Toggle menu">
         <i class="modus-icons">menu</i>
       </button>
-      <button 
-        class="logo-button"
-        (click)="onLogoClick()"
-        aria-label="Go to home">
+      <button class="logo-button" (click)="onLogoClick()" aria-label="Go to home">
         <img src="assets/images/corsa-icon.svg" alt="" class="app-logo">
         <span class="app-name">Corsa</span>
       </button>
@@ -19,13 +13,8 @@
 
     <div class="navbar-right">
       <div class="profile-dropdown-container">
-        <button 
-          class="profile-button"
-          (click)="onProfileClick()"
-          [attr.aria-label]="'User: ' + userName()">
-          <div class="user-avatar">
-            {{ userInitials() }}
-          </div>
+        <button class="profile-button" (click)="onProfileClick()" [attr.aria-label]="'User: ' + userName()">
+          <div class="user-avatar">{{ userInitials() }}</div>
           <span class="user-name">{{ userName() }}</span>
           <i class="modus-icons chevron-icon">expand_more</i>
         </button>
@@ -33,9 +22,7 @@
         @if (showProfileDropdown()) {
           <div class="profile-dropdown">
             <div class="dropdown-header">
-              <div class="dropdown-user-avatar">
-                {{ userInitials() }}
-              </div>
+              <div class="dropdown-user-avatar">{{ userInitials() }}</div>
               <div class="dropdown-user-info">
                 <div class="dropdown-user-name">{{ userName() }}</div>
               </div>
@@ -59,38 +46,108 @@
     </div>
   </header>
 
-  <!-- Layout container -->
   <div class="layout-container">
-    <!-- Mobile backdrop overlay (only visible on small screens when nav is open) -->
-    <div 
-      class="mobile-nav-backdrop" 
-      [class.visible]="sideNavExpanded()"
-      (click)="onMobileBackdropClick()">
-    </div>
-    
-    <!-- Custom Side Navigation (Modus 2.0 styled) -->
-    <aside class="side-navigation" [class.collapsed]="!sideNavExpanded()">
-      <nav class="side-nav-content">
-        <ul class="nav-list">
-          @for (item of menuItems(); track item.id) {
-            <li class="nav-item">
-              <a 
-                [href]="item.href"
-                (click)="onNavItemClick(item); $event.preventDefault()"
-                class="nav-link"
-                [class.active]="isLinkActive(item.href)">
-                @if (item.icon) {
-                  <i class="modus-icons nav-icon">{{ item.icon }}</i>
+    <!-- Custom Side Navigation with sub-menus and bottom menu -->
+    <aside class="side-navigation" [class.collapsed]="!sideNavExpanded()" [class.mobile-open]="sideNavExpanded() && isMobileView()">
+      <div class="side-nav-content">
+        <div class="menu-top">
+          <ul class="nav-list">
+            @for (item of topMenuItems(); track item.id) {
+              <li class="nav-item">
+                @if (item.items && item.items.length > 0) {
+                  <!-- Parent menu item with sub-menu -->
+                  <div 
+                    class="nav-link" 
+                    [class.active]="isMenuItemActive(item)"
+                    [class.expanded]="expandedMenuId() === item.id"
+                    (click)="toggleSubMenu(item)">
+                    <i class="modus-icons nav-icon">{{ item.icon }}</i>
+                    <span class="nav-label">{{ item.label }}</span>
+                    <i class="modus-icons expand-icon">{{ expandedMenuId() === item.id ? 'expand_less' : 'expand_more' }}</i>
+                  </div>
+                  
+                  @if (expandedMenuId() === item.id) {
+                    <ul class="sub-menu">
+                      @for (subItem of item.items; track subItem.id) {
+                        <li class="sub-menu-item">
+                          <a 
+                            class="sub-nav-link" 
+                            [class.active]="isLinkActive(subItem.href)"
+                            (click)="onSelectMenu(subItem)">
+                            <i class="modus-icons sub-nav-icon">{{ subItem.icon }}</i>
+                            <span class="sub-nav-label">{{ subItem.label }}</span>
+                          </a>
+                        </li>
+                      }
+                    </ul>
+                  }
+                } @else {
+                  <!-- Simple menu item -->
+                  <a 
+                    class="nav-link" 
+                    [class.active]="isLinkActive(item.href)"
+                    (click)="onSelectMenu(item)">
+                    <i class="modus-icons nav-icon">{{ item.icon }}</i>
+                    <span class="nav-label">{{ item.label }}</span>
+                  </a>
                 }
-                <span class="nav-label">{{ item.label }}</span>
-              </a>
-            </li>
-          }
-        </ul>
-      </nav>
+              </li>
+            }
+          </ul>
+        </div>
+        
+        <div class="menu-bottom">
+          <ul class="nav-list">
+            @for (item of bottomMenuItems(); track item.id) {
+              <li class="nav-item">
+                @if (item.items && item.items.length > 0) {
+                  <!-- Bottom parent menu item with sub-menu -->
+                  <div 
+                    class="nav-link" 
+                    [class.active]="isMenuItemActive(item)"
+                    [class.expanded]="expandedMenuId() === item.id"
+                    (click)="toggleSubMenu(item)">
+                    <i class="modus-icons nav-icon">{{ item.icon }}</i>
+                    <span class="nav-label">{{ item.label }}</span>
+                    <i class="modus-icons expand-icon">{{ expandedMenuId() === item.id ? 'expand_less' : 'expand_more' }}</i>
+                  </div>
+                  
+                  @if (expandedMenuId() === item.id) {
+                    <ul class="sub-menu">
+                      @for (subItem of item.items; track subItem.id) {
+                        <li class="sub-menu-item">
+                          <a 
+                            class="sub-nav-link" 
+                            [class.active]="isLinkActive(subItem.href)"
+                            (click)="onSelectMenu(subItem)">
+                            <i class="modus-icons sub-nav-icon">{{ subItem.icon }}</i>
+                            <span class="sub-nav-label">{{ subItem.label }}</span>
+                          </a>
+                        </li>
+                      }
+                    </ul>
+                  }
+                } @else {
+                  <!-- Simple bottom menu item -->
+                  <a 
+                    class="nav-link" 
+                    [class.active]="isLinkActive(item.href)"
+                    (click)="onSelectMenu(item)">
+                    <i class="modus-icons nav-icon">{{ item.icon }}</i>
+                    <span class="nav-label">{{ item.label }}</span>
+                  </a>
+                }
+              </li>
+            }
+          </ul>
+        </div>
+      </div>
     </aside>
 
-    <!-- Main content area -->
+    @if (sideNavExpanded() && isMobileView()) {
+      <div class="mobile-nav-backdrop" (click)="onMobileBackdropClick()"></div>
+    }
+
     <main class="main-content">
       <router-outlet></router-outlet>
     </main>

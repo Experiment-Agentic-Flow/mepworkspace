@@ -6,6 +6,7 @@ import { featureScopeFactory, featureScopeName } from '../../transloco.scope';
 
 @Component({
     selector: 'mep-connection-interrupted',
+    standalone: true,
     templateUrl: './connection-interrupted.component.html',
     styleUrl: './connection-interrupted.component.scss',
     imports: [CommonModule, TranslocoDirective],

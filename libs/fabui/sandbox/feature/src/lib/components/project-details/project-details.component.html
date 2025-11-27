@@ -1,14 +1,12 @@
 <div class="project-details-container">
-  <!-- Loading State -->
-  @if (loading()) {
-    <div class="page-loading">
-      <div class="spinner"></div>
-      <p>Loading project...</p>
-    </div>
-  }
+  <!-- Loading Overlay (always in DOM, controlled by visibility) -->
+  <div class="page-loading" [class.visible]="loading() && !project()">
+    <div class="spinner"></div>
+    <p>Loading project...</p>
+  </div>
   
   <!-- Error State -->
-  @if (error()) {
+  @if (error() && !loading()) {
     <div class="page-error">
       <p>{{ error() }}</p>
       <modus-wc-button variant="outlined" color="tertiary" (buttonClick)="onBackToProjects()">
@@ -17,8 +15,9 @@
     </div>
   }
   
-  <!-- Main Content -->
-  @if (!loading() && project(); as proj) {
+  <!-- Main Content (always in DOM, controlled by visibility) -->
+  @if (project(); as proj) {
+    <div class="content-container" [class.hidden]="loading() && !project()">
     <!-- Content Wrapper (Left Column) -->
     <div class="content-wrapper">
       <!-- Fixed Header Container -->
@@ -1436,5 +1435,7 @@
       </div>
     </div>
     }
+    </div>
+    </div>
   }
 </div>

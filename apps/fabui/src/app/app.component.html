@@ -1,5 +1,9 @@
-<div class="h-100">
-  <mep-layout [isSideBarUpWards]="true"></mep-layout>
-</div>
+<ng-container *ngIf="showLayout$ | async; else onlyOutlet">
+  <fabui-layout></fabui-layout>
+</ng-container>
 
-<mep-connection-interrupted></mep-connection-interrupted>
+<ng-template #onlyOutlet>
+  <router-outlet></router-outlet>
+</ng-template>
+
+<!-- <mep-connection-interrupted></mep-connection-interrupted> -->
