@@ -1,6 +1,7 @@
 import { Injectable } from "@angular/core";
 import { TranslocoService } from '@jsverse/transloco';
 import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { ActionsCellTemplateComponent } from "../templates/actions-cell-temaplate.component";
 
 @Injectable()
 export class BranchSearchGridColumnDefinition {
@@ -172,6 +173,7 @@ export class BranchSearchGridColumnDefinition {
 
   get actions() {
     return createColumnOptions({
+      alignment: 'center',
       caption: this.translocoService.translate(`${this.translationBaseSelector}.actions`),
       dataField: 'actions',
       name: 'actions',
@@ -184,7 +186,11 @@ export class BranchSearchGridColumnDefinition {
       allowEditing: false,
       allowGrouping: false,
       showInColumnChooser: false,
-      allowHiding: false
+      allowHiding: false,
+      customCellTemplate: {
+        templateName: 'actionsTemplate',
+        component: ActionsCellTemplateComponent
+      },
     });
   }
 }

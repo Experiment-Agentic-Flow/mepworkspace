@@ -11,6 +11,7 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { BranchSearchGridComponent } from './components/branch-search-grid.component';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { ActionsCellTemplateComponent } from './components/templates/actions-cell-temaplate.component';
 
 export const branchSearchFeatureRoutes: Routes = [
   {
@@ -33,7 +34,8 @@ export const branchSearchFeatureRoutes: Routes = [
   ],
   declarations: [
     BranchSearchComponent, 
-    BranchSearchGridComponent
+    BranchSearchGridComponent,
+    ActionsCellTemplateComponent
   ],
   providers: [
     {
