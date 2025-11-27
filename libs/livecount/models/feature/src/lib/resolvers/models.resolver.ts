@@ -1,28 +1,27 @@
 import { Injectable } from '@angular/core';
 import { ActivatedRouteSnapshot, Router, RouterStateSnapshot } from '@angular/router';
 import { Actions, ofType } from '@ngrx/effects';
-import { StateService } from '../application-services/state.service';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 import { take, mapTo, filter, switchMapTo } from 'rxjs/operators';
 import * as ModelsActions from '@hcworkspace/livecount/models/data-access';
-import { combineLatest, merge, of, throwError, switchMap } from 'rxjs';
+import { merge, of, throwError, switchMap } from 'rxjs';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 @Injectable({
   providedIn: 'root',
 })
 export class ModelsResolver {
   constructor(
+    private estimatesApi: EstimatesApi,
     private actions$: Actions,
     private modelsFacade: ModelsFacade,
-    private stateService: StateService,
     private router: Router
   ) {}
 
   resolve(route: ActivatedRouteSnapshot, state: RouterStateSnapshot) {
-    combineLatest([this.modelsFacade.modelsLoaded$, this.modelsFacade.models$, this.stateService.selectedEstimate$])
-    .pipe(take(1)).subscribe(([loaded, models, estimate]) => {
-      this.modelsFacade.loadModels(estimate.id);
-    });
+    const estimate = this.estimatesApi.selectedEstimate();
+    let includeFileDownloadURL = route.data.includeFileDownloadURL;
+    this.modelsFacade.loadModels(estimate.id, includeFileDownloadURL);
 
     const { extras: { state: { waitForResolver } = { waitForResolver: false } } = {} } =
       this.router.getCurrentNavigation();
