@@ -65,7 +65,7 @@ describe('AutoBranchingProcessor', () => {
               { x: 1761.585208108646, y: 80.11250072766245 },
               { x: 1761.585208108646, y: 614.2321643519974 },
             ],
-            length: 3933.45099429526,
+            length: 4821.298446941217,
           },
           {
             pathwayId: 'pathwayGroupId-2',
@@ -80,7 +80,7 @@ describe('AutoBranchingProcessor', () => {
               { x: 1603.8732301182558, y: 614.2321643519974 },
               { x: 1761.585208108646, y: 614.2321643519974 },
             ],
-            length: 4398.05166437823,
+            length: 5824.816081843826,
           },
           {
             pathwayId: undefined,
@@ -111,7 +111,7 @@ describe('AutoBranchingProcessor', () => {
               { x: 1761.585208108646, y: 80.11250072766245 },
               { x: 1761.585208108646, y: 614.2321643519974 },
             ],
-            length: 4305.103979122144,
+            length: 5192.9514317681005,
           },
           {
             pathwayId: 'pathwayGroupId-2',
@@ -126,7 +126,7 @@ describe('AutoBranchingProcessor', () => {
               { x: 1603.8732301182558, y: 614.2321643519974 },
               { x: 1761.585208108646, y: 614.2321643519974 },
             ],
-            length: 4769.704649205114,
+            length: 6196.46906667071,
           },
           {
             pathwayId: undefined,

@@ -39,25 +39,42 @@ describe('AutoBranchingManager', () => {
   });
 
   describe('connectPointsToEndpoint', () => {
-    [AnnotationGroupType.manualCountTakeoff, AnnotationGroupType.autoCountTakeoff].forEach((countGroupType) => {
+    [
+      [AnnotationGroupType.manualCountTakeoff, AnnotationGroupType.autoCountTakeoff, AnnotationGroupType.lengthTakeoff],
+      [AnnotationGroupType.autoCountTakeoff, AnnotationGroupType.lengthTakeoff, AnnotationGroupType.manualCountTakeoff],
+    ].forEach((countGroupTypes) => {
       it('should create length takeoffs for the smallest distance routes from start points to endpoint', () => {
         const counts = [
           {
             annotations: [
-              { groupType: countGroupType, id: 'endpointId', left: 1761.585208108646, top: 614.2321643519974 },
+              { groupType: countGroupTypes[0], id: 'endpointId', left: 1761.585208108646, top: 614.2321643519974 },
             ],
           },
           {
             annotations: [
-              { groupType: countGroupType, id: 'startPointId-1', left: -1008.1489691164006, top: -192.32465004985585 },
+              {
+                groupType: countGroupTypes[1],
+                id: 'startPointId-1',
+                left: -1008.1489691164006,
+                top: -192.32465004985585,
+              },
             ],
           },
           {
             annotations: [
-              { groupType: countGroupType, id: 'startPointId-2', left: -1288.640549318752, top: -283.4860546743887 },
+              {
+                groupType: countGroupTypes[2],
+                id: 'startPointId-2',
+                left: -1288.640549318752,
+                top: -283.4860546743887,
+              },
             ],
           },
-          { annotations: [{ groupType: countGroupType, id: 'otherCountId', left: 100, top: 100 }] },
+          {
+            annotations: [
+              { groupType: AnnotationGroupType.manualCountTakeoff, id: 'otherCountId', left: 100, top: 100 },
+            ],
+          },
         ] as AnnotationGroup[];
         const pathways = [
           {
