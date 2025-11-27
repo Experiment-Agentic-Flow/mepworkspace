@@ -14,6 +14,7 @@ describe('CountLengthEditCellTemplateComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
+        CountLengthEditCellTemplateComponent,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
@@ -22,7 +23,6 @@ describe('CountLengthEditCellTemplateComponent', () => {
           },
         }),
       ],
-      declarations: [CountLengthEditCellTemplateComponent],
       providers: [provideNgReflectAttributes()],
     }).compileComponents();
   });
