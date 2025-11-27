@@ -344,6 +344,31 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.estimateTakeoffFacade.auditTrailRowUpdated(e.key);
   }
 
+  private computeLinkVisibility = computed(() => {
+    if (!this.hasGraphicalTakeoff) return false;
+
+    const rows = this.selectedRowsSignal();
+    if (!rows || rows.length === 0) return true;
+
+    const hasTypicals = rows.some((row) => row.catalog === Catalog.Typical);
+    const hasLinked = rows.some((row) => row.annotationGroupId && row.catalog !== Catalog.Typical);
+    const hasUnlinked = rows.some((row) => !row.annotationGroupId && row.catalog !== Catalog.Typical);
+
+    return hasTypicals || (hasUnlinked && !hasLinked) || (hasLinked && hasUnlinked);
+  });
+
+  private computeUnlinkVisibility = computed(() => {
+    if (!this.hasGraphicalTakeoff) return false;
+
+    const rows = this.selectedRowsSignal();
+    if (!rows || rows.length === 0) return false;
+
+    return (
+      (rows.length === 1 || rows.length > 1) &&
+      rows.every((row) => row.annotationGroupId && row.catalog !== Catalog.Typical)
+    );
+  });
+
   private prepareGridToolBar() {
     this.gridOptions.toolbarOptions.items = [
       getLeftEditToolbarItem({
@@ -455,7 +480,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
           const rows = this.selectedRowsSignal();
           if (!rows || rows.length === 0) return true;
 
-          return rows.length != 1 || rows.every((row) => !!row.annotationGroupId || row.catalog === Catalog.Typical);
+          return rows.length != 1 || rows[0].annotationGroupId || rows[0].catalog === Catalog.Typical;
         }),
         tooltip: computed(() => {
           const rows = this.selectedRowsSignal();
@@ -473,29 +498,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         itemClicked: (action: MEPToolbarItem) => {
           this.linkAnnotation();
         },
-        isVisible: computed(() => {
-          if (!this.hasGraphicalTakeoff) return false;
-
-          const rows = this.selectedRowsSignal();
-
-          if (!rows || rows.length === 0) return true;
-
-          if (rows.find((row) => row.catalog === Catalog.Typical)) {
-            return true;
-          }
-          if (rows.every((row) => !row.annotationGroupId && row.catalog !== Catalog.Typical)) {
-            return true;
-          }
-          if (rows.length > 1) {
-            const hasLinkedItems = rows.some((row) => !!row.annotationGroupId && row.catalog !== Catalog.Typical);
-            const hasUnlinkedItems = rows.some((row) => !row.annotationGroupId && row.catalog !== Catalog.Typical);
-            if (hasLinkedItems && hasUnlinkedItems) {
-              return true;
-            }
-          }
-
-          return false;
-        }),
+        isVisible: this.computeLinkVisibility,
         imageSrc: 'assets/estimation/images/link.svg',
       } as Partial<MEPToolbarItem>),
       getDefaultCustomButtonToolbarItem({
@@ -505,12 +508,12 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
           const rows = this.selectedRowsSignal();
           if (!rows) return true;
 
-          const result =
+          return (
             rows.length != 1 ||
             !rows[0].annotationGroupId ||
             rows[0].isAutomaticFitting ||
-            rows[0].catalog === Catalog.Typical;
-          return result;
+            rows[0].catalog === Catalog.Typical
+          );
         }),
         tooltip: computed(() => {
           const rows = this.selectedRowsSignal();
@@ -526,22 +529,12 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
               return this.translocoService.translate('estimateTakeoffFeature.unlinkButtonTooltip');
             }
           }
-
           return defaultTranslation;
         }),
         itemClicked: (action: MEPToolbarItem) => {
           this.unlinkLineItemAnnotation();
         },
-        isVisible: computed(() => {
-          if (!this.hasGraphicalTakeoff) return false;
-          const rows = this.selectedRowsSignal();
-          if (!rows || rows.length === 0) return false;
-
-          return (
-            (rows.length === 1 || rows.length > 1) &&
-            rows.every((row) => row.annotationGroupId && row.catalog !== Catalog.Typical)
-          );
-        }),
+        isVisible: this.computeUnlinkVisibility,
         imageSrc: 'assets/estimation/images/link-off.svg',
       } as Partial<MEPToolbarItem>),
       getLeftDeleteToolbarItem({
