@@ -31,5 +31,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 - Implement Welcome Page New Ideas Section [CONHI-63450](https://jira.trimble.tools/browse/CONHI-63450)
 - Implement Welcome Page Explore Our Services Section [CONHI-63447](https://jira.trimble.tools/browse/CONHI-63447)
 
-## [2025.7.0] [11/21/2025]
+## [2025.7.0] [11/19/2025]
+- Refactor Distributor Summary Caching Strategy [CONHI-64482](https://jira.trimble.tools/browse/CONHI-64482)
+
+## [2025.8.0] [11/21/2025]
 - UI Implement Admin Assist Branch Search Component [CONHI-63670](https://jira.trimble.tools/browse/CONHI-63670)
+
+## [2025.9.0] [12/02/2025]
+- UI Implement Admin Assist Branch Search Results Grid [CONHI-63673](https://jira.trimble.tools/browse/CONHI-63673)
