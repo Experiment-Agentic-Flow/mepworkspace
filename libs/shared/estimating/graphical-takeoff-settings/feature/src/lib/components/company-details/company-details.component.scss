@@ -128,4 +128,15 @@
     max-height: 100%;
     object-fit: contain;
   }
+
+  &.dropzone-error {
+    background-color: $col_red_pale !important;
+    border-color: $col_red_dark !important;
+  }
+
+  .error-message {
+    color: var(--error-color, $col_red_dark);
+    font-weight: $font-weight-regular;
+    font-size: $font-size-12;
+  }
 }

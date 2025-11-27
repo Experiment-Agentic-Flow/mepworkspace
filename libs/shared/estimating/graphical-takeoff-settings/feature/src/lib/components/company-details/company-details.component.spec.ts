@@ -1235,5 +1235,21 @@ describe('CompanyDetailsComponent', () => {
       expect(spinner.size).toBe(component.SPINNER_SIZE);
       expect(component.SPINNER_SIZE).toBe('96px');
     });
+
+    it('should hide spinner when there is a companyDetailsError', () => {
+      // Simulate error state
+      const companyDetailsSignal = applicationSettingsApi.companyDetails as ReturnType<typeof signal<CompanyDetails>>;
+      const errorSignal = applicationSettingsApi.companyDetailsError as ReturnType<typeof signal<Error | null>>;
+      const isLoadedSignal = applicationSettingsApi.isCompanyDetailsLoaded as ReturnType<typeof signal<boolean>>;
+
+      companyDetailsSignal.set(null);
+      isLoadedSignal.set(false);
+      errorSignal.set(new Error('Failed to load company details'));
+
+      fixture.detectChanges();
+
+      // Verify spinner is hidden when there's an error
+      expect(component.isLoadingCompanyDetails()).toBe(false);
+    });
   });
 });
