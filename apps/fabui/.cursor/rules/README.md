@@ -382,7 +382,7 @@ libs/fabui/sandbox/                 # ALL feature code goes here
 
 ```typescript
 // ✅ CORRECT: FAB UI pattern
-import { DataAccessFacade } from '@hcworkspace/fabui/sandbox/data-access';
+import { DataAccessFacade } from '@hcworkspace/fabui/shared/data-access';
 
 @Component({...})
 export class MyComponent {

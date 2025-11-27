@@ -125,7 +125,7 @@ private projectFilesFacade = inject(ProjectFilesFacade);
 await this.projectFilesFacade.convertFileToTRB(project, file);
 
 // After
-import { FabUi3DViewerService } from '@hcworkspace/fabui/sandbox/data-access';
+import { FabUi3DViewerService } from '@hcworkspace/fabui/shared/data-access';
 private fabUi3DViewerService = inject(FabUi3DViewerService);
 await this.fabUi3DViewerService.convertFileToTRB(project, file);
 ```

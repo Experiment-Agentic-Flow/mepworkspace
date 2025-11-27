@@ -11,7 +11,7 @@ import {
 import {
   TrimbleConnectService,
   TrimbleConnectFile,
-} from '@hcworkspace/fabui/sandbox/data-access';
+} from '@hcworkspace/fabui/shared/data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 

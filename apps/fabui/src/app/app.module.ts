@@ -2,7 +2,7 @@ import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
 import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { RouterModule } from '@angular/router';
-import { FabuiDataAccessModule } from '@hcworkspace/fabui/sandbox/data-access';
+import { FabuiDataAccessModule } from '@hcworkspace/fabui/shared/data-access';
 import {
   HttpInterceptService,
   MepAuthenticateEffects,
