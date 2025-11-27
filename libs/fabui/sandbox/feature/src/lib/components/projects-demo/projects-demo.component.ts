@@ -343,6 +343,14 @@ export class ProjectsDemoComponent implements OnInit {
     this.applyFilters();
   }
 
+  onSearchInputChange(event: any): void {
+    // Get value from the input element
+    const value = (event.target as HTMLInputElement)?.value || '';
+    const searchTerm = value.toLowerCase().trim();
+    this.searchTerm.set(searchTerm);
+    this.applyFilters();
+  }
+
   onViewModeChange(mode: 'grid' | 'list'): void {
     this.viewMode.set(mode);
   }
@@ -370,15 +378,56 @@ export class ProjectsDemoComponent implements OnInit {
       filtered = filtered.filter((p) => p.priority === priority);
     }
 
-    // Apply search filter
+    // Apply search filter - searches across multiple project fields
     const search = this.searchTerm();
     if (search) {
-      filtered = filtered.filter(
-        (p) =>
+      filtered = filtered.filter((p) => {
+        // Search in basic fields
+        const matchesBasic =
           p.name.toLowerCase().includes(search) ||
           p.location.toLowerCase().includes(search) ||
-          p.description.toLowerCase().includes(search)
-      );
+          p.description.toLowerCase().includes(search);
+
+        // Search in address fields
+        const matchesAddress =
+          (p.shippingStreetAddress && p.shippingStreetAddress.toLowerCase().includes(search)) ||
+          (p.shippingCity && p.shippingCity.toLowerCase().includes(search)) ||
+          (p.shippingProvinceState && p.shippingProvinceState.toLowerCase().includes(search)) ||
+          (p.shippingCountry && p.shippingCountry.toLowerCase().includes(search));
+
+        // Search in project details
+        const matchesDetails =
+          (p.materialType && p.materialType.toLowerCase().includes(search)) ||
+          (p.buildingType && p.buildingType.toLowerCase().includes(search)) ||
+          (p.company && p.company.toLowerCase().includes(search));
+
+        // Search in contact fields
+        const matchesContacts =
+          (p.foreman && p.foreman.toLowerCase().includes(search)) ||
+          (p.projectManager && p.projectManager.toLowerCase().includes(search)) ||
+          (p.architect && p.architect.toLowerCase().includes(search)) ||
+          (p.constructionManager && p.constructionManager.toLowerCase().includes(search));
+
+        // Search in status and priority
+        const matchesStatusPriority =
+          (p.status && p.status.toLowerCase().includes(search)) ||
+          (p.priority && p.priority.toLowerCase().includes(search));
+
+        // Search in project number components
+        const matchesProjectNumber =
+          (p.prefix && p.prefix.toLowerCase().includes(search)) ||
+          (p.sequence && p.sequence.toLowerCase().includes(search)) ||
+          (p.suffix && p.suffix.toLowerCase().includes(search));
+
+        return (
+          matchesBasic ||
+          matchesAddress ||
+          matchesDetails ||
+          matchesContacts ||
+          matchesStatusPriority ||
+          matchesProjectNumber
+        );
+      });
     }
 
     // Apply sorting

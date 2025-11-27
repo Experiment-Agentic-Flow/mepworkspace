@@ -253,6 +253,94 @@ $transition-easing: ease;
     }
   }
 
+  // Search input wrapper
+  .search-input-wrapper {
+    position: relative;
+    flex: 1;
+    min-width: 200px;
+    max-width: 320px;
+    display: flex;
+    align-items: center;
+    height: $input-height; // Set wrapper height to match
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: $icon-size-medium; // 20px - match other icons
+      color: var(--modus-wc-color-gray-6, #6a6e79);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    modus-wc-text-input {
+      width: 100%;
+      height: $input-height; // Force component height
+      display: flex;
+      align-items: center;
+
+      ::ng-deep {
+        // Remove all wrapper borders and force exact dimensions
+        * {
+          box-sizing: border-box !important;
+        }
+
+        label.modus-wc-text-input,
+        label.modus-wc-input-bordered,
+        .modus-text-input,
+        .input-container {
+          height: $input-height !important;
+          min-height: $input-height !important;
+          max-height: $input-height !important;
+          border: none !important;
+          box-shadow: none !important;
+          outline: none !important;
+          padding: 0 !important;
+          margin: 0 !important;
+          display: flex !important;
+          align-items: center !important;
+          background: transparent !important;
+          gap: 0 !important;
+        }
+
+        // Target the actual input element - ONLY element with border
+        input {
+          height: $input-height !important;
+          min-height: $input-height !important;
+          max-height: $input-height !important;
+          padding: 0 0.75rem 0 2.5rem !important; // Simplified padding, room for icon
+          font-size: $input-font-size !important;
+          font-weight: 400;
+          border: 1px solid var(--modus-wc-color-gray-3, #a3a6b1) !important;
+          border-radius: $input-border-radius !important;
+          line-height: $input-height !important; // Match line-height to height for vertical centering
+          box-sizing: border-box !important;
+          background: white !important;
+          flex: 1 !important;
+          margin: 0 !important;
+          
+          &::placeholder {
+            color: var(--modus-wc-color-gray-6, #6a6e79);
+            font-weight: 400;
+            line-height: $input-height;
+          }
+
+          &:hover {
+            border-color: var(--modus-wc-color-trimble-blue, #0063a3) !important;
+            background-color: #f9fafb !important;
+          }
+
+          &:focus {
+            outline: none !important;
+            border-color: var(--modus-wc-color-trimble-blue, #0063a3) !important;
+            box-shadow: 0 0 0 2px rgba(0, 99, 163, 0.2) !important;
+          }
+        }
+      }
+    }
+  }
+
   // Checkbox styling
   .checkbox-item {
     display: flex;
