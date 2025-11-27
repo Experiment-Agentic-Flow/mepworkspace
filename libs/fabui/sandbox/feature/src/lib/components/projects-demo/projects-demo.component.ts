@@ -22,7 +22,7 @@ import {
   ModusWcTextInput,
   ModusWcTextarea,
 } from '@trimble-oss/moduswebcomponents-angular';
-import { ModalComponent } from '../shared/modal/modal.component';
+import { ModalComponent } from '../../../../../../shared/feature/src/lib/components/modal/modal.component';
 
 // Select options interfaces
 interface SelectOption {
