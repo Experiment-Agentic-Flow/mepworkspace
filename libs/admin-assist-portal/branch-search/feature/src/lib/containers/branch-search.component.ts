@@ -95,10 +95,6 @@ export class BranchSearchComponent implements OnInit {
       this.stateService.isSearchDistributorBranchesFailure$.subscribe((_) => {
         this.showToast = true;
       });
-
-      this.stateService.companySearchResults$.pipe(
-        filter((searchResults): searchResults is CompanySearchResults<CompanySummary> => !!searchResults)
-      ).subscribe((searchResults) => {});
     }
   }
 
