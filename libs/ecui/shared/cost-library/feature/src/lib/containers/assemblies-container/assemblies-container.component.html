@@ -5,21 +5,21 @@
       <div class="col-auto mr-1 ml-2 dropdown-label">{{ tl('itemsOrAssembliesBrowser.browseByWbsLabel') }}</div>
       <div class="col-auto dropdown">
         <bs-combo-box
-              id="organize-by-wbs"
-              [inheritBackground]="false"
-              [itemsSource]="wbsHierarchiesAndNone"
-              [selectedValue]="browseByWbsHierarchyId"
-              (onItem)="onBrowseByWbsChanged($event)"
-              height="24px"
-              width="100%"
-              menuWidth="auto"
-              menuHeight="auto"
-              fontSize="12px"
-              [icon]="'arrow_drop_down'"
-              iconColor="#8C8B96"
-              itemFontSize="12px"
-              iconSize="24px"
-              isCssNoBorder="true"
+          id="organize-by-wbs"
+          [inheritBackground]="false"
+          [itemsSource]="wbsHierarchiesAndNone"
+          [selectedValue]="browseByWbsHierarchyId"
+          (onItem)="onBrowseByWbsChanged($event)"
+          height="24px"
+          width="100%"
+          menuWidth="auto"
+          menuHeight="auto"
+          fontSize="12px"
+          [icon]="'arrow_drop_down'"
+          iconColor="#8C8B96"
+          itemFontSize="12px"
+          iconSize="24px"
+          isCssNoBorder="true"
           >
         </bs-combo-box>
       </div>
@@ -29,26 +29,26 @@
       <div [ngClass]="isBrowseByWbsNone ? 'd-none' : 'col-3 h-100 pr-3 scroll-box'">
         <div class="container" [style.height]="'calc(100vh - 280px)'" style="overflow:auto;">
           <div id="wbs-item-card" class="card h-100 mw-100 rounded-0 card-border">
+            @if (displayedWbsItems?.length > 0) {
               <twineworkspace-estimate-wbs-item-container
-                  *ngIf="displayedWbsItems?.length > 0; else noWbses"                            
-                  [wbsItems]="displayedWbsItems"
-                  [leafWbsHierarchyId]="leafWbsHierarchyId"
-                  (wbsItemClicked)="onBrowserWbsItemClicked($event)"
-              >
-              </twineworkspace-estimate-wbs-item-container> 
-          </div> 
-          <ng-template #noWbses>
-            <twineworkspace-empty-state 
-              [id]="id + '-noWbses'"
-              [icon]="emptyStateDataForWbsItems.icon"
-              iconWidth="154px"
-              [isHorizontal]="false"
-              maxTextWidth="320px"
-              [title]="emptyStateDataForWbsItems.title"
-              [innerHtml]="emptyStateDataForWbsItems.innerHtml">
-            </twineworkspace-empty-state>
-          </ng-template>                                
-        </div>             
+                [wbsItems]="displayedWbsItems"
+                [leafWbsHierarchyId]="leafWbsHierarchyId"
+                (wbsItemClicked)="onBrowserWbsItemClicked($event)"
+                >
+              </twineworkspace-estimate-wbs-item-container>
+            } @else {
+              <twineworkspace-empty-state
+                [id]="id + '-noWbses'"
+                [icon]="emptyStateDataForWbsItems.icon"
+                iconWidth="154px"
+                [isHorizontal]="false"
+                maxTextWidth="320px"
+                [title]="emptyStateDataForWbsItems.title"
+                [innerHtml]="emptyStateDataForWbsItems.innerHtml">
+              </twineworkspace-empty-state>
+            }
+          </div>
+        </div>
       </div>
 
       <div [ngClass]="isBrowseByWbsNone ? 'col' : 'col-9'">
@@ -97,68 +97,68 @@
             </div>
           </div>
           <div class="container" [style.height]="'calc(100vh - 270px)'" style="overflow:auto;">
-            <ng-container *ngIf="assemblyRows?.length > 0; else noAsm">
-              <div
-                *ngFor="let assembly of assemblyRows"
-                id="assembly-row"
-                class="row assembly-row centerVertical pl-5"
-                [ngClass]="{ focused: assembly.focused }"
-              >
+            @if (assemblyRows?.length > 0) {
+              @for (assembly of assemblyRows; track assembly) {
                 <div
-                  class="col w-100"
-                  style="height: 56px;"
-                  (click)="navigateToAssembly(assembly.id)"
-                  (focus)="assembly.focused = true"
-                  (focusout)="assembly.focused = false"
-                  click-on-enter-or-space
-                  (keypress)="onKeyPress($event)"
-                  tabindex="0"
-                >
-                  <div class="row">
-                    <div
-                      id="assembly-code"
-                      style="width: 10px;"
-                      class="col-3 useEllipses assembly-cell "
-                      [title]="assembly.code"
-                      (click)="navigateToAssembly(assembly.id)"
+                  id="assembly-row"
+                  class="row assembly-row centerVertical pl-5"
+                  [ngClass]="{ focused: assembly.focused }"
+                  >
+                  <div
+                    class="col w-100"
+                    style="height: 56px;"
+                    (click)="navigateToAssembly(assembly.id)"
+                    (focus)="assembly.focused = true"
+                    (focusout)="assembly.focused = false"
+                    click-on-enter-or-space
+                    (keypress)="onKeyPress($event)"
+                    tabindex="0"
                     >
-                      {{ assembly.code }}
-                    </div>
-                    <div
-                      id="assembly-description"
-                      style="width: 10px;"
-                      class="col-3 useEllipses assembly-cell"
-                      [title]="assembly.description"
-                      (click)="navigateToAssembly(assembly.id)"
-                    >
-                      {{ assembly.description }}
-                    </div>
-                    <div
-                      id="assembly-formulaDefinition"
-                      style="width: 10px;"
-                      class="col-3 useEllipses assembly-cell"
-                      [title]="assembly.formulaDefinition"
-                      (click)="navigateToAssembly(assembly.id)"
-                    >
-                      {{ assembly.formulaDefinition }}
-                    </div>
-                    <div
-                      id="assembly-unit"
-                      style="width: 10px;"
-                      class="col-3 useEllipses assembly-cell"
-                      [title]="assembly.unit"
-                      (click)="navigateToAssembly(assembly.id)"
-                    >
-                      {{ assembly.unit }}
+                    <div class="row">
+                      <div
+                        id="assembly-code"
+                        style="width: 10px;"
+                        class="col-3 useEllipses assembly-cell "
+                        [title]="assembly.code"
+                        (click)="navigateToAssembly(assembly.id)"
+                        >
+                        {{ assembly.code }}
+                      </div>
+                      <div
+                        id="assembly-description"
+                        style="width: 10px;"
+                        class="col-3 useEllipses assembly-cell"
+                        [title]="assembly.description"
+                        (click)="navigateToAssembly(assembly.id)"
+                        >
+                        {{ assembly.description }}
+                      </div>
+                      <div
+                        id="assembly-formulaDefinition"
+                        style="width: 10px;"
+                        class="col-3 useEllipses assembly-cell"
+                        [title]="assembly.formulaDefinition"
+                        (click)="navigateToAssembly(assembly.id)"
+                        >
+                        {{ assembly.formulaDefinition }}
+                      </div>
+                      <div
+                        id="assembly-unit"
+                        style="width: 10px;"
+                        class="col-3 useEllipses assembly-cell"
+                        [title]="assembly.unit"
+                        (click)="navigateToAssembly(assembly.id)"
+                        >
+                        {{ assembly.unit }}
+                      </div>
                     </div>
                   </div>
+                  <div class="col-auto more-menu" style="width: 40px;">
+                    <more-menu [items]="menuItems" (onItem)="moreClicked($event, assembly.id)"></more-menu>
+                  </div>
                 </div>
-                <div class="col-auto more-menu" style="width: 40px;">
-                  <more-menu [items]="menuItems" (onItem)="moreClicked($event, assembly.id)"></more-menu>
-                </div>
-              </div>
-            </ng-container>
-            <ng-template #noAsm>
+              }
+            } @else {
               <twineworkspace-empty-state
                 [id]="id + '-noassemblies'"
                 [icon]="emptyStateData.icon"
@@ -167,7 +167,7 @@
                 [title]="emptyStateData.title"
                 [innerHtml]="emptyStateData.innerHtml">
               </twineworkspace-empty-state>
-            </ng-template>
+            }
           </div>
         </div>
       </div>
@@ -180,5 +180,5 @@
   (okClicked)="assemblyDeleteConfirmOk()"
   (cancelClicked)="assemblyDeleteConfirmCancel()"
   [isBubbleErrorToolTip]="true"
->
+  >
 </bs-confirm-modal>

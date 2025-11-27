@@ -40,6 +40,7 @@ const schedulesReducer = createReducer(
     return {
       ...state,
       aiSelectedDrawing: action.drawing,
+      currentSchedule: null,
     };
   }),
   on(SchedulesActions.getAiDesignationsReturned, (state, action) => {
@@ -63,15 +64,11 @@ const schedulesReducer = createReducer(
   on(SchedulesActions.getAiDesignationsSuccess, (state, action) => {
     const currentSchedule = { ...state.currentSchedule, name: action.listName };
 
-    const aiSchedulesFiltered = state.aiSchedules.filter(
-      (schedule) => schedule.drawingId !== currentSchedule.drawingId
-    );
-
     return {
       ...state,
-      aiSchedules: [...aiSchedulesFiltered, currentSchedule],
+      aiSchedules: [...state.aiSchedules, currentSchedule],
       showAISchedulesPreviewPanel: true,
-      currentSchedule: null,
+      currentSchedule: currentSchedule,
     };
   }),
    on(

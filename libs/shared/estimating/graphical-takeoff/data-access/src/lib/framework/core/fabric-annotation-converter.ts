@@ -16,6 +16,7 @@ import {
   DimensionLineAnnotation,
   DimensionVertexAnnotation,
   FreehandHighlighterAnnotation,
+  ImageAnnotation,
   LengthTakeoffAnnotation,
   LengthTakeoffCircleAnnotation,
   LengthTakeoffLineAnnotation,
@@ -50,6 +51,7 @@ import {
   FabricDimensionLineAnnotation,
   FabricDimensionVertexAnnotation,
   FabricFreehandHighlighterAnnotation,
+  FabricImageAnnotation,
   FabricLengthTakeoffAnnotation,
   FabricLengthTakeoffCircleAnnotation,
   FabricLengthTakeoffLineAnnotation,
@@ -68,6 +70,7 @@ import { Logger } from '@hcworkspace/shared/utilities/logger';
 import {
   IAmorphousVertexOptions,
   ICircleOptions,
+  IConnectImageOptions,
   ILineOptions,
   IPathOptions,
   IPolygonWorkspaceOptions,
@@ -112,6 +115,9 @@ export class FabricAnnotationConverter {
           case AnnotationGroupType.freehandHighlighter: {
             return this.fromFreehandHighlighterAnnotationGroup(group as AnnotationGroup<FreehandHighlighterAnnotation>);
           }
+          case AnnotationGroupType.image: {
+            return [this.fromImageAnnotationGroup(group as AnnotationGroup<ImageAnnotation>)];
+          }
           case AnnotationGroupType.lengthTakeoff: {
             return this.fromLengthTakeoffAnnotationGroup(group as AnnotationGroup<LengthTakeoffAnnotation>);
           }
@@ -148,7 +154,7 @@ export class FabricAnnotationConverter {
             ];
           }
           default: {
-            this.logger.error(`Unsupported annotation group type for conversion: ${group.annotations[0].groupType}`);
+            this.logger.error(`Unsupported annotation group type for conversion: ${group.annotations[0]['groupType']}`);
             return [];
           }
         }
@@ -207,6 +213,16 @@ export class FabricAnnotationConverter {
             break;
           }
           results.push(this.toCircleAnnotationGroup(fabricGroup[0] as FabricCircleAnnotation));
+          break;
+        }
+        case AnnotationGroupType.image: {
+          if (fabricGroup.length !== 1) {
+            this.logger.error(
+              `Expected exactly one fabric image for groupId ${first.groupId}, found ${fabricGroup.length}`
+            );
+            break;
+          }
+          results.push(this.toImageAnnotationGroup(fabricGroup[0] as FabricImageAnnotation));
           break;
         }
         case AnnotationGroupType.linkedView: {
@@ -1399,6 +1415,110 @@ export class FabricAnnotationConverter {
       totalIsoLength: undefined,
       user: { id: firstAnnotation.userId, name: firstAnnotation.userName },
       workspaceId: firstAnnotation.workspaceId,
+      annotations,
+    };
+  }
+
+  private fromImageAnnotationGroup(group: AnnotationGroup<ImageAnnotation>): FabricImageAnnotation {
+    const annotation = group.annotations[0];
+
+    const props: PropertiesFromAnnotation<ImageAnnotation, IConnectImageOptions, 'type'> = {
+      fabricProperties: {
+        angle: annotation.angle,
+        connectFileId: annotation.connectFileId,
+        height: annotation.height,
+        left: annotation.left,
+        opacity: annotation.opacity,
+        originX: annotation.originX,
+        originY: annotation.originY,
+        scaleX: annotation.scaleX,
+        scaleY: annotation.scaleY,
+        strokeWidth: annotation.strokeWidth,
+        top: annotation.top,
+        visible: annotation.visible,
+        width: annotation.width,
+      },
+      annotationProperties: {
+        baseStroke: annotation.baseStroke,
+        customDescription: undefined,
+        description: undefined,
+        detailScaleMultiplier: group.detailScaleMultiplier,
+        drawingId: annotation.drawingId,
+        estimateId: group.estimateId,
+        groupId: annotation.groupId,
+        groupType: AnnotationGroupType.image,
+        hidden: annotation.hidden,
+        id: annotation.id,
+        isIsometric: annotation.isIsometric,
+        layerId: annotation.layerId,
+        locked: annotation.locked,
+        multiPageId: group.multiPageId,
+        order: group.order,
+        sourceName: group.sourceName,
+        styleId: annotation.styleId,
+        subJobId: group.subJobId,
+        totalIsoLength: undefined,
+        userId: group.user?.id,
+        userName: group.user?.name,
+        version: annotation.version,
+        workspaceId: group.workspaceId,
+      },
+    };
+
+    const result = new fabric.ConnectImage(props.fabricProperties) as FabricImageAnnotation;
+
+    Object.assign(result, props.annotationProperties);
+    return result;
+  }
+
+  private toImageAnnotationGroup(objects: FabricImageAnnotation): AnnotationGroup<ImageAnnotation> {
+    const absoluteCoords = this.annotationObjectInfo.getAbsoluteCoords(objects);
+
+    const annotations: Required<ImageAnnotation>[] = [
+      {
+        angle: objects.angle,
+        drawingId: objects.drawingId,
+        groupId: objects.groupId,
+        groupType: AnnotationGroupType.image,
+        height: objects.height,
+        hidden: objects.hidden,
+        id: objects.id,
+        isIsometric: objects.isIsometric,
+        layerId: objects.layerId,
+        left: absoluteCoords.left,
+        locked: objects.locked,
+        opacity: objects.opacity,
+        originX: objects.originX,
+        originY: objects.originY,
+        scaleX: objects.scaleX,
+        scaleY: objects.scaleY,
+        baseStroke: objects.baseStroke,
+        connectFileId: objects.connectFileId,
+        strokeWidth: objects.strokeWidth,
+        styleId: objects.styleId,
+        top: absoluteCoords.top,
+        type: AnnotationType.connectImage,
+        version: objects.version,
+        visible: objects.visible,
+        width: objects.width,
+      },
+    ];
+
+    return {
+      customDescription: undefined,
+      description: undefined,
+      detailScaleMultiplier: objects.detailScaleMultiplier,
+      drawingId: objects.drawingId,
+      estimateId: objects.estimateId,
+      estimateLineItemId: undefined,
+      id: objects.groupId,
+      multiPageId: undefined,
+      order: objects.order,
+      sourceName: objects.sourceName,
+      subJobId: objects.subJobId,
+      totalIsoLength: undefined,
+      user: { id: objects.userId, name: objects.userName },
+      workspaceId: objects.workspaceId,
       annotations,
     };
   }

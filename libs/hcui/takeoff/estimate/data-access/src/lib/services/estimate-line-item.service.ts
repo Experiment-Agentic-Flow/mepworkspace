@@ -66,10 +66,10 @@ export class EstimateLineItemService {
   }
 
   replaceEstimateLineItem(request) {
-    return this.httpClient.put(`${this.estimateLineItemBaseURI}/v2/estimatelineitem/records/replace`, request).pipe(
+    return this.httpClient.post(`${this.estimateLineItemBaseURI}/v2/estimatelineitem/components/replace`, request).pipe(
       tap(() => {
         // Notify when an item was replaced
-        if (request && request.itemId) {
+        if (request && request.existingItemId) {
           this.estimateItemUpdateNotificationsService.notifyEstimateItemUpdate();
         }
       })
@@ -188,6 +188,8 @@ export class EstimateLineItemService {
       WorkBreakdown2: wbsUpdaterequest.workBreakdown2,
       WorkBreakdown3: wbsUpdaterequest.workBreakdown3,
       WorkBreakdown4: wbsUpdaterequest.workBreakdown4,
+      WorkBreakdown5: wbsUpdaterequest.workBreakdown5,
+      WorkBreakdown6: wbsUpdaterequest.workBreakdown6,
     });
   }
 

@@ -26,6 +26,7 @@ export class SchedulesFacade {
   aiSelectedDrawing$ = this.store.select(schedulesQuery.getAiSelectedDrawing);
   aiSchedules = this.store.selectSignal(schedulesQuery.getAiSchedules);
   aiSchedulesInProgress = this.store.selectSignal(schedulesQuery.getAiSchedulesInProgress);
+  currentSchedule = this.store.selectSignal(schedulesQuery.getCurrentSchedule);
   createAiDesignationsSuccess$ = this.actions$.pipe(ofType(SchedulessActions.createAiDesignationsSuccess));
   forceUniqueScheduleNames = this.store.selectSignal(schedulesQuery.getForceUniqueScheduleNames);
 

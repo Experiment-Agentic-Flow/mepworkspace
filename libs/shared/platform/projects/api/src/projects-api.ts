@@ -21,6 +21,8 @@ export abstract class ProjectsApi {
 
   abstract selectedProjectId$: Observable<string>
 
+  abstract allUserProjects$: Observable<any>;
+
 
   /**
    * Emits ids of projects where the user does not have permissions (probably not invited to the project). A project id

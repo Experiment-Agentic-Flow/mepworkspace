@@ -690,6 +690,8 @@
     "workBreakdown2": "System",
     "workBreakdown3": "Phase",
     "workBreakdown4": "Area",
+    "workBreakdown5": "WBS 1",
+    "workBreakdown6": "WBS 2",
     "select": "Select",
     "removeSystemBreakdown": "Remove System Breakdown?",
     "removeDrawingBreakdown": "Remove Drawing Breakdown?",

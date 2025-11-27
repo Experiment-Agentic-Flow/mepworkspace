@@ -92,6 +92,6 @@ export const SharedGraphicalTakeoffActions = createActionGroup({
     'Save selection rectangle': props<{ rectangleToSave: SelectionRectangle}>(),
     'Cancel selection rectangle': props<{ rectangleId: string}>(),
     'Cancel all selection rectangles': emptyProps(),
-    'Update selection rectangle status': props<{ status: SelectionRectangleStatus; rectangleId: string, text?: string}>(),
+    'Update selection rectangle status': props<{ status: SelectionRectangleStatus; rectangleId: string, text?: string }>(),
   },
 });

@@ -689,6 +689,8 @@
     "workBreakdown2": "Système",
     "workBreakdown3": "Phase",
     "workBreakdown4": "Zone",
+    "workBreakdown5": "Subdivision 1",
+    "workBreakdown6": "Subdivision 2",
     "select": "Sélectionner",
     "removeSystemBreakdown": "Supprimer la répartition du système ?",
     "removeDrawingBreakdown": "Supprimer la répartition du dessin ?",
