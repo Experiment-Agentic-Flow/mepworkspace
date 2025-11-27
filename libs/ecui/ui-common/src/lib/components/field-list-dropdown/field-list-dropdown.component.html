@@ -4,8 +4,8 @@
       <div id="{{id}}Button" [ngClass]="[disabled? '' : 'dropdown-toggle', 'centerVertical']"
         attr.data-toggle="{{disabled? '' : 'dropdown'}}" (click)="onFocus()">
         <text-input #fieldListButton [id]="'searchTextInput'" [placeHolder]="placeholder" [style.width]="width"
-            [style.height]="height" [textInput]="searchTextLogic" [isCssMedium]="true" [title]="searchTextLogic?.value"
-            [simulateNextInputControlOnEnter]="false" [includeMagicLabel]="false" [isBubbleErrorToolTip]="true">
+          [style.height]="height" [textInput]="searchTextLogic" [isCssMedium]="true" [title]="searchTextLogic?.value"
+          [simulateNextInputControlOnEnter]="false" [includeMagicLabel]="false" [isBubbleErrorToolTip]="true">
         </text-input>
       </div>
       <!-- tabindex is required to drag vscroll -->
@@ -17,8 +17,10 @@
         </twineworkspace-field-list>
       </div>
     </div>
-    <text-input-error *ngIf="searchTextLogic.hasError || searchTextLogic.hoverErrorIcon" id="{{id}}Error" [code]="searchTextLogic.errorCode"
-      [isBubbleErrorToolTip]="true" [focused]="focused" [hoverErrorIcon]="searchTextLogic.hoverErrorIcon">
-    </text-input-error>
+    @if (searchTextLogic.hasError || searchTextLogic.hoverErrorIcon) {
+      <text-input-error id="{{id}}Error" [code]="searchTextLogic.errorCode"
+        [isBubbleErrorToolTip]="true" [focused]="focused" [hoverErrorIcon]="searchTextLogic.hoverErrorIcon">
+      </text-input-error>
+    }
   </div>
 </div>

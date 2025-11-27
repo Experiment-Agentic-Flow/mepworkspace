@@ -4,14 +4,14 @@ import { BaseRateColumn, LabEqCrewDto, LabEqDbDto, LabEqRateTableDto, LabEqRateT
 import { AutoCompleteComponent, ModalAdapterComponent, PrimaryButtonComponent, SearchProvider, SecondaryButtonComponent, SuggestionSelection, TextInputLogic } from '@hcworkspace/ecui/ui-common';
 import { ChooseCrewState } from './choose-crew-state';
 import { ChooseCrewResult } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
-import { NgFor, NgIf } from '@angular/common';
-import { TertiaryButtonComponent } from 'libs/ecui/ui-common/src/lib/components/buttons/tertiary-button/tertiary-button.component';
+
+import { TertiaryButtonComponent } from '@hcworkspace/ecui/ui-common';
 
 @Component({
   selector: 'twineworkspace-choose-crew',
   templateUrl: './choose-crew.component.html',
   styleUrls: ['./choose-crew.component.scss'],
-  imports: [AutoCompleteComponent, NgFor, NgIf, SecondaryButtonComponent, TertiaryButtonComponent, PrimaryButtonComponent]
+  imports: [AutoCompleteComponent, SecondaryButtonComponent, TertiaryButtonComponent, PrimaryButtonComponent]
 })
 export class ChooseCrewComponent implements OnInit, ModalAdapterComponent {
 

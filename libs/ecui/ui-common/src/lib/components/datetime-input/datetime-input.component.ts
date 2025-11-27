@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges, ViewChild } from "@angular/core"
 import { WjInputDate, WjInputDateTime, WjInputTime, WjInputModule } from '@mescius/wijmo.angular2.input';
 import { DateTimeFormats } from '@hcworkspace/ecui/utils-common';
-import { NgIf, NgClass } from "@angular/common";
+import { NgClass } from "@angular/common";
 
 // extracted this code from ProjectSettingsComponent 
 
@@ -11,7 +11,7 @@ import { NgIf, NgClass } from "@angular/common";
     styleUrls: [
         "./datetime-input.component.css"
     ],
-    imports: [NgIf, WjInputModule, NgClass]
+    imports: [WjInputModule, NgClass]
 })
 export class DateTimeInputComponent implements OnInit, OnChanges {
     @ViewChild('wjInputDate') wjInputDate: WjInputDate;

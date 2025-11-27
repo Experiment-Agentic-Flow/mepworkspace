@@ -21,7 +21,9 @@
       "Work Breakdown": "Work Breakdown",
       "WorkBreakdown2": "System",
       "WorkBreakdown3": "Phase",
-      "WorkBreakdown4": "Area"
+      "WorkBreakdown4": "Area",
+      "WorkBreakdown5": "WBS 1",
+      "WorkBreakdown6": "WBS 2"
     },
     "grid": {
       "name": "Name",

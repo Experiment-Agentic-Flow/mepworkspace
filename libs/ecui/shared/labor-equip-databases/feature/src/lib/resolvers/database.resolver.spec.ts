@@ -1,5 +1,4 @@
 import { fakeAsync, flush, TestBed } from "@angular/core/testing";
-import { TranslocoHelper } from "libs/ecui/utils-common/src/lib/test/transloco-helper";
 import { ActivatedRouteSnapshot, Router } from "@angular/router";
 import { LabEqDbsFacade, LabEqDbsLoadError, LabEqRateTableDto, LabEqRateTableMemberDto } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 import {  Observable, of } from "rxjs";
@@ -8,6 +7,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { hot } from 'jasmine-marbles';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { MockService } from 'ng-mocks';
+import { TranslocoTestingModule } from "@jsverse/transloco";
 
 describe('DatabaseResolver', () => {
     let subject: DatabaseResolver;
@@ -46,11 +46,19 @@ describe('DatabaseResolver', () => {
         mepToastService = MockService(MepToastService);
 
         TestBed.configureTestingModule({
+            imports: [
+                TranslocoTestingModule.forRoot({
+                    langs: { en: {} },
+                    translocoConfig: {
+                    availableLangs: ['en'],
+                        defaultLang: 'en',
+                    }
+            }),
+            ],
             providers: [
                 DatabaseResolver,
                 { provide: LabEqDbsFacade, useFactory: () => labEqDbsFacadeStub },
-                { provide: Router, useFactory: () => routerStub },
-                        TranslocoHelper.provide(),                
+                { provide: Router, useFactory: () => routerStub },        
                 provideMockActions(() => actions$),
                 { provide: MepToastService, useValue: mepToastService },
             ],
@@ -65,10 +73,10 @@ describe('DatabaseResolver', () => {
 
     it('should call loadAllLabEqDbs on resolve', fakeAsync(() => {
         const facadeStub = TestBed.inject(LabEqDbsFacade);
-        const loadAllSpy = spyOn(facadeStub, 'loadAllLabEqDbs');
+        const loadAllSpy = jest.spyOn(facadeStub, 'loadAllLabEqDbs');
         const router = TestBed.inject(Router);
-        spyOn(router, 'getCurrentNavigation').and.returnValue(<any>{});
-        spyOnProperty(facadeStub, 'databasesLoaded$').and.returnValue(of(true));
+        jest.spyOn(router, 'getCurrentNavigation').mockReturnValue(<any>{});
+        jest.spyOn(facadeStub, 'databasesLoaded$', 'get').mockReturnValue(of(true));
 
         const route: ActivatedRouteSnapshot = <any>{};
         flush();
@@ -81,8 +89,8 @@ describe('DatabaseResolver', () => {
         actions$ = hot('a', { a: loadError });
 
         const facadeStub = TestBed.inject(LabEqDbsFacade);
-        spyOn(facadeStub, 'loadAllLabEqDbs');
-        spyOnProperty(facadeStub, 'databaseError$').and.returnValue(hot('a', { a: 'error' }));
+        jest.spyOn(facadeStub, 'loadAllLabEqDbs');
+        jest.spyOn(facadeStub, 'databaseError$', 'get').mockReturnValue(hot('a', { a: 'error' }));
 
         const route: ActivatedRouteSnapshot = <any>{};
         const expected$ = hot('#', null, loadError);
