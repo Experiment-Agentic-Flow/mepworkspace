@@ -9,7 +9,6 @@ import {
   MultiPageRunInfo,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { cloneDeep, last } from 'lodash';
-import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Config from '../config/config';
 import Constants from '../config/constants';
 import AnnotationSaveProcessor from '../core/annotation-save-processor';
@@ -32,25 +31,19 @@ import { CanvasToolHandler } from './tool.handler';
   providedIn: 'root',
 })
 export class ManualCountTakeoffAnnotationToolHandler extends CanvasToolHandler {
+  private readonly annotationQuantityProcessor = inject(AnnotationQuantityProcessor);
+  private readonly annotationSaveProcessor = inject(AnnotationSaveProcessor);
+  private readonly annotationStylesApi = inject(AnnotationStylesApi);
+  private readonly decoration = inject(Decoration);
   private readonly fabricAnnotationUtils = inject(FabricAnnotationUtils);
+  private readonly objectFactory = inject(ObjectFactory);
+  private readonly utilities = inject(Utilities);
+  private readonly workspaceUtil = inject(WorkspaceUtil);
 
   protected readonly objectsToSave: FabricManualCountTakeoffAnnotation[] = [];
   private additionStarted = false;
   private additionStarts = 0;
   private runStarted = false;
-
-  constructor(
-    private annotationStylesApi: AnnotationStylesApi,
-    private annotationQuantityProcessor: AnnotationQuantityProcessor,
-    private annotationSaveProcessor: AnnotationSaveProcessor,
-    private decoration: Decoration,
-    private objectFactory: ObjectFactory,
-    sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
-    private utilities: Utilities,
-    private workspaceUtil: WorkspaceUtil
-  ) {
-    super(sharedGraphicalTakeoffFacade);
-  }
 
   onMouseUp(event) {
     if (event.e.button !== 0) {

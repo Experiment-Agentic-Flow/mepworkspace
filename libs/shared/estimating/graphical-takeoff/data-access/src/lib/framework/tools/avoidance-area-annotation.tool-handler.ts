@@ -1,8 +1,7 @@
 import { inject, Injectable } from '@angular/core';
-import { ActionType, AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
+import { ActionType, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { CancelRunData } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { fabric } from 'fabric';
-import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Constants from '../config/constants';
 import AnnotationSaveProcessor from '../core/annotation-save-processor';
 import { ObjectFactory } from '../core/object-factory';
@@ -17,21 +16,15 @@ import { CanvasToolHandler } from './tool.handler';
   providedIn: 'root',
 })
 export class AvoidanceAreaAnnotationToolHandler extends CanvasToolHandler {
+  private readonly annotationSaveProcessor = inject(AnnotationSaveProcessor);
+  private readonly cursorEventsProcessor = inject(CursorEventsProcessor);
   private readonly fabricAnnotationUtils = inject(FabricAnnotationUtils);
+  private readonly objectFactory = inject(ObjectFactory);
+  private readonly utilities = inject(Utilities);
 
   private line: fabric.Line;
   private runStarted = false;
   private readonly objectsToRemove: fabric.Line[] = [];
-
-  constructor(
-    private annotationSaveProcessor: AnnotationSaveProcessor,
-    private cursorEventsProcessor: CursorEventsProcessor,
-    private objectFactory: ObjectFactory,
-    private utilities: Utilities,
-    sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade
-  ) {
-    super(sharedGraphicalTakeoffFacade);
-  }
 
   isActive(): boolean {
     const canvasToolName = this.sharedGraphicalTakeoffFacade.canvasTool()?.name;

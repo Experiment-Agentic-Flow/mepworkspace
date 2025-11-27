@@ -18,7 +18,6 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { cloneDeep } from 'lodash';
 import ActiveCanvas from '../+state/active-canvas';
-import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Config from '../config/config';
 import Constants from '../config/constants';
 import AnnotationSaveProcessor from '../core/annotation-save-processor';
@@ -41,7 +40,17 @@ import { CanvasToolHandler } from './tool.handler';
   providedIn: 'root',
 })
 export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
+  private readonly annotationQuantityProcessor = inject(AnnotationQuantityProcessor);
+  private readonly annotationSaveProcessor = inject(AnnotationSaveProcessor);
+  private readonly annotationStylesApi = inject(AnnotationStylesApi);
+  private readonly calculate = inject(Calculate);
+  private readonly connection = inject(Connection);
+  private readonly cursorEventsProcessor = inject(CursorEventsProcessor);
+  private readonly decoration = inject(Decoration);
   private readonly fabricAnnotationUtils = inject(FabricAnnotationUtils);
+  private readonly objectFactory = inject(ObjectFactory);
+  private readonly utilities = inject(Utilities);
+  private readonly workspaceUtil = inject(WorkspaceUtil);
 
   private additionStarts = 0;
   private checkedDetailScale = false;
@@ -50,22 +59,6 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
   private lineInProgress: FabricLengthTakeoffLineAnnotation = null;
   private readonly objectsToSave: FabricLengthTakeoffAnnotation[] = [];
   private runStarted = false;
-
-  constructor(
-    private annotationQuantityProcessor: AnnotationQuantityProcessor,
-    private annotationStylesApi: AnnotationStylesApi,
-    private calculate: Calculate,
-    private connection: Connection,
-    private cursorEventsProcessor: CursorEventsProcessor,
-    private annotationSaveProcessor: AnnotationSaveProcessor,
-    private decoration: Decoration,
-    private objectFactory: ObjectFactory,
-    private utilities: Utilities,
-    private workspaceUtil: WorkspaceUtil,
-    sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade
-  ) {
-    super(sharedGraphicalTakeoffFacade);
-  }
 
   isActive(methodName?: keyof CanvasToolHandler) {
     return (

@@ -9,7 +9,6 @@ import {
   ObjectConnection,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { TranslocoService } from '@jsverse/transloco';
-import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Constants from '../config/constants';
 import { StyleConstants } from '../config/style-constants';
 import AnnotationSaveProcessor from '../core/annotation-save-processor';
@@ -25,23 +24,17 @@ import { CanvasToolHandler } from './tool.handler';
   providedIn: 'root',
 })
 export class PathwayAnnotationToolHandler extends CanvasToolHandler {
+  private readonly annotationSaveProcessor = inject(AnnotationSaveProcessor);
+  private readonly annotationStylesApi = inject(AnnotationStylesApi);
+  private readonly connection = inject(Connection);
   private readonly fabricAnnotationUtils = inject(FabricAnnotationUtils);
+  private readonly objectFactory = inject(ObjectFactory);
+  private readonly translocoService = inject(TranslocoService);
+  private readonly utilities = inject(Utilities);
 
   private runStarted = false;
   private readonly lines: FabricPathwayLineAnnotation[] = [];
   private readonly objectsToSave: FabricPathwayAnnotation[] = [];
-
-  constructor(
-    private annotationSaveProcessor: AnnotationSaveProcessor,
-    private annotationStylesApi: AnnotationStylesApi,
-    private connection: Connection,
-    private objectFactory: ObjectFactory,
-    sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
-    private translocoService: TranslocoService,
-    private utilities: Utilities
-  ) {
-    super(sharedGraphicalTakeoffFacade);
-  }
 
   onMouseUp(event) {
     if (event.e.button !== 0) {

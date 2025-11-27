@@ -3,7 +3,6 @@ import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-s
 import { ActionType, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { CancelRunData } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { FabricPenAnnotation } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Constants from '../config/constants';
 import { StyleConstants } from '../config/style-constants';
 import AnnotationSaveProcessor from '../core/annotation-save-processor';
@@ -21,20 +20,14 @@ import { CanvasToolHandler } from './tool.handler';
   providedIn: 'root',
 })
 export class PenToolHandler extends CanvasToolHandler {
+  private readonly annotationObjectStyler = inject(AnnotationObjectStyler);
+  private readonly annotationSaveProcessor = inject(AnnotationSaveProcessor);
+  private readonly annotationStylesApi = inject(AnnotationStylesApi);
   private readonly fabricAnnotationUtils = inject(FabricAnnotationUtils);
+  private readonly objectFactory = inject(ObjectFactory);
+  private readonly utilities = inject(Utilities);
 
   private objectsToSave: FabricPenAnnotation[] = [];
-
-  constructor(
-    private annotationObjectStyler: AnnotationObjectStyler,
-    private annotationStylesApi: AnnotationStylesApi,
-    private annotationSaveProcessor: AnnotationSaveProcessor,
-    private objectFactory: ObjectFactory,
-    private utilities: Utilities,
-    sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade
-  ) {
-    super(sharedGraphicalTakeoffFacade);
-  }
 
   isActive() {
     return super.isActive() && this.sharedGraphicalTakeoffFacade.canvasTool()?.name === AnnotationGroupType.pen;

@@ -133,6 +133,12 @@ describe('FreehandHighlighterAnnotationToolHandler', () => {
     });
 
     it('should end run if key is Enter', () => {
+      const path = {
+        type: 'path',
+        groupType: AnnotationGroupType.freehandHighlighter,
+      } as FabricFreehandHighlighterAnnotation;
+      tool.onPathCreated({ path });
+
       tool.onKeyDown({ which: Constants.KEY_CODES.Enter });
       expect(tool.endRun).toHaveBeenCalledWith();
       expect(tool.cancelRun).not.toHaveBeenCalled();
