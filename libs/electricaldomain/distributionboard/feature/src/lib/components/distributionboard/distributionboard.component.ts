@@ -50,10 +50,9 @@ defineCustomElements();
   ],
 })
 export class DistributionBoardComponent {
-  projectId: string;
-  dbId: string;
-  distributionBoard: ViewDistributionBoard;
-  isLoaded$: Observable<boolean>;
+  projectId!: string;
+  dbId!: string;
+  distributionBoard$: Observable<ViewDistributionBoard | null | undefined>;
   isApplying$: Observable<boolean>;
 
   hasDetailsValidationErrorsSignal: Signal<boolean>;
@@ -72,8 +71,7 @@ export class DistributionBoardComponent {
     private uiConfigReaderService: UiConfigReaderService,
     private applyService: ApplyStateService
   ) {
-    this.distributionBoard = {} as ViewDistributionBoard;
-    this.isLoaded$ = distributionBoardFacade.isLoaded$;
+    this.distributionBoard$ = distributionBoardFacade.distributionBoard$;
     this.isApplying$ = distributionBoardFacade.applying$;
 
     this.hasDetailsValidationErrorsSignal = distributionBoardFacade.hasDetailsValidationErrorsSignal;
@@ -109,18 +107,15 @@ export class DistributionBoardComponent {
       tap((db) => {
         if (!db) {
           this.distributionBoardFacade.getDbOptions(this.projectId, this.dbId);
-        } 
-        else {
-          this.distributionBoard = db;
         }
       })
     ).subscribe();
   }
 
-  saveDb(): void {
+  saveDb(db: ViewDistributionBoard): void {
     console.log('Saving distribution board...');
-    console.log(this.distributionBoard);
-    this.distributionBoardFacade.applyDbChanges(this.projectId, this.dbId, this.distributionBoard);
+    console.log(this.distributionBoard$);
+    this.distributionBoardFacade.applyDbChanges(this.projectId, this.dbId, db);
 
     this.saveService.emitSaveProtectionEvent();
   }

@@ -9,7 +9,7 @@ import { ApplyStateService } from 'libs/electricaldomain/common/data-access/src/
 import { ProtectivedeviceSaveService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-save-service';
 import { UiConfigReaderService } from 'libs/electricaldomain/common/directives/src/lib/services/uiconfigreader.services';
 import { MockService } from 'ng-mocks';
-import { EMPTY, Subject } from 'rxjs';
+import { EMPTY, firstValueFrom, Subject } from 'rxjs';
 import { DistributionBoardFacade } from '../../../../../data-access/src/lib/+state/distributionboard.facade';
 import { DistributionBoardComponent } from './distributionboard.component';
 
@@ -61,17 +61,8 @@ describe('DistributionBoardComponent', () => {
         { provide: ProtectivedeviceSaveService, useValue: saveService },
         { provide: UiConfigReaderService, useValue: uiConfigReaderService },
         { provide: ApplyStateService, useValue: MockService(ApplyStateService) },
+        { provide: ActivatedRoute, useValue: { params: routeParamsSubject$.asObservable(), snapshot: { queryParamMap: { get: () => '' } } } },
         provideMockStore(),
-        { 
-          provide: ActivatedRoute, 
-          useValue: { 
-            params: routeParamsSubject$.asObservable(), 
-            snapshot: { 
-              paramMap: { get: () => '' }, 
-              queryParamMap: { get: () => '' } 
-            } 
-          } 
-        },
       ]
     }).compileComponents();
 
@@ -89,12 +80,16 @@ describe('DistributionBoardComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should apply db changes and call emitSaveProtectionEvent', () => {
+  it('should apply db changes and call emitSaveProtectionEvent', async () => {
+    const injector = TestBed.inject(Injector);
+    runInInjectionContext(injector, async () => {
     var spy = jest.spyOn(dbFacade, 'applyDbChanges');
-    component.saveDb();
+    let currentDistributionBoard = await firstValueFrom(component.distributionBoard$!);
+    component.saveDb(currentDistributionBoard!);
     
-    expect(spy).toHaveBeenCalledWith(component.projectId, component.dbId, component.distributionBoard);
+    expect(spy).toHaveBeenCalledWith(component.projectId, component.dbId, currentDistributionBoard);
     expect(saveService.emitSaveProtectionEvent).toHaveBeenCalled();
+    });
   });
 
   it('should dispatch getDbOptions only once per route change, but again for a new route', fakeAsync(() => {
@@ -123,7 +118,7 @@ describe('DistributionBoardComponent', () => {
 
   it('should set distributionBoard when distributionBoard$ emits a value and route params change', fakeAsync(() => {
     const injector = TestBed.inject(Injector);
-    runInInjectionContext(injector, () => {
+    runInInjectionContext(injector, async () => {
       const validDb: ViewDistributionBoard = { id: 'dbId' } as ViewDistributionBoard;
 
       // Simulates the route change
@@ -131,13 +126,14 @@ describe('DistributionBoardComponent', () => {
       tick();
 
       // Assert that distributionBoard is not set before emission
-      expect(component.distributionBoard).toEqual({});
+      let currentDistributionBoard = await firstValueFrom(component.distributionBoard$!);
+      expect(currentDistributionBoard).toBeFalsy();
 
       // Emits the distribution board value after the route change
       distributionBoardSubject$.next(validDb);
       tick();
 
-      expect(component.distributionBoard).toEqual(validDb);
+      expect(currentDistributionBoard).toEqual(validDb);
     });
   }));
 
@@ -155,8 +151,9 @@ describe('DistributionBoardComponent', () => {
 
   it('should not call getDbOptions when distribution board already exists', fakeAsync(() => {
     const injector = TestBed.inject(Injector);
-    runInInjectionContext(injector, () => {
+    runInInjectionContext(injector, async () => {
       const validDb: ViewDistributionBoard = { id: 'dbId' } as ViewDistributionBoard;
+      let currentDistributionBoard = await firstValueFrom(component.distributionBoard$);
 
       routeParamsSubject$.next({ projectId: 'prjX', dbId: 'dbX' });
       tick();
@@ -164,7 +161,7 @@ describe('DistributionBoardComponent', () => {
       tick();
 
       expect(dbFacade.getDbOptions).not.toHaveBeenCalled();
-      expect(component.distributionBoard).toEqual(validDb);
+      expect(currentDistributionBoard).toEqual(validDb);
     });
   }));
 

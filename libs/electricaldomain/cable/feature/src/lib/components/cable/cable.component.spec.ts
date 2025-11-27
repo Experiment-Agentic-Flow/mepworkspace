@@ -11,7 +11,7 @@ import { GainsightHelperService } from 'libs/electricaldomain/common/data-access
 import { ProtectivedeviceSaveService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-save-service';
 import { UiConfigReaderService } from 'libs/electricaldomain/common/directives/src/lib/services/uiconfigreader.services';
 import { MockService } from 'ng-mocks';
-import { EMPTY, Subject } from 'rxjs';
+import { EMPTY, firstValueFrom, Subject } from 'rxjs';
 import * as CableActions from '../../../../../data-access/src/lib/+state/cable.actions';
 import { CableComponent } from './cable.component';
 
@@ -79,16 +79,7 @@ describe('CableComponent', () => {
         { provide: UiConfigReaderService, useValue: uiConfigReaderService },
         { provide: GainsightHelperService, useValue: gainsightHelperService },
         { provide: ApplyStateService, useValue: MockService(ApplyStateService) },
-        { 
-          provide: ActivatedRoute, 
-          useValue: { 
-            params: routeParamsSubject$.asObservable(), 
-            snapshot: { 
-              paramMap: { get: () => '' }, 
-              queryParamMap: { get: () => '' } 
-            } 
-          } 
-        },
+        { provide: ActivatedRoute, useValue: { params: routeParamsSubject$.asObservable(), snapshot: { queryParamMap: { get: () => '' } } } }
       ],
     }).compileComponents();
 
@@ -142,7 +133,7 @@ describe('CableComponent', () => {
 
   it('should set cable when fetchedCable$ emits a value and route params change', fakeAsync(() => {
     const injector = TestBed.inject(Injector);
-    runInInjectionContext(injector, () => {
+    runInInjectionContext(injector, async () => {
       const validCable: ViewCable = { id: 'cableId' } as ViewCable;
 
       // Simulates the route change
@@ -150,13 +141,15 @@ describe('CableComponent', () => {
       tick();
 
       // Assert that cable is not set before emission
-      expect(component.cable).toEqual({});
+      let currentCable = await firstValueFrom(component.cable$);
+      expect(currentCable).toBeFalsy();
 
       // Emits the cable value after the route change
       fetchedCableSubject$.next(validCable);
       tick();
-
-      expect(component.cable).toEqual(validCable);
+      
+      currentCable = await firstValueFrom(component.cable$);
+      expect(currentCable).toEqual(validCable);
     });
   }));
 
