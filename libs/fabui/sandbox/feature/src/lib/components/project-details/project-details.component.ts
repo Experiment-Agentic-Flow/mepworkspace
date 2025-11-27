@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, HostListener, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
-import { DataAccessFacade, Project, projectNameToSlug } from '@hcworkspace/fabui/sandbox/data-access';
+import { DataAccessFacade, Project, projectNameToSlug } from '@hcworkspace/fabui/shared/data-access';
 import { ModusWcBadge, ModusWcButton, ModusWcChip, ModusWcIcon } from '@trimble-oss/moduswebcomponents-angular';
 import { DxDataGridModule } from 'devextreme-angular';
 

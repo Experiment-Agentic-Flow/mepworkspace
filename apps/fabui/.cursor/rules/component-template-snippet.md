@@ -272,7 +272,7 @@ import { Component, OnInit, signal, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { DataAccessFacade } from '@hcworkspace/fabui/sandbox/data-access';
+import { DataAccessFacade } from '@hcworkspace/fabui/shared/data-access';
 
 @Component({
   selector: 'fabui-your-component',

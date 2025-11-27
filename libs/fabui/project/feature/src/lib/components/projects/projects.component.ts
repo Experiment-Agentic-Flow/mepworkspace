@@ -7,7 +7,7 @@ import {
   ProjectPriority,
   ProjectStatus,
   projectNameToSlug,
-} from '@hcworkspace/fabui/sandbox/data-access';
+} from '@hcworkspace/fabui/shared/data-access';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { TranslocoModule } from '@jsverse/transloco';
 import {
@@ -61,7 +61,7 @@ export class ProjectsComponent implements OnInit {
   showStatsCards = () => false;
   showFiltersToolbar = () => false;
   showViewToggle = () => false;
-  showAdvancedModal = () => false;
+  showAdvancedModal = () => true;
   showEnhancedCards = () => false;
 
   projects = signal<Project[]>([]);
