@@ -79,4 +79,15 @@ describe('AiDesignations Selectors', () => {
       expect(result).toEqual(expected);
     });
   });
+
+  describe('getCurrentSchedule()', () => {
+    it('should return the current schedule value', () => {
+      const expected = { id: 'current-schedule' };
+      storeState[SCHEDULES_FEATURE_KEY].currentSchedule = <any>expected;
+
+      const result = schedulesQuery.getCurrentSchedule(storeState);
+
+      expect(result).toEqual(expected);
+    });
+  });
 });

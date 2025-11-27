@@ -16,11 +16,9 @@
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
-        "main": "libs/ecui/shared/labor-equip-databases/feature/src/test.ts",
-        "tsConfig": "libs/ecui/shared/labor-equip-databases/feature/tsconfig.spec.json",
-        "karmaConfig": "libs/ecui/shared/labor-equip-databases/feature/karma.conf.js"
+        "jestConfig": "libs/ecui/shared/labor-equip-databases/feature/jest.config.ts"
       },
       "outputs": ["{workspaceRoot}/testreports/ecui-shared-labor-equip-databases-feature"]
     }

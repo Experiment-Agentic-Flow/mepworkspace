@@ -15,6 +15,7 @@ export * from './lib/components/buttons/base-button';
 export * from './lib/components/buttons/icon-button/icon-button.component';
 export * from './lib/components/buttons/primary-button/primary-button.component';
 export * from './lib/components/buttons/secondary-button/secondary-button.component';
+export * from './lib/components/buttons/tertiary-button/tertiary-button.component';
 export * from './lib/components/buttons/text-button/text-button';
 export * from './lib/components/button-group/button-group.component';
 export * from './lib/components/custom-checkbox/custom-checkbox.component';

@@ -86,7 +86,7 @@ describe(LabEqBaseRateColumnRowComponent.name, () => {
 
   it("trashClicked", () => {
     //component.rowDeleted = new EventEmitter<{ row: BaseRateColumnRow}>();
-    //const emitSpy = spyOn(component, "rowDeleted");
+    //const emitSpy = jest.spyOn(component, "rowDeleted");
     component.trashClicked();
 
     //expect(emitSpy).toHaveBeenCalled();
@@ -96,7 +96,7 @@ describe(LabEqBaseRateColumnRowComponent.name, () => {
     component.rowUpdated = new EventEmitter<{ row: BaseRateColumnRow, fieldName: string, oldValue: 'name1'}>();
     component.baseRateColumnRow.name = "hello";
     component.baseRateColumnRow.nameLogic.value = "hello!";
-    //const emitSpy = spyOn(component, "rowUpdated");
+    //const emitSpy = jest.spyOn(component, "rowUpdated");
     component.changedName();
     expect(component.baseRateColumnRow.name).toBe("hello");
 
