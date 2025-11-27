@@ -779,6 +779,7 @@ describe('CompanyDetailsComponent', () => {
     });
 
     it('should not set imageSource when MIME type is invalid', () => {
+      const consoleWarnSpy = jest.spyOn(console, 'warn').mockImplementation();
       const mockBase64Content = 'mockBase64String';
       const invalidMimeType = 'application/pdf'; // Not an allowed image type
 
@@ -809,6 +810,83 @@ describe('CompanyDetailsComponent', () => {
 
       // Verify imageSource is cleared when MIME type is invalid
       expect(component.imageSource).toBe('');
+      expect(consoleWarnSpy).toHaveBeenCalledWith('Invalid MIME type detected:', invalidMimeType);
+      consoleWarnSpy.mockRestore();
+    });
+
+    it('should not set imageSource when base64 content has invalid characters', () => {
+      const consoleWarnSpy = jest.spyOn(console, 'warn').mockImplementation();
+      const invalidBase64Content = 'invalid!@#$%base64'; // Contains invalid base64 characters
+      const validMimeType = 'image/png';
+
+      component.imageSource = 'existing-image';
+
+      // Trigger the effect with invalid base64 content
+      const companyDetailsSignal = applicationSettingsApi.companyDetails as ReturnType<typeof signal<CompanyDetails>>;
+      companyDetailsSignal.set({
+        id: '1',
+        tenant: 'test-tenant',
+        companyName: 'Test Company',
+        addressLine1: '123 Test St',
+        addressLine2: '',
+        city: 'Test City',
+        stateProvince: 'Test State',
+        postalCode: '12345',
+        companyLogoDetails: {
+          spaceId: 'space-123',
+          folderId: 'folder-456',
+          fileId: 'file-789',
+          fileContent: invalidBase64Content,
+          fileName: 'test-logo.png',
+          mimeType: validMimeType,
+        },
+      });
+
+      fixture.detectChanges();
+
+      // Verify imageSource is cleared when base64 content is invalid
+      expect(component.imageSource).toBe('');
+      expect(consoleWarnSpy).toHaveBeenCalledWith('Invalid base64 image data');
+      consoleWarnSpy.mockRestore();
+    });
+
+    [
+      { value: null, description: 'null' },
+      { value: undefined, description: 'undefined' },
+      { value: '', description: 'empty string' },
+    ].forEach(({ value, description }) => {
+      it(`should not call setCompanyLogoPreview when fileContent is ${description}`, () => {
+        const validMimeType = 'image/png';
+
+        component.imageSource = 'existing-image';
+
+        // Trigger the effect with falsy fileContent
+        const companyDetailsSignal = applicationSettingsApi.companyDetails as ReturnType<typeof signal<CompanyDetails>>;
+        companyDetailsSignal.set({
+          id: '1',
+          tenant: 'test-tenant',
+          companyName: 'Test Company',
+          addressLine1: '123 Test St',
+          addressLine2: '',
+          city: 'Test City',
+          stateProvince: 'Test State',
+          postalCode: '12345',
+          companyLogoDetails: {
+            spaceId: 'space-123',
+            folderId: 'folder-456',
+            fileId: 'file-789',
+            fileContent: value,
+            fileName: 'test-logo.png',
+            mimeType: validMimeType,
+          },
+        });
+
+        fixture.detectChanges();
+
+        // When fileContent is falsy, hasLogo() returns false, so setCompanyLogoPreview is not called
+        // and imageSource remains unchanged
+        expect(component.imageSource).toBe('existing-image');
+      });
     });
 
     it('should not set imageSource when logo details are missing', () => {

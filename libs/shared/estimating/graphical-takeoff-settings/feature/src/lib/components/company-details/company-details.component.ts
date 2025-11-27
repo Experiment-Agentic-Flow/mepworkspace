@@ -248,15 +248,35 @@ export class CompanyDetailsComponent implements OnDestroy, AfterViewInit {
   }
 
   private setCompanyLogoPreview(companyLogoBase64: string, companyLogoMimeType: string): void {
-    // Validate MIME type matches allowed extensions
+    // Validate MIME type matches allowed extensions    
     const allowedMimeTypes = ['image/png', 'image/jpeg', 'image/jpg'];
 
-    if (allowedMimeTypes.includes(companyLogoMimeType)) {
-      const dataUrl = `data:${companyLogoMimeType};base64,${companyLogoBase64}`;
-      this.imageSource = this.sanitizer.bypassSecurityTrustUrl(dataUrl);
-    } else {
+    if (!allowedMimeTypes.includes(companyLogoMimeType)) {
+      console.warn('Invalid MIME type detected:', companyLogoMimeType);
       this.imageSource = '';
+      return;
     }
+
+    // Additional validation: Check base64 string format
+    if (!this.isValidBase64Image(companyLogoBase64)) {
+      console.warn('Invalid base64 image data');
+      this.imageSource = '';
+      return;
+    }
+
+    const dataUrl = `data:${companyLogoMimeType};base64,${companyLogoBase64}`;
+
+    this.imageSource = this.sanitizer.bypassSecurityTrustUrl(dataUrl);
+  }
+
+  private isValidBase64Image(base64String: string): boolean {
+    if (!base64String || typeof base64String !== 'string') {
+      return false;
+    }
+
+    // Check for valid base64 characters only
+    const base64Regex = /^[A-Za-z0-9+/=]+$/;
+    return base64Regex.test(base64String);
   }
 
   private focusCompanyInput() {
