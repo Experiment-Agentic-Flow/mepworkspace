@@ -1,5 +1,4 @@
 import { Injectable, inject } from '@angular/core';
-import { toObservable } from '@angular/core/rxjs-interop';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { NavigationSidebarState, UserNavigationSidebarMap } from '@hcworkspace/shared/application/navigation/model';
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
@@ -20,12 +19,6 @@ export const NAVIGATION_SIDEBAR_STATE_STORAGE_KEY = 'navigation-sidebar-state';
 export class NavigationSidebarPersistenceService {
   private readonly authenticateApi = inject(AuthenticateApi);
   private readonly localStorageService = inject(LocalStorageService);
-
-  userId$: Observable<string>;
-
-  constructor() {
-    this.userId$ = toObservable(this.authenticateApi.userId);
-  }
 
   /**
    * Saves the sidebar state for the current user to local storage
@@ -51,7 +44,7 @@ export class NavigationSidebarPersistenceService {
    * @returns Observable that emits the sidebar state for the current user, or null if not found
    */
   public getSidebarState(): Observable<NavigationSidebarState | null> {
-    return this.userId$.pipe(
+    return this.authenticateApi.userId$.pipe(
       filter((userId) => !!userId),
       take(1),
       map((userId) => {
