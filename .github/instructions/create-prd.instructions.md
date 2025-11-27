@@ -44,8 +44,11 @@ The split between Epic/Spike and other tasks is **MANDATORY** and **NOT negotiab
     - `--create-children`: For Epics only — opt-in to *prepare* a machine-readable list of suggested child issues in the PRD output. This workflow will NOT automatically create Jira issues. Creating child issues requires a separate, explicit Jira operation performed by a human or a dedicated `jira-operator` with appropriate permissions.
     - `--dry-run`: Do not perform git or Jira writes; only generate PRD files locally and show planned actions.
 
-Note: Specialized Epic/Spike agents are expected to produce different PRD templates and filename patterns (e.g., `PRD-{KEY}-Roadmap.md` for Epics, `PRD-{KEY}-Spike.md` for Spikes). The Git Operator must respect `pushPolicy` derived from the issue type (see Git Operator agent for details).
-3.  **PRD Writer** (`@prd-writer`): Synthesizes the final document.
+Note: Specialized Epic/Spike agents are expected to produce different PRD templates and filename patterns (for example PRD-{KEY}-Epic.md for Epics, PRD-{KEY}-Spike.md for Spikes). The Git Operator must respect `pushPolicy` derived from the issue type (see Git Operator agent for details).
+
+Important: The workflow MUST produce exactly one PRD file placed in the repository root (see "Mandatory Output File Policy" above). The filename and PRD template are chosen based on `issueType` as described in Step 3 below.
+
+3.  **PRD Writer** (`@prd-writer`): Synthesizes the final document (use specialized writer for Epics/Spikes when routed).
 
 ## Command Usage
 
@@ -101,9 +104,13 @@ Note: Specialized Epic/Spike agents are expected to produce different PRD templa
 1.  Adopt the persona and constraints defined in `prd-writer.agent.md`.
 2.  Use the **Requirement Brief** (Step 1) and **Technical Context** (Step 2) as inputs.
 3.  Synthesize the information into a formal **PRD**.
-4.  Save the output as `PRD-{TicketKey}-Plan.md`.
+4.  Save the output as a single file in the repository root. The filename MUST follow the routing rules below (exact naming is required to keep downstream automation deterministic):
 
-**Output**: `PRD-{TicketKey}-Plan.md` (File)
+    - If `issueType` is `Epic`: save as `PRD-{TicketKey}-Epic.md` (use the Epic template and include an optional machine-readable suggested-children section when `--create-children` is provided).
+    - If `issueType` is `Spike`: save as `PRD-{TicketKey}-Spike.md` (timeboxed research/experiment report template).
+    - For all other types (`Story`, `Task`, etc.): save as `PRD-{TicketKey}-Plan.md`.
+
+**Output**: single PRD file placed in repository root (filename varies by `issueType` as described above)
 
 ---
 
@@ -117,7 +124,7 @@ Note: Specialized Epic/Spike agents are expected to produce different PRD templa
 1.  Adopt the persona and constraints defined in `git-operator.agent.md`.
 2.  Invoke the agent with:
     - Ticket ID: `<JIRA_TICKET_KEY>`
-    - File: `PRD-{TicketKey}-Plan.md`
+    - File: the PRD file created above (filename chosen by the PRD writer based on `issueType`)
 3.  The agent will handle branch creation (`feature/{TicketKey}`), commit, and push using available **git tools**.
 4.  **User confirmation may be required** if repository or organizational policy mandates it for git operations.
 
@@ -128,7 +135,7 @@ Note: Specialized Epic/Spike agents are expected to produce different PRD templa
 
 **Action**:
 
-1.  Attach the generated `PRD-{TicketKey}-Plan.md` to the Jira ticket using `mcp_atlassian`.
+1.  Attach the generated PRD file (the single file created in the repo root; filename depends on `issueType`) to the Jira ticket using `mcp_atlassian`.
 2.  Add a comment to the Jira ticket with a link to the feature branch and a summary of the action.
 3.  **User confirmation may be required** if Jira policy mandates it for updates or attachments.
 
@@ -140,7 +147,7 @@ Note: Specialized Epic/Spike agents are expected to produce different PRD templa
 
 **Action**:
 
-1.  Run `/review PRD-{TicketKey}-Plan.md` to validate the quality of the generated PRD.
+1.  Run `/review <PRD_FILENAME>` (for example `/review PRD-{TicketKey}-Plan.md` or `/review PRD-{TicketKey}-Spike.md` depending on `issueType`) to validate the quality of the generated PRD.
 2.  If critical issues are found, flag them for user review.
 
 ## Error Handling

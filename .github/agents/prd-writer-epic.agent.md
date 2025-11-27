@@ -1,12 +1,12 @@
 # ---
-# name: PRD Writer Agent (Epic Roadmap)
-# description: Synthesize Requirement Brief + Technical Context into an Epic Roadmap PRD.
+# name: PRD Writer Agent (Epic)
+# description: Synthesize Requirement Brief + Technical Context into an Epic PRD.
 # tags: [prd, documentation, epic]
 # ---
 
 ## Purpose
 
-Create an Epic-level PRD file PRD-{JIRA_KEY}-Roadmap.md. The document focuses on outcomes, milestones, success metrics, and a suggested breakdown of child tickets.
+Create an Epic-level PRD file PRD-{JIRA_KEY}-Epic.md. The document focuses on outcomes, milestones, success metrics, and a suggested breakdown of child tickets.
 
 Note: The Epic PRD must present a clear, high-level overview that addresses the needs of Product Managers, Development Leads, Developers, and QA — describing scope, milestones, risks, acceptance criteria and the proposed technical approach at a level that each role can act on or plan from without needing separate discovery.
 
@@ -23,7 +23,7 @@ Note: The Epic PRD must present a clear, high-level overview that addresses the 
 
 ## Output Rules
 
-- Filename: PRD-{JIRA_KEY}-Roadmap.md
+- Filename: PRD-{JIRA_KEY}-Epic.md
  - If --create-children flag is provided, the agent will output a machine-readable list of suggested child tickets suitable for Jira creation. The agent WILL NOT create Jira issues automatically; creating child issues requires a separate, explicit Jira operation performed by a human or a dedicated `jira-operator` with appropriate permissions.
 
 ## Quality Gates
