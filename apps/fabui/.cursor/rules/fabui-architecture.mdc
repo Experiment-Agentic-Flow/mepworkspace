@@ -110,7 +110,7 @@ import {
   ModusWcBadge, 
   ModusWcCard 
 } from '@trimble-oss/moduswebcomponents-angular';
-import { Project, ProjectsService } from '@hcworkspace/fabui/sandbox/data-access';
+import { Project, ProjectsService } from '@hcworkspace/fabui/shared/data-access';
 
 @Component({
   selector: 'fabui-projects',
@@ -158,7 +158,7 @@ components/projects/
 
 ```typescript
 // ✅ CORRECT - Use workspace alias
-import { Project, ProjectsService } from '@hcworkspace/fabui/sandbox/data-access';
+import { Project, ProjectsService } from '@hcworkspace/fabui/shared/data-access';
 
 // ❌ WRONG - Never use relative paths across libraries
 import { Project } from '../../../data-access/src/lib/models/project.model';

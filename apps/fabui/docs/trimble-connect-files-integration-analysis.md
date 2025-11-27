@@ -167,7 +167,7 @@ export class TrimbleConnectFilesService {
 
 ```typescript
 // Add to imports
-import { TrimbleConnectFilesService } from '@hcworkspace/fabui/sandbox/data-access';
+import { TrimbleConnectFilesService } from '@hcworkspace/fabui/shared/data-access';
 
 // Add to constructor
 constructor(
@@ -544,7 +544,7 @@ export * from './lib/services/trimble-connect-files.service';
 
 ```typescript
 // Add import
-import { TrimbleConnectFilesService } from '@hcworkspace/fabui/sandbox/data-access';
+import { TrimbleConnectFilesService } from '@hcworkspace/fabui/shared/data-access';
 
 // In constructor
 constructor(

@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
-import { DataAccessFacade } from '@hcworkspace/fabui/sandbox/data-access';
+import { DataAccessFacade } from '@hcworkspace/fabui/shared/data-access';
 import { Observable } from 'rxjs';
 
 @Component({
