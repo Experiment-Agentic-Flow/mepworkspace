@@ -492,6 +492,8 @@ describe('EstimateLineItemService', () => {
       workBreakdown2: 'workBreakdown2',
       workBreakdown3: 'workBreakdown3',
       workBreakdown4: 'workBreakdown4',
+      workBreakdown5: 'workBreakdown5',
+      workBreakdown6: 'workBreakdown6',
     };
 
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
@@ -512,6 +514,8 @@ describe('EstimateLineItemService', () => {
           workBreakdown2: estimateLineItem.workBreakdown2,
           workBreakdown3: estimateLineItem.workBreakdown3,
           workBreakdown4: estimateLineItem.workBreakdown4,
+          workBreakdown5: estimateLineItem.workBreakdown5,
+          workBreakdown6: estimateLineItem.workBreakdown6,
         },
       ],
       estimateId: '123',
