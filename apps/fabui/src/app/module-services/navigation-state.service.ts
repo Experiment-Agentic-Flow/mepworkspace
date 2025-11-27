@@ -53,7 +53,7 @@ export class NavigationStateService implements StateService {
         {
           id: 'home',
           text: 'Home',
-          link: '/sandbox/projects',
+          link: '/home',
           icon: 'home.svg',
           items: [],
           dataProductId: 'home',
@@ -61,7 +61,7 @@ export class NavigationStateService implements StateService {
         {
           id: 'projects',
           text: 'Projects',
-          link: '/sandbox/projectsNew',
+          link: '/projects',
           icon: 'icon-project.svg',
           items: [],
           dataProductId: 'projects',
@@ -75,7 +75,7 @@ export class NavigationStateService implements StateService {
           icon: 'labs.svg',
           items: [
             {
-              id: 'projects',
+              id: 'projectsDemo',
               text: 'Projects Demo',
               link: '/sandbox/projects',
               icon: 'icon-project.svg',
@@ -101,7 +101,7 @@ export class NavigationStateService implements StateService {
           id: 'viewer3d',
           text: '3D Viewer',
           link: '/sandbox/3d-viewer',
-          icon: 'cube', // Note: Only svg files are currently supported, so this won't work
+          icon: 'cube',
           items: [],
           dataProductId: 'viewer3d',
         }
@@ -115,7 +115,7 @@ export class NavigationStateService implements StateService {
           id: 'mikeTest1',
           text: 'Simple Component',
           link: '/sandbox/mike-test1',
-          icon: 'component', // Note: Only svg files are currently supported, so this won't work
+          icon: 'widgets',
           items: [],
           dataProductId: 'mikeTest1',
         }
@@ -128,7 +128,7 @@ export class NavigationStateService implements StateService {
       id: 'mikeTest2',
       text: 'NgRx Service',
       link: '/sandbox/mike-test2',
-      icon: 'gears', // Note: Only svg files are currently supported, so this won't work
+      icon: 'gears',
       items: [],
       dataProductId: 'mikeTest2',
     };
@@ -139,7 +139,7 @@ export class NavigationStateService implements StateService {
       id: 'mikeTest3',
       text: 'Sample Pie Chart',
       link: '/sandbox/mike-test3',
-      icon: 'bar_graph', // Note: Only svg files are currently supported, so this won't work
+      icon: 'bar_graph',
       items: [],
       dataProductId: 'mikeTest3',
     };
@@ -150,7 +150,7 @@ export class NavigationStateService implements StateService {
       id: 'mikeTest4',
       text: 'Sample Data Grid',
       link: '/sandbox/mike-test4',
-      icon: 'table', // Note: Only svg files are currently supported, so this won't work
+      icon: 'table',
       items: [],
       dataProductId: 'mikeTest4',
     };
@@ -161,7 +161,7 @@ export class NavigationStateService implements StateService {
       id: 'mikeTest5',
       text: 'Sample Dashboard',
       link: '/sandbox/mike-test5',
-      icon: 'dashboard', // Note: Only svg files are currently supported, so this won't work
+      icon: 'dashboard',
       items: [],
       dataProductId: 'mikeTest5',
     };

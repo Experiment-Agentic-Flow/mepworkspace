@@ -160,7 +160,7 @@ export class ProjectDetailsComponent implements OnInit {
   // State
   projectSlug = signal<string>('');
   project = signal<Project | null>(null);
-  loading = signal(false);
+  loading = signal(true); // Start as true to prevent flash while loading
   error = signal<string | null>(null);
   activeTab = signal<'corsa-views' | 'models' | 'files' | 'work-packages' | 'activity' | 'settings'>('corsa-views');
   
@@ -628,7 +628,19 @@ export class ProjectDetailsComponent implements OnInit {
 
   // Navigation
   onBackToProjects(): void {
-    this.router.navigate(['/projects']);
+    // Check if we're in sandbox route and navigate accordingly
+    const currentUrl = this.router.url;
+    console.log('[DEBUG] Current URL:', currentUrl); // TODO: Remove after testing
+    
+    if (currentUrl.startsWith('/sandbox/projects')) {
+      console.log('[DEBUG] Navigating to /sandbox/projects'); // TODO: Remove after testing
+      // Navigate back to Projects Demo
+      this.router.navigate(['/sandbox/projects']);
+    } else {
+      console.log('[DEBUG] Navigating to /projects'); // TODO: Remove after testing
+      // Navigate back to main Projects page
+      this.router.navigate(['/projects']);
+    }
   }
 
   onTabChange(tab: 'corsa-views' | 'models' | 'files' | 'activity' | 'settings'): void {

@@ -189,7 +189,61 @@ export const appRoutes: Route[] = [
     },
   },
   {
+    path: 'projects',
+    loadComponent: () =>
+      import('libs/fabui/sandbox/feature/src/lib/components/projects/projects-page.component').then(
+        (m) => m.ProjectsPageComponent
+      ),
+    canActivate: [canActivateWithValidAuthentication],
+    data: {
+      topBarElements: {
+        isToggleAndTitleHidden: false,
+        isApplicationIconInteractive: true,
+        isGainsightHidden: true,
+        isUserSettingsHidden: false,
+      },
+      isSidebarShown: true,
+      menuType: menuType.home,
+    },
+  },
+  {
+    path: 'projects/:slug',
+    loadComponent: () =>
+      import('libs/fabui/sandbox/feature/src/lib/components/project-details/project-details.component').then(
+        (m) => m.ProjectDetailsComponent
+      ),
+    canActivate: [canActivateWithValidAuthentication],
+    data: {
+      topBarElements: {
+        isToggleAndTitleHidden: false,
+        isApplicationIconInteractive: true,
+        isGainsightHidden: true,
+        isUserSettingsHidden: false,
+      },
+      isSidebarShown: true,
+      menuType: menuType.home,
+    },
+  },
+  {
     path: 'sandbox/projects',
+    loadComponent: () =>
+      import('libs/fabui/sandbox/feature/src/lib/components/projects-demo/projects-demo-page.component').then(
+        (m) => m.ProjectsDemoPageComponent
+      ),
+    canActivate: [canActivateWithValidAuthentication],
+    data: {
+      topBarElements: {
+        isToggleAndTitleHidden: false,
+        isApplicationIconInteractive: true,
+        isGainsightHidden: true,
+        isUserSettingsHidden: false,
+      },
+      isSidebarShown: true,
+      menuType: menuType.home,
+    },
+  },
+  {
+    path: 'sandbox/projectsNew',
     loadComponent: () =>
       import('libs/fabui/sandbox/feature/src/lib/components/projects/projects-page.component').then(
         (m) => m.ProjectsPageComponent

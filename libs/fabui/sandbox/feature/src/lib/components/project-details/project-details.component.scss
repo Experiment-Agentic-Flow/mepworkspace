@@ -9,6 +9,15 @@
   background-color: #f9fafb; // Fixed light gray background (not theme-aware)
 }
 
+// Content Container (controls visibility during loading)
+.content-container {
+  display: contents; // Pass through container, doesn't affect layout
+  
+  &.hidden {
+    display: none; // Hide content during initial load
+  }
+}
+
 // Content Wrapper (Left Column)
 .content-wrapper {
   flex: 1;
@@ -19,7 +28,31 @@
 // ============================================================
 // Loading & Error States
 // ============================================================
-.page-loading,
+.page-loading {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background-color: #f9fafb; // Fixed light gray background (not theme-aware)
+  z-index: 100;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s ease, visibility 0s linear 0.2s;
+  pointer-events: none;
+  
+  &.visible {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.2s ease, visibility 0s linear 0s;
+    pointer-events: auto;
+  }
+}
+
 .page-error {
   position: fixed;
   top: 0;

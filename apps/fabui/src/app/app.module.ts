@@ -33,6 +33,7 @@ import { AuthRedirectEffects } from './+state/auth-redirect.effects';
 import { AppComponent } from './app.component';
 import { appRoutes } from './app.routes';
 import { FabuiLayoutComponent } from './layout/fabui-layout.component';
+import { ConnectionInterruptedComponent } from '@hcworkspace/shared/application/network/feature';
 import { mepAuthenticateDataAccessConfig } from './module-configs/mep-authenticate-data-access.config';
 import { mepFeatureConfig } from './module-configs/mep-feature.config';
 import { navigationConfig } from './module-configs/navigation.config';
@@ -70,6 +71,7 @@ import {
     TranslocoModule,
     TranslocoLocaleModule,
     FabuiLayoutComponent, // FAB UI-specific Modus 2.0 layout
+    ConnectionInterruptedComponent, // Network connection status
   ],
   providers: [
     { provide: ENVIRONMENT_TYPE, useFactory: () => environment.type },

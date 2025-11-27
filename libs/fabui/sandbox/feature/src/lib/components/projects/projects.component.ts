@@ -223,30 +223,28 @@ export class ProjectsComponent implements OnInit {
     private router: Router,
     featureFlagsApi: FeatureFlagsApi
   ) {
-    this.showStatsCards = featureFlagsApi.getFlagStatus('Corsa_Projects_StatsCards');
-    this.showFiltersToolbar = featureFlagsApi.getFlagStatus('Corsa_Projects_FiltersToolbar');
-    this.showViewToggle = featureFlagsApi.getFlagStatus('Corsa_Projects_ViewToggle');
-    this.showAdvancedModal = featureFlagsApi.getFlagStatus('Corsa_Projects_AdvancedModal');
-    this.showEnhancedCards = featureFlagsApi.getFlagStatus('Corsa_Projects_EnhancedCards');
+    // Note: Feature flags are hardcoded to false in this component (Mike's clean version)
+    // The Projects Demo component has all flags enabled and loads from the store
+    
+    // Do NOT subscribe to the store - this is Mike's clean version without data
+    // this.dataAccessFacade.projects$.pipe(takeUntilDestroyed()).subscribe((projects: Project[]) => {
+    //   this.projects.set(projects);
+    //   this.filteredProjects.set(projects);
+    // });
 
-    // Subscribe to projects from the store
-    this.dataAccessFacade.projects$.pipe(takeUntilDestroyed()).subscribe((projects: Project[]) => {
-      this.projects.set(projects);
-      this.filteredProjects.set(projects);
-    });
-
-    // Subscribe to loading state
-    this.dataAccessFacade.loading$.pipe(takeUntilDestroyed()).subscribe((loading: boolean) => {
-      this.loading.set(loading);
-    });
+    // this.dataAccessFacade.loading$.pipe(takeUntilDestroyed()).subscribe((loading: boolean) => {
+    //   this.loading.set(loading);
+    // });
   }
 
   ngOnInit(): void {
-    this.loadProjects();
+    // Do NOT load projects - this is Mike's clean version without data
+    // this.loadProjects();
   }
 
   private loadProjects(): void {
-    this.dataAccessFacade.getProjects(true);
+    // Do NOT load projects - this is Mike's clean version without data
+    // this.dataAccessFacade.getProjects(true);
   }
 
   // Dropdown toggle methods
