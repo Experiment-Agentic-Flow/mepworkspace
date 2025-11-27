@@ -1,11 +1,10 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { CancelRunData } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   FabricManualDrawingAlignPoint,
   MiscFabricGroupType,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import ActiveCanvas from '../+state/active-canvas';
-import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import { ObjectFactory } from '../core/object-factory';
 import { ObjectUtils } from '../core/utilities.object';
 import { CanvasToolHandler } from './tool.handler';
@@ -14,12 +13,7 @@ import { CanvasToolHandler } from './tool.handler';
   providedIn: 'root',
 })
 export class ManualDrawingAlignToolHandler extends CanvasToolHandler {
-  constructor(
-    private objectFactory: ObjectFactory,
-    sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade
-  ) {
-    super(sharedGraphicalTakeoffFacade);
-  }
+  private readonly objectFactory = inject(ObjectFactory);
 
   onMouseUp(event) {
     if (event.e.button !== 0) {

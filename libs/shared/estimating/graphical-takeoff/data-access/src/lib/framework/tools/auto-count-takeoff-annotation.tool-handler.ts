@@ -6,7 +6,6 @@ import {
   FabricAutoCountTakeoffAnnotation,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { last, sortBy } from 'lodash';
-import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Config from '../config/config';
 import Constants from '../config/constants';
 import AnnotationSaveProcessor from '../core/annotation-save-processor';
@@ -23,22 +22,16 @@ import { CanvasToolHandler } from './tool.handler';
   providedIn: 'root',
 })
 export class AutoCountTakeoffAnnotationToolHandler extends CanvasToolHandler {
+  private readonly annotationSaveProcessor = inject(AnnotationSaveProcessor);
+  private readonly decoration = inject(Decoration);
   private readonly fabricAnnotationUtils = inject(FabricAnnotationUtils);
+  private readonly objectFactory = inject(ObjectFactory);
+  private readonly utilities = inject(Utilities);
+  private readonly workspaceUtil = inject(WorkspaceUtil);
 
   protected readonly objectsToSave: FabricAutoCountTakeoffAnnotation[] = [];
   private additionStarts = 0;
   private additionStarted = false;
-
-  constructor(
-    private annotationSaveProcessor: AnnotationSaveProcessor,
-    private decoration: Decoration,
-    private objectFactory: ObjectFactory,
-    private utilities: Utilities,
-    sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
-    private workspaceUtil: WorkspaceUtil
-  ) {
-    super(sharedGraphicalTakeoffFacade);
-  }
 
   isActive(): boolean {
     return (

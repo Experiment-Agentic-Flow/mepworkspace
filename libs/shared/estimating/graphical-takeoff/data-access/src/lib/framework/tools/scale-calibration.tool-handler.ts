@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { CancelRunData } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
@@ -11,7 +11,6 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { IEvent } from 'fabric/fabric-impl';
 import ActiveCanvas from '../+state/active-canvas';
-import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Calculate from '../core/calculate';
 import Connection from '../core/connection';
 import { ObjectFactory } from '../core/object-factory';
@@ -25,18 +24,13 @@ import { CanvasToolHandler } from './tool.handler';
   providedIn: 'root',
 })
 export class ScaleCalibrationToolHandler extends CanvasToolHandler {
+  private readonly connection = inject(Connection);
+  private readonly objectFactory = inject(ObjectFactory);
+
   private line: FabricScaleCalibrationLine;
   private circle: FabricScaleCalibrationCircle;
   private circle2: FabricScaleCalibrationCircle;
   private runStarted = false;
-
-  constructor(
-    private connection: Connection,
-    private objectFactory: ObjectFactory,
-    sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade
-  ) {
-    super(sharedGraphicalTakeoffFacade);
-  }
 
   isActive() {
     return super.isActive() && this.sharedGraphicalTakeoffFacade.canvasTool()?.name === scaleCalibrationToolName;

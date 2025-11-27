@@ -8,7 +8,6 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { fabric } from 'fabric';
 import ActiveCanvas from '../+state/active-canvas';
-import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Constants from '../config/constants';
 import AnnotationSaveProcessor from '../core/annotation-save-processor';
 import Calculate from '../core/calculate';
@@ -26,26 +25,20 @@ import { CanvasToolHandler } from './tool.handler';
   providedIn: 'root',
 })
 export class PolygonAnnotationToolHandler extends CanvasToolHandler {
+  private readonly annotationSaveProcessor = inject(AnnotationSaveProcessor);
+  private readonly calculate = inject(Calculate);
+  private readonly cursorEventsProcessor = inject(CursorEventsProcessor);
   private readonly fabricAnnotationUtils = inject(FabricAnnotationUtils);
+  private readonly localizationUtilities = inject(LocalizationUtilities);
+  private readonly objectFactory = inject(ObjectFactory);
+  private readonly utilities = inject(Utilities);
+  private readonly workspaceUtil = inject(WorkspaceUtil);
 
   private line: fabric.Line;
   private runStarted = false;
   private readonly objectsToSave: (FabricPolygonAnnotation | FabricAreaTakeoffAnnotation)[] = [];
   private readonly objectsToRemove: fabric.Object[] = [];
   private checkedDetailScale = false;
-
-  constructor(
-    private calculate: Calculate,
-    private cursorEventsProcessor: CursorEventsProcessor,
-    private annotationSaveProcessor: AnnotationSaveProcessor,
-    private localizationUtilities: LocalizationUtilities,
-    private objectFactory: ObjectFactory,
-    private utilities: Utilities,
-    private workspaceUtil: WorkspaceUtil,
-    sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade
-  ) {
-    super(sharedGraphicalTakeoffFacade);
-  }
 
   isActive(): boolean {
     const canvasToolName = this.sharedGraphicalTakeoffFacade.canvasTool()?.name;

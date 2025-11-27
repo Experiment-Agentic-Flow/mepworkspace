@@ -8,7 +8,6 @@ import {
   FabricLineHighlighterLineAnnotation,
   ObjectConnection,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Constants from '../config/constants';
 import { StyleConstants } from '../config/style-constants';
 import AnnotationSaveProcessor from '../core/annotation-save-processor';
@@ -25,22 +24,16 @@ import { CanvasToolHandler } from './tool.handler';
   providedIn: 'root',
 })
 export class LineHighlighterAnnotationToolHandler extends CanvasToolHandler {
+  private readonly annotationSaveProcessor = inject(AnnotationSaveProcessor);
+  private readonly annotationStylesApi = inject(AnnotationStylesApi);
+  private readonly connection = inject(Connection);
   private readonly fabricAnnotationUtils = inject(FabricAnnotationUtils);
+  private readonly objectFactory = inject(ObjectFactory);
+  private readonly utilities = inject(Utilities);
 
   private runStarted = false;
   private lineInProgress: FabricLineHighlighterLineAnnotation;
   private readonly objectsToSave: FabricLineHighlighterAnnotation[] = [];
-
-  constructor(
-    private annotationStylesApi: AnnotationStylesApi,
-    private connection: Connection,
-    private annotationSaveProcessor: AnnotationSaveProcessor,
-    private objectFactory: ObjectFactory,
-    private utilities: Utilities,
-    sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade
-  ) {
-    super(sharedGraphicalTakeoffFacade);
-  }
 
   onMouseUp(event) {
     if (event.e.button !== 0) {

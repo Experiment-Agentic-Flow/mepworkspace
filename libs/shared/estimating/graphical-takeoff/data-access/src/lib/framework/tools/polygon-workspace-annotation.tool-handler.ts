@@ -5,13 +5,10 @@ import { CancelRunData } from '@hcworkspace/shared/estimating/graphical-takeoff/
 import { FabricPolygonWorkspaceAnnotation } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { fabric } from 'fabric';
 import ActiveCanvas from '../+state/active-canvas';
-import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Constants from '../config/constants';
-import AnnotationSaveProcessor from '../core/annotation-save-processor';
 import Calculate from '../core/calculate';
 import { LocalizationUtilities } from '../core/localization-utilities';
 import { ObjectFactory } from '../core/object-factory';
-import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
 import { PolarUtils } from '../core/utilities.polar';
 import WorkspaceUtil from '../core/utilities.workspace';
@@ -23,25 +20,17 @@ import { WorkspaceAnnotationToolHandler } from './workspace-annotation.tool-hand
   providedIn: 'root',
 })
 export class PolygonWorkspaceAnnotationToolHandler extends WorkspaceAnnotationToolHandler {
+  private readonly cursorEventsProcessor = inject(CursorEventsProcessor);
   private readonly fabricAnnotationUtils = inject(FabricAnnotationUtils);
+  private readonly localizationUtilities = inject(LocalizationUtilities);
+  private readonly objectFactory = inject(ObjectFactory);
+  private readonly workspaceUtil = inject(WorkspaceUtil);
 
   private checkedDetailScale = false;
   private line: fabric.Line;
   private objectsToRemove: fabric.Object[] = [];
   private polygon: FabricPolygonWorkspaceAnnotation = null;
   private runStarted = false;
-
-  constructor(
-    annotationSaveProcessor: AnnotationSaveProcessor,
-    private cursorEventsProcessor: CursorEventsProcessor,
-    private localizationUtilities: LocalizationUtilities,
-    private objectFactory: ObjectFactory,
-    private workspaceUtil: WorkspaceUtil,
-    sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
-    utilities: Utilities
-  ) {
-    super(annotationSaveProcessor, utilities, sharedGraphicalTakeoffFacade);
-  }
 
   isActive(): boolean {
     return (
