@@ -864,30 +864,18 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   }
 
   /**
-   * Repaint the grid without reloading data source which makes a request to the server.
-   * This is a workaround for issues with DevExtreme's virtual scrolling.
+   * Use this method when you want to refresh/repaint the grid without reloading the data source.
+   * This is useful when making UI changes that do not require data reload.
    */
   refreshGridWithoutDataReload() {
-    if (!this.mepGrid?.dxGrid?.instance) return;
-
+    
+    if (!this.mepGrid?.dxGrid?.instance) {
+      return;
+    }
+    
     setTimeout(() => {
-      const gridInstance = this.mepGrid.dxGrid.instance;
-
-      // Note: Using updateDimensions() left partially rendered a virtual row at the bottom of the grid
-      // Use scrolling to clear rendering glitches in virtualized components without needing a full refresh
-      const scrollable = gridInstance.getScrollable();
-      if (scrollable) {
-        // Get current positions
-        const currentVerticalPosition = scrollable.scrollTop();
-        const currentHorizontalPosition = scrollable.scrollLeft();
-
-        // Only modify vertical scroll position while preserving horizontal position
-        // First set vertical + 1px to trigger a refresh
-        scrollable.scrollTo({ left: currentHorizontalPosition, top: currentVerticalPosition + 1 });
-        // Then restore original vertical position
-        scrollable.scrollTo({ left: currentHorizontalPosition, top: currentVerticalPosition });
-      }
-    }, 100);
+      this.mepGrid.dxGrid.instance.updateDimensions();
+    }, 300);
   }
 
   private duplicateMultipleItems() {
