@@ -36,6 +36,16 @@ describe('ProtectivedeviceEffects', () => {
   let deviceCombination: DeviceCombination | undefined;
   let deviceCombinationSubject: BehaviorSubject<DeviceCombination | undefined>;
 
+  // Helper to create empty protective device matching factory in effects
+  const createEmptyProtectiveDevice = (): Partial<ProtectiveDevice> => ({
+    protectiveDeviceType: null,
+    isAutoRating: true,
+    manufacturer: null,
+    family: null,
+    type: null,
+    protection: null
+  });
+
   beforeEach(() => {
     actions$ = new Observable<Action>();
     deviceCombination = undefined;
@@ -530,7 +540,10 @@ describe('ProtectivedeviceEffects', () => {
         projectId,
         ownerId,
         locationId,
-        currentState: { ...deviceCombination, ocpd: {} as ProtectiveDevice }
+        currentState: {
+          ...deviceCombination,
+          ocpd: createEmptyProtectiveDevice() as ProtectiveDevice
+        }
       });
       const expected = cold('b', { b: outcome });
 
@@ -552,7 +565,10 @@ describe('ProtectivedeviceEffects', () => {
         projectId,
         ownerId,
         locationId,
-        currentState: { ...deviceCombination, rcd: {} as ProtectiveDevice }
+        currentState: {
+          ...deviceCombination,
+          rcd: createEmptyProtectiveDevice() as ProtectiveDevice
+        }
       });
       const expected = cold('b', { b: outcome });
 
@@ -574,7 +590,10 @@ describe('ProtectivedeviceEffects', () => {
         projectId,
         ownerId,
         locationId,
-        currentState: { ...deviceCombination, afdd: {} as ProtectiveDevice }
+        currentState: {
+          ...deviceCombination,
+          afdd: createEmptyProtectiveDevice() as ProtectiveDevice
+        }
       });
       const expected = cold('b', { b: outcome });
 
