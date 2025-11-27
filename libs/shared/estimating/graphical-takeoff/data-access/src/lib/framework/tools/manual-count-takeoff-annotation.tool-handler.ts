@@ -1,6 +1,5 @@
 import { inject, Injectable } from '@angular/core';
 import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-styles/api';
-import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { ActionType, AnnotationGroupType, DrawingCount } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
 import { CancelRunData } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
@@ -15,13 +14,13 @@ import Config from '../config/config';
 import Constants from '../config/constants';
 import AnnotationSaveProcessor from '../core/annotation-save-processor';
 import Decoration from '../core/decoration';
-import { FabricAnnotationConverter } from '../core/fabric-annotation-converter';
 import { ObjectFactory } from '../core/object-factory';
 import Selector from '../core/selector';
 import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
 import { PolarUtils } from '../core/utilities.polar';
 import WorkspaceUtil from '../core/utilities.workspace';
+import { FabricAnnotationUtils } from '../utils/fabric-annotation-utils';
 import { CanvasToolHandler } from './tool.handler';
 
 /**
@@ -33,8 +32,7 @@ import { CanvasToolHandler } from './tool.handler';
   providedIn: 'root',
 })
 export class ManualCountTakeoffAnnotationToolHandler extends CanvasToolHandler {
-  private readonly annotationsApi = inject(AnnotationsApi);
-  private readonly fabricAnnotationConverter = inject(FabricAnnotationConverter);
+  private readonly fabricAnnotationUtils = inject(FabricAnnotationUtils);
 
   protected readonly objectsToSave: FabricManualCountTakeoffAnnotation[] = [];
   private additionStarted = false;
@@ -190,15 +188,22 @@ export class ManualCountTakeoffAnnotationToolHandler extends CanvasToolHandler {
     }
   }
 
-  endRun(args?: { continueRun?: boolean; notify?: boolean }) {
-    if (!args) {
-      args = {};
-    }
+  private setCurrentAnnotationGroup() {
+    const objects = this.canEndRun() ? this.objectsToSave : [];
+    this.fabricAnnotationUtils.setCurrentAnnotationGroup(objects);
+  }
 
-    if (this.objectsToSave.length < 1) {
+  private canEndRun() {
+    return this.objectsToSave.length > 0;
+  }
+
+  endRun(args?: { continueRun?: boolean; notify?: boolean }) {
+    if (!this.canEndRun()) {
       this.cancelRun({ isExternal: false });
       return;
     }
+
+    args ||= {};
 
     const tool = this.sharedGraphicalTakeoffFacade.canvasTool() as ManualCountTakeoffAnnotationTool;
 
@@ -364,15 +369,6 @@ export class ManualCountTakeoffAnnotationToolHandler extends CanvasToolHandler {
       this.canvas.requestRenderAll();
 
       this.setCurrentAnnotationGroup();
-    }
-  }
-
-  private setCurrentAnnotationGroup() {
-    if (this.objectsToSave.length > 0) {
-      const currentGroup = this.fabricAnnotationConverter.toAnnotationGroups(this.objectsToSave)[0];
-      this.annotationsApi.setCurrentAnnotationGroup(currentGroup);
-    } else {
-      this.annotationsApi.resetCurrentAnnotationGroup();
     }
   }
 

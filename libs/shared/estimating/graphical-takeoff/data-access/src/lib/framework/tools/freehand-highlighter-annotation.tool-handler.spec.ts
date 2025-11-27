@@ -3,7 +3,11 @@ import { TestBed } from '@angular/core/testing';
 import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-styles/api';
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { ActionType, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
-import { CanvasTool, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import {
+  CanvasTool,
+  FabricFreehandHighlighterAnnotation,
+  MODES,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
@@ -18,12 +22,14 @@ import { AnnotationObjectStyler } from '../core/annotation.object.styler';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
+import { FabricAnnotationUtils } from '../utils/fabric-annotation-utils';
 import { FreehandHighlighterAnnotationToolHandler } from './freehand-highlighter-annotation.tool-handler';
 
 describe('FreehandHighlighterAnnotationToolHandler', () => {
   let annotationObjectStyler: AnnotationObjectStyler;
-  let annotationStylesApi: AnnotationStylesApi;
   let annotationSaveProcessor: AnnotationSaveProcessor;
+  let annotationStylesApi: AnnotationStylesApi;
+  let fabricAnnotationUtils: FabricAnnotationUtils;
   let objectFactory: ObjectFactory;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let utilities: Utilities;
@@ -42,7 +48,10 @@ describe('FreehandHighlighterAnnotationToolHandler', () => {
 
     annotationSaveProcessor = MockService(AnnotationSaveProcessor);
     spyOnAllFunctions(annotationSaveProcessor);
-    jest.spyOn(annotationSaveProcessor, 'serializeAllObjects').mockImplementation((objects) => objects);
+
+    fabricAnnotationUtils = MockService(FabricAnnotationUtils, {
+      setCurrentAnnotationGroup: jest.fn(),
+    });
 
     objectFactory = MockService(ObjectFactory);
     spyOnAllFunctions(objectFactory);
@@ -69,8 +78,9 @@ describe('FreehandHighlighterAnnotationToolHandler', () => {
     tool = TestBed.configureTestingModule({
       providers: [
         { provide: AnnotationObjectStyler, useValue: annotationObjectStyler },
-        { provide: AnnotationStylesApi, useValue: annotationStylesApi },
         { provide: AnnotationSaveProcessor, useValue: annotationSaveProcessor },
+        { provide: AnnotationStylesApi, useValue: annotationStylesApi },
+        { provide: FabricAnnotationUtils, useValue: fabricAnnotationUtils },
         { provide: ObjectFactory, useValue: objectFactory },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: Utilities, useValue: utilities },
@@ -144,14 +154,11 @@ describe('FreehandHighlighterAnnotationToolHandler', () => {
       };
       tool.onPathCreated({ path });
 
-      const objectsToRemove = [...(annotationSaveProcessor.serializeAllObjects as jest.Mock).mock.lastCall[0]];
-      expect(sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup).toHaveBeenCalledExactlyOnceWith(
-        objectsToRemove
-      );
+      expect(fabricAnnotationUtils.setCurrentAnnotationGroup).toHaveBeenCalledExactlyOnceWith([path]);
 
       const result = tool.cancelRun({ isExternal: true });
 
-      expect(ActiveCanvas.foregroundCanvas.remove).toHaveBeenCalledWith(...objectsToRemove);
+      expect(ActiveCanvas.foregroundCanvas.remove).toHaveBeenCalledWith(path);
       expect(ActiveCanvas.foregroundCanvas.requestRenderAll).toHaveBeenCalled();
       expect(ActiveCanvas.foregroundCanvas.remove).toHaveBeenCalledBefore(
         ActiveCanvas.foregroundCanvas.requestRenderAll as jest.Mock
@@ -169,10 +176,7 @@ describe('FreehandHighlighterAnnotationToolHandler', () => {
       };
       tool.onPathCreated({ path });
 
-      const objectsToSaveSnapshot = [...(annotationSaveProcessor.serializeAllObjects as jest.Mock).mock.lastCall[0]];
-      expect(sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup).toHaveBeenCalledExactlyOnceWith(
-        objectsToSaveSnapshot
-      );
+      expect(fabricAnnotationUtils.setCurrentAnnotationGroup).toHaveBeenCalledExactlyOnceWith([path]);
 
       tool.endRun();
 
@@ -278,20 +282,20 @@ describe('FreehandHighlighterAnnotationToolHandler', () => {
 
   describe('onPathCreated()', () => {
     it('should build the path', () => {
-      const pathObject: fabric.Path = <any>{
+      const path = {
         type: 'path',
         groupType: AnnotationGroupType.freehandHighlighter,
-      };
-      tool.onPathCreated({ path: pathObject });
+      } as FabricFreehandHighlighterAnnotation;
+      tool.onPathCreated({ path: path });
 
-      const path = (annotationSaveProcessor.serializeAllObjects as jest.Mock).mock.lastCall[0][0];
-      expect(path).toEqual(Object.assign(pathObject, { dirty: true, groupId: 'newTestGuid' }));
-
-      expect(objectFactory.buildHighlighterPath).toHaveBeenCalledWith(pathObject, {
+      expect(objectFactory.buildHighlighterPath).toHaveBeenCalledWith(path, {
         groupId: 'newTestGuid',
         groupType: AnnotationGroupType.freehandHighlighter,
         opacity: StyleConstants.STYLE_OPTIONS.highlighterOpacity,
       });
+
+      expect(path.dirty).toBe(true);
+      expect(path.groupId).toBe('newTestGuid');
     });
   });
 });

@@ -1,27 +1,23 @@
 import { inject, Injectable } from '@angular/core';
-import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { ActionType, AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import { CancelRunData } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
-import { FabricAvoidanceAreaAnnotation } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { TranslocoService } from '@jsverse/transloco';
 import { fabric } from 'fabric';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Constants from '../config/constants';
 import AnnotationSaveProcessor from '../core/annotation-save-processor';
-import { FabricAnnotationConverter } from '../core/fabric-annotation-converter';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
 import { PolarUtils } from '../core/utilities.polar';
 import { CursorEventsProcessor } from '../events/cursor-events.processor';
+import { FabricAnnotationUtils } from '../utils/fabric-annotation-utils';
 import { CanvasToolHandler } from './tool.handler';
 
 @Injectable({
   providedIn: 'root',
 })
 export class AvoidanceAreaAnnotationToolHandler extends CanvasToolHandler {
-  private readonly annotationsApi = inject(AnnotationsApi);
-  private readonly fabricAnnotationConverter = inject(FabricAnnotationConverter);
+  private readonly fabricAnnotationUtils = inject(FabricAnnotationUtils);
 
   private line: fabric.Line;
   private runStarted = false;
@@ -31,7 +27,6 @@ export class AvoidanceAreaAnnotationToolHandler extends CanvasToolHandler {
     private annotationSaveProcessor: AnnotationSaveProcessor,
     private cursorEventsProcessor: CursorEventsProcessor,
     private objectFactory: ObjectFactory,
-    private translocoService: TranslocoService,
     private utilities: Utilities,
     sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade
   ) {
@@ -114,9 +109,18 @@ export class AvoidanceAreaAnnotationToolHandler extends CanvasToolHandler {
     }
   }
 
+  private setCurrentAnnotationGroup() {
+    const objects = this.canEndRun() ? [this.drawPolygon()] : [];
+    this.fabricAnnotationUtils.setCurrentAnnotationGroup(objects);
+  }
+
+  private canEndRun(): boolean {
+    // at least 3 lines to create a polygon
+    return this.objectsToRemove.length >= 3;
+  }
+
   endRun() {
-    if (this.objectsToRemove.length < 3) {
-      // at least 3 lines to create a polygon
+    if (!this.canEndRun()) {
       return;
     }
 
@@ -127,10 +131,7 @@ export class AvoidanceAreaAnnotationToolHandler extends CanvasToolHandler {
 
     this.line.setCoords();
 
-    const polygonPoints = this.findPoints();
-    const polygon = this.drawPolygon(polygonPoints);
-    polygon.type = AnnotationType.avoidanceArea;
-    polygon.groupType = AnnotationGroupType.avoidanceArea;
+    const polygon = this.drawPolygon();
 
     // initially the polygon is build with coords of center as top and left
     this.canvas.add(polygon);
@@ -194,20 +195,6 @@ export class AvoidanceAreaAnnotationToolHandler extends CanvasToolHandler {
     this.runStarted = false;
   }
 
-  private setCurrentAnnotationGroup() {
-    if (this.objectsToRemove.length >= 3) {
-      // at least 3 lines to create a polygon
-
-      const polygonPoints = this.findPoints();
-      const polygon = this.drawPolygon(polygonPoints);
-
-      const currentGroup = this.fabricAnnotationConverter.toAnnotationGroups([polygon])[0];
-      this.annotationsApi.setCurrentAnnotationGroup(currentGroup);
-    } else {
-      this.annotationsApi.resetCurrentAnnotationGroup();
-    }
-  }
-
   protected getDefaultOptions() {
     return {
       groupId: '',
@@ -226,7 +213,9 @@ export class AvoidanceAreaAnnotationToolHandler extends CanvasToolHandler {
     return polyPoints;
   }
 
-  private drawPolygon(points: { x: number; y: number }[]) {
+  private drawPolygon() {
+    const points = this.findPoints();
+
     const polygon = this.objectFactory.buildAvoidanceArea(this.options, points);
     polygon.strokeDashArray = [0, 0];
 
