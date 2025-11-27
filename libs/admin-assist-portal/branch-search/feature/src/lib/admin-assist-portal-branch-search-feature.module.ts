@@ -8,6 +8,9 @@ import { ModusAngularComponentsModule } from '@trimble-oss/moduswebcomponents-an
 import { BranchSearchComponent } from './containers/branch-search.component';
 import { DxSelectBoxModule } from 'devextreme-angular';
 import { ReactiveFormsModule } from '@angular/forms';
+import { BranchSearchGridComponent } from './components/branch-search-grid.component';
+import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 export const branchSearchFeatureRoutes: Routes = [
   {
@@ -24,9 +27,14 @@ export const branchSearchFeatureRoutes: Routes = [
     DxSelectBoxModule,
     ReactiveFormsModule,
     ModusAngularComponentsModule,
+    SharedUserInterfaceMepGridModule,
+    SharedUserInterfaceMepSpinnerModule,
     RouterModule.forChild(branchSearchFeatureRoutes)
   ],
-  declarations: [BranchSearchComponent],
+  declarations: [
+    BranchSearchComponent, 
+    BranchSearchGridComponent
+  ],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,

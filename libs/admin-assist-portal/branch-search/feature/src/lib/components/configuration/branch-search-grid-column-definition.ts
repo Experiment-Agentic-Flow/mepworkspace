@@ -1,0 +1,190 @@
+import { Injectable } from "@angular/core";
+import { TranslocoService } from '@jsverse/transloco';
+import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+
+@Injectable()
+export class BranchSearchGridColumnDefinition {
+  private readonly translationBaseSelector = 'branchSearch.grid';
+
+  constructor(private translocoService: TranslocoService) {}
+
+  get branchName() {
+    return createColumnOptions({
+      caption: this.translocoService.translate(`${this.translationBaseSelector}.branchName`),
+      dataField: 'companyName',
+      name: 'branchName',
+      minWidth: 100,
+      visible: true,
+      allowSorting: true,
+      allowResizing: true,
+      allowFiltering: false,
+      allowReordering: true,
+      allowEditing: false,
+      allowGrouping: false,
+      showInColumnChooser: true,
+      allowHiding: true
+    });
+  }
+
+  get branchId() {
+    return createColumnOptions({
+      caption: this.translocoService.translate(`${this.translationBaseSelector}.branchId`),
+      dataField: 'tsoCompanyId',
+      name: 'branchId',
+      minWidth: 100,
+      visible: true,
+      allowSorting: true,
+      allowResizing: true,
+      allowFiltering: false,
+      allowReordering: true,
+      allowEditing: false,
+      allowGrouping: false,
+      showInColumnChooser: true,
+      allowHiding: true
+    });
+  }
+
+  get parentId() {
+    return createColumnOptions({
+      caption: this.translocoService.translate(`${this.translationBaseSelector}.parentId`),
+      dataField: 'tsoParentCompanyId',
+      name: 'parentId',
+      minWidth: 100,
+      visible: true,
+      allowSorting: true,
+      allowResizing: true,
+      allowFiltering: false,
+      allowReordering: true,
+      allowEditing: false,
+      allowGrouping: false,
+      showInColumnChooser: true,
+      allowHiding: true
+    });
+  }
+
+  get address() {
+    return createColumnOptions({
+      caption: this.translocoService.translate(`${this.translationBaseSelector}.address`),
+      dataField: 'shippingAddress',
+      name: 'address',
+      minWidth: 100,
+      visible: true,
+      allowSorting: false,
+      allowResizing: true,
+      allowFiltering: false,
+      allowReordering: true,
+      allowEditing: false,
+      allowGrouping: false,
+      showInColumnChooser: true,
+      allowHiding: true
+    });
+  }
+
+  get companyPhone() {
+    return createColumnOptions({
+      caption: this.translocoService.translate(`${this.translationBaseSelector}.companyPhone`),
+      dataField: 'phones',
+      name: 'companyPhone',
+      minWidth: 100,
+      visible: true,
+      allowSorting: false,
+      allowResizing: true,
+      allowFiltering: false,
+      allowReordering: true,
+      allowEditing: false,
+      allowGrouping: false,
+      showInColumnChooser: true,
+      allowHiding: true
+    });
+  }
+
+  get userName() {
+    return createColumnOptions({
+      caption: this.translocoService.translate(`${this.translationBaseSelector}.userName`),
+      dataField: 'users',
+      name: 'userName',
+      minWidth: 100,
+      visible: true,
+      allowSorting: false,
+      allowResizing: true,
+      allowFiltering: false,
+      allowReordering: true,
+      allowEditing: false,
+      allowGrouping: false,
+      showInColumnChooser: true,
+      allowHiding: true
+    });
+  }
+
+  get email() {
+    return createColumnOptions({
+      caption: this.translocoService.translate(`${this.translationBaseSelector}.email`),
+      dataField: 'users',
+      name: 'email',
+      minWidth: 100,
+      visible: true,
+      allowSorting: false,
+      allowResizing: true,
+      allowFiltering: false,
+      allowReordering: true,
+      allowEditing: false,
+      allowGrouping: false,
+      showInColumnChooser: true,
+      allowHiding: true
+    });
+  }
+
+  get branchType() {
+    return createColumnOptions({
+      caption: this.translocoService.translate(`${this.translationBaseSelector}.branchType`),
+      dataField: 'companyType',
+      name: 'branchType',
+      minWidth: 100,
+      visible: true,
+      allowSorting: true,
+      allowResizing: true,
+      allowFiltering: false,
+      allowReordering: true,
+      allowEditing: false,
+      allowGrouping: false,
+      showInColumnChooser: true,
+      allowHiding: true
+    });
+  }
+
+  get status() {
+    return createColumnOptions({
+      caption: this.translocoService.translate(`${this.translationBaseSelector}.status`),
+      dataField: 'companyStatus',
+      name: 'status',
+      minWidth: 100,
+      visible: true,
+      allowSorting: false,
+      allowResizing: true,
+      allowFiltering: false,
+      allowReordering: true,
+      allowEditing: false,
+      allowGrouping: false,
+      showInColumnChooser: true,
+      allowHiding: true
+    });
+  }
+
+  get actions() {
+    return createColumnOptions({
+      caption: this.translocoService.translate(`${this.translationBaseSelector}.actions`),
+      dataField: 'actions',
+      name: 'actions',
+      minWidth: 100,
+      visible: true,
+      allowSorting: false,
+      allowResizing: false,
+      allowFiltering: false,
+      allowReordering: false,
+      allowEditing: false,
+      allowGrouping: false,
+      showInColumnChooser: false,
+      allowHiding: false
+    });
+  }
+}
