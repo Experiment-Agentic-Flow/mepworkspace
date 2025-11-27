@@ -67,60 +67,56 @@ export class NavigationStateService implements StateService {
           dataProductId: 'projects',
         },
       ],
-      menuBottom: [
-        {
-          id: 'sandbox',
-          text: 'Sandbox',
-          link: '/sandbox',
-          icon: 'labs.svg',
-          items: [
+      menuBottom: this.getFeatureFlagStatus('Corsa_Sandbox')
+        ? [
             {
-              id: 'projectsDemo',
-              text: 'Projects Demo',
-              link: '/sandbox/projects',
-              icon: 'icon-project.svg',
-              items: [],
-              dataProductId: 'projectsDemo',
+              id: 'sandbox',
+              text: 'Sandbox',
+              link: '/sandbox',
+              icon: 'labs.svg',
+              items: [
+                {
+                  id: 'projectsDemo',
+                  text: 'Projects Demo',
+                  link: '/sandbox/projects',
+                  icon: 'icon-project.svg',
+                  items: [],
+                  dataProductId: 'projectsDemo',
+                },
+                this.viewer3D(),
+                // this.mikeTest1(),
+                this.mikeTest2(),
+                this.mikeTest3(),
+                this.mikeTest4(),
+                // this.mikeTest5(),
+              ],
+              dataProductId: 'sandbox',
             },
-            this.viewer3D(),
-            this.mikeTest1(),
-            this.mikeTest2(),
-            this.mikeTest3(),
-            this.mikeTest4(),
-            this.mikeTest5(),
-          ],
-          dataProductId: 'sandbox',
-        },
-      ],
+          ]
+        : [],
     };
   }
 
   private viewer3D(): Menu {
-    const menu = this.getFeatureFlagStatus('Corsa_ProjectDetails_3DViewer')
-      ? {
-          id: 'viewer3d',
-          text: '3D Viewer',
-          link: '/sandbox/3d-viewer',
-          icon: 'cube',
-          items: [],
-          dataProductId: 'viewer3d',
-        }
-      : ({ id: 'viewer3d', text: '', items: [] } as Menu);
-    return menu;
+    return {
+      id: 'viewer3d',
+      text: '3D Viewer',
+      link: '/sandbox/3d-viewer',
+      icon: 'cube',
+      items: [],
+      dataProductId: 'viewer3d',
+    };
   }
 
   private mikeTest1(): Menu {
-    const menu = this.getFeatureFlagStatus('C2F_Repair')
-      ? {
-          id: 'mikeTest1',
-          text: 'Simple Component',
-          link: '/sandbox/mike-test1',
-          icon: 'widgets',
-          items: [],
-          dataProductId: 'mikeTest1',
-        }
-      : ({ id: 'mikeTest1', text: 'C2F_Repair Feature rqd', items: [] } as Menu);
-    return menu;
+    return {
+      id: 'mikeTest1',
+      text: 'Simple Component',
+      link: '/sandbox/mike-test1',
+      icon: 'widgets',
+      items: [],
+      dataProductId: 'mikeTest1',
+    };
   }
 
   private mikeTest2(): Menu {

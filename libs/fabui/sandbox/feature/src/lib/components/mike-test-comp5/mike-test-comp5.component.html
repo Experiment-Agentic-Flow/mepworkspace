@@ -1,97 +1,75 @@
-<!-- Corsa_Dev_TestPage5: Test page 5 feature flag -->
-@if (showTestPage()) {
-  <div class="page-container">
-    
-    <!-- Page Header -->
-    <div class="page-header">
-      <div class="header-content">
-        <div>
-          <h1>Mike Test Page 5</h1>
-          <p class="subtitle">Dashboard with Charts and Progress Indicators</p>
-        </div>
+<div class="page-container">
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="header-content">
+      <div>
+        <h1>Mike Test Page 5</h1>
+        <p class="subtitle">Dashboard with Charts and Progress Indicators</p>
       </div>
     </div>
-    
-    <!-- Page Content -->
-    <div class="content">
+  </div>
+
+  <!-- Page Content -->
+  <div class="content">
     <div class="dashboard-flex-container">
-        <div class="dashboard-card">
-            <p [style.fontWeight]="'bold'">Active Work Packages</p>
-            <p [style.fontSize]="'small'">Work Packages stats</p>
-            <modus-progress-bar class="progress-bar" value="33" size="compact">
-            </modus-progress-bar>
-            <p>...</p>
-        </div>
+      <div class="dashboard-card">
+        <p [style.fontWeight]="'bold'">Active Work Packages</p>
+        <p [style.fontSize]="'small'">Work Packages stats</p>
+        <modus-progress-bar class="progress-bar" value="33" size="compact"> </modus-progress-bar>
+        <p>...</p>
+      </div>
 
-        <div class="dashboard-card">
-            <p [style.fontWeight]="'bold'">Active Project Status</p>
-            <p [style.fontSize]="'small'">...bar charts...</p>
-            <p>...</p>
-        </div>
+      <div class="dashboard-card">
+        <p [style.fontWeight]="'bold'">Active Project Status</p>
+        <p [style.fontSize]="'small'">...bar charts...</p>
+        <p>...</p>
+      </div>
 
-        <div class="dashboard-card">
-            <p [style.fontWeight]="'bold'">Fabrication Progress</p>
-            <p style="font-size:large; font-weight: bold;">68%</p>
-            <modus-progress-bar class="progress-bar" value="68" size="compact">
-            </modus-progress-bar>
-            <p>...</p>
-        </div>
+      <div class="dashboard-card">
+        <p [style.fontWeight]="'bold'">Fabrication Progress</p>
+        <p style="font-size: large; font-weight: bold">68%</p>
+        <modus-progress-bar class="progress-bar" value="68" size="compact"> </modus-progress-bar>
+        <p>...</p>
+      </div>
 
-        <div class="dashboard-card">
-            <p [style.fontWeight]="'bold'">Work Packages on Hold</p>
-            <p style="font-size:large; font-weight: bold;">1</p>
-            <modus-progress-bar class="progress-bar" value="5" size="compact">
-            </modus-progress-bar>
-            <p>...</p>
-        </div>
+      <div class="dashboard-card">
+        <p [style.fontWeight]="'bold'">Work Packages on Hold</p>
+        <p style="font-size: large; font-weight: bold">1</p>
+        <modus-progress-bar class="progress-bar" value="5" size="compact"> </modus-progress-bar>
+        <p>...</p>
+      </div>
     </div>
 
     <div class="dashboard-container">
-        <p [style.fontWeight]="'bold'">Workshop Performance</p>
-        <div class="dashboard-bar-container" [style.backgroundColor]="containerColor">
-            <dx-chart id="hrsSpentChart" class="dashboard-bar" [dataSource]="dataSource"
-                [legend]="{ visible: false }"
-                [customizeLabel]="customizeLabel"
-            >
-                <dxi-series
-                    type="bar"
-                    argumentField="type"
-                    valueField="value"
-                    [color]="barColor"
-                    [barWidth]="barWidth"
-                >
-                </dxi-series>
-                <dxo-common-axis-settings>
-                    <dxo-grid [visible]="false"></dxo-grid>
-                </dxo-common-axis-settings>
-                <dxi-value-axis [visualRange]="{ endValue: barEndValue }">
-                    <dxo-label [visible]="false"></dxo-label>
-                </dxi-value-axis>
-                <dxo-argument-axis>
-                    <dxo-label [visible]="false"></dxo-label>
-                </dxo-argument-axis>
-                <!-- <dxo-tooltip
-                    [enabled]="true"
-                    location="inside"
-                    [customizeTooltip]="customizeTooltip"
-                >
-                </dxo-tooltip> -->
-            </dx-chart>
-        </div>
-        <div id="chartName">{{ chartName }}</div>
-    </div>
-  </div>
-  
-</div>
-} @else {
-  <div class="page-container">
-    <div class="page-header">
-      <div class="header-content">
-        <div>
-          <h1>Feature Not Available</h1>
-          <p class="subtitle">This test page is currently disabled via feature flag.</p>
-        </div>
+      <p [style.fontWeight]="'bold'">Workshop Performance</p>
+      <div class="dashboard-bar-container" [style.backgroundColor]="containerColor">
+        <dx-chart
+          id="hrsSpentChart"
+          class="dashboard-bar"
+          [dataSource]="dataSource"
+          [legend]="{ visible: false }"
+          [customizeLabel]="customizeLabel"
+        >
+          <dxi-series type="bar" argumentField="type" valueField="value" [color]="barColor" [barWidth]="barWidth">
+          </dxi-series>
+          <dxo-common-axis-settings>
+            <dxo-grid [visible]="false"></dxo-grid>
+          </dxo-common-axis-settings>
+          <dxi-value-axis [visualRange]="{ endValue: barEndValue }">
+            <dxo-label [visible]="false"></dxo-label>
+          </dxi-value-axis>
+          <dxo-argument-axis>
+            <dxo-label [visible]="false"></dxo-label>
+          </dxo-argument-axis>
+          <!-- <dxo-tooltip
+                  [enabled]="true"
+                  location="inside"
+                  [customizeTooltip]="customizeTooltip"
+              >
+              </dxo-tooltip> -->
+        </dx-chart>
       </div>
+      <div id="chartName">{{ chartName }}</div>
     </div>
   </div>
-}
+</div>

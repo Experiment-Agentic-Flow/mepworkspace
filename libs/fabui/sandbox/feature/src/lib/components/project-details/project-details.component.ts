@@ -1,27 +1,32 @@
-import { Component, OnInit, signal, computed, inject, CUSTOM_ELEMENTS_SCHEMA, HostListener } from '@angular/core';
+import { animate, style, transition, trigger } from '@angular/animations';
 import { CommonModule } from '@angular/common';
-import { ActivatedRoute, Router } from '@angular/router';
+import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, HostListener, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { trigger, state, style, transition, animate } from '@angular/animations';
-import {
-  ModusWcButton,
-  ModusWcBadge,
-  ModusWcChip,
-  ModusWcIcon,
-} from '@trimble-oss/moduswebcomponents-angular';
-import {
-  DataAccessFacade,
-  Project,
-  projectNameToSlug,
-} from '@hcworkspace/fabui/sandbox/data-access';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { ActivatedRoute, Router } from '@angular/router';
+import { DataAccessFacade, Project, projectNameToSlug } from '@hcworkspace/fabui/sandbox/data-access';
+import { ModusWcBadge, ModusWcButton, ModusWcChip, ModusWcIcon } from '@trimble-oss/moduswebcomponents-angular';
 import { DxDataGridModule } from 'devextreme-angular';
 
 // File and folder interfaces
 interface FileItem {
   id: string;
   name: string;
-  type: 'ifc' | 'trb' | 'rvt' | 'dwg' | 'pdf' | 'nwd' | 'nwc' | 'skp' | 'fbx' | 'obj' | 'dae' | 'stl' | '3ds' | 'dxf' | 'dgn';
+  type:
+    | 'ifc'
+    | 'trb'
+    | 'rvt'
+    | 'dwg'
+    | 'pdf'
+    | 'nwd'
+    | 'nwc'
+    | 'skp'
+    | 'fbx'
+    | 'obj'
+    | 'dae'
+    | 'stl'
+    | '3ds'
+    | 'dxf'
+    | 'dgn';
   size: number;
   uploadDate: string;
   uploadedBy: string;
@@ -122,14 +127,7 @@ interface FilterOption {
 @Component({
   selector: 'fabui-project-details',
   standalone: true,
-  imports: [
-    CommonModule,
-    ModusWcButton,
-    ModusWcBadge,
-    ModusWcChip,
-    ModusWcIcon,
-    DxDataGridModule,
-  ],
+  imports: [CommonModule, ModusWcButton, ModusWcBadge, ModusWcChip, ModusWcIcon, DxDataGridModule],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './project-details.component.html',
   styleUrls: ['./project-details.component.scss'],
@@ -137,33 +135,19 @@ interface FilterOption {
     trigger('drillDown', [
       transition('* => *', [
         style({ transform: 'translateX(30px)', opacity: 0 }),
-        animate('300ms ease-out', style({ transform: 'translateX(0)', opacity: 1 }))
-      ])
-    ])
-  ]
+        animate('300ms ease-out', style({ transform: 'translateX(0)', opacity: 1 })),
+      ]),
+    ]),
+  ],
 })
 export class ProjectDetailsComponent implements OnInit {
-  // ===== Feature Flags - Corsa Project Details =====
-  private featureFlagsApi = inject(FeatureFlagsApi);
-  
-  /**
-   * Corsa_ProjectDetails Feature Flags: Granular control for each UI section
-   * Engineering can implement and remove flags incrementally as features complete
-   */
-  showCorsaViews = this.featureFlagsApi.getFlagStatus('Corsa_ProjectDetails_CorsaViews');
-  showModelsTab = this.featureFlagsApi.getFlagStatus('Corsa_ProjectDetails_ModelsTab');
-  showFilesTab = this.featureFlagsApi.getFlagStatus('Corsa_ProjectDetails_FilesTab');
-  showViewToggle = this.featureFlagsApi.getFlagStatus('Corsa_ProjectDetails_ViewToggle');
-  showAdvancedFiltering = this.featureFlagsApi.getFlagStatus('Corsa_ProjectDetails_AdvancedFiltering');
-  showSidebar = this.featureFlagsApi.getFlagStatus('Corsa_ProjectDetails_Sidebar');
-
   // State
   projectSlug = signal<string>('');
   project = signal<Project | null>(null);
   loading = signal(true); // Start as true to prevent flash while loading
   error = signal<string | null>(null);
   activeTab = signal<'corsa-views' | 'models' | 'files' | 'work-packages' | 'activity' | 'settings'>('corsa-views');
-  
+
   // View & Filter State (Models Tab)
   viewMode = signal<'grid' | 'list'>('grid');
   selectedTypeFilter = signal<string>('all');
@@ -176,7 +160,7 @@ export class ProjectDetailsComponent implements OnInit {
   fileSources = signal<FileSource[]>([]);
   selectedFileTypes = signal<string[]>([]); // Multi-select support
   showFileTypeDropdown = signal(false);
-  
+
   // Separate navigation state for each source
   trimbleConnectBreadcrumbs = signal<{ id: string; name: string }[]>([]);
   trimbleConnectFolderId = signal<string | null>(null);
@@ -353,10 +337,66 @@ export class ProjectDetailsComponent implements OnInit {
       estimatedHours: 120,
       materialsRequired: ['Galvanized Steel', 'Sealant', 'Hangers'],
       assemblies: [
-        { id: 'asm-001', assemblyNumber: 'DU-001', name: 'Main Supply Duct', type: 'Duct', quantity: 12, nominalSize: 24, length: 120, pieceNumber: 'P-001', status: 'In Fab', material: 'Steel', weight: 450, location: 'Zone A', priority: 'High' },
-        { id: 'asm-002', assemblyNumber: 'DU-002', name: 'Return Air Duct', type: 'Duct', quantity: 8, nominalSize: 20, length: 96, pieceNumber: 'P-002', status: 'Complete', material: 'Steel', weight: 320, location: 'Zone A', priority: 'High' },
-        { id: 'asm-003', assemblyNumber: 'DU-003', name: 'Branch Duct - East Wing', type: 'Duct', quantity: 15, nominalSize: 12, length: 60, pieceNumber: 'P-003', status: 'In Fab', material: 'Aluminum', weight: 180, location: 'Zone B', priority: 'Medium' },
-        { id: 'asm-004', assemblyNumber: 'DU-004', name: 'Flex Duct Connector', type: 'Duct', quantity: 24, nominalSize: 8, length: 36, pieceNumber: 'P-004', status: 'Not Started', material: 'Aluminum', weight: 120, location: 'Zone B', priority: 'Low' },
+        {
+          id: 'asm-001',
+          assemblyNumber: 'DU-001',
+          name: 'Main Supply Duct',
+          type: 'Duct',
+          quantity: 12,
+          nominalSize: 24,
+          length: 120,
+          pieceNumber: 'P-001',
+          status: 'In Fab',
+          material: 'Steel',
+          weight: 450,
+          location: 'Zone A',
+          priority: 'High',
+        },
+        {
+          id: 'asm-002',
+          assemblyNumber: 'DU-002',
+          name: 'Return Air Duct',
+          type: 'Duct',
+          quantity: 8,
+          nominalSize: 20,
+          length: 96,
+          pieceNumber: 'P-002',
+          status: 'Complete',
+          material: 'Steel',
+          weight: 320,
+          location: 'Zone A',
+          priority: 'High',
+        },
+        {
+          id: 'asm-003',
+          assemblyNumber: 'DU-003',
+          name: 'Branch Duct - East Wing',
+          type: 'Duct',
+          quantity: 15,
+          nominalSize: 12,
+          length: 60,
+          pieceNumber: 'P-003',
+          status: 'In Fab',
+          material: 'Aluminum',
+          weight: 180,
+          location: 'Zone B',
+          priority: 'Medium',
+        },
+        {
+          id: 'asm-004',
+          assemblyNumber: 'DU-004',
+          name: 'Flex Duct Connector',
+          type: 'Duct',
+          quantity: 24,
+          nominalSize: 8,
+          length: 36,
+          pieceNumber: 'P-004',
+          status: 'Not Started',
+          material: 'Aluminum',
+          weight: 120,
+          location: 'Zone B',
+          priority: 'Low',
+        },
       ],
     },
     {
@@ -374,9 +414,51 @@ export class ProjectDetailsComponent implements OnInit {
       estimatedHours: 80,
       materialsRequired: ['Copper Pipe', 'Insulation', 'Fittings'],
       assemblies: [
-        { id: 'asm-005', assemblyNumber: 'PI-001', name: 'Hot Water Supply Main', type: 'Pipe', quantity: 6, nominalSize: 4, length: 240, pieceNumber: 'P-005', status: 'In Fab', material: 'Copper', weight: 280, location: 'Mech Room', priority: 'High' },
-        { id: 'asm-006', assemblyNumber: 'PI-002', name: 'Cold Water Return', type: 'Pipe', quantity: 6, nominalSize: 4, length: 240, pieceNumber: 'P-006', status: 'QA', material: 'Copper', weight: 280, location: 'Mech Room', priority: 'High' },
-        { id: 'asm-007', assemblyNumber: 'PI-003', name: 'Domestic Water Branch', type: 'Pipe', quantity: 10, nominalSize: 2, length: 120, pieceNumber: 'P-007', status: 'Not Started', material: 'Copper', weight: 150, location: 'Zone C', priority: 'Medium' },
+        {
+          id: 'asm-005',
+          assemblyNumber: 'PI-001',
+          name: 'Hot Water Supply Main',
+          type: 'Pipe',
+          quantity: 6,
+          nominalSize: 4,
+          length: 240,
+          pieceNumber: 'P-005',
+          status: 'In Fab',
+          material: 'Copper',
+          weight: 280,
+          location: 'Mech Room',
+          priority: 'High',
+        },
+        {
+          id: 'asm-006',
+          assemblyNumber: 'PI-002',
+          name: 'Cold Water Return',
+          type: 'Pipe',
+          quantity: 6,
+          nominalSize: 4,
+          length: 240,
+          pieceNumber: 'P-006',
+          status: 'QA',
+          material: 'Copper',
+          weight: 280,
+          location: 'Mech Room',
+          priority: 'High',
+        },
+        {
+          id: 'asm-007',
+          assemblyNumber: 'PI-003',
+          name: 'Domestic Water Branch',
+          type: 'Pipe',
+          quantity: 10,
+          nominalSize: 2,
+          length: 120,
+          pieceNumber: 'P-007',
+          status: 'Not Started',
+          material: 'Copper',
+          weight: 150,
+          location: 'Zone C',
+          priority: 'Medium',
+        },
       ],
     },
     {
@@ -394,10 +476,66 @@ export class ProjectDetailsComponent implements OnInit {
       estimatedHours: 100,
       materialsRequired: ['EMT Conduit', 'PVC Conduit', 'Cable Tray'],
       assemblies: [
-        { id: 'asm-008', assemblyNumber: 'EC-001', name: 'Power Distribution Conduit', type: 'Conduit', quantity: 20, nominalSize: 2, length: 144, pieceNumber: 'P-008', status: 'Not Started', material: 'Steel', weight: 240, location: 'Level 2', priority: 'Medium' },
-        { id: 'asm-009', assemblyNumber: 'EC-002', name: 'Lighting Circuit Conduit', type: 'Conduit', quantity: 30, nominalSize: 1, length: 96, pieceNumber: 'P-009', status: 'Not Started', material: 'PVC', weight: 90, location: 'Level 2', priority: 'Low' },
-        { id: 'asm-010', assemblyNumber: 'EC-003', name: 'Data Cable Conduit', type: 'Conduit', quantity: 15, nominalSize: 1.5, length: 120, pieceNumber: 'P-010', status: 'Not Started', material: 'PVC', weight: 120, location: 'Level 2', priority: 'Low' },
-        { id: 'asm-011', assemblyNumber: 'CT-001', name: 'Main Cable Tray Run', type: 'Cable Tray', quantity: 8, nominalSize: 12, length: 240, pieceNumber: 'P-011', status: 'Not Started', material: 'Aluminum', weight: 320, location: 'Level 2', priority: 'Medium' },
+        {
+          id: 'asm-008',
+          assemblyNumber: 'EC-001',
+          name: 'Power Distribution Conduit',
+          type: 'Conduit',
+          quantity: 20,
+          nominalSize: 2,
+          length: 144,
+          pieceNumber: 'P-008',
+          status: 'Not Started',
+          material: 'Steel',
+          weight: 240,
+          location: 'Level 2',
+          priority: 'Medium',
+        },
+        {
+          id: 'asm-009',
+          assemblyNumber: 'EC-002',
+          name: 'Lighting Circuit Conduit',
+          type: 'Conduit',
+          quantity: 30,
+          nominalSize: 1,
+          length: 96,
+          pieceNumber: 'P-009',
+          status: 'Not Started',
+          material: 'PVC',
+          weight: 90,
+          location: 'Level 2',
+          priority: 'Low',
+        },
+        {
+          id: 'asm-010',
+          assemblyNumber: 'EC-003',
+          name: 'Data Cable Conduit',
+          type: 'Conduit',
+          quantity: 15,
+          nominalSize: 1.5,
+          length: 120,
+          pieceNumber: 'P-010',
+          status: 'Not Started',
+          material: 'PVC',
+          weight: 120,
+          location: 'Level 2',
+          priority: 'Low',
+        },
+        {
+          id: 'asm-011',
+          assemblyNumber: 'CT-001',
+          name: 'Main Cable Tray Run',
+          type: 'Cable Tray',
+          quantity: 8,
+          nominalSize: 12,
+          length: 240,
+          pieceNumber: 'P-011',
+          status: 'Not Started',
+          material: 'Aluminum',
+          weight: 320,
+          location: 'Level 2',
+          priority: 'Medium',
+        },
       ],
     },
     {
@@ -416,21 +554,147 @@ export class ProjectDetailsComponent implements OnInit {
       materialsRequired: ['Black Steel Pipe', 'Sprinkler Heads', 'Hangers'],
       dependencies: ['wp-002'],
       assemblies: [
-        { id: 'asm-012', assemblyNumber: 'FP-001', name: 'Sprinkler Main Header', type: 'Pipe', quantity: 4, nominalSize: 6, length: 360, pieceNumber: 'P-012', status: 'Complete', material: 'Steel', weight: 850, location: 'All Floors', priority: 'High' },
-        { id: 'asm-013', assemblyNumber: 'FP-002', name: 'Branch Lines - North', type: 'Pipe', quantity: 12, nominalSize: 2, length: 180, pieceNumber: 'P-013', status: 'Complete', material: 'Steel', weight: 420, location: 'All Floors', priority: 'High' },
-        { id: 'asm-014', assemblyNumber: 'FP-003', name: 'Branch Lines - South', type: 'Pipe', quantity: 12, nominalSize: 2, length: 180, pieceNumber: 'P-014', status: 'QA', material: 'Steel', weight: 420, location: 'All Floors', priority: 'High' },
-        { id: 'asm-015', assemblyNumber: 'FP-004', name: 'Drop Lines', type: 'Pipe', quantity: 48, nominalSize: 1, length: 72, pieceNumber: 'P-015', status: 'In Fab', material: 'Steel', weight: 680, location: 'All Floors', priority: 'Medium' },
+        {
+          id: 'asm-012',
+          assemblyNumber: 'FP-001',
+          name: 'Sprinkler Main Header',
+          type: 'Pipe',
+          quantity: 4,
+          nominalSize: 6,
+          length: 360,
+          pieceNumber: 'P-012',
+          status: 'Complete',
+          material: 'Steel',
+          weight: 850,
+          location: 'All Floors',
+          priority: 'High',
+        },
+        {
+          id: 'asm-013',
+          assemblyNumber: 'FP-002',
+          name: 'Branch Lines - North',
+          type: 'Pipe',
+          quantity: 12,
+          nominalSize: 2,
+          length: 180,
+          pieceNumber: 'P-013',
+          status: 'Complete',
+          material: 'Steel',
+          weight: 420,
+          location: 'All Floors',
+          priority: 'High',
+        },
+        {
+          id: 'asm-014',
+          assemblyNumber: 'FP-003',
+          name: 'Branch Lines - South',
+          type: 'Pipe',
+          quantity: 12,
+          nominalSize: 2,
+          length: 180,
+          pieceNumber: 'P-014',
+          status: 'QA',
+          material: 'Steel',
+          weight: 420,
+          location: 'All Floors',
+          priority: 'High',
+        },
+        {
+          id: 'asm-015',
+          assemblyNumber: 'FP-004',
+          name: 'Drop Lines',
+          type: 'Pipe',
+          quantity: 48,
+          nominalSize: 1,
+          length: 72,
+          pieceNumber: 'P-015',
+          status: 'In Fab',
+          material: 'Steel',
+          weight: 680,
+          location: 'All Floors',
+          priority: 'Medium',
+        },
       ],
     },
   ]);
 
   // Unassigned Assemblies
   unassignedAssemblies = signal<Assembly[]>([
-    { id: 'asm-016', assemblyNumber: 'UN-001', name: 'Spare Duct Section', type: 'Duct', quantity: 5, nominalSize: 16, length: 84, pieceNumber: 'P-016', status: 'Not Started', material: 'Steel', weight: 160, location: 'Warehouse', priority: 'Low' },
-    { id: 'asm-017', assemblyNumber: 'UN-002', name: 'Emergency Bypass Pipe', type: 'Pipe', quantity: 2, nominalSize: 3, length: 180, pieceNumber: 'P-017', status: 'Not Started', material: 'Stainless Steel', weight: 95, location: 'Zone D', priority: 'High' },
-    { id: 'asm-018', assemblyNumber: 'UN-003', name: 'Additional Conduit Run', type: 'Conduit', quantity: 10, nominalSize: 1.5, length: 120, pieceNumber: 'P-018', status: 'Not Started', material: 'PVC', weight: 80, location: 'Zone E', priority: 'Low' },
-    { id: 'asm-019', assemblyNumber: 'UN-004', name: 'Cable Tray Extension', type: 'Cable Tray', quantity: 4, nominalSize: 6, length: 144, pieceNumber: 'P-019', status: 'Not Started', material: 'Aluminum', weight: 120, location: 'Zone E', priority: 'Medium' },
-    { id: 'asm-020', assemblyNumber: 'UN-005', name: 'Equipment Hangers', type: 'Hangers', quantity: 50, nominalSize: 0, length: 24, pieceNumber: 'P-020', status: 'Not Started', material: 'Steel', weight: 200, location: 'Various', priority: 'Medium' },
+    {
+      id: 'asm-016',
+      assemblyNumber: 'UN-001',
+      name: 'Spare Duct Section',
+      type: 'Duct',
+      quantity: 5,
+      nominalSize: 16,
+      length: 84,
+      pieceNumber: 'P-016',
+      status: 'Not Started',
+      material: 'Steel',
+      weight: 160,
+      location: 'Warehouse',
+      priority: 'Low',
+    },
+    {
+      id: 'asm-017',
+      assemblyNumber: 'UN-002',
+      name: 'Emergency Bypass Pipe',
+      type: 'Pipe',
+      quantity: 2,
+      nominalSize: 3,
+      length: 180,
+      pieceNumber: 'P-017',
+      status: 'Not Started',
+      material: 'Stainless Steel',
+      weight: 95,
+      location: 'Zone D',
+      priority: 'High',
+    },
+    {
+      id: 'asm-018',
+      assemblyNumber: 'UN-003',
+      name: 'Additional Conduit Run',
+      type: 'Conduit',
+      quantity: 10,
+      nominalSize: 1.5,
+      length: 120,
+      pieceNumber: 'P-018',
+      status: 'Not Started',
+      material: 'PVC',
+      weight: 80,
+      location: 'Zone E',
+      priority: 'Low',
+    },
+    {
+      id: 'asm-019',
+      assemblyNumber: 'UN-004',
+      name: 'Cable Tray Extension',
+      type: 'Cable Tray',
+      quantity: 4,
+      nominalSize: 6,
+      length: 144,
+      pieceNumber: 'P-019',
+      status: 'Not Started',
+      material: 'Aluminum',
+      weight: 120,
+      location: 'Zone E',
+      priority: 'Medium',
+    },
+    {
+      id: 'asm-020',
+      assemblyNumber: 'UN-005',
+      name: 'Equipment Hangers',
+      type: 'Hangers',
+      quantity: 50,
+      nominalSize: 0,
+      length: 24,
+      pieceNumber: 'P-020',
+      status: 'Not Started',
+      material: 'Steel',
+      weight: 200,
+      location: 'Various',
+      priority: 'Medium',
+    },
   ]);
 
   // Unassigned accordion state
@@ -441,49 +705,49 @@ export class ProjectDetailsComponent implements OnInit {
   wpStatusFilter = signal<WorkPackage['status'] | 'All'>('All');
   wpPriorityFilter = signal<'All' | 'High' | 'Medium' | 'Low'>('All');
   wpAssignedToFilter = signal<string>('All');
-  
+
   // Filter dropdown states
   showWpStatusDropdown = signal(false);
   showWpPriorityDropdown = signal(false);
   showWpAssignedToDropdown = signal(false);
 
   // ===== Work Package Summary Computed Values =====
-  
+
   // Total assemblies across all work packages
   totalAssignedAssemblies = computed(() => {
     return this.workPackages().reduce((sum, wp) => sum + wp.assemblies.length, 0);
   });
-  
+
   // Total unassigned assemblies
   totalUnassignedAssemblies = computed(() => {
     return this.unassignedAssemblies().length;
   });
-  
+
   // Total of all assemblies (assigned + unassigned)
   totalAllAssemblies = computed(() => {
     return this.totalAssignedAssemblies() + this.totalUnassignedAssemblies();
   });
-  
+
   // Count of completed assemblies
   totalCompletedAssemblies = computed(() => {
     return this.workPackages().reduce((sum, wp) => {
-      const completedCount = wp.assemblies.filter(a => a.status === 'Complete').length;
+      const completedCount = wp.assemblies.filter((a) => a.status === 'Complete').length;
       return sum + completedCount;
     }, 0);
   });
-  
+
   // Work packages by status
   wpStatusCounts = computed(() => {
     const wps = this.workPackages();
     return {
-      'Not Started': wps.filter(wp => wp.status === 'Not Started').length,
-      'In Progress': wps.filter(wp => wp.status === 'In Progress').length,
-      'In Review': wps.filter(wp => wp.status === 'In Review').length,
-      'Complete': wps.filter(wp => wp.status === 'Complete').length,
-      'On Hold': wps.filter(wp => wp.status === 'On Hold').length,
+      'Not Started': wps.filter((wp) => wp.status === 'Not Started').length,
+      'In Progress': wps.filter((wp) => wp.status === 'In Progress').length,
+      'In Review': wps.filter((wp) => wp.status === 'In Review').length,
+      Complete: wps.filter((wp) => wp.status === 'Complete').length,
+      'On Hold': wps.filter((wp) => wp.status === 'On Hold').length,
     };
   });
-  
+
   // Overall fabrication progress percentage
   overallProgressPercent = computed(() => {
     const total = this.totalAllAssemblies();
@@ -495,41 +759,42 @@ export class ProjectDetailsComponent implements OnInit {
   // Filtered work packages based on search and filters
   filteredWorkPackages = computed(() => {
     let packages = this.workPackages();
-    
+
     // Search filter
     const searchTerm = this.wpSearchTerm().toLowerCase();
     if (searchTerm) {
-      packages = packages.filter(wp => 
-        wp.name.toLowerCase().includes(searchTerm) ||
-        wp.description?.toLowerCase().includes(searchTerm) ||
-        wp.assignedTo.toLowerCase().includes(searchTerm)
+      packages = packages.filter(
+        (wp) =>
+          wp.name.toLowerCase().includes(searchTerm) ||
+          wp.description?.toLowerCase().includes(searchTerm) ||
+          wp.assignedTo.toLowerCase().includes(searchTerm)
       );
     }
-    
+
     // Status filter
     const statusFilter = this.wpStatusFilter();
     if (statusFilter !== 'All') {
-      packages = packages.filter(wp => wp.status === statusFilter);
+      packages = packages.filter((wp) => wp.status === statusFilter);
     }
-    
+
     // Priority filter
     const priorityFilter = this.wpPriorityFilter();
     if (priorityFilter !== 'All') {
-      packages = packages.filter(wp => wp.priority === priorityFilter);
+      packages = packages.filter((wp) => wp.priority === priorityFilter);
     }
-    
+
     // Assigned to filter
     const assignedToFilter = this.wpAssignedToFilter();
     if (assignedToFilter !== 'All') {
-      packages = packages.filter(wp => wp.assignedTo === assignedToFilter);
+      packages = packages.filter((wp) => wp.assignedTo === assignedToFilter);
     }
-    
+
     return packages;
   });
 
   // Get unique assignees for filter dropdown
   uniqueAssignees = computed(() => {
-    const assignees = this.workPackages().map(wp => wp.assignedTo);
+    const assignees = this.workPackages().map((wp) => wp.assignedTo);
     return Array.from(new Set(assignees)).sort();
   });
 
@@ -540,20 +805,20 @@ export class ProjectDetailsComponent implements OnInit {
     // Filter by type
     const typeFilter = this.selectedTypeFilter();
     if (typeFilter !== 'all') {
-      files = files.filter(f => f.type === typeFilter);
+      files = files.filter((f) => f.type === typeFilter);
     }
 
     // Filter by status
     const statusFilter = this.selectedStatusFilter();
     if (statusFilter !== 'all') {
-      files = files.filter(f => f.status === statusFilter);
+      files = files.filter((f) => f.status === statusFilter);
     }
 
     // Filter by archived status
     if (!this.showArchived()) {
-      files = files.filter(f => f.status !== 'archived');
+      files = files.filter((f) => f.status !== 'archived');
     }
-    
+
     return files;
   });
 
@@ -579,49 +844,43 @@ export class ProjectDetailsComponent implements OnInit {
     if (slug) {
       this.projectSlug.set(slug);
     }
-    
+
     // Initialize mock file sources data
     this.initializeFileSources();
 
     // Subscribe to loading state
-    this.dataAccessFacade.loading$
-      .pipe(takeUntilDestroyed())
-      .subscribe((loading) => {
-        this.loading.set(loading);
-      });
+    this.dataAccessFacade.loading$.pipe(takeUntilDestroyed()).subscribe((loading) => {
+      this.loading.set(loading);
+    });
 
     // Subscribe to error state
-    this.dataAccessFacade.error$
-      .pipe(takeUntilDestroyed())
-      .subscribe((error) => {
-        this.error.set(error ? 'Failed to load project data' : null);
-      });
+    this.dataAccessFacade.error$.pipe(takeUntilDestroyed()).subscribe((error) => {
+      this.error.set(error ? 'Failed to load project data' : null);
+    });
 
     // Subscribe to projects to get project details by slug
-    this.dataAccessFacade.projects$
-      .pipe(takeUntilDestroyed())
-      .subscribe((projects) => {
-        const currentSlug = this.projectSlug();
-        if (currentSlug && projects.length > 0) {
-          // Find project by matching slug
-          const foundProject = projects.find(p => projectNameToSlug(p.name) === currentSlug);
-          this.project.set(foundProject || null);
-          
-          if (!foundProject) {
-            this.error.set(`Project "${currentSlug}" not found`);
-          }
+    this.dataAccessFacade.projects$.pipe(takeUntilDestroyed()).subscribe((projects) => {
+      const currentSlug = this.projectSlug();
+      if (currentSlug && projects.length > 0) {
+        // Find project by matching slug
+        const foundProject = projects.find((p) => projectNameToSlug(p.name) === currentSlug);
+        this.project.set(foundProject || null);
+
+        if (!foundProject) {
+          this.error.set(`Project "${currentSlug}" not found`);
         }
-      });
+      }
+    });
   }
 
   ngOnInit(): void {
     const slug = this.route.snapshot.paramMap.get('slug');
-    
+
     if (!slug) {
       this.error.set('No project specified');
       return;
     }
-    
+
     this.projectSlug.set(slug);
     this.dataAccessFacade.getProjects();
   }
@@ -631,7 +890,7 @@ export class ProjectDetailsComponent implements OnInit {
     // Check if we're in sandbox route and navigate accordingly
     const currentUrl = this.router.url;
     console.log('[DEBUG] Current URL:', currentUrl); // TODO: Remove after testing
-    
+
     if (currentUrl.startsWith('/sandbox/projects')) {
       console.log('[DEBUG] Navigating to /sandbox/projects'); // TODO: Remove after testing
       // Navigate back to Projects Demo
@@ -656,27 +915,179 @@ export class ProjectDetailsComponent implements OnInit {
         buttonText: 'Upload files to Connect',
         expanded: true,
         folders: [
-          { id: 'tc-folder-1', name: 'Architectural', parentFolderId: undefined, itemCount: 12, uploadDate: '2025-11-01T10:00:00Z', uploadedBy: 'John Smith' },
-          { id: 'tc-folder-2', name: 'Structural', parentFolderId: undefined, itemCount: 8, uploadDate: '2025-11-02T11:30:00Z', uploadedBy: 'Sarah Johnson' },
-          { id: 'tc-folder-3', name: 'MEP', parentFolderId: undefined, itemCount: 15, uploadDate: '2025-11-03T09:15:00Z', uploadedBy: 'Mike Wilson' },
-          { id: 'tc-folder-1-1', name: 'Floor Plans', parentFolderId: 'tc-folder-1', itemCount: 5, uploadDate: '2025-11-04T14:20:00Z', uploadedBy: 'John Smith' },
-          { id: 'tc-folder-1-2', name: 'Elevations', parentFolderId: 'tc-folder-1', itemCount: 7, uploadDate: '2025-11-05T08:45:00Z', uploadedBy: 'Emily Davis' },
+          {
+            id: 'tc-folder-1',
+            name: 'Architectural',
+            parentFolderId: undefined,
+            itemCount: 12,
+            uploadDate: '2025-11-01T10:00:00Z',
+            uploadedBy: 'John Smith',
+          },
+          {
+            id: 'tc-folder-2',
+            name: 'Structural',
+            parentFolderId: undefined,
+            itemCount: 8,
+            uploadDate: '2025-11-02T11:30:00Z',
+            uploadedBy: 'Sarah Johnson',
+          },
+          {
+            id: 'tc-folder-3',
+            name: 'MEP',
+            parentFolderId: undefined,
+            itemCount: 15,
+            uploadDate: '2025-11-03T09:15:00Z',
+            uploadedBy: 'Mike Wilson',
+          },
+          {
+            id: 'tc-folder-1-1',
+            name: 'Floor Plans',
+            parentFolderId: 'tc-folder-1',
+            itemCount: 5,
+            uploadDate: '2025-11-04T14:20:00Z',
+            uploadedBy: 'John Smith',
+          },
+          {
+            id: 'tc-folder-1-2',
+            name: 'Elevations',
+            parentFolderId: 'tc-folder-1',
+            itemCount: 7,
+            uploadDate: '2025-11-05T08:45:00Z',
+            uploadedBy: 'Emily Davis',
+          },
         ],
         files: [
           // Original Files tab mock data
-          { id: 'tc-file-1', name: 'Building A - Ground Floor.ifc', type: 'ifc', size: 45800000, uploadDate: '2025-11-10T14:30:00Z', uploadedBy: 'John Smith', version: 'v2.4', status: 'active', selected: false, parentFolderId: 'tc-folder-1' },
-          { id: 'tc-file-2', name: 'HVAC System Layout.trb', type: 'trb', size: 32400000, uploadDate: '2025-11-08T09:15:00Z', uploadedBy: 'Sarah Johnson', version: 'v1.2', status: 'active', selected: false, parentFolderId: 'tc-folder-3' },
-          { id: 'tc-file-3', name: 'Structural Model.rvt', type: 'rvt', size: 87600000, uploadDate: '2025-11-01T11:20:00Z', uploadedBy: 'Emily Davis', version: 'v3.1', status: 'active', selected: false, parentFolderId: 'tc-folder-2' },
-          { id: 'tc-file-4', name: 'Floor Plan - Level 1.dwg', type: 'dwg', size: 12300000, uploadDate: '2025-11-05T16:45:00Z', uploadedBy: 'Mike Wilson', status: 'active', selected: false, parentFolderId: 'tc-folder-1-1' },
-          { id: 'tc-file-5', name: 'Site Plan.pdf', type: 'pdf', size: 2100000, uploadDate: '2025-10-25T13:30:00Z', uploadedBy: 'Sarah Johnson', status: 'active', selected: false, parentFolderId: undefined },
-          { id: 'tc-file-6', name: 'Coordination Model.nwd', type: 'nwd', size: 125000000, uploadDate: '2025-11-12T10:00:00Z', uploadedBy: 'John Smith', version: 'v1.5', status: 'active', selected: false, parentFolderId: 'tc-folder-3' },
-          { id: 'tc-file-7', name: 'Building Elevation - North.pdf', type: 'pdf', size: 3200000, uploadDate: '2025-11-06T15:20:00Z', uploadedBy: 'Emily Davis', status: 'active', selected: false, parentFolderId: 'tc-folder-1-2' },
-          { id: 'tc-file-8', name: 'Electrical Layout.dwg', type: 'dwg', size: 8900000, uploadDate: '2025-11-09T11:10:00Z', uploadedBy: 'Mike Wilson', status: 'active', selected: false, parentFolderId: 'tc-folder-3' },
-          
+          {
+            id: 'tc-file-1',
+            name: 'Building A - Ground Floor.ifc',
+            type: 'ifc',
+            size: 45800000,
+            uploadDate: '2025-11-10T14:30:00Z',
+            uploadedBy: 'John Smith',
+            version: 'v2.4',
+            status: 'active',
+            selected: false,
+            parentFolderId: 'tc-folder-1',
+          },
+          {
+            id: 'tc-file-2',
+            name: 'HVAC System Layout.trb',
+            type: 'trb',
+            size: 32400000,
+            uploadDate: '2025-11-08T09:15:00Z',
+            uploadedBy: 'Sarah Johnson',
+            version: 'v1.2',
+            status: 'active',
+            selected: false,
+            parentFolderId: 'tc-folder-3',
+          },
+          {
+            id: 'tc-file-3',
+            name: 'Structural Model.rvt',
+            type: 'rvt',
+            size: 87600000,
+            uploadDate: '2025-11-01T11:20:00Z',
+            uploadedBy: 'Emily Davis',
+            version: 'v3.1',
+            status: 'active',
+            selected: false,
+            parentFolderId: 'tc-folder-2',
+          },
+          {
+            id: 'tc-file-4',
+            name: 'Floor Plan - Level 1.dwg',
+            type: 'dwg',
+            size: 12300000,
+            uploadDate: '2025-11-05T16:45:00Z',
+            uploadedBy: 'Mike Wilson',
+            status: 'active',
+            selected: false,
+            parentFolderId: 'tc-folder-1-1',
+          },
+          {
+            id: 'tc-file-5',
+            name: 'Site Plan.pdf',
+            type: 'pdf',
+            size: 2100000,
+            uploadDate: '2025-10-25T13:30:00Z',
+            uploadedBy: 'Sarah Johnson',
+            status: 'active',
+            selected: false,
+            parentFolderId: undefined,
+          },
+          {
+            id: 'tc-file-6',
+            name: 'Coordination Model.nwd',
+            type: 'nwd',
+            size: 125000000,
+            uploadDate: '2025-11-12T10:00:00Z',
+            uploadedBy: 'John Smith',
+            version: 'v1.5',
+            status: 'active',
+            selected: false,
+            parentFolderId: 'tc-folder-3',
+          },
+          {
+            id: 'tc-file-7',
+            name: 'Building Elevation - North.pdf',
+            type: 'pdf',
+            size: 3200000,
+            uploadDate: '2025-11-06T15:20:00Z',
+            uploadedBy: 'Emily Davis',
+            status: 'active',
+            selected: false,
+            parentFolderId: 'tc-folder-1-2',
+          },
+          {
+            id: 'tc-file-8',
+            name: 'Electrical Layout.dwg',
+            type: 'dwg',
+            size: 8900000,
+            uploadDate: '2025-11-09T11:10:00Z',
+            uploadedBy: 'Mike Wilson',
+            status: 'active',
+            selected: false,
+            parentFolderId: 'tc-folder-3',
+          },
+
           // Files from Models tab (Trimble Connect source)
-          { id: 'file-001', name: 'Building A - Ground Floor.ifc', type: 'ifc', size: 45800000, uploadDate: '2025-11-10T14:30:00Z', uploadedBy: 'John Smith', version: 'v2.4', status: 'active', selected: false, parentFolderId: undefined },
-          { id: 'file-002', name: 'HVAC System Layout.trb', type: 'trb', size: 32400000, uploadDate: '2025-11-08T09:15:00Z', uploadedBy: 'Sarah Johnson', version: 'v1.2', status: 'active', selected: false, parentFolderId: undefined },
-          { id: 'file-005', name: 'MEP Coordination.ifc', type: 'ifc', size: 54200000, uploadDate: '2025-10-28T08:00:00Z', uploadedBy: 'John Smith', version: 'v2.0', status: 'active', selected: false, parentFolderId: undefined },
+          {
+            id: 'file-001',
+            name: 'Building A - Ground Floor.ifc',
+            type: 'ifc',
+            size: 45800000,
+            uploadDate: '2025-11-10T14:30:00Z',
+            uploadedBy: 'John Smith',
+            version: 'v2.4',
+            status: 'active',
+            selected: false,
+            parentFolderId: undefined,
+          },
+          {
+            id: 'file-002',
+            name: 'HVAC System Layout.trb',
+            type: 'trb',
+            size: 32400000,
+            uploadDate: '2025-11-08T09:15:00Z',
+            uploadedBy: 'Sarah Johnson',
+            version: 'v1.2',
+            status: 'active',
+            selected: false,
+            parentFolderId: undefined,
+          },
+          {
+            id: 'file-005',
+            name: 'MEP Coordination.ifc',
+            type: 'ifc',
+            size: 54200000,
+            uploadDate: '2025-10-28T08:00:00Z',
+            uploadedBy: 'John Smith',
+            version: 'v2.0',
+            status: 'active',
+            selected: false,
+            parentFolderId: undefined,
+          },
         ],
       },
       {
@@ -685,34 +1096,170 @@ export class ProjectDetailsComponent implements OnInit {
         buttonText: 'Upload files to ProjectSight',
         expanded: true,
         folders: [
-          { id: 'ps-folder-1', name: 'Submittals', parentFolderId: undefined, itemCount: 18, uploadDate: '2025-10-28T09:00:00Z', uploadedBy: 'Sarah Johnson' },
-          { id: 'ps-folder-2', name: 'RFIs', parentFolderId: undefined, itemCount: 24, uploadDate: '2025-10-29T10:30:00Z', uploadedBy: 'John Smith' },
-          { id: 'ps-folder-3', name: 'Shop Drawings', parentFolderId: undefined, itemCount: 32, uploadDate: '2025-10-30T08:15:00Z', uploadedBy: 'Mike Wilson' },
-          { id: 'ps-folder-1-1', name: 'Mechanical', parentFolderId: 'ps-folder-1', itemCount: 8, uploadDate: '2025-11-01T13:45:00Z', uploadedBy: 'Emily Davis' },
-          { id: 'ps-folder-1-2', name: 'Electrical', parentFolderId: 'ps-folder-1', itemCount: 10, uploadDate: '2025-11-02T09:30:00Z', uploadedBy: 'Sarah Johnson' },
+          {
+            id: 'ps-folder-1',
+            name: 'Submittals',
+            parentFolderId: undefined,
+            itemCount: 18,
+            uploadDate: '2025-10-28T09:00:00Z',
+            uploadedBy: 'Sarah Johnson',
+          },
+          {
+            id: 'ps-folder-2',
+            name: 'RFIs',
+            parentFolderId: undefined,
+            itemCount: 24,
+            uploadDate: '2025-10-29T10:30:00Z',
+            uploadedBy: 'John Smith',
+          },
+          {
+            id: 'ps-folder-3',
+            name: 'Shop Drawings',
+            parentFolderId: undefined,
+            itemCount: 32,
+            uploadDate: '2025-10-30T08:15:00Z',
+            uploadedBy: 'Mike Wilson',
+          },
+          {
+            id: 'ps-folder-1-1',
+            name: 'Mechanical',
+            parentFolderId: 'ps-folder-1',
+            itemCount: 8,
+            uploadDate: '2025-11-01T13:45:00Z',
+            uploadedBy: 'Emily Davis',
+          },
+          {
+            id: 'ps-folder-1-2',
+            name: 'Electrical',
+            parentFolderId: 'ps-folder-1',
+            itemCount: 10,
+            uploadDate: '2025-11-02T09:30:00Z',
+            uploadedBy: 'Sarah Johnson',
+          },
         ],
         files: [
           // Original Files tab mock data
-          { id: 'ps-file-1', name: 'RFI-001 - Foundation Details.pdf', type: 'pdf', size: 4200000, uploadDate: '2025-11-11T09:20:00Z', uploadedBy: 'John Smith', status: 'active', selected: false, parentFolderId: 'ps-folder-2' },
-          { id: 'ps-file-2', name: 'Submittal - HVAC Units.pdf', type: 'pdf', size: 8500000, uploadDate: '2025-11-07T14:15:00Z', uploadedBy: 'Sarah Johnson', status: 'active', selected: false, parentFolderId: 'ps-folder-1-1' },
-          { id: 'ps-file-3', name: 'Shop Drawing - Structural Steel.dwg', type: 'dwg', size: 15600000, uploadDate: '2025-11-04T11:00:00Z', uploadedBy: 'Mike Wilson', status: 'active', selected: false, parentFolderId: 'ps-folder-3' },
-          { id: 'ps-file-4', name: 'Electrical Panel Schedule.pdf', type: 'pdf', size: 1800000, uploadDate: '2025-11-03T16:30:00Z', uploadedBy: 'Emily Davis', status: 'active', selected: false, parentFolderId: 'ps-folder-1-2' },
-          { id: 'ps-file-5', name: 'Plumbing Isometric.dwg', type: 'dwg', size: 9200000, uploadDate: '2025-11-02T10:45:00Z', uploadedBy: 'Sarah Johnson', status: 'active', selected: false, parentFolderId: 'ps-folder-3' },
-          { id: 'ps-file-6', name: 'Project Specifications.pdf', type: 'pdf', size: 12400000, uploadDate: '2025-10-31T08:00:00Z', uploadedBy: 'John Smith', status: 'active', selected: false, parentFolderId: undefined },
-          { id: 'ps-file-7', name: 'RFI-002 - Window Details.pdf', type: 'pdf', size: 3700000, uploadDate: '2025-11-10T13:50:00Z', uploadedBy: 'Mike Wilson', status: 'active', selected: false, parentFolderId: 'ps-folder-2' },
-          
+          {
+            id: 'ps-file-1',
+            name: 'RFI-001 - Foundation Details.pdf',
+            type: 'pdf',
+            size: 4200000,
+            uploadDate: '2025-11-11T09:20:00Z',
+            uploadedBy: 'John Smith',
+            status: 'active',
+            selected: false,
+            parentFolderId: 'ps-folder-2',
+          },
+          {
+            id: 'ps-file-2',
+            name: 'Submittal - HVAC Units.pdf',
+            type: 'pdf',
+            size: 8500000,
+            uploadDate: '2025-11-07T14:15:00Z',
+            uploadedBy: 'Sarah Johnson',
+            status: 'active',
+            selected: false,
+            parentFolderId: 'ps-folder-1-1',
+          },
+          {
+            id: 'ps-file-3',
+            name: 'Shop Drawing - Structural Steel.dwg',
+            type: 'dwg',
+            size: 15600000,
+            uploadDate: '2025-11-04T11:00:00Z',
+            uploadedBy: 'Mike Wilson',
+            status: 'active',
+            selected: false,
+            parentFolderId: 'ps-folder-3',
+          },
+          {
+            id: 'ps-file-4',
+            name: 'Electrical Panel Schedule.pdf',
+            type: 'pdf',
+            size: 1800000,
+            uploadDate: '2025-11-03T16:30:00Z',
+            uploadedBy: 'Emily Davis',
+            status: 'active',
+            selected: false,
+            parentFolderId: 'ps-folder-1-2',
+          },
+          {
+            id: 'ps-file-5',
+            name: 'Plumbing Isometric.dwg',
+            type: 'dwg',
+            size: 9200000,
+            uploadDate: '2025-11-02T10:45:00Z',
+            uploadedBy: 'Sarah Johnson',
+            status: 'active',
+            selected: false,
+            parentFolderId: 'ps-folder-3',
+          },
+          {
+            id: 'ps-file-6',
+            name: 'Project Specifications.pdf',
+            type: 'pdf',
+            size: 12400000,
+            uploadDate: '2025-10-31T08:00:00Z',
+            uploadedBy: 'John Smith',
+            status: 'active',
+            selected: false,
+            parentFolderId: undefined,
+          },
+          {
+            id: 'ps-file-7',
+            name: 'RFI-002 - Window Details.pdf',
+            type: 'pdf',
+            size: 3700000,
+            uploadDate: '2025-11-10T13:50:00Z',
+            uploadedBy: 'Mike Wilson',
+            status: 'active',
+            selected: false,
+            parentFolderId: 'ps-folder-2',
+          },
+
           // Files from Models tab (Autodesk/Local source -> ProjectSight)
-          { id: 'file-003', name: 'Electrical Plans.dwg', type: 'dwg', size: 12300000, uploadDate: '2025-11-05T16:45:00Z', uploadedBy: 'Mike Wilson', status: 'active', selected: false, parentFolderId: undefined },
-          { id: 'file-004', name: 'Structural Model.rvt', type: 'rvt', size: 87600000, uploadDate: '2025-11-01T11:20:00Z', uploadedBy: 'Emily Davis', version: 'v3.1', status: 'active', selected: false, parentFolderId: undefined },
-          { id: 'file-006', name: 'Site Plan.pdf', type: 'pdf', size: 2100000, uploadDate: '2025-10-25T13:30:00Z', uploadedBy: 'Sarah Johnson', status: 'archived', selected: false, parentFolderId: undefined },
+          {
+            id: 'file-003',
+            name: 'Electrical Plans.dwg',
+            type: 'dwg',
+            size: 12300000,
+            uploadDate: '2025-11-05T16:45:00Z',
+            uploadedBy: 'Mike Wilson',
+            status: 'active',
+            selected: false,
+            parentFolderId: undefined,
+          },
+          {
+            id: 'file-004',
+            name: 'Structural Model.rvt',
+            type: 'rvt',
+            size: 87600000,
+            uploadDate: '2025-11-01T11:20:00Z',
+            uploadedBy: 'Emily Davis',
+            version: 'v3.1',
+            status: 'active',
+            selected: false,
+            parentFolderId: undefined,
+          },
+          {
+            id: 'file-006',
+            name: 'Site Plan.pdf',
+            type: 'pdf',
+            size: 2100000,
+            uploadDate: '2025-10-25T13:30:00Z',
+            uploadedBy: 'Sarah Johnson',
+            status: 'archived',
+            selected: false,
+            parentFolderId: undefined,
+          },
         ],
       },
     ];
-    
+
     this.fileSources.set(mockSources);
   }
 
-  // Settings Management  
+  // Settings Management
   onSaveSettings(updatedProject: Partial<Project>): void {
     // TODO: Implement settings save via facade
     if (this.project()) {
@@ -722,16 +1269,16 @@ export class ProjectDetailsComponent implements OnInit {
 
   // Filter actions
   toggleTypeDropdown(): void {
-    this.showTypeDropdown.update(v => !v);
+    this.showTypeDropdown.update((v) => !v);
     if (this.showTypeDropdown()) {
-    this.showStatusDropdown.set(false);
+      this.showStatusDropdown.set(false);
     }
   }
 
   toggleStatusDropdown(): void {
-    this.showStatusDropdown.update(v => !v);
+    this.showStatusDropdown.update((v) => !v);
     if (this.showStatusDropdown()) {
-    this.showTypeDropdown.set(false);
+      this.showTypeDropdown.set(false);
     }
   }
 
@@ -746,12 +1293,12 @@ export class ProjectDetailsComponent implements OnInit {
   }
 
   getTypeLabel(): string {
-    const option = this.typeOptions.find(o => o.value === this.selectedTypeFilter());
+    const option = this.typeOptions.find((o) => o.value === this.selectedTypeFilter());
     return option?.label || 'All Types';
   }
 
   getStatusLabel(): string {
-    const option = this.statusOptions.find(o => o.value === this.selectedStatusFilter());
+    const option = this.statusOptions.find((o) => o.value === this.selectedStatusFilter());
     return option?.label || 'All Status';
   }
 
@@ -807,70 +1354,66 @@ export class ProjectDetailsComponent implements OnInit {
   // File selection actions
   onFileCardClick(file: ProjectFile): void {
     const files = this.allFiles();
-    const updatedFiles = files.map(f => 
-      f.id === file.id ? { ...f, selected: !f.selected } : f
-    );
+    const updatedFiles = files.map((f) => (f.id === file.id ? { ...f, selected: !f.selected } : f));
     this.allFiles.set(updatedFiles);
   }
-  
+
   // Toggle file selection in Files tab
   onFilesTabFileClick(file: FileItem, sourceName: 'trimble-connect' | 'project-sight'): void {
     const sources = this.fileSources();
-    const updatedSources = sources.map(source => {
+    const updatedSources = sources.map((source) => {
       if (source.name === sourceName) {
         return {
           ...source,
-          files: source.files.map(f => 
-            f.id === file.id ? { ...f, selected: !f.selected } : f
-          )
+          files: source.files.map((f) => (f.id === file.id ? { ...f, selected: !f.selected } : f)),
         };
       }
       return source;
     });
     this.fileSources.set(updatedSources);
   }
-  
+
   // Load selected 3D models into 3D viewer
   onLoadSelectedModelsIn3D(): void {
     const model3DTypes = ['ifc', 'rvt', 'trb', 'nwd', 'nwc', 'skp', 'fbx', 'obj', 'dae', 'stl', '3ds'];
     const selectedModels: FileItem[] = [];
-    this.fileSources().forEach(source => {
-      selectedModels.push(...source.files.filter(f => f.selected && model3DTypes.includes(f.type)));
+    this.fileSources().forEach((source) => {
+      selectedModels.push(...source.files.filter((f) => f.selected && model3DTypes.includes(f.type)));
     });
     // TODO: Open 3D viewer with selected models
   }
-  
+
   // Open selected documents in reader
   onOpenSelectedDocumentsInReader(): void {
     const model3DTypes = ['ifc', 'rvt', 'trb', 'nwd', 'nwc', 'skp', 'fbx', 'obj', 'dae', 'stl', '3ds'];
     const selectedDocs: FileItem[] = [];
-    this.fileSources().forEach(source => {
-      selectedDocs.push(...source.files.filter(f => f.selected && !model3DTypes.includes(f.type)));
+    this.fileSources().forEach((source) => {
+      selectedDocs.push(...source.files.filter((f) => f.selected && !model3DTypes.includes(f.type)));
     });
     // TODO: Open document reader with selected files
   }
-  
+
   // Clear all selections in Files tab
   onClearFileSelections(): void {
     const sources = this.fileSources();
-    const updatedSources = sources.map(source => ({
+    const updatedSources = sources.map((source) => ({
       ...source,
-      files: source.files.map(f => ({ ...f, selected: false }))
+      files: source.files.map((f) => ({ ...f, selected: false })),
     }));
     this.fileSources.set(updatedSources);
   }
 
   selectedFilesCount = computed(() => {
-    return this.allFiles().filter(f => f.selected).length;
+    return this.allFiles().filter((f) => f.selected).length;
   });
-  
+
   // Selected files count for Files tab (across all sources)
   selectedFilesInFilesTab = computed(() => {
     return this.fileSources().reduce((count, source) => {
-      return count + source.files.filter(f => f.selected).length;
+      return count + source.files.filter((f) => f.selected).length;
     }, 0);
   });
-  
+
   // View 3D model for an assembly
   onViewModel(assembly: Assembly): void {
     console.log('View 3D model for assembly:', assembly);
@@ -881,20 +1424,20 @@ export class ProjectDetailsComponent implements OnInit {
   selected3DModels = computed(() => {
     const model3DTypes = ['ifc', 'rvt', 'trb', 'nwd', 'nwc', 'skp', 'fbx', 'obj', 'dae', 'stl', '3ds'];
     return this.fileSources().reduce((count, source) => {
-      return count + source.files.filter(f => f.selected && model3DTypes.includes(f.type)).length;
+      return count + source.files.filter((f) => f.selected && model3DTypes.includes(f.type)).length;
     }, 0);
   });
-  
+
   // Count selected documents (PDFs, DWGs, etc - non-3D files)
   selectedDocuments = computed(() => {
     const model3DTypes = ['ifc', 'rvt', 'trb', 'nwd', 'nwc', 'skp', 'fbx', 'obj', 'dae', 'stl', '3ds'];
     return this.fileSources().reduce((count, source) => {
-      return count + source.files.filter(f => f.selected && !model3DTypes.includes(f.type)).length;
+      return count + source.files.filter((f) => f.selected && !model3DTypes.includes(f.type)).length;
     }, 0);
   });
 
   onLoadSelectedModels(): void {
-    const selected = this.allFiles().filter(f => f.selected);
+    const selected = this.allFiles().filter((f) => f.selected);
     // TODO: Load selected models
   }
 
@@ -920,11 +1463,11 @@ export class ProjectDetailsComponent implements OnInit {
 
   getFileTypeLabel(type: string): string {
     const labels: Record<string, string> = {
-      'ifc': 'IFC',
-      'trb': 'TRB',
-      'rvt': 'Revit',
-      'dwg': 'AutoCAD',
-      'pdf': 'PDF',
+      ifc: 'IFC',
+      trb: 'TRB',
+      rvt: 'Revit',
+      dwg: 'AutoCAD',
+      pdf: 'PDF',
     };
     return labels[type] || type.toUpperCase();
   }
@@ -932,8 +1475,8 @@ export class ProjectDetailsComponent implements OnInit {
   getSourceBadge(source: string): { label: string; color: string } {
     const badges: Record<string, { label: string; color: string }> = {
       'trimble-connect': { label: 'Trimble Connect', color: 'primary' },
-      'autodesk': { label: 'Autodesk', color: 'tertiary' },
-      'local': { label: 'Local Upload', color: 'secondary' },
+      autodesk: { label: 'Autodesk', color: 'tertiary' },
+      local: { label: 'Local Upload', color: 'secondary' },
     };
     return badges[source] || { label: source, color: 'secondary' };
   }
@@ -943,10 +1486,8 @@ export class ProjectDetailsComponent implements OnInit {
   // Toggle accordion expansion
   toggleAccordion(sourceName: 'trimble-connect' | 'project-sight'): void {
     const sources = this.fileSources();
-    const updated = sources.map(source => 
-      source.name === sourceName 
-        ? { ...source, expanded: !source.expanded }
-        : source
+    const updated = sources.map((source) =>
+      source.name === sourceName ? { ...source, expanded: !source.expanded } : source
     );
     this.fileSources.set(updated);
   }
@@ -954,27 +1495,28 @@ export class ProjectDetailsComponent implements OnInit {
   // Get filtered files and folders for a source
   getFilteredItems(source: FileSource): { files: FileItem[]; folders: FolderItem[] } {
     const selectedTypes = this.selectedFileTypes();
-    
+
     // Get the current folder ID for this specific source
-    const currentFolderId = source.name === 'trimble-connect' 
-      ? this.trimbleConnectFolderId() 
-      : this.projectSightFolderId();
-    
+    const currentFolderId =
+      source.name === 'trimble-connect' ? this.trimbleConnectFolderId() : this.projectSightFolderId();
+
     // Filter folders by current parent (or show root folders)
-    let folders = currentFolderId !== null
-      ? source.folders.filter(folder => folder.parentFolderId === currentFolderId)
-      : source.folders.filter(folder => folder.parentFolderId === undefined);
-    
+    let folders =
+      currentFolderId !== null
+        ? source.folders.filter((folder) => folder.parentFolderId === currentFolderId)
+        : source.folders.filter((folder) => folder.parentFolderId === undefined);
+
     // Filter files by current parent (or show root files)
-    let files = currentFolderId !== null
-      ? source.files.filter(file => file.parentFolderId === currentFolderId)
-      : source.files.filter(file => file.parentFolderId === undefined);
-    
+    let files =
+      currentFolderId !== null
+        ? source.files.filter((file) => file.parentFolderId === currentFolderId)
+        : source.files.filter((file) => file.parentFolderId === undefined);
+
     // Apply file type filter if any types are selected
     if (selectedTypes.length > 0) {
-      files = files.filter(file => selectedTypes.includes(file.type));
+      files = files.filter((file) => selectedTypes.includes(file.type));
     }
-    
+
     return { files, folders };
   }
 
@@ -1021,27 +1563,26 @@ export class ProjectDetailsComponent implements OnInit {
       }
     }
   }
-  
+
   // Check if we're browsing inside this source
   isInSource(sourceName: 'trimble-connect' | 'project-sight'): boolean {
-    const result = sourceName === 'trimble-connect' 
-      ? this.trimbleConnectBreadcrumbs().length > 0
-      : this.projectSightBreadcrumbs().length > 0;
+    const result =
+      sourceName === 'trimble-connect'
+        ? this.trimbleConnectBreadcrumbs().length > 0
+        : this.projectSightBreadcrumbs().length > 0;
     return result;
   }
-  
+
   // Get breadcrumbs for a specific source
   getBreadcrumbs(sourceName: 'trimble-connect' | 'project-sight'): { id: string; name: string }[] {
-    return sourceName === 'trimble-connect' 
-      ? this.trimbleConnectBreadcrumbs()
-      : this.projectSightBreadcrumbs();
+    return sourceName === 'trimble-connect' ? this.trimbleConnectBreadcrumbs() : this.projectSightBreadcrumbs();
   }
 
   // Toggle file type selection (multi-select)
   toggleFileType(type: string): void {
     const selected = this.selectedFileTypes();
     if (selected.includes(type)) {
-      this.selectedFileTypes.set(selected.filter(t => t !== type));
+      this.selectedFileTypes.set(selected.filter((t) => t !== type));
     } else {
       this.selectedFileTypes.set([...selected, type]);
     }
@@ -1063,7 +1604,7 @@ export class ProjectDetailsComponent implements OnInit {
     if (count === 0) return 'All Types';
     if (count === 1) {
       const type = this.selectedFileTypes()[0];
-      const option = this.fileTypeOptions.find(o => o.value === type);
+      const option = this.fileTypeOptions.find((o) => o.value === type);
       return option?.label || type.toUpperCase();
     }
     return `${count} Types Selected`;
@@ -1071,14 +1612,14 @@ export class ProjectDetailsComponent implements OnInit {
 
   // Toggle file type dropdown
   toggleFileTypeDropdown(): void {
-    this.showFileTypeDropdown.update(v => !v);
+    this.showFileTypeDropdown.update((v) => !v);
   }
-  
+
   // Close dropdowns when clicking outside
   @HostListener('document:click', ['$event'])
   onDocumentClick(event: MouseEvent): void {
     const target = event.target as HTMLElement;
-    
+
     // Check if click is outside file type dropdown
     if (this.showFileTypeDropdown()) {
       const clickedInsideFileTypeDropdown = target.closest('.custom-dropdown');
@@ -1086,7 +1627,7 @@ export class ProjectDetailsComponent implements OnInit {
         this.showFileTypeDropdown.set(false);
       }
     }
-    
+
     // Check if click is outside type dropdown (Models tab)
     if (this.showTypeDropdown()) {
       const clickedInsideTypeDropdown = target.closest('.custom-dropdown');
@@ -1094,7 +1635,7 @@ export class ProjectDetailsComponent implements OnInit {
         this.showTypeDropdown.set(false);
       }
     }
-    
+
     // Check if click is outside status dropdown (Models tab)
     if (this.showStatusDropdown()) {
       const clickedInsideStatusDropdown = target.closest('.custom-dropdown');
@@ -1113,19 +1654,19 @@ export class ProjectDetailsComponent implements OnInit {
   getFileIcon(type: string): string {
     // 3D Model types get special icons
     const modelIcons: Record<string, string> = {
-      'ifc': 'cube',
-      'trb': 'cube',
-      'rvt': 'apartment',
-      'nwd': 'view_in_ar',
-      'nwc': 'view_in_ar',
-      'skp': 'view_in_ar',
-      'fbx': 'view_in_ar',
-      'obj': 'view_in_ar',
-      'dae': 'view_in_ar',
-      'stl': 'view_in_ar',
+      ifc: 'cube',
+      trb: 'cube',
+      rvt: 'apartment',
+      nwd: 'view_in_ar',
+      nwc: 'view_in_ar',
+      skp: 'view_in_ar',
+      fbx: 'view_in_ar',
+      obj: 'view_in_ar',
+      dae: 'view_in_ar',
+      stl: 'view_in_ar',
       '3ds': 'view_in_ar',
     };
-    
+
     // Return model icon if it's a 3D model, otherwise use generic 'file' icon for all documents
     return modelIcons[type] || 'file';
   }
@@ -1139,32 +1680,30 @@ export class ProjectDetailsComponent implements OnInit {
   filteredFilesCount = computed(() => {
     const sources = this.fileSources();
     const selectedTypes = this.selectedFileTypes();
-    
+
     if (selectedTypes.length === 0) {
       return this.totalFilesCount();
     }
-    
+
     return sources.reduce((sum, source) => {
-      const filtered = source.files.filter(file => selectedTypes.includes(file.type));
+      const filtered = source.files.filter((file) => selectedTypes.includes(file.type));
       return sum + filtered.length;
     }, 0);
   });
 
   // ===== Work Packages Methods =====
-  
+
   onCreateWorkPackage(): void {
     console.log('Create new work package');
     // TODO: Open work package creation modal
   }
 
   toggleWorkPackage(wp: WorkPackage): void {
-    this.workPackages.update(packages => 
-      packages.map(p => p.id === wp.id ? { ...p, expanded: !p.expanded } : p)
-    );
+    this.workPackages.update((packages) => packages.map((p) => (p.id === wp.id ? { ...p, expanded: !p.expanded } : p)));
   }
 
   toggleUnassignedAccordion(): void {
-    this.unassignedExpanded.update(val => !val);
+    this.unassignedExpanded.update((val) => !val);
   }
 
   getWorkPackageStatusColor(status: WorkPackage['status']): 'primary' | 'secondary' | 'success' | 'warning' | 'danger' {
@@ -1172,7 +1711,7 @@ export class ProjectDetailsComponent implements OnInit {
       'Not Started': 'secondary',
       'In Progress': 'primary',
       'In Review': 'warning',
-      'Complete': 'success',
+      Complete: 'success',
       'On Hold': 'danger',
     };
     return colorMap[status];
@@ -1180,17 +1719,20 @@ export class ProjectDetailsComponent implements OnInit {
 
   getAssemblyStatusColor(status?: Assembly['status']): 'primary' | 'secondary' | 'success' | 'warning' | 'danger' {
     if (!status) return 'secondary';
-    const colorMap: Record<NonNullable<Assembly['status']>, 'primary' | 'secondary' | 'success' | 'warning' | 'danger'> = {
+    const colorMap: Record<
+      NonNullable<Assembly['status']>,
+      'primary' | 'secondary' | 'success' | 'warning' | 'danger'
+    > = {
       'Not Started': 'secondary',
       'In Fab': 'primary',
-      'QA': 'warning',
-      'Complete': 'success',
+      QA: 'warning',
+      Complete: 'success',
     };
     return colorMap[status];
   }
 
   // ===== Work Package Filter Methods =====
-  
+
   onWpSearchChange(event: Event): void {
     const input = event.target as HTMLInputElement;
     this.wpSearchTerm.set(input.value);
@@ -1212,19 +1754,19 @@ export class ProjectDetailsComponent implements OnInit {
   }
 
   toggleWpStatusDropdown(): void {
-    this.showWpStatusDropdown.update(v => !v);
+    this.showWpStatusDropdown.update((v) => !v);
     this.showWpPriorityDropdown.set(false);
     this.showWpAssignedToDropdown.set(false);
   }
 
   toggleWpPriorityDropdown(): void {
-    this.showWpPriorityDropdown.update(v => !v);
+    this.showWpPriorityDropdown.update((v) => !v);
     this.showWpStatusDropdown.set(false);
     this.showWpAssignedToDropdown.set(false);
   }
 
   toggleWpAssignedToDropdown(): void {
-    this.showWpAssignedToDropdown.update(v => !v);
+    this.showWpAssignedToDropdown.update((v) => !v);
     this.showWpStatusDropdown.set(false);
     this.showWpPriorityDropdown.set(false);
   }
@@ -1237,9 +1779,11 @@ export class ProjectDetailsComponent implements OnInit {
   }
 
   hasActiveWpFilters = computed(() => {
-    return this.wpSearchTerm() !== '' ||
-           this.wpStatusFilter() !== 'All' ||
-           this.wpPriorityFilter() !== 'All' ||
-           this.wpAssignedToFilter() !== 'All';
+    return (
+      this.wpSearchTerm() !== '' ||
+      this.wpStatusFilter() !== 'All' ||
+      this.wpPriorityFilter() !== 'All' ||
+      this.wpAssignedToFilter() !== 'All'
+    );
   });
 }

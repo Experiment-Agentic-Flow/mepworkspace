@@ -693,7 +693,6 @@ export class ProjectsDemoComponent implements OnInit {
 
   /**
    * Get badge color based on project status
-   * Used in simple fallback card when Corsa_Projects_EnhancedCards is disabled
    */
   getStatusColor(status: string): 'primary' | 'secondary' | 'tertiary' | 'success' | 'warning' | 'danger' {
     switch (status.toLowerCase()) {
