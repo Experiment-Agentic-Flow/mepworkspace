@@ -62,8 +62,7 @@ export class CableComponent {
 
   projectId: string;
   cableId: string;
-  cable: ViewCable;
-  isLoaded$: Observable<boolean>;
+  cable$: Observable<ViewCable>;
   isApplying$: Observable<boolean>;
 
   hasDetailsValidationErrorsSignal: Signal<boolean>;
@@ -78,8 +77,7 @@ export class CableComponent {
     private saveService: ProtectivedeviceSaveService, private uiConfigReaderService: UiConfigReaderService,
     private protectivedDeviceFacade: ProtectivedeviceFacade, private router: Router, private applyService: ApplyStateService) {
     this.noExternalNavRequired = this.router.getCurrentNavigation()?.extras?.state?.[noExternalNavRequired] ?? false;
-    this.cable = {} as ViewCable;
-    this.isLoaded$ = cableFacade.isLoaded$;
+    this.cable$ = this.cableFacade.fetchedCable$;
     this.isApplying$ = cableFacade.applying$;
 
     this.hasDetailsValidationErrorsSignal = cableFacade.hasDetailsValidationErrorsSignal;
@@ -119,9 +117,6 @@ export class CableComponent {
           }
           this.store.dispatch(getCableOptions({ projectId: this.projectId, cableId: this.cableId }));
           this.gainsightHelperService.prepareGainsightWhenAccessModeExternal();
-        } 
-        else {
-          this.cable = cable;
         }
       })
     ).subscribe();
