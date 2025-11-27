@@ -1,6 +1,5 @@
 import { inject, Injectable } from '@angular/core';
 import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-styles/api';
-import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { ActionType, AnnotationGroupType, CircleStyle } from '@hcworkspace/shared/estimating/annotations/model';
 import { CancelRunData } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
@@ -15,19 +14,18 @@ import Constants from '../config/constants';
 import { StyleConstants } from '../config/style-constants';
 import AnnotationSaveProcessor from '../core/annotation-save-processor';
 import Connection from '../core/connection';
-import { FabricAnnotationConverter } from '../core/fabric-annotation-converter';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
 import { PolarUtils } from '../core/utilities.polar';
+import { FabricAnnotationUtils } from '../utils/fabric-annotation-utils';
 import { CanvasToolHandler } from './tool.handler';
 
 @Injectable({
   providedIn: 'root',
 })
 export class PathwayAnnotationToolHandler extends CanvasToolHandler {
-  private readonly annotationsApi = inject(AnnotationsApi);
-  private readonly fabricAnnotationConverter = inject(FabricAnnotationConverter);
+  private readonly fabricAnnotationUtils = inject(FabricAnnotationUtils);
 
   private runStarted = false;
   private readonly lines: FabricPathwayLineAnnotation[] = [];
@@ -103,8 +101,17 @@ export class PathwayAnnotationToolHandler extends CanvasToolHandler {
     }
   }
 
+  private setCurrentAnnotationGroup() {
+    const objects = this.canEndRun() ? this.objectsToSave : [];
+    this.fabricAnnotationUtils.setCurrentAnnotationGroup(objects);
+  }
+
+  private canEndRun() {
+    return this.objectsToSave.length > 0 && this.lines.length >= 2;
+  }
+
   endRun() {
-    if (!(this.objectsToSave.length > 0 && this.lines.length >= 2)) {
+    if (!this.canEndRun()) {
       return;
     }
 
@@ -198,15 +205,6 @@ export class PathwayAnnotationToolHandler extends CanvasToolHandler {
     this.runStarted = false;
 
     super.resetToolState();
-  }
-
-  private setCurrentAnnotationGroup() {
-    if (this.objectsToSave.length > 2) {
-      const currentGroup = this.fabricAnnotationConverter.toAnnotationGroups(this.objectsToSave)[0];
-      this.annotationsApi.setCurrentAnnotationGroup(currentGroup);
-    } else {
-      this.annotationsApi.resetCurrentAnnotationGroup();
-    }
   }
 
   protected getDefaultOptions() {

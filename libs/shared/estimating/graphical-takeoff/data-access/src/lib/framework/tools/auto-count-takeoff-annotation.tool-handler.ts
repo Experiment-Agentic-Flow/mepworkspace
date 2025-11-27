@@ -1,5 +1,4 @@
 import { inject, Injectable } from '@angular/core';
-import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { ActionType, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { CancelRunData } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
@@ -12,20 +11,19 @@ import Config from '../config/config';
 import Constants from '../config/constants';
 import AnnotationSaveProcessor from '../core/annotation-save-processor';
 import Decoration from '../core/decoration';
-import { FabricAnnotationConverter } from '../core/fabric-annotation-converter';
 import { ObjectFactory } from '../core/object-factory';
 import Selector from '../core/selector';
 import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
 import WorkspaceUtil from '../core/utilities.workspace';
+import { FabricAnnotationUtils } from '../utils/fabric-annotation-utils';
 import { CanvasToolHandler } from './tool.handler';
 
 @Injectable({
   providedIn: 'root',
 })
 export class AutoCountTakeoffAnnotationToolHandler extends CanvasToolHandler {
-  private readonly annotationsApi = inject(AnnotationsApi);
-  private readonly fabricAnnotationConverter = inject(FabricAnnotationConverter);
+  private readonly fabricAnnotationUtils = inject(FabricAnnotationUtils);
 
   protected readonly objectsToSave: FabricAutoCountTakeoffAnnotation[] = [];
   private additionStarts = 0;
@@ -137,6 +135,10 @@ export class AutoCountTakeoffAnnotationToolHandler extends CanvasToolHandler {
     }
   }
 
+  private setCurrentAnnotationGroup() {
+    this.fabricAnnotationUtils.setCurrentAnnotationGroup(this.objectsToSave);
+  }
+
   endRun(): void {
     this.utilities.moveObjectsToMainCanvas(this.objectsToSave);
 
@@ -196,10 +198,5 @@ export class AutoCountTakeoffAnnotationToolHandler extends CanvasToolHandler {
     this.additionStarted = false;
 
     super.resetToolState();
-  }
-
-  private setCurrentAnnotationGroup() {
-    const currentGroup = this.fabricAnnotationConverter.toAnnotationGroups(this.objectsToSave)[0];
-    this.annotationsApi.setCurrentAnnotationGroup(currentGroup);
   }
 }

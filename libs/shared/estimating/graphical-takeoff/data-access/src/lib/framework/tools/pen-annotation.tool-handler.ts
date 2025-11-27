@@ -1,6 +1,5 @@
 import { inject, Injectable } from '@angular/core';
 import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-styles/api';
-import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { ActionType, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { CancelRunData } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { FabricPenAnnotation } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
@@ -9,10 +8,10 @@ import Constants from '../config/constants';
 import { StyleConstants } from '../config/style-constants';
 import AnnotationSaveProcessor from '../core/annotation-save-processor';
 import { AnnotationObjectStyler } from '../core/annotation.object.styler';
-import { FabricAnnotationConverter } from '../core/fabric-annotation-converter';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
+import { FabricAnnotationUtils } from '../utils/fabric-annotation-utils';
 import { CanvasToolHandler } from './tool.handler';
 
 /**
@@ -22,8 +21,7 @@ import { CanvasToolHandler } from './tool.handler';
   providedIn: 'root',
 })
 export class PenToolHandler extends CanvasToolHandler {
-  private readonly annotationsApi = inject(AnnotationsApi);
-  private readonly fabricAnnotationConverter = inject(FabricAnnotationConverter);
+  private readonly fabricAnnotationUtils = inject(FabricAnnotationUtils);
 
   private objectsToSave: FabricPenAnnotation[] = [];
 
@@ -92,7 +90,21 @@ export class PenToolHandler extends CanvasToolHandler {
     }
   }
 
+  private setCurrentAnnotationGroup() {
+    const objects = this.canEndRun() ? this.objectsToSave : [];
+    this.fabricAnnotationUtils.setCurrentAnnotationGroup(objects);
+  }
+
+  private canEndRun() {
+    return this.objectsToSave.length > 0;
+  }
+
   endRun() {
+    if (!this.canEndRun()) {
+      this.cancelRun({ isExternal: false });
+      return;
+    }
+
     const objectsToSave = [...this.objectsToSave];
     this.utilities.moveObjectsToMainCanvas(objectsToSave);
     this.annotationSaveProcessor.saveAnnotationObjects(objectsToSave, {
@@ -125,10 +137,5 @@ export class PenToolHandler extends CanvasToolHandler {
     this.canvas.isDrawingMode = false;
 
     super.resetToolState();
-  }
-
-  private setCurrentAnnotationGroup() {
-    const currentGroup = this.fabricAnnotationConverter.toAnnotationGroups(this.objectsToSave)[0];
-    this.annotationsApi.setCurrentAnnotationGroup(currentGroup);
   }
 }

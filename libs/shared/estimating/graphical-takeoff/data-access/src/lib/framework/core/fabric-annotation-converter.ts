@@ -1,5 +1,4 @@
 import { Injectable } from '@angular/core';
-import { cloneDeep } from 'lodash';
 import {
   Annotation,
   AnnotationGroup,
@@ -81,7 +80,8 @@ import {
   ITextboxOptions,
   ITriangleOptions,
 } from 'fabric/fabric-impl';
-import { groupBy } from 'lodash';
+import { cloneDeep, groupBy } from 'lodash';
+
 @Injectable({
   providedIn: 'root',
 })

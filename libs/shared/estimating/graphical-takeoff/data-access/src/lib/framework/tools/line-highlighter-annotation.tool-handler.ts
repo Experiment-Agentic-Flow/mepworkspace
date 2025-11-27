@@ -1,6 +1,5 @@
 import { inject, Injectable } from '@angular/core';
 import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-styles/api';
-import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { ActionType, AnnotationGroupType, CircleStyle } from '@hcworkspace/shared/estimating/annotations/model';
 import { CancelRunData } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
@@ -14,23 +13,22 @@ import Constants from '../config/constants';
 import { StyleConstants } from '../config/style-constants';
 import AnnotationSaveProcessor from '../core/annotation-save-processor';
 import Connection from '../core/connection';
-import { FabricAnnotationConverter } from '../core/fabric-annotation-converter';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { DisconnectUtils } from '../core/utilities.disconnect';
 import { ObjectUtils } from '../core/utilities.object';
 import { PolarUtils } from '../core/utilities.polar';
+import { FabricAnnotationUtils } from '../utils/fabric-annotation-utils';
 import { CanvasToolHandler } from './tool.handler';
 
 @Injectable({
   providedIn: 'root',
 })
 export class LineHighlighterAnnotationToolHandler extends CanvasToolHandler {
-  private readonly annotationsApi = inject(AnnotationsApi);
-  private readonly fabricAnnotationConverter = inject(FabricAnnotationConverter);
+  private readonly fabricAnnotationUtils = inject(FabricAnnotationUtils);
 
   private runStarted = false;
-  private readonly lines: FabricLineHighlighterLineAnnotation[] = [];
+  private lineInProgress: FabricLineHighlighterLineAnnotation;
   private readonly objectsToSave: FabricLineHighlighterAnnotation[] = [];
 
   constructor(
@@ -58,22 +56,23 @@ export class LineHighlighterAnnotationToolHandler extends CanvasToolHandler {
     const coords = this.getNextPointCoords(event);
 
     const circle = this.buildCircle(coords);
-    const line = this.buildLine(coords);
+    this.canvas.add(circle);
 
-    const connections: ObjectConnection[] = [{ attach: 'start', line }];
-    const previousLine = this.lines[this.lines.length - 2];
+    const previousLine = this.lineInProgress;
+    this.lineInProgress = this.buildLine(coords);
+    this.canvas.add(this.lineInProgress);
+
+    const connections: ObjectConnection[] = [{ attach: 'start', line: this.lineInProgress }];
     if (previousLine) {
       connections.push({
         attach: 'end',
         line: previousLine,
       });
+      this.objectsToSave.push(previousLine);
     }
     this.connection.connect(circle, connections);
 
     this.objectsToSave.push(circle);
-    this.canvas.add(circle);
-    this.objectsToSave.push(line);
-    this.canvas.add(line);
 
     this.setCurrentAnnotationGroup();
 
@@ -85,19 +84,17 @@ export class LineHighlighterAnnotationToolHandler extends CanvasToolHandler {
       return;
     }
 
-    const line = this.lines[this.lines.length - 1];
-
-    const pCoords = PolarUtils.getPointerOrPolarCoords(event, line.x1, line.y1);
-    line.set({ x2: pCoords.x, y2: pCoords.y }).set('scaleX', 1).set('scaleY', 1);
-    line.setCoords();
+    const pCoords = PolarUtils.getPointerOrPolarCoords(event, this.lineInProgress.x1, this.lineInProgress.y1);
+    this.lineInProgress.set({ x2: pCoords.x, y2: pCoords.y }).set('scaleX', 1).set('scaleY', 1);
+    this.lineInProgress.setCoords();
 
     if (DisconnectUtils.isDisconnectActive()) {
-      line.counted = false;
-      line.length = 0;
-      line.opacity = 0;
+      this.lineInProgress.counted = false;
+      this.lineInProgress.length = 0;
+      this.lineInProgress.opacity = 0;
     } else {
-      line.counted = true;
-      line.opacity = StyleConstants.STYLE_OPTIONS.highlighterOpacity;
+      this.lineInProgress.counted = true;
+      this.lineInProgress.opacity = StyleConstants.STYLE_OPTIONS.highlighterOpacity;
     }
 
     this.canvas.requestRenderAll();
@@ -111,19 +108,27 @@ export class LineHighlighterAnnotationToolHandler extends CanvasToolHandler {
     }
   }
 
+  private setCurrentAnnotationGroup() {
+    const objects = this.canEndRun() ? this.objectsToSave : [];
+    this.fabricAnnotationUtils.setCurrentAnnotationGroup(objects);
+  }
+
+  private canEndRun() {
+    // at least 3 objects: circle + line + circle
+    return this.objectsToSave.length >= 3;
+  }
+
   endRun() {
-    if (!(this.objectsToSave.length > 0 && this.lines.length >= 2)) {
+    if (!this.canEndRun()) {
       return;
     }
 
-    const line = this.objectsToSave.pop();
     const lastCircle = this.objectsToSave[this.objectsToSave.length - 1] as FabricLineHighlighterCircleAnnotation;
-    lastCircle.removeConnection(line.id);
-    this.canvas.remove(line);
+    lastCircle.removeConnection(this.lineInProgress.id);
+    this.canvas.remove(this.lineInProgress);
 
-    const objectsToSave = [...this.objectsToSave];
-    this.utilities.moveObjectsToMainCanvas(objectsToSave);
-    this.annotationSaveProcessor.saveAnnotationObjects([...objectsToSave], {
+    this.utilities.moveObjectsToMainCanvas([...this.objectsToSave]);
+    this.annotationSaveProcessor.saveAnnotationObjects([...this.objectsToSave], {
       isNew: true,
       notify: false,
       actionType: ActionType.createGroup,
@@ -133,7 +138,7 @@ export class LineHighlighterAnnotationToolHandler extends CanvasToolHandler {
   }
 
   cancelRun(args: { isExternal?: boolean }): CancelRunData {
-    this.canvas.remove(...this.objectsToSave);
+    this.canvas.remove(...this.objectsToSave, this.lineInProgress);
     this.canvas.requestRenderAll();
 
     this.resetToolState();
@@ -156,7 +161,6 @@ export class LineHighlighterAnnotationToolHandler extends CanvasToolHandler {
     line.baseStroke = color;
     line.strokeWidth = style.highlighterWidth || style.strokeWidth;
 
-    this.lines.push(line);
     return line;
   }
 
@@ -174,33 +178,23 @@ export class LineHighlighterAnnotationToolHandler extends CanvasToolHandler {
 
   private getNextPointCoords(mouseEvent) {
     let x: number, y: number;
-    if (this.lines.length < 1) {
+    if (this.lineInProgress) {
+      x = this.lineInProgress.x2;
+      y = this.lineInProgress.y2;
+    } else {
       const pointer = this.canvas.getPointer(mouseEvent.e);
       x = pointer.x;
       y = pointer.y;
-    } else {
-      const line = this.lines[this.lines.length - 1];
-      x = line.x2;
-      y = line.y2;
     }
     return { x, y };
   }
 
   protected resetToolState() {
     this.objectsToSave.length = 0;
-    this.lines.length = 0;
+    this.lineInProgress = undefined;
     this.runStarted = false;
 
     super.resetToolState();
-  }
-
-  private setCurrentAnnotationGroup() {
-    if (this.objectsToSave.length > 0 && this.lines.length >= 2) {
-      const currentGroup = this.fabricAnnotationConverter.toAnnotationGroups(this.objectsToSave)[0];
-      this.annotationsApi.setCurrentAnnotationGroup(currentGroup);
-    } else {
-      this.annotationsApi.resetCurrentAnnotationGroup();
-    }
   }
 
   protected getDefaultOptions() {
