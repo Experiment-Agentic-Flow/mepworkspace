@@ -9,7 +9,7 @@ alwaysApply: true
 
 ```typescript
 // ✅ CORRECT: Use Facade
-import { DataAccessFacade } from '@hcworkspace/fabui/sandbox/data-access';
+import { DataAccessFacade } from '@hcworkspace/fabui/shared/data-access';
 
 @Component({...})
 export class WorkPackagesComponent {
@@ -267,7 +267,7 @@ export * from './lib/models/work-package.model';
 ```typescript
 import { Component, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { DataAccessFacade, WorkPackage } from '@hcworkspace/fabui/sandbox/data-access';
+import { DataAccessFacade, WorkPackage } from '@hcworkspace/fabui/shared/data-access';
 
 @Component({
   selector: 'fabui-work-packages',
@@ -354,7 +354,7 @@ ngOnDestroy() {
 
 ```typescript
 // ❌ WRONG
-import * as DataAccessActions from '@hcworkspace/fabui/sandbox/data-access';
+import * as DataAccessActions from '@hcworkspace/fabui/shared/data-access';
 
 this.store.dispatch(DataAccessActions.getWorkPackages());
 ```

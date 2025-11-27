@@ -50,7 +50,7 @@ When working in the FAB UI application (`apps/fabui/` or `libs/fabui/`), follow 
 
 ### Imports
 
-- ✅ Use path aliases: `@hcworkspace/fabui/sandbox/data-access`
+- ✅ Use path aliases: `@hcworkspace/fabui/shared/data-access`
 - ❌ NEVER use relative imports across libraries
 - ✅ Always export through barrel files (`index.ts`)
 
