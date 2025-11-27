@@ -4,7 +4,6 @@ import { RouterModule, Routes } from '@angular/router';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { featureScopeFactory } from './transloco.scope';
-import { ModusAngularComponentsModule } from '@trimble-oss/moduswebcomponents-angular';
 import { BranchSearchComponent } from './containers/branch-search.component';
 import { DxSelectBoxModule } from 'devextreme-angular';
 import { ReactiveFormsModule } from '@angular/forms';
@@ -27,7 +26,6 @@ export const branchSearchFeatureRoutes: Routes = [
     TranslocoLocaleModule,
     DxSelectBoxModule,
     ReactiveFormsModule,
-    ModusAngularComponentsModule,
     SharedUserInterfaceMepGridModule,
     SharedUserInterfaceMepSpinnerModule,
     RouterModule.forChild(branchSearchFeatureRoutes)

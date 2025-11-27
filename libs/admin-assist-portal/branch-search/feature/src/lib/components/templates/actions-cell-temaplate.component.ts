@@ -31,7 +31,7 @@ export class ActionsCellTemplateComponent {
 
   navigateToBranchConfig(isDeveloper: boolean = false) {
     if(isDeveloper) {
-
+      this.router.navigate(['/', AdminAssistPortalRoutes.DeveloperBranchConfig]);
     } else {
       this.router.navigate(['/', AdminAssistPortalRoutes.BranchConfig]);
     }
