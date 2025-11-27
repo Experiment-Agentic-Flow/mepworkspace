@@ -47,7 +47,7 @@ export class BranchSearchGridComponent implements OnInit, OnDestroy {
   }
 
   setupDataSource() {
-    this.isLoading = true;
+    //this.isLoading = true;
 
     this.stateService.companySearchResults$.pipe(takeUntil(this.unsubscribe$), filter(result => !!result)).subscribe((result) => {
       this.gridOptions.dataSource = result.items || [];

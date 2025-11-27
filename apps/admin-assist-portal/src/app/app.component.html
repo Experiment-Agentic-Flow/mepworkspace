@@ -82,7 +82,10 @@
             <modus-wc-menu-item 
               [ngClass]="{ 'custom-width': !expanded }"
               [label]="expanded ? t('branchSearch') : ''" 
-              [selected]="selectedPath === adminAssistPortalRoutes.BranchSearch" 
+              [selected]="
+                selectedPath === adminAssistPortalRoutes.BranchSearch ||
+                selectedPath === adminAssistPortalRoutes.BranchConfig ||
+                selectedPath === adminAssistPortalRoutes.DeveloperBranchConfig" 
               (itemSelect)="onSelectMenu(adminAssistPortalRoutes.BranchSearch)">
                 <modus-wc-icon slot="start-icon" name="tree_structure"></modus-wc-icon>
             </modus-wc-menu-item>
