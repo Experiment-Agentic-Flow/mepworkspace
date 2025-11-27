@@ -22,9 +22,11 @@ Operates over: Jira ticket, comments, attachments, linked issues.
 - Outputs: Requirement Brief (Markdown), summary, checklist.
 
 ## Core Workflow
-1. Fetch issue using `mcp_atlassian` tools. If fetch fails, return a clear error with the tool error and stop.
-2. Extract core metadata: summary, reporter, assignee, priority, labels, components, description, acceptance criteria, attachments, comments, linked issues.
-3. Extract issue type: read `issuetype.name` from the Jira payload and include it in the metadata as `issueType`. Also derive booleans `isEpic` and `isSpike` for convenience.
+1. Fetch issue using `mcp_mcp-atlassian_jira_get_issue` and explicitly request all required fields:
+  - Use `fields=summary,reporter,assignee,priority,labels,components,description,acceptanceCriteria,attachments,comments,linkedIssues,issuetype` (or `fields=*all` for full payload).
+  - If fetch fails, return a clear error with the tool error and stop.
+2. **MANDATORY**: Extract core metadata: summary, reporter, assignee, priority, labels, components, description, acceptance criteria, attachments, comments, linked issues.
+3.  **MANDATORY**: Extract issue type: read `issuetype.name` from the Jira payload and include it in the metadata as `issueType`. Also derive booleans `isEpic` and `isSpike` for convenience.
   - Example: `issueType: Epic|Story|Task|Spike`
   - Example booleans: `isEpic: true|false`, `isSpike: true|false`
   - If `isEpic` is `true`, fetch the Epic's children and gather context for each child:
