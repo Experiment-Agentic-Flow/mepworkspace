@@ -6,8 +6,8 @@ import * as NavigationActions from './navigation.actions';
 
 @Injectable()
 export class NavigationEffects {
-  private readonly actions$ = inject(Actions);
-  private readonly navigationSidebarPersistenceService = inject(NavigationSidebarPersistenceService);
+
+  constructor(private actions$: Actions, private navigationSidebarPersistenceService: NavigationSidebarPersistenceService) {}
 
   /**
    * Effect to persist sidebar state to local storage when it changes

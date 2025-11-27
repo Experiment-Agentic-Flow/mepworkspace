@@ -4,6 +4,7 @@ import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-a
 import { NavigationSidebarState, UserNavigationSidebarMap } from '@hcworkspace/shared/application/navigation/model';
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
 import { MockService } from 'ng-mocks';
+import { BehaviorSubject } from 'rxjs';
 import { take } from 'rxjs/operators';
 import {
   NAVIGATION_SIDEBAR_STATE_STORAGE_KEY,
@@ -14,6 +15,7 @@ describe('NavigationSidebarPersistenceService', () => {
   let service: NavigationSidebarPersistenceService;
   let authenticateApi: AuthenticateApi;
   let localStorageService: LocalStorageService;
+  let userIdSubject: BehaviorSubject<string>;
 
   const TEST_USER_ID = 'test-user-123';
   const STORAGE_KEY = NAVIGATION_SIDEBAR_STATE_STORAGE_KEY;
@@ -31,8 +33,14 @@ describe('NavigationSidebarPersistenceService', () => {
   };
 
   beforeEach(() => {
-    // Mock AuthenticateApi
-    authenticateApi = MockService(AuthenticateApi, { userId: signal(TEST_USER_ID) });
+    // Initialize userId observable
+    userIdSubject = new BehaviorSubject<string>(TEST_USER_ID);
+
+    // Mock AuthenticateApi with both signal and observable
+    authenticateApi = MockService(AuthenticateApi, {
+      userId: signal(TEST_USER_ID),
+      userId$: userIdSubject.asObservable(),
+    });
 
     // Mock LocalStorageService
     localStorageService = MockService(LocalStorageService);
@@ -206,9 +214,7 @@ describe('NavigationSidebarPersistenceService', () => {
 
     it('should wait for userId to be available before emitting', (done) => {
       // Arrange
-      const authenticateApi = TestBed.inject(AuthenticateApi);
-      const userIdSignal = signal('');
-      (authenticateApi.userId as any) = userIdSignal;
+      userIdSubject.next(''); // Reset to empty userId
       jest.spyOn(localStorageService, 'get').mockReturnValue(mockSidebarStateMap);
 
       // Act
@@ -226,7 +232,7 @@ describe('NavigationSidebarPersistenceService', () => {
 
       // Simulate userId becoming available after subscription
       setTimeout(() => {
-        userIdSignal.set(TEST_USER_ID);
+        userIdSubject.next(TEST_USER_ID);
       }, 10);
     });
   });
