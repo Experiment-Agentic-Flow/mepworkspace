@@ -628,6 +628,8 @@ describe('TakeoffWbsBuilderService', () => {
         },
         workBreakdown3: null,
         workBreakdown4: null,
+        workBreakdown5: null,
+        workBreakdown6: null,
       });
     });
 
@@ -667,6 +669,8 @@ describe('TakeoffWbsBuilderService', () => {
         },
         workBreakdown3: null,
         workBreakdown4: null,
+        workBreakdown5: null,
+        workBreakdown6: null,
       });
     });
 
@@ -749,6 +753,8 @@ describe('TakeoffWbsBuilderService', () => {
         workBreakdown2: null,
         workBreakdown3: null,
         workBreakdown4: null,
+        workBreakdown5: null,
+        workBreakdown6: null,
       });
     });
 
@@ -780,6 +786,8 @@ describe('TakeoffWbsBuilderService', () => {
         workBreakdown2: null,
         workBreakdown3: null,
         workBreakdown4: null,
+        workBreakdown5: null,
+        workBreakdown6: null,
       });
     });
 
@@ -817,7 +825,7 @@ describe('TakeoffWbsBuilderService', () => {
         .mockImplementation((key) => (key === 'workBreakdown2' ? 'workBreakdown2' : 'workBreakdown3'));
 
       const result = takeoffWbsBuilderService.setWbsDataForUpdate(estimateId, estimateLineItems, [node1, node2]);
-      
+
       expect(result).toEqual({
         estimateId: '123',
         lineIds: ['line1'],
@@ -843,6 +851,8 @@ describe('TakeoffWbsBuilderService', () => {
           },
         },
         workBreakdown4: null,
+        workBreakdown5: null,
+        workBreakdown6: null,
       });
     });
   });
