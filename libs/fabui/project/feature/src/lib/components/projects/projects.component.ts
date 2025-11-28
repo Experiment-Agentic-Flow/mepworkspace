@@ -15,6 +15,7 @@ import {
   ModusWcButton,
   ModusWcCheckbox,
   ModusWcDate,
+  ModusWcInputFeedback,
   ModusWcLoader,
   ModusWcNumberInput,
   ModusWcProgress,
@@ -49,6 +50,7 @@ interface SelectOption {
     ModusWcCheckbox,
     ModusWcDate,
     ModusWcNumberInput,
+    ModusWcInputFeedback,
   ],
   templateUrl: './projects.component.html',
   styleUrls: ['./projects.component.scss'],
@@ -81,6 +83,7 @@ export class ProjectsComponent implements OnInit {
 
   // Location options for dropdown
   locationOptions = [
+    { value: '', label: 'Please select' },
     { value: 'north-america', label: 'North America' },
     { value: 'europe', label: 'Europe' },
     { value: 'asia', label: 'Asia' },
@@ -166,6 +169,24 @@ export class ProjectsComponent implements OnInit {
     { value: 'industrial', label: 'Industrial' },
     { value: 'residential', label: 'Residential' },
     { value: 'infrastructure', label: 'Infrastructure' },
+  ];
+
+  projectTypeSelectOptions = [
+    { value: '', label: 'Please select' },
+    { value: 'Pipe', label: 'Pipe' },
+    { value: 'Mechanical', label: 'Mechanical' },
+    { value: 'Fire Protection', label: 'Fire Protection' },
+    { value: 'HVAC', label: 'HVAC' },
+    { value: 'Plumbing', label: 'Plumbing' },
+    { value: 'Electrical', label: 'Electrical' },
+    { value: 'Structural', label: 'Structural' },
+    { value: 'Sheet Metal', label: 'Sheet Metal' },
+    { value: 'Ductwork', label: 'Ductwork' },
+    { value: 'Sprinkler', label: 'Sprinkler' },
+    { value: 'Commercial', label: 'Commercial' },
+    { value: 'Industrial', label: 'Industrial' },
+    { value: 'Residential', label: 'Residential' },
+    { value: 'Infrastructure', label: 'Infrastructure' },
   ];
 
   materialOptions: SelectOption[] = [
@@ -593,6 +614,35 @@ export class ProjectsComponent implements OnInit {
     };
 
     this.newProject.set(updated);
+    
+    // If there are any validation errors, re-validate to clear them dynamically
+    if (Object.keys(this.validationErrors()).length > 0) {
+      // Re-run validation with updated values
+      const errors: Record<string, string> = {};
+      const project = { ...updated }; // Use the updated values
+      
+      // Re-validate all required fields
+      if (!project.name || (typeof project.name === 'string' && project.name.trim().length === 0)) {
+        errors['name'] = 'Project Name is required.';
+      }
+      if (!project.sequence || (typeof project.sequence === 'string' && project.sequence.trim().length === 0)) {
+        errors['sequence'] = 'Sequence is required.';
+      }
+      if (!project.startDate) {
+        errors['startDate'] = 'Start Date is required.';
+      }
+      if (!project.estimatedCompletion) {
+        errors['estimatedCompletion'] = 'End Date is required.';
+      }
+      if (!project.projectType || (typeof project.projectType === 'string' && project.projectType.trim().length === 0)) {
+        errors['projectType'] = 'Project Type is required.';
+      }
+      if (!project.locationRegion || (typeof project.locationRegion === 'string' && project.locationRegion.trim().length === 0)) {
+        errors['locationRegion'] = 'Region / Location is required.';
+      }
+      
+      this.validationErrors.set(errors);
+    }
   }
 
   // Event handlers for form inputs
@@ -608,8 +658,16 @@ export class ProjectsComponent implements OnInit {
     this.updateProjectField(field, value);
   }
 
-  onModusSelectChange(field: string, event: CustomEvent): void {
+  onModusTextInputChange(field: string, event: CustomEvent): void {
+    // For modus-wc-text-input with valueChange event
     const value = event.detail;
+    this.updateProjectField(field, value);
+  }
+
+  onModusSelectChange(field: string, event: any): void {
+    // inputChange event wraps native input event in detail property
+    // The actual value is on event.detail.target.value
+    const value = event.detail?.target?.value ?? event.target?.value ?? event.detail;
     this.updateProjectField(field, value);
   }
 
@@ -623,8 +681,10 @@ export class ProjectsComponent implements OnInit {
     this.updateProjectField(field, checked);
   }
 
-  onModusDateChange(field: string, event: CustomEvent): void {
-    const value = event.detail;
+  onModusDateChange(field: string, event: any): void {
+    // inputChange event wraps native input event in detail property
+    // The actual value is on event.detail.target.value
+    const value = event.detail?.target?.value ?? event.target?.value ?? event.detail;
     this.updateProjectField(field, value);
   }
 
@@ -654,24 +714,55 @@ export class ProjectsComponent implements OnInit {
   }
 
   // Form validation
-  isFormValid(): boolean {
+  validationErrors = signal<Record<string, string>>({});
+
+  validateForm(): boolean {
     const project = this.newProject();
-    return !!(
-      project.name &&
-      project.name.trim().length > 0 &&
-      project.location &&
-      project.location.trim().length > 0 &&
-      project.description &&
-      project.description.trim().length > 0 &&
-      project.teamSize &&
-      project.teamSize > 0 &&
-      project.estimatedCompletion
-    );
+    const errors: Record<string, string> = {};
+
+    // Required: Project Name
+    if (!project.name || project.name.trim().length === 0) {
+      errors['name'] = 'Project name is required';
+    }
+
+    // Required: Project Type
+    if (!project.projectType || project.projectType.trim().length === 0) {
+      errors['projectType'] = 'Project type is required';
+    }
+
+    // Required: Start Date
+    if (!project.startDate) {
+      errors['startDate'] = 'Start date is required';
+    }
+
+    // Required: End Date
+    if (!project.estimatedCompletion) {
+      errors['estimatedCompletion'] = 'End date is required';
+    }
+
+    // Required: Region/Location
+    if (!project.locationRegion || project.locationRegion.trim().length === 0) {
+      errors['locationRegion'] = 'Region/Location is required';
+    }
+
+    // Required: Sequence (for project number generation)
+    if (!project.sequence || project.sequence.trim().length === 0) {
+      errors['sequence'] = 'Sequence is required';
+    }
+
+    this.validationErrors.set(errors);
+    return Object.keys(errors).length === 0;
+  }
+
+  isFormValid(): boolean {
+    return this.validateForm();
   }
 
   // Create project
   createProject(): void {
-    if (!this.isFormValid()) {
+    // Validate form
+    if (!this.validateForm()) {
+      // Show validation errors - they will display on the fields
       return;
     }
 
@@ -680,6 +771,9 @@ export class ProjectsComponent implements OnInit {
     // Dispatch create project action through facade
     // The facade will handle the API call and update the store
     this.dataAccessFacade.createProject(project);
+
+    // Clear validation errors
+    this.validationErrors.set({});
 
     // Close modal
     this.closeCreateModal();

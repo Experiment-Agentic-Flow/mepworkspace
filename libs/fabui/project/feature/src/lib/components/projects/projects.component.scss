@@ -916,6 +916,23 @@ $transition-easing: ease;
   box-sizing: border-box; // ✅ Ensure consistent box model
 
   // ✅ FIX: Ensure Modus Web Components are full-width and aligned
+  modus-wc-input-feedback {
+    display: block;
+    margin-top: 0.25rem;
+    color: var(--modus-wc-color-danger-7, #d32f2f);
+    font-size: 0.75rem;
+    line-height: 1.2;
+
+    ::ng-deep {
+      .modus-input-feedback-message {
+        color: var(--modus-wc-color-danger-7, #d32f2f) !important;
+      }
+      .modus-input-feedback-icon {
+        color: var(--modus-wc-color-danger-7, #d32f2f) !important;
+      }
+    }
+  }
+
   modus-wc-text-input,
   modus-wc-select,
   modus-wc-date,

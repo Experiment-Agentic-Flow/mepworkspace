@@ -46,6 +46,11 @@ export interface Project {
   // Project Identification
   location: string;
   locationRegion?: string; // North America, Europe, Asia, Australia
+  addressLine1?: string; // Street address
+  addressLine2?: string; // Apartment, suite, unit, building, floor, etc.
+  city?: string;
+  state?: string; // State, province, region
+  postalCode?: string; // ZIP or postal code
   status: ProjectStatus;
   priority: ProjectPriority;
   description: string;
@@ -57,7 +62,8 @@ export interface Project {
   spent: number;
   estimatedCompletion: string;
   actualCompletion?: string;
-  buildingType?: string;
+  buildingType?: string; // Commercial, Industrial, Residential, Infrastructure
+  projectType?: string; // Pipe, Mechanical, Fire Protection, HVAC, Plumbing, Electrical, etc.
   tags?: string[];
   
   // Key Contacts
