@@ -756,6 +756,36 @@ describe('EstimateComponent', () => {
     });
   }));
 
+  it('should clear deleted flag when estimate metadata loads', fakeAsync(() => {
+    const estimateService = TestBed.inject(EstimateService);
+    const estimateDto = new MEPEstimateDto();
+    estimateDto.id = 'est-1';
+    estimateDto.name = 'Loaded Estimate';
+    estimateDto.projectId = 'proj-1';
+    estimateDto.createdDate = new Date();
+    spyOn(estimateService, 'getById').and.returnValue(of(estimateDto));
+
+    component.deleted = true;
+
+    component.getEstimateData();
+    tick();
+
+    expect(component.deleted).toBeFalse();
+  }));
+
+  it('should flag deleted when estimate metadata missing', fakeAsync(() => {
+    const estimateService = TestBed.inject(EstimateService);
+    spyOn(estimateService, 'getById').and.returnValue(of(undefined));
+
+    spyOn<any>(component, 'setEstimateMetadata').and.stub();
+    spyOn(component, 'loadEstimateData').and.stub();
+
+    component.getEstimateData();
+    tick();
+
+    expect(component.deleted).toBeTrue();
+  }));
+
   it('doProcessAddedEstimateItems', () => {
     component.doProcessAddedEstimateItems([]);
 
