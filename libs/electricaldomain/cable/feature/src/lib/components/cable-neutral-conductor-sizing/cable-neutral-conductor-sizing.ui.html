@@ -13,13 +13,13 @@
                 </div>
             </div>
             <div class="neutral-size-dropdown-set-container">
-                <div class="details-section-dropdown-container" style="flex-direction: column;"
+                <div class="details-section-dropdown-container" style="flex-direction: column; width: 50%;"
                     *ngIf="nsc.opts.reducedNeutral !== undefined && nsc.setting.reducedNeutral !== undefined && nsc.opts.reducedNeutral.available">
                     <div class="details-section-dropdown-header-container">
                         <label class="details-section-dropdown-header-label-text">{{t('cable.details.method')}}</label>
                     </div>
-                    <div class="details-section-dropdown-container">
-                        <div class="details-section-dropdown-input-container" [class.disabled]="!isInputEnabledSignal()">
+                    <div class="details-section-dropdown-container" style="width: 90%;">
+                        <div class="details-section-dropdown-input-container" [class.disabled]="!isInputEnabledSignal()" style="width: 100%;">
                             <mat-select id="reducedNeutral" class="details-section-dropdown-input-text dropdown-icon-16"
                                 [(ngModel)]="nsc.setting.reducedNeutral" (selectionChange)="onUpdateReducedNeutral($event)"
                                 [disabled]="!isInputEnabledSignal()">
@@ -31,15 +31,15 @@
                     </div>
                 </div>
 
-                <div class="details-section-dropdown-container" style="flex-direction: column;"
+                <div class="details-section-dropdown-container" style="flex-direction: column; width: 50%;"
                     *ngIf="nsc.opts.reducedNeutralSizeId !== undefined && nsc.setting.reducedNeutralSizeId !== undefined">
                     <div class="details-section-dropdown-header-container">
                         <label class="details-section-dropdown-header-label-text">{{t('cable.details.size')}}</label>
                     </div>
-                    <div class="details-section-dropdown-container">
+                    <div class="details-section-dropdown-container" style="width: 90%;">
                         @let isDisabled = nsc.opts.reducedNeutralSizeId.available === false || !isInputEnabledSignal();
                         <div class="details-section-dropdown-input-container"          
-                            [ngClass]="{'disabled' : isDisabled}">
+                            [ngClass]="{'disabled' : isDisabled}" style="width: 100%;">
                             <mat-select id="reducedNeutralSizeId" class="details-section-dropdown-input-text dropdown-icon-16"
                                 [ngClass]="{'disabled' : nsc.opts.reducedNeutralSizeId.available === false}"
                                 [ngModel]="getDisplayedSelectedSizeId(nsc.setting, nsc.opts)"
