@@ -1333,12 +1333,6 @@ export class SettingsComponent {
   showTagAnalytics = signal(false);
   selectedTagForAnalytics = signal<Tag | null>(null);
   
-  // Rule Engine Demo State
-  showRuleDemo = false;
-  demoEntityType: EntityType = EntityType.WorkPackage;
-  demoSelectedTags: string[] = [];
-  demoValidationResult: TagValidationResult | null = null;
-  
   // Tag Sets State
   tagSets = signal<TagSet[]>([
     {
@@ -2621,25 +2615,6 @@ export class SettingsComponent {
     console.log('Result:', test4);
     
     alert('Rule engine test complete! Check console for results.');
-  }
-
-  // Demo Widget Methods
-  toggleDemoTag(tagId: string): void {
-    const index = this.demoSelectedTags.indexOf(tagId);
-    if (index > -1) {
-      this.demoSelectedTags.splice(index, 1);
-    } else {
-      this.demoSelectedTags.push(tagId);
-    }
-    // Clear results when tags change
-    this.demoValidationResult = null;
-  }
-
-  runDemoValidation(): void {
-    this.demoValidationResult = this.validateTagsAgainstRules(
-      this.demoEntityType,
-      this.demoSelectedTags
-    );
   }
 
   // Templates Methods
