@@ -35,7 +35,7 @@
     </div>
 
     <!-- FAB_6_STATS_CARDS: Stats Cards Section -->
-    @if (showStatsCards() && !loading()) {
+    @if (showStatsCards() && !loading() && dataAccessFacade.sandboxMode()) {
       <div class="stats-grid">
         <div class="stat-card-wrapper">
           <div class="stat-card">
@@ -231,7 +231,7 @@
   }
 
   <!-- Projects Grid -->
-  @if (!loading()) {
+  @if (!loading() && dataAccessFacade.sandboxMode()) {
     <div class="projects-grid" [class.list-view]="viewMode() === 'list'">
       @for (project of filteredProjects(); track project.id) {
         <!-- FAB_6_ENHANCED_CARDS: Enhanced project cards with detailed info -->
@@ -372,13 +372,14 @@
   <div class="modal-body-content">
       <!-- Tabs -->
       <div class="modal-tabs">
-        <button 
+        <button
           class="tab-button"
           [class.active]="activeTab() === 'quick'"
           (click)="switchTab('quick')">
           {{ 'projects.quickCreate' | transloco }}
         </button>
-        <button 
+        <button
+          [disabled]="!this.dataAccessFacade.sandboxMode()"
           class="tab-button"
           [class.active]="activeTab() === 'advanced'"
           (click)="switchTab('advanced')">
@@ -444,6 +445,7 @@
                 </div>
 
                 <!-- Project Photo -->
+                @if (dataAccessFacade.sandboxMode()) {
                 <div class="form-field">
                   <label class="field-label-bold">Project Photo</label>
                   <div class="photo-upload-container">
@@ -467,6 +469,7 @@
                   </div>
                   <p class="field-helper-text">A photo helps team members recognize the project</p>
                 </div>
+                }
 
                 <!-- Start Date & End Date (Two-Column Grid) -->
                 <div class="form-row form-row-two">
@@ -591,6 +594,7 @@
                           type="radio"
                           name="projectSightMode"
                           value="create"
+                          [disabled]="!this.dataAccessFacade.sandboxMode()"
                           [checked]="newProject().projectSightMode === 'create'"
                           (change)="onSelectChange('projectSightMode', $event)"
                         />
@@ -601,6 +605,7 @@
                           type="radio"
                           name="projectSightMode"
                           value="link"
+                          [disabled]="!this.dataAccessFacade.sandboxMode()"
                           [checked]="newProject().projectSightMode === 'link'"
                           (change)="onSelectChange('projectSightMode', $event)"
                         />
@@ -649,6 +654,7 @@
                           type="radio"
                           name="trimbleConnectMode"
                           value="create"
+                          [disabled]="!this.dataAccessFacade.sandboxMode()"
                           [checked]="newProject().trimbleConnectMode === 'create'"
                           (change)="onSelectChange('trimbleConnectMode', $event)"
                         />
@@ -659,6 +665,7 @@
                           type="radio"
                           name="trimbleConnectMode"
                           value="link"
+                          [disabled]="!this.dataAccessFacade.sandboxMode()"
                           [checked]="newProject().trimbleConnectMode === 'link'"
                           (change)="onSelectChange('trimbleConnectMode', $event)"
                         />

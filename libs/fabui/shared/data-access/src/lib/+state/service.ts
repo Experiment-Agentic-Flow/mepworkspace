@@ -1,9 +1,9 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { environment } from 'apps/fabui/src/environments/environment';
-import { delay, Observable, of, switchMap, throwError } from 'rxjs';
+import { delay, Observable, of } from 'rxjs';
 import { MOCK_PROJECTS, MOCK_TASKS, MOCK_WORKERS } from '../mock-database.data';
-import { Project } from '../models/project.model';
+import { Project, ProjectPriority, ProjectStatus } from '../models/project.model';
 import { Task } from '../models/task.model';
 import { User } from '../models/user.model';
 import { DataAccessFacade } from './facade';
@@ -121,13 +121,23 @@ export class DataAccessService {
         lastModifiedAt: new Date().toISOString(),
         lastModifiedBy: 'current-user', // TODO: Get from auth service
       };
-      console.log('\nMockDataMode mode enabled - project creation simulated'); //!MW!
-      console.log('project =', newProject); //!MW!
+      console.log('\nMockDataMode mode enabled - project creation simulated');
+      console.log('project =', newProject);
       return of(newProject).pipe(delay(500)); // Simulate API call with delay
     } else {
-      console.log('\nMockDataMode mode disabled - calling real endpoint'); //!MW!
-      console.log('project =', projectData); //!MW!
-      return this.httpClient.post<Project>(`${environment.corsaURI}/api/project/INVALID_ENDPOINT`, projectData);
+      const validProject = this.validateProjectData({ ...projectData });
+      console.log('\nMockDataMode mode disabled - calling real endpoint');
+      console.log('project =', validProject);
+      return this.httpClient.post<Project>(`${environment.corsaURI}/project`, validProject);
     }
+  }
+
+  private validateProjectData(projectData: Partial<Project>): Partial<Project> {
+    projectData.location = projectData.location || 'North America';
+    projectData.description = projectData.description || 'No description';
+    projectData.status = projectData.status || ProjectStatus.Planning;
+    projectData.priority = projectData.priority || ProjectPriority.Medium;
+    projectData.materialType = projectData.materialType || 'mixed';
+    return projectData;
   }
 }

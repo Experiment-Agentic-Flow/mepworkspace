@@ -65,7 +65,8 @@ export class DataAccessEffects {
             return DataAccessActions.createProjectSuccess({ project });
           }),
           catchError((error) => {
-            this.mepToastService.error('Error creating project', 'toastError-createProject', 5000);
+            const userMsg = 'Error creating project - ' + error.error.title;
+            this.mepToastService.error(userMsg, 'toastError-createProject', 5000);
             return of(DataAccessActions.createProjectFailure({ error }));
           })
         )

@@ -1,3 +1,6 @@
+import { ProjectSettings } from './project-settings.model';
+import { ProjectPermissions } from './user.model';
+
 /**
  * Project Model
  * Represents a fabrication project in the system
@@ -18,9 +21,6 @@ export enum ProjectPriority {
 }
 
 export type MaterialType = 'steel' | 'piping' | 'mechanical' | 'mixed';
-
-import { ProjectSettings } from './project-settings.model';
-import { ProjectPermissions } from './user.model';
 
 // Extended Corsa-style project interface
 export interface Project {
