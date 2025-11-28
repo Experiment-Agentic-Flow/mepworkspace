@@ -147,6 +147,11 @@ export class ProjectDetailsComponent implements OnInit {
   loading = signal(true); // Start as true to prevent flash while loading
   error = signal<string | null>(null);
   activeTab = signal<'corsa-views' | 'models' | 'files' | 'work-packages' | 'activity' | 'settings'>('corsa-views');
+  
+  // Feature flags
+  showCorsaViews = signal(true); // Show Corsa Views feature
+  showFilesTab = signal(true); // Show Files tab
+  showViewToggle = signal(true); // Show view toggle (grid/list)
 
   // View & Filter State (Models Tab)
   viewMode = signal<'grid' | 'list'>('grid');

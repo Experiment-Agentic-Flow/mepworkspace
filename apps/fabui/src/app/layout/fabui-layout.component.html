@@ -56,7 +56,7 @@
               <li class="nav-item">
                 @if (item.items && item.items.length > 0) {
                   <!-- Parent menu item with sub-menu -->
-                  <div 
+    <div 
                     class="nav-link" 
                     [class.active]="isMenuItemActive(item)"
                     [class.expanded]="expandedMenuId() === item.id"
@@ -64,13 +64,13 @@
                     <i class="modus-icons nav-icon">{{ item.icon }}</i>
                     <span class="nav-label">{{ item.label }}</span>
                     <i class="modus-icons expand-icon">{{ expandedMenuId() === item.id ? 'expand_less' : 'expand_more' }}</i>
-                  </div>
-                  
+    </div>
+    
                   @if (expandedMenuId() === item.id) {
                     <ul class="sub-menu">
                       @for (subItem of item.items; track subItem.id) {
                         <li class="sub-menu-item">
-                          <a 
+              <a 
                             class="sub-nav-link" 
                             [class.active]="isLinkActive(subItem.href)"
                             (click)="onSelectMenu(subItem)">
@@ -84,10 +84,10 @@
                 } @else {
                   <!-- Simple menu item -->
                   <a 
-                    class="nav-link" 
+                class="nav-link"
                     [class.active]="isLinkActive(item.href)"
                     (click)="onSelectMenu(item)">
-                    <i class="modus-icons nav-icon">{{ item.icon }}</i>
+                  <i class="modus-icons nav-icon">{{ item.icon }}</i>
                     <span class="nav-label">{{ item.label }}</span>
                   </a>
                 }
@@ -108,7 +108,7 @@
                     [class.expanded]="expandedMenuId() === item.id"
                     (click)="toggleSubMenu(item)">
                     <i class="modus-icons nav-icon">{{ item.icon }}</i>
-                    <span class="nav-label">{{ item.label }}</span>
+                <span class="nav-label">{{ item.label }}</span>
                     <i class="modus-icons expand-icon">{{ expandedMenuId() === item.id ? 'expand_less' : 'expand_more' }}</i>
                   </div>
                   
@@ -122,10 +122,10 @@
                             (click)="onSelectMenu(subItem)">
                             <i class="modus-icons sub-nav-icon">{{ subItem.icon }}</i>
                             <span class="sub-nav-label">{{ subItem.label }}</span>
-                          </a>
-                        </li>
-                      }
-                    </ul>
+              </a>
+            </li>
+          }
+        </ul>
                   }
                 } @else {
                   <!-- Simple bottom menu item -->
