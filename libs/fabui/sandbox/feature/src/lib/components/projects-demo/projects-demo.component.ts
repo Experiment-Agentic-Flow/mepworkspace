@@ -19,6 +19,7 @@ import {
   ModusWcNumberInput,
   ModusWcProgress,
   ModusWcSelect,
+  ModusWcSwitch,
   ModusWcTextInput,
   ModusWcTextarea,
 } from '@trimble-oss/moduswebcomponents-angular';
@@ -48,6 +49,7 @@ interface SelectOption {
     ModusWcTextarea,
     ModusWcSelect,
     ModusWcCheckbox,
+    ModusWcSwitch,
     ModusWcDate,
     ModusWcNumberInput,
     DxDataGridModule,
@@ -75,6 +77,7 @@ export class ProjectsDemoComponent implements OnInit {
   searchTerm = signal<string>('');
   viewMode = signal<'grid' | 'list' | 'table'>(this.loadViewMode());
   showArchived = signal(false);
+  hideCompleted = signal(false);
 
   // Dropdown visibility signals for custom dropdowns
   showStatusDropdown = signal(false);
@@ -163,8 +166,8 @@ export class ProjectsDemoComponent implements OnInit {
   ];
 
   sortOptions: SelectOption[] = [
-    { value: 'number', label: 'Job Number' },
-    { value: 'name', label: 'Job Name' },
+    { value: 'number', label: 'Project Number' },
+    { value: 'name', label: 'Project Name' },
     { value: 'dueDate', label: 'Due Date' },
     { value: 'projectType', label: 'Project Type' },
   ];
@@ -320,7 +323,7 @@ export class ProjectsDemoComponent implements OnInit {
 
   getDropdownSortLabel(): string {
     const option = this.sortOptions.find((opt) => opt.value === this.sortBy());
-    return option?.label || 'Job Number';
+    return option?.label || 'Project Number';
   }
 
   // Close all dropdowns
@@ -382,6 +385,13 @@ export class ProjectsDemoComponent implements OnInit {
     this.saveViewMode(mode);
   }
 
+  toggleHideCompleted(): void {
+    console.log('toggleHideCompleted - before:', this.hideCompleted());
+    this.hideCompleted.update(value => !value);
+    console.log('toggleHideCompleted - after:', this.hideCompleted());
+    this.applyFilters();
+  }
+
   onShowArchivedChange(event: Event): void {
     const checked = (event.target as HTMLInputElement).checked;
     this.showArchived.set(checked);
@@ -392,11 +402,33 @@ export class ProjectsDemoComponent implements OnInit {
 
   private applyFilters(): void {
     let filtered = this.projects();
+    
+    console.log('applyFilters - start, total projects:', filtered.length);
+    console.log('applyFilters - hideCompleted:', this.hideCompleted());
+    console.log('applyFilters - ProjectStatus.Completed:', ProjectStatus.Completed);
+    
+    // Log all project statuses
+    filtered.forEach(p => {
+      console.log(`Project: ${p.name}, Status: "${p.status}", Type: ${typeof p.status}`);
+    });
 
-    // Apply status filter
+    // Apply status filter first
     const status = this.selectedStatus();
     if (status !== 'all') {
       filtered = filtered.filter((p) => p.status === status);
+      console.log('applyFilters - after status filter:', filtered.length);
+    }
+
+    // Apply hide completed filter (this will override status filter if needed)
+    if (this.hideCompleted()) {
+      console.log('applyFilters - applying hide completed filter');
+      const beforeCount = filtered.length;
+      filtered = filtered.filter((p) => {
+        const isCompleted = p.status === ProjectStatus.Completed;
+        console.log(`  Checking ${p.name}: status="${p.status}", isCompleted=${isCompleted}`);
+        return !isCompleted;
+      });
+      console.log(`applyFilters - after hide completed: ${filtered.length} (removed ${beforeCount - filtered.length})`);
     }
 
     // Apply priority filter
@@ -567,30 +599,30 @@ export class ProjectsDemoComponent implements OnInit {
   getStatusColor(status: ProjectStatus): string {
     switch (status) {
       case ProjectStatus.Active:
-        return '#10b981'; // Green
+        return '#1e8e5e'; // Modus Green
       case ProjectStatus.Completed:
-        return '#3b82f6'; // Blue
+        return '#0063a3'; // Modus Trimble Blue
       case ProjectStatus.OnHold:
-        return '#f59e0b'; // Amber
+        return '#e49325'; // Modus Yellow/Warning
       case ProjectStatus.Planning:
-        return '#6b7280'; // Gray
+        return '#6a6e79'; // Modus Gray
       default:
-        return '#6b7280'; // Gray
+        return '#6a6e79'; // Modus Gray
     }
   }
 
   getPriorityColor(priority: ProjectPriority): string {
     switch (priority) {
       case ProjectPriority.Critical:
-        return '#dc2626'; // Red
+        return '#da212c'; // Modus Red/Danger
       case ProjectPriority.High:
-        return '#f59e0b'; // Amber
+        return '#e49325'; // Modus Yellow/Warning
       case ProjectPriority.Medium:
-        return '#3b82f6'; // Blue
+        return '#0063a3'; // Modus Trimble Blue
       case ProjectPriority.Low:
-        return '#6b7280'; // Gray
+        return '#6a6e79'; // Modus Gray
       default:
-        return '#6b7280'; // Gray
+        return '#6a6e79'; // Modus Gray
     }
   }
 
@@ -600,14 +632,12 @@ export class ProjectsDemoComponent implements OnInit {
   }
 
   getProjectAddress(project: Project): string {
-    // Build full address from shipping fields
+    // Build address from shipping fields (excluding zip code and country)
     const parts: string[] = [];
 
     if (project.shippingStreetAddress) parts.push(project.shippingStreetAddress);
     if (project.shippingCity) parts.push(project.shippingCity);
     if (project.shippingProvinceState) parts.push(project.shippingProvinceState);
-    if (project.shippingPostalCode) parts.push(project.shippingPostalCode);
-    if (project.shippingCountry) parts.push(project.shippingCountry);
 
     // If we have address fields, return formatted address
     if (parts.length > 0) {

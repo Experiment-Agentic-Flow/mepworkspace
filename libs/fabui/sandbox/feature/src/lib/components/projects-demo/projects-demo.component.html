@@ -150,6 +150,15 @@
         }
       </div>
 
+      <!-- Hide Completed Toggle -->
+      <div class="hide-completed-toggle">
+        <modus-wc-checkbox
+          label="Hide Completed"
+          [value]="hideCompleted()"
+          (inputChange)="toggleHideCompleted()">
+        </modus-wc-checkbox>
+      </div>
+
       <!-- Project Count -->
       <span class="count-text">{{ filteredCount }} of {{ totalProjects }} projects</span>
     </div>
@@ -194,7 +203,7 @@
         <!-- Project Number Column -->
         <dxi-column
           dataField="number"
-          caption="Job Number"
+          caption="Project Number"
           [allowSorting]="true"
           width="10%"
           minWidth="150">
@@ -203,7 +212,7 @@
         <!-- Project Name Column -->
         <dxi-column
           dataField="name"
-          caption="Job Name"
+          caption="Project Name"
           [allowSorting]="true"
           width="15%"
           minWidth="200">
@@ -322,6 +331,16 @@
                 class="thumbnail-image"
                 (error)="onImageError($event)"
                 (load)="onImageLoad($event)" />
+            } @else {
+              <!-- Diagonal line pattern placeholder when no image -->
+              <svg class="placeholder-pattern" viewBox="0 0 200 80" preserveAspectRatio="none">
+                <defs>
+                  <pattern id="diagonalLines-{{ project.id }}" x="0" y="0" width="8" height="8" patternUnits="userSpaceOnUse">
+                    <line x1="0" y1="0" x2="8" y2="8" stroke="black" stroke-width="0.3" opacity="0.12"/>
+                  </pattern>
+                </defs>
+                <rect width="200" height="80" [attr.fill]="'url(#diagonalLines-' + project.id + ')'"/>
+              </svg>
             }
             <!-- Project Number Badge -->
             @if (project.number) {
@@ -337,75 +356,99 @@
             <!-- Card Header -->
             <div class="card-header">
               <h3 class="project-name">{{ project.name }}</h3>
-              <div class="project-badges">
-                <span 
-                  class="custom-badge status-badge"
-                  [style.border-color]="getStatusColor(project.status)"
-                  [style.color]="getStatusColor(project.status)">
-                  {{ getStatusLabel(project.status) }}
-                </span>
-                <span 
-                  class="custom-badge priority-badge"
-                  [style.border-color]="getPriorityColor(project.priority)"
-                  [style.color]="getPriorityColor(project.priority)">
-                  {{ getPriorityLabel(project.priority) }}
-                </span>
-              </div>
+              @if (viewMode() === 'list') {
+                <!-- Badges in header for list view -->
+                <div class="list-view-badges">
+                  <span 
+                    class="custom-badge status-badge"
+                    [style.background-color]="getStatusColor(project.status)"
+                    style="color: white;">
+                    {{ getStatusLabel(project.status) }}
+                  </span>
+                  <span 
+                    class="custom-badge priority-badge"
+                    [style.border-color]="getPriorityColor(project.priority)"
+                    [style.color]="getPriorityColor(project.priority)">
+                    {{ getPriorityLabel(project.priority) }}
+                  </span>
+                </div>
+              } @else {
+                <!-- Badges in header for grid view -->
+                <div class="project-badges">
+                  <span 
+                    class="custom-badge status-badge"
+                    [style.background-color]="getStatusColor(project.status)"
+                    style="color: white;">
+                    {{ getStatusLabel(project.status) }}
+                  </span>
+                  <span 
+                    class="custom-badge priority-badge"
+                    [style.border-color]="getPriorityColor(project.priority)"
+                    [style.color]="getPriorityColor(project.priority)">
+                    {{ getPriorityLabel(project.priority) }}
+                  </span>
+                </div>
+              }
             </div>
 
             <!-- Card Description -->
             <p class="project-description">{{ project.description }}</p>
 
-            <!-- Project Details -->
+            <!-- Grid View: Details and tags only shown in grid view -->
+            @if (viewMode() !== 'list') {
             <div class="project-details">
               <div class="detail-row">
-                <span class="detail-label">Location:</span>
+                <i class="modus-icons detail-icon">map_marker</i>
                 <span class="detail-value">{{ getProjectAddress(project) }}</span>
+              </div>
+              <div class="detail-row">
+                <i class="modus-icons detail-icon">calendar_clock</i>
+                <span class="detail-value">{{ formatDate(project.estimatedCompletion) }}</span>
               </div>
               @if (project.generalContractor) {
               <div class="detail-row">
-                <span class="detail-label">General Contractor:</span>
+                <i class="modus-icons detail-icon">hard_hat</i>
                 <span class="detail-value">{{ project.generalContractor }}</span>
               </div>
               }
               @if (project.projectType) {
               <div class="detail-row">
-                <span class="detail-label">Project Type:</span>
+                <span class="detail-label">Type:</span>
                 <span class="detail-value">{{ project.projectType }}</span>
               </div>
               }
-              <div class="detail-row">
-                <span class="detail-label">Due Date:</span>
-                <span class="detail-value">
-                  {{ formatDate(project.estimatedCompletion) }}
-                </span>
-              </div>
             </div>
 
             <!-- Project Tags -->
             @if (project.tags && project.tags.length > 0) {
             <div class="project-tags">
               @for (tag of project.tags; track tag) {
-                <span class="custom-tag-badge">
-                  {{ tag }}
-                </span>
+                <span class="custom-tag-badge">{{ tag }}</span>
               }
             </div>
             }
 
             <!-- Progress Section -->
-            <div class="progress-section">
-              <div class="progress-header">
-                <span class="progress-label">Progress</span>
-                <span class="progress-percentage">{{ project.completion }}%</span>
+            @if (project.status === 'completed') {
+              <div class="delivery-badge">
+                <i class="modus-icons">check_circle</i>
+                <span>Project delivered on {{ formatDate(project.actualCompletion || project.estimatedCompletion) }}</span>
               </div>
-              <modus-wc-progress
-                [minValue]="0"
-                [maxValue]="100"
-                [value]="project.completion"
-                size="default">
-              </modus-wc-progress>
-            </div>
+            } @else {
+              <div class="progress-section">
+                <div class="progress-header">
+                  <span class="progress-label">Progress</span>
+                  <span class="progress-percentage">{{ project.completion }}%</span>
+                </div>
+                <modus-wc-progress
+                  [minValue]="0"
+                  [maxValue]="100"
+                  [value]="project.completion"
+                  size="default">
+                </modus-wc-progress>
+              </div>
+            }
+            }
           </div>
         </div>
         } @else {

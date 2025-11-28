@@ -240,7 +240,6 @@ export const MOCK_PROJECTS: Project[] = [
     projectManager: 'David Wilson',
     foreman: 'Sarah Johnson',
     generalContractor: 'Retail Development Co.',
-    projectPhoto: 'https://images.unsplash.com/photo-1604079628040-94301bb21b91?w=800&q=80',
     color: '#f57c00',
     tags: ['Retail', 'Renovation', 'On Hold', 'HVAC Upgrade'],
     buildingType: 'commercial',
