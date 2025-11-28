@@ -7,7 +7,7 @@
     </div>
     <div class="common-contentarea" style="width:100%">
         <mat-sidenav-container class="common-side-nav-container">
-            <mat-sidenav #drawer opened="true" mode="side" position="start" class="side-nav">
+            <mat-sidenav #drawer opened="true" mode="side" position="start" class="side-nav" [disableClose]="true">
                 <mat-nav-list>
                     <mat-list-item routerLink="details" 
                         queryParamsHandling="merge"

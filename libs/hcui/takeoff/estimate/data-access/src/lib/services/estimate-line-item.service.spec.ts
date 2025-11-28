@@ -804,6 +804,8 @@ describe('EstimateLineItemService', () => {
       workBreakdown2: { value: 'WBS2', action: WbsUpdateAction.Set },
       workBreakdown3: { value: 'WBS3', action: WbsUpdateAction.Set },
       workBreakdown4: { value: 'WBS4', action: WbsUpdateAction.Set },
+      workBreakdown5: { value: 'WBS5', action: WbsUpdateAction.Set },
+      workBreakdown6: { value: 'WBS6', action: WbsUpdateAction.Set },
     };
 
     const results = [];
@@ -822,6 +824,8 @@ describe('EstimateLineItemService', () => {
       WorkBreakdown2: wbsUpdateRequest.workBreakdown2,
       WorkBreakdown3: wbsUpdateRequest.workBreakdown3,
       WorkBreakdown4: wbsUpdateRequest.workBreakdown4,
+      WorkBreakdown5: wbsUpdateRequest.workBreakdown5,
+      WorkBreakdown6: wbsUpdateRequest.workBreakdown6,
     });
 
     request.flush(true);

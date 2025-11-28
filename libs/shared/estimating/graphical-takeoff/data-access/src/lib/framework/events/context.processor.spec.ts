@@ -243,32 +243,36 @@ describe('ContextProcessor', () => {
     });
 
     [
-      { groupType: AnnotationGroupType.lengthTakeoff, runLength: 3, expected: true },
-      { groupType: AnnotationGroupType.lineHighlighter, runLength: 3, expected: true },
-      { groupType: AnnotationGroupType.pathway, runLength: 3, expected: true },
-      { groupType: AnnotationGroupType.lengthTakeoff, runLength: 2, expected: false },
-      { groupType: AnnotationGroupType.lineHighlighter, runLength: 2, expected: false },
-      { groupType: AnnotationGroupType.pathway, runLength: 2, expected: false },
-      { groupType: AnnotationGroupType.freehandHighlighter, runLength: 0, expected: false },
-      { groupType: AnnotationGroupType.freehandHighlighter, runLength: 1, expected: true },
-      { groupType: AnnotationGroupType.pen, runLength: 1, expected: true },
-      { groupType: AnnotationGroupType.manualCountTakeoff, runLength: 0, expected: false },
-      { groupType: AnnotationGroupType.manualCountTakeoff, runLength: 1, expected: true },
-      { groupType: AnnotationGroupType.autoCountTakeoff, runLength: 1, expected: true },
-      { groupType: AnnotationGroupType.autoCountTakeoff, runLength: 0, expected: false },
-      { groupType: AnnotationGroupType.areaTakeoff, runLength: 0, expected: true },
-      { groupType: AnnotationGroupType.polygon, expected: true },
-      { groupType: AnnotationGroupType.polygonWorkspace, expected: true },
-      { groupType: AnnotationGroupType.avoidanceArea, runLength: 3, expected: true },
-      { groupType: AnnotationGroupType.avoidanceArea, runLength: 1, expected: false },
+      { groupType: AnnotationGroupType.areaTakeoff, runLength: 0, expected: false },
+      { groupType: AnnotationGroupType.areaTakeoff, runLength: 1, expected: true },
       { groupType: AnnotationGroupType.arrow, expected: false },
-      { groupType: MiscFabricGroupType.scaleCalibration, expected: false },
+      { groupType: AnnotationGroupType.autoCountTakeoff, runLength: 0, expected: false },
+      { groupType: AnnotationGroupType.autoCountTakeoff, runLength: 1, expected: true },
+      { groupType: AnnotationGroupType.avoidanceArea, runLength: 0, expected: false },
+      { groupType: AnnotationGroupType.avoidanceArea, runLength: 1, expected: true },
       { groupType: AnnotationGroupType.circle, expected: false },
       { groupType: AnnotationGroupType.dimension, expected: false },
+      { groupType: AnnotationGroupType.freehandHighlighter, runLength: 0, expected: false },
+      { groupType: AnnotationGroupType.freehandHighlighter, runLength: 1, expected: true },
+      { groupType: AnnotationGroupType.lengthTakeoff, runLength: 0, expected: false },
+      { groupType: AnnotationGroupType.lengthTakeoff, runLength: 1, expected: true },
+      { groupType: AnnotationGroupType.lineHighlighter, runLength: 0, expected: false },
+      { groupType: AnnotationGroupType.lineHighlighter, runLength: 1, expected: true },
       { groupType: AnnotationGroupType.linkedView, expected: false },
+      { groupType: AnnotationGroupType.manualCountTakeoff, runLength: 0, expected: false },
+      { groupType: AnnotationGroupType.manualCountTakeoff, runLength: 1, expected: true },
+      { groupType: AnnotationGroupType.note, expected: false },
+      { groupType: AnnotationGroupType.pathway, runLength: 0, expected: false },
+      { groupType: AnnotationGroupType.pathway, runLength: 1, expected: true },
+      { groupType: AnnotationGroupType.pen, runLength: 0, expected: false },
+      { groupType: AnnotationGroupType.pen, runLength: 1, expected: true },
+      { groupType: AnnotationGroupType.polygon, runLength: 0, expected: false },
+      { groupType: AnnotationGroupType.polygon, runLength: 1, expected: true },
+      { groupType: AnnotationGroupType.polygonWorkspace, runLength: 0, expected: false },
+      { groupType: AnnotationGroupType.polygonWorkspace, runLength: 1, expected: true },
       { groupType: AnnotationGroupType.rectangle, expected: false },
       { groupType: AnnotationGroupType.rectangularWorkspace, expected: false },
-      { groupType: AnnotationGroupType.note, expected: false },
+      { groupType: MiscFabricGroupType.scaleCalibration, expected: false },
     ].forEach((testCase) => {
       it(`should  be ${testCase.expected} if group type is "${testCase.groupType}" ${
         testCase.runLength ? `and has ${testCase.runLength} objects` : ''
@@ -1292,48 +1296,69 @@ describe('ContextProcessor', () => {
   describe('canConnectToEndpoint', () => {
     it('should return false if autoBranching is not enabled', () => {
       jest.spyOn(sharedGraphicalTakeoffFeatures, 'autoBranching').mockImplementation(signal(false));
-      const selectedObject = {} as FabricAnnotation;
-      const contextInfo = { activeRun: true, groups: [[selectedObject]], selectedObject } as ContextInfo;
+      const contextInfo = {
+        activeRun: true,
+        objects: [
+          { groupType: AnnotationGroupType.manualCountTakeoff } as FabricAnnotation,
+          { groupType: AnnotationGroupType.autoCountTakeoff } as FabricAnnotation,
+        ],
+      } as ContextInfo;
+
       const result = contextProcessor.canConnectToEndpoint(contextInfo);
+
       expect(result).toBe(false);
     });
 
     it('should return false if active run is in progress', () => {
-      const selectedObject = {} as FabricAnnotation;
-      const contextInfo = { activeRun: true, groups: [[selectedObject]], selectedObject } as ContextInfo;
+      const contextInfo = {
+        activeRun: true,
+        objects: [
+          { groupType: AnnotationGroupType.manualCountTakeoff } as FabricAnnotation,
+          { groupType: AnnotationGroupType.autoCountTakeoff } as FabricAnnotation,
+        ],
+      } as ContextInfo;
+
       const result = contextProcessor.canConnectToEndpoint(contextInfo);
+
       expect(result).toBe(false);
     });
 
-    it('should return false if not active run, but selected object is undefined', () => {
-      const contextInfo = { activeRun: false, groups: [] } as ContextInfo;
+    it('should return false if no selected objects', () => {
+      const contextInfo = { activeRun: false, objects: [] } as ContextInfo;
+
       const result = contextProcessor.canConnectToEndpoint(contextInfo);
+
       expect(result).toBe(false);
     });
 
-    it('should return false if not active run, but multiple groups are selected', () => {
-      const selectedObject = {} as FabricAnnotation;
-      const contextInfo = { activeRun: false, groups: [[selectedObject], []], selectedObject } as ContextInfo;
+    it('should return false if not all of the selected objects support connect to endpoint', () => {
+      const contextInfo = {
+        activeRun: false,
+        objects: [
+          { groupType: AnnotationGroupType.manualCountTakeoff } as FabricAnnotation,
+          { groupType: AnnotationGroupType.rectangle } as FabricAnnotation,
+        ],
+      } as ContextInfo;
+      jest.spyOn(annotationObjectInfo, 'supportConnectToEndpoint').mockReturnValueOnce(true).mockReturnValueOnce(false);
+
       const result = contextProcessor.canConnectToEndpoint(contextInfo);
+
       expect(result).toBe(false);
     });
 
-    it('should return true if not active run and the selected object supports connect to endpoint', () => {
-      const selectedObject = {} as FabricAnnotation;
-      const contextInfo = { activeRun: false, groups: [[selectedObject]], selectedObject } as ContextInfo;
+    it('should return true if all of the selected objects support connect to endpoint', () => {
+      const contextInfo = {
+        activeRun: false,
+        objects: [
+          { groupType: AnnotationGroupType.manualCountTakeoff } as FabricAnnotation,
+          { groupType: AnnotationGroupType.autoCountTakeoff } as FabricAnnotation,
+        ],
+      } as ContextInfo;
       jest.spyOn(annotationObjectInfo, 'supportConnectToEndpoint').mockReturnValue(true);
-      const result = contextProcessor.canConnectToEndpoint(contextInfo);
-      expect(result).toBe(true);
-      expect(annotationObjectInfo.supportConnectToEndpoint).toHaveBeenCalledWith(selectedObject);
-    });
 
-    it('should return false if not active run and the selected object does not support connect to endpoint', () => {
-      const selectedObject = {} as FabricAnnotation;
-      const contextInfo = { activeRun: false, groups: [[selectedObject]], selectedObject } as ContextInfo;
-      jest.spyOn(annotationObjectInfo, 'supportConnectToEndpoint').mockReturnValue(false);
       const result = contextProcessor.canConnectToEndpoint(contextInfo);
-      expect(result).toBe(false);
-      expect(annotationObjectInfo.supportConnectToEndpoint).toHaveBeenCalledWith(selectedObject);
+
+      expect(result).toBe(true);
     });
   });
 
