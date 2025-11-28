@@ -688,6 +688,43 @@ describe('EstimateComponent', () => {
         );
       });
     });
+
+    it('should request estimate data on init', () => {
+      const router = TestBed.inject(Router);
+      spyOnProperty(router, 'url', 'get').and.returnValue('/projects/1/estimates/2');
+      const estimate = new MEPEstimateDto();
+      estimate.id = '2';
+      estimate.projectId = '1';
+      estimate.name = 'estimate';
+      estimate.createdDate = new Date();
+      const estimateService = TestBed.inject(EstimateService);
+      const getByIdSpy = spyOn(estimateService, 'getById').and.returnValue(of(estimate) as any);
+      const multiWindowManager = TestBed.inject(MultiWindowManager) as any;
+      multiWindowManager.registerAsListener.calls.reset();
+      const viewState = TestBed.inject(ViewState);
+      const clearGridRowsSpy = spyOn(viewState, 'clearGridRows').and.stub();
+      const resetSpy = spyOn(component, 'resetForEstimate').and.stub();
+
+      component.ngOnInit();
+
+      expect(getByIdSpy).toHaveBeenCalledWith('2');
+      expect(multiWindowManager.registerAsListener).toHaveBeenCalledWith('2');
+      expect(clearGridRowsSpy).toHaveBeenCalled();
+      expect(resetSpy).toHaveBeenCalled();
+      expect((component as any).deleted).toBeFalse();
+    });
+
+    it('should not request estimate data on init when estimate is deleted', () => {
+      const router = TestBed.inject(Router);
+      spyOnProperty(router, 'url', 'get').and.returnValue('/projects/1/estimates/2');
+      const estimateService = TestBed.inject(EstimateService);
+      const getByIdSpy = spyOn(estimateService, 'getById').and.returnValue(of(undefined) as any);
+
+      component.ngOnInit();
+
+      expect(getByIdSpy).toHaveBeenCalledWith('2');
+      expect((component as any).deleted).toBeTrue();
+    });
   });
 
   it('loadEstimateData', fakeAsync(() => {
@@ -754,36 +791,6 @@ describe('EstimateComponent', () => {
         expect(ci.estimateItem).toBe(ei);
       });
     });
-  }));
-
-  it('should clear deleted flag when estimate metadata loads', fakeAsync(() => {
-    const estimateService = TestBed.inject(EstimateService);
-    const estimateDto = new MEPEstimateDto();
-    estimateDto.id = 'est-1';
-    estimateDto.name = 'Loaded Estimate';
-    estimateDto.projectId = 'proj-1';
-    estimateDto.createdDate = new Date();
-    spyOn(estimateService, 'getById').and.returnValue(of(estimateDto));
-
-    component.deleted = true;
-
-    component.getEstimateData();
-    tick();
-
-    expect(component.deleted).toBeFalse();
-  }));
-
-  it('should flag deleted when estimate metadata missing', fakeAsync(() => {
-    const estimateService = TestBed.inject(EstimateService);
-    spyOn(estimateService, 'getById').and.returnValue(of(undefined));
-
-    spyOn<any>(component, 'setEstimateMetadata').and.stub();
-    spyOn(component, 'loadEstimateData').and.stub();
-
-    component.getEstimateData();
-    tick();
-
-    expect(component.deleted).toBeTrue();
   }));
 
   it('doProcessAddedEstimateItems', () => {

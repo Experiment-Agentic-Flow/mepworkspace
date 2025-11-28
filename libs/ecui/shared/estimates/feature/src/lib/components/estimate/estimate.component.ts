@@ -1193,6 +1193,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         this.getEstimateData();
       }
     });
+    
     this.getEstimateData();
     this.navigationFacade.setIsSidebarExpanded(false);
 
@@ -1301,7 +1302,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     return eid;
   }
 
-  getEstimateData() {
+  private getEstimateData() {
     const estimateId = this.parseEstimateIdFromRouter();
     this.multiWindowManager.registerAsListener(estimateId);
 
@@ -1311,11 +1312,12 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
     //Load the estimate metadata first in order to prepare the projects views in advance
     this.estimateService.getById(estimateId).subscribe((estimate) => {
-      this.deleted = (estimate == undefined);
-      if(this.deleted) {
+      if (estimate) {
+        this.deleted = false;
         this.setEstimateMetadata(estimate);
         this.loadEstimateData(estimate.id, estimate.projectId);
       } else {
+        this.deleted = true;
         this.estimateIsLoading.set(false);
       }
     });
