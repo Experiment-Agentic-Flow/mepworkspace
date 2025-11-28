@@ -390,6 +390,13 @@
                     [required]="true"
                     (inputChange)="onModusInputChange('name', $event)"
                   ></modus-wc-text-input>
+                  @if (validationErrors().name) {
+                    <modus-wc-input-feedback 
+                      [message]="validationErrors().name"
+                      level="error"
+                      icon="warning">
+                    </modus-wc-input-feedback>
+                  }
                 </div>
 
                 <!-- Project Number Components -->
@@ -410,6 +417,13 @@
                       [required]="true"
                       (inputChange)="onModusInputChange('sequence', $event)"
                     ></modus-wc-text-input>
+                    @if (validationErrors().sequence) {
+                      <modus-wc-input-feedback 
+                        [message]="validationErrors().sequence"
+                        level="error"
+                        icon="warning">
+                      </modus-wc-input-feedback>
+                    }
                   </div>
                   <div class="form-field">
                     <modus-wc-text-input
@@ -427,17 +441,6 @@
                     [value]="projectNumber()"
                     [disabled]="true"
                   ></modus-wc-text-input>
-                </div>
-
-                <!-- Location -->
-                <div class="form-field">
-                  <modus-wc-select
-                    label="Location"
-                    [options]="locationOptions"
-                    [value]="newProject().locationRegion || ''"
-                    [required]="true"
-                    (valueChange)="onModusSelectChange('locationRegion', $event)"
-                  ></modus-wc-select>
                 </div>
 
                 <!-- Project Photo -->
@@ -462,16 +465,30 @@
                       label="Start Date"
                       [value]="newProject().startDate"
                       [required]="true"
-                      (valueChange)="onModusDateChange('startDate', $event)"
+                      (inputChange)="onModusDateChange('startDate', $event)"
                     ></modus-wc-date>
+                    @if (validationErrors().startDate) {
+                      <modus-wc-input-feedback 
+                        [message]="validationErrors().startDate"
+                        level="error"
+                        icon="warning">
+                      </modus-wc-input-feedback>
+                    }
                   </div>
                   <div class="form-field">
                     <modus-wc-date
                       label="End Date"
-                      [value]="newProject().endDate"
+                      [value]="newProject().estimatedCompletion"
                       [required]="true"
-                      (valueChange)="onModusDateChange('endDate', $event)"
+                      (inputChange)="onModusDateChange('estimatedCompletion', $event)"
                     ></modus-wc-date>
+                    @if (validationErrors().estimatedCompletion) {
+                      <modus-wc-input-feedback 
+                        [message]="validationErrors().estimatedCompletion"
+                        level="error"
+                        icon="warning">
+                      </modus-wc-input-feedback>
+                    }
                   </div>
                 </div>
 
@@ -479,10 +496,93 @@
                 <div class="form-field">
                   <modus-wc-select
                     label="Project Type"
-                    [options]="buildingTypeOptions"
-                    [value]="newProject().buildingType || ''"
-                    (valueChange)="onModusSelectChange('buildingType', $event)"
+                    placeholder="Please select"
+                    [options]="projectTypeSelectOptions"
+                    [value]="newProject().projectType || ''"
+                    [required]="true"
+                    (inputChange)="onModusSelectChange('projectType', $event)"
                   ></modus-wc-select>
+                  @if (validationErrors().projectType) {
+                    <modus-wc-input-feedback 
+                      [message]="validationErrors().projectType"
+                      level="error"
+                      icon="warning">
+                    </modus-wc-input-feedback>
+                  }
+                </div>
+              </div>
+
+              <!-- Project Location -->
+              <div class="form-section">
+                <h3 class="section-title">Project Location</h3>
+                
+                <!-- Region / Location -->
+                <div class="form-field">
+                  <modus-wc-select
+                    label="Region / Location"
+                    placeholder="Please select"
+                    [options]="locationOptions"
+                    [value]="newProject().locationRegion || ''"
+                    [required]="true"
+                    (inputChange)="onModusSelectChange('locationRegion', $event)"
+                  ></modus-wc-select>
+                  @if (validationErrors().locationRegion) {
+                    <modus-wc-input-feedback 
+                      [message]="validationErrors().locationRegion"
+                      level="error"
+                      icon="warning">
+                    </modus-wc-input-feedback>
+                  }
+                </div>
+                
+                <!-- Address Line 1 -->
+                <div class="form-field">
+                  <modus-wc-text-input
+                    label="Address Line 1"
+                    placeholder="Street address"
+                    [value]="newProject().addressLine1 || ''"
+                    (valueChange)="onModusTextInputChange('addressLine1', $event)"
+                  ></modus-wc-text-input>
+                </div>
+
+                <!-- Address Line 2 -->
+                <div class="form-field">
+                  <modus-wc-text-input
+                    label="Address Line 2"
+                    placeholder="Apartment, suite, unit, building, floor, etc."
+                    [value]="newProject().addressLine2 || ''"
+                    (valueChange)="onModusTextInputChange('addressLine2', $event)"
+                  ></modus-wc-text-input>
+                </div>
+
+                <!-- City and State (Two-Column Grid) -->
+                <div class="form-row form-row-two">
+                  <div class="form-field">
+                    <modus-wc-text-input
+                      label="City"
+                      placeholder="City"
+                      [value]="newProject().city || ''"
+                      (valueChange)="onModusTextInputChange('city', $event)"
+                    ></modus-wc-text-input>
+                  </div>
+                  <div class="form-field">
+                    <modus-wc-text-input
+                      label="State / Province"
+                      placeholder="State or Province"
+                      [value]="newProject().state || ''"
+                      (valueChange)="onModusTextInputChange('state', $event)"
+                    ></modus-wc-text-input>
+                  </div>
+                </div>
+
+                <!-- ZIP / Postal Code -->
+                <div class="form-field">
+                  <modus-wc-text-input
+                    label="ZIP / Postal Code"
+                    placeholder="ZIP or Postal Code"
+                    [value]="newProject().postalCode || ''"
+                    (valueChange)="onModusTextInputChange('postalCode', $event)"
+                  ></modus-wc-text-input>
                 </div>
               </div>
 
@@ -1265,11 +1365,10 @@
     (buttonClick)="closeCreateModal()">
     Cancel
   </modus-wc-button>
-  <modus-wc-button
+  <modus-wc-button 
     footer 
     color="primary" 
     size="sm"
-    [disabled]="!isFormValid()"
     (buttonClick)="createProject()">
     Create Project
   </modus-wc-button>

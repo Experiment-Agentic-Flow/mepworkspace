@@ -46,21 +46,25 @@
             <!-- Tabs -->
             <div class="tabs-container">
               <div class="tabs">
-                <!-- Corsa Views Tab -->
-                <button 
-                  class="tab" 
-                  [class.active]="activeTab() === 'corsa-views'" 
-                  (click)="onTabChange('corsa-views')">
-                  Corsa Views
-                </button>
+                <!-- Corsa_ProjectDetails_CorsaViews: Corsa Views Tab -->
+                @if (showCorsaViews()) {
+                  <button 
+                    class="tab" 
+                    [class.active]="activeTab() === 'corsa-views'" 
+                    (click)="onTabChange('corsa-views')">
+                    Corsa Views
+                  </button>
+                }
                 
-                <!-- Files Tab -->
-                <button 
-                  class="tab" 
-                  [class.active]="activeTab() === 'files'" 
-                  (click)="onTabChange('files')">
-                  Files
-                </button>
+                <!-- Corsa_ProjectDetails_FilesTab: Files Tab -->
+                @if (showFilesTab()) {
+                  <button 
+                    class="tab" 
+                    [class.active]="activeTab() === 'files'" 
+                    (click)="onTabChange('files')">
+                    Files
+                  </button>
+                }
                 
                 <!-- Work Packages Tab -->
                 <button 
@@ -86,7 +90,7 @@
             </div>
 
             <!-- Filter Toolbar for Files Tab -->
-      @if (activeTab() === 'files') {
+      @if (activeTab() === 'files' && showFilesTab()) {
         <div class="filter-toolbar">
           <div class="filter-toolbar-main">
             <!-- File Type Multi-Select Filter (always visible) -->
@@ -181,8 +185,8 @@
     <!-- Scrollable Content Area -->
     <div class="scrollable-content">
       <!-- Corsa Views Tab -->
-      <!-- Corsa Views Content -->
-      @if (activeTab() === 'corsa-views') {
+      <!-- Corsa_ProjectDetails_CorsaViews: Corsa Views Content -->
+      @if (activeTab() === 'corsa-views' && showCorsaViews()) {
         <div class="corsa-views-section">
           <div class="section-header">
             <div class="header-left">
@@ -290,8 +294,8 @@
       }
 
       <!-- Files Tab -->
-      <!-- Files Content -->
-      @if (activeTab() === 'files') {
+      <!-- Corsa_ProjectDetails_FilesTab: Files Content -->
+      @if (activeTab() === 'files' && showFilesTab()) {
         <div class="files-section">
           <!-- Files Accordions -->
           @for (source of fileSources(); track source.name) {
@@ -354,24 +358,27 @@
                     <!-- Spacer -->
                     <div style="flex: 1;"></div>
                     
-                    <div class="view-toggle-group">
-                      <modus-wc-button
-                        [variant]="viewMode() === 'grid' ? 'fill' : 'outlined'"
-                        color="tertiary"
-                        size="sm"
-                        ariaLabel="Grid view"
-                        (buttonClick)="viewMode.set('grid')">
-                        <i class="modus-icons">view_grid</i>
-                      </modus-wc-button>
-                      <modus-wc-button
-                        [variant]="viewMode() === 'list' ? 'fill' : 'outlined'"
-                        color="tertiary"
-                        size="sm"
-                        ariaLabel="List view"
-                        (buttonClick)="viewMode.set('list')">
-                        <i class="modus-icons">view_list</i>
-                      </modus-wc-button>
-                    </div>
+                    <!-- View Toggle (always visible when feature flag enabled) -->
+                    @if (showViewToggle()) {
+                      <div class="view-toggle-group">
+                        <modus-wc-button
+                          [variant]="viewMode() === 'grid' ? 'fill' : 'outlined'"
+                          color="tertiary"
+                          size="sm"
+                          ariaLabel="Grid view"
+                          (buttonClick)="viewMode.set('grid')">
+                          <i class="modus-icons">view_grid</i>
+                        </modus-wc-button>
+                        <modus-wc-button
+                          [variant]="viewMode() === 'list' ? 'fill' : 'outlined'"
+                          color="tertiary"
+                          size="sm"
+                          ariaLabel="List view"
+                          (buttonClick)="viewMode.set('list')">
+                          <i class="modus-icons">view_list</i>
+                        </modus-wc-button>
+                      </div>
+                    }
                   </div>
                   
                   @if (items.folders.length === 0 && items.files.length === 0) {
@@ -1272,6 +1279,17 @@
       }
 
       <!-- Activity Tab -->
+      <!-- Fallback: When Corsa Views tab is disabled -->
+      @if (activeTab() === 'corsa-views' && !showCorsaViews()) {
+        <div class="fallback-content">
+          <div class="fallback-message">
+            <i class="modus-icons fallback-icon">view_in_ar</i>
+            <h3>Corsa Views</h3>
+            <p>This feature is currently unavailable.</p>
+          </div>
+        </div>
+      }
+      
       @if (activeTab() === 'activity') {
         <div class="tab-content">
           <div class="coming-soon">
@@ -1353,7 +1371,7 @@
     </div>
 
     <!-- Right Sidebar -->
-    <!-- Project Details Sidebar -->
+    <!-- Corsa_ProjectDetails_Sidebar: Project Details Sidebar -->
     <div class="sidebar">
       <div class="sidebar-content">
         <h3 class="sidebar-title">Project Details</h3>

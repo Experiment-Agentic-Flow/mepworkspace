@@ -1,0 +1,1851 @@
+<div class="settings-container">
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="header-content">
+      <div>
+        <h1>Settings</h1>
+        <p class="subtitle">Manage your sandbox preferences and configuration</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Layout with Side Navigation -->
+  <div class="settings-layout">
+    <!-- Side Navigation -->
+    <nav class="settings-nav">
+      <ul class="nav-list">
+        @for (group of navGroups; track group.id) {
+          <li class="nav-group">
+            <!-- Group Header (clickable to expand/collapse) -->
+            <button 
+              class="nav-group-header"
+              [class.expanded]="isGroupExpanded(group.id)"
+              (click)="toggleGroup(group.id)">
+              <i class="modus-icons nav-icon">{{ group.icon }}</i>
+              <span class="nav-label">{{ group.label }}</span>
+              <i class="modus-icons expand-icon">
+                {{ isGroupExpanded(group.id) ? 'expand_less' : 'expand_more' }}
+              </i>
+            </button>
+            
+            <!-- Sub-items (shown when expanded) -->
+            @if (isGroupExpanded(group.id)) {
+              <ul class="nav-sub-list">
+                @for (item of group.items; track item.id) {
+                  <li class="nav-sub-item">
+                    <button 
+                      class="nav-sub-link"
+                      [class.active]="isActive(item.id)"
+                      (click)="setActiveSection(item.id)">
+                      <span class="nav-sub-label">{{ item.label }}</span>
+                    </button>
+                  </li>
+                }
+              </ul>
+            }
+          </li>
+        }
+      </ul>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="settings-main">
+      <!-- Profile Section -->
+      @if (activeSection() === 'profile') {
+        <div class="content-section">
+          <div class="section-title">
+            <div>
+              <h2>Profile</h2>
+              <p class="section-description">Manage your personal profile information</p>
+            </div>
+          </div>
+          <div class="settings-section">
+            <div class="section-content profile-form">
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">Full Name</label>
+                  <modus-wc-text-input
+                    [value]="fullName"
+                    (valueChange)="onFullNameChange($event)"
+                    placeholder="John Doe">
+                  </modus-wc-text-input>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Email Address</label>
+                  <modus-wc-text-input
+                    [value]="emailAddress"
+                    type="email"
+                    (valueChange)="onEmailChange($event)"
+                    placeholder="john.doe@example.com">
+                  </modus-wc-text-input>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">Phone Number</label>
+                  <modus-wc-text-input
+                    [value]="phoneNumber"
+                    type="tel"
+                    (valueChange)="onPhoneChange($event)"
+                    placeholder="+1 (555) 123-4567">
+                  </modus-wc-text-input>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Company</label>
+                  <modus-wc-text-input
+                    [value]="company"
+                    (valueChange)="onCompanyChange($event)"
+                    placeholder="Trimble Inc.">
+                  </modus-wc-text-input>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group form-group-half">
+                  <label class="form-label">Role</label>
+                  <modus-wc-text-input
+                    [value]="role"
+                    (valueChange)="onRoleChange($event)"
+                    placeholder="Project Manager">
+                  </modus-wc-text-input>
+                </div>
+              </div>
+              <div class="settings-actions">
+                <modus-wc-button variant="outlined" color="secondary" size="md" (buttonClick)="onReset()">
+                  Reset to Defaults
+                </modus-wc-button>
+                <modus-wc-button variant="fill" color="primary" size="md" (buttonClick)="onSave()">
+                  <i class="modus-icons button-icon">save</i>
+                  Save Changes
+                </modus-wc-button>
+              </div>
+            </div>
+          </div>
+        </div>
+      }
+
+      <!-- Preferences Section -->
+      @if (activeSection() === 'preferences') {
+        <div class="content-section">
+          <div class="section-title">
+            <div>
+              <h2>Preferences</h2>
+              <p class="section-description">Customize your application preferences</p>
+            </div>
+          </div>
+          <div class="settings-section">
+            <div class="section-content preferences-form">
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">Language</label>
+                  <modus-wc-select 
+                    [options]="languageOptions"
+                    [value]="language"
+                    (valueChange)="onLanguageChange($event)">
+                  </modus-wc-select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Timezone</label>
+                  <modus-wc-select 
+                    [options]="timezoneOptions"
+                    [value]="timezone"
+                    (valueChange)="onTimezoneChange($event)">
+                  </modus-wc-select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Date Format</label>
+                  <modus-wc-select 
+                    [options]="dateFormatOptions"
+                    [value]="dateFormat"
+                    (valueChange)="onDateFormatChange($event)">
+                  </modus-wc-select>
+                </div>
+              </div>
+              <div class="setting-row">
+                <div class="setting-info">
+                  <label class="setting-label">Auto-Save</label>
+                  <p class="setting-description">Automatically save changes as you work</p>
+                </div>
+                <modus-wc-switch 
+                  [attr.checked]="autoSave"
+                  (switchClick)="onAutoSaveChange($event)">
+                </modus-wc-switch>
+              </div>
+              <div class="setting-row">
+                <div class="setting-info">
+                  <label class="setting-label">Theme</label>
+                  <p class="setting-description">Choose your preferred theme</p>
+                </div>
+                <modus-wc-select 
+                  [options]="themeOptions"
+                  [value]="theme"
+                  (valueChange)="onThemeChange($event)"
+                  style="min-width: 200px;">
+                </modus-wc-select>
+              </div>
+              <div class="settings-actions">
+                <modus-wc-button variant="outlined" color="secondary" size="md" (buttonClick)="onReset()">
+                  Reset to Defaults
+                </modus-wc-button>
+                <modus-wc-button variant="fill" color="primary" size="md" (buttonClick)="onSave()">
+                  <i class="modus-icons button-icon">save</i>
+                  Save Changes
+                </modus-wc-button>
+              </div>
+            </div>
+          </div>
+        </div>
+      }
+
+      <!-- Notifications Section -->
+      @if (activeSection() === 'notifications') {
+        <div class="content-section">
+          <div class="section-title">
+            <div>
+              <h2>Notifications</h2>
+              <p class="section-description">Control how you receive notifications</p>
+            </div>
+          </div>
+          <div class="settings-section">
+            <div class="section-content">
+              <div class="notification-item">
+                <div class="notification-info">
+                  <label class="notification-label">Email Notifications</label>
+                  <p class="notification-description">Receive updates and alerts via email</p>
+                </div>
+                <modus-wc-switch 
+                  [attr.checked]="emailNotifications"
+                  (switchClick)="onEmailNotificationsChange($event)">
+                </modus-wc-switch>
+              </div>
+              <div class="notification-item">
+                <div class="notification-info">
+                  <label class="notification-label">Push Notifications</label>
+                  <p class="notification-description">Receive browser push notifications</p>
+                </div>
+                <modus-wc-switch 
+                  [attr.checked]="pushNotifications"
+                  (switchClick)="onPushNotificationsChange($event)">
+                </modus-wc-switch>
+              </div>
+              <div class="notification-item">
+                <div class="notification-info">
+                  <label class="notification-label">Weekly Digest</label>
+                  <p class="notification-description">Get a weekly summary of activity</p>
+                </div>
+                <modus-wc-switch 
+                  [attr.checked]="weeklyDigest"
+                  (switchClick)="onWeeklyDigestChange($event)">
+                </modus-wc-switch>
+              </div>
+              <div class="settings-actions">
+                <modus-wc-button variant="outlined" color="secondary" size="md" (buttonClick)="onReset()">
+                  Reset to Defaults
+                </modus-wc-button>
+                <modus-wc-button variant="fill" color="primary" size="md" (buttonClick)="onSave()">
+                  <i class="modus-icons button-icon">save</i>
+                  Save Changes
+                </modus-wc-button>
+              </div>
+            </div>
+          </div>
+        </div>
+      }
+
+      <!-- Security Section -->
+      @if (activeSection() === 'security') {
+        <div class="content-section">
+          <div class="section-title">
+            <div>
+              <h2>Security</h2>
+              <p class="section-description">Manage your security and authentication settings</p>
+            </div>
+          </div>
+          <div class="settings-section">
+            <div class="section-content">
+              <div class="security-item">
+                <div class="security-info">
+                  <label class="security-label">Password</label>
+                  <p class="security-description">Change your password to keep your account secure</p>
+                </div>
+                <modus-wc-button 
+                  variant="outlined" 
+                  color="primary" 
+                  size="md"
+                  (buttonClick)="onChangePassword()">
+                  Change Password
+                </modus-wc-button>
+              </div>
+              <div class="security-item">
+                <div class="security-info">
+                  <label class="security-label">Two-Factor Authentication</label>
+                  <p class="security-description">Add an extra layer of security to your account</p>
+                </div>
+                <modus-wc-button 
+                  variant="outlined" 
+                  color="primary" 
+                  size="md"
+                  (buttonClick)="onEnable2FA()">
+                  Enable 2FA
+                </modus-wc-button>
+              </div>
+            </div>
+          </div>
+        </div>
+      }
+
+      <!-- Shop Structure Section -->
+      @if (activeSection() === 'shop-structure') {
+        <div class="content-section">
+          <div class="section-title">
+            <div>
+              <h2>Shop Structure</h2>
+              <p class="section-description">Configure your workshop hierarchy: workshops, departments, stations, and equipment</p>
+            </div>
+            <modus-wc-button color="primary" (buttonClick)="onAddWorkshop()">
+              Add Workshop
+            </modus-wc-button>
+          </div>
+          <div class="shop-structure">
+
+            @if (shopLoading()) {
+              <div class="loading-state">
+                <p>Loading shop structure...</p>
+              </div>
+            } @else {
+              <div class="tree-view">
+                @for (workshopNode of treeData(); track workshopNode.workshop.id) {
+                  <div class="tree-node workshop-node">
+                    <!-- Workshop Level -->
+                    <div class="node-header">
+                      <div class="node-left">
+                        <button class="expand-button" (click)="toggleWorkshop(workshopNode)">
+                          <i class="modus-icons">
+                            @if (workshopNode.isExpanded) { expand_more } @else { chevron_right }
+                          </i>
+                        </button>
+                        <i class="modus-icons node-icon workshop-icon">warehouse</i>
+                        
+                        @if (workshopNode.isEditing) {
+                          <input 
+                            type="text" 
+                            class="node-name-input"
+                            [value]="workshopNode.workshop.name"
+                            #workshopNameInput
+                            (keydown.enter)="onSaveWorkshop(workshopNode, workshopNameInput.value)"
+                            (keydown.escape)="onCancelWorkshop(workshopNode)"
+                            autofocus>
+                        } @else {
+                          <span 
+                            class="node-name editable"
+                            (click)="onEditWorkshop(workshopNode.workshop, workshopNode)"
+                            title="Click to edit">
+                            {{ workshopNode.workshop.name }}
+                          </span>
+                          <span class="badge badge-secondary">{{ workshopNode.workshop.code }}</span>
+                          <span class="badge" [class]="'badge-' + getStatusColor(workshopNode.workshop.status)">
+                            {{ getStatusText(workshopNode.workshop.status) }}
+                          </span>
+                        }
+                      </div>
+                      <div class="node-actions">
+                        @if (workshopNode.isEditing) {
+                          <button 
+                            class="icon-button success" 
+                            title="Save"
+                            (click)="onSaveWorkshop(workshopNode, workshopNameInput.value)">
+                            <i class="modus-icons">check</i>
+                          </button>
+                          <button 
+                            class="icon-button" 
+                            title="Cancel"
+                            (click)="onCancelWorkshop(workshopNode)">
+                            <i class="modus-icons">close</i>
+                          </button>
+                        } @else {
+                          <button 
+                            class="icon-button" 
+                            title="Add Department"
+                            (click)="onAddDepartment(workshopNode.workshop, workshopNode)">
+                            <i class="modus-icons">add</i>
+                          </button>
+                          <button 
+                            class="icon-button" 
+                            title="Edit Workshop"
+                            (click)="onEditWorkshop(workshopNode.workshop, workshopNode)">
+                            <i class="modus-icons">edit</i>
+                          </button>
+                          <button 
+                            class="icon-button danger" 
+                            title="Delete Workshop"
+                            (click)="onDeleteWorkshop(workshopNode.workshop)">
+                            <i class="modus-icons">delete</i>
+                          </button>
+                        }
+                      </div>
+                    </div>
+
+                    <!-- Departments under Workshop -->
+                    @if (workshopNode.isExpanded) {
+                      <div class="node-children">
+                        @for (departmentNode of workshopNode.departments; track departmentNode.department.id) {
+                          <div class="tree-node department-node">
+                            <!-- Department Level -->
+                            <div class="node-header">
+                              <div class="node-left">
+                                <button class="expand-button" (click)="toggleDepartment(departmentNode)">
+                                  <i class="modus-icons">
+                                    @if (departmentNode.isExpanded) { expand_more } @else { chevron_right }
+                                  </i>
+                                </button>
+                                <i class="modus-icons node-icon department-icon">category</i>
+                                
+                                @if (departmentNode.isEditing) {
+                                  <input 
+                                    type="text" 
+                                    class="node-name-input"
+                                    [value]="departmentNode.department.name"
+                                    #deptNameInput
+                                    (keydown.enter)="onSaveDepartment(departmentNode, deptNameInput.value)"
+                                    (keydown.escape)="onCancelDepartment(departmentNode)"
+                                    autofocus>
+                                } @else {
+                                  <span 
+                                    class="node-name editable"
+                                    (click)="onEditDepartment(departmentNode.department, departmentNode)"
+                                    title="Click to edit">
+                                    {{ departmentNode.department.name }}
+                                  </span>
+                                  <span class="badge badge-secondary">{{ departmentNode.stations.length }} stations</span>
+                                  <span class="badge" [class]="'badge-' + getStatusColor(departmentNode.department.status)">
+                                    {{ getStatusText(departmentNode.department.status) }}
+                                  </span>
+                                }
+                              </div>
+                              <div class="node-actions">
+                                @if (departmentNode.isEditing) {
+                                  <button 
+                                    class="icon-button success" 
+                                    title="Save"
+                                    (click)="onSaveDepartment(departmentNode, deptNameInput.value)">
+                                    <i class="modus-icons">check</i>
+                                  </button>
+                                  <button 
+                                    class="icon-button" 
+                                    title="Cancel"
+                                    (click)="onCancelDepartment(departmentNode)">
+                                    <i class="modus-icons">close</i>
+                                  </button>
+                                } @else {
+                                  <button 
+                                    class="icon-button" 
+                                    title="Add Station"
+                                    (click)="onAddStation(departmentNode.department, departmentNode)">
+                                    <i class="modus-icons">add</i>
+                                  </button>
+                                  <button 
+                                    class="icon-button" 
+                                    title="Edit Department"
+                                    (click)="onEditDepartment(departmentNode.department, departmentNode)">
+                                    <i class="modus-icons">edit</i>
+                                  </button>
+                                  <button 
+                                    class="icon-button danger" 
+                                    title="Delete Department"
+                                    (click)="onDeleteDepartment(departmentNode.department)">
+                                    <i class="modus-icons">delete</i>
+                                  </button>
+                                }
+                              </div>
+                            </div>
+
+                            <!-- Stations under Department -->
+                            @if (departmentNode.isExpanded) {
+                              <div class="node-children">
+                                @for (stationNode of departmentNode.stations; track stationNode.station.id) {
+                                  <div class="tree-node station-node">
+                                    <!-- Station Level -->
+                                    <div class="node-header">
+                                      <div class="node-left">
+                                        <button class="expand-button placeholder">
+                                          <i class="modus-icons">fiber_manual_record</i>
+                                        </button>
+                                        <i class="modus-icons node-icon station-icon">workstation</i>
+                                        
+                                        @if (stationNode.isEditing) {
+                                          <input 
+                                            type="text" 
+                                            class="node-name-input"
+                                            [value]="stationNode.station.name"
+                                            #stationNameInput
+                                            (keydown.enter)="onSaveStation(stationNode, stationNameInput.value)"
+                                            (keydown.escape)="onCancelStation(stationNode)"
+                                            autofocus>
+                                        } @else {
+                                          <span 
+                                            class="node-name editable"
+                                            (click)="onEditStation(stationNode.station, stationNode)"
+                                            title="Click to edit">
+                                            {{ stationNode.station.name }}
+                                          </span>
+                                          @if (stationNode.station.equipmentCount !== undefined && stationNode.station.equipmentCount > 0) {
+                                            <span class="badge badge-secondary">{{ stationNode.station.equipmentCount }} equipment</span>
+                                          }
+                                          <span class="badge" [class]="'badge-' + getStatusColor(stationNode.station.status)">
+                                            {{ getStatusText(stationNode.station.status) }}
+                                          </span>
+                                          @if (stationNode.station.currentUtilization !== undefined) {
+                                            <span class="utilization">{{ stationNode.station.currentUtilization }}% utilized</span>
+                                          }
+                                        }
+                                      </div>
+                                      <div class="node-actions">
+                                        @if (stationNode.isEditing) {
+                                          <button 
+                                            class="icon-button success" 
+                                            title="Save"
+                                            (click)="onSaveStation(stationNode, stationNameInput.value)">
+                                            <i class="modus-icons">check</i>
+                                          </button>
+                                          <button 
+                                            class="icon-button" 
+                                            title="Cancel"
+                                            (click)="onCancelStation(stationNode)">
+                                            <i class="modus-icons">close</i>
+                                          </button>
+                                        } @else {
+                                          <button 
+                                            class="icon-button" 
+                                            title="Edit Station"
+                                            (click)="onEditStation(stationNode.station, stationNode)">
+                                            <i class="modus-icons">edit</i>
+                                          </button>
+                                          <button 
+                                            class="icon-button danger" 
+                                            title="Delete Station"
+                                            (click)="onDeleteStation(stationNode.station)">
+                                            <i class="modus-icons">delete</i>
+                                          </button>
+                                        }
+                                      </div>
+                                    </div>
+                                  </div>
+                                }
+                              </div>
+                            }
+                          </div>
+                        }
+                      </div>
+                    }
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        </div>
+      }
+
+      <!-- Team Members Section -->
+      @if (activeSection() === 'team-members') {
+        <div class="content-section">
+          <div class="section-title">
+            <div>
+              <h2>Team Members</h2>
+              <p class="section-description">Manage workshop personnel and their assignments</p>
+            </div>
+            <modus-wc-button 
+              color="primary"
+              (buttonClick)="onCreateTeamMember()">
+              Add Team Member
+            </modus-wc-button>
+          </div>
+          <div class="team-member-list-container">
+
+            <!-- Search and Filters -->
+            <div class="filters-section">
+              <!-- Search -->
+              <div class="search-box">
+                <modus-wc-text-input
+                  [value]="teamSearchQuery()"
+                  (valueChange)="onTeamSearchChange($event)"
+                  placeholder="Search by name or email..."
+                  size="medium"
+                  [includeSearchIcon]="true">
+                </modus-wc-text-input>
+              </div>
+
+              <!-- Filter Dropdowns -->
+              <div class="filter-dropdowns">
+                <!-- Workshop Filter -->
+                <div class="custom-dropdown">
+                  <modus-wc-button variant="outlined" color="tertiary" size="md" (buttonClick)="toggleWorkshopFilter()">
+                    {{ getWorkshopFilterLabel() }}
+                    <i class="modus-icons" style="margin-left: 8px">
+                      @if (showWorkshopDropdown()) { expand_less } @else { expand_more }
+                    </i>
+                  </modus-wc-button>
+                  @if (showWorkshopDropdown()) {
+                    <div class="dropdown-menu">
+                      <div class="dropdown-item" [class.active]="selectedWorkshopFilter() === 'all'" (click)="selectWorkshopFilter('all')">
+                        All Workshops
+                      </div>
+                      @for (workshop of workshops(); track workshop.id) {
+                        <div class="dropdown-item" [class.active]="selectedWorkshopFilter() === workshop.id" (click)="selectWorkshopFilter(workshop.id)">
+                          {{ workshop.name }}
+                        </div>
+                      }
+                    </div>
+                  }
+                </div>
+
+                <!-- Role Filter -->
+                <div class="custom-dropdown">
+                  <modus-wc-button variant="outlined" color="tertiary" size="md" (buttonClick)="toggleRoleFilter()">
+                    {{ getRoleFilterLabel() }}
+                    <i class="modus-icons" style="margin-left: 8px">
+                      @if (showRoleDropdown()) { expand_less } @else { expand_more }
+                    </i>
+                  </modus-wc-button>
+                  @if (showRoleDropdown()) {
+                    <div class="dropdown-menu">
+                      <div class="dropdown-item" [class.active]="roleFilter() === 'all'" (click)="selectRoleFilter('all')">
+                        All Roles
+                      </div>
+                      @for (role of roleOptions; track role) {
+                        <div class="dropdown-item" [class.active]="roleFilter() === role" (click)="selectRoleFilter(role)">
+                          {{ role }}
+                        </div>
+                      }
+                    </div>
+                  }
+                </div>
+
+                <!-- Status Filter -->
+                <div class="custom-dropdown">
+                  <modus-wc-button variant="outlined" color="tertiary" size="md" (buttonClick)="toggleStatusFilter()">
+                    {{ getStatusFilterLabel() }}
+                    <i class="modus-icons" style="margin-left: 8px">
+                      @if (showStatusDropdown()) { expand_less } @else { expand_more }
+                    </i>
+                  </modus-wc-button>
+                  @if (showStatusDropdown()) {
+                    <div class="dropdown-menu">
+                      <div class="dropdown-item" [class.active]="statusFilter() === 'all'" (click)="selectStatusFilter('all')">
+                        All Statuses
+                      </div>
+                      @for (status of statusOptions; track status) {
+                        <div class="dropdown-item" [class.active]="statusFilter() === status" (click)="selectStatusFilter(status)">
+                          {{ status }}
+                        </div>
+                      }
+                    </div>
+                  }
+                </div>
+
+                <!-- Clear Filters -->
+                @if (hasActiveTeamFilters()) {
+                  <modus-wc-button 
+                    variant="text" 
+                    color="tertiary" 
+                    size="md"
+                    (buttonClick)="clearTeamFilters()">
+                    Clear All
+                  </modus-wc-button>
+                }
+              </div>
+            </div>
+
+            <!-- Active Filters Display -->
+            @if (hasActiveTeamFilters()) {
+              <div class="active-filters">
+                <span class="filters-label">Active Filters:</span>
+                <div class="filter-chips">
+                  @if (teamSearchQuery()) {
+                    <modus-wc-badge color="primary" size="small">Search: {{ teamSearchQuery() }}</modus-wc-badge>
+                  }
+                  @if (selectedWorkshopFilter() !== 'all') {
+                    <modus-wc-badge color="primary" size="small">Workshop: {{ getWorkshopFilterLabel() }}</modus-wc-badge>
+                  }
+                  @if (roleFilter() !== 'all') {
+                    <modus-wc-badge color="primary" size="small">Role: {{ roleFilter() }}</modus-wc-badge>
+                  }
+                  @if (statusFilter() !== 'all') {
+                    <modus-wc-badge color="primary" size="small">Status: {{ statusFilter() }}</modus-wc-badge>
+                  }
+                </div>
+              </div>
+            }
+
+            <!-- Results Count -->
+            <div class="results-info">
+              Showing {{ filteredTeamMembers().length }} of {{ teamMembers().length }} team members
+            </div>
+
+            <!-- Loading State -->
+            @if (teamLoading()) {
+              <div class="loading-state">
+                <p>Loading team members...</p>
+              </div>
+            }
+
+            <!-- Team Members Grid -->
+            @if (!teamLoading() && filteredTeamMembers().length > 0) {
+              <div class="team-members-grid">
+                @for (member of filteredTeamMembers(); track member.id) {
+                  <div class="team-member-card">
+                    <!-- Header with Avatar and Basic Info -->
+                    <div class="card-header">
+                      <div class="avatar-section">
+                        <div class="avatar" [style.background-color]="getTeamMemberAvatarColor(member)">
+                          {{ getTeamMemberInitials(member) }}
+                        </div>
+                        <div class="header-info">
+                          <h3>{{ member.firstName }} {{ member.lastName }}</h3>
+                          <p class="role">{{ member.role }}</p>
+                        </div>
+                      </div>
+                      <modus-wc-badge 
+                        [color]="getTeamMemberStatusColor(member.status)" 
+                        size="small">
+                        {{ member.status }}
+                      </modus-wc-badge>
+                    </div>
+
+                    <!-- Contact Information -->
+                    <div class="card-section">
+                      <div class="info-row">
+                        <i class="modus-icons">email</i>
+                        <span class="info-value">{{ member.email }}</span>
+                      </div>
+                      @if (member.phone) {
+                        <div class="info-row">
+                          <i class="modus-icons">phone</i>
+                          <span class="info-value">{{ member.phone }}</span>
+                        </div>
+                      }
+                    </div>
+
+                    <!-- Certifications -->
+                    @if (member.certifications && member.certifications.length > 0) {
+                      <div class="card-section">
+                        <div class="certifications">
+                          <i class="modus-icons">badge</i>
+                          <div class="cert-list">
+                            @for (cert of member.certifications; track cert.id) {
+                              <modus-wc-badge color="secondary" size="small">{{ cert.name }}</modus-wc-badge>
+                            }
+                          </div>
+                        </div>
+                      </div>
+                    }
+
+                    <!-- Skills -->
+                    @if (member.skills && member.skills.length > 0) {
+                      <div class="card-section">
+                        <div class="skills-label">
+                          <i class="modus-icons">build</i>
+                          <span>Skills</span>
+                        </div>
+                        <div class="skills-list">
+                          @for (skill of member.skills; track skill.id) {
+                            <span class="skill-tag">{{ skill.name }}</span>
+                          }
+                        </div>
+                      </div>
+                    }
+
+                    <!-- Workshop Assignments -->
+                    <div class="card-section">
+                      <div class="info-row">
+                        <i class="modus-icons">factory</i>
+                        <span class="info-label">{{ member.workshopIds.length > 1 ? 'Workshops:' : 'Workshop:' }}</span>
+                        <span class="info-value">{{ getAllWorkshopNames(member) }}</span>
+                      </div>
+                    </div>
+
+                    <!-- Current Assignment -->
+                    @if (member.currentStationId) {
+                      <div class="card-section assignment-section">
+                        <i class="modus-icons">work</i>
+                        <span class="info-label">Current Station:</span>
+                        <span class="info-value">{{ member.currentStationId }}</span>
+                      </div>
+                    }
+
+                    <!-- Availability -->
+                    @if (!member.availability.isAvailable) {
+                      <div class="card-section">
+                        @if (member.availability.availableFrom) {
+                          <div class="info-row">
+                            <i class="modus-icons">schedule</i>
+                            <span class="info-label">Available From:</span>
+                            <span class="info-value">{{ formatDate(member.availability.availableFrom) }}</span>
+                          </div>
+                        }
+                        @if (member.availability.unavailableReason) {
+                          <div class="info-row">
+                            <i class="modus-icons">info</i>
+                            <span class="info-label">Status:</span>
+                            <span class="info-value">{{ member.availability.unavailableReason }}</span>
+                          </div>
+                        }
+                      </div>
+                    }
+
+                    <!-- Actions -->
+                    <div class="card-actions">
+                      <modus-wc-button 
+                        variant="outlined" 
+                        color="tertiary" 
+                        size="md" 
+                        (buttonClick)="onEditTeamMember(member)">
+                        Edit
+                      </modus-wc-button>
+                    </div>
+                  </div>
+                }
+              </div>
+            }
+
+            <!-- Empty State -->
+            @if (!teamLoading() && filteredTeamMembers().length === 0) {
+              <div class="empty-state">
+                <i class="modus-icons">people</i>
+                <h3>No team members found</h3>
+                <p>
+                  @if (hasActiveTeamFilters()) {
+                    Try adjusting your filters or search criteria
+                  } @else {
+                    Get started by adding your first team member
+                  }
+                </p>
+                @if (!hasActiveTeamFilters()) {
+                  <modus-wc-button 
+                    variant="solid" 
+                    color="primary" 
+                    size="md"
+                    (buttonClick)="onCreateTeamMember()">
+                    Add Team Member
+                  </modus-wc-button>
+                }
+              </div>
+            }
+          </div>
+        </div>
+      }
+
+      <!-- Workflows Section -->
+      @if (activeSection() === 'workflows') {
+        <div class="content-section">
+          <div class="section-title">
+            <div>
+              <h2>Workflows</h2>
+              <p class="section-description">Configure project workflows, approval processes, and task automation</p>
+            </div>
+          </div>
+          <div class="settings-section">
+            <div class="section-content">
+              <div class="notification-item">
+                <div class="notification-info">
+                  <label class="notification-label">Enable Workflows</label>
+                  <p class="notification-description">Activate workflow management for projects</p>
+                </div>
+                <modus-wc-switch 
+                  [attr.checked]="workflowsEnabled"
+                  (switchClick)="workflowsEnabled = !workflowsEnabled">
+                </modus-wc-switch>
+              </div>
+
+              <div class="notification-item">
+                <div class="notification-info">
+                  <label class="notification-label">Auto-Assign Tasks</label>
+                  <p class="notification-description">Automatically assign tasks based on role and availability</p>
+                </div>
+                <modus-wc-switch 
+                  [attr.checked]="autoAssignTasks"
+                  (switchClick)="autoAssignTasks = !autoAssignTasks">
+                </modus-wc-switch>
+              </div>
+
+              <div class="notification-item">
+                <div class="notification-info">
+                  <label class="notification-label">Require Approvals</label>
+                  <p class="notification-description">Require manager approval for stage transitions</p>
+                </div>
+                <modus-wc-switch 
+                  [attr.checked]="requireApprovals"
+                  (switchClick)="requireApprovals = !requireApprovals">
+                </modus-wc-switch>
+              </div>
+
+              <div class="form-group" style="margin-top: 1.5rem;">
+                <p class="section-description" style="margin-bottom: 1rem;">
+                  Configure workflow stages, approval hierarchies, and automation rules. Coming soon: Visual workflow designer.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      }
+
+      <!-- Users Section -->
+      @if (activeSection() === 'users') {
+        <div class="content-section">
+          <div class="section-title">
+            <div>
+              <h2>Users</h2>
+              <p class="section-description">
+                Manage user accounts and invitations ({{ activeUsersCount() }} active of {{ usersCount() }} total)
+              </p>
+            </div>
+            <modus-wc-button color="primary" (buttonClick)="onInviteUser()">
+              Invite User
+            </modus-wc-button>
+          </div>
+          <div class="users-panel">
+
+            <!-- Search -->
+            <div class="panel-search">
+              <modus-wc-text-input
+                [value]="userSearchQuery()"
+                (valueChange)="userSearchQuery.set($event.detail)"
+                placeholder="Search users by name, email, or role..."
+                size="medium"
+                [includeSearchIcon]="true">
+              </modus-wc-text-input>
+            </div>
+
+            <!-- Users List -->
+            <div class="users-list">
+              @for (user of filteredUsers(); track user.id) {
+                <div class="user-card">
+                  <div class="user-avatar-circle">
+                    <i class="modus-icons">person</i>
+                  </div>
+                  <div class="user-info">
+                    <div class="user-main-info">
+                      <h3 class="user-name">{{ user.name }}</h3>
+                      <modus-wc-badge [color]="getUserStatusColor(user.status)" size="small">
+                        {{ user.status }}
+                      </modus-wc-badge>
+                    </div>
+                    <p class="user-email">{{ user.email }}</p>
+                    <div class="user-meta">
+                      <span class="meta-item">
+                        <i class="modus-icons meta-icon">badge</i>
+                        {{ user.role }}
+                      </span>
+                      <span class="meta-item">
+                        <i class="modus-icons meta-icon">verified</i>
+                        {{ user.licenseType }}
+                      </span>
+                      <span class="meta-item">
+                        <i class="modus-icons meta-icon">schedule</i>
+                        Last active: {{ formatDate(user.lastActive) }}
+                      </span>
+                    </div>
+                  </div>
+                  <div class="user-actions">
+                    @if (user.status === 'pending') {
+                      <modus-wc-button
+                        variant="outlined"
+                        color="secondary"
+                        size="sm"
+                        (buttonClick)="onResendInvite(user)">
+                        Resend Invite
+                      </modus-wc-button>
+                    }
+                    <modus-wc-button
+                      variant="outlined"
+                      color="secondary"
+                      size="sm"
+                      (buttonClick)="onEditUser(user)">
+                      Edit
+                    </modus-wc-button>
+                    @if (user.status === 'active') {
+                      <modus-wc-button
+                        variant="outlined"
+                        color="danger"
+                        size="sm"
+                        (buttonClick)="onDeactivateUser(user)">
+                        Deactivate
+                      </modus-wc-button>
+                    }
+                  </div>
+                </div>
+              } @empty {
+                <div class="empty-state">
+                  <i class="modus-icons">people</i>
+                  <h3>No users found</h3>
+                  <p>Try adjusting your search criteria</p>
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+      }
+
+      <!-- Roles & Permissions Section -->
+      @if (activeSection() === 'roles-permissions') {
+        <div class="content-section">
+          <div class="section-title">
+            <div>
+              <h2>Roles & Permissions</h2>
+              <p class="section-description">Define roles and assign permissions</p>
+            </div>
+            <modus-wc-button color="primary" (buttonClick)="onCreateRole()">
+              Create Role
+            </modus-wc-button>
+          </div>
+          <div class="roles-panel">
+
+            <!-- Search -->
+            <div class="panel-search">
+              <modus-wc-text-input
+                [value]="roleSearchQuery()"
+                (valueChange)="roleSearchQuery.set($event.detail)"
+                placeholder="Search roles..."
+                size="medium"
+                [includeSearchIcon]="true">
+              </modus-wc-text-input>
+            </div>
+
+            <!-- Roles Grid -->
+            <div class="roles-grid">
+              @for (role of filteredRoles(); track role.id) {
+                <div class="role-card">
+                  <div class="role-header">
+                    <div class="role-icon-circle">
+                      <i class="modus-icons">user_permissions</i>
+                    </div>
+                    <h3 class="role-name">{{ role.name }}</h3>
+                    <modus-wc-badge color="secondary" size="small">
+                      {{ role.userCount }} users
+                    </modus-wc-badge>
+                  </div>
+                  <p class="role-description">{{ role.description }}</p>
+                  <div class="role-permissions">
+                    <h4 class="permissions-label">Permissions:</h4>
+                    <div class="permissions-list">
+                      @for (permission of role.permissions; track permission) {
+                        <span class="permission-chip">{{ permission }}</span>
+                      }
+                    </div>
+                  </div>
+                  <div class="role-actions">
+                    <modus-wc-button
+                      variant="outlined"
+                      color="secondary"
+                      size="sm"
+                      (buttonClick)="onEditRole(role)">
+                      Edit
+                    </modus-wc-button>
+                    <modus-wc-button
+                      variant="outlined"
+                      color="danger"
+                      size="sm"
+                      (buttonClick)="onDeleteRole(role)">
+                      Delete
+                    </modus-wc-button>
+                  </div>
+                </div>
+              } @empty {
+                <div class="empty-state">
+                  <i class="modus-icons">user_permissions</i>
+                  <h3>No roles found</h3>
+                  <p>Try adjusting your search criteria</p>
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+      }
+
+      <!-- Permissions Matrix Section -->
+      @if (activeSection() === 'permissions-matrix') {
+        <div class="content-section">
+          <div class="section-title">
+            <div>
+              <h2>Permission Matrix</h2>
+              <p class="section-description">View and manage role-based permissions across all categories</p>
+            </div>
+          </div>
+          <div class="matrix-panel">
+
+            <!-- Permission Matrix Table -->
+            <div class="permission-matrix-container">
+              @for (category of [PermissionCategory.Projects, PermissionCategory.Workshop, PermissionCategory.Reports, PermissionCategory.Users, PermissionCategory.Settings]; track category) {
+                <div class="matrix-category">
+                  <h3 class="category-title">{{ category }}</h3>
+                  <div class="matrix-table">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th class="permission-col">Permission</th>
+                          @for (roleMatrix of permissionMatrix(); track roleMatrix.roleId) {
+                            <th class="role-col">{{ roleMatrix.roleName }}</th>
+                          }
+                        </tr>
+                      </thead>
+                      <tbody>
+                        @for (permission of getPermissionsByCategory(category); track permission.id) {
+                          <tr>
+                            <td class="permission-name">
+                              <div class="permission-info">
+                                <span class="perm-name">{{ permission.name }}</span>
+                                <span class="perm-desc">{{ permission.description }}</span>
+                              </div>
+                            </td>
+                            @for (roleMatrix of permissionMatrix(); track roleMatrix.roleId) {
+                              <td class="permission-toggle">
+                                <button 
+                                  class="toggle-button"
+                                  [class.active]="hasPermissionInMatrix(roleMatrix.roleId, permission.id)"
+                                  (click)="togglePermission(roleMatrix.roleId, permission.id)"
+                                  [title]="hasPermissionInMatrix(roleMatrix.roleId, permission.id) ? 'Click to revoke' : 'Click to grant'">
+                                  <i class="modus-icons">
+                                    @if (hasPermissionInMatrix(roleMatrix.roleId, permission.id)) {
+                                      check_circle
+                                    } @else {
+                                      cancel_circle
+                                    }
+                                  </i>
+                                </button>
+                              </td>
+                            }
+                          </tr>
+                        }
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+      }
+
+      <!-- Licensing Section -->
+      @if (activeSection() === 'licensing') {
+        <div class="content-section">
+          <div class="section-title">
+            <div>
+              <h2>License Management</h2>
+              <p class="section-description">Manage license types and allocations</p>
+            </div>
+          </div>
+          <div class="licensing-panel">
+
+            <!-- License Cards -->
+            <div class="license-cards">
+              @for (license of licenseTypes(); track license.id) {
+                <div class="license-card">
+                  <div class="license-header">
+                    <div class="license-icon-circle">
+                      <i class="modus-icons">verified</i>
+                    </div>
+                    <div class="license-title-section">
+                      <h3 class="license-name">{{ license.name }}</h3>
+                      <p class="license-description">{{ license.description }}</p>
+                    </div>
+                  </div>
+
+                  <div class="license-usage">
+                    <div class="usage-info">
+                      <span class="usage-count">{{ license.assigned }} / {{ license.total }}</span>
+                      <span class="usage-label">licenses used</span>
+                    </div>
+                    <div class="usage-bar-container">
+                      <div
+                        class="usage-bar"
+                        [style.width.%]="getLicenseUtilization(license)"
+                        [style.background-color]="getLicenseUtilizationColor(getLicenseUtilization(license))">
+                      </div>
+                    </div>
+                    <span class="usage-percentage">{{ getLicenseUtilization(license) }}% utilized</span>
+                  </div>
+
+                  <div class="license-features">
+                    <h4 class="features-label">Included Features:</h4>
+                    <ul class="features-list">
+                      @for (feature of license.features; track feature) {
+                        <li class="feature-item">
+                          <i class="modus-icons feature-icon">check_circle</i>
+                          {{ feature }}
+                        </li>
+                      }
+                    </ul>
+                  </div>
+
+                  <div class="license-actions">
+                    <modus-wc-button
+                      variant="outlined"
+                      color="secondary"
+                      (buttonClick)="onManageLicense(license)">
+                      Manage Assignments
+                    </modus-wc-button>
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+      }
+
+      <!-- Tags Section -->
+      @if (activeSection() === 'tags') {
+        <div class="content-section">
+          <div class="section-title">
+            <div>
+              <h2>Tags</h2>
+              <p class="section-description">
+                Organize and categorize workshop items with flexible tags ({{ tags().length }} total)
+              </p>
+            </div>
+            <modus-wc-button color="primary" (buttonClick)="onCreateTag()">
+              Create Tag
+            </modus-wc-button>
+          </div>
+          <div class="tags-panel">
+
+            <!-- Search and Filters -->
+            <div class="tags-filters-row">
+              <div class="search-box">
+                <modus-wc-text-input
+                  [value]="tagSearchQuery()"
+                  (valueChange)="tagSearchQuery.set($event.detail)"
+                  placeholder="Search tags..."
+                  size="medium"
+                  [includeSearchIcon]="true">
+                </modus-wc-text-input>
+              </div>
+
+              <div class="filter-dropdowns">
+                <div class="custom-dropdown">
+                  <modus-wc-button variant="outlined" color="tertiary" size="md" (buttonClick)="toggleTagCategoryDropdown()">
+                    {{ getTagCategoryLabel() }}
+                    <i class="modus-icons" style="margin-left: 8px">
+                      @if (showTagCategoryDropdown()) { expand_less } @else { expand_more }
+                    </i>
+                  </modus-wc-button>
+                  @if (showTagCategoryDropdown()) {
+                    <div class="dropdown-menu">
+                      <div class="dropdown-item" [class.active]="categoryFilter() === 'all'" (click)="selectTagCategory('all')">
+                        All Categories
+                      </div>
+                      @for (category of categoryOptions; track category) {
+                        <div class="dropdown-item" [class.active]="categoryFilter() === category" (click)="selectTagCategory(category)">
+                          {{ formatTagCategory(category) }}
+                        </div>
+                      }
+                    </div>
+                  }
+                </div>
+
+                @if (hasActiveTagFilters()) {
+                  <modus-wc-button variant="text" color="tertiary" size="md" (buttonClick)="clearTagFilters()">
+                    Clear All
+                  </modus-wc-button>
+                }
+              </div>
+            </div>
+
+            <!-- Tags by Category -->
+            @if (filteredTags().length > 0) {
+              @for (categoryGroup of groupedTags(); track categoryGroup.category) {
+                <div class="category-section">
+                  <div class="category-header">
+                    <h3>{{ formatTagCategory(categoryGroup.category) }}</h3>
+                    <modus-wc-badge color="secondary" size="small">{{ categoryGroup.tags.length }}</modus-wc-badge>
+                  </div>
+                  <div class="tags-grid">
+                    @for (tag of categoryGroup.tags; track tag.id) {
+                      <div class="tag-card" [style.border-left-color]="tag.color">
+                        <div class="tag-header">
+                          <div class="tag-info">
+                            <div class="tag-color" [style.background-color]="tag.color"></div>
+                            <div class="tag-name-section">
+                              <h4>{{ tag.name }}</h4>
+                              <modus-wc-badge size="small" [color]="getTagScopeColor(tag)">
+                                {{ getTagScopeLabel(tag) }}
+                              </modus-wc-badge>
+                            </div>
+                          </div>
+                          <modus-wc-badge color="secondary" size="small">{{ tag.usageCount }}</modus-wc-badge>
+                        </div>
+
+                        @if (tag.description) {
+                          <p class="tag-description">{{ tag.description }}</p>
+                        }
+
+                        <div class="tag-actions">
+                          <button class="icon-button" (click)="onEditTag(tag)" title="Edit">
+                            <i class="modus-icons">edit</i>
+                          </button>
+                          <button class="icon-button delete" (click)="onDeleteTag(tag)" title="Delete">
+                            <i class="modus-icons">delete</i>
+                          </button>
+                        </div>
+                      </div>
+                    }
+                  </div>
+                </div>
+              }
+            } @else {
+              <div class="empty-state">
+                <i class="modus-icons">local_offer</i>
+                <h3>No tags found</h3>
+                <p>
+                  @if (hasActiveTagFilters()) {
+                    Try adjusting your filters or search criteria
+                  } @else {
+                    Get started by creating your first tag
+                  }
+                </p>
+                @if (!hasActiveTagFilters()) {
+                  <modus-wc-button variant="solid" color="primary" size="md" (buttonClick)="onCreateTag()">
+                    Create Tag
+                  </modus-wc-button>
+                }
+              </div>
+            }
+          </div>
+        </div>
+      }
+
+      <!-- Templates Section -->
+      @if (activeSection() === 'templates') {
+        <div class="content-section">
+          <div class="section-title">
+            <div>
+              <h2>Templates</h2>
+              <p class="section-description">Manage reusable templates for consistent workflows</p>
+            </div>
+            <modus-wc-button color="primary" (buttonClick)="onCreateTemplate()">
+              Create Template
+            </modus-wc-button>
+          </div>
+          <div class="templates-panel">
+
+            <!-- Search and Filters -->
+            <div class="templates-filters-row">
+              <div class="search-box">
+                <modus-wc-text-input
+                  [value]="templateSearchQuery()"
+                  (valueChange)="templateSearchQuery.set($event.detail)"
+                  placeholder="Search templates..."
+                  size="medium"
+                  [includeSearchIcon]="true">
+                </modus-wc-text-input>
+              </div>
+
+              <div class="filter-dropdowns">
+                <div class="custom-dropdown">
+                  <modus-wc-button variant="outlined" color="tertiary" size="md" (buttonClick)="toggleTemplateTypeDropdown()">
+                    {{ getTemplateTypeLabel() }}
+                    <i class="modus-icons" style="margin-left: 8px">
+                      @if (showTemplateTypeDropdown()) { expand_less } @else { expand_more }
+                    </i>
+                  </modus-wc-button>
+                  @if (showTemplateTypeDropdown()) {
+                    <div class="dropdown-menu">
+                      <div class="dropdown-item" [class.active]="templateTypeFilter() === 'all'" (click)="selectTemplateType('all')">
+                        All Types
+                      </div>
+                      @for (type of templateTypeOptions; track type) {
+                        <div class="dropdown-item" [class.active]="templateTypeFilter() === type" (click)="selectTemplateType(type)">
+                          {{ type }}
+                        </div>
+                      }
+                    </div>
+                  }
+                </div>
+
+                @if (hasActiveTemplateFilters()) {
+                  <modus-wc-button variant="text" color="tertiary" size="md" (buttonClick)="clearTemplateFilters()">
+                    Clear All
+                  </modus-wc-button>
+                }
+              </div>
+            </div>
+
+            <!-- Results Count -->
+            <div class="results-info">
+              Showing {{ filteredTemplates().length }} of {{ templates().length }} templates
+            </div>
+
+            <!-- Templates by Type -->
+            @if (filteredTemplates().length > 0) {
+              @for (typeGroup of groupedTemplates(); track typeGroup.type) {
+                <div class="category-section">
+                  <div class="category-header">
+                    <h3>{{ typeGroup.type }}</h3>
+                    <modus-wc-badge color="secondary" size="small">{{ typeGroup.templates.length }}</modus-wc-badge>
+                  </div>
+                  <div class="templates-grid">
+                    @for (template of typeGroup.templates; track template.id) {
+                      <div class="template-card">
+                        <div class="template-header">
+                          <div class="template-icon-circle">
+                            <i class="modus-icons">description</i>
+                          </div>
+                          <div class="template-info">
+                            <h4>{{ template.name }}</h4>
+                            <modus-wc-badge color="secondary" size="small">
+                              Used {{ template.usageCount }} times
+                            </modus-wc-badge>
+                          </div>
+                        </div>
+
+                        <p class="template-description">{{ template.description }}</p>
+
+                        <div class="template-meta">
+                          <span class="meta-item">
+                            <i class="modus-icons">person</i>
+                            {{ template.createdBy }}
+                          </span>
+                          @if (template.lastUsedAt) {
+                            <span class="meta-item">
+                              <i class="modus-icons">schedule</i>
+                              Last used: {{ formatDate(template.lastUsedAt) }}
+                            </span>
+                          }
+                        </div>
+
+                        <div class="template-actions">
+                          <modus-wc-button
+                            variant="outlined"
+                            color="secondary"
+                            size="sm"
+                            (buttonClick)="onDuplicateTemplate(template)">
+                            Duplicate
+                          </modus-wc-button>
+                          <modus-wc-button
+                            variant="outlined"
+                            color="secondary"
+                            size="sm"
+                            (buttonClick)="onEditTemplate(template)">
+                            Edit
+                          </modus-wc-button>
+                          <modus-wc-button
+                            variant="outlined"
+                            color="danger"
+                            size="sm"
+                            (buttonClick)="onDeleteTemplate(template)">
+                            Delete
+                          </modus-wc-button>
+                        </div>
+                      </div>
+                    }
+                  </div>
+                </div>
+              }
+            } @else {
+              <div class="empty-state">
+                <i class="modus-icons">description</i>
+                <h3>No templates found</h3>
+                <p>
+                  @if (hasActiveTemplateFilters()) {
+                    Try adjusting your filters or search criteria
+                  } @else {
+                    Get started by creating your first template
+                  }
+                </p>
+                @if (!hasActiveTemplateFilters()) {
+                  <modus-wc-button variant="solid" color="primary" size="md" (buttonClick)="onCreateTemplate()">
+                    Create Template
+                  </modus-wc-button>
+                }
+              </div>
+            }
+          </div>
+        </div>
+      }
+
+      <!-- CAD/BIM Integration Section -->
+      @if (activeSection() === 'cad-bim') {
+        <div class="content-section">
+          <div class="section-title">
+            <div>
+              <h2>CAD/BIM Integration</h2>
+              <p class="section-description">Connect with AutoCAD, Revit, Tekla, and other design tools</p>
+            </div>
+          </div>
+          <div class="settings-section">
+            <div class="section-content">
+              <!-- AutoCAD -->
+              <div class="notification-item">
+                <div class="notification-info">
+                  <label class="notification-label">AutoCAD Integration</label>
+                  <p class="notification-description">Enable two-way sync with AutoCAD drawings</p>
+                </div>
+                <modus-wc-switch 
+                  [attr.checked]="autocadEnabled"
+                  (switchClick)="autocadEnabled = !autocadEnabled">
+                </modus-wc-switch>
+              </div>
+
+              @if (autocadEnabled) {
+                <div class="form-group" style="margin-left: 2rem; margin-bottom: 1.5rem;">
+                  <modus-wc-text-input
+                    label="AutoCAD API Key"
+                    [value]="autocadApiKey"
+                    type="password"
+                    placeholder="Enter API key">
+                  </modus-wc-text-input>
+                </div>
+              }
+
+              <!-- Revit -->
+              <div class="notification-item">
+                <div class="notification-info">
+                  <label class="notification-label">Revit Integration</label>
+                  <p class="notification-description">Connect with Revit BIM models</p>
+                </div>
+                <modus-wc-switch 
+                  [attr.checked]="revitEnabled"
+                  (switchClick)="revitEnabled = !revitEnabled">
+                </modus-wc-switch>
+              </div>
+
+              @if (revitEnabled) {
+                <div class="form-group" style="margin-left: 2rem; margin-bottom: 1.5rem;">
+                  <modus-wc-text-input
+                    label="Revit API Key"
+                    [value]="revitApiKey"
+                    type="password"
+                    placeholder="Enter API key">
+                  </modus-wc-text-input>
+                </div>
+              }
+
+              <!-- Tekla -->
+              <div class="notification-item">
+                <div class="notification-info">
+                  <label class="notification-label">Tekla Structures Integration</label>
+                  <p class="notification-description">Sync with Tekla structural models</p>
+                </div>
+                <modus-wc-switch 
+                  [attr.checked]="teklaEnabled"
+                  (switchClick)="teklaEnabled = !teklaEnabled">
+                </modus-wc-switch>
+              </div>
+
+              @if (teklaEnabled) {
+                <div class="form-group" style="margin-left: 2rem; margin-bottom: 1.5rem;">
+                  <modus-wc-text-input
+                    label="Tekla API Key"
+                    [value]="teklaApiKey"
+                    type="password"
+                    placeholder="Enter API key">
+                  </modus-wc-text-input>
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+      }
+
+      <!-- Trimble Connect Section -->
+      @if (activeSection() === 'trimble-connect') {
+        <div class="content-section">
+          <div class="section-title">
+            <div>
+              <h2>Trimble Connect</h2>
+              <p class="section-description">Collaborate and share project data via Trimble Connect</p>
+            </div>
+          </div>
+          <div class="settings-section">
+            <div class="section-content">
+              <div class="notification-item">
+                <div class="notification-info">
+                  <label class="notification-label">Enable Trimble Connect</label>
+                  <p class="notification-description">Sync projects with Trimble Connect cloud</p>
+                </div>
+                <modus-wc-switch 
+                  [attr.checked]="trimbleConnectEnabled"
+                  (switchClick)="trimbleConnectEnabled = !trimbleConnectEnabled">
+                </modus-wc-switch>
+              </div>
+
+              @if (trimbleConnectEnabled) {
+                <div class="form-group" style="margin-bottom: 1.5rem;">
+                  <modus-wc-text-input
+                    label="Project ID"
+                    [value]="trimbleConnectProjectId"
+                    placeholder="Enter Trimble Connect Project ID">
+                  </modus-wc-text-input>
+                </div>
+
+                <div class="notification-item">
+                  <div class="notification-info">
+                    <label class="notification-label">Auto-Sync</label>
+                    <p class="notification-description">Automatically sync changes to Trimble Connect</p>
+                  </div>
+                  <modus-wc-switch 
+                    [attr.checked]="trimbleConnectAutoSync"
+                    (switchClick)="trimbleConnectAutoSync = !trimbleConnectAutoSync">
+                  </modus-wc-switch>
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+      }
+
+      <!-- ProjectSight Section -->
+      @if (activeSection() === 'projectsight') {
+        <div class="content-section">
+          <div class="section-title">
+            <div>
+              <h2>ProjectSight</h2>
+              <p class="section-description">Integrate with ProjectSight for construction management</p>
+            </div>
+          </div>
+          <div class="settings-section">
+            <div class="section-content">
+              <div class="notification-item">
+                <div class="notification-info">
+                  <label class="notification-label">Enable ProjectSight</label>
+                  <p class="notification-description">Connect with ProjectSight platform</p>
+                </div>
+                <modus-wc-switch 
+                  [attr.checked]="projectsightEnabled"
+                  (switchClick)="projectsightEnabled = !projectsightEnabled">
+                </modus-wc-switch>
+              </div>
+
+              @if (projectsightEnabled) {
+                <div class="form-group" style="margin-bottom: 1.5rem;">
+                  <modus-wc-text-input
+                    label="ProjectSight URL"
+                    [value]="projectsightUrl"
+                    placeholder="https://your-instance.projectsight.com">
+                  </modus-wc-text-input>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 1.5rem;">
+                  <modus-wc-text-input
+                    label="API Key"
+                    [value]="projectsightApiKey"
+                    type="password"
+                    placeholder="Enter API key">
+                  </modus-wc-text-input>
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+      }
+
+      <!-- AI Features Section -->
+      @if (activeSection() === 'ai-features') {
+        <div class="content-section">
+          <div class="section-title">
+            <h2>AI Features</h2>
+            <p class="section-description">Enable and configure AI-powered features</p>
+          </div>
+          <div class="settings-section">
+            <div class="section-content">
+              <div class="placeholder-content">
+                <i class="modus-icons placeholder-icon">auto_awesome</i>
+                <p>AI features configuration coming soon...</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      }
+
+      <!-- AI Behavior Section -->
+      @if (activeSection() === 'ai-behavior') {
+        <div class="content-section">
+          <div class="section-title">
+            <h2>AI Behavior</h2>
+            <p class="section-description">Customize AI behavior and responses</p>
+          </div>
+          <div class="settings-section">
+            <div class="section-content">
+              <div class="placeholder-content">
+                <i class="modus-icons placeholder-icon">settings_suggest</i>
+                <p>AI behavior settings coming soon...</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      }
+
+      <!-- AI Training Data Section -->
+      @if (activeSection() === 'ai-training') {
+        <div class="content-section">
+          <div class="section-title">
+            <h2>Training Data</h2>
+            <p class="section-description">Manage AI training data and model improvements</p>
+          </div>
+          <div class="settings-section">
+            <div class="section-content">
+              <div class="placeholder-content">
+                <i class="modus-icons placeholder-icon">school</i>
+                <p>Training data management coming soon...</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      }
+
+      <!-- AI API Settings Section -->
+      @if (activeSection() === 'ai-api') {
+        <div class="content-section">
+          <div class="section-title">
+            <h2>API Settings</h2>
+            <p class="section-description">Configure AI API endpoints and authentication</p>
+          </div>
+          <div class="settings-section">
+            <div class="section-content">
+              <div class="placeholder-content">
+                <i class="modus-icons placeholder-icon">api</i>
+                <p>API settings coming soon...</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      }
+
+      <!-- Advanced Section -->
+      @if (activeSection() === 'advanced') {
+        <div class="content-section">
+          <div class="section-title">
+            <div>
+              <h2>Advanced Settings</h2>
+              <p class="section-description">Advanced configuration options (TBD)</p>
+            </div>
+          </div>
+          <div class="settings-section">
+            <div class="section-content">
+              <div class="placeholder-content">
+                <i class="modus-icons placeholder-icon">code</i>
+                <p>Advanced settings coming soon...</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      }
+
+      <!-- Backup & Recovery Section -->
+      @if (activeSection() === 'backup-recovery') {
+        <div class="content-section">
+          <div class="section-title">
+            <div>
+              <h2>Backup & Recovery</h2>
+              <p class="section-description">Configure automatic backups, retention policies, and disaster recovery</p>
+            </div>
+          </div>
+          <div class="settings-section">
+            <div class="section-content">
+              <!-- Automatic Backup -->
+              <h3 style="font-size: 1rem; font-weight: 600; margin-bottom: 1rem; color: var(--modus-primary, #252a2e);">
+                Automatic Backup
+              </h3>
+              
+              <div class="notification-item">
+                <div class="notification-info">
+                  <label class="notification-label">Enable Automatic Backups</label>
+                  <p class="notification-description">Automatically backup system data on a regular schedule</p>
+                </div>
+                <modus-wc-switch 
+                  [attr.checked]="autoBackupEnabled"
+                  (switchClick)="autoBackupEnabled = !autoBackupEnabled">
+                </modus-wc-switch>
+              </div>
+
+              @if (autoBackupEnabled) {
+                <div class="form-row" style="margin-left: 2rem; margin-bottom: 1.5rem;">
+                  <div class="form-group">
+                    <label class="form-label">Backup Frequency</label>
+                    <select class="field-select" [(ngModel)]="backupFrequency">
+                      <option value="daily">Daily</option>
+                      <option value="weekly">Weekly</option>
+                      <option value="monthly">Monthly</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Backup Location</label>
+                    <select class="field-select" [(ngModel)]="backupLocation">
+                      <option value="cloud">Cloud Storage</option>
+                      <option value="local">Local Storage</option>
+                      <option value="both">Both</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="form-group" style="margin-left: 2rem; margin-bottom: 1.5rem;">
+                  <label class="form-label">Last Backup</label>
+                  <p style="margin: 0.5rem 0 0 0; font-size: 0.875rem; color: var(--modus-gray-7, #6a6e79);">
+                    {{ lastBackupDate | date:'medium' }}
+                  </p>
+                </div>
+              }
+
+              <!-- Backup Retention -->
+              <h3 style="font-size: 1rem; font-weight: 600; margin: 2rem 0 1rem 0; color: var(--modus-primary, #252a2e);">
+                Backup Retention Policy
+              </h3>
+              
+              <div class="form-group" style="margin-bottom: 1.5rem;">
+                <modus-wc-number-input
+                  label="Retention Period (days)"
+                  [value]="backupRetentionDays.toString()"
+                  [min]="7"
+                  [max]="365"
+                  helperText="Number of days to keep backup files (7-365)">
+                </modus-wc-number-input>
+              </div>
+
+              <!-- Disaster Recovery -->
+              <h3 style="font-size: 1rem; font-weight: 600; margin: 2rem 0 1rem 0; color: var(--modus-primary, #252a2e);">
+                Disaster Recovery
+              </h3>
+              
+              <div class="notification-item">
+                <div class="notification-info">
+                  <label class="notification-label">Disaster Recovery Mode</label>
+                  <p class="notification-description">Enable advanced disaster recovery procedures and off-site replication</p>
+                </div>
+                <modus-wc-switch 
+                  [attr.checked]="disasterRecoveryEnabled"
+                  (switchClick)="disasterRecoveryEnabled = !disasterRecoveryEnabled">
+                </modus-wc-switch>
+              </div>
+
+              @if (disasterRecoveryEnabled) {
+                <div class="form-group" style="margin-left: 2rem; margin-top: 1rem;">
+                  <p class="section-description">
+                    Disaster recovery includes: Geographic redundancy, real-time replication, automated failover, and point-in-time recovery.
+                    Contact your system administrator for DR configuration.
+                  </p>
+                </div>
+              }
+
+              <!-- Data Migration -->
+              <h3 style="font-size: 1rem; font-weight: 600; margin: 2rem 0 1rem 0; color: var(--modus-primary, #252a2e);">
+                Data Migration
+              </h3>
+              
+              <div class="form-group">
+                <p class="section-description" style="margin-bottom: 1rem;">
+                  Import and export data for system migrations, archival, or integration with external systems.
+                </p>
+                <div style="display: flex; gap: 1rem;">
+                  <modus-wc-button variant="outlined" color="secondary">
+                    Export Data
+                  </modus-wc-button>
+                  <modus-wc-button variant="outlined" color="secondary">
+                    Import Data
+                  </modus-wc-button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      }
+    </main>
+  </div>
+</div>

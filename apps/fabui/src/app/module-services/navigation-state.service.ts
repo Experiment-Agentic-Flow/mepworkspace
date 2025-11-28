@@ -84,10 +84,11 @@ export class NavigationStateService implements StateService {
                   dataProductId: 'projectsDemo',
                 },
                 this.viewer3D(),
+                this.settings(),
                 // this.mikeTest1(),
-                this.mikeTest2(),
-                this.mikeTest3(),
-                this.mikeTest4(),
+                // this.mikeTest2(),
+                // this.mikeTest3(),
+                // this.mikeTest4(),
                 // this.mikeTest5(),
               ],
               dataProductId: 'sandbox',
@@ -105,6 +106,17 @@ export class NavigationStateService implements StateService {
       icon: 'cube',
       items: [],
       dataProductId: 'viewer3d',
+    };
+  }
+
+  private settings(): Menu {
+    return {
+      id: 'settings',
+      text: 'Settings',
+      link: '/sandbox/settings',
+      icon: 'settings',
+      items: [],
+      dataProductId: 'settings',
     };
   }
 
