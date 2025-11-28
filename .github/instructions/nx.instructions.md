@@ -138,14 +138,7 @@ Responsible for providing state / operations for external features to consume
 
 ### Rules
 
-1. Feature libs MAY depend on UI, Utilities, Data-Access, Models, and API of the same domain (and shared domain libs tagged as shared).
-2. UI libs MAY depend only on Utilities and Models of the same domain or shared libs. UI libs MUST NOT depend on Feature, Data-Access, or API.
-3. Data-Access libs MAY depend only on Utilities, Models, and API of the same domain or shared libs. Data-Access libs MUST NOT depend on Feature or UI.
-4. Utilities libs MAY depend only on Models of the same domain or shared libs. Utilities libs MUST NOT depend on Feature, UI, Data-Access, or API.
-5. Models libs MAY depend only on API and shared abstractions. Models libs MUST NOT depend on Feature, UI, Data-Access, or Utilities.
-6. API libs MAY depend only on Utilities and shared abstractions. API libs expose contracts only; no runtime coupling upward. API is not a subfolder of Utilities.
-7. Avoid cross-domain feature-to-feature imports; use shared abstractions or API contracts for cross-domain communication.
-8. No circular dependencies (Nx will flag—treat as build break).
+All library and application dependencies must follow the Nx module boundaries enforced in the .eslintrc.json file. These boundaries ensure each project only depends on allowed domains and types, maintaining a clean, scalable architecture. For details on specific constraints, refer directly to the .eslintrc.json configuration.
 
 ### Tagging & Enforcement (Recommended)
 
