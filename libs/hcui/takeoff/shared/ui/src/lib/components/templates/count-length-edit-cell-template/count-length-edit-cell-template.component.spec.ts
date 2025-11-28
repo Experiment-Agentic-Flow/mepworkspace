@@ -14,6 +14,7 @@ describe('CountLengthEditCellTemplateComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
+        CountLengthEditCellTemplateComponent,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
@@ -22,7 +23,6 @@ describe('CountLengthEditCellTemplateComponent', () => {
           },
         }),
       ],
-      declarations: [CountLengthEditCellTemplateComponent],
       providers: [provideNgReflectAttributes()],
     }).compileComponents();
   });
@@ -243,5 +243,24 @@ describe('CountLengthEditCellTemplateComponent', () => {
       component.onDataChange({ value: input }, cellInfo);
       expect(cellInfo.setValue).toHaveBeenCalledWith(expected);
     });
+  });
+
+  describe('onEditorInitialized', () => {
+    it('should select the input element when editor is initialized', (done) => {
+      const selectMock = jest.fn();
+      const inputElement = document.createElement('input');
+      inputElement.select = selectMock;
+      const componentMock = {
+        element: jest.fn(() => ({ querySelector: jest.fn(() => inputElement) })),
+      };
+
+      component.onEditorInitialized({ component: componentMock });
+      
+      requestAnimationFrame(() => {
+        expect(componentMock.element).toHaveBeenCalled();
+        expect(selectMock).toHaveBeenCalled();
+        done();
+      });
+    });  
   });
 });

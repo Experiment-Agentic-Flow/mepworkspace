@@ -3,16 +3,11 @@ import {
   Annotation,
   AnnotationGroup,
   AnnotationGroupProps,
-  AnnotationGroupType,
-  CommonTakeoffAnnotationProps,
   LegacyAnnotation,
   TakeoffAnnotation,
   UngroupedAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { cloneDeep } from 'lodash';
-import { AnnotationObjectInfo } from './canvas/annotation.object.info';
-
-export type SerializedAnnotationObject = Partial<UngroupedAnnotation> & { rawShape: string };
 
 @Injectable({
   providedIn: 'root',
@@ -40,103 +35,6 @@ export class AnnotationSerializer {
   ];
 
   private readonly ALLOWED_NULL_PROPERTIES: (keyof LegacyAnnotation)[] = ['baseStrokeDashArray'];
-
-  constructor(private annotationObjectInfo: AnnotationObjectInfo) {}
-
-  serializeObject(obj): SerializedAnnotationObject {
-    let rawShape = JSON.stringify(obj);
-    const shape = JSON.parse(rawShape);
-    const coords = this.annotationObjectInfo.getAbsoluteCoords(obj);
-    shape.left = coords.left;
-    shape.top = coords.top;
-    if (shape.groupType === AnnotationGroupType.freehandHighlighter) {
-      shape.highlighterPath = JSON.stringify(shape.path);
-    } else if (shape.groupType === AnnotationGroupType.pen) {
-      shape.penPath = JSON.stringify(shape.path);
-    }
-    rawShape = JSON.stringify(shape);
-
-    return {
-      adder: obj.adder,
-      area: obj.area,
-      baseFill: obj.baseFill,
-      baseStroke: obj.baseStroke,
-      baseStrokeDashArray: obj.baseStrokeDashArray,
-      baseVertexStroke: obj.baseVertexStroke,
-      circleStyle: obj.circleStyle,
-      counted: obj.counted,
-      detailScale: obj.detailScale,
-      elevation: obj.elevation,
-      groupId: obj.groupId,
-      groupType: obj.groupType,
-      hidden: obj.hidden,
-      id: obj.id,
-      isIsometric: obj.isIsometric,
-      label: obj.label,
-      layerId: obj.layerId,
-      length: obj.length,
-      linkedView: obj.linkedView,
-      locked: obj.locked,
-      multiDrawingLink: obj.multiDrawingLink,
-      multiPageId: obj.multiPageId,
-      opacity: obj.opacity,
-      ordinal: obj.ordinal,
-      pointText: obj.pointText,
-      radius: obj.radius,
-      rawLength: obj.rawLength,
-      rawShape,
-      sourceName: obj.sourceName,
-      styleId: obj.styleId,
-      subJobId: obj.subJobId,
-      symbolPointId: obj.symbolPointId,
-      takeoffId: obj.takeoffId,
-      totalIsoLength: obj.totalIsoLength,
-      type: obj.type,
-      userId: obj.userId,
-      userName: obj.userName,
-      workspaceId: obj.workspaceId,
-    };
-  }
-
-  /**
-   * Creates a partial annotation group from the given objects containing raw shapes (serialized fabric objects).
-   * @param newTakeoffId if given, sets the takeoffId of every annotation
-   */
-  groupObjects<TAnnotation extends Annotation = Annotation>(
-    objects: { rawShape: string }[],
-    newTakeoffId?: string
-  ): Partial<AnnotationGroup<TAnnotation>> {
-    const rawShapes = objects.map((obj) => obj.rawShape);
-    return this.groupRawShapes<TAnnotation>(rawShapes, newTakeoffId);
-  }
-
-  /**
-   * Creates a partial annotation group from the given raw shapes (serialized fabric objects).
-   * @param newTakeoffId if given, sets the takeoffId of every annotation
-   */
-  groupRawShapes<TAnnotation extends Annotation = Annotation>(
-    rawShapes: string[],
-    newTakeoffId?: string
-  ): Partial<AnnotationGroup<TAnnotation>> {
-    const group: Partial<AnnotationGroup<TAnnotation>> = {};
-
-    group.annotations = rawShapes.map((rawShape) => {
-      const annotation = this.tryParseRawShape<TAnnotation>(rawShape);
-      if (!annotation) {
-        return null;
-      }
-
-      this.groupAnnotation(annotation, group);
-
-      if (newTakeoffId) {
-        (annotation as CommonTakeoffAnnotationProps).takeoffId = newTakeoffId;
-      }
-
-      return annotation;
-    });
-
-    return group;
-  }
 
   /**
    * Creates a partial annotation group from the given ungrouped annotations (serialized fabric objects).
@@ -199,39 +97,6 @@ export class AnnotationSerializer {
     return result;
   }
 
-  getAnnotationObjectsAsAnnotationGroup<TAnnotation extends Annotation = Annotation>(
-    objects: SerializedAnnotationObject[],
-    activeDrawingId: string,
-    estimateId: string,
-    subJobId: string,
-    existingGroup?: AnnotationGroup<TAnnotation>
-  ): AnnotationGroup<TAnnotation> {
-    const partialGroup = this.groupObjects<TAnnotation>(objects);
-    partialGroup.totalIsoLength = partialGroup?.annotations[1]?.isIsometric
-      ? this.tryParseRawShape(objects[1].rawShape)?.totalIsoLength
-      : null;
-    let annotationGroup: AnnotationGroup<TAnnotation>;
-
-    if (existingGroup) {
-      const groupClone = cloneDeep(existingGroup);
-      annotationGroup = {
-        ...groupClone,
-        ...partialGroup,
-      };
-    } else {
-      annotationGroup = {
-        ...partialGroup,
-        id: objects[0].groupId,
-        drawingId: activeDrawingId,
-        estimateId,
-        estimateLineItemId: (objects[0] as TakeoffAnnotation).takeoffId,
-        multiPageId: objects[0].multiPageId,
-        subJobId,
-      } as AnnotationGroup<TAnnotation>;
-    }
-    return annotationGroup;
-  }
-
   private groupAnnotation<TAnnotation extends Annotation = Annotation>(
     annotation: UngroupedAnnotation<TAnnotation>,
     group: Partial<AnnotationGroup<TAnnotation>>
@@ -265,13 +130,5 @@ export class AnnotationSerializer {
         delete annotation[key];
       }
     });
-  }
-
-  private tryParseRawShape<TAnnotation extends Annotation = Annotation>(doc: string) {
-    try {
-      return JSON.parse(doc) as UngroupedAnnotation<TAnnotation>;
-    } catch (err) {
-      return null;
-    }
   }
 }

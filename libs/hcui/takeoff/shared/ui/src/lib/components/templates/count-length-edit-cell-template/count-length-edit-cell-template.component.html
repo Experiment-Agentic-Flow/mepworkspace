@@ -1,4 +1,4 @@
-<div *transloco="let t; read: 'estimateTakeoffFeature'">
+<div *transloco="let t; read: 'takeoffSharedUi'">
   <div
     class="count-length-edit-template"
     *dxTemplate="let cell of 'countLengthEditCellTemplate'"
@@ -47,6 +47,7 @@
         id="unlinedCellText"
         [value]="loadCellLookupData(cell)?.cellText"
         (onValueChanged)="onDataChange($event, cell)"
+        (onInitialized)="onEditorInitialized($event)"
       >
       </dx-number-box>
     </ng-template>

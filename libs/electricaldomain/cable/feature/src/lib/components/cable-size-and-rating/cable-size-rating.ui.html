@@ -15,7 +15,7 @@
                 </div>
             </div>
              @let isDisabled = cableSize.setting.isAuto || !isInputEnabledSignal();
-            <div class="dropdown-input-container" [ngClass]="{'disabled' : isDisabled }" style="width: 224px;">
+            <div class="dropdown-input-container" [ngClass]="{'disabled' : isDisabled }" style="width: 100%;">
                 <mat-select id="sizerating" class="dropdown-input-text dropdown-icon-16" [ngModel]="getDisplayedSelectedSizeId(cableSize.setting, cableSize.opts)"
                     (selectionChange)="onUpdateSizeId($event)" [ngClass]="{'disabled' : cableSize.setting.isAuto}"
                     [disabled] = isDisabled>

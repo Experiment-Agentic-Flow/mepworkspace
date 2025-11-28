@@ -290,6 +290,19 @@ export abstract class SharedGraphicalTakeoffApi {
   abstract updateSelectionRectangleStatus(status: SelectionRectangleStatus, rectangleId: string, text?: string): void;
 
   abstract setShowAddEndpointPopup(show: boolean): void;
+
+  /**
+   * Highlights a measurement on the canvas by drawing an outline around it.
+   * Used for hover interactions where the measurement should be temporarily highlighted without selection.
+   *
+   * @param measurementId - The id of the measurement to highlight
+   */
+  abstract highlightMeasurementOnHover(measurementId: string): void;
+
+  /**
+   * Clears any measurement highlight that was drawn on the canvas.
+   */
+  abstract clearMeasurementHighlight(): void;
 }
 
 /**

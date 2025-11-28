@@ -21,9 +21,11 @@ export abstract class ApplicationSettingsApi {
 
   abstract readonly companyDetails: Signal<CompanyDetails>;
 
-  abstract readonly companyDetailsError: Signal<any>;
+  abstract readonly isCompanyDetailsLoaded: Signal<boolean>;
 
   abstract saveCompanyDetails(companyDetails): void;
 
-  abstract loadCompanyDetails(customerId :string): void;
+  abstract readonly companyDetailsError: Signal<any>;
+
+  abstract loadCompanyDetails(customerId: string): void;
 }
