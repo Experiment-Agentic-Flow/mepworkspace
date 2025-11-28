@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, signal } from '@angular/core';
 import { select, Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
 import { Project } from '../models/project.model';
@@ -15,6 +15,10 @@ export class DataAccessFacade {
   public readonly tasks$: Observable<Task[]>;
   public readonly loading$: Observable<boolean>;
   public readonly error$: Observable<any>;
+
+  // Sandbox & Mock Data mode flags
+  public readonly sandboxMode = signal<boolean>(false);
+  public readonly mockDataMode = signal<boolean>(false);
 
   constructor(private store: Store) {
     this.sampleStrings$ = this.store.pipe(select(sampleQuery.getSampleStrings));
@@ -43,5 +47,25 @@ export class DataAccessFacade {
 
   public createProject(project: Partial<Project>): void {
     this.store.dispatch(DataAccessActions.createProject({ project }));
+  }
+
+  // Enable sandbox mode
+  public setSandboxMode(enabled: boolean): void {
+    this.sandboxMode.set(enabled);
+  }
+
+  // Enable mock data mode
+  public setMockDataMode(enabled: boolean): void {
+    this.mockDataMode.set(enabled);
+  }
+
+  // Reset sandbox mode
+  public resetSandboxMode(): void {
+    this.sandboxMode.set(false);
+  }
+
+  // Enable mock data mode
+  public resetMockDataMode(): void {
+    this.mockDataMode.set(false);
   }
 }
