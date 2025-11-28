@@ -13,6 +13,7 @@ import { TranslocoModule } from '@jsverse/transloco';
 import {
   ModusWcBadge,
   ModusWcButton,
+  ModusWcInputFeedback,
   ModusWcCheckbox,
   ModusWcDate,
   ModusWcLoader,
@@ -49,6 +50,7 @@ interface SelectOption {
     ModusWcCheckbox,
     ModusWcDate,
     ModusWcNumberInput,
+    ModusWcInputFeedback,
   ],
   templateUrl: './projects-demo.component.html',
   styleUrls: ['./projects-demo.component.scss'],
@@ -81,6 +83,7 @@ export class ProjectsDemoComponent implements OnInit {
 
   // Location options for dropdown
   locationOptions = [
+    { value: '', label: 'Please select' },
     { value: 'north-america', label: 'North America' },
     { value: 'europe', label: 'Europe' },
     { value: 'asia', label: 'Asia' },
@@ -98,6 +101,11 @@ export class ProjectsDemoComponent implements OnInit {
     name: '',
     location: '',
     locationRegion: '',
+    addressLine1: '',
+    addressLine2: '',
+    city: '',
+    state: '',
+    postalCode: '',
     description: '',
     status: ProjectStatus.Planning,
     priority: ProjectPriority.Medium,
@@ -166,6 +174,25 @@ export class ProjectsDemoComponent implements OnInit {
     { value: 'industrial', label: 'Industrial' },
     { value: 'residential', label: 'Residential' },
     { value: 'infrastructure', label: 'Infrastructure' },
+  ];
+
+  // Project type options for select dropdown
+  projectTypeSelectOptions = [
+    { value: '', label: 'Please select' },
+    { value: 'Pipe', label: 'Pipe' },
+    { value: 'Mechanical', label: 'Mechanical' },
+    { value: 'Fire Protection', label: 'Fire Protection' },
+    { value: 'HVAC', label: 'HVAC' },
+    { value: 'Plumbing', label: 'Plumbing' },
+    { value: 'Electrical', label: 'Electrical' },
+    { value: 'Structural', label: 'Structural' },
+    { value: 'Sheet Metal', label: 'Sheet Metal' },
+    { value: 'Ductwork', label: 'Ductwork' },
+    { value: 'Sprinkler', label: 'Sprinkler' },
+    { value: 'Commercial', label: 'Commercial' },
+    { value: 'Industrial', label: 'Industrial' },
+    { value: 'Residential', label: 'Residential' },
+    { value: 'Infrastructure', label: 'Infrastructure' },
   ];
 
   materialOptions: SelectOption[] = [
@@ -343,6 +370,14 @@ export class ProjectsDemoComponent implements OnInit {
     this.applyFilters();
   }
 
+  onSearchInputChange(event: any): void {
+    // Get value from the input element
+    const value = (event.target as HTMLInputElement)?.value || '';
+    const searchTerm = value.toLowerCase().trim();
+    this.searchTerm.set(searchTerm);
+    this.applyFilters();
+  }
+
   onViewModeChange(mode: 'grid' | 'list'): void {
     this.viewMode.set(mode);
   }
@@ -370,15 +405,56 @@ export class ProjectsDemoComponent implements OnInit {
       filtered = filtered.filter((p) => p.priority === priority);
     }
 
-    // Apply search filter
+    // Apply search filter - searches across multiple project fields
     const search = this.searchTerm();
     if (search) {
-      filtered = filtered.filter(
-        (p) =>
+      filtered = filtered.filter((p) => {
+        // Search in basic fields
+        const matchesBasic =
           p.name.toLowerCase().includes(search) ||
           p.location.toLowerCase().includes(search) ||
-          p.description.toLowerCase().includes(search)
-      );
+          p.description.toLowerCase().includes(search);
+
+        // Search in address fields
+        const matchesAddress =
+          (p.shippingStreetAddress && p.shippingStreetAddress.toLowerCase().includes(search)) ||
+          (p.shippingCity && p.shippingCity.toLowerCase().includes(search)) ||
+          (p.shippingProvinceState && p.shippingProvinceState.toLowerCase().includes(search)) ||
+          (p.shippingCountry && p.shippingCountry.toLowerCase().includes(search));
+
+        // Search in project details
+        const matchesDetails =
+          (p.materialType && p.materialType.toLowerCase().includes(search)) ||
+          (p.buildingType && p.buildingType.toLowerCase().includes(search)) ||
+          (p.company && p.company.toLowerCase().includes(search));
+
+        // Search in contact fields
+        const matchesContacts =
+          (p.foreman && p.foreman.toLowerCase().includes(search)) ||
+          (p.projectManager && p.projectManager.toLowerCase().includes(search)) ||
+          (p.architect && p.architect.toLowerCase().includes(search)) ||
+          (p.constructionManager && p.constructionManager.toLowerCase().includes(search));
+
+        // Search in status and priority
+        const matchesStatusPriority =
+          (p.status && p.status.toLowerCase().includes(search)) ||
+          (p.priority && p.priority.toLowerCase().includes(search));
+
+        // Search in project number components
+        const matchesProjectNumber =
+          (p.prefix && p.prefix.toLowerCase().includes(search)) ||
+          (p.sequence && p.sequence.toLowerCase().includes(search)) ||
+          (p.suffix && p.suffix.toLowerCase().includes(search));
+
+        return (
+          matchesBasic ||
+          matchesAddress ||
+          matchesDetails ||
+          matchesContacts ||
+          matchesStatusPriority ||
+          matchesProjectNumber
+        );
+      });
     }
 
     // Apply sorting
@@ -592,6 +668,38 @@ export class ProjectsDemoComponent implements OnInit {
     };
 
     this.newProject.set(updated);
+    
+    console.log('updateProjectField:', field, value, 'errors before:', this.validationErrors());
+    
+    // If there are any validation errors, re-validate to clear them dynamically
+    if (Object.keys(this.validationErrors()).length > 0) {
+      // Re-run validation with updated values
+      const errors: Record<string, string> = {};
+      const project = { ...updated }; // Use the updated values
+      
+      // Re-validate all required fields
+      if (!project.name || (typeof project.name === 'string' && project.name.trim().length === 0)) {
+        errors['name'] = 'Project Name is required.';
+      }
+      if (!project.sequence || (typeof project.sequence === 'string' && project.sequence.trim().length === 0)) {
+        errors['sequence'] = 'Sequence is required.';
+      }
+      if (!project.startDate) {
+        errors['startDate'] = 'Start Date is required.';
+      }
+      if (!project.estimatedCompletion) {
+        errors['estimatedCompletion'] = 'End Date is required.';
+      }
+      if (!project.projectType || (typeof project.projectType === 'string' && project.projectType.trim().length === 0)) {
+        errors['projectType'] = 'Project Type is required.';
+      }
+      if (!project.locationRegion || (typeof project.locationRegion === 'string' && project.locationRegion.trim().length === 0)) {
+        errors['locationRegion'] = 'Region / Location is required.';
+      }
+      
+      this.validationErrors.set(errors);
+      console.log('Re-validated, errors after:', this.validationErrors());
+    }
   }
 
   // Event handlers for form inputs
@@ -607,10 +715,14 @@ export class ProjectsDemoComponent implements OnInit {
     this.updateProjectField(field, value);
   }
 
-  onModusSelectChange(field: string, event: CustomEvent): void {
-    const value = event.detail;
+  onModusSelectChange(field: string, event: any): void {
+    // inputChange event wraps native input event in detail property
+    // The actual value is on event.detail.target.value
+    const value = event.detail?.target?.value ?? event.target?.value ?? event.detail;
+    console.log('onModusSelectChange:', field, value);
     this.updateProjectField(field, value);
   }
+
 
   onModusNumberChange(field: string, event: CustomEvent): void {
     const value = Number(event.detail);
@@ -622,8 +734,11 @@ export class ProjectsDemoComponent implements OnInit {
     this.updateProjectField(field, checked);
   }
 
-  onModusDateChange(field: string, event: CustomEvent): void {
-    const value = event.detail;
+  onModusDateChange(field: string, event: any): void {
+    // inputChange event wraps native input event in detail property
+    // The actual value is on event.detail.target.value
+    const value = event.detail?.target?.value ?? event.target?.value ?? event.detail;
+    console.log('onModusDateChange:', field, value);
     this.updateProjectField(field, value);
   }
 
@@ -653,24 +768,53 @@ export class ProjectsDemoComponent implements OnInit {
   }
 
   // Form validation
-  isFormValid(): boolean {
+  // Validation errors signal
+  validationErrors = signal<Record<string, string>>({});
+
+  // Validate required fields
+  validateForm(): boolean {
     const project = this.newProject();
-    return !!(
-      project.name &&
-      project.name.trim().length > 0 &&
-      project.location &&
-      project.location.trim().length > 0 &&
-      project.description &&
-      project.description.trim().length > 0 &&
-      project.teamSize &&
-      project.teamSize > 0 &&
-      project.estimatedCompletion
-    );
+    const errors: Record<string, string> = {};
+
+    // Required: Project Name
+    if (!project.name || project.name.trim().length === 0) {
+      errors['name'] = 'Project name is required';
+    }
+
+    // Required: Project Type
+    if (!project.projectType || project.projectType.trim().length === 0) {
+      errors['projectType'] = 'Project type is required';
+    }
+
+    // Required: Start Date
+    if (!project.startDate) {
+      errors['startDate'] = 'Start date is required';
+    }
+
+    // Required: End Date
+    if (!project.estimatedCompletion) {
+      errors['estimatedCompletion'] = 'End date is required';
+    }
+
+    // Required: Region/Location
+    if (!project.locationRegion || project.locationRegion.trim().length === 0) {
+      errors['locationRegion'] = 'Region/Location is required';
+    }
+
+    // Required: Sequence (for project number generation)
+    if (!project.sequence || project.sequence.trim().length === 0) {
+      errors['sequence'] = 'Sequence is required';
+    }
+
+    this.validationErrors.set(errors);
+    return Object.keys(errors).length === 0;
   }
 
   // Create project
   createProject(): void {
-    if (!this.isFormValid()) {
+    // Validate form
+    if (!this.validateForm()) {
+      // Show validation errors - they will display on the fields
       return;
     }
 
@@ -680,8 +824,16 @@ export class ProjectsDemoComponent implements OnInit {
     // The facade will handle the API call and update the store
     this.dataAccessFacade.createProject(project);
 
+    // Clear validation errors
+    this.validationErrors.set({});
+
     // Close modal
     this.closeCreateModal();
+  }
+
+  // Legacy method - keeping for compatibility
+  isFormValid(): boolean {
+    return this.validateForm();
   }
 
   // Navigate to project details

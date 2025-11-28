@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { catchError, map, mergeMap, of } from 'rxjs';
 import * as DataAccessActions from './actions';
@@ -12,7 +13,7 @@ export class DataAccessEffects {
       mergeMap(() =>
         this.dataAccessService.getSampleStrings().pipe(
           map((strings: string[]) => DataAccessActions.getSampleStringsSuccess({ strings })),
-          catchError(error => of(DataAccessActions.getSampleStringsFailure({ error })))
+          catchError((error) => of(DataAccessActions.getSampleStringsFailure({ error })))
         )
       )
     )
@@ -24,7 +25,7 @@ export class DataAccessEffects {
       mergeMap(() =>
         this.dataAccessService.getProjects().pipe(
           map((projects) => DataAccessActions.getProjectsSuccess({ projects })),
-          catchError(error => of(DataAccessActions.getProjectsFailure({ error })))
+          catchError((error) => of(DataAccessActions.getProjectsFailure({ error })))
         )
       )
     )
@@ -36,7 +37,7 @@ export class DataAccessEffects {
       mergeMap(() =>
         this.dataAccessService.getUsers().pipe(
           map((users) => DataAccessActions.getUsersSuccess({ users })),
-          catchError(error => of(DataAccessActions.getUsersFailure({ error })))
+          catchError((error) => of(DataAccessActions.getUsersFailure({ error })))
         )
       )
     )
@@ -48,7 +49,7 @@ export class DataAccessEffects {
       mergeMap(() =>
         this.dataAccessService.getTasks().pipe(
           map((tasks) => DataAccessActions.getTasksSuccess({ tasks })),
-          catchError(error => of(DataAccessActions.getTasksFailure({ error })))
+          catchError((error) => of(DataAccessActions.getTasksFailure({ error })))
         )
       )
     )
@@ -59,8 +60,14 @@ export class DataAccessEffects {
       ofType(DataAccessActions.createProject),
       mergeMap((action) =>
         this.dataAccessService.createProject(action.project).pipe(
-          map((project) => DataAccessActions.createProjectSuccess({ project })),
-          catchError(error => of(DataAccessActions.createProjectFailure({ error })))
+          map((project) => {
+            this.mepToastService.success('Project created successfully');
+            return DataAccessActions.createProjectSuccess({ project });
+          }),
+          catchError((error) => {
+            this.mepToastService.error('Error creating project', 'toastError-createProject', 5000);
+            return of(DataAccessActions.createProjectFailure({ error }));
+          })
         )
       )
     )
@@ -68,6 +75,7 @@ export class DataAccessEffects {
 
   constructor(
     private actions$: Actions,
-    private dataAccessService: DataAccessService
+    private dataAccessService: DataAccessService,
+    private mepToastService: MepToastService
   ) {}
 }

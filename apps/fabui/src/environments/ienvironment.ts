@@ -11,4 +11,5 @@ export interface IEnvironment {
   featureFlagURI: string;
   connectURI: string;
   connectLicensesURI: string;
+  corsaURI: string;
 }
