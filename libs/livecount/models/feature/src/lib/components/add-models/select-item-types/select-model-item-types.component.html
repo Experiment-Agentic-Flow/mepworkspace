@@ -5,16 +5,60 @@
       <input type="checkbox" [checked]="allItemTypesSelected" (change)="toggleSelectAll($event)" />
       <span>{{ t('itemTypes.selectAllCheckbox') }}</span>
     </label>
-    <div class="item-types-list">
-      <label class="item-type-option" *ngFor="let itemType of itemTypes">
-        <input
-          type="checkbox"
-          class="item-type-checkbox"
-          [checked]="isItemTypeSelected(itemType)"
-          (change)="toggleItemTypeSelection(itemType, $event)"
-        />
-        <span>{{ itemType.name }}</span>
-      </label>
-    </div>
+
+    <!-- Grouped MEP Item Types (with feature flag) -->
+    @if (hasMEPItemTypesFlag) {
+      <div class="item-types-grouped-list">
+        @for (group of itemTypeGroups; track group.category) {
+          <div class="item-type-group">
+            <!-- Group Header -->
+            <div class="item-type-group-header">
+              <div class="group-left">
+                <input
+                  type="checkbox"
+                  class="group-checkbox"
+                  [checked]="group.selected"
+                  (change)="handleGroupCheckboxToggle(group, $event)"
+                />
+                <span class="group-label">{{ t('categories.' + group.category) }}</span>
+              </div>
+              <span class="expand-icon" [class.expanded]="group.expanded" (click)="toggleGroupExpansion(group)"></span>
+            </div>
+            
+            <!-- Group Items (collapsible) -->
+            @if (group.expanded) {
+              <div class="group-items">
+                @for (itemType of group.items; track itemType.id) {
+                  <label class="item-type-option">
+                    <input
+                      type="checkbox"
+                      class="item-type-checkbox"
+                      [checked]="isItemTypeSelected(itemType)"
+                      (change)="toggleItemTypeSelection(itemType, $event)"
+                    />
+                    <span>{{ t('itemTypes.' + itemType.id) }}</span>
+                  </label>
+                }
+              </div>
+            }
+          </div>
+        }
+      </div>
+    } @else {
+      <!-- Flat List (legacy, without feature flag) -->
+      <div class="item-types-list">
+        @for (itemType of itemTypes; track itemType.id) {
+          <label class="item-type-option">
+            <input
+              type="checkbox"
+              class="item-type-checkbox"
+              [checked]="isItemTypeSelected(itemType)"
+              (change)="toggleItemTypeSelection(itemType, $event)"
+            />
+            <span>{{ t('itemTypes.' + itemType.id) }}</span>
+          </label>
+        }
+      </div>
+    }
   </div>
 </div>
