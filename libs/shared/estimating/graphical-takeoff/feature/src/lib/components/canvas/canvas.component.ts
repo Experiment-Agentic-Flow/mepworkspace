@@ -4,6 +4,7 @@ import {
   computed,
   effect,
   ElementRef,
+  inject,
   input,
   Input,
   OnDestroy,
@@ -73,12 +74,11 @@ export class CanvasComponent implements OnInit, AfterViewInit, OnDestroy {
   private canvasMaxZoomLevel: number;
 
   constructor(
-    public canvasManager: CanvasManager,
-    private stateService: StateService,
-    private translocoService: TranslocoService,
+    private canvasManager: CanvasManager,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private sharedGraphicalTakeoffSettingsApi: SharedGraphicalTakeoffSettingsApi,
-    intervalUtils: IntervalUtils
+    private stateService: StateService,
+    private translocoService: TranslocoService
   ) {
     stateService.polarSettings$.pipe(takeUntil(this.unsubscribe$)).subscribe((polarSettings) => {
       this.polarSettings = polarSettings;
@@ -90,7 +90,7 @@ export class CanvasComponent implements OnInit, AfterViewInit, OnDestroy {
         this.canvasMaxZoomLevel = canvasSettings.maxZoomLevel;
       });
 
-    intervalUtils.intervalUntilDestroyed(() => {
+    inject(IntervalUtils).intervalUntilDestroyed(() => {
       this.captureLogRocketCanvas();
     }, 1000);
 
