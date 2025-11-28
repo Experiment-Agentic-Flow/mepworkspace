@@ -133,6 +133,7 @@ export const MOCK_PROJECTS: Project[] = [
     color: '#0e416c',
     tags: ['Commercial', 'High Priority', 'Electrical', 'HVAC'],
     buildingType: 'commercial',
+    projectType: 'Mechanical', // Office building with mechanical systems
     createdAt: '2023-12-01T10:00:00Z',
     lastModifiedAt: '2024-11-10T15:30:00Z',
     // Proper Address Fields
@@ -161,6 +162,7 @@ export const MOCK_PROJECTS: Project[] = [
     color: '#1565c0',
     tags: ['Industrial', 'Plumbing', 'Electrical', 'Steel Frame'],
     buildingType: 'industrial',
+    projectType: 'HVAC', // Warehouse with specialized cooling - HVAC focused
     createdAt: '2024-02-15T11:00:00Z',
     lastModifiedAt: '2024-11-11T10:00:00Z',
     // Proper Address Fields
@@ -189,6 +191,7 @@ export const MOCK_PROJECTS: Project[] = [
     color: '#d32f2f',
     tags: ['Healthcare', 'Critical', 'Emergency Power', 'Medical Gas'],
     buildingType: 'infrastructure',
+    projectType: 'Fire Protection',
     createdAt: '2024-10-01T09:00:00Z',
     lastModifiedAt: '2024-11-08T14:20:00Z',
     // Proper Address Fields
@@ -217,6 +220,7 @@ export const MOCK_PROJECTS: Project[] = [
     color: '#f57c00',
     tags: ['Retail', 'Renovation', 'On Hold', 'HVAC Upgrade'],
     buildingType: 'commercial',
+    projectType: 'HVAC', // Shopping center HVAC upgrade - another HVAC project
     createdAt: '2024-04-01T10:30:00Z',
     lastModifiedAt: '2024-07-15T16:45:00Z',
     // Proper Address Fields
@@ -245,6 +249,7 @@ export const MOCK_PROJECTS: Project[] = [
     color: '#7b1fa2',
     tags: ['Residential', 'High-Rise', 'Plumbing', 'Pool Systems'],
     buildingType: 'residential',
+    projectType: 'Plumbing', // Apartment complex with extensive plumbing
     createdAt: '2024-01-10T08:00:00Z',
     lastModifiedAt: '2024-11-12T09:15:00Z',
     // Proper Address Fields
@@ -274,6 +279,7 @@ export const MOCK_PROJECTS: Project[] = [
     color: '#388e3c',
     tags: ['Education', 'Laboratory', 'Specialized Systems', 'Completed'],
     buildingType: 'infrastructure',
+    projectType: 'Mechanical',
     createdAt: '2023-08-01T10:00:00Z',
     lastModifiedAt: '2024-06-15T17:00:00Z',
     // Proper Address Fields
