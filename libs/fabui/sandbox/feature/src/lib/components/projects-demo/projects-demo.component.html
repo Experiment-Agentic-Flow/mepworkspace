@@ -181,12 +181,23 @@
         width="100%"
         (onRowClick)="onDataGridRowClick($event)">
         
+        <!-- Color Column -->
+        <dxi-column
+          dataField="color"
+          caption=""
+          [allowSorting]="false"
+          [allowResizing]="false"
+          width="50"
+          cellTemplate="colorTemplate">
+        </dxi-column>
+        
         <!-- Project Number Column -->
         <dxi-column
           dataField="number"
           caption="Job Number"
           [allowSorting]="true"
-          width="10%">
+          width="10%"
+          minWidth="150">
         </dxi-column>
         
         <!-- Project Name Column -->
@@ -194,7 +205,8 @@
           dataField="name"
           caption="Job Name"
           [allowSorting]="true"
-          width="15%">
+          width="15%"
+          minWidth="200">
         </dxi-column>
         
         <!-- General Contractor Column -->
@@ -202,7 +214,8 @@
           dataField="generalContractor"
           caption="General Contractor"
           [allowSorting]="true"
-          width="15%">
+          width="200"
+          minWidth="200">
         </dxi-column>
         
         <!-- Project Type Column -->
@@ -210,7 +223,8 @@
           dataField="projectType"
           caption="Project Type"
           [allowSorting]="true"
-          width="12%">
+          width="12%"
+          minWidth="140">
         </dxi-column>
         
         <!-- Status Column -->
@@ -219,6 +233,7 @@
           caption="Status"
           [allowSorting]="true"
           width="10%"
+          minWidth="120"
           cellTemplate="statusTemplate">
         </dxi-column>
         
@@ -229,6 +244,7 @@
           dataType="date"
           [allowSorting]="true"
           width="10%"
+          minWidth="110"
           format="shortDate">
         </dxi-column>
         
@@ -238,11 +254,20 @@
           caption="Tags"
           [allowSorting]="false"
           width="28%"
+          minWidth="250"
           cellTemplate="tagsTemplate">
         </dxi-column>
         
+        <!-- Color Cell Template -->
+        <div *dxTemplate="let cell of 'colorTemplate'" class="color-cell-wrapper">
+          <div 
+            class="project-color-circle"
+            [style.background-color]="cell.data.color">
+          </div>
+        </div>
+        
         <!-- Status Cell Template -->
-        <div *dxTemplate="let cell of 'statusTemplate'">
+        <div *dxTemplate="let cell of 'statusTemplate'" class="status-cell-wrapper">
           <span 
             class="custom-badge status-badge"
             [style.border-color]="getStatusColor(cell.data.status)"
@@ -252,13 +277,10 @@
         </div>
         
         <!-- Tags Cell Template -->
-        <div *dxTemplate="let cell of 'tagsTemplate'">
+        <div *dxTemplate="let cell of 'tagsTemplate'" class="tags-cell-wrapper">
           <div class="table-tags">
             @for (tag of cell.data.tags; track tag) {
-              <span 
-                class="custom-tag-badge"
-                [style.border-color]="getTagColor(tag)"
-                [style.color]="getTagColor(tag)">
+              <span class="custom-tag-badge">
                 {{ tag }}
               </span>
             }
@@ -364,10 +386,7 @@
             @if (project.tags && project.tags.length > 0) {
             <div class="project-tags">
               @for (tag of project.tags; track tag) {
-                <span 
-                  class="custom-tag-badge" 
-                  [style.border-color]="getTagColor(tag)"
-                  [style.color]="getTagColor(tag)">
+                <span class="custom-tag-badge">
                   {{ tag }}
                 </span>
               }
@@ -380,12 +399,11 @@
                 <span class="progress-label">Progress</span>
                 <span class="progress-percentage">{{ project.completion }}%</span>
               </div>
-              <modus-wc-progress 
+              <modus-wc-progress
                 [minValue]="0"
                 [maxValue]="100"
                 [value]="project.completion"
-                size="default"
-                custom-class="gray-progress">
+                size="default">
               </modus-wc-progress>
             </div>
           </div>
