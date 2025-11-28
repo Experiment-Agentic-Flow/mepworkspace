@@ -6,14 +6,17 @@ import {
   ModusWcSwitch,
   ModusWcSelect,
   ModusWcTextInput,
-  ModusWcBadge
+  ModusWcBadge,
+  ModusWcModal,
+  ModusWcCheckbox,
+  ModusWcTextarea
 } from '@trimble-oss/moduswebcomponents-angular';
 
 type SettingsSection = 
   | 'profile' | 'preferences' | 'notifications' | 'security'
   | 'shop-structure' | 'team-members' | 'workflows'
   | 'users' | 'roles-permissions' | 'permissions-matrix' | 'licensing'
-  | 'tags' | 'templates'
+  | 'tags' | 'tag-sets' | 'tag-rules' | 'templates'
   | 'cad-bim' | 'trimble-connect' | 'projectsight'
   | 'ai-features' | 'ai-behavior' | 'ai-training' | 'ai-api'
   | 'advanced' | 'backup-recovery';
@@ -199,6 +202,17 @@ interface PermissionMatrix {
 }
 
 // Tags & Templates Interfaces
+enum EntityType {
+  Project = 'project',
+  WorkPackage = 'work-package',
+  Assembly = 'assembly',
+  TeamMember = 'team-member',
+  Equipment = 'equipment',
+  Material = 'material',
+  Station = 'station',
+  Department = 'department',
+}
+
 enum TagCategory {
   Priority = 'Priority',
   Status = 'Status',
@@ -209,7 +223,18 @@ enum TagCategory {
   Material = 'Material',
   Quality = 'Quality',
   Custom = 'Custom',
+  // NEW: From PRD requirements
+  Location = 'Location',
+  Customer = 'Customer',
+  Phase = 'Phase',
+  Certification = 'Certification',
+  WorkArea = 'Work Area',
+  DeliverySchedule = 'Delivery Schedule',
+  ProjectType = 'Project Type',
+  MaterialType = 'Material Type',
 }
+
+type TagScope = 'global' | 'workshop' | 'project';
 
 interface Tag {
   id: string;
@@ -217,17 +242,107 @@ interface Tag {
   category: TagCategory;
   color: string;
   description?: string;
+  
+  // Scope control
+  scope: TagScope;
+  workshopId?: string;  // if workshop-scoped
+  projectId?: string;   // if project-scoped
+  
+  // Applicability - which entities can use this tag
+  applicableTo: EntityType[];
+  
+  // Tag inheritance (for hierarchical tags)
+  parentTagId?: string;
+  
+  // Usage tracking
   usageCount: number;
   lastUsedAt?: Date;
-  workshopId?: string;
-  isGlobal: boolean;
   createdAt: Date;
   updatedAt: Date;
+  createdBy: string;
+  
+  // Legacy compatibility
+  isGlobal: boolean;  // Deprecated: use scope === 'global' instead
 }
 
 interface CategoryGroup {
   category: TagCategory;
   tags: Tag[];
+}
+
+// Tag Sets - predefined groups of tags for quick application
+interface TagSet {
+  id: string;
+  name: string;
+  description: string;
+  tags: string[];  // Tag IDs
+  applicableTo: EntityType[];
+  createdBy: string;
+  createdAt: Date;
+  updatedAt: Date;
+  usageCount: number;
+}
+
+// Tag Rules - validation and automation rules
+interface TagRuleCondition {
+  entityType: EntityType;
+  requiredTags?: string[];  // Must have these tags
+  excludedTags?: string[];  // Cannot have these tags
+  minTags?: number;
+  maxTags?: number;
+}
+
+interface TagRuleAction {
+  autoApplyTags?: string[];  // Auto-apply these tags
+  suggestTags?: string[];     // Suggest these tags
+  preventSave?: boolean;      // Block save if rule violated
+  showWarning?: boolean;      // Show warning but allow save
+  warningMessage?: string;
+}
+
+interface TagRule {
+  id: string;
+  name: string;
+  description: string;
+  conditions: TagRuleCondition;
+  actions: TagRuleAction;
+  isActive: boolean;
+  createdBy: string;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+// Advanced tag filters
+interface TagFilters {
+  categories?: TagCategory[];
+  scope?: TagScope[];
+  applicableTo?: EntityType[];
+  usageRange?: { min: number; max: number };
+  createdDateRange?: { start: Date; end: Date };
+  createdBy?: string[];
+  hasDescription?: boolean;
+  orphaned?: boolean;  // usageCount = 0
+}
+
+// Tag Rule Engine Interfaces
+interface TagValidationResult {
+  isValid: boolean;
+  errors: TagValidationError[];
+  warnings: TagValidationWarning[];
+  suggestedTags: string[]; // Tag IDs
+  autoApplyTags: string[]; // Tag IDs
+}
+
+interface TagValidationError {
+  ruleId: string;
+  ruleName: string;
+  message: string;
+}
+
+interface TagValidationWarning {
+  ruleId: string;
+  ruleName: string;
+  message: string;
 }
 
 enum TemplateType {
@@ -269,7 +384,10 @@ interface TemplateField {
     ModusWcSwitch,
     ModusWcSelect,
     ModusWcTextInput,
-    ModusWcBadge
+    ModusWcBadge,
+    ModusWcModal,
+    ModusWcCheckbox,
+    ModusWcTextarea
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './settings.component.html',
@@ -280,6 +398,7 @@ export class SettingsComponent {
   PermissionCategory = PermissionCategory;
   TagCategory = TagCategory;
   TemplateType = TemplateType;
+  EntityType = EntityType;
   
   // Navigation state
   activeSection = signal<SettingsSection>('profile');
@@ -325,6 +444,8 @@ export class SettingsComponent {
       icon: 'flag',
       items: [
         { id: 'tags', label: 'Tags' },
+        { id: 'tag-sets', label: 'Tag Sets' },
+        { id: 'tag-rules', label: 'Tag Rules' },
         { id: 'templates', label: 'Templates' }
       ]
     },
@@ -1129,46 +1250,217 @@ export class SettingsComponent {
 
   // Tags State
   tags = signal<Tag[]>([
-    // Priority tags
-    { id: 't-1', name: 'Urgent', category: TagCategory.Priority, color: '#DC2626', description: 'Requires immediate attention', usageCount: 23, isGlobal: true, createdAt: new Date('2024-01-15'), updatedAt: new Date('2024-11-20') },
-    { id: 't-2', name: 'High', category: TagCategory.Priority, color: '#F59E0B', description: 'High priority', usageCount: 45, isGlobal: true, createdAt: new Date('2024-01-15'), updatedAt: new Date('2024-11-22') },
-    { id: 't-3', name: 'Normal', category: TagCategory.Priority, color: '#3B82F6', description: 'Normal priority', usageCount: 89, isGlobal: true, createdAt: new Date('2024-01-15'), updatedAt: new Date('2024-11-25') },
-    { id: 't-4', name: 'Low', category: TagCategory.Priority, color: '#6B7280', description: 'Low priority', usageCount: 12, isGlobal: true, createdAt: new Date('2024-01-15'), updatedAt: new Date('2024-10-10') },
+    // Priority tags - Global, applicable to most entities
+    { id: 't-1', name: 'Urgent', category: TagCategory.Priority, color: '#DC2626', description: 'Requires immediate attention', scope: 'global', applicableTo: [EntityType.Project, EntityType.WorkPackage, EntityType.Assembly], usageCount: 23, isGlobal: true, createdBy: 'System', createdAt: new Date('2024-01-15'), updatedAt: new Date('2024-11-20') },
+    { id: 't-2', name: 'High', category: TagCategory.Priority, color: '#F59E0B', description: 'High priority', scope: 'global', applicableTo: [EntityType.Project, EntityType.WorkPackage, EntityType.Assembly], usageCount: 45, isGlobal: true, createdBy: 'System', createdAt: new Date('2024-01-15'), updatedAt: new Date('2024-11-22') },
+    { id: 't-3', name: 'Normal', category: TagCategory.Priority, color: '#3B82F6', description: 'Normal priority', scope: 'global', applicableTo: [EntityType.Project, EntityType.WorkPackage, EntityType.Assembly], usageCount: 89, isGlobal: true, createdBy: 'System', createdAt: new Date('2024-01-15'), updatedAt: new Date('2024-11-25') },
+    { id: 't-4', name: 'Low', category: TagCategory.Priority, color: '#6B7280', description: 'Low priority', scope: 'global', applicableTo: [EntityType.Project, EntityType.WorkPackage, EntityType.Assembly], usageCount: 12, isGlobal: true, createdBy: 'System', createdAt: new Date('2024-01-15'), updatedAt: new Date('2024-10-10') },
     
-    // Status tags
-    { id: 't-5', name: 'Active', category: TagCategory.Status, color: '#10B981', description: 'Currently active', usageCount: 67, isGlobal: true, createdAt: new Date('2024-01-20'), updatedAt: new Date('2024-11-26') },
-    { id: 't-6', name: 'Paused', category: TagCategory.Status, color: '#F59E0B', description: 'Temporarily paused', usageCount: 15, isGlobal: true, createdAt: new Date('2024-01-20'), updatedAt: new Date('2024-11-15') },
-    { id: 't-7', name: 'Blocked', category: TagCategory.Status, color: '#DC2626', description: 'Blocked by dependency', usageCount: 8, isGlobal: true, createdAt: new Date('2024-01-20'), updatedAt: new Date('2024-11-10') },
-    { id: 't-8', name: 'Completed', category: TagCategory.Status, color: '#059669', description: 'Successfully completed', usageCount: 134, isGlobal: true, createdAt: new Date('2024-01-20'), updatedAt: new Date('2024-11-27') },
+    // Status tags - Global
+    { id: 't-5', name: 'Active', category: TagCategory.Status, color: '#10B981', description: 'Currently active', scope: 'global', applicableTo: [EntityType.Project, EntityType.WorkPackage, EntityType.TeamMember], usageCount: 67, isGlobal: true, createdBy: 'System', createdAt: new Date('2024-01-20'), updatedAt: new Date('2024-11-26') },
+    { id: 't-6', name: 'Paused', category: TagCategory.Status, color: '#F59E0B', description: 'Temporarily paused', scope: 'global', applicableTo: [EntityType.Project, EntityType.WorkPackage], usageCount: 15, isGlobal: true, createdBy: 'System', createdAt: new Date('2024-01-20'), updatedAt: new Date('2024-11-15') },
+    { id: 't-7', name: 'Blocked', category: TagCategory.Status, color: '#DC2626', description: 'Blocked by dependency', scope: 'global', applicableTo: [EntityType.Project, EntityType.WorkPackage, EntityType.Assembly], usageCount: 8, isGlobal: true, createdBy: 'System', createdAt: new Date('2024-01-20'), updatedAt: new Date('2024-11-10') },
+    { id: 't-8', name: 'Completed', category: TagCategory.Status, color: '#059669', description: 'Successfully completed', scope: 'global', applicableTo: [EntityType.Project, EntityType.WorkPackage, EntityType.Assembly], usageCount: 134, isGlobal: true, createdBy: 'System', createdAt: new Date('2024-01-20'), updatedAt: new Date('2024-11-27') },
     
-    // Type tags
-    { id: 't-9', name: 'Custom', category: TagCategory.Type, color: '#8B5CF6', description: 'Custom fabrication', usageCount: 42, isGlobal: true, createdAt: new Date('2024-02-01'), updatedAt: new Date('2024-11-23') },
-    { id: 't-10', name: 'Standard', category: TagCategory.Type, color: '#3B82F6', description: 'Standard production', usageCount: 78, isGlobal: true, createdAt: new Date('2024-02-01'), updatedAt: new Date('2024-11-24') },
-    { id: 't-11', name: 'Rush', category: TagCategory.Type, color: '#DC2626', description: 'Rush order', usageCount: 19, isGlobal: true, createdAt: new Date('2024-02-01'), updatedAt: new Date('2024-11-21') },
-    { id: 't-12', name: 'Prototype', category: TagCategory.Type, color: '#F59E0B', description: 'Prototype development', usageCount: 11, isGlobal: true, createdAt: new Date('2024-02-01'), updatedAt: new Date('2024-10-30') },
+    // Type tags - Global
+    { id: 't-9', name: 'Custom', category: TagCategory.Type, color: '#8B5CF6', description: 'Custom fabrication', scope: 'global', applicableTo: [EntityType.Project, EntityType.Assembly], usageCount: 42, isGlobal: true, createdBy: 'John Doe', createdAt: new Date('2024-02-01'), updatedAt: new Date('2024-11-23') },
+    { id: 't-10', name: 'Standard', category: TagCategory.Type, color: '#3B82F6', description: 'Standard production', scope: 'global', applicableTo: [EntityType.Project, EntityType.Assembly], usageCount: 78, isGlobal: true, createdBy: 'John Doe', createdAt: new Date('2024-02-01'), updatedAt: new Date('2024-11-24') },
+    { id: 't-11', name: 'Rush', category: TagCategory.Type, color: '#DC2626', description: 'Rush order', scope: 'global', applicableTo: [EntityType.Project, EntityType.WorkPackage], usageCount: 19, isGlobal: true, createdBy: 'John Doe', createdAt: new Date('2024-02-01'), updatedAt: new Date('2024-11-21') },
+    { id: 't-12', name: 'Prototype', category: TagCategory.Type, color: '#F59E0B', description: 'Prototype development', scope: 'global', applicableTo: [EntityType.Project, EntityType.Assembly], usageCount: 11, isGlobal: true, createdBy: 'John Doe', createdAt: new Date('2024-02-01'), updatedAt: new Date('2024-10-30') },
     
-    // Department tags
-    { id: 't-13', name: 'Fabrication', category: TagCategory.Department, color: '#3B82F6', description: 'Fabrication department', usageCount: 156, workshopId: 'ws-1', isGlobal: false, createdAt: new Date('2024-02-10'), updatedAt: new Date('2024-11-26') },
-    { id: 't-14', name: 'Assembly', category: TagCategory.Department, color: '#10B981', description: 'Assembly department', usageCount: 92, workshopId: 'ws-2', isGlobal: false, createdAt: new Date('2024-02-10'), updatedAt: new Date('2024-11-25') },
-    { id: 't-15', name: 'Quality Control', category: TagCategory.Department, color: '#8B5CF6', description: 'QC department', usageCount: 67, isGlobal: true, createdAt: new Date('2024-02-10'), updatedAt: new Date('2024-11-24') },
+    // Department tags - Workshop-scoped
+    { id: 't-13', name: 'Fabrication', category: TagCategory.Department, color: '#3B82F6', description: 'Fabrication department', scope: 'workshop', workshopId: 'ws-1', applicableTo: [EntityType.WorkPackage, EntityType.TeamMember, EntityType.Station], usageCount: 156, isGlobal: false, createdBy: 'Jane Smith', createdAt: new Date('2024-02-10'), updatedAt: new Date('2024-11-26') },
+    { id: 't-14', name: 'Assembly', category: TagCategory.Department, color: '#10B981', description: 'Assembly department', scope: 'workshop', workshopId: 'ws-2', applicableTo: [EntityType.WorkPackage, EntityType.TeamMember, EntityType.Station], usageCount: 92, isGlobal: false, createdBy: 'Jane Smith', createdAt: new Date('2024-02-10'), updatedAt: new Date('2024-11-25') },
+    { id: 't-15', name: 'Quality Control', category: TagCategory.Department, color: '#8B5CF6', description: 'QC department', scope: 'global', applicableTo: [EntityType.WorkPackage, EntityType.TeamMember, EntityType.Assembly], usageCount: 67, isGlobal: true, createdBy: 'Jane Smith', createdAt: new Date('2024-02-10'), updatedAt: new Date('2024-11-24') },
     
-    // Skill tags
-    { id: 't-16', name: 'Welding', category: TagCategory.Skill, color: '#DC2626', description: 'Welding skills required', usageCount: 43, isGlobal: true, createdAt: new Date('2024-03-01'), updatedAt: new Date('2024-11-22') },
-    { id: 't-17', name: 'CNC', category: TagCategory.Skill, color: '#3B82F6', description: 'CNC machining skills', usageCount: 38, isGlobal: true, createdAt: new Date('2024-03-01'), updatedAt: new Date('2024-11-20') },
-    { id: 't-18', name: 'Inspection', category: TagCategory.Skill, color: '#10B981', description: 'Quality inspection skills', usageCount: 51, isGlobal: true, createdAt: new Date('2024-03-01'), updatedAt: new Date('2024-11-23') },
-    { id: 't-19', name: 'Assembly', category: TagCategory.Skill, color: '#F59E0B', description: 'Assembly skills', usageCount: 62, isGlobal: true, createdAt: new Date('2024-03-01'), updatedAt: new Date('2024-11-24') },
+    // Skill tags - Global, for team members
+    { id: 't-16', name: 'Welding', category: TagCategory.Skill, color: '#DC2626', description: 'Welding skills required', scope: 'global', applicableTo: [EntityType.TeamMember, EntityType.WorkPackage], usageCount: 43, isGlobal: true, createdBy: 'System', createdAt: new Date('2024-03-01'), updatedAt: new Date('2024-11-22') },
+    { id: 't-17', name: 'CNC', category: TagCategory.Skill, color: '#3B82F6', description: 'CNC machining skills', scope: 'global', applicableTo: [EntityType.TeamMember, EntityType.Equipment], usageCount: 38, isGlobal: true, createdBy: 'System', createdAt: new Date('2024-03-01'), updatedAt: new Date('2024-11-20') },
+    { id: 't-18', name: 'Inspection', category: TagCategory.Skill, color: '#10B981', description: 'Quality inspection skills', scope: 'global', applicableTo: [EntityType.TeamMember], usageCount: 51, isGlobal: true, createdBy: 'System', createdAt: new Date('2024-03-01'), updatedAt: new Date('2024-11-23') },
+    { id: 't-19', name: 'Assembly', category: TagCategory.Skill, color: '#F59E0B', description: 'Assembly skills', scope: 'global', applicableTo: [EntityType.TeamMember], usageCount: 62, isGlobal: true, createdBy: 'System', createdAt: new Date('2024-03-01'), updatedAt: new Date('2024-11-24') },
     
-    // Quality tags
-    { id: 't-20', name: 'Quality Hold', category: TagCategory.Quality, color: '#DC2626', description: 'On quality hold', usageCount: 5, isGlobal: true, createdAt: new Date('2024-03-15'), updatedAt: new Date('2024-11-18') },
-    { id: 't-21', name: 'Inspection Required', category: TagCategory.Quality, color: '#F59E0B', description: 'Requires inspection', usageCount: 34, isGlobal: true, createdAt: new Date('2024-03-15'), updatedAt: new Date('2024-11-25') },
-    { id: 't-22', name: 'Approved', category: TagCategory.Quality, color: '#10B981', description: 'Quality approved', usageCount: 112, isGlobal: true, createdAt: new Date('2024-03-15'), updatedAt: new Date('2024-11-26') },
-    { id: 't-23', name: 'Rework', category: TagCategory.Quality, color: '#EF4444', description: 'Requires rework', usageCount: 7, isGlobal: true, createdAt: new Date('2024-03-15'), updatedAt: new Date('2024-11-12') },
+    // Quality tags - Global
+    { id: 't-20', name: 'Quality Hold', category: TagCategory.Quality, color: '#DC2626', description: 'On quality hold', scope: 'global', applicableTo: [EntityType.Assembly, EntityType.WorkPackage], usageCount: 5, isGlobal: true, createdBy: 'System', createdAt: new Date('2024-03-15'), updatedAt: new Date('2024-11-18') },
+    { id: 't-21', name: 'Inspection Required', category: TagCategory.Quality, color: '#F59E0B', description: 'Requires inspection', scope: 'global', applicableTo: [EntityType.Assembly, EntityType.WorkPackage], usageCount: 34, isGlobal: true, createdBy: 'System', createdAt: new Date('2024-03-15'), updatedAt: new Date('2024-11-25') },
+    { id: 't-22', name: 'Approved', category: TagCategory.Quality, color: '#10B981', description: 'Quality approved', scope: 'global', applicableTo: [EntityType.Assembly, EntityType.WorkPackage, EntityType.Material], usageCount: 112, isGlobal: true, createdBy: 'System', createdAt: new Date('2024-03-15'), updatedAt: new Date('2024-11-26') },
+    { id: 't-23', name: 'Rework', category: TagCategory.Quality, color: '#EF4444', description: 'Requires rework', scope: 'global', applicableTo: [EntityType.Assembly, EntityType.WorkPackage], usageCount: 7, isGlobal: true, createdBy: 'System', createdAt: new Date('2024-03-15'), updatedAt: new Date('2024-11-12') },
+    
+    // NEW: Material Type tags - Global
+    { id: 't-24', name: 'Copper', category: TagCategory.MaterialType, color: '#C77A3D', description: 'Copper material', scope: 'global', applicableTo: [EntityType.Project, EntityType.WorkPackage, EntityType.Material], usageCount: 87, isGlobal: true, createdBy: 'System', createdAt: new Date('2024-01-10'), updatedAt: new Date('2024-11-26') },
+    { id: 't-25', name: 'Steel', category: TagCategory.MaterialType, color: '#71717A', description: 'Steel material', scope: 'global', applicableTo: [EntityType.Project, EntityType.WorkPackage, EntityType.Material], usageCount: 124, isGlobal: true, createdBy: 'System', createdAt: new Date('2024-01-10'), updatedAt: new Date('2024-11-27') },
+    { id: 't-26', name: 'Stainless Steel', category: TagCategory.MaterialType, color: '#A1A1AA', description: 'Stainless steel material', scope: 'global', applicableTo: [EntityType.Project, EntityType.WorkPackage, EntityType.Material], usageCount: 56, parentTagId: 't-25', isGlobal: true, createdBy: 'System', createdAt: new Date('2024-01-10'), updatedAt: new Date('2024-11-25') },
+    { id: 't-27', name: 'PVC', category: TagCategory.MaterialType, color: '#F3F4F6', description: 'PVC material', scope: 'global', applicableTo: [EntityType.Project, EntityType.WorkPackage, EntityType.Material], usageCount: 42, isGlobal: true, createdBy: 'System', createdAt: new Date('2024-01-10'), updatedAt: new Date('2024-11-23') },
+    
+    // NEW: Location tags - Project-scoped examples
+    { id: 't-28', name: 'Building A', category: TagCategory.Location, color: '#06B6D4', description: 'Building A location', scope: 'project', projectId: 'proj-1', applicableTo: [EntityType.WorkPackage, EntityType.Assembly], usageCount: 34, isGlobal: false, createdBy: 'John Doe', createdAt: new Date('2024-03-01'), updatedAt: new Date('2024-11-20') },
+    { id: 't-29', name: 'Floor 2', category: TagCategory.Location, color: '#0891B2', description: 'Floor 2 location', scope: 'project', projectId: 'proj-1', applicableTo: [EntityType.WorkPackage, EntityType.Assembly], usageCount: 18, isGlobal: false, createdBy: 'John Doe', createdAt: new Date('2024-03-01'), updatedAt: new Date('2024-11-18') },
+    
+    // NEW: Project Type tags - Global
+    { id: 't-30', name: 'Residential', category: TagCategory.ProjectType, color: '#22C55E', description: 'Residential project', scope: 'global', applicableTo: [EntityType.Project], usageCount: 45, isGlobal: true, createdBy: 'System', createdAt: new Date('2024-01-05'), updatedAt: new Date('2024-11-24') },
+    { id: 't-31', name: 'Commercial', category: TagCategory.ProjectType, color: '#3B82F6', description: 'Commercial project', scope: 'global', applicableTo: [EntityType.Project], usageCount: 78, isGlobal: true, createdBy: 'System', createdAt: new Date('2024-01-05'), updatedAt: new Date('2024-11-26') },
+    { id: 't-32', name: 'Industrial', category: TagCategory.ProjectType, color: '#F59E0B', description: 'Industrial project', scope: 'global', applicableTo: [EntityType.Project], usageCount: 32, isGlobal: true, createdBy: 'System', createdAt: new Date('2024-01-05'), updatedAt: new Date('2024-11-22') },
+    
+    // NEW: Phase tags - Global
+    { id: 't-33', name: 'Design', category: TagCategory.Phase, color: '#A855F7', description: 'Design phase', scope: 'global', applicableTo: [EntityType.Project, EntityType.WorkPackage], usageCount: 23, isGlobal: true, createdBy: 'System', createdAt: new Date('2024-01-08'), updatedAt: new Date('2024-11-19') },
+    { id: 't-34', name: 'Fabrication', category: TagCategory.Phase, color: '#EC4899', description: 'Fabrication phase', scope: 'global', applicableTo: [EntityType.Project, EntityType.WorkPackage], usageCount: 67, isGlobal: true, createdBy: 'System', createdAt: new Date('2024-01-08'), updatedAt: new Date('2024-11-25') },
+    { id: 't-35', name: 'Installation', category: TagCategory.Phase, color: '#14B8A6', description: 'Installation phase', scope: 'global', applicableTo: [EntityType.Project, EntityType.WorkPackage], usageCount: 41, isGlobal: true, createdBy: 'System', createdAt: new Date('2024-01-08'), updatedAt: new Date('2024-11-21') },
   ]);
 
   tagSearchQuery = signal('');
   categoryFilter = signal<TagCategory | 'all'>('all');
   showTagCategoryDropdown = signal(false);
   categoryOptions = Object.values(TagCategory);
+  
+  // Tag Modal State
+  showTagModal = signal(false);
+  editingTag = signal<Tag | null>(null);
+  tagModalForm = signal({
+    name: '',
+    category: TagCategory.Custom,
+    color: '#3B82F6',
+    description: '',
+    scope: 'global' as TagScope,
+    workshopId: undefined as string | undefined,
+    projectId: undefined as string | undefined,
+    applicableTo: [] as EntityType[],
+    parentTagId: undefined as string | undefined,
+  });
+  
+  // Available entity types for checkboxes
+  entityTypeOptions = Object.values(EntityType);
+  
+  // Tag Analytics State
+  showTagAnalytics = signal(false);
+  selectedTagForAnalytics = signal<Tag | null>(null);
+  
+  // Rule Engine Demo State
+  showRuleDemo = false;
+  demoEntityType: EntityType = EntityType.WorkPackage;
+  demoSelectedTags: string[] = [];
+  demoValidationResult: TagValidationResult | null = null;
+  
+  // Tag Sets State
+  tagSets = signal<TagSet[]>([
+    {
+      id: 'ts-1',
+      name: 'Copper Work Package Set',
+      description: 'Standard tags for copper plumbing work packages',
+      tags: ['t-24', 't-2', 't-16', 't-21'],  // Copper, High Priority, Welding, Inspection Required
+      applicableTo: [EntityType.WorkPackage],
+      createdBy: 'Jane Smith',
+      createdAt: new Date('2024-02-15'),
+      updatedAt: new Date('2024-11-20'),
+      usageCount: 34
+    },
+    {
+      id: 'ts-2',
+      name: 'Steel Fabrication Set',
+      description: 'Standard tags for steel fabrication projects',
+      tags: ['t-25', 't-3', 't-17', 't-34'],  // Steel, Normal Priority, CNC, Fabrication Phase
+      applicableTo: [EntityType.Project, EntityType.WorkPackage],
+      createdBy: 'John Doe',
+      createdAt: new Date('2024-02-20'),
+      updatedAt: new Date('2024-11-18'),
+      usageCount: 56
+    },
+    {
+      id: 'ts-3',
+      name: 'Quality Inspection Set',
+      description: 'Tags for items requiring quality inspection',
+      tags: ['t-21', 't-18', 't-15'],  // Inspection Required, Inspection skill, Quality Control dept
+      applicableTo: [EntityType.Assembly, EntityType.WorkPackage],
+      createdBy: 'David Thompson',
+      createdAt: new Date('2024-03-01'),
+      updatedAt: new Date('2024-11-22'),
+      usageCount: 42
+    },
+    {
+      id: 'ts-4',
+      name: 'Rush Order Set',
+      description: 'Tags for expedited rush orders',
+      tags: ['t-11', 't-1', 't-34'],  // Rush, Urgent, Fabrication Phase
+      applicableTo: [EntityType.Project, EntityType.WorkPackage],
+      createdBy: 'John Doe',
+      createdAt: new Date('2024-03-10'),
+      updatedAt: new Date('2024-11-25'),
+      usageCount: 19
+    }
+  ]);
+  
+  // Tag Rules State
+  tagRules = signal<TagRule[]>([
+    {
+      id: 'tr-1',
+      name: 'Rush Orders Must Be High Priority',
+      description: 'Work packages or projects tagged as "Rush" must have priority set to "High" or "Urgent"',
+      conditions: {
+        entityType: EntityType.WorkPackage,
+        requiredTags: ['t-11'],  // Rush tag
+      },
+      actions: {
+        suggestTags: ['t-1', 't-2'],  // Suggest Urgent or High
+        showWarning: true,
+        warningMessage: 'Rush orders typically require High or Urgent priority. Consider adding a priority tag.'
+      },
+      isActive: true,
+      createdBy: 'System',
+      createdAt: new Date('2024-02-01'),
+      updatedAt: new Date('2024-11-15')
+    },
+    {
+      id: 'tr-2',
+      name: 'Copper Work Requires Plumbing Skills',
+      description: 'Work packages with copper material should suggest welding skills',
+      conditions: {
+        entityType: EntityType.WorkPackage,
+        requiredTags: ['t-24'],  // Copper tag
+      },
+      actions: {
+        suggestTags: ['t-16'],  // Welding skill
+        showWarning: false
+      },
+      isActive: true,
+      createdBy: 'Jane Smith',
+      createdAt: new Date('2024-02-10'),
+      updatedAt: new Date('2024-11-18')
+    },
+    {
+      id: 'tr-3',
+      name: 'Quality Hold Blocks Completion',
+      description: 'Assemblies with "Quality Hold" tag cannot be marked as "Completed"',
+      conditions: {
+        entityType: EntityType.Assembly,
+        requiredTags: ['t-20'],  // Quality Hold
+        excludedTags: ['t-8'],   // Completed
+      },
+      actions: {
+        preventSave: true,
+        showWarning: true,
+        warningMessage: 'Items on quality hold cannot be marked as completed. Please resolve quality issues first.'
+      },
+      isActive: true,
+      createdBy: 'System',
+      createdAt: new Date('2024-03-01'),
+      updatedAt: new Date('2024-11-20')
+    },
+    {
+      id: 'tr-4',
+      name: 'Minimum Tags for Work Packages',
+      description: 'Work packages must have at least 2 tags',
+      conditions: {
+        entityType: EntityType.WorkPackage,
+        minTags: 2,
+      },
+      actions: {
+        showWarning: true,
+        warningMessage: 'Work packages should have at least 2 tags for proper organization and filtering.'
+      },
+      isActive: true,
+      createdBy: 'System',
+      createdAt: new Date('2024-03-05'),
+      updatedAt: new Date('2024-11-22')
+    }
+  ]);
 
   filteredTags = computed(() => {
     let filtered = this.tags();
@@ -1952,6 +2244,14 @@ export class SettingsComponent {
   formatTagCategory(category: TagCategory): string {
     return category;
   }
+  
+  formatEntityType(entityType: EntityType): string {
+    // Convert 'work-package' to 'Work Package', etc.
+    return entityType
+      .split('-')
+      .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+      .join(' ');
+  }
 
   hasActiveTagFilters(): boolean {
     return this.tagSearchQuery() !== '' || this.categoryFilter() !== 'all';
@@ -1970,21 +2270,376 @@ export class SettingsComponent {
     return tag.isGlobal ? 'primary' : 'secondary';
   }
 
+  getGlobalTagsCount(): number {
+    return this.tags().filter(t => t.isGlobal).length;
+  }
+
+  getUnusedTagsCount(): number {
+    return this.tags().filter(t => t.usageCount === 0).length;
+  }
+
   onCreateTag(): void {
-    console.log('Create tag clicked');
-    alert('Create tag functionality coming soon!');
+    // Reset form
+    this.tagModalForm.set({
+      name: '',
+      category: TagCategory.Custom,
+      color: '#3B82F6',
+      description: '',
+      scope: 'global',
+      workshopId: undefined,
+      projectId: undefined,
+      applicableTo: [],
+      parentTagId: undefined,
+    });
+    this.editingTag.set(null);
+    this.showTagModal.set(true);
   }
 
   onEditTag(tag: Tag): void {
-    console.log('Edit tag:', tag);
-    alert(`Edit ${tag.name} - functionality coming soon!`);
+    // Populate form with existing tag data
+    this.tagModalForm.set({
+      name: tag.name,
+      category: tag.category,
+      color: tag.color,
+      description: tag.description || '',
+      scope: tag.scope,
+      workshopId: tag.workshopId,
+      projectId: tag.projectId,
+      applicableTo: [...tag.applicableTo],
+      parentTagId: tag.parentTagId,
+    });
+    this.editingTag.set(tag);
+    this.showTagModal.set(true);
   }
 
   onDeleteTag(tag: Tag): void {
     if (confirm(`Are you sure you want to delete the "${tag.name}" tag?\n\nThis tag has been used ${tag.usageCount} times.`)) {
-      console.log('Delete tag:', tag);
-      alert(`Tag ${tag.name} would be deleted`);
+      // Remove tag from the list
+      this.tags.update(tags => tags.filter(t => t.id !== tag.id));
+      console.log('Deleted tag:', tag);
     }
+  }
+  
+  onCloseTagModal(): void {
+    this.showTagModal.set(false);
+    this.editingTag.set(null);
+  }
+  
+  onSaveTag(): void {
+    const form = this.tagModalForm();
+    const editingTag = this.editingTag();
+    
+    // Validation
+    if (!form.name.trim()) {
+      alert('Tag name is required');
+      return;
+    }
+    
+    if (form.applicableTo.length === 0) {
+      alert('Please select at least one entity type');
+      return;
+    }
+    
+    if (form.scope === 'workshop' && !form.workshopId) {
+      alert('Please select a workshop for workshop-scoped tags');
+      return;
+    }
+    
+    if (form.scope === 'project' && !form.projectId) {
+      alert('Please select a project for project-scoped tags');
+      return;
+    }
+    
+    if (editingTag) {
+      // Update existing tag
+      this.tags.update(tags => tags.map(t => {
+        if (t.id === editingTag.id) {
+          return {
+            ...t,
+            name: form.name.trim(),
+            category: form.category,
+            color: form.color,
+            description: form.description.trim(),
+            scope: form.scope,
+            workshopId: form.workshopId,
+            projectId: form.projectId,
+            applicableTo: form.applicableTo,
+            parentTagId: form.parentTagId,
+            updatedAt: new Date(),
+          };
+        }
+        return t;
+      }));
+      console.log('Updated tag:', editingTag.id);
+    } else {
+      // Create new tag
+      const newTag: Tag = {
+        id: `t-${Date.now()}`,
+        name: form.name.trim(),
+        category: form.category,
+        color: form.color,
+        description: form.description.trim(),
+        scope: form.scope,
+        workshopId: form.workshopId,
+        projectId: form.projectId,
+        applicableTo: form.applicableTo,
+        parentTagId: form.parentTagId,
+        usageCount: 0,
+        lastUsedAt: undefined,
+        isGlobal: form.scope === 'global',
+        createdBy: 'John Doe', // TODO: Get from auth service
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      };
+      
+      this.tags.update(tags => [...tags, newTag]);
+      console.log('Created new tag:', newTag);
+    }
+    
+    this.onCloseTagModal();
+  }
+  
+  onTagFormFieldChange(field: string, value: any): void {
+    this.tagModalForm.update(form => ({
+      ...form,
+      [field]: value
+    }));
+  }
+  
+  toggleEntityTypeApplicability(entityType: EntityType): void {
+    this.tagModalForm.update(form => {
+      const applicableTo = [...form.applicableTo];
+      const index = applicableTo.indexOf(entityType);
+      
+      if (index > -1) {
+        applicableTo.splice(index, 1);
+      } else {
+        applicableTo.push(entityType);
+      }
+      
+      return { ...form, applicableTo };
+    });
+  }
+  
+  isEntityTypeSelected(entityType: EntityType): boolean {
+    return this.tagModalForm().applicableTo.includes(entityType);
+  }
+  
+  // Get available parent tags (same category, not itself)
+  getAvailableParentTags(): Tag[] {
+    const form = this.tagModalForm();
+    const editingTag = this.editingTag();
+    
+    return this.tags().filter(t => 
+      t.category === form.category && 
+      (!editingTag || t.id !== editingTag.id)
+    );
+  }
+  
+  // Tag Analytics Methods
+  onViewTagAnalytics(tag: Tag): void {
+    this.selectedTagForAnalytics.set(tag);
+    this.showTagAnalytics.set(true);
+  }
+  
+  onCloseTagAnalytics(): void {
+    this.showTagAnalytics.set(false);
+    this.selectedTagForAnalytics.set(null);
+  }
+
+  // Bulk Operations Methods
+  onExportTags(): void {
+    const tagsData = JSON.stringify(this.tags(), null, 2);
+    const blob = new Blob([tagsData], { type: 'application/json' });
+    const url = window.URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `tags-export-${new Date().toISOString().split('T')[0]}.json`;
+    link.click();
+    window.URL.revokeObjectURL(url);
+    console.log('Exported tags');
+  }
+
+  onImportTags(): void {
+    alert('Import tags functionality coming soon!\n\nThis will allow you to upload a JSON file with tag definitions.');
+    console.log('Import tags clicked');
+  }
+
+  onCleanupUnusedTags(): void {
+    const unusedTags = this.tags().filter(t => t.usageCount === 0);
+    
+    if (unusedTags.length === 0) {
+      alert('No unused tags found!');
+      return;
+    }
+    
+    if (confirm(`Are you sure you want to delete ${unusedTags.length} unused tag(s)?\n\nThis action cannot be undone.`)) {
+      this.tags.update(tags => tags.filter(t => t.usageCount > 0));
+      console.log(`Deleted ${unusedTags.length} unused tags`);
+    }
+  }
+
+  // ============================================
+  // TAG RULE ENGINE
+  // ============================================
+
+  /**
+   * Validates a set of tags against all active rules for a given entity type
+   * Returns validation result with errors, warnings, and suggestions
+   */
+  validateTagsAgainstRules(entityType: EntityType, selectedTags: string[]): TagValidationResult {
+    const activeRules = this.tagRules().filter(r => r.isActive && r.conditions.entityType === entityType);
+    const result: TagValidationResult = {
+      isValid: true,
+      errors: [],
+      warnings: [],
+      suggestedTags: [],
+      autoApplyTags: [],
+    };
+
+    for (const rule of activeRules) {
+      const ruleResult = this.evaluateRule(rule, selectedTags);
+      
+      if (!ruleResult.passes) {
+        if (rule.actions.preventSave) {
+          result.isValid = false;
+          result.errors.push({
+            ruleId: rule.id,
+            ruleName: rule.name,
+            message: rule.actions.warningMessage || `Rule "${rule.name}" violated`,
+          });
+        } else if (rule.actions.showWarning) {
+          result.warnings.push({
+            ruleId: rule.id,
+            ruleName: rule.name,
+            message: rule.actions.warningMessage || `Rule "${rule.name}" suggests changes`,
+          });
+        }
+      }
+
+      // Collect suggestions and auto-apply tags
+      if (rule.actions.suggestTags && rule.actions.suggestTags.length > 0) {
+        // Only suggest if required tags are present
+        if (!rule.conditions.requiredTags || 
+            rule.conditions.requiredTags.every(tagId => selectedTags.includes(tagId))) {
+          result.suggestedTags.push(...rule.actions.suggestTags.filter(
+            tagId => !selectedTags.includes(tagId) && !result.suggestedTags.includes(tagId)
+          ));
+        }
+      }
+
+      if (rule.actions.autoApplyTags && rule.actions.autoApplyTags.length > 0) {
+        if (!rule.conditions.requiredTags || 
+            rule.conditions.requiredTags.every(tagId => selectedTags.includes(tagId))) {
+          result.autoApplyTags.push(...rule.actions.autoApplyTags.filter(
+            tagId => !selectedTags.includes(tagId) && !result.autoApplyTags.includes(tagId)
+          ));
+        }
+      }
+    }
+
+    return result;
+  }
+
+  /**
+   * Evaluates a single rule against selected tags
+   */
+  private evaluateRule(rule: TagRule, selectedTags: string[]): { passes: boolean; reason?: string } {
+    const conditions = rule.conditions;
+
+    // Check required tags
+    if (conditions.requiredTags && conditions.requiredTags.length > 0) {
+      const hasRequiredTags = conditions.requiredTags.every(tagId => selectedTags.includes(tagId));
+      if (!hasRequiredTags) {
+        return { passes: true, reason: 'Required tags not present (rule not applicable)' };
+      }
+    }
+
+    // Check excluded tags (if required tags are present)
+    if (conditions.excludedTags && conditions.excludedTags.length > 0) {
+      const hasExcludedTags = conditions.excludedTags.some(tagId => selectedTags.includes(tagId));
+      if (hasExcludedTags) {
+        return { passes: false, reason: 'Contains excluded tags' };
+      }
+    }
+
+    // Check minimum tags
+    if (conditions.minTags !== undefined && selectedTags.length < conditions.minTags) {
+      return { passes: false, reason: `Minimum ${conditions.minTags} tags required` };
+    }
+
+    // Check maximum tags
+    if (conditions.maxTags !== undefined && selectedTags.length > conditions.maxTags) {
+      return { passes: false, reason: `Maximum ${conditions.maxTags} tags allowed` };
+    }
+
+    return { passes: true };
+  }
+
+  /**
+   * Applies auto-apply tags and returns the updated tag list
+   */
+  applyAutoTags(entityType: EntityType, currentTags: string[]): string[] {
+    const validation = this.validateTagsAgainstRules(entityType, currentTags);
+    return [...new Set([...currentTags, ...validation.autoApplyTags])];
+  }
+
+  /**
+   * Gets suggested tags for a given entity type and current tags
+   */
+  getSuggestedTags(entityType: EntityType, currentTags: string[]): Tag[] {
+    const validation = this.validateTagsAgainstRules(entityType, currentTags);
+    return validation.suggestedTags
+      .map(tagId => this.getTagById(tagId))
+      .filter((tag): tag is Tag => tag !== undefined);
+  }
+
+  /**
+   * Demo: Test rule engine with sample data
+   */
+  testRuleEngine(): void {
+    console.log('=== Testing Tag Rule Engine ===');
+    
+    // Test 1: Rush order without priority
+    console.log('\nTest 1: Rush order (missing priority)');
+    const test1 = this.validateTagsAgainstRules(EntityType.WorkPackage, ['t-11']); // Rush tag
+    console.log('Result:', test1);
+    
+    // Test 2: Quality hold with completed
+    console.log('\nTest 2: Quality Hold + Completed (should fail)');
+    const test2 = this.validateTagsAgainstRules(EntityType.Assembly, ['t-20', 't-8']); // Quality Hold + Completed
+    console.log('Result:', test2);
+    
+    // Test 3: Minimum tags
+    console.log('\nTest 3: Work package with only 1 tag (needs 2)');
+    const test3 = this.validateTagsAgainstRules(EntityType.WorkPackage, ['t-5']); // Only Active tag
+    console.log('Result:', test3);
+    
+    // Test 4: Copper work (should suggest welding)
+    console.log('\nTest 4: Copper material (should suggest welding)');
+    const test4 = this.validateTagsAgainstRules(EntityType.WorkPackage, ['t-24']); // Copper tag
+    console.log('Result:', test4);
+    
+    alert('Rule engine test complete! Check console for results.');
+  }
+
+  // Demo Widget Methods
+  toggleDemoTag(tagId: string): void {
+    const index = this.demoSelectedTags.indexOf(tagId);
+    if (index > -1) {
+      this.demoSelectedTags.splice(index, 1);
+    } else {
+      this.demoSelectedTags.push(tagId);
+    }
+    // Clear results when tags change
+    this.demoValidationResult = null;
+  }
+
+  runDemoValidation(): void {
+    this.demoValidationResult = this.validateTagsAgainstRules(
+      this.demoEntityType,
+      this.demoSelectedTags
+    );
   }
 
   // Templates Methods
@@ -2030,6 +2685,66 @@ export class SettingsComponent {
   onDuplicateTemplate(template: Template): void {
     console.log('Duplicate template:', template);
     alert(`Duplicate ${template.name} - functionality coming soon!`);
+  }
+
+  // Tag Sets Methods
+  getTagById(tagId: string): Tag | undefined {
+    return this.tags().find(t => t.id === tagId);
+  }
+
+  onCreateTagSet(): void {
+    console.log('Create tag set clicked');
+    alert('Create tag set functionality coming soon!');
+  }
+
+  onEditTagSet(tagSet: TagSet): void {
+    console.log('Edit tag set:', tagSet);
+    alert(`Edit ${tagSet.name} - functionality coming soon!`);
+  }
+
+  onDeleteTagSet(tagSet: TagSet): void {
+    if (confirm(`Are you sure you want to delete the "${tagSet.name}" tag set?\n\nThis tag set has been used ${tagSet.usageCount} times.`)) {
+      console.log('Delete tag set:', tagSet);
+      alert(`Tag set ${tagSet.name} would be deleted`);
+    }
+  }
+
+  // Tag Rules Methods
+  onCreateTagRule(): void {
+    console.log('Create tag rule clicked');
+    alert('Create tag rule functionality coming soon!');
+  }
+
+  onEditTagRule(rule: TagRule): void {
+    console.log('Edit tag rule:', rule);
+    alert(`Edit ${rule.name} - functionality coming soon!`);
+  }
+
+  onDeleteTagRule(rule: TagRule): void {
+    if (confirm(`Are you sure you want to delete the "${rule.name}" tag rule?`)) {
+      console.log('Delete tag rule:', rule);
+      alert(`Tag rule ${rule.name} would be deleted`);
+    }
+  }
+
+  onToggleTagRule(rule: TagRule): void {
+    this.tagRules.update(rules => {
+      const updatedRules = rules.map(r => {
+        if (r.id === rule.id) {
+          return { ...r, isActive: !r.isActive };
+        }
+        return r;
+      });
+      return updatedRules;
+    });
+    console.log(`Tag rule "${rule.name}" ${rule.isActive ? 'deactivated' : 'activated'}`);
+  }
+
+  // Helper method for template: Get related tags (same category, excluding current tag)
+  getRelatedTags(tag: Tag): Tag[] {
+    return this.tags()
+      .filter(t => t.category === tag.category && t.id !== tag.id)
+      .slice(0, 5);
   }
 }
 

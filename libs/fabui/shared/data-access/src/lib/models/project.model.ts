@@ -70,6 +70,7 @@ export interface Project {
   foreman?: string;
   projectManager?: string;
   architect?: string;
+  generalContractor?: string; // General contractor company
   constructionManager?: string;
   superintendent?: string;
   fieldEngineer?: string;
