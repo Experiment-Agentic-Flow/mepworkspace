@@ -60,14 +60,16 @@ const automaticFittingsReducer = createReducer(
   on(
     AutomaticFittingsAction.removeLastConnector,
     AutomaticFittingsBroadcastAction.broadcastRemoveLastConnector,
-    (state) => {
+    (state, action) => {
       const connectorsAfterUndo = state.connectors.slice(0, state.connectors.length - 1);
       return {
         ...state,
         connectors: connectorsAfterUndo,
         lineSegments: state.lineSegments.slice(0, state.lineSegments.length - 1),
         connectorToSolve: connectorsAfterUndo[connectorsAfterUndo.length - 1],
-        partialFittingSolutions: state.partialFittingSolutions.slice(0, state.partialFittingSolutions.length - 1),
+        partialFittingSolutions: action.hasBend
+          ? state.partialFittingSolutions.slice(0, state.partialFittingSolutions.length - 1)
+          : state.partialFittingSolutions,
       };
     }
   ),

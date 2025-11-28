@@ -1,4 +1,7 @@
-import { LengthTakeoffCircleAnnotation, LengthTakeoffLineAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
+import {
+  LengthTakeoffCircleAnnotation,
+  LengthTakeoffLineAnnotation,
+} from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import * as AutomaticFittingsActions from './automatic-fittings.actions';
 
@@ -14,7 +17,9 @@ describe('AutomaticFittings Actions', () => {
   });
 
   it('should return removeLastConnector action', () => {
-    expect(AutomaticFittingsActions.removeLastConnector().type).toBe('[Automatic Fittings] Remove Last Connector');
+    expect(AutomaticFittingsActions.removeLastConnector({ hasBend: false }).type).toBe(
+      '[Automatic Fittings] Remove Last Connector'
+    );
   });
 
   it('should return setNextConnector action', () => {
@@ -60,9 +65,9 @@ describe('AutomaticFittings Actions', () => {
   });
 
   it('should return skipZeroDegreesBendSolution action', () => {
-    expect(
-      AutomaticFittingsActions.skipZeroDegreesBendSolution().type
-    ).toBe('[Automatic Fittings] Skip Zero Degrees Bend Solution');
+    expect(AutomaticFittingsActions.skipZeroDegreesBendSolution().type).toBe(
+      '[Automatic Fittings] Skip Zero Degrees Bend Solution'
+    );
   });
 
   it('should return noSolutionForUncountedElements action', () => {

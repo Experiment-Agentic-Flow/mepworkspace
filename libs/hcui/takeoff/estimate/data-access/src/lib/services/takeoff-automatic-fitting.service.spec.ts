@@ -174,10 +174,10 @@ describe('AutomaticFittingService', () => {
       currentAnnotationGroupSubject.next(currentAnnotation);
 
       expect(automaticFittingsApi.getBendAngle).toHaveBeenCalled();
-      expect(automaticFittingsApi.removeLastConnector).not.toHaveBeenCalled();
+      expect(automaticFittingsApi.removeLastConnector).toHaveBeenCalledWith(false);
     });
 
-    it('should remove the last connector when there are less than 5 annotations', () => {
+    it('should not remove the last connector when there are less than 5 annotations (previousLine undefined)', () => {
       previousAnnotation = {
         id: 'prev',
         description: 'prev desc',
@@ -198,7 +198,7 @@ describe('AutomaticFittingService', () => {
       currentAnnotationGroupSubject.next(currentAnnotation);
 
       expect(automaticFittingsApi.getBendAngle).not.toHaveBeenCalled();
-      expect(automaticFittingsApi.removeLastConnector).toHaveBeenCalled();
+      expect(automaticFittingsApi.removeLastConnector).not.toHaveBeenCalled();
     });
 
     it('should handle exactly 4 annotations (edge case for length >= 5)', () => {
@@ -225,8 +225,11 @@ describe('AutomaticFittingService', () => {
       currentAnnotationGroupSubject.next(previousAnnotation);
       currentAnnotationGroupSubject.next(currentAnnotation);
 
-      expect(automaticFittingsApi.getBendAngle).not.toHaveBeenCalled();
-      expect(automaticFittingsApi.removeLastConnector).toHaveBeenCalled();
+      expect(automaticFittingsApi.getBendAngle).toHaveBeenCalledWith(
+        previousAnnotation.annotations[0],
+        previousAnnotation.annotations[2]
+      );
+      expect(automaticFittingsApi.removeLastConnector).toHaveBeenCalledWith(true);
     });
 
     it('should verify the correct index is used for previous line (length-4)', () => {
@@ -1041,17 +1044,30 @@ describe('AutomaticFittingService', () => {
           ],
         } as AnnotationGroup,
       },
-    ].forEach((testCase) => {
-      it('should call removeLastConnector on undo of a line segment when undone elements are counted and when automatic fittings feature is enabled, fitting generation is enabled for not assembly takeoff item with measureType length', () => {
-        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
-        (automaticFittingsApi.isFittingGenerationEnabled$ as Subject<boolean>).next(true);
-        automaticFittingService.initFittingsGeneration(ItemMeasureType.Length, false);
+    ].forEach((testCase, index) => {
+      if (index === 0) {
+        it('should not call removeLastConnector on undo when previous has only 3 annotations (previousLine undefined)', () => {
+          jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
+          (automaticFittingsApi.isFittingGenerationEnabled$ as Subject<boolean>).next(true);
+          automaticFittingService.initFittingsGeneration(ItemMeasureType.Length, false);
 
-        currentAnnotationGroupSubject.next(testCase.previous);
-        currentAnnotationGroupSubject.next(testCase.current);
+          currentAnnotationGroupSubject.next(testCase.previous);
+          currentAnnotationGroupSubject.next(testCase.current);
 
-        expect(automaticFittingsApi.removeLastConnector).toHaveBeenCalled();
-      });
+          expect(automaticFittingsApi.removeLastConnector).not.toHaveBeenCalled();
+        });
+      } else {
+        it('should call removeLastConnector on undo when previous has 5 annotations (previousLine exists)', () => {
+          jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
+          (automaticFittingsApi.isFittingGenerationEnabled$ as Subject<boolean>).next(true);
+          automaticFittingService.initFittingsGeneration(ItemMeasureType.Length, false);
+
+          currentAnnotationGroupSubject.next(testCase.previous);
+          currentAnnotationGroupSubject.next(testCase.current);
+
+          expect(automaticFittingsApi.removeLastConnector).toHaveBeenCalled();
+        });
+      }
     });
 
     [
@@ -1184,7 +1200,6 @@ describe('AutomaticFittingService', () => {
 
     it('should verify updateConnectorsOnAnnotationUndo is called when annotations are removed and drawingIds are the same', () => {
       const updateConnectorsUndoSpy = jest.spyOn(automaticFittingService as any, 'updateConnectorsOnAnnotationUndo');
-      jest.spyOn(automaticFittingService as any, 'wasAnnotationRemoved').mockReturnValue(true);
 
       previousAnnotation = {
         id: 'prev',
@@ -1194,6 +1209,9 @@ describe('AutomaticFittingService', () => {
           { id: 'l1', counted: true } as LengthTakeoffLineAnnotation,
           { id: 'c1', counted: true } as LengthTakeoffCircleAnnotation,
           { id: 'l2', counted: true } as LengthTakeoffLineAnnotation,
+          { id: 'c2', counted: true } as LengthTakeoffCircleAnnotation,
+          { id: 'l3', counted: true } as LengthTakeoffLineAnnotation,
+          { id: 'c3', counted: true } as LengthTakeoffCircleAnnotation,
         ],
       } as AnnotationGroup;
 
@@ -1201,7 +1219,12 @@ describe('AutomaticFittingService', () => {
         id: 'curr',
         description: 'curr desc',
         drawingId: 'same-drawing-id',
-        annotations: [{ id: 'l1', counted: true } as LengthTakeoffLineAnnotation],
+        annotations: [
+          { id: 'l1', counted: true } as LengthTakeoffLineAnnotation,
+          { id: 'c1', counted: true } as LengthTakeoffCircleAnnotation,
+          { id: 'l2', counted: true } as LengthTakeoffLineAnnotation,
+          { id: 'c2', counted: true } as LengthTakeoffCircleAnnotation,
+        ],
       } as AnnotationGroup;
 
       currentAnnotationGroupSubject.next(previousAnnotation);
