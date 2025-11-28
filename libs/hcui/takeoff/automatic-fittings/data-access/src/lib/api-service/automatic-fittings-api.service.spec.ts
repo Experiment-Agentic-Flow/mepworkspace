@@ -2,7 +2,10 @@ import { TestBed } from '@angular/core/testing';
 import { AutomaticFittingsApiService } from './automatic-fittings-api.service';
 import { AutomaticFittingsFacade } from '../+state/automatic-fittings.facade';
 import { of, Subject } from 'rxjs';
-import { LengthTakeoffCircleAnnotation, LengthTakeoffLineAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
+import {
+  LengthTakeoffCircleAnnotation,
+  LengthTakeoffLineAnnotation,
+} from '@hcworkspace/shared/estimating/annotations/model';
 import { AutomaticFittingsSolverService } from '../services/automatic-fittings-solver.service';
 
 describe('AutomaticFittingsApiService', () => {
@@ -21,7 +24,7 @@ describe('AutomaticFittingsApiService', () => {
       clearSolutionsFromState: jest.fn(),
     } as any;
     solver = {
-      getBendAngle: jest.fn().mockReturnValue(42)
+      getBendAngle: jest.fn().mockReturnValue(42),
     } as any;
 
     TestBed.configureTestingModule({
@@ -75,9 +78,14 @@ describe('AutomaticFittingsApiService', () => {
     expect(facade.addConnector).toHaveBeenCalledWith(connector, line, group);
   });
 
-  it('should call removeLastConnector on the facade', () => {
-    service.removeLastConnector();
-    expect(facade.removeLastConnector).toHaveBeenCalled();
+  it('should call removeLastConnector on the facade with hasBend parameter', () => {
+    service.removeLastConnector(true);
+    expect(facade.removeLastConnector).toHaveBeenCalledWith(true);
+  });
+
+  it('should call removeLastConnector on the facade with hasBend=false', () => {
+    service.removeLastConnector(false);
+    expect(facade.removeLastConnector).toHaveBeenCalledWith(false);
   });
 
   it('should call clearSolutionsFromState on the facade', () => {

@@ -148,13 +148,13 @@ describe('SplitWindowTakeoffAutomaticFittingsOrchestratorEffects', () => {
     it('should publish AutomaticFittingsBroadcastActions.broadcastRemoveLastConnector through broadcastService when isWindowDrawingDetached is true', () => {
       (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(true);
       actions$ = hot('a', {
-        a: AutomaticFittingsActions.removeLastConnector(),
+        a: AutomaticFittingsActions.removeLastConnector({ hasBend: false }),
       });
 
       effects.removeLastConnector$.subscribe();
       expect(actions$).toSatisfyOnFlush(() => {
         expect(broadcastService.publish).toHaveBeenCalledWith(
-          AutomaticFittingsBroadcastActions.broadcastRemoveLastConnector()
+          AutomaticFittingsBroadcastActions.broadcastRemoveLastConnector({ hasBend: false })
         );
       });
     });
@@ -162,7 +162,7 @@ describe('SplitWindowTakeoffAutomaticFittingsOrchestratorEffects', () => {
     it('should NOT publish AutomaticFittingsBroadcastActions.broadcastRemoveLastConnector through broadcastService when isWindowDrawingDetached is false', () => {
       (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(false);
       actions$ = hot('a', {
-        a: AutomaticFittingsActions.removeLastConnector(),
+        a: AutomaticFittingsActions.removeLastConnector({ hasBend: false }),
       });
 
       effects.removeLastConnector$.subscribe();

@@ -100,7 +100,7 @@ describe('AutomaticFittings Reducer', () => {
       partialFittingSolutions: fittingSolutions,
     };
 
-    const result = reducer(state, AutomaticFittingsActions.removeLastConnector());
+    const result = reducer(state, AutomaticFittingsActions.removeLastConnector({ hasBend: false }));
 
     const expectedConnectors = [currentConnectors[0]];
     const expectedLineSegments = [currentLineSegments[0]];

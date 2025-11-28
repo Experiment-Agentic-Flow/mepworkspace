@@ -145,28 +145,6 @@ export class TakeoffAutomaticFittingService {
     length: number,
     line: LengthTakeoffLineAnnotation
   ): void {
-    if (this.hasSufficientAnnotationsForBend(length)) {
-      this.processBendConnector(annotationGroup, length, line);
-    } else {
-      this.automaticFittingsApi.removeLastConnector();
-    }
-  }
-
-  /**
-   * Check if there are enough annotations to form a bend
-   */
-  private hasSufficientAnnotationsForBend(length: number): boolean {
-    return length >= 5;
-  }
-
-  /**
-   * Process a potential bend connector
-   */
-  private processBendConnector(
-    annotationGroup: AnnotationGroup,
-    length: number,
-    line: LengthTakeoffLineAnnotation
-  ): void {
     const previousLine = annotationGroup.annotations[length - 4] as LengthTakeoffLineAnnotation;
 
     if (!previousLine?.counted) {
@@ -174,9 +152,8 @@ export class TakeoffAutomaticFittingService {
     }
 
     const bendAngle = this.automaticFittingsApi.getBendAngle(previousLine, line);
+    const hasBend = bendAngle > 0;
 
-    if (bendAngle > 0) {
-      this.automaticFittingsApi.removeLastConnector();
-    }
+    this.automaticFittingsApi.removeLastConnector(hasBend);
   }
 }

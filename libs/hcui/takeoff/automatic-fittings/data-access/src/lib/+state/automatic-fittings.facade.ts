@@ -46,8 +46,8 @@ export class AutomaticFittingsFacade {
     );
   }
 
-  removeLastConnector() {
-    this.store.dispatch(AutomaticFittingsActions.removeLastConnector());
+  removeLastConnector(hasBend: boolean) {
+    this.store.dispatch(AutomaticFittingsActions.removeLastConnector({ hasBend }));
   }
 
   clearSolutionsFromState() {

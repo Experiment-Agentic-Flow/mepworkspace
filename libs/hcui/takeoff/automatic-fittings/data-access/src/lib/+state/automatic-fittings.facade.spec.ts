@@ -126,9 +126,9 @@ describe('AutomaticFittingsFacade', () => {
     storeMock.dispatch = jest.fn();
     const subject = TestBed.inject(AutomaticFittingsFacade);
 
-    subject.removeLastConnector();
+    subject.removeLastConnector(false);
 
-    expect(storeMock.dispatch).toHaveBeenCalledWith(AutomaticFittingsActions.removeLastConnector());
+    expect(storeMock.dispatch).toHaveBeenCalledWith(AutomaticFittingsActions.removeLastConnector({ hasBend: false }));
   });
 
   it('clearSolutionsFromState() should dispatch a clearSolutions() action', () => {
