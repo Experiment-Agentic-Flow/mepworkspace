@@ -14,6 +14,7 @@ import {
   ModusWcBadge,
   ModusWcButton,
   ModusWcCheckbox,
+  ModusWcChip,
   ModusWcDate,
   ModusWcLoader,
   ModusWcNumberInput,
@@ -23,6 +24,7 @@ import {
   ModusWcTextarea,
 } from '@trimble-oss/moduswebcomponents-angular';
 import { ModalComponent } from '../../../../../../shared/feature/src/lib/components/modal/modal.component';
+import { DxDataGridModule } from 'devextreme-angular';
 
 // Select options interfaces
 interface SelectOption {
@@ -41,6 +43,7 @@ interface SelectOption {
     // TrimbleConnectBrowserComponent, // TODO: Re-enable when TrimbleConnectService is available
     ModusWcButton,
     ModusWcBadge,
+    ModusWcChip,
     ModusWcProgress,
     ModusWcLoader,
     ModusWcTextInput,
@@ -49,6 +52,7 @@ interface SelectOption {
     ModusWcCheckbox,
     ModusWcDate,
     ModusWcNumberInput,
+    DxDataGridModule,
   ],
   templateUrl: './projects-demo.component.html',
   styleUrls: ['./projects-demo.component.scss'],
@@ -69,9 +73,9 @@ export class ProjectsDemoComponent implements OnInit {
   loading = signal(false);
   selectedStatus = signal<string>('all');
   selectedPriority = signal<string>('all');
-  sortBy = signal<string>('name');
+  sortBy = signal<string>('number');
   searchTerm = signal<string>('');
-  viewMode = signal<'grid' | 'list'>('grid');
+  viewMode = signal<'grid' | 'list' | 'table'>(this.loadViewMode());
   showArchived = signal(false);
 
   // Dropdown visibility signals for custom dropdowns
@@ -161,9 +165,10 @@ export class ProjectsDemoComponent implements OnInit {
   ];
 
   sortOptions: SelectOption[] = [
-    { value: 'name', label: 'Name' },
-    { value: 'completion', label: 'Completion' },
+    { value: 'number', label: 'Job Number' },
+    { value: 'name', label: 'Job Name' },
     { value: 'dueDate', label: 'Due Date' },
+    { value: 'projectType', label: 'Project Type' },
   ];
 
   buildingTypeOptions: SelectOption[] = [
@@ -317,7 +322,7 @@ export class ProjectsDemoComponent implements OnInit {
 
   getDropdownSortLabel(): string {
     const option = this.sortOptions.find((opt) => opt.value === this.sortBy());
-    return option?.label || 'Name';
+    return option?.label || 'Job Number';
   }
 
   // Close all dropdowns
@@ -374,8 +379,9 @@ export class ProjectsDemoComponent implements OnInit {
     this.applyFilters();
   }
 
-  onViewModeChange(mode: 'grid' | 'list'): void {
+  onViewModeChange(mode: 'grid' | 'list' | 'table'): void {
     this.viewMode.set(mode);
+    this.saveViewMode(mode);
   }
 
   onShowArchivedChange(event: Event): void {
@@ -457,13 +463,15 @@ export class ProjectsDemoComponent implements OnInit {
     const sort = this.sortBy();
     filtered = [...filtered].sort((a, b) => {
       switch (sort) {
+        case 'number':
+          return (a.number || '').localeCompare(b.number || '');
         case 'name':
           return a.name.localeCompare(b.name);
-        case 'completion':
-          return b.completion - a.completion;
         case 'dueDate':
           if (!a.estimatedCompletion || !b.estimatedCompletion) return 0;
           return new Date(a.estimatedCompletion).getTime() - new Date(b.estimatedCompletion).getTime();
+        case 'projectType':
+          return (a.projectType || '').localeCompare(b.projectType || '');
         default:
           return 0;
       }
@@ -558,6 +566,36 @@ export class ProjectsDemoComponent implements OnInit {
     }
   }
 
+  getStatusColor(status: ProjectStatus): string {
+    switch (status) {
+      case ProjectStatus.Active:
+        return '#10b981'; // Green
+      case ProjectStatus.Completed:
+        return '#3b82f6'; // Blue
+      case ProjectStatus.OnHold:
+        return '#f59e0b'; // Amber
+      case ProjectStatus.Planning:
+        return '#6b7280'; // Gray
+      default:
+        return '#6b7280'; // Gray
+    }
+  }
+
+  getPriorityColor(priority: ProjectPriority): string {
+    switch (priority) {
+      case ProjectPriority.Critical:
+        return '#dc2626'; // Red
+      case ProjectPriority.High:
+        return '#f59e0b'; // Amber
+      case ProjectPriority.Medium:
+        return '#3b82f6'; // Blue
+      case ProjectPriority.Low:
+        return '#6b7280'; // Gray
+      default:
+        return '#6b7280'; // Gray
+    }
+  }
+
   getProjectThumbnail(project: Project): string {
     // Return a placeholder gradient if no photo is available
     return `linear-gradient(135deg, ${project.color || '#0e416c'} 0%, ${this.darkenColor(project.color || '#0e416c')} 100%)`;
@@ -580,6 +618,28 @@ export class ProjectsDemoComponent implements OnInit {
 
     // Fallback to location field if no address fields
     return project.location || 'No location specified';
+  }
+
+  getTagColor(tag: string): string {
+    // Saturated color palette for better readability with outline style
+    const colors = [
+      '#3b82f6', // Blue
+      '#10b981', // Green
+      '#f59e0b', // Amber
+      '#8b5cf6', // Purple
+      '#ec4899', // Pink
+      '#06b6d4', // Cyan
+      '#f97316', // Orange
+      '#14b8a6', // Teal
+    ];
+    
+    // Create a consistent hash from the tag string
+    let hash = 0;
+    for (let i = 0; i < tag.length; i++) {
+      hash = tag.charCodeAt(i) + ((hash << 5) - hash);
+    }
+    // Map to one of 8 colors
+    return colors[Math.abs(hash % colors.length)];
   }
 
   onImageError(event: Event): void {
@@ -897,25 +957,21 @@ export class ProjectsDemoComponent implements OnInit {
     this.router.navigate(['/sandbox/projects', slug]);
   }
 
-  /**
-   * Get badge color based on project status
-   */
-  getStatusColor(status: string): 'primary' | 'secondary' | 'tertiary' | 'success' | 'warning' | 'danger' {
-    switch (status.toLowerCase()) {
-      case 'active':
-      case 'in progress':
-        return 'primary';
-      case 'planning':
-        return 'secondary';
-      case 'completed':
-        return 'success';
-      case 'on hold':
-        return 'warning';
-      case 'delayed':
-      case 'at risk':
-        return 'danger';
-      default:
-        return 'tertiary';
+  // Handle DataGrid row click
+  onDataGridRowClick(e: any): void {
+    if (e.data) {
+      this.onProjectClick(e.data);
     }
   }
+
+  // View mode persistence
+  private loadViewMode(): 'grid' | 'list' | 'table' {
+    const saved = localStorage.getItem('fabui-projects-view-mode');
+    return (saved === 'list' || saved === 'grid' || saved === 'table') ? saved as 'grid' | 'list' | 'table' : 'grid';
+  }
+
+  private saveViewMode(mode: 'grid' | 'list' | 'table'): void {
+    localStorage.setItem('fabui-projects-view-mode', mode);
+  }
+
 }
