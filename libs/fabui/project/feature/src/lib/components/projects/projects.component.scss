@@ -943,6 +943,31 @@ $transition-easing: ease;
     box-sizing: border-box;
     margin: 0;
   }
+
+  // Lighter gray background for disabled project number field
+  .project-number-field {
+    ::ng-deep {
+      // Target all wrappers and containers
+      label.modus-wc-text-input,
+      label.modus-wc-input,
+      .modus-text-input,
+      .input-container,
+      .modus-wc-input-container {
+        background-color: #f5f6f7 !important; // Lighter gray than standard disabled (#e0e1e9)
+      }
+      
+      // Target the input element itself
+      input,
+      input[disabled] {
+        background-color: #f5f6f7 !important; // Lighter gray than standard disabled (#e0e1e9)
+        color: #353a40 !important; // Darker text color (Modus gray-9)
+        
+        &::placeholder {
+          color: #353a40 !important; // Darker placeholder text
+        }
+      }
+    }
+  }
   
   // Checkboxes need different styling - they have inline labels
   modus-wc-checkbox {
@@ -1099,6 +1124,13 @@ $transition-easing: ease;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  overflow: hidden;
+}
+
+.photo-preview {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .photo-icon {
