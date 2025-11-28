@@ -1,5 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, ElementRef, HostListener, OnInit, ViewChild, computed, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import {
   DataAccessFacade,
@@ -8,7 +9,6 @@ import {
   ProjectStatus,
   projectNameToSlug,
 } from '@hcworkspace/fabui/shared/data-access';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { TranslocoModule } from '@jsverse/transloco';
 import {
   ModusWcBadge,
@@ -237,30 +237,27 @@ export class ProjectsComponent implements OnInit {
   }
 
   constructor(
-    private dataAccessFacade: DataAccessFacade,
-    private router: Router,
-    featureFlagsApi: FeatureFlagsApi
+    public dataAccessFacade: DataAccessFacade,
+    private router: Router
   ) {
-    // Note: Feature flags are hardcoded to false in this component (Mike's clean version)
-    // The Projects Demo component has all flags enabled and loads from the store
-    // Do NOT subscribe to the store - this is Mike's clean version without data
-    // this.dataAccessFacade.projects$.pipe(takeUntilDestroyed()).subscribe((projects: Project[]) => {
-    //   this.projects.set(projects);
-    //   this.filteredProjects.set(projects);
-    // });
-    // this.dataAccessFacade.loading$.pipe(takeUntilDestroyed()).subscribe((loading: boolean) => {
-    //   this.loading.set(loading);
-    // });
+    // Subscribe to projects from the store
+    this.dataAccessFacade.projects$.pipe(takeUntilDestroyed()).subscribe((projects: Project[]) => {
+      this.projects.set(projects);
+      this.applyFilters();
+    });
+
+    // Subscribe to loading state
+    this.dataAccessFacade.loading$.pipe(takeUntilDestroyed()).subscribe((loading: boolean) => {
+      this.loading.set(loading);
+    });
   }
 
   ngOnInit(): void {
-    // Do NOT load projects - this is Mike's clean version without data
-    // this.loadProjects();
-  }
+    this.dataAccessFacade.resetSandboxMode();
+    this.dataAccessFacade.resetMockDataMode();
 
-  private loadProjects(): void {
-    // Do NOT load projects - this is Mike's clean version without data
-    // this.dataAccessFacade.getProjects(true);
+    // Load projects
+    this.dataAccessFacade.getProjects();
   }
 
   // Dropdown toggle methods
@@ -621,13 +618,13 @@ export class ProjectsComponent implements OnInit {
     };
 
     this.newProject.set(updated);
-    
+
     // If there are any validation errors, re-validate to clear them dynamically
     if (Object.keys(this.validationErrors()).length > 0) {
       // Re-run validation with updated values
       const errors: Record<string, string> = {};
       const project = { ...updated }; // Use the updated values
-      
+
       // Re-validate all required fields
       if (!project.name || (typeof project.name === 'string' && project.name.trim().length === 0)) {
         errors['name'] = 'Project Name is required.';
@@ -641,13 +638,19 @@ export class ProjectsComponent implements OnInit {
       if (!project.estimatedCompletion) {
         errors['estimatedCompletion'] = 'End Date is required.';
       }
-      if (!project.projectType || (typeof project.projectType === 'string' && project.projectType.trim().length === 0)) {
+      if (
+        !project.projectType ||
+        (typeof project.projectType === 'string' && project.projectType.trim().length === 0)
+      ) {
         errors['projectType'] = 'Project Type is required.';
       }
-      if (!project.locationRegion || (typeof project.locationRegion === 'string' && project.locationRegion.trim().length === 0)) {
+      if (
+        !project.locationRegion ||
+        (typeof project.locationRegion === 'string' && project.locationRegion.trim().length === 0)
+      ) {
         errors['locationRegion'] = 'Region / Location is required.';
       }
-      
+
       this.validationErrors.set(errors);
     }
   }
@@ -713,7 +716,7 @@ export class ProjectsComponent implements OnInit {
   onPhotoSelected(event: Event): void {
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0];
-    
+
     if (file) {
       // Create a local URL for preview
       const reader = new FileReader();
@@ -786,30 +789,34 @@ export class ProjectsComponent implements OnInit {
     if (!this.validateForm()) {
       const errorCount = Object.keys(this.validationErrors()).length;
       const errors = this.validationErrors();
-      
+
       // Check if errors are in Quick Create tab
       const hasQuickTabErrors = !!(
-        errors.name || errors.sequence || errors.startDate || 
-        errors.estimatedCompletion || errors.projectType || errors.locationRegion
+        errors.name ||
+        errors.sequence ||
+        errors.startDate ||
+        errors.estimatedCompletion ||
+        errors.projectType ||
+        errors.locationRegion
       );
-      
+
       // If on Advanced tab but errors are in Quick Create
       if (this.activeTab() === 'advanced' && hasQuickTabErrors) {
         // Show toast notification
         console.warn(`⚠️ ${errorCount} required field(s) need attention in Quick Create tab`);
         // TODO: Add toast service when available
         // this.toastService.warning('Please complete required fields in the Quick Create tab');
-        
+
         // Switch to Quick Create tab to show errors
         this.switchTab('quick');
-        
+
         // Scroll to first error field after tab switch
         setTimeout(() => {
           const firstErrorField = document.querySelector('modus-wc-input-feedback');
           firstErrorField?.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }, 100);
       }
-      
+
       return;
     }
 

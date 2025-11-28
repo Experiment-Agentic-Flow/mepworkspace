@@ -33,7 +33,7 @@ export class DataAccessFacade {
     this.store.dispatch(DataAccessActions.getSampleStrings());
   }
 
-  public getProjects(force = false): void {
+  public getProjects(): void {
     this.store.dispatch(DataAccessActions.getProjects());
   }
 
