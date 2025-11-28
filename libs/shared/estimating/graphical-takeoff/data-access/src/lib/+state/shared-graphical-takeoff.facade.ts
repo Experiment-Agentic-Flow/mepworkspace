@@ -91,7 +91,9 @@ export class SharedGraphicalTakeoffFacade {
   openLayerSelector$ = this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.openLayerSelector));
   openStyleSelector$ = this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.openStyleSelector));
   calculateCanvasViewPort$ = this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.calculateCanvasViewPort));
-  cancelAllSelectionRectangles$ = this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.cancelAllSelectionRectangles));
+  cancelAllSelectionRectangles$ = this.actions$.pipe(
+    ofType(SharedGraphicalTakeoffActions.cancelAllSelectionRectangles)
+  );
 
   getPendingCalibration$ = this.store.pipe(select(SharedGraphicalTakeoffSelectors.getPendingCalibration));
   pendingCalibration = toSignal(this.getPendingCalibration$);
@@ -112,7 +114,9 @@ export class SharedGraphicalTakeoffFacade {
   selectionRectangles$ = this.store.select(SharedGraphicalTakeoffSelectors.getSelectionRectangles);
   selectionRectangles = this.store.selectSignal(SharedGraphicalTakeoffSelectors.getSelectionRectangles);
   selectionRectangleInProgress$ = this.store.select(SharedGraphicalTakeoffSelectors.getSelectionRectangleInProgress);
-  selectionRectangleInProgress = this.store.selectSignal(SharedGraphicalTakeoffSelectors.getSelectionRectangleInProgress);
+  selectionRectangleInProgress = this.store.selectSignal(
+    SharedGraphicalTakeoffSelectors.getSelectionRectangleInProgress
+  );
 
   loadedAnnotations = toSignal(this.store.select(SharedGraphicalTakeoffSelectors.getLoadedAnnotations));
 
@@ -242,6 +246,14 @@ export class SharedGraphicalTakeoffFacade {
         isExternal,
       })
     );
+  }
+
+  highlightMeasurementOnHover(measurementId: string) {
+    this.store.dispatch(SharedGraphicalTakeoffActions.highlightMeasurementOnHover({ measurementId }));
+  }
+
+  clearMeasurementHighlight() {
+    this.store.dispatch(SharedGraphicalTakeoffActions.clearMeasurementHighlight());
   }
 
   drawSearchResults(resultsToDraw: ResultsToDraw) {
@@ -445,7 +457,7 @@ export class SharedGraphicalTakeoffFacade {
   }
 
   cancelSelectionRectangle(rectangleId: string) {
-    this.store.dispatch(SharedGraphicalTakeoffActions.cancelSelectionRectangle({rectangleId}));
+    this.store.dispatch(SharedGraphicalTakeoffActions.cancelSelectionRectangle({ rectangleId }));
   }
 
   cancelAllSelectionRectangles() {
@@ -453,7 +465,7 @@ export class SharedGraphicalTakeoffFacade {
   }
 
   updateSelectionRectangleStatus(status: SelectionRectangleStatus, rectangleId: string, text?: string) {
-    this.store.dispatch(SharedGraphicalTakeoffActions.updateSelectionRectangleStatus({status, rectangleId, text}));
+    this.store.dispatch(SharedGraphicalTakeoffActions.updateSelectionRectangleStatus({ status, rectangleId, text }));
   }
 
   changeCanvasMode(mode: MODES) {

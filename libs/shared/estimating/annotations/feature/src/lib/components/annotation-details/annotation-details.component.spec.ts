@@ -88,6 +88,8 @@ describe('AnnotationDetailsComponent', () => {
 
     sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
       setShowAddEndpointPopup: jest.fn().mockName('setShowAddEndpointPopup').mockImplementation(),
+      highlightMeasurementOnHover: jest.fn().mockName('highlightMeasurementOnHover').mockImplementation(),
+      clearMeasurementHighlight: jest.fn().mockName('clearMeasurementHighlight').mockImplementation(),
     });
 
     sharedGraphicalTakeoffFeatures = MockService(SharedGraphicalTakeoffFeatures, {
@@ -1414,6 +1416,55 @@ describe('AnnotationDetailsComponent', () => {
 
       expect(pathwayIntersectionHelper.getMeasurementsFollowingPathway).toHaveBeenCalled();
       expect(result).toEqual([]);
+    });
+  });
+
+  describe('onMeasurementHover', () => {
+    it('should call sharedGraphicalTakeoffApi.highlightMeasurementOnHover', () => {
+      createComponent();
+
+      const measurementId = 'measurement-123';
+      jest.spyOn(sharedGraphicalTakeoffApi, 'highlightMeasurementOnHover');
+
+      component.onMeasurementHover(measurementId);
+
+      expect(sharedGraphicalTakeoffApi.highlightMeasurementOnHover).toHaveBeenCalledWith(measurementId);
+    });
+
+    it('should call API method when called multiple times', () => {
+      createComponent();
+
+      jest.spyOn(sharedGraphicalTakeoffApi, 'highlightMeasurementOnHover');
+
+      component.onMeasurementHover('measurement-1');
+      component.onMeasurementHover('measurement-2');
+
+      expect(sharedGraphicalTakeoffApi.highlightMeasurementOnHover).toHaveBeenCalledTimes(2);
+      expect(sharedGraphicalTakeoffApi.highlightMeasurementOnHover).toHaveBeenNthCalledWith(1, 'measurement-1');
+      expect(sharedGraphicalTakeoffApi.highlightMeasurementOnHover).toHaveBeenNthCalledWith(2, 'measurement-2');
+    });
+  });
+
+  describe('onMeasurementLeave', () => {
+    it('should call sharedGraphicalTakeoffApi.clearMeasurementHighlight', () => {
+      createComponent();
+
+      jest.spyOn(sharedGraphicalTakeoffApi, 'clearMeasurementHighlight');
+
+      component.onMeasurementLeave();
+
+      expect(sharedGraphicalTakeoffApi.clearMeasurementHighlight).toHaveBeenCalledWith();
+    });
+
+    it('should handle multiple leave calls', () => {
+      createComponent();
+
+      jest.spyOn(sharedGraphicalTakeoffApi, 'clearMeasurementHighlight');
+
+      component.onMeasurementLeave();
+      component.onMeasurementLeave();
+
+      expect(sharedGraphicalTakeoffApi.clearMeasurementHighlight).toHaveBeenCalledTimes(2);
     });
   });
 

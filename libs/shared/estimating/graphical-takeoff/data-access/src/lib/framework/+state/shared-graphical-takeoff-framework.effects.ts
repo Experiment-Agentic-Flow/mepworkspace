@@ -17,7 +17,9 @@ import { SharedGraphicalTakeoffActions } from '../../+state/shared-graphical-tak
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import { CanvasManager } from '../canvas-manager';
 import { AnnotationClipboard } from '../clipboard/annotation.clipboard';
+import AnnotationOutlineManager from '../core/annotation-outline.manager';
 import { AnnotationSelectionManager } from '../core/annotation-selection.manager';
+import Selector from '../core/selector';
 import { DisconnectUtils } from '../core/utilities.disconnect';
 import { PolarUtils } from '../core/utilities.polar';
 import { UncountUtils } from '../core/utilities.uncount';
@@ -29,6 +31,7 @@ export class SharedGraphicalTakeoffFrameworkEffects {
   constructor(
     private readonly actions$: Actions,
     private readonly annotationClipboard: AnnotationClipboard,
+    private readonly annotationOutlineManager: AnnotationOutlineManager,
     private readonly annotationsApi: AnnotationsApi,
     private readonly annotationSelectionManager: AnnotationSelectionManager,
     private readonly annotationSerializer: AnnotationSerializer,
@@ -38,8 +41,8 @@ export class SharedGraphicalTakeoffFrameworkEffects {
     private readonly legendProcessor: LegendProcessor,
     private readonly sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private readonly sharedGraphicalTakeoffSettingsApi: SharedGraphicalTakeoffSettingsApi,
-    private readonly translocoService: TranslocoService,
-    private readonly toastService: MepToastService
+    private readonly toastService: MepToastService,
+    private readonly translocoService: TranslocoService
   ) {
     effect(() => {
       const drawing = this.sharedGraphicalTakeoffFacade.loadedDrawing();
@@ -358,6 +361,31 @@ export class SharedGraphicalTakeoffFrameworkEffects {
             .catch((err) => {
               this.toastService.error(this.translocoService.translate('drawings.drawingExportError'));
             });
+        })
+      ),
+    { dispatch: false }
+  );
+
+  highlightMeasurementOnHover$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(SharedGraphicalTakeoffActions.highlightMeasurementOnHover),
+        tap(({ measurementId }) => {
+          const objects = Selector.getObjectsByMeasurementId(measurementId);
+          if (objects.length > 0) {
+            this.annotationOutlineManager.create([objects]);
+          }
+        })
+      ),
+    { dispatch: false }
+  );
+
+  clearMeasurementHighlight$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(SharedGraphicalTakeoffActions.clearMeasurementHighlight),
+        tap(() => {
+          this.annotationOutlineManager.clear();
         })
       ),
     { dispatch: false }
