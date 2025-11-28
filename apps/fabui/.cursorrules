@@ -6,25 +6,28 @@ When working in the FAB UI application (`apps/fabui/` or `libs/fabui/`), follow 
 
 1. **[Corsa PRD](.cursor/rules/corsa-prd.mdc)** - Product requirements and business context
 2. **[FAB UI Architecture](.cursor/rules/fabui-architecture.mdc)** ⭐ CRITICAL - Code organization
-3. **[FAB UI Modern Patterns](.cursor/rules/fabui-modern-patterns.mdc)** ⭐ REQUIRED - Real-world patterns
-4. **[NgRx State Management](.cursor/rules/ngrx-state-management.mdc)** ⭐ REQUIRED - Facade pattern
-5. **[Modus 2.0 Components](.cursor/rules/modus-2.0-components.mdc)** - UI components (ModusWc*)
-6. **[Modus Icons](.cursor/rules/modus-icons.mdc)** - Icon reference
-7. **[Angular Patterns](.cursor/rules/angular-patterns.mdc)** - Angular 18+ patterns
-8. **[TypeScript Standards](.cursor/rules/typescript-standards.mdc)** - Type safety
-9. **[Code Quality](.cursor/rules/code-quality.mdc)** - Clean code principles
-10. **[Testing Standards](.cursor/rules/testing-standards.mdc)** - Testing practices
+3. **[Sandbox/Production Pattern](.cursor/rules/sandbox-production-pattern.mdc)** ⭐ NEW - Dual-mode architecture
+4. **[FAB UI Modern Patterns](.cursor/rules/fabui-modern-patterns.mdc)** ⭐ REQUIRED - Real-world patterns
+5. **[NgRx State Management](.cursor/rules/ngrx-state-management.mdc)** ⭐ REQUIRED - Facade pattern
+6. **[Modus 2.0 Components](.cursor/rules/modus-2.0-components.mdc)** - UI components (ModusWc*)
+7. **[Modus Icons](.cursor/rules/modus-icons.mdc)** - Icon reference
+8. **[Angular Patterns](.cursor/rules/angular-patterns.mdc)** - Angular 18+ patterns
+9. **[TypeScript Standards](.cursor/rules/typescript-standards.mdc)** - Type safety
+10. **[Code Quality](.cursor/rules/code-quality.mdc)** - Clean code principles
+11. **[Testing Standards](.cursor/rules/testing-standards.mdc)** - Testing practices
 
 ## 🚨 Critical FAB UI Rules
 
 ### Architecture
 
-- ✅ **ALL feature code goes in `libs/fabui/sandbox/`** (NOT in `apps/fabui/src/app/`)
-- ✅ Models → `libs/fabui/sandbox/data-access/src/lib/models/`
-- ✅ Services → `libs/fabui/sandbox/data-access/src/lib/services/`
-- ✅ NgRx State → `libs/fabui/sandbox/data-access/src/lib/+state/`
-- ✅ Components → `libs/fabui/sandbox/feature/src/lib/components/`
+- ✅ **Data access goes in `libs/fabui/shared/data-access/`** - SHARED by sandbox and production
+- ✅ **Sandbox components** → `libs/fabui/sandbox/feature/` (demo/experimental with `-demo` suffix)
+- ✅ **Production components** → `libs/fabui/{domain}/feature/` (live features, no `-demo` suffix)
+- ✅ Models → `libs/fabui/shared/data-access/src/lib/models/`
+- ✅ Services → `libs/fabui/shared/data-access/src/lib/services/`
+- ✅ NgRx State → `libs/fabui/shared/data-access/src/lib/+state/`
 - ✅ Always use two-component pattern (page wrapper + feature component)
+- ✅ Set mode flags in `ngOnInit()`: sandbox uses `setMockDataMode(true)`, production uses `resetMockDataMode()`
 
 ### State Management
 
