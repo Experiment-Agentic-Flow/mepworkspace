@@ -1246,5 +1246,6 @@
     "message": "[No Estimation MEP license associated with this email was found. Don’t let your time with Estimation MEP end! Contact your system administrator today to renew your license.]",
     "logOut": "Se déconnecter"
   },
-  "failedSaveCompanyDetails": "Échec de l'enregistrement des détails, veuillez réessayer."
+  "failedSaveCompanyDetails": "Échec de l'enregistrement des détails, veuillez réessayer.",
+  "failedLoadCompanyDetails": "Impossible de récupérer les informations de l'entreprise. Veuillez réessayer plus tard."
 }

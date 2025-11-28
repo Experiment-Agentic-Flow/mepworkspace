@@ -11,7 +11,8 @@
     "fileTypesAndSize": "We support PNG and JPEG up to 5MB.",
     "uploadAreaMessage": "Drag file here or",
     "uploadAreaMessageBrowse": " browse ",
-    "uploadAreaMessageAction": "to upload"
+    "uploadAreaMessageAction": "to upload",
+    "failedLoadCompanyDetailsErrorState": "Failed to retrieve logo."
   },
   "goBack": "Go Back",
   "performance": "Performance",
