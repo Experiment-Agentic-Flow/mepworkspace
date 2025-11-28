@@ -14,7 +14,6 @@ import {
   ModusWcBadge,
   ModusWcButton,
   ModusWcCheckbox,
-  ModusWcChip,
   ModusWcDate,
   ModusWcLoader,
   ModusWcNumberInput,
@@ -43,7 +42,6 @@ interface SelectOption {
     // TrimbleConnectBrowserComponent, // TODO: Re-enable when TrimbleConnectService is available
     ModusWcButton,
     ModusWcBadge,
-    ModusWcChip,
     ModusWcProgress,
     ModusWcLoader,
     ModusWcTextInput,
