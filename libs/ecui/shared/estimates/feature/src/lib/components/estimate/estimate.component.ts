@@ -1115,10 +1115,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.rowNumberPrefix = this.translation.translate("changeHistory.rowNumberPrefix");
 
     // MEPTW-1781 -added to refresh the grid whenever the language gets changed
-    // getEstimateData below is overkill and causing problems
-    // No need to call below since it skips null est
-    // this.transition.setupFieldInfos(this.estimate);//this.getEstimateData();
-    // At this time, TWINE views are created w/ fewer columns since cost types aren't loaded
     this.initializeViews(this.projectViews); 
     this.updatePanelToolbarTexts();
     this.updateToolbarButtonTooltips(undefined);
@@ -1313,9 +1309,10 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.viewState.clearGridRows();
     this.resetForEstimate();
 
-    //Load the estimate metadata first
+    //Load the estimate metadata first in order to prepare the projects views in advance
     this.estimateService.getById(estimateId).subscribe((estimate) => {
-      if(estimate) {
+      this.deleted = (estimate == undefined);
+      if(this.deleted) {
         this.setEstimateMetadata(estimate);
         this.loadEstimateData(estimate.id, estimate.projectId);
       } else {
