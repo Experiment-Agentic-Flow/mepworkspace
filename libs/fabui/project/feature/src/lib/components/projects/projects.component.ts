@@ -15,7 +15,6 @@ import {
   ModusWcButton,
   ModusWcCheckbox,
   ModusWcDate,
-  ModusWcInputFeedback,
   ModusWcLoader,
   ModusWcNumberInput,
   ModusWcProgress,
@@ -50,7 +49,6 @@ interface SelectOption {
     ModusWcCheckbox,
     ModusWcDate,
     ModusWcNumberInput,
-    ModusWcInputFeedback,
   ],
   templateUrl: './projects.component.html',
   styleUrls: ['./projects.component.scss'],
@@ -109,7 +107,7 @@ export class ProjectsComponent implements OnInit {
     budget: 0,
     spent: 0,
     completion: 0,
-    startDate: new Date().toISOString(),
+    startDate: '',
     estimatedCompletion: '',
     company: '',
     shippingCountry: 'Canada',
@@ -561,10 +559,18 @@ export class ProjectsComponent implements OnInit {
 
   closeCreateModal(): void {
     this.showCreateModal.set(false);
+    // Clear validation errors
+    this.validationErrors.set({});
     // Reset form
     this.newProject.set({
       name: '',
       location: '',
+      locationRegion: '',
+      addressLine1: '',
+      addressLine2: '',
+      city: '',
+      state: '',
+      postalCode: '',
       description: '',
       status: ProjectStatus.Planning,
       priority: ProjectPriority.Medium,
@@ -573,8 +579,9 @@ export class ProjectsComponent implements OnInit {
       budget: 0,
       spent: 0,
       completion: 0,
-      startDate: new Date().toISOString(),
+      startDate: '',
       estimatedCompletion: '',
+      projectType: '',
       company: '',
       shippingCountry: 'Canada',
       additionalCountry: 'Canada',
@@ -652,9 +659,9 @@ export class ProjectsComponent implements OnInit {
   }
 
   // Modus component event handlers
-  onModusInputChange(field: string, event: CustomEvent): void {
-    // For modus-wc-text-input, the value is on event.target.value, not event.detail
-    const value = (event.target as any).value || event.detail;
+  onModusInputChange(field: string, event: any): void {
+    // For modus-wc-text-input with inputChange event, value is nested in event.detail.target.value
+    const value = event.detail?.target?.value ?? event.target?.value ?? '';
     this.updateProjectField(field, value);
   }
 
@@ -701,6 +708,21 @@ export class ProjectsComponent implements OnInit {
   onCheckboxChange(field: string, event: Event): void {
     const checked = (event.target as HTMLInputElement).checked;
     this.updateProjectField(field, checked);
+  }
+
+  onPhotoSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    
+    if (file) {
+      // Create a local URL for preview
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const photoUrl = e.target?.result as string;
+        this.updateProjectField('photoUrl', photoUrl);
+      };
+      reader.readAsDataURL(file);
+    }
   }
 
   // Generate project number from prefix-sequence-suffix
@@ -762,7 +784,32 @@ export class ProjectsComponent implements OnInit {
   createProject(): void {
     // Validate form
     if (!this.validateForm()) {
-      // Show validation errors - they will display on the fields
+      const errorCount = Object.keys(this.validationErrors()).length;
+      const errors = this.validationErrors();
+      
+      // Check if errors are in Quick Create tab
+      const hasQuickTabErrors = !!(
+        errors.name || errors.sequence || errors.startDate || 
+        errors.estimatedCompletion || errors.projectType || errors.locationRegion
+      );
+      
+      // If on Advanced tab but errors are in Quick Create
+      if (this.activeTab() === 'advanced' && hasQuickTabErrors) {
+        // Show toast notification
+        console.warn(`⚠️ ${errorCount} required field(s) need attention in Quick Create tab`);
+        // TODO: Add toast service when available
+        // this.toastService.warning('Please complete required fields in the Quick Create tab');
+        
+        // Switch to Quick Create tab to show errors
+        this.switchTab('quick');
+        
+        // Scroll to first error field after tab switch
+        setTimeout(() => {
+          const firstErrorField = document.querySelector('modus-wc-input-feedback');
+          firstErrorField?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 100);
+      }
+      
       return;
     }
 
