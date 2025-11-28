@@ -12,6 +12,7 @@ import {
   AnnotationDeleteProcessor,
   AnnotationMergeProcessor,
   AnnotationSplitProcessor,
+  AutoBranchingManager,
   CanvasManager,
   ContextEventsProcessor,
   ContextInfo,
@@ -47,6 +48,7 @@ export class CanvasContextMenuComponent {
     private annotationMergeProcessor: AnnotationMergeProcessor,
     private annotationsApi: AnnotationsApi,
     private annotationSplitProcessor: AnnotationSplitProcessor,
+    private autoBranchingManager: AutoBranchingManager,
     private canvasManager: CanvasManager,
     private contextEventsProcessor: ContextEventsProcessor,
     private contextProcessor: ContextProcessor,
@@ -235,7 +237,9 @@ export class CanvasContextMenuComponent {
         ...notSelectedEndPoints.map((endPoint) => ({
           id: `connectToEndpoint-${endPoint.annotationId}`,
           text: endPoint.name,
-          callback: () => {},
+          callback: () => {
+            this.autoBranchingManager.connectPointsToEndpoint(selectedObjectIds as string[], endPoint.annotationId);
+          },
         }))
       );
 
