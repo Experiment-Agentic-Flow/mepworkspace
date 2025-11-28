@@ -46,7 +46,7 @@ describe('ModelsService', () => {
   describe('getModels', () => {
     it('should return models', () => {
       const subject: ModelsService = TestBed.inject(ModelsService);
-      subject.loadModels('estimate-id').subscribe((models: Model3D[]) => {
+      subject.loadModels('estimate-id', true).subscribe((models: Model3D[]) => {
         expect(models.length).toEqual(1);
       });
     });

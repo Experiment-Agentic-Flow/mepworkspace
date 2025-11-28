@@ -99,10 +99,10 @@ describe('ModelsFacade', () => {
       const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
       const subject = TestBed.inject(ModelsFacade);
 
-      subject.loadModels('estimateId');
+      subject.loadModels('estimateId', true);
 
       const action = dispatchSpy.mock.calls[0][0];
-      expect(action).toEqual(ModelsAction.loadModels({ estimateId: 'estimateId' }));
+      expect(action).toEqual(ModelsAction.loadModels({ estimateId: 'estimateId', includeFileDownloadURL: true  }));
     });
   });
 
