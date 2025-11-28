@@ -591,6 +591,10 @@ $transition-easing: ease;
   &:hover {
     transform: translateY(-2px);
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    
+    .thumbnail-image {
+      filter: grayscale(0%);
+    }
   }
 }
 
@@ -612,6 +616,8 @@ $transition-easing: ease;
     height: 100%;
     object-fit: cover;
     z-index: 0;
+    filter: grayscale(100%);
+    transition: filter 0.3s ease;
   }
 }
 
