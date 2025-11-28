@@ -9,14 +9,9 @@ import {
   LengthTakeoffAnnotation,
   UngroupedAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import {
-  AnnotationObjectInfo,
-  AnnotationSerializer,
-  SerializedAnnotationObject,
-} from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { SharedGraphicalTakeoffSettingsApi } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
 import { verticalLength } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import {
@@ -53,14 +48,10 @@ import * as SharedGraphicalTakeoffSelectors from './shared-graphical-takeoff.sel
   providedIn: 'root',
 })
 export class SharedGraphicalTakeoffFacade {
-  private readonly selectedEstimate = toSignal(this.estimatesApi.selectedEstimate$);
-
   constructor(
     private readonly actions$: Actions,
     private readonly annotationsApi: AnnotationsApi,
     private readonly annotationObjectInfo: AnnotationObjectInfo,
-    private readonly annotationSerializer: AnnotationSerializer,
-    private readonly estimatesApi: EstimatesApi,
     private readonly featureFlagsApi: FeatureFlagsApi,
     private readonly sharedGraphicalTakeoffSettingsApi: SharedGraphicalTakeoffSettingsApi,
     private readonly store: Store
@@ -592,6 +583,13 @@ export class SharedGraphicalTakeoffFacade {
     this.workspaceToCreate.set(undefined);
   }
 
+  private readonly _reloadAnnotationsOnCanvas$ = new Subject<void>();
+  readonly reloadAnnotationsOnCanvas$ = this._reloadAnnotationsOnCanvas$.asObservable();
+
+  reloadAnnotationsOnCanvas() {
+    this._reloadAnnotationsOnCanvas$.next();
+  }
+
   private waitDrawingLoadedForAnnotationsRequested = new Subject<void>();
 
   async waitDrawingLoadedForAnnotations(annotationGroups: AnnotationGroup[]) {
@@ -655,21 +653,6 @@ export class SharedGraphicalTakeoffFacade {
     this.store.dispatch(
       SharedGraphicalTakeoffActions.downloadActiveDrawing({ annotations: annotationsInActiveDrawing })
     );
-  }
-
-  setCurrentRunAnnotationGroup(serializedAnnotationObjects: SerializedAnnotationObject[]): void {
-    if (!serializedAnnotationObjects || serializedAnnotationObjects.length === 0) {
-      this.annotationsApi.resetCurrentAnnotationGroup();
-      return;
-    }
-
-    const annotationGroup = this.annotationSerializer.getAnnotationObjectsAsAnnotationGroup(
-      serializedAnnotationObjects,
-      this.loadedDrawingId(),
-      this.selectedEstimate()?.id,
-      this.estimatesApi.selectedSubJob()?.id
-    );
-    this.annotationsApi.setCurrentAnnotationGroup(annotationGroup);
   }
 
   setNextDrawingViewport(nextDrawingViewport: DrawingViewport) {
