@@ -64,20 +64,34 @@ Optional extended types (only if already used): `model`, `testing`, `config`. Ke
 
 ## Layering & Dependency Rules
 
-Enforce a unidirectional graph (higher -> lower):
+**Feature Lib**
+Provides smart components that provide business use cases for the domain (e.g. estimate-list, drawings-list)
 
-```
-apps -> feature -> (ui | data-access) -> (api) -> util
-```
+**Data-Access Library**
+Responsible for communicating with web services, handling state management, and exposing "Feature Library API" where needed
 
-Rules:
-1. Feature libs MAY depend on ui, data-access, util, api of the same domain (and shared domain libs tagged as shared)
-2. UI libs MUST NOT depend on feature or data-access
-3. Data-access MUST NOT depend on feature or ui
-4. API libs expose contracts only; no runtime coupling upward
-5. Util libs must be side-effect free; no app bootstrap logic
-6. Avoid cross-domain feature-to-feature imports; prefer api or shared abstractions
-7. No circular dependencies (Nx will flag—treat as build break)
+**UI Library**
+Responsible for basic presentational components that can be re-used within a feature library or other UI components
+
+**Utility Library**
+Responsible for helper functions / services that can be used by Feature, Data-Access, or UI library types
+
+**Model Library**
+Simple library for sharing models with any other library type
+
+**Library Api**
+Responsible for providing state / operations for external features to consume
+
+### Rules
+
+1. Feature libs MAY depend on UI, Utilities, Data-Access, Models, and API of the same domain (and shared domain libs tagged as shared).
+2. UI libs MAY depend only on Utilities and Models of the same domain or shared libs. UI libs MUST NOT depend on Feature, Data-Access, or API.
+3. Data-Access libs MAY depend only on Utilities, Models, and API of the same domain or shared libs. Data-Access libs MUST NOT depend on Feature or UI.
+4. Utilities libs MAY depend only on Models of the same domain or shared libs. Utilities libs MUST NOT depend on Feature, UI, Data-Access, or API.
+5. Models libs MAY depend only on API and shared abstractions. Models libs MUST NOT depend on Feature, UI, Data-Access, or Utilities.
+6. API libs MAY depend only on Utilities and shared abstractions. API libs expose contracts only; no runtime coupling upward. API is not a subfolder of Utilities.
+7. Avoid cross-domain feature-to-feature imports; use shared abstractions or API contracts for cross-domain communication.
+8. No circular dependencies (Nx will flag—treat as build break).
 
 ### Tagging & Enforcement (Recommended)
 
