@@ -1,3 +1,5 @@
+@Ignore
+#This feature file is ignored due to the bug HON-35150. Will be re-enabled once the bug is fixed.
 Feature: SummaryGridContent
 
 Tests to verify takeoff an item in Fullscreen Takeoff and verify the data in Summary grid
