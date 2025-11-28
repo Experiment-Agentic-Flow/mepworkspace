@@ -1,9 +1,8 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-styles/api';
 import { ActionType, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { CancelRunData } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { FabricFreehandHighlighterAnnotation } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Constants from '../config/constants';
 import { StyleConstants } from '../config/style-constants';
 import AnnotationSaveProcessor from '../core/annotation-save-processor';
@@ -11,6 +10,7 @@ import { AnnotationObjectStyler } from '../core/annotation.object.styler';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
+import { FabricAnnotationUtils } from '../utils/fabric-annotation-utils';
 import { CanvasToolHandler } from './tool.handler';
 
 /**
@@ -20,18 +20,14 @@ import { CanvasToolHandler } from './tool.handler';
   providedIn: 'root',
 })
 export class FreehandHighlighterAnnotationToolHandler extends CanvasToolHandler {
-  private objectsToSave: FabricFreehandHighlighterAnnotation[] = [];
+  private readonly annotationObjectStyler = inject(AnnotationObjectStyler);
+  private readonly annotationSaveProcessor = inject(AnnotationSaveProcessor);
+  private readonly annotationStylesApi = inject(AnnotationStylesApi);
+  private readonly fabricAnnotationUtils = inject(FabricAnnotationUtils);
+  private readonly objectFactory = inject(ObjectFactory);
+  private readonly utilities = inject(Utilities);
 
-  constructor(
-    private annotationObjectStyler: AnnotationObjectStyler,
-    private annotationStylesApi: AnnotationStylesApi,
-    private annotationSaveProcessor: AnnotationSaveProcessor,
-    private objectFactory: ObjectFactory,
-    private utilities: Utilities,
-    sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade
-  ) {
-    super(sharedGraphicalTakeoffFacade);
-  }
+  private objectsToSave: FabricFreehandHighlighterAnnotation[] = [];
 
   isActive() {
     return (
@@ -80,8 +76,7 @@ export class FreehandHighlighterAnnotationToolHandler extends CanvasToolHandler 
     path.dirty = true;
     this.objectsToSave.push(path);
 
-    const serializesObjects = this.annotationSaveProcessor.serializeAllObjects(this.objectsToSave);
-    this.sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup(serializesObjects);
+    this.setCurrentAnnotationGroup();
   }
 
   onKeyDown(e) {
@@ -92,7 +87,21 @@ export class FreehandHighlighterAnnotationToolHandler extends CanvasToolHandler 
     }
   }
 
+  private setCurrentAnnotationGroup() {
+    const objects = this.canEndRun() ? this.objectsToSave : [];
+    this.fabricAnnotationUtils.setCurrentAnnotationGroup(objects);
+  }
+
+  private canEndRun() {
+    return this.objectsToSave.length > 0;
+  }
+
   endRun() {
+    if (!this.canEndRun()) {
+      this.cancelRun({ isExternal: false });
+      return;
+    }
+
     this.utilities.moveObjectsToMainCanvas([...this.objectsToSave]);
 
     this.annotationSaveProcessor.saveAnnotationObjects([...this.objectsToSave], {

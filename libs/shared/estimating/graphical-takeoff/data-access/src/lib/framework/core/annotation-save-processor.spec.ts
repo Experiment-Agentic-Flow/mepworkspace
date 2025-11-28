@@ -115,25 +115,6 @@ describe('AnnotationSaveProcessor', () => {
     }).inject(AnnotationSaveProcessor);
   });
 
-  describe('serializeObject', () => {
-    beforeEach(() => {
-      annotationSerializer.serializeObject = jest.fn().mockImplementation((obj) => ({ id: obj.id, type: obj.type }));
-      ObjectUtils.generateGuid = jest.fn().mockImplementation(() => 'test-new-id');
-    });
-
-    it('should return serialized object with new id if not already set', () => {
-      const obj = { type: 'circle', foo: 'bar' };
-      const result = annotationSaveProcessor.serializeObject(obj);
-      expect(result).toEqual({ id: 'test-new-id', type: 'circle' } as any);
-    });
-
-    it('should return serialized object with existing id if already set', () => {
-      const obj = { id: 'test-existing-id', type: 'circle', foo: 'bar' };
-      const result = annotationSaveProcessor.serializeObject(obj);
-      expect(result).toEqual({ id: 'test-existing-id', type: 'circle' } as any);
-    });
-  });
-
   describe('saveAnnotationObjects', () => {
     it('should call annotationsApi handleGroupPersistence', () => {
       const expectedAnnotationGroups = [

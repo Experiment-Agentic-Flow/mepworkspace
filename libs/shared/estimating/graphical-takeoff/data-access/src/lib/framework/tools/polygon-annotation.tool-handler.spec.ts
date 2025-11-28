@@ -21,21 +21,23 @@ import { PolarUtils } from '../core/utilities.polar';
 import WorkspaceUtil from '../core/utilities.workspace';
 import { CursorEventsProcessor } from '../events/cursor-events.processor';
 import { FabricExtensionsPolyVertex } from '../extensions/fabric.extensions.poly-vertex';
+import { FabricAnnotationUtils } from '../utils/fabric-annotation-utils';
 import { PolygonAnnotationToolHandler } from './polygon-annotation.tool-handler';
 
 describe('PolygonAnnotationToolHandler', () => {
-  let tool: PolygonAnnotationToolHandler;
   let annotationSaveProcessor: AnnotationSaveProcessor;
+  let calculate: Calculate;
+  let canvas: fabric.Canvas;
+  let cursorEventsProcessor: CursorEventsProcessor;
+  let event: any;
+  let fabricAnnotationUtils: FabricAnnotationUtils;
+  let localizationUtilities: LocalizationUtilities;
   let objectFactory: ObjectFactory;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
+  let spyResults;
+  let tool: PolygonAnnotationToolHandler;
   let utilities: Utilities;
   let workspaceUtil: WorkspaceUtil;
-  let canvas: fabric.Canvas;
-  let spyResults;
-  let event: any;
-  let localizationUtilities: LocalizationUtilities;
-  let calculate: Calculate;
-  let cursorEventsProcessor: CursorEventsProcessor;
 
   const points = [
     { x: 10, y: 10 },
@@ -50,10 +52,10 @@ describe('PolygonAnnotationToolHandler', () => {
         .fn()
         .mockName('saveObjects')
         .mockImplementation((objects) => objects),
-      serializeAllObjects: jest
-        .fn()
-        .mockName('serializeAllObjects')
-        .mockImplementation((objects) => objects),
+    });
+
+    fabricAnnotationUtils = MockService(FabricAnnotationUtils, {
+      setCurrentAnnotationGroup: jest.fn(),
     });
 
     objectFactory = MockService(ObjectFactory);
@@ -155,14 +157,15 @@ describe('PolygonAnnotationToolHandler', () => {
 
     tool = TestBed.configureTestingModule({
       providers: [
-        { provide: Calculate, useValue: calculate },
         { provide: AnnotationSaveProcessor, useValue: annotationSaveProcessor },
-        { provide: ObjectFactory, useValue: objectFactory },
+        { provide: Calculate, useValue: calculate },
+        { provide: CursorEventsProcessor, useValue: cursorEventsProcessor },
+        { provide: FabricAnnotationUtils, useValue: fabricAnnotationUtils },
         { provide: LocalizationUtilities, useValue: localizationUtilities },
+        { provide: ObjectFactory, useValue: objectFactory },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: Utilities, useValue: utilities },
         { provide: WorkspaceUtil, useValue: workspaceUtil },
-        { provide: CursorEventsProcessor, useValue: cursorEventsProcessor },
       ],
     }).inject(PolygonAnnotationToolHandler);
     tool.initialize(canvas);
@@ -346,8 +349,7 @@ describe('PolygonAnnotationToolHandler', () => {
       expect(utilities.setObjectSpecialStyle).toHaveBeenCalledWith(vertex);
 
       const objects = addCanvasCalls.map((call) => call[0]);
-      expect(annotationSaveProcessor.serializeAllObjects).toHaveBeenCalledExactlyOnceWith(objects);
-      expect(sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup).toHaveBeenCalledExactlyOnceWith(objects);
+      expect(fabricAnnotationUtils.setCurrentAnnotationGroup).toHaveBeenCalledExactlyOnceWith([]);
     });
 
     it('should create the polyVertex and line controls on polar mode', () => {
@@ -473,13 +475,25 @@ describe('PolygonAnnotationToolHandler', () => {
     it('should remove the last line and vertex and update current run annotation group', () => {
       spyResults.canvas.getPointer = points[0];
       tool.onMouseUp(event);
+      expect(fabricAnnotationUtils.setCurrentAnnotationGroup).toHaveBeenCalledExactlyOnceWith([]);
 
       spyResults.canvas.getPointer = points[1];
+
+      jest.spyOn(fabricAnnotationUtils, 'setCurrentAnnotationGroup').mockClear();
       tool.onMouseUp(event);
+      expect(fabricAnnotationUtils.setCurrentAnnotationGroup).toHaveBeenCalledExactlyOnceWith([]);
+
+      jest.spyOn(fabricAnnotationUtils, 'setCurrentAnnotationGroup').mockClear();
+      tool.onMouseUp(event);
+      expect(fabricAnnotationUtils.setCurrentAnnotationGroup).toHaveBeenCalledExactlyOnceWith([
+        expect.objectContaining({ type: AnnotationType.polygon }),
+      ]);
+
       const addedCalls = (canvas.add as jest.Mock).mock.calls;
       const lastVertexBeforeUndo = addedCalls[addedCalls.length - 2][0];
       const lastLineBeforeUndo = addedCalls[addedCalls.length - 1][0];
 
+      jest.spyOn(fabricAnnotationUtils, 'setCurrentAnnotationGroup').mockClear();
       tool.undoInRun();
 
       expect(ObjectUtils.destroy).toHaveBeenCalledTimes(2);
@@ -488,9 +502,7 @@ describe('PolygonAnnotationToolHandler', () => {
 
       expect(cursorEventsProcessor.getMostRecentPointer).toHaveBeenCalled();
       expect(canvas.requestRenderAll).toHaveBeenCalled();
-      const expectedRemainingObjects = [addedCalls[0][0], addedCalls[1][0]];
-      expect(annotationSaveProcessor.serializeAllObjects).toHaveBeenCalledWith(expectedRemainingObjects);
-      expect(sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup).toHaveBeenCalledWith(expectedRemainingObjects);
+      expect(fabricAnnotationUtils.setCurrentAnnotationGroup).toHaveBeenCalledExactlyOnceWith([]);
     });
 
     it('should reset the run if only one point and line remain after undo', () => {
@@ -513,7 +525,7 @@ describe('PolygonAnnotationToolHandler', () => {
 
       expect(canvas.requestRenderAll).toHaveBeenCalledTimes(1);
 
-      expect(sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup).toHaveBeenCalledWith([]);
+      expect(fabricAnnotationUtils.setCurrentAnnotationGroup).toHaveBeenCalledWith([]);
     });
 
     it('should cancel the run if undo is performed when no objects have been added', () => {

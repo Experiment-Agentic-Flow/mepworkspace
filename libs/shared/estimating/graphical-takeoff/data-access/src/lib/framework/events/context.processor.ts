@@ -49,6 +49,10 @@ export class ContextProcessor {
         takeoffInProgress ||
         this.sharedGraphicalTakeoffFacade.isMultiPageRunInProgress()
     );
+    const runLength =
+      canvasTool?.name === MiscFabricGroupType.manualDrawingAlign
+        ? canvasTool.points.length
+        : this.currentAnnotationGroup()?.annotations.length || 0;
 
     const objects: FabricObject[] = [];
     const groups: FabricObjectWith<'groupId'>[][] = [];
@@ -77,7 +81,7 @@ export class ContextProcessor {
       selectedObject,
       activeRun,
       takeoffInProgress,
-      runLength: this.currentAnnotationGroup()?.annotations.length || 0,
+      runLength,
       runType: canvasTool?.name,
       canvasClickPoint: null,
     };
@@ -96,21 +100,19 @@ export class ContextProcessor {
       case AnnotationGroupType.lineHighlighter:
       case AnnotationGroupType.lengthTakeoff:
       case AnnotationGroupType.pathway:
-        return contextInfo.runLength >= 3;
       case AnnotationGroupType.freehandHighlighter:
       case AnnotationGroupType.pen:
       case AnnotationGroupType.manualCountTakeoff:
       case AnnotationGroupType.autoCountTakeoff:
-        return contextInfo.runLength >= 1;
       case AnnotationGroupType.avoidanceArea:
-        return contextInfo.runLength > 2;
       case AnnotationGroupType.polygonWorkspace:
       case AnnotationGroupType.polygon:
-      case AnnotationGroupType.areaTakeoff:
-        return true;
-
-      default:
+      case AnnotationGroupType.areaTakeoff: {
+        return contextInfo.runLength > 0;
+      }
+      default: {
         return false;
+      }
     }
   }
 
@@ -182,6 +184,7 @@ export class ContextProcessor {
 
     switch (contextInfo.runType) {
       case AnnotationGroupType.areaTakeoff:
+      case AnnotationGroupType.avoidanceArea:
       case AnnotationGroupType.lengthTakeoff:
       case AnnotationGroupType.manualCountTakeoff:
       case AnnotationGroupType.polygon:
