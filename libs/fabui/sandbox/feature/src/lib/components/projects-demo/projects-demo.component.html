@@ -190,6 +190,9 @@
         width="100%"
         (onRowClick)="onDataGridRowClick($event)">
         
+        <!-- Enable sorting with visible indicators -->
+        <dxo-sorting mode="single" [showSortIndexes]="true"></dxo-sorting>
+        
         <!-- Color Column -->
         <dxi-column
           dataField="color"
@@ -206,7 +209,8 @@
           caption="Project Number"
           [allowSorting]="true"
           width="10%"
-          minWidth="150">
+          minWidth="150"
+          sortOrder="asc">
         </dxi-column>
         
         <!-- Project Name Column -->
@@ -581,7 +585,7 @@
                 <!-- Project Photo -->
                 @if (dataAccessFacade.sandboxMode()) {
                 <div class="form-field">
-                  <label class="field-label-bold">Project Photo</label>
+                  <modus-wc-input-label>Project Photo</modus-wc-input-label>
                   <div class="photo-upload-container">
                     <div class="photo-placeholder">
                       @if (newProject().photoUrl) {

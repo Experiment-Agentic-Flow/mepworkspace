@@ -547,6 +547,10 @@ $transition-easing: ease;
           margin: 0;
         }
         
+        .project-tags {
+          margin: 0.25rem 0;
+        }
+        
         .project-details {
           display: flex;
           flex-direction: row;
@@ -673,6 +677,34 @@ $transition-easing: ease;
   
   modus-wc-badge {
     display: inline-flex;
+  }
+}
+
+.project-tags {
+  display: flex;
+  gap: 0.375rem;
+  flex-wrap: wrap;
+  margin: 0;
+}
+
+.tag-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.625rem;
+  background-color: var(--modus-wc-color-gray-0, #e0e1e9);
+  color: var(--modus-wc-color-gray-8, #464b52);
+  border-radius: 1rem; // Pill shape (fully rounded)
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+  border: 1px solid var(--modus-wc-color-gray-2, #b7b9c3);
+
+  &:hover {
+    background-color: var(--modus-wc-color-blue-pale, #dcedf9);
+    color: var(--modus-wc-color-trimble-blue, #0063a3);
+    border-color: var(--modus-wc-color-trimble-blue, #0063a3);
   }
 }
 

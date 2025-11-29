@@ -62,7 +62,7 @@ export class ProjectsComponent implements OnInit {
   showFiltersToolbar = () => false;
   showViewToggle = () => false;
   showAdvancedModal = () => true;
-  showEnhancedCards = () => false;
+  showEnhancedCards = () => true; // Enable to see tags in pill form
 
   projects = signal<Project[]>([]);
   filteredProjects = signal<Project[]>([]);
