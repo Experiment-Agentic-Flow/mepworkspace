@@ -259,6 +259,15 @@
             <!-- Card Description -->
             <p class="project-description">{{ project.description }}</p>
 
+            <!-- Project Tags -->
+            @if (project.tags && project.tags.length > 0) {
+              <div class="project-tags">
+                @for (tag of project.tags; track tag) {
+                  <span class="tag-pill">{{ tag }}</span>
+                }
+              </div>
+            }
+
             <!-- Project Details -->
             <div class="project-details">
               <div class="detail-row">

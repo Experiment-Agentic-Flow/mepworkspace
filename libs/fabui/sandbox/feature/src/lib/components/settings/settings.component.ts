@@ -7,16 +7,16 @@ import {
   ModusWcSelect,
   ModusWcTextInput,
   ModusWcBadge,
-  ModusWcModal,
   ModusWcCheckbox,
   ModusWcTextarea
 } from '@trimble-oss/moduswebcomponents-angular';
+import { ModalComponent } from '../../../../../../shared/feature/src/lib/components/modal/modal.component';
 
 type SettingsSection = 
   | 'profile' | 'preferences' | 'notifications' | 'security'
   | 'shop-structure' | 'team-members' | 'workflows'
   | 'users' | 'roles-permissions' | 'permissions-matrix' | 'licensing'
-  | 'tags' | 'tag-sets' | 'tag-rules' | 'templates'
+  | 'tags' | 'templates'
   | 'cad-bim' | 'trimble-connect' | 'projectsight'
   | 'ai-features' | 'ai-behavior' | 'ai-training' | 'ai-api'
   | 'advanced' | 'backup-recovery';
@@ -270,48 +270,6 @@ interface CategoryGroup {
   tags: Tag[];
 }
 
-// Tag Sets - predefined groups of tags for quick application
-interface TagSet {
-  id: string;
-  name: string;
-  description: string;
-  tags: string[];  // Tag IDs
-  applicableTo: EntityType[];
-  createdBy: string;
-  createdAt: Date;
-  updatedAt: Date;
-  usageCount: number;
-}
-
-// Tag Rules - validation and automation rules
-interface TagRuleCondition {
-  entityType: EntityType;
-  requiredTags?: string[];  // Must have these tags
-  excludedTags?: string[];  // Cannot have these tags
-  minTags?: number;
-  maxTags?: number;
-}
-
-interface TagRuleAction {
-  autoApplyTags?: string[];  // Auto-apply these tags
-  suggestTags?: string[];     // Suggest these tags
-  preventSave?: boolean;      // Block save if rule violated
-  showWarning?: boolean;      // Show warning but allow save
-  warningMessage?: string;
-}
-
-interface TagRule {
-  id: string;
-  name: string;
-  description: string;
-  conditions: TagRuleCondition;
-  actions: TagRuleAction;
-  isActive: boolean;
-  createdBy: string;
-  createdAt: Date;
-  updatedAt: Date;
-}
-
 // Advanced tag filters
 interface TagFilters {
   categories?: TagCategory[];
@@ -322,27 +280,6 @@ interface TagFilters {
   createdBy?: string[];
   hasDescription?: boolean;
   orphaned?: boolean;  // usageCount = 0
-}
-
-// Tag Rule Engine Interfaces
-interface TagValidationResult {
-  isValid: boolean;
-  errors: TagValidationError[];
-  warnings: TagValidationWarning[];
-  suggestedTags: string[]; // Tag IDs
-  autoApplyTags: string[]; // Tag IDs
-}
-
-interface TagValidationError {
-  ruleId: string;
-  ruleName: string;
-  message: string;
-}
-
-interface TagValidationWarning {
-  ruleId: string;
-  ruleName: string;
-  message: string;
 }
 
 enum TemplateType {
@@ -385,9 +322,9 @@ interface TemplateField {
     ModusWcSelect,
     ModusWcTextInput,
     ModusWcBadge,
-    ModusWcModal,
     ModusWcCheckbox,
-    ModusWcTextarea
+    ModusWcTextarea,
+    ModalComponent
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './settings.component.html',
@@ -444,8 +381,6 @@ export class SettingsComponent {
       icon: 'flag',
       items: [
         { id: 'tags', label: 'Tags' },
-        { id: 'tag-sets', label: 'Tag Sets' },
-        { id: 'tag-rules', label: 'Tag Rules' },
         { id: 'templates', label: 'Templates' }
       ]
     },
@@ -1332,129 +1267,6 @@ export class SettingsComponent {
   // Tag Analytics State
   showTagAnalytics = signal(false);
   selectedTagForAnalytics = signal<Tag | null>(null);
-  
-  // Tag Sets State
-  tagSets = signal<TagSet[]>([
-    {
-      id: 'ts-1',
-      name: 'Copper Work Package Set',
-      description: 'Standard tags for copper plumbing work packages',
-      tags: ['t-24', 't-2', 't-16', 't-21'],  // Copper, High Priority, Welding, Inspection Required
-      applicableTo: [EntityType.WorkPackage],
-      createdBy: 'Jane Smith',
-      createdAt: new Date('2024-02-15'),
-      updatedAt: new Date('2024-11-20'),
-      usageCount: 34
-    },
-    {
-      id: 'ts-2',
-      name: 'Steel Fabrication Set',
-      description: 'Standard tags for steel fabrication projects',
-      tags: ['t-25', 't-3', 't-17', 't-34'],  // Steel, Normal Priority, CNC, Fabrication Phase
-      applicableTo: [EntityType.Project, EntityType.WorkPackage],
-      createdBy: 'John Doe',
-      createdAt: new Date('2024-02-20'),
-      updatedAt: new Date('2024-11-18'),
-      usageCount: 56
-    },
-    {
-      id: 'ts-3',
-      name: 'Quality Inspection Set',
-      description: 'Tags for items requiring quality inspection',
-      tags: ['t-21', 't-18', 't-15'],  // Inspection Required, Inspection skill, Quality Control dept
-      applicableTo: [EntityType.Assembly, EntityType.WorkPackage],
-      createdBy: 'David Thompson',
-      createdAt: new Date('2024-03-01'),
-      updatedAt: new Date('2024-11-22'),
-      usageCount: 42
-    },
-    {
-      id: 'ts-4',
-      name: 'Rush Order Set',
-      description: 'Tags for expedited rush orders',
-      tags: ['t-11', 't-1', 't-34'],  // Rush, Urgent, Fabrication Phase
-      applicableTo: [EntityType.Project, EntityType.WorkPackage],
-      createdBy: 'John Doe',
-      createdAt: new Date('2024-03-10'),
-      updatedAt: new Date('2024-11-25'),
-      usageCount: 19
-    }
-  ]);
-  
-  // Tag Rules State
-  tagRules = signal<TagRule[]>([
-    {
-      id: 'tr-1',
-      name: 'Rush Orders Must Be High Priority',
-      description: 'Work packages or projects tagged as "Rush" must have priority set to "High" or "Urgent"',
-      conditions: {
-        entityType: EntityType.WorkPackage,
-        requiredTags: ['t-11'],  // Rush tag
-      },
-      actions: {
-        suggestTags: ['t-1', 't-2'],  // Suggest Urgent or High
-        showWarning: true,
-        warningMessage: 'Rush orders typically require High or Urgent priority. Consider adding a priority tag.'
-      },
-      isActive: true,
-      createdBy: 'System',
-      createdAt: new Date('2024-02-01'),
-      updatedAt: new Date('2024-11-15')
-    },
-    {
-      id: 'tr-2',
-      name: 'Copper Work Requires Plumbing Skills',
-      description: 'Work packages with copper material should suggest welding skills',
-      conditions: {
-        entityType: EntityType.WorkPackage,
-        requiredTags: ['t-24'],  // Copper tag
-      },
-      actions: {
-        suggestTags: ['t-16'],  // Welding skill
-        showWarning: false
-      },
-      isActive: true,
-      createdBy: 'Jane Smith',
-      createdAt: new Date('2024-02-10'),
-      updatedAt: new Date('2024-11-18')
-    },
-    {
-      id: 'tr-3',
-      name: 'Quality Hold Blocks Completion',
-      description: 'Assemblies with "Quality Hold" tag cannot be marked as "Completed"',
-      conditions: {
-        entityType: EntityType.Assembly,
-        requiredTags: ['t-20'],  // Quality Hold
-        excludedTags: ['t-8'],   // Completed
-      },
-      actions: {
-        preventSave: true,
-        showWarning: true,
-        warningMessage: 'Items on quality hold cannot be marked as completed. Please resolve quality issues first.'
-      },
-      isActive: true,
-      createdBy: 'System',
-      createdAt: new Date('2024-03-01'),
-      updatedAt: new Date('2024-11-20')
-    },
-    {
-      id: 'tr-4',
-      name: 'Minimum Tags for Work Packages',
-      description: 'Work packages must have at least 2 tags',
-      conditions: {
-        entityType: EntityType.WorkPackage,
-        minTags: 2,
-      },
-      actions: {
-        showWarning: true,
-        warningMessage: 'Work packages should have at least 2 tags for proper organization and filtering.'
-      },
-      isActive: true,
-      createdBy: 'System',
-      createdAt: new Date('2024-03-05'),
-      updatedAt: new Date('2024-11-22')
-    }
-  ]);
 
   filteredTags = computed(() => {
     let filtered = this.tags();
@@ -2239,6 +2051,35 @@ export class SettingsComponent {
     return category;
   }
   
+  getCategorySelectOptions(): Array<{ label: string; value: string }> {
+    return this.categoryOptions.map(cat => ({
+      label: this.formatTagCategory(cat),
+      value: cat
+    }));
+  }
+  
+  getWorkshopSelectOptions(): Array<{ label: string; value: string }> {
+    return this.workshops().map(w => ({
+      label: w.name,
+      value: w.id
+    }));
+  }
+  
+  onWorkshopSelectChange(workshopId: string): void {
+    this.onTagFormFieldChange('workshopId', workshopId);
+  }
+  
+  getParentTagSelectOptions(): Array<{ label: string; value: string }> {
+    return this.getAvailableParentTags().map(t => ({
+      label: t.name,
+      value: t.id
+    }));
+  }
+  
+  onParentTagSelectChange(tagId: string): void {
+    this.onTagFormFieldChange('parentTagId', tagId || undefined);
+  }
+  
   formatEntityType(entityType: EntityType): string {
     // Convert 'work-package' to 'Work Package', etc.
     return entityType
@@ -2261,7 +2102,7 @@ export class SettingsComponent {
   }
 
   getTagScopeColor(tag: Tag): string {
-    return tag.isGlobal ? 'primary' : 'secondary';
+    return tag.isGlobal ? 'success' : 'warning';
   }
 
   getGlobalTagsCount(): number {
@@ -2317,32 +2158,54 @@ export class SettingsComponent {
   onCloseTagModal(): void {
     this.showTagModal.set(false);
     this.editingTag.set(null);
+    // Clear validation errors when closing
+    this.tagValidationErrors.set({});
+  }
+  
+  // Tag form validation
+  tagValidationErrors = signal<Record<string, string>>({});
+  
+  validateTagForm(): boolean {
+    const form = this.tagModalForm();
+    const errors: Record<string, string> = {};
+    
+    // Required: Tag Name
+    if (!form.name || form.name.trim().length === 0) {
+      errors['name'] = 'Tag name is required';
+    }
+    
+    // Required: Category
+    if (!form.category || form.category.trim().length === 0) {
+      errors['category'] = 'Category is required';
+    }
+    
+    // Required: At least one entity type
+    if (form.applicableTo.length === 0) {
+      errors['applicableTo'] = 'Please select at least one entity type';
+    }
+    
+    // Conditional: Workshop scope requires workshop selection
+    if (form.scope === 'workshop' && !form.workshopId) {
+      errors['workshopId'] = 'Please select a workshop for workshop-scoped tags';
+    }
+    
+    // Conditional: Project scope requires project selection
+    if (form.scope === 'project' && !form.projectId) {
+      errors['projectId'] = 'Please select a project for project-scoped tags';
+    }
+    
+    this.tagValidationErrors.set(errors);
+    return Object.keys(errors).length === 0;
   }
   
   onSaveTag(): void {
+    // Validate form before saving
+    if (!this.validateTagForm()) {
+      return;
+    }
+    
     const form = this.tagModalForm();
     const editingTag = this.editingTag();
-    
-    // Validation
-    if (!form.name.trim()) {
-      alert('Tag name is required');
-      return;
-    }
-    
-    if (form.applicableTo.length === 0) {
-      alert('Please select at least one entity type');
-      return;
-    }
-    
-    if (form.scope === 'workshop' && !form.workshopId) {
-      alert('Please select a workshop for workshop-scoped tags');
-      return;
-    }
-    
-    if (form.scope === 'project' && !form.projectId) {
-      alert('Please select a project for project-scoped tags');
-      return;
-    }
     
     if (editingTag) {
       // Update existing tag
@@ -2390,14 +2253,36 @@ export class SettingsComponent {
       console.log('Created new tag:', newTag);
     }
     
+    // Clear validation errors on successful save
+    this.tagValidationErrors.set({});
+    
+    // Reset form
+    this.tagModalForm.set({
+      name: '',
+      category: TagCategory.Custom,
+      color: '#3B82F6',
+      description: '',
+      scope: 'global' as TagScope,
+      workshopId: undefined as string | undefined,
+      projectId: undefined as string | undefined,
+      applicableTo: [] as EntityType[],
+      parentTagId: undefined as string | undefined,
+    });
+    
     this.onCloseTagModal();
   }
   
   onTagFormFieldChange(field: string, value: any): void {
+    // Update the form field
     this.tagModalForm.update(form => ({
       ...form,
       [field]: value
     }));
+    
+    // If there are validation errors, re-validate to clear them dynamically
+    if (Object.keys(this.tagValidationErrors()).length > 0) {
+      this.validateTagForm();
+    }
   }
   
   toggleEntityTypeApplicability(entityType: EntityType): void {
@@ -2481,141 +2366,6 @@ export class SettingsComponent {
    * Validates a set of tags against all active rules for a given entity type
    * Returns validation result with errors, warnings, and suggestions
    */
-  validateTagsAgainstRules(entityType: EntityType, selectedTags: string[]): TagValidationResult {
-    const activeRules = this.tagRules().filter(r => r.isActive && r.conditions.entityType === entityType);
-    const result: TagValidationResult = {
-      isValid: true,
-      errors: [],
-      warnings: [],
-      suggestedTags: [],
-      autoApplyTags: [],
-    };
-
-    for (const rule of activeRules) {
-      const ruleResult = this.evaluateRule(rule, selectedTags);
-      
-      if (!ruleResult.passes) {
-        if (rule.actions.preventSave) {
-          result.isValid = false;
-          result.errors.push({
-            ruleId: rule.id,
-            ruleName: rule.name,
-            message: rule.actions.warningMessage || `Rule "${rule.name}" violated`,
-          });
-        } else if (rule.actions.showWarning) {
-          result.warnings.push({
-            ruleId: rule.id,
-            ruleName: rule.name,
-            message: rule.actions.warningMessage || `Rule "${rule.name}" suggests changes`,
-          });
-        }
-      }
-
-      // Collect suggestions and auto-apply tags
-      if (rule.actions.suggestTags && rule.actions.suggestTags.length > 0) {
-        // Only suggest if required tags are present
-        if (!rule.conditions.requiredTags || 
-            rule.conditions.requiredTags.every(tagId => selectedTags.includes(tagId))) {
-          result.suggestedTags.push(...rule.actions.suggestTags.filter(
-            tagId => !selectedTags.includes(tagId) && !result.suggestedTags.includes(tagId)
-          ));
-        }
-      }
-
-      if (rule.actions.autoApplyTags && rule.actions.autoApplyTags.length > 0) {
-        if (!rule.conditions.requiredTags || 
-            rule.conditions.requiredTags.every(tagId => selectedTags.includes(tagId))) {
-          result.autoApplyTags.push(...rule.actions.autoApplyTags.filter(
-            tagId => !selectedTags.includes(tagId) && !result.autoApplyTags.includes(tagId)
-          ));
-        }
-      }
-    }
-
-    return result;
-  }
-
-  /**
-   * Evaluates a single rule against selected tags
-   */
-  private evaluateRule(rule: TagRule, selectedTags: string[]): { passes: boolean; reason?: string } {
-    const conditions = rule.conditions;
-
-    // Check required tags
-    if (conditions.requiredTags && conditions.requiredTags.length > 0) {
-      const hasRequiredTags = conditions.requiredTags.every(tagId => selectedTags.includes(tagId));
-      if (!hasRequiredTags) {
-        return { passes: true, reason: 'Required tags not present (rule not applicable)' };
-      }
-    }
-
-    // Check excluded tags (if required tags are present)
-    if (conditions.excludedTags && conditions.excludedTags.length > 0) {
-      const hasExcludedTags = conditions.excludedTags.some(tagId => selectedTags.includes(tagId));
-      if (hasExcludedTags) {
-        return { passes: false, reason: 'Contains excluded tags' };
-      }
-    }
-
-    // Check minimum tags
-    if (conditions.minTags !== undefined && selectedTags.length < conditions.minTags) {
-      return { passes: false, reason: `Minimum ${conditions.minTags} tags required` };
-    }
-
-    // Check maximum tags
-    if (conditions.maxTags !== undefined && selectedTags.length > conditions.maxTags) {
-      return { passes: false, reason: `Maximum ${conditions.maxTags} tags allowed` };
-    }
-
-    return { passes: true };
-  }
-
-  /**
-   * Applies auto-apply tags and returns the updated tag list
-   */
-  applyAutoTags(entityType: EntityType, currentTags: string[]): string[] {
-    const validation = this.validateTagsAgainstRules(entityType, currentTags);
-    return [...new Set([...currentTags, ...validation.autoApplyTags])];
-  }
-
-  /**
-   * Gets suggested tags for a given entity type and current tags
-   */
-  getSuggestedTags(entityType: EntityType, currentTags: string[]): Tag[] {
-    const validation = this.validateTagsAgainstRules(entityType, currentTags);
-    return validation.suggestedTags
-      .map(tagId => this.getTagById(tagId))
-      .filter((tag): tag is Tag => tag !== undefined);
-  }
-
-  /**
-   * Demo: Test rule engine with sample data
-   */
-  testRuleEngine(): void {
-    console.log('=== Testing Tag Rule Engine ===');
-    
-    // Test 1: Rush order without priority
-    console.log('\nTest 1: Rush order (missing priority)');
-    const test1 = this.validateTagsAgainstRules(EntityType.WorkPackage, ['t-11']); // Rush tag
-    console.log('Result:', test1);
-    
-    // Test 2: Quality hold with completed
-    console.log('\nTest 2: Quality Hold + Completed (should fail)');
-    const test2 = this.validateTagsAgainstRules(EntityType.Assembly, ['t-20', 't-8']); // Quality Hold + Completed
-    console.log('Result:', test2);
-    
-    // Test 3: Minimum tags
-    console.log('\nTest 3: Work package with only 1 tag (needs 2)');
-    const test3 = this.validateTagsAgainstRules(EntityType.WorkPackage, ['t-5']); // Only Active tag
-    console.log('Result:', test3);
-    
-    // Test 4: Copper work (should suggest welding)
-    console.log('\nTest 4: Copper material (should suggest welding)');
-    const test4 = this.validateTagsAgainstRules(EntityType.WorkPackage, ['t-24']); // Copper tag
-    console.log('Result:', test4);
-    
-    alert('Rule engine test complete! Check console for results.');
-  }
 
   // Templates Methods
   toggleTemplateTypeDropdown(): void {
@@ -2662,57 +2412,9 @@ export class SettingsComponent {
     alert(`Duplicate ${template.name} - functionality coming soon!`);
   }
 
-  // Tag Sets Methods
+  // Helper method for getting tag by ID (used by templates)
   getTagById(tagId: string): Tag | undefined {
     return this.tags().find(t => t.id === tagId);
-  }
-
-  onCreateTagSet(): void {
-    console.log('Create tag set clicked');
-    alert('Create tag set functionality coming soon!');
-  }
-
-  onEditTagSet(tagSet: TagSet): void {
-    console.log('Edit tag set:', tagSet);
-    alert(`Edit ${tagSet.name} - functionality coming soon!`);
-  }
-
-  onDeleteTagSet(tagSet: TagSet): void {
-    if (confirm(`Are you sure you want to delete the "${tagSet.name}" tag set?\n\nThis tag set has been used ${tagSet.usageCount} times.`)) {
-      console.log('Delete tag set:', tagSet);
-      alert(`Tag set ${tagSet.name} would be deleted`);
-    }
-  }
-
-  // Tag Rules Methods
-  onCreateTagRule(): void {
-    console.log('Create tag rule clicked');
-    alert('Create tag rule functionality coming soon!');
-  }
-
-  onEditTagRule(rule: TagRule): void {
-    console.log('Edit tag rule:', rule);
-    alert(`Edit ${rule.name} - functionality coming soon!`);
-  }
-
-  onDeleteTagRule(rule: TagRule): void {
-    if (confirm(`Are you sure you want to delete the "${rule.name}" tag rule?`)) {
-      console.log('Delete tag rule:', rule);
-      alert(`Tag rule ${rule.name} would be deleted`);
-    }
-  }
-
-  onToggleTagRule(rule: TagRule): void {
-    this.tagRules.update(rules => {
-      const updatedRules = rules.map(r => {
-        if (r.id === rule.id) {
-          return { ...r, isActive: !r.isActive };
-        }
-        return r;
-      });
-      return updatedRules;
-    });
-    console.log(`Tag rule "${rule.name}" ${rule.isActive ? 'deactivated' : 'activated'}`);
   }
 
   // Helper method for template: Get related tags (same category, excluding current tag)
