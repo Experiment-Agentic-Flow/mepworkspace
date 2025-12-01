@@ -4,7 +4,10 @@ import {
   MEP_AUTHENTICATE_FEATURE_KEY,
   MepAuthenticateActionTypes,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { APPLICATION_SETTINGS_FEATURE_KEY } from '@hcworkspace/shared/application-settings/data-access';
+import {
+  APPLICATION_SETTINGS_FEATURE_KEY,
+  APPLICATION_SETTINGS_LOCAL_STORAGE_SYNC_KEYS,
+} from '@hcworkspace/shared/application-settings/data-access';
 import { LAYERS_FEATURE_KEY } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { STYLES_FEATURE_KEY } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { ANNOTATIONS_ACTIONS_SOURCE } from '@hcworkspace/shared/estimating/annotations/data-access';
@@ -63,13 +66,17 @@ const commonKeys = [
   USER_SETTINGS_FEATURE_KEY,
   STYLES_FEATURE_KEY,
   LAYERS_FEATURE_KEY,
-  APPLICATION_SETTINGS_FEATURE_KEY,
   TERMS_FEATURE_KEY,
   MODELS_FEATURE_KEY,
   FEATURE_FLAGS_FEATURE_KEY,
 ];
-const featureKeys = [...commonKeys, ESTIMATES_FEATURE_KEY, DRAWINGS_FEATURE_KEY];
-const localStorageSyncKeys = [...commonKeys, ESTIMATES_LOCAL_STORAGE_SYNC_KEYS, DRAWINGS_LOCAL_STORAGE_SYNC_KEYS];
+const featureKeys = [...commonKeys, ESTIMATES_FEATURE_KEY, DRAWINGS_FEATURE_KEY, APPLICATION_SETTINGS_FEATURE_KEY];
+const localStorageSyncKeys = [
+  ...commonKeys,
+  ESTIMATES_LOCAL_STORAGE_SYNC_KEYS,
+  DRAWINGS_LOCAL_STORAGE_SYNC_KEYS,
+  APPLICATION_SETTINGS_LOCAL_STORAGE_SYNC_KEYS,
+];
 
 if (windowLocationIsLogin()) {
   featureKeys.forEach((key) => {

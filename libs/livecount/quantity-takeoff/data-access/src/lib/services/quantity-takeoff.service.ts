@@ -3,8 +3,16 @@ import { QUANTITY_TAKEOFF_BASE_URI } from '@hcworkspace/livecount/quantity-takeo
 import { take } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
-import { Observable, of } from 'rxjs';
-import { ItemType, QuantityTakeoffItem, RestoreTakeoffQuantity } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { Observable } from 'rxjs';
+import { 
+  ItemType, 
+  QuantityTakeoffItem, 
+  ItemTypeGroup,
+  ItemTypeCategory,
+  ArchitecturalItemTypes,
+  ElectricalItemTypes,
+  MechanicalItemTypes
+} from '@hcworkspace/livecount/quantity-takeoff/model';
 import { QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { TranslocoService } from '@jsverse/transloco';
 import { ChangeSetDetails, ChangeSetUpdateRequest } from '../models/change-set-details';
@@ -63,12 +71,49 @@ export class QuantityTakeoffService {
     );
   }
 
+  /**
+   * Returns only architectural item types (for users without LC_3DQTO_ItemTypesMEP flag)
+   * Returns keys that component will translate reactively
+   */
   getItemTypes(): ItemType[] {
     let itemTypeKeys = Object.keys(QuantityTakeoffItemType) as QuantityTakeoffItemType[];
     return itemTypeKeys.map((key) => ({
       id: key,
-      name: this.translocoService.translate(`quantityTakeoffFeature.itemTypes.${key}`),
+      name: key, // Return key, component will translate
     }));
+  }
+
+  /**
+   * Returns grouped item types for MEP feature (LC_3DQTO_ItemTypesMEP)
+   * Groups all item types by category: Architectural, Electrical, Mechanical
+   */
+  getItemTypesGrouped(): ItemTypeGroup[] {
+    return [
+      this.createItemTypeGroup(ItemTypeCategory.Architectural, ArchitecturalItemTypes),
+      this.createItemTypeGroup(ItemTypeCategory.Electrical, ElectricalItemTypes),
+      this.createItemTypeGroup(ItemTypeCategory.Mechanical, MechanicalItemTypes),
+    ];
+  }
+
+  /**
+   * Creates an ItemTypeGroup with keys (component will translate reactively)
+   */
+  private createItemTypeGroup(
+    category: ItemTypeCategory,
+    itemTypes: Record<string, string>
+  ): ItemTypeGroup {
+    const items: ItemType[] = Object.keys(itemTypes).map((key) => ({
+      id: key,
+      name: key, // Return key, component will translate
+    }));
+
+    return {
+      category,
+      categoryLabel: category, // Return key, component will translate
+      items,
+      expanded: true,
+      selected: true,
+    };
   }
 
   deleteTakeoffItem(id: string) {

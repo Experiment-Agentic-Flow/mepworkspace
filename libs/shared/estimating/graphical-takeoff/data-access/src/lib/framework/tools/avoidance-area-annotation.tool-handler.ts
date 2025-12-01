@@ -1,10 +1,7 @@
-import { Injectable } from '@angular/core';
-import { ActionType, AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
+import { inject, Injectable } from '@angular/core';
+import { ActionType, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { CancelRunData } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
-import { FabricAvoidanceAreaAnnotation } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { TranslocoService } from '@jsverse/transloco';
 import { fabric } from 'fabric';
-import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Constants from '../config/constants';
 import AnnotationSaveProcessor from '../core/annotation-save-processor';
 import { ObjectFactory } from '../core/object-factory';
@@ -12,27 +9,22 @@ import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
 import { PolarUtils } from '../core/utilities.polar';
 import { CursorEventsProcessor } from '../events/cursor-events.processor';
+import { FabricAnnotationUtils } from '../utils/fabric-annotation-utils';
 import { CanvasToolHandler } from './tool.handler';
 
 @Injectable({
   providedIn: 'root',
 })
 export class AvoidanceAreaAnnotationToolHandler extends CanvasToolHandler {
+  private readonly annotationSaveProcessor = inject(AnnotationSaveProcessor);
+  private readonly cursorEventsProcessor = inject(CursorEventsProcessor);
+  private readonly fabricAnnotationUtils = inject(FabricAnnotationUtils);
+  private readonly objectFactory = inject(ObjectFactory);
+  private readonly utilities = inject(Utilities);
+
   private line: fabric.Line;
   private runStarted = false;
-  private readonly objectsToSave: FabricAvoidanceAreaAnnotation[] = [];
   private readonly objectsToRemove: fabric.Line[] = [];
-
-  constructor(
-    private annotationSaveProcessor: AnnotationSaveProcessor,
-    private cursorEventsProcessor: CursorEventsProcessor,
-    private objectFactory: ObjectFactory,
-    private translocoService: TranslocoService,
-    private utilities: Utilities,
-    sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade
-  ) {
-    super(sharedGraphicalTakeoffFacade);
-  }
 
   isActive(): boolean {
     const canvasToolName = this.sharedGraphicalTakeoffFacade.canvasTool()?.name;
@@ -66,8 +58,7 @@ export class AvoidanceAreaAnnotationToolHandler extends CanvasToolHandler {
     this.canvas.add(this.line);
     this.objectsToRemove.push(this.line);
 
-    const serializesObjects = this.annotationSaveProcessor.serializeAllObjects(this.objectsToRemove);
-    this.sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup(serializesObjects);
+    this.setCurrentAnnotationGroup();
   }
 
   onMouseMove(event) {
@@ -111,9 +102,18 @@ export class AvoidanceAreaAnnotationToolHandler extends CanvasToolHandler {
     }
   }
 
+  private setCurrentAnnotationGroup() {
+    const objects = this.canEndRun() ? [this.drawPolygon()] : [];
+    this.fabricAnnotationUtils.setCurrentAnnotationGroup(objects);
+  }
+
+  private canEndRun(): boolean {
+    // at least 3 lines to create a polygon
+    return this.objectsToRemove.length >= 3;
+  }
+
   endRun() {
-    if (this.objectsToRemove.length < 3) {
-      // at least 3 lines to create a polygon
+    if (!this.canEndRun()) {
       return;
     }
 
@@ -124,21 +124,16 @@ export class AvoidanceAreaAnnotationToolHandler extends CanvasToolHandler {
 
     this.line.setCoords();
 
-    const polygonPoints = this.findPoints();
-    const polygon = this.drawPolygon(polygonPoints) as FabricAvoidanceAreaAnnotation;
-    polygon.type = AnnotationType.avoidanceArea;
-    polygon.groupType = AnnotationGroupType.avoidanceArea;
+    const polygon = this.drawPolygon();
 
     // initially the polygon is build with coords of center as top and left
     this.canvas.add(polygon);
     polygon.setCoords();
     this.utilities.setObjectSpecialStyle(polygon);
 
-    this.objectsToSave.push(polygon);
+    this.utilities.moveObjectsToMainCanvas([polygon]);
 
-    this.utilities.moveObjectsToMainCanvas([...this.objectsToSave]);
-
-    this.annotationSaveProcessor.saveAnnotationObjects([...this.objectsToSave], {
+    this.annotationSaveProcessor.saveAnnotationObjects([polygon], {
       isNew: true,
       notify: false,
       runEnded: true,
@@ -175,8 +170,7 @@ export class AvoidanceAreaAnnotationToolHandler extends CanvasToolHandler {
     this.line = this.objectsToRemove[this.objectsToRemove.length - 1] as fabric.Line;
     this.moveToPointer(this.cursorEventsProcessor.getMostRecentPointer());
 
-    const serializedObjects = this.annotationSaveProcessor.serializeAllObjects(this.objectsToRemove);
-    this.sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup(serializedObjects);
+    this.setCurrentAnnotationGroup();
   }
 
   protected resetToolState(): void {
@@ -186,10 +180,8 @@ export class AvoidanceAreaAnnotationToolHandler extends CanvasToolHandler {
 
   private resetRun(): void {
     this.canvas.remove(...this.objectsToRemove);
-    this.canvas.remove(...this.objectsToSave);
     this.canvas.requestRenderAll();
 
-    this.objectsToSave.length = 0;
     this.objectsToRemove.length = 0;
 
     this.line = null;
@@ -214,7 +206,9 @@ export class AvoidanceAreaAnnotationToolHandler extends CanvasToolHandler {
     return polyPoints;
   }
 
-  private drawPolygon(points: { x: number; y: number }[]) {
+  private drawPolygon() {
+    const points = this.findPoints();
+
     const polygon = this.objectFactory.buildAvoidanceArea(this.options, points);
     polygon.strokeDashArray = [0, 0];
 

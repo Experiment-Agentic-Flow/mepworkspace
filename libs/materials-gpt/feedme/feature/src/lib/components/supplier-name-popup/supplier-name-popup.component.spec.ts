@@ -3,6 +3,8 @@ import { SupplierNamePopupComponent } from './supplier-name-popup.component';
 import { MaterialsGptUploadsFacade } from '@hcworkspace/materials-gpt/feedme/data-access';
 import { of } from 'rxjs';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { DxButtonModule, DxPopupModule, DxSelectBoxModule } from 'devextreme-angular';
+import { CommonModule } from '@angular/common';
 
 const mockSuppliers = {
   items: [
@@ -19,10 +21,11 @@ describe('SupplierNamePopupComponent', () => {
   beforeEach(async () => {
     uploadsFacade = {
       catalogSuppliers$: of(mockSuppliers),
+      getGridDataSource: jest.fn(),
     };
 
     await TestBed.configureTestingModule({
-      imports: [SupplierNamePopupComponent],
+      imports: [SupplierNamePopupComponent, CommonModule, DxPopupModule, DxSelectBoxModule, DxButtonModule],
       providers: [{ provide: MaterialsGptUploadsFacade, useValue: uploadsFacade }],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();

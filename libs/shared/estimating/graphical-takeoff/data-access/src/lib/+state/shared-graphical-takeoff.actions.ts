@@ -1,4 +1,3 @@
-import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import {
   AnnotationGroup,
   CountTakeoffAnnotation,
@@ -19,6 +18,7 @@ import {
   SelectionRectangleStatus,
   SelectTakeoffsRequest,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { createActionGroup, emptyProps, props } from '@ngrx/store';
 
 export const SHARED_GRAPHICAL_TAKEOFF_ACTIONS_SOURCE = 'SharedGraphicalTakeoff Page';
@@ -89,9 +89,15 @@ export const SharedGraphicalTakeoffActions = createActionGroup({
     }>(),
 
     //Will need to update this to save coordinantes, willdo in later story
-    'Save selection rectangle': props<{ rectangleToSave: SelectionRectangle}>(),
-    'Cancel selection rectangle': props<{ rectangleId: string}>(),
+    'Save selection rectangle': props<{ rectangleToSave: SelectionRectangle }>(),
+    'Cancel selection rectangle': props<{ rectangleId: string }>(),
     'Cancel all selection rectangles': emptyProps(),
-    'Update selection rectangle status': props<{ status: SelectionRectangleStatus; rectangleId: string, text?: string }>(),
+    'Update selection rectangle status': props<{
+      status: SelectionRectangleStatus;
+      rectangleId: string;
+      text?: string;
+    }>(),
+    'Highlight Measurement On Hover': props<{ measurementId: string }>(),
+    'Clear Measurement Highlight': emptyProps(),
   },
 });

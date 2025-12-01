@@ -1,4 +1,5 @@
 import { signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
 import { CancelRunData } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
@@ -26,7 +27,15 @@ describe('CanvasToolHandler', () => {
       },
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
+
+    TestBed.configureTestingModule({
+      providers: [{ provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade }],
+    });
   });
+
+  function createTool<T extends BaseTestTool>(Tool: new () => T): T {
+    return TestBed.runInInjectionContext(() => new Tool());
+  }
 
   it('should set default options initially', () => {
     class TestTool extends BaseTestTool {
@@ -38,7 +47,7 @@ describe('CanvasToolHandler', () => {
       }
     }
 
-    const tool = new TestTool(sharedGraphicalTakeoffFacade);
+    const tool = createTool(TestTool);
     expect(tool.getOptions()).toEqual({ foo: 'bar' });
   });
 
@@ -55,7 +64,7 @@ describe('CanvasToolHandler', () => {
         }
       }
 
-      const tool = new TestTool(sharedGraphicalTakeoffFacade);
+      const tool = createTool(TestTool);
       expect(tool.resetDirtyOptions()).toEqual({ foo: 'bar' });
     });
 
@@ -66,7 +75,7 @@ describe('CanvasToolHandler', () => {
         }
       }
 
-      const tool = new TestTool(sharedGraphicalTakeoffFacade);
+      const tool = createTool(TestTool);
       tool.reset();
       expect(sharedGraphicalTakeoffFacade.resetActiveTool).toHaveBeenCalled();
     });
@@ -80,7 +89,7 @@ describe('CanvasToolHandler', () => {
         }
       }
 
-      const tool = new TestTool(sharedGraphicalTakeoffFacade);
+      const tool = createTool(TestTool);
       const canvas = { id: 'helloIAmACanvas' } as any;
 
       tool.initialize(canvas);
@@ -92,7 +101,7 @@ describe('CanvasToolHandler', () => {
   describe('isActive', () => {
     it('should return true if isPanning is false and active mode is not pan', () => {
       ActiveMode.isPanning = false;
-      const tool = new BaseTestTool(sharedGraphicalTakeoffFacade);
+      const tool = createTool(BaseTestTool);
 
       expect(tool.isActive()).toBeTruthy();
     });
@@ -100,14 +109,14 @@ describe('CanvasToolHandler', () => {
     it('should return false if isPanning is false and active mode is pan', () => {
       ActiveMode.isPanning = false;
       jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasMode').mockReturnValue(MODES.pan);
-      const tool = new BaseTestTool(sharedGraphicalTakeoffFacade);
+      const tool = createTool(BaseTestTool);
 
       expect(tool.isActive()).toBeFalsy();
     });
 
     it('should return false if isPanning is true and active mode is not pan', () => {
       ActiveMode.isPanning = true;
-      const tool = new BaseTestTool(sharedGraphicalTakeoffFacade);
+      const tool = createTool(BaseTestTool);
 
       expect(tool.isActive()).toBeFalsy();
     });
@@ -115,7 +124,7 @@ describe('CanvasToolHandler', () => {
     it('should return false if isPanning is true and active mode is pan', () => {
       ActiveMode.isPanning = true;
       jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasMode').mockReturnValue(MODES.pan);
-      const tool = new BaseTestTool(sharedGraphicalTakeoffFacade);
+      const tool = createTool(BaseTestTool);
 
       expect(tool.isActive()).toBeFalsy();
     });
