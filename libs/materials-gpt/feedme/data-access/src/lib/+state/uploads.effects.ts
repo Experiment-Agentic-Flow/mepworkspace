@@ -101,7 +101,7 @@ export class MaterialsGptUploadsEffects {
   deleteFile$ = createEffect(() =>
     this.actions$.pipe(
       ofType(UploadsActions.deleteFile),
-      switchMap((action) => {
+      concatMap((action) => {
         return this.uploadsService.deleteFile(action.fileId).pipe(
           map(() => {
             return UploadsActions.deleteFileSuccess();
