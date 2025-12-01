@@ -94,7 +94,7 @@ export class FormulaRepository {
             else
                 formula.id = f.id;
             
-            this._repository.add(formula);
+            this._repository.add(formula as Formula);
             return f;
         }));
     }

@@ -187,10 +187,6 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
             this.nameLogic.setInitialValue(this.formula.name, false);
             this.variables = this.formula.variables;
 
-            if (this.formula.isNew) {
-              this.selectFormulaNameText();
-            }
-
             this.formulaForCalculator = this.getFormulaForCalculator();
 
             //fix variableTypes from string to number
@@ -291,7 +287,7 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
     this.variables = [...this.formula.variables];
     this.updateVariable = false;
 
-    this.formulaRepository.add(this.formula).subscribe(
+      this.formulaRepository.add(this.formula).subscribe(
       data => {
         // this.formula = data as FormulaDto;
       }
