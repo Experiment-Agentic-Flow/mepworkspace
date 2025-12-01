@@ -7,9 +7,17 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenti
 import { NavigationStateService } from '../module-services/navigation-state.service';
 import { Subject } from 'rxjs';
 
+interface MenuItem {
+  id: string;
+  label: string;
+  href: string;
+  icon: string;
+  items?: MenuItem[];
+}
+
 /**
- * FAB UI-specific layout component with Modus 2.0 styled navigation
- * This component replaces the shared mep-layout for FAB UI only
+ * FAB UI-specific layout component with custom navigation
+ * Supports both top menu and bottom menu with expandable sub-menus
  */
 @Component({
   selector: 'fabui-layout',
@@ -23,7 +31,9 @@ import { Subject } from 'rxjs';
 })
 export class FabuiLayoutComponent implements OnInit, OnDestroy {
   private destroy$ = new Subject<void>();
-  private isMobileView = false;
+
+  // Responsive state
+  isMobileView = signal(false);
   private isMediumView = false;
 
   // Navigation state signals
@@ -31,8 +41,12 @@ export class FabuiLayoutComponent implements OnInit, OnDestroy {
   userName = signal('');
   userInitials = signal('');
   
-  // Menu items for side navigation
-  menuItems = signal<any[]>([]);
+  // Separate top and bottom menu items
+  topMenuItems = signal<MenuItem[]>([]);
+  bottomMenuItems = signal<MenuItem[]>([]);
+  
+  // Sub-menu expansion state
+  expandedMenuId = signal<string | null>(null);
   
   // Profile dropdown state
   showProfileDropdown = signal(false);
@@ -62,26 +76,26 @@ export class FabuiLayoutComponent implements OnInit, OnDestroy {
         this.sideNavExpanded.set(expanded);
       });
 
-    // Subscribe to menu options
+    // Subscribe to menu options - now separate top and bottom menus
     this.navStateService.menuOptions$
       .pipe(takeUntilDestroyed())
       .subscribe(menuOptions => {
-        // Transform menu format for Modus 2.0 side navigation
-        const items = [
-          ...menuOptions.menuTop.map(item => ({
+        // Transform menu format for Modus 1.0 side navigation with sub-menus
+        const transformMenuItem = (item: any): MenuItem => ({
             id: item.id,
             label: item.text,
             href: item.link || '#',
-            icon: this.getModusIconName(item.icon)
-          })),
-          ...menuOptions.menuBottom.map(item => ({
-            id: item.id,
-            label: item.text,
-            href: item.link || '#',
-            icon: this.getModusIconName(item.icon)
-          }))
-        ];
-        this.menuItems.set(items);
+          icon: this.getModusIconName(item.icon),
+          items: item.items && item.items.length > 0
+            ? item.items.map((subItem: any) => transformMenuItem(subItem))
+            : undefined
+        });
+
+        const topItems = menuOptions.menuTop.map(transformMenuItem);
+        const bottomItems = menuOptions.menuBottom.map(transformMenuItem);
+        
+        this.topMenuItems.set(topItems);
+        this.bottomMenuItems.set(bottomItems);
       });
   }
 
@@ -103,15 +117,15 @@ export class FabuiLayoutComponent implements OnInit, OnDestroy {
    * Tablet view collapses by default but can be expanded via hamburger menu
    */
   private checkScreenSize(): void {
-    const wasMobile = this.isMobileView;
+    const wasMobile = this.isMobileView();
     const wasMedium = this.isMediumView;
     const width = window.innerWidth;
     
-    this.isMobileView = width <= 768;
+    this.isMobileView.set(width <= 768);
     this.isMediumView = width > 768 && width <= 1200;
     
     // Auto-collapse when switching to mobile view
-    if (!wasMobile && this.isMobileView) {
+    if (!wasMobile && this.isMobileView()) {
       this.sideNavExpanded.set(false);
       this.navigationFacade.setIsSidebarExpanded(false);
     }
@@ -121,7 +135,7 @@ export class FabuiLayoutComponent implements OnInit, OnDestroy {
       this.navigationFacade.setIsSidebarExpanded(false);
     }
     // Auto-expand when switching to desktop view (>1200px)
-    else if ((wasMobile || wasMedium) && !this.isMobileView && !this.isMediumView) {
+    else if ((wasMobile || wasMedium) && !this.isMobileView() && !this.isMediumView) {
       this.sideNavExpanded.set(true);
       this.navigationFacade.setIsSidebarExpanded(true);
     }
@@ -133,12 +147,37 @@ export class FabuiLayoutComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * Handle hamburger menu click
+   * Toggle hamburger menu (mobile/tablet/desktop)
    */
   onHamburgerClick(): void {
-    const newExpandedState = !this.sideNavExpanded();
-    this.sideNavExpanded.set(newExpandedState);
-    this.navigationFacade.setIsSidebarExpanded(newExpandedState);
+    const newState = !this.sideNavExpanded();
+    this.sideNavExpanded.set(newState);
+    this.navigationFacade.setIsSidebarExpanded(newState);
+  }
+  
+  /**
+   * Handle mobile backdrop click to close nav
+   */
+  onMobileBackdropClick(): void {
+    this.sideNavExpanded.set(false);
+    this.navigationFacade.setIsSidebarExpanded(false);
+  }
+  
+  /**
+   * Toggle sub-menu expansion
+   */
+  toggleSubMenu(item: MenuItem): void {
+    if (item.items && item.items.length > 0) {
+      // Toggle the sub-menu
+      if (this.expandedMenuId() === item.id) {
+        this.expandedMenuId.set(null);
+      } else {
+        this.expandedMenuId.set(item.id);
+      }
+    } else {
+      // No sub-menu, navigate directly
+      this.onSelectMenu(item);
+    }
   }
 
   /**
@@ -179,28 +218,35 @@ export class FabuiLayoutComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * Handle side navigation item click
+   * Handle menu item selection (from modus-wc-menu-item)
    */
-  onNavItemClick(item: any): void {
+  onSelectMenu(item: MenuItem): void {
     if (item.href && item.href !== '#') {
       this.router.navigate([item.href]);
     }
     
     // Close nav on mobile after navigation
-    if (this.isMobileView) {
+    if (this.isMobileView()) {
       this.sideNavExpanded.set(false);
       this.navigationFacade.setIsSidebarExpanded(false);
     }
   }
   
   /**
-   * Handle mobile backdrop click to close nav
+   * Check if a menu item or any of its sub-items is active
    */
-  onMobileBackdropClick(): void {
-    if (this.isMobileView) {
-      this.sideNavExpanded.set(false);
-      this.navigationFacade.setIsSidebarExpanded(false);
+  isMenuItemActive(item: MenuItem): boolean {
+    // Check if the item itself is active
+    if (this.isLinkActive(item.href)) {
+      return true;
     }
+    
+    // Check if any sub-item is active
+    if (item.items && item.items.length > 0) {
+      return item.items.some(subItem => this.isMenuItemActive(subItem));
+    }
+    
+    return false;
   }
 
   /**
@@ -232,11 +278,17 @@ export class FabuiLayoutComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * Map SVG icon names to Modus icon names
+   * Map SVG icon names to Modus icon names, or return the icon name if it's already a Modus icon
    */
   private getModusIconName(svgIcon?: string): string {
     if (!svgIcon) return 'dashboard';
     
+    // If it's already a Modus icon name (no .svg extension), return it directly
+    if (!svgIcon.endsWith('.svg')) {
+      return svgIcon;
+    }
+    
+    // Otherwise, map SVG file names to Modus icon names
     const iconMap: Record<string, string> = {
       'home.svg': 'home',
       'icon-project.svg': 'folder_project',
@@ -246,7 +298,9 @@ export class FabuiLayoutComponent implements OnInit, OnDestroy {
       'table.svg': 'table',
       'settings.svg': 'settings',
       'help.svg': 'help',
-      'dashboard.svg': 'dashboard'
+      'dashboard.svg': 'dashboard',
+      'view_in_ar.svg': 'cube',
+      'labs.svg': 'labs',
     };
 
     return iconMap[svgIcon] || 'circle';

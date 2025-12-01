@@ -9,4 +9,7 @@ export interface IEnvironment {
   type: string;
   region: string;
   featureFlagURI: string;
+  connectURI: string;
+  connectLicensesURI: string;
+  corsaURI: string;
 }
