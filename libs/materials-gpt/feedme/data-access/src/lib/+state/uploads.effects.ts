@@ -76,7 +76,7 @@ export class MaterialsGptUploadsEffects {
   loadFileUploads$ = createEffect(() =>
     this.actions$.pipe(
       ofType(UploadsActions.loadFileUploads),
-      concatMap((action) => {
+      switchMap((action) => {
         return this.uploadsService.getFileUploads(action.pageSize, action.pageNumber, action.sortBy, action.sortDirection).pipe(
           map((response) => {
             if (response.status === 204) {
@@ -101,7 +101,7 @@ export class MaterialsGptUploadsEffects {
   deleteFile$ = createEffect(() =>
     this.actions$.pipe(
       ofType(UploadsActions.deleteFile),
-      concatMap((action) => {
+      switchMap((action) => {
         return this.uploadsService.deleteFile(action.fileId).pipe(
           map(() => {
             return UploadsActions.deleteFileSuccess();
