@@ -56,7 +56,11 @@ export class UploadsGridComponent {
   }
 
   onGridContentReady() {
-    this.dataGrid.instance?.updateDimensions();
+    // DevExtreme DataGrid may not have fully rendered columns after async data load when onContentReady fires.
+    // setTimeout ensures updateDimensions runs after the grid is painted, so column widths are calculated correctly.
+    setTimeout(() => {
+      this.dataGrid.instance?.updateDimensions();
+    }, 0);
   }
 
   delete(event: RowClickEvent): void {
