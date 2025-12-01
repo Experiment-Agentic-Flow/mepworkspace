@@ -20,6 +20,14 @@ describe('formula', () => {
     formula.formulaDefinition = 'Length * Width + support1()';
   });
 
+  it('should FormulaMetaData.fromDto', () => {
+    let formulaMetaData = FormulaMetaData.fromDto(undefined);
+    expect(formulaMetaData.variablesUsed.length).toBe(0);
+
+    formulaMetaData = FormulaMetaData.fromDto('{ "variablesUsed": [] }' as unknown as FormulaMetaData);
+    expect(formulaMetaData.variablesUsed.length).toBe(0);
+  });
+
   it('should generateMetaData', () => {
     //console.log("FormulaTools generateMetaData");
     FormulaMetaData.generateMetaData(formula, undefined, []);
@@ -81,6 +89,7 @@ describe('formula', () => {
   it('should create fromDto toDto', () => {
     let formulaDto = new FormulaDto();
     formulaDto.name = 'hello';
+    formulaDto.variables = [];
 
     const formula = Formula.fromDto(formulaDto);
 
