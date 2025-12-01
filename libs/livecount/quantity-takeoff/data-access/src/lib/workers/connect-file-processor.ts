@@ -473,6 +473,10 @@ export class ConnectFileProcessor {
           if (value && typeof value === 'object' && 'value' in value && (key === 'count' || 'propertyType' in value)) {
             const clonedProperty = { ...value };
             clonedProperty.isManuallyEdited = false; // Reset manual edit flag from child items
+            clonedProperty.hasAnnotation = false; // Reset annotation flag from child items
+            clonedProperty.annotationId = null; // Clear annotation ID from child items
+            clonedProperty.quantityTakeoffId = null; // Clear quantity takeoff ID from child items
+            clonedProperty.drawingId = null; // Clear drawing ID from child items
             propertyValuesMap[key].push(clonedProperty);
           } else {
             // Create a PropertyDetail-like object for consistency

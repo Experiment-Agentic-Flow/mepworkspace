@@ -25,6 +25,11 @@
     (saveViewChanges)="saveCurrentGridState()"
   ></mep-view-options>
 </ng-template>
+<ng-template #threeDViewToggle>
+  <svg-icon (click)="viewToggleButtonClicked()" style="cursor: pointer;"
+    [src]="show3DView ? 'assets/images/SegmentedSwitch_3D.svg' : 'assets/images/SegmentedSwitch_2D.svg'"
+  ></svg-icon>
+</ng-template>
 
 <ng-template #managePropertiesButton>
   <mep-manage-property-button
