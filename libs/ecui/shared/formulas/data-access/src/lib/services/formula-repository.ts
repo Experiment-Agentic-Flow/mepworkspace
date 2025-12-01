@@ -57,9 +57,6 @@ export class FormulaRepository {
             return of(undefined);
         }
 
-        if (!this._formulaService)
-            return of(undefined);
-
         if (this._getFormulaSubject)
             return this._getFormulaSubject.asObservable();
         
@@ -85,9 +82,6 @@ export class FormulaRepository {
         else
             formulaDto = formula;
         
-        if (!this._formulaService)
-            return of(formulaDto);
-      
         return this._formulaService.add(formulaDto).pipe(map(f => {
             if (!(formula instanceof Formula))
                 formula = Formula.fromDto(formulaDto);
@@ -108,9 +102,6 @@ export class FormulaRepository {
             this._repository.removeById(formulaId);
         }
 
-        if (!this._formulaService)
-            return of(true);
-      
         return this._formulaService.delete(formulaId);
     }
     
@@ -122,9 +113,6 @@ export class FormulaRepository {
                 patch.items.forEach(item => FieldUtils.applyJsonPatch(formula, item));
             }
         }
-      
-        if (!this._formulaService)
-            return of(formula ? Formula.toDto(formula) : new FormulaDto());
 
         return this._formulaService.update(id, patch);
     }
