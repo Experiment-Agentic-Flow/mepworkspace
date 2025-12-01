@@ -83,7 +83,6 @@ export class NavigationStateService implements StateService {
                   items: [],
                   dataProductId: 'projectsDemo',
                 },
-                this.viewer3D(),
                 this.settings(),
                 // this.mikeTest1(),
                 // this.mikeTest2(),
@@ -95,17 +94,6 @@ export class NavigationStateService implements StateService {
             },
           ]
         : [],
-    };
-  }
-
-  private viewer3D(): Menu {
-    return {
-      id: 'viewer3d',
-      text: '3D Viewer',
-      link: '/sandbox/3d-viewer',
-      icon: 'cube',
-      items: [],
-      dataProductId: 'viewer3d',
     };
   }
 
