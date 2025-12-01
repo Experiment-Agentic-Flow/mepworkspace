@@ -1,5 +1,4 @@
 using hcui_e2e.Helpers.Estimates;
-using hcui_e2e.Pages.TakeoffOptions;
 using MEP.automation.core;
 using MEP.automation.core.Configuration;
 using MEP.automation.core.Helpers;
@@ -12,13 +11,11 @@ namespace hcui_e2e.Steps.DrawingSteps
   public sealed class ContinueWithDrawingSteps
   {
     private WebDriverManager _webDriverManager;
-    private TakeoffOptionsPage _takeoffOptionsPage;
     private EstimateHelper _estimateHelper;
 
-    public ContinueWithDrawingSteps(WebDriverManager webDriverManager, TakeoffOptionsPage takeoffOptionsPage, EstimateHelper estimateHelper)
+    public ContinueWithDrawingSteps(WebDriverManager webDriverManager, EstimateHelper estimateHelper)
     {
       _webDriverManager = webDriverManager;
-      _takeoffOptionsPage = takeoffOptionsPage;
       _estimateHelper = estimateHelper;
     }
 
