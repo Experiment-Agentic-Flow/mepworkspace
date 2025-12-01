@@ -1,5 +1,29 @@
 @use 'trimbleThemes/theme.scss' as *;
 
+// Common styles for the checkbox options (both flat and grouped lists)
+.item-type-option {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  span {
+    font-family: 'Open Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 16px;
+    letter-spacing: 0.15%;
+    color: #464b52;
+  }
+
+  input[type='checkbox'] {
+    accent-color: #217cbb;
+    width: 12px;
+    height: 12px;
+    position: relative;
+  }
+}
+
 .import-item-types-panel {
   width: 164px;
   border: 1px solid $col_neutral_gray_2;
@@ -46,11 +70,13 @@
     }
   }
 
+  // Flat list styles (legacy)
   .item-types-list {
     overflow-y: auto;
 
     &::-webkit-scrollbar {
       width: 4px;
+      height: 4px;
       background: transparent;
     }
     &::-webkit-scrollbar-thumb {
@@ -62,26 +88,83 @@
     }
 
     .item-type-option {
-      padding: 8px 16px;
-      margin: 0;
-      display: flex;
-      align-items: center;
-      gap: 8px;
+      padding: 8px 16px; // Specific padding for flat list
+    }
+  }
 
-      span {
-        font-family: 'Open Sans', sans-serif;
-        font-size: 12px;
-        font-weight: 400;
-        line-height: 16px;
-        letter-spacing: 0.15%;
-        color: #464b52;
+  // Grouped list styles (with MEP feature flag)
+  .item-types-grouped-list {
+    overflow-y: auto;
+
+    &::-webkit-scrollbar {
+      width: 4px;
+      height: 4px;
+      background: transparent;
+    }
+    &::-webkit-scrollbar-thumb {
+      background-color: rgb(219, 219, 213);
+      border-radius: 2px;
+    }
+    &::-webkit-scrollbar-button {
+      display: none;
+    }
+
+    .item-type-group {
+      .item-type-group-header {
+        padding: 4px 16px;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        cursor: pointer;
+
+        .group-left {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          flex: 1;
+
+          .group-checkbox {
+            accent-color: #217cbb;
+            width: 12px;
+            height: 12px;
+            cursor: pointer;
+          }
+
+          .group-label {
+            font-family: 'Open Sans', sans-serif;
+            font-size: 12px;
+            font-weight: 400;
+            line-height: 16px;
+            color: #464b52;
+            cursor: pointer;
+          }
+        }
+
+        .expand-icon {
+          display: inline-block;
+          transition: transform 0.2s ease;
+          font-size: 8px;
+          cursor: pointer;
+          color: #464b52;
+          flex-shrink: 0;
+
+          &::before {
+            content: '▶';
+            display: inline-block;
+          }
+
+          &.expanded {
+            transform: rotate(90deg);
+          }
+        }
       }
 
-      input[type='checkbox'] {
-        accent-color: #217cbb;
-        width: 12px;
-        height: 12px;
-        position: relative;
+      .group-items {
+        .item-type-option {
+          padding: 4px 16px;
+          padding-left: 32px; // Reduced indent for child items
+        }
       }
     }
   }
