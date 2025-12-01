@@ -59,12 +59,6 @@ export class FormulaMetaData {
             let hasDefinitionError = false;
 
             if (formulaMetaData) {
-                if (typeof formulaMetaData === "string") {
-                    let formulaMetaDataConvert = new FormulaMetaData();
-                    FormulaMetaData.parseFormulaMetaData(formulaMetaData, formulaMetaDataConvert);
-                    formulaMetaData = formulaMetaDataConvert;
-                }
-
                 hasDefinitionError = formulaMetaData.hasDefinitionError;
 
                 if (hasDefinitionError) {
