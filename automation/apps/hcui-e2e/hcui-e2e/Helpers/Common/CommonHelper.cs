@@ -1415,7 +1415,6 @@ namespace hcui_e2e.Helpers.Common
       _generalExpensesPage.ClickAddGeneralExpensesButton();
       _generalExpensesHelper.AddANewGeneralExpenses(closeoutDataList[0]);
       _waitHelper.PowerNap("small");
-      _navigationMenuPage.ClickCloseoutLink();
       _navigationMenuPage.ClickFinalPricingLink();
       _rentalEquipmentPage.IsDownloadEstimateButtonVisible();
     }
@@ -1431,7 +1430,7 @@ namespace hcui_e2e.Helpers.Common
       _rentalEquipmentPage.ClickAddRentalEquipmentButton();
       _rentalEquipmentHelper.AddANewRentalEquipment(rentalEquipmentDataList[0]);
       _waitHelper.PowerNap("small");
-      _navigationMenuPage.ClickCloseoutLink();
+      //_navigationMenuPage.ClickCloseoutLink();
       _navigationMenuPage.ClickFinalPricingLink();
       _rentalEquipmentPage.IsDownloadEstimateButtonVisible();
     }
@@ -1447,7 +1446,7 @@ namespace hcui_e2e.Helpers.Common
       _subContractorsHelper.AddQuote(subcontractorDataList[0]);
       _subContractorsHelper.EnterAndUseQuoteValues(subcontractorDataList[0]);
       _waitHelper.PowerNap("small");
-      _navigationMenuPage.ClickCloseoutLink();
+      //_navigationMenuPage.ClickCloseoutLink();
       _navigationMenuPage.ClickFinalPricingLink();
       _rentalEquipmentPage.IsDownloadEstimateButtonVisible();
     }
