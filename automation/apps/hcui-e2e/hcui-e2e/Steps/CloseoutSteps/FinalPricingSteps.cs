@@ -137,7 +137,6 @@ namespace hcui_e2e.Steps.CloseoutSteps
     [When(@"the estimator navigates to final pricing")]
     public void WhenTheEstimatorNavigatesToFinalPricing()
     {
-      _navigationMenuPage.ClickFinalPricingLink();
       _finalPricingPage.IsDownloadEstimateButtonEnabled();
       _finalPricingPage.IsDownloadEstimateButtonVisible();
       _finalPricingPage.IsDownloadEstimateButtonEnabled();
@@ -178,13 +177,13 @@ namespace hcui_e2e.Steps.CloseoutSteps
     public void GivenTheEstimatorAddsLaborDetails()
     {
       _finalPricingHelper.AddLaborDetails(directLaborDataList[0], breakdownFactoringDataList[1], indirectLaborDataList[0]);
-      _navigationMenuPage.ClickCloseoutLink();
+      //_navigationMenuPage.ClickCloseoutLink();
     }
 
     [Then(@"labor calculations should be displayed correctly")]
     public void ThenLaborCalculationsShouldBeDisplayedCorrectly()
     {
-      _navigationMenuPage.ClickCloseoutLink();
+      //_navigationMenuPage.ClickCloseoutLink();
       _navigationMenuPage.ClickFinalPricingLink();
       _finalPricingPage.IsDownloadEstimateButtonVisible();
       _finalPricingHelper.LaborCalculations(closeoutDataList[8]);
