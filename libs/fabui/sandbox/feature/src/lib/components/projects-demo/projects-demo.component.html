@@ -178,7 +178,7 @@
   }
 
   <!-- Table View with DataGrid -->
-  @if (!loading() && viewMode() === 'table') {
+  @if (!loading() && viewMode() === 'table' && dataAccessFacade.sandboxMode()) {
     <div class="table-view-container">
       <dx-data-grid
         [dataSource]="filteredProjects()"
@@ -316,7 +316,7 @@
   }
 
   <!-- Projects Grid/List Views -->
-  @if (!loading() && (viewMode() === 'grid' || viewMode() === 'list')) {
+  @if (!loading() && (viewMode() === 'grid' || viewMode() === 'list')  && dataAccessFacade.sandboxMode()) {
     <div class="projects-grid" [class.list-view]="viewMode() === 'list'">
       @for (project of filteredProjects(); track project.id) {
         <!-- FAB_6_ENHANCED_CARDS: Enhanced project cards with detailed info -->
