@@ -162,7 +162,6 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
     this.gridOptions.onToolbarPreparing = (e) => {
       e.toolbarOptions.visible = false;
     };
-    this.gridOptions.onRowPrepared = (e) => this.onRowPrepared(e);
     this.gridOptions.onDisposing = (e) => {
       this.isGridDisposing = true;
       const changes = e.component.option('editing').changes;
@@ -173,19 +172,6 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
         this.quantityTakeoffGridsCoordinatorService.setActiveAddTakeoffWorkflow(AddTakeoffWorkflow.None);
       }
     };
-  }
-
-  private onRowPrepared(e) {
-    // Prevent editing existing rows when a new row is active.
-    // When adding a new takeoff item, users should only be allowed to edit the new row,
-    // not any existing rows in the grid.
-    if (e.rowType === 'data' && !!e.data.id) {
-      if (this.activeAddTakeoffWorkflow === AddTakeoffWorkflow.AddElement) {
-        e.rowElement.classList.add('row-disabled');
-      } else {
-        e.rowElement.classList.remove('row-disabled');
-      }
-    }
   }
 
   private onInitNewRow(e): void {
