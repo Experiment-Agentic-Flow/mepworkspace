@@ -94,81 +94,40 @@
           [variant]="viewMode() === 'list' ? 'fill' : 'outlined'"
           color="tertiary"
           size="md"
-          ariaLabel="List view"
+          ariaLabel="Compact list view"
           (buttonClick)="onViewModeChange('list')">
           <i class="modus-icons">view_list</i>
+        </modus-wc-button>
+        <modus-wc-button
+          [variant]="viewMode() === 'table' ? 'fill' : 'outlined'"
+          color="tertiary"
+          size="md"
+          ariaLabel="Table view"
+          (buttonClick)="onViewModeChange('table')">
+          <i class="modus-icons">table_chart</i>
         </modus-wc-button>
     </div>
       }
 
-      <!-- Status Filter (part of FAB_6_FILTERS_TOOLBAR) -->
-      <div class="custom-dropdown">
-        <button
-          type="button"
-          class="filter-dropdown-trigger"
-          (click)="toggleStatusDropdown()">
-          <i class="modus-icons trigger-icon">check</i>
-          <span class="trigger-label">{{ getDropdownStatusLabel() }}</span>
-          <i class="modus-icons expand-icon">
-            @if (showStatusDropdown()) {
-              expand_less
-            } @else {
-              expand_more
-            }
-          </i>
-        </button>
-        @if (showStatusDropdown()) {
-          <div class="dropdown-menu">
-            @for (option of statusOptions; track option.value) {
-              <div 
-                class="dropdown-item"
-                [class.selected]="selectedStatus() === option.value"
-                (click)="selectStatus(option.value)">
-                {{ option.label }}
-              </div>
-            }
-          </div>
-        }
+      <!-- Quick Search Input -->
+      <div class="search-input-wrapper">
+        <i class="modus-icons search-icon">search</i>
+        <modus-wc-text-input
+          placeholder="Search projects..."
+          [value]="searchTerm()"
+          (valueChange)="onSearchInputChange($event)"
+          (inputChange)="onSearchInputChange($event)">
+        </modus-wc-text-input>
       </div>
 
-      <!-- Priority Filter -->
-      <div class="custom-dropdown">
-        <button
-          type="button"
-          class="filter-dropdown-trigger"
-          (click)="togglePriorityDropdown()">
-          <i class="modus-icons trigger-icon">flag</i>
-          <span class="trigger-label">{{ getDropdownPriorityLabel() }}</span>
-          <i class="modus-icons expand-icon">
-            @if (showPriorityDropdown()) {
-              expand_less
-            } @else {
-              expand_more
-            }
-          </i>
-        </button>
-        @if (showPriorityDropdown()) {
-          <div class="dropdown-menu">
-            @for (option of priorityOptions; track option.value) {
-              <div 
-                class="dropdown-item"
-                [class.selected]="selectedPriority() === option.value"
-                (click)="selectPriority(option.value)">
-                {{ option.label }}
-              </div>
-            }
-          </div>
-        }
-      </div>
-
-      <!-- Sort By Filter -->
+      <!-- Sort By -->
       <div class="custom-dropdown">
         <button
           type="button"
           class="filter-dropdown-trigger"
           (click)="toggleSortDropdown()">
-          <i class="modus-icons trigger-icon">filter_list</i>
-          <span class="trigger-label">{{ getDropdownSortLabel() }}</span>
+          <i class="modus-icons trigger-icon">sort</i>
+          <span class="trigger-label">Sort by: {{ getDropdownSortLabel() }}</span>
           <i class="modus-icons expand-icon">
             @if (showSortDropdown()) {
               expand_less
@@ -191,15 +150,14 @@
         }
       </div>
 
-      <!-- Show Archived -->
-      <label class="checkbox-item">
-        <input 
-          type="checkbox" 
-          [checked]="showArchived()"
-          (change)="onShowArchivedChange($event)"
-        />
-        <span class="checkbox-label">Show Archived</span>
-      </label>
+      <!-- Hide Completed Toggle -->
+      <div class="hide-completed-toggle">
+        <modus-wc-checkbox
+          label="Hide Completed"
+          [value]="hideCompleted()"
+          (inputChange)="toggleHideCompleted()">
+        </modus-wc-checkbox>
+      </div>
 
       <!-- Project Count -->
       <span class="count-text">{{ filteredCount }} of {{ totalProjects }} projects</span>
@@ -219,13 +177,155 @@
     </div>
   }
 
-  <!-- Projects Grid -->
-  @if (!loading() && dataAccessFacade.sandboxMode()) {
+  <!-- Table View with DataGrid -->
+  @if (!loading() && viewMode() === 'table') {
+    <div class="table-view-container">
+      <dx-data-grid
+        [dataSource]="filteredProjects()"
+        [showBorders]="true"
+        [hoverStateEnabled]="true"
+        [rowAlternationEnabled]="false"
+        [columnAutoWidth]="false"
+        [allowColumnResizing]="true"
+        width="100%"
+        (onRowClick)="onDataGridRowClick($event)">
+        
+        <!-- Enable sorting with visible indicators -->
+        <dxo-sorting mode="single" [showSortIndexes]="true"></dxo-sorting>
+        
+        <!-- Color Column -->
+        <dxi-column
+          dataField="color"
+          caption=""
+          [allowSorting]="false"
+          [allowResizing]="false"
+          width="50"
+          cellTemplate="colorTemplate">
+        </dxi-column>
+        
+        <!-- Project Number Column -->
+        <dxi-column
+          dataField="number"
+          caption="Project Number"
+          [allowSorting]="true"
+          width="10%"
+          minWidth="150"
+          sortOrder="asc">
+        </dxi-column>
+        
+        <!-- Project Name Column -->
+        <dxi-column
+          dataField="name"
+          caption="Project Name"
+          [allowSorting]="true"
+          width="15%"
+          minWidth="200">
+        </dxi-column>
+        
+        <!-- General Contractor Column -->
+        <dxi-column
+          dataField="generalContractor"
+          caption="General Contractor"
+          [allowSorting]="true"
+          width="200"
+          minWidth="200">
+        </dxi-column>
+        
+        <!-- Project Type Column -->
+        <dxi-column
+          dataField="projectType"
+          caption="Project Type"
+          [allowSorting]="true"
+          width="12%"
+          minWidth="140">
+        </dxi-column>
+        
+        <!-- Status Column -->
+        <dxi-column
+          dataField="status"
+          caption="Status"
+          [allowSorting]="true"
+          width="10%"
+          minWidth="120"
+          cellTemplate="statusTemplate">
+        </dxi-column>
+        
+        <!-- Due Date Column -->
+        <dxi-column
+          dataField="estimatedCompletion"
+          caption="Due Date"
+          dataType="date"
+          [allowSorting]="true"
+          width="10%"
+          minWidth="110"
+          format="shortDate">
+        </dxi-column>
+        
+        <!-- Tags Column -->
+        <dxi-column
+          dataField="tags"
+          caption="Tags"
+          [allowSorting]="false"
+          width="28%"
+          minWidth="250"
+          cellTemplate="tagsTemplate">
+        </dxi-column>
+        
+        <!-- Color Cell Template -->
+        <div *dxTemplate="let cell of 'colorTemplate'" class="color-cell-wrapper">
+          <div 
+            class="project-color-circle"
+            [style.background-color]="cell.data.color">
+          </div>
+        </div>
+        
+        <!-- Status Cell Template -->
+        <div *dxTemplate="let cell of 'statusTemplate'" class="status-cell-wrapper">
+          <span 
+            class="custom-badge status-badge"
+            [style.border-color]="getStatusColor(cell.data.status)"
+            [style.color]="getStatusColor(cell.data.status)">
+            {{ getStatusLabel(cell.data.status) }}
+          </span>
+        </div>
+        
+        <!-- Tags Cell Template -->
+        <div *dxTemplate="let cell of 'tagsTemplate'" class="tags-cell-wrapper">
+          <div class="table-tags">
+            @for (tag of cell.data.tags; track tag) {
+              <span class="custom-tag-badge">
+                {{ tag }}
+              </span>
+            }
+          </div>
+        </div>
+        
+        <!-- Paging -->
+        <dxo-paging [pageSize]="20"></dxo-paging>
+        <dxo-pager
+          [showPageSizeSelector]="true"
+          [allowedPageSizes]="[10, 20, 50, 100]"
+          [showInfo]="true">
+        </dxo-pager>
+        
+        <!-- Sorting -->
+        <dxo-sorting mode="single"></dxo-sorting>
+        
+      </dx-data-grid>
+    </div>
+  }
+
+  <!-- Projects Grid/List Views -->
+  @if (!loading() && (viewMode() === 'grid' || viewMode() === 'list')) {
     <div class="projects-grid" [class.list-view]="viewMode() === 'list'">
       @for (project of filteredProjects(); track project.id) {
         <!-- FAB_6_ENHANCED_CARDS: Enhanced project cards with detailed info -->
         @if (showEnhancedCards()) {
         <div class="project-card" (click)="onProjectClick(project)">
+          <!-- Color Accent Bar -->
+          @if (project.color) {
+            <div class="project-color-bar" [style.background-color]="project.color"></div>
+          }
           <!-- Project Thumbnail -->
           <div class="project-thumbnail" [style.background]="getProjectThumbnail(project)">
             @if (project.projectPhoto) {
@@ -235,6 +335,24 @@
                 class="thumbnail-image"
                 (error)="onImageError($event)"
                 (load)="onImageLoad($event)" />
+            } @else {
+              <!-- Diagonal line pattern placeholder when no image -->
+              <svg class="placeholder-pattern" viewBox="0 0 200 80" preserveAspectRatio="none">
+                <defs>
+                  <pattern id="diagonalLines-{{ project.id }}" x="0" y="0" width="8" height="8" patternUnits="userSpaceOnUse">
+                    <line x1="0" y1="0" x2="8" y2="8" stroke="black" stroke-width="0.3" opacity="0.12"/>
+                  </pattern>
+                </defs>
+                <rect width="200" height="80" [attr.fill]="'url(#diagonalLines-' + project.id + ')'"/>
+              </svg>
+            }
+            <!-- Project Number Badge -->
+            @if (project.number) {
+              <span 
+                class="project-number-badge"
+                [style.background-color]="project.color">
+                {{ project.number }}
+              </span>
             }
           </div>
 
@@ -242,77 +360,99 @@
             <!-- Card Header -->
             <div class="card-header">
               <h3 class="project-name">{{ project.name }}</h3>
-              <div class="project-badges">
-                <modus-wc-badge 
-                  [color]="getStatusBadgeColor(project.status)"
-                  size="small">
-                  {{ getStatusLabel(project.status) }}
-                </modus-wc-badge>
-                <modus-wc-badge 
-                  [color]="getPriorityBadgeColor(project.priority)"
-                  size="small">
-                  {{ getPriorityLabel(project.priority) }}
-                </modus-wc-badge>
-              </div>
+              @if (viewMode() === 'list') {
+                <!-- Badges in header for list view -->
+                <div class="list-view-badges">
+                  <span 
+                    class="custom-badge status-badge"
+                    [style.background-color]="getStatusColor(project.status)"
+                    style="color: white;">
+                    {{ getStatusLabel(project.status) }}
+                  </span>
+                  <span 
+                    class="custom-badge priority-badge"
+                    [style.border-color]="getPriorityColor(project.priority)"
+                    [style.color]="getPriorityColor(project.priority)">
+                    {{ getPriorityLabel(project.priority) }}
+                  </span>
+                </div>
+              } @else {
+                <!-- Badges in header for grid view -->
+                <div class="project-badges">
+                  <span 
+                    class="custom-badge status-badge"
+                    [style.background-color]="getStatusColor(project.status)"
+                    style="color: white;">
+                    {{ getStatusLabel(project.status) }}
+                  </span>
+                  <span 
+                    class="custom-badge priority-badge"
+                    [style.border-color]="getPriorityColor(project.priority)"
+                    [style.color]="getPriorityColor(project.priority)">
+                    {{ getPriorityLabel(project.priority) }}
+                  </span>
+                </div>
+              }
             </div>
 
             <!-- Card Description -->
             <p class="project-description">{{ project.description }}</p>
 
-            <!-- Project Tags -->
-            @if (project.tags && project.tags.length > 0) {
-              <div class="project-tags">
-                @for (tag of project.tags; track tag) {
-                  <span class="tag-pill">{{ tag }}</span>
-                }
-              </div>
-            }
-
-            <!-- Project Details -->
+            <!-- Grid View: Details and tags only shown in grid view -->
+            @if (viewMode() !== 'list') {
             <div class="project-details">
               <div class="detail-row">
-                <span class="detail-label">Location:</span>
+                <i class="modus-icons detail-icon">map_marker</i>
                 <span class="detail-value">{{ getProjectAddress(project) }}</span>
               </div>
               <div class="detail-row">
-                <span class="detail-label">Material:</span>
-                <span class="detail-value">{{ project.materialType }}</span>
+                <i class="modus-icons detail-icon">calendar_clock</i>
+                <span class="detail-value">{{ formatDate(project.estimatedCompletion) }}</span>
               </div>
+              @if (project.generalContractor) {
               <div class="detail-row">
-                <span class="detail-label">Due Date:</span>
-                <span class="detail-value">
-                  {{ formatDate(project.estimatedCompletion) }}
-                </span>
+                <i class="modus-icons detail-icon">hard_hat</i>
+                <span class="detail-value">{{ project.generalContractor }}</span>
               </div>
+              }
+              @if (project.projectType) {
               <div class="detail-row">
-                <span class="detail-label">Team Size:</span>
-                <span class="detail-value">{{ project.teamSize }} members</span>
+                <span class="detail-label">Type:</span>
+                <span class="detail-value">{{ project.projectType }}</span>
               </div>
+              }
             </div>
+
+            <!-- Project Tags -->
+            @if (project.tags && project.tags.length > 0) {
+            <div class="project-tags">
+              @for (tag of project.tags; track tag) {
+                <span class="custom-tag-badge">{{ tag }}</span>
+              }
+            </div>
+            }
 
             <!-- Progress Section -->
-            <div class="progress-section">
-              <div class="progress-header">
-                <span class="progress-label">Progress</span>
-                <span class="progress-percentage">{{ project.completion }}%</span>
+            @if (project.status === 'completed') {
+              <div class="delivery-badge">
+                <i class="modus-icons">check_circle</i>
+                <span>Project delivered on {{ formatDate(project.actualCompletion || project.estimatedCompletion) }}</span>
               </div>
-              <modus-wc-progress 
-                [minValue]="0"
-                [maxValue]="100"
-                [value]="project.completion"
-                size="default">
-              </modus-wc-progress>
-            </div>
-
-            <!-- Card Footer Actions -->
-            <div class="card-footer">
-              <modus-wc-button 
-                color="primary" 
-                size="sm"
-                variant="outlined">
-                Manage
-              </modus-wc-button>
-            </div>
+            } @else {
+              <div class="progress-section">
+                <div class="progress-header">
+                  <span class="progress-label">Progress</span>
+                  <span class="progress-percentage">{{ project.completion }}%</span>
+                </div>
+                <modus-wc-progress
+                  [minValue]="0"
+                  [maxValue]="100"
+                  [value]="project.completion"
+                  size="default">
+                </modus-wc-progress>
+              </div>
+            }
+            }
           </div>
         </div>
         } @else {
@@ -445,7 +585,7 @@
                 <!-- Project Photo -->
                 @if (dataAccessFacade.sandboxMode()) {
                 <div class="form-field">
-                  <label class="field-label-bold">Project Photo</label>
+                  <modus-wc-input-label>Project Photo</modus-wc-input-label>
                   <div class="photo-upload-container">
                     <div class="photo-placeholder">
                       @if (newProject().photoUrl) {
@@ -838,14 +978,14 @@
                         <modus-wc-date
                           label="Estimated Completion"
                           [value]="newProject().estimatedCompletion"
-                          (valueChange)="onModusDateChange('estimatedCompletion', $event)"
+                          (inputChange)="onModusDateChange('estimatedCompletion', $event)"
                         ></modus-wc-date>
                       </div>
                       <div class="form-field">
                         <modus-wc-date
                           label="Actual Completion"
                           [value]="newProject().actualCompletion || ''"
-                          (valueChange)="onModusDateChange('actualCompletion', $event)"
+                          (inputChange)="onModusDateChange('actualCompletion', $event)"
                         ></modus-wc-date>
                       </div>
                     </div>
@@ -1071,14 +1211,14 @@
                         <modus-wc-date
                           label="Contract Start Date"
                           [value]="newProject().contractStartDate || ''"
-                          (valueChange)="onModusDateChange('contractStartDate', $event)"
+                          (inputChange)="onModusDateChange('contractStartDate', $event)"
                         ></modus-wc-date>
                       </div>
                       <div class="form-field">
                         <modus-wc-date
                           label="Contract End Date"
                           [value]="newProject().contractEndDate || ''"
-                          (valueChange)="onModusDateChange('contractEndDate', $event)"
+                          (inputChange)="onModusDateChange('contractEndDate', $event)"
                         ></modus-wc-date>
                       </div>
                     </div>
@@ -1356,7 +1496,7 @@
     (buttonClick)="closeCreateModal()">
     Cancel
   </modus-wc-button>
-  <modus-wc-button 
+  <modus-wc-button
     footer 
     color="primary" 
     size="sm"

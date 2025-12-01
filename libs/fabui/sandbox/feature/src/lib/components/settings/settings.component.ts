@@ -8,7 +8,9 @@ import {
   ModusWcTextInput,
   ModusWcBadge,
   ModusWcCheckbox,
-  ModusWcTextarea
+  ModusWcTextarea,
+  ModusWcChip,
+  ModusWcIcon
 } from '@trimble-oss/moduswebcomponents-angular';
 import { ModalComponent } from '../../../../../../shared/feature/src/lib/components/modal/modal.component';
 
@@ -16,7 +18,7 @@ type SettingsSection =
   | 'profile' | 'preferences' | 'notifications' | 'security'
   | 'shop-structure' | 'team-members' | 'workflows'
   | 'users' | 'roles-permissions' | 'permissions-matrix' | 'licensing'
-  | 'tags' | 'templates'
+  | 'tags' | 'tag-storybook' | 'templates'
   | 'cad-bim' | 'trimble-connect' | 'projectsight'
   | 'ai-features' | 'ai-behavior' | 'ai-training' | 'ai-api'
   | 'advanced' | 'backup-recovery';
@@ -324,6 +326,8 @@ interface TemplateField {
     ModusWcBadge,
     ModusWcCheckbox,
     ModusWcTextarea,
+    ModusWcChip,
+    ModusWcIcon,
     ModalComponent
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -381,6 +385,7 @@ export class SettingsComponent {
       icon: 'flag',
       items: [
         { id: 'tags', label: 'Tags' },
+        { id: 'tag-storybook', label: '🎨 Tag Storybook' },
         { id: 'templates', label: 'Templates' }
       ]
     },
@@ -1186,38 +1191,38 @@ export class SettingsComponent {
   // Tags State
   tags = signal<Tag[]>([
     // Priority tags - Global, applicable to most entities
-    { id: 't-1', name: 'Urgent', category: TagCategory.Priority, color: '#DC2626', description: 'Requires immediate attention', scope: 'global', applicableTo: [EntityType.Project, EntityType.WorkPackage, EntityType.Assembly], usageCount: 23, isGlobal: true, createdBy: 'System', createdAt: new Date('2024-01-15'), updatedAt: new Date('2024-11-20') },
-    { id: 't-2', name: 'High', category: TagCategory.Priority, color: '#F59E0B', description: 'High priority', scope: 'global', applicableTo: [EntityType.Project, EntityType.WorkPackage, EntityType.Assembly], usageCount: 45, isGlobal: true, createdBy: 'System', createdAt: new Date('2024-01-15'), updatedAt: new Date('2024-11-22') },
-    { id: 't-3', name: 'Normal', category: TagCategory.Priority, color: '#3B82F6', description: 'Normal priority', scope: 'global', applicableTo: [EntityType.Project, EntityType.WorkPackage, EntityType.Assembly], usageCount: 89, isGlobal: true, createdBy: 'System', createdAt: new Date('2024-01-15'), updatedAt: new Date('2024-11-25') },
-    { id: 't-4', name: 'Low', category: TagCategory.Priority, color: '#6B7280', description: 'Low priority', scope: 'global', applicableTo: [EntityType.Project, EntityType.WorkPackage, EntityType.Assembly], usageCount: 12, isGlobal: true, createdBy: 'System', createdAt: new Date('2024-01-15'), updatedAt: new Date('2024-10-10') },
+    { id: 't-1', name: 'Urgent', category: TagCategory.Priority, color: '#da212c', description: 'Requires immediate attention', scope: 'global', applicableTo: [EntityType.Project, EntityType.WorkPackage, EntityType.Assembly], usageCount: 23, isGlobal: true, createdBy: 'System', createdAt: new Date('2024-01-15'), updatedAt: new Date('2024-11-20') },
+    { id: 't-2', name: 'High', category: TagCategory.Priority, color: '#e87722', description: 'High priority', scope: 'global', applicableTo: [EntityType.Project, EntityType.WorkPackage, EntityType.Assembly], usageCount: 45, isGlobal: true, createdBy: 'System', createdAt: new Date('2024-01-15'), updatedAt: new Date('2024-11-22') },
+    { id: 't-3', name: 'Normal', category: TagCategory.Priority, color: '#0063a3', description: 'Normal priority', scope: 'global', applicableTo: [EntityType.Project, EntityType.WorkPackage, EntityType.Assembly], usageCount: 89, isGlobal: true, createdBy: 'System', createdAt: new Date('2024-01-15'), updatedAt: new Date('2024-11-25') },
+    { id: 't-4', name: 'Low', category: TagCategory.Priority, color: '#6a6e79', description: 'Low priority', scope: 'global', applicableTo: [EntityType.Project, EntityType.WorkPackage, EntityType.Assembly], usageCount: 12, isGlobal: true, createdBy: 'System', createdAt: new Date('2024-01-15'), updatedAt: new Date('2024-10-10') },
     
     // Status tags - Global
-    { id: 't-5', name: 'Active', category: TagCategory.Status, color: '#10B981', description: 'Currently active', scope: 'global', applicableTo: [EntityType.Project, EntityType.WorkPackage, EntityType.TeamMember], usageCount: 67, isGlobal: true, createdBy: 'System', createdAt: new Date('2024-01-20'), updatedAt: new Date('2024-11-26') },
-    { id: 't-6', name: 'Paused', category: TagCategory.Status, color: '#F59E0B', description: 'Temporarily paused', scope: 'global', applicableTo: [EntityType.Project, EntityType.WorkPackage], usageCount: 15, isGlobal: true, createdBy: 'System', createdAt: new Date('2024-01-20'), updatedAt: new Date('2024-11-15') },
-    { id: 't-7', name: 'Blocked', category: TagCategory.Status, color: '#DC2626', description: 'Blocked by dependency', scope: 'global', applicableTo: [EntityType.Project, EntityType.WorkPackage, EntityType.Assembly], usageCount: 8, isGlobal: true, createdBy: 'System', createdAt: new Date('2024-01-20'), updatedAt: new Date('2024-11-10') },
+    { id: 't-5', name: 'Active', category: TagCategory.Status, color: '#1e8a44', description: 'Currently active', scope: 'global', applicableTo: [EntityType.Project, EntityType.WorkPackage, EntityType.TeamMember], usageCount: 67, isGlobal: true, createdBy: 'System', createdAt: new Date('2024-01-20'), updatedAt: new Date('2024-11-26') },
+    { id: 't-6', name: 'Paused', category: TagCategory.Status, color: '#e87722', description: 'Temporarily paused', scope: 'global', applicableTo: [EntityType.Project, EntityType.WorkPackage], usageCount: 15, isGlobal: true, createdBy: 'System', createdAt: new Date('2024-01-20'), updatedAt: new Date('2024-11-15') },
+    { id: 't-7', name: 'Blocked', category: TagCategory.Status, color: '#da212c', description: 'Blocked by dependency', scope: 'global', applicableTo: [EntityType.Project, EntityType.WorkPackage, EntityType.Assembly], usageCount: 8, isGlobal: true, createdBy: 'System', createdAt: new Date('2024-01-20'), updatedAt: new Date('2024-11-10') },
     { id: 't-8', name: 'Completed', category: TagCategory.Status, color: '#059669', description: 'Successfully completed', scope: 'global', applicableTo: [EntityType.Project, EntityType.WorkPackage, EntityType.Assembly], usageCount: 134, isGlobal: true, createdBy: 'System', createdAt: new Date('2024-01-20'), updatedAt: new Date('2024-11-27') },
     
     // Type tags - Global
     { id: 't-9', name: 'Custom', category: TagCategory.Type, color: '#8B5CF6', description: 'Custom fabrication', scope: 'global', applicableTo: [EntityType.Project, EntityType.Assembly], usageCount: 42, isGlobal: true, createdBy: 'John Doe', createdAt: new Date('2024-02-01'), updatedAt: new Date('2024-11-23') },
-    { id: 't-10', name: 'Standard', category: TagCategory.Type, color: '#3B82F6', description: 'Standard production', scope: 'global', applicableTo: [EntityType.Project, EntityType.Assembly], usageCount: 78, isGlobal: true, createdBy: 'John Doe', createdAt: new Date('2024-02-01'), updatedAt: new Date('2024-11-24') },
-    { id: 't-11', name: 'Rush', category: TagCategory.Type, color: '#DC2626', description: 'Rush order', scope: 'global', applicableTo: [EntityType.Project, EntityType.WorkPackage], usageCount: 19, isGlobal: true, createdBy: 'John Doe', createdAt: new Date('2024-02-01'), updatedAt: new Date('2024-11-21') },
-    { id: 't-12', name: 'Prototype', category: TagCategory.Type, color: '#F59E0B', description: 'Prototype development', scope: 'global', applicableTo: [EntityType.Project, EntityType.Assembly], usageCount: 11, isGlobal: true, createdBy: 'John Doe', createdAt: new Date('2024-02-01'), updatedAt: new Date('2024-10-30') },
+    { id: 't-10', name: 'Standard', category: TagCategory.Type, color: '#0063a3', description: 'Standard production', scope: 'global', applicableTo: [EntityType.Project, EntityType.Assembly], usageCount: 78, isGlobal: true, createdBy: 'John Doe', createdAt: new Date('2024-02-01'), updatedAt: new Date('2024-11-24') },
+    { id: 't-11', name: 'Rush', category: TagCategory.Type, color: '#da212c', description: 'Rush order', scope: 'global', applicableTo: [EntityType.Project, EntityType.WorkPackage], usageCount: 19, isGlobal: true, createdBy: 'John Doe', createdAt: new Date('2024-02-01'), updatedAt: new Date('2024-11-21') },
+    { id: 't-12', name: 'Prototype', category: TagCategory.Type, color: '#e87722', description: 'Prototype development', scope: 'global', applicableTo: [EntityType.Project, EntityType.Assembly], usageCount: 11, isGlobal: true, createdBy: 'John Doe', createdAt: new Date('2024-02-01'), updatedAt: new Date('2024-10-30') },
     
     // Department tags - Workshop-scoped
-    { id: 't-13', name: 'Fabrication', category: TagCategory.Department, color: '#3B82F6', description: 'Fabrication department', scope: 'workshop', workshopId: 'ws-1', applicableTo: [EntityType.WorkPackage, EntityType.TeamMember, EntityType.Station], usageCount: 156, isGlobal: false, createdBy: 'Jane Smith', createdAt: new Date('2024-02-10'), updatedAt: new Date('2024-11-26') },
-    { id: 't-14', name: 'Assembly', category: TagCategory.Department, color: '#10B981', description: 'Assembly department', scope: 'workshop', workshopId: 'ws-2', applicableTo: [EntityType.WorkPackage, EntityType.TeamMember, EntityType.Station], usageCount: 92, isGlobal: false, createdBy: 'Jane Smith', createdAt: new Date('2024-02-10'), updatedAt: new Date('2024-11-25') },
+    { id: 't-13', name: 'Fabrication', category: TagCategory.Department, color: '#0063a3', description: 'Fabrication department', scope: 'workshop', workshopId: 'ws-1', applicableTo: [EntityType.WorkPackage, EntityType.TeamMember, EntityType.Station], usageCount: 156, isGlobal: false, createdBy: 'Jane Smith', createdAt: new Date('2024-02-10'), updatedAt: new Date('2024-11-26') },
+    { id: 't-14', name: 'Assembly', category: TagCategory.Department, color: '#1e8a44', description: 'Assembly department', scope: 'workshop', workshopId: 'ws-2', applicableTo: [EntityType.WorkPackage, EntityType.TeamMember, EntityType.Station], usageCount: 92, isGlobal: false, createdBy: 'Jane Smith', createdAt: new Date('2024-02-10'), updatedAt: new Date('2024-11-25') },
     { id: 't-15', name: 'Quality Control', category: TagCategory.Department, color: '#8B5CF6', description: 'QC department', scope: 'global', applicableTo: [EntityType.WorkPackage, EntityType.TeamMember, EntityType.Assembly], usageCount: 67, isGlobal: true, createdBy: 'Jane Smith', createdAt: new Date('2024-02-10'), updatedAt: new Date('2024-11-24') },
     
     // Skill tags - Global, for team members
-    { id: 't-16', name: 'Welding', category: TagCategory.Skill, color: '#DC2626', description: 'Welding skills required', scope: 'global', applicableTo: [EntityType.TeamMember, EntityType.WorkPackage], usageCount: 43, isGlobal: true, createdBy: 'System', createdAt: new Date('2024-03-01'), updatedAt: new Date('2024-11-22') },
-    { id: 't-17', name: 'CNC', category: TagCategory.Skill, color: '#3B82F6', description: 'CNC machining skills', scope: 'global', applicableTo: [EntityType.TeamMember, EntityType.Equipment], usageCount: 38, isGlobal: true, createdBy: 'System', createdAt: new Date('2024-03-01'), updatedAt: new Date('2024-11-20') },
-    { id: 't-18', name: 'Inspection', category: TagCategory.Skill, color: '#10B981', description: 'Quality inspection skills', scope: 'global', applicableTo: [EntityType.TeamMember], usageCount: 51, isGlobal: true, createdBy: 'System', createdAt: new Date('2024-03-01'), updatedAt: new Date('2024-11-23') },
-    { id: 't-19', name: 'Assembly', category: TagCategory.Skill, color: '#F59E0B', description: 'Assembly skills', scope: 'global', applicableTo: [EntityType.TeamMember], usageCount: 62, isGlobal: true, createdBy: 'System', createdAt: new Date('2024-03-01'), updatedAt: new Date('2024-11-24') },
+    { id: 't-16', name: 'Welding', category: TagCategory.Skill, color: '#da212c', description: 'Welding skills required', scope: 'global', applicableTo: [EntityType.TeamMember, EntityType.WorkPackage], usageCount: 43, isGlobal: true, createdBy: 'System', createdAt: new Date('2024-03-01'), updatedAt: new Date('2024-11-22') },
+    { id: 't-17', name: 'CNC', category: TagCategory.Skill, color: '#0063a3', description: 'CNC machining skills', scope: 'global', applicableTo: [EntityType.TeamMember, EntityType.Equipment], usageCount: 38, isGlobal: true, createdBy: 'System', createdAt: new Date('2024-03-01'), updatedAt: new Date('2024-11-20') },
+    { id: 't-18', name: 'Inspection', category: TagCategory.Skill, color: '#1e8a44', description: 'Quality inspection skills', scope: 'global', applicableTo: [EntityType.TeamMember], usageCount: 51, isGlobal: true, createdBy: 'System', createdAt: new Date('2024-03-01'), updatedAt: new Date('2024-11-23') },
+    { id: 't-19', name: 'Assembly', category: TagCategory.Skill, color: '#e87722', description: 'Assembly skills', scope: 'global', applicableTo: [EntityType.TeamMember], usageCount: 62, isGlobal: true, createdBy: 'System', createdAt: new Date('2024-03-01'), updatedAt: new Date('2024-11-24') },
     
     // Quality tags - Global
-    { id: 't-20', name: 'Quality Hold', category: TagCategory.Quality, color: '#DC2626', description: 'On quality hold', scope: 'global', applicableTo: [EntityType.Assembly, EntityType.WorkPackage], usageCount: 5, isGlobal: true, createdBy: 'System', createdAt: new Date('2024-03-15'), updatedAt: new Date('2024-11-18') },
-    { id: 't-21', name: 'Inspection Required', category: TagCategory.Quality, color: '#F59E0B', description: 'Requires inspection', scope: 'global', applicableTo: [EntityType.Assembly, EntityType.WorkPackage], usageCount: 34, isGlobal: true, createdBy: 'System', createdAt: new Date('2024-03-15'), updatedAt: new Date('2024-11-25') },
-    { id: 't-22', name: 'Approved', category: TagCategory.Quality, color: '#10B981', description: 'Quality approved', scope: 'global', applicableTo: [EntityType.Assembly, EntityType.WorkPackage, EntityType.Material], usageCount: 112, isGlobal: true, createdBy: 'System', createdAt: new Date('2024-03-15'), updatedAt: new Date('2024-11-26') },
+    { id: 't-20', name: 'Quality Hold', category: TagCategory.Quality, color: '#da212c', description: 'On quality hold', scope: 'global', applicableTo: [EntityType.Assembly, EntityType.WorkPackage], usageCount: 5, isGlobal: true, createdBy: 'System', createdAt: new Date('2024-03-15'), updatedAt: new Date('2024-11-18') },
+    { id: 't-21', name: 'Inspection Required', category: TagCategory.Quality, color: '#e87722', description: 'Requires inspection', scope: 'global', applicableTo: [EntityType.Assembly, EntityType.WorkPackage], usageCount: 34, isGlobal: true, createdBy: 'System', createdAt: new Date('2024-03-15'), updatedAt: new Date('2024-11-25') },
+    { id: 't-22', name: 'Approved', category: TagCategory.Quality, color: '#1e8a44', description: 'Quality approved', scope: 'global', applicableTo: [EntityType.Assembly, EntityType.WorkPackage, EntityType.Material], usageCount: 112, isGlobal: true, createdBy: 'System', createdAt: new Date('2024-03-15'), updatedAt: new Date('2024-11-26') },
     { id: 't-23', name: 'Rework', category: TagCategory.Quality, color: '#EF4444', description: 'Requires rework', scope: 'global', applicableTo: [EntityType.Assembly, EntityType.WorkPackage], usageCount: 7, isGlobal: true, createdBy: 'System', createdAt: new Date('2024-03-15'), updatedAt: new Date('2024-11-12') },
     
     // NEW: Material Type tags - Global
@@ -1232,8 +1237,8 @@ export class SettingsComponent {
     
     // NEW: Project Type tags - Global
     { id: 't-30', name: 'Residential', category: TagCategory.ProjectType, color: '#22C55E', description: 'Residential project', scope: 'global', applicableTo: [EntityType.Project], usageCount: 45, isGlobal: true, createdBy: 'System', createdAt: new Date('2024-01-05'), updatedAt: new Date('2024-11-24') },
-    { id: 't-31', name: 'Commercial', category: TagCategory.ProjectType, color: '#3B82F6', description: 'Commercial project', scope: 'global', applicableTo: [EntityType.Project], usageCount: 78, isGlobal: true, createdBy: 'System', createdAt: new Date('2024-01-05'), updatedAt: new Date('2024-11-26') },
-    { id: 't-32', name: 'Industrial', category: TagCategory.ProjectType, color: '#F59E0B', description: 'Industrial project', scope: 'global', applicableTo: [EntityType.Project], usageCount: 32, isGlobal: true, createdBy: 'System', createdAt: new Date('2024-01-05'), updatedAt: new Date('2024-11-22') },
+    { id: 't-31', name: 'Commercial', category: TagCategory.ProjectType, color: '#0063a3', description: 'Commercial project', scope: 'global', applicableTo: [EntityType.Project], usageCount: 78, isGlobal: true, createdBy: 'System', createdAt: new Date('2024-01-05'), updatedAt: new Date('2024-11-26') },
+    { id: 't-32', name: 'Industrial', category: TagCategory.ProjectType, color: '#e87722', description: 'Industrial project', scope: 'global', applicableTo: [EntityType.Project], usageCount: 32, isGlobal: true, createdBy: 'System', createdAt: new Date('2024-01-05'), updatedAt: new Date('2024-11-22') },
     
     // NEW: Phase tags - Global
     { id: 't-33', name: 'Design', category: TagCategory.Phase, color: '#A855F7', description: 'Design phase', scope: 'global', applicableTo: [EntityType.Project, EntityType.WorkPackage], usageCount: 23, isGlobal: true, createdBy: 'System', createdAt: new Date('2024-01-08'), updatedAt: new Date('2024-11-19') },
@@ -1252,7 +1257,7 @@ export class SettingsComponent {
   tagModalForm = signal({
     name: '',
     category: TagCategory.Custom,
-    color: '#3B82F6',
+    color: '#0063a3',
     description: '',
     scope: 'global' as TagScope,
     workshopId: undefined as string | undefined,
@@ -2118,7 +2123,7 @@ export class SettingsComponent {
     this.tagModalForm.set({
       name: '',
       category: TagCategory.Custom,
-      color: '#3B82F6',
+      color: '#0063a3',
       description: '',
       scope: 'global',
       workshopId: undefined,
@@ -2260,7 +2265,7 @@ export class SettingsComponent {
     this.tagModalForm.set({
       name: '',
       category: TagCategory.Custom,
-      color: '#3B82F6',
+      color: '#0063a3',
       description: '',
       scope: 'global' as TagScope,
       workshopId: undefined as string | undefined,

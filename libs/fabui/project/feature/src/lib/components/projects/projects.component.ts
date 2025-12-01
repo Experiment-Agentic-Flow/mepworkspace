@@ -19,10 +19,12 @@ import {
   ModusWcNumberInput,
   ModusWcProgress,
   ModusWcSelect,
+  ModusWcSwitch,
   ModusWcTextInput,
   ModusWcTextarea,
 } from '@trimble-oss/moduswebcomponents-angular';
 import { ModalComponent } from '../../../../../../shared/feature/src/lib/components/modal/modal.component';
+import { DxDataGridModule } from 'devextreme-angular';
 
 // Select options interfaces
 interface SelectOption {
@@ -47,6 +49,7 @@ interface SelectOption {
     ModusWcTextarea,
     ModusWcSelect,
     ModusWcCheckbox,
+    ModusWcSwitch,
     ModusWcDate,
     ModusWcNumberInput,
   ],
@@ -62,17 +65,18 @@ export class ProjectsComponent implements OnInit {
   showFiltersToolbar = () => false;
   showViewToggle = () => false;
   showAdvancedModal = () => true;
-  showEnhancedCards = () => true; // Enable to see tags in pill form
+  showEnhancedCards = () => false;
 
   projects = signal<Project[]>([]);
   filteredProjects = signal<Project[]>([]);
   loading = signal(false);
   selectedStatus = signal<string>('all');
   selectedPriority = signal<string>('all');
-  sortBy = signal<string>('name');
+  sortBy = signal<string>('number');
   searchTerm = signal<string>('');
-  viewMode = signal<'grid' | 'list'>('grid');
+  viewMode = signal<'grid' | 'list' | 'table'>(this.loadViewMode());
   showArchived = signal(false);
+  hideCompleted = signal(false);
 
   // Dropdown visibility signals for custom dropdowns
   showStatusDropdown = signal(false);
@@ -99,6 +103,11 @@ export class ProjectsComponent implements OnInit {
     name: '',
     location: '',
     locationRegion: '',
+    addressLine1: '',
+    addressLine2: '',
+    city: '',
+    state: '',
+    postalCode: '',
     description: '',
     status: ProjectStatus.Planning,
     priority: ProjectPriority.Medium,
@@ -156,9 +165,10 @@ export class ProjectsComponent implements OnInit {
   ];
 
   sortOptions: SelectOption[] = [
-    { value: 'name', label: 'Name' },
-    { value: 'completion', label: 'Completion' },
+    { value: 'number', label: 'Project Number' },
+    { value: 'name', label: 'Project Name' },
     { value: 'dueDate', label: 'Due Date' },
+    { value: 'projectType', label: 'Project Type' },
   ];
 
   buildingTypeOptions: SelectOption[] = [
@@ -169,6 +179,7 @@ export class ProjectsComponent implements OnInit {
     { value: 'infrastructure', label: 'Infrastructure' },
   ];
 
+  // Project type options for select dropdown
   projectTypeSelectOptions = [
     { value: '', label: 'Please select' },
     { value: 'Pipe', label: 'Pipe' },
@@ -311,7 +322,7 @@ export class ProjectsComponent implements OnInit {
 
   getDropdownSortLabel(): string {
     const option = this.sortOptions.find((opt) => opt.value === this.sortBy());
-    return option?.label || 'Name';
+    return option?.label || 'Project Number';
   }
 
   // Close all dropdowns
@@ -360,8 +371,24 @@ export class ProjectsComponent implements OnInit {
     this.applyFilters();
   }
 
-  onViewModeChange(mode: 'grid' | 'list'): void {
+  onSearchInputChange(event: any): void {
+    // Get value from the input element
+    const value = (event.target as HTMLInputElement)?.value || '';
+    const searchTerm = value.toLowerCase().trim();
+    this.searchTerm.set(searchTerm);
+    this.applyFilters();
+  }
+
+  onViewModeChange(mode: 'grid' | 'list' | 'table'): void {
     this.viewMode.set(mode);
+    this.saveViewMode(mode);
+  }
+
+  toggleHideCompleted(): void {
+    console.log('toggleHideCompleted - before:', this.hideCompleted());
+    this.hideCompleted.update(value => !value);
+    console.log('toggleHideCompleted - after:', this.hideCompleted());
+    this.applyFilters();
   }
 
   onShowArchivedChange(event: Event): void {
@@ -374,11 +401,33 @@ export class ProjectsComponent implements OnInit {
 
   private applyFilters(): void {
     let filtered = this.projects();
+    
+    console.log('applyFilters - start, total projects:', filtered.length);
+    console.log('applyFilters - hideCompleted:', this.hideCompleted());
+    console.log('applyFilters - ProjectStatus.Completed:', ProjectStatus.Completed);
+    
+    // Log all project statuses
+    filtered.forEach(p => {
+      console.log(`Project: ${p.name}, Status: "${p.status}", Type: ${typeof p.status}`);
+    });
 
-    // Apply status filter
+    // Apply status filter first
     const status = this.selectedStatus();
     if (status !== 'all') {
       filtered = filtered.filter((p) => p.status === status);
+      console.log('applyFilters - after status filter:', filtered.length);
+    }
+
+    // Apply hide completed filter (this will override status filter if needed)
+    if (this.hideCompleted()) {
+      console.log('applyFilters - applying hide completed filter');
+      const beforeCount = filtered.length;
+      filtered = filtered.filter((p) => {
+        const isCompleted = p.status === ProjectStatus.Completed;
+        console.log(`  Checking ${p.name}: status="${p.status}", isCompleted=${isCompleted}`);
+        return !isCompleted;
+      });
+      console.log(`applyFilters - after hide completed: ${filtered.length} (removed ${beforeCount - filtered.length})`);
     }
 
     // Apply priority filter
@@ -387,28 +436,71 @@ export class ProjectsComponent implements OnInit {
       filtered = filtered.filter((p) => p.priority === priority);
     }
 
-    // Apply search filter
+    // Apply search filter - searches across multiple project fields
     const search = this.searchTerm();
     if (search) {
-      filtered = filtered.filter(
-        (p) =>
+      filtered = filtered.filter((p) => {
+        // Search in basic fields
+        const matchesBasic =
           p.name.toLowerCase().includes(search) ||
           p.location.toLowerCase().includes(search) ||
-          p.description.toLowerCase().includes(search)
-      );
+          p.description.toLowerCase().includes(search);
+
+        // Search in address fields
+        const matchesAddress =
+          (p.shippingStreetAddress && p.shippingStreetAddress.toLowerCase().includes(search)) ||
+          (p.shippingCity && p.shippingCity.toLowerCase().includes(search)) ||
+          (p.shippingProvinceState && p.shippingProvinceState.toLowerCase().includes(search)) ||
+          (p.shippingCountry && p.shippingCountry.toLowerCase().includes(search));
+
+        // Search in project details
+        const matchesDetails =
+          (p.materialType && p.materialType.toLowerCase().includes(search)) ||
+          (p.buildingType && p.buildingType.toLowerCase().includes(search)) ||
+          (p.company && p.company.toLowerCase().includes(search));
+
+        // Search in contact fields
+        const matchesContacts =
+          (p.foreman && p.foreman.toLowerCase().includes(search)) ||
+          (p.projectManager && p.projectManager.toLowerCase().includes(search)) ||
+          (p.architect && p.architect.toLowerCase().includes(search)) ||
+          (p.constructionManager && p.constructionManager.toLowerCase().includes(search));
+
+        // Search in status and priority
+        const matchesStatusPriority =
+          (p.status && p.status.toLowerCase().includes(search)) ||
+          (p.priority && p.priority.toLowerCase().includes(search));
+
+        // Search in project number components
+        const matchesProjectNumber =
+          (p.prefix && p.prefix.toLowerCase().includes(search)) ||
+          (p.sequence && p.sequence.toLowerCase().includes(search)) ||
+          (p.suffix && p.suffix.toLowerCase().includes(search));
+
+        return (
+          matchesBasic ||
+          matchesAddress ||
+          matchesDetails ||
+          matchesContacts ||
+          matchesStatusPriority ||
+          matchesProjectNumber
+        );
+      });
     }
 
     // Apply sorting
     const sort = this.sortBy();
     filtered = [...filtered].sort((a, b) => {
       switch (sort) {
+        case 'number':
+          return (a.number || '').localeCompare(b.number || '');
         case 'name':
           return a.name.localeCompare(b.name);
-        case 'completion':
-          return b.completion - a.completion;
         case 'dueDate':
           if (!a.estimatedCompletion || !b.estimatedCompletion) return 0;
           return new Date(a.estimatedCompletion).getTime() - new Date(b.estimatedCompletion).getTime();
+        case 'projectType':
+          return (a.projectType || '').localeCompare(b.projectType || '');
         default:
           return 0;
       }
@@ -503,20 +595,48 @@ export class ProjectsComponent implements OnInit {
     }
   }
 
+  getStatusColor(status: ProjectStatus): string {
+    switch (status) {
+      case ProjectStatus.Active:
+        return '#1e8e5e'; // Modus Green
+      case ProjectStatus.Completed:
+        return '#0063a3'; // Modus Trimble Blue
+      case ProjectStatus.OnHold:
+        return '#e49325'; // Modus Yellow/Warning
+      case ProjectStatus.Planning:
+        return '#6a6e79'; // Modus Gray
+      default:
+        return '#6a6e79'; // Modus Gray
+    }
+  }
+
+  getPriorityColor(priority: ProjectPriority): string {
+    switch (priority) {
+      case ProjectPriority.Critical:
+        return '#da212c'; // Modus Red/Danger
+      case ProjectPriority.High:
+        return '#e49325'; // Modus Yellow/Warning
+      case ProjectPriority.Medium:
+        return '#0063a3'; // Modus Trimble Blue
+      case ProjectPriority.Low:
+        return '#6a6e79'; // Modus Gray
+      default:
+        return '#6a6e79'; // Modus Gray
+    }
+  }
+
   getProjectThumbnail(project: Project): string {
     // Return a placeholder gradient if no photo is available
     return `linear-gradient(135deg, ${project.color || '#0e416c'} 0%, ${this.darkenColor(project.color || '#0e416c')} 100%)`;
   }
 
   getProjectAddress(project: Project): string {
-    // Build full address from shipping fields
+    // Build address from shipping fields (excluding zip code and country)
     const parts: string[] = [];
 
     if (project.shippingStreetAddress) parts.push(project.shippingStreetAddress);
     if (project.shippingCity) parts.push(project.shippingCity);
     if (project.shippingProvinceState) parts.push(project.shippingProvinceState);
-    if (project.shippingPostalCode) parts.push(project.shippingPostalCode);
-    if (project.shippingCountry) parts.push(project.shippingCountry);
 
     // If we have address fields, return formatted address
     if (parts.length > 0) {
@@ -525,6 +645,28 @@ export class ProjectsComponent implements OnInit {
 
     // Fallback to location field if no address fields
     return project.location || 'No location specified';
+  }
+
+  getTagColor(tag: string): string {
+    // Saturated color palette for better readability with outline style
+    const colors = [
+      '#3b82f6', // Blue
+      '#10b981', // Green
+      '#f59e0b', // Amber
+      '#8b5cf6', // Purple
+      '#ec4899', // Pink
+      '#06b6d4', // Cyan
+      '#f97316', // Orange
+      '#14b8a6', // Teal
+    ];
+    
+    // Create a consistent hash from the tag string
+    let hash = 0;
+    for (let i = 0; i < tag.length; i++) {
+      hash = tag.charCodeAt(i) + ((hash << 5) - hash);
+    }
+    // Map to one of 8 colors
+    return colors[Math.abs(hash % colors.length)];
   }
 
   onImageError(event: Event): void {
@@ -619,6 +761,8 @@ export class ProjectsComponent implements OnInit {
 
     this.newProject.set(updated);
 
+    console.log('updateProjectField:', field, value, 'errors before:', this.validationErrors());
+
     // If there are any validation errors, re-validate to clear them dynamically
     if (Object.keys(this.validationErrors()).length > 0) {
       // Re-run validation with updated values
@@ -652,6 +796,7 @@ export class ProjectsComponent implements OnInit {
       }
 
       this.validationErrors.set(errors);
+      console.log('Re-validated, errors after:', this.validationErrors());
     }
   }
 
@@ -668,16 +813,11 @@ export class ProjectsComponent implements OnInit {
     this.updateProjectField(field, value);
   }
 
-  onModusTextInputChange(field: string, event: CustomEvent): void {
-    // For modus-wc-text-input with valueChange event
-    const value = event.detail;
-    this.updateProjectField(field, value);
-  }
-
   onModusSelectChange(field: string, event: any): void {
     // inputChange event wraps native input event in detail property
     // The actual value is on event.detail.target.value
     const value = event.detail?.target?.value ?? event.target?.value ?? event.detail;
+    console.log('onModusSelectChange:', field, value);
     this.updateProjectField(field, value);
   }
 
@@ -695,6 +835,7 @@ export class ProjectsComponent implements OnInit {
     // inputChange event wraps native input event in detail property
     // The actual value is on event.detail.target.value
     const value = event.detail?.target?.value ?? event.target?.value ?? event.detail;
+    console.log('onModusDateChange:', field, value);
     this.updateProjectField(field, value);
   }
 
@@ -739,8 +880,10 @@ export class ProjectsComponent implements OnInit {
   }
 
   // Form validation
+  // Validation errors signal
   validationErrors = signal<Record<string, string>>({});
 
+  // Validate required fields
   validateForm(): boolean {
     const project = this.newProject();
     const errors: Record<string, string> = {};
@@ -777,10 +920,6 @@ export class ProjectsComponent implements OnInit {
 
     this.validationErrors.set(errors);
     return Object.keys(errors).length === 0;
-  }
-
-  isFormValid(): boolean {
-    return this.validateForm();
   }
 
   // Create project
@@ -833,31 +972,33 @@ export class ProjectsComponent implements OnInit {
     this.closeCreateModal();
   }
 
+  // Legacy method - keeping for compatibility
+  isFormValid(): boolean {
+    return this.validateForm();
+  }
+
   // Navigate to project details
   onProjectClick(project: Project): void {
     const slug = projectNameToSlug(project.name);
-    this.router.navigate(['/projects', slug]);
+    // Navigate to sandbox project details (not main projects)
+    this.router.navigate(['/sandbox/projects', slug]);
   }
 
-  /**
-   * Get badge color based on project status
-   */
-  getStatusColor(status: string): 'primary' | 'secondary' | 'tertiary' | 'success' | 'warning' | 'danger' {
-    switch (status.toLowerCase()) {
-      case 'active':
-      case 'in progress':
-        return 'primary';
-      case 'planning':
-        return 'secondary';
-      case 'completed':
-        return 'success';
-      case 'on hold':
-        return 'warning';
-      case 'delayed':
-      case 'at risk':
-        return 'danger';
-      default:
-        return 'tertiary';
+  // Handle DataGrid row click
+  onDataGridRowClick(e: any): void {
+    if (e.data) {
+      this.onProjectClick(e.data);
     }
   }
+
+  // View mode persistence
+  private loadViewMode(): 'grid' | 'list' | 'table' {
+    const saved = localStorage.getItem('fabui-projects-view-mode');
+    return (saved === 'list' || saved === 'grid' || saved === 'table') ? saved as 'grid' | 'list' | 'table' : 'grid';
+  }
+
+  private saveViewMode(mode: 'grid' | 'list' | 'table'): void {
+    localStorage.setItem('fabui-projects-view-mode', mode);
+  }
+
 }
