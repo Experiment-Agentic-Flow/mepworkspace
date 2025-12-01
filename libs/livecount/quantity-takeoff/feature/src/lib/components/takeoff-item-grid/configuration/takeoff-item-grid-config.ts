@@ -30,6 +30,7 @@ import { TakeoffItemDataSourceConfig } from './takeoff-item-data-source-config';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { ModelsApi } from '@hcworkspace/livecount/models/api';
 import { ActivePropertiesInfo, Model3D, PropertyType } from '@hcworkspace/livecount/models/model';
+import { cloneDeep } from 'lodash';
 
 @Injectable({ providedIn: 'root' })
 export class TakeoffItemGridConfig {
@@ -267,22 +268,27 @@ export class TakeoffItemGridConfig {
   getAllApplicableColumns(): MEPColumnOptions[] {
     const active3DProperties = this.modelsList?.reduce((result, model) => {
       if (model?.activeProperties?.length) {
+        const cloneActiveProperties = cloneDeep(model.activeProperties);
         return [
           ...result,
-          ...model.activeProperties.map((prop) =>
-            this.getPropertiesColumnConfiguration(`${prop.propertyName},${prop.pSetName}_${model.id}`)
-          ),
+          ...cloneActiveProperties.map((prop) => ({
+            columnOption: this.getPropertiesColumnConfiguration(`${prop.propertyName},${prop.pSetName}_${model.id}`),
+            createdDate: new Date(prop.createdDate),
+          })),
         ];
       }
       return result;
     }, []);
+
+    active3DProperties.sort((a, b) => a.createdDate.getTime() - b.createdDate.getTime());
+
     return [
       this.takeoffItemGridColumnDefinition.itemDescription,
       this.takeoffItemGridColumnDefinition.itemType,
       this.takeoffItemGridColumnDefinition.origin,
       this.takeoffItemGridColumnDefinition.documentName,
       this.takeoffItemGridColumnDefinition.count,
-      ...active3DProperties,
+      ...active3DProperties.map((prop) => prop.columnOption),
     ];
   }
 

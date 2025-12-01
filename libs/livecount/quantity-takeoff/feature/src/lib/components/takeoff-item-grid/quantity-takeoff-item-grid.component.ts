@@ -463,9 +463,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     this.activeColumnsList = updatedActiveColumns.slice();
 
     // Get the list of active 3D properties from the updated active columns
-    const active3DProperties = this.activeColumnsList
-      .filter((column) => is3DProperty(column.id))
-      .sort((a, b) => a.sortDate.getTime() - b.sortDate.getTime());
+    const active3DProperties = this.activeColumnsList.filter((column) => is3DProperty(column.id));
 
     if (active3DProperties.length > 0) {
       const pSetsByModel = this.convertActivated3DPropertiesToActivePropertiesInfo(active3DProperties);
@@ -1121,14 +1119,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     inactiveColumns = modelResults.inactiveColumns;
 
     return {
-      activeColumns: [
-        ...activeColumns.map((activeColumn, index) => {
-          const sortDate = new Date();
-          sortDate.setMilliseconds(sortDate.getMilliseconds() + (index + 1));
-
-          return { ...activeColumn, sortDate };
-        }),
-      ],
+      activeColumns,
       inactiveColumns,
     };
   }
@@ -1229,6 +1220,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       type: definition.propertyType,
       modelName: model?.name ?? undefined,
       modelId: model?.id ?? undefined,
+      createdDate: definition.createdDate,
     };
   }
 
@@ -1601,6 +1593,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
           propertyName,
           pSetName,
           propertyType: property.type,
+          createdDate: property.createdDate,
         });
       }
     });
@@ -1657,7 +1650,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   private addNewlyActivatedColumns(): void {
     const newColumns = this.activeColumnsList
       .filter((activeColumn) => !this.gridOptions.columns.some((col) => col.name === activeColumn.id))
-      .sort((a, b) => a.sortDate.getTime() - b.sortDate.getTime());
+      .sort((a, b) => new Date(a.createdDate).getTime() - new Date(b.createdDate).getTime());
 
     if (newColumns.length > 0) {
       const columnConfigurations = newColumns.map((column) =>
