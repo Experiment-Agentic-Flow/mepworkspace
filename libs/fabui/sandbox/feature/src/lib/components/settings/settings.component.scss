@@ -915,6 +915,37 @@
     .node-name {
       font-weight: 500;
     }
+    
+    // Department color swatch
+    .department-color-swatch {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid #e5e7eb;
+      flex-shrink: 0;
+      margin-right: 0.5rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      
+      &:hover {
+        transform: scale(1.15);
+        border-color: #0063a3;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      }
+      
+      &:active {
+        transform: scale(1.05);
+      }
+    }
+    
+    // Hidden color picker (triggered by swatch click)
+    .color-picker-hidden {
+      position: absolute;
+      width: 0;
+      height: 0;
+      opacity: 0;
+      pointer-events: none;
+    }
   }
 
   // Station node styling
@@ -1984,9 +2015,141 @@
   .tag-info {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: 0.75rem;
     flex: 1;
     min-width: 0;
+  }
+
+  .tag-preview {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    
+    // Tag pill preview (User Defined)
+    .tag-pill-preview {
+      display: inline-block;
+      padding: 0.25rem 0.75rem;
+      border-radius: 1rem;
+      font-size: 0.875rem;
+      font-weight: 500;
+      line-height: 1.5;
+      color: white;
+      white-space: nowrap;
+    }
+    
+    // Status/Priority badge preview
+    .status-badge-preview {
+      display: inline-block;
+      padding: 0.25rem 0.75rem;
+      border-radius: 0.25rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      line-height: 1.33;
+      color: white;
+      white-space: nowrap;
+      text-transform: capitalize;
+    }
+    
+    // Count badge preview
+    .count-badge-preview {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 0.375rem;
+      border-radius: 10px;
+      font-size: 0.6875rem;
+      font-weight: 600;
+      line-height: 1;
+      color: white;
+      white-space: nowrap;
+    }
+    
+    // Department tag styling
+    .department-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.375rem 0.75rem;
+      background-color: var(--dept-color, #0063a3);
+      color: white;
+      border-radius: 1rem;
+      font-size: 0.875rem;
+      font-weight: 500;
+      white-space: nowrap;
+      
+      modus-wc-icon {
+        color: white;
+      }
+    }
+    
+    // Scope badge styling
+    .scope-badge {
+      display: inline-block;
+      padding: 0.25rem 0.625rem;
+      border-radius: 0.25rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.025em;
+      line-height: 1.33;
+      white-space: nowrap;
+      background-color: transparent;
+      border: 1px solid currentColor;
+      
+      &.scope-global {
+        color: var(--modus-wc-color-primary, #0063a3);
+        border-color: var(--modus-wc-color-primary, #0063a3);
+      }
+      
+      &.scope-workshop {
+        color: var(--modus-wc-color-gray-6, #90939f);
+        border-color: var(--modus-wc-color-gray-6, #90939f);
+      }
+      
+      &.scope-project {
+        color: var(--modus-wc-color-gray-5, #b7b9c3);
+        border-color: var(--modus-wc-color-gray-5, #b7b9c3);
+      }
+    }
+    
+    // Filter chip styling
+    .filter-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.125rem 0.5rem;
+      background-color: white;
+      color: var(--modus-wc-color-gray-7, #6a6e79);
+      border: 1px solid var(--modus-wc-color-gray-4, #cbcdd6);
+      border-radius: 1rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      line-height: 1.33;
+      white-space: nowrap;
+      
+      modus-wc-icon {
+        color: var(--modus-wc-color-gray-6, #90939f);
+      }
+    }
+    
+    // User avatar styling
+    .user-avatar-tag {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      font-weight: 600;
+      color: white;
+      text-transform: uppercase;
+      
+      &.medium {
+        width: 32px;
+        height: 32px;
+        font-size: 0.75rem;
+      }
+    }
   }
 
   .tag-color {
@@ -1999,7 +2162,20 @@
   .tag-name-section {
     display: flex;
     flex-direction: column;
-    gap: 0.25rem;
+    gap: 0.125rem;
+    
+    h4 {
+      margin: 0;
+      font-size: 0.9375rem;
+      font-weight: 600;
+      color: var(--modus-wc-color-gray-8, #464b52);
+    }
+    
+    .tag-category-label {
+      font-size: 0.75rem;
+      color: var(--modus-wc-color-gray-6, #90939f);
+      font-weight: 500;
+    }
     flex: 1;
     min-width: 0;
 
@@ -2943,6 +3119,166 @@
   }
 }
 
+// Implementation Guidance Banner
+.implementation-guidance {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 1rem;
+  background-color: #fef3c7; // Light yellow
+  border: 1px solid #fbbf24; // Golden
+  border-radius: 0.5rem;
+  margin-bottom: 1.5rem;
+  
+  i {
+    color: #92400e; // Dark brown
+    font-size: 1.25rem;
+    flex-shrink: 0;
+  }
+  
+  span {
+    font-size: 0.875rem;
+    color: #92400e; // Dark brown
+    line-height: 1.5;
+    font-weight: 500;
+  }
+}
+
+// Tag Preview Section
+.tag-preview-section {
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid #e0e1e9;
+  
+  .field-helper-text {
+    margin-bottom: 1rem;
+  }
+}
+
+.tag-preview-showcase {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.5rem;
+  background: white;
+  border: 1px solid #e0e1e9;
+  border-radius: 0.5rem;
+  min-height: 60px;
+  
+  // Tag pill preview (User Defined)
+  .tag-pill-preview {
+    display: inline-block;
+    padding: 0.25rem 0.75rem;
+    border-radius: 1rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.5;
+    color: white;
+    white-space: nowrap;
+  }
+  
+  // Status/Priority badge preview
+  .status-badge-preview {
+    display: inline-block;
+    padding: 0.25rem 0.75rem;
+    border-radius: 0.25rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.33;
+    color: white;
+    white-space: nowrap;
+    text-transform: capitalize;
+  }
+  
+  // Count badge preview
+  .count-badge-preview {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 0.375rem;
+    border-radius: 10px;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    line-height: 1;
+    color: white;
+    white-space: nowrap;
+  }
+  
+  // Department tag preview styling
+  .department-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.375rem 0.75rem;
+    background-color: var(--dept-color, #0063a3);
+    color: white;
+    border-radius: 1rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    white-space: nowrap;
+    
+    modus-wc-icon {
+      color: white;
+    }
+  }
+  
+  // Filter chip preview styling
+  .filter-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.125rem 0.5rem;
+    background-color: white;
+    color: var(--modus-wc-color-gray-7, #6a6e79);
+    border: 1px solid var(--modus-wc-color-gray-4, #cbcdd6);
+    border-radius: 1rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.33;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    
+    modus-wc-icon {
+      color: var(--modus-wc-color-gray-6, #90939f);
+    }
+  }
+  
+  // Scope badge preview styling
+  .scope-badge {
+    display: inline-block;
+    padding: 0.25rem 0.625rem;
+    border-radius: 0.25rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.025em;
+    line-height: 1.33;
+    white-space: nowrap;
+    background-color: transparent;
+    border: 1px solid currentColor;
+  }
+  
+  // User avatar preview styling
+  .user-avatar-tag {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    font-weight: 600;
+    color: white;
+    text-transform: uppercase;
+    
+    &.medium {
+      width: 32px;
+      height: 32px;
+      font-size: 0.75rem;
+    }
+  }
+}
+
 .scope-options {
   display: flex;
   flex-direction: column;
@@ -3101,6 +3437,251 @@
   padding: 1.5rem;
 }
 
+// Tag Standards Section
+.standards-section {
+  background: linear-gradient(135deg, #f8fafc 0%, #ffffff 100%);
+  border: 2px solid var(--modus-wc-color-primary, #0063a3);
+  border-radius: 0.75rem;
+  padding: 2rem;
+  margin-bottom: 3rem;
+  box-shadow: 0 4px 6px rgba(0, 99, 163, 0.1);
+}
+
+.standards-intro {
+  background: var(--modus-wc-color-blue-pale, #dcedf9);
+  padding: 1.5rem;
+  border-radius: 0.5rem;
+  border-left: 4px solid var(--modus-wc-color-primary, #0063a3);
+  margin-bottom: 2rem;
+}
+
+.standards-table-wrapper {
+  margin: 2rem 0;
+  overflow-x: auto;
+}
+
+.standards-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: white;
+  border-radius: 0.5rem;
+  overflow: hidden;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  
+  thead {
+    background: var(--modus-wc-color-primary, #0063a3);
+    color: white;
+    
+    th {
+      padding: 1rem;
+      text-align: left;
+      font-weight: 600;
+      font-size: 0.875rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+  }
+  
+  tbody {
+    tr {
+      border-bottom: 1px solid var(--modus-wc-color-gray-2, #e0e1e9);
+      transition: background-color 0.2s ease;
+      
+      &:hover {
+        background-color: var(--modus-wc-color-gray-0, #f5f6f7);
+      }
+      
+      &.preferred-row {
+        background-color: #fef3c7;
+        
+        &:hover {
+          background-color: #fde68a;
+        }
+      }
+      
+      td {
+        padding: 1rem;
+        font-size: 0.875rem;
+        vertical-align: top;
+        
+        strong {
+          color: var(--modus-wc-color-gray-8, #464b52);
+        }
+      }
+    }
+  }
+}
+
+.impl-badge {
+  display: inline-block;
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.25rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+  
+  &.modus {
+    background-color: var(--modus-wc-color-primary, #0063a3);
+    color: white;
+  }
+  
+  &.custom {
+    background-color: var(--modus-wc-color-secondary, #fbad26);
+    color: #464b52;
+  }
+}
+
+.standards-subsection {
+  margin: 2.5rem 0;
+  
+  h3 {
+    color: var(--modus-wc-color-primary, #0063a3);
+    margin-bottom: 1.5rem;
+    font-size: 1.25rem;
+    border-bottom: 2px solid var(--modus-wc-color-gray-2, #e0e1e9);
+    padding-bottom: 0.5rem;
+  }
+}
+
+.color-standards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1.5rem;
+}
+
+.color-standard-card {
+  background: white;
+  border: 1px solid var(--modus-wc-color-gray-3, #cbcdd6);
+  border-radius: 0.5rem;
+  padding: 1.5rem;
+  
+  h4 {
+    margin: 0 0 1rem 0;
+    color: var(--modus-wc-color-gray-8, #464b52);
+  }
+  
+  p {
+    margin: 0 0 1rem 0;
+    color: var(--modus-wc-color-gray-7, #6a6e79);
+    line-height: 1.6;
+  }
+  
+  ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    
+    li {
+      padding: 0.5rem 0;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.875rem;
+      color: var(--modus-wc-color-gray-7, #6a6e79);
+    }
+  }
+}
+
+.color-dot {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  flex-shrink: 0;
+}
+
+.guidelines-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1.5rem;
+}
+
+.guideline-card {
+  border-radius: 0.5rem;
+  padding: 1.5rem;
+  
+  h4 {
+    margin: 0 0 1rem 0;
+    font-size: 1.125rem;
+  }
+  
+  ul {
+    margin: 0;
+    padding-left: 1.5rem;
+    
+    li {
+      margin: 0.75rem 0;
+      line-height: 1.6;
+      font-size: 0.875rem;
+    }
+  }
+  
+  &.do {
+    background: #dcfce7;
+    border: 2px solid #16a34a;
+    
+    h4 {
+      color: #15803d;
+    }
+    
+    li {
+      color: #166534;
+    }
+  }
+  
+  &.dont {
+    background: #fee2e2;
+    border: 2px solid #dc2626;
+    
+    h4 {
+      color: #991b1b;
+    }
+    
+    li {
+      color: #7f1d1d;
+    }
+  }
+}
+
+.how-it-works-list {
+  background: white;
+  border: 1px solid var(--modus-wc-color-gray-3, #cbcdd6);
+  border-radius: 0.5rem;
+  padding: 2rem 2rem 2rem 3rem;
+  margin: 0;
+  
+  > li {
+    margin: 1.5rem 0;
+    line-height: 1.6;
+    
+    strong {
+      color: var(--modus-wc-color-primary, #0063a3);
+    }
+    
+    ul {
+      margin: 0.75rem 0 0 0;
+      padding-left: 1.5rem;
+      
+      li {
+        margin: 0.5rem 0;
+        color: var(--modus-wc-color-gray-7, #6a6e79);
+        font-size: 0.875rem;
+      }
+    }
+  }
+}
+
+.standards-footer {
+  margin-top: 2.5rem;
+  padding: 1.5rem;
+  background: var(--modus-wc-color-gray-0, #f5f6f7);
+  border-radius: 0.5rem;
+  border-left: 4px solid var(--modus-wc-color-secondary, #fbad26);
+}
+
 .storybook-header {
   display: flex;
   align-items: center;
@@ -3127,6 +3708,34 @@
     color: #252a2e;
     font-weight: 600;
   }
+}
+
+.preferred-label {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.125rem 0.5rem;
+  background-color: #fef3c7; // Light yellow background
+  color: #92400e; // Dark brown text
+  border: 1px solid #fbbf24; // Golden yellow border
+  border-radius: 0.25rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.preferred-indicator {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.125rem 0.5rem;
+  background-color: #fef3c7; // Light yellow background
+  color: #92400e; // Dark brown text
+  border: 1px solid #fbbf24; // Golden yellow border
+  border-radius: 0.25rem;
+  font-size: 0.625rem; // Smaller for subsections
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
 }
 
 .storybook-examples {
@@ -3196,13 +3805,13 @@
   gap: 0.5rem;
   align-items: center;
   padding: 1rem;
-  background: #f9fafb;
+  background: white;
   border: 1px solid #e0e1e9;
   border-radius: 0.375rem;
 }
 
 // ============================================================
-// 1. PILL-SHAPED TAGS (reusing existing styles)
+// 1. USER DEFINED TAGS (reusing existing styles)
 // ============================================================
 
 .tag-pill {
@@ -3223,6 +3832,36 @@
     background-color: var(--modus-wc-color-blue-pale, #dcedf9);
     color: var(--modus-wc-color-trimble-blue, #0063a3);
     border-color: var(--modus-wc-color-trimble-blue, #0063a3);
+    cursor: pointer;
+  }
+}
+
+// ============================================================
+// 1.5. WORKSHOP DEPARTMENT TAGS
+// ============================================================
+
+.department-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem; // Space between icon and text
+  padding: 0.125rem 0.5rem; // Match user-defined tags
+  background-color: var(--dept-color, #0063a3); // Custom color via CSS variable
+  color: white;
+  border-radius: 624.9375rem; // Pill shape
+  font-size: 0.75rem; // 12px
+  font-weight: 600;
+  line-height: 1.33;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+  border: none;
+  
+  i {
+    font-size: 1rem; // Icon slightly larger than text
+    line-height: 1;
+  }
+  
+  &:hover {
+    filter: brightness(0.9); // Slightly darken on hover
     cursor: pointer;
   }
 }
@@ -3316,7 +3955,7 @@
   display: inline-flex;
   align-items: center;
   padding: 0.125rem 0.5rem; // Match Modus outlined badge padding
-  border-radius: 0.25rem; // Rounded rectangle
+  border-radius: 1rem; // Pill shape
   font-size: 0.75rem; // 12px - matches Modus
   font-weight: 600; // 600 for slightly less bold
   line-height: 1.33; // ~16px line height
@@ -3354,8 +3993,8 @@
   align-items: center;
   justify-content: center;
   padding: 0.25rem 0.625rem; // Rounded rectangle padding
-  background-color: var(--modus-wc-color-gray-2, #e0e1e9);
-  color: var(--modus-wc-color-gray-8, #464b52);
+  background-color: var(--modus-wc-color-gray-0, #f5f6f7);
+  color: var(--modus-wc-color-gray-6, #90939f);
   border-radius: 0.25rem; // Rounded rectangle (not pill)
   font-size: 0.75rem; // 12px - matches Modus
   font-weight: 600; // 600 for slightly less bold
@@ -3370,7 +4009,7 @@
   min-width: 1.25rem;
   height: 1.25rem;
   padding: 0.125rem 0.375rem; // Slightly adjusted
-  background-color: var(--modus-wc-color-danger, #da212c);
+  background-color: var(--modus-wc-color-primary, #0063a3);
   color: white;
   border-radius: 0.625rem; // Rounded for notification style
   font-size: 0.625rem; // 10px - smaller for notification counts
@@ -3388,20 +4027,31 @@
   display: inline-flex;
   align-items: center;
   gap: 0.375rem;
-  padding: 0.375rem 0.75rem; // Chips have slightly more padding than badges
+  padding: 0.125rem 0.5rem; // Reduced horizontal padding for less space to edge
   background-color: #e0e1e9;
   color: #464b52;
   border: 1px solid #b7b9c3;
   border-radius: 1rem;
-  font-size: 0.875rem; // 14px - Modus chips use 14px (slightly larger than badges)
-  font-weight: 500; // 500 for chips
-  line-height: 1.43; // ~20px line height for 14px font
+  font-size: 0.75rem; // Match priority badge size (12px)
+  font-weight: 600; // Match priority badge weight
+  line-height: 1.33; // Match priority badge line height
   white-space: nowrap;
   cursor: pointer;
   transition: all 0.2s ease;
   
   i {
     font-size: 1rem;
+  }
+  
+  // Active state - light blue background with blue text/icons/border
+  &.active {
+    background-color: #dcedf9; // Light blue background
+    color: #0063a3; // Blue text
+    border-color: #0063a3; // Blue border
+    
+    i {
+      color: #0063a3; // Blue icons
+    }
   }
   
   .remove-icon {
@@ -3425,14 +4075,14 @@
   display: inline-flex;
   align-items: center;
   gap: 0.375rem;
-  padding: 0.375rem 0.75rem;
+  padding: 0.125rem 0.5rem;
   background-color: #0063a3;
   color: white;
   border: none;
   border-radius: 1rem;
-  font-size: 0.875rem; // 14px - chips use larger font than badges
-  font-weight: 500; // 500 for chips
-  line-height: 1.43; // ~20px line height
+  font-size: 0.75rem; // Match priority badge size (12px)
+  font-weight: 600; // Match priority badge weight
+  line-height: 1.33; // Match priority badge line height
   white-space: nowrap;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -3741,27 +4391,32 @@
   font-weight: 600;
   line-height: 1.33;
   white-space: nowrap;
-  border: none;
-  color: white;
+  border: 1px solid;
+  background-color: transparent;
   
   &.global {
-    background-color: var(--modus-wc-color-trimble-blue, #0063a3);
+    border-color: var(--modus-wc-color-trimble-blue, #0063a3);
+    color: var(--modus-wc-color-trimble-blue, #0063a3);
   }
   
   &.workshop {
-    background-color: var(--modus-wc-color-gray-5, #90939f);
+    border-color: var(--modus-wc-color-gray-5, #90939f);
+    color: var(--modus-wc-color-gray-5, #90939f);
   }
   
   &.project {
-    background-color: var(--modus-wc-color-gray-6, #6a6e79);
+    border-color: var(--modus-wc-color-gray-6, #6a6e79);
+    color: var(--modus-wc-color-gray-6, #6a6e79);
   }
   
   &.system, &.custom, &.hierarchical {
-    background-color: var(--modus-wc-color-gray-6, #6a6e79);
+    border-color: var(--modus-wc-color-gray-6, #6a6e79);
+    color: var(--modus-wc-color-gray-6, #6a6e79);
   }
   
   &.default {
-    background-color: var(--modus-wc-color-trimble-blue, #0063a3);
+    border-color: var(--modus-wc-color-trimble-blue, #0063a3);
+    color: var(--modus-wc-color-trimble-blue, #0063a3);
   }
 }
 
