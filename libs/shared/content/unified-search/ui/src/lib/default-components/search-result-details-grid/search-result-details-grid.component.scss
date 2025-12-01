@@ -11,6 +11,10 @@
     border-left: 3.5px solid #217cbb;
   }
 
+  ::ng-deep .dx-datagrid .read-only-cell.dx-editor-cell {
+    text-align: center !important;
+  }
+
   ::ng-deep dx-data-grid#mepGrid.dx-widget.dx-visibility-change-handler {
     height: auto;
     max-height: 450px;

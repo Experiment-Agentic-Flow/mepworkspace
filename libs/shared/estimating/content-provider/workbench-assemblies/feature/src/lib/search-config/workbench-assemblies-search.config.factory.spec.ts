@@ -102,7 +102,7 @@ describe('WorkbenchAssembliesSearchConfigFactory', () => {
      it('should return configuration with the supported details columns', () => {
       const expectedColumns = [{ dataField: 'column-a', caption: '' }];
       const columnFactory = TestBed.inject(DetailsColumnsFactory);
-      jest.spyOn(columnFactory, 'getColumns').mockReturnValue(of(expectedColumns));
+      jest.spyOn(columnFactory, 'getAssemblyColumns').mockReturnValue(of(expectedColumns));
 
       let searchConfig: ContentSearchProviderConfig;
       const subject = TestBed.inject(WorkbenchAssembliesSearchConfigFactory);
@@ -187,6 +187,18 @@ describe('WorkbenchAssembliesSearchConfigFactory', () => {
       subject.getDesignationsSearchConfig().subscribe((result) => (searchConfig = result));
 
       expect(searchConfig.components.resultsComponent.componentConfig.gridOptions.columns).toEqual(expectedColumns);
+    });
+
+    it('should return configuration with the supported details columns', () => {
+      const expectedColumns = [{ dataField: 'column-a', caption: '' }];
+      const columnFactory = TestBed.inject(DetailsColumnsFactory);
+      jest.spyOn(columnFactory, 'getDesignationColumns').mockReturnValue(of(expectedColumns));
+
+      let searchConfig: ContentSearchProviderConfig;
+      const subject = TestBed.inject(WorkbenchAssembliesSearchConfigFactory);
+      subject.getDesignationsSearchConfig().subscribe((result) => (searchConfig = result));
+
+      expect(searchConfig.components.resultsComponent.componentConfig.detailsOptions.columns).toEqual(expectedColumns);
     });
   });
 

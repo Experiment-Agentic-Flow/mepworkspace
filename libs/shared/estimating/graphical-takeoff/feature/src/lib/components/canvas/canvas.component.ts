@@ -4,6 +4,7 @@ import {
   computed,
   effect,
   ElementRef,
+  inject,
   input,
   Input,
   OnDestroy,
@@ -20,7 +21,6 @@ import {
   VerticalLengths,
 } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import {
-  AnnotationReverter,
   CanvasManager,
   SharedGraphicalTakeoffFacade,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
@@ -74,13 +74,11 @@ export class CanvasComponent implements OnInit, AfterViewInit, OnDestroy {
   private canvasMaxZoomLevel: number;
 
   constructor(
-    private annotationReverter: AnnotationReverter,
-    public canvasManager: CanvasManager,
-    private stateService: StateService,
-    private translocoService: TranslocoService,
+    private canvasManager: CanvasManager,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private sharedGraphicalTakeoffSettingsApi: SharedGraphicalTakeoffSettingsApi,
-    intervalUtils: IntervalUtils
+    private stateService: StateService,
+    private translocoService: TranslocoService
   ) {
     stateService.polarSettings$.pipe(takeUntil(this.unsubscribe$)).subscribe((polarSettings) => {
       this.polarSettings = polarSettings;
@@ -92,7 +90,7 @@ export class CanvasComponent implements OnInit, AfterViewInit, OnDestroy {
         this.canvasMaxZoomLevel = canvasSettings.maxZoomLevel;
       });
 
-    intervalUtils.intervalUntilDestroyed(() => {
+    inject(IntervalUtils).intervalUntilDestroyed(() => {
       this.captureLogRocketCanvas();
     }, 1000);
 
@@ -112,6 +110,10 @@ export class CanvasComponent implements OnInit, AfterViewInit, OnDestroy {
       this.sharedGraphicalTakeoffFacade.whenCanvasManagerIsInitialized(() => {
         this.canvasManager.loadAnnotations(annotationGroups);
       });
+    });
+
+    this.sharedGraphicalTakeoffFacade.reloadAnnotationsOnCanvas$.subscribe(() => {
+      this.canvasManager.loadAnnotations(this.annotationGroups());
     });
   }
 
@@ -144,12 +146,6 @@ export class CanvasComponent implements OnInit, AfterViewInit, OnDestroy {
       this.stateService.showPointText$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedPointText) => {
         const showPointText = selectedPointText === PointTexts.showAlways;
         this.sharedGraphicalTakeoffFacade.setPointText(showPointText);
-      });
-
-      this.annotationReverter.annotationsReverted$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
-        this.canvasManager.clearSelection();
-        this.canvasManager.bindConnectedObjects();
-        this.canvasManager.bindObjectDecorations();
       });
 
       combineLatest([
