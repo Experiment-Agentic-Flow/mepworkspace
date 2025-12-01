@@ -169,7 +169,6 @@
 
       "@hcworkspace/fabui/shared/data-access": ["libs/fabui/shared/data-access/src/index.ts"],
 
-      "@trimble/fab-3d-viewer": ["node_modules/@trimble/fab-3d-viewer/index.d.ts"],
       "@trimble/web3d-capabilities": ["node_modules/@trimble/web3d-capabilities/index.d.ts"],
       "@trimble/web3d-providers": ["node_modules/@trimble/web3d-providers/index.d.ts"],
       "@trimble/web3d-utilities": ["node_modules/@trimble/web3d-utilities/index.d.ts"],

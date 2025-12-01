@@ -59,7 +59,7 @@ export class ProjectFilesFacade {
     return this.projectFilesService.downloadConnectFile(fileId);
   }
 
-  getConnectFileDownloadUrl(fileId: string, format?: string): Promise<{ id: string; versionId: string; url: string }> {
-    return this.projectFilesService.getConnectFileDownloadUrl(fileId, format);
+  getConnectFileDownloadUrl(fileId: string): Promise<{ id: string; versionId: string; url: string }> {
+    return this.projectFilesService.getConnectFileDownloadUrl(fileId);
   }
 }
