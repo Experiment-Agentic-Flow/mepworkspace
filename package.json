@@ -82,7 +82,6 @@
     "@technology/web3d-plugin-threejs": "4.2.6119",
     "@technology/web3d-plugin-tilemap": "4.2.6119",
     "@technology/web3d-plugin-trimbim": "4.2.6119",
-    "@trimble/fab-3d-viewer": "file:../3Dviewer/trimble-web-apps/clients/dist/libs/packages/trimble-fab-3d-viewer",
     "@trimble/web3d-capabilities": "file:../3Dviewer/trimble-web-apps/clients/dist/libs/packages/trimble-web3d-capabilities",
     "@trimble/web3d-providers": "file:../3Dviewer/trimble-web-apps/clients/dist/libs/packages/trimble-web3d-providers",
     "@trimble/web3d-utilities": "file:../3Dviewer/trimble-web-apps/clients/dist/libs/packages/trimble-utilities",

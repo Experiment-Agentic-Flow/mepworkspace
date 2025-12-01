@@ -1,1 +1,0 @@
-{"version":3,"file":"SurfaceSmoothingGeometryBuilder.js","sourceRoot":"","sources":["../../../../src/GeometryEngine/GeometryBuilders/SurfaceSmoothingGeometryBuilder.ts"],"names":[],"mappings":"AAAA,OAAO,EAAC,eAAe,EAAC,MAAM,sBAAsB,CAAC;AAGrD,MAAM,OAAgB,+BAAgC,SAAQ,eAAe;IACzE,eAAe,CAAkB;IACvB,kBAAkB,GAAG,IAAI,CAAC,GAAG,CAAC,IAAI,CAAC,EAAE,GAAG,EAAE,CAAC,CAAC;CACzD"}
