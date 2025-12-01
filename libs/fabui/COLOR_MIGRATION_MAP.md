@@ -87,8 +87,8 @@ var\(--modus-([a-z-]+),\s*([#a-z0-9]+)\)
 
 ## Files to Update
 
-1. `libs/fabui/learning/feature/src/lib/components/projects/projects.component.scss`
-2. `libs/fabui/learning/feature/src/lib/components/project-details/project-details.component.scss`
+1. `libs/fabui/sandbox/feature/src/lib/components/projects/projects.component.scss`
+2. `libs/fabui/sandbox/feature/src/lib/components/project-details/project-details.component.scss`
 3. Any layout components in `apps/fabui/src/app/layout/`
 4. Any shared styles in `apps/fabui/src/styles.scss`
 
@@ -103,4 +103,3 @@ After migration:
 - [ ] Border colors are visible
 - [ ] Text contrast is sufficient
 - [ ] Dark mode support (if applicable)
-
