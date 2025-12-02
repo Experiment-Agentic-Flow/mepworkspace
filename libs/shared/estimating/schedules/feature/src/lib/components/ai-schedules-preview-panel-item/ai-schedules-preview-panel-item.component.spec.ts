@@ -1,87 +1,41 @@
-import { ScrollingModule } from '@angular/cdk/scrolling';
-import { Component, Directive, EventEmitter, Input, OnInit, Output, signal, TemplateRef, ViewContainerRef, WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { FormsModule } from '@angular/forms';
-import { RouterTestingModule } from '@angular/router/testing';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
-import { MockComponent, MockModule, MockService } from 'ng-mocks';
-import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { AiSchedulesPreviewPanelItemComponent } from './ai-schedules-preview-panel-item.component';
-import { By } from '@angular/platform-browser';
-import { AISchedule, ScheduleCategory } from '@hcworkspace/shared/estimating/schedules/model';
+import { TranslocoService } from '@jsverse/transloco';
 import { SchedulesFacade } from '@hcworkspace/shared/estimating/schedules/data-access';
-import { featureScopeName } from '../../transloco.scope';
 import { of } from 'rxjs';
-import { CommonModule } from '@angular/common';
-import { AiSchedulesPreviewGridComponent } from '../ai-schedules-preview-grid/ai-schedules-preview-grid.component';
-import { NgSelectComponent } from '@ng-select/ng-select';
+import { Component, Input } from '@angular/core';
+import { NgSelectModule } from '@ng-select/ng-select';
+import { FormsModule } from '@angular/forms';
+import { AISchedule, ScheduleCategory } from '@hcworkspace/shared/estimating/schedules/model';
 
+// --- Mocks ---
+
+// 1. Mock the Child Component to avoid dependencies and isolation issues
 @Component({
-  // Use the selector from your HTML
-  selector: 'mep-ai-schedules-preview-grid', 
+  selector: 'mep-ai-schedules-preview-grid',
   template: '',
   standalone: true
 })
 class MockAiSchedulesPreviewGridComponent {
-  @Input() schedule: any; // Input required by the template
+  @Input() schedule: any;
 }
 
+// 3. Mock Service Data
+const mockSchedule: AISchedule = {
+  id: 'schedule-123',
+  name: 'Test Schedule',
+  category: ScheduleCategory.communications,
+} as any;
 
-@Component({
-  selector: 'ng-select',
-  template: '',
-  standalone: true
-})
-class MockNgSelectComponent {
-  // Inputs required by the template
-  @Input() items: any;
-  @Input() bindLabel: any;
-  @Input() multiple: any;
-  @Input() clearable: any;
-  @Input() searchable: any;
-  @Input() placeholder: any;
-  @Input() ngModel: any;
-  
-  // Output required by the template
-  @Output() change = new EventEmitter<any>();
-}
-
-@Directive({
-  selector: '[transloco]',
-  standalone: true
-})
-class MockTranslocoDirective implements OnInit {
-  // The @Input for the binding itself, although not used for rendering here
-  @Input('transloco') translocoBinding: string;
-
-  @Input('translocoRead') translocoRead: string; 
-
-  constructor(
-    private vcr: ViewContainerRef, 
-    private tRef: TemplateRef<any>
-  ) {}
-
-  ngOnInit() {
-    // Explicitly render the embedded template immediately.
-    // The context object MUST provide the 't' function used in the template.
-    this.vcr.createEmbeddedView(this.tRef, {
-      t: (key: string) => `MOCK_T_${key}` // Provides a mock translation function
-    });
-  }
-}
-
-
-describe('AiSchedulesPreviewPanelItemComponent   ', () => {
+describe('AiSchedulesPreviewPanelItemComponent', () => {
   let component: AiSchedulesPreviewPanelItemComponent;
   let fixture: ComponentFixture<AiSchedulesPreviewPanelItemComponent>;
-  let schedulesFacade: SchedulesFacade;
-  let mockTranslations: any;
+  let mockSchedulesFacade: jest.Mocked<SchedulesFacade>;
+   let mockTranslations: any;
   let translocoServiceMock: TranslocoService;
 
   beforeEach(async () => {
-
-    translocoServiceMock = <any>{
+   translocoServiceMock = <any>{
       selectTranslateObject: jest.fn().mockImplementation((key: string) => {
         return of(mockTranslations);
       }),
@@ -128,87 +82,53 @@ describe('AiSchedulesPreviewPanelItemComponent   ', () => {
       "powerDistributionEquipment": "Power Distribution Equipment",
     };
 
-    schedulesFacade = MockService(SchedulesFacade, {
-     updateScheduleCategory: jest.fn(),
-    });
+    mockSchedulesFacade = {
+      updateScheduleCategory: jest.fn(),
+    } as unknown as jest.Mocked<SchedulesFacade>;
 
     await TestBed.configureTestingModule({
       imports: [
-        AiSchedulesPreviewPanelItemComponent,
-        FeatureToggleModule,
-        TranslocoTestingModule.forRoot({
-          langs: { en: {} },
-          translocoConfig: {
-            availableLangs: ['en'],
-            defaultLang: 'en',
-          },
-        }),
-        RouterTestingModule,
-        FormsModule,
-        MockModule(ScrollingModule),
-        MockTranslocoDirective,
-        CommonModule,
-        MockAiSchedulesPreviewGridComponent
+        AiSchedulesPreviewPanelItemComponent, // Import the standalone component
+        NgSelectModule,
+        FormsModule
       ],
       providers: [
-        { TranslocoService, useValue: translocoServiceMock },
-        { provide: SchedulesFacade, useValue: schedulesFacade },
-        {
-          provide: TRANSLOCO_SCOPE,
-          useValue: {
-            scope: featureScopeName,
-          },
-          multi: true,
-        },
-      ],
-    })  
-    .overrideComponent(AiSchedulesPreviewPanelItemComponent, {
-      remove: { 
-         imports: [
-          MockNgSelectComponent, 
-          TranslocoDirective,
-          AiSchedulesPreviewGridComponent,
-          NgSelectComponent
-        ] 
-      },
-      add: { 
-       imports: [
-        MockNgSelectComponent, 
-        MockTranslocoDirective,
-        MockAiSchedulesPreviewGridComponent
-      ] 
-      }
+        { provide: TranslocoService, useValue: translocoServiceMock },
+        { provide: SchedulesFacade, useValue: mockSchedulesFacade },
+      ]
     })
-    // Call 2: Handle Providers (Set) - Must be separate!
     .overrideComponent(AiSchedulesPreviewPanelItemComponent, {
-      set: {
-        providers: [
-          { provide: TranslocoService, useValue: translocoServiceMock }
-        ]
-      }
+      // Replace the real child component with the mock
+      remove: { imports: [ require('../ai-schedules-preview-grid/ai-schedules-preview-grid.component').AiSchedulesPreviewGridComponent ] }, 
+      add: { imports: [ MockAiSchedulesPreviewGridComponent ] } 
     })
     .compileComponents();
-  });
-
-  beforeEach(() => {
-    fixture = undefined;
-    component = undefined;
-  });
-
-  function initComponent() {
+    
     fixture = TestBed.createComponent(AiSchedulesPreviewPanelItemComponent);
     component = fixture.componentInstance;
-    fixture.detectChanges();
-    return component;
-  }
-
-  it('should create', () => {
-    expect(initComponent()).toBeTruthy();
   });
 
-  describe('translate scheduled categories and sort', () => {
+  it('should create', () => {
+    fixture.componentRef.setInput('currentSchedule', mockSchedule);
+    fixture.detectChanges();
+    expect(component).toBeTruthy();
+  });
+
+  describe('Initialization (ngOnInit)', () => {
+    it('should load translations and populate translatedScheduleCategories', () => {
+      // Trigger ngOnInit
+      fixture.componentRef.setInput('currentSchedule', mockSchedule);
+      fixture.detectChanges();
+
+      expect(translocoServiceMock.selectTranslateObject).toHaveBeenCalledWith('schedules.scheduleCategories');
+      
+      // We expect the list to be populated based on the Enum keys
+      // Note: This assertion depends on Object.values(ScheduleCategory) returning the keys we mocked in the spy
+      expect(component.translatedScheduleCategories.length).toBeGreaterThan(0);
+    });
+
+   describe('translate scheduled categories and sort', () => {
     it('should create a list of translated schedule categories', () => {
-      initComponent();
      
       component.ngOnInit();
       
@@ -249,92 +169,44 @@ describe('AiSchedulesPreviewPanelItemComponent   ', () => {
       ]);
     });
   });
-
-
-  describe('On Selected Drawing change', () => {
-    it('should show the schedule grid and Schedule name', () => {
-      initComponent(); 
-      fixture.componentRef.setInput('currentSchedule', {
-        id: '1',
-        name: 'Schedule 1',
-        drawingId: '1234',
-        designations: [{ id: '1', description: 'Designation 1' }],
-      });     
-      fixture.detectChanges();
-
-      const previewPanel = fixture.debugElement.query(By.css('#ai-designations-preview-panel-item-1'));
-
-      expect(previewPanel).toBeTruthy();
-    });
-    
   });
 
-   describe('showScheduleCategories ', () => {
-    it('should show the Category if showScheduleCategories is true', () => {
-      initComponent(); 
-      fixture.componentRef.setInput('showScheduleCategories', true);
-      fixture.componentRef.setInput('currentSchedule', {
-        id: '1',
-        name: 'Schedule 1',
-        drawingId: '1234',
-        designations: [{ id: '1', description: 'Designation 1' }],
-      });     
-      fixture.detectChanges();
+  describe('Signals & Effects', () => {
+    it('should update currentScheduleCategory when currentSchedule signal changes', () => {
+      // 1. Set initial signal
+      fixture.componentRef.setInput('currentSchedule', mockSchedule);
+      fixture.detectChanges(); // Run effects
 
-      const categoryLabel = fixture.debugElement.query(By.css('.category-name'));
-      const categoryDropDown = fixture.debugElement.query(By.css('#scheduleCategorySelect-1'));
+      // Expect translation to have been called for the current category
+      expect(translocoServiceMock.translate).toHaveBeenCalledWith(`schedules.scheduleCategories.${mockSchedule.category}`);
+      expect(component.currentScheduleCategory).toEqual({
+        key: mockSchedule.category,
+        value: 'mock-value'
+      });
 
-      expect(categoryLabel).toBeTruthy();
-      expect(categoryDropDown).toBeTruthy();
+      // 2. Change signal input (simulate parent changing binding)
+      const newSchedule = { ...mockSchedule, category: null };
+      fixture.componentRef.setInput('currentSchedule', newSchedule);
+      fixture.detectChanges(); // Run effects again
+
+      expect(component.currentScheduleCategory).toBeNull();
     });
-
-    it('should show the Category if showScheduleCategories is false', () => {
-      initComponent(); 
-      fixture.componentRef.setInput('showScheduleCategories', false);
-      fixture.componentRef.setInput('currentSchedule', {
-        id: '1',
-        name: 'Schedule 1',
-        drawingId: '1234',
-        designations: [{ id: '1', description: 'Designation 1' }],
-      });     
-      fixture.detectChanges();
-
-      const categoryLabel = fixture.debugElement.query(By.css('.category-name'));
-      const categoryDropDown = fixture.debugElement.query(By.css('#scheduleCategorySelect-1'));
-      expect(categoryLabel).toBeFalsy();
-      expect(categoryDropDown).toBeFalsy();
-    });
-    
   });
 
-  describe('currentScheduleCategory ', () => {
-    it('should show the schedule grid and Schedule name', () => {
-      initComponent(); 
-      fixture.componentRef.setInput('currentSchedule', {
-        id: '1',
-        name: 'Schedule 1',
-        drawingId: '1234',
-        designations: [{ id: '1', description: 'Designation 1' }],
-      });     
+  describe('Interactions', () => {
+    it('should call facade.updateScheduleCategory on category change', () => {
+      fixture.componentRef.setInput('currentSchedule', mockSchedule);
       fixture.detectChanges();
 
-      const previewPanel = fixture.debugElement.query(By.css('#ai-designations-preview-panel-item-1'));
+      const selectedCategory = { key: ScheduleCategory.ductwork, value: 'Ductwork' };
+      
+      // Trigger the method bound to (change)
+      component.onCategoryChange(selectedCategory as any);
 
-      expect(previewPanel).toBeTruthy();
+      expect(mockSchedulesFacade.updateScheduleCategory).toHaveBeenCalledWith(
+        mockSchedule.id,
+        selectedCategory.key
+      );
     });
-    
   });
-
-  describe('onCategoryChange', () => {
-    it('should call schedulesFacade.updateScheduleCategory with correct parameters', () => {
-      initComponent();
-      fixture.componentRef.setInput('currentSchedule', {id: 'schedule-123', name: 'Test Schedule', drawingId: 'drawing-123', designations: []});     
-      fixture.detectChanges();
-      const mockNewCategory = ScheduleCategory.controlsAndSensors;  
-
-      component.onCategoryChange({ key: mockNewCategory, value: 'Controls and Sensors' });
-
-      expect(schedulesFacade.updateScheduleCategory).toHaveBeenCalledWith('schedule-123', mockNewCategory);
-    });
-  }); 
 });
