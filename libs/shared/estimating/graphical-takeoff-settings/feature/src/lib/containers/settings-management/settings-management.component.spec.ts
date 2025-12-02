@@ -106,7 +106,7 @@ describe('SettingsManagementComponent', () => {
     history.pushState({ tabName: '' }, '');
 
     sharedGraphicalTakeoffSettingsFacade = MockService(SharedGraphicalTakeoffSettingsFacade, {
-      graphicalTakeoffSettings$: of(),
+      graphicalTakeoffSettings$: of(settingsData),
     });
 
     userSettingsApi = MockService(UserSettingsApi, {
@@ -319,8 +319,6 @@ describe('SettingsManagementComponent', () => {
 
   describe('user settings form changes', () => {
     it('should call canvasSettings and get data', () => {
-      sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$ = of(settingsData);
-
       createComponent();
 
       expect(component.canvasSettingsData.showOnCanvas).toBe(true);
@@ -335,7 +333,6 @@ describe('SettingsManagementComponent', () => {
     });
 
     it('should preserve existing polarSettings when updating canvasSettings', () => {
-      sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$ = of(settingsData);
       const componentInstance = createComponent();
 
       const updatedCanvasSettings: Partial<CanvasSettings> = {
@@ -370,7 +367,7 @@ describe('SettingsManagementComponent', () => {
 
       createComponent().onPolarSettingsChanged(event);
 
-      expectUpdateUserSettings('canvasSettings.polarSettings', settingsData.canvasSettings);
+      expectUpdateUserSettings('canvasSettings.polarSettings', settingsData.canvasSettings.polarSettings);
     });
 
     it('should call onCanvasSettingsChanged when no value', () => {
@@ -378,7 +375,7 @@ describe('SettingsManagementComponent', () => {
 
       createComponent().onCanvasSettingsChanged(event);
 
-      expectUpdateUserSettings('canvasSettings', undefined);
+      expectUpdateUserSettings('canvasSettings', settingsData.canvasSettings);
     });
 
     it('should call onPolarSettingsChanged when no value', () => {
@@ -512,7 +509,6 @@ describe('SettingsManagementComponent', () => {
 
   describe('onMaximumZoomLevelChanged()', () => {
     it('should update maxZoomLevel on canvas settings', () => {
-      sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$ = of(settingsData);
       const zoomLevel = '12.34' as any; // Simulating a string input for zoom level
 
       createComponent().onMaximumZoomLevelChanged(zoomLevel);

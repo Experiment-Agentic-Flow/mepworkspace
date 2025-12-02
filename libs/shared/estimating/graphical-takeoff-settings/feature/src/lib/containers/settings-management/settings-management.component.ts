@@ -141,7 +141,7 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
   }
 
   onCanvasSettingsChanged(event: { value: { canvasSettings: Partial<CanvasSettings> } }) {
-    const updatedCanvasSettings = { ...this.canvasSettingsData, ...event.value.canvasSettings };
+    const updatedCanvasSettings = { ...this.canvasSettingsData, ...event.value?.canvasSettings };
 
     this.updateUserSettings('canvasSettings', updatedCanvasSettings);
   }
@@ -154,7 +154,7 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
   }
 
   onPolarSettingsChanged(event: { value: { polarSettings: PolarSettings } }) {
-    this.updateUserSettings('canvasSettings.polarSettings', event.value.polarSettings);
+    this.updateUserSettings('canvasSettings.polarSettings', event.value?.polarSettings);
   }
 
   onPerformanceSettingsChanged(event) {
