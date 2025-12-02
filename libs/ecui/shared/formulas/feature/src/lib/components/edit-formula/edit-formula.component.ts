@@ -287,13 +287,9 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
     this.variables = [...this.formula.variables];
     this.updateVariable = false;
 
-      this.formulaRepository.add(this.formula).subscribe(
-      data => {
-        // this.formula = data as FormulaDto;
+      this.formulaRepository.add(this.formula).subscribe((resultDto) => {
+        // nothing we need to do with this resultDto
       }
-      // ,error => {
-      //   console.log("Error updating formula", error);
-      // }
     );
   }
 

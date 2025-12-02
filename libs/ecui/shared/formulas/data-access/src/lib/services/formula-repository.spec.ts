@@ -6,7 +6,6 @@ import { Formula, FormulaDto } from '@hcworkspace/ecui/shared/formulas/model';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
-import { of } from 'rxjs';
 import { FormulaServiceStub } from './formula.service.stub';
 
 const config: CostLibraryConfig = <any>{ formulaURI: 'https://dev-formulaTest' };
@@ -24,7 +23,6 @@ describe("FormulaRepository", () => {
     formulaDto.variables = [];
 
     beforeEach(() => {
-          
         service = new FormulaServiceStub() as FormulaService;
 
         TestBed.configureTestingModule({
@@ -95,7 +93,6 @@ describe("FormulaRepository", () => {
             expect(result).toBe(true);
             expect(spyDelete).toHaveBeenCalledTimes(0);
         });
-
 
         repository.add(formula).subscribe((f) => {
             repository.delete("1").subscribe((result) => {

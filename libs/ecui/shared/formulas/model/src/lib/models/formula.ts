@@ -38,16 +38,10 @@ export class FormulaMetaData {
         this.errors = [];
 
         if (initOpt) {
-            // transitional code: we are storing metadata in dtos as a string in the db until we rebuild them
-            // move from string and back
-            if (typeof initOpt === "string") {
-                FormulaMetaData.parseFormulaMetaData(initOpt, this);
-            } else {
-                Object.assign(this, initOpt);
-                this.variablesUsed = [...initOpt.variablesUsed ?? []];
-                this.formulasUsed = [...initOpt.formulasUsed ?? []];
-                this.errors = [...initOpt.errors ?? []];
-            }
+            Object.assign(this, initOpt);
+            this.variablesUsed = initOpt.variablesUsed ? [...initOpt.variablesUsed] : [];
+            this.formulasUsed = initOpt.formulasUsed ? [...initOpt.formulasUsed] : [];
+            this.errors = initOpt.errors ? [...initOpt.errors] : [];
         }
     }
 
@@ -76,25 +70,6 @@ export class FormulaMetaData {
         return obj;
     }
 
-    static parseFormulaMetaData(text: string, result: FormulaMetaData | FormulaMetaDataDto) {
-        try {
-            const obj = JSON.parse(text) as FormulaMetaData;
-            if (obj.variablesUsed !== undefined && Array.isArray(obj.variablesUsed))
-                result.variablesUsed = obj.variablesUsed;
-            if (obj.formulasUsed !== undefined && Array.isArray(obj.formulasUsed))
-                result.formulasUsed = obj.formulasUsed;
-            if (obj.errors !== undefined && Array.isArray(obj.errors))
-                result.errors = obj.errors;
-            if (obj.hasDefinitionError !== undefined)
-                result.hasDefinitionError = obj.hasDefinitionError;
-            if (obj.isProcedure !== undefined) {
-                result.isProcedure = obj.isProcedure === true;
-            }
-        } catch (ex) {
-            TwineException.logException(ex);
-        }
-    }
-
     static toDto(formulaMetaData: FormulaMetaData | FormulaMetaDataDto): FormulaMetaDataDto {
         if (!formulaMetaData) {
             formulaMetaData = new FormulaMetaData();
@@ -118,15 +93,11 @@ export class FormulaMetaData {
 
         const formulaMetaData = new FormulaMetaData();
 
-        if (typeof formulaMetaDataDto === 'string') {
-            FormulaMetaData.parseFormulaMetaData(formulaMetaDataDto, formulaMetaData);
-        } else {
-            formulaMetaData.isProcedure = formulaMetaDataDto.isProcedure ?? false;
-            formulaMetaData.hasDefinitionError = formulaMetaDataDto.hasDefinitionError ?? false;
-            formulaMetaData.variablesUsed = [...formulaMetaDataDto.variablesUsed ?? []];
-            formulaMetaData.formulasUsed = [...formulaMetaDataDto.formulasUsed ?? []];
-            formulaMetaData.errors = [...formulaMetaDataDto.errors ?? []];
-        }
+        formulaMetaData.isProcedure = formulaMetaDataDto.isProcedure ?? false;
+        formulaMetaData.hasDefinitionError = formulaMetaDataDto.hasDefinitionError ?? false;
+        formulaMetaData.variablesUsed = formulaMetaDataDto.variablesUsed ? [...formulaMetaDataDto.variablesUsed] : [];
+        formulaMetaData.formulasUsed = formulaMetaDataDto.formulasUsed ? [...formulaMetaDataDto.formulasUsed] : [];
+        formulaMetaData.errors = formulaMetaDataDto.errors ? [...formulaMetaDataDto.errors] : [];
         
         return formulaMetaData;
     }
