@@ -2,7 +2,7 @@
 import { Component, Input, Output, EventEmitter, AfterViewChecked, AfterViewInit } from '@angular/core';
 import { TextInputLogic } from '../textinput/logic/text-input-logic';
 import { KeyboardEventKey } from '../common/keyboard';
-import { NgClass } from '@angular/common';
+import { NgClass, NgTemplateOutlet  } from '@angular/common';
 import { TextInputComponent } from '../textinput/textinput.component';
 
 // Chip style guide: https://sites.google.com/trimble.com/twine-styleguide/components/chips?pli=1&authuser=1
@@ -282,11 +282,9 @@ export const chipColors = {
     selector: 'chip',
     templateUrl: './chip.component.html',
     styleUrls: [
-        // Test requires relative path
-        // "../../common/components/BaseDropdown.css",
         './chip.component.css'
     ],
-    imports: [NgClass, TextInputComponent]
+    imports: [NgClass, TextInputComponent, NgTemplateOutlet]
 })
 export class ChipComponent implements AfterViewChecked, AfterViewInit {
   @Input() item: ChipItem;
