@@ -1,4 +1,4 @@
-import { Component, ComponentRef, EventEmitter, inject, Input, Output, signal, ViewContainerRef } from '@angular/core';
+import { Component, ComponentRef, effect, EventEmitter, inject, Input, Output, Signal, signal, ViewContainerRef } from '@angular/core';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { AutocountAICategory } from '@hcworkspace/shared/estimating/autocount/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
@@ -8,6 +8,8 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { TranslocoService } from '@jsverse/transloco';
 import { take } from 'rxjs';
 import { featureScopeName } from '../../transloco.scope';
+import { SchedulesApi } from '@hcworkspace/shared/estimating/schedules/api';
+import { AISchedule } from '@hcworkspace/shared/estimating/schedules/model';
 
 @Component({
   selector: 'mep-automate-search-category',
@@ -17,6 +19,7 @@ import { featureScopeName } from '../../transloco.scope';
 })
 export class AutomateSearchCategoryComponent {
   isLoaded = signal(false);
+  aiSchedules: Signal<AISchedule[]>;
   aiScheduleReaderComponentRef: ComponentRef<any> | null = null;
 
   AICategories: { id: string; name: string; checked: boolean }[] = [
@@ -42,7 +45,8 @@ export class AutomateSearchCategoryComponent {
     private featureFlagsApi: FeatureFlagsApi,
     private translocoService: TranslocoService,
     private sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures,
-    private viewContainerRef: ViewContainerRef
+    private viewContainerRef: ViewContainerRef,
+    private schedulesApi: SchedulesApi
   ) {
     if (this.sharedGraphicalTakeoffFeatures.aiTakeoffAll()) {
       this.AICategories.push({
@@ -95,6 +99,8 @@ export class AutomateSearchCategoryComponent {
     }
 
     this.setCheckedCategories();
+
+    this.aiSchedules = this.schedulesApi.aiSchedules;
   }
 
   async loadAiScheduleReader() {
@@ -160,8 +166,10 @@ export class AutomateSearchCategoryComponent {
   }
 
   onProcessSchedulesClicked() {
+    this.aiScheduleReaderComponentRef.destroy();
     //Stil to implement getting list of schedule keys and using on auto takeff.
     //For now just closing the popup.
+    this.isLoaded.set(false);
     this.showInProgressSpinner = false;
   }
 
