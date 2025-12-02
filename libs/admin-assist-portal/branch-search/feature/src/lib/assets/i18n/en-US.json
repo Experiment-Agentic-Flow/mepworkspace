@@ -16,7 +16,7 @@
     "resetButton": "Reset",
     "searchButton": "Search",
     "inputErrorMessage": "The maximum length allowed is 100",
-     "grid": {
+    "grid": {
         "branchName": "Branch Name",
         "branchId": "Branch ID",
         "parentId": "Parent ID",
@@ -28,5 +28,7 @@
         "status": "Status",
         "actions": "Actions",
         "noDataText": "No data available"
-    }
+    },
+    "sectionTitle": "Branch Search Results",
+    "columnChooserTooltip": "Column Chooser"
 }

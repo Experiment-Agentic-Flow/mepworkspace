@@ -1,0 +1,7 @@
+﻿{ 
+    "columnChooser": {
+        "title": "Column Chooser",
+        "submitBtn": "Submit",
+        "resetBtn": "Reset to Default"
+    }
+}

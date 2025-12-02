@@ -1,0 +1,38 @@
+<ng-container *transloco="let t; read: translationBaseSelector">
+  <mep-slider-panel
+    id="columnChooserPanel"
+    [canTrapFocus]="true"
+    [panelHeight]="'100%'"
+    [panelTopPosition]="'0px'"
+    [panelWidth]="'382'"
+    direction="right"
+    [isOpen]="isOpen"
+    [showCloseBtn]="true"
+    [isFooterHidden]="false"
+    [isHeaderHidden]="false"
+    [showMepBusy]="false"
+    (close)="onPanelCloseClicked()"
+  >
+  <ng-template #headerTitleTemplate>
+    <h2 class="title" id="headerTitle">{{ t('title') }}</h2>
+  </ng-template>
+
+  <ng-template #panelContent *ngIf="isOpen">
+    <div class="panel-container">
+      <p>This is a panel.</p>
+    </div>
+  </ng-template>
+
+  <ng-template #panelFooter>
+    <button
+      id="cancelButton"
+      type="submit"
+      data-test-button="cancel"
+      class="theme-button-primary submit-button"
+      (click)="onCancelButtonClicked()"
+    >
+      {{ t('cancel') }}
+    </button>
+  </ng-template>
+  </mep-slider-panel>  
+</ng-container>
