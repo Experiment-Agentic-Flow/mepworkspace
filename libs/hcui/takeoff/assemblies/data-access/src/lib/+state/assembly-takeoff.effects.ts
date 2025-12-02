@@ -15,10 +15,13 @@ import * as AssemblyItemAction from './assembly-items/assembly-items.actions';
 import * as AssemblyTakeoffQuery from './assembly-takeoff.selectors';
 import * as AssemblyAction from './assembly/assembly.actions';
 import * as SharedAssemblyTakeoffAction from './shared/assembly-takeoff.actions';
+import { UpdateAssemblyLineItemRequest } from '@hcworkspace/hcui/takeoff/assemblies/model';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 @Injectable()
 export class AssemblyTakeoffEffects {
   constructor(
+    private estimatesApi: EstimatesApi,
     private actions$: Actions,
     private assemblyTakeoffService: AssemblyTakeoffService,
     private assemblyMapperService: AssemblyMapperService,
@@ -184,31 +187,35 @@ export class AssemblyTakeoffEffects {
     )
   );
 
-  editLineItem$ = createEffect(() =>
+  editAssembly$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(AssemblyAction.takeoffEdited),
+      ofType(AssemblyAction.assemblyTakeoffEdited),
       withLatestFrom(
         this.store.select(AssemblyTakeoffQuery.getAssemblyTakeoffState),
-        this.store.select(CoreTakeoffQuery.getTakeoff)
+        this.store.select(CoreTakeoffQuery.getTakeoff),
       ),
-      map(([action, assemblyTakeoff, coreTakeoff]) => {
-        // HON-23650 - Update generate to handle an array of partial lines and move assembly mapping below to own mapper function
-        const line: Partial<EstimateLineItem> = {
-          assemblyCount: coreTakeoff.count || undefined,
-          assemblyLength: coreTakeoff.length || undefined,
-          assemblyType: assemblyTakeoff.assemblyType,
-          assemblyCategory: assemblyTakeoff.assemblyCategory,
-          catalog: (assemblyTakeoff.contentCatalog as Catalog) || (coreTakeoff.catalog as Catalog),
-          // Need to modify the orchestrator which is a down stream consumer (as part of HON-23650) to remove casting below
-          children: assemblyTakeoff.assemblyItems.map(
-            this.assemblyMapperService.mapAssemblyItemToLineItem
-          ) as EstimateLineItem[],
-          isAssembly: true,
-          annotationGroupId: assemblyTakeoff.annotationGroupId,
-          id: coreTakeoff.id,
-          drawingId: action?.drawingId, // Use assembly drawingId that came from the action if available
+      switchMap(([action, assemblyTakeoff, coreTakeoff]) => {
+        var changes = assemblyTakeoff.assemblyChanges;
+        var newComponents = Object.values(changes.newAssemblyComponents ?? {});
+        var updatedComponents = Object.values(changes.updatedAssemblyComponents ?? {});
+        
+        var updateRequest: UpdateAssemblyLineItemRequest = {
+          lineItemId: coreTakeoff.id,
+          estimateId: assemblyTakeoff.originalAssembly.estimateId,
+          header: changes.headerChanges,
+          newComponents: newComponents.map(this.assemblyMapperService.mapAssemblyItemToNewAssemblyComponent),
+          updatedComponents: updatedComponents.map(this.assemblyMapperService.mapAssemblyItemToAssemblyComponentUpdate),
+          deletedComponentIds: changes.deletedAssemblyComponentIds,
         };
-        return TakeoffOrchestratorAction.editLineItem({ estimateLineItem: line });
+
+        return this.assemblyTakeoffService.updateAssemblyLineItem(updateRequest).pipe(
+          map(() =>{
+            return AssemblyAction.assemblyTakeoffEditSuccess({ drawingId: assemblyTakeoff.originalAssembly.drawingId }) 
+          }),
+          catchError((error) => {
+            return of(AssemblyAction.assemblyTakeoffEditError({ error }));
+          })
+        );
       })
     )
   );

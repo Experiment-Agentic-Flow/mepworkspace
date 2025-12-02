@@ -4,6 +4,7 @@ import {
   AssemblyItem,
   AssemblyPriceLabor,
   CalculateAssemblyPriceLaborRequest,
+  UpdateAssemblyLineItemRequest,
 } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { Observable, of } from 'rxjs';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
@@ -15,13 +16,18 @@ export class AssemblyTakeoffService {
   constructor(
     @Inject(ESTIMATE_LINE_ITEM_BASE_URI) private estimateLineItemBaseURI,
     private httpClient: HttpClient
-  ) { }
+  ) {}
+
+  updateAssemblyLineItem(updateRequest: UpdateAssemblyLineItemRequest) {
+    const url = `${this.estimateLineItemBaseURI}/v2/assemblylineitem/update`;
+    return this.httpClient.post(url, updateRequest);
+  }
 
   getAssemblyContents(estimateId: string, assemblyLineItemId: string) {
     return this.httpClient.get<EstimateLineItem[]>(
       `${this.estimateLineItemBaseURI}/v2/assemblylineitem/records/get-assembly-contents` +
-      `?estimateId=${estimateId}` +
-      `&assemblyLineItemId=${assemblyLineItemId}`
+        `?estimateId=${estimateId}` +
+        `&assemblyLineItemId=${assemblyLineItemId}`
     );
   }
 
@@ -58,9 +64,9 @@ export class AssemblyTakeoffService {
     const encodedDescription = encodeURIComponent(itemDescription);
     return this.httpClient.get(
       `${this.estimateLineItemBaseURI}/v2/assemblylineitem/records/exists` +
-      `?estimateId=${estimateId}` +
-      `&itemDescription=${encodedDescription}` +
-      (originalItemId != null ? `&originalItemId=${originalItemId}` : '')
+        `?estimateId=${estimateId}` +
+        `&itemDescription=${encodedDescription}` +
+        (originalItemId != null ? `&originalItemId=${originalItemId}` : '')
     );
   }
 }

@@ -1,7 +1,12 @@
 import { Injectable } from '@angular/core';
 import { AssemblyCategory, CalculationBaseType, Catalog, ContentItem } from '@hcworkspace/data-models/estimate-models';
-import { Assembly, AssemblyItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
-import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import {
+  Assembly,
+  AssemblyComponentUpdate,
+  AssemblyItem,
+  NewAssemblyComponent,
+} from '@hcworkspace/hcui/takeoff/assemblies/model';
+import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
 import { Guid } from 'guid-typescript';
 import { MeasureType } from '@hcworkspace/shared/estimating/content/assembly-library/model';
 
@@ -206,5 +211,43 @@ export class AssemblyMapperService {
     });
 
     return assemblyItems;
+  }
+
+  mapAssemblyItemToNewAssemblyComponent(item: AssemblyItem): NewAssemblyComponent {
+    return {
+      id: item.assemblyItemId,
+      catalog: item.catalog,
+      catalogNumber: item.catalogNumber,
+      color: item.componentProperties?.color,
+      itemDescription: item.itemDescription,
+      finish: item.componentProperties?.finish,
+      installationType: item.componentProperties?.installationType,
+      itemId: item.itemId,
+      itemType: item.itemType,
+      laborValues: item.laborValues,
+      labor: item.laborHours,
+      laborQuantity: item.laborQuantity,
+      manufacturer: item.manufacturer,
+      material: item.material,
+      measureType: item.measureType,
+      unitPrice: item.unitPrice,
+      priceQuantity: item.priceQuantity,
+      sizeString: item.size,
+      netPrice: item.netPrice,
+      discountMultiplier: item.discountMultiplier,
+      priceOrigin: item.priceOrigin,
+      laborOrigin: item.laborOrigin,
+      laborType: item.laborType,
+      origin: Origin.Manual,
+    };
+  }
+
+  mapAssemblyItemToAssemblyComponentUpdate(item: AssemblyItem): AssemblyComponentUpdate {
+    return {
+      id: item.assemblyItemId,
+      calculationBaseType: item.calculationBase,
+      itemFrequency : item.frequency,
+      itemQuantity : item.quantity,
+    }
   }
 }

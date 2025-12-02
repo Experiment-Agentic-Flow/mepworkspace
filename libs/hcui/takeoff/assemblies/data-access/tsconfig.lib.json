@@ -17,6 +17,6 @@
     "enableResourceInlining": true
   },
   "exclude": ["src/test.ts","jest.config.ts", "**/*.spec.ts"],
-  "include": ["**\\*.ts"]
+  "include": ["**\\*.ts", "../model/src/lib/models/update-assembly-line-item.ts"]
 }
 

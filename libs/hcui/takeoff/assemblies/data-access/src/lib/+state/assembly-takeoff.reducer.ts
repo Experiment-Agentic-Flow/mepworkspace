@@ -1,5 +1,11 @@
-import { AssemblyCategory, AssemblyType, CalculationBaseType, Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { AssemblyItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
+import {
+  AssemblyCategory,
+  AssemblyType,
+  CalculationBaseType,
+  Catalog,
+  ItemMeasureType,
+} from '@hcworkspace/data-models/estimate-models';
+import { AssemblyChangeTracking, AssemblyItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import * as AssemblyCalc from '@hcworkspace/hcui/takeoff/assemblies/util';
 import { CoreTakeoffAction } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { createReducer, on } from '@ngrx/store';
@@ -7,12 +13,19 @@ import { cloneDeep } from 'lodash';
 import * as SharedAssemblyTakeoffAction from './shared/assembly-takeoff.actions';
 import * as AssemblyAction from './assembly/assembly.actions';
 import * as AssemblyItemsAction from './assembly-items/assembly-items.actions';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import {
+  trackComponentAdded,
+  trackComponentUpdated,
+  trackComponentRemoved,
+  trackHeaderUpdated,
+} from '@hcworkspace/hcui/takeoff/assemblies/util';
 export const ASSEMBLY_TAKEOFF_FEATURE_KEY = 'assemblyTakeoff';
 
 export interface AssemblyTakeoffState {
   contentCatalog: string;
   assemblyType: AssemblyType | undefined;
-  assemblyCategory: AssemblyCategory | undefined; 
+  assemblyCategory: AssemblyCategory | undefined;
   assemblyItems: AssemblyItem[] | undefined;
   assemblyCount: number;
   assemblyLength: number;
@@ -20,6 +33,8 @@ export interface AssemblyTakeoffState {
   isExistingAssembly: boolean;
   isRecommendedAssembly: boolean;
   isAllAbsoluteAssembly: boolean; // Prevents saving all absolute assemblies in the db until proper support is added
+  assemblyChanges: AssemblyChangeTracking;
+  originalAssembly: EstimateLineItem | undefined;
 }
 
 export const initialState: AssemblyTakeoffState = {
@@ -33,6 +48,8 @@ export const initialState: AssemblyTakeoffState = {
   isExistingAssembly: false,
   isRecommendedAssembly: false,
   isAllAbsoluteAssembly: false,
+  assemblyChanges: undefined,
+  originalAssembly: undefined,
 };
 
 export interface AssemblyTakeoffPartialState {
@@ -53,10 +70,12 @@ export const assemblyTakeoffReducer = createReducer(
     isExistingAssembly: false,
     isRecommendedAssembly: true,
   })),
-  on(SharedAssemblyTakeoffAction.assemblySelectedForEdit, (state) => ({
+  on(SharedAssemblyTakeoffAction.assemblySelectedForEdit, (state, action) => ({
     ...state,
+    assemblyChanges: {},
     isExistingAssembly: true,
     isRecommendedAssembly: false,
+    originalAssembly: action.assembly,
   })),
   on(AssemblyAction.assemblyLoaded, (state, action) => ({
     ...state,
@@ -96,44 +115,53 @@ export const assemblyTakeoffReducer = createReducer(
       };
     }),
   })),
-  on(AssemblyAction.assemblyCountChanged, (state, action) => ({
-    ...state,
-    assemblyCount: action.count,
-    assemblyItems: (state.assemblyItems ?? []).map((item) => {
-      let totalQuantity = item.totalQuantity ?? 0;
+  on(AssemblyAction.assemblyCountChanged, (state, action) => {
+    var assemblyChanges = trackHeaderUpdated(state.assemblyChanges, { count: action.count });
 
-      if (item.calculationBase === CalculationBaseType.Count) {
-        if (typeof action.count === 'number' && !Number.isNaN(action.count)) {
-          totalQuantity = (item.quantity * action.count) / item.frequency;
-        } else {
-          totalQuantity = 0;
+    return {
+      ...state,
+      assemblyChanges,
+      assemblyCount: action.count,
+      assemblyItems: (state.assemblyItems ?? []).map((item) => {
+        let totalQuantity = item.totalQuantity ?? 0;
+
+        if (item.calculationBase === CalculationBaseType.Count) {
+          if (typeof action.count === 'number' && !Number.isNaN(action.count)) {
+            totalQuantity = (item.quantity * action.count) / item.frequency;
+          } else {
+            totalQuantity = 0;
+          }
         }
-      }
 
-      return { ...item, totalQuantity: totalQuantity };
-    }),
-  })),
-  on(AssemblyAction.assemblyLengthChanged, (state, action) => ({
-    ...state,
-    assemblyLength: action.length,
-    assemblyItems: (state.assemblyItems ?? []).map((item) => {
-      let totalQuantity = item.totalQuantity ?? 0;
+        return { ...item, totalQuantity: totalQuantity };
+      }),
+    };
+  }),
+  on(AssemblyAction.assemblyLengthChanged, (state, action) => {
+    var assemblyChanges = trackHeaderUpdated(state.assemblyChanges, { length: action.length });
 
-      if (item.calculationBase === CalculationBaseType.Length) {
-        if (typeof action.length === 'number' && !Number.isNaN(action.length)) {
-          totalQuantity = (item.quantity * action.length) / item.frequency;
-        } else {
-          totalQuantity = 0;
+    return {
+      ...state,
+      assemblyChanges: assemblyChanges,
+      assemblyLength: action.length,
+      assemblyItems: (state.assemblyItems ?? []).map((item) => {
+        let totalQuantity = item.totalQuantity ?? 0;
+
+        if (item.calculationBase === CalculationBaseType.Length) {
+          if (typeof action.length === 'number' && !Number.isNaN(action.length)) {
+            totalQuantity = (item.quantity * action.length) / item.frequency;
+          } else {
+            totalQuantity = 0;
+          }
         }
-      }
 
-      return { ...item, totalQuantity: totalQuantity };
-    }),
-  })),
+        return { ...item, totalQuantity: totalQuantity };
+      }),
+    };
+  }),
   on(AssemblyItemsAction.assemblyItemHowManyChanged, (state, action) => {
     const items: AssemblyItem[] = cloneDeep(state.assemblyItems);
     const item = items.find((item) => item.assemblyItemId === action.assemblyItemId);
-
     if (!!item) {
       if (item.calculationBase === CalculationBaseType.Count) {
         item.totalQuantity = AssemblyCalc.calculateCountBasedTotalQuantity(
@@ -155,8 +183,13 @@ export const assemblyTakeoffReducer = createReducer(
       item.quantityManuallyChanged = true;
     }
 
+    var assemblyChanges = trackComponentUpdated(state.assemblyChanges, item.assemblyItemId, {
+      quantity: action.count,
+    });
+
     return {
       ...state,
+      assemblyChanges,
       contentCatalog: Catalog.EstimateAssembly,
       assemblyItems: items,
     };
@@ -184,13 +217,16 @@ export const assemblyTakeoffReducer = createReducer(
       }
     }
 
+    var assemblyChanges = trackComponentUpdated(state.assemblyChanges, item.assemblyItemId, {
+      frequency: action.frequency,
+    });
     return {
       ...state,
+      assemblyChanges,
       contentCatalog: Catalog.EstimateAssembly,
       assemblyItems: items,
     };
   }),
-
   on(AssemblyItemsAction.assemblyItemCalculationBaseChanged, (state, action) => {
     const items: AssemblyItem[] = cloneDeep(state.assemblyItems);
     const item = items.find((item) => item.assemblyItemId === action.assemblyItemId);
@@ -222,8 +258,12 @@ export const assemblyTakeoffReducer = createReducer(
       item.totalQuantity = totalQuantity;
     }
 
+    var assemblyChanges = trackComponentUpdated(state.assemblyChanges, item.assemblyItemId, {
+      calculationBase: action.calculationBase,
+    });
     return {
       ...state,
+      assemblyChanges,
       contentCatalog: Catalog.EstimateAssembly,
       assemblyItems: items,
       assemblyType: AssemblyCalc.recalculateAssemblyTypeCalculationBase(items),
@@ -266,8 +306,11 @@ export const assemblyTakeoffReducer = createReducer(
 
     items.unshift(assemblyItem);
 
+    var assemblyChanges = trackComponentAdded(state.assemblyChanges, assemblyItem);
+
     return {
       ...state,
+      assemblyChanges,
       assemblyItems: items,
       assemblyType: AssemblyCalc.recalculateAssemblyTypeCalculationBase(items),
       contentCatalog: Catalog.EstimateAssembly,
@@ -304,8 +347,11 @@ export const assemblyTakeoffReducer = createReducer(
 
     items.unshift(assemblyItem);
 
+    var assemblyChanges = trackComponentAdded(state.assemblyChanges, assemblyItem);
+
     return {
       ...state,
+      assemblyChanges,
       contentCatalog: Catalog.EstimateAssembly,
       assemblyItems: items,
       assemblyType: AssemblyCalc.recalculateAssemblyTypeCalculationBase(items),
@@ -315,18 +361,25 @@ export const assemblyTakeoffReducer = createReducer(
   on(AssemblyItemsAction.assemblyItemDeleted, (state, action) => {
     const items = state.assemblyItems.filter((assemblyItem) => assemblyItem.assemblyItemId !== action.assemblyItemId);
 
+    var assemblyChanges = trackComponentRemoved(state.assemblyChanges, action.assemblyItemId);
+
     return {
       ...state,
+      assemblyChanges,
       contentCatalog: Catalog.EstimateAssembly,
       assemblyItems: [...items],
       assemblyType: AssemblyCalc.recalculateAssemblyTypeCalculationBase(items),
       isAllAbsoluteAssembly: AssemblyCalc.isAllAbsoluteAssembly(items),
     };
   }),
-  on(CoreTakeoffAction.descriptionUpdated, (state, action) => ({
-    ...state,
-    contentCatalog: Catalog.EstimateAssembly,
-  }))
+  on(CoreTakeoffAction.descriptionUpdated, (state, action) => {
+    var assemblyChanges = trackHeaderUpdated(state.assemblyChanges, { description: action.description });
+    return {
+      ...state,
+      assemblyChanges,
+      contentCatalog: Catalog.EstimateAssembly,
+    };
+  })
 );
 
 /**
@@ -353,7 +406,7 @@ const alignCalculationBase = (
   }
 };
 
-// this method is used to determine the calculation base of an assembly item  
+// this method is used to determine the calculation base of an assembly item
 const getCalculationBase = (assemblyItem: AssemblyItem): CalculationBaseType => {
   //Fallback to Count
   let calculationBase = CalculationBaseType.Count;

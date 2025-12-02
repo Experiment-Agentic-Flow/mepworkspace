@@ -80,7 +80,7 @@ export function createCustomLoad(options: GridStateStoringOptions, columns?: any
     {
       const userSettings = options.userSettingsApi.userSettings()?.[options.storageKey];
 
-      if (columns && extractDataFields(columns).length !== userSettings.columns.length) {
+      if (columns && extractDataFields(columns).length !== userSettings?.columns.length) {
         return undefined;
       }
 
