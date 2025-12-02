@@ -31,13 +31,13 @@ import { AddTakeoffWorkflow } from '../models/add-takeoff-workflow.enum';
 @Injectable()
 export class QuantityTakeoffGridsNewRowManagementService {
   private newRowGridInstance: dxDataGrid;
-  private isNewRowInValidSubject = new Subject<boolean>();
+  private isNewRowValidSubject = new Subject<boolean>();
   private currentAnnotationLinkingInfo: QuantityTakeoffAnnotationLinkingInfo;
 
   private selectedDrawing: Drawing;
   private annotationGroups: AnnotationGroup[] = [];
 
-  readonly isNewRowInValid$ = this.isNewRowInValidSubject.asObservable();
+  readonly isNewRowValid$ = this.isNewRowValidSubject.asObservable();
 
   constructor(
     private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
@@ -65,15 +65,19 @@ export class QuantityTakeoffGridsNewRowManagementService {
 
   validateNewRow(e: EditorPreparingEvent) {
     if (e.parentType === 'dataRow' && !e.row.data.id) {
+      this.validateNewRowData(e.row.data);
+
       const defaultValueChangeHandler = e.editorOptions.onValueChanged;
       e.editorOptions.onValueChanged = (args) => {
         defaultValueChangeHandler(args);
 
-        this.isNewRowInValidSubject.next(
-          !e.row.data?.itemDescription || e.row.data.itemDescription.trim().length === 0
-        );
+        this.validateNewRowData(e.row.data);
       };
     }
+  }
+
+  private validateNewRowData(rowData: Partial<ConnectFileItem>) {
+    this.isNewRowValidSubject.next(!!rowData?.itemDescription && rowData.itemDescription.trim().length > 0);
   }
 
   linkAnnotationToField(fieldName: string, quantityAnnotationType: QuantityAnnotationType) {

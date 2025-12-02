@@ -274,8 +274,8 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   }
 
   onAddTakeoffCommit() {
-    this.quantityTakeoffGridsNewRowManagementService.commitNewRowChanges();
     this.beginCustomLoading();
+    this.quantityTakeoffGridsNewRowManagementService.commitNewRowChanges();
     this.quantityTakeoffGridsCoordinatorService.setActiveAddTakeoffWorkflow(AddTakeoffWorkflow.None);
   }
 
@@ -1289,8 +1289,8 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         text: this.translocoService.translate(featureScopeName + '.addTakeoff.commit'),
         disableItem$: combineLatest([
           this.quantityTakeoffGridsCoordinatorService.activeAddTakeoffWorkflow$,
-          this.quantityTakeoffGridsNewRowManagementService.isNewRowInValid$,
-        ]).pipe(map(([workflow, isInvalid]) => workflow !== AddTakeoffWorkflow.None && isInvalid)),
+          this.quantityTakeoffGridsNewRowManagementService.isNewRowValid$,
+        ]).pipe(map(([workflow, isValid]) => workflow !== AddTakeoffWorkflow.None && !isValid)),
         itemClicked: (_) => this.onAddTakeoffCommit(),
         hideItem$: this.quantityTakeoffGridsCoordinatorService.activeAddTakeoffWorkflow$.pipe(
           map((workflow) => workflow === AddTakeoffWorkflow.None)

@@ -143,7 +143,7 @@ describe('QuantityTakeoffGridsNewRowManagementService', () => {
       expect(newRowData.length.value).toEqual(10);
     });
 
-     it('should not update value in new row other count or length when takeoffInProgressQty changes', () => {
+    it('should not update value in new row other count or length when takeoffInProgressQty changes', () => {
       service.linkAnnotationToField('area', QuantityAnnotationType.area);
 
       takeoffInProgressQtySignal.set({ countedLength: 10 } as Quantities);
@@ -293,7 +293,7 @@ describe('QuantityTakeoffGridsNewRowManagementService', () => {
       expect(typeof event.editorOptions.onValueChanged).toEqual('function');
     });
 
-    it('should new row invalid when itemDescription is empty', (done) => {
+    it('should new row is not valid when itemDescription is empty', () => {
       const defaultValueChangeHandler = jest.fn();
       const event = {
         parentType: 'dataRow',
@@ -307,16 +307,18 @@ describe('QuantityTakeoffGridsNewRowManagementService', () => {
         },
       } as any;
 
-      service.isNewRowInValid$.subscribe((isInvalid) => {
-        expect(isInvalid).toBeTruthy();
-        done();
+      let isValidResponse: boolean;
+      service.isNewRowValid$.subscribe((isValid) => {
+        isValidResponse = isValid;
       });
 
       service.validateNewRow(event);
       event.editorOptions.onValueChanged({});
+
+      expect(isValidResponse).toBeFalsy();
     });
 
-    it('should new row invalid when itemDescription is only whitespace', (done) => {
+    it('should new row is not valid when itemDescription is only whitespace', () => {
       const defaultValueChangeHandler = jest.fn();
       const event = {
         parentType: 'dataRow',
@@ -330,16 +332,18 @@ describe('QuantityTakeoffGridsNewRowManagementService', () => {
         },
       } as any;
 
-      service.isNewRowInValid$.subscribe((isInvalid) => {
-        expect(isInvalid).toBeTruthy();
-        done();
+      let isValidResponse: boolean;
+      service.isNewRowValid$.subscribe((isValid) => {
+        isValidResponse = isValid;
       });
 
       service.validateNewRow(event);
       event.editorOptions.onValueChanged({});
+
+      expect(isValidResponse).toBeFalsy();
     });
 
-    it('should new row invalid when itemDescription is undefined', (done) => {
+    it('should new row is not valid when itemDescription is undefined', () => {
       const defaultValueChangeHandler = jest.fn();
       const event = {
         parentType: 'dataRow',
@@ -353,16 +357,18 @@ describe('QuantityTakeoffGridsNewRowManagementService', () => {
         },
       } as any;
 
-      service.isNewRowInValid$.subscribe((isInvalid) => {
-        expect(isInvalid).toBeTruthy();
-        done();
+      let isValidResponse: boolean;
+      service.isNewRowValid$.subscribe((isValid) => {
+        isValidResponse = isValid;
       });
 
       service.validateNewRow(event);
       event.editorOptions.onValueChanged({});
+
+      expect(isValidResponse).toBeFalsy();
     });
 
-    it('should new row valid when itemDescription has valid text', (done) => {
+    it('should new row valid when itemDescription has valid text', () => {
       const defaultValueChangeHandler = jest.fn();
       const event = {
         parentType: 'dataRow',
@@ -376,13 +382,15 @@ describe('QuantityTakeoffGridsNewRowManagementService', () => {
         },
       } as any;
 
-      service.isNewRowInValid$.subscribe((isInvalid) => {
-        expect(isInvalid).toBeFalsy();
-        done();
+      let isValidResponse: boolean;
+      service.isNewRowValid$.subscribe((isValid) => {
+        isValidResponse = isValid;
       });
 
       service.validateNewRow(event);
       event.editorOptions.onValueChanged({});
+
+      expect(isValidResponse).toBeTruthy();
     });
 
     it('should not validate existing row with id', () => {
