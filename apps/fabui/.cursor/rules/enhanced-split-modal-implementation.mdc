@@ -1,7 +1,7 @@
 # Enhanced Split Modal Implementation - Angular CorsaF Style
 
 > **Implementation Date:** October 31, 2025  
-> **Component Location:** `libs/fabui/learning/feature/src/lib/components/planner/enhanced-split-modal/`
+> **Component Location:** `libs/fabui/sandbox/feature/src/lib/components/planner/enhanced-split-modal/`
 
 ## 📋 Overview
 
@@ -55,7 +55,7 @@ Successfully implemented a **CorsaF-style enhanced split modal** in Angular that
 ### Component Structure
 
 ```
-libs/fabui/learning/feature/src/lib/components/planner/
+libs/fabui/sandbox/feature/src/lib/components/planner/
 ├── enhanced-split-modal/
 │   ├── enhanced-split-modal.component.ts    # Component logic
 │   ├── enhanced-split-modal.component.html  # Template with dropdowns
@@ -69,7 +69,7 @@ libs/fabui/learning/feature/src/lib/components/planner/
 **New Model Added:**
 
 ```typescript
-// libs/fabui/learning/data-access/src/lib/models/work-package.model.ts
+// libs/fabui/sandbox/data-access/src/lib/models/work-package.model.ts
 
 export interface WorkPackageSplitPart {
   id: string;              // Unique ID for this split part row
