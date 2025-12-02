@@ -7,7 +7,7 @@ import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
-import { AiSchedulesPreviewPanelComponent } from './ai-schedules-preview-panel-item.component';
+import { AiSchedulesPreviewPanelItemComponent } from './ai-schedules-preview-panel-item.component';
 import { By } from '@angular/platform-browser';
 import { AISchedule, ScheduleCategory } from '@hcworkspace/shared/estimating/schedules/model';
 import { SchedulesFacade } from '@hcworkspace/shared/estimating/schedules/data-access';
@@ -72,18 +72,14 @@ class MockTranslocoDirective implements OnInit {
 }
 
 
-describe('AiSchedulesPreviewPanelComponent   ', () => {
-  let component: AiSchedulesPreviewPanelComponent;
-  let fixture: ComponentFixture<AiSchedulesPreviewPanelComponent>;
-  let selectedDrawingSignal: WritableSignal<Drawing>;
-  let aiSchedulesSignal: WritableSignal<AISchedule[]>;
+describe('AiSchedulesPreviewPanelItemComponent   ', () => {
+  let component: AiSchedulesPreviewPanelItemComponent;
+  let fixture: ComponentFixture<AiSchedulesPreviewPanelItemComponent>;
   let schedulesFacade: SchedulesFacade;
   let mockTranslations: any;
   let translocoServiceMock: TranslocoService;
 
   beforeEach(async () => {
-    selectedDrawingSignal = signal(null);
-    aiSchedulesSignal = signal([]);
 
     translocoServiceMock = <any>{
       selectTranslateObject: jest.fn().mockImplementation((key: string) => {
@@ -138,7 +134,7 @@ describe('AiSchedulesPreviewPanelComponent   ', () => {
 
     await TestBed.configureTestingModule({
       imports: [
-        AiSchedulesPreviewPanelComponent,
+        AiSchedulesPreviewPanelItemComponent,
         FeatureToggleModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
@@ -166,7 +162,7 @@ describe('AiSchedulesPreviewPanelComponent   ', () => {
         },
       ],
     })  
-    .overrideComponent(AiSchedulesPreviewPanelComponent, {
+    .overrideComponent(AiSchedulesPreviewPanelItemComponent, {
       remove: { 
          imports: [
           MockNgSelectComponent, 
@@ -184,7 +180,7 @@ describe('AiSchedulesPreviewPanelComponent   ', () => {
       }
     })
     // Call 2: Handle Providers (Set) - Must be separate!
-    .overrideComponent(AiSchedulesPreviewPanelComponent, {
+    .overrideComponent(AiSchedulesPreviewPanelItemComponent, {
       set: {
         providers: [
           { provide: TranslocoService, useValue: translocoServiceMock }
@@ -200,7 +196,7 @@ describe('AiSchedulesPreviewPanelComponent   ', () => {
   });
 
   function initComponent() {
-    fixture = TestBed.createComponent(AiSchedulesPreviewPanelComponent);
+    fixture = TestBed.createComponent(AiSchedulesPreviewPanelItemComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
     return component;
@@ -208,28 +204,6 @@ describe('AiSchedulesPreviewPanelComponent   ', () => {
 
   it('should create', () => {
     expect(initComponent()).toBeTruthy();
-  });
-
-  describe('Panel Visibility', () => {
-    it('should show the panel when scheduleLoaded is true', () => {
-      initComponent();
-      component.scheduleLoaded = true;
-
-      fixture.detectChanges();  
-      const panelElement = fixture.debugElement.query(By.css('#ai-designations-preview-panel'));
-      
-      expect(panelElement).toBeTruthy();
-    });
-
-    it('should not show the panel when scheduleLoaded is false', () => {
-      initComponent();
-      component.scheduleLoaded = false;
-
-      fixture.detectChanges();  
-
-      const panelElement = fixture.debugElement.query(By.css('#ai-designations-preview-panel'));
-      expect(panelElement).toBeFalsy();
-    });
   });
 
   describe('translate scheduled categories and sort', () => {
@@ -278,44 +252,86 @@ describe('AiSchedulesPreviewPanelComponent   ', () => {
 
 
   describe('On Selected Drawing change', () => {
-    it('should show the schedule grid and Schedule name if schedule loaded is true', () => {
-      initComponent();
-      component.scheduleLoaded = true;
-      component.currentSchedule = {
+    it('should show the schedule grid and Schedule name', () => {
+      initComponent(); 
+      fixture.componentRef.setInput('currentSchedule', {
         id: '1',
         name: 'Schedule 1',
         drawingId: '1234',
         designations: [{ id: '1', description: 'Designation 1' }],
-      };
+      });     
       fixture.detectChanges();
 
-      const previewPanel = fixture.debugElement.query(By.css('#ai-designations-preview-panel'));
+      const previewPanel = fixture.debugElement.query(By.css('#ai-designations-preview-panel-item-1'));
 
       expect(previewPanel).toBeTruthy();
     });
+    
+  });
 
-    it('should not show the schedule grid and Schedule name if schedule loaded is false', () => {
-      initComponent();
-      component.scheduleLoaded = false;
-      component.currentSchedule = {
+   describe('showScheduleCategories ', () => {
+    it('should show the Category if showScheduleCategories is true', () => {
+      initComponent(); 
+      fixture.componentRef.setInput('showScheduleCategories', true);
+      fixture.componentRef.setInput('currentSchedule', {
         id: '1',
         name: 'Schedule 1',
         drawingId: '1234',
         designations: [{ id: '1', description: 'Designation 1' }],
-      };
+      });     
       fixture.detectChanges();
 
-      const previewPanel = fixture.debugElement.query(By.css('#ai-designations-preview-panel'));
+      const categoryLabel = fixture.debugElement.query(By.css('.category-name'));
+      const categoryDropDown = fixture.debugElement.query(By.css('#scheduleCategorySelect-1'));
 
-      expect(previewPanel).toBeFalsy();
+      expect(categoryLabel).toBeTruthy();
+      expect(categoryDropDown).toBeTruthy();
     });
+
+    it('should show the Category if showScheduleCategories is false', () => {
+      initComponent(); 
+      fixture.componentRef.setInput('showScheduleCategories', false);
+      fixture.componentRef.setInput('currentSchedule', {
+        id: '1',
+        name: 'Schedule 1',
+        drawingId: '1234',
+        designations: [{ id: '1', description: 'Designation 1' }],
+      });     
+      fixture.detectChanges();
+
+      const categoryLabel = fixture.debugElement.query(By.css('.category-name'));
+      const categoryDropDown = fixture.debugElement.query(By.css('#scheduleCategorySelect-1'));
+      expect(categoryLabel).toBeFalsy();
+      expect(categoryDropDown).toBeFalsy();
+    });
+    
+  });
+
+  describe('currentScheduleCategory ', () => {
+    it('should show the schedule grid and Schedule name', () => {
+      initComponent(); 
+      fixture.componentRef.setInput('currentSchedule', {
+        id: '1',
+        name: 'Schedule 1',
+        drawingId: '1234',
+        designations: [{ id: '1', description: 'Designation 1' }],
+      });     
+      fixture.detectChanges();
+
+      const previewPanel = fixture.debugElement.query(By.css('#ai-designations-preview-panel-item-1'));
+
+      expect(previewPanel).toBeTruthy();
+    });
+    
   });
 
   describe('onCategoryChange', () => {
     it('should call schedulesFacade.updateScheduleCategory with correct parameters', () => {
       initComponent();
-      component.currentSchedule = {id: 'schedule-123', name: 'Test Schedule', drawingId: 'drawing-123', designations: []};
+      fixture.componentRef.setInput('currentSchedule', {id: 'schedule-123', name: 'Test Schedule', drawingId: 'drawing-123', designations: []});     
+      fixture.detectChanges();
       const mockNewCategory = ScheduleCategory.controlsAndSensors;  
+
       component.onCategoryChange({ key: mockNewCategory, value: 'Controls and Sensors' });
 
       expect(schedulesFacade.updateScheduleCategory).toHaveBeenCalledWith('schedule-123', mockNewCategory);
