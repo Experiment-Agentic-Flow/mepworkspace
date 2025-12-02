@@ -85,8 +85,8 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
   ngOnChanges(changes: any) {
     if (
       changes.gridState &&
-      changes.gridState.currentValue &&
-      !this.isEqual(changes['gridState'].currentValue, changes['gridState'].previousValue)
+      (changes.gridState.isFirstChange() ||
+        !this.isEqual(changes.gridState.currentValue, changes.gridState.previousValue))
     ) {
       this.setGridState();
     }
@@ -108,13 +108,6 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
 
   private setGridState() {
     this.elementGrid.dxGrid?.instance.state(this.gridState);
-    this.gridState?.columns?.forEach((col) => {
-      this.elementGrid.dxGrid?.instance.columnOption(
-        col.dataField,
-        'width',
-        col.visibleWidth === 'auto' ? col.width : col.visibleWidth
-      );
-    });
   }
 
   private setUpGridOptions() {
