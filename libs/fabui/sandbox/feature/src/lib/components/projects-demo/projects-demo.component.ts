@@ -59,14 +59,14 @@ interface SelectOption {
 })
 export class ProjectsDemoComponent implements OnInit {
   /**
-   * Corsa Feature Flags: Granular control for each UI enhancement
-   * Engineering can implement and remove flags incrementally as features complete
+   * UI Flags: Granular control for each UI enhancement
+   * Engineering can turn on as features are completed
    */
-  showStatsCards = () => true; // Always show stats cards in demo
-  showFiltersToolbar = () => true; // Always show filters toolbar in demo
-  showViewToggle = () => true; // Always show view toggle in demo
-  showAdvancedModal = () => true; // Always show advanced modal in demo
-  showEnhancedCards = () => true; // Always show enhanced cards in demo
+  showStatsCards = true; // Show stats cards?
+  showFiltersToolbar = true; // Show filters toolbar?
+  showViewToggle = true; // Show view toggle?
+  showAdvancedModal = true; // Show advanced modal?
+  showEnhancedCards = true; // Show enhanced cards?
 
   projects = signal<Project[]>([]);
   filteredProjects = signal<Project[]>([]);
@@ -252,6 +252,9 @@ export class ProjectsDemoComponent implements OnInit {
     public dataAccessFacade: DataAccessFacade,
     private router: Router
   ) {
+    this.dataAccessFacade.setSandboxMode(true); // Enable sandbox (WIP/testing) mode
+    this.dataAccessFacade.setMockDataMode(true); // Mock data (rather than real API endpoints)
+
     // Subscribe to projects from the store
     this.dataAccessFacade.projects$.pipe(takeUntilDestroyed()).subscribe((projects: Project[]) => {
       this.projects.set(projects);
@@ -265,9 +268,6 @@ export class ProjectsDemoComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.dataAccessFacade.setSandboxMode(true);
-    this.dataAccessFacade.setMockDataMode(true);
-
     // Load projects
     this.dataAccessFacade.getProjects();
   }
@@ -981,8 +981,12 @@ export class ProjectsDemoComponent implements OnInit {
   // Navigate to project details
   onProjectClick(project: Project): void {
     const slug = projectNameToSlug(project.name);
-    // Navigate to sandbox project details (not main projects)
-    this.router.navigate(['/sandbox/projects', slug]);
+    if (this.dataAccessFacade.sandboxMode()) {
+      // Navigate to sandbox project details (not main projects)
+      this.router.navigate(['/sandbox/projects', slug]);
+    } else {
+      // this.router.navigate(['/projects', slug]);
+    }
   }
 
   // Handle DataGrid row click
