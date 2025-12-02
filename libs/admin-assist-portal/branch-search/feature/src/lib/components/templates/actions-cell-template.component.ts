@@ -1,5 +1,4 @@
 import { Component } from "@angular/core";
-import { StateService } from "../../application-services/state.service";
 import { Router } from "@angular/router";
 import { AdminAssistPortalRoutes } from '@hcworkspace/admin-assist-portal/settings/admin-assist-portal-routes';
 
@@ -27,7 +26,7 @@ import { AdminAssistPortalRoutes } from '@hcworkspace/admin-assist-portal/settin
   standalone: false
 })
 export class ActionsCellTemplateComponent {
-  constructor(private stateService: StateService, private router: Router) {}
+  constructor(private router: Router) {}
 
   navigateToBranchConfig(isDeveloper: boolean = false) {
     if(isDeveloper) {
