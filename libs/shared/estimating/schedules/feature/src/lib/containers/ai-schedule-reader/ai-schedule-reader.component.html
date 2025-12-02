@@ -44,16 +44,16 @@
             (leftPanelClose)="onCloseSchedulesPanel()"
             class="canvas-layout"
           >
-            @for (schedule of aiSchedules; track $index) {
-              <mep-ai-schedules-preview-panel
-                class="canvas-layout-left-panel"
-                *ngIf="showPreviewPanel()"
-                leftCanvasPanel
-                [scheduleLoaded]="scheduleLoaded"
-                [currentSchedule]="schedule"
-                [showScheduleCategories]="showScheduleCategories"
-              ></mep-ai-schedules-preview-panel>
-            }
+            
+            <mep-ai-schedules-preview-panel
+              class="canvas-layout-left-panel"
+              *ngIf="showPreviewPanel()"
+              leftCanvasPanel
+              [aiSchedules]="aiSchedules"
+              [scheduleLoaded]="scheduleLoaded"
+              [showScheduleCategories]="showScheduleCategories"
+            ></mep-ai-schedules-preview-panel>
+            
             <mep-canvas-lasso-toolbar
               *ngIf="showPreviewPanel()"
               id="canvasLassoToolbar"
@@ -66,7 +66,7 @@
               [getAiSchedulesSuccess]="getAiSchedulesSuccess"
               [noResultsFound]="noResultsFound"
               [aiSchedules]="aiSchedules"
-              [currentSchedule]="schedulesFacade.currentSchedule()"
+              [currentSchedule]="currentSchedule"
             ></mep-selection-rectangle-buttons-manager>
 
             <mep-canvas
