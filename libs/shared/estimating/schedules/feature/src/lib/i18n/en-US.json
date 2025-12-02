@@ -1,5 +1,6 @@
 {
   "scheduleReader": {
+    "description": "Description",
     "processSchedulesButton": "Create Designations",
     "cancel": "Cancel",
     "createDesignationsFromListTitle": "Create Designations from Schedules",
@@ -12,5 +13,43 @@
     "getAiDesignationsFailed": "There was a problem attempting to read the designations, please try again",
     "page": "page",
     "schedule": "Schedule"
+  },
+  "scheduleCategories": {
+   "communications": "Communications",
+    "conduitsAndRaceways": "Conduits and Raceways",
+    "controlsAndSensors": "Controls and Sensors",
+    "dampers": "Dampers",
+    "ductwork": "Ductwork",
+    "expansionTanks": "Expansion Tanks",
+    "fansAndBlowers": "Fans and Blowers",
+    "filters": "Filters",
+    "fireAlarm": "Fire Alarm",
+    "fireProtectionSystems": "Fire Protection Systems",
+    "fittings": "Fittings",
+    "grillesAndDiffusers": "Grilles and Diffusers",
+    "heatExchangers": "Heat Exchangers",
+    "hvacSystems": "HVAC Systems",
+    "insulation": "Insulation",
+    "lightingFixtures": "Lighting Fixtures",
+    "mechanicalEquipment": "Mechanical Equipment",
+    "meters": "Meters",
+    "motorizedAndHVACEquipment": "Motorized and HVAC Equipment",
+    "motorsAndControls": "Motors and Controls",
+    "outletsAndReceptacles": "Outlets and Receptacles",
+    "pipingSystems": "Piping Systems",
+    "plumbingFixtures": "Plumbing Fixtures",
+    "powerDistributionEquipment": "Power Distribution Equipment",
+    "pumps": "Pumps",
+    "security": "Security",
+    "switchesAndSensors": "Switches and Sensors",
+    "tanksAndStorage": "Tanks and Storage",
+    "terminalUnits": "Terminal Units",
+    "trapsAndDrains": "Traps and Drains",
+    "valves": "Valves",
+    "ventsAndLouvers": "Vents and Louvers"
+  },
+  "previewPanel": {
+    "category": "Category",
+    "selectCategory": "Select category"
   }
 }

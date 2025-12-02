@@ -151,7 +151,8 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   @Input() hasGraphicalTakeoff: boolean = false;
   @Output() selectedItemId = new EventEmitter<string>();
   @Output() editSelectedRowClicked = new EventEmitter<EstimateLineItem>();
-  @Output() replaceSelectedRowClicked = new EventEmitter<EstimateLineItem>();
+  @Output() replaceItemClicked = new EventEmitter<EstimateLineItem>();
+  @Output() replaceAssemblyClicked = new EventEmitter<EstimateLineItem>();
   @Output() isMultipleDuplicateItemsPopUpVisible = new EventEmitter<boolean>();
   isChangeWorkBreakdownsPopUpVisible = output<boolean>();
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
@@ -731,7 +732,12 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   }
 
   replaceSelectedRow() {
-    this.replaceSelectedRowClicked.emit(this.selectedRows.value[0]);
+    const selectedRow = this.selectedRows.value[0];
+    if (selectedRow.isAssembly) {
+      this.replaceAssemblyClicked.emit(selectedRow);
+    } else {
+      this.replaceItemClicked.emit(selectedRow);
+    }
   }
 
   unlinkLineItemAnnotation() {
@@ -789,10 +795,14 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       (data.annotationGroupId &&
         (dataField === this.columnDefinitions.count.dataField ||
           dataField === this.columnDefinitions.length.dataField)) ||
-      // Cancel editing count for length-based items
-      (dataField === this.columnDefinitions.count.dataField && data.measureType === ItemMeasureType.Length) ||
-      // Cancel editing length for count-based items
-      (dataField === this.columnDefinitions.length.dataField && data.measureType === ItemMeasureType.Count);
+      // Cancel editing count for length only items
+      (dataField === this.columnDefinitions.count.dataField &&
+        data.assemblyType !== AssemblyType.LengthAndCount &&
+        data.measureType === ItemMeasureType.Length) ||
+      // Cancel editing length for count only items
+      (dataField === this.columnDefinitions.length.dataField &&
+        data.assemblyType !== AssemblyType.LengthAndCount &&
+        data.measureType === ItemMeasureType.Count);
 
     if (shouldCancelEditing) {
       e.cancel = true;

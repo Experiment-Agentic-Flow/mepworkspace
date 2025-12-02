@@ -57,8 +57,8 @@ export class ModelsFacade {
     private actions$: Actions
   ) {}
 
-  loadModels(estimateId: string) {
-    this.store.dispatch(ModelsActions.loadModels({ estimateId }));
+  loadModels(estimateId: string, includeFileDownloadURL: boolean) {
+    this.store.dispatch(ModelsActions.loadModels({ estimateId, includeFileDownloadURL: includeFileDownloadURL}));
   }
 
   addModelsButtonClicked() {

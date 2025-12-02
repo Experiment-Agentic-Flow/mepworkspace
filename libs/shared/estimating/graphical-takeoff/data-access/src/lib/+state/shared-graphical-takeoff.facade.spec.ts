@@ -10,17 +10,13 @@ import {
   LengthTakeoffAnnotation,
   UngroupedAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import {
-  AnnotationObjectInfo,
-  AnnotationSerializer,
-  SerializedAnnotationObject,
-} from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationObjectInfo, AnnotationSerializer } from '@hcworkspace/shared/estimating/annotations/util';
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { Estimate, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { SharedGraphicalTakeoffSettingsApi } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
 import {
   CanvasSettings,
@@ -517,6 +513,33 @@ describe('SharedGraphicalTakeoffFacade', () => {
           isExternal: true,
         })
       );
+    });
+  });
+
+  describe('highlightMeasurementOnHover', () => {
+    it('should dispatch action to highlight measurement on hover', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+      const measurementId = 'test-measurement-id';
+
+      subject.highlightMeasurementOnHover(measurementId);
+      expect(dispatchSpy).toHaveBeenCalledTimes(1);
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        SharedGraphicalTakeoffActions.highlightMeasurementOnHover({ measurementId })
+      );
+    });
+  });
+
+  describe('clearMeasurementHighlight', () => {
+    it('should dispatch action to clear measurement highlight', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.clearMeasurementHighlight();
+      expect(dispatchSpy).toHaveBeenCalledTimes(1);
+      expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.clearMeasurementHighlight());
     });
   });
 
@@ -1782,10 +1805,12 @@ describe('SharedGraphicalTakeoffFacade', () => {
       const dispatchSpy = jest.spyOn(store, 'dispatch');
       const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
 
-      facade.cancelSelectionRectangle("12345");
+      facade.cancelSelectionRectangle('12345');
 
       expect(dispatchSpy).toHaveBeenCalledTimes(1);
-      expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.cancelSelectionRectangle({rectangleId: "12345"}));
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        SharedGraphicalTakeoffActions.cancelSelectionRectangle({ rectangleId: '12345' })
+      );
     });
   });
 
@@ -1808,14 +1833,16 @@ describe('SharedGraphicalTakeoffFacade', () => {
       const dispatchSpy = jest.spyOn(store, 'dispatch');
       const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
 
-      facade.updateSelectionRectangleStatus(SelectionRectangleStatus.InProgress, "12345", "Schedule 1");
+      facade.updateSelectionRectangleStatus(SelectionRectangleStatus.InProgress, '12345', 'Schedule 1');
 
       expect(dispatchSpy).toHaveBeenCalledTimes(1);
-      expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.updateSelectionRectangleStatus({
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        SharedGraphicalTakeoffActions.updateSelectionRectangleStatus({
           status: SelectionRectangleStatus.InProgress,
-          rectangleId: "12345",
-          text: "Schedule 1",
-      }));
+          rectangleId: '12345',
+          text: 'Schedule 1',
+        })
+      );
     });
   });
 
@@ -1826,48 +1853,16 @@ describe('SharedGraphicalTakeoffFacade', () => {
       const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
       const selectionRectangle = <any>{
         id: 'rect-1',
-      }
+      };
 
       facade.saveSelectionRectangle(selectionRectangle);
 
       expect(dispatchSpy).toHaveBeenCalledTimes(1);
-      expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.saveSelectionRectangle({
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        SharedGraphicalTakeoffActions.saveSelectionRectangle({
           rectangleToSave: selectionRectangle,
         })
       );
-    });
-  });
-
-  describe('setCurrentRunAnnotationGroup()', () => {
-    it('should reset current annotation group if are not annotations', () => {
-      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
-
-      subject.setCurrentRunAnnotationGroup([]);
-
-      expect(annotationsApi.resetCurrentAnnotationGroup).toHaveBeenCalledTimes(1);
-      expect(annotationSerializer.getAnnotationObjectsAsAnnotationGroup).not.toHaveBeenCalled();
-      expect(annotationsApi.setCurrentAnnotationGroup).not.toHaveBeenCalled();
-    });
-
-    it('should set current annotation group if there are annotations', () => {
-      estimatesApi.selectedEstimate$ = of({ id: 'estimate-id' } as Estimate);
-      estimatesApi.selectedSubJob = signal({ id: 'sub-job-id' } as SubJob);
-
-      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
-      subject.loadedDrawingId = signal('drawing-id');
-
-      const annotations = [{ id: 'annotation-id' } as SerializedAnnotationObject];
-      subject.setCurrentRunAnnotationGroup(annotations);
-
-      expect(annotationsApi.resetCurrentAnnotationGroup).not.toHaveBeenCalled();
-      expect(annotationSerializer.getAnnotationObjectsAsAnnotationGroup).toHaveBeenCalledWith(
-        annotations,
-        'drawing-id',
-        'estimate-id',
-        'sub-job-id'
-      );
-      expect(annotationsApi.resetCurrentAnnotationGroup).not.toHaveBeenCalled();
-      expect(annotationsApi.setCurrentAnnotationGroup).toHaveBeenCalledTimes(1);
     });
   });
 

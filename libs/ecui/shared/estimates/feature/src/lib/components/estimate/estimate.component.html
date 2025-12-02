@@ -1,74 +1,81 @@
 <div class="row h-100" (click)="spreadsheet?.hideContextMenu();" (keyup)="spreadsheet?.hideContextMenu();" [style.backgroundColor]="'white'" *transloco="let tl;" [style.overflowY]="'hidden'">
-  <div *ngIf="displayingManageTotalsPagePanel">
-    <twineworkspace-manage-totalspageitem
-      #manageTotalsPageItem
-      (panelVisible)="setManageTotalsPagePanelVisibilty($event)"
-      [estimateName]="estimate ? estimate.name : 'Estimate'"
-      [costTypes]="estimate ? estimate.costTypes.getAll() : []"
-      [totalsPageItems]="estimate ? estimate.totalsPageItems.getAll() : []"
-      [selectedId]="selectedTotalsPageItemId"
-      [focusByFieldName]="focusedTotalsPageFieldName"
-      [fieldInfoDisplayCategories]="estimateItemFieldInfoDisplayCategories"
-      [isVisible]="showManageTotalsPage"
-      [filterValuesProvider]="filterValuesProvider"
-      [undoRedoStack]="undoRedoStack"
-      [commandRouter]="commandRouter"
-      (fieldChanged)="totalsPageItemFieldChanged($event)"
-      (itemDeleted)="totalsPageItemDeleted($event)"
-      (itemAdded)="totalsPageItemAdded($event)"
-      (restoreItem)="restoreTotalsPageItem($event)"
+  @if (displayingManageTotalsPagePanel) {
+    <div>
+      <twineworkspace-manage-totalspageitem
+        #manageTotalsPageItem
+        (panelVisible)="setManageTotalsPagePanelVisibilty($event)"
+        [estimateName]="estimate ? estimate.name : 'Estimate'"
+        [costTypes]="estimate ? estimate.costTypes.getAll() : []"
+        [totalsPageItems]="estimate ? estimate.totalsPageItems.getAll() : []"
+        [selectedId]="selectedTotalsPageItemId"
+        [focusByFieldName]="focusedTotalsPageFieldName"
+        [fieldInfoDisplayCategories]="estimateItemFieldInfoDisplayCategories"
+        [isVisible]="showManageTotalsPage"
+        [filterValuesProvider]="filterValuesProvider"
+        [undoRedoStack]="undoRedoStack"
+        [commandRouter]="commandRouter"
+        (fieldChanged)="totalsPageItemFieldChanged($event)"
+        (itemDeleted)="totalsPageItemDeleted($event)"
+        (itemAdded)="totalsPageItemAdded($event)"
+        (restoreItem)="restoreTotalsPageItem($event)"
       ></twineworkspace-manage-totalspageitem>
-  </div>
+    </div>
+  }
 
   <!-- <div *ngIf="!deleted && !showManageTotalsPage" class="col row-header h-100" > -->
   <div [ngClass]="[displayingSpreadsheetAndToolbarAndSidePanel ? 'showComponent' : 'hideComponent', 'col', 'row-header', 'h-100']" >
     <div class="row p-2 align-items-center" style="border: 0.5px solid #E2E2E7;">
       <!-- Button is 2/3 of menu width -->
-        <div class="col-auto ml-4" style="width:240px;">
-            <view-manager
-            [id]="'allDetailsViewCombobox'"
-            [itemsSource]="views"
-            [selectedValue]="selectedEstimateViewId"
-            keyPath="id"
-            textPath="name"
-            height="48px"
-            width="100%"
-            menuWidth="360px"
-            menuHeight="410px"
-            icon="arrow_drop_down"
-            [includeWbsTable]="includeWbsTableInViewManager"
-            [includeTotalsByWbsSection]="includeTotalsByWbsInViewManager"
-            [edited]="viewHasBeenEdited"
-            [viewManaged]="viewMenuResult"
-            [defaultViewId]="viewInfoLoader.getDefaultViewId()"
-            (onItem)="changeView($event)"
-            (onSubItem)="onViewMenu($event)"
-            (promptSave)="onPromptSaveView($event)"
-            >
-            </view-manager>
-        </div>
-        <div *ngIf="viewTypeIsEstimateItem" id="add-item-button" class="col-auto pl-3 pr-4">
-            <primary-button
+      <div class="col-auto ml-4" style="width:240px;">
+        <view-manager
+          [id]="'allDetailsViewCombobox'"
+          [itemsSource]="views"
+          [selectedValue]="selectedEstimateViewId"
+          keyPath="id"
+          textPath="name"
+          height="48px"
+          width="100%"
+          menuWidth="360px"
+          menuHeight="410px"
+          icon="arrow_drop_down"
+          [includeWbsTable]="includeWbsTableInViewManager"
+          [includeTotalsByWbsSection]="includeTotalsByWbsInViewManager"
+          [edited]="viewHasBeenEdited"
+          [viewManaged]="viewMenuResult"
+          [defaultViewId]="viewInfoLoader.getDefaultViewId()"
+          (onItem)="changeView($event)"
+          (onSubItem)="onViewMenu($event)"
+          (promptSave)="onPromptSaveView($event)"
+          >
+        </view-manager>
+      </div>
+      @if (viewTypeIsEstimateItem) {
+        <div id="add-item-button" class="col-auto pl-3 pr-4">
+          <primary-button
             text="{{ tl('commands.labels.estimate.AddEstimateItems') }}"
             title="{{ tl('commands.tooltips.estimate.AddEstimateItems') }}"
             [rightIcon]="false"
             [isButtonMedium]="true"
             height="2.5em"
             (onButton)="showEstimateAddItemPopup()"
-            ></primary-button>
+          ></primary-button>
         </div>
-        <div *ngIf="viewTypeIsTotalsPageItem" id="totalspage-manage-button" class="col-auto pl-3 pr-4">
-            <primary-button
+      }
+      @if (viewTypeIsTotalsPageItem) {
+        <div id="totalspage-manage-button" class="col-auto pl-3 pr-4">
+          <primary-button
             text="{{ tl('commands.labels.estimate.ManageTotalsPageItems')}}"
             title="{{ tl('commands.tooltips.estimate.ManageTotalsPageItems')}}"
             [rightIcon]="false"
             [isButtonMedium]="true"
             height="2.5em"
             (onButton)="setManageTotalsPagePanelVisibilty(true)"
-            ></primary-button>
+          ></primary-button>
         </div>
+      }
 
-        <div *ngIf="viewTypeIsWbsItem" id="wbsitem-droplist" class="col-auto pl-3 pr-4" style="width:240px">
+      @if (viewTypeIsWbsItem) {
+        <div id="wbsitem-droplist" class="col-auto pl-3 pr-4" style="width:240px">
           <bs-combo-box
             #wbsTypeGridCombo
             id="wbsTypesForWbsItemGrid"
@@ -85,70 +92,76 @@
             fontSize="14px"
             [selectedValue]="selectedWbsTypeIdForWbsItemGrid"
             (onItem)="wbsTypeForWbsItemGridChanged($event)"
-          >
+            >
           </bs-combo-box>
         </div>
-        <icon-button *ngFor="let item of toolbarHelper.items" 
-            [icon]="item.icon" [id]="item.id" [title]="item.toolTip" [isSvgIcon]="item.isSvgIcon" [disabled]="item.disabled" [pressed]="item.checked"
-            (onButton)="onToolbarButton(item.id)">
+      }
+      @for (item of toolbarHelper.items; track item) {
+        <icon-button
+          [icon]="item.icon" [id]="item.id" [title]="item.toolTip" [isSvgIcon]="item.isSvgIcon" [disabled]="item.disabled" [pressed]="item.checked"
+          (onButton)="onToolbarButton(item.id)">
         </icon-button>
-        <icon-button 
-            [icon]="findState.toggleToolbarItem.icon" [id]="findState.toggleToolbarItem.id" [title]="findState.toggleToolbarItem.toolTip" 
-            [disabled]="findState.toggleToolbarItem.disabled"
-            (onButton)="executeCommand(findState.toggleToolbarItem.cmdName)" [pressed]="findState.isPressed(findState.toggleToolbarItem.cmdName)">
-        </icon-button>
-        <ng-container *ngIf="findState.findIsExpanded">
-          <div style.margin-right="20px">
-            <text-input
-              #findTextInput
-              [id]="'find-text-input'"
-              [textInput]="findState.findLogic"
-              [placeHolder]="findState.textInputPlaceHolder"
-              [isCssMedium]="true"
-              [inheritBackground]="false"
-              [isCssNoBorder]="false"
-              [dontCompleteWhenLoseFocus]="true"
-              (onKey)="findState.findTextOnKeyDown($event)"
-              (escape)="findState.findTextInputEscaped()"
-              (initialized)="findTextInput.autoFocus(false)"
-              [isBubbleErrorToolTip]="true"
-              [maxLength]="undefined"
-              [restoreFocusOnError]="false"
-              [simulateNextInputControlOnEnter]="false"
-              [escapeKeyReverts]="false"
-              backgroundColor="white"
-              divWidth="300px"
-              leftIcon="search"
-            ></text-input>
-          </div>
-            <icon-button *ngFor="let item of findState.toolbarItems" 
-                [isSvgIcon]="item.isSvgIcon" [icon]="item.icon" [id]="item.id" [title]="item.toolTip" [disabled]="item.disabled"
-                (onButton)="executeCommand(item.cmdName)" [pressed]="findState.isPressed(item.cmdName)">
-            </icon-button>
-        </ng-container>
-        <div class="row" style="position: absolute; right: 5px;">
-          <icon-button
-              [isSvgIcon]="false" [icon]="'settings'" [id]="settings" [title]="tl('settings')" [disabled]="false"
-              (onButton)="onToolbarButton('settings')" [pressed]="false">
-          </icon-button>
+      }
+      <icon-button
+        [icon]="findState.toggleToolbarItem.icon" [id]="findState.toggleToolbarItem.id" [title]="findState.toggleToolbarItem.toolTip"
+        [disabled]="findState.toggleToolbarItem.disabled"
+        (onButton)="executeCommand(findState.toggleToolbarItem.cmdName)" [pressed]="findState.isPressed(findState.toggleToolbarItem.cmdName)">
+      </icon-button>
+      @if (findState.findIsExpanded) {
+        <div style.margin-right="20px">
+          <text-input
+            #findTextInput
+            [id]="'find-text-input'"
+            [textInput]="findState.findLogic"
+            [placeHolder]="findState.textInputPlaceHolder"
+            [isCssMedium]="true"
+            [inheritBackground]="false"
+            [isCssNoBorder]="false"
+            [dontCompleteWhenLoseFocus]="true"
+            (onKey)="findState.findTextOnKeyDown($event)"
+            (escape)="findState.findTextInputEscaped()"
+            (initialized)="findTextInput.autoFocus(false)"
+            [isBubbleErrorToolTip]="true"
+            [maxLength]="undefined"
+            [restoreFocusOnError]="false"
+            [simulateNextInputControlOnEnter]="false"
+            [escapeKeyReverts]="false"
+            backgroundColor="white"
+            divWidth="300px"
+            leftIcon="search"
+          ></text-input>
         </div>
-  </div>
+        @for (item of findState.toolbarItems; track item) {
+          <icon-button
+            [isSvgIcon]="item.isSvgIcon" [icon]="item.icon" [id]="item.id" [title]="item.toolTip" [disabled]="item.disabled"
+            (onButton)="executeCommand(item.cmdName)" [pressed]="findState.isPressed(item.cmdName)">
+          </icon-button>
+        }
+      }
+      <div class="row" style="position: absolute; right: 5px;">
+        <icon-button
+          [isSvgIcon]="false" [icon]="'settings'" [id]="settings" [title]="tl('settings')" [disabled]="false"
+          (onButton)="onToolbarButton('settings')" [pressed]="false">
+        </icon-button>
+      </div>
+    </div>
 
-        <!-- Chip Lists like CL's chip panels. If needed, make it a component -->
-    <div class="row bg-white" style="padding: 8px;" #chipListRow id="chipListRow" *ngIf="chipHelper.isChipRow">
+    <!-- Chip Lists like CL's chip panels. If needed, make it a component -->
+    @if (chipHelper.isChipRow) {
+      <div class="row bg-white" style="padding: 8px;" #chipListRow id="chipListRow">
         <div class="col-6 pr-3">
-            <ng-container *ngIf="chipHelper.chipItems.length > 0">
+          @if (chipHelper.chipItems.length > 0) {
             <div id="sort-title" class="chip-panel-title">{{ tl('sortingPanel.chipPanelTitle') }}</div>
             <expando-row rowHeight="3em" id="sort-expando" class="row" [maxHeight]="'200px'">
-                <div
+              <div
                 cdkDropList
                 cdkDropListOrientation="horizontal"
                 (cdkDropListDropped)="chipHelper.dropChip($event)"
                 class="col d-flex flex-row flex-wrap"
                 style="height:100%; overflow-y:auto"
                 >
-                <chip-lite-delete
-                    *ngFor="let chip of chipHelper.chipItems"
+                @for (chip of chipHelper.chipItems; track chip) {
+                  <chip-lite-delete
                     [id]="chip.id + '-sortItems'"
                     [isSvgIcon]="false"
                     [customized]="true"
@@ -156,86 +169,92 @@
                     [label]="chip.name"
                     cdkDrag
                     (delete)="chipHelper.onRemoveChip(chip)"
-                >
-                </chip-lite-delete>
-                </div>
+                    >
+                  </chip-lite-delete>
+                }
+              </div>
             </expando-row>
-            </ng-container>
+          }
         </div>
-        <div class="col-6 pr-3" *ngIf="chipHelper.chipItemsFilter.length > 0">
+        @if (chipHelper.chipItemsFilter.length > 0) {
+          <div class="col-6 pr-3">
             <div id="filter-title" class="chip-panel-title">{{ tl('filteringPanel.chipPanelTitle') }}</div>
             <expando-row rowHeight="3em" id="filter-expando" class="row" [maxHeight]="'200px'">
-            <div
+              <div
                 cdkDropList
                 cdkDropListOrientation="horizontal"
                 (cdkDropListDropped)="chipHelper.dropChipFilter($event)"
                 class="col d-flex flex-row flex-wrap"
                 style="height:100%; overflow-y:auto"
-            >
-                <chip-lite-delete
-                *ngFor="let chip of chipHelper.chipItemsFilter"
-                [id]="chip.id + '-sortItems'"
-                [customized]="true"
-                class="m-1 drop-box"
-                [label]="chip.name"
-                cdkDrag
-                (delete)="chipHelper.onRemoveChipFilter(chip)"
                 >
-                </chip-lite-delete>
-            </div>
+                @for (chip of chipHelper.chipItemsFilter; track chip) {
+                  <chip-lite-delete
+                    [id]="chip.id + '-sortItems'"
+                    [customized]="true"
+                    class="m-1 drop-box"
+                    [label]="chip.name"
+                    cdkDrag
+                    (delete)="chipHelper.onRemoveChipFilter(chip)"
+                    >
+                  </chip-lite-delete>
+                }
+              </div>
             </expando-row>
-        </div>
-    </div>
+          </div>
+        }
+      </div>
+    }
 
-        <!-- calculateHeight sets grid height -->
+    <!-- calculateHeight sets grid height -->
     <div #gridDiv id="gridDiv" class="row">
-        <div class="col h-100" style="overflow-x: auto; overflow-y: hidden;">
-            <!-- [commandExecuter]="commandExecuter" -->
-            <twine-spreadsheet
-                #spreadsheet
-                [customUnitEditor]="customUnitEditor"
-                [customAutoCompleteEditor]="customAutoCompleteEditor"
-                [viewState]="viewState"
-                (gridSelectionChanged)="spreadSheetSelectionChanged()"
-                [isChoosable]="isChoosable"
-                (cellClicked)="gridCellClicked($event)"
-                (cellDblClicked)="gridCellDblClicked($event)"
-                (rowHeaderDblClicked)="gridRowHeaderDblClicked($event)"
-                (rowHeaderClicked)="gridRowHeaderClicked($event)"
-                (commandKeyPressed)="gridCommandKeyPressed($event)"
-                (clipboardChanged)="gridClipboardChanged()"
-                (menuItemSelected)="contextMenuItemClicked($event)"
-                (menuDropStateChange)="updateToolbarButtonTooltips($event)"
-                [allowColumnReorder]="true"
-                >
-            </twine-spreadsheet>
-        </div>
-        <div #sidePanelContainer *ngIf="showSidePanel" class="row col-auto">
-            <div class="col">
-              <side-panel
-                  #sidePanel
-                  id="sidePanel"
-                  class="drop-shadow-left"
-                  [width]="432"
-                  [title]="sidePanelTitle"
-                  style="top: 0px; right: 0;"
-                  backgroundColor="#FFFFFF"
-                  [isFocusedClosedButton]="false"
-                  [isOverflow]="selectedPanelToolbarName === 'takeoffCalculator' ? true : false"
-                  (close)="onCloseSidePanel()"
+      <div class="col h-100" style="overflow-x: auto; overflow-y: hidden;">
+        <!-- [commandExecuter]="commandExecuter" -->
+        <twine-spreadsheet
+          #spreadsheet
+          [customUnitEditor]="customUnitEditor"
+          [customAutoCompleteEditor]="customAutoCompleteEditor"
+          [viewState]="viewState"
+          (gridSelectionChanged)="spreadSheetSelectionChanged()"
+          [isChoosable]="isChoosable"
+          (cellClicked)="gridCellClicked($event)"
+          (cellDblClicked)="gridCellDblClicked($event)"
+          (rowHeaderDblClicked)="gridRowHeaderDblClicked($event)"
+          (rowHeaderClicked)="gridRowHeaderClicked($event)"
+          (commandKeyPressed)="gridCommandKeyPressed($event)"
+          (clipboardChanged)="gridClipboardChanged()"
+          (menuItemSelected)="contextMenuItemClicked($event)"
+          (menuDropStateChange)="updateToolbarButtonTooltips($event)"
+          [allowColumnReorder]="true"
+          >
+        </twine-spreadsheet>
+      </div>
+      @if (showSidePanel) {
+        <div #sidePanelContainer class="row col-auto">
+          <div class="col">
+            <side-panel
+              #sidePanel
+              id="sidePanel"
+              class="drop-shadow-left"
+              [width]="432"
+              [title]="sidePanelTitle"
+              style="top: 0px; right: 0;"
+              backgroundColor="#FFFFFF"
+              [isFocusedClosedButton]="false"
+              [isOverflow]="selectedPanelToolbarName === 'takeoffCalculator' ? true : false"
+              (close)="onCloseSidePanel()"
               >
-                <ng-container [ngSwitch]="selectedPanelToolbarName">
+              @switch (selectedPanelToolbarName) {
+                @case ('estimateInfo') {
                   <estimate-info
-                      *ngSwitchCase="'estimateInfo'"
-                      [estimate]="estimate"
-                      [sidePanelVisible]="sidePanel.isVisible"
-                      (estimateUpdated)="updateEstimate($event)"
-                      (estimateInfoUpdated)="updateEstimateInfo($event)"
+                    [estimate]="estimate"
+                    [sidePanelVisible]="sidePanel.isVisible"
+                    (estimateUpdated)="updateEstimate($event)"
+                    (estimateInfoUpdated)="updateEstimateInfo($event)"
                   ></estimate-info>
-
-                  <ng-container *ngSwitchCase="'estimateWbs'">
+                }
+                @case ('estimateWbs') {
+                  @if (!isCreateWbsSidePanelViewMode) {
                     <twineworkspace-estimate-wbs
-                      *ngIf="!isCreateWbsSidePanelViewMode"
                       #estimateWbsTypesComponent
                       [estimate]="estimate"
                       [wbsHierarchies]="estimateHierarchies"
@@ -243,8 +262,9 @@
                       (createPanelView)="displayCreateWbsPanelView($event)"
                       (openWbsItems)="onEditWbsItems($event)"
                     ></twineworkspace-estimate-wbs>
+                  }
+                  @if (isCreateWbsSidePanelViewMode) {
                     <twineworkspace-wbs-create
-                      *ngIf="isCreateWbsSidePanelViewMode"
                       #wbsCreate
                       [notVisible]="true"
                       [noRouting]="true"
@@ -252,49 +272,50 @@
                       (cancelClicked)="onWBSCancel()"
                       (createClicked)="onWBSCreate($event)"
                     ></twineworkspace-wbs-create>
-                  </ng-container>
-
+                  }
+                }
+                @case ('groupSort') {
                   <twineworkspace-group-sort-panel
-                      *ngSwitchCase="'groupSort'"
-                      [selectedViewId]="selectedEstimateViewId"
-                      [allViewSortInfo]="chipHelper.allViewSortInfo"
-                      [recTypeId]="estimateItemRecTypeId"
-                      [descriptionOrNameField]="descriptionOrNameField"
-                      (onViewSortInfoUpdate)="chipHelper.updateViewSortInfo($event)"
-                      (onEditingViewSortInfo)="chipHelper.displayViewSortInfoChip($event)"
-                      [deleteSortedChip]="chipHelper.deleteSortedChip"
-                      [isActive]="!activeSidePanelIsGroupSort"
-                      [showTrashIcon]="true"
-                      [disabled]="isSortingViewDisabled"
-                      [disabledEmptyStateData]="sortingViewDisabledEmptyStateData"
-                      [fieldInfoDisplayCategories]="estimateItemFieldInfoDisplayCategories"
-                      [createGroupOrSortHeadingTotals]="createGroupOrSortHeadingTotals"
-                      (sortRemoved)="chipHelper.onRemoveChip($event)"
+                    [selectedViewId]="selectedEstimateViewId"
+                    [allViewSortInfo]="chipHelper.allViewSortInfo"
+                    [recTypeId]="estimateItemRecTypeId"
+                    [descriptionOrNameField]="descriptionOrNameField"
+                    (onViewSortInfoUpdate)="chipHelper.updateViewSortInfo($event)"
+                    (onEditingViewSortInfo)="chipHelper.displayViewSortInfoChip($event)"
+                    [deleteSortedChip]="chipHelper.deleteSortedChip"
+                    [isActive]="!activeSidePanelIsGroupSort"
+                    [showTrashIcon]="true"
+                    [disabled]="isSortingViewDisabled"
+                    [disabledEmptyStateData]="sortingViewDisabledEmptyStateData"
+                    [fieldInfoDisplayCategories]="estimateItemFieldInfoDisplayCategories"
+                    [createGroupOrSortHeadingTotals]="createGroupOrSortHeadingTotals"
+                    (sortRemoved)="chipHelper.onRemoveChip($event)"
                   ></twineworkspace-group-sort-panel>
-
-                  <!-- units/wbsTypes first -->
+                }
+                <!-- units/wbsTypes first -->
+                @case ('filter') {
                   <twineworkspace-filter-panel
-                      *ngSwitchCase="'filter'"
-                      [filterValuesProvider]="filterValuesProvider"
-                      [recTypeId]="estimateItemRecTypeId"
-                      [allViewConditionInfo]="chipHelper.allViewConditonInfo"
-                      [deleteSortedChip]="chipHelper.deleteConditionChip"
-                      [isActive]="!activeSidePanelIsFilter"
-                      [fieldInfoDisplayCategories]="estimateItemFieldInfoDisplayCategories"
-                      [isCssNoBorder]="false"
-                      [showTrashIcon]="true"
-                      [disabled]="isFilteringViewDisabled"
-                      [disabledEmptyStateData]="filteringViewDisabledEmptyStateData"                      
-                      (conditionsUpdated)="chipHelper.updateViewConditionInfo($event)"
-                      (editingInfoAdded)="chipHelper.displayViewConditionInfoChip($event)"
-                      (editingInfoUpdated)="viewState.conditionUpdated()"
-                      (filterChanged)="viewState.filterChanged($event)"
-                      (filterRemoved)="chipHelper.onRemoveChipFilter($event)"
+                    [filterValuesProvider]="filterValuesProvider"
+                    [recTypeId]="estimateItemRecTypeId"
+                    [allViewConditionInfo]="chipHelper.allViewConditonInfo"
+                    [deleteSortedChip]="chipHelper.deleteConditionChip"
+                    [isActive]="!activeSidePanelIsFilter"
+                    [fieldInfoDisplayCategories]="estimateItemFieldInfoDisplayCategories"
+                    [isCssNoBorder]="false"
+                    [showTrashIcon]="true"
+                    [disabled]="isFilteringViewDisabled"
+                    [disabledEmptyStateData]="filteringViewDisabledEmptyStateData"
+                    (conditionsUpdated)="chipHelper.updateViewConditionInfo($event)"
+                    (editingInfoAdded)="chipHelper.displayViewConditionInfoChip($event)"
+                    (editingInfoUpdated)="viewState.conditionUpdated()"
+                    (filterChanged)="viewState.filterChanged($event)"
+                    (filterRemoved)="chipHelper.onRemoveChipFilter($event)"
                   ></twineworkspace-filter-panel>
-
-                  <div *ngSwitchCase="'takeoffCalculator'">
-                    <twineworkspace-takeoff-calculator  
-                      #takeoffCalculator                    
+                }
+                @case ('takeoffCalculator') {
+                  <div>
+                    <twineworkspace-takeoff-calculator
+                      #takeoffCalculator
                       [isActive]="!activeSidePanelIsTakeoffCalc"
                       [isAnEmptyRow]="!selectedRowIsQuantifiable"
                       [unitByCodeRepository]="unitByCodeRepository"
@@ -307,122 +328,127 @@
                       (subtractFromQuantity)="takeoffQuantityChange.onSubtractFromQuantity($event)"
                       (replacePass)="takeoffQuantityChange.onReplacePass($event)"
                       (removePass)="takeoffQuantityChange.onRemovePass($event)"
-                      (updateQuantity)="takeoffQuantityChange.onUpdateQuantity($event)"                      
+                      (updateQuantity)="takeoffQuantityChange.onUpdateQuantity($event)"
                       (showPassReview)="onShowPassReview($event)"
                       (moveToNextPrevItem)="onMoveSelectionToNextPrevItem($event)"
                       [enableTakeoff2D]="featureEnableTakeoff2D"
                       (takeoff2DButtonClicked)="navigateToDrawingsPage()"
                     ></twineworkspace-takeoff-calculator>
                   </div>
-        
-                  <twineworkspace-change-history 
-                      *ngSwitchCase="'changeHistory'"
-                      [changeHelper]="changeHelper"
+                }
+                @case ('changeHistory') {
+                  <twineworkspace-change-history
+                    [changeHelper]="changeHelper"
                   ></twineworkspace-change-history>
-
-                  <ng-container *ngSwitchCase="'alternate'">
-                    <twineworkspace-alternate 
-                       *ngIf="!isCreateWbsSidePanelViewMode" 
-                       [wbsHierarchies]="wbsHierarchyAlternateCandidates" 
-                       [alternateWbsTypeIds]="alternateWbsTypeIds" 
-                       (alternateTypeIdsChanged)="alternateTypeIdsChanged($event)"
-                       (activationChanged)="onAlternateItemChecked($event)"
-                       (createPanelView)="displayCreateWbsPanelView($event)"
-                       (openWbsItems)="onEditWbsItems($event)">
+                }
+                @case ('alternate') {
+                  @if (!isCreateWbsSidePanelViewMode) {
+                    <twineworkspace-alternate
+                      [wbsHierarchies]="wbsHierarchyAlternateCandidates"
+                      [alternateWbsTypeIds]="alternateWbsTypeIds"
+                      (alternateTypeIdsChanged)="alternateTypeIdsChanged($event)"
+                      (activationChanged)="onAlternateItemChecked($event)"
+                      (createPanelView)="displayCreateWbsPanelView($event)"
+                      (openWbsItems)="onEditWbsItems($event)">
                     </twineworkspace-alternate>
+                  }
+                  @if (isCreateWbsSidePanelViewMode) {
                     <twineworkspace-wbs-create
-                      *ngIf="isCreateWbsSidePanelViewMode"
                       [notVisible]="true"
                       [noRouting]="true"
                       [wbsClientInfo]="wbsClientInfo"
                       (cancelClicked)="onWBSCancel()"
                       (createClicked)="onWBSCreate($event)"
                     ></twineworkspace-wbs-create>
-                  </ng-container>
-                </ng-container>
-              </side-panel>
-            </div>
-            <div class="col-auto">
+                  }
+                }
+              }
+            </side-panel>
+          </div>
+          <div class="col-auto">
             <panel-toolbar
-                [sidePanelVisible]="sidePanel.isVisible"
-                [items]="panelToolbarHelper.items"
-                [expandCollapseTitles]="expandCollapseTitles"
-                (itemClicked)="onPanelTooblarItem($event)"
+              [sidePanelVisible]="sidePanel.isVisible"
+              [items]="panelToolbarHelper.items"
+              [expandCollapseTitles]="expandCollapseTitles"
+              (itemClicked)="onPanelTooblarItem($event)"
             ></panel-toolbar>
-            </div>
+          </div>
         </div>
-        <!-- <div *ngIf="estimateWbsHierarchyId" class="col h-100 wbs-popup">
-          <twineworkspace-wbs
-            [wbsHierarchyId]="estimateWbsHierarchyId"
-            [wbsCreateCaller]="wbsCreateCaller"
-            [estimateDataAccess]="estimateDataAccess"
-            (close)="onCloseWbsItemsTable($event)"
-            >
-            Loading WBS...
-          </twineworkspace-wbs>
-        </div> -->
-    </div>
-
-    <statusbar [columnInfos]="statusbarEntries" [entryTextGetter]="statusbarEntryTextGetter"></statusbar>
-        
-    <twineworkspace-bs-component-modal
-      [id]="'add-item-estimate-modal'"
-      [backgroundColor]="'#F3F3F7'"
-      [class]="['h-100', 'p-4']"
-      #estimateAddItemPopup
-      >
-      <twineworkspace-add-estimate-item
-          *ngIf="showAddItemScreen"
-          [id]="'add-item-estimate'"
-          [attributeWbsTypeIds]="attributeWbsTypeIds"
-          [estimateId]="estimate?.id"
-          [projectId]="estimate?.projectId"
-          (okClicked)="closeEstimateAddItemPopup($event, true)"
-          (cancelClicked)="closeEstimateAddItemPopup($event, false)"
-          #estimateAddItem
-      ></twineworkspace-add-estimate-item>
-    </twineworkspace-bs-component-modal>
-
-    <twineworkspace-bs-component-modal
-      #chooseWbsItemDialog
-      backgroundColor="#F3F3F7"
-      [style]="chooseModalStyle"
-      class="h-100 p-4"
-      >
-      <twineworkspace-choose-wbsitem
-        #chooseWbsItemComponent
-        (okClicked)="closeChooseWbsItemDialog($event, true)"
-        (cancelClicked)="closeChooseWbsItemDialog($event, false)"
-      ></twineworkspace-choose-wbsitem>
-    </twineworkspace-bs-component-modal>
-
-    <twineworkspace-bs-component-modal [id]="'choose-modal'" [class]="['h-100', 'p-4']" [backgroundColor]="'#EAEAEF'"
-      [style]="chooseModalStyle" #chooseBoxDialog>
-      <twineworkspace-choose-box
-          #chooseBoxComponent
-          [id]="'choose-box'"
-          (close)="onCloseChooseBoxDialog($event)">
-      </twineworkspace-choose-box>
-    </twineworkspace-bs-component-modal>
-
-    <twineworkspace-bs-component-modal [id]="'item-explorer-dialog'" [backgroundColor]="'#F3F3F7'"
-      [style]="editEstimateDialogStyle" #itemExplorerDialog>
-      <twineworkspace-item-explorer #itemExplorer [id]="'item-explorer-dialog'" (close)="hideItemExplorer($event)"
-      ></twineworkspace-item-explorer>
-    </twineworkspace-bs-component-modal>
-
-    <twineworkspace-bs-component-modal [id]="'choose-crew-dialog'" [backgroundColor]="'#F3F3F7'"
-      [style]="chooseCrewDialogStyle" #chooseCrewDialog>
-      <twineworkspace-choose-crew 
-        #chooseCrewComponent 
-        [id]="'choose-crew-dialog'" 
-        (confirmClicked)="onCloseChooseCrewDialog($event)" 
-        (cancelClicked)="onCloseChooseCrewDialog()"
-      ></twineworkspace-choose-crew>
-    </twineworkspace-bs-component-modal>
+      }
+      <!-- <div *ngIf="estimateWbsHierarchyId" class="col h-100 wbs-popup">
+      <twineworkspace-wbs
+        [wbsHierarchyId]="estimateWbsHierarchyId"
+        [wbsCreateCaller]="wbsCreateCaller"
+        [estimateDataAccess]="estimateDataAccess"
+        (close)="onCloseWbsItemsTable($event)"
+        >
+        Loading WBS...
+      </twineworkspace-wbs>
+    </div> -->
   </div>
 
-  <div *ngIf="displayingEditWbsPanel" class="col h-100 wbs-popup">
+  <statusbar [columnInfos]="statusbarEntries" [entryTextGetter]="statusbarEntryTextGetter"></statusbar>
+
+  <twineworkspace-bs-component-modal
+    [id]="'add-item-estimate-modal'"
+    [backgroundColor]="'#F3F3F7'"
+    [class]="['h-100', 'p-4']"
+    #estimateAddItemPopup
+    >
+    @if (showAddItemScreen) {
+      <twineworkspace-add-estimate-item
+        [id]="'add-item-estimate'"
+        [attributeWbsTypeIds]="attributeWbsTypeIds"
+        [estimateId]="estimate?.id"
+        [projectId]="estimate?.projectId"
+        (okClicked)="closeEstimateAddItemPopup($event, true)"
+        (cancelClicked)="closeEstimateAddItemPopup($event, false)"
+        #estimateAddItem
+      ></twineworkspace-add-estimate-item>
+    }
+  </twineworkspace-bs-component-modal>
+
+  <twineworkspace-bs-component-modal
+    #chooseWbsItemDialog
+    backgroundColor="#F3F3F7"
+    [style]="chooseModalStyle"
+    class="h-100 p-4"
+    >
+    <twineworkspace-choose-wbsitem
+      #chooseWbsItemComponent
+      (okClicked)="closeChooseWbsItemDialog($event, true)"
+      (cancelClicked)="closeChooseWbsItemDialog($event, false)"
+    ></twineworkspace-choose-wbsitem>
+  </twineworkspace-bs-component-modal>
+
+  <twineworkspace-bs-component-modal [id]="'choose-modal'" [class]="['h-100', 'p-4']" [backgroundColor]="'#EAEAEF'"
+    [style]="chooseModalStyle" #chooseBoxDialog>
+    <twineworkspace-choose-box
+      #chooseBoxComponent
+      [id]="'choose-box'"
+      (close)="onCloseChooseBoxDialog($event)">
+    </twineworkspace-choose-box>
+  </twineworkspace-bs-component-modal>
+
+  <twineworkspace-bs-component-modal [id]="'item-explorer-dialog'" [backgroundColor]="'#F3F3F7'"
+    [style]="editEstimateDialogStyle" #itemExplorerDialog>
+    <twineworkspace-item-explorer #itemExplorer [id]="'item-explorer-dialog'" (close)="hideItemExplorer($event)"
+    ></twineworkspace-item-explorer>
+  </twineworkspace-bs-component-modal>
+
+  <twineworkspace-bs-component-modal [id]="'choose-crew-dialog'" [backgroundColor]="'#F3F3F7'"
+    [style]="chooseCrewDialogStyle" #chooseCrewDialog>
+    <twineworkspace-choose-crew
+      #chooseCrewComponent
+      [id]="'choose-crew-dialog'"
+      (confirmClicked)="onCloseChooseCrewDialog($event)"
+      (cancelClicked)="onCloseChooseCrewDialog()"
+    ></twineworkspace-choose-crew>
+  </twineworkspace-bs-component-modal>
+</div>
+
+@if (displayingEditWbsPanel) {
+  <div class="col h-100 wbs-popup">
     <twineworkspace-wbs
       [wbsHierarchyId]="editingWbsInEstimateWbsHierarchyId"
       [wbsCreateCaller]="wbsCreateCaller"
@@ -433,13 +459,15 @@
       Loading WBS...
     </twineworkspace-wbs>
   </div>
+}
 
-  <div *ngIf="displayingDeletedEstimatePanel" class="col row-header h-100">
+@if (displayingDeletedEstimatePanel) {
+  <div class="col row-header h-100">
     <div
       class="modal-content flex-column"
       style="width: 360px; height: 170px; margin: 200px auto auto auto; padding: 24px;"
       id="deleted-modal"
-    >
+      >
       <div class="modal-title flex-column">{{ tl('estimates.estimate.deletedEstimate.title') }}</div>
       <div class="modal-line flex-column" style="padding: 15px 0 0 0">{{ tl('estimates.estimate.deletedEstimate.para') }}</div>
       <div class="modal-footer flex-row d-flex align-self-end" style="padding-top: 15px">
@@ -451,11 +479,12 @@
           width="112px"
           height="32px"
           borderRadius="2px"
-        >
+          >
         </primary-button>
       </div>
     </div>
   </div>
+}
 </div>
 <twineworkspace-spinner [loading]="spinnerLoading()"></twineworkspace-spinner>
 <bs-confirm-modal
@@ -474,7 +503,7 @@
   [showInput]="false"
   (okClicked)="totalsPageConfirmOk()"
   (cancelClicked)="totalsPageConfirmCancel()"
->
+  >
 </bs-confirm-modal>
 
 <bs-confirm-modal
@@ -506,7 +535,7 @@
 </twineworkspace-bs-component-modal>
 
 <twineworkspace-bs-component-modal
-  #modifyCellsModal  
+  #modifyCellsModal
   [id]="'modify-cells-modal'" [style]="modifyCellsModalStyle">
   <modify-cells
     #modifyCellsComponent
@@ -522,14 +551,14 @@
 
 <twineworkspace-bs-component-modal [id]="'reprice-dialog'" [backgroundColor]="'#F3F3F7'"
   [style]="repriceModalStyle"  [class]="['h-100', 'p-4']" #repriceDialog>
-  <twineworkspace-reprice 
+  <twineworkspace-reprice
     #reprice
-    [id]="'reprice'" 
-    [repriceItemDisplayCategories]="repriceItemDisplayCategories" 
-    [costLibraries]="costLibraries" 
-    (close)="hideRepriceDialog($event)" 
-  >
-  <!-- [estimateItems]="estimateItemsForRepricing" -->
+    [id]="'reprice'"
+    [repriceItemDisplayCategories]="repriceItemDisplayCategories"
+    [costLibraries]="costLibraries"
+    (close)="hideRepriceDialog($event)"
+    >
+    <!-- [estimateItems]="estimateItemsForRepricing" -->
   </twineworkspace-reprice>
 </twineworkspace-bs-component-modal>
 <!-- (repricedItemDetails)="repricedItemDetails($event)"  -->

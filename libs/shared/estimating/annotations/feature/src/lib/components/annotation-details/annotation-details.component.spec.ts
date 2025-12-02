@@ -15,7 +15,12 @@ import {
   WorkspaceAnnotation,
   WorkspaceDetailScale,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationObjectInfo, AnnotationUpdateHelper } from '@hcworkspace/shared/estimating/annotations/util';
+import {
+  AnnotationObjectInfo,
+  AnnotationQuantityProcessor,
+  AnnotationUpdateHelper,
+  PathwayIntersectionHelper,
+} from '@hcworkspace/shared/estimating/annotations/util';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
@@ -23,10 +28,12 @@ import {
   SharedGraphicalTakeoffApi,
   SharedGraphicalTakeoffFeatures,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { provideTranslocoLocale, TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { MockService } from 'ng-mocks';
+import { SvgIconComponent } from 'angular-svg-icon';
+import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { ScalesService } from '../../services/scales.service';
@@ -42,10 +49,13 @@ describe('AnnotationDetailsComponent', () => {
   let stateService: StateService;
   let sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures;
   let sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi;
+  let pathwayIntersectionHelper: PathwayIntersectionHelper;
+  let annotationQuantityProcessor: AnnotationQuantityProcessor;
 
   beforeEach(async () => {
     annotationsFacade = MockService(AnnotationsFacade, {
       annotationCount: signal(undefined),
+      annotationGroups: signal(undefined),
       selectedCountAnnotations: signal(null),
       selectedAnnotationGroups: signal([]),
       selectedAnnotationIds: signal([]),
@@ -78,11 +88,19 @@ describe('AnnotationDetailsComponent', () => {
 
     sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
       setShowAddEndpointPopup: jest.fn().mockName('setShowAddEndpointPopup').mockImplementation(),
+      highlightMeasurementOnHover: jest.fn().mockName('highlightMeasurementOnHover').mockImplementation(),
+      clearMeasurementHighlight: jest.fn().mockName('clearMeasurementHighlight').mockImplementation(),
     });
 
     sharedGraphicalTakeoffFeatures = MockService(SharedGraphicalTakeoffFeatures, {
       autoBranching: signal(false),
     });
+
+    pathwayIntersectionHelper = MockService(PathwayIntersectionHelper, {});
+    spyOnAllFunctions(pathwayIntersectionHelper);
+
+    annotationQuantityProcessor = MockService(AnnotationQuantityProcessor, {});
+    spyOnAllFunctions(annotationQuantityProcessor);
 
     await TestBed.configureTestingModule({
       imports: [
@@ -99,7 +117,7 @@ describe('AnnotationDetailsComponent', () => {
         FormsModule,
         ReactiveFormsModule,
       ],
-      declarations: [AnnotationDetailsComponent],
+      declarations: [AnnotationDetailsComponent, MockComponent(SvgIconComponent)],
       providers: [
         { provide: AnnotationObjectInfo, useValue: annotationObjectInfo },
         { provide: AnnotationsFacade, useValue: annotationsFacade },
@@ -108,6 +126,8 @@ describe('AnnotationDetailsComponent', () => {
         { provide: StateService, useValue: stateService },
         { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
         { provide: SharedGraphicalTakeoffFeatures, useValue: sharedGraphicalTakeoffFeatures },
+        { provide: PathwayIntersectionHelper, useValue: pathwayIntersectionHelper },
+        { provide: AnnotationQuantityProcessor, useValue: annotationQuantityProcessor },
         provideTranslocoLocale(),
       ],
     }).compileComponents();
@@ -949,6 +969,7 @@ describe('AnnotationDetailsComponent', () => {
           ] as AnnotationGroup[])
         );
         jest.spyOn(annotationsFacade, 'selectedAnnotationIds').mockImplementation(signal(['aid']));
+        jest.spyOn(pathwayIntersectionHelper, 'getMeasurementsFollowingPathway').mockReturnValue([]);
 
         createComponent();
 
@@ -1238,6 +1259,212 @@ describe('AnnotationDetailsComponent', () => {
       const updateFn = (annotationsFacade.scheduleAnnotationGroupUpdate as jest.Mock).mock.lastCall[1];
       updateFn(group);
       expect(group.customDescription).toEqual('new description');
+    });
+  });
+
+  describe('measurementsFollowingPathway', () => {
+    it('should return empty array when no pathway is selected', () => {
+      annotationsFacade.selectedAnnotationGroups = signal([
+        {
+          id: 'non-pathway-group',
+          annotations: [{ id: 'aid', groupType: AnnotationGroupType.lengthTakeoff }],
+        },
+      ] as AnnotationGroup[]);
+      jest.spyOn(annotationsFacade, 'selectedAnnotationIds').mockImplementation(signal(['aid']));
+
+      createComponent();
+
+      expect(component.measurementsFollowingPathway()).toEqual([]);
+      expect(pathwayIntersectionHelper.getMeasurementsFollowingPathway).not.toHaveBeenCalled();
+    });
+
+    it('should return empty array when selectedAnnotationGroup is undefined', () => {
+      annotationsFacade.selectedAnnotationGroups = signal([]);
+
+      createComponent();
+
+      expect(component.measurementsFollowingPathway()).toEqual([]);
+      expect(pathwayIntersectionHelper.getMeasurementsFollowingPathway).not.toHaveBeenCalled();
+    });
+
+    it('should return empty array when pathway has no annotations', () => {
+      annotationsFacade.selectedAnnotationGroups = signal([
+        {
+          id: 'pathway-group',
+          annotations: [],
+        },
+      ] as AnnotationGroup[]);
+
+      createComponent();
+
+      expect(component.measurementsFollowingPathway()).toEqual([]);
+      expect(pathwayIntersectionHelper.getMeasurementsFollowingPathway).not.toHaveBeenCalled();
+    });
+
+    it('should call pathwayIntersectionHelper and return mapped measurements when pathway is selected', () => {
+      const pathwayGroup = {
+        id: 'pathway-group',
+        annotations: [{ id: 'pathway-aid', groupType: AnnotationGroupType.pathway }],
+      } as AnnotationGroup;
+
+      const followingGroup1 = {
+        id: 'following-1',
+        description: 'Test Description 1',
+        estimateLineItemId: 'line-item-1',
+      } as AnnotationGroup;
+
+      const followingGroup2 = {
+        id: 'following-2',
+        customDescription: 'Custom Description 2',
+        estimateLineItemId: null,
+      } as AnnotationGroup;
+
+      const followingGroup3 = {
+        id: 'following-3',
+        description: null,
+        customDescription: null,
+        estimateLineItemId: 'line-item-3',
+      } as AnnotationGroup;
+
+      const allGroups = [pathwayGroup, followingGroup1, followingGroup2, followingGroup3];
+
+      annotationsFacade.selectedAnnotationGroups = signal([pathwayGroup]);
+      annotationsFacade.annotationGroups = signal(allGroups);
+      jest.spyOn(annotationsFacade, 'selectedAnnotationIds').mockImplementation(signal(['pathway-aid']));
+
+      jest
+        .spyOn(pathwayIntersectionHelper, 'getMeasurementsFollowingPathway')
+        .mockReturnValue([followingGroup1, followingGroup2, followingGroup3]);
+
+      jest.spyOn(annotationQuantityProcessor, 'getGroupQuantities').mockImplementation((group: AnnotationGroup) => {
+        if (group.id === 'following-1') return { countedLength: 100 } as any;
+        if (group.id === 'following-2') return { countedLength: 200 } as any;
+        if (group.id === 'following-3') return { countedLength: 300 } as any;
+        return {} as any;
+      });
+
+      createComponent();
+
+      const result = component.measurementsFollowingPathway();
+
+      expect(pathwayIntersectionHelper.getMeasurementsFollowingPathway).toHaveBeenCalledWith(allGroups, pathwayGroup);
+      expect(result).toEqual([
+        {
+          id: 'following-1',
+          description: 'Test Description 1',
+          isLinked: true,
+          totalLength: 100,
+        },
+        {
+          id: 'following-2',
+          description: 'Custom Description 2',
+          isLinked: false,
+          totalLength: 200,
+        },
+        {
+          id: 'following-3',
+          description: '',
+          isLinked: true,
+          totalLength: 300,
+        },
+      ]);
+    });
+
+    it('should prefer description over customDescription when both are present', () => {
+      const pathwayGroup = {
+        id: 'pathway-group',
+        annotations: [{ id: 'pathway-aid', groupType: AnnotationGroupType.pathway }],
+      } as AnnotationGroup;
+
+      const followingGroup = {
+        id: 'following-1',
+        description: 'Primary Description',
+        customDescription: 'Secondary Description',
+        estimateLineItemId: 'line-item-1',
+      } as AnnotationGroup;
+
+      annotationsFacade.selectedAnnotationGroups = signal([pathwayGroup]);
+      annotationsFacade.annotationGroups = signal([pathwayGroup, followingGroup]);
+      jest.spyOn(annotationsFacade, 'selectedAnnotationIds').mockImplementation(signal(['pathway-aid']));
+
+      jest.spyOn(pathwayIntersectionHelper, 'getMeasurementsFollowingPathway').mockReturnValue([followingGroup]);
+
+      jest.spyOn(annotationQuantityProcessor, 'getGroupQuantities').mockReturnValue({ countedLength: 150 } as any);
+
+      createComponent();
+
+      const result = component.measurementsFollowingPathway();
+
+      expect(result[0].description).toBe('Primary Description');
+    });
+
+    it('should return empty array when getMeasurementsFollowingPathway returns empty array', () => {
+      const pathwayGroup = {
+        id: 'pathway-group',
+        annotations: [{ id: 'pathway-aid', groupType: AnnotationGroupType.pathway }],
+      } as AnnotationGroup;
+
+      annotationsFacade.selectedAnnotationGroups = signal([pathwayGroup]);
+      annotationsFacade.annotationGroups = signal([pathwayGroup]);
+      jest.spyOn(annotationsFacade, 'selectedAnnotationIds').mockImplementation(signal(['pathway-aid']));
+
+      jest.spyOn(pathwayIntersectionHelper, 'getMeasurementsFollowingPathway').mockReturnValue([]);
+
+      createComponent();
+
+      const result = component.measurementsFollowingPathway();
+
+      expect(pathwayIntersectionHelper.getMeasurementsFollowingPathway).toHaveBeenCalled();
+      expect(result).toEqual([]);
+    });
+  });
+
+  describe('onMeasurementHover', () => {
+    it('should call sharedGraphicalTakeoffApi.highlightMeasurementOnHover', () => {
+      createComponent();
+
+      const measurementId = 'measurement-123';
+      jest.spyOn(sharedGraphicalTakeoffApi, 'highlightMeasurementOnHover');
+
+      component.onMeasurementHover(measurementId);
+
+      expect(sharedGraphicalTakeoffApi.highlightMeasurementOnHover).toHaveBeenCalledWith(measurementId);
+    });
+
+    it('should call API method when called multiple times', () => {
+      createComponent();
+
+      jest.spyOn(sharedGraphicalTakeoffApi, 'highlightMeasurementOnHover');
+
+      component.onMeasurementHover('measurement-1');
+      component.onMeasurementHover('measurement-2');
+
+      expect(sharedGraphicalTakeoffApi.highlightMeasurementOnHover).toHaveBeenCalledTimes(2);
+      expect(sharedGraphicalTakeoffApi.highlightMeasurementOnHover).toHaveBeenNthCalledWith(1, 'measurement-1');
+      expect(sharedGraphicalTakeoffApi.highlightMeasurementOnHover).toHaveBeenNthCalledWith(2, 'measurement-2');
+    });
+  });
+
+  describe('onMeasurementLeave', () => {
+    it('should call sharedGraphicalTakeoffApi.clearMeasurementHighlight', () => {
+      createComponent();
+
+      jest.spyOn(sharedGraphicalTakeoffApi, 'clearMeasurementHighlight');
+
+      component.onMeasurementLeave();
+
+      expect(sharedGraphicalTakeoffApi.clearMeasurementHighlight).toHaveBeenCalledWith();
+    });
+
+    it('should handle multiple leave calls', () => {
+      createComponent();
+
+      jest.spyOn(sharedGraphicalTakeoffApi, 'clearMeasurementHighlight');
+
+      component.onMeasurementLeave();
+      component.onMeasurementLeave();
+
+      expect(sharedGraphicalTakeoffApi.clearMeasurementHighlight).toHaveBeenCalledTimes(2);
     });
   });
 

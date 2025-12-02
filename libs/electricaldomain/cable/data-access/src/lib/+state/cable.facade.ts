@@ -3,7 +3,7 @@ import { select, Store } from '@ngrx/store';
 
 import * as CableActions from './cable.actions';
 import * as CableSelectors from './cable.selectors';
-import { CableConfig, CableEuroClassification, CableLength, ConduitTrunkingMaterial, Cpc, CpcOptions, GenericCpcConductor, GroupingArrangement, InstallationMethod, ReducedNeutral, SeparateCpcConductor } from './cable.models';
+import { AllowanceType, CableConfig, CableEuroClassification, CableLength, ConduitTrunkingMaterial, Cpc, CpcOptions, GenericCpcConductor, GroupingArrangement, InstallationMethod, ReducedNeutral, SeparateCpcConductor } from './cable.models';
 import { ElectricalConnectionType } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 @Injectable()
@@ -196,8 +196,20 @@ export class CableFacade {
     this.store.dispatch(CableActions.setConnectionType({ connectionType }));
   }
 
-  updateCableLength(cableLength: CableLength): void {
-    this.store.dispatch(CableActions.setCableLength({ cableLength }));
+  updateCableLength(length: number): void {
+    this.store.dispatch(CableActions.setCableLength({ length }));
+  }
+
+  updateOverrideDesignAllowance(overrideDesignAllowance: number): void {
+    this.store.dispatch(CableActions.setOverrideDesignAllowance({ overrideDesignAllowance }));
+  }
+
+  updateShouldOverrideDesignAllowance(shouldOverrideDesignAllowance: boolean): void {
+    this.store.dispatch(CableActions.setShouldOverrideDesignAllowance({ shouldOverrideDesignAllowance }));
+  }
+
+  updateOverrideDesignAllowanceType(overrideDesignAllowanceType: AllowanceType): void {
+    this.store.dispatch(CableActions.setOverrideDesignAllowanceType({ overrideDesignAllowanceType }));
   }
 
   updateSizeIsAuto(isSizeAuto: boolean): void {

@@ -32,13 +32,13 @@
           >
             <header *cdkDragPreview>
               <i class="modus-icons drag-indicator">drag_indicator</i>
-              <div>{{ (annotationDetailsSection.headerTitle() || t(annotationDetailsSection.headerTitleKey)) }}</div>
+              <div>{{ annotationDetailsSection.headerTitle() || t(annotationDetailsSection.headerTitleKey) }}</div>
               <i class="modus-icons collapse-icon"> expand_more </i>
             </header>
 
             <header>
               <i class="modus-icons drag-indicator" cdkDragHandle>drag_indicator</i>
-              <div>{{ (annotationDetailsSection.headerTitle() || t(annotationDetailsSection.headerTitleKey)) }}</div>
+              <div>{{ annotationDetailsSection.headerTitle() || t(annotationDetailsSection.headerTitleKey) }}</div>
               <i class="modus-icons collapse-icon" (click)="toggleCollapse(annotationDetailsSection.id)">
                 {{ annotationDetailsSection.collapsed ? 'expand_more' : 'expand_less' }}
               </i>
@@ -49,7 +49,7 @@
           </div>
         }
       </div>
-    }   
+    }
   </ng-template>
 
   <ng-template #annotationDetailsStyleTemplate>
