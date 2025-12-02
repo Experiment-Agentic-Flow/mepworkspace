@@ -209,14 +209,6 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
         this.assembly.formulaMetaData = "";
 
       if (this.assembly.variables) {
-        // fix broken variables
-        this.assembly.variables.forEach(variable => {
-          // if (variable.variableType === undefined || variable.variableType == AssemblyVariableType.Dimensional) {
-          //   variable.variableType = AssemblyVariableType.Dimensional;
-          // }
-        });
-
-        //this.variablesColumnHeadersLogic.rows = this.assembly.variables;
         this.assemblyVariables = this.assembly.variables.sort(item => item.order);
       }
 

@@ -84,12 +84,6 @@ export class UnitComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.unitsFacade.allUnitOfMeasureAndMetadata$.pipe(takeUntil(this.unsubscribe)).subscribe(results => {
       if (results) {
-        results.unitType.forEach(ut => UnitTypeDto.transitionRepair(ut));
-
-        results.uom.forEach(elem => { 
-          UnitDto.transitionRepair(elem, results.uom, results.unitType);
-        });
-
         // do unitSystems and unitTypes first!!!
         this.unitSystems = results.unitSystem.map(dto => {
           const unitSystem = new UnitSystemVM();
