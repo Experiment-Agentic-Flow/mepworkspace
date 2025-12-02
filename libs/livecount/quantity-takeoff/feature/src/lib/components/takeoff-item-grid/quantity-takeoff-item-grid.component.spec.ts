@@ -3043,7 +3043,7 @@ describe(TakeoffItemGridComponent.name, () => {
       } as any as MEPGridComponent;
     };
     let activeAddTakeoffWorkflowSubject: Subject<AddTakeoffWorkflow>;
-    let isNewRowInValidSubject: Subject<boolean>;
+    let isNewRowValidSubject: Subject<boolean>;
 
     beforeEach(() => {
       const dataSource = {
@@ -3052,11 +3052,11 @@ describe(TakeoffItemGridComponent.name, () => {
       } as unknown as DataSource;
 
       activeAddTakeoffWorkflowSubject = new Subject<AddTakeoffWorkflow>();
-      isNewRowInValidSubject = new Subject<boolean>();
+      isNewRowValidSubject = new Subject<boolean>();
 
       const quantityTakeoffGridsNewRowManagementService = TestBed.inject(QuantityTakeoffGridsNewRowManagementService);
-      Object.defineProperty(quantityTakeoffGridsNewRowManagementService, 'isNewRowInValid$', {
-        value: isNewRowInValidSubject.asObservable(),
+      Object.defineProperty(quantityTakeoffGridsNewRowManagementService, 'isNewRowValid$', {
+        value: isNewRowValidSubject.asObservable(),
         writable: true,
         configurable: true,
       });
@@ -3114,19 +3114,21 @@ describe(TakeoffItemGridComponent.name, () => {
       );
     });
 
-    it('should disable commit button when new row is invalid', (done) => {
+    it('should disable commit button when new row is invalid', () => {
       mockDxGridInstance();
       const commitButton = component.gridOptions.toolbarOptions.items.find(
         (item) => item.id === 'commitAddTakeoffButton'
       );
-      
+
+      let isDisabledResponse: boolean;
       commitButton.disableItem$.subscribe((isDisabled) => {
-        expect(isDisabled).toBeTruthy();
-        done();
+        isDisabledResponse = isDisabled;
       });
 
       activeAddTakeoffWorkflowSubject.next(AddTakeoffWorkflow.AddItem);
-      isNewRowInValidSubject.next(true);
+      isNewRowValidSubject.next(false);
+
+      expect(isDisabledResponse).toBeTruthy();
     });
   });
 

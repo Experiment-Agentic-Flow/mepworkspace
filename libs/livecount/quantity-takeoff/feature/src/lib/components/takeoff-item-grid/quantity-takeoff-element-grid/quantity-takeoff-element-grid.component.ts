@@ -155,16 +155,7 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
     this.gridOptions.onToolbarPreparing = (e) => {
       e.toolbarOptions.visible = false;
     };
-    this.gridOptions.onDisposing = (e) => {
-      this.isGridDisposing = true;
-      const changes = e.component.option('editing').changes;
-      const newRowActive = changes.some((change) => change.type === 'insert');
-
-      if (newRowActive) {
-        this.quantityTakeoffGridsNewRowManagementService.cancelNewRowChanges();
-        this.quantityTakeoffGridsCoordinatorService.setActiveAddTakeoffWorkflow(AddTakeoffWorkflow.None);
-      }
-    };
+    this.gridOptions.onDisposing = (e) => this.onGridDisposing(e);
   }
 
   private onInitNewRow(e): void {
@@ -205,6 +196,17 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
 
   private onRowUpdated(e): void {
     this.elementUpdated.emit(e.key);
+  }
+
+  private onGridDisposing(e): void {
+    this.isGridDisposing = true;
+    const changes = e.component.option('editing').changes;
+    const newRowActive = changes.some((change) => change.type === 'insert');
+
+    if (newRowActive) {
+      this.quantityTakeoffGridsNewRowManagementService.cancelNewRowChanges();
+      this.quantityTakeoffGridsCoordinatorService.setActiveAddTakeoffWorkflow(AddTakeoffWorkflow.None);
+    }
   }
 
   private buildStore() {
