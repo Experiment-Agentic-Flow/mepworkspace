@@ -2242,19 +2242,19 @@ describe(TakeoffItemGridComponent.name, () => {
   describe('generateActiveInactiveColumns', () => {
     it('should correctly generate active and inactive columns from models and PSet definitions', () => {
       // Arrange
-      const createdDate = new Date();
+      const activatedDate = new Date();
       const models: Model3D[] = [
         {
           id: 'model1',
           activeProperties: [
-            { propertyName: 'Length', pSetName: 'Dimensions', propertyType: PropertyType.LengthMeasure, createdDate },
-            { propertyName: 'ProductName', pSetName: 'Product', propertyType: PropertyType.StringValue, createdDate },
+            { propertyName: 'Length', pSetName: 'Dimensions', propertyType: PropertyType.LengthMeasure, activatedDate },
+            { propertyName: 'ProductName', pSetName: 'Product', propertyType: PropertyType.StringValue, activatedDate },
           ],
         } as Model3D,
         {
           id: 'model2',
           activeProperties: [
-            { propertyName: 'Material', pSetName: 'Properties', propertyType: PropertyType.StringValue, createdDate },
+            { propertyName: 'Material', pSetName: 'Properties', propertyType: PropertyType.StringValue, activatedDate },
           ],
         } as Model3D,
       ];
@@ -2293,7 +2293,7 @@ describe(TakeoffItemGridComponent.name, () => {
         type: (definition as { propertyType: PropertyType }).propertyType,
         modelId: (model as { id: string }).id,
         isHidden: true, // Add isHidden property to match actual implementation
-        createdDate
+        activatedDate
       }));
 
       // Mock convertModelPSetDefinitionsToPropertyInfos
@@ -2309,7 +2309,7 @@ describe(TakeoffItemGridComponent.name, () => {
                 type: PropertyType.LengthMeasure,
                 modelId: 'model1',
                 isHidden: true, // Add isHidden property
-                createdDate
+                activatedDate
               },
               {
                 id: 'Width,Dimensions',
@@ -2326,7 +2326,7 @@ describe(TakeoffItemGridComponent.name, () => {
                 type: PropertyType.StringValue,
                 modelId: 'model1',
                 isHidden: true, // Add isHidden property
-                createdDate
+                activatedDate
               },
             ] as PropertyInfo[]
         )
@@ -2340,7 +2340,7 @@ describe(TakeoffItemGridComponent.name, () => {
                 type: PropertyType.StringValue,
                 modelId: 'model2',
                 isHidden: true, // Add isHidden property
-                createdDate
+                activatedDate
               },
               {
                 id: 'Color,Properties',
@@ -2378,7 +2378,7 @@ describe(TakeoffItemGridComponent.name, () => {
         type: PropertyType.LengthMeasure,
         modelId: 'model1',
         isHidden: true,
-        createdDate: expect.any(Date),
+        activatedDate: expect.any(Date),
       });
 
       expect(result.activeColumns).toContainEqual({
@@ -2388,7 +2388,7 @@ describe(TakeoffItemGridComponent.name, () => {
         type: PropertyType.StringValue,
         modelId: 'model1',
         isHidden: true,
-        createdDate: expect.any(Date),
+        activatedDate: expect.any(Date),
       });
 
       expect(result.activeColumns).toContainEqual({
@@ -2398,7 +2398,7 @@ describe(TakeoffItemGridComponent.name, () => {
         type: PropertyType.StringValue,
         modelId: 'model2',
         isHidden: true,
-        createdDate: expect.any(Date),
+        activatedDate: expect.any(Date),
       });
 
       // Check inactive columns - should contain Width and Color
@@ -2502,21 +2502,21 @@ describe(TakeoffItemGridComponent.name, () => {
         } as Model3D,
       ];
 
-      const createdDate = new Date();
+      const activatedDate = new Date();
       const psetDefinitions: ConnectFilePsetDefinition[] = [
         {
           connectFileId: 'model1',
           pSetDefinitions: [
-            { propertyName: 'Length', pSetName: 'Dimensions', propertyType: PropertyType.LengthMeasure, createdDate },
-            { propertyName: 'Width', pSetName: 'Dimensions', propertyType: PropertyType.LengthMeasure, createdDate },
-            { propertyName: 'ProductName', pSetName: 'Product', propertyType: PropertyType.StringValue, createdDate },
+            { propertyName: 'Length', pSetName: 'Dimensions', propertyType: PropertyType.LengthMeasure, activatedDate },
+            { propertyName: 'Width', pSetName: 'Dimensions', propertyType: PropertyType.LengthMeasure, activatedDate },
+            { propertyName: 'ProductName', pSetName: 'Product', propertyType: PropertyType.StringValue, activatedDate },
           ],
         },
         {
           connectFileId: 'model2',
           pSetDefinitions: [
-            { propertyName: 'Material', pSetName: 'Properties', propertyType: PropertyType.StringValue, createdDate },
-            { propertyName: 'Color', pSetName: 'Properties', propertyType: PropertyType.StringValue, createdDate },
+            { propertyName: 'Material', pSetName: 'Properties', propertyType: PropertyType.StringValue, activatedDate },
+            { propertyName: 'Color', pSetName: 'Properties', propertyType: PropertyType.StringValue, activatedDate },
           ],
         },
       ];
@@ -2529,7 +2529,7 @@ describe(TakeoffItemGridComponent.name, () => {
         type: (definition as { propertyType: PropertyType }).propertyType,
         modelId: (model as { id: string }).id,
         isHidden: true, // Add isHidden property to match actual implementation
-        createdDate,
+        activatedDate,
       }));
 
       // Mock convertModelPSetDefinitionsToPropertyInfos
@@ -2545,7 +2545,7 @@ describe(TakeoffItemGridComponent.name, () => {
                 type: PropertyType.LengthMeasure,
                 modelId: 'model1',
                 isHidden: true, // Add isHidden property
-                createdDate,
+                activatedDate,
               },
               {
                 id: 'Width,Dimensions',
@@ -2554,7 +2554,7 @@ describe(TakeoffItemGridComponent.name, () => {
                 type: PropertyType.LengthMeasure,
                 modelId: 'model1',
                 isHidden: true, // Add isHidden property
-                createdDate,
+                activatedDate,
               },
               {
                 id: 'ProductName,Product',
@@ -2563,7 +2563,7 @@ describe(TakeoffItemGridComponent.name, () => {
                 type: PropertyType.StringValue,
                 modelId: 'model1',
                 isHidden: true, // Add isHidden property
-                createdDate,
+                activatedDate,
               },
             ] as PropertyInfo[]
         )
@@ -2577,7 +2577,7 @@ describe(TakeoffItemGridComponent.name, () => {
                 type: PropertyType.StringValue,
                 modelId: 'model2',
                 isHidden: true, // Add isHidden property
-                createdDate,
+                activatedDate,
               },
               {
                 id: 'Color,Properties',
@@ -2586,7 +2586,7 @@ describe(TakeoffItemGridComponent.name, () => {
                 type: PropertyType.StringValue,
                 modelId: 'model2',
                 isHidden: true, // Add isHidden property
-                createdDate,
+                activatedDate,
               },
             ] as PropertyInfo[]
         );
@@ -2606,7 +2606,7 @@ describe(TakeoffItemGridComponent.name, () => {
         type: PropertyType.LengthMeasure,
         modelId: 'model1',
         isHidden: true, // Include isHidden property in expected result
-        createdDate,
+        activatedDate,
       });
 
       expect(result.activeColumns[1]).toEqual({
@@ -2616,7 +2616,7 @@ describe(TakeoffItemGridComponent.name, () => {
         type: PropertyType.StringValue,
         modelId: 'model1',
         isHidden: true, // Include isHidden property in expected result
-        createdDate,
+        activatedDate,
       });
 
       // Check model2 active properties
@@ -2627,7 +2627,7 @@ describe(TakeoffItemGridComponent.name, () => {
         type: PropertyType.StringValue,
         modelId: 'model2',
         isHidden: true, // Include isHidden property in expected result
-        createdDate,
+        activatedDate,
       });
 
       // Check inactive columns - active model properties should be removed from inactive list
@@ -2639,7 +2639,7 @@ describe(TakeoffItemGridComponent.name, () => {
         type: PropertyType.LengthMeasure,
         modelId: 'model1',
         isHidden: true, // Include isHidden property in expected result
-        createdDate,
+        activatedDate,
       });
       expect(result.inactiveColumns).toContainEqual({
         id: 'Color,Properties',
@@ -2648,7 +2648,7 @@ describe(TakeoffItemGridComponent.name, () => {
         type: PropertyType.StringValue,
         modelId: 'model2',
         isHidden: true, // Include isHidden property in expected result
-        createdDate,
+        activatedDate,
       });
     });
 
@@ -4877,7 +4877,7 @@ describe(TakeoffItemGridComponent.name, () => {
       });
     });
 
-    it('should add new columns to grid options based on createdDate after manage properties changes', (done) => {
+    it('should add new columns to grid options based on activatedDate after manage properties changes', (done) => {
       mockDxGridInstance();
 
       component.gridOptions = {
@@ -4887,8 +4887,8 @@ describe(TakeoffItemGridComponent.name, () => {
       const pastTime = new Date(currentTime.getTime() - 10000);
       component.activeColumnsList = [
         { id: 'existingColumn' },
-        { id: 'newColumn1', createdDate: currentTime },
-        { id: 'newColumn2', createdDate: pastTime },
+        { id: 'newColumn1', activatedDate: currentTime },
+        { id: 'newColumn2', activatedDate: pastTime },
       ] as PropertyInfo[];
 
       mockIsTakeoffManagerLoadedSubject.next(true);
@@ -4916,9 +4916,9 @@ describe(TakeoffItemGridComponent.name, () => {
       const futureTime = new Date(currentTime.getTime() + 10000);
       component.activeColumnsList = [
         { id: 'productName,model1' },
-        { id: 'anotherColumn', createdDate: currentTime },
-        { id: 'another3DColumn1,model1', createdDate: pastTime },
-        { id: 'another3DColumn2,model1', createdDate: futureTime },
+        { id: 'anotherColumn', activatedDate: currentTime },
+        { id: 'another3DColumn1,model1', activatedDate: pastTime },
+        { id: 'another3DColumn2,model1', activatedDate: futureTime },
       ] as PropertyInfo[];
 
       mockIsTakeoffManagerLoadedSubject.next(true);
@@ -4966,8 +4966,8 @@ describe(TakeoffItemGridComponent.name, () => {
       component.activeColumnsList = [
         { id: 'productName,model1' },
         { id: 'anotherColumn', isHidden: true },
-        { id: 'another3DColumn1,model1', createdDate: new Date() },
-        { id: 'another3DColumn2,model1', createdDate: new Date() },
+        { id: 'another3DColumn1,model1', activatedDate: new Date() },
+        { id: 'another3DColumn2,model1', activatedDate: new Date() },
       ] as PropertyInfo[];
       component.currentGridStateInfo = {
         columns: [
@@ -5029,8 +5029,8 @@ describe(TakeoffItemGridComponent.name, () => {
       component.activeColumnsList = [
         { id: 'productName,model1' },
         { id: 'anotherColumn', isHidden: true },
-        { id: 'another3DColumn1,model1', createdDate: new Date() },
-        { id: 'another3DColumn2,model1', createdDate: new Date() },
+        { id: 'another3DColumn1,model1', activatedDate: new Date() },
+        { id: 'another3DColumn2,model1', activatedDate: new Date() },
       ] as PropertyInfo[];
       component.currentGridStateInfo = {
         columns: [
@@ -5499,11 +5499,11 @@ describe(TakeoffItemGridComponent.name, () => {
 
       component.previousActiveColumnsList = [{ id: 'column1' }] as PropertyInfo[];
 
-      const createdDate = new Date();
+      const activatedDate = new Date();
       component.onColumnConfigurationApplied([
-        { id: 'column1', createdDate },
-        { id: 'column2,column2PSet_modelA', modelId: 'modelA', type: PropertyType.Number, createdDate },
-        { id: 'column3,column3PSet_modelA', modelId: 'modelA', type: PropertyType.StringValue, createdDate },
+        { id: 'column1', activatedDate },
+        { id: 'column2,column2PSet_modelA', modelId: 'modelA', type: PropertyType.Number, activatedDate },
+        { id: 'column3,column3PSet_modelA', modelId: 'modelA', type: PropertyType.StringValue, activatedDate },
       ] as PropertyInfo[]);
 
       expect(gridConfig.updateActivePropertiesInModelsList).toHaveBeenCalledWith([
@@ -5514,13 +5514,13 @@ describe(TakeoffItemGridComponent.name, () => {
               propertyName: 'column2',
               propertyType: PropertyType.Number,
               pSetName: 'column2PSet',
-              createdDate,
+              activatedDate,
             },
             {
               propertyName: 'column3',
               propertyType: PropertyType.StringValue,
               pSetName: 'column3PSet',
-              createdDate,
+              activatedDate,
             },
           ],
         },
@@ -5534,13 +5534,13 @@ describe(TakeoffItemGridComponent.name, () => {
               propertyName: 'column2',
               propertyType: PropertyType.Number,
               pSetName: 'column2PSet',
-              createdDate,
+              activatedDate,
             },
             {
               propertyName: 'column3',
               propertyType: PropertyType.StringValue,
               pSetName: 'column3PSet',
-              createdDate,
+              activatedDate,
             },
           ],
         },
@@ -5558,15 +5558,15 @@ describe(TakeoffItemGridComponent.name, () => {
         { id: 'column3,column3PSet_modelA' },
       ] as PropertyInfo[];
 
-      const createdDate = new Date();
+      const activatedDate = new Date();
       component.onColumnConfigurationApplied([
-        { id: 'column1', createdDate },
-        { id: 'column2,column2PSet_modelA', modelId: 'modelA', type: PropertyType.Number, createdDate },
+        { id: 'column1', activatedDate },
+        { id: 'column2,column2PSet_modelA', modelId: 'modelA', type: PropertyType.Number, activatedDate },
         {
           id: 'column3,column3PSet_modelA',
           modelId: 'modelA',
           type: PropertyType.StringValue,
-          createdDate,
+          activatedDate,
           isHidden: true,
         },
       ] as PropertyInfo[]);
@@ -5579,13 +5579,13 @@ describe(TakeoffItemGridComponent.name, () => {
               propertyName: 'column2',
               propertyType: PropertyType.Number,
               pSetName: 'column2PSet',
-              createdDate,
+              activatedDate,
             },
             {
               propertyName: 'column3',
               propertyType: PropertyType.StringValue,
               pSetName: 'column3PSet',
-              createdDate,
+              activatedDate,
             },
           ],
         },
@@ -5599,13 +5599,13 @@ describe(TakeoffItemGridComponent.name, () => {
               propertyName: 'column2',
               propertyType: PropertyType.Number,
               pSetName: 'column2PSet',
-              createdDate,
+              activatedDate,
             },
             {
               propertyName: 'column3',
               propertyType: PropertyType.StringValue,
               pSetName: 'column3PSet',
-              createdDate,
+              activatedDate,
             },
           ],
         },
@@ -5623,11 +5623,11 @@ describe(TakeoffItemGridComponent.name, () => {
         { id: 'column3,column3PSet_modelA' },
       ] as PropertyInfo[];
 
-      const createdDate = new Date();
+      const activatedDate = new Date();
       component.onColumnConfigurationApplied([
-        { id: 'column1', createdDate },
-        { id: 'column2,column2PSet_modelA', modelId: 'modelA', type: PropertyType.Number, createdDate },
-        { id: 'column3,column3PSet_modelA', modelId: 'modelA', type: PropertyType.StringValue, createdDate },
+        { id: 'column1', activatedDate },
+        { id: 'column2,column2PSet_modelA', modelId: 'modelA', type: PropertyType.Number, activatedDate },
+        { id: 'column3,column3PSet_modelA', modelId: 'modelA', type: PropertyType.StringValue, activatedDate },
       ] as PropertyInfo[]);
 
       expect(gridConfig.updateActivePropertiesInModelsList).not.toHaveBeenCalled();

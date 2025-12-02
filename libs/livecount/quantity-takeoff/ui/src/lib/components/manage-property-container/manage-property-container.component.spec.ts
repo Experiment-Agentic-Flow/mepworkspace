@@ -83,7 +83,7 @@ describe('ManagePropertyContainerComponent', () => {
       { id: 'itemType', name: 'Item Type' },
       { id: 'itemDescription', name: 'Item Description' },
       { id: 'origin', name: 'origin' },
-      { id: 'count', name: 'count', createdDate: expect.any(Date) },
+      { id: 'count', name: 'count', activatedDate: expect.any(Date) },
     ]);
     expect(component.inactiveColumnsList).toEqual([]);
     expect(component.fixedActiveColumnsList).toEqual([
@@ -92,7 +92,7 @@ describe('ManagePropertyContainerComponent', () => {
     ]);
     expect(component.draggableActiveColumnsList).toEqual([
       { id: 'origin', name: 'origin' },
-      { id: 'count', name: 'count', createdDate: expect.any(Date) },
+      { id: 'count', name: 'count', activatedDate: expect.any(Date) },
     ]);
   });
 
@@ -116,12 +116,12 @@ describe('ManagePropertyContainerComponent', () => {
     expect(component.activeColumnsList).toEqual([
       { id: 'itemType', name: 'Item Type' },
       { id: 'origin', name: 'origin' },
-      { id: 'itemDescription', name: 'Item Description', createdDate: expect.any(Date) },
+      { id: 'itemDescription', name: 'Item Description', activatedDate: expect.any(Date) },
     ]);
     expect(component.inactiveColumnsList).toEqual([]);
     expect(component.fixedActiveColumnsList).toEqual([
       { id: 'itemType', name: 'Item Type' },
-      { id: 'itemDescription', name: 'Item Description', createdDate: expect.any(Date) },
+      { id: 'itemDescription', name: 'Item Description', activatedDate: expect.any(Date) },
     ]);
     expect(component.draggableActiveColumnsList).toEqual([{ id: 'origin', name: 'origin' }]);
   });

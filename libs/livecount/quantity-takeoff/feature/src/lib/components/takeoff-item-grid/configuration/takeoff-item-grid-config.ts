@@ -273,14 +273,14 @@ export class TakeoffItemGridConfig {
           ...result,
           ...cloneActiveProperties.map((prop) => ({
             columnOption: this.getPropertiesColumnConfiguration(`${prop.propertyName},${prop.pSetName}_${model.id}`),
-            createdDate: new Date(prop.createdDate),
+            activatedDate: new Date(prop.activatedDate),
           })),
         ];
       }
       return result;
     }, []);
 
-    active3DProperties.sort((a, b) => a.createdDate.getTime() - b.createdDate.getTime());
+    active3DProperties.sort((a, b) => a.activatedDate.getTime() - b.activatedDate.getTime());
 
     return [
       this.takeoffItemGridColumnDefinition.itemDescription,
