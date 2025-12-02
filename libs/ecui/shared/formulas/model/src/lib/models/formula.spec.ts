@@ -79,9 +79,12 @@ describe('formula', () => {
     formulaDto.name = 'hello';
     formulaDto.variables = [];
 
-    const formula = Formula.fromDto(formulaDto);
-
+    let formula = Formula.fromDto(formulaDto);
     expect(formula.name).toBe('hello');
+
+    formulaDto.unit = undefined;
+    formula = Formula.fromDto(formulaDto);
+    expect(formula.unit).toBe('');
 
     formula.name = 'goodbye';
     formulaDto = Formula.toDto(formula);
