@@ -795,10 +795,14 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       (data.annotationGroupId &&
         (dataField === this.columnDefinitions.count.dataField ||
           dataField === this.columnDefinitions.length.dataField)) ||
-      // Cancel editing count for length-based items
-      (dataField === this.columnDefinitions.count.dataField && data.measureType === ItemMeasureType.Length) ||
-      // Cancel editing length for count-based items
-      (dataField === this.columnDefinitions.length.dataField && data.measureType === ItemMeasureType.Count);
+      // Cancel editing count for length only items
+      (dataField === this.columnDefinitions.count.dataField &&
+        data.assemblyType !== AssemblyType.LengthAndCount &&
+        data.measureType === ItemMeasureType.Length) ||
+      // Cancel editing length for count only items
+      (dataField === this.columnDefinitions.length.dataField &&
+        data.assemblyType !== AssemblyType.LengthAndCount &&
+        data.measureType === ItemMeasureType.Count);
 
     if (shouldCancelEditing) {
       e.cancel = true;
