@@ -51,7 +51,7 @@ describe('AuthRedirectEffects', () => {
       actions$ = of(action);
 
       effects.loginSuccessRedirect$.subscribe(() => {
-        expect(mockRouter.navigate).toHaveBeenCalledWith(['/home']);
+        expect(mockRouter.navigateByUrl).toHaveBeenCalledWith('/home');
         done();
       });
     });
@@ -74,7 +74,7 @@ describe('AuthRedirectEffects', () => {
       actions$ = of(action);
 
       effects.loginSuccessRedirect$.subscribe(() => {
-        expect(mockRouter.navigate).toHaveBeenCalledWith(['/home']);
+        expect(mockRouter.navigateByUrl).toHaveBeenCalledWith('/home');
         done();
       });
     });
@@ -125,7 +125,7 @@ describe('AuthRedirectEffects', () => {
       effects.loginSuccessRedirect$.subscribe({
         complete: () => {
           // The important part: router navigation was called
-          expect(mockRouter.navigate).toHaveBeenCalledWith(['/home']);
+          expect(mockRouter.navigateByUrl).toHaveBeenCalledWith('/home');
           done();
         },
       });
@@ -211,8 +211,8 @@ describe('AuthRedirectEffects', () => {
       actions$ = of(action);
 
       effects.loginSuccessRedirect$.subscribe(() => {
-        expect(mockRouter.navigate).toHaveBeenCalledWith(['/home']);
-        expect(mockRouter.navigateByUrl).not.toHaveBeenCalled();
+        expect(mockRouter.navigateByUrl).toHaveBeenCalledWith('/home');
+        expect(mockRouter.navigate).not.toHaveBeenCalled();
         done();
       });
     });
@@ -249,7 +249,7 @@ describe('AuthRedirectEffects', () => {
 
       effects.loginSuccessRedirect$.subscribe(() => {
         // Empty string is falsy, should navigate to home
-        expect(mockRouter.navigate).toHaveBeenCalledWith(['/home']);
+        expect(mockRouter.navigateByUrl).toHaveBeenCalledWith('/home');
         done();
       });
     });

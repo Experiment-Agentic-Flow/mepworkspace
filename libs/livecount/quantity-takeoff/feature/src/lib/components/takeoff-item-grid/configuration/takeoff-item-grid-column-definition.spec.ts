@@ -250,88 +250,168 @@ describe('TakeoffItemGridColumnDefinition', () => {
   });
 
   describe('documentName calculateDisplayValue', () => {
-    it('should return the document name when jobModelId is present', () => {
+    it('should return document name for model-based elements with jobModelId', () => {
       const definitions = TestBed.inject(TakeoffItemGridColumnDefinition);
       const rowData = {
-        jobModelId: '1-1',
+        origin: OriginType.model3D,
+        jobModelId: 'model-123',
+        itemDescription: '3D Pipe',
       };
 
       stateService.getAllDocumentNames = () => {
-        return [{ id: '1-1', name: 'Document 1' }];
+        return [{ id: 'model-123', name: 'MEP Model A' }];
       };
 
       const result = (definitions.documentName.calculateDisplayValue as Function)(rowData);
-      expect(result).toEqual('Document 1');
+      expect(result).toEqual('MEP Model A');
     });
 
-    it('should return drawing name if jobModelId is undefined and quantity field has annotation', () => {
+    it('should NOT return document name for manual elements with jobModelId only', () => {
       const definitions = TestBed.inject(TakeoffItemGridColumnDefinition);
       const rowData = {
-        quantity: {
-          annotationId: 'annotation-123',
-          drawingId: 'drawing-123',
+        origin: OriginType.manual,
+        jobModelId: 'model-456',
+        itemDescription: 'Manual Pipe Entry',
+        count: { value: 5 },
+      };
+
+      stateService.getAllDocumentNames = () => {
+        return [{ id: 'model-456', name: 'Should Not Display' }];
+      };
+
+      const result = (definitions.documentName.calculateDisplayValue as Function)(rowData);
+      expect(result).toEqual('');
+    });
+
+    it('should return drawing name for manual elements with drawing annotations', () => {
+      const definitions = TestBed.inject(TakeoffItemGridColumnDefinition);
+      const rowData = {
+        origin: OriginType.manual,
+        itemDescription: 'Manual Duct from Drawing',
+        length: {
+          annotationId: 'annotation-789',
+          drawingId: 'drawing-789',
+          value: 150,
         },
       };
 
       stateService.getAllDocumentNames = () => {
-        return [{ id: 'drawing-123', name: 'Drawing 1' }];
+        return [{ id: 'drawing-789', name: 'Floor Plan Drawing' }];
       };
 
       const result = (definitions.documentName.calculateDisplayValue as Function)(rowData);
-      expect(result).toEqual('Drawing 1');
+      expect(result).toEqual('Floor Plan Drawing');
     });
 
-    it('should return multiple drawing names if jobModelId is undefined and quantity fields have annotations from different drawings', () => {
+    it('should return multiple drawing names for manual elements with annotations from different drawings', () => {
       const definitions = TestBed.inject(TakeoffItemGridColumnDefinition);
       const rowData = {
-        quantity: {
-          annotationId: 'annotation-123',
-          drawingId: 'drawing-123',
+        origin: OriginType.manual,
+        itemDescription: 'Manual Element from Multiple Drawings',
+        width: {
+          annotationId: 'annotation-100',
+          drawingId: 'drawing-100',
+          value: 50,
         },
-        quantity2: {
-          annotationId: 'annotation-456',
-          drawingId: 'drawing-456',
+        height: {
+          annotationId: 'annotation-200',
+          drawingId: 'drawing-200',
+          value: 30,
         },
       };
 
       stateService.getAllDocumentNames = () => {
         return [
-          { id: 'drawing-123', name: 'Drawing 1' },
-          { id: 'drawing-456', name: 'Drawing 2' },
+          { id: 'drawing-100', name: 'Elevation' },
+          { id: 'drawing-200', name: 'Section' },
         ];
       };
 
       const result = (definitions.documentName.calculateDisplayValue as Function)(rowData);
-      expect(result).toEqual('Drawing 1, Drawing 2');
+      expect(result).toEqual('Elevation, Section');
     });
 
-    it('should return unique drawing names if jobModelId is undefined and quantity fields have annotations from the same drawing', () => {
+    it('should return unique drawing names when multiple annotations reference same drawing', () => {
       const definitions = TestBed.inject(TakeoffItemGridColumnDefinition);
       const rowData = {
-        quantity: {
-          annotationId: 'annotation-123',
-          drawingId: 'drawing-123',
+        origin: OriginType.manual,
+        itemDescription: 'HVAC Unit',
+        width: {
+          annotationId: 'annotation-301',
+          drawingId: 'drawing-shared',
+          value: 60,
         },
-        quantity2: {
-          annotationId: 'annotation-456',
-          drawingId: 'drawing-123',
+        height: {
+          annotationId: 'annotation-302',
+          drawingId: 'drawing-shared',
+          value: 40,
         },
-        quantity3: {
-          value: 10,
+        depth: {
+          annotationId: 'annotation-303',
+          drawingId: 'drawing-shared',
+          value: 25,
         },
-        itemDescription: 'Some description',
-        itemType: null,
+      };
+
+      stateService.getAllDocumentNames = () => {
+        return [{ id: 'drawing-shared', name: 'Mechanical Plan' }];
+      };
+
+      const result = (definitions.documentName.calculateDisplayValue as Function)(rowData);
+      expect(result).toEqual('Mechanical Plan');
+    });
+
+    it('should prioritize drawing names over jobModelId for manual elements', () => {
+      const definitions = TestBed.inject(TakeoffItemGridColumnDefinition);
+      const rowData = {
+        origin: OriginType.manual,
+        jobModelId: 'model-999',
+        itemDescription: 'Manual with Both Sources',
+        area: {
+          annotationId: 'annotation-400',
+          drawingId: 'drawing-400',
+          value: 120,
+        },
       };
 
       stateService.getAllDocumentNames = () => {
         return [
-          { id: 'drawing-123', name: 'Drawing 1' },
-          { id: 'drawing-456', name: 'Drawing 2' },
+          { id: 'model-999', name: 'Should Not Show' },
+          { id: 'drawing-400', name: 'Should Show' },
         ];
       };
 
       const result = (definitions.documentName.calculateDisplayValue as Function)(rowData);
-      expect(result).toEqual('Drawing 1');
+      expect(result).toEqual('Should Show');
+    });
+
+    it('should return empty string when no document sources exist', () => {
+      const definitions = TestBed.inject(TakeoffItemGridColumnDefinition);
+      const rowData = {
+        origin: OriginType.manual,
+        itemDescription: 'No Source Element',
+        count: { value: 1 },
+      };
+
+      stateService.getAllDocumentNames = () => [];
+
+      const result = (definitions.documentName.calculateDisplayValue as Function)(rowData);
+      expect(result).toEqual('');
+    });
+
+    it('should handle missing document gracefully', () => {
+      const definitions = TestBed.inject(TakeoffItemGridColumnDefinition);
+      const rowData = {
+        origin: OriginType.model3D,
+        jobModelId: 'non-existent-id',
+      };
+
+      stateService.getAllDocumentNames = () => {
+        return [{ id: 'different-id', name: 'Different Doc' }];
+      };
+
+      const result = (definitions.documentName.calculateDisplayValue as Function)(rowData);
+      expect(result).toBeUndefined();
     });
   });
 

@@ -9,7 +9,7 @@ import { FieldListDropdownComponent } from '../../components/field-list-dropdown
 import { FieldChooserFieldInfo } from '../../components/field-list/field-list.model';
 import { KeyboardEventKey } from '../../components/common/keyboard';
 import { ViewConditionInfo } from "../../view/view-info";
-import { NgStyle, NgIf, NgClass } from '@angular/common';
+import { NgStyle, NgClass } from '@angular/common';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { FieldListDropdownComponent as FieldListDropdownComponent_1 } from '../field-list-dropdown/field-list-dropdown.component';
 import { ClickOnEnterOrSpaceDirective } from '@hcworkspace/ecui/utils-common';
@@ -19,7 +19,7 @@ import { InnerFilterComponent } from '../filters/inner-filter.component/inner-fi
   selector: 'twineworkspace-filter-row',
   templateUrl: './filter-row.component.html',
   styleUrls: ['./filter-row.component.scss', '../group-sort/group-sort-row/group-sort-row.component.scss'],
-  imports: [NgStyle, TranslocoDirective, NgIf, FieldListDropdownComponent_1, ClickOnEnterOrSpaceDirective, NgClass, InnerFilterComponent]
+  imports: [NgStyle, TranslocoDirective, FieldListDropdownComponent_1, ClickOnEnterOrSpaceDirective, NgClass, InnerFilterComponent]
 })
 export class FilterRowComponent {
   @ViewChild('fieldListDropdownPanel', { static: false })

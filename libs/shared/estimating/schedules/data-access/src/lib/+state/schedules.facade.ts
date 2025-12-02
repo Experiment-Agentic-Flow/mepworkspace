@@ -3,12 +3,12 @@ import { Store } from '@ngrx/store';
 import * as SchedulessActions from './schedules.actions';
 import { schedulesQuery } from './schedules.selectors';
 import { Drawing } from 'libs/shared/estimating/drawings/model/src/lib/models/drawing-model';
-import { AiDesignationsOrchestrationRequest } from '@hcworkspace/shared/estimating/content/assembly-library/model';
-import { AI_DESIGNATIONS_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/content/assembly-library/tokens';
+import { AI_DESIGNATIONS_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/schedules/tokens';
 import { createSignalRHub, stopSignalRHub } from 'ngrx-signalr-core';
 import { ContentList } from '@hcworkspace/shared/content/list-management/model';
 import { Actions, ofType } from '@ngrx/effects';
 import { SchedulesPartialState } from './schedules.reducer';
+import { AiDesignationsOrchestrationRequest, ScheduleCategory } from '@hcworkspace/shared/estimating/schedules/model';
 
 @Injectable({
   providedIn: 'root',
@@ -26,11 +26,13 @@ export class SchedulesFacade {
   aiSelectedDrawing$ = this.store.select(schedulesQuery.getAiSelectedDrawing);
   aiSchedules = this.store.selectSignal(schedulesQuery.getAiSchedules);
   aiSchedulesInProgress = this.store.selectSignal(schedulesQuery.getAiSchedulesInProgress);
+  currentSchedule = this.store.selectSignal(schedulesQuery.getCurrentSchedule);
   createAiDesignationsSuccess$ = this.actions$.pipe(ofType(SchedulessActions.createAiDesignationsSuccess));
+  forceUniqueScheduleNames = this.store.selectSignal(schedulesQuery.getForceUniqueScheduleNames);
 
-  getAiDesignations(aiDesignationsOrchestrationRequest: AiDesignationsOrchestrationRequest) {
+  getAiDesignations(aiDesignationsOrchestrationRequest: AiDesignationsOrchestrationRequest, forceUniqueScheduleNames: boolean) {
     this.store.dispatch(
-      SchedulessActions.orchestrateGetAiDesignations({ aiDesignationsRequest: aiDesignationsOrchestrationRequest })
+      SchedulessActions.orchestrateGetAiDesignations({ aiDesignationsRequest: aiDesignationsOrchestrationRequest, forceUniqueScheduleNames })
     );
   }
 
@@ -85,5 +87,9 @@ export class SchedulesFacade {
     this.store.dispatch(
       SchedulessActions.createAiDesignationsAndContentList({ estimateId, designations, contentList, listCategories, drawingId })
     );
+  }
+
+  updateScheduleCategory(scheduleId: string, newCategory: ScheduleCategory) {
+    this.store.dispatch(SchedulessActions.updateScheduleCategory({ scheduleId, newCategory }));
   }
 }

@@ -7,8 +7,9 @@ import { BrowserModule } from "@angular/platform-browser";
 import { AppRoutingModule } from "./app-routing.module";
 import { RouterModule } from "@angular/router";
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
-import { AdminAssistPortalLoginFeatureModule, LoginOrchestrationStateServiceInterface } from '@hcworkspace/admin-assist-portal/login/feature';
-import { AdminAssistPortalHomeFeatureModule, AdminAssistStateServiceInterface } from "@hcworkspace/admin-assist-portal/home/feature";
+import { AdminAssistPortalLoginFeatureModule, LoginStateServiceInterface } from '@hcworkspace/admin-assist-portal/login/feature';
+import { AdminAssistPortalHomeFeatureModule, HomeStateServiceInterface } from "@hcworkspace/admin-assist-portal/home/feature";
+import { AdminAssistPortalBranchSearchFeatureModule, BranchSearchStateServiceInterface } from "@hcworkspace/admin-assist-portal/branch-search/feature";
 import { ModusAngularComponentsModule } from '@trimble-oss/moduswebcomponents-angular';
 import { TranslocoModule, provideTransloco } from '@jsverse/transloco';
 import { TranslocoLocaleModule, provideTranslocoLocale } from '@jsverse/transloco-locale';
@@ -56,11 +57,15 @@ import { AdminAssistStateService } from "./module-services/admin-assist-state.se
     }),
     provideTranslocoLocale(),
     { 
-      provide: LoginOrchestrationStateServiceInterface, 
+      provide: LoginStateServiceInterface, 
       useExisting: LoginOrchestrationStateService 
     },
     { 
-      provide: AdminAssistStateServiceInterface, 
+      provide: HomeStateServiceInterface, 
+      useExisting: AdminAssistStateService 
+    },
+    { 
+      provide: BranchSearchStateServiceInterface, 
       useExisting: AdminAssistStateService 
     }
   ],
@@ -90,7 +95,8 @@ import { AdminAssistStateService } from "./module-services/admin-assist-state.se
     BrowserAnimationsModule,
     ModusAngularComponentsModule,
     AdminAssistPortalLoginFeatureModule,
-    AdminAssistPortalHomeFeatureModule
+    AdminAssistPortalHomeFeatureModule,
+    AdminAssistPortalBranchSearchFeatureModule
   ],
   bootstrap: [AppComponent],
 })

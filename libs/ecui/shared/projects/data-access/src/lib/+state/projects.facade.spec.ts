@@ -108,7 +108,7 @@ describe('ProjectsFacade', () => {
 
     it('loadAllProjectTypes should dispatch appropriate action', () => {
       const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
 
       facade.loadAllProjectTypes();
       expect(dispatchSpy).toHaveBeenCalledWith(new LoadProjectTypes());
@@ -116,7 +116,7 @@ describe('ProjectsFacade', () => {
 
     it('loadConnectLicenses should dispatch appropriate action', () => {
       const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
 
       facade.loadConnectLicenses();
       expect(dispatchSpy).toHaveBeenCalledWith(new LoadConnectLicenses());
@@ -124,7 +124,7 @@ describe('ProjectsFacade', () => {
 
     it('createProject should dispatch appropriate action', () => {
       const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
       const form = new FormData();
 
       facade.createProject(form);
@@ -133,7 +133,7 @@ describe('ProjectsFacade', () => {
 
     it('clearProject should dispatch appropriate action', () => {
       const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
 
       facade.clearProject();
       expect(dispatchSpy).toHaveBeenCalledWith(new ClearProject());
@@ -141,7 +141,7 @@ describe('ProjectsFacade', () => {
 
     it('updateProject should dispatch appropriate action', () => {
       const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
       const json = new JsonPatch();
 
       facade.updateProject('1', json);
@@ -150,7 +150,7 @@ describe('ProjectsFacade', () => {
 
     it('selectProject should dispatch appropriate action', () => {
       const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
 
       facade.selectProject('1');
       expect(dispatchSpy).toHaveBeenCalledWith(new SelectProject('1'));
@@ -158,7 +158,7 @@ describe('ProjectsFacade', () => {
 
     it('projectDetails should dispatch appropriate action', () => {
       const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
 
       facade.projectDetails('1');
       expect(dispatchSpy).toHaveBeenCalledWith(new GetProjectDetails('1'));
@@ -166,7 +166,7 @@ describe('ProjectsFacade', () => {
 
     it('getFolderItems should dispatch appropriate action', () => {
       const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
 
       facade.getFolderItems('1', 'Item1');
       expect(dispatchSpy).toHaveBeenCalledWith(new GetFolderItems('1', 'Item1'));
@@ -174,7 +174,7 @@ describe('ProjectsFacade', () => {
 
     it('updateItem should dispatch appropriate action', () => {
       const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
       const item = new UpdateItemDesc();
 
       facade.updateItem(item);

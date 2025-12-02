@@ -19,7 +19,7 @@ export class ModelsEffects {
     this.actions$.pipe(
       ofType(ModelsActions.loadModels),
       switchMap((_action) => {
-        return this.modelsService.loadModels(_action.estimateId).pipe(
+        return this.modelsService.loadModels(_action.estimateId, _action.includeFileDownloadURL).pipe(
           map((models) => {
             return ModelsActions.modelsLoaded({ models });
           }),

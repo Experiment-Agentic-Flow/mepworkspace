@@ -82,7 +82,7 @@ describe(LabEqFleetContainerComponent.name, () => {
 
     it("should call updateCrew when onUpdateFleet", () => {
         const facadeStub = TestBed.inject(LabEqDbsFacade);
-        const facadeStubSpy = spyOn(facadeStub, "updateCrew");
+        const facadeStubSpy = jest.spyOn(facadeStub, "updateCrew");
         const item = <LabEqCrewDto>{
             id: "test-1",
             name: "test-item-name",
@@ -94,7 +94,7 @@ describe(LabEqFleetContainerComponent.name, () => {
 
     it("should call updateFleet when onUpdateFleet", () => {
         const facadeStub = TestBed.inject(LabEqDbsFacade);
-        const facadeStubSpy = spyOn(facadeStub, "updateCrew");
+        const facadeStubSpy = jest.spyOn(facadeStub, "updateCrew");
         const item = <LabEqCrewDto>{
             id: "test-1",
             name: "test-item-name",

@@ -2,13 +2,13 @@ import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { MaterialsGptUploadsFacade } from './uploads.facade';
 import { Action, Store } from '@ngrx/store';
-import { catchError, concatMap, map, mergeMap, toArray, withLatestFrom } from 'rxjs/operators';
+import { catchError, concatMap, map, mergeMap, switchMap, tap, toArray, withLatestFrom } from 'rxjs/operators';
 import * as UploadsActions from './uploads.actions';
 import { UPLOADS_FEATURE_KEY, UploadsState, initialState } from './uploads.reducer';
 import { UploadsService } from '../services/uploads/uploads.service';
 import { StateRestoreService } from '../services/state-restore/state-restore.service';
-import { from, of } from 'rxjs';
-import { PaginatedFileUploads } from '@hcworkspace/materials-gpt/feedme/model';
+import { from, Observable, of } from 'rxjs';
+import { CatalogSupplier, Paginated, UploadFile } from '@hcworkspace/materials-gpt/feedme/model';
 
 const mockUploadsResponse = {
   items: [],
@@ -17,7 +17,7 @@ const mockUploadsResponse = {
   totalItems: 0,
   pageNumber: 1,
   pageSize: 15,
-} as PaginatedFileUploads;
+} as Paginated<UploadFile>;
 
 @Injectable()
 export class MaterialsGptUploadsEffects {
@@ -48,13 +48,16 @@ export class MaterialsGptUploadsEffects {
   uploadFiles$ = createEffect(() =>
     this.actions$.pipe(
       ofType(UploadsActions.uploadFiles),
-      mergeMap(({ files, documentType }) =>
+      mergeMap(({ files, documentType, catalogSupplierId }) =>
         from(files).pipe(
           concatMap((file) => {
             const formData = new FormData();
             formData.append('FileName', file.name);
             formData.append('DocumentType', documentType);
             formData.append('Attachment', file);
+            if (documentType === 'Catalog' && catalogSupplierId) {
+              formData.append('CatalogSupplierId', catalogSupplierId);
+            }
             return this.uploadsService.uploadFiles(formData).pipe(
               map(() => ({ fileName: file.name, success: true })),
               catchError(() => of({ fileName: file.name, success: false }))
@@ -63,7 +66,7 @@ export class MaterialsGptUploadsEffects {
           toArray(),
           mergeMap((results) => [
             UploadsActions.uploadFilesComplete({ results }),
-            UploadsActions.reloadFileUploadsGrid()
+            UploadsActions.reloadFileUploadsGrid(),
           ])
         )
       )
@@ -73,8 +76,8 @@ export class MaterialsGptUploadsEffects {
   loadFileUploads$ = createEffect(() =>
     this.actions$.pipe(
       ofType(UploadsActions.loadFileUploads),
-      concatMap((action) => {
-        return this.uploadsService.getFileUploads(action.pageSize, action.pageNumber).pipe(
+      switchMap((action) => {
+        return this.uploadsService.getFileUploads(action.pageSize, action.pageNumber, action.sortBy, action.sortDirection).pipe(
           map((response) => {
             if (response.status === 204) {
               return UploadsActions.loadFileUploadsSuccess({ uploads: mockUploadsResponse });
@@ -114,4 +117,37 @@ export class MaterialsGptUploadsEffects {
       })
     )
   );
+
+  loadCatalogSuppliers$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(UploadsActions.loadCatalogSuppliers),
+      tap(() => this.uploadsFacade.clearCatalogSuppliers()),
+      switchMap((action) =>
+        this.fetchCatalogSuppliersRecursively(action.pageSize, 1).pipe(
+          mergeMap((catalogSuppliers) => of(UploadsActions.loadCatalogSuppliersSuccess({ catalogSuppliers }))),
+          catchError((error) => of(UploadsActions.loadCatalogSuppliersFailure({ errorMessage: error.message })))
+        )
+      )
+    )
+  );
+
+  private fetchCatalogSuppliersRecursively(
+    pageSize: number,
+    currentPage: number,
+    accumulatedData?: Paginated<CatalogSupplier>
+  ): Observable<Paginated<CatalogSupplier>> {
+    return this.uploadsService.getCatalogSuppliers(pageSize, currentPage).pipe(
+      switchMap((response: Paginated<CatalogSupplier>) => {
+        const allData = {
+          ...response,
+          items: accumulatedData ? [...accumulatedData.items, ...response.items] : [...response.items],
+        };
+        if (currentPage >= response.totalPages) {
+          return of(allData);
+        } else {
+          return this.fetchCatalogSuppliersRecursively(pageSize, currentPage + 1, allData);
+        }
+      })
+    );
+  }
 }

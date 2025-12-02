@@ -113,40 +113,56 @@ describe('NavigationStateService', () => {
     });
 
     it('should rebuild menu when feature flags change', (done) => {
-      const consoleSpy = jest.spyOn(console, 'log').mockImplementation();
-
       let emissionCount = 0;
-      service.menuOptions$.subscribe(() => {
+      service.menuOptions$.subscribe((menuOptions) => {
         emissionCount++;
-        if (emissionCount === 2) {
-          expect(consoleSpy).toHaveBeenCalledWith('🔄 Menu rebuilding with feature flags:', { testFlag: true });
-          consoleSpy.mockRestore();
+        expect(menuOptions).toBeDefined();
+        if (emissionCount === 1) {
+          // Wait a bit then trigger the feature flag change
+          setTimeout(() => {
+            featureFlagDataSubject.next({ testFlag: true });
+          }, 10);
+        } else if (emissionCount === 2) {
+          // Second emission confirms menu was rebuilt with new feature flags
+          expect(menuOptions.menuTop).toBeDefined();
           done();
         }
       });
-
-      // Trigger rebuild by emitting new feature flag data
-      featureFlagDataSubject.next({ testFlag: true });
     });
 
     it('should filter out null/undefined menuType values', (done) => {
       let emissionCount = 0;
+      const emissions: any[] = [];
 
       service.menuOptions$.subscribe((menuOptions) => {
         emissionCount++;
+        emissions.push(menuOptions);
         expect(menuOptions).toBeDefined();
 
-        if (emissionCount === 2) {
-          done();
+        if (emissionCount === 1) {
+          // After first emission (from initial setup), test the filtering
+          setTimeout(() => {
+            // These should be filtered out and not cause emissions
+            menuTypeSubject.next(null as any);
+            menuTypeSubject.next(undefined as any);
+
+            // Give some time to ensure they don't trigger emissions
+            setTimeout(() => {
+              // Still should only have 1 emission
+              expect(emissionCount).toBe(1);
+
+              // Now send a valid menuType with different feature flags to trigger emission
+              featureFlagDataSubject.next({ newFlag: true });
+
+              setTimeout(() => {
+                // Now we should have 2 emissions
+                expect(emissionCount).toBe(2);
+                done();
+              }, 20);
+            }, 20);
+          }, 10);
         }
       });
-
-      // These should be filtered out and not cause emissions
-      menuTypeSubject.next(null as any);
-      menuTypeSubject.next(undefined as any);
-
-      // This should cause an emission
-      menuTypeSubject.next('Projects');
     });
 
     it('should include home menu item in menuTop', (done) => {
@@ -154,26 +170,9 @@ describe('NavigationStateService', () => {
         const homeItem = menuOptions.menuTop.find((item: Menu) => item.id === 'home');
         expect(homeItem).toBeDefined();
         expect(homeItem?.text).toBe('Home');
-        expect(homeItem?.link).toBe('/');
+        expect(homeItem?.link).toBe('/home');
         expect(homeItem?.icon).toBe('home.svg');
         expect(homeItem?.dataProductId).toBe('home');
-        done();
-      });
-    });
-
-    it('should include all mike test menu items', (done) => {
-      service.menuOptions$.subscribe((menuOptions) => {
-        const mikeTest1 = menuOptions.menuTop.find((item: Menu) => item.id === 'mikeTest1');
-        const mikeTest2 = menuOptions.menuTop.find((item: Menu) => item.id === 'mikeTest2');
-        const mikeTest3 = menuOptions.menuTop.find((item: Menu) => item.id === 'mikeTest3');
-        const mikeTest4 = menuOptions.menuTop.find((item: Menu) => item.id === 'mikeTest4');
-        const mikeTest5 = menuOptions.menuTop.find((item: Menu) => item.id === 'mikeTest5');
-
-        expect(mikeTest1).toBeDefined();
-        expect(mikeTest2).toBeDefined();
-        expect(mikeTest3).toBeDefined();
-        expect(mikeTest4).toBeDefined();
-        expect(mikeTest5).toBeDefined();
         done();
       });
     });
@@ -186,73 +185,23 @@ describe('NavigationStateService', () => {
     });
   });
 
-  describe('Mike Test Menu Items', () => {
-    it('should show mikeTest1 with link when C2F_Repair feature flag is enabled', (done) => {
+  describe('Sandbox Menu Items', () => {
+    it('should show Sandbox menu item if user has the Corsa_Sandbox Feature flag', (done) => {
       mockFeatureFlagsApi.getFlagStatus.mockReturnValue(signal(true));
 
       service.menuOptions$.subscribe((menuOptions) => {
-        const mikeTest1 = menuOptions.menuTop.find((item: Menu) => item.id === 'mikeTest1');
-        expect(mikeTest1?.text).toBe('Simple Component');
-        expect(mikeTest1?.link).toBe('/mike-test1');
-        expect(mikeTest1?.icon).toBe('icon-project.svg');
-        expect(mikeTest1?.dataProductId).toBe('mikeTest1');
+        const mikeTest1 = menuOptions.menuBottom.find((item: Menu) => item.id === 'sandbox');
+        expect(mikeTest1?.text).toBe('Sandbox');
         done();
       });
     });
 
-    it('should show mikeTest1 without link when C2F_Repair feature flag is disabled', (done) => {
+    it('should hide Sandbox menu item if user does not have the Corsa_Sandbox Feature flag', (done) => {
       mockFeatureFlagsApi.getFlagStatus.mockReturnValue(signal(false));
 
       service.menuOptions$.subscribe((menuOptions) => {
-        const mikeTest1 = menuOptions.menuTop.find((item: Menu) => item.id === 'mikeTest1');
-        expect(mikeTest1?.text).toBe('C2F_Repair Feature rqd');
-        expect(mikeTest1?.link).toBeUndefined();
-        expect(mikeTest1?.icon).toBeUndefined();
-        expect(mikeTest1?.dataProductId).toBeUndefined();
-        done();
-      });
-    });
-
-    it('should display mikeTest2 menu item correctly', (done) => {
-      service.menuOptions$.subscribe((menuOptions) => {
-        const mikeTest2 = menuOptions.menuTop.find((item: Menu) => item.id === 'mikeTest2');
-        expect(mikeTest2?.text).toBe('NgRx Service');
-        expect(mikeTest2?.link).toBe('/mike-test2');
-        expect(mikeTest2?.icon).toBe('icon-project.svg');
-        expect(mikeTest2?.dataProductId).toBe('mikeTest2');
-        done();
-      });
-    });
-
-    it('should display mikeTest3 menu item correctly', (done) => {
-      service.menuOptions$.subscribe((menuOptions) => {
-        const mikeTest3 = menuOptions.menuTop.find((item: Menu) => item.id === 'mikeTest3');
-        expect(mikeTest3?.text).toBe('Sample Pie Chart');
-        expect(mikeTest3?.link).toBe('/mike-test3');
-        expect(mikeTest3?.icon).toBe('icon-project.svg');
-        expect(mikeTest3?.dataProductId).toBe('mikeTest3');
-        done();
-      });
-    });
-
-    it('should display mikeTest4 menu item correctly', (done) => {
-      service.menuOptions$.subscribe((menuOptions) => {
-        const mikeTest4 = menuOptions.menuTop.find((item: Menu) => item.id === 'mikeTest4');
-        expect(mikeTest4?.text).toBe('Sample Data Grid');
-        expect(mikeTest4?.link).toBe('/mike-test4');
-        expect(mikeTest4?.icon).toBe('icon-project.svg');
-        expect(mikeTest4?.dataProductId).toBe('mikeTest4');
-        done();
-      });
-    });
-
-    it('should display mikeTest5 menu item correctly', (done) => {
-      service.menuOptions$.subscribe((menuOptions) => {
-        const mikeTest5 = menuOptions.menuTop.find((item: Menu) => item.id === 'mikeTest5');
-        expect(mikeTest5?.text).toBe('Sample Dashboard');
-        expect(mikeTest5?.link).toBe('/mike-test5');
-        expect(mikeTest5?.icon).toBe('icon-project.svg');
-        expect(mikeTest5?.dataProductId).toBe('mikeTest5');
+        const mikeTest1 = menuOptions.menuBottom.find((item: Menu) => item.id === 'sandbox');
+        expect(mikeTest1).toBeUndefined();
         done();
       });
     });
@@ -268,7 +217,7 @@ describe('NavigationStateService', () => {
   describe('getHeaderIcon', () => {
     it('should return correct application logo path', () => {
       const iconPath = service.getHeaderIcon();
-      expect(iconPath).toBe('../assets/images/application-logo.svg');
+      expect(iconPath).toBe('../assets/images/corsa-icon.svg');
     });
   });
 
@@ -276,18 +225,18 @@ describe('NavigationStateService', () => {
     it('should return false when feature flag is disabled', () => {
       mockFeatureFlagsApi.getFlagStatus.mockReturnValue(signal(false));
 
-      const status = service.getFeatureFlagStatus('C2F_Repair');
+      const status = service.getFeatureFlagStatus('Test_Flag');
 
-      expect(mockFeatureFlagsApi.getFlagStatus).toHaveBeenCalledWith('C2F_Repair');
+      expect(mockFeatureFlagsApi.getFlagStatus).toHaveBeenCalledWith('Test_Flag');
       expect(status).toBe(false);
     });
 
     it('should return true when feature flag is enabled', () => {
       mockFeatureFlagsApi.getFlagStatus.mockReturnValue(signal(true));
 
-      const status = service.getFeatureFlagStatus('C2F_Repair');
+      const status = service.getFeatureFlagStatus('Test_Flag');
 
-      expect(mockFeatureFlagsApi.getFlagStatus).toHaveBeenCalledWith('C2F_Repair');
+      expect(mockFeatureFlagsApi.getFlagStatus).toHaveBeenCalledWith('Test_Flag');
       expect(status).toBe(true);
     });
 
@@ -379,22 +328,23 @@ describe('NavigationStateService', () => {
     });
   });
 
-  describe('Console Logging', () => {
-    it('should log when menu is rebuilt with feature flags', (done) => {
-      const consoleSpy = jest.spyOn(console, 'log').mockImplementation();
-
-      service.menuOptions$.subscribe(() => {
-        // Just subscribe to trigger the logging
+  describe('Menu Reactivity', () => {
+    it('should rebuild menu when feature flags are updated', (done) => {
+      let emissionCount = 0;
+      service.menuOptions$.subscribe((menuOptions) => {
+        emissionCount++;
+        expect(menuOptions).toBeDefined();
+        if (emissionCount === 1) {
+          // Wait for initial emission, then trigger rebuild
+          setTimeout(() => {
+            featureFlagDataSubject.next({ testFlag: 'value' });
+          }, 10);
+        } else if (emissionCount === 2) {
+          // Second emission confirms menu reactivity to feature flag changes
+          expect(menuOptions.menuTop.length).toBeGreaterThan(0);
+          done();
+        }
       });
-
-      // Trigger a rebuild
-      featureFlagDataSubject.next({ testFlag: 'value' });
-
-      setTimeout(() => {
-        expect(consoleSpy).toHaveBeenCalledWith('🔄 Menu rebuilding with feature flags:', { testFlag: 'value' });
-        consoleSpy.mockRestore();
-        done();
-      }, 100);
     });
   });
 
@@ -431,68 +381,8 @@ describe('NavigationStateService', () => {
     it('should call defaultMenu through menuOptions$ subscription', (done) => {
       // This test ensures defaultMenu is called
       service.menuOptions$.subscribe((menuOptions) => {
-        expect(menuOptions.menuTop.length).toBe(6); // home + 5 mike test items
+        expect(menuOptions.menuTop.length).toBe(2);
         expect(menuOptions.menuBottom.length).toBe(0);
-        done();
-      });
-    });
-
-    it('should create all mike test menu items with proper structure', (done) => {
-      service.menuOptions$.subscribe((menuOptions) => {
-        const mikeTestItems = menuOptions.menuTop.filter((item: Menu) => item.id && item.id.startsWith('mikeTest'));
-
-        expect(mikeTestItems.length).toBe(5);
-
-        // Verify each item has required properties
-        mikeTestItems.forEach((item: Menu) => {
-          expect(item.id).toBeDefined();
-          expect(item.text).toBeDefined();
-          expect(item.items).toBeDefined();
-        });
-
-        done();
-      });
-    });
-
-    it('should toggle mikeTest1 based on feature flag', (done) => {
-      // First with flag enabled
-      mockFeatureFlagsApi.getFlagStatus.mockReturnValue(signal(true));
-
-      service.menuOptions$.subscribe((menuOptions) => {
-        const mikeTest1 = menuOptions.menuTop.find((item: Menu) => item.id === 'mikeTest1');
-
-        if (mikeTest1?.link) {
-          // Flag was enabled
-          expect(mikeTest1.link).toBe('/mike-test1');
-          expect(mikeTest1.text).toBe('Simple Component');
-        } else {
-          // Flag was disabled
-          expect(mikeTest1?.text).toBe('C2F_Repair Feature rqd');
-        }
-
-        done();
-      });
-    });
-
-    it('should include correct menu structure for each mike test item', (done) => {
-      service.menuOptions$.subscribe((menuOptions) => {
-        const mikeTest2 = menuOptions.menuTop.find((item: Menu) => item.id === 'mikeTest2');
-        const mikeTest3 = menuOptions.menuTop.find((item: Menu) => item.id === 'mikeTest3');
-        const mikeTest4 = menuOptions.menuTop.find((item: Menu) => item.id === 'mikeTest4');
-        const mikeTest5 = menuOptions.menuTop.find((item: Menu) => item.id === 'mikeTest5');
-
-        // Each should have correct structure
-        expect(mikeTest2?.items).toEqual([]);
-        expect(mikeTest3?.items).toEqual([]);
-        expect(mikeTest4?.items).toEqual([]);
-        expect(mikeTest5?.items).toEqual([]);
-
-        // Each should have icon
-        expect(mikeTest2?.icon).toBe('icon-project.svg');
-        expect(mikeTest3?.icon).toBe('icon-project.svg');
-        expect(mikeTest4?.icon).toBe('icon-project.svg');
-        expect(mikeTest5?.icon).toBe('icon-project.svg');
-
         done();
       });
     });
