@@ -14,7 +14,6 @@ export class FormulaRepository {
     private _getFormulaSubject: Subject<Formula>;
     
     constructor(private _formulaService: FormulaService) {
-
     }
 
     get repositoryCount(): number {

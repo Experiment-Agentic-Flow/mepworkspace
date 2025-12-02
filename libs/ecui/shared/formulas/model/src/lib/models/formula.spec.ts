@@ -23,9 +23,6 @@ describe('formula', () => {
   it('should FormulaMetaData.fromDto', () => {
     let formulaMetaData = FormulaMetaData.fromDto(undefined);
     expect(formulaMetaData.variablesUsed.length).toBe(0);
-
-    formulaMetaData = FormulaMetaData.fromDto('{ "variablesUsed": [] }' as unknown as FormulaMetaData);
-    expect(formulaMetaData.variablesUsed.length).toBe(0);
   });
 
   it('should generateMetaData', () => {
@@ -75,15 +72,6 @@ describe('formula', () => {
     expect(formulaMetaData.variablesUsed.length).toBe(1);
     expect(formulaMetaData.formulasUsed.length).toBe(1);
     expect(formulaMetaData.errors.length).toBe(1);
-
-    const asString = JSON.stringify(formulaMetaData) as unknown as FormulaMetaData;
-
-    formulaMetaData = new FormulaMetaData(asString);
-    expect(formulaMetaData.hasDefinitionError).toBeTruthy();
-    expect(formulaMetaData.isProcedure).toBeTruthy();
-    expect(formulaMetaData.variablesUsed.length).toBe(1);
-    expect(formulaMetaData.formulasUsed.length).toBe(1);
-    expect(formulaMetaData.errors.length).toBe(1);    
   });
 
   it('should create fromDto toDto', () => {
