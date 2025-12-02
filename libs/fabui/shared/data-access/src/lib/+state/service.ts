@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { environment } from 'apps/fabui/src/environments/environment';
-import { delay, Observable, of } from 'rxjs';
+import { delay, map, Observable, of } from 'rxjs';
 import { MOCK_PROJECTS, MOCK_TASKS, MOCK_WORKERS } from '../mock-database.data';
 import { Project, ProjectPriority, ProjectStatus } from '../models/project.model';
 import { Task } from '../models/task.model';
@@ -21,8 +21,37 @@ export class DataAccessService {
   }
 
   getProjects(): Observable<Project[]> {
-    // Simulate API call with slight delay
-    return of(MOCK_PROJECTS).pipe(delay(300));
+    if (this.dataAccessFacade.mockDataMode()) {
+      // Simulate API call with slight delay
+      console.log('\nMockDataMode mode enabled - returning mock projects');
+      return of(MOCK_PROJECTS).pipe(delay(300));
+    } else {
+      console.log('\nMockDataMode mode disabled - calling real project/search endpoint');
+      return this.httpClient.post<Project[]>(`${environment.corsaURI}/project/search`, {}).pipe(
+        map((result) => {
+          console.log('result from API =', result); //!MW!
+
+          // TODO: Uncomment once API returns CamelCase...
+          // const apiProjects = (<any>result).projects as Project[];
+          // return apiProjects;
+
+          // TODO: Drop once API returns CamelCase...
+          const apiProjects = (<any>result).Projects as any[];
+          const mappedProjects = apiProjects.map(project => {
+            // Convert PascalCase properties to CamelCase
+            // (API should set options.JsonSerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;)
+            const camelCaseProject: any = {};
+            Object.keys(project).forEach(key => {
+              const camelKey = key.charAt(0).toLowerCase() + key.slice(1);
+              camelCaseProject[camelKey] = project[key];
+            });
+            return camelCaseProject as Project;
+          });
+          console.log('mappedProjects from API =', mappedProjects); //!MW!
+          return mappedProjects;
+        })
+      );
+    }
   }
 
   getUsers(): Observable<User[]> {
