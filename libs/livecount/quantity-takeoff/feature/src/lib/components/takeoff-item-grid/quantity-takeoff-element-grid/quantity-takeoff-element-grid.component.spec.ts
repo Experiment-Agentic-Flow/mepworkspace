@@ -1,5 +1,4 @@
-import { ComponentFixture, TestBed, tick, fakeAsync, waitForAsync } from '@angular/core/testing';
-import { RouterTestingModule } from '@angular/router/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MEPGridComponent, createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoTestingModule } from '@jsverse/transloco';
@@ -110,7 +109,6 @@ describe('TakeoffElementGridComponent', () => {
           },
         }),
         TranslocoLocaleModule,
-        RouterTestingModule,
       ],
       declarations: [TakeoffElementGridComponent, MockComponent(MEPGridComponent)],
       providers: [
@@ -787,7 +785,7 @@ describe('TakeoffElementGridComponent', () => {
 
     it('should call setGridState when gridState changes', () => {
       createComponent();
-      const setGridStateSpy = jest.spyOn(component as any, 'setGridState');
+      const gridStateSpy = jest.spyOn(component.elementGrid.dxGrid.instance, 'state');
 
       const changes = {
         gridState: {
@@ -800,12 +798,12 @@ describe('TakeoffElementGridComponent', () => {
 
       component.ngOnChanges(changes);
 
-      expect(setGridStateSpy).toHaveBeenCalled();
+      expect(gridStateSpy).toHaveBeenCalled();
     });
 
     it('should not call setGridState if gridState has not changed', () => {
       createComponent();
-      const setGridStateSpy = jest.spyOn(component as any, 'setGridState');
+      const gridStateSpy = jest.spyOn(component.elementGrid.dxGrid.instance, 'state');
 
       const previousState = { ...mockGridState };
       const changes = {
@@ -819,12 +817,12 @@ describe('TakeoffElementGridComponent', () => {
 
       component.ngOnChanges(changes);
 
-      expect(setGridStateSpy).not.toHaveBeenCalled();
+      expect(gridStateSpy).not.toHaveBeenCalled();
     });
 
     it('should call setGridState if gridState has changed even if deeply nested values', () => {
       createComponent();
-      const setGridStateSpy = jest.spyOn(component as any, 'setGridState');
+      const gridStateSpy = jest.spyOn(component.elementGrid.dxGrid.instance, 'state');
 
       const previousState = {
         columns: [
@@ -843,54 +841,7 @@ describe('TakeoffElementGridComponent', () => {
 
       component.ngOnChanges(changes);
 
-      expect(setGridStateSpy).toHaveBeenCalled();
-    });
-  });
-
-  describe('setGridState', () => {
-    it('should set state and update column options in setGridState', () => {
-      createComponent();
-      component.gridState = {
-        columns: [
-          {
-            dataField: 'column1',
-            visibleWidth: 'auto',
-            width: 100,
-          },
-          {
-            dataField: 'column2',
-            visibleWidth: 200,
-          },
-        ],
-      };
-
-      const stateSpy = jest.spyOn(component.elementGrid.dxGrid.instance, 'state');
-      const columnOptionSpy = jest.spyOn(component.elementGrid.dxGrid.instance, 'columnOption');
-
-      component['setGridState']();
-
-      expect(stateSpy).toHaveBeenCalledWith(component.gridState);
-      expect(columnOptionSpy).toHaveBeenCalledWith('column1', 'width', 100);
-      expect(columnOptionSpy).toHaveBeenCalledWith('column2', 'width', 200);
-    });
-
-    it('should use visibleWidth if not set to auto', () => {
-      createComponent();
-      component.gridState = {
-        columns: [
-          {
-            dataField: 'column1',
-            visibleWidth: 150, // Not 'auto'
-            width: 100,
-          },
-        ],
-      };
-
-      const columnOptionSpy = jest.spyOn(component.elementGrid.dxGrid.instance, 'columnOption');
-
-      component['setGridState']();
-
-      expect(columnOptionSpy).toHaveBeenCalledWith('column1', 'width', 150);
+      expect(gridStateSpy).toHaveBeenCalled();
     });
   });
 

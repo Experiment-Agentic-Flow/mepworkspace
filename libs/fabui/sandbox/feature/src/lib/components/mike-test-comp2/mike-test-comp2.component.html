@@ -1,0 +1,29 @@
+<div class="page-container">
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="header-content">
+      <div>
+        <h1>Mike Test Page 2</h1>
+        <p class="subtitle">Testing NgRx facade with data access</p>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Page Content -->
+  <div class="content">
+    <div *ngIf="stringArray$ | async as stringArray">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Mike's Test Service</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let value of stringArray">
+            <td>{{ value }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

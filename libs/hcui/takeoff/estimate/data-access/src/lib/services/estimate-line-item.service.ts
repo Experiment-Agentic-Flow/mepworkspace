@@ -172,6 +172,8 @@ export class EstimateLineItemService {
       workBreakdown2: item.workBreakdown2,
       workBreakdown3: item.workBreakdown3,
       workBreakdown4: item.workBreakdown4,
+      workBreakdown5: item.workBreakdown5,
+      workBreakdown6: item.workBreakdown6,
     }));
 
     return this.httpClient.post<boolean>(`${this.estimateLineItemBaseURI}/v2/estimatelineitem/records/duplicate`, {
