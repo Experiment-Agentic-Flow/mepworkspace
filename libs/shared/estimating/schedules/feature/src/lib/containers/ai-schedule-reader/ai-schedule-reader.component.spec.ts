@@ -443,12 +443,15 @@ describe('AiScheduleReaderComponent ', () => {
   });
 
    describe('onClosePopUp', () => {
-    it('should emit cancelButton clicked', () => {
+    it('should emit cancelButton clicked and reset the reader state', () => {
       initComponent();
       jest.spyOn(component.cancelButtonClicked, 'emit');
+      jest.spyOn(component, 'resetReader').mockReturnValue();
+
 
       component.onClosePopUp();
       expect(component.cancelButtonClicked.emit).toHaveBeenCalled();
+      expect(component.resetReader).toHaveBeenCalled();
     });
   });
 
@@ -468,8 +471,9 @@ describe('AiScheduleReaderComponent ', () => {
   });
 
   describe('onCancelButtonClicked', () => {
-    it('should emit cancelButtonClicked event when called', () => {
+    it('should emit cancelButtonClicked event and reset the reader state when called', () => {
       initComponent();
+      jest.spyOn(component, 'resetReader').mockReturnValue();
 
       // Spy on the output event
       jest.spyOn(component.cancelButtonClicked, 'emit');
@@ -479,6 +483,7 @@ describe('AiScheduleReaderComponent ', () => {
 
       // Verify the event was emitted
       expect(component.cancelButtonClicked.emit).toHaveBeenCalled();
+      expect(component.resetReader).toHaveBeenCalled();
     });
   });
 
