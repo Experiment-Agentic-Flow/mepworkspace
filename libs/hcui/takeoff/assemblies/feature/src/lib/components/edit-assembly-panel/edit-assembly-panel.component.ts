@@ -34,7 +34,7 @@ export class EditAssemblyPanelComponent implements OnChanges, OnDestroy {
   selectedWbsKeys: string[];
 
   @Input() title: string;
-  @Input() editItem: EstimateLineItem;
+  @Input() assembly: EstimateLineItem;
 
   isAssemblyItemSearchVisible = false;
   editAssemblyPanelStorageKey = 'edit-assembly-panel';
@@ -61,22 +61,22 @@ export class EditAssemblyPanelComponent implements OnChanges, OnDestroy {
   }
 
   ngOnChanges(changes: SimpleChanges) {
-    if (changes.editItem) this.selectWbsKeys();
+    if (changes.assemblyLine) this.selectWbsKeys();
   }
 
   selectWbsKeys() {
-    if (this.editItem.wbsMetadata) {
+    if (this.assembly.wbsMetadata) {
       this.selectedWbsKeys = [
-        this.editItem.wbsMetadata['workBreakdown1']?.nodeId,
-        this.editItem.wbsMetadata['workBreakdown2']?.nodeId,
-        this.editItem.wbsMetadata['workBreakdown3']?.nodeId,
-        this.editItem.wbsMetadata['workBreakdown4']?.nodeId,
+        this.assembly.wbsMetadata['workBreakdown1']?.nodeId,
+        this.assembly.wbsMetadata['workBreakdown2']?.nodeId,
+        this.assembly.wbsMetadata['workBreakdown3']?.nodeId,
+        this.assembly.wbsMetadata['workBreakdown4']?.nodeId,
       ].filter((id) => !!id);
     }
   }
 
   onTakeoffCommitted() {
-    this.assemblyFacade.takeoffEdited(this.editItem.drawingId);
+    this.assemblyFacade.takeoffEdited(this.assembly.drawingId);
   }
 
   onAddAssemblyItemClicked() {
