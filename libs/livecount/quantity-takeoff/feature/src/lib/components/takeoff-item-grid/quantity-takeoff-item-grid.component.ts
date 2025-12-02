@@ -1220,7 +1220,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       type: definition.propertyType,
       modelName: model?.name ?? undefined,
       modelId: model?.id ?? undefined,
-      createdDate: definition.createdDate,
+      activatedDate: definition.activatedDate,
     };
   }
 
@@ -1593,7 +1593,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
           propertyName,
           pSetName,
           propertyType: property.type,
-          createdDate: property.createdDate,
+          activatedDate: property.activatedDate,
         });
       }
     });
@@ -1650,7 +1650,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   private addNewlyActivatedColumns(): void {
     const newColumns = this.activeColumnsList
       .filter((activeColumn) => !this.gridOptions.columns.some((col) => col.name === activeColumn.id))
-      .sort((a, b) => new Date(a.createdDate).getTime() - new Date(b.createdDate).getTime());
+      .sort((a, b) => new Date(a.activatedDate).getTime() - new Date(b.activatedDate).getTime());
 
     if (newColumns.length > 0) {
       const columnConfigurations = newColumns.map((column) =>
