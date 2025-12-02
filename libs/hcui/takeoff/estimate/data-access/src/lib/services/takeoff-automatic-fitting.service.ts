@@ -88,11 +88,12 @@ export class TakeoffAutomaticFittingService {
       (previousAnnotation?.annotations?.length || -1) < currentAnnotation.annotations.length
     ) {
       const length = currentAnnotation.annotations.length;
-      const connector = currentAnnotation.annotations[length - 1] as LengthTakeoffCircleAnnotation;
+      const lastPoint = currentAnnotation.annotations[length - 1] as LengthTakeoffCircleAnnotation;
       const line = currentAnnotation.annotations[length - 2] as LengthTakeoffLineAnnotation;
+      const connector = currentAnnotation.annotations[length - 3] as LengthTakeoffCircleAnnotation;
 
       if (connector.counted && line.counted) {
-        this.automaticFittingsApi.addConnector(connector, line, {
+        this.automaticFittingsApi.addConnector(lastPoint, line, {
           id: currentAnnotation.id,
           description: currentAnnotation.description,
         });
@@ -116,7 +117,14 @@ export class TakeoffAutomaticFittingService {
       return;
     }
 
-    this.processConnectorRemoval(previousGroup, length, line);
+    if (length >= 5) {
+      this.processConnectorRemoval(previousGroup, length, line);
+    } else {
+      {
+        // If there are less than 5 annotations, simply remove the last connector
+        this.automaticFittingsApi.removeLastConnector(false);
+      }
+    }
   }
 
   /**
