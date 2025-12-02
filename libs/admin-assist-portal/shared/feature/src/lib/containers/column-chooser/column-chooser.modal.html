@@ -13,26 +13,51 @@
     [showMepBusy]="false"
     (close)="onPanelCloseClicked()"
   >
-  <ng-template #headerTitleTemplate>
-    <h2 class="title" id="headerTitle">{{ t('title') }}</h2>
-  </ng-template>
+    <ng-template #headerTitleTemplate>
+      <h2 class="title" id="headerTitle">{{ t('title') }}</h2>
+    </ng-template>
 
-  <ng-template #panelContent *ngIf="isOpen">
-    <div class="panel-container">
-      <p>This is a panel.</p>
-    </div>
-  </ng-template>
-
-  <ng-template #panelFooter>
-    <button
-      id="cancelButton"
-      type="submit"
-      data-test-button="cancel"
-      class="theme-button-primary submit-button"
-      (click)="onCancelButtonClicked()"
-    >
-      {{ t('cancel') }}
-    </button>
-  </ng-template>
+    <ng-template #panelContent *ngIf="isOpen">
+      <div class="panel-container">
+        <div *ngFor="let section of sections; let i = index">
+          <mat-expansion-panel [expanded]="i === 0">
+            <mat-expansion-panel-header>
+              <mat-panel-title class="section-title">{{ section.title }}</mat-panel-title>
+            </mat-expansion-panel-header>
+          
+            <div *ngIf="!section.hideSelectAllOption" class="section-item-container">
+              <input 
+                type="checkbox" 
+                [checked]="section.numberOfVisibleColumns === section.columns.length" 
+                [indeterminate]="isSelectAllIndeterminate(section)"
+                (change)="selectAll($event, section.id)">
+              <span class="item-text">{{ t('selectAll') }}</span>
+            </div>
+          
+            <div cdkDropList [cdkDropListData]="section.columns" [cdkDropListDisabled]="!section.dragAndDropEnabled" (cdkDropListDropped)="drop($event)">
+              <div *ngFor="let column of section.columns" cdkDrag>
+                <div class="section-item-container"
+                  [ngbTooltip]="showToolTip && section.id === '0' ? lastItem : null" placement="bottom" triggers="mouseenter:mouseleave">
+              
+                  <input type="checkbox" [checked]="column.visible" (change)="selectItem($event, section.id, column.dataField)">
+                  <span class="item-text">{{ column.caption }}</span>
+              
+                  <i *ngIf="section.id === '0'" class="modus-icons" aria-hidden="true" cdkDragHandle>drag_indicator</i>
+                </div>
+              </div>
+            </div>
+          
+            <ng-template #lastItem>
+              <span id="lastItem">The final column in the grid cannot be deselected</span>
+            </ng-template>
+          </mat-expansion-panel>
+        </div>
+      </div>
+    </ng-template>
+  
+    <ng-template #panelFooter>
+      <modus-wc-button color="primary" shape="rectangle" size="md" variant="borderless" (click)="onResetClick()">{{ t('resetBtn') }}</modus-wc-button>
+      <modus-wc-button color="primary" shape="rectangle" size="md" variant="filled" (click)="onSubmitClick()">{{ t('submitBtn') }}</modus-wc-button>
+    </ng-template>
   </mep-slider-panel>  
 </ng-container>

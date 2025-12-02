@@ -1,0 +1,19 @@
+.mep-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.toolbar-container {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+}
+
+.title {
+  font-family: 'Open Sans', 'Segoe UI', 'Noto Sans', 'San Francisco', 'Helvetica', 'Arial', sans-serif;
+  font-weight: 400;
+  color: #171c1e;
+  font-size: 24px;
+  line-height: 36px;
+}

@@ -29,6 +29,6 @@
         "actions": "Actions",
         "noDataText": "No data available"
     },
-    "sectionTitle": "Branch Search Results",
+    "gridTitle": "Branch Search Results",
     "columnChooserTooltip": "Column Chooser"
 }

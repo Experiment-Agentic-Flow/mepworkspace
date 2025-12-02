@@ -1,10 +1,12 @@
-import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, EventEmitter, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { BranchSearchGridConfig } from './configuration/branch-search-grid-config';
 import { BranchSearchGridColumnDefinition } from './configuration/branch-search-grid-column-definition';
 import { defaultMEPGridOptions, MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { filter, Subject, takeUntil } from 'rxjs';
 import { BranchSearchTranslocoLoadService } from '../services/branch-search-transloco-load.service';
 import { StateService } from '../application-services/state.service';
+import { SectionModel } from '@hcworkspace/admin-assist-portal/shared/feature';
+import { dxDataGridColumn } from 'devextreme/ui/data_grid';
 
 @Component({
   selector: 'mep-branch-search-grid',
@@ -15,6 +17,7 @@ import { StateService } from '../application-services/state.service';
 })
 export class BranchSearchGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
+  openColumnChooserEvent: EventEmitter<{ sections: Array<SectionModel>, columns: Array<dxDataGridColumn> }> = new EventEmitter();
 
   private unsubscribe$ = new Subject<void>();
 
@@ -53,6 +56,27 @@ export class BranchSearchGridComponent implements OnInit, OnDestroy {
       this.gridOptions.dataSource = result.items || [];
       this.isLoading = false;
     });
+  }
+
+  openColumnChooser() {
+    let customStoreKey = this.gridOptions.stateStoring.storageKey;
+    const stateStore = JSON.parse(localStorage.getItem(customStoreKey));
+
+    const columns = this.mepGrid.gridOptions.columns.map((gridColumn: dxDataGridColumn) => {
+      const stateColumn = stateStore.columns?.find((stateColumn: dxDataGridColumn) => stateColumn.dataField === gridColumn.dataField && !stateColumn.fixed);
+      
+        return {
+          ...gridColumn, 
+          visible: stateColumn?.visible,
+          visibleIndex: stateColumn?.visibleIndex
+        };
+      }).filter((column) => !!column) as dxDataGridColumn[];
+
+    const sections = [
+      { id: '1', title: 'Branch Details' }
+    ] as SectionModel[];
+
+    this.openColumnChooserEvent.emit({ sections: sections, columns: columns });
   }
 
   ngOnDestroy(): void {

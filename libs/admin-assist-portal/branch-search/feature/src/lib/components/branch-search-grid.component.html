@@ -1,5 +1,15 @@
-<div class="container-fluid h-100">
+<div class="container-fluid h-100" *transloco="let t; read: 'branchSearch'">
     <div class="mep-grid mep-grid-list">
+        <div class="toolbar-container">
+            <span class="title">{{ t('gridTitle') }}</span>
+
+            <modus-wc-tooltip [content]="t('columnChooserTooltip')" position="left">
+              <modus-wc-button color="tertiary" shape="square" size="md" type="button" variant="borderless" (click)="openColumnChooser()">
+                <modus-wc-icon name="menu_circle"></modus-wc-icon>
+              </modus-wc-button>
+            </modus-wc-tooltip>
+        </div>
+        
         <mep-grid
             mepSpinnerSize="large"
             mepSpinnerPosition="centre"
@@ -9,3 +19,6 @@
         </mep-grid>
     </div>
 </div>
+
+<!-- Column Chooser -->
+<mep-column-chooser [openModalEvent]="openColumnChooserEvent"></mep-column-chooser>

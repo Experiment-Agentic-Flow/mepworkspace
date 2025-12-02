@@ -1,7 +1,9 @@
 ﻿{ 
     "columnChooser": {
+        "selectAll": "Select All",
         "title": "Column Chooser",
         "submitBtn": "Submit",
-        "resetBtn": "Reset to Default"
+        "resetBtn": "Reset to Default",
+        "warningMsg": "The final column in the grid cannot be deselected"
     }
 }
