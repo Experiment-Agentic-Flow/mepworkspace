@@ -41,27 +41,10 @@
   gap: 5px;
 }
 
-.grid-container {
-  @extend .flex-column;
-  @extend .gap-15;
-}
-
-.toolbar-container {
-  display: flex;
-  flex-direction: row;
-  justify-content: space-between;
-}
-
 .title {
   @extend .normal-text;
   font-size: 30px;
   line-height: 40px;
-}
-
-.section-title {
-  @extend .normal-text;
-  font-size: 24px;
-  line-height: 36px;
 }
 
 .info-text {

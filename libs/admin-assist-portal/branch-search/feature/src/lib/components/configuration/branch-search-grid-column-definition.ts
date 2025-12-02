@@ -24,7 +24,8 @@ export class BranchSearchGridColumnDefinition {
       allowEditing: false,
       allowGrouping: false,
       showInColumnChooser: true,
-      allowHiding: true
+      allowHiding: true,
+      trueText: '1'
     });
   }
 
@@ -42,7 +43,8 @@ export class BranchSearchGridColumnDefinition {
       allowEditing: false,
       allowGrouping: false,
       showInColumnChooser: true,
-      allowHiding: true
+      allowHiding: true,
+      trueText: '1'
     });
   }
 
@@ -60,7 +62,8 @@ export class BranchSearchGridColumnDefinition {
       allowEditing: false,
       allowGrouping: false,
       showInColumnChooser: true,
-      allowHiding: true
+      allowHiding: true,
+      trueText: '1'
     });
   }
 
@@ -78,7 +81,8 @@ export class BranchSearchGridColumnDefinition {
       allowEditing: false,
       allowGrouping: false,
       showInColumnChooser: true,
-      allowHiding: true
+      allowHiding: true,
+      trueText: '1'
     });
   }
 
@@ -96,7 +100,8 @@ export class BranchSearchGridColumnDefinition {
       allowEditing: false,
       allowGrouping: false,
       showInColumnChooser: true,
-      allowHiding: true
+      allowHiding: true,
+      trueText: '1'
     });
   }
 
@@ -114,7 +119,8 @@ export class BranchSearchGridColumnDefinition {
       allowEditing: false,
       allowGrouping: false,
       showInColumnChooser: true,
-      allowHiding: true
+      allowHiding: true,
+      trueText: '1'
     });
   }
 
@@ -132,7 +138,8 @@ export class BranchSearchGridColumnDefinition {
       allowEditing: false,
       allowGrouping: false,
       showInColumnChooser: true,
-      allowHiding: true
+      allowHiding: true,
+      trueText: '1'
     });
   }
 
@@ -150,7 +157,8 @@ export class BranchSearchGridColumnDefinition {
       allowEditing: false,
       allowGrouping: false,
       showInColumnChooser: true,
-      allowHiding: true
+      allowHiding: true,
+      trueText: '1'
     });
   }
 
@@ -172,7 +180,8 @@ export class BranchSearchGridColumnDefinition {
       customCellTemplate: {
         templateName: 'statusTemplate',
         component: StatusCellTemplateComponent
-      }
+      },
+      trueText: '1'
     });
   }
 
@@ -195,7 +204,8 @@ export class BranchSearchGridColumnDefinition {
       customCellTemplate: {
         templateName: 'actionsTemplate',
         component: ActionsCellTemplateComponent
-      }
+      },
+      trueText: '1'
     });
   }
 }
