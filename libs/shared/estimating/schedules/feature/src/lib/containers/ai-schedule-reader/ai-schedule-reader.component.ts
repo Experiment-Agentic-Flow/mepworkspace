@@ -66,7 +66,7 @@ export class AiScheduleReaderComponent {
   scheduleLoaded: boolean = false;
   currentSchedule: AISchedule = null;
   aiSchedules: AISchedule[] = null;
-
+  
   constructor(
     private schedulesFacade: SchedulesFacade,
     private authenticateApi: AuthenticateApi,
