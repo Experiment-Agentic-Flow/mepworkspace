@@ -105,9 +105,6 @@ export class FormulaMetaData {
     // Temp code waiting for Formula metadata to be stored in fiormulas and assemblies
     static generateMetaData(formula: FormulaDto, parentFormula: FormulaDto, supportFormulaNames: string[]): void  {
         const formulaMetaData = new FormulaMetaData();
-        if (!formula)
-          return;
-
         let definition = formula.formulaDefinition ?? "";
         const variableInLengthOrder = [...formula.variables];
 
