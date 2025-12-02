@@ -878,14 +878,14 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
    * This is useful when making UI changes that do not require data reload.
    */
   refreshGridWithoutDataReload() {
-    
+
     if (!this.mepGrid?.dxGrid?.instance) {
       return;
     }
-    
+
     setTimeout(() => {
       this.mepGrid.dxGrid.instance.updateDimensions();
-    }, 300);
+    }, 700);
   }
 
   private duplicateMultipleItems() {
