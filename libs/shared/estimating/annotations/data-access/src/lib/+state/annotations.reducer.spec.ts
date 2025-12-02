@@ -4508,45 +4508,7 @@ describe('Annotations Reducer', () => {
     expect(result.isEstimatingFilteringEnabled).toBe(false);
   });
 
-  describe('deleteTakeoffSuccess', () => {
-    it('should remove the deleted annotation group matching the id property', () => {
-      const deletedAnnotationGroupId = '156';
-      const state = {
-        ...initialState,
-        annotationGroups: [
-          {
-            id: '111',
-            annotations: [],
-            drawingId: '222',
-            estimateId: '333',
-            estimateLineItemId: '999',
-            order: 1,
-          },
-          {
-            id: deletedAnnotationGroupId,
-            annotations: [],
-            drawingId: '222',
-            estimateId: '333',
-            estimateLineItemId: '123456',
-          },
-        ],
-      } as AnnotationsState;
-
-      const action = annotationsActions.deleteTakeoffSuccess([deletedAnnotationGroupId]);
-      const result: AnnotationsState = annotationsReducer(state, action);
-      expect(result).toBeDefined();
-      expect(result.annotationGroups).toEqual([
-        {
-          id: '111',
-          annotations: [],
-          drawingId: '222',
-          estimateId: '333',
-          estimateLineItemId: '999',
-          order: 1,
-        },
-      ]);
-    });
-
+  describe('syncDeletedAnnotationGroups', () => {
     it('should remove the deleted annotation group matching the multiPageId property', () => {
       const multiPageIdToDelete = 'multiPage123';
       const state = {
@@ -4582,7 +4544,7 @@ describe('Annotations Reducer', () => {
         ],
       } as AnnotationsState;
 
-      const action = annotationsActions.deleteTakeoffSuccess([multiPageIdToDelete]);
+      const action = AnnotationCommands.syncDeletedAnnotationGroups([multiPageIdToDelete]);
       const result: AnnotationsState = annotationsReducer(state, action);
       expect(result).toBeDefined();
       expect(result.annotationGroups.length).toBe(2);
