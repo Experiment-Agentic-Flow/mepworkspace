@@ -422,7 +422,7 @@ margin: 7px 11px;         // Should use standard spacing scale
 
 - **Modus Design System Docs:** Use `mcp_modus-docs_*` tools to query component patterns
 - **Color Tokens:** `.cursor/rules/modus-styling-guidelines.mdc` (this file)
-- **Component Examples:** Review `libs/fabui/learning/feature/src/lib/components/projects/`
+- **Component Examples:** Review `libs/fabui/sandbox/feature/src/lib/components/projects/`
 - **Fixed Header Pattern Memory:** See workspace memory for sticky header implementation
 
 ---

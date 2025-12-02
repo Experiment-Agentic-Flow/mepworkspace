@@ -1181,7 +1181,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         expect(editingEvent.cancel).toBeFalsy();
       });
 
-      it('should not allow quantity edit when item measure does not match field', () => {
+      it('should not allow quantity edit when item measure does not match', () => {
         const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
         fixture.detectChanges();
 
@@ -1195,6 +1195,23 @@ describe('TakeoffAuditTrailGridComponent', () => {
         };
         mepGrid.gridOptions.onEditingStart(editingEvent);
         expect(editingEvent.cancel).toBeTruthy();
+      });
+
+      it('should allow quantity edit when length and count assembly', () => {
+        const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+        fixture.detectChanges();
+
+        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
+          .componentInstance as MEPGridComponent;
+        const editingEvent = <any>{
+          column: { dataField: testCase.dataField },
+          data: {
+            measureType: testCase.dataField === 'count' ? ItemMeasureType.Length : ItemMeasureType.Count,
+            assemblyType: AssemblyType.LengthAndCount
+          },
+        };
+        mepGrid.gridOptions.onEditingStart(editingEvent);
+        expect(editingEvent.cancel).toBeFalsy();
       });
     });
   });

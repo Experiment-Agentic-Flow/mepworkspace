@@ -181,7 +181,7 @@
 - ✅ All agree: No console.log in production
 - ✅ All agree: Feature flags default to false
 - ✅ All agree: Tests must pass before committing
-- ✅ All agree: Code in `libs/fabui/learning/`, not `apps/fabui/src/app/`
+- ✅ All agree: Code in `libs/fabui/sandbox/`, not `apps/fabui/src/app/`
 
 ---
 
