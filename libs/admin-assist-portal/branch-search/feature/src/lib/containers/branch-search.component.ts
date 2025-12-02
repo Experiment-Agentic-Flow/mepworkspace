@@ -102,6 +102,10 @@ export class BranchSearchComponent implements OnInit {
     this.searchFormGroup.reset();
   }
 
+  openColumnChooser() {
+    
+  }
+
   private setTextFilterReferences() {
     let textFilterReferences = new Array<TextFilterReferences>();
 

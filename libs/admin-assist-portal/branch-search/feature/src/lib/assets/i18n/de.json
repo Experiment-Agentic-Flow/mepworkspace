@@ -28,5 +28,7 @@
         "status": "Status",
         "actions": "Actions",
         "noDataText": "No data available"
-    }
+    },
+    "sectionTitle": "Branch Search Results",
+    "columnChooserTooltip": "Column Chooser"
 }

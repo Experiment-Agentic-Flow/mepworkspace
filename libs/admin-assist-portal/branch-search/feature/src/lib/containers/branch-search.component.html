@@ -132,7 +132,19 @@
     </modus-wc-card>
   </div>
 
-  <mep-branch-search-grid></mep-branch-search-grid>
+  <div class="grid-container">
+    <div class="toolbar-container">
+      <span class="section-title">{{ t('sectionTitle') }}</span>
+
+      <modus-wc-tooltip [content]="t('columnChooserTooltip')" position="left">
+        <modus-wc-button color="tertiary" shape="square" size="md" type="button" variant="borderless" (click)="openColumnChooser()">
+          <modus-wc-icon name="menu_circle"></modus-wc-icon>
+        </modus-wc-button>
+      </modus-wc-tooltip>
+    </div>
+
+    <mep-branch-search-grid></mep-branch-search-grid>
+  </div>
 </div>
 
 <modus-wc-toast *ngIf="showToast" delay="2000" position="bottom-center">

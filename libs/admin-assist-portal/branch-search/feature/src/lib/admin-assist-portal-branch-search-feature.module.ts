@@ -12,6 +12,7 @@ import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-inter
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { ActionsCellTemplateComponent } from './components/templates/actions-cell-template.component';
 import { StatusCellTemplateComponent } from './components/templates/status-cell-template.component';
+import { AdminAssistPortalSharedFeatureModule } from '@hcworkspace/admin-assist-portal/shared/feature';
 
 export const branchSearchFeatureRoutes: Routes = [
   {
@@ -29,6 +30,7 @@ export const branchSearchFeatureRoutes: Routes = [
     ReactiveFormsModule,
     SharedUserInterfaceMepGridModule,
     SharedUserInterfaceMepSpinnerModule,
+    AdminAssistPortalSharedFeatureModule,
     RouterModule.forChild(branchSearchFeatureRoutes)
   ],
   declarations: [
