@@ -26,8 +26,8 @@ This checklist ensures all new components in FAB UI (Corsa) follow established p
 ```bash
 # Use Nx generator to create the component
 npx nx g @nx/angular:component <component-name> \
-  --project=fabui-learning-feature \
-  --path=libs/fabui/learning/feature/src/lib/components \
+  --project=fabui-sandbox-feature \
+  --path=libs/fabui/sandbox/feature/src/lib/components \
   --standalone=true \
   --changeDetection=OnPush \
   --style=scss
@@ -204,7 +204,7 @@ export class <ComponentName>Component implements OnInit {
 - [ ] Fallback UI is user-friendly and informative
 
 ### Code Quality
-- [ ] No linter errors (`npx nx lint fabui-learning-feature`)
+- [ ] No linter errors (`npx nx lint fabui-sandbox-feature`)
 - [ ] TypeScript compiles without errors
 - [ ] Follows NgRx facade pattern (if using state management)
 - [ ] Uses Angular signals for reactive state
@@ -220,7 +220,7 @@ If the component is a routable page, add to `apps/fabui/src/app/app.routes.ts`:
 {
   path: '<route-path>',
   loadComponent: () =>
-    import('libs/fabui/learning/feature/src/lib/components/<component-name>/<component-name>.component').then(
+    import('libs/fabui/sandbox/feature/src/lib/components/<component-name>/<component-name>.component').then(
       (m) => m.<ComponentName>Component
     ),
   canActivate: [canActivateWithValidAuthentication],
