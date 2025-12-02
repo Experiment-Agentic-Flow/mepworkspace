@@ -27,17 +27,15 @@ export class SpreadsheetClipboard {
     this.browserClipboard = new BrowserClipboard();
 
     window.addEventListener("focus", () => this.appGotFocus());
-    window.addEventListener("blur", () => this.appLostFocus());    
-
-    // when we first create the TWINE clipboard, let's go right out and see if there is anything on the Browser clipboard
-    this.readFromBrowserClipboard();    
+    
+    if (document.hasFocus()) { // Only read from clipboard if document is focused to avoid NotAllowedError
+      // when we first create the TWINE clipboard, let's go right out and see if there is anything on the Browser clipboard
+      this.readFromBrowserClipboard();
+    }
   }
 
   private appGotFocus() {
     this.readFromBrowserClipboard();
-  }
-
-  private appLostFocus() {
   }
 
   get clipboardRawTextEntry(): string {
@@ -331,6 +329,11 @@ export class BrowserClipboard {
     }
 
     private canDo(propName: string): boolean {
+      // Check if document has focus before attempting to read clipboard
+      if (!document.hasFocus()) {
+          return false;
+      }
+
       return this.hasClipboard && typeof (navigator.clipboard[propName]) === "function"; 
     }
 
