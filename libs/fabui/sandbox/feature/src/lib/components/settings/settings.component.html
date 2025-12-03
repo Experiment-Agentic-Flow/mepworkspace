@@ -123,6 +123,11 @@
         </div>
       }
 
+
+
+
+
+
       <!-- Preferences Section -->
       @if (activeSection() === 'preferences') {
         <div class="content-section">
@@ -655,16 +660,16 @@
                 <span class="filters-label">Active Filters:</span>
                 <div class="filter-chips">
                   @if (teamSearchQuery()) {
-                    <modus-wc-badge color="primary" size="small">Search: {{ teamSearchQuery() }}</modus-wc-badge>
+                    <modus-wc-badge color="primary" size="md">Search: {{ teamSearchQuery() }}</modus-wc-badge>
                   }
                   @if (selectedWorkshopFilter() !== 'all') {
-                    <modus-wc-badge color="primary" size="small">Workshop: {{ getWorkshopFilterLabel() }}</modus-wc-badge>
+                    <modus-wc-badge color="primary" size="md">Workshop: {{ getWorkshopFilterLabel() }}</modus-wc-badge>
                   }
                   @if (roleFilter() !== 'all') {
-                    <modus-wc-badge color="primary" size="small">Role: {{ roleFilter() }}</modus-wc-badge>
+                    <modus-wc-badge color="primary" size="md">Role: {{ roleFilter() }}</modus-wc-badge>
                   }
                   @if (statusFilter() !== 'all') {
-                    <modus-wc-badge color="primary" size="small">Status: {{ statusFilter() }}</modus-wc-badge>
+                    <modus-wc-badge color="primary" size="md">Status: {{ statusFilter() }}</modus-wc-badge>
                   }
                 </div>
               </div>
@@ -698,11 +703,10 @@
                           <p class="role">{{ member.role }}</p>
                         </div>
                       </div>
-                      <modus-wc-badge 
-                        [color]="getTeamMemberStatusColor(member.status)" 
-                        size="small">
-                        {{ member.status }}
-                      </modus-wc-badge>
+                      <fabui-label-badge 
+                        [label]="member.status" 
+                        [color]="getTeamMemberStatusColor(member.status)">
+                      </fabui-label-badge>
                     </div>
 
                     <!-- Contact Information -->
@@ -726,7 +730,7 @@
                           <i class="modus-icons">badge</i>
                           <div class="cert-list">
                             @for (cert of member.certifications; track cert.id) {
-                              <modus-wc-badge color="secondary" size="small">{{ cert.name }}</modus-wc-badge>
+                              <fabui-label-badge [label]="cert.name" color="secondary"></fabui-label-badge>
                             }
                           </div>
                         </div>
@@ -742,7 +746,7 @@
                         </div>
                         <div class="skills-list">
                           @for (skill of member.skills; track skill.id) {
-                            <span class="skill-tag">{{ skill.name }}</span>
+                            <fabui-label-badge [label]="skill.name" color="primary" variant="counter"></fabui-label-badge>
                           }
                         </div>
                       </div>
@@ -919,9 +923,7 @@
                   <div class="user-info">
                     <div class="user-main-info">
                       <h3 class="user-name">{{ user.name }}</h3>
-                      <modus-wc-badge [color]="getUserStatusColor(user.status)" size="small">
-                        {{ user.status }}
-                      </modus-wc-badge>
+                      <fabui-label-badge [label]="user.status" [color]="getUserStatusColor(user.status)"></fabui-label-badge>
                     </div>
                     <p class="user-email">{{ user.email }}</p>
                     <div class="user-meta">
@@ -1013,16 +1015,14 @@
                       <i class="modus-icons">user_permissions</i>
                     </div>
                     <h3 class="role-name">{{ role.name }}</h3>
-                    <modus-wc-badge color="secondary" size="small">
-                      {{ role.userCount }} users
-                    </modus-wc-badge>
+                    <fabui-count-badge [count]="role.userCount" suffix="users"></fabui-count-badge>
                   </div>
                   <p class="role-description">{{ role.description }}</p>
                   <div class="role-permissions">
                     <h4 class="permissions-label">Permissions:</h4>
                     <div class="permissions-list">
                       @for (permission of role.permissions; track permission) {
-                        <span class="permission-chip">{{ permission }}</span>
+                        <fabui-label-badge [label]="permission" color="primary" variant="counter"></fabui-label-badge>
                       }
                     </div>
                   </div>
@@ -1206,39 +1206,39 @@
           <div class="tags-panel">
 
             <!-- Stats Cards -->
-            <div class="stats-grid">
-              <div class="stat-card-wrapper">
-                <div class="stat-card">
+            <div class="tags-stats">
+              <div class="stat-item">
+                <div class="stat-content">
                   <div class="stat-icon total">
-                    <i class="modus-icons">tag</i>
+                    <i class="modus-icons" aria-hidden="true">tag</i>
                   </div>
-                  <div class="stat-content">
-                    <div class="stat-value">{{ tags().length }}</div>
-                    <div class="stat-label">Total Tags</div>
+                  <div class="stat-text">
+                    <span class="stat-value">{{ tags().length }}</span>
+                    <span class="stat-label">Total Tags</span>
                   </div>
                 </div>
               </div>
 
-              <div class="stat-card-wrapper">
-                <div class="stat-card">
+              <div class="stat-item">
+                <div class="stat-content">
                   <div class="stat-icon global">
-                    <i class="modus-icons">web</i>
+                    <i class="modus-icons" aria-hidden="true">public</i>
                   </div>
-                  <div class="stat-content">
-                    <div class="stat-value">{{ getGlobalTagsCount() }}</div>
-                    <div class="stat-label">Global Tags</div>
+                  <div class="stat-text">
+                    <span class="stat-value">{{ getGlobalTagsCount() }}</span>
+                    <span class="stat-label">Global Tags</span>
                   </div>
                 </div>
               </div>
 
-              <div class="stat-card-wrapper">
-                <div class="stat-card">
+              <div class="stat-item">
+                <div class="stat-content">
                   <div class="stat-icon unused">
-                    <i class="modus-icons">remove_circle</i>
+                    <i class="modus-icons" aria-hidden="true">remove_circle</i>
                   </div>
-                  <div class="stat-content">
-                    <div class="stat-value">{{ getUnusedTagsCount() }}</div>
-                    <div class="stat-label">Unused Tags</div>
+                  <div class="stat-text">
+                    <span class="stat-value">{{ getUnusedTagsCount() }}</span>
+                    <span class="stat-label">Unused Tags</span>
                   </div>
                 </div>
               </div>
@@ -1247,17 +1247,14 @@
             <!-- Toolbar with Search, Filter, and Actions -->
             <div class="tags-toolbar">
               <div class="toolbar-left">
-                <div class="search-box">
-                  <div class="search-input-wrapper">
-                    <i class="modus-icons search-icon">search</i>
-                    <input
-                      type="text"
-                      class="search-input"
-                      [value]="tagSearchQuery()"
-                      (input)="tagSearchQuery.set($any($event.target).value)"
-                      placeholder="Search tags..."
-                      aria-label="Search tags...">
-                  </div>
+                <div class="search-input-wrapper">
+                  <i class="modus-icons search-icon">search</i>
+                  <modus-wc-text-input
+                    placeholder="Search tags..."
+                    [value]="tagSearchQuery()"
+                    (valueChange)="onTagSearchChange($event)"
+                    (inputChange)="onTagSearchChange($event)">
+                  </modus-wc-text-input>
                 </div>
 
                 <div class="custom-dropdown">
@@ -1303,7 +1300,7 @@
                 <div class="category-section">
                   <div class="category-header">
                     <h3>{{ formatTagCategory(categoryGroup.category) }}</h3>
-                    <modus-wc-badge color="tertiary" size="small" variant="counter">{{ categoryGroup.tags.length }}</modus-wc-badge>
+                    <modus-wc-badge color="tertiary" size="md" variant="counter">{{ categoryGroup.tags.length }}</modus-wc-badge>
                   </div>
                   <div class="tags-grid">
                     @for (tag of categoryGroup.tags; track tag.id) {
@@ -1357,7 +1354,7 @@
                             </div>
                           </div>
                           <div class="tag-badges-column">
-                            <modus-wc-badge color="tertiary" size="md">{{ tag.usageCount }} uses</modus-wc-badge>
+                            <fabui-usage-count-badge [count]="tag.usageCount"></fabui-usage-count-badge>
                             <div class="tag-badges">
                               <!-- Scope badges (Custom CSS - Scope & Metadata type) -->
                               @if (tag.scope === 'global') {
@@ -2741,7 +2738,7 @@
                 <div class="category-section">
                   <div class="category-header">
                     <h3>{{ typeGroup.type }}</h3>
-                    <modus-wc-badge color="secondary" size="small">{{ typeGroup.templates.length }}</modus-wc-badge>
+                    <modus-wc-badge color="tertiary" size="md" variant="counter">{{ typeGroup.templates.length }}</modus-wc-badge>
                   </div>
                   <div class="templates-grid">
                     @for (template of typeGroup.templates; track template.id) {
@@ -2752,7 +2749,7 @@
                           </div>
                           <div class="template-info">
                             <h4>{{ template.name }}</h4>
-                            <modus-wc-badge color="secondary" size="small">
+                            <modus-wc-badge color="tertiary" size="md" variant="filled">
                               Used {{ template.usageCount }} times
                             </modus-wc-badge>
                           </div>
@@ -2954,7 +2951,6 @@
         </div>
       }
 
-      <!-- ProjectSight Section -->
       @if (activeSection() === 'projectsight') {
         <div class="content-section">
           <div class="section-title">
@@ -3476,10 +3472,10 @@
               <div class="tag-summary-info">
                 <h3>{{ tag.name }}</h3>
                 <div class="tag-meta-badges">
-                  <modus-wc-badge size="small" [color]="getTagScopeColor(tag)">
+                  <modus-wc-badge size="md" [color]="getTagScopeColor(tag)">
                     {{ getTagScopeLabel(tag) }}
                   </modus-wc-badge>
-                  <modus-wc-badge size="small" color="secondary">
+                  <modus-wc-badge size="md" color="secondary">
                     {{ tag.category }}
                   </modus-wc-badge>
                 </div>

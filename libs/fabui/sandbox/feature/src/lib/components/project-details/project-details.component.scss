@@ -212,11 +212,7 @@
 // Filter Toolbar
 // ============================================================
 .filter-toolbar {
-  background: var(--modus-white, white);
-  border: 1px solid var(--modus-wc-color-gray-1, #cbcdd6);
-  border-radius: 0.5rem;
   margin-bottom: 1rem;
-  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
   overflow: visible;
   width: 100%;
   box-sizing: border-box;
@@ -227,6 +223,10 @@
     gap: 0.75rem;
     padding: 0.75rem 1rem;
     flex-wrap: wrap;
+    background: var(--modus-white, white);
+    border: 1px solid var(--modus-wc-color-gray-1, #cbcdd6);
+    border-radius: 0.5rem;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
     
     // Selection actions in toolbar (appears on the right)
     .selection-actions {
@@ -1034,10 +1034,7 @@
 // Settings Tab Content
 // ============================================================
 .settings-tab-content {
-  background: white;
-  border-radius: 0.5rem;
-  padding: 2rem;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  // No padding/background - the project-settings component handles its own styling
 }
 
 .settings-placeholder {
@@ -2275,34 +2272,70 @@
   }
 }
 
-.summary-grid {
+// Stats Grid - matches projects-demo pattern
+.stats-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); // Reduced from 200px
-  gap: 0.75rem; // Reduced from 1rem
-  margin-bottom: 1rem; // Reduced from 1.5rem
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1rem;
 }
 
-// Reuse stat-card pattern from Projects page - COMPACT (No Icons)
 .stat-card-wrapper {
   background: white;
-  border: 1px solid var(--modus-wc-color-gray-1, #cbcdd6);
-  border-radius: 0.375rem; // Reduced from 0.5rem
+  border: 1px solid var(--modus-wc-color-gray-2, #b7b9c3);
+  border-radius: 0.5rem;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
-  padding: 0.625rem; // Reduced from 0.75rem
+  padding: 0.75rem;
   transition: box-shadow 0.2s ease;
 
   &:hover {
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
   }
-
-  &.warning {
-    border-left: 3px solid var(--modus-wc-color-warning, #fbad26);
-  }
 }
 
 .stat-card {
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.stat-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.375rem;
+  flex-shrink: 0;
+
+  i {
+    font-size: 1.5rem;
+  }
+
+  &.active {
+    background-color: var(--modus-wc-color-blue-pale, #dcedf9);
+    color: var(--modus-wc-color-trimble-blue, #0063a3);
+  }
+
+  &.assemblies {
+    background-color: var(--modus-wc-color-yellow-pale, #fff5e4);
+    color: var(--modus-wc-color-yellow, #fbad26);
+  }
+
+  &.completion {
+    background-color: var(--modus-wc-color-green-pale, #e0eccf);
+    color: var(--modus-wc-color-success, #1e8a44);
+  }
+
+  &.warning {
+    background-color: #fef3cd;
+    color: #e87722;
+  }
+
+  &.progress {
+    background-color: #e8f4fd;
+    color: #0063a3;
+  }
 }
 
 .stat-content {
@@ -2377,41 +2410,6 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
-  
-  // Custom styling for Modus chips using custom-class
-  ::ng-deep {
-    modus-wc-chip {
-      &.chip-complete {
-        --chip-bg-color: #e8f5eb;
-        --chip-text-color: #1e8a44;
-        --chip-border-color: #e8f5eb;
-      }
-      
-      &.chip-in-review {
-        --chip-bg-color: #fff4e5;
-        --chip-text-color: #f5a623;
-        --chip-border-color: #fff4e5;
-      }
-      
-      &.chip-in-progress {
-        --chip-bg-color: #e5f2fa;
-        --chip-text-color: #0063a3;
-        --chip-border-color: #e5f2fa;
-      }
-      
-      &.chip-not-started {
-        --chip-bg-color: #f1f1f6;
-        --chip-text-color: #6a6e79;
-        --chip-border-color: #f1f1f6;
-      }
-      
-      &.chip-on-hold {
-        --chip-bg-color: #fdecea;
-        --chip-text-color: #da212c;
-        --chip-border-color: #fdecea;
-      }
-    }
-  }
 }
 
 // Responsive adjustments for summary - COMPACT
@@ -2432,10 +2430,10 @@
     }
   }
   
-  .summary-grid {
+  .stats-grid {
     grid-template-columns: repeat(2, 1fr);
-    gap: 0.5rem; // Reduced from 0.75rem
-    margin-bottom: 0.75rem; // Reduced
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
   }
 
   .stat-card-wrapper {
@@ -2443,20 +2441,26 @@
   }
 
   .stat-card {
+    flex-direction: column;
     text-align: center;
+    gap: 0.5rem;
+  }
+
+  .stat-icon {
+    width: 2rem;
+    height: 2rem;
+
+    i {
+      font-size: 1.25rem;
+    }
   }
 
   .stat-value {
-    font-size: 1.125rem; // Reduced from 1.25rem
+    font-size: 1.125rem;
   }
 
   .stat-label {
-    font-size: 0.625rem; // Reduced from 0.6875rem
-  }
-
-  .stat-detail {
-    font-size: 0.5625rem; // Reduced from 0.625rem
-    justify-content: center;
+    font-size: 0.625rem;
   }
   
   .status-breakdown {
@@ -2477,7 +2481,7 @@
 }
 
 @media (max-width: 480px) {
-  .summary-grid {
+  .stats-grid {
     grid-template-columns: 1fr;
     gap: 0.5rem;
   }
@@ -2486,65 +2490,213 @@
 // ============================================================
 // Work Package Filters Bar
 // ============================================================
-.wp-filters-bar {
+// ============================================================
+// Filter Toolbar (matches projects-demo pattern)
+// ============================================================
+$input-height: 2.5rem; // 40px
+$input-padding-vertical: 0.5rem;
+$input-border-radius: 0.375rem;
+$input-font-size: 0.875rem;
+$icon-size-medium: 1.25rem;
+$filter-select-min-width: 140px;
+$transition-speed: 0.15s;
+$transition-easing: ease-in-out;
+
+.filter-toolbar-main {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
   background: white;
   border: 1px solid var(--modus-wc-color-gray-0, #e0e1e9);
   border-radius: 0.5rem;
-  padding: 1rem;
   margin-bottom: 1.5rem;
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
+  flex-wrap: wrap;
 }
 
-.filter-search {
+.search-input-wrapper {
   position: relative;
   flex: 1;
-  max-width: 400px;
+  min-width: 200px;
+  max-width: 320px;
+  display: flex;
+  align-items: center;
+  height: $input-height;
 
   .search-icon {
     position: absolute;
-    left: 0.75rem;
+    left: 12px;
     top: 50%;
     transform: translateY(-50%);
-    font-size: 1.25rem;
-    color: var(--modus-wc-color-gray-4, #90939f);
+    font-size: $icon-size-medium;
+    color: var(--modus-wc-color-gray-6, #6a6e79);
     pointer-events: none;
+    z-index: 2;
   }
 
-  .search-input {
+  modus-wc-text-input {
     width: 100%;
-    padding: 0.5rem 2.5rem 0.5rem 2.5rem;
-    border: 1px solid var(--modus-wc-color-gray-1, #cbcdd6);
-    border-radius: 0.375rem;
-    font-size: 0.875rem;
-    font-family: inherit;
-    transition: all 0.2s ease;
+    height: $input-height;
+    display: flex;
+    align-items: center;
 
-    &:focus {
-      outline: none;
-      border-color: var(--modus-wc-color-trimble-blue, #0063a3);
-      box-shadow: 0 0 0 3px rgba(0, 99, 163, 0.1);
-    }
+    ::ng-deep {
+      // Remove all wrapper borders and force exact dimensions
+      * {
+        box-sizing: border-box !important;
+      }
 
-    &::placeholder {
-      color: var(--modus-wc-color-gray-4, #90939f);
+      label.modus-wc-text-input,
+      label.modus-wc-input-bordered,
+      .modus-text-input,
+      .input-container {
+        height: $input-height !important;
+        min-height: $input-height !important;
+        max-height: $input-height !important;
+        border: none !important;
+        box-shadow: none !important;
+        outline: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        display: flex !important;
+        align-items: center !important;
+        background: transparent !important;
+        gap: 0 !important;
+      }
+
+      // Target the actual input element - ONLY element with border
+      input {
+        height: $input-height !important;
+        min-height: $input-height !important;
+        max-height: $input-height !important;
+        padding: 0 0.75rem 0 2.5rem !important;
+        font-size: $input-font-size !important;
+        font-weight: 400;
+        border: 1px solid var(--modus-wc-color-gray-3, #a3a6b1) !important;
+        border-radius: $input-border-radius !important;
+        line-height: $input-height !important;
+        box-sizing: border-box !important;
+        background: white !important;
+        flex: 1 !important;
+        margin: 0 !important;
+        
+        &::placeholder {
+          color: var(--modus-wc-color-gray-6, #6a6e79);
+          font-weight: 400;
+          line-height: $input-height;
+        }
+
+        &:hover {
+          border-color: var(--modus-wc-color-trimble-blue, #0063a3) !important;
+          background-color: #f9fafb !important;
+        }
+
+        &:focus {
+          outline: none !important;
+          border-color: var(--modus-wc-color-trimble-blue, #0063a3) !important;
+          box-shadow: 0 0 0 2px rgba(0, 99, 163, 0.2) !important;
+        }
+      }
     }
   }
+}
 
-  .clear-icon {
-    position: absolute;
-    right: 0.75rem;
-    top: 50%;
-    transform: translateY(-50%);
-    font-size: 1.125rem;
-    color: var(--modus-wc-color-gray-4, #90939f);
+.custom-dropdown {
+  position: relative;
+  display: inline-block;
+
+  .filter-dropdown-trigger {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: $filter-select-min-width;
+    height: $input-height;
+    padding: $input-padding-vertical 0.75rem;
+    border: 1px solid var(--modus-wc-color-gray-3, #a3a6b1);
+    border-radius: $input-border-radius;
+    font-size: $input-font-size;
+    color: var(--modus-wc-color-gray-9, #353a40);
+    background: white;
     cursor: pointer;
-    transition: color 0.2s ease;
+    transition: all $transition-speed $transition-easing;
+    font-weight: 500;
+    text-align: left;
+    outline: none;
+
+    .trigger-icon {
+      font-size: $icon-size-medium;
+      color: var(--modus-wc-color-gray-6, #6a6e79);
+      flex-shrink: 0;
+    }
+
+    .trigger-label {
+      flex: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .expand-icon {
+      font-size: $icon-size-medium;
+      color: var(--modus-wc-color-gray-6, #6a6e79);
+      flex-shrink: 0;
+      transition: transform $transition-speed $transition-easing;
+    }
 
     &:hover {
-      color: var(--modus-wc-color-gray-8, #464b52);
+      border-color: var(--modus-wc-color-trimble-blue, #0063a3);
+      background-color: var(--modus-wc-color-gray-light, #f7f7f9);
     }
+
+    &:focus {
+      border-color: var(--modus-wc-color-trimble-blue, #0063a3);
+      box-shadow: 0 0 0 2px rgba(0, 99, 163, 0.2);
+    }
+  }
+
+  .dropdown-menu {
+    display: block !important;
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    min-width: 100%;
+    background: white;
+    border: 1px solid var(--modus-wc-color-gray-1, #cbcdd6);
+    border-radius: $input-border-radius;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    z-index: 1000;
+    padding: 0.25rem 0;
+    max-height: 280px;
+    overflow-y: auto;
+
+    .dropdown-item {
+      padding: 0.625rem 1rem;
+      font-size: $input-font-size;
+      color: var(--modus-wc-color-gray-9, #353a40);
+      cursor: pointer;
+      transition: background-color $transition-speed $transition-easing;
+      white-space: nowrap;
+
+      &:hover {
+        background-color: var(--modus-wc-color-gray-light, #f7f7f9);
+      }
+
+      &.selected {
+        background-color: var(--modus-wc-color-blue-pale, #dcedf9);
+        color: var(--modus-wc-color-trimble-blue, #0063a3);
+        font-weight: 600;
+      }
+    }
+  }
+}
+
+.results-count {
+  margin-left: auto;
+  
+  .results-text {
+    font-size: 0.875rem;
+    color: var(--modus-wc-color-gray-6, #6a6e79);
+    white-space: nowrap;
   }
 }
 
@@ -2568,26 +2720,29 @@
 
 // Responsive filters
 @media (max-width: 768px) {
-  .wp-filters-bar {
+  .filter-toolbar-main {
     padding: 0.75rem;
-  }
-
-  .filter-search {
-    max-width: 100%;
-  }
-
-  .filter-controls {
     flex-direction: column;
     align-items: stretch;
     gap: 0.5rem;
+  }
 
-    .custom-dropdown {
+  .search-input-wrapper {
+    max-width: 100%;
+    min-width: 100%;
+  }
+
+  .custom-dropdown {
+    width: 100%;
+
+    .filter-dropdown-trigger {
       width: 100%;
-
-      modus-wc-button {
-        width: 100%;
-      }
     }
+  }
+
+  .results-count {
+    margin-left: 0;
+    text-align: center;
   }
 }
 
