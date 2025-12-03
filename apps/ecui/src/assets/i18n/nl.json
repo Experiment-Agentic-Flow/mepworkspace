@@ -2102,7 +2102,8 @@
     "customerRequired": "nl - Customer is required",
     "chooseYourCompany": "nl - Choose Your Company",
     "company": "nl - Company",
-    "continue": "nl - Continue"
+    "continue": "nl - Continue",
+    "license": "nl - License"
   },
   "menu": {
     "takeoff": "nl - Takeoff"
