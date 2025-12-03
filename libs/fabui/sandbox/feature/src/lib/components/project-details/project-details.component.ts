@@ -4,8 +4,10 @@ import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, HostListener, OnInit, sign
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { DataAccessFacade, Project, projectNameToSlug } from '@hcworkspace/fabui/shared/data-access';
-import { ModusWcBadge, ModusWcButton, ModusWcChip, ModusWcIcon } from '@trimble-oss/moduswebcomponents-angular';
+import { ModusWcBadge, ModusWcButton, ModusWcIcon, ModusWcTextInput } from '@trimble-oss/moduswebcomponents-angular';
 import { DxDataGridModule } from 'devextreme-angular';
+import { ProjectSettingsComponent } from '../project-settings/project-settings.component';
+import { CountBadgeComponent, StatusBadgeComponent, StatusChipComponent, LabelBadgeComponent } from '../tag-badge';
 
 // File and folder interfaces
 interface FileItem {
@@ -127,7 +129,7 @@ interface FilterOption {
 @Component({
   selector: 'fabui-project-details',
   standalone: true,
-  imports: [CommonModule, ModusWcButton, ModusWcBadge, ModusWcChip, ModusWcIcon, DxDataGridModule],
+  imports: [CommonModule, ModusWcButton, ModusWcBadge, ModusWcIcon, ModusWcTextInput, DxDataGridModule, ProjectSettingsComponent, CountBadgeComponent, StatusBadgeComponent, StatusChipComponent, LabelBadgeComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './project-details.component.html',
   styleUrls: ['./project-details.component.scss'],
@@ -1741,6 +1743,11 @@ export class ProjectDetailsComponent implements OnInit {
   onWpSearchChange(event: Event): void {
     const input = event.target as HTMLInputElement;
     this.wpSearchTerm.set(input.value);
+  }
+
+  onWpSearchInputChange(event: CustomEvent | string): void {
+    const value = typeof event === 'string' ? event : (event.detail as string);
+    this.wpSearchTerm.set(value || '');
   }
 
   onWpStatusFilterChange(status: WorkPackage['status'] | 'All'): void {

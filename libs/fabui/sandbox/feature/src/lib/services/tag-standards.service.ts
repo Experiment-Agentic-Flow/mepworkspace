@@ -278,5 +278,171 @@ export class TagStandardsService {
       "DON'T: Use Department tags for non-workshop entities",
     ];
   }
+
+  // ============================================================
+  // BADGE CONFIGURATION (Auto-styling)
+  // ============================================================
+
+  /**
+   * Badge types for automatic styling
+   */
+  static readonly BadgeType = {
+    TAG_STATUS: 'tag-status',           // Status/Priority tags
+    TAG_USER_DEFINED: 'tag-user-defined', // User defined tags (skills, phases, etc.)
+    TAG_COUNT: 'tag-count',             // Equipment/Material/Quality counts
+    USAGE_COUNT: 'usage-count',         // "X uses" badges
+    CATEGORY_LABEL: 'category-label',   // Category name badges
+    SCOPE: 'scope',                     // Global/Workshop/Project scope badges
+  } as const;
+
+  /**
+   * Get badge configuration for a specific badge type
+   * Returns the correct size, variant, and color settings
+   */
+  getBadgeConfig(badgeType: string, options?: { color?: string; category?: TagCategory }): {
+    size: 'sm' | 'md' | 'lg';
+    variant?: 'counter' | 'filled' | 'outlined';
+    color: 'success' | 'primary' | 'secondary' | 'warning' | 'danger' | 'tertiary';
+  } {
+    switch (badgeType) {
+      case 'tag-status':
+      case 'tag-priority':
+        // Status/Priority: Regular badge, semantic color, no variant
+        return {
+          size: 'md',
+          color: options?.color ? this.getModusColorFromHex(options.color)?.modusProp || 'tertiary' : 'tertiary'
+        };
+
+      case 'tag-user-defined':
+        // User Defined: Pill with counter variant, always tertiary
+        return {
+          size: 'md',
+          variant: 'counter',
+          color: 'tertiary'
+        };
+
+      case 'tag-count':
+        // Count badges: counter variant with semantic color
+        return {
+          size: 'md',
+          variant: 'counter',
+          color: options?.color ? this.getModusColorFromHex(options.color)?.modusProp || 'tertiary' : 'tertiary'
+        };
+
+      case 'usage-count':
+        // Usage counts (e.g., "45 uses"): filled variant, tertiary
+        return {
+          size: 'md',
+          variant: 'filled',
+          color: 'tertiary'
+        };
+
+      case 'category-label':
+        // Category labels: regular badge with category-based color
+        return {
+          size: 'md',
+          color: this.getCategoryColor(options?.category)
+        };
+
+      case 'scope':
+        // Scope badges: outlined variant
+        return {
+          size: 'md',
+          variant: 'outlined',
+          color: 'primary'
+        };
+
+      default:
+        return {
+          size: 'md',
+          color: 'tertiary'
+        };
+    }
+  }
+
+  /**
+   * Get the Modus color for a category
+   */
+  getCategoryColor(category?: TagCategory): 'success' | 'primary' | 'secondary' | 'warning' | 'danger' | 'tertiary' {
+    if (!category) return 'tertiary';
+    
+    switch (category) {
+      case TagCategory.Priority:
+        return 'danger';
+      case TagCategory.Status:
+        return 'success';
+      case TagCategory.Phase:
+        return 'primary';
+      case TagCategory.Location:
+        return 'secondary';
+      case TagCategory.Department:
+        return 'warning';
+      default:
+        return 'tertiary';
+    }
+  }
+
+  /**
+   * Get tag badge configuration based on category
+   * This is the main method for automatic tag styling
+   */
+  getTagBadgeConfig(category: TagCategory, color?: string): {
+    size: 'sm' | 'md' | 'lg';
+    variant?: 'counter' | 'filled' | 'outlined';
+    color: 'success' | 'primary' | 'secondary' | 'warning' | 'danger' | 'tertiary';
+    useCustomCSS: boolean;
+    cssClass?: string;
+  } {
+    const tagType = this.getTagTypeFromCategory(category);
+    
+    switch (tagType) {
+      case TagType.Status:
+      case TagType.Priority:
+        // Status/Priority: Regular Modus badge with semantic color
+        return {
+          size: 'md',
+          color: color ? this.getModusColorFromHex(color)?.modusProp || 'tertiary' : 'tertiary',
+          useCustomCSS: false
+        };
+
+      case TagType.Department:
+        // Department: Custom CSS with custom color
+        return {
+          size: 'md',
+          color: 'tertiary',
+          useCustomCSS: true,
+          cssClass: 'department-tag'
+        };
+
+      case TagType.Scope:
+        // Scope: Outlined badge
+        return {
+          size: 'md',
+          variant: 'outlined',
+          color: 'primary',
+          useCustomCSS: true,
+          cssClass: 'scope-badge'
+        };
+
+      case TagType.Count:
+        // Count: Badge with counter variant
+        return {
+          size: 'md',
+          variant: 'counter',
+          color: color ? this.getModusColorFromHex(color)?.modusProp || 'tertiary' : 'tertiary',
+          useCustomCSS: false
+        };
+
+      case TagType.UserDefined:
+      default:
+        // User Defined: Pill with counter variant, always tertiary
+        return {
+          size: 'md',
+          variant: 'counter',
+          color: 'tertiary',
+          useCustomCSS: false
+        };
+    }
+  }
 }
 

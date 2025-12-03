@@ -10,6 +10,7 @@ import {
   projectNameToSlug,
 } from '@hcworkspace/fabui/shared/data-access';
 import { TranslocoModule } from '@jsverse/transloco';
+import { LabelBadgeComponent } from '../tag-badge';
 import {
   ModusWcBadge,
   ModusWcButton,
@@ -53,6 +54,7 @@ interface SelectOption {
     ModusWcDate,
     ModusWcNumberInput,
     DxDataGridModule,
+    LabelBadgeComponent,
   ],
   templateUrl: './projects-demo.component.html',
   styleUrls: ['./projects-demo.component.scss'],
@@ -100,8 +102,46 @@ export class ProjectsDemoComponent implements OnInit {
   activeTab = signal<'quick' | 'advanced'>('quick');
   openAccordions = signal<Set<string>>(new Set(['project-identification'])); // First section open by default
 
+  // Tag autocomplete
+  tagSearchInput = signal<string>('');
+  showTagSuggestions = signal(false);
+  highlightedTagIndex = signal(0);
+  
+  // Available tags pool
+  availableTags = signal<string[]>([
+    'Commercial', 'Residential', 'Industrial', 'Healthcare', 'Education',
+    'Retail', 'Hospitality', 'Mixed-Use', 'Renovation', 'New Construction',
+    'LEED Certified', 'Green Building', 'High Priority', 'Rush', 'On Hold',
+    'Phase 1', 'Phase 2', 'Phase 3', 'Structural', 'MEP', 'Architectural',
+    'Interior', 'Exterior', 'Foundation', 'Roofing', 'HVAC', 'Electrical',
+    'Plumbing', 'Fire Protection', 'Steel', 'Concrete', 'Wood Frame'
+  ]);
+
+  // Filter available tags based on search input
+  filteredAvailableTags = computed(() => {
+    const query = this.tagSearchInput().toLowerCase().trim();
+    if (!query) return [];
+    
+    const currentTags = this.newProject().tags || [];
+    return this.availableTags()
+      .filter(tag => 
+        tag.toLowerCase().includes(query) && 
+        !currentTags.includes(tag)
+      )
+      .slice(0, 8);
+  });
+
+  // Check if tag already exists
+  tagExistsInAvailable = computed(() => {
+    const query = this.tagSearchInput().toLowerCase().trim();
+    const currentTags = this.newProject().tags || [];
+    return this.availableTags().some(tag => tag.toLowerCase() === query) ||
+           currentTags.some(tag => tag.toLowerCase() === query);
+  });
+
   newProject = signal<Partial<Project>>({
     name: '',
+    generalContractor: '',
     location: '',
     locationRegion: '',
     addressLine1: '',
@@ -343,6 +383,11 @@ export class ProjectsDemoComponent implements OnInit {
   onDocumentClick(event: MouseEvent): void {
     if (!this.filterToolbar?.nativeElement.contains(event.target as Node)) {
       this.closeAllDropdowns();
+    }
+    // Close tag suggestions if clicking outside the autocomplete
+    const tagAutocomplete = document.querySelector('.tag-autocomplete');
+    if (tagAutocomplete && !tagAutocomplete.contains(event.target as Node)) {
+      this.showTagSuggestions.set(false);
     }
   }
 
@@ -752,6 +797,77 @@ export class ProjectsDemoComponent implements OnInit {
     return this.openAccordions().has(sectionId);
   }
 
+  // Tag autocomplete methods
+  onTagSearchInputChange(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    this.tagSearchInput.set(input.value || '');
+    this.highlightedTagIndex.set(0);
+    this.showTagSuggestions.set(true);
+  }
+
+  clearTagInput(): void {
+    this.tagSearchInput.set('');
+    this.showTagSuggestions.set(false);
+  }
+
+  selectTag(tagName: string): void {
+    const currentTags = this.newProject().tags || [];
+    if (!currentTags.includes(tagName)) {
+      this.newProject.update(p => ({
+        ...p,
+        tags: [...currentTags, tagName]
+      }));
+    }
+    this.tagSearchInput.set('');
+    this.showTagSuggestions.set(false);
+  }
+
+  createAndAddTag(): void {
+    const tagName = this.tagSearchInput().trim();
+    if (!tagName) return;
+    
+    const currentTags = this.newProject().tags || [];
+    if (!currentTags.includes(tagName)) {
+      this.newProject.update(p => ({
+        ...p,
+        tags: [...currentTags, tagName]
+      }));
+      if (!this.availableTags().includes(tagName)) {
+        this.availableTags.update(tags => [...tags, tagName]);
+      }
+    }
+    this.tagSearchInput.set('');
+    this.showTagSuggestions.set(false);
+  }
+
+  onTagInputEnter(): void {
+    const suggestions = this.filteredAvailableTags();
+    const index = this.highlightedTagIndex();
+    
+    if (suggestions.length > 0 && index < suggestions.length) {
+      this.selectTag(suggestions[index]);
+    } else if (!this.tagExistsInAvailable()) {
+      this.createAndAddTag();
+    }
+  }
+
+  onTagArrowDown(): void {
+    const maxIndex = this.filteredAvailableTags().length + (this.tagExistsInAvailable() ? 0 : 1) - 1;
+    this.highlightedTagIndex.update(i => Math.min(i + 1, maxIndex));
+  }
+
+  onTagArrowUp(): void {
+    this.highlightedTagIndex.update(i => Math.max(i - 1, 0));
+  }
+
+  removeTag(tagName: string): void {
+    const currentTags = this.newProject().tags || [];
+    this.newProject.update(p => ({
+      ...p,
+      tags: currentTags.filter(t => t !== tagName)
+    }));
+  }
+
   // Form field handlers
   updateProjectField(field: string, value: string | number | boolean): void {
     const current = this.newProject();
@@ -894,6 +1010,11 @@ export class ProjectsDemoComponent implements OnInit {
       errors['name'] = 'Project name is required';
     }
 
+    // Required: General Contractor
+    if (!project.generalContractor || project.generalContractor.trim().length === 0) {
+      errors['generalContractor'] = 'General contractor is required';
+    }
+
     // Required: Project Type
     if (!project.projectType || project.projectType.trim().length === 0) {
       errors['projectType'] = 'Project type is required';
@@ -933,6 +1054,7 @@ export class ProjectsDemoComponent implements OnInit {
       // Check if errors are in Quick Create tab
       const hasQuickTabErrors = !!(
         errors.name ||
+        errors.generalContractor ||
         errors.sequence ||
         errors.startDate ||
         errors.estimatedCompletion ||

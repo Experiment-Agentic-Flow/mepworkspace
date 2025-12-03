@@ -460,9 +460,7 @@
           <div class="project-card-simple">
             <h3>{{ project.name }}</h3>
             <p>{{ project.location }}</p>
-            <modus-wc-badge [color]="getStatusColor(project.status)">
-              {{ project.status }}
-            </modus-wc-badge>
+            <fabui-label-badge [label]="project.status" [color]="getStatusColor(project.status)"></fabui-label-badge>
           </div>
         }
       }
@@ -642,6 +640,18 @@
                     [feedback]="validationErrors().projectType ? { level: 'error', message: validationErrors().projectType } : undefined"
                     (inputChange)="onModusSelectChange('projectType', $event)"
                   ></modus-wc-select>
+                </div>
+                
+                <!-- General Contractor -->
+                <div class="form-field">
+                  <modus-wc-text-input
+                    label="General Contractor"
+                    placeholder="Enter general contractor name"
+                    [value]="newProject().generalContractor || ''"
+                    [required]="true"
+                    [feedback]="validationErrors().generalContractor ? { level: 'error', message: validationErrors().generalContractor } : undefined"
+                    (inputChange)="onModusInputChange('generalContractor', $event)"
+                  ></modus-wc-text-input>
                 </div>
               </div>
 
@@ -887,34 +897,127 @@
                         </select>
                       </div>
                     </div>
-                    <div class="form-row">
-                      <div class="form-field">
-                        <label class="field-label">Building Type</label>
-                        <select
-                          class="field-select"
-                          [value]="newProject().buildingType || ''"
-                          (change)="onSelectChange('buildingType', $event)">
-                          <option value="">Select type</option>
-                          <option value="commercial">Commercial</option>
-                          <option value="industrial">Industrial</option>
-                          <option value="residential">Residential</option>
-                          <option value="infrastructure">Infrastructure</option>
-                        </select>
-                      </div>
-                      <div class="form-field">
-                        <modus-wc-text-input
-                          label="Tags"
-                          placeholder="Comma-separated tags"
-                          [value]="newProject().tags?.join(', ') || ''"
-                          (inputChange)="onModusInputChange('tags', $event)"
-                        ></modus-wc-text-input>
-                      </div>
+                    <div class="form-field">
+                      <label class="field-label">Building Type</label>
+                      <select
+                        class="field-select"
+                        [value]="newProject().buildingType || ''"
+                        (change)="onSelectChange('buildingType', $event)">
+                        <option value="">Select type</option>
+                        <option value="commercial">Commercial</option>
+                        <option value="industrial">Industrial</option>
+                        <option value="residential">Residential</option>
+                        <option value="infrastructure">Infrastructure</option>
+                      </select>
                     </div>
                   </div>
                 }
               </div>
 
-              <!-- 2. Materials & Budget -->
+              <!-- 2. Tags -->
+              <div class="accordion-section">
+                <button 
+                  class="accordion-header"
+                  [class.open]="isAccordionOpen('tags')"
+                  (click)="toggleAccordion('tags')">
+                  <span class="accordion-title">Tags</span>
+                  <span class="accordion-icon">{{ isAccordionOpen('tags') ? '−' : '+' }}</span>
+                </button>
+                @if (isAccordionOpen('tags')) {
+                  <div class="accordion-content">
+                    <p class="section-description">Add tags to help identify and categorize this project</p>
+                    
+                    <!-- Tags Display -->
+                    <div class="project-tags-display">
+                      @if (newProject().tags && newProject().tags!.length > 0) {
+                        <div class="tags-list">
+                          @for (tag of newProject().tags; track tag) {
+                            <div class="tag-chip">
+                              <span>{{ tag }}</span>
+                              <button 
+                                type="button" 
+                                class="tag-remove-btn"
+                                aria-label="Remove tag"
+                                (click)="removeTag(tag)">
+                                <i class="modus-icons">close</i>
+                              </button>
+                            </div>
+                          }
+                        </div>
+                      } @else {
+                        <span class="no-tags-message">No tags added yet</span>
+                      }
+                    </div>
+                    
+                    <!-- Tag Autocomplete -->
+                    <div class="tag-autocomplete">
+                      <div class="autocomplete-input-wrapper">
+                        <i class="modus-icons search-icon">search</i>
+                        <input
+                          type="text"
+                          class="tag-search-input"
+                          placeholder="Search or create a tag..."
+                          [value]="tagSearchInput()"
+                          (input)="onTagSearchInputChange($event)"
+                          (focus)="showTagSuggestions.set(true)"
+                          (keydown.enter)="onTagInputEnter()"
+                          (keydown.escape)="showTagSuggestions.set(false)"
+                          (keydown.arrowdown)="onTagArrowDown()"
+                          (keydown.arrowup)="onTagArrowUp()" />
+                        @if (tagSearchInput()) {
+                          <button 
+                            type="button" 
+                            class="clear-input-btn"
+                            (click)="clearTagInput()">
+                            <i class="modus-icons">close</i>
+                          </button>
+                        }
+                      </div>
+                      
+                      <!-- Suggestions Dropdown -->
+                      @if (showTagSuggestions() && tagSearchInput().trim()) {
+                        <div class="tag-suggestions-dropdown">
+                          @if (filteredAvailableTags().length > 0) {
+                            <div class="suggestions-section">
+                              <div class="section-label">Available Tags</div>
+                              @for (tag of filteredAvailableTags(); track tag; let i = $index) {
+                                <div 
+                                  class="suggestion-item"
+                                  [class.highlighted]="highlightedTagIndex() === i"
+                                  (click)="selectTag(tag)"
+                                  (mouseenter)="highlightedTagIndex.set(i)">
+                                  <i class="modus-icons">label</i>
+                                  <span>{{ tag }}</span>
+                                </div>
+                              }
+                            </div>
+                          }
+                          
+                          @if (!tagExistsInAvailable()) {
+                            <div class="suggestions-section create-section">
+                              <div 
+                                class="suggestion-item create-new"
+                                [class.highlighted]="highlightedTagIndex() === filteredAvailableTags().length"
+                                (click)="createAndAddTag()">
+                                <i class="modus-icons">add</i>
+                                <span>Create "<strong>{{ tagSearchInput().trim() }}</strong>"</span>
+                              </div>
+                            </div>
+                          }
+                          
+                          @if (filteredAvailableTags().length === 0 && tagExistsInAvailable()) {
+                            <div class="no-suggestions">
+                              <span>Tag already added to project</span>
+                            </div>
+                          }
+                        </div>
+                      }
+                    </div>
+                  </div>
+                }
+              </div>
+
+              <!-- 3. Materials & Budget -->
               <div class="accordion-section">
                 <button 
                   class="accordion-header"

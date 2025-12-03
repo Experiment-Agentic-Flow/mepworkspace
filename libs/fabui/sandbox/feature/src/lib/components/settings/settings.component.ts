@@ -13,6 +13,7 @@ import {
   ModusWcIcon
 } from '@trimble-oss/moduswebcomponents-angular';
 import { ModalComponent } from '../../../../../../shared/feature/src/lib/components/modal/modal.component';
+import { TagBadgeComponent, UsageCountBadgeComponent, LabelBadgeComponent, StatusBadgeComponent, CountBadgeComponent } from '../tag-badge';
 
 type SettingsSection = 
   | 'profile' | 'preferences' | 'notifications' | 'security'
@@ -341,7 +342,12 @@ interface TemplateField {
     ModusWcTextarea,
     ModusWcChip,
     ModusWcIcon,
-    ModalComponent
+    ModalComponent,
+    TagBadgeComponent,
+    UsageCountBadgeComponent,
+    LabelBadgeComponent,
+    StatusBadgeComponent,
+    CountBadgeComponent,
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './settings.component.html',
@@ -478,6 +484,19 @@ export class SettingsComponent {
     { value: 'light', label: 'Light' },
     { value: 'dark', label: 'Dark' },
     { value: 'auto', label: 'Auto' }
+  ];
+  
+  // Project Settings Options
+  sequenceFormatOptions = [
+    { value: '0001', label: '0001 (4 digits)' },
+    { value: '00001', label: '00001 (5 digits)' },
+    { value: '001', label: '001 (3 digits)' }
+  ];
+  
+  scopeOptions = [
+    { value: 'facility', label: 'Facility' },
+    { value: 'workshop', label: 'Workshop' },
+    { value: 'department', label: 'Department' }
   ];
   
   // Notifications settings state
@@ -2198,6 +2217,10 @@ export class SettingsComponent {
 
   hasActiveTagFilters(): boolean {
     return this.tagSearchQuery() !== '' || this.categoryFilter() !== 'all';
+  }
+
+  onTagSearchChange(event: any): void {
+    this.tagSearchQuery.set(event.detail || event.target?.value || '');
   }
 
   clearTagFilters(): void {
