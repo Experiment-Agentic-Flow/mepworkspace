@@ -3,17 +3,16 @@
  // It should be a one to one match to package.json structure, so it is easy to compare for missing packages.
  // Each new addition or removal from package.json should be reflected here as well.
  "dependencies": {
-    "@angular/animations":                             @@CoreDependenciesGroup, // not used
+    "@angular/animations":                             @@CoreDependenciesGroup,
     "@angular/cdk":                                    @@CoreDependenciesGroup,
     "@angular/common":                                 @@CoreDependenciesGroup,
-    "@angular/compiler":                               @@CoreDependenciesGroup, // not used
+    "@angular/compiler":                               @@CoreDependenciesGroup,
     "@angular/core":                                   @@CoreDependenciesGroup,
     "@angular/forms":                                  @@CoreDependenciesGroup,
     "@angular/localize":                               @@CoreDependenciesGroup,
     "@angular/material":                               @@CoreDependenciesGroup,
     "@angular/platform-browser":                       @@CoreDependenciesGroup,
     "@angular/platform-browser-dynamic":               @@CoreDependenciesGroup,
-    "@angular/pwa":                                    @@CoreDependenciesGroup, // not used
     "@angular/router":                                 @@CoreDependenciesGroup,
     "@angular/service-worker":                         @@Fireflies,
     "@azure/storage-blob":                             @@Beethoven @@Willow,
@@ -37,7 +36,7 @@
     "@ngrx/entity":                                    @@Atom @@Rocket,
     "@ngrx/router-store":                              @@CoreDependenciesGroup,
     "@ngrx/store":                                     @@CoreDependenciesGroup,
-    "@ngx-formly/bootstrap":                           @@CoreDependenciesGroup, // not used
+    "@ngx-formly/bootstrap":                           @@CoreDependenciesGroup, // hcui - mep-dynamic-forms @Phoenix
     "@ngx-formly/core":                                @@CoreDependenciesGroup, // hcui - mep-dynamic-forms @Phoenix
     "@popperjs/core":                                  @@CoreDependenciesGroup,
     "@trimble-agentic-external-npm-local/agentic-platform-sdk-iframe-typescript": @@CoreDependenciesGroup,
@@ -56,7 +55,6 @@
     "bootstrap":                                       @@EstimationMepGroup,
     "core-js":                                         @@PinkPanther,
     "date-fns":                                        @@PinkPanther @@EstimationMepGroup,
-    "dateformat":                                      @@CoreDependenciesGroup, // not used
     "deep-object-diff":                                @@EstimationMepGroup,
     "devextreme":                                      @@CoreDependenciesGroup,
     "devextreme-angular":                              @@CoreDependenciesGroup,
@@ -64,9 +62,7 @@
     "exceljs":                                         @@BlackPanthers @@Quantum @@Willow,
     "fabric":                                          @@PinkPanther,
     "file-saver":                                      @@BlackPanthers @@PinkPanther @@Quantum @@Willow,
-    "fs-extra":                                        @@CoreDependenciesGroup, // not used
     "guid-typescript":                                 @@CoreDependenciesGroup,
-    "http-status-codes":                               @@CoreDependenciesGroup, // not used
     "jquery":                                          @@Atom @@PinkPanther @@Willow @@Beethoven @@Phoenix @@BlackPanthers,
     "jspdf":                                           @@PinkPanther,
     "jszip":                                           @@PinkPanther,
@@ -75,6 +71,7 @@
     "logrocket":                                       @@CoreDependenciesGroup,
     "logrocket-ngrx":                                  @@EstimationMepGroup @@PinkPanther @@Rocket,
     "moment":                                          @@Analytics @@SysQue,
+    "ng-busy":                                         @@Atom,
     "ngrx-signalr-core":                               @@Phoenix @@BlackPanthers @@Beethoven @@Quantum @@Willow @@EstimationMepGroup,
     "ngrx-store-localstorage":                         @@CoreDependenciesGroup,
     "ngx-bootstrap":                                   @@Analytics @@Blaze,
@@ -91,10 +88,8 @@
     "powerbi-client-angular":                          @@Beethoven,
     "rxjs":                                            @@CoreDependenciesGroup,
     "signalr":                                         @@CoreDependenciesGroup,
-    "three":                                           @@CoreDependenciesGroup, // not used
     "trimble-connect-sdk":                             @@PinkPanther @@BlackPanthers @@Quantum @@Beethoven @@Blaze @@Phoenix,
     "trimble-connect-workspace-api":                   @@Atom @@BlackPanthers @@PinkPanther @@A-Team,
-    "ts-key-enum":                                     @@CoreDependenciesGroup, // not used
     "tslib":                                           @@CoreDependenciesGroup,
     "vectortracer":                                    @@PinkPanther,
     "vis-network":                                     @@Rocket,
@@ -170,9 +165,7 @@
     "karma-jasmine-order-reporter":                    @@CoreDependenciesGroup,
     "karma-junit-reporter":                            @@CoreDependenciesGroup,
     "karma-verbose-reporter":                          @@CoreDependenciesGroup,
-    "ng-busy":                                         @@CoreDependenciesGroup,
     "ng-mocks":                                        @@CoreDependenciesGroup,
-    "ngx-autosize":                                    @@CoreDependenciesGroup,
     "npq":                                             @@CoreDependenciesGroup,
     "nx":                                              @@CoreDependenciesGroup,
     "popper.js":                                       @@CoreDependenciesGroup,
