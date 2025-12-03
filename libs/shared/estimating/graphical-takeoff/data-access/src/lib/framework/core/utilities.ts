@@ -611,7 +611,7 @@ export default class Utilities implements OnDestroy {
       const isDimensionLine = obj.groupType === AnnotationGroupType.dimension;
 
       if (
-        (isDimensionLine || this.decoration.showSegmentLength === 'whenSelected') &&
+        (isDimensionLine || this.decoration.showHorizontalLengths === 'whenSelected') &&
         obj.counted &&
         obj.length > 0 &&
         !obj.isIsometric

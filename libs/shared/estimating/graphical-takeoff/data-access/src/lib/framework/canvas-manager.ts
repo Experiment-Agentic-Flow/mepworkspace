@@ -215,8 +215,8 @@ export class CanvasManager {
     snapAngles: number[];
     detached: boolean;
     polarCountEnabled?: boolean;
-    showAdderAndElevation?: Decoration['showAdderAndElevation'];
-    showSegmentLength?: Decoration['showSegmentLength'];
+    showVerticalLengths?: Decoration['showVerticalLengths'];
+    showHorizontalLengths?: Decoration['showHorizontalLengths'];
     perimeterText: string;
     areaText: string;
     stickyNoteText: string;
@@ -252,8 +252,8 @@ export class CanvasManager {
     ActiveUser.user.id = options.activeUserId;
     ActiveUser.user.name = options.activeUserName;
     Config.snapAngles = options.snapAngles;
-    this.decoration.showAdderAndElevation = options.showAdderAndElevation;
-    this.decoration.showSegmentLength = options.showSegmentLength;
+    this.decoration.showVerticalLengths = options.showVerticalLengths;
+    this.decoration.showHorizontalLengths = options.showHorizontalLengths;
     PolarUtils.polarCountEnabled = Boolean(options.polarCountEnabled);
 
     //text
