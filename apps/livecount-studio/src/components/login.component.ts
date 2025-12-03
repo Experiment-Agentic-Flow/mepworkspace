@@ -22,6 +22,12 @@ import {
       <i>Login in progress | Creating session...</i>
     }
   `,
+  styles: `
+    :host {
+      display: block;
+      margin: 8px;
+    }
+  `,
 })
 export class LoginComponent {
   readonly redirecting: boolean;

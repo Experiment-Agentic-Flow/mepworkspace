@@ -10,15 +10,16 @@ import {
   OnDestroy
 } from '@angular/core';
 import { Router } from '@angular/router';
-import { TranslocoService } from '@jsverse/transloco';
+import { TranslocoService, TranslocoDirective, TranslocoPipe } from '@jsverse/transloco';
 import { Subject } from 'rxjs';
 import { WbsLoadSaveService, WbsTypeClients, WbsTypeDto  } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { WbsCreateHierarchyLevel, WbsCreationComponentConsts } from '../../wbs-model';
-import { KeyboardEventKey, PlusMinusTextInputComponent, TextInputLogic, TextInputLogicMode } from '@hcworkspace/ecui/ui-common';
+import { KeyboardEventKey, PlusMinusTextInputComponent, PrimaryButtonComponent, SecondaryButtonComponent, TextInputComponent, TextInputLogic, TextInputLogicMode } from '@hcworkspace/ecui/ui-common';
 import { FieldUtils, FocusHelper, FormatParse, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import { WbsHierarchy, WbsType } from "@hcworkspace/ecui/shared/work-breakdown-structures/data-access";
 import { HttpErrorResponse } from '@angular/common/http';
 import { Guid } from 'guid-typescript';
+import { NgStyle, NgClass } from '@angular/common';
 
 export class WbsClientInfo {
   constructor(public clientType: WbsTypeClients, public clientId: string, public caller: string) {}
@@ -41,7 +42,7 @@ export const enum StepIndicators {
   host: {
     '(document:keyup)': 'onKeyUp($event)'
   },
-  standalone: false
+  imports: [TranslocoDirective, NgStyle, NgClass, TextInputComponent, PlusMinusTextInputComponent, PrimaryButtonComponent, SecondaryButtonComponent, TranslocoPipe]
 })
 export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewChecked, OnDestroy {
   @ViewChild(PlusMinusTextInputComponent) child: PlusMinusTextInputComponent;
@@ -379,7 +380,7 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
   // manage the definitipon of the wbsTypes
 
   get hierarchyLevelHasError() {
-    return this.hierarchyLevels.any(hl => hl.nameLogic.hasError);
+    return this.hierarchyLevels.some(hl => hl.nameLogic.hasError);
   }
 
   createNewHierarchyLevel(): WbsCreateHierarchyLevel {
@@ -404,7 +405,7 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
       return;
     }
     const hierarchyLevel = this.createNewHierarchyLevel();
-    const hierarchyLevelInUse = this.hierarchyLevels.any(
+    const hierarchyLevelInUse = this.hierarchyLevels.some(
       p => FieldUtils.sameLocaleLowerCase(p.nameLogic.value, hierarchyLevel.nameLogic.value)
     );
     hierarchyLevel.nameLogic.errorCode = hierarchyLevelInUse ? 'wbsHierarchyLevelAlreadyExists' : '';
@@ -446,7 +447,7 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
     if (this.numberOfLevelsLogic.integerValue > this.hierarchyLevels.length) {
       for (const ip = 1; ip <= this.numberOfLevelsLogic.integerValue - this.hierarchyLevels.length; ip + length) {
         const hierarchyLevel = this.createNewHierarchyLevel();
-        const hierarchyLevelInUse = this.hierarchyLevels.any(
+        const hierarchyLevelInUse = this.hierarchyLevels.some(
           p => FieldUtils.sameLocaleLowerCase(p.nameLogic.value, hierarchyLevel.nameLogic.value)
         );
         hierarchyLevel.nameLogic.errorCode = hierarchyLevelInUse ? 'wbsHierarchyLevelAlreadyExists' : '';
@@ -539,13 +540,13 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
     }
 
     if (this.allEstimateHierarchyNames && this.nameLogic.dirty) {
-      const estimateNameInUse = this.allEstimateHierarchyNames.any(name => FieldUtils.sameLocaleLowerCase(name, this.nameLogic.value));
-      const systemNameInUse = this.allSystemHierarchyNames.any(name => FieldUtils.sameLocaleLowerCase(name, this.nameLogic.value));
+      const estimateNameInUse = this.allEstimateHierarchyNames.some(name => FieldUtils.sameLocaleLowerCase(name, this.nameLogic.value));
+      const systemNameInUse = this.allSystemHierarchyNames.some(name => FieldUtils.sameLocaleLowerCase(name, this.nameLogic.value));
 
       this.nameLogic.errorCode = estimateNameInUse || systemNameInUse ? "wbsAlreadyExists" : "";
 
     } else if (this.allWbsHierarchyNames && this.nameLogic.dirty) {
-      const nameInUse = this.allWbsHierarchyNames.any(name => FieldUtils.sameLocaleLowerCase(name, this.nameLogic.value));
+      const nameInUse = this.allWbsHierarchyNames.some(name => FieldUtils.sameLocaleLowerCase(name, this.nameLogic.value));
       this.nameLogic.errorCode = nameInUse ? "wbsAlreadyExists" : "";
     }
 

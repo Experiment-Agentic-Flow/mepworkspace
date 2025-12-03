@@ -212,6 +212,12 @@ describe('AppComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [
+        UserAvatarComponent,
+        PrimaryButtonComponent,
+        ComboTitleComponent,
+        SnackbarComponent,
+        IconButtonComponent,
+        SpinnerComponent,
         RouterModule.forRoot(routes), 
         UiCommonModule,
         FeatureToggleModule,
@@ -231,12 +237,6 @@ describe('AppComponent', () => {
         AppComponent,
         MepActiveUserStubComponent,
         MepParentNavStubComponent,
-        SnackbarComponent,
-        IconButtonComponent,
-        UserAvatarComponent,
-        PrimaryButtonComponent,
-        SpinnerComponent,
-        ComboTitleComponent,
       ],
       providers: [
         Store,

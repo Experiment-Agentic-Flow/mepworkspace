@@ -9,6 +9,7 @@ import { WORKBENCH_ASSEMBLIES_PROVIDER_KEY } from '@hcworkspace/shared/estimatin
 import { ColumnFactory } from './columns/column.factory';
 import { featureScopeName } from '../transloco.scope';
 import { DesignationColumnsFactory } from './columns/designation-columns/designation-columns.factory';
+import { DetailsColumnsFactory } from './columns/details-columns/details-columns.factory';
 
 @Injectable({ providedIn: 'root' })
 export class WorkbenchAssembliesSearchConfigFactory {
@@ -19,7 +20,8 @@ export class WorkbenchAssembliesSearchConfigFactory {
     private factory: AssemblyLibrarySearchAdapterFactory,
     private translocoService: TranslocoService,
     private columnFactory: ColumnFactory,
-    private designationColumnFactory: DesignationColumnsFactory
+    private designationColumnFactory: DesignationColumnsFactory,
+    private columnsDetailsFactory: DetailsColumnsFactory
   ) {
     this.translationScope = scopes.find((x) => x.scope === featureScopeName);
   }
@@ -28,8 +30,9 @@ export class WorkbenchAssembliesSearchConfigFactory {
     const config$ = forkJoin([
       this.translocoService.selectTranslate('providerName', {}, this.translationScope).pipe(take(1)),
       this.columnFactory.getColumns(),
+      this.columnsDetailsFactory.getAssemblyColumns()
     ]).pipe(
-      map(([providerName, columns]) => {
+      map(([providerName, columns, detailsColumns]) => {
         const config = {
           searchAdapter: this.factory.createAdapter('orderKey'),
           providerName,
@@ -38,6 +41,7 @@ export class WorkbenchAssembliesSearchConfigFactory {
             resultsComponent: {
               componentConfig: {
                 gridOptions: createGridOptions({ columns }),
+                detailsOptions: createGridOptions({ columns: detailsColumns }),
               },
             },
           },
@@ -56,8 +60,9 @@ export class WorkbenchAssembliesSearchConfigFactory {
       this.translocoService.selectTranslate('beginYourSearchTextTitle', {}, this.translationScope).pipe(take(1)),
       this.translocoService.selectTranslate('beginYourSearchTextMessage', {}, this.translationScope).pipe(take(1)),
       this.designationColumnFactory.getColumns(),
+      this.columnsDetailsFactory.getDesignationColumns()
     ]).pipe(
-      map(([providerName, beginYourSearchTextTitle, beginYourSearchTextMessage, columns]) => {
+      map(([providerName, beginYourSearchTextTitle, beginYourSearchTextMessage, columns, detailsColumns]) => {
         const config = {
           searchAdapter: this.factory.createDesignationsAdapter('orderKey'),
           providerName,
@@ -66,6 +71,7 @@ export class WorkbenchAssembliesSearchConfigFactory {
             resultsComponent: {
               componentConfig: {
                 gridOptions: createGridOptions({ columns }),
+                detailsOptions: createGridOptions({ columns: detailsColumns }),
                 beginYourSearchTextTitle,
                 beginYourSearchTextMessage,
               },

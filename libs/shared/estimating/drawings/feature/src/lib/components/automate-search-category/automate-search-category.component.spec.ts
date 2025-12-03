@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { CommonModule } from '@angular/common';
-import { signal } from '@angular/core';
+import { signal, ViewContainerRef } from '@angular/core';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { AutocountAICategory } from '@hcworkspace/shared/estimating/autocount/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
@@ -11,20 +11,35 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { MockModule, MockService } from 'ng-mocks';
+import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { AutomateSearchCategoryComponent } from './automate-search-category.component';
+import { SchedulesApi } from '@hcworkspace/shared/estimating/schedules/api';
+import { AngularSvgIconModule } from 'angular-svg-icon';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { AISchedule } from '@hcworkspace/shared/estimating/schedules/model';
+import { By } from '@angular/platform-browser';
+import { AiSchedulesListComponent } from '../ai-schedules-list/ai-schedules-list.component';
 
 describe('AutomateSearchCategoryComponent', () => {
   let component: AutomateSearchCategoryComponent;
   let fixture: ComponentFixture<AutomateSearchCategoryComponent>;
-
+  let schedulesApi: SchedulesApi;
   let autocountApi: AutocountApi;
   let drawingsFacade: DrawingsFacade;
   let featureFlagsApi: FeatureFlagsApi;
   let sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures;
 
   beforeEach(() => {
+
+    schedulesApi = MockService(SchedulesApi, {
+      createAiDesignationsSuccess$: EMPTY,
+      scheduleDrawingSelected: jest.fn(),
+      deleteAllSchedules: jest.fn(),
+      createAiDesignationsAndContentList: jest.fn(),
+      aiSchedules: signal([]),
+    });
+
     autocountApi = MockService(AutocountApi, {
       runAIForSelectedDrawings: () => {},
     });
@@ -46,9 +61,13 @@ describe('AutomateSearchCategoryComponent', () => {
     });
 
     TestBed.configureTestingModule({
-      declarations: [AutomateSearchCategoryComponent],
+      declarations: [
+        AutomateSearchCategoryComponent,
+        MockComponent(AiSchedulesListComponent)
+      ],
       imports: [
         MockModule(CommonModule),
+        AngularSvgIconModule.forRoot(),
         DevextremeTestDoublesModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
@@ -57,12 +76,14 @@ describe('AutomateSearchCategoryComponent', () => {
             defaultLang: 'en',
           },
         }),
+         HttpClientTestingModule,
       ],
       providers: [
         { provide: AutocountApi, useValue: autocountApi },
         { provide: DrawingsFacade, useValue: drawingsFacade },
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         { provide: SharedGraphicalTakeoffFeatures, useValue: sharedGraphicalTakeoffFeatures },
+        { provide: SchedulesApi, useValue: schedulesApi },
       ],
     }).compileComponents();
 
@@ -185,10 +206,57 @@ describe('AutomateSearchCategoryComponent', () => {
       ]);
     });
 
+    it('should set the ai schedules', () => {
+      const schedulesApi = TestBed.inject(SchedulesApi);
+      schedulesApi.aiSchedules = signal([{id: '1', name: 'Schedule 1'} as AISchedule]);
+
+      createComponent();
+
+      expect(component.aiSchedules()).toEqual([{id: '1', name: 'Schedule 1'} as AISchedule]);
+    });
+
     it('should set areCheckedCategories to true', () => {
       createComponent();
 
       expect(component.areCheckedCategories).toBeTrue();
+    });
+  });
+
+  describe('schedules list component', () => {
+    it('should display "No schedules" message when aiSchedules is empty', () => {
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoffSchedules').mockImplementation(() => true);
+      createComponent();
+      // Arrange: Ensure the signal is empty (default state)
+      component.aiSchedules = signal([]);
+      fixture.detectChanges();
+      
+      // Assert 1: The 'No schedules' message should be visible
+      const noSchedulesElement  = fixture.nativeElement.querySelector('.no-schedules-container');
+      expect(noSchedulesElement).toBeTruthy();
+
+      // Assert 2: The schedule list component should NOT be rendered
+      const listComponent = fixture.debugElement.query(By.css('mep-ai-schedules-list'));
+      expect(listComponent).toBeNull();
+    });
+
+    it('should render <app-schedule-list> and pass data when aiSchedules is NOT empty', () => {
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoffSchedules').mockImplementation(() => true);
+      createComponent();
+      // Arrange: Set the signal to a non-empty array
+      const mockSchedules = [
+        { id: 1, name: 'Schedule A' },
+        { id: 2, name: 'Schedule B' },
+      ];
+      component.aiSchedules = signal(<any>mockSchedules);
+      fixture.detectChanges();
+
+      // Assert 1: The schedule list component should be rendered
+      const listComponentDebugElement = fixture.debugElement.query(By.css('mep-ai-schedules-list'));
+      expect(listComponentDebugElement).toBeTruthy();
+      
+      // Assert 2: The 'No schedules' message should NOT be rendered
+      const noSchedulesElement  = fixture.nativeElement.querySelector('.no-schedules-container');
+      expect(noSchedulesElement).toBeFalsy();
     });
   });
 
@@ -217,6 +285,248 @@ describe('AutomateSearchCategoryComponent', () => {
       component.categorySelectionChanged();
 
       expect(component.areCheckedCategories).toBeFalse();
+    });
+  });
+
+  describe('loadAiScheduleReader', () => {
+    beforeEach(() => {
+      createComponent();
+    });
+
+    it('should return early if component is already loaded', async () => {
+      // Set isLoaded to true
+      component.isLoaded.set(true);
+      
+      const viewContainerRefClearSpy = jest.spyOn(component['viewContainerRef'], 'clear');
+      const viewContainerRefCreateSpy = jest.spyOn(component['viewContainerRef'], 'createComponent');
+
+      await component.loadAiScheduleReader();
+
+      expect(viewContainerRefClearSpy).not.toHaveBeenCalled();
+      expect(viewContainerRefCreateSpy).not.toHaveBeenCalled();
+    });
+
+    it('should clear viewContainerRef before loading component', async () => {
+      component.isLoaded.set(false);
+
+       const mockComponentRef = {
+        instance: {
+          cancelButtonClicked: { subscribe: jest.fn() },
+          processButtonClicked: { subscribe: jest.fn() },
+          showInProgressSpinner: false,
+          title: '',
+          description: ''
+        }
+      };
+
+      const viewContainerRefClearSpy = jest.spyOn(component['viewContainerRef'], 'clear');
+      jest.spyOn(component['viewContainerRef'], 'createComponent').mockReturnValue(mockComponentRef as any);
+
+      await component.loadAiScheduleReader();
+
+      expect(viewContainerRefClearSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should dynamically import and create AiScheduleReaderComponent', async () => {
+      component.isLoaded.set(false);
+      
+      const mockComponentRef = {
+        instance: {
+          cancelButtonClicked: { subscribe: jest.fn() },
+          processButtonClicked: { subscribe: jest.fn() },
+          showInProgressSpinner: false,
+          title: '',
+          description: ''
+        }
+      };
+
+      jest.spyOn(component['viewContainerRef'], 'clear');
+      const viewContainerRefCreateSpy = jest.spyOn(component['viewContainerRef'], 'createComponent').mockReturnValue(mockComponentRef as any);
+
+      await component.loadAiScheduleReader();
+
+      expect(viewContainerRefCreateSpy).toHaveBeenCalledTimes(1);
+      expect(component.aiScheduleReaderComponentRef).toBe(mockComponentRef);
+    });
+
+    it('should subscribe to cancelButtonClicked event', async () => {
+      component.isLoaded.set(false);
+      
+      const mockSubscribe = jest.fn();
+      const mockComponentRef = {
+        instance: {
+          cancelButtonClicked: { subscribe: mockSubscribe },
+          processButtonClicked: { subscribe: jest.fn() },
+          destroy(){},
+          showInProgressSpinner: false,
+          title: '',
+          description: ''
+        }
+      };
+
+      jest.spyOn(component['viewContainerRef'], 'createComponent').mockReturnValue(mockComponentRef as any);
+      jest.spyOn(component, 'onSchedulePopupCancelButtonClicked').mockReturnValue();
+
+      await component.loadAiScheduleReader();
+
+      expect(mockSubscribe).toHaveBeenCalledWith(expect.any(Function));
+      
+      // Verify the callback function calls the correct method
+      const subscribedCallback = mockSubscribe.mock.calls[0][0];
+      subscribedCallback();
+      expect(component.onSchedulePopupCancelButtonClicked).toHaveBeenCalled();
+    });
+
+    it('should subscribe to processButtonClicked event', async () => {
+      component.isLoaded.set(false);
+      
+      const mockSubscribe = jest.fn();
+      const mockComponentRef = {
+        instance: {
+          cancelButtonClicked: { subscribe: jest.fn() },
+          processButtonClicked: { subscribe: mockSubscribe },
+          showInProgressSpinner: false,
+          title: '',
+          description: '',
+          destroy: jest.fn(),
+        }
+      };
+
+      jest.spyOn(component['viewContainerRef'], 'createComponent').mockReturnValue(mockComponentRef as any);
+      jest.spyOn(component, 'onProcessSchedulesClicked').mockReturnValue();
+
+      await component.loadAiScheduleReader();
+
+      expect(mockSubscribe).toHaveBeenCalledWith(expect.any(Function));
+      
+      // Verify the callback function calls the correct method
+      const subscribedCallback = mockSubscribe.mock.calls[0][0];
+      subscribedCallback();
+      expect(component.onProcessSchedulesClicked).toHaveBeenCalled();
+    });
+
+    it('should set component instance properties correctly', async () => {
+      component.isLoaded.set(false);
+      component.showInProgressSpinner = true;
+
+      const mockComponentRef = {
+        instance: {
+          cancelButtonClicked: { subscribe: jest.fn() },
+          processButtonClicked: { subscribe: jest.fn() },
+          showInProgressSpinner: false,
+          title: '',
+          description: '',
+          showScheduleCategories : false,
+        }
+      };
+
+      jest.spyOn(component['viewContainerRef'], 'createComponent').mockReturnValue(mockComponentRef as any);
+
+      await component.loadAiScheduleReader();
+
+      expect(mockComponentRef.instance.showInProgressSpinner).toBe(true);
+      expect(mockComponentRef.instance.showScheduleCategories).toBe(true);
+      expect(mockComponentRef.instance.title).toBe('drawingsFeature.schedules.title');
+      expect(mockComponentRef.instance.description).toBe('drawingsFeature.schedules.description');
+    });
+
+    it('should set isLoaded to true after successful component creation', async () => {
+      component.isLoaded.set(false);
+      
+      const mockComponentRef = {
+        instance: {
+          cancelButtonClicked: { subscribe: jest.fn() },
+          processButtonClicked: { subscribe: jest.fn() },
+          showInProgressSpinner: false,
+          title: '',
+          description: ''
+        }
+      };
+
+       jest.spyOn(component['viewContainerRef'], 'createComponent').mockReturnValue(mockComponentRef as any);
+
+      expect(component.isLoaded()).toBeFalsy();
+
+      await component.loadAiScheduleReader();
+
+      expect(component.isLoaded()).toBeTruthy();
+    });
+
+    it('should handle import error gracefully and log error', async () => {
+      component.isLoaded.set(false);
+      
+      const consoleSpy = jest.spyOn(console, 'error').mockImplementation();
+      
+      // Mock the dynamic import to throw an error
+      jest.doMock('@hcworkspace/shared/estimating/schedules/feature', () => {
+        throw new Error('Import failed');
+      });
+
+      await component.loadAiScheduleReader();
+
+      expect(consoleSpy).toHaveBeenCalledWith('Failed to load AiScheduleReaderComponent', expect.any(Error));
+      expect(component.isLoaded()).toBeFalsy();
+
+      consoleSpy.mockRestore();
+    });
+
+    it('should handle createComponent error gracefully and log error', async () => {
+      component.isLoaded.set(false);
+      
+      const consoleSpy = jest.spyOn(console, 'error').mockImplementation();
+      
+      jest.spyOn(component['viewContainerRef'], 'createComponent').mockImplementation(() => {
+        throw new Error('CreateComponent failed');
+      });
+
+      await component.loadAiScheduleReader();
+
+      expect(consoleSpy).toHaveBeenCalledWith('Failed to load AiScheduleReaderComponent', expect.any(Error));
+      expect(component.isLoaded()).toBeFalsy();
+
+      consoleSpy.mockRestore();
+    });
+  });
+
+  describe('onScanSchedulesClicked', () => {
+    it('should call loadAiScheduleReader', async () => {
+      createComponent();    
+      jest.spyOn(component, 'loadAiScheduleReader').mockImplementation();
+      
+      await component.onScanSchedulesClicked();
+
+      expect(component.loadAiScheduleReader).toHaveBeenCalledTimes(1);
+    });
+  });
+  
+  describe('onSchedulePopupCancelButtonClicked', () => {
+    it('should destroy aiScheduleReaderComponentRef and set isLoaded to false', () => {
+      createComponent();  
+      component.aiScheduleReaderComponentRef = {
+        destroy: jest.fn(),
+      } as any; 
+      component.isLoaded.set(true);
+
+      component.onSchedulePopupCancelButtonClicked();
+
+      expect(component.aiScheduleReaderComponentRef.destroy).toHaveBeenCalledTimes(1);
+      expect(component.isLoaded()).toBeFalsy();
+    });
+  });
+
+  describe('onProcessSchedulesClicked', () => {
+    it('should set showInProgressSpinner to false and isLoaded to false and destroy the schedule reader component', () => {
+      createComponent();  
+        component.aiScheduleReaderComponentRef = {
+        destroy: jest.fn(),
+      } as any; 
+      component.showInProgressSpinner = false;  
+
+      component.onProcessSchedulesClicked();
+
+      expect(component.showInProgressSpinner).toBeFalse();
+      expect(component.aiScheduleReaderComponentRef.destroy).toHaveBeenCalledTimes(1);
+      expect(component.isLoaded()).toBeFalsy();
     });
   });
 

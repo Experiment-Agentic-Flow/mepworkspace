@@ -8,8 +8,7 @@ describe('ChipLiteSelectComponent', () => {
 
   beforeEach(async() => {
     await TestBed.configureTestingModule({
-      declarations: [ChipLiteSelectComponent],
-      imports: [FormsModule]
+      imports: [ChipLiteSelectComponent, FormsModule]
     }).compileComponents();;
   });
 

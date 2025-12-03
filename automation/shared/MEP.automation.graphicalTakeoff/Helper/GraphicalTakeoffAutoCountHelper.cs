@@ -44,6 +44,11 @@ namespace MEP.automation.graphicalTakeoff.Helper
       _graphicalTakeoffAutoCountPage.ClickOnReturnedPrimarySearchResult(0);
       _waitHelper.PowerNap("large");
       _graphicalTakeoffAutoCountPage.ClickSecondarySearchIcon();
+      _graphicalTakeoffAutoCountPage.WaitForInvisibilityOfPrimarySearchResultsModal();
+      // power nap added for consistency
+      // despite waiting for the modal to disappear, sometimes the canvas is not yet at the proper location / zoom
+      // this nap allows for canvas to be ready for search
+      _waitHelper.PowerNap("xlarge");
       _canvasAnnotationHelper.ClickAndDragMouseFromOneLocationToAnother(secondarySearchxyCoords);
       _graphicalTakeoffAutoCountPage.SendKeysCreateSearchNameFieldAutoCount(secondarySearchName);
       _graphicalTakeoffAutoCountPage.ClickRotationOptionDropdown();

@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { ActionType, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { CancelRunData } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
@@ -9,7 +9,6 @@ import {
   ObjectConnection,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { IEvent } from 'fabric/fabric-impl';
-import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Constants from '../config/constants';
 import AnnotationSaveProcessor from '../core/annotation-save-processor';
 import Calculate from '../core/calculate';
@@ -23,21 +22,16 @@ import { CanvasToolHandler } from './tool.handler';
   providedIn: 'root',
 })
 export class ArrowAnnotationToolHandler extends CanvasToolHandler {
+  private readonly annotationSaveProcessor = inject(AnnotationSaveProcessor);
+  private readonly connection = inject(Connection);
+  private readonly objectFactory = inject(ObjectFactory);
+  private readonly utilities = inject(Utilities);
+
   private runStarted = false;
   private line: FabricArrowLineAnnotation;
   private triangle: FabricArrowTriangleAnnotation;
   private circle: FabricArrowCircleAnnotation;
   private objectsToSave: FabricArrowAnnotation[] = [];
-
-  constructor(
-    private connection: Connection,
-    private annotationSaveProcessor: AnnotationSaveProcessor,
-    private objectFactory: ObjectFactory,
-    sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
-    private utilities: Utilities
-  ) {
-    super(sharedGraphicalTakeoffFacade);
-  }
 
   isActive(): boolean {
     return super.isActive() && this.sharedGraphicalTakeoffFacade.canvasTool()?.name === AnnotationGroupType.arrow;

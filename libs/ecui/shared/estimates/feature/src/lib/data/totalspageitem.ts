@@ -279,7 +279,7 @@ export class TotalsPageItem extends TotalsPageItemBase {
 
     static loadItemsIntoEstimate(estimate: Estimate, totalsPageItemDtos: TotalsPageItemDto[], costTypeCodes: string[], estimateDataAccess: EstimateDataAccess, translation: TranslocoService) {
         const totalsPageItems = totalsPageItemDtos ? totalsPageItemDtos.map(dto => TotalsPageItem.fromDto(dto)) : [];
-        const totalsPageItemsHaveOrder = totalsPageItems.any(tpi => tpi.order !== 0);
+        const totalsPageItemsHaveOrder = totalsPageItems.some(tpi => tpi.order !== 0);
         
         if (totalsPageItemsHaveOrder)
             totalsPageItems.sort((a, b) => a.order - b.order)
@@ -289,10 +289,10 @@ export class TotalsPageItem extends TotalsPageItemBase {
         }
 
         estimate.totalsPageItems.clear(); 
-        let netCost = totalsPageItems.firstOrDefault(tpi => tpi.isNetCosts);
-        let grandTotal = totalsPageItems.firstOrDefault(tpi => tpi.isGrandTotal);
-        const oldNetCost = totalsPageItems.firstOrDefault(tpi => tpi.type == TotalsPageItemType.Subtotal && tpi.name === "Net Costs");
-        const oldGrandTotal = totalsPageItems.firstOrDefault(tpi => tpi.type == TotalsPageItemType.Subtotal && tpi.name === "Grand Total");
+        let netCost = totalsPageItems.find(tpi => tpi.isNetCosts);
+        let grandTotal = totalsPageItems.find(tpi => tpi.isGrandTotal);
+        const oldNetCost = totalsPageItems.find(tpi => tpi.type == TotalsPageItemType.Subtotal && tpi.name === "Net Costs");
+        const oldGrandTotal = totalsPageItems.find(tpi => tpi.type == TotalsPageItemType.Subtotal && tpi.name === "Grand Total");
 
         if (oldNetCost) { 
             estimateDataAccess.deleteItem(TotalsPageItem.typeId, oldNetCost, ChangeMethod.Initialize);

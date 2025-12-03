@@ -133,6 +133,7 @@ export class AnnotationUpdateHelper {
         case AnnotationType.triangle:
         case AnnotationType.polygon:
         case AnnotationType.polygonWorkspace:
+        case AnnotationType.avoidanceArea:
         case AnnotationType.rectangle:
         case AnnotationType.rectangularWorkspace: {
           if ('baseVertexStroke' in props) {

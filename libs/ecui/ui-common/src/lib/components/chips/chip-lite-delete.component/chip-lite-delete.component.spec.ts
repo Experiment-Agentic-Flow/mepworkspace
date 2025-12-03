@@ -12,8 +12,8 @@ describe('ChipLiteDeleteComponent', () => {
 
   beforeEach(async() => {
     await TestBed.configureTestingModule({
-      declarations: [ChipLiteDeleteComponent],
-      imports: [FormsModule, RouterTestingModule, 
+      imports: [ChipLiteDeleteComponent, 
+        FormsModule, RouterTestingModule, 
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {

@@ -4,13 +4,15 @@ import { Subject } from 'rxjs';
 import { takeUntil, filter } from 'rxjs/operators';
 import { IFilterComponent, FilterSource, updateConditionTexts } from "../filter-conditions/filter-source";
 
+import { FilterComboBoxComponent } from "../filter-combobox-component/filter-combobox-component";
+
 @Component({
     selector: "filters",
     templateUrl: "./filter-component.html",
     styleUrls: [
         "./filter-component.css"
     ],
-  standalone: false
+    imports: [FilterComboBoxComponent]
 })
 export class FilterComponent implements IFilterComponent, OnChanges, OnInit, OnDestroy {
 

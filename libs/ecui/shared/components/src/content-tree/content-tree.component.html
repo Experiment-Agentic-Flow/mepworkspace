@@ -1,42 +1,43 @@
-<ng-container *ngIf="item">
-    <div class="row tree-item centerVertical cursor-pointer pr-2">
-        <div [style.width]="item.paddingWidth" style="height: 24px;"></div>
-
-        <div class="col-auto">
-            <icon-button
-                *ngIf="item.children.length; else noChild" 
-                [id]="'ex-' + item.id" [icon]="item.isExpanded ? 'chevron_down' : 'chevron_right'" 
-                (onButton)="item.isExpanded = !item.isExpanded"
-                [isCircular]="true">
-            </icon-button>
-            <ng-template #noChild><div style="width: 32px; height: 24px;"></div></ng-template>
-        </div>
-
-        <div class="col-auto" *ngIf="item.state === 1">
-            <div 
-                id="cb-{{item.id}}" class="checkbox-icon mr-1"
-                tabindex="0" click-on-enter-or-space (click)="checkBoxClicked()"
-                *ngIf="item.useCheckbox; else useRadio">
-                <i [ngClass]="'ticons ticons-' + (item.isChecked? 'check_box_checked_outline' : (item.isChecked === false? 'check_box_outline_blank' : 'indeterminate_check_box_outline'))"></i>
-            </div>
-            <ng-template #useRadio>
-                <div class="mr-2" style="margin-top: 6px;">
-                    <input
-                        id="rb-{{item.id}}"
-                        type="radio"
-                        [checked]="item.isChecked === true"
-                        click-on-enter-or-space
-                        (click)="checkBoxClicked()"
-                    /></div>
-            </ng-template>
-        </div>
-
-        <div id="txt-{{item.id}}" class="col item-text useEllipses" [title]="item.text" (click)="item.isExpanded = !item.isExpanded">{{item.text}}</div>
+@if (item) {
+  <div class="row tree-item centerVertical cursor-pointer pr-2">
+    <div [style.width]="item.paddingWidth" style="height: 24px;"></div>
+    <div class="col-auto">
+      @if (item.children.length) {
+        <icon-button
+          [id]="'ex-' + item.id" [icon]="item.isExpanded ? 'chevron_down' : 'chevron_right'"
+          (onButton)="item.isExpanded = !item.isExpanded"
+          [isCircular]="true">
+        </icon-button>
+      } @else {
+        <div style="width: 32px; height: 24px;"></div>
+      }
     </div>
-
-    <ng-container *ngIf="item.isExpanded">
-        <ng-container *ngFor="let child of item.children">
-            <twineworkspace-content-tree [item]="child" (itemChecked)="onItemChecked($event)"></twineworkspace-content-tree>
-        </ng-container>
-    </ng-container>
-</ng-container>
+    @if (item.state === 1) {
+      <div class="col-auto">
+        @if (item.useCheckbox) {
+          <div
+            id="cb-{{item.id}}" class="checkbox-icon mr-1"
+            tabindex="0" click-on-enter-or-space (click)="checkBoxClicked()"
+            >
+            <i [ngClass]="'ticons ticons-' + (item.isChecked? 'check_box_checked_outline' : (item.isChecked === false? 'check_box_outline_blank' : 'indeterminate_check_box_outline'))"></i>
+          </div>
+        } @else {
+          <div class="mr-2" style="margin-top: 6px;">
+            <input
+              id="rb-{{item.id}}"
+              type="radio"
+              [checked]="item.isChecked === true"
+              click-on-enter-or-space
+              (click)="checkBoxClicked()"
+            /></div>
+          }
+        </div>
+      }
+      <div id="txt-{{item.id}}" class="col item-text useEllipses" [title]="item.text" (click)="item.isExpanded = !item.isExpanded">{{item.text}}</div>
+    </div>
+    @if (item.isExpanded) {
+      @for (child of item.children; track child) {
+        <twineworkspace-content-tree [item]="child" (itemChecked)="onItemChecked($event)"></twineworkspace-content-tree>
+      }
+    }
+  }

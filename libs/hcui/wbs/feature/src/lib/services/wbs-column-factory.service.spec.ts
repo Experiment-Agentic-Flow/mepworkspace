@@ -26,6 +26,12 @@ describe('WbsColumnFactory', () => {
     { id: 'node-2', text: 'Node 2' },
   ];
 
+  const translationMap = {
+    'workBreakdownStructure.treeNames.Work Breakdown': 'Work Breakdown',
+    'workBreakdownStructure.treeNames.WorkBreakdown2': 'Work Breakdown 2',
+    'workBreakdownStructure.treeNames.WorkBreakdown3': 'Work Breakdown 3',
+  };
+
   beforeEach(() => {
     mockHcuiEstimatesApi = MockService(HcuiEstimatesApi, {
       estimateWbsTreeList: signal([]),
@@ -52,7 +58,9 @@ describe('WbsColumnFactory', () => {
     });
 
     mockTranslocoService = TestBed.inject(TranslocoService);
-    jest.spyOn(mockTranslocoService, 'translate');
+    jest.spyOn(mockTranslocoService, 'translate').mockImplementation((key: string) => {
+      return translationMap[key] || key;
+    });
 
     subject = TestBed.inject(WbsColumnFactory);
   });
@@ -97,6 +105,47 @@ describe('WbsColumnFactory', () => {
       expect(mockTranslocoService.translate).toHaveBeenCalledWith('workBreakdownStructure.treeNames.Work Breakdown');
       expect(mockTranslocoService.translate).toHaveBeenCalledWith('workBreakdownStructure.treeNames.WorkBreakdown2');
       expect(mockTranslocoService.translate).toHaveBeenCalledWith('workBreakdownStructure.treeNames.WorkBreakdown3');
+    });
+
+    it('should sort columns alphabetically by translated name', () => {
+      const columns = subject.createColumns({ allowFiltering: false, allowEditing: false });
+
+      // Based on translated names: 'Work Breakdown', 'Work Breakdown 2', 'Work Breakdown 3'
+      expect(columns[0].caption).toBe('Work Breakdown');
+      expect(columns[1].caption).toBe('Work Breakdown 2');
+      expect(columns[2].caption).toBe('Work Breakdown 3');
+      expect(columns[0].dataField).toBe('workBreakdown1');
+      expect(columns[1].dataField).toBe('workBreakdown2');
+      expect(columns[2].dataField).toBe('workBreakdown3');
+    });
+
+    it('should sort columns correctly when translations change order', () => {
+      // Set up trees that would be in different order when translated
+      const unsortedTrees = [
+        { id: 'tree-z', name: 'WorkBreakdown5', forestId: 'forest-1', color: null },
+        { id: 'tree-a', name: 'WorkBreakdown4', forestId: 'forest-1', color: null },
+        { id: 'tree-m', name: 'WorkBreakdown6', forestId: 'forest-1', color: null },
+      ];
+
+      mockHcuiEstimatesApi.estimateWbsTreeList = signal(unsortedTrees);
+      jest.spyOn(mockTranslocoService, 'translate').mockImplementation((key: string) => {
+        const translations = {
+          'workBreakdownStructure.treeNames.WorkBreakdown5': 'Alpha Breakdown',
+          'workBreakdownStructure.treeNames.WorkBreakdown4': 'Zebra Breakdown',
+          'workBreakdownStructure.treeNames.WorkBreakdown6': 'Middle Breakdown',
+        };
+        return translations[key] || key;
+      });
+
+      const columns = subject.createColumns({ allowFiltering: false, allowEditing: false });
+
+      // Should be sorted as: Alpha Breakdown, Middle Breakdown, Zebra Breakdown
+      expect(columns[0].caption).toBe('Alpha Breakdown');
+      expect(columns[0].dataField).toBe('workBreakdown5');
+      expect(columns[1].caption).toBe('Middle Breakdown');
+      expect(columns[1].dataField).toBe('workBreakdown6');
+      expect(columns[2].caption).toBe('Zebra Breakdown');
+      expect(columns[2].dataField).toBe('workBreakdown4');
     });
 
     it('should set custom cell template', () => {

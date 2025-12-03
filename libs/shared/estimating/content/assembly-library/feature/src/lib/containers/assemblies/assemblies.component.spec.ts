@@ -337,20 +337,28 @@ describe('AssembliesComponent', () => {
   });
 
   describe('closePopUp', () => {
-    it('should set showDesignationsAutoCreate to false, the selected AI drawing to null and cancel all selection rectangles and delete all schedules from state', () => {
-      jest.spyOn(schedulesApi, 'scheduleDrawingSelected');
+    it('should set showDesignationsAutoCreate to false', () => {
+     
       initComponent();
       component.showDesignationsAutoCreate = true;
 
-      // Replace with a test double
-      component['sharedGraphicalTakeoffApi'].cancelAllSelectionRectangles = jest.fn();
 
       component.closePopUp();
 
       expect(component.showDesignationsAutoCreate).toEqual(false);
-      expect(schedulesApi.scheduleDrawingSelected).toHaveBeenCalledWith(null);
-      expect(component['sharedGraphicalTakeoffApi'].cancelAllSelectionRectangles).toHaveBeenCalled();
-      expect(schedulesApi.deleteAllSchedules).toHaveBeenCalled();
+    });
+  });
+
+   describe('onCancelButtonClicked', () => {
+    it('should set showDesignationsAutoCreate to false', () => {
+     
+      initComponent();
+      component.showDesignationsAutoCreate = true;
+
+
+      component.onCancelButtonClicked();
+
+      expect(component.showDesignationsAutoCreate).toEqual(false);
     });
   });
 

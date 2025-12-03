@@ -31,6 +31,8 @@ export default class Decoration {
     private localizationUtilities: LocalizationUtilities
   ) {}
 
+  showAdderAndElevation = true;
+
   static getDefaultOptions() {
     const options: Partial<FabricDecoration> = {
       fontSize: 16,
@@ -144,6 +146,8 @@ export default class Decoration {
   }
 
   attach<T extends FabricObject & MaybeDecorated>(objToDecorate: T, decoration: FabricDecoration, persist = false) {
+    const _this = this;
+
     const objDecorated = objToDecorate as T & Decorated;
     objDecorated.decorations ||= [];
     objDecorated.persistDecorations = persist;
@@ -170,7 +174,7 @@ export default class Decoration {
           showDecoration = false;
         } else if (
           decoration.persist &&
-          Config.showAdderAndElevation &&
+          this.showAdderAndElevation &&
           [DecorationSpecialTypes.adderDecoration, DecorationSpecialTypes.elevationDecoration].includes(
             decoration.specialType
           )
@@ -216,7 +220,7 @@ export default class Decoration {
             decoration.specialType === DecorationSpecialTypes.adderDecoration ||
             decoration.specialType === DecorationSpecialTypes.elevationDecoration
           ) {
-            visible = Boolean(Config.showAdderAndElevation || objDecorated.visibleDecorations);
+            visible = Boolean(_this.showAdderAndElevation || objDecorated.visibleDecorations);
           } else if (decoration.specialType === DecorationSpecialTypes.textDecoration) {
             visible = Boolean(Config.showPointText);
           }

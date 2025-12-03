@@ -10,7 +10,6 @@ describe('VariableUtilities', () => {
 
   beforeEach(async() => {
     await TestBed.configureTestingModule({
-      declarations: [],
       imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },

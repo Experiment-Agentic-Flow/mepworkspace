@@ -194,7 +194,7 @@ export class RepositoryByKey<T> {
   }
   
   public any(test: (element: T) => boolean): boolean {
-    return this.getAll().any(test);
+    return this.getAll().some(test);
   }
 
   public map<U>(test: (element: T) => U): U[] {
@@ -489,7 +489,7 @@ export class RepositoryByKeys<T extends object> {
   }
   
   public any(test: (element: T) => boolean): boolean {
-    return this.getAll().any(test);
+    return this.getAll().some(test);
   }
 
   public map<U>(test: (element: T) => U): U[] {

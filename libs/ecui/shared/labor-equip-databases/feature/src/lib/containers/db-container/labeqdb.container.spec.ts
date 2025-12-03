@@ -45,33 +45,31 @@ describe('LabEqDatabasesContainer', () => {
 
     beforeEach(async () => {
       await TestBed.configureTestingModule({
-            declarations: [
-                LabEqDatabasesContainer,
-                MockComponent(LabEqDbTableComponent)
-            ],
-            imports: [
-                UtilsCommonModule,
-                UiCommonModule,
-                FormsModule,
-                HttpClientModule,
-                TranslocoTestingModule.forRoot({
+        imports: [
+            UtilsCommonModule,
+            UiCommonModule,
+            FormsModule,
+            HttpClientModule,
+            TranslocoTestingModule.forRoot({
                 langs: { en: {} },
                 translocoConfig: {
-                  availableLangs: ['en'],
-                   defaultLang: 'en',
+                    availableLangs: ['en'],
+                    defaultLang: 'en',
                 }
-              }),
-                TranslocoLocaleModule,
-                RouterTestingModule.withRoutes([{ path: 'labor/fleets/f1', component: LabEqDatabaseTablesContainer }]),
-                StoreModule.forRoot({})
-            ],
-            providers: [
-                        { provide: Store },
-                { provide: FeatureFlagsApi, useFactory: () => featureFlagsApiStub },
-                { provide: LabEqDbsFacade, useFactory: () => LabEqDbFacadeStub },
-                { provide: LaborEquipDatabasesConfig, useValue: { costLibraryURI: 'http://localhost:49792/labeqdbs' } },
-                { provide: SnackbarService, useFactory: () => snackBarServiceStub },
-            ]
+            }),
+            TranslocoLocaleModule,
+            RouterTestingModule.withRoutes([{ path: 'labor/fleets/f1', component: LabEqDatabaseTablesContainer }]),
+            StoreModule.forRoot({}),
+            LabEqDatabasesContainer,
+            MockComponent(LabEqDbTableComponent)
+        ],
+        providers: [
+            { provide: Store },
+            { provide: FeatureFlagsApi, useFactory: () => featureFlagsApiStub },
+            { provide: LabEqDbsFacade, useFactory: () => LabEqDbFacadeStub },
+            { provide: LaborEquipDatabasesConfig, useValue: { costLibraryURI: 'http://localhost:49792/labeqdbs' } },
+            { provide: SnackbarService, useFactory: () => snackBarServiceStub },
+        ]
         }).compileComponents();
     });
 
@@ -87,13 +85,13 @@ describe('LabEqDatabasesContainer', () => {
 
     it('should call createLabEqDb when OnCreateItem', () => {
         const facadeStub = TestBed.inject(LabEqDbsFacade);
-        const facadeStubSpy = spyOn(facadeStub, 'createLabEqDb');
+        const facadeStubSpy = jest.spyOn(facadeStub, 'createLabEqDb');
         const item = <LabEqItem>{
             id: 'test-1',
             name: 'test-item-name',
             code: 'item-code'
         }
-        const spy = spyOn(component, 'onEditItem');
+        const spy = jest.spyOn(component, 'onEditItem');
         component.onCreateItem(item);
         expect(facadeStubSpy).toHaveBeenCalledWith(<LabEqDbDto>item);
         expect(spy).toHaveBeenCalledWith(item);
@@ -102,7 +100,7 @@ describe('LabEqDatabasesContainer', () => {
 
     it('should call updateLabEqDb when OnUpdateItem', () => {
         const facadeStub = TestBed.inject(LabEqDbsFacade);
-        const facadeStubSpy = spyOn(facadeStub, 'updateLabEqDb');
+        const facadeStubSpy = jest.spyOn(facadeStub, 'updateLabEqDb');
         const item = <LabEqItem>{
             id: 'test-1',
             name: 'test-item-name',
@@ -114,7 +112,7 @@ describe('LabEqDatabasesContainer', () => {
 
     it('should call updateLabEqDb when OnDeleteItem', () => {
         const facadeStub = TestBed.inject(LabEqDbsFacade);
-        const facadeStubSpy = spyOn(facadeStub, 'deleteLabEqDb');
+        const facadeStubSpy = jest.spyOn(facadeStub, 'deleteLabEqDb');
         const item = <LabEqItem>{
             id: 'test-1',
             name: 'test-item-name',
@@ -126,7 +124,7 @@ describe('LabEqDatabasesContainer', () => {
 
     it('should call setSelectedDbId when onEditItem', () => {
         const facadeStub = TestBed.inject(LabEqDbsFacade);
-        const facadeStubSpy = spyOn(facadeStub, 'setSelectedDbId');
+        const facadeStubSpy = jest.spyOn(facadeStub, 'setSelectedDbId');
         const item = <LabEqItem>{
             id: 'test-1',
             name: 'test-item-name',

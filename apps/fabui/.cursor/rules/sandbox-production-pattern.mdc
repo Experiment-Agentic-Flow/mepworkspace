@@ -1,0 +1,800 @@
+---
+alwaysApply: true
+---
+# FAB UI Sandbox & Production Pattern
+
+> **Last Updated:** November 28, 2025  
+> **Pattern Author:** Mike Warden  
+> **Architecture Version:** 2.0 (Sandbox/Production Separation)
+
+## 📋 Overview
+
+FAB UI uses a **dual-mode architecture** that allows the same data layer to serve both:
+- **Sandbox components** - Demo/experimental features with all UI enhancements enabled
+- **Production components** - Live features with gradual rollout
+
+This pattern enables parallel development where designers/stakeholders see upcoming features in sandbox while production remains stable.
+
+---
+
+## 🏗️ Directory Structure
+
+```
+libs/fabui/
+├── sandbox/
+│   └── feature/                    # 🎨 SANDBOX COMPONENTS
+│       └── components/
+│           ├── projects-demo/      # Sandbox version (all features ON)
+│           ├── project-details/    # Sandbox-specific demos
+│           └── viewer-3d/          # 3D viewer demos
+│
+├── project/
+│   └── feature/                    # ✅ PRODUCTION COMPONENTS
+│       └── components/
+│           └── projects/           # Production version (selective features)
+│
+└── shared/
+    ├── data-access/                # 📊 SHARED DATA LAYER
+    │   ├── +state/                 # NgRx: actions, effects, facade, reducer, selectors
+    │   ├── models/                 # TypeScript interfaces (Project, User, Task)
+    │   ├── services/               # Data services with mock/real mode switching
+    │   └── mock-database.data.ts   # Centralized mock data
+    │
+    └── feature/                    # 🔧 SHARED UI COMPONENTS
+        └── components/
+            └── modal/              # Shared modal component
+```
+
+---
+
+## 🎯 Rule 1: Data Access Location
+
+### ✅ DO: Centralized Shared Data Access
+
+**Place ALL data access logic in `libs/fabui/shared/data-access`:**
+
+```typescript
+libs/fabui/shared/data-access/
+├── src/
+│   ├── index.ts                    # Barrel exports
+│   └── lib/
+│       ├── +state/
+│       │   ├── actions.ts          # NgRx actions
+│       │   ├── effects.ts          # Side effects
+│       │   ├── facade.ts           # ⭐ Facade with mode flags
+│       │   ├── reducer.ts          # State reducer
+│       │   ├── selectors.ts        # State selectors
+│       │   └── service.ts          # ⭐ Data service with mock/real switching
+│       │
+│       ├── models/
+│       │   ├── index.ts
+│       │   ├── project.model.ts    # Shared by sandbox & production
+│       │   ├── user.model.ts
+│       │   └── task.model.ts
+│       │
+│       ├── services/
+│       │   └── fabui-3d-viewer.service.ts
+│       │
+│       └── mock-database.data.ts   # ⭐ Centralized mock data
+```
+
+### ❌ DON'T: Separate Data Access Per Component Type
+
+```
+❌ WRONG:
+libs/fabui/sandbox/data-access/     # Separate for sandbox
+libs/fabui/project/data-access/     # Separate for production
+```
+
+**Rationale:** Both sandbox and production MUST use identical data structures to ensure seamless promotion from demo to production.
+
+---
+
+## 🎯 Rule 2: Component Separation
+
+### ✅ DO: Separate Sandbox and Production Components
+
+**Sandbox Components:** `libs/fabui/sandbox/feature/`
+- Add `-demo` suffix to component names
+- Enable ALL feature flags
+- Use for demos, experimentation, stakeholder previews
+
+**Production Components:** `libs/fabui/{domain}/feature/`
+- No suffix on component names
+- Selective feature flags (gradual rollout)
+- Production-ready code only
+
+**Example:**
+
+```typescript
+// ✅ CORRECT STRUCTURE:
+libs/fabui/sandbox/feature/src/lib/components/projects-demo/
+  ├── projects-demo.component.ts        // selector: 'fabui-projects-demo'
+  ├── projects-demo.component.html
+  └── projects-demo.component.scss
+
+libs/fabui/project/feature/src/lib/components/projects/
+  ├── projects.component.ts              // selector: 'fabui-projects'
+  ├── projects.component.html
+  └── projects.component.scss
+```
+
+### ❌ DON'T: Mix Sandbox and Production
+
+```typescript
+// ❌ WRONG: Production component in sandbox folder
+libs/fabui/sandbox/feature/components/projects/projects.component.ts
+
+// ❌ WRONG: Demo suffix in production folder
+libs/fabui/project/feature/components/projects-demo/projects-demo.component.ts
+```
+
+---
+
+## 🎯 Rule 3: Mode Flag Architecture
+
+### ✅ DO: Implement Mode Flags in Facade
+
+**ALL FAB UI facades MUST implement mode control using Angular signals:**
+
+```typescript
+// libs/fabui/shared/data-access/src/lib/+state/facade.ts
+import { Injectable, signal } from '@angular/core';
+
+@Injectable({ providedIn: 'root' })
+export class DataAccessFacade {
+  // ⭐ Mode flags using Angular signals
+  public readonly sandboxMode = signal<boolean>(false);
+  public readonly mockDataMode = signal<boolean>(false);
+
+  // Observables for data
+  public readonly projects$: Observable<Project[]>;
+  public readonly loading$: Observable<boolean>;
+  
+  constructor(private store: Store) {
+    this.projects$ = this.store.pipe(select(sampleQuery.getProjects));
+    this.loading$ = this.store.pipe(select(sampleQuery.getLoading));
+  }
+
+  // ⭐ Mode control methods
+  public setSandboxMode(enabled: boolean): void {
+    this.sandboxMode.set(enabled);
+  }
+
+  public setMockDataMode(enabled: boolean): void {
+    this.mockDataMode.set(enabled);
+  }
+
+  public resetSandboxMode(): void {
+    this.sandboxMode.set(false);
+  }
+
+  public resetMockDataMode(): void {
+    this.mockDataMode.set(false);
+  }
+
+  // Action dispatchers
+  public getProjects(): void {
+    this.store.dispatch(DataAccessActions.getProjects());
+  }
+
+  public createProject(project: Partial<Project>): void {
+    this.store.dispatch(DataAccessActions.createProject({ project }));
+  }
+}
+```
+
+### ❌ DON'T: Use Environment Variables or Observables
+
+```typescript
+// ❌ WRONG: Environment variables (not runtime switchable)
+if (environment.useMockData) { ... }
+
+// ❌ WRONG: Observables (adds unnecessary complexity)
+public mockDataMode$ = new BehaviorSubject<boolean>(false);
+
+// ❌ WRONG: Plain boolean (not reactive)
+public mockDataMode = false;
+```
+
+**Why Signals?**
+- ✅ Synchronous access without subscriptions
+- ✅ Reactive updates when mode changes
+- ✅ Runtime switching (no rebuild needed)
+- ✅ No subscription cleanup required
+
+---
+
+## 🎯 Rule 4: Service Mock Data Implementation
+
+### ✅ DO: Check mockDataMode Flag in Services
+
+**Services MUST check the facade's `mockDataMode()` flag:**
+
+```typescript
+// libs/fabui/shared/data-access/src/lib/+state/service.ts
+import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable, of, delay } from 'rxjs';
+import { DataAccessFacade } from './facade';
+import { MOCK_PROJECTS } from '../mock-database.data';
+
+@Injectable({ providedIn: 'root' })
+export class DataAccessService {
+  constructor(
+    private dataAccessFacade: DataAccessFacade,
+    private httpClient: HttpClient
+  ) {}
+
+  getProjects(): Observable<Project[]> {
+    // Always return mock data for GET operations
+    return of(MOCK_PROJECTS).pipe(delay(300));
+  }
+
+  createProject(projectData: Partial<Project>): Observable<Project> {
+    // ⭐ Check mode flag for write operations
+    if (this.dataAccessFacade.mockDataMode()) {
+      console.log('\n✨ Mock mode enabled - project creation simulated');
+      const mockProject = this.generateMockProject(projectData);
+      console.log('project =', mockProject);
+      return of(mockProject).pipe(delay(500)); // ⭐ Simulate network latency
+    } else {
+      console.log('\n🚀 Production mode - calling real endpoint');
+      const validProject = this.validateProjectData(projectData);
+      console.log('project =', validProject);
+      return this.httpClient.post<Project>(
+        `${environment.corsaURI}/project`, 
+        validProject
+      );
+    }
+  }
+
+  private generateMockProject(data: Partial<Project>): Project {
+    return {
+      id: `PROJ-${Math.random().toString(36).substr(2, 9).toUpperCase()}`,
+      name: data.name || '',
+      status: data.status || ProjectStatus.Planning,
+      priority: data.priority || ProjectPriority.Medium,
+      // ... all required fields
+      createdAt: new Date().toISOString(),
+      createdBy: 'current-user',
+    } as Project;
+  }
+
+  private validateProjectData(data: Partial<Project>): Partial<Project> {
+    data.status = data.status || ProjectStatus.Planning;
+    data.priority = data.priority || ProjectPriority.Medium;
+    return data;
+  }
+}
+```
+
+### ❌ DON'T: Create Separate Service Classes
+
+```typescript
+// ❌ WRONG: Separate mock and real services
+export class MockProjectService { ... }
+export class RealProjectService { ... }
+
+// Requires complex dependency injection:
+providers: [
+  {
+    provide: ProjectService,
+    useClass: environment.production ? RealProjectService : MockProjectService
+  }
+]
+```
+
+### ⭐ Critical: Realistic Delays
+
+**ALWAYS add delays to mock responses:**
+
+```typescript
+// ✅ CORRECT: Realistic delays
+getProjects(): Observable<Project[]> {
+  return of(MOCK_PROJECTS).pipe(delay(300));     // GET: 300ms
+}
+
+createProject(data): Observable<Project> {
+  return of(mockProject).pipe(delay(500));       // POST: 500ms
+}
+
+deleteProject(id): Observable<void> {
+  return of(undefined).pipe(delay(200));         // DELETE: 200ms
+}
+
+// ❌ WRONG: No delay (unrealistic, loading states don't show)
+return of(MOCK_PROJECTS);
+```
+
+**Why delays matter:**
+- ✅ Tests loading spinners and UI feedback
+- ✅ Exposes race conditions and timing bugs
+- ✅ Simulates real network latency
+- ✅ Developers see what users will experience
+
+### ⭐ Critical: Console Logging
+
+**ALWAYS log which mode is active:**
+
+```typescript
+// ✅ CORRECT: Clear mode indication
+if (this.facade.mockDataMode()) {
+  console.log('\n✨ Mock mode enabled - operation simulated');
+  console.log('data =', mockData);
+  return of(mockData).pipe(delay(500));
+} else {
+  console.log('\n🚀 Production mode - calling real API');
+  console.log('data =', validatedData);
+  return this.http.post(url, validatedData);
+}
+
+// ❌ WRONG: Silent mode switching (hard to debug)
+if (this.facade.mockDataMode()) {
+  return of(mockData).pipe(delay(500));
+} else {
+  return this.http.post(url, data);
+}
+```
+
+---
+
+## 🎯 Rule 5: Component Initialization
+
+### ✅ DO: Set Mode Explicitly in ngOnInit
+
+**Sandbox Components - Enable All Features:**
+
+```typescript
+// libs/fabui/sandbox/feature/.../projects-demo.component.ts
+import { Component, OnInit } from '@angular/core';
+import { DataAccessFacade } from '@hcworkspace/fabui/shared/data-access';
+
+@Component({
+  selector: 'fabui-projects-demo',
+  standalone: true,
+  // ...
+})
+export class ProjectsDemoComponent implements OnInit {
+  constructor(private dataAccessFacade: DataAccessFacade) {}
+
+  ngOnInit(): void {
+    // ⭐ Enable sandbox features
+    this.dataAccessFacade.setSandboxMode(true);
+    this.dataAccessFacade.setMockDataMode(true);
+    
+    // Load data (will use mock data)
+    this.dataAccessFacade.getProjects();
+  }
+}
+```
+
+**Production Components - Disable Sandbox Features:**
+
+```typescript
+// libs/fabui/project/feature/.../projects.component.ts
+import { Component, OnInit } from '@angular/core';
+import { DataAccessFacade } from '@hcworkspace/fabui/shared/data-access';
+
+@Component({
+  selector: 'fabui-projects',
+  standalone: true,
+  // ...
+})
+export class ProjectsComponent implements OnInit {
+  constructor(private dataAccessFacade: DataAccessFacade) {}
+
+  ngOnInit(): void {
+    // ⭐ Disable sandbox features
+    this.dataAccessFacade.resetSandboxMode();
+    this.dataAccessFacade.resetMockDataMode();
+    
+    // Load data (will call real API)
+    this.dataAccessFacade.getProjects();
+  }
+}
+```
+
+### ❌ DON'T: Set Mode in Constructor or Conditionally
+
+```typescript
+// ❌ WRONG: Setting mode in constructor
+constructor(private facade: DataAccessFacade) {
+  this.facade.setMockDataMode(true); // Too early, lifecycle not ready
+}
+
+// ❌ WRONG: Not setting mode at all
+ngOnInit(): void {
+  this.loadData(); // Unclear which mode is used
+}
+
+// ❌ WRONG: Conditional mode based on environment
+ngOnInit(): void {
+  if (!environment.production) {
+    this.facade.setMockDataMode(true);
+  }
+  // Should be explicit per component, not conditional
+}
+```
+
+---
+
+## 🎯 Rule 6: Feature Flag Methods
+
+### ✅ DO: Use Method-Based Feature Flags
+
+**Sandbox Components - All Features Enabled:**
+
+```typescript
+export class ProjectsDemoComponent {
+  // ⭐ Sandbox: ALL features enabled
+  showStatsCards = () => true;
+  showFiltersToolbar = () => true;
+  showViewToggle = () => true;
+  showAdvancedModal = () => true;
+  showEnhancedCards = () => true;
+}
+```
+
+**Production Components - Selective Feature Rollout:**
+
+```typescript
+export class ProjectsComponent {
+  // ⭐ Production: Gradual rollout
+  showStatsCards = () => false;           // Not ready yet
+  showFiltersToolbar = () => false;       // Not ready yet
+  showViewToggle = () => false;           // Not ready yet
+  showAdvancedModal = () => true;         // ✅ Production ready
+  showEnhancedCards = () => false;        // Not ready yet
+}
+```
+
+**Template Usage:**
+
+```html
+@if (showStatsCards()) {
+  <div class="stats-cards">
+    <div class="stat-card">
+      <h3>Active Projects</h3>
+      <p class="stat-value">{{ activeProjectsCount() }}</p>
+    </div>
+    <!-- More stat cards -->
+  </div>
+}
+
+@if (showFiltersToolbar()) {
+  <div class="filters-toolbar">
+    <!-- Filter controls -->
+  </div>
+}
+```
+
+### ❌ DON'T: Use Boolean Properties or Environment Checks
+
+```typescript
+// ❌ WRONG: Boolean properties (not flexible)
+showStatsCards = false;
+
+// ❌ WRONG: String literals in template (hard to change)
+@if (environment.showStats) { ... }
+
+// ❌ WRONG: Complex inline logic
+@if (user.isAdmin && featureFlags.enabled('stats')) { ... }
+```
+
+### ⭐ Naming Convention
+
+**Feature flag methods MUST follow the `show{FeatureName}` pattern:**
+
+✅ CORRECT:
+- `showStatsCards = () => boolean`
+- `showAdvancedModal = () => boolean`
+- `showEnhancedCards = () => boolean`
+
+❌ WRONG:
+- `isStatsCardsEnabled = () => boolean` (too verbose)
+- `statsCards = () => boolean` (unclear it's a flag)
+- `hasStatsCards = () => boolean` (sounds like data check)
+
+---
+
+## 🎯 Rule 7: Mock Data Organization
+
+### ✅ DO: Centralized, Typed Mock Data
+
+```typescript
+// libs/fabui/shared/data-access/src/lib/mock-database.data.ts
+import { 
+  Project, 
+  ProjectStatus, 
+  ProjectPriority,
+  User,
+  Task 
+} from './models';
+
+export const MOCK_PROJECTS: Project[] = [
+  {
+    id: 'PROJ-ABC123',
+    name: 'Downtown Office Complex',
+    description: 'Modern office building with 5 floors and underground parking',
+    status: ProjectStatus.Active,
+    priority: ProjectPriority.High,
+    location: 'Seattle, WA',
+    locationRegion: 'north-america',
+    startDate: '2025-01-15',
+    estimatedCompletion: '2025-12-31',
+    teamSize: 12,
+    budget: 1500000,
+    spent: 450000,
+    completion: 30,
+    // ... ALL required fields populated
+  },
+  {
+    id: 'PROJ-XYZ789',
+    name: 'Harbor Bridge Renovation',
+    description: 'Structural assessment and repair of historic bridge',
+    status: ProjectStatus.Planning,
+    priority: ProjectPriority.Medium,
+    location: 'San Francisco, CA',
+    locationRegion: 'north-america',
+    startDate: '2025-03-01',
+    estimatedCompletion: '2026-08-30',
+    teamSize: 8,
+    budget: 2300000,
+    spent: 0,
+    completion: 0,
+    // ...
+  },
+  // More realistic mock data with varying states
+];
+
+export const MOCK_USERS: User[] = [
+  {
+    id: 'USR-001',
+    name: 'Sarah Johnson',
+    email: 'sarah.johnson@example.com',
+    role: 'Project Manager',
+  },
+  // ...
+];
+
+export const MOCK_TASKS: Task[] = [
+  {
+    id: 'TASK-001',
+    title: 'Foundation inspection',
+    status: 'completed',
+    assignedTo: 'USR-001',
+    projectId: 'PROJ-ABC123',
+  },
+  // ...
+];
+```
+
+### ❌ DON'T: Inline or Duplicate Mock Data
+
+```typescript
+// ❌ WRONG: Inline mock data in components
+const projects = [{ id: 1, name: 'Test' }]; // Not typed, not reusable
+
+// ❌ WRONG: Multiple mock data files
+// projects-mock.data.ts
+// project-test-data.ts
+// mock-projects.ts
+
+// ❌ WRONG: Minimal/unrealistic data
+export const MOCK_PROJECTS = [
+  { id: 1, name: 'Test Project' }  // Missing required fields
+];
+```
+
+### ⭐ Mock Data Requirements
+
+**Mock data MUST be:**
+- ✅ **Realistic** - Use proper names, dates, amounts
+- ✅ **Comprehensive** - Include ALL required fields
+- ✅ **Varied** - Multiple items with different states
+- ✅ **Typed** - Use proper TypeScript interfaces
+- ✅ **Centralized** - Single source of truth
+
+---
+
+## 🎯 Rule 8: Migration Path (Sandbox → Production)
+
+### Promotion Checklist
+
+When promoting a sandbox component to production:
+
+#### Step 1: Copy Component Files
+
+```bash
+# Copy from sandbox to production location
+cp -r libs/fabui/sandbox/feature/src/lib/components/feature-demo \
+      libs/fabui/feature/feature/src/lib/components/feature
+
+# Rename files (remove -demo suffix)
+mv feature-demo.component.ts feature.component.ts
+mv feature-demo.component.html feature.component.html
+mv feature-demo.component.scss feature.component.scss
+```
+
+#### Step 2: Update Component
+
+```typescript
+// Change selector and class name
+@Component({
+  selector: 'fabui-feature',  // Remove -demo suffix
+  // ...
+})
+export class FeatureComponent implements OnInit {  // Remove Demo from name
+  
+  // ⭐ Step 3: Update mode initialization
+  ngOnInit(): void {
+    this.dataAccessFacade.resetSandboxMode();    // ← Changed from setSandboxMode(true)
+    this.dataAccessFacade.resetMockDataMode();   // ← Changed from setMockDataMode(true)
+    this.loadData();
+  }
+
+  // ⭐ Step 4: Adjust feature flags (gradual rollout)
+  showNewFeature = () => false;      // ← Disable until production ready
+  showExperimentalUI = () => false;  // ← Disable until production ready
+  showCoreFeature = () => true;      // ← Keep stable features enabled
+}
+```
+
+#### Step 3: Update Routes
+
+```typescript
+// apps/fabui/src/app/app.routes.ts
+{
+  path: 'feature',  // Production path (no -demo)
+  loadComponent: () => 
+    import('@hcworkspace/fabui/feature/feature')
+      .then(m => m.FeatureComponent)
+}
+```
+
+#### Step 4: Verify
+
+- [ ] Component renders without errors
+- [ ] Mode flags correctly set (reset, not set)
+- [ ] API calls go to real endpoints (check console logs)
+- [ ] Feature flags disable experimental features
+- [ ] All tests pass
+- [ ] Linter passes
+- [ ] E2E tests pass (if applicable)
+
+---
+
+## 🎯 Rule 9: Keeping Components in Sync
+
+### ⭐ Critical: Update Both Components
+
+When fixing bugs or adding shared logic, update **BOTH** sandbox and production:
+
+```typescript
+// ✅ CORRECT: Update sandbox component
+// libs/fabui/sandbox/feature/.../projects-demo.component.ts
+updateProjectField(field: string, value: any): void {
+  const updated = { ...this.newProject(), [field]: value };
+  this.newProject.set(updated);
+  this.revalidateForm();  // ← New validation logic
+}
+
+// ✅ CORRECT: Update production component with same logic
+// libs/fabui/project/feature/.../projects.component.ts
+updateProjectField(field: string, value: any): void {
+  const updated = { ...this.newProject(), [field]: value };
+  this.newProject.set(updated);
+  this.revalidateForm();  // ← Same validation logic
+}
+```
+
+### ❌ DON'T: Only Update One Component
+
+```typescript
+// ❌ WRONG: Sandbox gets the fix, production doesn't
+// Components drift apart, bugs reappear in production
+```
+
+---
+
+## 📋 Quick Reference Checklists
+
+### ✅ Creating New Sandbox Component
+
+- [ ] Place in `libs/fabui/sandbox/feature/src/lib/components/{name}-demo/`
+- [ ] Add `-demo` suffix to component name
+- [ ] Use selector `fabui-{name}-demo`
+- [ ] Call `setSandboxMode(true)` and `setMockDataMode(true)` in `ngOnInit`
+- [ ] Set all feature flags to `true`
+- [ ] Import from `@hcworkspace/fabui/shared/data-access`
+- [ ] Add route to sandbox routes
+
+### ✅ Creating New Production Component
+
+- [ ] Place in `libs/fabui/{domain}/feature/src/lib/components/{name}/`
+- [ ] Use selector `fabui-{name}` (no -demo suffix)
+- [ ] Call `resetSandboxMode()` and `resetMockDataMode()` in `ngOnInit`
+- [ ] Set feature flags to `false` by default (enable as ready)
+- [ ] Import from `@hcworkspace/fabui/shared/data-access`
+- [ ] Add route to production routes
+- [ ] Add comprehensive tests
+
+### ✅ Adding New Service Method
+
+- [ ] Add method to `libs/fabui/shared/data-access/.../service.ts`
+- [ ] Check `this.facade.mockDataMode()` for write operations
+- [ ] Return mock data with `pipe(delay(300-500))` in mock mode
+- [ ] Return real HTTP call in production mode
+- [ ] Add console logs for both modes
+- [ ] Add corresponding action to `actions.ts`
+- [ ] Add effect to `effects.ts`
+- [ ] Update facade method in `facade.ts`
+- [ ] Update selectors if needed
+
+### ✅ Adding Mock Data
+
+- [ ] Add to `libs/fabui/shared/data-access/.../mock-database.data.ts`
+- [ ] Use proper TypeScript types from models
+- [ ] Include ALL required fields
+- [ ] Make data realistic (proper names, dates, amounts)
+- [ ] Create multiple items with varying states
+- [ ] Export as named constant (e.g., `MOCK_PROJECTS`)
+
+---
+
+## 🚨 Common Mistakes to Avoid
+
+### ❌ Mistake 1: Conditional Mode Setting
+
+```typescript
+// ❌ DON'T: Environment-based mode switching
+ngOnInit(): void {
+  if (!environment.production) {
+    this.facade.setMockDataMode(true);
+  }
+}
+
+// ✅ DO: Explicit mode per component
+ngOnInit(): void {
+  this.facade.resetMockDataMode(); // Production component
+}
+```
+
+### ❌ Mistake 2: No Delays on Mock Data
+
+```typescript
+// ❌ DON'T: Instant responses
+return of(MOCK_PROJECTS);
+
+// ✅ DO: Realistic delays
+return of(MOCK_PROJECTS).pipe(delay(300));
+```
+
+### ❌ Mistake 3: Duplicating Data Access
+
+```typescript
+// ❌ DON'T: Separate data access libraries
+libs/fabui/sandbox/data-access/
+libs/fabui/project/data-access/
+
+// ✅ DO: Single shared data access
+libs/fabui/shared/data-access/
+```
+
+### ❌ Mistake 4: Not Syncing Components
+
+When fixing a bug in sandbox, **ALWAYS** check if production needs the same fix.
+
+---
+
+## 📖 Related Documentation
+
+- **[FAB UI Architecture](.cursor/rules/fabui-architecture.mdc)** - Overall architecture
+- **[NgRx State Management](.cursor/rules/ngrx-state-management.mdc)** - Facade pattern
+- **[Feature Flag Workflow](.cursor/rules/feature-flag-workflow.mdc)** - Feature flags
+
+---
+
+**Last Updated:** November 28, 2025  
+**Pattern Version:** 2.0 (Sandbox/Production Separation)

@@ -5,6 +5,7 @@ import { ReplaySubject } from 'rxjs';
 import { SidebarFacade } from './sidebar.facade';
 import { SidebarPartialState } from './sidebar.reducer';
 import { provideMockActions } from '@ngrx/effects/testing';
+import * as SidebarActions from './sidebar.actions';
 
 describe('SidebarFacade', () => {
   let actions$: ReplaySubject<number>;
@@ -29,5 +30,15 @@ describe('SidebarFacade', () => {
 
   it('should be created', () => {
     expect(sidebarFacade).toBeTruthy();
+  });
+
+  it('should dispatch toggleSidebar action', () => {
+    sidebarFacade.toggleSidebar(true);
+    expect(store.dispatch).toHaveBeenCalledWith(SidebarActions.toggleSidebar({ toggleSidebar: true }));
+  });
+
+  it('should dispatch an action to refresh toggleSidebar from state', () => {
+    sidebarFacade.resetToggleSidebar();
+    expect(store.dispatch).toHaveBeenCalledWith(SidebarActions.resetToggleSidebar());
   });
 });

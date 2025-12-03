@@ -4,7 +4,8 @@
     "outDir": "../../dist/out-tsc/libs/ui-common",
     "types": ["jest", "node"],
     "useDefineForClassFields": false,
-    "esModuleInterop": true
+    "esModuleInterop": true,
+    "isolatedModules": true
   },
   "files": ["src/test.ts", "src/lib/test-helper.ts"],
   "include": ["**/*.spec.ts", "**/*.d.ts", "src/lib/test-helper.ts"]

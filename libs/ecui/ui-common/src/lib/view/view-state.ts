@@ -149,7 +149,7 @@ export class ViewState {
             }     
             found = true;
           } else {
-            let columnInfo = this.columns.firstOrDefault(columnInfo => columnInfo.fieldName == fieldName);
+            let columnInfo = this.columns.find(columnInfo => columnInfo.fieldName == fieldName);
             if (columnInfo) {
                 let colIndex = this.columns.indexOf(columnInfo);
 
@@ -599,7 +599,7 @@ export class ViewState {
         
         // if a column gets hidden, it loses the frozen state
         if (this._viewInfo.freezeColumnsFieldName) {
-            const find = this.columns.firstOrDefault(ci => ci.fieldName == this._viewInfo.freezeColumnsFieldName);
+            const find = this.columns.find(ci => ci.fieldName == this._viewInfo.freezeColumnsFieldName);
             if (find && find.hidden)
                 this._viewInfo.freezeColumnsFieldName = "";
         }
@@ -1230,7 +1230,7 @@ export class ViewState {
 
                     // Do it later?
                     // DVR, we do *NOT* do this at all.  The user gets to refresh the grid using the toolbar refresh command when they want to.
-                    //if (this._viewInfo.conditions && this._viewInfo.conditions.any(vci => vci.fieldName === fieldName)) {
+                    //if (this._viewInfo.conditions && this._viewInfo.conditions.some(vci => vci.fieldName === fieldName)) {
                     //    this.viewTableRowsChanged(ViewTableRowsChangedReason.rows);
                     //}
                 }
@@ -1632,7 +1632,7 @@ export class ViewState {
 
             columnFieldNames.forEach(columnFieldName => {
                 const fieldName = columnFieldName;
-                const findFieldInfo = this.viewRecFieldInfos.firstOrDefault(fi => fi.fieldName === fieldName);
+                const findFieldInfo = this.viewRecFieldInfos.find(fi => fi.fieldName === fieldName);
                 if (findFieldInfo) {
                   fieldInfos.push(findFieldInfo);
                 }

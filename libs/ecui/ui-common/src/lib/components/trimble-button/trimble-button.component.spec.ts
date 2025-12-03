@@ -8,7 +8,7 @@ describe('TrimbleButtonComponent', () => {
 
   beforeEach(async() => {
     await TestBed.configureTestingModule({
-      declarations: [ TrimbleButtonComponent ]
+      imports: [ TrimbleButtonComponent ]
     })
     .compileComponents();
   });

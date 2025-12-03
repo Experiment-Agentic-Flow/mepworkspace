@@ -1,7 +1,7 @@
 import { Component, OnInit, ViewChild, OnDestroy, Input, Output, EventEmitter, AfterViewChecked, AfterViewInit } from '@angular/core';
 import { LabEqDbDto, LabEqDbsFacade, LabEqType } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { Subject } from 'rxjs';
-import { TranslocoService } from '@jsverse/transloco';
+import { TranslocoService, TranslocoDirective } from '@jsverse/transloco';
 import {
   SnackbarService,
   TextInputLogic,
@@ -20,15 +20,16 @@ import { LabEqService } from "../../utils/labeq-service";
 import { filter, takeUntil } from 'rxjs/operators';
 import { UserAppSettingManager } from '@hcworkspace/ecui/ui-common';
 import { UserAppSettingsLabEqDb, UserDataModelValue } from '@hcworkspace/ecui/ui-common-model';
+import { NgClass } from '@angular/common';
 
 @Component({
   selector: 'twineworkspace-labor-equipment-dbs-table',
   templateUrl: './labeq-db-table.component.html',
   styleUrls: ['./labeq-db-table.component.scss'],
-  standalone: false
+  imports: [TranslocoDirective, NgClass, TableComponent, BsConfirmModalComponent]
 })
 export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecked, AfterViewInit {
-  @Input() items: LabEqItem[]; //@Input() items: Observable<LabEqItem[]>;
+  @Input() items: LabEqItem[];
   @Input() table: LabEqDbTableDefinition;
   @Input() tableType: TableType;
   @Input() showConfirmDeleteDialog = false;
@@ -115,7 +116,7 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
       });
 
       if (this.tableType === TableType.databases) {
-        let labEqDbDto = items.firstOrDefault(dto => dto.id == this.tableType);
+        let labEqDbDto = items.find(dto => dto.id == this.tableType);
         if (labEqDbDto) {
           this.labEqDbDto = labEqDbDto as LabEqDbDto;
         } else {
@@ -147,7 +148,7 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
           error.errorCode = "fieldIsRequired";
         this.disableCreateButton = true;
       } else {
-        const dupValue = table.items.firstOrDefault(item => item != row && FieldUtils.sameLocaleLowerCase(item[fieldName], value));
+        const dupValue = table.items.find(item => item != row && FieldUtils.sameLocaleLowerCase(item[fieldName], value));
 
         if (dupValue) {
           error.errorCode = isCodeField ? "codeAlreadyExists2" : "nameAlreadyExists2";
@@ -527,11 +528,11 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
     for (let i = 1; ; i++) {
       temp = `${deafultValue} ${i}`;
       if (fieldName === 'code') {
-        if (!this.table.items.any((item) => item.code === temp)) {
+        if (!this.table.items.some((item) => item.code === temp)) {
           break;
         }
       } else if (fieldName === 'name') {
-        if (!this.table.items.any((item) => item.name === temp)) {
+        if (!this.table.items.some((item) => item.name === temp)) {
           break;
         }
       }

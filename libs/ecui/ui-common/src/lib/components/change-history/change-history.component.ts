@@ -1,13 +1,17 @@
 import { Component, Input, ViewChild } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { ChangeHelper } from '@hcworkspace/ecui/utils-common';
-import { TabsComponent } from '../tabs/tabs.component';
+import { TabsComponent, TabComponent } from '../tabs/tabs.component';
+
+import { ChangeFilterComponent } from './change-filter/change-filter.component';
+import { WaitingTextComponent } from '../waiting-text/waiting-text.component';
+import { ChangeHistoryRowComponent } from './change-history-row/change-history-row.component';
 
 @Component({
-  selector: 'twineworkspace-change-history',
+    selector: 'twineworkspace-change-history',
     templateUrl: './change-history.component.html',
     styleUrls: ['./change-history.component.css'],
-  standalone: false
+    imports: [TabsComponent, TabComponent, ChangeFilterComponent, WaitingTextComponent, ChangeHistoryRowComponent]
 })
 export class ChangeHistoryComponent {
     @ViewChild('tabsComp') tabsComp: TabsComponent;
@@ -35,7 +39,7 @@ export class ChangeHistoryComponent {
 
     private checkTabs() {
         const visTabs = this.tabsComp.tabs.filter(tab => tab.visible);
-        if (visTabs.length && !visTabs.any(tab => tab.active)) {
+        if (visTabs.length && !visTabs.some(tab => tab.active)) {
             this.tabsComp.selectTab(visTabs[0]);
         }
     }

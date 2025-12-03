@@ -224,7 +224,7 @@ describe('ItemExplorerComponent', () => {
 
   it('itemFieldChanged', () => {
     const recs = estimate.estimateItems.getAll();
-    const item = recs.firstOrDefault(i => i.getWbsItemsAsArray().length > 0);
+    const item = recs.find(i => i.getWbsItemsAsArray().length > 0);
     component.estimateItem = item;
     component.itemFieldChanged({});
     expect(component.estimateItem).toBeTruthy();
@@ -234,7 +234,7 @@ describe('ItemExplorerComponent', () => {
     component.onFocusOut(undefined);
 
     const recs = estimate.estimateItems.getAll();
-    const item = recs.firstOrDefault(i => i.getWbsItemsAsArray().length > 0);
+    const item = recs.find(i => i.getWbsItemsAsArray().length > 0);
     component.estimateItem = item;
     component.onFocusOut({ relatedTarget: document.createElement('itemRow') as EventTarget } as FocusEvent);
     expect(component.estimateItem).toBeDefined();
@@ -315,7 +315,7 @@ describe('ItemExplorerComponent', () => {
 
   it('should update estimate', () => {
     const recs = estimate.estimateItems.getAll();
-    const item = recs.firstOrDefault(i => i.getWbsItemsAsArray().length > 0);
+    const item = recs.find(i => i.getWbsItemsAsArray().length > 0);
     item.note = '';
     item.memo = '';
     component.estimateItem = item;
@@ -338,7 +338,7 @@ describe('ItemExplorerComponent', () => {
   //   const wbsTypes = estimate.wbsTypes.getAll();
 
   //   const recs = estimate.estimateItems.getAll();
-  //   const item = recs.firstOrDefault(i => i.getWbsItemsAsArray().length > 0);
+  //   const item = recs.find(i => i.getWbsItemsAsArray().length > 0);
   //   const wbsItems: WbsItem[] = [];
   //   const repwbsitems = item.getWbsItemsAsArray();//.getAll();
 
@@ -384,7 +384,7 @@ describe('ItemExplorerComponent', () => {
   //   const wbsTypes = estimate.wbsTypes.getAll();
 
   //   const recs = estimate.estimateItems.getAll();
-  //   const item = recs.firstOrDefault(i => i.getWbsItemsAsArray().length > 0);
+  //   const item = recs.find(i => i.getWbsItemsAsArray().length > 0);
   //   const wbsItems: WbsItem[] = [];
   //   const repwbsitems = item.getWbsItemsAsArray();//.getAll();
 

@@ -1,4 +1,3 @@
-import { WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
 import { TestBed } from '@angular/core/testing';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
@@ -7,9 +6,10 @@ import { ManageExtendedWbsGridColumnDefinition } from './manage-extended-wbs-gri
 import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { ManageExtendedWbsCellTemplateComponent } from '../templates/manage-extended-wbs-cell-template/manage-extended-wbs-cell-template.component';
 import { ManageExtendedGroupingCellTemplateComponent } from '../templates/manage-extended-grouping-cell-template/manage-extended-grouping-cell-template.component';
+import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 
 describe('ManageExtendedWbsGridColumnDefinition', () => {
-  const wbsStateServiceStub = {
+  const hcuiEstimatesApi = {
     get estimateWbsTreeList$() {
       return of([]);
     },
@@ -29,7 +29,7 @@ describe('ManageExtendedWbsGridColumnDefinition', () => {
       ],
       providers: [
         ManageExtendedWbsGridColumnDefinition,
-        { provide: WbsStateService, useFactory: () => wbsStateServiceStub },
+        { provide: HcuiEstimatesApi, useFactory: () => hcuiEstimatesApi },
       ],
     });
   });
@@ -65,8 +65,7 @@ describe('ManageExtendedWbsGridColumnDefinition', () => {
         .mockImplementation((arg) => 'workBreakdownStructure.treeNames.' + testCase.name)
         .mockReturnValue(testCase.translateValue);
 
-      const stateServiceStub = TestBed.inject(WbsStateService);
-      jest.spyOn(stateServiceStub, 'estimateWbsTreeList$', 'get').mockReturnValue(of(wbsTreeList));
+      jest.spyOn(hcuiEstimatesApi, 'estimateWbsTreeList$', 'get').mockReturnValue(of(wbsTreeList));
       const definitions = TestBed.inject(ManageExtendedWbsGridColumnDefinition);
 
       const result = definitions.getTreeName(wbsNode);
@@ -98,8 +97,7 @@ describe('ManageExtendedWbsGridColumnDefinition', () => {
       return <any>'Work Breakdown';
     };
 
-    const stateServiceStub = TestBed.inject(WbsStateService);
-    jest.spyOn(stateServiceStub, 'estimateWbsTreeList$', 'get').mockReturnValue(of(wbsTreeList));
+    jest.spyOn(hcuiEstimatesApi, 'estimateWbsTreeList$', 'get').mockReturnValue(of(wbsTreeList));
     const definitions = TestBed.inject(ManageExtendedWbsGridColumnDefinition);
 
     const result = definitions.getTreeName(wbsNode);

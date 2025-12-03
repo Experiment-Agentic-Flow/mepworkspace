@@ -23,7 +23,7 @@ export class AuthRedirectEffects {
           if (returnUrl) {
             this.router.navigateByUrl(returnUrl);
           } else {
-            this.router.navigate(['/home']);
+            this.router.navigateByUrl('/home');
           }
         })
       ),

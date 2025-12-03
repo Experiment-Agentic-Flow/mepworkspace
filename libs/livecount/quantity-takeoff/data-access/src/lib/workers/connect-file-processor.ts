@@ -13,7 +13,7 @@ import {
   SegregatedConnectFileItems,
 } from '../models/data-processor';
 import { getCovertedPropertyValue, getUnitForPropertyType } from '../utils/unit-conversion.util';
-import { PsetDefinition } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { OriginType, PsetDefinition } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { PropertyType } from '@hcworkspace/livecount/models/model';
 import { PropertyDetail } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { ChangeSetDetails } from '../models/change-set-details';
@@ -56,6 +56,7 @@ export class ConnectFileProcessor {
 
   /**
    * Normalizes item property units and groups items by composite key
+   * Manual elements are handled separately - they are grouped by their parentId instead of property values
    * @param processingRequest Contains items to process, grouping criteria, and metric/imperial flag
    * @param psetDefMap Map of property set definitions for unit conversion
    * @returns Map of grouped items by composite key
@@ -65,13 +66,25 @@ export class ConnectFileProcessor {
     psetDefMap: Map<string, PsetDefinition>
   ): Map<string, ConnectFileItem[]> {
     let groups = new Map<string, ConnectFileItem[]>();
+    const manualElements: ConnectFileItem[] = [];
 
+    // Process only 3D elements 
     for (const item of processingRequest.Items) {
-      const convertedItem = this.convertItemPropertyValues(item, processingRequest.isMetricJob, psetDefMap);
-      groups = this.addItemToGroup(convertedItem, processingRequest.groupBy, processingRequest.modelId, groups);
+      if (item.origin === OriginType.manual) {
+        // Collect manual elements
+        manualElements.push(item);
+      } else {
+        // Convert and group 3D elements
+        const convertedItem = this.convertItemPropertyValues(item, processingRequest.isMetricJob, psetDefMap);
+        groups = this.addItemToGroup(convertedItem, processingRequest.groupBy, processingRequest.modelId, processingRequest.estimateId, groups);
+      }
     }
 
-    // Group converted items by composite key
+    // Add manual elements based on their parentId
+    for (const manualElement of manualElements) {
+      groups = this.addManualElementToGroup(manualElement, processingRequest.modelId, groups);
+    }
+
     return groups;
   }
 
@@ -125,6 +138,7 @@ export class ConnectFileProcessor {
    * @param item The ConnectFileItem to add to a group
    * @param groupBy Array of property keys to use when building the composite key
    * @param modelId Model ID to assign to the jobModelId field
+   * @param estimateId Estimate ID to assign to the estimateId field
    * @param groups Existing map of grouped items to update
    * @returns Updated map with the item added to its appropriate group
    */
@@ -132,6 +146,7 @@ export class ConnectFileProcessor {
     item: ConnectFileItem,
     groupBy: Array<keyof ConnectFileItem>,
     modelId: string,
+    estimateId: string,
     groups: Map<string, ConnectFileItem[]>
   ): Map<string, ConnectFileItem[]> {
     // Create composite key from all groupBy fields
@@ -142,13 +157,58 @@ export class ConnectFileProcessor {
       groups.set(compositeKey, []);
     }
 
-    // const estimateId = this.estimatesApi.selectedEstimateId();
-
     // Add model ID and estimate ID to the item
-    const itemWithModelId = modelId ? { ...item, jobModelId: modelId } : item;
+    const itemWithIds = {
+      ...item,
+      ...(modelId && { jobModelId: modelId }),
+      ...(estimateId && { estimateId: estimateId })
+    };
 
     // Add to group
-    groups.get(compositeKey).push(itemWithModelId);
+    groups.get(compositeKey).push(itemWithIds);
+    return groups;
+  }
+
+  /**
+   * Adds a manual element to groups based on its parentId
+   * Manual elements are not grouped by property values - instead they are grouped by their intended parent
+   * @param manualElement The manual element to add to a group
+   * @param modelId Model ID to use for constructing expected parent IDs
+   * @param groups Existing map of grouped items to update
+   * @returns Updated map with the manual element added to its appropriate group
+   */
+  private addManualElementToGroup(
+    manualElement: ConnectFileItem,
+    modelId: string,
+    groups: Map<string, ConnectFileItem[]>
+  ): Map<string, ConnectFileItem[]> {
+    // Manual elements should have a parentId that matches a header record ID
+    // The parentId format is: modelId_compositeKey (e.g., "model-1_ProductName")
+    // We need to extract the compositeKey part to find the matching group
+
+    const expectedParentId = manualElement.parentId;
+
+    // Extract composite key from the parentId
+    // Format: "modelId_compositeKey" or just "compositeKey" (if no modelId)
+    let compositeKey: string;
+    if (modelId) {
+      const prefix = `${modelId}_`;
+      compositeKey = expectedParentId.startsWith(prefix) 
+        ? expectedParentId.slice(prefix.length)
+        : expectedParentId;
+    } else {
+      compositeKey = expectedParentId;
+    }
+
+    // Check if this group already exists
+    if (groups.has(compositeKey)) {
+      // Add to existing group
+      groups.get(compositeKey).push(manualElement);
+    } else {
+      // Create new group for this manual element
+      groups.set(compositeKey, [manualElement]);
+    }
+
     return groups;
   }
 
@@ -192,26 +252,45 @@ export class ConnectFileProcessor {
       // Process child items
       const childItems = items
         .map((item, index) => {
-          const childId = modelId ? `${modelId}_${item.id}` : item.id;
+          // Manual elements retain their original ID and description; 3D elements get modelId prefix and auto-generated description
+          let childId: string;
+          let childDescription: string;
+          
+          if (item.origin === OriginType.manual) {
+            childId = item.id;
+            childDescription = item.itemDescription;
+          } else {
+            childId = modelId ? `${modelId}_${item.id}` : item.id;
+            childDescription = `${groupKey} (${index + 1})`;
+          }
+          
           if (deletedItemIds.has(childId)) {
             return null; // Skip processing if this child item is marked as deleted
           }
+          
           const childItem = {
             ...item,
             id: childId,
             parentId,
-            itemDescription: `${groupKey} (${index + 1})`,
+            itemDescription: childDescription,
           };
 
-          // Apply change set to child item inline
+          // Apply change sets to child items (manual elements won't have changesets, so this safely does nothing for them)
           this.applyChangeSetToItem(childItem, changeSetMap.get(childItem.id), psetDefMap);
 
-          // Propagate itemType from parent to child using the change set map
+          // Propagate itemType from parent to ALL child elements (both 3D and manual)
+          // This ensures manual elements inherit parent itemType changes
           this.propagateItemTypeChangeToChildElement(childItem, changeSetMap);
 
           return childItem;
         })
         .filter((item) => item !== null);
+
+      // Guard: Skip header creation if all children were deleted/filtered out
+      if (childItems.length === 0) {
+        return; // No valid children, skip this group entirely
+      }
+
       // Add child items to result
       result.push(...childItems);
 
@@ -264,14 +343,21 @@ export class ConnectFileProcessor {
     const firstItem = childItems[0];
     const aggregatedResult = this.aggregateItemProperties(childItems);
 
+    // Determine referenceId: prioritize 3D elements over manual elements (manual elements have null referenceId)
+    const referenceId = childItems.find(item => item.origin !== OriginType.manual)?.referenceId || firstItem.referenceId;
+    
+    // Check if all child items have the same origin
+    const hasMixedOrigins = childItems.some(item => item.origin !== firstItem.origin);
+    const origin = hasMixedOrigins ? OriginType.varies : firstItem.origin;
+
     // Create the base header record with aggregated properties
     const headerRecord: ConnectFileItem = {
       id: modelId ? `${modelId}_${groupKey}` : groupKey,
       parentId: null,
       itemDescription: groupKey,
       itemType: firstItem.itemType,
-      referenceId: firstItem.referenceId,
-      origin: firstItem.origin,
+      referenceId,
+      origin,
       estimateId: firstItem.estimateId,
       jobModelId: modelId || firstItem.jobModelId,
       ...aggregatedResult.aggregatedProperties, // Add all aggregated properties using spread operator
@@ -346,15 +432,18 @@ export class ConnectFileProcessor {
    * @param items Array of ConnectFileItems to aggregate properties from
    * @returns Object containing aggregated property values with full PropertyDetail objects
    * @description Sums numeric properties and determines consistent values for non-numeric properties
-   * @remarks This method is primarily intended for initial data processing when creating new parent items
+   * @remarks This method is primarily intended for initial data processing when creating new parent items.
+   * Uses two-step aggregation: (1) Discover fields dynamically, (2) Aggregate with awareness of missing fields.
    */
   aggregateItemProperties(items: ConnectFileItem[]): AggregatedPropertyDetails {
+    const totalRowCount = items.length;
+    
     // Collect property values from all items
     const defaultFieldsToInclude = ['count'];
     const propertyValuesMap = this.collectPropertyValues(items, defaultFieldsToInclude);
 
     // Aggregate the collected values
-    const aggregatedProperties = this.aggregatePropertyValues(propertyValuesMap, true);
+    const aggregatedProperties = this.aggregatePropertyValues(propertyValuesMap, totalRowCount, true);
 
     return { aggregatedProperties };
   }
@@ -365,32 +454,46 @@ export class ConnectFileProcessor {
    * @param items - The array of `ConnectFileItem` objects to process.
    * @param defaultFieldsToInclude - The list of default field names to include even if they are in the default fields list.
    * @returns A `PropertyValuesMap` where each key is a property name and the value is an array of property detail objects.
+   * @remarks This method dynamically discovers fields from the data rather than pre-populating all possible fields.
+   * Only fields that exist in at least one item are included in the map.
    */
   private collectPropertyValues(items: ConnectFileItem[], defaultFieldsToInclude: string[]): PropertyValuesMap {
     const propertyValuesMap: PropertyValuesMap = {};
 
+    // Step 1: Discover all unique fields across all items (dynamic field discovery)
+    const fieldsToProcess = new Set<string>();
     for (const item of items) {
       for (const key in item) {
         // Skip default fields unless explicitly included
         if (DEFAULT_CONNECT_FILE_ITEM_FIELDS.includes(key) && !defaultFieldsToInclude.includes(key)) continue;
+        fieldsToProcess.add(key);
+      }
+    }
 
+    // Step 2: For each discovered field, collect values from items that have it
+    for (const key of fieldsToProcess) {
+      propertyValuesMap[key] = [];
+      
+      for (const item of items) {
         const value = item[key];
 
-        // Only process property detail values
-        if (value && typeof value === 'object' && 'value' in value && (key === 'count' || 'propertyType' in value)) {
-          if (!propertyValuesMap[key]) propertyValuesMap[key] = [];
-          const clonedProperty = { ...value };
-          clonedProperty.isManuallyEdited = false; // Reset manual edit flag from child items
-          propertyValuesMap[key].push(clonedProperty);
+        // Only process if the field exists in this item
+        if (value !== undefined) {
+          // Check if it's a PropertyDetail object
+          if (value && typeof value === 'object' && 'value' in value && (key === 'count' || 'propertyType' in value)) {
+            const clonedProperty = { ...value };
+            clonedProperty.isManuallyEdited = false; // Reset manual edit flag from child items
+            propertyValuesMap[key].push(clonedProperty);
+          } else {
+            // Create a PropertyDetail-like object for consistency
+            propertyValuesMap[key].push({
+              value: value,
+              propertyType: null,
+            });
+          }
         }
-         else {
-          if (!propertyValuesMap[key]) propertyValuesMap[key] = [];
-          // Create a PropertyDetail-like object for consistency
-          propertyValuesMap[key].push({
-            value: value,
-            propertyType: null,
-          });
-        }
+        // Note: If the field doesn't exist in this item (value === undefined), 
+        // we intentionally don't add anything. This is how we track "missing" fields.
       }
     }
 
@@ -401,27 +504,34 @@ export class ConnectFileProcessor {
    * Aggregates property values from a map of property keys to arrays of property details.
    *
    * @param propertyValuesMap - A map where each key corresponds to a property and its value is an array of property details.
+   * @param totalRowCount - Total number of rows in the group being aggregated (needed to detect missing fields).
    * @param returnEntirePropertyDetail - If `true`, returns the entire aggregated property detail object; otherwise, returns only the aggregated value.
    * @returns An object mapping property keys to either the aggregated property detail or the aggregated value.
+   * @remarks Step 2 of two-step aggregation: For each discovered field, aggregate values with awareness of missing fields.
    */
   private aggregatePropertyValues(
     propertyValuesMap: PropertyValuesMap,
+    totalRowCount: number,
     returnEntirePropertyDetail: boolean
   ): { [key: string]: any } {
     const aggregatedProperties: { [key: string]: any } = {};
 
+    // Step 3: Process each discovered field
     for (const key in propertyValuesMap) {
       const values = propertyValuesMap[key];
       if (values.length === 0) continue;
 
+      // Determine field type and aggregate accordingly
       if (this.isQuantitativeProperty(key, values[0].propertyType)) {
+        // Quantitative properties: Sum all existing values
         aggregatedProperties[key] = returnEntirePropertyDetail
           ? this.aggregateQuantitativeProperty(values)
           : this.aggregateQuantitativeProperty(values).value;
       } else {
+        // Descriptive properties: Check for consistency AND field presence
         aggregatedProperties[key] = returnEntirePropertyDetail
-          ? this.aggregateDescriptiveProperty(values)
-          : this.aggregateDescriptiveProperty(values).value;
+          ? this.aggregateDescriptiveProperty(values, totalRowCount)
+          : this.aggregateDescriptiveProperty(values, totalRowCount).value;
       }
     }
 
@@ -456,21 +566,53 @@ export class ConnectFileProcessor {
   }
 
   /**
-   * Aggregates a descriptive property by checking for value consistency
+   * Aggregates a descriptive property by checking for value consistency AND field presence
    * @param values Array of property values to aggregate
+   * @param totalRowCount Total number of rows in the group being aggregated
    * @returns Aggregated PropertyDetail with consistent value or "Varies"
    * @private
+   * @remarks This method now correctly handles the case where some rows are missing the field entirely.
+   * Example: If 2 rows have "Level 1" and 1 row is missing the field, result is "Varies" (not "Level 1")
    */
-  private aggregateDescriptiveProperty(values: PropertyDetail[]): PropertyDetail {
-    const firstVal = values[0].value;
-    const allSame = !values.some((v) => v.value !== firstVal);
-    return { ...values[0], value: allSame ? firstVal : 'Varies' };
+  private aggregateDescriptiveProperty(values: PropertyDetail[], totalRowCount: number): PropertyDetail {
+    const existingValueCount = values.length;
+    
+    // Check if all rows in the group have this field
+    const allRowsHadField = existingValueCount === totalRowCount;
+    
+    // If not all rows have this field, result is "Varies"
+    // This handles the case: ["Level 1", missing] -> "Varies"
+    if (!allRowsHadField) {
+      return { ...values[0], value: 'Varies' };
+    }
+    
+    // Get unique values
+    const uniqueValues = new Set(values.map(v => v.value));
+    const uniqueValueCount = uniqueValues.size;
+    
+    // If multiple unique values exist, result is "Varies"
+    // This handles the case: ["Level 1", "Level 2"] -> "Varies"
+    if (uniqueValueCount > 1) {
+      return { ...values[0], value: 'Varies' };
+    }
+    
+    // If exactly one unique value and all rows have the field, return that value
+    // This handles the case: ["Level 1", "Level 1", "Level 1"] -> "Level 1"
+    if (uniqueValueCount === 1) {
+      return { ...values[0], value: values[0].value };
+    }
+    
+    // No values exist at all (shouldn't happen if values.length > 0, but defensive)
+    return { ...values[0], value: null };
   }
 
   /**
    * Recomputes aggregated property values from a set of elements for updating an existing parent item
    * @param elements Array of child ConnectFileItems to aggregate properties from
    * @returns Object containing computed values that can be applied to parent properties
+   * @remarks Uses two-step aggregation to correctly handle cases where some elements are missing certain fields.
+   * Example: If 2 elements have "Level 1" for Level and 1 element is missing the Level field entirely,
+   * the result will be "Varies" (not "Level 1").
    */
   recomputeItemPropertiesFromElements(elements: ConnectFileItem[]): RecomputedPropertyValues {
     // Early return for empty elements
@@ -478,13 +620,14 @@ export class ConnectFileProcessor {
       return { propertyValues: {} };
     }
 
+    const totalRowCount = elements.length;
     const defaultFieldsToInclude = ['count', 'origin'];
 
-    // Collect property values using the existing helper method with modifications
+    // Step 1: Collect property values
     const propertyValuesMap = this.collectPropertyValues(elements, defaultFieldsToInclude);
 
-    // Compute simplified property values for parent update
-    const propertyValues = this.aggregatePropertyValues(propertyValuesMap, false);
+    // Step 2: Compute simplified property values for parent update
+    const propertyValues = this.aggregatePropertyValues(propertyValuesMap, totalRowCount, false);
 
     return { propertyValues };
   }

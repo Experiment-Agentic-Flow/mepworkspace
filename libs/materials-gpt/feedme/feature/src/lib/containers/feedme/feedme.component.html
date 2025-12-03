@@ -1,28 +1,31 @@
-<div class="uploads-container">
-  <div [mepSpinner]="loading" mepSpinnerSize="large"></div>
-  <div *ngIf="totalResultCount && !loading" class="uploads-toolbar">
-    <h2>Feed Me</h2>
-    <div class="uploads-actions">
-      <mep-refresh-uploads [lastLoadedAt]="lastLoadedAt" (reload)="reloadUploads()"></mep-refresh-uploads>
-      <mep-upload-documents [areFilesUploading]="areFilesUploading"></mep-upload-documents>
+<div class="feedme-container">
+  <mep-sidebar></mep-sidebar>
+  <div class="uploads-container" [ngClass]="isMiniSidebar ? 'uploads-mini-width' : 'uploads-full-width'">
+    <div [mepSpinner]="loading" mepSpinnerSize="large"></div>
+    <div *ngIf="totalResultCount && !loading" class="uploads-toolbar">
+      <h2>Feed Me</h2>
+      <div class="uploads-actions">
+        <mep-refresh-uploads [lastLoadedAt]="lastLoadedAt" (reload)="reloadUploads()"></mep-refresh-uploads>
+        <mep-upload-documents [areFilesUploading]="areFilesUploading"></mep-upload-documents>
+      </div>
     </div>
-  </div>
-  <div>
-    <div class="grid-container">
-      <mep-uploads-grid (totalResultCountChange)="setTotalResultCount($event)"></mep-uploads-grid>
+    <div>
+      <div class="grid-container">
+        <mep-uploads-grid (totalResultCountChange)="setTotalResultCount($event)"></mep-uploads-grid>
 
-      <ng-container *ngIf="!totalResultCount && !loading">
-        <mep-empty-page [areFilesUploading]="areFilesUploading"></mep-empty-page>
-      </ng-container>
+        <ng-container *ngIf="!totalResultCount && !loading">
+          <mep-empty-page [areFilesUploading]="areFilesUploading"></mep-empty-page>
+        </ng-container>
+      </div>
     </div>
-  </div>
 
-  <div class="toast-container">
-    <mep-toast
-      *ngIf="showToastNotification"
-      [toastConfig]="toastConfig"
-      (showToastNotificationChange)="showToastNotificationChange($event)"
-    >
-    </mep-toast>
+    <div class="toast-container">
+      <mep-toast
+        *ngIf="showToastNotification"
+        [toastConfig]="toastConfig"
+        (showToastNotificationChange)="showToastNotificationChange($event)"
+      >
+      </mep-toast>
+    </div>
   </div>
 </div>

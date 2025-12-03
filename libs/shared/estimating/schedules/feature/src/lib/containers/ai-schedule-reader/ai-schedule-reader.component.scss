@@ -25,6 +25,10 @@
   width: calc(100% - 210px);
 }
 
+.canvas-layout-left-panel {
+  margin-bottom: 16px;
+}
+
 //Keep for now as waiting on ux to see if this is needed
 // ::ng-deep .left-split-area.as-split-area {
 //   background: $col_white;
@@ -43,7 +47,7 @@
 //  background: $col_white !important;
 // }
 
-::ng-deep .dx-popup-content {
+::ng-deep #scheduleReaderPopup .dx-popup-content {
   padding: 0;
 }
 
@@ -110,4 +114,48 @@
   display: flex;
   gap: 12px;
   flex-direction: row;
+}
+
+.title-text {
+  font-size: $font-size-16;
+  font-weight: $font-weight-semi-bold;
+  line-height: 24px;
+  letter-spacing: 0.15px;
+  vertical-align: middle;
+  color: $col_trimble_brand_neutral_gray;
+}
+
+.description-text {
+  font-size: $font-size-small;
+  font-weight: $font-weight-regular;
+  line-height: 18px;
+  letter-spacing: 0.15px;
+  color: $col_neutral_gray_6;
+  vertical-align: middle;
+}
+
+.close-icon-holder {
+  font-size: $font-size-24;
+  padding: 0 16px;
+  color: $col_trimble_brand_neutral_gray;
+  background-color: $col_white;
+}
+
+.close-toolbar-item {
+  float: right;
+}
+
+::ng-deep #scheduleReaderPopup > div {
+  border-radius: 8px;
+}
+
+
+.header-toolbar {
+  display: flex;
+  flex-wrap: nowrap;
+  flex-direction: row;
+  justify-content: space-between;
+  padding: 0px 8px 0px 16px;
+  border-bottom: 1px solid $col_neutral_gray_0;
+  padding-bottom: 16px;
 }

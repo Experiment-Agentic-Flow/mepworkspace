@@ -130,7 +130,7 @@ describe('estimateViewRecManager', () => {
       );
       expect(resolved).toBeTruthy();
 
-      item = recs.firstOrDefault((i) => i.getCostItemsAsArray().length > 0);
+      item = recs.find((i) => i.getCostItemsAsArray().length > 0);
       const wbsType = estimate.wbsTypes.getAll()[0];
       // TODO: Right setup
       if (!wbsType.wbsHierarchy) {
@@ -155,7 +155,7 @@ describe('estimateViewRecManager', () => {
     });
 
     it('should handle combine total items', () => {
-      const costType = estimate.costTypes.firstOrDefault((ct) => ct.costCategory === CostCategory.Labor);
+      const costType = estimate.costTypes.find((ct) => ct.costCategory === CostCategory.Labor);
       const recs = estimate.estimateItems.getAll();
       let child1 = recs[1];
       let child2 = recs[2];
@@ -476,7 +476,7 @@ describe('estimateViewRecManager', () => {
 
   it('Coverage', () => {
     const recs = estimate.estimateItems.getAll();
-    const ei = recs.firstOrDefault(i => i.getCostItemsAsArray().length > 0);
+    const ei = recs.find(i => i.getCostItemsAsArray().length > 0);
     expect(
       estimateViewRecManager.fieldValueFormatter(
         ei,
