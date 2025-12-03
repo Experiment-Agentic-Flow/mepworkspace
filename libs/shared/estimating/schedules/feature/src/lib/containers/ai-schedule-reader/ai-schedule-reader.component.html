@@ -59,6 +59,7 @@
               id="canvasLassoToolbar"
               class="preview-panel-open"
             ></mep-canvas-lasso-toolbar>
+            
             <mep-selection-rectangle-buttons-manager
               [selectedDrawing]="selectedDrawing()"
               (onSubmit)="onSelectionRectangleSubmit($event)"
@@ -66,7 +67,6 @@
               [getAiSchedulesSuccess]="getAiSchedulesSuccess"
               [noResultsFound]="noResultsFound"
               [aiSchedules]="aiSchedules"
-              [currentSchedule]="currentSchedule"
             ></mep-selection-rectangle-buttons-manager>
 
             <mep-canvas

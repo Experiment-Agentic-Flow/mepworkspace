@@ -21,7 +21,6 @@ export class SelectionRectangleButtonsManagerComponent {
   getAiSchedulesSuccess = input<boolean>(false);
   noResultsFound = input<boolean>(false);
   aiSchedules = input<AISchedule[]>([]);
-  currentSchedule = input<AISchedule>(null);
   selectionRectangleInProgress: SelectionRectangle = null;
   currentDrawingId = null;
   
@@ -97,13 +96,11 @@ export class SelectionRectangleButtonsManagerComponent {
     });
 
     this.actions$.pipe(
-      ofType(getAiDesignationsSuccess),
+      ofType(getAiDesignationsSuccess), //This needs to be changed to a generic action that is used to tell the rectangle that the item that was being selected did what was expected
       filter(() => this.selectionRectangleInProgress !== null),
       takeUntilDestroyed()
     ).subscribe((action) => {
-      const schedule = this.currentSchedule();
       const scheduleTitle = action.listName;
-      const scheduleId = schedule?.id;
 
       this.updateItem({
         selectionRectangle: {...this.selectionRectangleInProgress},
@@ -117,7 +114,8 @@ export class SelectionRectangleButtonsManagerComponent {
       this.selectionRectangleService.updateSelectionRectangleStatus(
         SelectionRectangleStatus.Success,
         this.selectionRectangleInProgress.id,
-        scheduleTitle
+        scheduleTitle,
+        action.scheduleId // this needs to change to itemId when the action is more generic
       );
     });
 
