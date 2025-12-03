@@ -415,7 +415,7 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
     describe('if main button (left click) was pressed', () => {
       beforeEach(() => {
         event = new MouseEvent('test');
-        decoration.showSegmentLength = 'whenSelected';
+        decoration.showHorizontalLengths = 'whenSelected';
       });
 
       it('should build circle and line as takeoff', () => {

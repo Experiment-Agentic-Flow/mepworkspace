@@ -193,9 +193,9 @@ describe('Utilities', () => {
       AnnotationsHelper.generateAnnotationObjects.lines(1)[0],
     ];
 
-    describe('if showSegmentLength is set to "whenSelected"', function () {
+    describe('if showHorizontalLengths is set to "whenSelected"', function () {
       beforeEach(function () {
-        decoration.showSegmentLength = 'whenSelected';
+        decoration.showHorizontalLengths = 'whenSelected';
       });
 
       annotations.forEach((annotation) => {
@@ -242,9 +242,9 @@ describe('Utilities', () => {
       });
     });
 
-    describe('if showSegmentLength is set to "never"', function () {
+    describe('if showHorizontalLengths is set to "never"', function () {
       beforeEach(function () {
-        decoration.showSegmentLength = 'never';
+        decoration.showHorizontalLengths = 'never';
       });
 
       it(`should NOT display decoration(s) for annotation with type="line", groupType="connectedLine"`, function () {

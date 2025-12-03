@@ -129,7 +129,7 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
 
     if (
       !this.sharedGraphicalTakeoffFacade.isIsometric() &&
-      (this.decoration.showSegmentLength === 'whenSelected' || this.decoration.showSegmentLength === 'always')
+      (this.decoration.showHorizontalLengths === 'whenSelected' || this.decoration.showHorizontalLengths === 'always')
     ) {
       const lengthText = this.decoration.drawLengthText();
       this.decoration.attach(this.lineInProgress, lengthText, false);
@@ -709,7 +709,7 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
     elevationPoint.showDecorations(false);
 
     if (elevationPoint.decorations) {
-      elevationPoint.visibleDecorations = this.decoration.showAdderAndElevation === 'always'; // force to display the elevation and cross point
+      elevationPoint.visibleDecorations = this.decoration.showVerticalLengths === 'always'; // force to display the elevation and cross point
       elevationPoint.showDecorations(true, true);
     }
 

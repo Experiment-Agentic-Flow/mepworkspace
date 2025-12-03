@@ -203,7 +203,7 @@ describe('CanvasComponent', () => {
       expect(options.activeUserName).toBe('');
     }));
 
-    it('should init with showSegmentLength "whenSelected" from user settings', fakeAsync(() => {
+    it('should init with showHorizontalLengths "whenSelected" from user settings', fakeAsync(() => {
       jest.spyOn(sharedGraphicalTakeoffSettingsApi, 'canvasSettings').mockImplementation(
         signal({
           showSegmentLength: SegmentLengths.showWhenSelected,
@@ -217,10 +217,10 @@ describe('CanvasComponent', () => {
       const options = (canvasManager.init as jest.Mock).mock.calls[
         (canvasManager.init as jest.Mock).mock.calls.length - 1
       ][0] as Parameters<CanvasManager['init']>[0];
-      expect(options.showSegmentLength).toBe('whenSelected');
+      expect(options.showHorizontalLengths).toBe('whenSelected');
     }));
 
-    it('should init with showSegmentLength "never" from user settings', fakeAsync(() => {
+    it('should init with showHorizontalLengths "never" from user settings', fakeAsync(() => {
       jest.spyOn(sharedGraphicalTakeoffSettingsApi, 'canvasSettings').mockImplementation(
         signal({
           showSegmentLength: SegmentLengths.showNever,
@@ -234,10 +234,10 @@ describe('CanvasComponent', () => {
       const options = (canvasManager.init as jest.Mock).mock.calls[
         (canvasManager.init as jest.Mock).mock.calls.length - 1
       ][0] as Parameters<CanvasManager['init']>[0];
-      expect(options.showSegmentLength).toBe('never');
+      expect(options.showHorizontalLengths).toBe('never');
     }));
 
-    it('should init with showAdderAndElevation "always" from user settings', fakeAsync(() => {
+    it('should init with showVerticalLengths "always" from user settings', fakeAsync(() => {
       jest.spyOn(sharedGraphicalTakeoffSettingsApi, 'canvasSettings').mockImplementation(
         signal({
           showVerticalLength: VerticalLengths.showAlways,
@@ -251,10 +251,10 @@ describe('CanvasComponent', () => {
       const options = (canvasManager.init as jest.Mock).mock.calls[
         (canvasManager.init as jest.Mock).mock.calls.length - 1
       ][0] as Parameters<CanvasManager['init']>[0];
-      expect(options.showAdderAndElevation).toBe('always');
+      expect(options.showVerticalLengths).toBe('always');
     }));
 
-    it('should init with showAdderAndElevation "whenSelected" from user settings', fakeAsync(() => {
+    it('should init with showVerticalLengths "whenSelected" from user settings', fakeAsync(() => {
       jest.spyOn(sharedGraphicalTakeoffSettingsApi, 'canvasSettings').mockImplementation(
         signal({
           showVerticalLength: VerticalLengths.showWhenSelected,
@@ -268,7 +268,7 @@ describe('CanvasComponent', () => {
       const options = (canvasManager.init as jest.Mock).mock.calls[
         (canvasManager.init as jest.Mock).mock.calls.length - 1
       ][0] as Parameters<CanvasManager['init']>[0];
-      expect(options.showAdderAndElevation).toBe('whenSelected');
+      expect(options.showVerticalLengths).toBe('whenSelected');
     }));
 
     it('should get showPointText from stateService and set value to options object', fakeAsync(() => {

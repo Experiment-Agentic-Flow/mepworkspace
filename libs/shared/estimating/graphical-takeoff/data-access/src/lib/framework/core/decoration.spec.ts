@@ -133,7 +133,7 @@ describe('Decoration', () => {
 
           it('show adder decoration', function () {
             objWithDecorations.adder = 1;
-            decoration.showAdderAndElevation = 'always';
+            decoration.showVerticalLengths = 'always';
 
             objWithDecorations.decorations.length = 1;
             decorations[0].specialType = DecorationSpecialTypes.adderDecoration;
@@ -151,7 +151,7 @@ describe('Decoration', () => {
           it('show yellow arrow when linkDecoration', function () {
             objWithDecorations.adder = 1;
             objWithDecorations.text = '3';
-            decoration.showAdderAndElevation = 'whenSelected';
+            decoration.showVerticalLengths = 'whenSelected';
 
             objWithDecorations.decorations.length = 1;
             decorations[0].specialType = DecorationSpecialTypes.linkDecoration;
@@ -169,7 +169,7 @@ describe('Decoration', () => {
 
           it('skip adder decoration', function () {
             objWithDecorations.adder = 1;
-            decoration.showAdderAndElevation = 'whenSelected';
+            decoration.showVerticalLengths = 'whenSelected';
 
             objWithDecorations.decorations.length = 1;
             decorations[0].specialType = DecorationSpecialTypes.adderDecoration;
@@ -186,7 +186,7 @@ describe('Decoration', () => {
 
           it('show elevation decoration', function () {
             objWithDecorations.elevation = 1;
-            decoration.showAdderAndElevation = 'always';
+            decoration.showVerticalLengths = 'always';
 
             objWithDecorations.decorations.length = 1;
             decorations[0].specialType = DecorationSpecialTypes.elevationDecoration;
@@ -220,7 +220,7 @@ describe('Decoration', () => {
 
           it('skip elevation decoration', function () {
             objWithDecorations.elevation = 1;
-            decoration.showAdderAndElevation = 'whenSelected';
+            decoration.showVerticalLengths = 'whenSelected';
 
             objWithDecorations.decorations.length = 1;
             decorations[0].specialType = DecorationSpecialTypes.elevationDecoration;
@@ -237,7 +237,7 @@ describe('Decoration', () => {
 
           it('show cross point decoration (no flatten)', function () {
             objWithDecorations.elevation = 1;
-            decoration.showAdderAndElevation = 'whenSelected';
+            decoration.showVerticalLengths = 'whenSelected';
 
             objWithDecorations.decorations.length = 1;
             decorations[0].specialType = DecorationSpecialTypes.crossPoint;
@@ -256,7 +256,7 @@ describe('Decoration', () => {
 
           it('show cross point decoration (and flatten)', function () {
             objWithDecorations.elevation = 1;
-            decoration.showAdderAndElevation = 'whenSelected';
+            decoration.showVerticalLengths = 'whenSelected';
 
             objWithDecorations.decorations.length = 1;
             decorations[0].specialType = DecorationSpecialTypes.crossPoint;
@@ -311,7 +311,7 @@ describe('Decoration', () => {
 
           describe('if showing adder and elevation', function () {
             beforeEach(function () {
-              decoration.showAdderAndElevation = 'always';
+              decoration.showVerticalLengths = 'always';
               decorations[0].specialType = DecorationSpecialTypes.adderDecoration;
             });
 
@@ -338,7 +338,7 @@ describe('Decoration', () => {
           });
 
           it('should hide decoration, if not showing adder and elevation', function () {
-            decoration.showAdderAndElevation = 'whenSelected';
+            decoration.showVerticalLengths = 'whenSelected';
 
             objWithDecorations.showDecorations(false);
 
@@ -863,9 +863,9 @@ describe('Decoration', () => {
         expect(annotationObject.updateDecorations).not.toHaveBeenCalled();
       });
 
-      describe('when showSegmentLength is set to "always"', () => {
+      describe('when showHorizontalLengths is set to "always"', () => {
         beforeEach(() => {
-          decoration.showSegmentLength = 'always';
+          decoration.showHorizontalLengths = 'always';
         });
 
         it('should set length decoration for a non-iso counted length takeoff line', () => {

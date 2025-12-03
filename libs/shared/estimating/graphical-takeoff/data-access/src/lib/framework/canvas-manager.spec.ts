@@ -569,8 +569,8 @@ describe('CanvasManager', () => {
         maxZoomLevel: 22,
         perimeterText: 'Perimetru',
         polarCountEnabled: false,
-        showAdderAndElevation: 'whenSelected',
-        showSegmentLength: 'never',
+        showVerticalLengths: 'whenSelected',
+        showHorizontalLengths: 'never',
         snapAngles: [0, 90, 180, 270],
         stickyNoteText: 'Nota',
       });
@@ -583,8 +583,8 @@ describe('CanvasManager', () => {
       expect(Config.MAX_ZOOM_LEVEL).toBe(22);
       expect(Config.perimeter).toBe('Perimetru');
       expect(PolarUtils.polarCountEnabled).toBeFalse();
-      expect(decoration.showAdderAndElevation).toBe('whenSelected');
-      expect(decoration.showSegmentLength).toBe('never');
+      expect(decoration.showVerticalLengths).toBe('whenSelected');
+      expect(decoration.showHorizontalLengths).toBe('never');
       expect(Config.snapAngles).toEqual([0, 90, 180, 270]);
       expect(ActiveCanvas.stickyNoteText).toBe('Nota');
     });

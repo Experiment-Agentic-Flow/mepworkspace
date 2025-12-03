@@ -33,8 +33,8 @@ export default class Decoration {
     private localizationUtilities: LocalizationUtilities
   ) {}
 
-  showSegmentLength: 'always' | 'whenSelected' | 'never' = 'whenSelected';
-  showAdderAndElevation: 'always' | 'whenSelected' = 'always';
+  showHorizontalLengths: 'always' | 'whenSelected' | 'never' = 'whenSelected';
+  showVerticalLengths: 'always' | 'whenSelected' = 'always';
 
   static getDefaultOptions() {
     const options: Partial<FabricDecoration> = {
@@ -185,7 +185,7 @@ export default class Decoration {
           showDecoration = false;
         } else if (
           decoration.persist &&
-          this.showAdderAndElevation === 'always' &&
+          this.showVerticalLengths === 'always' &&
           [DecorationSpecialTypes.adderDecoration, DecorationSpecialTypes.elevationDecoration].includes(
             decoration.specialType
           )
@@ -231,7 +231,7 @@ export default class Decoration {
             decoration.specialType === DecorationSpecialTypes.adderDecoration ||
             decoration.specialType === DecorationSpecialTypes.elevationDecoration
           ) {
-            visible = Boolean(_this.showAdderAndElevation === 'always' || objDecorated.visibleDecorations);
+            visible = Boolean(_this.showVerticalLengths === 'always' || objDecorated.visibleDecorations);
           } else if (decoration.specialType === DecorationSpecialTypes.textDecoration) {
             visible = Boolean(Config.showPointText);
           }
@@ -422,7 +422,7 @@ export default class Decoration {
         (obj.groupType === AnnotationGroupType.lengthTakeoff &&
           obj.counted &&
           !obj.isIsometric &&
-          this.showSegmentLength === 'always')
+          this.showHorizontalLengths === 'always')
       ) {
         const lengthText = this.drawLengthText();
         this.attach(obj, lengthText, true);
