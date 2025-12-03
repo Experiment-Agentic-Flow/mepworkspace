@@ -76,7 +76,7 @@ export class ConnectFileProcessor {
       } else {
         // Convert and group 3D elements
         const convertedItem = this.convertItemPropertyValues(item, processingRequest.isMetricJob, psetDefMap);
-        groups = this.addItemToGroup(convertedItem, processingRequest.groupBy, processingRequest.modelId, groups);
+        groups = this.addItemToGroup(convertedItem, processingRequest.groupBy, processingRequest.modelId, processingRequest.estimateId, groups);
       }
     }
 
@@ -138,6 +138,7 @@ export class ConnectFileProcessor {
    * @param item The ConnectFileItem to add to a group
    * @param groupBy Array of property keys to use when building the composite key
    * @param modelId Model ID to assign to the jobModelId field
+   * @param estimateId Estimate ID to assign to the estimateId field
    * @param groups Existing map of grouped items to update
    * @returns Updated map with the item added to its appropriate group
    */
@@ -145,6 +146,7 @@ export class ConnectFileProcessor {
     item: ConnectFileItem,
     groupBy: Array<keyof ConnectFileItem>,
     modelId: string,
+    estimateId: string,
     groups: Map<string, ConnectFileItem[]>
   ): Map<string, ConnectFileItem[]> {
     // Create composite key from all groupBy fields
@@ -155,13 +157,15 @@ export class ConnectFileProcessor {
       groups.set(compositeKey, []);
     }
 
-    // const estimateId = this.estimatesApi.selectedEstimateId();
-
     // Add model ID and estimate ID to the item
-    const itemWithModelId = modelId ? { ...item, jobModelId: modelId } : item;
+    const itemWithIds = {
+      ...item,
+      ...(modelId && { jobModelId: modelId }),
+      ...(estimateId && { estimateId: estimateId })
+    };
 
     // Add to group
-    groups.get(compositeKey).push(itemWithModelId);
+    groups.get(compositeKey).push(itemWithIds);
     return groups;
   }
 
@@ -281,6 +285,12 @@ export class ConnectFileProcessor {
           return childItem;
         })
         .filter((item) => item !== null);
+
+      // Guard: Skip header creation if all children were deleted/filtered out
+      if (childItems.length === 0) {
+        return; // No valid children, skip this group entirely
+      }
+
       // Add child items to result
       result.push(...childItems);
 

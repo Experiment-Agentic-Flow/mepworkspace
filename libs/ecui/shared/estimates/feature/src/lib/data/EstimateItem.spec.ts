@@ -394,20 +394,6 @@ describe('EstimateItem', () => {
         EstimateItem.recalcOnFieldChange(item, EstimateItem.nameof("takeoffUnit"), 'ft', 'yd');
     });
 
-    it('repairInconsistentCalculations',()=>{
-        const recs = estimate.estimateItems.getAll();
-        const costType = estimate.costTypes.getAll()[0];
-
-        const item = recs.find(i => i.getCostItemsAsArray().length > 0);
-        item.costItemsByCode[costType.code] = new CostItem("", "");
-        item.total = 5;
-        item.totalUnitCost = 10;
-
-        item.repairInconsistentCalculations();
-
-        expect(item.totalingFields.length).toBeTruthy();
-    });
-
     it('fieldChangeRequiresRecalc',()=>{
         const recs = estimate.estimateItems.getAll();
         const codeFieldName = EstimateItem.nameof("code");

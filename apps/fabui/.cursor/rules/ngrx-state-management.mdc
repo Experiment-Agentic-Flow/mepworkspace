@@ -9,7 +9,7 @@ alwaysApply: true
 
 ```typescript
 // ✅ CORRECT: Use Facade
-import { DataAccessFacade } from '@hcworkspace/fabui/learning/data-access';
+import { DataAccessFacade } from '@hcworkspace/fabui/shared/data-access';
 
 @Component({...})
 export class WorkPackagesComponent {
@@ -47,7 +47,7 @@ export class WorkPackagesComponent {
 **Pattern:** Action, Success, Failure
 
 ```typescript
-// libs/fabui/learning/data-access/src/lib/+state/actions.ts
+// libs/fabui/sandbox/data-access/src/lib/+state/actions.ts
 import { createAction, props } from '@ngrx/store';
 import { WorkPackage } from '../models/work-package.model';
 
@@ -75,7 +75,7 @@ export const getWorkPackagesFailure = createAction(
 ### 2. Define State Shape & Reducer
 
 ```typescript
-// libs/fabui/learning/data-access/src/lib/+state/reducer.ts
+// libs/fabui/sandbox/data-access/src/lib/+state/reducer.ts
 import { createReducer, on } from '@ngrx/store';
 import { WorkPackage } from '../models/work-package.model';
 import * as DataAccessActions from './actions';
@@ -132,7 +132,7 @@ export const dataAccessReducer = createReducer(
 ### 3. Create Effects (Side Effects)
 
 ```typescript
-// libs/fabui/learning/data-access/src/lib/+state/effects.ts
+// libs/fabui/sandbox/data-access/src/lib/+state/effects.ts
 import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { catchError, map, mergeMap, of } from 'rxjs';
@@ -174,7 +174,7 @@ export class DataAccessEffects {
 ### 4. Create Selectors
 
 ```typescript
-// libs/fabui/learning/data-access/src/lib/+state/selectors.ts
+// libs/fabui/sandbox/data-access/src/lib/+state/selectors.ts
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { DataAccessState, FABUI_FEATURE_KEY } from './reducer';
 
@@ -210,7 +210,7 @@ export const sampleQuery = {
 ### 5. Create Facade (The Interface)
 
 ```typescript
-// libs/fabui/learning/data-access/src/lib/+state/facade.ts
+// libs/fabui/sandbox/data-access/src/lib/+state/facade.ts
 import { Injectable } from '@angular/core';
 import { select, Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
@@ -247,7 +247,7 @@ export class DataAccessFacade {
 ### 6. Export Everything
 
 ```typescript
-// libs/fabui/learning/data-access/src/index.ts
+// libs/fabui/sandbox/data-access/src/index.ts
 export * from './lib/+state/actions';
 export * from './lib/+state/effects';
 export * from './lib/+state/facade';        // ⭐ Export Facade
@@ -267,7 +267,7 @@ export * from './lib/models/work-package.model';
 ```typescript
 import { Component, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { DataAccessFacade, WorkPackage } from '@hcworkspace/fabui/learning/data-access';
+import { DataAccessFacade, WorkPackage } from '@hcworkspace/fabui/shared/data-access';
 
 @Component({
   selector: 'fabui-work-packages',
@@ -354,7 +354,7 @@ ngOnDestroy() {
 
 ```typescript
 // ❌ WRONG
-import * as DataAccessActions from '@hcworkspace/fabui/learning/data-access';
+import * as DataAccessActions from '@hcworkspace/fabui/shared/data-access';
 
 this.store.dispatch(DataAccessActions.getWorkPackages());
 ```

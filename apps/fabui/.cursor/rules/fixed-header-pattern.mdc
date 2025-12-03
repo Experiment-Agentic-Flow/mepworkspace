@@ -1,7 +1,7 @@
 # Fixed Header Implementation Pattern for FAB UI
 
 > **Last Updated:** November 13, 2025  
-> **Reference Implementation:** `libs/fabui/learning/feature/src/lib/components/projects/projects.component.*`
+> **Reference Implementation:** `libs/fabui/sandbox/feature/src/lib/components/projects/projects.component.*`
 
 ## 🎯 Overview
 
@@ -336,8 +336,8 @@ The sticky header pattern is **responsive by default**, but you should adjust pa
 ## 📚 Example Implementation
 
 See the complete working example in:
-- **HTML:** `libs/fabui/learning/feature/src/lib/components/projects/projects.component.html`
-- **SCSS:** `libs/fabui/learning/feature/src/lib/components/projects/projects.component.scss`
+- **HTML:** `libs/fabui/sandbox/feature/src/lib/components/projects/projects.component.html`
+- **SCSS:** `libs/fabui/sandbox/feature/src/lib/components/projects/projects.component.scss`
 
 ---
 
