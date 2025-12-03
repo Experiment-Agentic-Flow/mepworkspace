@@ -72,7 +72,7 @@ export class DimensionAnnotationToolHandler extends CanvasToolHandler {
       pointer.x,
       pointer.y,
     ]) as FabricDimensionLineAnnotation;
-    const lengthText = this.decoration.drawLengthText('');
+    const lengthText = this.decoration.drawLengthText();
     this.decoration.attach(this.line, lengthText, true);
     this.canvas.add(this.line);
 

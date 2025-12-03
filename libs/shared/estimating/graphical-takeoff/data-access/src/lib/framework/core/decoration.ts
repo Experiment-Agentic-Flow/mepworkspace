@@ -59,10 +59,14 @@ export default class Decoration {
     return textDecoration as FabricDecoration<fabric.Text>;
   }
 
-  drawLengthText(text: string, options?: any) {
-    const properties: Partial<FabricDecoration> = extend(Decoration.getDefaultOptions(), options);
+  /**
+   * @note Initial text value is empty. Calls to `updateDecorations(true)` or `showDecorations(true)` will update the
+   * length text value to the decorated object's length.
+   */
+  drawLengthText() {
+    const properties = Decoration.getDefaultOptions();
 
-    const textDecoration = new fabric.LengthDecoration(text, properties as any);
+    const textDecoration = new fabric.LengthDecoration('', properties as any);
     return textDecoration as FabricDecoration<fabric.LengthDecoration>;
   }
 
@@ -420,7 +424,7 @@ export default class Decoration {
           !obj.isIsometric &&
           this.showSegmentLength === 'always')
       ) {
-        const lengthText = this.drawLengthText('');
+        const lengthText = this.drawLengthText();
         this.attach(obj, lengthText, true);
         obj.showDecorations(true);
       }

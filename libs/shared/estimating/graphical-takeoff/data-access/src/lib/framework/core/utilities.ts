@@ -617,8 +617,7 @@ export default class Utilities implements OnDestroy {
         !obj.isIsometric
       ) {
         if (!obj.decorations) {
-          const objectLengthFormatted = this.localizationUtilities.localizeNumber(obj.length);
-          const lengthTextObj = this.decoration.drawLengthText(objectLengthFormatted, { groupType: obj.groupType });
+          const lengthTextObj = this.decoration.drawLengthText();
           this.decoration.attach(obj, lengthTextObj, isDimensionLine);
         }
 
