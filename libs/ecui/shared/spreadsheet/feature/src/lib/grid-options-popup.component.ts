@@ -16,7 +16,9 @@ export class GridOptionsPopupComponent implements OnDestroy {
   private _gridOptions: GridOptions = new GridOptions();
   @Input() 
   set gridOptions(options: GridOptions) {
-    this._gridOptions = GridOptionsPopupComponent.deepCopy(options);
+    this._gridOptions = {
+      ...options
+    };
   }
   get gridOptions() {
     return this._gridOptions;
@@ -88,19 +90,4 @@ export class GridOptionsPopupComponent implements OnDestroy {
         break;
     }
   }
-
-  static deepCopy(source: any): any {
-    return Array.isArray(source)
-    ? source.map(item => this.deepCopy(item))
-    : source instanceof Date
-    ? new Date(source.getTime())
-    : source && typeof source === 'object'
-    ? Object.getOwnPropertyNames(source).reduce((o, prop) => {
-       Object.defineProperty(o, prop, Object.getOwnPropertyDescriptor(source, prop));
-       o[prop] = this.deepCopy(source[prop]);
-       return o;
-       }, Object.create(Object.getPrototypeOf(source)))
-    : source;
-  }
-
 }
