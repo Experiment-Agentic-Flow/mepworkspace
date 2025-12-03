@@ -30,7 +30,7 @@ import { CanvasToolHandler } from './tool.handler';
 export class DimensionAnnotationToolHandler extends CanvasToolHandler {
   private readonly annotationSaveProcessor = inject(AnnotationSaveProcessor);
   private readonly connection = inject(Connection);
-  private readonly decoration = inject(Decoration);
+  private readonly decoration: Decoration = inject(Decoration);
   private readonly objectFactory = inject(ObjectFactory);
   private readonly utilities = inject(Utilities);
   private readonly workspaceUtil = inject(WorkspaceUtil);
@@ -72,7 +72,7 @@ export class DimensionAnnotationToolHandler extends CanvasToolHandler {
       pointer.x,
       pointer.y,
     ]) as FabricDimensionLineAnnotation;
-    const lengthText = this.decoration.drawLengthText('');
+    const lengthText = this.decoration.drawLengthText();
     this.decoration.attach(this.line, lengthText, true);
     this.canvas.add(this.line);
 
@@ -144,7 +144,6 @@ export class DimensionAnnotationToolHandler extends CanvasToolHandler {
     this.line.length = calcLength;
 
     if ('decorations' in this.line && this.line.decorations) {
-      this.line.updateDecorations(true);
       this.line.showDecorations(true);
     }
 
