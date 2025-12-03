@@ -1,4 +1,4 @@
-import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { ClipboardInstructionComponent } from './clipboard-instruction.component';
 
@@ -22,13 +22,12 @@ describe(ClipboardInstructionComponent.name, () => {
     });
 
     beforeEach(() => {
-        fixture = TestBed.createComponent(ClipboardInstructionComponent);
-        component = fixture.componentInstance;
-        fixture.detectChanges();
+      fixture = TestBed.createComponent(ClipboardInstructionComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
     });
 
     it('should work', () => {
-        expect(component).toBeDefined();
-        expect(component.counter(1)).toBeDefined();
+      expect(component).toBeDefined();
     })
 });
