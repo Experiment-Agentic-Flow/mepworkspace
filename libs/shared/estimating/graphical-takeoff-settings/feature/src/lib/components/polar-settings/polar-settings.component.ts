@@ -24,7 +24,9 @@ export class PolarSettingsComponent implements OnChanges {
   ];
 
   @Input() polarSettingsViewModel: PolarSettings;
-  @Output() polarSettingsChanged: EventEmitter<any> = new EventEmitter();
+  @Output() polarSettingsChanged: EventEmitter<{ value: { polarSettings: PolarSettings } }> = new EventEmitter<{
+    value: { polarSettings: PolarSettings };
+  }>();
   constructor(
     public formBuilder: FormBuilder,
     private translocoService: TranslocoService
@@ -33,7 +35,6 @@ export class PolarSettingsComponent implements OnChanges {
   ngOnChanges(changes: SimpleChanges) {
     if (changes.polarSettingsViewModel?.currentValue) {
       this.createPolarSettingsForm();
-      this.polarFormValuesChanges();
     }
   }
 

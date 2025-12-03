@@ -357,7 +357,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy, AfterViewChecked
 
     this.costLibraryFacade.allCostlibraries$.pipe(takeUntil(this.unsubscribe)).subscribe((costLibraries) => {
       this.loadLibraries = false;
-      this.costLibraries = costLibraries.sort((a, b) => FieldUtils.compareStrings(a.name, b.name));
+      this.costLibraries = [...costLibraries].sort((a, b) => FieldUtils.compareStrings(a.name, b.name));
       this.initMergeDropdown();
     });
 

@@ -12,7 +12,7 @@ import { Objects3DIdentifier } from '../../models/objects-3D-Identifier';
 export enum QuantityTakeoffManagerActionTypes {
   RowSelected = '[Quantity Takeoff Manager] Selected Row',
   ClearRowSelection = '[Quantity Takeoff Manager] Clear Row Selection',
-  ResetQuantityTakeoffIdsAndIsTakeoffItemDeleted = '[Quantity Takeoff Manager] Reset Quantity Takeoff Ids And Is Takeoff Item Deleted',
+  ResetIsTakeoffItemDeleted = '[Quantity Takeoff Manager] Reset Is Takeoff Item Deleted',
   LoadTakeoffManager = '[Quantity Takeoff Manager] Load Takeoff Manager',
   TakeoffManagerLoadedSuccess = '[Quantity Takeoff Manager] Takeoff Manager Loaded Success',
   ResetIsTakeoffManagerLoaded = '[Quantity Takeoff Manager] Reset Is Takeoff Manager Loaded',
@@ -58,9 +58,10 @@ export const clearRowSelection = createAction(
   QuantityTakeoffManagerActionTypes.ClearRowSelection
 );
 
-export const resetQuantityTakeoffIdsAndIsTakeoffItemDeleted = createAction(
-  QuantityTakeoffManagerActionTypes.ResetQuantityTakeoffIdsAndIsTakeoffItemDeleted
+export const resetIsTakeoffItemDeleted = createAction(
+  QuantityTakeoffManagerActionTypes.ResetIsTakeoffItemDeleted
 );
+
 export const loadTakeoffManager = createAction(
   QuantityTakeoffManagerActionTypes.LoadTakeoffManager
 );
@@ -72,11 +73,10 @@ export const resetIsTakeoffManagerLoaded = createAction(
 );
 export const itemDelete = createAction(
   QuantityTakeoffManagerActionTypes.ItemDelete, 
-  props<{ deleteRequest: ChangeSetUpdateRequest }>()
+  props<{ id: string; parentToUpdate?: ConnectFileItem }>()
 );
 export const takeoffEntryDeleteSuccess = createAction(
-  QuantityTakeoffManagerActionTypes.TakeoffEntryDeleteSuccess,
-  props<{ quantityTakeoffIds?: string[] }>()
+  QuantityTakeoffManagerActionTypes.TakeoffEntryDeleteSuccess
 );
 export const takeoffEntryDeleteFailure = createAction(
   QuantityTakeoffManagerActionTypes.TakeoffEntryDeleteFailure,
@@ -211,5 +211,5 @@ export const addTakeoffEntryFailure = createAction(
 
 export const deleteManualTakeoff = createAction(
   QuantityTakeoffManagerActionTypes.DeleteManualTakeoff,
-  props<{ id: string }>()
+  props<{ id: string; parentToUpdate?: ConnectFileItem }>()
 );
