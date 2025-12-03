@@ -94,7 +94,6 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   private unsubscribe$ = new Subject<void>();
   private isColumnFilterActive = false;
   takeoffItems: DataSource;
-  hasQuantityTakeoffIds: boolean;
   selectedView: View;
   allActivePropertiesView: View;
   isGridEdited: boolean;
@@ -185,7 +184,6 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         } else if (this.loaderEnabled) {
           this.endCustomLoading();
         } else {
-          this.hasQuantityTakeoffIds = false;
           this.quantityTakeoffManagerFacade.resetIsTakeoffManagerLoaded();
           this.isGridLoaded = true;
           this.isTakeoffItemsAvailable.next(this.takeoffItems.items().length > 0);
@@ -532,7 +530,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       store.remove(takeoffItemId);
     } catch (error) {
       console.log('Failed to Delete Item', error);
-      this.quantityTakeoffManagerFacade.resetQuantityTakeoffIdsAndIsTakeoffItemDeleted();
+      this.quantityTakeoffManagerFacade.resetIsTakeoffItemDeleted();
       this.endCustomLoading();
     }
   }
@@ -677,71 +675,27 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       }
     });
 
-    combineLatest([
-      this.quantityTakeoffManagerFacade.isTakeoffItemDeleted$,
-      this.quantityTakeoffManagerFacade.quantityTakeoffIdsForDeletion$,
-    ])
-      .pipe(
-        filter(([isTakeoffItemDeleted, _]) => isTakeoffItemDeleted === true),
-        takeUntil(this.unsubscribe$)
-      )
-      .subscribe(([, quantityTakeoffIds]) => {
-        this.hasQuantityTakeoffIds = quantityTakeoffIds?.length > 0;
-        if (this.hasQuantityTakeoffIds) {
-          this.stateService.deleteAnnotationGroupsByQuantityTakeoffIds(quantityTakeoffIds);
-        }
-        this.takeoffItems.reload().then(() => {
-          this.isTakeoffItemsAvailable.next(this.takeoffItems.items().length > 0);
-          if (!this.hasQuantityTakeoffIds) {
-            this.quantityTakeoffManagerFacade.resetQuantityTakeoffIdsAndIsTakeoffItemDeleted();
-            this.handleDeleteSuccess();
-          }
-          this.onSelectionChanged({ currentDeselectedRowKeys: [], selectedRowsData: [] });
-        });
-      });
-
-    combineLatest([
-      this.quantityTakeoffManagerFacade.isTakeoffItemDeleted$,
-      this.stateService.isAnnotationGroupDeleted$,
-    ])
-      .pipe(
-        filter(([, isAnnotationGroupDeleted]) => isAnnotationGroupDeleted === true),
-        takeUntil(this.unsubscribe$)
-      )
-      .subscribe(([isTakeoffItemDeleted]) => {
-        this.quantityTakeoffManagerFacade.resetQuantityTakeoffIdsAndIsTakeoffItemDeleted();
-        if (isTakeoffItemDeleted && this.hasQuantityTakeoffIds) {
-          this.isTakeoffItemsAvailable.next(this.takeoffItems.items().length > 0);
-          this.handleDeleteSuccess();
-        }
-      });
-
-    combineLatest([
-      this.quantityTakeoffManagerFacade.isTakeoffItemDeleted$,
-      this.stateService.isAnnotationGroupDeletionFailed$,
-    ])
-      .pipe(
-        filter(([, isAnnotationGroupDeletionFailed]) => isAnnotationGroupDeletionFailed === true),
-        takeUntil(this.unsubscribe$)
-      )
-      .subscribe(([isTakeoffItemDeleted]) => {
-        this.quantityTakeoffManagerFacade.resetQuantityTakeoffIdsAndIsTakeoffItemDeleted();
-        if (isTakeoffItemDeleted && this.hasQuantityTakeoffIds) {
-          this.toastService.error(this.translocoService.translate('quantityTakeoffFeature.deleteTakeoff.deleteFailed'));
-        }
-        this.endCustomLoading();
-      });
-
-    // Handle takeoff item deletion failure
+    // Handle takeoff item deletion (success and failure)
     this.quantityTakeoffManagerFacade.isTakeoffItemDeleted$
       .pipe(
-        takeUntil(this.unsubscribe$),
-        filter((deleted) => deleted === false)
+        filter((deleted) => deleted !== undefined),
+        takeUntil(this.unsubscribe$)
       )
-      .subscribe(() => {
-        this.toastService.error(this.translocoService.translate('quantityTakeoffFeature.deleteTakeoff.deleteFailed'));
-        this.endCustomLoading();
-        this.quantityTakeoffManagerFacade.resetQuantityTakeoffIdsAndIsTakeoffItemDeleted();
+      .subscribe((deleted) => {
+        if (deleted) {
+          // Deletion succeeded
+          this.takeoffItems.reload().then(() => {
+            this.isTakeoffItemsAvailable.next(this.takeoffItems.items().length > 0);
+            this.handleDeleteSuccess();
+            this.onSelectionChanged({ currentDeselectedRowKeys: [], selectedRowsData: [] });
+          });
+        } else {
+          // Deletion failed
+          this.toastService.error(this.translocoService.translate('quantityTakeoffFeature.deleteTakeoff.deleteFailed'));
+          this.endCustomLoading();
+        }
+        
+        this.quantityTakeoffManagerFacade.resetIsTakeoffItemDeleted();
       });
 
     this.mepGridViewsApiService.isApplicationSettingsGroupExists$

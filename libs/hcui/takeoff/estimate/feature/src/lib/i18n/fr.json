@@ -21,6 +21,7 @@
   "linkButtonTooltip": "Associer un article à une annotation",
   "automaticBendUnlinkButtonToolTip": "Pour dissocier cet article, sélectionnez l'article de longueur correspondant",
   "disabledLinkButtonTooltip": "Pour associer un article à une annotation, sélectionnez un article non associé",
+  "typicalsDisabledLinkButtonTooltip": "Typiques ne peuvent pas être liés à des annotations",
   "disabledEditAssemblyDesignationOrTypicalButtonTooltip": "Pour modifier un assemblage, un type ou une désignation, sélectionnez l'un des éléments suivants",
   "disabledEditAssemblyOrDesignationButtonTooltip": "Pour modifier un assemblage ou une désignation, sélectionnez l'un des éléments suivants",
   "disabledEditAssemblyOrTypicalButtonTooltip": "Pour modifier un assemblage ou un type, sélectionnez l'un des éléments suivants",
