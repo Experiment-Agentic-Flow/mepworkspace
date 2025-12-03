@@ -110,7 +110,8 @@ describe('ImageAnnotationProcessor', () => {
         const baseTime = new Date();
 
         const file = fileWithAcceptedExtension as File;
-        projectFilesFacade.uploadFileToFolderByName = jest.fn()
+        projectFilesFacade.uploadFileToFolderByName = jest
+          .fn()
           .mockName('projectFilesFacade.uploadFileToFolderByName')
           .mockReturnValue('connect-file-id');
 
@@ -119,9 +120,7 @@ describe('ImageAnnotationProcessor', () => {
         expect(mepToastService.warning).not.toHaveBeenCalled();
         expect(projectFilesFacade.uploadFileToFolderByName).toHaveBeenCalledTimes(1);
 
-        const uploadFileToFolderByNameArgs = jest.spyOn(
-          projectFilesFacade, 'uploadFileToFolderByName'
-        ).mock.lastCall;
+        const uploadFileToFolderByNameArgs = jest.spyOn(projectFilesFacade, 'uploadFileToFolderByName').mock.lastCall;
         expect(uploadFileToFolderByNameArgs).toBeArrayOfSize(2);
 
         const fileArg = uploadFileToFolderByNameArgs[0];
@@ -154,7 +153,8 @@ describe('ImageAnnotationProcessor', () => {
 
     it('should NOT save annotation if upload failed', async () => {
       const file = { name: 'test-file-name.png' } as File;
-      projectFilesFacade.uploadFileToFolderByName = jest.fn()
+      projectFilesFacade.uploadFileToFolderByName = jest
+        .fn()
         .mockName('projectFilesFacade.uploadFileToFolderByName')
         .mockReturnValue(undefined);
 
@@ -167,7 +167,8 @@ describe('ImageAnnotationProcessor', () => {
 
     it('should save annotation after uploading the file successfully', async () => {
       const file = { name: 'test-file-name.png' } as File;
-      projectFilesFacade.uploadFileToFolderByName = jest.fn()
+      projectFilesFacade.uploadFileToFolderByName = jest
+        .fn()
         .mockName('projectFilesFacade.uploadFileToFolderByName')
         .mockReturnValue('connect-file-id');
       imageService.loadImageFromFile = jest.fn().mockImplementation((file) => {
@@ -175,8 +176,9 @@ describe('ImageAnnotationProcessor', () => {
         img.id = `img-from-file_${file.name}`;
         return Promise.resolve(img);
       });
-      annotationsFacade.setPendingAnnotationGroup = jest.fn().mockImplementation(
-        (group: AnnotationGroup<ImageAnnotation>) => {
+      annotationsFacade.setPendingAnnotationGroup = jest
+        .fn()
+        .mockImplementation((group: AnnotationGroup<ImageAnnotation>) => {
           // expect the image to already be cached at the time the group is set
 
           expect(fabricExtensionsConnectImageCache.storeImageInCache).toHaveBeenCalledWith(
@@ -185,8 +187,7 @@ describe('ImageAnnotationProcessor', () => {
           );
           const img = jest.spyOn(fabricExtensionsConnectImageCache, 'storeImageInCache').mock.lastCall;
           expect(img[1].id).toBe('img-from-file_test-file-name.png');
-        }
-      );
+        });
       annotationsFacade.commitPendingAnnotationGroupById = jest.fn().mockImplementation(() => {
         // expect the image to already be cached at the time the group is committed
 
@@ -203,9 +204,8 @@ describe('ImageAnnotationProcessor', () => {
       await subject.createImageAnnotation(file);
 
       // setPendingAnnotationGroup
-      const pendingAnnotationGroup = jest.spyOn(
-        annotationsFacade, 'setPendingAnnotationGroup')
-      .mock.lastCall[0] as AnnotationGroup<ImageAnnotation>;
+      const pendingAnnotationGroup = jest.spyOn(annotationsFacade, 'setPendingAnnotationGroup').mock
+        .lastCall[0] as AnnotationGroup<ImageAnnotation>;
       expect(pendingAnnotationGroup).toEqual({
         drawingId: 'test-drawing-id',
         estimateId: 'test-estimate-id',
@@ -213,6 +213,7 @@ describe('ImageAnnotationProcessor', () => {
         id: expect.any(String),
         annotations: [
           {
+            angle: 0,
             connectFileId: expect.any(String),
             drawingId: 'test-drawing-id',
             groupId: expect.any(String),

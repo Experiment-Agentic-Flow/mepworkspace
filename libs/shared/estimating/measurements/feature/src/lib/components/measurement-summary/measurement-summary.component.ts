@@ -323,10 +323,10 @@ export class MeasurementSummaryComponent {
     ];
   });
 
-  readonly hiddenColumns = linkedSignal<string[]>(() => {
-    const userSettings = this.userSettingsApi.userSettings();
-    return userSettings?.[measurementSummary_hiddenColumns_settingsKey] ?? [];
-  });
+  readonly hiddenColumns = this.userSettingsApi.linkedSetting<string[]>(
+    measurementSummary_hiddenColumns_settingsKey,
+    []
+  );
 
   private readonly gridOptionsSorting: MEPGridOptions['sorting'] = { mode: 'multiple' };
 
@@ -396,10 +396,10 @@ export class MeasurementSummaryComponent {
 
   readonly isDownloadDisabled = computed(() => !this.measurementsFacade.selectedEstimateMeasurements().length);
 
-  readonly showOnlyFromCurrentDrawing = linkedSignal<boolean>(() => {
-    const userSettings = this.userSettingsApi.userSettings();
-    return userSettings?.[measurementSummary_showOnlyFromCurrentDrawing_settingsKey] ?? false;
-  });
+  readonly showOnlyFromCurrentDrawing = this.userSettingsApi.linkedSetting(
+    measurementSummary_showOnlyFromCurrentDrawing_settingsKey,
+    false
+  );
 
   download() {
     this.measurementsFacade.downloadSummary();
@@ -411,11 +411,6 @@ export class MeasurementSummaryComponent {
 
   setShowOnlyFromCurrentDrawing(showOnlyFromCurrentDrawing: boolean) {
     this.showOnlyFromCurrentDrawing.set(showOnlyFromCurrentDrawing);
-
-    this.userSettingsApi.updateUserSettings(
-      measurementSummary_showOnlyFromCurrentDrawing_settingsKey,
-      showOnlyFromCurrentDrawing
-    );
   }
 
   onContextMenuPreparing(e: ContextMenuPreparingEvent) {
@@ -565,8 +560,6 @@ export class MeasurementSummaryComponent {
     this.hiddenColumns.update((columns) => {
       const updatedColumns = columns.filter((column) => !visibleColumns.includes(column));
       const updatedHiddenColumns = [...updatedColumns, ...hiddenColumns];
-
-      this.userSettingsApi.updateUserSettings(measurementSummary_hiddenColumns_settingsKey, updatedHiddenColumns);
 
       return updatedHiddenColumns;
     });

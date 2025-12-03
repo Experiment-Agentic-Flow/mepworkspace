@@ -1,68 +1,66 @@
-import { NgModule } from '@angular/core';
-import { BrowserModule } from '@angular/platform-browser';
-import { RouterModule } from '@angular/router';
-import { AppComponent } from './app.component';
-import { AppRoutingModule } from './app-routing.module';
 import { CommonModule } from '@angular/common';
 import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
-import { provideTransloco, TranslocoModule } from '@jsverse/transloco';
-import { provideTranslocoLocale, TranslocoLocaleModule } from '@jsverse/transloco-locale';
+import { NgModule } from '@angular/core';
+import { BrowserModule } from '@angular/platform-browser';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
-import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
-import * as env from '../environments/environment';
+import { RouterModule } from '@angular/router';
+import { ServiceWorkerModule } from '@angular/service-worker';
 import {
   HttpInterceptService,
   MepAuthenticateEffects,
   SharedMepAuthenticateDataAccessModule,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { TranslocoHttpLoader, getTranslocoConfig } from './transloco-root.module';
-import { EffectsModule } from '@ngrx/effects';
-import { StoreModule } from '@ngrx/store';
-import { mepAuthenticateDataAccessConfig } from './module-configs/mep-authenticate-data-access.config';
-import { TERMS_CONFIG_COMMON_TAG } from '@hcworkspace/shared/platform/terms-of-service/tokens';
-import { metaReducers, reducers } from './+state/app.reducer';
-import { ServiceWorkerModule } from '@angular/service-worker';
-import {
-  NAVIGATION_STATE_SERVICE,
-  SharedApplicationNavigationFeatureModule,
-} from '@hcworkspace/shared/application/navigation/feature';
-import { SharedApplicationNavigationDataAccessModule } from '@hcworkspace/shared/application/navigation/data-access';
-import { navigationConfig } from './module-configs/navigation.config';
-import { NavigationStateService } from './module-services/navigation-state.service';
-import { SharedMepLicenseFeatureModule } from '@hcworkspace/shared/platform/mep-license/feature';
-import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { mepLicenseConfig } from './module-configs/mep-license.config';
-import { SharedFeatureFlagsDataAccessModule } from '@hcworkspace/shared/feature-flags/data-access';
-import { featureFlagsConfig } from './module-configs/feature-flags.config';
-import {
-  SharedTermsOfServiceDataAccessModule,
-  StateService as TermsStateServiceInterface,
-} from '@hcworkspace/shared/platform/terms-of-service/data-access';
-import { TermsStateService } from './module-services/terms-state.service';
 import { SharedApplicationSettingsDataAccessModule } from '@hcworkspace/shared/application-settings/data-access';
-import { applicationSettingsConfig } from './module-configs/application-settings.config';
-import { LoginOrchestrationEffects } from './+state/login-orchestration/login-orchestration.effects';
 import {
   SharedApplicationLoginOrchestrationDataAccessModule,
   StateService as SharedLoginOrchestrationStateServiceInterface,
 } from '@hcworkspace/shared/application/login-orchestration/data-access';
-import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
-import { StoreDevtoolsModule } from '@ngrx/store-devtools';
-import { SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
+import { SharedApplicationNavigationDataAccessModule } from '@hcworkspace/shared/application/navigation/data-access';
+import {
+  NAVIGATION_STATE_SERVICE,
+  SharedApplicationNavigationFeatureModule,
+} from '@hcworkspace/shared/application/navigation/feature';
+import { SharedFeatureFlagsDataAccessModule } from '@hcworkspace/shared/feature-flags/data-access';
 import { SharedPlatformGainsightUtilModule } from '@hcworkspace/shared/platform/gainsight/util';
+import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { SharedMepLicenseFeatureModule } from '@hcworkspace/shared/platform/mep-license/feature';
+import {
+  SharedTermsOfServiceDataAccessModule
+} from '@hcworkspace/shared/platform/terms-of-service/data-access';
+import { TERMS_CONFIG_COMMON_TAG } from '@hcworkspace/shared/platform/terms-of-service/tokens';
+import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
+import { SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { LOGGER_CONFIG } from '@hcworkspace/shared/utilities/logger';
 import { SxmobileProjectsDataAccessModule } from '@hcworkspace/sxmobile/projects/data-access';
 import { SxmobileProjectsFeatureModule } from '@hcworkspace/sxmobile/projects/feature';
-import { AppEndpointModule } from './app-endpoint.module';
-import { DxSelectBoxModule, DxTemplateModule } from 'devextreme-angular';
-import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { SxmobileQuickListFeatureModule } from '@hcworkspace/sxmobile/quick-list/feature';
 import { SxmobileRequisitionsDataAccessModule } from '@hcworkspace/sxmobile/requisitions/data-access';
 import { SxmobileRequisitionsFeatureModule } from '@hcworkspace/sxmobile/requisitions/feature';
-import { SxmobileQuickListFeatureModule } from '@hcworkspace/sxmobile/quick-list/feature';
-import { NavigationBarComponent } from './navigation-bar/navigation-bar.component';
 import { SxmobileSharedFeatureModule } from '@hcworkspace/sxmobile/shared/feature';
-import { ErrorHandlingInterceptorService } from './module-services/error-handling-interceptor.service';
-import { LOGGER_CONFIG } from '@hcworkspace/shared/utilities/logger';
+import { provideTransloco, TranslocoModule } from '@jsverse/transloco';
+import { provideTranslocoLocale, TranslocoLocaleModule } from '@jsverse/transloco-locale';
+import { EffectsModule } from '@ngrx/effects';
+import { StoreModule } from '@ngrx/store';
+import { StoreDevtoolsModule } from '@ngrx/store-devtools';
+import { DxSelectBoxModule, DxTemplateModule } from 'devextreme-angular';
 import LogRocket from 'logrocket';
+import * as env from '../environments/environment';
+import { metaReducers, reducers } from './+state/app.reducer';
+import { LoginOrchestrationEffects } from './+state/login-orchestration/login-orchestration.effects';
+import { AppEndpointModule } from './app-endpoint.module';
+import { AppRoutingModule } from './app-routing.module';
+import { AppComponent } from './app.component';
+import { applicationSettingsConfig } from './module-configs/application-settings.config';
+import { featureFlagsConfig } from './module-configs/feature-flags.config';
+import { mepAuthenticateDataAccessConfig } from './module-configs/mep-authenticate-data-access.config';
+import { mepLicenseConfig } from './module-configs/mep-license.config';
+import { navigationConfig } from './module-configs/navigation.config';
+import { ErrorHandlingInterceptorService } from './module-services/error-handling-interceptor.service';
+import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
+import { NavigationStateService } from './module-services/navigation-state.service';
+import { NavigationBarComponent } from './navigation-bar/navigation-bar.component';
+import { getTranslocoConfig, TranslocoHttpLoader } from './transloco-root.module';
 
 @NgModule({
   declarations: [AppComponent, NavigationBarComponent],
@@ -167,7 +165,6 @@ import LogRocket from 'logrocket';
       provide: NAVIGATION_STATE_SERVICE,
       useExisting: NavigationStateService,
     },
-    { provide: TermsStateServiceInterface, useExisting: TermsStateService },
     { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
   ],
   bootstrap: [AppComponent],

@@ -44,7 +44,7 @@ describe(PrintOptionComponent.name, () => {
     expect(component.printOptions.useSpreadsheetColors).toBeTruthy();    
     component.onOk();
 
-    const spy = spyOn(component.close, 'emit');
+    const spy = jest.spyOn(component.close, 'emit');
     component.onKeyDown({ key: KeyboardEventKey.ArrowLeft } as KeyboardEvent);
 
     component.onKeyDown({ key: KeyboardEventKey.Escape } as KeyboardEvent);

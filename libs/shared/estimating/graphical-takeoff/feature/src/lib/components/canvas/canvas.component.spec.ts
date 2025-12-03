@@ -1,7 +1,7 @@
 import { Component, Input, signal } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, flush, tick } from '@angular/core/testing';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
-import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { SharedGraphicalTakeoffSettingsApi } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
 import {
   CanvasSettings,
@@ -10,7 +10,6 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
-  AnnotationReverter,
   CanvasManager,
   SharedGraphicalTakeoffFacade,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
@@ -18,7 +17,7 @@ import { CanvasTool, MODES, scaleCalibrationToolName } from '@hcworkspace/shared
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockService } from 'ng-mocks';
-import { EMPTY, NEVER, Subject, of } from 'rxjs';
+import { EMPTY, Subject, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { CanvasComponent } from './canvas.component';
 import { IntervalUtils } from './interval-utils';
@@ -39,7 +38,6 @@ describe('CanvasComponent', () => {
     polarCountEnabled: false,
   };
 
-  let annotationReverter: AnnotationReverter;
   let annotationsApi: AnnotationsApi;
 
   let intervalUtils: IntervalUtils;
@@ -56,10 +54,6 @@ describe('CanvasComponent', () => {
   }
 
   beforeEach(() => {
-    annotationReverter = MockService(AnnotationReverter);
-    spyOnAllFunctions(annotationReverter);
-    annotationReverter.annotationsReverted$ = NEVER;
-
     canvasManager = MockService(CanvasManager);
     spyOnAllFunctions(canvasManager);
 
@@ -86,6 +80,9 @@ describe('CanvasComponent', () => {
       },
       canvasTool: signal(undefined),
       canvasMode: signal(MODES.select),
+      get reloadAnnotationsOnCanvas$() {
+        return EMPTY;
+      },
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
@@ -118,13 +115,12 @@ describe('CanvasComponent', () => {
         }),
       ],
       providers: [
-        { provide: CanvasManager, useValue: canvasManager },
-        { provide: AnnotationReverter, useFactory: () => annotationReverter },
         { provide: AnnotationsApi, useValue: annotationsApi },
-        { provide: StateService, useValue: stateService },
+        { provide: CanvasManager, useValue: canvasManager },
+        { provide: IntervalUtils, useValue: intervalUtils },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: SharedGraphicalTakeoffSettingsApi, useValue: sharedGraphicalTakeoffSettingsApi },
-        { provide: IntervalUtils, useValue: intervalUtils },
+        { provide: StateService, useValue: stateService },
       ],
     }).compileComponents();
   });
@@ -209,24 +205,6 @@ describe('CanvasComponent', () => {
       expect(options.activeUserName).toBe('');
     }));
 
-    it('should clear selection and bind objects when annotations are reverted', fakeAsync(() => {
-      const annotationsRevertedSubject = new Subject<void>();
-      annotationReverter.annotationsReverted$ = annotationsRevertedSubject;
-
-      createComponent().ngOnInit();
-      tick();
-
-      expect(canvasManager.clearSelection).not.toHaveBeenCalled();
-      expect(canvasManager.bindConnectedObjects).not.toHaveBeenCalled();
-      expect(canvasManager.bindObjectDecorations).not.toHaveBeenCalled();
-
-      annotationsRevertedSubject.next();
-
-      expect(canvasManager.clearSelection).toHaveBeenCalled();
-      expect(canvasManager.bindConnectedObjects).toHaveBeenCalled();
-      expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
-    }));
-
     [true, false].forEach((testValue) => {
       it('should get showSegmentLength from stateService and set value to options object', fakeAsync(() => {
         const stateService = TestBed.inject(StateService);
@@ -235,7 +213,7 @@ describe('CanvasComponent', () => {
         createComponent().ngOnInit();
         tick();
         fixture.detectChanges();
-        expect(component.canvasManager.setShowSegmentLength).toHaveBeenCalledWith(testValue);
+        expect(canvasManager.setShowSegmentLength).toHaveBeenCalledWith(testValue);
       }));
     });
 
@@ -260,7 +238,7 @@ describe('CanvasComponent', () => {
         component.ngOnInit();
         tick();
         fixture.detectChanges();
-        expect(component.canvasManager.setAllObjectsSelectionBehavior).not.toHaveBeenCalled();
+        expect(canvasManager.setAllObjectsSelectionBehavior).not.toHaveBeenCalled();
       }));
 
       it('should reset all annotations selection behavior when detached window is NOT used', fakeAsync(() => {
@@ -271,7 +249,7 @@ describe('CanvasComponent', () => {
         createComponent().ngOnInit();
         tick();
         fixture.detectChanges();
-        expect(component.canvasManager.setAllObjectsSelectionBehavior).toHaveBeenCalled();
+        expect(canvasManager.setAllObjectsSelectionBehavior).toHaveBeenCalled();
       }));
     });
   });
@@ -341,7 +319,7 @@ describe('CanvasComponent', () => {
 
     expect(component.currentViewport.height).toEqual(42);
     expect(component.currentViewport.width).toEqual(4242);
-    expect(component.canvasManager.setViewport).toHaveBeenCalledWith({ width: 4242, height: 42 });
+    expect(canvasManager.setViewport).toHaveBeenCalledWith({ width: 4242, height: 42 });
   });
 
   describe('foreground canvas status', () => {
@@ -454,5 +432,23 @@ describe('CanvasComponent', () => {
     calculateCanvasViewPortSubject.next({});
 
     expect(setCanvasViewPortSpy).toHaveBeenCalled();
+  });
+
+  it('should reload annotations on canvas when the reloadAnnotationsOnCanvas$ emits', () => {
+    const reloadAnnotationsOnCanvas$ = new Subject<void>();
+    jest
+      .spyOn(sharedGraphicalTakeoffFacade, 'reloadAnnotationsOnCanvas$', 'get')
+      .mockReturnValue(reloadAnnotationsOnCanvas$);
+
+    const annotationGroups = [{ id: 'test-group-id' }] as AnnotationGroup[];
+
+    createComponent();
+    fixture.componentRef.setInput('annotationGroups', annotationGroups);
+    fixture.detectChanges();
+
+    jest.spyOn(canvasManager, 'loadAnnotations').mockClear();
+    reloadAnnotationsOnCanvas$.next();
+
+    expect(canvasManager.loadAnnotations).toHaveBeenCalledWith(annotationGroups);
   });
 });

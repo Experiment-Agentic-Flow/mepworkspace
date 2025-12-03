@@ -1,6 +1,10 @@
 /* You can add global styles to this file, and also import other style files */
 @import '@trimble-oss/moduswebcomponents/modus-wc-styles.css';
 
+:root {
+  --modus-wc-font-family: "Open Sans","Segoe UI","Noto Sans","San Francisco","Helvetica","Arial",sans-serif,;
+}
+
 .dx-overlay-content[role='tooltip'] {
   color: white;
   background-color: black;

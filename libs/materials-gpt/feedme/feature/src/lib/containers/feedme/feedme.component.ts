@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, DestroyRef, OnInit } from '@angular/core';
 import {
   getFailedToLoadUploads,
   getAreFilesUploaded,
@@ -14,18 +14,37 @@ import {
 } from '@hcworkspace/materials-gpt/feedme/data-access';
 import { ActionType, ToastConfig, UploadFile } from '@hcworkspace/materials-gpt/feedme/model';
 import { Store } from '@ngrx/store';
-import { Subject, takeUntil } from 'rxjs';
 import { ToastControlService } from '../../services/toast-control/toast-control.service';
 import { SidebarFacade } from '@hcworkspace/materials-gpt/shared/data-access';
+import { UploadDocumentsComponent } from '../../components/upload-documents/upload-documents.component';
+import { CommonModule } from '@angular/common';
+import { UploadsGridComponent } from '../../components/uploads-grid/uploads-grid.component';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { SidebarComponent } from '@hcworkspace/materials-gpt/shared/feature';
+import { EmptyPageComponent } from '../../components/empty-page/empty-page.component';
+import { RefreshUploadsComponent } from '../../components/refresh-uploads/refresh-uploads.component';
+import { ToastComponent } from '../../components/toast/toast.component';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'mep-feedme',
   templateUrl: './feedme.component.html',
   styleUrls: ['./feedme.component.scss'],
-  standalone: false,
+  standalone: true,
+  imports: [
+    UploadDocumentsComponent,
+    CommonModule,
+    UploadsGridComponent,
+    SharedUserInterfaceMepSpinnerModule,
+    EmptyPageComponent,
+    RefreshUploadsComponent,
+    ToastComponent,
+    SidebarComponent,
+  ],
 })
 export class FeedmeComponent implements OnInit {
-  private readonly unsubscribe$ = new Subject<void>();
+  private readonly catalogSuppliersPageSize = 25;
+  private readonly catalogSuppliersPageIndex = 1;
   areFilesUploading: boolean = false;
   uploads: UploadFile[];
   lastLoadedAt: Date;
@@ -43,11 +62,13 @@ export class FeedmeComponent implements OnInit {
     private store: Store,
     private uploadsFacade: MaterialsGptUploadsFacade,
     private toastControlService: ToastControlService,
-    private sidebarFacade: SidebarFacade
+    private sidebarFacade: SidebarFacade,
+    private destroyRef: DestroyRef
   ) {}
 
   ngOnInit(): void {
     this.loading = true;
+    this.uploadsFacade.loadCatalogSuppliers(this.catalogSuppliersPageSize, this.catalogSuppliersPageIndex);
     this.subscribeToLastLoaded();
     this.subscribeToUploadingFileNames();
     this.subscribeToSuccessfulUploadsFileNames();
@@ -64,7 +85,7 @@ export class FeedmeComponent implements OnInit {
   private subscribeToLastLoaded(): void {
     this.store
       .select(getLastLoadedAt)
-      .pipe(takeUntil(this.unsubscribe$))
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((lastLoadedAt) => {
         if (lastLoadedAt) {
           this.lastLoadedAt = lastLoadedAt;
@@ -75,7 +96,7 @@ export class FeedmeComponent implements OnInit {
   private subscribeToFilesUploading(): void {
     this.store
       .select(getAreFilesUploading)
-      .pipe(takeUntil(this.unsubscribe$))
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((areFilesUploading) => {
         if (areFilesUploading) {
           this.toastConfig = this.toastControlService.getInfoToastConfig(ActionType.Uploading, this.uploadingFileNames);
@@ -88,7 +109,7 @@ export class FeedmeComponent implements OnInit {
   private subscribeToUploadingFileNames(): void {
     this.store
       .select(getUploadingFileNames)
-      .pipe(takeUntil(this.unsubscribe$))
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((fileNames) => {
         if (fileNames) {
           this.uploadingFileNames = fileNames;
@@ -99,7 +120,7 @@ export class FeedmeComponent implements OnInit {
   private subscribeToSuccessfulUploadsFileNames(): void {
     this.store
       .select(getSuccessfulUploadsFileNames)
-      .pipe(takeUntil(this.unsubscribe$))
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((fileNames) => {
         if (fileNames) {
           this.successfulUploadsFileNames = fileNames;
@@ -110,7 +131,7 @@ export class FeedmeComponent implements OnInit {
   private subscribeToFailedUploadsFileNames(): void {
     this.store
       .select(getFailedUploadsFileNames)
-      .pipe(takeUntil(this.unsubscribe$))
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((fileNames) => {
         if (fileNames) {
           this.failedUploadsFileNames = fileNames;
@@ -121,7 +142,7 @@ export class FeedmeComponent implements OnInit {
   private subscribeToDeleteFileName(): void {
     this.store
       .select(getDeleteFileName)
-      .pipe(takeUntil(this.unsubscribe$))
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((fileName) => {
         if (fileName) {
           this.deleteFileName = fileName;
@@ -132,7 +153,7 @@ export class FeedmeComponent implements OnInit {
   private subscribeToFilesUploaded(): void {
     this.store
       .select(getAreFilesUploaded)
-      .pipe(takeUntil(this.unsubscribe$))
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((areFilesUploaded) => {
         if (areFilesUploaded) {
           this.toastConfig = this.toastControlService.getSuccessToastConfig(
@@ -148,7 +169,7 @@ export class FeedmeComponent implements OnInit {
   private subscribeToFailedToLoadUploads(): void {
     this.store
       .select(getFailedToLoadUploads)
-      .pipe(takeUntil(this.unsubscribe$))
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((isFailedToLoadUploads) => {
         if (isFailedToLoadUploads) {
           this.toastConfig = this.toastControlService.getFailedToastConfig(ActionType.Loading);
@@ -161,7 +182,7 @@ export class FeedmeComponent implements OnInit {
   private subscribeToFailedToUploadFiles(): void {
     this.store
       .select(getFailedToUploadFiles)
-      .pipe(takeUntil(this.unsubscribe$))
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((isFailedToUploadFiles) => {
         if (isFailedToUploadFiles) {
           this.toastConfig = this.toastControlService.getFailedToastConfig(
@@ -177,7 +198,7 @@ export class FeedmeComponent implements OnInit {
   private subscribeToDelete(): void {
     this.store
       .select(getIsDeleted)
-      .pipe(takeUntil(this.unsubscribe$))
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((isDeleted) => {
         if (isDeleted) {
           this.toastConfig = this.toastControlService.getSuccessToastConfig(ActionType.Deleted, this.deleteFileName);
@@ -188,13 +209,9 @@ export class FeedmeComponent implements OnInit {
   }
 
   private subscribeToToggleSidebar(): void {
-    this.sidebarFacade.toggleSidebar$.pipe(takeUntil(this.unsubscribe$)).subscribe((toggleSidebar) => {
+    this.sidebarFacade.toggleSidebar$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((toggleSidebar) => {
       this.isMiniSidebar = toggleSidebar;
     });
-  }
-
-  ngOnDestroy(): void {
-    this.unsubscribe$.next();
   }
 
   showToastNotificationChange(showToastNotification: boolean): void {

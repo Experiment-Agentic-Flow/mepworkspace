@@ -49,13 +49,13 @@ describe(GridOptionsPopupComponent.name, () => {
   });
 
   it('should onOk', () => {
-    const spy = spyOn(component.close, "emit");
+    const spy = jest.spyOn(component.close, "emit");
     component.onOk();
     expect(spy).toHaveBeenCalled();
   });
 
   it('should onCancel', () => {
-    const spy = spyOn(component.close, "emit");
+    const spy = jest.spyOn(component.close, "emit");
     component.onCancel();
     expect(spy).toHaveBeenCalled();
   });
@@ -63,8 +63,8 @@ describe(GridOptionsPopupComponent.name, () => {
   it('should onKeyDown', () => {
     const eventEscape = { key: KeyboardEventKey.Escape } as KeyboardEvent;
     const eventEnter = { key: KeyboardEventKey.Enter } as KeyboardEvent;
-    const spy1 = spyOn(component, "onOk");
-    const spy2 = spyOn(component, "onCancel");
+    const spy1 = jest.spyOn(component, "onOk");
+    const spy2 = jest.spyOn(component, "onCancel");
 
     component.onKeyDown(eventEnter);
     expect(spy1).toHaveBeenCalled();

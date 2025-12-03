@@ -124,7 +124,7 @@ describe('Uploads Reducer', () => {
   });
 
   it('should set fileUploads.loading true on loadFileUploads', () => {
-    const action = UploadsActions.loadFileUploads({ pageSize: 10, pageNumber: 1 });
+    const action = UploadsActions.loadFileUploads({ pageSize: 10, pageNumber: 1, sortBy: 'dateUploaded', sortDirection: 'asc' });
     const result = uploadsReducer(initialState, action);
     expect(result.fileUploads.loading).toBe(true);
     expect(result.failedToLoadUploads).toBe(false);
@@ -222,6 +222,92 @@ describe('Uploads Reducer', () => {
       const action = UploadsActions.deleteFileFailure({ errorMessage: 'fail' });
       const state = uploadsReducer(prevState, action);
       expect(state.isDeleted).toBe(false);
+    });
+  });
+
+  it('should set catalogSuppliers and loading false on loadCatalogSuppliersSuccess', () => {
+    const catalogSuppliers = {
+      items: [{ id: '1', name: 'Supplier1' }],
+      itemCount: 1,
+      totalPages: 1,
+      totalItems: 1,
+      pageNumber: 1,
+      pageSize: 5,
+    };
+    const action = UploadsActions.loadCatalogSuppliersSuccess({ catalogSuppliers });
+    const state = uploadsReducer(initialState, action);
+    expect(state.catalogSuppliers.items).toEqual([{ id: '1', name: 'Supplier1' }]);
+  });
+
+  it('should clear catalogSuppliers on clearCatalogSuppliers', () => {
+    const prevState = {
+      ...initialState,
+      catalogSuppliers: { ...initialState.catalogSuppliers, items: [{ id: '1', name: 'Supplier1' }] },
+    };
+    const action = UploadsActions.clearCatalogSuppliers();
+    const state = uploadsReducer(prevState, action);
+    expect(state.catalogSuppliers).toEqual(emptyPaginatedState);
+  });
+
+  it('should set catalogSuppliers.items to [] if action.catalogSuppliers.items is undefined', () => {
+    const catalogSuppliers = {
+      items: undefined,
+      itemCount: 0,
+      totalPages: 0,
+      totalItems: 0,
+      pageNumber: 1,
+      pageSize: 5,
+    };
+    const action = UploadsActions.loadCatalogSuppliersSuccess({ catalogSuppliers });
+    const state = uploadsReducer(initialState, action);
+    expect(state.catalogSuppliers.items).toEqual([]);
+  });
+
+  it('should not change catalogSuppliers on loadCatalogSuppliersFailure', () => {
+    const prevState = {
+      ...initialState,
+      catalogSuppliers: {
+        items: [{ id: '1', name: 'Supplier1' }],
+        itemCount: 1,
+        totalPages: 1,
+        totalItems: 1,
+        pageNumber: 1,
+        pageSize: 5,
+      },
+    };
+    const action = UploadsActions.loadCatalogSuppliersFailure({ errorMessage: 'fail' });
+    const state = uploadsReducer(prevState, action);
+    expect(state.catalogSuppliers).toEqual({
+      items: [{ id: '1', name: 'Supplier1' }],
+      itemCount: 1,
+      totalPages: 1,
+      totalItems: 1,
+      pageNumber: 1,
+      pageSize: 5,
+    });
+  });
+
+  it('should not change catalogSuppliers on loadCatalogSuppliers', () => {
+    const prevState = {
+      ...initialState,
+      catalogSuppliers: {
+        items: [{ id: '1', name: 'Supplier1' }],
+        itemCount: 1,
+        totalPages: 1,
+        totalItems: 1,
+        pageNumber: 1,
+        pageSize: 5,
+      },
+    };
+    const action = UploadsActions.loadCatalogSuppliers({ pageSize: 5, pageNumber: 1 });
+    const state = uploadsReducer(prevState, action);
+    expect(state.catalogSuppliers).toEqual({
+      items: [{ id: '1', name: 'Supplier1' }],
+      itemCount: 1,
+      totalPages: 1,
+      totalItems: 1,
+      pageNumber: 1,
+      pageSize: 5,
     });
   });
 });

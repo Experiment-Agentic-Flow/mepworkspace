@@ -79,7 +79,7 @@ describe('CostcenterDialogueBoxComponent', () => {
   });
 
   it("should emit onCancel", () => {
-    const closeEmit = spyOn(component.close, "emit");
+    const closeEmit = jest.spyOn(component.close, "emit");
     component.onCancel();
     expect(closeEmit).toHaveBeenCalled();
   });
@@ -92,7 +92,7 @@ describe('CostcenterDialogueBoxComponent', () => {
     };
     component.modalInfo = { sourceId: '1', sourceName: "new", itemsSourceList: [{ dropdownName: 'costCenter', dropdownList: costLibrary.costCenter }], sourceItemCode: item.code, sourceItemDescription: item.description }
 
-    const spy = spyOn(component.applyClicked, "emit");
+    const spy = jest.spyOn(component.applyClicked, "emit");
     component.onApply();
     expect(spy).toHaveBeenCalled();
   });

@@ -1,0 +1,133 @@
+# FAB UI Cursor Rules
+
+## 🎯 Rule Priority
+
+When working in the FAB UI application (`apps/fabui/` or `libs/fabui/`), follow these rules IN ORDER:
+
+1. **[Corsa PRD](.cursor/rules/corsa-prd.mdc)** - Product requirements and business context
+2. **[FAB UI Architecture](.cursor/rules/fabui-architecture.mdc)** ⭐ CRITICAL - Code organization
+3. **[Sandbox/Production Pattern](.cursor/rules/sandbox-production-pattern.mdc)** ⭐ NEW - Dual-mode architecture
+4. **[FAB UI Modern Patterns](.cursor/rules/fabui-modern-patterns.mdc)** ⭐ REQUIRED - Real-world patterns
+5. **[NgRx State Management](.cursor/rules/ngrx-state-management.mdc)** ⭐ REQUIRED - Facade pattern
+6. **[Modus 2.0 Components](.cursor/rules/modus-2.0-components.mdc)** - UI components (ModusWc*)
+7. **[Modus Icons](.cursor/rules/modus-icons.mdc)** - Icon reference
+8. **[Angular Patterns](.cursor/rules/angular-patterns.mdc)** - Angular 18+ patterns
+9. **[TypeScript Standards](.cursor/rules/typescript-standards.mdc)** - Type safety
+10. **[Code Quality](.cursor/rules/code-quality.mdc)** - Clean code principles
+11. **[Testing Standards](.cursor/rules/testing-standards.mdc)** - Testing practices
+
+## 🚨 Critical FAB UI Rules
+
+### Architecture
+
+- ✅ **Data access goes in `libs/fabui/shared/data-access/`** - SHARED by sandbox and production
+- ✅ **Sandbox components** → `libs/fabui/sandbox/feature/` (demo/experimental with `-demo` suffix)
+- ✅ **Production components** → `libs/fabui/{domain}/feature/` (live features, no `-demo` suffix)
+- ✅ Models → `libs/fabui/shared/data-access/src/lib/models/`
+- ✅ Services → `libs/fabui/shared/data-access/src/lib/services/`
+- ✅ NgRx State → `libs/fabui/shared/data-access/src/lib/+state/`
+- ✅ Always use two-component pattern (page wrapper + feature component)
+- ✅ Set mode flags in `ngOnInit()`: sandbox uses `setMockDataMode(true)`, production uses `resetMockDataMode()`
+
+### State Management
+
+- ✅ **ALWAYS use NgRx Facade** - NEVER inject Store directly
+- ✅ Use `takeUntilDestroyed()` for subscriptions
+- ✅ Use signals for local component state
+- ✅ Follow Facade pattern: Component → Facade → Actions → Effects → Reducer → Selectors → Facade → Component
+
+### UI Components
+
+- ✅ **FAB UI uses Modus 2.0** - Import `ModusWc*` components from `@trimble-oss/moduswebcomponents-angular`
+- ✅ Component naming: `ModusWcButton`, `ModusWcBadge`, `ModusWcCard`, etc.
+- ✅ HTML tags: `<modus-wc-button>`, `<modus-wc-badge>`, `<modus-wc-card>`, etc.
+- ❌ **NO CUSTOM_ELEMENTS_SCHEMA** for Modus 2.0
+- ❌ **DON'T use Modus 1.0** (FAB UI is Modus 2.0 only)
+
+### Angular Patterns
+
+- ✅ Standalone components (required)
+- ✅ Modern control flow: `@if`, `@for`, `@switch` (NOT `*ngIf`, `*ngFor`, `*ngSwitch`)
+- ✅ Signals for reactive state
+- ✅ TypeScript strict mode (no `any` types)
+
+### Imports
+
+- ✅ Use path aliases: `@hcworkspace/fabui/shared/data-access`
+- ❌ NEVER use relative imports across libraries
+- ✅ Always export through barrel files (`index.ts`)
+
+### Testing
+
+- ✅ Write unit tests with 80%+ coverage
+- ✅ Test with mocked Facade (not Store)
+- ✅ Use descriptive test names
+- ✅ Follow AAA pattern (Arrange, Act, Assert)
+
+## 📋 Feature Development Checklist
+
+When creating a new feature:
+
+- [ ] Create model in `data-access/models/`
+- [ ] Create service in `data-access/services/`
+- [ ] Create NgRx state (actions, reducer, effects, selectors, facade)
+- [ ] Export from `data-access/src/index.ts`
+- [ ] Create page component (route wrapper)
+- [ ] Create feature component (smart component)
+- [ ] Use Modus 2.0 components (`ModusWc*`)
+- [ ] Use NgRx Facade (never inject Store)
+- [ ] Use signals for local state
+- [ ] Use `takeUntilDestroyed()` for subscriptions
+- [ ] Export from `feature/src/index.ts`
+- [ ] Add route to `app.routes.ts`
+- [ ] Add menu item to navigation service
+- [ ] Write unit tests
+- [ ] Run linting (`npx nx lint fabui`)
+
+## 🚫 Common FAB UI Mistakes
+
+| ❌ Don't | ✅ Do |
+|---|---|
+| Put code in `apps/fabui/src/app/` | Put in `libs/fabui/sandbox/` |
+| Inject Store directly | Use DataAccessFacade |
+| Use `*ngIf`, `*ngFor` | Use `@if`, `@for` |
+| Use Modus 1.0 | Use Modus 2.0 (`ModusWc*`) |
+| Use `any` type | Use proper types |
+| Relative imports | Use `@hcworkspace/*` aliases |
+| Forget barrel exports | Always export in `index.ts` |
+| Single component routes | Use page + feature pattern |
+| Manual subscriptions | Use `takeUntilDestroyed()` |
+
+## 📖 Full Documentation
+
+See `.cursor/rules/README.md` for complete documentation and examples.
+
+## 💡 Quick Reference
+
+**State Pattern:**
+```typescript
+// ✅ CORRECT
+constructor(private facade: DataAccessFacade) {
+  this.facade.data$.pipe(takeUntilDestroyed()).subscribe(...);
+}
+```
+
+**Modus 2.0 Pattern:**
+```typescript
+// ✅ CORRECT
+import { ModusWcButton } from '@trimble-oss/moduswebcomponents-angular';
+@Component({ imports: [ModusWcButton] })
+```
+
+**Component Pattern:**
+```typescript
+// ✅ CORRECT
+@if (loading()) {
+  <p>Loading...</p>
+} @else {
+  @for (item of items(); track item.id) {
+    <div>{{ item.name }}</div>
+  }
+}
+```
+

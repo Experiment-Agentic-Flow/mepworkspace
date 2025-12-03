@@ -1,7 +1,5 @@
 import { IEnvironment } from "./ienvironment";
 
-// TEMPORARY: These values are copied from hcui for development/testing only.
-// When fabui is registered as its own OpenID application, update these values accordingly.
 export const environment: IEnvironment = {
   production: false,
   tpaasUrl: 'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20corsa-ui&response_type=code&redirect_uri=',
@@ -13,4 +11,7 @@ export const environment: IEnvironment = {
   type: 'dev',
   region: 'NA',
   featureFlagURI: 'https://dev-services.trimbleplatform.ninja/featureflags',
+  connectURI: 'https://app.stage.connect.trimble.com/tc/api/2.0',
+  connectLicensesURI: 'https://app.stage.connect.trimble.com/tc/api/2.0',
+  corsaURI: 'https://dev-corsaapi.mepdevelopment.net/corsaservice',
 };

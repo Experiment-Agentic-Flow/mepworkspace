@@ -2,7 +2,7 @@ import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testin
 import { TakeoffAuditTrailTypicalDetailGridComponent } from './takeoff-audit-trail-typical-detail-grid.component';
 import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import { MockComponent, MockService } from 'ng-mocks';
-import { EMPTY, of, Subject } from 'rxjs';
+import { EMPTY, Subject } from 'rxjs';
 import { MEPGridComponent, MEPGridHelperService } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TakeoffAuditTrailTypicalDetailGridConfig } from './configuration/takeoff-audit-trail-typical-detail-grid.config';
@@ -62,8 +62,8 @@ describe('TakeoffAuditTrailTypicalDetailGridComponent ', () => {
 
   const columnDefinitionsStub = {
     wbsColumns: [
-      { dataField: 'wbs1', name: 'wbs1' },
-      { dataField: 'wbs2', name: 'wbs2' },
+      { dataField: 'workBreakdown1', name: 'workBreakdown1' },
+      { dataField: 'workBreakdown2', name: 'workBreakdown2' },
     ],
   };
 
@@ -182,7 +182,7 @@ describe('TakeoffAuditTrailTypicalDetailGridComponent ', () => {
 
         // Act
         const mockEditingStartEvent = {
-          column: { dataField: 'workBreakdown1' }, // matches typical category but different casing
+          column: { dataField: 'workBreakdown1' }, // any wbs column should be blocked when no category is set
           cancel: false,
         };
         component.onEditingStart(mockEditingStartEvent as any);
@@ -205,14 +205,62 @@ describe('TakeoffAuditTrailTypicalDetailGridComponent ', () => {
             },
           ],
         };
-
         // Set the selectedWbsCategoryName in the component
         auditTrailExpandedRowDetailsSubject.next([mockTypicalRowDetails]);
         tick(100);
-
         // Act
         const mockEditingStartEvent = {
           column: { dataField: 'workBreakdown2' }, // different category
+          cancel: false,
+        };
+        component.onEditingStart(mockEditingStartEvent as any);
+
+        expect(mockEditingStartEvent.cancel).toBe(false);
+      }));
+
+      it('should allow edits to count column regardless of WBS category', fakeAsync(() => {
+        fixture.detectChanges();
+        component.typicalDetailGrid = { dxGrid: { instance: { refresh: () => {} } } } as any;
+        const mockTypicalRowDetails = {
+          selectedWbsCategoryName: 'WorkBreakdown1',
+          parentLineItemId: mockTypicalHeaderId,
+          lineItems: [
+            {
+              id: 'line-1',
+              itemDescription: 'Item 1',
+              metadata: { createdDate: new Date() },
+            },
+          ],
+        };
+        auditTrailExpandedRowDetailsSubject.next([mockTypicalRowDetails]);
+        tick(100);
+        const mockEditingStartEvent = {
+          column: { dataField: 'count' },
+          cancel: false,
+        };
+        component.onEditingStart(mockEditingStartEvent as any);
+
+        expect(mockEditingStartEvent.cancel).toBe(false);
+      }));
+
+      it('should allow edits to length column regardless of WBS category', fakeAsync(() => {
+        fixture.detectChanges();
+        component.typicalDetailGrid = { dxGrid: { instance: { refresh: () => {} } } } as any;
+        const mockTypicalRowDetails = {
+          selectedWbsCategoryName: undefined,
+          parentLineItemId: mockTypicalHeaderId,
+          lineItems: [
+            {
+              id: 'line-1',
+              itemDescription: 'Item 1',
+              metadata: { createdDate: new Date() },
+            },
+          ],
+        };
+        auditTrailExpandedRowDetailsSubject.next([mockTypicalRowDetails]);
+        tick(100);
+        const mockEditingStartEvent = {
+          column: { dataField: 'length' },
           cancel: false,
         };
         component.onEditingStart(mockEditingStartEvent as any);
@@ -376,7 +424,7 @@ describe('TakeoffAuditTrailTypicalDetailGridComponent ', () => {
           expect(ext.isWbsCellReadOnly(cell)).toBe(true);
         });
 
-         it('should return true when a typical wbs category is not defined', () => {
+        it('should return true when a typical wbs category is not defined', () => {
           component.headerWbsCategoryName.set(undefined); // no wbs set
           fixture.detectChanges();
           const cell = { column: { dataField: 'workBreakdown2' } };

@@ -1,6 +1,6 @@
 import { createAction, createActionGroup, emptyProps, props } from '@ngrx/store';
 import { ApplyResponse, ElectricalConnectionType, MaxDisconnectionTimeMode } from '../../../../../common/data-access/src/lib/common.models';
-import { CableConfig, CableEntity, CableEuroClassification, CableEuroClassificationOptions, CableLength, CableType, ConduitTrunkingMaterial, Cpc, EuroClass, GenericCpcConductor, GroupingArrangement,
+import { AllowanceType, CableConfig, CableEntity, CableEuroClassification, CableEuroClassificationOptions, CableLength, CableType, ConduitTrunkingMaterial, Cpc, EuroClass, GenericCpcConductor, GroupingArrangement,
     InstallationMethod, ReducedNeutral, SeparateCpcConductor, ViewCable} from './cable.models';
 
 export const getCableOptions = createAction('[Get Cable Options]', props<{projectId: string, cableId: string}>());
@@ -42,7 +42,10 @@ export const setCableType = createAction('[Set Cable Type]', props<{cableType: C
 export const setCableTypeId = createAction('[Set Cable Type]', props<{cableTypeId: number}>());
 export const setCableEuroClassification = createAction('[Set Cable Euro Classification]', props<{cableEuroClassification: CableEuroClassification}>());
 export const setInstallationMethod = createAction('[Set Installation Method]', props<{installationMethod: InstallationMethod}>());
-export const setCableLength = createAction('[Set Cable Length]', props<{cableLength: CableLength}>());
+export const setCableLength = createAction('[Set Cable Length]', props<{length: number}>());
+export const setOverrideDesignAllowance = createAction('[Set Override Design Allowance]', props<{overrideDesignAllowance: number}>());
+export const setShouldOverrideDesignAllowance = createAction('[Set Should Override Design Allowance]', props<{shouldOverrideDesignAllowance: boolean}>());
+export const setOverrideDesignAllowanceType = createAction('[Set Override Design Allowance Type]', props<{overrideDesignAllowanceType: AllowanceType}>());
 export const setDepthOfLay = createAction('[Set Depth of Lay]', props<{depthOfLay: number}>());
 export const setOverrideCd = createAction('[Set Override Cd]', props<{overrideCd: number}>());
 export const setShouldOverrideCd = createAction('[Set Should Override Cd]', props<{shouldOverrideCd: boolean}>());

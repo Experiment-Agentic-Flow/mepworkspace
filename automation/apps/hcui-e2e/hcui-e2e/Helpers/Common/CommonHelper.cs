@@ -19,7 +19,6 @@ using hcui_e2e.Pages.GraphicalTakeOff;
 using hcui_e2e.Pages.ItemLibrary;
 using hcui_e2e.Pages.NavigationMenu;
 using hcui_e2e.Pages.Summary;
-using hcui_e2e.Pages.TakeoffOptions;
 using hcui_e2e.TestData;
 using hcui_e2e.TestData.AssemblyLibrary;
 using MEP.automation.core.Helpers;
@@ -91,7 +90,6 @@ namespace hcui_e2e.Helpers.Common
     private ProjectHelper _projectHelper;
     private string _scenarioRegionIndustry;
     private Spinners _spinner;
-    private TakeoffOptionsPage _takeoffOptionsPage;
     private TradeServiceHelper _tradeServiceHelper;
     private SummaryHelper _summaryHelper;
     private SummaryPage _summaryPage;
@@ -164,7 +162,7 @@ namespace hcui_e2e.Helpers.Common
     ItemLibraryHelper itemLibraryHelper, TradeServiceHelper tradeServiceHelper,
       LinkAndUnlinkAnnotationPage linkAndUnlinkAnnotationPage, NavigationMenuPage navigationMenuPage,
       FavoritesListsPage NewFavoritesListsPage,
-      ProjectHelper projectHelper, TakeoffOptionsPage takeoffOptionsPage,
+      ProjectHelper projectHelper,
       Spinners spinners, WaitHelper waitHelper, UserSettingsHelper userSettingsHelper,
       Takeoff.Assemblies.AssembliesHelper assembliesHelper, EstimateAssembliesHelper estimateAssembliesHelper, FavoritesHelper favoritesHelper,
       ScenarioContext scenarioContext, LeftHandNavigationPanelPage leftHandNavigationPanelPage, EstimateWBSHelper estimateWbsHelper, TypicalsHelper typicalsHelper,
@@ -203,7 +201,6 @@ namespace hcui_e2e.Helpers.Common
       _spinner = spinners;
       _summaryHelper = summaryHelper;
       _summaryPage = summaryPage;
-      _takeoffOptionsPage = takeoffOptionsPage;
       _tradeServiceHelper = tradeServiceHelper;
       _userSettingsHelper = userSettingsHelper;
       _waitHelper = waitHelper;
@@ -1418,7 +1415,6 @@ namespace hcui_e2e.Helpers.Common
       _generalExpensesPage.ClickAddGeneralExpensesButton();
       _generalExpensesHelper.AddANewGeneralExpenses(closeoutDataList[0]);
       _waitHelper.PowerNap("small");
-      _navigationMenuPage.ClickCloseoutLink();
       _navigationMenuPage.ClickFinalPricingLink();
       _rentalEquipmentPage.IsDownloadEstimateButtonVisible();
     }
@@ -1434,7 +1430,7 @@ namespace hcui_e2e.Helpers.Common
       _rentalEquipmentPage.ClickAddRentalEquipmentButton();
       _rentalEquipmentHelper.AddANewRentalEquipment(rentalEquipmentDataList[0]);
       _waitHelper.PowerNap("small");
-      _navigationMenuPage.ClickCloseoutLink();
+      //_navigationMenuPage.ClickCloseoutLink();
       _navigationMenuPage.ClickFinalPricingLink();
       _rentalEquipmentPage.IsDownloadEstimateButtonVisible();
     }
@@ -1450,7 +1446,7 @@ namespace hcui_e2e.Helpers.Common
       _subContractorsHelper.AddQuote(subcontractorDataList[0]);
       _subContractorsHelper.EnterAndUseQuoteValues(subcontractorDataList[0]);
       _waitHelper.PowerNap("small");
-      _navigationMenuPage.ClickCloseoutLink();
+      //_navigationMenuPage.ClickCloseoutLink();
       _navigationMenuPage.ClickFinalPricingLink();
       _rentalEquipmentPage.IsDownloadEstimateButtonVisible();
     }
