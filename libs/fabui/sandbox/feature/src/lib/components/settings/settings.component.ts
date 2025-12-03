@@ -59,6 +59,7 @@ interface Department {
   workshopId: string;
   name: string;
   code: string;
+  color: string; // Hex color for department tag
   status: 'active' | 'maintenance' | 'inactive';
   stationCount?: number;
 }
@@ -236,11 +237,23 @@ enum TagCategory {
   MaterialType = 'Material Type',
 }
 
+enum TagType {
+  UserDefined = 'User Defined', // Pills - Modus preferred
+  Status = 'Status', // Modus preferred
+  Priority = 'Priority', // Modus preferred
+  Count = 'Count & Metric', // Modus preferred
+  Department = 'Department', // Custom CSS with custom colors
+  Action = 'Action', // Custom CSS (filter/action chips)
+  Scope = 'Scope & Metadata', // Custom CSS
+  User = 'User Avatar' // Custom CSS with avatar
+}
+
 type TagScope = 'global' | 'workshop' | 'project';
 
 interface Tag {
   id: string;
   name: string;
+  tagType?: TagType; // NEW: Visual style/implementation type
   category: TagCategory;
   color: string;
   description?: string;
@@ -338,6 +351,7 @@ export class SettingsComponent {
   // Expose enums to template
   PermissionCategory = PermissionCategory;
   TagCategory = TagCategory;
+  TagType = TagType;
   TemplateType = TemplateType;
   EntityType = EntityType;
   
@@ -529,6 +543,7 @@ export class SettingsComponent {
       workshopId: 'ws-1',
       name: 'Cutting & Drilling',
       code: 'CD',
+      color: '#14b8a6', // Teal
       status: 'active',
       stationCount: 3
     },
@@ -537,6 +552,7 @@ export class SettingsComponent {
       workshopId: 'ws-1',
       name: 'Welding & Finishing',
       code: 'WF',
+      color: '#ef4444', // Red
       status: 'active',
       stationCount: 2
     },
@@ -545,6 +561,7 @@ export class SettingsComponent {
       workshopId: 'ws-2',
       name: 'Final Assembly',
       code: 'FA',
+      color: '#8b5cf6', // Purple
       status: 'active',
       stationCount: 2
     }
@@ -1269,12 +1286,73 @@ export class SettingsComponent {
   // Available entity types for checkboxes
   entityTypeOptions = Object.values(EntityType);
   
+  // Modus semantic colors for Status/Priority tags
+  modusSemanticColors = [
+    { value: '#1e8a44', label: 'Success / Active', token: '--modus-wc-color-success' },
+    { value: '#0063a3', label: 'Primary / Normal', token: '--modus-wc-color-primary' },
+    { value: '#fbad26', label: 'Secondary / Amber', token: '--modus-wc-color-secondary' },
+    { value: '#e87722', label: 'Warning / High', token: '--modus-wc-color-warning' },
+    { value: '#da212c', label: 'Danger / Urgent', token: '--modus-wc-color-danger' },
+    { value: '#6a6e79', label: 'Tertiary / Low', token: '--modus-wc-color-tertiary' },
+  ];
+  
+  // Helper: Get semantic color options for select dropdown
+  getSemanticColorOptions() {
+    return this.modusSemanticColors.map(c => ({ value: c.value, label: c.label }));
+  }
+  
+  // Helper: Map TagCategory to TagType
+  getTagTypeFromCategory(category: TagCategory): TagType {
+    switch (category) {
+      case TagCategory.Status:
+        return TagType.Status;
+      case TagCategory.Priority:
+        return TagType.Priority;
+      case TagCategory.Department:
+        return TagType.Department;
+      // User-defined categories (skills, locations, phases, etc.)
+      case TagCategory.Skill:
+      case TagCategory.Location:
+      case TagCategory.Phase:
+      case TagCategory.Customer:
+      case TagCategory.Certification:
+      case TagCategory.WorkArea:
+      case TagCategory.DeliverySchedule:
+      case TagCategory.ProjectType:
+      case TagCategory.MaterialType:
+      case TagCategory.Custom:
+        return TagType.UserDefined;
+      // Equipment/Material could be counts or user-defined
+      case TagCategory.Equipment:
+      case TagCategory.Material:
+      case TagCategory.Quality:
+        return TagType.Count;
+      case TagCategory.Type:
+        return TagType.Scope;
+      default:
+        return TagType.UserDefined;
+    }
+  }
+  
+  // Helper: Get current tag type based on selected category
+  getCurrentTagType(): TagType {
+    return this.getTagTypeFromCategory(this.tagModalForm().category);
+  }
+  
   // Tag Analytics State
   showTagAnalytics = signal(false);
   selectedTagForAnalytics = signal<Tag | null>(null);
+  
+  // Computed: Ensure all tags have tagType assigned
+  tagsWithType = computed(() => {
+    return this.tags().map(tag => ({
+      ...tag,
+      tagType: tag.tagType || this.getTagTypeFromCategory(tag.category)
+    }));
+  });
 
   filteredTags = computed(() => {
-    let filtered = this.tags();
+    let filtered = this.tagsWithType();
     
     const query = this.tagSearchQuery().toLowerCase();
     if (query) {
@@ -1665,6 +1743,7 @@ export class SettingsComponent {
       workshopId: workshop.id,
       name: 'New Department',
       code: 'NEW',
+      color: '#0063a3', // Default Modus primary blue
       status: 'active',
       stationCount: 0
     };
@@ -1705,6 +1784,30 @@ export class SettingsComponent {
     } else {
       console.log('Updating department:', departmentNode.department);
     }
+  }
+  
+  onDepartmentColorClick(departmentNode: DepartmentNode): void {
+    // Trigger the hidden color picker
+    const colorPicker = document.getElementById(`color-picker-${departmentNode.department.id}`) as HTMLInputElement;
+    if (colorPicker) {
+      colorPicker.click();
+    }
+  }
+  
+  onDepartmentColorChange(departmentNode: DepartmentNode, event: Event): void {
+    const input = event.target as HTMLInputElement;
+    departmentNode.department.color = input.value;
+    
+    // Update the department in the signal
+    this.departments.update(departments => 
+      departments.map(d => 
+        d.id === departmentNode.department.id 
+          ? { ...d, color: input.value }
+          : d
+      )
+    );
+    
+    console.log('Department color updated:', departmentNode.department);
   }
 
   onCancelDepartment(departmentNode: DepartmentNode): void {
@@ -2184,6 +2287,11 @@ export class SettingsComponent {
       errors['category'] = 'Category is required';
     }
     
+    // Required: Color
+    if (!form.color) {
+      errors['color'] = 'Color is required';
+    }
+    
     // Required: At least one entity type
     if (form.applicableTo.length === 0) {
       errors['applicableTo'] = 'Please select at least one entity type';
@@ -2203,6 +2311,63 @@ export class SettingsComponent {
     return Object.keys(errors).length === 0;
   }
   
+  // Helper: Check if tag type uses Modus semantic colors (limited palette)
+  usesSemanticColors(): boolean {
+    const tagType = this.getCurrentTagType();
+    return tagType === TagType.Status || 
+           tagType === TagType.Priority || 
+           tagType === TagType.Count;
+  }
+  
+  // Helper: Get implementation guidance text
+  getImplementationGuidance(): string {
+    const tagType = this.getCurrentTagType();
+    switch (tagType) {
+      case TagType.UserDefined:
+        return '✨ Modus WC Preferred - Simple pills for categorization (skills, locations, phases)';
+      case TagType.Status:
+        return '✨ Modus WC Preferred - Project/work package status with semantic colors';
+      case TagType.Priority:
+        return '✨ Modus WC Preferred - Priority levels with semantic colors';
+      case TagType.Count:
+        return '✨ Modus WC Preferred - Usage counts, metrics, notification badges';
+      case TagType.Department:
+        return '✨ Custom CSS Preferred - Workshop departments with custom colors and icons';
+      case TagType.Action:
+        return '✨ Custom CSS Preferred - Filter chips and action chips (removable)';
+      case TagType.Scope:
+        return '✨ Custom CSS Preferred - Scope indicators and system flags';
+      case TagType.User:
+        return '✨ Custom CSS Preferred - User avatars with initials';
+      default:
+        return '';
+    }
+  }
+  
+  // Helper: Get preview style based on tag type
+  getPreviewClass(): string {
+    const tagType = this.getCurrentTagType();
+    switch (tagType) {
+      case TagType.UserDefined:
+        return 'tag-pill';
+      case TagType.Status:
+      case TagType.Priority:
+        return 'status-badge';
+      case TagType.Count:
+        return 'count-badge';
+      case TagType.Department:
+        return 'department-tag';
+      case TagType.Action:
+        return 'filter-chip';
+      case TagType.Scope:
+        return 'scope-badge';
+      case TagType.User:
+        return 'user-avatar-tag';
+      default:
+        return 'tag-pill';
+    }
+  }
+
   onSaveTag(): void {
     // Validate form before saving
     if (!this.validateTagForm()) {
@@ -2219,6 +2384,7 @@ export class SettingsComponent {
           return {
             ...t,
             name: form.name.trim(),
+            tagType: this.getTagTypeFromCategory(form.category),
             category: form.category,
             color: form.color,
             description: form.description.trim(),
@@ -2238,6 +2404,7 @@ export class SettingsComponent {
       const newTag: Tag = {
         id: `t-${Date.now()}`,
         name: form.name.trim(),
+        tagType: this.getTagTypeFromCategory(form.category),
         category: form.category,
         color: form.color,
         description: form.description.trim(),
