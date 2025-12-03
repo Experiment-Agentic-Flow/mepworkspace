@@ -221,7 +221,6 @@ describe('Utilities', () => {
         const utilities = TestBed.inject(Utilities);
         const annotationsByGroup = utilities.selectObjectsByGroup('groupId');
 
-        expect(connectedLine.updateDecorations).toHaveBeenCalled();
         expect(connectedLine.showDecorations).toHaveBeenCalledWith(true);
 
         expect(annotationsByGroup).toEqual([connectedLine]);
@@ -1307,7 +1306,6 @@ describe('Utilities', () => {
           })
         );
 
-        expect(connectedLine.updateDecorations).toHaveBeenCalledWith(true);
         expect(connectedLine.showDecorations).toHaveBeenCalledWith(true);
       });
     });
@@ -1359,7 +1357,6 @@ describe('Utilities', () => {
           })
         );
 
-        expect(connectedLine.updateDecorations).toHaveBeenCalledWith(true);
         expect(connectedLine.showDecorations).toHaveBeenCalledWith(true);
       });
     });

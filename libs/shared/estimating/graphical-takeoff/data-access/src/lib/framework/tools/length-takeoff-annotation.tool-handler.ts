@@ -46,7 +46,7 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
   private readonly calculate = inject(Calculate);
   private readonly connection = inject(Connection);
   private readonly cursorEventsProcessor = inject(CursorEventsProcessor);
-  private readonly decoration = inject(Decoration);
+  private readonly decoration: Decoration = inject(Decoration);
   private readonly fabricAnnotationUtils = inject(FabricAnnotationUtils);
   private readonly objectFactory = inject(ObjectFactory);
   private readonly utilities = inject(Utilities);
@@ -200,8 +200,7 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
         circle.adder + this.sharedGraphicalTakeoffFacade.loadedDrawingScale().drawingUoM.abbreviation,
         null
       );
-      this.decoration.attach(circle, adderText, true);
-      circle.updateDecorations(false);
+      this.decoration.attach<FabricLengthTakeoffCircleAnnotation>(circle, adderText, true);
       circle.showDecorations(true);
 
       this.sharedGraphicalTakeoffFacade.toggleAddersAndElevations();
@@ -622,7 +621,6 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
     this.lineInProgress.rawLength = lineLengths.rawLength;
 
     if ('decorations' in this.lineInProgress) {
-      this.lineInProgress.updateDecorations(true);
       this.lineInProgress.showDecorations(true);
     }
     this.lineInProgress.setCoords();
@@ -713,7 +711,6 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
 
     if (elevationPoint.decorations) {
       elevationPoint.visibleDecorations = this.decoration.showAdderAndElevation === 'always'; // force to display the elevation and cross point
-      elevationPoint.updateDecorations(false);
       elevationPoint.showDecorations(true, true);
     }
 
