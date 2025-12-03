@@ -245,6 +245,7 @@
   "downloadDrawings": {
     "downloadDrawings": "Tekeningen downloaden",
     "selectDetailsToInclude": "Selecteer welke details u in de gedownloade tekeningen wilt opnemen.",
+    "horizontalLengths": "Horizontale lengtes",
     "verticalLengths": "Verticale lengtes",
     "cancel": "Annuleren",
     "download": "Download"
