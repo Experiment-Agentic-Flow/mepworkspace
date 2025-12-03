@@ -389,7 +389,6 @@ export default class Utilities implements OnDestroy {
       if (p.groupType !== MiscFabricGroupType.scaleCalibration && p.groupType !== 'arrow') {
         //things we don't need the line length displayed
         if (line2.decorations) {
-          line2.updateDecorations(true);
           line2.showDecorations(true);
         }
       }
@@ -410,7 +409,6 @@ export default class Utilities implements OnDestroy {
       if (p.groupType !== MiscFabricGroupType.scaleCalibration && p.groupType !== 'arrow') {
         //things we don't need the line length displayed
         if (line1.decorations) {
-          line1.updateDecorations(true);
           line1.showDecorations(true);
         }
       }
@@ -636,7 +634,6 @@ export default class Utilities implements OnDestroy {
     }
 
     if (showDecorations) {
-      obj.updateDecorations();
       obj.visibleDecorations = true;
       obj.showDecorations(true);
     }
