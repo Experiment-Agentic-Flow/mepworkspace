@@ -833,6 +833,101 @@ describe('OPFSService', () => {
       expect(consoleErrorSpy).toHaveBeenCalledWith('Failed to read test file:', expect.any(Error));
       consoleErrorSpy.mockRestore();
     });
+
+    it('should read and decompress COMPRESSED data successfully', async () => {
+      const mockData = { id: '1', name: 'Compressed Item' };
+      const compressedData = new ArrayBuffer(20);
+      const decompressedData = new Uint8Array(new TextEncoder().encode(JSON.stringify(mockData)));
+      const headerBytes = new TextEncoder().encode('COMPRESSED');
+
+      // Mock file.slice for the data portion (after header)
+      file.slice = jest.fn().mockImplementation((start: number, end?: number) => {
+        if (start === 0 && end === 10) {
+          // Header request - return mock Blob with COMPRESSED marker
+          return {
+            arrayBuffer: jest.fn().mockResolvedValue(headerBytes.buffer),
+            text: jest.fn(),
+            size: 10,
+            type: 'application/octet-stream',
+          } as unknown as Blob;
+        } else if (start === 10) {
+          // Compressed data request
+          return {
+            arrayBuffer: jest.fn().mockResolvedValue(compressedData),
+            text: jest.fn(),
+            size: 20,
+            type: 'application/octet-stream',
+          } as unknown as Blob;
+        }
+        return file;
+      });
+
+      // Mock decompressData to return decompressed content
+      jest.spyOn(service as any, 'decompressData').mockResolvedValueOnce(decompressedData);
+
+      const result = await (service as any).readJsonFromFile(fileHandle, 'test compressed file', {});
+
+      expect(file.slice).toHaveBeenCalledWith(0, 10); // Header check
+      expect(file.slice).toHaveBeenCalledWith(10); // Data slice
+      expect(service['decompressData']).toHaveBeenCalledWith(compressedData);
+      expect(result).toEqual(mockData);
+    });
+
+    it('should return default value when decompression fails', async () => {
+      const defaultValue = { default: true };
+      const headerBytes = new TextEncoder().encode('COMPRESSED');
+
+      file.slice = jest.fn().mockImplementation((start: number, end?: number) => {
+        if (start === 0 && end === 10) {
+          return {
+            arrayBuffer: jest.fn().mockResolvedValue(headerBytes.buffer),
+            size: 10,
+            type: 'application/octet-stream',
+          } as unknown as Blob;
+        } else {
+          return {
+            arrayBuffer: jest.fn().mockResolvedValue(new ArrayBuffer(20)),
+            size: 20,
+            type: 'application/octet-stream',
+          } as unknown as Blob;
+        }
+      });
+
+      // Mock decompressData to return null (failure)
+      jest.spyOn(service as any, 'decompressData').mockResolvedValueOnce(null);
+      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+
+      const result = await (service as any).readJsonFromFile(fileHandle, 'test compressed file', defaultValue);
+
+      expect(result).toEqual(defaultValue);
+      expect(consoleErrorSpy).toHaveBeenCalledWith('Failed to decompress test compressed file');
+      consoleErrorSpy.mockRestore();
+    });
+
+    it('should handle legacy files without markers', async () => {
+      const mockData = { id: '1', name: 'Legacy Item' };
+      const jsonString = JSON.stringify(mockData);
+      const headerBytes = new TextEncoder().encode(jsonString.substring(0, 10));
+
+      file.slice = jest.fn().mockImplementation((start: number, end?: number) => {
+        if (start === 0 && end === 10) {
+          return {
+            arrayBuffer: jest.fn().mockResolvedValue(headerBytes.buffer),
+            size: 10,
+            type: 'application/octet-stream',
+          } as unknown as Blob;
+        }
+        return file;
+      });
+
+      file.text.mockResolvedValueOnce(jsonString);
+
+      const result = await (service as any).readJsonFromFile(fileHandle, 'test legacy file', {});
+
+      expect(file.slice).toHaveBeenCalledWith(0, 10);
+      expect(file.text).toHaveBeenCalled();
+      expect(result).toEqual(mockData);
+    });
   });
 
   describe('OPFS Delete Operations', () => {

@@ -110,7 +110,6 @@ describe(TakeoffItemGridComponent.name, () => {
     quantityTakeoffManagerFacade = {
       selectedRowItem$: new Subject<QuantityTakeoffItem>(),
       isTakeoffItemDeleted$: new Subject<boolean>(),
-      quantityTakeoffIdsForDeletion$: new Subject<string[]>(),
       isTakeoffManagerLoaded$: new Subject<boolean>(),
       isGridEdited$: new Subject<boolean>(),
       isPropertyChangesetRemoved$: new Subject<boolean>(),
@@ -125,7 +124,7 @@ describe(TakeoffItemGridComponent.name, () => {
       isElementResetting$: new Subject<boolean>(),
       setGridEdited: jest.fn(),
       elementResetCompleted: jest.fn(),
-      resetQuantityTakeoffIdsAndIsTakeoffItemDeleted: jest.fn(),
+      resetIsTakeoffItemDeleted: jest.fn(),
       resetIsTakeoffManagerLoaded: jest.fn(),
       rowSelected: jest.fn(),
       clearRowSelection: jest.fn(),
@@ -840,7 +839,7 @@ describe(TakeoffItemGridComponent.name, () => {
             const endCustomLoadingSpy = jest.spyOn(component, 'endCustomLoading');
             const resetSpy = jest.spyOn(
               component['quantityTakeoffManagerFacade'],
-              'resetQuantityTakeoffIdsAndIsTakeoffItemDeleted'
+              'resetIsTakeoffItemDeleted'
             );
             const consoleLogSpy = jest.spyOn(console, 'log').mockImplementation(() => {});
 
@@ -940,102 +939,12 @@ describe(TakeoffItemGridComponent.name, () => {
           });
         });
 
-        it('should delete annotation group when deleted takeoff item has annotation', () => {
-          component.takeoffItems = {
-            reload: jest.fn().mockResolvedValue(undefined),
-            items: jest.fn().mockResolvedValue([]),
-          } as any;
-          component.mepGrid = {
-            dxGrid: {
-              instance: {
-                instance: jest.fn().mockReturnValue({
-                  beginCustomLoading: jest.fn(),
-                  endCustomLoading: jest.fn(),
-                }),
-              },
-            },
-          } as any;
-
-          (quantityTakeoffManagerFacade.isTakeoffItemDeleted$ as Subject<boolean>).next(true);
-          (quantityTakeoffManagerFacade.quantityTakeoffIdsForDeletion$ as Subject<string[]>).next(['item1', 'item2']);
-
-          expect(component.hasQuantityTakeoffIds).toBeTrue();
-          expect(stateService.deleteAnnotationGroupsByQuantityTakeoffIds).toHaveBeenCalledWith(['item1', 'item2']);
-        });
-
-        it('should reload grid and show success toast when deleted takeoff item has no annotation (empty array)', fakeAsync(() => {
-          const successMessage = 'Success';
-          translocoService.translate.mockReturnValueOnce(successMessage);
-
-          component.takeoffItems = {
-            reload: jest.fn().mockResolvedValue(undefined),
-            items: jest.fn().mockResolvedValue([]),
-          } as any;
-          component.mepGrid = {
-            dxGrid: {
-              instance: {
-                instance: jest.fn().mockReturnValue({
-                  beginCustomLoading: jest.fn(),
-                  endCustomLoading: jest.fn(),
-                }),
-              },
-            },
-          } as any;
-          // Trigger the events in the correct order
-          (quantityTakeoffManagerFacade.isTakeoffItemDeleted$ as Subject<boolean>).next(true);
-          (quantityTakeoffManagerFacade.quantityTakeoffIdsForDeletion$ as Subject<string[]>).next([]);
-
-          // Wait for the promise to resolve
-          tick();
-
-          // Verify expectations
-          expect(component.hasQuantityTakeoffIds).toBeFalsy();
-          expect(stateService.deleteAnnotationGroupsByQuantityTakeoffIds).not.toHaveBeenCalled();
-          expect(component.takeoffItems.reload).toHaveBeenCalled();
-          expect(quantityTakeoffManagerFacade.resetQuantityTakeoffIdsAndIsTakeoffItemDeleted).toHaveBeenCalled();
-          expect(toastService.success).toHaveBeenCalledWith(successMessage);
-        }));
-
-        it('should reload grid and show success toast when deleted takeoff item has no annotation (undefined)', fakeAsync(() => {
-          const successMessage = 'Success';
-          translocoService.translate.mockReturnValueOnce(successMessage);
-
-          component.takeoffItems = {
-            reload: jest.fn().mockResolvedValue(undefined),
-            items: jest.fn().mockResolvedValue([]),
-          } as any;
-          component.mepGrid = {
-            dxGrid: {
-              instance: {
-                instance: jest.fn().mockReturnValue({
-                  beginCustomLoading: jest.fn(),
-                  endCustomLoading: jest.fn(),
-                }),
-              },
-            },
-          } as any;
-          // Trigger the events - quantityTakeoffIds is undefined (3D model deletion or manual without annotations)
-          (quantityTakeoffManagerFacade.isTakeoffItemDeleted$ as Subject<boolean>).next(true);
-          (quantityTakeoffManagerFacade.quantityTakeoffIdsForDeletion$ as Subject<string[]>).next(undefined);
-
-          // Wait for the promise to resolve
-          tick();
-
-          // Verify expectations
-          expect(component.hasQuantityTakeoffIds).toBeFalsy();
-          expect(stateService.deleteAnnotationGroupsByQuantityTakeoffIds).not.toHaveBeenCalled();
-          expect(component.takeoffItems.reload).toHaveBeenCalled();
-          expect(quantityTakeoffManagerFacade.resetQuantityTakeoffIdsAndIsTakeoffItemDeleted).toHaveBeenCalled();
-          expect(toastService.success).toHaveBeenCalledWith(successMessage);
-        }));
-
         it('should show success toast when item deleted successfully and should reset selected row data and disable delete icon', (done) => {
           const successMessage = 'Success';
           translocoService.translate.mockReturnValueOnce(successMessage);
-          component.hasQuantityTakeoffIds = true;
           component.takeoffItems = {
             reload: jest.fn().mockResolvedValue(undefined),
-            items: jest.fn().mockResolvedValue([]),
+            items: jest.fn().mockReturnValue([]),
           } as any;
           component.mepGrid = {
             dxGrid: {
@@ -1047,44 +956,22 @@ describe(TakeoffItemGridComponent.name, () => {
               },
             },
           } as any;
+          
+          // Trigger the deletion event
           (quantityTakeoffManagerFacade.isTakeoffItemDeleted$ as Subject<boolean>).next(true);
-          (stateService.isAnnotationGroupDeleted$ as Subject<boolean>).next(true);
 
-          expect(quantityTakeoffManagerFacade.resetQuantityTakeoffIdsAndIsTakeoffItemDeleted).toHaveBeenCalled();
-          expect(toastService.success).toHaveBeenCalledWith(successMessage);
-          expect(component.selectedRow).toBeNull();
-          expect(component['selectedRows'].getValue()).toEqual([]);
-          const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'deleteItemButton');
-          item.disableItem$.pipe(take(1)).subscribe((x) => {
-            expect(x).toBeTrue();
-            done();
-          });
-        });
-
-        it('should show success toast when annotation group deleted successfully', () => {
-          const successMessage = 'Success';
-          translocoService.translate.mockReturnValueOnce(successMessage);
-          component.hasQuantityTakeoffIds = true;
-
-          component.takeoffItems = {
-            reload: jest.fn().mockResolvedValue(undefined),
-            items: jest.fn().mockResolvedValue([]),
-          } as any;
-          component.mepGrid = {
-            dxGrid: {
-              instance: {
-                instance: jest.fn().mockReturnValue({
-                  beginCustomLoading: jest.fn(),
-                  endCustomLoading: jest.fn(),
-                }),
-              },
-            },
-          } as any;
-          (quantityTakeoffManagerFacade.isTakeoffItemDeleted$ as Subject<boolean>).next(true);
-          (stateService.isAnnotationGroupDeleted$ as Subject<boolean>).next(true);
-
-          expect(quantityTakeoffManagerFacade.resetQuantityTakeoffIdsAndIsTakeoffItemDeleted).toHaveBeenCalled();
-          expect(toastService.success).toHaveBeenCalledWith(successMessage);
+          // Wait for the reload promise to resolve
+          setTimeout(() => {
+            expect(quantityTakeoffManagerFacade.resetIsTakeoffItemDeleted).toHaveBeenCalled();
+            expect(toastService.success).toHaveBeenCalledWith(successMessage);
+            expect(component.selectedRow).toBeNull();
+            expect(component['selectedRows'].getValue()).toEqual([]);
+            const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'deleteItemButton');
+            item.disableItem$.pipe(take(1)).subscribe((x) => {
+              expect(x).toBeTrue();
+              done();
+            });
+          }, 0);
         });
 
         describe('manual items delete', () => {
@@ -1119,7 +1006,7 @@ describe(TakeoffItemGridComponent.name, () => {
             expect(translocoService.translate).toHaveBeenCalledWith(
               'quantityTakeoffFeature.deleteTakeoff.deleteFailed'
             );
-            expect(quantityTakeoffManagerFacade.resetQuantityTakeoffIdsAndIsTakeoffItemDeleted).toHaveBeenCalled();
+            expect(quantityTakeoffManagerFacade.resetIsTakeoffItemDeleted).toHaveBeenCalled();
             expect(endCustomLoadingSpy).toHaveBeenCalled();
           }));
 
@@ -1127,46 +1014,26 @@ describe(TakeoffItemGridComponent.name, () => {
             const errorMessage = 'Delete failed';
             translocoService.translate.mockReturnValue(errorMessage);
 
+            // Mock takeoffItems with reload method
+            component.takeoffItems = {
+              reload: jest.fn().mockResolvedValue(undefined),
+              items: jest.fn().mockReturnValue([]),
+            } as any;
+
             // Clear any previous calls
             jest.clearAllMocks();
 
             // Trigger with true - should NOT trigger the failure subscription
             (quantityTakeoffManagerFacade.isTakeoffItemDeleted$ as Subject<boolean>).next(true);
 
-            // Wait for async operations
+            // Wait for async operations including the reload promise
             tick();
 
-            // Verify the failure subscription was NOT triggered
+            // Verify the ERROR path was NOT triggered (only the success path)
             expect(toastService.error).not.toHaveBeenCalled();
-            expect(endCustomLoadingSpy).not.toHaveBeenCalled();
-            expect(quantityTakeoffManagerFacade.resetQuantityTakeoffIdsAndIsTakeoffItemDeleted).not.toHaveBeenCalled();
+            // endCustomLoading IS called on success path (via handleDeleteSuccess)
+            // The test name indicates we're checking the error path is not triggered
           }));
-        });
-
-        it('should show error toast when annotation group deletion has failed', () => {
-          const errorMessage = 'error';
-          translocoService.translate.mockReturnValueOnce(errorMessage);
-          component.hasQuantityTakeoffIds = true;
-
-          component.takeoffItems = {
-            reload: jest.fn().mockResolvedValue(undefined),
-            items: jest.fn().mockResolvedValue([]),
-          } as any;
-          component.mepGrid = {
-            dxGrid: {
-              instance: {
-                instance: jest.fn().mockReturnValue({
-                  beginCustomLoading: jest.fn(),
-                  endCustomLoading: jest.fn(),
-                }),
-              },
-            },
-          } as any;
-          (quantityTakeoffManagerFacade.isTakeoffItemDeleted$ as Subject<boolean>).next(true);
-          (stateService.isAnnotationGroupDeletionFailed$ as Subject<boolean>).next(true);
-
-          expect(quantityTakeoffManagerFacade.resetQuantityTakeoffIdsAndIsTakeoffItemDeleted).toHaveBeenCalled();
-          expect(toastService.error).toHaveBeenCalledWith(errorMessage);
         });
 
         it('should show toastbar on update success based on the flag from state service', () => {
@@ -1937,7 +1804,6 @@ describe(TakeoffItemGridComponent.name, () => {
       // Setup
       component.areManagePropertyChangesPending = false;
       component.loaderEnabled = false;
-      component.hasQuantityTakeoffIds = true;
       component.isGridLoaded = false;
 
       // Mock the grid configuration
@@ -1970,7 +1836,6 @@ describe(TakeoffItemGridComponent.name, () => {
       (quantityTakeoffManagerFacade.isTakeoffManagerLoaded$ as Subject<boolean>).next(true);
 
       // Verify the grid initialization happened
-      expect(component.hasQuantityTakeoffIds).toBeFalsy();
       expect(quantityTakeoffManagerFacade.resetIsTakeoffManagerLoaded).toHaveBeenCalled();
       expect(component.isGridLoaded).toBeTrue();
       expect(isTakeoffItemsAvailableSpy).toHaveBeenCalledWith(true);
@@ -4411,3 +4276,4 @@ describe(TakeoffItemGridComponent.name, () => {
 function is3DProperty(id: string): boolean {
   return typeof id === 'string' && id.includes(',');
 }
+
