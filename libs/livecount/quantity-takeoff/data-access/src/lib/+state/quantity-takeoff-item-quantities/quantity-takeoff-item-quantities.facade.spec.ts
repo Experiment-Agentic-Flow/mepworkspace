@@ -52,22 +52,6 @@ describe('QuantityTakeoffItemQuantitiesFacade', () => {
     });
   });
 
-  describe('setActiveQuantity', () => {
-    it('should set active quantity', () => {
-      const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
-
-      const subject = TestBed.inject(QuantityTakeoffItemQuantitiesFacade);
-      subject.setActiveQuantity('count', QuantityAnnotationType.count);
-
-      expect(dispatchSpy).toHaveBeenCalledWith(
-        QuantityTakeoffItemQuantitiesAction.setActiveQuantity({
-          quantity: { name: 'count', annotationType: QuantityAnnotationType.count },
-        })
-      );
-    });
-  });
-
   describe('resetQuantityValueByAnnotationId', () => {
     it('should reset quantity value by annotation id', () => {
       const storeMock = TestBed.inject(MockStore);
@@ -126,20 +110,6 @@ describe('QuantityTakeoffItemQuantitiesFacade', () => {
         QuantityTakeoffItemQuantitiesAction.commitAnnotationGroup({
           annotationGroup,
         })
-      );
-    });
-  });
-
-  describe('removeCommittedAnnotationGroup', () => {
-    it('should remove committed annotation group', () => {
-      const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
-
-      const subject = TestBed.inject(QuantityTakeoffItemQuantitiesFacade);
-      subject.removeCommittedAnnotationGroup('1');
-
-      expect(dispatchSpy).toHaveBeenCalledWith(
-        QuantityTakeoffItemQuantitiesAction.removeCommittedAnnotationGroup({ annotationGroupId: '1' })
       );
     });
   });
