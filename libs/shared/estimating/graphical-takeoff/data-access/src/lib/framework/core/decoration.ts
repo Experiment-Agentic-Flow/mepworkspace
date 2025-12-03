@@ -70,8 +70,8 @@ export default class Decoration {
     return textDecoration as FabricDecoration<fabric.LengthDecoration>;
   }
 
-  static drawElevationText(value: number, uom: string, options: any) {
-    const properties: Partial<FabricDecoration> = extend(Decoration.getDefaultOptions(), options);
+  static drawElevationText(value: number, uom: string) {
+    const properties: Partial<FabricDecoration> = Decoration.getDefaultOptions();
     properties.specialType = DecorationSpecialTypes.elevationDecoration;
     properties.position = 'top-right';
 
@@ -382,7 +382,7 @@ export default class Decoration {
       this.attach(obj, crossPoint.line2, true);
     }
 
-    const elevationText = Decoration.drawElevationText(obj.elevation, scale.drawingUoM.abbreviation, null);
+    const elevationText = Decoration.drawElevationText(obj.elevation, scale.drawingUoM.abbreviation);
     this.attach(obj, elevationText, true);
 
     obj.showDecorations(true, false);

@@ -240,16 +240,13 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
       .mockImplementation((text: string, options) =>
         Object.assign({ specialType: 'textDecoration', text: text, set: jest.fn(() => 'decoration.set') }, options)
       );
-    jest.spyOn(Decoration, 'drawElevationText').mockImplementation((value: number, uom: string, options) =>
-      Object.assign(
-        {
-          specialType: 'elevationDecoration',
-          text: (value > 0 ? '+' : '') + value + uom,
-          set: jest.fn().mockName('decoration.set'),
-        },
-        options
-      )
-    );
+    jest.spyOn(Decoration, 'drawElevationText').mockImplementation((value: number, uom: string) => {
+      return {
+        specialType: 'elevationDecoration',
+        text: (value > 0 ? '+' : '') + value + uom,
+        set: jest.fn().mockName('decoration.set'),
+      } as any;
+    });
     jest.spyOn(Decoration, 'drawCrossPoint').mockImplementation((x: number, y: number, radius: number, style: any) => ({
       line1: { specialType: 'crossPoint', x: x + 1, y: y + 1, radius, strokeDashArray: style } as any,
       line2: { specialType: 'crossPoint', x: x - 1, y: y - 1, radius, strokeDashArray: style } as any,

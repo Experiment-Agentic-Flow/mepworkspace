@@ -702,8 +702,7 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
 
     const elevationText = Decoration.drawElevationText(
       elevationPoint.elevation,
-      this.sharedGraphicalTakeoffFacade.loadedDrawingScale().drawingUoM.abbreviation,
-      null
+      this.sharedGraphicalTakeoffFacade.loadedDrawingScale().drawingUoM.abbreviation
     );
     this.decoration.attach(elevationPoint, elevationText, true);
 
