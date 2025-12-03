@@ -30,7 +30,7 @@ import {
   Attribute,
 } from '@hcworkspace/ecui/ui-common';
 import { FieldUtils, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
-import { NgIf, NgClass, NgFor } from '@angular/common';
+import { NgClass } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { WbsSettingsLevelComponent } from './wbs-settings-level/wbs-settings-level.component';
 
@@ -38,8 +38,7 @@ import { WbsSettingsLevelComponent } from './wbs-settings-level/wbs-settings-lev
   selector: 'twineworkspace-wbssettings',
   templateUrl: './wbs-settings.component.html',
   styleUrls: ['./wbs-settings.component.scss'],
-  imports: [TranslocoDirective, TextInputComponent, NgIf, AttributeListPanelComponent, Attribute, NgClass, 
-    FormsModule, NgFor, WbsSettingsLevelComponent, BsSimpleModalComponent, FormatDatePipe, TranslocoPipe]
+  imports: [TranslocoDirective, TextInputComponent, AttributeListPanelComponent, Attribute, NgClass, FormsModule, WbsSettingsLevelComponent, BsSimpleModalComponent, FormatDatePipe, TranslocoPipe]
 })
 export class WbsSettingsComponent implements OnInit, OnDestroy {
   @ViewChild(PlusMinusTextInputComponent) child: PlusMinusTextInputComponent;

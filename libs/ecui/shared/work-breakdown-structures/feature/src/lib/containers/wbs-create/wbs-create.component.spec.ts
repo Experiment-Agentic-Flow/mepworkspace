@@ -116,9 +116,9 @@ describe('WbsCreateComponent', () => {
         }
       ];
       const router = TestBed.inject(Router);
-      spyOn(router, 'navigate')
-      spyOnProperty(router, 'url').and.returnValue('/wbs/123');
-      // spyOn(router, 'navigate').and.returnValue(Promise.resolve(true));
+      jest.spyOn(router, 'navigate')
+      jest.spyOn(router, 'url', 'get').mockReturnValue('/wbs/123');
+      // jest.spyOn(router, 'navigate').mockReturnValue(Promise.resolve(true));
 
       component.ngOnInit();
       //expect(spy).toHaveBeenCalled();
@@ -179,28 +179,6 @@ describe('WbsCreateComponent', () => {
     });
   });
 
-  // it('should go to steps 1', () => {
-  //   if (component.firstStep < component.lastStep) {
-  //     let initialStep = component.step;
-  //    // component.next();
-  //     //component.previous();
-  //     expect(component.step).toBe(initialStep);
-  //   } else {
-  //     // dummy test, otherwise get complaint
-  //     expect(component.step).toBe(component.firstStep);
-  //   }
-  // });
-
-  // it('should go to steps 2', () => {
-  //   if (component.firstStep < component.lastStep) {
-  //     //component.next();
-  //     expect(component.step).toBe(component.firstStep+1);
-  //   } else {
-  //     // dummy test, otherwise get complaint
-  //     expect(component.step).toBe(component.firstStep);
-  //   }
-  // });
-
   it('should not create wbs with more than max chars length', () => {
     let maxLength = WbsHierarchyDto.constraints.name.maxLength;
     let maxText = 'A';
@@ -260,24 +238,15 @@ describe('WbsCreateComponent', () => {
     expect(component.createButtonDisabled).toBeFalsy();
   });
 
-  // TODO: - skip this for build failure
-  xit('should disable next button', () => {
-    // rewrote this test to set the hierachy name to blank or the wbs table name to be blank, and then check create button state
-    // component.nameLogic.hasError;
-    // component.numberOfLevelsLogic.hasError;
-    // component.hierarchyLevelHasError;
-    expect(component.nextButtonDisabled).toBeFalsy();
-  });
-
   it('on Tab by esc key should navigate back to libraries page', () => {
-    const spy = spyOn(component, 'cancel');
+    const spy = jest.spyOn(component, 'cancel');
     component.onKeyUp({ key: KeyboardEventKey.Escape } as KeyboardEvent);
     fixture.detectChanges();
     expect(spy).toHaveBeenCalled();
   });
 
   it('on Tab by enter key should navigate back to libraries page', () => {
-    const spy = spyOn(component, 'cancel');
+    const spy = jest.spyOn(component, 'cancel');
 
     component.onTabKeyEscape({ key: KeyboardEventKey.ArrowUp } as KeyboardEvent);
     fixture.detectChanges();
@@ -288,7 +257,7 @@ describe('WbsCreateComponent', () => {
   });
 
   it('on Tab by space key should navigate back to libraries page', () => {
-    const spy = spyOn(component, 'cancel');
+    const spy = jest.spyOn(component, 'cancel');
     component.onTabKeyEscape({ key: KeyboardEventKey.Space } as KeyboardEvent);
     fixture.detectChanges();
     expect(spy).toHaveBeenCalled();
@@ -297,14 +266,14 @@ describe('WbsCreateComponent', () => {
   it('on Tab Key Esc Validation', () => {
     component.onTabKeyEsc({ key: KeyboardEventKey.ArrowUp } as KeyboardEvent);
 
-    const spy = spyOn(component, 'cancel');
+    const spy = jest.spyOn(component, 'cancel');
     component.onTabKeyEsc({ key: KeyboardEventKey.Enter } as KeyboardEvent);
     fixture.detectChanges();
     expect(spy).toHaveBeenCalled();
   });
 
   it('on Tab Key Space Validation', () => {
-    const spy = spyOn(component, 'cancel');
+    const spy = jest.spyOn(component, 'cancel');
     component.onTabKeyEsc({ key: KeyboardEventKey.Space } as KeyboardEvent);
     fixture.detectChanges();
     expect(spy).toHaveBeenCalled();
@@ -478,7 +447,7 @@ it("should be focused out", () => {
 
   it('Should be able to cancel', () => {
     const router = TestBed.inject(Router);
-    const routerSpy = spyOn(router, 'navigate');
+    const routerSpy = jest.spyOn(router, 'navigate');
     component.cancel();
 
     component.wbsCreateURL = router.url;
@@ -526,7 +495,7 @@ it("should be focused out", () => {
     component.step = 1;
     component.firstStep = 3;
     component.lastStep = 5;
-    const spy = spyOn(component, 'initializePanelFocus');
+    const spy = jest.spyOn(component, 'initializePanelFocus');
 
     component.previous();
     expect(spy).toHaveBeenCalled();
@@ -544,7 +513,7 @@ it("should be focused out", () => {
     component.step = 1;
     component.firstStep = 3;
     component.lastStep = 5;
-    const spy = spyOn(component, 'initializePanelFocus');
+    const spy = jest.spyOn(component, 'initializePanelFocus');
 
     component.next();
     expect(spy).toHaveBeenCalled();
@@ -610,7 +579,7 @@ it("should be focused out", () => {
   });
 
   it('Should be able to set step', () => {
-    const spy = spyOn(component.focusHelper, 'requestFocusOnId');
+    const spy = jest.spyOn(component.focusHelper, 'requestFocusOnId');
 
     component.step = 1;
     component.initializePanelFocus();
@@ -656,7 +625,7 @@ it("should be focused out", () => {
   });
 
   it('should close panel emit on cancel click', () => {
-    const spy = spyOn(component.cancelClicked, 'emit').and.callThrough();
+    const spy = jest.spyOn(component.cancelClicked, 'emit');
     component.closePanelOnCancelClick();
     expect(spy).toHaveBeenCalled();
   })

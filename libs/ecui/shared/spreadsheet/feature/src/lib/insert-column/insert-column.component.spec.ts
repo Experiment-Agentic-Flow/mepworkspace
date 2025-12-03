@@ -43,7 +43,7 @@ describe('InsertColumnComponent', () => {
     component.insertColumnManager.insertedCallback = ids => {
       ids = selectedIds;
     };
-    const closeSpy = spyOn(component.close, 'emit');
+    const closeSpy = jest.spyOn(component.close, 'emit');
     component.onSelectedFieldIds(selectedIds);
     expect(closeSpy).toHaveBeenCalled();
 

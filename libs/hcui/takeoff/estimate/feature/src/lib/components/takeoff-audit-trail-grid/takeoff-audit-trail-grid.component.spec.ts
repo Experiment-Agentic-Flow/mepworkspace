@@ -90,6 +90,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       stateStoring: { storageKey: '' },
       toolbarOptions: {},
       showSelectedItemsCount: undefined,
+      showFiltersCount: undefined,
       syncLookupFilterValues: undefined,
     };
   };
@@ -156,8 +157,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
         return EMPTY;
       },
       updateTakeoffByScaleChangeSuccess$: EMPTY,
-      startDeleteTakeoff() {},
-      unlinkLineItemAnnotation() {},
+      startDeleteTakeoff() { },
+      unlinkLineItemAnnotation() { },
       get isUnlinkedSuccessfully$() {
         return of(false);
       },
@@ -183,8 +184,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
         return of(false);
       },
 
-      getTypicalDefinition() {},
-      resetTypical() {},
+      getTypicalDefinition() { },
+      resetTypical() { },
       getTypicalRowDetails() {
         return EMPTY;
       },
@@ -194,8 +195,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
       getGridOptions() {
         return getMockGridOptions();
       },
-      getSourceFilterValues() {},
-      getOriginValues: () => {},
+      getSourceFilterValues() { },
+      getOriginValues: () => { },
     };
 
     estimateTakeoffFacade = MockService(EstimateTakeoffFacade, {
@@ -216,7 +217,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       updateWbsFilterDataSource: jest.fn(),
     };
     const router: Router = {
-      navigate: () => {},
+      navigate: () => { },
       get queryParams() {
         return of({ isEditTypicals: false });
       },
@@ -473,7 +474,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       });
       fixture.detectChanges();
 
-      component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() {} } } };
+      component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() { } } } };
       const refreshGridSpy = jest.spyOn(component, 'refreshGrid');
       component.refreshGrid();
 
@@ -608,6 +609,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(mepGrid.gridOptions.allowColumnReordering).toBeTruthy();
       expect(mepGrid.gridOptions.selection.showRowSelector).toEqual(true);
       expect(mepGrid.gridOptions.showSelectedItemsCount).toEqual(true);
+      expect(mepGrid.gridOptions.showFiltersCount).toEqual(true);
       expect(mepGrid.gridOptions.syncLookupFilterValues).toEqual(false);
       expect(mepGrid.gridOptions.toolbarOptions.showColumnPicker).toEqual(true);
       expect(mepGrid.gridOptions.toolbarOptions.columnPickerLocation).toEqual('right');
@@ -1179,7 +1181,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         expect(editingEvent.cancel).toBeFalsy();
       });
 
-      it('should not allow quantity edit when item measure does not match field', () => {
+      it('should not allow quantity edit when item measure does not match', () => {
         const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
         fixture.detectChanges();
 
@@ -1193,6 +1195,23 @@ describe('TakeoffAuditTrailGridComponent', () => {
         };
         mepGrid.gridOptions.onEditingStart(editingEvent);
         expect(editingEvent.cancel).toBeTruthy();
+      });
+
+      it('should allow quantity edit when length and count assembly', () => {
+        const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+        fixture.detectChanges();
+
+        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
+          .componentInstance as MEPGridComponent;
+        const editingEvent = <any>{
+          column: { dataField: testCase.dataField },
+          data: {
+            measureType: testCase.dataField === 'count' ? ItemMeasureType.Length : ItemMeasureType.Count,
+            assemblyType: AssemblyType.LengthAndCount
+          },
+        };
+        mepGrid.gridOptions.onEditingStart(editingEvent);
+        expect(editingEvent.cancel).toBeFalsy();
       });
     });
   });
@@ -1697,7 +1716,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         fullName: 'filterValue',
         component: {
           getSelectedRowKeys: () => ['1'],
-          deselectRows: () => {},
+          deselectRows: () => { },
         },
       };
       jest.spyOn(optionChangeArgs.component, 'deselectRows');
@@ -1839,13 +1858,13 @@ describe('TakeoffAuditTrailGridComponent', () => {
       });
       fixture.detectChanges();
 
-      component.replaceSelectedRowClicked.emit = jest.fn();
+      component.replaceItemClicked.emit = jest.fn();
       component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1', quantity: 10 }] });
       const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'replace');
       item.itemClicked('test');
       fixture.detectChanges();
 
-      expect(component.replaceSelectedRowClicked.emit).toHaveBeenCalledWith({ id: '1', quantity: 10 } as any);
+      expect(component.replaceItemClicked.emit).toHaveBeenCalledWith({ id: '1', quantity: 10 } as any);
     });
   });
 
@@ -2231,7 +2250,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
       const selectedRow = { id: '1', annotationGroupId: 'annotationGroupId1', estimateId: 'estId1' };
-      component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() {} } } };
+      component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() { } } } };
       component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [selectedRow] });
       const onToggleSpinnerSpy = jest.spyOn(component, 'onToggleSpinner');
 
@@ -2269,7 +2288,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
         const component = fixture.componentInstance;
         component.refreshGrid = jest.fn();
-        component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() {} } } };
+        component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() { } } } };
 
         fixture.detectChanges();
 
@@ -2299,7 +2318,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
         const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
         const component = fixture.componentInstance;
-        component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() {} } } };
+        component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() { } } } };
         const onToggleSpinnerSpy = jest.spyOn(component, 'onToggleSpinner');
 
         fixture.detectChanges();
@@ -2342,7 +2361,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
         const component = fixture.componentInstance;
         component.refreshGrid = jest.fn();
-        component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() {} } } };
+        component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() { } } } };
 
         fixture.detectChanges();
 
@@ -2358,7 +2377,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
-      component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() {} } } };
+      component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() { } } } };
       const onToggleSpinnerSpy = jest.spyOn(component, 'onToggleSpinner').mockImplementation();
 
       fixture.detectChanges();
@@ -2386,78 +2405,45 @@ describe('TakeoffAuditTrailGridComponent', () => {
   });
 
   describe('refreshGridWithoutDataReload', () => {
-    it('should not attempt to refresh if mepGrid is not initialized', () => {
-      // Arrange
+    it('should do nothing when mepGrid is undefined', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
-      component.mepGrid = {
-        dxGrid: {
-          instance: {
-            getScrollable: jest.fn().mockReturnValue(null),
-          },
-        },
-      } as any;
+      component.mepGrid = undefined;
 
-      // Act
-      component.refreshGridWithoutDataReload();
-
-      // Assert
-      expect(component.mepGrid.dxGrid.instance.getScrollable).not.toHaveBeenCalled();
+      expect(() => component.refreshGridWithoutDataReload()).not.toThrow();
     });
 
-    it('should refresh the grid by manipulating the scrollable position while preserving horizontal position', () => {
-      // Arrange
+    it('should do nothing when dxGrid is undefined', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
-      const scrollToSpy = jest.fn();
-      const scrollable = {
-        scrollTop: jest.fn().mockReturnValue(100),
-        scrollLeft: jest.fn().mockReturnValue(50),
-        scrollTo: scrollToSpy,
-      };
+      component.mepGrid = { dxGrid: undefined } as any;
+
+      expect(() => component.refreshGridWithoutDataReload()).not.toThrow();
+    });
+
+    it('should call updateDimensions when grid instance exists', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      jest.useFakeTimers();
+      const component = fixture.componentInstance;
+      const updateDimensionsSpy = jest.fn();
       component.mepGrid = {
         dxGrid: {
           instance: {
-            getScrollable: jest.fn().mockReturnValue(scrollable),
+            updateDimensions: updateDimensionsSpy,
           },
         },
       } as any;
-      jest.useFakeTimers();
 
-      // Act
       component.refreshGridWithoutDataReload();
-      jest.advanceTimersByTime(100);
 
-      // Assert
-      expect(scrollable.scrollTop).toHaveBeenCalled();
-      expect(scrollable.scrollLeft).toHaveBeenCalled();
-      expect(scrollToSpy).toHaveBeenCalledTimes(2);
-      expect(scrollToSpy).toHaveBeenNthCalledWith(1, { left: 50, top: 101 });
-      expect(scrollToSpy).toHaveBeenNthCalledWith(2, { left: 50, top: 100 });
+      expect(updateDimensionsSpy).not.toHaveBeenCalled();
+
+      jest.runAllTimers();
+
+      expect(updateDimensionsSpy).toHaveBeenCalledTimes(1);
       jest.useRealTimers();
     });
 
-    it('should do nothing if scrollable is not available', () => {
-      // Arrange
-      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      const component = fixture.componentInstance;
-      component.mepGrid = {
-        dxGrid: {
-          instance: {
-            getScrollable: jest.fn().mockReturnValue(null),
-          },
-        },
-      } as any;
-      jest.useFakeTimers();
-
-      // Act
-      component.refreshGridWithoutDataReload();
-      jest.advanceTimersByTime(100);
-
-      // Assert
-      expect(component.mepGrid.dxGrid.instance.getScrollable).toHaveBeenCalled();
-      jest.useRealTimers();
-    });
 
     it('should call refreshGridWithoutDataReload when gridRefreshTrigger signal emits', () => {
       //Arrange
@@ -3002,7 +2988,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         dxGrid: <any>{
           instance: <any>{
             getSelectedRowsData: jest.fn().mockReturnValue([selectedRowData]),
-            deselectAll() {},
+            deselectAll() { },
           },
         },
       };
@@ -4232,7 +4218,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(selectedItemsSignalService.setSelectedItems).toHaveBeenCalledWith(selectedRows);
     });
 
-    it('should emit replaceSelectedRowClicked when action is "replace"', () => {
+    it('should emit replaceItemClicked when action is "replace"', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
       const mepGridApi = { isRowEditing: signal(false) };
@@ -4245,11 +4231,45 @@ describe('TakeoffAuditTrailGridComponent', () => {
       ];
       component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: selectedRows });
 
-      const emitSpy = jest.spyOn(component.replaceSelectedRowClicked, 'emit');
+      const emitSpy = jest.spyOn(component.replaceItemClicked, 'emit');
 
       component['handleContextMenuAction']('replace');
 
       expect(emitSpy).toHaveBeenCalledWith(selectedRows[0]);
+    });
+
+    it('should emit replaceAssemblyClicked when action is "replace" and selected item is an assembly', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      const mepGridApi = { isRowEditing: signal(false) };
+      component.onGridApiReady(mepGridApi);
+      fixture.detectChanges();
+
+      const selectedAssembly = { id: '1', isAssembly: true, catalog: Catalog.Assemblies };
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [selectedAssembly] });
+
+      const emitSpy = jest.spyOn(component.replaceAssemblyClicked, 'emit');
+
+      component.replaceSelectedRow();
+
+      expect(emitSpy).toHaveBeenCalledWith(selectedAssembly);
+    });
+
+    it('should emit replaceItemClicked when action is "replace" and selected item is not an assembly', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      const mepGridApi = { isRowEditing: signal(false) };
+      component.onGridApiReady(mepGridApi);
+      fixture.detectChanges();
+
+      const selectedItem = { id: '1', isAssembly: false, catalog: Catalog.Topaz };
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [selectedItem] });
+
+      const emitSpy = jest.spyOn(component.replaceItemClicked, 'emit');
+
+      component.replaceSelectedRow();
+
+      expect(emitSpy).toHaveBeenCalledWith(selectedItem);
     });
 
     it('should emit isChangeWorkBreakdownsPopUpVisible when action is "changeBreakdowns"', () => {

@@ -13,10 +13,13 @@ import {
   DimensionLineAnnotation,
   DimensionVertexAnnotation,
   FreehandHighlighterAnnotation,
+  ImageAnnotation,
   LengthTakeoffAnnotation,
   LengthTakeoffCircleAnnotation,
   LengthTakeoffLineAnnotation,
   LineHighlighterAnnotation,
+  LineHighlighterCircleAnnotation,
+  LineHighlighterLineAnnotation,
   LinkedView,
   LinkedViewAnnotation,
   ManualCountTakeoffAnnotation,
@@ -39,6 +42,7 @@ import {
   FabricDimensionLineAnnotation,
   FabricDimensionVertexAnnotation,
   FabricFreehandHighlighterAnnotation,
+  FabricImageAnnotation,
   FabricLengthTakeoffCircleAnnotation,
   FabricLengthTakeoffLineAnnotation,
   FabricLineHighlighterCircleAnnotation,
@@ -54,10 +58,13 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { Logger } from '@hcworkspace/shared/utilities/logger';
+import { TranslocoService } from '@jsverse/transloco';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
 import { FabricExtensionsAmorphousVertex } from '../extensions/fabric.extensions.amorphous-vertex';
 import { FabricExtensionsAvoidanceArea } from '../extensions/fabric.extensions.avoidance-area';
+import { FabricExtensionsConnectImage } from '../extensions/fabric.extensions.connect-image';
+import { FabricExtensionsConnectImageCache } from '../extensions/fabric.extensions.connect-image.cache';
 import { FabricExtensionsLinkedView } from '../extensions/fabric.extensions.linked-view';
 import { FabricExtensionsObject } from '../extensions/fabric.extensions.object';
 import { FabricExtensionsPolygonWorkspace } from '../extensions/fabric.extensions.polygon-workspace';
@@ -71,6 +78,8 @@ describe('FabricAnnotationConverter', () => {
   let annotationObjectInfo: AnnotationObjectInfo;
   let logger: Logger;
   let svgRenderer: SvgRenderer;
+  let translocoService: TranslocoService;
+  let fabricExtensionsConnectImageCache: FabricExtensionsConnectImageCache;
 
   beforeEach(() => {
     annotationObjectInfo = MockService(AnnotationObjectInfo);
@@ -82,7 +91,17 @@ describe('FabricAnnotationConverter', () => {
     svgRenderer = MockService(SvgRenderer);
     spyOnAllFunctions(svgRenderer);
 
+    translocoService = MockService(TranslocoService, {
+      translate: jest.fn().mockReturnValue('No image available'),
+    });
+
+    fabricExtensionsConnectImageCache = MockService(FabricExtensionsConnectImageCache, {
+      cacheImage: jest.fn().mockResolvedValue(null),
+      getImageFromCache: jest.fn().mockReturnValue(null),
+    });
+
     new FabricExtensionsLinkedView(svgRenderer).initialize();
+    new FabricExtensionsConnectImage(fabricExtensionsConnectImageCache, svgRenderer, translocoService).initialize();
     new FabricExtensionsAvoidanceArea().initialize();
 
     FabricExtensionsObject.initialize();
@@ -102,7 +121,7 @@ describe('FabricAnnotationConverter', () => {
   });
 
   describe('fromAnnotationGroups', () => {
-    describe('areaTakeoff', () => {
+    describe('fromAreaTakeoffAnnotationGroup', () => {
       it('should convert to fabric area takeoff annotation correctly', () => {
         const groupId = 'group-1';
         const annotationId = 'ann-1';
@@ -196,10 +215,14 @@ describe('FabricAnnotationConverter', () => {
         expect(fabricObj.points[2].y).toBe(50);
         expect(fabricObj.points[3].x).toBe(20);
         expect(fabricObj.points[3].y).toBe(50);
+
+        // should break references
+        expect(fabricObj.points[0]).not.toBe(annotationGroup.annotations[0].points[0]);
+        expect(fabricObj.baseStrokeDashArray).not.toBe(annotationGroup.annotations[0].baseStrokeDashArray);
       });
     });
 
-    describe('arrow', () => {
+    describe('fromArrowAnnotationGroup', () => {
       it('should convert to fabric arrow annotation correctly', () => {
         const groupId = 'arrow-group';
         const triangleId = 'tri-1';
@@ -346,10 +369,15 @@ describe('FabricAnnotationConverter', () => {
         expect(line.y1).toBe(5);
         expect(line.x2).toBe(20);
         expect(line.y2).toBe(8);
+
+        // should break references
+        const annotationTriangle = group.annotations.find((x) => x.type === AnnotationType.triangle);
+        expect(triangle.baseStrokeDashArray).not.toBe(annotationTriangle.baseStrokeDashArray);
+        expect(triangle.connectionIds[0]).not.toBe(annotationTriangle.connectionIds[0]);
       });
     });
 
-    describe('autoCount takeoff', () => {
+    describe('fromAutoCountTakeoffAnnotationGroup', () => {
       it('should convert to fabric autoCount takeoff annotations correctly', () => {
         const groupId = 'ac-group';
         const userId = 'user-ac';
@@ -478,7 +506,7 @@ describe('FabricAnnotationConverter', () => {
       });
     });
 
-    describe('circle', () => {
+    describe('fromCircleAnnotationGroup', () => {
       it('should convert to fabric circle annotation correctly', () => {
         const groupId = 'circle-group-1';
         const annotationId = 'circle-ann-1';
@@ -559,7 +587,7 @@ describe('FabricAnnotationConverter', () => {
       });
     });
 
-    describe('dimension', () => {
+    describe('fromDimensionAnnotationGroup', () => {
       it('should convert to fabric dimension annotations correctly', () => {
         const groupId = 'dimension-group-1';
         const lineId = 'dimension-line-1';
@@ -668,10 +696,16 @@ describe('FabricAnnotationConverter', () => {
         expect(line.x1).toBe(0);
         expect(line.x2).toBe(50);
         expect(vertex.opacity).toBe(0.9);
+
+        // should break references
+        const annotationVertex = annotationGroup.annotations.find((x) => x.type === AnnotationType.amorphousVertex);
+        expect(vertex.connectionIds[0]).not.toBe(annotationVertex.connectionIds[0]);
+        const annotationLine = annotationGroup.annotations.find((x) => x.type === AnnotationType.line);
+        expect(line.baseStrokeDashArray).not.toBe(annotationLine.baseStrokeDashArray);
       });
     });
 
-    describe('freehand highlighter', () => {
+    describe('fromFreehandHighlighterAnnotationGroup', () => {
       it('should convert to fabric freehand highlighter annotation correctly', () => {
         const groupId = 'fh-group-1';
         const annotationId = 'fh-ann-1';
@@ -746,7 +780,87 @@ describe('FabricAnnotationConverter', () => {
       });
     });
 
-    describe('length takeoff', () => {
+    describe('fromImageAnnotationGroup', () => {
+      it('should convert to fabric image annotation correctly', () => {
+        const groupId = 'img-group-1';
+        const annotationId = 'img-ann-1';
+        const userId = 'user-image';
+        const connectFileId = 'connect-file-123';
+        const annotationGroup: AnnotationGroup<ImageAnnotation> = {
+          customDescription: undefined,
+          description: undefined,
+          detailScaleMultiplier: 1.1,
+          drawingId: 'drawing-IMG',
+          estimateId: 'estimate-IMG',
+          estimateLineItemId: undefined,
+          id: groupId,
+          multiPageId: 'mp-img',
+          order: 10,
+          sourceName: 'src-image',
+          subJobId: 'subJob-image',
+          totalIsoLength: undefined,
+          user: { id: userId, name: 'Image User' },
+          workspaceId: 'ws-image',
+          annotations: [
+            {
+              type: AnnotationType.connectImage,
+              angle: 0,
+              baseStroke: '#334455',
+              connectFileId,
+              drawingId: 'drawing-IMG',
+              groupId,
+              groupType: AnnotationGroupType.image,
+              height: 150,
+              hidden: false,
+              id: annotationId,
+              isIsometric: false,
+              layerId: 'layer-image',
+              left: 100,
+              locked: false,
+              opacity: 0.9,
+              originX: 'left',
+              originY: 'top',
+              scaleX: 1,
+              scaleY: 1,
+              strokeWidth: 2,
+              styleId: 'style-image',
+              top: 200,
+              version: 1,
+              visible: true,
+              width: 200,
+            },
+          ],
+        };
+
+        // Act
+        const result = fabricAnnotationConverter.fromAnnotationGroups([annotationGroup]);
+
+        // Assert
+        expect(result).toHaveLength(1);
+        const img = result[0] as FabricImageAnnotation;
+        expect(img.type).toBe(AnnotationType.connectImage);
+        expect(img.groupType).toBe(AnnotationGroupType.image);
+        expect(img.groupId).toBe(groupId);
+        expect(img.id).toBe(annotationId);
+        expect(img.connectFileId).toBe(connectFileId);
+        expect(img.width).toBe(200);
+        expect(img.height).toBe(150);
+        expect(img.baseStroke).toBe('#334455');
+        expect(img.strokeWidth).toBe(1);
+        expect(img.opacity).toBe(0.9);
+        expect(img.detailScaleMultiplier).toBe(1.1);
+        expect(img.userId).toBe(userId);
+        expect(img.userName).toBe('Image User');
+        expect(img.left).toBe(100);
+        expect(img.top).toBe(200);
+        expect(img.angle).toBe(0);
+        expect(img.visible).toBe(true);
+        expect(img.hidden).toBe(false);
+        expect(img.locked).toBe(false);
+      });
+    });
+
+    describe('fromLengthTakeoffAnnotationGroup', () => {
       it('should convert to fabric length takeoff annotations correctly', () => {
         const groupId = 'length-group-1';
         const circleId = 'length-circle-1';
@@ -958,10 +1072,17 @@ describe('FabricAnnotationConverter', () => {
         expect(circle.userName).toBe('Length User');
         expect(line.userName).toBe('Length User');
         expect(circle2.userName).toBe('Length User');
+
+        // should break references
+        const annotationCircle = annotationGroup.annotations.find((x) => x.type === AnnotationType.circle);
+        expect(circle.connectionIds[0]).not.toBe(annotationCircle.connectionIds[0]);
+        const annotationLine = annotationGroup.annotations.find((x) => x.type === AnnotationType.line);
+        expect(line.baseStrokeDashArray).not.toBe(annotationLine.baseStrokeDashArray);
+        expect(line.strokeDashArray).not.toBe(annotationLine.baseStrokeDashArray);
       });
     });
 
-    describe('line highlighter', () => {
+    describe('fromLineHighlighterAnnotationGroup', () => {
       it('should convert to fabric line highlighter annotations correctly', () => {
         const groupId = 'lh-group-1';
         const circleId = 'lh-circ-1';
@@ -1107,10 +1228,14 @@ describe('FabricAnnotationConverter', () => {
         expect(circle.userId).toBe(userId);
         expect(line.userId).toBe(userId);
         expect(circle2.userId).toBe(userId);
+
+        // should break references
+        const annotationCircle = group.annotations.find((x) => x.type === AnnotationType.circle);
+        expect(circle.connectionIds[0]).not.toBe(annotationCircle.connectionIds[0]);
       });
     });
 
-    describe('linked view', () => {
+    describe('fromLinkedViewAnnotationGroup', () => {
       it('should convert to fabric linked view annotation correctly', () => {
         const groupId = 'lv-group-1';
         const annotationId = 'lv-ann-1';
@@ -1194,7 +1319,7 @@ describe('FabricAnnotationConverter', () => {
       });
     });
 
-    describe('manual count', () => {
+    describe('fromManualCountTakeoffAnnotationGroup', () => {
       it('should convert to fabric manual count takeoff annotations correctly', () => {
         const groupId = 'mc-group-1';
         const circleId1 = 'mc-circ-1';
@@ -1348,7 +1473,7 @@ describe('FabricAnnotationConverter', () => {
       });
     });
 
-    describe('note', () => {
+    describe('fromNoteAnnotationGroup', () => {
       it('should convert to fabric note annotations correctly', () => {
         const groupId = 'note-group-1';
         const annotationId = 'note-ann-1';
@@ -1426,7 +1551,7 @@ describe('FabricAnnotationConverter', () => {
       });
     });
 
-    describe('pen', () => {
+    describe('fromPenAnnotationGroup', () => {
       it('should convert to fabric pen annotations correctly', () => {
         const groupId = 'pen-group-1';
         const annotationId = 'pen-ann-1';
@@ -1507,7 +1632,7 @@ describe('FabricAnnotationConverter', () => {
       });
     });
 
-    describe('polygon', () => {
+    describe('fromPolygonAnnotationGroup', () => {
       it('should convert to fabric polygon annotations correctly', () => {
         const groupId = 'poly-group-1';
         const annotationId = 'poly-ann-1';
@@ -1593,10 +1718,13 @@ describe('FabricAnnotationConverter', () => {
         expect(poly.detailScaleMultiplier).toBe(2.2);
         expect(poly.userId).toBe(userId);
         expect(poly.userName).toBe('Polygon User');
+
+        // should break references
+        expect(poly.baseStrokeDashArray).not.toBe(group.annotations[0].baseStrokeDashArray);
       });
     });
 
-    describe('polygon workspace', () => {
+    describe('fromPolygonWorkspaceAnnotationGroup', () => {
       it('should convert to fabric polygon workspace annotations correctly', () => {
         const groupId = 'poly-ws-group-1';
         const annotationId = 'poly-ws-ann-1';
@@ -1692,10 +1820,13 @@ describe('FabricAnnotationConverter', () => {
         expect(polyWs.detailScaleMultiplier).toBe(1.9);
         expect(polyWs.userId).toBe(userId);
         expect(polyWs.userName).toBe('Polygon WS User');
+
+        // should break references
+        expect(polyWs.baseStrokeDashArray).not.toBe(group.annotations[0].baseStrokeDashArray);
       });
     });
 
-    describe('rectangle', () => {
+    describe('fromRectangleAnnotationGroup', () => {
       it('should convert to fabric rectangle annotations correctly', () => {
         const groupId = 'rect-group-1';
         const annotationId = 'rect-ann-1';
@@ -1771,10 +1902,13 @@ describe('FabricAnnotationConverter', () => {
         expect(rect.detailScaleMultiplier).toBe(0.6);
         expect(rect.userId).toBe(userId);
         expect(rect.userName).toBe('Rectangle User');
+
+        // should break references
+        expect(rect.baseStrokeDashArray).not.toBe(group.annotations[0].baseStrokeDashArray);
       });
     });
 
-    describe('rectangular workspace', () => {
+    describe('fromRectangularWorkspaceAnnotationGroup', () => {
       it('should convert rectangular workspace annotations correctly', () => {
         const groupId = 'rect-ws-group-1';
         const annotationId = 'rect-ws-ann-1';
@@ -1864,10 +1998,13 @@ describe('FabricAnnotationConverter', () => {
         expect(rectWs.detailScaleMultiplier).toBe(1.3);
         expect(rectWs.userId).toBe(userId);
         expect(rectWs.userName).toBe('Rect WS User');
+
+        // should break references
+        expect(rectWs.baseStrokeDashArray).not.toBe(group.annotations[0].baseStrokeDashArray);
       });
     });
 
-    describe('avoidanceArea', () => {
+    describe('fromAvoidanceAreaAnnotationGroup', () => {
       it('should convert to fabric avoidance area annotations correctly', () => {
         const groupId = 'aa-group-1';
         const annotationId = 'aa-ann-1';
@@ -1956,12 +2093,15 @@ describe('FabricAnnotationConverter', () => {
         expect(avoidanceArea.width).toBe(6); // the width is calculated from points
         expect(avoidanceArea.userId).toBe(userId);
         expect(avoidanceArea.userName).toBe('avoidance-user-name');
+
+        // should break references
+        expect(avoidanceArea.baseStrokeDashArray).not.toBe(group.annotations[0].baseStrokeDashArray);
       });
     });
   });
 
   describe('toAnnotationGroups', () => {
-    describe('fabric area takeoff', () => {
+    describe('toAreaTakeoffAnnotationGroup', () => {
       it('should convert to area takeoff annotation correctly', () => {
         // Arrange
         const groupId = 'grp-area-1';
@@ -2053,10 +2193,14 @@ describe('FabricAnnotationConverter', () => {
         expect(annotation.points).toHaveLength(4);
         expect(annotation.points[0]).toEqual({ x: 0, y: 0 });
         expect(annotation.type).toBe(AnnotationType.polygon);
+
+        // should break references
+        expect(annotation.baseStrokeDashArray).not.toBe(fabricPoly.baseStrokeDashArray);
+        expect(annotation.points[0]).not.toBe(fabricPoly.points[0]);
       });
     });
 
-    describe('fabric circle', () => {
+    describe('toCircleAnnotationGroup', () => {
       it('should convert to circle takeoff annotations correctly', () => {
         // Arrange
         const groupId = 'grp-circle-1';
@@ -2140,7 +2284,7 @@ describe('FabricAnnotationConverter', () => {
       });
     });
 
-    describe('fabric linked view', () => {
+    describe('toLinkedViewAnnotationGroup', () => {
       it('should convert to linked view annotations correctly', () => {
         // Arrange
         const groupId = 'grp-linked-1';
@@ -2224,7 +2368,7 @@ describe('FabricAnnotationConverter', () => {
       });
     });
 
-    describe('fabric polygon', () => {
+    describe('toPolygonAnnotationGroup', () => {
       it('should convert to polygon annotations correctly', () => {
         // arrange
         const groupId = 'poly-group-1';
@@ -2316,10 +2460,14 @@ describe('FabricAnnotationConverter', () => {
         expect(annotation.strokeWidth).toBe(3);
         expect(annotation.left).toBe(42);
         expect(annotation.top).toBe(84);
+
+        // should break references
+        expect(annotation.baseStrokeDashArray).not.toBe(fabricObj.baseStrokeDashArray);
+        expect(annotation.points[0]).not.toBe(fabricObj.points[0]);
       });
     });
 
-    describe('fabric polygon workspace', () => {
+    describe('toPolygonWorkspaceAnnotationGroup', () => {
       it('should convert to polygon workspace annotations correctly', () => {
         const groupId = 'poly-ws-group-1';
         const annId = 'poly-ws-ann-rev-1';
@@ -2432,10 +2580,14 @@ describe('FabricAnnotationConverter', () => {
         expect(annotation.strokeWidth).toBe(3);
         expect(annotation.left).toBe(345);
         expect(annotation.top).toBe(678);
+
+        // should break references
+        expect(annotation.baseStrokeDashArray).not.toBe(fabricObj.baseStrokeDashArray);
+        expect(annotation.points[0]).not.toBe(fabricObj.points[0]);
       });
     });
 
-    describe('fabric rectangle', () => {
+    describe('toRectangleAnnotationGroup', () => {
       it('should convert to rectangle annotations correctly', () => {
         // arrange
         const groupId = 'rect-group-1';
@@ -2519,10 +2671,13 @@ describe('FabricAnnotationConverter', () => {
         expect(annotation.strokeWidth).toBe(4);
         expect(annotation.left).toBe(123);
         expect(annotation.top).toBe(456);
+
+        // should break references
+        expect(annotation.baseStrokeDashArray).not.toBe(fabricObj.baseStrokeDashArray);
       });
     });
 
-    describe('fabric rectangular workspace', () => {
+    describe('toRectangularWorkspaceAnnotationGroup', () => {
       it('should convert to rectangular workspace annotations correctly', () => {
         // arrange
         const groupId = 'rect-ws-group-1';
@@ -2632,10 +2787,13 @@ describe('FabricAnnotationConverter', () => {
         expect(annotation.strokeWidth).toBe(5);
         expect(annotation.left).toBe(222);
         expect(annotation.top).toBe(444);
+
+        // should break references
+        expect(annotation.baseStrokeDashArray).not.toBe(fabricObj.baseStrokeDashArray);
       });
     });
 
-    describe('fabric arrow', () => {
+    describe('toArrowAnnotationGroup', () => {
       it('should convert to arrow annotations correctly', () => {
         const groupId = 'arrow-group-rev-1';
         const triId = 'arrow-tri-rev-1';
@@ -2797,9 +2955,9 @@ describe('FabricAnnotationConverter', () => {
         expect(group.multiPageId).toBe('mp-arrow-rev');
         expect(group.workspaceId).toBe('workspace-arrow-rev');
 
-        const triangleAnn = group.annotations.find((a) => a.id === triId)!;
-        const lineAnn = group.annotations.find((a) => a.id === lineId)!;
-        const circleAnn = group.annotations.find((a) => a.id === cirId)!;
+        const triangleAnn = group.annotations.find((a) => a.type === AnnotationType.triangle);
+        const lineAnn = group.annotations.find((a) => a.type === AnnotationType.line);
+        const circleAnn = group.annotations.find((a) => a.type === AnnotationType.circle);
         expect(triangleAnn.type).toBe(AnnotationType.triangle);
         expect(lineAnn.type).toBe(AnnotationType.line);
         expect(circleAnn.type).toBe(AnnotationType.circle);
@@ -2807,34 +2965,36 @@ describe('FabricAnnotationConverter', () => {
         expect(lineAnn.groupType).toBe(AnnotationGroupType.arrow);
         expect(circleAnn.groupType).toBe(AnnotationGroupType.arrow);
 
-        if (triangleAnn.type === AnnotationType.triangle) {
-          expect(triangleAnn.ordinal).toBe(1);
-          expect(triangleAnn.baseFill).toBe('#aa0000');
-          expect(triangleAnn.baseStrokeDashArray).toEqual([2, 1]);
-          expect(triangleAnn.connectionIds).toEqual([{ attach: 'start', lineId }]);
-          expect(triangleAnn.left).toBe(90);
-          expect(triangleAnn.top).toBe(200);
-        }
-        if (lineAnn.type === AnnotationType.line) {
-          expect(lineAnn.ordinal).toBe(2);
-          expect(lineAnn.length).toBe(25);
-          expect(lineAnn.baseStrokeDashArray).toEqual([5, 3]);
-          expect(lineAnn.left).toBe(100);
-          expect(lineAnn.top).toBe(200);
-        }
-        if (circleAnn.type === AnnotationType.circle) {
-          expect(circleAnn.ordinal).toBe(3);
-          expect(circleAnn.radius).toBe(6);
-          expect(circleAnn.circleStyle).toBe(CircleStyle.circleOutline);
-          expect(circleAnn.symbolPointId).toBe('sym-arrow-rev-1');
-          expect(circleAnn.connectionIds).toEqual([{ attach: 'end', lineId }]);
-          expect(circleAnn.left).toBe(120);
-          expect(circleAnn.top).toBe(200);
-        }
+        expect(triangleAnn.ordinal).toBe(1);
+        expect(triangleAnn.baseFill).toBe('#aa0000');
+        expect(triangleAnn.baseStrokeDashArray).toEqual([2, 1]);
+        expect(triangleAnn.connectionIds).toEqual([{ attach: 'start', lineId }]);
+        expect(triangleAnn.left).toBe(90);
+        expect(triangleAnn.top).toBe(200);
+
+        expect(lineAnn.ordinal).toBe(2);
+        expect(lineAnn.length).toBe(25);
+        expect(lineAnn.baseStrokeDashArray).toEqual([5, 3]);
+        expect(lineAnn.left).toBe(100);
+        expect(lineAnn.top).toBe(200);
+
+        expect(circleAnn.ordinal).toBe(3);
+        expect(circleAnn.radius).toBe(6);
+        expect(circleAnn.circleStyle).toBe(CircleStyle.circleOutline);
+        expect(circleAnn.symbolPointId).toBe('sym-arrow-rev-1');
+        expect(circleAnn.connectionIds).toEqual([{ attach: 'end', lineId }]);
+        expect(circleAnn.left).toBe(120);
+        expect(circleAnn.top).toBe(200);
+
+        // should break references
+        expect(triangleAnn.baseStrokeDashArray).not.toBe(triangle.baseStrokeDashArray);
+        expect(triangleAnn.connectionIds[0]).not.toBe(triangle.connectionIds[0]);
+        expect(lineAnn.baseStrokeDashArray).not.toBe(line.baseStrokeDashArray);
+        expect(circleAnn.connectionIds[0]).not.toBe(circle.connectionIds[0]);
       });
     });
 
-    describe('fabric autocount', () => {
+    describe('toAutoCountTakeoffAnnotationGroup', () => {
       it('should convert to auto count takeoff annotations correctly', () => {
         const groupId = 'ac-rev-group-2';
         const userId = 'ac-rev-user-2';
@@ -2990,7 +3150,7 @@ describe('FabricAnnotationConverter', () => {
       });
     });
 
-    describe('fabric dimension', () => {
+    describe('toDimensionAnnotationGroup', () => {
       it('should convert to dimension annotations correctly', () => {
         const groupId = 'dimension-rev-group-1';
         const lineId = 'dimension-rev-line-1';
@@ -3103,28 +3263,29 @@ describe('FabricAnnotationConverter', () => {
         expect(group.multiPageId).toBe('mp-dim-rev');
         expect(group.workspaceId).toBe('workspace-dim-rev');
 
-        const lineAnn = group.annotations.find((a) => a.id === lineId)!;
-        const vertexAnn = group.annotations.find((a) => a.id === vertexId)!;
-        if (lineAnn.type === AnnotationType.line) {
-          expect(lineAnn.length).toBe(50);
-          expect(lineAnn.baseStrokeDashArray).toEqual([3, 2]);
-          expect(lineAnn.left).toBe(111);
-          expect(lineAnn.top).toBe(222);
-          expect(lineAnn.x1).toBe(0);
-          expect(lineAnn.x2).toBe(50);
-          expect(lineAnn.y1).toBe(0);
-          expect(lineAnn.y2).toBe(0);
-        }
-        if (vertexAnn.type === AnnotationType.amorphousVertex) {
-          expect(vertexAnn.lineEnding).toBe('arrow');
-          expect(vertexAnn.connectionIds).toEqual([{ attach: 'end', lineId }]);
-          expect(vertexAnn.left).toBe(133);
-          expect(vertexAnn.top).toBe(244);
-        }
+        const lineAnn = group.annotations.find((a) => a.type === AnnotationType.line)!;
+        expect(lineAnn.length).toBe(50);
+        expect(lineAnn.baseStrokeDashArray).toEqual([3, 2]);
+        expect(lineAnn.left).toBe(111);
+        expect(lineAnn.top).toBe(222);
+        expect(lineAnn.x1).toBe(0);
+        expect(lineAnn.x2).toBe(50);
+        expect(lineAnn.y1).toBe(0);
+        expect(lineAnn.y2).toBe(0);
+
+        const vertexAnn = group.annotations.find((a) => a.type === AnnotationType.amorphousVertex)!;
+        expect(vertexAnn.lineEnding).toBe('arrow');
+        expect(vertexAnn.connectionIds).toEqual([{ attach: 'end', lineId }]);
+        expect(vertexAnn.left).toBe(133);
+        expect(vertexAnn.top).toBe(244);
+
+        // should break references
+        expect(lineAnn.baseStrokeDashArray).not.toBe(line.baseStrokeDashArray);
+        expect(vertexAnn.connectionIds[0]).not.toBe(vertex.connectionIds[0]);
       });
     });
 
-    describe('fabric length', () => {
+    describe('toLengthTakeoffAnnotationGroup', () => {
       it('should convert to length takeoff annotations correctly', () => {
         const groupId = 'length-rev-group-1';
         const startCircleId = 'length-rev-circ-start';
@@ -3340,48 +3501,50 @@ describe('FabricAnnotationConverter', () => {
         expect(group.multiPageId).toBeUndefined();
         expect(group.workspaceId).toBe('workspace-length-rev');
 
-        const startAnn = group.annotations.find((a) => a.id === startCircleId)!;
-        const lineAnn = group.annotations.find((a) => a.id === lineId)!;
-        const endAnn = group.annotations.find((a) => a.id === endCircleId)!;
+        const startAnn = group.annotations.find((a) => a.id === startCircleId)! as LengthTakeoffCircleAnnotation;
+        const lineAnn = group.annotations.find((a) => a.id === lineId)! as LengthTakeoffLineAnnotation;
+        const endAnn = group.annotations.find((a) => a.id === endCircleId)! as LengthTakeoffCircleAnnotation;
 
-        if (startAnn.type === AnnotationType.circle) {
-          expect(startAnn.ordinal).toBe(1);
-          expect(startAnn.counted).toBe(true);
-          expect(startAnn.adder).toBe(3);
-          expect(startAnn.symbolPointId).toBe('sym-length-rev-start');
-          expect(startAnn.connectionIds).toEqual([{ attach: 'start', lineId }]);
-          expect(startAnn.elevation).toBe(4);
-          expect(startAnn.pointText).toBe('S');
-          expect(startAnn.left).toBe(40);
-          expect(startAnn.top).toBe(80);
-          expect(startAnn.multiDrawingLink?.allCounts?.[0]?.length).toBe(120);
-        }
-        if (lineAnn.type === AnnotationType.line) {
-          expect(lineAnn.ordinal).toBe(2);
-          expect(lineAnn.length).toBe(150);
-          expect(lineAnn.rawLength).toBe(152);
-          expect(lineAnn.baseStrokeDashArray).toEqual([4, 3]);
-          expect(lineAnn.strokeDashArray).toEqual([4, 3]);
-          expect(lineAnn.left).toBe(50);
-          expect(lineAnn.top).toBe(80);
-          expect(lineAnn.elevation).toBe(9);
-          expect(lineAnn.counted).toBe(false);
-        }
-        if (endAnn.type === AnnotationType.circle) {
-          expect(endAnn.ordinal).toBe(3);
-          expect(endAnn.counted).toBe(false);
-          expect(endAnn.adder).toBeUndefined();
-          expect(endAnn.symbolPointId).toBeUndefined();
-          expect(endAnn.connectionIds).toEqual([{ attach: 'end', lineId }]);
-          expect(endAnn.elevation).toBe(6);
-          expect(endAnn.pointText).toBe('E');
-          expect(endAnn.left).toBe(190);
-          expect(endAnn.top).toBe(80);
-        }
+        expect(startAnn.ordinal).toBe(1);
+        expect(startAnn.counted).toBe(true);
+        expect(startAnn.adder).toBe(3);
+        expect(startAnn.symbolPointId).toBe('sym-length-rev-start');
+        expect(startAnn.connectionIds).toEqual([{ attach: 'start', lineId }]);
+        expect(startAnn.elevation).toBe(4);
+        expect(startAnn.pointText).toBe('S');
+        expect(startAnn.left).toBe(40);
+        expect(startAnn.top).toBe(80);
+        expect(startAnn.multiDrawingLink?.allCounts?.[0]?.length).toBe(120);
+
+        expect(lineAnn.ordinal).toBe(2);
+        expect(lineAnn.length).toBe(150);
+        expect(lineAnn.rawLength).toBe(152);
+        expect(lineAnn.baseStrokeDashArray).toEqual([4, 3]);
+        expect(lineAnn.strokeDashArray).toEqual([4, 3]);
+        expect(lineAnn.left).toBe(50);
+        expect(lineAnn.top).toBe(80);
+        expect(lineAnn.elevation).toBe(9);
+        expect(lineAnn.counted).toBe(false);
+
+        expect(endAnn.ordinal).toBe(3);
+        expect(endAnn.counted).toBe(false);
+        expect(endAnn.adder).toBeUndefined();
+        expect(endAnn.symbolPointId).toBeUndefined();
+        expect(endAnn.connectionIds).toEqual([{ attach: 'end', lineId }]);
+        expect(endAnn.elevation).toBe(6);
+        expect(endAnn.pointText).toBe('E');
+        expect(endAnn.left).toBe(190);
+        expect(endAnn.top).toBe(80);
+
+        // should break references
+        expect(startAnn.connectionIds[0]).not.toBe(startCircle.connectionIds[0]);
+        expect(startAnn.multiDrawingLink.allCounts[0]).not.toBe(startCircle.multiDrawingLink.allCounts[0]);
+        expect(lineAnn.baseStrokeDashArray).not.toBe(line.baseStrokeDashArray);
+        expect(endAnn.connectionIds[0]).not.toBe(endCircle.connectionIds[0]);
       });
     });
 
-    describe('fabric manual count', () => {
+    describe('toManualCountTakeoffAnnotationGroup', () => {
       it('should convert to manual count takeoff annotations correctly', () => {
         const groupId = 'mc-rev-group-1';
         const annStartId = 'mc-rev-circ-start';
@@ -3574,7 +3737,7 @@ describe('FabricAnnotationConverter', () => {
       });
     });
 
-    describe('fabric note', () => {
+    describe('toNoteAnnotationGroup', () => {
       it('should convert to note annotations correctly', () => {
         const groupId = 'note-rev-group-1';
         const annotationId = 'note-rev-ann-1';
@@ -3658,7 +3821,7 @@ describe('FabricAnnotationConverter', () => {
       });
     });
 
-    describe('fabric freehand highlighter', () => {
+    describe('toFreehandHighlighterAnnotationGroup', () => {
       it('should convert to freehand highlighter annotations correctly', () => {
         const groupId = 'fh-rev-group-1';
         const annotationId = 'fh-rev-ann-1';
@@ -3745,7 +3908,96 @@ describe('FabricAnnotationConverter', () => {
       });
     });
 
-    describe('fabric line highlighter', () => {
+    describe('toImageAnnotationGroup', () => {
+      it('should convert to image annotation correctly', () => {
+        // Arrange
+        const groupId = 'grp-image-1';
+        const annotationId = 'image-1';
+        const userId = 'user-image-rev';
+        const connectFileId = 'connect-file-456';
+
+        annotationObjectInfo.getAbsoluteCoords = jest.fn().mockReturnValue({ left: 300, top: 400 });
+
+        const fabricImage = new fabric.ConnectImage({
+          angle: 0,
+          connectFileId,
+          height: 180,
+          left: 50,
+          opacity: 0.85,
+          originX: 'left',
+          originY: 'top',
+          scaleX: 1,
+          scaleY: 1,
+          strokeWidth: 3,
+          top: 60,
+          visible: true,
+          width: 240,
+        }) as FabricImageAnnotation;
+
+        fabricImage.baseStroke = '#556677';
+        fabricImage.customDescription = undefined;
+        fabricImage.description = undefined;
+        fabricImage.detailScaleMultiplier = 1.5;
+        fabricImage.drawingId = 'drawing-image-1';
+        fabricImage.estimateId = 'estimate-image-1';
+        fabricImage.groupId = groupId;
+        fabricImage.groupType = AnnotationGroupType.image;
+        fabricImage.hidden = false;
+        fabricImage.id = annotationId;
+        fabricImage.isIsometric = false;
+        fabricImage.layerId = 'layer-image-rev';
+        fabricImage.locked = false;
+        fabricImage.multiPageId = undefined;
+        fabricImage.order = undefined;
+        fabricImage.sourceName = undefined;
+        fabricImage.styleId = 'style-image';
+        fabricImage.subJobId = undefined;
+        fabricImage.userId = userId;
+        fabricImage.userName = 'Image Reverse User';
+        fabricImage.version = 2;
+        fabricImage.workspaceId = 'ws-image';
+
+        // Act
+        const group = fabricAnnotationConverter.toAnnotationGroups([fabricImage]);
+
+        // Assert
+        expect(group).toHaveLength(1);
+
+        const result = group[0] as AnnotationGroup<ImageAnnotation>;
+        expect(result.id).toBe(groupId);
+        expect(result.detailScaleMultiplier).toBe(1.5);
+        expect(result.customDescription).toBeUndefined();
+        expect(result.description).toBeUndefined();
+        expect(result.drawingId).toBe('drawing-image-1');
+        expect(result.estimateId).toBe('estimate-image-1');
+        expect(result.estimateLineItemId).toBeUndefined();
+        expect(result.user?.id).toBe(userId);
+        expect(result.user?.name).toBe('Image Reverse User');
+        expect(result.annotations).toHaveLength(1);
+
+        const annotation = result.annotations[0];
+        expect(annotation.groupType).toBe(AnnotationGroupType.image);
+        expect(annotation.groupId).toBe(groupId);
+        expect(annotation.id).toBe(annotationId);
+        expect(annotation.type).toBe(AnnotationType.connectImage);
+        expect(annotation.connectFileId).toBe(connectFileId);
+        expect(annotation.width).toBe(240);
+        expect(annotation.height).toBe(180);
+        expect(annotation.baseStroke).toBe('#556677');
+        expect(annotation.strokeWidth).toBe(1);
+        expect(annotation.styleId).toBe('style-image');
+        expect(annotation.left).toBe(300);
+        expect(annotation.top).toBe(400);
+        expect(annotation.angle).toBe(0);
+        expect(annotation.opacity).toBe(0.85);
+        expect(annotation.visible).toBe(true);
+        expect(annotation.hidden).toBe(false);
+        expect(annotation.locked).toBe(false);
+        expect(annotation.version).toBe(2);
+      });
+    });
+
+    describe('toLineHighlighterAnnotationGroup', () => {
       it('should convert to line highlighter annotations correctly', () => {
         const groupId = 'lh-rev-group-1';
         const circleStartId = 'lh-rev-circ-start';
@@ -3909,40 +4161,40 @@ describe('FabricAnnotationConverter', () => {
         expect(group.multiPageId).toBeUndefined();
         expect(group.workspaceId).toBe('workspace-lh-rev');
 
-        const startAnn = group.annotations.find((a) => a.id === circleStartId)!;
-        const lineAnn = group.annotations.find((a) => a.id === lineId)!;
-        const endAnn = group.annotations.find((a) => a.id === circleEndId)!;
+        const startAnn = group.annotations.find((a) => a.id === circleStartId)! as LineHighlighterCircleAnnotation;
+        const lineAnn = group.annotations.find((a) => a.id === lineId)! as LineHighlighterLineAnnotation;
+        const endAnn = group.annotations.find((a) => a.id === circleEndId)! as LineHighlighterCircleAnnotation;
 
-        if (startAnn.type === AnnotationType.circle) {
-          expect(startAnn.connectionIds).toEqual([{ attach: 'start', lineId }]);
-          expect(startAnn.left).toBe(10);
-          expect(startAnn.top).toBe(20);
-          expect(startAnn.radius).toBe(15);
-          expect(startAnn.baseFill).toBe('#ffeeaa');
-          expect(startAnn.baseVertexStroke).toBe('#222222');
-        }
-        if (lineAnn.type === AnnotationType.line) {
-          expect(lineAnn.length).toBe(180);
-          expect(lineAnn.left).toBe(10);
-          expect(lineAnn.top).toBe(20);
-          expect(lineAnn.x1).toBe(10);
-          expect(lineAnn.y1).toBe(20);
-          expect(lineAnn.x2).toBe(190);
-          expect(lineAnn.y2).toBe(20);
-          expect(lineAnn.baseStroke).toBe('#333333');
-        }
-        if (endAnn.type === AnnotationType.circle) {
-          expect(endAnn.connectionIds).toEqual([{ attach: 'end', lineId }]);
-          expect(endAnn.left).toBe(190);
-          expect(endAnn.top).toBe(20);
-          expect(endAnn.radius).toBe(15);
-          expect(endAnn.baseFill).toBe('#ffeeaa');
-          expect(endAnn.baseVertexStroke).toBe('#222222');
-        }
+        expect(startAnn.connectionIds).toEqual([{ attach: 'start', lineId }]);
+        expect(startAnn.left).toBe(10);
+        expect(startAnn.top).toBe(20);
+        expect(startAnn.radius).toBe(15);
+        expect(startAnn.baseFill).toBe('#ffeeaa');
+        expect(startAnn.baseVertexStroke).toBe('#222222');
+
+        expect(lineAnn.length).toBe(180);
+        expect(lineAnn.left).toBe(10);
+        expect(lineAnn.top).toBe(20);
+        expect(lineAnn.x1).toBe(10);
+        expect(lineAnn.y1).toBe(20);
+        expect(lineAnn.x2).toBe(190);
+        expect(lineAnn.y2).toBe(20);
+        expect(lineAnn.baseStroke).toBe('#333333');
+
+        expect(endAnn.connectionIds).toEqual([{ attach: 'end', lineId }]);
+        expect(endAnn.left).toBe(190);
+        expect(endAnn.top).toBe(20);
+        expect(endAnn.radius).toBe(15);
+        expect(endAnn.baseFill).toBe('#ffeeaa');
+        expect(endAnn.baseVertexStroke).toBe('#222222');
+
+        // should break references
+        expect(startAnn.connectionIds[0]).not.toBe(startCircle.connectionIds[0]);
+        expect(endAnn.connectionIds[0]).not.toBe(endCircle.connectionIds[0]);
       });
     });
 
-    describe('fabric pen', () => {
+    describe('toPenAnnotationGroup', () => {
       it('should convert to pen annotations correctly', () => {
         const groupId = 'pen-rev-group-1';
         const annotationId = 'pen-rev-ann-1';
@@ -4028,7 +4280,7 @@ describe('FabricAnnotationConverter', () => {
       });
     });
 
-    describe('avoidance area', () => {
+    describe('toAvoidanceAreaAnnotationGroup', () => {
       it('should convert to avoidance area annotations correctly', () => {
         const groupId = 'aa-rev-group-1';
         const annotationId = 'aa-rev-ann-1';
@@ -4058,6 +4310,7 @@ describe('FabricAnnotationConverter', () => {
 
         avoidance.baseFill = '#dddddd';
         avoidance.baseStroke = '#444444';
+        avoidance.baseStrokeDashArray = [5, 3];
         avoidance.customDescription = 'avoidance area rev desc';
         avoidance.description = 'avoidance area rev';
         avoidance.detailScaleMultiplier = 1.2;
@@ -4106,7 +4359,7 @@ describe('FabricAnnotationConverter', () => {
         expect(ann.type).toBe(AnnotationType.avoidanceArea);
         expect(ann.groupType).toBe(AnnotationGroupType.avoidanceArea);
         expect(ann.angle).toBe(0);
-        expect(ann.baseStrokeDashArray).toBeUndefined();
+        expect(ann.baseStrokeDashArray).toEqual([5, 3]);
         expect(ann.baseVertexStroke).toEqual(undefined);
         expect(ann.baseFill).toBe('#dddddd');
         expect(ann.baseStroke).toBe('#444444');
@@ -4124,6 +4377,9 @@ describe('FabricAnnotationConverter', () => {
         ]);
         expect(ann.styleId).toBe('style-aa-rev');
         expect(ann.strokeWidth).toBe(2);
+
+        // should break references
+        expect(ann.baseStrokeDashArray).not.toBe(avoidance.baseStrokeDashArray);
       });
     });
   });

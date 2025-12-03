@@ -3,6 +3,7 @@ import { ConnectableLine, ConnectedObject } from '../common/fabric.common-connec
 import { MiscFabricGroupType } from '../fabric.group-type';
 
 type FabricScaleCalibrationCommonProps = {
+  id: string;
   groupType: MiscFabricGroupType.scaleCalibration;
 };
 

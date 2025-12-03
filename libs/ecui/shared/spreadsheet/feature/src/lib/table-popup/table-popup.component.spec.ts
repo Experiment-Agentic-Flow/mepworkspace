@@ -27,13 +27,13 @@ describe('TablePopupComponent', () => {
 
   
   it("should emit onCancel", () => {
-    const closeEmit = spyOn(component.close, "emit");
+    const closeEmit = jest.spyOn(component.close, "emit");
     component.onCancel();
     expect(closeEmit).toHaveBeenCalled();
   });
 
   it("should emit onConfirm", () => {
-    const closeEmit = spyOn(component.close, "emit");
+    const closeEmit = jest.spyOn(component.close, "emit");
     component.onConfirm();
     expect(closeEmit).toHaveBeenCalled();
   });

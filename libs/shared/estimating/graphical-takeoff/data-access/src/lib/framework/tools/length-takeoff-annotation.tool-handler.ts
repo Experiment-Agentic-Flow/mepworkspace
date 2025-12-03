@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-styles/api';
 import {
   ActionType,
@@ -18,7 +18,6 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { cloneDeep } from 'lodash';
 import ActiveCanvas from '../+state/active-canvas';
-import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Config from '../config/config';
 import Constants from '../config/constants';
 import AnnotationSaveProcessor from '../core/annotation-save-processor';
@@ -34,12 +33,25 @@ import { PolarUtils } from '../core/utilities.polar';
 import { UncountUtils } from '../core/utilities.uncount';
 import WorkspaceUtil from '../core/utilities.workspace';
 import { CursorEventsProcessor } from '../events/cursor-events.processor';
+import { FabricAnnotationUtils } from '../utils/fabric-annotation-utils';
 import { CanvasToolHandler } from './tool.handler';
 
 @Injectable({
   providedIn: 'root',
 })
 export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
+  private readonly annotationQuantityProcessor = inject(AnnotationQuantityProcessor);
+  private readonly annotationSaveProcessor = inject(AnnotationSaveProcessor);
+  private readonly annotationStylesApi = inject(AnnotationStylesApi);
+  private readonly calculate = inject(Calculate);
+  private readonly connection = inject(Connection);
+  private readonly cursorEventsProcessor = inject(CursorEventsProcessor);
+  private readonly decoration = inject(Decoration);
+  private readonly fabricAnnotationUtils = inject(FabricAnnotationUtils);
+  private readonly objectFactory = inject(ObjectFactory);
+  private readonly utilities = inject(Utilities);
+  private readonly workspaceUtil = inject(WorkspaceUtil);
+
   private additionStarts = 0;
   private checkedDetailScale = false;
   private readonly isoLengthEntries: any[] = [];
@@ -47,22 +59,6 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
   private lineInProgress: FabricLengthTakeoffLineAnnotation = null;
   private readonly objectsToSave: FabricLengthTakeoffAnnotation[] = [];
   private runStarted = false;
-
-  constructor(
-    private annotationQuantityProcessor: AnnotationQuantityProcessor,
-    private annotationStylesApi: AnnotationStylesApi,
-    private calculate: Calculate,
-    private connection: Connection,
-    private cursorEventsProcessor: CursorEventsProcessor,
-    private annotationSaveProcessor: AnnotationSaveProcessor,
-    private decoration: Decoration,
-    private objectFactory: ObjectFactory,
-    private utilities: Utilities,
-    private workspaceUtil: WorkspaceUtil,
-    sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade
-  ) {
-    super(sharedGraphicalTakeoffFacade);
-  }
 
   isActive(methodName?: keyof CanvasToolHandler) {
     return (
@@ -241,8 +237,7 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
 
     this.options.ordinal = this.options.ordinal + 1;
 
-    const serializesObjects = this.annotationSaveProcessor.serializeAllObjects(this.objectsToSave);
-    this.sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup(serializesObjects);
+    this.setCurrentAnnotationGroup();
 
     this.canvas.requestRenderAll();
   }
@@ -306,149 +301,153 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
       this.lineInProgress.elevation = args.elevation;
     }
 
-    const serializesObjects = this.annotationSaveProcessor.serializeAllObjects(this.objectsToSave);
-    this.sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup(serializesObjects);
+    this.setCurrentAnnotationGroup();
+  }
+
+  private setCurrentAnnotationGroup() {
+    const objects = this.canEndRun() ? this.objectsToSave : [];
+    this.fabricAnnotationUtils.setCurrentAnnotationGroup(objects);
+  }
+
+  private canEndRun() {
+    // at least 3 objects: circle + line + circle
+    return this.objectsToSave.length >= 3;
   }
 
   endRun(args?: { continueRun?: boolean; notify?: boolean }) {
-    if (!args) {
-      args = {};
+    if (!this.canEndRun()) {
+      this.cancelRun({ isExternal: false });
+      return;
     }
 
-    if (args.notify === undefined) {
-      args.notify = !args.continueRun;
+    args ||= {};
+    args.notify ??= !args.continueRun;
+
+    this.runStarted = false;
+
+    this.objectsToSave.forEach((obj) => {
+      if ('decorations' in obj) {
+        obj.showDecorations(false);
+      }
+    });
+
+    //remove extra line from last circle
+    const lastCircle = this.objectsToSave[this.objectsToSave.length - 1] as FabricLengthTakeoffCircleAnnotation;
+    lastCircle.removeConnection(this.lineInProgress.id);
+    this.removeLineInProgress();
+
+    const tool = this.sharedGraphicalTakeoffFacade.canvasTool() as LengthTakeoffAnnotationTool;
+
+    const multiPageRunInfo = this.sharedGraphicalTakeoffFacade.multiPageRunInfo();
+    const continuedRun = multiPageRunInfo?.groupType === AnnotationGroupType.lengthTakeoff;
+
+    //count the final group of objects for saving
+    const groupCount = this.annotationQuantityProcessor.getQuantities(this.objectsToSave);
+    const drawingCounts = (continuedRun && cloneDeep(multiPageRunInfo.drawingCounts)) || [];
+
+    //if continued run from previous page add a drawingCount to the first point
+    const firstCircle = this.objectsToSave[0] as FabricLengthTakeoffCircleAnnotation;
+    if (continuedRun) {
+      const drawingCount = {
+        revisionId: this.sharedGraphicalTakeoffFacade.loadedDrawingId(),
+        drawingName: this.sharedGraphicalTakeoffFacade.loadedDrawingName(),
+        linkPointId: firstCircle.id,
+        groupId: this.options.groupId,
+        length: groupCount.countedLength,
+        count: groupCount.countedCount,
+        segment: groupCount.countedSegments,
+      };
+      drawingCounts.push(drawingCount);
     }
 
-    if (this.objectsToSave.length > 2) {
-      this.runStarted = false;
+    //if continuing run to another page add drawing count to last point
+    if (args.continueRun) {
+      const drawingCount2 = {
+        revisionId: this.sharedGraphicalTakeoffFacade.loadedDrawingId(),
+        drawingName: this.sharedGraphicalTakeoffFacade.loadedDrawingName(),
+        linkPointId: lastCircle.id,
+        groupId: this.options.groupId,
+        length: groupCount.countedLength,
+        count: groupCount.countedCount,
+        segment: groupCount.countedSegments,
+      };
+      drawingCounts.push(drawingCount2);
+
+      if (tool.addToGroupId) {
+        const firstPointAllCounts = firstCircle.multiDrawingLink?.allCounts;
+        if (firstPointAllCounts) {
+          firstPointAllCounts.forEach((firstPointCount: DrawingCount) => {
+            const addedCount = drawingCounts.find((dc) => dc.linkPointId === firstPointCount.linkPointId);
+
+            if (!addedCount) {
+              drawingCounts.push(firstPointCount);
+            }
+          });
+        }
+      }
+    }
+
+    if (continuedRun) {
+      //update the first point with the continued run calculated length and count if this is a continued run
+      firstCircle.multiDrawingLink.allCounts = drawingCounts;
+      firstCircle.supportHover = true;
+    }
+
+    if (args.continueRun) {
+      const lastLine = this.objectsToSave[this.objectsToSave.length - 2] as FabricLengthTakeoffLineAnnotation;
+
+      const multiPageId = lastCircle.multiPageId ?? lastCircle.groupId;
 
       this.objectsToSave.forEach((obj) => {
-        if ('decorations' in obj) {
-          obj.showDecorations(false);
-        }
+        obj.multiPageId = multiPageId;
       });
 
-      //remove extra line from last circle
-      const lastCircle = this.objectsToSave[this.objectsToSave.length - 1] as FabricLengthTakeoffCircleAnnotation;
-      lastCircle.removeConnection(this.lineInProgress.id);
-      this.removeLineInProgress();
+      //add multiDrawingLink to last circle in the run
+      lastCircle.multiDrawingLink = {
+        linkRevisionId: 'PENDING',
+        linkDrawingName: 'PENDING',
+        linkPointId: 'PENDING',
+        linkGroupId: 'PENDING',
+        thisRevisionId: this.sharedGraphicalTakeoffFacade.loadedDrawingId(),
+        thisDrawingName: this.sharedGraphicalTakeoffFacade.loadedDrawingName(),
+        allCounts: drawingCounts,
+      };
 
-      const tool = this.sharedGraphicalTakeoffFacade.canvasTool() as LengthTakeoffAnnotationTool;
+      lastCircle.supportHover = true;
 
-      const multiPageRunInfo = this.sharedGraphicalTakeoffFacade.multiPageRunInfo();
-      const continuedRun = multiPageRunInfo?.groupType === AnnotationGroupType.lengthTakeoff;
+      const isNew = continuedRun ? multiPageRunInfo.isNew : !tool.addToGroupId;
 
-      //count the final group of objects for saving
-      const groupCount = this.annotationQuantityProcessor.getQuantities(this.objectsToSave);
-      const drawingCounts = (continuedRun && cloneDeep(multiPageRunInfo.drawingCounts)) || [];
+      const runInfo: MultiPageRunInfo = {
+        isNew,
+        revisionId: this.sharedGraphicalTakeoffFacade.loadedDrawingId(),
+        drawingName: this.sharedGraphicalTakeoffFacade.loadedDrawingName(),
+        groupId: lastCircle.groupId,
+        groupType: lastCircle.groupType,
+        drawingCounts,
+        linkPointId: lastCircle.id,
+        multiPageId,
+        additionOptions: this.getAdditionOptions(lastCircle, lastLine),
+      };
 
-      //if continued run from previous page add a drawingCount to the first point
-      const firstCircle = this.objectsToSave[0] as FabricLengthTakeoffCircleAnnotation;
-      if (continuedRun) {
-        const drawingCount = {
-          revisionId: this.sharedGraphicalTakeoffFacade.loadedDrawingId(),
-          drawingName: this.sharedGraphicalTakeoffFacade.loadedDrawingName(),
-          linkPointId: firstCircle.id,
-          groupId: this.options.groupId,
-          length: groupCount.countedLength,
-          count: groupCount.countedCount,
-          segment: groupCount.countedSegments,
-        };
-        drawingCounts.push(drawingCount);
-      }
-
-      //if continuing run to another page add drawing count to last point
-      if (args.continueRun) {
-        const drawingCount2 = {
-          revisionId: this.sharedGraphicalTakeoffFacade.loadedDrawingId(),
-          drawingName: this.sharedGraphicalTakeoffFacade.loadedDrawingName(),
-          linkPointId: lastCircle.id,
-          groupId: this.options.groupId,
-          length: groupCount.countedLength,
-          count: groupCount.countedCount,
-          segment: groupCount.countedSegments,
-        };
-        drawingCounts.push(drawingCount2);
-
-        if (tool.addToGroupId) {
-          const firstPointAllCounts = firstCircle.multiDrawingLink?.allCounts;
-          if (firstPointAllCounts) {
-            firstPointAllCounts.forEach((firstPointCount: DrawingCount) => {
-              const addedCount = drawingCounts.find((dc) => dc.linkPointId === firstPointCount.linkPointId);
-
-              if (!addedCount) {
-                drawingCounts.push(firstPointCount);
-              }
-            });
-          }
-        }
-      }
-
-      if (continuedRun) {
-        //update the first point with the continued run calculated length and count if this is a continued run
-        firstCircle.multiDrawingLink.allCounts = drawingCounts;
-        firstCircle.supportHover = true;
-      }
-
-      if (args.continueRun) {
-        const lastLine = this.objectsToSave[this.objectsToSave.length - 2] as FabricLengthTakeoffLineAnnotation;
-
-        const multiPageId = lastCircle.multiPageId ?? lastCircle.groupId;
-
-        this.objectsToSave.forEach((obj) => {
-          obj.multiPageId = multiPageId;
-        });
-
-        //add multiDrawingLink to last circle in the run
-        lastCircle.multiDrawingLink = {
-          linkRevisionId: 'PENDING',
-          linkDrawingName: 'PENDING',
-          linkPointId: 'PENDING',
-          linkGroupId: 'PENDING',
-          thisRevisionId: this.sharedGraphicalTakeoffFacade.loadedDrawingId(),
-          thisDrawingName: this.sharedGraphicalTakeoffFacade.loadedDrawingName(),
-          allCounts: drawingCounts,
-        };
-
-        lastCircle.supportHover = true;
-
-        const isNew = continuedRun ? multiPageRunInfo.isNew : !tool.addToGroupId;
-
-        const runInfo: MultiPageRunInfo = {
-          isNew,
-          revisionId: this.sharedGraphicalTakeoffFacade.loadedDrawingId(),
-          drawingName: this.sharedGraphicalTakeoffFacade.loadedDrawingName(),
-          groupId: lastCircle.groupId,
-          groupType: lastCircle.groupType,
-          drawingCounts,
-          linkPointId: lastCircle.id,
-          multiPageId,
-          additionOptions: this.getAdditionOptions(lastCircle, lastLine),
-        };
-
-        this.sharedGraphicalTakeoffFacade.setMultiPageRunInfo(runInfo);
-      }
-
-      this.utilities.setObjectsSelectionBehavior(this.objectsToSave);
-
-      const objectsSnapshot = [...this.objectsToSave];
-      this.utilities.moveObjectsToMainCanvas(objectsSnapshot);
-
-      this.annotationSaveProcessor.saveAnnotationObjects([...objectsSnapshot], {
-        isNew: !tool.addToGroupId,
-        isAddition: Boolean(tool.addToGroupId),
-        notify: args.notify,
-        context: null,
-        runEnded: !args.continueRun,
-        actionType: tool.addToGroupId ? ActionType.addToRun : ActionType.createGroup,
-      });
-
-      this.resetToolState();
-      this.canvas.requestRenderAll();
-    } else {
-      //can't create a single point in a run
-      this.cancelRun({ isExternal: false });
+      this.sharedGraphicalTakeoffFacade.setMultiPageRunInfo(runInfo);
     }
+
+    this.utilities.setObjectsSelectionBehavior(this.objectsToSave);
+
+    const objectsSnapshot = [...this.objectsToSave];
+    this.utilities.moveObjectsToMainCanvas(objectsSnapshot);
+
+    this.annotationSaveProcessor.saveAnnotationObjects([...objectsSnapshot], {
+      isNew: !tool.addToGroupId,
+      isAddition: Boolean(tool.addToGroupId),
+      notify: args.notify,
+      context: null,
+      runEnded: !args.continueRun,
+      actionType: tool.addToGroupId ? ActionType.addToRun : ActionType.createGroup,
+    });
+
+    this.resetToolState();
+    this.canvas.requestRenderAll();
   }
 
   cancelRun(args: { isExternal?: boolean }): CancelRunData {
@@ -507,8 +506,7 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
     if (this.lineInProgress) {
       this.options.ordinal = this.options.ordinal - 2;
 
-      const serializesObjects = this.annotationSaveProcessor.serializeAllObjects(this.objectsToSave);
-      this.sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup(serializesObjects);
+      this.setCurrentAnnotationGroup();
 
       const newLastCircle = this.objectsToSave[this.objectsToSave.length - 1];
       this.options.elevation = newLastCircle.elevation;
@@ -544,7 +542,7 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
     this.objectsToSave.length = 0;
     this.runStarted = false;
 
-    this.sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup([]);
+    this.setCurrentAnnotationGroup();
   }
 
   resetToolState() {
@@ -711,7 +709,7 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
     elevationPoint.showDecorations(false);
 
     if (elevationPoint.decorations) {
-      elevationPoint.visibleDecorations = Config.showAdderAndElevation; // force to display the elevation and cross point
+      elevationPoint.visibleDecorations = this.decoration.showAdderAndElevation; // force to display the elevation and cross point
       elevationPoint.updateDecorations(false);
       elevationPoint.showDecorations(true, true);
     }

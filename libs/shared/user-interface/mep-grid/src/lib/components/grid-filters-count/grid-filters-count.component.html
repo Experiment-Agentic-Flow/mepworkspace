@@ -1,0 +1,9 @@
+<div class="filters-count-container" *transloco="let t; read: 'mepGrid.toolbar'">
+  <div class="filters-display">
+    <i class="modus-icons" aria-hidden="true">filter</i>
+    <span class="filters-label">{{ filtersCount() }}</span>
+  </div>
+  <button type="button" class="theme-btn-text-primary btn-clear-filters" (click)="onClearFilters()">
+    {{ t('clearFilters') }}
+  </button>
+</div>

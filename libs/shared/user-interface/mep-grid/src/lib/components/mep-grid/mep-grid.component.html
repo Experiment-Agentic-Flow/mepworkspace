@@ -97,3 +97,13 @@
   >
   </mep-grid-items-count>
 </ng-template>
+
+<ng-template #filtersCountTemplate>
+  @if (filtersCount() > 0) {
+    <mep-grid-filters-count
+      [filtersCount]="filtersCount()"
+      (clearFiltersClicked)="onClearFilters()"
+    >
+    </mep-grid-filters-count>
+  }
+</ng-template>

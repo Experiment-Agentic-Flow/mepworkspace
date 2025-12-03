@@ -151,7 +151,8 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   @Input() hasGraphicalTakeoff: boolean = false;
   @Output() selectedItemId = new EventEmitter<string>();
   @Output() editSelectedRowClicked = new EventEmitter<EstimateLineItem>();
-  @Output() replaceSelectedRowClicked = new EventEmitter<EstimateLineItem>();
+  @Output() replaceItemClicked = new EventEmitter<EstimateLineItem>();
+  @Output() replaceAssemblyClicked = new EventEmitter<EstimateLineItem>();
   @Output() isMultipleDuplicateItemsPopUpVisible = new EventEmitter<boolean>();
   isChangeWorkBreakdownsPopUpVisible = output<boolean>();
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
@@ -268,6 +269,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
     this.gridOptions.selection.showRowSelector = true;
     this.gridOptions.showSelectedItemsCount = true;
+    this.gridOptions.showFiltersCount = true;
     this.gridOptions.syncLookupFilterValues = false;
     this.gridOptions.onContentReady = (event) => {
       // Using requestAnimationFrame to ensure DOM is stable after grid dimension updates
@@ -730,7 +732,12 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   }
 
   replaceSelectedRow() {
-    this.replaceSelectedRowClicked.emit(this.selectedRows.value[0]);
+    const selectedRow = this.selectedRows.value[0];
+    if (selectedRow.isAssembly) {
+      this.replaceAssemblyClicked.emit(selectedRow);
+    } else {
+      this.replaceItemClicked.emit(selectedRow);
+    }
   }
 
   unlinkLineItemAnnotation() {
@@ -788,10 +795,14 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       (data.annotationGroupId &&
         (dataField === this.columnDefinitions.count.dataField ||
           dataField === this.columnDefinitions.length.dataField)) ||
-      // Cancel editing count for length-based items
-      (dataField === this.columnDefinitions.count.dataField && data.measureType === ItemMeasureType.Length) ||
-      // Cancel editing length for count-based items
-      (dataField === this.columnDefinitions.length.dataField && data.measureType === ItemMeasureType.Count);
+      // Cancel editing count for length only items
+      (dataField === this.columnDefinitions.count.dataField &&
+        data.assemblyType !== AssemblyType.LengthAndCount &&
+        data.measureType === ItemMeasureType.Length) ||
+      // Cancel editing length for count only items
+      (dataField === this.columnDefinitions.length.dataField &&
+        data.assemblyType !== AssemblyType.LengthAndCount &&
+        data.measureType === ItemMeasureType.Count);
 
     if (shouldCancelEditing) {
       e.cancel = true;
@@ -863,30 +874,18 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   }
 
   /**
-   * Repaint the grid without reloading data source which makes a request to the server.
-   * This is a workaround for issues with DevExtreme's virtual scrolling.
+   * Use this method when you want to refresh/repaint the grid without reloading the data source.
+   * This is useful when making UI changes that do not require data reload.
    */
   refreshGridWithoutDataReload() {
-    if (!this.mepGrid?.dxGrid?.instance) return;
+
+    if (!this.mepGrid?.dxGrid?.instance) {
+      return;
+    }
 
     setTimeout(() => {
-      const gridInstance = this.mepGrid.dxGrid.instance;
-
-      // Note: Using updateDimensions() left partially rendered a virtual row at the bottom of the grid
-      // Use scrolling to clear rendering glitches in virtualized components without needing a full refresh
-      const scrollable = gridInstance.getScrollable();
-      if (scrollable) {
-        // Get current positions
-        const currentVerticalPosition = scrollable.scrollTop();
-        const currentHorizontalPosition = scrollable.scrollLeft();
-
-        // Only modify vertical scroll position while preserving horizontal position
-        // First set vertical + 1px to trigger a refresh
-        scrollable.scrollTo({ left: currentHorizontalPosition, top: currentVerticalPosition + 1 });
-        // Then restore original vertical position
-        scrollable.scrollTo({ left: currentHorizontalPosition, top: currentVerticalPosition });
-      }
-    }, 100);
+      this.mepGrid.dxGrid.instance.updateDimensions();
+    }, 700);
   }
 
   private duplicateMultipleItems() {

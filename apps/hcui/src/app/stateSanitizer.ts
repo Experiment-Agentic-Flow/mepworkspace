@@ -46,7 +46,23 @@ export function stateSanitizer(state: any): any {
     contentSearch: null,
     takeoffOrchestrator: {
       ...state.takeoffOrchestrator,
-      takeoffResultInformation: null
+      takeoffResultInformation: null,
+    },
+    applicationSettings: {
+      ...state.applicationSettings,
+      companyDetails: state.applicationSettings?.companyDetails
+        ? {
+            ...state.applicationSettings.companyDetails,
+            companyLogoDetails: state.applicationSettings.companyDetails.companyLogoDetails
+              ? {
+                  ...state.applicationSettings.companyDetails.companyLogoDetails,
+                  fileContent: state.applicationSettings.companyDetails.companyLogoDetails.fileContent
+                    ? '<base64 data omitted for display>'
+                    : undefined,
+                }
+              : undefined,
+          }
+        : undefined,
     },
   };
 }
