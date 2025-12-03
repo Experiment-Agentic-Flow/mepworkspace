@@ -218,7 +218,7 @@ describe(ModifyCellsComponent.name, () => {
   });
 
   it('should onAutoCompleteSelected', () => {
-    const spy = spyOn(component, "setModalStyle");
+    const spy = jest.spyOn(component, "setModalStyle");
 
     component.showContentErrorMessage = false;
     component.onAutoCompleteSelected(undefined);
