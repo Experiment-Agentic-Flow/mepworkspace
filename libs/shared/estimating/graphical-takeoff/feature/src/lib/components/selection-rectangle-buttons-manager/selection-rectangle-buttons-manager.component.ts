@@ -96,7 +96,7 @@ export class SelectionRectangleButtonsManagerComponent {
     });
 
     this.actions$.pipe(
-      ofType(getAiDesignationsSuccess), //This needs to be changed to a generic action that is used to tell the rectangle that the item that was being selected did what was expected
+      ofType(getAiDesignationsSuccess), //Todo: change this to a more generic action see tech debt https://jira.trimble.tools/browse/HON-35344
       filter(() => this.selectionRectangleInProgress !== null),
       takeUntilDestroyed()
     ).subscribe((action) => {
@@ -115,7 +115,7 @@ export class SelectionRectangleButtonsManagerComponent {
         SelectionRectangleStatus.Success,
         this.selectionRectangleInProgress.id,
         scheduleTitle,
-        action.scheduleId // this needs to change to itemId when the action is more generic
+        action.scheduleId //Todo: change this to item id see tech debt https://jira.trimble.tools/browse/HON-35344
       );
     });
 

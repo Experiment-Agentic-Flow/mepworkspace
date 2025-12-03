@@ -1,9 +1,8 @@
-@if (scheduleLoaded) {
-  @for (schedule of aiSchedules; track $index) {
-    <mep-ai-schedules-preview-panel-item
-      class="canvas-layout-left-panel"
-      [currentSchedule]="schedule"
-      [showScheduleCategories]="showScheduleCategories"
-    ></mep-ai-schedules-preview-panel-item>
-  }
+
+@for (schedule of aiSchedules; track $index) {
+  <mep-ai-schedules-preview-panel-item
+    class="canvas-layout-left-panel"
+    [currentSchedule]="schedule"
+    [showScheduleCategories]="showScheduleCategories"
+  ></mep-ai-schedules-preview-panel-item>
 }
