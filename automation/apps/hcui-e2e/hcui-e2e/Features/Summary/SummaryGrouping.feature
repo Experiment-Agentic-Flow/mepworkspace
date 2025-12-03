@@ -1,5 +1,5 @@
  @Ignore
-#This feature file is ignored due to the bug HON-35150. Will be re-enabled once the bug is fixed.
+#This feature file is ignored due to the bug HON-35343 (Also check - HON-35150). Will be re-enabled once the bug is fixed.
  Feature: Summary Grouping
 	
  Scenario: Takeoff a count only Assembly item and apply Group By Drawing in a Fullscreen Estimate
@@ -12,7 +12,7 @@
   | regionIndustry |
   | USElec         |
 
-  @Ignore
+  #@Ignore
   # This test will fail until HON-23999 is fixed
 
  Scenario: Takeoff count only Assembly items with multiple Drawings and No Drawing in a Graphical Estimate
