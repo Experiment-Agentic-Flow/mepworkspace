@@ -2656,7 +2656,9 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   showGridOptions() {
-    this.gridOptionsPopup.gridOptions = GridOptionsPopupComponent.deepCopy(this.gridOptions);
+    this.gridOptionsPopup.gridOptions = {
+      ...this.gridOptions 
+    };
     this.gridOptionsModal.show();
     // this.tries = 0;
     // this.setFocusOnElement("grid-options");
