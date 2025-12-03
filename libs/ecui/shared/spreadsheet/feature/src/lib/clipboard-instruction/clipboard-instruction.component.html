@@ -1,15 +1,15 @@
-<div id="clipboard-option" style="padding: 24px" tabindex="0" (keydown)="onKeyDown($event)"*transloco="let tl; read:'spreadsheet.clipboardInstruction'">
+<div id="clipboard-option" style="padding: 24px" tabindex="0" *transloco="let tl; prefix:'spreadsheet.clipboardInstruction'">
   <div id="clipboard-title" class="modal-title">{{tl('title')}}</div>
 
-  @for (in of counter(9); track in; let i = $index) {
-    <div style="margin-right: 16px; margin-top: 12px;">{{tl('line' + (i+1))}}</div>
+  @for (lineNum of [1,2,3,4,5,6,7,8,9]; track lineNum) {
+    <div style="margin-right: 16px; margin-top: 12px;">{{tl('line' + lineNum)}}</div>
   }
 
   <div id="clipboard-buttons" class="modal-footer flex-row d-flex justify-content-between" style="margin-top: 15px">
-    <primary-button text="tl('dontAskButton')" title="tl('dontAskButton')" (onButton)="close.emit(false)" isButtonMedium="true" width="auto"
-    height="32px" borderRadius="2px" isColorChanged="true" [id]="'clipboard-cancel'"></primary-button>
+    <primary-button [text]="tl('dontAskButton')" [title]="tl('dontAskButton')" (onButton)="close.emit(false)" [isButtonMedium]="true" width="auto"
+    height="32px" borderRadius="2px" [isColorChanged]="true" [id]="'clipboard-cancel'"></primary-button>
 
-    <primary-button text="tl('closeButton')" title="tl('closeButton')" [disabled]="okDisabled" (onButton)="close.emit(true)" isButtonMedium="true"
+    <primary-button [text]="tl('closeButton')" [title]="tl('closeButton')" (onButton)="close.emit(true)" [isButtonMedium]="true"
     width="112px" height="32px" borderRadius="2px" [id]="'clipboard-ok'"></primary-button>
   </div>
 </div>

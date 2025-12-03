@@ -138,7 +138,6 @@ export class ViewInfoLoader {
         if (dtos) {
             dtos.forEach(dto => {
                 const vi = ViewInfo.deepClone(JSON.parse(dto.value));
-                //this.fixBrokenViewInfo(vi);
                 this.projectViews.push(vi);
 
                 // Give them clone, for restoration when needed
@@ -206,7 +205,6 @@ export class ViewInfoLoader {
         view.changedByUser = false;
         const index = views.findIndex(uv => uv.id === view.id);
         views[index] = ViewInfo.deepCloneNoTransient(view);
-        //this.fixBrokenViewInfo(views[index]);
         switch (view.type) {
             case ViewInfoType.User:
                 this.saveUserViews();
@@ -251,7 +249,6 @@ export class ViewInfoLoader {
         if (!found) {
             // Clone before adding the view since caller may change it
             const clone = ViewInfo.deepCloneNoTransient(view);
-            //this.fixBrokenViewInfo(clone);
             views.push(clone);
 
             switch (view.type) {

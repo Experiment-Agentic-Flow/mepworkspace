@@ -134,6 +134,7 @@ export class ProjectsComponent implements OnInit {
       (part) => part.trim() !== ''
     );
     const result = parts.length > 0 ? parts.join('-') : '';
+    project.number = result;
     return result;
   });
 
