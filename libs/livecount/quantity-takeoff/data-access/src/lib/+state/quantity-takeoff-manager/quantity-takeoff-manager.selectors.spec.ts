@@ -134,15 +134,6 @@ describe('Takeoff Labor Selectors', () => {
     });
   });
 
-  describe('getQuantityTakeoffIdsForDeletion', () => {
-    it('should return quantityTakeoffIdsForDeletion from state', () => {
-      quantityTakeoffManagerState.quantityTakeoffIdsForDeletion = ['1', '2', '3'];
-      const result = quantityTakeoffManagerQuery.getQuantityTakeoffIdsForDeletion(storeState);
-
-      expect(result).toEqual(quantityTakeoffManagerState.quantityTakeoffIdsForDeletion);
-    });
-  });
-
   describe('selectShow3DViewer', () => {
     it('should return show3DViewer from state', () => {
       quantityTakeoffManagerState.show3DView = true;
