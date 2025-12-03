@@ -18,6 +18,7 @@ import { SharedGraphicalTakeoffSettingsApi } from '@hcworkspace/shared/estimatin
 import {
   PointTexts,
   PolarSettings,
+  SegmentLengths,
   VerticalLengths,
 } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import {
@@ -118,13 +119,9 @@ export class CanvasComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   ngOnInit() {
-    let showVerticalLength;
-
-    this.stateService.showVerticalLength$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedVerticalLength) => {
-      showVerticalLength = selectedVerticalLength === VerticalLengths.showAlways;
-    });
-
     setTimeout(() => {
+      const { showVerticalLength, showSegmentLength } = this.sharedGraphicalTakeoffSettingsApi.canvasSettings();
+
       this.canvasManager.init({
         canvasId: 'annotationCanvas',
         activeUserId: this.userSettings ? this.userSettings.userId : '',
@@ -132,15 +129,12 @@ export class CanvasComponent implements OnInit, AfterViewInit, OnDestroy {
         detached: this.detachedMode,
         polarCountEnabled: this.polarSettings.polarCountEnabled,
         snapAngles: this.getSnapAngles(this.polarSettings.angleInterval),
-        showAdderAndElevation: showVerticalLength,
+        showAdderAndElevation: showVerticalLength === VerticalLengths.showAlways ? 'always' : 'whenSelected',
+        showSegmentLength: showSegmentLength === SegmentLengths.showWhenSelected ? 'whenSelected' : 'never',
         perimeterText: this.translocoService.translate('sharedGraphicalTakeoffFeature.canvas.perimeter'),
         areaText: this.translocoService.translate('sharedGraphicalTakeoffFeature.canvas.area'),
         stickyNoteText: this.translocoService.translate('sharedGraphicalTakeoffFeature.canvas.stickyNoteText'),
         maxZoomLevel: this.canvasMaxZoomLevel,
-      });
-
-      this.stateService.showSegmentLength$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedSegmentLength) => {
-        this.canvasManager.setShowSegmentLength(selectedSegmentLength);
       });
 
       this.stateService.showPointText$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedPointText) => {

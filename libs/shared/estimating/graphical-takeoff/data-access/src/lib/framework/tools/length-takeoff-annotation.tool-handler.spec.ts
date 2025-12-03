@@ -285,7 +285,6 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
 
   afterEach(() => {
     Config.showPointText = true;
-    Config.showSegmentLength = true;
   });
 
   /**
@@ -419,7 +418,7 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
     describe('if main button (left click) was pressed', () => {
       beforeEach(() => {
         event = new MouseEvent('test');
-        Config.showSegmentLength = true;
+        decoration.showSegmentLength = 'whenSelected';
       });
 
       it('should build circle and line as takeoff', () => {
