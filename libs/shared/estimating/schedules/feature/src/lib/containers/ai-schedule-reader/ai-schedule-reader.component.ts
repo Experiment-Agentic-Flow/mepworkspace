@@ -63,7 +63,6 @@ export class AiScheduleReaderComponent {
   processSchedulesButtonDisabled: boolean = true;
   getAiSchedulesSuccess: boolean = false;
   noResultsFound: boolean = false;
-  scheduleLoaded: boolean = false;
   currentSchedule: AISchedule = null;
   aiSchedules: AISchedule[] = null;
   
@@ -89,7 +88,6 @@ export class AiScheduleReaderComponent {
       const selectedDrawing = this.schedulesFacade.aiSelectedDrawing();
       const aiSchedules = this.schedulesFacade.aiSchedules();
 
-      this.scheduleLoaded = false;
       this.processSchedulesButtonDisabled = true;
       this.getAiSchedulesSuccess = false;
       this.aiSchedules = null;
@@ -101,13 +99,11 @@ export class AiScheduleReaderComponent {
         
         if (aiSchedulesFiltered.length > 0) {
           this.aiSchedules = aiSchedulesFiltered;
-          this.scheduleLoaded = true;
           this.processSchedulesButtonDisabled = false;
           this.noResultsFound = false;
           this.getAiSchedulesSuccess = true;
         } else {
           this.noResultsFound = true;
-          this.scheduleLoaded = false;
         }
       }
     });

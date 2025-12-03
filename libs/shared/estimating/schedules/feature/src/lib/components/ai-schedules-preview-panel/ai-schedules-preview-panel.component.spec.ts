@@ -71,9 +71,8 @@ describe('AiSchedulesPreviewPanelComponent   ', () => {
   });
 
   describe('Panel Visibility', () => {
-    it('should show the panel when scheduleLoaded is true', () => {
-      initComponent();
-      component.scheduleLoaded = true;
+    it('should show the panel when there are schedules loaded', () => {
+      initComponent();      
       component.aiSchedules = [{
         id: '1',
         name: 'Schedule 1',
@@ -87,15 +86,9 @@ describe('AiSchedulesPreviewPanelComponent   ', () => {
       expect(panelElement).toBeTruthy();
     });
 
-    it('should not show the panel when scheduleLoaded is false', () => {
+    it('should not show the panel when there are no schedulues loaded is false', () => {
       initComponent();
-      component.scheduleLoaded = false;
-      component.aiSchedules = [{
-        id: '1',
-        name: 'Schedule 1',
-        drawingId: '1234',
-        designations: [{ id: '1', description: 'Designation 1' }],
-      }];
+      component.aiSchedules = [];
 
       fixture.detectChanges();  
 
