@@ -1,6 +1,6 @@
 import { CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { AiDesignationsFacade, AssembliesFacade } from '@hcworkspace/shared/estimating/content/assembly-library/data-access';
+import { AssembliesFacade } from '@hcworkspace/shared/estimating/content/assembly-library/data-access';
 import {
   Assembly,
   ReplaceAssemblyRequest,
@@ -17,8 +17,9 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { TRANSLOCO_SCOPE, TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { featureScopeName } from '../../transloco.scope';
 import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
-import { DesignationsAutoCreateComponent } from '../designations-auto-create/designations-auto-create.component';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { SchedulesApi } from '@hcworkspace/shared/estimating/schedules/api';
+import { AiScheduleReaderComponent } from '@hcworkspace/shared/estimating/schedules/feature';
 
 describe('AssembliesComponent', () => {
   let component: AssembliesComponent;
@@ -27,7 +28,7 @@ describe('AssembliesComponent', () => {
   let assembliesFacade: AssembliesFacade;
   let estimatesApi: EstimatesApi;
   let featureFlagsApi: FeatureFlagsApi;
-  let aiDesignationsFacade: AiDesignationsFacade;
+  let schedulesApi: SchedulesApi;
   let sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi;
 
   beforeEach(() => {
@@ -54,8 +55,11 @@ describe('AssembliesComponent', () => {
     sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi);
     sharedGraphicalTakeoffApi.cancelAllSelectionRectangles = jest.fn();
 
-    aiDesignationsFacade = MockService(AiDesignationsFacade, {
+    schedulesApi = MockService(SchedulesApi, {
       createAiDesignationsSuccess$: EMPTY,
+      scheduleDrawingSelected: jest.fn(),
+      deleteAllSchedules: jest.fn(),
+      createAiDesignationsAndContentList: jest.fn(),
     });
 
     const defaultAssembliesConfig: SplitterConfig = {
@@ -96,14 +100,18 @@ describe('AssembliesComponent', () => {
 
     TestBed.configureTestingModule({
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
-      imports: [AssembliesComponent, MockComponent(DesignationsAutoCreateComponent)],
+      declarations: [
+        AssembliesComponent,
+        MockComponent(AiScheduleReaderComponent)
+      ],
+      imports: [ ],
       providers: [
         { provide: TranslocoService, useFactory: () => MockService(TranslocoService, translocoServiceStub) },
         { provide: ContentListManagementApiService, useValue: contentListManagementApiMock },
         { provide: AssembliesFacade, useValue: assembliesFacade },
         { provide: EstimatesApi, useValue: estimatesApi },
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
-        { provide: AiDesignationsFacade, useValue: aiDesignationsFacade },
+        { provide: SchedulesApi, useValue: schedulesApi },
         { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
         {
           provide: TRANSLOCO_SCOPE,
@@ -117,7 +125,7 @@ describe('AssembliesComponent', () => {
 
     TestBed.overrideComponent(AssembliesComponent, {
       set: {
-        imports: [TranslocoTestingModule, MockComponent(DesignationsAutoCreateComponent)],
+        imports: [TranslocoTestingModule],
         schemas: [CUSTOM_ELEMENTS_SCHEMA],
       },
     });
@@ -137,9 +145,9 @@ describe('AssembliesComponent', () => {
 
   describe('createAiDesignationsSuccess$', () => {
     it('should call closePopUp when createAiDesignationsSuccess$ emits', () => {
-      const aiDesignationsFacade: AiDesignationsFacade = TestBed.inject(AiDesignationsFacade);
+      const schedulesApi: SchedulesApi = TestBed.inject(SchedulesApi);
       const createAiDesignationsSubject = new Subject<any>();
-      aiDesignationsFacade.createAiDesignationsSuccess$ = createAiDesignationsSubject.asObservable();
+      schedulesApi.createAiDesignationsSuccess$ = createAiDesignationsSubject.asObservable();
       initComponent();
       jest.spyOn(component, 'closePopUp');
       component.showDesignationsAutoCreate = true;
@@ -329,19 +337,28 @@ describe('AssembliesComponent', () => {
   });
 
   describe('closePopUp', () => {
-    it('should set showDesignationsAutoCreate to false, the selected AI drawing to null and cancel the selection rectangle', () => {
-      jest.spyOn(aiDesignationsFacade, 'aiDrawingSelected');
+    it('should set showDesignationsAutoCreate to false', () => {
+     
       initComponent();
       component.showDesignationsAutoCreate = true;
 
-      // Replace with a test double
-      component['sharedGraphicalTakeoffApi'].cancelAllSelectionRectangles = jest.fn();
 
       component.closePopUp();
 
       expect(component.showDesignationsAutoCreate).toEqual(false);
-      expect(aiDesignationsFacade.aiDrawingSelected).toHaveBeenCalledWith(null);
-      expect(component['sharedGraphicalTakeoffApi'].cancelAllSelectionRectangles).toHaveBeenCalled();
+    });
+  });
+
+   describe('onCancelButtonClicked', () => {
+    it('should set showDesignationsAutoCreate to false', () => {
+     
+      initComponent();
+      component.showDesignationsAutoCreate = true;
+
+
+      component.onCancelButtonClicked();
+
+      expect(component.showDesignationsAutoCreate).toEqual(false);
     });
   });
 
@@ -366,4 +383,29 @@ describe('AssembliesComponent', () => {
       expect(component.categories).toEqual(['Estimating:Assemblies']);
     });
   });
+
+  describe('onProcessDesignations', () => {
+    it('should call createAiDesignationsAndContentList from schedulesApi with correct parameters', () => {
+      const currentSchedule = {
+        name: 'Test Schedule',
+        designations: [{ id: '1' }, { id: '2' }],
+        drawingId: 'drawing123',
+      };
+      jest.spyOn(schedulesApi, 'createAiDesignationsAndContentList');
+      initComponent();
+
+      component.onProcessDesignations(currentSchedule as any);  
+      expect(schedulesApi.createAiDesignationsAndContentList).toHaveBeenCalledWith(
+        '123456',
+        currentSchedule.designations,
+        {
+          description: currentSchedule.name,
+          parentId: null,
+          entityId: '123456',
+        } as ContentList,
+        'Estimating:Designations',
+        currentSchedule.drawingId
+      );
+    }); 
+   });
 });

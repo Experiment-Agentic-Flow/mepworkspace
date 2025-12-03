@@ -76,7 +76,7 @@ export class EcuiGraphicalTakeoffStateService extends StateService {
         const qtys = this.annotationQuantityProcessor.getGroupQuantities(annotationGroup);
         result = qtys.countedLength;
       } else {
-        const annotationArea = annotationGroup.annotations.firstOrDefault(
+        const annotationArea = annotationGroup.annotations.find(
           (a) => 'area' in a && a.area && a.area !== 0
         ) as AnnotationWith<'area'>;
         if (annotationArea) result = annotationArea.length ?? 0;
@@ -107,7 +107,7 @@ export class EcuiGraphicalTakeoffStateService extends StateService {
     let result: number;
 
     if (annotationGroup && annotationGroup.annotations) {
-      const annotation = annotationGroup.annotations.firstOrDefault(
+      const annotation = annotationGroup.annotations.find(
         (a) => 'area' in a && a.area && a.area !== 0
       ) as AnnotationWith<'area'>;
 

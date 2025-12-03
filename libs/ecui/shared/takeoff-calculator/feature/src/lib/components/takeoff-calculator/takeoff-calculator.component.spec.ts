@@ -12,8 +12,8 @@ import { RepositoryById, RepositoryByKey } from '@hcworkspace/ecui/utils-common'
 import { Annotation, AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { StoreModule } from '@ngrx/store';
-import { EstimateItem, EstimateItemGroupRow } from 'libs/ecui/shared/estimates/feature/src/lib/data/EstimateItem';
-import { Pass, PassType, PassValue, PassTable } from 'libs/ecui/shared/estimates/feature/src/lib/data/pass';
+import { EstimateItem, EstimateItemGroupRow } from '@hcworkspace/ecui/shared/estimates/feature';
+import { Pass, PassType, PassValue, PassTable } from '@hcworkspace/ecui/shared/estimates/feature';
 import { AssemblyFormulaRepositoryStub } from '@hcworkspace/ecui/shared/formulas/data-access-testing';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of, throwError } from 'rxjs';

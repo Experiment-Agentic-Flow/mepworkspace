@@ -1,4 +1,8 @@
-//Values can be DefaultEnv/DevEnv/StgEnv/LocaEnv
 {
-  "ExecutionEnvironment": "DevEnv.json"
+  "ExecutionType": "remote",
+  "ExecutionEnvironment": "DevEnv.json",
+  "UseAzureAppConfig": true,
+  "AzureAppConfigDomains": [ "Estimating" ],
+  "AzureAppConfigNamespaces": [ "LiveCountE2E" ],
+  "AzureAppConfigEnvironment": "dev"
 }

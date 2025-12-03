@@ -16,6 +16,7 @@ export * from './lib/server/annotation-domain/annotation-group';
 export * from './lib/server/annotation-domain/annotations/area-takeoff-annotation';
 export * from './lib/server/annotation-domain/annotations/arrow-annotation';
 export * from './lib/server/annotation-domain/annotations/auto-count-takeoff-annotation';
+export * from './lib/server/annotation-domain/annotations/avoidance-area-annotation';
 export * from './lib/server/annotation-domain/annotations/circle-annotation';
 export * from './lib/server/annotation-domain/annotations/common-annotation-props';
 export * from './lib/server/annotation-domain/annotations/dimension-annotation';

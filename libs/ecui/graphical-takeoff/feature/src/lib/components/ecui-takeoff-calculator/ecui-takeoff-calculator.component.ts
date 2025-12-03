@@ -12,7 +12,7 @@ import {
   TakeoffCalculatorService,
 } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
-import { FieldPath, RepositoryByKey, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
+import { FieldPath, FormatParse, RepositoryByKey, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import { BsComponentModalComponent, UserAppSettingManager, SnackbarService, SnackbarEntryMessageType, SnackbarEntryActionType } from '@hcworkspace/ecui/ui-common';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
@@ -214,6 +214,8 @@ export class EcuiTakeoffCalculatorComponent implements OnInit, OnDestroy {
   }
 
   onMoveSelectionToNextPrevItem(event: {previous: boolean, moveToZero: boolean}) {
+    // Remove this console.log when MEPTW-5879 no longer has issues from the 2D Takeoff Calculator
+    console.log("2DTO calculator onMoveSelectionToNextPrevItem invoked with 'previous' set to " + event.previous + " at time " + new Date().toISOString());
     this.takeoffCalculatorService.clear(TakeoffCalculatorMessageKey.MoveToNextItem);
 
     this.takeoffCalculatorService.store(TakeoffCalculatorMessageKey.MoveToNextItem, event);

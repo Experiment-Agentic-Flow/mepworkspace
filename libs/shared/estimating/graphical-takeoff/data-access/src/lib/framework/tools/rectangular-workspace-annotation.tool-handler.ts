@@ -1,15 +1,12 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-styles/api';
 import { AnnotationGroupType, WorkspaceDetailScale } from '@hcworkspace/shared/estimating/annotations/model';
 import { CancelRunData } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { FabricRectangularWorkspaceAnnotation } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import { StyleConstants } from '../config/style-constants';
-import AnnotationSaveProcessor from '../core/annotation-save-processor';
 import { AnnotationObjectStyler } from '../core/annotation.object.styler';
 import Calculate from '../core/calculate';
 import { ObjectFactory } from '../core/object-factory';
-import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
 import { WorkspaceAnnotationToolHandler } from './workspace-annotation.tool-handler';
 
@@ -22,20 +19,13 @@ import { WorkspaceAnnotationToolHandler } from './workspace-annotation.tool-hand
   providedIn: 'root',
 })
 export class RectangularWorkspaceAnnotationToolHandler extends WorkspaceAnnotationToolHandler {
+  private readonly annotationObjectStyler = inject(AnnotationObjectStyler);
+  private readonly annotationStylesApi = inject(AnnotationStylesApi);
+  private readonly calculate = inject(Calculate);
+  private readonly objectFactory = inject(ObjectFactory);
+
   private mouseStartCoord: { x: number; y: number };
   private rectangle: FabricRectangularWorkspaceAnnotation;
-
-  constructor(
-    private annotationObjectStyler: AnnotationObjectStyler,
-    private annotationStylesApi: AnnotationStylesApi,
-    private calculate: Calculate,
-    private objectFactory: ObjectFactory,
-    annotationSaveProcessor: AnnotationSaveProcessor,
-    sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
-    utilities: Utilities
-  ) {
-    super(annotationSaveProcessor, utilities, sharedGraphicalTakeoffFacade);
-  }
 
   onMouseDown(event) {
     if (!this.rectangle) {

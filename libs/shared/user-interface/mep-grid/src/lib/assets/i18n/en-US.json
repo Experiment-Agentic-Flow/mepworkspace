@@ -10,7 +10,8 @@
     "reorderItemsDisabledAddingRow": "Add in-progress item first",
     "selectedItemsCount": "selected",
     "totalItemsCount": "rows",
-    "clearSelection": "Deselect"
+    "clearSelection": "Deselect",
+    "clearFilters": "Clear filters"
   },
   "grouping": {
     "groupings": "Groupings",

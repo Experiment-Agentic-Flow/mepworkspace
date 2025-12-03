@@ -20,7 +20,7 @@ import { WbsHierarchy, WbsItem, WbsType } from '@hcworkspace/ecui/shared/work-br
 import { ItemRow, ItemRowCollections } from '@hcworkspace/ecui/shared/cost-library/feature';
 import { of, throwError } from 'rxjs';
 import { RouterTestingModule } from '@angular/router/testing';
-import { CostType } from '@hcworkspace/ecui/shared/cost-types/data-access';
+import { CostType } from '@hcworkspace/ecui/shared/cost-types/model';
 //TODO: Import should start with @hcworkspace/ecui/
 import { CostCenter } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import {

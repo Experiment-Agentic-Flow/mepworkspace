@@ -48,13 +48,13 @@ namespace hcui_e2e.Helpers.Takeoff.Library.TradeService
       _contentSearchPage.ClickRow1Drilldown();
       _spinner.WaitForTinyBlueSpinnerToBeVisible();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _contentSearchPage.ClickRow2Drilldown();
+      _contentSearchPage.Click3RowDrilldown();
       _spinner.WaitForTinyBlueSpinnerToBeVisible();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _contentSearchPage.ClickRow3Drilldown();
+      _contentSearchPage.Click4RowDrilldown();
       _spinner.WaitForTinyBlueSpinnerToBeVisible();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _contentSearchPage.ClickRow4Drilldown();
+      _contentSearchPage.Click5RowDrilldown();
       _spinner.WaitForTinyBlueSpinnerToBeVisible();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }

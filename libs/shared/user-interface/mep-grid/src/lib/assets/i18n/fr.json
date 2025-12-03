@@ -10,7 +10,8 @@
     "reorderItemsDisabledAddingRow": "Ajouter d'abord l'élément en cours",
     "selectedItemsCount": "ligne(s) sélectionnée(s)",
     "totalItemsCount": "lignes",
-    "clearSelection": "Désélectionner"
+    "clearSelection": "Désélectionner",
+    "clearFilters": "Effacer les filtres"
   },
   "grouping": {
     "groupings": "Groupements",

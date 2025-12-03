@@ -17,7 +17,7 @@ import {
 import { CosttypesState, initialCostTypeState, costtypesReducer } from './costtypes.reducer';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { CostTypeDto } from '../models/dto/costtype';
+import { CostTypeDto } from '@hcworkspace/ecui/shared/cost-types/model';
 
 //TODO: Implementation in progress - Remove skip (x)describe when it has ready
 describe('Costtypes Reducer', () => {

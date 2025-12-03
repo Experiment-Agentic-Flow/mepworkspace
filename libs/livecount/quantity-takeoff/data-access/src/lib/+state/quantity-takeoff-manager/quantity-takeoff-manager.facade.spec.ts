@@ -5,11 +5,16 @@ import { of, ReplaySubject } from 'rxjs';
 import * as QuantityTakeoffManagerAction from './quantity-takeoff-manager.actions';
 import { QuantityTakeoffManagerFacade } from './quantity-takeoff-manager.facade';
 import * as QuantityTakeoffManagerSelector from './quantity-takeoff-manager.selectors';
-import { QuantityTakeoffItem, QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
+import {
+  OriginType,
+  QuantityTakeoffItem,
+  QuantityTakeoffItemType,
+} from '@hcworkspace/livecount/quantity-takeoff/model';
 import { Model3D } from '@hcworkspace/livecount/models/model';
 import { QuantityTakeoffService } from '../../services/quantity-takeoff.service';
 import { ChangeSetUpdateRequest } from '../../models/change-set-details';
 import { Objects3DIdentifier } from '../../models/objects-3D-Identifier';
+import { ConnectFileItem } from '../../models/connect-file-data.interface';
 
 describe('QuantityTakeoffManagerFacade', () => {
   let actions$: ReplaySubject<any>;
@@ -97,14 +102,14 @@ describe('QuantityTakeoffManagerFacade', () => {
       const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
 
       const subject = TestBed.inject(QuantityTakeoffManagerFacade);
-      const request: ChangeSetUpdateRequest = {
-        id: '1',
+      const id = '1';
+      const parentToUpdate = {
+        id: 'parent-1',
         estimateId: 'est1',
-        isDeleted: true,
-      };
-      subject.deleteQuantityTakeoffItem(request);
+      } as ConnectFileItem;
+      subject.deleteQuantityTakeoffItem(id, parentToUpdate);
 
-      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.itemDelete({ deleteRequest: request }));
+      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.itemDelete({ id, parentToUpdate }));
     });
   });
 
@@ -210,16 +215,16 @@ describe('QuantityTakeoffManagerFacade', () => {
     });
   });
 
-  describe('resetQuantityTakeoffIdsAndIsTakeoffItemDeleted', () => {
-    it('should dispatch resetQuantityTakeoffIdsAndIsTakeoffItemDeleted action', () => {
+  describe('resetIsTakeoffItemDeleted', () => {
+    it('should dispatch resetIsTakeoffItemDeleted action', () => {
       const storeMock = TestBed.inject(MockStore);
       const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
 
       const subject = TestBed.inject(QuantityTakeoffManagerFacade);
-      subject.resetQuantityTakeoffIdsAndIsTakeoffItemDeleted();
+      subject.resetIsTakeoffItemDeleted();
 
       expect(dispatchSpy).toHaveBeenCalledWith(
-        QuantityTakeoffManagerAction.resetQuantityTakeoffIdsAndIsTakeoffItemDeleted()
+        QuantityTakeoffManagerAction.resetIsTakeoffItemDeleted()
       );
     });
   });

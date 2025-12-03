@@ -1,10 +1,9 @@
-import { Injectable, Injector } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { AutocountContextType } from '@hcworkspace/shared/estimating/autocount/model';
 import { CancelRunData } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { FabricReviewCircle, MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { IEvent } from 'fabric/fabric-impl';
-import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Constants, { REVIEW_COLOR } from '../config/constants';
 import Calculate from '../core/calculate';
 import { ObjectFactory } from '../core/object-factory';
@@ -14,15 +13,11 @@ import { CanvasToolHandler } from './tool.handler';
   providedIn: 'root',
 })
 export class AutocountMissedSymbolsToolHandler extends CanvasToolHandler {
+  private readonly autocountApi = inject(AutocountApi);
+  private readonly calculate = inject(Calculate);
+  private readonly objectFactory = inject(ObjectFactory);
+
   protected readonly addedMissedSymbols: FabricReviewCircle[] = [];
-
-  private readonly autocountApi = this.injector.get(AutocountApi);
-  private readonly calculate = this.injector.get(Calculate);
-  private readonly objectFactory = this.injector.get(ObjectFactory);
-
-  constructor(private injector: Injector) {
-    super(injector.get(SharedGraphicalTakeoffFacade));
-  }
 
   isActive(): boolean {
     const tool = this.sharedGraphicalTakeoffFacade.canvasTool();

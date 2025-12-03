@@ -37,6 +37,7 @@
     "addQuote": "Add Quote",
     "deleteQuote": "Delete Quote",
     "deleteQuoteDisabled": "A Quote must be selected to delete it",
-    "quoteGridTotal": "Total"
+    "quoteGridTotal": "Total",
+    "quoteSaveFailureToast": "Failed to save data, please try again"
   }
 }

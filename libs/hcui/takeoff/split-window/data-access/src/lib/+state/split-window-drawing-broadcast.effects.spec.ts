@@ -1,8 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { CoreTakeoffAction } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { TakeoffOrchestratorCommands } from '@hcworkspace/hcui/takeoff/orchestrator/api';
 import { AnnotationCommands, AnnotationEvents } from '@hcworkspace/shared/estimating/annotations/api';
 import {
-  ActionType,
   AnnotationGroup,
   AnnotationGroupSaveObject,
   CrudOperation,
@@ -202,7 +202,7 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
       ];
 
       const action = SplitWindowDrawingActions.updateLineItemsByChangingAnnotationGroups({
-        batchToSend: batchToSend
+        batchToSend: batchToSend,
       });
 
       actions$ = hot('-a', { a: action });
@@ -211,7 +211,7 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
       expect(actions$).toSatisfyOnFlush(() => {
         expect(broadcastService.publish).toHaveBeenCalledWith(
           SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemsByChangingAnnotationGroups({
-            batchToSend: batchToSend
+            batchToSend: batchToSend,
           })
         );
       });
@@ -228,7 +228,7 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
       };
 
       const action = SplitWindowDrawingActions.updateTakeoffWithSaga({
-        updateTakeoffInformation
+        updateTakeoffInformation,
       });
 
       actions$ = hot('-a', { a: action });
@@ -237,7 +237,7 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
       expect(actions$).toSatisfyOnFlush(() => {
         expect(broadcastService.publish).toHaveBeenCalledWith(
           SplitWindowDrawingBroadcastActions.broadcastUpdateTakeoffWithSaga({
-            updateTakeoffInformation
+            updateTakeoffInformation,
           })
         );
       });
@@ -423,14 +423,17 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
   });
 
   describe('broadcastCommitTakeoff$', () => {
-    it('should publish broadcastCommitTakeoffFromSplitDrawing action when commitTakeoff action has been dispatched', () => {
+    it('should publish setTakeoffAnnotationGroups and broadcastCommitTakeoffFromSplitDrawing actions when commitTakeoff action has been dispatched', () => {
       const annotationGroups = [{ id: 'test_id' }] as AnnotationGroup[];
       actions$ = hot('-a', { a: SplitWindowDrawingActions.commitTakeoff({ annotationGroups }) });
 
       effects.broadcastCommitTakeoff$.subscribe();
       expect(actions$).toSatisfyOnFlush(() => {
         expect(broadcastService.publish).toHaveBeenCalledWith(
-          SplitWindowDrawingBroadcastActions.broadcastCommitTakeoffFromSplitDrawing(annotationGroups)
+          TakeoffOrchestratorCommands.setTakeoffAnnotationGroups({ annotationGroups })
+        );
+        expect(broadcastService.publish).toHaveBeenCalledWith(
+          SplitWindowDrawingBroadcastActions.broadcastCommitTakeoffFromSplitDrawing()
         );
       });
     });

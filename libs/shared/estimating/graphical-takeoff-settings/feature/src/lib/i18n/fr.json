@@ -8,10 +8,11 @@
     "companyNameInvalid": "Le nom de l'entreprise est invalide",
     "companyLogo": "Logo de l'entreprise",
     "uploadYourLogo": "Téléchargez votre logo",
-    "fileTypesAndSize": "Nous prenons en charge les formats PNG et JPEG jusqu'à 10 Mo.",
+    "fileTypesAndSize": "Nous prenons en charge les formats PNG et JPEG jusqu'à 5 Mo.",
     "uploadAreaMessage": "Faites glisser le fichier ici ou",
     "uploadAreaMessageBrowse": " parcourez-le ",
-    "uploadAreaMessageAction": "pour le télécharger"
+    "uploadAreaMessageAction": "pour le télécharger",
+    "failedLoadCompanyDetailsErrorState": "Échec de la récupération du logo."
   },
   "goBack": "Retourner",
   "performance": "Performance",

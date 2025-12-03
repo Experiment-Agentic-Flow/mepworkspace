@@ -40,8 +40,8 @@ import {
 import { AddEstimateTakeoffItem } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { EstimateService } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { FormulaRepository, FormulaService } from '@hcworkspace/ecui/shared/formulas/data-access';
-import { CostTypeTemplates } from '@hcworkspace/ecui/shared/cost-types/feature';
-import { CostTypeDto, CosttypeService } from '@hcworkspace/ecui/shared/cost-types/data-access';
+import { CosttypeService } from '@hcworkspace/ecui/shared/cost-types/data-access';
+import { CostTypeDto, CostTypeTemplates } from '@hcworkspace/ecui/shared/cost-types/model';
 import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { UserAppSettingsAddItemsToEstimateBrowser, UserDataModelValue } from '@hcworkspace/ecui/ui-common-model';

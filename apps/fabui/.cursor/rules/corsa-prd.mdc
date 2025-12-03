@@ -1,0 +1,1131 @@
+# Corsa: MEP Fabrication Management System - Product Requirements Document
+
+## 📋 Overview
+
+Corsa is a comprehensive fabrication management system designed for MEP (Mechanical, Electrical, Plumbing) fabrication shops. The system addresses the complete fabrication lifecycle from project initiation through field installation, integrating with other Trimble ecosystem products while providing role-specific interfaces optimized for different users' needs.
+
+---
+
+## 1. Executive Summary
+
+### 1.1 Vision & Context
+
+**Vision Statement:** "Create a nucleus software enabling fabrication shops to manage every aspect of production, while embedding directly into the Trimble ecosystem."
+
+Corsa (Project Corsa) is an **end-to-end solution for offsite fabricators** across a range of material types, designed to manage their projects, materials, and fabrication. It builds upon the capabilities of **PowerFab and Connect2Fab**, evolving into a unified, cloud-based fabrication management platform for various construction disciplines.
+
+### 1.2 Product Scope
+
+**Initial Target:** MEP (Mechanical, Electrical, Plumbing) and Steel fabrication shops
+**Future Expansion:** Precast concrete, Rebar, Electrical, Timber frame contractors
+
+**Geographic Rollout:**
+- **Phase 1:** North America
+- **Future:** EMEA, Australia, Asia, South America
+
+### 1.3 Core Value Proposition
+
+Corsa streamlines the fabrication process by connecting office planning with shop execution and field installation. It integrates seamlessly with Trimble ecosystem products (Project Sight, Trimble Connect) while providing specialized interfaces for:
+
+- **Office/Manager roles**: Project planning, BOM management, work package creation
+- **Shop floor workers**: Simplified production tracking and task completion
+- **Field installers**: Mobile-optimized installation guidance and progress tracking
+
+### 1.4 Key Differentiators
+
+- **Material Agnostic:** Supports steel, piping, mechanical, ducting, precast concrete, and more
+- **Cloud-Native:** Modern, scalable SaaS architecture (evolution from PowerFab's on-premise model)
+- **Microservices Architecture:** Flexible, integrable with existing Trimble solutions
+- **Facility-Oriented:** Manages entire fabrication facility, not just single projects
+- **AI-Powered:** Intelligent scheduling, spooling recommendations, and continuous improvement
+- **Ecosystem Integration:** Seamless connection with Trimble Connect, ProjectSight, Viewpoint
+
+---
+
+## 2. Project & Ecosystem Integration
+
+### 2.1 Authentication & User Management
+
+**Trimble ID Integration**
+- Single sign-on via Trimble ID credentials across Corsa, Project Sight, and Trimble Connect
+- Unified user experience across the Trimble ecosystem
+
+**Shop Worker Authentication**
+- Simple authentication methods for shared workstations:
+  - Employee number
+  - PIN
+  - Biometric ID (fingerprint, face recognition)
+- Optimized for quick login/logout between shifts
+
+**License Types**
+- **Office/Manager License**: Full access to planning, BOM, work packages, reporting
+- **Shop License**: Streamlined access to production tracking, checkpoint completion, time tracking
+
+**User Invitation System**
+- Automatically grants access to corresponding Project Sight and Trimble Connect projects
+- Role-based permissions cascade across systems
+
+### 2.2 Unified Project Creation & Management
+
+**Automated Project Creation**
+- Creates corresponding projects simultaneously in:
+  - Corsa (fabrication management)
+  - Project Sight (project management, change orders)
+  - Trimble Connect (model hosting, collaboration)
+
+**Project Linking**
+- Option to link to existing Project Sight or Trimble Connect projects
+- Proper portfolio assignment within Project Sight for administration and permissions
+
+**Project Customization**
+- **Multi-shop support**: Assign projects to specific fabrication facilities
+- **Material designation**: PVC, copper, stainless steel, etc.
+- **Fabrication properties**: Shop-specific configurations
+- **Shipping details**: Delivery addresses, key breakdown dates
+- **Custom tags**: For filtering and reporting (location, material type, priority)
+
+**Project Lifecycle**
+- Project archiving to maintain clean, relevant interfaces
+- Archived projects remain accessible for historical reference
+
+### 2.3 Cross-System Data Synchronization
+
+**Bi-directional Sync**
+- Project metadata synchronized across Trimble ecosystem:
+  - Project names
+  - Key dates
+  - User access permissions
+  - Status updates
+
+**Change Tracking**
+- Ensures Corsa database consistency regardless of where modifications occur
+- Audit trail for all cross-system changes
+
+**Deletion Safeguards**
+- Corsa-linked project flags in external systems
+- Prevents accidental deletion of active fabrication projects
+
+**Direct Editing**
+- Edit project information directly in Corsa
+- No need to navigate to Project Sight for basic updates
+
+---
+
+## 3. Bill of Materials (BOM) Management
+
+### 3.1 Model Import & Data Extraction
+
+**Revit Model Import**
+- Reliable extraction of:
+  - **Quantities and dimensions**: Count, length, diameter, angles
+  - **XYZ positions**: Spatial coordinates for layout
+  - **Connection information**: Fittings, flanges, welds
+  - **Custom parameters**: Shop-specific data from Revit
+
+**Pre-Import Validation**
+- Data quality checks before import
+- Identification of missing or invalid data
+- Verification of model constructibility for shop production
+
+**Selective Import**
+- Import specific floors, zones, or areas
+- Reduces import time for large projects
+- Focuses on relevant fabrication scope
+
+**2D Support**
+- AutoCAD DXF/CSV import for non-Revit projects
+- Legacy drawing support
+
+### 3.2 BOM Structure & Visualization
+
+**Multi-Tiered BOM**
+- Support for complex assembly structures:
+  - Top-level assemblies
+  - Sub-assemblies
+  - Individual components
+  - Hardware and fittings
+
+**Grid View Features**
+- **Filtering**: By material, size, status, location
+- **Grouping**: Organize by any column (area, type, size)
+- **Sorting**: Multiple column sorting
+- **Ordering**: Custom sequence for fabrication priority
+
+**3D Model Interaction**
+- Two-way interaction between BOM and 3D model
+- Click BOM item → highlights in 3D model
+- Click 3D component → highlights in BOM grid
+- Visual verification of selections
+
+**Cross-Model Deduplication**
+- Single BOM record per physical part
+- Consolidates components appearing in multiple models
+- Accurate quantity tracking across imports
+
+**Export Capabilities**
+- One-click filtered BOM export
+- Custom cut lists for specific materials or areas
+- Excel/CSV formats for external systems
+
+### 3.3 Manual Data Entry & Modification
+
+**Manual BOM Entry**
+- Excel/CSV import for non-Revit projects
+- Template-based data entry
+- Bulk upload for standard components
+
+**Free-Text Entry**
+- AI-assisted parsing of quantities and units
+- Interprets entries like "10 pc 2in copper 90deg elbow"
+- Automatic field population
+
+**BOM Modification**
+- Ability to edit BOMs for:
+  - Field changes
+  - Design modifications
+  - Quantity adjustments
+- Full revision history maintained
+
+**Customer Catalogs**
+- Upload customer-specific catalogs via Excel
+- Store frequently ordered items
+- Pre-populate BOMs with standard assemblies
+
+---
+
+## 4. Change Management & Revision Control
+
+### 4.1 Model Change Detection
+
+**Dashboard Notifications**
+- Alert when new model versions are uploaded
+- Summary of change impact
+- Action required indicators
+
+**3D Visual Comparison**
+- Side-by-side or overlay view showing:
+  - **Unchanged elements** (green): No action needed
+  - **Changed elements** (yellow/orange): Review required
+  - **Removed elements** (red): Update fabrication plan
+  - **New elements** (blue): Add to scope
+
+**Interactive Change Review**
+- Side-by-side view of change grid and 3D model
+- Click-through from change list to model visualization
+- Filter changes by criticality
+
+**Critical Geometry Filtering**
+- Focus on fabrication-impacting changes
+- Ignore cosmetic or non-fabricated elements
+- Prioritize review of critical modifications
+
+### 4.2 Change Impact Analysis
+
+**Affected Work Identification**
+- Identifies impacted:
+  - Assemblies (including pipe/duct spools for MEP)
+  - Work packages
+  - Production status
+
+**Cost Impact Estimation**
+- Calculates estimated cost based on:
+  - Labor changes (added/removed work)
+  - Material changes (new parts, obsolete parts)
+  - Rework costs
+
+**AI Recommendations**
+- Suggests handling approach based on:
+  - Production status of affected items
+  - Historical user preferences
+  - Cost-benefit analysis
+- Options: Accept change, reject change, create change order
+
+**Change Order Integration**
+- Tag changes to Project Sight for cost tracking
+- Link to change order numbers
+- Track approval status
+
+**Superseded Element Detection**
+- Position-based detection (same spatial location, different geometry)
+- Automatic mapping of old to new components
+- Maintains history of superseded items
+
+### 4.3 Change History
+
+**Boneyard Tracking**
+- Maintains history of deleted items
+- Tracks scope changes over time
+- Reports on cumulative additions/deletions
+
+**Revision History**
+- Comprehensive page showing all model modifications:
+  - Date and time
+  - User who made change
+  - Description of change
+  - Before/after comparison
+
+**Database-Level History**
+- Administrative change tracking
+- Revert capability for accidental modifications
+- Audit trail for compliance
+
+---
+
+## 5. Fabrication Preparation (Assembly & Work Packages)
+
+### 5.1 Assembly Creation & Management
+
+**Visual Assembly Creation**
+- Use 3D model for intuitive assembly definition:
+  - **End-to-end selection**: Click start and end points
+  - **Dimension viewing**: Real-time length/weight display
+  - **Area/zone/level filtering**: Focus on specific locations
+  - **Continuous workflow**: Create multiple assemblies without exiting mode
+
+**Cross-Model Assemblies**
+- Support for assemblies spanning multiple model exports
+- Maintains relationships across imports
+
+**Assembly Modification**
+- Add or remove parts from existing assemblies
+- Merge or split assemblies
+- Reassign components
+
+**Standardized Tagging**
+- Configurable assembly nomenclature:
+  - Project code + sequential number
+  - Area/zone + type + number
+  - Custom shop standards
+
+**Visual Status Indicators**
+- Color-coded model visualization:
+  - **Gray**: Not assembled
+  - **Blue**: Assembled, not released
+  - **Yellow**: Released to fab
+  - **Green**: In production
+  - **Purple**: Shipped
+
+**Import Existing Assemblies**
+- Import assembly definitions from:
+  - Revit (fabrication assemblies/spools)
+  - Tekla Structures
+  - Smart Tools
+  - Excel/CSV
+
+### 5.2 Work Package Definition
+
+**Draft Status**
+- Create work packages in draft/unreleased status
+- Prepare packages without triggering production
+
+**Flexible Workflow**
+- **Package-first**: Create package, then assign assemblies
+- **Assembly-first**: Create assemblies, then group into packages
+
+**Easy Assignment**
+- Drag-and-drop unassigned components and assemblies
+- Bulk selection and assignment
+- Visual feedback in 3D model
+
+**Package Configuration**
+- **Key dates**: Start, completion, delivery
+- **Workshop/work area**: Assign to specific shop location
+- **Delivery schedule**: Staging and shipping dates
+- **Custom properties**: Customer PO, installation phase
+
+**Release to Fab**
+- "Release to Fab" action sets all contained assemblies to "ready for fab"
+- Triggers material requests
+- Notifies production teams
+
+**Bulk Actions**
+- Update status for multiple assemblies simultaneously
+- Reassign packages to different work areas
+- Modify dates across selections
+
+**Filtering**
+- Work package visibility by workshop/work area
+- Hide packages not relevant to current user
+
+### 5.3 Optimization & Constraints
+
+**AI-Powered Spooling**
+- Recommendations based on:
+  - Historical patterns (similar projects)
+  - Material types (optimal pipe lengths)
+  - Installation sequence
+  - Labor efficiency
+
+**Physical Constraint Validation**
+- **Maximum lift capacity**: Crane or forklift limits
+- **Elevator dimensions**: For high-rise projects
+- **Transport restrictions**: Truck bed size, overhead clearance
+
+**Custom Validation Rules**
+- Maximum length/weight per assembly
+- Minimum/maximum components per assembly
+- Shop-specific constraints
+
+**Suggested Cut Points**
+- AI suggests optimal cutting points based on constraints
+- Minimizes waste
+- Balances assembly sizes
+
+**Material Availability**
+- Material request initiation before release
+- Stock availability check
+- Alerts for procurement needs
+
+**Installation Maps**
+- Generate installation sequence maps for entire work packages
+- Visual guide for field crews
+- Coordinate with project schedule
+
+---
+
+## 6. Production Planning & Workflow Management
+
+### 6.1 Workshop Configuration
+
+**Hierarchical Structure**
+- **Departments**: Processing, Fabrication, Quality, Shipping, Field
+- **Work Areas**: Within departments (e.g., Copper Shop, Stainless Shop)
+- **Stations**: Individual workstations or machines
+
+**Fabrication Checkpoints**
+- Configurable checkpoints linked to departments:
+  - **Processing**: Material Cut, Thread, Groove
+  - **Fabrication**: Weld, Braze, Assembly
+  - **Quality**: Pressure Test, Visual Inspection
+  - **Shipping**: Crate, Load
+- Custom checkpoint creation for shop-specific processes
+
+**Role Restrictions**
+- Restrict certain checkpoints to qualified roles:
+  - QA inspectors only for quality checkpoints
+  - Certified welders only for welding checkpoints
+  - Supervisors for final approval
+
+**Automatic Workflow Assignment**
+- Based on:
+  - Material type (copper, stainless, PVC)
+  - Assembly complexity
+  - Size and weight
+- Assigns appropriate fabrication route automatically
+
+**Status Triggers**
+- High-level status updates based on checkpoint completion:
+  - "In Production" when first checkpoint completed
+  - "Fabrication Complete" when all fab checkpoints done
+  - "Ready to Ship" after quality approval
+
+**Standard Templates**
+- Workshop configuration templates for quick setup
+- Fabrication route templates by material/type
+- Share configurations across projects
+
+### 6.2 Labor & Capacity Planning
+
+**Time Estimation**
+- Labor time estimates using average standards per process:
+  - Cut: 5 min per cut
+  - Thread: 3 min per end
+  - Weld: 10 min per joint
+- Standards library customizable per shop
+
+**Department Capacity Tracking**
+- Available labor hours by department
+- Current workload vs. capacity
+- Bottleneck identification
+
+**Manual Adjustments**
+- Override estimated hours based on experience
+- Account for complex assemblies or special requirements
+- Adjust for worker skill levels
+
+**Actual vs. Estimated Analysis**
+- Compare actual recorded hours to estimates
+- Continuous improvement of labor standards
+- Identify training needs or process inefficiencies
+
+**AI Schedule Assistant**
+- Optimal production scheduling based on:
+  - Due dates and priorities
+  - Department capacity
+  - Material availability
+  - Installation sequence
+
+**Cross-Project Optimization**
+- Fabrication orders spanning multiple projects
+- Batch similar work for machine efficiency
+- Optimize material usage across projects
+
+---
+
+## 7. Shop Floor Interface (Corsa Shop)
+
+### 7.1 User Experience
+
+**Persona-Based Interface**
+- Streamlined UI showing only relevant work for current user
+- No clutter from office/manager features
+
+**Assignment-Based Filtering**
+- Automatically filtered by:
+  - Current assigned department
+  - Current assigned checkpoint
+  - User's work area
+
+**To-Do List**
+- Prioritized list of work items:
+  - Assigned assemblies ready for user's checkpoint
+  - High-priority items flagged
+  - Due date indicators
+
+**Digital Pick Lists**
+- Material requirements with check-off capability:
+  - Part numbers
+  - Quantities
+  - Stock locations
+- Integrated barcode scanning for material tracking
+
+**Complete Fabrication**
+- Single-action completion for finalized assemblies
+- Triggers next workflow step
+- Updates project status
+
+**Multi-User Contributions**
+- Track which users worked on each assembly
+- Shift handoffs with notes
+- Cumulative time tracking across workers
+
+### 7.2 Part Tracking & Identification
+
+**QR Code System**
+- Print QR code labels for assemblies and components
+- Encode assembly ID, work package, destination
+- Durable label materials for shop environment
+
+**QR Scanning**
+- Scan to instantly:
+  - Pull up assembly/part details
+  - Filter to scanned item
+  - Update checkpoint status
+- Mobile device or fixed scanner support
+
+**Batch Operations**
+- Batch checkpoint completion for:
+  - Entire work packages
+  - Multiple selected items
+  - All items at a station
+
+**Start/Stop Functionality**
+- Record time and identity for each checkpoint:
+  - Start time (automatic on scan)
+  - Stop time (on completion)
+  - Worker ID (from login)
+- Accurate labor tracking
+
+**Real-Time Location Tracking**
+- Track physical location status:
+  - **Stock**: In material inventory
+  - **Cut**: At cutting station
+  - **Assembled**: In fabrication area
+  - **QA**: In quality inspection
+  - **Shipped**: Out for delivery
+- Visual location map in office interface
+
+### 7.3 Visualization & Interaction
+
+**2D/Flat Assembly Views**
+- Optimized for tablet viewing on shop floor:
+  - Flattened diagrams (isometric for piping, elevation/plan for structural)
+  - Dimension tagging
+  - Cut marks and annotations
+- Printable for workstations without screens
+
+**Embedded 3D Model Viewer**
+- Lightweight viewer for shop devices
+- Rotate and zoom for visual verification
+- Highlight current assembly in context
+
+**Voice Command Support**
+- Hands-free status updates:
+  - "Complete checkpoint"
+  - "Start assembly 1234"
+  - "Show materials needed"
+- Reduces need to touch screens with dirty hands
+
+**AI Language Assistant**
+- Conversational interaction:
+  - "What assemblies are ready for welding?"
+  - "Show me materials for work package 5"
+  - "How much time on current assembly?"
+- Natural language processing for queries
+
+---
+
+## 8. Model View Integration
+
+### 8.1 Viewer Capabilities
+
+**Embedded Trimble Connect Viewer**
+- Integrated within Corsa web interface
+- No need to switch applications
+- Seamless user experience
+
+**Undockable Viewer**
+- Pop out to full-screen for detailed review
+- Multi-monitor support
+- Picture-in-picture mode
+
+**Two-Way Interaction**
+- Click data grid → highlights in model
+- Click model component → highlights in data grid
+- Synchronized filtering and selection
+
+**Dynamic Filtering**
+- Filter model view by:
+  - Pipe type (supply, return, vent, waste)
+  - Discipline (mechanical, plumbing, process)
+  - Level/floor
+  - Area/zone
+  - Fabrication status
+  - Assigned work package
+
+**Visual Verification**
+- Confirm filtered selections in 3D before actions
+- Visual review of assembly groupings
+- Identify errors in model or data
+
+### 8.2 Visualization Features
+
+**Color-Coding System**
+- **By assembly**: Each assembly in unique color
+- **By status**: 
+  - Gray: Not assembled
+  - Blue: Assembled
+  - Yellow: Released
+  - Green: In production
+  - Purple: Complete
+  - Red: On hold
+
+**Dimension Tagging**
+- Display key dimensions directly on model:
+  - Overall lengths
+  - Critical measurements
+  - Connection sizes
+- Toggle tags on/off
+
+**Assembly Maps / Installation Drawings**
+- Auto-generate 2D installation drawings:
+  - Isometric/elevation views of assemblies
+  - Dimension callouts
+  - Part lists
+  - Installation sequence
+- Export to PDF for field use
+
+**2D View Support**
+- Import and view 2D drawings alongside 3D model
+- PDF markups and annotations
+- Coordinate between 2D and 3D information
+
+---
+
+## 9. Shipping & Field Management
+
+### 9.1 Shipping Preparation
+
+**Bundle Creation**
+- Group items by destination:
+  - Room number
+  - Floor/level
+  - Installation phase
+- Custom bundle rules per project
+
+**Shipping Load Preparation**
+- Combine into shipping loads:
+  - Assemblies
+  - Bundles
+  - Loose parts and fittings
+- Optimize truck loading
+
+**QR Code Generation**
+- Shipping labels with destination information:
+  - Project name and address
+  - Destination (room, floor)
+  - Delivery date
+  - Special handling instructions
+
+**Label Integration**
+- Incorporate destination data into labels
+- Clear identification for field sorting
+- Barcode for receiving tracking
+
+### 9.2 Field Interface (Corsa Field/Go)
+
+**Mobile Optimization**
+- Responsive design for phones and tablets
+- Offline capability for areas without connectivity
+- Syncs when connection restored
+
+**On-Site Checkpoint Updates**
+- Update installation progress via:
+  - QR scanning of assembly labels
+  - Voice commands
+  - Touch interface
+
+**Installation Drawings**
+- Access assembly drawings and installation maps on mobile
+- Zoom and pan for detail
+- Mark up drawings for as-built documentation
+
+**3D Model View**
+- Mobile 3D viewer for spatial reference
+- See installed vs. remaining items
+- Navigate to specific components
+
+**Task Lists**
+- Field crew to-do lists:
+  - Prioritized by installation sequence
+  - Filter by area or system
+  - Mark complete on-site
+
+**Issue Reporting**
+- Report site issues directly to office:
+  - Incorrect dimensions
+  - Missing parts
+  - Coordination conflicts
+- Photo attachments
+- Notifications to VDC and office staff
+
+**Field Layout Integration**
+- Integration with field layout systems (Trimble Robotic Total Station)
+- As-built data capture
+- Point cloud reference
+
+---
+
+## 10. Dashboard & Reporting
+
+### 10.1 Progress Visualization
+
+**Multi-Project Overview**
+- Dashboard showing all active projects:
+  - Project name and dates
+  - Overall completion percentage
+  - Current phase
+  - Alerts and issues
+
+**Work Package Progress**
+- Visual representations:
+  - Bar charts by work package
+  - Percentage complete by checkpoint
+  - Gantt-style timeline view
+- Color-coded status indicators
+
+**Front Office Journey Tracking**
+- Track progress through planning phases:
+  - **BOM Import**: Model imported and validated
+  - **Assembly Definition**: Assemblies created and reviewed
+  - **Package Prep**: Work packages defined and released
+- Identify bottlenecks in planning process
+
+**Identity Tracking**
+- See who completed each checkpoint
+- Labor hours by user and department
+- Accountability for quality
+
+**Project Filtering**
+- Toggle between active and archived projects
+- Focus view on relevant work
+- Historical project reference
+
+### 10.2 Filtering & Organization
+
+**Customizable Tags**
+- Create and assign tags:
+  - Material type (copper, stainless, PVC)
+  - Location (city, facility)
+  - Customer name
+  - Priority level
+- Use tags for filtering and grouping
+
+**Universal Filtering**
+- Consistent filtering across application:
+  - Same filter controls on all views
+  - Saved filter presets
+  - Quick access to common filters
+
+**Department and Work Area Views**
+- Role-based default views:
+  - Copper shop sees only copper work
+  - QA sees items ready for inspection
+  - Shipping sees items ready to ship
+- Customizable per user
+
+---
+
+## 11. AI & Automation Capabilities
+
+### 11.1 Intelligent Assistance
+
+**Assembly Recommendations**
+- AI analyzes historical patterns:
+  - Similar project assembly strategies
+  - Optimal assembly sizes for material types
+  - Installation sequence efficiency
+- Suggests assembly boundaries
+
+**Schedule Optimization**
+- AI Schedule Assistant optimizes production:
+  - Balances workload across departments
+  - Considers due dates and priorities
+  - Accounts for material availability
+  - Minimizes WIP and handoffs
+
+**Completion Projections**
+- Predicts completion dates based on:
+  - Current production rates
+  - Historical performance
+  - Remaining work
+  - Resource availability
+
+**Change Handling Recommendations**
+- Learns from user decisions on changes:
+  - Accept/reject patterns
+  - Cost thresholds
+  - Production status considerations
+- Suggests optimal approach for new changes
+
+**Language Assistant**
+- Natural language queries:
+  - "What's behind schedule?"
+  - "Show me high-priority copper assemblies"
+  - "How much work is in the welding department?"
+- Conversational interface for data entry and retrieval
+
+**Voice Command Processing**
+- Hands-free operation:
+  - "Complete assembly"
+  - "Start checkpoint"
+  - "Show next task"
+- Ideal for shop floor environment
+
+### 11.2 Learning & Improvement
+
+**Material Library Enhancement**
+- AI learns from manual entries:
+  - New part descriptions
+  - Parsing patterns
+  - Unit conversions
+- Improves recognition accuracy over time
+
+**Labor Standard Refinement**
+- Continuously improves estimates from actual data:
+  - Adjust standards based on real hours
+  - Account for material-specific variations
+  - Consider complexity factors
+
+**Position-Based Change Detection**
+- Learns to map components at same location:
+  - Old component to new replacement
+  - Superseded elements
+  - Version tracking
+
+---
+
+## 12. Data Migration & Integration
+
+### 12.1 System Integration
+
+**Connect to Fab Data Conversion**
+- Import historical project data from Connect to Fab:
+  - Projects and BOMs
+  - Assembly/spool definitions
+  - Production history
+- Migration tools and documentation
+
+**Estimator Data Import**
+- Import takeoff data from MEP estimation software:
+  - Trimble MEP
+  - Accubid
+  - Other estimating tools
+- Convert estimates to fabrication BOMs
+
+**Bi-Directional Revit Status Sharing**
+- Update Revit model with fabrication status:
+  - Write status parameters back to Revit
+  - Color-code elements by status
+  - Generate as-built models
+
+**Project Sight Change Order Integration**
+- Two-way sync with Project Sight:
+  - Push change orders from Corsa
+  - Pull approval status
+  - Link costs and schedules
+
+### 12.2 Analytics & Product Intelligence
+
+**Monthly Active Users (MAU)**
+- Track usage by:
+  - User type (office, shop, field)
+  - Feature utilization
+  - Time spent in application
+- Identify adoption patterns
+
+**Company Churn Identification**
+- Monitor for signs of reduced engagement:
+  - Declining usage
+  - Abandoned projects
+  - Reduced logins
+- Proactive customer success outreach
+
+**Feature Utilization Tracking**
+- Measure adoption of features:
+  - Which features are most used
+  - Which are underutilized
+  - Feature correlation with success
+- Guide product development priorities
+
+**Revision and Usage History**
+- Track data changes and access patterns:
+  - Who made changes
+  - Frequency of updates
+  - Common workflows
+- Optimize UX based on patterns
+
+---
+
+## 13. Technical Requirements
+
+### 13.1 Performance
+
+**Responsive Interface**
+- Shop floor tablet performance:
+  - Fast load times (< 2 seconds)
+  - Smooth scrolling and interaction
+  - Minimal lag on touch input
+
+**3D Model Rendering**
+- Efficient browser-based rendering:
+  - Large models (1M+ elements)
+  - Progressive loading
+  - Level-of-detail optimization
+  - WebGL acceleration
+
+**QR Code Scanning**
+- Quick response to scans:
+  - < 1 second from scan to display
+  - Reliable recognition
+  - Works with damaged labels
+
+### 13.2 Security
+
+**Role-Based Access Controls (RBAC)**
+- Granular permissions:
+  - Feature-level access control
+  - Project-level restrictions
+  - Department/work area boundaries
+- Least-privilege principle
+
+**Trimble ID Integration**
+- Secure authentication via Trimble Identity:
+  - OAuth 2.0 / OpenID Connect
+  - Multi-factor authentication support
+  - Single sign-on (SSO)
+
+**Data Integrity Protection**
+- Safeguards across system boundaries:
+  - Transaction logging
+  - Validation rules
+  - Rollback capability for errors
+- Audit trails for compliance
+
+---
+
+## 14. Success Metrics
+
+### 14.1 Adoption Metrics
+
+**Monthly Active Users by Role**
+- Track engagement by user type:
+  - Office/Manager users
+  - Shop floor workers
+  - Field installers
+- Growth trends and retention
+
+**Feature Utilization Rates**
+- Measure adoption of key features:
+  - BOM import and validation
+  - Spooling workflows
+  - Change management
+  - QR code scanning
+- Identify training needs
+
+**Project Creation and Completion Rates**
+- Monitor project flow:
+  - New projects per month
+  - Average project duration
+  - Completion rates
+- Compare to industry benchmarks
+
+### 14.2 Business Impact
+
+**Reduction in Fabrication Planning Time**
+- Baseline: Time from BOM to released work packages
+- Target: 50% reduction through automation
+- Measure: Average planning days per project
+
+**Improvement in On-Time Delivery**
+- Baseline: Current on-time delivery percentage
+- Target: 90%+ on-time delivery
+- Measure: Shipped on schedule vs. late
+
+**Decrease in Rework**
+- Baseline: Rework hours as % of total fabrication
+- Target: Reduce rework by 60% through change management
+- Measure: Rework hours tracked per project
+
+**Labor Estimate Accuracy**
+- Baseline: Variance between estimated and actual hours
+- Target: Within 10% variance
+- Measure: Actual vs. estimated comparison across projects
+
+---
+
+## 15. Implementation Considerations
+
+### 15.1 Phased Rollout
+
+**Phase 1: Core Project and BOM Management**
+- Project creation and Trimble ecosystem integration
+- Revit model import and BOM extraction
+- Basic BOM management and filtering
+- User authentication and permissions
+
+**Phase 2: Assembly and Work Package Workflows**
+- Visual assembly creation with 3D model
+- Work package definition and release
+- Workshop configuration and fabrication routes
+- Shop floor interface (Corsa Shop) basic functionality
+
+**Phase 3: Advanced Features**
+- Change management and model comparison
+- AI assembly recommendations
+- Schedule optimization
+- QR code tracking and scanning
+- Field interface (Corsa Field/Go)
+
+**Phase 4: AI and Optimization**
+- AI Schedule Assistant
+- Voice command support
+- Language assistant for queries
+- Cross-project optimization
+
+### 15.2 Training & Support
+
+**Role-Specific Training Materials**
+- **Office/Manager training**: Full system overview, planning workflows
+- **Shop floor training**: Simplified interface, checkpoint completion, QR scanning
+- **Field training**: Mobile app, issue reporting, as-built documentation
+- Video tutorials and quick-reference guides
+
+**Standard Workshop Templates**
+- Pre-configured workshop structures for common shop types:
+  - Mechanical fabrication shop
+  - Plumbing fabrication shop
+  - Multi-discipline shop
+- Checkpoint templates by material and process
+
+**Integration Guidance**
+- Documentation for Trimble ecosystem integration:
+  - Project Sight setup and configuration
+  - Trimble Connect model hosting
+  - Authentication and user management
+- Best practices for data synchronization
+
+---
+
+## 16. User Personas
+
+### Office/Manager User
+- **Goals**: Efficient project planning, accurate material requirements, on-time delivery
+- **Key Features**: BOM management, assembly creation, work packages, change management, reporting
+- **Interface**: Full-featured web application with all planning and reporting tools
+
+### Shop Floor Worker
+- **Goals**: Clear work assignments, easy status updates, minimal data entry
+- **Key Features**: To-do lists, checkpoint completion, QR scanning, digital pick lists
+- **Interface**: Streamlined tablet interface focused on current tasks
+
+### Field Installer
+- **Goals**: Installation guidance, issue reporting, progress tracking
+- **Key Features**: Installation drawings, 3D model view, on-site updates, issue reporting
+- **Interface**: Mobile-optimized app for phones and tablets, offline capability
+
+### QA Inspector
+- **Goals**: Quality verification, checkpoint approval, issue tracking
+- **Key Features**: Inspection checklists, non-conformance reporting, approval workflows
+- **Interface**: Tablet interface with photo capture and annotation
+
+### Production Manager
+- **Goals**: Schedule optimization, capacity planning, bottleneck identification
+- **Key Features**: Dashboard, schedule assistant, labor tracking, cross-project view
+- **Interface**: Management dashboard with analytics and forecasting
+
+---
+
+## 17. Integration Points
+
+### Trimble Connect
+- Model hosting and viewer
+- User authentication (Trimble ID)
+- Project collaboration and file sharing
+- 3D model access and visualization
+
+### Project Sight
+- Project management and scheduling
+- Change order management
+- Cost tracking and budgeting
+- Document management
+
+### Revit
+- Model import and data extraction
+- Status parameter updates
+- Fabrication assembly/spool definitions
+- Bi-directional data sync
+
+### MEP Estimation Software
+- Takeoff data import
+- Material cost estimates
+- Labor hour estimates
+- Scope of work definitions
+
+### Field Layout Systems
+- Trimble Robotic Total Station
+- As-built data capture
+- Point cloud integration
+- Layout verification
+
+---
+
+## 18. Key Differentiators
+
+**Ecosystem Integration**: Seamless connection with Trimble products for unified project management
+
+**Role-Optimized Interfaces**: Specialized UX for office, shop, and field users instead of one-size-fits-all
+
+**Visual Workflows**: 3D model-driven processes for intuitive assembly creation and change management
+
+**AI-Powered Intelligence**: Machine learning for scheduling, spooling, and continuous improvement
+
+**Comprehensive Tracking**: Full traceability from BOM through fabrication to installation
+
+**Change Management**: Sophisticated model comparison and impact analysis for handling design changes
+
+**Shop Floor Focus**: Purpose-built interface for production workers with QR codes, voice commands, and simplified interactions
+
+---
+
+This PRD serves as the foundational document for Corsa development, defining the complete vision while enabling phased implementation.

@@ -1,0 +1,95 @@
+import { CompanySearchResults } from '../../models/responses/company-search-results.model';
+import { CompanySummary } from '../../models/responses/company-summary.model';
+import { DistributorSummary } from '../../models/responses/distributor-summary.model';
+import { SummaryCounters } from '../../models/responses/summary-counters.model';
+import { AdminAssistState } from './admin-assist.reducer';
+import { adminAssistQuery } from './admin-assist.selector';
+
+describe('AdminAssistSelectors', () => {
+  let storeState: {
+    adminAssist: AdminAssistState;
+  };
+
+  let mockDistributorSummary = {
+    lastRefreshedDateTimeUtc: new Date().toString(),
+    summaryCounters: [
+      { counterType: 'TotalDistributors', counterValue: 150 },
+      { counterType: 'ActiveDistributors', counterValue: 120 },
+      { counterType: 'InactiveDistributors', counterValue: 30 },
+    ] as Array<SummaryCounters>,
+  } as DistributorSummary;
+
+  let mockCompanySearchResults = {
+    itemCount: 2,
+    pageNumber: 1,
+    pageSize: 10,
+    totalItems: 2,
+    totalPages: 1,
+    items: [
+      { companyId: '1', companyBranchCode: '111', companyName: 'test1', tsoCompanyId: 1 } as CompanySummary,
+      { companyId: '2', companyBranchCode: '222', companyName: 'test2', tsoCompanyId: 2 } as CompanySummary,
+    ] as CompanySummary[],
+  } as CompanySearchResults<CompanySummary>;
+
+  beforeEach(() => {
+    storeState = {
+      adminAssist: <any>{
+        distributorSummary: undefined,
+      },
+    };
+  });
+
+  describe('getDistributorSummary()', () => {
+    it('should return the distributorSummary object from store', () => {
+      storeState.adminAssist.distributorSummary = mockDistributorSummary;
+
+      const result = adminAssistQuery.getDistributorSummary(storeState);
+      expect(result).toEqual(mockDistributorSummary);
+    });
+
+    [undefined, null].forEach((value) => {
+      it(`should return ${value} if distributorSummary is ${value} in store`, () => {
+        storeState.adminAssist.distributorSummary = value;
+
+        const result = adminAssistQuery.getDistributorSummary(storeState);
+        expect(result).toEqual(value);
+      });
+    });
+  });
+
+  describe('getDistributorSummary()', () => {
+    it('should return the distributorSummary object from store', () => {
+      storeState.adminAssist.distributorSummary = mockDistributorSummary;
+
+      const result = adminAssistQuery.getDistributorSummary(storeState);
+      expect(result).toEqual(mockDistributorSummary);
+    });
+
+    [undefined, null].forEach((value) => {
+      it(`should return ${value} if distributorSummary is ${value} in store`, () => {
+        storeState.adminAssist.distributorSummary = value;
+
+        const result = adminAssistQuery.getDistributorSummary(storeState);
+        expect(result).toEqual(value);
+      });
+    });
+  });
+
+  describe('getCompanySearchResults()', () => {
+    it('should return the companySearchResults object from store', () => {
+      storeState.adminAssist.companySearchResults = mockCompanySearchResults;
+
+      const result = adminAssistQuery.getCompanySearchResults(storeState);
+      expect(result).toEqual(mockCompanySearchResults);
+    });
+
+    [undefined, null].forEach((value) => {
+      it(`should return ${value} if companySearchResults is ${value} in store`, () => {
+        storeState.adminAssist.companySearchResults = value;
+
+        const result = adminAssistQuery.getCompanySearchResults(storeState);
+        expect(result).toEqual(value);
+      });
+    });
+  });
+});

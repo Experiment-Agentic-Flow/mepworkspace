@@ -1,0 +1,31 @@
+{
+  "name": "admin-assist-portal-branch-search-feature",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/admin-assist-portal/branch-search/feature/src",
+  "prefix": "mep",
+  "tags": ["scope:admin-assist-portal", "type:feature"],
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/admin-assist-portal/branch-search/feature/**/*.ts",
+          "libs/admin-assist-portal/branch-search/feature/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "options": {
+        "jestConfig": "libs/admin-assist-portal/branch-search/feature/jest.config.ts"
+      },
+      "outputs": ["{workspaceRoot}/testreports/admin-assist-portal-branch-search-feature"]
+    }
+  }
+}

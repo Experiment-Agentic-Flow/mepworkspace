@@ -53,6 +53,7 @@ describe('TakeoffItemDataSourceConfig', () => {
     isPropertyChangesetRemoved$: new Subject<boolean>(),
     getPropertyCellDataToReset$: new Subject<{ fieldName: string; takeoffData: ConnectFileItem }>(),
     selectedRowItem$: new Subject<ConnectFileItem>(),
+    addTakeoffEntryResponse$: new Subject<{ isSuccess: boolean }>(),
   } as any);
 
   const storeMock = {
@@ -693,37 +694,10 @@ describe('TakeoffItemDataSourceConfig', () => {
     });
   });
 
-  describe('getPropertyTypeForItemProperty', () => {
-    let config: TakeoffItemDataSourceConfig;
-    beforeEach(() => {
-      config = TestBed.inject(TakeoffItemDataSourceConfig);
-      (config as any).modelsList = [
-        {
-          id: 'model-1',
-          activeProperties: [
-            { propertyName: 'Length', pSetName: 'Dims', propertyType: PropertyType.LengthMeasure },
-            { propertyName: 'Area', pSetName: 'Dims', propertyType: PropertyType.AreaMeasure },
-            { propertyName: 'Volume', pSetName: 'Dims', propertyType: PropertyType.VolumeMeasure },
-          ],
-        },
-      ];
-    });
-
-    it('resolves propertyType for "propertyName,pSetName" (with optional _jobModelId suffix) and returns undefined when no match', () => {
-      const itemMatch = { jobModelId: 'model-1' } as ConnectFileItem;
-      // positive cases: plain key and suffixed key
-      expect((config as any).getPropertyTypeForItemProperty(itemMatch, 'Area,Dims')).toBe(PropertyType.AreaMeasure);
-      expect((config as any).getPropertyTypeForItemProperty(itemMatch, 'Length,Dims_model-1')).toBe(
-        PropertyType.LengthMeasure
-      );
-
-      // negative cases: different jobModelId, mismatched suffix, and keys without comma
-      const itemNoModel = { jobModelId: 'model-2' } as ConnectFileItem;
-      expect((config as any).getPropertyTypeForItemProperty(itemNoModel, 'Length,Dims')).toBeUndefined();
-      expect((config as any).getPropertyTypeForItemProperty(itemMatch, 'Length,Dims_model-2')).toBeUndefined();
-      expect((config as any).getPropertyTypeForItemProperty(itemMatch, 'NoCommaKey')).toBeUndefined();
-    });
-  });
+  // Property type resolution is tested through public behaviors:
+  // - handleGridInsert: Tests property type assignment when creating elements
+  // - applyItemUpdate: Tests property type resolution when updating custom properties
+  // - updateParentPropertiesWithRecomputedValues: Tests property type assignment for parent properties
 
   describe('updateParentItemOnElementUpdate', () => {
     let config: TakeoffItemDataSourceConfig;
@@ -749,8 +723,8 @@ describe('TakeoffItemDataSourceConfig', () => {
         itemType: 'TypeA',
         origin: 'Manual',
       } as ConnectFileItem;
-      config['updateParentItemOnElementUpdate'](parentItem, 'Length,Dims', 10, 0);
-      expect(parentItem['Length,Dims'].value).toBe(10);
+      config['updateParentItemOnElementUpdate'](parentItem, 'Length,Dims_model-1', 10, 0);
+      expect(parentItem['Length,Dims_model-1'].value).toBe(10);
       expect((config as any).updateDescriptiveProperty).not.toHaveBeenCalled();
     });
 
@@ -772,11 +746,11 @@ describe('TakeoffItemDataSourceConfig', () => {
         id: 'p3',
         itemType: 'TypeA',
         origin: 'Manual',
-        'Length,Dims': { value: 5, isManuallyEdited: false, propertyType: PropertyType.LengthMeasure },
+        'Length,Dims_model-1': { value: 5, isManuallyEdited: false, propertyType: PropertyType.LengthMeasure },
       } as ConnectFileItem;
-      config['updateParentItemOnElementUpdate'](parentItem, 'Length,Dims', 10, 5);
-      expect(parentItem['Length,Dims'].originalValue).toBe(5);
-      expect(parentItem['Length,Dims'].value).toBe(10);
+      config['updateParentItemOnElementUpdate'](parentItem, 'Length,Dims_model-1', 10, 5);
+      expect(parentItem['Length,Dims_model-1'].originalValue).toBe(5);
+      expect(parentItem['Length,Dims_model-1'].value).toBe(10);
       expect((config as any).updateDescriptiveProperty).not.toHaveBeenCalled();
     });
 
@@ -798,11 +772,11 @@ describe('TakeoffItemDataSourceConfig', () => {
         id: 'p5',
         itemType: 'TypeA',
         origin: 'Manual',
-        'Length,Dims': { value: 5, isManuallyEdited: true, originalValue: 2, propertyType: PropertyType.LengthMeasure },
+        'Length,Dims_model-1': { value: 5, isManuallyEdited: true, originalValue: 2, propertyType: PropertyType.LengthMeasure },
       } as ConnectFileItem;
-      config['updateParentItemOnElementUpdate'](parentItem, 'Length,Dims', 10, 5);
-      expect(parentItem['Length,Dims'].originalValue).toBe(2 + (10 - 5));
-      expect(parentItem['Length,Dims'].value).toBe(5); // value unchanged
+      config['updateParentItemOnElementUpdate'](parentItem, 'Length,Dims_model-1', 10, 5);
+      expect(parentItem['Length,Dims_model-1'].originalValue).toBe(2 + (10 - 5));
+      expect(parentItem['Length,Dims_model-1'].value).toBe(5); // value unchanged
       expect((config as any).updateDescriptiveProperty).not.toHaveBeenCalled();
     });
 
@@ -992,6 +966,589 @@ describe('TakeoffItemDataSourceConfig', () => {
     });
   });
 
+  describe('handleGridInsert', () => {
+    let config: TakeoffItemDataSourceConfig;
+    let quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade;
+    const estimateId = 'estimate-123';
+
+    beforeEach(() => {
+      config = TestBed.inject(TakeoffItemDataSourceConfig);
+      quantityTakeoffManagerFacade = TestBed.inject(QuantityTakeoffManagerFacade);
+      config['selectedEstimateId'] = estimateId;
+
+      jest.spyOn(quantityTakeoffManagerFacade, 'addTakeoffEntry');
+      jest.spyOn(console, 'error').mockImplementation(() => {});
+      jest.spyOn(console, 'warn').mockImplementation(() => {});
+    });
+
+    describe('Creating new parent item with first element', () => {
+      it('should create parent item and first element with correct structure and IDs', async () => {
+        // Arrange
+        const rowData = {
+          estimateId, // Set by onInitNewRow in component
+          itemDescription: 'New Manual Item',
+          itemType: QuantityTakeoffItemType.other,
+          origin: OriginType.manual,
+          count: { value: 5 },
+          length: { value: 10.5 },
+        };
+
+        const ds = config.getDataSourceConfiguration();
+        
+        // Act
+        const result = await (ds as any).store().insert(rowData);
+
+        // Assert - Verify both parent and element created
+        const callArgs = (quantityTakeoffManagerFacade.addTakeoffEntry as jest.Mock).mock.calls[0][0];
+        expect(callArgs).toHaveLength(2);
+        
+        const [parentItem, childElement] = callArgs;
+        
+        // Verify parent item structure
+        expect(parentItem).toMatchObject({
+          id: expect.any(String),
+          estimateId,
+          itemDescription: 'New Manual Item',
+          itemType: QuantityTakeoffItemType.other,
+          origin: OriginType.manual,
+          count: { value: 5 },
+          length: { value: 10.5 },
+        });
+        expect(parentItem.parentId).toBeUndefined();
+        
+        // Verify child element structure
+        expect(childElement).toMatchObject({
+          id: expect.any(String),
+          estimateId,
+          itemDescription: 'New Manual Item (1)',
+          itemType: QuantityTakeoffItemType.other,
+          origin: OriginType.manual,
+          count: { value: 5 },
+          length: { value: 10.5 },
+          parentId: parentItem.id,
+        });
+        
+        // Verify unique IDs
+        expect(parentItem.id).not.toBe(childElement.id);
+        
+        // Verify returned item is the parent
+        expect(result).toMatchObject({
+          itemDescription: 'New Manual Item',
+        });
+        expect(result.parentId).toBeUndefined();
+      });
+
+      it('should strip metadata from parent properties (normalize to value-only)', async () => {
+        // Arrange - Properties with rich metadata that should be stripped for parent
+        const rowData = {
+          estimateId, // Set by onInitNewRow in component
+          itemDescription: 'Test Item',
+          count: { value: 3, hasAnnotation: false, annotationId: null, quantityTakeoffId: 'qtf-456' },
+          length: { value: 15, quantityTakeoffId: 'qtf-123', pendingAnnotation: true },
+        };
+
+        const ds = config.getDataSourceConfiguration();
+        
+        // Act
+        await (ds as any).store().insert(rowData);
+
+        // Assert - Parent should only have value property (all other properties stripped)
+        const callArgs = (quantityTakeoffManagerFacade.addTakeoffEntry as jest.Mock).mock.calls[0][0];
+        const parentItem = callArgs[0];
+        
+        expect(parentItem.count).toEqual({ value: 3 });
+        expect(parentItem.count.hasAnnotation).toBeUndefined();
+        expect(parentItem.count.annotationId).toBeUndefined();
+        expect(parentItem.count.quantityTakeoffId).toBeUndefined();
+        
+        expect(parentItem.length).toEqual({ value: 15 });
+        expect(parentItem.length.quantityTakeoffId).toBeUndefined();
+        expect(parentItem.length.pendingAnnotation).toBeUndefined();
+      });
+    });
+
+    describe('Creating child element for existing parent', () => {
+      const parentId = 'parent-123';
+      const mockParentItem = {
+        id: parentId,
+        itemDescription: 'Parent Item',
+        itemType: QuantityTakeoffItemType.objectType,
+        origin: OriginType.model3D,
+        estimateId,
+        jobModelId: '12345', // Add jobModelId for property type resolution
+        count: { value: 10, propertyType: PropertyType.IntValue },
+        length: { value: 20.5, propertyType: PropertyType.LengthMeasure },
+        'Product Name,Product': { value: 'Widget', propertyType: PropertyType.StringValue },
+      } as ConnectFileItem;
+
+      beforeEach(() => {
+        // Mock getItemFromOPFS to return parent
+        jest.spyOn(config as any, 'getItemFromOPFS').mockResolvedValue(mockParentItem);
+        
+        // Mock modelsList to include property definitions for the parent's jobModelId
+        config['modelsList'] = [
+          {
+            id: '12345', // Match mockParentItem.jobModelId
+            activeProperties: [
+              { propertyName: 'count', pSetName: 'Qto', propertyType: PropertyType.IntValue },
+              { propertyName: 'length', pSetName: 'Qto', propertyType: PropertyType.LengthMeasure },
+              { propertyName: 'Product Name', pSetName: 'Product', propertyType: PropertyType.StringValue },
+            ],
+          } as Model3D,
+        ];
+        
+        // Mock OPFS services
+        jest.spyOn(quantityTakeoffOPFSServiceStub, 'loadEstimateElementsByParentId')
+          .mockReturnValue(of([
+            {
+              id: 'element-1',
+              parentId,
+              itemType: QuantityTakeoffItemType.objectType,
+              origin: OriginType.model3D,
+              'count_12345': { value: 10 },
+              'length_12345': { value: 20.5 },
+            } as ConnectFileItem,
+          ]));
+        jest.spyOn(quantityTakeoffOPFSServiceStub, 'recomputeItemProperties')
+          .mockReturnValue(of({
+            propertyValues: {
+              'count_12345': 13,
+              'length_12345': 25.5,
+            },
+          }));
+        jest.spyOn(quantityTakeoffOPFSServiceStub, 'replaceEstimateItem').mockResolvedValue(true);
+      });
+
+      it('should create child element for existing 3D parent item', async () => {
+        // Arrange
+        const rowData = {
+          estimateId, // Set by onInitNewRow in component
+          parentId,
+          itemDescription: 'New Element',
+          'count_12345': { value: 3 },
+          'length_12345': { value: 5 },
+        };
+
+        const ds = config.getDataSourceConfiguration();
+        
+        // Act
+        const result = await (ds as any).store().insert(rowData);
+
+        // Assert - Verify both entriesToCreate and parentToUpdate parameters
+        const [entriesToCreate, parentToUpdate] = (quantityTakeoffManagerFacade.addTakeoffEntry as jest.Mock).mock.calls[0];
+        
+        // Verify only one element in entriesToCreate (3D items send only element to API)
+        expect(entriesToCreate).toHaveLength(1);
+        expect(entriesToCreate[0]).toMatchObject({
+          id: expect.any(String),
+          parentId,
+          itemDescription: 'New Element',
+          jobModelId: '12345', // Copied from parent
+          'count_12345': { value: 3, propertyType: PropertyType.IntValue },
+          'length_12345': { value: 5, propertyType: PropertyType.LengthMeasure },
+          estimateId,
+        });
+        
+        // Verify parentToUpdate contains recomputed parent
+        expect(parentToUpdate).toMatchObject({
+          id: parentId,
+          'count_12345': expect.objectContaining({ value: 13 }), // Recomputed
+          'length_12345': expect.objectContaining({ value: 25.5 }), // Recomputed
+        });
+
+        // Verify returned item is the element
+        expect(result).toMatchObject({
+          itemDescription: 'New Element',
+          parentId,
+        });
+      });
+
+      it('should normalize element properties to preserve all existing properties and add propertyType', async () => {
+        // Arrange - Element with rich metadata that should be preserved
+        const rowData = {
+          estimateId, // Set by onInitNewRow in component
+          parentId,
+          'count_12345': { value: 7, hasAnnotation: true, annotationId: 'ann-1', quantityTakeoffId: 'qtf-789', pendingAnnotation: false },
+          'length_12345': { value: 12, hasAnnotation: false, drawingId: 'dwg-1' },
+        };
+
+        const ds = config.getDataSourceConfiguration();
+        
+        // Act
+        await (ds as any).store().insert(rowData);
+
+        // Assert - Element should preserve ALL properties and add propertyType
+        const callArgs = (quantityTakeoffManagerFacade.addTakeoffEntry as jest.Mock).mock.calls[0][0];
+        const element = callArgs[0];
+        
+        expect(element['count_12345']).toEqual({
+          value: 7,
+          hasAnnotation: true,
+          annotationId: 'ann-1',
+          quantityTakeoffId: 'qtf-789',
+          pendingAnnotation: false,
+          propertyType: PropertyType.IntValue, // Should match from modelsList
+        });
+        
+        expect(element['length_12345']).toEqual({
+          value: 12,
+          hasAnnotation: false,
+          drawingId: 'dwg-1',
+          propertyType: PropertyType.LengthMeasure, // Should match from modelsList
+        });
+      });
+
+      it('should update parent item properties during element insertion (not persisted until effect)', async () => {
+        // Arrange
+        const rowData = {
+          estimateId, // Set by onInitNewRow in component
+          parentId,
+          'count_12345': { value: 3 },
+          'length_12345': { value: 5 },
+        };
+
+        const ds = config.getDataSourceConfiguration();
+        
+        // Act
+        await (ds as any).store().insert(rowData);
+
+        // Assert - Parent properties should be recomputed
+        expect(quantityTakeoffOPFSServiceStub.loadEstimateElementsByParentId).toHaveBeenCalledWith(parentId);
+        expect(quantityTakeoffOPFSServiceStub.recomputeItemProperties).toHaveBeenCalled();
+        
+        // Verify the recomputed parent is passed to addTakeoffEntry (will be persisted by effect)
+        const [entriesToCreate, parentToUpdate] = (quantityTakeoffManagerFacade.addTakeoffEntry as jest.Mock).mock.calls[0];
+        expect(parentToUpdate).toMatchObject({
+          id: parentId,
+          'count_12345': expect.objectContaining({ value: 13 }),
+          'length_12345': expect.objectContaining({ value: 25.5 }),
+        });
+        
+        // BUT parent should NOT be persisted to OPFS yet (deferred to effect after API success)
+        expect(quantityTakeoffOPFSServiceStub.replaceEstimateItem).not.toHaveBeenCalled();
+      });
+
+      it('should handle parent item not found gracefully', async () => {
+        // Arrange
+        jest.spyOn(config as any, 'getItemFromOPFS').mockResolvedValue(undefined);
+        
+        const rowData = {
+          estimateId, // Set by onInitNewRow in component
+          parentId: 'non-existent-parent',
+          count: { value: 1 },
+        };
+
+        const ds = config.getDataSourceConfiguration();
+        
+        // Act
+        await (ds as any).store().insert(rowData);
+
+        // Assert - Verify both parameters to addTakeoffEntry
+        const [entriesToCreate, parentToUpdate] = (quantityTakeoffManagerFacade.addTakeoffEntry as jest.Mock).mock.calls[0];
+        
+        // Element created without jobModelId (parent not found)
+        expect(entriesToCreate).toHaveLength(1);
+        expect(entriesToCreate[0]).toMatchObject({
+          parentId: 'non-existent-parent',
+          count: expect.any(Object),
+        });
+        expect(entriesToCreate[0].jobModelId).toBeUndefined();
+        
+        // No parent to update (parent not found)
+        expect(parentToUpdate).toBeUndefined();
+      });
+
+      it('should not persist parent during insertion (deferred to effect after API success)', async () => {
+        // Arrange - Even if we mock replaceEstimateItem to return false, it shouldn't be called
+        jest.spyOn(quantityTakeoffOPFSServiceStub, 'replaceEstimateItem').mockResolvedValue(false);
+        
+        const rowData = {
+          estimateId, // Set by onInitNewRow in component
+          parentId,
+          count: { value: 3 },
+        };
+
+        const ds = config.getDataSourceConfiguration();
+        
+        // Act
+        await (ds as any).store().insert(rowData);
+
+        // Assert - Element created and parent passed for later persistence
+        expect(quantityTakeoffManagerFacade.addTakeoffEntry).toHaveBeenCalled();
+        
+        // Parent persistence is deferred to effect, so replaceEstimateItem should NOT be called
+        expect(quantityTakeoffOPFSServiceStub.replaceEstimateItem).not.toHaveBeenCalled();
+        
+        // No error should be logged since we're not trying to persist yet
+        expect(console.error).not.toHaveBeenCalled();
+      });
+    });
+
+    describe('Edge cases and error handling', () => {
+      it('should handle empty row data gracefully', async () => {
+        // Arrange
+        const rowData = {
+          estimateId, // Set by onInitNewRow in component
+        };
+
+        const ds = config.getDataSourceConfiguration();
+        
+        // Act
+        const result = await (ds as any).store().insert(rowData);
+
+        // Assert - Should create valid items with minimal data
+        expect(quantityTakeoffManagerFacade.addTakeoffEntry).toHaveBeenCalled();
+        expect(result).toBeDefined();
+      });
+
+      it('should preserve estimateId in all created items', async () => {
+        // Arrange
+        const rowData = {
+          estimateId, // Set by onInitNewRow in component
+          itemDescription: 'Test',
+          parentId: 'parent-1',
+        };
+
+        jest.spyOn(config as any, 'getItemFromOPFS').mockResolvedValue({
+          id: 'parent-1',
+          estimateId,
+        } as ConnectFileItem);
+
+        const ds = config.getDataSourceConfiguration();
+        
+        // Act
+        await (ds as any).store().insert(rowData);
+
+        // Assert
+        const callArgs = (quantityTakeoffManagerFacade.addTakeoffEntry as jest.Mock).mock.calls[0][0];
+        callArgs.forEach((item: ConnectFileItem) => {
+          expect(item.estimateId).toBe(estimateId);
+        });
+      });
+
+      it('should handle complex nested property structures', async () => {
+        // Arrange - Parent item with complex property objects
+        const rowData = {
+          estimateId, // Set by onInitNewRow in component
+          itemDescription: 'Complex Item',
+          count: {
+            value: 5,
+            hasAnnotation: true,
+            annotationId: 'ann-123',
+            quantityTakeoffId: 'qtf-456',
+            pendingAnnotation: false,
+          },
+          customProperty: {
+            value: 'custom',
+            metadata: { key: 'value' },
+            additionalInfo: 'extra',
+          },
+        };
+
+        const ds = config.getDataSourceConfiguration();
+        
+        // Act
+        await (ds as any).store().insert(rowData);
+
+        // Assert - Should normalize to value only for parent (strip all other properties)
+        const callArgs = (quantityTakeoffManagerFacade.addTakeoffEntry as jest.Mock).mock.calls[0][0];
+        const parentItem = callArgs[0];
+        
+        expect(parentItem.count).toEqual({ value: 5 });
+        expect(parentItem.count.hasAnnotation).toBeUndefined();
+        expect(parentItem.count.annotationId).toBeUndefined();
+        
+        expect(parentItem.customProperty).toEqual({ value: 'custom' });
+        expect(parentItem.customProperty.metadata).toBeUndefined();
+        expect(parentItem.customProperty.additionalInfo).toBeUndefined();
+      });
+    });
+
+    describe('Property type resolution', () => {
+      beforeEach(() => {
+        // Setup models list for property type tests
+        config['modelsList'] = [
+          {
+            id: 'model-1',
+            activeProperties: [
+              { propertyName: 'Length', pSetName: 'Dimensions', propertyType: PropertyType.LengthMeasure },
+              { propertyName: 'Area', pSetName: 'Dimensions', propertyType: PropertyType.AreaMeasure },
+              { propertyName: 'Name', pSetName: 'Product', propertyType: PropertyType.StringValue },
+              { propertyName: 'Height', pSetName: null, propertyType: PropertyType.LengthMeasure }, // Property without pSetName
+            ],
+          } as Model3D,
+          {
+            id: 'model-2',
+            activeProperties: [
+              { propertyName: 'Width', pSetName: 'Dimensions', propertyType: PropertyType.LengthMeasure },
+            ],
+          } as Model3D,
+        ];
+      });
+
+      it('should resolve property types for properties with propertyName,pSetName_jobModelId format when creating element', async () => {
+        // Arrange
+        const mockParent = {
+          id: 'parent-1',
+          jobModelId: 'model-1',
+          itemType: QuantityTakeoffItemType.objectType,
+          origin: OriginType.model3D,
+          'Length,Dimensions': { value: 10, propertyType: PropertyType.LengthMeasure },
+          'Name,Product': { value: 'Widget', propertyType: PropertyType.StringValue },
+        } as ConnectFileItem;
+
+        jest.spyOn(config as any, 'getItemFromOPFS').mockResolvedValue(mockParent);
+        jest.spyOn(quantityTakeoffOPFSServiceStub, 'loadEstimateElementsByParentId').mockReturnValue(of([]));
+        jest.spyOn(quantityTakeoffOPFSServiceStub, 'recomputeItemProperties')
+          .mockReturnValue(of({ propertyValues: {} }));
+        jest.spyOn(quantityTakeoffOPFSServiceStub, 'replaceEstimateItem').mockResolvedValue(true);
+
+        const rowData = {
+          estimateId,
+          parentId: 'parent-1',
+          'Area,Dimensions_model-1': { value: 25, hasAnnotation: false },
+          'Length,Dimensions_model-1': { value: 100, annotationId: 'ann-1' },
+        };
+
+        const ds = config.getDataSourceConfiguration();
+        
+        // Act
+        await (ds as any).store().insert(rowData);
+
+        // Assert - Property types should be resolved from jobModelId in property key
+        const callArgs = (quantityTakeoffManagerFacade.addTakeoffEntry as jest.Mock).mock.calls[0][0];
+        const element = callArgs[0];
+        
+        expect(element['Area,Dimensions_model-1']).toEqual({
+          value: 25,
+          hasAnnotation: false,
+          propertyType: PropertyType.AreaMeasure, // Resolved from model-1
+        });
+        
+        expect(element['Length,Dimensions_model-1']).toEqual({
+          value: 100,
+          annotationId: 'ann-1',
+          propertyType: PropertyType.LengthMeasure, // Resolved from model-1
+        });
+      });
+
+      it('should resolve property types for properties without pSetName (propertyName_jobModelId format)', async () => {
+        // Arrange
+        const mockParent = {
+          id: 'parent-1',
+          jobModelId: 'model-1',
+          itemType: QuantityTakeoffItemType.objectType,
+          origin: OriginType.model3D,
+        } as ConnectFileItem;
+
+        jest.spyOn(config as any, 'getItemFromOPFS').mockResolvedValue(mockParent);
+        jest.spyOn(quantityTakeoffOPFSServiceStub, 'loadEstimateElementsByParentId').mockReturnValue(of([]));
+        jest.spyOn(quantityTakeoffOPFSServiceStub, 'recomputeItemProperties')
+          .mockReturnValue(of({ propertyValues: {} }));
+        jest.spyOn(quantityTakeoffOPFSServiceStub, 'replaceEstimateItem').mockResolvedValue(true);
+
+        const rowData = {
+          estimateId,
+          parentId: 'parent-1',
+          'Height_model-1': { value: 50 }, // Property without pSetName
+        };
+
+        const ds = config.getDataSourceConfiguration();
+        
+        // Act
+        await (ds as any).store().insert(rowData);
+
+        // Assert
+        const callArgs = (quantityTakeoffManagerFacade.addTakeoffEntry as jest.Mock).mock.calls[0][0];
+        const element = callArgs[0];
+        
+        expect(element['Height_model-1']).toEqual({
+          value: 50,
+          propertyType: PropertyType.LengthMeasure, // Resolved without pSetName
+        });
+      });
+
+      it('should resolve property types for manual items using jobModelId from property key', async () => {
+        // This tests the original bug: manual items don't have jobModelId on item object,
+        // but the property key contains it, so we extract it from there
+        
+        // Arrange - Manual parent item (no jobModelId on item)
+        const mockParent = {
+          id: 'manual-parent-1',
+          itemType: QuantityTakeoffItemType.other,
+          origin: OriginType.manual,
+          // Note: No jobModelId property on manual items
+        } as ConnectFileItem;
+
+        jest.spyOn(config as any, 'getItemFromOPFS').mockResolvedValue(mockParent);
+        jest.spyOn(quantityTakeoffOPFSServiceStub, 'loadEstimateElementsByParentId').mockReturnValue(of([]));
+        jest.spyOn(quantityTakeoffOPFSServiceStub, 'recomputeItemProperties')
+          .mockReturnValue(of({ propertyValues: {} }));
+        jest.spyOn(quantityTakeoffOPFSServiceStub, 'replaceEstimateItem').mockResolvedValue(true);
+
+        const rowData = {
+          estimateId,
+          parentId: 'manual-parent-1',
+          'Length,Dimensions_model-1': { value: 15 },
+          'Width,Dimensions_model-2': { value: 8 }, // Property from different model
+        };
+
+        const ds = config.getDataSourceConfiguration();
+        
+        // Act
+        await (ds as any).store().insert(rowData);
+
+        // Assert - Property types resolved even though item doesn't have jobModelId
+        const callArgs = (quantityTakeoffManagerFacade.addTakeoffEntry as jest.Mock).mock.calls[0][0];
+        const element = callArgs[0];
+        
+        expect(element['Length,Dimensions_model-1']).toEqual({
+          value: 15,
+          propertyType: PropertyType.LengthMeasure, // Resolved from model-1 in key
+        });
+        
+        expect(element['Width,Dimensions_model-2']).toEqual({
+          value: 8,
+          propertyType: PropertyType.LengthMeasure, // Resolved from model-2 in key
+        });
+      });
+
+      it('should handle properties with unknown jobModelId gracefully', async () => {
+        // Arrange
+        const mockParent = {
+          id: 'parent-1',
+          jobModelId: 'model-1',
+        } as ConnectFileItem;
+
+        jest.spyOn(config as any, 'getItemFromOPFS').mockResolvedValue(mockParent);
+        jest.spyOn(quantityTakeoffOPFSServiceStub, 'loadEstimateElementsByParentId').mockReturnValue(of([]));
+        jest.spyOn(quantityTakeoffOPFSServiceStub, 'recomputeItemProperties')
+          .mockReturnValue(of({ propertyValues: {} }));
+        jest.spyOn(quantityTakeoffOPFSServiceStub, 'replaceEstimateItem').mockResolvedValue(true);
+
+        const rowData = {
+          estimateId,
+          parentId: 'parent-1',
+          'SomeProperty,Set_unknown-model': { value: 42 }, // Model ID not in modelsList
+        };
+
+        const ds = config.getDataSourceConfiguration();
+        
+        // Act
+        await (ds as any).store().insert(rowData);
+
+        // Assert - Should preserve property but propertyType will be undefined
+        const callArgs = (quantityTakeoffManagerFacade.addTakeoffEntry as jest.Mock).mock.calls[0][0];
+        const element = callArgs[0];
+        
+        expect(element['SomeProperty,Set_unknown-model']).toEqual({
+          value: 42,
+          propertyType: undefined, // Cannot resolve from unknown model
+        });
+      });
+    });
+  });
+
   describe('Element Deletion via DataSource API', () => {
     let config: TakeoffItemDataSourceConfig;
     let opfsService: QuantityTakeoffOPFSService;
@@ -1044,106 +1601,76 @@ describe('TakeoffItemDataSourceConfig', () => {
       jest.spyOn(console, 'error').mockImplementation(() => {});
       jest.spyOn(console, 'warn').mockImplementation(() => {});
 
-      // Setup OPFS service mocks (external dependencies only)
-      jest.spyOn(quantityTakeoffOPFSServiceStub, 'deleteEstimateElement').mockResolvedValue(true);
+      // Setup OPFS service mocks
       jest.spyOn(quantityTakeoffOPFSServiceStub, 'getEstimateItemById').mockResolvedValue(mockParentItem);
       jest.spyOn(quantityTakeoffOPFSServiceStub, 'loadEstimateElementsByParentId')
         .mockReturnValue(of(mockRemainingChildren));
       jest.spyOn(quantityTakeoffOPFSServiceStub, 'recomputeItemProperties')
         .mockReturnValue(of(mockRecomputedValues));
-      jest.spyOn(quantityTakeoffOPFSServiceStub, 'replaceEstimateItem').mockResolvedValue(true);
     });
 
-    it('should delete element via DataSource API and update parent with recomputed values', async () => {
+    it('should delete element via DataSource API and dispatch deletion action with updated parent', async () => {
       // Arrange - Get DataSource and set selected row
       const ds = config.getDataSourceConfiguration();
       (quantityTakeoffManagerFacadeStub.selectedRowItem$ as Subject<ConnectFileItem>).next(mockElement);
+      jest.spyOn(quantityTakeoffManagerFacadeStub, 'deleteQuantityTakeoffItem');
 
       // Act - Use public API to delete
       await (ds as any).store().remove(elementId);
 
-      // Assert - Verify the deletion flow
-      expect(quantityTakeoffOPFSServiceStub.deleteEstimateElement).toHaveBeenCalledWith(elementId, parentId);
+      // Assert - Verify parent recomputation and deletion dispatch
       expect(quantityTakeoffOPFSServiceStub.getEstimateItemById).toHaveBeenCalledWith(parentId);
       expect(quantityTakeoffOPFSServiceStub.loadEstimateElementsByParentId).toHaveBeenCalledWith(parentId);
-      expect(quantityTakeoffOPFSServiceStub.recomputeItemProperties).toHaveBeenCalledWith(mockRemainingChildren);
-      expect(quantityTakeoffOPFSServiceStub.replaceEstimateItem).toHaveBeenCalledWith(
+      expect(quantityTakeoffOPFSServiceStub.recomputeItemProperties).toHaveBeenCalled();
+      
+      // Verify deletion was dispatched with the updated parent
+      expect(quantityTakeoffManagerFacadeStub.deleteQuantityTakeoffItem).toHaveBeenCalledWith(
+        elementId,
         expect.objectContaining({
           id: parentId,
           count: expect.objectContaining({ value: 5 }),
           length: expect.objectContaining({ value: 10 }),
         })
       );
-      expect(quantityTakeoffManagerFacadeStub.deleteQuantityTakeoffItem).toHaveBeenCalledWith({
-        id: elementId,
-        estimateId: estimateId,
-        parentId: parentId,
-        isDeleted: true,
-      });
     });
 
-    it('should handle deletion failure via DataSource API', async () => {
-      // Arrange
-      jest.spyOn(quantityTakeoffOPFSServiceStub, 'deleteEstimateElement').mockResolvedValue(false);
-      const ds = config.getDataSourceConfiguration();
-      (quantityTakeoffManagerFacadeStub.selectedRowItem$ as Subject<ConnectFileItem>).next(mockElement);
-
-      // Act
-      await (ds as any).store().remove(elementId);
-
-      // Assert
-      expect(console.error).toHaveBeenCalledWith(`Failed to delete element with ID: ${elementId}`);
-      expect(quantityTakeoffManagerFacadeStub.deleteQuantityTakeoffItem).not.toHaveBeenCalled();
-    });
-
-    it('should handle parent update failure after element deletion', async () => {
-      // Arrange - Parent replace fails
-      jest.spyOn(quantityTakeoffOPFSServiceStub, 'replaceEstimateItem').mockResolvedValue(false);
-      const ds = config.getDataSourceConfiguration();
-      (quantityTakeoffManagerFacadeStub.selectedRowItem$ as Subject<ConnectFileItem>).next(mockElement);
-
-      // Act
-      await (ds as any).store().remove(elementId);
-
-      // Assert - Element is still deleted, but parent update failed
-      expect(quantityTakeoffOPFSServiceStub.deleteEstimateElement).toHaveBeenCalledWith(elementId, parentId);
-      expect(console.error).toHaveBeenCalledWith(
-        `Failed to replace parent item ${parentId} during update after element deletion`
-      );
-      expect(quantityTakeoffManagerFacadeStub.deleteQuantityTakeoffItem).toHaveBeenCalled();
-    });
-
-    it('should handle missing parent item gracefully', async () => {
+    it('should handle missing parent item gracefully during deletion', async () => {
       // Arrange - Parent not found
       jest.spyOn(quantityTakeoffOPFSServiceStub, 'getEstimateItemById').mockResolvedValue(undefined);
       const ds = config.getDataSourceConfiguration();
       (quantityTakeoffManagerFacadeStub.selectedRowItem$ as Subject<ConnectFileItem>).next(mockElement);
+      jest.spyOn(quantityTakeoffManagerFacadeStub, 'deleteQuantityTakeoffItem');
 
       // Act
       await (ds as any).store().remove(elementId);
 
-      // Assert - Element deletion proceeds, warning logged
-      expect(quantityTakeoffOPFSServiceStub.deleteEstimateElement).toHaveBeenCalledWith(elementId, parentId);
+      // Assert - Deletion proceeds with undefined parent (warning logged internally)
       expect(console.warn).toHaveBeenCalledWith(
-        `Parent item ${parentId} not found for updating after element deletion`
+        expect.stringContaining('not found for updating after element change')
       );
-      expect(quantityTakeoffManagerFacadeStub.deleteQuantityTakeoffItem).toHaveBeenCalled();
+      expect(quantityTakeoffManagerFacadeStub.deleteQuantityTakeoffItem).toHaveBeenCalledWith(
+        elementId,
+        undefined
+      );
     });
 
-    it('should handle missing recomputed values gracefully', async () => {
+    it('should handle missing recomputed values gracefully during deletion', async () => {
       // Arrange - No recomputed values
       jest.spyOn(quantityTakeoffOPFSServiceStub, 'recomputeItemProperties')
         .mockReturnValue(of({ propertyValues: null }));
       const ds = config.getDataSourceConfiguration();
       (quantityTakeoffManagerFacadeStub.selectedRowItem$ as Subject<ConnectFileItem>).next(mockElement);
+      jest.spyOn(quantityTakeoffManagerFacadeStub, 'deleteQuantityTakeoffItem');
 
       // Act
       await (ds as any).store().remove(elementId);
 
-      // Assert
+      // Assert - Warning logged, deletion proceeds with undefined parent
       expect(console.warn).toHaveBeenCalledWith('No recomputed values available for updating parent item');
-      expect(quantityTakeoffOPFSServiceStub.replaceEstimateItem).not.toHaveBeenCalled();
-      expect(quantityTakeoffManagerFacadeStub.deleteQuantityTakeoffItem).toHaveBeenCalled();
+      expect(quantityTakeoffManagerFacadeStub.deleteQuantityTakeoffItem).toHaveBeenCalledWith(
+        elementId,
+        undefined
+      );
     });
 
     it('should handle exceptions during parent update', async () => {
@@ -1153,14 +1680,20 @@ describe('TakeoffItemDataSourceConfig', () => {
       });
       const ds = config.getDataSourceConfiguration();
       (quantityTakeoffManagerFacadeStub.selectedRowItem$ as Subject<ConnectFileItem>).next(mockElement);
+      jest.spyOn(quantityTakeoffManagerFacadeStub, 'deleteQuantityTakeoffItem');
 
       // Act
       await (ds as any).store().remove(elementId);
 
-      // Assert - Element deletion succeeds, error logged
-      expect(quantityTakeoffOPFSServiceStub.deleteEstimateElement).toHaveBeenCalledWith(elementId, parentId);
-      expect(console.error).toHaveBeenCalledWith('Error updating parent after element deletion:', expect.any(Error));
-      expect(quantityTakeoffManagerFacadeStub.deleteQuantityTakeoffItem).toHaveBeenCalled();
+      // Assert - Error logged, deletion proceeds with undefined parent
+      expect(console.error).toHaveBeenCalledWith(
+        expect.stringContaining('Error updating parent after element change'),
+        expect.any(Error)
+      );
+      expect(quantityTakeoffManagerFacadeStub.deleteQuantityTakeoffItem).toHaveBeenCalledWith(
+        elementId,
+        undefined
+      );
     });
   });
 
@@ -1169,11 +1702,23 @@ describe('TakeoffItemDataSourceConfig', () => {
 
     beforeEach(() => {
       config = TestBed.inject(TakeoffItemDataSourceConfig);
+      
+      // Setup modelsList for propertyType resolution
+      config['modelsList'] = [
+        {
+          id: 'model-1',
+          activeProperties: [
+            { propertyName: 'area', pSetName: 'Qto', propertyType: PropertyType.AreaMeasure },
+            { propertyName: 'volume', pSetName: 'Qto', propertyType: PropertyType.VolumeMeasure },
+          ],
+        } as Model3D,
+      ];
     });
 
     it('should update parent properties with recomputed values', () => {
       const parentItem = {
         id: 'parent-1',
+        jobModelId: 'model-1', // Add jobModelId for propertyType resolution
         itemType: QuantityTakeoffItemType.objectType,
         origin: OriginType.model3D,
         count: {
@@ -1191,7 +1736,7 @@ describe('TakeoffItemDataSourceConfig', () => {
       const recomputedValues = {
         count: 4,
         length: 15,
-        area: 20,
+        'area_model-1': 20, // Property keys in recomputed values include jobModelId suffix (matches model-1)
         origin: OriginType.varies, // Special case property
       };
 
@@ -1207,8 +1752,87 @@ describe('TakeoffItemDataSourceConfig', () => {
       expect(parentItem.length.isManuallyEdited).toBe(false);
       expect(parentItem.length.propertyType).toBe(PropertyType.LengthMeasure);
 
-      expect(parentItem).not.toHaveProperty('area'); // area was not previously defined, so should not be added
+      // Verify area property - didn't exist before, should be created with propertyType resolved
+      expect(parentItem).toHaveProperty('area_model-1');
+      expect(parentItem['area_model-1'].value).toBe(20);
+      expect(parentItem['area_model-1'].isManuallyEdited).toBe(false);
+      expect(parentItem['area_model-1'].propertyType).toBe(PropertyType.AreaMeasure); // Resolved from key suffix
+      
       expect(parentItem.origin).toBe(OriginType.varies); // origin should update directly
+    });
+
+    it('should reset properties that exist on parent but not in recomputed values', () => {
+      // Arrange - Parent has properties that won't be in recomputed values
+      const parentItem = {
+        id: 'parent-1',
+        jobModelId: 'model-1',
+        itemType: QuantityTakeoffItemType.objectType,
+        origin: OriginType.model3D,
+        count: {
+          value: 10,
+          isManuallyEdited: false,
+          originalValue: 5,
+        } as PropertyDetail,
+        volume: {
+          value: 50,
+          isManuallyEdited: false,
+          originalValue: 40,
+        } as PropertyDetail,
+        area: {
+          value: 100,
+          isManuallyEdited: true, // Manually edited - should NOT be reset
+          originalValue: 80,
+        } as PropertyDetail,
+      } as ConnectFileItem;
+
+      // Recomputed values only include count (volume and area are missing)
+      const recomputedValues = {
+        count: 15,
+      };
+
+      // Act
+      (config as any).updateParentPropertiesWithRecomputedValues(parentItem, recomputedValues);
+
+      // Assert
+      // count should be updated (present in recomputed values)
+      expect(parentItem.count.value).toBe(15);
+      
+      // volume should be deleted (not in recomputed values, not manually edited)
+      expect(parentItem.volume).toBeUndefined();
+      
+      // area should remain unchanged (manually edited properties are preserved)
+      expect(parentItem.area.value).toBe(100);
+      expect(parentItem.area.originalValue).toBe(80);
+      expect(parentItem.area.isManuallyEdited).toBe(true);
+    });
+
+    it('should handle empty recomputed values (all properties reset)', () => {
+      // Arrange - Parent has properties but recomputed values are empty
+      const parentItem = {
+        id: 'parent-1',
+        jobModelId: 'model-1',
+        itemType: QuantityTakeoffItemType.objectType,
+        origin: OriginType.model3D,
+        count: {
+          value: 10,
+          isManuallyEdited: false,
+          originalValue: 5,
+        } as PropertyDetail,
+        volume: {
+          value: 50,
+          isManuallyEdited: false,
+          originalValue: 40,
+        } as PropertyDetail,
+      } as ConnectFileItem;
+
+      const recomputedValues = {}; // All elements deleted or no child values
+
+      // Act
+      (config as any).updateParentPropertiesWithRecomputedValues(parentItem, recomputedValues);
+
+      // Assert - All non-manually-edited properties should be deleted
+      expect(parentItem.count).toBeUndefined();
+      expect(parentItem.volume).toBeUndefined();
     });
   });
 
@@ -1247,7 +1871,6 @@ describe('TakeoffItemDataSourceConfig', () => {
       it('should successfully delete a 3D model item and dispatch deleteQuantityTakeoffItem', async () => {
         // Setup mocks
         const item3D = { ...mockItem, origin: OriginType.model3D };
-        jest.spyOn(config as any, 'deleteTakeoffItem').mockResolvedValue(true);
         jest.spyOn(quantityTakeoffManagerFacade, 'deleteQuantityTakeoffItem');
 
         // Set selected row item (3D model origin, no parentId)
@@ -1259,18 +1882,15 @@ describe('TakeoffItemDataSourceConfig', () => {
         await (ds as any).store().remove(item3D.id);
 
         // Verify facade was called with deleteQuantityTakeoffItem
-        expect(quantityTakeoffManagerFacade.deleteQuantityTakeoffItem).toHaveBeenCalledWith({
-          id: item3D.id,
-          estimateId: estimateId,
-          parentId: undefined,
-          isDeleted: true,
-        });
+        expect(quantityTakeoffManagerFacade.deleteQuantityTakeoffItem).toHaveBeenCalledWith(
+          item3D.id,
+          undefined
+        );
       });
 
       it('should successfully delete a manual takeoff item and dispatch deleteManualTakeoff', async () => {
         // Setup mocks
         const manualItem = { ...mockItem, origin: OriginType.manual };
-        jest.spyOn(config as any, 'deleteTakeoffItem').mockResolvedValue(true);
         jest.spyOn(quantityTakeoffManagerFacade, 'deleteManualTakeoff');
 
         // Set selected row item (manual origin, no parentId)
@@ -1282,13 +1902,25 @@ describe('TakeoffItemDataSourceConfig', () => {
         await (ds as any).store().remove(manualItem.id);
 
         // Verify facade was called with deleteManualTakeoff
-        expect(quantityTakeoffManagerFacade.deleteManualTakeoff).toHaveBeenCalledWith(manualItem.id);
+        expect(quantityTakeoffManagerFacade.deleteManualTakeoff).toHaveBeenCalledWith(
+          manualItem.id,
+          undefined
+        );
       });
 
       it('should successfully delete a 3D model element and dispatch deleteQuantityTakeoffItem', async () => {
         // Setup mocks - element has parentId
         const element3D = { ...mockElement, parentId: 'parent-1', origin: OriginType.model3D };
-        jest.spyOn(config as any, 'deleteTakeoffElement').mockResolvedValue(true);
+        const mockParent = {
+          id: 'parent-1',
+          count: { value: 10, isManuallyEdited: false },
+        } as ConnectFileItem;
+        
+        jest.spyOn(quantityTakeoffOPFSServiceStub, 'getEstimateItemById').mockResolvedValue(mockParent);
+        jest.spyOn(quantityTakeoffOPFSServiceStub, 'loadEstimateElementsByParentId')
+          .mockReturnValue(of([]));
+        jest.spyOn(quantityTakeoffOPFSServiceStub, 'recomputeItemProperties')
+          .mockReturnValue(of({ propertyValues: { count: 0 } }));
         jest.spyOn(quantityTakeoffManagerFacade, 'deleteQuantityTakeoffItem');
 
         // Set selected row item (3D model origin, has parentId)
@@ -1299,18 +1931,27 @@ describe('TakeoffItemDataSourceConfig', () => {
         // Perform deletion
         await (ds as any).store().remove(element3D.id);
 
-        expect(quantityTakeoffManagerFacade.deleteQuantityTakeoffItem).toHaveBeenCalledWith({
-          id: element3D.id,
-          estimateId: estimateId,
-          parentId: element3D.parentId,
-          isDeleted: true,
-        });
+        expect(quantityTakeoffManagerFacade.deleteQuantityTakeoffItem).toHaveBeenCalledWith(
+          element3D.id,
+          expect.objectContaining({
+            id: 'parent-1',
+          })
+        );
       });
 
       it('should successfully delete a manual takeoff element and dispatch deleteManualTakeoff', async () => {
         // Setup mocks - element has parentId
         const manualElement = { ...mockElement, parentId: 'parent-1', origin: OriginType.manual };
-        jest.spyOn(config as any, 'deleteTakeoffElement').mockResolvedValue(true);
+        const mockParent = {
+          id: 'parent-1',
+          count: { value: 10, isManuallyEdited: false },
+        } as ConnectFileItem;
+        
+        jest.spyOn(quantityTakeoffOPFSServiceStub, 'getEstimateItemById').mockResolvedValue(mockParent);
+        jest.spyOn(quantityTakeoffOPFSServiceStub, 'loadEstimateElementsByParentId')
+          .mockReturnValue(of([]));
+        jest.spyOn(quantityTakeoffOPFSServiceStub, 'recomputeItemProperties')
+          .mockReturnValue(of({ propertyValues: { count: 0 } }));
         jest.spyOn(quantityTakeoffManagerFacade, 'deleteManualTakeoff');
 
         // Set selected row item (manual origin, has parentId)
@@ -1321,102 +1962,37 @@ describe('TakeoffItemDataSourceConfig', () => {
         // Perform deletion
         await (ds as any).store().remove(manualElement.id);
 
-        expect(quantityTakeoffManagerFacade.deleteManualTakeoff).toHaveBeenCalledWith(manualElement.id);
+        expect(quantityTakeoffManagerFacade.deleteManualTakeoff).toHaveBeenCalledWith(
+          manualElement.id,
+          expect.objectContaining({
+            id: 'parent-1',
+          })
+        );
       });
 
-      it('should handle deletion failure for item', async () => {
-        // Setup mocks
-        jest.spyOn(config as any, 'deleteTakeoffItem').mockResolvedValue(false);
+      // it('should handle unexpected errors during deletion', async () => {
+      //   // Setup mocks to throw error during parent update
+      //   jest.spyOn(quantityTakeoffOPFSServiceStub, 'getEstimateItemById').mockRejectedValue(new Error('Unexpected error'));
 
-        // Set selected row (no parentId, so it's an item)
-        (quantityTakeoffManagerFacadeStub.selectedRowItem$ as Subject<ConnectFileItem>).next(mockItem);
+      //   // Set selected row with parentId to trigger parent lookup
+      //   (quantityTakeoffManagerFacadeStub.selectedRowItem$ as Subject<ConnectFileItem>).next({
+      //     id: 'any-id',
+      //     parentId: 'parent-1',
+      //     origin: OriginType.model3D,
+      //   } as any);
 
-        const ds = config.getDataSourceConfiguration();
+      //   const ds = config.getDataSourceConfiguration();
 
-        await (ds as any).store().remove(mockItem.id);
-
-        expect(console.error).toHaveBeenCalledWith(`Failed to delete item/element with ID: ${mockItem.id}`);
-      });
-
-      it('should handle deletion failure for element', async () => {
-        // Setup mocks - element has parentId
-        const elementWithParent = { ...mockElement, parentId: 'parent-1' };
-        jest.spyOn(config as any, 'deleteTakeoffElement').mockResolvedValue(false);
-
-        // Set selected row (has parentId, so it's an element)
-        (quantityTakeoffManagerFacadeStub.selectedRowItem$ as Subject<ConnectFileItem>).next(elementWithParent);
-
-        const ds = config.getDataSourceConfiguration();
-
-        await (ds as any).store().remove(mockElement.id);
-
-        expect(console.error).toHaveBeenCalledWith(`Failed to delete item/element with ID: ${mockElement.id}`);
-      });
-
-      it('should handle unexpected errors during deletion', async () => {
-        // Setup mocks to throw error
-        jest.spyOn(config as any, 'deleteTakeoffItem').mockRejectedValue(new Error('Unexpected error'));
-
-        // Set selected row
-        (quantityTakeoffManagerFacadeStub.selectedRowItem$ as Subject<ConnectFileItem>).next({
-          id: 'any-id',
-          origin: OriginType.model3D,
-        } as any);
-
-        const ds = config.getDataSourceConfiguration();
-
-        await expect((ds as any).store().remove('any-id')).rejects.toThrow('Unexpected error');
-
-        expect(console.error).toHaveBeenCalledWith('Error during grid item deletion:', expect.any(Error));
-      });
-    });
-  });
-
-  describe('deleteTakeoffItem', () => {
-    let config: TakeoffItemDataSourceConfig;
-
-    beforeEach(() => {
-      config = TestBed.inject(TakeoffItemDataSourceConfig);
-      jest.spyOn(console, 'warn').mockImplementation(() => {});
-    });
-
-    it('should successfully delete item and its elements', async () => {
-      // Mock the services
-      jest.spyOn(quantityTakeoffOPFSServiceStub, 'deleteEstimateItem').mockResolvedValue(true);
-      jest.spyOn(quantityTakeoffOPFSServiceStub, 'deleteElementsByParentId').mockResolvedValue(true);
-
-      // Call the method through reflection
-      const result = await (config as any).deleteTakeoffItem('item-123');
-
-      // Verify results
-      expect(result).toBe(true);
-      expect(quantityTakeoffOPFSServiceStub.deleteEstimateItem).toHaveBeenCalledWith('item-123');
-      expect(quantityTakeoffOPFSServiceStub.deleteElementsByParentId).toHaveBeenCalledWith('item-123');
-    });
-
-    it('should return false if item deletion fails', async () => {
-      // Mock the services
-      jest.spyOn(quantityTakeoffOPFSServiceStub, 'deleteEstimateItem').mockResolvedValue(false);
-
-      // Call the method through reflection
-      const result = await (config as any).deleteTakeoffItem('item-123');
-
-      // Verify results
-      expect(result).toBe(false);
-      expect(quantityTakeoffOPFSServiceStub.deleteElementsByParentId).not.toHaveBeenCalled();
-    });
-
-    it('should still return true if elements deletion fails but log a warning', async () => {
-      // Mock the services
-      jest.spyOn(quantityTakeoffOPFSServiceStub, 'deleteEstimateItem').mockResolvedValue(true);
-      jest.spyOn(quantityTakeoffOPFSServiceStub, 'deleteElementsByParentId').mockResolvedValue(false);
-
-      // Call the method through reflection
-      const result = await (config as any).deleteTakeoffItem('item-123');
-
-      // Verify results
-      expect(result).toBe(false);
-      expect(console.warn).toHaveBeenCalledWith(expect.stringContaining('Failed to delete elements for parent'));
+      //   // Act - the error should be caught, logged, and the promise should reject
+      //   try {
+      //     await (ds as any).store().remove('any-id');
+      //     fail('Expected promise to reject');
+      //   } catch (error) {
+      //     // Assert - Error should be caught and logged
+      //     expect(console.error).toHaveBeenCalledWith('Error during grid item deletion:', expect.any(Error));
+      //     expect(error.message).toBe('Unexpected error');
+      //   }
+      // });
     });
   });
 

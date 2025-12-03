@@ -25,7 +25,7 @@ describe('GroupSortRowComponent', () => {
     };
 
     await TestBed.configureTestingModule({
-      imports: [RouterTestingModule, UiCommonModule, StoreModule.forRoot({}), 
+      imports: [GroupSortRowComponent, RouterTestingModule, UiCommonModule, StoreModule.forRoot({}), 
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
@@ -34,7 +34,6 @@ describe('GroupSortRowComponent', () => {
           }
         }),
       ],
-      declarations: [GroupSortRowComponent],
       providers: [
         { provide: Store },
         { provide: StateService, useFactory: () => stateServiceStub }

@@ -119,6 +119,10 @@ describe('AnnotationStyleComponent', () => {
         id: 'test-group-id6',
         annotations: [{ groupType: AnnotationGroupType.pathway }],
       } as AnnotationGroup;
+      const avoidanceAreaGroup = {
+        id: 'test-group-id7',
+        annotations: [{ groupType: AnnotationGroupType.avoidanceArea }],
+      } as AnnotationGroup;
 
       const selectedAnnotationGroups = signal<AnnotationGroup[]>([
         lineHighlighterGroup,
@@ -127,6 +131,7 @@ describe('AnnotationStyleComponent', () => {
         circleGroup,
         noteGroup,
         pathwayGroup,
+        avoidanceAreaGroup,
       ]);
       jest.spyOn(annotationsFacade, 'selectedAnnotationGroups').mockImplementation(selectedAnnotationGroups);
 
@@ -139,7 +144,7 @@ describe('AnnotationStyleComponent', () => {
       createComponent().onSelectedAnnotationStyleChanged('test-style-id1');
 
       // Assert
-      expect(annotationsFacade.updateHelper.updateGroup_setProperties).toHaveBeenCalledTimes(6);
+      expect(annotationsFacade.updateHelper.updateGroup_setProperties).toHaveBeenCalledTimes(7);
 
       expect(annotationsFacade.updateHelper.updateGroup_setProperties).toHaveBeenCalledWith(lineHighlighterGroup, {
         styleId: 'test-style-id1',
@@ -189,6 +194,69 @@ describe('AnnotationStyleComponent', () => {
         radius: jobStyles()[0].pointSize,
         strokeWidth: jobStyles()[0].strokeWidth,
       } as AnnotationPropertiesToUpdate);
+
+      expect(annotationsFacade.updateHelper.updateGroup_setProperties).toHaveBeenCalledWith(avoidanceAreaGroup, {
+        styleId: 'test-style-id1',
+        baseFill: jobStyles()[0].fillColor,
+        baseVertexStroke: jobStyles()[0].pointColor,
+        baseStrokeDashArray: LinePatternProvider.getStrokeDashArrayFromLinePatternType(jobStyles()[0].linePattern),
+        strokeWidth: jobStyles()[0].strokeWidth,
+        opacity: jobStyles()[0].opacity,
+        customDescription: jobStyles()[0].annotationDescription,
+      } as AnnotationPropertiesToUpdate);
+    });
+
+    it('should do not update customDescription for avoidanceArea if style annotationDescription is empty', () => {
+      // Arrange
+      const jobStyles = signal<Style[]>([
+        {
+          id: 'test-style-id1',
+          fillColor: 'fill-color',
+          highlighterColor: 'highlighter-color',
+          highlighterWidth: 33,
+          lineColor: 'line-color',
+          linePattern: LinePatternType.DashDot,
+          name: 'Test Style',
+          pointColor: 'point-color',
+          pointSize: 11,
+          pointStyle: CircleStyle.symbolPoint,
+          strokeWidth: 22,
+          transparency: 0.4,
+          annotationDescription: undefined,
+          industries: [Industry.Electrical, Industry.Mechanical],
+          jobId: 'test-job-id',
+          opacity: 0.6,
+          pointText: 'point-text',
+          sourceId: 'source-id',
+          symbolPointId: 'symbol-point-id',
+        } as Style,
+      ]);
+      jest.spyOn(annotationStylesApi, 'jobStyles').mockImplementation(jobStyles);
+      const avoidanceAreaGroup = {
+        id: 'test-group-id7',
+        customDescription: 'custom-description',
+        annotations: [{ groupType: AnnotationGroupType.avoidanceArea }],
+      } as AnnotationGroup;
+      const selectedAnnotationGroups = signal<AnnotationGroup[]>([avoidanceAreaGroup]);
+      jest.spyOn(annotationsFacade, 'selectedAnnotationGroups').mockImplementation(selectedAnnotationGroups);
+      jest.spyOn(annotationsFacade, 'scheduleAnnotationGroupsUpdate').mockImplementation((groups, update) => {
+        expect(annotationsFacade.updateHelper.updateGroup_setProperties).not.toHaveBeenCalled();
+        groups.forEach((group) => update(group));
+      });
+
+      // Act
+      createComponent().onSelectedAnnotationStyleChanged('test-style-id1');
+
+      // Assert
+      expect(annotationsFacade.updateHelper.updateGroup_setProperties).toHaveBeenCalledWith(avoidanceAreaGroup, {
+        styleId: 'test-style-id1',
+        baseFill: jobStyles()[0].fillColor,
+        baseVertexStroke: jobStyles()[0].pointColor,
+        baseStrokeDashArray: LinePatternProvider.getStrokeDashArrayFromLinePatternType(jobStyles()[0].linePattern),
+        strokeWidth: jobStyles()[0].strokeWidth,
+        opacity: jobStyles()[0].opacity,
+        customDescription: avoidanceAreaGroup.customDescription,
+      });
     });
 
     it('should log error if the selected style is not a job style', () => {

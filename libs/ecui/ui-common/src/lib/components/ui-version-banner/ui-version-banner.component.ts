@@ -29,8 +29,7 @@ export class WindowBannerLocationProvider extends BannerLocationProvider {
   // Is this the right way to do this?  Relies on window which may not be available if pre-compiled.
   providers: [
     { provide: BannerLocationProvider, useClass: WindowBannerLocationProvider }
-  ],
-  standalone: false
+  ]
 })
 export class UiVersionBannerComponent implements OnInit {
 

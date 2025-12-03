@@ -6,6 +6,7 @@ import {
 import { cloneDeep } from 'lodash';
 import * as quantityTakeoffManagerAction from './quantity-takeoff-manager.actions';
 import {
+  OriginType,
   PropertyResetRequest,
   QuantityTakeoffItem,
   QuantityTakeoffItemType,
@@ -73,25 +74,23 @@ describe('QunatityTakeoffItemDetailReducer', () => {
       const result = quantityTakeoffManagerReducer(state, quantityTakeoffManagerAction.resetIsTakeoffManagerLoaded());
 
       expect(result.isTakeoffManagerLoaded).toBeFalsy();
-      expect(result.quantityTakeoffIdsForDeletion).toBeUndefined();
     });
   });
 
   describe('itemDelete', () => {
     it('should set isTakeoffItemDeleted true', () => {
-      const quantityTakeoffIds = ['item1', 'item2'];
       const result = quantityTakeoffManagerReducer(
         state,
-        quantityTakeoffManagerAction.takeoffEntryDeleteSuccess({ quantityTakeoffIds: quantityTakeoffIds })
+        quantityTakeoffManagerAction.takeoffEntryDeleteSuccess()
       );
 
-      expect(result.quantityTakeoffIdsForDeletion).toEqual(quantityTakeoffIds);
+      expect(result.isTakeoffItemDeleted).toBe(true);
     });
 
     it('should set isTakeoffItemDeleted false', () => {
       const result = quantityTakeoffManagerReducer(state, quantityTakeoffManagerAction.takeoffEntryDeleteFailure({ error: new Error('test') }));
 
-      expect(result.quantityTakeoffIdsForDeletion).toBeFalsy();
+      expect(result.isTakeoffItemDeleted).toBe(false);
     });
   });
 
@@ -189,15 +188,13 @@ describe('QunatityTakeoffItemDetailReducer', () => {
     });
   });
 
-  describe('resetQuantityTakeoffIdsAndIsTakeoffItemDeleted', () => {
-    it('should reset quantityTakeoffIdsForDeletion and isTakeoffItemDeleted', () => {
-      state.quantityTakeoffIdsForDeletion = ['1', '2'];
+  describe('resetIsTakeoffItemDeleted', () => {
+    it('should reset isTakeoffItemDeleted', () => {
       state.isTakeoffItemDeleted = true;
       const result = quantityTakeoffManagerReducer(
         state,
-        quantityTakeoffManagerAction.resetQuantityTakeoffIdsAndIsTakeoffItemDeleted()
+        quantityTakeoffManagerAction.resetIsTakeoffItemDeleted()
       );
-      expect(result.quantityTakeoffIdsForDeletion).toBeUndefined();
       expect(result.isTakeoffItemDeleted).toBeUndefined();
     });
   });

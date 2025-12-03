@@ -1,15 +1,17 @@
-<div *ngIf="changeHelper"> 
-    <twn-tabs #tabsComp> 
-        <ng-container *ngFor="let group of changeHelper.groups"> 
-            <twn-tab [id]="group.id + '-tab'" tabTitle="{{group.displayName}}" [visible]="group.visible"> 
-                <twineworkspace-change-filter [group]="group" 
-                    (sortChanged)="changeHelper.refreshChanges($event)" (filterSelected)="changeHelper.refreshChanges($event)"> 
-                </twineworkspace-change-filter> 
-                <waiting-text [waitingTextLogic]="changeHelper.waitingTextLogic"></waiting-text> 
-                <ng-container *ngFor="let changeHistoryRow of group.changeHistoryRows"> 
-                    <twineworkspace-change-history-row [change]="changeHistoryRow"></twineworkspace-change-history-row> 
-                </ng-container> 
-            </twn-tab> 
-        </ng-container> 
-    </twn-tabs> 
-</div>
+@if (changeHelper) {
+  <div>
+    <twn-tabs #tabsComp>
+      @for (group of changeHelper.groups; track group) {
+        <twn-tab [id]="group.id + '-tab'" tabTitle="{{group.displayName}}" [visible]="group.visible">
+          <twineworkspace-change-filter [group]="group"
+            (sortChanged)="changeHelper.refreshChanges($event)" (filterSelected)="changeHelper.refreshChanges($event)">
+          </twineworkspace-change-filter>
+          <waiting-text [waitingTextLogic]="changeHelper.waitingTextLogic"></waiting-text>
+          @for (changeHistoryRow of group.changeHistoryRows; track changeHistoryRow) {
+            <twineworkspace-change-history-row [change]="changeHistoryRow"></twineworkspace-change-history-row>
+          }
+        </twn-tab>
+      }
+    </twn-tabs>
+  </div>
+}

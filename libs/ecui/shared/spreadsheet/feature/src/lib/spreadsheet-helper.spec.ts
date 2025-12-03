@@ -29,7 +29,7 @@ describe('SpreadsheetHelper', () => {
   it('should call isSeparatorRow', () => {
     let spreadsheetHelper = new SpreadsheetHelper(spreadsheet);
 
-    expect(spreadsheetHelper.isSeparatorRow(new ViewRow({}))).toBeFalse();
+    expect(spreadsheetHelper.isSeparatorRow(new ViewRow({}))).toBe(false);
 
   });
 

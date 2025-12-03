@@ -7,9 +7,7 @@ import { ApplicationSettings } from '@hcworkspace/shared/application-settings/mo
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { EstimateDataService } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate, EstimateViewModel } from '@hcworkspace/shared/estimating/estimates/model';
-import {
-  ESTIMATE_DATA_SAGA_HUB_HOST_URI_BASE,
-} from '@hcworkspace/shared/estimating/estimates/tokens';
+import { ESTIMATE_DATA_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/estimates/tokens';
 import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
@@ -61,7 +59,7 @@ describe('HcuiEstimatesEffects', () => {
     };
 
     const translocoServiceStub: TranslocoService = <any>{
-      translate() { },
+      translate() {},
       config: {
         availableLangs: ['en-GB', 'en-US'],
         defaultLang: 'en-US',
@@ -197,12 +195,14 @@ describe('HcuiEstimatesEffects', () => {
         projectInfo: { projectId: '11' },
         userId: '123',
         customerForestId: null,
+        supportMoreWBS: true,
       },
       {
         isNewProject: true,
         projectInfo: { projectName: 'name1', trimbleConnectLicenseId: '1license' },
         userId: '124',
         customerForestId: 'forest1',
+        supportMoreWBS: false,
       },
     ].forEach((data) => {
       it('should call estimate data service and return EMPTY and set lastCreatedEstimateId on local storage if the create is successful', () => {
@@ -220,6 +220,7 @@ describe('HcuiEstimatesEffects', () => {
           projectInfo: data.projectInfo,
           templateEstimateId: estimateId,
           customerForest: data.customerForestId,
+          supportMoreWBS: data.supportMoreWBS,
         } as EstimateToCreate;
 
         estimatesFacade.estimateToCreate$ = of(estimateToCreate);
@@ -245,7 +246,8 @@ describe('HcuiEstimatesEffects', () => {
           data.projectInfo,
           estimateId,
           data.customerForestId,
-          transactionId
+          transactionId,
+          data.supportMoreWBS
         );
         expect(localStorage.getItem('lastCreatedEstimateId-' + data.userId)).toEqual(estimateId);
         localStorage.removeItem('lastCreatedEstimateId-' + data.userId);
@@ -267,6 +269,7 @@ describe('HcuiEstimatesEffects', () => {
           projectInfo: undefined,
           templateEstimateId: estimateId,
           customerForest: costumerForest,
+          supportMoreWBS: false,
         } as EstimateToCreate;
 
         estimatesFacade.estimateToCreate$ = of(estimateToCreate);
@@ -286,7 +289,15 @@ describe('HcuiEstimatesEffects', () => {
 
         expect(emits).toEqual([]);
         expect(serviceSpy).toHaveBeenCalledTimes(1);
-        expect(serviceSpy).toHaveBeenCalledWith(estimate, false, undefined, estimateId, costumerForest, transactionId);
+        expect(serviceSpy).toHaveBeenCalledWith(
+          estimate,
+          false,
+          undefined,
+          estimateId,
+          costumerForest,
+          transactionId,
+          false
+        );
       });
 
       it('should call estimate data service and return createEstimateFailed in case of an error', (done) => {
@@ -306,6 +317,7 @@ describe('HcuiEstimatesEffects', () => {
           projectInfo: undefined,
           templateEstimateId: 'estimateId',
           costumerForest: 'costumerForestId',
+          supportMoreWBS: false,
         } as EstimateToCreate;
 
         estimatesFacade.estimateToCreate$ = of(estimateToCreate);
@@ -763,7 +775,10 @@ describe('HcuiEstimatesEffects', () => {
       const transactionId = 'transactionId';
       jest.spyOn(Guid, 'create').mockReturnValue(transactionId as any);
       const newEstimateName = 'newName';
-      const action = HcuiEstimateActions.setIsOnCopyEstimateWithTakeoff({ isOnCopyEstimateWithTakeoff: true, estimateName: newEstimateName });
+      const action = HcuiEstimateActions.setIsOnCopyEstimateWithTakeoff({
+        isOnCopyEstimateWithTakeoff: true,
+        estimateName: newEstimateName,
+      });
 
       authenticateApi.userId$ = of(userId);
       estimatesFacade.selectedEstimate$ = of(null);
@@ -820,7 +835,10 @@ describe('HcuiEstimatesEffects', () => {
       const transactionId = 'transactionId';
       jest.spyOn(Guid, 'create').mockReturnValue(transactionId as any);
 
-      const action = HcuiEstimateActions.setIsOnCopyEstimateWithTakeoff({ isOnCopyEstimateWithTakeoff: true, estimateName: undefined });
+      const action = HcuiEstimateActions.setIsOnCopyEstimateWithTakeoff({
+        isOnCopyEstimateWithTakeoff: true,
+        estimateName: undefined,
+      });
 
       authenticateApi.userId$ = of(userId);
       estimatesFacade.selectedEstimate$ = of(null);

@@ -1,18 +1,19 @@
 import { Component, Input, Output, EventEmitter, OnDestroy } from '@angular/core';
-import { TranslocoService } from '@jsverse/transloco';
-import { TextInputLogic, TextInputValidator } from '@hcworkspace/ecui/ui-common';
+import { TranslocoService, TranslocoDirective } from '@jsverse/transloco';
+import { BsComboBoxComponent, InputLabelComponent, PrimaryButtonComponent, TextInputComponent, TextInputLogic, TextInputValidator } from '@hcworkspace/ecui/ui-common';
 import { KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
 import { FieldFormat, FieldFormatBooleanMode, FieldFormatDateMode, FieldFormatMode, FormatParse, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import { ColumnInfo, DataType, AlignText } from '@hcworkspace/ecui/utils-common-model';
 import { ViewColumnInfo } from '@hcworkspace/ecui/ui-common';
 
+
 @Component({
   selector: 'column-popup',
   templateUrl: './column-popup.component.html',
   styleUrls: [
-    '../../../../../ui-common/src/lib/components/modals/bs-modal.css'
+      '../../../../../ui-common/src/lib/components/modals/bs-modal.css'
   ],
-  standalone: false
+  imports: [TranslocoDirective, TextInputComponent, InputLabelComponent, BsComboBoxComponent, PrimaryButtonComponent]
 })
 export class ColumnPopupComponent implements OnDestroy {
   static DateFormatTypePrefix = "Date.";

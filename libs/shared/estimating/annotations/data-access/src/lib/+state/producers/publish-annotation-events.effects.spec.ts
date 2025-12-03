@@ -21,28 +21,6 @@ describe('PublishAnnotationEventsEffects', () => {
     expect(effects).toBeTruthy();
   });
 
-  describe('syncAnnotationGroupLinked$', () => {
-    it('should dispatch AnnotationEvents.annotationGroupLinked action', () => {
-      const linkItem = {
-        estimateLineItemId: 'estimateLineItemId1',
-        annotationGroupId: 'annotationGroupId1',
-        itemDescription: 'itemDescription',
-      };
-      actions$ = hot('a', {
-        a: AnnotationCommands.syncLinkedAnnotationGroup(
-          linkItem.estimateLineItemId,
-          linkItem.annotationGroupId,
-          linkItem.itemDescription
-        ),
-      });
-
-      const expectedAction = hot('a', { a: AnnotationEvents.annotationGroupLinked() });
-
-      const publishAnnotationEventEffects = TestBed.inject(PublishAnnotationEventsEffects);
-      expect(publishAnnotationEventEffects.syncAnnotationGroupLinked$).toBeObservable(expectedAction);
-    });
-  });
-
   describe('syncDeletedAnnotationGroups$', () => {
     it('should dispatch AnnotationEvents.annotationGroupDeleted action', () => {
       actions$ = hot('a', { a: AnnotationCommands.syncDeletedAnnotationGroups(['deletedAnnotationGroupId1']) });

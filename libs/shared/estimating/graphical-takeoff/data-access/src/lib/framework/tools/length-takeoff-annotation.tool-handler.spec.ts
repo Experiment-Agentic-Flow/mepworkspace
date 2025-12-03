@@ -42,23 +42,25 @@ import { PolarUtils } from '../core/utilities.polar';
 import { UncountUtils } from '../core/utilities.uncount';
 import WorkspaceUtil from '../core/utilities.workspace';
 import { CursorEventsProcessor } from '../events/cursor-events.processor';
+import { FabricAnnotationUtils } from '../utils/fabric-annotation-utils';
 import { LengthTakeoffAnnotationToolHandler } from './length-takeoff-annotation.tool-handler';
 
 describe('LengthTakeoffAnnotationToolHandler', () => {
-  let annotationStylesApi: AnnotationStylesApi;
   let annotationQuantityProcessor: AnnotationQuantityProcessor;
-  let tool: LengthTakeoffAnnotationToolHandler;
+  let annotationSaveProcessor: AnnotationSaveProcessor;
+  let annotationStylesApi: AnnotationStylesApi;
   let calculate: Calculate;
   let connection: Connection;
   let cursorEventsProcessor: CursorEventsProcessor;
-  let annotationSaveProcessor: AnnotationSaveProcessor;
   let decoration: Decoration;
+  let fabricAnnotationUtils: FabricAnnotationUtils;
   let objectFactory: ObjectFactory;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let utilities: Utilities;
   let workspaceUtil: WorkspaceUtil;
-  let spyResults: any;
 
+  let tool: LengthTakeoffAnnotationToolHandler;
+  let spyResults: any;
   let canvas: MepCanvas;
 
   beforeEach(() => {
@@ -88,6 +90,10 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
         options
       )
     );
+
+    fabricAnnotationUtils = MockService(FabricAnnotationUtils, {
+      setCurrentAnnotationGroup: jest.fn(),
+    });
 
     annotationSaveProcessor = MockService(AnnotationSaveProcessor);
     spyOnAllFunctions(annotationSaveProcessor);
@@ -149,17 +155,18 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
 
     tool = TestBed.configureTestingModule({
       providers: [
-        { provide: AnnotationStylesApi, useValue: annotationStylesApi },
         { provide: AnnotationQuantityProcessor, useValue: annotationQuantityProcessor },
+        { provide: AnnotationSaveProcessor, useValue: annotationSaveProcessor },
+        { provide: AnnotationStylesApi, useValue: annotationStylesApi },
         { provide: Calculate, useValue: calculate },
         { provide: Connection, useValue: connection },
         { provide: CursorEventsProcessor, useValue: cursorEventsProcessor },
-        { provide: AnnotationSaveProcessor, useValue: annotationSaveProcessor },
         { provide: Decoration, useValue: decoration },
+        { provide: FabricAnnotationUtils, useValue: fabricAnnotationUtils },
         { provide: ObjectFactory, useValue: objectFactory },
-        { provide: WorkspaceUtil, useValue: workspaceUtil },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: Utilities, useValue: utilities },
+        { provide: WorkspaceUtil, useValue: workspaceUtil },
       ],
     }).inject(LengthTakeoffAnnotationToolHandler);
 
@@ -220,10 +227,6 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
       );
     });
 
-    (annotationSaveProcessor.serializeAllObjects as jest.Mock).mockImplementation(() => [
-      { id: 'serialized_object_Id' },
-    ]);
-
     jest
       .spyOn(Decoration, 'drawAdderText')
       .mockImplementation((text: string, options) =>
@@ -237,16 +240,13 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
       .mockImplementation((text: string, options) =>
         Object.assign({ specialType: 'textDecoration', text: text, set: jest.fn(() => 'decoration.set') }, options)
       );
-    jest.spyOn(Decoration, 'drawElevationText').mockImplementation((value: number, uom: string, options) =>
-      Object.assign(
-        {
-          specialType: 'elevationDecoration',
-          text: (value > 0 ? '+' : '') + value + uom,
-          set: jest.fn().mockName('decoration.set'),
-        },
-        options
-      )
-    );
+    jest.spyOn(Decoration, 'drawElevationText').mockImplementation((value: number, uom: string) => {
+      return {
+        specialType: 'elevationDecoration',
+        text: (value > 0 ? '+' : '') + value + uom,
+        set: jest.fn().mockName('decoration.set'),
+      } as any;
+    });
     jest.spyOn(Decoration, 'drawCrossPoint').mockImplementation((x: number, y: number, radius: number, style: any) => ({
       line1: { specialType: 'crossPoint', x: x + 1, y: y + 1, radius, strokeDashArray: style } as any,
       line2: { specialType: 'crossPoint', x: x - 1, y: y - 1, radius, strokeDashArray: style } as any,
@@ -282,7 +282,6 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
 
   afterEach(() => {
     Config.showPointText = true;
-    Config.showSegmentLength = true;
   });
 
   /**
@@ -416,7 +415,7 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
     describe('if main button (left click) was pressed', () => {
       beforeEach(() => {
         event = new MouseEvent('test');
-        Config.showSegmentLength = true;
+        decoration.showHorizontalLengths = 'whenSelected';
       });
 
       it('should build circle and line as takeoff', () => {
@@ -584,18 +583,14 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
         expect((canvas.getPointer as jest.Mock).mock.calls[0]).toEqual([event]);
         expect(PolarUtils.isPolarActive).toHaveBeenCalled();
         expect(objectFactory.buildLine).toHaveBeenCalledWith(circleOptions, [2, 3, 2, 3]);
-        expect(decoration.drawLengthText).toHaveBeenCalledWith('', {
-          groupType: AnnotationGroupType.lengthTakeoff,
-        });
+        expect(decoration.drawLengthText).toHaveBeenCalledWith();
         expect(decoration.attach).toHaveBeenCalled();
         expect(UncountUtils.isUncountActive).toHaveBeenCalled();
         expect(objectFactory.buildCircle).toHaveBeenCalledWith(circleOptions, 100, 200);
         expect(utilities.setObjectSpecialStyle).toHaveBeenCalledWith(addedCircle);
         expect(canvas.add).toHaveBeenCalled();
         expect(workspaceUtil.getDetailScale).toHaveBeenCalled();
-        expect(sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup).toHaveBeenCalledWith([
-          { id: 'serialized_object_Id' },
-        ]);
+        expect(fabricAnnotationUtils.setCurrentAnnotationGroup).toHaveBeenCalledWith([]);
         expect(canvas.requestRenderAll).toHaveBeenCalled();
         expect(PolarUtils.getPolarCoords).not.toHaveBeenCalled();
       });
@@ -978,11 +973,6 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
         );
 
         Config.showPointText = true;
-        const obj = {
-          decorations: [{}],
-          removeDecorations: jest.fn().mockName('obj.removeDecorations'),
-        };
-        (tool as any).objectsToSave.push(obj);
         jest.spyOn(annotationStylesApi, 'activeStyle').mockImplementation(signal({ pointText: 'text' } as Style));
         tool.onMouseUp({ e: event });
         tool.setElevation({ elevation: 55 });
@@ -1006,6 +996,7 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
         })[0];
 
         tool.onMouseUp({ e: event });
+        (fabricAnnotationUtils.setCurrentAnnotationGroup as jest.Mock).mockClear();
         tool.setElevation({ elevation: 85 });
 
         const addedAnnotations = jest.spyOn(canvas, 'add').mock.calls.map((call) => call[0]) as any;
@@ -1057,9 +1048,9 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
 
         expect(canvas.requestRenderAll).toHaveBeenCalled();
 
-        expect(sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup).toHaveBeenCalledWith([
-          { id: 'serialized_object_Id' },
-        ]);
+        const objectsToSave = [...addedAnnotations];
+        objectsToSave.length = 5; // exclude the line in progress which is not part of objectsToSave yet
+        expect(fabricAnnotationUtils.setCurrentAnnotationGroup).toHaveBeenCalledWith(objectsToSave);
       });
     });
 
@@ -1224,8 +1215,6 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
       tool.onMouseMove({ e: new MouseEvent('upTest') });
       tool.onMouseUp({ e: new MouseEvent('upTest') });
 
-      const serializeAllObjectsMock = annotationSaveProcessor.serializeAllObjects as jest.Mock;
-      const addedObjects = [...serializeAllObjectsMock.mock.lastCall[0]];
       tool.endRun({});
 
       const saveCall = (annotationSaveProcessor.saveAnnotationObjects as jest.Mock).mock.calls[0];
@@ -1253,9 +1242,6 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
       tool.onMouseUp({ e: new MouseEvent('upTest') });
       tool.onMouseMove({ e: new MouseEvent('upTest') });
       tool.onMouseUp({ e: new MouseEvent('upTest') });
-
-      const serializeAllObjectsMock = annotationSaveProcessor.serializeAllObjects as jest.Mock;
-      const addedObjects = [...serializeAllObjectsMock.mock.lastCall[0]];
 
       tool.endRun({});
 
@@ -1762,9 +1748,7 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
 
       expect(canvas.requestRenderAll).toHaveBeenCalled();
 
-      expect(sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup).toHaveBeenCalledWith([
-        { id: 'serialized_object_Id' },
-      ]);
+      expect(fabricAnnotationUtils.setCurrentAnnotationGroup).toHaveBeenCalledWith([]);
       expect(cursorEventsProcessor.getMostRecentPointer).toHaveBeenCalled();
     });
 
@@ -1785,7 +1769,7 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
       expect(removeArgs[0]).toEqual(lineInProgress);
       expect(removeArgs[1]).toEqual(lastCircle);
 
-      const addedObjects = (annotationSaveProcessor.serializeAllObjects as jest.Mock).mock.lastCall[0];
+      const addedObjects = (fabricAnnotationUtils.setCurrentAnnotationGroup as jest.Mock).mock.lastCall[0];
       expect(addedObjects).not.toContain(latestSavedLine);
       expect(canvas.requestRenderAll).toHaveBeenCalled();
 
@@ -1850,13 +1834,13 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
       tool.onMouseMove({ e: event });
       tool.onMouseUp({ e: event });
 
-      expect(sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup).toHaveBeenCalledTimes(1);
+      expect(fabricAnnotationUtils.setCurrentAnnotationGroup).toHaveBeenCalledTimes(1);
 
       tool.resetRun();
 
       expect(ObjectUtils.destroy).toHaveBeenCalledTimes(3);
-      expect(sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup).toHaveBeenCalledTimes(2);
-      expect(sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup).toHaveBeenLastCalledWith([]);
+      expect(fabricAnnotationUtils.setCurrentAnnotationGroup).toHaveBeenCalledTimes(2);
+      expect(fabricAnnotationUtils.setCurrentAnnotationGroup).toHaveBeenLastCalledWith([]);
     });
 
     it('should remove connections for the point with start addition on Addition = true', () => {

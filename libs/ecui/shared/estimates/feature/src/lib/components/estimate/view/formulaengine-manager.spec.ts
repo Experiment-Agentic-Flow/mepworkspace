@@ -113,7 +113,7 @@ describe('formulaEngineManager', () => {
     //     units.push(new UnitWithCode("in", new UnitBase("inch", "Length", 1, 1)));
     //     units.push(new UnitWithCode("sqft", new UnitBase("square feet", "Area", 1, 1)));
 
-    //     const result = FormulaEngineManager.evaluateFormulaLocally(formula, [], (code: string) => units.firstOrDefault(unit => unit.code === code));
+    //     const result = FormulaEngineManager.evaluateFormulaLocally(formula, [], (code: string) => units.find(unit => unit.code === code));
     //     expect(result.errors.length).toBe(0);
 
     // });
@@ -153,18 +153,18 @@ describe('formulaEngineManager', () => {
         units.push(new UnitWithCode("sqft", new UnitBase("square feet", "Area", "Area", 1, 1)));
 
         FormulaEngineManager.unitTesting = true;
-        const result = FormulaEngineManager.evaluateFormulaLocally(formula, formula.variables, variableValues, (code: string) => units.firstOrDefault(unit => unit.code === code));
+        const result = FormulaEngineManager.evaluateFormulaLocally(formula, formula.variables, variableValues, (code: string) => units.find(unit => unit.code === code));
         expect(result.errors.length).toBe(0);
         FormulaEngineManager.unitTesting = false;
 
         // else paths
-        FormulaEngineManager.evaluateFormulaLocally(formula, undefined, variableValues, (code: string) => units.firstOrDefault(unit => unit.code === code));
+        FormulaEngineManager.evaluateFormulaLocally(formula, undefined, variableValues, (code: string) => units.find(unit => unit.code === code));
 
         spyOn(FormulaEngineManager, 'evaluateWithFunction').and.returnValue({ result: 0, error: "error" } as any);
-        FormulaEngineManager.evaluateFormulaLocally(formula, formula.variables, variableValues, (code: string) => units.firstOrDefault(unit => unit.code === code));
+        FormulaEngineManager.evaluateFormulaLocally(formula, formula.variables, variableValues, (code: string) => units.find(unit => unit.code === code));
 
         formula.formulaDefinition = ' ';
-        FormulaEngineManager.evaluateFormulaLocally(formula, formula.variables, variableValues, (code: string) => units.firstOrDefault(unit => unit.code === code));
+        FormulaEngineManager.evaluateFormulaLocally(formula, formula.variables, variableValues, (code: string) => units.find(unit => unit.code === code));
         FormulaEngineManager.canEvaluateLocally(formula);
     });
 
@@ -188,18 +188,18 @@ describe('formulaEngineManager', () => {
         
         const spy = spyOn(FormulaEngineManager, 'createVariableNameMap').and.callThrough();
       
-        FormulaEngineManager.evaluateFormulaLocally(formula, formula.variables, variableValues, (code: string) => units.firstOrDefault(unit => unit.code === code));
+        FormulaEngineManager.evaluateFormulaLocally(formula, formula.variables, variableValues, (code: string) => units.find(unit => unit.code === code));
         expect(spy).toHaveBeenCalledTimes(0);
 
         variable1.unit = "in";        
 
-        FormulaEngineManager.evaluateFormulaLocally(formula, formula.variables, variableValues, (code: string) => units.firstOrDefault(unit => unit.code === code));
+        FormulaEngineManager.evaluateFormulaLocally(formula, formula.variables, variableValues, (code: string) => units.find(unit => unit.code === code));
         expect(spy).toHaveBeenCalledTimes(1);
 
         variable1.unit = "ft";
         formula.formulaDefinition = variable1.name + "*2";
 
-        FormulaEngineManager.evaluateFormulaLocally(formula, formula.variables, variableValues, (code: string) => units.firstOrDefault(unit => unit.code === code));
+        FormulaEngineManager.evaluateFormulaLocally(formula, formula.variables, variableValues, (code: string) => units.find(unit => unit.code === code));
         expect(spy).toHaveBeenCalledTimes(2);
     });
 
@@ -210,13 +210,13 @@ describe('formulaEngineManager', () => {
       formula.formulaDefinition = "Length of Wall 1";
       formula.variables = [variable1];
 
-      const result = FormulaEngineManager.evaluateFormulaLocally(formula, formula.variables, variableValues, (code: string) => units.firstOrDefault(unit => unit.code === code));
+      const result = FormulaEngineManager.evaluateFormulaLocally(formula, formula.variables, variableValues, (code: string) => units.find(unit => unit.code === code));
       expect(result.resultVariableValue.unit).toBe(formula.unit);
       
       // else path
       formula.variables.push(variable2);
       spyOn(FormulaEngineManager, 'evaluateWithFunction').and.throwError('error');
-      FormulaEngineManager.evaluateFormulaLocally(formula, formula.variables, variableValues, (code: string) => units.firstOrDefault(unit => unit.code === code));
+      FormulaEngineManager.evaluateFormulaLocally(formula, formula.variables, variableValues, (code: string) => units.find(unit => unit.code === code));
     });
 
     it('coverage', () => {

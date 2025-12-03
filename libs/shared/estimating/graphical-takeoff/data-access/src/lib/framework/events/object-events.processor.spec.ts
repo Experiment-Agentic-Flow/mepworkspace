@@ -6,11 +6,13 @@ import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { AutocountContext, AutocountContextType } from '@hcworkspace/shared/estimating/autocount/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import {
+  FabricAvoidanceAreaAnnotation,
   FabricLengthTakeoffCircleAnnotation,
   FabricManualCountTakeoffAnnotation,
   FabricObject,
   FabricPolygonAnnotation,
   FabricPolygonCircle,
+  FabricPolygonWorkspaceAnnotation,
   FabricReviewCircle,
   MODES,
   MiscFabricGroupType,
@@ -879,6 +881,7 @@ describe('ObjectEventsProcessor', () => {
         { type: AnnotationType.polygon, groupType: AnnotationGroupType.polygon },
         { type: AnnotationType.polygon, groupType: AnnotationGroupType.areaTakeoff },
         { type: AnnotationType.polygonWorkspace, groupType: AnnotationGroupType.polygonWorkspace },
+        { type: AnnotationType.avoidanceArea, groupType: AnnotationGroupType.avoidanceArea },
       ].forEach(({ type, groupType }) => {
         it(`should update polygon's points and position when a polygon's circle is moved for annotationType=${type} and groupType=${groupType}`, () => {
           const polygonPoints = [
@@ -901,7 +904,9 @@ describe('ObjectEventsProcessor', () => {
           const circleType =
             type === AnnotationType.polygonWorkspace
               ? MiscFabricGroupType.polygonWorkspaceCircle
-              : MiscFabricGroupType.polygonCircle;
+              : type === AnnotationType.avoidanceArea
+                ? MiscFabricGroupType.avoidanceAreaCircle
+                : MiscFabricGroupType.polygonCircle;
           const circleIndex = 2;
           const circlePolygon = {
             id: circleIndex,
@@ -942,46 +947,92 @@ describe('ObjectEventsProcessor', () => {
   });
 
   describe('onMouseDown events', () => {
-    let connectedPolygon;
-
     beforeEach(() => {
       jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(signal(undefined));
-
-      connectedPolygon = AnnotationsHelper.generateAnnotationObjects.connectedPolygon();
     });
 
-    it('should build circles for connectedPolygon', () => {
-      objectEventsProcessor.onMouseDown({ target: connectedPolygon });
+    [
+      { groupType: AnnotationGroupType.polygon, type: AnnotationType.polygon },
+      { groupType: AnnotationGroupType.areaTakeoff, type: AnnotationType.polygon },
+      { groupType: AnnotationGroupType.polygonWorkspace, type: AnnotationType.polygonWorkspace },
+      { groupType: AnnotationGroupType.avoidanceArea, type: AnnotationType.avoidanceArea },
+    ].forEach(({ groupType, type }) => {
+      it(`should create circles for annotation type: ${type} and group type: ${groupType}`, () => {
+        const polygon = AnnotationsHelper.generateAnnotationObject({
+          groupType,
+          type,
+          points: [
+            { x: 590, y: 410 },
+            { x: 510, y: 430 },
+            { x: 530, y: 490 },
+            { x: 630, y: 505 },
+          ],
+        }) as any as FabricPolygonAnnotation | FabricPolygonWorkspaceAnnotation | FabricAvoidanceAreaAnnotation;
 
-      expect(jest.spyOn(ActiveCanvas.canvas, 'add').mock.calls.length).toEqual(connectedPolygon.points.length);
-      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+        objectEventsProcessor.onMouseDown({ target: polygon });
 
-      const firstCircle = jest.spyOn(ActiveCanvas.canvas, 'add').mock.calls[0][0];
-      expect(ActiveCanvas.canvas.setActiveObject).toHaveBeenCalledWith(firstCircle);
+        expect((ActiveCanvas.canvas.add as jest.Mock).mock.calls.length).toEqual(polygon.points.length);
+        expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+
+        const firstCircle = (ActiveCanvas.canvas.add as jest.Mock).mock.calls[0][0];
+        expect(ActiveCanvas.canvas.setActiveObject).toHaveBeenCalledWith(firstCircle);
+      });
     });
 
-    it('should NOT build circles for connectedPolygon', () => {
-      connectedPolygon.selectable = false;
+    [
+      { groupType: AnnotationGroupType.polygon, type: AnnotationType.polygon },
+      { groupType: AnnotationGroupType.areaTakeoff, type: AnnotationType.polygon },
+      { groupType: AnnotationGroupType.polygonWorkspace, type: AnnotationType.polygonWorkspace },
+      { groupType: AnnotationGroupType.avoidanceArea, type: AnnotationType.avoidanceArea },
+    ].forEach(({ groupType, type }) => {
+      it(`should NOT build circles for annotation type: ${type} and group type: ${groupType} if it is not selectable`, () => {
+        const polygon = AnnotationsHelper.generateAnnotationObject({
+          groupType,
+          type,
+          points: [
+            { x: 590, y: 410 },
+            { x: 510, y: 430 },
+            { x: 530, y: 490 },
+            { x: 630, y: 505 },
+          ],
+        }) as any as FabricPolygonAnnotation | FabricPolygonWorkspaceAnnotation | FabricAvoidanceAreaAnnotation;
+        polygon.selectable = false;
 
-      objectEventsProcessor.onMouseDown({ target: connectedPolygon });
+        objectEventsProcessor.onMouseDown({ target: polygon });
 
-      expect(jest.spyOn(ActiveCanvas.canvas, 'add').mock.calls.length).toEqual(0);
-      expect(ActiveCanvas.canvas.requestRenderAll).not.toHaveBeenCalled();
-      expect(ActiveCanvas.canvas.setActiveObject).not.toHaveBeenCalled();
+        expect((ActiveCanvas.canvas.add as jest.Mock).mock.calls.length).toEqual(0);
+        expect(ActiveCanvas.canvas.requestRenderAll).not.toHaveBeenCalled();
+        expect(ActiveCanvas.canvas.setActiveObject).not.toHaveBeenCalled();
+      });
     });
 
-    it('should setActiveObject the first circle of connectedPolygon', () => {
-      // build circles of connectedPolygon
-      objectEventsProcessor.onMouseDown({ target: connectedPolygon });
+    [
+      { groupType: AnnotationGroupType.polygon, type: AnnotationType.polygon },
+      { groupType: AnnotationGroupType.areaTakeoff, type: AnnotationType.polygon },
+      { groupType: AnnotationGroupType.polygonWorkspace, type: AnnotationType.polygonWorkspace },
+      { groupType: AnnotationGroupType.avoidanceArea, type: AnnotationType.avoidanceArea },
+    ].forEach(({ groupType, type }) => {
+      it(`should setActiveObject the first circle of ${groupType}`, () => {
+        const polygon = AnnotationsHelper.generateAnnotationObject({
+          groupType,
+          type,
+          points: [
+            { x: 590, y: 410 },
+            { x: 510, y: 430 },
+            { x: 530, y: 490 },
+            { x: 630, y: 505 },
+          ],
+        }) as any as FabricPolygonAnnotation | FabricPolygonWorkspaceAnnotation | FabricAvoidanceAreaAnnotation;
 
-      // click again on connectedPolygon
-      objectEventsProcessor.onMouseDown({ target: connectedPolygon });
+        // build circles of connectedPolygon
+        objectEventsProcessor.onMouseDown({ target: polygon });
 
-      expect(jest.spyOn(ActiveCanvas.canvas, 'add').mock.calls.length).toEqual(connectedPolygon.points.length);
-      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+        expect((ActiveCanvas.canvas.add as jest.Mock).mock.calls.length).toEqual(polygon.points.length);
+        expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
 
-      const firstCircle = jest.spyOn(ActiveCanvas.canvas, 'add').mock.calls[0][0];
-      expect(ActiveCanvas.canvas.setActiveObject).toHaveBeenCalledWith(firstCircle);
+        const firstCircle = (ActiveCanvas.canvas.add as jest.Mock).mock.calls[0][0];
+        expect(ActiveCanvas.canvas.setActiveObject).toHaveBeenCalledWith(firstCircle);
+      });
     });
   });
 

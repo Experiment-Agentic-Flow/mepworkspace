@@ -6,7 +6,7 @@ import { Scale } from 'libs/shared/estimating/drawing-scales/model/src/lib/model
 
 export const generateLineItem = createAction(
   '[TakeoffOrchestrator] Generate Line Item',
-  props<{ estimateLineItem: Partial<EstimateLineItem>; annotationGroups?: AnnotationGroup[] }>()
+  props<{ estimateLineItem: Partial<EstimateLineItem> }>()
 );
 
 export const editLineItem = createAction(
@@ -116,7 +116,7 @@ export const linkLineItemAnnotation = createAction(
       itemDescription: string;
       annotationSourceName: string;
       drawingId: string;
-      annotationGroupToSave?: AnnotationGroup;
+      annotationGroupsToSave?: AnnotationGroup[];
     };
   }>()
 );
@@ -144,6 +144,11 @@ export const linkLineItemAnnotationCompleted = createAction('[TakeoffOrchestrato
 export const syncSavedAnnotationGroups = createAction(
   '[TakeoffOrchestrator] Sync Saved Annotation Groups',
   props<{ annotationGroups: AnnotationGroup[] }>()
+);
+
+export const syncLinkedAnnotationGroup = createAction(
+  '[TakeoffOrchestrator] Sync Linked Annotation Group',
+  props<{ estimateLineItemId: string; measurementId: string; itemDescription: string }>()
 );
 
 export const updateTakeoffByScaleChange = createAction(
@@ -188,6 +193,11 @@ export const editTypicalFailed = createAction(
   props<{ errorMessage: string }>()
 );
 
+export const setTakeoffAnnotationGroups = createAction(
+  '[TakeoffOrchestrator] Set Takeoff Annotation Groups',
+  props<{ annotationGroups: AnnotationGroup[] }>()
+);
+
 const takeoffOrchestratorActions = union({
   takeoffOrchestratorDisconnected,
   takeoffCreated,
@@ -199,6 +209,7 @@ const takeoffOrchestratorActions = union({
   unlinkAnnotationFailed,
   unlinkLineItemAnnotationCompleted,
   syncSavedAnnotationGroups,
+  syncLinkedAnnotationGroup,
   startDeleteTakeoff,
   deleteTakeoff,
   deleteTakeoffSuccess,
@@ -211,6 +222,7 @@ const takeoffOrchestratorActions = union({
   editTypical,
   editTypicalSuccess,
   editTypicalFailed,
+  setTakeoffAnnotationGroups,
 });
 
 export type TakeoffOrchestratorActions = typeof takeoffOrchestratorActions;

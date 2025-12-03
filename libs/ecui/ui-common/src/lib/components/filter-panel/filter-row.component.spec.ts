@@ -32,6 +32,7 @@ describe('FilterRowComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [
+        FilterRowComponent,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
@@ -41,7 +42,6 @@ describe('FilterRowComponent', () => {
         }),
         StoreModule.forRoot({}), UiCommonModule
       ],
-      declarations: [FilterRowComponent],
       providers: [
         { provide: Store },
         { provide: StateService, useFactory: () => stateServiceStub }

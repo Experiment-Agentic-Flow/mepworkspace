@@ -3,7 +3,7 @@
   data-test="createCustomItemPanel"
   data-product-id="createCustomItemPanel"
   [title]="'takeoffCustomItemsFeature.customItem.createAndTakeoffTitle' | transloco"
-  (committed)="onTakeoffCommitted($event)"
+  (committed)="onTakeoffCommitted()"
 >
   <div *mepFormTemplate="let form of 'details'">
     <mep-create-custom-item-detail [takeoffForm]="form"></mep-create-custom-item-detail>

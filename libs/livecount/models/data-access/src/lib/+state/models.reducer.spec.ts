@@ -1,4 +1,10 @@
-import { Model3D, PropertyInfo, PropertyType, Template, Update3DModelRequest } from '@hcworkspace/livecount/models/model';
+import {
+  Model3D,
+  PropertyInfo,
+  PropertyType,
+  Template,
+  Update3DModelRequest,
+} from '@hcworkspace/livecount/models/model';
 import * as ModelsActions from './models.actions';
 import { ModelsState, initialState, modelsReducer } from './models.reducer';
 
@@ -66,7 +72,7 @@ describe('Models Reducer', () => {
       expect(result.selectedConnectFileId).toBe('connectFileId');
     });
     it('should set modelsList', () => {
-      const state = { model3DTakeoffItemsAdded: true, model3DTakeoffItemsAdding: false, modelsList: [] };
+      const state = { model3DTakeoffItemsAdded: true, isModelsOperationInProgress: false, modelsList: [] };
       const action = ModelsActions.addModel({
         model: {
           id: 'modelID',
@@ -86,31 +92,24 @@ describe('Models Reducer', () => {
       });
       const result: ModelsState = modelsReducer(<any>state, action);
       expect(result.model3DTakeoffItemsAdded).toBe(undefined);
-      expect(result.model3DTakeoffItemsAdding).toBe(true);
+      expect(result.isModelsOperationInProgress).toBe(true);
       expect(result.modelsList.length).toBe(0);
     });
 
-    it('should remove deleted model from modelsList', () => {
-      const state = { modelsList: models };
-      const action = ModelsActions.deleteModelSuccess({ modelId: models[0].id });
-      const result: ModelsState = modelsReducer(<any>state, action);
-
-      expect(result.modelsList.length).toBe(0);
-    });
     it('should set model3DTakeoffItemsAdded as true', () => {
-      const state = { modelsList: [], model3DTakeoffItemsAdded: false, model3DTakeoffItemsAdding: true };
+      const state = { modelsList: [], model3DTakeoffItemsAdded: false, isModelsOperationInProgress: true };
       const action = ModelsActions.addModelSuccess({ isSuccess: true, model: models[0] });
       const result: ModelsState = modelsReducer(<any>state, action);
       expect(result.model3DTakeoffItemsAdded).toBe(undefined);
-      expect(result.model3DTakeoffItemsAdding).toBe(true);
+      expect(result.isModelsOperationInProgress).toBe(true);
       expect(result.modelsList.length).toBe(1);
     });
     it('should set model3DTakeoffItemsAdded as false', () => {
-      const state = { modelsList: [], model3DTakeoffItemsAdded: true, model3DTakeoffItemsAdding: true };
+      const state = { modelsList: [], model3DTakeoffItemsAdded: true, isModelsOperationInProgress: true };
       const action = ModelsActions.addModelSuccess({ isSuccess: false, model: models[0] });
       const result: ModelsState = modelsReducer(<any>state, action);
       expect(result.model3DTakeoffItemsAdded).toBe(undefined);
-      expect(result.model3DTakeoffItemsAdding).toBe(true);
+      expect(result.isModelsOperationInProgress).toBe(true);
       expect(result.modelsList.length).toBe(1);
     });
     it('should add model to empty modelsList if modelsList is undefined', () => {
@@ -141,118 +140,126 @@ describe('Models Reducer', () => {
 
       expect(result.modelsList).toEqual([model]);
       expect(result.model3DTakeoffItemsAdded).toBe(undefined);
-      expect(result.model3DTakeoffItemsAdding).toBe(true);
+      expect(result.isModelsOperationInProgress).toBe(true);
     });
 
-    it('should set model3DTakeoffItemsAdding as false on takeoffItem add error', () => {
-      const state = { model3DTakeoffItemsAdded: true, model3DTakeoffItemsAdding: true };
+    it('should set isModelsOperationInProgress as false on takeoffItem add error', () => {
+      const state = { model3DTakeoffItemsAdded: true, isModelsOperationInProgress: true };
       const action = ModelsActions.addModelError({ error: 'error' });
       const result: ModelsState = modelsReducer(<any>state, action);
       expect(result.model3DTakeoffItemsAdded).toBe(false);
-      expect(result.model3DTakeoffItemsAdding).toBe(false);
+      expect(result.isModelsOperationInProgress).toBe(false);
     });
 
     it('should not update model', () => {
       const state = { modelsList: models };
-      const update3DModelRequests: Update3DModelRequest[] = [{
-        id: '1',
-        fieldName: 'name',
-        updatedValue: 'updated Name',
-      }];
+      const update3DModelRequests: Update3DModelRequest[] = [
+        {
+          id: '1',
+          fieldName: 'name',
+          updatedValue: 'updated Name',
+        },
+      ];
       const action = ModelsActions.updateModelsSuccess({ update3DModelsRequest: update3DModelRequests });
       const result: ModelsState = modelsReducer(<any>state, action);
 
       expect(result.modelsList.length).toBe(1);
       expect(result.modelsList[0]).toBe(models[0]);
     });
-      
-      it('should not update model when id does not match', () => {
-        const state = { modelsList: models };
-        const update3DModelRequests: Update3DModelRequest[] = [{
+
+    it('should not update model when id does not match', () => {
+      const state = { modelsList: models };
+      const update3DModelRequests: Update3DModelRequest[] = [
+        {
           id: '1', // non-matching ID
           fieldName: 'name',
           updatedValue: 'updated Name',
-        }];
-        const action = ModelsActions.updateModelsSuccess({ update3DModelsRequest: update3DModelRequests });
-        const result: ModelsState = modelsReducer(<any>state, action);
+        },
+      ];
+      const action = ModelsActions.updateModelsSuccess({ update3DModelsRequest: update3DModelRequests });
+      const result: ModelsState = modelsReducer(<any>state, action);
 
-        expect(result.modelsList.length).toBe(1);
-        expect(result.modelsList[0]).toBe(models[0]);
-      });
-      
-      it('should update model name with single update request', () => {
-        const state = { modelsList: models };
-        const update3DModelRequests: Update3DModelRequest[] = [{
+      expect(result.modelsList.length).toBe(1);
+      expect(result.modelsList[0]).toBe(models[0]);
+    });
+
+    it('should update model name with single update request', () => {
+      const state = { modelsList: models };
+      const update3DModelRequests: Update3DModelRequest[] = [
+        {
           id: '123',
           fieldName: 'name',
           updatedValue: 'updated Name',
-        }];
-        const action = ModelsActions.updateModelsSuccess({ update3DModelsRequest: update3DModelRequests });
-        const result: ModelsState = modelsReducer(<any>state, action);
+        },
+      ];
+      const action = ModelsActions.updateModelsSuccess({ update3DModelsRequest: update3DModelRequests });
+      const result: ModelsState = modelsReducer(<any>state, action);
 
-        expect(result.modelsList[0].name).toBe('updated Name');
-      });
+      expect(result.modelsList[0].name).toBe('updated Name');
+    });
 
-      it('should update multiple fields on a model with multiple update requests', () => {
-        const state = { 
-          modelsList: [{ 
-            id: '123', 
-            name: 'original name', 
+    it('should update multiple fields on a model with multiple update requests', () => {
+      const state = {
+        modelsList: [
+          {
+            id: '123',
+            name: 'original name',
             status: 'draft',
-            thumbnailPath: 'old-path.png' 
-          }] 
-        };
-        
-        const update3DModelRequests: Update3DModelRequest[] = [
-          {
-            id: '123',
-            fieldName: 'name',
-            updatedValue: 'updated Name',
+            thumbnailPath: 'old-path.png',
           },
-          {
-            id: '123',
-            fieldName: 'status',
-            updatedValue: 'published',
-          }
-        ];
-        
-        const action = ModelsActions.updateModelsSuccess({ update3DModelsRequest: update3DModelRequests });
-        const result: ModelsState = modelsReducer(<any>state, action);
+        ],
+      };
 
-        expect(result.modelsList[0].name).toBe('updated Name');
-        expect(result.modelsList[0].status).toBe('published');
-        expect(result.modelsList[0].thumbnailPath).toBe('old-path.png');
-      });
+      const update3DModelRequests: Update3DModelRequest[] = [
+        {
+          id: '123',
+          fieldName: 'name',
+          updatedValue: 'updated Name',
+        },
+        {
+          id: '123',
+          fieldName: 'status',
+          updatedValue: 'published',
+        },
+      ];
 
-      it('should update multiple models when update requests contain different model IDs', () => {
-        const state = { 
-          modelsList: [
-            { id: '123', name: 'model 1', status: 'draft' },
-            { id: '456', name: 'model 2', status: 'draft' }
-          ] 
-        };
-        
-        const update3DModelRequests: Update3DModelRequest[] = [
-          {
-            id: '123',
-            fieldName: 'name',
-            updatedValue: 'updated model 1',
-          },
-          {
-            id: '456',
-            fieldName: 'status',
-            updatedValue: 'published',
-          }
-        ];
-        
-        const action = ModelsActions.updateModelsSuccess({ update3DModelsRequest: update3DModelRequests });
-        const result: ModelsState = modelsReducer(<any>state, action);
+      const action = ModelsActions.updateModelsSuccess({ update3DModelsRequest: update3DModelRequests });
+      const result: ModelsState = modelsReducer(<any>state, action);
 
-        expect(result.modelsList[0].name).toBe('updated model 1');
-        expect(result.modelsList[0].status).toBe('draft');
-        expect(result.modelsList[1].name).toBe('model 2');
-        expect(result.modelsList[1].status).toBe('published');
-      });
+      expect(result.modelsList[0].name).toBe('updated Name');
+      expect(result.modelsList[0].status).toBe('published');
+      expect(result.modelsList[0].thumbnailPath).toBe('old-path.png');
+    });
+
+    it('should update multiple models when update requests contain different model IDs', () => {
+      const state = {
+        modelsList: [
+          { id: '123', name: 'model 1', status: 'draft' },
+          { id: '456', name: 'model 2', status: 'draft' },
+        ],
+      };
+
+      const update3DModelRequests: Update3DModelRequest[] = [
+        {
+          id: '123',
+          fieldName: 'name',
+          updatedValue: 'updated model 1',
+        },
+        {
+          id: '456',
+          fieldName: 'status',
+          updatedValue: 'published',
+        },
+      ];
+
+      const action = ModelsActions.updateModelsSuccess({ update3DModelsRequest: update3DModelRequests });
+      const result: ModelsState = modelsReducer(<any>state, action);
+
+      expect(result.modelsList[0].name).toBe('updated model 1');
+      expect(result.modelsList[0].status).toBe('draft');
+      expect(result.modelsList[1].name).toBe('model 2');
+      expect(result.modelsList[1].status).toBe('published');
+    });
     it('should clear Model3DTakeoffItemsAdded', () => {
       const state = { model3DTakeoffItemsAdded: true };
       const action = ModelsActions.resetModel3DTakeoffItemsAdded();
@@ -353,11 +360,11 @@ describe('Models Reducer', () => {
   describe('deleteTemplateSuccess', () => {
     it('should remove the template from the templates list', () => {
       const template = {
-        id: 'templateId'
+        id: 'templateId',
       } as Template;
       const state: ModelsState = { ...initialState, templates: [template] };
       const action = ModelsActions.deleteTemplateSuccess({ template });
-      
+
       const result: ModelsState = modelsReducer(state, action);
 
       expect(result.templates.length).toBe(0);
@@ -389,11 +396,11 @@ describe('Models Reducer', () => {
     it('should update the template in the templates list', () => {
       const updatedTemplate = {
         ...template,
-        itemTypes: ['wall','floor'],
+        itemTypes: ['wall', 'floor'],
       } as Template;
       const state: ModelsState = { ...initialState, templates: [template] };
       const action = ModelsActions.updateTemplateSuccess({ template: updatedTemplate });
-      
+
       const result: ModelsState = modelsReducer(state, action);
 
       expect(result.templates.length).toBe(1);
@@ -404,11 +411,11 @@ describe('Models Reducer', () => {
       const updatedTemplate = {
         ...template,
         id: 'updatedTemplateId',
-        itemTypes: ['wall','floor'],
+        itemTypes: ['wall', 'floor'],
       } as Template;
       const state: ModelsState = { ...initialState, templates: [template] };
       const action = ModelsActions.updateTemplateSuccess({ template: updatedTemplate });
-      
+
       const result: ModelsState = modelsReducer(state, action);
 
       expect(result.templates[0]).toEqual(template);
@@ -417,74 +424,122 @@ describe('Models Reducer', () => {
 
   describe('updateJobModelFileDownloadUrl', () => {
     it('should update the fileDownloadUrl of the specified model', () => {
-      const state = { 
+      const state = {
         modelsList: [
           { id: '123', name: 'model 1', fileDownloadUrl: 'old-url' },
-          { id: '456', name: 'model 2', fileDownloadUrl: 'old-url-2' }
-        ] 
+          { id: '456', name: 'model 2', fileDownloadUrl: 'old-url-2' },
+        ],
       };
       const action = ModelsActions.updateJobModelFileDownloadUrl({ jobModelId: '123', downloadUrl: 'new-url' });
       const result: ModelsState = modelsReducer(<any>state, action);
       expect(result.modelsList[0].fileDownloadUrl).toBe('new-url');
       expect(result.modelsList[1].fileDownloadUrl).toBe('old-url-2');
       expect(result.model3DTakeoffItemsAdded).toBe(true);
-      expect(result.model3DTakeoffItemsAdding).toBe(false);
+      expect(result.isModelsOperationInProgress).toBe(false);
     });
     it('should not update any model if jobModelId does not match', () => {
-      const state = { 
+      const state = {
         modelsList: [
           { id: '123', name: 'model 1', fileDownloadUrl: 'old-url' },
-          { id: '456', name: 'model 2', fileDownloadUrl: 'old-url-2' }
-        ] 
+          { id: '456', name: 'model 2', fileDownloadUrl: 'old-url-2' },
+        ],
       };
       const action = ModelsActions.updateJobModelFileDownloadUrl({ jobModelId: '789', downloadUrl: 'new-url' });
       const result: ModelsState = modelsReducer(<any>state, action);
       expect(result.modelsList[0].fileDownloadUrl).toBe('old-url');
       expect(result.modelsList[1].fileDownloadUrl).toBe('old-url-2');
       expect(result.model3DTakeoffItemsAdded).toBe(true);
-      expect(result.model3DTakeoffItemsAdding).toBe(false);
+      expect(result.isModelsOperationInProgress).toBe(false);
     });
   });
-  
+
   describe('handleModelConversionFailure', () => {
     it('should remove the failed model from modelsList and reset spinner states', () => {
-      const state = { 
+      const state = {
         modelsList: [
           { id: '123', name: 'model 1' },
-          { id: '456', name: 'model 2' }
+          { id: '456', name: 'model 2' },
         ],
-        model3DTakeoffItemsAdding: true
+        isModelsOperationInProgress: true,
       };
       const action = ModelsActions.handleModelConversionFailure({ jobModelId: '123' });
       const result: ModelsState = modelsReducer(<any>state, action);
-      
+
       // Should remove the model with the matching ID
       expect(result.modelsList.length).toBe(1);
       expect(result.modelsList[0].id).toBe('456');
-      
+
       // Should reset spinner states
-      expect(result.model3DTakeoffItemsAdding).toBe(false);
+      expect(result.isModelsOperationInProgress).toBe(false);
       expect(result.model3DTakeoffItemsAdded).toBe(false);
     });
-    
+
     it('should only reset spinner states if model ID is not found', () => {
-      const state = { 
+      const state = {
         modelsList: [
           { id: '123', name: 'model 1' },
-          { id: '456', name: 'model 2' }
+          { id: '456', name: 'model 2' },
         ],
-        model3DTakeoffItemsAdding: true,
-        model3DTakeoffItemsAdded: undefined
+        isModelsOperationInProgress: true,
+        model3DTakeoffItemsAdded: undefined,
       };
       const action = ModelsActions.handleModelConversionFailure({ jobModelId: '789' });
       const result: ModelsState = modelsReducer(<any>state, action);
-      
+
       // Should not remove any models
       expect(result.modelsList.length).toBe(2);
-      
+
       // Should reset spinner states
-      expect(result.model3DTakeoffItemsAdding).toBe(false);
+      expect(result.isModelsOperationInProgress).toBe(false);
       expect(result.model3DTakeoffItemsAdded).toBe(false);
+    });
+  });
+
+  describe('deleteModels', () => {
+    it('should set isModelsOperationInProgress as true on deleteModels', () => {
+      const state = { isModelsOperationInProgress: false };
+      const action = ModelsActions.deleteModels({ modelIds: ['id1'] });
+      const result: ModelsState = modelsReducer(<any>state, action);
+      expect(result.isModelsOperationInProgress).toBe(true);
+    });
+  });
+
+  describe('deleteModelsSuccess', () => {
+    it('should remove deleted models from modelsList', () => {
+      const state = {
+        modelsList: [
+          { id: 'id1', name: 'model 1' },
+          { id: 'id2', name: 'model 2' },
+          { id: 'id3', name: 'model 3' },
+        ],
+      };
+      const action = ModelsActions.deleteModelsSuccess({ modelIds: ['id1', 'id3'] });
+      const result: ModelsState = modelsReducer(<any>state, action);
+      expect(result.modelsList.length).toBe(1);
+      expect(result.modelsList[0].id).toBe('id2');
+    });
+
+    it('should set isModelsOperationInProgress as true on deleteModelsSuccess', () => {
+      const state = {
+        modelsList: [
+          { id: 'id1', name: 'model 1' },
+          { id: 'id2', name: 'model 2' },
+          { id: 'id3', name: 'model 3' },
+        ],
+        isModelsOperationInProgress: false,
+      };
+      const action = ModelsActions.deleteModelsSuccess({ modelIds: ['id1'] });
+      const result: ModelsState = modelsReducer(<any>state, action);
+      expect(result.isModelsOperationInProgress).toBe(false);
+    });
+  });
+
+  describe('deleteModelsFailure', () => {
+    it('should set isModelsOperationInProgress as false on deleteModelsFailure', () => {
+      const state = { isModelsOperationInProgress: true };
+      const action = ModelsActions.deleteModelsFailure({ error: 'error' });
+      const result: ModelsState = modelsReducer(<any>state, action);
+      expect(result.isModelsOperationInProgress).toBe(false);
     });
   });
 });

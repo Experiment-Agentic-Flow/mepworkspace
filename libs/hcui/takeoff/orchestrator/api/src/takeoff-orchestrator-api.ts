@@ -1,4 +1,5 @@
 import { Signal } from '@angular/core';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { Observable } from 'rxjs';
 
 export abstract class TakeoffOrchestratorApi {
@@ -12,7 +13,8 @@ export abstract class TakeoffOrchestratorApi {
   }>;
   abstract isDeleteTakeoffSuccessfully$: Observable<boolean>;
   abstract deleteErrorInformation$: Observable<{ errorMessage?: string }>;
-  abstract unlinkErrorInformation$: Observable<{ errorMessage?: string }>;
+  abstract linkErrorInformation$: Observable<void>;
+  abstract unlinkErrorInformation$: Observable<void>;
   abstract updateTakeoffByScaleChangeSuccess$: Observable<{ drawingId: string }>;
   abstract isChangeScaleInProgress: Signal<boolean>;
   abstract updateTakeoffSuccess$: Observable<{ estimateLineItemIds: string[] }>;
@@ -29,4 +31,5 @@ export abstract class TakeoffOrchestratorApi {
     estimateId: string;
     annotationGroupId: string;
   });
+  abstract setTakeoffAnnotationGroups(annotationGroups: AnnotationGroup[]);
 }

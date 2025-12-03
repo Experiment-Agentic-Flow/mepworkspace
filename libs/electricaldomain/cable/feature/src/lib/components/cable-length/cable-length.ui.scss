@@ -2,7 +2,7 @@
 
 .length-container {
     display: flex;
-    padding: 0px 16px;
+    padding: 0px 16px 16px 16px;
     flex-direction: column;
     align-items: flex-start;
     align-self: stretch;
@@ -67,4 +67,9 @@
     padding-left: 16px;
     flex-direction: column;
     align-items: flex-start;
+}
+
+.cs-override-container{
+    display: flex;
+    justify-content: space-between;
 }

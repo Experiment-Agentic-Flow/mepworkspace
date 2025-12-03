@@ -181,6 +181,7 @@ describe('AnnotationObjectStyler', () => {
     [
       { groupType: AnnotationGroupType.polygonWorkspace, type: 'type', expected: true },
       { groupType: AnnotationGroupType.polygon, type: 'type', expected: true },
+      { groupType: AnnotationGroupType.avoidanceArea, type: 'type', expected: true },
       { groupType: AnnotationGroupType.rectangle, type: 'type', expected: true },
       { groupType: AnnotationGroupType.rectangularWorkspace, type: 'type', expected: true },
       { groupType: AnnotationGroupType.areaTakeoff, type: 'type', expected: true },
@@ -260,27 +261,31 @@ describe('AnnotationObjectStyler', () => {
     describe('set fill depending on type and groupType', () => {
       [
         {
-          type: 'circle',
+          type: AnnotationType.circle,
           groupType: 'circle',
         },
         {
-          type: 'rectangleWorkspace',
-          groupType: 'rectangleWorkspace',
+          type: AnnotationType.rectangularWorkspace,
+          groupType: AnnotationGroupType.rectangularWorkspace,
         },
         {
-          type: 'polygonWorkspace',
-          groupType: 'polygonWorkspace',
+          type: AnnotationType.polygonWorkspace,
+          groupType: AnnotationGroupType.polygonWorkspace,
         },
         {
-          type: 'rect',
-          groupType: 'rectangle',
+          type: AnnotationType.rectangle,
+          groupType: AnnotationGroupType.rectangle,
         },
         {
-          type: 'polygon',
-          groupType: 'connectedPolygon',
+          type: AnnotationType.polygon,
+          groupType: AnnotationGroupType.polygon,
         },
         {
-          type: 'rect',
+          type: AnnotationType.avoidanceArea,
+          groupType: AnnotationGroupType.avoidanceArea,
+        },
+        {
+          type: AnnotationType.rectangle,
           groupType: MiscFabricGroupType.patternSearchBox,
         },
       ].forEach((testCase) =>
@@ -317,7 +322,7 @@ describe('AnnotationObjectStyler', () => {
           })
         );
       });
-      
+
       it(`should apply selection rectangle styling when groupType = ${MiscFabricGroupType.selectionRectangle}`, () => {
         const obj = {
           groupType: MiscFabricGroupType.selectionRectangle,
@@ -325,15 +330,15 @@ describe('AnnotationObjectStyler', () => {
         };
 
         annotationObjectStyler.setSpecialStyle(obj);
-        
+
         // First call is for 'shadow', null
         expect(obj.set).toHaveBeenNthCalledWith(1, 'shadow', null);
-        
+
         // Second call should set stroke, fill, and strokeDashArray
         expect(obj.set).toHaveBeenNthCalledWith(2, {
           stroke: StyleConstants.SELECTION_RECTANGLE_STYLE.stroke,
           fill: StyleConstants.SELECTION_RECTANGLE_STYLE.fill,
-          strokeDashArray: StyleConstants.SELECTION_RECTANGLE_STYLE.strokeDashArray
+          strokeDashArray: StyleConstants.SELECTION_RECTANGLE_STYLE.strokeDashArray,
         });
       });
     });

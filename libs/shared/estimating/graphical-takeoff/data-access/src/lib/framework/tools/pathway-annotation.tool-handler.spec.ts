@@ -2,12 +2,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-styles/api';
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
-import {
-  ActionType,
-  AnnotationGroupType,
-  AnnotationType,
-  UngroupedAnnotation,
-} from '@hcworkspace/shared/estimating/annotations/model';
+import { ActionType, AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   CanvasTool,
   FabricPathwayCircleAnnotation,
@@ -26,21 +21,30 @@ import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
 import { PolarUtils } from '../core/utilities.polar';
+import { FabricAnnotationUtils } from '../utils/fabric-annotation-utils';
 import { PathwayAnnotationToolHandler } from './pathway-annotation.tool-handler';
 
 describe('PathwayAnnotationToolHandler', () => {
   let tool: PathwayAnnotationToolHandler;
 
-  let annotationStylesApi: AnnotationStylesApi;
-  let connection: Connection;
-  let canvas: Canvas;
   let annotationSaveProcessor: AnnotationSaveProcessor;
+  let annotationStylesApi: AnnotationStylesApi;
+  let canvas: Canvas;
+  let connection: Connection;
+  let fabricAnnotationUtils: FabricAnnotationUtils;
   let objectFactory: ObjectFactory;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
-  let utilities: Utilities;
   let translocoService: TranslocoService;
+  let utilities: Utilities;
 
   beforeEach(() => {
+    annotationSaveProcessor = MockService(AnnotationSaveProcessor, {
+      saveAnnotationObjects: jest
+        .fn()
+        .mockName('dataSerializer.saveAnnotationObjects')
+        .mockImplementation((objects) => objects),
+    });
+
     annotationStylesApi = MockService(AnnotationStylesApi, {
       get activeStyle() {
         return signal({} as Style);
@@ -50,15 +54,8 @@ describe('PathwayAnnotationToolHandler', () => {
     connection = MockService(Connection);
     spyOnAllFunctions(connection);
 
-    annotationSaveProcessor = MockService(AnnotationSaveProcessor, {
-      saveAnnotationObjects: jest
-        .fn()
-        .mockName('dataSerializer.saveAnnotationObjects')
-        .mockImplementation((objects) => objects),
-      serializeAllObjects: jest
-        .fn()
-        .mockName('dataSerializer.serializeAllObjects')
-        .mockImplementation((objects) => objects),
+    fabricAnnotationUtils = MockService(FabricAnnotationUtils, {
+      setCurrentAnnotationGroup: jest.fn(),
     });
 
     objectFactory = MockService(ObjectFactory);
@@ -132,13 +129,14 @@ describe('PathwayAnnotationToolHandler', () => {
 
     tool = TestBed.configureTestingModule({
       providers: [
+        { provide: AnnotationSaveProcessor, useValue: annotationSaveProcessor },
         { provide: AnnotationStylesApi, useValue: annotationStylesApi },
         { provide: Connection, useValue: connection },
-        { provide: AnnotationSaveProcessor, useValue: annotationSaveProcessor },
+        { provide: FabricAnnotationUtils, useValue: fabricAnnotationUtils },
         { provide: ObjectFactory, useValue: objectFactory },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
-        { provide: Utilities, useValue: utilities },
         { provide: TranslocoService, useValue: translocoService },
+        { provide: Utilities, useValue: utilities },
       ],
     }).inject(PathwayAnnotationToolHandler);
 
@@ -162,7 +160,7 @@ describe('PathwayAnnotationToolHandler', () => {
       expect(connection.connect).toHaveBeenCalledTimes(1);
       // saveAnnotationObjects is only called in endRun, not during incremental onMouseUp events
       expect(annotationSaveProcessor.saveAnnotationObjects).not.toHaveBeenCalled();
-      expect(sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup).toHaveBeenCalledTimes(1);
+      expect(fabricAnnotationUtils.setCurrentAnnotationGroup).toHaveBeenCalledTimes(1);
       expect(tool['lines'].length).toBe(1);
       expect(tool['objectsToSave'].length).toBe(2);
     });
@@ -199,17 +197,9 @@ describe('PathwayAnnotationToolHandler', () => {
     });
 
     it('should calculate custom description depending how many pathways exist on canvas', () => {
-      jest
-        .spyOn(sharedGraphicalTakeoffFacade, 'loadedAnnotations')
-        .mockImplementation(
-          signal([
-            { groupId: 'group-1', groupType: AnnotationGroupType.pathway } as UngroupedAnnotation,
-            { groupId: 'group-1', groupType: AnnotationGroupType.pathway } as UngroupedAnnotation,
-            { groupId: 'group-2', groupType: AnnotationGroupType.pathway } as UngroupedAnnotation,
-            { groupId: 'group-2', groupType: AnnotationGroupType.pathway } as UngroupedAnnotation,
-            { groupId: 'group-3', groupType: AnnotationGroupType.circle } as UngroupedAnnotation,
-          ])
-        );
+      jest.spyOn(objectFactory, 'getIndexedValue').mockImplementation((label) => {
+        return `${label} 3`;
+      });
 
       tool.onMouseUp({ e: { button: 0 } } as any);
       const objectsToSave = tool['objectsToSave'];

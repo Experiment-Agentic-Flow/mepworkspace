@@ -736,9 +736,12 @@ namespace liveCount_e2e.Steps.MeasurementSummary
       PointCoords[] deSelectAnnotation = { new(425, 300) };
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoordsSource);
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(425, 250, "merge");
-      _waitHelper.PowerNap("medium");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
+      _canvasMeasurementSummaryPage.ClickSortAscendingCountColumn();
       _waitHelper.PowerNap("medium");
+      _canvasMeasurementSummaryPage.ClickSortAscendingLengthColumn();
+      _waitHelper.PowerNap("medium");
+      _canvasMeasurementSummaryPage.ClickSortAscendingLinkedAnnotationColumn();
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectAnnotation);
     }
 
@@ -768,7 +771,7 @@ namespace liveCount_e2e.Steps.MeasurementSummary
 
       _canvasMeasurementSummaryHelper.ValidateAnnotationInMeasurementSummary
         (
-          rowIndex: 0,
+          rowIndex: 2,
           options: options,
           expectedLength: expectedLength,
           expectedCount: "6",
@@ -843,7 +846,7 @@ namespace liveCount_e2e.Steps.MeasurementSummary
       _waitHelper.PowerNap("xlarge");
       _canvasMeasurementSummaryHelper.ValidateAnnotationInMeasurementSummary
         (
-          rowIndex: 4,
+          rowIndex: 2,
           options: options,
           expectedWorkspace: "Workspace 1"
         );

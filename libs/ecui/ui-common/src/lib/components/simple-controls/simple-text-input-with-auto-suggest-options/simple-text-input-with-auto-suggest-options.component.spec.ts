@@ -15,11 +15,10 @@ describe('SimpleTextInputWithAutoSuggestOptionsComponent', () => {
 
   beforeEach(async() => {
     await TestBed.configureTestingModule({
-      declarations: [
+      imports: [
         SimpleTextInputWithAutoSuggestOptionsComponent,
-        KeysDownDirective
-      ],
-      imports: [FormsModule, RouterTestingModule, 
+        KeysDownDirective,
+        FormsModule, RouterTestingModule, 
         GetSuggestionsDataSourceComponent,
         SelectedItemDataSourceComponent,
         TranslocoTestingModule.forRoot({

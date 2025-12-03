@@ -16,6 +16,7 @@ import {
   PropertyResetRequest,
   QuantityTakeoffItem,
   QuantityTakeoffItemType,
+  OriginType,
 } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { ConnectFileItem } from '../../models/connect-file-data.interface';
 
@@ -130,15 +131,6 @@ describe('Takeoff Labor Selectors', () => {
       const result = quantityTakeoffManagerQuery.getDrawingSelection(storeState);
 
       expect(result).toEqual(true);
-    });
-  });
-
-  describe('getQuantityTakeoffIdsForDeletion', () => {
-    it('should return quantityTakeoffIdsForDeletion from state', () => {
-      quantityTakeoffManagerState.quantityTakeoffIdsForDeletion = ['1', '2', '3'];
-      const result = quantityTakeoffManagerQuery.getQuantityTakeoffIdsForDeletion(storeState);
-
-      expect(result).toEqual(quantityTakeoffManagerState.quantityTakeoffIdsForDeletion);
     });
   });
 

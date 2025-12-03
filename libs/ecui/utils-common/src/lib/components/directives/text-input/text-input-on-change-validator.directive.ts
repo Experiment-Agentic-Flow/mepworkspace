@@ -14,8 +14,7 @@ import { TextInputValidatorBase } from "./text-input-validator-base";
  */
 @Directive({
   selector: "[text-input-on-change-validator]",
-  exportAs: "text-input-on-change-validator",
-  standalone: false
+  exportAs: "text-input-on-change-validator"
 })
 export class TextInputOnChangeValidatorDirective extends TextInputValidatorBase {
 
