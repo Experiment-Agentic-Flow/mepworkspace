@@ -485,20 +485,13 @@ describe('Decoration', () => {
   });
 
   describe('drawLengthText', () => {
-    it('should have text', () => {
+    it('should have initial text empty', () => {
       fabric.LengthDecoration = jest.fn(function (text) {
         this.text = text;
       }) as any;
 
-      {
-        const results = decoration.drawLengthText('text-decoration');
-        expect(results.text).toEqual('text-decoration');
-      }
-
-      {
-        const results = decoration.drawLengthText('text-decoration', { type: 'type' } as TextOptions);
-        expect(results.text).toEqual('text-decoration');
-      }
+      const results = decoration.drawLengthText();
+      expect(results.text).toEqual('');
     });
   });
 

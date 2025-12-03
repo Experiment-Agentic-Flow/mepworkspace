@@ -586,9 +586,7 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
         expect((canvas.getPointer as jest.Mock).mock.calls[0]).toEqual([event]);
         expect(PolarUtils.isPolarActive).toHaveBeenCalled();
         expect(objectFactory.buildLine).toHaveBeenCalledWith(circleOptions, [2, 3, 2, 3]);
-        expect(decoration.drawLengthText).toHaveBeenCalledWith('', {
-          groupType: AnnotationGroupType.lengthTakeoff,
-        });
+        expect(decoration.drawLengthText).toHaveBeenCalledWith();
         expect(decoration.attach).toHaveBeenCalled();
         expect(UncountUtils.isUncountActive).toHaveBeenCalled();
         expect(objectFactory.buildCircle).toHaveBeenCalledWith(circleOptions, 100, 200);
