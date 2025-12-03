@@ -69,7 +69,7 @@ The workspace follows a modular architecture based on NX best practices:
 
 ### Technologies Used
 
-- Angular (v18+)
+- Angular (v20+)
 - NX for monorepo management
 - NgRx for state management
 - DevExtreme and Wijmo UI components
@@ -582,6 +582,16 @@ apps/        @@owners
 
 If any line in your CODEOWNERS file contains invalid syntax, the file will not be detected and will not be used to request reviews.
 
+## About package owners
+
+The PACKAGEOWNERS file was introduced in an effort to increase security and maintainability.
+It works similarly to the CODEOWNERS file:
+1. The team(s) assigned as package owner(s) for a package will be responsible for reviewing changes to the package version and will be the main responsible for upgrading to a newer version. They are also expected to act if a mend vulnerability is discovered for that package.
+2. In case the team changes or is moved to another project the expectation is that another owner will be found or that the package and consuming code will be "retired" from the code base.
+3. Whenever a package is added or deleted it is expected that PACKAGEOWNERS is updated as well.
+
+The refinement of PACKAGEOWNERS will be a gradual process. The goal is to end up with a single team as owner for each package and to move as many packages as possible out of the area of the CoreDependencies team. As changes are made, the "candidate" owners will be informed before the change. The initial distribution is made based on where a package is used.
+
 ## Troubleshooting problems building apps in the Monorepo
 
 ### Handling Javascript "heap out of memory" build failures
@@ -772,7 +782,7 @@ For more troubleshooting help, see the sections above or contact the team.
 
 1. **Official Documentation**
    - [NX Documentation](https://nx.dev/angular)
-   - [Angular Guide](https://angular.io/docs)
+   - [Angular Guide](https://angular.dev/overview)
    - [NgRx Documentation](https://ngrx.io/docs)
 
 2. **Internal Resources**

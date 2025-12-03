@@ -1,6 +1,6 @@
 import { Component, Input, AfterViewChecked, OnDestroy } from '@angular/core';
 import { HashMap, TranslocoService, TranslocoModule } from '@jsverse/transloco';
-import { TextInputLogic, TextInputLogicMode } from '@hcworkspace/ecui/ui-common';
+import { SearchProvider, SuggestionSelection, TextInputLogic, TextInputLogicMode } from '@hcworkspace/ecui/ui-common';
 import { KeyboardEventKey, UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { FocusHelper, FormatParse, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import { DataType } from '@hcworkspace/ecui/utils-common-model';
@@ -34,6 +34,8 @@ export class ModifyCellsComponent implements OnDestroy, AfterViewChecked {
   isStringData = false;
   showContentErrorMessage = false;
   contentErrorMessage: string;
+  
+  get searchProvider(): SearchProvider { return this.modifyCellsState?.searchProvider; };
 
   maxLengthInputText: number = 0;
   focusHelper = new FocusHelper();
@@ -219,6 +221,23 @@ export class ModifyCellsComponent implements OnDestroy, AfterViewChecked {
     if (event.key === KeyboardEventKey.Enter && !this.okDisabled) {
       this.onOkClicked();
     } 
+  }
+
+  onAutoCompleteSelected(selected: SuggestionSelection) {
+    if (this.showContentErrorMessage) {
+      this.showContentErrorMessage = false;
+      this.setModalStyle();
+    }
+  }
+
+  onAutoCompleteEntered() {
+    this.textInputLogic.errorCode = "";
+    if (this.textInputLogic.hasValue) {
+      const value = this.searchProvider.getEnteredValue(this.textInputLogic.value);
+      if (!value) {
+        this.textInputLogic.errorCode = "noMatchesFound";
+      }
+    }
   }
 
   onInputTextChanged() {
