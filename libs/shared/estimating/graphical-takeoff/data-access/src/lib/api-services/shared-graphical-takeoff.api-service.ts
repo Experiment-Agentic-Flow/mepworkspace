@@ -139,6 +139,14 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
     this.sharedGraphicalTakeoffFacade.selectAnnotationsByMeasurementIdsOnDrawing(measurementIds, drawingId, isExternal);
   }
 
+  highlightMeasurementOnHover(measurementId: string): void {
+    this.sharedGraphicalTakeoffFacade.highlightMeasurementOnHover(measurementId);
+  }
+
+  clearMeasurementHighlight(): void {
+    this.sharedGraphicalTakeoffFacade.clearMeasurementHighlight();
+  }
+
   setMergeMode(mergeMode: boolean): void {
     this.sharedGraphicalTakeoffFacade.setMergeMode(mergeMode);
   }

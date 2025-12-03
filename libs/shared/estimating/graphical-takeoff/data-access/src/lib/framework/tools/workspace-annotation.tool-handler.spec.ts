@@ -1,4 +1,5 @@
 import { signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
 import { ActionType, SCALE_TO_BE_CALIBRATED_ID } from '@hcworkspace/shared/estimating/annotations/model';
 import { CancelRunData, WorkspaceToCreate } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
@@ -43,6 +44,14 @@ describe('WorkspaceAnnotationToolHandler', () => {
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
     canvas = FabricCanvasMock.getCanvas();
+
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: AnnotationSaveProcessor, useValue: annotationSaveProcessor },
+        { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
+        { provide: Utilities, useValue: utilities },
+      ],
+    });
   });
 
   describe('endWorkspaceRun()', () => {
@@ -54,7 +63,7 @@ describe('WorkspaceAnnotationToolHandler', () => {
 
     let subject: TestTool;
     beforeEach(() => {
-      subject = new TestTool(annotationSaveProcessor, utilities, sharedGraphicalTakeoffFacade);
+      subject = TestBed.runInInjectionContext(() => new TestTool());
       subject.initialize(canvas);
     });
 

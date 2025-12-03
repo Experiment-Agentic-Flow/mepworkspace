@@ -29,7 +29,7 @@ mepworkspace/
 │       └── environments/                # Environment configs
 │
 └── libs/fabui/
-    └── learning/                        # Domain: "learning"
+    └── sandbox/                        # Domain: "sandbox"
         ├── data-access/                 # 📊 DATA LAYER
         │   └── src/
         │       ├── index.ts             # Barrel exports
@@ -61,7 +61,7 @@ mepworkspace/
 - ❌ Business logic
 - ❌ Shared styles
 
-### ✅ ALWAYS Put in `libs/fabui/learning/`
+### ✅ ALWAYS Put in `libs/fabui/sandbox/`
 
 | What | Where | Example |
 |------|-------|---------|
@@ -85,7 +85,7 @@ Each routable feature has **TWO components**:
 Simple wrapper that loads the actual component lazily.
 
 ```typescript
-// libs/fabui/learning/feature/src/lib/components/projects/projects-page.component.ts
+// libs/fabui/sandbox/feature/src/lib/components/projects/projects-page.component.ts
 import { Component } from '@angular/core';
 import { ProjectsComponent } from './projects.component';
 
@@ -102,7 +102,7 @@ export class ProjectsPageComponent {}
 Contains all logic, state, and presentation.
 
 ```typescript
-// libs/fabui/learning/feature/src/lib/components/projects/projects.component.ts
+// libs/fabui/sandbox/feature/src/lib/components/projects/projects.component.ts
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, signal } from '@angular/core';
 import { 
@@ -110,7 +110,7 @@ import {
   ModusWcBadge, 
   ModusWcCard 
 } from '@trimble-oss/moduswebcomponents-angular';
-import { Project, ProjectsService } from '@hcworkspace/fabui/learning/data-access';
+import { Project, ProjectsService } from '@hcworkspace/fabui/shared/data-access';
 
 @Component({
   selector: 'fabui-projects',
@@ -158,7 +158,7 @@ components/projects/
 
 ```typescript
 // ✅ CORRECT - Use workspace alias
-import { Project, ProjectsService } from '@hcworkspace/fabui/learning/data-access';
+import { Project, ProjectsService } from '@hcworkspace/fabui/shared/data-access';
 
 // ❌ WRONG - Never use relative paths across libraries
 import { Project } from '../../../data-access/src/lib/models/project.model';
@@ -169,7 +169,7 @@ import { Project } from '../../../data-access/src/lib/models/project.model';
 **Always export through `index.ts`** files:
 
 ```typescript
-// libs/fabui/learning/data-access/src/index.ts
+// libs/fabui/sandbox/data-access/src/index.ts
 export * from './lib/fabui-data-access.module';
 
 // Models
@@ -191,7 +191,7 @@ export * from './lib/+state/facade';
 ```
 
 ```typescript
-// libs/fabui/learning/feature/src/index.ts
+// libs/fabui/sandbox/feature/src/index.ts
 export * from './lib/fabui-feature.module';
 
 // Projects components
@@ -215,7 +215,7 @@ export const appRoutes: Route[] = [
   {
     path: 'projects',
     loadComponent: () => 
-      import('libs/fabui/learning/feature/src/lib/components/projects/projects-page.component').then(m => m.ProjectsPageComponent),
+      import('libs/fabui/sandbox/feature/src/lib/components/projects/projects-page.component').then(m => m.ProjectsPageComponent),
     canActivate: [canActivateWithValidAuthentication],
     data: {
       topBarElements: {
@@ -238,7 +238,7 @@ export const appRoutes: Route[] = [
 Models live in `data-access/src/lib/models/`:
 
 ```typescript
-// libs/fabui/learning/data-access/src/lib/models/project.model.ts
+// libs/fabui/sandbox/data-access/src/lib/models/project.model.ts
 export enum ProjectStatus {
   Active = 'in-progress',
   OnHold = 'on-hold',
@@ -272,7 +272,7 @@ export interface Project {
 Services live in `data-access/src/lib/services/`:
 
 ```typescript
-// libs/fabui/learning/data-access/src/lib/services/projects.service.ts
+// libs/fabui/sandbox/data-access/src/lib/services/projects.service.ts
 import { Injectable } from '@angular/core';
 import { Observable, of, delay } from 'rxjs';
 import { Project } from '../models/project.model';
@@ -408,23 +408,23 @@ When creating a new page, always import Trimble theme first, then shared styles:
 </div>
 ```
 
-**📚 Full Documentation:** See `libs/fabui/learning/feature/src/lib/styles/README.md` for complete usage guide
+**📚 Full Documentation:** See `libs/fabui/sandbox/feature/src/lib/styles/README.md` for complete usage guide
 
 ---
 
 ## ✅ Checklist: Adding a New Feature
 
-- [ ] Create model in `libs/fabui/learning/data-access/src/lib/models/`
-- [ ] Create service in `libs/fabui/learning/data-access/src/lib/services/`
-- [ ] Export model & service in `libs/fabui/learning/data-access/src/index.ts`
-- [ ] Create component folder in `libs/fabui/learning/feature/src/lib/components/[name]/`
+- [ ] Create model in `libs/fabui/sandbox/data-access/src/lib/models/`
+- [ ] Create service in `libs/fabui/sandbox/data-access/src/lib/services/`
+- [ ] Export model & service in `libs/fabui/sandbox/data-access/src/index.ts`
+- [ ] Create component folder in `libs/fabui/sandbox/feature/src/lib/components/[name]/`
 - [ ] Create page component (`[name]-page.component.ts`)
 - [ ] Create feature component with `.ts`, `.html`, `.scss`, `.spec.ts`
 - [ ] **Import Trimble theme** (`@import 'trimbleThemes/theme.scss'`) - REQUIRED (Adrian's approach)
 - [ ] **Import standard page container styles** (`@import '../../styles/page-container'`)
 - [ ] **Use standard background color** (`@include page-container-full` or `$page-background-color`)
 - [ ] Use standardized page header pattern
-- [ ] Export components in `libs/fabui/learning/feature/src/index.ts`
+- [ ] Export components in `libs/fabui/sandbox/feature/src/index.ts`
 - [ ] Add route in `apps/fabui/src/app/app.routes.ts`
 - [ ] Add menu item in `apps/fabui/src/app/module-services/navigation-state.service.ts`
 
@@ -434,10 +434,10 @@ When creating a new page, always import Trimble theme first, then shared styles:
 
 | ❌ Don't | ✅ Do |
 |---------|------|
-| Put models in `apps/fabui/src/app/models/` | Put in `libs/fabui/learning/data-access/src/lib/models/` |
-| Put services in `apps/fabui/src/app/services/` | Put in `libs/fabui/learning/data-access/src/lib/services/` |
-| Put components in `apps/fabui/src/app/` | Put in `libs/fabui/learning/feature/src/lib/components/` |
-| Use relative imports across libs | Use `@hcworkspace/fabui/learning/*` aliases |
+| Put models in `apps/fabui/src/app/models/` | Put in `libs/fabui/sandbox/data-access/src/lib/models/` |
+| Put services in `apps/fabui/src/app/services/` | Put in `libs/fabui/sandbox/data-access/src/lib/services/` |
+| Put components in `apps/fabui/src/app/` | Put in `libs/fabui/sandbox/feature/src/lib/components/` |
+| Use relative imports across libs | Use `@hcworkspace/fabui/sandbox/*` aliases |
 | Forget to export in `index.ts` | Always add barrel exports |
 | Create single component for routes | Use two-component pattern (page + feature) |
 | Hardcode background colors | Import and use `$page-background-color` or `@include page-container-full` |
@@ -459,20 +459,20 @@ When creating a new page, always import Trimble theme first, then shared styles:
 
 ```bash
 # 1. Create model
-touch libs/fabui/learning/data-access/src/lib/models/material.model.ts
+touch libs/fabui/sandbox/data-access/src/lib/models/material.model.ts
 
 # 2. Create service
-touch libs/fabui/learning/data-access/src/lib/services/materials.service.ts
+touch libs/fabui/sandbox/data-access/src/lib/services/materials.service.ts
 
 # 3. Create component folder
-mkdir -p libs/fabui/learning/feature/src/lib/components/materials
+mkdir -p libs/fabui/sandbox/feature/src/lib/components/materials
 
 # 4. Create component files
-touch libs/fabui/learning/feature/src/lib/components/materials/materials-page.component.ts
-touch libs/fabui/learning/feature/src/lib/components/materials/materials.component.ts
-touch libs/fabui/learning/feature/src/lib/components/materials/materials.component.html
-touch libs/fabui/learning/feature/src/lib/components/materials/materials.component.scss
-touch libs/fabui/learning/feature/src/lib/components/materials/materials.component.spec.ts
+touch libs/fabui/sandbox/feature/src/lib/components/materials/materials-page.component.ts
+touch libs/fabui/sandbox/feature/src/lib/components/materials/materials.component.ts
+touch libs/fabui/sandbox/feature/src/lib/components/materials/materials.component.html
+touch libs/fabui/sandbox/feature/src/lib/components/materials/materials.component.scss
+touch libs/fabui/sandbox/feature/src/lib/components/materials/materials.component.spec.ts
 ```
 
 Then:
@@ -554,7 +554,7 @@ export class MyComponent {}
 {
   path: 'projects',
   loadComponent: () => 
-    import('libs/fabui/learning/feature/src/lib/components/projects/projects.component')
+    import('libs/fabui/sandbox/feature/src/lib/components/projects/projects.component')
       .then(m => m.ProjectsComponent)
 }
 ```
@@ -639,5 +639,4 @@ describe('DataAccessFacade', () => {
 
 ---
 
-**Remember:** The `apps/fabui/` directory is just the **application shell**. All real code lives in `libs/fabui/learning/`!
-
+**Remember:** The `apps/fabui/` directory is just the **application shell**. All real code lives in `libs/fabui/sandbox/`!

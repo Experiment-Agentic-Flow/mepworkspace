@@ -1,5 +1,5 @@
 <div class="centerVertical row" style="height: 40px;">
-  @for (entry of columnInfos; track entry) {
+  @for (entry of columnInfos; track entry.fieldName) {
     <div [ngClass]="[isSectionLabel(entry) ? 'status-cell-section' : 'status-cell', 'align-items-center']">
       @if (isSectionLabel(entry)) {
         <div class="status-cell-section-caption">{{getEntryLabel(entry)}}</div>

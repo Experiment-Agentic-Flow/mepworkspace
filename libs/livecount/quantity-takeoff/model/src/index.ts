@@ -3,6 +3,7 @@ export * from './lib/quantity-takeoff-item';
 export * from './lib/quantity-takeoff-item-details';
 export * from './lib/quantity-takeoff-item-quantities';
 export * from './lib/quantity-takeoff-item-type';
+export * from './lib/quantity-takeoff-item-type-category';
 export * from './lib/property-detail';
 export * from './lib/model-3D-identifier';
 export * from './lib/quantity-origin-type';

@@ -1,8 +1,7 @@
-import { Component, OnInit, OnDestroy, AfterViewInit, AfterViewChecked } from "@angular/core";
+import { Component, OnInit, OnDestroy, AfterViewChecked, signal } from "@angular/core";
 import { TranslocoService, TranslocoDirective } from "@jsverse/transloco";
 import { FieldPath, FocusHelper, TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
 import { DataType, SimpleColumnInfo } from "@hcworkspace/ecui/utils-common-model";
-
 import {
   SnackbarService,
   SnackbarEntryMessageType,
@@ -15,7 +14,6 @@ import {
   TableValidateInputField,
   TableGetRowInfo,
   FindState,
-  FindCommandNames,
   TitleBarService,
   TitleBarMode,
   ComboTitleComponent,
@@ -47,7 +45,7 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy, AfterVi
   keyQuantityTypesLoadError: boolean = false;
   keyQuantityTypeColumnInfos: SimpleColumnInfo[] = [];
   selectedKeyQuantityType: KeyQuantityTypeRow;
-  disableCreateButton: boolean;
+  disableCreateButton = signal<boolean>(false);
   
   allKeyQuantityTypes: KeyQuantityTypeRow[] = [];
 
@@ -338,11 +336,7 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy, AfterVi
   }
 
   disableTableCreateButton(isErrorExists: boolean) {
-    if (isErrorExists) {
-      this.disableCreateButton = true;
-    } else if (!isErrorExists) {
-      this.disableCreateButton = false;
-    }
+    this.disableCreateButton.set(isErrorExists);
   }
 
   showSnackbar(
