@@ -54,6 +54,12 @@ describe(CreateCostlibraryComponent.name, () => {
         RouterTestingModule,
         FormsModule,
         HttpClientModule,
+        ChipWbsBoxComponent,
+        MockComponent(ChipComponent),
+        TextInputComponent,
+        InputLabelComponent,
+        TextInputErrorComponent,
+        MockComponent(PrimaryButtonComponent),
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
@@ -69,12 +75,6 @@ describe(CreateCostlibraryComponent.name, () => {
       ],
       declarations: [
         CreateCostlibraryComponent,
-        ChipWbsBoxComponent,
-        MockComponent(ChipComponent),
-        TextInputComponent,
-        TextInputErrorComponent,
-        InputLabelComponent,
-        MockComponent(PrimaryButtonComponent),
       ],
       providers: [
         { provide: Store },
@@ -337,7 +337,7 @@ describe(CreateCostlibraryComponent.name, () => {
     //component.costCenters.push({ id: '1', name: 'east' } as CostCenter);
     component.addCostCenter("test", { addChip: stub } as unknown as ChipWbsBoxComponent);
 
-    expect(component.costCenters.firstOrDefault(cc => cc.name == "test")).toBeTruthy();
+    expect(component.costCenters.find(cc => cc.name == "test")).toBeTruthy();
   });
 
   it('should update placeholder in cost center field', () => {

@@ -164,6 +164,7 @@ export class AnnotationObjectInfo {
       case AnnotationGroupType.manualCountTakeoff:
       case AnnotationGroupType.note:
       case AnnotationGroupType.polygon:
+      case AnnotationGroupType.avoidanceArea:
       case AnnotationGroupType.polygonWorkspace:
       case AnnotationGroupType.rectangle:
       case AnnotationGroupType.rectangularWorkspace:

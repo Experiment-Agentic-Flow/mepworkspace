@@ -2,7 +2,7 @@ import { Inject, Injectable } from "@angular/core";
 import { Actions, createEffect, ofType } from "@ngrx/effects";
 import { CLOSEOUT_HUB_HOST_URI_BASE } from "@hcworkspace/hcui/closeout/tokens";
 import { merge, of } from "rxjs";
-import { catchError, filter, map, mergeMap, switchMap } from "rxjs/operators";
+import { catchError, filter, map, switchMap } from "rxjs/operators";
 import { CloseoutQuote } from "../../models";
 import * as CloseoutActions from './closeout-quotes.actions';
 import {
@@ -94,10 +94,10 @@ export class CloseoutQuotesEffects {
               total: quote.total,
               createdDate: quote.createdDate
             };
-            return CloseoutActions.quoteCreatedSuccess({ quote: quoteData });
+            return CloseoutActions.quoteCreatedSent({ quote: quoteData });
           }),
-          catchError(() => {
-            return of(CloseoutActions.quoteCreatedFailure({ quote: action.quote }));
+          catchError((error) => {
+            return of(CloseoutActions.quoteCreatedFailure({ quoteId: action.quote.id, error }));
           })
         )
       )
@@ -122,8 +122,8 @@ export class CloseoutQuotesEffects {
   updateQuoteCost$ = createEffect(() =>
     this.actions$.pipe(
       ofType(CloseoutActions.updateQuoteCost),
-      switchMap(({ quoteId, cost }) =>
-        this.closeoutQuotesService.updateQuoteCost(quoteId, cost).pipe(
+      switchMap(({ estimateId, quoteId, cost }) =>
+        this.closeoutQuotesService.updateQuoteCost(estimateId, quoteId, cost).pipe(
           map(() =>
             CloseoutActions.updateQuoteCostSent({ quoteId, cost })
           ),
@@ -138,8 +138,8 @@ export class CloseoutQuotesEffects {
   updateQuoteCostAdjustment$ = createEffect(() =>
     this.actions$.pipe(
       ofType(CloseoutActions.updateQuoteCostAdjustment),
-      switchMap(({ quoteId, costAdjPercent, costAdjAmount }) =>
-        this.closeoutQuotesService.updateQuoteCostAdjustment(quoteId, costAdjPercent, costAdjAmount).pipe(
+      switchMap(({ estimateId, quoteId, costAdjPercent, costAdjAmount }) =>
+        this.closeoutQuotesService.updateQuoteCostAdjustment(estimateId, quoteId, costAdjPercent, costAdjAmount).pipe(
           map(() =>
             CloseoutActions.updateQuoteCostAdjustmentSent({ quoteId, costAdjPercent, costAdjAmount })
           ),
@@ -154,8 +154,8 @@ export class CloseoutQuotesEffects {
   updateQuoteTax$ = createEffect(() =>
     this.actions$.pipe(
       ofType(CloseoutActions.updateQuoteTax),
-      switchMap(({ quoteId, tax }) =>
-        this.closeoutQuotesService.updateQuoteTax(quoteId, tax).pipe(
+      switchMap(({ estimateId, quoteId, tax }) =>
+        this.closeoutQuotesService.updateQuoteTax(estimateId, quoteId, tax).pipe(
           map(() =>
             CloseoutActions.updateQuoteTaxSent({ quoteId, tax })
           ),
@@ -167,11 +167,27 @@ export class CloseoutQuotesEffects {
     )
   );
 
+  updateQuoteOverhead$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(CloseoutActions.updateQuoteOverhead),
+      switchMap(({ estimateId, quoteId, overhead }) =>
+        this.closeoutQuotesService.updateQuoteOverhead(estimateId, quoteId, overhead).pipe(
+          map(() =>
+            CloseoutActions.updateQuoteOverheadSent({ quoteId, overhead })
+          ),
+          catchError((error) =>
+            of(CloseoutActions.updateQuoteOverheadFailure({ quoteId, error }))
+          )
+        )
+      )
+    )
+  );
+
   updateQuoteMarkup$ = createEffect(() =>
     this.actions$.pipe(
       ofType(CloseoutActions.updateQuoteMarkup),
-      switchMap(({ quoteId, markup }) =>
-        this.closeoutQuotesService.updateQuoteMarkup(quoteId, markup).pipe(
+      switchMap(({ estimateId, quoteId, markup }) =>
+        this.closeoutQuotesService.updateQuoteMarkup(estimateId, quoteId, markup).pipe(
           map(() =>
             CloseoutActions.updateQuoteMarkupSent({ quoteId, markup })
           ),
@@ -199,41 +215,25 @@ export class CloseoutQuotesEffects {
     )
   );
 
-  updateQuoteOverhead$ = createEffect(() =>
+  updateQuotesDetails$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(CloseoutActions.updateQuoteOverhead),
-      switchMap(({ quoteId, overhead }) =>
-        this.closeoutQuotesService.updateQuoteOverhead(quoteId, overhead).pipe(
-          map(() =>
-            CloseoutActions.updateQuoteOverheadSent({ quoteId, overhead })
+      ofType(CloseoutActions.updateQuotesDetails),
+      switchMap(({ quoteId, description, supplier }) =>
+        this.closeoutQuotesService.updateQuoteDetails(quoteId, description, supplier).pipe(
+          map((quote) =>
+            CloseoutActions.updateQuotesDetailsSuccess({ 
+              quoteId: quote.id, 
+              description: quote.description, 
+              supplier: quote.supplier 
+            })
           ),
           catchError((error) =>
-            of(CloseoutActions.updateQuoteOverheadFailure({ quoteId, error }))
+            of(CloseoutActions.updateQuotesDetailsFailure({ quoteId, error }))
           )
         )
       )
     )
   );
-
-    updateQuotesDetails$ = createEffect(() =>
-      this.actions$.pipe(
-        ofType(CloseoutActions.updateQuotesDetails),
-        switchMap(({ quoteId, description, supplier }) =>
-          this.closeoutQuotesService.updateQuoteDetails(quoteId, description, supplier).pipe(
-            map((quote) =>
-              CloseoutActions.updateQuotesDetailsSuccess({ 
-                quoteId: quote.id, 
-                description: quote.description, 
-                supplier: quote.supplier 
-              })
-            ),
-            catchError((error) =>
-              of(CloseoutActions.updateQuotesDetailsFailure({ error }))
-            )
-          )
-        )
-      )
-    );
 
   // --- SIGNALR HUB FOR QUOTE COST UPDATES ---
   listenToQuoteUpdates$ = createEffect(() =>
@@ -264,7 +264,7 @@ export class CloseoutQuotesEffects {
             )
           );
 
-          const onQuoteCostAdjustmentUpdated$ = hub
+        const onQuoteCostAdjustmentUpdated$ = hub
           .on<{ 
             quoteId: string;
             costAdjPercent?: number;
@@ -284,7 +284,7 @@ export class CloseoutQuotesEffects {
             )
           );
 
-          const onQuoteTaxUpdated$ = hub
+        const onQuoteTaxUpdated$ = hub
           .on<{ quoteId: string; tax: number; netCost: number; quoteTotal: number }>('QuoteTaxUpdated')
           .pipe(
             map((payload) =>
@@ -297,7 +297,7 @@ export class CloseoutQuotesEffects {
             )
           );
           
-          const onQuoteMarkupUpdated$ = hub
+        const onQuoteMarkupUpdated$ = hub
           .on<{ quoteId: string; markup: number; netCost: number; quoteTotal: number }>('QuoteMarkupUpdated')
           .pipe(
             map((payload) =>
@@ -310,7 +310,7 @@ export class CloseoutQuotesEffects {
             )
           );
 
-          const onQuoteOverheadUpdated$ = hub
+        const onQuoteOverheadUpdated$ = hub
           .on<{ quoteId: string; overhead: number; netCost: number; quoteTotal: number }>('QuoteOverheadUpdated')
           .pipe(
             map((payload) =>
@@ -334,13 +334,57 @@ export class CloseoutQuotesEffects {
               }),
             )
           );
+          
+        const onQuoteCreated$ = hub
+          .on<{ 
+            quote: CloseoutQuote;
+          }>('QuoteCreated')
+          .pipe(
+            map((payload) =>
+              CloseoutActions.quoteCreatedSuccess({
+                quote: payload.quote
+              }),
+            )
+          );
 
-        // Listen for errors (optional, if server emits a QuoteCostUpdateError event)
-        const onQuoteUpdateError$ = hub
+        // Listen for errors
+        const onQuoteCostUpdateError$ = hub
           .on<{ quoteId: string; error: any }>('QuoteCostUpdateError')
           .pipe(
             map((payload) =>
               CloseoutActions.updateQuoteCostFailure({ quoteId: payload.quoteId, error: payload.error })
+            )
+          );
+
+        const onQuoteCostAdjustmentUpdateError$ = hub
+          .on<{ quoteId: string; error: any }>('QuoteCostAdjustmentUpdateError')
+          .pipe(
+            map((payload) =>
+              CloseoutActions.updateQuoteCostAdjustmentFailure({ quoteId: payload.quoteId, error: payload.error })
+            )
+          );
+          
+        const onQuoteTaxUpdateError$ = hub
+          .on<{ quoteId: string; error: any }>('QuoteTaxUpdateError')
+          .pipe(
+            map((payload) =>
+              CloseoutActions.updateQuoteTaxFailure({ quoteId: payload.quoteId, error: payload.error })
+            )
+          );
+
+        const onQuoteOverheadUpdateError$ = hub
+          .on<{ quoteId: string; error: any }>('QuoteOverheadUpdateError')
+          .pipe(
+            map((payload) =>
+              CloseoutActions.updateQuoteOverheadFailure({ quoteId: payload.quoteId, error: payload.error })
+            )
+          );
+
+        const onQuoteMarkupUpdateError$ = hub
+          .on<{ quoteId: string; error: any }>('QuoteMarkupUpdateError')
+          .pipe(
+            map((payload) =>
+              CloseoutActions.updateQuoteMarkupFailure({ quoteId: payload.quoteId, error: payload.error })
             )
           );
 
@@ -352,15 +396,29 @@ export class CloseoutQuotesEffects {
             )
           );
 
+        const onQuoteCreateError$ = hub
+          .on<{ quoteId: string; error: any }>('QuoteCreateError')
+          .pipe(
+            map((payload) =>
+              CloseoutActions.quoteCreatedFailure({ quoteId: payload.quoteId, error: payload.error })
+            )
+          );
+
         return merge(
           onQuoteCostUpdated$,
           onQuoteCostAdjustmentUpdated$,
           onQuoteTaxUpdated$,
+          onQuoteOverheadUpdated$,
           onQuoteMarkupUpdated$,
           onQuoteDeleted$,
-          onQuoteOverheadUpdated$,
-          onQuoteUpdateError$,
+          onQuoteCreated$,
+          onQuoteCostUpdateError$,
+          onQuoteCostAdjustmentUpdateError$,
+          onQuoteTaxUpdateError$,
+          onQuoteOverheadUpdateError$,
+          onQuoteMarkupUpdateError$,
           onQuoteDeleteError$,
+          onQuoteCreateError$,
           of(ngrxSignalr.startSignalRHub(hub))
         );
       })

@@ -7,8 +7,9 @@ import { BrowserModule } from "@angular/platform-browser";
 import { AppRoutingModule } from "./app-routing.module";
 import { RouterModule } from "@angular/router";
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
-import { AdminAssistPortalLoginFeatureModule, LoginOrchestrationStateServiceInterface } from '@hcworkspace/admin-assist-portal/login/feature';
-import { AdminAssistPortalHomeFeatureModule } from "@hcworkspace/admin-assist-portal/home/feature";
+import { AdminAssistPortalLoginFeatureModule, LoginStateServiceInterface } from '@hcworkspace/admin-assist-portal/login/feature';
+import { AdminAssistPortalHomeFeatureModule, HomeStateServiceInterface } from "@hcworkspace/admin-assist-portal/home/feature";
+import { AdminAssistPortalBranchSearchFeatureModule, BranchSearchStateServiceInterface } from "@hcworkspace/admin-assist-portal/branch-search/feature";
 import { ModusAngularComponentsModule } from '@trimble-oss/moduswebcomponents-angular';
 import { TranslocoModule, provideTransloco } from '@jsverse/transloco';
 import { TranslocoLocaleModule, provideTranslocoLocale } from '@jsverse/transloco-locale';
@@ -28,7 +29,11 @@ import { CommonModule } from "@angular/common";
 import { LoginOrchestrationEffects } from "./+state/login-orchestration/login-orchestration.effects";
 import { AppEndpointModule } from "./app-endpoint.module";
 import * as loginReducer from './+state/login-orchestration/login-orchestration.reducer';
+import * as adminReducer from './+state/admin-assist/admin-assist.reducer';
 import { loginOrchestrationReducer } from "./+state/login-orchestration/login-orchestration.reducer";
+import { adminAssistReducer } from "./+state/admin-assist/admin-assist.reducer";
+import { AdminAssistEffects } from "./+state/admin-assist/admin-assist.effects";
+import { AdminAssistStateService } from "./module-services/admin-assist-state.service";
 
 @NgModule({
   declarations: [AppComponent],
@@ -52,9 +57,17 @@ import { loginOrchestrationReducer } from "./+state/login-orchestration/login-or
     }),
     provideTranslocoLocale(),
     { 
-      provide: LoginOrchestrationStateServiceInterface, 
+      provide: LoginStateServiceInterface, 
       useExisting: LoginOrchestrationStateService 
     },
+    { 
+      provide: HomeStateServiceInterface, 
+      useExisting: AdminAssistStateService 
+    },
+    { 
+      provide: BranchSearchStateServiceInterface, 
+      useExisting: AdminAssistStateService 
+    }
   ],
   imports: [
     AppEndpointModule,
@@ -73,7 +86,8 @@ import { loginOrchestrationReducer } from "./+state/login-orchestration/login-or
       },
     }),
     StoreModule.forFeature(loginReducer.LOGIN_ORCHESTRATION_FEATURE_KEY, loginOrchestrationReducer),
-    EffectsModule.forRoot([LoginOrchestrationEffects, MepAuthenticateEffects]),
+    StoreModule.forFeature(adminReducer.ADMIN_ASSIST_FEATURE_KEY, adminAssistReducer),
+    EffectsModule.forRoot([LoginOrchestrationEffects, MepAuthenticateEffects, AdminAssistEffects]),
     !env.environment.production ? StoreDevtoolsModule.instrument({connectInZone: true}) : [],
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
     TranslocoModule,
@@ -81,7 +95,8 @@ import { loginOrchestrationReducer } from "./+state/login-orchestration/login-or
     BrowserAnimationsModule,
     ModusAngularComponentsModule,
     AdminAssistPortalLoginFeatureModule,
-    AdminAssistPortalHomeFeatureModule
+    AdminAssistPortalHomeFeatureModule,
+    AdminAssistPortalBranchSearchFeatureModule
   ],
   bootstrap: [AppComponent],
 })

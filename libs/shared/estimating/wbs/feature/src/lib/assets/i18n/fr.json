@@ -24,11 +24,13 @@
     "WorkBreakdown2": "Système",
     "WorkBreakdown3": "Phase",
     "WorkBreakdown4": "Zone",
+    "WorkBreakdown5": "Subdivision 1",
+    "WorkBreakdown6": "Subdivision 2",
     "emptyCategory": "Veuillez ajouter une étiquette à cette catégorie"
   },
   "wbsInfoMessage": {
     "companyWbsInfo": "Les subdivisions du travail de l'entreprise seront automatiquement copiées dans toutes les nouvelles offres lors de leur création.",
     "estimateWbsInfo": "Les subdivisions de travail s'appliquent uniquement à cette estimation. Pour modifier vos subdivisions globales, allez dans {{boldPart}}.",
     "estimateWbsInfoBoldPart": "Mes catalogues > Subdivision"
-  } 
+  }
 }

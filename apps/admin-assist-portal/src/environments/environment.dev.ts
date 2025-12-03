@@ -13,5 +13,6 @@ export const environment: IEnvironment = {
   type: 'dev',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB' },
   tradeServiceUrl: 'https://tsl.dev.tradeservice.com/',
-  myProfileUrl: 'https://stage.myprofile.trimblecloud.com/home'
+  myProfileUrl: 'https://stage.myprofile.trimblecloud.com/home',
+  sourcingReportsUrl: 'http://az-d-w-app-01/sourcing'
 };

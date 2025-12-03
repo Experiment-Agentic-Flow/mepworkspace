@@ -1,0 +1,111 @@
+// Note: Library components use direct color values
+
+.page-container {
+  background-color: #f9fafb;
+  padding: 1.5rem 2rem 3rem 2rem;
+  min-height: 100vh;
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.page-header {
+  margin-bottom: 1.5rem;
+  
+  .header-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+    
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: #252a2e;
+      margin: 0 0 0.25rem 0;
+    }
+    
+    .subtitle {
+      font-size: 0.875rem;
+      color: #6a6e79;
+      margin: 0;
+    }
+  }
+}
+
+.content {
+  .dashboard-flex-container {
+    display: flex;
+    margin: 10px;
+    padding: 8px;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+
+    .dashboard-card {
+      margin: 8px;
+      padding: 8px;
+      height: 140px;
+      width: 100%;
+      max-width: 350px;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      transition: box-shadow 0.3s ease;
+
+      &:hover {
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+      }
+    }
+  }
+
+  .dashboard-container {
+    margin: 10px;
+    width: 100%;
+    max-width: 800px;
+    padding: 8px;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+  }
+
+  .dashboard-bar-container {
+    height: 230px;
+    width: 200px;
+    max-width: 200px;
+  }
+
+  .dashboard-bar {
+    height: 225px;
+  }
+
+  #chartName {
+    width: 200px;
+    text-align: center;
+    font-size: 10px;
+    font-weight: 700;
+  }
+}
+
+:host ::ng-deep {
+  .dxc-axes-group {
+    display: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .page-container {
+    padding: 1rem;
+    padding-bottom: 3rem;
+  }
+  
+  .content {
+    .dashboard-flex-container {
+      flex-direction: column;
+      
+      .dashboard-card {
+        max-width: 100%;
+      }
+    }
+    
+    .dashboard-container {
+      max-width: 100%;
+    }
+  }
+}

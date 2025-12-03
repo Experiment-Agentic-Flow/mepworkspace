@@ -7,11 +7,7 @@ import {
   CrudOperation,
   LengthTakeoffAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import {
-  AnnotationQuantityProcessor,
-  AnnotationSerializer,
-  SerializedAnnotationObject,
-} from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationQuantityProcessor, AnnotationSerializer } from '@hcworkspace/shared/estimating/annotations/util';
 import {
   AnnotationToDeleteInfo,
   FabricAnnotation,
@@ -23,7 +19,6 @@ import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-take
 import { FabricAction } from '../models/fabric-action.enum';
 import { FabricAnnotationConverter } from './fabric-annotation-converter';
 import Selector from './selector';
-import { ObjectUtils } from './utilities.object';
 import WorkspaceUtil from './utilities.workspace';
 
 /**
@@ -42,26 +37,6 @@ export default class AnnotationSaveProcessor {
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private workspaceUtil: WorkspaceUtil
   ) {}
-
-  serializeObject(objectToSerialize): SerializedAnnotationObject {
-    if (objectToSerialize.id === undefined) {
-      objectToSerialize.id = ObjectUtils.generateGuid();
-    }
-
-    return this.annotationSerializer.serializeObject(objectToSerialize);
-  }
-
-  /**
-   * Serializes all fabricjs objects into a format for saving in the database.
-   */
-  serializeAllObjects(objectsToSerialize: any[]): SerializedAnnotationObject[] {
-    const objects: SerializedAnnotationObject[] = [];
-    objectsToSerialize.forEach((obj) => {
-      const object = this.serializeObject(obj);
-      objects.push(object);
-    });
-    return objects;
-  }
 
   saveAnnotationObjects(objectsToSave: FabricAnnotation[], options: CanvasDataSaveOptions) {
     const groups = this.fabricAnnotationConverter.toAnnotationGroups(objectsToSave);

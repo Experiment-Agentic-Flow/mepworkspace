@@ -1,17 +1,20 @@
 import { Component, Input, Output, EventEmitter, AfterViewChecked } from '@angular/core';
-import { TranslocoService } from '@jsverse/transloco';
+import { TranslocoService, TranslocoDirective } from '@jsverse/transloco';
 import { EditingViewSortInfo } from '../group-sort-model';
 import { Guid } from 'guid-typescript';
 import { DisplayCategory, FocusHelper, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import { DataType, FieldInfo } from '@hcworkspace/ecui/utils-common-model';
 import { GroupMode, ViewSortInfo } from '../../../view/view-info';
-import { EmptyStateData } from '../../empty-state/empty-state.component';
+import { EmptyStateData, EmptyStateComponent } from '../../empty-state/empty-state.component';
+import { ClickOnEnterOrSpaceDirective } from '@hcworkspace/ecui/utils-common';
+import { NgClass } from '@angular/common';
+import { GroupSortRowComponent } from '../group-sort-row/group-sort-row.component';
 
 @Component({
   selector: 'twineworkspace-group-sort-panel',
   templateUrl: './group-sort-panel.component.html',
   styleUrls: ['./group-sort-panel.component.scss'],
-  standalone: false
+  imports: [TranslocoDirective, ClickOnEnterOrSpaceDirective, NgClass, EmptyStateComponent, GroupSortRowComponent]
 })
 export class GroupSortPanelComponent implements AfterViewChecked {
 
@@ -81,7 +84,7 @@ export class GroupSortPanelComponent implements AfterViewChecked {
   }
 
   get hasNewSortRow(): boolean {
-    return this.allEditingViewSortInfo.any(
+    return this.allEditingViewSortInfo.some(
       sortItem => sortItem.isNewSortRow
     );
   }

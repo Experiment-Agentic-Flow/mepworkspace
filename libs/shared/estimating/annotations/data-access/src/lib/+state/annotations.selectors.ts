@@ -446,6 +446,19 @@ export class AnnotationsSelectors {
         return false;
       }
 
+      const groupType = group.annotations[0].groupType;
+
+      if (groupType === AnnotationGroupType.pathway && !baseFilters.pathways[group.customDescription]?.checked) {
+        return false;
+      }
+
+      if (
+        groupType === AnnotationGroupType.avoidanceArea &&
+        !baseFilters.avoidanceAreas[group.customDescription]?.checked
+      ) {
+        return false;
+      }
+
       if (this.isNonTakeoff(group)) {
         if (!baseFilters.isNonTakeoffChecked) {
           return false;

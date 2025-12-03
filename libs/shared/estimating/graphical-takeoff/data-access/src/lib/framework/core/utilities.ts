@@ -205,7 +205,8 @@ export default class Utilities implements OnDestroy {
         object.lockMovementY = Boolean(object.locked);
         break;
       }
-      case AnnotationType.polygon: {
+      case AnnotationType.polygon:
+      case AnnotationType.avoidanceArea: {
         object.hasControls = object.hasBorders = false;
         object.objectCaching = false;
         object.hasRotatingPoint = false;
@@ -388,7 +389,6 @@ export default class Utilities implements OnDestroy {
       if (p.groupType !== MiscFabricGroupType.scaleCalibration && p.groupType !== 'arrow') {
         //things we don't need the line length displayed
         if (line2.decorations) {
-          line2.updateDecorations(true);
           line2.showDecorations(true);
         }
       }
@@ -409,7 +409,6 @@ export default class Utilities implements OnDestroy {
       if (p.groupType !== MiscFabricGroupType.scaleCalibration && p.groupType !== 'arrow') {
         //things we don't need the line length displayed
         if (line1.decorations) {
-          line1.updateDecorations(true);
           line1.showDecorations(true);
         }
       }
@@ -611,10 +610,14 @@ export default class Utilities implements OnDestroy {
     if (obj.type === 'line') {
       const isDimensionLine = obj.groupType === AnnotationGroupType.dimension;
 
-      if ((isDimensionLine || Config.showSegmentLength) && obj.counted && obj.length > 0 && !obj.isIsometric) {
+      if (
+        (isDimensionLine || this.decoration.showHorizontalLengths === 'whenSelected') &&
+        obj.counted &&
+        obj.length > 0 &&
+        !obj.isIsometric
+      ) {
         if (!obj.decorations) {
-          const objectLengthFormatted = this.localizationUtilities.localizeNumber(obj.length);
-          const lengthTextObj = this.decoration.drawLengthText(objectLengthFormatted, { groupType: obj.groupType });
+          const lengthTextObj = this.decoration.drawLengthText();
           this.decoration.attach(obj, lengthTextObj, isDimensionLine);
         }
 
@@ -630,7 +633,6 @@ export default class Utilities implements OnDestroy {
     }
 
     if (showDecorations) {
-      obj.updateDecorations();
       obj.visibleDecorations = true;
       obj.showDecorations(true);
     }

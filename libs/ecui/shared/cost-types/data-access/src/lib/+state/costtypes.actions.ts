@@ -3,7 +3,7 @@ import { Action } from '@ngrx/store';
 //import { CostType } from './costtypes.reducer';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { CostTypeDto } from '../models/dto/costtype';
+import { CostTypeDto } from '@hcworkspace/ecui/shared/cost-types/model';
 
 export enum CosttypesActionTypes {
   LoadCosttypes = '[Costtypes] Load Costtypes',

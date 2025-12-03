@@ -46,7 +46,11 @@ export class AllJobsPageConfig implements JobsPageConfig {
     this.allowReorderingResizingAndSorting(createdDate);
     createdDate.sortOrder = 'desc';
 
-    return [name, projectName, createdBy, createdDate];
+    const lastOpenedDate = this.columnDefinitions.lastOpenedDate;
+    this.allowReorderingResizingAndSorting(lastOpenedDate);
+
+
+    return [name, projectName, createdBy, createdDate, lastOpenedDate];
   }
 
   private allowReorderingResizingAndSorting(column: MEPColumnOptions) {

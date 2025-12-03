@@ -6,10 +6,9 @@ import { TakeoffOrchestratorAction } from '@hcworkspace/takeoff/orchestrator/dat
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { map, switchMap, withLatestFrom } from 'rxjs/operators';
+import { HVACContentProviderFactory } from '../services/hvac-content-provider-factory';
 import * as HvacTakeoffAction from './hvac-takeoff.actions';
 import * as HvacTakeoffQuery from './hvac-takeoff.selectors';
-import { ContentProvider } from '@hcworkspace/data-models/estimate-models';
-import { HVACContentProviderFactory } from '../services/hvac-content-provider-factory';
 
 @Injectable()
 export class HvacTakeoffEffects {
@@ -44,11 +43,9 @@ export class HvacTakeoffEffects {
       map(([action, state]) => {
         const line: Partial<EstimateLineItem> = {
           catalog: Catalog.Custom,
-          drawingId: action.annotationGroups?.[0]?.drawingId, // The line item will use the drawingId from the annotation group if available
         };
         return TakeoffOrchestratorAction.generateLineItem({
           estimateLineItem: line,
-          annotationGroups: action?.annotationGroups,
         });
       })
     )

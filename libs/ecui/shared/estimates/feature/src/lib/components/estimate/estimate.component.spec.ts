@@ -20,9 +20,9 @@ import {
   CostLibrariesFacade,
   DuplicateImage,
   AssembliesFacade,
-  CostCategory,
   BrowserListItem,
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { CostCategory } from "@hcworkspace/ecui/shared/cost-types/model";
 import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';
 import { ItemDto, CostLibraryItemService } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { UnitRepository, UnitsFacade } from '@hcworkspace/ecui/shared/units/data-access';
@@ -37,7 +37,8 @@ import {
   MEPEstimate,
   MEPEstimateCustomPayload,
 } from '@hcworkspace/ecui/shared/estimates/data-access';
-import { CosttypeService, CostTypeDto } from '@hcworkspace/ecui/shared/cost-types/data-access';
+import { CosttypeService } from '@hcworkspace/ecui/shared/cost-types/data-access';
+import { CostTypeDto } from '@hcworkspace/ecui/shared/cost-types/model';
 import { StateService } from '../../application-services/state.service';
 import { EstimateInfoComponent } from './estimate-info/estimate-info.component';
 import { WbsCreateComponent } from '@hcworkspace/ecui/shared/work-breakdown-structures/feature';
@@ -113,7 +114,7 @@ import {
   TakeoffCalculatorState,
   TakeoffCalculatorMessageKey
 } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
-import { StateService as EcuiUiCommonStateService } from 'libs/ecui/ui-common/src/lib/application-services/state.service';
+import { StateService as EcuiUiCommonStateService } from '@hcworkspace/ecui/ui-common';
 import { ChooseCrewComponent, SharedLabEqDbFeatureModule } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
 import { LaborEquipDatabasesConfig, SharedLabEqDbDataAccessModule } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { LabEqDbsFacadeStub } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access-testing';
@@ -179,7 +180,12 @@ export async function estCompBeforeEachAsync() {
   };
   const estimateServiceStub = <any>{
     getById(id: string) {
-      return of({ id: id });
+      const estimate = new MEPEstimateDto();
+      estimate.id = id;
+      estimate.name = `Estimate ${id}`;
+      estimate.projectId = id;
+      estimate.createdDate = new Date();
+      return of(estimate);
     },
     update(dto: any) {
       return of(dto);
@@ -318,9 +324,9 @@ export async function estCompBeforeEachAsync() {
       SharedLabEqDbDataAccessModule.forRoot(new LaborEquipDatabasesConfig()),
       SharedLabEqDbFeatureModule,
       EffectsModule.forRoot([]),
-      ],
-    declarations: [
       FormatDatePipe,
+    ],
+    declarations: [      
       EstimateComponent,
       WjMenu,
       WjContextMenu,
@@ -386,6 +392,8 @@ export function setupGrid(component: EstimateComponent) {
   const estimate = new MEPEstimateDto();
   estimate.id = '1';
   estimate.name = 'test';
+  estimate.projectId = '1';
+  estimate.createdDate = new Date();
 
   const esSvc = TestBed.inject(EstimateService);
   spyOn(esSvc, 'getById').and.returnValue(of(estimate) as any);
@@ -397,7 +405,7 @@ export function setupGrid(component: EstimateComponent) {
   // REQUIRED or VS will have null grid wrapper
   component.spreadsheet.initializeGrid();
 
-  component.loadEstimateFromId(estimate.id);
+  component.loadEstimateData(estimate.id, estimate.projectId);
 }
 
 export function setupRows(numRows: number, component: EstimateComponent) {
@@ -448,27 +456,6 @@ describe('EstimateComponent', () => {
     expect(component.editEstimateDialogStyle).toBeTruthy();
     expect(component.chooseModalStyle).toBeTruthy();
     component.onFocus(undefined);
-  });
-
-  it('initialize', () => {
-    component.viewInfoLoader.setDefaultViewId('none');
-    component.initialize();
-
-    expect(component.selectedEstimateViewId).toBe(ViewInfoKeys.Takeoff);
-    expect(component.views.length).toBe(10);
-    expect(component.views.filter((v) => v.type === ViewInfoType.TrimbleSupplied).length).toBe(10);
-    expect(component.views[0].id).toBe(ViewInfoKeys.Takeoff);
-    expect(component.views[0].type).toBe(ViewInfoType.TrimbleSupplied);
-
-    component.estimate = new Estimate("1");
-    component.estimate.projectId = '1';
-    component.initialize();
-    expect(component.estimate).toBeDefined();
-
-    spyOn(component.viewInfoLoader.projectViewService, 'getForProject').and.returnValue(throwError('error') as any);
-    component.initialize();
-
-    expect(component.changeHelper.groups).toBeDefined();
   });
 
   describe('ngOnInit', () => {  
@@ -701,33 +688,68 @@ describe('EstimateComponent', () => {
         );
       });
     });
+
+    it('should request estimate data on init', () => {
+      const router = TestBed.inject(Router);
+      spyOnProperty(router, 'url', 'get').and.returnValue('/projects/1/estimates/2');
+      const estimate = new MEPEstimateDto();
+      estimate.id = '2';
+      estimate.projectId = '1';
+      estimate.name = 'estimate';
+      estimate.createdDate = new Date();
+      const estimateService = TestBed.inject(EstimateService);
+      const getByIdSpy = spyOn(estimateService, 'getById').and.returnValue(of(estimate) as any);
+      const multiWindowManager = TestBed.inject(MultiWindowManager) as any;
+      multiWindowManager.registerAsListener.calls.reset();
+      const viewState = TestBed.inject(ViewState);
+      const clearGridRowsSpy = spyOn(viewState, 'clearGridRows').and.stub();
+      const resetSpy = spyOn(component, 'resetForEstimate').and.stub();
+
+      component.ngOnInit();
+
+      expect(getByIdSpy).toHaveBeenCalledWith('2');
+      expect(multiWindowManager.registerAsListener).toHaveBeenCalledWith('2');
+      expect(clearGridRowsSpy).toHaveBeenCalled();
+      expect(resetSpy).toHaveBeenCalled();
+      expect((component as any).deleted).toBeFalse();
+    });
+
+    it('should not request estimate data on init when estimate is deleted', () => {
+      const router = TestBed.inject(Router);
+      spyOnProperty(router, 'url', 'get').and.returnValue('/projects/1/estimates/2');
+      const estimateService = TestBed.inject(EstimateService);
+      const getByIdSpy = spyOn(estimateService, 'getById').and.returnValue(of(undefined) as any);
+
+      component.ngOnInit();
+
+      expect(getByIdSpy).toHaveBeenCalledWith('2');
+      expect((component as any).deleted).toBeTrue();
+    });
   });
 
-  it('loadEstimateFromId', fakeAsync(() => {
+  it('loadEstimateData', fakeAsync(() => {
     const ctMat = new CostTypeDto();
     ctMat.name = 'Material';
     ctMat.code = 'Material';
     ctMat.id = '1';
 
     const ctSvc = TestBed.inject(CosttypeService);
-    const spy1 = spyOn(ctSvc, 'getAllCostTypes').and.returnValue(of([ctMat]) as any);
+    const getAllCostTypesSpy = spyOn(ctSvc, 'getAllCostTypes').and.returnValue(of([ctMat]) as any);
 
     const wbsSrv = TestBed.inject(WbsLoadSaveService);
-    const spy2 = spyOn(wbsSrv, 'getWbsHierarchies').and.returnValue(of([]) as any);
+    const getWbsHierarchiesSpy = spyOn(wbsSrv, 'getWbsHierarchies').and.returnValue(of([]) as any);
 
     const mepEstimateDto = new MEPEstimateDto();
     mepEstimateDto.id = '1';
     mepEstimateDto.name = 'test';
     mepEstimateDto.createdDate = new Date();
     mepEstimateDto.modifiedDate = null;
+    mepEstimateDto.projectId = '1';
 
     const payload = new MEPEstimateCustomPayload();
     payload.jobEstimate.jobSize = 3000;
     payload.jobEstimate.jobUnit = 'm2';
     mepEstimateDto.customPayload = payload.toString();
-
-    const esSvc = TestBed.inject(EstimateService);
-    const spy4 = spyOn(esSvc, 'getById').and.returnValue(of(mepEstimateDto) as any);
 
     const ci1 = new CostItem(mepEstimateDto.id, '1');
 
@@ -740,22 +762,26 @@ describe('EstimateComponent', () => {
     result.push(item);
 
     const eiSvc = TestBed.inject(EstimateItemService);
-    const spy5 = spyOn(eiSvc, 'getByEstimateId').and.returnValue(of(result) as any);
+    const getByEstimateIdSpy = spyOn(eiSvc, 'getByEstimateId').and.returnValue(of(result) as any);
 
-    // ugghhh
+    const projectViewSvc = TestBed.inject(ProjectViewService);
+    const getProjectViewsSpy = spyOn(projectViewSvc, 'getForProject').and.returnValue(of([]) as any);
+
     component.viewState.noWaitForGrid = true;
+    (component as any).setEstimateMetadata(mepEstimateDto);
 
-    component.loadEstimateFromId(mepEstimateDto.id);
+    component.loadEstimateData(mepEstimateDto.id, mepEstimateDto.projectId);
     tick(1000);
-    expect(spy1).toHaveBeenCalled();
-    expect(spy2).toHaveBeenCalled();
-    expect(spy4).toHaveBeenCalled();
-    expect(spy5).toHaveBeenCalled();
+    expect(getAllCostTypesSpy).toHaveBeenCalled();
+    expect(getWbsHierarchiesSpy).toHaveBeenCalled();
+    expect(getByEstimateIdSpy).toHaveBeenCalled();
+    expect(getProjectViewsSpy).toHaveBeenCalledWith(mepEstimateDto.projectId);
 
     expect(component.spinnerLoading()).toBeFalsy();
     expect(component.estimate).toBeDefined();
     expect(component.estimate.id).toBe(mepEstimateDto.id);
     expect(component.estimate.name).toBe('test');
+    expect(component.projectViews).toEqual([]);
 
     expect(component.estimate.estimateInfo).toBeDefined();
     expect(component.estimate.estimateInfo.sections.jobEstimate.jobUnit).toBe('m2');
@@ -774,6 +800,7 @@ describe('EstimateComponent', () => {
     meDto.id = '1';
     meDto.name = 'test';
     meDto.projectId = '1';
+    meDto.createdDate = new Date();
     const esSvc = TestBed.inject(EstimateService);
     spyOn(esSvc, 'getById').and.returnValue(of(meDto) as any);
 
@@ -781,7 +808,8 @@ describe('EstimateComponent', () => {
     const eiSvc = TestBed.inject(EstimateItemService);
     spyOn(eiSvc, 'getByEstimateId').and.returnValue(of(result) as any);
 
-    component.loadEstimateFromId('1');
+    (component as any).setEstimateMetadata(meDto);
+    component.loadEstimateData('1', meDto.projectId);
 
     const estimateItems: EstimateItem[] = [new EstimateItem(component.estimate, 'ei1')];
 
@@ -1142,6 +1170,19 @@ describe('EstimateComponent', () => {
     let row4 = component.viewState.getRowAtIndex(4);
     let estimateItem4 = row4.dataItem as EstimateItem;
     estimateItem4.isNormalItem = false;
+    component.moveToQuantifyNextPrevEstimateItem(3, false);
+    cellIndexes = component.viewState.getSelectedCellIndexes();
+    expect(cellIndexes[0].rowIndex).toBe(5);
+
+    component.moveToQuantifyNextPrevEstimateItem(5, true);
+    cellIndexes = component.viewState.getSelectedCellIndexes();
+    expect(cellIndexes[0].rowIndex).toBe(3);
+
+    let estimateItemCombined = new EstimateItemGroupRow(component.estimate, "cti");
+    estimateItemCombined.groupType = ViewRecGroupType.CombinedTotal;
+
+    row4.dataItem = estimateItemCombined; 
+
     component.moveToQuantifyNextPrevEstimateItem(3, false);
     cellIndexes = component.viewState.getSelectedCellIndexes();
     expect(cellIndexes[0].rowIndex).toBe(5);

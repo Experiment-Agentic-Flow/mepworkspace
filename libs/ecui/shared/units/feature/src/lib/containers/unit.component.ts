@@ -5,7 +5,7 @@ import { UnitSystem as UnitSystemVM } from '@hcworkspace/ecui/shared/units/data-
 import { UnitType as UnitTypeVM } from '@hcworkspace/ecui/shared/units/data-access';
 import { Subject } from 'rxjs';
 import { takeUntil, filter } from 'rxjs/operators';
-import { TranslocoService } from '@jsverse/transloco';
+import { TranslocoService, TranslocoDirective } from '@jsverse/transloco';
 import {
   BsSimpleModalComponent,
   SnackbarService,
@@ -16,18 +16,30 @@ import {
   BreadcrumbItem,
   TitleBarService,
   TitleBarMode,
-  SearchState
+  SearchState,
+  SectionHeaderComponent,
+  BreadcrumbComponent,
+  ButtonGroupComponent,
+  BsComboBoxComponent,
+  IconButtonComponent,
+  PrimaryButtonComponent,
+  SortingColumnHeaderComponent,
+  SpinnerComponent
 } from '@hcworkspace/ecui/ui-common';
-import { FieldPath, FieldUtils, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
+import { FieldPath, FieldUtils, TranslationLanguageChanged, NonDeletedPipe } from '@hcworkspace/ecui/utils-common';
 import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { UnitDto, UnitTypeDto } from '@hcworkspace/ecui/shared/units/data-access';
-import { UnitTypeTypeName } from '../../../../data-access/src/lib/models/dto/unittype';
-import { UnitSystemName } from '../../../../data-access/src/lib/models/dto/unitsystem';
+import { UnitTypeTypeName } from '@hcworkspace/ecui/shared/units/data-access';
+import { UnitSystemName } from '@hcworkspace/ecui/shared/units/data-access';
+
+import { ComboTitleComponent } from '@hcworkspace/ecui/ui-common';
+import { UnitRowContainerComponent } from '../components/unit-row-container/unit-row-container.component';
+
 @Component({
   selector: 'twineworkspace-units',
   templateUrl: './unit.component.html',
   styleUrls: ['./unit.component.scss'],
-  standalone: false
+  imports: [TranslocoDirective, ComboTitleComponent, SectionHeaderComponent, BreadcrumbComponent, ButtonGroupComponent, BsComboBoxComponent, IconButtonComponent, PrimaryButtonComponent, SortingColumnHeaderComponent, UnitRowContainerComponent, SpinnerComponent, BsSimpleModalComponent, NonDeletedPipe]
 })
 export class UnitComponent implements OnInit, OnDestroy {
   @ViewChild('unitCantDeleteModal') unitCantDeleteModal: BsSimpleModalComponent;
@@ -72,12 +84,6 @@ export class UnitComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.unitsFacade.allUnitOfMeasureAndMetadata$.pipe(takeUntil(this.unsubscribe)).subscribe(results => {
       if (results) {
-        results.unitType.forEach(ut => UnitTypeDto.transitionRepair(ut));
-
-        results.uom.forEach(elem => { 
-          UnitDto.transitionRepair(elem, results.uom, results.unitType);
-        });
-
         // do unitSystems and unitTypes first!!!
         this.unitSystems = results.unitSystem.map(dto => {
           const unitSystem = new UnitSystemVM();
@@ -243,7 +249,7 @@ export class UnitComponent implements OnInit, OnDestroy {
   }
 
   get hasUnitError(): boolean {
-    return this.allUnitRows.any(
+    return this.allUnitRows.some(
       unit => !unit.unit.isDeleted && (unit.isNewUnit || unit.unitHasError || unit.pendingDelete || unit.pendingRestore)
     );
   }

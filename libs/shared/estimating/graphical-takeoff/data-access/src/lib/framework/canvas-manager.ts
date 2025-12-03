@@ -215,7 +215,8 @@ export class CanvasManager {
     snapAngles: number[];
     detached: boolean;
     polarCountEnabled?: boolean;
-    showAdderAndElevation?: boolean;
+    showVerticalLengths?: Decoration['showVerticalLengths'];
+    showHorizontalLengths?: Decoration['showHorizontalLengths'];
     perimeterText: string;
     areaText: string;
     stickyNoteText: string;
@@ -236,6 +237,7 @@ export class CanvasManager {
       fireRightClick: true,
       fireMiddleClick: true,
       selection: true,
+      selectionFullyContained: true,
       selectionKey: 'ctrlKey',
     };
     ActiveCanvas.canvas = new fabric.MepCanvas(options.canvasId, canvasOptions);
@@ -250,7 +252,8 @@ export class CanvasManager {
     ActiveUser.user.id = options.activeUserId;
     ActiveUser.user.name = options.activeUserName;
     Config.snapAngles = options.snapAngles;
-    Config.showAdderAndElevation = options.showAdderAndElevation !== false;
+    this.decoration.showVerticalLengths = options.showVerticalLengths;
+    this.decoration.showHorizontalLengths = options.showHorizontalLengths;
     PolarUtils.polarCountEnabled = Boolean(options.polarCountEnabled);
 
     //text
@@ -313,10 +316,6 @@ export class CanvasManager {
       this.canvasToolHandlersProvider.getForegroundCanvasToolHandlers()
     );
     this.canvasToolsHandler.bindTools(ActiveCanvas.canvas, this.canvasToolHandlersProvider.getMainCanvasToolHandlers());
-  }
-
-  setShowSegmentLength(segmentLength: boolean) {
-    Config.showSegmentLength = segmentLength !== false;
   }
 
   teardown() {

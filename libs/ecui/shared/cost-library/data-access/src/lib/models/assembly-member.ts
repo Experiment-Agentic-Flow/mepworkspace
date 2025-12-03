@@ -1,4 +1,4 @@
-import { AssemblyMemberItemDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { AssemblyMemberItemDto } from './dto/assembly/assembly-member-item';
 
 export enum AssemblyMemberType {
   Item,

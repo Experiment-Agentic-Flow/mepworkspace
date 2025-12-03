@@ -6,7 +6,7 @@ import {
 import { EditingWbsRow, WbsHierarchySettings } from '../../wbs-model';
 import { Observable, Subject } from 'rxjs';
 import { takeUntil, filter } from 'rxjs/operators';
-import { TranslocoService } from '@jsverse/transloco';
+import { TranslocoService, TranslocoDirective, TranslocoPipe } from '@jsverse/transloco';
 import { ActivatedRoute, Router } from '@angular/router';
 import { WbsSettingsComponent } from '../../components/wbs-settings/wbs-settings.component';
 import {
@@ -19,7 +19,14 @@ import {
   ImportPopupComponent,
   BsComponentModalComponent,
   TitleBarService,
-  TitleBarMode
+  TitleBarMode,
+  ComboTitleComponent,
+  SectionHeaderComponent,
+  BreadcrumbComponent,
+  IconButtonComponent,
+  PrimaryButtonComponent,
+  EmptyStateComponent,
+  SpinnerComponent
 } from '@hcworkspace/ecui/ui-common';
 import { FieldPath, FieldUtils, FileHelper, FocusHelper, JsonPatch, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import { ChangeType, DataType, FieldInfoBase } from '@hcworkspace/ecui/utils-common-model';
@@ -31,12 +38,14 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { WbsHierarchy, WbsItem, WbsType } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { HttpErrorResponse } from '@angular/common/http';
 import { CostLibraryService } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { NgClass } from '@angular/common';
+import { WbsItemsContainerComponent } from '../../components/wbs-items-container/wbs-items-container.component';
 
 @Component({
   selector: 'twineworkspace-wbs',
   templateUrl: './wbs.component.html',
   styleUrls: ['./wbs.component.scss'],
-  standalone: false
+  imports: [TranslocoDirective, ComboTitleComponent, SectionHeaderComponent, BreadcrumbComponent, IconButtonComponent, PrimaryButtonComponent, NgClass, WbsItemsContainerComponent, EmptyStateComponent, SidePanelComponent, WbsSettingsComponent, SpinnerComponent, BsComponentModalComponent, ImportPopupComponent, TranslocoPipe]
 })
 export class WbsComponent implements OnInit, OnDestroy, AfterViewChecked {
   accept = FileHelper.acceptCtsvExts; // Alias
@@ -358,7 +367,7 @@ export class WbsComponent implements OnInit, OnDestroy, AfterViewChecked {
   }
 
   get hasWbsError(): boolean {
-    const errorRow = this.allWbsRows.firstOrDefault((row) => row.wbsHasError);
+    const errorRow = this.allWbsRows.find((row) => row.wbsHasError);
     if (errorRow) { return true; }
     return EditingWbsRow.errorId !== '' && EditingWbsRow.errorId !== 'new';
   }
@@ -465,7 +474,7 @@ export class WbsComponent implements OnInit, OnDestroy, AfterViewChecked {
   }
 
   waitingForService() {
-    return this.allWbsRows.any(wr => wr.isCreateSaving || wr.isUpdateSaving);
+    return this.allWbsRows.some(wr => wr.isCreateSaving || wr.isUpdateSaving);
   }
 
   // This component is displayed on top of EC for estimate WBS and system alternate

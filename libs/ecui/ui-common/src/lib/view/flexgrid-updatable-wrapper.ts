@@ -248,7 +248,7 @@ export class FlexGridUpdatableWrapper {
         this.setSelectionToColumn(hitTest.col);
     } else if (hitTest.cellType == CellType.Cell) {
       const cells = this.getSelectedCells();
-      if (!cells.any((cell) => cell.rowIndex === hitTest.row && cell.colIndex === hitTest.col))
+      if (!cells.some((cell) => cell.rowIndex === hitTest.row && cell.colIndex === hitTest.col))
         this.setSelectionToCell(hitTest.row, hitTest.col);
     }
   }
@@ -298,7 +298,7 @@ export class FlexGridUpdatableWrapper {
     this._wijmoColumns = wijmoColumns;
     const columns = new Array<ColumnInfo>();
     wijmoColumns.forEach((wjColumn) => {
-      const match = this._columns.firstOrDefault((vc) => vc.fieldName === wjColumn.name);
+      const match = this._columns.find((vc) => vc.fieldName === wjColumn.name);
       if (match) {
         match.width = wjColumn.width;
         columns.push(match);

@@ -1,11 +1,13 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import {
   AnnotationGroup,
   AnnotationGroupType,
   CountTakeoffAnnotation,
   UngroupedAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationQuantityProcessor, Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 import { ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
@@ -16,14 +18,12 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { Action } from '@ngrx/store';
-import { Mock, MockService } from 'ng-mocks';
+import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { SharedGraphicalTakeoffFacade } from '../+state/shared-graphical-takeoff.facade';
 import { ExportService } from '../services/export.service';
 import { SelectionRectangleService } from '../services/selection-rectangle.service';
 import { SharedGraphicalTakeoffApiService } from './shared-graphical-takeoff.api-service';
-import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
-import { AnnotationQuantityProcessor, Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 
 describe('SharedGraphicalTakeoffApiService', () => {
   let annotationsApi: AnnotationsApi;
@@ -139,8 +139,8 @@ describe('SharedGraphicalTakeoffApiService', () => {
           ] as AnnotationGroup[];
           jest.spyOn(annotationsApi, 'currentAnnotation$', 'get').mockReturnValue(of(currentAnnotation));
           jest.spyOn(annotationsApi, 'selectedAnnotationGroups').mockImplementation(signal(selectedAnnotationGroups));
-          jest.spyOn(annotationQuantityProcessor, 'getGroupQuantities').mockImplementation((group, b) => {
-            if (group === selectedAnnotationGroups[0] && b === true) {
+          jest.spyOn(annotationQuantityProcessor, 'getGroupQuantities').mockImplementation((group) => {
+            if (group === selectedAnnotationGroups[0]) {
               return { countedCount: 5 } as Quantities;
             }
             return undefined;
@@ -180,8 +180,8 @@ describe('SharedGraphicalTakeoffApiService', () => {
           ] as AnnotationGroup[];
           jest.spyOn(annotationsApi, 'currentAnnotation$', 'get').mockReturnValue(of(currentAnnotation));
           jest.spyOn(annotationsApi, 'selectedAnnotationGroups').mockImplementation(signal(selectedAnnotationGroups));
-          jest.spyOn(annotationQuantityProcessor, 'getGroupQuantities').mockImplementation((group, b) => {
-            if (group === currentAnnotation && b === true) {
+          jest.spyOn(annotationQuantityProcessor, 'getGroupQuantities').mockImplementation((group) => {
+            if (group === currentAnnotation) {
               return { countedCount: 5 } as Quantities;
             }
             return undefined;
@@ -508,9 +508,9 @@ describe('SharedGraphicalTakeoffApiService', () => {
       const api = TestBed.inject(SharedGraphicalTakeoffApiService);
       jest.spyOn(exportService, 'exportDrawings').mockResolvedValue();
 
-      exportService.exportDrawings(['drawing-id'], 'estimate-name');
+      exportService.exportDrawings(['drawing-id'], { includeVerticalLengths: true });
 
-      expect(exportService.exportDrawings).toHaveBeenCalledWith(['drawing-id'], 'estimate-name');
+      expect(exportService.exportDrawings).toHaveBeenCalledWith(['drawing-id'], { includeVerticalLengths: true });
     });
   });
 
@@ -518,9 +518,9 @@ describe('SharedGraphicalTakeoffApiService', () => {
     it('should call cancelSelectionRectangle from the selection rectangle service', () => {
       const api = TestBed.inject(SharedGraphicalTakeoffApiService);
 
-      api.cancelSelectionRectangle("test-id");
+      api.cancelSelectionRectangle('test-id');
 
-      expect(selectionRectangleService.cancelSelectionRectangle).toHaveBeenCalledWith("test-id");
+      expect(selectionRectangleService.cancelSelectionRectangle).toHaveBeenCalledWith('test-id');
     });
   });
 
@@ -538,12 +538,15 @@ describe('SharedGraphicalTakeoffApiService', () => {
     it('should call updateSelectionRectangleStatus from the shared graphical takeoff facade ', () => {
       const api = TestBed.inject(SharedGraphicalTakeoffApiService);
 
-      api.updateSelectionRectangleStatus(SelectionRectangleStatus.InProgress, "test-id", "Some Text");
+      api.updateSelectionRectangleStatus(SelectionRectangleStatus.InProgress, 'test-id', 'Some Text');
 
-      expect(sharedGraphicalTakeoffFacade.updateSelectionRectangleStatus).toHaveBeenCalledWith(SelectionRectangleStatus.InProgress, "test-id", "Some Text");
+      expect(sharedGraphicalTakeoffFacade.updateSelectionRectangleStatus).toHaveBeenCalledWith(
+        SelectionRectangleStatus.InProgress,
+        'test-id',
+        'Some Text'
+      );
     });
   });
-
 
   describe('commitTakeoff', () => {
     it('should commit', () => {
@@ -566,6 +569,25 @@ describe('SharedGraphicalTakeoffApiService', () => {
 
       api.setShowAddEndpointPopup(false);
       expect(sharedGraphicalTakeoffFacade.setShowAddEndpointPopup).toHaveBeenCalledExactlyOnceWith(false);
+    });
+  });
+
+  describe('highlightMeasurementOnHover()', () => {
+    it('should call highlightMeasurementOnHover from the shared graphical takeoff facade ', () => {
+      const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+      const measurementId = 'measurement-id';
+      api.highlightMeasurementOnHover(measurementId);
+
+      expect(sharedGraphicalTakeoffFacade.highlightMeasurementOnHover).toHaveBeenCalledWith(measurementId);
+    });
+  });
+
+  describe('clearMeasurementHighlight()', () => {
+    it('should call clearMeasurementHighlight from the shared graphical takeoff facade ', () => {
+      const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+      api.clearMeasurementHighlight();
+
+      expect(sharedGraphicalTakeoffFacade.clearMeasurementHighlight).toHaveBeenCalled();
     });
   });
 });

@@ -89,32 +89,30 @@ describe(LabEqDatabaseTablesContainer.name, () => {
 
     beforeEach(async () => {
       await TestBed.configureTestingModule({
-            declarations: [
-                LabEqDatabaseTablesContainer,
-                MockComponent(LabEqDbTableComponent)
-            ],
-            imports: [
-                UtilsCommonModule,
-                UiCommonModule,
-                FormsModule,
-                HttpClientModule,
-                TranslocoTestingModule.forRoot({
+        imports: [
+            UtilsCommonModule,
+            UiCommonModule,
+            FormsModule,
+            HttpClientModule,
+            TranslocoTestingModule.forRoot({
                 langs: { en: {} },
                 translocoConfig: {
-                  availableLangs: ['en'],
-                   defaultLang: 'en',
+                    availableLangs: ['en'],
+                    defaultLang: 'en',
                 }
-              }),
-                TranslocoLocaleModule,
-                StoreModule.forRoot({})
-            ],
-            providers: [
-                        { provide: Store },
-                { provide: FeatureFlagsApi, useFactory: () => featureFlagsApiStub },
-                { provide: LabEqDbsFacade, useFactory: () => LabEqDbFacadeStub },
-                { provide: LaborEquipDatabasesConfig, useValue: { costLibraryURI: 'http://localhost:49792/labeqdbs' } },
-                { provide: SnackbarService, useFactory: () => snackBarServiceStub },
-            ]
+            }),
+            TranslocoLocaleModule,
+            StoreModule.forRoot({}),
+            LabEqDatabaseTablesContainer,
+            MockComponent(LabEqDbTableComponent)
+        ],
+        providers: [
+            { provide: Store },
+            { provide: FeatureFlagsApi, useFactory: () => featureFlagsApiStub },
+            { provide: LabEqDbsFacade, useFactory: () => LabEqDbFacadeStub },
+            { provide: LaborEquipDatabasesConfig, useValue: { costLibraryURI: 'http://localhost:49792/labeqdbs' } },
+            { provide: SnackbarService, useFactory: () => snackBarServiceStub },
+        ]
         }).compileComponents();
     });
 
@@ -130,7 +128,7 @@ describe(LabEqDatabaseTablesContainer.name, () => {
 
     it('should call createTrade when OnTradeCreateItem', () => {
         const facadeStub = TestBed.inject(LabEqDbsFacade);
-        const facadeStubSpy = spyOn(facadeStub, 'createTrade');
+        const facadeStubSpy = jest.spyOn(facadeStub, 'createTrade');
         const item = <LabEqItem>{
             id: 'test-1',
             name: 'test-item-name',
@@ -144,7 +142,7 @@ describe(LabEqDatabaseTablesContainer.name, () => {
 
     it('should call updateTrade when OnUpdateItem', () => {
         const facadeStub = TestBed.inject(LabEqDbsFacade);
-        const facadeStubSpy = spyOn(facadeStub, 'updateTrade');
+        const facadeStubSpy = jest.spyOn(facadeStub, 'updateTrade');
         const item = <LabEqItem>{
             id: 'test-1',
             name: 'test-item-name',
@@ -156,7 +154,7 @@ describe(LabEqDatabaseTablesContainer.name, () => {
 
     it('should call deleteTrade when OnTradeDeleteItem', () => {
         const facadeStub = TestBed.inject(LabEqDbsFacade);
-        const facadeStubSpy = spyOn(facadeStub, 'deleteTrade');
+        const facadeStubSpy = jest.spyOn(facadeStub, 'deleteTrade');
         const item = <LabEqItem>{
             id: 'test-1',
             name: 'test-item-name',
@@ -168,7 +166,7 @@ describe(LabEqDatabaseTablesContainer.name, () => {
 
     it('should do something when OnXYZDuplicateItem', () => {
       // const facadeStub = TestBed.inject(LabEqDbsFacade);
-      // const facadeStubSpy = spyOn(facadeStub, 'deleteTrade');
+      // const facadeStubSpy = jest.spyOn(facadeStub, 'deleteTrade');
       const item = <LabEqItem>{
           id: 'test-1',
           name: 'test-item-name',
@@ -182,7 +180,7 @@ describe(LabEqDatabaseTablesContainer.name, () => {
 
     it('should do something when OnXYZEditItem', () => {
       // const facadeStub = TestBed.inject(LabEqDbsFacade);
-      // const facadeStubSpy = spyOn(facadeStub, 'deleteTrade');
+      // const facadeStubSpy = jest.spyOn(facadeStub, 'deleteTrade');
       const item = <LabEqItem>{
           id: 'test-1',
           name: 'test-item-name',
@@ -204,7 +202,7 @@ describe(LabEqDatabaseTablesContainer.name, () => {
 
     it('should call createLabEqCrew when OnCrewCreateItem', () => {
         const facadeStub = TestBed.inject(LabEqDbsFacade);
-        const facadeStubSpy = spyOn(facadeStub, 'createCrew');
+        const facadeStubSpy = jest.spyOn(facadeStub, 'createCrew');
         const item = <LabEqItem>{
             id: 'test-1',
             name: 'test-item-name',
@@ -217,7 +215,7 @@ describe(LabEqDatabaseTablesContainer.name, () => {
 
     it('should call updateLabEqCrew when OnCrewUpdateItem', () => {
         const facadeStub = TestBed.inject(LabEqDbsFacade);
-        const facadeStubSpy = spyOn(facadeStub, 'updateCrew');
+        const facadeStubSpy = jest.spyOn(facadeStub, 'updateCrew');
         const item = <LabEqItem>{
             id: 'test-1',
             name: 'test-item-name',
@@ -229,7 +227,7 @@ describe(LabEqDatabaseTablesContainer.name, () => {
 
     it('should call deleteLabEqCrewById when OnCrewDeleteItem', () => {
         const facadeStub = TestBed.inject(LabEqDbsFacade);
-        const facadeStubSpy = spyOn(facadeStub, 'deleteCrewById');
+        const facadeStubSpy = jest.spyOn(facadeStub, 'deleteCrewById');
         const item = <LabEqItem>{
             id: 'test-1',
             name: 'test-item-name',
@@ -242,7 +240,7 @@ describe(LabEqDatabaseTablesContainer.name, () => {
     //BlendedRateTable
     it('should call BlendedRateTable when OnBlendedRateTableCreate', () => {
         const facadeStub = TestBed.inject(LabEqDbsFacade);
-        const facadeStubSpy = spyOn(facadeStub, 'createBlendedRateTable');
+        const facadeStubSpy = jest.spyOn(facadeStub, 'createBlendedRateTable');
         const item = <LabEqItem>{
             id: 'test-1',
             name: 'test-item-name',
@@ -255,7 +253,7 @@ describe(LabEqDatabaseTablesContainer.name, () => {
 
     it('should call updateLabEqCrew when OnBlendedRateTableUpdate', () => {
         const facadeStub = TestBed.inject(LabEqDbsFacade);
-        const facadeStubSpy = spyOn(facadeStub, 'updateBlendedRateTable');
+        const facadeStubSpy = jest.spyOn(facadeStub, 'updateBlendedRateTable');
         const item = <LabEqItem>{
             id: 'test-1',
             name: 'test-item-name',
@@ -267,7 +265,7 @@ describe(LabEqDatabaseTablesContainer.name, () => {
 
     it('should call deleteLabEqCrewById when OnBlendedRateTableDelete', () => {
         const facadeStub = TestBed.inject(LabEqDbsFacade);
-        const facadeStubSpy = spyOn(facadeStub, 'deleteBlendedRateTableById');
+        const facadeStubSpy = jest.spyOn(facadeStub, 'deleteBlendedRateTableById');
         const item = <LabEqItem>{
             id: 'test-1',
             name: 'test-item-name',
@@ -280,7 +278,7 @@ describe(LabEqDatabaseTablesContainer.name, () => {
     //RateTables
     it('should call createLabEqRateTable when OnRateTableCreate', () => {
         const facadeStub = TestBed.inject(LabEqDbsFacade);
-        const facadeStubSpy = spyOn(facadeStub, 'createRateTable');
+        const facadeStubSpy = jest.spyOn(facadeStub, 'createRateTable');
         const item = <LabEqItem>{
             id: 'test-1',
             name: 'test-item-name',
@@ -297,7 +295,7 @@ describe(LabEqDatabaseTablesContainer.name, () => {
 
     it('should call updateLabEqRateTable when OnRateTableUpdate', () => {
         const facadeStub = TestBed.inject(LabEqDbsFacade);
-        const facadeStubSpy = spyOn(facadeStub, 'updateRateTable');
+        const facadeStubSpy = jest.spyOn(facadeStub, 'updateRateTable');
         const item = <LabEqItem>{
             id: 'test-1',
             name: 'test-item-name',
@@ -309,7 +307,7 @@ describe(LabEqDatabaseTablesContainer.name, () => {
 
     it('should call deleteRateTableById when OnRateTableDelete', () => {
         const facadeStub = TestBed.inject(LabEqDbsFacade);
-        const facadeStubSpy = spyOn(facadeStub, 'deleteRateTableById');
+        const facadeStubSpy = jest.spyOn(facadeStub, 'deleteRateTableById');
         const item = <LabEqItem>{
             id: 'test-1',
             name: 'test-item-name',
@@ -391,7 +389,7 @@ describe(LabEqDatabaseTablesContainer.name, () => {
         database.name = 'DB 1';
         component.database = database;
         const facadeStub = TestBed.inject(LabEqDbsFacade);
-        const spy = spyOn(facadeStub, 'updateLabEqDb');
+        const spy = jest.spyOn(facadeStub, 'updateLabEqDb');
         component.onDatabaseNameChanged();
         expect(spy).toHaveBeenCalledWith(database);
     });

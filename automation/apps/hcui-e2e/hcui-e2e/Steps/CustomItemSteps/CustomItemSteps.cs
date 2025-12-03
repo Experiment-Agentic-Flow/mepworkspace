@@ -1,12 +1,12 @@
 using hcui_e2e.Helpers.AssertHelper;
 using hcui_e2e.Helpers.AuditTrail;
 using hcui_e2e.Helpers.Common;
+using hcui_e2e.Helpers.Estimates;
 using hcui_e2e.Helpers.Takeoff.EstimateItems;
 using hcui_e2e.Pages.AuditTrail;
 using hcui_e2e.Pages.ContentSearch;
 using hcui_e2e.Pages.CustomItem;
 using hcui_e2e.Pages.Takeoff;
-using hcui_e2e.Pages.TakeoffOptions;
 using hcui_e2e.TestData;
 using MEP.automation.core.Pages;
 using MEP.automation.project.Helper;
@@ -45,15 +45,15 @@ namespace hcui_e2e.Steps.TakeoffSteps
     private Spinners _spinner;
     private string _scenarioRegionIndustry;
     private EstimateItemsHelper _estimateItemsHelper;
-    private TakeoffOptionsPage _takeoffOptionsPage;
     private TakeoffPage _takeoffPage;
     private int[] xyCoords = { 0, 0, 348, 0 };
+    private EstimateHelper _estimateHelper;
 
     public CustomItemSteps(
       AssertHelper assertHelper, AuditTrailHelper auditTrailHelper, ScenarioContext scenarioContext, CommonHelper commonHelper,
       AuditTrailPage auditTrailPage, ContentSearchPage contentSearchPage, CustomItemPage customItemPage,
       CreateAndTakeoffItemSliderPage createAndTakeoffItemSliderPage, ProjectHelper projectHelper,
-      Spinners spinner, TakeoffOptionsPage takeoffOptionsPage, TakeoffPage takeoffPage, EstimateItemsHelper estimateItemsHelper
+      Spinners spinner, TakeoffPage takeoffPage, EstimateItemsHelper estimateItemsHelper, EstimateHelper estimateHelper
       )
     {
       _assertHelper = assertHelper;
@@ -68,8 +68,9 @@ namespace hcui_e2e.Steps.TakeoffSteps
       _scenarioRegionIndustry = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
       _spinner = spinner;
       _estimateItemsHelper = estimateItemsHelper;
-      _takeoffOptionsPage = takeoffOptionsPage;
       _takeoffPage = takeoffPage;
+      _estimateHelper = estimateHelper;
+
     }
 
     [Given(@"the estimator creates a custom item")]
@@ -117,8 +118,7 @@ namespace hcui_e2e.Steps.TakeoffSteps
     [Given(@"the estimator has selected to continue without drawing")]
     public void GivenTheEstimatorHasSelectedToContinueWithoutDrawing()
     {
-      _takeoffOptionsPage.WaitForPageLoad();
-      _takeoffOptionsPage.ClickContinueWithoutDrawingButton();
+      _estimateHelper.ClickPerformTakeoffInEstimateLandingPage();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _takeoffPage.WaitForURLToContainEstimateTakeoff();

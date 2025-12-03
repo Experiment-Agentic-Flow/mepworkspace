@@ -1,4 +1,24 @@
 @use 'trimbleThemes/theme.scss' as *;
+.company-details {
+  position: relative;
+  .spinner-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(255, 255, 255, 0.8);
+    z-index: 1000;
+
+    modus-spinner {
+      font-size: $font-size-24;
+    }
+  }
+}
+
 .form-group {
   position: relative;
   margin: $spacing-02 $spacing-03 0 $spacing-03;
@@ -79,6 +99,14 @@
   color: $col_trimble_brand_neutral_gray;
   border-radius: $spacing-01;
   padding: $spacing-01 $spacing-03;
+
+  &:disabled {
+    background-color: $col_neutral_gray_2;
+    color: $col_neutral_gray_6;
+    border-color: $col_neutral_gray_2;
+    cursor: not-allowed;
+    opacity: 0.7;
+  }
 }
 
 /* Dropzone content styling */
@@ -99,5 +127,16 @@
     max-width: 100%;
     max-height: 100%;
     object-fit: contain;
+  }
+
+  &.dropzone-error {
+    background-color: $col_red_pale !important;
+    border-color: $col_red_dark !important;
+  }
+
+  .error-message {
+    color: var(--error-color, $col_red_dark);
+    font-weight: $font-weight-regular;
+    font-size: $font-size-12;
   }
 }

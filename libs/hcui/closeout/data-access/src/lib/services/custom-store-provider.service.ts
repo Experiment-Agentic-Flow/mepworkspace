@@ -21,7 +21,7 @@ export class CustomStoreProviderService {
         newQuote.id = Guid.create().toString();
         this.closeoutQuotesFacade.quoteCreated(newQuote);
         const success$ = this.closeoutQuotesFacade.quoteCreatedSuccess$.pipe(filter((quote) => !!quote));
-        const failure$ = this.closeoutQuotesFacade.quoteCreatedFailure$.pipe(filter((failure) => failure === newQuote));
+        const failure$ = this.closeoutQuotesFacade.quoteCreatedFailure$.pipe(filter((quote) => quote.quoteId === newQuote.id));
 
         return this.convertToPromise(success$, failure$);
       },
@@ -66,7 +66,7 @@ export class CustomStoreProviderService {
         }
 
         const success$ = of({ 'id': key, ...values }); // Update immediately new values (without calcs) in UI
-        const failure$ = of(false);
+        const failure$ = this.closeoutQuotesFacade.quoteUpdatedFailure$.pipe(filter((quote) => quote.quoteId === key));
         return this.convertToPromise(success$, failure$);
       },
       load: (loadOptions) => {
@@ -94,7 +94,7 @@ export class CustomStoreProviderService {
       remove: (key) => {
         this.closeoutQuotesFacade.quoteDeleted(estimateId, key);
         const success$ = this.closeoutQuotesFacade.quoteDeletedSuccess$.pipe(filter((quote) => quote.quoteId === key));
-        const failure$ = this.closeoutQuotesFacade.quoteDeletedFailure$.pipe(filter((quoteId) => quoteId === key));
+        const failure$ = this.closeoutQuotesFacade.quoteDeletedFailure$.pipe(filter((quote) => quote.quoteId === key));
         return this.convertToPromise(success$, failure$);
       },
     });

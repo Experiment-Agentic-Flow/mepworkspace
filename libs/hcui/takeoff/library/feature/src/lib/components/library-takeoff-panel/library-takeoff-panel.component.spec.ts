@@ -1,25 +1,24 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormGroup } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { AutoFittingsComponent } from '@hcworkspace/hcui/takeoff/automatic-fittings/feature';
-import { LibraryTakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/library/data-access';
 import {
-  TakeoffPanelComponent,
   MEPFormTemplateDirective,
+  TakeoffPanelComponent,
   TakeoffPricingAndLaborComponent,
 } from '@hcworkspace/hcui/takeoff/core/feature';
+import { LibraryTakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/library/data-access';
+import { WbsSelectComponent } from '@hcworkspace/hcui/wbs/feature';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { Store, StoreModule } from '@ngrx/store';
+import { StoreModule } from '@ngrx/store';
+import { DevExtremeModule } from 'devextreme-angular';
 import { MockComponent, MockDirective, MockRender, MockService, ngMocks } from 'ng-mocks';
 import { of } from 'rxjs';
 import { HcuiTakeoffLibraryFeatureStateService } from '../../application-services/state.service';
 import { LibraryTakeoffDetailComponent } from '../library-takeoff-detail/library-takeoff-detail.component';
 import { LibraryTakeoffPanelComponent } from './library-takeoff-panel.component';
-import { WbsSelectComponent } from '@hcworkspace/hcui/wbs/feature';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { signal } from '@angular/core';
-import { DevExtremeModule } from 'devextreme-angular';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
 describe('LibraryTakeoffPanelComponent', () => {
   let featureFlagsApi: FeatureFlagsApi;
@@ -46,7 +45,6 @@ describe('LibraryTakeoffPanelComponent', () => {
           },
         }),
         StoreModule.forRoot({}),
-
       ],
       declarations: [
         DevExtremeModule,
@@ -153,17 +151,9 @@ describe('LibraryTakeoffPanelComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      const annotationGroups: AnnotationGroup[] = <any>[
-        {
-          id: 'ann_12345',
-          estimateLineItemId: '123',
-          annotations: [{ id: '5678' }],
-        },
-      ];
-
       const panelFacade = TestBed.inject(LibraryTakeoffPanelFacade);
       const takeoffCommittedSpy = jest.spyOn(panelFacade, 'takeoffCommitted');
-      component.onTakeoffCommitted(annotationGroups);
+      component.onTakeoffCommitted();
 
       expect(takeoffCommittedSpy).toHaveBeenCalled();
     });

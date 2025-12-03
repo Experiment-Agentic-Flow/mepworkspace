@@ -4,6 +4,10 @@ import { SelectionRectangle, SelectionRectangleStatus } from '@hcworkspace/share
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { SelectionRectangleButtonItem } from '../../models/selection-rectangle-button-item';
+import { Actions, ofType } from '@ngrx/effects';
+import { getAiDesignationsSuccess } from '@hcworkspace/shared/estimating/schedules/data-access';
+import { filter } from 'rxjs';
+import { AISchedule } from '@hcworkspace/shared/estimating/schedules/model';
 
 @Component({
   selector: 'mep-selection-rectangle-buttons-manager',
@@ -16,7 +20,8 @@ export class SelectionRectangleButtonsManagerComponent {
   selectedDrawing = input<Drawing>();
   getAiSchedulesSuccess = input<boolean>(false);
   noResultsFound = input<boolean>(false);
-  aiScheduleTitle = input<string>('');
+  aiSchedules = input<AISchedule[]>([]);
+  currentSchedule = input<AISchedule>(null);
   selectionRectangleInProgress: SelectionRectangle = null;
   currentDrawingId = null;
   
@@ -26,6 +31,7 @@ export class SelectionRectangleButtonsManagerComponent {
 
   constructor(
     private selectionRectangleService: SelectionRectangleService,
+    private actions$: Actions,
   ) {
     effect(() => {
       const selectedDrawing = this.selectedDrawing();
@@ -90,25 +96,48 @@ export class SelectionRectangleButtonsManagerComponent {
 
     });
 
+    this.actions$.pipe(
+      ofType(getAiDesignationsSuccess),
+      filter(() => this.selectionRectangleInProgress !== null),
+      takeUntilDestroyed()
+    ).subscribe((action) => {
+      const schedule = this.currentSchedule();
+      const scheduleTitle = action.listName;
+      const scheduleId = schedule?.id;
+
+      this.updateItem({
+        selectionRectangle: {...this.selectionRectangleInProgress},
+        aiScheduleSuccess: true,
+        noResultsFound: false,
+        aiScheduleTitle: scheduleTitle,
+        drawingPngPath: this.selectedDrawing()?.pngPath,
+        id: this.selectionRectangleInProgress.id
+      });
+
+      this.selectionRectangleService.updateSelectionRectangleStatus(
+        SelectionRectangleStatus.Success,
+        this.selectionRectangleInProgress.id,
+        scheduleTitle
+      );
+    });
+
     effect(() => {
-      const getAiSchedulesSuccess = this.getAiSchedulesSuccess();
       const noResultsFound = this.noResultsFound();
-      const scheduleTitle = this.aiScheduleTitle();
       
-      if (this.selectionRectangleInProgress) {
+      if (noResultsFound && this.selectionRectangleInProgress) {
         this.updateItem({
           selectionRectangle: {...this.selectionRectangleInProgress},
-          aiScheduleSuccess: getAiSchedulesSuccess,
-          noResultsFound: noResultsFound,
-          aiScheduleTitle: scheduleTitle,
+          aiScheduleSuccess: false,
+          noResultsFound: true,
+          aiScheduleTitle: '',
           drawingPngPath: this.selectedDrawing()?.pngPath,
           id: this.selectionRectangleInProgress.id
         });
 
-        const status = getAiSchedulesSuccess ? SelectionRectangleStatus.Success : noResultsFound ? SelectionRectangleStatus.NoResultsFound
-            : SelectionRectangleStatus.InProgress;
-
-        this.selectionRectangleService.updateSelectionRectangleStatus(status, this.selectionRectangleInProgress.id, scheduleTitle);
+        this.selectionRectangleService.updateSelectionRectangleStatus(
+          SelectionRectangleStatus.NoResultsFound,
+          this.selectionRectangleInProgress.id
+        );
       }
     });
 

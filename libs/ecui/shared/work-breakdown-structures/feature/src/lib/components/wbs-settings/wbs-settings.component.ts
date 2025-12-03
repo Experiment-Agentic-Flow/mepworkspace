@@ -1,9 +1,9 @@
 import { Component, OnInit, Input, ViewChild, OnDestroy } from '@angular/core';
-import { JsonPatch } from '@hcworkspace/ecui/utils-common';
+import { FormatDatePipe, JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { CostLibraryService } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
-import { TranslocoService } from '@jsverse/transloco';
+import { TranslocoService, TranslocoDirective, TranslocoPipe } from '@jsverse/transloco';
 import {
   WbsTypeClients,
   WbsHierarchy, 
@@ -26,14 +26,19 @@ import {
   SnackbarService,
   SnackbarEntryActionType,
   SnackbarEntryMessageType,
+  AttributeListPanelComponent,
+  Attribute,
 } from '@hcworkspace/ecui/ui-common';
 import { FieldUtils, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
+import { NgClass } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { WbsSettingsLevelComponent } from './wbs-settings-level/wbs-settings-level.component';
 
 @Component({
   selector: 'twineworkspace-wbssettings',
   templateUrl: './wbs-settings.component.html',
   styleUrls: ['./wbs-settings.component.scss'],
-  standalone: false
+  imports: [TranslocoDirective, TextInputComponent, AttributeListPanelComponent, Attribute, NgClass, FormsModule, WbsSettingsLevelComponent, BsSimpleModalComponent, FormatDatePipe, TranslocoPipe]
 })
 export class WbsSettingsComponent implements OnInit, OnDestroy {
   @ViewChild(PlusMinusTextInputComponent) child: PlusMinusTextInputComponent;
@@ -166,7 +171,7 @@ export class WbsSettingsComponent implements OnInit, OnDestroy {
       this.lastModifiedBy = update.wbsHierarchy.lastModifiedBy;
 
       if (this.wbsHierarchy.id === update.wbsHierarchy.id) {
-        if (update.patch.items.any(item => item.path.includes("isOnline"))) {
+        if (update.patch.items.some(item => item.path.includes("isOnline"))) {
           if (update.wbsHierarchy.isOnline) {
             this.showSnackbar(
               this.translation.translate('libraries.systemLevelTables.snackBar.successfullySetToOnline'),
@@ -365,7 +370,7 @@ export class WbsSettingsComponent implements OnInit, OnDestroy {
   }
 
   get getHierarchyError() {
-    return this.levels.any((level) => level.nameLogic.hasError);
+    return this.levels.some((level) => level.nameLogic.hasError);
   }
 
   saveSettings() {

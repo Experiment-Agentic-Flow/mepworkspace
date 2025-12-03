@@ -221,6 +221,9 @@ function processAllModels(
   modelProcessingConfigMap: ModelProcessingConfigMap
 ): ConnectFileItem[] {
   let allItems: ConnectFileItem[] = [];
+  
+  // Separate manual-only hierarchy from 3D-linked manual elements
+  const { manualOnlyItems, threeDLinkedManualElements } = separateManualTakeoffData(request.manualTakeoffData);
 
   // Process each model by ID
   Object.keys(modelProcessingConfigMap).forEach((modelId) => {
@@ -235,7 +238,13 @@ function processAllModels(
     const filteredItems = connectFileProcessor.filterItemsByType(items, selectedItemTypes);
 
     // Process each item to replace keys containing commas with new keys that include modelId
-    const processedItems = processItemKeys(filteredItems, modelId);
+    let processedItems = processItemKeys(filteredItems, modelId);
+    
+    // Merge manual elements that belong to this 3D model (before conversion & aggregation)
+    const manualElementsForModel = threeDLinkedManualElements.get(modelId) || [];
+    if (manualElementsForModel.length > 0) {
+      processedItems = [...processedItems, ...manualElementsForModel];
+    }
 
     // Determine grouping fields
     const groupByFields = groupingDefinition.length > 0 ? groupingDefinition : [DEFAULT_PRODUCT_NAME_FIELD];
@@ -244,23 +253,61 @@ function processAllModels(
       Items: processedItems, // Use the processed items with model ID appended to property keys
       groupBy: groupByFields,
       modelId,
+      estimateId: request.estimateId,
       isMetricJob: request.isMetricJob,
       changeSetDetails: request.changeSetDetails || [],
       psetDefinitions,
     };
     // Converts item property values based on the unit of measurement
-    // and aggregates items based on the grouping definition
+    // and aggregates items based on the grouping definition (includes manual elements now)
     const groupedItems = connectFileProcessor.convertAndAggregateItemsByGroup(processingRequest);
 
     allItems = allItems.concat(groupedItems);
   });
   
-  // Include manual takeoff data if available
-  if (request.manualTakeoffData && request.manualTakeoffData.length > 0) {
-    allItems = [...request.manualTakeoffData, ...allItems];
+  // Add manual-only hierarchy (manual items + their elements) at the end
+  if (manualOnlyItems.length > 0) {
+    allItems = [...manualOnlyItems, ...allItems];
   }
 
   return allItems;
+}
+
+/**
+ * Separates manual takeoff data into pure manual hierarchy and 3D-linked manual elements
+ * Manual elements with jobModelId belong to 3D items and need to participate in aggregation
+ * Manual items and manual elements without jobModelId form the manual-only hierarchy
+ * 
+ * @param manualTakeoffData - Combined manual items and elements
+ * @returns Object containing separated manual-only hierarchy and 3D-linked manual elements grouped by jobModelId
+ */
+function separateManualTakeoffData(manualTakeoffData?: ConnectFileItem[]): {
+  manualOnlyItems: ConnectFileItem[];
+  threeDLinkedManualElements: Map<string, ConnectFileItem[]>;
+} {
+  if (!manualTakeoffData || manualTakeoffData.length === 0) {
+    return {
+      manualOnlyItems: [],
+      threeDLinkedManualElements: new Map(),
+    };
+  }
+
+  const manualOnlyItems: ConnectFileItem[] = [];
+  const threeDLinkedManualElements = new Map<string, ConnectFileItem[]>();
+
+  for (const item of manualTakeoffData) {
+    // If item has jobModelId, it's a manual element under a 3D item
+    if (item.jobModelId) {
+      const modelElements = threeDLinkedManualElements.get(item.jobModelId) || [];
+      modelElements.push(item);
+      threeDLinkedManualElements.set(item.jobModelId, modelElements);
+    } else {
+      // Otherwise, it's part of the manual-only hierarchy (manual items + their child elements)
+      manualOnlyItems.push(item);
+    }
+  }
+
+  return { manualOnlyItems, threeDLinkedManualElements };
 }
 
 /**
@@ -318,6 +365,7 @@ async function loadAndProcessConnectFiles(
     const dataProcessingRequest: ConnectFileDataProcessingRequest = {
       modelsList,
       isMetricJob,
+      estimateId,
       connectFilesData: fileData.connectFilesData,
       psetDefinitionsForConnectFileIds: fileData.psetDefinitionsForConnectFileIds,
       changeSetDetails: fileData.changeSetDetails,

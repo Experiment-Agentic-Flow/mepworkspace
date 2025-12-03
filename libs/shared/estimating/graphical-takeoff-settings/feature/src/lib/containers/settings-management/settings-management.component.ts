@@ -1,5 +1,7 @@
 import { Location } from '@angular/common';
-import { Component, OnDestroy, OnInit, Signal } from '@angular/core';
+import { Component, inject, OnDestroy, OnInit, Signal } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
+import { GraphicalTakeoffSettingsFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
 import { SharedGraphicalTakeoffSettingsFacade } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-data-access';
 import {
   CanvasSettings,
@@ -8,12 +10,11 @@ import {
   PolarSettings,
   SettingsSection,
 } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
 import { Observable } from 'rxjs';
-import { map, takeWhile } from 'rxjs/operators';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { map, take, takeWhile } from 'rxjs/operators';
 import { FeatureFlags } from '../../../../../featureFlags';
-import { GraphicalTakeoffSettingsFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
 
 @Component({
   selector: 'mep-settings-management',
@@ -35,11 +36,12 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
   private readonly isTruEst_DEV_Company_Details: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
     FeatureFlags.TruEst_DEV_Company_Details
   );
+  private router = inject(ActivatedRoute);
 
   constructor(
     private sharedGraphicalTakeoffSettingsFacade: SharedGraphicalTakeoffSettingsFacade,
     private location: Location,
-    private userSettingsApi: UserSettingsApi,
+    private readonly userSettingsApi: UserSettingsApi,
     private featureFlagsApi: FeatureFlagsApi,
     private graphicalTakeoffSettingsFeatures: GraphicalTakeoffSettingsFeatures
   ) {}
@@ -113,6 +115,12 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
     this.settingsToolbarSections.push(companySettingsSection);
 
     this.setSelectedSettingLink();
+
+    this.router.queryParams.pipe(take(1)).subscribe((params) => {
+      if (params['section']) {
+        this.selectedSettingLink = params['section'];
+      }
+    });
   }
 
   goBack() {
@@ -132,8 +140,10 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
     }
   }
 
-  onCanvasSettingsChanged(event) {
-    this.updateUserSettings('canvasSettings', event.value?.canvasSettings);
+  onCanvasSettingsChanged(event: { value: { canvasSettings: Partial<CanvasSettings> } }) {
+    const updatedCanvasSettings = { ...this.canvasSettingsData, ...event.value?.canvasSettings };
+
+    this.updateUserSettings('canvasSettings', updatedCanvasSettings);
   }
 
   onMaximumZoomLevelChanged(value: number) {
@@ -143,7 +153,7 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
     });
   }
 
-  onPolarSettingsChanged(event) {
+  onPolarSettingsChanged(event: { value: { polarSettings: PolarSettings } }) {
     this.updateUserSettings('canvasSettings.polarSettings', event.value?.polarSettings);
   }
 

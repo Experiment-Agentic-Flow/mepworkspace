@@ -9,7 +9,7 @@ import {
   OnInit,
   OnChanges
 } from '@angular/core';
-import { TranslocoService } from '@jsverse/transloco';
+import { TranslocoService, TranslocoDirective } from '@jsverse/transloco';
 import $ from 'jquery';
 import { takeUntil, filter } from 'rxjs/operators';
 import { Subject } from 'rxjs';
@@ -26,6 +26,9 @@ import { KeyboardEventKey } from '../../components/common/keyboard';
 import { FieldUtils } from '@hcworkspace/ecui/utils-common';
 import { StateService } from '../../application-services/state.service';
 import { UserAppDataViewModel, UserDataModelValue } from '@hcworkspace/ecui/ui-common-model';
+import { NgClass } from '@angular/common';
+import { ClickOnEnterOrSpaceDirective } from '@hcworkspace/ecui/utils-common';
+import { SearchComponent as SearchComponent_1 } from '../search/search.component';
 
 export class ViewSection {
   viewType: ViewInfoType;
@@ -53,7 +56,7 @@ export class ViewItem extends BsBaseItem {
     '../bs-dropdown/base-dropdown/base-dropdown.css',
     '../bs-combobox/bs-combobox.component.css'
   ],
-  standalone: false
+  imports: [TranslocoDirective, NgClass, ClickOnEnterOrSpaceDirective, SearchComponent_1]
 })
 export class ViewManagerComponent extends BaseDropdown implements OnInit, OnDestroy, OnChanges {
   consts = { name: { maxLength: ViewInfo.constraints.name.maxLength } };
@@ -176,7 +179,7 @@ export class ViewManagerComponent extends BaseDropdown implements OnInit, OnDest
       this.pinnedViews = pinnedViews;
       if (this.items && this.items.length > 0 && this.pinnedViews.length > 0) {
         this.pinnedViews.forEach(p => {
-          let pinnedItem = this.items.firstOrDefault((it: ViewItem) => (it.key === p.id)) as ViewItem;
+          let pinnedItem = this.items.find((it: ViewItem) => (it.key === p.id)) as ViewItem;
           if (pinnedItem) {
             this.pinnedItems.push(pinnedItem);
           }
@@ -237,7 +240,7 @@ export class ViewManagerComponent extends BaseDropdown implements OnInit, OnDest
   }
 
   isPinned(item: ViewItem) {
-     return  this.pinnedItems && this.pinnedItems.any(pinned => pinned.key == item.key);
+     return  this.pinnedItems && this.pinnedItems.some(pinned => pinned.key == item.key);
   }
 
     // Its first call is before ngOnInit's, so skip the first change, we will process in ngOnInit after settings load 
@@ -407,7 +410,7 @@ export class ViewManagerComponent extends BaseDropdown implements OnInit, OnDest
     if (event) {
       event.stopPropagation();
     }
-    const expanded = this.viewSections.firstOrDefault(vs => vs.isExpanded && vs !== section);
+    const expanded = this.viewSections.find(vs => vs.isExpanded && vs !== section);
     if (expanded) {
       expanded.isExpanded = false;
     }
@@ -419,7 +422,7 @@ export class ViewManagerComponent extends BaseDropdown implements OnInit, OnDest
     if (value && this.items && this.items.length > 0) {
       const key = value[this.keyPath];
 
-      const selectedItem = this.items.firstOrDefault(i => i.key === key) as ViewItem;
+      const selectedItem = this.items.find(i => i.key === key) as ViewItem;
 
       if (selectedItem) {
         this._selectedItem = { ...selectedItem };
@@ -429,7 +432,7 @@ export class ViewManagerComponent extends BaseDropdown implements OnInit, OnDest
 
   private findSelectedValue(value: any) {
     if (value && this.items && this.items.length > 0) {
-      const selectedItem = this.items.firstOrDefault(i => i.key === value) as ViewItem;
+      const selectedItem = this.items.find(i => i.key === value) as ViewItem;
 
       if (selectedItem) {
         this._selectedItem = { ...selectedItem };
@@ -521,8 +524,8 @@ export class ViewManagerComponent extends BaseDropdown implements OnInit, OnDest
     switch (data.operation) {
       case MoreKeys.Duplicate:
       case ViewInfoOperations.SaveAs:
-        item = this.items.firstOrDefault(it => it.key === data.clone.id) as ViewItem;
-        if (!this.items.any(it => it.key === data.clone.id)) {
+        item = this.items.find(it => it.key === data.clone.id) as ViewItem;
+        if (!this.items.some(it => it.key === data.clone.id)) {
           item = new ViewItem(data.clone.name, data.clone.id);
           this.loadViewItemFromViewInfo(item, data.clone);
 
@@ -542,7 +545,7 @@ export class ViewManagerComponent extends BaseDropdown implements OnInit, OnDest
       case MoreKeys.Delete:
         if (this.viewSections.length > 1) {
           const section = this.viewSections.find(s => s.viewType === data.view.type);
-          item = section.items.firstOrDefault(it => it.key === data.view.id);
+          item = section.items.find(it => it.key === data.view.id);
           if (item) {
             section.items.remove(item);
             this.items.remove(item);

@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, OnInit, Output, SimpleChanges, OnChanges, AfterViewChecked } from '@angular/core';
-import { TextInputLogic } from 'libs/ecui/ui-common/src/lib/components/textinput/logic/text-input-logic';
+import { TextInputLogic } from '@hcworkspace/ecui/ui-common';
 import { FieldPath, FocusHelper, UndoRedoStack } from "@hcworkspace/ecui/utils-common";
 import { TotalsPageEditItem, TpiUndoHelper } from '../manage-totalspageitem.component';
 import { TranslocoService } from '@jsverse/transloco';

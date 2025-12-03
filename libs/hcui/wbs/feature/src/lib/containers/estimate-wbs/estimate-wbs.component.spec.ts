@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { EstimateWbsComponent } from './estimate-wbs.component';
-import { CUSTOM_ELEMENTS_SCHEMA, Component } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MockService } from 'ng-mocks';
 import { EstimateCategoryGridConfig } from './configuration/estimate-category-grid-config';
@@ -8,18 +8,17 @@ import { WbsGridColumnDefinition } from '@hcworkspace/shared/estimating/wbs/feat
 import { TRANSLOCO_SCOPE, TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { BehaviorSubject, of } from 'rxjs';
 import { CommonModule } from '@angular/common';
-import { WbsFacade, WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
+import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { Router, Routes } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { By } from '@angular/platform-browser';
+import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 describe('EstimateWbsComponent', () => {
-  @Component({
-    selector: 'mep-estimate-category-grid',
-    standalone: true,
-  })
-  class WbsCategoryGridComponentStub {}
+  let hcuiEstimatesApi: HcuiEstimatesApi;
+  let estimateApi: EstimatesApi;
 
   beforeEach(() => {
     const gridConfigStub = MockService(EstimateCategoryGridConfig, {
@@ -38,10 +37,13 @@ describe('EstimateWbsComponent', () => {
       customerForestId$: of('forestId'),
     };
 
-    const wbsStateService: WbsStateService = <any>{
-      estimateWbsTreeList$: of([]),
-      estimateIndustry$: of({}),
-    };
+    hcuiEstimatesApi = MockService(HcuiEstimatesApi, {
+      estimateWbsTreeList$: of([{ id: '1', name: 'Area', color: '#363545' }]),
+    });
+
+    estimateApi = MockService(EstimatesApi, {
+      selectedEstimateIndustry: signal(Industry.Electrical),
+    });
 
     const routerStub: Router = <any>{
       navigate() {},
@@ -51,7 +53,6 @@ describe('EstimateWbsComponent', () => {
     TestBed.configureTestingModule({
       imports: [
         EstimateWbsComponent,
-        WbsCategoryGridComponentStub,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
@@ -64,7 +65,8 @@ describe('EstimateWbsComponent', () => {
       providers: [
         { provide: EstimateCategoryGridConfig, useValue: gridConfigStub },
         { provide: WbsFacade, useFactory: () => wbsFacadeStub },
-        { provide: WbsStateService, useFactory: () => wbsStateService },
+        { provide: HcuiEstimatesApi, useValue: hcuiEstimatesApi },
+        { provide: EstimatesApi, useValue: estimateApi },
         { provide: WbsGridColumnDefinition, useValue: MockService(WbsGridColumnDefinition) },
         { provide: Router, useFactory: () => routerStub },
         {
@@ -89,7 +91,7 @@ describe('EstimateWbsComponent', () => {
     })
       .overrideComponent(EstimateWbsComponent, {
         set: {
-          imports: [WbsCategoryGridComponentStub, CommonModule],
+          imports: [CommonModule],
           schemas: [CUSTOM_ELEMENTS_SCHEMA],
           providers: [
             { provide: EstimateCategoryGridConfig, useValue: gridConfigStub },
@@ -137,8 +139,7 @@ describe('EstimateWbsComponent', () => {
       dataSource: <any>{},
     });
 
-    const stateServiceStub: WbsStateService = TestBed.inject(WbsStateService);
-    stateServiceStub.estimateWbsTreeList$ = of(<any>[{ id: '1', name: 'Area', treeName: 'wbs3', forestId: 'f1' }]);
+    hcuiEstimatesApi.estimateWbsTreeList$ = of(<any>[{ id: '1', name: 'Area', color: '#363545' }]);
     const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
     wbsFacade.customerForestId$ = of('id1234');
 

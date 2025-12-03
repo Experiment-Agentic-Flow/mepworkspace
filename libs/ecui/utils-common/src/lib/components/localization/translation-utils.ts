@@ -98,7 +98,7 @@ export class TranslationUtils {
 
     try {
       lang1Keys.forEach((key) => {
-        const skip = skipThese.any((prefix) => key.startsWith(prefix));
+        const skip = skipThese.some((prefix) => key.startsWith(prefix));
         if (!skip) {
           currentKey = key;
           lang1Value = lang1.value[key];

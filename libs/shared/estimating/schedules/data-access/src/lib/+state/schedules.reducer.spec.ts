@@ -1,0 +1,301 @@
+import {
+  Assembly,
+  AssemblyItemUi,
+  AssemblyItemUpdate,
+  CalculationBaseType,
+  ContentList,
+  ItemsResponse,
+  ListCategories,
+  ListStatusMode,
+  MeasureType,
+  SplitterConfig,
+} from '@hcworkspace/shared/estimating/content/assembly-library/model';
+import { SchedulesState, initialState as defaultInitialState, reducer } from './schedules.reducer';
+import { AssemblyCategory, AssemblyType } from '@hcworkspace/data-models/estimate-models';
+import * as SchedulesActions from './schedules.actions';
+import { ScheduleCategory } from '@hcworkspace/shared/estimating/schedules/model';
+
+describe('Assemblies Reducer', () => {
+  let initialState: SchedulesState;
+
+  beforeEach(() => {
+    initialState = {
+      showAISchedulesPreviewPanel: false,
+      aiSchedules: [],
+      aiSelectedDrawing: null,
+      aiSchedulesInProgress: [],
+      currentSchedule: null,
+      forceUniqueScheduleNames: false,
+    };
+  });
+
+  describe('showAISchedulesPreviewPanel', () => {
+    it('should set the showAISchedulesPreviewPanel value to the opposite of its current value', () => {
+      initialState.showAISchedulesPreviewPanel = false;
+
+      const newState = reducer(initialState, SchedulesActions.showAISchedulesPreviewPanel);
+
+      expect(newState).toEqual({
+        ...initialState,
+        showAISchedulesPreviewPanel: true,
+      });
+    });
+  });
+
+   describe('updateScheduleCategory', () => {
+    it('should update the schedule category for the specifc schedule', () => {
+     initialState.aiSchedules = [
+        <any>{ id: '1', name: 'Schedule 1', drawingId: 'drawing-123' },
+        <any>{ id: '2', name: 'Schedule 2', drawingId: 'drawing-456' },
+        <any>{ id: '3', name: 'Schedule 3', drawingId: 'drawing-789' },
+      ];
+
+      const action = SchedulesActions.updateScheduleCategory({ scheduleId: '2', newCategory: ScheduleCategory.ductwork });
+      const result: SchedulesState = reducer(initialState, action);
+
+      expect(result.aiSchedules.length).toBe(3);
+      expect(result.aiSchedules[0]).toEqual({ id: '1', name: 'Schedule 1', drawingId: 'drawing-123' });
+      expect(result.aiSchedules[2]).toEqual({ id: '3', name: 'Schedule 3', drawingId: 'drawing-789' });
+      expect(result.aiSchedules[1]).toEqual({ id: '2', name: 'Schedule 2', drawingId: 'drawing-456', category: ScheduleCategory.ductwork
+    });
+  });
+
+
+  describe('drawingSelected', () => {
+    it('should set the aiSelectedDrawing value to the selected drawing', () => {
+      const selectedDrawing = <any>{ id: 'drawing-123' };
+      initialState.aiSelectedDrawing = null;
+
+      const newState = reducer(initialState, SchedulesActions.drawingSelected({ drawing: selectedDrawing }));
+
+      expect(newState).toEqual({
+        ...initialState,
+        aiSelectedDrawing: selectedDrawing,
+        currentSchedule: null,
+      });
+    });
+  });
+
+  describe('getAiDesignationsReturned', () => {
+    it('should set the currentSchedule and remove the drawing Id from the list of drawings in progress', () => {
+      initialState.currentSchedule = null;
+      initialState.aiSchedulesInProgress = ['drawing-123', 'drawing-456'];
+      const action = SchedulesActions.getAiDesignationsReturned({
+        aiSchedule: <any>{ id: '1', name: 'Schedule 1', drawingId: 'drawing-123' },
+      });
+
+      const result: SchedulesState = reducer(initialState, action);
+
+      expect(result.currentSchedule).toEqual({ id: '1', name: 'Schedule 1', drawingId: 'drawing-123' });
+      expect(result.aiSchedulesInProgress).toEqual(['drawing-456']);
+    });
+  });
+
+  describe('orchestrateGetAiDesignations', () => {
+    it('should add the current selected drawing id to the list of drawings in progress and set if each schedule should have a unique name', () => {
+      const action = SchedulesActions.orchestrateGetAiDesignations({
+        aiDesignationsRequest: <any>{ id: '1', name: 'Schedule 1', drawingId: 'drawing-123' },
+        forceUniqueScheduleNames: true,
+      });
+
+      const result: SchedulesState = reducer(initialState, action);
+
+      expect(result.aiSchedulesInProgress).toEqual(['drawing-123']);
+      expect(result.forceUniqueScheduleNames).toBe(true);
+    });
+  });
+
+  describe('getAiDesignationsSuccess', () => {
+    it('should set the list name on the current schedule, add it to aiSchedules, and show the preview panel', () => {
+      initialState.aiSchedules = [
+        <any>{ id: '1', name: 'Schedule 1', drawingId: 'drawing-123' },
+        <any>{ id: '3', name: 'Schedule 3', drawingId: 'drawing-789' },
+      ];
+      initialState.currentSchedule = <any>{ id: '2', name: 'Schedule 2', drawingId: 'drawing-456' };
+
+      const action = SchedulesActions.getAiDesignationsSuccess({ listName: 'schedule 2_2025-10-1-9-30' });
+      const result: SchedulesState = reducer(initialState, action);
+
+      expect(result.aiSchedules.length).toBe(3);
+      expect(result.aiSchedules[0]).toEqual({ id: '1', name: 'Schedule 1', drawingId: 'drawing-123' });
+      expect(result.aiSchedules[1]).toEqual({ id: '3', name: 'Schedule 3', drawingId: 'drawing-789' });
+      expect(result.aiSchedules[2]).toEqual({ id: '2', name: 'schedule 2_2025-10-1-9-30', drawingId: 'drawing-456' });
+      expect(result.showAISchedulesPreviewPanel).toBe(true);
+      expect(result.currentSchedule).toEqual({ id: '2', name: 'schedule 2_2025-10-1-9-30', drawingId: 'drawing-456' });
+    });
+  });
+
+  describe('getAiDesignationsNoResultsFound', () => {
+    it(`should add the returned schedule to the schedules list, set current schedule to null and hide the preview panel
+      and remove the drawingId from the list of drawings in progress`, () => {
+      initialState.aiSchedules = [
+        <any>{ id: '1', name: 'Schedule 1', drawingId: 'drawing-123' },
+        <any>{ id: '2', name: 'Schedule 2', drawingId: 'drawing-456' },
+        <any>{ id: '3', name: 'Schedule 3', drawingId: 'drawing-789' },
+      ];
+      initialState.currentSchedule = <any>{ id: '2', name: 'Schedule 2', drawingId: 'drawing-456' };
+      initialState.showAISchedulesPreviewPanel = true;
+      initialState.aiSchedulesInProgress = ['drawing-456', 'drawing-789'];
+
+      const action = SchedulesActions.getAiDesignationsNoResultsFound({
+        aiSchedule: <any>{ id: '2', name: '', drawingId: 'drawing-456' },
+      });
+      const result: SchedulesState = reducer(initialState, action);
+
+      expect(result.aiSchedules.length).toBe(3);
+      expect(result.aiSchedules[0]).toEqual({ id: '1', name: 'Schedule 1', drawingId: 'drawing-123' });
+      expect(result.aiSchedules[2]).toEqual({ id: '2', name: '', drawingId: 'drawing-456' });
+      expect(result.aiSchedules[1]).toEqual({ id: '3', name: 'Schedule 3', drawingId: 'drawing-789' });
+      expect(result.currentSchedule).toBeNull();
+      expect(result.showAISchedulesPreviewPanel).toBe(false);
+      expect(result.aiSchedulesInProgress).toEqual(['drawing-789']);
+    });
+  });
+
+  describe('getAiDesignationsFailed', () => {
+    it(`should add the returned schedule to the schedules list, set current schedule to null and hide the preview panel
+       and remove the drawingId from the list of drawings in progress`, () => {
+      initialState.aiSchedules = [
+        <any>{ id: '1', name: 'Schedule 1', drawingId: 'drawing-123' },
+        <any>{ id: '2', name: 'Schedule 2', drawingId: 'drawing-456' },
+        <any>{ id: '3', name: 'Schedule 3', drawingId: 'drawing-789' },
+      ];
+      initialState.currentSchedule = <any>{ id: '2', name: 'Schedule 2', drawingId: 'drawing-456' };
+      initialState.showAISchedulesPreviewPanel = true;
+      initialState.aiSchedulesInProgress = ['drawing-456', 'drawing-789'];
+
+      const action = SchedulesActions.getAiDesignationsFailed({
+        aiSchedule: <any>{ id: '', name: '', drawingId: 'drawing-456' },
+      });
+      const result: SchedulesState = reducer(initialState, action);
+
+      expect(result.aiSchedules.length).toBe(3);
+      expect(result.aiSchedules[0]).toEqual({ id: '1', name: 'Schedule 1', drawingId: 'drawing-123' });
+      expect(result.aiSchedules[2]).toEqual({ id: '', name: '', drawingId: 'drawing-456' });
+      expect(result.aiSchedules[1]).toEqual({ id: '3', name: 'Schedule 3', drawingId: 'drawing-789' });
+      expect(result.currentSchedule).toBeNull();
+      expect(result.showAISchedulesPreviewPanel).toBe(false);
+      expect(result.aiSchedulesInProgress).toEqual(['drawing-789']);
+    });
+  });
+
+  describe('aiDesignationDescriptionChanged', () => {
+    it('should update the description of the designation in the schedule', () => {
+      const scheduleId = 'schedule-1';
+      const designationId = 'designation-1';
+      const newDescription = 'Updated Description';
+
+      initialState.aiSchedules = [
+        {
+          id: scheduleId,
+          drawingId: 'drawing-123',
+          name: 'Schedule 1',
+          designations: [{ id: designationId, description: 'Old Description' }],
+        },
+        {
+          id: scheduleId,
+          drawingId: 'drawing-123',
+          name: 'Schedule 3',
+          designations: [{ id: '123', description: 'Old Description' }],
+        },
+      ];
+
+      const action = SchedulesActions.aiDesignationDescriptionChanged({
+        scheduleId,
+        designationId,
+        newDescription,
+      });
+
+      const result: SchedulesState = reducer(initialState, action);
+
+      expect(result.aiSchedules[0].designations[0].description).toBe(newDescription);
+      expect(result.aiSchedules[1].designations[0].description).toBe('Old Description');
+    });
+
+    it('should not update the description of the designation if the schedule is not in state', () => {
+      const scheduleId = 'schedule-2';
+      const designationId = 'designation-1';
+      const newDescription = 'Updated Description';
+
+      initialState.aiSchedules = [
+        {
+          id: '123',
+          drawingId: 'drawing-123',
+          name: 'Schedule 1',
+          designations: [{ id: designationId, description: 'Old Description' }],
+        },
+        {
+          id: '456',
+          drawingId: 'drawing-123',
+          name: 'Schedule 3',
+          designations: [{ id: '123', description: 'Old Description' }],
+        },
+      ];
+
+      const action = SchedulesActions.aiDesignationDescriptionChanged({
+        scheduleId,
+        designationId,
+        newDescription,
+      });
+
+      const result: SchedulesState = reducer(initialState, action);
+
+      expect(result.aiSchedules[0].designations[0].description).toBe('Old Description');
+      expect(result.aiSchedules[1].designations[0].description).toBe('Old Description');
+    });
+  });
+
+  describe('createAiDesignationsCancelled', () => {
+    it('should remove the schedule with the passed drawing id and the drawingId from the list of drawings in progress', () => {
+      initialState.aiSchedules = <any>[
+        { id: '1', scheduleName: 'Schedule 1', drawingId: 'drawing-123' },
+        { id: '9', scheduleName: 'Schedule 9', drawingId: 'drawing-456' },
+      ];
+      initialState.currentSchedule = <any>{ id: '9', scheduleName: 'Schedule 9', drawingId: 'drawing-456' };
+      initialState.aiSchedulesInProgress = ['drawing-456', 'drawing-789'];
+
+      const action = SchedulesActions.createAiDesignationsCancelled({ drawingId: 'drawing-456' });
+      const result: SchedulesState = reducer(initialState, action);
+
+      expect(result.aiSchedules.length).toBe(1);
+      expect(result.aiSchedules).toEqual([{ id: '1', scheduleName: 'Schedule 1', drawingId: 'drawing-123' }]);
+      expect(result.showAISchedulesPreviewPanel).toBe(false);
+      expect(result.currentSchedule).toBeNull();
+      expect(result.aiSchedulesInProgress).toEqual(['drawing-789']);
+    });
+  });
+
+  describe('createAiDesignationsSuccess', () => {
+    it('should remove the schedule with the returned drawing id', () => {
+      initialState.aiSchedules = <any>[
+        { id: '1', scheduleName: 'Schedule 1', drawingId: 'drawing-123' },
+        { id: '9', scheduleName: 'Schedule 9', drawingId: 'drawing-456' },
+      ];
+
+      const action = SchedulesActions.createAiDesignationsSuccess({ drawingId: 'drawing-456' });
+      const result: SchedulesState = reducer(initialState, action);
+
+      expect(result.aiSchedules.length).toBe(1);
+      expect(result.aiSchedules).toEqual([{ id: '1', scheduleName: 'Schedule 1', drawingId: 'drawing-123' }]);
+      expect(result.showAISchedulesPreviewPanel).toBe(false);
+    });
+  });
+
+  describe('deleteAllSchedules', () => {
+    it('should delete all ai schedules and close the preview panel', () => {
+      initialState.showAISchedulesPreviewPanel = true;
+      initialState.aiSchedules = <any>[
+        { id: '1', scheduleName: 'Schedule 1', drawingId: 'drawing-123' },
+        { id: '9', scheduleName: 'Schedule 9', drawingId: 'drawing-456' },
+      ];
+
+      const newState = reducer(initialState, SchedulesActions.deleteAllSchedules);
+
+      expect(newState).toEqual({
+        ...initialState,
+        showAISchedulesPreviewPanel: false,
+        aiSchedules: [],
+      });
+    });
+  });
+});

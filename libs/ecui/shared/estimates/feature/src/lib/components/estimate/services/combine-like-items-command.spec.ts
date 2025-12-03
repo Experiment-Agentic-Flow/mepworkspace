@@ -6,9 +6,6 @@ import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { of } from 'rxjs';
 import { EstimateItem } from '../../../data/EstimateItem';
 import { Estimate } from '../../../data/Estimate';
-import { CostType } from '../../../data/CostType';
-import { CostCategory } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { EstimateViewRecManager } from '../../../data/EstimateViewRecManager';
 
 describe(CombineLikeItemsCommand.name, () => {
     let viewState = new ViewState();

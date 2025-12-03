@@ -1,0 +1,88 @@
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
+import { Tier } from '@hcworkspace/hcui/wbs/model';
+import { WbsReferenceData } from './models/wbsReferenceData';
+
+export const MOCK_REFERENCE_WBS_TREES: WbsReferenceData[] = [
+  // WorkBreakdown5
+  {
+    id: '2ee54509-f2aa-4e4f-9ed0-f7b78f0c94a8',
+    color: '#5AB178',
+    forestId: 'LOCAL-US-EL-DEV',
+    industry: Industry.Electrical,
+    region: 'US',
+    treeId: '52414923-679c-4eb7-b175-ea1dab46bdd1',
+    treeName: 'WorkBreakdown5',
+    tier: Tier.Pro,
+  },
+  {
+    id: 'e440b9c5-4295-4bed-92e8-e9aeeeabf4f0',
+    color: '#5AB178',
+    forestId: 'LOCAL-US-MECH-DEV',
+    industry: Industry.Mechanical,
+    region: 'US',
+    treeId: 'c3bb2839-aeb4-45f7-8151-5019c50f3901',
+    treeName: 'WorkBreakdown5',
+    tier: Tier.Pro,
+  },
+  {
+    id: 'dd72dc05-0b0c-4ff4-bd08-4746eb4f67f7',
+    color: '#5AB178',
+    forestId: 'LOCAL-CA-EL-DEV',
+    industry: Industry.Electrical,
+    region: 'CA',
+    treeId: '215a6bdf-197d-4199-a221-ece6da5a375f',
+    treeName: 'WorkBreakdown5',
+    tier: Tier.Pro,
+  },
+  {
+    id: '571fe712-194d-4dfb-b0a0-3cc516ade642',
+    color: '#5AB178',
+    forestId: 'LOCAL-CA-MECH-DEV',
+    industry: Industry.Mechanical,
+    region: 'CA',
+    treeId: 'eb447173-e2fb-4cc9-971b-c53445646acc',
+    treeName: 'WorkBreakdown5',
+    tier: Tier.Pro,
+  },
+  // WorkBreakdown6
+  {
+    id: '9120593a-55c2-49d4-a003-cfcad2967c3f',
+    color: '#ED3B4F',
+    forestId: 'LOCAL-US-EL-DEV',
+    industry: Industry.Electrical,
+    region: 'US',
+    treeId: '6af6c213-3fbc-4b1e-95c1-d2ba973e55cc',
+    treeName: 'WorkBreakdown6',
+    tier: Tier.Pro,
+  },
+  {
+    id: '198217bb-80fc-422f-bd3a-e2aac929e453',
+    color: '#ED3B4F',
+    forestId: 'LOCAL-US-MECH-DEV',
+    industry: Industry.Mechanical,
+    region: 'US',
+    treeId: '3f1fd235-a8dd-4939-9d60-55623d6fc92c',
+    treeName: 'WorkBreakdown6',
+    tier: Tier.Pro,
+  },
+  {
+    id: 'd4e5f6a7-b8c9-4d0e-1f2a-3b4c5d6e7f8a',
+    color: '#ED3B4F',
+    forestId: 'LOCAL-CA-EL-DEV',
+    industry: Industry.Electrical,
+    region: 'CA',
+    treeId: 'c1b2a394-8576-4675-8965-b4c3d2e1f0a9',
+    treeName: 'WorkBreakdown6',
+    tier: Tier.Pro,
+  },
+  {
+    id: 'e5f6a7b8-c9d0-4e1f-2a3b-4c5d6e7f8a9b',
+    color: '#ED3B4F',
+    forestId: 'LOCAL-CA-MECH-DEV',
+    industry: Industry.Mechanical,
+    region: 'CA',
+    treeId: 'b1a29384-7566-4574-8854-a3b2c1d0e9f8',
+    treeName: 'WorkBreakdown6',
+    tier: Tier.Pro,
+  },
+];

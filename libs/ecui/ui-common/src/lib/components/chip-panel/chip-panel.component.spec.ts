@@ -6,7 +6,6 @@ import { TranslocoTestingModule } from '@jsverse/transloco'
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale'
 import { ChipComponent, ChipItem, InputChipConfig } from "../chip/chip.component"
 import { ChipPanelComponent } from "./chip-panel.component"
-// import { ExpandoRowComponent } from "../../../common/expando-row/expando-row.component";
 import { EventEmitter, SimpleChange } from "@angular/core"
 import { UiCommonModule } from "../../ui-common.module"
 import { ChipPanelService } from "./chip-panel-service"
@@ -17,18 +16,11 @@ describe(ChipPanelComponent.name,
     let fixture: ComponentFixture<ChipPanelComponent>;
 
     beforeEach(async() => {
-      const panelServiceStub = <any>{
-        // chipAdded : new EventEmitter(true)
-        // doneAdding () {return undefined},
-        // chipRemoved () {return undefined},
-      };
-
       await TestBed.configureTestingModule({
-        declarations: [
+        imports: [
           ChipPanelComponent,
-          ChipComponent
-        ],
-        imports: [RouterTestingModule, FormsModule, HttpClientModule, 
+          ChipComponent,
+          RouterTestingModule, FormsModule, HttpClientModule, 
           TranslocoTestingModule.forRoot({
             langs: { en: {} },
             translocoConfig: {

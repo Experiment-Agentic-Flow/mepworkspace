@@ -7,7 +7,7 @@ describe('TrimbleInputComponent', () => {
 
   beforeEach(async() => {
     await TestBed.configureTestingModule({
-      declarations: [ TrimbleInputFieldComponent ]
+      imports: [ TrimbleInputFieldComponent ]
     })
     .compileComponents();
   });
