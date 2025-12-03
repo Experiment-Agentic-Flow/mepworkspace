@@ -133,8 +133,8 @@ export class ProjectsDemoComponent implements OnInit {
     const parts = [project.prefix || '', project.sequence || '', project.suffix || ''].filter(
       (part) => part.trim() !== ''
     );
-
-    return parts.length > 0 ? parts.join('-') : '';
+    const result = parts.length > 0 ? parts.join('-') : '';
+    return result;
   });
 
   // Expose enums to template
@@ -264,6 +264,15 @@ export class ProjectsDemoComponent implements OnInit {
     // Subscribe to loading state
     this.dataAccessFacade.loading$.pipe(takeUntilDestroyed()).subscribe((loading: boolean) => {
       this.loading.set(loading);
+    });
+
+    // Subscribe to project creation success to close modal
+    this.dataAccessFacade.createProjectSuccess$.pipe(takeUntilDestroyed()).subscribe(() => {
+      // Clear validation errors
+      this.validationErrors.set({});
+
+      // Close modal
+      this.closeCreateModal();
     });
   }
 
@@ -870,16 +879,6 @@ export class ProjectsDemoComponent implements OnInit {
     }
   }
 
-  // Generate project number from prefix-sequence-suffix
-  getProjectNumber(): string {
-    const project = this.newProject();
-    const parts = [project.prefix || '', project.sequence || '', project.suffix || ''].filter(
-      (part) => part.trim() !== ''
-    );
-
-    return parts.length > 0 ? parts.join('-') : '';
-  }
-
   // Form validation
   // Validation errors signal
   validationErrors = signal<Record<string, string>>({});
@@ -965,12 +964,6 @@ export class ProjectsDemoComponent implements OnInit {
     // Dispatch create project action through facade
     // The facade will handle the API call and update the store
     this.dataAccessFacade.createProject(project);
-
-    // Clear validation errors
-    this.validationErrors.set({});
-
-    // Close modal
-    this.closeCreateModal();
   }
 
   // Legacy method - keeping for compatibility
