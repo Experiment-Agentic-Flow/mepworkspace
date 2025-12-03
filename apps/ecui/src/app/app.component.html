@@ -6,29 +6,22 @@
           *ngIf="(isSidebarShown$ | async)"
           class="hamburger float-left"
           (click)="clickMenuExpandCollapse()"
-          [title]="isMenuExpanded ? tl('collapseNav') : tl('expandNav')"
+          [title]="isMenuExpanded() ? tl('collapseNav') : tl('expandNav')"
           tabindex="0"
           (keyup)="onKeyExpandCollapse($event)"
         >
           <i class="ticons ticons-menu"></i>
         </div>
-        <!--
-        <div *ngIf="!isMenuExpanded" class="hamburger float-left" (click)="clickMenuExpandCollapse()"
-          title="Expand the Navigation panel">
-          <i class="ticons ticons-menu" tabindex="0" (keyup)="OnKeyExpandCollapse($event)"></i>
-        </div>
-
-        -->
         <div style="display: inline-block; padding-top:10px; width: 192px; margin-left: 8px;" class="disableSelection">
           <img src="../assets/images/estimation-construct.svg" />
         </div>
       </div>
-      <div *ngIf="titleBarItem" class="col-8 row-header h-100">
+      <div *ngIf="titleBarItem()" class="col-8 row-header h-100">
         <div class="flexColumnContainer header-alignment col ml-4">
           <titlebar-dropdown
             id="titleBarNameId"
             [isHeader]="true"
-            [selectedItem]="titleBarItem"
+            [selectedItem]="titleBarItem()"
             [listOfItems]="allTitleBarItems"
             [labelNavigateBack]="dropPanelLabelNavigateBack"
             [labelNumberOfItems]="dropPanelLabelNumberOfItems"
