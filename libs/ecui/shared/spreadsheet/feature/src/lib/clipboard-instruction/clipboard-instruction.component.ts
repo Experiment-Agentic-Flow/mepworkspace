@@ -13,8 +13,4 @@ import { PrimaryButtonComponent } from '@hcworkspace/ecui/ui-common';
 })
 export class ClipboardInstructionComponent {
     @Output() close = new EventEmitter<boolean>();
-
-    counter(i: number) {
-        return new Array(i);
-    }
 }

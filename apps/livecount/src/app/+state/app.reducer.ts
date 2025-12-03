@@ -28,7 +28,7 @@ import { PROJECTS_FEATURE_KEY } from '@hcworkspace/shared/platform/projects/data
 import { TERMS_FEATURE_KEY } from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { USER_SETTINGS_FEATURE_KEY } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { Action, ActionReducer, MetaReducer, State } from '@ngrx/store';
-import * as LogRocket from 'logrocket';
+import LogRocket from 'logrocket';
 import createNgrxMiddleware from 'logrocket-ngrx';
 import { localStorageSync, rehydrateApplicationState } from 'ngrx-store-localstorage';
 

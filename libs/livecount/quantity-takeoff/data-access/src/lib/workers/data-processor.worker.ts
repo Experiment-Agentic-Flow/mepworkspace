@@ -253,6 +253,7 @@ function processAllModels(
       Items: processedItems, // Use the processed items with model ID appended to property keys
       groupBy: groupByFields,
       modelId,
+      estimateId: request.estimateId,
       isMetricJob: request.isMetricJob,
       changeSetDetails: request.changeSetDetails || [],
       psetDefinitions,
@@ -364,6 +365,7 @@ async function loadAndProcessConnectFiles(
     const dataProcessingRequest: ConnectFileDataProcessingRequest = {
       modelsList,
       isMetricJob,
+      estimateId,
       connectFilesData: fileData.connectFilesData,
       psetDefinitionsForConnectFileIds: fileData.psetDefinitionsForConnectFileIds,
       changeSetDetails: fileData.changeSetDetails,

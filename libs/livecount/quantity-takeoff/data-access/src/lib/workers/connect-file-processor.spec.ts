@@ -18,7 +18,6 @@ import {
   ConnectFileProcessingRequest,
   RecomputedPropertyValues,
 } from '../models/data-processor';
-import { typePropertyIsNotAllowedInProps } from '@ngrx/store/src/models';
 
 describe('ConnectFileProcessor', () => {
   let processor: ConnectFileProcessor;
@@ -95,6 +94,7 @@ describe('ConnectFileProcessor', () => {
         Items: [],
         groupBy: ['Product Name,Product_model-1'],
         modelId: 'model-1',
+        estimateId: 'test-estimate-id',
         isMetricJob: true,
         psetDefinitions: [],
         changeSetDetails: [],
@@ -169,6 +169,7 @@ describe('ConnectFileProcessor', () => {
         Items: [...threeDItems, ...manualItems],
         groupBy: ['Product Name,Product_model-1'],
         modelId: 'model-1',
+        estimateId: 'est-1',
         isMetricJob: true,
         psetDefinitions: mockPsetDefinitions,
         changeSetDetails,
@@ -219,6 +220,9 @@ describe('ConnectFileProcessor', () => {
       // 8. Verify 3D element has changeset applied
       expect(threeDElement.count.value).toBe(50);
       expect(threeDElement.count.isManuallyEdited).toBe(true);
+
+      // 9. Verify estimateId is set on 3D child items (manual items don't get estimateId added)
+      expect(threeDElement.estimateId).toBe('est-1');
     });
 
     it('should return empty array for null input', () => {
@@ -226,6 +230,7 @@ describe('ConnectFileProcessor', () => {
         Items: null,
         groupBy: ['Product Name,Product_model-1'],
         modelId: 'model-1',
+        estimateId: 'test-estimate-id',
         isMetricJob: true,
         psetDefinitions: [],
         changeSetDetails: [],
@@ -239,6 +244,7 @@ describe('ConnectFileProcessor', () => {
         Items: mockConnectFileItems,
         groupBy: ['Product Name,Product_model-1'],
         modelId: 'model-1',
+        estimateId: 'test-estimate-id',
         isMetricJob: true,
         psetDefinitions: mockPsetDefinitions,
         changeSetDetails: [],
@@ -278,6 +284,7 @@ describe('ConnectFileProcessor', () => {
         Items: mockConnectFileItems,
         groupBy: ['Family Name,Trimble Connect Identity Data_model-1'],
         modelId: 'model-1',
+        estimateId: 'test-estimate-id',
         isMetricJob: true,
         psetDefinitions: mockPsetDefinitions,
         changeSetDetails: [],
@@ -325,6 +332,7 @@ describe('ConnectFileProcessor', () => {
         Items: mockConnectFileItems,
         groupBy: ['Product Name,Product_model-1', 'Family Name,Trimble Connect Identity Data_model-1'],
         modelId: 'model-1',
+        estimateId: 'test-estimate-id',
         isMetricJob: true,
         psetDefinitions: mockPsetDefinitions,
         changeSetDetails: [],
@@ -392,6 +400,7 @@ describe('ConnectFileProcessor', () => {
         Items: itemsWithStringCounts,
         groupBy: ['Product Name,Product_model-1'],
         modelId: 'model-1',
+        estimateId: 'test-estimate-id',
         isMetricJob: true,
         psetDefinitions: mockPsetDefinitions,
         changeSetDetails: [],
@@ -429,6 +438,7 @@ describe('ConnectFileProcessor', () => {
         Items: itemsWithMissingProps,
         groupBy: ['Product Name,Product_model-1'],
         modelId: 'model-1',
+        estimateId: 'test-estimate-id',
         isMetricJob: true,
         psetDefinitions: mockPsetDefinitions,
         changeSetDetails: [],
@@ -473,6 +483,7 @@ describe('ConnectFileProcessor', () => {
         Items: items,
         groupBy: ['Product Name,Product'],
         modelId: null,
+        estimateId: 'test-estimate-id',
         isMetricJob: false,
         psetDefinitions: mockPsetDefinitions,
         changeSetDetails: [],
@@ -491,6 +502,7 @@ describe('ConnectFileProcessor', () => {
         referenceId: 'ref1',
         origin: 'Model3D',
         count: { value: 5 },
+        estimateId: 'test-estimate-id',
         'Product Name,Product': {
           quantityTakeoffId: null,
           value: 'TestProduct',
@@ -510,6 +522,7 @@ describe('ConnectFileProcessor', () => {
         referenceId: 'ref2',
         origin: 'Model3D',
         count: { value: 10 },
+        estimateId: 'test-estimate-id',
         'Product Name,Product': {
           quantityTakeoffId: null,
           value: 'TestProduct',
@@ -549,6 +562,7 @@ describe('ConnectFileProcessor', () => {
         Items: items,
         groupBy: ['Product Name,Product_model-1'],
         modelId: 'model-1',
+        estimateId: 'test-estimate-id',
         isMetricJob: false,
         psetDefinitions: mockPsetDefinitions,
         changeSetDetails: [],

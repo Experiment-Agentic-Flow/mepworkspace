@@ -24,14 +24,6 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Guid } from 'guid-typescript';
 
 /**
- * Defines the types of operations that can trigger parent item updates
- */
-enum ParentUpdateOperation {
-  Insertion = 'insertion',
-  Deletion = 'deletion',
-}
-
-/**
  * Result structure for takeoff entry creation
  */
 interface TakeoffInsertResult {
@@ -307,32 +299,38 @@ export class TakeoffItemDataSourceConfig {
    * Updates a parent item by recomputing properties from its child elements
    * @param parentId The ID of the parent item to update
    * @param elementToInclude Optional element to include in recomputation (for insertions before element is saved)
-   * @param operation Operation type that triggered the update (Insertion or Deletion)
+   * @param elementIdToExclude Optional element ID to exclude from recomputation (for deletions before element is removed)
    * @returns The updated parent item, or undefined if update failed
    * @remarks 
-   * - For Insertions: Parent is recomputed but NOT persisted to OPFS. The caller MUST persist after 
-   *   successful API response to ensure data consistency (parent should only reflect successfully saved elements).
-   * - For Deletions: Parent is recomputed and immediately persisted to OPFS (element already deleted).
+   * - Parent is recomputed but NOT persisted to OPFS
+   * - The caller is responsible for persisting after successful API response
+   * - For insertions: include the new element in the computation
+   * - For deletions: exclude the deleted element from the computation
    */
   private async updateParentAfterElementChange(
     parentId: string, 
     elementToInclude?: ConnectFileItem,
-    operation: ParentUpdateOperation = ParentUpdateOperation.Insertion
+    elementIdToExclude?: string
   ): Promise<ConnectFileItem | undefined> {
     try {
       // Get the parent item
       const parentItem = await this.getItemFromOPFS(parentId);
       if (!parentItem) {
-        console.warn(`Parent item ${parentId} not found for updating after element ${operation}`);
+        console.warn(`Parent item ${parentId} not found for updating after element change`);
         return undefined;
       }
 
       // Load existing child elements from OPFS
-      const existingElements = await firstValueFrom(
+      let existingElements = await firstValueFrom(
         this.quantityTakeoffOPFSService.loadEstimateElementsByParentId(parentId)
       );
 
-      // If an element is provided (insertion case), include it in the aggregation
+      // If an element ID is provided to exclude (deletion case), filter it out
+      if (elementIdToExclude) {
+        existingElements = existingElements.filter(el => el.id !== elementIdToExclude);
+      }
+
+      // If an element is provided to include (insertion case), add it to the aggregation
       const allElements = elementToInclude ? [...existingElements, elementToInclude] : existingElements;
 
       // Use the data processor worker to recompute item properties from elements
@@ -342,26 +340,17 @@ export class TakeoffItemDataSourceConfig {
 
       // Skip update if no recomputed values are available
       if (!recomputedValues?.propertyValues) {
-        console.warn(`No recomputed values available for updating parent item after element ${operation}`);
+        console.warn(`No recomputed values available for updating parent item`);
         return undefined;
       }
 
       // Apply the recomputed values to the parent
       this.updateParentPropertiesWithRecomputedValues(parentItem, recomputedValues.propertyValues);
-
-      // Persist immediately for deletions, defer for insertions (await API success)
-      if (operation === ParentUpdateOperation.Deletion) {
-        const replaceSuccess = await this.quantityTakeoffOPFSService.replaceEstimateItem(parentItem);
-        if (!replaceSuccess) {
-          console.error(`Failed to replace parent item ${parentId} during update after element ${operation}`);
-          return undefined;
-        }
-      }
       
       // Return the updated parent item
       return parentItem;
     } catch (error) {
-      console.error(`Error updating parent after element ${operation}:`, error);
+      console.error(`Error updating parent after element change:`, error);
       return undefined;
     }
   }
@@ -394,7 +383,7 @@ export class TakeoffItemDataSourceConfig {
   }
 
   /**
-   * Handles deletion of a grid item by removing it from OPFS storage and updating the local state.
+   * Handles deletion of a grid item by dispatching deletion request and updating OPFS on success.
    * @param key The unique identifier of the item or element to delete
    * @returns Promise that resolves when the deletion process is complete
    */
@@ -404,27 +393,18 @@ export class TakeoffItemDataSourceConfig {
       const isSelectedItem = this.selectedRowItem?.id === key;
       const parentId = isSelectedItem ? this.selectedRowItem?.parentId : undefined;
       
-      // If we have a parentId, this is an element deletion; otherwise, it's an item deletion
-      const deleteSuccessful = parentId
-        ? await this.deleteTakeoffElement(key, parentId)
-        : await this.deleteTakeoffItem(key);
-
-      if (deleteSuccessful) {
-        // Check the origin type to determine which deletion action to dispatch
-        if (this.selectedRowItem?.origin === OriginType.manual) {
-          // For manual takeoff entries, dispatch the manual deletion action
-          this.quantityTakeoffManagerFacade.deleteManualTakeoff(key);
-        } else if (this.selectedRowItem?.origin === OriginType.model3D) {
-          // For 3D model-based entries, dispatch the standard deletion action
-          this.quantityTakeoffManagerFacade.deleteQuantityTakeoffItem({
-            id: key,
-            estimateId: this.selectedEstimateId,
-            parentId: parentId,
-            isDeleted: true,
-          });
-        }
-      } else {
-        console.error(`Failed to delete item/element with ID: ${key}`);
+      let updatedParent: ConnectFileItem | undefined;
+      
+      // For element deletions (both manual and 3D), compute updated parent BEFORE deletion
+      if (parentId) {
+        updatedParent = await this.updateParentAfterElementChange(parentId, undefined, key);
+      }
+      
+      // Dispatch deletion to API - effect will handle OPFS cleanup on success
+      if (this.selectedRowItem?.origin === OriginType.manual) {
+        this.quantityTakeoffManagerFacade.deleteManualTakeoff(key, updatedParent);
+      } else if (this.selectedRowItem?.origin === OriginType.model3D) {
+        this.quantityTakeoffManagerFacade.deleteQuantityTakeoffItem(key, updatedParent);
       }
     } catch (error) {
       console.error('Error during grid item deletion:', error);
@@ -432,53 +412,6 @@ export class TakeoffItemDataSourceConfig {
     }
   }
 
-  /**
-   * Deletes a takeoff element by its ID
-   * @param elementId The ID of the element to delete
-   * @param parentId The ID of the parent item
-   * @returns Promise resolving to deletion success
-   */
-  private async deleteTakeoffElement(elementId: string, parentId: string): Promise<boolean> {
-    try {
-      // Delete the element first
-      const success = await this.quantityTakeoffOPFSService.deleteEstimateElement(elementId, parentId);
-      if (!success) {
-        console.error(`Failed to delete element with ID: ${elementId}`);
-        return false;
-      }
-
-      // Always update the parent item after element deletion
-      await this.updateParentAfterElementChange(parentId, undefined, ParentUpdateOperation.Deletion);
-
-      return true;
-    } catch (error) {
-      console.error('Error deleting takeoff element:', error);
-      return false;
-    }
-  }
-
-  /**
-   * Deletes a takeoff item by its ID
-   * @param itemId The ID of the item to delete
-   * @returns Promise resolving to deletion success
-   */
-  private async deleteTakeoffItem(itemId: string): Promise<boolean> {
-    // Delete the parent item first
-    const itemDeleted = await this.quantityTakeoffOPFSService.deleteEstimateItem(itemId);
-    if (!itemDeleted) {
-      return false;
-    }
-
-    // Delete all child elements associated with this item
-    // Use the deleteElementsByParentId method which will remove the entire elements file
-    const elementsDeleted = await this.quantityTakeoffOPFSService.deleteElementsByParentId(itemId);
-    if (!elementsDeleted) {
-      console.warn(`Failed to delete elements for parent ${itemId}, but parent was deleted successfully`);
-      return false;
-    }
-
-    return true;
-  }
   /**
    * Creates a ChangeSetUpdateRequest from grid update parameters
    * @param itemId The ID of the item being updated
@@ -959,13 +892,9 @@ export class TakeoffItemDataSourceConfig {
       key => !(key in recomputedValues) && !parentItem[key]?.isManuallyEdited
     );
 
-    // Reset these properties to null (they have no child values)
+    // Delete these properties from the parent (no child values exist for them)
     for (const key of propertiesToReset) {
-      const parentProp = parentItem[key];
-      
-      // Reset auto-calculated properties to null (no child values exist)
-      parentProp.value = null;
-      parentProp.originalValue = null;
+      delete parentItem[key];
     }
   }
 
