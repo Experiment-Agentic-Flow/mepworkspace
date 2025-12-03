@@ -599,16 +599,13 @@ describe('Decoration', () => {
           Object.assign({ specialType: 'textDecoration', set: jest.fn().mockName('decoration.set') }, options)
         );
 
-      jest.spyOn(Decoration, 'drawElevationText').mockImplementation((value: number, uom: string, options) =>
-        Object.assign(
-          {
-            specialType: 'textDecoration',
-            text: value > 0 ? '+' : '' + value + uom,
-            set: jest.fn().mockName('decoration.set'),
-          },
-          options
-        )
-      );
+      jest.spyOn(Decoration, 'drawElevationText').mockImplementation((value: number, uom: string) => {
+        return {
+          specialType: 'elevationDecoration',
+          text: value > 0 ? '+' : '' + value + uom,
+          set: jest.fn().mockName('decoration.set'),
+        } as any;
+      });
 
       jest
         .spyOn(Decoration, 'drawCrossPoint')
