@@ -26,7 +26,7 @@ import { USER_SETTINGS_FEATURE_KEY } from '@hcworkspace/shared/platform/user-set
 import { ESTIMATETAKEOFF_FEATURE_KEY } from '@hcworkspace/takeoff/estimate/data-access';
 import * as fromRouter from '@ngrx/router-store';
 import { Action, ActionReducer, ActionReducerMap, MetaReducer, State } from '@ngrx/store';
-import * as LogRocket from 'logrocket';
+import LogRocket from 'logrocket';
 import createNgrxMiddleware from 'logrocket-ngrx';
 import { localStorageSync, rehydrateApplicationState } from 'ngrx-store-localstorage';
 import { ORCHESTRATION_FEATURE_KEY } from './orchestration.reducer';

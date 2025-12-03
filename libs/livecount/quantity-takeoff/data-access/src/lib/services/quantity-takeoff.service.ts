@@ -18,6 +18,7 @@ import { TranslocoService } from '@jsverse/transloco';
 import { ChangeSetDetails, ChangeSetUpdateRequest } from '../models/change-set-details';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { ConnectFileItem } from '../models/connect-file-data.interface';
+import { ManualTakeoffBatchModificationRequest } from '../models/manual-takeoff-batch-modification-request.interface';
 
 @Injectable({
   providedIn: 'root',
@@ -43,20 +44,20 @@ export class QuantityTakeoffService {
     });
   }
 
-  addManualTakeoffEntries(manualTakeoffData: ConnectFileItem[]): Observable<boolean> {
-    return this.httpClient.post<boolean>(`${this.quantityTakeoffBaseURI}/ManualTakeoff`, manualTakeoffData, {
-      headers: this.getHeaders(),
-    });
+  /**
+   * Applies batch modifications to manual takeoff data
+   * @param request - Contains items to upsert and/or ID to delete
+   */
+  applyTakeoffChanges(request: ManualTakeoffBatchModificationRequest): Observable<boolean> {
+    return this.httpClient.post<boolean>(
+      `${this.quantityTakeoffBaseURI}/ManualTakeoff/ApplyTakeoffChanges`,
+      request,
+      { headers: this.getHeaders() }
+    );
   }
 
   getManualTakeoffEntries(estimateId: string): Observable<ConnectFileItem[]> {
     return this.httpClient.get<ConnectFileItem[]>(`${this.quantityTakeoffBaseURI}/ManualTakeoff/${estimateId}`, {
-      headers: this.getHeaders(),
-    });
-  }
-
-  deleteManualTakeoffEntry(id: string): Observable<boolean> {
-    return this.httpClient.delete<boolean>(`${this.quantityTakeoffBaseURI}/ManualTakeoff/${id}`, {
       headers: this.getHeaders(),
     });
   }
