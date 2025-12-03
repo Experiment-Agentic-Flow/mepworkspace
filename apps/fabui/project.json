@@ -50,6 +50,31 @@
             "glob": "**/*.json",
             "input": "libs/shared/application/error/feature/src/lib/assets/i18n",
             "output": "/assets/i18n/sharedError"
+          },
+          {
+            "glob": "**/*",
+            "input": "node_modules/@technology/web3d/dist",
+            "output": "/assets/web3d"
+          },
+          {
+            "glob": "**/*",
+            "input": "node_modules/@technology/web3d/images",
+            "output": "/assets/web3d/images"
+          },
+          {
+            "glob": "**/*",
+            "input": "node_modules/@technology/web3d-plugin-trimbim/dist",
+            "output": "/assets/web3d/web3d-plugin-trimbim/dist"
+          },
+          {
+            "glob": "**/*",
+            "input": "node_modules/@technology/web3d-plugin-threejs/dist",
+            "output": "/assets/web3d/web3d-plugin-threejs/dist"
+          },
+          {
+            "glob": "**/*",
+            "input": "node_modules/@technology/web3d-plugin-planar/dist",
+            "output": "/assets/web3d/web3d-plugin-planar/dist"
           }
         ],
         "styles": [
