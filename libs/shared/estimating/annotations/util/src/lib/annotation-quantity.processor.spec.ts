@@ -203,7 +203,7 @@ describe('AnnotationQuantityProcessor', () => {
         totalArea: 0,
       });
 
-      const result = annotationQuantityProcessor.getGroupQuantities(annotationGroup, true);
+      const result = annotationQuantityProcessor.getGroupQuantities(annotationGroup);
       expect(result).toEqual({
         countedCount: 9,
         countedLength: 51,
@@ -236,7 +236,7 @@ describe('AnnotationQuantityProcessor', () => {
         totalArea: 0,
       });
 
-      const result = annotationQuantityProcessor.getGroupQuantities(annotationGroup, true);
+      const result = annotationQuantityProcessor.getGroupQuantities(annotationGroup);
       expect(result).toEqual({
         totalCount: 5,
         countedCount: 4,

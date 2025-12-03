@@ -1,4 +1,9 @@
 <div class="company-details">
+  @if (isLoadingCompanyDetails()) {
+    <div class="spinner-overlay">
+      <modus-spinner [size]="SPINNER_SIZE" />
+    </div>
+  }
   <form
     [formGroup]="companyDetailsForm"
     id="companyDetailsForm"
@@ -11,6 +16,9 @@
       <input type="hidden" formControlName="spaceId" />
       <input type="hidden" formControlName="folderId" />
       <input type="hidden" formControlName="fileId" />
+      <input type="hidden" formControlName="fileName" />
+      <input type="hidden" formControlName="mimeType" />
+      <input type="hidden" formControlName="fileContent" />
     </div>
     <div class="company-logo-section">
       <div id="companyFilesTriggerZone" class="company-files-dropzone-row">
@@ -18,16 +26,30 @@
           <div
             id="companyFilesDropzone"
             class="company-files-dropzone"
-            [ngClass]="{ 'dropzone-active': isCompanyDropActive }"
+            [ngClass]="{
+              'dropzone-active': isCompanyDropActive,
+              'dropzone-error': hasCompanyDetailsError() && !hasLogo() && !isUploadingLogo,
+            }"
           >
-            @if (imageSource) {
+            @if (isUploadingLogo) {
+              <div id="companyLogoUploadStatus">
+                <modus-spinner />
+              </div>
+            }
+            @if (hasLogo() && !isUploadingLogo) {
               <img id="companyDropzoneImage" [src]="imageSource" alt="Company Logo" />
             }
-            @if (textVisible) {
+            @if (!hasLogo() && !isUploadingLogo) {
               <div id="companyDropzoneText" class="company-dropzone-text">
-                <span>{{ t('companyDetailsSettings.uploadAreaMessage') }} </span
-                ><span class="company-browse-button">{{ t('companyDetailsSettings.uploadAreaMessageBrowse') }}</span
-                ><span>{{ t('companyDetailsSettings.uploadAreaMessageAction') }}</span>
+                @if (hasCompanyDetailsError()) {
+                  <span class="error-message">{{
+                    t('companyDetailsSettings.failedLoadCompanyDetailsErrorState')
+                  }}</span>
+                } @else {
+                  <span>{{ t('companyDetailsSettings.uploadAreaMessage') }} </span
+                  ><span class="company-browse-button">{{ t('companyDetailsSettings.uploadAreaMessageBrowse') }}</span
+                  ><span>{{ t('companyDetailsSettings.uploadAreaMessageAction') }}</span>
+                }
               </div>
             }
           </div>
@@ -37,7 +59,12 @@
             <h3 class="logo-title">{{ t('companyDetailsSettings.companyLogo') }}</h3>
             <p class="logo-subtitle">{{ t('companyDetailsSettings.fileTypesAndSize') }}</p>
           </div>
-          <button type="button" id="btnUploadNewLogo" aria-label="Select a company logo file">
+          <button
+            type="button"
+            id="btnUploadNewLogo"
+            aria-label="Select a company logo file"
+            [disabled]="isUploadingLogo"
+          >
             {{ t('companyDetailsSettings.uploadYourLogo') }}
           </button>
         </div>
@@ -62,6 +89,7 @@
       [uploadChunk]="uploadCompanyLogo"
       [chunkSize]="maxFileSize"
       [maxFileSize]="maxFileSize"
+      [disabled]="isUploadingLogo"
       (onDropZoneEnter)="onCompanyDropZoneEnter($event)"
       (onDropZoneLeave)="onCompanyDropZoneLeave($event)"
     ></dx-file-uploader>

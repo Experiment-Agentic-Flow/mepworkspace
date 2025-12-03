@@ -11,6 +11,7 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockModule } from 'ng-mocks';
 import { of } from 'rxjs';
 import { ManageTypicalsComponent } from './manage-typicals.component';
+import { signal } from '@angular/core';
 
 describe('ManageTypicalsComponent', () => {
   let component: ManageTypicalsComponent;
@@ -60,7 +61,7 @@ describe('ManageTypicalsComponent', () => {
     };
 
     const wbsHcuiApiStub = {
-      customerForestId$: of('123456'),
+      customerForestId: signal('123456'),
     };
 
     await TestBed.configureTestingModule({
@@ -147,6 +148,27 @@ describe('ManageTypicalsComponent', () => {
       });
       expect(component.showTypicalPopUp).toEqual(true);
     });
+
+    it('should set selectedWbsCategory with the typical definition response when isEditTypicals is true only when the categoryId and categoryName are defined', () => {
+      const mockResponse: TypicalDefinition = {
+        typicalHeaderId: '1',
+        items: [] as EstimateLineItem[],
+        tags: [] as WbsTagForTypical[],
+        typicalHeaderName: 'typicalName',
+        categoryId: undefined,
+        categoryName: undefined,
+      };
+      const typicalsFacade: TypicalsFacade = TestBed.inject(TypicalsFacade);
+      typicalsFacade.typicalDefinition$ = of(mockResponse);
+      
+      const activeRoute = TestBed.inject(ActivatedRoute);
+      jest.spyOn(activeRoute.snapshot.queryParamMap, 'get').mockReturnValue('true');
+
+      component.ngOnInit();
+
+      expect(component.selectedWbsCategory).toEqual(undefined);
+    });
+
 
     it('should set items list when isEditTypicals is false', () => {
       const items: any[] = [{ id: '1', itemDescription: 'item1' }];
@@ -466,7 +488,7 @@ describe('ManageTypicalsComponent', () => {
       const createTypicalSpy = jest.spyOn(typicalsFacade, 'createTypical');
 
       const wbsApi: HcuiWbsApi = TestBed.inject(HcuiWbsApi);
-      wbsApi.customerForestId$ = of('123456');
+      wbsApi.customerForestId = signal('123456');
 
       const wbsTag: WbsTagForTypical = { id: '123', name: 'tag', quantity: 3 };
       component.onWbsTagListUpdated(wbsTag);

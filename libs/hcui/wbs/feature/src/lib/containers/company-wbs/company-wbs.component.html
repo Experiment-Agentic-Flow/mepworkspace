@@ -6,7 +6,7 @@
   <mep-wbs-category-grid
     id="companyWbsGrid"
     [gridOptions]="gridOptions"
-    (rowDblClickEvent)="openSelectedCategory($event)"
+    (rowClickEvent)="openSelectedCategory($event)"
   ></mep-wbs-category-grid>
   <h4 id="wbsInfoMessage">{{ wbsInfoMessage }}</h4>
 </div>

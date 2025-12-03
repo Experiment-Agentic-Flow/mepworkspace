@@ -12,7 +12,7 @@ import {
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { HashMap, TranslocoService } from '@jsverse/transloco';
 
-//TODO: Import should start with @hcworkspace/ecui/
+
 import { CostCenter } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { FileHelper, FocusHelper } from '@hcworkspace/ecui/utils-common';
 import {
@@ -139,7 +139,7 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
 
   ngOnChanges(changes: SimpleChanges) {
     //console.log("ItemRowContainerComponent ngOnChanges:" + JSON.stringify(Object.keys(changes)));
-    //if (Object.keys(changes).any(key => key == this.nameof<ItemRowContainerComponent>("itemRow")))
+    //if (Object.keys(changes).some(key => key == this.nameof<ItemRowContainerComponent>("itemRow")))
     this.initFromInputs();
 
     if (changes[nameof<ItemRowContainerComponent>('updated$')]) 
@@ -701,7 +701,7 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
     if (this.chooseCrewComponent && this.labEqData) {
       this.chooseCrewComponent.id = which.id;
       const laborDatabases = this.labEqData.databases.filter(db => db.type == LabEqType.Labor);
-      const laborRateTables = this.labEqData.rateTables.filter(rt => laborDatabases.firstOrDefault(db => db.id === rt.databaseId));
+      const laborRateTables = this.labEqData.rateTables.filter(rt => laborDatabases.find(db => db.id === rt.databaseId));
       
       const blankCrew = new LabEqCrewDto();
       

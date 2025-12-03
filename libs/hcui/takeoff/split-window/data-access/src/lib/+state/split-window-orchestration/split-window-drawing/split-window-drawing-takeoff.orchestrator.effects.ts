@@ -18,8 +18,8 @@ export class SplitWindowDrawingTakeoffOrchestratorEffects {
   broadcastCommitTakeoff$ = createEffect(() =>
     this.actions$.pipe(
       ofType(SplitWindowBroadcastActions.broadcastCommitTakeoffFromSplitDrawing),
-      map((action) => {
-        return CoreTakeoffAction.commitTakeoff({ annotationGroups: action.payload });
+      map(() => {
+        return CoreTakeoffAction.commitTakeoff();
       })
     )
   );

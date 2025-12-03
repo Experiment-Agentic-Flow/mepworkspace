@@ -138,7 +138,7 @@
   >
     <div *dxTemplate="let data of 'title'">
       <div class="run-ai-popup-title">
-        {{ t('runAIProcesses') }} <span class="beta-title">{{ t('beta') }}</span>
+        {{ t('aiTakeoff') }} <span class="beta-title">{{ t('beta') }}</span>
       </div>
     </div>
     <mep-automate-search-category
@@ -147,6 +147,10 @@
       (onClose)="isRunAIForSelectedDrawingsShowPopup = !isRunAIForSelectedDrawingsShowPopup"
     ></mep-automate-search-category>
   </dx-popup>
+
+  @if (drawingsToDownload(); as _drawingsToDownload) {
+    <mep-download-drawings [drawings]="_drawingsToDownload" (done)="drawingsToDownload.set(undefined)" />
+  }
 
   <dx-context-menu
     [dataSource]="scalesMenuData"

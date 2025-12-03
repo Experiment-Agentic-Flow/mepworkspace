@@ -1,5 +1,7 @@
 import { Component, Input, Output, EventEmitter, ChangeDetectorRef } from "@angular/core";
 import { ComboBoxComponent } from "../combobox.component";
+import { NgClass } from "@angular/common";
+import { CustomCheckBoxComponent } from "../../custom-checkbox/custom-checkbox.component";
 
 @Component({
     selector: "check-box-combo-box",
@@ -14,7 +16,7 @@ import { ComboBoxComponent } from "../combobox.component";
         "(document:wheel)": "onWheel($event)",
         "(body:scroll)": "onScroll($event)"
     },
-    standalone: false
+    imports: [NgClass, CustomCheckBoxComponent]
 })
 export class CheckBoxComboBoxComponent extends ComboBoxComponent {
     @Output() checkBoxChanged = new EventEmitter<string>();
@@ -62,7 +64,7 @@ export class CheckBoxComboBoxComponent extends ComboBoxComponent {
         let countSelected = 0;
         if (this.source && Array.isArray(this.source) && this.source.forEach) {
             this.source.forEach(item => {
-                if (this.checkedItemIds.any(id => id === item.id)) {
+                if (this.checkedItemIds.some(id => id === item.id)) {
                     commaTextList += ", " + item.name;
                     countSelected++;
                 }
@@ -108,7 +110,7 @@ export class CheckBoxComboBoxComponent extends ComboBoxComponent {
     }
 
     public isChecked(item: { id: string }): boolean {
-        return this.checkedItemIds && this.checkedItemIds.any(id => id === item.id);
+        return this.checkedItemIds && this.checkedItemIds.some(id => id === item.id);
     }
 
     public onSelect(item: any) {

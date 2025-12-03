@@ -19,7 +19,7 @@ import {
   TranslationLanguageChanged,  
 } from '@hcworkspace/ecui/utils-common';
 import { DataType, ColumnInfo, SimpleColumnInfo, ValueToText } from '@hcworkspace/ecui/utils-common-model';
-import { BsComponentModalComponent, BsConfirmModalComponent, ConfirmModalData, EmptyStateData, SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarService, TableGetRowInfo, TitleBarMode, TitleBarService } from '@hcworkspace/ecui/ui-common';
+import { BsConfirmModalComponent, ConfirmModalData, EmptyStateData, SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarService, TableGetRowInfo, TitleBarMode, TitleBarService } from '@hcworkspace/ecui/ui-common';
 import { DropdownItem } from '@hcworkspace/ecui/ui-common';
 import { MoreKeys } from '@hcworkspace/ecui/ui-common';
 import { TableComponent } from '@hcworkspace/ecui/ui-common';
@@ -209,14 +209,6 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
         this.assembly.formulaMetaData = "";
 
       if (this.assembly.variables) {
-        // fix broken variables
-        this.assembly.variables.forEach(variable => {
-          // if (variable.variableType === undefined || variable.variableType == AssemblyVariableType.Dimensional) {
-          //   variable.variableType = AssemblyVariableType.Dimensional;
-          // }
-        });
-
-        //this.variablesColumnHeadersLogic.rows = this.assembly.variables;
         this.assemblyVariables = this.assembly.variables.sort(item => item.order);
       }
 
@@ -678,7 +670,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
       if (this.assembly && changes.id === this.assembly.id) {
         formula = this.assembly;
       } else if (this.assembly && this.assemblyMembers) {
-        formula = this.assemblyMembers.firstOrDefault(m => m.id === changes.id);
+        formula = this.assemblyMembers.find(m => m.id === changes.id);
       }
 
       if (formula) {
@@ -939,7 +931,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
 
   deleteAssemblyVariable(row: Variable) {
     this.deleteVariable = true;
-    const variable = this.assemblyVariables.firstOrDefault(v => v.id === row.id);
+    const variable = this.assemblyVariables.find(v => v.id === row.id);
 
     if (!variable) 
       return;
@@ -948,12 +940,12 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
     const variableHasDetail = variable.note || variable.minimum || variable.initialValue || variable.maximum;
     let variableInUse = false;
 
-    if (formulaMetaData.variablesUsed.firstOrDefault(name => name === variable.name)) 
+    if (formulaMetaData.variablesUsed.find(name => name === variable.name)) 
       variableInUse = true;
     else if (this.assemblyMembers) {
       this.assemblyMembers.forEach(member => {
         formulaMetaData = new FormulaMetaData(member.formulaMetaData);
-        if (formulaMetaData.variablesUsed.firstOrDefault(name => name === variable.name)) 
+        if (formulaMetaData.variablesUsed.find(name => name === variable.name)) 
           variableInUse = true;
       });
     }
@@ -1078,7 +1070,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
       this.formulaEngineManager.validateFormulas(formulas, formulaVariables).subscribe(results => {
       Object.keys(results).forEach(key => {
         let result = results[key];
-        let formula = values.firstOrDefault(f => f.id == key);
+        let formula = values.find(f => f.id == key);
         if (formula) {
           let formulaMetaDataOld = new FormulaMetaData(formula.formulaMetaData);
           let formulaMetaDataNew = new FormulaMetaData();

@@ -67,4 +67,6 @@ export const environment: IEnvironment = {
     //return 'https://localhost:50015/emails';
     return 'https://dev-services.trimbleplatform.ninja/emails';
   },
+  cmsAuthUrl: 'https://dev-services.trimbleplatform.ninja/cmsauthtokens',
+  agentName: 'LiveCountAssistantAgent',
 };

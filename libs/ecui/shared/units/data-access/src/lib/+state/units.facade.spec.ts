@@ -143,7 +143,7 @@ describe('UnitsFacade', () => {
 
     it('loadAllUnitOfMeasureAndMetadata should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
-        const dispatchSpy = spyOn(storeStub, 'dispatch');
+        const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
 
         facade.loadAllUnitOfMeasureAndMetadata();
         expect(dispatchSpy).toHaveBeenCalledWith(new LoadUnitOfMeasureAndMetadata());
@@ -151,7 +151,7 @@ describe('UnitsFacade', () => {
 
     it('createUnit should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
-        const dispatchSpy = spyOn(storeStub, 'dispatch');
+        const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
 
         const unit = createUnits('Product-AAA');
         facade.createUnit(unit);
@@ -160,7 +160,7 @@ describe('UnitsFacade', () => {
 
     it('editUnit should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
-        const dispatchSpy = spyOn(storeStub, 'dispatch');
+        const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
 
         const unit = createUnits('Product-AAA');
         const patch = new JsonPatch();
@@ -170,7 +170,7 @@ describe('UnitsFacade', () => {
 
     it('deleteUnit should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
-        const dispatchSpy = spyOn(storeStub, 'dispatch');
+        const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
 
         facade.deleteUnit('2');
         expect(dispatchSpy).toHaveBeenCalledWith(new DeleteUnit('2'));
@@ -178,7 +178,7 @@ describe('UnitsFacade', () => {
 
     it('clearCreatedUnit should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
-        const dispatchSpy = spyOn(storeStub, 'dispatch');
+        const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
 
         facade.clearCreatedUnit();
         expect(dispatchSpy).toHaveBeenCalledWith(new ClearCreatedUnit());
@@ -186,7 +186,7 @@ describe('UnitsFacade', () => {
 
     it('clearUpdatedUnit should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
-        const dispatchSpy = spyOn(storeStub, 'dispatch');
+        const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
 
         facade.clearUpdatedUnit();
         expect(dispatchSpy).toHaveBeenCalledWith(new ClearUpdatedUnit());
@@ -194,7 +194,7 @@ describe('UnitsFacade', () => {
 
     it('restoreUnit should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
-        const dispatchSpy = spyOn(storeStub, 'dispatch');
+        const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
 
         facade.restoreUnit('2');
         expect(dispatchSpy).toHaveBeenCalledWith(new RestoreUnit('2'));
@@ -202,7 +202,7 @@ describe('UnitsFacade', () => {
 
     it('clearUnits should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
-        const dispatchSpy = spyOn(storeStub, 'dispatch');
+        const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
 
         facade.clearUnits();
         expect(dispatchSpy).toHaveBeenCalledWith(new ClearUnits());
@@ -210,7 +210,7 @@ describe('UnitsFacade', () => {
 
     it('clearUnitsError should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
-        const dispatchSpy = spyOn(storeStub, 'dispatch');
+        const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
 
         facade.clearUnitsError();
         expect(dispatchSpy).toHaveBeenCalledWith(new ClearUnitsError());
@@ -218,7 +218,7 @@ describe('UnitsFacade', () => {
 
     it('clearDeletedUnit should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
-        const dispatchSpy = spyOn(storeStub, 'dispatch');
+        const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
 
         facade.clearDeletedUnit();
         expect(dispatchSpy).toHaveBeenCalledWith(new ClearDeletedUnit());
@@ -226,7 +226,7 @@ describe('UnitsFacade', () => {
 
     it('clearRestoredUnit should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
-        const dispatchSpy = spyOn(storeStub, 'dispatch');
+        const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
 
         facade.clearRestoredUnit();
         expect(dispatchSpy).toHaveBeenCalledWith(new ClearRestoredUnit());

@@ -42,6 +42,8 @@
   "workBreakdown2": "System",
   "workBreakdown3": "Phase",
   "workBreakdown4": "Area",
+  "workBreakdown5": "WBS 1",
+  "workBreakdown6": "WBS 2",
   "menu": {
     "drawings": "Zeichnungen",
     "systems": "Systeme",
@@ -677,6 +679,8 @@
     "workBreakdown2": "System",
     "workBreakdown3": "Phase",
     "workBreakdown4": "Bereich",
+    "workBreakdown5": "WBS 1",
+    "workBreakdown6": "WBS 2",
     "select": "Wählen",
     "removeSystemBreakdown": "Systemgruppe löschen?",
     "removeDrawingBreakdown": "Zeichnungsgruppe löschen?",
@@ -882,6 +886,8 @@
       "WorkBreakdown2": "System",
       "WorkBreakdown3": "Phase",
       "WorkBreakdown4": "Bereich",
+      "WorkBreakdown5": "WBS 1",
+      "WorkBreakdown6": "WBS 2",
       "emptyCategory": "Fügen Sie bitte einen Tag zu dieser Kategorie hinzu"
     },
     "workBreakdownSelection": {
@@ -1222,5 +1228,6 @@
     "message": "[No Estimation MEP license associated with this email was found. Don’t let your time with Estimation MEP end! Contact your system administrator today to renew your license.]",
     "logOut": "Ausloggen"
   },
-  "failedSaveCompanyDetails": "Failed to save details, please try again."
+  "failedSaveCompanyDetails": "Failed to save details, please try again.",
+  "failedLoadCompanyDetails": "Failed to retrieve company details, please try again later."
 }

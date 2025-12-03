@@ -2,8 +2,23 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FeedmeComponent } from './feedme.component';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { Store } from '@ngrx/store';
-import { of } from 'rxjs';
+import { BehaviorSubject } from 'rxjs';
 import { MaterialsGptUploadsFacade, UploadsService } from '@hcworkspace/materials-gpt/feedme/data-access';
+import { SidebarFacade } from '@hcworkspace/materials-gpt/shared/data-access';
+import { ActivatedRoute } from '@angular/router';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { SidebarComponent } from '@hcworkspace/materials-gpt/shared/feature';
+import { EmptyPageComponent } from '../../components/empty-page/empty-page.component';
+import { RefreshUploadsComponent } from '../../components/refresh-uploads/refresh-uploads.component';
+import { ToastComponent } from '../../components/toast/toast.component';
+import { UploadDocumentsComponent } from '../../components/upload-documents/upload-documents.component';
+import { CommonModule } from '@angular/common';
+import { UploadsGridComponent } from '../../components/uploads-grid/uploads-grid.component';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+
+class MepAuthenticateFacadeMock {
+  userName$ = new BehaviorSubject<string>('Test User').asObservable();
+}
 
 describe('FeedmeComponent', () => {
   let component: FeedmeComponent;
@@ -11,16 +26,29 @@ describe('FeedmeComponent', () => {
   let storeStub: Partial<jest.Mocked<Store<any>>>;
   let uploadsFacade: any;
   let uploadsService: any;
+  let sidebarFacade: any;
+  let toggleSidebarSubject: import('rxjs').Subject<boolean>;
 
   beforeEach(async () => {
+    const { Subject, of } = await import('rxjs');
+    toggleSidebarSubject = new Subject<boolean>();
+
     uploadsFacade = {
       reloadFileUploadsGrid: jest.fn(),
       reloadResultUploadsGrid: jest.fn(),
       clearFileUploaded: jest.fn(),
+      loadCatalogSuppliers: jest.fn(),
+      clearFileUploads: jest.fn(),
+      catalogSuppliers$: of([]),
+      getGridDataSource: jest.fn(),
     };
 
     uploadsService = {
       downloadFile: jest.fn(),
+    };
+
+    sidebarFacade = {
+      toggleSidebar$: toggleSidebarSubject.asObservable(),
     };
 
     storeStub = {
@@ -28,11 +56,24 @@ describe('FeedmeComponent', () => {
     };
 
     await TestBed.configureTestingModule({
-      declarations: [FeedmeComponent],
+      imports: [
+        FeedmeComponent,
+        UploadDocumentsComponent,
+        CommonModule,
+        UploadsGridComponent,
+        SharedUserInterfaceMepSpinnerModule,
+        EmptyPageComponent,
+        RefreshUploadsComponent,
+        ToastComponent,
+        SidebarComponent,
+      ],
       providers: [
         { provide: Store, useFactory: () => storeStub },
         { provide: MaterialsGptUploadsFacade, useValue: uploadsFacade },
         { provide: UploadsService, useValue: uploadsService },
+        { provide: SidebarFacade, useValue: sidebarFacade },
+        { provide: ActivatedRoute, useValue: {} },
+        { provide: MepAuthenticateFacade, useClass: MepAuthenticateFacadeMock },
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
@@ -46,7 +87,6 @@ describe('FeedmeComponent', () => {
     expect(component).toBeTruthy();
   });
 
-
   it('should call reloadFileUploadsGrid', () => {
     component.reloadUploads();
     expect(uploadsFacade.reloadFileUploadsGrid).toHaveBeenCalled();
@@ -58,9 +98,18 @@ describe('FeedmeComponent', () => {
     expect(component.showToastNotification).toBe(false);
   });
 
-  it('setTotalResultCount should set totalResultCount', () => {
+  it('setTotalResultCount should set totalResultCount and loading to false', () => {
     const totalResultCount = 22;
+    component.loading = true;
     component.setTotalResultCount(totalResultCount);
     expect(component.totalResultCount).toBe(totalResultCount);
+    expect(component.loading).toBe(false);
+  });
+
+  it('should update isMiniSidebar when sidebarFacade emits true', () => {
+    component.isMiniSidebar = false;
+    component['subscribeToToggleSidebar']();
+    toggleSidebarSubject.next(true);
+    expect(component.isMiniSidebar).toBe(true);
   });
 });

@@ -85,7 +85,7 @@ describe('TakeoffReducer', () => {
       isQuantityTakeoffLoading: false,
       connectModelsDataProcessed: false,
       isElementResetting: false,
-      fieldsToProject: undefined
+      fieldsToProject: undefined,
     };
 
     return populatedState;

@@ -5,5 +5,46 @@
     "messageRight": "you need to associate this job with a Trimble Connect project.",
     "createProject": "Create New Project",
     "selectProject": "Select Existing Project"
+  },
+  "estimateLandingPage": {
+    "subtitle": "Stroomlijn uw schattingsproces met ons uitgebreide pakket aan tools. Van het importeren van tekeningen tot geautomatiseerd tellen, wij dekken elk aspect van uw workflow.",
+    "tiles": {
+      "drawings": {
+        "title": "Tekeningen",
+        "description": "Upload uw tekeningen om digitaal te tellen en te meten.",
+        "subDescriptions": {
+          "uploadPdf": "PDF-, PNG- of TIFF-bestanden uploaden",
+          "versionTracking": "Tekeningversies beheren"
+        },
+        "buttonText": "Tekeningen toevoegen"
+      },
+      "workBreakdowns": {
+        "title": "Werkstructuren",
+        "description": "Organiseer uw project in kleinere, beheersbare werksegmenten.",
+        "subDescriptions": {
+          "createStructure": "Opsplitsingen op schattingsniveau maken",
+          "phaseTracking": "Opsplitsingen toewijzen aan uw schattingscomponenten"
+        },
+        "buttonText": "Opsplitsingen instellen"
+      },
+      "designations": {
+        "title": "Aanwijzingen",
+        "description": "Definieer armaturen en apparatuur en maak ze beschikbaar voor hoeveelhedenmeting.",
+        "subDescriptions": {
+          "detectFromSchedules": "Automatiseer het aanmaken van aanwijzingen met behulp van schema's.",
+          "updatePrices": "Items markeren voor offerte"
+        },
+        "buttonText": "Aanwijzing maken"
+      },
+      "takeoff": {
+        "title": "Hoeveelhedenmeting",
+        "description": "Identificeer, meet en kwantificeer elk onderdeel.",
+        "subDescriptions": {
+          "materialDatabase": "Hoeveelhedenmeting uit geïntegreerde databases",
+          "countObjects": "Gebruik Auto Count voor automatisch tellen in tekeningen"
+        },
+        "buttonText": "Hoeveelhedenmeting uitvoeren"
+      }
+    }
   }
 }

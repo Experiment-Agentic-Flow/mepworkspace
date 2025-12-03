@@ -1,20 +1,17 @@
 import { signal } from '@angular/core';
-import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { ProjectFilesSelectorComponent } from '@hcworkspace/shared/platform/project-files/feature';
-import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { DxPopupComponent, DxScrollViewComponent } from 'devextreme-angular';
 import { validateDevExtremeLicense } from 'devextreme-validator';
 import { MockComponent, MockModule, MockService } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
-import { take } from 'rxjs/operators';
+import { of } from 'rxjs';
 import { PreviousDrawingsComponent } from './previous-drawings.component';
+import { DownloadDrawingsComponent } from '../download-drawings/download-drawings.component';
 
 validateDevExtremeLicense();
 
@@ -22,8 +19,6 @@ describe('PreviousDrawingsComponent', () => {
   let component: PreviousDrawingsComponent;
   let fixture: ComponentFixture<PreviousDrawingsComponent>;
   let drawingsFacade: DrawingsFacade;
-  let toastService: MepToastService;
-  let sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi;
 
   beforeEach(async () => {
     component = undefined;
@@ -36,20 +31,14 @@ describe('PreviousDrawingsComponent', () => {
       editDrawingVersionText: jest.fn(),
     });
 
-    sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
-      exportDrawings: jest.fn().mockReturnValue(Promise.resolve()),
-    });
-
-    toastService = MockService(MepToastService);
-    spyOnAllFunctions(toastService);
-
     await TestBed.configureTestingModule({
       declarations: [
         PreviousDrawingsComponent,
-        MockComponent(ProjectFilesSelectorComponent),
+        MockComponent(DownloadDrawingsComponent),
         MockComponent(DxPopupComponent),
         MockComponent(DxScrollViewComponent),
         MockComponent(MEPGridComponent),
+        MockComponent(ProjectFilesSelectorComponent),
       ],
       imports: [
         MockModule(SharedUserInterfaceMepSpinnerModule),
@@ -61,12 +50,7 @@ describe('PreviousDrawingsComponent', () => {
           },
         }),
       ],
-      providers: [
-        { provide: DrawingsFacade, useValue: drawingsFacade },
-        { provide: TranslocoService },
-        { provide: MepToastService, useValue: toastService },
-        { provide: SharedGraphicalTakeoffApi, useFactory: () => sharedGraphicalTakeoffApi },
-      ],
+      providers: [{ provide: DrawingsFacade, useValue: drawingsFacade }],
     }).compileComponents();
   });
 
@@ -156,83 +140,6 @@ describe('PreviousDrawingsComponent', () => {
         'new-version-text',
         'old-version-text'
       );
-    });
-  });
-
-  describe('downloadPreviousVersion', () => {
-    it('should export selected drawings', fakeAsync(() => {
-      createComponent();
-
-      const cellData = {
-        id: 'drawing-1',
-        name: 'drawing name',
-      } as Drawing;
-
-      fixture.detectChanges();
-
-      component.downloadPreviousVersion(cellData);
-      fixture.detectChanges();
-      tick(100);
-      expect(sharedGraphicalTakeoffApi.exportDrawings).toHaveBeenCalledWith(['drawing-1'], undefined);
-    }));
-
-    it('should keep track of export in progress', fakeAsync(() => {
-      let resolvePromise;
-      const promise = new Promise<void>((resolve) => {
-        resolvePromise = resolve;
-      });
-      (sharedGraphicalTakeoffApi.exportDrawings as jest.Mock).mockImplementation(() => promise);
-      drawingsFacade.busy$ = of(false);
-
-      createComponent();
-
-      const drawing = {
-        id: 'drawing-1',
-        name: 'drawing name',
-      } as Drawing;
-
-      let isBusy = false;
-      const sub = component.isBusy$.subscribe((busy) => {
-        isBusy = busy;
-      });
-
-      try {
-        tick();
-        expect(isBusy).toBe(false);
-
-        component.downloadPreviousVersion(drawing);
-        expect(isBusy).toBe(true);
-
-        tick();
-        expect(isBusy).toBe(true);
-
-        resolvePromise();
-        tick();
-        expect(isBusy).toBe(false);
-      } finally {
-        sub.unsubscribe();
-      }
-    }));
-
-    it('should log error and reset progress', (done) => {
-      (sharedGraphicalTakeoffApi.exportDrawings as jest.Mock).mockImplementation(() => Promise.reject());
-      createComponent();
-
-      const drawing = {
-        id: 'drawing-1',
-        name: 'drawing name',
-      } as Drawing;
-
-      component.downloadPreviousVersion(drawing);
-
-      // asserting after timeout to let the promise reject
-      setTimeout(() => {
-        expect(toastService.error).toHaveBeenCalledWith('drawings.drawingExportError');
-        component.isBusy$.pipe(take(1)).subscribe((isBusy) => {
-          expect(isBusy).toBe(false);
-          done();
-        });
-      });
     });
   });
 });

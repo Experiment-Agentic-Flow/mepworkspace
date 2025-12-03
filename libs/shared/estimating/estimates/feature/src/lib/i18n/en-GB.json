@@ -5,5 +5,46 @@
     "messageRight": "you need to associate this job with a Trimble Connect project.",
     "createProject": "Create New Project",
     "selectProject": "Select Existing Project"
+  },
+  "estimateLandingPage": {
+    "subtitle": "Streamline your estimation process with our comprehensive suite of tools. From drawing imports to automated counting, we've got every aspect of your workflow covered.",
+    "tiles": {
+      "drawings": {
+        "title": "Drawings",
+        "description": "Upload your drawings to count and measure digitally.",
+        "subDescriptions": {
+          "uploadPdf": "Upload PDF, PNG or TIFF files",
+          "versionTracking": "Manage drawing versions"
+        },
+        "buttonText": "Add drawings"
+      },
+      "workBreakdowns": {
+        "title": "Work Breakdowns",
+        "description": "Organize your project into smaller, manageable work segments.",
+        "subDescriptions": {
+          "createStructure": "Create estimate level breakdowns",
+          "phaseTracking": "Assign breakdowns to your estimate components"
+        },
+        "buttonText": "Set up breakdowns"
+      },
+      "designations": {
+        "title": "Designations",
+        "description": "Define fixtures and equipment making them available for takeoff.",
+        "subDescriptions": {
+          "detectFromSchedules": "Automate designation creation using schedules.",
+          "updatePrices": "Mark items for quotation"
+        },
+        "buttonText": "Create designation"
+      },
+      "takeoff": {
+        "title": "Takeoff",
+        "description": "Identify, measure, and quantify every component.",
+        "subDescriptions": {
+          "materialDatabase": "Takeoff from integrated databases",
+          "countObjects": "Use Auto Count for automated counting in drawings"
+        },
+        "buttonText": "Perform takeoff"
+      }
+    }
   }
 }

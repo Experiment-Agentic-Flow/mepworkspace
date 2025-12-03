@@ -337,7 +337,7 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
       this.nameLogic.errorArgs = { maxLength: this.nameMax };
       return;
     }
-    else if (this.allFormulas.any(f => f.name === name)) {
+    else if (this.allFormulas.some(f => f.name === name)) {
       //the name is not unique
       this.nameLogic.errorCode = "formulaNameExists";
       this.nameInput.input.nativeElement.focus();
@@ -465,7 +465,7 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
       const variableHasDetail = (variable.note || variable.minimum || variable.initialValue || variable.maximum);
       let variableInUse = false;
       
-      if (formulaMetaData.variablesUsed.firstOrDefault(name => name === variable.name))
+      if (formulaMetaData.variablesUsed.find(name => name === variable.name))
         variableInUse = true;
 
       this.deleteDefinedVariable = variable;

@@ -13,33 +13,53 @@
       [dataSource]="dataSource"
       [height]="'75vh'"
       [showBorders]="false"
-      [remoteOperations]="{ paging: true }"
+      [remoteOperations]="{ paging: true, sorting: true }"
       [columnAutoWidth]="true"
       [paging]="{ pageSize: 15 }"
       [scrolling]="{ useNative: false }"
+      [sorting]="{ mode: 'single' }"
+      (onContentReady)="onGridContentReady()"
     >
       >
       <dxo-pager [showPageSizeSelector]="false" [showInfo]="false" [allowedPageSizes]="[15]"></dxo-pager>
+      <dxo-header-filter [visible]="true" height="auto"></dxo-header-filter>
       <dxi-column
         [allowEditing]="false"
-        [allowSorting]="false"
+        [allowSorting]="true"
+        [allowFiltering]="false"
         dataField="fileName"
         caption="File Name"
         alignment="left"
-        [minWidth]="300"
-        [maxWidth]="700"
+        cellTemplate="fileName"
+        [minWidth]="600"
       >
+        <div *dxTemplate="let mkc of 'fileName'">
+          <span class="file-name-text" [attr.id]="'file-name-' + mkc.data.id">
+            {{ mkc.data.fileName }}
+          </span>
+          <dx-tooltip
+            *ngIf="mkc.data.catalogSupplierName"
+            [target]="'#file-name-' + mkc.data.id"
+            showEvent="mouseenter"
+            hideEvent="mouseleave"
+            [position]="{ my: 'center', at: 'bottom', offset: '0 10' }"
+            [hideOnOutsideClick]="false"
+          >
+            <div *dxTemplate="let data = data of 'content'">Supplier Name: {{ mkc.data.catalogSupplierName }}</div>
+          </dx-tooltip>
+        </div>
       </dxi-column>
       <dxi-column
         [allowEditing]="false"
-        [allowSorting]="false"
+        [allowSorting]="true"
+        [allowFiltering]="false"
+        sortOrder="desc"
         dataField="uploadedAt"
         caption="Date Uploaded"
         dataType="date"
         cellTemplate="uploadedAt"
         alignment="left"
         [minWidth]="200"
-        [maxWidth]="400"
       >
         <div *dxTemplate="let mkc of 'uploadedAt'">
           <div class="request-date-data-row">
@@ -49,13 +69,13 @@
       </dxi-column>
       <dxi-column
         [allowEditing]="false"
-        [allowSorting]="false"
+        [allowSorting]="true"
+        [allowFiltering]="false"
         dataField="status"
         caption="Status"
         cellTemplate="status"
         alignment="left"
         [minWidth]="300"
-        [maxWidth]="600"
       >
         <div *dxTemplate="let mkc of 'status'">
           <div class="status-data-row">
@@ -81,13 +101,13 @@
       </dxi-column>
       <dxi-column
         [allowEditing]="false"
-        [allowSorting]="false"
+        [allowSorting]="true"
+        [allowFiltering]="false"
         dataField="documentType"
         caption="Document Type"
         cellTemplate="documentType"
         alignment="left"
         [minWidth]="300"
-        [maxWidth]="600"
       >
         <div *dxTemplate="let mkc of 'documentType'">
           <div class="document-type-data-row">
@@ -98,6 +118,7 @@
       <dxi-column
         [allowEditing]="false"
         [allowSorting]="false"
+        [allowFiltering]="false"
         dataField="action"
         cellTemplate="action"
         caption=""

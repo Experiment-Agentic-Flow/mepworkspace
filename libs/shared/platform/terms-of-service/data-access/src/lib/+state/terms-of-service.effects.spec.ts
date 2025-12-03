@@ -1,22 +1,23 @@
+import { Component } from '@angular/core';
 import { TestBed, inject } from '@angular/core/testing';
-import { provideMockActions } from '@ngrx/effects/testing';
-import { Observable, of } from 'rxjs';
-import { TermsService } from '../services/terms.service';
-import * as TermsActions from './terms-of-service.actions';
-import { cold, hot } from 'jasmine-marbles';
-import { TermsOfServiceEffects } from './terms-of-service.effects';
-import { Terms } from '../models/terms.model';
-import { StoreModule } from '@ngrx/store';
-import { EffectsModule } from '@ngrx/effects';
 import { Router, Routes } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
-import { Component } from '@angular/core';
-import { AcceptedTerms } from '../models/accepted-terms.model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { TermsOfServiceCommands, TermsOfServiceEvents } from '@hcworkspace/shared/platform/terms-of-service/api';
+import { EffectsModule } from '@ngrx/effects';
+import { provideMockActions } from '@ngrx/effects/testing';
+import { StoreModule } from '@ngrx/store';
+import { cold, hot } from 'jasmine-marbles';
+import { of } from 'rxjs';
+import { AcceptedTerms } from '../models/accepted-terms.model';
+import { Terms } from '../models/terms.model';
+import { TermsService } from '../services/terms.service';
+import * as TermsActions from './terms-of-service.actions';
+import { TermsOfServiceEffects } from './terms-of-service.effects';
 
 @Component({
   template: '',
-  standalone: false
+  standalone: false,
 })
 class FakeComponent {}
 
@@ -106,7 +107,7 @@ describe('TermsOfServiceEffects', () => {
   });
 
   describe('acceptTermsOfService$', () => {
-    it('should return acceptedTermsSuccess action when the accepted terms of service are successfully written', () => {
+    it('should return acceptedTermsSuccess event when the accepted terms of service are successfully written', () => {
       const acceptedTerms: AcceptedTerms = <any>{
         termsId: 'id',
         majorVersion: 0,
@@ -119,7 +120,9 @@ describe('TermsOfServiceEffects', () => {
 
       const termsEffects = TestBed.inject(TermsOfServiceEffects);
 
-      expect(termsEffects.acceptTermsOfService$).toBeObservable(hot('a', { a: TermsActions.acceptedTermsSuccess() }));
+      expect(termsEffects.acceptTermsOfService$).toBeObservable(
+        hot('a', { a: TermsOfServiceEvents.acceptedTermsSuccess() })
+      );
     });
 
     it('should emit termsError when an error occurs', () => {
@@ -141,19 +144,21 @@ describe('TermsOfServiceEffects', () => {
   });
 
   describe('acceptanceTermsStatus$', () => {
-    it('should return userHasAcceptedTerms action when the latest terms are already accepted', () => {
-      actions$ = hot('a', { a: TermsActions.getAcceptanceTermsStatus('sku', true) });
+    it('should return userHasAcceptedTerms event when the latest terms are already accepted', () => {
+      actions$ = hot('a', { a: TermsOfServiceCommands.getAcceptanceTermsStatus('sku', true) });
 
       const termsService = TestBed.inject(TermsService);
       jest.spyOn(termsService, 'getAcceptanceTermsStatus').mockReturnValue(of(true));
 
       const termsEffects = TestBed.inject(TermsOfServiceEffects);
 
-      expect(termsEffects.acceptanceTermsStatus$).toBeObservable(hot('a', { a: TermsActions.userHasAcceptedTerms() }));
+      expect(termsEffects.acceptanceTermsStatus$).toBeObservable(
+        hot('a', { a: TermsOfServiceEvents.userHasAcceptedTerms() })
+      );
     });
 
-    it('should return userNeedsToAcceptTerms action when the latest terms are not accepted', () => {
-      actions$ = hot('a', { a: TermsActions.getAcceptanceTermsStatus('sku', true) });
+    it('should return userNeedsToAcceptTerms event when the latest terms are not accepted', () => {
+      actions$ = hot('a', { a: TermsOfServiceCommands.getAcceptanceTermsStatus('sku', true) });
 
       const termsService = TestBed.inject(TermsService);
       jest.spyOn(termsService, 'getAcceptanceTermsStatus').mockReturnValue(of(false));
@@ -161,12 +166,12 @@ describe('TermsOfServiceEffects', () => {
       const termsEffects = TestBed.inject(TermsOfServiceEffects);
 
       expect(termsEffects.acceptanceTermsStatus$).toBeObservable(
-        hot('a', { a: TermsActions.userNeedsToAcceptTerms() })
+        hot('a', { a: TermsOfServiceEvents.userNeedsToAcceptTerms() })
       );
     });
 
     it('should emit termsError when an error occurs', () => {
-      actions$ = hot('a', { a: TermsActions.getAcceptanceTermsStatus(<any>{}, true) });
+      actions$ = hot('a', { a: TermsOfServiceCommands.getAcceptanceTermsStatus(<any>{}, true) });
 
       const termsService = TestBed.inject(TermsService);
       jest.spyOn(termsService, 'getAcceptanceTermsStatus').mockReturnValue(cold('#', {}, 'error!'));

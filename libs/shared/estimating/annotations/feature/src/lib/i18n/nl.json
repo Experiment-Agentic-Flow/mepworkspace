@@ -15,7 +15,9 @@
     "estimatingFilters": "Calculatie filters",
     "estimatingFiltersEnabledWarning": "Doordat de calculatie filters actief zijn, worden LiveCount filters uitgeschakeld. Om het gebruik van LiveCount filters mogelijk te maken, schakel de calculatie filters uit.",
     "takeoff": "Hoeveelheden",
-    "workspaces": "Werkruimtes"
+    "workspaces": "Werkruimtes",
+    "pathways": "Paden",
+    "avoidanceAreas": "Vermijdingsgebieden"
   },
   "views": {
     "views": "Weergaves"
@@ -54,6 +56,7 @@
     "connectedLine": "Lengte",
     "pathway": "Pad",
     "connectedPolygon": "Veelhoek",
+    "avoidanceArea": "Vermijdingsgebied",
     "areaAnnotation": "Gebied",
     "rectangle": "Rechthoek",
     "circle": "Cirkel",
@@ -94,8 +97,14 @@
     "highlighter-label": "Markeerstift",
     "selectAnyAnnotation": "Selecteer een annotatie op de tekening om zijn stijl, laag en eigenschappen te zien.",
     "selectSingleAnnotationGroup": "Meerdere annotatiegroepen zijn geselecteerd. Selecteer een enkele annotatiegroep om de stijl, laag en eigenschappen te zien.",
+    "description": "Beschrijving",
+    "requiredDescription": "Beschrijving is vereist",
     "pathwayDescription": "Beschrijving",
-    "pathwayDescriptionRequired": "Beschrijving is vereist"
+    "pathwayDescriptionRequired": "Beschrijving is vereist",
+    "pathwayContents": "Inhoud van het pad",
+    "yes": "Ja",
+    "no": "Nee",
+    "noMeasurements": "Geen metingen"
   },
   "canvas": {
     "flyout": {

@@ -1,7 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { CoreTakeoffAction } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { AnnotationCommands } from '@hcworkspace/shared/estimating/annotations/api';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { hot } from 'jest-marbles';
 import { SplitWindowBroadcastActions } from '../../split-window-drawing-broadcast.actions';
@@ -21,14 +20,12 @@ describe('SplitWindowDrawingTakeoffOrchestratorEffects', () => {
 
   describe('broadcastCommitTakeoff$', () => {
     it('should call CoreTakeoffAction.commitTakeoff on broadcastCommitTakeoffFromSplitDrawing action ', () => {
-      const annotationGroups = [{ id: 'test_id' }] as AnnotationGroup[];
-
       actions$ = hot('a', {
-        a: SplitWindowBroadcastActions.broadcastCommitTakeoffFromSplitDrawing(annotationGroups),
+        a: SplitWindowBroadcastActions.broadcastCommitTakeoffFromSplitDrawing(),
       });
 
       const expected = hot('a', {
-        a: CoreTakeoffAction.commitTakeoff({ annotationGroups }),
+        a: CoreTakeoffAction.commitTakeoff(),
       });
 
       expect(effects.broadcastCommitTakeoff$).toBeObservable(expected);

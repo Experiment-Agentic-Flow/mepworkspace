@@ -21,9 +21,9 @@ import {
   Cost as CostVM,
   Item,
   Cost,
-  CostCategory,
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { CostType as CostTypeVM } from '@hcworkspace/ecui/shared/cost-types/data-access';
+import { CostCategory } from '@hcworkspace/ecui/shared/cost-types/model';
+import { CostType as CostTypeVM } from '@hcworkspace/ecui/shared/cost-types/model';
 import { CosttypeService } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { 
   WbsTypeClients,  
@@ -357,7 +357,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy, AfterViewChecked
 
     this.costLibraryFacade.allCostlibraries$.pipe(takeUntil(this.unsubscribe)).subscribe((costLibraries) => {
       this.loadLibraries = false;
-      this.costLibraries = costLibraries.sort((a, b) => FieldUtils.compareStrings(a.name, b.name));
+      this.costLibraries = [...costLibraries].sort((a, b) => FieldUtils.compareStrings(a.name, b.name));
       this.initMergeDropdown();
     });
 
@@ -448,7 +448,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy, AfterViewChecked
           this.titleBarService.setTitleBarItem(this.library);
 
           this.selectedChipWbsHierarchies = this.library.wbsHierarchies.slice(); //.filter((wh) => !wh.wbsTypes[0].isJobCostCategory);
-          if ( ! this.selectedChipWbsHierarchies.any(wh => wh.id === this.browseByWbsHierarchyId))
+          if ( ! this.selectedChipWbsHierarchies.some(wh => wh.id === this.browseByWbsHierarchyId))
             this.browseByWbsHierarchyId = this.selectedChipWbsHierarchies.length ? this.selectedChipWbsHierarchies[0].id : "";
 
           this.setBreadcrumbs(this.library.name);
@@ -509,7 +509,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy, AfterViewChecked
       members = [];
       importableFieldNames.forEach((fn) => {
         match = FieldPath.makeObjectPath(costItemFieldName, ct.code, fn);
-        const matchField = fields.firstOrDefault((fi) => fi.fieldName === match);
+        const matchField = fields.find((fi) => fi.fieldName === match);
         if (matchField) {
           members.push(matchField);
         }
@@ -903,7 +903,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy, AfterViewChecked
       return;
     }
 
-    if (this.pendingAddWbsHierarchyIds.any((id) => id === addMe.id)) {
+    if (this.pendingAddWbsHierarchyIds.some((id) => id === addMe.id)) {
       return;
     }
     this.pendingAddWbsHierarchyIds.push(addMe.id);
@@ -1084,7 +1084,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy, AfterViewChecked
       const index = chipId.indexOf('-');
       const id = chipId.substr(index + 1);
 
-      const vm = this.library.costCenters.firstOrDefault((wt) => wt.id === id);
+      const vm = this.library.costCenters.find((wt) => wt.id === id);
       if (vm) newSelection.push(vm);
     });
 
@@ -1209,7 +1209,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy, AfterViewChecked
   validateCostCenterInputBlur() {
     if (this.costCenterInput.dirty) {
       const ln = FieldUtils.toLocaleLowerCase(this.costCenterInput.value.trim());
-      if (this.library.costCenters.any((p) => FieldUtils.toLocaleLowerCase(p.name) === ln)) {
+      if (this.library.costCenters.some((p) => FieldUtils.toLocaleLowerCase(p.name) === ln)) {
         this.costCenterInput.errorCode = CostCenterErrorCodes.costCenterAlreadyExists;
         return false;
       }
@@ -1273,7 +1273,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy, AfterViewChecked
     this.costTypesWithNone = [];
 
     if (this.library.items?.length > 0) {
-      if (this.library.items.any((it) => Object.keys(it.costItemsByCode).length === 0)) {
+      if (this.library.items.some((it) => Object.keys(it.costItemsByCode).length === 0)) {
         const ctNone = new CostTypeVM();
         ctNone.id = CostLibraryComponent.noneCtId;
         ctNone.name = this.translation.translate('filterBlank');
@@ -1326,7 +1326,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy, AfterViewChecked
           fs.updateFoundItems();
 
           if (fs.filterComponent && fs.filterComponent.originalRecordSrc) {
-            const target = fs.filterComponent.originalRecordSrc.firstOrDefault((rs) => rs.id === item.id);
+            const target = fs.filterComponent.originalRecordSrc.find((rs) => rs.id === item.id);
             if (!target) fs.filterComponent.originalRecordSrc.push(item);
           }
         });
@@ -1340,7 +1340,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy, AfterViewChecked
       case FieldPath.nameof<ItemVM>('code'):
       case FieldPath.nameof<ItemVM>('description'):
         const fs = fieldName === FieldPath.nameof<ItemVM>('code') ? this.dataItemCode : this.dataDescription;
-        const filter = fs.dispalySource.firstOrDefault((it) => it.value === item.id);
+        const filter = fs.dispalySource.find((it) => it.value === item.id);
         if (filter) {
           filter.text = item[fieldName];
           fs.updateFoundItems();
@@ -1359,7 +1359,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy, AfterViewChecked
     this.updateItemCostTypesForFilter();
 
     [this.dataItemCode, this.dataDescription].forEach((fs) => {
-      const filter = fs.dispalySource.firstOrDefault((f) => f.value === item.id);
+      const filter = fs.dispalySource.find((f) => f.value === item.id);
       if (filter) {
         // Remove its filter
         fs.dispalySource.remove(filter);
@@ -1367,7 +1367,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy, AfterViewChecked
 
         // Since dataItemCode uses library.items as its source, remove the item from recordSrc backup
         if (fs.filterComponent && fs.filterComponent.originalRecordSrc) {
-          const target = fs.filterComponent.originalRecordSrc.firstOrDefault((rs) => rs.id === item.id);
+          const target = fs.filterComponent.originalRecordSrc.find((rs) => rs.id === item.id);
           if (target) {
             fs.filterComponent.originalRecordSrc.remove(target);
           }
@@ -1552,7 +1552,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy, AfterViewChecked
     let orderedFieldInfos: FieldInfo[] = [];
     costItemDisplayCategories.forEach((dc, index) => {
       dc.members.forEach((mem) => {
-        let match = fieldInfos.firstOrDefault((fi) => fi.fieldName == mem[dc.memberKeyProperty]);
+        let match = fieldInfos.find((fi) => fi.fieldName == mem[dc.memberKeyProperty]);
         if (match) 
           orderedFieldInfos.push(match);
       });

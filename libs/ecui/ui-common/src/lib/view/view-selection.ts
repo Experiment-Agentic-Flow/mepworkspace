@@ -53,7 +53,7 @@ export class ViewSelection {
   get isRowSelection(): boolean {
     let isRowSelection = false;
     if (this.ranges.length > 0) {
-      const notRow = this.ranges.firstOrDefault(range => !range.isRowSelection);
+      const notRow = this.ranges.find(range => !range.isRowSelection);
 
       isRowSelection = !notRow;
     }
@@ -64,7 +64,7 @@ export class ViewSelection {
   get isColumnSelection(): boolean {
     let isColumnSelection = false;
     if (this.ranges.length > 0) {
-      const notColumn = this.ranges.firstOrDefault(range => !range.isColumnSelection);
+      const notColumn = this.ranges.find(range => !range.isColumnSelection);
 
       isColumnSelection = !notColumn;
     }
@@ -75,7 +75,7 @@ export class ViewSelection {
   get isBlockSelection(): boolean {
     let isBlockSelection = false;
     if (this.ranges.length > 0) {
-      const notBlock = this.ranges.firstOrDefault(range => !range.isBlockSelection);
+      const notBlock = this.ranges.find(range => !range.isBlockSelection);
 
       isBlockSelection = !notBlock;
     }

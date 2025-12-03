@@ -1,6 +1,10 @@
+import { nothingSS_costlibrarymodels } from './placeholder';
+
 // Dummy test
 describe('Dummy test', () => {
   it('should create', () => {
-    expect(true).toBeTruthy();
+    nothingSS_costlibrarymodels();
+
+    expect(nothingSS_costlibrarymodels).toBeTruthy();
   });
 });

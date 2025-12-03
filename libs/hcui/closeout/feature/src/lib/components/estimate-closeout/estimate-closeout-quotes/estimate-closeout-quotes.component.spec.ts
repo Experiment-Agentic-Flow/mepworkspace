@@ -17,6 +17,7 @@ import { Contact } from '@hcworkspace/shared/platform/mep-contacts/model';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { TranslocoLocaleService } from '@jsverse/transloco-locale';
 import DataSource from 'devextreme/data/data_source';
+import { OperationToastService } from '@hcworkspace/hcui/closeout/feature';
 
 @Component({
   selector: 'mep-contacts-panel',
@@ -80,6 +81,8 @@ describe('EstimateCloseoutQuotesComponent', () => {
       quoteCostAdjustmentUpdatedSuccess$: new Subject<{quoteId: string; costAdjPercent:number; costAdjAmount:number; netCost: number; quoteTotal: number; }>(),
       quoteTaxUpdatedSuccess$: new Subject<{quoteId: string; tax:number; netCost: number; quoteTotal: number; }>(),
       quoteDeletedSuccess$: new Subject<{quoteId: string;}>(),
+      quoteDeletedFailure$: new Subject<{quoteId: string;}>(),
+      quoteUpdatedFailure$: new Subject<{quoteId: string;}>(),
     });
 
     const contactsApi = MockService(ContactsApi, {
@@ -88,6 +91,10 @@ describe('EstimateCloseoutQuotesComponent', () => {
       isPanelOpen: signal(false),
       closePanel: jest.fn(),
       saveContact: jest.fn(),
+    });
+
+    const operationToastServiceStub = MockService(OperationToastService, {
+      toastOnOperationFailure: jest.fn(),
     });
 
     TestBed.configureTestingModule({
@@ -111,6 +118,7 @@ describe('EstimateCloseoutQuotesComponent', () => {
         { provide: CustomStoreProviderService, useFactory: () => customStoreProviderService },
         { provide: EstimatesApi, useFactory: () => estimateApi },
         { provide: CloseoutQuotesFacade, useValue: facadeStub },
+        { provide: OperationToastService, useValue: operationToastServiceStub },
         { provide: ContactsApi, useValue: contactsApi },{
           provide: TranslocoLocaleService,
           useValue: {
@@ -747,14 +755,14 @@ describe('EstimateCloseoutQuotesComponent', () => {
       expect(component.mepGrid.dxGrid.instance.deleteRow).toHaveBeenCalledWith(3);
     });
   });
-  
+
   describe('quoteDeletedSuccess', () => {
     it('should subscribe to closeoutQuotesFacade.quoteDeletedSuccess$ and remove the quote from the grid', () => {
       const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
       const facade = TestBed.inject(CloseoutQuotesFacade);
-      
+
       const component = fixture.componentInstance;
-      
+
       (facade.quoteDeletedSuccess$ as Subject<{quoteId: string}>).next({
         quoteId: 'quoteId'
       });
@@ -763,6 +771,47 @@ describe('EstimateCloseoutQuotesComponent', () => {
         type: 'remove',
         key: 'quoteId'
       }]);
+    });
+  });
+
+  describe('quoteDeletedFailure$ and quoteUpdatedFailure$', () => {
+    let fixture;
+    let component;
+    let facade;
+    let dataSourceMock;
+    let reloadSpy;
+    beforeEach(() => {
+      fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
+      component = fixture.componentInstance;
+      facade = TestBed.inject(CloseoutQuotesFacade);
+
+      dataSourceMock = new DataSource({ store: new CustomStore() });
+      reloadSpy = jest.spyOn(dataSourceMock, 'reload').mockImplementation(() => Promise.resolve());
+      component.gridOptions.dataSource = dataSourceMock;
+
+      component.mepGrid = {
+        dxGrid: {
+          instance: {
+            clearSelection: jest.fn()
+          }
+        }
+      } as any;
+
+      (component as any).selectedQuoteId.set('quoteId');
+    });
+
+    it('should clear selection and reload grid on quoteDeletedFailure$', () => {
+      (facade.quoteDeletedFailure$ as Subject<any>).next({});
+      expect(component.mepGrid.dxGrid.instance.clearSelection).toHaveBeenCalled();
+      expect(reloadSpy).toHaveBeenCalled();
+      expect((component as any).selectedQuoteId()).toBeNull();
+    });
+
+    it('should clear selection and reload grid on quoteUpdatedFailure$', () => {
+      (facade.quoteUpdatedFailure$ as Subject<any>).next({});
+      expect(component.mepGrid.dxGrid.instance.clearSelection).toHaveBeenCalled();
+      expect(reloadSpy).toHaveBeenCalled();
+      expect(component.selectedQuoteId()).toBeNull();
     });
   });
   

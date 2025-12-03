@@ -28,7 +28,7 @@ export const broadcastLinkLineItemAnnotation = createAction(
       itemDescription: string;
       annotationSourceName: string;
       drawingId: string;
-      annotationGroupToSave?: AnnotationGroup;
+      annotationGroupsToSave?: AnnotationGroup[];
     };
   }) => ({ payload })
 );
@@ -72,8 +72,7 @@ export const broadcastFinishTakeoffFromSplitTakeoff = createAction(
 );
 
 export const broadcastCommitTakeoffFromSplitDrawing = createAction(
-  '[Split Window Drawing Broadcast] Commit Takeoff From Split Drawing',
-  (payload: AnnotationGroup[]) => ({ payload })
+  '[Split Window Drawing Broadcast] Commit Takeoff From Split Drawing'
 );
 
 export const broadcastCancelTakeoffFromSplitDrawing = createAction(
@@ -166,6 +165,11 @@ export const broadcastSyncSavedAnnotationGroups = createAction(
   props<{ annotationGroups: AnnotationGroup[] }>()
 );
 
+export const broadcastSyncLinkedAnnotationGroup = createAction(
+  '[Split Window Drawing Broadcast] Sync Linked Annotation Group',
+  props<{ estimateLineItemId: string; measurementId: string; itemDescription: string }>()
+);
+
 export const broadcastUnlinkLineItemAnnotationSuccess = createAction(
   '[Split Window Drawing Broadcast] Unlink Line Item Annotation Success',
   props<{ estimateLineItemId: string }>()
@@ -240,6 +244,7 @@ export const SplitWindowBroadcastActions = {
   broadcastSetIsWindowDrawingLoaded,
   broadcastTakeoffCreated,
   broadcastSyncSavedAnnotationGroups,
+  broadcastSyncLinkedAnnotationGroup,
   broadcastUnlinkLineItemAnnotationSuccess,
   broadcastLinkLineItemAnnotationSuccess,
   broadcastDeleteTakeoffSuccess,

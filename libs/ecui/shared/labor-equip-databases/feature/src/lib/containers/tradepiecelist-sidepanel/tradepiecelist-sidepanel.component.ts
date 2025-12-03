@@ -1,8 +1,9 @@
-import { Component, Input, Output, EventEmitter, OnInit, OnDestroy, OnChanges, AfterViewChecked, SimpleChanges } from "@angular/core";
-import { TranslocoService } from '@jsverse/transloco';
-import { FocusHelper, TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
+import { Component, Input, Output, EventEmitter, OnDestroy } from "@angular/core";
+import { TranslocoService, TranslocoDirective, TranslocoPipe } from '@jsverse/transloco';
+import { TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
 import { LabEqType } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
-import { KeyboardEventKey, TextInputLogic } from "@hcworkspace/ecui/ui-common";
+import { CustomCheckBoxComponent, EmptyStateComponent, KeyboardEventKey, TextInputComponent, TextInputLogic } from "@hcworkspace/ecui/ui-common";
+
 
 export class TradePieceListCheckBox {
   id: string;
@@ -34,7 +35,7 @@ export class TradePieceListCheckBoxChange {
     selector: "tradepiecelist-sidepanel",
     templateUrl: "./tradepiecelist-sidepanel.component.html",
     styleUrls: ["./tradepiecelist-sidepanel.component.css"],
-  standalone: false
+    imports: [TranslocoDirective, TextInputComponent, CustomCheckBoxComponent, EmptyStateComponent, TranslocoPipe]
 })
 export class TradePieceListSidePanelComponent implements /*OnInit,*/ OnDestroy /*, AfterViewChecked*/ {
     allCheckBoxId = TradePieceListCheckBoxChange.allCheckBoxId; // non-static property for access inside this component's HTML
@@ -136,7 +137,7 @@ export class TradePieceListSidePanelComponent implements /*OnInit,*/ OnDestroy /
         this.allChecked = ! this.allChecked;
         this.checkBoxChanged.emit(new TradePieceListCheckBoxChange(id, this.allChecked));
       } else {
-        const trade = this.tradePieceList.firstOrDefault(t => t.id == id);
+        const trade = this.tradePieceList.find(t => t.id == id);
         if (trade) {
           trade.isChecked = ! trade.isChecked;
           this.checkBoxChanged.emit(new TradePieceListCheckBoxChange(id, trade.isChecked));
@@ -149,7 +150,7 @@ export class TradePieceListSidePanelComponent implements /*OnInit,*/ OnDestroy /
       if (id == this.allCheckBoxId)
         isChecked = this.allChecked;
       else {
-        const trade = this.tradePieceList.firstOrDefault(t => t.id == id);
+        const trade = this.tradePieceList.find(t => t.id == id);
         if (trade)
           isChecked = trade.isChecked;
       }

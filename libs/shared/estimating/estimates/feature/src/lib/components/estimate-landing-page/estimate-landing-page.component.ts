@@ -1,69 +1,108 @@
-import { Component } from '@angular/core';
+import { Component, computed } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
+import { TranslocoDirective } from '@jsverse/transloco';
 import { MepTileComponent } from '@hcworkspace/shared/user-interface/mep-tile';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Component({
   selector: 'mep-estimate-landing-page',
   templateUrl: './estimate-landing-page.component.html',
   styleUrls: ['./estimate-landing-page.component.scss'],
   standalone: true,
-  imports: [MepTileComponent, FormsModule],
+  imports: [MepTileComponent, FormsModule, TranslocoDirective],
 })
 export class EstimateLandingPageComponent {
-  estimateName = '2435 Westmoor'; // TODO: Get from estimate context
+  private selectedEstimate = this.estimatesApi.selectedEstimate;
+  private hasDesignationsPermission = this.featureFlagsApi.getFlagStatus('TruEst_Designations');
 
-  tiles = [
-    {
-      icon: '/assets/images/menu/icon-drawings.svg',
-      title: 'Drawings',
-      description: 'Import and manage your construction drawings with precision and ease.',
-      subDescriptions: ['Upload PDF files', 'Document version tracking'],
-      buttonText: 'Add drawings',
-      action: () => this.onAddDrawings(),
-    },
-    {
-      icon: '/assets/estimation/images/wbs-outline.svg',
-      title: 'Work Breakdowns',
-      description: 'Organize your project into phases and manageable work segments.',
-      subDescriptions: ['Create estimate level work structures', 'Phase and milestone tracking'],
-      buttonText: 'Set up work breakdowns',
-      action: () => this.onSetupWorkBreakdowns(),
-    },
-    {
-      icon: '/assets/images/icon-designations_20.svg',
-      title: 'Designations',
-      description: 'Designate speciality items that are associated with the group.',
-      subDescriptions: ['Detect designations from schedules', 'Update prices with vendor quotes'],
-      buttonText: 'Create designation',
-      action: () => this.onCreateDesignation(),
-    },
-    {
+  estimateName = computed(() => this.selectedEstimate()?.name || '');
+
+  constructor(
+    private readonly estimatesApi: EstimatesApi,
+    private readonly router: Router,
+    private featureFlagsApi: FeatureFlagsApi
+  ) {}
+
+  tiles = computed(() => {
+    const baseTiles = [
+      {
+        icon: '/assets/images/menu/icon-drawings.svg',
+        titleKey: 'estimateLandingPage.tiles.drawings.title',
+        descriptionKey: 'estimateLandingPage.tiles.drawings.description',
+        subDescriptionsKeys: [
+          'estimateLandingPage.tiles.drawings.subDescriptions.uploadPdf',
+          'estimateLandingPage.tiles.drawings.subDescriptions.versionTracking',
+        ],
+        buttonTextKey: 'estimateLandingPage.tiles.drawings.buttonText',
+        action: () => this.onAddDrawings(),
+      },
+      {
+        icon: '/assets/estimation/images/wbs-outline.svg',
+        titleKey: 'estimateLandingPage.tiles.workBreakdowns.title',
+        descriptionKey: 'estimateLandingPage.tiles.workBreakdowns.description',
+        subDescriptionsKeys: [
+          'estimateLandingPage.tiles.workBreakdowns.subDescriptions.createStructure',
+          'estimateLandingPage.tiles.workBreakdowns.subDescriptions.phaseTracking',
+        ],
+        buttonTextKey: 'estimateLandingPage.tiles.workBreakdowns.buttonText',
+        action: () => this.onSetupWorkBreakdowns(),
+      },
+    ];
+
+    if (this.hasDesignationsPermission()) {
+      baseTiles.push({
+        icon: '/assets/images/icon-designations_20.svg',
+        titleKey: 'estimateLandingPage.tiles.designations.title',
+        descriptionKey: 'estimateLandingPage.tiles.designations.description',
+        subDescriptionsKeys: [
+          'estimateLandingPage.tiles.designations.subDescriptions.detectFromSchedules',
+          'estimateLandingPage.tiles.designations.subDescriptions.updatePrices',
+        ],
+        buttonTextKey: 'estimateLandingPage.tiles.designations.buttonText',
+        action: () => this.onCreateDesignation(),
+      });
+    }
+
+    baseTiles.push({
       icon: '/assets/images/menu/icon-takeoff.svg',
-      title: 'Takeoff',
-      description: 'Measure and quantify materials directly from your drawings.',
-      subDescriptions: ['Count objects and components', 'Integrated material database'],
-      buttonText: 'Perform takeoff',
+      titleKey: 'estimateLandingPage.tiles.takeoff.title',
+      descriptionKey: 'estimateLandingPage.tiles.takeoff.description',
+      subDescriptionsKeys: [
+        'estimateLandingPage.tiles.takeoff.subDescriptions.materialDatabase',
+        'estimateLandingPage.tiles.takeoff.subDescriptions.countObjects',
+      ],
+      buttonTextKey: 'estimateLandingPage.tiles.takeoff.buttonText',
       action: () => this.onPerformTakeoff(),
-    },
-  ];
+    });
+
+    return baseTiles;
+  });
+
+  translateKeys(keys: string[], translateFn: (key: string) => string): string[] {
+    return keys.map(key => translateFn(key));
+  }
 
   onAddDrawings(): void {
-    console.log('Add drawings clicked');
-    // TODO: Implement navigation or action
+    this.router.navigate(['/drawings']);
   }
 
   onSetupWorkBreakdowns(): void {
-    console.log('Setup work breakdowns clicked');
-    // TODO: Implement navigation or action
+    const estimate = this.selectedEstimate();
+    if (estimate?.version === 2) {
+      this.router.navigate(['/estimatewbs']);
+    } else {
+      this.router.navigate(['/mycontent/companywbs']);
+    }
   }
 
   onCreateDesignation(): void {
-    console.log('Create designation clicked');
-    // TODO: Implement navigation or action
+    this.router.navigate(['/designations']);
   }
 
   onPerformTakeoff(): void {
-    console.log('Perform takeoff clicked');
-    // TODO: Implement navigation or action
+    // Default to graphical-takeoff, could be made configurable
+    this.router.navigate(['/graphical-takeoff']);
   }
 }

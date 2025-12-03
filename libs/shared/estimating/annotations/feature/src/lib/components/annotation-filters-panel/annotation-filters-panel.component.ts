@@ -36,6 +36,21 @@ export class AnnotationFiltersPanelComponent implements OnInit, OnDestroy {
   });
   readonly unsubscribe = new Subject<void>();
 
+  readonly hasVisibleWorkspaces = computed(() => {
+    const baseFilters = this.annotationsFacade.baseFilters();
+    return Object.values(baseFilters.workspaces).some((w) => w.isVisible);
+  });
+
+  readonly hasVisiblePathways = computed(() => {
+    const baseFilters = this.annotationsFacade.baseFilters();
+    return Object.values(baseFilters.pathways).some((p) => p.isVisible);
+  });
+
+  readonly hasVisibleAvoidanceAreas = computed(() => {
+    const baseFilters = this.annotationsFacade.baseFilters();
+    return Object.values(baseFilters.avoidanceAreas).some((a) => a.isVisible);
+  });
+
   keyValueLayerNamesComparator = (
     a: { key: string; value: { checked: boolean; isVisible: boolean; name: string } },
     b: { key: string; value: { checked: boolean; isVisible: boolean; name: string } }

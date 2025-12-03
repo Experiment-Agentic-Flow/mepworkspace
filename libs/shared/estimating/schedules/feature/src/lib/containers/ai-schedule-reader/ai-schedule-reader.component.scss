@@ -1,0 +1,161 @@
+@use 'trimbleThemes/theme.scss' as *;
+
+#designationsAutoCreateContainer {
+  height: 100%;
+  width: 100%;
+}
+
+#mainContent {
+  height: calc(100% - 50px);
+  width: 100%;
+  display: flex;
+  flex-direction: row;
+  border-bottom: 1px solid $col_neutral_gray_0;
+}
+
+.thumbnails {
+  width: 236px;
+  height: 100%;
+  border-right: 1px solid $col_neutral_gray_0;
+}
+
+.selected-drawing-view {
+  height: 100%;
+  background: $col_white;
+  width: calc(100% - 210px);
+}
+
+.canvas-layout-left-panel {
+  margin-bottom: 16px;
+}
+
+//Keep for now as waiting on ux to see if this is needed
+// ::ng-deep .left-split-area.as-split-area {
+//   background: $col_white;
+// }
+
+// ::ng-deep .left-split-area aside {
+//   background: $col_white !important;
+//   border-right: 1px solid $col_neutral_gray_0;
+//   & > header {
+//     background: $col_white !important;
+//     border-bottom: 1px solid $col_neutral_gray_0;
+//   }
+// }
+
+// ::ng-deep as-split.horizontal-split > [role="separator"].as-split-gutter{
+//  background: $col_white !important;
+// }
+
+::ng-deep #scheduleReaderPopup .dx-popup-content {
+  padding: 0;
+}
+
+.canvas-layout {
+  width: 100%;
+}
+
+.preview-panel-closed {
+  left: 210px;
+  z-index: 1;
+}
+
+.preview-panel-open {
+  left: 0;
+}
+
+#noDrawingSelectedContainer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: calc(100% - 50px);
+  width: 100%;
+}
+
+#noDrawingSelectedCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  //justify-content: center;
+  width: 400px;
+  height: 112px;
+  background-color: $col_gray_light;
+  border-radius: 32px;
+
+  background-repeat: no-repeat;
+  background-position: 50% 16%;
+}
+
+#noDrawingSelectedMessage {
+  display: inline-block;
+  width: 100%;
+  font-size: $font-size-18;
+  font-weight: $font-weight-semi-bold;
+  height: 30px;
+  text-align: center;
+  user-select: none;
+  margin-top: 20px;
+}
+
+#noDrawingSelectedDescription {
+  width: 390px;
+  text-align: center;
+  user-select: none;
+  margin-top: 12px;
+  font-size: $font-size-14;
+  font-weight: $font-weight-regular;
+  line-height: 21px;
+}
+
+#buttonsContainer {
+  float: right;
+  margin-right: 12px;
+  margin-top: 18px;
+  display: flex;
+  gap: 12px;
+  flex-direction: row;
+}
+
+.title-text {
+  font-size: $font-size-16;
+  font-weight: $font-weight-semi-bold;
+  line-height: 24px;
+  letter-spacing: 0.15px;
+  vertical-align: middle;
+  color: $col_trimble_brand_neutral_gray;
+}
+
+.description-text {
+  font-size: $font-size-small;
+  font-weight: $font-weight-regular;
+  line-height: 18px;
+  letter-spacing: 0.15px;
+  color: $col_neutral_gray_6;
+  vertical-align: middle;
+}
+
+.close-icon-holder {
+  font-size: $font-size-24;
+  padding: 0 16px;
+  color: $col_trimble_brand_neutral_gray;
+  background-color: $col_white;
+}
+
+.close-toolbar-item {
+  float: right;
+}
+
+::ng-deep #scheduleReaderPopup > div {
+  border-radius: 8px;
+}
+
+
+.header-toolbar {
+  display: flex;
+  flex-wrap: nowrap;
+  flex-direction: row;
+  justify-content: space-between;
+  padding: 0px 8px 0px 16px;
+  border-bottom: 1px solid $col_neutral_gray_0;
+  padding-bottom: 16px;
+}

@@ -3,17 +3,19 @@ import { Action, ActionReducer, ActionReducerMap, MetaReducer, State } from '@ng
 import { localStorageSync, rehydrateApplicationState } from 'ngrx-store-localstorage';
 
 import {
-    MepAuthenticateActionTypes,
-    MEP_AUTHENTICATE_FEATURE_KEY
+  MepAuthenticateActionTypes,
+  MEP_AUTHENTICATE_FEATURE_KEY,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { USER_SETTINGS_FEATURE_KEY } from '@hcworkspace/shared/platform/user-settings-data-access';
-import { APPLICATION_SETTINGS_FEATURE_KEY } from '@hcworkspace/shared/application-settings/data-access';
+import {
+  APPLICATION_SETTINGS_FEATURE_KEY,
+  APPLICATION_SETTINGS_LOCAL_STORAGE_SYNC_KEYS,
+} from '@hcworkspace/shared/application-settings/data-access';
 import { CUSTOMER_FEATURE_KEY, LICENSE_FEATURE_KEY } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { TERMS_FEATURE_KEY } from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { HVAC_STANDARDS_FEATURE_KEY } from '@hcworkspace/shared/hvac/standards/data-access';
 import { PROJECTS_FEATURE_KEY } from '@hcworkspace/shared/platform/projects/data-access';
 import { FEATURE_FLAGS_FEATURE_KEY } from '@hcworkspace/shared/feature-flags/data-access';
-
 
 export interface AppState {
   router: fromRouter.RouterReducerState;
@@ -39,19 +41,21 @@ export class Storage implements Action {
 }
 export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionReducer<any> {
   return (state: State<AppState>, action: any) => {
-    const keys = [
+    const commonKeys = [
       MEP_AUTHENTICATE_FEATURE_KEY,
       CUSTOMER_FEATURE_KEY,
       LICENSE_FEATURE_KEY,
       USER_SETTINGS_FEATURE_KEY,
-      APPLICATION_SETTINGS_FEATURE_KEY,
       TERMS_FEATURE_KEY,
       HVAC_STANDARDS_FEATURE_KEY,
       PROJECTS_FEATURE_KEY,
-      FEATURE_FLAGS_FEATURE_KEY
+      FEATURE_FLAGS_FEATURE_KEY,
     ];
 
-    if (action.type === STORAGE && keys.includes(action.payload)) {
+    const featureKeys = [...commonKeys, APPLICATION_SETTINGS_FEATURE_KEY];
+    const localStorageSyncKeys = [...commonKeys, APPLICATION_SETTINGS_LOCAL_STORAGE_SYNC_KEYS];
+
+    if (action.type === STORAGE && featureKeys.includes(action.payload)) {
       // https://www.npmjs.com/package/ngrx-store-localstorage/v/9.0.0
       // restoreDates is false because we want to prevent dates from being converted to Date objects when rehydrated from localStorage so they are compatible with JSON dates (represented as strings in ISO format)
       const rehydratedState = rehydrateApplicationState([action.payload], localStorage, (k) => k, false);
@@ -67,10 +71,10 @@ export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionRedu
     }
 
     return localStorageSync({
-      keys,
+      keys: localStorageSyncKeys,
       rehydrate: true,
       removeOnUndefined: true,
-      syncCondition: (nextState) => keys.some((key) => nextState[key] !== state[key]),
+      syncCondition: (nextState) => featureKeys.some((key) => nextState[key] !== state[key]),
     })(reducer)(state, action);
   };
 }

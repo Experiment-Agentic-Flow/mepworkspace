@@ -5,7 +5,7 @@ import { RouterModule } from '@angular/router';
 import { LivecountJobsFacade } from '@hcworkspace/livecount/jobs/data-access';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { EstimateGridComponent } from '@hcworkspace/shared/estimating/estimates/feature';
+import { EstimateGridComponent, EstimateLastOpenedService } from '@hcworkspace/shared/estimating/estimates/feature';
 import { Estimate, EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
@@ -47,6 +47,7 @@ describe('JobsComponent', () => {
   let authenticateApiStub = {
     userId$: of('user-id-1'),
   };
+  let estimateLastOpenedService: EstimateLastOpenedService;
 
   beforeEach(async () => {
     jobsPageConfig = MockService(JobsPageConfig, {
@@ -90,6 +91,12 @@ describe('JobsComponent', () => {
     });
     spyOnAllFunctions(projectsApi);
 
+    estimateLastOpenedService = MockService(EstimateLastOpenedService);
+    spyOnAllFunctions(estimateLastOpenedService);
+    (estimateLastOpenedService.enrichEstimatesWithLastOpenedDates as jest.Mock).mockImplementation(
+      (estimates) => estimates
+    );
+
     await TestBed.configureTestingModule({
       imports: [
         RouterModule.forRoot([]),
@@ -111,6 +118,7 @@ describe('JobsComponent', () => {
       providers: [
         { provide: StateService, useValue: stateService },
         { provide: AuthenticateApi, useFactory: () => authenticateApiStub },
+        { provide: EstimateLastOpenedService, useFactory: () => estimateLastOpenedService },
       ],
     })
       .overrideComponent(JobsComponent, {
@@ -343,7 +351,7 @@ describe('JobsComponent', () => {
   });
 
   describe('onRowDblClick', () => {
-    it('it should trigger a selectEstimate action', () => {
+    it('it should trigger a selectEstimate action and update last opened date when the user opens an estimate', () => {
       createComponent();
       const expectedEstimate = {
         id: '123587',
@@ -351,26 +359,28 @@ describe('JobsComponent', () => {
       component.onRowDblClick(expectedEstimate);
 
       expect(stateService.selectEstimate).toHaveBeenCalledExactlyOnceWith(expectedEstimate.id);
+      expect(estimateLastOpenedService.updateEstimateLastOpened).toHaveBeenCalledWith(expectedEstimate.id);
+      expect(estimateLastOpenedService.updateEstimateLastOpened).toHaveBeenCalledTimes(1);
     });
   });
 
-  describe('showTitle', () => {
-    it('should have title if the showAllJobs is true', () => {
+  describe('breadcrumb visibility', () => {
+    it('should have all-jobs-page classes when showAllJobs is true', () => {
       createComponent();
       component.showAllJobs = true;
       fixture.detectChanges();
 
-      const title = fixture.debugElement.query(By.css('#jobsTitle'));
-      expect(title).toBeTruthy();
+      const container = fixture.debugElement.query(By.css('#jobsContainer'));
+      expect(container.nativeElement.classList.contains('all-jobs-page')).toBe(true);
     });
 
-    it('should have title if the showAllJobs is false', () => {
+    it('should not have all-jobs-page class when showAllJobs is false', () => {
       createComponent();
       component.showAllJobs = false;
       fixture.detectChanges();
 
-      const title = fixture.debugElement.query(By.css('#jobsTitle'));
-      expect(title).toBeFalsy();
+      const container = fixture.debugElement.query(By.css('#jobsContainer'));
+      expect(container.nativeElement.classList.contains('all-jobs-page')).toBe(false);
     });
   });
 
@@ -420,20 +430,30 @@ describe('JobsComponent', () => {
   });
 
   describe('loaded', () => {
-    it('should show the grid if allEstimates are loaded', () => {
+    it('should show the grid if allEstimates are loaded and update last opened date when the user opens an estimate', () => {
       jest.spyOn(estimatesApi, 'loaded').mockReturnValue(true);
+      stateService.featureFlagData$ = of({} as FeatureToggleData);
+      stateService.hasProjectsFeatureOnLC$ = of(false);
+      stateService.selectedProjectId$ = of('projectId');
+      stateService.allEstimates$ = of([
+        { projectId: 'projectId' } as EstimateInfo,
+      ]);
+      jobsPageConfig.showAllJobs = false;
       createComponent();
 
       const grid = fixture.debugElement.query(By.css('#mepEstimateGrid'));
       expect(grid).toBeTruthy();
+      expect(estimateLastOpenedService.enrichEstimatesWithLastOpenedDates).toHaveBeenCalled();
     });
 
     it('should NOT show the grid if allEstimates are NOT loaded', () => {
       jest.spyOn(estimatesApi, 'loaded').mockReturnValue(false);
+      stateService.allEstimates$ = of([{ projectId: 'projectId' } as EstimateInfo]);
       createComponent();
 
       const grid = fixture.debugElement.query(By.css('#mepEstimateGrid'));
       expect(grid).toBeFalsy();
+      expect(estimateLastOpenedService.enrichEstimatesWithLastOpenedDates).not.toHaveBeenCalled();
     });
   });
 });

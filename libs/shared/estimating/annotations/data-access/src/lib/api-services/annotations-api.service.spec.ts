@@ -470,6 +470,14 @@ describe('AnnotationsApiService', () => {
     });
   });
 
+  describe('commitPendingAnnotationGroupById', () => {
+    it('should call commitPendingAnnotationGroupById on the facade with the group id', () => {
+      TestBed.inject(AnnotationsApiService).commitPendingAnnotationGroupById('groupId');
+
+      expect(annotationsFacade.commitPendingAnnotationGroupById).toHaveBeenCalledWith('groupId');
+    });
+  });
+
   describe('discardPendingAnnotationGroups', () => {
     it('should call discardPendingAnnotationGroup on the facade for each group ID', () => {
       const annotationsApi = TestBed.inject(AnnotationsApiService);

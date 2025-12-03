@@ -1,15 +1,24 @@
 import { TestBed } from '@angular/core/testing';
 import { AppComponent } from './app.component';
-import { NO_ERRORS_SCHEMA } from '@angular/core';
-
+import { NO_ERRORS_SCHEMA, signal } from '@angular/core';
+import { ChatBotApi } from '@hcworkspace/shared-platform-mep-chat-bot-api';
+import { EMPTY, Observable } from 'rxjs';
+import { MockService } from 'ng-mocks';
+import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
+import { SessionToken } from 'libs/shared/platform/mep-authenticate/data-access/src/lib/models/session-token.model';
 
 describe('AppComponent', () => {
+  let mockStateService: { agentName: jest.Mock };
   beforeEach(async () => {
+     mockStateService = {
+      agentName: jest.fn()
+    };
     await TestBed.configureTestingModule({
       imports: [],
       declarations: [],
       schemas: [],
-      providers: []
+      providers: [
+      ]
     }).compileComponents();
   });
 
@@ -24,4 +33,6 @@ describe('AppComponent', () => {
     const app = fixture.componentInstance;
     expect(app.title).toEqual('ai-support-assistant-app');
   });
+
 });
+

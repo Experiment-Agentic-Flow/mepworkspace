@@ -1,4 +1,4 @@
-import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { ClipboardInstructionComponent } from './clipboard-instruction.component';
 
@@ -8,27 +8,26 @@ describe(ClipboardInstructionComponent.name, () => {
 
     beforeEach(async() => {
       await TestBed.configureTestingModule({
-            imports: [
-              TranslocoTestingModule.forRoot({
-                langs: { en: {} },
-                translocoConfig: {
-                  availableLangs: ['en'],
-                   defaultLang: 'en',
-                }
-              }),
-            ],
-            declarations: [ClipboardInstructionComponent],
-              }).compileComponents();
+        imports: [
+          TranslocoTestingModule.forRoot({
+            langs: { en: {} },
+            translocoConfig: {
+              availableLangs: ['en'],
+              defaultLang: 'en',
+            }
+          }),
+          ClipboardInstructionComponent,
+        ],
+      }).compileComponents();
     });
 
     beforeEach(() => {
-        fixture = TestBed.createComponent(ClipboardInstructionComponent);
-        component = fixture.componentInstance;
-        fixture.detectChanges();
+      fixture = TestBed.createComponent(ClipboardInstructionComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
     });
 
     it('should work', () => {
-        expect(component).toBeDefined();
-        expect(component.counter(1)).toBeDefined();
+      expect(component).toBeDefined();
     })
 });

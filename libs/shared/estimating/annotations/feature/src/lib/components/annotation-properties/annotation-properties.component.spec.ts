@@ -1,6 +1,6 @@
 import { CdkDragDrop, CdkDropList } from '@angular/cdk/drag-drop';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { signal, TemplateRef } from '@angular/core';
+import { Signal, signal, TemplateRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AnnotationLayerComponent } from '@hcworkspace/shared/estimating/annotation-layers/feature';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
@@ -56,10 +56,7 @@ describe('AnnotationPropertiesComponent', () => {
     });
 
     userSettingsApi = MockService(UserSettingsApi, {
-      get userSettings() {
-        return signal(undefined);
-      },
-      updateUserSettings: jest.fn(),
+      linkedSetting: (_key, defaultValue) => signal(defaultValue),
     });
 
     await TestBed.configureTestingModule({
@@ -97,9 +94,12 @@ describe('AnnotationPropertiesComponent', () => {
     component = undefined;
   });
 
-  function createComponent() {
+  function createComponent(inputs: { customPanel?: { template: TemplateRef<unknown>; title: Signal<string> } } = {}) {
     fixture = TestBed.createComponent(AnnotationPropertiesComponent);
     component = fixture.componentInstance;
+    if ('customPanel' in inputs) {
+      fixture.componentRef.setInput('customPanel', inputs.customPanel);
+    }
     fixture.detectChanges();
 
     return component;
@@ -142,8 +142,12 @@ describe('AnnotationPropertiesComponent', () => {
       it('should open the annotation details panel when auto open option is enabled and a supported annotation group was selected', () => {
         const selectedAnnotationGroup = new BehaviorSubject<AnnotationGroup>(undefined);
         annotationsFacade.selectedAnnotationGroup$ = selectedAnnotationGroup;
-        const userSettings = signal({ [autoOpenAnnotationDetails_settingsKey]: true });
-        jest.spyOn(userSettingsApi, 'userSettings').mockImplementation(userSettings);
+        jest.spyOn(userSettingsApi, 'linkedSetting').mockImplementation((key, defaultValue) => {
+          if (key === autoOpenAnnotationDetails_settingsKey) {
+            return signal(true);
+          }
+          return signal(defaultValue);
+        });
 
         createComponent();
 
@@ -167,9 +171,12 @@ describe('AnnotationPropertiesComponent', () => {
             annotations: [{ groupType: AnnotationGroupType.rectangularWorkspace }],
           } as AnnotationGroup);
           annotationsFacade.selectedAnnotationGroup$ = selectedAnnotationGroup;
-          jest
-            .spyOn(userSettingsApi, 'userSettings')
-            .mockImplementation(signal({ [autoOpenAnnotationDetails_settingsKey]: true }));
+          jest.spyOn(userSettingsApi, 'linkedSetting').mockImplementation((key, defaultValue) => {
+            if (key === autoOpenAnnotationDetails_settingsKey) {
+              return signal(true);
+            }
+            return signal(defaultValue);
+          });
 
           createComponent();
 
@@ -186,9 +193,12 @@ describe('AnnotationPropertiesComponent', () => {
         annotationsFacade.selectedAnnotationGroup$ = of({
           annotations: [{ groupType: AnnotationGroupType.rectangularWorkspace }],
         } as AnnotationGroup);
-        jest
-          .spyOn(userSettingsApi, 'userSettings')
-          .mockImplementation(signal({ [autoOpenAnnotationDetails_settingsKey]: false }));
+        jest.spyOn(userSettingsApi, 'linkedSetting').mockImplementation((key, defaultValue) => {
+          if (key === autoOpenAnnotationDetails_settingsKey) {
+            return signal(false);
+          }
+          return signal(defaultValue);
+        });
 
         createComponent();
 
@@ -196,26 +206,23 @@ describe('AnnotationPropertiesComponent', () => {
         expect(sharedGraphicalTakeoffApi.closeRightCanvasPanel).not.toHaveBeenCalled();
       });
 
-      [undefined, {}].forEach((userSettings) => {
-        it('should enable by default the auto open option when user does not have it saved in user settings', () => {
-          const selectedAnnotationGroup = new BehaviorSubject<AnnotationGroup>(undefined);
-          annotationsFacade.selectedAnnotationGroup$ = selectedAnnotationGroup;
-          jest.spyOn(userSettingsApi, 'userSettings').mockImplementation(signal(userSettings));
+      it('should enable by default the auto open option when user does not have it saved in user settings', () => {
+        const selectedAnnotationGroup = new BehaviorSubject<AnnotationGroup>(undefined);
+        annotationsFacade.selectedAnnotationGroup$ = selectedAnnotationGroup;
 
-          createComponent();
+        createComponent();
 
-          selectedAnnotationGroup.next({
-            annotations: [{ groupType: AnnotationGroupType.rectangularWorkspace }],
-          } as AnnotationGroup);
-          fixture.detectChanges();
+        selectedAnnotationGroup.next({
+          annotations: [{ groupType: AnnotationGroupType.rectangularWorkspace }],
+        } as AnnotationGroup);
+        fixture.detectChanges();
 
-          expect(sharedGraphicalTakeoffApi.setRightCanvasPanel).toHaveBeenCalledWith({
-            id: annotationDetailsCanvasPanelId,
-            title: 'sharedAnnotations.annotationDetails.annotationDetails',
-            templateRef: expect.any(TemplateRef),
-            headerTemplateRef: expect.any(TemplateRef),
-            onClose: expect.any(Function),
-          });
+        expect(sharedGraphicalTakeoffApi.setRightCanvasPanel).toHaveBeenCalledWith({
+          id: annotationDetailsCanvasPanelId,
+          title: 'sharedAnnotations.annotationDetails.annotationDetails',
+          templateRef: expect.any(TemplateRef),
+          headerTemplateRef: expect.any(TemplateRef),
+          onClose: expect.any(Function),
         });
       });
     });
@@ -247,6 +254,7 @@ describe('AnnotationPropertiesComponent', () => {
       { groupType: AnnotationGroupType.arrow, expected: true },
       { groupType: AnnotationGroupType.note, expected: true },
       { groupType: AnnotationGroupType.pathway, expected: true },
+      { groupType: AnnotationGroupType.avoidanceArea, expected: true },
 
       { groupType: AnnotationGroupType.freehandHighlighter, expected: false },
       { groupType: AnnotationGroupType.lineHighlighter, expected: false },
@@ -277,6 +285,7 @@ describe('AnnotationPropertiesComponent', () => {
       { groupType: AnnotationGroupType.polygon, expected: true },
       { groupType: AnnotationGroupType.rectangle, expected: true },
       { groupType: AnnotationGroupType.pathway, expected: true },
+      { groupType: AnnotationGroupType.avoidanceArea, expected: true },
 
       { groupType: AnnotationGroupType.freehandHighlighter, expected: false },
       { groupType: AnnotationGroupType.pen, expected: false },
@@ -369,7 +378,7 @@ describe('AnnotationPropertiesComponent', () => {
       it(`should set autoOpen to ${value}`, () => {
         createComponent().setAutoOpen({ value });
 
-        expect(userSettingsApi.updateUserSettings).toHaveBeenCalledWith(autoOpenAnnotationDetails_settingsKey, value);
+        expect(component.autoOpenEnabled()).toBe(value);
       });
     });
   });
@@ -377,14 +386,14 @@ describe('AnnotationPropertiesComponent', () => {
   describe('drop()', () => {
     it('should save the annotation details sections order', () => {
       createComponent().drop({ previousIndex: 0, currentIndex: 1 } as CdkDragDrop<CdkDropList>);
-      expect(userSettingsApi.updateUserSettings).toHaveBeenCalledWith(annotationDetailsSectionsOrder_settingsKey, [
+      expect(component.annotationDetailsSections().map((x) => x.id)).toEqual([
         LAYER_SECTION_ID,
         STYLE_SECTION_ID,
         ANNOTATION_PROPERTIES_SECTION_ID,
       ]);
 
       component.drop({ previousIndex: 1, currentIndex: 2 } as CdkDragDrop<CdkDropList>);
-      expect(userSettingsApi.updateUserSettings).toHaveBeenCalledWith(annotationDetailsSectionsOrder_settingsKey, [
+      expect(component.annotationDetailsSections().map((x) => x.id)).toEqual([
         LAYER_SECTION_ID,
         ANNOTATION_PROPERTIES_SECTION_ID,
         STYLE_SECTION_ID,
@@ -483,9 +492,7 @@ describe('AnnotationPropertiesComponent', () => {
     });
 
     it('should contain the custom section, if provided as input, in the default order and handle reordering and collapsing', () => {
-      createComponent();
-      fixture.componentRef.setInput('customPanel', { template: '', title: signal('DummyTitle') });
-      fixture.detectChanges();
+      createComponent({ customPanel: { template: '' as any, title: signal('DummyTitle') } });
 
       // Default order
       const sections = component.annotationDetailsSections();
@@ -584,19 +591,19 @@ describe('AnnotationPropertiesComponent', () => {
     });
 
     it('should contain the custom section, if provided as input, in the order obtained from user settings', () => {
-      const userSettings = signal({
-        [annotationDetailsSectionsOrder_settingsKey]: [
-          STYLE_SECTION_ID,
-          ANNOTATION_CUSTOM_SECTION_ID,
-          LAYER_SECTION_ID,
-          ANNOTATION_PROPERTIES_SECTION_ID,
-        ],
+      jest.spyOn(userSettingsApi, 'linkedSetting').mockImplementation((key, defaultValue) => {
+        if (key === annotationDetailsSectionsOrder_settingsKey) {
+          return signal([
+            STYLE_SECTION_ID,
+            ANNOTATION_CUSTOM_SECTION_ID,
+            LAYER_SECTION_ID,
+            ANNOTATION_PROPERTIES_SECTION_ID,
+          ]);
+        }
+        return signal(defaultValue);
       });
-      jest.spyOn(userSettingsApi, 'userSettings').mockImplementation(userSettings);
 
-      createComponent();
-      fixture.componentRef.setInput('customPanel', { template: '', title: signal('AnotherDummyTitle') });
-      fixture.detectChanges();
+      createComponent({ customPanel: { template: '' as any, title: signal('AnotherDummyTitle') } });
 
       // Default order
       const sections = component.annotationDetailsSections();
@@ -635,15 +642,17 @@ describe('AnnotationPropertiesComponent', () => {
     });
 
     it('should not contain the custom section, if not provided as input, even if it is in the user settings', () => {
-      const userSettings = signal({
-        [annotationDetailsSectionsOrder_settingsKey]: [
-          STYLE_SECTION_ID,
-          ANNOTATION_CUSTOM_SECTION_ID,
-          LAYER_SECTION_ID,
-          ANNOTATION_PROPERTIES_SECTION_ID,
-        ],
+      jest.spyOn(userSettingsApi, 'linkedSetting').mockImplementation((key, defaultValue) => {
+        if (key === annotationDetailsSectionsOrder_settingsKey) {
+          return signal([
+            STYLE_SECTION_ID,
+            ANNOTATION_CUSTOM_SECTION_ID,
+            LAYER_SECTION_ID,
+            ANNOTATION_PROPERTIES_SECTION_ID,
+          ]);
+        }
+        return signal(defaultValue);
       });
-      jest.spyOn(userSettingsApi, 'userSettings').mockImplementation(userSettings);
 
       createComponent();
       fixture.componentRef.setInput('customPanel', undefined);
@@ -681,14 +690,12 @@ describe('AnnotationPropertiesComponent', () => {
     });
 
     it('should contain the custom section, if provided as input, even if is not in the user settings', () => {
-      const userSettings = signal({
-        [annotationDetailsSectionsOrder_settingsKey]: [
-          STYLE_SECTION_ID,
-          LAYER_SECTION_ID,
-          ANNOTATION_PROPERTIES_SECTION_ID,
-        ],
+      jest.spyOn(userSettingsApi, 'linkedSetting').mockImplementation((key, defaultValue) => {
+        if (key === annotationDetailsSectionsOrder_settingsKey) {
+          return signal([STYLE_SECTION_ID, LAYER_SECTION_ID, ANNOTATION_PROPERTIES_SECTION_ID]);
+        }
+        return signal(defaultValue);
       });
-      jest.spyOn(userSettingsApi, 'userSettings').mockImplementation(userSettings);
 
       createComponent();
       fixture.componentRef.setInput('customPanel', { template: '', title: signal('AnotherDummyTitle') });

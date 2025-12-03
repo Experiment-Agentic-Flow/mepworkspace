@@ -278,14 +278,18 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
   saveTakeoffInProgress(takeoffInProgress: TakeoffInProgress, data: AnnotationGroupPersistenceData) {
     if (takeoffInProgress.takeoffId === this.selectedLineItemId) {
       // using first group: even if the measurement is multi-page, linking is initiated from a single group
-      this.linkAnnotationGroupToSelectedLineItem(data.groupsToSave[0], takeoffInProgress.isLinkToEstimatingStep);
+      this.linkAnnotationGroupToSelectedLineItem(data.groupsToSave, takeoffInProgress.isLinkToEstimatingStep);
     } else {
       this.splitWindowDrawingFacade.commitTakeoff(data.groupsToSave);
     }
   }
 
-  private linkAnnotationGroupToSelectedLineItem(annotationGroup: AnnotationGroup, isLinkToEstimatingStep: boolean) {
+  private linkAnnotationGroupToSelectedLineItem(annotationGroups: AnnotationGroup[], isLinkToEstimatingStep: boolean) {
     this.isSpinnerVisible = true;
+
+    // the last annotations group has updated information on annotations for multi-drawing link
+    // so we calculate correctly quantities (using allCounts from multiDrawingLink)
+    const annotationGroup = annotationGroups[annotationGroups.length - 1];
 
     const drawingId = annotationGroup.multiPageId
       ? annotationGroup.annotations.find((annotation): annotation is AnnotationWith<'multiDrawingLink'> => {
@@ -304,7 +308,7 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
       itemDescription: this.selectedLineItemDescription,
       annotationSourceName: annotationGroup.sourceName,
       drawingId: drawingId,
-      annotationGroupToSave: isLinkToEstimatingStep ? null : annotationGroup,
+      annotationGroupsToSave: isLinkToEstimatingStep ? null : annotationGroups,
     });
   }
 

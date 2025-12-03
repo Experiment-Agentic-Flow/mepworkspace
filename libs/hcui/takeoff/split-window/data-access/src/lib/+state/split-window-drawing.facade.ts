@@ -107,7 +107,7 @@ export class SplitWindowDrawingFacade {
     itemDescription: string;
     annotationSourceName: string;
     drawingId: string;
-    annotationGroupToSave?: AnnotationGroup;
+    annotationGroupsToSave?: AnnotationGroup[];
   }) {
     this.store.dispatch(SplitWindowActions.linkLineItemAnnotation({ linkItem }));
   }

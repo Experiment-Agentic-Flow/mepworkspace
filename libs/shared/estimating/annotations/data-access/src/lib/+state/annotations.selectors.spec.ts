@@ -1929,7 +1929,7 @@ describe('AnnotationsSelectors', () => {
       ] as AnnotationGroup[]);
     });
 
-    it('should return the non takeoff, linked, unlinked and workspaces annotations', () => {
+    it('should return the non takeoff, linked, unlinked, workspaces and pathways annotations', () => {
       state = {
         [ANNOTATIONS_FEATURE_KEY]: {
           ...state[ANNOTATIONS_FEATURE_KEY],
@@ -1993,6 +1993,50 @@ describe('AnnotationsSelectors', () => {
               ],
               user: { id: 'userId1' } as AnnotationGroupUser,
             } as AnnotationGroup,
+            {
+              annotations: [
+                {
+                  groupType: AnnotationGroupType.pathway,
+                  layerId: 'layerId1',
+                  visible: true,
+                } as Annotation,
+              ],
+              user: { id: 'userId1' } as AnnotationGroupUser,
+              customDescription: 'pathway1',
+            } as AnnotationGroup,
+            {
+              annotations: [
+                {
+                  groupType: AnnotationGroupType.pathway,
+                  layerId: 'layerId1',
+                  visible: true,
+                } as Annotation,
+              ],
+              user: { id: 'userId1' } as AnnotationGroupUser,
+              customDescription: 'pathway2',
+            } as AnnotationGroup,
+            {
+              annotations: [
+                {
+                  groupType: AnnotationGroupType.avoidanceArea,
+                  layerId: 'layerId1',
+                  visible: true,
+                } as Annotation,
+              ],
+              user: { id: 'userId1' } as AnnotationGroupUser,
+              customDescription: 'avoidanceArea1',
+            } as AnnotationGroup,
+            {
+              annotations: [
+                {
+                  groupType: AnnotationGroupType.avoidanceArea,
+                  layerId: 'layerId1',
+                  visible: true,
+                } as Annotation,
+              ],
+              user: { id: 'userId1' } as AnnotationGroupUser,
+              customDescription: 'avoidanceArea2',
+            } as AnnotationGroup,
           ] as AnnotationGroup[],
           pendingAnnotationGroupsById: {},
           drawingId: 'anotherDrawingId',
@@ -2008,6 +2052,14 @@ describe('AnnotationsSelectors', () => {
               layerId1: { checked: true, isVisible: true, name: 'Layer 1' },
               layerId2: { checked: false, isVisible: true, name: 'Layer 2' },
             } as Record<string, { checked: boolean; isVisible: boolean; name: string }>,
+            pathways: {
+              pathway1: { checked: true, isVisible: true },
+              pathway2: { checked: false, isVisible: true },
+            },
+            avoidanceAreas: {
+              avoidanceArea1: { checked: true, isVisible: true },
+              avoidanceArea2: { checked: false, isVisible: true },
+            },
             workspaces: {
               workspace1: { checked: true, isVisible: true },
               workspace2: { checked: false, isVisible: true },
@@ -2057,6 +2109,28 @@ describe('AnnotationsSelectors', () => {
               label: 'workspace1',
             } as Annotation,
           ],
+          user: { id: 'userId1' } as AnnotationGroupUser,
+        } as AnnotationGroup,
+        {
+          annotations: [
+            {
+              groupType: AnnotationGroupType.pathway,
+              layerId: 'layerId1',
+              visible: true,
+            } as Annotation,
+          ],
+          customDescription: 'pathway1',
+          user: { id: 'userId1' } as AnnotationGroupUser,
+        } as AnnotationGroup,
+        {
+          annotations: [
+            {
+              groupType: AnnotationGroupType.avoidanceArea,
+              layerId: 'layerId1',
+              visible: true,
+            } as Annotation,
+          ],
+          customDescription: 'avoidanceArea1',
           user: { id: 'userId1' } as AnnotationGroupUser,
         } as AnnotationGroup,
       ] as AnnotationGroup[]);

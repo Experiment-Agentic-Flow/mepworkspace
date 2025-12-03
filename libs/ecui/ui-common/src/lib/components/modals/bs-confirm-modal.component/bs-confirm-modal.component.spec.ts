@@ -23,15 +23,14 @@ describe(BsConfirmModalComponent.name, () => {
 
   beforeEach(async() => {
     await TestBed.configureTestingModule({
-      declarations: [
+      imports: [
         BsConfirmModalComponent,
         PrimaryButtonComponent,
         InputLabelComponent,
         TextInputComponent,
         TextInputErrorComponent,
-        PlusMinusTextInputComponent
-      ],
-      imports: [FormsModule, RouterTestingModule, 
+        PlusMinusTextInputComponent,
+        FormsModule, RouterTestingModule, 
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {

@@ -4,6 +4,8 @@ import { filter } from "rxjs/operators"
 import { SnackbarService } from "./snackbar.service"
 import { SnackbarEntryActionType } from "./snackbar-entry"
 
+import { TranslocoPipe } from "@jsverse/transloco";
+
 // See this for MD Snackbar: https://material.io/design/components/snackbars.html#spec
 // It shows generic messages for non-destructive events (like adding a role which can be undow with delete), and specific ones otherwise and with undo.
 @Component({
@@ -12,7 +14,7 @@ import { SnackbarEntryActionType } from "./snackbar-entry"
     styleUrls: [
         "./snackbar.component.css"
     ],
-  standalone: false
+    imports: [TranslocoPipe]
 })
 export class SnackbarComponent implements OnInit {
     // Mainly for auto test

@@ -16,7 +16,7 @@ export class ModelsFacade {
   modelsLoadError$ = this.store.pipe(select(ModelsQuery.getModelsLoadError));
   selectedConnectFileId$ = this.store.select(ModelsQuery.getSelectedConnectFileId);
   model3DTakeoffItemsAdded$ = this.store.select(ModelsQuery.getModel3DTakeoffItemsAdded);
-  model3DTakeoffItemsAdding$ = this.store.select(ModelsQuery.getModel3DTakeoffItemsAdding);
+  isModelsOperationInProgress = this.store.selectSignal(ModelsQuery.getIsModelsOperationInProgress);
   model3DProperties$ = this.store.select(ModelsQuery.getModel3DProperties);
   templates$ = this.store.select(ModelsQuery.getTemplates);
   templatesLoaded$ = this.store.select(ModelsQuery.getTemplatesLoaded);
@@ -50,13 +50,15 @@ export class ModelsFacade {
       map((action) => ({ isSuccess: false, template: action.template }))
     )
   );
+  deleteModelsSuccess$ = this.actions$.pipe(ofType(ModelsActions.deleteModelsSuccess));
+  deleteModelsFailure$ = this.actions$.pipe(ofType(ModelsActions.deleteModelsFailure));
   constructor(
     private store: Store<any>,
     private actions$: Actions
   ) {}
 
-  loadModels(estimateId: string) {
-    this.store.dispatch(ModelsActions.loadModels({ estimateId }));
+  loadModels(estimateId: string, includeFileDownloadURL: boolean) {
+    this.store.dispatch(ModelsActions.loadModels({ estimateId, includeFileDownloadURL: includeFileDownloadURL}));
   }
 
   addModelsButtonClicked() {
@@ -83,8 +85,8 @@ export class ModelsFacade {
     this.store.dispatch(ModelsActions.resetModel3DTakeoffItemsAdded());
   }
 
-  deleteModel(model: Model3D) {
-    this.store.dispatch(ModelsActions.deleteModel({ model }));
+  deleteModels(modelIds: string[]) {
+    this.store.dispatch(ModelsActions.deleteModels({ modelIds }));
   }
 
   saveTemplate(template: Template) {
@@ -106,7 +108,7 @@ export class ModelsFacade {
   updateJobModelFileDownloadUrl(jobModelId: string, downloadUrl: string) {
     this.store.dispatch(ModelsActions.updateJobModelFileDownloadUrl({ jobModelId, downloadUrl }));
   }
-  
+
   handleModelConversionFailure(jobModelId: string) {
     this.store.dispatch(ModelsActions.handleModelConversionFailure({ jobModelId }));
   }

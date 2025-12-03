@@ -42,7 +42,7 @@ import {
 } from '@hcworkspace/ecui/utils-common-model';
 import { Subscription } from 'rxjs';
 import { Guid } from 'guid-typescript';
-import { CostType } from '@hcworkspace/ecui/shared/cost-types/data-access';
+import { CostType } from '@hcworkspace/ecui/shared/cost-types/model';
 import { moveItemInArray } from '@angular/cdk/drag-drop';
 import { cloneDeep } from 'lodash';
 import { TotalsPageItem, TotalsPageItemType } from '../../../data/totalspageitem';
@@ -107,7 +107,7 @@ export class TotalsPageEditItem {
       const costTypeNames = [];
       if (this.totalsPageItem.restrictToCostTypes) {
         this.totalsPageItem.restrictToCostTypes.forEach((costTypeCode) => {
-          let costType = costTypes.firstOrDefault((ct) => ct.code === costTypeCode);
+          let costType = costTypes.find((ct) => ct.code === costTypeCode);
           if (costType) {
             costTypeNames.push(costType.name);
           }
@@ -219,7 +219,7 @@ export class ManageTotalsPageItemComponent implements AfterViewInit, OnDestroy, 
   /*
   @Input() set totalsPageItems(totalsPageItems: TotalsPageItem[]) {
     if (this.totalsPageItemList.length > 0 && this.initialId !== undefined) {
-      this.totalsPageItem = this.totalsPageItemList.firstOrDefault(tpei => tpei.totalsPageItem.id === this.initialId);
+      this.totalsPageItem = this.totalsPageItemList.find(tpei => tpei.totalsPageItem.id === this.initialId);
     }
 
     this.loadFromTotalsPageItems(totalsPageItems);
@@ -229,7 +229,7 @@ export class ManageTotalsPageItemComponent implements AfterViewInit, OnDestroy, 
   /*
   @Input() set initiallySelectedId(id: string) {
     if (this.totalsPageItemList.length > 0 && id) {
-      this.totalsPageItem = this.totalsPageItemList.firstOrDefault(tpei => tpei.totalsPageItem.id === id);
+      this.totalsPageItem = this.totalsPageItemList.find(tpei => tpei.totalsPageItem.id === id);
       if ( ! this.totalsPageItem && this.totalsPageItemList.length > 1) {
         this.totalsPageItem = this.totalsPageItemList[1]; // pick the first item past the net costs
       }
@@ -297,7 +297,7 @@ export class ManageTotalsPageItemComponent implements AfterViewInit, OnDestroy, 
 
     if (this.selectedId) {
       if (this.totalsPageItemList.length > 0) {
-        this.totalsPageItem = this.totalsPageItemList.firstOrDefault(
+        this.totalsPageItem = this.totalsPageItemList.find(
           (tpei) => tpei.totalsPageItem.id === this.selectedId
         );
       }
@@ -310,7 +310,7 @@ export class ManageTotalsPageItemComponent implements AfterViewInit, OnDestroy, 
 
   /*
   setFocusToFieldByFieldName(rowId: string, fieldName: string) {
-    const totalsPageItem = this.totalsPageItemList.firstOrDefault(tpi => tpi.totalsPageItem.id == rowId);
+    const totalsPageItem = this.totalsPageItemList.find(tpi => tpi.totalsPageItem.id == rowId);
     if (totalsPageItem) {
       this.totalsPageItem = totalsPageItem;
       this.focusByFieldName = fieldName;
@@ -473,7 +473,7 @@ export class ManageTotalsPageItemComponent implements AfterViewInit, OnDestroy, 
         }
         if (command === MoreKeys.Delete) {
           if (tpi) {
-            this.totalsPageItemToDelete = this.totalsPageItemList.firstOrDefault(
+            this.totalsPageItemToDelete = this.totalsPageItemList.find(
               (tp) => tp.totalsPageItem.id === tpi.id
             );
             const isUsed = this.checkForInuse(tpi);
@@ -522,20 +522,20 @@ export class ManageTotalsPageItemComponent implements AfterViewInit, OnDestroy, 
           tpi.active = command === MoreKeys.TurnOn;
           if (oldValue !== tpi.active) {
             // MEPTW-2969, If Deactivated markup which is being referenced in one of the deactive markup, and then if they still want to re-enable, showing the confirmation dialog and set the Apply To  to Default.
-            const applyToInfo = this.totalsPageItemList.firstOrDefault(
+            const applyToInfo = this.totalsPageItemList.find(
               (tp) => tp.totalsPageItem.id === tpi.applyToMarkupsAndTotals[0]
             );
 
             const isUsed = this.checkForInuse(tpi);
             if (isUsed && isUsed.totalsPageItem.active && command !== MoreKeys.TurnOn) {
               this.deleteOrDeactivate = PopupActionTypes.Deactivate;
-              this.totalsPageItemToActiveOrDeactive = this.totalsPageItemList.firstOrDefault(
+              this.totalsPageItemToActiveOrDeactive = this.totalsPageItemList.find(
                 (tp) => tp.totalsPageItem.id === tpi.id
               );
               this.showTotalsPageConfirmModal();
             } else if (applyToInfo && !applyToInfo.totalsPageItem.active && command === MoreKeys.TurnOn) {
               this.deleteOrDeactivate = PopupActionTypes.Default;
-              this.totalsPageItemToActiveOrDeactive = this.totalsPageItemList.firstOrDefault(
+              this.totalsPageItemToActiveOrDeactive = this.totalsPageItemList.find(
                 (tp) => tp.totalsPageItem.id === tpi.id
               );
               this.showTotalsPageConfirmModal();
@@ -677,7 +677,7 @@ export class ManageTotalsPageItemComponent implements AfterViewInit, OnDestroy, 
     newValue: string | number | boolean | string[] | ConditionInfo[];
   }) {
     // something like this
-    const totalsPageEditItem = this.totalsPageItemList.firstOrDefault((item) => item.totalsPageItem.id === event.id);
+    const totalsPageEditItem = this.totalsPageItemList.find((item) => item.totalsPageItem.id === event.id);
     if (totalsPageEditItem) {
       totalsPageEditItem.totalsPageItem[event.fieldName] = event.newValue;
       if (event.fieldName === 'calcType')
@@ -882,7 +882,7 @@ export class ManageTotalsPageItemComponent implements AfterViewInit, OnDestroy, 
         }
       }
     } else if (this.totalsPageItemToActiveOrDeactive && this.deleteOrDeactivate === PopupActionTypes.Default) {
-      const apply = this.totalsPageItemList.firstOrDefault(
+      const apply = this.totalsPageItemList.find(
         (tpi) => tpi.totalsPageItem.id === this.totalsPageItemToActiveOrDeactive.totalsPageItem.id
       );
       try {
@@ -985,7 +985,7 @@ export class ManageTotalsPageItemComponent implements AfterViewInit, OnDestroy, 
     const activeMarkups = this.totalsPageItemList.filter(
       (tp) => tp.totalsPageItem.isMarkup && tp.totalsPageItem.active
     );
-    const isUsed = activeMarkups.firstOrDefault(
+    const isUsed = activeMarkups.find(
       (tp) => tp.totalsPageItem.applyToMarkupsAndTotals[0] === totalsPageItem.id
     );
     if (isUsed) {

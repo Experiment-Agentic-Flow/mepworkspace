@@ -10,19 +10,19 @@ import { MEPGridOptions, SharedUserInterfaceMepGridModule } from '@hcworkspace/s
 })
 export class WbsCategoryGridComponent implements OnInit {
   @Input() gridOptions: MEPGridOptions;
-  @Output() rowDblClickEvent = new EventEmitter<string>;
+  @Output() rowClickEvent = new EventEmitter<string>;
 
   constructor() {}
 
   ngOnInit() {
-    this.gridOptions.onRowDblClick = this.onRowDblClick;
+    this.gridOptions.onRowClick = this.onRowClick;
     this.gridOptions.scrolling.showScrollbar = 'onHover';
   }
 
-  onRowDblClick = (event) => {
+  onRowClick = (event) => {
     if (event == null || event.data == null) {
       return;
     }
-    this.rowDblClickEvent.emit(event.data);
+    this.rowClickEvent.emit(event.data);
   }
 }

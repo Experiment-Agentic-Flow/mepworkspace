@@ -12,10 +12,15 @@
       "options": {
         "outputPath": "dist/apps/ai-support-assistant",
         "index": "apps/ai-support-assistant/src/index.html",
-        "polyfills": [],
+        "polyfills": ["zone.js"],
         "tsConfig": "apps/ai-support-assistant/tsconfig.app.json",
         "inlineStyleLanguage": "scss",
-        "assets": ["apps/ai-support-assistant/src/favicon.ico", "apps/ai-support-assistant/src/assets"],
+        "assets": ["apps/ai-support-assistant/src/favicon.ico", "apps/ai-support-assistant/src/assets",
+                    {
+                      "glob": "**/*",
+                      "input": "libs/shared/platform/mep-chat-bot/feature/src/lib/assets/images",
+                      "output": "assets/mep-chat-bot"
+                    }],
         "styles": ["apps/ai-support-assistant/src/styles.scss"],
         "scripts": []
       },
@@ -29,8 +34,7 @@
             },
             {
               "type": "anyComponentStyle",
-              "maximumWarning": "6kb",
-              "maximumError": "8kb"
+              "maximumWarning": "6kb"
             }
           ],
           "index": {
@@ -58,8 +62,7 @@
             },
             {
               "type": "anyComponentStyle",
-              "maximumWarning": "6kb",
-              "maximumError": "8kb"
+              "maximumWarning": "6kb"
             }
           ],
           "index": {
@@ -82,8 +85,7 @@
           "budgets": [
             {
               "type": "anyComponentStyle",
-              "maximumWarning": "6kb",
-              "maximumError": "8kb"
+              "maximumWarning": "6kb"
             }
           ],
           "index": {

@@ -118,7 +118,7 @@ namespace hcui_e2e.Helpers.Summary
           break;
 
         case "length based Custom Item":
-          VerifyMultipleRowsInTheSummaryGrid(summaryGridDataList);
+          VerifyMultipleRowsInTheSummaryGrid(summaryGridDataList, true);
           break;
 
         case "count based Trade Service Item":

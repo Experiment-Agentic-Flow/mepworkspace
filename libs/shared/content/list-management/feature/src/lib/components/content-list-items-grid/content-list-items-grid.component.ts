@@ -34,6 +34,8 @@ import {
   amberCellNotificationOption,
   createExtensionMethods,
   RowMove,
+  createLocalStorageSave,
+  createLocalStorageLoad,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
   getDefaultCustomHtmlToolbarItem,
@@ -65,10 +67,10 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
   private isReadonlyContentList = signal(false);
   private mepGridApi: MepGridApi;
   private isDeleteInProgress = false;
-  
+
   hasNoLists = false;
   selectedListId = signal<string>(undefined);
-  
+
   gridOptions: MEPGridOptions;
   isSanitizedContentShown: Signal<boolean> = signal(false);
 
@@ -186,12 +188,8 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
       stateStoring: {
         enabled: true,
         type: 'custom',
-        customSave: (state) => {
-          this.customSave(state, gridStoreKey);
-        },
-        customLoad: () => {
-          return this.customLoad(gridStoreKey);
-        },
+        customSave: createLocalStorageSave({ storageKey: gridStoreKey }),
+        customLoad: createLocalStorageLoad({ storageKey: gridStoreKey }),
       },
     });
 
@@ -405,18 +403,6 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
         return notification;
       }
     }
-  };
-
-  private customLoad(gridStoreKey: string): any {
-    const storedState = localStorage.getItem(gridStoreKey);
-    const state = JSON.parse(storedState);
-    if (state) delete state.pageIndex; // Delete pageIndex for the users that have it stored already to avoid issues with pagination
-    return state;
-  };
-
-  private customSave(state: any, gridStoreKey: string) {
-    state.selectedRowKeys = []; // Empties selected row keys before state is saved
-    localStorage.setItem(gridStoreKey, JSON.stringify(state));
   };
 
   ngOnDestroy(): void {

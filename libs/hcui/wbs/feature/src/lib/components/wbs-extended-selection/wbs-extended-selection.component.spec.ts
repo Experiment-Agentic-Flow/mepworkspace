@@ -2,7 +2,7 @@ import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder } from '@angular/forms';
 import { By } from '@angular/platform-browser';
-import { WbsFacade, WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
+import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { WbsNode, WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { WbsSelectedTagsViewComponent } from '@hcworkspace/hcui/wbs/ui';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
@@ -14,11 +14,13 @@ import { BehaviorSubject, of } from 'rxjs';
 import { ManageExtendedWbsComponent } from '../../containers/manage-extended-wbs/manage-extended-wbs.component';
 import { WbsSelectionGridColumnDefinition } from '../configuration/wbs-selection-grid-column-definition';
 import { WbsExtendedSelectionComponent } from './wbs-extended-selection.component';
+import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 
 describe('WbsExtendedSelectionComponent', () => {
   let component: WbsExtendedSelectionComponent;
   let fixture: ComponentFixture<WbsExtendedSelectionComponent>;
   let wbsFacade: WbsFacade;
+  let hcuiEstimatesApi: HcuiEstimatesApi;
 
   beforeEach(async () => {
     wbsFacade = MockService(WbsFacade, {
@@ -34,15 +36,16 @@ describe('WbsExtendedSelectionComponent', () => {
       defaultNodeCopies$: of(),
       deletedWbsNodes$: of(),
       setSuggestedTags: jest.fn(),
-      setSelectedTags: jest.fn()
+      setSelectedTags: jest.fn(),
     });
     spyOnAllFunctions(wbsFacade);
 
-    const wbsStateService = MockService(WbsStateService, {
+    hcuiEstimatesApi = MockService(HcuiEstimatesApi, {
       estimateWbsTreeList$: of([
         <WorkBreakdownTree>{
           id: '9999',
           name: 'node1',
+          color: '#363545',
         },
       ]),
     });
@@ -72,7 +75,7 @@ describe('WbsExtendedSelectionComponent', () => {
           provide: WbsFacade,
           useValue: wbsFacade,
         },
-        { provide: WbsStateService, useFactory: () => wbsStateService },
+        { provide: HcuiEstimatesApi, useFactory: () => hcuiEstimatesApi },
       ],
     }).compileComponents();
   });
@@ -240,8 +243,8 @@ describe('WbsExtendedSelectionComponent', () => {
   it('onDropDownBoxOpened() should open the dropdown', () => {
     component.dxDropdownBox = <any>{
       instance: {
-        close() { },
-        open() { },
+        close() {},
+        open() {},
       },
     };
 
@@ -296,8 +299,8 @@ describe('WbsExtendedSelectionComponent', () => {
     it('onDropDownBoxOpened() should set width based on the provided list of items mane', () => {
       component.dxDropdownBox = <any>{
         instance: {
-          close() { },
-          open() { },
+          close() {},
+          open() {},
         },
       };
 
@@ -336,8 +339,7 @@ describe('WbsExtendedSelectionComponent', () => {
   });
 
   it('should not display the dropdown wbsDropdownBox when no tags for any wbs categories', () => {
-    const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
-    wbsStateService.estimateWbsTreeList$ = of([]);
+    hcuiEstimatesApi.estimateWbsTreeList$ = of([]);
     const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
     wbsFacade.wbsNodes$ = of([]);
 
@@ -405,8 +407,7 @@ describe('WbsExtendedSelectionComponent', () => {
         { id: treeId1, name: nameTree1, color: colorTree1 },
         { id: treeId2, name: 'Tree2', color: colorTree2 },
       ];
-      const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
-      wbsStateService.estimateWbsTreeList$ = of(wbsTrees);
+      hcuiEstimatesApi.estimateWbsTreeList$ = of(wbsTrees);
 
       const forestId = 'forest1';
       const wbsNodes: WbsNode[] = [
@@ -465,8 +466,7 @@ describe('WbsExtendedSelectionComponent', () => {
         { id: treeId1, name: nameTree1, color: colorTree1 },
         { id: treeId2, name: nameTree2, color: colorTree2 },
       ];
-      const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
-      wbsStateService.estimateWbsTreeList$ = of(wbsTrees);
+      hcuiEstimatesApi.estimateWbsTreeList$ = of(wbsTrees);
 
       const forestId = 'forest1';
       const wbsNodes: WbsNode[] = [
@@ -544,8 +544,7 @@ describe('WbsExtendedSelectionComponent', () => {
         { id: treeId1, name: nameTree1, color: colorTree1 },
         { id: treeId2, name: 'Tree2', color: colorTree2 },
       ];
-      const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
-      wbsStateService.estimateWbsTreeList$ = of(wbsTrees);
+      hcuiEstimatesApi.estimateWbsTreeList$ = of(wbsTrees);
 
       const forestId = 'forest1';
       const wbsNodes: WbsNode[] = [
@@ -600,8 +599,7 @@ describe('WbsExtendedSelectionComponent', () => {
         { id: treeId1, name: nameTree1, color: colorTree1 },
         { id: treeId2, name: nameTree2, color: colorTree2 },
       ];
-      const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
-      wbsStateService.estimateWbsTreeList$ = of(wbsTrees);
+      hcuiEstimatesApi.estimateWbsTreeList$ = of(wbsTrees);
       const translocoService = TestBed.inject(TranslocoService);
       jest.spyOn(translocoService, 'translate').mockReturnValue(nameTree1).mockReturnValue(nameTree2);
 
@@ -679,8 +677,7 @@ describe('WbsExtendedSelectionComponent', () => {
         { id: treeId1, name: nameTree1, color: colorTree1 },
         { id: treeId2, name: 'Tree2', color: colorTree2 },
       ];
-      const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
-      wbsStateService.estimateWbsTreeList$ = of(wbsTrees);
+      hcuiEstimatesApi.estimateWbsTreeList$ = of(wbsTrees);
 
       const forestId = 'forest1';
       const wbsNodes: WbsNode[] = [
@@ -743,8 +740,7 @@ describe('WbsExtendedSelectionComponent', () => {
         { id: treeId1, name: nameTree1, color: colorTree1 },
         { id: treeId2, name: 'Tree2', color: colorTree2 },
       ];
-      const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
-      wbsStateService.estimateWbsTreeList$ = of(wbsTrees);
+      hcuiEstimatesApi.estimateWbsTreeList$ = of(wbsTrees);
 
       const forestId = 'forest1';
       const wbsNodes: WbsNode[] = [
@@ -809,8 +805,7 @@ describe('WbsExtendedSelectionComponent', () => {
         { id: treeId1, name: nameTree1, color: colorTree1 },
         { id: treeId2, name: 'Tree2', color: colorTree2 },
       ];
-      const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
-      wbsStateService.estimateWbsTreeList$ = of(wbsTrees);
+      hcuiEstimatesApi.estimateWbsTreeList$ = of(wbsTrees);
 
       const forestId = 'forest1';
       const wbsNodes: WbsNode[] = [
@@ -935,8 +930,7 @@ describe('WbsExtendedSelectionComponent', () => {
       const wbsTree: WorkBreakdownTree = { id: 'treeId1', name: 'Tree1', color: 'blue' };
 
       const wbsTrees: WorkBreakdownTree[] = [wbsTree];
-      const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
-      wbsStateService.estimateWbsTreeList$ = of(wbsTrees);
+      hcuiEstimatesApi.estimateWbsTreeList$ = of(wbsTrees);
       const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
       component.form = new FormBuilder().group({
         workBreakdowns: new FormBuilder().group({
@@ -1043,15 +1037,17 @@ describe('WbsExtendedSelectionComponent', () => {
     });
 
     it('should set selectedNodesExtended in state', () => {
-      component.selectedNodesExtended = [{
-        id: '1',
-        nodeName: 'node1',
-        isSelected: true,
-        treeId: "treeId1",
-        treeName: "nameTree1",
-        forestId: 'forestId',
-        color: "colorTree1",
-      },];
+      component.selectedNodesExtended = [
+        {
+          id: '1',
+          nodeName: 'node1',
+          isSelected: true,
+          treeId: 'treeId1',
+          treeName: 'nameTree1',
+          forestId: 'forestId',
+          color: 'colorTree1',
+        },
+      ];
 
       fixture.detectChanges();
 
@@ -1070,8 +1066,7 @@ describe('WbsExtendedSelectionComponent', () => {
         { id: treeId2, name: nameTree2, color: colorTree2 },
       ];
 
-      const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
-      wbsStateService.estimateWbsTreeList$ = of(wbsTrees);
+      hcuiEstimatesApi.estimateWbsTreeList$ = of(wbsTrees);
 
       const wbsNodes: WbsNode[] = [
         {
@@ -1139,8 +1134,7 @@ describe('WbsExtendedSelectionComponent', () => {
         { id: treeId2, name: 'Tree2', color: colorTree2 },
       ];
 
-      const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
-      wbsStateService.estimateWbsTreeList$ = of(wbsTrees);
+      hcuiEstimatesApi.estimateWbsTreeList$ = of(wbsTrees);
 
       const wbsNodes: WbsNode[] = [
         {
@@ -1198,8 +1192,7 @@ describe('WbsExtendedSelectionComponent', () => {
         { id: treeId2, name: 'Tree2', color: colorTree2 },
       ];
 
-      const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
-      wbsStateService.estimateWbsTreeList$ = of(wbsTrees);
+      hcuiEstimatesApi.estimateWbsTreeList$ = of(wbsTrees);
 
       const wbsNodes: WbsNode[] = [
         {
@@ -1252,8 +1245,7 @@ describe('WbsExtendedSelectionComponent', () => {
         { id: treeId2, name: 'Tree2', color: colorTree2 },
       ];
 
-      const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
-      wbsStateService.estimateWbsTreeList$ = of(wbsTrees);
+      hcuiEstimatesApi.estimateWbsTreeList$ = of(wbsTrees);
 
       const wbsNodes: WbsNode[] = [
         {
@@ -1437,8 +1429,7 @@ describe('WbsExtendedSelectionComponent', () => {
       { id: treeId2, name: nameTree2, color: colorTree2 },
     ];
 
-    const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
-    wbsStateService.estimateWbsTreeList$ = new BehaviorSubject<WorkBreakdownTree[]>(wbsTrees);
+    hcuiEstimatesApi.estimateWbsTreeList$ = new BehaviorSubject<WorkBreakdownTree[]>(wbsTrees);
 
     const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
     const wbsSetSuggestedTagsSpy = jest.spyOn(wbsFacade, 'setSuggestedTags');
@@ -1528,8 +1519,7 @@ describe('WbsExtendedSelectionComponent', () => {
       { id: treeId2, name: nameTree2, color: colorTree2 },
     ];
 
-    const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
-    wbsStateService.estimateWbsTreeList$ = new BehaviorSubject<WorkBreakdownTree[]>(wbsTrees);
+    hcuiEstimatesApi.estimateWbsTreeList$ = new BehaviorSubject<WorkBreakdownTree[]>(wbsTrees);
 
     const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
     const wbsSetSelectedTagsSpy = jest.spyOn(wbsFacade, 'setSelectedTags');
@@ -1638,8 +1628,7 @@ describe('WbsExtendedSelectionComponent', () => {
       { id: treeId1, name: nameTree1, color: colorTree1 },
       { id: treeId2, name: nameTree2, color: colorTree2 },
     ];
-    const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
-    wbsStateService.estimateWbsTreeList$ = new BehaviorSubject<WorkBreakdownTree[]>(wbsTrees);
+    hcuiEstimatesApi.estimateWbsTreeList$ = new BehaviorSubject<WorkBreakdownTree[]>(wbsTrees);
 
     const forestId = 'forest1';
     const nodeId1 = '1';
@@ -1756,8 +1745,7 @@ describe('WbsExtendedSelectionComponent', () => {
       { id: '345', name: 'WorkBreakdown3', color: 'red' },
       { id: '678', name: 'WorkBreakdown4', color: 'green' },
     ];
-    const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
-    wbsStateService.estimateWbsTreeList$ = new BehaviorSubject<WorkBreakdownTree[]>(wbsTrees);
+    hcuiEstimatesApi.estimateWbsTreeList$ = new BehaviorSubject<WorkBreakdownTree[]>(wbsTrees);
 
     const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
     wbsFacade.wbsNodes$ = of(activeNodes);
@@ -1811,8 +1799,7 @@ describe('WbsExtendedSelectionComponent', () => {
       },
     ];
 
-    const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
-    wbsStateService.estimateWbsTreeList$ = new BehaviorSubject<WorkBreakdownTree[]>(wbsTrees);
+    hcuiEstimatesApi.estimateWbsTreeList$ = new BehaviorSubject<WorkBreakdownTree[]>(wbsTrees);
     const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
     wbsFacade.suggestedTags = signal<WbsNodeExtended[]>(wbsNodes);
     wbsFacade.wbsNodes$ = new BehaviorSubject<WbsNode[]>(wbsNodes);
@@ -1889,8 +1876,7 @@ describe('WbsExtendedSelectionComponent', () => {
       { id: '789', name: 'WorkBreakdown4', color: 'green' },
     ];
 
-    const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
-    wbsStateService.estimateWbsTreeList$ = new BehaviorSubject<WorkBreakdownTree[]>(wbsTrees);
+    hcuiEstimatesApi.estimateWbsTreeList$ = new BehaviorSubject<WorkBreakdownTree[]>(wbsTrees);
 
     const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
     wbsFacade.wbsNodes$ = of(activeNodes);

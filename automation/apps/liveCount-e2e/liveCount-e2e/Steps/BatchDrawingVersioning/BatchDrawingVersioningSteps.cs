@@ -56,6 +56,8 @@ namespace liveCount_e2e.Steps.BatchDrawingVersioning
       _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       _circleHelper.DrawCircleOnLayerStyle("default");
       _batchDrawingVersioningHelper.NavigateToDrawingsAndVerifyAnnotations();
+      _drawingsPage.ClickSelectAllDrawingsCheckBox();
+      _drawingsPage.ClickSelectAllDrawingsCheckBox();
       _modelsPage.SelectModelCheckbox();
     }
 

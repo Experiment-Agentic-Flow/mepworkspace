@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { EstimateAutoCompleteCustomEditor } from './estimate-autocomplete-custom-editor';
-import { CostCategory } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { TranslocoTestingModule, TranslocoService, TRANSLOCO_TRANSPILER } from '@jsverse/transloco';
+import { CostCategory } from '@hcworkspace/ecui/shared/cost-types/model';
+import { TranslocoTestingModule, TranslocoService } from '@jsverse/transloco';
 import { LabEqType } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { Formula } from '@hcworkspace/ecui/shared/formulas/model';
 import { CodeAndNameSearchType, NameSearchProvider, NameSearchType, SuggestionSelection } from '@hcworkspace/ecui/ui-common';

@@ -66,7 +66,6 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
   selectedEstimateLineItems: EstimateLineItem[];
   selectedWbsCategory: { id: string; name: string };
   wbsTags: WbsTagForTypical[] = [];
-  customerForestId: string;
   typicalDefinition: TypicalDefinition;
   wbsTagsList: WbsTagForTypical[];
   editTypicalRequest: TypicalDefinition;
@@ -97,8 +96,6 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
     this.estimatesApi.selectedEstimateId$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedEstimateId) => {
       this.estimateId = selectedEstimateId;
     });
-
-    this.wbsApi.customerForestId$.pipe(take(1)).subscribe((forestId) => (this.customerForestId = forestId));
   }
 
   ngOnInit(): void {
@@ -149,11 +146,12 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
           this.estimateLineItemIds = this.typicalDefinition.items.map((item) => item.id);
           this.manageTypicalsForm.get('typicalsName').setValue(this.typicalDefinition.typicalHeaderName);
           this.wbsTags = cloneDeep(this.typicalDefinition.tags);
-          this.selectedWbsCategory = {
-            id: this.typicalDefinition.categoryId,
-            name: this.typicalDefinition.categoryName,
-          };
-
+          if (this.typicalDefinition.categoryId && this.typicalDefinition.categoryName) {
+            this.selectedWbsCategory = {
+              id: this.typicalDefinition.categoryId,
+              name: this.typicalDefinition.categoryName,
+            };
+          }
           this.editTypicalRequest = <TypicalDefinition>{ typicalHeaderId: this.typicalDefinition.typicalHeaderId };
           this.showTypicalPopUp = true;
         });
@@ -243,7 +241,7 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
       name: this.typicalName?.value,
       categoryId: this.selectedWbsCategory?.id,
       categoryName: this.selectedWbsCategory?.name,
-      forestId: this.customerForestId,
+      forestId: this.wbsApi.customerForestId(),
       wbsTagList: this.wbsTags,
       typicalDefinitionIds: this.estimateLineItemIds,
     };

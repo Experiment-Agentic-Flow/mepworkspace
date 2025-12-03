@@ -54,6 +54,29 @@ export class AssemblyLibrarySearchService {
     );
   }
 
+  getSeededAssembliesByKeywordSearch(
+    pageNumber: number,
+    resultSetsize: number,
+    searchString: string
+  ): Observable<AssemblyLibrarySearchResponse> {
+    const searchPathUri = `${this.assemblyBaseURI}/seededassemblies/search`;
+    const params = new HttpParams()
+      .set('description', searchString)
+      .set('pageNumber', pageNumber)
+      .set('pageSize', resultSetsize);
+
+    return this.httpClient.get<any>(searchPathUri, { params }).pipe(
+      map((response) => {
+        const searchResponse: AssemblyLibrarySearchResponse = {
+          totalItems: response ? response.totalItems : 0,
+          items: response ? response.items.map((item) => this.mapItemToAssembly(item)) : [],
+        };
+
+        return searchResponse;
+      })
+    );
+  }
+
   getRootFolders(
     categories: string[],
     orderBy?: string,
@@ -139,7 +162,45 @@ export class AssemblyLibrarySearchService {
     );
   }
 
-  private mapItemToAssembly(item: { id: string; description: string; assemblyType: string }): LengthCountAssemblyDetail {
+  getSeededAssemblies(
+    folderId: string,
+    pageNumber: number,
+    pageSize: number = 100,
+    orderBy?: string
+  ): Observable<AssemblyLibrarySearchResponse> {
+    let queryParams = new URLSearchParams();
+    queryParams.append('ListId', folderId);
+    queryParams.append('PageNumber', pageNumber.toString());
+    queryParams.append('PageSize', pageSize.toString());
+
+    if (!!orderBy) {
+      queryParams.append('OrderBy', orderBy);
+    }
+
+    return this.httpClient.get<any>(`${this.assemblyBaseURI}/seededassemblies?${queryParams.toString()}`).pipe(
+      map((assembly) => {
+        if (!assembly || assembly.totalItems == 0) {
+          const emptyResponse: AssemblyLibrarySearchResponse = {
+            totalItems: 0,
+            items: [],
+          };
+          return emptyResponse;
+        }
+        const searchResponse: AssemblyLibrarySearchResponse = {
+          totalItems: assembly.totalItems,
+          items: assembly.items.map((item) => this.mapItemToAssembly(item)),
+        };
+
+        return searchResponse;
+      })
+    );
+  }
+
+  private mapItemToAssembly(item: {
+    id: string;
+    description: string;
+    assemblyType: string;
+  }): LengthCountAssemblyDetail {
     let mappedData = <LengthCountAssemblyDetail>{};
 
     mappedData.assemblyId = item.id;
@@ -153,7 +214,25 @@ export class AssemblyLibrarySearchService {
     // Note: Workbench does not allow assembly to have > 100 items
     // If > 100 items is desired, follow AssembliesService paging implementation
     let pageNumber = 1;
-    return forkJoin([this.getAssemblyDetail(assemblyId), this.getAssemblyItems(assemblyId, pageNumber)]).pipe(
+    return this.processAssemblyDetails(
+      this.getAssemblyDetail(assemblyId),
+      this.getAssemblyItems(assemblyId, pageNumber)
+    );
+  }
+
+  getAssemblySeededDetails(assemblyId): Observable<any> {
+    let pageNumber = 1;
+    return this.processAssemblyDetails(
+      this.getAssemblySeededDetail(assemblyId),
+      this.getAssemblyItemsSeeded(assemblyId, pageNumber)
+    );
+  }
+
+  private processAssemblyDetails(
+    assemblyDetail$: Observable<any>,
+    assemblyItems$: Observable<LengthCountAssemblyDetail>
+  ): Observable<any> {
+    return forkJoin([assemblyDetail$, assemblyItems$]).pipe(
       switchMap(([assemblyDetail, assemblyItems]) => {
         const lengthCountAssemblyDetail = {
           assemblyId: assemblyDetail.id,
@@ -306,6 +385,10 @@ export class AssemblyLibrarySearchService {
     return this.httpClient.get<any>(`${this.assemblyBaseURI}/assemblies/${assemblyId}`);
   }
 
+  getAssemblySeededDetail(assemblyId: string): Observable<AssemblyLibraryDetailResponse> {
+    return this.httpClient.get<any>(`${this.assemblyBaseURI}/seededassemblies/${assemblyId}`);
+  }
+
   getAssemblyItems(
     assemblyId: string,
     pageNumber: number,
@@ -316,5 +399,17 @@ export class AssemblyLibrarySearchService {
     queryParams.append('PageNumber', pageNumber.toString());
     queryParams.append('PageSize', pageSize.toString());
     return this.httpClient.get<any>(`${this.assemblyBaseURI}/items?${queryParams.toString()}`);
+  }
+
+  getAssemblyItemsSeeded(
+    assemblyId: string,
+    pageNumber: number,
+    pageSize: number = 100
+  ): Observable<LengthCountAssemblyDetail> {
+    let queryParams = new URLSearchParams();
+    queryParams.append('AssemblyId', assemblyId);
+    queryParams.append('PageNumber', pageNumber.toString());
+    queryParams.append('PageSize', pageSize.toString());
+    return this.httpClient.get<any>(`${this.assemblyBaseURI}/seededassemblies/items?${queryParams.toString()}`);
   }
 }

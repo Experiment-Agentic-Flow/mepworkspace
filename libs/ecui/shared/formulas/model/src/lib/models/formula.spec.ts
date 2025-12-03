@@ -1,4 +1,3 @@
-import { AssemblyMember, AssemblyDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { Formula, FormulaDto, FormulaMetaData, FormulaResult } from './formula';
 import { Variable, VariableValue } from './variable';
 import { Guid } from 'guid-typescript';
@@ -7,8 +6,6 @@ describe('formula', () => {
   const formula = new FormulaDto();
   const variable1 = new Variable();
   const variable2 = new Variable();
-  const assembly = new AssemblyDto();
-  const assemblyMember = new AssemblyMember();
 
   beforeEach(() => {
     variable1.name = 'Length';
@@ -21,18 +18,6 @@ describe('formula', () => {
     formula.variables = [variable1, variable2];
     formula.unit = 'sqft';
     formula.formulaDefinition = 'Length * Width + support1()';
-
-    assembly.id = '2';
-    assembly.description = 'Text Assembly';
-    assembly.variables = [variable1, variable2];
-    assembly.unit = 'ft';
-    assembly.formulaDefinition = 'Length + Width';
-
-    assemblyMember.id = '3';
-    assemblyMember.description = 'Text Assembly';
-    assemblyMember.unit = 'ft';
-    assemblyMember.formulaDefinition = 'Width + supportFormulaTest()';
-    assembly.members = [assemblyMember];
   });
 
   it('should generateMetaData', () => {

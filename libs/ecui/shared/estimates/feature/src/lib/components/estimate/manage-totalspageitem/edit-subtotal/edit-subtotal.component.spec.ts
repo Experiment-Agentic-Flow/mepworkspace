@@ -3,7 +3,7 @@ import { NameSearchType, SuggestionSelection, TextInputLogic, UiCommonModule } f
 import { TotalsPageEditItem } from '../manage-totalspageitem.component';
 import { EditSubtotalComponent } from './edit-subtotal.component';
 import { SimpleChange } from '@angular/core';
-import { KeyboardEventKey } from 'libs/ecui/ui-common/src/lib/components/common/keyboard';
+import { KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
 import { TotalsPageItem, TotalsPageItemType } from '../../../../data/totalspageitem';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { UndoRedoStack } from '@hcworkspace/ecui/utils-common';

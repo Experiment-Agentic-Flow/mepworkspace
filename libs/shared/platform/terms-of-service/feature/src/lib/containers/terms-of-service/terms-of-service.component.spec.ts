@@ -1,20 +1,22 @@
-import { EMPTY } from 'rxjs';
+import { Component, Directive, Input } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { RouterTestingModule } from '@angular/router/testing';
-import { TermsOfServiceComponent } from './terms-of-service.component';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { CustomerApi } from '@hcworkspace/shared/platform/mep-license/api';
+import { AcceptedTerms, TermsOfServiceFacade } from '@hcworkspace/shared/platform/terms-of-service/data-access';
+import { PdfViewerConfig } from '@hcworkspace/shared/platform/terms-of-service/ui';
+import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { DxPopupModule } from 'devextreme-angular';
-import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
-import { of } from 'rxjs';
-import { Input, Component, Directive } from '@angular/core';
-import { By } from '@angular/platform-browser';
-import { AcceptedTerms, TermsOfServiceFacade } from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { MockComponent } from 'ng-mocks';
-import { PdfViewerConfig } from '@hcworkspace/shared/platform/terms-of-service/ui';
+import { EMPTY, of } from 'rxjs';
+import { TermsOfServiceComponent } from './terms-of-service.component';
 
 @Component({
-  selector: 'mep-terms-view', template: '',
-  standalone: false
+  selector: 'mep-terms-view',
+  template: '',
+  standalone: false,
 })
 class TermsViewComponent {
   @Input() pdfUrl;
@@ -23,7 +25,7 @@ class TermsViewComponent {
 
 @Directive({
   selector: '[mepSpinner]',
-  standalone: false
+  standalone: false,
 })
 class MepSpinnerDirectiveStub {
   @Input() mepSpinner;
@@ -35,28 +37,41 @@ describe('TermsOfServiceComponent', () => {
   let fixture: ComponentFixture<TermsOfServiceComponent>;
 
   const termsOfServiceFacadeStub: TermsOfServiceFacade = <any>{
-    getTermsOfService() {},
-    logout() {},
-    acceptTermsOfService() {},
+    getTermsOfService: () => {},
+    acceptTermsOfService: () => {},
     termsOfService$: EMPTY,
     isTermsAccepted$: EMPTY,
-    sku$: EMPTY,
   };
 
+  let customerApiStub: CustomerApi;
+  let authenticateApiStub: AuthenticateApi;
+
   beforeEach(() => {
+    customerApiStub = <any>{
+      get sku$() {
+        return EMPTY;
+      },
+    };
+    authenticateApiStub = <any>{ logout: jest.fn() };
+
     TestBed.configureTestingModule({
-      imports: [DxPopupModule, RouterTestingModule, TranslocoTestingModule.forRoot({
+      imports: [
+        DxPopupModule,
+        RouterTestingModule,
+        TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
-        DevextremeTestDoublesModule
+        DevextremeTestDoublesModule,
       ],
       declarations: [TermsOfServiceComponent, MepSpinnerDirectiveStub, MockComponent(TermsViewComponent)],
       providers: [
         { provide: TermsOfServiceFacade, useFactory: () => termsOfServiceFacadeStub },
+        { provide: CustomerApi, useValue: customerApiStub },
+        { provide: AuthenticateApi, useValue: authenticateApiStub },
       ],
     }).compileComponents();
   });
@@ -69,9 +84,9 @@ describe('TermsOfServiceComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should log out on decline', () => {
-    const termsOfServiceFacade = TestBed.inject(TermsOfServiceFacade);
-    const spy = jest.spyOn(termsOfServiceFacade, 'logout');
+  it('should log out via AuthenticateApi on decline', () => {
+    const authApi = TestBed.inject(AuthenticateApi);
+    const spy = jest.spyOn(authApi, 'logout');
 
     fixture = TestBed.createComponent(TermsOfServiceComponent);
     component = fixture.componentInstance;
@@ -90,20 +105,20 @@ describe('TermsOfServiceComponent', () => {
     expect(termsTextCard).toBeFalsy();
   });
 
-  it('should call acceptTermsOfService from facade with accepted terms information', () => {
+  it('should call acceptTermsOfService from facade with accepted terms information and set showBusy', () => {
     const termsOfServiceFacade: TermsOfServiceFacade = TestBed.inject(TermsOfServiceFacade);
     // the date needs to be mocked, otherwise the test fails due to the gap of milliseconds between the date set
     // in accept() method in terms-of-service component and the date set in the expectation of this test.
-    const dateAccepted = new Date(1999,1,1);
+    const dateAccepted = new Date(1999, 1, 1);
     jest.useFakeTimers().setSystemTime(dateAccepted.getTime());
     const sku = 'sku';
     termsOfServiceFacade.termsOfService$ = of(<any>{
       id: 'termsId',
       language: 'en-GB',
       majorVersion: 2,
-      productSku: sku
+      productSku: sku,
     });
-    termsOfServiceFacade.sku$ = of(sku);
+    jest.spyOn(customerApiStub, 'sku$', 'get').mockReturnValue(of(sku));
     const spyOnAcceptTerms = jest.spyOn(termsOfServiceFacade, 'acceptTermsOfService');
 
     fixture = TestBed.createComponent(TermsOfServiceComponent);
@@ -117,7 +132,8 @@ describe('TermsOfServiceComponent', () => {
       termsId: 'termsId',
       language: 'en-GB',
       majorVersion: 2,
-      productSku: sku
+      productSku: sku,
     });
+    expect(component.showBusy).toBe(true);
   });
 });
