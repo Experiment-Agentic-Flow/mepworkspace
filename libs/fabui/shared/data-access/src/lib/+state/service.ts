@@ -29,26 +29,8 @@ export class DataAccessService {
       console.log('\nMockDataMode mode disabled - calling real project/search endpoint');
       return this.httpClient.post<Project[]>(`${environment.corsaURI}/project/search`, {}).pipe(
         map((result) => {
-          console.log('result from API =', result); //!MW!
-
-          // TODO: Uncomment once API returns CamelCase...
-          // const apiProjects = (<any>result).projects as Project[];
-          // return apiProjects;
-
-          // TODO: Drop once API returns CamelCase...
-          const apiProjects = (<any>result).Projects as any[];
-          const mappedProjects = apiProjects.map(project => {
-            // Convert PascalCase properties to CamelCase
-            // (API should set options.JsonSerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;)
-            const camelCaseProject: any = {};
-            Object.keys(project).forEach(key => {
-              const camelKey = key.charAt(0).toLowerCase() + key.slice(1);
-              camelCaseProject[camelKey] = project[key];
-            });
-            return camelCaseProject as Project;
-          });
-          console.log('mappedProjects from API =', mappedProjects); //!MW!
-          return mappedProjects;
+          const apiProjects = (<any>result).projects as Project[];
+          return apiProjects;
         })
       );
     }
