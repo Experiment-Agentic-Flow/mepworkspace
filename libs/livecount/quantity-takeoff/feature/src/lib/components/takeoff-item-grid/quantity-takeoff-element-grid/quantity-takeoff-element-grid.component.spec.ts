@@ -21,9 +21,9 @@ import {
   QuantityTakeoffService,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { OriginType, QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
-import { EditingStartEvent } from 'devextreme/ui/data_grid';
-import { QuantityTakeoffGridsInteractionService } from '../../../services/quantity-takeoff-grids-interaction.service';
+import { QuantityTakeoffGridsCoordinatorService } from '../../../services/quantity-takeoff-grids-coordinator.service';
 import { AddTakeoffWorkflow } from '../../../models/add-takeoff-workflow.enum';
+import { QuantityTakeoffGridsNewRowManagementService } from '../../../services/quantity-takeoff-grids-new-row-management.service';
 
 describe('TakeoffElementGridComponent', () => {
   let component: TakeoffElementGridComponent;
@@ -90,13 +90,14 @@ describe('TakeoffElementGridComponent', () => {
     measurementSystem: 'US customary units (feet, inches)',
   } as Estimate);
 
-  const quantityTakeoffGridsInteractionService = MockService(QuantityTakeoffGridsInteractionService, {
-    activeAddTakeoffWorkflow$: EMPTY,
-    commitAddedElement$: EMPTY,
-    addElementToGrid$: EMPTY,
-  });
-
   beforeEach(async () => {
+    const quantityTakeoffGridsCoordinatorService = MockService(QuantityTakeoffGridsCoordinatorService, {
+      activeAddTakeoffWorkflow$: EMPTY,
+      addElementToGrid$: EMPTY,
+    });
+
+    const quantityTakeoffGridsNewRowManagementService = MockService(QuantityTakeoffGridsNewRowManagementService);
+
     await TestBed.configureTestingModule({
       imports: [
         NgSelectModule,
@@ -118,7 +119,11 @@ describe('TakeoffElementGridComponent', () => {
         { provide: EstimatesApi, useFactory: () => estimatesApiStub },
         { provide: QuantityTakeoffOPFSService, useFactory: () => quantityTakeoffOPFSServiceMock },
         { provide: TakeoffItemGridConfig, useFactory: () => takeoffItemGridConfigMock },
-        { provide: QuantityTakeoffGridsInteractionService, useFactory: () => quantityTakeoffGridsInteractionService },
+        { provide: QuantityTakeoffGridsCoordinatorService, useFactory: () => quantityTakeoffGridsCoordinatorService },
+        {
+          provide: QuantityTakeoffGridsNewRowManagementService,
+          useFactory: () => quantityTakeoffGridsNewRowManagementService,
+        },
         provideMockStore(),
         provideMockActions(() => actions$),
       ],
@@ -571,190 +576,44 @@ describe('TakeoffElementGridComponent', () => {
   });
 
   describe('onEditingStart', () => {
-    it('should cancel editing when cell has annotation', () => {
+    it('should prevent cell editing when cell has annotation', () => {
       createComponent();
       fixture.detectChanges();
 
-      const mockEvent = {
-        data: {
-          count: { hasAnnotation: true, value: 10 },
-        },
-        column: { name: 'count' },
-        cancel: false,
-      } as EditingStartEvent;
+      const quantityTakeoffGridsCoordinatorService = TestBed.inject(QuantityTakeoffGridsCoordinatorService);
+      jest.spyOn(quantityTakeoffGridsCoordinatorService, 'preventGridsEditingCellIfAnnotated');
 
-      component.gridOptions.onEditingStart(mockEvent);
+      component.gridOptions.onEditingStart({} as any);
 
-      expect(mockEvent.cancel).toBe(true);
+      expect(quantityTakeoffGridsCoordinatorService.preventGridsEditingCellIfAnnotated).toHaveBeenCalledWith({} as any);
     });
+  });
 
-    it('should not cancel editing when cell has no annotation', () => {
+  describe('onEditorPreparing', () => {
+    it('should set up new row validation while editor preparing', () => {
       createComponent();
       fixture.detectChanges();
 
-      const mockEvent = {
-        data: {
-          dataType: 'number',
-          count: { hasAnnotation: false, value: 10 },
-        },
-        column: { name: 'count' },
-        cancel: false,
-      } as EditingStartEvent;
+      const quantityTakeoffGridsNewRowManagementService = TestBed.inject(QuantityTakeoffGridsNewRowManagementService);
+      jest.spyOn(quantityTakeoffGridsNewRowManagementService, 'validateNewRow');
 
-      component.gridOptions.onEditingStart(mockEvent);
+      component.gridOptions.onEditorPreparing({} as any);
 
-      expect(mockEvent.cancel).toBe(false);
-    });
-
-    it('should not cancel editing when column data is null', () => {
-      createComponent();
-      fixture.detectChanges();
-
-      const mockEvent = {
-        data: {
-          dataType: 'number',
-          count: null,
-        },
-        column: { name: 'count' },
-        cancel: false,
-      } as EditingStartEvent;
-
-      component.gridOptions.onEditingStart(mockEvent);
-
-      expect(mockEvent.cancel).toBe(false);
+      expect(quantityTakeoffGridsNewRowManagementService.validateNewRow).toHaveBeenCalledWith({} as any);
     });
   });
 
   describe('onCellPrepared', () => {
-    it('should add read-only-cell class when cell has annotation', () => {
+    it('should make cell read-only when it has annotation', () => {
       createComponent();
       fixture.detectChanges();
 
-      const mockCellElement = {
-        classList: {
-          add: jest.fn(),
-        },
-      };
+      const quantityTakeoffGridsCoordinatorService = TestBed.inject(QuantityTakeoffGridsCoordinatorService);
+      jest.spyOn(quantityTakeoffGridsCoordinatorService, 'makeCellsReadOnlyIfAnnotated');
 
-      const mockEvent = {
-        data: {
-          count: { hasAnnotation: true, value: 10 },
-        },
-        column: { name: 'count' },
-        cellElement: mockCellElement,
-      } as any;
+      component.gridOptions.onCellPrepared({} as any);
 
-      component.gridOptions.onCellPrepared(mockEvent);
-
-      expect(mockCellElement.classList.add).toHaveBeenCalledWith('read-only-cell');
-    });
-
-    it('should not add read-only-cell class when cell has no annotation', () => {
-      createComponent();
-      fixture.detectChanges();
-
-      const mockCellElement = {
-        classList: {
-          add: jest.fn(),
-        },
-      };
-
-      const mockEvent = {
-        data: {
-          count: { hasAnnotation: false, value: 10 },
-        },
-        column: { name: 'count' },
-        cellElement: mockCellElement,
-      } as any;
-
-      component.gridOptions.onCellPrepared(mockEvent);
-
-      expect(mockCellElement.classList.add).not.toHaveBeenCalled();
-    });
-
-    it('should not add read-only-cell class when column data is null', () => {
-      createComponent();
-      fixture.detectChanges();
-
-      const mockCellElement = {
-        classList: {
-          add: jest.fn(),
-        },
-      };
-
-      const mockEvent = {
-        data: {
-          count: null,
-        },
-        column: { name: 'count' },
-        cellElement: mockCellElement,
-      } as any;
-
-      component.gridOptions.onCellPrepared(mockEvent);
-
-      expect(mockCellElement.classList.add).not.toHaveBeenCalled();
-    });
-
-    it('should not add read-only-cell class when data is undefined', () => {
-      createComponent();
-      fixture.detectChanges();
-
-      const mockCellElement = {
-        classList: {
-          add: jest.fn(),
-        },
-      };
-
-      const mockEvent = {
-        data: undefined,
-        column: { name: 'count' },
-        cellElement: mockCellElement,
-      } as any;
-
-      component.gridOptions.onCellPrepared(mockEvent);
-
-      expect(mockCellElement.classList.add).not.toHaveBeenCalled();
-    });
-
-    it('should handle multiple columns with annotations independently', () => {
-      createComponent();
-      fixture.detectChanges();
-
-      const mockCellElement1 = {
-        classList: {
-          add: jest.fn(),
-        },
-      };
-
-      const mockCellElement2 = {
-        classList: {
-          add: jest.fn(),
-        },
-      };
-
-      const mockEvent1 = {
-        data: {
-          count: { hasAnnotation: true, value: 10 },
-          area: { hasAnnotation: false, value: 20 },
-        },
-        column: { name: 'count' },
-        cellElement: mockCellElement1,
-      } as any;
-
-      const mockEvent2 = {
-        data: {
-          count: { hasAnnotation: true, value: 10 },
-          area: { hasAnnotation: false, value: 20 },
-        },
-        column: { name: 'area' },
-        cellElement: mockCellElement2,
-      } as any;
-
-      component.gridOptions.onCellPrepared(mockEvent1);
-      component.gridOptions.onCellPrepared(mockEvent2);
-
-      expect(mockCellElement1.classList.add).toHaveBeenCalledWith('read-only-cell');
-      expect(mockCellElement2.classList.add).not.toHaveBeenCalled();
+      expect(quantityTakeoffGridsCoordinatorService.makeCellsReadOnlyIfAnnotated).toHaveBeenCalledWith({} as any);
     });
   });
 
@@ -766,6 +625,79 @@ describe('TakeoffElementGridComponent', () => {
 
       component.gridOptions.onToolbarPreparing(mockEvent);
       expect(mockEvent.toolbarOptions.visible).toBe(false);
+    });
+  });
+
+  describe('onDisposing', () => {
+    it('should cancel new row changes when grid is disposing', () => {
+      const quantityTakeoffGridsNewRowManagementService = TestBed.inject(QuantityTakeoffGridsNewRowManagementService);
+      jest.spyOn(quantityTakeoffGridsNewRowManagementService, 'cancelNewRowChanges');
+      createComponent();
+      fixture.detectChanges();
+      component.gridOptions.onDisposing({
+        component: {
+          option: jest.fn().mockImplementation((optionName) => {
+            if (optionName === 'editing') {
+              return {
+                changes: [
+                  {
+                    type: 'insert',
+                  },
+                ],
+              };
+            }
+          }),
+        },
+      } as any);
+
+      expect(quantityTakeoffGridsNewRowManagementService.cancelNewRowChanges).toHaveBeenCalled();
+    });
+
+    it('should set active add takeoff workflow none when grid is disposing', () => {
+      const quantityTakeoffGridsCoordinatorService = TestBed.inject(QuantityTakeoffGridsCoordinatorService);
+      jest.spyOn(quantityTakeoffGridsCoordinatorService, 'setActiveAddTakeoffWorkflow');
+      createComponent();
+      fixture.detectChanges();
+      component.gridOptions.onDisposing({
+        component: {
+          option: jest.fn().mockImplementation((optionName) => {
+            if (optionName === 'editing') {
+              return {
+                changes: [
+                  {
+                    type: 'insert',
+                  },
+                ],
+              };
+            }
+          }),
+        },
+      } as any);
+
+      expect(quantityTakeoffGridsCoordinatorService.setActiveAddTakeoffWorkflow).toHaveBeenCalledWith(
+        AddTakeoffWorkflow.None
+      );
+    });
+
+    it('should not cancel new row changes when there are no new row changes', () => {
+      const quantityTakeoffGridsNewRowManagementService = TestBed.inject(QuantityTakeoffGridsNewRowManagementService);
+      jest.spyOn(quantityTakeoffGridsNewRowManagementService, 'cancelNewRowChanges');
+      createComponent();
+      fixture.detectChanges();
+
+      component.gridOptions.onDisposing({
+        component: {
+          option: jest.fn().mockImplementation((optionName) => {
+            if (optionName === 'editing') {
+              return {
+                changes: [],
+              };
+            }
+          }),
+        },
+      } as any);
+
+      expect(quantityTakeoffGridsNewRowManagementService.cancelNewRowChanges).not.toHaveBeenCalled();
     });
   });
 
@@ -1062,13 +994,31 @@ describe('TakeoffElementGridComponent', () => {
 
       expect(mockEvent.data.itemDescription).toBe('First Element (1)');
     });
+
+    it('should set grid instance when new row is initialized', () => {
+      const quantityTakeoffGridsNewRowManagementService = TestBed.inject(QuantityTakeoffGridsNewRowManagementService);
+      jest.spyOn(quantityTakeoffGridsNewRowManagementService, 'setNewRowGridInstance');
+      component.selectedRow = {
+        id: 'parent-1',
+        itemDescription: '',
+        itemType: QuantityTakeoffItemType.other,
+        estimateId: '1',
+        origin: OriginType.manual,
+      } as any;
+
+      component.gridOptions.onInitNewRow(mockEvent);
+
+      expect(quantityTakeoffGridsNewRowManagementService.setNewRowGridInstance).toHaveBeenCalledWith(
+        component.elementGrid.dxGrid.instance
+      );
+    });
   });
 
   describe('addElementToGrid', () => {
     it('should add a new row when add element to grid event is emitted from parent', async () => {
-      const quantityTakeoffGridsInteractionService = TestBed.inject(QuantityTakeoffGridsInteractionService);
+      const quantityTakeoffGridsCoordinatorService = TestBed.inject(QuantityTakeoffGridsCoordinatorService);
       const addElementToGridSubject = new Subject<string>();
-      quantityTakeoffGridsInteractionService.addElementToGrid$ = addElementToGridSubject.asObservable();
+      quantityTakeoffGridsCoordinatorService.addElementToGrid$ = addElementToGridSubject.asObservable();
       createComponent();
 
       component.id = 'parent-1';
@@ -1081,9 +1031,9 @@ describe('TakeoffElementGridComponent', () => {
     });
 
     it('should edit new row as a batch when add element to grid event is emitted from parent', async () => {
-      const quantityTakeoffGridsInteractionService = TestBed.inject(QuantityTakeoffGridsInteractionService);
+      const quantityTakeoffGridsCoordinatorService = TestBed.inject(QuantityTakeoffGridsCoordinatorService);
       const addElementToGridSubject = new Subject<string>();
-      quantityTakeoffGridsInteractionService.addElementToGrid$ = addElementToGridSubject.asObservable();
+      quantityTakeoffGridsCoordinatorService.addElementToGrid$ = addElementToGridSubject.asObservable();
       createComponent();
 
       component.id = 'parent-1';
@@ -1096,9 +1046,9 @@ describe('TakeoffElementGridComponent', () => {
     });
 
     it('should not add a new row when add element to grid event is emitted from other parent', () => {
-      const quantityTakeoffGridsInteractionService = TestBed.inject(QuantityTakeoffGridsInteractionService);
+      const quantityTakeoffGridsCoordinatorService = TestBed.inject(QuantityTakeoffGridsCoordinatorService);
       const addElementToGridSubject = new Subject<string>();
-      quantityTakeoffGridsInteractionService.addElementToGrid$ = addElementToGridSubject.asObservable();
+      quantityTakeoffGridsCoordinatorService.addElementToGrid$ = addElementToGridSubject.asObservable();
       createComponent();
 
       component.id = 'parent-1';
@@ -1110,41 +1060,11 @@ describe('TakeoffElementGridComponent', () => {
     });
   });
 
-  describe('commitAddedElement', () => {
-    it('should commit a new row when commit is emitted from parent', () => {
-      const quantityTakeoffGridsInteractionService = TestBed.inject(QuantityTakeoffGridsInteractionService);
-      const commitAddedElementSubject = new Subject<string>();
-      quantityTakeoffGridsInteractionService.commitAddedElement$ = commitAddedElementSubject.asObservable();
-      createComponent();
-
-      component.id = 'parent-1';
-      const saveEditDataSpy = jest.spyOn(component.elementGrid.dxGrid.instance, 'saveEditData');
-
-      commitAddedElementSubject.next('parent-1');
-
-      expect(saveEditDataSpy).toHaveBeenCalled();
-    });
-
-    it('should not commit a new row when commit is emitted from other parent', () => {
-      const quantityTakeoffGridsInteractionService = TestBed.inject(QuantityTakeoffGridsInteractionService);
-      const commitAddedElementSubject = new Subject<string>();
-      quantityTakeoffGridsInteractionService.commitAddedElement$ = commitAddedElementSubject.asObservable();
-      createComponent();
-
-      component.id = 'parent-1';
-      const saveEditDataSpy = jest.spyOn(component.elementGrid.dxGrid.instance, 'saveEditData');
-
-      commitAddedElementSubject.next('parent-2'); // Different parent ID
-
-      expect(saveEditDataSpy).not.toHaveBeenCalled();
-    });
-  });
-
   describe('activeAddTakeoffWorkflow', () => {
     it('should revert back to cell editing mode after add element is committed', () => {
-      const quantityTakeoffGridsInteractionService = TestBed.inject(QuantityTakeoffGridsInteractionService);
+      const quantityTakeoffGridsCoordinatorService = TestBed.inject(QuantityTakeoffGridsCoordinatorService);
       const activeAddTakeoffWorkflowSubject = new BehaviorSubject<AddTakeoffWorkflow>(AddTakeoffWorkflow.AddElement);
-      quantityTakeoffGridsInteractionService.activeAddTakeoffWorkflow$ = activeAddTakeoffWorkflowSubject.asObservable();
+      quantityTakeoffGridsCoordinatorService.activeAddTakeoffWorkflow$ = activeAddTakeoffWorkflowSubject.asObservable();
       createComponent();
 
       const optionSpy = jest
