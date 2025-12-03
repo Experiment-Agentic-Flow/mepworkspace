@@ -4,7 +4,6 @@ export const environment = {
   env: 'prod',
   region: 'NA',
   applicationId: 'EstimationConstruct',
-  isUnitTestEnvironment: false,
   production: true,
   tpassUrl:
     'https://id.trimble.com/oauth/authorize?scope=MEPWorkspace_prod_twine:all+openid&response_type=code&redirect_uri=',
@@ -22,14 +21,11 @@ export const environment = {
   formulaEngineURI: 'https://services.trimbleplatform.net/formulas',
   estimateTotalsURI: 'https://services.trimbleplatform.com/estimatetotals',
   estimateItemURI: 'https://services.trimbleplatform.com/constructestimateitem',
-
-  get drawingCompareSettings() {
-    return {
-      drawingCompareAutoURI: 'https://cloud.api.trimble.com/manta/drawing-compare-auto/v1.0',
-      drawingCompareManualURI: 'https://cloud.api.trimble.com/manta/drawing-compare-manual/v1.0',
-      drawingCompareFeatureCount: 5000,
-      drawingCompareFeaturePercent: 40,
-    };
+  drawingCompareSettings: {
+    drawingCompareAutoURI: 'https://cloud.api.trimble.com/manta/drawing-compare-auto/v1.0',
+    drawingCompareManualURI: 'https://cloud.api.trimble.com/manta/drawing-compare-manual/v1.0',
+    drawingCompareFeatureCount: 5000,
+    drawingCompareFeaturePercent: 40,
   },
   organizerURI: 'https://org-api.us-east-1.connect.trimble.com/v1/',
   connectEcomURI: 'https://ecom.connect.trimble.com/v1/',
@@ -37,9 +33,6 @@ export const environment = {
   viewsURI: 'https://services.trimbleplatform.com/drawings/view',
   aptrinsicKey: 'AP-KX74ADFFEOFX-2',
   logRocketProjectId: 'nrtgow/estimationconstructprod',
-  useWijmo: true,
-  showAptrinsic: true,
-  setIdleTimeoutMinutes: 240,
   licenseFeatures: [<Feature>{ coreFeature: 'FEA-SUB-EST-GC-BASE', licenseType: LicenseType.EmsNamed }],
   applicationHome: 'estimates',
   regionLocales: { US: 'en-US', CH: 'nl' },
