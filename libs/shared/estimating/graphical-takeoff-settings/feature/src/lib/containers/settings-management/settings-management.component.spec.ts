@@ -2,9 +2,11 @@ import { Location } from '@angular/common';
 import { Component, EventEmitter, Input, Output, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { ActivatedRoute } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { StylesOverviewComponent } from '@hcworkspace/shared/estimating/annotation-styles/feature';
 import { ScalesSettingsComponent } from '@hcworkspace/shared/estimating/drawing-scales/feature';
+import { GraphicalTakeoffSettingsFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
 import { SharedGraphicalTakeoffSettingsFacade } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-data-access';
 import {
   CanvasSettings,
@@ -17,6 +19,7 @@ import {
   verticalLength,
 } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { SymbolPointsOverviewComponent } from '@hcworkspace/shared/estimating/symbol-points/feature';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TranslocoTestingModule } from '@jsverse/transloco';
@@ -28,9 +31,6 @@ import { MaximumZoomLevelComponent } from '../../components/maximum-zoom-level/m
 import { PolarSettingsComponent } from '../../components/polar-settings/polar-settings.component';
 import { SettingsToolbarComponent } from '../settings-toolbar/settings-toolbar.component';
 import { SettingsManagementComponent } from './settings-management.component';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { GraphicalTakeoffSettingsFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
-import { ActivatedRoute } from '@angular/router';
 
 describe('SettingsManagementComponent', () => {
   let component: SettingsManagementComponent;
@@ -38,8 +38,8 @@ describe('SettingsManagementComponent', () => {
   let location;
   let sharedGraphicalTakeoffSettingsFacade: SharedGraphicalTakeoffSettingsFacade;
   let userSettingsApi: UserSettingsApi;
- let activatedRoute: ActivatedRoute;
- 
+  let activatedRoute: ActivatedRoute;
+
   @Component({
     selector: 'mep-user-settings',
     template: '',
@@ -106,7 +106,7 @@ describe('SettingsManagementComponent', () => {
     history.pushState({ tabName: '' }, '');
 
     sharedGraphicalTakeoffSettingsFacade = MockService(SharedGraphicalTakeoffSettingsFacade, {
-      graphicalTakeoffSettings$: of(),
+      graphicalTakeoffSettings$: of(settingsData),
     });
 
     userSettingsApi = MockService(UserSettingsApi, {
@@ -117,10 +117,10 @@ describe('SettingsManagementComponent', () => {
       getFlagStatus: () => signal(false),
     });
     graphicalTakeoffSettingsFeatures = MockService(GraphicalTakeoffSettingsFeatures, {
-      companyDetails : signal(false),
+      companyDetails: signal(false),
     });
     activatedRoute = MockService(ActivatedRoute);
-    activatedRoute.queryParams = of({"section": "takeoff"});
+    activatedRoute.queryParams = of({ section: 'takeoff' });
 
     await TestBed.configureTestingModule({
       imports: [
@@ -235,32 +235,31 @@ describe('SettingsManagementComponent', () => {
     });
   });
 
-describe('ngOnInit - queryParams section parameter', () => {
-  it('should set selectedSettingLink from queryParams section when present', () => {
-    activatedRoute.queryParams = of({ section: 'performance' });
+  describe('ngOnInit - queryParams section parameter', () => {
+    it('should set selectedSettingLink from queryParams section when present', () => {
+      activatedRoute.queryParams = of({ section: 'performance' });
 
-    createComponent();
+      createComponent();
 
-    expect(component.selectedSettingLink).toBe('performance');
-  });
-  it('should not override selectedSettingLink when queryParams section is undefined', () => {
-    activatedRoute.queryParams = of({});
+      expect(component.selectedSettingLink).toBe('performance');
+    });
+    it('should not override selectedSettingLink when queryParams section is undefined', () => {
+      activatedRoute.queryParams = of({});
 
-    createComponent();
+      createComponent();
 
-    expect(component.selectedSettingLink).toBe('takeoff');
-  });
-  
+      expect(component.selectedSettingLink).toBe('takeoff');
+    });
+
     it('should use queryParams section after setSelectedSettingLink', () => {
-    history.pushState({ tabName: 'stylesList' }, '');
-    activatedRoute.queryParams = of({ section: 'keyboardShortcutsSettings.keyboardShortcuts' });
+      history.pushState({ tabName: 'stylesList' }, '');
+      activatedRoute.queryParams = of({ section: 'keyboardShortcutsSettings.keyboardShortcuts' });
 
-    createComponent();
+      createComponent();
 
-    expect(component.selectedSettingLink).toBe('keyboardShortcutsSettings.keyboardShortcuts');
+      expect(component.selectedSettingLink).toBe('keyboardShortcutsSettings.keyboardShortcuts');
+    });
   });
-});
-
 
   it('should add company details link when feature flags TruEst_DEV_Company_Details are enabled and have companyDetails feature', () => {
     const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
@@ -320,8 +319,6 @@ describe('ngOnInit - queryParams section parameter', () => {
 
   describe('user settings form changes', () => {
     it('should call canvasSettings and get data', () => {
-      sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$ = of(settingsData);
-
       createComponent();
 
       expect(component.canvasSettingsData.showOnCanvas).toBe(true);
@@ -335,12 +332,42 @@ describe('ngOnInit - queryParams section parameter', () => {
       expectUpdateUserSettings('canvasSettings', settingsData.canvasSettings);
     });
 
+    it('should preserve existing polarSettings when updating canvasSettings', () => {
+      const componentInstance = createComponent();
+
+      const updatedCanvasSettings: Partial<CanvasSettings> = {
+        verticalLength: verticalLength.adder,
+        adderValue: 10,
+        showOnCanvas: false,
+        showSegmentLength: SegmentLengths.showNever,
+        showVerticalLength: VerticalLengths.showWhenSelected,
+        showPointText: PointTexts.showNever,
+        showOutline: false,
+        outlineColor: '#000000',
+        strokeWidth: 5,
+        maxZoomLevel: 10,
+        crossHairEnabled: true,
+        polarModeEnabled: true,
+      };
+
+      const event = { value: { canvasSettings: updatedCanvasSettings } };
+
+      componentInstance.onCanvasSettingsChanged(event);
+
+      const updateUserSettingsMock = userSettingsApi.updateUserSettings as jest.Mock;
+      const lastCallArgs = updateUserSettingsMock.mock.calls[updateUserSettingsMock.mock.calls.length - 1];
+      const mergedCanvasSettings = lastCallArgs[1];
+
+      expect(mergedCanvasSettings.polarSettings).toEqual(settingsData.canvasSettings.polarSettings);
+      expect(mergedCanvasSettings.strokeWidth).toBe(5);
+    });
+
     it('should call onPolarSettingsChanged', () => {
-      const event = { value: { polarSettings: settingsData.canvasSettings } };
+      const event = { value: { polarSettings: settingsData.canvasSettings.polarSettings } };
 
       createComponent().onPolarSettingsChanged(event);
 
-      expectUpdateUserSettings('canvasSettings.polarSettings', settingsData.canvasSettings);
+      expectUpdateUserSettings('canvasSettings.polarSettings', settingsData.canvasSettings.polarSettings);
     });
 
     it('should call onCanvasSettingsChanged when no value', () => {
@@ -348,7 +375,7 @@ describe('ngOnInit - queryParams section parameter', () => {
 
       createComponent().onCanvasSettingsChanged(event);
 
-      expectUpdateUserSettings('canvasSettings', undefined);
+      expectUpdateUserSettings('canvasSettings', settingsData.canvasSettings);
     });
 
     it('should call onPolarSettingsChanged when no value', () => {
@@ -482,7 +509,6 @@ describe('ngOnInit - queryParams section parameter', () => {
 
   describe('onMaximumZoomLevelChanged()', () => {
     it('should update maxZoomLevel on canvas settings', () => {
-      sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$ = of(settingsData);
       const zoomLevel = '12.34' as any; // Simulating a string input for zoom level
 
       createComponent().onMaximumZoomLevelChanged(zoomLevel);

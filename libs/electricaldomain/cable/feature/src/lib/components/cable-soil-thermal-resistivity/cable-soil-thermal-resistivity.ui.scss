@@ -3,3 +3,7 @@
 @use '../cable/cable.component.scss' as *;
 
 @use '../cable-details/cable-details.component.scss' as *;
+
+.content-section{
+    width: 100% !important;
+}

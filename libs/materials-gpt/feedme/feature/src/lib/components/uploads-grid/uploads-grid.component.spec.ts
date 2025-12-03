@@ -147,4 +147,18 @@ describe('UploadsGridComponent', () => {
     expect(component.totalResultCount).toBe(42);
     expect(emitSpy).toHaveBeenCalledWith(42);
   });
+
+  it('should call updateDimensions via setTimeout in onGridContentReady', () => {
+    jest.useFakeTimers();
+    component.dataGrid = {
+      instance: {
+        updateDimensions: jest.fn(),
+      },
+    } as unknown as DxDataGridComponent;
+    component.onGridContentReady();
+    expect(component.dataGrid.instance.updateDimensions).not.toHaveBeenCalled();
+    jest.runAllTimers();
+    expect(component.dataGrid.instance.updateDimensions).toHaveBeenCalled();
+    jest.useRealTimers();
+  });
 });

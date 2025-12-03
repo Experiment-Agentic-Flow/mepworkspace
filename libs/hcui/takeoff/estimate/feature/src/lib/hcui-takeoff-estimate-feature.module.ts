@@ -32,7 +32,6 @@ import {
   DxButtonModule,
   DxCheckBoxModule,
   DxDataGridModule,
-  DxNumberBoxModule,
   DxPopupModule,
   DxTooltipModule,
 } from 'devextreme-angular';
@@ -47,7 +46,6 @@ import { TakeoffContainerComponent } from './components/takeoff-container/takeof
 import { AdaptiveLayoutTakeoffContainerComponent } from './components/adaptive-layout-takeoff-container/adaptive-layout-takeoff-container.component';
 import { TakeoffItemToReplaceGridComponent } from './components/takeoff-item-to-replace-grid/takeoff-item-to-replace-grid.component';
 import { TakeoffSelectedReplacementItemGridComponent } from './components/takeoff-selected-replacement-item-grid/takeoff-selected-replacement-item-grid.component';
-import { CountLengthEditCellTemplateComponent } from './components/templates/count-length-edit-cell-template/count-length-edit-cell-template.component';
 import { ReplaceSizeCellTemplateComponent } from './components/templates/replace-size-cell-template/replace-size-cell-template.component';
 import { ReplaceSizeEditCellTemplateComponent } from './components/templates/replace-size-edit-cell-template/replace-size-edit-cell-template.component';
 import { SourceCellTemplateComponent } from './components/templates/source-cell-template/source-cell-template.component';
@@ -85,7 +83,6 @@ import { CountLengthCellTemplateComponent } from '@hcworkspace/hcui/takeoff/shar
     SharedUserInterfaceMepGridModule,
     SharedUserInterfaceMepToolbarModule,
     SharedUserInterfaceMepSliderPanelModule,
-    DxNumberBoxModule,
     SharedLegacyUiModule,
     SharedDrawingsFeatureModule,
     DxTooltipModule,
@@ -128,7 +125,6 @@ import { CountLengthCellTemplateComponent } from '@hcworkspace/hcui/takeoff/shar
     TakeoffSelectedReplacementItemGridComponent,
     ReplaceSizeEditCellTemplateComponent,
     ReplaceSizeCellTemplateComponent,
-    CountLengthEditCellTemplateComponent,
     SourceCellTemplateComponent,
     TakeoffContainerComponent,
     AdaptiveLayoutTakeoffContainerComponent,

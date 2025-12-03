@@ -186,45 +186,6 @@ export class CostType extends CostTypeBase implements FieldValueRec, ViewRecPare
             else if (!sparse)
                 this[key] = defaultCostType[key];
         });
-
-
-        if ( ! this.costCategory) {
-            this.costCategory = CostType.iconNameToCostCategory(this.iconName);
-        }
-
-        // TODO: remove this hack at some point, we added a flag that existing costTypes don't have set
-        if ( this.displayNameCostAdjustment === "Adjustment") {
-            this.displayNameCostAdjustment = "Cost Adjustment";
-        }
-
-        if ( ! this.displayNameCostAdjustmentMethod) {
-          this.displayNameCostAdjustment = "Adjustment Method";
-        }        
-
-        // TODO: remove this when displayNameConversionUnit is established
-        if (this.costCategory === "labor" || this.costCategory === "equipment" || this.costCategory === "subcontractor")
-            this.displayNameConversionUnit = "Productivity Unit";
-
-        // TODO: remove this hack at some point, we added a flag that existing costTypes don't have set
-        // TODO: Uncomment if used
-        if (this.isMaterialCostType && (this.conversionFlags & CostTypeFlags.QuantityIsNotTotalizable) === 0) {
-            this.conversionFlags = this.conversionFlags | CostTypeFlags.QuantityIsNotTotalizable;
-        }
-
-        // TODO: remove this hack at some point, we added a flag that existing costTypes don't have set
-        if (this.isMaterialCostType && (this.conversionFlags & CostTypeFlags.HasUnit) === 0) {
-            this.conversionFlags = this.conversionFlags | CostTypeFlags.HasUnit;
-        }
-
-        // TODO: remove this hack at some point, we added a flag that existing costTypes don't have set
-        if (this.isLaborCostType && (this.conversionFlags & CostTypeFlags.HasRate) === 0) {
-            this.conversionFlags = this.conversionFlags | CostTypeFlags.HasRate;
-        }
-
-        // TODO: remove this hack at some point, we added a flag that existing costTypes don't have set
-        if (this.isEquipmentCostType && (this.conversionFlags & CostTypeFlags.HasRate) === 0) {
-            this.conversionFlags = this.conversionFlags | CostTypeFlags.HasRate;
-        }
     }
 
     static decomposeCostKey(key: string): string[] {
@@ -285,27 +246,6 @@ export class CostType extends CostTypeBase implements FieldValueRec, ViewRecPare
 
     get quantityIsNotTotalizable(): boolean {
         return FlagField.testFlag(this.conversionFlags, CostTypeFlags.QuantityIsNotTotalizable);
-    }
-
-
-    // transitional, to silently repair old data
-    public static iconNameToCostCategory(iconName: string): string {
-        if (iconName === CostTypeVM.iconNames.Labor)
-            return CostCategory.Labor;
-
-        if (iconName === CostTypeVM.iconNames.Equipment)
-            return CostCategory.Equipment;
-
-        if (iconName === CostTypeVM.iconNames.Material)
-            return CostCategory.Material;
-
-        if (iconName === CostTypeVM.iconNames.Subcontractor)
-            return CostCategory.Subcontractor;
-
-        if (iconName === CostTypeVM.iconNames.Other)
-            return CostCategory.Other;
-
-        return CostCategory.None;
     }
 
     get isLaborCostType(): boolean {

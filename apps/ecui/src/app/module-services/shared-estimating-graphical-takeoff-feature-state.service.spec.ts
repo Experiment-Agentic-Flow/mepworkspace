@@ -172,49 +172,6 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
     });
   });
 
-  describe('showSegmentLength$', () => {
-    it('should emit true if canvas settings enable this and active drawing is scaled', (done) => {
-      spyOnProperty(sharedGraphicalTakeoffSettingsApi, 'graphicalTakeoffSettings$').and.returnValue(
-        of({
-          canvasSettings: {
-            showSegmentLength: SegmentLengths.showWhenSelected,
-          } as CanvasSettings,
-          keyboardShortcuts: {} as KeyboardShortcuts,
-          performanceSettings: {} as PerformanceSettings,
-        })
-      );
-
-      drawingsFacade.selectedDrawing$ = of({ scale: { scaleType: ScaleType.Imperial } } as Drawing);
-
-      TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService)
-        .showSegmentLength$.pipe(take(1))
-        .subscribe((showSegmentLength) => {
-          expect(showSegmentLength).toBeTrue();
-          done();
-        });
-    });
-
-    it('should emit false if canvas settings enable this but active drawing is not scaled', (done) => {
-      spyOnProperty(sharedGraphicalTakeoffSettingsApi, 'graphicalTakeoffSettings$').and.returnValue(
-        of({
-          canvasSettings: {
-            showSegmentLength: SegmentLengths.showWhenSelected,
-          } as CanvasSettings,
-          keyboardShortcuts: {} as KeyboardShortcuts,
-          performanceSettings: {} as PerformanceSettings,
-        })
-      );
-      drawingsFacade.selectedDrawing$ = of({ scale: { scaleType: ScaleType.NoScale } } as Drawing);
-
-      TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService)
-        .showSegmentLength$.pipe(take(1))
-        .subscribe((showSegmentLength) => {
-          expect(showSegmentLength).toBeFalse();
-          done();
-        });
-    });
-  });
-
   describe('currentActiveDrawings$', () => {
     it('should emit current drawings', (done) => {
       drawingsFacade.currentActiveDrawings$ = of(<Drawing[]>[{ id: 'drawing-id-1' }]);

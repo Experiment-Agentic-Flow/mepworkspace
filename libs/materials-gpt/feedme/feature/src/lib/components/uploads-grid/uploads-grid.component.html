@@ -31,7 +31,7 @@
         caption="File Name"
         alignment="left"
         cellTemplate="fileName"
-        [width]="700"
+        [minWidth]="600"
       >
         <div *dxTemplate="let mkc of 'fileName'">
           <span class="file-name-text" [attr.id]="'file-name-' + mkc.data.id">
@@ -59,7 +59,7 @@
         dataType="date"
         cellTemplate="uploadedAt"
         alignment="left"
-        class="uploaded-at"
+        [minWidth]="200"
       >
         <div *dxTemplate="let mkc of 'uploadedAt'">
           <div class="request-date-data-row">
@@ -75,7 +75,7 @@
         caption="Status"
         cellTemplate="status"
         alignment="left"
-        class="status"
+        [minWidth]="300"
       >
         <div *dxTemplate="let mkc of 'status'">
           <div class="status-data-row">
@@ -107,6 +107,7 @@
         caption="Document Type"
         cellTemplate="documentType"
         alignment="left"
+        [minWidth]="300"
       >
         <div *dxTemplate="let mkc of 'documentType'">
           <div class="document-type-data-row">

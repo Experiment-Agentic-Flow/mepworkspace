@@ -298,23 +298,23 @@ describe('AppComponent', () => {
 
   describe('clickMenuExpandCollapse', () => {
     it('should expand menu', () => {
-      component.isMenuExpanded = true;
+      component.isMenuExpanded.set(true);
       component.clickMenuExpandCollapse();
 
-      expect(component.isMenuExpanded).toBe(true);
+      expect(component.isMenuExpanded()).toBe(true);
     });
   });
 
   describe('navMenuWidth', () => {
     it('navigation menu expand width', () => {
-      component.isMenuExpanded = true;
+      component.isMenuExpanded.set(true);
       component.navMenuWidth();
 
       expect(component.menuWidth).toBe('256px');
     });
 
     it('navigation menu collapsed width', () => {
-      component.isMenuExpanded = false;
+      component.isMenuExpanded.set(false);
       component.navMenuWidth();
 
       expect(component.menuWidth).toBe('52px');
@@ -343,17 +343,17 @@ describe('AppComponent', () => {
   });
 
   it('menu onKeyExpandCollapse press using enter key', () => {
-    component.isMenuExpanded = true;
+    component.isMenuExpanded.set(true);
     component.onKeyExpandCollapse({ key: KeyboardEventKey.Enter } as KeyboardEvent);
 
-    expect(component.isMenuExpanded).toBe(true);
+    expect(component.isMenuExpanded()).toBe(true);
   });
 
   it('menu onKeyExpandCollapse press using space key', () => {
-    component.isMenuExpanded = true;
+    component.isMenuExpanded.set(true);
     component.onKeyExpandCollapse({ key: KeyboardEventKey.Space } as KeyboardEvent);
 
-    expect(component.isMenuExpanded).toBe(true);
+    expect(component.isMenuExpanded()).toBe(true);
   });
 
   it('set active language', () => {
@@ -488,13 +488,13 @@ describe('AppComponent', () => {
   });
 
   it('should switchTitleBarItem', () => {
-    component.titleBarItem = new Estimate('abc');
+    component.titleBarItem.set(new Estimate('abc'));
     component.switchTitleBarItem('');
     component.setTitleBarMode(TitleBarMode.Estimate);
     component.switchTitleBarItem('123');
     component.returnToParent();
 
-    component.titleBarItem = new LabEqRateTableDto();
+    component.titleBarItem.set(new LabEqRateTableDto());
     component.setTitleBarMode(TitleBarMode.LabEqRateTable);
     component.switchTitleBarItem('123');
     component.returnToParent();
@@ -520,7 +520,7 @@ describe('AppComponent', () => {
     component.titleBarItemChanged(titleBarItem);
     component.setTitleBarMode(TitleBarMode.LabEqRateTable);
     component.titleBarItemChanged(titleBarItem);
-    expect(component.titleBarItem).toBe(undefined);
+    expect(component.titleBarItem()).toBe(undefined);
   });
 
   describe('ngOnInit', () => {
@@ -611,9 +611,10 @@ describe('AppComponent', () => {
 
       let titleBarService = TestBed.inject(TitleBarService);
       spyOnProperty(titleBarService, 'titleBarItemName$').and.returnValue(of({ id: '1', name: 'name' }));
+      spyOnProperty(titleBarService, 'titleBarItem$').and.returnValue(of({ id: '1', name: 'name' }));
       component.ngOnInit();
       tick(0);
-      expect(component.titleBarItem.name).toEqual('name');
+      expect(component.titleBarItem().name).toEqual('name');
     }));
 
     it('should call initLogRocket', () => {
@@ -763,7 +764,7 @@ describe('AppComponent', () => {
 
       // Verify the effects of the message
       expect(updateEstimateSpy).toHaveBeenCalledWith(mockEstimate);
-      expect(component.titleBarItem).toEqual({ id: mockEstimate.id, name: mockEstimate.name });
+      expect(component.titleBarItem()).toEqual({ id: mockEstimate.id, name: mockEstimate.name });
     });
   });
 
