@@ -2,6 +2,7 @@ import { Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationPropertiesToUpdate } from '@hcworkspace/shared/estimating/annotations/model';
 import { SelectedAnnotationsHelper } from '@hcworkspace/shared/estimating/annotations/util';
+import { AlphaChannel } from 'ngx-color-picker';
 import { Subject, combineLatest } from 'rxjs';
 import { distinctUntilChanged, filter, map, sampleTime, takeUntil } from 'rxjs/operators';
 
@@ -19,7 +20,7 @@ export class AnnotationColorComponent implements OnInit, OnDestroy {
     | 'pointTextColor'
     | 'pointTextBackground';
   @Input() label = '';
-  @Input() alphaChannel = 'disabled';
+  @Input() alphaChannel: AlphaChannel = 'disabled';
   @Input() defaultColor: string;
 
   colorPickerOpen = false;

@@ -152,4 +152,19 @@ describe('ApplicationSettings Selectors', () => {
     const result = applicationSettingsQuery.getCompanyDetailsError(storeState);
     expect(result).toBeNull();
   });
+
+  describe('getIsCompanyDetailsLoaded', () => {
+    [true, false].forEach((isLoaded) => {
+      it(`should return ${isLoaded} when isCompanyDetailsLoaded is ${isLoaded}`, () => {
+        storeState = {
+          applicationSettings: {
+            ...storeState.applicationSettings,
+            isCompanyDetailsLoaded: isLoaded,
+          },
+        };
+        const result = applicationSettingsQuery.getIsCompanyDetailsLoaded(storeState);
+        expect(result).toBe(isLoaded);
+      });
+    });
+  });
 });

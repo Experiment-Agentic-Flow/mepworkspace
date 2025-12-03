@@ -145,7 +145,7 @@ describe('AddDistributorComponent', () => {
       jest.spyOn(router, 'navigate');
       component.gridOptions.toolbarOptions.items.find((i) => i.id === 'recommendSupplier').itemClicked(null);
 
-      expect(router.navigate).toHaveBeenCalledWith(['/mydistributors/recommendSupplier']);
+      expect(router.navigate).toHaveBeenCalledWith(['/mydistributors', 'recommendSupplier']);
     });
   });
 

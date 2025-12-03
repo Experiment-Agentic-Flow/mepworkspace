@@ -235,6 +235,7 @@ describe('AnnotationObjectInfo', () => {
       { expected: true, groupType: AnnotationGroupType.manualCountTakeoff },
       { expected: true, groupType: AnnotationGroupType.note },
       { expected: true, groupType: AnnotationGroupType.polygon },
+      { expected: true, groupType: AnnotationGroupType.avoidanceArea },
       { expected: true, groupType: AnnotationGroupType.polygonWorkspace },
       { expected: true, groupType: AnnotationGroupType.rectangle },
       { expected: true, groupType: AnnotationGroupType.rectangularWorkspace },

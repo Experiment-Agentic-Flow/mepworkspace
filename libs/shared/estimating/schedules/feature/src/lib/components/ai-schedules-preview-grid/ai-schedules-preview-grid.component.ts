@@ -2,21 +2,32 @@ import { Component, effect, input, OnInit } from '@angular/core';
 import {
   createScrollOptions,
   MEPGridOptions,
+  SharedUserInterfaceMepGridModule,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { ProviderScope } from '@jsverse/transloco';
 
 import { AiSchedulesPreviewGridConfig } from './configuration/ai-schedules-preview-grid-config';
-import { AISchedule, Assembly, ContentList } from '@hcworkspace/shared/estimating/content/assembly-library/model';
+import { Assembly, ContentList } from '@hcworkspace/shared/estimating/content/assembly-library/model';
 import { ContentListManagementApi } from '@hcworkspace/shared/content/list-management/api';
 import { ContentListManagementApiService } from '@hcworkspace/shared/content/list-management/data-access';
 import { cloneDeep } from 'lodash';
 import { SchedulesFacade } from '@hcworkspace/shared/estimating/schedules/data-access';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { CommonModule } from '@angular/common';
+import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { AISchedule } from '@hcworkspace/shared/estimating/schedules/model';
 
 @Component({
   selector: 'mep-ai-schedules-preview-grid',
   templateUrl: './ai-schedules-preview-grid.component.html',
   styleUrls: ['./ai-schedules-preview-grid.component.scss'],
-  standalone: false,
+  imports: [
+    CommonModule,
+    SharedUserInterfaceMepSpinnerModule,
+    SharedUserInterfaceMepToolbarModule,
+    SharedUserInterfaceMepGridModule,
+  ],
+  standalone: true,
   providers: [{ provide: ContentListManagementApi, useExisting: ContentListManagementApiService }],
 })
 export class AiSchedulesPreviewGridComponent implements OnInit {

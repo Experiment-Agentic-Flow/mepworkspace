@@ -3,6 +3,7 @@
     #ngSelect
     [appendTo]="isSimpleMode() ? 'body' : undefined"
     [ngClass]="{ 'custom-dropdown-simple-mode': isSimpleMode() }"
+    [ngStyle]="dropdownCSSVariables()"
     [items]="filteredWbsTags()"
     [searchable]="false"
     [multiple]="false"

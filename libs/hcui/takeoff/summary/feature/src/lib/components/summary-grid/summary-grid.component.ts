@@ -21,8 +21,6 @@ import {
   createScrollOptions,
   addOrRemoveReadOnlyCSS,
   createMEPCellNotification,
-  createCustomSave,
-  createCustomLoad,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
   EstimateLineItemSummaryService,
@@ -570,6 +568,20 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     };
   }
 
+  private customLoad(gridStoreKey: string): any {
+    return this.userSettingsApi.userSettings()?.[gridStoreKey];
+  }
+
+  private customSave(state: any, gridStoreKey: string) {
+    // Store only column settings and exclude estimate-specific data
+    const settingsToStore = {
+      columns: state.columns, // Stores visibility, width and order
+      filterValues: state.filterValues,
+      filterPanel: state.filterPanel,
+    };
+    this.userSettingsApi.updateUserSettings(gridStoreKey, settingsToStore);
+  }
+
   private setupGridOptions() {
     // config
     this.gridOptions.editing.mode = 'cell';
@@ -583,18 +595,16 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     };
 
     // Add state storing configuration to persist column settings
+    
     this.gridOptions.stateStoring = {
       enabled: true,
       type: 'custom',
-      customSave: createCustomSave({
-        userSettingsApi: this.userSettingsApi,
-        storageKey: summaryGrid_settingsKey,
-        stateParts: ['columns'],
-      }),
-      customLoad: createCustomLoad({
-        userSettingsApi: this.userSettingsApi,
-        storageKey: summaryGrid_settingsKey,
-      }),
+      customSave: (state) => {
+        this.customSave(state, summaryGrid_settingsKey);
+      },
+      customLoad: () => {
+        return this.customLoad(summaryGrid_settingsKey);
+      },
     };
     this.gridOptions.scrolling = createScrollOptions({
       showScrollbar: 'onHover',

@@ -497,6 +497,8 @@ describe('GenerateLineItemOrchestratorEffects', () => {
               workBreakdown2: undefined,
               workBreakdown3: undefined,
               workBreakdown4: undefined,
+              workBreakdown5: undefined,
+              workBreakdown6: undefined,
             },
             <any>{
               isAutomaticFitting: fittingSolution2.isAutomaticFitting,
@@ -512,6 +514,8 @@ describe('GenerateLineItemOrchestratorEffects', () => {
               workBreakdown2: undefined,
               workBreakdown3: undefined,
               workBreakdown4: undefined,
+              workBreakdown5: undefined,
+              workBreakdown6: undefined,
             },
           ],
           annotationGroups: [
@@ -572,6 +576,63 @@ describe('GenerateLineItemOrchestratorEffects', () => {
             expect.objectContaining({
               id: fittingSolution.id,
               annotationGroupId: annotationGroupId,
+            }),
+          ]),
+          annotationGroups: expect.any(Array),
+        })
+      );
+    });
+
+     it('should set workBreakdown properties on each fitting in lineItemsFittings', () => {
+      const lineItemPipeId = 'pipe_444';
+      const drawnAnnotations = [
+        { id: '111', takeoffId: lineItemPipeId, type: 'line' },
+        { id: '222', takeoffId: null, type: 'circle' },
+      ] as any;
+      annotationGroups[0].annotations = drawnAnnotations;
+
+      automaticFittingsFacade.isFittingGenerationEnabled$ = of(true);
+
+      const fittingSolution: Partial<EstimateLineItem> = {
+        id: '45x',
+        annotationId: drawnAnnotations[1].id,
+        drawingId: createMockDrawing().id,
+        isAutomaticFitting: true,
+        itemDescription: 'Bend 45 degree',
+        catalog: Catalog.Custom,
+      };
+
+      automaticFittingsFacade.fittingsSolutions$ = of([fittingSolution]);
+      annotationGroupsSignal.set(annotationGroups);
+
+      const lineItem = createPartialLineItem();
+      const mappedLineItem = {
+        ...createMockMappedLineItem(activeTakeoff, createMockDrawing(), estimateId, lineItem),
+        measureType: ItemMeasureType.Length,
+        workBreakdown1: 'WB1',
+        workBreakdown2: 'WB2',
+        workBreakdown3: 'WB3',
+        workBreakdown4: 'WB4',
+        workBreakdown5: 'WB5',
+        workBreakdown6: 'WB6',
+      };
+      (estimateLineItemMapperService.mapToEstimateLineItem as jest.Mock).mockReturnValue(mappedLineItem);
+
+      const emits = [];
+      effect.generateEstimateLineItem$.subscribe((action) => emits.push(action));
+      actions$.next(TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: lineItem }));
+
+      expect(emits[0]).toEqual(
+        TakeoffOrchestratorAction.createComponentLineItemsAnnotations({
+          lineItems: expect.arrayContaining([
+            expect.objectContaining({
+              id: fittingSolution.id,
+              workBreakdown1: 'WB1',
+              workBreakdown2: 'WB2',
+              workBreakdown3: 'WB3',
+              workBreakdown4: 'WB4',
+              workBreakdown5: 'WB5',
+              workBreakdown6: 'WB6',
             }),
           ]),
           annotationGroups: expect.any(Array),

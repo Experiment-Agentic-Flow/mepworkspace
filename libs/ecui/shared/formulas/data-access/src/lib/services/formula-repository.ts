@@ -68,7 +68,7 @@ export class FormulaRepository {
         this.getFormulas().subscribe(formulas => {
             //formulas.forEach(formula => { if (!formula.formulaMetaData) FormulaRepository.generateMetaData(formula); });      
 
-            const found = formulas.firstOrDefault(f => f.id === id);
+            const found = formulas.find(f => f.id === id);
             this._getFormulaSubject.next(found);
         });
 

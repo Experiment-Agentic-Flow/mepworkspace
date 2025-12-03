@@ -53,4 +53,6 @@ export const environment: IEnvironment = {
   trimbleConnectEnvironment: 'stage',
   psetsURI: 'https://pset-api.us-east-1.stage.connect.trimble.com/v1/',
   mantaEmailServiceURI: 'https://stg-services.trimbleplatform.ninja/emails',
+  cmsAuthUrl: 'https://stg-services.trimbleplatform.ninja/cmsauthtokens',
+  agentName: 'LiveCountAssistantAgent',
 };

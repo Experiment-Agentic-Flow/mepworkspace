@@ -46,17 +46,20 @@ import { CostCategory } from "@hcworkspace/ecui/shared/cost-types/model";
 import { SpreadsheetRowCellCommandNames } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { ModifyCellsCommand } from './modify-cells-command';
 import { CombineLikeItemsCommand } from './combine-like-items-command';
+import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 
 export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellCommandExecuter {
   private readonly _modalAdapters: ModalAdapter[];
   parentItemId: string;
   private modifyCellsCommand: ModifyCellsCommand;
   private combineLikeItemCommand: CombineLikeItemsCommand;
-  
+  private unitRepository: UnitRepository;
+
   constructor(
     viewState: ViewState,
     clipboard: SpreadsheetClipboard,
     undoRedoStack: UndoRedoStack,
+    unitRepository: UnitRepository,
     snackbarService: SnackbarService,
     translation: TranslocoService,
     modalAdapters: ModalAdapter[],
@@ -72,6 +75,8 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
       translation,
       userAppSettingManager
     );
+
+    this.unitRepository = unitRepository;
     this.viewState = viewState;
     this.clipboard = clipboard;
     this.snackbarService = snackbarService;
@@ -535,7 +540,7 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
         ToolbarHelper.updateCellOverrides(this.translation, state, selection.isSingleCell);
       }
 
-      canCopy = cells.any(cell => {
+      canCopy = cells.some(cell => {
         const row = this.viewState.viewTable.getRowByIndex(cells[0].rowIndex);
         return (row && ViewRow.isDataItemRow(row) && !(row.dataItem instanceof EstimateItemParentFooter));
       });
@@ -583,7 +588,7 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
     members.forEach((member) => {
       const array = headerMembers[member.parentItemId];
       if (array) {
-        const pair = array.firstOrDefault((item) => item[0].id === member.id);
+        const pair = array.find((item) => item[0].id === member.id);
         if (pair) {
           pair[1] = true;
         }
@@ -683,7 +688,7 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
             });
 
             // Add its footer
-            const footer = allItems.firstOrDefault(
+            const footer = allItems.find(
               (ei) => ei.isAssemblyFooter && ei.assemblyHeaderId === header.assemblyHeaderId
             );
             if (footer) {
@@ -919,7 +924,7 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
           //   }
         } else if (destFieldName === EstimateItem.nameof('formulaName')) {
           if (typeof value === 'string') {
-            const item = estimate.formulaRepository.firstOrDefault((item) => item.name === value);
+            const item = estimate.formulaRepository.find((item) => item.name === value);
             allowPaste = item != undefined;
           }
         } else if (destDataType !== copiedCell.dataType) {
@@ -972,7 +977,7 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
         const matchObj = rep?.getByKeys([costItem.labEqDatabaseId, value]);
         if (matchObj) {
           const rateTable = matchObj as LabEqRateTable;
-          match = rateTable.baseRateColumns.firstOrDefault(br => br.name === value) != undefined;
+          match = rateTable.baseRateColumns.find(br => br.name === value) != undefined;
         }
       }
     }
@@ -1131,7 +1136,7 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
       if (column.fieldName === EstimateItem.nameof('formulaName')) {
         if (!item.isAssemblyHeader && !item.isAssemblyMember) {
           if (typeof text === 'string') {
-            const item = estimate.formulaRepository.getAll().firstOrDefault((item) => item.name === text);
+            const item = estimate.formulaRepository.getAll().find((item) => item.name === text);
             return item !== undefined && item != undefined;
           }
         }
@@ -1484,7 +1489,7 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
 
       // This will cause the new view to be built according to whatever the viewInfo says
       viewState.refreshGrid(ViewTableRowsChangedReason.rows, (rows: ViewRow[]) => {
-        if (rows.firstOrDefault(row => row.dataItem.id === estimateItem.id)) {
+        if (rows.find(row => row.dataItem.id === estimateItem.id)) {
           viewState.setSelectionByRowIdAndFieldName(estimateItem.id, EstimateItem.nameof("description"));
           viewState.gridSelectedItemChangedHandler();
           viewState.setFocusOnGrid();
@@ -1521,7 +1526,7 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
   //=============================================================================
   public queryModifyCells(state: CommandState, arg?: any): boolean {
     if ( ! this.modifyCellsCommand) {
-      this.modifyCellsCommand = new ModifyCellsCommand(this.viewState, this.undoRedoStack, this.translation, this._modalAdapters);
+      this.modifyCellsCommand = new ModifyCellsCommand(this.viewState, this.undoRedoStack, this.unitRepository, this.translation, this._modalAdapters);
     }
     
     return this.modifyCellsCommand.queryCommand(state, arg);
@@ -1532,7 +1537,7 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
   //=============================================================================
   public executeModifyCells(arg?: any): boolean {
     if ( ! this.modifyCellsCommand) {
-      this.modifyCellsCommand = new ModifyCellsCommand(this.viewState, this.undoRedoStack, this.translation, this._modalAdapters);
+      this.modifyCellsCommand = new ModifyCellsCommand(this.viewState, this.undoRedoStack, this.unitRepository, this.translation, this._modalAdapters);
     }
     
     return this.modifyCellsCommand.executeCommand(arg);

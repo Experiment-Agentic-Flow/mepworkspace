@@ -34,7 +34,7 @@ describe('JobsGridConfig', () => {
   });
 
   it('should provide the right columns to Jobs grid', () => {
-    const dataFields = ['name', 'status', 'createdDate'];
+    const dataFields = ['name', 'status', 'createdDate', 'lastOpenedDate'];
     const config = TestBed.inject(ProjectJobsPageConfig);
 
     expect(config.gridOptions.columns.length).toEqual(dataFields.length);

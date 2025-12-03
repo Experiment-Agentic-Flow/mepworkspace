@@ -1,7 +1,8 @@
 import { Component, Input, Output, SimpleChanges, EventEmitter, ChangeDetectorRef, OnInit, OnChanges, AfterContentChecked } from "@angular/core";
-import { FieldUtils } from "@hcworkspace/ecui/utils-common";
 import { BaseDropdown, BsBaseItem } from "../../bs-dropdown/base-dropdown/base-dropdown";
 import { KeyboardEventKey } from '../../common/keyboard';
+import { NgClass } from "@angular/common";
+import { CustomCheckBoxComponent } from "../../custom-checkbox/custom-checkbox.component";
 
 export class SelectAllCheckbox {
     id: string;
@@ -18,7 +19,7 @@ export class SelectAllCheckbox {
         "./../bs-combobox.component.css",
         "./bs-checkbox-combobox.component.css"
     ],
-  standalone: false
+    imports: [NgClass, CustomCheckBoxComponent]
 })
 export class BsCheckBoxComboBoxComponent extends BaseDropdown implements OnInit, OnChanges, AfterContentChecked {
     // Optional
@@ -176,7 +177,7 @@ export class BsCheckBoxComboBoxComponent extends BaseDropdown implements OnInit,
                 commaTextList += ", " + this.selectAllItem.name;
             } else {
                 this.itemsSource.forEach(item => {
-                    if (this.checkedItemIds.any(id => id === item.id)) {
+                    if (this.checkedItemIds.some(id => id === item.id)) {
                         commaTextList += ", " + item.name;
                     }
                 });
@@ -199,7 +200,7 @@ export class BsCheckBoxComboBoxComponent extends BaseDropdown implements OnInit,
         if (this.selectAllItem) {
             const index = this.checkedItemIds.indexOf(key);
 
-            if (!this.checkedItemIds.any(id => id === this.selectAllItem.id) && this.selectAllItem.id === key) {
+            if (!this.checkedItemIds.some(id => id === this.selectAllItem.id) && this.selectAllItem.id === key) {
                 this.checkedItemIds = [];
                 this.isSelectAllOptionSelected = true;
                 this.itemsSource.forEach(item => {
@@ -259,6 +260,6 @@ export class BsCheckBoxComboBoxComponent extends BaseDropdown implements OnInit,
     }
 
     isChecked(key: string): boolean {
-        return this.checkedItemIds && this.checkedItemIds.any(id => id === key);
+        return this.checkedItemIds && this.checkedItemIds.some(id => id === key);
     }
 }

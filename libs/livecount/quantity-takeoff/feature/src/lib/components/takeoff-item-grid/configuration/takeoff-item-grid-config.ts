@@ -30,6 +30,7 @@ import { TakeoffItemDataSourceConfig } from './takeoff-item-data-source-config';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { ModelsApi } from '@hcworkspace/livecount/models/api';
 import { ActivePropertiesInfo, Model3D, PropertyType } from '@hcworkspace/livecount/models/model';
+import { cloneDeep } from 'lodash';
 
 @Injectable({ providedIn: 'root' })
 export class TakeoffItemGridConfig {
@@ -110,21 +111,11 @@ export class TakeoffItemGridConfig {
    */
   public async initializeConfigurations(): Promise<void> {
     this.options = createGridOptions({
-      columns: this.getGridColumns(),
+      columns: this.getAllApplicableColumns(),
       toolbarOptions: createToolbarOptions(),
     });
     const userId = await firstValueFrom(this.stateService.userId$);
     this.options.stateStoring.storageKey = `takeoff-manager-grid-user-state-${userId}`;
-  }
-
-  getGridColumns(): MEPColumnOptions[] {
-    return [
-      this.takeoffItemGridColumnDefinition.itemDescription,
-      this.takeoffItemGridColumnDefinition.itemType,
-      this.takeoffItemGridColumnDefinition.origin,
-      this.takeoffItemGridColumnDefinition.documentName,
-      this.takeoffItemGridColumnDefinition.count,
-    ];
   }
 
   getOriginValues = (): OriginTypeTranslated[] => {
@@ -189,17 +180,17 @@ export class TakeoffItemGridConfig {
   private getDocumentName = (cell) => {
     const documentNames: { id: string; name: string }[] = this.stateService.getAllDocumentNames();
 
-    if(!!cell.data.jobModelId) {
+    if (!!cell.data.jobModelId) {
       const jobModelId = cell.data.jobModelId;
       const jobModelDocument = documentNames.find((doc) => doc.id === jobModelId);
-    
+
       return jobModelDocument.name;
     }
 
     const drawingIds = Object.keys(cell.data)
       .filter((key) => !!cell.data[key]?.annotationId)
       .map((key) => cell.data[key].drawingId)
-      .filter(drawingId => !!drawingId);
+      .filter((drawingId) => !!drawingId);
 
     return [...new Set(drawingIds)]
       .map((drawingId) => {
@@ -277,22 +268,27 @@ export class TakeoffItemGridConfig {
   getAllApplicableColumns(): MEPColumnOptions[] {
     const active3DProperties = this.modelsList?.reduce((result, model) => {
       if (model?.activeProperties?.length) {
+        const cloneActiveProperties = cloneDeep(model.activeProperties);
         return [
           ...result,
-          ...model.activeProperties.map((prop) =>
-            this.getPropertiesColumnConfiguration(`${prop.propertyName},${prop.pSetName}`)
-          ),
+          ...cloneActiveProperties.map((prop) => ({
+            columnOption: this.getPropertiesColumnConfiguration(`${prop.propertyName},${prop.pSetName}_${model.id}`),
+            activatedDate: new Date(prop.activatedDate),
+          })),
         ];
       }
       return result;
     }, []);
+
+    active3DProperties.sort((a, b) => a.activatedDate.getTime() - b.activatedDate.getTime());
+
     return [
       this.takeoffItemGridColumnDefinition.itemDescription,
       this.takeoffItemGridColumnDefinition.itemType,
       this.takeoffItemGridColumnDefinition.origin,
       this.takeoffItemGridColumnDefinition.documentName,
       this.takeoffItemGridColumnDefinition.count,
-      ...active3DProperties,
+      ...active3DProperties.map((prop) => prop.columnOption),
     ];
   }
 

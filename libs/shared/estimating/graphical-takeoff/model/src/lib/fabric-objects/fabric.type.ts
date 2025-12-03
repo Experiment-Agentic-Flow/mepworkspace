@@ -9,6 +9,7 @@ export enum MiscFabricType {
   group = 'group',
   image = 'image',
   polygonCircle = 'polygonCircle',
+  avoidanceAreaCircle = 'avoidanceAreaCircle',
   polygonWorkspaceCircle = 'polygonWorkspaceCircle',
   polyVertex = 'polyVertex',
   text = 'text',

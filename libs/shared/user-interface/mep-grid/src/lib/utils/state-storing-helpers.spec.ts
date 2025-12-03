@@ -183,13 +183,146 @@ describe('state-storing-helpers', () => {
       expect(result).toBeUndefined();
     });
 
-    it('should return undefined if userSettings returns null', () => {
+     it('should return undefined if userSettings returns null and columns not specified', () => {
       mockUserSettingsApi.userSettings.mockReturnValue(null as any);
 
       const customLoad = createCustomLoad(options);
       const result = customLoad();
 
       expect(result).toBeUndefined();
+    });
+
+    it('should return undefined if userSettings returns null and columns specified', () => {
+      mockUserSettingsApi.userSettings.mockReturnValue(null as any);
+
+      const customLoad = createCustomLoad(options, []);
+      const result = customLoad();
+
+      expect(result).toBeUndefined();
+    });
+
+    it('should return undefined if column count does not match (simple columns)', () => {
+      const savedState = {
+        columns: [
+          { dataField: 'name', visibleIndex: 0, visible: true, width: 100 },
+          { dataField: 'age', visibleIndex: 1, visible: false, width: 50 },
+        ],
+      };
+      mockUserSettingsApi.userSettings.mockReturnValue({ testGrid: savedState } as any);
+
+      const providedColumns = [{ dataField: 'name' }, { dataField: 'age' }, { dataField: 'email' }];
+      const customLoad = createCustomLoad(options, providedColumns);
+      const result = customLoad();
+
+      expect(result).toBeUndefined();
+    });
+
+    it('should return state if column count matches (simple columns)', () => {
+      const savedState = {
+        columns: [
+          { dataField: 'name', visibleIndex: 0, visible: true, width: 100 },
+          { dataField: 'age', visibleIndex: 1, visible: false, width: 50 },
+        ],
+      };
+      mockUserSettingsApi.userSettings.mockReturnValue({ testGrid: savedState } as any);
+
+      const providedColumns = [{ dataField: 'name' }, { dataField: 'age' }];
+      const customLoad = createCustomLoad(options, providedColumns);
+      const result = customLoad();
+
+      expect(result).toEqual(savedState);
+    });
+
+    it('should handle columns with sub-columns and return undefined if count does not match', () => {
+      const savedState = {
+        columns: [
+          { dataField: 'name' },
+          { dataField: 'address' },
+          { dataField: 'street' },
+          { dataField: 'city' },
+        ],
+      };
+      mockUserSettingsApi.userSettings.mockReturnValue({ testGrid: savedState } as any);
+
+      const providedColumns = [
+        { dataField: 'name' },
+        {
+          dataField: 'address',
+          columns: [{ dataField: 'street' }, { dataField: 'city' }, { dataField: 'zip' }],
+        },
+      ];
+      const customLoad = createCustomLoad(options, providedColumns);
+      const result = customLoad();
+
+      expect(result).toBeUndefined();
+    });
+
+    it('should handle columns with sub-columns and return state if count matches', () => {
+      const savedState = {
+        columns: [
+          { dataField: 'name' },
+          { dataField: 'address' },
+          { dataField: 'street' },
+          { dataField: 'city' },
+        ],
+      };
+      mockUserSettingsApi.userSettings.mockReturnValue({ testGrid: savedState } as any);
+
+      const providedColumns = [
+        { dataField: 'name' },
+        {
+          dataField: 'address',
+          columns: [{ dataField: 'street' }, { dataField: 'city' }],
+        },
+      ];
+      const customLoad = createCustomLoad(options, providedColumns);
+      const result = customLoad();
+
+      expect(result).toEqual(savedState);
+    });
+
+    it('should handle nested sub-columns correctly', () => {
+      const savedState = {
+        columns: [
+          { dataField: 'name' },
+          { dataField: 'location' },
+          { dataField: 'address' },
+          { dataField: 'street' },
+          { dataField: 'city' },
+          { dataField: 'zip' },
+        ],
+      };
+      mockUserSettingsApi.userSettings.mockReturnValue({ testGrid: savedState } as any);
+
+      const providedColumns = [
+        { dataField: 'name' },
+        {
+          dataField: 'location',
+          columns: [
+            {
+              dataField: 'address',
+              columns: [{ dataField: 'street' }, { dataField: 'city' }],
+            },
+            { dataField: 'zip' },
+          ],
+        },
+      ];
+      const customLoad = createCustomLoad(options, providedColumns);
+      const result = customLoad();
+
+      expect(result).toEqual(savedState);
+    });
+
+    it('should return state when columns parameter is not provided', () => {
+      const savedState = {
+        columns: [{ dataField: 'name', visibleIndex: 0, visible: true, width: 100 }],
+      };
+      mockUserSettingsApi.userSettings.mockReturnValue({ testGrid: savedState } as any);
+
+      const customLoad = createCustomLoad(options);
+      const result = customLoad();
+
+      expect(result).toEqual(savedState);
     });
   });
 

@@ -1,4 +1,3 @@
-
 import { Injectable, inject } from '@angular/core';
 import { Router, NavigationStart } from '@angular/router';
 
@@ -9,7 +8,7 @@ import { of } from 'rxjs';
 import { map, switchMap, filter, withLatestFrom, catchError } from 'rxjs/operators';
 
 import { selectRouterStateUrl } from '../../../../../common/data-access/src/lib/+state/common.selectors';
-import { ApplyResponse, CircuitProtectionDeviceType, DeviceCombinationEntity, DeviceCombinationEntityByLocationId, NavigationServiceAction, ProtectiveDevice } from '../../../../../common/data-access/src/lib/common.models';
+import { ApplyResponse, CircuitProtectionDeviceType, DeviceCombination, DeviceCombinationEntity, DeviceCombinationEntityByLocationId, NavigationServiceAction, ProtectiveDevice } from '../../../../../common/data-access/src/lib/common.models';
 import { WebViewService } from '../../../../../common/data-access/src/lib/web-view-service';
 import { ProtectivedeviceService } from '../services/protectivedevice.services';
 import * as ProtectivedeviceActions from './protectivedevice.actions';
@@ -218,21 +217,27 @@ export class ProtectivedeviceEffects {
         if (deviceCombination === undefined) {
           return of(ProtectivedeviceActions.updateCombinationOptionsFailure({ error: 'Device combination is undefined' }));
         }
-
         // Remark: we can safely set the protective device as a new ProtectiveDevice with default values,
         // because it will be checked and coerced to the correct values when calling updateCombinationOptions.
-        switch (action.deviceType) {
-          case CircuitProtectionDeviceType.Ocpd:
-            deviceCombination.ocpd = {} as ProtectiveDevice;
-            break;
-          case CircuitProtectionDeviceType.AddOnRcd:
-            deviceCombination.rcd = {} as ProtectiveDevice;
-            break;
-          case CircuitProtectionDeviceType.AddOnAfdd:
-            deviceCombination.afdd = {} as ProtectiveDevice;
-            break;
-        }
+        this.resetDeviceCombination(deviceCombination, action.deviceType, {} as ProtectiveDevice);
+        return of(ProtectivedeviceActions.updateCombinationOptions({
+          projectId: action.projectId, ownerId: action.ownerId, locationId: action.locationId, currentState: deviceCombination
+        }));
+      })
+    )
+  );
 
+
+  removeDevice$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ProtectivedeviceActions.removeDevice),
+      withLatestFrom(this.facade$.deviceCombination$),
+      switchMap(([action, deviceCombination]) => {
+        if (deviceCombination === undefined) {
+          return of(ProtectivedeviceActions.updateCombinationOptionsFailure({ error: 'Device combination is undefined' }));
+        }
+        // Set to null for remove
+        this.resetDeviceCombination(deviceCombination, action.deviceType, null);
         return of(ProtectivedeviceActions.updateCombinationOptions({
           projectId: action.projectId, ownerId: action.ownerId, locationId: action.locationId, currentState: deviceCombination
         }));
@@ -337,4 +342,21 @@ export class ProtectivedeviceEffects {
     ),
     { dispatch: false }
   );
+
+  private resetDeviceCombination(deviceCombination: DeviceCombination, deviceType: CircuitProtectionDeviceType,value: ProtectiveDevice | null): void {
+    if (!deviceCombination) {
+      return;
+    }
+    switch (deviceType) {
+      case CircuitProtectionDeviceType.Ocpd:
+        deviceCombination.ocpd = value;
+        break;
+      case CircuitProtectionDeviceType.AddOnRcd:
+        deviceCombination.rcd = value;
+        break;
+      case CircuitProtectionDeviceType.AddOnAfdd:
+        deviceCombination.afdd = value;
+        break;
+    }
+  }
 }

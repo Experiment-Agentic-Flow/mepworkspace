@@ -34,17 +34,19 @@ import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
 import { PolarUtils } from '../core/utilities.polar';
 import WorkspaceUtil from '../core/utilities.workspace';
+import { FabricAnnotationUtils } from '../utils/fabric-annotation-utils';
 import { ManualCountTakeoffAnnotationToolHandler } from './manual-count-takeoff-annotation.tool-handler';
 
 describe('ManualCountTakeoffAnnotationToolHandler', () => {
-  let annotationStylesApi: AnnotationStylesApi;
   let annotationQuantityProcessor: AnnotationQuantityProcessor;
   let annotationSaveProcessor: AnnotationSaveProcessor;
+  let annotationStylesApi: AnnotationStylesApi;
+  let decoration: Decoration;
+  let fabricAnnotationUtils: FabricAnnotationUtils;
   let objectFactory: ObjectFactory;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
-  let utilities: Utilities;
   let tool: ManualCountTakeoffAnnotationToolHandler;
-  let decoration: Decoration;
+  let utilities: Utilities;
   let workspaceUtil: WorkspaceUtil;
 
   let spyResults: any;
@@ -58,6 +60,10 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
 
     annotationQuantityProcessor = MockService(AnnotationQuantityProcessor);
     spyOnAllFunctions(annotationQuantityProcessor);
+
+    fabricAnnotationUtils = MockService(FabricAnnotationUtils, {
+      setCurrentAnnotationGroup: jest.fn(),
+    });
 
     objectFactory = MockService(ObjectFactory);
     spyOnAllFunctions(objectFactory);
@@ -98,10 +104,6 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
         .fn()
         .mockName('annotationSaveProcessor.saveAnnotationObjects')
         .mockImplementation((objects) => objects),
-      serializeAllObjects: jest
-        .fn()
-        .mockName('annotationSaveProcessor.serializeAllObjects')
-        .mockImplementation((objects) => objects),
     });
 
     decoration = MockService(Decoration);
@@ -122,10 +124,11 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
     tool = TestBed.configureTestingModule({
       providers: [
-        { provide: AnnotationStylesApi, useValue: annotationStylesApi },
         { provide: AnnotationQuantityProcessor, useValue: annotationQuantityProcessor },
         { provide: AnnotationSaveProcessor, useValue: annotationSaveProcessor },
+        { provide: AnnotationStylesApi, useValue: annotationStylesApi },
         { provide: Decoration, useValue: decoration },
+        { provide: FabricAnnotationUtils, useValue: fabricAnnotationUtils },
         { provide: ObjectFactory, useValue: objectFactory },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: Utilities, useValue: utilities },
@@ -144,7 +147,6 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
 
     ActiveCanvas.canvas.getPointer = jest.fn().mockReturnValue({ x: 2, y: 3 });
 
-    annotationSaveProcessor.serializeAllObjects = jest.fn().mockImplementation(() => [{ id: 'serialized_object_Id' }]);
     annotationQuantityProcessor.getQuantities = jest.fn().mockReturnValue({});
 
     let i = 0;
@@ -268,8 +270,6 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
             groupType: AnnotationGroupType.manualCountTakeoff,
             ordinal: 1,
             decorationText: null,
-            width: 25,
-            height: 25,
           })
         );
 
@@ -286,8 +286,7 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
             counted: true,
             takeoffId: 'test_takeoffId',
             decorationText: null,
-            width: 25,
-            height: 25,
+
             selectable: false,
           })
         );
@@ -309,8 +308,6 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
             takeoffId: null,
             ordinal: 1,
             decorationText: null,
-            width: 25,
-            height: 25,
           })
         );
 
@@ -323,13 +320,12 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
             groupId: 'newTestGuid',
             groupType: AnnotationGroupType.manualCountTakeoff,
             takeoffId: null,
-            height: 25,
+
             left: 2,
             ordinal: 1,
             selectable: false,
             top: 3,
             type: 'circle',
-            width: 25,
           })
         );
 
@@ -338,10 +334,7 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
         expect(objectFactory.buildCircle).toHaveBeenCalledWith(options, 2, 3);
         expect(utilities.setObjectSpecialStyle).toHaveBeenCalledWith(addedPoint);
         expect(ActiveCanvas.canvas.add).toHaveBeenCalled();
-        expect(annotationSaveProcessor.serializeAllObjects).toHaveBeenCalledWith([addedPoint]);
-        expect(sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup).toHaveBeenCalledWith([
-          { id: 'serialized_object_Id' },
-        ]);
+        expect(fabricAnnotationUtils.setCurrentAnnotationGroup).toHaveBeenCalledWith([addedPoint]);
         expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
       });
 
@@ -360,8 +353,6 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
             takeoffId: null,
             ordinal: 3,
             decorationText: null,
-            width: 25,
-            height: 25,
             pointText: null,
           })
         );
@@ -382,8 +373,6 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
             ordinal: 1,
             counted: true,
             decorationText: null,
-            width: 25,
-            height: 25,
             selectable: false,
           })
         );
@@ -398,8 +387,6 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
             ordinal: 2,
             counted: true,
             decorationText: null,
-            width: 25,
-            height: 25,
             selectable: false,
           })
         );
@@ -414,8 +401,7 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
             ordinal: 3,
             counted: true,
             decorationText: null,
-            width: 25,
-            height: 25,
+
             selectable: false,
           })
         );
@@ -455,8 +441,6 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
             takeoffId: undefined,
             ordinal: 1 + 1, // add to run
             decorationText: null,
-            width: 25,
-            height: 25,
             pointText: '',
           })
         );
@@ -470,13 +454,11 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
             groupId: 'defined-groupId',
             groupType: AnnotationGroupType.manualCountTakeoff,
             takeoffId: undefined,
-            height: 25,
             left: 12,
             ordinal: 1 + 1, // add to run
             selectable: false,
             top: 13,
             type: 'circle',
-            width: 25,
           })
         );
       });
@@ -517,7 +499,7 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
 
         tool.onMouseUp({ e: event });
 
-        const points = [...(annotationSaveProcessor.serializeAllObjects as jest.Mock).mock.lastCall[0]];
+        const points = jest.spyOn(fabricAnnotationUtils, 'setCurrentAnnotationGroup').mock.calls[0][0];
 
         expect(points.length).toEqual(2);
         expect(points[0]).toBe(spyResults.Selector.getObjectGroup[0]);
@@ -681,8 +663,6 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
           multiPageId: mockRunInfo.multiPageId,
           description: mockRunInfo.additionOptions.description,
           takeoffId: mockRunInfo.additionOptions.takeoffId,
-          width: 25,
-          height: 25,
         });
 
         const addedCircle: any = jest.spyOn(ActiveCanvas.canvas, 'add').mock.calls[0][0];
@@ -1327,7 +1307,7 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
         expect(ActiveCanvas.canvas.remove).not.toHaveBeenCalled();
         expect(ActiveCanvas.canvas.requestRenderAll).not.toHaveBeenCalled();
         expect(ObjectUtils.destroy).not.toHaveBeenCalled();
-        expect(sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup).not.toHaveBeenCalled();
+        expect(fabricAnnotationUtils.setCurrentAnnotationGroup).not.toHaveBeenCalled();
       });
 
       it('should remove the point from canvas', () => {
@@ -1336,6 +1316,7 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
 
         ActiveCanvas.canvas.requestRenderAll = jest.fn().mockClear();
 
+        (fabricAnnotationUtils.setCurrentAnnotationGroup as jest.Mock).mockClear();
         tool.undoInRun();
 
         expect(ActiveCanvas.canvas.remove).toHaveBeenCalledTimes(1);
@@ -1343,11 +1324,7 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
         expect(ObjectUtils.destroy).toHaveBeenCalledTimes(1);
 
         const addedObjects = jest.spyOn(ActiveCanvas.canvas, 'add').mock.calls.map((call) => call[0]);
-        const points = [...(annotationSaveProcessor.serializeAllObjects as jest.Mock).mock.lastCall[0]];
-        expect(points[0]).toEqual(addedObjects[0]);
-        expect(sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup).toHaveBeenCalledWith([
-          { id: 'serialized_object_Id' },
-        ]);
+        expect(fabricAnnotationUtils.setCurrentAnnotationGroup).toHaveBeenCalledWith([addedObjects[0]]);
       });
 
       it('should not cancel if last added point is reverted while not adding to run', () => {

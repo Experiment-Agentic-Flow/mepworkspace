@@ -86,7 +86,8 @@
       "mechanical": "Werktuigbouwkunde",
       "electrical": "Elektrotechniek",
       "search": "Zoeken",
-      "projectName": "Project"
+      "projectName": "Project",
+      "lastOpenedDate": "Laatst door mij geopend"
     },
     "saveEstimateError": "Job kon niet worden opgeslagen",
     "deleteEstimateError": "Job kon niet worden verwijderd",

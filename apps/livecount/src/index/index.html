@@ -16,17 +16,24 @@
       http-equiv="Content-Security-Policy"
       content="
     default-src 'self';
-    script-src 'self' data: *.aptrinsic.com *.googletagmanager.com *.google-analytics.com *.lr-ingest.io *.ingest-lr.com *.intake-lr.com *.newrelic.com *.nr-data.net 'unsafe-eval' 'unsafe-inline';
+    script-src 'self' data: *.aptrinsic.com *.googletagmanager.com *.google-analytics.com *.lr-ingest.io *.ingest-lr.com *.intake-lr.com *.newrelic.com *.nr-data.net https://cdn.botframework.com 'unsafe-eval' 'unsafe-inline';
     style-src 'self' *.aptrinsic.com fonts.googleapis.com *.jsdelivr.net 'unsafe-inline';
     img-src 'self' blob: blob: data: *.aptrinsic.com storage.googleapis.com *.google-analytics.com *.trimblecloud.com *.mepdevelopment.com *.ytimg.com;
     font-src 'self' fonts.gstatic.com *.jsdelivr.net;
     object-src 'self';
-    connect-src 'self' wss: localhost:* *.google-analytics.com *.aptrinsic.com *.lr-ingest.io *.ingest-lr.com *.intake-lr.com *.nr-data.net *.amazonaws.com *.trimblecloud.com *.trimbleplatform.ninja *.mepdevelopment.com *.stage.connect.trimble.com *.signalr.net *.mepdevelopment.net;
+    connect-src 'self' wss: localhost:* *.google-analytics.com *.aptrinsic.com *.lr-ingest.io *.ingest-lr.com *.intake-lr.com *.nr-data.net *.amazonaws.com *.trimblecloud.com *.trimbleplatform.ninja *.mepdevelopment.com *.stage.connect.trimble.com *.signalr.net *.mepdevelopment.net https://directline.botframework.com;
     worker-src 'self' blob:;
     frame-src 'self' *.stage.connect.trimble.com *.youtube.com *.vidyard.com;
     "
     />
     <!-- End Content Security Policy -->
+
+    <!-- Bot Framework Web Chat -->
+    <script 
+      src="https://cdn.botframework.com/botframework-webchat/4.15.5/webchat.js"
+      integrity="sha384-yZ3Ugoikjn2nnqUATWlZR3e2PfDz/fopbI/J77anxs6pnoauHENVS3hObWSAOxmr"
+      crossorigin="anonymous"></script>
+    <!-- End Bot Framework Web Chat -->
   </head>
   <body>
     <mep-root></mep-root>

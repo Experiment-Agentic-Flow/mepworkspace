@@ -23,39 +23,14 @@
   </as-split>
 
   @if (showDesignationsAutoCreate) {
-    <dx-popup
-      [(visible)]="showDesignationsAutoCreate"
-      [showCloseButton]="true"
-      [hideOnOutsideClick]="false"
-      [showTitle]="true"
-      [width]="'95%'"
-      [height]="'95%'"
-      [wrapperAttr]="{ id: 'designationsAutoCreatePopup' }"
-    >
-      <div *dxTemplate="let data of 'title'" class="header-toolbar">
-        <div>
-          <div class="title-text">
-            {{ t('designationsAutoCreate.createDesignationsFromListTitle') }}
-          </div>
-          <div class="description-text">
-            {{ t('designationsAutoCreate.createDesignationsFromListDescription') }}
-          </div>
-        </div>
-
-        <div>
-          <button id="closeEstimatePopup" type="button" class="btn close-icon-holder" (click)="closePopUp()">
-            <i class="ticons ticons-content_close"></i>
-          </button>
-        </div>
-      </div>
-
-      <div *dxTemplate="let data of 'content'">
-        <mep-ai-schedule-reader 
-        (cancelButtonClicked)="closePopUp()"
-        (processButtonClicked)="onProcessDesignations($event)"
-        [showInProgressSpinner]="showInProgressSpinner"
-        ></mep-ai-schedule-reader>
-      </div>
-    </dx-popup>
+    <mep-ai-schedule-reader 
+      (cancelButtonClicked)="onCancelButtonClicked()"
+      (processButtonClicked)="onProcessDesignations($event)"
+      [showInProgressSpinner]="showInProgressSpinner"
+      [title]="scheduleReaderTile"
+      [description]="scheduleReaderDescription"
+      [processButtonText]="processButtonText"
+      [forceUniqueScheduleNames]="true"
+    ></mep-ai-schedule-reader>
   }
 </div>

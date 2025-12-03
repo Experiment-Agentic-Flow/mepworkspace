@@ -58,6 +58,8 @@ export interface EstimateLineItem {
   workBreakdown2?: string;
   workBreakdown3?: string;
   workBreakdown4?: string;
+  workBreakdown5?: string;
+  workBreakdown6?: string;
   laborOrigin?: LaborOrigin;
   laborType?: LaborUnits;
 }

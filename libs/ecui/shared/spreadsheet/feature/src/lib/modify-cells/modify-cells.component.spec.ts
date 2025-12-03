@@ -3,11 +3,10 @@ import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { ModifyCellsComponent } from './modify-cells.component';
-import { ModalAdapterIds } from "@hcworkspace/ecui/shared/estimates/feature";
 import { DataType, FieldInfo } from '@hcworkspace/ecui/utils-common-model';
 import { HttpClientModule } from '@angular/common/http';
 import { ModifyCellsCellData, ModifyCellsOperation, ModifyCellsState } from './modify-cells-model';
-import { KeyboardEventKey, ModalAdapter, TestHelper, TextInputLogic, TextInputLogicMode, UiCommonModule } from '@hcworkspace/ecui/ui-common';
+import { KeyboardEventKey, ModalAdapter, TestHelper, TextInputLogic, TextInputLogicMode, UiCommonModule, UnitSearchProvider } from '@hcworkspace/ecui/ui-common';
 import { FormatParse } from '@hcworkspace/ecui/utils-common';
 
 describe(ModifyCellsComponent.name, () => {
@@ -15,7 +14,7 @@ describe(ModifyCellsComponent.name, () => {
   let fixture: ComponentFixture<ModifyCellsComponent>;
 
   const modal = { show: () => {}, hide: () => {}, init: (data: any) => {} };
-  const modifyCellsModalAdapter = new ModalAdapter(ModalAdapterIds.ModifyCells, modal);
+  const modifyCellsModalAdapter = new ModalAdapter("modifyCells", modal); // TODOSS replace string with ModalAdapterIds.ModifyCells when available (circular dependency)
   
   beforeEach(async() => {
     await TestBed.configureTestingModule({
@@ -145,7 +144,7 @@ describe(ModifyCellsComponent.name, () => {
     component.isStringData = true;
     
     component.validateModifiedResults();
-    expect(component.showContentErrorMessage).toBeTrue();
+    expect(component.showContentErrorMessage).toBe(true);
   });
 
   it('should validateModifiedResults', () => {
@@ -158,18 +157,18 @@ describe(ModifyCellsComponent.name, () => {
     component.isStringData = false;
     
     component.validateModifiedResults();
-    expect(component.showContentErrorMessage).toBeTrue();
+    expect(component.showContentErrorMessage).toBe(true);
   });
 
   it('should onOkClicked', () => {
-    const spy = spyOn(component.modifyCellsState.modalAdapter, "confirmClicked");
+    const spy = jest.spyOn(component.modifyCellsState.modalAdapter, "confirmClicked");
     component.onOkClicked();
 
     expect(spy).toHaveBeenCalled();
   });
 
   it('should onCancelClicked', () => {
-    const spy = spyOn(component.modifyCellsState.modalAdapter, "cancelClicked");
+    const spy = jest.spyOn(component.modifyCellsState.modalAdapter, "cancelClicked");
     component.onCancelClicked();
 
     expect(spy).toHaveBeenCalled();
@@ -185,7 +184,7 @@ describe(ModifyCellsComponent.name, () => {
   it('should onKeyUpInput', () => {
     const eventEnter = { key: KeyboardEventKey.Enter } as KeyboardEvent;
     const eventF1 = { key: KeyboardEventKey.F1 } as KeyboardEvent;
-    const spy = spyOn(component, "onOkClicked");
+    const spy = jest.spyOn(component, "onOkClicked");
 
     component.onKeyUpInput(eventF1);
     expect(spy).toHaveBeenCalledTimes(0);
@@ -197,7 +196,7 @@ describe(ModifyCellsComponent.name, () => {
   it('should onKeyDown', () => {
     const eventEscape = { key: KeyboardEventKey.Escape } as KeyboardEvent;
     const eventF1 = { key: KeyboardEventKey.F1 } as KeyboardEvent;
-    const spy = spyOn(component, "onCancelClicked");
+    const spy = jest.spyOn(component, "onCancelClicked");
 
     component.onKeyDown(eventF1);
     expect(spy).toHaveBeenCalledTimes(0);
@@ -207,7 +206,7 @@ describe(ModifyCellsComponent.name, () => {
   });
 
   it('should onInputTextChanged', () => {
-    const spy = spyOn(component, "setModalStyle");
+    const spy = jest.spyOn(component, "setModalStyle");
 
     component.showContentErrorMessage = false;
     component.onInputTextChanged();
@@ -218,8 +217,34 @@ describe(ModifyCellsComponent.name, () => {
     expect(spy).toHaveBeenCalledTimes(1);
   });
 
-  it('should onOperationChanged', () => {
+  it('should onAutoCompleteSelected', () => {
     const spy = spyOn(component, "setModalStyle");
+
+    component.showContentErrorMessage = false;
+    component.onAutoCompleteSelected(undefined);
+    expect(spy).toHaveBeenCalledTimes(0);
+
+    component.showContentErrorMessage = true;
+    component.onAutoCompleteSelected(undefined);
+    expect(spy).toHaveBeenCalledTimes(1);
+  });
+
+  it('should onAutoCompleteEntered', () => {
+    let unitSearchProvider = new UnitSearchProvider();
+    unitSearchProvider.setItems([ {code: "ft"}, {code: "sqft"} ]);
+    component.modifyCellsState.searchProvider = unitSearchProvider;
+
+    component.textInputLogic.setValueDirect("ft");
+    component.onAutoCompleteEntered();
+    expect(component.textInputLogic.errorCode).toBeFalsy();
+
+    component.textInputLogic.setValueDirect("cuft");
+    component.onAutoCompleteEntered();
+    expect(component.textInputLogic.errorCode).toBeTruthy();
+  });
+
+  it('should onOperationChanged', () => {
+    const spy = jest.spyOn(component, "setModalStyle");
     component.modifyCellsState.operation = ModifyCellsOperation.Replace;
 
     component.showContentErrorMessage = false;

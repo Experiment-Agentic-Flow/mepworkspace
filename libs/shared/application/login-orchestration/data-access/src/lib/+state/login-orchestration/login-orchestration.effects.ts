@@ -2,12 +2,11 @@ import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import * as MepAuthenticateActions from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { MepAuthenticateFacade, TokenParserService } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
-import { CustomerActions, LicenseActions } from '@hcworkspace/shared/platform/mep-license/data-access';
-import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
-
 import { MepFeatureService } from '@hcworkspace/shared/feature-flags/data-access';
 import { GainsightAccount, GainsightUser } from '@hcworkspace/shared/platform/gainsight/model';
+import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
+import { CustomerActions, LicenseActions } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { TermsOfServiceEvents } from '@hcworkspace/shared/platform/terms-of-service/api';
 import { getBrowserCultureLang } from '@jsverse/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { of } from 'rxjs';
@@ -71,7 +70,7 @@ export class LoginOrchestrationEffects {
   navigateEulaPage$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(TermsActions.userNeedsToAcceptTerms),
+        ofType(TermsOfServiceEvents.userNeedsToAcceptTerms),
         tap(() => this.router.navigate(['eula']))
       ),
     { dispatch: false }

@@ -202,8 +202,8 @@ export class EstimateItem extends EstimateItemBase {
   costItemsByCode: { [costTypeCode: string]: CostItem };
 
   get isLinkedToCanvas(): boolean {
-    return Object.values(this.passesByNumber).any((pass) => {
-      return pass.values.any((pv) => {
+    return Object.values(this.passesByNumber).some((pass) => {
+      return pass.values.some((pv) => {
         return !!pv.annotationId;
       });
     });
@@ -317,7 +317,7 @@ export class EstimateItem extends EstimateItemBase {
 
   set formulaName(value: string) {
     if (this.estimate && this.estimate.formulaRepository) {
-      this.formula = this.estimate.formulaRepository.firstOrDefault((f) => f.name === value);
+      this.formula = this.estimate.formulaRepository.find((f) => f.name === value);
       this.formulaId = this.formula ? this.formula.id : '';
     }
   }
@@ -336,7 +336,7 @@ export class EstimateItem extends EstimateItemBase {
             // nothing to do
         } else {
 
-            let assemblyParent = this.parentItems.firstOrDefault(ei => !!ei.assemblyHeaderId); // find the parent that has an assemblyHeaderId
+            let assemblyParent = this.parentItems.find(ei => !!ei.assemblyHeaderId); // find the parent that has an assemblyHeaderId
 
             if (assemblyParent) {
                 if (this._formulaDefinition == undefined) {
@@ -375,7 +375,7 @@ export class EstimateItem extends EstimateItemBase {
             variables = this._formulaVariables;
         } else {
 
-            let assemblyParent = this.parentItems.firstOrDefault(ei => !!ei.assemblyHeaderId); // find the parent that has an assemblyHeaderId
+            let assemblyParent = this.parentItems.find(ei => !!ei.assemblyHeaderId); // find the parent that has an assemblyHeaderId
 
             if (assemblyParent) {
                 variables = assemblyParent.formulaVariables;
@@ -925,7 +925,7 @@ export class EstimateItem extends EstimateItemBase {
     const trackableChangeUpdate = new TrackableChangeUpdate(this.id, this.id, this.typeId, '');
     if (!wbsItem) {
       const wbsTypes = this.estimate.wbsTypes.getAll();
-      const wbsType = wbsTypes.firstOrDefault((wt) => wt.code === wbsTypeCode);
+      const wbsType = wbsTypes.find((wt) => wt.code === wbsTypeCode);
       if (wbsType) 
         wbsItem = wbsType.unassignedWbsItem;
     }
@@ -1763,8 +1763,8 @@ export class EstimateItem extends EstimateItemBase {
             } else {
               oldName = oldValue ?? '';
               newName = newValue ?? '';
-              oldFormula = estimateItem.estimate.formulaRepository.firstOrDefault((f) => f.name === oldName);
-              newFormula = estimateItem.estimate.formulaRepository.firstOrDefault((f) => f.name === newName);
+              oldFormula = estimateItem.estimate.formulaRepository.find((f) => f.name === oldName);
+              newFormula = estimateItem.estimate.formulaRepository.find((f) => f.name === newName);
               oldId = oldFormula ? oldFormula.id ?? '' : '';
               newId = newFormula ? newFormula.id ?? '' : '';
             }
@@ -1849,18 +1849,6 @@ export class EstimateItem extends EstimateItemBase {
     }
 
     return trackableChangeUpdate;
-  }
-
-  repairInconsistentCalculations(): void {
-    let total = 0;
-    let totalUnitCost = 0;
-    Object.values(this.costItemsByCode).forEach((costItem) => {
-      total += Undefined.toZero(costItem.totalAdjusted);
-      totalUnitCost += Undefined.toZero(costItem.unitCostAdjusted);
-    });
-
-    this.total = total;
-    this.totalUnitCost = totalUnitCost;
   }
 
   // This is a list of all the fields that total on estimateItems.  It gets built the first time

@@ -157,7 +157,6 @@ export class TakeoffItemGridColumnDefinition {
       allowSorting: true,
       allowSearch: true,
       allowFiltering: true,
-      cellTemplate: 'cellValidationTemplate' as any,
       customCellTemplate: {
         templateName: 'cellValidationTemplate',
         component: CellValidationComponent,
@@ -199,13 +198,16 @@ export class TakeoffItemGridColumnDefinition {
   private getDocumentName = (rowData: ConnectFileItem) => {
     const documentNames: { id: string; name: string }[] = this.stateService.getAllDocumentNames();
 
-    if (!!rowData.jobModelId) {
+    // For manual elements, skip jobModelId-based document names
+    // but still check for drawing-based document names below
+    if (rowData.origin !== OriginType.manual && !!rowData.jobModelId) {
       const jobModelId = rowData.jobModelId;
       const jobModelDocument = documentNames.find((doc) => doc.id === jobModelId);
 
-      return jobModelDocument.name;
+      return jobModelDocument?.name;
     }
 
+    // Check for drawing annotations (applies to both manual and model-based elements)
     const drawingIds = Object.keys(rowData)
       .filter((key) => !!rowData[key]?.annotationId)
       .map((key) => rowData[key].drawingId)

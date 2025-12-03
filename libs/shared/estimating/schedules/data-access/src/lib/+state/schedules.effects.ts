@@ -13,11 +13,10 @@ import {
   switchMapHubToAction,
 } from 'ngrx-signalr-core';
 import { catchError, filter, map, merge, of, switchMap } from 'rxjs';
-import { AI_DESIGNATIONS_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/content/assembly-library/tokens';
+import { AI_DESIGNATIONS_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/schedules/tokens';
 import { Guid } from 'guid-typescript';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import * as SchedulesActions from './schedules.actions';
-import { AiDesignationsOrchestrationRequest, AISchedule } from '@hcworkspace/shared/estimating/content/assembly-library/model';
 import { TranslocoService } from '@jsverse/transloco';
 import {
   ContentListManagementEvents,
@@ -28,6 +27,7 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { SchedulesFacade } from './schedules.facade';
 import { SchedulesPartialState } from './schedules.reducer';
 import { SchedulesService } from '../services/schedules.service';
+import { AiDesignationsOrchestrationRequest, AISchedule } from '@hcworkspace/shared/estimating/schedules/model';
 
 export const ngrxSignalr = {
   switchMapHubToAction,
@@ -72,7 +72,7 @@ export class SchedulesEffects {
           }),
           catchError((error) => {
             this.toastService.error(
-              this.translocoService.translate('assemblies.designationsAutoCreate.getAiDesignationsFailed')
+              this.translocoService.translate('schedules.scheduleReader.getAiDesignationsFailed')
             );
             return of(
               SchedulesActions.getAiDesignationsFailed({
@@ -90,8 +90,6 @@ export class SchedulesEffects {
     )
   );
 
-  //Do not copy this pattern.
-  //This is a stop gap solution and will be moved to the service to use mass transit in a future ticket
   createAiDesignationsAndContentList$ = createEffect(() =>
     this.actions$.pipe(
       ofType(SchedulesActions.createAiDesignationsAndContentList),
@@ -136,12 +134,12 @@ export class SchedulesEffects {
 
               if (!result.schedules[0].designations || result.schedules[0].designations.length == 0) {
                 this.toastService.error(
-                  this.translocoService.translate('assemblies.designationsAutoCreate.getAiDesignationsNoResultsFound')
+                  this.translocoService.translate('schedules.scheduleReader.getAiDesignationsNoResultsFound')
                 );
                 return SchedulesActions.getAiDesignationsNoResultsFound({ aiSchedule: result.schedules[0] });
               } else {
                 this.toastService.success(
-                  this.translocoService.translate('assemblies.designationsAutoCreate.getAiDesignationsSuccess')
+                  this.translocoService.translate('schedules.scheduleReader.getAiDesignationsSuccess')
                 );
                 return SchedulesActions.getAiDesignationsReturned({
                   aiSchedule: this.getSchedule(result.schedules),
@@ -192,7 +190,7 @@ export class SchedulesEffects {
               }
 
               this.toastService.error(
-                this.translocoService.translate('assemblies.designationsAutoCreate.getAiDesignationsFailed')
+                this.translocoService.translate('schedules.scheduleReader.getAiDesignationsFailed')
               );
               return SchedulesActions.getAiDesignationsFailed({
                 aiSchedule: {
@@ -218,12 +216,17 @@ export class SchedulesEffects {
     this.actions$.pipe(
       ofType(SchedulesActions.getAiDesignationsReturned),
       map((action) => {
-        return ContentListManagementCommands.checkListExists({
-          description: action.aiSchedule.name,
-          categories: ['Estimating:Designations'],
-          parentId: null,
-          entityId: this.estimatesApi.selectedEstimateId(),
-        });
+        if (this.schedulesFacade.forceUniqueScheduleNames()) {
+           return ContentListManagementCommands.checkListExists({
+            description: action.aiSchedule.name,
+            categories: ['Estimating:Designations'],
+            parentId: null,
+            entityId: this.estimatesApi.selectedEstimateId(),
+          });
+        }
+        else {
+          return SchedulesActions.getAiDesignationsSuccess({ listName: action.aiSchedule.name });
+        }
       })
     )
   );
@@ -237,7 +240,12 @@ export class SchedulesEffects {
           action.entityId === this.estimatesApi.selectedEstimateId()
       ),
       map((action) => {
-        const listName = action.exists ? `${action.description}_${this.getDateTimeString()}` : action.description;
+        const existsInContentLists = action.exists;
+        const existsInAiSchedules = this.schedulesFacade.aiSchedules().some(
+          schedule => schedule.name === action.description
+        );
+        const isDuplicate = existsInContentLists || existsInAiSchedules;
+        const listName = isDuplicate ? `${action.description}_${this.getDateTimeString()}` : action.description;
         return SchedulesActions.getAiDesignationsSuccess({ listName });
       })
     )
@@ -264,8 +272,8 @@ export class SchedulesEffects {
   //This will be removed when we implement they key and description columns in the UI
   private getSchedule(schedules): AISchedule {
     const schedule = schedules[0];
-    const pageTranslated = this.translocoService.translate('assemblies.designationsAutoCreate.page');
-    const scheduleTranslated = this.translocoService.translate('assemblies.designationsAutoCreate.schedule');
+    const pageTranslated = this.translocoService.translate('schedules.scheduleReader.page');
+    const scheduleTranslated = this.translocoService.translate('schedules.scheduleReader.schedule');
     schedule.name = !!schedule.name
       ? schedule.name
       : `${this.schedulesFacade.aiSelectedDrawing()?.name}, ${pageTranslated} ${this.schedulesFacade.aiSelectedDrawing().pageNumber}: ${scheduleTranslated}`;

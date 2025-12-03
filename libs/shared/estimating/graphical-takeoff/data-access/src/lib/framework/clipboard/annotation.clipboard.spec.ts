@@ -226,7 +226,7 @@ describe('AnnotationClipboard', () => {
     (objectFactory.getActiveProperties as jest.Mock).mockImplementation(
       () => spyResult.objectFactory.getActiveProperties
     );
-    (objectFactory.getWorkspaceIndexedLabel as jest.Mock).mockImplementation((label) => label + ' ' + 1);
+    (objectFactory.getIndexedValue as jest.Mock).mockImplementation((label) => label + ' ' + 1);
 
     (workspaceUtil.getCollidingObjects as jest.Mock).mockReturnValue([]);
   });

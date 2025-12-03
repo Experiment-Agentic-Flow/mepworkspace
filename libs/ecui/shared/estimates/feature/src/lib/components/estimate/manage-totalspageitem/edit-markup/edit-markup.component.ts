@@ -96,7 +96,7 @@ export class EditMarkupComponent implements OnInit, OnChanges, AfterViewChecked 
         // This is the case where a user creates a markup an dsomeday the customer removes a Cost Type
         if (
           this.markup.totalsPageItem.restrictToCostTypes &&
-          this.markup.totalsPageItem.restrictToCostTypes.any((ctcode) => ctcode === costType.code)
+          this.markup.totalsPageItem.restrictToCostTypes.some((ctcode) => ctcode === costType.code)
         )
           this._costTypes.push(costType);
       }
@@ -211,7 +211,7 @@ export class EditMarkupComponent implements OnInit, OnChanges, AfterViewChecked 
     ];
 
     calcTypeMap.forEach((entry) => {
-      const item = this.calcTypes.firstOrDefault((ct) => ct.id === entry.calcType.toString());
+      const item = this.calcTypes.find((ct) => ct.id === entry.calcType.toString());
       if (item) item.name = this.translate('typeLabels.' + entry.labelKey);
     });
 
@@ -322,7 +322,7 @@ export class EditMarkupComponent implements OnInit, OnChanges, AfterViewChecked 
       this.restrictToCheckedItemIds = [];
       if (this.costTypes) {
         restrictToCostTypes.forEach((code) => {
-          const costtype = this.costTypes.firstOrDefault((ct) => ct.code === code);
+          const costtype = this.costTypes.find((ct) => ct.code === code);
           this.restrictToCheckedItemIds.push(costtype.id);
         });
       }
@@ -347,7 +347,7 @@ export class EditMarkupComponent implements OnInit, OnChanges, AfterViewChecked 
     this.updateConditions(event.totalsPageItem);
     this.nameLogic.setInitialValue(event.totalsPageItem.name, true);
     this.tagLogic.setInitialValue(event.totalsPageItem.tag, true);
-    this.selectedCalcType = this.calcTypes.firstOrDefault((ct) => ct.id === event.totalsPageItem.calcType.toString());
+    this.selectedCalcType = this.calcTypes.find((ct) => ct.id === event.totalsPageItem.calcType.toString());
     this.markupApplyToLogic.clearError();
 
     this.initializeApplyTo(event.totalsPageItem.applyToMarkupsAndTotals);
@@ -385,7 +385,7 @@ export class EditMarkupComponent implements OnInit, OnChanges, AfterViewChecked 
     let name = this.labelForDefaultApplyTo;
 
     if (applyToIds && applyToIds.length) {
-      const tpei = this.totalsPageItemList.firstOrDefault((tpei) => tpei.totalsPageItem.id === applyToIds[0]);
+      const tpei = this.totalsPageItemList.find((tpei) => tpei.totalsPageItem.id === applyToIds[0]);
       if (tpei) name = TotalsPageEditItem.nameToSearchEntry(tpei, this.totalsPageItemList);
     }
 
@@ -395,7 +395,7 @@ export class EditMarkupComponent implements OnInit, OnChanges, AfterViewChecked 
   onRestrictToComboChanged() {
     this.restrictToCheckedItemCodes = [];
     this.restrictToCheckedItemIds.forEach((id) => {
-      const costType = this.costTypes.firstOrDefault((ct) => ct.id === id);
+      const costType = this.costTypes.find((ct) => ct.id === id);
       if (costType) {
         this.restrictToCheckedItemCodes.push(costType.code);
       }
@@ -482,7 +482,7 @@ export class EditMarkupComponent implements OnInit, OnChanges, AfterViewChecked 
   }
 
   isChecked(key: string): boolean {
-    const toggleFlag = this.checkedCheckboxes && this.checkedCheckboxes.any((id) => id === key);
+    const toggleFlag = this.checkedCheckboxes && this.checkedCheckboxes.some((id) => id === key);
     return toggleFlag;
   }
 
@@ -629,7 +629,7 @@ export class EditMarkupComponent implements OnInit, OnChanges, AfterViewChecked 
   onTagComboChanged(){
     this.tag = [];
     this.selectedAddonTags.forEach(id => {
-      const tag = this.addonTags.firstOrDefault(ct => ct.id === id.id);
+      const tag = this.addonTags.find(ct => ct.id === id.id);
       if (tag) {
         this.tag.push(tag);
       }
@@ -655,7 +655,7 @@ export class EditMarkupComponent implements OnInit, OnChanges, AfterViewChecked 
 
       // Apply old value since changes apply to a filter immediately
       if (fcEvent && fcEvent.data) {
-        const cond = oldValue.firstOrDefault((ci) => ci.fieldName === fcEvent.fieldName);
+        const cond = oldValue.find((ci) => ci.fieldName === fcEvent.fieldName);
         if (cond) {
           switch (fcEvent.changeType) {
             case FilterChangeTypes.ConditionInputChanged:

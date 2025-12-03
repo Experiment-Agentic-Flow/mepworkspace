@@ -1,5 +1,5 @@
 import { Component, OnInit, OnDestroy, AfterViewInit, AfterViewChecked } from "@angular/core";
-import { TranslocoService } from "@jsverse/transloco";
+import { TranslocoService, TranslocoDirective } from "@jsverse/transloco";
 import { FieldPath, FocusHelper, TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
 import { DataType, SimpleColumnInfo } from "@hcworkspace/ecui/utils-common-model";
 
@@ -17,18 +17,21 @@ import {
   FindState,
   FindCommandNames,
   TitleBarService,
-  TitleBarMode
+  TitleBarMode,
+  ComboTitleComponent,
+  SpinnerComponent
 } from "@hcworkspace/ecui/ui-common";
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { KeyQuantityTypeService, KeyQuantityTypeDto, KeyQuantityType} from "@hcworkspace/ecui/shared/keyquantitytypes/data-access";
 import { KeyQuantityTypeRow } from "../../editing-keyquantitytype-row";
 import { Subject, takeUntil } from "rxjs";
 
+
 @Component({
   selector: "twineworkspace-keyquantitytypetable",
   templateUrl: "./keyquantitytype-table.component.html",
   styleUrls: ["./keyquantitytype-table.component.scss"],
-  standalone: false
+  imports: [TranslocoDirective, ComboTitleComponent, TableComponent, SpinnerComponent]
 })
 export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy, AfterViewChecked {
   private unsubscribe = new Subject<void>();  
@@ -276,7 +279,7 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy, AfterVi
       if ( ! row.isNewItem)
         error.errorCode = "fieldIsRequired";
     } else {
-        const dupValue = rows.firstOrDefault(kqt => kqt != row && kqt.keyQuantityType[fieldName] === value);
+        const dupValue = rows.find(kqt => kqt != row && kqt.keyQuantityType[fieldName] === value);
       
         if (dupValue) {
         error.errorCode = "nameAlreadyExists2";

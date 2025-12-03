@@ -285,7 +285,7 @@ export class WbsHierarchy {
   wbsTypes: WbsType[];
 
   matchesAnyId(id: string) {
-    return id === this.id || this.wbsTypes.any(wt => wt.id === id);
+    return id === this.id || this.wbsTypes.some(wt => wt.id === id);
   }
 
   static ensureWbsTypeOrder(wbsTypes: WbsTypeDto[]): WbsTypeDto[] {
@@ -293,7 +293,7 @@ export class WbsHierarchy {
     const wbsTypesOrdered: WbsTypeDto[] = [];
 
     // get the heirarchy wbsType 
-    let wbsType = wbsTypesCopy.firstOrDefault(wt => WbsTypeDto.isHierarchyWbsType(wt));
+    let wbsType = wbsTypesCopy.find(wt => WbsTypeDto.isHierarchyWbsType(wt));
     if ( ! wbsType) {
       return undefined;
     }
@@ -305,7 +305,7 @@ export class WbsHierarchy {
 
     // now go through the child wbsTypes
     while (wbsTypesCopy.length && wbsType) {
-      wbsType = wbsTypesCopy.firstOrDefault(wt => wt.parentWorkBreakDownTypeId === wbsType.id);
+      wbsType = wbsTypesCopy.find(wt => wt.parentWorkBreakDownTypeId === wbsType.id);
       if ( ! wbsType) {
         return undefined;
       }
@@ -330,7 +330,7 @@ export class WbsHierarchy {
       wbsTypeSet = WbsHierarchy.ensureWbsTypeOrder(wbsTypeSet);
 
       if (wbsTypeSet?.length > 1) {
-        const wbsTypeHierDto = wbsTypeSet.firstOrDefault(wt => WbsTypeDto.isHierarchyWbsType(wt));
+        const wbsTypeHierDto = wbsTypeSet.find(wt => WbsTypeDto.isHierarchyWbsType(wt));
         if (! justTheseWbsTypeIds || justTheseWbsTypeIds.includes(wbsTypeHierDto.id)) {
           const wbsTypeHier = new WbsType(wbsTypeHierDto);
           const wbsHierarchy = new WbsHierarchy();
@@ -371,7 +371,7 @@ export class WbsHierarchy {
         if (index === 0) {
           wbsType.parentWbsTypeId = undefined;
         } else if (index > 0) {
-            wbsType.parentWbsType = wbsTypes.firstOrDefault(wt => wt.id === wbsType.parentWbsTypeId);
+            wbsType.parentWbsType = wbsTypes.find(wt => wt.id === wbsType.parentWbsTypeId);
         }
       }
 

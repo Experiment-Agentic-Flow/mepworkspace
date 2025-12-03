@@ -110,19 +110,9 @@ describe('CostTypeTableComponent', () => {
     };
 
     await TestBed.configureTestingModule({
-      declarations: [
-        CostTypeTableComponent,
-        CostTypeRowComponent,
-        PrimaryButtonComponent,
-        BreadcrumbComponent,
-        ComboTitleComponent,
-        SpinnerComponent,
-        BsSimpleModalComponent,
-        TextInputComponent,
-        TextInputErrorComponent,
-        MockComponent(MoreMenuComponent),
-      ],
       imports: [
+        PrimaryButtonComponent,
+        ComboTitleComponent,
         UtilsCommonModule,
         RouterTestingModule,
         FormsModule,
@@ -136,6 +126,14 @@ describe('CostTypeTableComponent', () => {
         }),
         TranslocoLocaleModule,
         StoreModule.forRoot({}),
+        CostTypeTableComponent,
+        CostTypeRowComponent,
+        BreadcrumbComponent,
+        SpinnerComponent,
+        BsSimpleModalComponent,
+        TextInputComponent,
+        TextInputErrorComponent,
+        MockComponent(MoreMenuComponent),
       ],
       providers: [
         { provide: Store },
@@ -144,8 +142,8 @@ describe('CostTypeTableComponent', () => {
         { provide: SnackbarService, useFactory: () => snackBarServiceStub },
         { provide: NavigationFacade, useFactory: () => navigationFacadeStub },
         { provide: CosttypeService, useFactory: () => costTypeSerivceStub },
-      ],
-    }).compileComponents();
+    ],
+}).compileComponents();
   });
 
   beforeEach(() => {
@@ -352,7 +350,7 @@ describe('CostTypeTableComponent', () => {
     const newData = allCostTypes.find((ct) => ct.costType.id === '3');
 
     const costTypeFacade = TestBed.inject(CosttypesFacade);
-    const spy = spyOn(costTypeFacade, 'restoreCostType');
+    const spy = jest.spyOn(costTypeFacade, 'restoreCostType');
     newData.pendingRestore = true;
     component.onUndoDelete(newData);
     expect(spy).toHaveBeenCalled();
@@ -408,10 +406,10 @@ describe('CostTypeTableComponent', () => {
     component.allCostTypes = allCostTypes;
     const costType = component.allCostTypes[0];
     const costTypesFacade = TestBed.inject(CosttypesFacade);
-    const restoredCostType = spyOnProperty(costTypesFacade, 'restoredCostType$', 'get');
-    restoredCostType.and.returnValue(of(costType) as any);
-    const allCostTypeService = spyOnProperty(costTypesFacade, 'allCosttypes$', 'get');
-    allCostTypeService.and.returnValue(of(allCostTypeDtos) as any);
+    const restoredCostType = jest.spyOn(costTypesFacade, 'restoredCostType$', 'get');
+    restoredCostType.mockReturnValue(of(costType) as any);
+    const allCostTypeService = jest.spyOn(costTypesFacade, 'allCosttypes$', 'get');
+    allCostTypeService.mockReturnValue(of(allCostTypeDtos) as any);
     component.costTypeIndex = 0;
     component.ngOnInit();
     expect(component.allCostTypes[0].pendingRestore).toBeFalsy();
@@ -423,7 +421,7 @@ describe('CostTypeTableComponent', () => {
     let costType = allCostTypes[0];
     costType.costType = null;
     const costTypesFacade = TestBed.inject(CosttypesFacade);
-    spyOnProperty(costTypesFacade, 'loadError$', 'get').and.returnValue(of({error: "oops", status: 404}) as any);
+    jest.spyOn(costTypesFacade, 'loadError$', 'get').mockReturnValue(of({error: "oops", status: 404}) as any);
     component.ngOnInit();
     expect(component.costTypesLoadError ).toBe(true);
   });
@@ -433,9 +431,9 @@ describe('CostTypeTableComponent', () => {
     let costType = allCostTypes[0];
     costType.costType = null;
     const costTypesFacade = TestBed.inject(CosttypesFacade);
-    spyOnProperty(costTypesFacade, 'getCreated$', 'get').and.returnValue(of(costType) as any);
-    const allCostTypeService = spyOnProperty(costTypesFacade, 'allCosttypes$', 'get');
-    allCostTypeService.and.returnValue(of(allCostTypeDtos) as any);
+    jest.spyOn(costTypesFacade, 'getCreated$', 'get').mockReturnValue(of(costType) as any);
+    const allCostTypeService = jest.spyOn(costTypesFacade, 'allCosttypes$', 'get');
+    allCostTypeService.mockReturnValue(of(allCostTypeDtos) as any);
     component.ngOnInit();
     expect(component.allCostTypes.length).toBeGreaterThan(0);
   });
@@ -443,7 +441,7 @@ describe('CostTypeTableComponent', () => {
   it('should check ngOnInit calls - getCreated$', () => {
     component.allCostTypes = undefined;
     const costTypesFacade = TestBed.inject(CosttypesFacade);
-    spyOnProperty(costTypesFacade, 'getCreated$', 'get').and.returnValue(of(allCostTypeDtos[0]) as any);
+    jest.spyOn(costTypesFacade, 'getCreated$', 'get').mockReturnValue(of(allCostTypeDtos[0]) as any);
     component.ngOnInit();
     expect(component.allCostTypes).toEqual([]);
   });
@@ -451,9 +449,9 @@ describe('CostTypeTableComponent', () => {
   it('should check ngOnInit calls - getUpdated$', () => {
     component.allCostTypes = allCostTypes;
     const costTypesFacade = TestBed.inject(CosttypesFacade);
-    spyOnProperty(costTypesFacade, 'getUpdated$', 'get').and.returnValue(of(allCostTypeDtos[0]) as any);
-    const allCostTypeService = spyOnProperty(costTypesFacade, 'allCosttypes$', 'get');
-    allCostTypeService.and.returnValue(of(allCostTypeDtos) as any);
+    jest.spyOn(costTypesFacade, 'getUpdated$', 'get').mockReturnValue(of(allCostTypeDtos[0]) as any);
+    const allCostTypeService = jest.spyOn(costTypesFacade, 'allCosttypes$', 'get');
+    allCostTypeService.mockReturnValue(of(allCostTypeDtos) as any);
     component.ngOnInit();
     expect(component.allCostTypes.length).toBeGreaterThan(0);
   });
@@ -461,7 +459,7 @@ describe('CostTypeTableComponent', () => {
   it('should check ngOnInit calls - getUpdated$', () => {
     component.allCostTypes = allCostTypes;
     const costTypesFacade = TestBed.inject(CosttypesFacade);
-    const spy = spyOnProperty(costTypesFacade, 'getUpdated$', 'get').and.returnValue(
+    const spy = jest.spyOn(costTypesFacade, 'getUpdated$', 'get').mockReturnValue(
       of(component.allCostTypes[0]) as any
     );
     component.ngOnInit();
@@ -471,9 +469,9 @@ describe('CostTypeTableComponent', () => {
   it('should check ngOnInit calls - createdId$', () => {
     component.allCostTypes = allCostTypes;
     const costTypesFacade = TestBed.inject(CosttypesFacade);
-    spyOnProperty(costTypesFacade, 'createdId$', 'get').and.returnValue(of('1') as any);
-    const allCostTypeService = spyOnProperty(costTypesFacade, 'allCosttypes$', 'get');
-    allCostTypeService.and.returnValue(of(allCostTypeDtos) as any);
+    jest.spyOn(costTypesFacade, 'createdId$', 'get').mockReturnValue(of('1') as any);
+    const allCostTypeService = jest.spyOn(costTypesFacade, 'allCosttypes$', 'get');
+    allCostTypeService.mockReturnValue(of(allCostTypeDtos) as any);
     component.ngOnInit();
     expect(component.showSnackbar).toBeTruthy();
   });
@@ -481,9 +479,9 @@ describe('CostTypeTableComponent', () => {
   xit('should check ngOnInit calls - getDuplicatedCostType$', () => {
     component.allCostTypes = allCostTypes;
     const costTypesFacade = TestBed.inject(CosttypesFacade);
-    spyOnProperty(costTypesFacade, 'getDuplicatedCostType$', 'get').and.returnValue(of(allCostTypeDtos[1]) as any);
-    const allCostTypeService = spyOnProperty(costTypesFacade, 'allCosttypes$', 'get');
-    allCostTypeService.and.returnValue(of(allCostTypeDtos) as any);
+    jest.spyOn(costTypesFacade, 'getDuplicatedCostType$', 'get').mockReturnValue(of(allCostTypeDtos[1]) as any);
+    const allCostTypeService = jest.spyOn(costTypesFacade, 'allCosttypes$', 'get');
+    allCostTypeService.mockReturnValue(of(allCostTypeDtos) as any);
     component.ngOnInit();
     expect(component.duplicatedCostTypeId).toBe(allCostTypeDtos[1].id);
   });
@@ -492,13 +490,13 @@ describe('CostTypeTableComponent', () => {
     component.allCostTypes = allCostTypes;
     component.allCostTypes[0].pendingDelete = true;
     const costTypesFacade = TestBed.inject(CosttypesFacade);
-    const deletedCostType = spyOnProperty(costTypesFacade, 'deletedCostType$', 'get');
-    deletedCostType.and.returnValue(of('1') as any);
+    const deletedCostType = jest.spyOn(costTypesFacade, 'deletedCostType$', 'get');
+    deletedCostType.mockReturnValue(of('1') as any);
     const costType = component.allCostTypes.find((costType) => costType.costType.id === '1');
     costType.isMoreClicked = true;
-    const allCostTypeService = spyOnProperty(costTypesFacade, 'allCosttypes$', 'get');
-    allCostTypeService.and.returnValue(of(allCostTypeDtos) as any);
-    const spy = spyOn(component, 'showSnackbar');
+    const allCostTypeService = jest.spyOn(costTypesFacade, 'allCosttypes$', 'get');
+    allCostTypeService.mockReturnValue(of(allCostTypeDtos) as any);
+    const spy = jest.spyOn(component, 'showSnackbar');
     component.ngOnInit();
     expect(component.allCostTypes[0].pendingDelete).toBeFalsy();
     expect(spy).toHaveBeenCalled();
@@ -511,7 +509,7 @@ describe('CostTypeTableComponent', () => {
 
   it('else part - should check ngOnInit calls - createdId$', () => {
     const costTypesFacade = TestBed.inject(CosttypesFacade);
-    spyOnProperty(costTypesFacade, 'createdId$', 'get').and.returnValue(of('1') as any);
+    jest.spyOn(costTypesFacade, 'createdId$', 'get').mockReturnValue(of('1') as any);
     component.ngOnInit();
     expect(component.allCostTypes.length).toBe(0);
   });
@@ -519,14 +517,14 @@ describe('CostTypeTableComponent', () => {
   xit('else part - should check ngOnInit calls - getDuplicatedCostType$', () => {
     component.allCostTypes = [];
     const costTypesFacade = TestBed.inject(CosttypesFacade);
-    spyOnProperty(costTypesFacade, 'getDuplicatedCostType$', 'get').and.returnValue(of(allCostTypeDtos[0]) as any);
+    jest.spyOn(costTypesFacade, 'getDuplicatedCostType$', 'get').mockReturnValue(of(allCostTypeDtos[0]) as any);
     component.ngOnInit();
     expect(component.allCostTypes.length).toBe(1);
   });
 
   it('else part - should check ngOnInit calls - deletedCostType$', () => {
     const costTypesFacade = TestBed.inject(CosttypesFacade);
-    spyOnProperty(costTypesFacade, 'deletedCostType$', 'get').and.returnValue(of('1') as any);
+    jest.spyOn(costTypesFacade, 'deletedCostType$', 'get').mockReturnValue(of('1') as any);
     component.ngOnInit();
     expect(component.allCostTypes.length).toBe(0);
   });
@@ -534,7 +532,7 @@ describe('CostTypeTableComponent', () => {
   it('else part - should check ngOnInit calls - restoredCostType$', () => {
     component.allCostTypes = [];
     const costTypesFacade = TestBed.inject(CosttypesFacade);
-    const spy = spyOnProperty(costTypesFacade, 'restoredCostType$', 'get').and.returnValue(
+    const spy = jest.spyOn(costTypesFacade, 'restoredCostType$', 'get').mockReturnValue(
       of(allCostTypeDtos[0]) as any
     );
     component.ngOnInit();
@@ -548,14 +546,14 @@ describe('CostTypeTableComponent', () => {
   it('else part - should check ngOnInit calls - loaded$', () => {
     component.setUpCostTypeItem(undefined);
     const costTypesFacade = TestBed.inject(CosttypesFacade);
-    spyOnProperty(costTypesFacade, 'loaded$', 'get').and.returnValue(of(false) as any);
+    jest.spyOn(costTypesFacade, 'loaded$', 'get').mockReturnValue(of(false) as any);
     component.ngOnInit();
     expect(component.costTypesLoaded).toBe(true);
   });
 
   it('should restore cost type row if cost type is undefined', () => {
     const costTypeFacade = TestBed.inject(CosttypesFacade);
-    const spy = spyOn(costTypeFacade, 'restoreCostType');
+    const spy = jest.spyOn(costTypeFacade, 'restoreCostType');
     component.onUndoDelete(undefined);
     expect(spy).not.toHaveBeenCalled();
   });
@@ -563,13 +561,13 @@ describe('CostTypeTableComponent', () => {
   xit('should check nameInput ngOnInit calls - duplicatedCostTypeId$', () => {
     component.allCostTypes = allCostTypes;
     const costTypesFacade = TestBed.inject(CosttypesFacade);
-    spyOnProperty(costTypesFacade, 'getDuplicatedCostType$', 'get').and.returnValue(of(allCostTypeDtos[1]) as any);
-    const allCostTypeService = spyOnProperty(costTypesFacade, 'allCosttypes$', 'get');
+    jest.spyOn(costTypesFacade, 'getDuplicatedCostType$', 'get').mockReturnValue(of(allCostTypeDtos[1]) as any);
+    const allCostTypeService = jest.spyOn(costTypesFacade, 'allCosttypes$', 'get');
     allCostTypes[0].nameInput = new TextInputComponent({ detectChanges: () => {} } as ChangeDetectorRef);
     allCostTypes[0].nameInput.input = {
       nativeElement: {},
     };
-    allCostTypeService.and.returnValue(of(allCostTypes) as any);
+    allCostTypeService.mockReturnValue(of(allCostTypes) as any);
     component.ngOnInit();
     expect(component.duplicatedCostTypeId).toBe('2');
   });
@@ -593,7 +591,7 @@ describe('CostTypeTableComponent', () => {
 
   it('on draging a row item, the preview width should be appropriate', () => {
     const elem = document.createElement('div');
-    document.querySelector = jasmine.createSpy('cdk-elemspy').and.returnValue(elem);
+    document.querySelector = jest.fn().mockReturnValue(elem);
     component.isLeftMenuExpand = false;
     component.cdkDragStarted(null);
     expect(elem.classList.contains('side-panel-collapse')).toBeTruthy();
@@ -604,11 +602,11 @@ describe('CostTypeTableComponent', () => {
   });
 
   it('onDuplicate', () => {
-    spyOnProperty(TestBed.inject(CosttypesFacade), 'allCosttypes$', 'get').and.returnValue(of(allCostTypes) as any);
+    jest.spyOn(TestBed.inject(CosttypesFacade), 'allCosttypes$', 'get').mockReturnValue(of(allCostTypes) as any);
     component.ngOnInit();
 
     component.onDuplicate(component.allCostTypes[0].costType.id);
     expect(component.allCostTypes.length).toBe(allCostTypes.length + 1);
-    expect(component.allCostTypes[allCostTypes.length].costType.name != component.allCostTypes[0].costType.name).toBeTrue();
+    expect(component.allCostTypes[allCostTypes.length].costType.name != component.allCostTypes[0].costType.name).toBe(true);
   });
 });

@@ -16,7 +16,7 @@ namespace hcui_e2e.Helpers.Takeoff.EstimateAssemblies
     private Spinners _spinner;
     private WaitHelper _waitHelper;
     private WBSHelper _wbsHelper;
-    private int favoritesIndex = 1;
+    private int favoritesIndex = 2;
     private int itemIndex = 0;
 
     public EstimateAssembliesHelper(
