@@ -12,6 +12,7 @@ export enum MiscFabricGroupType {
   patternSearchBox = 'patternSearchBox',
   secondarySearchAreaRectangle = 'secondarySearchAreaRectangle',
   polygonCircle = 'polygonCircle',
+  avoidanceAreaCircle = 'avoidanceAreaCircle',
   polygonWorkspaceCircle = 'polygonWorkspaceCircle',
   reviewCircle = 'reviewCircle',
   scaleCalibration = 'scaleCalibration',

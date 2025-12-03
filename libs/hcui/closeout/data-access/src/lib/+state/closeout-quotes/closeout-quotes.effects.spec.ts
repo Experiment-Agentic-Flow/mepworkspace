@@ -110,7 +110,7 @@ describe('CloseoutQuotesEffects', () => {
   });
 
    describe('quoteCreated$', () => {
-    it('should dispatch an action to quoteCreatedSuccess when creating the quote is successful', () => {
+    it('should dispatch an action to quoteCreatedSent when creating the quote is successful', () => {
       const serviceStub = TestBed.inject(CloseoutQuotesService);
       const subject = TestBed.inject(CloseoutQuotesEffects);
 
@@ -155,7 +155,7 @@ describe('CloseoutQuotesEffects', () => {
 
       expect(subject.quoteCreated$).toBeObservable(
         hot('-a', {
-          a: CloseoutQuotesActions.quoteCreatedSuccess({ quote })
+          a: CloseoutQuotesActions.quoteCreatedSent({ quote })
         })
       );
     });
@@ -191,8 +191,8 @@ describe('CloseoutQuotesEffects', () => {
       }) as any;
 
       expect(subject.quoteCreated$).toBeObservable(
-        hot('-a', { 
-          a: CloseoutQuotesActions.quoteCreatedFailure({ quote }) 
+        hot('-a', {
+          a: CloseoutQuotesActions.quoteCreatedFailure({ quoteId: quote.id, error: errorResponse })
         })
       );
     });
@@ -435,7 +435,7 @@ describe('CloseoutQuotesEffects', () => {
 
       expect(subject.updateQuotesDetails$).toBeObservable(
         hot('-a', {
-          a: CloseoutQuotesActions.updateQuotesDetailsFailure({ error: errorResponse }),
+          a: CloseoutQuotesActions.updateQuotesDetailsFailure({ quoteId: quoteId, error: errorResponse }),
         })
       );
     });
@@ -935,19 +935,31 @@ describe('CloseoutQuotesEffects', () => {
       );
     });
 
-    it('should start hub, handle "QuoteCostUpdateError" event and dispatch updateQuoteCostFailure action', () => {
-      const errorInformation = {
-        quoteId: 'quoteId',
-        error: 'Failed to update quote'
+    it('should start hub and handle "QuoteCreated" event', () => {
+      const createResult: { quote: CloseoutQuote } = {
+        quote: {
+          id: 'quoteId',
+          estimateId: 'estimateId',
+          description: 'quote',
+          supplier: null,
+          supplierId: null,
+          cost: null,
+          costAdjPercent: null,
+          costAdjAmount: null,
+          netCost: null,
+          tax: null,
+          overhead: null,
+          markup: null,
+          total: null
+        }
       };
 
       const hub: any = {
         on: jest.fn(),
       };
-
       hub.on.mockImplementation((eventName) => {
-        if (eventName === 'QuoteCostUpdateError') {
-          return of(errorInformation);
+        if (eventName === 'QuoteCreated') {
+          return of(createResult);
         } else {
           return EMPTY;
         }
@@ -960,40 +972,72 @@ describe('CloseoutQuotesEffects', () => {
 
       jest.spyOn(ngrxSignalr, 'startSignalRHub').mockImplementation(((_hub: ISignalRHub) => {
         return {
-          type: 'fake-startSignalRHub',
-          hub: _hub,
-        };
+        type: 'fake-startSignalRHub',
+        hub: _hub,
+      }; 
       }) as any);
+      
+      const emits = []; 
 
-      actions = hot('a|', {
-        a: signalrHubUnstarted,
-      });
+      actions = of(
+        signalrHubUnstarted
+      );
 
       const subject = TestBed.inject(CloseoutQuotesEffects);
-
-      expect(subject.listenToQuoteUpdates$).toBeObservable(
-        hot('(ab|)', {
-          a: CloseoutQuotesActions.updateQuoteCostFailure({
-            quoteId: errorInformation.quoteId,
-            error: errorInformation.error,
-          }),
-          b: { type: 'fake-startSignalRHub', hub },
+      
+      subject.listenToQuoteUpdates$.subscribe((e) => emits.push(e));
+      expect(emits[0]).toEqual(
+        CloseoutQuotesActions.quoteCreatedSuccess({
+          quote: createResult.quote,
         })
+      );
+      expect(emits[1]).toEqual(
+        expect.objectContaining({ type: "fake-startSignalRHub" })
       );
     });
 
-    it('should start hub, handle "QuoteDeleteError" event and dispatch quoteDeletedFailure action', () => {
+    const errorEvents = [
+      {
+        event: 'QuoteCostUpdateError',
+        actionCreator: CloseoutQuotesActions.updateQuoteCostFailure,
+      },
+      {
+        event: 'QuoteCostAdjustmentUpdateError',
+        actionCreator: CloseoutQuotesActions.updateQuoteCostAdjustmentFailure,
+      },
+      {
+        event: 'QuoteTaxUpdateError',
+        actionCreator: CloseoutQuotesActions.updateQuoteTaxFailure,
+      },
+      {
+        event: 'QuoteOverheadUpdateError',
+        actionCreator: CloseoutQuotesActions.updateQuoteOverheadFailure,
+      },
+      {
+        event: 'QuoteMarkupUpdateError',
+        actionCreator: CloseoutQuotesActions.updateQuoteMarkupFailure,
+      },
+      {
+        event: 'QuoteDeleteError',
+        actionCreator: CloseoutQuotesActions.quoteDeletedFailure,
+      },
+      {
+        event: 'QuoteCreateError',
+        actionCreator: CloseoutQuotesActions.quoteCreatedFailure,
+      },
+    ];
+
+    it.each(errorEvents)('should start hub, handle "$event.event" event and dispatch correct failure action', ({ event, actionCreator }) => {
       const errorInformation = {
         quoteId: 'quoteId',
-        error: 'Failed to delete quote'
+        error: `Failed to process ${event}`,
       };
 
       const hub: any = {
         on: jest.fn(),
       };
-
       hub.on.mockImplementation((eventName) => {
-        if (eventName === 'QuoteDeleteError') {
+        if (eventName === event) {
           return of(errorInformation);
         } else {
           return EMPTY;
@@ -1018,12 +1062,11 @@ describe('CloseoutQuotesEffects', () => {
 
       const subject = TestBed.inject(CloseoutQuotesEffects);
 
+      const expectedAction = actionCreator({ quoteId: errorInformation.quoteId, error: errorInformation.error });
+
       expect(subject.listenToQuoteUpdates$).toBeObservable(
         hot('(ab|)', {
-          a: CloseoutQuotesActions.quoteDeletedFailure({
-            quoteId: errorInformation.quoteId,
-            error: errorInformation.error,
-          }),
+          a: expectedAction,
           b: { type: 'fake-startSignalRHub', hub },
         })
       );

@@ -1,9 +1,5 @@
-//TODO: Import should start with @hcworkspace/ecui/
-//import { CostItem as EstimateCostItem } from '@hcworkspace/ecui/shared/estimates/feature';
 import { CostCenter } from '@hcworkspace/ecui/shared/cost-library/data-access';
-
-//import { Cost as CLCost } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { CostType } from '@hcworkspace/ecui/shared/cost-types/data-access';
+import { CostType } from '@hcworkspace/ecui/shared/cost-types/model';
 import { WbsTypeClients } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { Subject } from 'rxjs';
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
@@ -370,7 +366,7 @@ export class ItemRow {
       const costCenter = this.getCostCenterFromCostItem(ci);
 
       if (costCenter && this._showTheseCostCenters) {
-        show = this._showTheseCostCenters.firstOrDefault(cc => cc.id === costCenter.id) != undefined;
+        show = this._showTheseCostCenters.find(cc => cc.id === costCenter.id) != undefined;
       }
 
       if (show) {
@@ -428,7 +424,7 @@ export class ItemRow {
     grandCostItemsLoadFrom.forEach(gci => {
       let show = true;
       if (gci.costCenter && this._showTheseCostCenters)
-        show = this._showTheseCostCenters.firstOrDefault(cc => cc.id === gci.costCenter.id) != undefined;
+        show = this._showTheseCostCenters.find(cc => cc.id === gci.costCenter.id) != undefined;
 
       if (show) this._grandCostItems.push(gci);
     });
@@ -466,7 +462,7 @@ export class ItemRow {
     wbsItemsLoadFrom.forEach(wi => {
       let show = true;
       if (this._showTheseWbsTypes)
-        show = this._showTheseWbsTypes.firstOrDefault(wt => wt.id === wi.wbsType.id) != undefined;
+        show = this._showTheseWbsTypes.find(wt => wt.id === wi.wbsType.id) != undefined;
 
       if (show) this.wbsItems.push(wi);
     });

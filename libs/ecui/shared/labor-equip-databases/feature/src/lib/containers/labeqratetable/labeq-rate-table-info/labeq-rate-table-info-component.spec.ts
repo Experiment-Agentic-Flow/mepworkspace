@@ -17,26 +17,24 @@ describe(LabEqRateTableInfoComponent.name, () => {
     beforeEach(async () => {
 
         await TestBed.configureTestingModule({
-            declarations: [
-                LabEqRateTableInfoComponent,
-            ],
             imports: [
                 UtilsCommonModule,
                 UiCommonModule,
                 FormsModule,
                 HttpClientModule,
                 TranslocoTestingModule.forRoot({
-                langs: { en: {} },
-                translocoConfig: {
-                  availableLangs: ['en'],
-                   defaultLang: 'en',
-                }
-              }),
+                    langs: { en: {} },
+                    translocoConfig: {
+                        availableLangs: ['en'],
+                        defaultLang: 'en',
+                    }
+                }),
                 TranslocoLocaleModule,
-                StoreModule.forRoot({})
+                StoreModule.forRoot({}),
+                LabEqRateTableInfoComponent
             ],
             providers: [
-                        { provide: Store },
+                { provide: Store },
             ],
         })
             .compileComponents();
@@ -103,8 +101,8 @@ describe(LabEqRateTableInfoComponent.name, () => {
     });
 
     it("should begin Edit Rate Table Name on Edit Icon click",()=>{
-        let setFocusSpy = spyOn(component["focusHelper"], "setFocusOnPendingId");
-        let requestFocusSpy = spyOn(component["focusHelper"], "requestFocusAndSelectOnId");
+        let setFocusSpy = jest.spyOn(component["focusHelper"], "setFocusOnPendingId");
+        let requestFocusSpy = jest.spyOn(component["focusHelper"], "requestFocusAndSelectOnId");
         component.beginEditRateTableName();
 
         expect(requestFocusSpy).toHaveBeenCalledWith(component.rateTableNameInputId);
@@ -121,7 +119,7 @@ describe(LabEqRateTableInfoComponent.name, () => {
     it("should update last modified on changing name", () => {
         component.rateTableNameLogic.value = "  new name";
         let titleBarService = TestBed.inject(TitleBarService);
-        let spy = spyOn(titleBarService, "updateTitleBarItemName");
+        let spy = jest.spyOn(titleBarService, "updateTitleBarItemName");
         component.changeRateTableName();
 
         expect(component.labEqRateTable.name).toBe("new name");
@@ -132,7 +130,7 @@ describe(LabEqRateTableInfoComponent.name, () => {
     });
 
     it("should update rate table on multiplier change", () => {
-        let spy = spyOn(component.updateEmitter, "emit");
+        let spy = jest.spyOn(component.updateEmitter, "emit");
         component.multiplierLogic.setInitialValue("10");
         component.onRateTableMultiplierChange();
 

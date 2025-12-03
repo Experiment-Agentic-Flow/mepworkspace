@@ -1,0 +1,28 @@
+{
+  "name": "ecui-shared-cost-types-model",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/ecui/shared/cost-types/model/src",
+  "prefix": "twineworkspace",
+  "tags": ["scope:ecui-shared", "type:model"],
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": ["libs/ecui/shared/cost-types/model/**/*.ts", "libs/ecui/shared/cost-types/model/**/*.html"]
+      }
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
+      "options": {
+        "jestConfig": "libs/ecui/shared/cost-types/model/jest.config.ts"
+      }
+    }
+  },
+  "generators": {
+    "@nx/angular:component": {
+      "styleext": "scss"
+    }
+  }
+}

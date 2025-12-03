@@ -1,0 +1,99 @@
+import { CompanySearchResults } from "../../models/responses/company-search-results.model";
+import { CompanySummary } from "../../models/responses/company-summary.model";
+import { DistributorSummary } from "../../models/responses/distributor-summary.model";
+import { SummaryCounters } from "../../models/responses/summary-counters.model";
+import { LoadDistributorSummaryFailure, LoadDistributorSummarySuccess, ResetDistributorSummaryCache, SearchDistributorBranches, SearchDistributorBranchesFailure, SearchDistributorBranchesSuccess } from "./admin-assist.actions";
+import { adminAssistInitialState, adminAssistReducer, AdminAssistState } from "./admin-assist.reducer";
+
+describe('AdminAssistReducer', () => {
+  let mockDistributorSummary = {
+    lastRefreshedDateTimeUtc: new Date().toString(),
+    summaryCounters: [
+      { counterType: 'TotalDistributors', counterValue: 150 },
+      { counterType: 'ActiveDistributors', counterValue: 120 },
+      { counterType: 'InactiveDistributors', counterValue: 30 },
+    ] as Array<SummaryCounters>
+  } as DistributorSummary;
+
+  let mockCompanySearchResults = {
+    itemCount: 2,
+    pageNumber: 1,
+    pageSize: 10,
+    totalItems: 2,
+    totalPages: 1,
+    items: [
+      { companyId: '1', companyBranchCode: '111', companyName: 'test1', tsoCompanyId: 1 } as CompanySummary,
+      { companyId: '2', companyBranchCode: '222', companyName: 'test2', tsoCompanyId: 2 } as CompanySummary,
+    ] as CompanySummary[],
+  } as CompanySearchResults<CompanySummary>;
+
+  class FakeState implements AdminAssistState {
+    distributorSummary: DistributorSummary | null;
+    companySearchResults: CompanySearchResults<CompanySummary> | null;
+  }
+
+  beforeEach(() => {});
+
+  it('should return init state', () => {
+    const action = {} as any;
+    const newState = adminAssistReducer(undefined, action);
+
+    expect(newState).toEqual(adminAssistInitialState);
+  });
+
+  it('should set the distributorSummary object in state if the LoadDistributorSummarySuccess action is dispatched', () => {
+    const initial = adminAssistInitialState;
+    const action = new LoadDistributorSummarySuccess(mockDistributorSummary);
+    const newState = adminAssistReducer(initial, action);
+
+    expect(newState.distributorSummary).toEqual(mockDistributorSummary);
+  });
+
+  it('should clear the distributorSummary object in state if the LoadDistributorSummaryFailure action is dispatched', () => {
+    const fake = new FakeState();
+    fake.distributorSummary = mockDistributorSummary;
+
+    const action = new LoadDistributorSummaryFailure(null);
+    const newState = adminAssistReducer(fake, action);
+
+    expect(newState.distributorSummary).toEqual(null);
+  });
+
+  it('should clear the distributorSummary object in state if the ResetDistributorSummaryCache action is dispatched', () => {
+    const fake = new FakeState();
+    fake.distributorSummary = mockDistributorSummary;
+
+    const action = new ResetDistributorSummaryCache();
+    const newState = adminAssistReducer(fake, action);
+    
+    expect(newState.distributorSummary).toEqual(null);
+  });
+
+  it('should set the companySearchResults object in state if the SearchDistributorBranchesSuccess action is dispatched', () => {
+    const initial = adminAssistInitialState;
+    const action = new SearchDistributorBranchesSuccess(mockCompanySearchResults);
+    const newState = adminAssistReducer(initial, action);
+
+    expect(newState.companySearchResults).toEqual(mockCompanySearchResults);
+  });
+
+  it('should clear the companySearchResults object in state if the SearchDistributorBranchesFailure action is dispatched', () => {
+    const fake = new FakeState();
+    fake.companySearchResults = mockCompanySearchResults;
+
+    const action = new SearchDistributorBranchesFailure(null);
+    const newState = adminAssistReducer(fake, action);
+
+    expect(newState.companySearchResults).toEqual(null);
+  });
+
+  it('should clear the companySearchResults object in state if the SearchDistributorBranches action is dispatched', () => {
+    const fake = new FakeState();
+    fake.companySearchResults = mockCompanySearchResults;
+
+    const action = new SearchDistributorBranches(undefined);
+    const newState = adminAssistReducer(fake, action);
+
+    expect(newState.companySearchResults).toEqual(undefined);
+  });
+});

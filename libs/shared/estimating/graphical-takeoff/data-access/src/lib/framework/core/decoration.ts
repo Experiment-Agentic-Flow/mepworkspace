@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import {
+  AnnotationGroupType,
   AnnotationType,
   DEFAULT_POINT_TEXT_BACKGROUND,
   DEFAULT_POINT_TEXT_COLOR,
@@ -10,6 +11,7 @@ import {
   Decorated,
   DecorationSpecialTypes,
   FabricDecoration,
+  FabricLengthTakeoffCircleAnnotation,
   FabricObject,
   FabricObjectWith,
   MaybeDecorated,
@@ -30,6 +32,9 @@ export default class Decoration {
     private annotationObjectInfo: AnnotationObjectInfo,
     private localizationUtilities: LocalizationUtilities
   ) {}
+
+  showHorizontalLengths: 'always' | 'whenSelected' | 'never' = 'whenSelected';
+  showVerticalLengths: 'always' | 'whenSelected' = 'always';
 
   static getDefaultOptions() {
     const options: Partial<FabricDecoration> = {
@@ -54,15 +59,19 @@ export default class Decoration {
     return textDecoration as FabricDecoration<fabric.Text>;
   }
 
-  drawLengthText(text: string, options?: any) {
-    const properties: Partial<FabricDecoration> = extend(Decoration.getDefaultOptions(), options);
+  /**
+   * @note Initial text value is empty. Calls to `updateDecorations(true)` or `showDecorations(true)` will update the
+   * length text value to the decorated object's length.
+   */
+  drawLengthText() {
+    const properties = Decoration.getDefaultOptions();
 
-    const textDecoration = new fabric.LengthDecoration(text, properties as any);
+    const textDecoration = new fabric.LengthDecoration('', properties as any);
     return textDecoration as FabricDecoration<fabric.LengthDecoration>;
   }
 
-  static drawElevationText(value: number, uom: string, options: any) {
-    const properties: Partial<FabricDecoration> = extend(Decoration.getDefaultOptions(), options);
+  static drawElevationText(value: number, uom: string) {
+    const properties: Partial<FabricDecoration> = Decoration.getDefaultOptions();
     properties.specialType = DecorationSpecialTypes.elevationDecoration;
     properties.position = 'top-right';
 
@@ -73,7 +82,7 @@ export default class Decoration {
     return textDecoration as FabricDecoration<fabric.Text>;
   }
 
-  static drawAdderText(text: string, options: any) {
+  static drawAdderText(text: string, options?: any) {
     const properties: Partial<FabricDecoration> = extend(Decoration.getDefaultOptions(), options);
 
     properties.specialType = DecorationSpecialTypes.adderDecoration;
@@ -143,7 +152,13 @@ export default class Decoration {
     return { line1, line2 };
   }
 
-  attach<T extends FabricObject & MaybeDecorated>(objToDecorate: T, decoration: FabricDecoration, persist = false) {
+  attach<T extends FabricObject & MaybeDecorated>(
+    objToDecorate: T,
+    decoration: FabricDecoration,
+    persist = false
+  ): asserts objToDecorate is T & Decorated {
+    const _this = this;
+
     const objDecorated = objToDecorate as T & Decorated;
     objDecorated.decorations ||= [];
     objDecorated.persistDecorations = persist;
@@ -170,7 +185,7 @@ export default class Decoration {
           showDecoration = false;
         } else if (
           decoration.persist &&
-          Config.showAdderAndElevation &&
+          this.showVerticalLengths === 'always' &&
           [DecorationSpecialTypes.adderDecoration, DecorationSpecialTypes.elevationDecoration].includes(
             decoration.specialType
           )
@@ -216,7 +231,7 @@ export default class Decoration {
             decoration.specialType === DecorationSpecialTypes.adderDecoration ||
             decoration.specialType === DecorationSpecialTypes.elevationDecoration
           ) {
-            visible = Boolean(Config.showAdderAndElevation || objDecorated.visibleDecorations);
+            visible = Boolean(_this.showVerticalLengths === 'always' || objDecorated.visibleDecorations);
           } else if (decoration.specialType === DecorationSpecialTypes.textDecoration) {
             visible = Boolean(Config.showPointText);
           }
@@ -322,112 +337,97 @@ export default class Decoration {
     return point;
   }
 
-  bindObjectDecorations(objects: Array<any>, scale: Scale) {
-    objects = sortBy(objects, ['groupId', 'ordinal']);
-    for (const obj in objects) {
-      if (objects.hasOwnProperty(obj)) {
-        if (objects[obj].type !== 'line' && objects[obj].decorations && objects[obj].decorations.length > 0)
-          objects[obj].removeDecorations();
+  bindObjectDecorations(objects: FabricObject[], scale: Scale) {
+    objects.forEach((obj) => {
+      if (obj.type !== 'line' && 'decorations' in obj && obj.decorations && obj.decorations.length > 0) {
+        obj.removeDecorations();
       }
-    }
+    });
 
     objects = sortBy(objects, ['groupId', 'ordinal']);
     let currentElevation = 0;
     let currentGroupId = '';
 
-    objects.forEach((object) => {
-      if (currentGroupId !== object.groupId) {
-        currentGroupId = object.groupId;
+    objects.forEach((obj) => {
+      if ('groupId' in obj && currentGroupId !== obj.groupId) {
+        currentGroupId = obj.groupId;
         currentElevation = 0;
       }
 
-      if (object.elevation !== null && object.elevation !== undefined && object.type === 'circle' && !object.hidden) {
-        currentElevation = this.bindElevationIndicator(currentElevation, object, scale); //bind elevation indicator, x goes on point prior to change, number label goes on change point
+      if ('elevation' in obj && obj.elevation && obj.type === AnnotationType.circle && !obj.hidden) {
+        // bind elevation indicator, x goes on point prior to change, number label goes on change point
+        this.bindElevationIndicator(currentElevation, obj, scale);
+        currentElevation = obj.elevation;
       }
 
-      this.bindDecoration(object, scale);
+      this.bindDecoration(obj);
 
-      if (object.type === 'line') {
-        object.sendBackwards();
+      if (obj.type === AnnotationType.line) {
+        obj.sendBackwards();
       }
     });
   }
 
-  private bindElevationIndicator(currentElevation: number, object: any, scale: Scale) {
-    const elevationChanged = object.elevation !== currentElevation;
-    const previousElevation = currentElevation;
-    currentElevation = object.elevation;
-
-    if (elevationChanged) {
-      const bindInfo = {
-        left: 0,
-        top: 0,
-        radius: 0,
-        solidStroke: true,
-        bindObj: {} as any,
-      };
-
-      bindInfo.left = object.left;
-      bindInfo.top = object.top;
-      bindInfo.radius = object.radius;
-      bindInfo.bindObj = object;
-
-      if (object.ordinal !== 1) {
-        const indicatorStyle =
-          previousElevation < currentElevation ? Config.ELEVATION_INDICATOR.above : Config.ELEVATION_INDICATOR.below;
-        const crossPoint = Decoration.drawCrossPoint(bindInfo.left, bindInfo.top, bindInfo.radius, indicatorStyle);
-        this.attach(bindInfo.bindObj, crossPoint.line1, true);
-        this.attach(bindInfo.bindObj, crossPoint.line2, true);
-      }
-
-      const elevationText = Decoration.drawElevationText(object.elevation, scale.drawingUoM.abbreviation, null);
-      this.attach(bindInfo.bindObj, elevationText, true);
-
-      if (bindInfo.bindObj.decorations) {
-        bindInfo.bindObj.updateDecorations(false);
-        bindInfo.bindObj.showDecorations(true, false);
-      }
+  private bindElevationIndicator(previousElevation: number, obj: FabricLengthTakeoffCircleAnnotation, scale: Scale) {
+    const elevationChanged = obj.elevation !== previousElevation;
+    if (!elevationChanged) {
+      return;
     }
 
-    return currentElevation;
+    if (obj.ordinal !== 1) {
+      const indicatorStyle =
+        previousElevation < obj.elevation ? Config.ELEVATION_INDICATOR.above : Config.ELEVATION_INDICATOR.below;
+      const crossPoint = Decoration.drawCrossPoint(obj.left, obj.top, obj.radius, indicatorStyle);
+      this.attach(obj, crossPoint.line1, true);
+      this.attach(obj, crossPoint.line2, true);
+    }
+
+    const elevationText = Decoration.drawElevationText(obj.elevation, scale.drawingUoM.abbreviation);
+    this.attach(obj, elevationText, true);
+
+    obj.showDecorations(true, false);
   }
 
-  private bindDecoration(object: any, scale: Scale) {
-    if (object.type === 'circle' && object.adder && object.adder > 0) {
-      const adderText = Decoration.drawAdderText(object.adder + scale.drawingUoM.abbreviation, null);
-      this.attach(object, adderText, true);
-      object.updateDecorations(false);
-      object.showDecorations(true);
-    }
+  private bindDecoration(obj: FabricObject) {
+    if (obj.type === AnnotationType.circle) {
+      if ('adder' in obj && obj.adder > 0) {
+        const adderText = Decoration.drawAdderText('');
+        this.attach(obj, adderText, true);
+        obj.showDecorations(true);
+      }
 
-    if (object.type === 'circle' && object.pointText && Config.showPointText) {
-      const pointText = Decoration.drawText(object.pointText, {
-        position: (object.adder && object.adder > 0) || object.elevation ? 'bottom-right' : 'top-right',
-        backgroundColor: object.pointTextBackground || DEFAULT_POINT_TEXT_BACKGROUND,
-        fill: object.pointTextColor || DEFAULT_POINT_TEXT_COLOR,
-      });
-      this.attach(object, pointText, true);
-      object.updateDecorations(false);
-      object.showDecorations(true);
-    }
+      if ('pointText' in obj && obj.pointText && Config.showPointText) {
+        const pointText = Decoration.drawText(obj.pointText, {
+          position:
+            ('adder' in obj && obj.adder > 0) || ('elevation' in obj && obj.elevation) ? 'bottom-right' : 'top-right',
+          backgroundColor: obj.pointTextBackground || DEFAULT_POINT_TEXT_BACKGROUND,
+          fill: obj.pointTextColor || DEFAULT_POINT_TEXT_COLOR,
+        });
+        this.attach(obj, pointText, true);
+        obj.showDecorations(true);
+      }
 
-    if (object.type === 'line' && object.groupType === 'dimensionLine') {
-      const objectLengthFormatted = this.localizationUtilities.localizeNumber(object.area);
-      const lengthText = this.drawLengthText(objectLengthFormatted, null);
-      this.attach(object, lengthText, true);
-      object.updateDecorations(false);
-      object.showDecorations(true);
-    }
-
-    if (object.type === 'circle' && object.multiDrawingLink && object.multiDrawingLink.linkRevisionId !== 'PENDING') {
-      const position = object.ordinal === 1 ? 'left' : 'right';
-      const link = Decoration.drawLink({
-        position: position,
-        multiDrawingLink: object.multiDrawingLink,
-      });
-      this.attach(object, link, true);
-      object.updateDecorations(false);
-      object.showDecorations(true);
+      if ('multiDrawingLink' in obj && obj.multiDrawingLink && obj.multiDrawingLink.linkRevisionId !== 'PENDING') {
+        const position = obj.ordinal === 1 ? 'left' : 'right';
+        const link = Decoration.drawLink({
+          position: position,
+          multiDrawingLink: obj.multiDrawingLink,
+        });
+        this.attach(obj, link, true);
+        obj.showDecorations(true);
+      }
+    } else if (obj.type === AnnotationType.line) {
+      if (
+        obj.groupType === AnnotationGroupType.dimension ||
+        (obj.groupType === AnnotationGroupType.lengthTakeoff &&
+          obj.counted &&
+          !obj.isIsometric &&
+          this.showHorizontalLengths === 'always')
+      ) {
+        const lengthText = this.drawLengthText();
+        this.attach(obj, lengthText, true);
+        obj.showDecorations(true);
+      }
     }
   }
 }

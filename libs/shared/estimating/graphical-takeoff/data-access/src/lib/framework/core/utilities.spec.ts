@@ -193,9 +193,9 @@ describe('Utilities', () => {
       AnnotationsHelper.generateAnnotationObjects.lines(1)[0],
     ];
 
-    describe('if annotationManager.showSegmentLength is true', function () {
+    describe('if showHorizontalLengths is set to "whenSelected"', function () {
       beforeEach(function () {
-        Config.showSegmentLength = true;
+        decoration.showHorizontalLengths = 'whenSelected';
       });
 
       annotations.forEach((annotation) => {
@@ -221,7 +221,6 @@ describe('Utilities', () => {
         const utilities = TestBed.inject(Utilities);
         const annotationsByGroup = utilities.selectObjectsByGroup('groupId');
 
-        expect(connectedLine.updateDecorations).toHaveBeenCalled();
         expect(connectedLine.showDecorations).toHaveBeenCalledWith(true);
 
         expect(annotationsByGroup).toEqual([connectedLine]);
@@ -243,9 +242,9 @@ describe('Utilities', () => {
       });
     });
 
-    describe('if annotationManager.showSegmentLength is false', function () {
+    describe('if showHorizontalLengths is set to "never"', function () {
       beforeEach(function () {
-        Config.showSegmentLength = false;
+        decoration.showHorizontalLengths = 'never';
       });
 
       it(`should NOT display decoration(s) for annotation with type="line", groupType="connectedLine"`, function () {
@@ -945,46 +944,56 @@ describe('Utilities', () => {
       expect(object.lockScalingY).toBe(true);
     });
 
-    it('should set behavior for unlocked polygon', () => {
-      const object = {
-        type: AnnotationType.polygon,
-        groupType: AnnotationGroupType.polygon,
-        set: jest.fn().mockName('object.set'),
-        locked: false,
-      } as any;
+    [
+      { groupType: AnnotationGroupType.polygon, type: AnnotationType.polygon },
+      { groupType: AnnotationGroupType.avoidanceArea, type: AnnotationType.avoidanceArea },
+    ].forEach(({ groupType, type }) => {
+      it(`should set behavior for unlocked ${type} from ${groupType}`, () => {
+        const object = {
+          type: type,
+          groupType: groupType,
+          set: jest.fn().mockName('object.set'),
+          locked: false,
+        } as any;
 
-      const utilities = TestBed.inject(Utilities);
-      utilities.setObjectSelectionBehavior(object);
+        const utilities = TestBed.inject(Utilities);
+        utilities.setObjectSelectionBehavior(object);
 
-      expect(object.selectable).toBe(true);
-      expect(object.hasBorders).toBe(false);
-      expect(object.hasControls).toBe(false);
-      expect(object.hasRotatingPoint).toBe(false);
-      expect(object.lockMovementX).toBe(false);
-      expect(object.lockMovementX).toBe(false);
-      expect(object.lockScalingX).toBe(true);
-      expect(object.lockScalingY).toBe(true);
+        expect(object.selectable).toBe(true);
+        expect(object.hasBorders).toBe(false);
+        expect(object.hasControls).toBe(false);
+        expect(object.hasRotatingPoint).toBe(false);
+        expect(object.lockMovementX).toBe(false);
+        expect(object.lockMovementX).toBe(false);
+        expect(object.lockScalingX).toBe(true);
+        expect(object.lockScalingY).toBe(true);
+      });
     });
 
-    it('should set behavior for locked polygon', () => {
-      const object = {
-        type: AnnotationType.polygon,
-        groupType: AnnotationGroupType.polygon,
-        set: jest.fn().mockName('object.set'),
-        locked: true,
-      } as any;
+    [
+      { groupType: AnnotationGroupType.polygon, type: AnnotationType.polygon },
+      { groupType: AnnotationGroupType.avoidanceArea, type: AnnotationType.avoidanceArea },
+    ].forEach(({ groupType, type }) => {
+      it(`should set behavior for locked ${type} from ${groupType}`, () => {
+        const object = {
+          type: type,
+          groupType: groupType,
+          set: jest.fn().mockName('object.set'),
+          locked: true,
+        } as any;
 
-      const utilities = TestBed.inject(Utilities);
-      utilities.setObjectSelectionBehavior(object);
+        const utilities = TestBed.inject(Utilities);
+        utilities.setObjectSelectionBehavior(object);
 
-      expect(object.selectable).toBe(true);
-      expect(object.hasBorders).toBe(false);
-      expect(object.hasControls).toBe(false);
-      expect(object.hasRotatingPoint).toBe(false);
-      expect(object.lockMovementX).toBe(true);
-      expect(object.lockMovementX).toBe(true);
-      expect(object.lockScalingX).toBe(true);
-      expect(object.lockScalingY).toBe(true);
+        expect(object.selectable).toBe(true);
+        expect(object.hasBorders).toBe(false);
+        expect(object.hasControls).toBe(false);
+        expect(object.hasRotatingPoint).toBe(false);
+        expect(object.lockMovementX).toBe(true);
+        expect(object.lockMovementX).toBe(true);
+        expect(object.lockScalingX).toBe(true);
+        expect(object.lockScalingY).toBe(true);
+      });
     });
 
     it('should set object borderColor and borderScaleFactor properties with the values from user settings if toggle is active', () => {
@@ -1297,7 +1306,6 @@ describe('Utilities', () => {
           })
         );
 
-        expect(connectedLine.updateDecorations).toHaveBeenCalledWith(true);
         expect(connectedLine.showDecorations).toHaveBeenCalledWith(true);
       });
     });
@@ -1349,7 +1357,6 @@ describe('Utilities', () => {
           })
         );
 
-        expect(connectedLine.updateDecorations).toHaveBeenCalledWith(true);
         expect(connectedLine.showDecorations).toHaveBeenCalledWith(true);
       });
     });

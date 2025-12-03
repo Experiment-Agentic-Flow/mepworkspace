@@ -1,9 +1,9 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { BaseRateColumn, LabEqBlendedRateTableDto, LabEqCrewDto, LabEqDbDto, LabEqDbsFacade, LabEqRateTableDto, LabEqTradeDto, LabEqType, LabEqUserRateColumnType, UserRateColumn } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
-import { BreadcrumbItem, SnackbarService, TextInputLogic } from '@hcworkspace/ecui/ui-common';
+import { BreadcrumbComponent, BreadcrumbItem, SnackbarService, SpinnerComponent, TextInputComponent, TextInputLogic } from '@hcworkspace/ecui/ui-common';
 import { FieldUtils, TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
-import { TranslocoService } from '@jsverse/transloco';
+import { TranslocoService, TranslocoDirective } from '@jsverse/transloco';
 import { Subject } from 'rxjs';
 import { take, takeUntil } from 'rxjs/operators';
 import { LabEqItem } from '../../models/labeqitemrow';
@@ -11,11 +11,13 @@ import { LabEqDbTableDefinition, TableType } from '../../models/tables';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { TitleBarMode, TitleBarService } from '@hcworkspace/ecui/ui-common';
 
+import { LabEqDbTableComponent } from '../../components/labeq-db-table/labeq-db-table.component';
+
 @Component({
   selector: 'twineworkspace-labeqdb-tables',
   templateUrl: './db-tables-container.html',
   styleUrls: ['./db-tables-container.scss'],
-  standalone: false
+  imports: [TranslocoDirective, BreadcrumbComponent, TextInputComponent, LabEqDbTableComponent, SpinnerComponent]
 })
 export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
   readonly breadcrumbItems: BreadcrumbItem[] = [];
@@ -80,7 +82,7 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
       else {
         this.labEqDbsFacade.databases$.pipe(take(1)).subscribe(databases => {
           if (databases) {
-            let database = databases.firstOrDefault(db => db.id === idAndType.databaseId);
+            let database = databases.find(db => db.id === idAndType.databaseId);
             this.setDatabase(database);
           }
         });
@@ -191,7 +193,7 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
           newName = false;
         }
         if (
-          this.databases.any(p => FieldUtils.sameLocaleLowerCase(p.name.trim(), lower) && newName)
+          this.databases.some(p => FieldUtils.sameLocaleLowerCase(p.name.trim(), lower) && newName)
         ) {
           this.databaseNameLogic.errorCode = "nameAlreadyExists2";
           return false;

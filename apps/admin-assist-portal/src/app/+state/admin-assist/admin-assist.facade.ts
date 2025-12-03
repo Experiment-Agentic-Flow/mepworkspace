@@ -1,0 +1,27 @@
+import { Injectable } from "@angular/core";
+import { Store } from "@ngrx/store";
+import { adminAssistQuery } from "./admin-assist.selector";
+import { AdminAssistState } from "./admin-assist.reducer";
+import { AdminAssistActionTypes, LoadDistributorSummary, SearchDistributorBranches } from "./admin-assist.actions";
+import { Actions, ofType } from "@ngrx/effects";
+import { SearchDistributorBranches as SearchDistributorBranchesRequest } from "../../models/requests/search-distributor-branches.model";
+
+@Injectable({
+  providedIn: 'root',
+})
+export class AdminAssistFacade {
+  distributorSummary$ = this.store.select(adminAssistQuery.getDistributorSummary);
+  companySearchResults$ = this.store.select(adminAssistQuery.getCompanySearchResults);
+  isLoadDistributorSummaryFailure$ = this.actions$.pipe(ofType(AdminAssistActionTypes.LoadDistributorSummaryFailure));
+  isSearchDistributorBranchesFailure$ = this.actions$.pipe(ofType(AdminAssistActionTypes.SearchDistributorBranchesFailure));
+
+  constructor(private store: Store<{ state: AdminAssistState }>, private actions$: Actions) {}
+
+  getDistributorSummary() {
+    this.store.dispatch(new LoadDistributorSummary());
+  }
+
+  searchDistributorBranches(request: SearchDistributorBranchesRequest) {
+    this.store.dispatch(new SearchDistributorBranches(request));
+  }
+}

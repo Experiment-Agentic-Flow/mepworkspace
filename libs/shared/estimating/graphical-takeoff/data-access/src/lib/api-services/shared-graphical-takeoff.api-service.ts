@@ -4,7 +4,11 @@ import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { CountTakeoffAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
-import { SharedGraphicalTakeoffApi, TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import {
+  ExportDrawingOptions,
+  SharedGraphicalTakeoffApi,
+  TakeoffInProgress,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   CanvasTool,
   DrawingViewport,
@@ -46,7 +50,7 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
       return undefined;
     }
 
-    return this.annotationQuantityProcessor.getGroupQuantities(group, true);
+    return this.annotationQuantityProcessor.getGroupQuantities(group);
   });
 
   takeoffQtyOrLinkChanged$ = this.sharedGraphicalTakeoffFacade.takeoffQtyOrLinkChanged$;
@@ -135,6 +139,14 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
     this.sharedGraphicalTakeoffFacade.selectAnnotationsByMeasurementIdsOnDrawing(measurementIds, drawingId, isExternal);
   }
 
+  highlightMeasurementOnHover(measurementId: string): void {
+    this.sharedGraphicalTakeoffFacade.highlightMeasurementOnHover(measurementId);
+  }
+
+  clearMeasurementHighlight(): void {
+    this.sharedGraphicalTakeoffFacade.clearMeasurementHighlight();
+  }
+
   setMergeMode(mergeMode: boolean): void {
     this.sharedGraphicalTakeoffFacade.setMergeMode(mergeMode);
   }
@@ -183,8 +195,8 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
     this.sharedGraphicalTakeoffFacade.closeRightCanvasPanel(idOfPanelToClose);
   }
 
-  exportDrawings(drawingIds: string[], estimateName: string): Promise<void> {
-    return this.exportService.exportDrawings(drawingIds, estimateName);
+  exportDrawings(drawingIds: string[], options: ExportDrawingOptions): Promise<void> {
+    return this.exportService.exportDrawings(drawingIds, options);
   }
 
   cancelSelectionRectangle(rectangleId: string): void {

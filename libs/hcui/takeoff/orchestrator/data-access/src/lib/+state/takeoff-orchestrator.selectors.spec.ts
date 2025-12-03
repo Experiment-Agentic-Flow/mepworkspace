@@ -60,4 +60,22 @@ describe('TakeoffOrchestrator Selectors', () => {
 
     expect(result).toEqual(deleteErrorInformation);
   });
+
+  it("getTakeoffAnnotationGroups() should return the value of 'takeoffAnnotationGroups'", () => {
+    const expected = [
+      { id: 'group-1', annotations: [], drawingId: 'drawing-1', estimateLineItemId: 'item-1' },
+      { id: 'group-2', annotations: [], drawingId: 'drawing-2', estimateLineItemId: 'item-2' },
+    ];
+    const storeState = { takeoffOrchestrator: { takeoffAnnotationGroups: expected } };
+    const result = takeoffOrchestratorQuery.getTakeoffAnnotationGroups(storeState);
+
+    expect(result).toEqual(expected);
+  });
+
+  it('getTakeoffAnnotationGroups() should return empty array when no annotation groups exist', () => {
+    const storeState = { takeoffOrchestrator: { takeoffAnnotationGroups: [] } };
+    const result = takeoffOrchestratorQuery.getTakeoffAnnotationGroups(storeState);
+
+    expect(result).toEqual([]);
+  });
 });

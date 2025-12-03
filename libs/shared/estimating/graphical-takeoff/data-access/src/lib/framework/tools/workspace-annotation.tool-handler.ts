@@ -1,3 +1,4 @@
+import { inject } from '@angular/core';
 import {
   ActionType,
   SCALE_TO_BE_CALIBRATED_ID,
@@ -8,19 +9,13 @@ import {
   FabricWorkspaceAnnotation,
   scaleCalibrationToolName,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import AnnotationSaveProcessor from '../core/annotation-save-processor';
 import Utilities from '../core/utilities';
 import { CanvasToolHandler } from './tool.handler';
 
 export abstract class WorkspaceAnnotationToolHandler extends CanvasToolHandler {
-  constructor(
-    protected annotationSaveProcessor: AnnotationSaveProcessor,
-    protected utilities: Utilities,
-    sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade
-  ) {
-    super(sharedGraphicalTakeoffFacade);
-  }
+  protected readonly annotationSaveProcessor = inject(AnnotationSaveProcessor);
+  protected readonly utilities = inject(Utilities);
 
   protected endWorkspaceRun(workspace: FabricWorkspaceAnnotation) {
     this.resetToolState();

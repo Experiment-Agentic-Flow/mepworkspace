@@ -39,6 +39,8 @@ export interface IEnvironment {
   readonly trimbleConnectEnvironment: string;
   readonly psetsURI: string;
   readonly mantaEmailServiceURI: string;
+  readonly cmsAuthUrl: string;
+  readonly agentName: string;
 }
 
 interface IEnvironmentFeatures {
@@ -86,4 +88,6 @@ export class IEnvironmentTest implements IEnvironment {
   trimbleConnectEnvironment = null;
   psetsURI = null;
   mantaEmailServiceURI = null;
+  cmsAuthUrl = null;
+  agentName = null;
 }

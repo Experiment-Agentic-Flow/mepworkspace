@@ -18,6 +18,7 @@ describe('GroupSortPanelComponent', () => {
   beforeEach(async() => {
     await TestBed.configureTestingModule({
       imports: [
+        GroupSortPanelComponent, GroupSortRowComponent,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
@@ -27,9 +28,6 @@ describe('GroupSortPanelComponent', () => {
         }),
         UiCommonModule
       ],
-      declarations: [GroupSortPanelComponent, GroupSortRowComponent],
-      providers: [
-      ]
     }).compileComponents();
   });
 

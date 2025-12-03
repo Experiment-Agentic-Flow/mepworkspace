@@ -1,14 +1,4 @@
-import {
-  Component,
-  ElementRef,
-  EventEmitter,
-  Inject,
-  Input,
-  OnDestroy,
-  OnInit,
-  Output,
-  ViewChild,
-} from '@angular/core';
+import { Component, ElementRef, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Region } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
@@ -28,20 +18,19 @@ import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { NO_PROJECT, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { hasInvalidCharactersInName } from '@hcworkspace/shared/platform/projects/utilities/connect-folder-name-validator';
-import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 import { TranslocoService } from '@jsverse/transloco';
 import { locale } from 'devextreme/localization';
 import { Guid } from 'guid-typescript';
 import { cloneDeep } from 'lodash';
 import { Observable } from 'rxjs';
-import { switchMap, take, takeWhile } from 'rxjs/operators';
+import { take, takeWhile } from 'rxjs/operators';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { FeatureFlags } from '../../../../../estimates-flags';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 import { HcuiMcaaApi } from '@hcworkspace/hcui/mcaa/api';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
-import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'mep-manage-estimate',
@@ -92,7 +81,6 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   trimbleConnectLicenseId: string;
   lastCreatedEstimateId: string;
   userId: string;
-  customerId: string;
 
   constructor(
     private formBuilder: FormBuilder,
@@ -104,9 +92,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     private applicationSettingsApi: ApplicationSettingsApi,
     private projectsApi: ProjectsApi,
     private hcuiWbsApi: HcuiWbsApi,
-
     private industriesApi: IndustriesApi,
-    @Inject(ENVIRONMENT_TYPE) private environmentType: string
   ) {
     this.isAlive = true;
     this.featureFlagsApi.isUkLicenseFlag$.pipe(take(1)).subscribe((isUkLicense) => (this.isUkLicense = isUkLicense));
@@ -149,7 +135,6 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
 
     this.applicationSettingsApi.applicationSettings$.pipe(take(1)).subscribe((companySettings) => {
       this.region = companySettings.region;
-      this.customerId = companySettings.tenant;
 
       this.setAvailableIndustries();
       this.loadPreviousIndustry();
@@ -436,7 +421,8 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
         generateNewProject: generateNewProject,
         projectInfo: projectInfo,
         templateEstimateId: this.selectedTemplateEstimateInfo?.id,
-        customerForest: `${this.WBS_CUSTOMER_KEY}_${this.customerId}_${this.environmentType}`,
+        customerForest: this.hcuiWbsApi.customerForestId(),
+        supportMoreWBS: this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_SupportMoreWBS)()
       });
       this.storeSelectedIndustry();
     } else {

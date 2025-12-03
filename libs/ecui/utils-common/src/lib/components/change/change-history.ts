@@ -119,7 +119,7 @@ export class ChangeHelper {
   }
 
   refreshChanges(groupId: string) {
-    const group = this.groups.firstOrDefault(g => g.id === groupId);
+    const group = this.groups.find(g => g.id === groupId);
     if (group) {
         this.updateChangesForGroup(group);
     }
@@ -143,12 +143,12 @@ export class ChangeHelper {
             changes = changes.filter(cm => cm.objectId === this.selectedItems[0].id);
           else {
             multiSelection = true;
-            changes = changes.filter(cm => this.selectedItems.any(item => cm.objectId === item.id));
+            changes = changes.filter(cm => this.selectedItems.some(item => cm.objectId === item.id));
           }
         }
         // Then filter by field
         if (group.selectedFilter) {
-            changes = changes.filter(filter => filter.values && filter.values.any(v => v.fieldName === group.selectedFilter));
+            changes = changes.filter(filter => filter.values && filter.values.some(v => v.fieldName === group.selectedFilter));
         }
         changes = changes.sort((a, b) => {
             const t1 = a.dateOfChange.getTime();
@@ -163,7 +163,7 @@ export class ChangeHelper {
       if ( ! multiSelection) {
         this.load(cm.changeHistoryRow, cm);
       } else {
-        const selectedItem = this.selectedItems.firstOrDefault(item => cm.objectId === item.id);
+        const selectedItem = this.selectedItems.find(item => cm.objectId === item.id);
         this.load(cm.changeHistoryRow, cm, selectedItem?.label);
       }
       changeHistoryRows.push(cm.changeHistoryRow);
@@ -194,7 +194,7 @@ export class ChangeHelper {
     changeHistoryRow.changeMethodText = cm.changeMethodText;
     //changeHistoryRow.changedEntityDescripOrName = cm.changedEntityDescripOrName;
 
-    let fieldChange = cm.values.firstOrDefault(v => v.fieldName === cm.baseFieldName);
+    let fieldChange = cm.values.find(v => v.fieldName === cm.baseFieldName);
 
     if (fieldChange) {
       changeHistoryRow.baseEntry = new ChangeHistoryRowEntry(fieldChange.fieldDisplayName, fieldChange.formatFromValue(), fieldChange.formatToValue());

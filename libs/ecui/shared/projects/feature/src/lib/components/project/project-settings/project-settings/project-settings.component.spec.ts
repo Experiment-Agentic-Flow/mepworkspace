@@ -79,10 +79,10 @@ xdescribe('ProjectSettingsComponent', () => {
         }),
         TranslocoLocaleModule,
         HttpClientTestingModule,
-        FormsModule
-      ],
-      declarations: [
+        FormsModule,
         FormatDatePipe,
+      ],
+      declarations: [        
         ProjectSettingsComponent,
         MockComponent(ProjectMemberComponent),
         MockComponent(TextInputComponent),

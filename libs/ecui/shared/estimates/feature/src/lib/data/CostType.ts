@@ -5,9 +5,8 @@ import { ViewRecParent } from '@hcworkspace/ecui/ui-common'
 import { FieldValueRec, FlagField, TrackableChangeUpdate } from "@hcworkspace/ecui/utils-common";
 import { RepositoryById } from  "@hcworkspace/ecui/utils-common";
 import { TypeId } from './TypeId'
-import { CostType as CostTypeVM } from '@hcworkspace/ecui/shared/cost-types/data-access';
-import { CostTypeFlags, CostCategory } from '@hcworkspace/ecui/shared/cost-library/data-access'
-
+import { CostType as CostTypeVM } from '@hcworkspace/ecui/shared/cost-types/model';
+import { CostTypeFlags, CostCategory } from '@hcworkspace/ecui/shared/cost-types/model';
 
 export class CostTypeBase extends EstimatingEntity {
     public name: string;
@@ -52,7 +51,6 @@ export class CostType extends CostTypeBase implements FieldValueRec, ViewRecPare
     // So any value in these cost items is contributing to the total for the estimate.
     public costItems: RepositoryById<CostItem>;
 
-    public estimate: Estimate;
 
     constructor(estimateOrEstimateId: string | Estimate, id: string, name: string, code: string, costTypeFlags?: CostTypeFlags) {
         super(estimateOrEstimateId, CostType.typeId, id)
@@ -81,27 +79,6 @@ export class CostType extends CostTypeBase implements FieldValueRec, ViewRecPare
         }*/
     }
 
-    // static promoteJSONRec(record: object, estimate: Estimate | undefined): CostType {
-    //     let costType = record as CostType;
-
-    //     if (typeof (record["id"]) == "number")
-    //         record["id"] = record["id"].toString();
-
-    //     Object.setPrototypeOf(costType, CostType.prototype);
-
-    //     if (estimate != undefined) {
-    //         costType.estimate = estimate;
-    //         costType.estimateId = estimate.id;
-    //     }
-
-    //     costType.typeId = CostType.typeId;
-    //     //costType.groupType = ViewRecGroupType.None;
-
-    //     costType.initialize()
-
-    //     return costType;
-    // }
-
     private static defaultCostType: CostType;
     private static defaultCostTypeObject: object;
 
@@ -109,7 +86,6 @@ export class CostType extends CostTypeBase implements FieldValueRec, ViewRecPare
     // also a record that contains only the basic fields (be they properties or actual field)).
     // In C#, properties of a class are enumerable, but not so in Typescript/Javascript.
     // So defaultObjectKeys() uses the defaultObhect to get a list of field names.
-
     private static setUpCostTypeDefaults() {
         const defaultEstimatingEntity = EstimatingEntity.defaultRecord();
         const defaultRec = { ...defaultEstimatingEntity } as CostType;
@@ -174,14 +150,6 @@ export class CostType extends CostTypeBase implements FieldValueRec, ViewRecPare
         return CostType.defaultCostType;
     }
 
-    /* Uncomment if used
-    static defaultObject(): object {
-        if (CostType.defaultCostTypeObject === undefined)
-            CostType.setUpCostTypeDefaults();
-
-        return CostType.defaultCostTypeObject;
-    }*/
-
     static defaultObjectKeys(): string[] {
         if (CostType.defaultCostTypeObject === undefined)
             CostType.setUpCostTypeDefaults();
@@ -218,45 +186,6 @@ export class CostType extends CostTypeBase implements FieldValueRec, ViewRecPare
             else if (!sparse)
                 this[key] = defaultCostType[key];
         });
-
-
-        if ( ! this.costCategory) {
-            this.costCategory = CostType.iconNameToCostCategory(this.iconName);
-        }
-
-        // TODO: remove this hack at some point, we added a flag that existing costTypes don't have set
-        if ( this.displayNameCostAdjustment === "Adjustment") {
-            this.displayNameCostAdjustment = "Cost Adjustment";
-        }
-
-        if ( ! this.displayNameCostAdjustmentMethod) {
-          this.displayNameCostAdjustment = "Adjustment Method";
-        }        
-
-        // TODO: remove this when displayNameConversionUnit is established
-        if (this.costCategory === "labor" || this.costCategory === "equipment" || this.costCategory === "subcontractor")
-            this.displayNameConversionUnit = "Productivity Unit";
-
-        // TODO: remove this hack at some point, we added a flag that existing costTypes don't have set
-        // TODO: Uncomment if used
-        if (this.isMaterialCostType && (this.conversionFlags & CostTypeFlags.QuantityIsNotTotalizable) === 0) {
-            this.conversionFlags = this.conversionFlags | CostTypeFlags.QuantityIsNotTotalizable;
-        }
-
-        // TODO: remove this hack at some point, we added a flag that existing costTypes don't have set
-        if (this.isMaterialCostType && (this.conversionFlags & CostTypeFlags.HasUnit) === 0) {
-            this.conversionFlags = this.conversionFlags | CostTypeFlags.HasUnit;
-        }
-
-        // TODO: remove this hack at some point, we added a flag that existing costTypes don't have set
-        if (this.isLaborCostType && (this.conversionFlags & CostTypeFlags.HasRate) === 0) {
-            this.conversionFlags = this.conversionFlags | CostTypeFlags.HasRate;
-        }
-
-        // TODO: remove this hack at some point, we added a flag that existing costTypes don't have set
-        if (this.isEquipmentCostType && (this.conversionFlags & CostTypeFlags.HasRate) === 0) {
-            this.conversionFlags = this.conversionFlags | CostTypeFlags.HasRate;
-        }
     }
 
     static decomposeCostKey(key: string): string[] {
@@ -266,14 +195,6 @@ export class CostType extends CostTypeBase implements FieldValueRec, ViewRecPare
     public getAllChildren(typeId: string): CostItem[] {
         return this.costItems.getAll();
     }
-
-    // Does this record satisfy the rules that would allow it to be created in the DB?  If not,
-    // then this record will go in a "pending" list and will get created when it is no longer incomplete
-    // public get isIncomplete(): boolean {
-    //     const noCode = this.code === undefined || this.code === null || this.code === "";
-
-    //     return noCode;
-    // }
 
     // transitional until we fix some names
     get costTypeFlags() {
@@ -327,28 +248,6 @@ export class CostType extends CostTypeBase implements FieldValueRec, ViewRecPare
         return FlagField.testFlag(this.conversionFlags, CostTypeFlags.QuantityIsNotTotalizable);
     }
 
-    public costCategory: string;
-
-    // transitional, to silently repair old data
-    public static iconNameToCostCategory(iconName: string): string {
-        if (iconName === CostTypeVM.iconNames.Labor)
-            return CostCategory.Labor;
-
-        if (iconName === CostTypeVM.iconNames.Equipment)
-            return CostCategory.Equipment;
-
-        if (iconName === CostTypeVM.iconNames.Material)
-            return CostCategory.Material;
-
-        if (iconName === CostTypeVM.iconNames.Subcontractor)
-            return CostCategory.Subcontractor;
-
-        if (iconName === CostTypeVM.iconNames.Other)
-            return CostCategory.Other;
-
-        return CostCategory.None;
-    }
-
     get isLaborCostType(): boolean {
         return this.costCategory === CostCategory.Labor;
     }
@@ -373,163 +272,19 @@ export class CostType extends CostTypeBase implements FieldValueRec, ViewRecPare
       return costType.costCategory === CostCategory.Labor || costType.costCategory === CostCategory.Equipment || costType.costCategory === CostCategory.Subcontractor; 
     }
 
-    // public getDefaultDescriptionOrName(): { fieldName: string, value: string } | undefined {
-    //     let name = "(new Cost Type item)";// TODO: nomenclature
-    //     return { fieldName: CostType.nameof("name"), value: name };
-    // }
-
-    // Under SQL, records were given a negative pseudo-id when created on the client and then when pushed up to SQL we would
-    // exclude the id in the sent data and wait for the returned actually id SQL assigned.  We did this for performance reasons mainly
-    // on the costItem, which was a separate record under SQL and we could not afford to make the user wait for record creation.
-    // Then when SQL returned with tha actual id, idChanged would be called to convert our pseudo-id to the actual SQL id assigned.
-    // Not sure if we will need this under Mongo, assuming we can just create our own guid as the id using 'guid-typescript'.
-    // public idChanged(idOriginal: string, idNew: string) {
-    //     // if (idNew != idOriginal) {
-    //     //     if (this.estimate) {
-    //     //         this.estimate.costTypes.forEach(ct => {
-    //     //             ct.costItems.forEach(ci => {
-    //     //                 if (ci.costTypeId == idOriginal)
-    //     //                     ci.costTypeId = idNew;
-    //     //             });
-    //     //         });
-
-    //     //         this.estimate.costTypes.removeById(idOriginal);
-    //     //         this.id = idNew;
-    //     //         this.estimate.costTypes.add(this);
-    //     //     }
-    //     // }
-    // }
-
-    // This can be called before a record field is changed by the user to make sure that the change does not cause a
-    // the records unique key fields(s) to be identical to another record, in which case the change can be rejected.
-    // public uniqueCollisionOnFieldChange(fieldName: string, value: any): boolean {
-    //     let collision = false;
-    //     if (!this.estimate)
-    //         return false;
-
-    //     let allCostTypes = this.estimate.costTypes.getAll();
-
-    //     if (fieldName != CostType.nameof("code"))
-    //         return false;
-
-    //     let code = value;
-
-    //     if (code == "")
-    //         return false;
-
-    //     collision = allCostTypes.any(costType => { return costType.id !== this.id && costType.code == code; });
-
-    //     return collision;
-    // }
-
-    //connectCostItemsToEstimateItem(estimateItem: EstimateItem) {
-    //    if (!estimateItem.costItems)
-    //        estimateItem.costItems = {};
-
-    //    for (let costItemProp in this._costItems) {
-    //        let costItem = this._costItems[costItemProp] as CostItem;
-
-    //        if (costItem.costType == null)
-    //            continue;
-
-    //        if (costItem.itemId === estimateItem.id) {
-    //            costItem.estimateItem = estimateItem;
-    //            estimateItem.costItems[costItem.costType.code] = costItem;
-    //        }
-    //    }
-    //}
-
     public recalcOnFieldChange(fieldNameChanged: string, oldValue: any, newValue: any): TrackableChangeUpdate {
       const trackableChangeUpdate = new TrackableChangeUpdate(this.id, this.typeId, fieldNameChanged, oldValue, newValue);
           
       return trackableChangeUpdate;
     }
 
-    // get hasHours(): boolean {
-    //     return (this.costTypeFlags & CostTypeFlags.HasProdAndHours) != 0;
-    // }
-
-    //get hasProductivities(): boolean {
-    //    return (this.costTypeFlags & CostTypeFlags.HasProdAndHours) != 0;
-    //}
-
-    // get hasRates(): boolean {
-    //     return (this.costTypeFlags & CostTypeFlags.HasRate) != 0;
-    // }
-
-    // get hasMaterialQuantity(): boolean {
-    //     return (this.costTypeFlags & CostTypeFlags.HasMaterialQuantity) != 0;
-    // }
-
-    // get hasTotalizableQuantity(): boolean {
-    //      return (this.costTypeFlags & CostTypeFlags.QuantityIsTotalizable) != 0;
-    // }
-    //DVRBCB
-    // get isLaborCostType(): boolean {
-    //     if (this.code == "Labor")// TODO: remove, this is temp
-    //         return true;
-
-    //     return (this.costTypeFlags & CostTypeFlags.IsLaborCostType) != 0;
-    // }
-    // get isMaterialCostType(): boolean {
-    //     if (this.code == "Material")// TODO: remove, this is temp
-    //         return true;
-
-    //     return (this.costTypeFlags & CostTypeFlags.IsMaterialCostType) != 0;
-    // }
-    // get isEquipmentCostType(): boolean {
-    //     if (this.code == "Equipment")// TODO: remove, this is temp
-    //         return true;
-    //     return (this.costTypeFlags & CostTypeFlags.IsEquipmentCostType) != 0;
-    // }
-    // get isSubcontractorCostType(): boolean {
-    //     if (this.code == "Subcontractor") // TODO: remove, this is temp
-    //         return true;
-    //     return (this.costTypeFlags & CostTypeFlags.IsSubcontractorCostType) != 0;
-    // }
-    // get isOtherCostType(): boolean {
-    //     if (this.code == "Other" || this.code == "User")// TODO: remove, this is temp
-    //         return true;
-    //     return (this.costTypeFlags & CostTypeFlags.IsOtherCostType) != 0;
-    // }
-
-    // satisfy IFieldValueRec
     setFieldValue(fieldName: string, value: any): any {
-        //return FieldUtils.setValueFromPropertyPath(this, fieldName, value);
         this[fieldName] = value;
         return value;
     }
 
-    // satisfy IFieldValueRec
     getFieldValue(fieldName: string): any {
-        //return FieldUtils.getValueFromPropertyPath(this, fieldName);
         return this[fieldName];
     }
-
-    // // satisfy ViewRecParent
-    // getFieldInfoList(typeId: string): FieldInfo[] {
-
-    //     if (typeId == CostItem.typeId)
-    //         return this.getTypeFieldInfos();
-
-    //     return [];
-    // }
-
-    // // return a list of fields that this type of record has - this is mainly for view editing and also error message nomanclature
-    // getTypeFieldInfos(): FieldInfo[] {
-    //     return EstimateFieldsLoader.getCostTypeFieldInfos(this.estimate.getFieldInfoTemplatesByTypeId(TypeId.CostType));
-    // }
-
-    // // is the given field on this item in the incomplete state
-    // isFieldIncomplete(fieldName: string): boolean {
-    //     if (fieldName === CostType.nameof("code")) {
-    //         if (this.isIncomplete) {
-    //             if (!this.code)
-    //                 return true;
-    //         }
-    //     }
-
-    //     return false;
-    // }
 }
 

@@ -48,7 +48,7 @@ export class FormatParse {
 
         localeFormats._locale = locale;
 
-        let booleanText = localeFormats._booleanTextMap.firstOrDefault(btm => btm.locale == locale);
+        let booleanText = localeFormats._booleanTextMap.find(btm => btm.locale == locale);
         if ( ! booleanText)
             booleanText = localeFormats._booleanTextFallback;
 
@@ -65,7 +65,7 @@ export class FormatParse {
         const translationForLocale = translation.getTranslation(locale);
         
         const entry = { locale: locale, trueText: translationForLocale["true"], falseText: translationForLocale["false"], yesText: translationForLocale["yes"], noText: translationForLocale["no"] };
-        const match = localeFormats._booleanTextMap.firstOrDefault(e => e.locale === locale);
+        const match = localeFormats._booleanTextMap.find(e => e.locale === locale);
         if (match)
             localeFormats._booleanTextMap.remove(match);
 
@@ -379,7 +379,7 @@ export class FormatParse {
         if (fieldFormat.fieldFormatMode === FieldFormatMode.BooleanText) {
             let entry = localeFormats._booleanText;
             if (fieldFormat.localeOverride) {
-                const localeEntryEntry = localeFormats._booleanTextMap.firstOrDefault(btm => btm.locale === fieldFormat.localeOverride);
+                const localeEntryEntry = localeFormats._booleanTextMap.find(btm => btm.locale === fieldFormat.localeOverride);
 
                 if (localeEntryEntry)
                     entry = localeEntryEntry;

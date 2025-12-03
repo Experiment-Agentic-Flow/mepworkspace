@@ -5,11 +5,13 @@ import { takeUntil } from "rxjs/operators";
 import { LabEqCrewDto, LabEqDbsFacade, LabEqTradeDto, LabEqType } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 import { FeatureFlagsApi } from "@hcworkspace/shared/feature-flags/api";
 
+import { LabEqCrewFleetComponent } from "../../components/labeq-crewfleet/labeq-crewfleet.component";
+
 @Component({
   selector: "twineworkspace-labeqdb-fleet-container",
   templateUrl: "./labeq-fleet-container.component.html",
   styleUrls: ["./labeq-fleet-container.component.scss"],
-  standalone: false
+  imports: [LabEqCrewFleetComponent]
 })
 export class LabEqFleetContainerComponent implements OnDestroy, OnInit {
   unsubscribe = new Subject<void>();
@@ -49,7 +51,7 @@ export class LabEqFleetContainerComponent implements OnDestroy, OnInit {
   }
 
   fleetsLoaded(fleetId: string, fleets: LabEqCrewDto[]) {
-    this.fleet = fleets.firstOrDefault(fleet => fleet.id == fleetId);
+    this.fleet = fleets.find(fleet => fleet.id == fleetId);
     this.filterPieces();
   }
 

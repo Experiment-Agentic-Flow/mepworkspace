@@ -17,8 +17,8 @@ import {
   ItemUpdate
 } from '@hcworkspace/ecui/shared/cost-library/feature';
 
-import { CostType } from '@hcworkspace/ecui/shared/cost-types/data-access';
-import { CostTypeTemplates } from '@hcworkspace/ecui/shared/cost-types/feature';
+import { CostType } from '@hcworkspace/ecui/shared/cost-types/model';
+import { CostTypeTemplates } from '@hcworkspace/ecui/shared/cost-types/model';
 import { CostLibraryConfig} from '@hcworkspace/ecui/shared/cost-library-service/data-access';
 import {
   MockCostLibraryItemService,

@@ -3,6 +3,7 @@
   id="mepGrid"
   [mepGridOptions]="gridOptions"
   [dataSource]="gridOptions?.dataSource"
+  [columns]="gridOptions?.columns"
   [scrolling]="gridOptions?.scrolling"
   (onSelectionChanged)="onSelectionChanged($event)"
   (onContentReady)="onGridContentReady($event)"
@@ -95,4 +96,14 @@
     (clearSelectionClicked)="onClearGridSelection()"
   >
   </mep-grid-items-count>
+</ng-template>
+
+<ng-template #filtersCountTemplate>
+  @if (filtersCount() > 0) {
+    <mep-grid-filters-count
+      [filtersCount]="filtersCount()"
+      (clearFiltersClicked)="onClearFilters()"
+    >
+    </mep-grid-filters-count>
+  }
 </ng-template>

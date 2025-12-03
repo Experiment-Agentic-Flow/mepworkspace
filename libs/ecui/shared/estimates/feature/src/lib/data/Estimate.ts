@@ -135,7 +135,7 @@ export class Estimate extends EstimateBase implements ViewRecParent {
 
         let wbsHierarchy = wbsTypeOrHierarchy instanceof WbsHierarchy ? wbsTypeOrHierarchy : wbsTypeOrHierarchy.wbsHierarchy;
         const ids = [wbsHierarchy.id, ...wbsHierarchy.wbsTypes.map(wt => wt.id)];
-        if (this.estimateInfo.sections.wbs.alternateWbsTypeIds.any(id => ids.indexOf(id) >= 0))
+        if (this.estimateInfo.sections.wbs.alternateWbsTypeIds.some(id => ids.indexOf(id) >= 0))
             return true;
         
         return false;
@@ -157,7 +157,7 @@ export class Estimate extends EstimateBase implements ViewRecParent {
     }
 
     public get totalsPageItemNetCostId(): string {
-        const netCost = this.totalsPageItems.firstOrDefault(tpi => tpi.isNetCosts);
+        const netCost = this.totalsPageItems.find(tpi => tpi.isNetCosts);
         if (netCost)        
             return netCost.id;
         
@@ -165,7 +165,7 @@ export class Estimate extends EstimateBase implements ViewRecParent {
     }
 
     public get totalsPageItemGrandTotalId(): string {
-        const grandTotal = this.totalsPageItems.firstOrDefault(tpi => tpi.isGrandTotal);
+        const grandTotal = this.totalsPageItems.find(tpi => tpi.isGrandTotal);
         if (grandTotal)        
             return grandTotal.id;
         
@@ -460,7 +460,7 @@ export class Estimate extends EstimateBase implements ViewRecParent {
     }
 
     getWbsTypeByCode(code: string): WbsType | undefined {
-        return this.wbsTypes.firstOrDefault(wt => wt.code === code);
+        return this.wbsTypes.find(wt => wt.code === code);
     }
 
     private addEstimatingEntity(estimate: Estimate, entity: EstimatingEntity) {
@@ -495,16 +495,16 @@ export class Estimate extends EstimateBase implements ViewRecParent {
     getCostTypeByCode(code: string): CostType | undefined {
         const parts = code.split("@");
         code = parts[0];
-        const costType = this.costTypes.firstOrDefault(ct => ct.code === code);
+        const costType = this.costTypes.find(ct => ct.code === code);
         return costType;
     }
 
     public getDefaultCostType(): CostType | undefined {
-        return this.costTypes.firstOrDefault(ct => ct.isDefaultType);
+        return this.costTypes.find(ct => ct.isDefaultType);
     }
 
     public getKeyWbsType(): WbsType | undefined {
-        return this.wbsTypes.firstOrDefault(wbsType => wbsType.isKeyType);
+        return this.wbsTypes.find(wbsType => wbsType.isKeyType);
     }
 
     public get keyWbsTypeFieldName(): string {
@@ -599,7 +599,7 @@ export class Estimate extends EstimateBase implements ViewRecParent {
         // pick the bottom level of the first hierarchy found
         wbsTypes.forEach(wbsType => {
             if (!wbsTypeMakeDefault) {
-                const hasChildWbsType = wbsTypes.firstOrDefault(wt => wt.parentWbsType === wbsType);
+                const hasChildWbsType = wbsTypes.find(wt => wt.parentWbsType === wbsType);
 
                 if (!hasChildWbsType && wbsType.parentWbsType)
                     wbsTypeMakeDefault = wbsType;
@@ -687,7 +687,7 @@ export class Estimate extends EstimateBase implements ViewRecParent {
             if (wbsItems.length !== wbsTypes.length) {
                 const wbsTypesMissing: WbsType[] = [];
                 wbsTypes.forEach(wbsType => {
-                    const found = wbsItems.firstOrDefault(wbsItem => wbsType.id === wbsItem.wbsTypeId);
+                    const found = wbsItems.find(wbsItem => wbsType.id === wbsItem.wbsTypeId);
                     if (!found)
                         wbsTypesMissing.push(wbsType);
                 });
@@ -807,7 +807,7 @@ export class Estimate extends EstimateBase implements ViewRecParent {
 
         if (recTypeId === TypeId.TotalsPageRowItem) {
             const items = TotalsPageRowItem.generateFromEstimate(this);
-            return items.firstOrDefault(i => i.id === itemId);
+            return items.find(i => i.id === itemId);
         }
 
         const rep = this.getRepositoryByTypeId(recTypeId);

@@ -284,18 +284,12 @@ describe('MEPToolbarItem', () => {
       expect(toolbarItem.location).toEqual('before');
     });
 
-    it('should return a toolbar separator with location set to after when specified', () => {
-      const toolbarItem = getToolbarSeparator('after');
+    it('should maintain configured options over their defaults', () => {
+      const toolbarItem = getToolbarSeparator({ location: 'after', isVisible: signal(false) });
 
       expect(toolbarItem.template).toEqual('toolbarSeparator');
       expect(toolbarItem.location).toEqual('after');
-    });
-
-    it('should return a toolbar separator with location set to before when explicitly specified', () => {
-      const toolbarItem = getToolbarSeparator('before');
-
-      expect(toolbarItem.template).toEqual('toolbarSeparator');
-      expect(toolbarItem.location).toEqual('before');
+      expect(toolbarItem.isVisible()).toEqual(false);
     });
   });
 });

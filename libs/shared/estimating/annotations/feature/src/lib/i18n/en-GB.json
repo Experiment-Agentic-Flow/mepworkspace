@@ -15,7 +15,9 @@
     "estimatingFilters": "Estimating Filters",
     "estimatingFiltersEnabledWarning": "While Estimating filters are active, LiveCount filters will be disabled. To enable the use of LiveCount filters, please switch Estimating filters off.",
     "takeoff": "Takeoff",
-    "workspaces": "Workspaces"
+    "workspaces": "Workspaces",
+    "pathways": "Pathways",
+    "avoidanceAreas": "Avoidance Areas"
   },
   "views": {
     "views": "Views"
@@ -54,6 +56,7 @@
     "connectedLine": "Length",
     "pathway": "Pathway",
     "connectedPolygon": "Polygon",
+    "avoidanceArea": "Avoidance Area",
     "areaAnnotation": "Area",
     "rectangle": "Rectangle",
     "circle": "Circle",
@@ -94,8 +97,14 @@
     "highlighter-label": "Highlighter",
     "selectAnyAnnotation": "Select any annotation on the drawing to see its style, layer and properties.",
     "selectSingleAnnotationGroup": "Multiple annotation groups have been selected. Select a single annotation group to see its style, layer and properties.",
+    "description": "Description",
+    "requiredDescription": "Description is required",
     "pathwayDescription": "Description",
-    "pathwayDescriptionRequired": "Description is required"
+    "pathwayDescriptionRequired": "Description is required",
+    "pathwayContents": "Pathway contents",
+    "yes": "Yes",
+    "no": "No",
+    "noMeasurements": "No measurements"
   },
   "canvas": {
     "flyout": {

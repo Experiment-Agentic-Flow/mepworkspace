@@ -4,6 +4,9 @@ import { DomSanitizer } from '@angular/platform-browser';
 import { BehaviorSubject } from 'rxjs';
 import { HomePageComponent } from './home-page.component';
 import { MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { SidebarFacade } from '@hcworkspace/materials-gpt/shared/data-access';
+import { DocumentType } from '@hcworkspace/materials-gpt/shared/model';
+import { ActivatedRoute } from '@angular/router';
 
 const listenToChatUiMock = jest.fn().mockReturnValue(jest.fn());
 jest.mock('@trimble-agentic-external-npm-local/agentic-platform-sdk-iframe-typescript', () => ({
@@ -15,6 +18,7 @@ jest.mock('@trimble-agentic-external-npm-local/agentic-platform-sdk-iframe-types
 class MepAuthenticateFacadeMock {
   sessionTokenSubject = new BehaviorSubject<SessionToken>({ accessToken: '' } as SessionToken);
   sessionToken$ = this.sessionTokenSubject.asObservable();
+  userName$ = new BehaviorSubject<string>('Test User').asObservable();
 }
 
 describe('HomePageComponent', () => {
@@ -23,11 +27,23 @@ describe('HomePageComponent', () => {
   let sanitizer: DomSanitizer;
   let sanitizerSpy: jest.SpyInstance;
   let authFacadeMock: MepAuthenticateFacadeMock;
+  let sidebarFacade: any;
+  let toggleSidebarSubject: import('rxjs').Subject<boolean>;
 
   beforeEach(async () => {
+    const { Subject } = await import('rxjs');
+    toggleSidebarSubject = new Subject<boolean>();
+    sidebarFacade = {
+      toggleSidebar$: toggleSidebarSubject.asObservable(),
+    };
+
     await TestBed.configureTestingModule({
-      declarations: [HomePageComponent],
-      providers: [{ provide: MepAuthenticateFacade, useClass: MepAuthenticateFacadeMock }],
+      imports: [HomePageComponent],
+      providers: [
+        { provide: MepAuthenticateFacade, useClass: MepAuthenticateFacadeMock },
+        { provide: SidebarFacade, useValue: sidebarFacade },
+        { provide: ActivatedRoute, useValue: {} },
+      ],
       schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();
 
@@ -74,13 +90,13 @@ describe('HomePageComponent', () => {
   });
 
   it('provideDocumentType should resolve with empty string if no token', async () => {
-    component['documentType'] = null;
+    component['documentType'] = DocumentType.AllData;
     const result = await component.provideContext();
     expect(result).toEqual({
       context: [
         {
           description: 'documentType',
-          value: null,
+          value: DocumentType.AllData,
         },
       ],
     });
@@ -104,21 +120,17 @@ describe('HomePageComponent', () => {
 
   it('ngOnDestroy unsubscribes', () => {
     fixture.detectChanges();
-    authFacadeMock.sessionTokenSubject.next({ accessToken: 'before' } as SessionToken);
-    expect(component.provideToken()).toBe('before');
     const spyUnsub = jest.fn();
     (component as any).unsubscribeChatUi = spyUnsub;
     component.ngOnDestroy();
     expect(spyUnsub).toHaveBeenCalledTimes(1);
-    authFacadeMock.sessionTokenSubject.next({ accessToken: 'after' } as SessionToken);
-    expect(component.provideToken()).toBe('before');
   });
 
   describe('setContext', () => {
     let component: HomePageComponent;
 
     beforeEach(() => {
-      component = new HomePageComponent({} as any, {} as any);
+      component = new HomePageComponent({} as any, {} as any, {} as any);
     });
 
     it('should set loading to false in provideConfig', () => {

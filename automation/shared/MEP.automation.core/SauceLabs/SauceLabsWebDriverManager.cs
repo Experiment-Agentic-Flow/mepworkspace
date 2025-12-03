@@ -29,16 +29,21 @@ namespace MEP.automation.core.SauceLabs
 
     public void StartSauceLabsSession(WebDriverManager webDriverManager, string driverKey, int horizontalSize = 1920, int verticalSize = 1080)
     {
-      // Load Sauce Labs authentication and configuration settings
-      string filePath = "SauceLabs/SauceLabsSettings.json";
-      string jsonContent = File.ReadAllText(filePath);
-      ConfigRoot config = JsonConvert.DeserializeObject<ConfigRoot>(jsonContent);
+      var config = SauceLabsConfiguration.Instance;
 
-      string username = config.RunSettings.SauceLabs.Username;
-      string accessKey = config.RunSettings.SauceLabs.AccessKey;
-      string platformName = config.RunSettings.PlatformName;
-      string browserVersion = config.RunSettings.BrowserVersion;
-      string screenResolution = config.RunSettings.SauceLabs.screenResolution;
+      // Validate that we have credentials for remote execution
+      if (!config.IsValidForRemoteExecution())
+      {
+        throw new Exception(
+          "SauceLabs configuration is invalid for remote execution. " +
+          "Ensure Username, AccessKey are properly configured in Azure App Config.");
+      }
+
+      string username = config.SauceLabs.Username;
+      string accessKey = config.SauceLabs.AccessKey;
+      string platformName = config.PlatformName;
+      string browserVersion = config.BrowserVersion;
+      string screenResolution = config.SauceLabs.ScreenResolution;
 
       // Retrieve environment configuration
       var env = ConfigurationHelper.EnvironmentConfiguration;
@@ -54,6 +59,7 @@ namespace MEP.automation.core.SauceLabs
       sauceOptions.Add("accessKey", accessKey);
       sauceOptions.Add("screenResolution", screenResolution);
       sauceOptions.Add("build", "LiveCount CICD E2E");
+      sauceOptions.Add("extendedDebugging", true);
 
       // Use the scenario title as the job name for easier identification on Sauce Labs dashboard
       string jobName = (_scenarioContext?.ScenarioInfo?.Title != null)

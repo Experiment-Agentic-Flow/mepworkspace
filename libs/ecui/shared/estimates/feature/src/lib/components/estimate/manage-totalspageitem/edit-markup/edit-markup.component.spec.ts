@@ -6,7 +6,7 @@ import { EditMarkupComponent } from './edit-markup.component';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { NameSearchProvider, NameSearchType, SuggestionSelection, TextInputLogic, ViewConditionInfo, FilterModel, UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { SimpleChange } from '@angular/core';
-import { CostTypeTemplates } from '@hcworkspace/ecui/shared/cost-types/feature';
+import { CostTypeTemplates } from '@hcworkspace/ecui/shared/cost-types/model';
 import { MarkupCalcType, TotalsPageItem, TotalsPageItemType } from '../../../../data/totalspageitem';
 import { UndoRedoStack } from '@hcworkspace/ecui/utils-common';
 

@@ -428,6 +428,44 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
   }
 
   /**
+   * Performs OPFS operations for takeoff item/element deletion
+   * @param id The ID of the item or element to delete
+   * @param parentToUpdate Optional updated parent to replace in OPFS after element deletion
+   * @returns Promise<boolean> indicating whether the OPFS operations were successful
+   * @remarks This method only handles OPFS operations. API calls are handled by the effects layer.
+   */
+  async performTakeoffDeletion(
+    id: string,
+    parentToUpdate?: ConnectFileItem
+  ): Promise<boolean> {
+    const parentId = parentToUpdate?.id;
+    
+    if (parentId) {
+      // Element deletion: delete element and replace parent in OPFS
+      const elementDeleted = await this.deleteEstimateElement(id, parentId);
+      const parentReplaced = parentToUpdate ? await this.replaceEstimateItem(parentToUpdate) : true;
+      
+      if (!elementDeleted || !parentReplaced) {
+        console.error(`Failed to delete element ${id} from OPFS (elementDeleted: ${elementDeleted}, parentReplaced: ${parentReplaced})`);
+        return false;
+      }
+      
+      return true;
+    } else {
+      // Item deletion: delete item and all its elements
+      const itemDeleted = await this.deleteEstimateItem(id);
+      const elementsDeleted = await this.deleteElementsByParentId(id);
+      
+      if (!itemDeleted || !elementsDeleted) {
+        console.error(`Failed to delete item ${id} from OPFS (itemDeleted: ${itemDeleted}, elementsDeleted: ${elementsDeleted})`);
+        return false;
+      }
+      
+      return true;
+    }
+  }
+
+  /**
    * Download connect models from provided model list and save them to OPFS
    * First deletes the estimate subdirectory to ensure clean data
    * @param jobModelsList Array of model objects containing connectFileId and fileDownloadUrl

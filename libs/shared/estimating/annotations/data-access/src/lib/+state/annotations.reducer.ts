@@ -4,6 +4,7 @@ import {
   AnnotationFilterState,
   AnnotationGroup,
   AnnotationGroupSaveObject,
+  AnnotationGroupType,
   CommonContinuationPointProps,
   CommonTakeoffAnnotationProps,
   CrudOperation,
@@ -38,7 +39,6 @@ import {
   deleteTakeoffSuccess,
   discardPendingAnnotationGroup,
   discardPendingAnnotationGroupsByMultiPageId,
-  linkAnnotationSuccess,
   loadDrawingAnnotations,
   loadDrawingAnnotationsSuccess,
   manuallyAlignDrawingsError,
@@ -187,6 +187,12 @@ export function annotationsReducer(
         Object.values(baseFilters.workspaces).forEach((workspace) => {
           workspace.isVisible = false;
         });
+        Object.values(baseFilters.pathways).forEach((pathway) => {
+          pathway.isVisible = false;
+        });
+        Object.values(baseFilters.avoidanceAreas).forEach((area) => {
+          area.isVisible = false;
+        });
 
         state = {
           ...state,
@@ -249,6 +255,7 @@ export function annotationsReducer(
       };
       break;
     }
+
     case commitPendingAnnotationGroups.type: {
       // Moving the pending annotation group to be committed to `annotationGroupsBeingSaved`. If the group was
       // still pending and another save request came in, the newest changes would not be saved to the server (see
@@ -372,6 +379,8 @@ export function annotationsReducer(
       Object.values(baseFilters.users).forEach((x) => (x.isVisible = false));
       Object.values(baseFilters.layers).forEach((x) => (x.isVisible = false));
       Object.values(baseFilters.workspaces).forEach((x) => (x.isVisible = false));
+      Object.values(baseFilters.pathways).forEach((x) => (x.isVisible = false));
+      Object.values(baseFilters.avoidanceAreas).forEach((x) => (x.isVisible = false));
       action.annotationGroups.forEach((group) => {
         if (group.annotations.some((annotation) => annotation.hidden === true)) {
           return;
@@ -397,6 +406,20 @@ export function annotationsReducer(
             baseFilters.workspaces[workspaceLabel].isVisible = true;
           } else {
             baseFilters.workspaces[workspaceLabel] = { checked: true, isVisible: true };
+          }
+        } else if (group.annotations[0].groupType === AnnotationGroupType.pathway) {
+          const { customDescription } = group;
+          if (baseFilters.pathways[customDescription]) {
+            baseFilters.pathways[customDescription].isVisible = true;
+          } else {
+            baseFilters.pathways[customDescription] = { checked: true, isVisible: true };
+          }
+        } else if (group.annotations[0].groupType === AnnotationGroupType.avoidanceArea) {
+          const { customDescription } = group;
+          if (baseFilters.avoidanceAreas[customDescription]) {
+            baseFilters.avoidanceAreas[customDescription].isVisible = true;
+          } else {
+            baseFilters.avoidanceAreas[customDescription] = { checked: true, isVisible: true };
           }
         }
       });
@@ -742,7 +765,6 @@ export function annotationsReducer(
       break;
     }
 
-    case linkAnnotationSuccess.type:
     case AnnotationCommands.syncLinkedAnnotationGroup.type: {
       const annotationGroups = [...state.annotationGroups];
       const linkedAnnotationGroup = annotationGroups.find(

@@ -48,7 +48,7 @@ export abstract class StateService {
     itemDescription: string;
     annotationSourceName: string;
     drawingId: string;
-    annotationGroupToSave?: AnnotationGroup;
+    annotationGroupsToSave?: AnnotationGroup[];
   });
   abstract updateDescriptionsByTakeoffIds(actionPayload: DescriptionByTakeoffIds);
 }

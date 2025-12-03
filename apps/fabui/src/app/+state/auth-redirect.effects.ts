@@ -23,7 +23,7 @@ export class AuthRedirectEffects {
           if (returnUrl) {
             this.router.navigateByUrl(returnUrl);
           } else {
-            this.router.navigate(['/home']);
+            this.router.navigateByUrl('/home');
           }
         })
       ),
@@ -32,7 +32,7 @@ export class AuthRedirectEffects {
 
   loadFeatureFlags$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(MepAuthenticateActionTypes.SessionAcquired),
+      ofType(MepAuthenticateActionTypes.SetToken),
       map(() => FeatureFlagsActions.loadInitialFeatureFlags({ applicationSpecificFeatureFlags: null }))
     )
   );

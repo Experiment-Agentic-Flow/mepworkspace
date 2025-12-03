@@ -31,9 +31,9 @@ export const HELP_TEXT_BLOCKS: HelpTextBlock[] = [
     title: '5. What can be found on this site?',
     text: [
       `Buildable Content is here to support a model-based procurement workflow for commercial mechanical contractors.
-      Design/detailers can download Revit 2024, 2025 and 2026 families (RFA files)
+      Design/detailers can download Revit 2024, 2025, and 2026 families (RFA files)
       and ITM file downloads of products of the manufacturers Ferguson carries.
-      These files are compatible with and can be used immediately in your Revit 2024, 2025 and 2026 or
+      These files are compatible with and can be used immediately in your Revit 2024, 2025, and 2026 or
       Autodesk Fabrication MEP software, respectively, and purchased from Ferguson.`,
     ],
   },

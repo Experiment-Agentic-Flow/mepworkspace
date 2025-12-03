@@ -26,23 +26,21 @@ describe(LabEqCrewFleetComponent.name, () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-            declarations: [
-              LabEqCrewFleetComponent,
-            ],
             imports: [
                 UtilsCommonModule,
                 UiCommonModule,
                 FormsModule,
                 HttpClientModule,
                 TranslocoTestingModule.forRoot({
-                langs: { en: {} },
-                translocoConfig: {
-                  availableLangs: ['en'],
-                   defaultLang: 'en',
-                }
-              }),
+                    langs: { en: {} },
+                    translocoConfig: {
+                        availableLangs: ['en'],
+                        defaultLang: 'en',
+                    }
+                }),
                 TranslocoLocaleModule,
-                StoreModule.forRoot({})
+                StoreModule.forRoot({}),
+                LabEqCrewFleetComponent
             ],
             providers: [
                 { provide: SnackbarService, useFactory: () => snackBarServiceStub },
@@ -79,7 +77,7 @@ describe(LabEqCrewFleetComponent.name, () => {
 
     describe("onTextEditChanged", () => {
         it("should emit updateCrewFleet", () => {
-            const spy = spyOn(component.updateCrewFleet, "emit");
+            const spy = jest.spyOn(component.updateCrewFleet, "emit");
             const eventArg = <any>{
                 row: new LabEqCrewMemberRow(member1, trades),
                 fieldName: "quantity",
@@ -104,18 +102,18 @@ describe(LabEqCrewFleetComponent.name, () => {
             let tradePieceIsNotChecked = new TradePieceListCheckBoxChange(trades[1].id, false);
 
             component.onTradeOrPieceChecked(tradePieceIsChecked);
-            let row = component.memberRows.firstOrDefault(mr => mr.tradeId === trades[0].id);
+            let row = component.memberRows.find(mr => mr.tradeId === trades[0].id);
             expect(row).toBeInstanceOf(LabEqCrewMemberRow);
             expect(row.member.tradeId).toBe(component.selectedRow.member.tradeId);
             component.onTradeOrPieceChecked(tradePieceIsNotChecked);
-            row = component.memberRows.firstOrDefault(mr => mr.tradeId === trades[1].id);
+            row = component.memberRows.find(mr => mr.tradeId === trades[1].id);
             expect(row).toBeUndefined();
 
             let memberRow = new LabEqCrewMemberRow(member1, trades);
             let memberRow_1 = new LabEqCrewMemberRow(member2, trades);
             component.memberRows = [memberRow, memberRow_1];
 
-            let row1 = component.memberRows.firstOrDefault(mr => mr.tradeId === trades[1].id);
+            let row1 = component.memberRows.find(mr => mr.tradeId === trades[1].id);
             component.selectedRow = row1;            
             expect( component.memberRows[1]).toEqual(component.selectedRow);
             component.onTradeOrPieceChecked(tradePieceIsChecked);;
@@ -131,7 +129,7 @@ describe(LabEqCrewFleetComponent.name, () => {
                 stopPropagation() { },
                 preventDefault() { }
             };
-            const spy = spyOn(eventArg, "stopPropagation");
+            const spy = jest.spyOn(eventArg, "stopPropagation");
             component.onTableKeyUp(eventArg);
             component.onTableKeyDown(eventArg);
             expect(spy).toHaveBeenCalled();
@@ -140,7 +138,7 @@ describe(LabEqCrewFleetComponent.name, () => {
 
     describe("Table", () => {
         it("should call loadLabels", () => {
-            const spy = spyOn(component, "loadLabels");
+            const spy = jest.spyOn(component, "loadLabels");
             component.languageChanged();
             expect(spy).toHaveBeenCalled();
         });
@@ -224,7 +222,7 @@ describe(LabEqCrewFleetComponent.name, () => {
     describe("showSnackbar", () => {
         it("should call show of snackbar", () => {
             const snackbarStub = TestBed.inject(SnackbarService);
-            const snowSpy = spyOn(snackbarStub, "show");
+            const snowSpy = jest.spyOn(snackbarStub, "show");
 
             component.showSnackbar("message", SnackbarEntryMessageType.Success);
             expect(snowSpy).toHaveBeenCalled();
@@ -232,7 +230,7 @@ describe(LabEqCrewFleetComponent.name, () => {
 
         it("should call show with data of snackbar", () => {
             const snackbarStub = TestBed.inject(SnackbarService);
-            const snowSpy = spyOn(snackbarStub, "show");
+            const snowSpy = jest.spyOn(snackbarStub, "show");
 
             component.showSnackbar("message", SnackbarEntryMessageType.Success, SnackbarEntryActionType.Retry, "test data", () => { });
             expect(snowSpy).toHaveBeenCalled();
@@ -263,14 +261,14 @@ describe(LabEqCrewFleetComponent.name, () => {
 
         it('on Crew Code Changed', ()=> {
             component.crewCodeLogic.value = 'test';
-            const spy = spyOn(component.codeUpdated,'emit');
+            const spy = jest.spyOn(component.codeUpdated,'emit');
             component.onCrewCodeChanged();
             expect(spy).toHaveBeenCalledWith('test');
         });
 
         it('on Crew Name Changed', ()=> {
             component.crewNameLogic.value = 'test';
-            const spy = spyOn(component.nameUpdated,'emit');
+            const spy = jest.spyOn(component.nameUpdated,'emit');
             component.onCrewNameChanged();
             expect(spy).toHaveBeenCalledWith('test');
         });
@@ -305,7 +303,7 @@ describe(LabEqCrewFleetComponent.name, () => {
             suggest.suggestion = new NameSearchType(rt);
             component.rateTableSearchProvider.setItems(rateTables, false);
 
-            const spy = spyOn(component.selectedRateTable,'emit');
+            const spy = jest.spyOn(component.selectedRateTable,'emit');
             component.onRateTableSelected(suggest);
             expect(spy).toHaveBeenCalled();
             expect(component.selectedBaseRate).toBe('');
@@ -317,7 +315,7 @@ describe(LabEqCrewFleetComponent.name, () => {
             suggest.suggestion = new NameSearchType(baseRate[0]);
             component.rateTableSearchProvider.setItems(baseRate, false);
 
-            const spy = spyOn(component.selectedRateTable,'emit');
+            const spy = jest.spyOn(component.selectedRateTable,'emit');
             component.onBaseRateColumnSelected(suggest);
             expect(component.selectedBaseRate).toBe('1');
         });

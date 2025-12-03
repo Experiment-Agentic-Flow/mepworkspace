@@ -1,0 +1,134 @@
+import { Component, effect, EventEmitter, Output, ViewChild } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { DxListComponent, DxListModule } from 'devextreme-angular';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { combineLatest } from 'rxjs';
+import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { SchedulesFacade } from '@hcworkspace/shared/estimating/schedules/data-access';
+import { SelectionRectangleStatus } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+
+@Component({
+  selector: 'mep-schedules-drawing-thumbnails-list',
+  templateUrl: './schedules-drawing-thumbnails-list.component.html',
+  styleUrls: ['./schedules-drawing-thumbnails-list.component.scss'],  
+  imports: [DxListModule, CommonModule],
+  providers: [],
+  standalone: true
+})
+export class SchedulesDrawingThumbnailsListComponent {
+  @Output() selectedDrawingChanged = new EventEmitter<Drawing | null>();
+  @ViewChild(DxListComponent, { static: false }) listComponent: DxListComponent;
+
+  selectedDrawings: Drawing[] = [];
+  drawingsDisabled: boolean = false;
+  drawings: any[] = [];
+    
+  constructor(
+    private drawingsFacade: DrawingsFacade,
+    private schedulesFacade: SchedulesFacade,
+    private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
+  ) {
+    effect(() => {
+      const selectedDrawing = this.schedulesFacade.aiSelectedDrawing();
+
+      //clear the selected drawings on close
+      if (!selectedDrawing) {
+        this.selectedDrawings = [];
+      }
+    });
+
+    effect(() => {
+      const selectionRectangles = this.sharedGraphicalTakeoffApi.selectionRectangles();
+
+      const allSuccess = selectionRectangles.length > 0 &&
+        selectionRectangles.every((rect: any) => rect.status === SelectionRectangleStatus.Success);
+
+      //Rectangle selection in progress
+      if (selectionRectangles.length > 0 && !allSuccess) {
+        this.disableUnselectedDrawings();
+      } else {
+        this.enableAllDrawings();
+      }
+    });
+
+    combineLatest([this.drawingsFacade.currentActiveDrawings$, this.schedulesFacade.aiSchedules$])
+      .pipe(takeUntilDestroyed())
+      .subscribe(([activeDrawings, aiSchedules]) => {
+        const filteredResults = [...activeDrawings.filter((d) => d.isDigitalDrawing)].sort((a, b) => {
+          // If both have numberText, compare by numberText
+          if (a.numberText && b.numberText) {
+            return a.numberText.localeCompare(b.numberText);
+          }
+          // If only a has numberText, a comes first
+          if (a.numberText && !b.numberText) {
+            return -1;
+          }
+          // If only b has numberText, b comes first
+          if (!a.numberText && b.numberText) {
+            return 1;
+          }
+          // If neither has numberText, compare by name and page number
+          return 0;
+        });
+
+        this.drawings = filteredResults.map((drawing) => {
+          const aiSchedulesFiltered = aiSchedules?.filter((schedule) => schedule.drawingId == drawing.id) ?? [];
+          return {
+            ...drawing,
+            aiSchedules: aiSchedulesFiltered.length > 0 ? aiSchedulesFiltered : null,
+            hasAiSchedule: aiSchedulesFiltered.length > 0,
+            disabled: false,
+          };
+        });
+
+        this.preserveScrollPosition();
+      });
+  }
+
+  disableUnselectedDrawings() {
+    if (this.drawingsDisabled) return;
+    this.drawingsDisabled = true;
+
+    this.drawings = this.drawings.map((drawing) => {
+      return {
+        ...drawing,
+        disabled: drawing.id !== this.schedulesFacade.aiSelectedDrawing()?.id,
+      };
+    });
+    
+    this.preserveScrollPosition();
+  }
+
+  enableAllDrawings() {
+    if (!this.drawingsDisabled) return;
+    this.drawingsDisabled = false;
+
+    this.drawings = this.drawings.map((drawing) => {
+      return {
+        ...drawing,
+        disabled: false,
+      };
+    });
+
+    this.preserveScrollPosition();
+  }
+
+  onDrawingSelected(e: any) {
+    if (e.itemData.id !== this.schedulesFacade.aiSelectedDrawing()?.id) {
+      const selectedDrawing = e.itemData as Drawing;
+      this.selectedDrawingChanged.emit(selectedDrawing);
+    }
+  }
+
+  private preserveScrollPosition(): void {
+    const scrollTop = this.listComponent?.instance?.scrollTop();
+    
+    requestAnimationFrame(() => {
+      if (scrollTop !== undefined && this.listComponent?.instance) {
+        this.listComponent.instance.scrollTo(scrollTop);
+      }
+    });
+  }
+}

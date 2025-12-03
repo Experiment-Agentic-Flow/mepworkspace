@@ -1,6 +1,5 @@
 import { Injectable, Signal } from '@angular/core';
 import { HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
-import { WbsFacade, WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
 import { Menu, MenuOptions } from '@hcworkspace/shared/application/navigation/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
@@ -14,6 +13,8 @@ import { FeatureFlags } from '../../hcui-flags';
 import { AllEstimatesMenuService } from '../services/all-estimates-menu.service';
 import { MyContentMenuService } from '../services/my-content-menu.service';
 import { MenuDefinition } from './menu-definition';
+import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
+import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 
 @Injectable({
   providedIn: 'root',
@@ -31,8 +32,8 @@ export class MenuEstimatesConfig {
     private projectsFacade: ProjectsFacade,
     private myContentMenuService: MyContentMenuService,
     private allEstimatesService: AllEstimatesMenuService,
-    private wbsStateService: WbsStateService,
-    private wbsFacade: WbsFacade,
+    private applicationSettingsApi: ApplicationSettingsApi,
+    private hcuiWbsApi: HcuiWbsApi,
     private featureFlagsApi: FeatureFlagsApi
   ) {
     this.getMenuItems();
@@ -93,11 +94,11 @@ export class MenuEstimatesConfig {
 
     const estimateWbsLink$ = combineLatest([
       this.estimateFacade.selectedEstimate$,
-      this.wbsStateService.companySettings$,
+      this.applicationSettingsApi.applicationSettings$,
     ]).pipe(
       map(([estimate, companySettings]) => {
         const entry = [];
-        const companyCategories = this.wbsFacade.getCompanyCategoriesWithoutTier(
+        const companyCategories = this.hcuiWbsApi.getCompanyCategoriesWithoutTier(
           companySettings.region,
           this.setAvailableIndustry(this.hvacIndustryEnabled())
         );

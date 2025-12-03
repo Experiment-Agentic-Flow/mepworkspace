@@ -13,6 +13,7 @@ export interface IEnvironment {
   readonly regionLocales: LocalesRecord;
   readonly tradeServiceUrl: string;
   readonly myProfileUrl: string;
+  readonly sourcingReportsUrl: string;
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it
@@ -33,4 +34,5 @@ export class IEnvironmentTest implements IEnvironment {
   regionLocales = null;
   tradeServiceUrl = null;
   myProfileUrl = null;
+  sourcingReportsUrl = null;
 }

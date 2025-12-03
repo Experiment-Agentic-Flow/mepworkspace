@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { SharedMepChatBotFeatureModule } from '@hcworkspace/shared-platform-mep-chat-bot-feature';
 import { AiAssistantComponent } from './ai-assistant.component';
 
 describe('AiAssistantComponent', () => {
@@ -7,7 +8,7 @@ describe('AiAssistantComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [AiAssistantComponent],
+      imports: [AiAssistantComponent, SharedMepChatBotFeatureModule],
     }).compileComponents();
 
     fixture = TestBed.createComponent(AiAssistantComponent);

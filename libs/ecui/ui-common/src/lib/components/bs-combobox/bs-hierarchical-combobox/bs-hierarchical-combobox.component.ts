@@ -14,11 +14,14 @@ import {
   OnChanges,
   AfterContentChecked
 } from '@angular/core';
-import { TranslocoService } from '@jsverse/transloco';
+import { TranslocoService, TranslocoDirective } from '@jsverse/transloco';
 import { BaseDropdown, BsBaseItem, HierarchicalItem } from '../../bs-dropdown/base-dropdown/base-dropdown';
 import { TextInputComponent } from '../../textinput/textinput.component';
 import { TextInputLogic } from '../../textinput/logic/text-input-logic';
 import { KeyboardEventKey } from '../../common/keyboard';
+import { NgClass, NgTemplateOutlet } from '@angular/common';
+import { ClickOnEnterOrSpaceDirective } from '@hcworkspace/ecui/utils-common';
+import { TextInputErrorComponent } from '../../textinput/text-input-error/textinput-error.component';
 // Declarative combo box based on Bootstrap 4 and supporting built-in types and objects with text/key properties
 // Note: Callers must set icon since BaseDropdown no longer does it
 // See comment in filter-combobox-component.html for limitation. Would be great if we can solve it!
@@ -26,7 +29,7 @@ import { KeyboardEventKey } from '../../common/keyboard';
   selector: 'bs-hierarchical-combo-box',
   templateUrl: './bs-hierarchical-combobox.component.html',
   styleUrls: ['./../../bs-dropdown/base-dropdown/base-dropdown.css', './bs-hierarchical-combobox.component.css'],
-  standalone: false
+  imports: [TranslocoDirective, TextInputComponent, NgClass, NgTemplateOutlet, ClickOnEnterOrSpaceDirective, TextInputErrorComponent]
 })
 export class BsHierarchicalComboBoxComponent extends BaseDropdown implements OnInit, OnChanges, AfterContentChecked{
 

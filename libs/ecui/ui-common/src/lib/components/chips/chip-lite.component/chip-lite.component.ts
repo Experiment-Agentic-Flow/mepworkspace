@@ -9,8 +9,7 @@ import { Component, Input, ViewEncapsulation } from "@angular/core"
     styleUrls: [
         "./chip-lite.component.css"
     ],
-    encapsulation: ViewEncapsulation.None,
-  standalone: false
+    encapsulation: ViewEncapsulation.None
 })
 export class ChipLiteComponent {
 

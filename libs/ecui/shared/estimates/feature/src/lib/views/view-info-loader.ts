@@ -76,7 +76,7 @@ export class ViewInfoLoader {
                 if (viewInfo.type != ViewInfoType.User) {
                     saveCleanedSettings = true;
                 } else {
-                    if (this.userViews.any(uv => uv.id === viewInfo.id)) {
+                    if (this.userViews.some(uv => uv.id === viewInfo.id)) {
                         console.log("Found duplicated view", viewInfo.name);
                         saveCleanedSettings = true;
                     } else {
@@ -138,7 +138,6 @@ export class ViewInfoLoader {
         if (dtos) {
             dtos.forEach(dto => {
                 const vi = ViewInfo.deepClone(JSON.parse(dto.value));
-                //this.fixBrokenViewInfo(vi);
                 this.projectViews.push(vi);
 
                 // Give them clone, for restoration when needed
@@ -182,7 +181,7 @@ export class ViewInfoLoader {
     }
 
     getById(viewId: string, type: ViewInfoType): ViewInfo {
-        return this.getViews(type).firstOrDefault(uv => uv.id === viewId);
+        return this.getViews(type).find(uv => uv.id === viewId);
     }
 
     restoreView(view: ViewInfo): ViewInfo {
@@ -206,7 +205,6 @@ export class ViewInfoLoader {
         view.changedByUser = false;
         const index = views.findIndex(uv => uv.id === view.id);
         views[index] = ViewInfo.deepCloneNoTransient(view);
-        //this.fixBrokenViewInfo(views[index]);
         switch (view.type) {
             case ViewInfoType.User:
                 this.saveUserViews();
@@ -225,7 +223,7 @@ export class ViewInfoLoader {
 
     deleteViewInfo(view: ViewInfo) {
         const views = this.getViews(view.type);
-        const found = views.firstOrDefault(uv => uv.id === view.id);
+        const found = views.find(uv => uv.id === view.id);
 
         if (found) {
             views.remove(found);
@@ -246,12 +244,11 @@ export class ViewInfoLoader {
 
     addViewInfo(view: ViewInfo) {
         const views = this.getViews(view.type);
-        const found = views.firstOrDefault(uv => uv.id === view.id);
+        const found = views.find(uv => uv.id === view.id);
 
         if (!found) {
             // Clone before adding the view since caller may change it
             const clone = ViewInfo.deepCloneNoTransient(view);
-            //this.fixBrokenViewInfo(clone);
             views.push(clone);
 
             switch (view.type) {

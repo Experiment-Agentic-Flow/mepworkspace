@@ -2,36 +2,35 @@ import { TestBed } from '@angular/core/testing';
 import { FormGroup } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { TakeoffAutoFittingsToggleComponent } from '@hcworkspace/hcui/takeoff/automatic-fittings/feature';
-import { TakeoffPanelComponent, MEPFormTemplateDirective } from '@hcworkspace/hcui/takeoff/core/feature';
+import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { MEPFormTemplateDirective, TakeoffPanelComponent } from '@hcworkspace/hcui/takeoff/core/feature';
+import { HvacTakeoffFacade } from '@hcworkspace/hcui/takeoff/hvac/data-access';
+import { ItemDescriptionComponent } from '@hcworkspace/shared/estimating/user-interface/content';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { StoreModule } from '@ngrx/store';
 import { MockComponent, MockDirective, MockService, ngMocks } from 'ng-mocks';
-import { HvacTakeoffTabComponent } from '../hvac-takeoff-tab/hvac-takeoff-tab.component';
-import { HvacTakeoffPanelComponent } from './hvac-takeoff-panel.component';
-import { HvacTakeoffFacade } from '@hcworkspace/hcui/takeoff/hvac/data-access';
-import { HvacTakeoffToolbarComponent } from '../hvac-takeoff-toolbar/hvac-takeoff-toolbar.component';
-import { ItemDescriptionComponent } from '@hcworkspace/shared/estimating/user-interface/content';
-import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { BehaviorSubject, of } from 'rxjs';
 import { HvacTakeoffToolbarOptions } from '../../models/HvacTakeoffToolbarOptions';
 import { HvacDimensionsTabComponent } from '../hvac-dimensions-tab/hvac-dimensions-tab.component';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { HvacTakeoffTabComponent } from '../hvac-takeoff-tab/hvac-takeoff-tab.component';
+import { HvacTakeoffToolbarComponent } from '../hvac-takeoff-toolbar/hvac-takeoff-toolbar.component';
+import { HvacTakeoffPanelComponent } from './hvac-takeoff-panel.component';
 
 describe('HvacTakeoffPanelComponent', () => {
   const hvacTakeoffFacade = MockService(HvacTakeoffFacade);
   const coreTakeoffFacade = MockService(CoreTakeoffFacade, { activeTakeoff$: of({} as any) });
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        StoreModule.forRoot({})
+        StoreModule.forRoot({}),
       ],
       declarations: [
         HvacTakeoffPanelComponent,
@@ -41,7 +40,7 @@ describe('HvacTakeoffPanelComponent', () => {
         MockComponent(TakeoffAutoFittingsToggleComponent),
         MockComponent(HvacTakeoffToolbarComponent),
         MockComponent(ItemDescriptionComponent),
-        MockComponent(HvacDimensionsTabComponent)
+        MockComponent(HvacDimensionsTabComponent),
       ],
       providers: [
         { provide: HvacTakeoffFacade, useFactory: () => hvacTakeoffFacade },
@@ -58,7 +57,7 @@ describe('HvacTakeoffPanelComponent', () => {
 
   describe('ngOnInit', () => {
     it('should set the active takeoff', () => {
-      const activeTakeoff = {id:"123456", description: "new description" }
+      const activeTakeoff = { id: '123456', description: 'new description' };
       const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
       coreTakeoffFacade.activeTakeoff$ = of(activeTakeoff as any);
       const fixture = TestBed.createComponent(HvacTakeoffPanelComponent);
@@ -68,7 +67,7 @@ describe('HvacTakeoffPanelComponent', () => {
     });
 
     it('should set the activeToolbarOption back to dimensions when takeoff is cancelled', () => {
-      const activeTakeoff = {id:"123456", description: "new description" }
+      const activeTakeoff = { id: '123456', description: 'new description' };
       const activeTakeoffSubject = new BehaviorSubject(activeTakeoff);
       const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
       coreTakeoffFacade.activeTakeoff$ = activeTakeoffSubject.asObservable() as any;
@@ -77,15 +76,13 @@ describe('HvacTakeoffPanelComponent', () => {
       fixture.detectChanges();
       component.activeToolbarOption = HvacTakeoffToolbarOptions.Takeoff;
 
-      activeTakeoffSubject.next({id:"" } as any)
+      activeTakeoffSubject.next({ id: '' } as any);
 
       fixture.detectChanges();
 
       expect(component.activeToolbarOption).toBe(HvacTakeoffToolbarOptions.Dimensions);
     });
   });
-
-
 
   it('should display item description', () => {
     const expectedDescription = 'item-description';
@@ -120,18 +117,10 @@ describe('HvacTakeoffPanelComponent', () => {
     const component = fixture.componentInstance;
     jest.spyOn(hvacTakeoffFacade, 'takeoffCommitted');
 
-    const annotationGroups: AnnotationGroup[] = <any>[
-        {
-          id: 'ann_12345',
-          estimateLineItemId: '123',
-          annotations: [{ id: '5678' }],
-        },
-      ];
-
     fixture.detectChanges();
-    component.onTakeoffItemCommitted(annotationGroups);
+    component.onTakeoffItemCommitted();
 
-    expect(hvacTakeoffFacade.takeoffCommitted).toHaveBeenCalledWith(annotationGroups);
+    expect(hvacTakeoffFacade.takeoffCommitted).toHaveBeenCalled();
   });
 
   describe('HvacTakeoffToolbarComponent', () => {
@@ -172,13 +161,12 @@ describe('HvacTakeoffPanelComponent', () => {
       const fixture = TestBed.createComponent(HvacTakeoffPanelComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
-      component.activeToolbarOption = HvacTakeoffToolbarOptions.Dimensions
+      component.activeToolbarOption = HvacTakeoffToolbarOptions.Dimensions;
 
       const mockDirective = ngMocks.findInstance(MEPFormTemplateDirective);
       ngMocks.render(mockDirective, mockDirective, {});
 
-      const dimensionsComponent = fixture.debugElement
-      .query(By.css('#hvacDimensionsTabContainer')).nativeElement;
+      const dimensionsComponent = fixture.debugElement.query(By.css('#hvacDimensionsTabContainer')).nativeElement;
 
       expect(dimensionsComponent.hidden).toEqual(false);
     });
@@ -187,13 +175,12 @@ describe('HvacTakeoffPanelComponent', () => {
       const fixture = TestBed.createComponent(HvacTakeoffPanelComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
-      component.activeToolbarOption = HvacTakeoffToolbarOptions.Takeoff
+      component.activeToolbarOption = HvacTakeoffToolbarOptions.Takeoff;
 
       const mockDirective = ngMocks.findInstance(MEPFormTemplateDirective);
       ngMocks.render(mockDirective, mockDirective, {});
 
-      const dimensionsComponent = fixture.debugElement
-      .query(By.css('#hvacDimensionsTabContainer')).nativeElement;
+      const dimensionsComponent = fixture.debugElement.query(By.css('#hvacDimensionsTabContainer')).nativeElement;
 
       expect(dimensionsComponent.hidden).toEqual(true);
     });
@@ -220,13 +207,12 @@ describe('HvacTakeoffPanelComponent', () => {
       const fixture = TestBed.createComponent(HvacTakeoffPanelComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
-      component.activeToolbarOption = HvacTakeoffToolbarOptions.Takeoff
+      component.activeToolbarOption = HvacTakeoffToolbarOptions.Takeoff;
 
       const mockDirective = ngMocks.findInstance(MEPFormTemplateDirective);
       ngMocks.render(mockDirective, mockDirective, {});
 
-      const takeoffComponent = fixture.debugElement
-      .query(By.css('#hvacTakeoffTabContainer')).nativeElement;
+      const takeoffComponent = fixture.debugElement.query(By.css('#hvacTakeoffTabContainer')).nativeElement;
 
       expect(takeoffComponent.hidden).toEqual(false);
     });
@@ -234,14 +220,13 @@ describe('HvacTakeoffPanelComponent', () => {
     it('should not be shown when the activeToolbarOption is not takeoff', () => {
       const fixture = TestBed.createComponent(HvacTakeoffPanelComponent);
       const component = fixture.componentInstance;
-      component.activeToolbarOption = HvacTakeoffToolbarOptions.Dimensions
+      component.activeToolbarOption = HvacTakeoffToolbarOptions.Dimensions;
       fixture.detectChanges();
 
       const mockDirective = ngMocks.findInstance(MEPFormTemplateDirective);
       ngMocks.render(mockDirective, mockDirective, {});
 
-      const takeoffComponent = fixture.debugElement
-      .query(By.css('#hvacTakeoffTabContainer')).nativeElement;
+      const takeoffComponent = fixture.debugElement.query(By.css('#hvacTakeoffTabContainer')).nativeElement;
 
       expect(takeoffComponent.hidden).toEqual(true);
     });
@@ -279,6 +264,4 @@ describe('HvacTakeoffPanelComponent', () => {
       expect(typeof value).toBe(typeof HvacTakeoffToolbarOptions);
     });
   });
-
 });
-

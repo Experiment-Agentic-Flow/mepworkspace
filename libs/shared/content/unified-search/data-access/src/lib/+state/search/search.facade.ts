@@ -14,6 +14,7 @@ export class SearchFacade {
   pageNumber$ = this.store.select(SearchQuery.getPageNumber);
   searchFailed$ = this.store.select(SearchQuery.getSearchFailed);
   searchResultsCleared$ = this.store.select(SearchQuery.getSearchResultsCleared);
+  resultDetails$ = this.store.select(SearchQuery.getResultDetails);
 
   constructor(private store: ScopedStore) {}
 
@@ -39,5 +40,9 @@ export class SearchFacade {
 
   clearSelectedSearchResults() {
     this.store.dispatch(SearchActions.clearSearchResultsKeys());
+  }
+
+  loadResultDetails(itemId: string) {
+    this.store.dispatch(SearchActions.loadResultDetails({ itemId }));
   }
 }

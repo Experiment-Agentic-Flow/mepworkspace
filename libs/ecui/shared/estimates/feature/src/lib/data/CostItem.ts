@@ -7,31 +7,11 @@ import { CostCenter } from './CostCenter';
 import { TypeId } from './TypeId';
 import { Enumerable, FieldPath, FlagField, RepositoryById, RepositoryByKeys, Undefined } from "@hcworkspace/ecui/utils-common";;
 import { Guid } from 'guid-typescript';
-import { CostCategory, CostTypeFlags } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { AdjustmentMethod, CostCategory, ConversionUnitKey, CostItemFlags, CostTypeFlags } from '@hcworkspace/ecui/shared/cost-types/model';
 import { TrackableChangeUpdate } from '@hcworkspace/ecui/utils-common';
 import { ChangeMethod, ValueToText } from '@hcworkspace/ecui/utils-common-model';
 import { LabEqType } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 
-
-export enum AdjustmentMethod {
-    None = 0,
-    Multiply = 1,
-    MarkupPercent = 2,
-    MarkupAmount = 3,
-    DiscountPercent = 4,
-    DiscountAmount = 5,
-    MarginPercent = 6,
-}
-
-export enum CostItemFlags {
-    None = 0,
-    showConversionInverted = 1,
-}
-
-export enum ConversionUnitKey {
-  TimePerQty = "T/Q",
-  QtyPerTime = "Q/T",
-}
 
 export class CostItemValueToTextMaps {
   static readonly adjustmentMethod: ValueToText[] =  [
@@ -91,7 +71,6 @@ export class CostItem extends CostItemBase {
     public estimateItem: EstimateItem;
     public costType: CostType | undefined;
     public costCenter: CostCenter | undefined;
-    public estimate: Estimate;
     public jobCostCategoryWbsItem: WbsItem | undefined;
 
     constructor(estimateOrEstimateId: string | Estimate, id: string) {
@@ -198,7 +177,7 @@ export class CostItem extends CostItemBase {
       if ( ! value)
         this.labEqDatabaseId = "";      
       else {
-        const entry = this.estimate?.labEqDatabases.firstOrDefault(database => database.name === value && database.type === labEqType);
+        const entry = this.estimate?.labEqDatabases.find(database => database.name === value && database.type === labEqType);
         if (entry)
           this.labEqDatabaseId = entry.id;
       }
@@ -697,7 +676,7 @@ export class CostItem extends CostItemBase {
         //let oldLabEqDatabaseId = costItem.labEqDatabaseId;
         let newLabEqDatabaseId = costItem.labEqDatabaseId;
 
-        let selectedDatabase = this.estimate.labEqDatabases.firstOrDefault(db => db.id == newLabEqDatabaseId);
+        let selectedDatabase = this.estimate.labEqDatabases.find(db => db.id == newLabEqDatabaseId);
         if ( ! selectedDatabase) {
           costItem.labEqDatabaseId = ""              
           newLabEqDatabaseId = "";
@@ -747,7 +726,7 @@ export class CostItem extends CostItemBase {
                           selectedColumn = selectedRateTable.baseRateColumns[0];
                       } 
                     } else {
-                        selectedColumn = selectedRateTable.baseRateColumns.firstOrDefault(bcr => bcr.name == costItem.labEqRateTableColumnName);
+                        selectedColumn = selectedRateTable.baseRateColumns.find(bcr => bcr.name == costItem.labEqRateTableColumnName);
                     }
 
                     if (selectedColumn) {
@@ -770,7 +749,7 @@ export class CostItem extends CostItemBase {
                         // TODO: is this a reasonable idea?  If only one base rate column in this rateTable, just choose it for the user?
                         selectedColumn = selectedRateTable.baseRateColumns[0]; 
                     } else if (costItem.labEqRateTableColumnName) {
-                        selectedColumn = selectedRateTable.baseRateColumns.firstOrDefault(bcr => bcr.name == costItem.labEqRateTableColumnName);
+                        selectedColumn = selectedRateTable.baseRateColumns.find(bcr => bcr.name == costItem.labEqRateTableColumnName);
                     }
 
                     if (selectedColumn) {
@@ -796,21 +775,21 @@ export class CostItem extends CostItemBase {
         let compositeRate = 0;
         let crewQuantity = 0;
         let hadConsistentFields = false;
-        let selectedDatabase = labEqDatabases.firstOrDefault(db => db.id == costItem.labEqDatabaseId);
+        let selectedDatabase = labEqDatabases.find(db => db.id == costItem.labEqDatabaseId);
 
         if (selectedDatabase) {
-            const selectedCrewOrFleet = labEqCrewsFleets.firstOrDefault(cf => cf.databaseId == costItem.labEqDatabaseId && cf.code === costItem.code);
+            const selectedCrewOrFleet = labEqCrewsFleets.find(cf => cf.databaseId == costItem.labEqDatabaseId && cf.code === costItem.code);
             if (selectedCrewOrFleet) {
-                const selectedRateTable = labEqRateTables.firstOrDefault(rt => rt.databaseId == costItem.labEqDatabaseId && rt.name === costItem.labEqRateTableName);
+                const selectedRateTable = labEqRateTables.find(rt => rt.databaseId == costItem.labEqDatabaseId && rt.name === costItem.labEqRateTableName);
                 if (selectedRateTable) {
-                    let selectedColumn = selectedRateTable.baseRateColumns.firstOrDefault(bcr => bcr.name == costItem.labEqRateTableColumnName);
+                    let selectedColumn = selectedRateTable.baseRateColumns.find(bcr => bcr.name == costItem.labEqRateTableColumnName);
                     if (selectedColumn) {
                         const columnIndex = selectedRateTable.baseRateColumns.findIndex(c => c.name === selectedColumn.name);
 
                         hadConsistentFields = true;  // yay!
 
                         selectedCrewOrFleet.crewMembers.forEach(crewMember => {
-                            const rateTableMember = labEqRateTableMembers.firstOrDefault(mem => mem.rateTableId == selectedRateTable.id && mem.tradeId == crewMember.tradeId);
+                            const rateTableMember = labEqRateTableMembers.find(mem => mem.rateTableId == selectedRateTable.id && mem.tradeId == crewMember.tradeId);
                             const tradeRate = rateTableMember && columnIndex >= 0 ? rateTableMember.memberBaseRates[columnIndex].totalRate : 0;
                             const totalRate = tradeRate * crewMember.quantity;
 

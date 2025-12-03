@@ -208,8 +208,14 @@
   "runAIOnDrawings": {
     "runAI": "Run AI (Beta)",
     "selectFirstDrawing": "Select first the drawings on which you would like to run the AI processes",
-    "runAIProcesses": "Run AI Processes",
-    "chooseWhichAIProcesses": "Choose which AI processes to run on the selected drawing(s).",
+    "aiTakeoff": "Automatic takeoff",
+    "runaiTakeoff": "Run auto takeoff",
+    "chooseWhichAIProcesses": "Choose which automatic takeoff processes to run on the selected drawing(s).",
+    "schedulesForAutoCount": "Use schedules for Auto Count",
+    "schedulesForAutoCountTooltip": "Run Auto Count searches based on the keys from schedules. Schedules must be scanned beforehand.",
+    "noSchedules": "No schedules have been scanned.",
+    "scanSchedules": "Scan schedules",
+    "symbolRecognition": "Generic symbol recognition",
     "automateTakeoffInProgress": "Automate Takeoff in progress",
     "automateTakeoffProcessCompleted": "Automate Takeoff process completed",
     "beta": "Beta",
@@ -223,5 +229,13 @@
       "motorsAndControls": "Motors and Controls",
       "powerDistributionEquipment": "Power Distribution Equipment"
     }
+  },
+  "downloadDrawings": {
+    "downloadDrawings": "[Download Drawings]",
+    "selectDetailsToInclude": "[Select which details you would like to include in the downloaded drawings.]",
+    "horizontalLengths": "[Horizontal lengths]",
+    "verticalLengths": "[Vertical lengths]",
+    "cancel": "[Cancel]",
+    "download": "[Download]"
   }
 }

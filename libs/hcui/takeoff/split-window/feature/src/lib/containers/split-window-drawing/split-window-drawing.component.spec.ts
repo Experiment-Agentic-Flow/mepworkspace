@@ -9,7 +9,12 @@ import {
   SplitWindowDrawingFacade,
 } from '@hcworkspace/hcui/takeoff/split-window/data-access';
 import { AnnotationGroupPersistenceData, AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
-import { ActionType, AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import {
+  ActionType,
+  AnnotationGroup,
+  AnnotationGroupType,
+  CrudOperation,
+} from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationQuantityProcessor, Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
@@ -899,7 +904,7 @@ describe('SplitWindowDrawingComponent', () => {
             id: 'test-group-id',
             estimateLineItemId: 'test-takeoff-id',
             annotations: [],
-            sourceName: 'recepticle',
+            sourceName: 'receptacle',
             multiPageId: null,
           } as AnnotationGroup;
 
@@ -945,7 +950,7 @@ describe('SplitWindowDrawingComponent', () => {
             id: 'test-group-id',
             estimateLineItemId: 'test-takeoff-id',
             annotations: [],
-            sourceName: 'recepticle',
+            sourceName: 'receptacle',
             multiPageId: null,
           } as AnnotationGroup;
 
@@ -991,7 +996,7 @@ describe('SplitWindowDrawingComponent', () => {
             id: 'test-group-id',
             estimateLineItemId: 'test-takeoff-id',
             annotations: [],
-            sourceName: 'recepticle',
+            sourceName: 'receptacle',
             multiPageId: null,
           } as AnnotationGroup;
 
@@ -1032,7 +1037,7 @@ describe('SplitWindowDrawingComponent', () => {
             length: groupQuantities.countedLength,
             itemDescription: selectedLineItemToBeLinked.payload.itemDescription,
             annotationSourceName: annotationGroup.sourceName,
-            annotationGroupToSave: annotationGroup,
+            annotationGroupsToSave: [annotationGroup],
           });
         });
 
@@ -1046,7 +1051,7 @@ describe('SplitWindowDrawingComponent', () => {
             id: 'test-group-id',
             estimateLineItemId: 'test-takeoff-id',
             annotations: [{ multiDrawingLink: { allCounts: [{ revisionId: 'first-drawing-id' }] } }],
-            sourceName: 'recepticle',
+            sourceName: 'receptacle',
             multiPageId: 'multiPage123',
           } as AnnotationGroup;
 
@@ -1088,7 +1093,7 @@ describe('SplitWindowDrawingComponent', () => {
             itemDescription: 'description',
             annotationSourceName: annotationGroup.sourceName,
             drawingId: 'first-drawing-id',
-            annotationGroupToSave: annotationGroup,
+            annotationGroupsToSave: [annotationGroup],
           });
         });
 
@@ -1107,7 +1112,7 @@ describe('SplitWindowDrawingComponent', () => {
             id: 'annotationGroupId',
             multiPageId: 'multiPageId',
             estimateId: 'estimateId',
-            sourceName: 'recepticle',
+            sourceName: 'receptacle',
             drawingId: 'drawing-1',
             annotations: [
               {
@@ -1152,9 +1157,9 @@ describe('SplitWindowDrawingComponent', () => {
             count: 3,
             length: 5.5,
             itemDescription: 'itemDescription',
-            annotationSourceName: 'recepticle',
+            annotationSourceName: 'receptacle',
             drawingId: 'revision-1',
-            annotationGroupToSave: selectedAnnotationGroup,
+            annotationGroupsToSave: [selectedAnnotationGroup],
           });
         });
 
@@ -1172,7 +1177,7 @@ describe('SplitWindowDrawingComponent', () => {
           const selectedAnnotationGroup = {
             id: 'annotationGroupId',
             estimateId: 'estimateId',
-            sourceName: 'recepticle',
+            sourceName: 'receptacle',
             drawingId: 'drawing-1',
             annotations: [],
           } as any;
@@ -1211,9 +1216,9 @@ describe('SplitWindowDrawingComponent', () => {
             count: 2,
             length: 3.5,
             itemDescription: 'itemDescription',
-            annotationSourceName: 'recepticle',
+            annotationSourceName: 'receptacle',
             drawingId: 'drawing-1',
-            annotationGroupToSave: selectedAnnotationGroup,
+            annotationGroupsToSave: [selectedAnnotationGroup],
           });
         });
 
@@ -1235,7 +1240,7 @@ describe('SplitWindowDrawingComponent', () => {
             id: 'annotationGroupId',
             drawingId: 'drawingId',
             estimateId: 'estimateId',
-            sourceName: 'recepticle',
+            sourceName: 'receptacle',
             annotations: [],
           } as any;
 
@@ -1321,7 +1326,7 @@ describe('SplitWindowDrawingComponent', () => {
             itemDescription: selectedLineItemToBeLinked.payload.itemDescription,
             annotationSourceName: annotationGroup.sourceName,
             drawingId: annotationGroup.drawingId,
-            annotationGroupToSave: null,
+            annotationGroupsToSave: null,
           });
         });
       });
@@ -1367,14 +1372,20 @@ describe('SplitWindowDrawingComponent', () => {
           annotationsToDeleteInfo: [],
           actionType,
         };
-        const updateTakeoffSagaRequest = {
-          annotationGroups: [annotationGroupToUpdate],
+        const updateTakeoffSagaRequest: UpdateTakeoffSagaRequest = {
           estimateId: 'estimateId',
+
           estimateLineItemQuantityUpdates: [
             {
               estimateLineItemId: 'estimateLineItemId',
               count: 10,
               length: 0,
+            },
+          ],
+          annotationGroups: [
+            {
+              annotationGroup: annotationGroupToUpdate,
+              crudOperation: CrudOperation.save,
             },
           ],
         } as UpdateTakeoffSagaRequest;
