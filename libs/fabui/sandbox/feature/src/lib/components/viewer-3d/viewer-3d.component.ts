@@ -391,6 +391,13 @@ export class Viewer3dComponent implements OnInit, AfterViewInit {
         });
         
         console.log(`✅ Model loaded successfully:`, model);
+        
+        // Explicitly call fitToView after model loads to ensure camera is positioned correctly
+        if (this.viewerInstance.fitToView) {
+          console.log(`📐 Calling fitToView() to center camera on model...`);
+          await this.viewerInstance.fitToView();
+          console.log(`✅ fitToView() completed`);
+        }
       } else {
         // UNLOAD MODEL using viewer.unload() API
         console.log(`📤 Unloading model: "${modelId}"`);

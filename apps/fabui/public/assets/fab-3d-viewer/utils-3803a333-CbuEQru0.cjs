@@ -1,1 +1,0 @@
-"use strict";function t(){return"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,function(e){const x=Math.random()*16|0;return(e=="x"?x:x&3|8).toString(16)})}let n=0;function r(){return`mwc_id_${n++}`}exports.createGuid=t;exports.generateElementId=r;

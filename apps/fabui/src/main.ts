@@ -1,10 +1,16 @@
 import { platformBrowserDynamic } from '@angular/platform-browser-dynamic';
 import { defineCustomElements } from '@trimble-oss/moduswebcomponents/loader';
+import { defineFabViewer3D } from '@trimble/fab-3d-viewer';
 import { AppModule } from './app/app.module';
 
 // Note: FAB UI uses Modus 2.0 (@trimble-oss/moduswebcomponents-angular)
 // The defineCustomElements() call IS needed to register the web components!
 defineCustomElements();
+
+// Register FAB 3D Viewer web component from npm package
+// Currently using local tarball, will switch to published package later
+defineFabViewer3D();
+
 platformBrowserDynamic()
   .bootstrapModule(AppModule)
   .catch((err) => {
