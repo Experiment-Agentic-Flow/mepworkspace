@@ -2078,6 +2078,135 @@ describe('QuantityTakeoffOPFSService', () => {
       });
     });
   });
+
+  describe('performTakeoffDeletion', () => {
+    beforeEach(() => {
+      jest.clearAllMocks();
+    });
+
+    describe('Element deletion (with parentToUpdate)', () => {
+      it('should successfully delete element and replace parent', async () => {
+        const id = 'element-123';
+        const parentToUpdate: ConnectFileItem = {
+          id: 'parent-1',
+          itemType: QuantityTakeoffItemType.objectType,
+          origin: OriginType.manual,
+          estimateId: mockEstimateId,
+        };
+
+        jest.spyOn(quantityTakeoffOPFSService, 'deleteEstimateElement').mockResolvedValue(true);
+        jest.spyOn(quantityTakeoffOPFSService, 'replaceEstimateItem').mockResolvedValue(true);
+
+        const result = await quantityTakeoffOPFSService.performTakeoffDeletion(id, parentToUpdate);
+
+        expect(result).toBe(true);
+        expect(quantityTakeoffOPFSService.deleteEstimateElement).toHaveBeenCalledWith(id, parentToUpdate.id);
+        expect(quantityTakeoffOPFSService.replaceEstimateItem).toHaveBeenCalledWith(parentToUpdate);
+      });
+
+      it('should return false when element deletion fails', async () => {
+        const id = 'element-123';
+        const parentToUpdate: ConnectFileItem = {
+          id: 'parent-1',
+          itemType: QuantityTakeoffItemType.objectType,
+          origin: OriginType.manual,
+          estimateId: mockEstimateId,
+        };
+
+        jest.spyOn(quantityTakeoffOPFSService, 'deleteEstimateElement').mockResolvedValue(false);
+        jest.spyOn(quantityTakeoffOPFSService, 'replaceEstimateItem').mockResolvedValue(true);
+        const errorSpy = jest.spyOn(console, 'error');
+
+        const result = await quantityTakeoffOPFSService.performTakeoffDeletion(id, parentToUpdate);
+
+        expect(result).toBe(false);
+        expect(errorSpy).toHaveBeenCalledWith(
+          expect.stringContaining(`Failed to delete element ${id} from OPFS`)
+        );
+      });
+
+      it('should return false when parent replacement fails', async () => {
+        const id = 'element-123';
+        const parentToUpdate: ConnectFileItem = {
+          id: 'parent-1',
+          itemType: QuantityTakeoffItemType.objectType,
+          origin: OriginType.manual,
+          estimateId: mockEstimateId,
+        };
+
+        jest.spyOn(quantityTakeoffOPFSService, 'deleteEstimateElement').mockResolvedValue(true);
+        jest.spyOn(quantityTakeoffOPFSService, 'replaceEstimateItem').mockResolvedValue(false);
+        const errorSpy = jest.spyOn(console, 'error');
+
+        const result = await quantityTakeoffOPFSService.performTakeoffDeletion(id, parentToUpdate);
+
+        expect(result).toBe(false);
+        expect(errorSpy).toHaveBeenCalledWith(
+          expect.stringContaining(`Failed to delete element ${id} from OPFS`)
+        );
+      });
+    });
+
+    describe('Item deletion (without parentToUpdate)', () => {
+      it('should successfully delete item and all its elements', async () => {
+        const id = 'item-123';
+
+        jest.spyOn(quantityTakeoffOPFSService, 'deleteEstimateItem').mockResolvedValue(true);
+        jest.spyOn(quantityTakeoffOPFSService, 'deleteElementsByParentId').mockResolvedValue(true);
+
+        const result = await quantityTakeoffOPFSService.performTakeoffDeletion(id);
+
+        expect(result).toBe(true);
+        expect(quantityTakeoffOPFSService.deleteEstimateItem).toHaveBeenCalledWith(id);
+        expect(quantityTakeoffOPFSService.deleteElementsByParentId).toHaveBeenCalledWith(id);
+      });
+
+      it('should return false when item deletion fails', async () => {
+        const id = 'item-123';
+
+        jest.spyOn(quantityTakeoffOPFSService, 'deleteEstimateItem').mockResolvedValue(false);
+        jest.spyOn(quantityTakeoffOPFSService, 'deleteElementsByParentId').mockResolvedValue(true);
+        const errorSpy = jest.spyOn(console, 'error');
+
+        const result = await quantityTakeoffOPFSService.performTakeoffDeletion(id);
+
+        expect(result).toBe(false);
+        expect(errorSpy).toHaveBeenCalledWith(
+          expect.stringContaining(`Failed to delete item ${id} from OPFS`)
+        );
+      });
+
+      it('should return false when elements deletion fails', async () => {
+        const id = 'item-123';
+
+        jest.spyOn(quantityTakeoffOPFSService, 'deleteEstimateItem').mockResolvedValue(true);
+        jest.spyOn(quantityTakeoffOPFSService, 'deleteElementsByParentId').mockResolvedValue(false);
+        const errorSpy = jest.spyOn(console, 'error');
+
+        const result = await quantityTakeoffOPFSService.performTakeoffDeletion(id);
+
+        expect(result).toBe(false);
+        expect(errorSpy).toHaveBeenCalledWith(
+          expect.stringContaining(`Failed to delete item ${id} from OPFS`)
+        );
+      });
+
+      it('should return false when both item and elements deletion fail', async () => {
+        const id = 'item-123';
+
+        jest.spyOn(quantityTakeoffOPFSService, 'deleteEstimateItem').mockResolvedValue(false);
+        jest.spyOn(quantityTakeoffOPFSService, 'deleteElementsByParentId').mockResolvedValue(false);
+        const errorSpy = jest.spyOn(console, 'error');
+
+        const result = await quantityTakeoffOPFSService.performTakeoffDeletion(id);
+
+        expect(result).toBe(false);
+        expect(errorSpy).toHaveBeenCalledWith(
+          expect.stringContaining(`Failed to delete item ${id} from OPFS`)
+        );
+      });
+    });
+  });
 });
 // Helper to create a mock Signal that satisfies Angular's interface requirements
 function createMockSignal<T>(value: T): Signal<T> {

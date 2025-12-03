@@ -149,6 +149,27 @@ describe('ManageTypicalsComponent', () => {
       expect(component.showTypicalPopUp).toEqual(true);
     });
 
+    it('should set selectedWbsCategory with the typical definition response when isEditTypicals is true only when the categoryId and categoryName are defined', () => {
+      const mockResponse: TypicalDefinition = {
+        typicalHeaderId: '1',
+        items: [] as EstimateLineItem[],
+        tags: [] as WbsTagForTypical[],
+        typicalHeaderName: 'typicalName',
+        categoryId: undefined,
+        categoryName: undefined,
+      };
+      const typicalsFacade: TypicalsFacade = TestBed.inject(TypicalsFacade);
+      typicalsFacade.typicalDefinition$ = of(mockResponse);
+      
+      const activeRoute = TestBed.inject(ActivatedRoute);
+      jest.spyOn(activeRoute.snapshot.queryParamMap, 'get').mockReturnValue('true');
+
+      component.ngOnInit();
+
+      expect(component.selectedWbsCategory).toEqual(undefined);
+    });
+
+
     it('should set items list when isEditTypicals is false', () => {
       const items: any[] = [{ id: '1', itemDescription: 'item1' }];
       const estimateTakeoffApi = TestBed.inject(EstimateTakeoffApi);

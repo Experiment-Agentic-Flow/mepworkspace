@@ -1956,6 +1956,8 @@
         "disallowedCell": "nl - The '{{fieldName}}' cell on row {{rowNumber}} is not changeable by Modify Cells.",
         "mixedDataTypes1": "nl - All selected cells must be of the same data type (text or number).  The '{{fieldName}}' cell on row {{rowNumber}} is text and the '{{fieldName2}}' cell on row {{rowNumber2}} is a number",
         "mixedDataTypes2": "nl - All selected cells must be of the same data type (text or number).  The '{{fieldName}}' cell on row {{rowNumber}} is a number and the '{{fieldName2}}' cell on row {{rowNumber2}} is text",        
+        "mixedDataTypesUnit": "nl - If any Unit fields are selected, then all the selected fields must be Units.  The '{{fieldName}}' cell on row {{rowNumber}} is a Unit and the '{{fieldName2}}' cell on row {{rowNumber2}} is not a Unit",
+        "noModifiableCells": "nl - There are no modifiable cells.",
         "readonlyCell": "nl - The '{{fieldName}}' cell on row {{rowNumber}} is read-only.",
         "nonEditableCell": "nl - The '{{fieldName}}' cell on row {{rowNumber}} is not directly editable.",
         "lockedColumn": "nl - The '{{fieldName}}' cell on row {{rowNumber}} is in a locked column.",

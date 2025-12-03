@@ -138,6 +138,7 @@ export class DataAccessService {
     } else {
       const validProject = this.validateProjectData({ ...projectData });
       console.log('\nMockDataMode mode disabled - calling real endpoint');
+      console.log('projectData =', projectData);
       console.log('project =', validProject);
       return this.httpClient.post<Project>(`${environment.corsaURI}/project`, validProject);
     }
