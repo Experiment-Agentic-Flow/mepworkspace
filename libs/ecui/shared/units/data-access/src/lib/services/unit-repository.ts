@@ -151,11 +151,7 @@ export class UnitRepository {
   public static createUnitRepositoryByKey(unitDtos: UnitDto[], unitTypes?: UnitTypeDto[], unitTypeDisplayNameNumber = "Number"): RepositoryByKey<UnitWithCode> {
     const repositoryByKey = new RepositoryByKey<UnitWithCode>(UnitRepository._keyField);
     
-    if (unitTypes)
-        unitTypes.forEach(ut => UnitTypeDto.transitionRepair(ut));
-    
     unitDtos.forEach(unitDto => {
-      UnitDto.transitionRepair(unitDto, unitDtos, unitTypes);
       UnitRepository.addUnitDto(repositoryByKey, unitDto, unitTypes);
     });
 

@@ -24,22 +24,22 @@ describe('UnitRepository', () => {
     { 
       id: '1', code: 'ft', name: 'Feet', definition: 'Imperial unit of length', unitTypeId: '1',
       isDefault: true, isBaseUnit: true, unitSystemId: '1', unitSystemIndex: 0,
-      convertMultiply: 1, convertDivide: 1
+      convertMultiply: 1, convertDivide: 1, dimensionLength: 1
     },
     { 
       id: '2', code: 'm', name: 'Meters', definition: 'Metric unit of length', unitTypeId: '1',
       isDefault: false, isBaseUnit: false, unitSystemId: '2', unitSystemIndex: 0, 
       defaultConversionUnitCode: 'ft', aliasCodes: 'meter,meters',
-      convertMultiply: 0.3048, convertDivide: 1
+      convertMultiply: 0.3048, convertDivide: 1, dimensionLength: 1
     },
     { 
       id: '3', code: 'sqft', name: 'Square Feet', definition: 'Imperial unit of area', unitTypeId: '2',
-      isDefault: true, isBaseUnit: true, unitSystemId: '1', unitSystemIndex: 0
+      isDefault: true, isBaseUnit: true, unitSystemId: '1', unitSystemIndex: 0, dimensionLength: 2
     },
     {  
       id: '4', code: 'in', name: 'Inches', definition: 'Imperial unit of length (small)', unitTypeId: '1',
       isDefault: false, isDeleted: false, isBaseUnit: false, unitSystemId: '1', unitSystemIndex: 0,
-      aliasCodes: 'inch,inches'
+      aliasCodes: 'inch,inches', dimensionLength: 1
     }
   ] as UnitDto[];
   
