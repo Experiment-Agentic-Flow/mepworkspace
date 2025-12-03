@@ -1,6 +1,4 @@
- @Ignore
-#This feature file is ignored due to the bug HON-35150. Will be re-enabled once the bug is fixed.
- Feature: Summary Grouping
+Feature: Summary Grouping
 	
  Scenario: Takeoff a count only Assembly item and apply Group By Drawing in a Fullscreen Estimate
   Given the estimator for <regionIndustry> has logged in
