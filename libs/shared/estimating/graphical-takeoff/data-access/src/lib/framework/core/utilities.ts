@@ -612,7 +612,12 @@ export default class Utilities implements OnDestroy {
     if (obj.type === 'line') {
       const isDimensionLine = obj.groupType === AnnotationGroupType.dimension;
 
-      if ((isDimensionLine || Config.showSegmentLength) && obj.counted && obj.length > 0 && !obj.isIsometric) {
+      if (
+        (isDimensionLine || this.decoration.showSegmentLength === 'whenSelected') &&
+        obj.counted &&
+        obj.length > 0 &&
+        !obj.isIsometric
+      ) {
         if (!obj.decorations) {
           const objectLengthFormatted = this.localizationUtilities.localizeNumber(obj.length);
           const lengthTextObj = this.decoration.drawLengthText(objectLengthFormatted, { groupType: obj.groupType });

@@ -190,8 +190,11 @@ export class ExportProcessor {
 
     this.connection.bindConnectedObjects(annotationObjects, true);
 
+    if ('includeHorizontalLengths' in options) {
+      this.decoration.showSegmentLength = options.includeHorizontalLengths ? 'always' : 'never';
+    }
     if ('includeVerticalLengths' in options) {
-      this.decoration.showAdderAndElevation = options.includeVerticalLengths;
+      this.decoration.showAdderAndElevation = options.includeVerticalLengths ? 'always' : 'whenSelected';
     }
     this.decoration.bindObjectDecorations(annotationObjects, drawing.scale);
 
