@@ -12,7 +12,8 @@ import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 })
 export class CanvasSettingsComponent implements OnChanges {
   @Input() canvasSettingsViewModel: CanvasSettings;
-  @Output() canvasSettingsChanged: EventEmitter<any> = new EventEmitter<any>();
+  @Output() canvasSettingsChanged: EventEmitter<{ value: { canvasSettings: Partial<CanvasSettings> } }> =
+    new EventEmitter<{ value: { canvasSettings: Partial<CanvasSettings> } }>();
 
   canvasSettingsForm: FormGroup;
   readonly enableAddersElevationFeature = this.sharedGraphicalTakeoffFeatures.addersElevation;
