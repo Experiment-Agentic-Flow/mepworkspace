@@ -215,7 +215,9 @@ export class AppComponent implements OnInit, OnDestroy {
         this.featureMenuItems.remove(drawingsMenu);
       }
 
-      if (this.titleBarService.titleBarMode === TitleBarMode.Estimate) this.setTitleBarItem(undefined);
+      if (this.titleBarService.titleBarMode === TitleBarMode.Estimate) {
+        this.setTitleBarItem(undefined)
+      };
     });
   }
 
