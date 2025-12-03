@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { environment } from 'apps/fabui/src/environments/environment';
-import { delay, Observable, of } from 'rxjs';
+import { delay, map, Observable, of } from 'rxjs';
 import { MOCK_PROJECTS, MOCK_TASKS, MOCK_WORKERS } from '../mock-database.data';
 import { Project, ProjectPriority, ProjectStatus } from '../models/project.model';
 import { Task } from '../models/task.model';
@@ -21,8 +21,19 @@ export class DataAccessService {
   }
 
   getProjects(): Observable<Project[]> {
-    // Simulate API call with slight delay
-    return of(MOCK_PROJECTS).pipe(delay(300));
+    if (this.dataAccessFacade.mockDataMode()) {
+      // Simulate API call with slight delay
+      console.log('\nMockDataMode mode enabled - returning mock projects');
+      return of(MOCK_PROJECTS).pipe(delay(300));
+    } else {
+      console.log('\nMockDataMode mode disabled - calling real project/search endpoint');
+      return this.httpClient.post<Project[]>(`${environment.corsaURI}/project/search`, {}).pipe(
+        map((result) => {
+          const apiProjects = (<any>result).projects as Project[];
+          return apiProjects;
+        })
+      );
+    }
   }
 
   getUsers(): Observable<User[]> {
@@ -127,6 +138,7 @@ export class DataAccessService {
     } else {
       const validProject = this.validateProjectData({ ...projectData });
       console.log('\nMockDataMode mode disabled - calling real endpoint');
+      console.log('projectData =', projectData);
       console.log('project =', validProject);
       return this.httpClient.post<Project>(`${environment.corsaURI}/project`, validProject);
     }

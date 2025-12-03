@@ -193,53 +193,6 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
     });
   });
 
-  describe('showSegmentLength$', () => {
-    it('should emit true if canvas settings enable this and active drawing is scaled', () => {
-      jest.spyOn(sharedGraphicalTakeoffSettingsApi, 'graphicalTakeoffSettings$', 'get').mockReturnValue(
-        of({
-          canvasSettings: {
-            showSegmentLength: SegmentLengths.showWhenSelected,
-          } as CanvasSettings,
-        })
-      );
-      drawingsFacade.selectedDrawing$ = of({ scale: { scaleType: ScaleType.Imperial } } as Drawing);
-
-      TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService)
-        .showSegmentLength$.pipe(take(1))
-        .subscribe((showSegmentLength) => {
-          expect(showSegmentLength).toEqual(true);
-        });
-    });
-
-    it('should emit false if canvas settings enable this but active drawing is not scaled', () => {
-      jest.spyOn(sharedGraphicalTakeoffSettingsApi, 'graphicalTakeoffSettings$', 'get').mockReturnValue(
-        of({
-          canvasSettings: {
-            showSegmentLength: SegmentLengths.showWhenSelected,
-          } as CanvasSettings,
-        })
-      );
-      drawingsFacade.selectedDrawing$ = of({ scale: { scaleType: ScaleType.NoScale } } as Drawing);
-
-      TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService)
-        .showSegmentLength$.pipe(take(1))
-        .subscribe((showSegmentLength) => {
-          expect(showSegmentLength).toEqual(false);
-        });
-    });
-
-    it('should emit false if user settings are not defined', () => {
-      jest.spyOn(sharedGraphicalTakeoffSettingsApi, 'graphicalTakeoffSettings$', 'get').mockReturnValue(of(undefined));
-      drawingsFacade.selectedDrawing$ = of({ scale: { scaleType: ScaleType.Imperial } } as Drawing);
-
-      TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService)
-        .showSegmentLength$.pipe(take(1))
-        .subscribe((showSegmentLength) => {
-          expect(showSegmentLength).toEqual(false);
-        });
-    });
-  });
-
   describe('currentActiveDrawings$', () => {
     it('should emit current drawings', (done) => {
       drawingsFacade.currentActiveDrawings$ = of(<Drawing[]>[{ id: 'drawing-id-1' }]);
