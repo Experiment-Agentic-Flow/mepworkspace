@@ -8,7 +8,6 @@ export const environment = {
   env: 'dev',
   region: 'NA',
   applicationId: 'EstimationConstruct',
-  isUnitTestEnvironment: false,
   production: false,
   tpassUrl:
     'https://stage.id.trimblecloud.com/oauth/authorize?scope=twineui_local_v4:all+openid&response_type=code&redirect_uri=',
@@ -26,13 +25,11 @@ export const environment = {
   formulaEngineURI: 'https://dev-services.mepdevelopment.net/formulas', // 'https://localhost:56517/formulas',
   estimateTotalsURI: 'https://dev-services.trimbleplatform.ninja/estimatetotals', // 'https://localhost:55043/estimatetotals'
   estimateItemURI: 'https://dev-services.trimbleplatform.ninja/constructestimateitem', // 'https://localhost:49791/constructestimateitem',
-  get drawingCompareSettings() {
-    return {
-      drawingCompareAutoURI: 'https://cloud.dev.api.trimblecloud.com/manta/drawing-compare-auto/v1.0',
-      drawingCompareManualURI: 'https://cloud.dev.api.trimblecloud.com/manta/drawing-compare-manual/v1.0',
-      drawingCompareFeatureCount: 5000,
-      drawingCompareFeaturePercent: 40,
-    };
+  drawingCompareSettings: {
+    drawingCompareAutoURI: 'https://cloud.dev.api.trimblecloud.com/manta/drawing-compare-auto/v1.0',
+    drawingCompareManualURI: 'https://cloud.dev.api.trimblecloud.com/manta/drawing-compare-manual/v1.0',
+    drawingCompareFeatureCount: 5000,
+    drawingCompareFeaturePercent: 40,
   },
   organizerURI: 'https://org-api.us-east-1.stage.connect.trimble.com/v1/',
   connectEcomURI: 'https://ecom.stage.connect.trimble.com/v1/',
@@ -42,18 +39,12 @@ export const environment = {
   logRocketProjectId: 'nrtgow/estimationconstructloc',
   // To enable logrocket, uncomment the below line
   // logRocketProjectId: 'nrtgow/estimationconstructdev',
-  useWijmo: true,
-  showAptrinsic: true,
-  setIdleTimeoutMinutes: 240,
   licenseFeatures: [<Feature>{ coreFeature: 'FEA-SUB-EST-GC-BASE', licenseType: LicenseType.EmsNamed }],
   applicationHome: 'estimates',
   regionLocales: { US: 'en-US', CH: 'nl' },
   termsCommonTag: 'MEP-COMMON',
   mantaEmailServiceURI: 'https://dev-services.trimbleplatform.ninja/emails',
   features: {
-    settings: true,
-    craftTableAssemblyTakeoff: false,
-    showBreadcrumbs: false,
     useLicenseV4: LicenseV4Using.Always,
   },
   featureCompanyDetails: true,

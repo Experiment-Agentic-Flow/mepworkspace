@@ -1,11 +1,12 @@
 import { Injectable, signal } from '@angular/core';
+import { Actions, ofType } from '@ngrx/effects';
 import { select, Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
 import { Project } from '../models/project.model';
-import { User } from '../models/user.model';
 import { Task } from '../models/task.model';
+import { User } from '../models/user.model';
 import * as DataAccessActions from './actions';
-import { sampleQuery } from './selectors';
+import { fabQuery } from './selectors';
 
 @Injectable({ providedIn: 'root' })
 export class DataAccessFacade {
@@ -16,17 +17,26 @@ export class DataAccessFacade {
   public readonly loading$: Observable<boolean>;
   public readonly error$: Observable<any>;
 
+  public readonly createProjectSuccess$: Observable<void>;
+  public readonly createProjectFailure$: Observable<void>;
+
   // Sandbox & Mock Data mode flags
   public readonly sandboxMode = signal<boolean>(false);
   public readonly mockDataMode = signal<boolean>(false);
 
-  constructor(private store: Store) {
-    this.sampleStrings$ = this.store.pipe(select(sampleQuery.getSampleStrings));
-    this.projects$ = this.store.pipe(select(sampleQuery.getProjects));
-    this.users$ = this.store.pipe(select(sampleQuery.getUsers));
-    this.tasks$ = this.store.pipe(select(sampleQuery.getTasks));
-    this.loading$ = this.store.pipe(select(sampleQuery.getLoading));
-    this.error$ = this.store.pipe(select(sampleQuery.getError));
+  constructor(
+    private store: Store,
+    private actions$: Actions
+  ) {
+    this.sampleStrings$ = this.store.pipe(select(fabQuery.getSampleStrings));
+    this.projects$ = this.store.pipe(select(fabQuery.getProjects));
+    this.users$ = this.store.pipe(select(fabQuery.getUsers));
+    this.tasks$ = this.store.pipe(select(fabQuery.getTasks));
+    this.loading$ = this.store.pipe(select(fabQuery.getLoading));
+    this.error$ = this.store.pipe(select(fabQuery.getError));
+
+    this.createProjectSuccess$ = this.actions$.pipe(ofType(DataAccessActions.createProjectSuccess));
+    this.createProjectFailure$ = this.actions$.pipe(ofType(DataAccessActions.createProjectFailure));
   }
 
   public getSampleStrings(): void {
