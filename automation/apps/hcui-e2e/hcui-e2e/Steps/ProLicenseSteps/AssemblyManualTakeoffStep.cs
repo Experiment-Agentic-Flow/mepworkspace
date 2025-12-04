@@ -9,14 +9,17 @@ using hcui_e2e.Pages.FavoritesLists;
 using hcui_e2e.Pages.ItemLibrary;
 using hcui_e2e.Pages.NavigationMenu;
 using hcui_e2e.Pages.SearchAndReplace;
+using hcui_e2e.Pages.Summary;
 using hcui_e2e.TestData;
 using hcui_e2e.TestData.AssemblyLibrary;
+using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
 using MEP.automation.drawingUpload.Helper;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.TestData.DefaultDrawingScales;
 using Newtonsoft.Json;
+using OpenQA.Selenium;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
@@ -47,6 +50,8 @@ namespace hcui_e2e.Steps.ProFeatureSteps
     private string _scenarioRegionIndustry;
     private SearchAndReplacePage _searchAndReplacePage;
     private Spinners _spinner;
+    private WebDriverManager _webDriverManager;
+    public ActionsHelper _actionsHelper;
 
     private List<AssemblyLibraryData> _assemblyData = JsonConvert.DeserializeObject<List<AssemblyLibraryData>>
       (File.ReadAllText(@"TestData/AssemblyLibrary/AssemblyLibraryData.json"));
@@ -71,12 +76,13 @@ namespace hcui_e2e.Steps.ProFeatureSteps
     private string favoritesLists = "Favorites Lists";
     private string itemLibrary = "Item Library";
     private WaitHelper _waitHelper;
-
+    private By _mepGrid = By.CssSelector("#mepGrid .dx-row.dx-freespace-row.dx-column-lines");
+   
     public AssemblyManualTakeoffStep(AddItemsToFavoritesListsPage addItemsToFavoritesListsPage, AssembliesHelper assembliesHelper, AssemblyBuilderHelper assemblyBuilderHelper,
       AssemblyBuilderPage assemblyBuilderPage, hcui_e2e.Helpers.Assemblies.AssembliesHelper assemblyLibraryHelper, AssertHelper assertHelper,
       CanvasAnnotationHelper canvasAnnotationHelper, CommonHelper commonHelper, ContentSearchPage contentSearchPage, CreateAndTakeoffItemSliderPage createAndTakeoffItemSliderPage,
       DrawingsHelper drawingsHelper, FavoritesListsPage favoritesListsPage, GraphicalTakeoffSideBarHelper graphicalTakeoffSideBarHelper, ItemsPage itemsPage,
-      NavigationMenuPage navigationMenuPage, ScenarioContext scenarioContext, SearchAndReplacePage searchAndReplacePage, Spinners spinner, WaitHelper waitHelper)
+      NavigationMenuPage navigationMenuPage, ScenarioContext scenarioContext, SearchAndReplacePage searchAndReplacePage, Spinners spinner, WaitHelper waitHelper, WebDriverManager webDriverManager, ActionsHelper actionsHelper)
     {
       _addItemsToFavoritesListsPage = addItemsToFavoritesListsPage;
       _assembliesHelper = assembliesHelper;
@@ -97,6 +103,8 @@ namespace hcui_e2e.Steps.ProFeatureSteps
       _searchAndReplacePage = searchAndReplacePage;
       _spinner = spinner;
       _waitHelper = waitHelper;
+      _webDriverManager = webDriverManager;
+      _actionsHelper = actionsHelper;
     }
 
     #region Given statements
@@ -294,7 +302,8 @@ namespace hcui_e2e.Steps.ProFeatureSteps
       _itemsPage.EnterNecaDifficult(proLicenseSummaryGridData[4].NecaDifficult);
       _itemsPage.EnterNecaVeryDifficult(proLicenseSummaryGridData[4].NecaVeryDifficult);
       _itemsPage.EnterLaborUnit(proLicenseSummaryGridData[3].LaborUnit);
-      _itemsPage.HitTabKey();
+      _webDriverManager.WebDriver.SwitchTo().ActiveElement().SendKeys(Keys.Tab);
+      _actionsHelper.DoubleClick(_mepGrid);
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
 
