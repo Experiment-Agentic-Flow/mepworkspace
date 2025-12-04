@@ -462,7 +462,7 @@ describe('Estimate Line Item Summary Service', () => {
         headers: {},
         data: {
           key: JSON.stringify([1, 2]),
-          values: JSON.stringify({ discountMultiplier: 1 }),
+          values: JSON.stringify({ catalogNumber: "catalog number" }),
         },
       };
       createStoreSpy.mock.calls[0][0].onBeforeSend('update', beforeSendOptions);
