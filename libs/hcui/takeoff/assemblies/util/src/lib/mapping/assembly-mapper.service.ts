@@ -215,39 +215,32 @@ export class AssemblyMapperService {
 
   mapAssemblyItemToNewAssemblyComponent(item: AssemblyItem): NewAssemblyComponent {
     return {
-      id: item.assemblyItemId,
       catalog: item.catalog,
       catalogNumber: item.catalogNumber,
       color: item.componentProperties?.color,
-      itemDescription: item.itemDescription,
+      discountMultiplier: item.discountMultiplier,
       finish: item.componentProperties?.finish,
+      id: item.assemblyItemId,
       installationType: item.componentProperties?.installationType,
+      itemDescription: item.itemDescription,
+      itemFrequency: item.frequency,
       itemId: item.itemId,
+      itemQuantity: item.quantity,
       itemType: item.itemType,
-      laborValues: item.laborValues,
       labor: item.laborHours,
+      laborOrigin: item.laborOrigin,
       laborQuantity: item.laborQuantity,
+      laborType: item.laborType,
+      laborValues: item.laborValues,
       manufacturer: item.manufacturer,
       material: item.material,
       measureType: item.measureType,
-      unitPrice: item.unitPrice,
+      netPrice: item.netPrice,
+      origin: Origin.Manual,
+      priceOrigin: item.priceOrigin,
       priceQuantity: item.priceQuantity,
       sizeString: item.size,
-      netPrice: item.netPrice,
-      discountMultiplier: item.discountMultiplier,
-      priceOrigin: item.priceOrigin,
-      laborOrigin: item.laborOrigin,
-      laborType: item.laborType,
-      origin: Origin.Manual,
+      unitPrice: item.unitPrice,
     };
-  }
-
-  mapAssemblyItemToAssemblyComponentUpdate(item: AssemblyItem): AssemblyComponentUpdate {
-    return {
-      id: item.assemblyItemId,
-      calculationBaseType: item.calculationBase,
-      itemFrequency : item.frequency,
-      itemQuantity : item.quantity,
-    }
   }
 }

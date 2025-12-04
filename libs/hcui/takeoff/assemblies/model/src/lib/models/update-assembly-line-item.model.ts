@@ -1,3 +1,4 @@
+import { WbsFieldUpdate } from "@hcworkspace/hcui/wbs/model";
 import { ComponentDefinition } from "./component";
 
 
@@ -5,13 +6,7 @@ export interface AssemblyHeaderUpdate {
   description?: string;
   count?: number;
   length?: number;
-  workBreakdown1?: string;
-  workBreakdown2?: string;
-  workBreakdown3?: string;
-  workBreakdown4?: string;
-  workBreakdown5?: string;
-  workBreakdown6?: string;
-  wbsMetadata?: Map<string, any>;
+  wbsUpdates?: Record<number, WbsFieldUpdate>;
 }
 
 export interface AssemblyComponentUpdate {
@@ -21,9 +16,11 @@ export interface AssemblyComponentUpdate {
   itemQuantity?: number;
 }
 
-export interface NewAssemblyComponent extends ComponentDefinition{
+export interface NewAssemblyComponent extends ComponentDefinition {
   id?: string;
   catalog: string;
+  itemFrequency: number;
+  itemQuantity: number;
 }
 
 export interface UpdateAssemblyLineItemRequest {

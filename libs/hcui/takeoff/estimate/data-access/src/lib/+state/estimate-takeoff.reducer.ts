@@ -2,6 +2,7 @@ import { ContentItemSize } from '@hcworkspace/data-models/estimate-models';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { AuditTrailExpandedRowDetails } from '../models/audit-trail-expanded-row-details';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
+import { CoreTakeoffAction } from '@hcworkspace/hcui/takeoff/core/data-access';
 
 export const ESTIMATETAKEOFF_FEATURE_KEY = 'estimateTakeoff';
 
@@ -42,7 +43,7 @@ export const initialState: EstimateTakeoffState = {
 
 export function estimatesTakeoffReducer(
   state: EstimateTakeoffState = initialState,
-  action: EstimateTakeoffActions.EstimateTakeoffActionsUnion
+  action: any
 ): EstimateTakeoffState {
   switch (action.type) {
     case EstimateTakeoffActions.setSelectedLineItem.type: {
@@ -206,6 +207,13 @@ export function estimatesTakeoffReducer(
         isLineItemDescriptionUniqueError: action.isError,
         isEstimateItemError: action.isError,
         isEstimateItemCreated: false,
+      };
+      break;
+    }
+    case CoreTakeoffAction.takeoffEditSuccess.type: {
+      state = {
+        ...state,
+        isAuditTrailLoaded: false,
       };
       break;
     }

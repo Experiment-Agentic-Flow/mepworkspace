@@ -12,6 +12,7 @@ import { TakeoffOrchestratorDataAccessStateServiceInterface } from '../../applic
 import { TakeoffWbsBuilderService } from '../../services/takeoff-wbs-builder.service';
 import * as TakeoffOrchestratorAction from '../takeoff-orchestrator.actions';
 
+// This effect would be removed as handling would remain within the assembly takeoff effects
 @Injectable()
 export class EditLineItemOrchestratorEffects {
 
@@ -29,48 +30,48 @@ export class EditLineItemOrchestratorEffects {
    * The responsibility of the effect is to continue to build the line by mapping the remaining information from:
    * core takeoff, annotation, drawing, estimate and WBS data.
    **/
-  editEstimateLineItem$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(TakeoffOrchestratorAction.editLineItem),
-      switchMap((action) => {
-        return zip(
-          this.coreTakeoffFacade.activeTakeoff$,
-          this.stateService.selectedDrawing$,
-          this.stateService.selectedEstimateId$,
-          of(this.hcuiWbsApi.selectedTags())
-        ).pipe(take(1),
-          map(([activeTakeoff, drawing, estimateId, selectedTags]) => {
-            const partialEstimateLineItem: Partial<EstimateLineItem> = {
-              ...action.estimateLineItem,
-              ...mapToEstimateLineItem(activeTakeoff, drawing, estimateId, action.estimateLineItem),
-              annotationGroupId: action.estimateLineItem.annotationGroupId || undefined,
-            };
+  // editEstimateLineItem$ = createEffect(() =>
+  //   this.actions$.pipe(
+  //     ofType(TakeoffOrchestratorAction.editLineItem),
+  //     switchMap((action) => {
+  //       return zip(
+  //         this.coreTakeoffFacade.activeTakeoff$,
+  //         this.stateService.selectedDrawing$,
+  //         this.stateService.selectedEstimateId$,
+  //         of(this.hcuiWbsApi.selectedTags())
+  //       ).pipe(take(1),
+  //         map(([activeTakeoff, drawing, estimateId, selectedTags]) => {
+  //           const partialEstimateLineItem: Partial<EstimateLineItem> = {
+  //             ...action.estimateLineItem,
+  //             ...mapToEstimateLineItem(activeTakeoff, drawing, estimateId, action.estimateLineItem),
+  //             annotationGroupId: action.estimateLineItem.annotationGroupId || undefined,
+  //           };
 
-            //cant map assembly children wbs data until the child assembly items have been mapped.
-            const estimateLineItem: EstimateLineItem = {
-              ...this.mapWbs(partialEstimateLineItem, selectedTags),
-            } as EstimateLineItem;
+  //           //cant map assembly children wbs data until the child assembly items have been mapped.
+  //           const estimateLineItem: EstimateLineItem = {
+  //             ...this.mapWbs(partialEstimateLineItem, selectedTags),
+  //           } as EstimateLineItem;
 
-            if (estimateLineItem.isAssembly) {
-              return EstimateTakeoffAction.editAssembly({ assembly: estimateLineItem });
-            } else {
-              //Only Edit Assembly has been implemented so far
-              return EstimateTakeoffAction.estimateTakeoffError();
-            }
-          })
-        );
-      })
-    )
-  );
+  //           if (estimateLineItem.isAssembly) {
+  //             return EstimateTakeoffAction.editAssembly({ assembly: estimateLineItem });
+  //           } else {
+  //             //Only Edit Assembly has been implemented so far
+  //             return EstimateTakeoffAction.estimateTakeoffError();
+  //           }
+  //         })
+  //       );
+  //     })
+  //   )
+  // );
 
-  editEstimateLineItemSuccess$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(
-        EstimateTakeoffAction.editAssemblySuccess
-      ),
-      map(() => CoreTakeoffAction.takeoffEditSuccess())
-    )
-  );
+  // editEstimateLineItemSuccess$ = createEffect(() =>
+  //   this.actions$.pipe(
+  //     ofType(
+  //       EstimateTakeoffAction.editAssemblySuccess
+  //     ),
+  //     map(() => CoreTakeoffAction.takeoffEditSuccess())
+  //   )
+  // );
 
   takeoffError$ = createEffect(() =>
     this.actions$.pipe(
@@ -83,13 +84,13 @@ export class EditLineItemOrchestratorEffects {
     )
   );
 
-  private mapWbs(
-    estimateLineItem: Partial<EstimateLineItem>,
-    wbsNodesExtended: WbsNodeExtended[]
-  ): Partial<EstimateLineItem> {
-    this.takeoffWbsBuilderService.setWbsPropertiesForLineItem(estimateLineItem as EstimateLineItem, wbsNodesExtended);
-    return estimateLineItem;
-  }
+  // private mapWbs(
+  //   estimateLineItem: Partial<EstimateLineItem>,
+  //   wbsNodesExtended: WbsNodeExtended[]
+  // ): Partial<EstimateLineItem> {
+  //   this.takeoffWbsBuilderService.setWbsPropertiesForLineItem(estimateLineItem as EstimateLineItem, wbsNodesExtended);
+  //   return estimateLineItem;
+  // }
 
 }
 
