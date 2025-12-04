@@ -109,14 +109,14 @@ export class SupplyComponent {
           this.supplyId = params['supplyId'];
           console.log('InitializeSupply Params:' + 'ProjectId:', this.projectId + ' SupplyId:' + this.supplyId);
           return this.supplyFacade.fetchedSupply$;
-        }),
-        tap((supply) => {
-          if (!supply) {
-            this.store.dispatch(initializeSupply({ projectId: this.projectId, supplyId: this.supplyId }));
-            this.gainsightHelperService.prepareGainsightWhenAccessModeExternal();
-          }
-        })
-      ).subscribe();
+        }
+      ))
+      .subscribe((supply) => {
+        if (!supply) {
+          this.store.dispatch(initializeSupply({ projectId: this.projectId, supplyId: this.supplyId }));
+          this.gainsightHelperService.prepareGainsightWhenAccessModeExternal();
+        }
+      });
   }
 
   private readonly gainsightHelperService = inject(GainsightHelperService);
