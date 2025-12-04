@@ -1004,48 +1004,45 @@ export class ProjectsComponent implements OnInit {
     localStorage.setItem('fabui-projects-view-mode', mode);
   }
 
-  mapProjectToCard(project: Project): ICard {
-     if(this.showEnhancedCards) {
-      return {
-        id: project.id,
-        name: project.name,
-        description: project.description,
-        number: project.number,
-        statusColor: this.getStatusColor(project.status),
-        statusText: this.getStatusLabel(project.status),
-        priorityColor: this.getPriorityColor(project.priority),
-        priorityText: this.getPriorityLabel(project.priority),
-        location: this.getProjectAddress(project),
-        teamSize: project.teamSize,
-        materialType: project.materialType,
-        estimatedCompletion: this.formatDate(project.estimatedCompletion),
-        completion: project.completion,
-        cardPhoto: project.projectPhoto,
-        color: project.color,
-        generalContractor: project.generalContractor,
-        type: project.projectType,
-        tags: project.tags,
-        cardThumbnail: this.getProjectThumbnail(project),
-        action: () => this.onProjectClick(project),
-        onImageError: (event: Event) => this.onImageError(event),
-        onImageLoad: (event: Event) => this.onImageLoad(event),
-        onCardClick: () => this.onProjectClick(project),
-      };
-     }
-    else {
-      return {
-        id: project.id,
-        name: project.name,
-        number: project.number,
-        description: project.description,
-        location: project.location,
-        statusText: project.status,
-        statusColor: this.getStatusColor(project.status),
-      };
-    }
+  private mapProjectsToCards(projects: Project[]): ICard[] {
+    return projects.length > 0 ? projects.map(project => {
+      if(this.showEnhancedCards) {
+        return {
+          id: project.id,
+          name: project.name,
+          description: project.description,
+          number: project.number,
+          statusColor: this.getStatusColor(project.status),
+          statusText: this.getStatusLabel(project.status),
+          priorityColor: this.getPriorityColor(project.priority),
+          priorityText: this.getPriorityLabel(project.priority),
+          location: this.getProjectAddress(project),
+          teamSize: project.teamSize,
+          materialType: project.materialType,
+          estimatedCompletion: this.formatDate(project.estimatedCompletion),
+          completion: project.completion,
+          cardPhoto: project.projectPhoto,
+          color: project.color,
+          generalContractor: project.generalContractor,
+          type: project.projectType,
+          tags: project.tags,
+          cardThumbnail: this.getProjectThumbnail(project),
+          action: () => this.onProjectClick(project),
+          onImageError: (event: Event) => this.onImageError(event),
+          onImageLoad: (event: Event) => this.onImageLoad(event),
+          onCardClick: () => this.onProjectClick(project),
+        };
+      } else {
+        return {
+          id: project.id,
+          name: project.name,
+          number: project.number,
+          description: project.description,
+          location: project.location,
+          statusText: project.status,
+          statusColor: this.getStatusColor(project.status),
+        };
+      }
+    }) : [];
   }
-
-  mapProjectsToCards(projects: Project[]): ICard[] {
-    return projects && projects.length > 0 ? projects.map(project => this.mapProjectToCard(project)) : [];
-  };
 }
