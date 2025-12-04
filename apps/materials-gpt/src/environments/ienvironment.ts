@@ -56,7 +56,7 @@ interface IEnvironmentFeatures {
 }
 
 interface IAgentChatEnvironmentFeatures {
-  chatEnv: 'development' | 'stage';
+  chatEnv: 'development' | 'stage' | 'prod';
   chatAgentId: string;
   agenticIframeUrl: string;
 }

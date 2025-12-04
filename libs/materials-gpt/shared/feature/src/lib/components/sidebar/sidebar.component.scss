@@ -6,17 +6,47 @@
   transition: width 0.3s;
   width: 280px;
   box-shadow: 2px 0 8px rgba(0, 0, 0, 0.05);
-  padding: 14px;
+  padding: 14px 0px;
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+}
+
+.sidebar-header,
+.sidebar-footer {
+  padding: 0 14px;
 }
 
 .sidebar-menu-container {
   padding: 8px;
   display: flex;
   align-items: center;
+}
+
+.sidebar-main {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 24px 0 14px 0;
+  padding: 12px 0;
+  border-top: 1px solid $col_neutral_gray_light;
+  border-bottom: 1px solid $col_neutral_gray_light;
+}
+
+.sidebar-conversations-header {
+  flex: 0 0 auto;
+  font-size: $font-size-14;
+  font-weight: $font-weight-semi-bold;
+  padding: 0 24px;
+  color: $col_neutral_gray_10;
+}
+
+mep-conversations {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
 }
 
 .sidebar-mini {
@@ -36,7 +66,6 @@
 
 .sidebar-home-link,
 .sidebar-feedme-link {
-  margin-top: 70px;
   display: flex;
   align-items: center;
   justify-content: start;
@@ -52,6 +81,10 @@
     display: block;
     margin: 0;
   }
+}
+
+.sidebar-home-link {
+  margin-top: 50px;
 }
 
 .sidebar-home-link,
@@ -86,4 +119,8 @@
 .mini {
   width: 35px;
   overflow: hidden;
+}
+
+.conversations-collapsed {
+  visibility: hidden;
 }
