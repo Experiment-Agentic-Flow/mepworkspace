@@ -63,15 +63,41 @@
 }
 
 .device-text-input-container {
-    width: 500px;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    flex: 1 0 0;
+  width: 500px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  font-family: "Open Sans", sans-serif;
+  flex: 1 0 0;
+  background-color: transparent;
+  margin: 2px 0 0 0;
+}
+
+.device-text-input-label {
+  display: block;
+  color: var(--modus-input-label-color, #464b52);
+  font-size: 0.75rem;
+  text-align: left;
+  font-weight: 400;
 }
 
 .device-text-input {
-    width: 100%;
+  width: 97%;
+  border-radius: 4px;
+  background-color: var(--device-input-background-color, #e0e1e9);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 12px;
+  padding: 9px 8px 9px 8px;
+  border-width: 0 0 1px 0;
+  border-style: solid;
+  border-color: var(--device-input-border-color, #b9bcc6);
+}
+
+.device-text-input:focus {
+  outline: none;
+  box-shadow: inset 0 -1px 0 0 var(--device-input-focus-border-color, #a6a9b4),
 }
 
 .device-button-container {
