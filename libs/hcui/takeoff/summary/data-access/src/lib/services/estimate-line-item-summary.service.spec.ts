@@ -408,7 +408,7 @@ describe('Estimate Line Item Summary Service', () => {
       expect(sendData.estimateId).toEqual('test-estimate-id');
     });
 
-    const testCases = [{ propertyName: 'netPrice' }, { propertyName: 'labor' }];
+    const testCases = [{ propertyName: 'netPrice' }, { propertyName: 'labor' }, { propertyName: 'discountMultiplier' }, { propertyName: 'supplier' }];
     testCases.forEach((testCase) => {
       describe(testCase.propertyName, () => {
         it('should add updated items itemId, sizeString, replacedId to request and set the key to empty array', () => {

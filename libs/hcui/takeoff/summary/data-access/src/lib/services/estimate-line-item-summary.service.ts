@@ -59,6 +59,8 @@ export class EstimateLineItemSummaryService {
           switch (propertyName) {
             case 'netPrice':
             case 'labor':
+            case 'discountMultiplier':
+            case "supplier":
               this.updateRequestWithComponentIdentifiers(dataSource, options);
               break;
           }
