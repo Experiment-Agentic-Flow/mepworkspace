@@ -60,13 +60,6 @@
   }
 }
 
-// Settings Layout
-.settings-layout {
-  display: flex;
-  gap: 2rem;
-  width: 100%;
-}
-
 // Section Main Title (inside content)
 .section-main-title {
   font-size: 1.125rem;
@@ -81,136 +74,6 @@
   color: var(--modus-gray-7, #6a6e79);
   margin: 0 0 1.5rem 0;
   line-height: 1.4;
-}
-
-// Side Navigation
-.settings-nav {
-  flex-shrink: 0;
-  width: 260px;
-  
-  .nav-list {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    background: white;
-    border: 1px solid #e0e1e9;
-    border-radius: 0.5rem;
-    overflow: hidden;
-  }
-  
-  .nav-item {
-    border-bottom: 1px solid #e0e1e9;
-    
-    &:last-child {
-      border-bottom: none;
-    }
-  }
-  
-  .nav-submenu {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    background-color: white;
-    
-    .nav-item {
-      border-top: 1px solid #f3f4f6;
-      border-bottom: none;
-      
-      &:first-child {
-        border-top: none;
-      }
-    }
-  }
-  
-  .nav-link {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    padding: 0.875rem 1rem;
-    width: 100%;
-    background: #f9fafb;
-    border: none;
-    border-left: 3px solid transparent;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    text-align: left;
-    font-family: inherit;
-    font-weight: 600;
-    
-    &:hover {
-      background-color: #f3f4f6;
-    }
-    
-    // Parent menu with children
-    &.nav-parent {
-      &.expanded {
-        background-color: #f3f4f6;
-      }
-      
-      .expand-icon {
-        margin-left: auto;
-        font-size: 1.25rem;
-        color: var(--modus-gray-7, #6a6e79);
-      }
-    }
-    
-    // Child menu items
-    &.nav-child {
-      background: white;
-      padding-left: 2.5rem;
-      font-size: 0.875rem;
-      font-weight: 400;
-      
-      &:hover {
-        background-color: #f9fafb;
-      }
-    }
-    
-    &.active {
-      background-color: #e8f2ff;
-      border-left-color: var(--modus-primary-blue, #0e75bc);
-      
-      .nav-icon {
-        color: var(--modus-primary-blue, #0e75bc);
-      }
-      
-      .nav-label {
-        color: var(--modus-primary-blue, #0e75bc);
-        font-weight: 600;
-      }
-    }
-    
-    .nav-icon {
-      font-family: 'modus-icons' !important;
-      font-size: 1.25rem;
-      color: var(--modus-gray-7, #6a6e79);
-      transition: color 0.2s ease;
-      font-style: normal;
-      font-weight: normal;
-      line-height: 1;
-      text-transform: none;
-      letter-spacing: normal;
-      word-wrap: normal;
-      white-space: nowrap;
-      direction: ltr;
-      -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
-      font-feature-settings: 'liga';
-    }
-    
-    .nav-label {
-      font-size: 0.9375rem;
-      color: var(--modus-primary, #252a2e);
-      transition: color 0.2s ease;
-    }
-  }
-}
-
-// Main Content Area
-.settings-main {
-  flex: 1;
-  min-width: 0;
-  overflow: visible; // Allow dropdowns to overflow
 }
 
 // Content Section (white outer container)
@@ -536,22 +399,7 @@
   }
 }
 
-// Mobile Responsive
-@media (max-width: 968px) {
-  .settings-layout {
-    flex-direction: column;
-    gap: 1.5rem;
-  }
-  
-  .settings-nav {
-    width: 100%;
-    
-    .nav-list {
-      max-height: 300px;
-      overflow-y: auto;
-    }
-  }
-}
+// Mobile responsive styles are now handled by SettingsLayoutComponent
 
 @media (max-width: 768px) {
   .project-settings-container {
@@ -761,7 +609,7 @@
 .roles-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-  gap: 1.5rem;
+  gap: 1rem;
 
   @media (max-width: 768px) {
     grid-template-columns: 1fr;
@@ -2141,7 +1989,7 @@
 .inherited-tags-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 0.75rem;
+  gap: 1rem;
 }
 
 .inherited-tag-card,

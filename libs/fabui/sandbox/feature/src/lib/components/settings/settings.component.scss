@@ -34,138 +34,16 @@
   }
 }
 
-// Settings Layout
-.settings-layout {
-  display: flex;
-  gap: 2rem;
-  width: 100%;
-}
-
-// Side Navigation
-.settings-nav {
-  flex-shrink: 0;
-  width: 260px;
-  
-  .nav-list {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    background: white;
-    border: 1px solid #e0e1e9;
-    border-radius: 0.5rem;
-    overflow: hidden;
-  }
-  
-  .nav-group {
-    border-bottom: 1px solid #e0e1e9;
-    
-    &:last-child {
-      border-bottom: none;
-    }
-  }
-  
-  // Group Header (with expand/collapse)
-  .nav-group-header {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    padding: 0.875rem 1rem;
-    width: 100%;
-    background: #f9fafb;
-    border: none;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    text-align: left;
-    font-family: inherit;
-    position: relative;
-    
-    &:hover {
-      background-color: #f3f4f6;
-    }
-    
-    &.expanded {
-      background-color: #f3f4f6;
-    }
-    
-    .nav-icon {
-      font-size: 1.25rem;
-      color: var(--modus-gray-7, #6a6e79);
-      transition: color 0.2s ease;
-    }
-    
-    .nav-label {
-      flex: 1;
-      font-size: 0.875rem;
-      font-weight: 600;
-      color: var(--modus-primary, #252a2e);
-      transition: color 0.2s ease;
-    }
-    
-    .expand-icon {
-      font-size: 1.125rem;
-      color: var(--modus-gray-7, #6a6e79);
-      transition: transform 0.2s ease;
-    }
-  }
-  
-  // Sub-items List
-  .nav-sub-list {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    background: white;
-  }
-  
-  .nav-sub-item {
-    border-top: 1px solid #f3f4f6;
-    
-    &:first-child {
-      border-top: none;
-    }
-  }
-  
-  .nav-sub-link {
-    display: flex;
-    align-items: center;
-    padding: 0.75rem 1rem 0.75rem 3rem;
-    width: 100%;
-    background: white;
-    border: none;
-    border-left: 3px solid transparent;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    text-align: left;
-    font-family: inherit;
-    
-    &:hover {
-      background-color: #f9fafb;
-    }
-    
-    &.active {
-      background-color: #e8f2ff;
-      border-left-color: var(--modus-primary-blue, #0e75bc);
-      
-      .nav-sub-label {
-        color: var(--modus-primary-blue, #0e75bc);
-        font-weight: 600;
-      }
-    }
-    
-    .nav-sub-label {
-      font-size: 0.9375rem;
-      color: var(--modus-primary, #252a2e);
-      transition: color 0.2s ease;
-    }
-  }
-}
-
-// Main Content Area
-.settings-main {
-  flex: 1;
-  min-width: 0; // Prevent flex item from overflowing
-}
+// Layout styles are now handled by SettingsLayoutComponent
 
 .content-section {
+  background: white;
+  border: 1px solid #e0e1e9;
+  border-radius: 0.5rem;
+  padding: 2rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  overflow: visible; // Allow dropdowns to overflow
+  
   .section-title {
     display: flex;
     justify-content: space-between;
@@ -275,9 +153,7 @@
   display: flex;
   gap: 1rem;
   justify-content: flex-end;
-  padding-top: 1.5rem;
-  margin-top: 1.5rem;
-  border-top: 1px solid #e0e1e9;
+  align-items: center;
   
   .button-icon {
     margin-right: 8px;
@@ -504,23 +380,7 @@
   }
 }
 
-// Mobile Responsive
-@media (max-width: 968px) {
-  .settings-layout {
-    flex-direction: column;
-    gap: 1.5rem;
-  }
-  
-  .settings-nav {
-    width: 100%;
-    
-    // Keep vertical navigation on tablet/mobile but make it scrollable
-    .nav-list {
-      max-height: 300px;
-      overflow-y: auto;
-    }
-  }
-}
+// Mobile responsive styles are now handled by SettingsLayoutComponent
 
 @media (max-width: 768px) {
   .settings-container {
@@ -542,9 +402,7 @@
     }
   }
   
-  .settings-layout {
-    gap: 1rem;
-  }
+  // Layout gap is now handled by SettingsLayoutComponent
   
   .settings-section {
     .section-content {
