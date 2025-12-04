@@ -102,15 +102,17 @@ export class CableComponent {
       this.uiConfigReaderService.setClientConfiguration(configKey);
     }
 
-    route.params.pipe(
-      takeUntilDestroyed(),
-      switchMap((params: Params) => {
-        console.log('ProjectId:', params['projectId'], 'CableId:', params['cableId']);
-        this.projectId = params['projectId'] ?? '';
-        this.cableId = params['cableId'] ?? '';
-        return this.cableFacade.fetchedCable$;
-      }),
-      tap((cable) => {
+    route.params
+      .pipe(
+        takeUntilDestroyed(),
+        switchMap((params: Params) => {
+          console.log('ProjectId:', params['projectId'], 'CableId:', params['cableId']);
+          this.projectId = params['projectId'] ?? '';
+          this.cableId = params['cableId'] ?? '';
+          return this.cableFacade.fetchedCable$;
+        }
+      ))
+      .subscribe((cable) => {
         if (!cable) {
           if (this.uiConfigReaderService.getUiConfig('cable.navigation.protection')?.visible && !this.noExternalNavRequired) {
             this.protectivedDeviceFacade.getCombinationOptionsForConductor(this.projectId, this.cableId);
@@ -118,8 +120,7 @@ export class CableComponent {
           this.store.dispatch(getCableOptions({ projectId: this.projectId, cableId: this.cableId }));
           this.gainsightHelperService.prepareGainsightWhenAccessModeExternal();
         }
-      })
-    ).subscribe();
+      });
   }
 
   saveCable(projectId: string, cableId: string, cable: ViewCable): void {

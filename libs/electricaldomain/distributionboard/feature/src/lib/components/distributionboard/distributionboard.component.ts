@@ -95,21 +95,22 @@ export class DistributionBoardComponent {
     if (configKey.length > 0) {
       this.uiConfigReaderService.setClientConfiguration(configKey);
     }
-    route.params.pipe(
-      takeUntilDestroyed(),
-      switchMap((params: Params) => {
-        this.projectId = params['projectId'] ?? '';
-        this.dbId = params['dbId'] ?? '';
-        console.log('Route params changed:', params);
-        console.log('ProjectId:', this.projectId, 'DbId:', this.dbId);
-        return this.distributionBoardFacade.distributionBoard$;
-      }),
-      tap((db) => {
+    route.params
+      .pipe(
+        takeUntilDestroyed(),
+        switchMap((params: Params) => {
+          this.projectId = params['projectId'] ?? '';
+          this.dbId = params['dbId'] ?? '';
+          console.log('Route params changed:', params);
+          console.log('ProjectId:', this.projectId, 'DbId:', this.dbId);
+          return this.distributionBoardFacade.distributionBoard$;
+        }
+      ))
+      .subscribe((db) => {
         if (!db) {
           this.distributionBoardFacade.getDbOptions(this.projectId, this.dbId);
         }
-      })
-    ).subscribe();
+      });
   }
 
   saveDb(db: ViewDistributionBoard): void {
