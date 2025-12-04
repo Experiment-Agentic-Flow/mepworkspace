@@ -71,7 +71,7 @@ export class ObjectFactory {
       hidden: false,
       highlighterStroke: style.highlighterColor,
       highlighterWidth: style.highlighterWidth,
-      id: '',
+      id: ObjectUtils.generateGuid(),
       industry: ActiveCanvas.industry,
       layerId: this.annotationLayersApi.activeLayerId(),
       left: 0,
@@ -238,7 +238,7 @@ export class ObjectFactory {
     return polygon;
   }
 
-  buildPolygonWorkspace(options, points: [{ x: number; y: number }]): FabricPolygonWorkspaceAnnotation {
+  buildPolygonWorkspace(options, points: { x: number; y: number }[]): FabricPolygonWorkspaceAnnotation {
     const properties = this.buildPolygonProperties(options);
     properties.label = this.getIndexedValue(
       this.translocoService.translate('sharedGraphicalTakeoffFeature.canvas.polygonWorkspaceLabel'),
@@ -364,9 +364,6 @@ export class ObjectFactory {
 
   private buildProperties(options: any) {
     const properties = { ...this.getDefaults(), ...options };
-    if (properties.id === '') {
-      properties.id = ObjectUtils.generateGuid();
-    }
     return properties;
   }
 

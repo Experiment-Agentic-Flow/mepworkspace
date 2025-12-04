@@ -71,6 +71,7 @@ describe('Assemblies Reducer', () => {
       expect(newState).toEqual({
         ...initialState,
         aiSelectedDrawing: selectedDrawing,
+        currentSchedule: null,
       });
     });
   });
@@ -105,10 +106,9 @@ describe('Assemblies Reducer', () => {
   });
 
   describe('getAiDesignationsSuccess', () => {
-    it('should set the list name on the schedule with the correct drawing id', () => {
+    it('should set the list name on the current schedule, add it to aiSchedules, and show the preview panel', () => {
       initialState.aiSchedules = [
         <any>{ id: '1', name: 'Schedule 1', drawingId: 'drawing-123' },
-        <any>{ id: '2', name: 'Schedule 2', drawingId: 'drawing-456' },
         <any>{ id: '3', name: 'Schedule 3', drawingId: 'drawing-789' },
       ];
       initialState.currentSchedule = <any>{ id: '2', name: 'Schedule 2', drawingId: 'drawing-456' };
@@ -118,10 +118,10 @@ describe('Assemblies Reducer', () => {
 
       expect(result.aiSchedules.length).toBe(3);
       expect(result.aiSchedules[0]).toEqual({ id: '1', name: 'Schedule 1', drawingId: 'drawing-123' });
-      expect(result.aiSchedules[2]).toEqual({ id: '2', name: 'schedule 2_2025-10-1-9-30', drawingId: 'drawing-456' });
       expect(result.aiSchedules[1]).toEqual({ id: '3', name: 'Schedule 3', drawingId: 'drawing-789' });
-      expect(result.currentSchedule).toBeNull();
+      expect(result.aiSchedules[2]).toEqual({ id: '2', name: 'schedule 2_2025-10-1-9-30', drawingId: 'drawing-456' });
       expect(result.showAISchedulesPreviewPanel).toBe(true);
+      expect(result.currentSchedule).toEqual({ id: '2', name: 'schedule 2_2025-10-1-9-30', drawingId: 'drawing-456' });
     });
   });
 

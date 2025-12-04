@@ -183,10 +183,19 @@ describe('state-storing-helpers', () => {
       expect(result).toBeUndefined();
     });
 
-    it('should return undefined if userSettings returns null', () => {
+     it('should return undefined if userSettings returns null and columns not specified', () => {
       mockUserSettingsApi.userSettings.mockReturnValue(null as any);
 
       const customLoad = createCustomLoad(options);
+      const result = customLoad();
+
+      expect(result).toBeUndefined();
+    });
+
+    it('should return undefined if userSettings returns null and columns specified', () => {
+      mockUserSettingsApi.userSettings.mockReturnValue(null as any);
+
+      const customLoad = createCustomLoad(options, []);
       const result = customLoad();
 
       expect(result).toBeUndefined();

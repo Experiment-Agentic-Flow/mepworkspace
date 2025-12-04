@@ -1,8 +1,6 @@
-// TODO: Revisit since we may use Wijmo menu instead
 import { Component, OnDestroy } from "@angular/core"
 import { Router, RouterLink } from "@angular/router"
 import { TranslocoService } from '@jsverse/transloco';
-import { takeUntil, filter } from 'rxjs/operators';
 import { Subject } from 'rxjs';
 import { BsDropdownComponent } from "../bs-dropdown/bs-dropdown.component";
 import { TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';

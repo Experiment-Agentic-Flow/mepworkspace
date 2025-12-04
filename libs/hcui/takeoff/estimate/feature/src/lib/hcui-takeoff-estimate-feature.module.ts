@@ -32,7 +32,6 @@ import {
   DxButtonModule,
   DxCheckBoxModule,
   DxDataGridModule,
-  DxNumberBoxModule,
   DxPopupModule,
   DxTooltipModule,
 } from 'devextreme-angular';
@@ -41,12 +40,12 @@ import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { TakeoffAuditTrailGridConfigFactory } from './components/takeoff-audit-trail-grid/configuration/takeoff-audit-trail-grid-config-factory';
 import { TakeoffAuditTrailGridComponent } from './components/takeoff-audit-trail-grid/takeoff-audit-trail-grid.component';
 import { TakeoffReplaceItemComponent } from './components/takeoff-audit-trail-item-replace/takeoff-audit-trail-item-replace.component';
+import { TakeoffReplaceAssemblyComponent } from './components/takeoff-replace-assembly/takeoff-replace-assembly.component';
 import { TakeoffAuditTrailComponent } from './components/takeoff-audit-trail/takeoff-audit-trail.component';
 import { TakeoffContainerComponent } from './components/takeoff-container/takeoff-container.component';
 import { AdaptiveLayoutTakeoffContainerComponent } from './components/adaptive-layout-takeoff-container/adaptive-layout-takeoff-container.component';
 import { TakeoffItemToReplaceGridComponent } from './components/takeoff-item-to-replace-grid/takeoff-item-to-replace-grid.component';
 import { TakeoffSelectedReplacementItemGridComponent } from './components/takeoff-selected-replacement-item-grid/takeoff-selected-replacement-item-grid.component';
-import { CountLengthEditCellTemplateComponent } from './components/templates/count-length-edit-cell-template/count-length-edit-cell-template.component';
 import { ReplaceSizeCellTemplateComponent } from './components/templates/replace-size-cell-template/replace-size-cell-template.component';
 import { ReplaceSizeEditCellTemplateComponent } from './components/templates/replace-size-edit-cell-template/replace-size-edit-cell-template.component';
 import { SourceCellTemplateComponent } from './components/templates/source-cell-template/source-cell-template.component';
@@ -84,7 +83,6 @@ import { CountLengthCellTemplateComponent } from '@hcworkspace/hcui/takeoff/shar
     SharedUserInterfaceMepGridModule,
     SharedUserInterfaceMepToolbarModule,
     SharedUserInterfaceMepSliderPanelModule,
-    DxNumberBoxModule,
     SharedLegacyUiModule,
     SharedDrawingsFeatureModule,
     DxTooltipModule,
@@ -115,7 +113,8 @@ import { CountLengthCellTemplateComponent } from '@hcworkspace/hcui/takeoff/shar
     TakeoffChangeWorkBreakdownsComponent,
     MepNoDataPlaceholderComponent,
     AngularSplitModule,
-    CountLengthCellTemplateComponent
+    CountLengthCellTemplateComponent,
+    TakeoffReplaceAssemblyComponent
   ],
   declarations: [
     EstimateTakeoffComponent,
@@ -126,7 +125,6 @@ import { CountLengthCellTemplateComponent } from '@hcworkspace/hcui/takeoff/shar
     TakeoffSelectedReplacementItemGridComponent,
     ReplaceSizeEditCellTemplateComponent,
     ReplaceSizeCellTemplateComponent,
-    CountLengthEditCellTemplateComponent,
     SourceCellTemplateComponent,
     TakeoffContainerComponent,
     AdaptiveLayoutTakeoffContainerComponent,

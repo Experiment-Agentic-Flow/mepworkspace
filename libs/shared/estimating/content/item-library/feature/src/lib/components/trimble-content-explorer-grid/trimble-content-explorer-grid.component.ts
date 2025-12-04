@@ -76,7 +76,6 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
   @Input() showSelectedItemHasNoResultsImage = false;
   @Input() selectedFilterCategories: Array<ResultFilterCategory> = [];
   @Input() resultFilterCategoriesLoading: boolean = true;
-  @Input() setDetails: (details: any[]) => void;
 
   _filterCategories: Array<ResultFilterCategory> = [];
   @Input() set filterCategories(value: Array<ResultFilterCategory>) {
@@ -122,6 +121,8 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
   private contentReadySubject = new BehaviorSubject<boolean>(false);
   private contentReady$ = this.contentReadySubject.asObservable();
   private readonly noDataText: string;
+
+  setDetails(_details: any[]) { /*no implementation needed*/ }
 
   constructor(
     private translocoService: TranslocoService,

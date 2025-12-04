@@ -236,10 +236,10 @@ describe('KeyQuantityTypeTableComponent', () => {
 
   it('should check create button status', () => {
     component.disableTableCreateButton(true);
-    expect(component.disableCreateButton).toBe(true);
+    expect(component.disableCreateButton()).toBe(true);
 
     component.disableTableCreateButton(false);
-    expect(component.disableCreateButton).toBe(false);
+    expect(component.disableCreateButton()).toBe(false);
   });
 
   it('should showSnackbar', () => {

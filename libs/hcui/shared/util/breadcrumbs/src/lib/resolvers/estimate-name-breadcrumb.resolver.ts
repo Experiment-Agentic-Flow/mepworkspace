@@ -1,19 +1,19 @@
 import { Injectable } from '@angular/core';
 import { take, map, filter, withLatestFrom } from 'rxjs/operators';
 import { BreadcrumbData } from '@hcworkspace/hcui/shared/ui';
-import { BreadcrumbsStateService } from '../application-services/state.service';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 @Injectable({
   providedIn: 'root',
 })
 export class EstimateNameBreadcrumbResolver {
   constructor(
-    private stateService: BreadcrumbsStateService,
-    private drawingsApi: DrawingsApi
+    private drawingsApi: DrawingsApi,
+    private estimatesApi: EstimatesApi
   ) {}
   resolve() {
-    const result$ = this.stateService.selectedEstimate$.pipe(
+    const result$ = this.estimatesApi.selectedEstimate$.pipe(
       withLatestFrom(this.drawingsApi.allActiveDrawings$),
       filter(([selectedEstimate]) => !!selectedEstimate),
       map(([selectedEstimate, allActiveDrawings]) => {

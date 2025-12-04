@@ -36,6 +36,7 @@ describe('UploadsGridComponent', () => {
       resetReloadFileUploads: jest.fn(),
       clearFileUploads: jest.fn(),
       deleteFile: jest.fn(),
+      getGridDataSource: jest.fn(),
     };
 
     storeStub = {
@@ -59,6 +60,8 @@ describe('UploadsGridComponent', () => {
         pageIndex: jest.fn(),
         refresh: jest.fn(),
         updateDimensions: jest.fn(),
+        clearSorting: jest.fn(),
+        columnOption: jest.fn(),
       },
     } as unknown as DxDataGridComponent;
 
@@ -71,6 +74,8 @@ describe('UploadsGridComponent', () => {
     const pageIndexSpy = jest.spyOn(component.dataGrid.instance, 'pageIndex');
     const refreshSpy = jest.spyOn(component.dataGrid.instance, 'refresh');
     const resetReloadFileUploadsSpy = jest.spyOn(uploadsFacade, 'resetReloadFileUploads');
+    const clearSortingSpy = jest.spyOn(component.dataGrid.instance, 'clearSorting');
+    const columnOptionSpy = jest.spyOn(component.dataGrid.instance, 'columnOption');
 
     fixture = TestBed.createComponent(UploadsGridComponent);
     component = fixture.componentInstance;
@@ -79,6 +84,8 @@ describe('UploadsGridComponent', () => {
         pageIndex: pageIndexSpy,
         refresh: refreshSpy,
         updateDimensions: jest.fn(),
+        clearSorting: clearSortingSpy,
+        columnOption: columnOptionSpy,
       },
     } as unknown as DxDataGridComponent;
     fixture.detectChanges();
@@ -86,6 +93,8 @@ describe('UploadsGridComponent', () => {
     component.ngOnInit();
 
     expect(clearFileUploadsSpy).toHaveBeenCalled();
+    expect(clearSortingSpy).toHaveBeenCalled();
+    expect(columnOptionSpy).toHaveBeenCalledWith('uploadedAt', 'sortOrder', 'desc');
     expect(pageIndexSpy).toHaveBeenCalledWith(0);
     expect(refreshSpy).toHaveBeenCalled();
     expect(resetReloadFileUploadsSpy).toHaveBeenCalled();
@@ -94,34 +103,6 @@ describe('UploadsGridComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
-
-  it('should initialize dataSource and emit totalResultCount', async () => {
-    const emitSpy = jest.spyOn(component.totalResultCountChange, 'emit');
-    component.ngOnInit();
-
-    const result = await component.dataSource.load({ skip: 0, take: 10 });
-
-    expect(uploadsFacade.loadFileUploads).toHaveBeenCalledWith(10, 1);
-    expect(result).toEqual({
-      data: mockUploads.items,
-      totalCount: mockUploads.totalItems,
-    });
-    expect(component.totalResultCount).toBe(mockUploads.totalItems);
-    expect(emitSpy).toHaveBeenCalledWith(mockUploads.totalItems);
-  });
-
-  it('should call updateDimensions after data is loaded and timeout completes', fakeAsync(() => {
-    const updateDimensionsSpy = jest.spyOn(component.dataGrid.instance!, 'updateDimensions');
-
-    component.ngOnInit();
-
-    component.dataSource.load({ skip: 0, take: 10 });
-
-    flushMicrotasks();
-
-    tick();
-    expect(updateDimensionsSpy).toHaveBeenCalled();
-  }));
 
   it('should open confirmation popup and store id/name when delete()  is called', () => {
     const event = {
@@ -154,5 +135,30 @@ describe('UploadsGridComponent', () => {
     expect(uploadsFacade.deleteFile).toHaveBeenCalledTimes(1);
     expect(uploadsFacade.deleteFile).toHaveBeenCalledWith(1, 'test');
     expect(component.showConfirmationPopup).toBe(false);
+  });
+
+  it('should set totalResultCount and emit totalResultCountChange when grid data source callback is called', () => {
+    const emitSpy = jest.spyOn(component.totalResultCountChange, 'emit');
+    uploadsFacade.getGridDataSource = (cb: (count: number) => void) => {
+      cb(42);
+      return {};
+    };
+    component.ngOnInit();
+    expect(component.totalResultCount).toBe(42);
+    expect(emitSpy).toHaveBeenCalledWith(42);
+  });
+
+  it('should call updateDimensions via setTimeout in onGridContentReady', () => {
+    jest.useFakeTimers();
+    component.dataGrid = {
+      instance: {
+        updateDimensions: jest.fn(),
+      },
+    } as unknown as DxDataGridComponent;
+    component.onGridContentReady();
+    expect(component.dataGrid.instance.updateDimensions).not.toHaveBeenCalled();
+    jest.runAllTimers();
+    expect(component.dataGrid.instance.updateDimensions).toHaveBeenCalled();
+    jest.useRealTimers();
   });
 });

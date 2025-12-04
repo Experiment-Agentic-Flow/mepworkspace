@@ -4,6 +4,7 @@ import {
   computed,
   effect,
   ElementRef,
+  inject,
   input,
   Input,
   OnDestroy,
@@ -17,10 +18,10 @@ import { SharedGraphicalTakeoffSettingsApi } from '@hcworkspace/shared/estimatin
 import {
   PointTexts,
   PolarSettings,
+  SegmentLengths,
   VerticalLengths,
 } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import {
-  AnnotationReverter,
   CanvasManager,
   SharedGraphicalTakeoffFacade,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
@@ -74,13 +75,11 @@ export class CanvasComponent implements OnInit, AfterViewInit, OnDestroy {
   private canvasMaxZoomLevel: number;
 
   constructor(
-    private annotationReverter: AnnotationReverter,
-    public canvasManager: CanvasManager,
-    private stateService: StateService,
-    private translocoService: TranslocoService,
+    private canvasManager: CanvasManager,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private sharedGraphicalTakeoffSettingsApi: SharedGraphicalTakeoffSettingsApi,
-    intervalUtils: IntervalUtils
+    private stateService: StateService,
+    private translocoService: TranslocoService
   ) {
     stateService.polarSettings$.pipe(takeUntil(this.unsubscribe$)).subscribe((polarSettings) => {
       this.polarSettings = polarSettings;
@@ -92,7 +91,7 @@ export class CanvasComponent implements OnInit, AfterViewInit, OnDestroy {
         this.canvasMaxZoomLevel = canvasSettings.maxZoomLevel;
       });
 
-    intervalUtils.intervalUntilDestroyed(() => {
+    inject(IntervalUtils).intervalUntilDestroyed(() => {
       this.captureLogRocketCanvas();
     }, 1000);
 
@@ -113,16 +112,16 @@ export class CanvasComponent implements OnInit, AfterViewInit, OnDestroy {
         this.canvasManager.loadAnnotations(annotationGroups);
       });
     });
+
+    this.sharedGraphicalTakeoffFacade.reloadAnnotationsOnCanvas$.subscribe(() => {
+      this.canvasManager.loadAnnotations(this.annotationGroups());
+    });
   }
 
   ngOnInit() {
-    let showVerticalLength;
-
-    this.stateService.showVerticalLength$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedVerticalLength) => {
-      showVerticalLength = selectedVerticalLength === VerticalLengths.showAlways;
-    });
-
     setTimeout(() => {
+      const { showVerticalLength, showSegmentLength } = this.sharedGraphicalTakeoffSettingsApi.canvasSettings();
+
       this.canvasManager.init({
         canvasId: 'annotationCanvas',
         activeUserId: this.userSettings ? this.userSettings.userId : '',
@@ -130,26 +129,17 @@ export class CanvasComponent implements OnInit, AfterViewInit, OnDestroy {
         detached: this.detachedMode,
         polarCountEnabled: this.polarSettings.polarCountEnabled,
         snapAngles: this.getSnapAngles(this.polarSettings.angleInterval),
-        showAdderAndElevation: showVerticalLength,
+        showVerticalLengths: showVerticalLength === VerticalLengths.showAlways ? 'always' : 'whenSelected',
+        showHorizontalLengths: showSegmentLength === SegmentLengths.showWhenSelected ? 'whenSelected' : 'never',
         perimeterText: this.translocoService.translate('sharedGraphicalTakeoffFeature.canvas.perimeter'),
         areaText: this.translocoService.translate('sharedGraphicalTakeoffFeature.canvas.area'),
         stickyNoteText: this.translocoService.translate('sharedGraphicalTakeoffFeature.canvas.stickyNoteText'),
         maxZoomLevel: this.canvasMaxZoomLevel,
       });
 
-      this.stateService.showSegmentLength$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedSegmentLength) => {
-        this.canvasManager.setShowSegmentLength(selectedSegmentLength);
-      });
-
       this.stateService.showPointText$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedPointText) => {
         const showPointText = selectedPointText === PointTexts.showAlways;
         this.sharedGraphicalTakeoffFacade.setPointText(showPointText);
-      });
-
-      this.annotationReverter.annotationsReverted$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
-        this.canvasManager.clearSelection();
-        this.canvasManager.bindConnectedObjects();
-        this.canvasManager.bindObjectDecorations();
       });
 
       combineLatest([

@@ -1,10 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import {
-  ProviderScope,
-  TranslocoService,
-  TranslocoTestingModule,
-  TRANSLOCO_SCOPE,
-} from '@jsverse/transloco';
+import { ProviderScope, TranslocoService, TranslocoTestingModule, TRANSLOCO_SCOPE } from '@jsverse/transloco';
 import { BehaviorSubject, of } from 'rxjs';
 import { DetailsColumnsFactory } from './details-columns.factory';
 import { featureScopeName } from '../../../transloco.scope';
@@ -20,13 +15,10 @@ describe('DetailsColumnsFactory', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
       ],
-      providers: [
-        DetailsColumnsFactory,
-        { provide: TRANSLOCO_SCOPE, useFactory: () => scopes },
-      ],
+      providers: [DetailsColumnsFactory, { provide: TRANSLOCO_SCOPE, useFactory: () => scopes }],
     });
   });
 
@@ -38,8 +30,7 @@ describe('DetailsColumnsFactory', () => {
     testCases.forEach((testCase) => {
       it(`should provide translated column heading for column: ${testCase.dataField}`, () => {
         const transloco = TestBed.inject(TranslocoService);
-        jest.spyOn(transloco, 'selectTranslate')
-        .mockImplementation((arg1, arg2, arg3) => {
+        jest.spyOn(transloco, 'selectTranslate').mockImplementation((arg1, arg2, arg3) => {
           if (arg1 === `detailsColumns.${testCase.dataField}` && arg2 !== undefined && arg3 === undefined) {
             return of(testCase.dataField);
           } else if (arg2 !== undefined && arg3 === undefined) {
@@ -49,7 +40,7 @@ describe('DetailsColumnsFactory', () => {
 
         const subject = TestBed.inject(DetailsColumnsFactory);
         let columns: MEPColumnOptions[];
-        subject.getColumns().subscribe((result) => (columns = result));
+        subject.getAssemblyColumns().subscribe((result) => (columns = result));
 
         const actualHeading = columns.find((c) => c.dataField === testCase.dataField).caption;
         expect(actualHeading).toEqual(testCase.expectedHeading);
@@ -57,36 +48,48 @@ describe('DetailsColumnsFactory', () => {
     });
   });
 
-  describe('Columns', () => {
+  describe('AssemblyColumns', () => {
     it(`should always show all columns`, () => {
       const subject = TestBed.inject(DetailsColumnsFactory);
 
-      expect(subject.providerColumns.length).toEqual(11);
+      let columns: MEPColumnOptions[];
+      subject.getAssemblyColumns().subscribe((result) => (columns = result));
+      expect(columns.length).toEqual(11);
+    });
+
+    it(`should not leave active translation subscriptions`, () => {
+      const translateSubject = new BehaviorSubject('');
+      const transloco = TestBed.inject(TranslocoService);
+      jest.spyOn(transloco, 'selectTranslate').mockReturnValue(translateSubject.asObservable());
+
+      const subject = TestBed.inject(DetailsColumnsFactory);
+      subject.getAssemblyColumns().subscribe();
+
+      expect(translateSubject.observers.length).toBe(0);
+    });
+
+    it(`should lazily load translations for the current feature scope`, () => {
+      const expectedScope = { scope: featureScopeName };
+      let translocoScopes = TestBed.inject<ProviderScope[]>(TRANSLOCO_SCOPE);
+      translocoScopes.push({ scope: 'other-feature-scope' }, expectedScope);
+
+      const transloco = TestBed.inject(TranslocoService);
+      const selectTranslateSpy = jest.spyOn(transloco, 'selectTranslate').mockReturnValue(of(''));
+
+      const subject = TestBed.inject(DetailsColumnsFactory);
+      subject.getAssemblyColumns().subscribe();
+
+      expect(selectTranslateSpy).toHaveBeenCalledWith(expect.anything(), expect.anything(), expectedScope);
     });
   });
 
-  it(`should not leave active translation subscriptions`, () => {
-    const translateSubject = new BehaviorSubject('');
-    const transloco = TestBed.inject(TranslocoService);
-    jest.spyOn(transloco, 'selectTranslate').mockReturnValue(translateSubject.asObservable());
+  describe('DesignationColumns', () => {
+    it(`should always show all columns`, () => {
+      const subject = TestBed.inject(DetailsColumnsFactory);
 
-    const subject = TestBed.inject(DetailsColumnsFactory);
-    subject.getColumns().subscribe();
-
-    expect(translateSubject.observers.length).toBe(0);
-  });
-
-  it(`should lazily load translations for the current feature scope`, () => {
-    const expectedScope = { scope: featureScopeName };
-    let translocoScopes = TestBed.inject<ProviderScope[]>(TRANSLOCO_SCOPE);
-    translocoScopes.push({ scope: 'other-feature-scope' }, expectedScope);
-
-    const transloco = TestBed.inject(TranslocoService);
-    const selectTranslateSpy = jest.spyOn(transloco, 'selectTranslate').mockReturnValue(of(''));
-
-    const subject = TestBed.inject(DetailsColumnsFactory);
-    subject.getColumns().subscribe();
-
-    expect(selectTranslateSpy).toHaveBeenCalledWith(expect.anything(), expect.anything(), expectedScope);
+      let columns: MEPColumnOptions[];
+      subject.getDesignationColumns().subscribe((result) => (columns = result));
+      expect(columns.length).toEqual(12);
+    });
   });
 });

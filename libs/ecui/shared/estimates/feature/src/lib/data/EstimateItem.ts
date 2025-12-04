@@ -1856,18 +1856,6 @@ export class EstimateItem extends EstimateItemBase {
     return trackableChangeUpdate;
   }
 
-  repairInconsistentCalculations(): void {
-    let total = 0;
-    let totalUnitCost = 0;
-    Object.values(this.costItemsByCode).forEach((costItem) => {
-      total += Undefined.toZero(costItem.totalAdjusted);
-      totalUnitCost += Undefined.toZero(costItem.unitCostAdjusted);
-    });
-
-    this.total = total;
-    this.totalUnitCost = totalUnitCost;
-  }
-
   // This is a list of all the fields that total on estimateItems.  It gets built the first time
   // it is needed but is then cached as a static property on the class
   get totalingFields(): string[] {

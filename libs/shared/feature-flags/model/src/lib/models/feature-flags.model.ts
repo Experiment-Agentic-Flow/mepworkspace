@@ -16,6 +16,7 @@ export interface IFeatureToggle {
   SX_DistributorPortal: boolean;
   CSUI_ShowSiteUnderConstruction: boolean;
   LC_3dQuantityTakeoff: boolean;
+  LC_3DQTO_ItemTypesMEP: boolean;
   TruEst_LC_BranchLengthTakeoff: boolean;
   TruEst_Hvac_Dynamic_Forms: boolean;
   TruEst_DEV_EstimateLandingPage: boolean;
@@ -30,30 +31,8 @@ export interface IFeatureToggle {
   TruEst_Designations_AutoCreate: boolean;
   TruEst_DEV_Designations_AutoCreate_MR: boolean;
   C2F_Repair: boolean;
-
-  // Corsa (FAB UI) Feature Flags - Projects Area
-  Corsa_Projects_StatsCards: boolean; // Project metrics dashboard (active projects, spools, completion)
-  Corsa_Projects_FiltersToolbar: boolean; // Filter toolbar with status, priority, sort, search
-  Corsa_Projects_ViewToggle: boolean; // Grid/List view mode toggle
-  Corsa_Projects_AdvancedModal: boolean; // Advanced project creation modal with tabs
-  Corsa_Projects_EnhancedCards: boolean; // Enhanced project cards with detailed info
-
-  // Corsa (FAB UI) Feature Flags - Project Details Area
-  Corsa_ProjectDetails_CorsaViews: boolean; // Corsa Views tab with model groupings and work packages
-  Corsa_ProjectDetails_ModelsTab: boolean; // Models tab with file management and grid/list views
-  Corsa_ProjectDetails_FilesTab: boolean; // Files tab with Trimble Connect and ProjectSight file browsing
-  Corsa_ProjectDetails_ViewToggle: boolean; // Grid/List view toggle for model files
-  Corsa_ProjectDetails_AdvancedFiltering: boolean; // Advanced filter toolbar (type, status, archived)
-  Corsa_ProjectDetails_Sidebar: boolean; // Project details information sidebar
-
-  // Corsa (FAB UI) Feature Flags - Development/Test Components
-  Corsa_Dev_TestPage1: boolean; // Mike test page 1: Page layout standards
-  Corsa_Dev_TestPage2: boolean; // Mike test page 2: NgRx facade with data access
-  Corsa_Dev_TestPage3: boolean; // Mike test page 3: Work package status chart (DevExtreme pie chart)
-  Corsa_Dev_TestPage4: boolean; // Mike test page 4: Work packages data grid (DevExtreme grid)
-  Corsa_Dev_TestPage5: boolean; // Mike test page 5: Dashboard with charts and progress indicators
-
   TruEst_ReplaceAssembly: boolean;
+  Corsa_Sandbox: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -78,6 +57,7 @@ export class FeatureToggleData implements IFeatureToggle {
   SX_NewQuoteOrderUI: boolean;
   CSUI_ShowSiteUnderConstruction: boolean;
   LC_3dQuantityTakeoff: boolean;
+  LC_3DQTO_ItemTypesMEP: boolean;
   TruEst_LC_BranchLengthTakeoff: boolean;
   TruEst_Hvac_Dynamic_Forms: boolean;
   TruEst_DEV_EstimateLandingPage: boolean;
@@ -95,30 +75,8 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_Designations_AutoCreate: boolean;
   TruEst_DEV_Designations_AutoCreate_MR: boolean;
   C2F_Repair: boolean;
-
-  // Corsa (FAB UI) Feature Flags - Projects Area
-  Corsa_Projects_StatsCards: boolean; // Project metrics dashboard (active projects, spools, completion)
-  Corsa_Projects_FiltersToolbar: boolean; // Filter toolbar with status, priority, sort, search
-  Corsa_Projects_ViewToggle: boolean; // Grid/List view mode toggle
-  Corsa_Projects_AdvancedModal: boolean; // Advanced project creation modal with tabs
-  Corsa_Projects_EnhancedCards: boolean; // Enhanced project cards with detailed info
-
-  // Corsa (FAB UI) Feature Flags - Project Details Area
-  Corsa_ProjectDetails_CorsaViews: boolean; // Corsa Views tab with model groupings and work packages
-  Corsa_ProjectDetails_ModelsTab: boolean; // Models tab with file management and grid/list views
-  Corsa_ProjectDetails_FilesTab: boolean; // Files tab with Trimble Connect and ProjectSight file browsing
-  Corsa_ProjectDetails_ViewToggle: boolean; // Grid/List view toggle for model files
-  Corsa_ProjectDetails_AdvancedFiltering: boolean; // Advanced filter toolbar (type, status, archived)
-  Corsa_ProjectDetails_Sidebar: boolean; // Project details information sidebar
-
-  // Corsa (FAB UI) Feature Flags - Development/Test Components
-  Corsa_Dev_TestPage1: boolean; // Mike test page 1: Page layout standards
-  Corsa_Dev_TestPage2: boolean; // Mike test page 2: NgRx facade with data access
-  Corsa_Dev_TestPage3: boolean; // Mike test page 3: Work package status chart (DevExtreme pie chart)
-  Corsa_Dev_TestPage4: boolean; // Mike test page 4: Work packages data grid (DevExtreme grid)
-  Corsa_Dev_TestPage5: boolean; // Mike test page 5: Dashboard with charts and progress indicators
-
   TruEst_ReplaceAssembly: boolean;
+  Corsa_Sandbox: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -142,6 +100,7 @@ export const initialFeatureData: FeatureToggleData = {
   SX_NewQuoteOrderUI: false,
   CSUI_ShowSiteUnderConstruction: false,
   LC_3dQuantityTakeoff: false,
+  LC_3DQTO_ItemTypesMEP: false,
   TruEst_LC_BranchLengthTakeoff: false,
   TruEst_Hvac_Dynamic_Forms: false,
   TruEst_DEV_EstimateLandingPage: false,
@@ -160,26 +119,5 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_DEV_Designations_AutoCreate_MR: false,
   C2F_Repair: false,
   TruEst_ReplaceAssembly: false,
-  
-  // Corsa (FAB UI) Feature Flags - Projects Area (controlled by Statsig at runtime)
-  Corsa_Projects_StatsCards: false,           // Stats cards - enable via Statsig for testing/production
-  Corsa_Projects_FiltersToolbar: false,       // Filters - enable via Statsig for testing/production
-  Corsa_Projects_ViewToggle: false,           // View toggle - enable via Statsig for testing/production
-  Corsa_Projects_AdvancedModal: false,        // Advanced modal - enable via Statsig for testing/production
-  Corsa_Projects_EnhancedCards: false,        // Enhanced cards - enable via Statsig for testing/production
-  
-  // Corsa (FAB UI) Feature Flags - Project Details Area (controlled by Statsig at runtime)
-  Corsa_ProjectDetails_CorsaViews: false,         // Corsa Views tab - enable via Statsig for testing/production
-  Corsa_ProjectDetails_ModelsTab: false,          // Models tab - enable via Statsig for testing/production
-  Corsa_ProjectDetails_FilesTab: false,           // Files tab - enable via Statsig for testing/production
-  Corsa_ProjectDetails_ViewToggle: false,         // View toggle - enable via Statsig for testing/production
-  Corsa_ProjectDetails_AdvancedFiltering: false,  // Advanced filtering - enable via Statsig for testing/production
-  Corsa_ProjectDetails_Sidebar: false,            // Sidebar - enable via Statsig for testing/production
-  
-  // Corsa (FAB UI) Feature Flags - Development/Test Components (controlled by Statsig at runtime)
-  Corsa_Dev_TestPage1: false,                     // Test page 1 - enable via Statsig for testing
-  Corsa_Dev_TestPage2: false,                     // Test page 2 - enable via Statsig for testing
-  Corsa_Dev_TestPage3: false,                     // Test page 3 - enable via Statsig for testing
-  Corsa_Dev_TestPage4: false,                     // Test page 4 - enable via Statsig for testing
-  Corsa_Dev_TestPage5: false                      // Test page 5 - enable via Statsig for testing
+  Corsa_Sandbox: false,
 };

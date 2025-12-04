@@ -247,6 +247,7 @@
   "downloadDrawings": {
     "downloadDrawings": "Télécharger les dessins",
     "selectDetailsToInclude": "Sélectionnez les détails que vous souhaitez inclure dans les dessins téléchargés.",
+    "horizontalLengths": "Longueurs horizontales",
     "verticalLengths": "Longueurs verticales",
     "cancel": "Annuler",
     "download": "Télécharger"
@@ -255,5 +256,40 @@
     "title": "Pour scanner les horaires",
     "description": "Sélectionnez un dessin téléchargé et mettez en surbrillance les tableaux pour compter automatiquement les éléments. Les tableaux numérisés peuvent être utilisés pour créer des éléments de comptage automatique via la fonction de métré automatique.",
     "processSchedulesButtonText": "Fait"
+  },
+   "scheduleCategories": {
+    "communications": "Communications",
+    "conduitsAndRaceways": "Conduits et chemins de roulement",
+    "controlsAndSensors": "Commandes et capteurs",
+    "dampers": "Amortisseurs",
+    "ductwork": "Conduits",
+    "expansionTanks": "Vases d'expansion",
+    "fansAndBlowers": "Ventilateurs et soufflantes",
+    "filters": "Filtres",
+    "fireAlarm": "Alarme incendie",
+    "fireProtectionSystems": "Systèmes de protection incendie",
+    "fittings": "Raccords",
+    "grillesAndDiffusers": "Grilles et Diffuseurs",
+    "heatExchangers": "Échangeurs de chaleur",
+    "hvacSystems": "Systèmes CVC",
+    "insulation": "Isolation",
+    "lightingFixtures": "Luminaires",
+    "mechanicalEquipment": "Équipement mécanique",
+    "meters": "Mètres",
+    "motorizedAndHVACEquipment": "Équipements motorisés et CVC",
+    "motorsAndControls": "Moteurs et commandes",
+    "outletsAndReceptacles": "Prises et prises",
+    "pipingSystems": "Systèmes de tuyauterie",
+    "plumbingFixtures": "Appareils de plomberie",
+    "powerDistributionEquipment": "Équipement de distribution d'énergie",
+    "pumps": "Pompes",
+    "security": "Sécurité",
+    "switchesAndSensors": "Commutateurs et capteurs",
+    "tanksAndStorage": "Réservoirs et stockage",
+    "terminalUnits": "Unités terminales",
+    "trapsAndDrains": "Siphons et drains",
+    "valves": "Vannes",
+    "ventsAndLouvers": "Aérations et persiennes",
+    "uncategorized": "Non classé"
   }
 }

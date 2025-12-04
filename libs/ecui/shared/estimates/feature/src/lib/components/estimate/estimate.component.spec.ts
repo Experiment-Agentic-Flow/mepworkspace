@@ -183,7 +183,12 @@ export async function estCompBeforeEachAsync() {
   };
   const estimateServiceStub = <any>{
     getById(id: string) {
-      return of({ id: id });
+      const estimate = new MEPEstimateDto();
+      estimate.id = id;
+      estimate.name = `Estimate ${id}`;
+      estimate.projectId = id;
+      estimate.createdDate = new Date();
+      return of(estimate);
     },
     update(dto: any) {
       return of(dto);
@@ -397,6 +402,8 @@ export function setupGrid(component: EstimateComponent) {
   const estimate = new MEPEstimateDto();
   estimate.id = '1';
   estimate.name = 'test';
+  estimate.projectId = '1';
+  estimate.createdDate = new Date();
 
   const esSvc = TestBed.inject(EstimateService);
   spyOn(esSvc, 'getById').and.returnValue(of(estimate) as any);
@@ -408,7 +415,7 @@ export function setupGrid(component: EstimateComponent) {
   // REQUIRED or VS will have null grid wrapper
   component.spreadsheet.initializeGrid();
 
-  component.loadEstimateFromId(estimate.id);
+  component.loadEstimateData(estimate.id, estimate.projectId);
 }
 
 export function setupRows(numRows: number, component: EstimateComponent) {
@@ -740,6 +747,43 @@ describe('EstimateComponent', () => {
         );
       });
     });
+
+    it('should request estimate data on init', () => {
+      const router = TestBed.inject(Router);
+      spyOnProperty(router, 'url', 'get').and.returnValue('/projects/1/estimates/2');
+      const estimate = new MEPEstimateDto();
+      estimate.id = '2';
+      estimate.projectId = '1';
+      estimate.name = 'estimate';
+      estimate.createdDate = new Date();
+      const estimateService = TestBed.inject(EstimateService);
+      const getByIdSpy = spyOn(estimateService, 'getById').and.returnValue(of(estimate) as any);
+      const multiWindowManager = TestBed.inject(MultiWindowManager) as any;
+      multiWindowManager.registerAsListener.calls.reset();
+      const viewState = TestBed.inject(ViewState);
+      const clearGridRowsSpy = spyOn(viewState, 'clearGridRows').and.stub();
+      const resetSpy = spyOn(component, 'resetForEstimate').and.stub();
+
+      component.ngOnInit();
+
+      expect(getByIdSpy).toHaveBeenCalledWith('2');
+      expect(multiWindowManager.registerAsListener).toHaveBeenCalledWith('2');
+      expect(clearGridRowsSpy).toHaveBeenCalled();
+      expect(resetSpy).toHaveBeenCalled();
+      expect((component as any).deleted).toBeFalse();
+    });
+
+    it('should not request estimate data on init when estimate is deleted', () => {
+      const router = TestBed.inject(Router);
+      spyOnProperty(router, 'url', 'get').and.returnValue('/projects/1/estimates/2');
+      const estimateService = TestBed.inject(EstimateService);
+      const getByIdSpy = spyOn(estimateService, 'getById').and.returnValue(of(undefined) as any);
+
+      component.ngOnInit();
+
+      expect(getByIdSpy).toHaveBeenCalledWith('2');
+      expect((component as any).deleted).toBeTrue();
+    });
   });
 
   it('should return combinedTotalItemChildrenCheck appropriately', () => {
@@ -767,24 +811,22 @@ describe('EstimateComponent', () => {
     ctMat.id = '1';
 
     const ctSvc = TestBed.inject(CosttypeService);
-    const spy1 = spyOn(ctSvc, 'getAllCostTypes').and.returnValue(of([ctMat]) as any);
+    const getAllCostTypesSpy = spyOn(ctSvc, 'getAllCostTypes').and.returnValue(of([ctMat]) as any);
 
     const wbsSrv = TestBed.inject(WbsLoadSaveService);
-    const spy2 = spyOn(wbsSrv, 'getWbsHierarchies').and.returnValue(of([]) as any);
+    const getWbsHierarchiesSpy = spyOn(wbsSrv, 'getWbsHierarchies').and.returnValue(of([]) as any);
 
     const mepEstimateDto = new MEPEstimateDto();
     mepEstimateDto.id = '1';
     mepEstimateDto.name = 'test';
     mepEstimateDto.createdDate = new Date();
     mepEstimateDto.modifiedDate = null;
+    mepEstimateDto.projectId = '1';
 
     const payload = new MEPEstimateCustomPayload();
     payload.jobEstimate.jobSize = 3000;
     payload.jobEstimate.jobUnit = 'm2';
     mepEstimateDto.customPayload = payload.toString();
-
-    const esSvc = TestBed.inject(EstimateService);
-    const spy4 = spyOn(esSvc, 'getById').and.returnValue(of(mepEstimateDto) as any);
 
     const ci1 = new CostItem(mepEstimateDto.id, '1');
 
@@ -797,22 +839,26 @@ describe('EstimateComponent', () => {
     result.push(item);
 
     const eiSvc = TestBed.inject(EstimateItemService);
-    const spy5 = spyOn(eiSvc, 'getByEstimateId').and.returnValue(of(result) as any);
+    const getByEstimateIdSpy = spyOn(eiSvc, 'getByEstimateId').and.returnValue(of(result) as any);
 
-    // ugghhh
+    const projectViewSvc = TestBed.inject(ProjectViewService);
+    const getProjectViewsSpy = spyOn(projectViewSvc, 'getForProject').and.returnValue(of([]) as any);
+
     component.viewState.noWaitForGrid = true;
+    (component as any).setEstimateMetadata(mepEstimateDto);
 
-    component.loadEstimateFromId(mepEstimateDto.id);
+    component.loadEstimateData(mepEstimateDto.id, mepEstimateDto.projectId);
     tick(1000);
-    expect(spy1).toHaveBeenCalled();
-    expect(spy2).toHaveBeenCalled();
-    expect(spy4).toHaveBeenCalled();
-    expect(spy5).toHaveBeenCalled();
+    expect(getAllCostTypesSpy).toHaveBeenCalled();
+    expect(getWbsHierarchiesSpy).toHaveBeenCalled();
+    expect(getByEstimateIdSpy).toHaveBeenCalled();
+    expect(getProjectViewsSpy).toHaveBeenCalledWith(mepEstimateDto.projectId);
 
     expect(component.spinnerLoading()).toBeFalsy();
     expect(component.estimate).toBeDefined();
     expect(component.estimate.id).toBe(mepEstimateDto.id);
     expect(component.estimate.name).toBe('test');
+    expect(component.projectViews).toEqual([]);
 
     expect(component.estimate.estimateInfo).toBeDefined();
     expect(component.estimate.estimateInfo.sections.jobEstimate.jobUnit).toBe('m2');
@@ -831,6 +877,7 @@ describe('EstimateComponent', () => {
     meDto.id = '1';
     meDto.name = 'test';
     meDto.projectId = '1';
+    meDto.createdDate = new Date();
     const esSvc = TestBed.inject(EstimateService);
     spyOn(esSvc, 'getById').and.returnValue(of(meDto) as any);
 
@@ -838,7 +885,8 @@ describe('EstimateComponent', () => {
     const eiSvc = TestBed.inject(EstimateItemService);
     spyOn(eiSvc, 'getByEstimateId').and.returnValue(of(result) as any);
 
-    component.loadEstimateFromId('1');
+    (component as any).setEstimateMetadata(meDto);
+    component.loadEstimateData('1', meDto.projectId);
 
     const estimateItems: EstimateItem[] = [new EstimateItem(component.estimate, 'ei1')];
 
