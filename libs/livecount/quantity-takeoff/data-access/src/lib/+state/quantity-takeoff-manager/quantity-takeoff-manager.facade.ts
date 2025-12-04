@@ -133,6 +133,20 @@ export class QuantityTakeoffManagerFacade {
     this.store.dispatch(quantityTakeoffManagerAction.deleteManualTakeoff({ id, parentToUpdate }));
   }
 
+  updateTakeoffEntry(
+    itemToUpdate: ConnectFileItem,
+    propertyName: string,
+    parentToUpdate?: ConnectFileItem
+  ) {
+    this.store.dispatch(
+      quantityTakeoffManagerAction.updateTakeoffEntry({ 
+        itemToUpdate,
+        propertyName,
+        parentToUpdate 
+      })
+    );
+  }
+
   elementResetCompleted() {
     this.store.dispatch(quantityTakeoffManagerAction.elementResetCompleted());
   }
