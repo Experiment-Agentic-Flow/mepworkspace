@@ -27,14 +27,28 @@
     background: white;
     border: 1px solid #e0e1e9;
     border-radius: 0.5rem;
-    overflow: hidden;
+    overflow: visible;
   }
   
   .nav-item {
     border-bottom: 1px solid #e0e1e9;
     
+    // Only apply rounded corners to top-level first item
+    &:first-child {
+      > .nav-link {
+        border-top-left-radius: 0.5rem;
+        border-top-right-radius: 0.5rem;
+      }
+    }
+    
+    // Only apply rounded corners to top-level last item
     &:last-child {
       border-bottom: none;
+      
+      > .nav-link {
+        border-bottom-left-radius: 0.5rem;
+        border-bottom-right-radius: 0.5rem;
+      }
     }
   }
   
@@ -50,6 +64,11 @@
       
       &:first-child {
         border-top: none;
+      }
+      
+      // Remove border-radius from child items
+      .nav-link {
+        border-radius: 0 !important;
       }
     }
   }
