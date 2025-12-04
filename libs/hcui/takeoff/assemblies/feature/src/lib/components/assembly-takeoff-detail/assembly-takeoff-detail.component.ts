@@ -5,7 +5,7 @@ import { AssemblyFacade, AssemblyTakeoffService } from '@hcworkspace/hcui/takeof
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { ContentCatalog } from '@hcworkspace/hcui/takeoff/core/model';
 import { Subject, of } from 'rxjs';
-import { distinctUntilChanged, filter, map, takeUntil } from 'rxjs/operators';
+import { distinctUntilChanged, filter, map, skip, skipUntil, skipWhile, takeUntil, tap } from 'rxjs/operators';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 @Component({
@@ -119,8 +119,9 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
 
     this.coreTakeoffFacade.activeTakeoff$
       .pipe(
-        filter((takeoff) => !!takeoff),
+        filter((takeoff) => !!takeoff?.count),
         distinctUntilChanged((previous, current) => previous.count == current.count), // Loose comparison to avoid triggering on both undefined and null
+        skip(1), // Skip the initial value to avoid triggering on load
         takeUntil(this.isDestroyed$)
       )
       .subscribe((activeTakeoff) => {
@@ -129,8 +130,9 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
 
     this.coreTakeoffFacade.activeTakeoff$
       .pipe(
-        filter((takeoff) => !!takeoff),
+        filter((takeoff) => !!takeoff?.length),
         distinctUntilChanged((previous, current) => previous.length == current.length), // Loose comparison to avoid triggering on both undefined and null
+        skip(1), // Skip the initial value to avoid triggering on load
         takeUntil(this.isDestroyed$)
       )
       .subscribe((activeTakeoff) => {

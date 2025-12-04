@@ -15,8 +15,12 @@ import * as AssemblyItemAction from './assembly-items/assembly-items.actions';
 import * as AssemblyTakeoffQuery from './assembly-takeoff.selectors';
 import * as AssemblyAction from './assembly/assembly.actions';
 import * as SharedAssemblyTakeoffAction from './shared/assembly-takeoff.actions';
-import { UpdateAssemblyLineItemRequest } from '@hcworkspace/hcui/takeoff/assemblies/model';
+import { AssemblyHeaderUpdate, UpdateAssemblyLineItemRequest } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
+import { WbsFieldUpdate, WbsUpdateAction } from '@hcworkspace/hcui/wbs/model';
+import { AssemblyTakeoffState } from './assembly-takeoff.reducer';
+import { lowerFirst } from 'lodash';
 
 @Injectable()
 export class AssemblyTakeoffEffects {
@@ -26,7 +30,8 @@ export class AssemblyTakeoffEffects {
     private assemblyTakeoffService: AssemblyTakeoffService,
     private assemblyMapperService: AssemblyMapperService,
     private assemblyContentProviderFactory: AssembliesContentProviderFactory,
-    private store: Store
+    private store: Store,
+    private wbsApi: HcuiWbsApi
   ) {}
 
   takeoffLoading$ = createEffect(() =>
@@ -192,25 +197,25 @@ export class AssemblyTakeoffEffects {
       ofType(AssemblyAction.assemblyTakeoffEdited),
       withLatestFrom(
         this.store.select(AssemblyTakeoffQuery.getAssemblyTakeoffState),
-        this.store.select(CoreTakeoffQuery.getTakeoff),
+        this.store.select(CoreTakeoffQuery.getTakeoff)
       ),
-      switchMap(([action, assemblyTakeoff, coreTakeoff]) => {
-        var changes = assemblyTakeoff.assemblyChanges;
-        var newComponents = Object.values(changes.newAssemblyComponents ?? {});
-        var updatedComponents = Object.values(changes.updatedAssemblyComponents ?? {});
+      switchMap(([_, assemblyTakeoff, coreTakeoff]) => {
+        const changes = assemblyTakeoff.assemblyChanges;
+        const newComponents = Object.values(changes.newAssemblyComponents);
+        const updatedComponents = Object.values(changes.updatedAssemblyComponents);
+        const wbsUpdates = this.generateWbsFieldUpdates(assemblyTakeoff);
         
-        var updateRequest: UpdateAssemblyLineItemRequest = {
+        const updateRequest: UpdateAssemblyLineItemRequest = {
           lineItemId: coreTakeoff.id,
-          estimateId: assemblyTakeoff.originalAssembly.estimateId,
-          header: changes.headerChanges,
+          estimateId: this.estimatesApi.selectedEstimateId(),
+          header: { ...changes.headerChanges, wbsUpdates: wbsUpdates },
           newComponents: newComponents.map(this.assemblyMapperService.mapAssemblyItemToNewAssemblyComponent),
-          updatedComponents: updatedComponents.map(this.assemblyMapperService.mapAssemblyItemToAssemblyComponentUpdate),
+          updatedComponents: updatedComponents,
           deletedComponentIds: changes.deletedAssemblyComponentIds,
         };
-
         return this.assemblyTakeoffService.updateAssemblyLineItem(updateRequest).pipe(
-          map(() =>{
-            return AssemblyAction.assemblyTakeoffEditSuccess({ drawingId: assemblyTakeoff.originalAssembly.drawingId }) 
+          map(() => {
+            return CoreTakeoffAction.takeoffEditSuccess();
           }),
           catchError((error) => {
             return of(AssemblyAction.assemblyTakeoffEditError({ error }));
@@ -293,4 +298,38 @@ export class AssemblyTakeoffEffects {
       map((action) => CoreTakeoffAction.generateNewItemId())
     )
   );
+
+  /**
+   * Check if WBS tags have changed and generate field updates
+   * This should be made into a generic function that accepts original values as an input and moved to wbs library
+   */
+  private generateWbsFieldUpdates(assemblyTakeoff: AssemblyTakeoffState) {
+    var selectedTags = this.wbsApi.selectedTags();
+    const headerWbsUpdates: Map<number, WbsFieldUpdate> = new Map<number, WbsFieldUpdate>();
+
+    selectedTags.forEach((selectedTag) => {
+      const fieldName = lowerFirst(selectedTag.treeName);
+      const originalValue = assemblyTakeoff.originalAssembly[fieldName];
+      const newValue = selectedTag.nodeName;
+      const wbsFieldNumber = parseInt(fieldName.replace(/\D/g, ''), 10);
+
+      // Having to determine if wbs was removed (based on presence of null Id) or modified (values differ). 
+      // Ideally Wbs state would provide more context for the removed tags
+      if (selectedTag.id === null) {
+        headerWbsUpdates.set(wbsFieldNumber, { action: WbsUpdateAction.Clear });
+      } else if (!!newValue && originalValue !== newValue) {
+        headerWbsUpdates.set(wbsFieldNumber, {
+          action: WbsUpdateAction.Set,
+          value: newValue,
+          metadata: {
+            nodeId: selectedTag.id,
+            forestId: selectedTag.forestId,
+            treeId: selectedTag.treeId,
+            categoryName: fieldName, // Needs translation
+          },
+        });
+      }
+    });
+    return Object.fromEntries(headerWbsUpdates);
+  }
 }

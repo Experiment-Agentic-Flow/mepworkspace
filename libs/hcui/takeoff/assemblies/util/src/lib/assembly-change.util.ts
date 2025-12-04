@@ -1,40 +1,40 @@
-import { AssemblyHeaderUpdate, AssemblyItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
+import { AssemblyComponentUpdate, AssemblyHeaderUpdate, AssemblyItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { AssemblyChangeTracking } from '@hcworkspace/hcui/takeoff/assemblies/model';
 
-export function trackComponentAdded(
-  changes: AssemblyChangeTracking,
-  component: AssemblyItem
-): AssemblyChangeTracking {
+export function trackComponentAdded(changes: AssemblyChangeTracking, newComponent: AssemblyItem): AssemblyChangeTracking {
+  if(!changes) return;
+
   return {
     ...changes,
     newAssemblyComponents: {
       ...changes?.newAssemblyComponents,
-      [component.assemblyItemId]: component,
+      [newComponent.assemblyItemId]: newComponent,
     },
   };
 }
 
 export function trackComponentUpdated(
   changes: AssemblyChangeTracking,
-  assemblyItemId: string,
-  newChange: Partial<AssemblyItem>
+  componentUpdate: AssemblyComponentUpdate,
 ): AssemblyChangeTracking {
+  if(!changes) return;
+
   const updatedChanges = { ...changes };
-  if (updatedChanges.newAssemblyComponents?.[assemblyItemId]) {
+  if (updatedChanges.newAssemblyComponents?.[componentUpdate.id]) {
     updatedChanges.newAssemblyComponents = {
       ...updatedChanges.newAssemblyComponents,
-      [assemblyItemId]: {
-        ...updatedChanges.newAssemblyComponents[assemblyItemId],
-        ...newChange,
+      [componentUpdate.id]: {
+        ...updatedChanges.newAssemblyComponents[componentUpdate.id],
+        ...componentUpdate,
       },
     };
     return updatedChanges;
   }
   updatedChanges.updatedAssemblyComponents = {
     ...updatedChanges.updatedAssemblyComponents,
-    [assemblyItemId]: {
-      ...updatedChanges.updatedAssemblyComponents?.[assemblyItemId],
-      ...newChange,
+    [componentUpdate.id]: {
+      ...updatedChanges.updatedAssemblyComponents?.[componentUpdate.id],
+      ...componentUpdate,
     },
   };
   return updatedChanges;
@@ -44,6 +44,8 @@ export function trackComponentRemoved(
   changes: AssemblyChangeTracking,
   deletedAsemblyItemId: string
 ): AssemblyChangeTracking {
+  if(!changes) return;
+  
   const updatedChanges = { ...changes };
   if (updatedChanges.newAssemblyComponents?.[deletedAsemblyItemId]) {
     const { [deletedAsemblyItemId]: _, ...newAssemblyComponents } = updatedChanges.newAssemblyComponents;
@@ -63,8 +65,16 @@ export function trackComponentRemoved(
 
 export function trackHeaderUpdated(
   changes: AssemblyChangeTracking,
-  headerChange: Partial<AssemblyHeaderUpdate>
+  headerUpdate: Partial<AssemblyHeaderUpdate>
 ): AssemblyChangeTracking {
-  const updatedChanges: AssemblyChangeTracking = { ...changes, headerChanges: { ...headerChange } };
+  if(!changes) return;
+
+  const updatedChanges: AssemblyChangeTracking = {
+    ...changes,
+    headerChanges: {
+      ...changes.headerChanges || {},
+      ...headerUpdate,
+    },
+  };
   return updatedChanges;
 }
