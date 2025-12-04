@@ -60,7 +60,7 @@
     gap: 0.75rem;
     padding: 0.875rem 1rem;
     width: 100%;
-    background: #f9fafb;
+    background: white;
     border: none;
     border-left: 3px solid transparent;
     cursor: pointer;
@@ -70,7 +70,7 @@
     font-weight: 600;
     
     &:hover {
-      background-color: #f3f4f6;
+      background-color: #f9fafb;
     }
     
     // Parent menu with children
@@ -90,7 +90,7 @@
     &.nav-child {
       background: white;
       padding-left: 2.5rem;
-      font-size: 0.875rem;
+      font-size: 0.75rem;
       font-weight: 400;
       
       &:hover {
