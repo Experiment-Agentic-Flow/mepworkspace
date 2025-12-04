@@ -120,35 +120,37 @@
         </modus-wc-text-input>
       </div>
 
-      <!-- Sort By -->
-      <div class="custom-dropdown">
-        <button
-          type="button"
-          class="filter-dropdown-trigger"
-          (click)="toggleSortDropdown()">
-          <i class="modus-icons trigger-icon">sort</i>
-          <span class="trigger-label">Sort by: {{ getDropdownSortLabel() }}</span>
-          <i class="modus-icons expand-icon">
-            @if (showSortDropdown()) {
-              expand_less
-            } @else {
-              expand_more
-            }
-          </i>
-        </button>
-        @if (showSortDropdown()) {
-          <div class="dropdown-menu">
-            @for (option of sortOptions; track option.value) {
-              <div 
-                class="dropdown-item"
-                [class.selected]="sortBy() === option.value"
-                (click)="selectSort(option.value)">
-                {{ option.label }}
-              </div>
-            }
-          </div>
-        }
-      </div>
+      <!-- Sort By - Hidden in table view as table has its own sorting -->
+      @if (viewMode() !== 'table') {
+        <div class="custom-dropdown">
+          <button
+            type="button"
+            class="filter-dropdown-trigger"
+            (click)="toggleSortDropdown()">
+            <i class="modus-icons trigger-icon">sort</i>
+            <span class="trigger-label">Sort by: {{ getDropdownSortLabel() }}</span>
+            <i class="modus-icons expand-icon">
+              @if (showSortDropdown()) {
+                expand_less
+              } @else {
+                expand_more
+              }
+            </i>
+          </button>
+          @if (showSortDropdown()) {
+            <div class="dropdown-menu">
+              @for (option of sortOptions; track option.value) {
+                <div 
+                  class="dropdown-item"
+                  [class.selected]="sortBy() === option.value"
+                  (click)="selectSort(option.value)">
+                  {{ option.label }}
+                </div>
+              }
+            </div>
+          }
+        </div>
+      }
 
       <!-- Hide Completed Toggle -->
       <div class="hide-completed-toggle">
