@@ -1,5 +1,3 @@
-@Ignore
-# This feature is under ignore tag due to a Bug (Jira ticket ID TBA) in the application
 
 Feature: LaborManualTakeoff
 
