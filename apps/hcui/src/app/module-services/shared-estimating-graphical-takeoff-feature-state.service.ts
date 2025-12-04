@@ -39,15 +39,6 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
 
   selectedSubJob$ = this.estimatesFacade.selectedSubJob$;
   showPointText$ = this.canvasSettings$.pipe(pluck('showPointText'));
-  showSegmentLength$ = combineLatest([
-    this.canvasSettings$.pipe(pluck('showSegmentLength')),
-    this.drawingsFacade.selectedDrawing$.pipe(pluck('scale', 'scaleType')),
-  ]).pipe(
-    map(([selectedSegmentLength, scaleType]) => {
-      return selectedSegmentLength === SegmentLengths.showWhenSelected && scaleType !== ScaleType.NoScale;
-    })
-  );
-  showVerticalLength$ = this.canvasSettings$.pipe(pluck('showVerticalLength'));
 
   deleteDrawingOverlay = (drawingOverlayId: string) => {
     this.drawingsFacade.deleteDrawingOverlay(drawingOverlayId);

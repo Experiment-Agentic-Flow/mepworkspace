@@ -34,7 +34,7 @@ export class ManualCountTakeoffAnnotationToolHandler extends CanvasToolHandler {
   private readonly annotationQuantityProcessor = inject(AnnotationQuantityProcessor);
   private readonly annotationSaveProcessor = inject(AnnotationSaveProcessor);
   private readonly annotationStylesApi = inject(AnnotationStylesApi);
-  private readonly decoration = inject(Decoration);
+  private readonly decoration: Decoration = inject(Decoration);
   private readonly fabricAnnotationUtils = inject(FabricAnnotationUtils);
   private readonly objectFactory = inject(ObjectFactory);
   private readonly utilities = inject(Utilities);

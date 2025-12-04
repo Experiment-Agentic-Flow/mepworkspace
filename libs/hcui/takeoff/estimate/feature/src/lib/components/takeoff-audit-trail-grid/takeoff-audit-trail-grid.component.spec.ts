@@ -2071,11 +2071,10 @@ describe('TakeoffAuditTrailGridComponent', () => {
         const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
           .componentInstance as MEPGridComponent;
         const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.id === 'unlink');
-        let buttonTooltipText = '';
-        item.tooltipText$.subscribe((tooltipText) => (buttonTooltipText = tooltipText));
         mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: testcase.selectedRowsData });
         fixture.detectChanges();
 
+        const buttonTooltipText = item.tooltip();
         expect(translateSpy).toHaveBeenCalledWith(testcase.tooltip);
         expect(buttonTooltipText).toEqual(testcase.tooltip);
       });
@@ -2083,30 +2082,11 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
     [
       {
-        message: 'item is unlinked',
-        selectedRowsData: [{ id: '1', annotationGroupId: null }],
-      },
-      {
-        message: 'item is typical',
-        selectedRowsData: [{ id: '1', catalog: Catalog.Typical }],
-      },
-      {
         message: 'multiple items are selected but not include typical items',
         selectedRowsData: [
           { id: '1', annotationGroupId: 'groupId1' },
           { id: '2', annotationGroupId: 'groupId2' },
         ],
-      },
-      {
-        message: 'multiple items are selected and includes typical items',
-        selectedRowsData: [
-          { id: '1', annotationGroupId: 'groupId1' },
-          { id: '2', annotationGroupId: 'groupId2', catalog: Catalog.Typical },
-        ],
-      },
-      {
-        message: 'no items are selected',
-        selectedRowsData: [],
       },
     ].forEach((testcase) => {
       it(`should be disabled if ${testcase.message}`, () => {
@@ -2116,12 +2096,11 @@ describe('TakeoffAuditTrailGridComponent', () => {
         const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
           .componentInstance as MEPGridComponent;
         const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.id === 'unlink');
-        let buttonIsDisabled = false;
-        item.disableItem$.subscribe((disabled) => (buttonIsDisabled = disabled));
 
         mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: testcase.selectedRowsData });
         fixture.detectChanges();
 
+        const buttonIsDisabled = item.isDisabled();
         expect(buttonIsDisabled).toEqual(true);
       });
     });
@@ -2143,14 +2122,13 @@ describe('TakeoffAuditTrailGridComponent', () => {
         const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
           .componentInstance as MEPGridComponent;
         const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.id === 'unlink');
-        let buttonIsDisabled = true;
-        item.disableItem$.subscribe((disabled) => (buttonIsDisabled = disabled));
 
         mepGrid.gridOptions.onSelectionChanged(<any>{
           selectedRowsData: testcase.selectedRowsData,
         });
         fixture.detectChanges();
 
+        const buttonIsDisabled = item.isDisabled();
         expect(buttonIsDisabled).toEqual(false);
       });
     });
@@ -2161,40 +2139,85 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.id === 'unlink');
-      let buttonIsDisabled = false;
-      item.disableItem$.subscribe((disabled) => (buttonIsDisabled = disabled));
 
-      mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ isAutomaticFitting: true, id: '1' }] });
+      mepGrid.gridOptions.onSelectionChanged(<any>{
+        selectedRowsData: [{ isAutomaticFitting: true, id: '1', annotationGroupId: 'groupId1' }],
+      });
       fixture.detectChanges();
 
-      expect(buttonIsDisabled).toEqual(true);
-    });
-
-    it('should not be enabled if selected row does not have an annotation', () => {
-      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      fixture.detectChanges();
-
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.id === 'unlink');
-      let buttonIsDisabled = true;
-      item.disableItem$.subscribe((disabled) => (buttonIsDisabled = disabled));
-
-      mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1', annotationGroupId: null }] });
-      fixture.detectChanges();
-
+      const buttonIsDisabled = item.isDisabled();
       expect(buttonIsDisabled).toEqual(true);
     });
 
     [
       {
+        hasGraphicalTakeoff: false,
+        selectedRowsData: [{ id: '1', annotationGroupId: 'groupId1' }],
+        state: 'invisible when hasGraphicalTakeoff is false',
+        visible: false,
+      },
+      {
         hasGraphicalTakeoff: true,
-        state: 'visible',
+        selectedRowsData: [],
+        state: 'invisible when no rows selected',
+        visible: false,
+      },
+      {
+        hasGraphicalTakeoff: true,
+        selectedRowsData: [{ id: '1', annotationGroupId: null }],
+        state: 'invisible when selected row is unlinked',
+        visible: false,
+      },
+      {
+        hasGraphicalTakeoff: true,
+        selectedRowsData: [{ id: '1', annotationGroupId: 'groupId1', catalog: Catalog.Typical }],
+        state: 'invisible when selected row is a typical',
+        visible: false,
+      },
+      {
+        hasGraphicalTakeoff: true,
+        selectedRowsData: [
+          { id: '1', annotationGroupId: 'groupId1' },
+          { id: '2', annotationGroupId: null },
+        ],
+        state: 'invisible when selection has mixed linked/unlinked items',
+        visible: false,
+      },
+      {
+        hasGraphicalTakeoff: true,
+        selectedRowsData: [
+          { id: '1', annotationGroupId: 'groupId1' },
+          { id: '2', annotationGroupId: 'groupId2', catalog: Catalog.Typical },
+        ],
+        state: 'invisible when selection includes typical items',
+        visible: false,
+      },
+      {
+        hasGraphicalTakeoff: true,
+        selectedRowsData: [],
+        state: 'invisible when no items are selected',
+        visible: false,
+      },
+      {
+        hasGraphicalTakeoff: true,
+        selectedRowsData: [{ id: '1', annotationGroupId: 'groupId1' }],
+        state: 'visible when single linked non-typical item selected',
         visible: true,
       },
       {
-        hasGraphicalTakeoff: false,
-        state: 'invisible',
-        visible: false,
+        hasGraphicalTakeoff: true,
+        selectedRowsData: [
+          { id: '1', annotationGroupId: 'groupId1', catalog: Catalog.Custom },
+          { id: '2', annotationGroupId: 'groupId2', catalog: Catalog.Assemblies },
+        ],
+        state: 'visible when multiple linked non-typical items selected',
+        visible: true,
+      },
+      {
+        hasGraphicalTakeoff: true,
+        selectedRowsData: [{ id: '1', annotationGroupId: 'groupId1', catalog: Catalog.Custom }],
+        state: 'visible when linked non-typical item selected',
+        visible: true,
       },
     ].forEach((testcase) => {
       it(`should be ${testcase.state}`, () => {
@@ -2207,7 +2230,11 @@ describe('TakeoffAuditTrailGridComponent', () => {
           .componentInstance as MEPGridComponent;
         const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.id === 'unlink');
 
-        expect(item.visible).toEqual(testcase.visible);
+        mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: testcase.selectedRowsData });
+        fixture.detectChanges();
+
+        const isVisible = item.isVisible();
+        expect(isVisible).toEqual(testcase.visible);
       });
     });
 
@@ -2388,19 +2415,23 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(onToggleSpinnerSpy).toHaveBeenCalledTimes(1);
     });
 
-    it('unlink button should be disabled if unlink succeeded', () => {
-      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+    it('unlink button should not be visible if unlink succeeded', () => {
       const takeoffOrchestratorApi = TestBed.inject(TakeoffOrchestratorApi);
       jest.spyOn(takeoffOrchestratorApi, 'isUnlinkedSuccessfully$', 'get').mockReturnValue(of(true));
 
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      let disableUnlinkButton: boolean;
-      const unlinkButton = component.gridOptions.toolbarOptions.items.find((item) => item.id === 'unlink');
-      unlinkButton.disableItem$.subscribe((disabled) => (disableUnlinkButton = disabled));
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
 
-      expect(disableUnlinkButton).toEqual(true);
+      mepGrid.gridOptions.onSelectionChanged(<any>{
+        selectedRowsData: [{ id: '1', annotationGroupId: 'groupId1', catalog: Catalog.Custom }],
+      });
+      fixture.detectChanges();
+
+      const unlinkButton = component.gridOptions.toolbarOptions.items.find((item) => item.id === 'unlink');
+      expect(unlinkButton.isVisible()).toBeFalsy();
     });
   });
 
@@ -2502,12 +2533,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         selectedRowsData: [{ id: '1', annotationGroupId: '' }],
       },
       {
-        tooltip: 'estimateTakeoffFeature.disabledLinkButtonTooltip',
-        state: 'disabled',
-        selectedRowsData: [{ id: '1', annotationGroupId: 'annotationGroupId' }],
-      },
-      {
-        tooltip: 'estimateTakeoffFeature.disabledLinkButtonTooltip',
+        tooltip: 'estimateTakeoffFeature.typicalsDisabledLinkButtonTooltip',
         state: 'disabled',
         selectedRowsData: [{ id: '1', annotationGroupId: null, catalog: Catalog.Typical }],
       },
@@ -2534,11 +2560,10 @@ describe('TakeoffAuditTrailGridComponent', () => {
         const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
           .componentInstance as MEPGridComponent;
         const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.id === 'link');
-        let buttonTooltipText = '';
-        item.tooltipText$.subscribe((tooltipText) => (buttonTooltipText = tooltipText));
         mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: testcase.selectedRowsData });
         fixture.detectChanges();
 
+        const buttonTooltipText = item.tooltip();
         expect(translateSpy).toHaveBeenCalledWith(testcase.tooltip);
         expect(buttonTooltipText).toEqual(testcase.tooltip);
       });
@@ -2552,10 +2577,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
       {
         message: 'is typical item selected',
         selectedRowsData: [{ id: '1', catalog: Catalog.Typical }],
-      },
-      {
-        message: 'selected row has annotation',
-        selectedRowsData: [{ id: '1', annotationGroupId: 'annotationId' }],
       },
       {
         message: 'multiple rows have been selected with no typical',
@@ -2579,12 +2600,11 @@ describe('TakeoffAuditTrailGridComponent', () => {
         const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
           .componentInstance as MEPGridComponent;
         const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.id === 'link');
-        let buttonIsDisabled = false;
-        item.disableItem$.subscribe((disabled) => (buttonIsDisabled = disabled));
 
         mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: testcase.selectedRowsData });
         fixture.detectChanges();
 
+        const buttonIsDisabled = item.isDisabled();
         expect(buttonIsDisabled).toEqual(true);
       });
     });
@@ -2606,28 +2626,89 @@ describe('TakeoffAuditTrailGridComponent', () => {
         const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
           .componentInstance as MEPGridComponent;
         const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.id === 'link');
-        let buttonIsDisabled = false;
-        item.disableItem$.subscribe((disabled) => (buttonIsDisabled = disabled));
 
         mepGrid.gridOptions.onSelectionChanged(<any>{
           selectedRowsData: testcase.selectedRowsData,
         });
         fixture.detectChanges();
 
+        const buttonIsDisabled = item.isDisabled();
         expect(buttonIsDisabled).toEqual(false);
       });
     });
 
     [
       {
+        hasGraphicalTakeoff: false,
+        selectedRowsData: [{ id: '1', annotationGroupId: null }],
+        state: 'invisible when hasGraphicalTakeoff is false',
+        visible: false,
+      },
+      {
         hasGraphicalTakeoff: true,
-        state: 'visible',
+        selectedRowsData: [],
+        state: 'visible when no rows selected',
         visible: true,
       },
       {
-        hasGraphicalTakeoff: false,
-        state: 'invisible',
+        hasGraphicalTakeoff: true,
+        selectedRowsData: [{ id: '1', annotationGroupId: null }],
+        state: 'visible when selected row is unlinked',
+        visible: true,
+      },
+      {
+        hasGraphicalTakeoff: true,
+        selectedRowsData: [{ id: '1', annotationGroupId: null, catalog: Catalog.Typical }],
+        state: 'visible when selected row is a typical (unlinked)',
+        visible: true,
+      },
+      {
+        hasGraphicalTakeoff: true,
+        selectedRowsData: [{ id: '1', annotationGroupId: 'groupId1' }],
+        state: 'invisible when selected row is linked',
         visible: false,
+      },
+      {
+        hasGraphicalTakeoff: true,
+        selectedRowsData: [
+          { id: '1', annotationGroupId: null },
+          { id: '2', annotationGroupId: null },
+        ],
+        state: 'visible when all selected rows are unlinked non-typical',
+        visible: true,
+      },
+      {
+        hasGraphicalTakeoff: true,
+        selectedRowsData: [
+          { id: '1', annotationGroupId: 'groupId1' },
+          { id: '2', annotationGroupId: null },
+        ],
+        state: 'visible when selection has mixed linked/unlinked items',
+        visible: true,
+      },
+      {
+        hasGraphicalTakeoff: true,
+        selectedRowsData: [
+          { id: '1', annotationGroupId: 'groupId1' },
+          { id: '2', annotationGroupId: 'groupId2' },
+        ],
+        state: 'invisible when all selected rows are linked',
+        visible: false,
+      },
+      {
+        hasGraphicalTakeoff: true,
+        selectedRowsData: [
+          { id: '1', annotationGroupId: null, catalog: Catalog.Custom },
+          { id: '2', annotationGroupId: null, catalog: Catalog.Typical },
+        ],
+        state: 'visible when selection includes typical items',
+        visible: true,
+      },
+      {
+        hasGraphicalTakeoff: true,
+        selectedRowsData: [{ id: '1', annotationGroupId: null, catalog: Catalog.Custom }],
+        state: 'visible when unlinked custom catalog item selected',
+        visible: true,
       },
     ].forEach((testcase) => {
       it(`should be ${testcase.state}`, () => {
@@ -2640,7 +2721,11 @@ describe('TakeoffAuditTrailGridComponent', () => {
           .componentInstance as MEPGridComponent;
         const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.id === 'link');
 
-        expect(item.visible).toEqual(testcase.visible);
+        mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: testcase.selectedRowsData });
+        fixture.detectChanges();
+
+        const isVisible = item.isVisible();
+        expect(isVisible).toEqual(testcase.visible);
       });
     });
 
@@ -2782,7 +2867,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
       });
 
       it('link button should be disabled if link succeeded', () => {
-        const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
         const takeoffOrchestratorApi = TestBed.inject(TakeoffOrchestratorApi);
 
         const linkSuccessResult = {
@@ -2793,14 +2877,20 @@ describe('TakeoffAuditTrailGridComponent', () => {
         };
         jest.spyOn(takeoffOrchestratorApi, 'linkSuccessResult$', 'get').mockReturnValue(of(linkSuccessResult));
 
+        const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
         const component = fixture.componentInstance;
         fixture.detectChanges();
 
-        let disableLinkButton: boolean;
-        const linkButton = component.gridOptions.toolbarOptions.items.find((item) => item.id === 'link');
-        linkButton.disableItem$.subscribe((disabled) => (disableLinkButton = disabled));
+        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
+          .componentInstance as MEPGridComponent;
 
-        expect(disableLinkButton).toEqual(true);
+        mepGrid.gridOptions.onSelectionChanged(<any>{
+          selectedRowsData: [{ id: '1', catalog: Catalog.Custom }],
+        });
+        fixture.detectChanges();
+
+        const linkButton = component.gridOptions.toolbarOptions.items.find((item) => item.id === 'link');
+        expect(linkButton.isVisible()).toBeFalsy();
       });
     });
   });

@@ -193,9 +193,9 @@ describe('Utilities', () => {
       AnnotationsHelper.generateAnnotationObjects.lines(1)[0],
     ];
 
-    describe('if annotationManager.showSegmentLength is true', function () {
+    describe('if showHorizontalLengths is set to "whenSelected"', function () {
       beforeEach(function () {
-        Config.showSegmentLength = true;
+        decoration.showHorizontalLengths = 'whenSelected';
       });
 
       annotations.forEach((annotation) => {
@@ -221,7 +221,6 @@ describe('Utilities', () => {
         const utilities = TestBed.inject(Utilities);
         const annotationsByGroup = utilities.selectObjectsByGroup('groupId');
 
-        expect(connectedLine.updateDecorations).toHaveBeenCalled();
         expect(connectedLine.showDecorations).toHaveBeenCalledWith(true);
 
         expect(annotationsByGroup).toEqual([connectedLine]);
@@ -243,9 +242,9 @@ describe('Utilities', () => {
       });
     });
 
-    describe('if annotationManager.showSegmentLength is false', function () {
+    describe('if showHorizontalLengths is set to "never"', function () {
       beforeEach(function () {
-        Config.showSegmentLength = false;
+        decoration.showHorizontalLengths = 'never';
       });
 
       it(`should NOT display decoration(s) for annotation with type="line", groupType="connectedLine"`, function () {
@@ -1307,7 +1306,6 @@ describe('Utilities', () => {
           })
         );
 
-        expect(connectedLine.updateDecorations).toHaveBeenCalledWith(true);
         expect(connectedLine.showDecorations).toHaveBeenCalledWith(true);
       });
     });
@@ -1359,7 +1357,6 @@ describe('Utilities', () => {
           })
         );
 
-        expect(connectedLine.updateDecorations).toHaveBeenCalledWith(true);
         expect(connectedLine.showDecorations).toHaveBeenCalledWith(true);
       });
     });
