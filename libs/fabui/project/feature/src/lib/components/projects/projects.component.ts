@@ -78,6 +78,11 @@ export class ProjectsComponent implements OnInit {
   showArchived = signal(false);
   hideCompleted = signal(false);
 
+  // Computed signal for cards - prevents infinite loops from template method calls
+  cards = computed(() => {
+    return this.mapProjectsToCards(this.filteredProjects());
+  });
+
   // Dropdown visibility signals for custom dropdowns
   showStatusDropdown = signal(false);
   showPriorityDropdown = signal(false);
