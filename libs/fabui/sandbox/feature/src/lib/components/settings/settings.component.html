@@ -10,46 +10,11 @@
   </div>
 
   <!-- Settings Layout with Side Navigation -->
-  <div class="settings-layout">
-    <!-- Side Navigation -->
-    <nav class="settings-nav">
-      <ul class="nav-list">
-        @for (group of navGroups; track group.id) {
-          <li class="nav-group">
-            <!-- Group Header (clickable to expand/collapse) -->
-            <button 
-              class="nav-group-header"
-              [class.expanded]="isGroupExpanded(group.id)"
-              (click)="toggleGroup(group.id)">
-              <i class="modus-icons nav-icon">{{ group.icon }}</i>
-              <span class="nav-label">{{ group.label }}</span>
-              <i class="modus-icons expand-icon">
-                {{ isGroupExpanded(group.id) ? 'expand_less' : 'expand_more' }}
-              </i>
-            </button>
-            
-            <!-- Sub-items (shown when expanded) -->
-            @if (isGroupExpanded(group.id)) {
-              <ul class="nav-sub-list">
-                @for (item of group.items; track item.id) {
-                  <li class="nav-sub-item">
-                    <button 
-                      class="nav-sub-link"
-                      [class.active]="isActive(item.id)"
-                      (click)="setActiveSection(item.id)">
-                      <span class="nav-sub-label">{{ item.label }}</span>
-                    </button>
-                  </li>
-                }
-              </ul>
-            }
-          </li>
-        }
-      </ul>
-    </nav>
-
-    <!-- Main Content Area -->
-    <main class="settings-main">
+  <fabui-settings-layout
+    [navItems]="navItems"
+    [activeSection]="activeSection()"
+    [initialExpandedMenus]="['general']"
+    (activeSectionChange)="setActiveSection($event)">
       <!-- Profile Section -->
       @if (activeSection() === 'profile') {
         <div class="content-section">
@@ -109,16 +74,15 @@
                   </modus-wc-text-input>
                 </div>
               </div>
-              <div class="settings-actions">
-                <modus-wc-button variant="outlined" color="secondary" size="md" (buttonClick)="onReset()">
-                  Reset to Defaults
-                </modus-wc-button>
-                <modus-wc-button variant="fill" color="primary" size="md" (buttonClick)="onSave()">
-                  <i class="modus-icons button-icon">save</i>
-                  Save Changes
-                </modus-wc-button>
-              </div>
             </div>
+          </div>
+          <div class="settings-actions">
+            <modus-wc-button variant="outlined" color="secondary" size="md" (buttonClick)="onReset()">
+              Reset to Defaults
+            </modus-wc-button>
+            <modus-wc-button variant="fill" color="primary" size="md" (buttonClick)="onSave()">
+              Save Changes
+            </modus-wc-button>
           </div>
         </div>
       }
@@ -187,16 +151,15 @@
                   style="min-width: 200px;">
                 </modus-wc-select>
               </div>
-              <div class="settings-actions">
-                <modus-wc-button variant="outlined" color="secondary" size="md" (buttonClick)="onReset()">
-                  Reset to Defaults
-                </modus-wc-button>
-                <modus-wc-button variant="fill" color="primary" size="md" (buttonClick)="onSave()">
-                  <i class="modus-icons button-icon">save</i>
-                  Save Changes
-                </modus-wc-button>
-              </div>
             </div>
+          </div>
+          <div class="settings-actions">
+            <modus-wc-button variant="outlined" color="secondary" size="md" (buttonClick)="onReset()">
+              Reset to Defaults
+            </modus-wc-button>
+            <modus-wc-button variant="fill" color="primary" size="md" (buttonClick)="onSave()">
+              Save Changes
+            </modus-wc-button>
           </div>
         </div>
       }
@@ -242,16 +205,15 @@
                   (switchClick)="onWeeklyDigestChange($event)">
                 </modus-wc-switch>
               </div>
-              <div class="settings-actions">
-                <modus-wc-button variant="outlined" color="secondary" size="md" (buttonClick)="onReset()">
-                  Reset to Defaults
-                </modus-wc-button>
-                <modus-wc-button variant="fill" color="primary" size="md" (buttonClick)="onSave()">
-                  <i class="modus-icons button-icon">save</i>
-                  Save Changes
-                </modus-wc-button>
-              </div>
             </div>
+          </div>
+          <div class="settings-actions">
+            <modus-wc-button variant="outlined" color="secondary" size="md" (buttonClick)="onReset()">
+              Reset to Defaults
+            </modus-wc-button>
+            <modus-wc-button variant="fill" color="primary" size="md" (buttonClick)="onSave()">
+              Save Changes
+            </modus-wc-button>
           </div>
         </div>
       }
@@ -3117,20 +3079,28 @@
               @if (autoBackupEnabled) {
                 <div class="form-row" style="margin-left: 2rem; margin-bottom: 1.5rem;">
                   <div class="form-group">
-                    <label class="form-label">Backup Frequency</label>
-                    <select class="field-select" [(ngModel)]="backupFrequency">
-                      <option value="daily">Daily</option>
-                      <option value="weekly">Weekly</option>
-                      <option value="monthly">Monthly</option>
-                    </select>
+                    <modus-wc-select
+                      label="Backup Frequency"
+                      [value]="backupFrequency"
+                      (valueChange)="backupFrequency = $event.detail"
+                      [options]="[
+                        { display: 'Daily', value: 'daily' },
+                        { display: 'Weekly', value: 'weekly' },
+                        { display: 'Monthly', value: 'monthly' }
+                      ]">
+                    </modus-wc-select>
                   </div>
                   <div class="form-group">
-                    <label class="form-label">Backup Location</label>
-                    <select class="field-select" [(ngModel)]="backupLocation">
-                      <option value="cloud">Cloud Storage</option>
-                      <option value="local">Local Storage</option>
-                      <option value="both">Both</option>
-                    </select>
+                    <modus-wc-select
+                      label="Backup Location"
+                      [value]="backupLocation"
+                      (valueChange)="backupLocation = $event.detail"
+                      [options]="[
+                        { display: 'Cloud Storage', value: 'cloud' },
+                        { display: 'Local Storage', value: 'local' },
+                        { display: 'Both', value: 'both' }
+                      ]">
+                    </modus-wc-select>
                   </div>
                 </div>
 
@@ -3204,8 +3174,7 @@
           </div>
         </div>
       }
-    </main>
-  </div>
+  </fabui-settings-layout>
 
   <!-- Tag Create/Edit Modal -->
   <fabui-modal

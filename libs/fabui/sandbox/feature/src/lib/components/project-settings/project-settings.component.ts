@@ -1,5 +1,6 @@
-import { Component, signal, computed, inject, HostListener, ElementRef, AfterViewInit, effect } from '@angular/core';
+import { Component, signal, computed, inject, HostListener, ElementRef, AfterViewInit, effect, input } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Project as ProjectModel } from '@hcworkspace/fabui/shared/data-access';
 import {
   ModusWcButton,
   ModusWcTextInput,
@@ -20,6 +21,7 @@ import {
   MODUS_SEMANTIC_COLORS 
 } from '../../services/tag-standards.service';
 import { TagBadgeComponent, UsageCountBadgeComponent, CountBadgeComponent, StatusBadgeComponent } from '../tag-badge';
+import { SettingsLayoutComponent, NavItem } from '../settings-layout';
 
 // Use the standard TagCategory enum for consistency
 type TagCategory = StandardTagCategory;
@@ -36,12 +38,7 @@ type SettingsSection =
   | 'peruser-preferences'
   | 'tags';
 
-interface NavItem {
-  id: SettingsSection | 'project-details' | 'notifications';
-  label: string;
-  icon: string;
-  children?: NavItem[];
-}
+// NavItem interface is now imported from SettingsLayoutComponent
 
 interface SelectOption {
   value: string;
@@ -225,6 +222,7 @@ interface Project {
     UsageCountBadgeComponent,
     CountBadgeComponent,
     StatusBadgeComponent,
+    SettingsLayoutComponent,
   ],
   templateUrl: './project-settings.component.html',
   styleUrls: ['./project-settings.component.scss'],
@@ -233,6 +231,9 @@ export class ProjectSettingsComponent {
   // Inject services
   private tagStandardsService = inject(TagStandardsService);
   private elementRef = inject(ElementRef);
+  
+  // Input: Project data from parent
+  projectInput = input<ProjectModel>();
   
   // Click outside handler for tag suggestions dropdown
   @HostListener('document:click', ['$event'])
@@ -289,12 +290,9 @@ export class ProjectSettingsComponent {
       ]
     },
   ];
-  
-  // Track expanded parent menus
-  expandedMenus = signal<Set<string>>(new Set(['project-details'])); // Start with project-details expanded
 
-  // Mock project data - in production, this would come from the route params and facade
-  project = signal<Partial<Project>>({
+  // Internal project state - writable signal
+  private _projectState = signal<Partial<Project>>({
     id: 'proj-123',
     name: 'Downtown Office Complex',
     prefix: 'DOC',
@@ -329,6 +327,19 @@ export class ProjectSettingsComponent {
     autoSyncAccess: true,
     tags: ['Commercial', 'New Construction', 'Steel', 'High Priority', 'LEED Certified'],
   });
+
+  // Initialize project state from input
+  constructor() {
+    effect(() => {
+      const inputProject = this.projectInput();
+      if (inputProject) {
+        this._projectState.set(inputProject as Partial<Project>);
+      }
+    });
+  }
+
+  // Public readonly computed for template
+  project = computed(() => this._projectState());
 
   // Validation errors
   validationErrors = signal<Record<string, string>>({});
@@ -773,23 +784,8 @@ export class ProjectSettingsComponent {
     return parts.length > 0 ? parts.join('-') : '';
   });
 
-  setActiveSection(section: SettingsSection): void {
-    this.activeSection.set(section);
-  }
-  
-  toggleMenu(menuId: string): void {
-    const expanded = this.expandedMenus();
-    const newExpanded = new Set(expanded);
-    if (newExpanded.has(menuId)) {
-      newExpanded.delete(menuId);
-    } else {
-      newExpanded.add(menuId);
-    }
-    this.expandedMenus.set(newExpanded);
-  }
-  
-  isMenuExpanded(menuId: string): boolean {
-    return this.expandedMenus().has(menuId);
+  setActiveSection(section: string): void {
+    this.activeSection.set(section as SettingsSection);
   }
 
   isActive(section: SettingsSection): boolean {
@@ -992,7 +988,7 @@ export class ProjectSettingsComponent {
   selectTag(tagName: string): void {
     const currentTags = this.project().tags || [];
     if (!currentTags.includes(tagName)) {
-      this.project.update(p => ({
+      this._projectState.update(p => ({
         ...p,
         tags: [...currentTags, tagName]
       }));
@@ -1008,7 +1004,7 @@ export class ProjectSettingsComponent {
     const currentTags = this.project().tags || [];
     if (!currentTags.includes(tagName)) {
       // Add to project
-      this.project.update(p => ({
+      this._projectState.update(p => ({
         ...p,
         tags: [...currentTags, tagName]
       }));
@@ -1045,7 +1041,7 @@ export class ProjectSettingsComponent {
 
   removeProjectTag(tagName: string): void {
     const currentTags = this.project().tags || [];
-    this.project.update(p => ({
+    this._projectState.update(p => ({
       ...p,
       tags: currentTags.filter(t => t !== tagName)
     }));
@@ -1174,37 +1170,37 @@ export class ProjectSettingsComponent {
   // Input change handlers
   onModusInputChange(field: keyof Project, event: any): void {
     const value = event.detail;
-    this.project.update((proj) => ({ ...proj, [field]: value }));
+    this._projectState.update((proj) => ({ ...proj, [field]: value }));
     this.clearValidationError(field);
   }
 
   onModusTextInputChange(field: keyof Project, event: any): void {
     const value = event.detail;
-    this.project.update((proj) => ({ ...proj, [field]: value }));
+    this._projectState.update((proj) => ({ ...proj, [field]: value }));
     this.clearValidationError(field);
   }
 
   onModusSelectChange(field: keyof Project, event: any): void {
     const value = event.detail;
-    this.project.update((proj) => ({ ...proj, [field]: value }));
+    this._projectState.update((proj) => ({ ...proj, [field]: value }));
     this.clearValidationError(field);
   }
 
   onModusDateChange(field: keyof Project, event: any): void {
     const value = event.detail;
-    this.project.update((proj) => ({ ...proj, [field]: value }));
+    this._projectState.update((proj) => ({ ...proj, [field]: value }));
     this.clearValidationError(field);
   }
 
   onModusNumberChange(field: keyof Project, event: any): void {
     const value = event.detail;
-    this.project.update((proj) => ({ ...proj, [field]: value }));
+    this._projectState.update((proj) => ({ ...proj, [field]: value }));
     this.clearValidationError(field);
   }
 
   onModusCheckboxChange(field: keyof Project, event: any): void {
     const checked = event.detail;
-    this.project.update((proj) => ({ ...proj, [field]: checked }));
+    this._projectState.update((proj) => ({ ...proj, [field]: checked }));
   }
 
   clearValidationError(field: string): void {
@@ -1270,7 +1266,7 @@ export class ProjectSettingsComponent {
       const reader = new FileReader();
       reader.onload = (e) => {
         const photoUrl = e.target?.result as string;
-        this.project.update((proj) => ({ ...proj, projectPhoto: photoUrl }));
+        this._projectState.update((proj) => ({ ...proj, projectPhoto: photoUrl }));
       };
       reader.readAsDataURL(file);
     }
@@ -1290,7 +1286,7 @@ export class ProjectSettingsComponent {
   onDisconnectProjectSight(): void {
     console.log('Disconnect ProjectSight clicked');
     // In production, confirm and disconnect
-    this.project.update((proj) => ({ 
+    this._projectState.update((proj) => ({ 
       ...proj, 
       projectSightLinked: false,
       projectSightProjectName: undefined,
@@ -1311,7 +1307,7 @@ export class ProjectSettingsComponent {
   onDisconnectTrimbleConnect(): void {
     console.log('Disconnect Trimble Connect clicked');
     // In production, confirm and disconnect
-    this.project.update((proj) => ({ 
+    this._projectState.update((proj) => ({ 
       ...proj, 
       trimbleConnectLinked: false,
       trimbleConnectProjectName: undefined,

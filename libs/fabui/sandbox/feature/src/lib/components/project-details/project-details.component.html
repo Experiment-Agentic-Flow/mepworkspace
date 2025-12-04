@@ -1254,7 +1254,9 @@
       <!-- Settings Tab -->
       @if (activeTab() === 'settings') {
         <div class="settings-tab-content">
-          <fabui-project-settings></fabui-project-settings>
+          @if (project()) {
+            <fabui-project-settings [projectInput]="project()!"></fabui-project-settings>
+          }
         </div>
       }
     </div>
@@ -1262,112 +1264,21 @@
 
     <!-- Right Sidebar -->
     <!-- Corsa_ProjectDetails_Sidebar: Project Details Sidebar -->
-    <div class="sidebar">
-      <div class="sidebar-content">
-        <h3 class="sidebar-title">Project Details</h3>
-        
-        <!-- Project Info -->
-        <div class="project-info-box">
-          <h4 class="project-name">{{ proj.name }}</h4>
-          <p class="project-desc">{{ proj.description }}</p>
-        </div>
-
-        <!-- Divider -->
-        <div class="sidebar-divider"></div>
-
-        <!-- Enhanced Stats Grid in Sidebar -->
-        <div class="sidebar-stats-grid">
-          <!-- Models Stat Card -->
-          <div class="sidebar-stat-card-wrapper">
-            <div class="sidebar-stat-card">
-              <div class="sidebar-stat-icon models">
-                <i class="modus-icons">cube</i>
-              </div>
-              <div class="sidebar-stat-content">
-                <div class="sidebar-stat-value">{{ totalModels() }}</div>
-                <div class="sidebar-stat-label">Models</div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Work Packages Stat Card -->
-          <div class="sidebar-stat-card-wrapper">
-            <div class="sidebar-stat-card">
-              <div class="sidebar-stat-icon work-packages">
-                <i class="modus-icons">folder</i>
-              </div>
-              <div class="sidebar-stat-content">
-                <div class="sidebar-stat-value">{{ totalWorkPackages() }}</div>
-                <div class="sidebar-stat-label">Work Packages</div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Progress Stat Card -->
-          <div class="sidebar-stat-card-wrapper">
-            <div class="sidebar-stat-card">
-              <div class="sidebar-stat-icon progress">
-                <i class="modus-icons">trending_up</i>
-              </div>
-              <div class="sidebar-stat-content">
-                <div class="sidebar-stat-value">{{ progressPercentage() }}%</div>
-                <div class="sidebar-stat-label">Progress</div>
-                <div class="sidebar-progress-bar">
-                  <div class="sidebar-progress-fill" [style.width.%]="progressPercentage()" [class.complete]="progressPercentage() === 100"></div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Team Members Stat Card -->
-          <div class="sidebar-stat-card-wrapper">
-            <div class="sidebar-stat-card">
-              <div class="sidebar-stat-icon team">
-                <i class="modus-icons">people</i>
-              </div>
-              <div class="sidebar-stat-content">
-                <div class="sidebar-stat-value">{{ teamMembers() }}</div>
-                <div class="sidebar-stat-label">Team Members</div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Divider -->
-        <div class="sidebar-divider"></div>
-        
-        <!-- Enhanced Detail Items -->
-        <div class="detail-item">
-          <div class="detail-icon-wrapper">
-            <i class="modus-icons detail-icon">location_on</i>
-          </div>
-          <div class="detail-info">
-            <div class="detail-label">Location</div>
-            <div class="detail-value">{{ proj.location }}</div>
-          </div>
-        </div>
-
-        <div class="detail-item">
-          <div class="detail-icon-wrapper">
-            <i class="modus-icons detail-icon">calendar_today</i>
-          </div>
-          <div class="detail-info">
-            <div class="detail-label">Due Date</div>
-            <div class="detail-value">{{ formatDate(proj.estimatedCompletion) }}</div>
-          </div>
-        </div>
-
-        <div class="detail-item">
-          <div class="detail-icon-wrapper">
-            <i class="modus-icons detail-icon">schedule</i>
-          </div>
-          <div class="detail-info">
-            <div class="detail-label">Status</div>
-            <div class="detail-value status">{{ proj.status }}</div>
-          </div>
-        </div>
-      </div>
-    </div>
+    <fabui-project-details-sidebar
+      [project]="proj"
+      [totalModels]="totalModels()"
+      [totalWorkPackages]="totalWorkPackages()"
+      [completedWorkPackages]="completedWorkPackages()"
+      [activeWorkPackages]="activeWorkPackages()"
+      [progressPercentage]="progressPercentage()"
+      [teamMembers]="teamMembers()"
+      [projectManager]="projectManager()"
+      [foreman]="foreman()"
+      [priority]="priority()"
+      [projectTags]="projectTags()"
+      [createdDate]="createdDate()"
+      [lastModifiedDate]="lastModifiedDate()">
+    </fabui-project-details-sidebar>
   </div>
   }
 </div>

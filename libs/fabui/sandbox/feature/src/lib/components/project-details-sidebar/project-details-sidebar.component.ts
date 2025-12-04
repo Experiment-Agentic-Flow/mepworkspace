@@ -1,0 +1,55 @@
+import { Component, input, ChangeDetectionStrategy, computed } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { Project } from '@hcworkspace/fabui/shared/data-access';
+import { ModusWcBadge } from '@trimble-oss/moduswebcomponents-angular';
+import { LabelBadgeComponent, ProjectTagBadgeComponent } from '../tag-badge';
+
+@Component({
+  selector: 'fabui-project-details-sidebar',
+  standalone: true,
+  imports: [CommonModule, ModusWcBadge, LabelBadgeComponent, ProjectTagBadgeComponent],
+  templateUrl: './project-details-sidebar.component.html',
+  styleUrls: ['./project-details-sidebar.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class ProjectDetailsSidebarComponent {
+  // Inputs
+  project = input.required<Project>();
+  totalModels = input.required<number>();
+  totalWorkPackages = input.required<number>();
+  completedWorkPackages = input.required<number>();
+  activeWorkPackages = input.required<number>();
+  progressPercentage = input.required<number>();
+  teamMembers = input.required<number>();
+  projectManager = input.required<string>();
+  foreman = input.required<string>();
+  priority = input.required<string>();
+  projectTags = input.required<string[]>();
+  createdDate = input.required<string>();
+  lastModifiedDate = input.required<string>();
+
+  // Computed
+  showPriorityBadge = computed(() => this.priority() !== 'medium');
+
+  // Methods
+  getPriorityColor(): 'success' | 'primary' | 'secondary' | 'warning' | 'danger' | 'tertiary' {
+    const prio = this.priority();
+    if (prio === 'critical' || prio === 'high') {
+      return 'danger';
+    } else if (prio === 'low') {
+      return 'tertiary';
+    } else {
+      return 'warning';
+    }
+  }
+
+  formatDate(dateStr: string): string {
+    if (!dateStr) return 'N/A';
+    return new Date(dateStr).toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+    });
+  }
+}
+

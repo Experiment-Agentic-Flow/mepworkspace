@@ -14,6 +14,7 @@ import {
 } from '@trimble-oss/moduswebcomponents-angular';
 import { ModalComponent } from '../../../../../../shared/feature/src/lib/components/modal/modal.component';
 import { TagBadgeComponent, UsageCountBadgeComponent, LabelBadgeComponent, StatusBadgeComponent, CountBadgeComponent } from '../tag-badge';
+import { SettingsLayoutComponent, NavItem } from '../settings-layout';
 
 type SettingsSection = 
   | 'profile' | 'preferences' | 'notifications' | 'security'
@@ -24,18 +25,7 @@ type SettingsSection =
   | 'ai-features' | 'ai-behavior' | 'ai-training' | 'ai-api'
   | 'advanced' | 'backup-recovery';
 
-interface NavSubItem {
-  id: SettingsSection;
-  label: string;
-}
-
-interface NavGroup {
-  id: string;
-  label: string;
-  icon: string;
-  items: NavSubItem[];
-  expanded?: boolean;
-}
+// NavItem interface is now imported from SettingsLayoutComponent
 
 // Shop Structure Interfaces
 interface Workshop {
@@ -348,6 +338,7 @@ interface TemplateField {
     LabelBadgeComponent,
     StatusBadgeComponent,
     CountBadgeComponent,
+    SettingsLayoutComponent,
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './settings.component.html',
@@ -363,79 +354,78 @@ export class SettingsComponent {
   
   // Navigation state
   activeSection = signal<SettingsSection>('profile');
-  expandedGroups = signal<Set<string>>(new Set(['general'])); // Start with General expanded
   
-  // Navigation groups with sub-items
-  navGroups: NavGroup[] = [
+  // Navigation items (converted to NavItem format)
+  navItems: NavItem[] = [
     {
       id: 'general',
       label: 'General',
       icon: 'settings',
-      items: [
-        { id: 'profile', label: 'Profile' },
-        { id: 'preferences', label: 'Preferences' },
-        { id: 'notifications', label: 'Notifications' },
-        { id: 'security', label: 'Security' }
+      children: [
+        { id: 'profile', label: 'Profile', icon: '' },
+        { id: 'preferences', label: 'Preferences', icon: '' },
+        { id: 'notifications', label: 'Notifications', icon: '' },
+        { id: 'security', label: 'Security', icon: '' }
       ]
     },
     {
       id: 'shop-setup',
       label: 'Shop Setup',
       icon: 'factory',
-      items: [
-        { id: 'shop-structure', label: 'Shop Structure' },
-        { id: 'team-members', label: 'Team Members' },
-        { id: 'workflows', label: 'Workflows' }
+      children: [
+        { id: 'shop-structure', label: 'Shop Structure', icon: '' },
+        { id: 'team-members', label: 'Team Members', icon: '' },
+        { id: 'workflows', label: 'Workflows', icon: '' }
       ]
     },
     {
       id: 'users-roles',
       label: 'Users & Roles',
       icon: 'user_permissions',
-      items: [
-        { id: 'users', label: 'Users' },
-        { id: 'roles-permissions', label: 'Roles & Permissions' },
-        { id: 'permissions-matrix', label: 'Permissions Matrix' },
-        { id: 'licensing', label: 'Licensing' }
+      children: [
+        { id: 'users', label: 'Users', icon: '' },
+        { id: 'roles-permissions', label: 'Roles & Permissions', icon: '' },
+        { id: 'permissions-matrix', label: 'Permissions Matrix', icon: '' },
+        { id: 'licensing', label: 'Licensing', icon: '' }
       ]
     },
     {
       id: 'standards',
       label: 'Standards',
       icon: 'flag',
-      items: [
-        { id: 'tags', label: 'Tags' },
-        { id: 'tag-storybook', label: '🎨 Tag Storybook' },
-        { id: 'templates', label: 'Templates' }
+      children: [
+        { id: 'tags', label: 'Tags', icon: '' },
+        { id: 'tag-storybook', label: '🎨 Tag Storybook', icon: '' },
+        { id: 'templates', label: 'Templates', icon: '' }
       ]
     },
     {
       id: 'integrations',
       label: 'System Integrations',
       icon: 'map_markers',
-      items: [
-        { id: 'cad-bim', label: 'CAD/BIM Integration' },
-        { id: 'trimble-connect', label: 'Trimble Connect' },
-        { id: 'projectsight', label: 'ProjectSight' }
+      children: [
+        { id: 'cad-bim', label: 'CAD/BIM Integration', icon: '' },
+        { id: 'trimble-connect', label: 'Trimble Connect', icon: '' },
+        { id: 'projectsight', label: 'ProjectSight', icon: '' }
       ]
     },
     {
       id: 'ai-config',
       label: 'AI Configuration',
       icon: 'ai_stars',
-      items: [
-        { id: 'ai-features', label: 'AI Features' },
-        { id: 'ai-behavior', label: 'Behavior' },
-        { id: 'ai-training', label: 'Training Data' },
-        { id: 'ai-api', label: 'API Settings' }
+      children: [
+        { id: 'ai-features', label: 'AI Features', icon: '' },
+        { id: 'ai-behavior', label: 'Behavior', icon: '' },
+        { id: 'ai-training', label: 'Training Data', icon: '' },
+        { id: 'ai-api', label: 'API Settings', icon: '' }
       ]
     },
     {
       id: 'advanced',
       label: 'Advanced',
       icon: 'tune',
-      items: [
-        { id: 'backup-recovery', label: 'Backup & Recovery' }
+      children: [
+        { id: 'backup-recovery', label: 'Backup & Recovery', icon: '' }
       ]
     }
   ];
@@ -1553,29 +1543,8 @@ export class SettingsComponent {
     return groups;
   });
 
-  setActiveSection(section: SettingsSection): void {
-    this.activeSection.set(section);
-  }
-
-  isActive(section: SettingsSection): boolean {
-    return this.activeSection() === section;
-  }
-
-  toggleGroup(groupId: string): void {
-    const expanded = this.expandedGroups();
-    const newExpanded = new Set(expanded);
-    
-    if (newExpanded.has(groupId)) {
-      newExpanded.delete(groupId);
-    } else {
-      newExpanded.add(groupId);
-    }
-    
-    this.expandedGroups.set(newExpanded);
-  }
-
-  isGroupExpanded(groupId: string): boolean {
-    return this.expandedGroups().has(groupId);
+  setActiveSection(section: string): void {
+    this.activeSection.set(section as SettingsSection);
   }
 
   onSave(): void {

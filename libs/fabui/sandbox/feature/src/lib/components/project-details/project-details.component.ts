@@ -8,6 +8,7 @@ import { ModusWcBadge, ModusWcButton, ModusWcIcon, ModusWcTextInput } from '@tri
 import { DxDataGridModule } from 'devextreme-angular';
 import { ProjectSettingsComponent } from '../project-settings/project-settings.component';
 import { CountBadgeComponent, StatusBadgeComponent, StatusChipComponent, LabelBadgeComponent } from '../tag-badge';
+import { ProjectDetailsSidebarComponent } from '../project-details-sidebar/project-details-sidebar.component';
 
 // File and folder interfaces
 interface FileItem {
@@ -129,7 +130,7 @@ interface FilterOption {
 @Component({
   selector: 'fabui-project-details',
   standalone: true,
-  imports: [CommonModule, ModusWcButton, ModusWcBadge, ModusWcIcon, ModusWcTextInput, DxDataGridModule, ProjectSettingsComponent, CountBadgeComponent, StatusBadgeComponent, StatusChipComponent, LabelBadgeComponent],
+  imports: [CommonModule, ModusWcButton, ModusWcBadge, ModusWcIcon, ModusWcTextInput, DxDataGridModule, ProjectSettingsComponent, CountBadgeComponent, StatusBadgeComponent, StatusChipComponent, LabelBadgeComponent, ProjectDetailsSidebarComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './project-details.component.html',
   styleUrls: ['./project-details.component.scss'],
@@ -838,8 +839,47 @@ export class ProjectDetailsComponent implements OnInit {
     return this.workPackages().length;
   });
 
+  completedWorkPackages = computed(() => {
+    return this.workPackages().filter(wp => wp.status === 'Complete').length;
+  });
+
+  activeWorkPackages = computed(() => {
+    return this.workPackages().filter(wp => wp.status === 'In Progress' || wp.status === 'In Review').length;
+  });
+
   progressPercentage = computed(() => this.project()?.completion || 0);
   teamMembers = computed(() => this.project()?.teamSize || 0);
+
+  // Budget information
+  budgetAmount = computed(() => this.project()?.budget || 0);
+  spentAmount = computed(() => this.project()?.spent || 0);
+  budgetRemaining = computed(() => this.budgetAmount() - this.spentAmount());
+  budgetPercentage = computed(() => {
+    const budget = this.budgetAmount();
+    return budget > 0 ? Math.round((this.spentAmount() / budget) * 100) : 0;
+  });
+
+  // Project metadata
+  projectManager = computed(() => this.project()?.projectManager || 'Unassigned');
+  foreman = computed(() => this.project()?.foreman || 'Unassigned');
+  priority = computed(() => this.project()?.priority || 'medium');
+  projectType = computed(() => this.project()?.projectType || 'Not specified');
+  materialType = computed(() => this.project()?.materialType || 'mixed');
+  buildingType = computed(() => this.project()?.buildingType || 'Not specified');
+  
+  // Dates
+  createdDate = computed(() => {
+    const date = this.project()?.createdAt || this.project()?.startDate;
+    return date ? this.formatDate(date) : 'Not available';
+  });
+
+  lastModifiedDate = computed(() => {
+    const date = this.project()?.lastModifiedAt;
+    return date ? this.formatDate(date) : 'Not available';
+  });
+
+  // Project tags
+  projectTags = computed(() => this.project()?.tags || []);
 
   constructor(
     private route: ActivatedRoute,
@@ -1453,6 +1493,15 @@ export class ProjectDetailsComponent implements OnInit {
   }
 
   // Utility methods
+  formatCurrency(amount: number): string {
+    return new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: 'USD',
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 0,
+    }).format(amount);
+  }
+
   formatDate(dateStr: string): string {
     if (!dateStr) return 'N/A';
     return new Date(dateStr).toLocaleDateString('en-US', {
