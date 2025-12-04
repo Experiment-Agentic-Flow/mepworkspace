@@ -46,7 +46,7 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
   private readonly calculate = inject(Calculate);
   private readonly connection = inject(Connection);
   private readonly cursorEventsProcessor = inject(CursorEventsProcessor);
-  private readonly decoration = inject(Decoration);
+  private readonly decoration: Decoration = inject(Decoration);
   private readonly fabricAnnotationUtils = inject(FabricAnnotationUtils);
   private readonly objectFactory = inject(ObjectFactory);
   private readonly utilities = inject(Utilities);
@@ -127,8 +127,11 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
       this.lineInProgress = this.objectFactory.buildLine(this.options, points) as FabricLengthTakeoffLineAnnotation;
     }
 
-    if (Config.showSegmentLength) {
-      const lengthText = this.decoration.drawLengthText('', { groupType: this.options.groupType });
+    if (
+      !this.sharedGraphicalTakeoffFacade.isIsometric() &&
+      (this.decoration.showHorizontalLengths === 'whenSelected' || this.decoration.showHorizontalLengths === 'always')
+    ) {
+      const lengthText = this.decoration.drawLengthText();
       this.decoration.attach(this.lineInProgress, lengthText, false);
     }
 
@@ -197,8 +200,7 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
         circle.adder + this.sharedGraphicalTakeoffFacade.loadedDrawingScale().drawingUoM.abbreviation,
         null
       );
-      this.decoration.attach(circle, adderText, true);
-      circle.updateDecorations(false);
+      this.decoration.attach<FabricLengthTakeoffCircleAnnotation>(circle, adderText, true);
       circle.showDecorations(true);
 
       this.sharedGraphicalTakeoffFacade.toggleAddersAndElevations();
@@ -573,7 +575,7 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
 
     this.lineInProgress = this.objectFactory.buildLine(this.options, startPoints) as FabricLengthTakeoffLineAnnotation;
     if (!this.sharedGraphicalTakeoffFacade.isIsometric()) {
-      const lengthText = this.decoration.drawLengthText('', { groupType: this.options.groupType });
+      const lengthText = this.decoration.drawLengthText();
       this.decoration.attach(this.lineInProgress, lengthText, false);
     }
     this.lines.push(this.lineInProgress);
@@ -619,7 +621,6 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
     this.lineInProgress.rawLength = lineLengths.rawLength;
 
     if ('decorations' in this.lineInProgress) {
-      this.lineInProgress.updateDecorations(true);
       this.lineInProgress.showDecorations(true);
     }
     this.lineInProgress.setCoords();
@@ -701,16 +702,14 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
 
     const elevationText = Decoration.drawElevationText(
       elevationPoint.elevation,
-      this.sharedGraphicalTakeoffFacade.loadedDrawingScale().drawingUoM.abbreviation,
-      null
+      this.sharedGraphicalTakeoffFacade.loadedDrawingScale().drawingUoM.abbreviation
     );
     this.decoration.attach(elevationPoint, elevationText, true);
 
     elevationPoint.showDecorations(false);
 
     if (elevationPoint.decorations) {
-      elevationPoint.visibleDecorations = this.decoration.showAdderAndElevation; // force to display the elevation and cross point
-      elevationPoint.updateDecorations(false);
+      elevationPoint.visibleDecorations = this.decoration.showVerticalLengths === 'always'; // force to display the elevation and cross point
       elevationPoint.showDecorations(true, true);
     }
 

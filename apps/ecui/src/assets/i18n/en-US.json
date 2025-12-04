@@ -2127,7 +2127,8 @@
     "customerRequired": "Customer is required",
     "chooseYourCompany": "Choose Your Company",
     "company": "Company",
-    "continue": "Continue"
+    "continue": "Continue",
+    "license": "License"
   },
   "menu": {
     "takeoff": "Takeoff"
