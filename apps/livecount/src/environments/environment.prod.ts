@@ -31,10 +31,7 @@ export const environment: IEnvironment = {
   lmpURI: 'https://meplicensing.trimble.com',
   myTrimbleURI: 'https://my.trimble.com',
   features: {
-    settings: true,
     subJobs: true,
-    craftTableAssemblyTakeoff: false,
-    showBreadcrumbs: false,
     useLicenseV4: LicenseV4Using.On,
     organizeDrawings: false,
     isProjectAddressVisible: false,
