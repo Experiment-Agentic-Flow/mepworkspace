@@ -2,7 +2,7 @@
     *ngIf="{settings: cableThermalInsulation$ | async, opts: cableThermalInsulationOptions$ | async, calcValue: calculatedCi$ | async } as cableThermalIns">
     <div *ngIf="cableThermalIns.settings !== undefined && cableThermalIns.opts !== undefined && cableThermalIns.opts.distance.available">
         <div class="correction-factor-container" *transloco="let t">
-            <div class="correction-factor-sub-container">
+            <div class="correction-factor-sub-container cable-distance-sub-container">
                 <div class="modus-text-input correction-factor-label-inputtext-container"
                      style="width: 240px; line-height: 32px; padding: 0px;" [class.disabled] = "!isInputEnabledSignal()">
                     <div class="label-container">
