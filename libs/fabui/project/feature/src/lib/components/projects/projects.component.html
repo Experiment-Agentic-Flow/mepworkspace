@@ -10,7 +10,7 @@
           <p class="subtitle">{{ 'projects.subtitle' | transloco }}</p>
         </div>
         <div class="header-actions">
-          @if (showAdvancedModal()) {
+          @if (showAdvancedModal) {
             <!-- FAB_6_ADVANCED_MODAL: Enhanced "New Project" button -->
             <modus-wc-button 
               class="new-project-btn"
@@ -35,7 +35,7 @@
     </div>
 
     <!-- FAB_6_STATS_CARDS: Stats Cards Section -->
-    @if (showStatsCards() && !loading() && dataAccessFacade.sandboxMode()) {
+    @if (showStatsCards && !loading()) {
       <div class="stats-grid">
         <div class="stat-card-wrapper">
           <div class="stat-card">
@@ -76,11 +76,11 @@
     }
 
     <!-- FAB_6_FILTERS_TOOLBAR: Filter Toolbar -->
-    @if (showFiltersToolbar()) {
+    @if (showFiltersToolbar) {
     <div class="filter-toolbar" #filterToolbar (mouseleave)="onFilterToolbarMouseLeave()">
     <div class="filter-toolbar-main">
       <!-- FAB_6_VIEW_TOGGLE: View Toggle -->
-      @if (showViewToggle()) {
+      @if (showViewToggle) {
       <div class="view-toggle-group">
         <modus-wc-button
           [variant]="viewMode() === 'grid' ? 'fill' : 'outlined'"
@@ -178,7 +178,7 @@
   }
 
   <!-- Table View with DataGrid -->
-  @if (!loading() && viewMode() === 'table' && dataAccessFacade.sandboxMode()) {
+  @if (!loading() && viewMode() === 'table') {
     <div class="table-view-container">
       <dx-data-grid
         [dataSource]="filteredProjects()"
@@ -316,11 +316,11 @@
   }
 
   <!-- Projects Grid/List Views -->
-  @if (!loading() && (viewMode() === 'grid' || viewMode() === 'list')  && dataAccessFacade.sandboxMode()) {
+  @if (!loading() && (viewMode() === 'grid' || viewMode() === 'list')) {
     <div class="projects-grid" [class.list-view]="viewMode() === 'list'">
       @for (project of filteredProjects(); track project.id) {
         <!-- FAB_6_ENHANCED_CARDS: Enhanced project cards with detailed info -->
-        @if (showEnhancedCards()) {
+        @if (showEnhancedCards) {
         <div class="project-card" (click)="onProjectClick(project)">
           <!-- Color Accent Bar -->
           @if (project.color) {
@@ -497,7 +497,7 @@
 </div>
 
 <!-- FAB_6_ADVANCED_MODAL: Advanced Project Creation Modal -->
-@if (showAdvancedModal()) {
+@if (showAdvancedModal) {
 <!-- Create Project Modal - Custom Modus-style Modal -->
 <fabui-modal
   [visible]="showCreateModal()"

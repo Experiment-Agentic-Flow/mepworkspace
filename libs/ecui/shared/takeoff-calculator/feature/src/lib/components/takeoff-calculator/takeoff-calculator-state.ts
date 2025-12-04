@@ -92,7 +92,7 @@ export class TakeoffCalculatorState {
 
             let variables = [...formula.variables.sort((v1, v2) => v1.order - v2.order)];
             if (formula.formulaMetaData) {
-                const formulaMetaData: FormulaMetaData = formula.formulaMetaData;//JSON.parse(formulaDto.formulaMetaData);
+                const formulaMetaData = formula.formulaMetaData;
                 if (formulaMetaData?.variablesUsed) {
                     variables = variables.filter(v => formulaMetaData.variablesUsed.indexOf(v.name) >= 0);
                 }
