@@ -15,7 +15,7 @@ describe('SpreadsheetColumnCommandExecuter', () => {
         viewState = new ViewState();
         viewState.columns[0] = new ViewColumnInfo('','', DataType.Boolean);
         viewState.columns[1] = new ViewColumnInfo('','', DataType.Boolean);
-        spyOn(viewState, 'getSelectedColumnIndexes').and.returnValue(selectedColumnIndexes);
+        jest.spyOn(viewState, 'getSelectedColumnIndexes').mockReturnValue(selectedColumnIndexes);
         subject = new SpreadsheetColumnCommandExecuter(viewState, undefined);
     });
 

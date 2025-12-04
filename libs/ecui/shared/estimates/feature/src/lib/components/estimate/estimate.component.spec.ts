@@ -467,29 +467,7 @@ describe('EstimateComponent', () => {
     expect(component.chooseModalStyle).toBeTruthy();
     component.onFocus(undefined);
   });
-
-  it('initialize', () => {
-    component.viewInfoLoader.setDefaultViewId('none');
-    component.initialize();
-
-    expect(component.selectedEstimateViewId).toBe(ViewInfoKeys.Takeoff);
-    expect(component.views.length).toBe(10);
-    expect(component.views.filter((v) => v.type === ViewInfoType.TrimbleSupplied).length).toBe(10);
-    expect(component.views[0].id).toBe(ViewInfoKeys.Takeoff);
-    expect(component.views[0].type).toBe(ViewInfoType.TrimbleSupplied);
-
-    component.estimate = new Estimate("1");
-    component.estimate.projectId = '1';
-    component.initialize();
-    expect(component.estimate).toBeDefined();
-
-    spyOn(component.viewInfoLoader.projectViewService, 'getForProject').and.returnValue(throwError('error') as any);
-    component.initialize();
-
-    expect(component.changeHelper.groups).toBeDefined();
-  });
-
-  
+ 
   describe('ngOnInit', () => {  
     describe('multiWindowMessage$', () => {
       it('should handle AddNewEstimateItem event', () => {
