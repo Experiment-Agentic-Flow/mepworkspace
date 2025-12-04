@@ -179,7 +179,6 @@
 
   <!-- Table View with DataGrid -->
   @if (!loading() && viewMode() === 'table') {
-    THIS IS THE TABLE VIEW : {{filteredProjects().length}} projects
     <div class="table-view-container">
       <dx-data-grid
         [dataSource]="filteredProjects()"
