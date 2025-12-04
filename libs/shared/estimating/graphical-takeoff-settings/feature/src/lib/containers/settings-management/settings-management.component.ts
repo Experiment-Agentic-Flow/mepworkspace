@@ -1,5 +1,7 @@
 import { Location } from '@angular/common';
 import { Component, inject, OnDestroy, OnInit, Signal } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
+import { GraphicalTakeoffSettingsFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
 import { SharedGraphicalTakeoffSettingsFacade } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-data-access';
 import {
   CanvasSettings,
@@ -8,13 +10,11 @@ import {
   PolarSettings,
   SettingsSection,
 } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
 import { Observable } from 'rxjs';
 import { map, take, takeWhile } from 'rxjs/operators';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureFlags } from '../../../../../featureFlags';
-import { GraphicalTakeoffSettingsFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
-import { ActivatedRoute } from '@angular/router';
 
 @Component({
   selector: 'mep-settings-management',
@@ -140,8 +140,10 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
     }
   }
 
-  onCanvasSettingsChanged(event) {
-    this.updateUserSettings('canvasSettings', event.value?.canvasSettings);
+  onCanvasSettingsChanged(event: { value: { canvasSettings: Partial<CanvasSettings> } }) {
+    const updatedCanvasSettings = { ...this.canvasSettingsData, ...event.value?.canvasSettings };
+
+    this.updateUserSettings('canvasSettings', updatedCanvasSettings);
   }
 
   onMaximumZoomLevelChanged(value: number) {
@@ -151,7 +153,7 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
     });
   }
 
-  onPolarSettingsChanged(event) {
+  onPolarSettingsChanged(event: { value: { polarSettings: PolarSettings } }) {
     this.updateUserSettings('canvasSettings.polarSettings', event.value?.polarSettings);
   }
 

@@ -17,6 +17,11 @@ export interface GridLocalStorageOptions {
  * Creates customSave function for grid state storing with UserSettingsApi
  * @param options Configuration for state storing
  * @returns Function to save grid state to user settings
+ * @remarks 
+ *  This will be removed (from mep-grid) in the very near future as it violates the responsibilities of this shared UI library.
+ *  Saving preferences should be scoped to consumers of mep-grid not by mep-grid itself. Additionally, the implementation is dependent
+ *  on the UserSettingsApi which is not a dependency that wants to be introduced into this library. We can create an opinionated re-usable helper 
+ *  elsewhere in the workspace that can be passed to mep-grid instead.
  */
 export function createCustomSave(options: GridStateStoringOptions) {
   return (state: any) => {
@@ -80,7 +85,7 @@ export function createCustomLoad(options: GridStateStoringOptions, columns?: any
     {
       const userSettings = options.userSettingsApi.userSettings()?.[options.storageKey];
 
-      if (columns && extractDataFields(columns).length !== userSettings.columns.length) {
+      if (columns && extractDataFields(columns).length !== userSettings?.columns?.length) {
         return undefined;
       }
 

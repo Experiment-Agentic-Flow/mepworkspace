@@ -355,6 +355,14 @@ export class AnnotationDetailsComponent {
     });
   }
 
+  onMeasurementHover(measurementId: string): void {
+    this.sharedGraphicalTakeoffApi.highlightMeasurementOnHover(measurementId);
+  }
+
+  onMeasurementLeave(): void {
+    this.sharedGraphicalTakeoffApi.clearMeasurementHighlight();
+  }
+
   private saveAnnotationEndpoint(endpoint?: EndPoint) {
     this.annotationsFacade.scheduleAnnotationGroupUpdate(this.groupId(), (group) => {
       group.annotations.forEach((a) => {

@@ -1,0 +1,89 @@
+import { Injectable } from '@angular/core';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { Actions, createEffect, ofType } from '@ngrx/effects';
+import { catchError, map, mergeMap, of } from 'rxjs';
+import * as DataAccessActions from './actions';
+import { DataAccessService } from './service';
+
+@Injectable()
+export class DataAccessEffects {
+  getSampleStrings$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(DataAccessActions.getSampleStrings),
+      mergeMap(() =>
+        this.dataAccessService.getSampleStrings().pipe(
+          map((strings: string[]) => DataAccessActions.getSampleStringsSuccess({ strings })),
+          catchError((error) => of(DataAccessActions.getSampleStringsFailure({ error })))
+        )
+      )
+    )
+  );
+
+  getProjects$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(DataAccessActions.getProjects),
+      mergeMap(() =>
+        this.dataAccessService.getProjects().pipe(
+          map((projects) => {
+            console.log('projects =', projects);
+            return DataAccessActions.getProjectsSuccess({ projects });
+          }),
+          catchError((error) => {
+            const userMsg = 'Error retrieving projects - ' + error.error?.title;
+            this.mepToastService.error(userMsg, 'toastError-getProjects', 5000);
+            return of(DataAccessActions.getProjectsFailure({ error }));
+          })
+        )
+      )
+    )
+  );
+
+  getUsers$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(DataAccessActions.getUsers),
+      mergeMap(() =>
+        this.dataAccessService.getUsers().pipe(
+          map((users) => DataAccessActions.getUsersSuccess({ users })),
+          catchError((error) => of(DataAccessActions.getUsersFailure({ error })))
+        )
+      )
+    )
+  );
+
+  getTasks$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(DataAccessActions.getTasks),
+      mergeMap(() =>
+        this.dataAccessService.getTasks().pipe(
+          map((tasks) => DataAccessActions.getTasksSuccess({ tasks })),
+          catchError((error) => of(DataAccessActions.getTasksFailure({ error })))
+        )
+      )
+    )
+  );
+
+  createProject$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(DataAccessActions.createProject),
+      mergeMap((action) =>
+        this.dataAccessService.createProject(action.project).pipe(
+          map((project) => {
+            this.mepToastService.success('Project created successfully');
+            return DataAccessActions.createProjectSuccess({ project });
+          }),
+          catchError((error) => {
+            const userMsg = 'Error creating project - ' + error.error?.title;
+            this.mepToastService.error(userMsg, 'toastError-createProject', 5000);
+            return of(DataAccessActions.createProjectFailure({ error }));
+          })
+        )
+      )
+    )
+  );
+
+  constructor(
+    private actions$: Actions,
+    private dataAccessService: DataAccessService,
+    private mepToastService: MepToastService
+  ) {}
+}

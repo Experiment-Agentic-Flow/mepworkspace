@@ -11,6 +11,7 @@ import { AnnotationSerializer } from '@hcworkspace/shared/estimating/annotations
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { SharedGraphicalTakeoffSettingsApi } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
 import { CanvasSettings, verticalLength } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import {
   ExportService,
@@ -30,18 +31,20 @@ import { EMPTY, firstValueFrom, Observable, of } from 'rxjs';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import { CanvasManager } from '../canvas-manager';
 import { AnnotationClipboard } from '../clipboard/annotation.clipboard';
+import AnnotationOutlineManager from '../core/annotation-outline.manager';
 import { AnnotationSelectionManager } from '../core/annotation-selection.manager';
+import Selector from '../core/selector';
 import { DisconnectUtils } from '../core/utilities.disconnect';
 import { PolarUtils } from '../core/utilities.polar';
 import { UncountUtils } from '../core/utilities.uncount';
 import { LegendProcessor } from '../legend/legend.processor';
 import ActiveCanvas from './active-canvas';
 import { SharedGraphicalTakeoffFrameworkEffects } from './shared-graphical-takeoff-framework.effects';
-import { SharedGraphicalTakeoffSettingsApi } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
 
 describe('SharedGraphicalTakeoffFrameworkEffects', () => {
   let actions$: Observable<Action>;
   let annotationClipboard: AnnotationClipboard;
+  let annotationOutlineManager: AnnotationOutlineManager;
   let annotationsApi: AnnotationsApi;
   let annotationSelectionManager: AnnotationSelectionManager;
   let annotationSerializer: AnnotationSerializer;
@@ -71,6 +74,9 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
 
     annotationClipboard = MockService(AnnotationClipboard);
     spyOnAllFunctions(annotationClipboard);
+
+    annotationOutlineManager = MockService(AnnotationOutlineManager);
+    spyOnAllFunctions(annotationOutlineManager);
 
     annotationSelectionManager = MockService(AnnotationSelectionManager);
     spyOnAllFunctions(annotationSelectionManager);
@@ -146,6 +152,7 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
         provideMockActions(() => actions$),
         provideMockStore(),
         { provide: AnnotationClipboard, useValue: annotationClipboard },
+        { provide: AnnotationOutlineManager, useValue: annotationOutlineManager },
         { provide: AnnotationsApi, useValue: annotationsApi },
         { provide: AnnotationSelectionManager, useValue: annotationSelectionManager },
         { provide: AnnotationSerializer, useValue: annotationSerializer },
@@ -698,6 +705,62 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
       effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
       expect(effects.endRun$).toSatisfyOnFlush(() => {
         expect(canvasManager.endRun).toHaveBeenCalledWith(false);
+      });
+    });
+  });
+
+  describe('highlightMeasurementOnHover$', () => {
+    it('should highlight measurement on canvas when objects are found', () => {
+      const measurementId = 'test-measurement-id';
+      const mockObjects = [{ id: measurementId, selectable: true }];
+
+      const selectorGetObjectsByMeasurementIdSpy = jest
+        .spyOn(Selector, 'getObjectsByMeasurementId')
+        .mockImplementation((id) => {
+          return mockObjects as any;
+        });
+
+      actions$ = hot('-a', {
+        a: SharedGraphicalTakeoffActions.highlightMeasurementOnHover({ measurementId }),
+      });
+
+      effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
+      expect(effects.highlightMeasurementOnHover$).toSatisfyOnFlush(() => {
+        expect(selectorGetObjectsByMeasurementIdSpy).toHaveBeenCalledWith(measurementId);
+        expect(annotationOutlineManager.create).toHaveBeenCalledWith([mockObjects]);
+      });
+    });
+
+    it('should not highlight measurement when no objects are found', () => {
+      const measurementId = 'test-measurement-id';
+
+      const selectorGetObjectsByMeasurementIdSpy = jest
+        .spyOn(Selector, 'getObjectsByMeasurementId')
+        .mockImplementation(() => {
+          return [];
+        });
+
+      actions$ = hot('-a', {
+        a: SharedGraphicalTakeoffActions.highlightMeasurementOnHover({ measurementId }),
+      });
+
+      effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
+      expect(effects.highlightMeasurementOnHover$).toSatisfyOnFlush(() => {
+        expect(selectorGetObjectsByMeasurementIdSpy).toHaveBeenCalledWith(measurementId);
+        expect(annotationOutlineManager.create).not.toHaveBeenCalled();
+      });
+    });
+  });
+
+  describe('clearMeasurementHighlight$', () => {
+    it('should clear measurement highlight', () => {
+      actions$ = hot('-a', {
+        a: SharedGraphicalTakeoffActions.clearMeasurementHighlight(),
+      });
+
+      effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
+      expect(effects.clearMeasurementHighlight$).toSatisfyOnFlush(() => {
+        expect(annotationOutlineManager.clear).toHaveBeenCalled();
       });
     });
   });

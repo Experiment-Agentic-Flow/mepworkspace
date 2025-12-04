@@ -38,6 +38,8 @@ export class TakeoffWbsBuilderService {
       workBreakdown2: null,
       workBreakdown3: null,
       workBreakdown4: null,
+      workBreakdown5: null,
+      workBreakdown6: null,
     }
 
     const tagsToUpdate = nodes.filter((node) => this.shouldIncludeNodeInUpdate(node, estimateLineItem));

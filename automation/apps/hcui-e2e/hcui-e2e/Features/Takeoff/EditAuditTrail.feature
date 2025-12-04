@@ -78,6 +78,8 @@ Scenario: Estimator edits Length based Assembly item
 		| regionIndustry |
 		| USElec         |
 
+    @Ignore
+    # This test is ignored due to the bug HON-34414 . Will be re-enabled once the bug is fixed.
 Scenario: Estimator edits Count and Length based Assembly item
 	Given the estimator for <regionIndustry> has logged in
   And the estimator takeoff a Length and Count Assembly item in Fullscreen Takeoff

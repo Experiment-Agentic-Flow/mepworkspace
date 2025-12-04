@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { CancelRunData } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { Canvas } from 'fabric/fabric-impl';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
@@ -9,7 +9,7 @@ import { CanvasToolHandler } from './tool.handler';
   providedIn: 'root',
 })
 export class CanvasToolsHandler {
-  constructor(private readonly sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade) {}
+  private readonly sharedGraphicalTakeoffFacade = inject(SharedGraphicalTakeoffFacade);
 
   bindTools(canvas: Canvas, tools: CanvasToolHandler[]) {
     tools.forEach((tool) => this.bindSimpleHandlers(canvas, tool));

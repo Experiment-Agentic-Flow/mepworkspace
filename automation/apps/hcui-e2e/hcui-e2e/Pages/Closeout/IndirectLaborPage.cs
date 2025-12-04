@@ -14,7 +14,7 @@ namespace hcui_e2e.Pages.Closeout
     #region By locators
 
     private By _byIndirectLaborContent = By.ClassName("indirect-labor-content");
-    private By _byAddIndirectLaborButton = By.Id("btnAddLabor");
+    private By _byAddIndirectLaborButton = By.CssSelector(".indirect-labor-content #btnAddLabor");
     private By _byDescription = By.CssSelector("[data-test-field='description']");
     private By _byHours = By.CssSelector("[data-test-field='hours']");
     private By _byCost = By.CssSelector("[data-test-field='cost']");

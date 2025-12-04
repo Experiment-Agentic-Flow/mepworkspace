@@ -101,7 +101,7 @@ describe(LabEqCrewContainerComponent.name, () => {
 
     it("should call updateCrew when onUpdateCrew", () => {
         const facadeStub = TestBed.inject(LabEqDbsFacade);
-        const facadeStubSpy = spyOn(facadeStub, "updateCrew");
+        const facadeStubSpy = jest.spyOn(facadeStub, "updateCrew");
         const item = <LabEqCrewDto>{
             id: "test-1",
             name: "test-item-name",
@@ -113,7 +113,7 @@ describe(LabEqCrewContainerComponent.name, () => {
 
     it("should call updateCrew when onUpdateCrew", () => {
         const facadeStub = TestBed.inject(LabEqDbsFacade);
-        const facadeStubSpy = spyOn(facadeStub, "updateCrew");
+        const facadeStubSpy = jest.spyOn(facadeStub, "updateCrew");
         const item = <LabEqCrewDto>{
             id: "test-1",
             name: "test-item-name",
@@ -165,7 +165,7 @@ describe(LabEqCrewContainerComponent.name, () => {
       expect(component.crew).toBeUndefined();
 
       const labEqDbsFacade = TestBed.inject(LabEqDbsFacade);
-      const spy = spyOnProperty(labEqDbsFacade, 'allRateTableMembers$').and.returnValue(of(rateTablesMembers));
+      const spy = jest.spyOn(labEqDbsFacade, 'allRateTableMembers$', 'get').mockReturnValue(of(rateTablesMembers));
       component.ngOnInit();
       component.ngOnDestroy();
 
@@ -196,7 +196,7 @@ describe(LabEqCrewContainerComponent.name, () => {
         component.crew = crew;
 
         const labEqDbsFacade = TestBed.inject(LabEqDbsFacade)
-        const spy = spyOnProperty(labEqDbsFacade, 'selectedDb$').and.returnValue(of(selectedDb));
+        const spy = jest.spyOn(labEqDbsFacade, 'selectedDb$', 'get').mockReturnValue(of(selectedDb));
         component.database = selectedDb;       
 
         component.ngOnInit();
@@ -205,7 +205,7 @@ describe(LabEqCrewContainerComponent.name, () => {
 
     it('should update crew code', ()=> {
         const facadeStub = TestBed.inject(LabEqDbsFacade);
-        const facadeStubSpy = spyOn(facadeStub, "updateCrew");
+        const facadeStubSpy = jest.spyOn(facadeStub, "updateCrew");
         const item = <LabEqCrewDto>{
             id: "test-1",
             name: "test-item-name",
@@ -218,7 +218,7 @@ describe(LabEqCrewContainerComponent.name, () => {
 
     it('should update crew name', ()=> {
         const facadeStub = TestBed.inject(LabEqDbsFacade);
-        const facadeStubSpy = spyOn(facadeStub, "updateCrew");
+        const facadeStubSpy = jest.spyOn(facadeStub, "updateCrew");
         const item = <LabEqCrewDto>{
             id: "test-1",
             name: "test-item-name",
@@ -231,7 +231,7 @@ describe(LabEqCrewContainerComponent.name, () => {
 
     it('on chosen the rate table', () => {
         const labEqDbsFacade = TestBed.inject(LabEqDbsFacade);
-        const spy = spyOn(labEqDbsFacade, 'loadAllRateTableMembers');
+        const spy = jest.spyOn(labEqDbsFacade, 'loadAllRateTableMembers');
         component.rateTableSelected('rateTable_1');
         expect(spy).toHaveBeenCalled();
     });

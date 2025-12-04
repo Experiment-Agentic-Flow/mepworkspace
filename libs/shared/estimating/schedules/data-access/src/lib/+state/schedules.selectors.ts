@@ -7,6 +7,7 @@ const getShowAISchedulesPreviewPanel = createSelector(getSchedulesState, (state)
 const getAiSelectedDrawing = createSelector(getSchedulesState, (state) => state.aiSelectedDrawing);
 const getAiSchedules = createSelector(getSchedulesState, (state) => state.aiSchedules);
 const getAiSchedulesInProgress = createSelector(getSchedulesState, (state) => state.aiSchedulesInProgress);
+const getCurrentSchedule = createSelector(getSchedulesState, (state) => state.currentSchedule);
 const getForceUniqueScheduleNames = createSelector(getSchedulesState, (state) => state.forceUniqueScheduleNames);
 
 export const schedulesQuery = {
@@ -14,5 +15,6 @@ export const schedulesQuery = {
   getAiSelectedDrawing,
   getAiSchedules,
   getAiSchedulesInProgress,
+  getCurrentSchedule,
   getForceUniqueScheduleNames,
 };
