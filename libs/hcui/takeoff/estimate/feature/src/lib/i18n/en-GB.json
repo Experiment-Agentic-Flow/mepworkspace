@@ -21,6 +21,7 @@
   "automaticBendUnlinkButtonToolTip": "To unlink this item, select the related length item",
   "linkButtonTooltip": "Link item to annotation",
   "disabledLinkButtonTooltip": "To link one item to an annotation, select one unlinked item",
+  "typicalsDisabledLinkButtonTooltip": "Typicals cannot be linked to annotations",
   "disabledEditAssemblyDesignationOrTypicalButtonTooltip": "To edit an assembly, typical or designation, select one",
   "disabledEditAssemblyOrDesignationButtonTooltip": "To edit an assembly or designation, select one",
   "disabledEditAssemblyOrTypicalButtonTooltip": "To edit an assembly or typical, select one",

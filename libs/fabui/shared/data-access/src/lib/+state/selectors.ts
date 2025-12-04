@@ -9,7 +9,7 @@ const getTasks = createSelector(getDataAccessState, (state) => state.tasks);
 const getLoading = createSelector(getDataAccessState, (state) => state.loading);
 const getError = createSelector(getDataAccessState, (state) => state.error);
 
-export const sampleQuery = {
+export const fabQuery = {
   getSampleStrings,
   getProjects,
   getUsers,

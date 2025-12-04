@@ -51,20 +51,21 @@ interface SelectOption {
     ModusWcSwitch,
     ModusWcDate,
     ModusWcNumberInput,
+    DxDataGridModule,
   ],
   templateUrl: './projects.component.html',
   styleUrls: ['./projects.component.scss'],
 })
 export class ProjectsComponent implements OnInit {
   /**
-   * Corsa Feature Flags: Granular control for each UI enhancement
-   * Engineering can implement and remove flags incrementally as features complete
+   * UI Flags: Granular control for each UI enhancement
+   * Engineering can turn on as features are completed
    */
-  showStatsCards = () => false;
-  showFiltersToolbar = () => false;
-  showViewToggle = () => false;
-  showAdvancedModal = () => true;
-  showEnhancedCards = () => false;
+  showStatsCards = false; // Show stats cards?
+  showFiltersToolbar = true; // Show filters toolbar?
+  showViewToggle = true; // Show view toggle?
+  showAdvancedModal = true; // Show advanced modal?
+  showEnhancedCards = true; // Show enhanced cards?
 
   projects = signal<Project[]>([]);
   filteredProjects = signal<Project[]>([]);
@@ -131,8 +132,9 @@ export class ProjectsComponent implements OnInit {
     const parts = [project.prefix || '', project.sequence || '', project.suffix || ''].filter(
       (part) => part.trim() !== ''
     );
-
-    return parts.length > 0 ? parts.join('-') : '';
+    const result = parts.length > 0 ? parts.join('-') : '';
+    project.number = result;
+    return result;
   });
 
   // Expose enums to template
@@ -250,6 +252,9 @@ export class ProjectsComponent implements OnInit {
     public dataAccessFacade: DataAccessFacade,
     private router: Router
   ) {
+    this.dataAccessFacade.resetSandboxMode(); // Disable sandbox (WIP/testing) mode
+    this.dataAccessFacade.resetMockDataMode(); // Call real API endpoints (rather than mock data)
+
     // Subscribe to projects from the store
     this.dataAccessFacade.projects$.pipe(takeUntilDestroyed()).subscribe((projects: Project[]) => {
       this.projects.set(projects);
@@ -260,12 +265,18 @@ export class ProjectsComponent implements OnInit {
     this.dataAccessFacade.loading$.pipe(takeUntilDestroyed()).subscribe((loading: boolean) => {
       this.loading.set(loading);
     });
+
+    // Subscribe to project creation success to close modal
+    this.dataAccessFacade.createProjectSuccess$.pipe(takeUntilDestroyed()).subscribe(() => {
+      // Clear validation errors
+      this.validationErrors.set({});
+
+      // Close modal
+      this.closeCreateModal();
+    });
   }
 
   ngOnInit(): void {
-    this.dataAccessFacade.resetSandboxMode();
-    this.dataAccessFacade.resetMockDataMode();
-
     // Load projects
     this.dataAccessFacade.getProjects();
   }
@@ -400,11 +411,11 @@ export class ProjectsComponent implements OnInit {
 
   private applyFilters(): void {
     let filtered = this.projects();
-    
+
     console.log('applyFilters - start, total projects:', filtered.length);
     console.log('applyFilters - hideCompleted:', this.hideCompleted());
     console.log('applyFilters - ProjectStatus.Completed:', ProjectStatus.Completed);
-    
+
     // Log all project statuses
     filtered.forEach(p => {
       console.log(`Project: ${p.name}, Status: "${p.status}", Type: ${typeof p.status}`);
@@ -658,7 +669,7 @@ export class ProjectsComponent implements OnInit {
       '#f97316', // Orange
       '#14b8a6', // Teal
     ];
-    
+
     // Create a consistent hash from the tag string
     let hash = 0;
     for (let i = 0; i < tag.length; i++) {
@@ -868,16 +879,6 @@ export class ProjectsComponent implements OnInit {
     }
   }
 
-  // Generate project number from prefix-sequence-suffix
-  getProjectNumber(): string {
-    const project = this.newProject();
-    const parts = [project.prefix || '', project.sequence || '', project.suffix || ''].filter(
-      (part) => part.trim() !== ''
-    );
-
-    return parts.length > 0 ? parts.join('-') : '';
-  }
-
   // Form validation
   // Validation errors signal
   validationErrors = signal<Record<string, string>>({});
@@ -963,12 +964,6 @@ export class ProjectsComponent implements OnInit {
     // Dispatch create project action through facade
     // The facade will handle the API call and update the store
     this.dataAccessFacade.createProject(project);
-
-    // Clear validation errors
-    this.validationErrors.set({});
-
-    // Close modal
-    this.closeCreateModal();
   }
 
   // Legacy method - keeping for compatibility
@@ -979,8 +974,12 @@ export class ProjectsComponent implements OnInit {
   // Navigate to project details
   onProjectClick(project: Project): void {
     const slug = projectNameToSlug(project.name);
-    // Navigate to sandbox project details (not main projects)
-    this.router.navigate(['/sandbox/projects', slug]);
+    if (this.dataAccessFacade.sandboxMode()) {
+      // Navigate to sandbox project details (not main projects)
+      this.router.navigate(['/sandbox/projects', slug]);
+    } else {
+      // this.router.navigate(['/projects', slug]);
+    }
   }
 
   // Handle DataGrid row click
@@ -1001,7 +1000,7 @@ export class ProjectsComponent implements OnInit {
   }
 
   mapProjectToCard(project: Project): ICard {
-     if(this.showEnhancedCards()) {
+     if(this.showEnhancedCards) {
       return {
         id: project.id,
         name: project.name,

@@ -10,11 +10,11 @@
           <p class="subtitle">{{ 'projects.subtitle' | transloco }}</p>
         </div>
         <div class="header-actions">
-          @if (showAdvancedModal()) {
+          @if (showAdvancedModal) {
             <!-- FAB_6_ADVANCED_MODAL: Enhanced "New Project" button -->
-            <modus-wc-button 
+            <modus-wc-button
               class="new-project-btn"
-              color="primary" 
+              color="primary"
               size="md"
               variant="fill"
               (buttonClick)="openCreateModal()">
@@ -23,8 +23,8 @@
             </modus-wc-button>
           } @else {
             <!-- Simple "Create Project" button (fallback) -->
-            <modus-wc-button 
-              color="primary" 
+            <modus-wc-button
+              color="primary"
               size="md"
               (buttonClick)="openCreateModal()">
               Create Project
@@ -35,7 +35,7 @@
     </div>
 
     <!-- FAB_6_STATS_CARDS: Stats Cards Section -->
-    @if (showStatsCards() && !loading() && dataAccessFacade.sandboxMode()) {
+    @if (showStatsCards && !loading()) {
       <div class="stats-grid">
         <div class="stat-card-wrapper">
           <div class="stat-card">
@@ -76,11 +76,11 @@
     }
 
     <!-- FAB_6_FILTERS_TOOLBAR: Filter Toolbar -->
-    @if (showFiltersToolbar()) {
+    @if (showFiltersToolbar) {
     <div class="filter-toolbar" #filterToolbar (mouseleave)="onFilterToolbarMouseLeave()">
     <div class="filter-toolbar-main">
       <!-- FAB_6_VIEW_TOGGLE: View Toggle -->
-      @if (showViewToggle()) {
+      @if (showViewToggle) {
       <div class="view-toggle-group">
         <modus-wc-button
           [variant]="viewMode() === 'grid' ? 'fill' : 'outlined'"
@@ -139,7 +139,7 @@
         @if (showSortDropdown()) {
           <div class="dropdown-menu">
             @for (option of sortOptions; track option.value) {
-              <div 
+              <div
                 class="dropdown-item"
                 [class.selected]="sortBy() === option.value"
                 (click)="selectSort(option.value)">
@@ -182,7 +182,7 @@
   @if (!loading() && dataAccessFacade.sandboxMode()) {
     <div class="{{viewMode() === 'table' ? '' : 'projects-grid'}}" [class.list-view]="viewMode() === 'list'">
       <fabui-card style="display: contents;" [cards]="mapProjectsToCards(filteredProjects())" [viewMode]="viewMode()"
-      [showEnhancedCards]="showEnhancedCards()" tableTitle="Project">
+      [showEnhancedCards]="showEnhancedCards" tableTitle="Project">
       </fabui-card>
 
       <!-- Empty State -->
@@ -192,8 +192,8 @@
             <i class="modus-icons empty-state-icon">search</i>
             <h3>No projects found</h3>
             <p>Try reloading app or</p>
-            <modus-wc-button 
-              color="primary" 
+            <modus-wc-button
+              color="primary"
               size="sm"
               variant="outlined"
               (buttonClick)="openCreateModal()">
@@ -215,7 +215,7 @@
 </div>
 
 <!-- FAB_6_ADVANCED_MODAL: Advanced Project Creation Modal -->
-@if (showAdvancedModal()) {
+@if (showAdvancedModal) {
 <!-- Create Project Modal - Custom Modus-style Modal -->
 <fabui-modal
   [visible]="showCreateModal()"
@@ -223,7 +223,7 @@
   subtitle="{{ 'projects.createNewProjectSubtitle' | transloco }}"
   width="900px"
   (closed)="closeCreateModal()">
-  
+
   <!-- Modal Body Content -->
   <div class="modal-body-content">
       <!-- Tabs -->
@@ -315,10 +315,10 @@
                         </svg>
                       }
                     </div>
-                    <input 
+                    <input
                       #photoFileInput
-                      type="file" 
-                      accept="image/*" 
+                      type="file"
+                      accept="image/*"
                       style="display: none"
                       (change)="onPhotoSelected($event)" />
                     <button type="button" class="upload-button" (click)="photoFileInput.click()">Upload</button>
@@ -366,7 +366,7 @@
               <!-- Project Location -->
               <div class="form-section">
                 <h3 class="section-title">Project Location</h3>
-                
+
                 <!-- Region / Location -->
                 <div class="form-field">
                   <modus-wc-select
@@ -379,7 +379,7 @@
                     (inputChange)="onModusSelectChange('locationRegion', $event)"
                   ></modus-wc-select>
                 </div>
-                
+
                 <!-- Address Line 1 -->
                 <div class="form-field">
                   <modus-wc-text-input
@@ -434,7 +434,7 @@
               <!-- External System Integration -->
               <div class="form-section">
                 <h3 class="section-title">External System Integration</h3>
-                
+
                 <!-- ProjectSight Container -->
                 <div class="integration-container">
                   <div class="integration-group">
@@ -558,10 +558,10 @@
           @if (activeTab() === 'advanced') {
             <div class="tab-content advanced-content">
               <!-- Accordion Sections -->
-              
+
               <!-- 1. Project Identification -->
               <div class="accordion-section">
-                <button 
+                <button
                   class="accordion-header"
                   [class.open]="isAccordionOpen('project-identification')"
                   (click)="toggleAccordion('project-identification')">
@@ -634,7 +634,7 @@
 
               <!-- 2. Materials & Budget -->
               <div class="accordion-section">
-                <button 
+                <button
                   class="accordion-header"
                   [class.open]="isAccordionOpen('materials-budget')"
                   (click)="toggleAccordion('materials-budget')">
@@ -713,7 +713,7 @@
 
               <!-- 3. Key Contacts -->
               <div class="accordion-section">
-                <button 
+                <button
                   class="accordion-header"
                   [class.open]="isAccordionOpen('key-contacts')"
                   (click)="toggleAccordion('key-contacts')">
@@ -782,7 +782,7 @@
 
               <!-- 4. Customer Information -->
               <div class="accordion-section">
-                <button 
+                <button
                   class="accordion-header"
                   [class.open]="isAccordionOpen('customer-information')"
                   (click)="toggleAccordion('customer-information')">
@@ -825,7 +825,7 @@
 
               <!-- 5. Shipping Details -->
               <div class="accordion-section">
-                <button 
+                <button
                   class="accordion-header"
                   [class.open]="isAccordionOpen('shipping-details')"
                   (click)="toggleAccordion('shipping-details')">
@@ -915,7 +915,7 @@
 
               <!-- 6. Contract Information -->
               <div class="accordion-section">
-                <button 
+                <button
                   class="accordion-header"
                   [class.open]="isAccordionOpen('contract-information')"
                   (click)="toggleAccordion('contract-information')">
@@ -979,7 +979,7 @@
 
               <!-- 7. Schedule Breakdown -->
               <div class="accordion-section">
-                <button 
+                <button
                   class="accordion-header"
                   [class.open]="isAccordionOpen('schedule-breakdown')"
                   (click)="toggleAccordion('schedule-breakdown')">
@@ -1063,7 +1063,7 @@
 
               <!-- 8. Public Notary -->
               <div class="accordion-section">
-                <button 
+                <button
                   class="accordion-header"
                   [class.open]="isAccordionOpen('public-notary')"
                   (click)="toggleAccordion('public-notary')">
@@ -1119,7 +1119,7 @@
 
               <!-- 9. Additional Locations -->
               <div class="accordion-section">
-                <button 
+                <button
                   class="accordion-header"
                   [class.open]="isAccordionOpen('additional-locations')"
                   (click)="toggleAccordion('additional-locations')">
@@ -1179,7 +1179,7 @@
 
               <!-- 10. Additional Notes -->
               <div class="accordion-section">
-                <button 
+                <button
                   class="accordion-header"
                   [class.open]="isAccordionOpen('additional-notes')"
                   (click)="toggleAccordion('additional-notes')">
@@ -1208,15 +1208,15 @@
 
   <!-- Footer Actions -->
   <modus-wc-button
-    footer 
-    color="secondary" 
+    footer
+    color="secondary"
     size="sm"
     (buttonClick)="closeCreateModal()">
     Cancel
   </modus-wc-button>
   <modus-wc-button
-    footer 
-    color="primary" 
+    footer
+    color="primary"
     size="sm"
     (buttonClick)="createProject()">
     Create Project
