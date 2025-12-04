@@ -71,6 +71,8 @@ export class EditAssemblyPanelComponent implements OnChanges, OnDestroy {
         this.editItem.wbsMetadata['workBreakdown2']?.nodeId,
         this.editItem.wbsMetadata['workBreakdown3']?.nodeId,
         this.editItem.wbsMetadata['workBreakdown4']?.nodeId,
+        this.editItem.wbsMetadata['workBreakdown5']?.nodeId,
+        this.editItem.wbsMetadata['workBreakdown6']?.nodeId,
       ].filter((id) => !!id);
     }
   }

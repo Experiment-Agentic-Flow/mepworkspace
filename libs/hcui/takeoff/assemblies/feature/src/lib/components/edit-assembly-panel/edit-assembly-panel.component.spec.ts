@@ -246,8 +246,15 @@ describe('EditAssemblyPanelComponent', () => {
         treeName: 'WorkBreakdown3',
         forestId: 'forest_test',
       };
+      const workBreakdown6 = <any>{
+        id: '16',
+        nodeName: 'node16_test',
+        treeId: 'tr16',
+        treeName: 'WorkBreakdown6',
+        forestId: 'forest_test',
+      };
 
-      const expectedSelectedWbsKeys = ['12', '13'];
+      const expectedSelectedWbsKeys = ['12', '13', '16'];
 
       const estimatesApi = TestBed.inject(EstimatesApi);
       jest.spyOn(estimatesApi, 'currency').mockImplementation(signal(''));
@@ -263,6 +270,7 @@ describe('EditAssemblyPanelComponent', () => {
         id: 'id',
         workBreakdown2: workBreakdown2.nodeName,
         workBreakdown3: workBreakdown3.nodeName,
+        workBreakdown6: workBreakdown6.nodeName,
         wbsMetadata: {
           workBreakdown2: {
             nodeId: workBreakdown2.id,
@@ -274,6 +282,11 @@ describe('EditAssemblyPanelComponent', () => {
             forestId: workBreakdown3.forestId,
             treeId: workBreakdown3.treeId,
           },
+          workBreakdown6: {
+            nodeId: workBreakdown6.id,
+            forestId: workBreakdown6.forestId,
+            treeId: workBreakdown6.treeId,
+          }
         },
       };
 
