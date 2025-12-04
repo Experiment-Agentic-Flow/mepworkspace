@@ -34,8 +34,8 @@ export interface Project {
   company?: string;
   projectPhoto?: string;
   assignedShop?: string;
-  startDate: string;
-  endDate?: string;
+  startDate: Date;
+  endDate?: Date;
   
   // External System Integration
   projectSightMode?: 'create' | 'link';
@@ -60,8 +60,8 @@ export interface Project {
   materialType: MaterialType;
   budget: number;
   spent: number;
-  estimatedCompletion: string;
-  actualCompletion?: string;
+  estimatedCompletion: Date;
+  actualCompletion?: Date;
   buildingType?: string; // Commercial, Industrial, Residential, Infrastructure
   projectType?: string; // Pipe, Mechanical, Fire Protection, HVAC, Plumbing, Electrical, etc.
   tags?: string[];
@@ -91,20 +91,20 @@ export interface Project {
   shippingSpecialInstructions?: string;
   
   // Contract Information
-  contractStartDate?: string;
-  contractEndDate?: string;
+  contractStartDate?: Date;
+  contractEndDate?: Date;
   contractValue?: number;
   contractType?: string;
   contractDetails?: string;
   
   // Schedule Breakdown
-  fabricationStart?: string;
-  fabricationEnd?: string;
-  assemblyStart?: string;
-  assemblyEnd?: string;
-  qaStart?: string;
-  qaEnd?: string;
-  targetShippingDate?: string;
+  fabricationStart?: Date;
+  fabricationEnd?: Date;
+  assemblyStart?: Date;
+  assemblyEnd?: Date;
+  qaStart?: Date;
+  qaEnd?: Date;
+  targetShippingDate?: Date;
   
   // Public Notary
   notaryName?: string;
@@ -131,9 +131,9 @@ export interface Project {
   permissions?: ProjectPermissions;
   
   // Metadata
-  createdAt?: string;
+  createdAt?: Date;
   createdBy?: string;
-  lastModifiedAt?: string;
+  lastModifiedAt?: Date;
   lastModifiedBy?: string;
 }
 

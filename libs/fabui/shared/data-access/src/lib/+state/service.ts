@@ -67,8 +67,8 @@ export class DataAccessService {
         budget: projectData.budget || 0,
         spent: projectData.spent || 0,
         completion: projectData.completion || 0,
-        startDate: projectData.startDate || new Date().toISOString(),
-        estimatedCompletion: projectData.estimatedCompletion || '',
+        startDate: projectData.startDate || new Date(),
+        estimatedCompletion: projectData.estimatedCompletion || new Date(),
         actualCompletion: projectData.actualCompletion,
         // Include all optional fields from projectData
         prefix: projectData.prefix,
@@ -127,9 +127,9 @@ export class DataAccessService {
         color: projectData.color || '#0e416c',
         settings: projectData.settings,
         permissions: projectData.permissions,
-        createdAt: new Date().toISOString(),
+        createdAt: new Date(),
         createdBy: 'current-user', // TODO: Get from auth service
-        lastModifiedAt: new Date().toISOString(),
+        lastModifiedAt: new Date(),
         lastModifiedBy: 'current-user', // TODO: Get from auth service
       };
       console.log('\nMockDataMode mode enabled - project creation simulated');
