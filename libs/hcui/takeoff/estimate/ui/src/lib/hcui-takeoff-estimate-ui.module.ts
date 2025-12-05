@@ -18,6 +18,8 @@ import { TakeoffItemBasicDetailComponent } from './components/takeoff-item-basic
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { ReplaceSizeHeaderCellTemplateComponent } from './components/templates/replace-size-header-cell-template/replace-size-header-cell-template.component';
 import { SvgCustomLoader } from '@hcworkspace/shared/utilities/svg-loader';
+import { SummaryDiscountMultiplierCellTemplateComponent } from './components/templates/summary-discount-multiplier-cell-template.component';
+import { SummaryNotficationCellTemplateComponent } from './components/templates/summary-notification-cell-template.component';
 
 @NgModule({
   imports: [
@@ -47,12 +49,16 @@ import { SvgCustomLoader } from '@hcworkspace/shared/utilities/svg-loader';
     SizeCellTemplateComponent,
     TakeoffItemBasicDetailComponent,
     ReplaceSizeHeaderCellTemplateComponent,
+    SummaryDiscountMultiplierCellTemplateComponent,
+    SummaryNotficationCellTemplateComponent,
   ],
   exports: [
     TakeoffToolbarComponent,
     DiscountMultiplierCellTemplateComponent,
     MeasureTypeCellTemplateComponent,
     TakeoffItemBasicDetailComponent,
+    SummaryDiscountMultiplierCellTemplateComponent,
+    SummaryNotficationCellTemplateComponent,
   ],
 })
 export class HcuiTakeoffEstimateUiModule {

@@ -9,3 +9,5 @@ export * from './lib/components/takeoff-item-basic-detail/takeoff-item-basic-det
 export * from './lib/components/takeoff-item-basic-detail/takeoff-item-basic-detail.model';
 export * from './lib/components/templates/replace-size-header-cell-template/replace-size-header-cell-template.component';
 export * from './lib/components/models/takeoff-containers-storage-model';
+export * from './lib/components/templates/summary-discount-multiplier-cell-template.component';
+export * from './lib/components/templates/summary-notification-cell-template.component';

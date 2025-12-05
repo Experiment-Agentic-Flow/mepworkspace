@@ -1,9 +1,7 @@
 import { Injectable, OnDestroy } from '@angular/core';
-import { SummaryDiscountMultiplierCellTemplateComponent } from '../templates/summary-discount-multiplier-cell-template.component';
 import { SummaryPricePerUnitCellTemplateComponent } from '../templates/summary-price-per-unit-cell-template.component';
 import { createColumnOptions, createRangeRule, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@jsverse/transloco';
-import { SummaryNotficationCellTemplateComponent } from '../templates/summary-notification-cell-template.component';
 import { TranslocoLocaleService } from '@jsverse/transloco-locale';
 import { StateService } from '@hcworkspace/hcui/takeoff/summary/data-access';
 import { filter, take, takeWhile } from 'rxjs/operators';
@@ -14,6 +12,7 @@ import { SummaryDescriptionCellTemplateComponent } from '../templates/summary-de
 import { SummaryItemTypeGroupingTemplateComponent } from '../templates/summary-item-type-grouping-template.component';
 import { featureScopeName } from '../../../transloco.scope';
 import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
+import { SummaryDiscountMultiplierCellTemplateComponent, SummaryNotficationCellTemplateComponent } from '@hcworkspace/takeoff/estimate/ui';
 
 @Injectable()
 export class SummaryGridColumnDefinition implements OnDestroy {
