@@ -31,8 +31,12 @@
 
     <div *dxTemplate="let data of 'content'">
       <div class="replace-assembly-content">
-        <!-- TODO: Add assembly search and selection UI -->
-        <p>Replace Assembly functionality - Coming soon</p>
+        <h2>{{ t('assemblyToReplace') }}</h2>
+        <div class="assembly-to-replace-section">
+          <mep-takeoff-assembly-to-replace-grid 
+            [assemblyToReplace]="assemblyToReplace">
+          </mep-takeoff-assembly-to-replace-grid>
+        </div>
       </div>
     </div>
 
