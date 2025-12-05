@@ -4,12 +4,13 @@ import { TRANSLOCO_SCOPE, TranslocoDirective } from '@jsverse/transloco';
 import { DxPopupModule, DxTooltipModule } from 'devextreme-angular';
 import { featureScopeName } from '../../transloco.scope';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { TakeoffAssemblyToReplaceGridComponent } from '../takeoff-assembly-to-replace-grid/takeoff-assembly-to-replace-grid.component';
 
 @Component({
   selector: 'mep-takeoff-replace-assembly',
   templateUrl: './takeoff-replace-assembly.component.html',
   styleUrls: ['./takeoff-replace-assembly.component.scss'],
-  imports: [CommonModule, DxPopupModule, TranslocoDirective, DxTooltipModule],
+  imports: [CommonModule, DxPopupModule, TranslocoDirective, DxTooltipModule, TakeoffAssemblyToReplaceGridComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
