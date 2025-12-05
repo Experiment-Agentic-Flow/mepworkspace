@@ -12,8 +12,8 @@ import {
   TakeoffCalculatorService,
 } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
-import { FieldPath, FormatParse, RepositoryByKey, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
-import { BsComponentModalComponent, UserAppSettingManager, SnackbarService, SnackbarEntryMessageType, SnackbarEntryActionType } from '@hcworkspace/ecui/ui-common';
+import { RepositoryByKey, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
+import { BsComponentModalComponent, SnackbarService, SnackbarEntryMessageType, SnackbarEntryActionType } from '@hcworkspace/ecui/ui-common';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { TranslocoService } from '@jsverse/transloco';
@@ -23,7 +23,6 @@ import { take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { PassModel } from '@hcworkspace/ecui/shared/estimates/model';
 import { MultiWindowManager } from '@hcworkspace/ecui/utils-common';
-import { UserAppSettingsGraphicalTakeoff, UserDataModelValue } from '@hcworkspace/ecui/ui-common-model';
 
 //Note: This component used as template child of existing annotation properties
 @Component({
@@ -35,6 +34,8 @@ import { UserAppSettingsGraphicalTakeoff, UserDataModelValue } from '@hcworkspac
 export class EcuiTakeoffCalculatorComponent implements OnInit, OnDestroy {
   @ViewChild('estimateAddItemPopup') estimateAddItemPopup: BsComponentModalComponent;
 
+  @Input() autoLinkEnabled = false;
+  @Input() autoUpdateEnabled = false;
   @Input() panelHeight: string = null;
   @Input() panelTopPosition: string = null;
   @Input() showBusy = false;
@@ -48,6 +49,8 @@ export class EcuiTakeoffCalculatorComponent implements OnInit, OnDestroy {
   @Input() unitByCodeRepository: RepositoryByKey<UnitWithCode>;
   @Output() isInvalidLink = new EventEmitter<{ value: number, unit: string, annotationUnitTypeName: string }>();
   @Output() onSelectedAnnotationGroup = new EventEmitter<AnnotationGroup>();
+  @Output() autoLinkEnabledChanged = new EventEmitter<boolean>();
+  @Output() autoUpdateEnabledChanged = new EventEmitter<boolean>();
 
   selectedEstimateItem: EstimateItemModel;
 
@@ -67,7 +70,6 @@ export class EcuiTakeoffCalculatorComponent implements OnInit, OnDestroy {
   selectedAnnotationGroup: AnnotationGroup;
   keepAnnotationSelected: boolean;
 
-  public autoLinkEnabled = false;
   public noItemSelectedMessage = '';
   public itemCalculatorLabel = '';
   public itemCalculatorPassPrefix = '';
@@ -98,15 +100,9 @@ export class EcuiTakeoffCalculatorComponent implements OnInit, OnDestroy {
     public stateService: StateService,
     private translocoService: TranslocoService,
     public takeoffCalculatorService: TakeoffCalculatorService,
-    public userAppSettingManager: UserAppSettingManager,
     private graphicalTakeoffApi: SharedGraphicalTakeoffApi,
     private snackbarService: SnackbarService
   ) {
-    this.userAppSettingManager.getSettings().pipe(take(1)).subscribe((userDataModelValue: UserDataModelValue) => {
-      const appData = userDataModelValue?.graphicalTakeoff ?? {} as UserAppSettingsGraphicalTakeoff;
-      this.autoLinkEnabled = appData?.autoLinkEnabled ?? false;
-    });
-
     this.translationLanguageChanged = new TranslationLanguageChanged(translocoService, () => this.languageChanged());
     this.languageChanged();
   }
@@ -177,10 +173,11 @@ export class EcuiTakeoffCalculatorComponent implements OnInit, OnDestroy {
   }
 
   onAutoLinkEnabledChanged(newValue: boolean) {
-    if (this.autoLinkEnabled != newValue) {
-      this.autoLinkEnabled = newValue;
-      this.userAppSettingManager.setSettingByKeys(this.autoLinkEnabled, FieldPath.nameof<UserDataModelValue>("graphicalTakeoff"),  FieldPath.nameof<UserAppSettingsGraphicalTakeoff>("autoLinkEnabled"));
-    }
+   this.autoLinkEnabledChanged.emit(newValue);
+  }
+
+  onAutoUpdateEnabledChanged(newValue: boolean) {
+    this.autoUpdateEnabledChanged.emit(newValue);
   }
 
   onAddToQuantity(results: TakeoffCalculatorResult) {

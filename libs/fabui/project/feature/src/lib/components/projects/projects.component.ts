@@ -22,9 +22,9 @@ import {
   ModusWcTextInput,
   ModusWcTextarea,
 } from '@trimble-oss/moduswebcomponents-angular';
-import { ModalComponent } from '../../../../../../shared/feature/src/lib/components/modal/modal.component';
 import { DxDataGridModule } from 'devextreme-angular';
 import { CardComponent } from '../../../../../../shared/feature/src/lib/components/card/card.component';
+import { ModalComponent } from '../../../../../../shared/feature/src/lib/components/modal/modal.component';
 
 // Select options interfaces
 interface SelectOption {
@@ -121,8 +121,8 @@ export class ProjectsComponent implements OnInit {
     budget: 0,
     spent: 0,
     completion: 0,
-    startDate: '',
-    estimatedCompletion: '',
+    startDate: undefined,
+    estimatedCompletion: undefined,
     company: '',
     shippingCountry: 'Canada',
     additionalCountry: 'Canada',
@@ -401,7 +401,7 @@ export class ProjectsComponent implements OnInit {
 
   toggleHideCompleted(): void {
     console.log('toggleHideCompleted - before:', this.hideCompleted());
-    this.hideCompleted.update(value => !value);
+    this.hideCompleted.update((value) => !value);
     console.log('toggleHideCompleted - after:', this.hideCompleted());
     this.applyFilters();
   }
@@ -422,7 +422,7 @@ export class ProjectsComponent implements OnInit {
     console.log('applyFilters - ProjectStatus.Completed:', ProjectStatus.Completed);
 
     // Log all project statuses
-    filtered.forEach(p => {
+    filtered.forEach((p) => {
       console.log(`Project: ${p.name}, Status: "${p.status}", Type: ${typeof p.status}`);
     });
 
@@ -567,13 +567,14 @@ export class ProjectsComponent implements OnInit {
     }).format(amount);
   }
 
-  formatDate(dateStr: string | undefined): string {
-    if (!dateStr) return 'N/A';
-    return new Intl.DateTimeFormat('en-US', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-    }).format(new Date(dateStr));
+  formatDate(date: Date | undefined): string {
+    return date
+      ? new Intl.DateTimeFormat('en-US', {
+          year: 'numeric',
+          month: 'short',
+          day: 'numeric',
+        }).format(new Date(date))
+      : 'N/A';
   }
 
   getStatusLabel(status: string | ProjectStatus): string {
@@ -733,8 +734,8 @@ export class ProjectsComponent implements OnInit {
       budget: 0,
       spent: 0,
       completion: 0,
-      startDate: '',
-      estimatedCompletion: '',
+      startDate: undefined,
+      estimatedCompletion: undefined,
       projectType: '',
       company: '',
       shippingCountry: 'Canada',
@@ -767,7 +768,7 @@ export class ProjectsComponent implements OnInit {
   }
 
   // Form field handlers
-  updateProjectField(field: string, value: string | number | boolean): void {
+  updateProjectField(field: string, value: string | number | boolean | Date): void {
     const current = this.newProject();
     const updated = {
       ...current,
@@ -849,9 +850,9 @@ export class ProjectsComponent implements OnInit {
   onModusDateChange(field: string, event: any): void {
     // inputChange event wraps native input event in detail property
     // The actual value is on event.detail.target.value
-    const value = event.detail?.target?.value ?? event.target?.value ?? event.detail;
-    console.log('onModusDateChange:', field, value);
-    this.updateProjectField(field, value);
+    const date: Date = event.detail?.target?.value ?? event.target?.value ?? event.detail;
+    console.log('onModusDateChange:', field, date);
+    this.updateProjectField(field, date);
   }
 
   onSelectChange(field: string, event: Event): void {
@@ -997,7 +998,7 @@ export class ProjectsComponent implements OnInit {
   // View mode persistence
   private loadViewMode(): 'grid' | 'list' | 'table' {
     const saved = localStorage.getItem('fabui-projects-view-mode');
-    return (saved === 'list' || saved === 'grid' || saved === 'table') ? saved as 'grid' | 'list' | 'table' : 'grid';
+    return saved === 'list' || saved === 'grid' || saved === 'table' ? (saved as 'grid' | 'list' | 'table') : 'grid';
   }
 
   private saveViewMode(mode: 'grid' | 'list' | 'table'): void {
