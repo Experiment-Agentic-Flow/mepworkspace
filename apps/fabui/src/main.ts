@@ -6,8 +6,28 @@ import { AppModule } from './app/app.module';
 // The defineCustomElements() call IS needed to register the web components!
 defineCustomElements();
 
-// Force light mode until dark mode is fully implemented
-document.documentElement.setAttribute('data-theme', 'modus-modern-light');
+// Initialize theme before app bootstrap - use system preference only
+const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+const themeToSet = prefersDark ? 'modus-modern-dark' : 'modus-modern-light';
+
+document.documentElement.setAttribute('data-theme', themeToSet);
+document.body.setAttribute('data-theme', themeToSet);
+
+// Initialize DevExtreme theme before app bootstrap
+const isDarkMode = themeToSet.includes('dark');
+const dxThemeName = isDarkMode ? 'material.blue.dark' : 'material.blue.light';
+document.documentElement.setAttribute('dx-theme', dxThemeName);
+document.body.setAttribute('dx-theme', dxThemeName);
+
+// Load DevExtreme theme CSS synchronously before bootstrap
+const dxThemeLink = document.createElement('link');
+dxThemeLink.id = 'dx-theme-link';
+dxThemeLink.rel = 'stylesheet';
+dxThemeLink.type = 'text/css';
+dxThemeLink.href = isDarkMode 
+  ? '/assets/devextreme/dx.material.blue.dark.css'
+  : '/assets/devextreme/dx.material.blue.light.css';
+document.head.appendChild(dxThemeLink);
 
 platformBrowserDynamic()
   .bootstrapModule(AppModule)
