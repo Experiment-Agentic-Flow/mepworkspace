@@ -40,36 +40,9 @@ export class ContextMenuCommand extends UiCommand {
     return this._visible; // && this.query();
   }
 
-  // need special verion for now to work with hittest
-  public execute(): boolean {
-    let result = this.commandRouter.execute(this.name, this.hitTestArg);
-    if (result === undefined) result = false;
-    return result;
-  }
-
-  // need special verion for now to work with hittest
-  public query(): boolean {
-    this.commandState.setState();
-    let enabled = this.commandRouter.query(this.name, this.commandState, this.hitTestArg);
-    this.commandState.isDisabled = !enabled;
-    if (enabled === undefined) enabled = false;
-    return enabled;
-  }
-
   hitTested(hittest: HitTestInfo) {
     this._hitTest = hittest;
     this._visible = this.cellType === hittest.cellType;
-  }
-
-  // TODO remove this when the grid finally supports column selection, because
-  // then the command will not take an arg - it will inspect the grid selection and act appropriately
-  public get hitTestArg(): number {
-    if (this._hitTest) {
-      if (this.cellType === CellType.RowHeader) return this._hitTest.row;
-      else if (this.cellType === CellType.ColumnHeader) return this._hitTest.col;
-    }
-
-    return -1;
   }
 }
 

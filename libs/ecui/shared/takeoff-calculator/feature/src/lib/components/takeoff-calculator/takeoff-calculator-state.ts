@@ -9,8 +9,7 @@ import { HttpErrorResponse } from "@angular/common/http";
 
 export class TakeoffCalculatorState {
     public readonly messageSeparator = "\r\n\r\n";
-    public result: FormulaResult = new FormulaResult(); // input for takeoff calc
-    public memberResults: VariableValue[] = []; // input for takeoff calc
+    public formulaResult: FormulaResult = new FormulaResult(); // input for takeoff calc
     public variablesList: Variable[]; // new name for variablesList
     public formulaUnit: string;
     public status = TakeoffCalculatorStatus.None;
@@ -31,7 +30,6 @@ export class TakeoffCalculatorState {
     public formulaCalculationComplete$ = this.formulaCalculationCompleteSubject.asObservable();
 
     constructor(public translation: TranslocoService, public formulaEngineManager: FormulaEngineManager, public canConvertUnits: (unit1: string, unit2: string) => boolean) {
-      this.memberResults = [];
       this.status = TakeoffCalculatorStatus.None;
       this.unitMismatch = false;
       this.formulaNotFound = false;
@@ -53,7 +51,7 @@ export class TakeoffCalculatorState {
     }
 
     clear() {
-        this.result = new FormulaResult();
+        this.formulaResult = new FormulaResult();
         this.variablesList = [];
         this.clearErrorMessage();
         this.unitMismatch = false;
@@ -86,7 +84,7 @@ export class TakeoffCalculatorState {
     formulaLoaded(formula: Formula) {
         try {
             this.formulaUnit = formula.unit;
-            this.result = new FormulaResult(formula.id, formula.name, 0, formula.unit);
+            this.formulaResult = new FormulaResult(formula.id, formula.name, 0, formula.unit);
             this.status = TakeoffCalculatorStatus.None;
             this.unitMismatch = ! this.canConvertUnits(this.formulaUnit, this.itemUnit);
 
@@ -103,7 +101,7 @@ export class TakeoffCalculatorState {
             this._primaryWarningMessage = "";
             this._memberErrorMessages = [];
             this._memberWarningMessages = [];
-            this.result.value = undefined;
+            this.formulaResult.value = undefined;
 
         } catch (error) {
             TwineException.logException(error);
@@ -163,7 +161,7 @@ export class TakeoffCalculatorState {
             const message = this.translate("unitsNotConvertible");
             if (errorMessage)
                 errorMessage += "\r\n";
-            errorMessage += message.replace("[[0]]", this.result?.unit ?? "").replace("[[1]]", this.itemUnit ?? "");
+            errorMessage += message.replace("[[0]]", this.formulaResult?.unit ?? "").replace("[[1]]", this.itemUnit ?? "");
         }
 
         this._memberErrorMessages.forEach(mem => {
@@ -213,7 +211,7 @@ export class TakeoffCalculatorState {
 
                 if (results && results.length && results[0]) {
                     let result = results[0];
-                    this.result = new FormulaResult(formulas[0].id, formulas[0].name, result.resultVariableValue?.value ?? 0,  /* result?.resultVariableValue?.unit ?? "" */ (result?.resultVariableValue?.unit && result?.resultVariableValue?.unit === "") ? result?.resultVariableValue?.unit : formulas[0].unit); // TODO fix: Formula service returning null for resultVariableValue unit
+                    this.formulaResult = new FormulaResult(formulas[0].id, formulas[0].name, result.resultVariableValue?.value ?? 0,  /* result?.resultVariableValue?.unit ?? "" */ (result?.resultVariableValue?.unit && result?.resultVariableValue?.unit === "") ? result?.resultVariableValue?.unit : formulas[0].unit); // TODO fix: Formula service returning null for resultVariableValue unit
 
                     if (result.errors?.length) {
                         this._primaryErrorMessage = this.appendToMessage(this._primaryErrorMessage, result.errors.map(e => e.message).join(this.messageSeparator));
@@ -280,7 +278,7 @@ export class TakeoffCalculatorState {
               this.status = TakeoffCalculatorStatus.None;
             } else if ( ! formula.formulaDefinition) {
                 const result = this.formulaEngineManager.emptyFormulaEvaluateResult(formula);
-                this.result = new FormulaResult(formula.id, formula.name, result.resultVariableValue.value ?? 0, result.resultVariableValue.unit ?? "");
+                this.formulaResult = new FormulaResult(formula.id, formula.name, result.resultVariableValue.value ?? 0, result.resultVariableValue.unit ?? "");
                 this.formulaCalculationCompleteSubject.next({formulaId: formula.id});
               } else {
                 this.status = TakeoffCalculatorStatus.Calculating;
@@ -304,7 +302,7 @@ export class TakeoffCalculatorState {
                             this._primaryWarningMessage = this.appendToMessage(this._primaryWarningMessage, result.userWarningMessages.join(this.messageSeparator));
                         }  
 
-                        this.result = new FormulaResult(formula.id, formula.name, result.resultVariableValue?.value ?? 0, result.resultVariableValue?.unit ?? /* "" */ formula.unit); // TODO fix: Formula service returning null for resultVariableValue unit
+                        this.formulaResult = new FormulaResult(formula.id, formula.name, result.resultVariableValue?.value ?? 0, result.resultVariableValue?.unit ?? /* "" */ formula.unit); // TODO fix: Formula service returning null for resultVariableValue unit
                         this.formulaCalculationCompleteSubject.next({formulaId: formula.id});
                     }
                 },
