@@ -82,11 +82,10 @@
 }
 
 .device-text-input {
-  width: 97%;
+  width: 100%;
+  box-sizing: border-box;
   border-radius: 4px;
   background-color: #e0e1e9;
-  white-space: nowrap;
-  overflow: hidden;
   text-overflow: ellipsis;
   font-size: 12px;
   padding: 9px 8px 9px 8px;
