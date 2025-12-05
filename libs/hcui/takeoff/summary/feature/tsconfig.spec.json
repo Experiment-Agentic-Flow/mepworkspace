@@ -8,5 +8,5 @@
     "isolatedModules": true
   },
   "files": ["src/test.ts"],
-  "include": ["jest.config.ts","**/*.spec.ts", "**/*.d.ts"]
+  "include": ["jest.config.ts","**/*.spec.ts", "**/*.d.ts", "../../estimate/ui/src/lib/components/templates/summary-discount-multiplier-cell-template.component.spec.ts", "../../estimate/ui/src/lib/components/templates/summary-notification-cell-template.component.spec.ts"]
 }

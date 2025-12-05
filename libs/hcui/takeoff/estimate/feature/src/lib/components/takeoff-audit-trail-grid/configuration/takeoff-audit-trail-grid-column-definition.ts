@@ -4,9 +4,9 @@ import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { WbsColumnFactory } from '@hcworkspace/hcui/wbs/feature';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { createColumnOptions, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { createColumnOptions, createRangeRule, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { Origin } from '@hcworkspace/takeoff/estimate/model';
-import { DiscountMultiplierCellTemplateComponent } from '@hcworkspace/takeoff/estimate/ui';
+import { SummaryDiscountMultiplierCellTemplateComponent, SummaryNotficationCellTemplateComponent } from '@hcworkspace/takeoff/estimate/ui';
 import { TranslocoService } from '@jsverse/transloco';
 import { QuantityColumnFactory } from '@hcworkspace/hcui/takeoff/shared/util';
 import { SourceCellTemplateComponent } from '../../templates/source-cell-template/source-cell-template.component';
@@ -165,9 +165,18 @@ export class TakeoffAuditTrailGridColumnDefinition {
     dataField: 'discountMultiplier',
     caption: this.translocoService.translate('estimateTakeoffFeature.grid.discountMultiplier'),
     customCellTemplate: {
-      templateName: 'discountMultiplierTemplate',
-      component: DiscountMultiplierCellTemplateComponent,
+      templateName: 'summaryDiscountMultiplierTemplate',
+      component: SummaryDiscountMultiplierCellTemplateComponent,
     },
+    allowEditing: true,
+    editorOptions: { format: '#0.000', step: 0, showClearButton: true },
+    validationRules: [
+      createRangeRule({
+        min: 0.0,
+        max: 10.0,
+        message: this.translocoService.translate('summary.discountMultiplierGreater'),
+      }),
+    ],
     width: 75,
     allowFiltering: true,
     allowSorting: false,
@@ -178,7 +187,18 @@ export class TakeoffAuditTrailGridColumnDefinition {
     dataField: 'netPrice',
     caption: this.translocoService.translate('estimateTakeoffFeature.grid.netPrice'),
     headerCellTemplate: 'currencyHeaderCell',
-    cellTemplate: 'precisionTwoCell',
+    customCellTemplate: {
+      templateName: 'summaryNotificationTemplate',
+      component: SummaryNotficationCellTemplateComponent,
+    },
+    allowEditing: true,
+    editorOptions: { format: '#0.00', step: 0, showClearButton: true },
+    validationRules: [
+      createRangeRule({
+        min: 0.0,
+        message: this.translocoService.translate('summary.netPrice'),
+      }),
+    ],
     width: 50,
     allowSorting: false,
     allowFiltering: true,
@@ -190,7 +210,18 @@ export class TakeoffAuditTrailGridColumnDefinition {
     caption: `${this.translocoService.translate('estimateTakeoffFeature.grid.labor')} (${this.translocoService.translate(
       'estimateTakeoffFeature.grid.hrs'
     )})`,
-    cellTemplate: 'precisionThreeCell',
+    customCellTemplate: {
+      templateName: 'summaryNotificationTemplate',
+      component: SummaryNotficationCellTemplateComponent,
+    },
+    allowEditing: true,
+    editorOptions: { format: '#0.000', step: 0, showClearButton: true },
+    validationRules: [
+      createRangeRule({
+        min: 0.0,
+        message: this.translocoService.translate('summary.laborGreater'),
+      }),
+    ],
     width: 50,
     allowSorting: false,
     allowFiltering: true,
