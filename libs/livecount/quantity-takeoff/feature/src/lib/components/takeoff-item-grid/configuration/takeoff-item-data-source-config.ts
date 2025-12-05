@@ -31,6 +31,18 @@ interface TakeoffInsertResult {
   itemToReturn: ConnectFileItem;        // Item to return to the grid for display
 }
 
+/**
+ * Represents a single property value change from the grid
+ * Can be either a primitive value or a PropertyDetail object
+ */
+type GridPropertyValue = string | number | PropertyDetail | { value: string | number };
+
+/**
+ * Represents the values object from grid updates
+ * Maps property name to its new value
+ */
+type GridUpdateValues = Record<string, GridPropertyValue>;
+
 @Injectable({ providedIn: 'root' })
 export class TakeoffItemDataSourceConfig {
   varies: string = 'Varies';
@@ -359,10 +371,10 @@ export class TakeoffItemDataSourceConfig {
    * and OPFS updates upon success.
    * @param parentId Parent ID if updating an element
    * @param key The ID of the item or element being updated
-   * @param values The property values to update
-   * @returns Promise resolving to the updated item
+   * @param values The property values to update (can be primitive or PropertyDetail)
+   * @returns Promise resolving to true if update was successful, false otherwise
    */
-  private async handleGridUpdate(parentId: string, key: string, values: any): Promise<ConnectFileItem> {
+  private async handleGridUpdate(parentId: string, key: string, values: GridUpdateValues): Promise<boolean> {
     const updatedProperty = Object.keys(values)[0];
     if (!updatedProperty) {
       console.warn('No valid property to update');
@@ -387,13 +399,14 @@ export class TakeoffItemDataSourceConfig {
       item[updatedProperty] = newValue;
     } else {
       // For non-primitive properties, update based on origin
-      this.updateItemProperty(item, updatedProperty, item[updatedProperty], newValue);
+      this.updateNonPrimitiveProperty(item, updatedProperty, item[updatedProperty], newValue);
     }
 
     // Compute the updated parent if this is an element update (for non-primitive fields only)
+    // Pass the updated element to include and its ID to exclude (replaces element in calculation)
     let updatedParent: ConnectFileItem | undefined;
     if (parentId && !isPrimitive) {
-      updatedParent = await this.recomputeParentAfterElementUpdate(parentId, item, updatedProperty, newValue);
+      updatedParent = await this.updateParentAfterElementChange(parentId, item, item.id);
     }
 
     // Dispatch the update action - effect will handle API call and OPFS updates
@@ -403,57 +416,9 @@ export class TakeoffItemDataSourceConfig {
       updatedParent
     );
 
-    // Return the updated item for immediate grid display
-    return item;
-  }
-
-  /**
-   * Recomputes parent properties after an element update
-   * This includes the updated element in the calculation by treating it as if it were already persisted
-   * @param parentId The ID of the parent item
-   * @param updatedElement The element with the updated value
-   * @param propertyName The property being updated
-   * @param newValue The new value for the property
-   * @returns The updated parent item, or undefined if recomputation failed
-   */
-  private async recomputeParentAfterElementUpdate(
-    parentId: string,
-    updatedElement: ConnectFileItem,
-    propertyName: string,
-    newValue: any
-  ): Promise<ConnectFileItem | undefined> {
-    try {
-      const parentItem = await this.getItemFromOPFS(parentId);
-      if (!parentItem) {
-        console.warn(`Parent item ${parentId} not found for recomputation`);
-        return undefined;
-      }
-
-      // Load existing child elements from OPFS
-      const existingElements = await firstValueFrom(
-        this.quantityTakeoffOPFSService.loadEstimateElementsByParentId(parentId)
-      );
-
-      // Replace the element being updated with its updated version in the list
-      const elementsForRecomputation = existingElements.map(el => 
-        el.id === updatedElement.id ? updatedElement : el
-      );
-
-      // Use the worker to recompute item properties from elements
-      // This handles both quantitative and descriptive properties
-      const recomputedValues = await firstValueFrom(
-        this.quantityTakeoffOPFSService.recomputeItemProperties(elementsForRecomputation)
-      );
-
-      if (recomputedValues?.propertyValues) {
-        this.updateParentPropertiesWithRecomputedValues(parentItem, recomputedValues.propertyValues);
-      }
-
-      return parentItem;
-    } catch (error) {
-      console.error(`Error recomputing parent after element update:`, error);
-      return undefined;
-    }
+    // Wait for the effect to complete and return success/failure
+    const result = await firstValueFrom(this.quantityTakeoffManagerFacade.updateTakeoffEntryResponse$);
+    return result.isSuccess;
   }
 
   /**
@@ -487,90 +452,6 @@ export class TakeoffItemDataSourceConfig {
   }
 
   /**
-   * Creates a ChangeSetUpdateRequest from grid update parameters
-   * @param itemId The ID of the item being updated
-   * @param parentId Parent ID of the item if updating an element
-   * @param propertyName The name of the property being updated
-   * @param values The values containing the update
-   * @returns ChangeSetUpdateRequest for the update operation
-   */
-  private createChangeSetRequest(
-    itemId: string,
-    parentId: string,
-    propertyName: string,
-    values: any
-  ): ChangeSetUpdateRequest {
-    const rawValue = values[propertyName];
-    const propertyValue = rawValue && typeof rawValue === 'object' && 'value' in rawValue ? rawValue.value : rawValue;
-    const serializedValue = typeof propertyValue === 'string' ? propertyValue : JSON.stringify(propertyValue);
-
-    return {
-      id: itemId,
-      estimateId: this.selectedEstimateId,
-      parentId: parentId ?? null,
-      changeset: {
-        fieldName: propertyName,
-        value: serializedValue,
-      },
-    };
-  }
-
-  /**
-   * Handles the update of a takeoff item or element
-   * @param parentId Parent ID of the item if updating an element
-   * @param key The unique identifier of the item to update
-   * @param values The new values to apply to the item
-   * @returns Promise resolving to true if update was successful, false otherwise
-   */
-  private async applyItemUpdate(
-    parentId: string,
-    key: string,
-    values: Record<string, { value: any } | string>
-  ): Promise<boolean> {
-    // Find the item to update
-    const item = parentId ? await this.getElementFromOPFS(key, parentId) : await this.getItemFromOPFS(key);
-    if (!item) {
-      return false;
-    }
-    const propertyUpdated = Object.keys(values)[0];
-    if (!propertyUpdated) {
-      return false;
-    }
-
-    // Extract property values
-    const newValue = this.extractNewValue(values[propertyUpdated]);
-
-    // Handle primitive fields directly
-    if (PRIMITIVE_FIELDS.includes(propertyUpdated)) {
-      item[propertyUpdated] = newValue; // Directly set primitive field
-      return this.updateEstimateItemOrElementOnOPFS(item, propertyUpdated, !!parentId); // Update the item or element based on parentId
-    }
-
-    // If the property is not primitive, we need to handle it as a PropertyDetail
-    return this.handleNonPrimitiveUpdate(item, propertyUpdated, newValue, parentId);
-  }
-
-  private async handleNonPrimitiveUpdate(
-    item: ConnectFileItem,
-    propertyUpdated: string,
-    newValue: any,
-    parentId?: string
-  ): Promise<boolean> {
-    // Apply the update to the item
-    const prevValue = this.updateItemProperty(item, propertyUpdated, item[propertyUpdated], newValue);
-    const updateSuccess = await this.updateEstimateItemOrElementOnOPFS(item, propertyUpdated, !!parentId);
-    if (!updateSuccess) {
-      console.error(`Failed to update item with ID: ${item.id}`);
-      return false;
-    }
-    if (parentId) {
-      // Handle parent item updates if needed
-      return await this.handleParentItemUpdate(parentId, propertyUpdated, newValue, prevValue);
-    }
-    return updateSuccess;
-  }
-
-  /**
    * Retrieves an estimate item by its unique key from OPFS
    * @param key The ID of the item to find
    * @returns The found item or undefined if not found
@@ -591,49 +472,47 @@ export class TakeoffItemDataSourceConfig {
     }
     return await this.quantityTakeoffOPFSService.getEstimateElementById(key, parentId);
   }
-
+  
   /**
-   * Extracts the new value from an incoming property change
+   * Extracts the actual value from a property change.
+   * Handles both PropertyDetail objects and primitive values.
    * @param propertyChange The incoming property change object
    * @returns The extracted value
    */
-  private extractNewValue(propertyChange: { value: number | string } | any): any {
-    return propertyChange.value !== undefined ? propertyChange.value : propertyChange;
+  private extractNewValue(propertyChange: GridPropertyValue): string | number {
+    if (typeof propertyChange === 'object' && 'value' in propertyChange) {
+      return propertyChange.value;
+    }
+    return propertyChange as string | number;
   }
 
   /**
-   * Updates the property of an item based on its type (PropertyDetail or primitive)
+   * Updates a non-primitive property (PropertyDetail) on an item based on its origin.
+   * Handles both manual takeoff items (no restore) and 3D model items (restore support).
    * @param item The item to update
    * @param propertyName The name of the property to update
-   * @param existingProperty The existing property value
+   * @param existingProperty The existing property value (PropertyDetail or primitive)
    * @param newValue The new value for the property
-   * @returns The previous value (for parent aggregation calculations)
    */
-  private updateItemProperty(
+  private updateNonPrimitiveProperty(
     item: ConnectFileItem,
     propertyName: string,
-    existingProperty: any,
-    newValue: number | string
-  ): number {
-    let prevValue = 0;
+    existingProperty: PropertyDetail,
+    newValue: string | number
+  ): void {
     const isManualTakeoff = item.origin === OriginType.manual;
 
     // PropertyDetail type
     if (this.isPropertyDetail(existingProperty)) {
-      prevValue = existingProperty.value;
+      const prevValue = existingProperty.value;
       if (prevValue !== newValue) {
-        if (isManualTakeoff) {
-          // Manual takeoff: no restore concept, just update the value
-          // originalValue stays null, isManuallyEdited stays false
-          existingProperty.value = newValue;
-        } else {
-          // 3D model takeoff: support restore with originalValue and isManuallyEdited
-          if (!existingProperty.isManuallyEdited) {
-            existingProperty.originalValue = prevValue;
-            existingProperty.isManuallyEdited = true;
-          }
-          existingProperty.value = newValue;
+        // For 3D model takeoff only: track original value for restore functionality
+        if (!isManualTakeoff && !existingProperty.isManuallyEdited) {
+          existingProperty.originalValue = prevValue;
+          existingProperty.isManuallyEdited = true;
         }
+        // Update the value for both manual and 3D model takeoffs
+        existingProperty.value = newValue;
       }
       item[propertyName] = existingProperty;
     }
@@ -643,8 +522,6 @@ export class TakeoffItemDataSourceConfig {
       // For manual takeoff, isManuallyEdited should be false (no restore concept)
       item[propertyName] = this.createNewPropertyDetail(newValue, !isManualTakeoff, propertyType);
     }
-
-    return prevValue;
   }
 
   /**
@@ -697,25 +574,6 @@ export class TakeoffItemDataSourceConfig {
    * @param prevValue The previous value of the property
    * @returns Promise resolving to true if the parent item was updated successfully, false otherwise
    */
-  private async handleParentItemUpdate(
-    parentId: string | undefined,
-    propertyName: string,
-    newValue: any,
-    prevValue: number
-  ): Promise<boolean> {
-    if (!parentId || this.isPrimitiveField(propertyName)) {
-      return false;
-    }
-
-    const parentItem = await this.getItemFromOPFS(parentId);
-    if (parentItem) {
-      await this.updateParentItemOnElementUpdate(parentItem, propertyName, newValue, prevValue);
-      return await this.updateEstimateItemOrElementOnOPFS(parentItem, propertyName, false);
-    }
-
-    return false;
-  }
-
   private getPropertyTypeForItemProperty(propKey: string): PropertyType | undefined {
     // Extract jobModelId and find active properties in a single loop
     let activePropsInfo: Model3D | undefined;

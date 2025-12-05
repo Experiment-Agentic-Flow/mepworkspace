@@ -221,8 +221,8 @@ export const updateTakeoffEntry = createAction(
   QuantityTakeoffManagerActionTypes.UpdateTakeoffEntry,
   props<{ 
     itemToUpdate: ConnectFileItem;
-    parentToUpdate?: ConnectFileItem;
     propertyName: string;
+    parentToUpdate?: ConnectFileItem;
   }>()
 );
 

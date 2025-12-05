@@ -3,9 +3,8 @@ import { ConnectFileItem } from './connect-file-data.interface';
 /**
  * Represents a partial update to a specific field on a takeoff item.
  * Used for updating individual fields on detail rows or master rows.
- * @template T - The type of the updated value (defaults to unknown for maximum flexibility)
  */
-export interface TakeoffItemPatch<T = unknown> {
+export interface TakeoffItemPatch {
   /**
    * ID of the specific document to update (e.g., detail row ID or master row ID).
    */
@@ -18,8 +17,9 @@ export interface TakeoffItemPatch<T = unknown> {
 
   /**
    * The client-calculated new value for the field.
+   * Must be a primitive value (extracted from PropertyDetail.value if needed).
    */
-  updatedValue: T;
+  updatedValue: string | number;
 }
 
 /**
