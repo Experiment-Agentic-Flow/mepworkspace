@@ -333,7 +333,8 @@ export class ProjectSettingsComponent {
     effect(() => {
       const inputProject = this.projectInput();
       if (inputProject) {
-        this._projectState.set(inputProject as Partial<Project>);
+        // Use unknown intermediate cast due to Date/string type mismatch
+        this._projectState.set({ ...inputProject } as unknown as Partial<Project>);
       }
     });
   }
