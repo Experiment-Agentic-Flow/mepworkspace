@@ -13,8 +13,8 @@
 // ===== Top Navigation Bar =====
 .top-navbar {
   height: 56px;
-  background-color: white;
-  border-bottom: 1px solid rgba($col_neutral_gray_2, 0.3);
+  background-color: var(--modus-wc-color-base-100, #fff);
+  border-bottom: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -47,17 +47,17 @@
   justify-content: center;
 
   &:hover {
-    background-color: rgba(0, 0, 0, 0.05);
+    background-color: var(--modus-wc-color-base-200, rgba(0, 0, 0, 0.05));
   }
 
   &:focus-visible {
-    outline: 2px solid $col_blue;
+    outline: 2px solid var(--modus-wc-color-primary, $col_blue);
     outline-offset: 2px;
   }
 
   .modus-icons {
     font-size: 24px;
-    color: $col_neutral_gray_9;
+    color: var(--modus-wc-color-base-content, $col_neutral_gray_9);
   }
 }
 
@@ -67,18 +67,18 @@
   cursor: pointer;
   display: inline-flex;
   align-items: center;
-  color: $col_neutral_gray_9;
+  color: var(--modus-wc-color-base-content, $col_neutral_gray_9);
   transition: all 0.2s;
   border-radius: 0.375rem;
   padding: 0.5rem 0.75rem;
   gap: 0.5rem;
 
   &:hover {
-    background-color: rgba(0, 0, 0, 0.05);
+    background-color: var(--modus-wc-color-base-200, rgba(0, 0, 0, 0.05));
   }
 
   &:focus-visible {
-    outline: 2px solid $col_blue;
+    outline: 2px solid var(--modus-wc-color-primary, $col_blue);
     outline-offset: 2px;
   }
 
@@ -90,7 +90,7 @@
   .app-name {
     font-size: 1.125rem;
     font-weight: 600;
-    color: $col_neutral_gray_9;
+    color: var(--modus-wc-color-base-content, $col_neutral_gray_9);
   }
 }
 
@@ -106,8 +106,8 @@
 .side-navigation {
   flex-shrink: 0;
   width: 250px;
-  background-color: white;
-  box-shadow: 2px 0 8px rgba(0, 0, 0, 0.05);
+  background-color: var(--modus-wc-color-base-100, #fff);
+  box-shadow: var(--fab-shadow-md);
   overflow-y: auto;
   overflow-x: hidden;
   transition: width 0.3s ease, min-width 0.3s ease, transform 0.3s ease;
@@ -139,7 +139,7 @@
     
     // Adjust sub-menu styling for collapsed state
     .sub-menu {
-      background-color: rgba($col_neutral_gray_1, 0.2);
+      background-color: var(--modus-wc-color-base-200, rgba($col_neutral_gray_1, 0.2));
       padding-left: 0;
     }
     
@@ -188,7 +188,7 @@
 .menu-bottom {
   margin-top: auto;
   padding-top: 1rem;
-  border-top: 1px solid rgba($col_neutral_gray_2, 0.3);
+  border-top: 1px solid var(--modus-wc-color-base-300, rgba($col_neutral_gray_2, 0.3));
 }
 
 .nav-list {
@@ -206,7 +206,7 @@
   align-items: center;
   gap: 0.75rem;
   padding: 0.75rem 1rem;
-  color: $col_neutral_gray_9;
+  color: var(--modus-wc-color-base-content, $col_neutral_gray_9);
   text-decoration: none;
   transition: all 0.2s;
   border-radius: 0.375rem;
@@ -220,13 +220,13 @@
   text-align: left;
 
   &:hover {
-    background-color: $col_neutral_gray_1;
-    color: $col_blue;
+    background-color: var(--modus-wc-color-base-200, $col_neutral_gray_1);
+    color: var(--modus-wc-color-primary, $col_blue);
   }
 
   &.active {
-    background-color: rgba($col_blue, 0.1);
-    color: $col_blue;
+    background-color: var(--modus-wc-color-primary-pale, rgba($col_blue, 0.1));
+    color: var(--modus-wc-color-primary, $col_blue);
     font-weight: 600;
   }
 
@@ -250,7 +250,7 @@
 
 .expand-icon {
   font-size: 20px;
-  color: $col_neutral_gray_6;
+  color: var(--modus-wc-color-base-content-secondary, $col_neutral_gray_6);
   flex-shrink: 0;
   margin-left: auto;
 }
@@ -260,7 +260,7 @@
   list-style: none;
   margin: 0.25rem 0 0 0;
   padding: 0;
-  background-color: rgba($col_neutral_gray_1, 0.3);
+  background-color: var(--modus-wc-color-base-200, rgba($col_neutral_gray_1, 0.3));
   border-radius: 0.375rem;
   overflow: hidden;
 }
@@ -274,7 +274,7 @@
   align-items: center;
   gap: 0.75rem;
   padding: 0.625rem 1rem 0.625rem 2.5rem;
-  color: $col_neutral_gray_8;
+  color: var(--modus-wc-color-base-content, $col_neutral_gray_8);
   text-decoration: none;
   transition: all 0.2s;
   font-size: 0.875rem;
@@ -286,21 +286,21 @@
   text-align: left;
 
   &:hover {
-    background-color: rgba($col_blue, 0.05);
-    color: $col_blue;
+    background-color: var(--modus-wc-color-primary-pale, rgba($col_blue, 0.05));
+    color: var(--modus-wc-color-primary, $col_blue);
     
     .sub-nav-icon {
-      color: $col_blue;
+      color: var(--modus-wc-color-primary, $col_blue);
     }
   }
 
   &.active {
-    background-color: rgba($col_blue, 0.1);
-    color: $col_blue;
+    background-color: var(--modus-wc-color-primary-pale, rgba($col_blue, 0.1));
+    color: var(--modus-wc-color-primary, $col_blue);
     font-weight: 600;
     
     .sub-nav-icon {
-      color: $col_blue;
+      color: var(--modus-wc-color-primary, $col_blue);
     }
   }
 
@@ -313,7 +313,7 @@
 .sub-nav-icon {
   font-size: 18px;
   flex-shrink: 0;
-  color: $col_neutral_gray_6;
+  color: var(--modus-wc-color-base-content-secondary, $col_neutral_gray_6);
   transition: color 0.2s;
 }
 
@@ -350,7 +350,7 @@
   flex: 1;
   overflow-y: auto;
   overflow-x: hidden;
-  background-color: #f9fafb;
+  background-color: var(--modus-wc-color-base-page, #f9fafb);
   position: relative;
   
   // Fix for scroll bounce on iOS/Mac
@@ -369,14 +369,14 @@
   cursor: pointer;
   display: inline-flex;
   align-items: center;
-  color: $col_neutral_gray_9;
+  color: var(--modus-wc-color-base-content, $col_neutral_gray_9);
   transition: all 0.2s;
   border-radius: 0.375rem;
   padding: 0.375rem 0.75rem;
   gap: 0.5rem;
 
   &:hover {
-    background-color: rgba(0, 0, 0, 0.05);
+    background-color: var(--modus-wc-color-base-200, rgba(0, 0, 0, 0.05));
   }
 
   &:focus-visible {
@@ -400,7 +400,7 @@
   .user-name {
     font-size: 0.875rem;
     font-weight: 500;
-    color: $col_neutral_gray_9;
+    color: var(--modus-wc-color-base-content, $col_neutral_gray_9);
 
     @media (max-width: 768px) {
       display: none;
@@ -409,7 +409,7 @@
 
   .chevron-icon {
     font-size: 20px;
-    color: $col_neutral_gray_6;
+    color: var(--modus-wc-color-base-content-secondary, $col_neutral_gray_6);
   }
 }
 
@@ -418,10 +418,10 @@
   top: calc(100% + 0.5rem);
   right: 0;
   min-width: 240px;
-  background: white;
-  border: 1px solid $col_neutral_gray_2;
+  background: var(--modus-wc-color-base-100, #fff);
+  border: 1px solid var(--modus-wc-color-base-300, $col_neutral_gray_2);
   border-radius: 0.5rem;
-  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  box-shadow: var(--fab-shadow-lg);
   z-index: 1000;
   overflow: hidden;
 }
@@ -431,7 +431,7 @@
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  background: $col_neutral_gray_1;
+  background: var(--modus-wc-color-base-200, $col_neutral_gray_1);
 
   .dropdown-user-avatar {
     width: 40px;
@@ -456,7 +456,7 @@
 .dropdown-user-name {
   font-size: 0.875rem;
   font-weight: 600;
-  color: $col_neutral_gray_9;
+  color: var(--modus-wc-color-base-content, $col_neutral_gray_9);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -464,7 +464,7 @@
 
 .dropdown-divider {
   height: 1px;
-  background-color: $col_neutral_gray_2;
+  background-color: var(--modus-wc-color-base-300, $col_neutral_gray_2);
   margin: 0;
 }
 
@@ -476,7 +476,7 @@
   padding: 0.75rem 1rem;
   background: none;
   border: none;
-  color: $col_neutral_gray_9;
+  color: var(--modus-wc-color-base-content, $col_neutral_gray_9);
   font-size: 0.875rem;
   cursor: pointer;
   transition: background-color 0.2s;
@@ -484,15 +484,15 @@
 
   .modus-icons {
     font-size: 1.25rem;
-    color: $col_neutral_gray_7;
+    color: var(--modus-wc-color-base-content-secondary, $col_neutral_gray_7);
   }
 
   &:hover {
-    background-color: $col_neutral_gray_1;
-    color: $col_neutral_gray_9;
+    background-color: var(--modus-wc-color-base-200, $col_neutral_gray_1);
+    color: var(--modus-wc-color-base-content, $col_neutral_gray_9);
 
     .modus-icons {
-      color: $col_blue;
+      color: var(--modus-wc-color-primary, $col_blue);
     }
   }
 

@@ -18,7 +18,7 @@ $transition-easing: ease;
 
 // Page Container
 .page-container {
-  background-color: #f9fafb;
+  background-color: var(--modus-wc-color-base-page, #f9fafb);
   padding: 0; // Remove default padding - moved to child containers
   height: 100%; // Fill parent height instead of min-height: 100vh
   overflow-y: auto; // Make THIS the scroll container
@@ -30,7 +30,7 @@ $transition-easing: ease;
   position: sticky; // Use sticky, NOT fixed
   top: 0; // Stick to top of scroll container
   z-index: 5; // Lower than side nav (10) so nav shadow shows above
-  background-color: #f9fafb;
+  background-color: var(--modus-wc-color-base-page, #f9fafb);
   padding: 1.5rem 2rem 1rem 2rem;
   margin: 0; // No margins to ensure full-width
   // NO box-shadow by default (per design requirements)
@@ -56,13 +56,13 @@ $transition-easing: ease;
     h1 {
       font-size: 1.5rem;
       font-weight: 600;
-      color: var(--modus-wc-color-gray-10, #171c1e);
+      color: var(--modus-wc-color-base-content, #171c1e);
       margin: 0 0 0.25rem 0;
     }
     
     .subtitle {
       font-size: 0.875rem;
-      color: var(--modus-wc-color-gray-6, #6a6e79);
+      color: var(--modus-wc-color-base-content-secondary, #6a6e79);
       margin: 0;
     }
     
@@ -117,6 +117,8 @@ $transition-easing: ease;
 // Modal body content
 .modal-body-content {
   padding: 0; // Remove all padding, tabs handle their own spacing
+  background-color: var(--modus-wc-color-base-100, #fff);
+  color: var(--modus-wc-color-base-content, #252a2e); // Default text color
 }
 
 // Form field spacing
@@ -135,8 +137,8 @@ $transition-easing: ease;
 }
 
 .stat-card-wrapper {
-  background: white;
-  border: 1px solid var(--modus-wc-color-gray-2, #b7b9c3);
+  background: var(--modus-wc-color-base-100, #fff);
+  border: 1px solid var(--modus-wc-color-base-300, #b7b9c3);
   border-radius: 0.5rem; // 8px
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
   padding: 0.75rem;
@@ -192,7 +194,7 @@ $transition-easing: ease;
 .stat-value {
   font-size: 1.25rem;
   font-weight: 700;
-  color: var(--modus-wc-color-blue-dark, #0e416c);
+  color: var(--modus-wc-color-base-content, #0e416c);
   line-height: 1;
   margin: 0;
 }
@@ -200,22 +202,22 @@ $transition-easing: ease;
 .stat-label {
   font-size: 0.6875rem;
   font-weight: 500;
-  color: var(--modus-wc-color-gray-6, #6a6e79);
+  color: var(--modus-wc-color-base-content-secondary, #6a6e79);
   line-height: 1;
   margin: 0;
 }
 
 .stat-subtext {
   font-size: 0.625rem;
-  color: var(--modus-wc-color-gray-6, #6a6e79);
+  color: var(--modus-wc-color-base-content-secondary, #6a6e79);
   margin: 0;
   line-height: 1;
 }
 
 // Filter Toolbar
 .filter-toolbar {
-  background: var(--modus-wc-color-white, #fff);
-  border: 1px solid var(--modus-wc-color-gray-2, #b7b9c3);
+  background: var(--modus-wc-color-base-100, #fff);
+  border: 1px solid var(--modus-wc-color-base-300, #b7b9c3);
   border-radius: 0.5rem;
   margin-bottom: 1rem; // Reduced from 1.5rem for fixed header
   box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
@@ -269,7 +271,7 @@ $transition-easing: ease;
       top: 50%;
       transform: translateY(-50%);
       font-size: $icon-size-medium; // 20px - match other icons
-      color: var(--modus-wc-color-gray-6, #6a6e79);
+      color: var(--modus-wc-color-base-content-secondary, #6a6e79);
       pointer-events: none;
       z-index: 2;
     }
@@ -312,16 +314,16 @@ $transition-easing: ease;
           padding: 0 0.75rem 0 2.5rem !important; // Simplified padding, room for icon
           font-size: $input-font-size !important;
           font-weight: 400;
-          border: 1px solid var(--modus-wc-color-gray-3, #a3a6b1) !important;
+          border: 1px solid var(--modus-wc-color-base-300, #a3a6b1) !important;
           border-radius: $input-border-radius !important;
           line-height: $input-height !important; // Match line-height to height for vertical centering
           box-sizing: border-box !important;
-          background: white !important;
+          background: var(--modus-wc-color-base-100, #fff) !important;
           flex: 1 !important;
           margin: 0 !important;
           
           &::placeholder {
-            color: var(--modus-wc-color-gray-6, #6a6e79);
+            color: var(--modus-wc-color-base-content-secondary, #6a6e79);
             font-weight: 400;
             line-height: $input-height;
           }
@@ -380,7 +382,7 @@ $transition-easing: ease;
 
     .checkbox-label {
       font-size: 0.875rem;
-      color: var(--modus-wc-color-gray-8, #464b52);
+      color: var(--modus-wc-color-base-content, #464b52);
       font-weight: 500;
       user-select: none;
       line-height: 1; // Prevent extra line height
@@ -401,11 +403,11 @@ $transition-easing: ease;
       min-width: $filter-select-min-width;
       height: $input-height;
       padding: $input-padding-vertical 0.75rem;
-      border: 1px solid var(--modus-wc-color-gray-3, #a3a6b1);
+      border: 1px solid var(--modus-wc-color-base-300, #a3a6b1);
       border-radius: $input-border-radius;
       font-size: $input-font-size;
-      color: var(--modus-wc-color-gray-9, #353a40);
-      background: white;
+      color: var(--modus-wc-color-base-content, #353a40);
+      background: var(--modus-wc-color-base-100, #fff);
       cursor: pointer;
       transition: all $transition-speed $transition-easing;
       font-weight: 500;
@@ -414,7 +416,7 @@ $transition-easing: ease;
 
       .trigger-icon {
         font-size: $icon-size-medium;
-        color: var(--modus-wc-color-gray-6, #6a6e79);
+        color: var(--modus-wc-color-base-content-secondary, #6a6e79);
         flex-shrink: 0;
       }
 
@@ -427,7 +429,7 @@ $transition-easing: ease;
 
       .expand-icon {
         font-size: $icon-size-medium;
-        color: var(--modus-wc-color-gray-6, #6a6e79);
+        color: var(--modus-wc-color-base-content-secondary, #6a6e79);
         flex-shrink: 0;
         transition: transform $transition-speed $transition-easing;
       }
@@ -451,8 +453,8 @@ $transition-easing: ease;
       left: 0;
       min-width: 200px;
       max-width: 280px;
-      background: var(--modus-wc-color-white, #fff);
-      border: 1px solid var(--modus-wc-color-gray-2, #b7b9c3);
+      background: var(--modus-wc-color-base-100, #fff);
+      border: 1px solid var(--modus-wc-color-base-300, #b7b9c3);
       border-radius: 0.375rem;
       box-shadow:
         0 4px 6px -1px rgba(0, 0, 0, 0.1),
@@ -464,18 +466,18 @@ $transition-easing: ease;
       .dropdown-item {
         padding: 0.5rem 1rem;
         font-size: 0.875rem;
-        color: var(--modus-wc-color-gray-8, #464b52);
+        color: var(--modus-wc-color-base-content, #464b52);
         cursor: pointer;
         transition: background-color 0.15s ease;
         white-space: nowrap;
 
         &:hover {
-          background-color: var(--modus-wc-color-gray-0, #e0e1e9);
-          color: var(--modus-wc-color-gray-9, #353a40);
+          background-color: var(--modus-wc-color-base-200, #e0e1e9);
+          color: var(--modus-wc-color-base-content, #353a40);
         }
 
         &:active {
-          background-color: var(--modus-wc-color-gray-1, #cbcdd6);
+          background-color: var(--modus-wc-color-base-200, #cbcdd6);
         }
 
         &.selected {
@@ -499,7 +501,7 @@ $transition-easing: ease;
       top: 50%;
       transform: translateY(-50%);
       font-size: $icon-size-medium;
-      color: var(--modus-wc-color-gray-6, #6a6e79);
+      color: var(--modus-wc-color-base-content-secondary, #6a6e79);
       pointer-events: none;
       z-index: 1;
     }
@@ -508,11 +510,11 @@ $transition-easing: ease;
       width: 100%;
       height: $input-height;
       padding: $input-padding-vertical $select-arrow-padding $input-padding-vertical $select-icon-padding;
-      border: 1px solid var(--modus-wc-color-gray-3, #a3a6b1);
+      border: 1px solid var(--modus-wc-color-base-300, #a3a6b1);
       border-radius: $input-border-radius;
       font-size: $input-font-size;
-      color: var(--modus-wc-color-gray-9, #353a40);
-      background: white;
+      color: var(--modus-wc-color-base-content, #353a40);
+      background: var(--modus-wc-color-base-100, #fff);
       cursor: pointer;
       transition: all $transition-speed $transition-easing;
       appearance: none;
@@ -537,9 +539,9 @@ $transition-easing: ease;
       }
       
       &:disabled {
-        background-color: var(--modus-wc-color-gray-0, #e0e1e9);
+        background-color: var(--modus-wc-color-base-200, #e0e1e9);
         background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23cbcdd6'%3E%3Cpath d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");
-        color: var(--modus-wc-color-gray-6, #6a6e79);
+        color: var(--modus-wc-color-base-content-secondary, #6a6e79);
         cursor: not-allowed;
         opacity: 0.6;
       }
@@ -770,7 +772,7 @@ $transition-easing: ease;
                 
                 .detail-icon {
                   font-size: 1rem;
-                  color: var(--modus-wc-color-gray-6, #6a6e79);
+                  color: var(--modus-wc-color-base-content-secondary, #6a6e79);
                   flex-shrink: 0;
                 }
                 
@@ -780,7 +782,7 @@ $transition-easing: ease;
                 }
                 
                 .detail-value {
-                  color: var(--modus-wc-color-gray-7, #585c65);
+                  color: var(--modus-wc-color-base-content-secondary, #585c65);
                   overflow: hidden;
                   text-overflow: ellipsis;
                   white-space: nowrap;
@@ -809,9 +811,9 @@ $transition-easing: ease;
                 padding: 0.25rem 0.625rem;
                 font-size: 0.75rem;
                 font-weight: 500;
-                background-color: var(--modus-wc-color-gray-0, #e0e1e9);
-                color: var(--modus-wc-color-gray-8, #464b52);
-                border: 1px solid var(--modus-wc-color-gray-2, #b7b9c3);
+                background-color: var(--modus-wc-color-base-200, #e0e1e9);
+                color: var(--modus-wc-color-base-content, #464b52);
+                border: 1px solid var(--modus-wc-color-base-300, #b7b9c3);
                 border-radius: 1rem; // Pill shape (fully rounded)
                 line-height: 1;
                 white-space: nowrap;
@@ -841,10 +843,10 @@ $transition-easing: ease;
 }
 
 .project-card {
-  background: var(--modus-wc-color-white, #fff);
-  border: 1px solid var(--modus-wc-color-gray-2, #b7b9c3);
+  background: var(--modus-wc-color-base-100, #fff);
+  border: 1px solid var(--modus-wc-color-base-300, #b7b9c3);
   border-radius: 0.5rem; // 8px
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  box-shadow: var(--fab-shadow-card);
   transition: transform 0.2s ease, box-shadow 0.2s ease;
   overflow: hidden;
   display: flex;
@@ -853,7 +855,7 @@ $transition-easing: ease;
 
   &:hover {
     transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    box-shadow: var(--fab-shadow-card-hover);
     
     .project-thumbnail {
       &::before {
@@ -937,13 +939,13 @@ $transition-easing: ease;
 }
 
 .project-id {
-  background: rgba(255, 255, 255, 0.95);
+  background: var(--modus-wc-color-base-100, rgba(255, 255, 255, 0.95));
   padding: 0.375rem 0.75rem;
   border-radius: 0.25rem; // 4px
   font-weight: 600;
   font-size: 0.875rem;
-  color: var(--modus-wc-color-blue-dark, #0e416c);
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  color: var(--modus-wc-color-base-content, #0e416c);
+  box-shadow: var(--fab-shadow-sm);
   position: relative;
   z-index: 1;
 }
@@ -975,7 +977,7 @@ $transition-easing: ease;
   font-size: 1.25rem;
   font-weight: 600;
   margin: 0;
-  color: var(--modus-wc-color-blue-dark, #0e416c);
+  color: var(--modus-wc-color-base-content, #0e416c);
   line-height: 1.3;
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -1014,7 +1016,7 @@ $transition-easing: ease;
 
 .project-description {
   font-size: 0.8125rem;
-  color: var(--modus-wc-color-gray-5, #90939e);
+      color: var(--modus-wc-color-base-content-secondary, #90939e);
   line-height: 1.4;
   margin: 0;
   display: -webkit-box;
@@ -1029,7 +1031,7 @@ $transition-easing: ease;
   gap: 0.375rem;
   padding: 0.75rem;
   background-color: transparent;
-  border: 1px solid var(--modus-wc-color-gray-1, #e0e1e9);
+  border: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
   border-radius: 0.25rem;
 }
 
@@ -1038,23 +1040,24 @@ $transition-easing: ease;
   flex-direction: row;
   align-items: center;
   gap: 0.5rem;
+  color: var(--modus-wc-color-base-content, inherit); // Ensure text color is theme-aware
 }
 
 .detail-icon {
   font-size: 1.125rem;
-  color: var(--modus-wc-color-gray-6, #6a6e79);
+  color: var(--modus-wc-color-base-content-secondary, #6a6e79);
   flex-shrink: 0;
 }
 
 .detail-label {
   font-weight: 500;
-  color: var(--modus-wc-color-gray-6, #6a6e79);
+  color: var(--modus-wc-color-base-content-secondary, #6a6e79);
   font-size: 0.75rem;
   white-space: nowrap;
 }
 
 .detail-value {
-  color: var(--modus-wc-color-gray-8, #464b52);
+  color: var(--modus-wc-color-base-content, #464b52);
   font-size: 0.8125rem;
   font-weight: 600;
   line-height: 1.4;
@@ -1072,18 +1075,18 @@ $transition-easing: ease;
     padding: 0.25rem 0.625rem;
     font-size: 0.75rem;
     font-weight: 500;
-    background-color: var(--modus-wc-color-gray-0, #e0e1e9);
-    color: var(--modus-wc-color-gray-8, #464b52);
-    border: 1px solid var(--modus-wc-color-gray-2, #b7b9c3);
+    background-color: var(--modus-wc-color-base-200, #e0e1e9);
+    color: var(--modus-wc-color-base-content, #464b52);
+    border: 1px solid var(--modus-wc-color-base-300, #b7b9c3);
     border-radius: 1rem; // Pill shape (fully rounded)
     line-height: 1;
     white-space: nowrap;
     transition: all 0.2s ease;
     
     &:hover {
-      background-color: var(--modus-wc-color-blue-pale, #dcedf9);
-      color: var(--modus-wc-color-trimble-blue, #0063a3);
-      border-color: var(--modus-wc-color-trimble-blue, #0063a3);
+      background-color: var(--modus-wc-color-primary-pale, #dcedf9);
+      color: var(--modus-wc-color-primary, #0063a3);
+      border-color: var(--modus-wc-color-primary, #0063a3);
     }
   }
 }
@@ -1139,7 +1142,7 @@ $transition-easing: ease;
 
 .progress-percentage {
   font-weight: 700;
-  color: var(--modus-wc-color-blue-dark, #0e416c);
+  color: var(--modus-wc-color-base-content, #0e416c);
   font-size: 0.875rem;
 }
 
@@ -1350,6 +1353,25 @@ $transition-easing: ease;
     display: block;
     box-sizing: border-box;
     margin: 0;
+    
+    // Ensure textarea labels are theme-aware
+    ::ng-deep {
+      modus-wc-input-label,
+      label.modus-wc-input-label,
+      .modus-wc-input-label-host {
+        color: var(--modus-wc-color-base-content, #353a40) !important;
+      }
+      
+      // Ensure textarea text is theme-aware
+      textarea {
+        color: var(--modus-wc-color-base-content, #353a40);
+        background-color: var(--modus-wc-color-base-100, #fff);
+        
+        &::placeholder {
+          color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+        }
+      }
+    }
   }
   
   // Lighter gray background for disabled project number field
@@ -1361,17 +1383,17 @@ $transition-easing: ease;
       .modus-text-input,
       .input-container,
       .modus-wc-input-container {
-        background-color: #f5f6f7 !important; // Lighter gray than standard disabled (#e0e1e9)
+        background-color: var(--modus-wc-color-base-200, #f5f6f7) !important; // Theme-aware disabled background
       }
       
       // Target the input element itself
       input,
       input[disabled] {
-        background-color: #f5f6f7 !important; // Lighter gray than standard disabled (#e0e1e9)
-        color: #353a40 !important; // Darker text color (Modus gray-9)
+        background-color: var(--modus-wc-color-base-200, #f5f6f7) !important; // Theme-aware disabled background
+        color: var(--modus-wc-color-base-content, #353a40) !important; // Theme-aware text color
         
         &::placeholder {
-          color: #353a40 !important; // Darker placeholder text
+          color: var(--modus-wc-color-base-content, #353a40) !important; // Theme-aware placeholder text
         }
       }
     }
@@ -1400,6 +1422,7 @@ $transition-easing: ease;
         display: block !important;
         font-size: 0.875rem !important; // 14px - consistent label size
         font-weight: 600 !important; // Match other labels
+        color: var(--modus-wc-color-base-content, #353a40) !important; // Theme-aware label color
       }
       
       // ✅ Only fix date input height (browser default is too tall)
@@ -1449,8 +1472,8 @@ $transition-easing: ease;
         opacity: 1 !important;
         position: absolute !important;
         z-index: 1000 !important;
-        background: white !important;
-        border: 1px solid var(--modus-wc-color-gray-2, #b7b9c3) !important;
+        background: var(--modus-wc-color-base-100, #fff) !important;
+        border: 1px solid var(--modus-wc-color-base-300, #b7b9c3) !important;
         border-radius: 0.375rem !important;
         box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1) !important;
         max-height: 300px !important;
@@ -1490,7 +1513,7 @@ $transition-easing: ease;
   .field-label {
     font-size: 0.875rem;
     font-weight: 600;
-    color: var(--modus-wc-color-gray-9, #353a40);
+    color: var(--modus-wc-color-base-content, #353a40);
     margin-bottom: 0.5rem;
     white-space: nowrap; // Prevent label wrapping
 
@@ -1504,36 +1527,36 @@ $transition-easing: ease;
   // Custom input styling to match Modus Web Components
   .field-input {
     padding: 0.5rem 0.75rem; // Adjusted to match Modus medium size (38px height)
-    border: 1px solid var(--modus-wc-color-gray-3, #a3a6b1);
+    border: 1px solid var(--modus-wc-color-base-300, #a3a6b1);
     border-radius: 0.375rem; // ✅ Fixed: Modus standard border radius (was 0.25rem)
     font-size: 0.875rem;
     line-height: 1.5;
-    color: var(--modus-wc-color-gray-9, #353a40);
-    background-color: white;
+    color: var(--modus-wc-color-base-content, #353a40);
+    background-color: var(--modus-wc-color-base-100, #fff);
     transition: all 0.2s ease;
     box-sizing: border-box;
     width: 100%;
     min-height: 38px; // Modus medium input height
 
     &::placeholder {
-      color: var(--modus-wc-color-gray-6, #6a6e79);
+      color: var(--modus-wc-color-base-content-secondary, #6a6e79);
     }
 
     &:hover:not(:disabled) {
-      border-color: var(--modus-wc-color-gray-4, #90939f);
+      border-color: var(--modus-wc-color-base-300, #90939f);
     }
 
     &:focus {
       outline: none;
-      border-color: var(--modus-wc-color-trimble-blue, #0063a3);
+      border-color: var(--modus-wc-color-primary, #0063a3);
       box-shadow: 0 0 0 2px rgba(0, 99, 163, 0.2);
     }
 
     &:disabled {
-      background-color: var(--modus-wc-color-gray-0, #e0e1e9);
-      color: var(--modus-wc-color-gray-6, #6a6e79);
+      background-color: var(--modus-wc-color-base-200, #e0e1e9);
+      color: var(--modus-wc-color-base-content-secondary, #6a6e79);
       cursor: not-allowed;
-      border-color: var(--modus-wc-color-gray-2, #b7b9c3);
+      border-color: var(--modus-wc-color-base-300, #b7b9c3);
     }
 
     &.field-textarea {
@@ -1546,12 +1569,12 @@ $transition-easing: ease;
 
   .field-select {
     padding: 0.5rem 2.5rem 0.5rem 0.75rem; // Adjusted to match Modus
-    border: 1px solid var(--modus-wc-color-gray-3, #a3a6b1);
+    border: 1px solid var(--modus-wc-color-base-300, #a3a6b1);
     border-radius: 0.375rem; // ✅ Fixed: Modus standard border radius (was 0.25rem)
     font-size: 0.875rem;
     line-height: 1.5;
-    color: var(--modus-wc-color-gray-9, #353a40);
-    background-color: white;
+    color: var(--modus-wc-color-base-content, #353a40);
+    background-color: var(--modus-wc-color-base-100, #fff);
     cursor: pointer;
     transition: all 0.2s ease;
     appearance: none;
@@ -1566,32 +1589,38 @@ $transition-easing: ease;
     box-sizing: border-box;
 
     &:hover:not(:disabled) {
-      border-color: var(--modus-wc-color-gray-4, #90939f);
+      border-color: var(--modus-wc-color-base-300, #90939f);
     }
 
     &:focus {
       outline: none;
-      border-color: var(--modus-wc-color-trimble-blue, #0063a3);
+      border-color: var(--modus-wc-color-primary, #0063a3);
       box-shadow: 0 0 0 2px rgba(0, 99, 163, 0.2);
     }
     
     &:disabled {
-      background-color: var(--modus-wc-color-gray-0, #e0e1e9);
+      background-color: var(--modus-wc-color-base-200, #e0e1e9);
       background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23cbcdd6'%3E%3Cpath d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");
-      color: var(--modus-wc-color-gray-6, #6a6e79);
+      color: var(--modus-wc-color-base-content-secondary, #6a6e79);
       cursor: not-allowed;
-      border-color: var(--modus-wc-color-gray-2, #b7b9c3);
+      border-color: var(--modus-wc-color-base-300, #b7b9c3);
       opacity: 0.6;
+    }
+
+    // Style select options (limited browser support)
+    option {
+      color: var(--modus-wc-color-base-content, #353a40);
+      background-color: var(--modus-wc-color-base-100, #fff);
     }
   }
 
   .field-input-disabled {
-    background-color: var(--modus-wc-color-gray-0, #e0e1e9);
-    color: var(--modus-wc-color-gray-6, #6a6e79);
+    background-color: var(--modus-wc-color-base-200, #e0e1e9);
+    color: var(--modus-wc-color-base-content-secondary, #6a6e79);
     cursor: not-allowed;
 
     &::placeholder {
-      color: var(--modus-wc-color-gray-4, #90939f);
+      color: var(--modus-wc-color-base-content-secondary, #90939f);
     }
   }
 }
@@ -1607,9 +1636,9 @@ $transition-easing: ease;
 .photo-placeholder {
   width: 80px;
   height: 80px;
-  border: 1px solid var(--modus-wc-color-gray-2, #b7b9c3);
+  border: 1px solid var(--modus-wc-color-base-300, #b7b9c3);
   border-radius: 0.375rem; // ✅ Fixed: Modus standard border radius
-  background-color: var(--modus-wc-color-gray-0, #e0e1e9);
+  background-color: var(--modus-wc-color-base-200, #e0e1e9);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1631,9 +1660,9 @@ $transition-easing: ease;
 
 .upload-button {
   padding: 0.5rem 1.25rem;
-  border: 1px solid var(--modus-wc-color-gray-3, #a3a6b1);
+  border: 1px solid var(--modus-wc-color-base-300, #a3a6b1);
   border-radius: 0.375rem; // ✅ Fixed: Modus standard border radius
-  background: white;
+  background: var(--modus-wc-color-base-100, #fff);
   color: var(--modus-wc-color-gray-9, #353a40);
   font-size: 0.875rem;
   font-weight: 500;
@@ -1642,7 +1671,7 @@ $transition-easing: ease;
   min-height: 38px; // Match Modus button height
 
   &:hover {
-    background-color: var(--modus-wc-color-gray-0, #e0e1e9);
+    background-color: var(--modus-wc-color-base-200, #e0e1e9);
     border-color: var(--modus-wc-color-gray-6, #6a6e79);
   }
 
@@ -1700,8 +1729,8 @@ $transition-easing: ease;
 // Modal Tabs - Modus Design
 .modal-tabs {
   display: flex;
-  border-bottom: 2px solid var(--modus-wc-color-gray-1, #cbcdd6);
-  background: var(--modus-wc-color-white, #fff);
+  border-bottom: 2px solid var(--modus-wc-color-base-300, #cbcdd6);
+  background: var(--modus-wc-color-base-100, #fff);
   padding: 0 1.5rem;
   margin-top: 0; // Remove top spacing
   gap: 0;
@@ -1719,7 +1748,7 @@ $transition-easing: ease;
   background: transparent; // ✅ Ensure no background color
   border: none;
   border-bottom: 2px solid transparent;
-  color: var(--modus-wc-color-gray-6, #6a6e79);
+  color: var(--modus-wc-color-base-content-secondary, #6a6e79);
   font-size: 0.875rem;
   font-weight: 600;
   cursor: pointer;
@@ -1729,7 +1758,7 @@ $transition-easing: ease;
   outline: none;
 
   &:hover {
-    color: var(--modus-wc-color-gray-9, #353a40);
+    color: var(--modus-wc-color-base-content, #353a40);
     background: transparent; // ✅ No background on hover
   }
 
@@ -1769,19 +1798,19 @@ $transition-easing: ease;
 .section-title {
   font-size: 1rem;
   font-weight: 600;
-  color: var(--modus-wc-color-gray-9, #353a40);
+  color: var(--modus-wc-color-base-content, #353a40);
   margin: 0 0 1.25rem 0;
   padding-bottom: 0.75rem;
-  border-bottom: 1px solid var(--modus-wc-color-gray-2, #b7b9c3);
+  border-bottom: 1px solid var(--modus-wc-color-base-300, #b7b9c3);
 }
 
 // Integration Container - Visual grouping with gray border
 .integration-container {
-  border: 1px solid var(--modus-wc-color-gray-3, #a3a6b1);
+  border: 1px solid var(--modus-wc-color-base-300, #a3a6b1);
   border-radius: 0.375rem;
   padding: 1.25rem;
   margin-bottom: 1.5rem;
-  background-color: var(--modus-wc-color-white, #fff);
+  background-color: var(--modus-wc-color-base-100, #fff);
 
   &:last-child {
     margin-bottom: 0;
@@ -1805,7 +1834,7 @@ $transition-easing: ease;
   display: block;
   font-weight: 600;
   font-size: 0.875rem;
-  color: var(--modus-wc-color-gray-9, #353a40);
+  color: var(--modus-wc-color-base-content, #353a40);
   margin-bottom: 0.5rem;
   line-height: 1.5;
   
@@ -1840,7 +1869,7 @@ $transition-easing: ease;
   gap: 0.625rem;
   cursor: pointer;
   font-size: 0.875rem;
-  color: var(--modus-wc-color-gray-8, #464b52);
+  color: var(--modus-wc-color-base-content-secondary, #464b52);
   line-height: 1.5;
 
   input[type="radio"] {
@@ -1860,15 +1889,15 @@ $transition-easing: ease;
 
 // Empty State Box
 .empty-state-box {
-  border: 1px dashed var(--modus-wc-color-gray-3, #a3a6b1);
+  border: 1px dashed var(--modus-wc-color-base-300, #a3a6b1);
   border-radius: 0.375rem;
   padding: 2rem 1rem;
   text-align: center;
-  background-color: var(--modus-wc-color-gray-light, #f1f1f6);
+  background-color: var(--modus-wc-color-base-200, #f1f1f6);
 }
 
 .empty-state-text {
-  color: var(--modus-wc-color-gray-6, #6a6e79);
+  color: var(--modus-wc-color-base-content-secondary, #6a6e79);
   font-size: 0.9375rem;
   margin: 0;
 }
@@ -1877,7 +1906,7 @@ $transition-easing: ease;
 .field-helper-text {
   margin-top: 0.5rem;
   font-size: 0.8125rem;
-  color: var(--modus-wc-color-gray-6, #6a6e79);
+  color: var(--modus-wc-color-base-content-secondary, #6a6e79);
   line-height: 1.5;
   margin-bottom: 0; // Override any inherited margins
 }
@@ -1889,7 +1918,7 @@ $transition-easing: ease;
   gap: 0.625rem;
   cursor: pointer;
   font-size: 0.9375rem;
-  color: var(--modus-wc-color-gray-9, #353a40);
+  color: var(--modus-wc-color-base-content, #353a40);
   font-weight: 500;
 }
 
@@ -1902,11 +1931,11 @@ $transition-easing: ease;
 
 // Accordion Styles
 .accordion-section {
-  border: 1px solid var(--modus-wc-color-gray-2, #b7b9c3);
+  border: 1px solid var(--modus-wc-color-base-300, #b7b9c3);
   border-radius: 0.375rem;
   margin-bottom: 1rem;
   overflow: hidden;
-  background: var(--modus-wc-color-white, #fff);
+  background: var(--modus-wc-color-base-100, #fff);
   transition: box-shadow 0.2s ease;
 
   &:hover {
@@ -1924,21 +1953,21 @@ $transition-easing: ease;
   justify-content: space-between;
   align-items: center;
   padding: 1rem 1.25rem;
-  background: var(--modus-wc-color-gray-light, #f1f1f6);
+  background: var(--modus-wc-color-base-200, #f1f1f6);
   border: none;
   cursor: pointer;
   transition: all 0.2s ease;
   
   &:hover {
-    background: var(--modus-wc-color-gray-0, #e0e1e9);
+    background: var(--modus-wc-color-base-200, #e0e1e9);
   }
 
   &.open {
-    background: var(--modus-wc-color-blue-pale, #dcedf9);
-    border-bottom: 1px solid var(--modus-wc-color-gray-1, #cbcdd6);
+    background: var(--modus-wc-color-base-200, #dcedf9);
+    border-bottom: 1px solid var(--modus-wc-color-base-300, #cbcdd6);
     
     .accordion-icon {
-      color: var(--modus-wc-color-blue-dark, #0e416c);
+      color: var(--modus-wc-color-base-content, #0e416c);
     }
   }
 }
@@ -1946,14 +1975,14 @@ $transition-easing: ease;
 .accordion-title {
   font-size: 1rem;
   font-weight: 600;
-  color: var(--modus-wc-color-gray-9, #353a40);
+  color: var(--modus-wc-color-base-content, #353a40);
   text-align: left;
 }
 
 .accordion-icon {
   font-size: 1.25rem;
   font-weight: 600;
-  color: var(--modus-wc-color-gray-7, #585c65);
+  color: var(--modus-wc-color-base-content-secondary, #585c65);
   transition: transform 0.2s ease, color 0.2s ease;
   min-width: 20px;
   text-align: center;
@@ -1962,7 +1991,8 @@ $transition-easing: ease;
 .accordion-content {
   padding: 1.5rem;
   animation: slideDown 0.3s ease;
-  background: var(--modus-wc-color-white, #fff);
+  background: var(--modus-wc-color-base-100, #fff);
+  color: var(--modus-wc-color-base-content, #252a2e); // Default text color
 }
 
 // Advanced content scroll
@@ -2102,13 +2132,13 @@ $transition-easing: ease;
     h2 {
       font-size: 1.5rem;
       font-weight: 600;
-      color: var(--modus-wc-color-blue-dark, #0e416c);
+      color: var(--modus-wc-color-base-content, #0e416c);
       margin: 0 0 0.25rem 0;
     }
     
     .section-subtitle {
       font-size: 0.875rem;
-      color: var(--modus-wc-color-gray-6, #6a6e79);
+      color: var(--modus-wc-color-base-content-secondary, #6a6e79);
       margin: 0;
     }
     
@@ -2129,7 +2159,7 @@ $transition-easing: ease;
     
     p {
       margin-top: 1rem;
-      color: var(--modus-wc-color-gray-6, #6a6e79);
+      color: var(--modus-wc-color-base-content-secondary, #6a6e79);
       font-size: 0.875rem;
     }
   }
@@ -2190,9 +2220,9 @@ $transition-easing: ease;
 // ============================================================================
 
 .table-view-container {
-  background: white;
+  background: var(--modus-wc-color-base-100, #fff);
   border-radius: 0.375rem;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  box-shadow: var(--fab-shadow-card);
   padding: 0;
   width: 100%;
   overflow-x: auto; // Enable horizontal scrolling
@@ -2205,6 +2235,17 @@ $transition-easing: ease;
       width: 100% !important;
       min-width: 1000px; // Minimum width before horizontal scroll kicks in
       border: none !important; // Remove outer border
+      background-color: var(--modus-wc-color-base-100, #fff) !important; // Explicit background for the grid container
+      color: var(--modus-wc-color-base-content, #252a2e) !important; // Default text color for the grid
+      
+      // Force all DataGrid containers to use theme-aware backgrounds
+      &,
+      .dx-gridbase-container,
+      .dx-datagrid-headers,
+      .dx-datagrid-rowsview,
+      .dx-datagrid-content {
+        background-color: var(--modus-wc-color-base-100, #fff) !important;
+      }
       
       // Remove vertical borders between columns
       .dx-datagrid-headers,
@@ -2220,37 +2261,50 @@ $transition-easing: ease;
         border-top: none !important;
         border-left: none !important;
         border-right: none !important;
-        background-color: #e8eaed; // Darker gray
-        border-bottom: 1px solid #e0e1e3;
+        background-color: var(--modus-wc-color-base-200, #e8eaed) !important; // Theme-aware background
+        border-bottom: 1px solid var(--modus-wc-color-base-300, #e0e1e3) !important;
         position: -webkit-sticky !important;
         position: sticky !important;
         top: 0 !important; // Stick to top of its scroll container (scrollable-content)
         z-index: 1 !important; // Above table rows but below fixed header (z-index: 5)
         
+        // Force header row backgrounds
+        .dx-header-row,
+        .dx-header-row td {
+          background-color: var(--modus-wc-color-base-200, #e8eaed) !important;
+        }
+        
         .dx-datagrid-table {
           border-top: none !important;
           border-left: none !important;
           border-right: none !important;
+          background-color: var(--modus-wc-color-base-200, #e8eaed) !important;
         }
         
         .dx-row {
           border-left: none !important;
           border-right: none !important;
-          background-color: #e8eaed !important;
+          background-color: var(--modus-wc-color-base-200, #e8eaed) !important;
         }
         
         .dx-datagrid-table .dx-row > td {
           padding: 0.25rem 0.75rem;
           font-weight: 600;
           font-size: 0.8125rem;
-          color: var(--modus-wc-color-gray-8, #464b52);
-          background-color: #e8eaed !important;
+          color: var(--modus-wc-color-base-content, #464b52) !important; // Theme-aware header text color
+          background-color: var(--modus-wc-color-base-200, #e8eaed) !important;
           border-bottom: none !important;
           border-color: transparent !important;
           position: relative; // For absolute positioning of indicators
           
           .dx-datagrid-text-content {
             background-color: transparent !important;
+            color: var(--modus-wc-color-base-content, #464b52) !important; // Ensure text content is theme-aware
+          }
+          
+          // Ensure all text elements in header cells are theme-aware
+          * {
+            color: var(--modus-wc-color-base-content, #464b52) !important;
           }
           
           .dx-column-indicators {
@@ -2258,68 +2312,97 @@ $transition-easing: ease;
             display: flex !important;
             align-items: center !important;
             padding-right: 0.25rem;
+            
+            // Ensure sort indicators are visible in dark mode
+            .dx-sort {
+              color: var(--modus-wc-color-primary, #0063a3) !important;
+            }
           }
         }
       }
       
       // Row styling
       .dx-datagrid-rowsview {
+        background-color: var(--modus-wc-color-base-100, #fff) !important;
+        
+        .dx-datagrid-content {
+          background-color: var(--modus-wc-color-base-100, #fff) !important;
+        }
+        
+        .dx-datagrid-table {
+          background-color: var(--modus-wc-color-base-100, #fff) !important;
+        }
+        
         .dx-row {
-          border-bottom: 1px solid #e0e1e3;
+          background-color: var(--modus-wc-color-base-100, #fff) !important; // Default row background
+          border-bottom: 1px solid var(--modus-wc-color-base-300, #e0e1e3) !important;
           cursor: pointer;
           transition: background-color 0.15s ease;
           
           &:hover {
-            background-color: #dcedf9 !important;
+            background-color: var(--modus-wc-color-base-200, #dcedf9) !important;
             
             td {
-              background-color: #dcedf9 !important;
+              background-color: var(--modus-wc-color-base-200, #dcedf9) !important;
             }
           }
           
           td {
             padding: 0.875rem 1rem;
             font-size: 0.875rem;
-            color: var(--modus-wc-color-gray-8, #464b52);
+            color: var(--modus-wc-color-base-content, #464b52) !important;
             vertical-align: middle;
+            background-color: var(--modus-wc-color-base-100, #fff) !important; // Ensure cell background matches row
+          }
+          
+          // Force data row backgrounds
+          &.dx-data-row,
+          &.dx-data-row td {
+            background-color: var(--modus-wc-color-base-100, #fff) !important;
           }
         }
         
         // Remove alternating row colors
         .dx-row-alt {
-          background-color: transparent;
+          background-color: transparent !important;
+          
+          td {
+            background-color: transparent !important;
+          }
         }
       }
       
       // Pager styling
       .dx-datagrid-pager {
         padding: 0.75rem 1rem;
-        background-color: #f5f6f8;
-        border-top: 1px solid #e0e1e3;
+        background-color: var(--modus-wc-color-base-100, #f5f6f8) !important;
+        border-top: 1px solid var(--modus-wc-color-base-300, #e0e1e3) !important;
+        color: var(--modus-wc-color-base-content, #252a2e) !important; // Pager text color
         
         .dx-page-sizes {
           .dx-selection {
-            background-color: var(--modus-wc-color-trimble-blue, #0063a3);
-            color: white;
+            background-color: var(--modus-wc-color-primary, #0063a3) !important;
+            color: var(--modus-wc-color-white, white) !important;
           }
         }
         
         .dx-pages .dx-page {
+          color: var(--modus-wc-color-base-content, #252a2e) !important; // Page number color
           &.dx-selection {
-            background-color: var(--modus-wc-color-trimble-blue, #0063a3);
-            color: white;
+            background-color: var(--modus-wc-color-primary, #0063a3) !important;
+            color: var(--modus-wc-color-white, white) !important;
           }
         }
       }
       
       // Sorting icons
       .dx-sort {
-        color: var(--modus-wc-color-trimble-blue, #0063a3);
+        color: var(--modus-wc-color-primary, #0063a3) !important;
       }
       
       // Border styling
       .dx-datagrid-borders > .dx-datagrid-total-footer {
-        border-top: 1px solid #e0e1e3;
+        border-top: 1px solid var(--modus-wc-color-base-300, #e0e1e3) !important;
       }
     }
   }
@@ -2387,9 +2470,9 @@ $transition-easing: ease;
     padding: 0.25rem 0.5rem;
     font-size: 0.7rem;
     font-weight: 500;
-    background-color: var(--modus-wc-color-gray-0, #e0e1e9) !important;
+    background-color: var(--modus-wc-color-base-200, #e0e1e9) !important;
     color: var(--modus-wc-color-gray-8, #464b52);
-    border: 1px solid var(--modus-wc-color-gray-2, #b7b9c3);
+    border: 1px solid var(--modus-wc-color-base-300, #b7b9c3);
     border-radius: 1rem; // Pill shape (fully rounded)
     line-height: 1.2;
     white-space: nowrap;
