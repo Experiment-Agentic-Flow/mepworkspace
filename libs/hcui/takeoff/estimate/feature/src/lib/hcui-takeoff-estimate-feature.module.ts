@@ -45,6 +45,7 @@ import { TakeoffAuditTrailComponent } from './components/takeoff-audit-trail/tak
 import { TakeoffContainerComponent } from './components/takeoff-container/takeoff-container.component';
 import { AdaptiveLayoutTakeoffContainerComponent } from './components/adaptive-layout-takeoff-container/adaptive-layout-takeoff-container.component';
 import { TakeoffItemToReplaceGridComponent } from './components/takeoff-item-to-replace-grid/takeoff-item-to-replace-grid.component';
+import { TakeoffAssemblyToReplaceGridComponent } from './components/takeoff-assembly-to-replace-grid/takeoff-assembly-to-replace-grid.component';
 import { TakeoffSelectedReplacementItemGridComponent } from './components/takeoff-selected-replacement-item-grid/takeoff-selected-replacement-item-grid.component';
 import { ReplaceSizeCellTemplateComponent } from './components/templates/replace-size-cell-template/replace-size-cell-template.component';
 import { ReplaceSizeEditCellTemplateComponent } from './components/templates/replace-size-edit-cell-template/replace-size-edit-cell-template.component';
@@ -114,7 +115,8 @@ import { CountLengthCellTemplateComponent } from '@hcworkspace/hcui/takeoff/shar
     MepNoDataPlaceholderComponent,
     AngularSplitModule,
     CountLengthCellTemplateComponent,
-    TakeoffReplaceAssemblyComponent
+    TakeoffReplaceAssemblyComponent,
+    TakeoffAssemblyToReplaceGridComponent
   ],
   declarations: [
     EstimateTakeoffComponent,

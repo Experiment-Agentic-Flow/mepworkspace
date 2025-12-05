@@ -119,7 +119,17 @@
     "title": "Remplacer l'assemblage",
     "closeButtonTooltip": "Fermer",
     "cancel": "Annuler",
-    "replaceButton": "Remplacer l'assemblage"
+    "replaceButton": "Remplacer l'assemblage",
+    "assemblyToReplace": "Assemblage à remplacer",
+    "grid": {
+      "takeoffType": "Type de décollage",
+      "count":"Nombre",
+      "length":"Longueur",
+      "lengthAndCount":"Nombre et longueur",
+      "assemblyDescription": "Description de l'assemblage",
+      "totalPrice": "Prix total",
+      "totalLabor": "Main d'œuvre totale (heures)"
+    }
   },
   "footer": {
     "nextSummary": "Suivant: Aperçu"
