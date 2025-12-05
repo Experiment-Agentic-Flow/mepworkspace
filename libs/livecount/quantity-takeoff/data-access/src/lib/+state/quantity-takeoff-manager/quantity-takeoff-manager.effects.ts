@@ -296,51 +296,8 @@ export class QuantityTakeoffManagerEffects {
     this.actions$.pipe(
       ofType(QuantityTakeoffManagerAction.updateTakeoffEntry),
       concatMap(({ itemToUpdate, propertyName, parentToUpdate }) => {
-        const propertyValue = itemToUpdate[propertyName];
-        const rawValue = propertyValue && typeof propertyValue === 'object' && 'value' in propertyValue 
-          ? propertyValue.value 
-          : propertyValue;
-        const serializedValue = typeof rawValue === 'string' ? rawValue : JSON.stringify(rawValue);
-
-        // Determine which API to call based on origin
-        const isManualTakeoff = itemToUpdate.origin === OriginType.manual;
-        const isElement = !!itemToUpdate.parentId;
-        
-        let apiCall$: Observable<boolean>;
-        
-        if (isManualTakeoff) {
-          // For manual takeoff: use applyTakeoffChanges with TakeoffItemPatch
-          const request: ManualTakeoffBatchModificationRequest = {
-            itemPatches: [{
-              id: itemToUpdate.id,
-              field: propertyName,
-              updatedValue: rawValue
-            }]
-          };
-          
-          // If we have a parent update (for element edits), include it
-          if (parentToUpdate) {
-            request.itemPatches.push({
-              id: parentToUpdate.id,
-              field: propertyName,
-              updatedValue: parentToUpdate[propertyName]
-            });
-          }
-          
-          apiCall$ = this.quantityTakeoffService.applyTakeoffChanges(request);
-        } else {
-          // For 3D model items: use updateTakeoffItem with ChangeSetUpdateRequest
-          const changeSetRequest: ChangeSetUpdateRequest = {
-            id: itemToUpdate.id,
-            estimateId: itemToUpdate.estimateId,
-            parentId: itemToUpdate.parentId ?? null,
-            changeset: {
-              fieldName: propertyName,
-              value: serializedValue,
-            },
-          };
-          apiCall$ = this.quantityTakeoffService.updateTakeoffItem(changeSetRequest);
-        }
+        // Determine API call based on item origin
+        const apiCall$ = this.buildUpdateApiCall(itemToUpdate, propertyName, parentToUpdate);
         
         return apiCall$.pipe(
           concatMap(async (result) => {
@@ -351,59 +308,12 @@ export class QuantityTakeoffManagerEffects {
             }
             
             // API succeeded - now update OPFS
-            let opfsSuccess: boolean;
-            
-            if (isElement) {
-              // Update element in OPFS
-              opfsSuccess = await this.quantityTakeoffOPFSService.updateEstimateElement(
-                itemToUpdate.id,
-                itemToUpdate.parentId,
-                propertyName,
-                itemToUpdate[propertyName]
-              );
-            } else {
-              // Update item in OPFS
-              opfsSuccess = await this.quantityTakeoffOPFSService.updateEstimateItem(
-                itemToUpdate.id,
-                propertyName,
-                itemToUpdate[propertyName]
-              );
-              
-              // If this is an itemType update, propagate to child elements
-              if (opfsSuccess && propertyName === 'itemType') {
-                const propagateSuccess = await this.quantityTakeoffOPFSService.updateEstimateElementOnItemTypeChange(
-                  itemToUpdate.id,
-                  propertyName,
-                  itemToUpdate[propertyName]
-                );
-                
-                if (!propagateSuccess) {
-                  return QuantityTakeoffManagerAction.updateTakeoffEntryFailure({
-                    error: new Error('Failed to propagate itemType change to child elements'),
-                  });
-                }
-              }
-            }
+            const opfsSuccess = await this.updateOPFSAfterEntryUpdate(itemToUpdate, propertyName, parentToUpdate);
             
             if (!opfsSuccess) {
               return QuantityTakeoffManagerAction.updateTakeoffEntryFailure({
                 error: new Error('Failed to update OPFS after takeoff entry update'),
               });
-            }
-            
-            // If we have a parent to update, update it in OPFS as well
-            if (parentToUpdate && isElement) {
-              const parentUpdateSuccess = await this.quantityTakeoffOPFSService.updateEstimateItem(
-                parentToUpdate.id,
-                propertyName,
-                parentToUpdate[propertyName]
-              );
-              
-              if (!parentUpdateSuccess) {
-                return QuantityTakeoffManagerAction.updateTakeoffEntryFailure({
-                  error: new Error('Failed to update parent in OPFS after element update'),
-                });
-              }
             }
             
             return QuantityTakeoffManagerAction.updateTakeoffEntrySuccess({ result: true });
@@ -413,4 +323,154 @@ export class QuantityTakeoffManagerEffects {
       })
     )
   );
+
+  /**
+   * Builds the appropriate API call based on item origin (manual vs 3D model)
+   */
+  private buildUpdateApiCall(
+    itemToUpdate: ConnectFileItem,
+    propertyName: string,
+    parentToUpdate?: ConnectFileItem
+  ): Observable<boolean> {
+    const isManualTakeoff = itemToUpdate.origin === OriginType.manual;
+    
+    if (isManualTakeoff) {
+      return this.buildManualTakeoffUpdateRequest(itemToUpdate, propertyName, parentToUpdate);
+    } else {
+      return this.build3DModelUpdateRequest(itemToUpdate, propertyName);
+    }
+  }
+
+  /**
+   * Builds API request for manual takeoff updates using applyTakeoffChanges
+   */
+  private buildManualTakeoffUpdateRequest(
+    itemToUpdate: ConnectFileItem,
+    propertyName: string,
+    parentToUpdate?: ConnectFileItem
+  ): Observable<boolean> {
+    const request: ManualTakeoffBatchModificationRequest = {
+      itemPatches: [
+        {
+          id: itemToUpdate.id,
+          field: propertyName,
+          updatedValue: this.extractPrimitiveValue(itemToUpdate[propertyName])
+        }
+      ]
+    };
+    
+    // If we have a parent update (for element edits), include it
+    if (parentToUpdate) {
+      request.itemPatches.push({
+        id: parentToUpdate.id,
+        field: propertyName,
+        updatedValue: this.extractPrimitiveValue(parentToUpdate[propertyName])
+      });
+    }
+    
+    return this.quantityTakeoffService.applyTakeoffChanges(request);
+  }
+
+  /**
+   * Builds API request for 3D model takeoff updates using updateTakeoffItem
+   * Note: The 3D model API expects all changeset values as serialized strings,
+   * unlike the manual takeoff API which accepts typed primitives
+   */
+  private build3DModelUpdateRequest(
+    itemToUpdate: ConnectFileItem,
+    propertyName: string
+  ): Observable<boolean> {
+    const propertyValue = itemToUpdate[propertyName];
+    const rawValue = this.extractPrimitiveValue(propertyValue);
+    const serializedValue = typeof rawValue === 'string' ? rawValue : JSON.stringify(rawValue);
+
+    // 3D model changeset API expects string representation
+    // Numbers are JSON.stringified, strings are passed as-is
+    const changeSetRequest: ChangeSetUpdateRequest = {
+      id: itemToUpdate.id,
+      estimateId: itemToUpdate.estimateId,
+      parentId: itemToUpdate.parentId ?? null,
+      changeset: {
+        fieldName: propertyName,
+        value: serializedValue,
+      },
+    };
+    
+    return this.quantityTakeoffService.updateTakeoffItem(changeSetRequest);
+  }
+
+  /**
+   * Extracts primitive value from PropertyDetail or returns the value as-is
+   */
+  private extractPrimitiveValue(propertyValue: any): string | number {
+    if (propertyValue && typeof propertyValue === 'object' && 'value' in propertyValue) {
+      return propertyValue.value;
+    }
+    return propertyValue;
+  }
+
+  /**
+   * Updates OPFS after successful API call, including parent updates if applicable
+   */
+  private async updateOPFSAfterEntryUpdate(
+    itemToUpdate: ConnectFileItem,
+    propertyName: string,
+    parentToUpdate?: ConnectFileItem
+  ): Promise<boolean> {
+    const isElement = !!itemToUpdate.parentId;
+    
+    // Update the item/element itself
+    const itemUpdateSuccess = await this.updateItemInOPFS(itemToUpdate, propertyName, isElement);
+    if (!itemUpdateSuccess) {
+      return false;
+    }
+    
+    // If itemType changed on a parent, propagate to children
+    if (!isElement && propertyName === 'itemType') {
+      const propagateSuccess = await this.quantityTakeoffOPFSService.updateEstimateElementOnItemTypeChange(
+        itemToUpdate.id,
+        propertyName,
+        itemToUpdate[propertyName]
+      );
+      
+      if (!propagateSuccess) {
+        return false;
+      }
+    }
+    
+    // Update parent if provided (element edits)
+    if (parentToUpdate && isElement) {
+      return await this.quantityTakeoffOPFSService.updateEstimateItem(
+        parentToUpdate.id,
+        propertyName,
+        parentToUpdate[propertyName]
+      );
+    }
+    
+    return true;
+  }
+
+  /**
+   * Updates a single item or element in OPFS
+   */
+  private async updateItemInOPFS(
+    item: ConnectFileItem,
+    propertyName: string,
+    isElement: boolean
+  ): Promise<boolean> {
+    if (isElement) {
+      return await this.quantityTakeoffOPFSService.updateEstimateElement(
+        item.id,
+        item.parentId,
+        propertyName,
+        item[propertyName]
+      );
+    } else {
+      return await this.quantityTakeoffOPFSService.updateEstimateItem(
+        item.id,
+        propertyName,
+        item[propertyName]
+      );
+    }
+  }
 }
