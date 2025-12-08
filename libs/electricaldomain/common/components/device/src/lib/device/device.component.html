@@ -17,10 +17,11 @@
                 <div *ngIf="showDeviceDetails()" class="device-details-container">
                     <div class="device-details-subcontainer">
                         <div class="device-text-input-container">
-                            <modus-text-input [id]="CircuitProtectionDeviceType[this.deviceType] + '_deviceName'"
-                                class="device-text-input" label="{{t('common.device.currentDevice')}}" read-only="true"
-                                value="{{getDeviceName()}}">
-                            </modus-text-input>
+                          <label class="device-text-input-label" for="{{CircuitProtectionDeviceType[this.deviceType] + '_deviceName'}}">
+                            {{t('common.device.currentDevice')}}
+                          </label>
+                          <input readonly="true" [id]="CircuitProtectionDeviceType[this.deviceType] + '_deviceName'" class="device-text-input"
+                            [value]="getDeviceName()" [title]="getDeviceName()" />
                         </div>
 
                         <div class="device-button-container">

@@ -122,6 +122,7 @@
     "replaceButton": "Remplacer l'assemblage",
     "searchForReplacementTitle": "Rechercher un remplacement",
     "assemblyToReplace": "Assemblage à remplacer",
+    "selectReplacement": "Remplacement sélectionné",
     "grid": {
       "takeoffType": "Type de décollage",
       "count":"Nombre",

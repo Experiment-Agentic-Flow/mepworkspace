@@ -75,17 +75,17 @@ describe('RepositoryById', () => {
     repositoryById.clear();
 
     expect(repositoryById.length).toEqual(0);
-    expect(repositoryById.firstOrDefault(rec => rec.id === '1')).toBeUndefined();
+    expect(repositoryById.find(rec => rec.id === '1')).toBeUndefined();
     repositoryById.forEach(() => {});
 
     repositoryById.load([{ id: '1', name: 'hello5', quantity: 10 }]);
   });
 
   it('should get firstOrDefault from repository', () => {
-    let found = repositoryById.firstOrDefault(rec => rec.id === '1');
+    let found = repositoryById.find(rec => rec.id === '1');
     expect(found).toBeTruthy();
 
-    found = repositoryById.firstOrDefault(rec => rec.id === '99');
+    found = repositoryById.find(rec => rec.id === '99');
     expect(found).toBeFalsy();
   });
 
@@ -110,7 +110,7 @@ describe('RepositoryById', () => {
     expect(repositoryByCode.length).toBe(0);
 
     repositoryById.forEach(() => {});
-    repositoryById.firstOrDefault(() => true);
+    repositoryById.find(() => true);
 
     expect(repositoryById.getAll().length).toEqual(5);
   });
