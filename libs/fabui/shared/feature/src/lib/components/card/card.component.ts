@@ -1,7 +1,7 @@
 import{  Component, CUSTOM_ELEMENTS_SCHEMA, input } from "@angular/core";
 import { ICard } from "@hcworkspace/fabui/shared/data-access";
 import { ModusWcBadge, ModusWcProgress } from '@trimble-oss/moduswebcomponents-angular';
-import { DxDataGridModule, DevExtremeModule } from "devextreme-angular";
+import { DxDataGridModule } from "devextreme-angular";
 
 
 /**
@@ -16,8 +16,7 @@ import { DxDataGridModule, DevExtremeModule } from "devextreme-angular";
   imports: [
     ModusWcBadge,
     ModusWcProgress,
-    DxDataGridModule,
-    DevExtremeModule
+    DxDataGridModule
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
