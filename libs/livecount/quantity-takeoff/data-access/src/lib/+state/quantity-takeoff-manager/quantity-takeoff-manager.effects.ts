@@ -30,7 +30,7 @@ export class QuantityTakeoffManagerEffects {
       concatMap(({ id, parentToUpdate }) => {
         const deleteRequest: ChangeSetUpdateRequest = {
           id,
-          estimateId: this.estimatesApi.selectedEstimateId() ?? '',
+          estimateId: this.estimatesApi.selectedEstimateId(),
           parentId: parentToUpdate?.id ?? null,
           isDeleted: true,
         };
