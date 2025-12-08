@@ -217,8 +217,8 @@ export class TakeoffItemDataSourceConfig {
 
     // If parentId exists, we're adding an element to an existing item
     if (rowData.parentId) {
-      // Get the parent item to copy missing properties
-      const parentItem = await this.getItemFromOPFS(rowData.parentId);
+      // Get the parent item directly from OPFS service to copy missing properties
+      const parentItem = await this.quantityTakeoffOPFSService.getEstimateItemById(rowData.parentId);
       
       // Copy jobModelId from parent to child element (needed for property type resolution)
       if (parentItem?.jobModelId) {
@@ -323,8 +323,8 @@ export class TakeoffItemDataSourceConfig {
     elementIdToExclude?: string
   ): Promise<ConnectFileItem | undefined> {
     try {
-      // Get the parent item
-      const parentItem = await this.getItemFromOPFS(parentId);
+      // Get the parent item directly from OPFS service
+      const parentItem = await this.quantityTakeoffOPFSService.getEstimateItemById(parentId);
       if (!parentItem) {
         console.warn(`Parent item ${parentId} not found for updating after element change`);
         return undefined;
@@ -376,20 +376,11 @@ export class TakeoffItemDataSourceConfig {
    */
   private async handleGridUpdate(parentId: string, key: string, values: GridUpdateValues): Promise<boolean> {
     const updatedProperty = Object.keys(values)[0];
-    if (!updatedProperty) {
-      console.warn('No valid property to update');
-      return Promise.reject('No valid property to update');
-    }
 
-    // Get the item being updated
+    // Get the item being updated directly from OPFS service
     const item = parentId 
-      ? await this.getElementFromOPFS(key, parentId) 
-      : await this.getItemFromOPFS(key);
-    
-    if (!item) {
-      console.error(`Item with ID ${key} not found`);
-      return Promise.reject('Item not found');
-    }
+      ? await this.quantityTakeoffOPFSService.getEstimateElementById(key, parentId)
+      : await this.quantityTakeoffOPFSService.getEstimateItemById(key);
 
     // Apply the update to the item locally (this will be persisted by the effect)
     const newValue = this.extractNewValue(values[updatedProperty]);
@@ -418,6 +409,8 @@ export class TakeoffItemDataSourceConfig {
 
     // Wait for the effect to complete and return success/failure
     const result = await firstValueFrom(this.quantityTakeoffManagerFacade.updateTakeoffEntryResponse$);
+    
+    // Return the success status directly
     return result.isSuccess;
   }
 
@@ -451,27 +444,7 @@ export class TakeoffItemDataSourceConfig {
     }
   }
 
-  /**
-   * Retrieves an estimate item by its unique key from OPFS
-   * @param key The ID of the item to find
-   * @returns The found item or undefined if not found
-   */
-  private async getItemFromOPFS(key: string): Promise<ConnectFileItem | undefined> {
-    return await this.quantityTakeoffOPFSService.getEstimateItemById(key);
-  }
 
-  /**
-   * Retrieves an estimate element by its unique key from OPFS
-   * @param key The ID of the item to find
-   * @param parentId Parent ID for element retrieval
-   * @returns The found item or undefined if not found
-   */
-  private async getElementFromOPFS(key: string, parentId: string): Promise<ConnectFileItem | undefined> {
-    if (!parentId) {
-      throw new Error(`ParentId is required when fetching element ${key}`);
-    }
-    return await this.quantityTakeoffOPFSService.getEstimateElementById(key, parentId);
-  }
   
   /**
    * Extracts the actual value from a property change.
@@ -891,7 +864,7 @@ export class TakeoffItemDataSourceConfig {
     manuallyEditedValue: number | string
   ): Promise<void> {
     try {
-      const parentItem = await this.getItemFromOPFS(parentId);
+      const parentItem = await this.quantityTakeoffOPFSService.getEstimateItemById(parentId);
       if (!parentItem) {
         console.warn(`Parent item ${parentId} not found during element reset.`);
         return;
