@@ -1,5 +1,6 @@
 <div *transloco="let t; read: 'mepGridViewsFeature.views'">
   <dx-menu
+    [disabled]="isWorkflowActive"
     (onItemClick)="onItemClick($event)"
     (onSubmenuShown)="onSubmenuShown()"
     (onSubmenuHidden)="onSubmenuHidden()"

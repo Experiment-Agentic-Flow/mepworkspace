@@ -3,6 +3,7 @@
     id="managePropertyButton"
     class="btn image-button"
     type="button"
+    [disabled]="isWorkflowActive"
     (click)="showManagePropertyPopup()"
   >
     <img src="assets/shared/images/column-property.svg" alt="" />
