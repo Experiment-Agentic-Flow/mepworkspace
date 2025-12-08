@@ -101,6 +101,13 @@ export class CompanyDetailsComponent implements OnDestroy, AfterViewInit {
     this.initForm();
 
     effect(() => {
+      if (this.applicationSettingsApi.companyDetailsError()) {
+        this.patchForm();
+        this.companyDetailsForm.markAsPristine();
+      }
+    });
+
+    effect(() => {
       this.companyDetailsModel = this.applicationSettingsApi.companyDetails();
 
       if (this.companyDetailsModel) {
@@ -248,7 +255,7 @@ export class CompanyDetailsComponent implements OnDestroy, AfterViewInit {
   }
 
   private setCompanyLogoPreview(companyLogoBase64: string, companyLogoMimeType: string): void {
-    // Validate MIME type matches allowed extensions    
+    // Validate MIME type matches allowed extensions
     const allowedMimeTypes = ['image/png', 'image/jpeg', 'image/jpg'];
 
     if (!allowedMimeTypes.includes(companyLogoMimeType)) {
