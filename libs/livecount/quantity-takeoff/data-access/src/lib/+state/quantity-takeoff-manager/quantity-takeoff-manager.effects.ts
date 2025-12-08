@@ -12,6 +12,7 @@ import { Objects3DIdentifier } from '../../models/objects-3D-Identifier';
 import { ConnectFileItem } from '../../models/connect-file-data.interface';
 import { ChangeSetUpdateRequest } from '../../models/change-set-details';
 import { ManualTakeoffBatchModificationRequest } from '../../models/manual-takeoff-batch-modification-request.interface';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 @Injectable()
 export class QuantityTakeoffManagerEffects {
@@ -19,7 +20,8 @@ export class QuantityTakeoffManagerEffects {
     private actions$: Actions,
     private quantityTakeoffService: QuantityTakeoffService,
     private quantityTakeoffOPFSService: QuantityTakeoffOPFSService,
-    private featureFlagsApi: FeatureFlagsApi
+    private featureFlagsApi: FeatureFlagsApi,
+    private estimatesApi: EstimatesApi
   ) {}
 
   delete3DTakeoffEntry$ = createEffect(() =>
@@ -28,7 +30,7 @@ export class QuantityTakeoffManagerEffects {
       concatMap(({ id, parentToUpdate }) => {
         const deleteRequest: ChangeSetUpdateRequest = {
           id,
-          estimateId: parentToUpdate?.estimateId ?? '',
+          estimateId: this.estimatesApi.selectedEstimateId() ?? '',
           parentId: parentToUpdate?.id ?? null,
           isDeleted: true,
         };
