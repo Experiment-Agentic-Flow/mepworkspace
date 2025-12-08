@@ -15,6 +15,7 @@ import { FeatureFlags } from '../../../../item-library-flags';
 export class ItemLibraryGridColumnDefinition {
   private readonly translocoService = inject(TranslocoService);
   private readonly featureFlagsApi = inject(FeatureFlagsApi);
+  
   private readonly isSupplierPricingEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
     FeatureFlags.TruEst_SupplierPricing_CustomItems
   );
@@ -392,22 +393,24 @@ export class ItemLibraryGridColumnDefinition {
       caption: this.translocoService.translate(`${featureScopeName}.columns.priceCode`),
       dataField: 'itemProps.upc',
       dataType: 'string',
-      setCellValue: (newData, value) => {
-        newData.itemProps = newData.itemProps || {};
-        newData.itemProps.upc = typeof value === 'string' ? value.trim() : value;
-      },
+      setCellValue: this.createPriceCodeSetter('upc'),
     });
   }
-  private get tsiCode() {
+  
+  private get tsiCode() { 
     return createColumnOptions({
       allowEditing: true,
       caption: this.translocoService.translate(`${featureScopeName}.columns.priceCode`),
       dataField: 'itemProps.tsi',
       dataType: 'string',
-      setCellValue: (newData, value) => {
-        newData.itemProps = newData.itemProps || {};
-        newData.itemProps.tsi = typeof value === 'string' ? value.trim() : value;
-      },
+      setCellValue: this.createPriceCodeSetter('tsi'),
     });
+  }
+
+  private createPriceCodeSetter(fieldName: 'upc' | 'tsi') {
+    return (newData, value) => {
+      newData.itemProps = newData.itemProps || {};
+      newData.itemProps[fieldName] = typeof value === 'string' ? value.trim() : value;
+    };
   }
 }
