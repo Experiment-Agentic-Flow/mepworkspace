@@ -243,7 +243,7 @@ describe('EditFormulaDefinitionComponent', () => {
     component.setUnit = 'sqft';
     expect(component.unitLogic.value).toEqual('sqft');
 
-    const formulaMetadata = new FormulaMetaData('');
+    const formulaMetadata = new FormulaMetaData();
     component.setMetaData = formulaMetadata;
     expect(component.errorMessage).toEqual('');
 

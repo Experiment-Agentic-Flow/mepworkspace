@@ -67,8 +67,8 @@ export class DataAccessService {
         budget: projectData.budget || 0,
         spent: projectData.spent || 0,
         completion: projectData.completion || 0,
-        startDate: projectData.startDate || new Date().toISOString(),
-        estimatedCompletion: projectData.estimatedCompletion || '',
+        startDate: projectData.startDate || new Date(),
+        estimatedCompletion: projectData.estimatedCompletion || new Date(),
         actualCompletion: projectData.actualCompletion,
         // Include all optional fields from projectData
         prefix: projectData.prefix,
@@ -127,9 +127,9 @@ export class DataAccessService {
         color: projectData.color || '#0e416c',
         settings: projectData.settings,
         permissions: projectData.permissions,
-        createdAt: new Date().toISOString(),
+        createdAt: new Date(),
         createdBy: 'current-user', // TODO: Get from auth service
-        lastModifiedAt: new Date().toISOString(),
+        lastModifiedAt: new Date(),
         lastModifiedBy: 'current-user', // TODO: Get from auth service
       };
       console.log('\nMockDataMode mode enabled - project creation simulated');
@@ -150,6 +150,46 @@ export class DataAccessService {
     projectData.status = projectData.status || ProjectStatus.Planning;
     projectData.priority = projectData.priority || ProjectPriority.Medium;
     projectData.materialType = projectData.materialType || 'mixed';
+    
+    // Ensure all date fields are in ISO 8601 format for API consistency
+    const dateFields: (keyof Project)[] = [
+      'startDate',
+      'endDate',
+      'estimatedCompletion',
+      'actualCompletion',
+      'contractStartDate',
+      'contractEndDate',
+      'fabricationStart',
+      'fabricationEnd',
+      'assemblyStart',
+      'assemblyEnd',
+      'qaStart',
+      'qaEnd',
+      'targetShippingDate',
+      'createdAt',
+      'lastModifiedAt',
+    ];
+    
+    dateFields.forEach((field) => {
+      const value = projectData[field];
+      if (value) {
+        // If it's a Date object, convert to ISO string
+        if (value instanceof Date) {
+          (projectData[field] as any) = value.toISOString();
+        }
+        // If it's a string, validate and normalize to ISO format
+        else if (typeof value === 'string') {
+          const parsed = new Date(value);
+          if (!isNaN(parsed.getTime())) {
+            (projectData[field] as any) = parsed.toISOString();
+          } else {
+            console.warn(`Invalid date value for ${field}:`, value);
+            delete projectData[field];
+          }
+        }
+      }
+    });
+    
     return projectData;
   }
 }
