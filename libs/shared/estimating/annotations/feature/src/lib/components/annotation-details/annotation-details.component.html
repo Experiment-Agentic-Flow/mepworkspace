@@ -232,7 +232,7 @@
           </thead>
           <tbody>
             @for (measurement of measurementsFollowingPathway(); track measurement.id) {
-              <tr>
+              <tr (mouseenter)="onMeasurementHover(measurement.id)" (mouseleave)="onMeasurementLeave()">
                 <td>
                   <span class="description-with-icon">
                     <span class="description-text">{{ measurement.description }}</span>

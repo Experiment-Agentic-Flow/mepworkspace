@@ -10,15 +10,16 @@ import { TakeoffItemGridConfig } from '../configuration/takeoff-item-grid-config
 import { QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { QuantityTakeoffManagerFacade } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { BehaviorSubject, Subject, takeUntil } from 'rxjs';
-import { filter, pairwise } from 'rxjs/operators';
+import { filter, pairwise, tap } from 'rxjs/operators';
 import { OriginType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { QuantityTakeoffGridExtensionMethods } from '../configuration/quantity-takeoff-grid-extension-methods';
 import { CellClickEvent } from 'devextreme/ui/data_grid';
 import { clearSelectedAnnotation } from '../../../constants/constants';
 import { cloneDeep } from 'lodash';
-import { QuantityTakeoffGridsInteractionService } from '../../../services/quantity-takeoff-grids-interaction.service';
+import { QuantityTakeoffGridsCoordinatorService } from '../../../services/quantity-takeoff-grids-coordinator.service';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AddTakeoffWorkflow } from '../../../models/add-takeoff-workflow.enum';
+import { QuantityTakeoffGridsNewRowManagementService } from '../../../services/quantity-takeoff-grids-new-row-management.service';
 
 @Component({
   selector: 'mep-quantity-takeoff-element-grid',
@@ -50,10 +51,14 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
   isItemRowSelected: boolean;
   doNotTriggerOnSelectionChanged = false;
 
+  private isGridDisposing = false;
+  private activeAddTakeoffWorkflow = AddTakeoffWorkflow.None;
+
   constructor(
     private gridConfig: TakeoffItemGridConfig,
     private quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade,
-    private quantityTakeoffGridsInteractionService: QuantityTakeoffGridsInteractionService
+    private quantityTakeoffGridsCoordinatorService: QuantityTakeoffGridsCoordinatorService,
+    private quantityTakeoffGridsNewRowManagementService: QuantityTakeoffGridsNewRowManagementService
   ) {
     this.setUpAddElementSubscription();
   }
@@ -85,8 +90,8 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
   ngOnChanges(changes: any) {
     if (
       changes.gridState &&
-      changes.gridState.currentValue &&
-      !this.isEqual(changes['gridState'].currentValue, changes['gridState'].previousValue)
+      (changes.gridState.isFirstChange() ||
+        !this.isEqual(changes.gridState.currentValue, changes.gridState.previousValue))
     ) {
       this.setGridState();
     }
@@ -102,19 +107,8 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
     this.elementGrid.dxGrid?.instance.on('cellClick', this.onCellClick);
   }
 
-  ngOnDestroy() {
-    this.unsubscribe$.next();
-  }
-
   private setGridState() {
     this.elementGrid.dxGrid?.instance.state(this.gridState);
-    this.gridState?.columns?.forEach((col) => {
-      this.elementGrid.dxGrid?.instance.columnOption(
-        col.dataField,
-        'width',
-        col.visibleWidth === 'auto' ? col.width : col.visibleWidth
-      );
-    });
   }
 
   private setUpGridOptions() {
@@ -155,11 +149,13 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
     this.gridOptions.onRowUpdating = (e) => this.onRowUpdating(e);
     this.gridOptions.onRowUpdated = (e) => this.onRowUpdated(e);
     this.gridOptions.onEditingStart = (e) => this.onEditingStart(e);
+    this.gridOptions.onEditorPreparing = (e) => this.onEditorPreparing(e);
     this.gridOptions.onCellPrepared = (e) => this.onCellPrepared(e);
     this.gridOptions.onInitNewRow = (e) => this.onInitNewRow(e);
     this.gridOptions.onToolbarPreparing = (e) => {
       e.toolbarOptions.visible = false;
     };
+    this.gridOptions.onDisposing = (e) => this.onGridDisposing(e);
   }
 
   private onInitNewRow(e): void {
@@ -177,18 +173,20 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
     if (this.selectedRow?.origin === OriginType.model3D || this.selectedRow?.origin === OriginType.varies) {
       e.data.jobModelId = this.selectedRow.jobModelId;
     }
+
+    this.quantityTakeoffGridsNewRowManagementService.setNewRowGridInstance(this.elementGrid.dxGrid.instance);
   }
 
   private onEditingStart(e): void {
-    if (!!e.data?.[e.column.name]?.hasAnnotation) {
-      e.cancel = true;
-    }
+    this.quantityTakeoffGridsCoordinatorService.preventGridsEditingCellIfAnnotated(e);
+  }
+
+  private onEditorPreparing(e): void {
+    this.quantityTakeoffGridsNewRowManagementService.validateNewRow(e);
   }
 
   private onCellPrepared(e): void {
-    if (e.data?.[e.column.name]?.hasAnnotation) {
-      e.cellElement.classList.add('read-only-cell');
-    }
+    this.quantityTakeoffGridsCoordinatorService.makeCellsReadOnlyIfAnnotated(e);
   }
 
   private onRowUpdating(e): void {
@@ -198,6 +196,17 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
 
   private onRowUpdated(e): void {
     this.elementUpdated.emit(e.key);
+  }
+
+  private onGridDisposing(e): void {
+    this.isGridDisposing = true;
+    const changes = e.component.option('editing').changes;
+    const newRowActive = changes.some((change) => change.type === 'insert');
+
+    if (newRowActive) {
+      this.quantityTakeoffGridsNewRowManagementService.cancelNewRowChanges();
+      this.quantityTakeoffGridsCoordinatorService.setActiveAddTakeoffWorkflow(AddTakeoffWorkflow.None);
+    }
   }
 
   private buildStore() {
@@ -262,7 +271,7 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
   }
 
   private setUpAddElementSubscription(): void {
-    this.quantityTakeoffGridsInteractionService.addElementToGrid$
+    this.quantityTakeoffGridsCoordinatorService.addElementToGrid$
       .pipe(
         filter((parentId) => parentId === this.id),
         takeUntilDestroyed()
@@ -271,28 +280,27 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
         this.handleAddManualElementToItem();
       });
 
-    this.quantityTakeoffGridsInteractionService.commitAddedElement$
-      .pipe(
-        filter((parentId) => parentId === this.id),
-        takeUntilDestroyed()
-      )
-      .subscribe(() => {
-        this.elementGrid.dxGrid.instance.saveEditData();
-      });
-
-    this.quantityTakeoffGridsInteractionService.activeAddTakeoffWorkflow$
+    this.quantityTakeoffGridsCoordinatorService.activeAddTakeoffWorkflow$
       .pipe(
         pairwise(),
+        tap(([_, currentWorkflow]) => {
+          this.activeAddTakeoffWorkflow = currentWorkflow;
+        }),
         filter(
           ([previousWorkflow, currentWorkflow]) =>
             previousWorkflow === AddTakeoffWorkflow.AddElement &&
             currentWorkflow === AddTakeoffWorkflow.None &&
-            this.elementGrid.dxGrid.instance.option('editing.mode') === 'batch'
+            this.elementGrid.dxGrid.instance.option('editing.mode') === 'batch' &&
+            !this.isGridDisposing
         ),
         takeUntilDestroyed()
       )
       .subscribe(() => {
         this.elementGrid.dxGrid.instance.option('editing.mode', 'cell');
       });
+  }
+
+  ngOnDestroy() {
+    this.unsubscribe$.next();
   }
 }

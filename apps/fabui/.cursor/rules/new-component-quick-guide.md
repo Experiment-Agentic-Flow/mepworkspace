@@ -36,8 +36,8 @@ Corsa_YourArea_YourFeature: true,  // Enabled for dev
 
 ```bash
 npx nx g @nx/angular:component your-component \
-  --project=fabui-learning-feature \
-  --path=libs/fabui/learning/feature/src/lib/components \
+  --project=fabui-sandbox-feature \
+  --path=libs/fabui/sandbox/feature/src/lib/components \
   --standalone=true \
   --changeDetection=OnPush \
   --style=scss
@@ -104,7 +104,7 @@ Quick sanity check before you commit:
 - [ ] Component has `showFeature` signal
 - [ ] Template wrapped with `@if (showFeature())`
 - [ ] Template has `@else` fallback
-- [ ] No linter errors (`npx nx lint fabui-learning-feature`)
+- [ ] No linter errors (`npx nx lint fabui-sandbox-feature`)
 
 ---
 
@@ -187,8 +187,8 @@ Corsa_Planner_Timeline: true,  // Timeline visible during development
 ### 2. Component Generation
 ```bash
 npx nx g @nx/angular:component planner-timeline \
-  --project=fabui-learning-feature \
-  --path=libs/fabui/learning/feature/src/lib/components/planner \
+  --project=fabui-sandbox-feature \
+  --path=libs/fabui/sandbox/feature/src/lib/components/planner \
   --standalone=true
 ```
 

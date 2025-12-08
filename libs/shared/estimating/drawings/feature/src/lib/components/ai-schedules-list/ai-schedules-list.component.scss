@@ -1,0 +1,29 @@
+@use 'trimbleThemes/theme.scss' as *;
+
+:host ::ng-deep .dx-treeview-toggle-item-visibility {
+  display: none !important;
+  width: 0 !important;
+  flex-basis: 0 !important;
+}
+
+:host ::ng-deep .dx-checkbox-icon {
+  font-weight: 400;
+  font-size: 14px;
+}
+
+:host ::ng-deep .dx-treeview > .dx-treeview-node-container {
+  padding-left: 0px !important;
+}
+
+:host ::ng-deep .dx-treeview-node-container .dx-treeview-node {
+  padding-left: 0; 
+}
+
+:host ::ng-deep .dx-treeview-item {
+  padding: 0 0 3px 0;
+  gap: 4px;
+}
+
+:host ::ng-deep .dx-treeview-expander-icon-stub {
+  width: 14px;
+}

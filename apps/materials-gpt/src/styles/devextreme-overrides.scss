@@ -32,7 +32,8 @@
   }
 
   .dx-column-indicators {
-    margin-top: 17px;
+    margin-top: 15px;
+    padding-right: 16px;
   }
 }
 
@@ -308,3 +309,12 @@
   white-space: normal;
 }
 // DevExtreme Popup Override
+
+.dx-menu-base.dx-overlay-content .dx-scrollable {
+  border: none;
+}
+
+.dx-context-menu .dx-menu-no-icons > .dx-menu-item-wrapper > .dx-menu-item > .dx-menu-item-content .dx-menu-item-text {
+  padding-inline-start: 8px;
+  padding-inline-end: 8px;
+}

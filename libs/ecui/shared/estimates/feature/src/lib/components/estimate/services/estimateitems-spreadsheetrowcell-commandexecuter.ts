@@ -46,17 +46,20 @@ import { CostCategory } from "@hcworkspace/ecui/shared/cost-types/model";
 import { SpreadsheetRowCellCommandNames } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { ModifyCellsCommand } from './modify-cells-command';
 import { CombineLikeItemsCommand } from './combine-like-items-command';
+import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 
 export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellCommandExecuter {
   private readonly _modalAdapters: ModalAdapter[];
   parentItemId: string;
   private modifyCellsCommand: ModifyCellsCommand;
   private combineLikeItemCommand: CombineLikeItemsCommand;
-  
+  private unitRepository: UnitRepository;
+
   constructor(
     viewState: ViewState,
     clipboard: SpreadsheetClipboard,
     undoRedoStack: UndoRedoStack,
+    unitRepository: UnitRepository,
     snackbarService: SnackbarService,
     translation: TranslocoService,
     modalAdapters: ModalAdapter[],
@@ -72,6 +75,8 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
       translation,
       userAppSettingManager
     );
+
+    this.unitRepository = unitRepository;
     this.viewState = viewState;
     this.clipboard = clipboard;
     this.snackbarService = snackbarService;
@@ -958,7 +963,7 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
     if (fieldName === CostItem.nameof("labEqDatabaseId")) {
       match = estimate.labEqDatabases?.getByKey(value) != undefined;
     } else if (fieldName === CostItem.nameof("labEqDatabaseName")) {
-        match = estimate.labEqDatabases?.any(db => db.name === value);
+        match = estimate.labEqDatabases?.some(db => db.name === value);
     } else if (costItem && (costItem.costCategory === CostCategory.Labor || costItem.costCategory === CostCategory.Equipment)) {
       const isEquipment = costItem.costCategory === CostCategory.Equipment;
       if (fieldName === CostItem.nameof("code")) {
@@ -1521,7 +1526,7 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
   //=============================================================================
   public queryModifyCells(state: CommandState, arg?: any): boolean {
     if ( ! this.modifyCellsCommand) {
-      this.modifyCellsCommand = new ModifyCellsCommand(this.viewState, this.undoRedoStack, this.translation, this._modalAdapters);
+      this.modifyCellsCommand = new ModifyCellsCommand(this.viewState, this.undoRedoStack, this.unitRepository, this.translation, this._modalAdapters);
     }
     
     return this.modifyCellsCommand.queryCommand(state, arg);
@@ -1532,7 +1537,7 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
   //=============================================================================
   public executeModifyCells(arg?: any): boolean {
     if ( ! this.modifyCellsCommand) {
-      this.modifyCellsCommand = new ModifyCellsCommand(this.viewState, this.undoRedoStack, this.translation, this._modalAdapters);
+      this.modifyCellsCommand = new ModifyCellsCommand(this.viewState, this.undoRedoStack, this.unitRepository, this.translation, this._modalAdapters);
     }
     
     return this.modifyCellsCommand.executeCommand(arg);

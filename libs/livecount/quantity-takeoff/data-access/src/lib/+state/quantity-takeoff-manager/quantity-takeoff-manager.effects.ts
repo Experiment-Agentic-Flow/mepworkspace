@@ -9,6 +9,10 @@ import { DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
 import { QuantityTakeoffOPFSService } from '../../services/quantity-takeoff-opfs.service';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { Objects3DIdentifier } from '../../models/objects-3D-Identifier';
+import { ConnectFileItem } from '../../models/connect-file-data.interface';
+import { ChangeSetUpdateRequest } from '../../models/change-set-details';
+import { ManualTakeoffBatchModificationRequest } from '../../models/manual-takeoff-batch-modification-request.interface';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 @Injectable()
 export class QuantityTakeoffManagerEffects {
@@ -16,23 +20,45 @@ export class QuantityTakeoffManagerEffects {
     private actions$: Actions,
     private quantityTakeoffService: QuantityTakeoffService,
     private quantityTakeoffOPFSService: QuantityTakeoffOPFSService,
-    private featureFlagsApi: FeatureFlagsApi
+    private featureFlagsApi: FeatureFlagsApi,
+    private estimatesApi: EstimatesApi
   ) {}
 
   delete3DTakeoffEntry$ = createEffect(() =>
     this.actions$.pipe(
       ofType(QuantityTakeoffManagerAction.itemDelete),
-      concatMap((action) =>
-        this.quantityTakeoffService.updateTakeoffItem(action.deleteRequest).pipe(
-          map(() => {
-            // Set quantityTakeoffIds to undefined - annotation linking not applicable for 3D takeoffs
-            return QuantityTakeoffManagerAction.takeoffEntryDeleteSuccess({ quantityTakeoffIds: undefined });
+      concatMap(({ id, parentToUpdate }) => {
+        const deleteRequest: ChangeSetUpdateRequest = {
+          id,
+          estimateId: this.estimatesApi.selectedEstimateId(),
+          parentId: parentToUpdate?.id ?? null,
+          isDeleted: true,
+        };
+
+        return this.quantityTakeoffService.updateTakeoffItem(deleteRequest).pipe(
+          concatMap(async (result) => {
+            if (!result) {
+              return QuantityTakeoffManagerAction.takeoffEntryDeleteFailure({
+                error: new Error('Failed to delete 3D takeoff entry'),
+              });
+            }
+            
+            // API succeeded - now perform OPFS cleanup
+            const opfsSuccess = await this.quantityTakeoffOPFSService.performTakeoffDeletion(id, parentToUpdate);
+            
+            if (!opfsSuccess) {
+              return QuantityTakeoffManagerAction.takeoffEntryDeleteFailure({
+                error: new Error('Failed to update OPFS after 3D takeoff deletion'),
+              });
+            }
+            
+            return QuantityTakeoffManagerAction.takeoffEntryDeleteSuccess();
           }),
           catchError((error) => {
             return of(QuantityTakeoffManagerAction.takeoffEntryDeleteFailure({ error }));
           })
-        )
-      )
+        );
+      })
     )
   );
 
@@ -192,7 +218,7 @@ export class QuantityTakeoffManagerEffects {
     this.actions$.pipe(
       ofType(QuantityTakeoffManagerAction.addTakeoffEntry),
       switchMap(({ manualTakeoffEntries, parentToUpdate }) =>
-        this.quantityTakeoffService.addManualTakeoffEntries(manualTakeoffEntries).pipe(
+        this.quantityTakeoffService.applyTakeoffChanges({ itemsToUpsert: manualTakeoffEntries }).pipe(
           switchMap(async (apiSuccess) => {
             if (!apiSuccess) {
               return QuantityTakeoffManagerAction.addTakeoffEntryFailure({
@@ -230,22 +256,41 @@ export class QuantityTakeoffManagerEffects {
   deleteManualTakeoff$ = createEffect(() =>
     this.actions$.pipe(
       ofType(QuantityTakeoffManagerAction.deleteManualTakeoff),
-      switchMap(({ id }) =>
-        this.quantityTakeoffService.deleteManualTakeoffEntry(id).pipe(
-          map((result) => {
+      concatMap(({ id, parentToUpdate }) => {
+        // Build the request for the API
+        // Only include parentToUpdate if it's a manual item (manual origin AND no jobModelId)
+        const itemsToUpsert = 
+          parentToUpdate?.origin === OriginType.manual && !parentToUpdate.jobModelId
+            ? [parentToUpdate]
+            : undefined;
+        
+        const request: ManualTakeoffBatchModificationRequest = {
+          idToDelete: id,
+          itemsToUpsert
+        };
+        
+        return this.quantityTakeoffService.applyTakeoffChanges(request).pipe(
+          concatMap(async (result) => {
             if (!result) {
               return QuantityTakeoffManagerAction.takeoffEntryDeleteFailure({
                 error: new Error('Failed to delete manual takeoff entry'),
               });
             }
-            // Set quantityTakeoffIds to undefined for now
-            // In the future, quantityTakeoffIds should be set to relevant ids 
-            // when implementing annotation delete as part of manual takeoff deletion
-            return QuantityTakeoffManagerAction.takeoffEntryDeleteSuccess({ quantityTakeoffIds: undefined });
+            
+            // API succeeded - now perform OPFS cleanup with parent update
+            const opfsSuccess = await this.quantityTakeoffOPFSService.performTakeoffDeletion(id, parentToUpdate);
+            
+            if (!opfsSuccess) {
+              return QuantityTakeoffManagerAction.takeoffEntryDeleteFailure({
+                error: new Error('Failed to update OPFS after manual takeoff deletion'),
+              });
+            }
+            
+            return QuantityTakeoffManagerAction.takeoffEntryDeleteSuccess();
           }),
           catchError((error) => of(QuantityTakeoffManagerAction.takeoffEntryDeleteFailure({ error })))
-        )
-      )
+        );
+      })
     )
   );
 }

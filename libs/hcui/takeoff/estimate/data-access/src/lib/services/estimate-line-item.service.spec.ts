@@ -492,6 +492,8 @@ describe('EstimateLineItemService', () => {
       workBreakdown2: 'workBreakdown2',
       workBreakdown3: 'workBreakdown3',
       workBreakdown4: 'workBreakdown4',
+      workBreakdown5: 'workBreakdown5',
+      workBreakdown6: 'workBreakdown6',
     };
 
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
@@ -512,6 +514,8 @@ describe('EstimateLineItemService', () => {
           workBreakdown2: estimateLineItem.workBreakdown2,
           workBreakdown3: estimateLineItem.workBreakdown3,
           workBreakdown4: estimateLineItem.workBreakdown4,
+          workBreakdown5: estimateLineItem.workBreakdown5,
+          workBreakdown6: estimateLineItem.workBreakdown6,
         },
       ],
       estimateId: '123',
@@ -804,6 +808,8 @@ describe('EstimateLineItemService', () => {
       workBreakdown2: { value: 'WBS2', action: WbsUpdateAction.Set },
       workBreakdown3: { value: 'WBS3', action: WbsUpdateAction.Set },
       workBreakdown4: { value: 'WBS4', action: WbsUpdateAction.Set },
+      workBreakdown5: { value: 'WBS5', action: WbsUpdateAction.Set },
+      workBreakdown6: { value: 'WBS6', action: WbsUpdateAction.Set },
     };
 
     const results = [];
@@ -822,6 +828,8 @@ describe('EstimateLineItemService', () => {
       WorkBreakdown2: wbsUpdateRequest.workBreakdown2,
       WorkBreakdown3: wbsUpdateRequest.workBreakdown3,
       WorkBreakdown4: wbsUpdateRequest.workBreakdown4,
+      WorkBreakdown5: wbsUpdateRequest.workBreakdown5,
+      WorkBreakdown6: wbsUpdateRequest.workBreakdown6,
     });
 
     request.flush(true);

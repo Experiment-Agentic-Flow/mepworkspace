@@ -1,7 +1,7 @@
 import { SUPPLY_FEATURE_KEY } from '@hcworkspace/electricaldomain/supply/data-access';
 import { ActionReducerMap, ActionReducer, MetaReducer, Action, State } from '@ngrx/store';
 import * as fromRouter from '@ngrx/router-store';
-import * as LogRocket from 'logrocket';
+import LogRocket from 'logrocket';
 import createNgrxMiddleware from 'logrocket-ngrx';
 import { MEP_AUTHENTICATE_FEATURE_KEY } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 

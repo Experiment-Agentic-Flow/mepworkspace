@@ -6,7 +6,7 @@ import { ModifyCellsComponent } from './modify-cells.component';
 import { DataType, FieldInfo } from '@hcworkspace/ecui/utils-common-model';
 import { HttpClientModule } from '@angular/common/http';
 import { ModifyCellsCellData, ModifyCellsOperation, ModifyCellsState } from './modify-cells-model';
-import { KeyboardEventKey, ModalAdapter, TestHelper, TextInputLogic, TextInputLogicMode, UiCommonModule } from '@hcworkspace/ecui/ui-common';
+import { KeyboardEventKey, ModalAdapter, TestHelper, TextInputLogic, TextInputLogicMode, UiCommonModule, UnitSearchProvider } from '@hcworkspace/ecui/ui-common';
 import { FormatParse } from '@hcworkspace/ecui/utils-common';
 
 describe(ModifyCellsComponent.name, () => {
@@ -215,6 +215,32 @@ describe(ModifyCellsComponent.name, () => {
     component.showContentErrorMessage = true;
     component.onInputTextChanged();
     expect(spy).toHaveBeenCalledTimes(1);
+  });
+
+  it('should onAutoCompleteSelected', () => {
+    const spy = jest.spyOn(component, "setModalStyle");
+
+    component.showContentErrorMessage = false;
+    component.onAutoCompleteSelected(undefined);
+    expect(spy).toHaveBeenCalledTimes(0);
+
+    component.showContentErrorMessage = true;
+    component.onAutoCompleteSelected(undefined);
+    expect(spy).toHaveBeenCalledTimes(1);
+  });
+
+  it('should onAutoCompleteEntered', () => {
+    let unitSearchProvider = new UnitSearchProvider();
+    unitSearchProvider.setItems([ {code: "ft"}, {code: "sqft"} ]);
+    component.modifyCellsState.searchProvider = unitSearchProvider;
+
+    component.textInputLogic.setValueDirect("ft");
+    component.onAutoCompleteEntered();
+    expect(component.textInputLogic.errorCode).toBeFalsy();
+
+    component.textInputLogic.setValueDirect("cuft");
+    component.onAutoCompleteEntered();
+    expect(component.textInputLogic.errorCode).toBeTruthy();
   });
 
   it('should onOperationChanged', () => {

@@ -104,7 +104,8 @@ describe(ModelsEffects.name, () => {
         },
       ];
       const serviceSpy = jest.spyOn(serviceStub, 'loadModels').mockReturnValue(of(modelList));
-      actions = hot('-a-|', { a: ModelsActions.loadModels({ estimateId: 'estimateId' }) });
+      const includeFileDownloadURL = true;
+      actions = hot('-a-|', { a: ModelsActions.loadModels({ estimateId: 'estimateId', includeFileDownloadURL: includeFileDownloadURL  }) });
       const expected = hot('-a-|', {
         a: ModelsActions.modelsLoaded({ models: modelList }),
       });
@@ -113,7 +114,8 @@ describe(ModelsEffects.name, () => {
     });
 
     it('should emit an error action when there has been error retrieving models', () => {
-      actions = hot('a', { a: ModelsActions.loadModels({ estimateId: 'estimateId' }) });
+      const includeFileDownloadURL = true;
+      actions = hot('a', { a: ModelsActions.loadModels({ estimateId: 'estimateId', includeFileDownloadURL: includeFileDownloadURL }) });
 
       const serviceStub = TestBed.inject(ModelsService);
       jest.spyOn(serviceStub, 'loadModels').mockReturnValue(throwError('test-error'));

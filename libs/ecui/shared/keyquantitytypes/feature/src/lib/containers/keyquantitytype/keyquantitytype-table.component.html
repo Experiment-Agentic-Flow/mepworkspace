@@ -17,7 +17,7 @@
 <div class="container" [style.height]="'calc(100vh - 120px)'" style="overflow:auto;" >
   <twineworkspace-table
     id="keyquantitytype-table"
-    [isDisableButton]="disableCreateButton"
+    [isDisableButton]="disableCreateButton()"
     [emptyStateData]="emptyStateData"
     tableTitle=""
     buttonText="{{ tl('addButton') }}"
