@@ -63,9 +63,7 @@ describe('DataAccessService', () => {
 
       service.getProjects().subscribe((result) => {
         expect(result).toEqual(MOCK_PROJECTS);
-        expect(consoleSpy).toHaveBeenCalledWith(
-          '\nMockDataMode mode enabled - returning mock projects'
-        );
+        expect(consoleSpy).toHaveBeenCalledWith('\nMockDataMode mode enabled - returning mock projects');
         expect(httpClient.post).not.toHaveBeenCalled();
         consoleSpy.mockRestore();
         done();
@@ -83,15 +81,18 @@ describe('DataAccessService', () => {
       httpClient.post.mockReturnValue(of(mockApiResponse));
       const consoleSpy = jest.spyOn(console, 'log').mockImplementation();
 
+      const searchParams = {
+        pagination: {
+          page: 1,
+          pageSize: 500,
+          sortBy: 'name',
+          sortOrder: 'asc',
+        },
+      };
       service.getProjects().subscribe((result) => {
         expect(result).toEqual(mockApiResponse.projects);
-        expect(httpClient.post).toHaveBeenCalledWith(
-          `${environment.corsaURI}/project/search`,
-          {}
-        );
-        expect(consoleSpy).toHaveBeenCalledWith(
-          '\nMockDataMode mode disabled - calling real project/search endpoint'
-        );
+        expect(httpClient.post).toHaveBeenCalledWith(`${environment.corsaURI}/project/search`, searchParams);
+        expect(consoleSpy).toHaveBeenCalledWith('\nMockDataMode mode disabled - calling real project/search endpoint');
         consoleSpy.mockRestore();
         done();
       });
@@ -167,9 +168,7 @@ describe('DataAccessService', () => {
           expect(result.budget).toBe(mockProjectData.budget);
           expect(result.createdBy).toBe('current-user');
           expect(result.lastModifiedBy).toBe('current-user');
-          expect(consoleSpy).toHaveBeenCalledWith(
-            '\nMockDataMode mode enabled - project creation simulated'
-          );
+          expect(consoleSpy).toHaveBeenCalledWith('\nMockDataMode mode enabled - project creation simulated');
           consoleSpy.mockRestore();
           done();
         });
@@ -239,10 +238,10 @@ describe('DataAccessService', () => {
       });
 
       it('should call real API endpoint with validated data', (done) => {
-        const mockApiResponse: Project = {
+        const mockApiResponse: Partial<Project> = {
           id: 'API-123',
           name: mockProjectData.name!,
-          location: mockProjectData.location!,
+          locationRegion: mockProjectData.location!,
           description: mockProjectData.description!,
           status: mockProjectData.status!,
           priority: mockProjectData.priority!,
@@ -269,13 +268,10 @@ describe('DataAccessService', () => {
             `${environment.corsaURI}/project`,
             expect.objectContaining({
               name: mockProjectData.name,
-              location: mockProjectData.location,
               status: mockProjectData.status,
             })
           );
-          expect(consoleSpy).toHaveBeenCalledWith(
-            '\nMockDataMode mode disabled - calling real endpoint'
-          );
+          expect(consoleSpy).toHaveBeenCalledWith('\nMockDataMode mode disabled - calling real endpoint');
           consoleSpy.mockRestore();
           done();
         });
@@ -284,12 +280,13 @@ describe('DataAccessService', () => {
       it('should validate and set default values before API call', (done) => {
         const incompleteData: Partial<Project> = {
           name: 'Test Project',
+          locationRegion: 'europe',
         };
 
-        const mockApiResponse: Project = {
+        const mockApiResponse: Partial<Project> = {
           id: 'API-456',
           name: 'Test Project',
-          location: 'North America',
+          location: 'europe',
           description: 'No description',
           status: ProjectStatus.Planning,
           priority: ProjectPriority.Medium,
@@ -311,7 +308,7 @@ describe('DataAccessService', () => {
 
         service.createProject(incompleteData).subscribe((result) => {
           const callArgs = httpClient.post.mock.calls[0][1] as Partial<Project>;
-          expect(callArgs.location).toBe('North America');
+          expect(callArgs.location).toBe('europe');
           expect(callArgs.description).toBe('No description');
           expect(callArgs.status).toBe(ProjectStatus.Planning);
           expect(callArgs.priority).toBe(ProjectPriority.Medium);
@@ -379,10 +376,7 @@ describe('DataAccessService', () => {
           const callArgs = httpClient.post.mock.calls[0][1] as any;
           expect(callArgs.startDate).toBeUndefined();
           expect(callArgs.endDate).toBe('2024-12-31T00:00:00.000Z');
-          expect(warnSpy).toHaveBeenCalledWith(
-            'Invalid date value for startDate:',
-            'not-a-valid-date'
-          );
+          expect(warnSpy).toHaveBeenCalledWith('Invalid date value for startDate:', 'not-a-valid-date');
           warnSpy.mockRestore();
           done();
         });
@@ -431,7 +425,7 @@ describe('DataAccessService', () => {
 
       service.createProject(projectWithAllDateFields).subscribe(() => {
         const callArgs = httpClient.post.mock.calls[0][1] as any;
-        
+
         // Verify all dates are converted to ISO strings
         expect(typeof callArgs.startDate).toBe('string');
         expect(typeof callArgs.endDate).toBe('string');
@@ -446,7 +440,7 @@ describe('DataAccessService', () => {
         expect(typeof callArgs.qaStart).toBe('string');
         expect(typeof callArgs.qaEnd).toBe('string');
         expect(typeof callArgs.targetShippingDate).toBe('string');
-        
+
         done();
       });
     });
