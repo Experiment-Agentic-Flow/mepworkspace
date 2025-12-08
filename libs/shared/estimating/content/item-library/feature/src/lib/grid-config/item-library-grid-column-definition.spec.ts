@@ -36,7 +36,9 @@ describe('ItemLibraryGridColumnDefinition', () => {
       ],
     });
 
-    subject = TestBed.inject(ItemLibraryGridColumnDefinition);
+    TestBed.runInInjectionContext(() => {
+      subject = TestBed.inject(ItemLibraryGridColumnDefinition);
+    });
   });
 
   const getColumn = (dataField: string) => {
