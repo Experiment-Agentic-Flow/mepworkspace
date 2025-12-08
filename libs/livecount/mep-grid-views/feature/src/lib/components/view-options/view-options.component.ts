@@ -1,4 +1,4 @@
-import { Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { Subject } from 'rxjs';
 import { filter, takeUntil } from 'rxjs/operators';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
@@ -30,6 +30,7 @@ export class ViewOptionsComponent implements OnInit, OnDestroy {
 
   @Output() discardViewChanges = new EventEmitter();
   @Output() saveViewChanges = new EventEmitter();
+  @Input() disabled = false;
 
   constructor(
     private stateService: StateService,

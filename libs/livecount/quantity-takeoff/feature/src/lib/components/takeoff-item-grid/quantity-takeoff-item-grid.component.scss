@@ -134,3 +134,9 @@
     width: 96px;
   }
 }
+
+svg-icon.disabled {
+  opacity: 0.5;
+  filter: grayscale(100%);
+  pointer-events: none;
+}

@@ -126,6 +126,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   activePropertyDefinitionsWithIds: ActivePropertiesInfo[];
   groupingDefinitionsChanged: boolean = false;
   minCountValue = 0;
+  isAddTakeoffWorkflowActive = false;
 
   constructor(
     private gridConfig: TakeoffItemGridConfig,
@@ -150,6 +151,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       .pipe(pairwise(), takeUntilDestroyed())
       .subscribe(([previousWorkflow, currentWorkflow]) => {
         this.activeAddTakeoffWorkflow = currentWorkflow;
+        this.isAddTakeoffWorkflowActive = currentWorkflow !== AddTakeoffWorkflow.None;
 
         if (previousWorkflow === AddTakeoffWorkflow.AddItem && currentWorkflow === AddTakeoffWorkflow.None) {
           this.mepGrid.dxGrid.instance.option('editing.mode', 'cell');
