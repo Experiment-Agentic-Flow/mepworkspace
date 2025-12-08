@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { ObjectValidator } from '@hcworkspace/shared/estimating/annotations/util';
+import { FabricAnnotation } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { fabric } from 'fabric';
 import { SymbolPointRenderer } from '../renderers/symbol-point.renderer';
 import { AnnotationObjectStyler } from './annotation.object.styler';
@@ -25,7 +26,7 @@ export class AnnotationObjectLoader {
       canvas?: fabric.Canvas;
       clearCanvas?: boolean;
     }
-  ) {
+  ): Promise<FabricAnnotation[]> {
     if (!Array.isArray(serializedAnnotations)) {
       return [];
     }
@@ -42,26 +43,28 @@ export class AnnotationObjectLoader {
       options.canvas?.clear();
     }
 
-    const result = this.fabricAnnotationConverter.fromAnnotationGroups(serializedAnnotations);
+    const annotations = this.fabricAnnotationConverter.fromAnnotationGroups(serializedAnnotations);
     const symbolPointIdsToLoad = new Set<string>();
 
-    result.forEach((obj) => {
+    const result: FabricAnnotation[] = [];
+
+    annotations.forEach((annotation) => {
       try {
-        if ('symbolPointId' in obj && obj.symbolPointId) {
-          symbolPointIdsToLoad.add(obj.symbolPointId);
+        if ('symbolPointId' in annotation && annotation.symbolPointId) {
+          symbolPointIdsToLoad.add(annotation.symbolPointId);
         }
 
-        ObjectValidator.objectEnsureIsValid(obj);
-        this.annotationObjectStyler.setSpecialStyle(obj);
+        ObjectValidator.objectEnsureIsValid(annotation);
+        this.annotationObjectStyler.setSpecialStyle(annotation);
 
         if (options.canvas) {
           if (!options.clearCanvas) {
-            this.findAndRemoveDuplicate(obj, options.canvas);
+            this.findAndRemoveDuplicate(annotation, options.canvas);
           }
-          options.canvas.add(obj);
+          options.canvas.add(annotation);
         }
 
-        result.push(obj);
+        result.push(annotation);
       } catch (err) {
         console.error('Failed to load annotation object.', err);
       }

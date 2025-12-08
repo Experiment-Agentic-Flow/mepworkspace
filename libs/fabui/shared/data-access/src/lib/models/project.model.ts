@@ -34,8 +34,8 @@ export interface Project {
   company?: string;
   projectPhoto?: string;
   assignedShop?: string;
-  startDate: string;
-  endDate?: string;
+  startDate: Date | string; // Date object or ISO 8601 string
+  endDate?: Date | string;   // Date object or ISO 8601 string
   
   // External System Integration
   projectSightMode?: 'create' | 'link';
@@ -60,8 +60,8 @@ export interface Project {
   materialType: MaterialType;
   budget: number;
   spent: number;
-  estimatedCompletion: string;
-  actualCompletion?: string;
+  estimatedCompletion: Date | string;  // Date object or ISO 8601 string
+  actualCompletion?: Date | string;    // Date object or ISO 8601 string
   buildingType?: string; // Commercial, Industrial, Residential, Infrastructure
   projectType?: string; // Pipe, Mechanical, Fire Protection, HVAC, Plumbing, Electrical, etc.
   tags?: string[];
@@ -91,20 +91,20 @@ export interface Project {
   shippingSpecialInstructions?: string;
   
   // Contract Information
-  contractStartDate?: string;
-  contractEndDate?: string;
+  contractStartDate?: Date | string;  // Date object or ISO 8601 string
+  contractEndDate?: Date | string;    // Date object or ISO 8601 string
   contractValue?: number;
   contractType?: string;
   contractDetails?: string;
   
   // Schedule Breakdown
-  fabricationStart?: string;
-  fabricationEnd?: string;
-  assemblyStart?: string;
-  assemblyEnd?: string;
-  qaStart?: string;
-  qaEnd?: string;
-  targetShippingDate?: string;
+  fabricationStart?: Date | string;    // Date object or ISO 8601 string
+  fabricationEnd?: Date | string;      // Date object or ISO 8601 string
+  assemblyStart?: Date | string;       // Date object or ISO 8601 string
+  assemblyEnd?: Date | string;         // Date object or ISO 8601 string
+  qaStart?: Date | string;             // Date object or ISO 8601 string
+  qaEnd?: Date | string;               // Date object or ISO 8601 string
+  targetShippingDate?: Date | string;  // Date object or ISO 8601 string
   
   // Public Notary
   notaryName?: string;
@@ -131,9 +131,9 @@ export interface Project {
   permissions?: ProjectPermissions;
   
   // Metadata
-  createdAt?: string;
+  createdAt?: Date | string;       // Date object or ISO 8601 string
   createdBy?: string;
-  lastModifiedAt?: string;
+  lastModifiedAt?: Date | string;  // Date object or ISO 8601 string
   lastModifiedBy?: string;
 }
 

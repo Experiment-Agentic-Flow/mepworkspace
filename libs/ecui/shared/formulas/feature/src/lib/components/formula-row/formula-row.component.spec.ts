@@ -60,8 +60,8 @@ describe('FormulaRowComponent', () => {
     fixture = TestBed.createComponent(FormulaRowComponent);
     component = fixture.componentInstance;
 
-    component.allFormulas = [{ id: '1', name: 'Area', isNew: false, isDeleted: false, formulaMetaData: formulaMetaDataEmpty, formulaDefinition: 'Length * Width', unit: 'sqft', variables: [] },
-                             { id: '2', name: 'Volume', isNew: false, isDeleted: false, formulaMetaData: formulaMetaDataEmpty, formulaDefinition: 'Length * Width * Height', unit: 'cuyd', variables: [] }];
+    component.allFormulas = [{ id: '1', name: 'Area', isDeleted: false, formulaMetaData: formulaMetaDataEmpty, formulaDefinition: 'Length * Width', unit: 'sqft', variables: [] },
+                             { id: '2', name: 'Volume', isDeleted: false, formulaMetaData: formulaMetaDataEmpty, formulaDefinition: 'Length * Width * Height', unit: 'cuyd', variables: [] }];
     component.formula = component.allFormulas[0];
 
     fixture.detectChanges();

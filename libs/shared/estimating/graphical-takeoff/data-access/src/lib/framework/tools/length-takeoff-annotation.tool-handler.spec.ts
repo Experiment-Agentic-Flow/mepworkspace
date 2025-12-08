@@ -257,16 +257,13 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
       .mockImplementation((text: string, options) =>
         Object.assign({ specialType: 'textDecoration', text: text, set: jest.fn(() => 'decoration.set') }, options)
       );
-    jest.spyOn(Decoration, 'drawElevationText').mockImplementation((value: number, uom: string, options) =>
-      Object.assign(
-        {
-          specialType: 'elevationDecoration',
-          text: (value > 0 ? '+' : '') + value + uom,
-          set: jest.fn().mockName('decoration.set'),
-        },
-        options
-      )
-    );
+    jest.spyOn(Decoration, 'drawElevationText').mockImplementation((value: number, uom: string) => {
+      return {
+        specialType: 'elevationDecoration',
+        text: (value > 0 ? '+' : '') + value + uom,
+        set: jest.fn().mockName('decoration.set'),
+      } as any;
+    });
     jest.spyOn(Decoration, 'drawCrossPoint').mockImplementation((x: number, y: number, radius: number, style: any) => ({
       line1: { specialType: 'crossPoint', x: x + 1, y: y + 1, radius, strokeDashArray: style } as any,
       line2: { specialType: 'crossPoint', x: x - 1, y: y - 1, radius, strokeDashArray: style } as any,
@@ -302,7 +299,6 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
 
   afterEach(() => {
     Config.showPointText = true;
-    Config.showSegmentLength = true;
   });
 
   /**
@@ -436,7 +432,7 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
     describe('if main button (left click) was pressed', () => {
       beforeEach(() => {
         event = new MouseEvent('test');
-        Config.showSegmentLength = true;
+        decoration.showHorizontalLengths = 'whenSelected';
       });
 
       it('should build circle and line as takeoff', () => {
@@ -604,9 +600,7 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
         expect((canvas.getPointer as jest.Mock).mock.calls[0]).toEqual([event]);
         expect(PolarUtils.isPolarActive).toHaveBeenCalled();
         expect(objectFactory.buildLine).toHaveBeenCalledWith(circleOptions, [2, 3, 2, 3]);
-        expect(decoration.drawLengthText).toHaveBeenCalledWith('', {
-          groupType: AnnotationGroupType.lengthTakeoff,
-        });
+        expect(decoration.drawLengthText).toHaveBeenCalledWith();
         expect(decoration.attach).toHaveBeenCalled();
         expect(UncountUtils.isUncountActive).toHaveBeenCalled();
         expect(objectFactory.buildCircle).toHaveBeenCalledWith(circleOptions, 100, 200);
