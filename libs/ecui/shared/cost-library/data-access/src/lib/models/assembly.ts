@@ -1,4 +1,4 @@
-import { Variable } from '@hcworkspace/ecui/shared/formulas/model';
+import { FormulaMetaDataDto, Variable } from '@hcworkspace/ecui/shared/formulas/model';
 import { AssemblyMemberDto } from './assembly-member';
 
 export class AssemblyDto {
@@ -17,7 +17,7 @@ export class AssemblyDto {
   workBreakDownIds: { [wbsTypeCode: string]: string }; // Same as itemDto
   variables: Variable[]; // Leave undefined to use regular item formulas
   formulaDefinition: string;
-  formulaMetaData: string;
+  formulaMetaData: FormulaMetaDataDto;
   members: AssemblyMemberDto[];
   note: string;
   imageId: string;

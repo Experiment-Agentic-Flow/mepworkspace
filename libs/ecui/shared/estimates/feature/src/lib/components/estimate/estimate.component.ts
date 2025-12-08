@@ -74,6 +74,7 @@ import {
   ChangeType,
   ChangeMethod,
   FieldInfoBase,
+  ValueAndUnit,
 } from '@hcworkspace/ecui/utils-common-model';
 import {
   BsSimpleModalComponent,
@@ -218,6 +219,8 @@ import { ModalAdapterIds } from './modal-adapter-ids';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { EstimateItemPassModifier } from './estimate-item-pass-modifier';
 import { EstimateCommandSpinnerController } from './estimate-command-spinner-controller';
+import { LinkedMeasurementsService } from './services/update-from-linked-measurements/linked-measurements.service';
+import { LinkedAnnotationQuantitiesChangedData } from '@hcworkspace/ecui/shared/estimates/model';
 
 export enum PtbItemNames {
   estimateInfo = "estimateInfo",
@@ -486,6 +489,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     private itemService: CostLibraryItemService,
     private readonly estimateItemHistoryService: EstimateItemHistoryService,
     private costLibraryFacade: CostLibrariesFacade,
+    private linkedMeasurementsService: LinkedMeasurementsService,
     private stateService: StateService,
     private readonly estimateItemFacade: EstimateItemsFacade,
     public takeoffCalculatorService: TakeoffCalculatorService,
@@ -671,6 +675,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       this.viewState,
       this.undoRedoStack,
       this.snackbarService,
+      this.takeoffCalculatorService,      
       this.translation,
       this.modalAdapters,
       this.itemService,
@@ -1065,8 +1070,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
 
-  executeCommand(cmdName: string): boolean {
-    return this.estimateCommands.executeCommand(cmdName);
+  executeCommand(cmdName: string, arg?: any): boolean {
+    return this.estimateCommands.executeCommand(cmdName, arg);
   }
 
   queryCommand(cmdName: string, reloadCommandState = false) {
@@ -1226,6 +1231,11 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       } else if (value.event === "graphicalTakeoffInitialized") {
         const row = this.viewState.getActiveRow();
         this.spreadSheetSelectedItemChanged(row, true);
+      } else if (value.event === "graphicalTakeoffAnnotationChanged") {
+        const data = value.data as LinkedAnnotationQuantitiesChangedData;
+        const allEstimateItems = this.getAllItemsLinkedToAnnotation(data.id);
+        const refreshOnUpdate = this.combinedTotalItemChildrenCheck(allEstimateItems);
+        this.takeoffQuantityChange.updateEstimateItemsFromAnnotationChange(allEstimateItems, data.id, data.count, data.length, data.area, refreshOnUpdate, this.spinnerController);
       } else if (value.event === "showLinkedItems") {
         const annotationId = value.data.annotationId;
         if (annotationId) {
@@ -1249,6 +1259,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         }
       });
   }
+
 
   private addSingleItemToEstimate(
     whoAdded: string,
@@ -1409,8 +1420,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         this.changeHelper.isLoading = false;
         dtos.forEach((dto) => {
           if (!this.changeHelper.changes.some((ch) => ch.id === dto.id)) {
-            const cm = this.changeHelper.toChangeModelFromDto(this.estimate, dto);
-            this.changeHelper.receiveChange(cm);
+              const cm = this.changeHelper.toChangeModelFromDto(this.estimate, dto);
+              this.changeHelper.receiveChange(cm);
           }
         });
       },
@@ -1525,6 +1536,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       this.viewState,
       this.translation,
       this.stateService,
+      this.linkedMeasurementsService,
       this.takeoffCalculatorService,
       this.unitRepository,
       this.snackbarService,   
@@ -2280,7 +2292,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     if (sender) {
       const command = sender.selectedItem as ContextMenuCommand;
       if (command && !command.disabled) {
-        command.execute();
+        this.executeCommand(command.name, { spinnerController: this.spinnerController});
         if (
           command.name == SpreadsheetRowCellCommandNames.ClipboardCopy ||
           command.name == SpreadsheetRowCellCommandNames.ClipboardCut
@@ -3771,7 +3783,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   queryWbsItemsInUseInEstimate(estimate: Estimate, ids: string[]): Observable<boolean> {
     let inUse = ids.some((id) => { 
       const wbsItem = estimate.wbsItems.getById(id);
-      const inUse = wbsItem != undefined && estimate.estimateItems.any((ei) => ei.wbsItemsByCode[wbsItem.wbsType.code] === wbsItem);
+      const inUse = wbsItem != undefined && estimate.estimateItems.some((ei) => ei.wbsItemsByCode[wbsItem.wbsType.code] === wbsItem);
       return inUse;
     });
 
@@ -3821,16 +3833,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   private estItemIsLinkedToAnnotationId(estimateItem: EstimateItem, annotationId: string) {
-    const passes = Object.values(estimateItem.passesByNumber);
-    for (let pass of passes) {
-      for (let passValue of pass.values) {
-        if (passValue.annotationId === annotationId) {
-          return true;
-        }
-      }
-    }
-
-    return false;
+    return Object.values(estimateItem.passesByNumber).some((pass) => 
+      pass.values.some((value) => value.annotationId === annotationId));
   }
 
   private getRowIndexesForItems(items: EstimateItem[]): number[] {
@@ -3873,17 +3877,28 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
   
   private getAllItemsLinkedToAnnotation(annotationId: string): EstimateItem[] {
-    // Check all estimate items (not just visible ones) to find any linked to this annotation
-    const linkedItems: EstimateItem[] = [];
-    
-    if (this.estimate && this.estimate.estimateItems) {
-      for (const item of this.estimate.estimateItems.getAll()) {
-        if (this.estItemIsLinkedToAnnotationId(item, annotationId)) {
-          linkedItems.push(item);
+    return this.estimate.estimateItems.filter((estimateItem) => this.estItemIsLinkedToAnnotationId(estimateItem, annotationId));
+  }
+
+  // check to see if any of the given estItems are children of combinedTotalItem in the current view
+  combinedTotalItemChildrenCheck(estimateItems: EstimateItem[]) {
+    let combineLikeItemChildren = false;
+    if (this.viewState.combineLikeItemsIsEnabled && this.viewState.viewRecManager.viewRecTypeId === EstimateItem.typeId) {
+      const rowCount = this.viewState.getRowCount();
+      for (let index = 0; index < rowCount; ++index) {
+        const viewRow = this.viewState.getRowAtIndex(index);
+        if (ViewRow.isDataItemRow(viewRow)) {
+          const estimateItem = viewRow.dataItem;
+          if (estimateItem.isCombinedTotalItem) {
+            combineLikeItemChildren = estimateItem.childItems.some((childItem) => estimateItems.some((ei) => ei.id === childItem.id));
+            if (combineLikeItemChildren) {
+              break;
+            }
+          }
         }
       }
     }
     
-    return linkedItems;
-  }
+    return combineLikeItemChildren;
+  }  
 }
