@@ -81,24 +81,55 @@ export class TakeoffAutomaticFittingService {
     }
   }
 
-  //drawing a line segment
+  /**
+   * Process connector addition when new annotations are drawn
+   */
   private updateConnectorsOnAnnotationDrawn(previousAnnotation: AnnotationGroup, currentAnnotation: AnnotationGroup) {
-    if (
-      currentAnnotation.annotations.length > 2 &&
-      (previousAnnotation?.annotations?.length || -1) < currentAnnotation.annotations.length
-    ) {
-      const length = currentAnnotation.annotations.length;
-      const lastPoint = currentAnnotation.annotations[length - 1] as LengthTakeoffCircleAnnotation;
-      const line = currentAnnotation.annotations[length - 2] as LengthTakeoffLineAnnotation;
-      const connector = currentAnnotation.annotations[length - 3] as LengthTakeoffCircleAnnotation;
-
-      if (connector.counted && line.counted) {
-        this.automaticFittingsApi.addConnector(lastPoint, line, {
-          id: currentAnnotation.id,
-          description: currentAnnotation.description,
-        });
-      }
+    if (!this.wasAnnotationAdded(previousAnnotation, currentAnnotation)) {
+      return;
     }
+
+    if (currentAnnotation.annotations.length <= 2) {
+      return;
+    }
+
+    const length = currentAnnotation.annotations.length;
+    const connector = currentAnnotation.annotations[length - 1] as LengthTakeoffCircleAnnotation;
+    //first line drawn that is linked to a connector
+    const firstLine = currentAnnotation.annotations[length - 2] as LengthTakeoffLineAnnotation;
+
+    this.addNextConnector(connector, firstLine, currentAnnotation);
+  }
+
+  /**
+   * Add connector for a drawn line segment
+   */
+  private addNextConnector(
+    connector: LengthTakeoffCircleAnnotation,
+    line: LengthTakeoffLineAnnotation,
+    annotationGroup: AnnotationGroup
+  ): void {
+    if (!line?.counted) {
+      return;
+    }
+
+    const groupMetadata = {
+      id: annotationGroup.id,
+      description: annotationGroup.description,
+    };
+
+    if (connector?.counted) {
+      this.automaticFittingsApi.addConnector(connector, line, groupMetadata);
+    } else {
+      this.automaticFittingsApi.addConnector(null, line, groupMetadata);
+    }
+  }
+
+  /**
+   * Check if an annotation was added (annotation count increased)
+   */
+  private wasAnnotationAdded(previousGroup: AnnotationGroup, currentGroup: AnnotationGroup): boolean {
+    return (previousGroup?.annotations?.length || -1) < (currentGroup?.annotations?.length || -1);
   }
 
   /**
@@ -110,21 +141,42 @@ export class TakeoffAutomaticFittingService {
     }
 
     const length = previousGroup.annotations.length;
-    const connector = previousGroup.annotations[length - 1] as LengthTakeoffCircleAnnotation;
-    const line = previousGroup.annotations[length - 2] as LengthTakeoffLineAnnotation;
+    //first line removed on undo that is linked to a connector
+    const firstLine = previousGroup.annotations[length - 2] as LengthTakeoffLineAnnotation;
 
-    if (!connector?.counted || !line?.counted) {
+    if (!firstLine?.counted) {
       return;
     }
 
-    if (length >= 5) {
-      this.processConnectorRemoval(previousGroup, length, line);
-    } else {
-      {
-        // If there are less than 5 annotations, simply remove the last connector
-        this.automaticFittingsApi.removeLastConnector(false);
-      }
+    const hasBend = this.shouldRemoveConnectorWithBend(previousGroup, length, firstLine);
+    this.automaticFittingsApi.removeLastConnector(hasBend);
+  }
+
+  /**
+   * Determine if connector removal should include a bend based on annotation pattern
+   */
+  private shouldRemoveConnectorWithBend(
+    annotationGroup: AnnotationGroup,
+    length: number,
+    currentLine: LengthTakeoffLineAnnotation
+  ): boolean {
+    if (length < 5) {
+      return false;
     }
+
+    const connector = annotationGroup.annotations[length - 3] as LengthTakeoffCircleAnnotation;
+    if (!connector?.counted) {
+      return false;
+    }
+
+    //second line that is linked to a connector
+    const secondLine = annotationGroup.annotations[length - 4] as LengthTakeoffLineAnnotation;
+    if (!secondLine?.counted) {
+      return false;
+    }
+
+    const bendAngle = this.automaticFittingsApi.getBendAngle(secondLine, currentLine);
+    return bendAngle > 0;
   }
 
   /**
@@ -143,25 +195,5 @@ export class TakeoffAutomaticFittingService {
    */
   private wasAnnotationRemoved(previousGroup: AnnotationGroup, currentGroup: AnnotationGroup): boolean {
     return (previousGroup?.annotations?.length || -1) > (currentGroup?.annotations?.length || -1);
-  }
-
-  /**
-   * Process connector removal based on annotation pattern
-   */
-  private processConnectorRemoval(
-    annotationGroup: AnnotationGroup,
-    length: number,
-    line: LengthTakeoffLineAnnotation
-  ): void {
-    const previousLine = annotationGroup.annotations[length - 4] as LengthTakeoffLineAnnotation;
-
-    if (!previousLine?.counted) {
-      return;
-    }
-
-    const bendAngle = this.automaticFittingsApi.getBendAngle(previousLine, line);
-    const hasBend = bendAngle > 0;
-
-    this.automaticFittingsApi.removeLastConnector(hasBend);
   }
 }

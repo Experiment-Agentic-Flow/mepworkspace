@@ -32,6 +32,8 @@ export class AutomaticFittingsFacade {
     });
   }
 
+  //add connector with associated line segment and group information
+  //both connector and line segment are drawn together and processed in the same action  
   addConnector(
     connector: LengthTakeoffCircleAnnotation,
     lineSegment: LengthTakeoffLineAnnotation,

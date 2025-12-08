@@ -10,6 +10,7 @@ export abstract class AutomaticFittingsApi {
   abstract readonly lineSegments$: Observable<any>;
   abstract readonly fittingsSolutions$: Observable<any>;
 
+  //add connector with associated line segment and group information
   abstract addConnector(
     connector: LengthTakeoffCircleAnnotation,
     lineSegment: LengthTakeoffLineAnnotation,
