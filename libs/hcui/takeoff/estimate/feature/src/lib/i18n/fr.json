@@ -120,6 +120,7 @@
     "closeButtonTooltip": "Fermer",
     "cancel": "Annuler",
     "replaceButton": "Remplacer l'assemblage",
+    "searchForReplacementTitle": "Rechercher un remplacement",
     "assemblyToReplace": "Assemblage à remplacer",
     "grid": {
       "takeoffType": "Type de décollage",

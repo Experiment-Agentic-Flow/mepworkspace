@@ -1,32 +1,70 @@
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, inject, Input, OnInit, Output } from '@angular/core';
+import { Catalog } from '@hcworkspace/data-models/estimate-models';
+import { HcuiTakeoffEstimateAssembliesFeatureModule } from '@hcworkspace/hcui/takeoff/estimate-assemblies/feature';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import {
+  ContentSearchOptions,
+  ContentSearchProviderConfig,
+  SharedContentUnifiedSearchFeatureModule,
+} from '@hcworkspace/shared/content/unified-search/feature';
+import { FavoriteListsSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/favorite-lists/feature';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { HcuiTakeoffEstimateUiModule, ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
 import { TRANSLOCO_SCOPE, TranslocoDirective } from '@jsverse/transloco';
 import { DxPopupModule, DxTooltipModule } from 'devextreme-angular';
+import { BehaviorSubject, EMPTY, map, Observable, switchMap, take } from 'rxjs';
 import { featureScopeName } from '../../transloco.scope';
-import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { AssembliesTakeoffSearchConfigApi } from '@hcworkspace/hcui/takeoff/assemblies/api';
 import { TakeoffAssemblyToReplaceGridComponent } from '../takeoff-assembly-to-replace-grid/takeoff-assembly-to-replace-grid.component';
 
 @Component({
   selector: 'mep-takeoff-replace-assembly',
   templateUrl: './takeoff-replace-assembly.component.html',
   styleUrls: ['./takeoff-replace-assembly.component.scss'],
-  imports: [CommonModule, DxPopupModule, TranslocoDirective, DxTooltipModule, TakeoffAssemblyToReplaceGridComponent],
+  imports: [
+    CommonModule,
+    DxPopupModule,
+    TranslocoDirective,
+    TakeoffAssemblyToReplaceGridComponent,
+    DxTooltipModule, 
+    HcuiTakeoffEstimateUiModule,
+    SharedContentUnifiedSearchFeatureModule,
+    HcuiTakeoffEstimateAssembliesFeatureModule,
+  ],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
       useValue: { scope: featureScopeName, alias: 'estimateTakeoffFeature' },
     },
   ],
-  standalone: true,
 })
 export class TakeoffReplaceAssemblyComponent implements OnInit {
   @Input() assemblyToReplace: EstimateLineItem;
   @Output() close = new EventEmitter<void>();
 
+  private estimatesApi = inject(EstimatesApi);
+  private authenticateApi = inject(AuthenticateApi);
+  private assemblyTakeoffSearchConfigApi = inject(AssembliesTakeoffSearchConfigApi);
+  private favoriteListsSearchConfigFactory = inject(FavoriteListsSearchConfigFactory);
+  private activeToolbarItemSubject = new BehaviorSubject(ToolbarOptions.Assemblies);
+
+  contentProviderConfigs$: Observable<ContentSearchProviderConfig[]>;
+  assemblyFavoritesContentProviderConfigs$: Observable<ContentSearchProviderConfig[]>;
+  activeToolbarItem$ = this.activeToolbarItemSubject.asObservable();
+  contentSearchOptions = new ContentSearchOptions();
+
   showReplaceAssemblyDialog = false;
 
   ngOnInit(): void {
     this.showReplaceAssemblyDialog = true;
+
+    this.configureSearchProviders();
+
+    this.contentSearchOptions.actions.addSearchItem.isVisible = false;
+    this.contentSearchOptions.search.rememberLastUsedProvider = true;
+    this.contentSearchOptions.search.lastUsedProviderLocalStorageKey = `last-used-provider-replace-item-${this.authenticateApi.userId()}`;
   }
 
   onClose(): void {
@@ -37,5 +75,58 @@ export class TakeoffReplaceAssemblyComponent implements OnInit {
   onReplaceAssembly(): void {
     // TODO: Implement replace assembly logic
     this.onClose();
+  }
+
+  onTakeoffToolbarItemClick(toolbarItem: ToolbarOptions) {
+    this.activeToolbarItemSubject.next(toolbarItem);
+  }
+
+  get toolbarOptions() {
+    return ToolbarOptions;
+  }
+
+  private configureSearchProviders() {
+    this.activeToolbarItem$
+      .pipe(
+        switchMap((activeToolbarItem) => {
+          let contentSearchProviderConfigs: Observable<ContentSearchProviderConfig[]> = EMPTY;
+
+          this.assemblyFavoritesContentProviderConfigs$ = this.estimatesApi.selectedEstimate$.pipe(
+            switchMap((selectedEstimate) => {
+              return this.favoriteListsSearchConfigFactory
+                .getSearchConfig(
+                  selectedEstimate.region,
+                  Object.values(Catalog).filter(
+                    (value) => value == Catalog.Assemblies || value == Catalog.AssemblyLibrary 
+                  )
+                )
+                .pipe(map((searchConfig) => [searchConfig]));
+            })
+          );
+
+          switch (activeToolbarItem) {
+            case ToolbarOptions.Assemblies:
+              contentSearchProviderConfigs = this.assemblyTakeoffSearchConfigApi.searchProviderConfigs$.pipe(
+                take(1)
+              );
+              break;
+            case ToolbarOptions.Favorites:
+              contentSearchProviderConfigs = this.assemblyFavoritesContentProviderConfigs$.pipe(take(1));
+              break;
+          }
+          return contentSearchProviderConfigs;
+        })
+      )
+      .subscribe((contentSearchProviderConfigs) => {
+        this.contentSearchOptions.providers = contentSearchProviderConfigs;
+      });
+  }
+
+  onContentSearchReady(options: ContentSearchOptions) {
+    return;
+  }
+
+  onEstimateAssemblySelected(selectedItem: EstimateLineItem) {
+    return;
   }
 }
