@@ -5,35 +5,26 @@
 export interface ICard {
   id: string;
   name: string;
-  description: string;
-  number: string;
-  type?: string;
-  generalContractor?: string;
-  statusColor?: string;
-  statusText?: string;
-  priorityColor?: string;
-  priorityText?: string;
-  location?: string;
-  materialType?: string;
-  estimatedCompletion?: string;
-  teamSize?: number;
-  completion?: number;
+  actualCompletion?: Date | string;
   cardPhoto?: string;
   cardThumbnail?: string;
-  tags?: string[];
   color?: string;
-  action?: () => void;
+  completion?: number;
+  description?: string;
+  estimatedCompletion?: Date | string;
+  generalContractor?: string;
+  location?: string;
+  materialType?: string;
+  number?: string;
+  priorityColor?: string;
+  priorityText?: string;
+  statusColor?: string;
+  statusText?: string;
+  tags?: string[];
+  teamSize?: number;
+  type?: string;
   onCardClick?: () => void;
+  onDataGridRowClick?: (data: any) => void;
   onImageError?: (event: Event) => void;
   onImageLoad?: (event: Event) => void;
-  onDataGridRowClick?: (data: any) => void;
-}
-
-
-export interface CardComponentInputs {
-  cards: ICard[];
-  cardRowClick: (event: any) => void;
-  showEnhancedCards: boolean;
-  viewMode: string;
-  tableTitle: string;
 }
