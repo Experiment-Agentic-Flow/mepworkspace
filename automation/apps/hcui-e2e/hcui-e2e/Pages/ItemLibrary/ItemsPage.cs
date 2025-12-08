@@ -21,7 +21,7 @@ namespace hcui_e2e.Pages.ItemLibrary
     private By _byDeleteButton = By.Id("deleteContentListItem");
     private By _byDragIcon = By.CssSelector(".dx-datagrid-drag-icon");
     private By _byDropdownArrow = By.CssSelector("[class='dx-dropdowneditor-icon']");
-    private By _byFirstDataTestRow = By.CssSelector("#mepGrid [data-test-row='0']");
+    private By _byFirstDataTestRow = By.CssSelector("[role=\"gridcell\"] [data-test-row='0']");
     private By _byGreenToastMessage = By.Id("toastSuccess");
     private By _byGridItemDecription = By.CssSelector("[data-test-field='description']");
     private By _byGridItemType = By.CssSelector("[data-test-field='itemType']");
@@ -244,7 +244,7 @@ namespace hcui_e2e.Pages.ItemLibrary
 
     public void EnterSize(string size)
     {
-      ActionsHelper.Click(_bySize);
+      ActionsHelper.Click(_bySize,0);
       IsDeleteButtonEnabled();
       ActionsHelper.SendKeys(_byTextBox, size);
     }

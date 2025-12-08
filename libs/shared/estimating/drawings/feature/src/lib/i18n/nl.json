@@ -245,6 +245,7 @@
   "downloadDrawings": {
     "downloadDrawings": "Tekeningen downloaden",
     "selectDetailsToInclude": "Selecteer welke details u in de gedownloade tekeningen wilt opnemen.",
+    "horizontalLengths": "Horizontale lengtes",
     "verticalLengths": "Verticale lengtes",
     "cancel": "Annuleren",
     "download": "Download"
@@ -253,5 +254,40 @@
     "title": "Scan schema's",
     "description": "Selecteer een geüploade tekening en markeer de schema's om automatisch items te tellen. Gescande schema's kunnen worden gebruikt om Auto Count-items te maken via Automatisch Tellen.",
     "processSchedulesButtonText": "Klaar"
+  },
+  "scheduleCategories": {
+   "communications": "Communicatie",
+    "conduitsAndRaceways": "Buizen en goten",
+    "controlsAndSensors": "Bedieningselementen en sensoren",
+    "dampers": "Dempers",
+    "ductwork": "Kanaalwerk",
+    "expansionTanks": "Expansievaten",
+    "fansAndBlowers": "Fans en blowers",
+    "filters": "Filters",
+    "fireAlarm": "Brandalarm",
+    "fireProtectionSystems": "Brandbeveiligingssystemen",
+    "fittings": "Fittingen",
+    "grillesAndDiffusers": "Roosters en diffusers",
+    "heatExchangers": "Warmtewisselaars",
+    "hvacSystems": "HVAC-systemen",
+    "insulation": "Isolatie",
+    "lightingFixtures": "Verlichtingsarmaturen",
+    "mechanicalEquipment": "Werktuigbouwkundige apparatuur",
+    "meters": "Meters",
+    "motorizedAndHVACEquipment": "Gemotoriseerd en HVAC-apparatuur",
+    "motorsAndControls": "Motoren en bedieningselementen",
+    "outletsAndReceptacles": "Stopcontacten",
+    "pipingSystems": "Leidingsystemen",
+    "plumbingFixtures": "Loodgieterswerk",
+    "powerDistributionEquipment": "Apparatuur voor stroomdistributie",
+    "pumps": "Pompen",
+    "security": "Beveiliging",
+    "switchesAndSensors": "Schakelaars en sensoren",
+    "tanksAndStorage": "Vaten en opslag",
+    "terminalUnits": "Eindeenheden",
+    "trapsAndDrains": "Sifonnen en afvoeren",
+    "valves": "Kleppen",
+    "ventsAndLouvers": "Ventilatieopeningen en lamellen",
+    "uncategorized": "Ongecategoriseerd"
   }
 }

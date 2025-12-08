@@ -45,6 +45,7 @@ import {
   DxTemplateModule,
   DxTextBoxModule,
   DxTooltipModule,
+  DxTreeViewModule,
 } from 'devextreme-angular';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { AddDrawingsAutoRenameCheckboxComponent } from './components/add-drawings-auto-rename-checkbox/add-drawings-auto-rename-checkbox.component';
@@ -82,6 +83,7 @@ import { VersionDrawingsSelectionGridComponent } from './components/version-draw
 import { VersionDrawingsComponent } from './components/version-drawings/version-drawings.component';
 import { DrawingComponent } from './containers/drawing/drawing.component';
 import { featureScopeFactory } from './transloco.scope';
+import { AiSchedulesListComponent } from './components/ai-schedules-list/ai-schedules-list.component';
 
 export const drawingRoutes: Route[] = [
   { path: '', component: DrawingComponent, canActivate: [canActivateWithValidAuthentication] },
@@ -110,6 +112,7 @@ export const drawingRoutes: Route[] = [
     DxTextBoxModule,
     DxTooltipModule,
     DxPopoverModule,
+    DxTreeViewModule,
     NgSelectModule,
     SharedDrawingsUiModule,
     SharedLegacyUiModule,
@@ -134,7 +137,7 @@ export const drawingRoutes: Route[] = [
     SharedUserInterfaceToggleButtonModule,
     SharedMepLicenseDataAccessModule,
     SharedUserInterfaceMepSnackbarModule,
-
+    AiSchedulesListComponent,
     AddDrawingsAutoRenameCheckboxComponent,
     DownloadDrawingsComponent,
     DrawingFullNameCellTemplateComponent,

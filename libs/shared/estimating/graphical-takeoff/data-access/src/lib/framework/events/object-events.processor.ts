@@ -408,7 +408,6 @@ export class ObjectEventsProcessor {
     switch (fabricObject.type) {
       case AnnotationType.circle: {
         if ('decorations' in fabricObject) {
-          fabricObject.updateDecorations();
           fabricObject.showDecorations(true);
         }
         if ('connections' in fabricObject) {

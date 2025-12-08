@@ -23,8 +23,8 @@ import {
   ModusWcTextInput,
   ModusWcTextarea,
 } from '@trimble-oss/moduswebcomponents-angular';
-import { ModalComponent } from '../../../../../../shared/feature/src/lib/components/modal/modal.component';
 import { DxDataGridModule } from 'devextreme-angular';
+import { ModalComponent } from '../../../../../../shared/feature/src/lib/components/modal/modal.component';
 
 // Select options interfaces
 interface SelectOption {
@@ -59,14 +59,14 @@ interface SelectOption {
 })
 export class ProjectsDemoComponent implements OnInit {
   /**
-   * Corsa Feature Flags: Granular control for each UI enhancement
-   * Engineering can implement and remove flags incrementally as features complete
+   * UI Flags: Granular control for each UI enhancement
+   * Engineering can turn on as features are completed
    */
-  showStatsCards = () => true; // Always show stats cards in demo
-  showFiltersToolbar = () => true; // Always show filters toolbar in demo
-  showViewToggle = () => true; // Always show view toggle in demo
-  showAdvancedModal = () => true; // Always show advanced modal in demo
-  showEnhancedCards = () => true; // Always show enhanced cards in demo
+  showStatsCards = true; // Show stats cards?
+  showFiltersToolbar = true; // Show filters toolbar?
+  showViewToggle = true; // Show view toggle?
+  showAdvancedModal = true; // Show advanced modal?
+  showEnhancedCards = true; // Show enhanced cards?
 
   projects = signal<Project[]>([]);
   filteredProjects = signal<Project[]>([]);
@@ -117,8 +117,8 @@ export class ProjectsDemoComponent implements OnInit {
     budget: 0,
     spent: 0,
     completion: 0,
-    startDate: '',
-    estimatedCompletion: '',
+    startDate: undefined,
+    estimatedCompletion: undefined,
     company: '',
     shippingCountry: 'Canada',
     additionalCountry: 'Canada',
@@ -133,8 +133,9 @@ export class ProjectsDemoComponent implements OnInit {
     const parts = [project.prefix || '', project.sequence || '', project.suffix || ''].filter(
       (part) => part.trim() !== ''
     );
-
-    return parts.length > 0 ? parts.join('-') : '';
+    const result = parts.length > 0 ? parts.join('-') : '';
+    project.number = result;
+    return result;
   });
 
   // Expose enums to template
@@ -252,6 +253,9 @@ export class ProjectsDemoComponent implements OnInit {
     public dataAccessFacade: DataAccessFacade,
     private router: Router
   ) {
+    this.dataAccessFacade.setSandboxMode(true); // Enable sandbox (WIP/testing) mode
+    this.dataAccessFacade.setMockDataMode(true); // Mock data (rather than real API endpoints)
+
     // Subscribe to projects from the store
     this.dataAccessFacade.projects$.pipe(takeUntilDestroyed()).subscribe((projects: Project[]) => {
       this.projects.set(projects);
@@ -262,12 +266,18 @@ export class ProjectsDemoComponent implements OnInit {
     this.dataAccessFacade.loading$.pipe(takeUntilDestroyed()).subscribe((loading: boolean) => {
       this.loading.set(loading);
     });
+
+    // Subscribe to project creation success to close modal
+    this.dataAccessFacade.createProjectSuccess$.pipe(takeUntilDestroyed()).subscribe(() => {
+      // Clear validation errors
+      this.validationErrors.set({});
+
+      // Close modal
+      this.closeCreateModal();
+    });
   }
 
   ngOnInit(): void {
-    this.dataAccessFacade.setSandboxMode(true);
-    this.dataAccessFacade.setMockDataMode(true);
-
     // Load projects
     this.dataAccessFacade.getProjects();
   }
@@ -387,7 +397,7 @@ export class ProjectsDemoComponent implements OnInit {
 
   toggleHideCompleted(): void {
     console.log('toggleHideCompleted - before:', this.hideCompleted());
-    this.hideCompleted.update(value => !value);
+    this.hideCompleted.update((value) => !value);
     console.log('toggleHideCompleted - after:', this.hideCompleted());
     this.applyFilters();
   }
@@ -402,13 +412,13 @@ export class ProjectsDemoComponent implements OnInit {
 
   private applyFilters(): void {
     let filtered = this.projects();
-    
+
     console.log('applyFilters - start, total projects:', filtered.length);
     console.log('applyFilters - hideCompleted:', this.hideCompleted());
     console.log('applyFilters - ProjectStatus.Completed:', ProjectStatus.Completed);
-    
+
     // Log all project statuses
-    filtered.forEach(p => {
+    filtered.forEach((p) => {
       console.log(`Project: ${p.name}, Status: "${p.status}", Type: ${typeof p.status}`);
     });
 
@@ -553,13 +563,14 @@ export class ProjectsDemoComponent implements OnInit {
     }).format(amount);
   }
 
-  formatDate(dateStr: string | undefined): string {
-    if (!dateStr) return 'N/A';
-    return new Intl.DateTimeFormat('en-US', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-    }).format(new Date(dateStr));
+  formatDate(date: Date | undefined): string {
+    return date
+      ? new Intl.DateTimeFormat('en-US', {
+          year: 'numeric',
+          month: 'short',
+          day: 'numeric',
+        }).format(new Date(date))
+      : 'N/A';
   }
 
   getStatusLabel(status: string | ProjectStatus): string {
@@ -660,7 +671,7 @@ export class ProjectsDemoComponent implements OnInit {
       '#f97316', // Orange
       '#14b8a6', // Teal
     ];
-    
+
     // Create a consistent hash from the tag string
     let hash = 0;
     for (let i = 0; i < tag.length; i++) {
@@ -719,8 +730,8 @@ export class ProjectsDemoComponent implements OnInit {
       budget: 0,
       spent: 0,
       completion: 0,
-      startDate: '',
-      estimatedCompletion: '',
+      startDate: undefined,
+      estimatedCompletion: undefined,
       projectType: '',
       company: '',
       shippingCountry: 'Canada',
@@ -753,7 +764,7 @@ export class ProjectsDemoComponent implements OnInit {
   }
 
   // Form field handlers
-  updateProjectField(field: string, value: string | number | boolean): void {
+  updateProjectField(field: string, value: string | number | boolean | Date | undefined): void {
     const current = this.newProject();
     const updated = {
       ...current,
@@ -835,9 +846,31 @@ export class ProjectsDemoComponent implements OnInit {
   onModusDateChange(field: string, event: any): void {
     // inputChange event wraps native input event in detail property
     // The actual value is on event.detail.target.value
-    const value = event.detail?.target?.value ?? event.target?.value ?? event.detail;
-    console.log('onModusDateChange:', field, value);
-    this.updateProjectField(field, value);
+    const rawValue = event.detail?.target?.value ?? event.target?.value ?? event.detail;
+
+    // Convert to ISO 8601 string format for consistent API communication
+    let dateValue: string | Date | undefined;
+
+    if (rawValue) {
+      // If rawValue is already a Date object, convert to ISO string
+      if (rawValue instanceof Date) {
+        dateValue = rawValue.toISOString();
+      }
+      // If it's a string, parse it and convert to ISO string
+      else if (typeof rawValue === 'string') {
+        const parsedDate = new Date(rawValue);
+        // Validate the date is valid
+        if (!isNaN(parsedDate.getTime())) {
+          dateValue = parsedDate.toISOString();
+        } else {
+          console.warn(`Invalid date format received for ${field}:`, rawValue);
+          dateValue = undefined;
+        }
+      }
+    }
+
+    console.log('onModusDateChange:', field, 'raw:', rawValue, 'converted:', dateValue);
+    this.updateProjectField(field, dateValue);
   }
 
   onSelectChange(field: string, event: Event): void {
@@ -868,16 +901,6 @@ export class ProjectsDemoComponent implements OnInit {
       };
       reader.readAsDataURL(file);
     }
-  }
-
-  // Generate project number from prefix-sequence-suffix
-  getProjectNumber(): string {
-    const project = this.newProject();
-    const parts = [project.prefix || '', project.sequence || '', project.suffix || ''].filter(
-      (part) => part.trim() !== ''
-    );
-
-    return parts.length > 0 ? parts.join('-') : '';
   }
 
   // Form validation
@@ -965,12 +988,6 @@ export class ProjectsDemoComponent implements OnInit {
     // Dispatch create project action through facade
     // The facade will handle the API call and update the store
     this.dataAccessFacade.createProject(project);
-
-    // Clear validation errors
-    this.validationErrors.set({});
-
-    // Close modal
-    this.closeCreateModal();
   }
 
   // Legacy method - keeping for compatibility
@@ -981,8 +998,12 @@ export class ProjectsDemoComponent implements OnInit {
   // Navigate to project details
   onProjectClick(project: Project): void {
     const slug = projectNameToSlug(project.name);
-    // Navigate to sandbox project details (not main projects)
-    this.router.navigate(['/sandbox/projects', slug]);
+    if (this.dataAccessFacade.sandboxMode()) {
+      // Navigate to sandbox project details (not main projects)
+      this.router.navigate(['/sandbox/projects', slug]);
+    } else {
+      // this.router.navigate(['/projects', slug]);
+    }
   }
 
   // Handle DataGrid row click
@@ -995,11 +1016,10 @@ export class ProjectsDemoComponent implements OnInit {
   // View mode persistence
   private loadViewMode(): 'grid' | 'list' | 'table' {
     const saved = localStorage.getItem('fabui-projects-view-mode');
-    return (saved === 'list' || saved === 'grid' || saved === 'table') ? saved as 'grid' | 'list' | 'table' : 'grid';
+    return saved === 'list' || saved === 'grid' || saved === 'table' ? (saved as 'grid' | 'list' | 'table') : 'grid';
   }
 
   private saveViewMode(mode: 'grid' | 'list' | 'table'): void {
     localStorage.setItem('fabui-projects-view-mode', mode);
   }
-
 }

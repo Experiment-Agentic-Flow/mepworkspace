@@ -24,8 +24,15 @@ export class DataAccessEffects {
       ofType(DataAccessActions.getProjects),
       mergeMap(() =>
         this.dataAccessService.getProjects().pipe(
-          map((projects) => DataAccessActions.getProjectsSuccess({ projects })),
-          catchError((error) => of(DataAccessActions.getProjectsFailure({ error })))
+          map((projects) => {
+            console.log('projects =', projects);
+            return DataAccessActions.getProjectsSuccess({ projects });
+          }),
+          catchError((error) => {
+            const userMsg = 'Error retrieving projects - ' + error.error?.title;
+            this.mepToastService.error(userMsg, 'toastError-getProjects', 5000);
+            return of(DataAccessActions.getProjectsFailure({ error }));
+          })
         )
       )
     )
@@ -65,7 +72,7 @@ export class DataAccessEffects {
             return DataAccessActions.createProjectSuccess({ project });
           }),
           catchError((error) => {
-            const userMsg = 'Error creating project - ' + error.error.title;
+            const userMsg = 'Error creating project - ' + error.error?.title;
             this.mepToastService.error(userMsg, 'toastError-createProject', 5000);
             return of(DataAccessActions.createProjectFailure({ error }));
           })

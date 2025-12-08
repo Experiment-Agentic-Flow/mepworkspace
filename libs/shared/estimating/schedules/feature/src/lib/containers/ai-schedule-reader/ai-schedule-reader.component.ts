@@ -133,6 +133,7 @@ export class AiScheduleReaderComponent {
   }
 
   onCancelButtonClicked(e) {
+    this.resetReader();
     this.onClosePopUp();
   }
 
@@ -166,6 +167,7 @@ export class AiScheduleReaderComponent {
   }
 
   onClosePopUp() {
+    this.resetReader();
     this.cancelButtonClicked.emit();
   }
 

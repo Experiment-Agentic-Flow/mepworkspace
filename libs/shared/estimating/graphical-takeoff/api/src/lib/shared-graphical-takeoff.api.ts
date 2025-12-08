@@ -360,5 +360,6 @@ export interface WorkspaceToCreate {
 }
 
 export interface ExportDrawingOptions {
+  includeHorizontalLengths?: boolean;
   includeVerticalLengths?: boolean;
 }

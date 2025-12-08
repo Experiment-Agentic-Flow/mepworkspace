@@ -65,7 +65,7 @@
           </div>
 
           <ul class="dropdown-menu" id="subMenu">
-            @for (subItem of visibleSubItems; track subItem; let i = $index) {
+            @for (subItem of visibleSubItems; track subItem.key; let i = $index) {
               <li class="dropdown-Row">
                 <a
                   class="dropdown-item useEllipses centerVertical"
@@ -123,7 +123,7 @@
         <!-- Search results -->
         @if (isSearching) {
           <div id="search-result">
-            @for (item of visibleItems; track item) {
+            @for (item of visibleItems; track item.key) {
               <div class="dropdown-Row">
                 <a
                   class="dropdown-item useEllipses centerVertical"
@@ -154,7 +154,7 @@
 
         @if (pinnedItems.length > 0 && !isSearching) {
           <div>
-            @for (item of pinnedItems; track item) {
+            @for (item of pinnedItems; track item.key) {
               <div>
                 <a
                   class="dropdown-item centerVertical"
@@ -184,7 +184,7 @@
         }
 
         @if (!isSearching) {
-          @for (section of viewSections; track section) {
+          @for (section of viewSections; track section.title) {
             <div
               >
               @if (section.items.length > 0) {
@@ -213,7 +213,7 @@
                 </div>
                 @if (section.isExpanded) {
                   <div id="{{ section.viewType }}-list" tabindex="-1" style="color: #363545; font-size: 14px;" class="dropdown-expanded">
-                    @for (item of section.items; track item) {
+                    @for (item of section.items; track item.key) {
                       <!-- <ng-container *ngIf="!isPinned(item)">  for now we show pinned items in their respective sections with a pin icon-->
                       <a
                         class="dropdown-item useEllipses centerVertical"
