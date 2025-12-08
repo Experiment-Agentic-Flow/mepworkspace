@@ -147,6 +147,7 @@ describe('ChatBotComponent', () => {
     it('should post startConversation if online', () => {
       const postSpy = jest.fn(() => of({}));
       const directLine = { postActivity: postSpy };
+      fixture.componentRef.setInput('applicationName', 'TestApp');
       component['setPanelBusy'] = jest.fn();
 
       component['handleConnectionStatus'](2, directLine, 'a@b.com', 'Tester'); // 2 = Online
@@ -156,7 +157,7 @@ describe('ChatBotComponent', () => {
         name: 'startConversation',
         locale: 'en',
         localTimezone: expect.any(String),
-        value: { userName: 'Tester', email: 'a@b.com' }
+        value: { userName: 'Tester', email: 'a@b.com', applicationName: 'TestApp' }
       });
     });
 
@@ -166,7 +167,8 @@ describe('ChatBotComponent', () => {
       const directLineMock = {
         postActivity: jest.fn(() => throwError(() => error))
       };
-    
+      fixture.componentRef.setInput('applicationName', 'TestApp');
+
       const handleErrorSpy = jest.spyOn(component as any, 'handleError');
       const consoleSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
     
@@ -177,7 +179,7 @@ describe('ChatBotComponent', () => {
         name: 'startConversation',
         locale: 'en',
         localTimezone: expect.any(String),
-        value: { userName: 'Tester', email: 'test@test.com' }
+        value: { userName: 'Tester', email: 'test@test.com', applicationName: 'TestApp' }
       });
     
       expect(consoleSpy).toHaveBeenCalledWith('Error posting startConversation event:', error);

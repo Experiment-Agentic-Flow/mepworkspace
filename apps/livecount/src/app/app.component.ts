@@ -23,11 +23,12 @@ import { validateDevExtremeLicense } from 'devextreme-validator';
 import { locale } from 'devextreme/localization';
 import jwt_decode from 'jwt-decode';
 import { Observable, Subject, combineLatest } from 'rxjs';
-import { distinctUntilChanged, filter, map, take, takeUntil } from 'rxjs/operators';
+import { distinctUntilChanged, filter, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { environment } from '../environments/environment';
 import { AppState, Storage } from './+state/app.reducer';
 import { menuType } from './menu/menu-type';
 import { LivecountConnectLicenseService } from './module-services/livecount-connect-license.service';
+import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 
 validateDevExtremeLicense();
 
@@ -222,10 +223,22 @@ export class AppComponent implements OnInit, OnDestroy {
         const language = environment.regionLocales[companySettings.region] || 'en-US';
         locale(language);
         this.translocoLocaleService.setLocale(language);
-
+        
         if (this.isLC_SupportAssistant() && environment.features.supportAssistant) {
           this.navigationFacade.setTrimbleAssistantVisible(true);
         }
+      });
+
+    this.featureFlagsApi.flagsByGroupLoaded$
+      .pipe(
+        withLatestFrom(this.featureFlagsApi.featureFlagData$),
+        filter(([loaded, featureFlagData]) => loaded && !!featureFlagData),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe(([_, featureFlagData]) => {
+        let applicationName = this.getApplicationName(featureFlagData);
+        
+        this.navigationFacade.setApplicationName(applicationName);
       });
   }
 
@@ -233,6 +246,18 @@ export class AppComponent implements OnInit, OnDestroy {
     const outlets = {};
     outlets[AUX_OUTLET_NAME] = routePath;
     this.router.navigate([{ outlets: outlets }]);
+  }
+
+  private getApplicationName(featureFlagData: FeatureToggleData): string {
+    const featureFlagToAppNameMap: Record<string, string> = {
+      LC_SupportAssistant_AccubidAnywhere: 'AccubidAnywhere',
+      LC_SupportAssistant_AccubidClassic: 'AccubidClassic',
+      LC_SupportAssistant_AccubidContractMaster: 'ContractMaster',
+      LC_SupportAssistant_StandAlone: 'StandAlone',
+    };
+
+    const matchedFlag = Object.keys(featureFlagToAppNameMap).find((flag) => featureFlagData[flag] === true);
+    return matchedFlag ? featureFlagToAppNameMap[matchedFlag] : '';
   }
 
   ngOnDestroy(): void {
