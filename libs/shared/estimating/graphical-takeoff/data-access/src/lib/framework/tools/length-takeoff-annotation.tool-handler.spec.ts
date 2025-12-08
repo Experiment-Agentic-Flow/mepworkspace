@@ -33,6 +33,7 @@ import AnnotationSaveProcessor from '../core/annotation-save-processor';
 import Calculate from '../core/calculate';
 import Connection from '../core/connection';
 import Decoration from '../core/decoration';
+import { FabricAnnotationConverter } from '../core/fabric-annotation-converter';
 import { ObjectFactory } from '../core/object-factory';
 import Selector from '../core/selector';
 import Utilities from '../core/utilities';
@@ -53,6 +54,7 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
   let connection: Connection;
   let cursorEventsProcessor: CursorEventsProcessor;
   let decoration: Decoration;
+  let fabricAnnotationConverter: FabricAnnotationConverter;
   let fabricAnnotationUtils: FabricAnnotationUtils;
   let objectFactory: ObjectFactory;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
@@ -90,6 +92,9 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
         options
       )
     );
+
+    fabricAnnotationConverter = MockService(FabricAnnotationConverter);
+    spyOnAllFunctions(fabricAnnotationConverter);
 
     fabricAnnotationUtils = MockService(FabricAnnotationUtils, {
       setCurrentAnnotationGroup: jest.fn(),
@@ -162,6 +167,7 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
         { provide: Connection, useValue: connection },
         { provide: CursorEventsProcessor, useValue: cursorEventsProcessor },
         { provide: Decoration, useValue: decoration },
+        { provide: FabricAnnotationConverter, useValue: fabricAnnotationConverter },
         { provide: FabricAnnotationUtils, useValue: fabricAnnotationUtils },
         { provide: ObjectFactory, useValue: objectFactory },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
@@ -214,7 +220,18 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
 
     (canvas.getPointer as jest.Mock).mockImplementation(() => spyResults.canvas.getPointer);
 
-    (annotationQuantityProcessor.getQuantities as jest.Mock).mockReturnValue({});
+    (annotationQuantityProcessor.getIndividualGroupQuantities as jest.Mock).mockReturnValue({});
+    (fabricAnnotationConverter.toAnnotationGroups as jest.Mock).mockImplementation((objects) => [
+      {
+        id: 'test-group-id',
+        annotations: objects,
+        drawingId: 'test-drawing-id',
+        estimateLineItemId: 'test-eli-id',
+        estimateId: 'test-estimate-id',
+        order: 0,
+        user: 'test-user',
+      },
+    ]);
 
     jest.spyOn(Calculate, 'calculatePolarAngle').mockReturnValue({ x2: 0, y2: 0 });
     (calculate.getScaledLineLengths as jest.Mock).mockReturnValue({ length: 1, rawLength: 1 });
@@ -1241,6 +1258,32 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
       );
     });
 
+    it('should convert objects to annotation group and calculate quantities in endRun', () => {
+      jest
+        .spyOn(sharedGraphicalTakeoffFacade, 'canvasTool')
+        .mockImplementation(signal({ name: AnnotationGroupType.lengthTakeoff, addToGroupId: undefined }));
+
+      const mockQuantities = {
+        countedLength: 100,
+        countedCount: 2,
+        countedSegments: 1,
+      };
+      (annotationQuantityProcessor.getIndividualGroupQuantities as jest.Mock).mockReturnValue(mockQuantities);
+
+      tool.onMouseUp({ e: new MouseEvent('upTest') });
+      tool.onMouseMove({ e: new MouseEvent('upTest') });
+      tool.onMouseUp({ e: new MouseEvent('upTest') });
+
+      tool.endRun({});
+      expect(fabricAnnotationConverter.toAnnotationGroups).toHaveBeenCalled();
+
+      const annotationGroup = (fabricAnnotationConverter.toAnnotationGroups as jest.Mock).mock.results[0].value[0];
+      expect(annotationGroup).toBeDefined();
+      expect(annotationGroup.id).toBe('test-group-id');
+      expect(annotationGroup.annotations).toBeDefined();
+      expect(annotationQuantityProcessor.getIndividualGroupQuantities).toHaveBeenCalledWith(annotationGroup);
+    });
+
     it('should save an addition to a run', () => {
       jest
         .spyOn(sharedGraphicalTakeoffFacade, 'canvasTool')
@@ -1295,7 +1338,7 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
           .spyOn(sharedGraphicalTakeoffFacade, 'canvasTool')
           .mockImplementation(signal({ name: AnnotationGroupType.lengthTakeoff, addToGroupId: undefined }));
 
-        (annotationQuantityProcessor.getQuantities as jest.Mock).mockReturnValue({
+        (annotationQuantityProcessor.getIndividualGroupQuantities as jest.Mock).mockReturnValue({
           countedLength: 1,
           countedCount: 2,
           countedSegments: 1,
@@ -1481,7 +1524,7 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
           countedCount: 2,
           countedSegments: 1,
         } as any;
-        (annotationQuantityProcessor.getQuantities as jest.Mock).mockReturnValue(counted);
+        (annotationQuantityProcessor.getIndividualGroupQuantities as jest.Mock).mockReturnValue(counted);
 
         tool.onMouseUp({ e: new MouseEvent('test') });
         tool.onMouseUp({ e: new MouseEvent('test') });

@@ -28,6 +28,7 @@ import Config from '../config/config';
 import Constants from '../config/constants';
 import AnnotationSaveProcessor from '../core/annotation-save-processor';
 import Decoration from '../core/decoration';
+import { FabricAnnotationConverter } from '../core/fabric-annotation-converter';
 import { ObjectFactory } from '../core/object-factory';
 import Selector from '../core/selector';
 import Utilities from '../core/utilities';
@@ -42,6 +43,7 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
   let annotationSaveProcessor: AnnotationSaveProcessor;
   let annotationStylesApi: AnnotationStylesApi;
   let decoration: Decoration;
+  let fabricAnnotationConverter: FabricAnnotationConverter;
   let fabricAnnotationUtils: FabricAnnotationUtils;
   let objectFactory: ObjectFactory;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
@@ -60,6 +62,9 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
 
     annotationQuantityProcessor = MockService(AnnotationQuantityProcessor);
     spyOnAllFunctions(annotationQuantityProcessor);
+
+    fabricAnnotationConverter = MockService(FabricAnnotationConverter);
+    spyOnAllFunctions(fabricAnnotationConverter);
 
     fabricAnnotationUtils = MockService(FabricAnnotationUtils, {
       setCurrentAnnotationGroup: jest.fn(),
@@ -128,6 +133,7 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
         { provide: AnnotationSaveProcessor, useValue: annotationSaveProcessor },
         { provide: AnnotationStylesApi, useValue: annotationStylesApi },
         { provide: Decoration, useValue: decoration },
+        { provide: FabricAnnotationConverter, useValue: fabricAnnotationConverter },
         { provide: FabricAnnotationUtils, useValue: fabricAnnotationUtils },
         { provide: ObjectFactory, useValue: objectFactory },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
@@ -147,7 +153,18 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
 
     ActiveCanvas.canvas.getPointer = jest.fn().mockReturnValue({ x: 2, y: 3 });
 
-    annotationQuantityProcessor.getQuantities = jest.fn().mockReturnValue({});
+    (annotationQuantityProcessor.getIndividualGroupQuantities as jest.Mock) = jest.fn().mockReturnValue({});
+    (fabricAnnotationConverter.toAnnotationGroups as jest.Mock) = jest.fn().mockImplementation((objects) => [
+      {
+        id: 'test-group-id',
+        annotations: objects,
+        drawingId: 'test-drawing-id',
+        estimateLineItemId: 'test-eli-id',
+        estimateId: 'test-estimate-id',
+        order: 0,
+        user: 'test-user',
+      },
+    ]);
 
     let i = 0;
     objectFactory.buildCircle = jest.fn().mockImplementation((options, left, top) =>
@@ -751,7 +768,7 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
           .spyOn(sharedGraphicalTakeoffFacade, 'canvasTool')
           .mockImplementation(signal({ name: AnnotationGroupType.manualCountTakeoff, addToGroupId: undefined }));
         jest.spyOn(sharedGraphicalTakeoffFacade, 'multiPageRunInfo').mockImplementation(signal(undefined));
-        jest.spyOn(annotationQuantityProcessor, 'getQuantities').mockReturnValue({
+        (annotationQuantityProcessor.getIndividualGroupQuantities as jest.Mock).mockReturnValue({
           countedLength: 0,
           countedCount: 2,
           countedSegments: 0,
@@ -930,7 +947,7 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
           countedCount: 2,
           countedSegments: 0,
         } as any;
-        annotationQuantityProcessor.getQuantities = jest.fn().mockReturnValue(expectedQuantities);
+        (annotationQuantityProcessor.getIndividualGroupQuantities as jest.Mock).mockReturnValue(expectedQuantities);
 
         tool.onMouseUp({ e: new MouseEvent('test') });
         tool.onMouseUp({ e: new MouseEvent('test') });
@@ -1088,7 +1105,7 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
           countedCount: 2,
           countedSegments: 0,
         } as any;
-        annotationQuantityProcessor.getQuantities = jest.fn().mockReturnValue(expectedQuantities);
+        (annotationQuantityProcessor.getIndividualGroupQuantities as jest.Mock).mockReturnValue(expectedQuantities);
 
         tool.onMouseUp({ e: new MouseEvent('test') });
 

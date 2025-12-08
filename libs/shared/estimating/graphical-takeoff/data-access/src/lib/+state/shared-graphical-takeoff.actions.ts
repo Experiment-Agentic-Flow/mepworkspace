@@ -2,7 +2,6 @@ import {
   AnnotationGroup,
   CountTakeoffAnnotation,
   LengthTakeoffAnnotation,
-  UngroupedAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
@@ -69,7 +68,7 @@ export const SharedGraphicalTakeoffActions = createActionGroup({
     'Toggle Polar Override': emptyProps(),
     'Toggle Adders And Elevations': emptyProps(),
     'Set Loaded Drawing': props<{ drawing: Drawing }>(),
-    'Annotations Loaded': props<{ annotations: UngroupedAnnotation[] }>(),
+    'Annotation Groups Loaded': props<{ annotationGroups: AnnotationGroup[] }>(),
     'Set Dpi': props<{ dpi: number }>(),
     'Toggle Legend': emptyProps(),
     'Set Pending Calibration Scale': props<{
@@ -79,7 +78,7 @@ export const SharedGraphicalTakeoffActions = createActionGroup({
     'Set Split Mode': props<{ isSplit: boolean }>(),
     'Calculate Canvas View Port': emptyProps(),
     nextDrawingViewport: props<{ nextDrawingViewport: DrawingViewport }>(),
-    'Download Active Drawing': props<{ annotations: UngroupedAnnotation[] }>(),
+    'Download Active Drawing': props<{ annotationGroups: AnnotationGroup[] }>(),
     'Rename Current Drawing': emptyProps(),
     'Display Canvas Tooltip': props<CanvasTooltipInfo>(),
     'Select Annotations By Measurement Ids On Drawing': props<{

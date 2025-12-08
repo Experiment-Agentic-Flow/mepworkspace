@@ -2,12 +2,12 @@ import { computed, Injectable, signal, Signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import {
+  Annotation,
   AnnotationEndpoint,
   AnnotationGroup,
   AnnotationGroupType,
   CountTakeoffAnnotation,
   LengthTakeoffAnnotation,
-  UngroupedAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
@@ -77,7 +77,7 @@ export class SharedGraphicalTakeoffFacade {
       this.sharedGraphicalTakeoffSettingsApi.canvasSettings().verticalLength === verticalLength.elevation
   );
 
-  annotationsLoaded$ = this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.annotationsLoaded));
+  annotationGroupsLoaded$ = this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.annotationGroupsLoaded));
   cancelRunSuccess$ = this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.cancelRunSuccess));
   openLayerSelector$ = this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.openLayerSelector));
   openStyleSelector$ = this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.openStyleSelector));
@@ -109,10 +109,11 @@ export class SharedGraphicalTakeoffFacade {
     SharedGraphicalTakeoffSelectors.getSelectionRectangleInProgress
   );
 
-  loadedAnnotations = toSignal(this.store.select(SharedGraphicalTakeoffSelectors.getLoadedAnnotations));
+  loadedAnnotationGroups = toSignal(this.store.select(SharedGraphicalTakeoffSelectors.getLoadedAnnotationGroups));
 
   endPoints: Signal<AnnotationEndpoint[]> = computed(() => {
-    return this.loadedAnnotations()
+    return this.loadedAnnotationGroups()
+      .reduce((acc, group) => acc.concat(group.annotations), [] as Annotation[])
       .map((annotation) =>
         'endPoint' in annotation && annotation.endPoint ? { annotationId: annotation.id, ...annotation.endPoint } : null
       )
@@ -559,8 +560,8 @@ export class SharedGraphicalTakeoffFacade {
     this.store.dispatch(SharedGraphicalTakeoffActions.setLoadedDrawing({ drawing }));
   }
 
-  annotationsLoaded(annotations: UngroupedAnnotation[]) {
-    this.store.dispatch(SharedGraphicalTakeoffActions.annotationsLoaded({ annotations }));
+  annotationGroupsLoaded(annotationGroups: AnnotationGroup[]) {
+    this.store.dispatch(SharedGraphicalTakeoffActions.annotationGroupsLoaded({ annotationGroups }));
   }
 
   setDpi(dpi: number) {
@@ -649,9 +650,8 @@ export class SharedGraphicalTakeoffFacade {
   }
 
   downloadActiveDrawing() {
-    const annotationsInActiveDrawing = this.areAnnotationsHidden() ? undefined : this.loadedAnnotations();
     this.store.dispatch(
-      SharedGraphicalTakeoffActions.downloadActiveDrawing({ annotations: annotationsInActiveDrawing })
+      SharedGraphicalTakeoffActions.downloadActiveDrawing({ annotationGroups: this.loadedAnnotationGroups() })
     );
   }
 

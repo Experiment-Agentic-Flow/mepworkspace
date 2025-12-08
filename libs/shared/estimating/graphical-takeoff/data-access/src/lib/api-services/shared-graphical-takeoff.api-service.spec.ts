@@ -5,7 +5,6 @@ import {
   AnnotationGroup,
   AnnotationGroupType,
   CountTakeoffAnnotation,
-  UngroupedAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationQuantityProcessor, Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 import { ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
@@ -49,7 +48,7 @@ describe('SharedGraphicalTakeoffApiService', () => {
       canvasTool$: EMPTY,
       canvasTool: signal(undefined),
       loadedDrawingId$: of('drawing-id'),
-      annotationsLoaded$: EMPTY,
+      annotationGroupsLoaded$: EMPTY,
       verticalLengthEnabled: signal(false),
       adderOrElevationValue: signal(0),
       isElevationEnabled: signal(false),
@@ -121,7 +120,9 @@ describe('SharedGraphicalTakeoffApiService', () => {
       const selectedAnnotationGroups = [{ id: 'selected-group-id', annotations: [{ id: 's1' }] }] as AnnotationGroup[];
       jest.spyOn(annotationsApi, 'currentAnnotation$', 'get').mockReturnValue(of(currentAnnotation));
       jest.spyOn(annotationsApi, 'selectedAnnotationGroups').mockImplementation(signal(selectedAnnotationGroups));
-      jest.spyOn(annotationQuantityProcessor, 'getGroupQuantities').mockReturnValue({ countedCount: 5 } as Quantities);
+      jest
+        .spyOn(annotationQuantityProcessor, 'getMeasurementQuantities')
+        .mockReturnValue({ countedCount: 5 } as Quantities);
 
       const api = TestBed.inject(SharedGraphicalTakeoffApiService);
       expect(api.takeoffInProgressQty()).toBeUndefined();
@@ -139,7 +140,7 @@ describe('SharedGraphicalTakeoffApiService', () => {
           ] as AnnotationGroup[];
           jest.spyOn(annotationsApi, 'currentAnnotation$', 'get').mockReturnValue(of(currentAnnotation));
           jest.spyOn(annotationsApi, 'selectedAnnotationGroups').mockImplementation(signal(selectedAnnotationGroups));
-          jest.spyOn(annotationQuantityProcessor, 'getGroupQuantities').mockImplementation((group) => {
+          jest.spyOn(annotationQuantityProcessor, 'getMeasurementQuantities').mockImplementation((group) => {
             if (group === selectedAnnotationGroups[0]) {
               return { countedCount: 5 } as Quantities;
             }
@@ -161,7 +162,7 @@ describe('SharedGraphicalTakeoffApiService', () => {
           jest.spyOn(annotationsApi, 'currentAnnotation$', 'get').mockReturnValue(of(currentAnnotation));
           jest.spyOn(annotationsApi, 'selectedAnnotationGroups').mockImplementation(signal(selectedAnnotationGroups));
           jest
-            .spyOn(annotationQuantityProcessor, 'getGroupQuantities')
+            .spyOn(annotationQuantityProcessor, 'getMeasurementQuantities')
             .mockReturnValue({ countedCount: 5 } as Quantities);
 
           const api = TestBed.inject(SharedGraphicalTakeoffApiService);
@@ -180,7 +181,7 @@ describe('SharedGraphicalTakeoffApiService', () => {
           ] as AnnotationGroup[];
           jest.spyOn(annotationsApi, 'currentAnnotation$', 'get').mockReturnValue(of(currentAnnotation));
           jest.spyOn(annotationsApi, 'selectedAnnotationGroups').mockImplementation(signal(selectedAnnotationGroups));
-          jest.spyOn(annotationQuantityProcessor, 'getGroupQuantities').mockImplementation((group) => {
+          jest.spyOn(annotationQuantityProcessor, 'getMeasurementQuantities').mockImplementation((group) => {
             if (group === currentAnnotation) {
               return { countedCount: 5 } as Quantities;
             }
@@ -202,7 +203,7 @@ describe('SharedGraphicalTakeoffApiService', () => {
           jest.spyOn(annotationsApi, 'currentAnnotation$', 'get').mockReturnValue(of(currentAnnotation));
           jest.spyOn(annotationsApi, 'selectedAnnotationGroups').mockImplementation(signal(selectedAnnotationGroups));
           jest
-            .spyOn(annotationQuantityProcessor, 'getGroupQuantities')
+            .spyOn(annotationQuantityProcessor, 'getMeasurementQuantities')
             .mockReturnValue({ countedCount: 5 } as Quantities);
 
           const api = TestBed.inject(SharedGraphicalTakeoffApiService);
@@ -284,16 +285,16 @@ describe('SharedGraphicalTakeoffApiService', () => {
     expect(api.loadedDrawingId$).toBe(sharedGraphicalTakeoffFacade.loadedDrawingId$);
   });
 
-  it('annotationsLoaded$ should be sharedGraphicalTakeoffFacade.annotationsLoaded$', (done) => {
-    sharedGraphicalTakeoffFacade.annotationsLoaded$ = of({
-      type: '[SharedGraphicalTakeoff Page] Annotations Loaded',
-      annotations: [],
-    } as Action<'[SharedGraphicalTakeoff Page] Annotations Loaded'> & { annotations: UngroupedAnnotation[] });
+  it('annotationGroupsLoaded$ should be sharedGraphicalTakeoffFacade.annotationGroupsLoaded$', (done) => {
+    sharedGraphicalTakeoffFacade.annotationGroupsLoaded$ = of({
+      type: '[SharedGraphicalTakeoff Page] Annotation Groups Loaded',
+      annotationGroups: [],
+    } as Action<'[SharedGraphicalTakeoff Page] Annotation Groups Loaded'> & { annotationGroups: AnnotationGroup[] });
 
     const api = TestBed.inject(SharedGraphicalTakeoffApiService);
 
-    api.annotationsLoaded$.subscribe((annotationsLoaded) => {
-      expect(annotationsLoaded).toEqual(undefined);
+    api.annotationGroupsLoaded$.subscribe((annotationGroupsLoaded) => {
+      expect(annotationGroupsLoaded).toEqual(undefined);
       done();
     });
   });

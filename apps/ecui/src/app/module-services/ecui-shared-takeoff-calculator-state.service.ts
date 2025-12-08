@@ -4,7 +4,6 @@ import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/da
 import {
   AnnotationGroup,
   AnnotationGroupType,
-  AnnotationType,
   AnnotationWith,
   UnlinkTakeoffId,
 } from '@hcworkspace/shared/estimating/annotations/model';
@@ -49,7 +48,7 @@ export class EcuiSharedTakeoffCalculatorStateService extends StateService {
         (this.annotationQuantityProcessor && groupType === AnnotationGroupType.dimension) ||
         groupType === AnnotationGroupType.lengthTakeoff
       ) {
-        const qtys = this.annotationQuantityProcessor.getGroupQuantities(annotationGroup);
+        const qtys = this.annotationQuantityProcessor.getMeasurementQuantities(annotationGroup);
         result = qtys.countedLength;
       } else {
         const annotationArea = annotationGroup.annotations.find(
@@ -70,7 +69,7 @@ export class EcuiSharedTakeoffCalculatorStateService extends StateService {
         this.annotationQuantityProcessor &&
         this.annotationObjectInfo.isCountable(annotationGroup.annotations[0])
       ) {
-        const qtys = this.annotationQuantityProcessor.getGroupQuantities(annotationGroup);
+        const qtys = this.annotationQuantityProcessor.getMeasurementQuantities(annotationGroup);
         result = qtys.countedCount;
       }
     }

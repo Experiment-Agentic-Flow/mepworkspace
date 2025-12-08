@@ -13,6 +13,7 @@ import Config from '../config/config';
 import Constants from '../config/constants';
 import AnnotationSaveProcessor from '../core/annotation-save-processor';
 import Decoration from '../core/decoration';
+import { FabricAnnotationConverter } from '../core/fabric-annotation-converter';
 import { ObjectFactory } from '../core/object-factory';
 import Selector from '../core/selector';
 import Utilities from '../core/utilities';
@@ -35,6 +36,7 @@ export class ManualCountTakeoffAnnotationToolHandler extends CanvasToolHandler {
   private readonly annotationSaveProcessor = inject(AnnotationSaveProcessor);
   private readonly annotationStylesApi = inject(AnnotationStylesApi);
   private readonly decoration = inject(Decoration);
+  private readonly fabricAnnotationConverter = inject(FabricAnnotationConverter);
   private readonly fabricAnnotationUtils = inject(FabricAnnotationUtils);
   private readonly objectFactory = inject(ObjectFactory);
   private readonly utilities = inject(Utilities);
@@ -206,7 +208,9 @@ export class ManualCountTakeoffAnnotationToolHandler extends CanvasToolHandler {
     const multiPageRunInfo = this.sharedGraphicalTakeoffFacade.multiPageRunInfo();
     const continuedRun = multiPageRunInfo?.groupType === AnnotationGroupType.manualCountTakeoff;
 
-    const groupCount = this.annotationQuantityProcessor.getQuantities(this.objectsToSave);
+    const annotationGroup = this.fabricAnnotationConverter.toAnnotationGroups(this.objectsToSave)[0];
+    const groupCount = this.annotationQuantityProcessor.getIndividualGroupQuantities(annotationGroup);
+
     const drawingCounts = (continuedRun && cloneDeep(multiPageRunInfo.drawingCounts)) || [];
 
     //if continued run from previous page add a drawingCount to the first point
