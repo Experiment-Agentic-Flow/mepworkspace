@@ -8,9 +8,8 @@ import {
   AnnotationType,
   CountTakeoffAnnotation,
   LengthTakeoffAnnotation,
-  UngroupedAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationObjectInfo, AnnotationSerializer } from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
@@ -58,7 +57,6 @@ describe('SharedGraphicalTakeoffFacade', () => {
   let actions$: Observable<any>;
   let annotationsApi: AnnotationsApi;
   let annotationObjectInfo: AnnotationObjectInfo;
-  let annotationSerializer: AnnotationSerializer;
   let estimatesApi: EstimatesApi;
   let featureFlagsApi: FeatureFlagsApi;
   let sharedGraphicalTakeoffSettingsApi: SharedGraphicalTakeoffSettingsApi;
@@ -98,9 +96,6 @@ describe('SharedGraphicalTakeoffFacade', () => {
     annotationObjectInfo = MockService(AnnotationObjectInfo);
     spyOnAllFunctions(annotationObjectInfo);
 
-    annotationSerializer = MockService(AnnotationSerializer);
-    spyOnAllFunctions(annotationSerializer);
-
     estimatesApi = MockService(EstimatesApi, {
       selectedSubJob$: of(null),
       selectedSubJob: signal(null),
@@ -126,7 +121,6 @@ describe('SharedGraphicalTakeoffFacade', () => {
       providers: [
         { provide: AnnotationsApi, useValue: annotationsApi },
         { provide: AnnotationObjectInfo, useValue: annotationObjectInfo },
-        { provide: AnnotationSerializer, useValue: annotationSerializer },
         { provide: EstimatesApi, useValue: estimatesApi },
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         { provide: SharedGraphicalTakeoffSettingsApi, useValue: sharedGraphicalTakeoffSettingsApi },
@@ -1512,16 +1506,18 @@ describe('SharedGraphicalTakeoffFacade', () => {
     });
   });
 
-  describe('annotationsLoaded', () => {
-    it('should dispatch action to notify that annotations are loaded', () => {
+  describe('annotationGroupsLoaded', () => {
+    it('should dispatch action to notify that annotation groups are loaded', () => {
       const store = TestBed.inject(Store);
       const dispatchSpy = jest.spyOn(store, 'dispatch');
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
 
-      subject.annotationsLoaded([{ id: 'test' }] as UngroupedAnnotation[]);
+      subject.annotationGroupsLoaded([{ id: 'test', annotations: [] }] as AnnotationGroup[]);
 
       expect(dispatchSpy).toHaveBeenCalledWith(
-        SharedGraphicalTakeoffActions.annotationsLoaded({ annotations: [{ id: 'test' }] as UngroupedAnnotation[] })
+        SharedGraphicalTakeoffActions.annotationGroupsLoaded({
+          annotationGroups: [{ id: 'test', annotations: [] }] as AnnotationGroup[],
+        })
       );
     });
   });
@@ -1895,34 +1891,24 @@ describe('SharedGraphicalTakeoffFacade', () => {
   });
 
   describe('downloadActiveDrawing()', () => {
-    it('should dispatch action to download active drawing with ungrouped annotations', () => {
+    it('should dispatch action to download active drawing with annotation groups', () => {
       const store = TestBed.inject(Store);
       const dispatchSpy = jest.spyOn(store, 'dispatch');
       const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
 
       jest.spyOn(facade, 'areAnnotationsHidden').mockImplementation(() => false);
-      jest.spyOn(facade, 'loadedAnnotations').mockImplementation(() => [{ id: '1' }] as UngroupedAnnotation[]);
+      jest
+        .spyOn(facade, 'loadedAnnotationGroups')
+        .mockImplementation(() => [{ id: '1', annotations: [] }] as AnnotationGroup[]);
 
       facade.downloadActiveDrawing();
 
       expect(dispatchSpy).toHaveBeenCalledTimes(1);
       expect(dispatchSpy).toHaveBeenCalledWith(
-        SharedGraphicalTakeoffActions.downloadActiveDrawing({ annotations: [{ id: '1' }] as UngroupedAnnotation[] })
+        SharedGraphicalTakeoffActions.downloadActiveDrawing({
+          annotationGroups: [{ id: '1', annotations: [] }] as AnnotationGroup[],
+        })
       );
-    });
-
-    it('should dispatch action to download active drawing with ungrouped annotations', () => {
-      const store = TestBed.inject(Store);
-      const dispatchSpy = jest.spyOn(store, 'dispatch');
-      const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
-
-      jest.spyOn(facade, 'areAnnotationsHidden').mockImplementation(() => true);
-      jest.spyOn(facade, 'loadedAnnotations').mockImplementation(() => [{ id: '1' }] as UngroupedAnnotation[]);
-
-      facade.downloadActiveDrawing();
-
-      expect(dispatchSpy).toHaveBeenCalledTimes(1);
-      expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.downloadActiveDrawing(undefined));
     });
   });
 
@@ -2112,11 +2098,17 @@ describe('SharedGraphicalTakeoffFacade', () => {
   describe('endPoints()', () => {
     it('should return endPoints sorted by name', () => {
       const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
-      jest.spyOn(facade, 'loadedAnnotations').mockImplementation(() => {
+      jest.spyOn(facade, 'loadedAnnotationGroups').mockImplementation(() => {
         return [
-          { id: 'endpoint-2' } as UngroupedAnnotation,
-          { id: 'endpoint-3', endPoint: { name: 'Endpoint 3' } } as UngroupedAnnotation,
-          { id: 'endpoint-1', endPoint: { name: 'Endpoint 1' } } as UngroupedAnnotation,
+          { id: 'group-1', annotations: [{ id: 'endpoint-2' } as Annotation] } as AnnotationGroup,
+          {
+            id: 'group-2',
+            annotations: [{ id: 'endpoint-3', endPoint: { name: 'Endpoint 3' } } as Annotation],
+          } as AnnotationGroup,
+          {
+            id: 'group-3',
+            annotations: [{ id: 'endpoint-1', endPoint: { name: 'Endpoint 1' } } as Annotation],
+          } as AnnotationGroup,
         ];
       });
       expect(facade.endPoints()).toEqual([

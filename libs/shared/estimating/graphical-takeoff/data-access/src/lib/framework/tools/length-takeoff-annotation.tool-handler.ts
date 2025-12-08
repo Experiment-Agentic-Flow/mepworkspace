@@ -24,6 +24,7 @@ import AnnotationSaveProcessor from '../core/annotation-save-processor';
 import Calculate from '../core/calculate';
 import Connection from '../core/connection';
 import Decoration from '../core/decoration';
+import { FabricAnnotationConverter } from '../core/fabric-annotation-converter';
 import { ObjectFactory } from '../core/object-factory';
 import Selector from '../core/selector';
 import Utilities from '../core/utilities';
@@ -47,6 +48,7 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
   private readonly connection = inject(Connection);
   private readonly cursorEventsProcessor = inject(CursorEventsProcessor);
   private readonly decoration = inject(Decoration);
+  private readonly fabricAnnotationConverter = inject(FabricAnnotationConverter);
   private readonly fabricAnnotationUtils = inject(FabricAnnotationUtils);
   private readonly objectFactory = inject(ObjectFactory);
   private readonly utilities = inject(Utilities);
@@ -342,7 +344,8 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
     const continuedRun = multiPageRunInfo?.groupType === AnnotationGroupType.lengthTakeoff;
 
     //count the final group of objects for saving
-    const groupCount = this.annotationQuantityProcessor.getQuantities(this.objectsToSave);
+    const annotationGroup = this.fabricAnnotationConverter.toAnnotationGroups(this.objectsToSave)[0];
+    const groupCount = this.annotationQuantityProcessor.getIndividualGroupQuantities(annotationGroup);
     const drawingCounts = (continuedRun && cloneDeep(multiPageRunInfo.drawingCounts)) || [];
 
     //if continued run from previous page add a drawingCount to the first point

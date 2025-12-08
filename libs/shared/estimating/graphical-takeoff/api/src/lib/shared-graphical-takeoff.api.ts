@@ -63,9 +63,9 @@ export abstract class SharedGraphicalTakeoffApi {
    */
   abstract readonly loadedDrawingId$: Observable<string>;
   /**
-   * Emits when annotations are loaded on the canvas.
+   * Emits when annotation groups are loaded on the canvas.
    */
-  abstract readonly annotationsLoaded$: Observable<void>;
+  abstract readonly annotationGroupsLoaded$: Observable<void>;
 
   /**
    * The value indicating if the vertical length is enabled.
