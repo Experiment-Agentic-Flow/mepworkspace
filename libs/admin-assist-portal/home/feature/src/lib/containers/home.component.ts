@@ -89,7 +89,7 @@ export class HomeComponent implements OnInit {
   }
 
   private populatePie() {
-    const expiredRelationships = this.getCounterValue(this.distributorSummary.summaryCounters, CounterTypeEnum.RelationshipExpiredCount);
+    const expiredRelationships = this.getCounterValue(this.distributorSummary.summaryCounters, CounterTypeEnum.RelationshipsExpiredCount);
     const authorizedForApprovalRelationships = this.getCounterValue(this.distributorSummary.summaryCounters, CounterTypeEnum.RelationshipsAuthorizedForApprovalCount);
     const contractorRequestedRelationships = this.getCounterValue(this.distributorSummary.summaryCounters, CounterTypeEnum.RelationshipsContractorRequestedCount);
     const rejectedRelationships = this.getCounterValue(this.distributorSummary.summaryCounters, CounterTypeEnum.RelationshipsRejectedCount);
