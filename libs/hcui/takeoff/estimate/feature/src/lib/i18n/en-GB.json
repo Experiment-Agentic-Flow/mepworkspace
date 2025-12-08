@@ -122,6 +122,7 @@
     "cancel": "Cancel",
     "replaceButton": "Replace assembly",
     "assemblyToReplace": "Assembly To Replace",
+    "selectReplacement": "Select Replacement",
     "grid": {
       "takeoffType": "Takeoff Type",
       "count":"Count",
