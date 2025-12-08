@@ -140,7 +140,7 @@
   @for (card of cards(); track card.id) {
     <div class="cards-grid" [class.list-view]="viewMode() === 'list'">
       @if (showEnhancedCards()) {
-        <div class="card" (click)="card.onCardClick()">
+        <div class="enhanced-card" (click)="card.onCardClick()">
         <!-- Color Accent Bar -->
         @if (card.color) {
           <div class="card-color-bar" [style.background-color]="card.color"></div>

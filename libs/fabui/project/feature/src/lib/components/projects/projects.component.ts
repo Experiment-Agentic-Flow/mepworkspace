@@ -1010,13 +1010,6 @@ export class ProjectsComponent implements OnInit {
     }
   }
 
-  // Handle DataGrid row click
-  onDataGridRowClick(e: any): void {
-    if (e.data) {
-      this.onProjectClick(e.data);
-    }
-  }
-
   // View mode persistence
   private loadViewMode(): 'grid' | 'list' | 'table' {
     const saved = localStorage.getItem('fabui-projects-view-mode');
@@ -1042,7 +1035,8 @@ export class ProjectsComponent implements OnInit {
           location: this.getProjectAddress(project),
           teamSize: project.teamSize,
           materialType: project.materialType,
-          estimatedCompletion: this.formatDate(project.estimatedCompletion),
+          estimatedCompletion: this.formatDate(project.estimatedCompletion instanceof Date ? project.estimatedCompletion : undefined),
+          actualCompletion: this.formatDate(project.actualCompletion instanceof Date ? project.actualCompletion : undefined),
           completion: project.completion,
           cardPhoto: project.projectPhoto,
           color: project.color,
@@ -1050,7 +1044,6 @@ export class ProjectsComponent implements OnInit {
           type: project.projectType,
           tags: project.tags,
           cardThumbnail: this.getProjectThumbnail(project),
-          action: () => this.onProjectClick(project),
           onImageError: (event: Event) => this.onImageError(event),
           onImageLoad: (event: Event) => this.onImageLoad(event),
           onCardClick: () => this.onProjectClick(project),
@@ -1059,8 +1052,6 @@ export class ProjectsComponent implements OnInit {
         return {
           id: project.id,
           name: project.name,
-          number: project.number,
-          description: project.description,
           location: project.location,
           statusText: project.status,
           statusColor: this.getStatusColor(project.status),
