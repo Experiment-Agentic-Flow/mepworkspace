@@ -61,28 +61,6 @@
               [showHideColumnCheckbox]="true"
             ></mep-manage-property-row>
           </div>
-          <!-- <div class="active-columns-list">
-            <dx-scroll-view [scrollByContent]="true" [scrollByThumb]="true" [showScrollbar]="true">
-              <mep-manage-property-row
-                class="fixed-active-column"
-                [dataSource]="fixedActiveColumnsList"
-                [isActiveList]="true"
-                (itemStateChanged)="deactivateColumn($event)"
-                (columnVisibilityChanged)="toggleColumnVisibility($event)"
-                [allowItemReordering]="false"
-                [showHideColumnCheckbox]="true"
-              ></mep-manage-property-row>
-              <mep-manage-property-row
-                [dataSource]="draggableActiveColumnsList"
-                [isActiveList]="true"
-                (itemStateChanged)="deactivateColumn($event)"
-                (columnsReordered)="updateColumnOrder($event)"
-                (columnVisibilityChanged)="toggleColumnVisibility($event)"
-                [allowItemReordering]="true"
-                [showHideColumnCheckbox]="true"
-              ></mep-manage-property-row>
-            </dx-scroll-view>
-          </div> -->
         </div>
       </as-split-area>
     </as-split>
