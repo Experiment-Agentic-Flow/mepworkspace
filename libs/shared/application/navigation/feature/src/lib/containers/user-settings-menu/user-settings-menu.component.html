@@ -29,6 +29,7 @@
         <mep-ai-assistant
           [visible]="isTrimbleAssistantPopUpVisible"
           (canDestroyPopup)="closeTrimbleAssistantPopUp()"
+          [applicationName]="applicationName()"
         ></mep-ai-assistant>
       </ng-container>
     }

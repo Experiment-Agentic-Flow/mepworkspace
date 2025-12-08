@@ -14,6 +14,7 @@ import { SharedMepChatBotFeatureModule } from '@hcworkspace/shared-platform-mep-
 })
 export class AiAssistantComponent {
   visible = input<boolean>(false);
+  applicationName = input<string>('');
   canDestroyPopup = output();
 
   closePopUp() {

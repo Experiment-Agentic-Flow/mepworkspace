@@ -1,9 +1,9 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from "@angular/core";
-import { combineLatest, filter, Observable, of, Subject, take, takeUntil } from "rxjs";
-import { DirectLineStatus } from "../../enum/direct-line-status.enum";
+import { Component, input, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import { combineLatest, filter, Subject, take, takeUntil } from 'rxjs';
+import { DirectLineStatus } from '../../enum/direct-line-status.enum';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@jsverse/transloco';
-import { ChatBotApi } from "@hcworkspace/shared-platform-mep-chat-bot-api";
+import { ChatBotApi } from '@hcworkspace/shared-platform-mep-chat-bot-api';
 
 declare global {
   interface Window {
@@ -15,13 +15,14 @@ declare global {
   selector: 'mep-chat-bot',
   templateUrl: './chat-bot.component.html',
   styleUrls: ['./chat-bot.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class ChatBotComponent implements OnInit, OnDestroy {
   @Input() agentName: string = null;
   @Input() botAvatarImage: string = null;
   @Input() userAvatarImage: string = null;
-  
+  applicationName = input<string>('');
+
   private readonly unsubscribe$ = new Subject<void>();
   private readonly agentStyle = {
     hideUploadButton: true,
@@ -37,7 +38,7 @@ export class ChatBotComponent implements OnInit, OnDestroy {
     botAvatarInitials: '',
     userAvatarImage: this.userAvatarImage ?? '/assets/mep-chat-bot/user-avatar.svg',
     userAvatarInitials: '',
-    bubbleBackground:'linear-gradient(90deg, #dcedf9 0%, #dcedf9 100%)',
+    bubbleBackground: 'linear-gradient(90deg, #dcedf9 0%, #dcedf9 100%)',
     bubbleNubOffset: 'bottom',
     bubbleBorderRadius: '8px',
     bubbleFromUserBackground: 'var(--modeColor-modeContent-level1, #F1F1F6)',
@@ -50,8 +51,8 @@ export class ChatBotComponent implements OnInit, OnDestroy {
     suggestedActionHeight: 'fit-content',
     suggestedActionWidth: '240px',
     sendBoxBackground: 'white',
-    sendBoxTextColor: '#464B52', 
-    rootHeight: '92vh'
+    sendBoxTextColor: '#464B52',
+    rootHeight: '92vh',
   };
   private directLine = undefined;
 
@@ -65,63 +66,61 @@ export class ChatBotComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     const agentName = this.agentName || this.chatBotApi.agentName;
+
     this.chatBotApi.initializeSession(agentName);
 
     this.chatBotApi.isInitializeSessionFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe({
-      next: () => { 
+      next: () => {
         this.handleError();
-      }
+      },
     });
 
-    combineLatest([
-      this.chatBotApi.userEmail$,
-      this.chatBotApi.userName$,
-      this.chatBotApi.sessionResponse$
-    ]).pipe(
-      filter(([email, name, sessionResponse]) => !!email && !!name && !!sessionResponse),
-      take(1),
-      takeUntil(this.unsubscribe$)
-    ).subscribe({
-      next: ([email, name, sessionResponse]) => this.createDirectLine(email, name, sessionResponse),
-      error: (err) => {
-        console.error('Error initializing chat panel:', err);
-        this.handleError();
-      }
-    });
+    combineLatest([this.chatBotApi.userEmail$, this.chatBotApi.userName$, this.chatBotApi.sessionResponse$])
+      .pipe(
+        filter(([email, name, sessionResponse]) => !!email && !!name && !!sessionResponse),
+        take(1),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe({
+        next: ([email, name, sessionResponse]) => this.createDirectLine(email, name, sessionResponse),
+        error: (err) => {
+          console.error('Error initializing chat panel:', err);
+          this.handleError();
+        },
+      });
   }
 
   private createDirectLine(email: string, name: string, sessionResponse: any): void {
     this.directLine = window.WebChat.createDirectLine({ token: sessionResponse.token });
 
-    this.directLine.connectionStatus$
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe({
-        next: (status: number) => this.handleConnectionStatus(status, this.directLine, email, name),
-        error: (err) => {
-          console.error('DirectLine connection error:', err);
-          this.handleError();
-        }
-      });
+    this.directLine.connectionStatus$.pipe(takeUntil(this.unsubscribe$)).subscribe({
+      next: (status: number) => this.handleConnectionStatus(status, this.directLine, email, name),
+      error: (err) => {
+        console.error('DirectLine connection error:', err);
+        this.handleError();
+      },
+    });
 
     this.renderWebChat(this.directLine);
   }
 
   private handleConnectionStatus(status: number, directLine: any, email: string, name: string): void {
     if (status === DirectLineStatus.Online) {
-      directLine.postActivity({
-        type: 'event',
-        name: 'startConversation',
-        locale: 'en',
-        localTimezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-        value: { userName: name, email: email }
-      })
-      .subscribe({
-        next: () => this.chatBotApi.sessionStarted(),
-        error: (err) => {
-          console.error('Error posting startConversation event:', err);
-          this.handleError();
-        }
-      });
+      directLine
+        .postActivity({
+          type: 'event',
+          name: 'startConversation',
+          locale: 'en',
+          localTimezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+          value: { userName: name, email: email, applicationName: this.applicationName() },
+        })
+        .subscribe({
+          next: () => this.chatBotApi.sessionStarted(),
+          error: (err) => {
+            console.error('Error posting startConversation event:', err);
+            this.handleError();
+          },
+        });
     }
   }
 
