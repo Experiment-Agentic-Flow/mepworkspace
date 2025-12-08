@@ -60,6 +60,7 @@ namespace MEP.automation.core.SauceLabs
       sauceOptions.Add("screenResolution", screenResolution);
       sauceOptions.Add("build", "LiveCount CICD E2E");
       sauceOptions.Add("extendedDebugging", true);
+      sauceOptions.Add("capturePerformance", true);
 
       // Use the scenario title as the job name for easier identification on Sauce Labs dashboard
       string jobName = (_scenarioContext?.ScenarioInfo?.Title != null)
@@ -74,7 +75,7 @@ namespace MEP.automation.core.SauceLabs
 
       // Submit the job request and wait for the remote session to be established
       var uri = new Uri("https://ondemand.us-west-1.saucelabs.com:443/wd/hub");
-      var webDriver = new RemoteWebDriver(uri, browserOptions);
+      var webDriver = new RemoteWebDriver(uri, browserOptions.ToCapabilities(), TimeSpan.FromSeconds(180));
 
       // Configure file detection for uploads/downloads in the remote environment
       var allowsFileDetection = (IAllowsFileDetection)webDriver;
