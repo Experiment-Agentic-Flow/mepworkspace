@@ -121,6 +121,7 @@
     "cancel": "Annuler",
     "replaceButton": "Remplacer l'assemblage",
     "assemblyToReplace": "Assemblage à remplacer",
+    "selectReplacement": "Remplacement sélectionné",
     "grid": {
       "takeoffType": "Type de décollage",
       "count":"Nombre",
