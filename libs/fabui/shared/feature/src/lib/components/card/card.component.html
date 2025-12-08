@@ -9,7 +9,7 @@
       [columnAutoWidth]="false"
       [allowColumnResizing]="true"
       width="100%"
-      (onRowClick)="onCardClick($event.data)">
+      (onRowClick)="$event.data.onCardClick ? $event.data.onCardClick() : null">
 
       <!-- Enable sorting with visible indicators -->
       <dxo-sorting mode="single" [showSortIndexes]="true"></dxo-sorting>

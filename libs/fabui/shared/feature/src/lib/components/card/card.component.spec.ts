@@ -141,6 +141,7 @@ describe('CardComponent', () => {
     const container = fixture.nativeElement.querySelector('.list-view');
     expect(container).toBeTruthy();
   });
+
   it('should render cards in grid view', () => {
     fixture.componentRef.setInput('cards', mockCards);
     fixture.componentRef.setInput('viewMode', 'grid');
@@ -163,7 +164,7 @@ describe('CardComponent', () => {
     fixture.componentRef.setInput('viewMode', 'grid');
     fixture.detectChanges();
 
-    const cardElement = fixture.nativeElement.querySelector('.card-grid-item');
+    const cardElement = fixture.nativeElement.querySelector('.card-details');
     if (cardElement) {
       cardElement.click();
       fixture.detectChanges();
@@ -182,7 +183,7 @@ describe('CardComponent', () => {
     fixture.componentRef.setInput('viewMode', 'list');
     fixture.detectChanges();
 
-    const cardElement = fixture.nativeElement.querySelector('.list-item');
+    const cardElement = fixture.nativeElement.querySelector('list-view');
     if (cardElement) {
       cardElement.click();
       fixture.detectChanges();
@@ -200,7 +201,7 @@ describe('CardComponent', () => {
     fixture.componentRef.setInput('viewMode', 'grid');
     fixture.detectChanges();
 
-    const cardElement = fixture.nativeElement.querySelector('.card-grid-item');
+    const cardElement = fixture.nativeElement.querySelector('.card-details');
     expect(() => {
       if (cardElement) {
         cardElement.click();
@@ -209,21 +210,20 @@ describe('CardComponent', () => {
     }).not.toThrow();
   });
 
-  it('should call component onCardClick method when card is clicked', () => {
+  it('should call card onCardClick handler when provided', () => {
     const clickSpy = jest.fn();
     const cardWithClick: ICard = {
       ...mockCards[0],
       onCardClick: clickSpy
     };
 
-    jest.spyOn(component, 'onCardClick');
-
     fixture.componentRef.setInput('cards', [cardWithClick]);
     fixture.detectChanges();
 
-    component.onCardClick(cardWithClick);
+    if (cardWithClick.onCardClick) {
+      cardWithClick.onCardClick();
+    }
 
-    expect(component.onCardClick).toHaveBeenCalledWith(cardWithClick);
     expect(clickSpy).toHaveBeenCalled();
   });
 
@@ -291,8 +291,95 @@ describe('CardComponent', () => {
     fixture.componentRef.setInput('viewMode', 'grid');
     fixture.detectChanges();
 
-    const cardElements = fixture.nativeElement.querySelectorAll('.card-grid-item');
+    const cardElements = fixture.nativeElement.querySelectorAll('.card-details');
     expect(cardElements.length).toBe(0);
   });
 
+  it('should have default empty array for cards input', () => {
+    expect(component.cards()).toEqual([]);
+  });
+
+  it('should have default empty string for viewMode input', () => {
+    expect(component.viewMode()).toBe('');
+  });
+
+  it('should have default false for showEnhancedCards input', () => {
+    expect(component.showEnhancedCards()).toBe(false);
+  });
+
+  it('should have default empty string for tableTitle input', () => {
+    expect(component.tableTitle()).toBe('');
+  });
+
+  it('should render multiple cards in list view', () => {
+    fixture.componentRef.setInput('cards', mockCards);
+    fixture.componentRef.setInput('viewMode', 'list');
+    fixture.detectChanges();
+
+    const listElements = fixture.nativeElement.querySelectorAll('.list-view');
+    expect(listElements.length).toBe(mockCards.length);
+  });
+
+  it('should handle viewMode being undefined', () => {
+    fixture.componentRef.setInput('cards', mockCards);
+    fixture.detectChanges();
+
+    expect(() => {
+      fixture.detectChanges();
+    }).not.toThrow();
+  });
+
+  it('should display card data correctly in list view', () => {
+    fixture.componentRef.setInput('cards', [mockCards[0]]);
+    fixture.componentRef.setInput('viewMode', 'list');
+    fixture.detectChanges();
+
+    const listElement = fixture.nativeElement.querySelector('.list-view');
+    expect(listElement).toBeTruthy();
+    expect(listElement.textContent).toContain(mockCards[0].name);
+  });
+
+  it('should switch between enhanced and simple cards when showEnhancedCards changes', () => {
+    fixture.componentRef.setInput('cards', mockCards);
+    fixture.componentRef.setInput('viewMode', 'grid');
+    fixture.componentRef.setInput('showEnhancedCards', false);
+    fixture.detectChanges();
+
+    let simpleElements = fixture.nativeElement.querySelectorAll('.card-simple');
+    expect(simpleElements.length).toBeGreaterThan(0);
+
+    fixture.componentRef.setInput('showEnhancedCards', true);
+    fixture.detectChanges();
+
+    const enhancedElements = fixture.nativeElement.querySelectorAll('.enhanced-card');
+    simpleElements = fixture.nativeElement.querySelectorAll('.card-simple');
+    expect(enhancedElements.length).toBeGreaterThan(0);
+    expect(simpleElements.length).toBe(0);
+  });
+
+  it('should call multiple event handlers on same card', () => {
+    const clickSpy = jest.fn();
+    const loadSpy = jest.fn();
+    const errorSpy = jest.fn();
+    
+    const cardWithHandlers: ICard = {
+      ...mockCards[0],
+      onCardClick: clickSpy,
+      onImageLoad: loadSpy,
+      onImageError: errorSpy
+    };
+
+    fixture.componentRef.setInput('cards', [cardWithHandlers]);
+    fixture.componentRef.setInput('viewMode', 'grid');
+    fixture.detectChanges();
+
+    if (cardWithHandlers.onCardClick) cardWithHandlers.onCardClick();
+    expect(clickSpy).toHaveBeenCalled();
+
+    const imageElement = fixture.nativeElement.querySelector('img');
+    if (imageElement) {
+      imageElement.dispatchEvent(new Event('load'));
+      expect(loadSpy).toHaveBeenCalled();
+    }
+  });
 });

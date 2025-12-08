@@ -27,9 +27,4 @@ export class CardComponent {
   showEnhancedCards = input<boolean>(false);
   tableTitle = input<string>("");
 
-  onCardClick(card: ICard): void {
-    if (card.onCardClick) {
-      card.onCardClick();
-    }
-  }
 }
