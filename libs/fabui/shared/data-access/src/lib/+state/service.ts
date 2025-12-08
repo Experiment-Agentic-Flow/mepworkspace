@@ -27,7 +27,22 @@ export class DataAccessService {
       return of(MOCK_PROJECTS).pipe(delay(300));
     } else {
       console.log('\nMockDataMode mode disabled - calling real project/search endpoint');
-      return this.httpClient.post<Project[]>(`${environment.corsaURI}/project/search`, {}).pipe(
+      const searchParams = {
+        // Optional params:
+        // status: undefined,
+        // priority: undefined,
+        // projectType: undefined,
+        // materialType: undefined,
+        // location: undefined,
+        // searchTerm: undefined,
+        pagination: {
+          page: 1,
+          pageSize: 500,
+          sortBy: 'name',
+          sortOrder: 'asc',
+        },
+      };
+      return this.httpClient.post<Project[]>(`${environment.corsaURI}/project/search`, searchParams).pipe(
         map((result) => {
           const apiProjects = (<any>result).projects as Project[];
           return apiProjects;
@@ -145,11 +160,54 @@ export class DataAccessService {
   }
 
   private validateProjectData(projectData: Partial<Project>): Partial<Project> {
-    projectData.location = projectData.location || 'North America';
     projectData.description = projectData.description || 'No description';
     projectData.status = projectData.status || ProjectStatus.Planning;
     projectData.priority = projectData.priority || ProjectPriority.Medium;
     projectData.materialType = projectData.materialType || 'mixed';
+
+    // Delete unneeded fields
+    projectData.location = projectData.locationRegion;
+    delete projectData.locationRegion;
+
+    // Ensure all date fields are in ISO 8601 format for API consistency
+    const dateFields: (keyof Project)[] = [
+      'startDate',
+      'endDate',
+      'estimatedCompletion',
+      'actualCompletion',
+      'contractStartDate',
+      'contractEndDate',
+      'fabricationStart',
+      'fabricationEnd',
+      'assemblyStart',
+      'assemblyEnd',
+      'qaStart',
+      'qaEnd',
+      'targetShippingDate',
+      'createdAt',
+      'lastModifiedAt',
+    ];
+
+    dateFields.forEach((field) => {
+      const value = projectData[field];
+      if (value) {
+        // If it's a Date object, convert to ISO string
+        if (value instanceof Date) {
+          (projectData[field] as any) = value.toISOString();
+        }
+        // If it's a string, validate and normalize to ISO format
+        else if (typeof value === 'string') {
+          const parsed = new Date(value);
+          if (!isNaN(parsed.getTime())) {
+            (projectData[field] as any) = parsed.toISOString();
+          } else {
+            console.warn(`Invalid date value for ${field}:`, value);
+            delete projectData[field];
+          }
+        }
+      }
+    });
+
     return projectData;
   }
 }
