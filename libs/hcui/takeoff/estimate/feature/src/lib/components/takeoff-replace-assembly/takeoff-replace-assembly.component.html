@@ -9,7 +9,7 @@
     [hideOnOutsideClick]="false"
     [tabIndex]="-1"
     [title]="t('title')"
-    [wrapperAttr]="{ class: 'replace-assembly-dialog' }"
+    [wrapperAttr]="{ class: 'replace-assembly-pop-up' }"
     (onHiding)="onClose()"
   >
     <dxi-toolbar-item toolbar="top" location="after">
@@ -38,37 +38,39 @@
         </div>
 
         <h2>{{ t('searchForReplacementTitle') }}</h2>
-        <div class="audit-trail-assembly-replace-toolbar">
-          <mep-takeoff-toolbar
-            [showAuditTrail]="false"
-            [showCustomItemTemplate]="false"
-            [showSearchTemplate]="false"
-            [showAssembliesTakeoff]="true"
-            [showFavoritesTakeoff]="true"
-            [showEstimateAssembliesTakeoff]="true"
-            [activeToolbarItem]="activeToolbarItem$ | async"
-            (activeToolbarItemChange)="onTakeoffToolbarItemClick($event)"
-          >
-          </mep-takeoff-toolbar>
-        </div>
+        <div class="audit-trail-assembly-replace-panel">
+          <div class="audit-trail-assembly-replace-toolbar">
+            <mep-takeoff-toolbar
+              [showAuditTrail]="false"
+              [showCustomItemTemplate]="false"
+              [showSearchTemplate]="false"
+              [showAssembliesTakeoff]="true"
+              [showFavoritesTakeoff]="true"
+              [showEstimateAssembliesTakeoff]="true"
+              [activeToolbarItem]="activeToolbarItem$ | async"
+              (activeToolbarItemChange)="onTakeoffToolbarItemClick($event)"
+            >
+            </mep-takeoff-toolbar>
+          </div>
 
-        <div class="replace-assembly-search-grid">
-          @switch (activeToolbarItem$ | async) {
-            @case (toolbarOptions.Assemblies) {
-              <mep-content-search [options]="contentSearchOptions" (searchReady)="onContentSearchReady($event)" />
+          <div class="replace-assembly-search-grid">
+            @switch (activeToolbarItem$ | async) {
+              @case (toolbarOptions.Assemblies) {
+                <mep-content-search [options]="contentSearchOptions" (searchReady)="onContentSearchReady($event)" />
+              }
+              @case (toolbarOptions.Favorites) {
+                <mep-content-search [options]="contentSearchOptions" (searchReady)="onContentSearchReady($event)" />
+              }
+              @case (toolbarOptions.EstimateAssemblies) {
+                <mep-estimate-assemblies-takeoff-grid
+                  gridStoreKey="estimate-assemblies-grid"
+                  [isGridEditingDisabled]="true"
+                  [isToolbarVisible]="false"
+                  (takeoffSelectedEstimateAssembly)="onEstimateAssemblySelected($event)"
+                ></mep-estimate-assemblies-takeoff-grid>
+              }
             }
-            @case (toolbarOptions.Favorites) {
-              <mep-content-search [options]="contentSearchOptions" (searchReady)="onContentSearchReady($event)" />
-            }
-            @case (toolbarOptions.EstimateAssemblies) {
-              <mep-estimate-assemblies-takeoff-grid
-                gridStoreKey="estimate-assemblies-grid"
-                [isGridEditingDisabled]="true"
-                [isToolbarVisible]="false"
-                (takeoffSelectedEstimateAssembly)="onEstimateAssemblySelected($event)"
-              ></mep-estimate-assemblies-takeoff-grid>
-            }
-          }
+          </div>
         </div>
       </div>
     </div>
