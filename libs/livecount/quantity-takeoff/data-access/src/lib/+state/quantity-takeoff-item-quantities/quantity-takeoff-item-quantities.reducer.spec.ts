@@ -1,4 +1,3 @@
-import { QuantityAnnotationType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { cloneDeep } from 'lodash';
 import * as quantityTakeoffItemQuantitiesAction from './quantity-takeoff-item-quantities.actions';
 import {
@@ -27,21 +26,6 @@ describe('quantityTakeoffItemQuantitiesReducer', () => {
     it('shouldclear state on item type change', () => {
       const result = quantityTakeoffItemQuantitiesReducer(state, quantityTakeoffItemQuantitiesAction.clearState());
       expect(result).toEqual(initialQuantitiesState);
-    });
-  });
-
-  describe('setActiveQuantity', () => {
-    it('should set active quantity', () => {
-      const quantity = { name: 'count', annotationType: QuantityAnnotationType.count };
-      const result = quantityTakeoffItemQuantitiesReducer(
-        state,
-        quantityTakeoffItemQuantitiesAction.setActiveQuantity({
-          quantity: { name: 'count', annotationType: QuantityAnnotationType.count },
-        })
-      );
-
-      expect(result.activeQuantity).toEqual(quantity);
-      expect(result.inActiveQuantityName).toBeUndefined();
     });
   });
 

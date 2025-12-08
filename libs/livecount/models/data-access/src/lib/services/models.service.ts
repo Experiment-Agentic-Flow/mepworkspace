@@ -30,9 +30,10 @@ export class ModelsService {
     private modelsOrchestratorApi: ModelsOrchestratorApi
   ) {}
 
-  loadModels(estimateId: string): Observable<Model3D[]> {
+  loadModels(estimateId: string, includeFileDownloadURL:boolean): Observable<Model3D[]> {
+    const params = new HttpParams().set('includeFileDownloadURL', String(includeFileDownloadURL));
     return this.httpClient.get<Model3D[]>(
-      `${this.model3DQuantityTakeoffBaseURI}/Connect3DModel/3DModels/${estimateId}`
+      `${this.model3DQuantityTakeoffBaseURI}/Connect3DModel/3DModels/${estimateId}`, { params }
     );
   }
 

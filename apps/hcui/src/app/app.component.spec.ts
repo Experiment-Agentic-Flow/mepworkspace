@@ -9,14 +9,16 @@ import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';
 
 import { CompanySettings, LocalesRecord } from '@hcworkspace/data-models/estimate-models';
-import { WBS_FEATURE_KEY } from '@hcworkspace/hcui/wbs/data-access';
 import { MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import {
   ApplicationSettingsConfig,
   ApplicationSettingsConfigService,
   ApplicationSettingsFacade,
 } from '@hcworkspace/shared/application-settings/data-access';
-import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
+import {
+  NavigationFacade,
+  NavigationSidebarPersistenceService,
+} from '@hcworkspace/shared/application/navigation/data-access';
 import { LayoutComponent } from '@hcworkspace/shared/application/navigation/feature';
 import { ConnectionInterruptedComponent } from '@hcworkspace/shared/application/network/feature';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
@@ -27,7 +29,6 @@ import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-acces
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { environment } from '../environments/environment';
-import { Storage } from './+state/app.reducer';
 import { AppComponent } from './app.component';
 import { menuType } from './menu/menu-type';
 
@@ -40,6 +41,7 @@ describe('AppComponent', () => {
   let component: AppComponent;
   let fixture: ComponentFixture<AppComponent>;
   let navigationFacade: NavigationFacade;
+  let navigationSidebarPersistenceService: NavigationSidebarPersistenceService;
 
   beforeEach(() => {
     const storeStub = {
@@ -51,6 +53,11 @@ describe('AppComponent', () => {
     const appSettingsFacadeStub = <ApplicationSettingsFacade>{
       applicationSettings$: of(<CompanySettings>{}),
     };
+
+    navigationSidebarPersistenceService = MockService(NavigationSidebarPersistenceService, {
+      getSidebarState: () => of(null),
+    });
+    spyOnAllFunctions(navigationSidebarPersistenceService);
 
     navigationFacade = MockService(NavigationFacade, {
       menuType$: EMPTY,
@@ -111,6 +118,7 @@ describe('AppComponent', () => {
               initLogRocket(): void {},
             }),
         },
+        { provide: NavigationSidebarPersistenceService, useValue: navigationSidebarPersistenceService },
         provideTranslocoLocale(),
       ],
     }).compileComponents();
@@ -168,10 +176,29 @@ describe('AppComponent', () => {
       expect(navigationFacade.setTitle).toHaveBeenCalledWith('test-estimate');
     });
 
-    it('should set state of sidebar', () => {
-      navigationFacade.isSidebarExpandedOverride$ = of(true);
+    it('should set state of sidebar to true by default when no persisted state exists', () => {
+      jest.spyOn(navigationSidebarPersistenceService, 'getSidebarState').mockReturnValue(of(null));
       createComponent();
       expect(navigationFacade.setIsSidebarExpanded).toHaveBeenCalledWith(true);
+    });
+
+    [
+      {
+        persistedState: { isSidebarExpanded: true, isSidebarExpandedOverride: true },
+        expected: true,
+        description: 'expanded',
+      },
+      {
+        persistedState: { isSidebarExpanded: false, isSidebarExpandedOverride: false },
+        expected: false,
+        description: 'collapsed',
+      },
+    ].forEach(({ persistedState, expected, description }) => {
+      it(`should set state of sidebar to ${description} from persisted state`, () => {
+        jest.spyOn(navigationSidebarPersistenceService, 'getSidebarState').mockReturnValue(of(persistedState));
+        createComponent();
+        expect(navigationFacade.setIsSidebarExpanded).toHaveBeenCalledWith(expected);
+      });
     });
 
     const testCases = [

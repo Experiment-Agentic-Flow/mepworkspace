@@ -5,6 +5,7 @@ import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { of } from 'rxjs';
 import {
   FormulaDefinitionChanges,
+  FormulaMetaData,
   Variable
 } from '@hcworkspace/ecui/shared/formulas/model';
 import {
@@ -245,8 +246,8 @@ describe(EditAssembliesContainerComponent.name, () => {
     component.assembly.wbsItemsByCode = {};
     component.assemblyMember = new AssemblyMember();
     component.assemblyMember.id = '1';
-    component.assembly.formulaMetaData =
-      '{"isProcedure": false, "hasDefinitionError": false, "variablesUsed": ["old"], "formulasUsed": [], "errors": []}';
+    component.assembly.formulaMetaData = new FormulaMetaData();
+    component.assembly.formulaMetaData.variablesUsed = ["old"];
     component.assemblyMembers.push(component.assemblyMember);
 
     component.onChangeMember({ fieldName: FieldPath.nameof<AssemblyMember>('unit'), value: 'sqft' });
@@ -262,8 +263,7 @@ describe(EditAssembliesContainerComponent.name, () => {
 
   it('On variable name and note change', () => {
     component.assembly.wbsItemsByCode = {};
-    component.assembly.formulaMetaData =
-      '{"isProcedure": false, "hasDefinitionError": false, "variablesUsed": [], "formulasUsed": [], "errors": []}';
+    component.assembly.formulaMetaData = new FormulaMetaData();
     component.assemblyMember = new AssemblyMember();
     component.assemblyMember.id = '1';
     component.assemblyMembers = [component.assemblyMember];
@@ -308,22 +308,23 @@ describe(EditAssembliesContainerComponent.name, () => {
 
     component.assemblyVariable.name = "variable";
     component.assemblyVariables = [component.assemblyVariable];
-    component.assemblyMember.formulaMetaData =
-    '{"isProcedure": false, "hasDefinitionError": true, "variablesUsed": ["old"], "formulasUsed": [], "errors": []}';
+    component.assemblyMember.formulaMetaData = new FormulaMetaData();
+    component.assemblyMember.formulaMetaData.hasDefinitionError = true;
+    component.assemblyMember.formulaMetaData.variablesUsed = ["old"];
     component.assemblyMember.formulaDefinition =  'old * 2';
 
     component.assemblyMembers = [component.assemblyMember];
-    component.assembly.formulaMetaData =
-    '{"isProcedure": false, "hasDefinitionError": true, "variablesUsed": ["old"], "formulasUsed": [], "errors": []}';
+    component.assembly.formulaMetaData = new FormulaMetaData();
+    component.assembly.formulaMetaData.hasDefinitionError = true;
+    component.assembly.formulaMetaData.variablesUsed = ["old"];
     component.onChangeVariable({ fieldName: FieldPath.nameof<Variable>('name'), oldValue: 'old', newValue: 'variable' });
     expect(component.assemblyVariable.name).toBe('variable');
 
     component.assemblyMembers = [component.assemblyMember];
-    component.assembly.formulaMetaData =
-    '{"isProcedure": false, "hasDefinitionError": false, "variablesUsed": ["old"], "formulasUsed": [], "errors": []}';
+    component.assembly.formulaMetaData = new FormulaMetaData();
+    component.assembly.formulaMetaData.variablesUsed = ["old"];    
     component.onChangeVariable({ fieldName: FieldPath.nameof<Variable>('name'), oldValue: 'old', newValue: 'variable' });
     expect(component.assemblyVariable.name).toBe('variable');
-
   });
 
   it('on Item Add', () => {
@@ -408,8 +409,7 @@ describe(EditAssembliesContainerComponent.name, () => {
     assembly.id = '1';
     assembly.code = '1';
     assembly.formulaDefinition = '10 * 2';
-    assembly.formulaMetaData =
-    '{"isProcedure": false, "hasDefinitionError": false, "variablesUsed": [], "formulasUsed": [], "errors": []}';
+    assembly.formulaMetaData = new FormulaMetaData();
     assembly.variables = undefined;
     
     component.setAssembly = assembly;
@@ -500,17 +500,14 @@ describe(EditAssembliesContainerComponent.name, () => {
     const member = new AssemblyMember();
     member.id = '1';
     member.description = 'name';
-    member.formulaMetaData =
-      '{"isProcedure": false, "hasDefinitionError": false, "variablesUsed": [], "formulasUsed": [], "errors": []}';
+    member.formulaMetaData = new FormulaMetaData();
 
     const member1 = new AssemblyMember();
     member1.id = '2';
     member1.description = 'name1';
-    member1.formulaMetaData =
-      '{"isProcedure": false, "hasDefinitionError": false, "variablesUsed": [], "formulasUsed": [], "errors": []}';
+    member1.formulaMetaData = new FormulaMetaData();
 
-    component.assembly.formulaMetaData =
-      '{"isProcedure": false, "hasDefinitionError": false, "variablesUsed": [], "formulasUsed": [], "errors": []}';
+    component.assembly.formulaMetaData = new FormulaMetaData();
 
     component.assemblyMember = member;
     component.assembly.members = [member, member1];
@@ -547,8 +544,7 @@ describe(EditAssembliesContainerComponent.name, () => {
     variable.name = undefined;
     component.assemblyVariable = variable;
     component.assembly.variables = [variable1];
-    component.assembly.formulaMetaData =
-      '{"isProcedure": false, "hasDefinitionError": false, "variablesUsed": [], "formulasUsed": [], "errors": []}';
+    component.assembly.formulaMetaData = new FormulaMetaData();
 
     component.assemblyVariables = [variable1];
     component.deleteAssemblyVariable(variable1);
@@ -569,8 +565,7 @@ describe(EditAssembliesContainerComponent.name, () => {
   });
 
   it('should confirm delete in the model', () => {
-    component.assembly.formulaMetaData =
-      '{"isProcedure": false, "hasDefinitionError": false, "variablesUsed": [], "formulasUsed": [], "errors": []}';
+    component.assembly.formulaMetaData = new FormulaMetaData();
 
     const variable = new Variable();
     variable.id = '1';
@@ -649,8 +644,7 @@ describe(EditAssembliesContainerComponent.name, () => {
     member.description = 'name';
     member.formulaDefinition = 'formula';
     member.unit = 'sqft';
-    member.formulaMetaData =
-      '{"isProcedure":false,"hasDefinitionError":false,"variablesUsed":[],"formulasUsed":[],"errors":[]}';
+    member.formulaMetaData = new FormulaMetaData();
 
     let member1 = new AssemblyMember();
     member1.id = '2';
@@ -669,7 +663,8 @@ describe(EditAssembliesContainerComponent.name, () => {
 
   it('moreMenu Item Selected OnVariable', () => {
     component.assemblyVariableDeleteConfirmModal = new BsConfirmModalComponent();
-    component.assembly.formulaMetaData = '{"isProcedure":false,"hasDefinitionError":false,"variablesUsed":["variable1", "variable2"],"formulasUsed":[],"errors":[]}';
+    component.assembly.formulaMetaData = new FormulaMetaData();
+    component.assembly.formulaMetaData.variablesUsed = ["variable1", "variable2"];
     let variable = new Variable();
     variable.id = '1';
     variable.name = 'variable1';
@@ -694,8 +689,7 @@ describe(EditAssembliesContainerComponent.name, () => {
   it('onFormulaDefinitionChanged', () => {
     const changes = new FormulaDefinitionChanges('2');
 
-    component.assembly.formulaMetaData =
-      '{"isProcedure": false, "hasDefinitionError": false, "variablesUsed": [], "formulasUsed": [], "errors": []}';
+    component.assembly.formulaMetaData = new FormulaMetaData();
     component.assembly.id = '2';
 
     component.onFormulaDefinitionChanged(changes, true);
@@ -793,15 +787,13 @@ describe(EditAssembliesContainerComponent.name, () => {
   })
 
   it('else part of handleVariableDelete', () => {
-    component.assembly.formulaMetaData =
-      '{"isProcedure":false,"hasDefinitionError":false,"variablesUsed":[],"formulasUsed":[],"errors":[]}';
+    component.assembly.formulaMetaData = new FormulaMetaData();
 
     const member = new AssemblyMember();
     member.id = '1';
     member.description = 'name';
     member.formulaDefinition = 'formula'
-    member.formulaMetaData =
-      '{"isProcedure":false,"hasDefinitionError":false,"variablesUsed":[],"formulasUsed":[],"errors":[]}';
+    member.formulaMetaData = new FormulaMetaData();
 
     component.assemblyMembers = [member];
     component.formulaMemberIconInfo(member);
@@ -844,8 +836,7 @@ describe(EditAssembliesContainerComponent.name, () => {
     member.description = 'name';
     member.formulaDefinition = 'formula';
     member.unit = 'sqft';
-    member.formulaMetaData =
-      '{"isProcedure":false,"hasDefinitionError":false,"variablesUsed":[],"formulasUsed":[],"errors":[]}';
+    member.formulaMetaData = new FormulaMetaData();
 
     let member1 = new AssemblyMember();
     member1.id = undefined;
@@ -883,7 +874,7 @@ describe(EditAssembliesContainerComponent.name, () => {
     
     component.assembly = new Assembly();
     component.assembly.id = '1234';
-    component.assembly.formulaMetaData = '{"isProcedure": false, "hasDefinitionError": false, "variablesUsed": [], "formulasUsed": [], "errors": []}';
+    component.assembly.formulaMetaData = new FormulaMetaData();
 
     let member1 = new AssemblyMember();
     member1.id = undefined;
@@ -897,7 +888,7 @@ describe(EditAssembliesContainerComponent.name, () => {
     member2.unit = 'sqft';
     member2.order = 2;
 
-    member1.formulaMetaData = '{"isProcedure":false,"hasDefinitionError":false,"variablesUsed":[],"formulasUsed":[],"errors":[]}';
+    member1.formulaMetaData = new FormulaMetaData();
     component.assembly.members = [member1, member2];
     component.assembly.variables = undefined;
     component.assemblyMembers = [];

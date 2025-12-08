@@ -10,6 +10,9 @@ import { SharedMepChatBotDataAccessModule } from '@hcworkspace/shared-platform-m
 import { mepAuthenticateDataAccessConfig } from './module-configs/mep-authenticate-data-access.config';
 import { mepChatBotDataAccessConfig } from "./module-configs/mep-chat-bot-data-access.config";
 import { Router, RouterModule } from '@angular/router';
+import { validateDevExtremeLicense } from 'devextreme-validator';
+
+validateDevExtremeLicense();
 
 @Component({
   standalone: true,

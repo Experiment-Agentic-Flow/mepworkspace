@@ -9,12 +9,14 @@ import {
 import {
   ChangeType,
   ChangeMethod,
+  ValueAndUnit,
 } from '@hcworkspace/ecui/utils-common-model';
 import {
   ViewState,
   SnackbarEntryActionType,
   SnackbarEntryMessageType,
-  SnackbarService
+  SnackbarService,
+  ViewTableRowsChangedReason,
 } from '@hcworkspace/ecui/ui-common';
 import { TranslocoService } from '@jsverse/transloco';
 import {
@@ -28,6 +30,11 @@ import {
 import { EstimateDataAccess } from '../../services/EstimateDataAccess';
 import { UnlinkTakeoffId } from '@hcworkspace/shared/estimating/annotations/model';
 import { CONVERSION_ERROR, EstimateItemPassModifier } from './estimate-item-pass-modifier';
+import { EstimateCommandSpinnerController } from './estimate-command-spinner-controller';
+import { LinkedMeasurementsService } from './services/update-from-linked-measurements/linked-measurements.service';
+import { Measurement } from '@hcworkspace/shared/estimating/measurements/model';
+
+const SNACKBAR_CALLER = 'UpdateEstimateItemsFromLinkedMeasurementsCommand';
 
 interface LinkUnlinkStateService {
   linkAnnotationGroup: (groupId: string, takeoffId: string) => void; 
@@ -37,12 +44,13 @@ interface LinkUnlinkStateService {
 export class TakeoffQuantityChange {
   // set this whenever user changes the focus row
   public takeoffCalculatorEstimateItem: EstimateItem;
-  private readonly estimateItemPassModifier: EstimateItemPassModifier = new EstimateItemPassModifier();
+  public readonly estimateItemPassModifier: EstimateItemPassModifier = new EstimateItemPassModifier();
   
   constructor(
     public viewState: ViewState,
     public translation: TranslocoService,
     public linkUnlinkStateService: LinkUnlinkStateService,
+    public linkedMeasurementsService: LinkedMeasurementsService,
     public takeoffCalculatorService: TakeoffCalculatorService,
     public unitRepository: UnitRepository,
     public snackbarService: SnackbarService,   
@@ -179,44 +187,52 @@ export class TakeoffQuantityChange {
     this.applyTakeoffCalculatorResult(results, ChangeMethod.UpdateQuantity);
   }
 
-  applyTakeoffCalculatorResult(results: TakeoffCalculatorResult, changeMethod: ChangeMethod) {
+  applyTakeoffCalculatorResult(takeoffCalculatorResult: TakeoffCalculatorResult, changeMethod: ChangeMethod) {
     const estimateItem = this.takeoffCalculatorEstimateItem;
     if (!estimateItem) {
       return;
     }
 
-    if (!results || !results.results || results.results.length < 1) {
+    if (!takeoffCalculatorResult || !takeoffCalculatorResult.formulaResults || takeoffCalculatorResult.formulaResults.length < 1) {
       return;
     }
-    const result: FormulaResult = results.results[0];
+    
+    const formulaResult: FormulaResult = takeoffCalculatorResult.formulaResults[0];
+    const doUndo = (changeMethod != ChangeMethod.AnnotationUpdate);
 
     try {
       this.estimateDataAccess.batchUpdateBegin();
-      this.undoRedoStack.startBlock(
-        this.uiContext,
-        ChangeType.Update,
-        changeMethod
-      );
 
-      let value = result.value;
-      let unit = result.unit;
-      let formulaId = estimateItem.isAssemblyHeader ? "" : results.formulaId;
+      if (doUndo) {      
+        this.undoRedoStack.startBlock(
+          this.uiContext,
+          ChangeType.Update,
+          changeMethod
+        );
+      }
+
+      let value = formulaResult.value;
+      let unit = formulaResult.unit;
+      let formulaId = estimateItem.isAssemblyHeader ? "" : takeoffCalculatorResult.formulaId;
       
-      this.updateItemTakeoffQty(estimateItem, value, unit, results.values, results.passRemark, formulaId, results.passNumber, changeMethod);
+      this.updateItemTakeoffQty(estimateItem, value, unit, takeoffCalculatorResult.values, takeoffCalculatorResult.passRemark, formulaId, takeoffCalculatorResult.passNumber, changeMethod);
 
       if (estimateItem.isAssemblyHeader) {
-        const memberResults = results.results.slice(1);
+        const memberResults = takeoffCalculatorResult.formulaResults.slice(1);
         const numberOfResults = Math.min(estimateItem.childItems.length, memberResults.length);
         for (let index = 0; index < numberOfResults; ++index) {
           value = memberResults[index].value;
           unit = memberResults[index].unit;
-          this.updateItemTakeoffQty(estimateItem.childItems[index], value, unit, results.values, results.passRemark, "", results.passNumber, changeMethod);
+          this.updateItemTakeoffQty(estimateItem.childItems[index], value, unit, takeoffCalculatorResult.values, takeoffCalculatorResult.passRemark, "", takeoffCalculatorResult.passNumber, changeMethod);
         }
       }
     } catch (error) {
       TwineException.logException(error);
     } finally {
-      this.undoRedoStack.endBlock();
+      if (doUndo) {      
+        this.undoRedoStack.endBlock();
+      }
+
       this.estimateDataAccess.batchUpdateEnd(() => {});
 
       this.takeoffCalculatorService.store(TakeoffCalculatorMessageKey.PassesChanged, new PassesChange(estimateItem.id, estimateItem.passesByNumber));
@@ -291,7 +307,116 @@ export class TakeoffQuantityChange {
             this.onReplacePass(result);  
         else if (key === TakeoffCalculatorMessageKey.RemovePass)              
             this.onRemovePass(result);  
-        } 
+      } 
     }
   }
+
+  updateEstimateItemsFromAnnotationChange(
+    estimateItems: EstimateItem[],
+    annotationId: string,
+    countValueAndUnit: ValueAndUnit, 
+    lengthValueAndUnit: ValueAndUnit, 
+    areaValueAndUnit: ValueAndUnit,
+    rebuildGridOnUpdate: boolean,
+    spinnerController: EstimateCommandSpinnerController) {
+
+    const selectedEstimateItem = this.viewState.getActiveViewRec() as EstimateItem;
+    const selectedEstimateItemId = selectedEstimateItem?.typeId === EstimateItem.typeId ? selectedEstimateItem?.id : '';
+      
+    const estimateItemsMapById = new Map<string, EstimateItem>();
+    estimateItems.forEach((estimateItem) => {
+      estimateItemsMapById.set(estimateItem.id, estimateItem);
+    });
+
+    // create a Measurement from the information we have so we can pass it though to the linkedMeasurementsService
+    const measurement = { } as Measurement;
+    measurement.id = annotationId;
+    measurement.isLinked = true;
+    measurement.count = countValueAndUnit.value;
+    measurement.length = lengthValueAndUnit.value;
+    measurement.area = areaValueAndUnit.value;
+
+    let reportSelectedItemPassesUpdated = false;
+
+    spinnerController.showSpinner();
+
+    this.linkedMeasurementsService.getUpdatedValuesFromOneChangedMeasurement(estimateItemsMapById, measurement).subscribe({
+      next: (result) => {
+        try {
+          let estimateItemsWithOutOfSyncMeasurementsCount = 0;
+          let passesWithOutOfSyncMeasurementsCount = 0;
+          let successfullyUpdatedPassesCount = 0;
+          try {
+            this.estimateDataAccess.batchUpdateBegin();
+            this.undoRedoStack.startBlock(
+              this.uiContext,
+              ChangeType.Update,
+              ChangeMethod.ReplacePass
+            );
+
+            for (const currentItem of result.itemsWithOutOfSyncMeasurements) {
+              estimateItemsWithOutOfSyncMeasurementsCount++;
+              for (const currentPass of currentItem.passes.values()) {
+                passesWithOutOfSyncMeasurementsCount++;
+                if (currentPass.failureReason) {
+                  continue;
+                }
+
+                try {
+                  const {failureReason} = this.estimateItemPassModifier.replaceItemTakeoffQty(
+                    currentItem.estimateItem,
+                    currentPass.updatedPassResult.value,
+                    currentPass.updatedPassResult.unit,
+                    currentPass.updatedPassValues,
+                    currentPass.originalPass.remark,
+                    currentPass.originalPass.passNumber,
+                    this.unitRepository,
+                    this.viewState,
+                    this.uiContext,
+                  );
+
+                  if (!failureReason) {
+                    successfullyUpdatedPassesCount++;
+                    if (currentItem.estimateItem.id === selectedEstimateItemId) {
+                      reportSelectedItemPassesUpdated = true;
+                    }                        
+                  }
+                } catch (e) {
+                  console.error(`Failed to replace pass ${currentPass.originalPass.passNumber} for item ${currentItem.estimateItem.id}:`, e);
+                }
+              }
+            }
+          } finally {
+            this.undoRedoStack.endBlock();
+            this.estimateDataAccess.batchUpdateEnd((count: number, typeId?: string) => {
+              console.log(`Successful operation to replace pass values on ${count} items`);
+            });
+          }
+
+          if (successfullyUpdatedPassesCount > 0 && rebuildGridOnUpdate) {
+            // This covers updates to combined like items rows
+            this.viewState.refreshGrid(ViewTableRowsChangedReason.combinedLikeItems);
+          }
+
+        } finally {
+          spinnerController.hideSpinner();
+        }
+
+        if (reportSelectedItemPassesUpdated) {
+          this.takeoffCalculatorService.store(TakeoffCalculatorMessageKey.PassesChanged, new PassesChange(selectedEstimateItem.id, selectedEstimateItem.passesByNumber));                      
+        }        
+      },
+      error: (err) => {
+        this.snackbarService.show(
+          SNACKBAR_CALLER,
+          SnackbarEntryMessageType.Error,
+          this.translation.translate('updateFromLinkedMeasurements.exceptionEncounteredWhileUpdatingFromLinkedMeasurement') + ` ${err.message || err.toString()}`,
+          SnackbarEntryActionType.None
+        );
+
+        spinnerController.hideSpinner();
+      }
+    });
+  }
 }
+

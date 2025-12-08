@@ -5,6 +5,10 @@ import { AppModule } from './app/app.module';
 // Note: FAB UI uses Modus 2.0 (@trimble-oss/moduswebcomponents-angular)
 // The defineCustomElements() call IS needed to register the web components!
 defineCustomElements();
+
+// Force light mode until dark mode is fully implemented
+document.documentElement.setAttribute('data-theme', 'modus-modern-light');
+
 platformBrowserDynamic()
   .bootstrapModule(AppModule)
   .catch((err) => {

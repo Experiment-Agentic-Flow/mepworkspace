@@ -151,11 +151,7 @@ export class UnitRepository {
   public static createUnitRepositoryByKey(unitDtos: UnitDto[], unitTypes?: UnitTypeDto[], unitTypeDisplayNameNumber = "Number"): RepositoryByKey<UnitWithCode> {
     const repositoryByKey = new RepositoryByKey<UnitWithCode>(UnitRepository._keyField);
     
-    if (unitTypes)
-        unitTypes.forEach(ut => UnitTypeDto.transitionRepair(ut));
-    
     unitDtos.forEach(unitDto => {
-      UnitDto.transitionRepair(unitDto, unitDtos, unitTypes);
       UnitRepository.addUnitDto(repositoryByKey, unitDto, unitTypes);
     });
 
@@ -166,12 +162,17 @@ export class UnitRepository {
   }
 
   public doUnitConversion(value: number, fromUnit: string, toUnit: string): number {
+    const unitWithCodeFrom = this._repositoryByKey.getByKey(fromUnit);
+    const unitWithCodeTo = this._repositoryByKey.getByKey(toUnit);
+
+    return UnitRepository.doUnitConversion(value, unitWithCodeFrom, unitWithCodeTo);
+  }
+
+  static doUnitConversion(value: number, unitWithCodeFrom: UnitWithCode, unitWithCodeTo: UnitWithCode): number {
     let result: number;
 
     result = value;
-    if (value != undefined && fromUnit !== toUnit) {
-      const unitWithCodeFrom = this._repositoryByKey.getByKey(fromUnit);
-      const unitWithCodeTo = this._repositoryByKey.getByKey(toUnit);
+    if (value != undefined && unitWithCodeFrom !== unitWithCodeTo) {
 
       if (UnitWithCode.areConvertible(unitWithCodeFrom, unitWithCodeTo)) {
         result = UnitWithCode.convertTo(value, unitWithCodeFrom, unitWithCodeTo);
@@ -182,4 +183,5 @@ export class UnitRepository {
 
     return result;
   }
+
 }

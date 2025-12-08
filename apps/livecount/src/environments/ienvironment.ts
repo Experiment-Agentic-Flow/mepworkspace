@@ -44,10 +44,7 @@ export interface IEnvironment {
 }
 
 interface IEnvironmentFeatures {
-  settings: boolean;
   subJobs: boolean;
-  craftTableAssemblyTakeoff: boolean;
-  showBreadcrumbs: boolean;
   useLicenseV4: LicenseV4Using;
   organizeDrawings: boolean;
   isProjectAddressVisible: boolean;

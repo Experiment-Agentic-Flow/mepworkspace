@@ -1,0 +1,239 @@
+import { TestBed } from '@angular/core/testing';
+import { provideMockActions } from '@ngrx/effects/testing';
+import { Action } from '@ngrx/store';
+import { Observable, of, throwError } from 'rxjs';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { DataAccessEffects } from './effects';
+import { DataAccessService } from './service';
+import * as DataAccessActions from './actions';
+import { Project } from '../models/project.model';
+import { User } from '../models/user.model';
+import { Task } from '../models/task.model';
+
+describe('DataAccessEffects', () => {
+  let actions$: Observable<Action>;
+  let effects: DataAccessEffects;
+  let dataAccessService: jest.Mocked<DataAccessService>;
+  let mepToastService: jest.Mocked<MepToastService>;
+
+  const mockStrings = ['Alpha', 'Bravo', 'Charlie'];
+  const mockProjects: Project[] = [
+    {
+      id: 'PROJ-001',
+      name: 'Test Project',
+      location: 'North America',
+      description: 'Test Description',
+      status: 'in-progress' as any,
+      priority: 'high' as any,
+      materialType: 'steel',
+      teamSize: 5,
+      budget: 100000,
+      spent: 50000,
+      completion: 50,
+      startDate: '2024-01-01',
+      estimatedCompletion: '2024-12-31',
+      color: '#0e416c',
+      createdAt: '2024-01-01',
+      createdBy: 'user1',
+      lastModifiedAt: '2024-01-01',
+      lastModifiedBy: 'user1',
+    },
+  ];
+  const mockUsers: User[] = [
+    { id: '1', name: 'John Doe', email: 'john@example.com', role: 'Admin' },
+  ];
+  const mockTasks: Task[] = [
+    {
+      id: '1',
+      name: 'Task 1',
+      workPackageId: 'WP-001',
+      status: 'Todo',
+      priority: 'High',
+      assignedTo: 'user1',
+      dueDate: '2024-12-31',
+      description: 'Test task',
+      estimatedHours: 8,
+      actualHours: 0,
+      createdAt: '2024-01-01',
+      updatedAt: '2024-01-01',
+    },
+  ];
+  const mockError = { message: 'Test error' };
+
+  beforeEach(() => {
+    const dataAccessServiceMock = {
+      getSampleStrings: jest.fn(),
+      getProjects: jest.fn(),
+      getUsers: jest.fn(),
+      getTasks: jest.fn(),
+      createProject: jest.fn(),
+    };
+
+    const mepToastServiceMock = {
+      success: jest.fn(),
+      error: jest.fn(),
+    };
+
+    TestBed.configureTestingModule({
+      providers: [
+        DataAccessEffects,
+        provideMockActions(() => actions$),
+        { provide: DataAccessService, useValue: dataAccessServiceMock },
+        { provide: MepToastService, useValue: mepToastServiceMock },
+      ],
+    });
+
+    effects = TestBed.inject(DataAccessEffects);
+    dataAccessService = TestBed.inject(DataAccessService) as jest.Mocked<DataAccessService>;
+    mepToastService = TestBed.inject(MepToastService) as jest.Mocked<MepToastService>;
+  });
+
+  it('should be created', () => {
+    expect(effects).toBeTruthy();
+  });
+
+  describe('getSampleStrings$', () => {
+    it('should return getSampleStringsSuccess action on success', (done) => {
+      dataAccessService.getSampleStrings.mockReturnValue(of(mockStrings));
+      actions$ = of(DataAccessActions.getSampleStrings());
+
+      effects.getSampleStrings$.subscribe((action) => {
+        expect(action).toEqual(
+          DataAccessActions.getSampleStringsSuccess({ strings: mockStrings })
+        );
+        expect(dataAccessService.getSampleStrings).toHaveBeenCalled();
+        done();
+      });
+    });
+
+    it('should return getSampleStringsFailure action on error', (done) => {
+      dataAccessService.getSampleStrings.mockReturnValue(throwError(() => mockError));
+      actions$ = of(DataAccessActions.getSampleStrings());
+
+      effects.getSampleStrings$.subscribe((action) => {
+        expect(action).toEqual(
+          DataAccessActions.getSampleStringsFailure({ error: mockError })
+        );
+        expect(dataAccessService.getSampleStrings).toHaveBeenCalled();
+        done();
+      });
+    });
+  });
+
+  describe('getProjects$', () => {
+    it('should return getProjectsSuccess action on success', (done) => {
+      dataAccessService.getProjects.mockReturnValue(of(mockProjects));
+      actions$ = of(DataAccessActions.getProjects());
+
+      effects.getProjects$.subscribe((action) => {
+        expect(action).toEqual(
+          DataAccessActions.getProjectsSuccess({ projects: mockProjects })
+        );
+        expect(dataAccessService.getProjects).toHaveBeenCalled();
+        done();
+      });
+    });
+
+    it('should return getProjectsFailure action on error', (done) => {
+      dataAccessService.getProjects.mockReturnValue(throwError(() => mockError));
+      actions$ = of(DataAccessActions.getProjects());
+
+      effects.getProjects$.subscribe((action) => {
+        expect(action).toEqual(
+          DataAccessActions.getProjectsFailure({ error: mockError })
+        );
+        expect(dataAccessService.getProjects).toHaveBeenCalled();
+        done();
+      });
+    });
+  });
+
+  describe('getUsers$', () => {
+    it('should return getUsersSuccess action on success', (done) => {
+      dataAccessService.getUsers.mockReturnValue(of(mockUsers));
+      actions$ = of(DataAccessActions.getUsers());
+
+      effects.getUsers$.subscribe((action) => {
+        expect(action).toEqual(DataAccessActions.getUsersSuccess({ users: mockUsers }));
+        expect(dataAccessService.getUsers).toHaveBeenCalled();
+        done();
+      });
+    });
+
+    it('should return getUsersFailure action on error', (done) => {
+      dataAccessService.getUsers.mockReturnValue(throwError(() => mockError));
+      actions$ = of(DataAccessActions.getUsers());
+
+      effects.getUsers$.subscribe((action) => {
+        expect(action).toEqual(DataAccessActions.getUsersFailure({ error: mockError }));
+        expect(dataAccessService.getUsers).toHaveBeenCalled();
+        done();
+      });
+    });
+  });
+
+  describe('getTasks$', () => {
+    it('should return getTasksSuccess action on success', (done) => {
+      dataAccessService.getTasks.mockReturnValue(of(mockTasks));
+      actions$ = of(DataAccessActions.getTasks());
+
+      effects.getTasks$.subscribe((action) => {
+        expect(action).toEqual(DataAccessActions.getTasksSuccess({ tasks: mockTasks }));
+        expect(dataAccessService.getTasks).toHaveBeenCalled();
+        done();
+      });
+    });
+
+    it('should return getTasksFailure action on error', (done) => {
+      dataAccessService.getTasks.mockReturnValue(throwError(() => mockError));
+      actions$ = of(DataAccessActions.getTasks());
+
+      effects.getTasks$.subscribe((action) => {
+        expect(action).toEqual(DataAccessActions.getTasksFailure({ error: mockError }));
+        expect(dataAccessService.getTasks).toHaveBeenCalled();
+        done();
+      });
+    });
+  });
+
+  describe('createProject$', () => {
+    const projectData: Partial<Project> = {
+      name: 'New Project',
+      location: 'North America',
+      description: 'New project description',
+    };
+
+    it('should return createProjectSuccess and show success toast on success', (done) => {
+      dataAccessService.createProject.mockReturnValue(of(mockProjects[0]));
+      actions$ = of(DataAccessActions.createProject({ project: projectData }));
+
+      effects.createProject$.subscribe((action) => {
+        expect(action).toEqual(
+          DataAccessActions.createProjectSuccess({ project: mockProjects[0] })
+        );
+        expect(dataAccessService.createProject).toHaveBeenCalledWith(projectData);
+        expect(mepToastService.success).toHaveBeenCalledWith('Project created successfully');
+        done();
+      });
+    });
+
+    it('should return createProjectFailure and show error toast on error', (done) => {
+      const errorWithTitle = { error: { title: 'Validation failed' } };
+      dataAccessService.createProject.mockReturnValue(throwError(() => errorWithTitle));
+      actions$ = of(DataAccessActions.createProject({ project: projectData }));
+
+      effects.createProject$.subscribe((action) => {
+        expect(action).toEqual(
+          DataAccessActions.createProjectFailure({ error: errorWithTitle })
+        );
+        expect(dataAccessService.createProject).toHaveBeenCalledWith(projectData);
+        expect(mepToastService.error).toHaveBeenCalledWith(
+          'Error creating project - Validation failed',
+          'toastError-createProject',
+          5000
+        );
+        done();
+      });
+    });
+  });
+});

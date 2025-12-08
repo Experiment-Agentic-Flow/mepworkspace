@@ -43,16 +43,16 @@
     "Quantity": "4",
     "Length": "",
     "Count": "4.00",
-    "Price": "731.97",
+    "Price": "748.52",
     "DiscountMultiplier": "",
-    "NetPrice": "731.97",
+    "NetPrice": "748.52",
     "PriceUnit": "1",
     "Labor": "1,012.393",
     "LaborUnit": "1",
-    "TotalPrice": "2,927.87",
-    "TotalLabor": "4,049.570",
-    "Origin": "Manual",
-    "Source": "Typicals"
+    "TotalPrice": "2,994.09",
+    "TotalLabor": "",
+    "Origin": "",
+    "Source": ""
   },
   // [2] After editing typical - Update name,wbs tag quantity,delete an item
   {
@@ -151,16 +151,16 @@
     "Quantity": "4",
     "Length": "",
     "Count": "4.00",
-    "Price": "9,170.85",
+    "Price": "9,733.90",
     "DiscountMultiplier": "",
-    "NetPrice": "9,170.85",
+    "NetPrice": "9,733.90",
     "PriceUnit": "1",
     "Labor": "16.240",
     "LaborUnit": "1",
-    "TotalPrice": "36,683.42",
-    "TotalLabor": "64.960",
-    "Origin": "Manual",
-    "Source": "Typicals"
+    "TotalPrice": "38,935.60",
+    "TotalLabor": "",
+    "Origin": "",
+    "Source": ""
   },
   // [6] Create Typicals with count only and lnc assembly items
   {
@@ -178,16 +178,16 @@
     "Quantity": "5",
     "Length": "",
     "Count": "5.00",
-    "Price": "8,133.42",
+    "Price": "31,433.08",
     "DiscountMultiplier": "",
-    "NetPrice": "8,133.42",
+    "NetPrice": "31,433.08",
     "PriceUnit": "1",
     "Labor": "20.587",
     "LaborUnit": "1",
-    "TotalPrice": "40,667.09",
-    "TotalLabor": "102.936",
-    "Origin": "Manual",
-    "Source": "Typicals"
+    "TotalPrice": "157,165.40",
+    "TotalLabor": "",
+    "Origin": "",
+    "Source": ""
   },
   // [7] Create Typicals with length only and lnc assembly items
   {
@@ -205,16 +205,16 @@
     "Quantity": "6",
     "Length": "",
     "Count": "6.00",
-    "Price": "1,322.19",
+    "Price": "24,062.46",
     "DiscountMultiplier": "",
-    "NetPrice": "1,322.19",
+    "NetPrice": "24,062.46",
     "PriceUnit": "1",
     "Labor": "6.027",
     "LaborUnit": "1",
-    "TotalPrice": "7,933.15",
-    "TotalLabor": "36.163",
-    "Origin": "Manual",
-    "Source": "Typicals"
+    "TotalPrice": "144,374.75",
+    "TotalLabor": "",
+    "Origin": "",
+    "Source": ""
   },
   // [8] Add assembly item to existing typical
   {

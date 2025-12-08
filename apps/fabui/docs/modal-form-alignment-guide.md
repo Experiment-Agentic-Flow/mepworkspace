@@ -390,7 +390,6 @@ The mixins work seamlessly with responsive layouts:
 ---
 
 **Questions or Issues?**  
-Refer to the actual implementation in `libs/fabui/learning/feature/src/lib/components/projects/projects.component.scss` for a working example.
+Refer to the actual implementation in `libs/fabui/sandbox/feature/src/lib/components/projects/projects.component.scss` for a working example.
 
 **Last Updated:** November 12, 2025
-

@@ -865,8 +865,11 @@ export class EstimateItem extends EstimateItemBase {
     costCenter?: { id: string; name: string }
   ): string {
     let costType: CostType | { code: string; costCategory: string | CostCategory };
-    if (costItemOrType instanceof CostItem) costType = costItemOrType.costType;
-    else costType = costItemOrType;
+    if (costItemOrType instanceof CostItem) {
+      costType = costItemOrType.costType;
+    } else {
+      costType = costItemOrType;
+    }
 
     if (costType) {
       let key = costType.code;
@@ -897,7 +900,9 @@ export class EstimateItem extends EstimateItemBase {
     }
 
     name = EstimateItem.nameof('wbsItemsByCode') + '.' + wbsTypeCode;
-    if (fieldName) name += '.' + fieldName;
+    if (fieldName) {
+      name += '.' + fieldName;
+    }
 
     return name;
   }
@@ -1849,18 +1854,6 @@ export class EstimateItem extends EstimateItemBase {
     }
 
     return trackableChangeUpdate;
-  }
-
-  repairInconsistentCalculations(): void {
-    let total = 0;
-    let totalUnitCost = 0;
-    Object.values(this.costItemsByCode).forEach((costItem) => {
-      total += Undefined.toZero(costItem.totalAdjusted);
-      totalUnitCost += Undefined.toZero(costItem.unitCostAdjusted);
-    });
-
-    this.total = total;
-    this.totalUnitCost = totalUnitCost;
   }
 
   // This is a list of all the fields that total on estimateItems.  It gets built the first time

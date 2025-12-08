@@ -2,12 +2,7 @@ import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/
 import { ISO_IMPERIAL_SCALE_ID, ISO_METRIC_SCALE_ID } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 
 export default class Config {
-  static CANVAS_DIMENSIONS = { width: 0, height: 0, scale: 1, x: 0, y: 0 };
-
-  static SCREEN_DPI = 96;
-  static DPCM = 37.795276;
-  static DECIMALS = 2;
-  static PANSTEP = 25;
+  static readonly PANSTEP = 25;
 
   static readonly SVG_IMAGE_DPI = 96;
 
@@ -19,7 +14,7 @@ export default class Config {
   static readonly DEFAULT_CENTER_TOP = 75;
   static readonly DEFAULT_CENTER_LEFT = 150;
 
-  static isIsoScale(scaleId: string): boolean {
+  private static isIsoScale(scaleId: string): boolean {
     return [ISO_IMPERIAL_SCALE_ID, ISO_METRIC_SCALE_ID].includes(scaleId);
   }
 
@@ -33,12 +28,9 @@ export default class Config {
   };
 
   static snapAngles = [0, 45, 90, 135, 180, 225, 270, 315, 360];
-  static renderShadows = true;
+  static readonly renderShadows = true;
 
-  static showSegmentLength = true;
   static showPointText = true;
   static perimeter: string = '';
   static area: string = '';
-
-  init(config: any) {}
 }

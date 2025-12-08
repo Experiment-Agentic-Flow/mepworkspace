@@ -439,6 +439,82 @@ describe('ExportProcessor', () => {
       expect(legendObj.left).toBe(-100);
     });
 
+    it('should set apply horizontal lengths option when specified', async () => {
+      // ARRANGE
+      const backgroundImage = {
+        left: 0,
+        top: 0,
+        calcACoords: jest.fn(() => ({
+          bl: { x: -40, y: 400 },
+          br: { x: 600, y: 400 },
+          tl: { x: -40, y: -80 },
+          tr: { x: 600, y: -80 },
+        })) as any,
+        setOptions: jest.fn() as any,
+        filters: [] as any,
+        applyFilters: () => {},
+      } as fabric.Image;
+      const canvas = {
+        add: () => {},
+        setWidth: jest.fn(function (width) {
+          this.width = width;
+        }),
+        setHeight: jest.fn(function (height) {
+          this.height = height;
+        }),
+        setBackgroundImage: jest.fn(function (imageUrl, callback, options) {
+          if (imageUrl === 'test-image-path' && options.crossOrigin === 'anonymous') {
+            this.backgroundImage = backgroundImage;
+          }
+          callback();
+        }),
+        requestRenderAll: jest.fn(),
+        toSVG: jest.fn(),
+      } as any as fabric.Canvas;
+      jest.spyOn(fabric, 'Canvas').mockImplementation(function (el, options) {
+        Object.assign(canvas, options);
+        return canvas;
+      });
+
+      const loadedObjects = [
+        {
+          top: 0,
+          left: 0,
+        },
+      ];
+      (annotationObjectLoader.load as jest.Mock).mockReturnValue(Promise.resolve(loadedObjects));
+
+      // ACT
+      await exportProcessor.createCanvasForExport(
+        {
+          imagePath: 'test-image-path',
+        } as Drawing,
+        [],
+        { includeHorizontalLengths: true }
+      );
+      expect(decoration.showHorizontalLengths).toEqual('always');
+
+      await exportProcessor.createCanvasForExport(
+        {
+          imagePath: 'test-image-path',
+        } as Drawing,
+        [],
+        { includeHorizontalLengths: false }
+      );
+      expect(decoration.showHorizontalLengths).not.toEqual('always');
+
+      await exportProcessor.createCanvasForExport(
+        {
+          imagePath: 'test-image-path',
+        } as Drawing,
+        [],
+        {
+          // not specifying the option should retain the last value
+        }
+      );
+      expect(decoration.showHorizontalLengths).not.toEqual('always');
+    });
+
     it('should set apply vertical lengths option when specified', async () => {
       // ARRANGE
       const backgroundImage = {
@@ -492,7 +568,7 @@ describe('ExportProcessor', () => {
         [],
         { includeVerticalLengths: true }
       );
-      expect(decoration.showAdderAndElevation).toBeTrue();
+      expect(decoration.showVerticalLengths).toEqual('always');
 
       await exportProcessor.createCanvasForExport(
         {
@@ -501,7 +577,7 @@ describe('ExportProcessor', () => {
         [],
         { includeVerticalLengths: false }
       );
-      expect(decoration.showAdderAndElevation).toBeFalse();
+      expect(decoration.showVerticalLengths).not.toEqual('always');
 
       await exportProcessor.createCanvasForExport(
         {
@@ -512,7 +588,7 @@ describe('ExportProcessor', () => {
           // not specifying the option should retain the last value
         }
       );
-      expect(decoration.showAdderAndElevation).toBeFalse();
+      expect(decoration.showVerticalLengths).not.toEqual('always');
     });
   });
 
