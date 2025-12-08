@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { CUSTOM_ELEMENTS_SCHEMA, Component, ElementRef, HostListener, OnInit, ViewChild, computed, signal } from '@angular/core';
+import { Component, ElementRef, HostListener, OnInit, ViewChild, computed, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import {
@@ -54,8 +54,7 @@ interface SelectOption {
     DxDataGridModule,
   ],
   templateUrl: './projects.component.html',
-  styleUrls: ['./projects.component.scss'],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  styleUrls: ['./projects.component.scss']
 })
 export class ProjectsComponent implements OnInit {
   /**
