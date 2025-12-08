@@ -70,28 +70,61 @@
         }
       },
       "configurations": {
-        "production": {
+        "prod": {
+          "fileReplacements": [
+            {
+              "replace": "apps/fabui/src/environments/environment.ts",
+              "with": "apps/fabui/src/environments/environment.prod.ts"
+            }
+          ],
+          "optimization": true,
           "outputHashing": "all"
         },
-        "development": {
+        "stg": {
+          "fileReplacements": [
+            {
+              "replace": "apps/fabui/src/environments/environment.ts",
+              "with": "apps/fabui/src/environments/environment.stg.ts"
+            }
+          ],
           "optimization": false,
           "extractLicenses": false,
           "sourceMap": true
+        },
+        "dev": {
+          "fileReplacements": [
+            {
+              "replace": "apps/fabui/src/environments/environment.ts",
+              "with": "apps/fabui/src/environments/environment.dev.ts"
+            }
+          ],
+          "optimization": false,
+          "extractLicenses": false,
+          "sourceMap": true
+        },
+        "local": {
+          "optimization": false
         }
       },
-      "defaultConfiguration": "development"
+      "defaultConfiguration": ""
     },
     "serve": {
       "executor": "@angular-devkit/build-angular:dev-server",
       "configurations": {
-        "production": {
-          "buildTarget": "fabui:build:production"
+        "prod": {
+          "buildTarget": "fabui:build:prod"
         },
-        "development": {
-          "buildTarget": "fabui:build:development"
+        "stg": {
+          "buildTarget": "fabui:build:stg"
+        },
+        "dev": {
+          "buildTarget": "fabui:build:dev"
+        },
+        "local": {
+          "buildTarget": "fabui:build:local"
         }
       },
-      "defaultConfiguration": "development",
+      "defaultConfiguration": "local",
       "continuous": true
     },
     "extract-i18n": {
