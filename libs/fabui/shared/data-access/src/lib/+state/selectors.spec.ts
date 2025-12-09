@@ -1,56 +1,95 @@
-import { sampleQuery } from './selectors';
 import { DataAccessState, FABUI_FEATURE_KEY } from './reducer';
+import { fabQuery } from './selectors';
 import { Project } from '../models/project.model';
 import { User } from '../models/user.model';
 import { Task } from '../models/task.model';
 
-describe('DataAccess Selectors', () => {
-  const mockStrings = ['Alpha', 'Bravo', 'Charlie'];
+describe('FabUI Selectors', () => {
   const mockProjects: Project[] = [
     {
-      id: 'PROJ-001',
-      name: 'Test Project',
-      location: 'North America',
-      description: 'Test Description',
+      id: '1',
+      name: 'Project 1',
+      startDate: '2024-01-01',
+      location: 'Location 1',
       status: 'in-progress' as any,
       priority: 'high' as any,
+      description: 'Description 1',
       materialType: 'steel',
-      teamSize: 5,
       budget: 100000,
       spent: 50000,
-      completion: 50,
-      startDate: '2024-01-01',
       estimatedCompletion: '2024-12-31',
-      color: '#0e416c',
-      createdAt: '2024-01-01',
-      createdBy: 'user1',
-      lastModifiedAt: '2024-01-01',
-      lastModifiedBy: 'user1',
-    },
+      completion: 50,
+      teamSize: 5,
+    } as Project,
+    {
+      id: '2',
+      name: 'Project 2',
+      startDate: '2024-02-01',
+      location: 'Location 2',
+      status: 'pending' as any,
+      priority: 'medium' as any,
+      description: 'Description 2',
+      materialType: 'piping',
+      budget: 200000,
+      spent: 25000,
+      estimatedCompletion: '2024-11-30',
+      completion: 12,
+      teamSize: 8,
+    } as Project,
   ];
+
   const mockUsers: User[] = [
-    { id: '1', name: 'John Doe', email: 'john@example.com', role: 'Admin' },
+    { id: '1', name: 'User 1', email: 'user1@example.com' },
+    { id: '2', name: 'User 2', email: 'user2@example.com' },
   ];
+
   const mockTasks: Task[] = [
     {
       id: '1',
       name: 'Task 1',
-      workPackageId: 'WP-001',
+      workPackageId: 'wp1',
       status: 'Todo',
       priority: 'High',
       assignedTo: 'user1',
-      dueDate: '2024-12-31',
-      description: 'Test task',
+      dueDate: '2024-03-01',
+      description: 'Task 1 description',
       estimatedHours: 8,
       actualHours: 0,
       createdAt: '2024-01-01',
       updatedAt: '2024-01-01',
     },
+    {
+      id: '2',
+      name: 'Task 2',
+      workPackageId: 'wp1',
+      status: 'Done',
+      priority: 'Medium',
+      assignedTo: 'user2',
+      dueDate: '2024-03-15',
+      completedDate: '2024-03-14',
+      description: 'Task 2 description',
+      estimatedHours: 12,
+      actualHours: 10,
+      createdAt: '2024-01-01',
+      updatedAt: '2024-03-14',
+    },
   ];
-  const mockError = { message: 'Test error' };
 
-  const mockDataAccessState: DataAccessState = {
-    sampleStrings: mockStrings,
+  const mockSampleStrings = ['string1', 'string2', 'string3'];
+
+  const mockError = new Error('Test error');
+
+  const initialState: DataAccessState = {
+    sampleStrings: [],
+    projects: [],
+    users: [],
+    tasks: [],
+    loading: false,
+    error: null,
+  };
+
+  const populatedState: DataAccessState = {
+    sampleStrings: mockSampleStrings,
     projects: mockProjects,
     users: mockUsers,
     tasks: mockTasks,
@@ -58,127 +97,152 @@ describe('DataAccess Selectors', () => {
     error: mockError,
   };
 
-  const mockState = {
-    [FABUI_FEATURE_KEY]: mockDataAccessState,
-  };
-
   describe('getSampleStrings', () => {
-    it('should select sample strings', () => {
-      const result = sampleQuery.getSampleStrings(mockState);
-      expect(result).toEqual(mockStrings);
+    it('should return empty array when state is initial', () => {
+      const result = fabQuery.getSampleStrings.projector(initialState);
+      expect(result).toEqual([]);
     });
 
-    it('should return empty array when no strings', () => {
-      const emptyState = {
-        [FABUI_FEATURE_KEY]: {
-          ...mockDataAccessState,
-          sampleStrings: [],
-        },
-      };
-      const result = sampleQuery.getSampleStrings(emptyState);
-      expect(result).toEqual([]);
+    it('should return sample strings from state', () => {
+      const result = fabQuery.getSampleStrings.projector(populatedState);
+      expect(result).toEqual(mockSampleStrings);
+    });
+
+    it('should return the same reference if state has not changed', () => {
+      const result1 = fabQuery.getSampleStrings.projector(populatedState);
+      const result2 = fabQuery.getSampleStrings.projector(populatedState);
+      expect(result1).toBe(result2);
     });
   });
 
   describe('getProjects', () => {
-    it('should select projects', () => {
-      const result = sampleQuery.getProjects(mockState);
+    it('should return empty array when state is initial', () => {
+      const result = fabQuery.getProjects.projector(initialState);
+      expect(result).toEqual([]);
+    });
+
+    it('should return projects from state', () => {
+      const result = fabQuery.getProjects.projector(populatedState);
       expect(result).toEqual(mockProjects);
     });
 
-    it('should return empty array when no projects', () => {
-      const emptyState = {
-        [FABUI_FEATURE_KEY]: {
-          ...mockDataAccessState,
-          projects: [],
-        },
-      };
-      const result = sampleQuery.getProjects(emptyState);
-      expect(result).toEqual([]);
+    it('should return all project properties correctly', () => {
+      const result = fabQuery.getProjects.projector(populatedState);
+      expect(result).toHaveLength(2);
+      expect(result[0]).toMatchObject({
+        id: '1',
+        name: 'Project 1',
+        location: 'Location 1',
+        materialType: 'steel',
+      });
     });
   });
 
   describe('getUsers', () => {
-    it('should select users', () => {
-      const result = sampleQuery.getUsers(mockState);
+    it('should return empty array when state is initial', () => {
+      const result = fabQuery.getUsers.projector(initialState);
+      expect(result).toEqual([]);
+    });
+
+    it('should return users from state', () => {
+      const result = fabQuery.getUsers.projector(populatedState);
       expect(result).toEqual(mockUsers);
     });
 
-    it('should return empty array when no users', () => {
-      const emptyState = {
-        [FABUI_FEATURE_KEY]: {
-          ...mockDataAccessState,
-          users: [],
-        },
-      };
-      const result = sampleQuery.getUsers(emptyState);
-      expect(result).toEqual([]);
+    it('should return all user properties correctly', () => {
+      const result = fabQuery.getUsers.projector(populatedState);
+      expect(result).toHaveLength(2);
+      expect(result[1]).toMatchObject({
+        id: '2',
+        name: 'User 2',
+        email: 'user2@example.com',
+      });
     });
   });
 
   describe('getTasks', () => {
-    it('should select tasks', () => {
-      const result = sampleQuery.getTasks(mockState);
+    it('should return empty array when state is initial', () => {
+      const result = fabQuery.getTasks.projector(initialState);
+      expect(result).toEqual([]);
+    });
+
+    it('should return tasks from state', () => {
+      const result = fabQuery.getTasks.projector(populatedState);
       expect(result).toEqual(mockTasks);
     });
 
-    it('should return empty array when no tasks', () => {
-      const emptyState = {
-        [FABUI_FEATURE_KEY]: {
-          ...mockDataAccessState,
-          tasks: [],
-        },
-      };
-      const result = sampleQuery.getTasks(emptyState);
-      expect(result).toEqual([]);
+    it('should return tasks with correct status', () => {
+      const result = fabQuery.getTasks.projector(populatedState);
+      expect(result).toHaveLength(2);
+      expect(result[0].status).toBe('Todo');
+      expect(result[1].status).toBe('Done');
     });
   });
 
   describe('getLoading', () => {
-    it('should select loading state as true', () => {
-      const result = sampleQuery.getLoading(mockState);
+    it('should return false when state is initial', () => {
+      const result = fabQuery.getLoading.projector(initialState);
+      expect(result).toBe(false);
+    });
+
+    it('should return loading state as true', () => {
+      const result = fabQuery.getLoading.projector(populatedState);
       expect(result).toBe(true);
     });
 
-    it('should select loading state as false', () => {
-      const notLoadingState = {
-        [FABUI_FEATURE_KEY]: {
-          ...mockDataAccessState,
-          loading: false,
-        },
+    it('should return loading state as false', () => {
+      const stateWithLoadingFalse: DataAccessState = {
+        ...populatedState,
+        loading: false,
       };
-      const result = sampleQuery.getLoading(notLoadingState);
+      const result = fabQuery.getLoading.projector(stateWithLoadingFalse);
       expect(result).toBe(false);
     });
   });
 
   describe('getError', () => {
-    it('should select error', () => {
-      const result = sampleQuery.getError(mockState);
+    it('should return null when state is initial', () => {
+      const result = fabQuery.getError.projector(initialState);
+      expect(result).toBeNull();
+    });
+
+    it('should return error from state', () => {
+      const result = fabQuery.getError.projector(populatedState);
       expect(result).toEqual(mockError);
     });
 
-    it('should return null when no error', () => {
-      const noErrorState = {
-        [FABUI_FEATURE_KEY]: {
-          ...mockDataAccessState,
-          error: null,
-        },
+    it('should return error message when error exists', () => {
+      const result = fabQuery.getError.projector(populatedState);
+      expect(result).toBeInstanceOf(Error);
+      expect(result.message).toBe('Test error');
+    });
+
+    it('should return null when error is cleared', () => {
+      const stateWithNoError: DataAccessState = {
+        ...populatedState,
+        error: null,
       };
-      const result = sampleQuery.getError(noErrorState);
+      const result = fabQuery.getError.projector(stateWithNoError);
       expect(result).toBeNull();
     });
   });
 
-  describe('selector composition', () => {
-    it('should work with multiple selectors', () => {
-      const strings = sampleQuery.getSampleStrings(mockState);
-      const projects = sampleQuery.getProjects(mockState);
-      const loading = sampleQuery.getLoading(mockState);
-      const error = sampleQuery.getError(mockState);
+  describe('Selector integration', () => {
+    it('should export all selectors in fabQuery object', () => {
+      expect(fabQuery.getSampleStrings).toBeDefined();
+      expect(fabQuery.getProjects).toBeDefined();
+      expect(fabQuery.getUsers).toBeDefined();
+      expect(fabQuery.getTasks).toBeDefined();
+      expect(fabQuery.getLoading).toBeDefined();
+      expect(fabQuery.getError).toBeDefined();
+    });
 
-      expect(strings).toEqual(mockStrings);
-      expect(projects).toEqual(mockProjects);
+    it('should handle state updates correctly across selectors', () => {
+      const projects = fabQuery.getProjects.projector(populatedState);
+      const loading = fabQuery.getLoading.projector(populatedState);
+      const error = fabQuery.getError.projector(populatedState);
+
+      expect(projects).toHaveLength(2);
       expect(loading).toBe(true);
       expect(error).toEqual(mockError);
     });
