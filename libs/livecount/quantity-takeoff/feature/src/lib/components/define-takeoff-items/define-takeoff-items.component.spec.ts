@@ -135,7 +135,7 @@ describe('DefineTakeoffItemsComponent', () => {
     });
   });
 
-  describe('disabled input', () => {
+  describe('DefineTakeoffItemsButtonTemplate behavior based on disabled state', () => {
     it('should prevent openDefineTakeoffItemsModal from being called when button is disabled', () => {
       // Arrange
       component.disabled = true;
@@ -148,7 +148,9 @@ describe('DefineTakeoffItemsComponent', () => {
       fixture.detectChanges();
 
       // Assert
+      expect(button.nativeElement.disabled).toBeTrue();
       expect(component.openDefineTakeoffItemsModal).not.toHaveBeenCalled();
+
     });
 
     it('should allow openDefineTakeoffItemsModal to be called when button is enabled', () => {
@@ -163,6 +165,7 @@ describe('DefineTakeoffItemsComponent', () => {
       fixture.detectChanges();
 
       // Assert
+      expect(button.nativeElement.disabled).toBeFalse();
       expect(component.openDefineTakeoffItemsModal).toHaveBeenCalled();
     });
   });

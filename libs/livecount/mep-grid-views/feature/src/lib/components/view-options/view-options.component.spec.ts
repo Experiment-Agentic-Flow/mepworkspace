@@ -178,7 +178,7 @@ describe('ViewOptionsComponent', () => {
     });
   });
 
-  describe('disabled input', () => {
+  describe('view options behavior based on disabled state', () => {
     it('should set disabled property on menu when disabled input is true', () => {
       // Arrange
       createComponent();
@@ -189,8 +189,7 @@ describe('ViewOptionsComponent', () => {
       const menu = fixture.debugElement.query(By.css('dx-menu'));
 
       // Assert - verify the disabled property is bound correctly
-      expect(menu).toBeTruthy();
-      expect(menu.componentInstance.disabled).toBe(true);
+      expect(menu.componentInstance.disabled).toBeTrue();
     });
 
     it('should not set disabled property on menu when disabled input is false', () => {
@@ -203,8 +202,7 @@ describe('ViewOptionsComponent', () => {
       const menu = fixture.debugElement.query(By.css('dx-menu'));
 
       // Assert
-      expect(menu).toBeTruthy();
-      expect(menu.componentInstance.disabled).toBe(false);
+      expect(menu.componentInstance.disabled).toBeFalse();
     });
   });
 });

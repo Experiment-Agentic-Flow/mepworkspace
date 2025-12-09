@@ -55,35 +55,37 @@ describe('ManagePropertyButtonComponent', () => {
     expect(component.showManagePropertyModal).toBeFalsy();
   });
 
-  describe('disable', () => {
+  describe('Manage Property Button Disabled State', () => {
     it('should prevent showManagePropertyPopup from being called when button is disabled', () => {
-    // Arrange
-    component.disabled = true;
-    fixture.detectChanges();
-    jest.spyOn(component, 'showManagePropertyPopup');
+      // Arrange
+      component.disabled = true;
+      fixture.detectChanges();
+      jest.spyOn(component, 'showManagePropertyPopup');
 
-    // Act
-    const button = fixture.debugElement.query(By.css('#managePropertyButton'));
-    button.nativeElement.click();
-    fixture.detectChanges();
+      // Act
+      const button = fixture.debugElement.query(By.css('#managePropertyButton'));
+      button.nativeElement.click();
+      fixture.detectChanges();
 
-    // Assert
-    expect(component.showManagePropertyPopup).not.toHaveBeenCalled();
+      // Assert
+      expect(button.nativeElement.disabled).toBeTrue();
+      expect(component.showManagePropertyPopup).not.toHaveBeenCalled();
+    });
+
+    it('should allow showManagePropertyPopup to be called when button is enabled', () => {
+      // Arrange
+      component.disabled = false;
+      fixture.detectChanges();
+      jest.spyOn(component, 'showManagePropertyPopup');
+
+      // Act
+      const button = fixture.debugElement.query(By.css('#managePropertyButton'));
+      button.nativeElement.click();
+      fixture.detectChanges();
+
+      // Assert
+      expect(button.nativeElement.disabled).toBeFalse();
+      expect(component.showManagePropertyPopup).toHaveBeenCalled();
+    });
   });
-
-  it('should allow showManagePropertyPopup to be called when button is enabled', () => {
-    // Arrange
-    component.disabled = false;
-    fixture.detectChanges();
-    jest.spyOn(component, 'showManagePropertyPopup');
-
-    // Act
-    const button = fixture.debugElement.query(By.css('#managePropertyButton'));
-    button.nativeElement.click();
-    fixture.detectChanges();
-
-    // Assert
-    expect(component.showManagePropertyPopup).toHaveBeenCalled();
-  });
-  })
 });
