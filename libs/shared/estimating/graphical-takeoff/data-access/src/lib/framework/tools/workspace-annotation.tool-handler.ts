@@ -43,9 +43,6 @@ export abstract class WorkspaceAnnotationToolHandler extends CanvasToolHandler {
       );
     } else {
       this.annotationSaveProcessor.saveAnnotationObjects([workspace], {
-        isNew: true,
-        notify: true,
-        context: null,
         actionType: ActionType.createGroup,
       });
     }

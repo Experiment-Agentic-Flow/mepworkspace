@@ -166,9 +166,6 @@ describe('RectangleTool', () => {
       expect(saveCall[0][0]).toBe(rectangle);
       expect(saveCall[1]).toEqual(
         expect.objectContaining({
-          isNew: true,
-          notify: true,
-          context: null,
           actionType: ActionType.createGroup,
         })
       );

@@ -1588,9 +1588,6 @@ describe('CanvasManager', () => {
     let groupObj1: { groupId: string; id: string; detailScale: {}; set: any; dirty: boolean };
     let groupObj2: { groupId: string; id: string; detailScale: {}; set: any; dirty: boolean };
     const options = {
-      isNew: false,
-      notify: true,
-      context: null,
       actionType: ActionType.updateWorkspaceScale,
     };
 
@@ -1870,7 +1867,7 @@ describe('CanvasManager', () => {
         const canvasManager = TestBed.inject(CanvasManager);
         canvasManager.drawSearchResults(resultsToDraw);
 
-        const options = { isNew: true, actionType: ActionType.createGroup };
+        const options = { actionType: ActionType.createGroup };
 
         expect(canvasStyleMapper.mapToCanvasProperties).toHaveBeenCalledWith(resultsToDraw.style);
 

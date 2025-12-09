@@ -307,9 +307,6 @@ describe('AnnotationSplitProcessor', () => {
           });
           expect(options).toEqual(
             expect.objectContaining({
-              isNew: false,
-              notify: true,
-              context: null,
               actionType: ActionType.split,
             })
           );
@@ -365,9 +362,6 @@ describe('AnnotationSplitProcessor', () => {
           });
           expect(options).toEqual(
             expect.objectContaining({
-              isNew: false,
-              notify: true,
-              context: null,
               actionType: ActionType.split,
             })
           );
@@ -402,9 +396,6 @@ describe('AnnotationSplitProcessor', () => {
         expect(moved.takeoffId).toBeUndefined();
         expect(options).toEqual(
           expect.objectContaining({
-            isNew: false,
-            notify: true,
-            context: null,
             actionType: ActionType.split,
           })
         );
@@ -654,9 +645,6 @@ describe('AnnotationSplitProcessor', () => {
 
       expect(options).toEqual(
         expect.objectContaining({
-          isNew: false,
-          notify: true,
-          context: null,
           actionType: ActionType.split,
         })
       );
