@@ -1,0 +1,11 @@
+<div class="search-container">
+  <dx-text-box
+    mode="search"
+    placeholder="Search"
+    showClearButton="true"
+    width="100%"
+    [style.height]="'48px'"
+    valueChangeEvent="input"
+    (onValueChanged)="onSearchChange($event)"
+  ></dx-text-box>
+</div>
