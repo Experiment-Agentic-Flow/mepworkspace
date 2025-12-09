@@ -346,7 +346,7 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
     return typeof value === "string" ? value : "";
   }
 
-  onChangedVariableChoices(event: { code: number, fieldName: string; oldValue: string | number, newValue: string | number }[]) {
+  onChangedVariableChoice(event: { code: number, fieldName: string; oldValue: string | number, newValue: string | number }[]) {
     this.saveFormula();
   }
 
