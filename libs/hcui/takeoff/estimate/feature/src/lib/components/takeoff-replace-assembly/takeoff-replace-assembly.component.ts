@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, inject, Input, OnInit, Output } from '@angular/core';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
+import { AssembliesTakeoffSearchConfigApi } from '@hcworkspace/hcui/takeoff/assemblies/api';
 import { HcuiTakeoffEstimateAssembliesFeatureModule } from '@hcworkspace/hcui/takeoff/estimate-assemblies/feature';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import {
@@ -15,8 +16,8 @@ import { HcuiTakeoffEstimateUiModule, ToolbarOptions } from '@hcworkspace/takeof
 import { TRANSLOCO_SCOPE, TranslocoDirective } from '@jsverse/transloco';
 import { DxPopupModule, DxTooltipModule } from 'devextreme-angular';
 import { BehaviorSubject, EMPTY, map, Observable, switchMap, take } from 'rxjs';
+import { TakeoffSelectedReplacementAssemblyGridComponent } from '../../..';
 import { featureScopeName } from '../../transloco.scope';
-import { AssembliesTakeoffSearchConfigApi } from '@hcworkspace/hcui/takeoff/assemblies/api';
 import { TakeoffAssemblyToReplaceGridComponent } from '../takeoff-assembly-to-replace-grid/takeoff-assembly-to-replace-grid.component';
 
 @Component({
@@ -28,7 +29,8 @@ import { TakeoffAssemblyToReplaceGridComponent } from '../takeoff-assembly-to-re
     DxPopupModule,
     TranslocoDirective,
     TakeoffAssemblyToReplaceGridComponent,
-    DxTooltipModule, 
+    TakeoffSelectedReplacementAssemblyGridComponent,
+    DxTooltipModule,
     HcuiTakeoffEstimateUiModule,
     SharedContentUnifiedSearchFeatureModule,
     HcuiTakeoffEstimateAssembliesFeatureModule,
@@ -55,6 +57,7 @@ export class TakeoffReplaceAssemblyComponent implements OnInit {
   activeToolbarItem$ = this.activeToolbarItemSubject.asObservable();
   contentSearchOptions = new ContentSearchOptions();
 
+  selectedReplacementAssembly: EstimateLineItem = <EstimateLineItem>{ id: null };
   showReplaceAssemblyDialog = false;
 
   ngOnInit(): void {
@@ -97,7 +100,7 @@ export class TakeoffReplaceAssemblyComponent implements OnInit {
                 .getSearchConfig(
                   selectedEstimate.region,
                   Object.values(Catalog).filter(
-                    (value) => value == Catalog.Assemblies || value == Catalog.AssemblyLibrary 
+                    (value) => value == Catalog.Assemblies || value == Catalog.AssemblyLibrary
                   )
                 )
                 .pipe(map((searchConfig) => [searchConfig]));
@@ -106,9 +109,7 @@ export class TakeoffReplaceAssemblyComponent implements OnInit {
 
           switch (activeToolbarItem) {
             case ToolbarOptions.Assemblies:
-              contentSearchProviderConfigs = this.assemblyTakeoffSearchConfigApi.searchProviderConfigs$.pipe(
-                take(1)
-              );
+              contentSearchProviderConfigs = this.assemblyTakeoffSearchConfigApi.searchProviderConfigs$.pipe(take(1));
               break;
             case ToolbarOptions.Favorites:
               contentSearchProviderConfigs = this.assemblyFavoritesContentProviderConfigs$.pipe(take(1));
