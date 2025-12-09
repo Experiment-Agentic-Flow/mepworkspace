@@ -204,4 +204,26 @@ export class TakeoffAuditTrailGridToolbarHelperService {
 
     return 'ValidSelectionForChangeWorkBreakdown';
   }
+
+  /**
+   * Determines if items can be added to a typical.
+   * Items cannot be added if:
+   * - No items are selected
+   * - Any selected item is already a typical (typicals cannot be nested)
+   *
+   * @param rows - Currently selected rows in the grid
+   * @returns true if items can be added to typical, false otherwise
+   */
+  canAddToTypical(rows: EstimateLineItem[]): boolean {
+    if (rows.length === 0) {
+      return false;
+    }
+
+    // Cannot add typicals to typicals
+    if (rows.some((row) => row.catalog === Catalog.Typical)) {
+      return false;
+    }
+
+    return true;
+  }
 }

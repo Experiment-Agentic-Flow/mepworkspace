@@ -1,0 +1,31 @@
+<div *transloco="let t; read: 'typicals'" class="typical-context-menu-content">
+  <div class="typical-context-menu-header">
+    <span>{{ t('addToExistingTypical') }}</span>
+  </div>
+  <div class="typical-context-menu-body">
+    <dx-list
+      #list
+      [dataSource]="existingTypicalItems"
+      [noDataText]="t('noTypicalToDisplay')"
+      [paginate]="true"
+      pageLoadMode="scrollBottom"
+      (onItemClick)="onItemClick($event)"
+    >
+      <div *dxTemplate="let item of 'item'" class="cls{{ item.id }}">
+        <div>
+          <div class="typical-item">{{ item.itemDescription }}</div>
+          <dx-tooltip target=".cls{{ item.id }}" showEvent="mouseenter" hideEvent="mouseleave" position="top">
+            <div *dxTemplate="let data = data of 'content'">
+              {{ item.itemDescription }}
+            </div>
+          </dx-tooltip>
+        </div>
+      </div>
+    </dx-list>
+  </div>
+  <div class="typical-context-menu-footer">
+    <button class="theme-button-ghost create-typical-button" type="button" (click)="onCreateTypicalClick()">
+      <span>{{ t('createTypical') }}</span>
+    </button>
+  </div>
+</div>
