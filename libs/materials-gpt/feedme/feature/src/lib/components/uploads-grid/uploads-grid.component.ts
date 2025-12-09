@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, DestroyRef, EventEmitter, Output, ViewChild } from '@angular/core';
+import { Component, DestroyRef, EventEmitter, OnInit, Output, ViewChild } from '@angular/core';
 import { getReloadFileUploadsGrid, MaterialsGptUploadsFacade } from '@hcworkspace/materials-gpt/feedme/data-access';
 import { UploadStatus } from '@hcworkspace/quick-adds-assistant/uploads/model';
 import { Store } from '@ngrx/store';
@@ -13,6 +13,7 @@ import { UploadStatusTooltipPipe } from '../../pipes/upload-status-tooltip.pipe'
 import { UploadStatusClassPipe } from '../../pipes/upload-status-class.pipe';
 import { UploadStatusIconPipe } from '../../pipes/upload-status-icon.pipe';
 import CustomStore from 'devextreme/data/custom_store';
+import { UploadsGridSearchComponent } from '../uploads-grid-search/uploads-grid-search.component';
 
 @Component({
   selector: 'mep-uploads-grid',
@@ -28,9 +29,10 @@ import CustomStore from 'devextreme/data/custom_store';
     UploadStatusClassPipe,
     UploadStatusTooltipPipe,
     DocumentTypeIconPipe,
+    UploadsGridSearchComponent,
   ],
 })
-export class UploadsGridComponent {
+export class UploadsGridComponent implements OnInit {
   @Output() totalResultCountChange = new EventEmitter<number>();
   @ViewChild('dataGrid', { static: true }) dataGrid: DxDataGridComponent;
 
@@ -40,6 +42,7 @@ export class UploadsGridComponent {
   showConfirmationPopup = false;
   deleteFileName: string;
   deleteFileId: number;
+  searchEnabled: boolean = false;
 
   constructor(
     private uploadsFacade: MaterialsGptUploadsFacade,
@@ -49,6 +52,7 @@ export class UploadsGridComponent {
 
   ngOnInit(): void {
     this.subscribeToReloadUploads();
+    this.subscribeToToggleSearch();
     this.dataSource = this.uploadsFacade.getGridDataSource((count) => {
       this.totalResultCount = count;
       this.totalResultCountChange.emit(count);
@@ -78,6 +82,10 @@ export class UploadsGridComponent {
     this.showConfirmationPopup = false;
   }
 
+  searchTextChange(searchText: string): void {
+    this.dataSource = this.uploadsFacade.getGridDataSource(undefined, searchText);
+  }
+
   private subscribeToReloadUploads(): void {
     this.store
       .select(getReloadFileUploadsGrid)
@@ -91,6 +99,14 @@ export class UploadsGridComponent {
           this.dataGrid.instance.refresh();
           this.uploadsFacade.resetReloadFileUploads();
         }
+      });
+  }
+
+  private subscribeToToggleSearch(): void {
+    this.uploadsFacade.toggleUploadsGridSearch$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((toggleUploadsGridSearch) => {
+        this.searchEnabled = toggleUploadsGridSearch;
       });
   }
 }
