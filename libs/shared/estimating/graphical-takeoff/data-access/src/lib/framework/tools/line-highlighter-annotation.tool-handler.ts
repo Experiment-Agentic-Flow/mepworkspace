@@ -122,8 +122,6 @@ export class LineHighlighterAnnotationToolHandler extends CanvasToolHandler {
 
     this.utilities.moveObjectsToMainCanvas([...this.objectsToSave]);
     this.annotationSaveProcessor.saveAnnotationObjects([...this.objectsToSave], {
-      isNew: true,
-      notify: false,
       actionType: ActionType.createGroup,
     });
     this.resetToolState();
