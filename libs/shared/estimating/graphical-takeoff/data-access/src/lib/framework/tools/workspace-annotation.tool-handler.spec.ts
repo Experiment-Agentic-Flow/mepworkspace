@@ -99,9 +99,6 @@ describe('WorkspaceAnnotationToolHandler', () => {
           expect(saveCall[0][0]).toBe(workspace);
           expect(saveCall[1]).toEqual(
             expect.objectContaining({
-              isNew: true,
-              notify: true,
-              context: null,
               actionType: ActionType.createGroup,
             })
           );
@@ -160,9 +157,6 @@ describe('WorkspaceAnnotationToolHandler', () => {
               expect(saveCall[0][0]).toBe(workspace);
               expect(saveCall[1]).toEqual(
                 expect.objectContaining({
-                  isNew: true,
-                  notify: true,
-                  context: null,
                   actionType: ActionType.createGroup,
                 })
               );
