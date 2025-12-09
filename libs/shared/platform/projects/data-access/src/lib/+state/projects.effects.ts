@@ -10,7 +10,7 @@ import { TranslocoService } from '@jsverse/transloco';
 import { Actions, OnInitEffects, createEffect, ofType } from '@ngrx/effects';
 import { Action } from '@ngrx/store';
 import { Observable, forkJoin, of } from 'rxjs';
-import { catchError, concatMap, filter, map, switchMap, take } from 'rxjs/operators';
+import { catchError, concatMap, filter, map, switchMap, take, withLatestFrom } from 'rxjs/operators';
 import { ProfilesService } from '../services/profiles.service';
 import { ProjectsService } from '../services/projects.service';
 import * as ProjectsActions from './projects.actions';
@@ -39,10 +39,17 @@ export class ProjectsEffects implements OnInitEffects {
           this.projectsService.getAllProjects(),
           this.projectsService.getCurrentUserRoleForAllProjects(),
         ]).pipe(
-          map(([projects, roles]) => {
+          withLatestFrom(this.projectsFacade.allUserProjects$),
+          map(([[projects, roles], existingProjects]) => {
             projects.forEach((project) => {
               const role = roles.find((r) => r.id === project.id);
               project.currentUserRole = role?.role;
+
+              if (!project.license) {
+                // if we did not load licenses, use existing license info
+                const existingProject = existingProjects.find((p) => p.id === project.id);
+                project.license = existingProject?.license;
+              }
             });
 
             return ProjectsActions.loadProjectsSuccess({ projects });
@@ -53,6 +60,36 @@ export class ProjectsEffects implements OnInitEffects {
                 errorMessage: error,
               })
             );
+          })
+        );
+      })
+    )
+  );
+
+  loadFullyLoadedProjects$ = createEffect(() =>
+    this.actions$.pipe(
+      filter(() => {
+        // some ProjectService overrides (such as spdui's) do not implement this method
+        return 'getFullyLoadedProjects' in this.projectsService;
+      }),
+      ofType(ProjectsActions.loadProjectsSuccess),
+      filter((action) => {
+        // only load with license if some projects don't have license
+        return action.projects.some((project) => !project.license);
+      }),
+      switchMap(() => {
+        return this.projectsService.getFullyLoadedProjects().pipe(
+          withLatestFrom(this.projectsFacade.allUserProjects$),
+          map(([fullyLoadedProjects, existingProjects]) => {
+            fullyLoadedProjects.forEach((project) => {
+              const existingProject = existingProjects.find((r) => r.id === project.id);
+              project.currentUserRole = existingProject?.currentUserRole;
+            });
+
+            return ProjectsActions.loadFullyLoadedProjectsSuccess({ projects: fullyLoadedProjects });
+          }),
+          catchError((error) => {
+            return of(ProjectsActions.loadFullyLoadedProjectsFailure({ error }));
           })
         );
       })
