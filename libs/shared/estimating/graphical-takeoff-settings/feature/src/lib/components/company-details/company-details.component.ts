@@ -101,7 +101,7 @@ export class CompanyDetailsComponent implements OnDestroy, AfterViewInit {
     this.initForm();
 
     effect(() => {
-      if (this.applicationSettingsApi.companyDetailsError()) {
+      if (this.hasCompanyDetailsError()) {
         this.patchForm();
         this.companyDetailsForm.markAsPristine();
       }
