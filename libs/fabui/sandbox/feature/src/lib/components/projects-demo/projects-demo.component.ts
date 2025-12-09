@@ -869,8 +869,9 @@ export class ProjectsDemoComponent implements OnInit {
       }
     }
 
-    console.log('onModusDateChange:', field, 'raw:', rawValue, 'converted:', dateValue);
-    this.updateProjectField(field, dateValue);
+    const dateOnly = dateValue.toString().slice(0, 10); // Extract YYYY-MM-DD
+    console.log('\nonModusDateChange:', field, 'raw:', rawValue, 'converted:', dateOnly);
+    this.updateProjectField(field, dateOnly);
   }
 
   onSelectChange(field: string, event: Event): void {
