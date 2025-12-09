@@ -172,6 +172,8 @@ describe('ViewSelectorComponent', () => {
 
       // Act
       const ngSelect = fixture.debugElement.query(By.css('ng-select'));
+      ngSelect.componentInstance.handleClearClick();
+      ngSelect.componentInstance.open();
       fixture.detectChanges();
 
       // Assert - ng-select should be disabled and not allow interactions
