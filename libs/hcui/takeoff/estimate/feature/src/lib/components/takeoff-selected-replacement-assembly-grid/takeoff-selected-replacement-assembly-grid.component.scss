@@ -5,12 +5,8 @@
   position: relative;
 
   #selectedReplacedAssemblyGrid {
-    .dx-toolbar {
-      padding-right: 8px !important;
+    .dx-datagrid .dx-header-row .dx-datagrid-text-content div {
+      color: $col_neutral_gray_10;
     }
   }
-}
-
-.mep-spinner-background {
-  position: absolute;
 }
