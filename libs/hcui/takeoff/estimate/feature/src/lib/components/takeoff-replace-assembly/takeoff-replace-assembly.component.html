@@ -37,6 +37,12 @@
           </mep-takeoff-assembly-to-replace-grid>
         </div>
 
+        <h2>{{ t('selectReplacement') }}</h2>
+        <div class="selected-replacement-assembly-section">
+          <mep-takeoff-selected-replacement-assembly-grid [selectedReplacementAssembly]="selectedReplacementAssembly">
+          </mep-takeoff-selected-replacement-assembly-grid>
+        </div>
+
         <h2>{{ t('searchForReplacementTitle') }}</h2>
         <div class="audit-trail-assembly-replace-panel">
           <div class="audit-trail-assembly-replace-toolbar">
