@@ -1,11 +1,5 @@
 @use 'trimbleThemes/theme.scss' as *;
 
-:host ::ng-deep .replaced-item-grid-container {
+:host ::ng-deep .assembly-to-replace-grid-container {
   height: 100%;
-
-  #assemblyToReplaceGrid {
-    .dx-toolbar {
-      padding-right: 8px !important;
-    }
-  }
 }

@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, inject } from '@angular/core';
 import { MEPGridOptions, SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import DataSource from 'devextreme/data/data_source';
 import { TakeoffAssemblyToReplaceGridColumnDefinition } from './configuration/takeoff-assembly-to-replace-grid-column-definition';
@@ -19,7 +19,9 @@ export class TakeoffAssemblyToReplaceGridComponent implements OnInit {
   dataSource: DataSource;
   @Input() assemblyToReplace: EstimateLineItem;
 
-  constructor(private gridConfig: TakeoffAssemblyToReplaceGridConfig) {
+  private gridConfig = inject(TakeoffAssemblyToReplaceGridConfig);
+
+  constructor() {
     this.gridOptions = this.gridConfig.options;
   }
 
