@@ -48,10 +48,14 @@ export class AutomaticFittingsFacade {
     );
   }
 
-  removeLastConnector(hasBend: boolean) {
-    this.store.dispatch(AutomaticFittingsActions.removeLastConnector({ hasBend }));
+  removeLastConnector(hasBend: boolean, connectorId?: string, lineId?: string) {
+    this.store.dispatch(AutomaticFittingsActions.removeLastConnector({ hasBend, connectorId, lineId }));
   }
 
+  setNextConnector(nextConnector: LengthTakeoffCircleAnnotation) {
+    this.store.dispatch(AutomaticFittingsActions.setNextConnector({ nextConnector }));
+  }
+  
   clearSolutionsFromState() {
     this.store.dispatch(AutomaticFittingsActions.clearSolutions());
   }

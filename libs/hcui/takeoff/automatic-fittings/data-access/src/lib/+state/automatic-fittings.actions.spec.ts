@@ -52,6 +52,7 @@ describe('AutomaticFittings Actions', () => {
         },
         groupInformation: { id: 'id', description: 'desc' },
         connectorId: '1',
+        drawingId: 'drawing1',
       }).type
     ).toBe('[Automatic Fittings] Generate Custom Solution');
   });

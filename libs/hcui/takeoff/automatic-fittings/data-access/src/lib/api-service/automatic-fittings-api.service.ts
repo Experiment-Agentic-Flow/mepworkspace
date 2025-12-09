@@ -35,10 +35,14 @@ export class AutomaticFittingsApiService implements AutomaticFittingsApi {
     this.facade.addConnector(connector, lineSegment, groupInformation);
   }
 
-  removeLastConnector(hasBend: boolean): void {
-    this.facade.removeLastConnector(hasBend);
+  removeLastConnector(hasBend: boolean, connectorId?: string, lineId?: string): void {
+    this.facade.removeLastConnector(hasBend, connectorId, lineId);
   }
 
+  setNextConnector(nextConnector: LengthTakeoffCircleAnnotation): void {
+    this.facade.setNextConnector(nextConnector);
+  }
+  
   clearSolutionsFromState(): void {
     this.facade.clearSolutionsFromState();
   }

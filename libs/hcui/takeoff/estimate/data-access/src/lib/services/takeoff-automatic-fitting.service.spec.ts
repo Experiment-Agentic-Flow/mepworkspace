@@ -890,7 +890,7 @@ describe('AutomaticFittingService', () => {
       expect(automaticFittingsApi.addConnector).not.toHaveBeenCalled();
     });
 
-    it('should NOT add connector when line is not counted', () => {
+    it('should add null line connection when line is not counted', () => {
       const previousAnnotation: AnnotationGroup = {
         id: 'group-4',
         description: 'uncounted line',
@@ -914,7 +914,11 @@ describe('AutomaticFittingService', () => {
       currentAnnotationGroupSubject.next(previousAnnotation);
       currentAnnotationGroupSubject.next(currentAnnotation);
 
-      expect(automaticFittingsApi.addConnector).not.toHaveBeenCalled();
+      expect(automaticFittingsApi.addConnector).toHaveBeenCalledWith(
+        currentAnnotation.annotations[2] as LengthTakeoffCircleAnnotation,
+        null,
+        { id: 'group-4', description: 'uncounted line' }
+      );
     });
 
     it('should add null connector when connector is not counted', () => {
@@ -999,10 +1003,11 @@ describe('AutomaticFittingService', () => {
       jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
       automaticFittingService.initFittingsGeneration(ItemMeasureType.Length, false);
       (automaticFittingsApi.isFittingGenerationEnabled$ as Subject<boolean>).next(true);
+      automaticFittingsApi.setNextConnector = jest.fn();
       jest.clearAllMocks();
     });
 
-    it('should remove connector with bend when bend angle > 0 and all conditions met', () => {
+    it('should remove connector with bend and pass connectorId and lineId when all are counted', () => {
       (automaticFittingsApi.getBendAngle as jest.Mock).mockReturnValue(45);
 
       const previousAnnotation: AnnotationGroup = {
@@ -1036,10 +1041,11 @@ describe('AutomaticFittingService', () => {
         previousAnnotation.annotations[1],
         previousAnnotation.annotations[3]
       );
-      expect(automaticFittingsApi.removeLastConnector).toHaveBeenCalledWith(true);
+      expect(automaticFittingsApi.removeLastConnector).toHaveBeenCalledWith(true, 'c3', 'l2');
+      expect(automaticFittingsApi.setNextConnector).toHaveBeenCalledWith(currentAnnotation.annotations[2]);
     });
 
-    it('should remove connector without bend when bend angle is 0', () => {
+    it('should remove connector without bend and pass connectorId and lineId', () => {
       (automaticFittingsApi.getBendAngle as jest.Mock).mockReturnValue(0);
 
       const previousAnnotation: AnnotationGroup = {
@@ -1069,10 +1075,177 @@ describe('AutomaticFittingService', () => {
       currentAnnotationGroupSubject.next(previousAnnotation);
       currentAnnotationGroupSubject.next(currentAnnotation);
 
-      expect(automaticFittingsApi.removeLastConnector).toHaveBeenCalledWith(false);
+      expect(automaticFittingsApi.removeLastConnector).toHaveBeenCalledWith(false, 'c3', 'l2');
+      expect(automaticFittingsApi.setNextConnector).toHaveBeenCalledWith(currentAnnotation.annotations[2]);
     });
 
-    it('should NOT remove connector when first line is not counted', () => {
+    it('should pass null connectorId when last connector is not counted', () => {
+      const previousAnnotation: AnnotationGroup = {
+        id: 'undo-uncounted-connector',
+        description: 'uncounted connector',
+        drawingId: 'drawing-1',
+        annotations: [
+          { id: 'c1', connectionIds: [{ lineId: 'l1' }], counted: true } as LengthTakeoffCircleAnnotation,
+          { id: 'l1', counted: true } as LengthTakeoffLineAnnotation,
+          { id: 'c2', connectionIds: [{ lineId: 'l1' }, { lineId: 'l2' }], counted: false } as LengthTakeoffCircleAnnotation,
+        ],
+      } as AnnotationGroup;
+
+      const currentAnnotation: AnnotationGroup = {
+        id: 'undo-uncounted-connector',
+        description: 'uncounted connector',
+        drawingId: 'drawing-1',
+        annotations: [
+          { id: 'c1', connectionIds: [{ lineId: 'l1' }], counted: true } as LengthTakeoffCircleAnnotation,
+        ],
+      } as AnnotationGroup;
+
+      currentAnnotationGroupSubject.next(previousAnnotation);
+      currentAnnotationGroupSubject.next(currentAnnotation);
+
+      expect(automaticFittingsApi.removeLastConnector).toHaveBeenCalledWith(false, null, 'l1');
+      expect(automaticFittingsApi.setNextConnector).toHaveBeenCalledWith(null);
+    });
+
+    it('should pass null lineId when last line is not counted', () => {
+      const previousAnnotation: AnnotationGroup = {
+        id: 'undo-uncounted-line',
+        description: 'uncounted line',
+        drawingId: 'drawing-1',
+        annotations: [
+          { id: 'c1', connectionIds: [{ lineId: 'l1' }], counted: true } as LengthTakeoffCircleAnnotation,
+          { id: 'l1', counted: false } as LengthTakeoffLineAnnotation,
+          { id: 'c2', connectionIds: [{ lineId: 'l1' }, { lineId: 'l2' }], counted: true } as LengthTakeoffCircleAnnotation,
+        ],
+      } as AnnotationGroup;
+
+      const currentAnnotation: AnnotationGroup = {
+        id: 'undo-uncounted-line',
+        description: 'uncounted line',
+        drawingId: 'drawing-1',
+        annotations: [
+          { id: 'c1', connectionIds: [{ lineId: 'l1' }], counted: true } as LengthTakeoffCircleAnnotation,
+        ],
+      } as AnnotationGroup;
+
+      currentAnnotationGroupSubject.next(previousAnnotation);
+      currentAnnotationGroupSubject.next(currentAnnotation);
+
+      expect(automaticFittingsApi.removeLastConnector).toHaveBeenCalledWith(false, 'c2', null);
+      expect(automaticFittingsApi.setNextConnector).toHaveBeenCalledWith(null);
+    });
+
+    it('should pass both null connectorId and lineId when both are not counted', () => {
+      const previousAnnotation: AnnotationGroup = {
+        id: 'undo-both-uncounted',
+        description: 'both uncounted',
+        drawingId: 'drawing-1',
+        annotations: [
+          { id: 'c1', connectionIds: [{ lineId: 'l1' }], counted: true } as LengthTakeoffCircleAnnotation,
+          { id: 'l1', counted: false } as LengthTakeoffLineAnnotation,
+          { id: 'c2', connectionIds: [{ lineId: 'l1' }, { lineId: 'l2' }], counted: false } as LengthTakeoffCircleAnnotation,
+        ],
+      } as AnnotationGroup;
+
+      const currentAnnotation: AnnotationGroup = {
+        id: 'undo-both-uncounted',
+        description: 'both uncounted',
+        drawingId: 'drawing-1',
+        annotations: [
+          { id: 'c1', connectionIds: [{ lineId: 'l1' }], counted: true } as LengthTakeoffCircleAnnotation,
+        ],
+      } as AnnotationGroup;
+
+      currentAnnotationGroupSubject.next(previousAnnotation);
+      currentAnnotationGroupSubject.next(currentAnnotation);
+
+      expect(automaticFittingsApi.removeLastConnector).toHaveBeenCalledWith(false, null, null);
+      expect(automaticFittingsApi.setNextConnector).toHaveBeenCalledWith(null);
+    });
+
+    it('should set next connector to null when currentGroup has 1 or fewer annotations', () => {
+      const previousAnnotation: AnnotationGroup = {
+        id: 'undo-no-next',
+        description: 'no next connector',
+        drawingId: 'drawing-1',
+        annotations: [
+          { id: 'c1', connectionIds: [{ lineId: 'l1' }], counted: true } as LengthTakeoffCircleAnnotation,
+          { id: 'l1', counted: true } as LengthTakeoffLineAnnotation,
+          { id: 'c2', connectionIds: [{ lineId: 'l1' }, { lineId: 'l2' }], counted: true } as LengthTakeoffCircleAnnotation,
+        ],
+      } as AnnotationGroup;
+
+      const currentAnnotation: AnnotationGroup = {
+        id: 'undo-no-next',
+        description: 'no next connector',
+        drawingId: 'drawing-1',
+        annotations: [
+          { id: 'c1', connectionIds: [{ lineId: 'l1' }], counted: true } as LengthTakeoffCircleAnnotation,
+        ],
+      } as AnnotationGroup;
+
+      currentAnnotationGroupSubject.next(previousAnnotation);
+      currentAnnotationGroupSubject.next(currentAnnotation);
+
+      expect(automaticFittingsApi.removeLastConnector).toHaveBeenCalledWith(false, 'c2', 'l1');
+      expect(automaticFittingsApi.setNextConnector).toHaveBeenCalledWith(null);
+    });
+
+    it('should set next connector to null when currentGroup has empty annotations array', () => {
+      const previousAnnotation: AnnotationGroup = {
+        id: 'undo-empty',
+        description: 'empty annotations',
+        drawingId: 'drawing-1',
+        annotations: [
+          { id: 'c1', connectionIds: [{ lineId: 'l1' }], counted: true } as LengthTakeoffCircleAnnotation,
+          { id: 'l1', counted: true } as LengthTakeoffLineAnnotation,
+          { id: 'c2', connectionIds: [{ lineId: 'l1' }, { lineId: 'l2' }], counted: true } as LengthTakeoffCircleAnnotation,
+        ],
+      } as AnnotationGroup;
+
+      const currentAnnotation: AnnotationGroup = {
+        id: 'undo-empty',
+        description: 'empty annotations',
+        drawingId: 'drawing-1',
+        annotations: [],
+      } as AnnotationGroup;
+
+      currentAnnotationGroupSubject.next(previousAnnotation);
+      currentAnnotationGroupSubject.next(currentAnnotation);
+
+      expect(automaticFittingsApi.removeLastConnector).toHaveBeenCalledWith(false, 'c2', 'l1');
+      expect(automaticFittingsApi.setNextConnector).toHaveBeenCalledWith(null);
+    });
+
+    it('should set next connector to null when next connector is not counted', () => {
+      const previousAnnotation: AnnotationGroup = {
+        id: 'undo-uncounted-next',
+        description: 'uncounted next connector',
+        drawingId: 'drawing-1',
+        annotations: [
+          { id: 'c1', connectionIds: [{ lineId: 'l1' }], counted: false } as LengthTakeoffCircleAnnotation,
+          { id: 'l1', counted: true } as LengthTakeoffLineAnnotation,
+          { id: 'c2', connectionIds: [{ lineId: 'l1' }, { lineId: 'l2' }], counted: true } as LengthTakeoffCircleAnnotation,
+        ],
+      } as AnnotationGroup;
+
+      const currentAnnotation: AnnotationGroup = {
+        id: 'undo-uncounted-next',
+        description: 'uncounted next connector',
+        drawingId: 'drawing-1',
+        annotations: [
+          { id: 'c1', connectionIds: [{ lineId: 'l1' }], counted: false } as LengthTakeoffCircleAnnotation,
+        ],
+      } as AnnotationGroup;
+
+      currentAnnotationGroupSubject.next(previousAnnotation);
+      currentAnnotationGroupSubject.next(currentAnnotation);
+
+      expect(automaticFittingsApi.removeLastConnector).toHaveBeenCalledWith(false, 'c2', 'l1');
+      expect(automaticFittingsApi.setNextConnector).toHaveBeenCalledWith(null);
+    });
+
+    it('should NOT check bend but still remove connector when last line is not counted', () => {
       const previousAnnotation: AnnotationGroup = {
         id: 'undo-3',
         description: 'uncounted line',
@@ -1100,7 +1273,9 @@ describe('AutomaticFittingService', () => {
       currentAnnotationGroupSubject.next(previousAnnotation);
       currentAnnotationGroupSubject.next(currentAnnotation);
 
-      expect(automaticFittingsApi.removeLastConnector).not.toHaveBeenCalled();
+      expect(automaticFittingsApi.getBendAngle).not.toHaveBeenCalled();
+      expect(automaticFittingsApi.removeLastConnector).toHaveBeenCalledWith(false, 'c3', null);
+      expect(automaticFittingsApi.setNextConnector).toHaveBeenCalledWith(currentAnnotation.annotations[2]);
     });
 
     it('should NOT check for bend when less than 5 annotations exist', () => {
@@ -1130,7 +1305,8 @@ describe('AutomaticFittingService', () => {
       currentAnnotationGroupSubject.next(currentAnnotation);
 
       expect(automaticFittingsApi.getBendAngle).not.toHaveBeenCalled();
-      expect(automaticFittingsApi.removeLastConnector).toHaveBeenCalledWith(false);
+      expect(automaticFittingsApi.removeLastConnector).toHaveBeenCalledWith(false, 'l2', 'c2');
+      expect(automaticFittingsApi.setNextConnector).toHaveBeenCalledWith(currentAnnotation.annotations[1]);
     });
 
     it('should NOT check for bend when connector at index length-3 is not counted', () => {
@@ -1164,7 +1340,8 @@ describe('AutomaticFittingService', () => {
       currentAnnotationGroupSubject.next(currentAnnotation);
 
       expect(automaticFittingsApi.getBendAngle).not.toHaveBeenCalled();
-      expect(automaticFittingsApi.removeLastConnector).toHaveBeenCalledWith(false);
+      expect(automaticFittingsApi.removeLastConnector).toHaveBeenCalledWith(false, 'c3', 'l2');
+      expect(automaticFittingsApi.setNextConnector).toHaveBeenCalledWith(null);
     });
 
     it('should NOT check for bend when second line at index length-4 is not counted', () => {
@@ -1196,7 +1373,8 @@ describe('AutomaticFittingService', () => {
       currentAnnotationGroupSubject.next(currentAnnotation);
 
       expect(automaticFittingsApi.getBendAngle).not.toHaveBeenCalled();
-      expect(automaticFittingsApi.removeLastConnector).toHaveBeenCalledWith(false);
+      expect(automaticFittingsApi.removeLastConnector).toHaveBeenCalledWith(false, 'c3', 'l2');
+      expect(automaticFittingsApi.setNextConnector).toHaveBeenCalledWith(currentAnnotation.annotations[2]);
     });
 
     it('should NOT process when no annotations were removed (same count)', () => {
@@ -1278,7 +1456,8 @@ describe('AutomaticFittingService', () => {
         previousAnnotation.annotations[1],
         previousAnnotation.annotations[3]
       );
-      expect(automaticFittingsApi.removeLastConnector).toHaveBeenCalledWith(true);
+      expect(automaticFittingsApi.removeLastConnector).toHaveBeenCalledWith(true, 'c3', 'l2');
+      expect(automaticFittingsApi.setNextConnector).toHaveBeenCalledWith(currentAnnotation.annotations[2]);
     });
   });
 

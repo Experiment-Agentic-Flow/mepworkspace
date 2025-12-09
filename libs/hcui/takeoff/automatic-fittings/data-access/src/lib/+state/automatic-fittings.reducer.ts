@@ -55,21 +55,26 @@ const automaticFittingsReducer = createReducer(
   on(AutomaticFittingsAction.addConnector, AutomaticFittingsBroadcastAction.broadcastAddConnector, (state, action) => ({
     ...state,
     connectors: action.connector ? [...state.connectors, action.connector] : [...state.connectors],
-    lineSegments: [...state.lineSegments, action.lineSegment],
+    lineSegments: action.lineSegment ? [...state.lineSegments, action.lineSegment] : [...state.lineSegments],
   })),
   on(
     AutomaticFittingsAction.removeLastConnector,
     AutomaticFittingsBroadcastAction.broadcastRemoveLastConnector,
     (state, action) => {
-      const connectorsAfterUndo = state.connectors.slice(0, state.connectors.length - 1);
+      const connectorsAfterUndo = action.connectorId
+        ? state.connectors.filter(c => c.id !== action.connectorId)
+        : state.connectors;
+      const lineSegmentsAfterUndo = action.lineId
+        ? state.lineSegments.filter(l => l.id !== action.lineId)
+        : state.lineSegments;
+      const partialFittingSolutions = action.hasBend
+          ? state.partialFittingSolutions.slice(0, state.partialFittingSolutions.length - 1)
+          : state.partialFittingSolutions;
       return {
         ...state,
-        connectors: action.hasBend ? connectorsAfterUndo : state.connectors,
-        lineSegments: state.lineSegments.slice(0, state.lineSegments.length - 1),
-        connectorToSolve: action.hasBend ? connectorsAfterUndo[connectorsAfterUndo.length - 1] : state.connectorToSolve,
-        partialFittingSolutions: action.hasBend
-          ? state.partialFittingSolutions.slice(0, state.partialFittingSolutions.length - 1)
-          : state.partialFittingSolutions,
+        connectors: connectorsAfterUndo,
+        lineSegments: lineSegmentsAfterUndo,
+        partialFittingSolutions: partialFittingSolutions,
       };
     }
   ),
