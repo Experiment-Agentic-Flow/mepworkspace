@@ -18,12 +18,12 @@
 
 <ng-template #viewSelector>
   <mep-view-selector
-  [disabled]="isAddTakeoffWorkflowActive"
+  [disabled]="isAddTakeoffWorkflowActive()"
   ></mep-view-selector>
 </ng-template>
 <ng-template #viewMenus>
   <mep-view-options
-    [disabled]="isAddTakeoffWorkflowActive"
+    [disabled]="isAddTakeoffWorkflowActive()"
     (discardViewChanges)="updateGridState()"
     (saveViewChanges)="saveCurrentGridState()"
   ></mep-view-options>
@@ -39,14 +39,14 @@
   <mep-manage-property-button
     [activeColumnsList]="activeColumnsList"
     [inactiveColumnsList]="inactiveColumnsList"
-    [disabled]="isAddTakeoffWorkflowActive"
+    [disabled]="isAddTakeoffWorkflowActive()"
     (columnConfigApplied)="onColumnConfigurationApplied($event)"
     (managePropertyPopupClosed)="onManagePropertiesDialogClosed()"
   ></mep-manage-property-button>
 </ng-template>
 
 <ng-template #defineTakeoffItemsButton>
-  <mep-define-takeoff-items [disabled]="isAddTakeoffWorkflowActive" (groupingDefinitionUpdated)="onGroupingDefinitionUpdated()"> </mep-define-takeoff-items>
+  <mep-define-takeoff-items [disabled]="isAddTakeoffWorkflowActive()" (groupingDefinitionUpdated)="onGroupingDefinitionUpdated()"> </mep-define-takeoff-items>
 </ng-template>
 
 <ng-template #dividerTemplate>

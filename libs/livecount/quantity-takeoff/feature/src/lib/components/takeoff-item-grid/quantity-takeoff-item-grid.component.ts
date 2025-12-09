@@ -7,6 +7,7 @@ import {
   OnDestroy,
   TemplateRef,
   ChangeDetectorRef,
+  signal,
 } from '@angular/core';
 import {
   MEPColumnOptions,
@@ -126,7 +127,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   activePropertyDefinitionsWithIds: ActivePropertiesInfo[];
   groupingDefinitionsChanged: boolean = false;
   minCountValue = 0;
-  isAddTakeoffWorkflowActive = false;
+  readonly isAddTakeoffWorkflowActive = signal(false);
 
   constructor(
     private gridConfig: TakeoffItemGridConfig,
@@ -151,7 +152,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       .pipe(pairwise(), takeUntilDestroyed())
       .subscribe(([previousWorkflow, currentWorkflow]) => {
         this.activeAddTakeoffWorkflow = currentWorkflow;
-        this.isAddTakeoffWorkflowActive = currentWorkflow !== AddTakeoffWorkflow.None;
+        this.isAddTakeoffWorkflowActive.set(currentWorkflow !== AddTakeoffWorkflow.None);
 
         if (previousWorkflow === AddTakeoffWorkflow.AddItem && currentWorkflow === AddTakeoffWorkflow.None) {
           this.mepGrid.dxGrid.instance.option('editing.mode', 'cell');

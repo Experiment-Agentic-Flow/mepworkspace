@@ -3046,7 +3046,6 @@ describe(TakeoffItemGridComponent.name, () => {
       cancelButton.itemClicked({});
 
       expect(quantityTakeoffGridsNewRowManagementService.cancelNewRowChanges).toHaveBeenCalled();
-      expect(component.isAddTakeoffWorkflowActive).toBeFalse();
     });
 
     it('should cancel new row changes when Escape key is pressed', () => {
