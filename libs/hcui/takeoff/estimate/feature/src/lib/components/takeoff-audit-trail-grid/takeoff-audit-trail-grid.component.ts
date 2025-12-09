@@ -38,6 +38,7 @@ import { EstimateItemUpdateNotificationsService } from '@hcworkspace/hcui/takeof
 import { GridRefreshService } from '@hcworkspace/hcui/takeoff/core/feature';
 import { TakeoffOrchestratorApi } from '@hcworkspace/hcui/takeoff/orchestrator/api';
 import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
+import { TypicalsFacade } from '@hcworkspace/hcui/typicals/data-access';
 import { WbsCellTemplateComponent, WbsCellTemplateExtensions } from '@hcworkspace/hcui/wbs/feature';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
@@ -145,6 +146,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   private environmentInjector = inject(EnvironmentInjector);
   private contextMenuComponentRef?: ComponentRef<MepGridContextMenuComponent<TakeoffContextMenuAction>>;
   private readonly userSettingsApi = inject(UserSettingsApi);
+  private typicalsFacade = inject(TypicalsFacade);
 
   selectedItemIds: string[] = [];
   injector = inject(Injector);
@@ -958,15 +960,26 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     }
 
     runInInjectionContext(this.environmentInjector, () => {
+      const selectedRows = this.mepGrid.dxGrid.instance.getSelectedRowsData();
+      
       // Use the modern Angular API to create the standalone component
       const componentRef = createComponent(MepGridContextMenuComponent<TakeoffContextMenuAction>, {
         environmentInjector: this.environmentInjector,
       });
 
+      // Get menu definition and wire up custom component output handlers
+      const menuDefinition = this.contextMenuDefinition.getContextMenuDefinition(selectedRows);
+      
+      const typicalMenuItem = menuDefinition.find(m => m.action === 'addToTypical');
+      if (typicalMenuItem?.customComponentOutputs) {
+        typicalMenuItem.customComponentOutputs = {
+          typicalSelected: (event) => this.handleTypicalSelected(event),
+          createNewTypical: (event) => this.handleCreateNewTypical(event),
+        };
+      }
+
       // Set input properties
-      componentRef.instance.menuOptions = this.contextMenuDefinition.getContextMenuDefinition(
-        this.mepGrid.dxGrid.instance.getSelectedRowsData()
-      );
+      componentRef.instance.menuOptions = menuDefinition;
 
       // Subscribe to output events
       componentRef.instance.menuItemClicked.pipe(takeUntilDestroyed()).subscribe(({ action }) => {
@@ -985,6 +998,8 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
           template: () => htmlElement,
         },
       ];
+      
+      this.contextMenuComponentRef = componentRef;
     });
   }
 
@@ -1005,8 +1020,39 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       case 'changeBreakdowns':
         this.changeWorkBreakdowns();
         break;
+      case 'addToTypical':
+        // Handled by custom component outputs
+        break;
       default:
         console.error(`Unhandled context menu action: ${action}`);
+    }
+  }
+
+  /**
+   * Handle event when user selects an existing typical from context menu
+   */
+  private handleTypicalSelected(event: { typicalId: string; itemIds: string[] }): void {
+    this.typicalsFacade.addItemsToTypical(event.typicalId, event.itemIds);
+    this.closeContextMenu();
+  }
+
+  /**
+   * Handle event when user clicks "Create Typical" from context menu
+   */
+  private handleCreateNewTypical(event: { itemIds: string[] }): void {
+    // Open the typical creation dialog using the existing method
+    this.openCreateTypicalsDialog();
+    this.closeContextMenu();
+  }
+
+  /**
+   * Close the context menu
+   */
+  private closeContextMenu(): void {
+    // DevExtreme automatically closes context menu on item click
+    // But we can explicitly close it if needed
+    if (this.mepGrid?.dxGrid?.instance) {
+      this.mepGrid.dxGrid.instance.closeEditCell();
     }
   }
 

@@ -6,9 +6,15 @@
           <li class="separator"><hr /></li>
         } @else if (menu.items?.length === 0) {
           <li [class.disabled]="menu.disabled">
-            <a id="{{ menu.id }}" (click)="!menu.disabled && onMenuItemClicked(menu.action)">
-              <span>{{ menu.text }}</span>
-            </a>
+            @if (menu.customComponent) {
+              <!-- Custom component container -->
+              <div #customComponentContainer class="custom-component-container"></div>
+            } @else {
+              <!-- Standard text menu item -->
+              <a id="{{ menu.id }}" (click)="!menu.disabled && onMenuItemClicked(menu.action)">
+                <span>{{ menu.text }}</span>
+              </a>
+            }
           </li>
         }
       }
