@@ -947,7 +947,7 @@ describe('QuantityTakeoffManagerEffects', () => {
           expect(quantityTakeoffOPFSService.updateEstimateItem).toHaveBeenCalledWith(
             'manual-item-1',
             'count',
-            5
+            { value: 5 }
           );
           done();
         });
