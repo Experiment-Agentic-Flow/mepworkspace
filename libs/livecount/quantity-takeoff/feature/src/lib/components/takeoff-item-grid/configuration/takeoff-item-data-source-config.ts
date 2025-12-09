@@ -602,10 +602,12 @@ export class TakeoffItemDataSourceConfig {
   }
   /**
    * Updates the parent item when an element is updated
+   * Handles both quantitative (numeric) and descriptive (text) properties with delta logic
    * @param parentItem The parent item to update
    * @param prop The property being updated
    * @param newValue The new value for the property
    * @param prevValue The previous value of the property
+   * @returns Promise that resolves when the parent item has been updated
    */
   private async updateParentItemOnElementUpdate(
     parentItem: ConnectFileItem | undefined,
@@ -613,41 +615,35 @@ export class TakeoffItemDataSourceConfig {
     newValue: number | string,
     prevValue: number | string
   ): Promise<void> {
+    
+    // Guard: Check if property exists on parent
+    if (!parentItem[prop]) {
+      console.warn(`Cannot update parent item: property "${prop}" does not exist on parent`);
+      return;
+    }
+
     const propertyType = this.getPropertyTypeForItemProperty(prop);
     const isQuantitative = this.isQuantitativeProperty(propertyType, prop);
 
-    // Branch 1: Property does not exist
-    if (!parentItem[prop]) {
-      parentItem[prop] = this.createNewPropertyDetail(newValue, false, propertyType);
-      if (!isQuantitative) {
-        await this.updateDescriptiveProperty(parentItem, prop);
-      }
-      return;
-    }
-
-    // Branch 2: Property exists and is not manually edited
-    else if (!parentItem[prop].isManuallyEdited) {
+    // Branch 1: Property exists and is not manually edited
+    if (!parentItem[prop].isManuallyEdited) {
       if (isQuantitative) {
-        parentItem[prop].originalValue = parentItem[prop].value;
+        // Apply delta formula for quantitative properties
         parentItem[prop].value = Number(parentItem[prop].value) + (Number(newValue) - Number(prevValue));
       } else {
+        // Recalculate descriptive properties from all child elements
         await this.updateDescriptiveProperty(parentItem, prop);
       }
-      // No further action needed
       return;
     }
 
-    // Branch 3: Property exists and is manually edited
-    else {
-      if (isQuantitative) {
-        // For quantitative, update originalValue for revert logic
-        parentItem[prop].originalValue =
-          Number(parentItem[prop].originalValue) + (Number(newValue) - Number(prevValue));
-      } else {
-        // Do nothing: parent value is fixed by manual edit
-        return;
-      }
+    // Branch 2: Property exists and is manually edited
+    if (isQuantitative) {
+      // For quantitative, update originalValue for revert logic
+      parentItem[prop].originalValue =
+        Number(parentItem[prop].originalValue) + (Number(newValue) - Number(prevValue));
     }
+    // For manually edited descriptive properties: do nothing (parent value is fixed by manual edit)
   }
 
   /**
@@ -658,11 +654,6 @@ export class TakeoffItemDataSourceConfig {
       parentItem,
       prop
     );
-    if (newParentValue === undefined) {
-      // No change needed if undefined
-      return;
-    }
-    parentItem[prop].originalValue = parentItem[prop].value;
     // Ensure the value is a string, defaulting to empty if newParentValue is null/undefined
     parentItem[prop].value = newParentValue ?? '';
   }
@@ -671,13 +662,11 @@ export class TakeoffItemDataSourceConfig {
     parentItem: ConnectFileItem,
     prop: string
   ): Promise<string | null | undefined> {
+
     const childElementsOfParent = await firstValueFrom(
       this.quantityTakeoffOPFSService.loadEstimateElementsByParentId(parentItem.id, this.fieldsToProject)
     );
-    if (!childElementsOfParent.length) {
-      // No children to aggregate, do not update parent
-      return;
-    }
+    
     const childPropertyValues = childElementsOfParent.map((child) => child[prop]?.value);
     
     // Get unique values, treating null, undefined, and empty string as distinct values
@@ -708,11 +697,6 @@ export class TakeoffItemDataSourceConfig {
   ): Promise<boolean> {
     // Persist the update
     if (isElementUpdate) {
-      // When updating an element, we need the parentId
-      if (!item.parentId) {
-        console.error(`Cannot update element with ID: ${item.id} - missing parentId`);
-        return false;
-      }
       return await this.quantityTakeoffOPFSService.updateEstimateElement(
         item.id,
         item.parentId,
@@ -720,25 +704,11 @@ export class TakeoffItemDataSourceConfig {
         item[propertyUpdated]
       );
     } else {
-      const result = await this.quantityTakeoffOPFSService.updateEstimateItem(
+      return await this.quantityTakeoffOPFSService.updateEstimateItem(
         item.id,
         propertyUpdated,
         item[propertyUpdated]
       );
-      // If this is an itemType update and the parent update was successful,
-      // propagate the change to all child elements
-      if (result && propertyUpdated === 'itemType') {
-        const propagateResult = await this.quantityTakeoffOPFSService.updateEstimateElementOnItemTypeChange(
-          item.id,
-          propertyUpdated,
-          item[propertyUpdated]
-        );
-
-        // Return true only if both operations succeeded
-        return result && propagateResult;
-      }
-      // Default case: return the result for non-itemType updates
-      return result;
     }
   }
 
