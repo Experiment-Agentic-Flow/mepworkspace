@@ -183,8 +183,8 @@
   <!-- Projects Grid/List/ Table Views -->
   @if (!loading() && dataAccessFacade.sandboxMode()) {
     <div class="{{viewMode() === 'table' ? '' : 'projects-grid'}}" [class.list-view]="viewMode() === 'list'">
-      <fabui-card style="display: contents;" [cards]="cards()" [viewMode]="viewMode()"
-      [showEnhancedCards]="showEnhancedCards" tableTitle="Project">
+      <fabui-card style="display: contents;" [cards]="cards()" [viewMode]="viewMode()" [showEnhancedCards]="showEnhancedCards"
+        tableTitle="Project" (cardClicked)="onCardClick($event)" (imageError)="onImageError($event)" (imageLoad)="onImageLoad($event)">
       </fabui-card>
 
       <!-- Empty State -->
