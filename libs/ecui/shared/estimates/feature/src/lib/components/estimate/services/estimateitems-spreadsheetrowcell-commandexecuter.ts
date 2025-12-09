@@ -963,7 +963,7 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
     if (fieldName === CostItem.nameof("labEqDatabaseId")) {
       match = estimate.labEqDatabases?.getByKey(value) != undefined;
     } else if (fieldName === CostItem.nameof("labEqDatabaseName")) {
-        match = estimate.labEqDatabases?.any(db => db.name === value);
+        match = estimate.labEqDatabases?.some(db => db.name === value);
     } else if (costItem && (costItem.costCategory === CostCategory.Labor || costItem.costCategory === CostCategory.Equipment)) {
       const isEquipment = costItem.costCategory === CostCategory.Equipment;
       if (fieldName === CostItem.nameof("code")) {
