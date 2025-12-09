@@ -252,7 +252,7 @@ export class AppComponent implements OnInit, OnDestroy {
     const featureFlagToAppNameMap: Record<string, string> = {
       LC_SupportAssistant_AccubidAnywhere: 'AccubidAnywhere',
       LC_SupportAssistant_AccubidClassic: 'AccubidClassic',
-      LC_SupportAssistant_AccubidContractMaster: 'ContractMaster',
+      LC_SupportAssistant_ContractMaster: 'ContractMaster',
       LC_SupportAssistant_StandAlone: 'StandAlone',
     };
 
