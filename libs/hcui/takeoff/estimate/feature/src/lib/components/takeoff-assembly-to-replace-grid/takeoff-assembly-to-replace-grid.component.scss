@@ -2,10 +2,4 @@
 
 :host ::ng-deep .assembly-to-replace-grid-container {
   height: 100%;
-
-  #assemblyToReplaceGrid {
-    .dx-datagrid tr.dx-row.dx-header-row td div.dx-datagrid-text-content div {
-      color: $col_neutral_gray_10;
-    }
-  }
 }

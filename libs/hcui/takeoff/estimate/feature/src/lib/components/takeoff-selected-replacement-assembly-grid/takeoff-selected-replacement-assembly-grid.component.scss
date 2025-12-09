@@ -3,10 +3,4 @@
 :host ::ng-deep .selected-replaced-assembly-grid-container {
   height: 100%;
   position: relative;
-
-  #selectedReplacedAssemblyGrid {
-    .dx-datagrid .dx-header-row .dx-datagrid-text-content div {
-      color: $col_neutral_gray_10;
-    }
-  }
 }
