@@ -13,13 +13,13 @@ import { Store } from '@ngrx/store';
 import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
 import { UiconfigDirective } from 'electricaldomain-common-directives';
 import { customerConfigRoute } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
-import { isConnectionType3Phase, provideUiConfig, } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
+import { provideUiConfig } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 import { LocaleService } from 'libs/electricaldomain/common/data-access/src/lib/i18n/locale.service';
 import { ApplyStateService } from 'libs/electricaldomain/common/data-access/src/lib/services/apply-service';
 import { GainsightHelperService } from 'libs/electricaldomain/common/data-access/src/lib/services/gainsight-helper-service';
 import { ProtectivedeviceSaveService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-save-service';
 import { UiConfigReaderService } from 'libs/electricaldomain/common/directives/src/lib/services/uiconfigreader.services';
-import { Observable, of, switchMap } from 'rxjs';
+import { Observable, switchMap, tap } from 'rxjs';
 import { loader, providerUiConfig } from '../../transloco.scope';
 
 defineCustomElements();
@@ -63,11 +63,8 @@ export class SupplyComponent {
     route: ActivatedRoute, private saveService: ProtectivedeviceSaveService, translocoService: TranslocoService,
     private uiConfigReaderService : UiConfigReaderService, private applyService: ApplyStateService) {
     this.supplies = [];
-    this.supply = {};
+    this.supply$ = supplyFacade.fetchedSupply$;
     this.supplyEntity = {};
-    this.isLoaded$ = of(false);
-    this.supplyId = route.snapshot.paramMap.get('supplyId') ?? '';
-    this.projectId = route.snapshot.paramMap.get('projectId') ?? '';
 
     translocoService.setFallbackLangForMissingTranslation({ fallbackLang: 'en' });
     translocoService.setDefaultLang('en');
@@ -108,19 +105,16 @@ export class SupplyComponent {
       .pipe(
         takeUntilDestroyed(),
         switchMap((params) => {
-          this.isLoaded$ = this.supplyFacade.isLoaded$;
           this.projectId = params['projectId'];
           this.supplyId = params['supplyId'];
           console.log('InitializeSupply Params:' + 'ProjectId:', this.projectId + ' SupplyId:' + this.supplyId);
           return this.supplyFacade.fetchedSupply$;
-        })
-      )
+        }
+      ))
       .subscribe((supply) => {
         if (!supply) {
           this.store.dispatch(initializeSupply({ projectId: this.projectId, supplyId: this.supplyId }));
           this.gainsightHelperService.prepareGainsightWhenAccessModeExternal();
-        } else {
-          this.supply = supply;
         }
       });
   }
@@ -130,12 +124,11 @@ export class SupplyComponent {
   supplies: SupplyEntity[];
   selectedSupply: SupplyEntity | undefined;
   acquiredSupply: SupplyEntity | undefined;
-  public supplyId: string;
-  public projectId: string;
+  public supplyId!: string;
+  public projectId!: string;
 
-  supply: ViewSupply;
+  supply$: Observable<ViewSupply | null | undefined>;
   supplyEntity: SupplyEntity;
-  isLoaded$: Observable<boolean>;
   loaded: boolean;
 
   // Proprieties used for Validation
@@ -162,16 +155,6 @@ export class SupplyComponent {
     this.store.dispatch(updateSupply({ projectId: projectId, supplyId: supplyId, viewSupply: supply }));
 
     this.saveService.emitSaveProtectionEvent();
-  }
-
-  isFormValid(): boolean {
-    var isFormValid = this.isValidPhase && this.isValidFrequency && this.isValid1pVoltage && this.isValidPhaseConductorSizingMode &&
-      this.isValidNumberInParallel && this.isValidVoltageDropLimit && this.isValidSystemEarthing && this.isValidPhaseFaultLevels && this.isValidEarthFaultLevels;
-
-    if (isConnectionType3Phase(this.supply.connectionType!)) {
-      isFormValid = isFormValid && this.isValid3pVoltage;
-    }
-    return isFormValid;
   }
   
   onMouseOverApply() {

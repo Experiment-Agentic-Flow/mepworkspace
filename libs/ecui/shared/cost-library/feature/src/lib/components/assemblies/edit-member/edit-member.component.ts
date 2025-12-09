@@ -227,8 +227,8 @@ export class EditAssemblyMemberComponent implements OnInit, OnDestroy, AfterView
         formulaMetaData = null;
 
       const oldMetaData = this.assemblyMember.formulaMetaData;
-      const newMetaData = FormulaMetaData.forDto(formulaMetaData);
-      if (newMetaData != oldMetaData) {
+      const newMetaData = new FormulaMetaData(formulaMetaData);
+      if (!newMetaData.isSame(oldMetaData)) {
         this.assemblyMember.formulaMetaData = newMetaData;
         this.formulaForCalculator = this.getFormulaForCalculator();    
         this.fieldChanged.emit({ fieldName: FieldPath.nameof<AssemblyMember>("formulaMetaData"), value: newMetaData });
