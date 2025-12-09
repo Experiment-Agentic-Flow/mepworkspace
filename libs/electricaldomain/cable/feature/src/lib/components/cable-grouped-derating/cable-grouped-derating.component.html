@@ -7,9 +7,9 @@
 };
 @if (cgSettings.overrideCgOpts && cgSettings.shouldOverrideCgOpts) {
 <div class="grp-arrangement-container derating-block">
-    <div class="modus-text-input cable-temp-label-inputtext-container">
-        <div class="label-container" style="display: flex; width: 270px;">
-            <label class="label-text-normal" style="width: 270px; line-height: 32px;">Cg</label>
+    <div class="modus-text-input cable-temp-label-inputtext-container input-text">
+        <div class="label-container override-label-container">
+            <label class="label-text-normal override-label-text">Cg</label>
             <div class="override-button-container">
                 <mep-electricaldomain-override-button [shouldOverride]="cgSettings.shouldOverrideCg"
                     [isInputEnabledValue]="isInputEnabledSignal()" (updateOverride)="onUpdateShouldOverrideCg($event)">
@@ -17,8 +17,8 @@
             </div>
         </div>
 
-        <div class="modus-text-input" [ngClass]="{'readonly' : cgSettings.shouldOverrideCg === false}"
-            *transloco="let t" style="padding: 0px;width: 276px;" [class.disabled]="!isInputEnabledSignal()" >
+        <div class="modus-text-input text-input-box input-text" [ngClass]="{'readonly' : cgSettings.shouldOverrideCg === false}"
+            *transloco="let t" [class.disabled]="!isInputEnabledSignal()" >
             @if (cgSettings.shouldOverrideCg) {
                 <div class="input-container medium cable-temp-input-text modus-text-input-custom" 
                     [ngClass]="{
