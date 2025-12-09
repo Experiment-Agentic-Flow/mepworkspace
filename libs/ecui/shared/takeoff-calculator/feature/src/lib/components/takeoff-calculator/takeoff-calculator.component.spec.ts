@@ -417,6 +417,35 @@ describe('TakeoffCalculatorComponent', () => {
     });
   });
 
+  it('should get formulas for existing pass via getFormulaById', (done: DoneFn) => {
+    const formulaId = Formula.composeAutoFormulaId('ft');
+    const expectedFormula = new Formula();
+    expectedFormula.id = formulaId;
+    expectedFormula.unit = 'ft';
+
+    const existingPass = new Pass(PassType.Add, 1);
+    existingPass.formulaId = formulaId;
+    existingPass.result.unit = 'ft';
+    const newPass = new Pass(PassType.New, 2);
+
+    const passTable = new PassTable();
+    passTable.passes = [existingPass, newPass];
+    passTable.currentPassIndex = 0;
+    component.passTable = passTable;
+
+    const getFormulaByIdSpy = spyOn(component, 'getFormulaById').and.returnValue(of(expectedFormula));
+
+    const estimateItem = new EstimateItem('estimate-id', 'item-id');
+    estimateItem.takeoffUnit = 'ft';
+
+    component.getFormulasFromRepository(estimateItem).subscribe((formulas) => {
+      expect(getFormulaByIdSpy).toHaveBeenCalledTimes(1);
+      expect(getFormulaByIdSpy).toHaveBeenCalledWith(formulaId);
+      expect(formulas).toEqual([expectedFormula]);
+      done();
+    });
+  });
+
   it('should showFormulaSelect', () => {
     component.takeoffCalculatorEstimateItem = undefined;
     expect(component.showFormulaSelect).toBe(false);
