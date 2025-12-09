@@ -4,6 +4,9 @@ import { Annotation, AnnotationGroup, UnlinkTakeoffId } from '@hcworkspace/share
 import { of } from 'rxjs';
 
 import { EcuiSharedTakeoffCalculatorStateService } from './ecui-shared-takeoff-calculator-state.service';
+import { AnnotationQuantityProcessor, Quantities } from '@hcworkspace/shared/estimating/annotations/util';
+import { EstimatesFacade } from '@hcworkspace/ecui/shared/estimates/data-access';
+import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 
 describe('EcuiSharedTakeoffCalculatorStateService', () => {
   let service: EcuiSharedTakeoffCalculatorStateService;
@@ -18,9 +21,31 @@ describe('EcuiSharedTakeoffCalculatorStateService', () => {
     unlinkTakeoffs(unlinkTakeoffIds: UnlinkTakeoffId[]) {},
   };
 
+  const annotationQuantityProcessor = {
+    getGroupQuantities(annotationGroup: AnnotationGroup) {
+      const qtys = {} as Quantities;
+      qtys.countedCount = 0;
+      qtys.totalLength = annotationGroup.annotations[0]['length'];
+      qtys.totalArea = annotationGroup.annotations[0]['area'];
+
+      return qtys;
+    },
+  };    
+
+  const estimatesFacadeStub = <any> {
+      get selectedEstimateMeasurementSystem$() {
+        return of(MeasurementSystem.UsScale);
+      },      
+    };
+
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [{ provide: AnnotationsFacade, useFactory: () => annotationsFacadeStub }],
+      providers: [
+        { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
+        { provide: AnnotationsFacade, useFactory: () => annotationsFacadeStub },
+        { provide: AnnotationQuantityProcessor, useFactory: () => annotationQuantityProcessor },
+      ],
+
     });
     service = TestBed.inject(EcuiSharedTakeoffCalculatorStateService);
   });
@@ -51,6 +76,27 @@ describe('EcuiSharedTakeoffCalculatorStateService', () => {
     });
   });
 
+  describe('EstimatesFacade', () => {
+    it('should set up isMetricAnnotations', () => {
+      let measurementSystem = MeasurementSystem.UsScale;
+      const estimatesFacadeStub = TestBed.inject(EstimatesFacade);
+      const facadeSpy = spyOnProperty(estimatesFacadeStub, 'selectedEstimateMeasurementSystem$', 'get').and.returnValue(of(measurementSystem));
+      const subject = TestBed.inject(EcuiSharedTakeoffCalculatorStateService);
+
+      expect(subject.isMetricAnnotations).toBe(false);
+
+      expect(subject.getDrawingAreaUnit()).toBe("sqft");
+      expect(subject.getDrawingLengthUnit()).toBe("ft");
+      expect(subject.getDrawingCountUnit()).toBe("each");
+
+      subject.isMetricAnnotations = true;
+
+      expect(subject.getDrawingAreaUnit()).toBe("m2");
+      expect(subject.getDrawingLengthUnit()).toBe("m");
+      expect(subject.getDrawingCountUnit()).toBe("each");
+    });
+  });
+
   it('coverage', () => {
     const service: EcuiSharedTakeoffCalculatorStateService  = TestBed.inject(EcuiSharedTakeoffCalculatorStateService );
     const a = { id: "1", area: 3, length: 2} as Annotation;
@@ -68,7 +114,7 @@ describe('EcuiSharedTakeoffCalculatorStateService', () => {
     count = service.getAnnotationGroupCount(ag);
     length = service.getAnnotationGroupLength(ag);
     area = service.getAnnotationGroupArea(ag);
-    expect(count).toBeUndefined();
+    expect(count).toBe(0);
     expect(length).toBe(2);
     expect(area).toBe(3);
   });    

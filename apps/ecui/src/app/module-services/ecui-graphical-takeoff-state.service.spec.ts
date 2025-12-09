@@ -12,6 +12,8 @@ import {
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
+import { AnnotationQuantityProcessor, Quantities } from '@hcworkspace/shared/estimating/annotations/util';
+import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 
 describe('GraphicalTakeoffStateService', () => {
   let annotationsFacadeStub: AnnotationsFacade;
@@ -31,7 +33,21 @@ describe('GraphicalTakeoffStateService', () => {
       get selectedEstimate$() {
         return EMPTY;
       },
+      get selectedEstimateMeasurementSystem$() {
+        return of(MeasurementSystem.UsScale);
+      },          
     };
+
+    const annotationQuantityProcessor = {
+      getGroupQuantities(annotationGroup: AnnotationGroup) {
+        const qtys = {} as Quantities;
+        qtys.countedCount = 0;
+        qtys.totalLength = annotationGroup.annotations[0]['length'];
+        qtys.totalArea = annotationGroup.annotations[0]['area'];
+
+        return qtys;
+      },
+    };    
 
     TestBed.configureTestingModule({
       imports: [
@@ -46,6 +62,7 @@ describe('GraphicalTakeoffStateService', () => {
       providers: [
         EcuiGraphicalTakeoffStateService,
         { provide: AnnotationsFacade, useValue: annotationsFacadeStub },
+        { provide: AnnotationQuantityProcessor, useValue: annotationQuantityProcessor },
         { provide: EstimateItemsFacade, useFactory: () => estimateItemFacade },
         { provide: EstimatesFacade, useFactory: () => estimatesFacade },
       ],
@@ -122,25 +139,29 @@ describe('GraphicalTakeoffStateService', () => {
     expect(result[0]).toEqual(estimate);
   });
 
-  it('coverage', () => {
+  it('should getAnnotationGroupQuantities', () => {
     const service: EcuiGraphicalTakeoffStateService = TestBed.inject(EcuiGraphicalTakeoffStateService);
     const a = { id: '1', area: 3, length: 2 } as Annotation;
     const ag = { id: '1', annotations: [a] } as AnnotationGroup;
 
     service.unlinkTakeoffs([]);
     service.linkAnnotationGroup('1', '2');
-    let count = service.getAnnotationGroupCount(undefined);
-    let length = service.getAnnotationGroupLength(undefined);
-    let area = service.getAnnotationGroupArea(undefined);
-    expect(count).toBeUndefined();
-    expect(length).toBeUndefined();
-    expect(area).toBeUndefined();
+    let qtys = service.getAnnotationGroupQuantities(undefined);
+    expect(qtys.count).toBeUndefined();
+    expect(qtys.length).toBeUndefined();
+    expect(qtys.area).toBeUndefined();
 
-    count = service.getAnnotationGroupCount(ag);
-    length = service.getAnnotationGroupLength(ag);
-    area = service.getAnnotationGroupArea(ag);
-    expect(count).toBeUndefined();
-    expect(length).toBe(2);
-    expect(area).toBe(3);
+    qtys = service.getAnnotationGroupQuantities(ag);
+    expect(qtys.count).toBeDefined();
+    expect(qtys.length).toBeDefined();
+    expect(qtys.area).toBeDefined();
+
+    expect(qtys.count.value).toBe(0);
+    expect(qtys.length.value).toBe(2);
+    expect(qtys.area.value).toBe(3);
+
+    expect(qtys.count.unit).toBe('each');
+    expect(qtys.length.unit).toBe('ft');
+    expect(qtys.area.unit).toBe('sqft');
   });
 });

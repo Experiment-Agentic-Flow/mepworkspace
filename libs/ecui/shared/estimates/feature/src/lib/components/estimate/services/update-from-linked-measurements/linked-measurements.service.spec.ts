@@ -12,6 +12,8 @@ import { Formula } from '@hcworkspace/ecui/shared/formulas/model';
 import { Measurement } from '@hcworkspace/shared/estimating/measurements/model';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { PassValueWithOutOfSyncMeasurement, PassWithOutOfSyncMeasurements, UpdateFromOutOfSyncMeasurementsResult } from './update-from-out-of-sync-measurements-result.model';
+import { StateService as ApplicationServicesStateService } from '../../../../application-services/state.service';
+import { MockService } from 'ng-mocks';
 
 describe('LinkedMeasurementsService', () => {
   let service: LinkedMeasurementsService;
@@ -27,6 +29,12 @@ describe('LinkedMeasurementsService', () => {
     };
     evaluateFormula: jasmine.Spy;
   };
+
+  let applicationServicesStateService = MockService(ApplicationServicesStateService);
+
+  applicationServicesStateService.getDrawingAreaUnit = () => { return "sqft"; };
+  applicationServicesStateService.getDrawingLengthUnit = () => { return "ft"; };
+  applicationServicesStateService.getDrawingCountUnit = () => { return "each"; };
 
   beforeEach(() => {
     measurementsApiMock = jasmine.createSpyObj<MeasurementsApi>('MeasurementsApi', ['getMeasurementsByEstimateId']);
@@ -194,6 +202,7 @@ describe('LinkedMeasurementsService', () => {
       ],
       providers: [
         LinkedMeasurementsService,
+        { provide: ApplicationServicesStateService, useValue: applicationServicesStateService },
         { provide: MeasurementsApi, useValue: measurementsApiMock },
         { provide: FormulaEngineManager, useValue: formulaEngineManagerMock },
         // use the actual unit repository since it is easier to mock the units service (it actually returns copies of the real units)
@@ -251,6 +260,50 @@ describe('LinkedMeasurementsService', () => {
     checkResultMatchesExpected(expectedResult, actualResult);
 
     expect(measurementsApiMock.getMeasurementsByEstimateId).toHaveBeenCalled();
+    expect(formulaRepoMock.getById).toHaveBeenCalledWith('formula-1');
+    expect(formulaEngineManagerMock.evaluateFormula).toHaveBeenCalled();
+  }));
+
+
+  it('should compute updated pass values when one changed measurement is out of sync', fakeAsync(() => {
+    // make sure there is a measurement that does not match the measurement we are testing via onlyThisMeasurement  
+    const estimateItem = createEstimateItem('i1',
+      createPass('formula-1', 10, 'ft', [new PassValue('L1', 'ft', 10, 'Length', 'drawing1', 'm1'), new PassValue('W1', 'ft', 10, 'Width', 'drawing1', 'm2')])
+    );
+
+    const estimateItemsById = new Map<string, EstimateItem>([[estimateItem.id, estimateItem]]);
+
+    const measurement: Measurement = { id: 'm1', count: 5, length: 15, area: 10, isLinked: true } as Measurement;
+
+    const expectedResult: UpdateFromOutOfSyncMeasurementsResult = {
+      itemsWithOutOfSyncMeasurements: [
+        {
+          estimateItem,
+          passes: new Map<string, PassWithOutOfSyncMeasurements>([
+            ['1', 
+              {
+                updatedPassResult: { value: 20, unit: 'ft' },
+                updatedPassValues: [
+                  { name: 'L1', value: 15 }
+                ],
+              } as PassWithOutOfSyncMeasurements
+            ],
+          ]),
+        }
+      ]
+    };
+
+    measurementsApiMock.getMeasurementsByEstimateId.and.returnValue(of([]));
+    formulaRepoMock.getById.withArgs('formula-1').and.returnValue(of({ id: 'formula-1', name: 'F1' } as unknown as Formula));
+    formulaEngineManagerMock.evaluateFormula.and.returnValue(of(createFormulaResult(20, 'ft')));
+
+    let actualResult;
+    service.getUpdatedValuesFromOneChangedMeasurement(estimateItemsById, measurement).subscribe(res => actualResult = res);
+    tick();
+      
+    checkResultMatchesExpected(expectedResult, actualResult);
+
+    expect(measurementsApiMock.getMeasurementsByEstimateId).not.toHaveBeenCalled();
     expect(formulaRepoMock.getById).toHaveBeenCalledWith('formula-1');
     expect(formulaEngineManagerMock.evaluateFormula).toHaveBeenCalled();
   }));
