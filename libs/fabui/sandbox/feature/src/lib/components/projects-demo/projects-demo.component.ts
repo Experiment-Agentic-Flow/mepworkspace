@@ -764,7 +764,7 @@ export class ProjectsDemoComponent implements OnInit {
   }
 
   // Form field handlers
-  updateProjectField(field: string, value: string | number | boolean | Date): void {
+  updateProjectField(field: string, value: string | number | boolean | Date | undefined): void {
     const current = this.newProject();
     const updated = {
       ...current,
@@ -846,9 +846,31 @@ export class ProjectsDemoComponent implements OnInit {
   onModusDateChange(field: string, event: any): void {
     // inputChange event wraps native input event in detail property
     // The actual value is on event.detail.target.value
-    const date: Date = event.detail?.target?.value ?? event.target?.value ?? event.detail;
-    console.log('onModusDateChange:', field, date);
-    this.updateProjectField(field, date);
+    const rawValue = event.detail?.target?.value ?? event.target?.value ?? event.detail;
+
+    // Convert to ISO 8601 string format for consistent API communication
+    let dateValue: string | Date | undefined;
+
+    if (rawValue) {
+      // If rawValue is already a Date object, convert to ISO string
+      if (rawValue instanceof Date) {
+        dateValue = rawValue.toISOString();
+      }
+      // If it's a string, parse it and convert to ISO string
+      else if (typeof rawValue === 'string') {
+        const parsedDate = new Date(rawValue);
+        // Validate the date is valid
+        if (!isNaN(parsedDate.getTime())) {
+          dateValue = parsedDate.toISOString();
+        } else {
+          console.warn(`Invalid date format received for ${field}:`, rawValue);
+          dateValue = undefined;
+        }
+      }
+    }
+
+    console.log('onModusDateChange:', field, 'raw:', rawValue, 'converted:', dateValue);
+    this.updateProjectField(field, dateValue);
   }
 
   onSelectChange(field: string, event: Event): void {

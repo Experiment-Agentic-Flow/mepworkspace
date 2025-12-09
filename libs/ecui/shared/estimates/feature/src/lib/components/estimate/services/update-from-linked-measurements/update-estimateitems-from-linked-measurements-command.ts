@@ -27,6 +27,7 @@ import { ChangeMethod, ChangeType } from '@hcworkspace/ecui/utils-common-model';
 import { EstimateItemPassModifier } from '../../estimate-item-pass-modifier';
 import { EstimateCommandSpinnerController } from '../../estimate-command-spinner-controller';
 import { UpdateEstimateItemsFromLinkedMeasurementsCommandArguments } from './update-estimateitems-from-linked-measurements-command-arguments';
+import { PassesChange, TakeoffCalculatorMessageKey, TakeoffCalculatorService } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
 
 const UPDATE_LINKED_MEASUREMENTS_MAX_ITEMS = 500;
 const SNACKBAR_CALLER = 'UpdateEstimateItemsFromLinkedMeasurementsCommand';
@@ -37,6 +38,7 @@ export class UpdateEstimateItemsFromLinkedMeasurementsCommand {
     private readonly undoRedoStack: UndoRedoStack,
     private readonly translation: TranslocoService,
     private readonly snackbarService: SnackbarService,
+    private readonly takeoffCalculatorService: TakeoffCalculatorService,    
     private readonly estimateDataAccess: EstimateDataAccess,
     private readonly uiContext: { components: { component: any; data: any }[]},
     private readonly estimateItemPassModifier: EstimateItemPassModifier,
@@ -133,6 +135,11 @@ export class UpdateEstimateItemsFromLinkedMeasurementsCommand {
     spinnerController: EstimateCommandSpinnerController | undefined
   ): void {
     runInInjectionContext(this.injector, () => {
+      const selectedEstimateItem = this.viewState.getActiveViewRec() as EstimateItem;
+      const selectedEstimateItemId = selectedEstimateItem?.typeId === EstimateItem.typeId ? selectedEstimateItem?.id : '';
+
+      let reportSelectedItemPassesUpdated = false;
+
       spinnerController.showSpinner();
 
       const linkedMeasurementsService = inject(LinkedMeasurementsService);
@@ -173,6 +180,9 @@ export class UpdateEstimateItemsFromLinkedMeasurementsCommand {
                     );
                     if (!failureReason) {
                       successfullyUpdatedPasesCount++;
+                      if (currentItem.estimateItem.id === selectedEstimateItemId) {
+                        reportSelectedItemPassesUpdated = true;
+                      }                      
                     }
                   } catch (e) {
                     console.error(`Failed to replace pass ${currentPass.originalPass.passNumber} for item ${currentItem.estimateItem.id}:`, e);
@@ -201,6 +211,10 @@ export class UpdateEstimateItemsFromLinkedMeasurementsCommand {
             }
           } finally {
             spinnerController.hideSpinner();
+          }
+
+          if (reportSelectedItemPassesUpdated) {
+            this.takeoffCalculatorService.store(TakeoffCalculatorMessageKey.PassesChanged, new PassesChange(selectedEstimateItem.id, selectedEstimateItem.passesByNumber));                      
           }
         },
         error: (err) => {

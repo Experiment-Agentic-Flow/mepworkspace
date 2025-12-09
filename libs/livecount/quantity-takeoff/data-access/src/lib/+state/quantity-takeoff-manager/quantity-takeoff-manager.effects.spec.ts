@@ -140,6 +140,43 @@ describe('QuantityTakeoffManagerEffects', () => {
       actions$.next(QuantityTakeoffAction.itemDelete({ id, parentToUpdate }));
     });
 
+    it('should remove data from store and make a service call to delete 3D takeoff parent item (without parentToUpdate)', (done) => {
+      const effect = TestBed.inject(QuantityTakeoffManagerEffects);
+      const id = 'parent-item-123';
+      const expectedEstimateId = 'test-estimate-id'; // from estimatesApi mock
+
+      let service = TestBed.inject(QuantityTakeoffService);
+      const updateSpy = jest.spyOn(service, 'updateTakeoffItem').mockReturnValue(of(true));
+      
+      const quantityTakeoffOPFSService = TestBed.inject(QuantityTakeoffOPFSService);
+      jest.spyOn(quantityTakeoffOPFSService, 'performTakeoffDeletion').mockResolvedValue(true);
+
+      const estimatesApi = TestBed.inject(EstimatesApi);
+      const estimatesApiSpy = jest.spyOn(estimatesApi, 'selectedEstimateId');
+
+      effect.delete3DTakeoffEntry$.pipe(take(1)).subscribe((action) => {
+        expect(action).toEqual(QuantityTakeoffAction.takeoffEntryDeleteSuccess());
+        
+        // Verify estimatesApi.selectedEstimateId() was called
+        expect(estimatesApiSpy).toHaveBeenCalled();
+        
+        // Verify the service was called with correct parameters
+        expect(updateSpy).toHaveBeenCalledWith({
+          id,
+          estimateId: expectedEstimateId, // Should use estimatesApi.selectedEstimateId()
+          parentId: null,
+          isDeleted: true,
+        });
+        
+        // Verify OPFS cleanup was called
+        expect(quantityTakeoffOPFSService.performTakeoffDeletion).toHaveBeenCalledWith(id, undefined);
+        
+        done();
+      });
+      
+      actions$.next(QuantityTakeoffAction.itemDelete({ id, parentToUpdate: undefined }));
+    });
+
     it('should emit error when API service fails', (done) => {
       const effect = TestBed.inject(QuantityTakeoffManagerEffects);
       const id = '1';

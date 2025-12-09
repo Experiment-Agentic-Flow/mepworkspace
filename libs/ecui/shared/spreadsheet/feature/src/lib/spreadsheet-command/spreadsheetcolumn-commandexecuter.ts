@@ -18,11 +18,15 @@ export class SpreadsheetColumnCommandExecuter extends CommandExecuter {
       this._translation = translation;
   }
 
-  public executeEditColumnLabel(arg?: any): boolean {
-      if (typeof arg !== "number")
-          arg = -1;
+  getSelectedColumnIndex() {
+    const columnIndexes = this._viewState.getSelectedColumnIndexes();
+    return columnIndexes?.length ? columnIndexes[0] : -1;
+  }
 
-      this._viewState.invokeEditColumnLabel(arg);
+  public executeEditColumnLabel(arg?: any): boolean {
+      const columnIndex = this.getSelectedColumnIndex();
+
+      this._viewState.invokeEditColumnLabel(columnIndex);
       return true;
   }
 
@@ -31,10 +35,9 @@ export class SpreadsheetColumnCommandExecuter extends CommandExecuter {
   }    
 
   public executeEditColumnFormat(arg?: any): boolean {
-      if (typeof arg !== "number")
-          arg = -1;
+      const columnIndex = this.getSelectedColumnIndex();
 
-      this._viewState.invokeEditColumnFormat(arg);
+      this._viewState.invokeEditColumnFormat(columnIndex);
       return true;
   }
 
@@ -43,10 +46,9 @@ export class SpreadsheetColumnCommandExecuter extends CommandExecuter {
   }    
 
   public executeInsertColumnLeft(arg?: any): boolean {
-      if (typeof arg !== "number")
-          arg = -1;
+      const columnIndex = this.getSelectedColumnIndex();
 
-      this._viewState.invokeColumnInsert(arg, false);
+      this._viewState.invokeColumnInsert(columnIndex, false);
       return true;
   }
 
@@ -55,10 +57,9 @@ export class SpreadsheetColumnCommandExecuter extends CommandExecuter {
   }
 
   public executeInsertColumnRight(arg?: any): boolean {
-      if (typeof arg !== "number")
-          arg = -1;
+      const columnIndex = this.getSelectedColumnIndex();
 
-      this._viewState.invokeColumnInsert(arg, true);
+      this._viewState.invokeColumnInsert(columnIndex, true);
       return true;
   }
 
@@ -67,10 +68,9 @@ export class SpreadsheetColumnCommandExecuter extends CommandExecuter {
   }
 
   public executeHideColumn(arg?: any): boolean {
-      if (typeof arg !== "number")
-          arg = -1;
+      const columnIndex = this.getSelectedColumnIndex();
 
-      this._viewState.viewStateColumns.hideColumn(arg);
+      this._viewState.viewStateColumns.hideColumn(columnIndex);
       return true;
   }
 
@@ -86,10 +86,9 @@ export class SpreadsheetColumnCommandExecuter extends CommandExecuter {
   }
 
   public executeRemoveColumn(arg?: any): boolean {
-      if (typeof arg !== "number")
-          arg = -1;
+      const columnIndex = this.getSelectedColumnIndex();
 
-      this._viewState.viewStateColumns.removeColumn(arg);
+      this._viewState.viewStateColumns.removeColumn(columnIndex);
       return true;
   }
 
@@ -105,54 +104,61 @@ export class SpreadsheetColumnCommandExecuter extends CommandExecuter {
   }
 
   public executeUnhideColumnLeft(arg?: any): boolean {
-      if (typeof arg !== "number")
-          arg = -1;
+      const columnIndex = this.getSelectedColumnIndex();
 
-      this._viewState.viewStateColumns.unhideColumnToTheLeft(arg);
+      this._viewState.viewStateColumns.unhideColumnToTheLeft(columnIndex);
       return true;
   }
 
   public queryUnhideColumnLeft(state: CommandState, arg?: any): boolean {
+      const columnIndex = this.getSelectedColumnIndex();
+
       // check to see if there are any hidden columns to the left
       let columnToLeft: ColumnInfo;
-      if (arg-1 < 0 || arg-1 >= this._viewState.columns.length)
+      if (columnIndex-1 < 0 || columnIndex-1 >= this._viewState.columns.length)
           return false;
 
-      columnToLeft = this._viewState.columns[arg-1];
+      columnToLeft = this._viewState.columns[columnIndex-1];
 
-
+      let canUnhide = false; 
       if (columnToLeft && columnToLeft.hidden)
-          return true;
+        canUnhide = true;
 
-      return false;
+      if (state)
+        state.isDisabled = !canUnhide;
+
+      return canUnhide;
   }
 
   public executeUnhideColumnRight(arg?: any): boolean {
-      if (typeof arg !== "number")
-          arg = -1;
+      const columnIndex = this.getSelectedColumnIndex();
 
-      this._viewState.viewStateColumns.unhideColumnToTheRight(arg);
+      this._viewState.viewStateColumns.unhideColumnToTheRight(columnIndex);
       return true;
   }
 
   public queryUnhideColumnRight(state: CommandState, arg?: any): boolean {
+      const columnIndex = this.getSelectedColumnIndex();
+
       // check to see if there are any hidden columns to the left
       let columnToRight: ColumnInfo;
-      if (arg+1 < 0 || arg+1 >= this._viewState.columns.length)
+      if (columnIndex+1 < 0 || columnIndex+1 >= this._viewState.columns.length)
           return false;
 
-      columnToRight = this._viewState.columns[arg+1];
+      columnToRight = this._viewState.columns[columnIndex+1];
 
+      let canUnhide = false; 
       if (columnToRight && columnToRight.hidden)
           return true;
 
-      return false;
+      if (state)
+        state.isDisabled = !canUnhide;
+  
+      return canUnhide;
   }
 
   public querySetFrozenColumn(commandState?: CommandState, arg?: any): boolean {
-    let columnIndex = -1;
-    if (typeof arg == "number")
-      columnIndex = arg;
+    let columnIndex = this.getSelectedColumnIndex();
 
     if ( ! commandState)
       commandState = new CommandState();
@@ -166,17 +172,13 @@ public executeSetFrozenColumn(arg?: any): boolean {
     if (isDisabled)
         return false;
 
-    let columnIndex = -1;
-    if (typeof arg == "number")
-      columnIndex = arg;
+    let columnIndex = this.getSelectedColumnIndex();
     
      return this.doExecuteFrozenColumn(columnIndex);
   }
 
   public queryClearFrozenColumn(commandState?: CommandState, arg?: any): boolean {
-    let columnIndex = -1;
-    if (typeof arg == "number")
-      columnIndex = arg;
+    let columnIndex = this.getSelectedColumnIndex();
 
     if ( ! commandState)
       commandState = new CommandState();
@@ -190,9 +192,7 @@ public executeSetFrozenColumn(arg?: any): boolean {
     if (isDisabled)
         return false;
 
-    let columnIndex = -1;
-    if (typeof arg == "number")
-      columnIndex = arg;
+    let columnIndex = this.getSelectedColumnIndex();
     
     return this.doExecuteFrozenColumn(columnIndex);
   }

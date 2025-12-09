@@ -1,167 +1,302 @@
 import { TestBed } from '@angular/core/testing';
-import { Store } from '@ngrx/store';
 import { provideMockStore, MockStore } from '@ngrx/store/testing';
+import { provideMockActions } from '@ngrx/effects/testing';
+import { Observable, ReplaySubject } from 'rxjs';
 import { DataAccessFacade } from './facade';
 import * as DataAccessActions from './actions';
-import { sampleQuery } from './selectors';
-import { Project } from '../models/project.model';
+import { fabQuery } from './selectors';
+import { Project, ProjectStatus, ProjectPriority } from '../models/project.model';
 import { User } from '../models/user.model';
 import { Task } from '../models/task.model';
 
 describe('DataAccessFacade', () => {
   let facade: DataAccessFacade;
   let store: MockStore;
+  let actions$: ReplaySubject<any>;
 
-  const mockStrings = ['Alpha', 'Bravo', 'Charlie'];
   const mockProjects: Project[] = [
     {
-      id: 'PROJ-001',
-      name: 'Test Project',
-      location: 'North America',
-      description: 'Test Description',
-      status: 'in-progress' as any,
-      priority: 'high' as any,
-      materialType: 'steel',
-      teamSize: 5,
-      budget: 100000,
-      spent: 50000,
-      completion: 50,
-      startDate: '2024-01-01',
-      estimatedCompletion: '2024-12-31',
-      color: '#0e416c',
-      createdAt: '2024-01-01',
-      createdBy: 'user1',
-      lastModifiedAt: '2024-01-01',
-      lastModifiedBy: 'user1',
-    },
+      id: '1',
+      name: 'Test Project 1',
+      location: 'New York',
+      startDate: new Date('2024-01-01'),
+      status: ProjectStatus.Active,
+      priority: ProjectPriority.High,
+    } as Project,
+    {
+      id: '2',
+      name: 'Test Project 2',
+      location: 'Los Angeles',
+      startDate: new Date('2024-02-01'),
+      status: ProjectStatus.Planning,
+      priority: ProjectPriority.Medium,
+    } as Project,
   ];
+
   const mockUsers: User[] = [
-    { id: '1', name: 'John Doe', email: 'john@example.com', role: 'Admin' },
+    {
+      id: '1',
+      name: 'John Doe',
+      email: 'john@example.com',
+    } as User,
+    {
+      id: '2',
+      name: 'Jane Smith',
+      email: 'jane@example.com',
+    } as User,
   ];
+
   const mockTasks: Task[] = [
     {
       id: '1',
       name: 'Task 1',
-      workPackageId: 'WP-001',
+      workPackageId: 'wp-1',
       status: 'Todo',
       priority: 'High',
-      assignedTo: 'user1',
-      dueDate: '2024-12-31',
-      description: 'Test task',
+      assignedTo: 'user-1',
+      dueDate: '2024-01-15',
+      description: 'Test task 1',
       estimatedHours: 8,
       actualHours: 0,
-      createdAt: '2024-01-01',
-      updatedAt: '2024-01-01',
+      createdAt: '2024-01-01T00:00:00Z',
+      updatedAt: '2024-01-01T00:00:00Z',
+    },
+    {
+      id: '2',
+      name: 'Task 2',
+      workPackageId: 'wp-1',
+      status: 'In Progress',
+      priority: 'Medium',
+      assignedTo: 'user-2',
+      dueDate: '2024-01-20',
+      description: 'Test task 2',
+      estimatedHours: 16,
+      actualHours: 4,
+      createdAt: '2024-01-02T00:00:00Z',
+      updatedAt: '2024-01-05T00:00:00Z',
     },
   ];
 
+  const mockSampleStrings = ['string1', 'string2', 'string3'];
+
   const initialState = {
-    fabuiDataAccess: {
-      sampleStrings: mockStrings,
-      projects: mockProjects,
-      users: mockUsers,
-      tasks: mockTasks,
-      loading: false,
-      error: null,
-    },
+    sampleStrings: [],
+    projects: [],
+    users: [],
+    tasks: [],
+    loading: false,
+    error: null,
   };
 
   beforeEach(() => {
+    actions$ = new ReplaySubject<any>(1);
+
     TestBed.configureTestingModule({
-      providers: [DataAccessFacade, provideMockStore({ initialState })],
+      providers: [
+        DataAccessFacade,
+        provideMockStore({ initialState }),
+        provideMockActions(() => actions$),
+      ],
     });
 
     facade = TestBed.inject(DataAccessFacade);
-    store = TestBed.inject(Store) as MockStore;
+    store = TestBed.inject(MockStore);
+
     jest.spyOn(store, 'dispatch');
   });
 
-  it('should be created', () => {
-    expect(facade).toBeTruthy();
+  afterEach(() => {
+    jest.clearAllMocks();
+  });
+
+  describe('Facade Initialization', () => {
+    it('should create', () => {
+      expect(facade).toBeTruthy();
+    });
+
+    it('should initialize observables', () => {
+      expect(facade.sampleStrings$).toBeDefined();
+      expect(facade.projects$).toBeDefined();
+      expect(facade.users$).toBeDefined();
+      expect(facade.tasks$).toBeDefined();
+      expect(facade.loading$).toBeDefined();
+      expect(facade.error$).toBeDefined();
+    });
+
+    it('should initialize action observables', () => {
+      expect(facade.createProjectSuccess$).toBeDefined();
+      expect(facade.createProjectFailure$).toBeDefined();
+    });
+
+    it('should initialize signal properties with default values', () => {
+      expect(facade.sandboxMode()).toBe(false);
+      expect(facade.mockDataMode()).toBe(false);
+    });
   });
 
   describe('Selectors', () => {
-    it('should select sample strings', (done) => {
+    it('should select sampleStrings from state', (done) => {
+      store.overrideSelector(fabQuery.getSampleStrings, mockSampleStrings);
+      store.refreshState();
+
       facade.sampleStrings$.subscribe((strings) => {
-        expect(strings).toEqual(mockStrings);
+        expect(strings).toEqual(mockSampleStrings);
         done();
       });
     });
 
-    it('should select projects', (done) => {
+    it('should select projects from state', (done) => {
+      store.overrideSelector(fabQuery.getProjects, mockProjects);
+      store.refreshState();
+
       facade.projects$.subscribe((projects) => {
         expect(projects).toEqual(mockProjects);
+        expect(projects.length).toBe(2);
         done();
       });
     });
 
-    it('should select users', (done) => {
+    it('should select users from state', (done) => {
+      store.overrideSelector(fabQuery.getUsers, mockUsers);
+      store.refreshState();
+
       facade.users$.subscribe((users) => {
         expect(users).toEqual(mockUsers);
+        expect(users.length).toBe(2);
         done();
       });
     });
 
-    it('should select tasks', (done) => {
+    it('should select tasks from state', (done) => {
+      store.overrideSelector(fabQuery.getTasks, mockTasks);
+      store.refreshState();
+
       facade.tasks$.subscribe((tasks) => {
         expect(tasks).toEqual(mockTasks);
+        expect(tasks.length).toBe(2);
         done();
       });
     });
 
     it('should select loading state', (done) => {
+      store.overrideSelector(fabQuery.getLoading, true);
+      store.refreshState();
+
       facade.loading$.subscribe((loading) => {
-        expect(loading).toBe(false);
+        expect(loading).toBe(true);
         done();
       });
     });
 
     it('should select error state', (done) => {
+      const mockError = { message: 'Test error' };
+      store.overrideSelector(fabQuery.getError, mockError);
+      store.refreshState();
+
       facade.error$.subscribe((error) => {
-        expect(error).toBeNull();
+        expect(error).toEqual(mockError);
         done();
       });
     });
   });
 
-  describe('Actions', () => {
+  describe('Action Dispatchers', () => {
     it('should dispatch getSampleStrings action', () => {
       facade.getSampleStrings();
-      expect(store.dispatch).toHaveBeenCalledWith(DataAccessActions.getSampleStrings());
+
+      expect(store.dispatch).toHaveBeenCalledWith(
+        DataAccessActions.getSampleStrings()
+      );
     });
 
     it('should dispatch getProjects action', () => {
       facade.getProjects();
-      expect(store.dispatch).toHaveBeenCalledWith(DataAccessActions.getProjects());
+
+      expect(store.dispatch).toHaveBeenCalledWith(
+        DataAccessActions.getProjects()
+      );
     });
 
     it('should dispatch getUsers action', () => {
       facade.getUsers();
-      expect(store.dispatch).toHaveBeenCalledWith(DataAccessActions.getUsers());
+
+      expect(store.dispatch).toHaveBeenCalledWith(
+        DataAccessActions.getUsers()
+      );
     });
 
     it('should dispatch getTasks action', () => {
       facade.getTasks();
-      expect(store.dispatch).toHaveBeenCalledWith(DataAccessActions.getTasks());
+
+      expect(store.dispatch).toHaveBeenCalledWith(
+        DataAccessActions.getTasks()
+      );
     });
 
-    it('should dispatch createProject action', () => {
-      const projectData: Partial<Project> = {
+    it('should dispatch createProject action with project data', () => {
+      const newProject: Partial<Project> = {
         name: 'New Project',
-        location: 'North America',
+        location: 'Chicago',
+        startDate: new Date('2024-03-01'),
+        status: ProjectStatus.Planning,
+        priority: ProjectPriority.High,
       };
-      facade.createProject(projectData);
+
+      facade.createProject(newProject);
+
       expect(store.dispatch).toHaveBeenCalledWith(
-        DataAccessActions.createProject({ project: projectData })
+        DataAccessActions.createProject({ project: newProject })
       );
     });
   });
 
-  describe('Sandbox Mode', () => {
-    it('should have sandboxMode signal initialized to false', () => {
-      expect(facade.sandboxMode()).toBe(false);
+  describe('Action Effects Observables', () => {
+    it('should emit when createProjectSuccess action is dispatched', (done) => {
+      const createdProject: Project = {
+        id: '3',
+        name: 'Created Project',
+        location: 'Boston',
+        startDate: new Date('2024-04-01'),
+        status: ProjectStatus.Active,
+        priority: ProjectPriority.Medium,
+      } as Project;
+
+      facade.createProjectSuccess$.subscribe(() => {
+        done();
+      });
+
+      actions$.next(
+        DataAccessActions.createProjectSuccess({ project: createdProject })
+      );
     });
 
+    it('should emit when createProjectFailure action is dispatched', (done) => {
+      const error = { message: 'Failed to create project' };
+
+      facade.createProjectFailure$.subscribe(() => {
+        done();
+      });
+
+      actions$.next(DataAccessActions.createProjectFailure({ error }));
+    });
+
+    it('should not emit for other action types', (done) => {
+      let emitted = false;
+
+      facade.createProjectSuccess$.subscribe(() => {
+        emitted = true;
+      });
+
+      actions$.next(DataAccessActions.getProjects());
+
+      setTimeout(() => {
+        expect(emitted).toBe(false);
+        done();
+      }, 100);
+    });
+  });
+
+  describe('Sandbox Mode', () => {
     it('should enable sandbox mode', () => {
       facade.setSandboxMode(true);
       expect(facade.sandboxMode()).toBe(true);
@@ -173,18 +308,24 @@ describe('DataAccessFacade', () => {
       expect(facade.sandboxMode()).toBe(false);
     });
 
-    it('should reset sandbox mode', () => {
+    it('should reset sandbox mode to false', () => {
       facade.setSandboxMode(true);
       facade.resetSandboxMode();
       expect(facade.sandboxMode()).toBe(false);
     });
+
+    it('should handle multiple sandbox mode toggles', () => {
+      expect(facade.sandboxMode()).toBe(false);
+      facade.setSandboxMode(true);
+      expect(facade.sandboxMode()).toBe(true);
+      facade.setSandboxMode(false);
+      expect(facade.sandboxMode()).toBe(false);
+      facade.setSandboxMode(true);
+      expect(facade.sandboxMode()).toBe(true);
+    });
   });
 
   describe('Mock Data Mode', () => {
-    it('should have mockDataMode signal initialized to false', () => {
-      expect(facade.mockDataMode()).toBe(false);
-    });
-
     it('should enable mock data mode', () => {
       facade.setMockDataMode(true);
       expect(facade.mockDataMode()).toBe(true);
@@ -196,10 +337,112 @@ describe('DataAccessFacade', () => {
       expect(facade.mockDataMode()).toBe(false);
     });
 
-    it('should reset mock data mode', () => {
+    it('should reset mock data mode to false', () => {
       facade.setMockDataMode(true);
       facade.resetMockDataMode();
       expect(facade.mockDataMode()).toBe(false);
+    });
+
+    it('should handle multiple mock data mode toggles', () => {
+      expect(facade.mockDataMode()).toBe(false);
+      facade.setMockDataMode(true);
+      expect(facade.mockDataMode()).toBe(true);
+      facade.setMockDataMode(false);
+      expect(facade.mockDataMode()).toBe(false);
+      facade.setMockDataMode(true);
+      expect(facade.mockDataMode()).toBe(true);
+    });
+  });
+
+  describe('Sandbox and Mock Data Mode Independence', () => {
+    it('should allow independent sandbox and mock data mode states', () => {
+      facade.setSandboxMode(true);
+      facade.setMockDataMode(false);
+      expect(facade.sandboxMode()).toBe(true);
+      expect(facade.mockDataMode()).toBe(false);
+
+      facade.setSandboxMode(false);
+      facade.setMockDataMode(true);
+      expect(facade.sandboxMode()).toBe(false);
+      expect(facade.mockDataMode()).toBe(true);
+    });
+
+    it('should allow both modes to be enabled simultaneously', () => {
+      facade.setSandboxMode(true);
+      facade.setMockDataMode(true);
+      expect(facade.sandboxMode()).toBe(true);
+      expect(facade.mockDataMode()).toBe(true);
+    });
+
+    it('should reset modes independently', () => {
+      facade.setSandboxMode(true);
+      facade.setMockDataMode(true);
+
+      facade.resetSandboxMode();
+      expect(facade.sandboxMode()).toBe(false);
+      expect(facade.mockDataMode()).toBe(true);
+
+      facade.resetMockDataMode();
+      expect(facade.mockDataMode()).toBe(false);
+    });
+  });
+
+  describe('Integration Tests', () => {
+    it('should handle complete project creation workflow', (done) => {
+      const newProject: Partial<Project> = {
+        name: 'Integration Test Project',
+        location: 'Seattle',
+      };
+
+      let successEmitted = false;
+
+      facade.createProjectSuccess$.subscribe(() => {
+        successEmitted = true;
+      });
+
+      facade.createProject(newProject);
+
+      expect(store.dispatch).toHaveBeenCalledWith(
+        DataAccessActions.createProject({ project: newProject })
+      );
+
+      const createdProject: Project = {
+        id: '10',
+        ...newProject,
+        startDate: new Date(),
+        status: ProjectStatus.Active,
+        priority: ProjectPriority.Medium,
+      } as Project;
+
+      actions$.next(
+        DataAccessActions.createProjectSuccess({ project: createdProject })
+      );
+
+      setTimeout(() => {
+        expect(successEmitted).toBe(true);
+        done();
+      }, 100);
+    });
+
+    it('should handle data loading workflow', () => {
+      facade.getSampleStrings();
+      facade.getProjects();
+      facade.getUsers();
+      facade.getTasks();
+
+      expect(store.dispatch).toHaveBeenCalledTimes(4);
+      expect(store.dispatch).toHaveBeenCalledWith(
+        DataAccessActions.getSampleStrings()
+      );
+      expect(store.dispatch).toHaveBeenCalledWith(
+        DataAccessActions.getProjects()
+      );
+      expect(store.dispatch).toHaveBeenCalledWith(
+        DataAccessActions.getUsers()
+      );
+      expect(store.dispatch).toHaveBeenCalledWith(
+        DataAccessActions.getTasks()
+      );
     });
   });
 });
