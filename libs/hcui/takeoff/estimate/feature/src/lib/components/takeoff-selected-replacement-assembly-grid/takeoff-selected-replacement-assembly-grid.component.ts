@@ -1,4 +1,4 @@
-import { Component, Input, OnDestroy, OnInit, OnChanges } from '@angular/core';
+import { Component, Input, OnInit, OnChanges, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   MEPGridOptions,
@@ -8,7 +8,6 @@ import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import { TakeoffSelectedReplacementAssemblyGridConfig } from './configuration/takeoff-selected-replacement-assembly-grid.config';
 import { TakeoffSelectedReplacementAssemblyGridColumnDefinition } from './configuration/takeoff-selected-replacement-assembly-grid-column-definition';
-import { Subject } from 'rxjs';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 
 @Component({
@@ -22,16 +21,16 @@ import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
   ],
   providers: [TakeoffSelectedReplacementAssemblyGridConfig, TakeoffSelectedReplacementAssemblyGridColumnDefinition],
 })
-export class TakeoffSelectedReplacementAssemblyGridComponent implements OnInit, OnChanges, OnDestroy {
+export class TakeoffSelectedReplacementAssemblyGridComponent implements OnInit, OnChanges {
   @Input() selectedReplacementAssembly: EstimateLineItem = <EstimateLineItem>{ id: null };
   @Input() showMepBusy = false;
 
   gridOptions: MEPGridOptions;
   dataSource: DataSource;
 
-  private readonly unsubscribe$ = new Subject<void>();
+  private gridConfig = inject(TakeoffSelectedReplacementAssemblyGridConfig);
 
-  constructor(private gridConfig: TakeoffSelectedReplacementAssemblyGridConfig) {
+  constructor() {
     this.gridOptions = this.gridConfig.options;
   }
 
@@ -51,9 +50,5 @@ export class TakeoffSelectedReplacementAssemblyGridComponent implements OnInit, 
       }),
     });
     this.gridOptions.dataSource = this.dataSource;
-  }
-
-  ngOnDestroy(): void {
-    this.unsubscribe$.next();
   }
 }

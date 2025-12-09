@@ -1,27 +1,37 @@
-import { Injectable } from '@angular/core';
+import { Injectable, OnDestroy, inject } from '@angular/core';
 import { createGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TakeoffSelectedReplacementAssemblyGridColumnDefinition } from './takeoff-selected-replacement-assembly-grid-column-definition';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
+import { Subject, takeUntil } from 'rxjs';
 
 /**
  * Wrapper class to inject the underlying grid view configuration
  **/
 
 @Injectable()
-export class TakeoffSelectedReplacementAssemblyGridConfig {
+export class TakeoffSelectedReplacementAssemblyGridConfig implements OnDestroy {
   options: MEPGridOptions;
+  private readonly destroy$ = new Subject<void>();
+  
+  private columnDefinitions = inject(TakeoffSelectedReplacementAssemblyGridColumnDefinition);
+  private hcuiEstimatesApi = inject(HcuiEstimatesApi);
 
-  constructor(
-    private columnDefinitions: TakeoffSelectedReplacementAssemblyGridColumnDefinition,
-    private hcuiEstimatesApi: HcuiEstimatesApi
-  ) {
+  constructor() {
     this.options = createGridOptions({
       columns: this.getGridColumns(),
       editing: { allowUpdating: false },
     });
-    this.hcuiEstimatesApi.currencySymbol$.subscribe((symbol) => {
-      this.options.currencySymbol = symbol;
-    });
+    
+    this.hcuiEstimatesApi.currencySymbol$
+      .pipe(takeUntil(this.destroy$))
+      .subscribe((symbol) => {
+        this.options.currencySymbol = symbol;
+      });
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 
   private getGridColumns() {
