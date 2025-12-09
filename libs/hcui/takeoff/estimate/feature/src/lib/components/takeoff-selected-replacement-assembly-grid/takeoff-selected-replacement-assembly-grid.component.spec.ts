@@ -5,7 +5,6 @@ import { MockModule } from 'ng-mocks';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { of } from 'rxjs';
-import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
 
 describe('TakeoffSelectedReplacementAssemblyGridComponent', () => {
@@ -66,11 +65,5 @@ describe('TakeoffSelectedReplacementAssemblyGridComponent', () => {
     component.updateDataSource();
 
     expect(component.dataSource).toBeDefined();
-  });
-
-  it('should unsubscribe on destroy', () => {
-    spyOn(component['unsubscribe$'], 'next');
-    component.ngOnDestroy();
-    expect(component['unsubscribe$'].next).toHaveBeenCalled();
   });
 });

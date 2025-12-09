@@ -63,6 +63,7 @@ import { TakeoffChangeWorkBreakdownsComponent } from './components/takeoff-chang
 import { AngularSplitModule } from 'angular-split';
 import { TakeoffContainerSwitcherComponent } from './components/takeoff-container-switcher/takeoff-container-switcher.component';
 import { CountLengthCellTemplateComponent } from '@hcworkspace/hcui/takeoff/shared/ui';
+import { TakeoffSelectedReplacementAssemblyGridComponent } from './components/takeoff-selected-replacement-assembly-grid/takeoff-selected-replacement-assembly-grid.component';
 
 @NgModule({
   imports: [
@@ -116,8 +117,9 @@ import { CountLengthCellTemplateComponent } from '@hcworkspace/hcui/takeoff/shar
     AngularSplitModule,
     CountLengthCellTemplateComponent,
     TakeoffReplaceAssemblyComponent,
-    TakeoffAssemblyToReplaceGridComponent
-  ],
+    TakeoffAssemblyToReplaceGridComponent,
+    TakeoffSelectedReplacementAssemblyGridComponent  
+],
   declarations: [
     EstimateTakeoffComponent,
     TakeoffAuditTrailComponent,
