@@ -62,7 +62,7 @@ describe('AutomaticFittings Reducer', () => {
   });
 
   describe('addConnector', () => {
-    it('should add connector and lineSegment when connector is provided', () => {
+    it('should add connector and lineSegment when both are provided', () => {
       const currentConnectors = <LengthTakeoffCircleAnnotation[]>[{ id: '1' }, { id: '2' }];
       const currentLineSegments = <LengthTakeoffLineAnnotation[]>[{ id: '9' }, { id: '8' }];
       const state = <AutomaticFittingsState>{
@@ -86,7 +86,7 @@ describe('AutomaticFittings Reducer', () => {
       expect(result.lineSegments).toEqual([...currentLineSegments, lineSegmentOnAction]);
     });
 
-    it('should add lineSegment but not connector when connector is null', () => {
+    it('should keep connectors unchanged but add lineSegment when connector is null', () => {
       const currentConnectors = <LengthTakeoffCircleAnnotation[]>[{ id: '1' }, { id: '2' }];
       const currentLineSegments = <LengthTakeoffLineAnnotation[]>[{ id: '9' }, { id: '8' }];
       const state = <AutomaticFittingsState>{
@@ -109,7 +109,7 @@ describe('AutomaticFittings Reducer', () => {
       expect(result.lineSegments).toEqual([...currentLineSegments, lineSegmentOnAction]);
     });
 
-    it('should add lineSegment but not connector when connector is undefined', () => {
+    it('should keep connectors unchanged but add lineSegment when connector is undefined', () => {
       const currentConnectors = <LengthTakeoffCircleAnnotation[]>[{ id: '1' }];
       const currentLineSegments = <LengthTakeoffLineAnnotation[]>[{ id: '9' }];
       const state = <AutomaticFittingsState>{
@@ -130,6 +130,74 @@ describe('AutomaticFittings Reducer', () => {
 
       expect(result.connectors).toEqual(currentConnectors);
       expect(result.lineSegments).toEqual([...currentLineSegments, lineSegmentOnAction]);
+    });
+
+    it('should keep lineSegments unchanged when lineSegment is null', () => {
+      const currentConnectors = <LengthTakeoffCircleAnnotation[]>[{ id: '1' }];
+      const currentLineSegments = <LengthTakeoffLineAnnotation[]>[{ id: '9' }];
+      const state = <AutomaticFittingsState>{
+        ...initialState,
+        connectors: currentConnectors,
+        lineSegments: currentLineSegments,
+      };
+      const connectorOnAction = <LengthTakeoffCircleAnnotation>{ id: '2' };
+
+      const result = reducer(
+        state,
+        AutomaticFittingsActions.addConnector({
+          connector: connectorOnAction,
+          lineSegment: null,
+          groupInformation: undefined,
+        })
+      );
+
+      expect(result.connectors).toEqual([...currentConnectors, connectorOnAction]);
+      expect(result.lineSegments).toEqual(currentLineSegments);
+    });
+
+    it('should keep lineSegments unchanged when lineSegment is undefined', () => {
+      const currentConnectors = <LengthTakeoffCircleAnnotation[]>[{ id: '1' }];
+      const currentLineSegments = <LengthTakeoffLineAnnotation[]>[{ id: '9' }];
+      const state = <AutomaticFittingsState>{
+        ...initialState,
+        connectors: currentConnectors,
+        lineSegments: currentLineSegments,
+      };
+      const connectorOnAction = <LengthTakeoffCircleAnnotation>{ id: '2' };
+
+      const result = reducer(
+        state,
+        AutomaticFittingsActions.addConnector({
+          connector: connectorOnAction,
+          lineSegment: undefined,
+          groupInformation: undefined,
+        })
+      );
+
+      expect(result.connectors).toEqual([...currentConnectors, connectorOnAction]);
+      expect(result.lineSegments).toEqual(currentLineSegments);
+    });
+
+    it('should keep both unchanged when both connector and lineSegment are null', () => {
+      const currentConnectors = <LengthTakeoffCircleAnnotation[]>[{ id: '1' }];
+      const currentLineSegments = <LengthTakeoffLineAnnotation[]>[{ id: '9' }];
+      const state = <AutomaticFittingsState>{
+        ...initialState,
+        connectors: currentConnectors,
+        lineSegments: currentLineSegments,
+      };
+
+      const result = reducer(
+        state,
+        AutomaticFittingsActions.addConnector({
+          connector: null,
+          lineSegment: null,
+          groupInformation: undefined,
+        })
+      );
+
+      expect(result.connectors).toEqual(currentConnectors);
+      expect(result.lineSegments).toEqual(currentLineSegments);
     });
 
     it('should handle adding to empty state', () => {
@@ -183,7 +251,7 @@ describe('AutomaticFittings Reducer', () => {
 
   describe('removeLastConnector', () => {
     describe('when hasBend is true', () => {
-      it('should remove last connector, lineSegment, fitting solution and update connectorToSolve', () => {
+      it('should remove fitting solution when hasBend is true', () => {
         const currentConnectors = <LengthTakeoffCircleAnnotation[]>[{ id: '1' }, { id: '2' }, { id: '3' }];
         const currentLineSegments = <LengthTakeoffLineAnnotation[]>[{ id: '9' }, { id: '8' }, { id: '7' }];
         const fittingSolutions = <EstimateLineItem[]>[{ id: '112' }, { id: '1122' }, { id: '1123' }];
@@ -191,52 +259,57 @@ describe('AutomaticFittings Reducer', () => {
           ...initialState,
           connectors: currentConnectors,
           lineSegments: currentLineSegments,
-          connectorToSolve: currentConnectors[2],
           partialFittingSolutions: fittingSolutions,
         };
 
-        const result = reducer(state, AutomaticFittingsActions.removeLastConnector({ hasBend: true }));
+        const result = reducer(
+          state,
+          AutomaticFittingsActions.removeLastConnector({ hasBend: true, connectorId: '3', lineId: '7' })
+        );
 
         expect(result.connectors).toEqual([currentConnectors[0], currentConnectors[1]]);
         expect(result.lineSegments).toEqual([currentLineSegments[0], currentLineSegments[1]]);
-        expect(result.connectorToSolve).toEqual(currentConnectors[1]);
         expect(result.partialFittingSolutions).toEqual([fittingSolutions[0], fittingSolutions[1]]);
       });
 
-      it('should handle removal when only one connector exists', () => {
-        const currentConnectors = <LengthTakeoffCircleAnnotation[]>[{ id: '1' }];
-        const currentLineSegments = <LengthTakeoffLineAnnotation[]>[{ id: '9' }];
-        const fittingSolutions = <EstimateLineItem[]>[{ id: '112' }];
+      it('should remove fitting solution even without connectorId and lineId when hasBend is true', () => {
+        const currentConnectors = <LengthTakeoffCircleAnnotation[]>[{ id: '1' }, { id: '2' }];
+        const currentLineSegments = <LengthTakeoffLineAnnotation[]>[{ id: '9' }, { id: '8' }];
+        const fittingSolutions = <EstimateLineItem[]>[{ id: '112' }, { id: '1122' }];
         const state = <AutomaticFittingsState>{
           ...initialState,
           connectors: currentConnectors,
           lineSegments: currentLineSegments,
-          connectorToSolve: currentConnectors[0],
           partialFittingSolutions: fittingSolutions,
         };
 
         const result = reducer(state, AutomaticFittingsActions.removeLastConnector({ hasBend: true }));
 
-        expect(result.connectors).toEqual([]);
-        expect(result.lineSegments).toEqual([]);
-        expect(result.connectorToSolve).toEqual(undefined);
+        expect(result.connectors).toEqual(currentConnectors);
+        expect(result.lineSegments).toEqual(currentLineSegments);
+        expect(result.partialFittingSolutions).toEqual([fittingSolutions[0]]);
+      });
+
+      it('should handle single fitting solution removal', () => {
+        const fittingSolutions = <EstimateLineItem[]>[{ id: '112' }];
+        const state = <AutomaticFittingsState>{
+          ...initialState,
+          partialFittingSolutions: fittingSolutions,
+        };
+
+        const result = reducer(state, AutomaticFittingsActions.removeLastConnector({ hasBend: true }));
+
         expect(result.partialFittingSolutions).toEqual([]);
       });
 
-      it('should handle removal when empty arrays exist', () => {
+      it('should handle empty fitting solutions array', () => {
         const state = <AutomaticFittingsState>{
           ...initialState,
-          connectors: [],
-          lineSegments: [],
-          connectorToSolve: undefined,
           partialFittingSolutions: [],
         };
 
         const result = reducer(state, AutomaticFittingsActions.removeLastConnector({ hasBend: true }));
 
-        expect(result.connectors).toEqual([]);
-        expect(result.lineSegments).toEqual([]);
-        expect(result.connectorToSolve).toEqual(undefined);
         expect(result.partialFittingSolutions).toEqual([]);
       });
 
@@ -248,11 +321,13 @@ describe('AutomaticFittings Reducer', () => {
           ...initialState,
           connectors: currentConnectors,
           lineSegments: currentLineSegments,
-          connectorToSolve: currentConnectors[1],
           partialFittingSolutions: fittingSolutions,
         };
 
-        const result = reducer(state, AutomaticFittingsActions.removeLastConnector({ hasBend: true }));
+        const result = reducer(
+          state,
+          AutomaticFittingsActions.removeLastConnector({ hasBend: true, connectorId: '2', lineId: '8' })
+        );
 
         expect(state.connectors).toEqual([{ id: '1' }, { id: '2' }]);
         expect(state.lineSegments).toEqual([{ id: '9' }, { id: '8' }]);
@@ -264,7 +339,7 @@ describe('AutomaticFittings Reducer', () => {
     });
 
     describe('when hasBend is false', () => {
-      it('should remove only lineSegment and keep connectors, connectorToSolve, and fitting solutions', () => {
+      it('should keep fitting solutions when hasBend is false', () => {
         const currentConnectors = <LengthTakeoffCircleAnnotation[]>[{ id: '1' }, { id: '2' }];
         const currentLineSegments = <LengthTakeoffLineAnnotation[]>[{ id: '9' }, { id: '8' }];
         const fittingSolutions = <EstimateLineItem[]>[{ id: '112' }, { id: '1122' }];
@@ -272,49 +347,29 @@ describe('AutomaticFittings Reducer', () => {
           ...initialState,
           connectors: currentConnectors,
           lineSegments: currentLineSegments,
-          connectorToSolve: currentConnectors[1],
+          partialFittingSolutions: fittingSolutions,
+        };
+
+        const result = reducer(
+          state,
+          AutomaticFittingsActions.removeLastConnector({ hasBend: false, connectorId: '2', lineId: '8' })
+        );
+
+        expect(result.connectors).toEqual([currentConnectors[0]]);
+        expect(result.lineSegments).toEqual([currentLineSegments[0]]);
+        expect(result.partialFittingSolutions).toEqual(fittingSolutions);
+      });
+
+      it('should keep fitting solutions even without ids when hasBend is false', () => {
+        const fittingSolutions = <EstimateLineItem[]>[{ id: '112' }];
+        const state = <AutomaticFittingsState>{
+          ...initialState,
           partialFittingSolutions: fittingSolutions,
         };
 
         const result = reducer(state, AutomaticFittingsActions.removeLastConnector({ hasBend: false }));
 
-        expect(result.connectors).toEqual(currentConnectors);
-        expect(result.lineSegments).toEqual([currentLineSegments[0]]);
-        expect(result.connectorToSolve).toEqual(currentConnectors[1]);
         expect(result.partialFittingSolutions).toEqual(fittingSolutions);
-      });
-
-      it('should handle single lineSegment removal', () => {
-        const currentConnectors = <LengthTakeoffCircleAnnotation[]>[{ id: '1' }];
-        const currentLineSegments = <LengthTakeoffLineAnnotation[]>[{ id: '9' }];
-        const state = <AutomaticFittingsState>{
-          ...initialState,
-          connectors: currentConnectors,
-          lineSegments: currentLineSegments,
-          connectorToSolve: currentConnectors[0],
-        };
-
-        const result = reducer(state, AutomaticFittingsActions.removeLastConnector({ hasBend: false }));
-
-        expect(result.connectors).toEqual(currentConnectors);
-        expect(result.lineSegments).toEqual([]);
-        expect(result.connectorToSolve).toEqual(currentConnectors[0]);
-      });
-
-      it('should handle empty lineSegments array', () => {
-        const currentConnectors = <LengthTakeoffCircleAnnotation[]>[{ id: '1' }];
-        const state = <AutomaticFittingsState>{
-          ...initialState,
-          connectors: currentConnectors,
-          lineSegments: [],
-          connectorToSolve: currentConnectors[0],
-        };
-
-        const result = reducer(state, AutomaticFittingsActions.removeLastConnector({ hasBend: false }));
-
-        expect(result.connectors).toEqual(currentConnectors);
-        expect(result.lineSegments).toEqual([]);
-        expect(result.connectorToSolve).toEqual(currentConnectors[0]);
       });
 
       it('should not mutate original state arrays', () => {
@@ -324,14 +379,145 @@ describe('AutomaticFittings Reducer', () => {
           ...initialState,
           connectors: currentConnectors,
           lineSegments: currentLineSegments,
-          connectorToSolve: currentConnectors[1],
+        };
+
+        const result = reducer(
+          state,
+          AutomaticFittingsActions.removeLastConnector({ hasBend: false, connectorId: '2', lineId: '8' })
+        );
+
+        expect(state.connectors).toEqual([{ id: '1' }, { id: '2' }]);
+        expect(state.lineSegments).toEqual([{ id: '9' }, { id: '8' }]);
+        expect(result.connectors).not.toBe(state.connectors);
+        expect(result.lineSegments).not.toBe(state.lineSegments);
+      });
+    });
+
+    describe('filtering by connectorId', () => {
+      it('should filter out connector by id when connectorId is provided', () => {
+        const currentConnectors = <LengthTakeoffCircleAnnotation[]>[
+          { id: '1' },
+          { id: '2' },
+          { id: '3' },
+          { id: '4' },
+        ];
+        const state = <AutomaticFittingsState>{
+          ...initialState,
+          connectors: currentConnectors,
+        };
+
+        const result = reducer(state, AutomaticFittingsActions.removeLastConnector({ hasBend: false, connectorId: '2' }));
+
+        expect(result.connectors).toEqual([{ id: '1' }, { id: '3' }, { id: '4' }]);
+      });
+
+      it('should keep all connectors when connectorId does not match', () => {
+        const currentConnectors = <LengthTakeoffCircleAnnotation[]>[{ id: '1' }, { id: '2' }];
+        const state = <AutomaticFittingsState>{
+          ...initialState,
+          connectors: currentConnectors,
+        };
+
+        const result = reducer(
+          state,
+          AutomaticFittingsActions.removeLastConnector({ hasBend: false, connectorId: 'non-existent' })
+        );
+
+        expect(result.connectors).toEqual(currentConnectors);
+      });
+
+      it('should keep all connectors when connectorId is not provided', () => {
+        const currentConnectors = <LengthTakeoffCircleAnnotation[]>[{ id: '1' }, { id: '2' }];
+        const state = <AutomaticFittingsState>{
+          ...initialState,
+          connectors: currentConnectors,
         };
 
         const result = reducer(state, AutomaticFittingsActions.removeLastConnector({ hasBend: false }));
 
-        expect(state.connectors).toEqual([{ id: '1' }, { id: '2' }]);
-        expect(state.lineSegments).toEqual([{ id: '9' }, { id: '8' }]);
-        expect(result.lineSegments).not.toBe(state.lineSegments);
+        expect(result.connectors).toEqual(currentConnectors);
+      });
+    });
+
+    describe('filtering by lineId', () => {
+      it('should filter out lineSegment by id when lineId is provided', () => {
+        const currentLineSegments = <LengthTakeoffLineAnnotation[]>[
+          { id: '9' },
+          { id: '8' },
+          { id: '7' },
+          { id: '6' },
+        ];
+        const state = <AutomaticFittingsState>{
+          ...initialState,
+          lineSegments: currentLineSegments,
+        };
+
+        const result = reducer(state, AutomaticFittingsActions.removeLastConnector({ hasBend: false, lineId: '8' }));
+
+        expect(result.lineSegments).toEqual([{ id: '9' }, { id: '7' }, { id: '6' }]);
+      });
+
+      it('should keep all lineSegments when lineId does not match', () => {
+        const currentLineSegments = <LengthTakeoffLineAnnotation[]>[{ id: '9' }, { id: '8' }];
+        const state = <AutomaticFittingsState>{
+          ...initialState,
+          lineSegments: currentLineSegments,
+        };
+
+        const result = reducer(
+          state,
+          AutomaticFittingsActions.removeLastConnector({ hasBend: false, lineId: 'non-existent' })
+        );
+
+        expect(result.lineSegments).toEqual(currentLineSegments);
+      });
+
+      it('should keep all lineSegments when lineId is not provided', () => {
+        const currentLineSegments = <LengthTakeoffLineAnnotation[]>[{ id: '9' }, { id: '8' }];
+        const state = <AutomaticFittingsState>{
+          ...initialState,
+          lineSegments: currentLineSegments,
+        };
+
+        const result = reducer(state, AutomaticFittingsActions.removeLastConnector({ hasBend: false }));
+
+        expect(result.lineSegments).toEqual(currentLineSegments);
+      });
+    });
+
+    describe('combined filtering', () => {
+      it('should filter both connector and lineSegment when both ids are provided', () => {
+        const currentConnectors = <LengthTakeoffCircleAnnotation[]>[{ id: '1' }, { id: '2' }, { id: '3' }];
+        const currentLineSegments = <LengthTakeoffLineAnnotation[]>[{ id: '9' }, { id: '8' }, { id: '7' }];
+        const state = <AutomaticFittingsState>{
+          ...initialState,
+          connectors: currentConnectors,
+          lineSegments: currentLineSegments,
+        };
+
+        const result = reducer(
+          state,
+          AutomaticFittingsActions.removeLastConnector({ hasBend: false, connectorId: '2', lineId: '8' })
+        );
+
+        expect(result.connectors).toEqual([{ id: '1' }, { id: '3' }]);
+        expect(result.lineSegments).toEqual([{ id: '9' }, { id: '7' }]);
+      });
+
+      it('should handle empty arrays when filtering', () => {
+        const state = <AutomaticFittingsState>{
+          ...initialState,
+          connectors: [],
+          lineSegments: [],
+        };
+
+        const result = reducer(
+          state,
+          AutomaticFittingsActions.removeLastConnector({ hasBend: false, connectorId: '1', lineId: '1' })
+        );
+
+        expect(result.connectors).toEqual([]);
+        expect(result.lineSegments).toEqual([]);
       });
     });
   });

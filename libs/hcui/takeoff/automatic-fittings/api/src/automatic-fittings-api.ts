@@ -17,7 +17,8 @@ export abstract class AutomaticFittingsApi {
     groupInformation: { id: string; description: string }
   ): void;
 
-  abstract removeLastConnector(hasBend: boolean): void;
+  abstract removeLastConnector(hasBend: boolean, connectorId?: string, lineId?: string): void;
+  abstract setNextConnector(nextConnector: LengthTakeoffCircleAnnotation): void;
   abstract clearSolutionsFromState(): void;
 
   abstract getBendAngle(line1: LengthTakeoffLineAnnotation, line2: LengthTakeoffLineAnnotation): number;
