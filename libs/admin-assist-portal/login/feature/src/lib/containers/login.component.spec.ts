@@ -11,7 +11,7 @@ describe('LoginComponent', () => {
     let fixture: ComponentFixture<LoginComponent>;
 
     //#region Service Mocks
-    
+
     const routerStub = {
         navigate: jest.fn()
     } as Partial<Router>;
@@ -45,7 +45,7 @@ describe('LoginComponent', () => {
     afterEach(() => {
         stateServiceStub.isAuthenticated$ = EMPTY;
         stateServiceStub.validAuthentication$ = EMPTY;
-        jest.clearAllMocks(); 
+        jest.clearAllMocks();
     });
 
     //#endregion
@@ -63,7 +63,7 @@ describe('LoginComponent', () => {
     });
 
     it("should initialize tradeServiceLink correctly", () => {
-        expect(component.tradeServiceLink).toBe(`<a href="${stateServiceStub.tradeServiceUrl}" target="_blank">Trade Service</a>`);
+        expect(component.tradeServiceLink).toBe(stateServiceStub.tradeServiceUrl);
     });
 
     it("should navigate to the Transition page on signInClick", () => {
@@ -105,23 +105,23 @@ describe('LoginComponent', () => {
 
     it('should call showErrorModal on window load', () => {
         localStorage.setItem('isInternalUser', JSON.stringify(false));
-        
+
         const dialog = document.createElement('dialog');
         dialog.id = 'error-modal';
         dialog.showModal = jest.fn();
         document.body.appendChild(dialog);
-        
+
         window.addEventListener('load', () => component.showErrorModal());
-        
+
         window.dispatchEvent(new Event('load'));
-        
+
         expect(dialog.showModal).toHaveBeenCalled();
         expect(localStorage.getItem('isInternalUser')).toBeNull();
-        
+
         dialog.remove();
     });
 
-    it('should navigate to Home page if the authentication is valid', () => { 
+    it('should navigate to Home page if the authentication is valid', () => {
         const router = TestBed.inject(Router);
         const stateService = TestBed.inject(StateService);
         const navigateSpy = jest.spyOn(router, 'navigate');
@@ -134,7 +134,7 @@ describe('LoginComponent', () => {
         expect(navigateSpy).toHaveBeenCalledWith(['/', AdminAssistPortalRoutes.Home]);
     });
 
-    it('should not navigate to Home page if the authentication is invalid', () => { 
+    it('should not navigate to Home page if the authentication is invalid', () => {
         const router = TestBed.inject(Router);
         const stateService = TestBed.inject(StateService);
         const navigateSpy = jest.spyOn(router, 'navigate');
@@ -147,7 +147,7 @@ describe('LoginComponent', () => {
         expect(navigateSpy).not.toHaveBeenCalledWith(['/', AdminAssistPortalRoutes.Home]);
     });
 
-    it('should not navigate to Home page in case user is not authenticated', () => { 
+    it('should not navigate to Home page in case user is not authenticated', () => {
         const router = TestBed.inject(Router);
         const stateService = TestBed.inject(StateService);
         const navigateSpy = jest.spyOn(router, 'navigate');

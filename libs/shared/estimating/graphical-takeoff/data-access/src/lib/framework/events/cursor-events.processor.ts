@@ -38,10 +38,6 @@ export class CursorEventsProcessor {
       target.counted = !target.counted;
       this.utilities.setObjectSpecialStyle(target);
       this.annotationSaveProcessor.saveGroupByObject(target, {
-        isNew: false,
-        notify: true,
-        context: null,
-        runEnded: false,
         actionType: target.counted ? ActionType.includeCount : ActionType.excludeCount,
       });
     }

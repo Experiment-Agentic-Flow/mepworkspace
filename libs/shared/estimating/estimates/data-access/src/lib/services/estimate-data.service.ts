@@ -75,7 +75,6 @@ export class EstimateDataService {
     templateEstimateId?: string,
     customerForestId?: string,
     transactionId?: string,
-    supportMoreWBS?: boolean
   ): Observable<any> {
     const request = {
       transactionId: transactionId,
@@ -87,7 +86,6 @@ export class EstimateDataService {
       projectName: projectInfo.projectName,
       trimbleConnectLicenseId: projectInfo.trimbleConnectLicenseId,
       customerForestId: customerForestId,
-      supportMoreWBS: supportMoreWBS
     };
 
     return this.httpClient.post<any>(`${this.estimateDataURI}/estimateorchestrator/estimate`, request);
