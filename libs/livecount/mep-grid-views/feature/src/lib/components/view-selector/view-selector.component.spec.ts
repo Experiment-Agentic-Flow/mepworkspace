@@ -1,13 +1,14 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ViewSelectorComponent } from './view-selector.component';
 import { MepGridViewsFacade } from '@hcworkspace/livecount/mep-grid-views/data-access';
-import { MockModule, MockService } from 'ng-mocks';
+import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { FormsModule } from '@angular/forms';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { By } from '@angular/platform-browser';
 
 describe('ViewSelectorComponent', () => {
   let component: ViewSelectorComponent;
@@ -38,7 +39,8 @@ describe('ViewSelectorComponent', () => {
              defaultLang: 'en',
           }
         }),
-        MockModule(FormsModule), MockModule(NgSelectModule)
+        FormsModule,
+        NgSelectModule
       ],
       providers: [
         { provide: MepGridViewsFacade, useValue: mepGridViewsFacade },
@@ -151,5 +153,56 @@ describe('ViewSelectorComponent', () => {
     component.toggleViewGroup(viewGroup);
 
     expect(viewGroup.expanded).toBe(false);
+  });
+
+  describe('disabled input', () => {
+    it('should prevent viewSelectionChange from being called when ng-select is disabled', () => {
+      // Arrange
+      const view = {
+        id: 'view-id',
+        name: 'User View',
+        isDefaultView: false,
+        gridConfig: {},
+      };
+      createComponent();
+      component.disabled = true;
+      fixture.detectChanges();
+
+      const viewSelectionChangeSpy = jest.spyOn(component, 'viewSelectionChange');
+
+      // Act
+      const ngSelect = fixture.debugElement.query(By.css('ng-select'));
+      fixture.detectChanges();
+
+      // Assert - ng-select should be disabled and not allow interactions
+      expect(ngSelect).toBeTruthy();
+      expect(ngSelect.nativeElement.classList.contains('ng-select-disabled')).toBe(true);
+      expect(viewSelectionChangeSpy).not.toHaveBeenCalled();
+    });
+
+    it('should allow viewSelectionChange to be called when ng-select is enabled', () => {
+      // Arrange
+      const view = {
+        id: 'view-id',
+        name: 'User View',
+        isDefaultView: false,
+        gridConfig: {},
+      };
+      createComponent();
+      component.disabled = false;
+      fixture.detectChanges();
+
+      const viewSelectionChangeSpy = jest.spyOn(component, 'viewSelectionChange');
+
+      // Act
+      const ngSelect = fixture.debugElement.query(By.css('ng-select'));
+      ngSelect.triggerEventHandler('change', view);
+      fixture.detectChanges();
+
+      // Assert
+      expect(ngSelect).toBeTruthy();
+      expect(ngSelect.nativeElement.classList.contains('ng-select-disabled')).toBe(false);
+      expect(viewSelectionChangeSpy).toHaveBeenCalledWith(view);
+    });
   });
 });

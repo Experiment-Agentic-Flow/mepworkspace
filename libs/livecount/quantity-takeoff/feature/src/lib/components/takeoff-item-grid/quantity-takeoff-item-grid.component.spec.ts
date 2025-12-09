@@ -46,6 +46,8 @@ import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { QuantityTakeoffGridsCoordinatorService } from '../../services/quantity-takeoff-grids-coordinator.service';
 import { AddTakeoffWorkflow } from '../../models/add-takeoff-workflow.enum';
 import { QuantityTakeoffGridsNewRowManagementService } from '../../services/quantity-takeoff-grids-new-row-management.service';
+import { By } from '@angular/platform-browser';
+import { TRANSLOCO_NUMBER_TRANSFORMER } from '@jsverse/transloco-locale';
 
 jest.mock('jquery', () => {
   return {
@@ -3044,6 +3046,7 @@ describe(TakeoffItemGridComponent.name, () => {
       cancelButton.itemClicked({});
 
       expect(quantityTakeoffGridsNewRowManagementService.cancelNewRowChanges).toHaveBeenCalled();
+      expect(component.isAddTakeoffWorkflowActive).toBeFalse();
     });
 
     it('should cancel new row changes when Escape key is pressed', () => {
