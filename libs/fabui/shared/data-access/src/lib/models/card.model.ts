@@ -23,8 +23,4 @@ export interface ICard {
   tags?: string[];
   teamSize?: number;
   type?: string;
-  onCardClick?: () => void;
-  onDataGridRowClick?: (data: any) => void;
-  onImageError?: (event: Event) => void;
-  onImageLoad?: (event: Event) => void;
 }

@@ -9,7 +9,7 @@
       [columnAutoWidth]="false"
       [allowColumnResizing]="true"
       width="100%"
-      (onRowClick)="$event.data.onCardClick ? $event.data.onCardClick() : null">
+      (onRowClick)="onCardClick($event.data)">
 
       <!-- Enable sorting with visible indicators -->
       <dxo-sorting mode="single" [showSortIndexes]="true"></dxo-sorting>
@@ -140,7 +140,7 @@
   @for (card of cards(); track card.id) {
     <div class="cards-grid" [class.list-view]="viewMode() === 'list'">
       @if (showEnhancedCards()) {
-        <div class="enhanced-card" (click)="card.onCardClick()">
+        <div class="enhanced-card" (click)="onCardClick(card)">
         <!-- Color Accent Bar -->
         @if (card.color) {
           <div class="card-color-bar" [style.background-color]="card.color"></div>
@@ -152,8 +152,8 @@
               [src]="card.cardPhoto"
               [alt]="card.name + ' thumbnail'"
               class="thumbnail-image"
-              (error)="card.onImageError($event)"
-              (load)="card.onImageLoad($event)" />
+              (error)="onImageError($event)"
+              (load)="onImageLoad($event)" />
           } @else {
             <!-- Diagonal line pattern placeholder when no image -->
             <svg class="placeholder-pattern" viewBox="0 0 200 80" preserveAspectRatio="none">

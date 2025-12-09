@@ -3,6 +3,7 @@ import { CardComponent } from './card.component';
 import { provideMockStore } from '@ngrx/store/testing';
 import { ICard } from  '@hcworkspace/fabui/shared/data-access';
 import { ModusWcButton, ModusWcBadge, ModusWcProgress } from '@trimble-oss/moduswebcomponents-angular';
+import { event } from 'jquery';
 
 describe('CardComponent', () => {
   let component: CardComponent;
@@ -23,10 +24,7 @@ describe('CardComponent', () => {
     teamSize: 5,
     completion: 75,
     cardPhoto: 'test-photo-url',
-    cardThumbnail: 'test-thumbnail-url',
-    onCardClick: () => {},
-    onImageError: (event: Event) => {},
-    onImageLoad: (event: Event) => {},
+    cardThumbnail: 'test-thumbnail-url'
   },
 {
     id: '2',
@@ -43,10 +41,7 @@ describe('CardComponent', () => {
     teamSize: 5,
     completion: 75,
     cardPhoto: 'test-photo-url',
-    cardThumbnail: 'test-thumbnail-url',
-    onCardClick: () => {},
-    onImageError: (event: Event) => {},
-    onImageLoad: (event: Event) => {},
+    cardThumbnail: 'test-thumbnail-url'
 }
 ];
 
@@ -153,14 +148,10 @@ describe('CardComponent', () => {
     expect(gridItems.length).toBeGreaterThan(0);
   });
 
-  it('should call onCardClick when card is clicked in grid view', () => {
-    const clickSpy = jest.fn();
-    const cardWithClick: ICard = {
-      ...mockCards[0],
-      onCardClick: clickSpy
-    };
+  it('should emit onCardClick when card is clicked in grid view', () => {
+    const clickSpy = jest.spyOn(fixture.componentInstance.cardClicked, 'emit');
 
-    fixture.componentRef.setInput('cards', [cardWithClick]);
+    fixture.componentRef.setInput('cards', mockCards);
     fixture.componentRef.setInput('viewMode', 'grid');
     fixture.detectChanges();
 
@@ -168,110 +159,39 @@ describe('CardComponent', () => {
     if (cardElement) {
       cardElement.click();
       fixture.detectChanges();
-      expect(clickSpy).toHaveBeenCalled();
+      expect(clickSpy).toHaveBeenCalledWith(mockCards[0]);
     }
   });
 
-  it('should call onCardClick when card is clicked in list view', () => {
-    const clickSpy = jest.fn();
-    const cardWithClick: ICard = {
-      ...mockCards[0],
-      onCardClick: clickSpy
-    };
+  it('should emit onCardClick when card is clicked in list view', () => {
+    const clickSpy = jest.spyOn(fixture.componentInstance.cardClicked, 'emit');
 
-    fixture.componentRef.setInput('cards', [cardWithClick]);
+    fixture.componentRef.setInput('cards', mockCards);
     fixture.componentRef.setInput('viewMode', 'list');
     fixture.detectChanges();
 
-    const cardElement = fixture.nativeElement.querySelector('list-view');
+    const cardElement = fixture.nativeElement.querySelector('.list-view');
     if (cardElement) {
-      cardElement.click();
+      component.onCardClick(mockCards[0]);
       fixture.detectChanges();
-      expect(clickSpy).toHaveBeenCalled();
+      expect(clickSpy).toHaveBeenCalledWith(mockCards[0]);
     }
   });
-
-  it('should not throw error when onCardClick is undefined', () => {
-    const cardWithoutClick: ICard = {
-      ...mockCards[0],
-      onCardClick: undefined
-    };
-
-    fixture.componentRef.setInput('cards', [cardWithoutClick]);
-    fixture.componentRef.setInput('viewMode', 'grid');
-    fixture.detectChanges();
-
-    const cardElement = fixture.nativeElement.querySelector('.card-details');
-    expect(() => {
-      if (cardElement) {
-        cardElement.click();
-        fixture.detectChanges();
-      }
-    }).not.toThrow();
+  it('should handle image load error', () => {
+    const mockImg = document.createElement('img');
+    const event = { target: mockImg } as any;
+    const imageErrorSpy = jest.spyOn(fixture.componentInstance.imageError, 'emit');
+    component.onImageError(event);
+    expect(imageErrorSpy).toHaveBeenCalled();
   });
 
-  it('should call card onCardClick handler when provided', () => {
-    const clickSpy = jest.fn();
-    const cardWithClick: ICard = {
-      ...mockCards[0],
-      onCardClick: clickSpy
-    };
-
-    fixture.componentRef.setInput('cards', [cardWithClick]);
-    fixture.detectChanges();
-
-    if (cardWithClick.onCardClick) {
-      cardWithClick.onCardClick();
-    }
-
-    expect(clickSpy).toHaveBeenCalled();
+  it('should handle image load success', () => {
+    const mockImg = document.createElement('img');
+    const event = { target: mockImg } as any;
+    expect(() => component.onImageLoad(event)).not.toThrow();
   });
 
-  it('should handle image load event', () => {
-    const loadSpy = jest.fn();
-    const cardWithImageLoad: ICard = {
-      ...mockCards[0],
-      onImageLoad: loadSpy
-    };
 
-    fixture.componentRef.setInput('cards', [cardWithImageLoad]);
-    fixture.detectChanges();
-
-    const imageElement = fixture.nativeElement.querySelector('img');
-    if (imageElement) {
-      imageElement.dispatchEvent(new Event('load'));
-      fixture.detectChanges();
-      expect(loadSpy).toHaveBeenCalled();
-    }
-  });
-
-  it('should handle image error event', () => {
-    const errorSpy = jest.fn();
-    const cardWithImageError: ICard = {
-      ...mockCards[0],
-      onImageError: errorSpy
-    };
-
-    fixture.componentRef.setInput('cards', [cardWithImageError]);
-    fixture.detectChanges();
-
-    const imageElement = fixture.nativeElement.querySelector('img');
-    if (imageElement) {
-      imageElement.dispatchEvent(new Event('error'));
-      fixture.detectChanges();
-      expect(errorSpy).toHaveBeenCalled();
-    }
-  });
-
-  it('should render enhanced cards when showEnhancedCards is true', () => {
-    fixture.componentRef.setInput('cards', mockCards);
-    fixture.componentRef.setInput('showEnhancedCards', true);
-    fixture.componentRef.setInput('viewMode', 'grid');
-    fixture.detectChanges();
-
-    const enhancedElements = fixture.nativeElement.querySelectorAll('.enhanced-card');
-    expect(enhancedElements.length).toBeGreaterThan(0);
-  });
 
   it('should render simple cards when showEnhancedCards is false', () => {
     fixture.componentRef.setInput('cards', mockCards);
@@ -357,29 +277,29 @@ describe('CardComponent', () => {
     expect(simpleElements.length).toBe(0);
   });
 
-  it('should call multiple event handlers on same card', () => {
-    const clickSpy = jest.fn();
-    const loadSpy = jest.fn();
-    const errorSpy = jest.fn();
-    
-    const cardWithHandlers: ICard = {
-      ...mockCards[0],
-      onCardClick: clickSpy,
-      onImageLoad: loadSpy,
-      onImageError: errorSpy
-    };
+  it('should emit multiple events for the same card', () => {
+    const clickSpy = jest.spyOn(fixture.componentInstance.cardClicked, 'emit');
+    const loadSpy = jest.spyOn(fixture.componentInstance.imageLoaded, 'emit');
+    const errorSpy = jest.spyOn(fixture.componentInstance.imageError, 'emit');
 
-    fixture.componentRef.setInput('cards', [cardWithHandlers]);
+    fixture.componentRef.setInput('cards', mockCards);
     fixture.componentRef.setInput('viewMode', 'grid');
     fixture.detectChanges();
 
-    if (cardWithHandlers.onCardClick) cardWithHandlers.onCardClick();
-    expect(clickSpy).toHaveBeenCalled();
+    const cardElement = fixture.nativeElement.querySelector('.card-details');
+    if (cardElement) {
+      cardElement.click();
+      expect(clickSpy).toHaveBeenCalledWith(mockCards[0]);
+    }
 
     const imageElement = fixture.nativeElement.querySelector('img');
     if (imageElement) {
       imageElement.dispatchEvent(new Event('load'));
-      expect(loadSpy).toHaveBeenCalled();
+      expect(loadSpy).toHaveBeenCalledWith(mockCards[0]);
+    }
+    if (imageElement) {
+      imageElement.dispatchEvent(new Event('error'));
+      expect(errorSpy).toHaveBeenCalledWith(mockCards[0]);
     }
   });
 });

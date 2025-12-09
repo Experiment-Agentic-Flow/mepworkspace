@@ -1,4 +1,4 @@
-import{  Component, CUSTOM_ELEMENTS_SCHEMA, input } from "@angular/core";
+import{  Component, CUSTOM_ELEMENTS_SCHEMA, input, output } from "@angular/core";
 import { ICard } from "@hcworkspace/fabui/shared/data-access";
 import { ModusWcBadge, ModusWcProgress } from '@trimble-oss/moduswebcomponents-angular';
 import { DxDataGridModule } from "devextreme-angular";
@@ -27,4 +27,17 @@ export class CardComponent {
   showEnhancedCards = input<boolean>(false);
   tableTitle = input<string>("");
 
+  cardClicked = output<ICard>();
+  imageLoaded = output<Event>();
+  imageError = output<Event>();
+
+  onCardClick(card: ICard): void {
+    this.cardClicked.emit(card);
+  }
+  onImageLoad(event: Event): void {
+    this.imageLoaded.emit(event);
+  }
+  onImageError(event: Event): void {
+    this.imageError.emit(event);
+  }
 }

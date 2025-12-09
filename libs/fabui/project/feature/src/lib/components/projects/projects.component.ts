@@ -999,6 +999,12 @@ export class ProjectsComponent implements OnInit {
     return this.validateForm();
   }
 
+  // Card click handler
+  onCardClick(card: ICard): void {
+    const project = this.projects().find((p) => p.id === card.id);
+    this.onProjectClick(project);
+  }
+
   // Navigate to project details
   onProjectClick(project: Project): void {
     const slug = projectNameToSlug(project.name);
@@ -1043,10 +1049,7 @@ export class ProjectsComponent implements OnInit {
           generalContractor: project.generalContractor,
           type: project.projectType,
           tags: project.tags,
-          cardThumbnail: this.getProjectThumbnail(project),
-          onImageError: (event: Event) => this.onImageError(event),
-          onImageLoad: (event: Event) => this.onImageLoad(event),
-          onCardClick: () => this.onProjectClick(project),
+          cardThumbnail: this.getProjectThumbnail(project)
         };
       } else {
         return {
