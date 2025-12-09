@@ -82,9 +82,6 @@ export class CircleAnnotationToolHandler extends CanvasToolHandler {
         this.utilities.moveToMainCanvas(this.circle);
 
         this.annotationSaveProcessor.saveAnnotationObjects([this.circle], {
-          isNew: true,
-          notify: true,
-          context: null,
           actionType: ActionType.createGroup,
         });
 
