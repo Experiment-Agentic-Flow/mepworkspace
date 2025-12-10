@@ -4,6 +4,7 @@
     placeholder="Search"
     showClearButton="true"
     width="100%"
+    [value]="searchText"
     [style.height]="'48px'"
     valueChangeEvent="input"
     (onValueChanged)="onSearchChange($event)"

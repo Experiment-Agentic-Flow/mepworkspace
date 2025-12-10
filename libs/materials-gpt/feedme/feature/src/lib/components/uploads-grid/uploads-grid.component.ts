@@ -43,6 +43,7 @@ export class UploadsGridComponent implements OnInit {
   deleteFileName: string;
   deleteFileId: number;
   searchEnabled: boolean = false;
+  searchText: string = '';
 
   constructor(
     private uploadsFacade: MaterialsGptUploadsFacade,
@@ -83,6 +84,7 @@ export class UploadsGridComponent implements OnInit {
   }
 
   searchTextChange(searchText: string): void {
+    this.searchText = searchText;
     this.dataSource = this.uploadsFacade.getGridDataSource(undefined, searchText);
   }
 
