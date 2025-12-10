@@ -124,7 +124,12 @@ describe('Uploads Reducer', () => {
   });
 
   it('should set fileUploads.loading true on loadFileUploads', () => {
-    const action = UploadsActions.loadFileUploads({ pageSize: 10, pageNumber: 1, sortBy: 'dateUploaded', sortDirection: 'asc' });
+    const action = UploadsActions.loadFileUploads({
+      pageSize: 10,
+      pageNumber: 1,
+      sortBy: 'dateUploaded',
+      sortDirection: 'asc',
+    });
     const result = uploadsReducer(initialState, action);
     expect(result.fileUploads.loading).toBe(true);
     expect(result.failedToLoadUploads).toBe(false);
@@ -309,5 +314,25 @@ describe('Uploads Reducer', () => {
       pageNumber: 1,
       pageSize: 5,
     });
+  });
+  it('should toggle toggleUploadsGridSearch from false to true', () => {
+    const initial = { ...initialState, toggleUploadsGridSearch: false };
+    const action = UploadsActions.toggleUploadsGridSearch();
+    const result = uploadsReducer(initial, action);
+    expect(result.toggleUploadsGridSearch).toBe(true);
+  });
+
+  it('should toggle toggleUploadsGridSearch from true to false', () => {
+    const initial = { ...initialState, toggleUploadsGridSearch: true };
+    const action = UploadsActions.toggleUploadsGridSearch();
+    const result = uploadsReducer(initial, action);
+    expect(result.toggleUploadsGridSearch).toBe(false);
+  });
+
+  it('should reset toggleUploadsGridSearch to false', () => {
+    const initial = { ...initialState, toggleUploadsGridSearch: true };
+    const action = UploadsActions.resetUploadsGridSearch();
+    const result = uploadsReducer(initial, action);
+    expect(result.toggleUploadsGridSearch).toBe(false);
   });
 });
