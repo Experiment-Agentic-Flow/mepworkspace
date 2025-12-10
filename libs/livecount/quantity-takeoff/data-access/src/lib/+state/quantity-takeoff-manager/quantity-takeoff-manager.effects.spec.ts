@@ -915,10 +915,16 @@ describe('QuantityTakeoffManagerEffects', () => {
           estimateId: 'est1',
           itemType: QuantityTakeoffItemType.objectType,
           origin: OriginType.manual,
-          count: { value: 5 },
+          netSurfaceArea: { 
+            value: 5, 
+            originalValue: null, 
+            isManuallyEdited: false,
+            propertyType: 1,
+            unit: 'ft²'
+          },
           parentId: null
         } as ConnectFileItem;
-        const propertyName = 'count';
+        const propertyName = 'netSurfaceArea';
         const action = QuantityTakeoffAction.updateTakeoffEntry({ 
           itemToUpdate, 
           propertyName, 
@@ -940,14 +946,26 @@ describe('QuantityTakeoffManagerEffects', () => {
           expect(quantityTakeoffService.applyTakeoffChanges).toHaveBeenCalledWith({
             itemPatches: [{
               id: 'manual-item-1',
-              field: 'count',
-              updatedValue: 5
+              field: 'netSurfaceArea',
+              updatedValue: { 
+                value: 5, 
+                originalValue: null, 
+                isManuallyEdited: false,
+                propertyType: 1,
+                unit: 'ft²'
+              }
             }]
           });
           expect(quantityTakeoffOPFSService.updateEstimateItem).toHaveBeenCalledWith(
             'manual-item-1',
-            'count',
-            { value: 5 }
+            'netSurfaceArea',
+            { 
+              value: 5, 
+              originalValue: null, 
+              isManuallyEdited: false,
+              propertyType: 1,
+              unit: 'ft²'
+            }
           );
           done();
         });
@@ -959,15 +977,30 @@ describe('QuantityTakeoffManagerEffects', () => {
           id: 'element-1',
           estimateId: 'est1',
           origin: OriginType.manual,
+          itemType: QuantityTakeoffItemType.objectType,
           parentId: 'parent-1',
-          count: { value: 3 }
+          netSurfaceArea: { 
+            value: 3, 
+            originalValue: null, 
+            isManuallyEdited: false,
+            propertyType: 1,
+            unit: 'ft²'
+          }
         } as ConnectFileItem;
         const parentToUpdate = {
           id: 'parent-1',
           estimateId: 'est1',
-          count: { value: 10 }
+          origin: OriginType.manual,
+          itemType: QuantityTakeoffItemType.objectType,
+          netSurfaceArea: { 
+            value: 10, 
+            originalValue: null, 
+            isManuallyEdited: false,
+            propertyType: 1,
+            unit: 'ft²'
+          }
         } as ConnectFileItem;
-        const propertyName = 'count';
+        const propertyName = 'netSurfaceArea';
         const action = QuantityTakeoffAction.updateTakeoffEntry({ 
           itemToUpdate, 
           propertyName, 
@@ -991,13 +1024,25 @@ describe('QuantityTakeoffManagerEffects', () => {
             itemPatches: [
               {
                 id: 'element-1',
-                field: 'count',
-                updatedValue: 3
+                field: 'netSurfaceArea',
+                updatedValue: { 
+                  value: 3, 
+                  originalValue: null, 
+                  isManuallyEdited: false,
+                  propertyType: 1,
+                  unit: 'ft²'
+                }
               },
               {
                 id: 'parent-1',
-                field: 'count',
-                updatedValue: 10
+                field: 'netSurfaceArea',
+                updatedValue: { 
+                  value: 10, 
+                  originalValue: null, 
+                  isManuallyEdited: false,
+                  propertyType: 1,
+                  unit: 'ft²'
+                }
               }
             ]
           });
