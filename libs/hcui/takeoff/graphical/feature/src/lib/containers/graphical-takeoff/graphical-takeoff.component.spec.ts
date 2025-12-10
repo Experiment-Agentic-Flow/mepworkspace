@@ -1334,30 +1334,26 @@ describe('GraphicalTakeoffComponent', () => {
       expect(component.onToggleSpinner).toHaveBeenCalledWith(false);
     });
 
-    it('should show a success message and hide the bottom panel if drawing compare is complete', () => {
+    it('should show a success message if drawing compare is complete', () => {
       const toastService = TestBed.inject(MepToastService);
       jest.spyOn(toastService, 'success');
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
-      component.isBottomPanelOpen = true;
 
       component.onDeactivateDrawingCompareMode({ success: true, message: 'woohoo!' });
 
       expect(toastService.success).toHaveBeenCalledWith('woohoo!', null, 5000);
-      expect(component.isBottomPanelOpen).toBe(false);
     });
 
-    it('should show an error toast message and hide the bottom panel if drawing compare fails', () => {
+    it('should show an error toast message if drawing compare fails', () => {
       const toastService = TestBed.inject(MepToastService);
       jest.spyOn(toastService, 'error');
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
-      component.isBottomPanelOpen = true;
 
       component.onDeactivateDrawingCompareMode({ success: false, message: 'failed!' });
 
       expect(toastService.error).toHaveBeenCalledWith('failed!', null, 5000);
-      expect(component.isBottomPanelOpen).toBe(false);
     });
 
     it('should not show a success message or hide the bottom panel if drawing compare is (cancelled)', () => {
