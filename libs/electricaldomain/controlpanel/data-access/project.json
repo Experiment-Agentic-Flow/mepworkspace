@@ -3,7 +3,7 @@
   "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/electricaldomain/controlpanel/data-access/src",
-  "prefix": "mep",
+  "prefix": "lib",
   "targets": {
     "lint": {
       "executor": "@angular-eslint/builder:lint",
@@ -15,13 +15,11 @@
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
+      "outputs": ["{workspaceRoot}/testreports/electricaldomain-controlpanel-data-access"],
       "options": {
-        "main": "libs/electricaldomain/controlpanel/data-access/src/test.ts",
-        "tsConfig": "libs/electricaldomain/controlpanel/data-access/tsconfig.spec.json",
-        "karmaConfig": "libs/electricaldomain/controlpanel/data-access/karma.conf.js"
-      },
-      "outputs": ["{workspaceRoot}/testreports/electricaldomain-controlpanel-data-access"]
+        "jestConfig": "libs/electricaldomain/controlpanel/data-access/jest.config.ts"
+      }
     }
   },
   "tags": ["scope:electricaldomain", "type:data-access"]
