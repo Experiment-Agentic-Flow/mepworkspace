@@ -1,4 +1,4 @@
-<div id="viewSelector" class="row" *transloco="let t; read: 'mepGridViewsFeature.viewSelector'">
+<div id="viewSelector" class="row" [class.view-selector-disabled]="disabled" *transloco="let t; read: 'mepGridViewsFeature.viewSelector'">
   <label class="col-2 view-label">{{ t('label') }}:</label>
   <div class="col-auto">
     <ng-select
