@@ -50,9 +50,6 @@ export class DimensionAnnotationToolHandler extends CanvasToolHandler {
       this.utilities.moveObjectsToMainCanvas(this.objectsToSave);
 
       this.annotationSaveProcessor.saveAnnotationObjects(this.objectsToSave, {
-        isNew: true,
-        notify: false,
-        context: null,
         actionType: ActionType.createGroup,
       });
 

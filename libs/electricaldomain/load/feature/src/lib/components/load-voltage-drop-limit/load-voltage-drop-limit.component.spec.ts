@@ -23,7 +23,6 @@ describe('LoadVoltageDropLimitComponent_Without_VoltageDrop_Data', () => {
     loadFacadeStub.voltageDrop$ = EMPTY;
     loadFacadeStub.voltageDropOptions$ = EMPTY;
 
-    spyOnAllFunctions(loadFacadeStub);
 
     await TestBed.configureTestingModule({
       imports: [
@@ -55,7 +54,7 @@ describe('LoadVoltageDropLimitComponent_Without_VoltageDrop_Data', () => {
 
   it('should not show voltage drop', () =>{
     createComponent();
-    expect(component.showVoltageDrop()).toBeFalse();
+    expect(component.showVoltageDrop()).toBe(false);
   });
 });
 
@@ -160,7 +159,8 @@ describe('LoadVoltageDropLimitComponent_With_VoltageDrop_Data', () => {
       totalAllowanceValue: null
     });
 
-    spyOnAllFunctions(loadFacadeStub);
+    loadFacadeStub.updateUseGlobalLimit = jest.fn();
+    loadFacadeStub.updateLimitPercentage = jest.fn();
 
     await TestBed.configureTestingModule({
       imports: [
@@ -192,7 +192,7 @@ describe('LoadVoltageDropLimitComponent_With_VoltageDrop_Data', () => {
 
   it('should show voltage drop', ()=>{
     createComponent();
-    expect(component.showVoltageDrop()).toBeTrue();
+    expect(component.showVoltageDrop()).toBe(true);
   });
 
   it('should show limit percentage', () =>{
@@ -209,7 +209,7 @@ describe('LoadVoltageDropLimitComponent_With_VoltageDrop_Data', () => {
       preferredAlternativeValue: 0,
       additionalInfo: ''
      };
-    expect(component.showLimitPercentage(limitPercentage)).toBeTrue();
+    expect(component.showLimitPercentage(limitPercentage)).toBe(true);
   });
 
   it('should not show limit percentage', () =>{
@@ -226,7 +226,7 @@ describe('LoadVoltageDropLimitComponent_With_VoltageDrop_Data', () => {
       preferredAlternativeValue: 0,
       additionalInfo: ''
      };
-    expect(component.showLimitPercentage(limitPercentage)).toBeFalse();
+    expect(component.showLimitPercentage(limitPercentage)).toBe(false);
   });
 
   it('should show local minimum voltage', () =>{
@@ -243,7 +243,7 @@ describe('LoadVoltageDropLimitComponent_With_VoltageDrop_Data', () => {
       preferredAlternativeValue: 0,
       additionalInfo: ''
      };
-    expect(component.showLocalMinVoltage(localMinVoltage)).toBeTrue();
+    expect(component.showLocalMinVoltage(localMinVoltage)).toBe(true);
   });
 
   it('should not show local minimum voltage', () =>{
@@ -260,7 +260,7 @@ describe('LoadVoltageDropLimitComponent_With_VoltageDrop_Data', () => {
       preferredAlternativeValue: 0,
       additionalInfo: ''
      };
-    expect(component.showLocalMinVoltage(localMinVoltage)).toBeFalse();
+    expect(component.showLocalMinVoltage(localMinVoltage)).toBe(false);
   });
 
   it('should show limit voltage drop applied', () =>{
@@ -277,7 +277,7 @@ describe('LoadVoltageDropLimitComponent_With_VoltageDrop_Data', () => {
       preferredAlternativeValue: -1.7976931348623157E+308,
       additionalInfo: ''
      };
-    expect(component.showLimitVoltDropApplied(limitVoltDropAppliedOpts)).toBeTrue();
+    expect(component.showLimitVoltDropApplied(limitVoltDropAppliedOpts)).toBe(true);
   });
 
   it('should not show limit voltage drop applied', () =>{
@@ -294,7 +294,7 @@ describe('LoadVoltageDropLimitComponent_With_VoltageDrop_Data', () => {
       preferredAlternativeValue: -1.7976931348623157E+308,
       additionalInfo: ''
      };
-    expect(component.showLimitVoltDropApplied(limitVoltDropAppliedOpts)).toBeFalse();
+    expect(component.showLimitVoltDropApplied(limitVoltDropAppliedOpts)).toBe(false);
   });
 
   it('should show wiring system length', () =>{
@@ -311,7 +311,7 @@ describe('LoadVoltageDropLimitComponent_With_VoltageDrop_Data', () => {
       preferredAlternativeValue: -1.7976931348623157E+308,
       additionalInfo: ''
     };
-    expect(component.showWiringSystemLength(wiringSystemLengthOpts)).toBeTrue();
+    expect(component.showWiringSystemLength(wiringSystemLengthOpts)).toBe(true);
   });
 
   it('should not show wiring system length', () =>{
@@ -328,7 +328,7 @@ describe('LoadVoltageDropLimitComponent_With_VoltageDrop_Data', () => {
       preferredAlternativeValue: -1.7976931348623157E+308,
       additionalInfo: ''
     };
-    expect(component.showWiringSystemLength(wiringSystemLengthOpts)).toBeFalse();
+    expect(component.showWiringSystemLength(wiringSystemLengthOpts)).toBe(false);
   });
 
   it('should show extra allowance', () =>{
@@ -345,7 +345,7 @@ describe('LoadVoltageDropLimitComponent_With_VoltageDrop_Data', () => {
         preferredAlternativeValue: -1.7976931348623157E+308,
         additionalInfo: ''
      };
-    expect(component.showExtraAllowance(extraAllowanceOpts)).toBeTrue();
+    expect(component.showExtraAllowance(extraAllowanceOpts)).toBe(true);
   });
 
   it('should not show extra allowance', () =>{
@@ -362,7 +362,7 @@ describe('LoadVoltageDropLimitComponent_With_VoltageDrop_Data', () => {
       preferredAlternativeValue: -1.7976931348623157E+308,
       additionalInfo: ''
      };
-    expect(component.showExtraAllowance(extraAllowanceOpts)).toBeFalse();
+    expect(component.showExtraAllowance(extraAllowanceOpts)).toBe(false);
   });
 
   it('should show total allowance', () =>{
@@ -379,7 +379,7 @@ describe('LoadVoltageDropLimitComponent_With_VoltageDrop_Data', () => {
       preferredAlternativeValue: -1.7976931348623157E+308,
       additionalInfo: ''
      };
-    expect(component.showTotalAllowance(totalAllowanceOpts)).toBeTrue();
+    expect(component.showTotalAllowance(totalAllowanceOpts)).toBe(true);
   });
 
   it('should not show total allowance', () =>{
@@ -396,7 +396,7 @@ describe('LoadVoltageDropLimitComponent_With_VoltageDrop_Data', () => {
       preferredAlternativeValue: -1.7976931348623157E+308,
       additionalInfo: ''
      };
-    expect(component.showTotalAllowance(totalAllowanceOpts)).toBeFalse();
+    expect(component.showTotalAllowance(totalAllowanceOpts)).toBe(false);
   });
 
   it('should update use global limit as true', ()=>{
@@ -413,12 +413,12 @@ describe('LoadVoltageDropLimitComponent_With_VoltageDrop_Data', () => {
 
   it('should return apply golabl limit as true', ()=>{
     createComponent();
-    expect(component.isApplyGlobalLimit(true)).toBeTrue();
+    expect(component.isApplyGlobalLimit(true)).toBe(true);
   });
 
   it('should return define specific limit', ()=>{
     createComponent();
-    expect(component.isApplyGlobalLimit(false)).toBeFalse();
+    expect(component.isApplyGlobalLimit(false)).toBe(false);
   });
 
   it('should return value with given decimal places for limit percentage', () => {
@@ -710,7 +710,7 @@ describe('LoadVoltageDropLimitComponent_With_VoltageDrop_Data', () => {
      }
     };
 
-    expect(component.isValidLocalMinVoltage(0, localMinVoltageOpts as VoltageDropOptions)).toBeTrue();
+    expect(component.isValidLocalMinVoltage(0, localMinVoltageOpts as VoltageDropOptions)).toBe(true);
   });
 
   it('should return value for ui limit volt drop applied', ()=>{
