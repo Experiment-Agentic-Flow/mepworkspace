@@ -33,6 +33,7 @@
       @else {
         <mep-ai-schedules-list
           [aiSchedules]="aiSchedules()"
+          (checkedItemsChange)="onScheduleSelectionChanged($event)"
         ></mep-ai-schedules-list>
       }
 
