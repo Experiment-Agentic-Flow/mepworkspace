@@ -8,6 +8,7 @@
   </p>
   <mep-uploads-grid-search
     *ngIf="searchEnabled"
+    [searchText]="searchText"
     (searchTextChange)="searchTextChange($event)"
   ></mep-uploads-grid-search>
   <div id="grid" class="grid-table">

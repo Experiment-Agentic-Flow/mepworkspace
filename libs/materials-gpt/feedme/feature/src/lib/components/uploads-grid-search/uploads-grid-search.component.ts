@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { DxTextBoxModule } from 'devextreme-angular';
 
 @Component({
@@ -10,6 +10,7 @@ import { DxTextBoxModule } from 'devextreme-angular';
   imports: [CommonModule, DxTextBoxModule],
 })
 export class UploadsGridSearchComponent {
+  @Input() searchText: string = '';
   @Output() searchTextChange = new EventEmitter<string>();
   private readonly MIN_SEARCH_LENGTH = 2;
 
