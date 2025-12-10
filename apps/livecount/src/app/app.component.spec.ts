@@ -486,9 +486,9 @@ describe('AppComponent', () => {
       expect(navigationFacade.setApplicationName).toHaveBeenCalledWith('AccubidClassic');
     });
 
-    it('should set application name to "ContractMaster" when LC_SupportAssistant_AccubidContractMaster flag is true', () => {
+    it('should set application name to "ContractMaster" when LC_SupportAssistant_ContractMaster flag is true', () => {
       const featureFlagData: Partial<FeatureToggleData> = {
-        LC_SupportAssistant_AccubidContractMaster: true,
+        LC_SupportAssistant_ContractMaster: true,
       };
 
       featureFlagsApi.flagsByGroupLoaded$ = of(true);
