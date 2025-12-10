@@ -136,10 +136,6 @@ export class AutoCountTakeoffAnnotationToolHandler extends CanvasToolHandler {
     this.utilities.moveObjectsToMainCanvas(this.objectsToSave);
 
     this.annotationSaveProcessor.saveAnnotationObjects(this.objectsToSave, {
-      isNew: false,
-      notify: true,
-      context: null,
-      runEnded: true,
       actionType: ActionType.addToRun,
     });
     this.resetToolState();

@@ -347,9 +347,6 @@ describe('AvoidanceAreaAnnotationToolHandler', () => {
       expect(canvas.remove).toHaveBeenCalledOnce();
       expect(utilities.moveObjectsToMainCanvas).toHaveBeenCalledWith([polygon]);
       expect(annotationSaveProcessor.saveAnnotationObjects).toHaveBeenCalledWith([polygon], {
-        isNew: true,
-        notify: false,
-        runEnded: true,
         actionType: ActionType.createGroup,
       });
       expect(canvas.requestRenderAll).toHaveBeenCalled();

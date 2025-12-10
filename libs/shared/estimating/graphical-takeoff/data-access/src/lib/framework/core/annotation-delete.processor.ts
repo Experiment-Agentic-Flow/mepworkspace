@@ -157,9 +157,6 @@ export class AnnotationDeleteProcessor {
       });
 
       this.annotationSaveProcessor.saveAnnotationObjects(updatedGroup, {
-        isNew: false,
-        notify: true,
-        context: null,
         annotationsToDeleteInfo,
         actionType: ActionType.deleteAnnotations,
       });
