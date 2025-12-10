@@ -195,14 +195,12 @@ describe('HcuiEstimatesEffects', () => {
         projectInfo: { projectId: '11' },
         userId: '123',
         customerForestId: null,
-        supportMoreWBS: true,
       },
       {
         isNewProject: true,
         projectInfo: { projectName: 'name1', trimbleConnectLicenseId: '1license' },
         userId: '124',
         customerForestId: 'forest1',
-        supportMoreWBS: false,
       },
     ].forEach((data) => {
       it('should call estimate data service and return EMPTY and set lastCreatedEstimateId on local storage if the create is successful', () => {
@@ -220,7 +218,6 @@ describe('HcuiEstimatesEffects', () => {
           projectInfo: data.projectInfo,
           templateEstimateId: estimateId,
           customerForest: data.customerForestId,
-          supportMoreWBS: data.supportMoreWBS,
         } as EstimateToCreate;
 
         estimatesFacade.estimateToCreate$ = of(estimateToCreate);
@@ -246,8 +243,7 @@ describe('HcuiEstimatesEffects', () => {
           data.projectInfo,
           estimateId,
           data.customerForestId,
-          transactionId,
-          data.supportMoreWBS
+          transactionId
         );
         expect(localStorage.getItem('lastCreatedEstimateId-' + data.userId)).toEqual(estimateId);
         localStorage.removeItem('lastCreatedEstimateId-' + data.userId);
@@ -269,7 +265,6 @@ describe('HcuiEstimatesEffects', () => {
           projectInfo: undefined,
           templateEstimateId: estimateId,
           customerForest: costumerForest,
-          supportMoreWBS: false,
         } as EstimateToCreate;
 
         estimatesFacade.estimateToCreate$ = of(estimateToCreate);
@@ -289,15 +284,7 @@ describe('HcuiEstimatesEffects', () => {
 
         expect(emits).toEqual([]);
         expect(serviceSpy).toHaveBeenCalledTimes(1);
-        expect(serviceSpy).toHaveBeenCalledWith(
-          estimate,
-          false,
-          undefined,
-          estimateId,
-          costumerForest,
-          transactionId,
-          false
-        );
+        expect(serviceSpy).toHaveBeenCalledWith(estimate, false, undefined, estimateId, costumerForest, transactionId);
       });
 
       it('should call estimate data service and return createEstimateFailed in case of an error', (done) => {
@@ -317,7 +304,6 @@ describe('HcuiEstimatesEffects', () => {
           projectInfo: undefined,
           templateEstimateId: 'estimateId',
           costumerForest: 'costumerForestId',
-          supportMoreWBS: false,
         } as EstimateToCreate;
 
         estimatesFacade.estimateToCreate$ = of(estimateToCreate);
