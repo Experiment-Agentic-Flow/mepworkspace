@@ -1,8 +1,11 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AnnotationsService } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { ExportProcessor } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { DownloadUtils } from '@hcworkspace/shared/utilities/download';
@@ -15,13 +18,16 @@ import { ExportService, lib } from './export.service';
 
 describe('ExportService', () => {
   let canvas: fabric.Canvas;
+
   let annotationsService: AnnotationsService;
-  let drawingsFacade: DrawingsFacade;
   let downloadUtils: DownloadUtils;
+  let drawingsFacade: DrawingsFacade;
+  let estimatesApi: EstimatesApi;
   let exportProcessor: ExportProcessor;
+  let pdfAnnotator: PdfAnnotator;
   let pdfLoader: PdfLoader;
   let pdfUtils: PdfUtils;
-  let pdfAnnotator: PdfAnnotator;
+
   let mockAllDrawings: Drawing[];
   let mockAnnotationGroups: AnnotationGroup[];
   let jsPdfDoc: jsPDF;
@@ -63,6 +69,10 @@ describe('ExportService', () => {
     drawingsFacade = MockService(DrawingsFacade, { allActiveAndInactiveDrawings$: of(mockAllDrawings) });
     spyOnAllFunctions(drawingsFacade);
 
+    estimatesApi = MockService(EstimatesApi, {
+      selectedEstimate: signal({ name: 'Test Estimate Name' } as Estimate),
+    });
+
     exportProcessor = MockService(ExportProcessor);
     spyOnAllFunctions(exportProcessor);
     (exportProcessor.createCanvasForExport as jest.Mock).mockReturnValue(Promise.resolve(canvas));
@@ -94,12 +104,13 @@ describe('ExportService', () => {
       providers: [
         ExportService,
         { provide: AnnotationsService, useValue: annotationsService },
-        { provide: DrawingsFacade, useValue: drawingsFacade },
         { provide: DownloadUtils, useValue: downloadUtils },
+        { provide: DrawingsFacade, useValue: drawingsFacade },
+        { provide: EstimatesApi, useValue: estimatesApi },
         { provide: ExportProcessor, useValue: exportProcessor },
+        { provide: PdfAnnotator, useValue: pdfAnnotator },
         { provide: PdfLoader, useValue: pdfLoader },
         { provide: PdfUtils, useValue: pdfUtils },
-        { provide: PdfAnnotator, useValue: pdfAnnotator },
       ],
     });
   });
@@ -114,13 +125,14 @@ describe('ExportService', () => {
       beforeEach(() => {
         jest.spyOn(lib, 'saveAs').mockImplementation();
       });
+
       it('should export canvas to jpeg and save the zip when the drawings are not of type pdf', async () => {
         const drawing1 = { id: 'drawing-1', name: 'drawing-1-name', pngPath: 'drawing-1.png' } as Drawing;
         const drawing2 = { id: 'drawing-2', name: 'drawing-2-name', pngPath: 'drawing-2.png' } as Drawing;
         drawingsFacade.allActiveAndInactiveDrawings$ = of([drawing1, drawing2] as Drawing[]);
         const service = TestBed.inject(ExportService);
 
-        await service.exportDrawings(['drawing-1', 'drawing-2'], 'test-estimate');
+        await service.exportDrawings(['drawing-1', 'drawing-2'], { includeVerticalLengths: true });
 
         const mocksX = (exportProcessor.createCanvasForExport as jest.Mock).mock;
         const mocksY = (canvas.dispose as jest.Mock).mock;
@@ -128,11 +140,15 @@ describe('ExportService', () => {
         for (let i = 0; i < mocksX.calls.length; i++) {
           expect(mocksX.invocationCallOrder[i]).toBeLessThan(mocksY.invocationCallOrder[i]);
         }
-        expect(exportProcessor.createCanvasForExport).toHaveBeenCalledWith(drawing1, mockAnnotationGroups);
-        expect(exportProcessor.createCanvasForExport).toHaveBeenCalledWith(drawing2, mockAnnotationGroups);
+        expect(exportProcessor.createCanvasForExport).toHaveBeenCalledWith(drawing1, mockAnnotationGroups, {
+          includeVerticalLengths: true,
+        });
+        expect(exportProcessor.createCanvasForExport).toHaveBeenCalledWith(drawing2, mockAnnotationGroups, {
+          includeVerticalLengths: true,
+        });
         expect(exportProcessor.exportCanvasToPdf).toHaveBeenCalledWith(canvas);
         expect(jsPdfDoc.output).toHaveBeenCalled();
-        expect(lib.saveAs).toHaveBeenCalled();
+        expect(lib.saveAs).toHaveBeenCalledWith(expect.anything(), 'Test Estimate Name.zip');
       });
 
       it('should export canvas to pdf and save the zip when the drawings are of type pdf', async () => {
@@ -147,16 +163,20 @@ describe('ExportService', () => {
         jest.spyOn(pdfAnnotator, 'annotatePdf').mockReturnValue(Promise.resolve(blob));
         const service = TestBed.inject(ExportService);
 
-        await service.exportDrawings(['drawing-1', 'drawing-2'], 'test-estimate');
+        await service.exportDrawings(['drawing-1', 'drawing-2'], { includeVerticalLengths: true });
 
-        expect(exportProcessor.getAnnotationsImage).toHaveBeenCalledWith(drawing1, mockAnnotationGroups, dimensions);
-        expect(exportProcessor.getAnnotationsImage).toHaveBeenCalledWith(drawing2, mockAnnotationGroups, dimensions);
+        expect(exportProcessor.getAnnotationsImage).toHaveBeenCalledWith(drawing1, mockAnnotationGroups, dimensions, {
+          includeVerticalLengths: true,
+        });
+        expect(exportProcessor.getAnnotationsImage).toHaveBeenCalledWith(drawing2, mockAnnotationGroups, dimensions, {
+          includeVerticalLengths: true,
+        });
         expect(pdfAnnotator.annotatePdf).toHaveBeenCalledWith(drawing1.pdfPath, annotationsImage);
         expect(pdfAnnotator.annotatePdf).toHaveBeenCalledWith(drawing2.pdfPath, annotationsImage);
         expect(mockZipObj.file).toHaveBeenCalledTimes(2);
         expect(mockZipObj.file).toHaveBeenCalledWith('drawing-1-name.pdf', blob);
         expect(mockZipObj.file).toHaveBeenCalledWith('drawing-2-name.pdf', blob);
-        expect(lib.saveAs).toHaveBeenCalled();
+        expect(lib.saveAs).toHaveBeenCalledWith(expect.anything(), 'Test Estimate Name.zip');
       });
 
       it('should throw "missing blob output" error when the document cannot return a blob', async () => {
@@ -166,7 +186,7 @@ describe('ExportService', () => {
         (jsPdfDoc.output as jest.Mock).mockReturnValue(undefined);
         const service = TestBed.inject(ExportService);
 
-        await service.exportDrawings(['drawing-1', 'drawing-2'], 'test-estimate');
+        await service.exportDrawings(['drawing-1', 'drawing-2'], { includeVerticalLengths: true });
 
         const mocksX = (exportProcessor.createCanvasForExport as jest.Mock).mock;
         const mocksY = (canvas.dispose as jest.Mock).mock;
@@ -174,12 +194,16 @@ describe('ExportService', () => {
         for (let i = 0; i < mocksX.calls.length; i++) {
           expect(mocksX.invocationCallOrder[i]).toBeLessThan(mocksY.invocationCallOrder[i]);
         }
-        expect(exportProcessor.createCanvasForExport).toHaveBeenCalledWith(drawing1, mockAnnotationGroups);
-        expect(exportProcessor.createCanvasForExport).toHaveBeenCalledWith(drawing2, mockAnnotationGroups);
+        expect(exportProcessor.createCanvasForExport).toHaveBeenCalledWith(drawing1, mockAnnotationGroups, {
+          includeVerticalLengths: true,
+        });
+        expect(exportProcessor.createCanvasForExport).toHaveBeenCalledWith(drawing2, mockAnnotationGroups, {
+          includeVerticalLengths: true,
+        });
         expect(exportProcessor.exportCanvasToPdf).toHaveBeenCalledWith(canvas);
         expect(jsPdfDoc.output).toHaveBeenCalled();
         expect(jsPdfDoc.save).toHaveBeenCalled();
-        expect(lib.saveAs).toHaveBeenCalled();
+        expect(lib.saveAs).toHaveBeenCalledWith(expect.anything(), 'Test Estimate Name.zip');
       });
 
       it('should export canvas to pdf when drawing is of type pdf and export canvas to jpeg when drawing is not of type pdf and save the zip', async () => {
@@ -194,22 +218,26 @@ describe('ExportService', () => {
         jest.spyOn(pdfAnnotator, 'annotatePdf').mockReturnValue(Promise.resolve(blob));
         const service = TestBed.inject(ExportService);
 
-        await service.exportDrawings(['drawing-1', 'drawing-2'], 'test-estimate');
+        await service.exportDrawings(['drawing-1', 'drawing-2'], { includeVerticalLengths: true });
 
         // expects pdf
-        expect(exportProcessor.getAnnotationsImage).toHaveBeenCalledWith(drawing1, mockAnnotationGroups, dimensions);
+        expect(exportProcessor.getAnnotationsImage).toHaveBeenCalledWith(drawing1, mockAnnotationGroups, dimensions, {
+          includeVerticalLengths: true,
+        });
         expect(pdfAnnotator.annotatePdf).toHaveBeenCalledWith(drawing1.pdfPath, annotationsImage);
         expect(mockZipObj.file).toHaveBeenCalledWith('drawing-1-name.pdf', blob);
 
         // expects png
-        expect(exportProcessor.createCanvasForExport).toHaveBeenCalledWith(drawing2, mockAnnotationGroups);
+        expect(exportProcessor.createCanvasForExport).toHaveBeenCalledWith(drawing2, mockAnnotationGroups, {
+          includeVerticalLengths: true,
+        });
         expect(exportProcessor.exportCanvasToPdf).toHaveBeenCalledWith(canvas);
         expect(jsPdfDoc.output).toHaveBeenCalled();
         expect(mockZipObj.file).toHaveBeenCalledWith('drawing-2-name.pdf', 'document-output');
 
         // expects zip
         expect(mockZipObj.file).toHaveBeenCalledTimes(2);
-        expect(lib.saveAs).toHaveBeenCalled();
+        expect(lib.saveAs).toHaveBeenCalledWith(expect.anything(), 'Test Estimate Name.zip');
       });
 
       it('should export canvas to pdf when drawing is of type pdf and export canvas to jpeg when drawing is not of type pdf and not save the zip when zip fails', async () => {
@@ -227,16 +255,20 @@ describe('ExportService', () => {
         });
         const service = TestBed.inject(ExportService);
 
-        await service.exportDrawings(['drawing-1', 'drawing-2'], 'test-estimate');
+        await service.exportDrawings(['drawing-1', 'drawing-2'], { includeVerticalLengths: true });
 
         // expects pdf
-        expect(exportProcessor.getAnnotationsImage).toHaveBeenCalledWith(drawing1, mockAnnotationGroups, dimensions);
+        expect(exportProcessor.getAnnotationsImage).toHaveBeenCalledWith(drawing1, mockAnnotationGroups, dimensions, {
+          includeVerticalLengths: true,
+        });
         expect(pdfAnnotator.annotatePdf).toHaveBeenCalledWith(drawing1.pdfPath, annotationsImage);
         expect(mockZipObj.file).toHaveBeenCalledWith('drawing-1-name.pdf', blob);
         expect(downloadUtils.downloadBlob).toHaveBeenCalledWith(blob, 'drawing-1-name.pdf');
 
         // expects png
-        expect(exportProcessor.createCanvasForExport).toHaveBeenCalledWith(drawing2, mockAnnotationGroups);
+        expect(exportProcessor.createCanvasForExport).toHaveBeenCalledWith(drawing2, mockAnnotationGroups, {
+          includeVerticalLengths: true,
+        });
         expect(exportProcessor.exportCanvasToPdf).toHaveBeenCalledWith(canvas);
         expect(jsPdfDoc.output).toHaveBeenCalled();
         expect(mockZipObj.file).toHaveBeenCalledWith('drawing-2-name.pdf', 'document-output');
@@ -244,7 +276,7 @@ describe('ExportService', () => {
 
         // expects zip
         expect(mockZipObj.file).toHaveBeenCalledTimes(2);
-        expect(lib.saveAs).toHaveBeenCalled();
+        expect(lib.saveAs).toHaveBeenCalledWith(expect.anything(), 'Test Estimate Name.zip');
       });
 
       it('should include drawing number into exported file names', async () => {
@@ -273,7 +305,7 @@ describe('ExportService', () => {
 
         const service = TestBed.inject(ExportService);
 
-        await service.exportDrawings(['drawing-1', 'drawing-2'], 'test-estimate');
+        await service.exportDrawings(['drawing-1', 'drawing-2'], { includeVerticalLengths: true });
 
         expect(mockZipObj.file).toHaveBeenCalledWith('drawing-1-number - drawing-1-name.pdf', blob);
         expect(mockZipObj.file).toHaveBeenCalledWith('drawing-2-number - drawing-2-name.pdf', blob);
@@ -292,9 +324,11 @@ describe('ExportService', () => {
         jest.spyOn(pdfAnnotator, 'annotatePdf').mockReturnValue(Promise.resolve(blob));
         const service = TestBed.inject(ExportService);
 
-        await service.exportDrawings(['drawing-1'], 'test-estimate');
+        await service.exportDrawings(['drawing-1'], { includeVerticalLengths: true });
 
-        expect(exportProcessor.getAnnotationsImage).toHaveBeenCalledWith(drawing1, mockAnnotationGroups, dimensions);
+        expect(exportProcessor.getAnnotationsImage).toHaveBeenCalledWith(drawing1, mockAnnotationGroups, dimensions, {
+          includeVerticalLengths: true,
+        });
         expect(pdfAnnotator.annotatePdf).toHaveBeenCalledWith(drawing1.pdfPath, annotationsImage);
         expect(downloadUtils.downloadBlob).toHaveBeenCalledWith(blob, 'drawing-1-name.pdf');
       });
@@ -304,9 +338,11 @@ describe('ExportService', () => {
         drawingsFacade.allActiveAndInactiveDrawings$ = of([drawing1] as Drawing[]);
         const service = TestBed.inject(ExportService);
 
-        await service.exportDrawings(['drawing-1'], 'test-estimate');
+        await service.exportDrawings(['drawing-1'], { includeVerticalLengths: true });
 
-        expect(exportProcessor.createCanvasForExport).toHaveBeenCalledWith(drawing1, mockAnnotationGroups);
+        expect(exportProcessor.createCanvasForExport).toHaveBeenCalledWith(drawing1, mockAnnotationGroups, {
+          includeVerticalLengths: true,
+        });
         expect(exportProcessor.exportCanvasToPdf).toHaveBeenCalledWith(canvas);
         expect(exportProcessor.exportCanvasToPdf).toHaveBeenCalledBefore(canvas.dispose as jest.Mock);
         expect(jsPdfDoc.save).toHaveBeenCalled();
@@ -318,9 +354,11 @@ describe('ExportService', () => {
         jest.spyOn(pdfUtils, 'getDimensions').mockReturnValue(Promise.reject(Error('💣')));
         const service = TestBed.inject(ExportService);
 
-        await service.exportDrawings(['drawing-1'], 'test-estimate');
+        await service.exportDrawings(['drawing-1'], { includeVerticalLengths: true });
 
-        expect(exportProcessor.createCanvasForExport).toHaveBeenCalledWith(drawing1, mockAnnotationGroups);
+        expect(exportProcessor.createCanvasForExport).toHaveBeenCalledWith(drawing1, mockAnnotationGroups, {
+          includeVerticalLengths: true,
+        });
         expect(exportProcessor.exportCanvasToPdf).toHaveBeenCalledWith(canvas);
         expect(exportProcessor.exportCanvasToPdf).toHaveBeenCalledBefore(canvas.dispose as jest.Mock);
         expect(jsPdfDoc.save).toHaveBeenCalled();
@@ -331,9 +369,11 @@ describe('ExportService', () => {
         drawingsFacade.allActiveAndInactiveDrawings$ = of([drawing1] as Drawing[]);
         const service = TestBed.inject(ExportService);
 
-        await service.exportDrawings(['drawing-1'], 'test-estimate');
+        await service.exportDrawings(['drawing-1'], { includeVerticalLengths: true });
 
-        expect(exportProcessor.createCanvasForExport).toHaveBeenCalledWith(drawing1, mockAnnotationGroups);
+        expect(exportProcessor.createCanvasForExport).toHaveBeenCalledWith(drawing1, mockAnnotationGroups, {
+          includeVerticalLengths: true,
+        });
         expect(exportProcessor.exportCanvasToPdf).toHaveBeenCalledWith(canvas);
         expect(exportProcessor.exportCanvasToPdf).toHaveBeenCalledBefore(canvas.dispose as jest.Mock);
         expect(jsPdfDoc.save).toHaveBeenCalled();
@@ -349,7 +389,7 @@ describe('ExportService', () => {
         drawingsFacade.allActiveAndInactiveDrawings$ = of([drawing1] as Drawing[]);
         const service = TestBed.inject(ExportService);
 
-        await service.exportDrawings(['drawing-1'], 'test-estimate');
+        await service.exportDrawings(['drawing-1'], { includeVerticalLengths: true });
 
         expect(exportProcessor.exportCanvasToPdf).toHaveBeenCalledBefore(canvas.dispose as jest.Mock);
         expect(jsPdfDoc.save).toHaveBeenCalled();
@@ -367,7 +407,7 @@ describe('ExportService', () => {
         pdfLoader.isSupported = false;
         const service = TestBed.inject(ExportService);
 
-        await service.exportDrawings(['drawing-1'], 'test-estimate');
+        await service.exportDrawings(['drawing-1'], { includeVerticalLengths: true });
 
         expect(exportProcessor.exportCanvasToPdf).toHaveBeenCalledBefore(canvas.dispose as jest.Mock);
         expect(jsPdfDoc.save).toHaveBeenCalled();
@@ -383,7 +423,7 @@ describe('ExportService', () => {
         drawingsFacade.allActiveAndInactiveDrawings$ = of([drawing1]);
         const service = TestBed.inject(ExportService);
 
-        await service.exportDrawings(['drawing-1'], 'test-estimate');
+        await service.exportDrawings(['drawing-1'], { includeVerticalLengths: true });
 
         const lastCallArgs = (downloadUtils.downloadBlob as jest.Mock).mock.lastCall;
         const fileName = lastCallArgs[1];
@@ -401,7 +441,8 @@ describe('ExportService', () => {
       expect(exportProcessor.exportCanvasToPdf).toHaveBeenCalledBefore(canvas.dispose as jest.Mock);
       expect(exportProcessor.createCanvasForExport).toHaveBeenCalledWith(
         { id: 'drawing-1', name: 'drawing-1' } as Drawing,
-        [{ id: 'annotation-group-id' } as AnnotationGroup]
+        [{ id: 'annotation-group-id' } as AnnotationGroup],
+        {}
       );
     });
 

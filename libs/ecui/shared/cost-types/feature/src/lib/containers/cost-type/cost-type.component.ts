@@ -3,8 +3,8 @@ import { CosttypesFacade, CosttypeService } from '@hcworkspace/ecui/shared/cost-
 import { Subject, Subscription } from 'rxjs';
 import { takeUntil, filter } from 'rxjs/operators';
 import { CostType as CostTypeVM, CostTypeDto } from '@hcworkspace/ecui/shared/cost-types/model';
-import { TranslocoService } from '@jsverse/transloco';
-import { CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
+import { TranslocoService, TranslocoDirective, TranslocoPipe } from '@jsverse/transloco';
+import { CdkDragDrop, moveItemInArray, CdkDropList, CdkDrag } from '@angular/cdk/drag-drop';
 import {
   SidePanelComponent,
   BsSimpleModalComponent,
@@ -16,14 +16,21 @@ import {
   TitleBarMode,
   EmptyStateData,
   DropdownItem,
+  BreadcrumbComponent,
+  BsDropdownComponent,
+  ComboTitleComponent,
+  EmptyStateComponent,
+  SpinnerComponent,
 } from '@hcworkspace/ecui/ui-common';
-import { FieldUtils, JsonPatch } from '@hcworkspace/ecui/utils-common';
+import { FieldUtils, JsonPatch, NonDeletedPipe } from '@hcworkspace/ecui/utils-common';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { CostTypeTemplates } from '@hcworkspace/ecui/shared/cost-types/model';
-import { EditingCostTypeRow } from '@hcworkspace/ecui/shared/cost-types/feature';
+import { CostTypeRowComponent } from '../../components/cost-type-row/cost-type-row.component';
+import { EditingCostTypeRow } from '../../components/cost-type-row/editing-cost-type-row';
 import { CostCategory } from '@hcworkspace/ecui/shared/cost-types/model';
 import { TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
 import { cloneDeep } from 'lodash';
+
 
 class CostTypeQueueElement {
   row: EditingCostTypeRow;
@@ -38,7 +45,7 @@ class CostTypeQueueElement {
   selector: 'twineworkspace-costtypetable',
   templateUrl: './cost-type.component.html',
   styleUrls: ['./cost-type.component.scss'],
-  standalone: false
+  imports: [TranslocoDirective, ComboTitleComponent, BreadcrumbComponent, BsDropdownComponent, CdkDropList, CdkDrag, CostTypeRowComponent, EmptyStateComponent, SpinnerComponent, NonDeletedPipe, TranslocoPipe]
 })
 export class CostTypeTableComponent implements OnInit, OnDestroy {
   private translationLanguageChanged: TranslationLanguageChanged;
@@ -66,7 +73,7 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
   @ViewChild('costTypeCantDeleteModal') costTypeCantDeleteModal: BsSimpleModalComponent;
 
   disableRowsExceptEditRow(costType: CostTypeVM) {
-    return this.allCostTypes.any((ct) => ct.costType.id !== costType.id);
+    return this.allCostTypes.some((ct) => ct.costType.id !== costType.id);
   }
 
   constructor(
@@ -294,7 +301,7 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
   }
 
   get hasCostTypeError(): boolean {
-    return this.allCostTypes.any(
+    return this.allCostTypes.some(
       (costType) =>
         costType.pendingRestore ||
         (!costType.costType.isDeleted &&
@@ -320,7 +327,7 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
   }
 
   get addButtonIsDisabled(): boolean {
-    return this.allCostTypes.any((ct) => ! ct.costType.id);
+    return this.allCostTypes.some((ct) => ! ct.costType.id);
   }
 
   // a FIFO queue for processing changes to cost type orders
@@ -438,21 +445,7 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
   }
 
   setUpCostTypes(costTypes: CostTypeDto[]) {
-    if (costTypes && costTypes.length > 0) {
-      // fix old cost types for crews and equipment
-      costTypes.forEach((ct) => {
-        if (ct.costCategory == CostCategory.Labor && ! ct.displayNameCode) 
-          ct.displayNameCode = "Crew";
-        if (ct.costCategory == CostCategory.Labor && ! ct.displayNameLabEqDatabaseName)
-          ct.displayNameLabEqDatabaseName = "Database Name";
-        if (ct.costCategory == CostCategory.Labor && ! ct.displayNameLabEqRateTableName)
-          ct.displayNameLabEqRateTableName = "Rate Table Name";
-        if (ct.costCategory == CostCategory.Labor && ! ct.displayNameLabEqRateTableColumnName)
-          ct.displayNameLabEqRateTableColumnName = "Rate Table Column Name";
-        if (ct.costCategory == CostCategory.Equipment && ! ct.displayNameCode) 
-          ct.displayNameCode = "Equipment Code";
-      });
-
+    if (costTypes && costTypes.length > 0) {      
       if (this.allCostTypes != undefined && this.allCostTypes.length > 0) {
         const deletedCostTypes: EditingCostTypeRow[] = [];
         this.allCostTypes

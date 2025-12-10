@@ -17,6 +17,11 @@ export interface GridLocalStorageOptions {
  * Creates customSave function for grid state storing with UserSettingsApi
  * @param options Configuration for state storing
  * @returns Function to save grid state to user settings
+ * @remarks 
+ *  This will be removed (from mep-grid) in the very near future as it violates the responsibilities of this shared UI library.
+ *  Saving preferences should be scoped to consumers of mep-grid not by mep-grid itself. Additionally, the implementation is dependent
+ *  on the UserSettingsApi which is not a dependency that wants to be introduced into this library. We can create an opinionated re-usable helper 
+ *  elsewhere in the workspace that can be passed to mep-grid instead.
  */
 export function createCustomSave(options: GridStateStoringOptions) {
   return (state: any) => {
@@ -51,13 +56,41 @@ export function createCustomSave(options: GridStateStoringOptions) {
 }
 
 /**
+ * Recursively extracts dataField from columns and their sub-columns
+ * @param columns Array of columns to extract dataFields from
+ * @returns Array of dataField
+ */
+function extractDataFields(columns: any[]) {
+  const dataFields: string[] = [];
+
+  for (const col of columns) {
+    dataFields.push(col.dataField);
+
+    // Recursively process sub-columns if they exist
+    if (col.columns && Array.isArray(col.columns)) {
+      dataFields.push(...extractDataFields(col.columns));
+    }
+  }
+
+  return dataFields;
+}
+
+/**
  * Creates customLoad function for grid state storing with UserSettingsApi
  * @param options Configuration for state storing
  * @returns Function to load grid state from user settings
  */
-export function createCustomLoad(options: GridStateStoringOptions) {
+export function createCustomLoad(options: GridStateStoringOptions, columns?: any[]) {
   return () => {
-    return options.userSettingsApi.userSettings()?.[options.storageKey];
+    {
+      const userSettings = options.userSettingsApi.userSettings()?.[options.storageKey];
+
+      if (columns && extractDataFields(columns).length !== userSettings?.columns?.length) {
+        return undefined;
+      }
+
+      return userSettings;
+    }
   };
 }
 

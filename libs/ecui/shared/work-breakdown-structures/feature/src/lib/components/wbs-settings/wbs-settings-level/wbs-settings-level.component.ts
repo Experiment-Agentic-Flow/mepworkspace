@@ -1,5 +1,5 @@
 import { Component, Input, ViewChild, Output, EventEmitter } from '@angular/core';
-import { TranslocoService } from '@jsverse/transloco';
+import { TranslocoService, TranslocoDirective } from '@jsverse/transloco';
 import { HierarchyLevel, WbsCreationComponentConsts } from '../../../wbs-model';
 import { TextInputComponent } from '@hcworkspace/ecui/ui-common';
 import { FieldUtils } from '@hcworkspace/ecui/utils-common';
@@ -8,7 +8,7 @@ import { FieldUtils } from '@hcworkspace/ecui/utils-common';
   selector: 'twineworkspace-wbssettingslevel',
   templateUrl: './wbs-settings-level.component.html',
   styleUrls: ['./wbs-settings-level.component.scss'],
-  standalone: false
+  imports: [TranslocoDirective, TextInputComponent]
 })
 export class WbsSettingsLevelComponent {
   @Input('hierarchyLevel') set setHierarchyLevel(value: HierarchyLevel) {

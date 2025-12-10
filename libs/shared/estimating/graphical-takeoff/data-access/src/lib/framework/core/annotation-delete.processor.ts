@@ -24,7 +24,6 @@ import ActiveCanvas from '../+state/active-canvas';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import { SelectionRectangleService } from '../../services/selection-rectangle.service';
 import AnnotationSaveProcessor from './annotation-save-processor';
-import { AnnotationReverter } from './annotation.reverter';
 import Connection from './connection';
 import Selector from './selector';
 import Utilities from './utilities';
@@ -35,7 +34,6 @@ import { ObjectUtils } from './utilities.object';
 })
 export class AnnotationDeleteProcessor {
   constructor(
-    private annotationReverter: AnnotationReverter,
     private annotationsApi: AnnotationsApi,
     private connection: Connection,
     private annotationSaveProcessor: AnnotationSaveProcessor,
@@ -82,6 +80,7 @@ export class AnnotationDeleteProcessor {
       (tool.name === AnnotationGroupType.areaTakeoff ||
         tool.name === AnnotationGroupType.polygon ||
         tool.name === AnnotationGroupType.polygonWorkspace ||
+        tool.name === AnnotationGroupType.avoidanceArea ||
         tool.name === AnnotationGroupType.lengthTakeoff ||
         tool.name === AnnotationGroupType.lineHighlighter)
     ) {
@@ -133,7 +132,7 @@ export class AnnotationDeleteProcessor {
     });
 
     if (!canDelete) {
-      this.annotationReverter.revert();
+      this.sharedGraphicalTakeoffFacade.reloadAnnotationsOnCanvas();
       return false;
     }
 
@@ -158,15 +157,12 @@ export class AnnotationDeleteProcessor {
       });
 
       this.annotationSaveProcessor.saveAnnotationObjects(updatedGroup, {
-        isNew: false,
-        notify: true,
-        context: null,
         annotationsToDeleteInfo,
         actionType: ActionType.deleteAnnotations,
       });
     } else {
       if (objects[0]?.takeoffId) {
-        this.annotationReverter.revert();
+        this.sharedGraphicalTakeoffFacade.reloadAnnotationsOnCanvas();
       }
       this.annotationsApi.handleGroupDeletion(objects[0].groupId);
     }
@@ -178,8 +174,6 @@ export class AnnotationDeleteProcessor {
       this.annotationSaveProcessor.updateAndSaveCollidingObjects(objects[0], ActionType.deleteWorkspace);
     }
 
-    this.annotationReverter.clearObjectsToRevert();
-
     return true;
   }
 
@@ -189,7 +183,8 @@ export class AnnotationDeleteProcessor {
       groupType === AnnotationGroupType.dimension ||
       groupType === AnnotationGroupType.arrow ||
       groupType === AnnotationGroupType.areaTakeoff ||
-      groupType === AnnotationGroupType.polygon
+      groupType === AnnotationGroupType.polygon ||
+      groupType === AnnotationGroupType.avoidanceArea
     ) {
       removeGroup = true;
     }
@@ -206,7 +201,6 @@ export class AnnotationDeleteProcessor {
 
     if (removeGroup === true) {
       connectedObjects.forEach((obj) => {
-        this.annotationReverter.registerObjectToRevert(obj);
         objectsToDelete.push(obj);
         ObjectUtils.destroy(obj);
       });
@@ -254,7 +248,6 @@ export class AnnotationDeleteProcessor {
       }
     }
 
-    this.annotationReverter.registerObjectToRevert(object);
     objectsToDelete.push(object);
     ObjectUtils.destroy(object);
 
@@ -368,13 +361,11 @@ export class AnnotationDeleteProcessor {
     if (!objToReconnectTo) {
       return;
     }
-    this.annotationReverter.registerObjectToRevert(objToReconnectTo);
 
     this.deleteLine(context, connectionToDelete.line.id);
 
     connectionsToReconnect.forEach((connectionToReconnect) => {
       const lineToReconnect = connectionToReconnect.line;
-      this.annotationReverter.registerObjectToRevert(lineToReconnect);
 
       this.connection.connect(objToReconnectTo, [connectionToReconnect]);
 
@@ -388,11 +379,9 @@ export class AnnotationDeleteProcessor {
   private deleteLine(context: DeletionContext, lineId: string) {
     context.connectedObjects.forEach((obj) => {
       if (obj.type === AnnotationType.line && obj.id === lineId) {
-        this.annotationReverter.registerObjectToRevert(obj);
         context.objectsToDelete.push(obj);
         ObjectUtils.destroy(obj);
       } else if (obj.type === AnnotationType.circle && 'connectionIds' in obj) {
-        this.annotationReverter.registerObjectToRevert(obj);
         Connection.disconnect(obj, lineId);
       }
     });
@@ -403,7 +392,8 @@ export class AnnotationDeleteProcessor {
       'groupType' in obj &&
       ((obj.groupType === MiscFabricGroupType.polygonWorkspaceCircle &&
         obj.type === MiscFabricType.polygonWorkspaceCircle) ||
-        (obj.groupType === MiscFabricGroupType.polygonCircle && obj.type === MiscFabricType.polygonCircle))
+        (obj.groupType === MiscFabricGroupType.polygonCircle && obj.type === MiscFabricType.polygonCircle) ||
+        (obj.groupType === MiscFabricGroupType.avoidanceAreaCircle && obj.type === MiscFabricType.avoidanceAreaCircle))
     );
   }
 }

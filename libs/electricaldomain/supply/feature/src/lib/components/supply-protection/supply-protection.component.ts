@@ -65,7 +65,7 @@ export class SupplyProtectionComponent implements OnInit, OnDestroy {
   }
   
   onRemoveDevice(deviceType: CircuitProtectionDeviceType): void {
-    this.protectivedeviceFacade.removeDevice(deviceType);
+    this.protectivedeviceFacade.removeDevice(this.projectId, this.supplyId, this.locationId, deviceType);
   }
 
   saveSupplyProtection(): void {

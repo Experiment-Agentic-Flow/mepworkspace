@@ -243,5 +243,53 @@
     "scaleClose": "Close",
     "scaleDoNotShowAgain": "Don't show again",
     "editDrawingAIScaleDetectionFailed": "Failed to update the scale detection status"
+  },
+  "downloadDrawings": {
+    "downloadDrawings": "Download Drawings",
+    "selectDetailsToInclude": "Select which details you would like to include in the downloaded drawings.",
+    "horizontalLengths": "Horizontal lengths",
+    "verticalLengths": "Vertical lengths",
+    "cancel": "Cancel",
+    "download": "Download"
+  },
+  "schedules": {
+    "title": "Scan schedules",
+    "description": "Select an uploaded drawing and highlight the schedules to automatically count items. Scanned schedules can be utilized to create Auto Count items via Auto takeoff.",
+    "processSchedulesButtonText": "Done"
+  },
+  "scheduleCategories": {
+    "communications": "Communications",
+    "conduitsAndRaceways": "Conduits and Raceways",
+    "controlsAndSensors": "Controls and Sensors",
+    "dampers": "Dampers",
+    "ductwork": "Ductwork",
+    "expansionTanks": "Expansion Tanks",
+    "fansAndBlowers": "Fans and Blowers",
+    "filters": "Filters",
+    "fireAlarm": "Fire Alarm",
+    "fireProtectionSystems": "Fire Protection Systems",
+    "fittings": "Fittings",
+    "grillesAndDiffusers": "Grilles and Diffusers",
+    "heatExchangers": "Heat Exchangers",
+    "hvacSystems": "HVAC Systems",
+    "insulation": "Insulation",
+    "lightingFixtures": "Lighting Fixtures",
+    "mechanicalEquipment": "Mechanical Equipment",
+    "meters": "Meters",
+    "motorizedAndHVACEquipment": "Motorized and HVAC Equipment",
+    "motorsAndControls": "Motors and Controls",
+    "outletsAndReceptacles": "Outlets and Receptacles",
+    "pipingSystems": "Piping Systems",
+    "plumbingFixtures": "Plumbing Fixtures",
+    "powerDistributionEquipment": "Power Distribution Equipment",
+    "pumps": "Pumps",
+    "security": "Security",
+    "switchesAndSensors": "Switches and Sensors",
+    "tanksAndStorage": "Tanks and Storage",
+    "terminalUnits": "Terminal Units",
+    "trapsAndDrains": "Traps and Drains",
+    "valves": "Valves",
+    "ventsAndLouvers": "Vents and Louvers",
+    "uncategorized": "Uncategorised"
   }
 }

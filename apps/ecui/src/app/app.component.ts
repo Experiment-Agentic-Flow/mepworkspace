@@ -1,5 +1,5 @@
 import { Location } from '@angular/common';
-import { Component, HostListener, inject, OnInit, OnDestroy, Renderer2 } from '@angular/core';
+import { Component, HostListener, inject, OnInit, OnDestroy, Renderer2, signal } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import { EstimatesFacade, MEPEstimateDto, SharedEstimateService } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { Estimate } from '@hcworkspace/ecui/shared/estimates/feature';
@@ -31,7 +31,7 @@ import { AppState, Storage } from './+state/app.reducer';
 import { Store } from '@ngrx/store';
 
 validateDevExtremeLicense();
-validateWijmoLicense(environment);
+validateWijmoLicense();
 
 class FeatureMenuItem {
   text: string;
@@ -72,7 +72,7 @@ export class AppComponent implements OnInit, OnDestroy {
   drawingsURL = '/drawings';
   graphicalTakeoffURL = '/graphical-takeoff';
   settingsURL = '/settings';
-  isMenuExpanded = true;
+  isMenuExpanded = signal(true);
   menuWidths = ['256px', '52px'];
   menuWidth = this.menuWidths[0];
 
@@ -99,7 +99,7 @@ export class AppComponent implements OnInit, OnDestroy {
   companyName: string;
   private unsubscribe = new Subject<void>();
 
-  titleBarItem: TitleBarItem;
+  titleBarItem = signal<TitleBarItem | undefined>(undefined);
   allTitleBarItems: TitleBarItem[];
 
   idleTimeout: number = 0;
@@ -113,13 +113,16 @@ export class AppComponent implements OnInit, OnDestroy {
   dropPanelLabelSwitchItem = '';
 
   clickMenuExpandCollapse() {
-    this.navigationFacade.setIsSidebarExpanded(!this.isMenuExpanded);
+    this.navigationFacade.setIsSidebarExpanded(!this.isMenuExpanded());
   }
 
   //toggle menu width
   navMenuWidth() {
-    if (this.isMenuExpanded) this.menuWidth = this.menuWidths[0];
-    else this.menuWidth = this.menuWidths[1];
+    if (this.isMenuExpanded()) {
+      this.menuWidth = this.menuWidths[0];
+    } else { 
+      this.menuWidth = this.menuWidths[1];
+    }
   }
 
   @HostListener('window:beforeunload', ['$event'])
@@ -186,11 +189,7 @@ export class AppComponent implements OnInit, OnDestroy {
         const activeEstimate = this.allEstimates.find((estimate) => estimate.id === estimateIdFromUrl);
         this.multiWindowManager.registerAsChild(estimateIdFromUrl);
 
-        // Reset titleBarItem
-        this.titleBarItem = undefined;
-        setTimeout(() => {
-          this.titleBarItem = { id: activeEstimate.id, name: activeEstimate.name };
-        }, 0);
+        this.titleBarItem.set({ id: activeEstimate.id, name: activeEstimate.name });
 
         this.showRightNavMenu = false;
       } else if (event.url === this.graphicalTakeoffURL || event.url === this.settingsURL) {
@@ -216,7 +215,9 @@ export class AppComponent implements OnInit, OnDestroy {
         this.featureMenuItems.remove(drawingsMenu);
       }
 
-      if (this.titleBarService.titleBarMode === TitleBarMode.Estimate) this.setTitleBarItem(undefined);
+      if (this.titleBarService.titleBarMode === TitleBarMode.Estimate) {
+        this.setTitleBarItem(undefined)
+      };
     });
   }
 
@@ -249,9 +250,8 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   titleBarItemNameChange(nameAndId: { id: string; name: string }): TitleBarItem {
-    this.titleBarItem = undefined;
     if (this.allTitleBarItems && nameAndId) {
-      const me = this.allTitleBarItems.firstOrDefault((dto) => dto.id === nameAndId.id);
+      const me = this.allTitleBarItems.find((dto) => dto.id === nameAndId.id);
       if (me) {
         me.name = nameAndId.name;
       }
@@ -358,14 +358,14 @@ export class AppComponent implements OnInit, OnDestroy {
           this.router.navigate([ROUTE_PATHS.ACCESS_FORBIDDEN]);
         }
 
-      const selectedMenuItem = this.featureMenuItems.firstOrDefault((mi) => mi.selected === true);
+      const selectedMenuItem = this.featureMenuItems.find((mi) => mi.selected === true);
       if (selectedMenuItem) {
         localStorage.setItem('selectedFeature', selectedMenuItem.link);
       }
     });
 
     this.navigationFacade.isSidebarExpanded$.pipe(takeUntil(this.unsubscribe)).subscribe((isMenuExpand) => {
-      this.isMenuExpanded = isMenuExpand;
+      this.isMenuExpanded.set(isMenuExpand);
       this.navMenuWidth();
     });
 
@@ -383,9 +383,7 @@ export class AppComponent implements OnInit, OnDestroy {
 
     this.titleBarService.titleBarItemName$.pipe(takeUntil(this.unsubscribe)).subscribe((nameAndId) => {
       let titleBarItem = this.titleBarItemNameChange(nameAndId);
-      setTimeout(() => {
-        this.setTitleBarItem(titleBarItem);
-      }, 0);
+      this.setTitleBarItem(titleBarItem);
     });
 
     this.titleBarService.titleBarItem$.pipe(takeUntil(this.unsubscribe)).subscribe((titleBarItem) => {
@@ -403,7 +401,7 @@ export class AppComponent implements OnInit, OnDestroy {
       if (value.event === 'renameEstimate') {
         let estimate: MEPEstimateDto = value.data.estimate;
         this.estimatesFacade.updateEstimate(estimate);
-        this.titleBarItem = { id: estimate.id, name: estimate.name };
+        this.titleBarItem.set({ id: estimate.id, name: estimate.name });
       }
     });
 
@@ -417,7 +415,7 @@ export class AppComponent implements OnInit, OnDestroy {
     });
 
     this.multiWindowManager.multiWindowRelationStatusChanged$.pipe(takeUntil(this.unsubscribe)).subscribe((status) => {
-      let drawingsMenu = this.featureMenuItems.firstOrDefault((mi) => mi.featureName === this.featureName2DTO); // Not available in the graphical takeoff window
+      let drawingsMenu = this.featureMenuItems.find((mi) => mi.featureName === this.featureName2DTO); // Not available in the graphical takeoff window
       if (status.isConnected) {
         if (drawingsMenu && !drawingsMenu.selected) {
           drawingsMenu.selected = true;
@@ -483,13 +481,14 @@ export class AppComponent implements OnInit, OnDestroy {
 
   returnToParent() {
     const titleBarMode = this.titleBarService.titleBarMode;
+    const currentTitleBarItem = this.titleBarItem();
     if (titleBarMode === TitleBarMode.Estimate) {
-      const estimate = this.titleBarItem as Estimate;
+      const estimate = currentTitleBarItem as Estimate;
       if (estimate) {
         this.router.navigate([`/projects/${estimate.projectId}/estimates`]);
       }
     } else if (titleBarMode === TitleBarMode.LabEqRateTable) {
-      const labEqRateTable = this.titleBarItem as LabEqRateTable;
+      const labEqRateTable = currentTitleBarItem as LabEqRateTable;
       if (labEqRateTable) {
         this.router.navigate([`/labor/tables/${labEqRateTable.databaseId}`]);
       }
@@ -505,10 +504,10 @@ export class AppComponent implements OnInit, OnDestroy {
 
   private setTitleBarItem(titleBarItem: TitleBarItem) {
     if (titleBarItem && (this.router.url.includes(titleBarItem.id) || !titleBarItem.id)) {
-      this.titleBarItem = titleBarItem;
+      this.titleBarItem.set(titleBarItem);
     } else {
       this.allTitleBarItems = undefined;
-      this.titleBarItem = undefined;
+      this.titleBarItem.set(undefined);
     }
   }
 
@@ -596,7 +595,7 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   clickMenu(menuId: string, menuLink: string) {
-    const matchMenu = this.featureMenuItems.firstOrDefault((mi) => mi.id == menuId);
+    const matchMenu = this.featureMenuItems.find((mi) => mi.id == menuId);
 
     if (matchMenu) {
       //de-select all
@@ -605,15 +604,15 @@ export class AppComponent implements OnInit, OnDestroy {
       matchMenu.selected = true;
     }
 
-    let match = this.featureMenuItems.firstOrDefault((mi) => mi.id == menuId);
+    let match = this.featureMenuItems.find((mi) => mi.id == menuId);
 
     if (match) {
       localStorage.setItem('selectedFeature', match.link);
       //de-select all
       this.deSelectAll();
       if (this.showRightNavMenu && match.featureName === this.featureName2DTO) {
-        match = this.featureMenuItems.firstOrDefault((mi) => mi.featureName === this.featureNameEstimates);
-        let drawingsMenu = this.featureMenuItems.firstOrDefault((mi) => mi.featureName === this.featureName2DTO);
+        match = this.featureMenuItems.find((mi) => mi.featureName === this.featureNameEstimates);
+        let drawingsMenu = this.featureMenuItems.find((mi) => mi.featureName === this.featureName2DTO);
         if (match) {
           match.selected = true;
         }

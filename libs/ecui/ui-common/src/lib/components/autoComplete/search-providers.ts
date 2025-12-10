@@ -115,7 +115,7 @@ export class NameSearchProvider<T> extends SearchProvider {
 
         // It returns the matched item
         let text = name.toString().trim().trimExtraSpaces();
-        let match = this.items.firstOrDefault(i => i.toString().trim().trimExtraSpaces() === text);
+        let match = this.items.find(i => i.toString().trim().trimExtraSpaces() === text);
         return match;
     }
 
@@ -150,7 +150,7 @@ export class NameSearchProvider<T> extends SearchProvider {
 
     findItem(name: string): NameSearchType<T> {
         const lower = FieldUtils.toLocaleLowerCase(name);
-        return this.items.firstOrDefault(i => FieldUtils.sameLocaleLowerCase(i.toString(), lower));
+        return this.items.find(i => FieldUtils.sameLocaleLowerCase(i.toString(), lower));
     }
 
     // Reload suggestions for showing them all
@@ -226,12 +226,12 @@ export class UnitSearchProvider extends SearchProvider {
     }
 
     findItem(name: string): UnitSearchType {
-        return this.items.firstOrDefault(i => i.toString().includes(name));
+        return this.items.find(i => i.toString().includes(name));
     }
 
     matchItem(name: string): UnitSearchType {
         // It returns the matched item
-        return this.items.firstOrDefault(i => i.toString() ===name);
+        return this.items.find(i => i.toString() ===name);
     }
 
     // Reload suggestions for showing them all
@@ -316,17 +316,17 @@ export class CodeAndNameSearchProvider<T> extends SearchProvider {
   }
 
   findItem(codeOrName: string): CodeAndNameSearchType {
-      return this.items.firstOrDefault(i => i.toString().includes(codeOrName));
+      return this.items.find(i => i.toString().includes(codeOrName));
   }
 
   matchItem(codeAndName: string): CodeAndNameSearchType {
       // It returns the matched item
-      return this.items.firstOrDefault(i => i.toString() === codeAndName);
+      return this.items.find(i => i.toString() === codeAndName);
   }
 
   matchItemCode(code: string): CodeAndNameSearchType {
     // It returns the matched item
-    return this.items.firstOrDefault(i => i.namedValue.code === code);
+    return this.items.find(i => i.namedValue.code === code);
 }
 
   // Reload suggestions for showing them all

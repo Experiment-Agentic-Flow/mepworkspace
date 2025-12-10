@@ -86,11 +86,11 @@ describe('DefaultTwineViews', () => {
         const translation = TestBed.inject(TranslocoService);
         allFields = EstimateFieldsLoader.getEstimateItemFieldInfos(translation, EstimateFieldInfoTemplates.getTemplateFieldsEstimateItems(), costTypes, wbsTypes);
 
-        laborCostType = costTypes.firstOrDefault(ct => ct.isLaborCostType);
-        matCostType = costTypes.firstOrDefault(ct => ct.isMaterialCostType);
-        equipCostType = costTypes.firstOrDefault(ct => ct.isEquipmentCostType);
-        subsCostType = costTypes.firstOrDefault(ct => ct.isSubcontractorCostType);
-        otherCostType = costTypes.firstOrDefault(ct => ct.isOtherCostType);
+        laborCostType = costTypes.find(ct => ct.isLaborCostType);
+        matCostType = costTypes.find(ct => ct.isMaterialCostType);
+        equipCostType = costTypes.find(ct => ct.isEquipmentCostType);
+        subsCostType = costTypes.find(ct => ct.isSubcontractorCostType);
+        otherCostType = costTypes.find(ct => ct.isOtherCostType);
 
         defaultTwineViews = new DefaultTwineViews(translation, allFields, [], [], costTypes, keyWbsType);
     });

@@ -5,7 +5,7 @@ import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-acc
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { CommonModule } from '@angular/common';
 import { DxListModule } from 'devextreme-angular';
-import { EMPTY, of } from 'rxjs';
+import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { MockService } from 'ng-mocks';
 import { SchedulesFacade } from '@hcworkspace/shared/estimating/schedules/data-access';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
@@ -37,10 +37,9 @@ describe('SchedulesDrawingThumbnailsListComponent', () => {
       selectionRectangles: selectionRectanglesSignal
     });
 
-    TestBed.configureTestingModule({
-      declarations: [SchedulesDrawingThumbnailsListComponent],
+    TestBed.configureTestingModule({      
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
-      imports: [CommonModule, DxListModule],
+      imports: [CommonModule, DxListModule, SchedulesDrawingThumbnailsListComponent],
       providers: [
         { provide: DrawingsFacade, useValue: drawingsFacadeMock },
         { provide: SchedulesFacade, useValue: schedulesFacade },
@@ -155,7 +154,7 @@ describe('SchedulesDrawingThumbnailsListComponent', () => {
       expect(component.selectedDrawings).toEqual([]);
     });
 
-    it('should add aiSchedule property to drawings', () => {
+    it('should add aiSchedules property to drawings', () => {
       const mockDrawings = [{ id: '1', numberText: 'A-101', isDigitalDrawing: true } as Drawing];
       const mockSchedules = [<any>{ id: 's1', drawingId: '1', scheduleName: 'Schedule 1' }];
 
@@ -169,11 +168,11 @@ describe('SchedulesDrawingThumbnailsListComponent', () => {
 
       expect(component.drawings.length).toBe(1);
       expect(component.drawings[0].id).toBe('1');
-      expect(component.drawings[0].aiSchedule).toEqual(mockSchedules[0]);
+      expect(component.drawings[0].aiSchedules).toEqual(mockSchedules);
       expect(component.drawings[0].hasAiSchedule).toBe(true);
     });
 
-    it('should set aiSchedule to null when no matching schedule exists', () => {
+    it('should set aiSchedules to null when no matching schedule exists', () => {
       const mockDrawings = [{ id: '1', numberText: 'A-101', isDigitalDrawing: true } as Drawing];
       const mockSchedules = [<any>{ id: 's1', drawingId: '2', scheduleName: 'Schedule 1' }];
 
@@ -187,7 +186,7 @@ describe('SchedulesDrawingThumbnailsListComponent', () => {
 
       expect(component.drawings.length).toBe(1);
       expect(component.drawings[0].id).toBe('1');
-      expect(component.drawings[0].aiSchedule).toBeNull();
+      expect(component.drawings[0].aiSchedules).toBeNull();
       expect(component.drawings[0].hasAiSchedule).toBe(false);
     });
 
@@ -204,7 +203,7 @@ describe('SchedulesDrawingThumbnailsListComponent', () => {
 
       expect(component.drawings.length).toBe(1);
       expect(component.drawings[0].id).toBe('1');
-      expect(component.drawings[0].aiSchedule).toBeNull();
+      expect(component.drawings[0].aiSchedules).toBeNull();
       expect(component.drawings[0].hasAiSchedule).toBe(false);
     });
 
@@ -229,6 +228,236 @@ describe('SchedulesDrawingThumbnailsListComponent', () => {
       expect(component.drawings[1].id).toBe('2');
       expect(component.drawings[1].hasAiSchedule).toBe(false);
     });
+
+    it('should store multiple schedules for a single drawing as an array', () => {
+      const mockDrawings = [{ id: '1', numberText: 'A-101', isDigitalDrawing: true } as Drawing];
+      const mockSchedules = [
+        <any>{ id: 's1', drawingId: '1', scheduleName: 'Schedule 1' },
+        <any>{ id: 's2', drawingId: '1', scheduleName: 'Schedule 2' },
+      ];
+
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      const schedulesFacade = TestBed.inject(SchedulesFacade);
+
+      drawingsFacade.currentActiveDrawings$ = of(mockDrawings);
+      schedulesFacade.aiSchedules$ = of(mockSchedules);
+
+      initComponent();
+
+      expect(component.drawings.length).toBe(1);
+      expect(component.drawings[0].id).toBe('1');
+      expect(component.drawings[0].aiSchedules).toEqual(mockSchedules);
+      expect(component.drawings[0].aiSchedules.length).toBe(2);
+      expect(component.drawings[0].hasAiSchedule).toBe(true);
+    });
+
+    it('should preserve scroll position when drawings are updated', (done) => {
+      const mockDrawings = [
+        { id: '1', numberText: 'A-101', isDigitalDrawing: true } as Drawing,
+        { id: '2', numberText: 'B-101', isDigitalDrawing: true } as Drawing,
+      ];
+      
+      const drawingsSubject = new BehaviorSubject<Drawing[]>(mockDrawings);
+      const schedulesSubject = new BehaviorSubject<any[]>([]);
+      
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      const schedulesFacade = TestBed.inject(SchedulesFacade);
+
+      drawingsFacade.currentActiveDrawings$ = drawingsSubject.asObservable();
+      schedulesFacade.aiSchedules$ = schedulesSubject.asObservable();
+
+      initComponent();
+      fixture.detectChanges();
+
+      const mockScrollTop = 150;
+      const mockScrollToSpy = jest.fn();
+      component.listComponent = {
+        instance: {
+          scrollTop: jest.fn().mockReturnValue(mockScrollTop),
+          scrollTo: mockScrollToSpy,
+        }
+      } as any;
+
+      drawingsSubject.next([
+        { id: '3', numberText: 'C-101', isDigitalDrawing: true } as Drawing,
+      ]);
+
+      setTimeout(() => {
+        expect(mockScrollToSpy).toHaveBeenCalledWith(mockScrollTop);
+        done();
+      }, 20);
+    });
+  });
+
+  describe('preserveScrollPosition', () => {
+    it('should retrieve and restore scroll position using requestAnimationFrame', (done) => {
+      initComponent();
+
+      const mockScrollTop = 250;
+      const mockScrollToSpy = jest.fn();
+      const mockScrollTopGetter = jest.fn().mockReturnValue(mockScrollTop);
+
+      component.listComponent = {
+        instance: {
+          scrollTop: mockScrollTopGetter,
+          scrollTo: mockScrollToSpy,
+        }
+      } as any;
+
+      (component as any).preserveScrollPosition();
+
+      setTimeout(() => {
+        expect(mockScrollTopGetter).toHaveBeenCalled();
+        expect(mockScrollToSpy).toHaveBeenCalledWith(mockScrollTop);
+        done();
+      }, 20);
+    });
+
+    it('should handle undefined scrollTop gracefully', (done) => {
+      initComponent();
+
+      const mockScrollToSpy = jest.fn();
+      component.listComponent = {
+        instance: {
+          scrollTop: jest.fn().mockReturnValue(undefined),
+          scrollTo: mockScrollToSpy,
+        }
+      } as any;
+
+      (component as any).preserveScrollPosition();
+
+      setTimeout(() => {
+        expect(mockScrollToSpy).not.toHaveBeenCalled();
+        done();
+      }, 20);
+    });
+
+    it('should handle missing listComponent instance gracefully', (done) => {
+      initComponent();
+
+      component.listComponent = {
+        instance: null
+      } as any;
+
+      expect(() => {
+        (component as any).preserveScrollPosition();
+      }).not.toThrow();
+
+      done();
+    });
+
+    it('should handle missing listComponent gracefully', (done) => {
+      initComponent();
+
+      component.listComponent = null;
+
+      expect(() => {
+        (component as any).preserveScrollPosition();
+      }).not.toThrow();
+
+      done();
+    });
+  });
+
+  describe('scroll position preservation', () => {
+    it('should preserve scroll position when disabling unselected drawings', (done) => {
+      selectedDrawingSignal.set(<any>{ id: '1' });
+      
+      initComponent();
+      component.drawings = [
+        { id: '1', numberText: 'A-101', isDigitalDrawing: true, disabled: false } as any,
+        { id: '2', numberText: 'B-101', isDigitalDrawing: true, disabled: false } as any,
+      ];
+
+      const mockScrollTop = 200;
+      const mockScrollToSpy = jest.fn();
+      component.listComponent = {
+        instance: {
+          scrollTop: jest.fn().mockReturnValue(mockScrollTop),
+          scrollTo: mockScrollToSpy,
+        }
+      } as any;
+
+      component.disableUnselectedDrawings();
+
+      setTimeout(() => {
+        expect(mockScrollToSpy).toHaveBeenCalledWith(mockScrollTop);
+        done();
+      }, 20);
+    });
+
+    it('should not disable drawings again if already disabled', () => {
+      selectedDrawingSignal.set(<any>{ id: '1' });
+      
+      initComponent();
+      component.drawingsDisabled = true;
+      component.drawings = [
+        { id: '1', numberText: 'A-101', isDigitalDrawing: true, disabled: false } as any,
+        { id: '2', numberText: 'B-101', isDigitalDrawing: true, disabled: true } as any,
+      ];
+
+      const mockScrollTopSpy = jest.fn();
+      component.listComponent = {
+        instance: {
+          scrollTop: mockScrollTopSpy,
+          scrollTo: jest.fn(),
+        }
+      } as any;
+
+      component.disableUnselectedDrawings();
+
+      expect(mockScrollTopSpy).not.toHaveBeenCalled();
+      expect(component.drawings[0].disabled).toBe(false);
+      expect(component.drawings[1].disabled).toBe(true);
+    });
+
+    it('should preserve scroll position when enabling all drawings', (done) => {
+      initComponent();
+      component.drawingsDisabled = true;
+      component.drawings = [
+        { id: '1', numberText: 'A-101', isDigitalDrawing: true, disabled: true } as any,
+        { id: '2', numberText: 'B-101', isDigitalDrawing: true, disabled: true } as any,
+      ];
+
+      const mockScrollTop = 300;
+      const mockScrollToSpy = jest.fn();
+      component.listComponent = {
+        instance: {
+          scrollTop: jest.fn().mockReturnValue(mockScrollTop),
+          scrollTo: mockScrollToSpy,
+        }
+      } as any;
+
+      component.enableAllDrawings();
+
+      setTimeout(() => {
+        expect(mockScrollToSpy).toHaveBeenCalledWith(mockScrollTop);
+        done();
+      }, 20);
+    });
+
+    it('should not enable drawings again if already enabled', () => {
+      initComponent();
+      component.drawingsDisabled = false;
+      component.drawings = [
+        { id: '1', numberText: 'A-101', isDigitalDrawing: true, disabled: false } as any,
+        { id: '2', numberText: 'B-101', isDigitalDrawing: true, disabled: false } as any,
+      ];
+
+      const mockScrollTopSpy = jest.fn();
+      component.listComponent = {
+        instance: {
+          scrollTop: mockScrollTopSpy,
+          scrollTo: jest.fn(),
+        }
+      } as any;
+
+      component.enableAllDrawings();
+
+      expect(mockScrollTopSpy).not.toHaveBeenCalled();
+      expect(component.drawings[0].disabled).toBe(false);
+      expect(component.drawings[1].disabled).toBe(false);
+    });
   });
 
   describe('Selection Rectangle change', () => {
@@ -243,24 +472,63 @@ describe('SchedulesDrawingThumbnailsListComponent', () => {
       ];
 
       selectionRectanglesSignal.set([testRectangle]);
-
       fixture.detectChanges();
 
       expect(component.drawings[0].disabled).toBe(false);
       expect(component.drawings[1].disabled).toBe(true);
     });
 
-    it('should enable all drawings when a selection rectangle is not in progress', () => {
+    it('should enable all drawings when all selection rectangles are successful', () => {
+      selectedDrawingSignal.set(<any>{ id: '1' });
+      
       initComponent();
       component.drawings = [
         { id: '1', numberText: 'A-101', isDigitalDrawing: true, disabled: true } as any,
         { id: '2', numberText: 'B-101', isDigitalDrawing: true, disabled: true } as any,
       ];
+      component.drawingsDisabled = true;
 
-      component.enableAllDrawings();
+      selectionRectanglesSignal.set([{ id: 'test-id', status: 'Success' }]);
+      fixture.detectChanges();
 
       expect(component.drawings[0].disabled).toBe(false);
       expect(component.drawings[1].disabled).toBe(false);
+    });
+
+    it('should enable all drawings when selection rectangles array is empty', () => {
+      selectedDrawingSignal.set(<any>{ id: '1' });
+      
+      initComponent();
+      component.drawings = [
+        { id: '1', numberText: 'A-101', isDigitalDrawing: true, disabled: true } as any,
+        { id: '2', numberText: 'B-101', isDigitalDrawing: true, disabled: true } as any,
+      ];
+      component.drawingsDisabled = true;
+
+      selectionRectanglesSignal.set([]);
+      fixture.detectChanges();
+
+      expect(component.drawings[0].disabled).toBe(false);
+      expect(component.drawings[1].disabled).toBe(false);
+    });
+
+    it('should disable drawings when rectangles are not all are successful', () => {
+      selectedDrawingSignal.set(<any>{ id: '1' });
+      
+      initComponent();
+      component.drawings = [
+        { id: '1', numberText: 'A-101', isDigitalDrawing: true, disabled: false } as any,
+        { id: '2', numberText: 'B-101', isDigitalDrawing: true, disabled: false } as any,
+      ];
+
+      selectionRectanglesSignal.set([
+        { id: 'rect-1', status: 'Success' },
+        { id: 'rect-2', status: 'InProgress' }
+      ]);
+      fixture.detectChanges();
+
+      expect(component.drawings[0].disabled).toBe(false);
+      expect(component.drawings[1].disabled).toBe(true);
     });
   });
 });

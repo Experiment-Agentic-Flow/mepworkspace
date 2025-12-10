@@ -48,6 +48,7 @@ namespace MEP.automation.graphicalTakeoff.Helper
       {
         _waitHelper.WaitUntilUrlContains("quantity-takeoff");
       }
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _waitHelper.WaitUntilElementIsVisible(_byActualSizeButton);
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
     }

@@ -112,7 +112,6 @@ export default class Connection {
       }
 
       if ('decorations' in connection.line) {
-        connection.line.updateDecorations(true);
         connection.line.showDecorations(true);
       }
     });

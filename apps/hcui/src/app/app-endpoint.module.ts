@@ -4,10 +4,7 @@ import {
   TAKEOFF_ORCHESTRATOR_HOST_URI_OVERRIDE,
   TAKEOFF_SAGA_HUB_HOST_URI_OVERRIDE,
 } from '@hcworkspace/hcui/takeoff/orchestrator/tokens';
-import {
-  ESTIMATE_BOM_TRANSFER_HOST_URI_OVERRIDE,
-  PRICING_UPDATE_SIGNALR_HOST_OVERRIDE_URL,
-} from '@hcworkspace/hcui/takeoff/summary/tokens';
+import { ESTIMATE_BOM_TRANSFER_HOST_URI_OVERRIDE } from '@hcworkspace/hcui/takeoff/summary/tokens';
 import { ESTIMATE_LINE_ITEM_HOST_URI_OVERRIDE } from '@hcworkspace/hcui/takeoff/tokens';
 import { WBS_REFERENCE_DATA_HOST_URI_OVERRIDE } from '@hcworkspace/hcui/wbs/tokens';
 import {
@@ -50,6 +47,7 @@ import {
 } from '@hcworkspace/shared/platform/mep-authenticate/tokens';
 import { LICENSE_HOST_URI_OVERRIDE } from '@hcworkspace/shared/platform/mep-license/tokens';
 import { REPORTS_MANAGER_SERVICE_HOST_URI_OVERRIDE } from '@hcworkspace/hcui/shared/reports/tokens';
+import { SCHEDULES_HOST_URI_OVERRIDE } from '@hcworkspace/shared/estimating/schedules/tokens';
 
 @NgModule({
   providers: [
@@ -78,11 +76,11 @@ import { REPORTS_MANAGER_SERVICE_HOST_URI_OVERRIDE } from '@hcworkspace/hcui/sha
     // { provide: PATTERN_HOST_URI_OVERRIDE, useValue: 'http://localhost:60088' },
     // { provide: PRICING_MANAGER_HOST_OVERRIDE_URI, useValue: 'http://localhost:60015' },
     // { provide: PRICING_MANAGER_SIGNALR_HOST_OVERRIDE_URI, useValue: 'http://localhost:60015' },
-    // { provide: PRICING_UPDATE_SIGNALR_HOST_OVERRIDE_URL, useValue: 'https://localhost:50649' },
     // { provide: PROCUREMENT_MANAGER_HOST_OVERRIDE_URI, useValue: 'https://localhost:39417' },
     // { provide: PROCUREMENT_MANAGER_SIGNALR_HOST_OVERRIDE_URI, useValue: 'https://localhost:39417' },
     // { provide: REPORTS_MANAGER_SERVICE_HOST_URI_OVERRIDE, useValue: 'https://localhost:11299' },
     // { provide: RELATIONSHIP_MANAGER_BASE_URI, useValue: 'http://localhost:6248' },
+    // { provide: SCHEDULES_HOST_URI_OVERRIDE, useValue: 'https://localhost:55272' },
     // { provide: SYMBOL_POINTS_HOST_URI_OVERRIDE, useValue: 'http://localhost:7966' },
     // { provide: TAKEOFF_ORCHESTRATOR_HOST_URI_OVERRIDE, useValue: 'https://localhost:57947' },
     // { provide: TAKEOFF_SAGA_HUB_HOST_URI_OVERRIDE, useValue: 'https://localhost:57947' },

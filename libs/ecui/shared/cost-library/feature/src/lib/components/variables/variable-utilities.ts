@@ -140,7 +140,7 @@ export class VariableUtilities {
 
         // check if variable name is duplicate
 
-        const existing = variables.firstOrDefault(v => v.name === variableName);
+        const existing = variables.find(v => v.name === variableName);
 
         if (existing)
             return { errorCode: "formulaVariableNameExists", errorArgs: {} };
@@ -161,7 +161,7 @@ export class VariableUtilities {
 
         if (language & FormulaLanguage.CSharp) {
             const keys = [...this.keywordsCSharp, ...this.keywordsCSharpAndVB];
-            const keyMatch = keys.firstOrDefault(key => variableName === key);
+            const keyMatch = keys.find(key => variableName === key);
 
             if (keyMatch) {
                 return { errorCode: "formulaVariableNameIsKeyword", errorArgs: {} };
@@ -171,7 +171,7 @@ export class VariableUtilities {
         if (language & FormulaLanguage.VisualBasic) {
             const keys = [...this.keywordsVB, ...this.keywordsCSharpAndVB];
 
-            const keyMatch = keys.firstOrDefault(key => { const keyCap = FieldUtils.toLocaleUpperCase(key.charAt(0)) + key.slice(1); return variableName === keyCap; });
+            const keyMatch = keys.find(key => { const keyCap = FieldUtils.toLocaleUpperCase(key.charAt(0)) + key.slice(1); return variableName === keyCap; });
 
             if (keyMatch) {
                 return { errorCode: "formulaVariableNameIsKeyword", errorArgs: {} };
@@ -233,7 +233,7 @@ export class VariableUtilities {
             variableName = defaultNameFormat.replace(replacement, indexText);
 
         // if the row-number name is already used, then find the first indexed name that is unused
-        if (existingVariables.firstOrDefault(v => v.name === variableName)) {
+        if (existingVariables.find(v => v.name === variableName)) {
             index = 0;
             do {
                 ++index;
@@ -243,7 +243,7 @@ export class VariableUtilities {
                 else
                     variableName = defaultNameFormat.replace(replacement, indexText);
 
-            } while (existingVariables.firstOrDefault(v => v.name === variableName));
+            } while (existingVariables.find(v => v.name === variableName));
         }
         return variableName;
     }

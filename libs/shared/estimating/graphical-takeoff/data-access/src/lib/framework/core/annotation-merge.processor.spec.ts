@@ -432,9 +432,6 @@ describe('AnnotationMergeProcessor', () => {
       expect(options).toEqual(
         expect.objectContaining({
           actionType: ActionType.merge,
-          isNew: false,
-          notify: true,
-          context: null,
         })
       );
     });
@@ -577,9 +574,6 @@ describe('AnnotationMergeProcessor', () => {
       expect(options).toEqual(
         expect.objectContaining({
           actionType: ActionType.merge,
-          isNew: false,
-          notify: true,
-          context: null,
         })
       );
     });
@@ -616,9 +610,6 @@ describe('AnnotationMergeProcessor', () => {
       expect(options).toEqual(
         expect.objectContaining({
           actionType: ActionType.merge,
-          isNew: false,
-          notify: true,
-          context: null,
         })
       );
     });

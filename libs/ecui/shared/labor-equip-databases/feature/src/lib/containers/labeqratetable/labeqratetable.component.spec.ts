@@ -107,24 +107,21 @@ describe(LabEqRateTableComponent.name, () => {
     }
     
     await TestBed.configureTestingModule({
-      declarations: [
-        LabEqRateTableComponent, 
-        TradePieceListSidePanelComponent, 
-        LabEqBaseRateColumnRowComponent, 
-        LabEqUserRateColumnRowComponent, 
-        CustomCheckBoxComponent,
-        TextInputComponent, 
-        FormatDatePipe,        
-        WjMenu,
+      declarations: [WjMenu,
         WjContextMenu,
         WjFlexGrid,
         WjFlexGridColumn,
         WjFlexGridCellTemplate,
-        IconButtonComponent, 
-        SpinnerComponent, 
-        PrimaryButtonComponent, 
-        BsComponentModalComponent ],
+      ],
       imports: [
+        CustomCheckBoxComponent,
+        TextInputComponent,
+        IconButtonComponent,
+        SpinnerComponent,
+        PrimaryButtonComponent,
+        SidePanelComponent,
+        BsComponentModalComponent,
+        FormatDatePipe,
         UtilsCommonModule,
         UiCommonModule,
         RouterTestingModule,
@@ -139,7 +136,11 @@ describe(LabEqRateTableComponent.name, () => {
           }
         }),
         TranslocoLocaleModule,
-        StoreModule.forRoot({})
+        StoreModule.forRoot({}),
+        LabEqRateTableComponent,
+        TradePieceListSidePanelComponent,
+        LabEqBaseRateColumnRowComponent,
+        LabEqUserRateColumnRowComponent
       ],
       providers: [
         { provide: Store },
@@ -149,7 +150,7 @@ describe(LabEqRateTableComponent.name, () => {
         { provide: LaborEquipDatabasesConfig, useValue: { costLibraryURI: "http://localhost:49792/labeqdbs" } },
         { provide: SnackbarService, useFactory: () => snackBarServiceStub },
         { provide: NavigationFacade, useFactory: () => navigationFacadeStub },
-        { provide: LabEqService, useFactory: () => labeqServiceStub}
+        { provide: LabEqService, useFactory: () => labeqServiceStub }
       ],
     })
       .compileComponents();
@@ -182,7 +183,7 @@ describe(LabEqRateTableComponent.name, () => {
     component.labEqRateTable = new LabEqRateTable(allLabEqRateTableDtos[0], "", LabEqType.Labor);
     component.viewInfo = new ViewInfo('', '', '', undefined, []);
     const titleBarService = TestBed.inject(TitleBarService);
-    spyOnProperty(titleBarService, "selectedId$").and.returnValue(of(undefined));
+    jest.spyOn(titleBarService, "selectedId$", 'get').mockReturnValue(of(undefined));
     fixture.detectChanges();
   });
 
@@ -210,7 +211,7 @@ describe(LabEqRateTableComponent.name, () => {
  it("should createPanelToolbarItems", () => {
     const items = component.createPanelToolbarItems();
     expect(items.length).toBe(4);
-    expect(items.firstOrDefault(item => item.name == PtbItemNames.TradePieceList)).toBeTruthy();
+    expect(items.find(item => item.name == PtbItemNames.TradePieceList)).toBeTruthy();
   });
 
   it("should ngAfterViewChecked", () => {
@@ -224,7 +225,7 @@ describe(LabEqRateTableComponent.name, () => {
 
   it("should open info panel by default on opening a rate table while creation",()=>{
     component.sidePanel = new SidePanelComponent();
-    const focusSpy = spyOn(component["focusHelper"],"requestFocusAndSelectOnId");
+    const focusSpy = jest.spyOn(component["focusHelper"],"requestFocusAndSelectOnId");
 
     component.ngAfterViewInit();
     expect(component.sidePanel.isVisible).toBeTruthy();
@@ -496,7 +497,7 @@ describe(LabEqRateTableComponent.name, () => {
     component.userRateColumnRows[0].nameLogic.value = "hello";
     component.userRateColumnRows[0].nameLogic.errorCode = "nameAlreadyExists2";
     component.updateUserRateColumnRow({row: component.userRateColumnRows[0], fieldName: 'name'});
-    const viewStateUpdateColumnsSpy = spyOn(component.viewState, 'updateColumns');
+    const viewStateUpdateColumnsSpy = jest.spyOn(component.viewState, 'updateColumns');
     component.changeUserRateColumnName(component.userRateColumnRows[0], 'name');
     expect(component.userRateColumnRows[0].name).toBe("hello");
     expect(component.userRateColumnRows[0].isExpanded).toBe(false);
@@ -653,7 +654,7 @@ describe(LabEqRateTableComponent.name, () => {
   
   xit('should call facade to add base rate column', () => {
     let labEqDbsFacade = TestBed.inject(LabEqDbsFacade);
-    let addBaseRateSpy = spyOn(labEqDbsFacade, 'addBaseRate');
+    let addBaseRateSpy = jest.spyOn(labEqDbsFacade, 'addBaseRate');
 
     component.addBaseRateColumn();
 
@@ -667,7 +668,7 @@ describe(LabEqRateTableComponent.name, () => {
 
   xit('should call facade to add user rate column', () => {
     let labEqDbsFacade = TestBed.inject(LabEqDbsFacade);
-    let addUserRateSpy = spyOn(labEqDbsFacade, 'addUserRate');
+    let addUserRateSpy = jest.spyOn(labEqDbsFacade, 'addUserRate');
 
     component.addUserRateColumn();
 
@@ -684,7 +685,7 @@ describe(LabEqRateTableComponent.name, () => {
 
   xit('should call facade to remove base rate column', () => {
     let labEqDbsFacade = TestBed.inject(LabEqDbsFacade);
-    let removeBaseRateSpy = spyOn(labEqDbsFacade, 'removeBaseRate');
+    let removeBaseRateSpy = jest.spyOn(labEqDbsFacade, 'removeBaseRate');
 
     // Add Base rate column
     component.addBaseRateColumn();
@@ -702,7 +703,7 @@ describe(LabEqRateTableComponent.name, () => {
 
   xit('should call facade to remove user rate column', () => {
     let labEqDbsFacade = TestBed.inject(LabEqDbsFacade);
-    let removeUserRateSpy = spyOn(labEqDbsFacade, 'removeUserRate');
+    let removeUserRateSpy = jest.spyOn(labEqDbsFacade, 'removeUserRate');
 
     // Add User rate column
     component.addUserRateColumn();
@@ -727,9 +728,9 @@ describe(LabEqRateTableComponent.name, () => {
     labEqRateTableDto.name = 'Test 1';
 
     let labEqDbsFacade = TestBed.inject(LabEqDbsFacade);
-    spyOnProperty(labEqDbsFacade, 'getUpdatedRateTable$', 'get').and.returnValue(of(labEqRateTableDto))
+    jest.spyOn(labEqDbsFacade, 'getUpdatedRateTable$', 'get').mockReturnValue(of(labEqRateTableDto))
 
-    let loadAllRateTableMembersSpy = spyOn(labEqDbsFacade, 'loadAllRateTableMembers');
+    let loadAllRateTableMembersSpy = jest.spyOn(labEqDbsFacade, 'loadAllRateTableMembers');
 
     fixture = TestBed.createComponent(LabEqRateTableComponent);
     component = fixture.componentInstance;
@@ -739,14 +740,14 @@ describe(LabEqRateTableComponent.name, () => {
   });
 
   it('should refresh grid', () => {
-    const refreshGridSpy = spyOn(component.viewState, 'refreshGrid');
+    const refreshGridSpy = jest.spyOn(component.viewState, 'refreshGrid');
     component.refreshGrid();
     expect(refreshGridSpy).toHaveBeenCalledWith(ViewTableRowsChangedReason.refresh)
   });
 
   it("should change to respective RT via titlebar", fakeAsync(() => {
-    const acquireAllDataSpy = spyOn(component, 'acquireAllData');
-    const closeSidePanelSpy = spyOn(component, 'onCloseSidePanel');
+    const acquireAllDataSpy = jest.spyOn(component, 'acquireAllData');
+    const closeSidePanelSpy = jest.spyOn(component, 'onCloseSidePanel');
     component.addBaseRateColumn();
     component.ngOnInit();
     tick(1000);
@@ -763,8 +764,8 @@ describe(LabEqRateTableComponent.name, () => {
     component.addBaseRateColumn();
     component.baseRateColumnRows[0].name = 'name';
     component.baseRateColumnRows[0].nameLogic.errorCode = 'nameAlreadyExists2';
-    const updateColumnsSpy = spyOn(component, 'updateColumns');
-    const viewStateUpdateColumnsSpy = spyOn(component.viewState, 'updateColumns');
+    const updateColumnsSpy = jest.spyOn(component, 'updateColumns');
+    const viewStateUpdateColumnsSpy = jest.spyOn(component.viewState, 'updateColumns');
     component.changeBaseRateColumnName(component.baseRateColumnRows[0],'name');
     expect(component.baseRateColumnRows[0].nameLogic.errorCode).toBe('');
     expect(updateColumnsSpy).toHaveBeenCalled();

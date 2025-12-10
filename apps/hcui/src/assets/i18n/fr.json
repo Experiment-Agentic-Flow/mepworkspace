@@ -42,6 +42,8 @@
   "workBreakdown2": "System",
   "workBreakdown3": "Phase",
   "workBreakdown4": "Area",
+  "workBreakdown5": "Subdivision 1",
+  "workBreakdown6": "Subdivision 2",
   "menu": {
     "drawings": "Dessins",
     "systems": "Systèmes",
@@ -687,6 +689,8 @@
     "workBreakdown2": "Système",
     "workBreakdown3": "Phase",
     "workBreakdown4": "Zone",
+    "workBreakdown5": "Subdivision 1",
+    "workBreakdown6": "Subdivision 2",
     "select": "Sélectionner",
     "removeSystemBreakdown": "Supprimer la répartition du système ?",
     "removeDrawingBreakdown": "Supprimer la répartition du dessin ?",
@@ -1242,5 +1246,6 @@
     "message": "[No Estimation MEP license associated with this email was found. Don’t let your time with Estimation MEP end! Contact your system administrator today to renew your license.]",
     "logOut": "Se déconnecter"
   },
-    "failedSaveCompanyDetails": "Échec de l'enregistrement des détails, veuillez réessayer."
+  "failedSaveCompanyDetails": "Échec de l'enregistrement des détails, veuillez réessayer.",
+  "failedLoadCompanyDetails": "Impossible de récupérer les informations de l'entreprise. Veuillez réessayer plus tard."
 }

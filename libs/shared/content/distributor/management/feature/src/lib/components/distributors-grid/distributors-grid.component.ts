@@ -90,8 +90,8 @@ export class DistributorsGridComponent implements OnInit {
         text: this.translocoService.translateObject('distributorManagement.addDistributor'),
         id: 'addDistributor',
         dataProductId: 'addSupplierButton',
-        itemClicked: (e) => {
-          this.router.navigate(['mydistributors/add']);
+        itemClicked: () => {
+          this.router.navigate(['/mydistributors', 'add']);
         },
       },
     ];

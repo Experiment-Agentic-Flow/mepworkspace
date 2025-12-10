@@ -93,10 +93,6 @@ describe('CursorEventsProcessor', () => {
       expect(target.counted).toBe(true);
       expect(utilities.setObjectSpecialStyle).toHaveBeenCalledWith(target);
       expect(annotationSaveProcessor.saveGroupByObject).toHaveBeenCalledWith(target, {
-        isNew: false,
-        notify: true,
-        context: null,
-        runEnded: false,
         actionType: ActionType.includeCount,
       });
     });

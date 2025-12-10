@@ -1,61 +1,55 @@
-<ng-container *ngIf="{calcValue: (calculatedCg$ | async) ?? null, 
-                      overrideCg: (overrideCg$ | async) ?? null, 
-                      overrideCgOpts : (overrideCgOpts$ | async) ?? null,
-                      shouldOverrideCg: (shouldOverrideCg$ | async) ?? null,
-                      shouldOverrideCgOpts: (shouldOverrideCgOpts$ | async) ?? null } as cgSettings">
-
-    <ng-container *ngIf="cgSettings.calcValue !== null &&
-                         cgSettings.overrideCg !== null && 
-                         cgSettings.overrideCgOpts && 
-                         cgSettings.shouldOverrideCg !== null &&
-                         cgSettings.shouldOverrideCgOpts;
-                         else handleCaseOfMissingData">
-        <div class="grp-arrangement-container derating-block">
-            <div class="modus-text-input cable-temp-label-inputtext-container">
-                <div class="label-container" style="display: flex; width: 270px;">
-                    <label class="label-text-normal" style="width: 270px; line-height: 32px;">Cg</label>
-                    <div class="override-button-container">
-                        <mep-electricaldomain-override-button [shouldOverride]="cgSettings.shouldOverrideCg"
-                            [isInputEnabledValue]="isInputEnabledSignal()" (updateOverride)="onUpdateShouldOverrideCg($event)">
-                        </mep-electricaldomain-override-button>
-                    </div>
-                </div>
-
-                <div class="modus-text-input" [ngClass]="{'readonly' : cgSettings.shouldOverrideCg === false}"
-                    *transloco="let t" style="padding: 0px;width: 276px;" [class.disabled]="!isInputEnabledSignal()" >
-
-                    @if (cgSettings.shouldOverrideCg) {
-                        <div class="input-container medium cable-temp-input-text modus-text-input-custom" 
-                            [ngClass]="{
-                                'error' : !checkIfCgValid(cgModel.value, cgSettings.overrideCgOpts)
-                            }">
-                            <input id="cg" 
-                                name="{{cgInputName}}" 
-                                type="number" 
-                                maxlength="10" 
-                                #cgModel="ngModel"
-                                [(ngModel)]="overrideCg"
-                                (input)="onOverrideCgEditing(cgModel, cgSettings.overrideCgOpts)"
-                                (change)="onOverrideCgEditComplete(cgModel.value, cgSettings.overrideCgOpts)" 
-                                />
-                        </div>
-                        <label *ngIf="!checkIfCgValid(cgModel.value, cgSettings.overrideCgOpts)"
-                            class="sub-text error">{{t('cable.details.errors.overriddenDeratingFactor',
-                            {deratingFactor:'Cg', min:cgSettings.overrideCgOpts.minValue | number,
-                            max:cgSettings.overrideCgOpts.maxValue | number})}}
-                        </label>
-                    }
-                    @else {
-                        <div class="input-container medium cable-temp-input-text modus-text-input-custom">
-                            <input id="cg" name="cg" type="number" readonly [value]="cgSettings.calcValue" />
-                        </div>
-                    }
-                </div>
-
+@let cgSettings = {
+    calcValue: (calculatedCg$ | async) ?? null, 
+    overrideCg: (overrideCg$ | async) ?? null, 
+    overrideCgOpts : (overrideCgOpts$ | async) ?? null,
+    shouldOverrideCg: (shouldOverrideCg$ | async) ?? null,
+    shouldOverrideCgOpts: (shouldOverrideCgOpts$ | async) ?? null
+};
+@if (cgSettings.overrideCgOpts && cgSettings.shouldOverrideCgOpts) {
+<div class="grp-arrangement-container derating-block">
+    <div class="modus-text-input cable-temp-label-inputtext-container input-text">
+        <div class="label-container override-label-container">
+            <label class="label-text-normal override-label-text">Cg</label>
+            <div class="override-button-container">
+                <mep-electricaldomain-override-button [shouldOverride]="cgSettings.shouldOverrideCg"
+                    [isInputEnabledValue]="isInputEnabledSignal()" (updateOverride)="onUpdateShouldOverrideCg($event)">
+                </mep-electricaldomain-override-button>
             </div>
         </div>
-    </ng-container>
-    <ng-template #handleCaseOfMissingData>
-        <!-- todo: handle the case of missing data -->
-    </ng-template>    
-</ng-container>
+
+        <div class="modus-text-input text-input-box input-text" [ngClass]="{'readonly' : cgSettings.shouldOverrideCg === false}"
+            *transloco="let t" [class.disabled]="!isInputEnabledSignal()" >
+            @if (cgSettings.shouldOverrideCg) {
+                <div class="input-container medium cable-temp-input-text modus-text-input-custom" 
+                    [ngClass]="{
+                        'error' : !checkIfCgValid(cgModel.value, cgSettings.overrideCgOpts)
+                    }">
+                    <input id="cg" 
+                        name="{{cgInputName}}" 
+                        type="number" 
+                        maxlength="10" 
+                        #cgModel="ngModel"
+                        [(ngModel)]="cgSettings.overrideCg"
+                        (input)="onOverrideCgEditing(cgModel, cgSettings.overrideCgOpts)"
+                        (change)="onOverrideCgEditComplete(cgModel.value, cgSettings.overrideCgOpts)" 
+                        />
+                </div>
+                @if (!checkIfCgValid(cgModel.value, cgSettings.overrideCgOpts)) {
+                    <label class="sub-text error">{{t('cable.details.errors.overriddenDeratingFactor',
+                        {deratingFactor:'Cg', min:cgSettings.overrideCgOpts.minValue | number,
+                        max:cgSettings.overrideCgOpts.maxValue | number})}}
+                    </label>
+                }
+            }
+            @else {
+                <div class="input-container medium cable-temp-input-text modus-text-input-custom">
+                    <input id="cg" name="cg" type="number" readonly [value]="cgSettings.calcValue" />
+                </div>
+            }
+        </div>
+    </div>
+</div>
+}
+@else {<!-- one of the required objects is null or undefined -->
+    <!-- todo: display a message and disable the Apply button. -->
+}

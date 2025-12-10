@@ -5,7 +5,7 @@ import { StateService } from '@hcworkspace/shared/application/navigation/feature
 import { Menu, MenuOptions } from '@hcworkspace/shared/application/navigation/model';
 import { FeatureFlagsApiService } from '@hcworkspace/shared/feature-flags/data-access';
 import { combineLatest, Observable, of } from 'rxjs';
-import { filter, map } from 'rxjs/operators';
+import { distinctUntilChanged, filter, map } from 'rxjs/operators';
 
 @Injectable({ providedIn: 'root' })
 export class NavigationStateService implements StateService {
@@ -27,8 +27,11 @@ export class NavigationStateService implements StateService {
       this.navigationFacade.menuType$.pipe(filter((menuType) => !!menuType)),
       this.featureFlagsApi.featureFlagData$,
     ]).pipe(
+      // Only rebuild menu when feature flags actually change (deep comparison)
+      distinctUntilChanged((prev, curr) => {
+        return JSON.stringify(prev[1]) === JSON.stringify(curr[1]);
+      }),
       map(([menuType, featureFlags]) => {
-        console.log('🔄 Menu rebuilding with feature flags:', featureFlags);
         return this.defaultMenu();
       })
     );
@@ -50,93 +53,122 @@ export class NavigationStateService implements StateService {
         {
           id: 'home',
           text: 'Home',
-          link: '/',
+          link: '/home',
           icon: 'home.svg',
           items: [],
           dataProductId: 'home',
         },
-        this.mikeTest1(),
-        this.mikeTest2(),
-        this.mikeTest3(),
-        this.mikeTest4(),
-        this.mikeTest5(),
-        // {
-        //   id: 'projects',
-        //   text: 'Projects',
-        //   link: '/projects',
-        //   icon: 'icon-project.svg',
-        //   items: [],
-        //   dataProductId: 'projects',
-        // },
-      ],
-      menuBottom: [],
-    };
-  }
-
-  private mikeTest1(): Menu {
-    const menu = this.getFeatureFlagStatus('C2F_Repair')
-      ? {
-          id: 'mikeTest1',
-          text: 'Simple Component',
-          link: '/mike-test1',
+        {
+          id: 'projects',
+          text: 'Projects',
+          link: '/projects',
           icon: 'icon-project.svg',
           items: [],
-          dataProductId: 'mikeTest1',
-        }
-      : ({ id: 'mikeTest1', text: 'C2F_Repair Feature rqd', items: [] } as Menu);
-    return menu;
-  }
-
-  private mikeTest2(): Menu {
-    return {
-      id: 'mikeTest2',
-      text: 'NgRx Service',
-      link: '/mike-test2',
-      icon: 'icon-project.svg',
-      items: [],
-      dataProductId: 'mikeTest2',
+          dataProductId: 'projects',
+        },
+      ],
+      menuBottom: this.getFeatureFlagStatus('Corsa_Sandbox')
+        ? [
+            {
+              id: 'sandbox',
+              text: 'Sandbox',
+              link: '/sandbox',
+              icon: 'labs.svg',
+              items: [
+                {
+                  id: 'projectsDemo',
+                  text: 'Projects Demo',
+                  link: '/sandbox/projects',
+                  icon: 'icon-project.svg',
+                  items: [],
+                  dataProductId: 'projectsDemo',
+                },
+                this.settings(),
+                // this.mikeTest1(),
+                // this.mikeTest2(),
+                // this.mikeTest3(),
+                // this.mikeTest4(),
+                // this.mikeTest5(),
+              ],
+              dataProductId: 'sandbox',
+            },
+          ]
+        : [],
     };
   }
 
-  private mikeTest3(): Menu {
+  private settings(): Menu {
     return {
-      id: 'mikeTest3',
-      text: 'Sample Pie Chart',
-      link: '/mike-test3',
-      icon: 'icon-project.svg',
+      id: 'settings',
+      text: 'Settings',
+      link: '/sandbox/settings',
+      icon: 'settings',
       items: [],
-      dataProductId: 'mikeTest3',
+      dataProductId: 'settings',
     };
   }
 
-  private mikeTest4(): Menu {
-    return {
-      id: 'mikeTest4',
-      text: 'Sample Data Grid',
-      link: '/mike-test4',
-      icon: 'icon-project.svg',
-      items: [],
-      dataProductId: 'mikeTest4',
-    };
-  }
+  // private mikeTest1(): Menu {
+  //   return {
+  //     id: 'mikeTest1',
+  //     text: 'Simple Component',
+  //     link: '/sandbox/mike-test1',
+  //     icon: 'widgets',
+  //     items: [],
+  //     dataProductId: 'mikeTest1',
+  //   };
+  // }
 
-  private mikeTest5(): Menu {
-    return {
-      id: 'mikeTest5',
-      text: 'Sample Dashboard',
-      link: '/mike-test5',
-      icon: 'icon-project.svg',
-      items: [],
-      dataProductId: 'mikeTest5',
-    };
-  }
+  // private mikeTest2(): Menu {
+  //   return {
+  //     id: 'mikeTest2',
+  //     text: 'NgRx Service',
+  //     link: '/sandbox/mike-test2',
+  //     icon: 'gears',
+  //     items: [],
+  //     dataProductId: 'mikeTest2',
+  //   };
+  // }
+
+  // private mikeTest3(): Menu {
+  //   return {
+  //     id: 'mikeTest3',
+  //     text: 'Sample Pie Chart',
+  //     link: '/sandbox/mike-test3',
+  //     icon: 'bar_graph',
+  //     items: [],
+  //     dataProductId: 'mikeTest3',
+  //   };
+  // }
+
+  // private mikeTest4(): Menu {
+  //   return {
+  //     id: 'mikeTest4',
+  //     text: 'Sample Data Grid',
+  //     link: '/sandbox/mike-test4',
+  //     icon: 'table',
+  //     items: [],
+  //     dataProductId: 'mikeTest4',
+  //   };
+  // }
+
+  // private mikeTest5(): Menu {
+  //   return {
+  //     id: 'mikeTest5',
+  //     text: 'Sample Dashboard',
+  //     link: '/sandbox/mike-test5',
+  //     icon: 'dashboard',
+  //     items: [],
+  //     dataProductId: 'mikeTest5',
+  //   };
+  // }
 
   logout() {
     this.mepAuthenticationFacade.logout();
   }
 
   getHeaderIcon() {
-    return '../assets/images/application-logo.svg';
+    return '../assets/images/corsa-icon.svg';
   }
 
   getFeatureFlagStatus(flagName: string): boolean {

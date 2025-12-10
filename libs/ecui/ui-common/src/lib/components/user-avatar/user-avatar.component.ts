@@ -1,12 +1,13 @@
 import { Component, Input } from "@angular/core"
 
+
 @Component({
     selector: "user-avatar",
     templateUrl: "./user-avatar.component.html",
     styleUrls: [
         "./user-avatar.component.css"
     ],
-  standalone: false
+    imports: []
 })
 export class UserAvatarComponent {
     static readonly constEmailMember = "EmailMember.png"

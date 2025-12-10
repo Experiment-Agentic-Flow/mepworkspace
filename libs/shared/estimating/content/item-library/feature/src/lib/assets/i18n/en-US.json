@@ -78,7 +78,8 @@
     },
     "catalogNumber": "Catalog Number",
     "priceQuantity": "Price Unit",
-    "laborQuantity": "Labor Unit"
+    "laborQuantity": "Labor Unit",
+    "priceCode": "Price Code"
   },
   "itemLibraryToolbar": {
     "trimbleLibrary": "Trimble Library",
@@ -101,5 +102,6 @@
     "errors": {
       "unableToSaveData": "A problem occurred saving data. Please try again."
     }
-  }
+  },
+  "itemLibraryBreadcrumb": "Item Library"
 }

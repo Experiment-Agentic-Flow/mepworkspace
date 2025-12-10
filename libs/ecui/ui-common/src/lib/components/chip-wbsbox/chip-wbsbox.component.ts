@@ -27,6 +27,10 @@ import {
 import { TextInputLogic } from '../textinput/logic/text-input-logic';
 import { FieldUtils, FocusHelper } from "@hcworkspace/ecui/utils-common";
 
+import { FormsModule } from '@angular/forms';
+import { TextInputErrorComponent } from '../textinput/text-input-error/textinput-error.component';
+import { TranslocoPipe } from '@jsverse/transloco';
+
 export const ChipWbsBoxConsts = {
   maxLengths: {
     name: 30
@@ -37,7 +41,7 @@ export const ChipWbsBoxConsts = {
   selector: 'chip-wbsbox',
   templateUrl: './chip-wbsbox.component.html',
   styleUrls: ['./chip-wbsbox.component.css'],
-  standalone: false
+  imports: [ChipComponent, FormsModule, TextInputErrorComponent, TranslocoPipe]
 })
 export class ChipWbsBoxComponent implements OnInit, AfterViewInit, OnChanges, AfterViewChecked {
   @Input() id: string;
@@ -137,7 +141,7 @@ export class ChipWbsBoxComponent implements OnInit, AfterViewInit, OnChanges, Af
       // Apply selection (esp. after coming back from step 2)
       if (this.isReadOnly === true) {
         if (this.selectedWbsIds && this.selectedWbsIds.length > 0) {
-          const id = this.selectedWbsIds.firstOrDefault(wid => wid === i.id);
+          const id = this.selectedWbsIds.find(wid => wid === i.id);
           if (id) this.chipSelector.chipClicked(id, false, this.items);
         }
       }
@@ -146,7 +150,7 @@ export class ChipWbsBoxComponent implements OnInit, AfterViewInit, OnChanges, Af
 
   private costCenterExists(updatedChipItem: ChipItem): boolean {
     const ln = FieldUtils.toLocaleLowerCase(updatedChipItem.text);
-    return this.items.any(item => item.id !== updatedChipItem.id && FieldUtils.toLocaleLowerCase(item.text) === ln);
+    return this.items.some(item => item.id !== updatedChipItem.id && FieldUtils.toLocaleLowerCase(item.text) === ln);
   }
 
   updateChipItem(updatedChipItem: ChipItem) {
@@ -178,7 +182,7 @@ export class ChipWbsBoxComponent implements OnInit, AfterViewInit, OnChanges, Af
       }
     }
     if (dupItem) {
-      const another = this.items.firstOrDefault(item => item.id !== dupItem.id && item.text === dupItem.text);
+      const another = this.items.find(item => item.id !== dupItem.id && item.text === dupItem.text);
       if (!another) {
         dupItem.textInput.errorCode = '';
         dupItem.chipItemError = undefined;
@@ -304,7 +308,7 @@ export class ChipWbsBoxComponent implements OnInit, AfterViewInit, OnChanges, Af
 
       if (this.items && this.items.length > 0) {
         const existingItems = this.items.find(x => x.text === value);
-        const caseSensitiveItems = this.items.any(p => FieldUtils.sameLocaleLowerCase(p.text, value));
+        const caseSensitiveItems = this.items.some(p => FieldUtils.sameLocaleLowerCase(p.text, value));
 
         if (!existingItems && !caseSensitiveItems) {
           if (!this.textInput.hasError) {

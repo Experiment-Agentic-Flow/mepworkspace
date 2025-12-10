@@ -24,6 +24,26 @@
   margin-bottom: 16px;
 }
 
+.dx-datagrid {
+  .dx-sort-down::before,
+  .dx-sort-up::before {
+    color: $col_black;
+    font-weight: $font-weight-bold;
+  }
+
+  .dx-column-indicators {
+    margin-top: 15px;
+    padding-right: 16px;
+  }
+}
+
+.dx-datagrid .dx-datagrid-content tr.dx-data-row:hover td {
+  div.dx-template-wrapper {
+    background-color: $col_blue_pale !important;
+  }
+  background-color: $col_blue_pale !important;
+}
+
 .dx-overlay-wrapper {
   color: $trimble_gray;
   font-size: $font-size-xsmall;
@@ -111,7 +131,7 @@
     border-bottom: 0;
   }
 
-  .dx-datagrid-content tr.dx-data-row td, 
+  .dx-datagrid-content tr.dx-data-row td,
   .dx-datagrid-content tr.dx-data-row td div.dx-template-wrapper {
     background-color: $white;
     color: $col_neutral_gray_8;
@@ -122,7 +142,7 @@
     border-top: none;
     border-left: 1px solid;
     border-right: 1px solid;
-    border-color: #E0E0E0 !important;
+    border-color: #e0e0e0 !important;
   }
 
   .dx-datagrid-rowsview .dx-datagrid-table .dx-row.dx-freespace-row {
@@ -289,3 +309,12 @@
   white-space: normal;
 }
 // DevExtreme Popup Override
+
+.dx-menu-base.dx-overlay-content .dx-scrollable {
+  border: none;
+}
+
+.dx-context-menu .dx-menu-no-icons > .dx-menu-item-wrapper > .dx-menu-item > .dx-menu-item-content .dx-menu-item-text {
+  padding-inline-start: 8px;
+  padding-inline-end: 8px;
+}

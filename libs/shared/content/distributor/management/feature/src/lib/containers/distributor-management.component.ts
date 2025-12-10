@@ -35,15 +35,15 @@ export class DistributorManagementComponent implements OnInit, OnDestroy {
   private setupBreadCrumb(url: string): Breadcrumb[] {
     if (url === '/mydistributors/add' || url === '/mydistributors/recommendSupplier') {
       const breadcrumb: Breadcrumb[] = [
-        {
-          name: this.translocoService.translateObject('distributorManagement.myDistributors'),
-          path: '/mydistributors',
-        },
+      {
+        name: this.translocoService.translateObject('distributorManagement.myDistributors'),
+        path: '/mydistributors',
+      },
         {
           name: this.translocoService.translateObject('distributorManagement.addDistributor'),
           path: '/mydistributors/add',
         },
-      ];
+    ];
 
       if (url === '/mydistributors/recommendSupplier') {
         breadcrumb.push({
@@ -55,7 +55,7 @@ export class DistributorManagementComponent implements OnInit, OnDestroy {
     }
 
     return [];
-  }
+    }
 
   ngOnDestroy() {
     this.unsubscribe.next();

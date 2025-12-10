@@ -77,8 +77,10 @@ describe('AddAssembliesHeaderComponent', () => {
 
   beforeEach(async() => {
     await TestBed.configureTestingModule({
-      declarations: [MockComponent(EditAssembliesHeaderComponent), MockComponent(TextInputComponent), MockComponent(CustomCheckBoxComponent)],
+      declarations: [MockComponent(EditAssembliesHeaderComponent)],
       imports: [
+        MockComponent(TextInputComponent),
+        MockComponent(CustomCheckBoxComponent),
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {

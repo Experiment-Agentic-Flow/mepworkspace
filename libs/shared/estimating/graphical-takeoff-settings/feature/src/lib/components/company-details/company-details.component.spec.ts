@@ -43,15 +43,16 @@ describe('CompanyDetailsComponent', () => {
       stateProvince: 'Test State',
       postalCode: '12345',
     });
-    
+
     applicationSettingsApi = MockService(ApplicationSettingsApi, {
       saveCompanyDetails: jest.fn(),
       loadCompanyDetails: jest.fn(),
       companyDetails: companyDetailsSignal,
       companyDetailsError: signal<Error | null>(null),
+      isCompanyDetailsLoaded: signal(false),
       get applicationSettings(): Signal<ApplicationSettings> {
         return signal({ tenant: 'test-tenant' } as ApplicationSettings);
-      },     
+      },
     });
 
     await TestBed.configureTestingModule({
@@ -66,7 +67,7 @@ describe('CompanyDetailsComponent', () => {
             defaultLang: 'en',
           },
         }),
-      ],     
+      ],
       providers: [
         { provide: TranslocoService },
         { provide: ApplicationSettingsApi, useFactory: () => applicationSettingsApi },
@@ -98,6 +99,9 @@ describe('CompanyDetailsComponent', () => {
           spaceId: 'space-123',
           folderId: 'folder-456',
           fileId: 'file-789',
+          fileContent: 'file-content',
+          fileName: 'logo.png',
+          mimeType: 'image/png',
         },
       });
 
@@ -121,6 +125,9 @@ describe('CompanyDetailsComponent', () => {
             spaceId: 'space-123',
             folderId: 'folder-456',
             fileId: 'file-789',
+            fileContent: 'file-content',
+            fileName: 'logo.png',
+            mimeType: 'image/png',
           },
         })
       );
@@ -170,6 +177,9 @@ describe('CompanyDetailsComponent', () => {
           spaceId: '',
           folderId: '',
           fileId: '',
+          fileContent: '',
+          fileName: '',
+          mimeType: '',
         },
       });
 
@@ -190,9 +200,56 @@ describe('CompanyDetailsComponent', () => {
             spaceId: '',
             folderId: '',
             fileId: '',
+            fileContent: '',
+            fileName: '',
+            mimeType: '',
           },
         })
       );
+    });
+
+    it('should dispatch patchForm method only when companyDetailsForm is not dirty', () => {
+      const patchFormSpy = jest.spyOn(component, 'patchForm');
+      const companyDetailsSignal = applicationSettingsApi.companyDetails as ReturnType<typeof signal<CompanyDetails>>;
+
+      component.companyDetailsForm.markAsPristine();
+
+      companyDetailsSignal.set({
+        id: '123',
+        tenant: 'test-tenant',
+        companyName: 'Updated Company',
+        addressLine1: '456 New St',
+        addressLine2: '',
+        city: 'New City',
+        stateProvince: 'New State',
+        postalCode: '54321',
+      });
+
+      fixture.detectChanges();
+
+      expect(patchFormSpy).toHaveBeenCalled();
+    });
+
+    it('should not dispatch patchForm method when companyDetailsForm is updated', () => {
+      const patchFormSpy = jest.spyOn(component, 'patchForm');
+      const companyDetailsSignal = applicationSettingsApi.companyDetails as ReturnType<typeof signal<CompanyDetails>>;
+
+      component.companyDetailsForm.markAsDirty();
+
+      companyDetailsSignal.set({
+        id: '123',
+        tenant: 'test-tenant',
+        companyName: 'Updated Company',
+        addressLine1: '456 New St',
+        addressLine2: '',
+        city: 'New City',
+        stateProvince: 'New State',
+        postalCode: '54321',
+      });
+
+      fixture.detectChanges();
+
+      expect(patchFormSpy).not.toHaveBeenCalled();
     });
   });
 
@@ -362,20 +419,6 @@ describe('CompanyDetailsComponent', () => {
     });
   });
   describe('patchForm', () => {
-    it('should not patch form when companyDetailsModel is null or undefined', () => {
-      const patchValueSpy = jest.spyOn(component.companyDetailsForm, 'patchValue');
-      component.companyDetailsModel = null;
-
-      component.patchForm();
-
-      expect(patchValueSpy).not.toHaveBeenCalled();
-
-      component.companyDetailsModel = undefined;
-      component.patchForm();
-
-      expect(patchValueSpy).not.toHaveBeenCalled();
-    });
-
     it('should patch form values from companyDetailsModel', () => {
       const mockCompanyDetails = {
         id: '123',
@@ -481,7 +524,156 @@ describe('CompanyDetailsComponent', () => {
 
       component.patchForm();
 
-      expect(resetSpy).toHaveBeenCalledWith({ spaceId: '', folderId: '', fileId: '' });
+      expect(resetSpy).toHaveBeenCalledWith({
+        spaceId: '',
+        folderId: '',
+        fileId: '',
+        fileContent: '',
+        fileName: '',
+        mimeType: '',
+      });
+    });
+
+    describe('syncing logo IDs from server response when form is dirty', () => {
+      it('should update logo IDs when server returns new spaceId, folderId, and fileId', () => {
+        // Arrange: Set up form as dirty with empty IDs
+        component.companyDetailsForm.patchValue({
+          companyName: 'Test Company',
+          companyLogoDetails: {
+            spaceId: '',
+            folderId: '',
+            fileId: '',
+            fileContent: 'base64content',
+            fileName: 'logo.png',
+            mimeType: 'image/png',
+          },
+        });
+        component.companyDetailsForm.markAsDirty();
+
+        const spaceIdControl = component.companyDetailsForm.get('companyLogoDetails.spaceId');
+        const folderIdControl = component.companyDetailsForm.get('companyLogoDetails.folderId');
+        const fileIdControl = component.companyDetailsForm.get('companyLogoDetails.fileId');
+        const spaceIdSpy = jest.spyOn(spaceIdControl, 'setValue');
+        const folderIdSpy = jest.spyOn(folderIdControl, 'setValue');
+        const fileIdSpy = jest.spyOn(fileIdControl, 'setValue');
+
+        // Act: Update the companyDetailsModel signal with server response
+        const mockCompanyDetailsWithIds = {
+          id: '123',
+          companyName: 'Test Company',
+          addressLine1: '123 Main St',
+          tenant: 'tenant-1',
+          city: 'Test City',
+          stateProvince: 'Test State',
+          postalCode: '12345',
+          country: 'US',
+          companyLogoDetails: {
+            spaceId: 'space-server-123',
+            folderId: 'folder-server-456',
+            fileId: 'file-server-789',
+            fileContent: 'base64content',
+            fileName: 'logo.png',
+            mimeType: 'image/png',
+          },
+        };
+        const companyDetailsSignal = applicationSettingsApi.companyDetails as ReturnType<typeof signal<CompanyDetails>>;
+        companyDetailsSignal.set(mockCompanyDetailsWithIds);
+        fixture.detectChanges();
+
+        // Assert: Verify IDs were updated with emitEvent: false
+        expect(spaceIdSpy).toHaveBeenCalledWith('space-server-123', { emitEvent: false });
+        expect(folderIdSpy).toHaveBeenCalledWith('folder-server-456', { emitEvent: false });
+        expect(fileIdSpy).toHaveBeenCalledWith('file-server-789', { emitEvent: false });
+      });
+
+      it('should not update logo IDs when they already match server values', () => {
+        // Arrange: Set up form as dirty with IDs already matching server
+        component.companyDetailsForm.patchValue({
+          companyName: 'Test Company',
+          companyLogoDetails: {
+            spaceId: 'space-123',
+            folderId: 'folder-456',
+            fileId: 'file-789',
+            fileContent: 'base64content',
+            fileName: 'logo.png',
+            mimeType: 'image/png',
+          },
+        });
+        component.companyDetailsForm.markAsDirty();
+
+        const spaceIdControl = component.companyDetailsForm.get('companyLogoDetails.spaceId');
+        const folderIdControl = component.companyDetailsForm.get('companyLogoDetails.folderId');
+        const fileIdControl = component.companyDetailsForm.get('companyLogoDetails.fileId');
+        const spaceIdSpy = jest.spyOn(spaceIdControl, 'setValue');
+        const folderIdSpy = jest.spyOn(folderIdControl, 'setValue');
+        const fileIdSpy = jest.spyOn(fileIdControl, 'setValue');
+
+        // Act: Update with same IDs
+        const mockCompanyDetails = {
+          id: '123',
+          companyName: 'Test Company',
+          addressLine1: '123 Main St',
+          tenant: 'tenant-1',
+          city: 'Test City',
+          stateProvince: 'Test State',
+          postalCode: '12345',
+          country: 'US',
+          companyLogoDetails: {
+            spaceId: 'space-123',
+            folderId: 'folder-456',
+            fileId: 'file-789',
+            fileContent: 'base64content',
+            fileName: 'logo.png',
+            mimeType: 'image/png',
+          },
+        };
+        const companyDetailsSignal = applicationSettingsApi.companyDetails as ReturnType<typeof signal<CompanyDetails>>;
+        companyDetailsSignal.set(mockCompanyDetails);
+        fixture.detectChanges();
+
+        // Assert: Verify IDs were not updated since they match
+        expect(spaceIdSpy).not.toHaveBeenCalled();
+        expect(folderIdSpy).not.toHaveBeenCalled();
+        expect(fileIdSpy).not.toHaveBeenCalled();
+      });
+
+      it('should not update logo IDs when companyLogoDetails is null in server response', () => {
+        // Arrange: Set up form as dirty
+        component.companyDetailsForm.patchValue({
+          companyName: 'Test Company',
+          companyLogoDetails: {
+            spaceId: 'space-123',
+            folderId: 'folder-456',
+            fileId: 'file-789',
+            fileContent: 'base64content',
+            fileName: 'logo.png',
+            mimeType: 'image/png',
+          },
+        });
+        component.companyDetailsForm.markAsDirty();
+
+        const spaceIdControl = component.companyDetailsForm.get('companyLogoDetails.spaceId');
+        const spaceIdSpy = jest.spyOn(spaceIdControl, 'setValue');
+
+        // Act: Server response without logo details
+        const mockCompanyDetails = {
+          id: '123',
+          companyName: 'Test Company',
+          addressLine1: '123 Main St',
+          tenant: 'tenant-1',
+          city: 'Test City',
+          stateProvince: 'Test State',
+          postalCode: '12345',
+          country: 'US',
+          companyLogoDetails: null,
+        };
+        const companyDetailsSignal = applicationSettingsApi.companyDetails as ReturnType<typeof signal<CompanyDetails>>;
+        companyDetailsSignal.set(mockCompanyDetails);
+        fixture.detectChanges();
+
+        // Assert: IDs should not be updated
+        expect(spaceIdSpy).not.toHaveBeenCalled();
+      });
     });
   });
 
@@ -545,28 +737,19 @@ describe('CompanyDetailsComponent', () => {
     });
   });
 
-  describe('uploadCompanyLogo ', () => {
-    it('should display uploaded logo preview after file upload completes', () => {
-      const mockFile = new File(['test content'], 'test-logo.png', { type: 'image/png' });
-      const mockBase64 = 'data:image/png;base64,mockBase64String';
+  describe('setCompanyLogoPreview', () => {
+    it('should sanitize the image URL when setting logo preview from companyDetails signal', () => {
+      const mockBase64Content = 'mockBase64String';
+      const mockMimeType = 'image/png';
+      const mockDataUrl = `data:${mockMimeType};base64,${mockBase64Content}`;
 
-      // Mock FileReader to simulate browser behavior
-      const mockFileReader: MockFileReader = {
-        readAsDataURL: jest.fn(),
-        result: mockBase64,
-        onload: null,
-      };
+      // Get the DomSanitizer instance
+      const sanitizer = TestBed.inject(DomSanitizer);
+      const bypassSecuritySpy = jest.spyOn(sanitizer, 'bypassSecurityTrustUrl');
 
-      globalThis.FileReader = jest.fn(() => mockFileReader) as unknown as typeof FileReader;
-
-      component.textVisible = true;
-      component.isCompanyDropActive = true;
       component.imageSource = '';
 
-      // Trigger the public API - upload a file
-      component.uploadCompanyLogo(mockFile);
-
-      // Trigger the effect by updating companyDetails to simulate the save completing
+      // Trigger the effect by setting companyDetails with logo data
       const companyDetailsSignal = applicationSettingsApi.companyDetails as ReturnType<typeof signal<CompanyDetails>>;
       companyDetailsSignal.set({
         id: '1',
@@ -577,29 +760,181 @@ describe('CompanyDetailsComponent', () => {
         city: 'Test City',
         stateProvince: 'Test State',
         postalCode: '12345',
+        companyLogoDetails: {
+          spaceId: 'space-123',
+          folderId: 'folder-456',
+          fileId: 'file-789',
+          fileContent: mockBase64Content,
+          fileName: 'test-logo.png',
+          mimeType: mockMimeType,
+        },
       });
 
       fixture.detectChanges();
 
-      // Simulate FileReader completing
-      if (mockFileReader.onload) {
-        mockFileReader.onload();
-      }
-
-      expect(component.imageSource).toBe(mockBase64);
-      expect(component.isCompanyDropActive).toBe(false);
-      expect(component.textVisible).toBe(false);
-      expect(mockFileReader.readAsDataURL).toHaveBeenCalledWith(mockFile);
+      // Verify bypassSecurityTrustUrl was called with the correct data URL
+      expect(bypassSecuritySpy).toHaveBeenCalledWith(mockDataUrl);
+      expect(component.imageSource).toBeTruthy();
+      expect(component.imageSource).toBe(bypassSecuritySpy.mock.results[0].value);
     });
 
-    it('should mark form as dirty and set companyLogoDetails.fileId to empty when uploading a file', async () => {
+    it('should not set imageSource when MIME type is invalid', () => {
+      const consoleWarnSpy = jest.spyOn(console, 'warn').mockImplementation();
+      const mockBase64Content = 'mockBase64String';
+      const invalidMimeType = 'application/pdf'; // Not an allowed image type
+
+      component.imageSource = 'existing-image';
+
+      // Trigger the effect with invalid MIME type
+      const companyDetailsSignal = applicationSettingsApi.companyDetails as ReturnType<typeof signal<CompanyDetails>>;
+      companyDetailsSignal.set({
+        id: '1',
+        tenant: 'test-tenant',
+        companyName: 'Test Company',
+        addressLine1: '123 Test St',
+        addressLine2: '',
+        city: 'Test City',
+        stateProvince: 'Test State',
+        postalCode: '12345',
+        companyLogoDetails: {
+          spaceId: 'space-123',
+          folderId: 'folder-456',
+          fileId: 'file-789',
+          fileContent: mockBase64Content,
+          fileName: 'test-file.pdf',
+          mimeType: invalidMimeType,
+        },
+      });
+
+      fixture.detectChanges();
+
+      // Verify imageSource is cleared when MIME type is invalid
+      expect(component.imageSource).toBe('');
+      expect(consoleWarnSpy).toHaveBeenCalledWith('Invalid MIME type detected:', invalidMimeType);
+      consoleWarnSpy.mockRestore();
+    });
+
+    it('should not set imageSource when base64 content has invalid characters', () => {
+      const consoleWarnSpy = jest.spyOn(console, 'warn').mockImplementation();
+      const invalidBase64Content = 'invalid!@#$%base64'; // Contains invalid base64 characters
+      const validMimeType = 'image/png';
+
+      component.imageSource = 'existing-image';
+
+      // Trigger the effect with invalid base64 content
+      const companyDetailsSignal = applicationSettingsApi.companyDetails as ReturnType<typeof signal<CompanyDetails>>;
+      companyDetailsSignal.set({
+        id: '1',
+        tenant: 'test-tenant',
+        companyName: 'Test Company',
+        addressLine1: '123 Test St',
+        addressLine2: '',
+        city: 'Test City',
+        stateProvince: 'Test State',
+        postalCode: '12345',
+        companyLogoDetails: {
+          spaceId: 'space-123',
+          folderId: 'folder-456',
+          fileId: 'file-789',
+          fileContent: invalidBase64Content,
+          fileName: 'test-logo.png',
+          mimeType: validMimeType,
+        },
+      });
+
+      fixture.detectChanges();
+
+      // Verify imageSource is cleared when base64 content is invalid
+      expect(component.imageSource).toBe('');
+      expect(consoleWarnSpy).toHaveBeenCalledWith('Invalid base64 image data');
+      consoleWarnSpy.mockRestore();
+    });
+
+    [
+      { value: null, description: 'null' },
+      { value: undefined, description: 'undefined' },
+      { value: '', description: 'empty string' },
+    ].forEach(({ value, description }) => {
+      it(`should not call setCompanyLogoPreview when fileContent is ${description}`, () => {
+        const validMimeType = 'image/png';
+
+        component.imageSource = 'existing-image';
+
+        // Trigger the effect with falsy fileContent
+        const companyDetailsSignal = applicationSettingsApi.companyDetails as ReturnType<typeof signal<CompanyDetails>>;
+        companyDetailsSignal.set({
+          id: '1',
+          tenant: 'test-tenant',
+          companyName: 'Test Company',
+          addressLine1: '123 Test St',
+          addressLine2: '',
+          city: 'Test City',
+          stateProvince: 'Test State',
+          postalCode: '12345',
+          companyLogoDetails: {
+            spaceId: 'space-123',
+            folderId: 'folder-456',
+            fileId: 'file-789',
+            fileContent: value,
+            fileName: 'test-logo.png',
+            mimeType: validMimeType,
+          },
+        });
+
+        fixture.detectChanges();
+
+        // When fileContent is falsy, hasLogo() returns false, so setCompanyLogoPreview is not called
+        // and imageSource remains unchanged
+        expect(component.imageSource).toBe('existing-image');
+      });
+    });
+
+    it('should not set imageSource when logo details are missing', () => {
+      component.imageSource = 'existing-image';
+
+      // Trigger the effect with no logo details
+      const companyDetailsSignal = applicationSettingsApi.companyDetails as ReturnType<typeof signal<CompanyDetails>>;
+      companyDetailsSignal.set({
+        id: '1',
+        tenant: 'test-tenant',
+        companyName: 'Test Company',
+        addressLine1: '123 Test St',
+        addressLine2: '',
+        city: 'Test City',
+        stateProvince: 'Test State',
+        postalCode: '12345',
+        companyLogoDetails: null,
+      });
+
+      fixture.detectChanges();
+
+      // hasLogo() returns false, so setCompanyLogoPreview is not called
+      // imageSource should remain unchanged in this case
+      expect(component.imageSource).toBe('existing-image');
+    });
+  });
+
+  describe('uploadCompanyLogo ', () => {
+    it('should mark form as dirty and update all logo fields with converted file data', async () => {
       const mockFile = new File(['test content'], 'test-logo.png', { type: 'image/png' });
+      const expectedBase64 = 'dGVzdCBjb250ZW50'; // "test content" in base64 without prefix
+
+      // Mock FileReader to simulate base64 conversion
+      const mockFileReader: MockFileReader = {
+        readAsDataURL: jest.fn(),
+        result: `data:image/png;base64,${expectedBase64}`,
+        onload: null,
+      };
+      globalThis.FileReader = jest.fn(() => mockFileReader) as unknown as typeof FileReader;
 
       // Set up initial state with existing logo details
       component.companyDetailsForm.get('companyLogoDetails')?.patchValue({
         spaceId: 'existing-space-123',
         folderId: 'existing-folder-456',
         fileId: 'existing-file-789',
+        fileContent: 'existing-file-content',
+        fileName: 'existing-file-name.jpg',
+        mimeType: 'image/jpeg',
       });
       component.companyDetailsForm.markAsPristine();
 
@@ -610,27 +945,35 @@ describe('CompanyDetailsComponent', () => {
       // Upload the file
       await component.uploadCompanyLogo(mockFile);
 
+      // Trigger the FileReader onload callback
+      if (mockFileReader.onload) {
+        mockFileReader.onload();
+      }
+
       // Verify form is marked as dirty
       expect(component.companyDetailsForm.dirty).toBe(true);
       expect(component.companyDetailsForm.get('companyLogoDetails')?.dirty).toBe(true);
 
-      // Verify fileId is set to empty string
-      expect(component.companyDetailsForm.get('companyLogoDetails.fileId')?.value).toBe('');
-
       // Verify spaceId and folderId remain unchanged
+      expect(component.companyDetailsForm.get('companyLogoDetails.fileId')?.value).toBe('existing-file-789');
       expect(component.companyDetailsForm.get('companyLogoDetails.spaceId')?.value).toBe('existing-space-123');
       expect(component.companyDetailsForm.get('companyLogoDetails.folderId')?.value).toBe('existing-folder-456');
+
+      // Verify new file data is set in the form
+      expect(component.companyDetailsForm.get('companyLogoDetails.fileContent')?.value).toBe(expectedBase64);
+      expect(component.companyDetailsForm.get('companyLogoDetails.fileName')?.value).toBe('test-logo.png');
+      expect(component.companyDetailsForm.get('companyLogoDetails.mimeType')?.value).toBe('image/png');
     });
 
-    it('should save company details with uploaded file content and fileName when uploadedFile is present', async () => {
+    it('should save company details with uploaded file content and fileName when file is uploaded', async () => {
       const saveSpy = jest.spyOn(applicationSettingsApi, 'saveCompanyDetails');
       const mockFile = new File(['test content'], 'test-logo.png', { type: 'image/png' });
+      const expectedBase64 = 'dGVzdCBjb250ZW50'; // "test content" in base64 without prefix
 
       // Mock FileReader to simulate base64 conversion
-      const mockBase64 = 'data:image/png;base64,dGVzdCBjb250ZW50'; // "test content" in base64
       const mockFileReader: MockFileReader = {
         readAsDataURL: jest.fn(),
-        result: mockBase64,
+        result: `data:image/png;base64,${expectedBase64}`,
         onload: null,
       };
       globalThis.FileReader = jest.fn(() => mockFileReader) as unknown as typeof FileReader;
@@ -648,22 +991,30 @@ describe('CompanyDetailsComponent', () => {
       });
       component.companyDetailsForm.markAsPristine();
 
-      // Upload the file - this sets uploadedFile internally and marks form as dirty
+      // Upload the file - this converts file immediately and updates form
       await component.uploadCompanyLogo(mockFile);
-
-      // Advance timers to trigger debounce
-      jest.runAllTimers();
 
       // Trigger FileReader.onload to simulate file reading completion
       if (mockFileReader.onload) {
         mockFileReader.onload();
       }
 
-      // Wait for all promises to resolve
-      await Promise.resolve();
+      // Verify FileReader was called
+      expect(mockFileReader.readAsDataURL).toHaveBeenCalledWith(mockFile);
+
+      // Verify form is now dirty and contains the converted file data
+      expect(component.companyDetailsForm.dirty).toBe(true);
+      expect(component.companyDetailsForm.get('companyLogoDetails.fileContent')?.value).toBe(expectedBase64);
+      expect(component.companyDetailsForm.get('companyLogoDetails.fileName')?.value).toBe('test-logo.png');
+      expect(component.companyDetailsForm.get('companyLogoDetails.mimeType')?.value).toBe('image/png');
+
+      // Advance timers to trigger debounce on form valueChanges
+      jest.runAllTimers();
+
+      // Wait for async operations to complete
       await fixture.whenStable();
 
-      expect(mockFileReader.readAsDataURL).toHaveBeenCalledWith(mockFile);
+      // Verify save was called with the converted file data
       expect(saveSpy).toHaveBeenCalledWith(
         expect.objectContaining({
           companyName: 'Test Company with Logo',
@@ -672,15 +1023,19 @@ describe('CompanyDetailsComponent', () => {
           companyLogoDetails: expect.objectContaining({
             spaceId: 'space-123',
             folderId: 'folder-456',
-            fileId: '', // fileId is reset to empty when uploading new file
-            fileContent: 'dGVzdCBjb250ZW50', // Base64 without the prefix
+            fileId: 'file-789',
+            fileContent: expectedBase64,
             fileName: 'test-logo.png',
+            mimeType: 'image/png',
           }),
         })
       );
     });
 
     it('should handle FileReader error when converting file to base64', async () => {
+      // Suppress console.error for this test since we're intentionally triggering an error
+      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
+
       const mockFile = new File(['test content'], 'test-logo.png', { type: 'image/png' });
       const saveSpy = jest.spyOn(applicationSettingsApi, 'saveCompanyDetails');
 
@@ -741,127 +1096,12 @@ describe('CompanyDetailsComponent', () => {
 
       // The save should not be called because the file conversion failed
       expect(saveSpy).not.toHaveBeenCalled();
-    });
 
-    it('should sanitize the image URL when setting logo preview', () => {
-      const mockFile = new File(['test content'], 'test-logo.png', { type: 'image/png' });
-      const mockBase64 = 'data:image/png;base64,mockBase64String';
-      const sanitizedUrl = 'sanitized-url';
+      // Verify console.error was called with the error
+      expect(consoleErrorSpy).toHaveBeenCalledWith('Failed to convert file to base64:', expect.any(Error));
 
-      // Get the DomSanitizer instance from the component's injector
-      const sanitizer = TestBed.inject(DomSanitizer);
-      const sanitizeSpy = jest.spyOn(sanitizer, 'sanitize').mockReturnValue(sanitizedUrl);
-
-      // Mock FileReader to simulate browser behavior
-      const mockFileReader: MockFileReader = {
-        readAsDataURL: jest.fn(),
-        result: mockBase64,
-        onload: null,
-      };
-
-      globalThis.FileReader = jest.fn(() => mockFileReader) as unknown as typeof FileReader;
-
-      component.imageSource = '';
-
-      // Trigger the public API - upload a file
-      component.uploadCompanyLogo(mockFile);
-
-      // Trigger the effect by updating companyDetails to simulate the save completing
-      const companyDetailsSignal = applicationSettingsApi.companyDetails as ReturnType<typeof signal<CompanyDetails>>;
-      companyDetailsSignal.set({
-        id: '1',
-        tenant: 'test-tenant',
-        companyName: 'Test Company',
-        addressLine1: '123 Test St',
-        addressLine2: '',
-        city: 'Test City',
-        stateProvince: 'Test State',
-        postalCode: '12345',
-      });
-
-      fixture.detectChanges();
-
-      // Simulate FileReader completing
-      if (mockFileReader.onload) {
-        mockFileReader.onload();
-      }
-
-      // Verify sanitizer was called with correct context and URL
-      expect(sanitizeSpy).toHaveBeenCalledWith(4, mockBase64); // SecurityContext.URL = 4
-      expect(component.imageSource).toBe(sanitizedUrl);
-    });
-
-    it('should prevent race condition by processing uploaded file only once', () => {
-      const mockFile = new File(['test content'], 'test-logo.png', { type: 'image/png' });
-      const mockBase64 = 'data:image/png;base64,mockBase64String';
-
-      // Mock FileReader to simulate browser behavior
-      const mockFileReader: MockFileReader = {
-        readAsDataURL: jest.fn(),
-        result: mockBase64,
-        onload: null,
-      };
-
-      globalThis.FileReader = jest.fn(() => mockFileReader) as unknown as typeof FileReader;
-
-      // Set initial state
-      component.imageSource = '';
-      component.textVisible = true;
-
-      // Upload a file
-      component.uploadCompanyLogo(mockFile);
-
-      // Get the company details signal
-      const companyDetailsSignal = applicationSettingsApi.companyDetails as ReturnType<typeof signal<CompanyDetails>>;
-
-      // Trigger the effect multiple times by updating the signal repeatedly
-      companyDetailsSignal.set({
-        id: '1',
-        tenant: 'test-tenant',
-        companyName: 'Test Company',
-        addressLine1: '123 Test St',
-        addressLine2: '',
-        city: 'Test City',
-        stateProvince: 'Test State',
-        postalCode: '12345',
-      });
-
-      fixture.detectChanges();
-
-      // Simulate FileReader completing
-      if (mockFileReader.onload) {
-        mockFileReader.onload();
-      }
-
-      // Capture the state after first update
-      const imageSourceAfterFirstUpdate = component.imageSource;
-      const textVisibleAfterFirstUpdate = component.textVisible;
-
-      // Trigger the effect AGAIN with a different update
-      companyDetailsSignal.set({
-        id: '1',
-        tenant: 'test-tenant',
-        companyName: 'Test Company Updated',
-        addressLine1: '123 Test St',
-        addressLine2: '',
-        city: 'Test City',
-        stateProvince: 'Test State',
-        postalCode: '12345',
-      });
-
-      fixture.detectChanges();
-
-      // Verify the public state: image preview was set correctly and remains stable
-      expect(component.imageSource).toBe(mockBase64);
-      expect(component.textVisible).toBe(false);
-
-      // Verify FileReader was only called once despite multiple signal updates
-      expect(mockFileReader.readAsDataURL).toHaveBeenCalledTimes(1);
-      expect(mockFileReader.readAsDataURL).toHaveBeenCalledWith(mockFile);
-
-      // Verify state didn't change after the second signal update (no reprocessing)
-      expect(component.imageSource).toBe(imageSourceAfterFirstUpdate);
-      expect(component.textVisible).toBe(textVisibleAfterFirstUpdate);
+      // Restore console.error
+      consoleErrorSpy.mockRestore();
     });
 
     it('should show spinner and disable button while file is being uploaded', async () => {
@@ -874,24 +1114,17 @@ describe('CompanyDetailsComponent', () => {
       const spinner = fixture.nativeElement.querySelector('#companyLogoUploadStatus');
       const uploadButton = fixture.nativeElement.querySelector('#btnUploadNewLogo') as HTMLButtonElement;
 
-      expect(spinner).toBeTruthy(); 
-      expect(uploadButton.disabled).toBe(true); 
+      expect(spinner).toBeTruthy();
+      expect(uploadButton.disabled).toBe(true);
     });
 
     it('should hide spinner and enable button after successful file upload', async () => {
       const mockFile = new File(['test content'], 'test-logo.png', { type: 'image/png' });
-      const mockBase64 = 'data:image/png;base64,mockBase64String';
-
-      const mockFileReader: MockFileReader = {
-        readAsDataURL: jest.fn(),
-        result: mockBase64,
-        onload: null,
-      };
-
-      globalThis.FileReader = jest.fn(() => mockFileReader) as unknown as typeof FileReader;
 
       const companyDetailsSignal = applicationSettingsApi.companyDetails as ReturnType<typeof signal<CompanyDetails>>;
-      const companyDetailsErrorSignal = applicationSettingsApi.companyDetailsError as ReturnType<typeof signal<Error | null>>;
+      const companyDetailsErrorSignal = applicationSettingsApi.companyDetailsError as ReturnType<
+        typeof signal<Error | null>
+      >;
 
       await component.uploadCompanyLogo(mockFile);
       fixture.detectChanges();
@@ -919,19 +1152,13 @@ describe('CompanyDetailsComponent', () => {
 
       fixture.detectChanges();
 
-      // Simulate FileReader completing
-      if (mockFileReader.onload) {
-        mockFileReader.onload();
-      }
-
       // After successful processing, uploadedFile should be cleared (null)
       // So spinner should be hidden and button should be enabled again
       spinner = fixture.nativeElement.querySelector('#companyLogoUploadStatus');
       uploadButton = fixture.nativeElement.querySelector('#btnUploadNewLogo') as HTMLButtonElement;
 
-      expect(spinner).toBeFalsy(); 
-      expect(uploadButton.disabled).toBe(false); 
-      expect(mockFileReader.readAsDataURL).toHaveBeenCalledWith(mockFile);
+      expect(spinner).toBeFalsy();
+      expect(uploadButton.disabled).toBe(false);
     });
 
     it('should hide spinner and enable button when save fails with error', async () => {
@@ -939,7 +1166,9 @@ describe('CompanyDetailsComponent', () => {
       const mockError = new Error('Failed to save company details');
 
       const companyDetailsSignal = applicationSettingsApi.companyDetails as ReturnType<typeof signal<CompanyDetails>>;
-      const companyDetailsErrorSignal = applicationSettingsApi.companyDetailsError as ReturnType<typeof signal<Error | null>>;
+      const companyDetailsErrorSignal = applicationSettingsApi.companyDetailsError as ReturnType<
+        typeof signal<Error | null>
+      >;
 
       await component.uploadCompanyLogo(mockFile);
       fixture.detectChanges();
@@ -948,8 +1177,8 @@ describe('CompanyDetailsComponent', () => {
       let spinner = fixture.nativeElement.querySelector('#companyLogoUploadStatus');
       let uploadButton = fixture.nativeElement.querySelector('#btnUploadNewLogo') as HTMLButtonElement;
 
-      expect(spinner).toBeTruthy(); 
-      expect(uploadButton.disabled).toBe(true); 
+      expect(spinner).toBeTruthy();
+      expect(uploadButton.disabled).toBe(true);
 
       // Simulate the save failing - set the error signal FIRST
       companyDetailsErrorSignal.set(mockError);
@@ -974,8 +1203,201 @@ describe('CompanyDetailsComponent', () => {
       spinner = fixture.nativeElement.querySelector('#companyLogoUploadStatus');
       uploadButton = fixture.nativeElement.querySelector('#btnUploadNewLogo') as HTMLButtonElement;
 
-      expect(spinner).toBeFalsy(); 
-      expect(uploadButton.disabled).toBe(false); 
+      expect(spinner).toBeFalsy();
+      expect(uploadButton.disabled).toBe(false);
+    });
+  });
+
+  describe('isLoadingCompanyDetails spinner', () => {
+    it('should show spinner when company details are loading', () => {
+      // Set up signals to indicate loading state
+      const companyDetailsSignal = applicationSettingsApi.companyDetails as ReturnType<typeof signal<CompanyDetails>>;
+      const isLoadedSignal = applicationSettingsApi.isCompanyDetailsLoaded as ReturnType<typeof signal<boolean>>;
+
+      // No data yet and not loaded = loading state
+      companyDetailsSignal.set(null);
+      isLoadedSignal.set(false);
+
+      fixture.detectChanges();
+
+      const spinnerOverlay = fixture.nativeElement.querySelector('.spinner-overlay');
+      const spinner = fixture.nativeElement.querySelector('.spinner-overlay modus-spinner');
+
+      expect(spinnerOverlay).toBeTruthy();
+      expect(spinner).toBeTruthy();
+      expect(component.isLoadingCompanyDetails()).toBe(true);
+    });
+
+    it('should hide spinner when company details have loaded', () => {
+      // Set up signals to indicate loaded state
+      const companyDetailsSignal = applicationSettingsApi.companyDetails as ReturnType<typeof signal<CompanyDetails>>;
+      const isLoadedSignal = applicationSettingsApi.isCompanyDetailsLoaded as ReturnType<typeof signal<boolean>>;
+
+      // Data is present and loaded
+      companyDetailsSignal.set({
+        id: '1',
+        tenant: 'test-tenant',
+        companyName: 'Test Company',
+        addressLine1: '123 Test St',
+        addressLine2: '',
+        city: 'Test City',
+        stateProvince: 'Test State',
+        postalCode: '12345',
+      });
+      isLoadedSignal.set(true);
+
+      fixture.detectChanges();
+
+      const spinnerOverlay = fixture.nativeElement.querySelector('.spinner-overlay');
+
+      expect(spinnerOverlay).toBeFalsy();
+      expect(component.isLoadingCompanyDetails()).toBe(false);
+    });
+
+    it('should hide spinner when loading fails (data loaded but no id)', () => {
+      // Set up signals to indicate error/empty state
+      const companyDetailsSignal = applicationSettingsApi.companyDetails as ReturnType<typeof signal<CompanyDetails>>;
+      const isLoadedSignal = applicationSettingsApi.isCompanyDetailsLoaded as ReturnType<typeof signal<boolean>>;
+
+      // No data but marked as loaded (error case)
+      companyDetailsSignal.set(null);
+      isLoadedSignal.set(true);
+
+      fixture.detectChanges();
+
+      const spinnerOverlay = fixture.nativeElement.querySelector('.spinner-overlay');
+
+      expect(spinnerOverlay).toBeFalsy();
+      expect(component.isLoadingCompanyDetails()).toBe(false);
+    });
+
+    it('should hide spinner when company details have data with id', () => {
+      // Set up signals with data present
+      const companyDetailsSignal = applicationSettingsApi.companyDetails as ReturnType<typeof signal<CompanyDetails>>;
+      const isLoadedSignal = applicationSettingsApi.isCompanyDetailsLoaded as ReturnType<typeof signal<boolean>>;
+
+      // Data with id present (even if not marked as loaded)
+      companyDetailsSignal.set({
+        id: '123',
+        tenant: 'test-tenant',
+        companyName: 'Test Company',
+        addressLine1: '123 Test St',
+        addressLine2: '',
+        city: 'Test City',
+        stateProvince: 'Test State',
+        postalCode: '12345',
+      });
+      isLoadedSignal.set(false);
+
+      fixture.detectChanges();
+
+      const spinnerOverlay = fixture.nativeElement.querySelector('.spinner-overlay');
+
+      expect(spinnerOverlay).toBeFalsy();
+      expect(component.isLoadingCompanyDetails()).toBe(false);
+    });
+
+    it('should verify spinner size matches SPINNER_SIZE constant', () => {
+      // Set up loading state
+      const companyDetailsSignal = applicationSettingsApi.companyDetails as ReturnType<typeof signal<CompanyDetails>>;
+      const isLoadedSignal = applicationSettingsApi.isCompanyDetailsLoaded as ReturnType<typeof signal<boolean>>;
+
+      companyDetailsSignal.set(null);
+      isLoadedSignal.set(false);
+
+      fixture.detectChanges();
+
+      const spinner = fixture.nativeElement.querySelector('.spinner-overlay modus-spinner');
+
+      expect(spinner).toBeTruthy();
+      expect(spinner.size).toBe(component.SPINNER_SIZE);
+      expect(component.SPINNER_SIZE).toBe('96px');
+    });
+
+    it('should hide spinner when there is a companyDetailsError', () => {
+      // Simulate error state
+      const companyDetailsSignal = applicationSettingsApi.companyDetails as ReturnType<typeof signal<CompanyDetails>>;
+      const errorSignal = applicationSettingsApi.companyDetailsError as ReturnType<typeof signal<Error | null>>;
+      const isLoadedSignal = applicationSettingsApi.isCompanyDetailsLoaded as ReturnType<typeof signal<boolean>>;
+
+      companyDetailsSignal.set(null);
+      isLoadedSignal.set(false);
+      errorSignal.set(new Error('Failed to load company details'));
+
+      fixture.detectChanges();
+
+      // Verify spinner is hidden when there's an error
+      expect(component.isLoadingCompanyDetails()).toBe(false);
+    });
+  });
+
+  describe('companyDetailsError effect', () => {
+    it('should call patchForm and mark form as pristine when companyDetailsError signal has an error', () => {
+      applicationSettingsApi.companyDetails as ReturnType<typeof signal<CompanyDetails>>;
+      const errorSignal = applicationSettingsApi.companyDetailsError as ReturnType<typeof signal<Error | null>>;
+      const patchFormSpy = jest.spyOn(component, 'patchForm');
+      const markAsPristineSpy = jest.spyOn(component.companyDetailsForm, 'markAsPristine');
+
+      component.companyDetailsForm.markAsDirty();
+      expect(component.companyDetailsForm.dirty).toBe(true);
+
+      // Trigger the error signal
+      errorSignal.set(new Error('Failed to load company details'));
+      fixture.detectChanges();
+
+      expect(patchFormSpy).toHaveBeenCalled();
+      expect(markAsPristineSpy).toHaveBeenCalled();
+      expect(component.companyDetailsForm.pristine).toBe(true);
+    });
+
+    it('should not call patchForm when companyDetailsError signal is null', () => {
+      const errorSignal = applicationSettingsApi.companyDetailsError as ReturnType<typeof signal<Error | null>>;
+      const patchFormSpy = jest.spyOn(component, 'patchForm');
+
+      errorSignal.set(null);
+      fixture.detectChanges();
+
+      patchFormSpy.mockClear();
+
+      // Trigger again with null
+      errorSignal.set(null);
+      fixture.detectChanges();
+
+      expect(patchFormSpy).not.toHaveBeenCalled();
+    });
+
+    it('should restore form values from companyDetailsModel when error occurs', () => {
+      const companyDetailsSignal = applicationSettingsApi.companyDetails as ReturnType<typeof signal<CompanyDetails>>;
+      const errorSignal = applicationSettingsApi.companyDetailsError as ReturnType<typeof signal<Error | null>>;
+
+      companyDetailsSignal.set({
+        id: '999',
+        tenant: 'test-tenant',
+        companyName: 'Original Company',
+        addressLine1: '999 Original St',
+        addressLine2: 'Suite 999',
+        city: 'Original City',
+        stateProvince: 'Original State',
+        postalCode: '99999',
+        country: 'CA',
+      });
+
+      // User changes
+      component.companyDetailsForm.patchValue({
+        companyName: 'Modified Company',
+        addressLine1: 'Modified Address',
+      });
+      component.companyDetailsForm.markAsDirty();
+
+      // Trigger error
+      errorSignal.set(new Error('Save failed'));
+      fixture.detectChanges();
+
+      // Verify form was restored to original values
+      expect(component.companyDetailsForm.get('companyName')?.value).toBe('Original Company');
+      expect(component.companyDetailsForm.get('addressLine1')?.value).toBe('999 Original St');
+      expect(component.companyDetailsForm.get('addressLine2')?.value).toBe('Suite 999');
+      expect(component.companyDetailsForm.pristine).toBe(true);
     });
   });
 });

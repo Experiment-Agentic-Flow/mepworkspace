@@ -21,14 +21,13 @@ describe(ChipWbsBoxComponent.name, () => {
 
   beforeEach(async() => {
     await TestBed.configureTestingModule({
-      declarations: [
+      imports: [
         ChipWbsBoxComponent,
         ChipComponent,
         TextInputComponent,
         TextInputErrorComponent,
-        InputLabelComponent
-      ],
-      imports: [FormsModule, HttpClientModule, 
+        InputLabelComponent,
+        FormsModule, HttpClientModule, 
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {

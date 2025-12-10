@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
 import { PrintOptionComponent } from './print-option.component';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 
 describe(PrintOptionComponent.name, () => {
   let component: PrintOptionComponent;
@@ -8,8 +9,16 @@ describe(PrintOptionComponent.name, () => {
 
   beforeEach(async() => {
     await TestBed.configureTestingModule({
-      declarations: [PrintOptionComponent],
-      providers: []
+      imports: [
+        PrintOptionComponent,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
     }).compileComponents();
   });
 
@@ -35,7 +44,7 @@ describe(PrintOptionComponent.name, () => {
     expect(component.printOptions.useSpreadsheetColors).toBeTruthy();    
     component.onOk();
 
-    const spy = spyOn(component.close, 'emit');
+    const spy = jest.spyOn(component.close, 'emit');
     component.onKeyDown({ key: KeyboardEventKey.ArrowLeft } as KeyboardEvent);
 
     component.onKeyDown({ key: KeyboardEventKey.Escape } as KeyboardEvent);

@@ -3,7 +3,7 @@
     <div
         *ngIf="inGroudProperties.settings !== undefined && inGroudProperties.opts !== undefined && (inGroudProperties.opts.soilThermalResistivity.available || inGroudProperties.opts.showSoilResistivityDropDown)">
         <div class="correction-factor-container" *transloco="let t">
-            <div class="correction-factor-sub-container">
+            <div class="correction-factor-sub-container cable-soil-sub-container">
                 <div class="modus-text-input correction-factor-label-inputtext-container" [class.disabled]="!isInputEnabledSignal()"
                     *ngIf="!inGroudProperties.opts.showSoilResistivityDropDown"
                     style="width: 240px; padding: 0px;">
@@ -68,7 +68,7 @@
                     </div>
                 </div>
                 <!---->
-                <div class="modus-text-input correction-factor-label-inputtext-container override-container">
+                <div class="modus-text-input correction-factor-label-inputtext-container override-container content-section">
                     <div class="label-container">
                         <label class="label-text-normal" style="width: 184px;">Cs</label>
                         <div class="correction-factor-override-button-container">
@@ -93,7 +93,7 @@
                                     type="number" 
                                     maxlength="10" 
                                     #csModel="ngModel"
-                                    [(ngModel)]="overrideCs" 
+                                    [(ngModel)]="inGroudProperties.settings.overrideCs" 
                                     (input)="onOverrideCsEditing(
                                         csModel, 
                                         inGroudProperties.opts.overrideCs, 

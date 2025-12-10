@@ -2,7 +2,7 @@
     *ngIf="{settings: inGroudProperties$ | async, opts: inGroudPropertiesOptions$ | async, calcValue: calculatedCd$ | async } as inGroudProperties">
     <div *ngIf="inGroudProperties.settings && inGroudProperties.opts && inGroudProperties.opts.depthOfLay.available">
         <div class="correction-factor-container" *transloco="let t">
-            <div class="correction-factor-sub-container">
+            <div class="correction-factor-sub-container cable-depth-sub-container">
                 <div class="modus-text-input correction-factor-label-inputtext-container" [class.disabled]="!isInputEnabledSignal()">
                     <div class="label-container">
                         <label class="correction-factor-label-text">{{t('cable.details.depthOfLay')}}</label>
@@ -50,7 +50,7 @@
                                     type="number" 
                                     maxlength="10" 
                                     #cdModel="ngModel"
-                                    [(ngModel)]="overrideCd"
+                                    [(ngModel)]="inGroudProperties.settings.overrideCd"
                                     (input)="onOverrideCdEditing(cdModel, inGroudProperties.opts.overrideCd, inGroudProperties.settings.shouldOverrideCd)" 
                                     (change)="onOverrideCdEditComplete(cdModel.value, inGroudProperties.opts.overrideCd, inGroudProperties.settings.shouldOverrideCd)" 
                                     />

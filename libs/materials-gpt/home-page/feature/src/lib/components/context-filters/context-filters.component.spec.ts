@@ -9,7 +9,7 @@ describe('ContextFiltersComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ContextFiltersComponent],
+      imports: [ContextFiltersComponent],
     }).compileComponents();
     fixture = TestBed.createComponent(ContextFiltersComponent);
     component = fixture.componentInstance;

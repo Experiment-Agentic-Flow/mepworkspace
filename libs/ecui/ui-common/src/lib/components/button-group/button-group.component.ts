@@ -5,8 +5,7 @@ import { Component } from "@angular/core";
     templateUrl: "./button-group.component.html",
     styleUrls: [
         "./button-group.component.css"
-    ],
-  standalone: false
+    ]
 })
 export class ButtonGroupComponent {
 }

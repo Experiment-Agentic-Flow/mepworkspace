@@ -62,10 +62,10 @@ export class RepriceEstimateItem {
             let deletedItem = new DeletedRepricingItem();
             deletedItem.code = deletedClItem.code;
             deletedItem.description= deletedClItem.description;
-            deletedItem.costLibrary = this.costLibraries.firstOrDefault((lib)=>lib.id === deletedClItem.costLibraryId).name;
+            deletedItem.costLibrary = this.costLibraries.find((lib)=>lib.id === deletedClItem.costLibraryId).name;
             deletedItems.push( deletedItem);
          });
-         const modalAdapter = this._modalAdapters?.firstOrDefault((ma) => ma.id === 'tableModal');
+         const modalAdapter = this._modalAdapters?.find((ma) => ma.id === 'tableModal');
          if (modalAdapter) {
            this.createColumnInfos();
            this.deletedItemColumnHeadersLogic.rows = deletedItems;
@@ -100,7 +100,7 @@ export class RepriceEstimateItem {
     for (let ei = 0; ei < this.estimateItems.length; ei++) {
       this.itemRepriced = false;
       const estimateItem = this.estimateItems[ei];
-      let item = this.items?.firstOrDefault((x: { id: string }) => x.id === estimateItem.costLibraryItemId);
+      let item = this.items?.find((x: { id: string }) => x.id === estimateItem.costLibraryItemId);
       if (item) {
         data.fieldNames.forEach((fieldName: string) => {
           let fields: string[] = fieldName.split('.');
@@ -124,7 +124,7 @@ export class RepriceEstimateItem {
               ];
 
               data1.okText = this.translation.translate('ok');
-              const modalAdapter = this._modalAdapters?.firstOrDefault((ma) => ma.id === 'simpleModal');
+              const modalAdapter = this._modalAdapters?.find((ma) => ma.id === 'simpleModal');
               if (modalAdapter) {
                   modalAdapter.init(data1);
                   modalAdapter.show();

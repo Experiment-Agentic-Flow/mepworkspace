@@ -15,5 +15,6 @@
     "strictInjectionParameters": true,
     "enableResourceInlining": true
   },
-  "exclude": ["src/test.ts", "**/*.spec.ts"]
+  "include": ["**/*.ts"],
+  "exclude": ["src/test.ts", "jest.config.ts", "**/*.spec.ts"]
 }

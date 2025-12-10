@@ -50,6 +50,8 @@ describe('createGridOptions', () => {
     expect(options.keyboardNavigation).toEqual(defaultKeyboardNavigationOptions);
     expect(options.columnMinWidth).toEqual(16);
     expect(options.noDataInfoGraphic).toEqual(undefined);
+    expect(options.showSelectedItemsCount).toEqual(false);
+    expect(options.showFiltersCount).toEqual(false);
   });
 
   it('should maintain configured column options over their defaults', () => {
@@ -81,6 +83,8 @@ describe('createGridOptions', () => {
       },
       columnMinWidth: 20,
       noDataInfoGraphic: { imageSrc: '', message: '' },
+      showSelectedItemsCount: true,
+      showFiltersCount: true,
     });
 
     expect(options.dataSource).toEqual([{}]);
@@ -112,5 +116,7 @@ describe('createGridOptions', () => {
     });
     expect(options.columnMinWidth).toEqual(20);
     expect(options.noDataInfoGraphic).toEqual({ imageSrc: '', message: '' });
+    expect(options.showSelectedItemsCount).toEqual(true);
+    expect(options.showFiltersCount).toEqual(true);
   });
 });

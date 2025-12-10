@@ -78,7 +78,8 @@
     },
     "catalogNumber": "Référence catalogue",
     "priceQuantity": "Unité de prix",
-    "laborQuantity": "Unité de travail"
+    "laborQuantity": "Unité de travail",
+    "priceCode": "Code de prix"
   },
   "itemLibraryToolbar": {
     "trimbleLibrary": "Bibliothèque Trimble",
@@ -101,5 +102,6 @@
     "errors": {
       "unableToSaveData": "Un problème est survenu lors de l'enregistrement des données. Veuillez réessayer."
     }
-  }
+  },
+  "itemLibraryBreadcrumb": "Bibliothèque d'articles"
 }

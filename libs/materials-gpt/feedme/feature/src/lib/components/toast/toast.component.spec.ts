@@ -7,7 +7,7 @@ describe('ToastComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      declarations: [ToastComponent],
+      imports: [ToastComponent],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ToastComponent);

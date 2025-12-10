@@ -50,9 +50,9 @@ export class ProtectivedeviceFacade {
     this.store.dispatch(ProtectivedeviceActions.addDevice({ projectId, ownerId, locationId, deviceType }));
   }
 
-  removeDevice(deviceType: CircuitProtectionDeviceType): void {
+  removeDevice(projectId: string, ownerId: string, locationId: string, deviceType: CircuitProtectionDeviceType): void {
     this.navigationService.action = NavigationServiceAction.Remove;
-    this.store.dispatch(ProtectivedeviceActions.removeDevice({ deviceType }));
+    this.store.dispatch(ProtectivedeviceActions.removeDevice({ projectId, ownerId, locationId, deviceType }));
   }
 
   getCurrentlySelectedDevice(getDeviceRequest: GetDeviceRequest): void {

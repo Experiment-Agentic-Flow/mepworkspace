@@ -37,7 +37,7 @@ namespace hcui_e2e.Steps.LaborSteps
     private Spinners _spinner;
     private string customLibrary = "Custom Library";
     private int[] xyCoords = { 0, 0, 500, 0 };
-
+ 
     private AssemblyLibraryData _assemblyBuilderData = AssemblyLibraryData.LoadFromJsonFile(@"TestData/AssemblyLibrary/AssemblyLibraryData.json", 1);
 
     private List<EstimateLineItemData> itemlibraryData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>
@@ -216,9 +216,9 @@ namespace hcui_e2e.Steps.LaborSteps
     private void CommonStepsToSelectTheItem(int index)
     {
       _addAssemblyPage.ClickAddButton();
-      _assemblyBuilderPage.ClickDropdownArrow(index);
+      _assemblyBuilderPage.ClickSidePanelDropdownArrow();
       _assemblyBuilderPage.SelectContentSource(customLibrary);
-      _assemblyBuilderPage.SearchItemByIndex(_assemblyBuilderData.catalogNumber, index);
+      _assemblyBuilderPage.SearchItemSidePanel(_assemblyBuilderData.catalogNumber);
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _assemblyBuilderPage.SelectItemByCustomLibraryCatalogNumber(_assemblyBuilderData.catalogNumber);
     }

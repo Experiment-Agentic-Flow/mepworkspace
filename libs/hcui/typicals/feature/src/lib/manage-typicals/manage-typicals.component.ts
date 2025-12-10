@@ -146,11 +146,12 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
           this.estimateLineItemIds = this.typicalDefinition.items.map((item) => item.id);
           this.manageTypicalsForm.get('typicalsName').setValue(this.typicalDefinition.typicalHeaderName);
           this.wbsTags = cloneDeep(this.typicalDefinition.tags);
-          this.selectedWbsCategory = {
-            id: this.typicalDefinition.categoryId,
-            name: this.typicalDefinition.categoryName,
-          };
-
+          if (this.typicalDefinition.categoryId && this.typicalDefinition.categoryName) {
+            this.selectedWbsCategory = {
+              id: this.typicalDefinition.categoryId,
+              name: this.typicalDefinition.categoryName,
+            };
+          }
           this.editTypicalRequest = <TypicalDefinition>{ typicalHeaderId: this.typicalDefinition.typicalHeaderId };
           this.showTypicalPopUp = true;
         });

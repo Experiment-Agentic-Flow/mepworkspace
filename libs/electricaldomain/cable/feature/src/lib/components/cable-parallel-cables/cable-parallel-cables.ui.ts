@@ -1,15 +1,13 @@
-import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit, Signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, OnInit, Signal } from '@angular/core';
 import { FormsModule, NgModel } from '@angular/forms';
-import { Observable } from 'rxjs';
-import { TranslocoDirective } from '@jsverse/transloco';
-
 import { CableFacade, ParallelCablesSettings, ParallelCablesSettingsOptions } from '@hcworkspace/electricaldomain/cable/data-access';
+import { TranslocoDirective } from '@jsverse/transloco';
 import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
-
-import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { isNumberValid, validateNumberModel } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
+import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { ApplyStateService } from 'libs/electricaldomain/common/data-access/src/lib/services/apply-service';
+import { map, Observable } from 'rxjs';
 
 defineCustomElements();
 
@@ -31,7 +29,12 @@ export class CableParallelCablesUi implements OnInit {
   isInputEnabledSignal: Signal<boolean>; 
 
   constructor(private cableFacade: CableFacade, private applyService: ApplyStateService) {
-    this.parallelCables$ = cableFacade.parallelCables$;
+    this.parallelCables$ = cableFacade.parallelCables$.pipe(
+      map(parallelCables => {
+        // Return a copy to avoid mutating the state directly
+        return { ...parallelCables };
+      })
+    );
     this.parallelCablesOptions$ = cableFacade.fetchedParallelCablesSettingsOptions$;
     this.isParallelCableValid = true;
     this.isInputEnabledSignal = cableFacade.inputEnabledSignal;

@@ -29,10 +29,6 @@ describe('ManualDrawingAlignToolHandler', () => {
         .fn()
         .mockName('annotationSaveProcessor.saveAnnotationObjects')
         .mockImplementation((objects) => objects),
-      serializeAllObjects: jest
-        .fn()
-        .mockName('annotationSaveProcessor.serializeAllObjects')
-        .mockImplementation((objects) => objects),
     });
 
     objectFactory = MockService(ObjectFactory);
@@ -71,7 +67,7 @@ describe('ManualDrawingAlignToolHandler', () => {
   describe('isActive', () => {
     it('should only return true if active tool is compare point group and is not panning', () => {
       const toolSpy = jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool');
-      toolSpy.mockReturnValue({ name: MiscFabricGroupType.manualDrawingAlign });
+      toolSpy.mockReturnValue({ name: MiscFabricGroupType.manualDrawingAlign, points: [] });
       ActiveMode.isPanning = false;
       expect(tool.isActive()).toBe(true);
 
@@ -105,8 +101,8 @@ describe('ManualDrawingAlignToolHandler', () => {
         jest.spyOn(fabric, 'loadSVGFromURL');
         const getObjectsSpy = (ActiveCanvas.canvas.getObjects = jest.fn());
         getObjectsSpy.mockReturnValue(<any>[
-          { id: '1', name: ManualAlignStep.step1 },
-          { id: '2', name: ManualAlignStep.step1 },
+          { id: '1', name: ManualAlignStep.step1, left: 1, top: 10 },
+          { id: '2', name: ManualAlignStep.step1, left: 2, top: 20 },
         ]);
 
         tool.onMouseUp({ e: event });
@@ -134,6 +130,8 @@ describe('ManualDrawingAlignToolHandler', () => {
 
         const point = <any>{
           id: '3',
+          left: 3,
+          top: 30,
           name: '',
           scaleToWidth() {},
           scaleToHeight() {},
@@ -149,19 +147,22 @@ describe('ManualDrawingAlignToolHandler', () => {
 
         const getObjectsSpy = (ActiveCanvas.canvas.getObjects = jest.fn());
         getObjectsSpy.mockReturnValue(<any>[
-          { id: '1', name: ManualAlignStep.step1 },
-          { id: '2', name: 'not step 1' },
+          { id: '1', name: ManualAlignStep.step1, left: 1, top: 10 },
+          { id: '2', name: 'not step 1', left: 2, top: 20 },
         ]);
-
-        const expectedResult = <any>[
-          expect.objectContaining({ id: '1', name: ManualAlignStep.step1 }),
-          expect.objectContaining({ id: '3', name: ManualAlignStep.step1 }),
-        ];
 
         tool.onMouseUp({ e: event });
 
-        expect(annotationSaveProcessor.serializeAllObjects).toHaveBeenCalledWith(expectedResult);
-        expect(sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup).toHaveBeenCalledWith(expectedResult);
+        expect(sharedGraphicalTakeoffFacade.setCanvasTool).toHaveBeenCalledWith(
+          {
+            name: MiscFabricGroupType.manualDrawingAlign,
+            points: [
+              { x: 1, y: 10 },
+              { x: 3, y: 30 },
+            ],
+          },
+          false
+        );
 
         expect(getObjectsSpy).toHaveBeenCalled();
         expect(fabric.loadSVGFromURL).toHaveBeenCalled();
@@ -198,24 +199,30 @@ describe('ManualDrawingAlignToolHandler', () => {
       ActiveCanvas.manualAlignStep = ManualAlignStep.step1;
       const getObjectsSpy = (ActiveCanvas.canvas.getObjects = jest.fn());
       getObjectsSpy.mockReturnValue(<any>[
-        { id: '1', name: ManualAlignStep.step1 },
-        { id: '2', name: ManualAlignStep.step1 },
-        { id: '3', name: ManualAlignStep.step2 },
+        { id: '1', name: ManualAlignStep.step1, left: 1, top: 10 },
+        { id: '2', name: ManualAlignStep.step1, left: 2, top: 20 },
+        { id: '3', name: ManualAlignStep.step2, left: 3, top: 30 },
       ]);
       ActiveCanvas.canvas.requestRenderAll = jest.fn().mockClear();
       ActiveCanvas.canvas.remove = jest.fn().mockClear();
 
       tool.undoInRun();
 
-      expect(annotationSaveProcessor.serializeAllObjects).toHaveBeenCalledWith([
-        { id: '1', name: ManualAlignStep.step1 },
-      ]);
-      expect(sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup).toHaveBeenCalledWith([
-        { id: '1', name: ManualAlignStep.step1 },
-      ]);
+      expect(sharedGraphicalTakeoffFacade.setCanvasTool).toHaveBeenCalledWith(
+        {
+          name: MiscFabricGroupType.manualDrawingAlign,
+          points: [{ x: 1, y: 10 }],
+        },
+        false
+      );
 
       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalledTimes(1);
-      expect(ActiveCanvas.canvas.remove).toHaveBeenCalledWith(<any>{ id: '2', name: ManualAlignStep.step1 });
+      expect(ActiveCanvas.canvas.remove).toHaveBeenCalledWith({
+        id: '2',
+        name: ManualAlignStep.step1,
+        left: 2,
+        top: 20,
+      });
       expect(ObjectUtils.destroy).toHaveBeenCalled();
     });
 
@@ -232,8 +239,7 @@ describe('ManualDrawingAlignToolHandler', () => {
 
       tool.undoInRun();
 
-      expect(annotationSaveProcessor.serializeAllObjects).not.toHaveBeenCalled();
-      expect(sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup).not.toHaveBeenCalled();
+      expect(sharedGraphicalTakeoffFacade.setCanvasTool).not.toHaveBeenCalled();
 
       expect(ActiveCanvas.canvas.requestRenderAll).not.toHaveBeenCalled();
       expect(ActiveCanvas.canvas.remove).not.toHaveBeenCalled();

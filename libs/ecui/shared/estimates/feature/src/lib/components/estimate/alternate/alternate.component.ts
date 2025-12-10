@@ -50,9 +50,9 @@ export class AlternateComponent {
         if (update) {
           // if one of the wbsitems used by this alternate have changed, reload
           if (this.selectedWbsHierarchyId) {
-            const wbsHierarchy = this.wbsHierarchiesPlusEmpty.firstOrDefault(wh => wh.id === this.selectedWbsHierarchyId);         
+            const wbsHierarchy = this.wbsHierarchiesPlusEmpty.find(wh => wh.id === this.selectedWbsHierarchyId);         
             if (wbsHierarchy && wbsHierarchy.isMyIdOrTypeId(update.wbsItem.wbsType.id)) {
-              const wbsType = wbsHierarchy.wbsTypes.firstOrDefault(wt => wt.id === update.wbsItem.wbsType.id);
+              const wbsType = wbsHierarchy.wbsTypes.find(wt => wt.id === update.wbsItem.wbsType.id);
               if (wbsType) {
                 const wbsItem = wbsType.wbsItems.getById(update.wbsItem.id)
                 if (wbsItem) {
@@ -74,7 +74,7 @@ export class AlternateComponent {
           if (this.selectedWbsHierarchyId) {
             const patchName = update.patch.getReplacePatchItemByFieldName(WbsHierarchy.nameof("name"));
             if (patchName) {
-              const wbsHierarchy = this.wbsHierarchiesPlusEmpty.firstOrDefault(wh => wh.id == update.wbsHierarchy.id);         
+              const wbsHierarchy = this.wbsHierarchiesPlusEmpty.find(wh => wh.id == update.wbsHierarchy.id);         
               if (wbsHierarchy) {
                 wbsHierarchy.name = patchName.value;
                 this.alternateHierarchyName = wbsHierarchy.name;
@@ -89,9 +89,9 @@ export class AlternateComponent {
             if (this.selectedWbsHierarchyId) {
               const patchName = update.patch.getReplacePatchItemByFieldName(WbsType.nameof("name"));
               if (patchName) {
-                const wbsHierarchy = this.wbsHierarchiesPlusEmpty.firstOrDefault(wh => wh.isMyIdOrTypeId(update.wbsType.id));         
+                const wbsHierarchy = this.wbsHierarchiesPlusEmpty.find(wh => wh.isMyIdOrTypeId(update.wbsType.id));         
                 if (wbsHierarchy) {
-                  const wbsType = wbsHierarchy.wbsTypes.firstOrDefault(wt => wt.id === update.wbsType.id);
+                  const wbsType = wbsHierarchy.wbsTypes.find(wt => wt.id === update.wbsType.id);
                   if (wbsType) {
                     wbsType.name = patchName.value;
                   }
@@ -139,7 +139,7 @@ export class AlternateComponent {
     // this is prepared to react to changes in either primary input 
     private initOnChanged() { 
         // firstOrDefault is sufficient because selectedWbsHierarchyId is either valid or empty string
-        const wbsHierarchy = this.wbsHierarchiesPlusEmpty.firstOrDefault(wh => wh.id === this.selectedWbsHierarchyId);
+        const wbsHierarchy = this.wbsHierarchiesPlusEmpty.find(wh => wh.id === this.selectedWbsHierarchyId);
         this.ctItems.clear();
         if (wbsHierarchy) {
           this.alternateHierarchyName = wbsHierarchy.name;
@@ -174,7 +174,7 @@ export class AlternateComponent {
             this.hiersLength = hiers.length;
             
             // move the Base Estimate to the top
-            const baseEstimateWbsItem = wbsItems.firstOrDefault(wi => wi.isUnassignedWbsItem);
+            const baseEstimateWbsItem = wbsItems.find(wi => wi.isUnassignedWbsItem);
             if (baseEstimateWbsItem) {
               wbsItems = [...wbsItems];
               wbsItems.remove(baseEstimateWbsItem);

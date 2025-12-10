@@ -11,7 +11,7 @@ import { MockEstimate } from './mockestimate'
 import { WbsTypeClients } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { TwineException } from "@hcworkspace/ecui/utils-common";
 import { TotalsPageItem } from './totalspageitem'
-import { WbsEstimateIntersectDto } from "libs/ecui/shared/work-breakdown-structures/data-access/src/lib/models/dto/wbs-estimate-intersect"
+import { WbsEstimateIntersectDto } from "@hcworkspace/ecui/shared/work-breakdown-structures/data-access"
 import { KeyQuantityType } from "@hcworkspace/ecui/shared/keyquantitytypes/data-access"
 import { WbsHierarchy as WbsHierarchyVM  } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 
@@ -52,7 +52,7 @@ export class EstimateDataSource {
 
     static getCostTypeByCode(estimate: Estimate, costTypeCode: string): CostType {
 
-        return estimate.costTypes.firstOrDefault(ct => ct.code === costTypeCode);
+        return estimate.costTypes.find(ct => ct.code === costTypeCode);
     }
 
         static connectMockWbsParts(estimate: Estimate, parts: EstimateDataSourceParts) {
@@ -114,7 +114,7 @@ export class EstimateDataSource {
             // hook up the real wbsType parents
             allWbsTypes.forEach(wt => {
                 if (wt.parentWbsTypeId) {
-                    wt.parentWbsType = allWbsTypes.firstOrDefault(parent => parent.id === wt.parentWbsTypeId);
+                    wt.parentWbsType = allWbsTypes.find(parent => parent.id === wt.parentWbsTypeId);
                 }
             });
     
@@ -138,8 +138,8 @@ export class EstimateDataSource {
             while (ancestorOrder.length < allWbsTypes.length) {
                 allWbsTypes.forEach(wtl => {
                     const wt = wtl as WbsType;
-                    const addToAncestorList = !ancestorOrder.any(awt => awt === wt) &&
-                        (wt.parentWbsType == undefined || ancestorOrder.any(awt => awt === wt.parentWbsType));
+                    const addToAncestorList = !ancestorOrder.some(awt => awt === wt) &&
+                        (wt.parentWbsType == undefined || ancestorOrder.some(awt => awt === wt.parentWbsType));
                     if (addToAncestorList)
                         ancestorOrder.push(wt);
                 });
@@ -287,7 +287,7 @@ export class EstimateDataSource {
                     item.costItemsByCode = {};
                     // wire up correctly
                     Object.keys(item.costs).forEach(costTypeCode => {
-                        const costType = parts.costTypes.firstOrDefault(ct => ct.code === costTypeCode);
+                        const costType = parts.costTypes.find(ct => ct.code === costTypeCode);
 
                         if (costType) {
                             const cost = item.costs[costTypeCode];
@@ -399,7 +399,7 @@ export class EstimateDataSource {
         // hook up the real wbsType parents
         allWbsTypes.forEach(wt => {
             if (wt.parentWbsTypeId) {
-                wt.parentWbsType = allWbsTypes.firstOrDefault(parent => parent.id === wt.parentWbsTypeId);
+                wt.parentWbsType = allWbsTypes.find(parent => parent.id === wt.parentWbsTypeId);
             }
         });
 
@@ -423,8 +423,8 @@ export class EstimateDataSource {
         while (ancestorOrder.length < allWbsTypes.length) {
             allWbsTypes.forEach(wtl => {
                 const wt = wtl as WbsType;
-                const addToAncestorList = !ancestorOrder.any(awt => awt === wt) &&
-                    (wt.parentWbsType == undefined || ancestorOrder.any(awt => awt === wt.parentWbsType));
+                const addToAncestorList = !ancestorOrder.some(awt => awt === wt) &&
+                    (wt.parentWbsType == undefined || ancestorOrder.some(awt => awt === wt.parentWbsType));
                 if (addToAncestorList)
                     ancestorOrder.push(wt);
             });
@@ -490,7 +490,7 @@ export class EstimateDataSource {
           let wbsHierarchy = estimate.wbsHierarchies.getById(id);
 
           // if ( ! wbsHierarchy)
-          //     wbsHierarchy = estimate.wbsHierarchies.firstOrDefault(wh => wh.rootWorkBreakDownTypeId === id);
+          //     wbsHierarchy = estimate.wbsHierarchies.find(wh => wh.rootWorkBreakDownTypeId === id);
 
           if (wbsHierarchy)
             wbsType = wbsHierarchy.wbsTypes.last();
@@ -547,7 +547,7 @@ export class EstimateDataSource {
 
             wbsTypes.forEach(wbsType => {
               if (wbsType.parentWbsTypeId) {
-                wbsType.parentWbsType = wbsTypes.firstOrDefault(parent => parent.id === wbsType.parentWbsTypeId);
+                wbsType.parentWbsType = wbsTypes.find(parent => parent.id === wbsType.parentWbsTypeId);
               }
             });            
 
@@ -581,8 +581,8 @@ export class EstimateDataSource {
         while (ancestorOrder.length < allWbsTypesAdded.length) {
             allWbsTypesAdded.forEach(wtl => {
                 const wt = wtl as WbsType;
-                const addToAncestorList = !ancestorOrder.any(awt => awt === wt) &&
-                    (wt.parentWbsType == undefined || ancestorOrder.any(awt => awt === wt.parentWbsType));
+                const addToAncestorList = !ancestorOrder.some(awt => awt === wt) &&
+                    (wt.parentWbsType == undefined || ancestorOrder.some(awt => awt === wt.parentWbsType));
                 if (addToAncestorList)
                     ancestorOrder.push(wt);
             });

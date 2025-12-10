@@ -226,7 +226,7 @@ describe('AnnotationClipboard', () => {
     (objectFactory.getActiveProperties as jest.Mock).mockImplementation(
       () => spyResult.objectFactory.getActiveProperties
     );
-    (objectFactory.getWorkspaceIndexedLabel as jest.Mock).mockImplementation((label) => label + ' ' + 1);
+    (objectFactory.getIndexedValue as jest.Mock).mockImplementation((label) => label + ' ' + 1);
 
     (workspaceUtil.getCollidingObjects as jest.Mock).mockReturnValue([]);
   });
@@ -676,7 +676,6 @@ describe('AnnotationClipboard', () => {
       expect(fabricCanvasMock.setActiveObject).toHaveBeenCalled();
 
       expect(annotationSaveProcessor.saveAnnotationObjects).toHaveBeenCalledWith(expect.anything(), {
-        isNew: true,
         actionType: ActionType.paste,
       });
     });
@@ -970,7 +969,6 @@ describe('AnnotationClipboard', () => {
           expect(workspaceUtil.updateAnnotationsScale).toHaveBeenCalledWith([line], workspace.detailScale);
 
           expect(annotationSaveProcessor.saveAnnotationObjects).toHaveBeenCalledWith([workspace, line], {
-            isNew: true,
             actionType: ActionType.paste,
           });
         });

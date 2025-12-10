@@ -25,7 +25,7 @@ namespace hcui_e2e.Helpers.AssertHelper
     private ContentSearchPage _contentSearchPage;
     private DrawingsPage _drawingsPage;
     private EstimatesPage _estimatesPage;
-    private int[] xyCoords = { 0, 0, 348, 0 };
+    private int[] xyCoords = { 0, 0, 500, 0 };
     private ItemsPage _itemsPage;
     private NavigationMenuPage _navigationMenuPage;
     private ProjectFields projectFields = JsonConvert.DeserializeObject<List<ProjectFields>>(File.ReadAllText(@"../../../TestData/ProjectData.json"))[0];
@@ -182,7 +182,7 @@ namespace hcui_e2e.Helpers.AssertHelper
     {
       var assertionFailures = new List<string>();
 
-      int[] xyCoords = { 0, 0, 348, 0 };
+      int[] xyCoords = { 0, 0, 400, 0 };
 
       void AddFailure(string propertyName, string expected, string actual)
       {
@@ -229,13 +229,11 @@ namespace hcui_e2e.Helpers.AssertHelper
 
       AssertEqual("Price", summaryGridData.Price, _summaryPage.ReturnTextForUnitPrice(lineItemRowindex));
       AssertEqual("Discount Multiplier", summaryGridData.DiscountMultiplier, _summaryPage.ReturnTextForDiscountMultiplier(lineItemRowindex));
-      AssertEqual("Net Price", summaryGridData.NetPrice, _summaryPage.ReturnTextForNetPrice(lineItemRowindex));
-
       if (lineItemRowindex > 0 || scrollRequired)
       {
         _summaryPage.MoveSummaryScrollbarToRight(xyCoords);
       }
-
+      AssertEqual("Net Price", summaryGridData.NetPrice, _summaryPage.ReturnTextForNetPrice(lineItemRowindex));
       AssertEqual("Labor", summaryGridData.Labor, _summaryPage.ReturnTextForLabor(lineItemRowindex));
       AssertEqual("Price Unit", summaryGridData.PriceUnit, _summaryPage.ReturnTextForPriceQuantity(lineItemRowindex));
       AssertEqual("Labor Unit", summaryGridData.LaborUnit, _summaryPage.ReturnTextForLaborQuantity(lineItemRowindex));

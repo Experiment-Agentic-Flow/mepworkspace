@@ -1,6 +1,5 @@
 
 interface Array<T> {
-    any(predicate: (value: T) => boolean): boolean;
     clear(): void;
     mustFind(predicate: (value: T, index: number, array: T[]) => boolean): T;
 
@@ -11,8 +10,6 @@ interface Array<T> {
      */
     findAndRemove(predicate: (value: T, index: number, array: T[]) => boolean): T;
 
-    firstOrDefault(predicate: (value: T, index: number, array: T[]) => boolean): T;
-
     last(): T;
     replace(a: T, b: T): boolean;
     remove(value: T): boolean;
@@ -20,11 +17,6 @@ interface Array<T> {
     removeAtIndex(index: number): boolean;
     max(compare?: (a:T, b:T) => number): T;
     min(compare?: (a: T, b: T) => number): T;
-}
-
-Array.prototype.any = function (predicate: (item: any) => boolean): boolean {
-    const me = this as Array<any>;
-    return me.find((v) => predicate(v)) !== undefined;
 }
 
 Array.prototype.clear = function (): void {
@@ -52,17 +44,6 @@ Array.prototype.mustFind = function (predicate: (value: any, index: number, arra
         throw new Error("Sequence contains no matching element");
 
     return result;
-}
-
-Array.prototype.firstOrDefault = function (predicate: (value: any, index: number, array: any[]) => boolean): any {
-    const me = this as Array<any>;
-    for (let i = 0; i < me.length; i++) {
-        const item = me[i];
-        if (predicate(item, i, me)) {
-            return item;
-        }
-    }
-    return undefined;
 }
 
 Array.prototype.last = function (): any {

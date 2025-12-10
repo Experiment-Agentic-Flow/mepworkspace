@@ -13,7 +13,7 @@
     <div id="dropdownCLRow" class="row align-items-center justify-content-between pb-2 pl-4 pr-4">
       <div class="col">
         <div class="row align-items-center prevent-dragdrop" draggable="false">
-          <div class="col-auto mr-1 ml-1 dropdown-label">{{ tl('chooseWbsItemBrowser.searchLabel') }}</div>              
+          <div class="col-auto mr-1 ml-1 dropdown-label">{{ tl('chooseWbsItemBrowser.searchLabel') }}</div>
           <div [ngClass]="'col'">
             <bs-combo-box
               #searchComboBox
@@ -38,7 +38,7 @@
               [text]="searchState.searchInputText"
               [selectedValue]="searchState.searchInputText"
               (focus)="deselectSelectedSearchItem($event)"
-            ></bs-combo-box>                  
+            ></bs-combo-box>
           </div>
           <icon-button class="col-auto" [isSvgIcon]="false" icon="arrow_forward" id="searchGo"
             [disabled]="searchButtonDisabled"
@@ -56,9 +56,9 @@
           <icon-button class="col-auto" [isSvgIcon]="true" icon="matchwholeword.svg" id="matchwholeword"
             [title]="tl('search.matchWholeWord')" (onButton)="searchState.onSearchMatchWholeWordClicked()" iconColor="#0063A3"
             [pressed]="searchState.matchWholeWord" pressedColor="#0063A3">
-          </icon-button>                  
-        </div>          
-      </div>          
+          </icon-button>
+        </div>
+      </div>
     </div>
     <div class="row align-items-center justify-content-between" style="font-size: 14px;">
       <div class="pl-4 pr-4 col-auto text-truncate">
@@ -67,34 +67,34 @@
       <div class="pr-4 col-auto" style="text-align: right; text-overflow: ellipsis; font-size: 12px;">
         {{ wbsListResultsLabel }}
       </div>
-    </div>        
+    </div>
     <div class="col" style="height: calc(100% - 180px); overflow-y: auto">
       <ng-container>
         <div class="row ">
           <div class="col h-100 pl-4 pr-4">
             <div id="estimate-wbs-item-card" class="card h-100 mw-100 rounded-0 card-border">
-              <twineworkspace-estimate-wbs-item-container
-                *ngIf="displayedWbsItems?.length > 0; else noWbses"
-                [wbsItems]="displayedWbsItems"
-                [leafWbsHierarchyId]="leafWbsHierarchyId"
-                (wbsItemClicked)="onWbsItemClicked($event)"
-                (wbsItemDoubleClicked)="onWbsItemDoubleClicked($event)"
-              >
-              </twineworkspace-estimate-wbs-item-container>
+              @if (displayedWbsItems?.length > 0) {
+                <twineworkspace-estimate-wbs-item-container
+                  [wbsItems]="displayedWbsItems"
+                  [leafWbsHierarchyId]="leafWbsHierarchyId"
+                  (wbsItemClicked)="onWbsItemClicked($event)"
+                  (wbsItemDoubleClicked)="onWbsItemDoubleClicked($event)"
+                  >
+                </twineworkspace-estimate-wbs-item-container>
+              } @else {
+                <twineworkspace-empty-state
+                  [id]="id + '-nowbsitems'"
+                  [icon]="emptyStateDataForWbsItems.icon"
+                  iconWidth="154px"
+                  [isHorizontal]="false"
+                  maxTextWidth="320px"
+                  [title]="emptyStateDataForWbsItems.title"
+                  [innerHtml]="emptyStateDataForWbsItems.innerHtml">
+                </twineworkspace-empty-state>
+              }
             </div>
-            <ng-template #noWbses>
-              <twineworkspace-empty-state
-                [id]="id + '-nowbsitems'"
-                [icon]="emptyStateDataForWbsItems.icon"
-                iconWidth="154px"
-                [isHorizontal]="false"
-                maxTextWidth="320px"
-                [title]="emptyStateDataForWbsItems.title"
-                [innerHtml]="emptyStateDataForWbsItems.innerHtml">
-            </twineworkspace-empty-state>
-            </ng-template>
           </div>
-  
+
         </div>
       </ng-container>
     </div>
@@ -105,11 +105,11 @@
       <div class="row">
         <div class="col-auto p-2" style="height:48px;">
           <secondary-button id="choosewbsitem-cancel" text="{{tl('cancelButton')}}" title="{{tl('cancelButton')}}"
-            isButtonMedium="true" height="2.5em" (onButton)="onCancelDialog()"></secondary-button>
+          isButtonMedium="true" height="2.5em" (onButton)="onCancelDialog()"></secondary-button>
         </div>
         <div class="col-auto p-2" style="height:48px;">
           <primary-button id="choosewbsitem-confirm'" text="{{tl('ok')}}" title="{{tl('ok')}}"
-            isButtonMedium="true" height="2.5em" (onButton)="onConfirmDialog()"></primary-button>
+          isButtonMedium="true" height="2.5em" (onButton)="onConfirmDialog()"></primary-button>
         </div>
       </div>
     </div>

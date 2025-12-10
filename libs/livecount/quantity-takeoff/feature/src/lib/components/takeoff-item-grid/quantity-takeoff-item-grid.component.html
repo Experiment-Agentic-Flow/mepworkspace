@@ -1,8 +1,9 @@
 <div id="takeoff-item-grid" class="takeoff-item-grid-container mep-grid mep-grid-compact" *ngIf="gridOptions">
-  <mep-grid id="takeoffItemGrid" (gridApiReady)="onGridApiReady($event)" [gridOptions]="gridOptions">
+  <mep-grid id="takeoffItemGrid" [gridOptions]="gridOptions">
     <div *mepTemplate="let itemData of 'takeoffElementGridTemplate'">
       <mep-quantity-takeoff-element-grid
         [id]="itemData.key"
+        [columns]="gridOptions?.columns"
         [gridState]="currentGridStateInfo"
         [selectedEstimateId]="selectedEstimateId"
         [scrollLeft]="scrollLeft"
@@ -23,6 +24,11 @@
     (discardViewChanges)="updateGridState()"
     (saveViewChanges)="saveCurrentGridState()"
   ></mep-view-options>
+</ng-template>
+<ng-template #threeDViewToggle>
+  <svg-icon (click)="viewToggleButtonClicked()" style="cursor: pointer;"
+    [src]="show3DView ? 'assets/images/SegmentedSwitch_3D.svg' : 'assets/images/SegmentedSwitch_2D.svg'"
+  ></svg-icon>
 </ng-template>
 
 <ng-template #managePropertiesButton>
