@@ -521,15 +521,19 @@ describe('SummaryGridComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
       component.mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: 1 }, { id: 2 }] });
-      const exportDataGridSpy = jest.spyOn(component, 'exportDataGrid');
 
       component.mepGrid.dxGrid = <any>{};
       component.mepGrid.dxGrid.remoteOperations = {};
-      jest.spyOn(component.excelExporter, 'exportDataGrid').mockReturnValue(Promise.resolve(true));
+      const exportPromise = Promise.resolve(true);
+      component.excelExporter.exportDataGrid = jest.fn().mockReturnValue(exportPromise);
 
       component.mepGrid.gridOptions.toolbarOptions.items[0].itemClicked({});
 
-      expect(exportDataGridSpy).toHaveBeenCalledWith(true);
+      expect(component.excelExporter.exportDataGrid).toHaveBeenCalledWith(
+        expect.objectContaining({
+          selectedRowsOnly: true,
+        })
+      );
     });
 
     it('should call exportToExcel with false if there are NO selected items.', () => {
@@ -539,13 +543,16 @@ describe('SummaryGridComponent', () => {
 
       component.mepGrid.dxGrid = <any>{};
       component.mepGrid.dxGrid.remoteOperations = {};
-      jest.spyOn(component.excelExporter, 'exportDataGrid').mockReturnValue(Promise.resolve(true));
-
-      const exportDataGridSpy = jest.spyOn(component, 'exportDataGrid');
+      const exportPromise = Promise.resolve(true);
+      component.excelExporter.exportDataGrid = jest.fn().mockReturnValue(exportPromise);
 
       component.mepGrid.gridOptions.toolbarOptions.items[0].itemClicked({});
 
-      expect(exportDataGridSpy).toHaveBeenCalledWith(false);
+      expect(component.excelExporter.exportDataGrid).toHaveBeenCalledWith(
+        expect.objectContaining({
+          selectedRowsOnly: false,
+        })
+      );
     });
   });
 
@@ -876,16 +883,16 @@ describe('SummaryGridComponent', () => {
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const cancelEditDataMock = jest.fn();
       const editingEvent = <any>{
         dataField: 'discountMultiplier',
         row: { data: { unitPrice: 0 } },
-        component: { cancelEditData() {} },
+        component: { cancelEditData: cancelEditDataMock },
       };
-      jest.spyOn(editingEvent.component, 'cancelEditData');
 
       mepGrid.gridOptions.onEditorPreparing(editingEvent);
 
-      expect(editingEvent.component.cancelEditData).toHaveBeenCalled();
+      expect(cancelEditDataMock).toHaveBeenCalled();
     });
 
     it('should not cancel discount multiplier edit when unit price is greater than zero', () => {
@@ -893,16 +900,16 @@ describe('SummaryGridComponent', () => {
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const cancelEditDataMock = jest.fn();
       const editingEvent = <any>{
         dataField: 'discountMultiplier',
         row: { data: { unitPrice: 1 } },
-        component: { cancelEditData() {} },
+        component: { cancelEditData: cancelEditDataMock },
       };
-      jest.spyOn(editingEvent.component, 'cancelEditData');
 
       mepGrid.gridOptions.onEditorPreparing(editingEvent);
 
-      expect(editingEvent.component.cancelEditData).not.toHaveBeenCalled();
+      expect(cancelEditDataMock).not.toHaveBeenCalled();
     });
 
     it('should not cancel discount multiplier edit when row is not initialized', () => {
@@ -910,15 +917,15 @@ describe('SummaryGridComponent', () => {
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const cancelEditDataMock = jest.fn();
       const editingEvent = <any>{
         dataField: 'discountMultiplier',
-        component: { cancelEditData() {} },
+        component: { cancelEditData: cancelEditDataMock },
       };
-      jest.spyOn(editingEvent.component, 'cancelEditData');
 
       mepGrid.gridOptions.onEditorPreparing(editingEvent);
 
-      expect(editingEvent.component.cancelEditData).not.toHaveBeenCalled();
+      expect(cancelEditDataMock).not.toHaveBeenCalled();
     });
 
     it('should cancel discount multiplier edit for designation items', () => {
@@ -926,16 +933,16 @@ describe('SummaryGridComponent', () => {
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const cancelEditDataMock = jest.fn();
       const editingEvent = <any>{
         dataField: 'discountMultiplier',
         row: { data: { isDesignation: true } },
-        component: { cancelEditData() {} },
+        component: { cancelEditData: cancelEditDataMock },
       };
-      jest.spyOn(editingEvent.component, 'cancelEditData');
 
       mepGrid.gridOptions.onEditorPreparing(editingEvent);
 
-      expect(editingEvent.component.cancelEditData).toHaveBeenCalled();
+      expect(cancelEditDataMock).toHaveBeenCalled();
     });
 
     it('should cancel netPrice edit for designation items', () => {
@@ -943,16 +950,16 @@ describe('SummaryGridComponent', () => {
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const cancelEditDataMock = jest.fn();
       const editingEvent = <any>{
         dataField: 'netPrice',
         row: { data: { isDesignation: true } },
-        component: { cancelEditData() {} },
+        component: { cancelEditData: cancelEditDataMock },
       };
-      jest.spyOn(editingEvent.component, 'cancelEditData');
 
       mepGrid.gridOptions.onEditorPreparing(editingEvent);
 
-      expect(editingEvent.component.cancelEditData).toHaveBeenCalled();
+      expect(cancelEditDataMock).toHaveBeenCalled();
     });
 
     it('should cancel labor edit for designation items', () => {
@@ -960,16 +967,16 @@ describe('SummaryGridComponent', () => {
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const cancelEditDataMock = jest.fn();
       const editingEvent = <any>{
         dataField: 'labor',
         row: { data: { isDesignation: true } },
-        component: { cancelEditData() {} },
+        component: { cancelEditData: cancelEditDataMock },
       };
-      jest.spyOn(editingEvent.component, 'cancelEditData');
 
       mepGrid.gridOptions.onEditorPreparing(editingEvent);
 
-      expect(editingEvent.component.cancelEditData).toHaveBeenCalled();
+      expect(cancelEditDataMock).toHaveBeenCalled();
     });
 
     it('should not cancel netPrice edit for non-designation items', () => {
@@ -977,16 +984,16 @@ describe('SummaryGridComponent', () => {
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const cancelEditDataMock = jest.fn();
       const editingEvent = <any>{
         dataField: 'netPrice',
         row: { data: { isDesignation: false } },
-        component: { cancelEditData() {} },
+        component: { cancelEditData: cancelEditDataMock },
       };
-      jest.spyOn(editingEvent.component, 'cancelEditData');
 
       mepGrid.gridOptions.onEditorPreparing(editingEvent);
 
-      expect(editingEvent.component.cancelEditData).not.toHaveBeenCalled();
+      expect(cancelEditDataMock).not.toHaveBeenCalled();
     });
 
     it('should not cancel labor edit for non-designation items', () => {
@@ -994,12 +1001,12 @@ describe('SummaryGridComponent', () => {
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const cancelEditDataMock = jest.fn();
       const editingEvent = <any>{
         dataField: 'labor',
         row: { data: { isDesignation: false } },
-        component: { cancelEditData() {} },
+        component: { cancelEditData: cancelEditDataMock },
       };
-      jest.spyOn(editingEvent.component, 'cancelEditData');
 
       mepGrid.gridOptions.onEditorPreparing(editingEvent);
 
