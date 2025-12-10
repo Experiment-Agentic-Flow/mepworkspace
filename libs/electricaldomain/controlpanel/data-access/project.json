@@ -16,7 +16,7 @@
     },
     "test": {
       "executor": "@nx/jest:jest",
-      "outputs": ["{workspaceRoot}/testreports/electricaldomain-controlpanel-data-access"],
+      "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
       "options": {
         "jestConfig": "libs/electricaldomain/controlpanel/data-access/jest.config.ts"
       }
