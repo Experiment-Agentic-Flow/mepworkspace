@@ -1,13 +1,17 @@
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { Component, OnDestroy, OnInit, Renderer2, Signal, computed, effect, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { LiveCountMessageFacade } from '@hcworkspace/livecount/message/data-access';
 import { ROUTE_PATHS } from '@hcworkspace/livecount/utilities/routing';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
-import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
+import {
+  NavigationFacade,
+  NavigationSidebarPersistenceService,
+} from '@hcworkspace/shared/application/navigation/data-access';
 import { AUX_OUTLET_NAME, UserSetting } from '@hcworkspace/shared/application/navigation/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { LogRocketService } from '@hcworkspace/shared/platform/logrocket/data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
@@ -75,6 +79,7 @@ export class AppComponent implements OnInit, OnDestroy {
     private logRocketService: LogRocketService,
     private livecountConnectLicenseService: LivecountConnectLicenseService,
     private navigationFacade: NavigationFacade,
+    private navigationSidebarPersistenceService: NavigationSidebarPersistenceService,
     private projectsFacade: ProjectsFacade,
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private router: Router,
@@ -101,13 +106,14 @@ export class AppComponent implements OnInit, OnDestroy {
       }
     });
 
-    let isSidebarExpanded = false;
-
-    this.navigationFacade.isSidebarExpandedOverride$.pipe(take(1)).subscribe((expanded) => {
-      isSidebarExpanded = expanded;
-    });
-
-    this.navigationFacade.setIsSidebarExpanded(isSidebarExpanded);
+    // Get persisted sidebar state or default to false for livecount
+    this.navigationSidebarPersistenceService
+      .getSidebarState()
+      .pipe(take(1), takeUntilDestroyed())
+      .subscribe((persistedState) => {
+        const isSidebarExpanded = persistedState?.isSidebarExpanded ?? false;
+        this.navigationFacade.setIsSidebarExpanded(isSidebarExpanded);
+      });
   }
 
   ngOnInit() {
@@ -220,14 +226,13 @@ export class AppComponent implements OnInit, OnDestroy {
         if (this.isLC_SupportAssistant() && environment.features.supportAssistant) {
           this.navigationFacade.setTrimbleAssistantVisible(true);
         }
-
       });
   }
 
   private navigateAuxRoute(routePath: string) {
     const outlets = {};
     outlets[AUX_OUTLET_NAME] = routePath;
-    this.router.navigate([{ outlets: outlets }]);
+    this.router.navigate([{ outlets: outlets }], { replaceUrl: true });
   }
 
   ngOnDestroy(): void {

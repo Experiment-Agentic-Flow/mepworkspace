@@ -13,6 +13,9 @@ import { TakeoffAuditTrailGridColumnDefinition } from './takeoff-audit-trail-gri
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { WbsColumnFactory } from '@hcworkspace/hcui/wbs/feature';
+import { QuantityColumnFactory } from '@hcworkspace/hcui/takeoff/shared/util';
+import { CountLengthCellTemplateComponent } from '@hcworkspace/hcui/takeoff/shared/ui';
+import { MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 
 describe('TakeoffAuditTrailGridColumnDefinition', () => {
   let translocoService: TranslocoService;
@@ -43,7 +46,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
     const wbsColumnFactory = MockService(WbsColumnFactory, {
       createColumns: () => [],
     });
-
+    
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -56,6 +59,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
       ],
       providers: [
         TakeoffAuditTrailGridColumnDefinition,
+        QuantityColumnFactory,
         { provide: TranslocoService, useFactory: () => translocoService },
         { provide: HcuiWbsApi, useFactory: () => hcuiWbsApi },
         { provide: HcuiEstimatesApi, useFactory: () => hcuiEstimatesApi },
@@ -179,12 +183,28 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
         propertyName: 'count',
         expected: {
           dataField: 'count',
+          alignment: 'right',
+          width: 95,
+          customCellTemplate: {
+            templateName: 'countLengthTemplate',
+            component: CountLengthCellTemplateComponent,
+          },
+          allowSorting: false,
+          allowEditing: true,
         },
       },
       {
         propertyName: 'length',
         expected: {
           dataField: 'length',
+          alignment: 'right',
+          width: 95,
+          customCellTemplate: {
+            templateName: 'countLengthTemplate',
+            component: CountLengthCellTemplateComponent,
+          },
+          allowSorting: false,
+          allowEditing: true,
         },
       },
       {

@@ -229,5 +229,13 @@
       "motorsAndControls": "Motors and Controls",
       "powerDistributionEquipment": "Power Distribution Equipment"
     }
+  },
+  "downloadDrawings": {
+    "downloadDrawings": "[Download Drawings]",
+    "selectDetailsToInclude": "[Select which details you would like to include in the downloaded drawings.]",
+    "horizontalLengths": "[Horizontal lengths]",
+    "verticalLengths": "[Vertical lengths]",
+    "cancel": "[Cancel]",
+    "download": "[Download]"
   }
 }

@@ -599,7 +599,7 @@ describe('DistributorsGridComponent', () => {
       jest.spyOn(router, 'navigate');
       component.gridOptions.toolbarOptions.items[1].itemClicked(null);
 
-      expect(router.navigate).toHaveBeenCalledWith(['mydistributors/add']);
+      expect(router.navigate).toHaveBeenCalledWith(['/mydistributors', 'add']);
     });
   });
 

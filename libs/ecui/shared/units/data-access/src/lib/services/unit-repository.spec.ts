@@ -7,11 +7,12 @@ import { UnitDto } from '../models/dto/unit-dto';
 import { UnitTypeDto } from '../models/dto/unittype';
 import { UnitOfMeasureAndMetadata } from '../models/dto/unitOfMeasureAndMetadata';
 import { RepositoryByKey } from '@hcworkspace/ecui/utils-common';
+import { UnitWithCode } from '../models/unitwithcode';
 
 describe('UnitRepository', () => {
   let repository: UnitRepository;
-  let unitServiceMock: jasmine.SpyObj<UnitService>;
-  let translocoServiceMock: jasmine.SpyObj<TranslocoService>;
+  let unitServiceMock: jest.Mocked<UnitService>;
+  let translocoServiceMock: jest.Mocked<TranslocoService>;
   
   const mockUnitTypes : UnitTypeDto[] = [
     { id: '1', typeName: 'Length', localizedTypeName: 'Length', iconName: 'ruler', dimensionLength: 1 },
@@ -24,22 +25,22 @@ describe('UnitRepository', () => {
     { 
       id: '1', code: 'ft', name: 'Feet', definition: 'Imperial unit of length', unitTypeId: '1',
       isDefault: true, isBaseUnit: true, unitSystemId: '1', unitSystemIndex: 0,
-      convertMultiply: 1, convertDivide: 1
+      convertMultiply: 1, convertDivide: 1, dimensionLength: 1
     },
     { 
       id: '2', code: 'm', name: 'Meters', definition: 'Metric unit of length', unitTypeId: '1',
       isDefault: false, isBaseUnit: false, unitSystemId: '2', unitSystemIndex: 0, 
       defaultConversionUnitCode: 'ft', aliasCodes: 'meter,meters',
-      convertMultiply: 0.3048, convertDivide: 1
+      convertMultiply: 0.3048, convertDivide: 1, dimensionLength: 1
     },
     { 
       id: '3', code: 'sqft', name: 'Square Feet', definition: 'Imperial unit of area', unitTypeId: '2',
-      isDefault: true, isBaseUnit: true, unitSystemId: '1', unitSystemIndex: 0
+      isDefault: true, isBaseUnit: true, unitSystemId: '1', unitSystemIndex: 0, dimensionLength: 2
     },
     {  
       id: '4', code: 'in', name: 'Inches', definition: 'Imperial unit of length (small)', unitTypeId: '1',
       isDefault: false, isDeleted: false, isBaseUnit: false, unitSystemId: '1', unitSystemIndex: 0,
-      aliasCodes: 'inch,inches'
+      aliasCodes: 'inch,inches', dimensionLength: 1
     }
   ] as UnitDto[];
   
@@ -50,17 +51,20 @@ describe('UnitRepository', () => {
   };
 
   beforeEach(() => {
-    unitServiceMock = jasmine.createSpyObj('UnitService', ['getUnitsMetaData']);
-    translocoServiceMock = jasmine.createSpyObj('TranslocoService', ['translate', 'selectTranslate', 'langChanges$']);
+    unitServiceMock = {
+      getUnitsMetaData: jest.fn().mockReturnValue(of(mockUnitData))
+    } as any;
     
-    unitServiceMock.getUnitsMetaData.and.returnValue(of(mockUnitData));
-    translocoServiceMock.translate.and.callFake(<T = string>(key: string, params?: Record<string, any>, lang?: string): T => {
-      if (key === 'units.unitType.number') {
-        return 'Number' as unknown as T;
-      }
-      return key as unknown as T;
-    });
-    translocoServiceMock.langChanges$ = of('en');
+    translocoServiceMock = {
+      translate: jest.fn().mockImplementation(<T = string>(key: string, params?: Record<string, any>, lang?: string): T => {
+        if (key === 'units.unitType.number') {
+          return 'Number' as unknown as T;
+        }
+        return key as unknown as T;
+      }),
+      selectTranslate: jest.fn(),
+      langChanges$: of('en')
+    } as any;
     
     TestBed.configureTestingModule({
       providers: [
@@ -96,7 +100,7 @@ describe('UnitRepository', () => {
     it('should return cached units if repository is already initialized', (done) => {
       // First call to initialize the repository
       repository.getUnits().subscribe(() => {
-        unitServiceMock.getUnitsMetaData.calls.reset();
+        unitServiceMock.getUnitsMetaData.mockClear();
         
         // Second call should use cached data
         repository.getUnits().subscribe(units => {
@@ -165,6 +169,36 @@ describe('UnitRepository', () => {
       // Trying to convert length to area
       const result = repository.doUnitConversion(10, 'ft', 'sqft');
       expect(result).toBeUndefined();
+    });
+  });
+
+  describe('static doUnitConversion', () => {
+    it('should convert between compatible units', () => {
+      repository.getUnits().subscribe(() => {
+        const unitFoot = repository.getRepositoryByKey().getByKey("ft");
+        const unitMeter = repository.getRepositoryByKey().getByKey("m");
+        // Convert from feet to meters
+        const result = UnitRepository.doUnitConversion(10, unitFoot, unitMeter);
+        expect(result).toBeCloseTo(32.808, 3);
+      });
+    });
+
+    it('should return the original value when source and target units are the same', () => {
+      repository.getUnits().subscribe(() => {
+        const unitFoot = repository.getRepositoryByKey().getByKey("ft");
+        const result = UnitRepository.doUnitConversion(10, unitFoot, unitFoot);
+        expect(result).toBe(10);
+      });
+    });
+
+    it('should return undefined when conversion between incompatible units is attempted', () => {
+      repository.getUnits().subscribe(() => {
+        const unitFoot = repository.getRepositoryByKey().getByKey("ft");
+        const unitSqFt = repository.getRepositoryByKey().getByKey("sqft");
+        // Trying to convert length to area
+        const result = UnitRepository.doUnitConversion(10, unitFoot, unitSqFt);
+        expect(result).toBeUndefined();
+      });
     });
   });
 

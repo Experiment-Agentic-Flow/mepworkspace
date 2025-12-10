@@ -114,6 +114,7 @@
   id="{{ action.id + 'Container' }}"
   #customButtonActionContainer
   data-test="customAction"
+  [ngClass]="action.useSignals ? action.isVisible() ? '' : 'hidden' : (action.hideItem$ | async) ? 'hidden' : ''"
 >
   <button
     #customButtonActionElement
@@ -282,7 +283,9 @@
 </div>
 
 <div *dxTemplate="let action of 'toolbarSeparator'" class="toolbar-separator">
-  <div class="separator-line"></div>
+  @if (action.isVisible()) {
+    <div class="separator-line"></div>
+  }
 </div>
 
 <!-- HON-12952: Update all actions to use template -->

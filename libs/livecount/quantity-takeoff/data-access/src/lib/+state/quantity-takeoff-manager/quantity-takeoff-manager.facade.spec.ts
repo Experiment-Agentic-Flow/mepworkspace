@@ -14,6 +14,7 @@ import { Model3D } from '@hcworkspace/livecount/models/model';
 import { QuantityTakeoffService } from '../../services/quantity-takeoff.service';
 import { ChangeSetUpdateRequest } from '../../models/change-set-details';
 import { Objects3DIdentifier } from '../../models/objects-3D-Identifier';
+import { ConnectFileItem } from '../../models/connect-file-data.interface';
 
 describe('QuantityTakeoffManagerFacade', () => {
   let actions$: ReplaySubject<any>;
@@ -101,14 +102,14 @@ describe('QuantityTakeoffManagerFacade', () => {
       const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
 
       const subject = TestBed.inject(QuantityTakeoffManagerFacade);
-      const request: ChangeSetUpdateRequest = {
-        id: '1',
+      const id = '1';
+      const parentToUpdate = {
+        id: 'parent-1',
         estimateId: 'est1',
-        isDeleted: true,
-      };
-      subject.deleteQuantityTakeoffItem(request);
+      } as ConnectFileItem;
+      subject.deleteQuantityTakeoffItem(id, parentToUpdate);
 
-      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.itemDelete({ deleteRequest: request }));
+      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.itemDelete({ id, parentToUpdate }));
     });
   });
 
@@ -214,16 +215,16 @@ describe('QuantityTakeoffManagerFacade', () => {
     });
   });
 
-  describe('resetQuantityTakeoffIdsAndIsTakeoffItemDeleted', () => {
-    it('should dispatch resetQuantityTakeoffIdsAndIsTakeoffItemDeleted action', () => {
+  describe('resetIsTakeoffItemDeleted', () => {
+    it('should dispatch resetIsTakeoffItemDeleted action', () => {
       const storeMock = TestBed.inject(MockStore);
       const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
 
       const subject = TestBed.inject(QuantityTakeoffManagerFacade);
-      subject.resetQuantityTakeoffIdsAndIsTakeoffItemDeleted();
+      subject.resetIsTakeoffItemDeleted();
 
       expect(dispatchSpy).toHaveBeenCalledWith(
-        QuantityTakeoffManagerAction.resetQuantityTakeoffIdsAndIsTakeoffItemDeleted()
+        QuantityTakeoffManagerAction.resetIsTakeoffItemDeleted()
       );
     });
   });
@@ -298,18 +299,6 @@ describe('QuantityTakeoffManagerFacade', () => {
       subject.processModelUpdates(jobModelsList);
 
       expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.processModelUpdates({ jobModelsList }));
-    });
-  });
-
-  describe('requestAddElement', () => {
-    it('should dispatch requestAddElement action', () => {
-      const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
-
-      const subject = TestBed.inject(QuantityTakeoffManagerFacade);
-      subject.requestAddElement();
-
-      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.requestAddElement());
     });
   });
 
@@ -445,20 +434,6 @@ describe('QuantityTakeoffManagerFacade', () => {
       // Assert
       expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.elementResetCompleted());
     });
-  });
-
-  describe('addElementRequest$', () => {
-  it('should emit true when requestAddElement action is dispatched', (done) => {
-    facade = TestBed.inject(QuantityTakeoffManagerFacade);
-    const action = QuantityTakeoffManagerAction.requestAddElement();
-
-    facade.addElementRequest$.subscribe((result) => {
-      expect(result).toBe(true);
-      done();
-    });
-
-    actions$.next(action);
-  });
   });
 
   describe('isQuantityTakeoffLoading', () => {

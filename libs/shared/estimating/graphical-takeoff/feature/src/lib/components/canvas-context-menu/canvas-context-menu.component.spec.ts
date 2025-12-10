@@ -22,6 +22,7 @@ import {
   AnnotationDeleteProcessor,
   AnnotationMergeProcessor,
   AnnotationSplitProcessor,
+  AutoBranchingManager,
   CanvasManager,
   ContextEventsProcessor,
   ContextInfo,
@@ -49,6 +50,7 @@ describe('CanvasContextMenuComponent', () => {
   let annotationMergeProcessor: AnnotationMergeProcessor;
   let annotationsApi: AnnotationsApi;
   let annotationSplitProcessor: AnnotationSplitProcessor;
+  let autoBranchingManager: AutoBranchingManager;
   let canvasManager: CanvasManager;
   let contextEventsProcessor: ContextEventsProcessor;
   let contextProcessor: ContextProcessor;
@@ -98,6 +100,9 @@ describe('CanvasContextMenuComponent', () => {
 
     annotationSplitProcessor = MockService(AnnotationSplitProcessor);
     spyOnAllFunctions(annotationSplitProcessor);
+
+    autoBranchingManager = MockService(AutoBranchingManager);
+    spyOnAllFunctions(autoBranchingManager);
 
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       canLinkToEstimating: signal(false),
@@ -174,6 +179,7 @@ describe('CanvasContextMenuComponent', () => {
         { provide: AnnotationMergeProcessor, useValue: annotationMergeProcessor },
         { provide: AnnotationsApi, useValue: annotationsApi },
         { provide: AnnotationSplitProcessor, useValue: annotationSplitProcessor },
+        { provide: AutoBranchingManager, useValue: autoBranchingManager },
         { provide: CanvasManager, useValue: canvasManager },
         { provide: ContextEventsProcessor, useValue: contextEventsProcessor },
         { provide: ContextProcessor, useValue: contextProcessor },
@@ -1138,10 +1144,12 @@ describe('CanvasContextMenuComponent', () => {
                 disabled: true,
               });
               expect(submenuItems[1]).toEqual({
+                callback: expect.any(Function),
                 id: 'connectToEndpoint-annotationId1',
                 text: 'endpoint-name1',
               });
               expect(submenuItems[2]).toEqual({
+                callback: expect.any(Function),
                 id: 'connectToEndpoint-annotationId2',
                 text: 'endpoint-name2',
                 bottomDivider: true,
@@ -1214,6 +1222,29 @@ describe('CanvasContextMenuComponent', () => {
               expect(item).toBeDefined();
               expect(item.disabled).toBeTrue();
               expect(item.text).toBe('sharedGraphicalTakeoffFeature.contextMenu.connectToEndpoint');
+            });
+
+            it('should connect the selected objects to endpoint', () => {
+              jest.spyOn(contextProcessor, 'canConnectToEndpoint').mockReturnValue(true);
+              jest.spyOn(sharedGraphicalTakeoffFacade, 'endPoints').mockImplementation(
+                signal([
+                  { annotationId: 'endpointId', name: 'endpointName' },
+                  { annotationId: 'otherEndpointId', name: 'otherEndpointName' },
+                ])
+              );
+              contextInfo.objects = [{ id: 'otherEndpointId' } as FabricObject, { id: 'countId' } as FabricObject];
+
+              createComponent().onShowing(e);
+              const item = component.items.find((x) => x.id === 'connectToEndpoint');
+              expect(item).toBeDefined();
+
+              const endpointItem = item.items.find((subItem) => subItem.id === 'connectToEndpoint-endpointId');
+
+              endpointItem.callback();
+              expect(autoBranchingManager.connectPointsToEndpoint).toHaveBeenCalledWith(
+                ['otherEndpointId', 'countId'],
+                'endpointId'
+              );
             });
           });
         });

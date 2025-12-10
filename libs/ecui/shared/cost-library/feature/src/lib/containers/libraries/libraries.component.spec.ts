@@ -6,7 +6,7 @@ import { BrowserModule } from '@angular/platform-browser';
 import { RouterTestingModule } from '@angular/router/testing';
 import { CostLibrariesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';
-import { BsConfirmModalComponent, BsDropdownComponent, BsSimpleModalComponent, ComboTitleComponent, PrimaryButtonComponent, SectionHeaderComponent, SpinnerComponent, TextInputErrorComponent } from '@hcworkspace/ecui/ui-common';
+import { BsConfirmModalComponent, BsDropdownComponent, BsSimpleModalComponent, ComboTitleComponent, SectionHeaderComponent, SpinnerComponent, TextInputErrorComponent } from '@hcworkspace/ecui/ui-common';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
@@ -38,16 +38,15 @@ describe(LibrariesComponent.name, () => {
         SystemlevelTablesComponent,
         MockComponent(BsDropdownComponent),
         SpinnerComponent,
-        ComboTitleComponent,
         BsConfirmModalComponent,
         BsSimpleModalComponent,
         SectionHeaderComponent,
-        PrimaryButtonComponent,
         TextInputErrorComponent
       ],
       imports: [
         RouterTestingModule,
         BrowserModule,
+        ComboTitleComponent,
         FormsModule,
         HttpClientModule,
         TranslocoTestingModule.forRoot({

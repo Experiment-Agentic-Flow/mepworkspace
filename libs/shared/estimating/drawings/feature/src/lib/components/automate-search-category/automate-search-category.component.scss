@@ -24,20 +24,23 @@
 .receptacles-title {
   font-weight: bold;
   font-size: $font-size-14;
-  margin-bottom: 8px;
 }
+
+.receptacles-title {
+ margin-bottom: 8px;
+}
+
 
 .schedules-title-container {
   display: flex;
   align-items: center;
-  padding-bottom: 8px;
+  padding-bottom: 0px;
 }
 
 .svg-icon-container {
   display: flex;
   align-items: center;
   padding-left: 8px;
-  padding-bottom: 8px;
 }
 
 .no-schedules {
@@ -50,11 +53,25 @@
 .scan-schedules-container {
   display: flex;
   align-items: center;
-  margin-top: 16px;
+  padding-left: 6px;
+}
+
+.scan-schedules-container:hover {
+  cursor: pointer;
 }
   
 .scan-schedules {
   font-size: $font-size-14;
   color: $col_trimble_brand_blue;
   padding-left: 8px;
+}
+
+.ai-schedules-section {
+ display: flex;
+ flex-direction: column;
+ gap: 4px;
+}
+
+.no-schedules-container {
+  padding: 4px 0 8px 0;
 }

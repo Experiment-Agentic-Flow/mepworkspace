@@ -15,6 +15,7 @@ describe('FieldListComponent', () => {
   beforeEach(async() => {
     await TestBed.configureTestingModule({
       imports: [
+        FieldListComponent,
         RouterTestingModule,
         UiCommonModule
       ]

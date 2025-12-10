@@ -4,6 +4,7 @@ import {
   AnnotationFilterState,
   AnnotationGroup,
   AnnotationGroupSaveObject,
+  AnnotationGroupType,
   CommonContinuationPointProps,
   CommonTakeoffAnnotationProps,
   CrudOperation,
@@ -35,7 +36,6 @@ import {
   deleteAnnotationGroupsByItemIdsFromTypicalSuccess,
   deleteAnnotationGroupsByItemIdsSuccess,
   deleteLinkedViewAnnotationsSuccess,
-  deleteTakeoffSuccess,
   discardPendingAnnotationGroup,
   discardPendingAnnotationGroupsByMultiPageId,
   loadDrawingAnnotations,
@@ -188,6 +188,9 @@ export function annotationsReducer(
         });
         Object.values(baseFilters.pathways).forEach((pathway) => {
           pathway.isVisible = false;
+        });
+        Object.values(baseFilters.avoidanceAreas).forEach((area) => {
+          area.isVisible = false;
         });
 
         state = {
@@ -376,6 +379,7 @@ export function annotationsReducer(
       Object.values(baseFilters.layers).forEach((x) => (x.isVisible = false));
       Object.values(baseFilters.workspaces).forEach((x) => (x.isVisible = false));
       Object.values(baseFilters.pathways).forEach((x) => (x.isVisible = false));
+      Object.values(baseFilters.avoidanceAreas).forEach((x) => (x.isVisible = false));
       action.annotationGroups.forEach((group) => {
         if (group.annotations.some((annotation) => annotation.hidden === true)) {
           return;
@@ -402,14 +406,19 @@ export function annotationsReducer(
           } else {
             baseFilters.workspaces[workspaceLabel] = { checked: true, isVisible: true };
           }
-        }
-
-        const pathwayDescription = 'customDescription' in group ? group.customDescription : undefined;
-        if (pathwayDescription) {
-          if (baseFilters.pathways[pathwayDescription]) {
-            baseFilters.pathways[pathwayDescription].isVisible = true;
+        } else if (group.annotations[0].groupType === AnnotationGroupType.pathway) {
+          const { customDescription } = group;
+          if (baseFilters.pathways[customDescription]) {
+            baseFilters.pathways[customDescription].isVisible = true;
           } else {
-            baseFilters.pathways[pathwayDescription] = { checked: true, isVisible: true };
+            baseFilters.pathways[customDescription] = { checked: true, isVisible: true };
+          }
+        } else if (group.annotations[0].groupType === AnnotationGroupType.avoidanceArea) {
+          const { customDescription } = group;
+          if (baseFilters.avoidanceAreas[customDescription]) {
+            baseFilters.avoidanceAreas[customDescription].isVisible = true;
+          } else {
+            baseFilters.avoidanceAreas[customDescription] = { checked: true, isVisible: true };
           }
         }
       });
@@ -823,7 +832,6 @@ export function annotationsReducer(
       };
       break;
     }
-    case deleteTakeoffSuccess.type:
     case AnnotationCommands.syncDeletedAnnotationGroups.type: {
       const annotationGroups = state.annotationGroups.filter(
         (group) =>

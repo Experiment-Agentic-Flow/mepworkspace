@@ -23,8 +23,20 @@
           </dx-tooltip>
         </span>
       </div>
-      <span class="no-schedules">{{ t('runAIOnDrawings.noSchedules') }}</span>
-      <div class="scan-schedules-container">
+      
+      
+      @if (!aiSchedules() || aiSchedules().length === 0) {
+        <div class="no-schedules-container">
+          <div class="no-schedules">{{ t('runAIOnDrawings.noSchedules') }}</div>
+        </div>
+      } 
+      @else {
+        <mep-ai-schedules-list
+          [aiSchedules]="aiSchedules()"
+        ></mep-ai-schedules-list>
+      }
+
+      <div class="scan-schedules-container" (click)="onScanSchedulesClicked()">
         <svg-icon
           id="scan-schedules-icon"
           src="\assets\shared\images\scan.svg"
@@ -52,7 +64,7 @@
   <div class="buttons-section">
     <button class="theme-button-outline" (click)="onCancel()">{{ t('cancel') }}</button>
     <button
-      data-product-id="aiTakeoffButton"
+      data-product-id="runAiProcessesButton"
       class="theme-button-primary btn-primary"
       [disabled]="!areCheckedCategories"
       (click)="runAIForSelectedDrawings()"
@@ -60,4 +72,10 @@
       {{ t('runAIOnDrawings.runaiTakeoff') }}
     </button>
   </div>
+
+  <!-- Container when the scan schedules component will be loaded into at runtime -->
+  <ng-container #dynamicComponentContainer></ng-container>
+
 </ng-container>
+
+ 

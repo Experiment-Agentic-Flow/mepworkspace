@@ -1,9 +1,154 @@
+.flex-1 {
+  flex: 1;
+}
+
+.flex-column {
+  display: flex;
+  flex-direction: column;
+}
+
+.gap-15 {
+  gap: 15px;
+}
+
+.gap-25 {
+  gap: 25px;
+}
+
+.normal-text {
+  font-family: 'Open Sans', 'Segoe UI', 'Noto Sans', 'San Francisco', 'Helvetica', 'Arial', sans-serif;
+  font-weight: 400;
+  color: #171c1e;
+  font-size: 16px;
+  line-height: 24px;
+}
+
 .page-container {
-    display: flex;
-    flex-direction: column;
+  @extend .flex-column;
+  @extend .gap-25;
+  padding-left: 10px;
+  padding-right: 10px;
+}
+
+.search-container {
+  @extend .flex-column;
+  @extend .gap-15;
+}
+
+.buttons-container {
+  display: flex;
+  flex-direction: row;
+  gap: 5px;
+
+}
+
+.title {
+  @extend .normal-text;
+  font-size: 30px;
+  line-height: 40px;
+}
+
+.info-text {
+  @extend .normal-text;
+  font-size: 12px;
+  line-height: 20px;
+}
+
+.branch-container,
+.distributor-container {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+}
+
+.distributor-container modus-wc-text-input:nth-child(1) {
+  flex: 0 0 calc(50% - 7.5px);
+}
+
+.distributor-container modus-wc-text-input:nth-child(2),
+.distributor-container modus-wc-text-input:nth-child(3) {
+  flex: 0 0 calc(25% - 13.5px);
+}
+
+.row-inputs {
+  display: flex;
+  flex-direction: row;
+  gap: 15px;
+  flex: 0 0 calc(50% - 7.5px);
+}
+
+.column-input {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.dropdown-label {
+  @extend .normal-text;
+  color: #6A6E79;
+  font-size: 12px;
+  font-weight: 700;
+  margin: 0px 0px 8px 5px;
+  line-height: 18px;
+}
+
+.dropdown-container {
+  height: 40px;
+  border-radius: 8px;
+  border: 1px solid #6A6E79;
+  margin: 0px 0px 8px;
+  padding: 0px 15px;
+}
+
+.dx-texteditor.dx-state-focused {
+  outline-offset: 2px;
+  outline-style: solid;
+  outline-width: 2px;
+  outline-color: #217cbb;
+  border-color: #6A6E79;
+}
+
+.dx-texteditor.dx-editor-outlined {
+  height: 40px;
+  border-radius: 8px;
+  border: 1px solid #6A6E79;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+:host ::ng-deep {
+  input:focus {
+    outline: none;
+  }
+
+  .modus-wc-card-body {
     gap: 25px;
-    height: 100%;
-    width: 100%;
-    align-items: center;
-    justify-content: center;
+    padding: 25px;
+  }
+
+  .modus-wc-card-title, 
+  .modus-wc-card-subtitle {
+    display: none;
+  }
+
+  .modus-wc-card-actions {
+    justify-content: flex-end;
+  }
+
+  .modus-wc-input-label {
+    margin-left: 5px;
+    padding: 0;
+    color: #6A6E79;
+  }
+
+  .modus-wc-text-input {
+    padding-left: 15px !important;
+    padding-right: 15px !important;
+    border-color: #6A6E79;
+    flex-direction: row-reverse;
+
+    &:focus-within {
+      outline-color: #217cbb;
+    }
+  }
 }

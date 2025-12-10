@@ -1,0 +1,48 @@
+@use 'trimbleThemes/theme.scss' as *;
+
+// Target DevExtreme popup globally - it's created outside component scope
+::ng-deep .replace-assembly-dialog {
+  .dx-popup-content {
+    padding: 24px ;
+    
+    .replace-assembly-content {
+      display: flex ;
+      flex-direction: column ;
+      height: 100% ;
+      min-height: 400px ;
+
+      h2 {
+        font-size: 16px;
+        color: $col_neutral_gray_10;
+        padding: 8px 0;
+        line-height: 24px;
+        margin-bottom: 0;
+        font-weight: 600;
+      }
+    }
+  }
+}
+
+.replace-assembly-container {
+
+  .assembly-to-replace-section,
+  .selected-replacement-assembly-section {
+    margin-bottom: 20px;
+  }
+
+  .close-icon-holder {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    padding: 8px;
+
+    &:hover {
+      background-color: var(--mep-color-neutral-100);
+    }
+
+    i {
+      font-size: 20px;
+      color: var(--mep-color-neutral-700);
+    }
+  }
+}

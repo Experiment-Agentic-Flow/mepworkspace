@@ -16,11 +16,9 @@
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
-        "main": "libs/ecui/shared/work-breakdown-structures/data-access/src/test.ts",
-        "tsConfig": "libs/ecui/shared/work-breakdown-structures/data-access/tsconfig.spec.json",
-        "karmaConfig": "libs/ecui/shared/work-breakdown-structures/data-access/karma.conf.js"
+        "jestConfig": "libs/ecui/shared/work-breakdown-structures/data-access/jest.config.ts"
       },
       "outputs": ["{workspaceRoot}/testreports/ecui-shared-work-breakdown-structures-data-access"]
     }

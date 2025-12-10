@@ -16,6 +16,8 @@ import { ModelsService } from '../services/models.service';
 import * as ModelsActions from './models.actions';
 import { mapSettingsGroupToTemplate, mapTemplateToSettingsGroup, ModelsEffects } from './models.effects';
 import { MODELS_TEMPLATE_APP_SETTING_KEY } from './models.reducer';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { TranslocoService } from '@jsverse/transloco';
 
 describe(ModelsEffects.name, () => {
   let actions: Observable<any>;
@@ -53,6 +55,7 @@ describe(ModelsEffects.name, () => {
     groupingDefinition: ['Class,Tekla Common'],
     activeProperties: [],
   };
+  let translocoService: jest.Mocked<Partial<TranslocoService>>;
   const applicationId = 'test-application-id';
   const customerId = 'customerId';
   const licenseApi$ = new BehaviorSubject(customerId);
@@ -101,7 +104,8 @@ describe(ModelsEffects.name, () => {
         },
       ];
       const serviceSpy = jest.spyOn(serviceStub, 'loadModels').mockReturnValue(of(modelList));
-      actions = hot('-a-|', { a: ModelsActions.loadModels({ estimateId: 'estimateId' }) });
+      const includeFileDownloadURL = true;
+      actions = hot('-a-|', { a: ModelsActions.loadModels({ estimateId: 'estimateId', includeFileDownloadURL: includeFileDownloadURL  }) });
       const expected = hot('-a-|', {
         a: ModelsActions.modelsLoaded({ models: modelList }),
       });
@@ -110,7 +114,8 @@ describe(ModelsEffects.name, () => {
     });
 
     it('should emit an error action when there has been error retrieving models', () => {
-      actions = hot('a', { a: ModelsActions.loadModels({ estimateId: 'estimateId' }) });
+      const includeFileDownloadURL = true;
+      actions = hot('a', { a: ModelsActions.loadModels({ estimateId: 'estimateId', includeFileDownloadURL: includeFileDownloadURL }) });
 
       const serviceStub = TestBed.inject(ModelsService);
       jest.spyOn(serviceStub, 'loadModels').mockReturnValue(throwError('test-error'));
@@ -124,8 +129,8 @@ describe(ModelsEffects.name, () => {
   describe('add3DModelAndTakeoffItems$', () => {
     it('should dispatch addModelSuccess with isSuccess=true when response is not null', () => {
       const serviceStub = TestBed.inject(ModelsService);
-      const addModelResponse: Model3D = { 
-        ...model, 
+      const addModelResponse: Model3D = {
+        ...model,
         fileDownloadUrl: 'https://example.com/model-download',
       };
       const serviceSpy = jest.spyOn(serviceStub, 'addModel').mockReturnValue(of(addModelResponse));
@@ -163,31 +168,44 @@ describe(ModelsEffects.name, () => {
   });
 
   describe('deleteModel$', () => {
+    const modelIds = ['id1', 'id2', 'id3'];
     it('should dispatch deleteModelSuccess', () => {
       const serviceStub = TestBed.inject(ModelsService);
-      const serviceSpy = jest.spyOn(serviceStub, 'deleteModel').mockReturnValue(of(true));
+      const serviceSpy = jest.spyOn(serviceStub, 'deleteModels').mockReturnValue(of(true));
 
-      actions = hot('-a-|', { a: ModelsActions.deleteModel({ model }) });
+      actions = hot('-a-|', { a: ModelsActions.deleteModels({ modelIds }) });
       const expected = hot('-a-|', {
-        a: ModelsActions.deleteModelSuccess({ modelId: model.id }),
+        a: ModelsActions.deleteModelsSuccess({ modelIds }),
       });
 
-      expect(effects.deleteModel$).toBeObservable(expected);
+      expect(effects.deleteModels$).toBeObservable(expected);
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+
+     it('should dispatch deleteModelsFailure when delete operation fails', () => {
+      const serviceStub = TestBed.inject(ModelsService);
+      const serviceSpy = jest.spyOn(serviceStub, 'deleteModels').mockReturnValue(of(false));
+
+      actions = hot('-a-|', { a: ModelsActions.deleteModels({ modelIds }) });
+      const expected = hot('-a-|', {
+        a: ModelsActions.deleteModelsFailure({ error: 'Delete operation failed' }),
+      });
+
+      expect(effects.deleteModels$).toBeObservable(expected);
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
 
     it('should emit an error action when there has been error deleting model', () => {
-      actions = hot('a', { a: ModelsActions.deleteModel({ model }) });
+      actions = hot('a', { a: ModelsActions.deleteModels({ modelIds }) });
 
       const serviceStub = TestBed.inject(ModelsService);
-      jest.spyOn(serviceStub, 'deleteModel').mockReturnValue(throwError('test-error'));
+      jest.spyOn(serviceStub, 'deleteModels').mockReturnValue(throwError('test-error'));
 
       const subject: ModelsEffects = TestBed.inject(ModelsEffects);
 
-      subject.deleteModel$.subscribe((result) => expect(result.type).toEqual(ModelsActions.deleteModelError.type));
+      subject.deleteModels$.subscribe((result) => expect(result.type).toEqual(ModelsActions.deleteModelsFailure.type));
     });
   });
-
 
   describe('saveTemplate$', () => {
     it('should dispatch saveTemplateSuccess', () => {
@@ -391,7 +409,6 @@ describe(ModelsEffects.name, () => {
     });
   });
 });
-  
 
 function getSampleTemplateAndAppSettingData(): { template: Template; appSetting: ApplicationSettingsGroup } {
   const template: Template = {

@@ -111,28 +111,13 @@ export class CostType {
     this.order = dto.order;
     this.iconName = dto.iconName;
     this.costCategory = dto.costCategory;
-
-    // TODO: we need to figure out why the dtos don't have a costCategory filled in!
-    if ( ! this.costCategory)
-        this.costCategory = CostType.iconNameToCostCategory(this.iconName);
-
-    // fix broken costTypes
-    if (this.costCategory === CostCategory.Labor && ! this.displayNameCode)
-      this.displayNameCode = "Crew";
-    if (this.costCategory === CostCategory.Labor && ! this.displayNameLabEqDatabaseName)
-      this.displayNameLabEqDatabaseName = "Database Name";
-    if (this.costCategory === CostCategory.Labor && ! this.displayNameLabEqRateTableName)
-      this.displayNameLabEqRateTableName = "Rate Table Name";
-    if (this.costCategory === CostCategory.Labor && ! this.displayNameLabEqRateTableColumnName)
-      this.displayNameLabEqRateTableColumnName = "Rate Table Column Name";
-    if (this.costCategory === CostCategory.Equipment && ! this.displayNameCode)
-      this.displayNameCode = "Equipment Code";
-
     this.lastModified = dto.lastModified;
     this.quantityAdjustmentMethod = dto.quantityAdjustmentMethod;
     this.costAdjustmentMethod = dto.costAdjustmentMethod;
     this.conversionFlags = dto.conversionFlags;
-    if (this.conversionFlags === undefined) this.conversionFlags = 0;
+    if (this.conversionFlags === undefined) {
+      this.conversionFlags = 0;
+    }
 
     Object.keys(dto).forEach(key => {
       if (key.startsWith(CostType.displayNamePrefix))
@@ -179,7 +164,7 @@ export class CostType {
   static displayNameFromFieldName(item: Object, fieldName: string): string | undefined {
     const lookFor = FieldUtils.toLocaleLowerCase(CostType.displayNamePrefix + fieldName);
 
-    const match = Object.keys(item).firstOrDefault(key => FieldUtils.toLocaleLowerCase(key) === lookFor);
+    const match = Object.keys(item).find(key => FieldUtils.toLocaleLowerCase(key) === lookFor);
 
     if (match) {
       const displayName = item[match];
@@ -388,7 +373,7 @@ export class CostType {
       costTypes.clear();
       costTypesNonDeleted.forEach(ct => costTypes.push(ct));
       costTypesDeleted.forEach(deleteCostType => {
-        if ( ! costTypesNonDeleted.firstOrDefault(c => c.code == deleteCostType.code)) {
+        if ( ! costTypesNonDeleted.find(c => c.code == deleteCostType.code)) {
           deleteCostType.order = ++orderMax;
           costTypes.push(deleteCostType);
         }

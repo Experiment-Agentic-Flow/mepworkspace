@@ -3,7 +3,7 @@ import { HomeComponent } from './home.component';
 import { CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA } from '@angular/core';
 import { Router } from '@angular/router';
 import { StateService } from '../application-services/state.service';
-import { CounterTypeEnum, DistributorsSummary, SummaryCounters } from '@hcworkspace/admin-assist-portal/app';
+import { CounterTypeEnum, DistributorSummary, SummaryCounters } from '@hcworkspace/admin-assist-portal/app';
 import { of, Subject } from 'rxjs';
 
 describe('HomeComponent', () => {
@@ -12,7 +12,7 @@ describe('HomeComponent', () => {
   let stateServiceMock: Partial<StateService>;
   let routerMock: Partial<Router>;
   let failureSubject = new Subject<void>();
-  let distributorsSummarySubject = new Subject<DistributorsSummary>();
+  let distributorSummarySubject = new Subject<DistributorSummary>();
 
   const fakeSummaryCounters: SummaryCounters[] = [
     { counterType: CounterTypeEnum.DistributorHqsCount, counterValue: 10 },
@@ -24,26 +24,26 @@ describe('HomeComponent', () => {
     { counterType: CounterTypeEnum.NewlyApprovedRelationshipsCount, counterValue: 5 },
     { counterType: CounterTypeEnum.NewlyApprovedRelationshipsPreviousCount, counterValue: 2 },
     { counterType: CounterTypeEnum.PriceFilesOldCount, counterValue: 7 },
-    { counterType: CounterTypeEnum.RelationshipExpiredCount, counterValue: 3 },
+    { counterType: CounterTypeEnum.RelationshipsExpiredCount, counterValue: 3 },
     { counterType: CounterTypeEnum.RelationshipsAuthorizedForApprovalCount, counterValue: 4 },
     { counterType: CounterTypeEnum.RelationshipsContractorRequestedCount, counterValue: 6 },
     { counterType: CounterTypeEnum.RelationshipsRejectedCount, counterValue: 2 },
     { counterType: CounterTypeEnum.RelationshipsSubmittedToDistributorCount, counterValue: 8 },
   ];
 
-  const fakeDistributorsSummary: DistributorsSummary = {
+  const fakeDistributorSummary: DistributorSummary = {
     summaryCounters: fakeSummaryCounters,
     lastRefreshedDateTimeUtc: '2025-11-12T10:00:00',
-  } as DistributorsSummary;
+  } as DistributorSummary;
 
   //#region Unit Tests Setup
 
   beforeEach(() => {
     stateServiceMock = {
       userName$: of('Dancu Vlad'),
-      distributorsSummary$: distributorsSummarySubject.asObservable(),
-      isLoadDistributorsSummaryFailure$: failureSubject.asObservable(),
-      getDistributorsSummary: jest.fn(),
+      distributorSummary$: distributorSummarySubject.asObservable(),
+      isLoadDistributorSummaryFailure$: failureSubject.asObservable(),
+      getDistributorSummary: jest.fn(),
       sourcingReportsUrl: 'http://sourcing.url',
     } as Partial<StateService>;
 
@@ -81,14 +81,14 @@ describe('HomeComponent', () => {
     expect(component.firstName).toBe('Dancu');
   });
 
-  it('should call getDistributorsSummary on init', () => {
+  it('should call getDistributorSummary on init', () => {
     component.ngOnInit();
-    expect(stateServiceMock.getDistributorsSummary).toHaveBeenCalled();
+    expect(stateServiceMock.getDistributorSummary).toHaveBeenCalled();
   });
 
-  it('should handle distributorsSummary$ and populate data correctly', () => {
+  it('should handle distributorSummary$ and populate data correctly', () => {
     component.ngOnInit();
-    distributorsSummarySubject.next(fakeDistributorsSummary);
+    distributorSummarySubject.next(fakeDistributorSummary);
 
     expect(component.distributorHqsCount).toBe(10);
     expect(component.distributorHqsPercentage).toBe(100);
@@ -133,7 +133,7 @@ describe('HomeComponent', () => {
     expect(result).toEqual({ current: 10, previous: 5, percentage: 100 });
   });
 
-  it('should return 0 percentage when previous is 0', () => {
+  it('should return 100 percentage when previous is 0 and current is greater than 0', () => {
     const counters: SummaryCounters[] = [
       { counterType: CounterTypeEnum.DistributorHqsCount, counterValue: 5 },
       { counterType: CounterTypeEnum.DistributorHqsPreviousCount, counterValue: 0 },
@@ -147,6 +147,25 @@ describe('HomeComponent', () => {
 
     expect(result).toEqual({
       current: 5,
+      previous: 0,
+      percentage: 100,
+    });
+  });
+
+  it('should return 0 percentage when previous and current are 0', () => {
+    const counters: SummaryCounters[] = [
+      { counterType: CounterTypeEnum.DistributorHqsCount, counterValue: 0 },
+      { counterType: CounterTypeEnum.DistributorHqsPreviousCount, counterValue: 0 },
+    ];
+
+    const result = component['calculateCounterData'](
+      counters,
+      CounterTypeEnum.DistributorHqsCount,
+      CounterTypeEnum.DistributorHqsPreviousCount
+    );
+
+    expect(result).toEqual({
+      current: 0,
       previous: 0,
       percentage: 0,
     });

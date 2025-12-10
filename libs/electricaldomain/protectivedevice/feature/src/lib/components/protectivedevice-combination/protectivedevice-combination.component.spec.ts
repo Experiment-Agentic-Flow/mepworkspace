@@ -19,6 +19,11 @@ describe('ProtectivedeviceCombinationComponent', () => {
   let uiconfigService: UiConfigReaderService;
   let store: Store;
 
+  // Shared test constants
+  const projectId = 'projectId';
+  const ownerId = 'ownerId';
+  const locationId = 'locationId';
+
   beforeEach(async () => {
     protectivedeviceFacadeStub = {
       handleNavigationAction: jest.fn(),
@@ -89,9 +94,6 @@ describe('ProtectivedeviceCombinationComponent', () => {
 
   it('should onAddDevice', () => {
     const addDevice = jest.spyOn(protectivedeviceFacadeStub, 'addDevice');
-    const projectId = 'projectId';
-    const ownerId = 'ownerId';
-    const locationId = 'locationId';
     const deviceType = CircuitProtectionDeviceType.AddOnRcd;
 
     component.projectId = projectId;
@@ -106,8 +108,12 @@ describe('ProtectivedeviceCombinationComponent', () => {
     const removeDevice = jest.spyOn(protectivedeviceFacadeStub, 'removeDevice');
     const deviceType = CircuitProtectionDeviceType.AddOnRcd;
 
+    component.projectId = projectId;
+    component.ownerId = ownerId;
+    component.locationId = locationId;
+
     component.onRemoveDevice(deviceType);
-    expect(removeDevice).toHaveBeenCalledWith(deviceType);
+    expect(removeDevice).toHaveBeenCalledWith(projectId, ownerId, locationId, deviceType);
   });
 
   it('should dispatch applyCombinationChanges with correct parameters', () => {

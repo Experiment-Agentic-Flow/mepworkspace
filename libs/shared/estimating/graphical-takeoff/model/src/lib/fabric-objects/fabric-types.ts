@@ -164,13 +164,18 @@ declare global {
       initialize(this: AmorphousVertex, options?: IObjectOptions): AmorphousVertex;
     }
 
+    export interface IConnectImageOptions extends IImageOptions {
+      connectFileId?: string;
+    }
+
     export class ConnectImage extends fabric.Image {
       readonly type: AnnotationType.connectImage;
       readonly groupType: AnnotationGroupType.image;
       connectFileId: string;
       _hasNoImage: boolean;
-
       static fromObject(object: any, callback?: any, forceAsync?: any): ConnectImage;
+      constructor(options?: IConnectImageOptions);
+      initialize(this: fabric.ConnectImage, options: IConnectImageOptions): fabric.ConnectImage;
     }
 
     export class StickyNote extends fabric.Textbox {
@@ -230,6 +235,22 @@ declare global {
       readonly type: MiscFabricType.outline;
       constructor();
       initialize(this: AnnotationOutline, points: any, options?: IPolylineOptions): any;
+    }
+
+    export type IAvoidanceAreaOptions = IPolylineOptions & {
+      customDescription?: string;
+      fontSize?: number;
+      fontFamily?: string;
+      fontWeight?: string;
+    };
+    export class AvoidanceArea extends fabric.Polygon {
+      type: AnnotationType.avoidanceArea;
+      groupType: AnnotationGroupType.avoidanceArea;
+      customDescription: string;
+      fontSize: number;
+      fontFamily: string;
+      fontWeight: string;
+      constructor(points: { x: number; y: number }[], options?: IAvoidanceAreaOptions);
     }
   }
 }

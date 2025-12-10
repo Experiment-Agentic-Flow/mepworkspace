@@ -23,6 +23,8 @@ describe(InnerFilterComponent.name, () => {
     beforeEach(async() => {
       await TestBed.configureTestingModule({
           imports: [
+            CustomCheckBoxComponent, PrimaryButtonComponent, SecondaryButtonComponent, ComboBoxComponent,
+            InnerFilterComponent, FilterConditionComponent,
             RouterTestingModule,
             FormsModule, 
             TranslocoTestingModule.forRoot({
@@ -34,10 +36,6 @@ describe(InnerFilterComponent.name, () => {
             }),
             TranslocoLocaleModule
           ],
-          declarations: [
-              CustomCheckBoxComponent, PrimaryButtonComponent, SecondaryButtonComponent, ComboBoxComponent,
-              InnerFilterComponent, FilterConditionComponent
-            ]
         })
         .compileComponents();
       });
@@ -192,6 +190,8 @@ describe(InnerFilterComponent.name + ' - condition', () => {
   beforeEach(async() => {
     await TestBed.configureTestingModule({
       imports: [
+        CustomCheckBoxComponent, PrimaryButtonComponent, SecondaryButtonComponent, ComboBoxComponent,
+        InnerFilterComponent, FilterConditionComponent,
         RouterTestingModule,
         FormsModule,
         TranslocoTestingModule.forRoot({
@@ -203,10 +203,6 @@ describe(InnerFilterComponent.name + ' - condition', () => {
         }),
         TranslocoLocaleModule
       ],
-      declarations: [
-          CustomCheckBoxComponent, PrimaryButtonComponent, SecondaryButtonComponent, ComboBoxComponent,
-          InnerFilterComponent, FilterConditionComponent
-        ]
     })
     .compileComponents();
   });

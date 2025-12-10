@@ -129,7 +129,7 @@ export class EstimateWbsComponent implements OnInit, OnDestroy {
     const lowestWbsTypeCode = wbsHierarchy.wbsTypes.last().code
     const estimateItems = this.estimate.estimateItems.getAll();
 
-    const inUse = estimateItems.any(ei => ei.wbsItemsByCode[lowestWbsTypeCode] && ! ei.wbsItemsByCode[lowestWbsTypeCode].isUnassignedWbsItem);
+    const inUse = estimateItems.some(ei => ei.wbsItemsByCode[lowestWbsTypeCode] && ! ei.wbsItemsByCode[lowestWbsTypeCode].isUnassignedWbsItem);
 
     return inUse;
   }

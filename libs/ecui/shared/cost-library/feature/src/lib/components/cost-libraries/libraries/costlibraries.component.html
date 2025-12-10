@@ -1,7 +1,7 @@
 <div
   class="row d-flex flex-row justify-content-between w-100 section-header"
   *transloco="let tl; read: 'libraries.costLibraries'"
->
+  >
   <div class="col" style="margin-right: 40px">
     <section-header>
       <!-- Title -->
@@ -15,30 +15,36 @@
           text="{{ tl('addButton') }}"
           title="{{ tl('addButton') }}"
           (onButton)="newCostLibraryFromScratch()"
-        >
+          >
         </primary-button>
       </div>
     </section-header>
   </div>
 </div>
 <div>
-  <div *ngIf="isNotFound" #alert class="alert alert-danger alert-dismissible fade show" role="alert">
-    <button type="button" class="close" aria-label="Close" (click)="closeAlert()">
-      <span aria-hidden="true">&times;</span>
-    </button>
-    <strong>{{ notFound }}</strong>
-  </div>
-  <div *ngIf="showAlert" #alert class="alert alert-primary" role="alert">
-    <strong>{{ alertMessage }}</strong>
-  </div>
+  @if (isNotFound) {
+    <div #alert class="alert alert-danger alert-dismissible fade show" role="alert">
+      <button type="button" class="close" aria-label="Close" (click)="closeAlert()">
+        <span aria-hidden="true">&times;</span>
+      </button>
+      <strong>{{ notFound }}</strong>
+    </div>
+  }
+  @if (showAlert) {
+    <div #alert class="alert alert-primary" role="alert">
+      <strong>{{ alertMessage }}</strong>
+    </div>
+  }
 </div>
 <div>
-  <div *ngIf="isTimeOut" #alert class="alert alert-danger alert-dismissible fade show" role="alert">
-    <button type="button" class="close" aria-label="Close" (click)="closeAlert()">
-      <span aria-hidden="true">&times;</span>
-    </button>
-    <strong>{{ timeOut }}</strong>
-  </div>
+  @if (isTimeOut) {
+    <div #alert class="alert alert-danger alert-dismissible fade show" role="alert">
+      <button type="button" class="close" aria-label="Close" (click)="closeAlert()">
+        <span aria-hidden="true">&times;</span>
+      </button>
+      <strong>{{ timeOut }}</strong>
+    </div>
+  }
 </div>
 <div class="row">
   <!--Cost Libraries-->

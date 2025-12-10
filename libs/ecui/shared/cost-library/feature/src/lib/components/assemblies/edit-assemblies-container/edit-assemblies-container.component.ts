@@ -19,7 +19,7 @@ import {
   TranslationLanguageChanged,  
 } from '@hcworkspace/ecui/utils-common';
 import { DataType, ColumnInfo, SimpleColumnInfo, ValueToText } from '@hcworkspace/ecui/utils-common-model';
-import { BsComponentModalComponent, BsConfirmModalComponent, ConfirmModalData, EmptyStateData, SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarService, TableGetRowInfo, TitleBarMode, TitleBarService } from '@hcworkspace/ecui/ui-common';
+import { BsConfirmModalComponent, ConfirmModalData, EmptyStateData, SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarService, TableGetRowInfo, TitleBarMode, TitleBarService } from '@hcworkspace/ecui/ui-common';
 import { DropdownItem } from '@hcworkspace/ecui/ui-common';
 import { MoreKeys } from '@hcworkspace/ecui/ui-common';
 import { TableComponent } from '@hcworkspace/ecui/ui-common';
@@ -206,17 +206,9 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
       if (this.assembly.formulaDefinition === undefined) 
         this.assembly.formulaDefinition = "";
       if (this.assembly.formulaMetaData === undefined) 
-        this.assembly.formulaMetaData = "";
+        this.assembly.formulaMetaData = new FormulaMetaData();
 
       if (this.assembly.variables) {
-        // fix broken variables
-        this.assembly.variables.forEach(variable => {
-          // if (variable.variableType === undefined || variable.variableType == AssemblyVariableType.Dimensional) {
-          //   variable.variableType = AssemblyVariableType.Dimensional;
-          // }
-        });
-
-        //this.variablesColumnHeadersLogic.rows = this.assembly.variables;
         this.assemblyVariables = this.assembly.variables.sort(item => item.order);
       }
 
@@ -527,18 +519,22 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
         newName
       );
       let variableIndex = formulaMetaData.variablesUsed.findIndex(variable => variable === oldName);
-      if(variableIndex > -1) formulaMetaData.variablesUsed[variableIndex] = newName;
+      if (variableIndex > -1) {
+        formulaMetaData.variablesUsed[variableIndex] = newName;
+      }
 
       if (this.assembly.formulaDefinition !== formulaDefinition) {
         assemblyChanged = true;
         this.assembly.formulaDefinition = formulaDefinition;
-        this.assembly.formulaMetaData = FormulaMetaData.forDto(formulaMetaData);
+        this.assembly.formulaMetaData = new FormulaMetaData(formulaMetaData);
       }
 
       if (this.assemblyMembers) {
         this.assemblyMembers.forEach(member => {
           formulaMetaData = new FormulaMetaData(member.formulaMetaData);
-          if (formulaMetaData.hasDefinitionError) validate = true;
+          if (formulaMetaData.hasDefinitionError) {
+            validate = true;
+          }
 
           formulaDefinition = FormulaTools.updateDefinitionOnVariableRename(
             this.assemblyVariables,
@@ -549,12 +545,14 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
             newName
           );
           variableIndex = formulaMetaData.variablesUsed.findIndex(variable => variable === oldName);
-          if(variableIndex > -1) formulaMetaData.variablesUsed[variableIndex] = newName;
+          if (variableIndex > -1) {
+            formulaMetaData.variablesUsed[variableIndex] = newName;
+          }
 
           if (member.formulaDefinition !== formulaDefinition) {
             assemblyMembersChanged = true;
             member.formulaDefinition = formulaDefinition;
-            member.formulaMetaData = FormulaMetaData.forDto(formulaMetaData);
+            member.formulaMetaData = new FormulaMetaData(formulaMetaData);
           }
         });
       }
@@ -671,14 +669,14 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
   // the "changes" object passed in has an id and then any of its other propeties set or undefined.  The undefined
   // ones are not applied, but the set properties are applied.
   onFormulaDefinitionChanged(changes: FormulaDefinitionChanges, isAddItem?: boolean) {
-    let formula: { id: string; formulaDefinition: string; unit: string; formulaMetaData: string };
+    let formula: { id: string; formulaDefinition: string; unit: string; formulaMetaData: FormulaMetaData };
     let validate = false;    
     this.formulaDefinitionChanges = changes;
     if (changes) {
       if (this.assembly && changes.id === this.assembly.id) {
         formula = this.assembly;
       } else if (this.assembly && this.assemblyMembers) {
-        formula = this.assemblyMembers.firstOrDefault(m => m.id === changes.id);
+        formula = this.assemblyMembers.find(m => m.id === changes.id);
       }
 
       if (formula) {
@@ -690,7 +688,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
         }
         
         if (changes.formulaMetaData != undefined) {
-          formula.formulaMetaData = FormulaMetaData.forDto(changes.formulaMetaData);
+          formula.formulaMetaData = new FormulaMetaData(changes.formulaMetaData);
           formulaMetaData = new FormulaMetaData(formula.formulaMetaData);
           if ( ! formulaMetaData.hasDefinitionError) 
             this.saveAssembly();
@@ -939,7 +937,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
 
   deleteAssemblyVariable(row: Variable) {
     this.deleteVariable = true;
-    const variable = this.assemblyVariables.firstOrDefault(v => v.id === row.id);
+    const variable = this.assemblyVariables.find(v => v.id === row.id);
 
     if (!variable) 
       return;
@@ -948,12 +946,12 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
     const variableHasDetail = variable.note || variable.minimum || variable.initialValue || variable.maximum;
     let variableInUse = false;
 
-    if (formulaMetaData.variablesUsed.firstOrDefault(name => name === variable.name)) 
+    if (formulaMetaData.variablesUsed.find(name => name === variable.name)) 
       variableInUse = true;
     else if (this.assemblyMembers) {
       this.assemblyMembers.forEach(member => {
         formulaMetaData = new FormulaMetaData(member.formulaMetaData);
-        if (formulaMetaData.variablesUsed.firstOrDefault(name => name === variable.name)) 
+        if (formulaMetaData.variablesUsed.find(name => name === variable.name)) 
           variableInUse = true;
       });
     }
@@ -1006,7 +1004,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
   // Ideally, we do not need to do any validation inless a formula has references to other formulas, but
   // only once everything is fully in place on the service side, include formulaMetaData
   doFormulaValidate(
-    value: { id: string; formulaDefinition: string; unit: string; formulaMetaData: string },
+    value: { id: string; formulaDefinition: string; unit: string; formulaMetaData: FormulaMetaData },
     andSave: boolean, isAddItem?: boolean
   ): void {
     const formula = new Formula();
@@ -1024,7 +1022,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
       formulaMetaData.errors = result.errors?.map(e => FormulaEngineManager.errorMessagesToString(e, this.translation));
       if (formulaMetaData.variablesUsed?.length === 0 && !formulaMetaData.hasDefinitionError)
         formulaMetaData = null;
-      value.formulaMetaData = FormulaMetaData.forDto(formulaMetaData);
+      value.formulaMetaData = new FormulaMetaData(formulaMetaData);
       if (andSave && !isAddItem) 
         this.saveAssembly();
 
@@ -1035,7 +1033,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
   // Ideally, we do not need to do any validation inless a formula has references to other formulas, but
   // only once everything is fully in place on the service side, include formulaMetaData
   doFormulasValidate(
-    values: { id: string; formulaDefinition: string; unit: string; formulaMetaData: string }[],
+    values: { id: string; formulaDefinition: string; unit: string; formulaMetaData: FormulaMetaData }[],
     formulaVariables: Variable[]
   ): void {
     values.forEach(value => {
@@ -1054,7 +1052,8 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
         formulaMetaDataNew.errors = result.errors?.map(e =>
           FormulaEngineManager.errorMessagesToString(e, this.translation)
         );
-         value.formulaMetaData = FormulaMetaData.forDto(formulaMetaDataNew);
+
+        value.formulaMetaData = new FormulaMetaData(formulaMetaDataNew);
         if (!formulaMetaDataNew.isSame(formulaMetaDataOld)) {
           this.saveAssembly();
           this.formulaForCalculator = this.getFormulaForCalculator();    
@@ -1078,7 +1077,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
       this.formulaEngineManager.validateFormulas(formulas, formulaVariables).subscribe(results => {
       Object.keys(results).forEach(key => {
         let result = results[key];
-        let formula = values.firstOrDefault(f => f.id == key);
+        let formula = values.find(f => f.id == key);
         if (formula) {
           let formulaMetaDataOld = new FormulaMetaData(formula.formulaMetaData);
           let formulaMetaDataNew = new FormulaMetaData();
@@ -1096,7 +1095,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
   }
 
   doAssemblyValidate(assembly: Assembly): void {
-    const values: { id: string; formulaDefinition: string; unit: string; formulaMetaData: string }[] = [];
+    const values: { id: string; formulaDefinition: string; unit: string; formulaMetaData: FormulaMetaData }[] = [];
     values.push(assembly);
     if (this.assemblyMembers)
       this.assemblyMembers.forEach(member => values.push(member));
@@ -1116,8 +1115,9 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
       this.assembly.members.forEach(assemblyMember => {
         if (assemblyMember.formulaDefinition === undefined) 
           assemblyMember.formulaDefinition = "";
+
         if (assemblyMember.formulaMetaData === undefined) 
-          assemblyMember.formulaMetaData = "";
+          assemblyMember.formulaMetaData = new FormulaMetaData();
 
         // fix broken members
         if (assemblyMember.memberType === undefined) {

@@ -231,7 +231,7 @@ export class EditSubtotalComponent implements OnInit, OnChanges, AfterViewChecke
   initializeApplyTo(applyToId: string){
     let name = "";
     if (applyToId && this.totalsPageItemApplyList.length) {
-      const tpei = this.totalsPageItemList.firstOrDefault(tpei => tpei.totalsPageItem.id === applyToId);
+      const tpei = this.totalsPageItemList.find(tpei => tpei.totalsPageItem.id === applyToId);
       if (tpei)
         name = TotalsPageEditItem.nameToSearchEntry(tpei, this.totalsPageItemList);
     }

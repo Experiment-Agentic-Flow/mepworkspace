@@ -303,12 +303,12 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     let refreshAttributes = false;
     let refreshOrganizeBy = false;
     this.attributes.forEach(attribute => {
-      if (attribute.wbsHierarchy.wbsTypes.firstOrDefault(wt => wt.id == wbsTypeId))
+      if (attribute.wbsHierarchy.wbsTypes.find(wt => wt.id == wbsTypeId))
          refreshAttributes = true;
     });
 
-    const wbsHierarchy = this.wbsHierarchies.firstOrDefault(wh => wh.id == this.browseByWbsHierarchyId);
-    if (wbsHierarchy && wbsHierarchy.wbsTypes.firstOrDefault(wt => wt.id == wbsTypeId)) {
+    const wbsHierarchy = this.wbsHierarchies.find(wh => wh.id == this.browseByWbsHierarchyId);
+    if (wbsHierarchy && wbsHierarchy.wbsTypes.find(wt => wt.id == wbsTypeId)) {
       refreshOrganizeBy = true;
     }
 
@@ -578,7 +578,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     
     // this selected wbsItem might be (probably is) not defined since we are switching wbsHierarchies.  But we might
     // be switching to the wbsHierarchy that we do have we have valid this.selectedWbsItemId
-    const selectedBrowserListWbsItem = this.flatWbsItems.firstOrDefault(wi => wi.id === this.selectedWbsItemId);
+    const selectedBrowserListWbsItem = this.flatWbsItems.find(wi => wi.id === this.selectedWbsItemId);
     
     // delesect the old selection
     if (this.selectedWbsItem) {
@@ -905,7 +905,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
       return;
     }
 
-    const wbsHierarchy = this.wbsHierarchies.firstOrDefault((wh) => wh.id === wbsHierarchyId);
+    const wbsHierarchy = this.wbsHierarchies.find((wh) => wh.id === wbsHierarchyId);
     this.wbsListLabel = wbsHierarchy ? wbsHierarchy.name : '';
 
     this.browseByWbsHierarchyId = wbsHierarchyId;
@@ -976,7 +976,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     /* This only includes. We must both include or exclude this.attributes based on contents of this.attributeWbsTypeIds
     if (this.attributeWbsTypeIds && this.attributeWbsTypeIds.length) {
       this.attributeWbsTypeIds.forEach(tid => {
-        let attr = this.attributes.firstOrDefault(at => at.wbsType && at.wbsType.id === tid);
+        let attr = this.attributes.find(at => at.wbsType && at.wbsType.id === tid);
         if (attr) {
           attr.included = true;
         }
@@ -1106,14 +1106,14 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     let costLibraryItem: ItemDto;
 
     if (itemGotDeleted) {
-      costLibraryItem = this.allCostLibraryItemsWithDeleted.firstOrDefault((i) => i.id === id);
+      costLibraryItem = this.allCostLibraryItemsWithDeleted.find((i) => i.id === id);
       if (costLibraryItem)
         costLibraryItem = cloneDeep(costLibraryItem);
 
       return costLibraryItem;
     }
 
-    costLibraryItem = this.allCostLibraryItems.firstOrDefault((i) => i.id === id);
+    costLibraryItem = this.allCostLibraryItems.find((i) => i.id === id);
     if (costLibraryItem)
       costLibraryItem = cloneDeep(costLibraryItem);
 
@@ -1126,7 +1126,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     items = items.filter((item) => !item.isWbsItemHeader);
 
     if (items.length) {
-      if (items.any((item) => item.isAssembly) && !this.loadedItems) {
+      if (items.some((item) => item.isAssembly) && !this.loadedItems) {
         this.loadCostLibraryItemsFromService(() => this.resolveAndLookupItems(items, costLibraryId));
       } else {
         this.resolveAndLookupItems(items, costLibraryId);
@@ -1403,7 +1403,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
 
   deleteAttribute(wbsTypeId: string) {
     this.attributeWbsTypeIds.remove(wbsTypeId);
-    const attibute = this.attributes.firstOrDefault((wa) => wa.wbsHierarchy.matchesAnyId(wbsTypeId));
+    const attibute = this.attributes.find((wa) => wa.wbsHierarchy.matchesAnyId(wbsTypeId));
     if (attibute)
       this.attributes.remove(attibute);
 
@@ -1503,7 +1503,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
 
   get addButtonDisabled() {
     if (this.takeoffList && this.takeoffList.length > 0) {
-      return this.takeoffList.any((t) => t.descriptionLogic.hasError);
+      return this.takeoffList.some((t) => t.descriptionLogic.hasError);
     }
     return true;
   }
@@ -1613,7 +1613,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     if (this.browseByWbsHierarchyId == this.noneWbsHierarchyId) {
       this.wbsListLabel = this.wbsNone;
     } else {
-      const wbsHierarchy = this.wbsHierarchies.firstOrDefault((wh) => wh.id === this.browseByWbsHierarchyId);
+      const wbsHierarchy = this.wbsHierarchies.find((wh) => wh.id === this.browseByWbsHierarchyId);
       this.wbsListLabel = wbsHierarchy ? wbsHierarchy.name : "";
     }
 
@@ -1644,11 +1644,11 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
 
   onSearchResultsHeaderInvoked(item: BrowserListItem) {
     if (item.isWbsItemHeader) {
-      let browserListWbsItem = this.flatWbsItems.firstOrDefault(w => w.id === item.id);
+      let browserListWbsItem = this.flatWbsItems.find(w => w.id === item.id);
       if (browserListWbsItem && this.browseByWbsHierarchyId) {
         this.organizeByWbsChanged(this.browseByWbsHierarchyId, true);
         // the list might have been rebuilt by organizeByWbsChanged, find again
-        browserListWbsItem = this.flatWbsItems.firstOrDefault(w => w.id === item.id);
+        browserListWbsItem = this.flatWbsItems.find(w => w.id === item.id);
         if (browserListWbsItem)
           this.selectedWbsItemChanged(browserListWbsItem);
       }
@@ -1697,8 +1697,8 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     if (wbsItemId1 === wbsItemId2)
       return 0;
 
-    const wbsItem1 = this.flatWbsItems.firstOrDefault(wi => wi.id === wbsItemId1);
-    const wbsItem2 = this.flatWbsItems.firstOrDefault(wi => wi.id === wbsItemId2);
+    const wbsItem1 = this.flatWbsItems.find(wi => wi.id === wbsItemId1);
+    const wbsItem2 = this.flatWbsItems.find(wi => wi.id === wbsItemId2);
 
     if ( ! wbsItem1 && ! wbsItem2)
       return 0;
@@ -1756,7 +1756,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
       let insertHeader: BrowserListItem;
       const wbsTypeCode = wbsType.code;
       const id = sortedItems[0].workBreakDownIds[wbsTypeCode];
-      const browserWbsListItem = browserWbsListItems.firstOrDefault(wi => wi.id === id);
+      const browserWbsListItem = browserWbsListItems.find(wi => wi.id === id);
       const wbsItemDto = browserWbsListItem?.wbsItemDto ? browserWbsListItem.wbsItemDto : this.wbsItemsBrowser.createNoneWbsItem(wbsType).wbsItemDto;
       insertHeader = BrowserListItem.createFromWbsItemDto(wbsItemDto);
       results.push(insertHeader);
@@ -1767,7 +1767,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
         const item = sortedItems[ix];
 
         if (item && lastItem && item.workBreakDownIds[wbsTypeCode] != lastItem.workBreakDownIds[wbsTypeCode]) {
-          const wbsItem = browserWbsListItems.firstOrDefault((wi) => wi.id === item.workBreakDownIds[wbsTypeCode]);
+          const wbsItem = browserWbsListItems.find((wi) => wi.id === item.workBreakDownIds[wbsTypeCode]);
           const wbsItemDto = wbsItem?.wbsItemDto ? wbsItem.wbsItemDto : this.wbsItemsBrowser.createNoneWbsItem(wbsType).wbsItemDto;
           insertHeader = BrowserListItem.createFromWbsItemDto(wbsItemDto);
           results.push(insertHeader);
@@ -1915,7 +1915,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     this.selectedCostLibraryItemsOrAssemblies.forEach(item => {
       Object.keys(item.costs).forEach(key => {
         if (this.costTypesInUse.findIndex(x => key.indexOf(x.name) >-1 ) === -1 && item.costs[key].costTypeId) {
-          this.costTypesInUse.push(this.costTypeTemplate.firstOrDefault(item => key.indexOf(item.name) > -1));
+          this.costTypesInUse.push(this.costTypeTemplate.find(item => key.indexOf(item.name) > -1));
         }
       });
     });

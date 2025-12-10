@@ -179,7 +179,6 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
           estimateToCreate.templateEstimateId,
           estimateToCreate.customerForest,
           estimateToCreate.transactionId,
-          estimateToCreate.supportMoreWBS
         );
 
         return serviceResponse.pipe(

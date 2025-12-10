@@ -21,7 +21,9 @@
       "Work Breakdown": "Subdivision",
       "WorkBreakdown2": "Système",
       "WorkBreakdown3": "Phase",
-      "WorkBreakdown4": "Zone"
+      "WorkBreakdown4": "Zone",
+      "WorkBreakdown5": "Subdivision 1",
+      "WorkBreakdown6": "Subdivision 2"
     },
     "grid": {
       "name": "Nom",

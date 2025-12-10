@@ -51,15 +51,15 @@ describe('EditVariableComponent', () => {
   beforeEach(async() => {
     await TestBed.configureTestingModule({
       declarations: [
-        EditVariableComponent, 
+        EditVariableComponent,
+      ],
+      imports: [
         TextInputComponent, 
         AutoCompleteComponent, 
         TabsComponent, 
         TabComponent,
         InputLabelComponent,
         TextInputErrorComponent,
-      ],
-      imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {

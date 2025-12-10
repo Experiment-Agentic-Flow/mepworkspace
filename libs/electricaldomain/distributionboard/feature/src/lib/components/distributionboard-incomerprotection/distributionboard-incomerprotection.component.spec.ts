@@ -104,10 +104,18 @@ describe('DistributionBoardIncomerProtectionComponent', () => {
   });
 
   it('should onRemoveDevice', () => {
+    const projectId = 'projectId';
+    const dbId = 'dbId';
+    const locationId = 'locationId';
     const deviceType = CircuitProtectionDeviceType.AddOnRcd;
 
+    component.projectId = projectId;
+    component.dbId = dbId;
+    component.locationId = locationId;
+
     component.onRemoveDevice(deviceType);
-    expect(protectivedeviceFacadeStub.removeDevice).toHaveBeenCalledWith(deviceType);
+
+    expect(protectivedeviceFacadeStub.removeDevice).toHaveBeenCalledWith(projectId, dbId, locationId, deviceType);
   });
 
   it('should saveDbIncomerProtection', () => {

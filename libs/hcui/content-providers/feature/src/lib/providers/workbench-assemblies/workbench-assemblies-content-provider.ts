@@ -43,7 +43,7 @@ export class WorkbenchAssembliesContentProvider implements ContentProvider {
 
   getContentDetails(assemblyId: string): Observable<ContentItem> {
     const assemblyDetails$ = this.assemblyLibrarySearchService.getAssemblyDetails(assemblyId);
-
+    
     return assemblyDetails$.pipe(
       map((assembly) => {
         const item: ContentItem = {

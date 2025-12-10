@@ -482,7 +482,7 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
     item.key = EstimatesComponent.moveKey;
     this.menuItems.push(item);
 
-    let bc = this.breadcrumbItems.firstOrDefault((bc) => bc.isRouteItem && bc.route == '/projects');
+    let bc = this.breadcrumbItems.find((bc) => bc.isRouteItem && bc.route == '/projects');
     if (bc) 
       bc.label = this.translation.translate('projects.project.breadcrumbTitle');
 
@@ -553,7 +553,7 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
   estimateUpdated(dto: EstimateRow) {
     // Update projectName
     if (dto.projectId) {
-      const project = this.projects.firstOrDefault((p) => p.id === dto.projectId);
+      const project = this.projects.find((p) => p.id === dto.projectId);
       if (project) {
         dto.projectName = project.name;
       }
@@ -766,7 +766,7 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
       );
 
       // Get the project's estimates folder (in case of different name)
-      const folder = projectDetails.items.firstOrDefault((x) => x.itemType === ProjectItemTypes.Estimates);
+      const folder = projectDetails.items.find((x) => x.itemType === ProjectItemTypes.Estimates);
       if (folder) 
         this.breadcrumbItems.push(BreadcrumbItem.createLabelItem(folder.name));
     } else {
@@ -809,7 +809,7 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
     this.duplicateData = undefined;
 
     EstimateItemHelper.endAssembly = this.translation.translate('estimates.estimate.endAssembly');
-    let newEst = this.estimates.firstOrDefault((me) => me.id === newId);
+    let newEst = this.estimates.find((me) => me.id === newId);
     if ( ! newEst) {
       newEst = new EstimateRow();
       newEst.id = newId;
@@ -818,7 +818,7 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
       newEst.modifiedDate = newEst.createdDate;
       newEst.estimatorName = this.userName;
       newEst.customPayload = this.duplicatingEstimate.sourceEstimate.customPayload;
-      const project = this.projects.firstOrDefault((projectDto) => projectDto.id === this.duplicatingEstimate.sourceEstimate.projectId);
+      const project = this.projects.find((projectDto) => projectDto.id === this.duplicatingEstimate.sourceEstimate.projectId);
       if (project) {
         newEst.projectName = project.name;
       }

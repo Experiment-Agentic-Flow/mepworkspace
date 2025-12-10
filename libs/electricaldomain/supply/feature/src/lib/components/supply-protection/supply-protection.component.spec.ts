@@ -15,6 +15,11 @@ describe('SupplyProtectionComponent', () => {
   let navigationService: ProtectivedeviceSelectorNavigationService;
   let saveService: ProtectivedeviceSaveService;
 
+  // Shared test constants
+  const projectId = 'projectId';
+  const supplyId = 'supplyId';
+  const locationId = 'locationId';
+
   beforeEach(async () => {
     protectivedeviceFacadeStub = {
       handleNavigationAction: jest.fn(),
@@ -49,9 +54,6 @@ describe('SupplyProtectionComponent', () => {
 
   it('should ngOnInit -> handleNavigationAction', () => {
     const handleNavigationAction = jest.spyOn(protectivedeviceFacadeStub, 'handleNavigationAction');
-    const projectId = 'projectId';
-    const supplyId = 'supplyId';
-    const locationId = 'locationId';
 
     component.projectId = projectId;
     component.supplyId = supplyId;
@@ -85,9 +87,6 @@ describe('SupplyProtectionComponent', () => {
 
   it('should onAddDevice', () => {
     const addDevice = jest.spyOn(protectivedeviceFacadeStub, 'addDevice');
-    const projectId = 'projectId';
-    const supplyId = 'supplyId';
-    const locationId = 'locationId';
     const deviceType = CircuitProtectionDeviceType.AddOnRcd;
 
     component.projectId = projectId;
@@ -102,15 +101,16 @@ describe('SupplyProtectionComponent', () => {
     const removeDevice = jest.spyOn(protectivedeviceFacadeStub, 'removeDevice');
     const deviceType = CircuitProtectionDeviceType.AddOnRcd;
 
+    component.projectId = projectId;
+    component.supplyId = supplyId;
+    component.locationId = locationId;
+
     component.onRemoveDevice(deviceType);
-    expect(removeDevice).toHaveBeenCalledWith(deviceType);
+    expect(removeDevice).toHaveBeenCalledWith(projectId, supplyId, locationId, deviceType);
   });
 
   it('should saveSupplyProtection', () => {
     const applyCombinationChanges = jest.spyOn(protectivedeviceFacadeStub, 'applyCombinationChanges');
-    const projectId = 'projectId';
-    const supplyId = 'supplyId';
-    const locationId = 'locationId';
 
     component.projectId = projectId;
     component.supplyId = supplyId;

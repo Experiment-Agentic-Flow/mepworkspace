@@ -51,6 +51,7 @@ import { SharedGraphicalTakeoffFacade } from '../+state/shared-graphical-takeoff
 import AnnotationsHelper from '../../../test/annotations/annotations-helper';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock';
 import ActiveCanvas from './+state/active-canvas';
+import ActiveUser from './+state/active-user';
 import { CanvasManager } from './canvas-manager';
 import Config from './config/config';
 import Constants, { REVIEW_COLOR } from './config/constants';
@@ -557,16 +558,35 @@ describe('CanvasManager', () => {
       });
     });
 
-    it('should set PolarUtils.polarCountEnabled', () => {
-      [null, undefined, false, true].forEach((testCase) => {
-        const canvasManager = TestBed.inject(CanvasManager);
-        canvasManager.init({
-          polarCountEnabled: testCase,
-          snapAngles: Config.snapAngles,
-        } as Parameters<CanvasManager['init']>[0]);
-
-        expect(PolarUtils.polarCountEnabled).toEqual(Boolean(testCase));
+    it('should set options', () => {
+      const canvasManager = TestBed.inject(CanvasManager);
+      canvasManager.init({
+        activeUserId: 'test-user-id',
+        activeUserName: 'Test User',
+        areaText: 'Arie',
+        canvasId: 'test-canvas-id',
+        detached: false,
+        maxZoomLevel: 22,
+        perimeterText: 'Perimetru',
+        polarCountEnabled: false,
+        showVerticalLengths: 'whenSelected',
+        showHorizontalLengths: 'never',
+        snapAngles: [0, 90, 180, 270],
+        stickyNoteText: 'Nota',
       });
+
+      expect(ActiveUser.user.id).toBe('test-user-id');
+      expect(ActiveUser.user.name).toBe('Test User');
+      expect(Config.area).toBe('Arie');
+      // canvasId not verified in this test
+      expect(ActiveCanvas.detached).toBe(false);
+      expect(Config.MAX_ZOOM_LEVEL).toBe(22);
+      expect(Config.perimeter).toBe('Perimetru');
+      expect(PolarUtils.polarCountEnabled).toBeFalse();
+      expect(decoration.showVerticalLengths).toBe('whenSelected');
+      expect(decoration.showHorizontalLengths).toBe('never');
+      expect(Config.snapAngles).toEqual([0, 90, 180, 270]);
+      expect(ActiveCanvas.stickyNoteText).toBe('Nota');
     });
 
     it('should call setTextureSize to (re)set the default fabric texture size', () => {
@@ -1568,9 +1588,6 @@ describe('CanvasManager', () => {
     let groupObj1: { groupId: string; id: string; detailScale: {}; set: any; dirty: boolean };
     let groupObj2: { groupId: string; id: string; detailScale: {}; set: any; dirty: boolean };
     const options = {
-      isNew: false,
-      notify: true,
-      context: null,
       actionType: ActionType.updateWorkspaceScale,
     };
 
@@ -1850,7 +1867,7 @@ describe('CanvasManager', () => {
         const canvasManager = TestBed.inject(CanvasManager);
         canvasManager.drawSearchResults(resultsToDraw);
 
-        const options = { isNew: true, actionType: ActionType.createGroup };
+        const options = { actionType: ActionType.createGroup };
 
         expect(canvasStyleMapper.mapToCanvasProperties).toHaveBeenCalledWith(resultsToDraw.style);
 

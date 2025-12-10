@@ -1,12 +1,16 @@
 import { Component, Input } from '@angular/core';
 import { ChangeType } from '@hcworkspace/ecui/utils-common-model';
 import { ChangeHistoryRow } from '@hcworkspace/ecui/utils-common-model';
+import { TranslocoDirective } from '@jsverse/transloco';
+import { NgClass } from '@angular/common';
+import { ClickOnEnterOrSpaceDirective } from '@hcworkspace/ecui/utils-common';
+import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
 
 @Component({
-  selector: 'twineworkspace-change-history-row',
+    selector: 'twineworkspace-change-history-row',
     templateUrl: './change-history-row.component.html',
     styleUrls: ['./change-history-row.component.css'],
-  standalone: false
+    imports: [TranslocoDirective, ClickOnEnterOrSpaceDirective, NgClass, UtilsCommonModule]
 })
 export class ChangeHistoryRowComponent {
     get change() { return this._change; }

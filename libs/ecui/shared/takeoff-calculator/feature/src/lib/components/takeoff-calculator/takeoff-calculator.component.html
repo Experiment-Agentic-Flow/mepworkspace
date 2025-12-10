@@ -1,37 +1,45 @@
 <div *transloco="let tl" class="hidescrollbar takeoff-calculator-container" [style.height]="componentHeight">
     @if (variablesList && ! (isLoading || noCalculatorFormulaLoaded))
     {
-      @if (showAutoLinkSwitch)
+      @if (showAutoLinkSwitch || showAutoUpdateSwitch)
       {
         <div class="row align-items-center" style="cursor:pointer" >
-          <div class="col-auto">
-            <div id="autoLinkSwitch" class="toggle-button"  tabindex="0" click-on-enter-or-space
-              (click)="onAutoLinkClicked()">
-              @if (autoLinkEnabled)
-              {
-              <i class="ticons ticons-toggle_on toggle-button-on"></i>
-              }
-              @else 
-              {
-              <i class="ticons ticons-toggle_off toggle-button-off"></i>
-              }
-            </div>          
-          </div>
-          <div class="col-auto ml-1 mt-1" (click)="onAutoLinkClicked()">          
-            <span id="autoLinkSwitch-label">
-              {{ tl('takeoffCalculator.autoLinkCheckboxLabel') }}
-            </span>          
-          </div>
+          @if (showAutoLinkSwitch)
+          {
+            <div class="col-auto">
+              <div id="autoLinkSwitch" class="toggle-button"  tabindex="0" click-on-enter-or-space 
+                (click)="onAutoLinkClicked()">
+                <i class="ticons" [ngClass]="autoLinkEnabled ? ['ticons-toggle_on', 'toggle-button-on'] : ['ticons-toggle_off', 'toggle-button-off']"></i>
+              </div>          
+            </div>
+              <div class="col-auto ml-1 mt-1 mr-4" (click)="onAutoLinkClicked()">          
+              <span id="autoLinkSwitch-label">
+                {{ tl('takeoffCalculator.autoLinkCheckboxLabel') }}
+              </span>          
+            </div>
+          }
+          @if (showAutoUpdateSwitch)
+          {
+            <div class="col-auto">
+              <div id="autoUpdateSwitch" class="toggle-button"  tabindex="0" click-on-enter-or-space 
+                (click)="onAutoUpdateClicked()">
+                <i class="ticons" [ngClass]="autoUpdateEnabled ? ['ticons-toggle_on', 'toggle-button-on'] : ['ticons-toggle_off', 'toggle-button-off']"></i>
+              </div>          
+            </div>
+            <div class="col-auto ml-1 mt-1" (click)="onAutoUpdateClicked()">          
+              <span id="autoUpdateSwitch-label">
+                {{ tl('takeoffCalculator.autoUpdateCheckboxLabel') }}
+              </span>          
+            </div>
+          }
         </div>           
       }
+      
       @if (itemTitleVisible)
       {
       <div class="row">
-        <div class="col-4">
-          <span class="item-details">{{takeoffCalculatorEstimateItem.code}}</span>
-        </div>
         <div class="col">
-          <span class="item-details">{{takeoffCalculatorEstimateItem.description}}</span>
+          <span class="item-details">{{itemTitle}}</span>
         </div>
       </div>
       }
@@ -89,7 +97,6 @@
                 [alwaysShowLabel]="true"
                 [placeHolder]=""
                 [textInput]="formulaSelectLogic"
-                [overrideCss]="true"
                 [isCssNoBorder]="false"
                 [staticText]="true"
                 [isCssMedium]="true"
@@ -121,6 +128,7 @@
                   [isBubbleErrorToolTip]="true"
                   [leftIcon]="getVariableAutoLinkIcon(item)"
                   [leftIconFontSize]="20" 
+                  leftIconColor="#8C8B96" 
                   [rightLabel]="true"
                   [rightPlaceholder]="item?.variable?.unit ? item.variable.unit : missingUnitPlaceholderText"
                   [isRightLabelReadOnly]="true"
@@ -397,7 +405,9 @@
       <div class="row total-quantity-row">
           <div [ngClass]="showLinkButtons ? 'col-9' : 'col-12'">
             <div class="row">
-              <div *ngIf="!takeoffCalculatorState.formulaNotFound || takeoffCalculatorState.isAssemblyHeader" class="col-12">
+              @if (!takeoffCalculatorState.formulaNotFound || takeoffCalculatorState.isAssemblyHeader)
+              {
+              <div class="col-12">
                 <text-input
                   [textInput]="takeoffQuantityLogic"
                   [includeMagicLabel]="true"
@@ -406,7 +416,7 @@
                   [placeHolder]="resultPlaceholder"
                   [rightLabel]="true"
                   [rightPlaceholder]="takeoffCalculatorEstimateItem.takeoffUnit ? takeoffCalculatorEstimateItem.takeoffUnit : missingUnitPlaceholderText"
-                  [rightTextTitle]="resultUnit"
+                  [rightTextTitle]="takeoffCalculatorEstimateItem.takeoffUnit ? takeoffCalculatorEstimateItem.takeoffUnit : missingUnitPlaceholderText"
                   [isRightLabelReadOnly]="true"
                   rightTextSize="12px"
                   [isCssMedium]="true"
@@ -416,6 +426,7 @@
                 >
                 </text-input>
               </div>
+              }
             </div>
           </div>
         </div>
@@ -427,8 +438,8 @@
           <div style="font-size: 16px" class="col cursor-pointer" click-on-enter-or-space (click)="passPanelExpancCollapeClicked()"> 
             {{passesHeaderTitle}} 
           </div> 
-          <div class="col-auto cursor-pointer" style="font-size: 24px;"> 
-              <i tabindex="0" [ngClass]="passPanelIsExpanded ? 'ticons ticons-chevron_down' : 'ticons ticons-chevron_right'" 
+          <div class="col-auto cursor-pointer" style="font-size: 16px;"> 
+              <i tabindex="0" [ngClass]="passPanelIsExpanded ? 'ticons ticons-chevron_up' : 'ticons ticons-chevron_down'" 
               click-on-enter-or-space (click)="passPanelExpancCollapeClicked()"></i> 
           </div> 
         </div> 
@@ -460,7 +471,6 @@
               icon="arrow_prev"
               [rightIcon]="false"
               [isButtonMedium]="true"
-              [darkGreyBgColor]="true"
               height="2.5em"
               [disabled]="disablePassPreviousButton"
               (onButton)="onPassPreviousClicked()"
@@ -482,7 +492,6 @@
               icon="arrow_next"
               [rightIcon]="true"
               [isButtonMedium]="true"
-              [darkGreyBgColor]="true"
               height="2.5em"
               [disabled]="disablePassNextButton"
               (onButton)="onPassNextClicked()"
@@ -506,7 +515,7 @@
           maxTextWidth="320px"
           [title]="tl(emptyStateTitleTranslocoKey)"
           [innerText]="tl(emptyStateInnerTextTranslocoKey)"
-          [backgroundColor]="transparent">
+          [backgroundColor]="'transparent'">
         </twineworkspace-empty-state>
         }
         @if (isLoading)
@@ -519,7 +528,7 @@
           maxTextWidth="320px"
           [title]="tl('takeoffCalculator.emptyStateLoadingTitle')"
           [innerText]="tl('takeoffCalculator.emptyStateLoadingInnerText')"
-          [backgroundColor]="transparent">
+          [backgroundColor]="'transparent'">
         </twineworkspace-empty-state>
         }
       </div>

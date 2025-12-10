@@ -1,16 +1,24 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { ActionType, AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
+import {
+  ActionType,
+  AnnotationGroup,
+  AnnotationGroupType,
+  AnnotationType,
+} from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { AutocountContext, AutocountContextType } from '@hcworkspace/shared/estimating/autocount/model';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { Drawing, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import {
+  FabricAvoidanceAreaAnnotation,
   FabricLengthTakeoffCircleAnnotation,
   FabricManualCountTakeoffAnnotation,
   FabricObject,
   FabricPolygonAnnotation,
   FabricPolygonCircle,
+  FabricPolygonWorkspaceAnnotation,
   FabricReviewCircle,
   MODES,
   MiscFabricGroupType,
@@ -30,13 +38,13 @@ import AnnotationOutlineManager from '../core/annotation-outline.manager';
 import AnnotationSaveProcessor from '../core/annotation-save-processor';
 import { AnnotationObjectStyler } from '../core/annotation.object.styler';
 import Calculate from '../core/calculate';
+import { FabricAnnotationConverter } from '../core/fabric-annotation-converter';
 import { PendingSelectionManager } from '../core/pending-selection.manager';
 import Selector from '../core/selector';
 import Utilities from '../core/utilities';
 import { UncountUtils } from '../core/utilities.uncount';
 import WorkspaceUtil from '../core/utilities.workspace';
 import { LegendProcessor } from '../legend/legend.processor';
-import { FabricAction } from '../models/fabric-action.enum';
 import { ObjectEventsProcessor } from './object-events.processor';
 
 describe('ObjectEventsProcessor', () => {
@@ -54,10 +62,13 @@ describe('ObjectEventsProcessor', () => {
   let workspaceUtil: WorkspaceUtil;
   let selectionRectangleService: SelectionRectangleService;
   let annotationObjectInfo: AnnotationObjectInfo;
+  let annotationsApi: AnnotationsApi;
+  let fabricAnnotationConverter: FabricAnnotationConverter;
 
   beforeEach(() => {
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
     ActiveCanvas.foregroundCanvas = FabricCanvasMock.getCanvas();
+    ActiveCanvas.backgroundCanvas = FabricCanvasMock.getCanvas();
   });
 
   let spyResults;
@@ -67,6 +78,10 @@ describe('ObjectEventsProcessor', () => {
         getObjectGroup: [],
       },
     };
+
+    annotationsApi = MockService(AnnotationsApi, {
+      updateLinkedViewAnnotation: jest.fn().mockName('updateLinkedViewAnnotation').mockImplementation(),
+    });
 
     selectionRectangleService = MockService(SelectionRectangleService);
     spyOnAllFunctions(selectionRectangleService);
@@ -89,6 +104,10 @@ describe('ObjectEventsProcessor', () => {
 
     annotationSaveProcessor = MockService(AnnotationSaveProcessor);
     spyOnAllFunctions(annotationSaveProcessor);
+
+    fabricAnnotationConverter = MockService(FabricAnnotationConverter, {
+      toAnnotationGroups: jest.fn().mockReturnValue([]),
+    });
 
     legendProcessor = MockService(LegendProcessor);
     spyOnAllFunctions(legendProcessor);
@@ -145,18 +164,20 @@ describe('ObjectEventsProcessor', () => {
     objectEventsProcessor = TestBed.configureTestingModule({
       providers: [
         { provide: AnnotationDeleteProcessor, useValue: annotationDeleteProcessor },
+        { provide: AnnotationObjectInfo, useValue: annotationObjectInfo },
         { provide: AnnotationObjectStyler, useValue: annotationObjectStyler },
         { provide: AnnotationOutlineManager, useValue: annotationOutlineManager },
-        { provide: AnnotationObjectInfo, useValue: annotationObjectInfo },
+        { provide: AnnotationsApi, useValue: annotationsApi },
+        { provide: AnnotationSaveProcessor, useValue: annotationSaveProcessor },
         { provide: AutocountApi, useValue: autocountApi },
         { provide: Calculate, useValue: calculate },
-        { provide: AnnotationSaveProcessor, useValue: annotationSaveProcessor },
+        { provide: FabricAnnotationConverter, useValue: fabricAnnotationConverter },
         { provide: LegendProcessor, useValue: legendProcessor },
         { provide: PendingSelectionManager, useValue: pendingSelectionManager },
+        { provide: SelectionRectangleService, useValue: selectionRectangleService },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: Utilities, useValue: utilities },
         { provide: WorkspaceUtil, useValue: workspaceUtil },
-        { provide: SelectionRectangleService, useValue: selectionRectangleService },
       ],
     }).inject(ObjectEventsProcessor);
   });
@@ -234,13 +255,11 @@ describe('ObjectEventsProcessor', () => {
             });
             spyResults.Selector.getObjectGroup['test-group-id'] = [eventTarget];
 
-            const args = { target: eventTarget, action: FabricAction.drag };
+            const args = { target: eventTarget };
 
             objectEventsProcessor.onObjectsModified(args);
             expect(annotationSaveProcessor.saveAnnotationObjects).toHaveBeenCalledWith([eventTarget] as any[], {
               actionType: ActionType.modifyAnnotations,
-              notify: false,
-              action: FabricAction.drag,
             });
           });
         }
@@ -254,13 +273,11 @@ describe('ObjectEventsProcessor', () => {
           }) as any as FabricLengthTakeoffCircleAnnotation;
           spyResults.Selector.getObjectGroup['test-group-id'] = [eventTarget];
 
-          const args = { target: eventTarget, action: FabricAction.drag };
+          const args = { target: eventTarget };
 
           objectEventsProcessor.onObjectsModified(args);
           expect(annotationSaveProcessor.saveAnnotationObjects).toHaveBeenCalledWith([eventTarget], {
             actionType: ActionType.modifyAnnotations,
-            notify: true,
-            action: FabricAction.drag,
           });
         });
       });
@@ -279,13 +296,11 @@ describe('ObjectEventsProcessor', () => {
           } as FabricPolygonCircle;
           spyResults.Selector.getObjectGroup['test-group-id'] = [eventTarget];
 
-          const args = { target: eventTarget, action: FabricAction.drag };
+          const args = { target: eventTarget };
 
           objectEventsProcessor.onObjectsModified(args);
           expect(annotationSaveProcessor.saveAnnotationObjects).toHaveBeenCalledWith([eventTarget.polygon], {
             actionType: ActionType.modifyAnnotations,
-            notify: false,
-            action: FabricAction.drag,
           });
         });
       });
@@ -302,7 +317,7 @@ describe('ObjectEventsProcessor', () => {
           groupType: MiscFabricGroupType.selectionRectangle,
         };
 
-        const args = { target: eventTarget, action: FabricAction.drag };
+        const args = { target: eventTarget };
 
         objectEventsProcessor.onObjectsModified(args);
 
@@ -480,8 +495,14 @@ describe('ObjectEventsProcessor', () => {
           groupType: AnnotationGroupType.linkedView,
           canvas: {},
           linkedView: { linkedViewUseRadius: false },
-          resizeToScale: () => {},
+          resizeToScale: jest.fn().mockImplementation(),
         };
+
+        (ActiveCanvas.backgroundCanvas.getCanvasPanZoom as jest.Mock).mockReturnValue({
+          zoomValue: 1.2,
+          absolutePanX: 159.36,
+          absolutePanY: -256.78,
+        });
 
         const resizeToScaleSpy = jest.spyOn(linkedView, 'resizeToScale');
 
@@ -530,6 +551,39 @@ describe('ObjectEventsProcessor', () => {
         objectEventsProcessor.onObjectsModified({ target: note });
 
         expect(resizeToTextWidthSpy).toHaveBeenCalled();
+      });
+
+      it('should call annotationsApi updateLinkedViewAnnotation when moving a linked view annotation', () => {
+        const expectedAnnotationGroups = [
+          {
+            annotations: [{ id: 'testAnnotationsId', groupType: AnnotationGroupType.linkedView }],
+          },
+        ] as AnnotationGroup[];
+
+        jest.spyOn(fabricAnnotationConverter, 'toAnnotationGroups').mockReturnValue(expectedAnnotationGroups);
+
+        (ActiveCanvas.backgroundCanvas.getCanvasPanZoom as jest.Mock).mockReturnValue({
+          zoomValue: 1.2,
+          absolutePanX: 159.36,
+          absolutePanY: -256.78,
+        });
+
+        const linkedView = {
+          id: 'test-id',
+          groupType: AnnotationGroupType.linkedView,
+          linkedView: {},
+          canvas: {},
+          resizeToScale: jest.fn().mockName('resizeToScale').mockImplementation(),
+        };
+
+        const viewport: TransformMatrix = { a: 1.2, b: 0, c: 0, d: 1.2, tx: 159.36, ty: -256.78 };
+
+        objectEventsProcessor.onObjectsModified({ target: linkedView, action: 'drag' });
+
+        expect(annotationsApi.updateLinkedViewAnnotation).toHaveBeenCalledWith(expectedAnnotationGroups[0], viewport);
+        expect(annotationSaveProcessor.saveAnnotationObjects).toHaveBeenCalledExactlyOnceWith([], {
+          actionType: ActionType.modifyAnnotations,
+        });
       });
     });
 
@@ -879,6 +933,7 @@ describe('ObjectEventsProcessor', () => {
         { type: AnnotationType.polygon, groupType: AnnotationGroupType.polygon },
         { type: AnnotationType.polygon, groupType: AnnotationGroupType.areaTakeoff },
         { type: AnnotationType.polygonWorkspace, groupType: AnnotationGroupType.polygonWorkspace },
+        { type: AnnotationType.avoidanceArea, groupType: AnnotationGroupType.avoidanceArea },
       ].forEach(({ type, groupType }) => {
         it(`should update polygon's points and position when a polygon's circle is moved for annotationType=${type} and groupType=${groupType}`, () => {
           const polygonPoints = [
@@ -901,7 +956,9 @@ describe('ObjectEventsProcessor', () => {
           const circleType =
             type === AnnotationType.polygonWorkspace
               ? MiscFabricGroupType.polygonWorkspaceCircle
-              : MiscFabricGroupType.polygonCircle;
+              : type === AnnotationType.avoidanceArea
+                ? MiscFabricGroupType.avoidanceAreaCircle
+                : MiscFabricGroupType.polygonCircle;
           const circleIndex = 2;
           const circlePolygon = {
             id: circleIndex,
@@ -942,46 +999,92 @@ describe('ObjectEventsProcessor', () => {
   });
 
   describe('onMouseDown events', () => {
-    let connectedPolygon;
-
     beforeEach(() => {
       jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(signal(undefined));
-
-      connectedPolygon = AnnotationsHelper.generateAnnotationObjects.connectedPolygon();
     });
 
-    it('should build circles for connectedPolygon', () => {
-      objectEventsProcessor.onMouseDown({ target: connectedPolygon });
+    [
+      { groupType: AnnotationGroupType.polygon, type: AnnotationType.polygon },
+      { groupType: AnnotationGroupType.areaTakeoff, type: AnnotationType.polygon },
+      { groupType: AnnotationGroupType.polygonWorkspace, type: AnnotationType.polygonWorkspace },
+      { groupType: AnnotationGroupType.avoidanceArea, type: AnnotationType.avoidanceArea },
+    ].forEach(({ groupType, type }) => {
+      it(`should create circles for annotation type: ${type} and group type: ${groupType}`, () => {
+        const polygon = AnnotationsHelper.generateAnnotationObject({
+          groupType,
+          type,
+          points: [
+            { x: 590, y: 410 },
+            { x: 510, y: 430 },
+            { x: 530, y: 490 },
+            { x: 630, y: 505 },
+          ],
+        }) as any as FabricPolygonAnnotation | FabricPolygonWorkspaceAnnotation | FabricAvoidanceAreaAnnotation;
 
-      expect(jest.spyOn(ActiveCanvas.canvas, 'add').mock.calls.length).toEqual(connectedPolygon.points.length);
-      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+        objectEventsProcessor.onMouseDown({ target: polygon });
 
-      const firstCircle = jest.spyOn(ActiveCanvas.canvas, 'add').mock.calls[0][0];
-      expect(ActiveCanvas.canvas.setActiveObject).toHaveBeenCalledWith(firstCircle);
+        expect((ActiveCanvas.canvas.add as jest.Mock).mock.calls.length).toEqual(polygon.points.length);
+        expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+
+        const firstCircle = (ActiveCanvas.canvas.add as jest.Mock).mock.calls[0][0];
+        expect(ActiveCanvas.canvas.setActiveObject).toHaveBeenCalledWith(firstCircle);
+      });
     });
 
-    it('should NOT build circles for connectedPolygon', () => {
-      connectedPolygon.selectable = false;
+    [
+      { groupType: AnnotationGroupType.polygon, type: AnnotationType.polygon },
+      { groupType: AnnotationGroupType.areaTakeoff, type: AnnotationType.polygon },
+      { groupType: AnnotationGroupType.polygonWorkspace, type: AnnotationType.polygonWorkspace },
+      { groupType: AnnotationGroupType.avoidanceArea, type: AnnotationType.avoidanceArea },
+    ].forEach(({ groupType, type }) => {
+      it(`should NOT build circles for annotation type: ${type} and group type: ${groupType} if it is not selectable`, () => {
+        const polygon = AnnotationsHelper.generateAnnotationObject({
+          groupType,
+          type,
+          points: [
+            { x: 590, y: 410 },
+            { x: 510, y: 430 },
+            { x: 530, y: 490 },
+            { x: 630, y: 505 },
+          ],
+        }) as any as FabricPolygonAnnotation | FabricPolygonWorkspaceAnnotation | FabricAvoidanceAreaAnnotation;
+        polygon.selectable = false;
 
-      objectEventsProcessor.onMouseDown({ target: connectedPolygon });
+        objectEventsProcessor.onMouseDown({ target: polygon });
 
-      expect(jest.spyOn(ActiveCanvas.canvas, 'add').mock.calls.length).toEqual(0);
-      expect(ActiveCanvas.canvas.requestRenderAll).not.toHaveBeenCalled();
-      expect(ActiveCanvas.canvas.setActiveObject).not.toHaveBeenCalled();
+        expect((ActiveCanvas.canvas.add as jest.Mock).mock.calls.length).toEqual(0);
+        expect(ActiveCanvas.canvas.requestRenderAll).not.toHaveBeenCalled();
+        expect(ActiveCanvas.canvas.setActiveObject).not.toHaveBeenCalled();
+      });
     });
 
-    it('should setActiveObject the first circle of connectedPolygon', () => {
-      // build circles of connectedPolygon
-      objectEventsProcessor.onMouseDown({ target: connectedPolygon });
+    [
+      { groupType: AnnotationGroupType.polygon, type: AnnotationType.polygon },
+      { groupType: AnnotationGroupType.areaTakeoff, type: AnnotationType.polygon },
+      { groupType: AnnotationGroupType.polygonWorkspace, type: AnnotationType.polygonWorkspace },
+      { groupType: AnnotationGroupType.avoidanceArea, type: AnnotationType.avoidanceArea },
+    ].forEach(({ groupType, type }) => {
+      it(`should setActiveObject the first circle of ${groupType}`, () => {
+        const polygon = AnnotationsHelper.generateAnnotationObject({
+          groupType,
+          type,
+          points: [
+            { x: 590, y: 410 },
+            { x: 510, y: 430 },
+            { x: 530, y: 490 },
+            { x: 630, y: 505 },
+          ],
+        }) as any as FabricPolygonAnnotation | FabricPolygonWorkspaceAnnotation | FabricAvoidanceAreaAnnotation;
 
-      // click again on connectedPolygon
-      objectEventsProcessor.onMouseDown({ target: connectedPolygon });
+        // build circles of connectedPolygon
+        objectEventsProcessor.onMouseDown({ target: polygon });
 
-      expect(jest.spyOn(ActiveCanvas.canvas, 'add').mock.calls.length).toEqual(connectedPolygon.points.length);
-      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+        expect((ActiveCanvas.canvas.add as jest.Mock).mock.calls.length).toEqual(polygon.points.length);
+        expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
 
-      const firstCircle = jest.spyOn(ActiveCanvas.canvas, 'add').mock.calls[0][0];
-      expect(ActiveCanvas.canvas.setActiveObject).toHaveBeenCalledWith(firstCircle);
+        const firstCircle = (ActiveCanvas.canvas.add as jest.Mock).mock.calls[0][0];
+        expect(ActiveCanvas.canvas.setActiveObject).toHaveBeenCalledWith(firstCircle);
+      });
     });
   });
 

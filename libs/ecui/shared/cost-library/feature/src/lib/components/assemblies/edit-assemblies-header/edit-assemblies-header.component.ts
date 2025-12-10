@@ -313,7 +313,7 @@ export class EditAssembliesHeaderComponent implements OnInit, OnDestroy {
   }
 
   isChecked(key: string): boolean {
-    this.assemblyToggleItem[key] = this.checkedAssemblyItemsKeys && this.checkedAssemblyItemsKeys.any(id => id === key);
+    this.assemblyToggleItem[key] = this.checkedAssemblyItemsKeys && this.checkedAssemblyItemsKeys.some(id => id === key);
     const toggleFlag = this.assemblyToggleItem[key];
     
     // WTF?
@@ -449,7 +449,7 @@ export class EditAssembliesHeaderComponent implements OnInit, OnDestroy {
           newName = false;
         }
         if (
-          this.assemblies.any(p => FieldUtils.sameLocaleLowerCase(p.description.trim(), lower) && newName)
+          this.assemblies.some(p => FieldUtils.sameLocaleLowerCase(p.description.trim(), lower) && newName)
         ) {
           this.assemblyNameLogic.errorCode = "assemblyAlreadyExists";
           this.assemblyNameError.emit(true);

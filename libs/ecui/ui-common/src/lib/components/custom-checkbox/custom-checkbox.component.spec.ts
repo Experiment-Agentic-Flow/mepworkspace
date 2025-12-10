@@ -10,10 +10,8 @@ describe(CustomCheckBoxComponent.name, () => {
     // Async beforeEach (for external template)
     beforeEach(async() => {
       await TestBed.configureTestingModule({
-            declarations: [
-                CustomCheckBoxComponent,
-            ],
             imports: [
+                CustomCheckBoxComponent
             ]
         }).compileComponents();
     });

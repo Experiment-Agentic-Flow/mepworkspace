@@ -187,10 +187,6 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
             this.nameLogic.setInitialValue(this.formula.name, false);
             this.variables = this.formula.variables;
 
-            if (this.formula.isNew) {
-              this.selectFormulaNameText();
-            }
-
             this.formulaForCalculator = this.getFormulaForCalculator();
 
             //fix variableTypes from string to number
@@ -291,13 +287,9 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
     this.variables = [...this.formula.variables];
     this.updateVariable = false;
 
-    this.formulaRepository.add(this.formula).subscribe(
-      data => {
-        // this.formula = data as FormulaDto;
+      this.formulaRepository.add(this.formula).subscribe((resultDto) => {
+        // nothing we need to do with this resultDto
       }
-      // ,error => {
-      //   console.log("Error updating formula", error);
-      // }
     );
   }
 
@@ -337,7 +329,7 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
       this.nameLogic.errorArgs = { maxLength: this.nameMax };
       return;
     }
-    else if (this.allFormulas.any(f => f.name === name)) {
+    else if (this.allFormulas.some(f => f.name === name)) {
       //the name is not unique
       this.nameLogic.errorCode = "formulaNameExists";
       this.nameInput.input.nativeElement.focus();
@@ -354,7 +346,7 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
     return typeof value === "string" ? value : "";
   }
 
-  onChangedVariableChoices(event: { code: number, fieldName: string; oldValue: string | number, newValue: string | number }[]) {
+  onChangedVariableChoice(event: { code: number, fieldName: string; oldValue: string | number, newValue: string | number }[]) {
     this.saveFormula();
   }
 
@@ -465,7 +457,7 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
       const variableHasDetail = (variable.note || variable.minimum || variable.initialValue || variable.maximum);
       let variableInUse = false;
       
-      if (formulaMetaData.variablesUsed.firstOrDefault(name => name === variable.name))
+      if (formulaMetaData.variablesUsed.find(name => name === variable.name))
         variableInUse = true;
 
       this.deleteDefinedVariable = variable;

@@ -87,25 +87,25 @@ describe('LoadCircuitCableSizingComponent', () => {
   it('should show load circuit cable sizing', () => {
     createComponent();
     component.cableSizingOptions = undefined;
-    expect(component.showLoadCircuitCableSizing()).toBeFalse();
+    expect(component.showLoadCircuitCableSizing()).toBe(false);
   });
 
   it('should show load circuit cable sizing', () => {
     createComponent();
     component.cableSizingOptions = cableSizingOptions;
-    expect(component.showMaxCableSize()).toBeTrue();
+    expect(component.showMaxCableSize()).toBe(true);
   });
 
   it('should connected to cable', () => {
     createComponent();
     component.cableSizingOptions = cableSizingOptions;
-    expect(component.isConnectedToCable()).toBeTrue();
+    expect(component.isConnectedToCable()).toBe(true);
   });
 
   it('should cable size be auto', () => {
     createComponent();
     component.cableSizingOptions = cableSizingOptions;
-    expect(component.isAutoCableSize()).toBeTrue();
+    expect(component.isAutoCableSize()).toBe(true);
   });
 
   // it('should return load circuit cable sizing string', () => {

@@ -19,6 +19,7 @@ describe('FilterPanelComponent', () => {
   beforeEach(async() => {
     await TestBed.configureTestingModule({
       imports: [
+        FilterPanelComponent, FilterRowComponent,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
@@ -28,9 +29,6 @@ describe('FilterPanelComponent', () => {
         }),
         UiCommonModule
       ],
-      declarations: [FilterPanelComponent, FilterRowComponent],
-      providers: [
-      ]
     })
       .compileComponents();
   });

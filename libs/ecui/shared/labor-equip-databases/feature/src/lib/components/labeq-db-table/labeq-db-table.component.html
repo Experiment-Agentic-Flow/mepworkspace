@@ -1,52 +1,53 @@
 <div *transloco="let tl;" style="padding-bottom:16px">
 
-  <div *ngIf="table" class="container-fluid w-100s m-0 p-0 table"
-    (keyup)="onTableKeyUp($event, table)" (keydown)="onTableKeyDown($event, table)">
-    <div class="box-system" tabindex="-1">
-      <div class="d-flex flex-row w-100 align-items-center justify-content-between title-bar" style="margin-top: 15px;"
-        (click)="$event.stopPropagation()">
-      </div>
-      <div *ngIf="! table.isLoading" [id]="table.containerDivId"
-        [ngClass]="['container', table.isResizable ? 'table-card' : 'table-card-fullscreen' ]"
-        [style.height]="table.containerDivHeight">
-
-          <!-- [disabled]="databaseNameLogic.hasError || ! databaseNameLogic.hasValue"          -->
-
-        <twineworkspace-table [id]="'table-' + table.id"
-          [isDisableButton]="disableCreateButton"
-          [emptyStateData]="emptyStateData"
-          [tableTitle]="table.title"
-          [tableType]="table.tableType"
-          [columnInfos]="table.columnInfos"
-          [rowCollection]="table.items" 
-          [textInputFieldNames]="table.textInputFieldNames"
-          [moreMenuItems]="table.moreMenuItems" 
-          (onMoreMenuItem)="invokeCommandOnRow($event)"
-          [moreMenuAsToolbarButtons]="true" 
-          [border]="true" 
-          [notDraggable]="true" 
-          [selectedRow]="table.selectedRow"
-          [validateInputField]="validateInputField"
-          [initialSortFieldName]="table.initialSortFieldName" 
-          [findState]="table.findState"
-          (newEntryEvent)="createLabEqItemRow(table.title)"
-          (rowClick)="onRowClick($event)" 
-          (rowDoubleClick)="onRowDoubleClick($event)"
-          (nonRowClick)="onNonRowClick()" 
-          (textEditChanged)="onTextEditChanged($event)" 
-          buttonType="Primary" 
-          dropdownWidth="154px" 
-          iconSize="120px"
-          leftIcon="common:emptystatevariableandmember" 
-          buttonText="{{ tl('createButton') }}"
-          (isRowHasError)="disableTableCreateButton($event)"
-          [simulateNextInputControlOnEnter]="true">
-        </twineworkspace-table>
-
+  @if (table) {
+    <div class="container-fluid w-100s m-0 p-0 table"
+      (keyup)="onTableKeyUp($event, table)" (keydown)="onTableKeyDown($event, table)">
+      <div class="box-system" tabindex="-1">
+        <div class="d-flex flex-row w-100 align-items-center justify-content-between title-bar" style="margin-top: 15px;"
+          (click)="$event.stopPropagation()">
+        </div>
+        @if (! table.isLoading) {
+          <div [id]="table.containerDivId"
+            [ngClass]="['container', table.isResizable ? 'table-card' : 'table-card-fullscreen' ]"
+            [style.height]="table.containerDivHeight">
+            <!-- [disabled]="databaseNameLogic.hasError || ! databaseNameLogic.hasValue"          -->
+            <twineworkspace-table [id]="'table-' + table.id"
+              [isDisableButton]="disableCreateButton"
+              [emptyStateData]="emptyStateData"
+              [tableTitle]="table.title"
+              [tableType]="table.tableType"
+              [columnInfos]="table.columnInfos"
+              [rowCollection]="table.items"
+              [textInputFieldNames]="table.textInputFieldNames"
+              [moreMenuItems]="table.moreMenuItems"
+              (onMoreMenuItem)="invokeCommandOnRow($event)"
+              [moreMenuAsToolbarButtons]="true"
+              [border]="true"
+              [notDraggable]="true"
+              [selectedRow]="table.selectedRow"
+              [validateInputField]="validateInputField"
+              [initialSortFieldName]="table.initialSortFieldName"
+              [findState]="table.findState"
+              (newEntryEvent)="createLabEqItemRow(table.title)"
+              (rowClick)="onRowClick($event)"
+              (rowDoubleClick)="onRowDoubleClick($event)"
+              (nonRowClick)="onNonRowClick()"
+              (textEditChanged)="onTextEditChanged($event)"
+              buttonType="Primary"
+              dropdownWidth="154px"
+              iconSize="120px"
+              leftIcon="common:emptystatevariableandmember"
+              buttonText="{{ tl('createButton') }}"
+              (isRowHasError)="disableTableCreateButton($event)"
+              [simulateNextInputControlOnEnter]="true">
+            </twineworkspace-table>
+          </div>
+        }
       </div>
     </div>
-  </div>
+  }
   <bs-confirm-modal #deleteConfirmModal [id]="'deleteConfirmModal'" (okClicked)="confirmOk()"
-  (cancelClicked)="confirmCancel()" [isBubbleErrorToolTip]="true">
-</bs-confirm-modal>
+    (cancelClicked)="confirmCancel()" [isBubbleErrorToolTip]="true">
+  </bs-confirm-modal>
 </div>

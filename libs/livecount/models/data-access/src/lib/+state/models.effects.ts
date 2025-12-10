@@ -4,7 +4,7 @@ import * as ModelsActions from './models.actions';
 import { ModelsService } from '../services/models.service';
 import { catchError, concatMap, filter, map, switchMap, withLatestFrom } from 'rxjs/operators';
 import { Observable, of } from 'rxjs';
-import { Model3D, PropertyInfo, Template } from '@hcworkspace/livecount/models/model';
+import { Model3D, Template } from '@hcworkspace/livecount/models/model';
 import {
   ApplicationSettingsGroup,
   ApplicationSettingsGroupService,
@@ -19,7 +19,7 @@ export class ModelsEffects {
     this.actions$.pipe(
       ofType(ModelsActions.loadModels),
       switchMap((_action) => {
-        return this.modelsService.loadModels(_action.estimateId).pipe(
+        return this.modelsService.loadModels(_action.estimateId, _action.includeFileDownloadURL).pipe(
           map((models) => {
             return ModelsActions.modelsLoaded({ models });
           }),
@@ -31,18 +31,18 @@ export class ModelsEffects {
     )
   );
 
-  deleteModel$ = createEffect(() =>
+  deleteModels$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(ModelsActions.deleteModel),
+      ofType(ModelsActions.deleteModels),
       concatMap((_action) => {
-        return this.modelsService.deleteModel(_action.model).pipe(
+        return this.modelsService.deleteModels(_action.modelIds).pipe(
           map((isDeleted) => {
-            if (isDeleted) {
-              return ModelsActions.deleteModelSuccess({ modelId: _action.model.id });
-            }
+            return isDeleted
+              ? ModelsActions.deleteModelsSuccess({ modelIds: _action.modelIds })
+              : ModelsActions.deleteModelsFailure({ error: 'Delete operation failed' });
           }),
           catchError((error) => {
-            return of(ModelsActions.deleteModelError(error));
+            return of(ModelsActions.deleteModelsFailure(error));
           })
         );
       })
