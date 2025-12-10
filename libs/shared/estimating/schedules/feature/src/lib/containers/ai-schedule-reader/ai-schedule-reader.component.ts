@@ -1,10 +1,10 @@
-import { Component, effect, EventEmitter, Input, Output, inject, DestroyRef } from '@angular/core';
+import { Component, effect, EventEmitter, Input, Output } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-styles/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { distinctUntilChanged, filter, withLatestFrom, take } from 'rxjs';
+import { distinctUntilChanged, filter, withLatestFrom, take, switchMap, Subject } from 'rxjs';
 import { SchedulesFacade } from '@hcworkspace/shared/estimating/schedules/data-access';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { DxPopupModule } from 'devextreme-angular';
@@ -67,7 +67,7 @@ export class AiScheduleReaderComponent {
   currentSchedule: AISchedule = null;
   aiSchedules: AISchedule[] = null;
   
-  private destroyRef = inject(DestroyRef);
+  private drawingSelected$ = new Subject<Drawing>();
   
   constructor(
     private schedulesFacade: SchedulesFacade,
@@ -125,6 +125,23 @@ export class AiScheduleReaderComponent {
       .subscribe(([estimateId, jobStyles, selectedEstimate]) => {
         this.annotationStylesApi.loadJobStyles(estimateId, selectedEstimate.industry);
       });
+
+    this.drawingSelected$
+      .pipe(
+        switchMap((drawing) =>
+          this.sharedGraphicalTakeoffApi.loadedDrawingId$.pipe(
+            filter((loadedId) => loadedId === drawing.id),
+            take(1)
+          )
+        ),
+        takeUntilDestroyed()
+      )
+      .subscribe(() => {
+        this.sharedGraphicalTakeoffApi.setCanvasTool(
+          { name: MiscFabricGroupType.selectionRectangle },
+          false
+        );
+      });
   }
 
   onSelectedDrawingChanged(drawing: Drawing | null) {
@@ -132,18 +149,7 @@ export class AiScheduleReaderComponent {
     
     // Activate the lasso tool when a drawing is selected and is done loading
     if (drawing) {
-      this.sharedGraphicalTakeoffApi.loadedDrawingId$
-        .pipe(
-          filter((loadedId) => loadedId === drawing.id),
-          take(1),
-          takeUntilDestroyed(this.destroyRef)
-        )
-        .subscribe(() => {
-          this.sharedGraphicalTakeoffApi.setCanvasTool(
-            { name: MiscFabricGroupType.selectionRectangle },
-            false
-          );
-        });
+      this.drawingSelected$.next(drawing);
     }
   }
 
