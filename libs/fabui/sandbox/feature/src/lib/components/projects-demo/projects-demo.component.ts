@@ -656,7 +656,11 @@ export class ProjectsDemoComponent implements OnInit {
     }
 
     // Fallback to location field if no address fields
-    return project.location || 'No location specified';
+    if (project.location) {
+      const locationOption = this.locationOptions.find((opt) => opt.value === project.location);
+      if (locationOption) return locationOption.label;
+    }
+    return 'No location specified';
   }
 
   getTagColor(tag: string): string {
