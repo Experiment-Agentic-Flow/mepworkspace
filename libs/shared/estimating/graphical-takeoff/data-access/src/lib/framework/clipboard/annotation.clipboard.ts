@@ -196,7 +196,7 @@ export class AnnotationClipboard {
       this._groupIdCache.clear();
       this._idsCache.clear();
 
-      this.annotationSaveProcessor.saveAnnotationObjects(clonedObjects, { isNew: true, actionType: ActionType.paste });
+      this.annotationSaveProcessor.saveAnnotationObjects(clonedObjects, { actionType: ActionType.paste });
     });
   }
 

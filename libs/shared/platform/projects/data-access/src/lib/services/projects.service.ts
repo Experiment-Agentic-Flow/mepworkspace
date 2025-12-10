@@ -1,19 +1,32 @@
 import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
-import { ConnectLicense, FileProcessingStatus, ProjectResponse, ValidFileProcessingFormats } from '@hcworkspace/shared/platform/projects/model';
-import { FSObject } from 'trimble-connect-sdk';
-
-import { ProjectsConfig } from './../config/projectsConfig';
+import {
+  ConnectLicense,
+  FileProcessingStatus,
+  ProjectResponse,
+  ValidFileProcessingFormats,
+} from '@hcworkspace/shared/platform/projects/model';
 import { map, Observable } from 'rxjs';
+import { FSObject } from 'trimble-connect-sdk';
+import { ProjectsConfig } from './../config/projectsConfig';
 
 @Injectable({
   providedIn: 'root',
 })
 export class ProjectsService {
-  constructor(@Inject(ProjectsConfig) private projectConfig: ProjectsConfig, private httpClient: HttpClient) {}
+  constructor(
+    @Inject(ProjectsConfig) private projectConfig: ProjectsConfig,
+    private httpClient: HttpClient
+  ) {}
 
   getAllProjects() {
-    return this.httpClient.get<ProjectResponse[]>(`${this.projectConfig.connectURI}/projects`);
+    // https://app.swaggerhub.com/apis/Trimble-Connect/tcps/2.0#/Projects/ListallProjects
+    return this.httpClient.get<ProjectResponse[]>(`${this.projectConfig.connectURI}/projects?fullyLoaded=false`);
+  }
+
+  getFullyLoadedProjects() {
+    // https://app.swaggerhub.com/apis/Trimble-Connect/tcps/2.0#/Projects/ListallProjects
+    return this.httpClient.get<ProjectResponse[]>(`${this.projectConfig.connectURI}/projects?fullyLoaded=true`);
   }
 
   getCurrentUserRoleForAllProjects() {
@@ -58,11 +71,9 @@ export class ProjectsService {
   }
 
   public getFileProcessingStatus(fileId: string, format: ValidFileProcessingFormats): Observable<FileProcessingStatus> {
-    return this.httpClient.get<{ status: number }>(
-      `${this.projectConfig.connectURI}/files/${fileId}/status?format=${format}`
-    ).pipe(
-      map(res => ({ fileId, status: res.status }))
-    );
+    return this.httpClient
+      .get<{ status: number }>(`${this.projectConfig.connectURI}/files/${fileId}/status?format=${format}`)
+      .pipe(map((res) => ({ fileId, status: res.status })));
   }
 
   getConnectLicenses() {

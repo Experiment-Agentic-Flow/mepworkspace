@@ -25,7 +25,6 @@ import { cloneDeep } from 'lodash';
 import { Observable } from 'rxjs';
 import { take, takeWhile } from 'rxjs/operators';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { FeatureFlags } from '../../../../../estimates-flags';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 import { HcuiMcaaApi } from '@hcworkspace/hcui/mcaa/api';
@@ -92,7 +91,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     private applicationSettingsApi: ApplicationSettingsApi,
     private projectsApi: ProjectsApi,
     private hcuiWbsApi: HcuiWbsApi,
-    private industriesApi: IndustriesApi,
+    private industriesApi: IndustriesApi
   ) {
     this.isAlive = true;
     this.featureFlagsApi.isUkLicenseFlag$.pipe(take(1)).subscribe((isUkLicense) => (this.isUkLicense = isUkLicense));
@@ -422,7 +421,6 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
         projectInfo: projectInfo,
         templateEstimateId: this.selectedTemplateEstimateInfo?.id,
         customerForest: this.hcuiWbsApi.customerForestId(),
-        supportMoreWBS: this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_SupportMoreWBS)()
       });
       this.storeSelectedIndustry();
     } else {

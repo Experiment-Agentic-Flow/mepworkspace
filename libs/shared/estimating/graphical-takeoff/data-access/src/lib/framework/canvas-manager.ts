@@ -797,9 +797,6 @@ export class CanvasManager {
     if (canSave) {
       ActiveCanvas.canvas.requestRenderAll();
       this.annotationSaveProcessor.saveAnnotationObjects(objectsToSave, {
-        isNew: false,
-        notify: true,
-        context: null,
         actionType: ActionType.updateWorkspaceScale,
       });
       this.bindObjectDecorations();
@@ -828,9 +825,6 @@ export class CanvasManager {
     objectsToSave = this.prepareObjectDetailScaleToSave(obj, objectGroup, objectsToSave);
     ActiveCanvas.canvas.requestRenderAll();
     this.annotationSaveProcessor.saveAnnotationObjects(objectsToSave, {
-      isNew: false,
-      notify: true,
-      context: null,
       actionType: ActionType.updateWorkspaceScale,
     });
     this.bindObjectDecorations();
@@ -1026,7 +1020,6 @@ export class CanvasManager {
 
     if (resultsToSave.length > 0) {
       this.annotationSaveProcessor.saveAnnotationObjects(resultsToSave, {
-        isNew: true,
         actionType: ActionType.createGroup,
       });
     }
