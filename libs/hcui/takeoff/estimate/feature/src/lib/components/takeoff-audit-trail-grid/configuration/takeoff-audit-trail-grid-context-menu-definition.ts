@@ -5,7 +5,7 @@ import { TranslocoService } from '@jsverse/transloco';
 import { TakeoffAuditTrailGridToolbarHelperService } from '../helpers/takeoff-audit-trail-grid-toolbar-helper.service';
 import { TypicalContextMenuComponent } from '@hcworkspace/hcui/typicals/feature';
 
-export type TakeoffContextMenuAction = MepGridContextMenuBaseAction | 'replace' | 'changeBreakdowns' | 'duplicate' | 'addToTypical';
+export type TakeoffContextMenuAction = MepGridContextMenuBaseAction | 'replace' | 'changeBreakdowns' | 'duplicate' | 'addToTypical' | 'addToExistingTypical';
 
 @Injectable()
 export class TakeoffAuditTrailGridContextMenuDefinition {
@@ -20,7 +20,7 @@ export class TakeoffAuditTrailGridContextMenuDefinition {
       this.duplicate(selectedRows),
       this.replace(selectedRows),
       this.separator(),
-      this.addToTypical(selectedRows),
+      this.addToExistingTypical(selectedRows),
       this.changeBreakdowns(selectedRows),
       this.separator(),
       this.delete(selectedRows),
@@ -76,6 +76,17 @@ export class TakeoffAuditTrailGridContextMenuDefinition {
       disabled: selectedRows.length <= 0,
     };
   }
+
+  private addToExistingTypical(selectedRows: EstimateLineItem[]): MepGridContextMenu<TakeoffContextMenuAction> {
+    return {
+      id: 'menuTypicals',
+      text: this.translocoService.translate('estimateTakeoffFeature.typicalItemsGrid.contextMenuText'),
+      action: 'delete',
+      items: [this.addToTypical(selectedRows)],
+      disabled: selectedRows.length <= 0,
+    };
+  }
+
 
   private addToTypical(selectedRows: EstimateLineItem[]): MepGridContextMenu<TakeoffContextMenuAction> {
     const itemIds = selectedRows.map(row => row.id);

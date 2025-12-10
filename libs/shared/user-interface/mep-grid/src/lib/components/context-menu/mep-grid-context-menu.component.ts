@@ -84,6 +84,47 @@ export class MepGridContextMenuComponent<T> implements AfterViewInit, OnDestroy 
 
         containerIndex++;
       }
+
+      // Load custom components in submenu items
+      if (menuOption.items && menuOption.items.length > 0) {
+        menuOption.items.forEach((submenuOption) => {
+          if (submenuOption.customComponent && !submenuOption.isSeparator) {
+            const viewContainerRef = this.customComponentContainers.get(containerIndex);
+
+            if (viewContainerRef) {
+              try {
+                const componentRef = createComponent(submenuOption.customComponent, {
+                  environmentInjector: this.environmentInjector,
+                });
+
+                // Set inputs
+                if (submenuOption.customComponentInputs) {
+                  Object.entries(submenuOption.customComponentInputs).forEach(([key, value]) => {
+                    componentRef.setInput(key, value);
+                  });
+                }
+
+                // Subscribe to outputs
+                if (submenuOption.customComponentOutputs) {
+                  Object.entries(submenuOption.customComponentOutputs).forEach(([key, handler]) => {
+                    const output = componentRef.instance[key];
+                    if (output?.subscribe) {
+                      output.pipe(takeUntilDestroyed()).subscribe(handler);
+                    }
+                  });
+                }
+
+                viewContainerRef.insert(componentRef.hostView);
+                this.componentRefs.push(componentRef);
+              } catch (error) {
+                console.error('Failed to load custom context menu component in submenu:', error);
+              }
+            }
+
+            containerIndex++;
+          }
+        });
+      }
     });
   }
 

@@ -172,7 +172,8 @@
   },
   "typicalItemsGrid": {
     "noDataTitle": "Pas d'articles typiques",
-    "noDataDescription": "Pour ajouter des articles et des assemblages à ce typique, sélectionnez-les dans la liste d'articles et choisissez <b>Ajouter au typique existant</b>."
+    "noDataDescription": "Pour ajouter des articles et des assemblages à ce typique, sélectionnez-les dans la liste d'articles et choisissez <b>Ajouter au typique existant</b>.",
+    "contextMenuText": "Ajouter au typique existant"
   },
   "updateEstimateLineItemsWbs": {
     "updateSuccess": "Mise à jour de la liste d'articles réussie",

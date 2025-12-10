@@ -16,6 +16,8 @@
     width: auto;
     display: block;
     margin: 0;
+    position: relative;
+
     &:hover {
       background-color: $col_blue_pale;
       border-radius: $spacing-01;
@@ -47,6 +49,46 @@
         background-color: transparent;
       }
     }
+
+    // Submenu support
+    &.has-submenu {
+      > a {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+
+        .submenu-arrow {
+          margin-left: $spacing-02;
+          font-size: $font-size-12;
+        }
+      }
+
+      &:hover > .submenu {
+        display: block;
+      }
+    }
+  }
+
+  .submenu {
+    display: none;
+    position: absolute;
+    left: 100%;
+    top: 0;
+    min-width: 150px;
+    background-color: $col_white;
+    border: 1px solid;
+    border-radius: $spacing-01;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    z-index: 1000;
+    padding: $spacing-01 0;
+
+    li {
+      margin: 0;
+
+      &:hover {
+        background-color: $col_blue_pale;
+      }
+    }
   }
 
   a {
@@ -55,5 +97,14 @@
     cursor: pointer;
     padding: $spacing-02;
     text-decoration: none;
+  }
+}
+
+::ng-deep {
+  .dx-context-menu .dx-scrollable-container,
+  .dx-context-menu .dx-overlay-content,
+  .dx-context-menu .dx-popup-content,
+  .dx-context-menu {
+    overflow: visible !important;
   }
 }

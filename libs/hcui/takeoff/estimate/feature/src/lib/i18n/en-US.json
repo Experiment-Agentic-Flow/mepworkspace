@@ -172,7 +172,8 @@
   },
   "typicalItemsGrid": {
     "noDataTitle": "No Typical Items",
-    "noDataDescription": "To add items and assemblies to this Typical, select them on the Audit Trail and select <b>Add to Existing Typical</b>"
+    "noDataDescription": "To add items and assemblies to this Typical, select them on the Audit Trail and select <b>Add to Existing Typical</b>",
+    "contextMenuText": "Add to Existing Typical"
   },
   "updateEstimateLineItemsWbs": {
     "updateSuccess": "Successfully updated the Audit Trail",

@@ -16,6 +16,37 @@
               </a>
             }
           </li>
+        } @else {
+          <!-- Menu item with submenu -->
+          <li [class.disabled]="menu.disabled" class="has-submenu">
+            @if (menu.customComponent) {
+              <!-- Custom component for parent menu item -->
+              <div #customComponentContainer class="custom-component-container"></div>
+            } @else {
+              <a id="{{ menu.id }}">
+                <span>{{ menu.text }}</span>
+                <span class="submenu-arrow">▶</span>
+              </a>
+            }
+            <!-- Submenu items -->
+            <ul class="submenu">
+              @for (submenu of menu.items; track submenu.id) {
+                @if (submenu.isSeparator) {
+                  <li class="separator"><hr /></li>
+                } @else {
+                  <li [class.disabled]="submenu.disabled">
+                    @if (submenu.customComponent) {
+                      <div #customComponentContainer class="custom-component-container"></div>
+                    } @else {
+                      <a id="{{ submenu.id }}" (click)="!submenu.disabled && onMenuItemClicked(submenu.action)">
+                        <span>{{ submenu.text }}</span>
+                      </a>
+                    }
+                  </li>
+                }
+              }
+            </ul>
+          </li>
         }
       }
     </ul>
