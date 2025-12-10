@@ -970,6 +970,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       // Get menu definition and wire up custom component output handlers
       const menuDefinition = this.contextMenuDefinition.getContextMenuDefinition(selectedRows);
       
+      // Wire up custom component outputs for top-level items
       const typicalMenuItem = menuDefinition.find(m => m.action === 'addToTypical');
       if (typicalMenuItem?.customComponentOutputs) {
         typicalMenuItem.customComponentOutputs = {
@@ -977,6 +978,20 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
           createNewTypical: (event) => this.handleCreateNewTypical(event),
         };
       }
+
+      // Wire up custom component outputs for nested/child items
+      menuDefinition.forEach(menuItem => {
+        if (menuItem.items && menuItem.items.length > 0) {
+          menuItem.items.forEach(subMenuItem => {
+            if (subMenuItem.action === 'addToTypical' && subMenuItem.customComponentOutputs) {
+              subMenuItem.customComponentOutputs = {
+                typicalSelected: (event) => this.handleTypicalSelected(event),
+                createNewTypical: (event) => this.handleCreateNewTypical(event),
+              };
+            }
+          });
+        }
+      });
 
       // Set input properties
       componentRef.instance.menuOptions = menuDefinition;
