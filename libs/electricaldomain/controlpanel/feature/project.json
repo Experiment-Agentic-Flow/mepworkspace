@@ -6,13 +6,7 @@
   "prefix": "lib",
   "targets": {
     "lint": {
-      "executor": "@angular-eslint/builder:lint",
-      "options": {
-        "lintFilePatterns": [
-          "libs/electricaldomain/controlpanel/feature/**/*.ts",
-          "libs/electricaldomain/controlpanel/feature/**/*.html"
-        ]
-      }
+      "executor": "@nx/eslint:lint"
     },
     "test": {
       "executor": "@nx/jest:jest",
