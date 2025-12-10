@@ -356,7 +356,7 @@ export class QuantityTakeoffManagerEffects {
         {
           id: itemToUpdate.id,
           field: propertyName,
-          updatedValue: this.extractPrimitiveValue(itemToUpdate[propertyName])
+          updatedValue: itemToUpdate[propertyName]
         }
       ]
     };
@@ -366,7 +366,7 @@ export class QuantityTakeoffManagerEffects {
       request.itemPatches.push({
         id: parentToUpdate.id,
         field: propertyName,
-        updatedValue: this.extractPrimitiveValue(parentToUpdate[propertyName])
+        updatedValue: parentToUpdate[propertyName]
       });
     }
     

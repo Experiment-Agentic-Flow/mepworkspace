@@ -1,4 +1,5 @@
 import { ConnectFileItem } from './connect-file-data.interface';
+import { PropertyDetail } from '@hcworkspace/livecount/quantity-takeoff/model';
 
 /**
  * Represents a partial update to a specific field on a takeoff item.
@@ -16,10 +17,12 @@ export interface TakeoffItemPatch {
   field: string;
 
   /**
-   * The client-calculated new value for the field.
-   * Must be a primitive value (extracted from PropertyDetail.value if needed).
+   * The new value for the field.
+   * Can be:
+   * - A primitive value (string/number) for simple fields
+   * - A PropertyDetail object for quantitative/descriptive properties with metadata
    */
-  updatedValue: string | number;
+  updatedValue: string | number | PropertyDetail;
 }
 
 /**
