@@ -614,8 +614,8 @@
                   <div class="form-field">
                     <modus-wc-date
                       label="Start Date"
-					  format="yyyy-mm-dd"
-                      [value]="newProject().startDate"
+					  [format]="datePickerFormat()"
+					  [value]="formatDatePickerDate(newProject().startDate)"
                       [required]="true"
                       [feedback]="validationErrors().startDate ? { level: 'error', message: validationErrors().startDate } : undefined"
                       (inputChange)="onModusDateChange('startDate', $event)"
@@ -624,8 +624,8 @@
                   <div class="form-field">
                     <modus-wc-date
                       label="End Date"
-					  format="yyyy-mm-dd"
-                      [value]="newProject().estimatedCompletion"
+					  [format]="datePickerFormat()"
+					  [value]="formatDatePickerDate(newProject().estimatedCompletion)"
                       [required]="true"
                       [feedback]="validationErrors().estimatedCompletion ? { level: 'error', message: validationErrors().estimatedCompletion } : undefined"
                       (inputChange)="onModusDateChange('estimatedCompletion', $event)"
