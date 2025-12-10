@@ -23,7 +23,7 @@ import { CanvasToolHandler } from './tool.handler';
 })
 export class AutoCountTakeoffAnnotationToolHandler extends CanvasToolHandler {
   private readonly annotationSaveProcessor = inject(AnnotationSaveProcessor);
-  private readonly decoration = inject(Decoration);
+  private readonly decoration: Decoration = inject(Decoration);
   private readonly fabricAnnotationUtils = inject(FabricAnnotationUtils);
   private readonly objectFactory = inject(ObjectFactory);
   private readonly utilities = inject(Utilities);
@@ -136,10 +136,6 @@ export class AutoCountTakeoffAnnotationToolHandler extends CanvasToolHandler {
     this.utilities.moveObjectsToMainCanvas(this.objectsToSave);
 
     this.annotationSaveProcessor.saveAnnotationObjects(this.objectsToSave, {
-      isNew: false,
-      notify: true,
-      context: null,
-      runEnded: true,
       actionType: ActionType.addToRun,
     });
     this.resetToolState();

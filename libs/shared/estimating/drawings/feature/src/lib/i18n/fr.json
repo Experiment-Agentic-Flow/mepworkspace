@@ -247,6 +247,7 @@
   "downloadDrawings": {
     "downloadDrawings": "Télécharger les dessins",
     "selectDetailsToInclude": "Sélectionnez les détails que vous souhaitez inclure dans les dessins téléchargés.",
+    "horizontalLengths": "Longueurs horizontales",
     "verticalLengths": "Longueurs verticales",
     "cancel": "Annuler",
     "download": "Télécharger"

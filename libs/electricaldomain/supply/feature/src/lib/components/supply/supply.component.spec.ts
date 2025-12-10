@@ -1,19 +1,18 @@
+import { Injector, runInInjectionContext, signal } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { SupplyEntity, SupplyFacade, SupplyState, ViewSupply } from '@hcworkspace/electricaldomain/supply/data-access';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { Store } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
+import { LocaleService } from 'libs/electricaldomain/common/data-access/src/lib/i18n/locale.service';
+import { GainsightHelperService } from 'libs/electricaldomain/common/data-access/src/lib/services/gainsight-helper-service';
+import { ProtectivedeviceSaveService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-save-service';
 import { MockService } from 'ng-mocks';
-import { EMPTY, Subject } from 'rxjs';
+import { EMPTY, firstValueFrom, Subject } from 'rxjs';
 import * as SupplyActions from '../../../../../data-access/src/lib/+state/supply.actions';
 import { SupplyComponent } from './supply.component';
-import { ProtectivedeviceSaveService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-save-service';
-import { TranslocoTestingModule } from '@jsverse/transloco';
-import { Injector, signal } from '@angular/core';
-import { LocaleService } from 'libs/electricaldomain/common/data-access/src/lib/i18n/locale.service';
-import { runInInjectionContext } from '@angular/core';
-import { GainsightHelperService } from 'libs/electricaldomain/common/data-access/src/lib/services/gainsight-helper-service';
 
 
 interface TestSchema {
@@ -71,7 +70,7 @@ describe('SupplyComponent', () => {
         provideMockStore<SupplyEntity>(),
         { provide: LocaleService, useValue: mockLocaleService },
         { provide: GainsightHelperService, useValue: MockService(GainsightHelperService) },
-        { provide: ActivatedRoute, useValue: { params: routeParamsSubject$.asObservable(), snapshot: { paramMap: { get: () => '' }, queryParamMap: { get: () => '' } } } },
+        { provide: ActivatedRoute, useValue: { params: routeParamsSubject$.asObservable(), snapshot: { queryParamMap: { get: () => '' } } } }
       ]
     }).compileComponents();
 
@@ -127,21 +126,23 @@ describe('SupplyComponent', () => {
 
   it('should set supply when fetchedSupply$ emits a value and route params change', fakeAsync(() => {
     const injector = TestBed.inject(Injector);
-    runInInjectionContext(injector, () => {
+    runInInjectionContext(injector, async () => {
       const validSupply: ViewSupply = { id: 'supplyId' } as ViewSupply;
 
       // Simulates the route change
       routeParamsSubject$.next({ projectId: 'prjTest', supplyId: 'supTest' });
       tick();
 
-      // Assert that supply is not set before emission
-      expect(component.supply).toEqual({});
+      // Assert that supply$ receives null/undefined before emission
+      let currentSupply = await firstValueFrom(component.supply$);
+      expect(currentSupply).toBeFalsy();
 
       // Emits the supply value after the route change
       fetchedSupplySubject$.next(validSupply);
       tick();
 
-      expect(component.supply).toEqual(validSupply);
+      currentSupply = await firstValueFrom(component.supply$);
+      expect(currentSupply).toEqual(validSupply);
     });
   }));
 });
