@@ -31,7 +31,7 @@
 <ng-template #threeDViewToggle>
   <svg-icon (click)="viewToggleButtonClicked()" style="cursor: pointer;"
     [src]="show3DView ? 'assets/images/SegmentedSwitch_3D.svg' : 'assets/images/SegmentedSwitch_2D.svg'"
-    [class.disabled]="isAddTakeoffWorkflowActive"
+    [class.disabled]="isAddTakeoffWorkflowActive()"
   ></svg-icon>
 </ng-template>
 
