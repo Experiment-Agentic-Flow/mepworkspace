@@ -6,10 +6,16 @@
       <ng-template ngPluralCase="other">files</ng-template>
     </ng-container>
   </p>
+  <mep-uploads-grid-search
+    *ngIf="searchEnabled"
+    [searchText]="searchText"
+    (searchTextChange)="searchTextChange($event)"
+  ></mep-uploads-grid-search>
   <div id="grid" class="grid-table">
     <dx-data-grid
       #dataGrid
       id="product-grid-container"
+      noDataText="No results found"
       [dataSource]="dataSource"
       [height]="'75vh'"
       [showBorders]="false"
