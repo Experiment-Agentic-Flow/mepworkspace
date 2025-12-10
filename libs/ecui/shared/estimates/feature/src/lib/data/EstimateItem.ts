@@ -865,8 +865,11 @@ export class EstimateItem extends EstimateItemBase {
     costCenter?: { id: string; name: string }
   ): string {
     let costType: CostType | { code: string; costCategory: string | CostCategory };
-    if (costItemOrType instanceof CostItem) costType = costItemOrType.costType;
-    else costType = costItemOrType;
+    if (costItemOrType instanceof CostItem) {
+      costType = costItemOrType.costType;
+    } else {
+      costType = costItemOrType;
+    }
 
     if (costType) {
       let key = costType.code;
@@ -897,7 +900,9 @@ export class EstimateItem extends EstimateItemBase {
     }
 
     name = EstimateItem.nameof('wbsItemsByCode') + '.' + wbsTypeCode;
-    if (fieldName) name += '.' + fieldName;
+    if (fieldName) {
+      name += '.' + fieldName;
+    }
 
     return name;
   }

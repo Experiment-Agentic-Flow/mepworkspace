@@ -9,6 +9,7 @@ import { Logger } from '@hcworkspace/shared/utilities/logger';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { DxPopupModule } from 'devextreme-angular';
 
+export const downloadDrawings_horizontalLengths_settingsKey = 'downloadDrawings_horizontalLengths';
 export const downloadDrawings_verticalLengths_settingsKey = 'downloadDrawings_verticalLengths';
 
 @Component({
@@ -34,6 +35,14 @@ export const downloadDrawings_verticalLengths_settingsKey = 'downloadDrawings_ve
           <p>{{ t('selectDetailsToInclude') }}</p>
 
           <div>
+            <label>
+              <input
+                data-test-id="downloadDrawingsWithHorizontalLengths"
+                type="checkbox"
+                [(ngModel)]="includeHorizontalLengths"
+              />
+              {{ t('horizontalLengths') }}
+            </label>
             <label>
               <input
                 data-test-id="downloadDrawingsWithVerticalLengths"
@@ -68,6 +77,10 @@ export class DownloadDrawingsComponent {
   readonly drawings = input.required<Drawing[]>();
   readonly done = output<void>();
 
+  readonly includeHorizontalLengths = this.userSettingsApi.linkedSetting(
+    downloadDrawings_horizontalLengths_settingsKey,
+    true
+  );
   readonly includeVerticalLengths = this.userSettingsApi.linkedSetting(
     downloadDrawings_verticalLengths_settingsKey,
     true
@@ -90,6 +103,7 @@ export class DownloadDrawingsComponent {
         .map((drawing) => drawing.id);
 
       await this.sharedGraphicalTakeoffApi.exportDrawings(digitalDrawingIds, {
+        includeHorizontalLengths: this.includeHorizontalLengths(),
         includeVerticalLengths: this.includeVerticalLengths(),
       });
     } catch (err) {

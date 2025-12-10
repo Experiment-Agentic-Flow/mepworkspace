@@ -20,9 +20,20 @@
     </div>
   </div>
 
+  <div class="sidebar-main" [class.conversations-collapsed]="isMini">
+    <div class="sidebar-conversations-header">Conversations</div>
+
+    <mep-conversations></mep-conversations>
+  </div>
+
   <div class="sidebar-footer">
     <div class="sidebar-feedme-link" [class.mini]="isMini">
-      <a routerLink="/feedme" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+      <a
+        routerLink="/feedme"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        (click)="onFeedMeClick()"
+      >
         <img src="/assets/images/icons/upload-black-icon.svg" alt="Upload Icon" />
         <div class="sidebar-link-text">Feed Me</div>
       </a>

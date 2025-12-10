@@ -1,4 +1,4 @@
-export interface ActiveQuantityAnnotationInfo {
+export interface QuantityTakeoffFieldAnnotationInfo {
   annotationId: string;
   value: number;
   pendingAnnotation: boolean;
