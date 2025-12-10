@@ -22,20 +22,20 @@
           x="100"
           y="110"
         >
-          <tspan class="total-text" x="100" dy="0">{{ total | number:'1.0-0' }}</tspan>
+          <tspan id="totalRelationships" class="total-text" x="100" dy="0">{{ total | number:'1.0-0' }}</tspan>
         </text>
       </svg>
     </dx-pie-chart>
   </div>
-  
+
   <div class="legend">
     <div class="legend-row" *ngFor="let s of sections">
       <div class="legend-label">
         <div class="legend-color" [style.background]="s.color"></div>
-        <span>{{ s.label }}</span>
+        <span [id]="s.id + 'Label'">{{ s.label }}</span>
       </div>
-      <div class="legend-value">{{ s.value | number:'1.0-0' }}</div>
-      <div class="legend-percentage">{{ s.percentage }}%</div>
+      <div [id]="s.id + 'Value'" class="legend-value">{{ s.value | number:'1.0-0' }}</div>
+      <div [id]="s.id + 'Percentage'" class="legend-percentage">{{ s.percentage }}%</div>
     </div>
   </div>
 </div>
