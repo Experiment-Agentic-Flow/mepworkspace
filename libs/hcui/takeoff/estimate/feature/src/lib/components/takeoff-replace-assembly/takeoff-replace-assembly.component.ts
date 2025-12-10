@@ -1,5 +1,6 @@
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, inject, Input, OnInit, Output } from '@angular/core';
+import { Component, DestroyRef, EventEmitter, inject, Input, OnInit, Output } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { AssembliesTakeoffSearchConfigApi } from '@hcworkspace/hcui/takeoff/assemblies/api';
 import { HcuiTakeoffEstimateAssembliesFeatureModule } from '@hcworkspace/hcui/takeoff/estimate-assemblies/feature';
@@ -50,6 +51,7 @@ export class TakeoffReplaceAssemblyComponent implements OnInit {
   private authenticateApi = inject(AuthenticateApi);
   private assemblyTakeoffSearchConfigApi = inject(AssembliesTakeoffSearchConfigApi);
   private favoriteListsSearchConfigFactory = inject(FavoriteListsSearchConfigFactory);
+  private destroyRef = inject(DestroyRef);
   private activeToolbarItemSubject = new BehaviorSubject(ToolbarOptions.Assemblies);
 
   contentProviderConfigs$: Observable<ContentSearchProviderConfig[]>;
@@ -116,7 +118,8 @@ export class TakeoffReplaceAssemblyComponent implements OnInit {
               break;
           }
           return contentSearchProviderConfigs;
-        })
+        }),
+        takeUntilDestroyed(this.destroyRef)
       )
       .subscribe((contentSearchProviderConfigs) => {
         this.contentSearchOptions.providers = contentSearchProviderConfigs;
