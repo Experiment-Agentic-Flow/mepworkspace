@@ -223,7 +223,7 @@ export class AppComponent implements OnInit, OnDestroy {
         const language = environment.regionLocales[companySettings.region] || 'en-US';
         locale(language);
         this.translocoLocaleService.setLocale(language);
-        
+
         if (this.isLC_SupportAssistant() && environment.features.supportAssistant) {
           this.navigationFacade.setTrimbleAssistantVisible(true);
         }
@@ -237,7 +237,7 @@ export class AppComponent implements OnInit, OnDestroy {
       )
       .subscribe(([_, featureFlagData]) => {
         let applicationName = this.getApplicationName(featureFlagData);
-        
+
         this.navigationFacade.setApplicationName(applicationName);
       });
   }
@@ -253,7 +253,7 @@ export class AppComponent implements OnInit, OnDestroy {
       LC_SupportAssistant_AccubidAnywhere: 'AccubidAnywhere',
       LC_SupportAssistant_AccubidClassic: 'AccubidClassic',
       LC_SupportAssistant_ContractMaster: 'ContractMaster',
-      LC_SupportAssistant_StandAlone: 'StandAlone',
+      LC_SupportAssistant_StandAlone: 'LiveCount',
     };
 
     const matchedFlag = Object.keys(featureFlagToAppNameMap).find((flag) => featureFlagData[flag] === true);

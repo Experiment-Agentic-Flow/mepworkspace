@@ -499,7 +499,7 @@ describe('AppComponent', () => {
       expect(navigationFacade.setApplicationName).toHaveBeenCalledWith('ContractMaster');
     });
 
-    it('should set application name to "StandAlone" when LC_SupportAssistant_StandAlone flag is true', () => {
+    it('should set application name to "LiveCount" when LC_SupportAssistant_StandAlone flag is true', () => {
       const featureFlagData: Partial<FeatureToggleData> = {
         LC_SupportAssistant_StandAlone: true,
       };
@@ -509,7 +509,7 @@ describe('AppComponent', () => {
 
       createComponent();
 
-      expect(navigationFacade.setApplicationName).toHaveBeenCalledWith('StandAlone');
+      expect(navigationFacade.setApplicationName).toHaveBeenCalledWith('LiveCount');
     });
 
     it('should set application name to empty string when no matching feature flag is true', () => {
