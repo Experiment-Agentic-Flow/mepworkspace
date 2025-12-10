@@ -188,9 +188,9 @@ describe('SharedGraphicalTakeoff Reducer', () => {
   });
 
   describe('updateSelectionRectangleStatus', () => {
-    it('should update the status and text of a selection rectangle', () => {
+    it('should update the status and text and item id of a selection rectangle', () => {
       const action = SharedGraphicalTakeoffActions.updateSelectionRectangleStatus(
-        { rectangleId: 'rect1', status: SelectionRectangleStatus.Success, text: 'New Text' });
+        { rectangleId: 'rect1', status: SelectionRectangleStatus.Success, text: 'New Text', itemId: 'item1234' });
       const state  = {
         ...initialSharedGraphicalTakeoffState,
         selectionRectangles: <any>[
@@ -220,7 +220,8 @@ describe('SharedGraphicalTakeoff Reducer', () => {
             patternCoords: { tl: { x: 70, y: 90 }, tr: { x: 80, y: 100 } },
             id: 'rect1',
             status: SelectionRectangleStatus.Success,
-            text: 'New Text'
+            text: 'New Text',
+            itemId: 'item1234'
           },
           {
             rectCoords: { tl: { x: 15, y: 15 }, tr: { x: 25, y: 25 } },

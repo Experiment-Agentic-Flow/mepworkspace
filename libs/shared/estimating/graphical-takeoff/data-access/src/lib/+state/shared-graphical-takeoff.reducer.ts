@@ -141,7 +141,7 @@ const reducer = createReducer(
       ...state,
       selectionRectangles: state.selectionRectangles.map(
         rect => rect.id === action.rectangleId
-          ? { ...rect, status: action.status, text: action.text }
+          ? { ...rect, status: action.status, text: action.text, itemId: action.itemId }
           : rect
       )
     };
