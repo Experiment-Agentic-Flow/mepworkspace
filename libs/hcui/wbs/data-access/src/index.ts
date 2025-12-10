@@ -5,5 +5,4 @@ export * from './lib/+state/wbs.facade';
 export * from './lib/+state/wbs.reducer';
 export * from './lib/models/wbsReferenceData';
 export * from './lib/models/wbsFilter';
-export * from './lib/mock-reference-wbs-trees';
 export * from './lib/+state/wbs.selectors';
