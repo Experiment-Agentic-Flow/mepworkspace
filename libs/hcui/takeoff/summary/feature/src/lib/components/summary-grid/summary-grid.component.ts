@@ -6,7 +6,6 @@ import {
   OnDestroy,
   OnInit,
   Output,
-  Signal,
   TemplateRef,
   ViewChild,
 } from '@angular/core';
@@ -147,7 +146,6 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
   private unsupportedSupplierPricingCatalogs = [
     Catalog.Custom,
     Catalog.BuildingData,
-    Catalog.ItemLibrary,
     Catalog.Luckins,
     Catalog.LuckinsIGH,
   ];
@@ -196,7 +194,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
         this.requestOptions.estimateId = selectedEstimateId;
         this.requestOptions.authorizationToken = sessionToken.accessToken;
         const dataSourceConfig = this.estimateLineItemSummaryService.getDataSourceConfiguration(this.requestOptions);
-        this.gridOptions.dataSource = dataSourceConfig.dataSource;
+        this.gridOptions.dataSource = dataSourceConfig.dataSource;       
       });
 
     this.summaryFacade.priceUpdateEstimateLineItems$
@@ -707,7 +705,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
   }
 
   private onGetPricesClicked() {
-    if (!this.selectedRows$.value.some((row) => this.checkSupportedSupplierPricingItem(row))) {
+    if (!this.selectedRows$.value.some((row) => this.unsupportedSupplierPricingCatalogs.includes(row.catalog))) {
       this.publishItemsForDistributorPricing();
       return;
     }
@@ -977,16 +975,6 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
   }
 
   private filterSupplierPricingItems(items: EstimateLineItem[]): EstimateLineItem[] {
-    return items.filter((item) => !this.checkSupportedSupplierPricingItem(item));
-  }
-
-  private checkSupportedSupplierPricingItem(item: EstimateLineItem): boolean {
-    const unsupportedSupplierPricingCatalogs: any = this.unsupportedSupplierPricingCatalogs.filter(
-      (catalog) => catalog !== Catalog.ItemLibrary
-    );
-    return (
-      unsupportedSupplierPricingCatalogs.includes(item.catalog) ||
-      (item.catalog === Catalog.ItemLibrary && !item.componentProperties?.upc)
-    );
+    return items.filter((item) => !this.unsupportedSupplierPricingCatalogs.includes(item.catalog));
   }
 }

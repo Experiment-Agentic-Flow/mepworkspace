@@ -2039,7 +2039,7 @@ describe('SummaryGridComponent', () => {
         selectedRowsData: [
           { id: 1, catalog: 'Custom' },
           { id: 2, catalog: Catalog.BuildingData },
-          { id: 3, catalog: Catalog.ItemLibrary },
+          { id: 3, catalog: Catalog.Luckins },
         ],
       });
 
@@ -2073,7 +2073,7 @@ describe('SummaryGridComponent', () => {
         selectedRowsData: [
           { id: 1, catalog: 'Custom' },
           { id: 2, catalog: Catalog.BuildingData },
-          { id: 3, catalog: Catalog.ItemLibrary },
+          { id: 3, catalog: Catalog.Luckins },
         ],
       });
 
@@ -2236,7 +2236,7 @@ describe('SummaryGridComponent', () => {
           jest.spyOn(stateService, 'publishItemsForDistributorPricing');
           fixture.componentInstance.gridOptions.onSelectionChanged(<any>{
             selectedRowsData: [
-              { id: ['1'], itemId: 'item-id1', catalog: Catalog.ItemLibrary },
+              { id: ['1'], itemId: 'item-id1', catalog: Catalog.Luckins },
               { id: ['2'], itemId: 'item-id2', catalog: Catalog.Custom },
               { id: ['3'], itemId: 'item-id3', catalog: Catalog.BuildingData },
               { id: ['4'], itemId: 'item-id4', catalog: Catalog.TopazComponent },
@@ -2262,14 +2262,14 @@ describe('SummaryGridComponent', () => {
           );
         });
 
-        it(`custom items, building data items, item library items should be omitted from publishing for distributor pricing`, () => {
+        it(`custom items, building data items, luckins items should be omitted from publishing for distributor pricing`, () => {
           const dialogService = TestBed.inject(MepDialogService);
           jest.spyOn(dialogService, 'customDialog').mockReturnValue({ afterClosed$: of(true) });
           const stateService = TestBed.inject(StateService);
           jest.spyOn(stateService, 'publishItemsForDistributorPricing');
           fixture.componentInstance.gridOptions.onSelectionChanged(<any>{
             selectedRowsData: [
-              { id: ['1'], itemId: 'item-id1', catalog: Catalog.ItemLibrary },
+              { id: ['1'], itemId: 'item-id1', catalog: Catalog.ItemLibrary, componentProperties: { upc: 'upc-1' } },
               { id: ['2'], itemId: 'item-id2', catalog: Catalog.Custom },
               { id: ['3'], itemId: 'item-id3', catalog: Catalog.BuildingData },
               { id: ['4'], itemId: 'item-id4', catalog: Catalog.TopazComponent },
@@ -2284,6 +2284,9 @@ describe('SummaryGridComponent', () => {
             expect.anything(),
             [
               expect.objectContaining({
+                identifier: 'upc-1',
+              }),
+              expect.objectContaining({
                 identifier: 'item-id4',
               }),
             ]
@@ -2297,7 +2300,7 @@ describe('SummaryGridComponent', () => {
           jest.spyOn(stateService, 'publishItemsForDistributorPricing');
           fixture.componentInstance.gridOptions.onSelectionChanged(<any>{
             selectedRowsData: [
-              { id: ['1'], itemId: 'item-id1', catalog: Catalog.ItemLibrary },
+              { id: ['1'], itemId: 'item-id1', catalog: Catalog.Luckins },
               { id: ['2'], itemId: 'item-id2', catalog: Catalog.Custom },
               { id: ['3'], itemId: 'item-id3', catalog: Catalog.BuildingData },
               { id: ['4'], itemId: 'item-id4', catalog: Catalog.TopazComponent },
@@ -2356,7 +2359,7 @@ describe('SummaryGridComponent', () => {
     });
 
     describe('Item Library UPC Supplier', () => {
-      it('should enable get prices button if item library upc supplier pricing is enabled', () => {
+      it('should enable get prices button if item library has upc code', () => {
         let emit: boolean;
         getPricesToolbarItem.disableItem$.subscribe((result) => (emit = result));
         fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{
@@ -2366,14 +2369,14 @@ describe('SummaryGridComponent', () => {
         expect(emit).toEqual(false);
       });
 
-      it('should disable get prices button if item library upc is undefined', () => {
+      it('should enable get prices button even if item library upc is undefined', () => {
         let emit: boolean;
         getPricesToolbarItem.disableItem$.subscribe((result) => (emit = result));
         fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{
           selectedRowsData: [{ id: 1, catalog: Catalog.ItemLibrary, componentProperties: {} }],
         });
 
-        expect(emit).toEqual(true);
+        expect(emit).toEqual(false);
       });
     });
   });
