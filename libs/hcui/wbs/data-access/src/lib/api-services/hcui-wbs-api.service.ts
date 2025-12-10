@@ -1,6 +1,6 @@
 import { Injectable, OnDestroy, Signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { WbsNode, WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
+import { WbsNode, WbsNodeExtended, WbsTreeFilter } from '@hcworkspace/hcui/wbs/model';
 import { Observable } from 'rxjs';
 import { WbsFacade } from '../+state/wbs.facade';
 import { HcuiWbsApi } from '../../../../api/src';
@@ -48,6 +48,11 @@ export class HcuiWbsApiService implements HcuiWbsApi, OnDestroy {
   getCompanyCategoriesWithoutTier(region: Region, availableIndustries: Industry[]): Observable<WbsTreeResponse[]> {
     return this.wbsFacade.getCompanyCategoriesWithoutTier(region, availableIndustries);
   }
+
+  getRegionalWbsReferenceDataByTierAndIndustry(wbsTreeFilter: WbsTreeFilter): Observable<WbsReferenceData[]> {
+    return this.wbsFacade.getRegionalWbsReferenceDataByTierAndIndustry(wbsTreeFilter);
+  }
+
   ngOnDestroy() {
     this.alive = false;
   }

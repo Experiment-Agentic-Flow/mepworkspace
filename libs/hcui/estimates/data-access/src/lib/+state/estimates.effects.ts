@@ -3,9 +3,7 @@ import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-a
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import { EstimateDataService, EstimatesEffects } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
-import {
-  ESTIMATE_DATA_SAGA_HUB_HOST_URI_BASE,
-} from '@hcworkspace/shared/estimating/estimates/tokens';
+import { ESTIMATE_DATA_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/estimates/tokens';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
@@ -28,10 +26,12 @@ import {
   stopSignalRHub,
   switchMapHubToAction,
 } from 'ngrx-signalr-core';
-import { EMPTY, merge, of } from 'rxjs';
+import { EMPTY, forkJoin, merge, of } from 'rxjs';
 import { catchError, filter, first, map, mapTo, mergeMap, switchMap, withLatestFrom } from 'rxjs/operators';
 import * as HcuiEstimateActions from './estimates.actions';
 import { HcuiEstimatesFacade } from './estimates.facade';
+import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
+import { Tier } from '@hcworkspace/hcui/wbs/model';
 
 export const ngrxSignalr = {
   switchMapHubToAction,
@@ -56,6 +56,7 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
 
   private hcuiEstimateService = inject(HcuiEstimateDataService);
   private projectsApi = inject(ProjectsApi);
+  private wbsApi = inject(HcuiWbsApi);
 
   constructor(
     protected actions$: Actions,
@@ -178,7 +179,7 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
           estimateToCreate.projectInfo,
           estimateToCreate.templateEstimateId,
           estimateToCreate.customerForest,
-          estimateToCreate.transactionId,
+          estimateToCreate.transactionId
         );
 
         return serviceResponse.pipe(
@@ -247,11 +248,11 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
       map(([status, estimateToCreate]) => {
         return estimateToCreate.withTakeoff
           ? HcuiEstimateActions.copyEstimateWithTakeoffFailure({
-            createEstimateInformation: { success: false, errorMessage: status.error },
-          })
+              createEstimateInformation: { success: false, errorMessage: status.error },
+            })
           : HcuiEstimateActions.createEstimateByOrchestratorFailed({
-            createEstimateInformation: { success: false, errorMessage: status.error },
-          });
+              createEstimateInformation: { success: false, errorMessage: status.error },
+            });
       })
     )
   );
@@ -281,14 +282,43 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
       switchMap(([action, userId]) =>
         this.estimatesFacade.selectedEstimate$.pipe(
           first((selectedEstimate) => !!selectedEstimate),
-          map((selectedEstimate) => {
+          switchMap((selectedEstimate) => {
             const transactionId = Guid.create().toString();
             const estimateName = action.estimateName ?? selectedEstimate.name;
             const estimateWithUpdatedName = { ...selectedEstimate, name: estimateName };
             const estimateToCreate = this.createEstimateToCopy(estimateWithUpdatedName, transactionId);
-            this.estimatesFacade.setEstimateToCreateForCopy(estimateToCreate);
-            return this.createSignalRHubConfig(userId, transactionId);
 
+            const hasWbs1AndWbs2Trees = estimateToCreate.estimateViewModel.workBreakdownTreeList.some(
+              (tree) => tree.name === 'WorkBreakdown5' || tree.name === 'WorkBreakdown6'
+            );
+
+            if (hasWbs1AndWbs2Trees) {
+              this.estimatesFacade.setEstimateToCreateForCopy(estimateToCreate);
+              return of(this.createSignalRHubConfig(userId, transactionId));
+            }
+
+            const wbsFilter = {
+              region: selectedEstimate.region,
+              industry: selectedEstimate.industry,
+              tier: Tier.Pro,
+            };
+
+            // Retrieve WBS1 and WBS2 reference data for estimates that do not have them
+            return this.wbsApi.getRegionalWbsReferenceDataByTierAndIndustry(wbsFilter).pipe(
+              map((wbsReferenceData) => {
+                const wbs1 = wbsReferenceData.find((wbs) => wbs.treeName === 'WorkBreakdown5');
+                const wbs2 = wbsReferenceData.find((wbs) => wbs.treeName === 'WorkBreakdown6');
+
+                estimateToCreate.estimateViewModel.workBreakdownTreeList = [
+                  ...estimateToCreate.estimateViewModel.workBreakdownTreeList,
+                  { id: wbs1.treeId, name: wbs1.treeName, color: wbs1.color },
+                  { id: wbs2.treeId, name: wbs2.treeName, color: wbs2.color }
+                ];
+
+                this.estimatesFacade.setEstimateToCreateForCopy(estimateToCreate);
+                return this.createSignalRHubConfig(userId, transactionId);
+              })
+            );
           })
         )
       )
