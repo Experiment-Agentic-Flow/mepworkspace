@@ -1,4 +1,4 @@
-import { Component, Inject, Input, signal } from '@angular/core';
+import { Component, Inject, Input, output, signal } from '@angular/core';
 import { AISchedule } from '@hcworkspace/shared/estimating/schedules/model';
 import { ProviderScope, TRANSLOCO_SCOPE, TranslocoService } from '@jsverse/transloco';
 import { DxTreeViewModule } from 'devextreme-angular';
@@ -23,11 +23,14 @@ import { take } from 'rxjs';
 })
 export class AiSchedulesListComponent {
   treeDataSource = signal<any[]>([]);
+  checkedItemsChange = output<AISchedule[]>();
   
   @Input() set aiSchedules(schedules: AISchedule[]) {
     if (schedules) {
-      const transformed = this.convertToTreeViewItems([...schedules]);
+      const copiedSchedules = [...schedules]; 
+      const transformed = this.convertToTreeViewItems(copiedSchedules);
       this.treeDataSource.set(transformed);
+      this.checkedItemsChange.emit(copiedSchedules);
     }
   }
 
@@ -79,6 +82,21 @@ export class AiSchedulesListComponent {
     // Sort categories alphabetically
     categoryArray.sort((a, b) => a.text.localeCompare(b.text));
     return categoryArray;
+  }
+
+   onSelectionChanged(e: any) {
+    const nodes = e.component.getSelectedNodes();
+    const selectedItems = [];
+
+    nodes.forEach((node: any) => {
+    node.items?.forEach((childNode: any) => {
+      if (childNode.selected)
+      {
+        selectedItems.push(childNode.itemData.data as AISchedule);
+      }
+      });
+    });
+    this.checkedItemsChange.emit(selectedItems);
   }
 }
 

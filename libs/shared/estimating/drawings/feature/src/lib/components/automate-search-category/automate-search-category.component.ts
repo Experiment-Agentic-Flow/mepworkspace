@@ -1,6 +1,6 @@
 import { Component, ComponentRef, effect, EventEmitter, inject, Input, Output, Signal, signal, ViewContainerRef } from '@angular/core';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
-import { AutocountAICategory } from '@hcworkspace/shared/estimating/autocount/model';
+import { AiDrawing, AiScheduleItem, AutocountAICategory } from '@hcworkspace/shared/estimating/autocount/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
@@ -33,12 +33,13 @@ export class AutomateSearchCategoryComponent {
   @Input() selectedDrawingIds: string[] = [];
   @Output() onClose = new EventEmitter<void>();
 
+  selectedScheduleItems: AiScheduleItem[] = [];
   showInProgressSpinner: boolean = false;
   areCheckedCategories = false;
   private readonly automateTakeoffInternalTestingEnabled = this.featureFlagsApi.getFlagStatus(
     'LC_2DCanvas_AutomateTakeoffInternalTesting'
   );
-
+  
   constructor(
     private drawingsFacade: DrawingsFacade,
     private autocountApi: AutocountApi,
@@ -137,6 +138,12 @@ export class AutomateSearchCategoryComponent {
   }
 
   runAIForSelectedDrawings() {
+
+    if (this.sharedGraphicalTakeoffFeatures.aiTakeoffSchedules()) {
+      this.runAIForSelectedDrawingsV2();
+      return;
+    }
+
     let selectedDrawings: Drawing[] = [];
 
     this.drawingsFacade.allActiveDrawings$.pipe(take(1)).subscribe((drawings) => {
@@ -155,6 +162,31 @@ export class AutomateSearchCategoryComponent {
 
     this.onClose.emit();
   }
+
+  runAIForSelectedDrawingsV2() {
+    let selectedDrawings: Drawing[] = [];
+
+    this.drawingsFacade.allActiveDrawings$.pipe(take(1)).subscribe((drawings) => {
+      selectedDrawings = drawings.filter((x) => this.selectedDrawingIds.includes(x.id));
+    });
+
+    const selectedDrawingsUrls: AiDrawing[] = selectedDrawings.map((x) => {
+      return {pngDrawingUrl: x.pngPath, pdfDrawingUrl: x.pdfPath};
+    }).filter((x) => !!x.pngDrawingUrl);
+
+    const selectedDrawingsUrl: string[] = selectedDrawings.map((x) => x.pngPath).filter((x) => !!x);
+    const selectedCategories = this.AICategories.filter((x) => x.checked).map((x) => x.id);
+
+    if (selectedDrawingsUrl.length === 0 || (selectedCategories.length === 0 && this.selectedScheduleItems.length === 0)) {
+      this.onClose.emit();
+      return;
+    }
+
+     this.autocountApi.runAIForSelectedDrawingsV2(selectedDrawings[0].estimateId, selectedDrawingsUrls, selectedCategories, this.selectedScheduleItems);
+
+    this.onClose.emit();
+  }
+
 
   onCancel() {
     this.onClose.emit();
@@ -175,5 +207,18 @@ export class AutomateSearchCategoryComponent {
 
   private setCheckedCategories() {
     this.areCheckedCategories = this.AICategories.some((x) => x.checked);
+  }
+
+  onScheduleSelectionChanged(selectedSchedules: AISchedule[]) {
+    this.selectedScheduleItems = [];
+
+    selectedSchedules.forEach(schedule => {
+      schedule.designations.forEach(designation => {
+        this.selectedScheduleItems.push({
+          key: designation.id,
+          category: schedule.category
+        });
+      });
+    });
   }
 }
