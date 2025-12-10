@@ -100,6 +100,8 @@ export class ProjectsComponent implements OnInit {
   activeTab = signal<'quick' | 'advanced'>('quick');
   openAccordions = signal<Set<string>>(new Set(['project-identification'])); // First section open by default
 
+  datePickerFormat = signal<'dd-mm-yyyy' | 'dd/mm/yyyy' | 'yyyy-mm-dd' | 'yyyy/mm/dd'>('dd/mm/yyyy');
+
   newProject = signal<Partial<Project>>({
     name: '',
     location: '',
@@ -276,6 +278,95 @@ export class ProjectsComponent implements OnInit {
       this.closeCreateModal();
     });
   }
+
+
+  //--- date helper methods for modus date picker
+  //--- move to shared utils later
+
+  parseDatePickerDate(value: string): Date | null {
+	var _a: any;
+	if (!value) {
+		return null;
+	}
+	let yearStr: string = '', monthStr: string = '', dayStr: string = '';
+	const separator = ((_a = this.datePickerFormat()) === null || _a === void 0 ? void 0 : _a.includes('/')) ? '/' : '-';
+	const parts = value.split(separator);
+	if (parts.length !== 3) {
+		return null;
+	}
+	if (this.datePickerFormat() === 'dd-mm-yyyy' || this.datePickerFormat() === 'dd/mm/yyyy') {
+		[dayStr, monthStr, yearStr] = parts;
+	}
+	if (this.datePickerFormat() === 'yyyy-mm-dd' || this.datePickerFormat() === 'yyyy/mm/dd') {
+		[yearStr, monthStr, dayStr] = parts;
+	}
+	if (yearStr.length === 0 || monthStr.length === 0 || dayStr.length === 0) {
+		return null;
+	}
+	const year = Number(yearStr);
+	const month = typeof monthStr === 'number' ? monthStr : Number(monthStr) - 1;
+	const day = Number(dayStr);
+	if (Number.isNaN(year) || Number.isNaN(month) || Number.isNaN(day)) {
+		return null;
+	}
+	const currentDate = new Date();
+	const date = new Date(year, month, day, currentDate.getHours(), currentDate.getMinutes(), currentDate.getSeconds(), currentDate.getMilliseconds());
+	if (date.getFullYear() !== year ||
+		date.getMonth() !== month ||
+		date.getDate() !== day) {
+		return null;
+	}
+	return this.cloneDate(date);
+  }
+
+  isISOString(val: string): boolean {
+	const d = new Date(val);
+	return !Number.isNaN(d.valueOf()) && d.toISOString() === val;
+  }
+
+  formatDatePickerDate(pDate: Date | string): string {
+	let cdate: Date;
+	if (pDate instanceof Date && !isNaN(pDate.getTime())) {
+		cdate = this.cloneDate(pDate);
+	}
+	if ( this.isISOString(pDate as string) ) {
+		cdate = this.dateISO8601ToLocal(pDate as string);
+	}
+	if (!(cdate instanceof Date) || isNaN(cdate.getTime())) {
+		return ``;
+	}
+	const year  = cdate.getFullYear();
+	const month = (cdate.getMonth() + 1).toString().padStart(2, '0');
+	const day   = cdate.getDate().toString().padStart(2, '0');
+	switch ( this.datePickerFormat() ) {
+		case 'dd-mm-yyyy':
+			return `${day}-${month}-${year}`;
+		case 'dd/mm/yyyy':
+			return `${day}/${month}/${year}`;
+		case 'yyyy/mm/dd':
+			return `${year}/${month}/${day}`;
+		case 'yyyy-mm-dd':
+			return `${year}-${month}-${day}`;
+		default:
+			return ``;
+	}
+  }
+
+  cloneDate(date: Date): Date {
+	return new Date(date.getFullYear(), date.getMonth(), date.getDate(), date.getHours(), date.getMinutes(), date.getSeconds(), date.getMilliseconds());
+  }
+
+  dateLocalToISO8601(date: Date): string {
+	return this.cloneDate(date).toISOString();
+  }
+
+  dateISO8601ToLocal(dateString: string | Date): Date {
+	if (dateString instanceof Date) { return dateString; }
+	return new Date(dateString);
+  }
+
+  //--- end date helper methods
+
 
   ngOnInit(): void {
     // Load projects
@@ -844,34 +935,19 @@ export class ProjectsComponent implements OnInit {
   }
 
   onModusDateChange(field: string, event: any): void {
-    // inputChange event wraps native input event in detail property
-    // The actual value is on event.detail.target.value
-    const rawValue = event.detail?.target?.value ?? event.target?.value ?? event.detail;
 
-    // Convert to ISO 8601 string format for consistent API communication
-    let dateValue: string | Date | undefined;
+	//--- formatted according to datePickerFormat
+	let dateInputValue: string = event.detail.target.value;
 
-    if (rawValue) {
-      // If rawValue is already a Date object, convert to ISO string
-      if (rawValue instanceof Date) {
-        dateValue = rawValue.toISOString();
-      }
-      // If it's a string, parse it and convert to ISO string
-      else if (typeof rawValue === 'string') {
-        const parsedDate = new Date(rawValue);
-        // Validate the date is valid
-        if (!isNaN(parsedDate.getTime())) {
-          dateValue = parsedDate.toISOString();
-        } else {
-          console.warn(`Invalid date format received for ${field}:`, rawValue);
-          dateValue = undefined;
-        }
-      }
-    }
+	//--- parse to Date object
+	let dateObject: Date | null = this.parseDatePickerDate(dateInputValue);
+	this.updateProjectField(field, (dateObject instanceof Date) ? this.dateLocalToISO8601(dateObject!) : '');
 
-    const dateOnly = dateValue.toString().slice(0, 10); // Extract YYYY-MM-DD
-    console.log('\nonModusDateChange:', field, 'raw:', rawValue, 'converted:', dateOnly);
-    this.updateProjectField(field, dateOnly);
+	console.log('input value:', dateInputValue);
+	console.log('parsed date:', dateObject);
+	console.log('ISO formatted:', this.dateLocalToISO8601(dateObject!));
+	console.log('ISO to local date:', this.dateISO8601ToLocal(this.dateLocalToISO8601(dateObject!)));
+
   }
 
   onSelectChange(field: string, event: Event): void {

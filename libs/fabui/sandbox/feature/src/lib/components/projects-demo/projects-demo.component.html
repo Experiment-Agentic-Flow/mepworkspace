@@ -614,7 +614,6 @@
                   <div class="form-field">
                     <modus-wc-date
                       label="Start Date"
-					  format="yyyy-mm-dd"
                       [value]="newProject().startDate"
                       [required]="true"
                       [feedback]="validationErrors().startDate ? { level: 'error', message: validationErrors().startDate } : undefined"
@@ -624,7 +623,6 @@
                   <div class="form-field">
                     <modus-wc-date
                       label="End Date"
-					  format="yyyy-mm-dd"
                       [value]="newProject().estimatedCompletion"
                       [required]="true"
                       [feedback]="validationErrors().estimatedCompletion ? { level: 'error', message: validationErrors().estimatedCompletion } : undefined"
