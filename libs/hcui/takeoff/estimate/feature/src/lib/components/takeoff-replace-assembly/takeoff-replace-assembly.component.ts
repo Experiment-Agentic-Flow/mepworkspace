@@ -16,9 +16,9 @@ import { HcuiTakeoffEstimateUiModule, ToolbarOptions } from '@hcworkspace/takeof
 import { TRANSLOCO_SCOPE, TranslocoDirective } from '@jsverse/transloco';
 import { DxPopupModule, DxTooltipModule } from 'devextreme-angular';
 import { BehaviorSubject, EMPTY, map, Observable, switchMap, take } from 'rxjs';
-import { TakeoffSelectedReplacementAssemblyGridComponent } from '../../..';
 import { featureScopeName } from '../../transloco.scope';
 import { TakeoffAssemblyToReplaceGridComponent } from '../takeoff-assembly-to-replace-grid/takeoff-assembly-to-replace-grid.component';
+import { TakeoffSelectedReplacementAssemblyGridComponent } from '../takeoff-selected-replacement-assembly-grid/takeoff-selected-replacement-assembly-grid.component';
 
 @Component({
   selector: 'mep-takeoff-replace-assembly',
