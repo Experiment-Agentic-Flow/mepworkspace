@@ -1,4 +1,5 @@
 export * from './lib/shared-user-interface-mep-grid.module';
+export * from './lib/shared-user-interface-notifications.module';
 export * from './lib/components/column-picker/column-picker-item.model';
 export * from './lib/components/mep-grid/mep-grid.component';
 export * from './lib/components/mep-grid/options/grid-options';
