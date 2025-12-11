@@ -519,7 +519,6 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
   private processModelFileDownloads(jobModelsList: Model3D[]): Observable<boolean> {
     // Input validation - runs after directory deletion
     if (!jobModelsList?.length) {
-      console.info('No models to download');
       return of(true); // Success - nothing to download
     }
 
@@ -610,10 +609,6 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
     const hasModels = jobModelsList?.length > 0;
     const isMetricJob = this.estimatesApi.selectedEstimate().measurementSystem === MeasurementSystem.MetricScale;
     const connectFileIds = hasModels ? jobModelsList.map((model) => model.connectFileId) : [];
-
-    if (!hasModels) {
-      console.info('No job models provided, processing manual takeoff data only');
-    }
 
     // Step 1: Fetch required data in parallel (conditionally based on hasModels)
     return forkJoin({
