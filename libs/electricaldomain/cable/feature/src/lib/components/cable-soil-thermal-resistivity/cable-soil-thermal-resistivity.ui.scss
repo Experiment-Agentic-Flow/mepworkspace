@@ -5,5 +5,14 @@
 @use '../cable-details/cable-details.component.scss' as *;
 
 .content-section{
-    width: 100% !important;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    align-self: stretch;
+    padding-top : 22px !important;
+}
+
+.cable-soil-sub-container {
+    display: flex;
+    align-items: flex-start;
 }

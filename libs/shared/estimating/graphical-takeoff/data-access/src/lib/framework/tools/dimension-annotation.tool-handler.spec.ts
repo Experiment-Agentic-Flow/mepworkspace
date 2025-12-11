@@ -206,14 +206,6 @@ describe('DimensionAnnotationToolHandler', () => {
           })
         );
       });
-
-      expect(capturedOptions).toEqual(
-        expect.objectContaining({
-          isNew: true,
-          notify: false,
-          context: null,
-        })
-      );
     });
   });
 

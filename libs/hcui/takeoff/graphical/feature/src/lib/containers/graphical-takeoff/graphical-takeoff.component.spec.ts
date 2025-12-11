@@ -149,12 +149,12 @@ describe('GraphicalTakeoffComponent', () => {
     spyOnAllFunctions(takeoffPanelFacade);
 
     annotationQuantityProcessor = MockService(AnnotationQuantityProcessor, {
-      getGroupQuantities() {
+      getMeasurementQuantities() {
         return <Quantities>{};
       },
     });
     spyOnAllFunctions(annotationQuantityProcessor);
-    jest.spyOn(annotationQuantityProcessor, 'getGroupQuantities').mockReturnValue(<any>{});
+    jest.spyOn(annotationQuantityProcessor, 'getMeasurementQuantities').mockReturnValue(<any>{});
 
     canvasManager = MockService(CanvasManager);
     spyOnAllFunctions(canvasManager);
@@ -1521,7 +1521,7 @@ describe('GraphicalTakeoffComponent', () => {
             countedLength: 3.5,
           } as Quantities;
           const annotationQuantityProcessor = TestBed.inject(AnnotationQuantityProcessor);
-          jest.spyOn(annotationQuantityProcessor, 'getGroupQuantities').mockReturnValue(groupQuantities);
+          jest.spyOn(annotationQuantityProcessor, 'getMeasurementQuantities').mockReturnValue(groupQuantities);
 
           const annotationGroup = {
             id: 'annotationGroupId',
@@ -1649,7 +1649,7 @@ describe('GraphicalTakeoffComponent', () => {
             countedLength: 3.5,
           } as Quantities;
           const annotationQuantityProcessor = TestBed.inject(AnnotationQuantityProcessor);
-          jest.spyOn(annotationQuantityProcessor, 'getGroupQuantities').mockReturnValue(groupQuantities);
+          jest.spyOn(annotationQuantityProcessor, 'getMeasurementQuantities').mockReturnValue(groupQuantities);
 
           const selectedAnnotationGroup = {
             id: 'annotationGroupId',
@@ -1690,7 +1690,7 @@ describe('GraphicalTakeoffComponent', () => {
             countedLength: 3.5,
           } as Quantities;
           const annotationQuantityProcessor = TestBed.inject(AnnotationQuantityProcessor);
-          jest.spyOn(annotationQuantityProcessor, 'getGroupQuantities').mockReturnValue(groupQuantities);
+          jest.spyOn(annotationQuantityProcessor, 'getMeasurementQuantities').mockReturnValue(groupQuantities);
           const selectedAnnotationGroup = {
             id: 'annotationGroupId',
             multiPageId: 'multiPageId',
