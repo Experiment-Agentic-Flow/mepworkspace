@@ -1,6 +1,6 @@
 <ng-container *ngIf="showLayout; else onlyOutlet">
   <div class="layout-with-navbar" *transloco="let t">
-    <modus-wc-navbar #nav [visibility]="navBarItems" (mainMenuOpenChange)="mainMenuOpenChange($event)">
+    <modus-wc-navbar [visibility]="navBarItems" (mainMenuOpenChange)="mainMenuOpenChange($event)">
       <div slot="start">
         <img src="assets/images/navbar-logo.svg" alt="Admin Assist Logo" class="logo" />
       </div>
