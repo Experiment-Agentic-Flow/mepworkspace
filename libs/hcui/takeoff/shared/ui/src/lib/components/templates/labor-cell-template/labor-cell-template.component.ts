@@ -61,7 +61,7 @@ export class LaborCellTemplateComponent extends BaseCellTemplateComponent {
     return createMEPCellNotification({
       iconMode: 'image',
       iconImageUrl: './assets/images/user-icon.svg',
-      tooltip: this.translocoService.translateObject('newSummary.notifications.summaryUserLaborTooltip'),
+      tooltip: this.translocoService.translateObject('takeoffSharedUi.notifications.summaryUserLaborTooltip'),
       visible: true,
     });
   }

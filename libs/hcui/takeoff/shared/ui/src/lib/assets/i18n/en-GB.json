@@ -1,3 +1,8 @@
 {
-  "linkedAnnotation": "This value is linked to an annotation and can only be edited on the drawing."
+  "linkedAnnotation": "This value is linked to an annotation and can only be edited on the drawing.",
+  "notifications": {
+    "supplierPriceTooltip": "Net Price set by Supplier Pricing",
+    "summaryNetPriceTooltip": "Net Price set by user",
+    "summaryUserLaborTooltip": "Labor set by user"
+  }
 }
