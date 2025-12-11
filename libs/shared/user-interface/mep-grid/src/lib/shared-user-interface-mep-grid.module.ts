@@ -24,9 +24,9 @@ import { MEPGridComponent } from './components/mep-grid/mep-grid.component';
 import { CommonCellTemplatesComponent } from './components/mep-grid/templates/common/common-cell-templates.component';
 import { CommonHeaderCellTemplatesComponent } from './components/mep-grid/templates/common/common-header-cell-templates.component';
 import { ContentHostDirective } from './components/mep-grid/templates/content-host.directive';
-import { MEPCellNotificationDirective } from './components/mep-grid/templates/mep-cell-notification.directive';
 import { MEPTemplateDirective } from './components/mep-grid/templates/mep-template.directive';
 import { featureScopeFactory } from './transloco.scope';
+import { SharedEstimatingUserInterfaceNotificationsModule } from './shared-user-interface-notifications.module';
 
 @NgModule({
   imports: [
@@ -45,6 +45,7 @@ import { featureScopeFactory } from './transloco.scope';
     DxTooltipModule,
     GridItemsCountComponent,
     GridFiltersCountComponent,
+    SharedEstimatingUserInterfaceNotificationsModule
   ],
   declarations: [
     MEPGridComponent,
@@ -53,12 +54,12 @@ import { featureScopeFactory } from './transloco.scope';
     CommonHeaderCellTemplatesComponent,
     CommonCellTemplatesComponent,
     ContentHostDirective,
-    MEPCellNotificationDirective,
     MEPColumnPickerComponent,
     GroupingSelectionComponent,
     GroupItemSelectorComponent,
   ],
-  exports: [MEPGridComponent, MEPTemplateDirective, MEPCellNotificationDirective, MEPColumnPickerComponent],
+  exports: [MEPGridComponent, MEPTemplateDirective, MEPColumnPickerComponent
+  ],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
