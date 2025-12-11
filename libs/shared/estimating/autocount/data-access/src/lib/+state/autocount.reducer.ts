@@ -538,9 +538,8 @@ const reducer = createReducer(
         newPendingAIDetections.push(drawing);
       } else {
         const newCategories = [...new Set([...existPendingAIDetection.categories, ...drawing.categories])];
-        const newScheduleItems = [...new Set([...(existPendingAIDetection.scheduleItems || []), ...(drawing.scheduleItems || [])])];
         const index = newPendingAIDetections.findIndex((x) => x.drawingUrl === existPendingAIDetection.drawingUrl);
-        newPendingAIDetections[index] = { drawingUrl: drawing.drawingUrl, categories: newCategories, scheduleItems: newScheduleItems};
+        newPendingAIDetections[index] = { drawingUrl: drawing.drawingUrl, categories: newCategories };
       }
     });
 
@@ -560,17 +559,12 @@ const reducer = createReducer(
 
       if (existPendingAIDetection) {
         const newCategories = existPendingAIDetection.categories.filter((cat) => !drawing.categories.includes(cat));
-        const newScheduleItems = !!existPendingAIDetection.scheduleItems ? existPendingAIDetection.scheduleItems.filter(
-          (item) => !drawing.scheduleItems?.some(
-            (doneItem) => doneItem.key === item.key && doneItem.category === item.category
-          )
-        ) : [];
         const index = newPendingAIDetections.findIndex((x) => x.drawingUrl === existPendingAIDetection.drawingUrl);
 
-        if (newCategories.length === 0 && newScheduleItems.length === 0) {
+        if (newCategories.length === 0) {
           newPendingAIDetections.splice(index, 1);
         } else {
-         newPendingAIDetections[index] = { drawingUrl: drawing.drawingUrl, categories: newCategories, scheduleItems: newScheduleItems };
+          newPendingAIDetections[index] = { drawingUrl: drawing.drawingUrl, categories: newCategories };
         }
       }
     });
