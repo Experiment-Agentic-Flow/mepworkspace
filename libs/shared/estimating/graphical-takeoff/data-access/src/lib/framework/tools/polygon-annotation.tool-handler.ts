@@ -216,9 +216,6 @@ export class PolygonAnnotationToolHandler extends CanvasToolHandler {
     this.utilities.moveObjectsToMainCanvas(this.objectsToSave);
 
     this.annotationSaveProcessor.saveAnnotationObjects(this.objectsToSave, {
-      isNew: true,
-      notify,
-      runEnded: true,
       actionType: ActionType.createGroup,
     });
 
