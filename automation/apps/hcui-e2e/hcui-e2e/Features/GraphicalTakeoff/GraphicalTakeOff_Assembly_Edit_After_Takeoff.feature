@@ -24,6 +24,7 @@ Examples:
   | regionIndustry |
   | USElec         |
 
+@p1
   Scenario: Edit quantity of a linked Length and Count Assembly in Graphical 
 	Given the estimator for <regionIndustry> has logged in
   And the estimator takeoff a Length and Count Assembly item in Graphical Takeoff
