@@ -4,6 +4,7 @@ import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { ProjectFilesFacade } from '@hcworkspace/shared/platform/project-files/data-access';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { Logger } from '@hcworkspace/shared/utilities/logger';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { DxContextMenuModule, DxTooltipModule } from 'devextreme-angular';
 import { from, lastValueFrom, mergeMap } from 'rxjs';
@@ -40,6 +41,7 @@ import { from, lastValueFrom, mergeMap } from 'rxjs';
 })
 export class ConnectDrawingsSyncMenuComponent {
   private readonly drawingsFacade = inject(DrawingsFacade);
+  private readonly logger = inject(Logger);
   private readonly mepToastService = inject(MepToastService);
   private readonly projectFilesFacade = inject(ProjectFilesFacade);
   private readonly projectsApi = inject(ProjectsApi);
@@ -56,7 +58,7 @@ export class ConnectDrawingsSyncMenuComponent {
 
     const drawings = this.drawingsFacade.allActiveDrawings();
     const drawingsToSync = drawings.filter((drawing) => {
-      if (!drawing.pdfPath && !drawing.pngPath) {
+      if (!drawing.pngPath) {
         return false;
       }
 
@@ -119,6 +121,7 @@ export class ConnectDrawingsSyncMenuComponent {
           );
         }
       } catch (e) {
+        this.logger.error('Error uploading individual drawing to Trimble Connect.', e);
         failedCount++;
       }
 
