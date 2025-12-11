@@ -2,10 +2,12 @@
   "extends": "./tsconfig.json",
   "compilerOptions": {
     "outDir": "../../dist/out-tsc/apps/electricaldomain",
-    "types": ["jasmine", "node"],
+    "types": ["jest", "node"],
+    "module": "preserve",
+    "strict": false,
     "target": "ES2022",
     "useDefineForClassFields": false
   },
-  "files": ["src/test.ts", "src/polyfills.ts"],
-  "include": ["**/*.spec.ts", "**/*.d.ts"]
+  "files": ["src/test-setup.ts", "src/polyfills.ts"],
+  "include": ["**/*.spec.ts", "**/*.d.ts", "jest.config.ts"]
 }

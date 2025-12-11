@@ -117,8 +117,6 @@ export class PathwayAnnotationToolHandler extends CanvasToolHandler {
     this.utilities.moveObjectsToMainCanvas(objectsToSave);
 
     this.annotationSaveProcessor.saveAnnotationObjects(objectsToSave, {
-      isNew: true,
-      notify: false,
       actionType: ActionType.createGroup,
     });
 

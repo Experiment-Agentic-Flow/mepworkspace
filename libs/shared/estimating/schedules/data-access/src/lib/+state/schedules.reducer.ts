@@ -111,9 +111,12 @@ const schedulesReducer = createReducer(
       return schedule;
     });
 
+    const currentSchedule = updatedSchedules.find((s) => s.id === action.scheduleId) || state.currentSchedule;
+
     return {
       ...state,
       aiSchedules: [...updatedSchedules],
+      currentSchedule: { ...currentSchedule },
     };
   }),
   on(SchedulesActions.updateScheduleCategory, (state, action) => {
