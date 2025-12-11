@@ -6,6 +6,18 @@
       <h2>Feed Me</h2>
       <div class="uploads-actions">
         <mep-refresh-uploads [lastLoadedAt]="lastLoadedAt" (reload)="reloadUploads()"></mep-refresh-uploads>
+        <div id="search-action" class="search-action" [class.active]="searchEnabled" (click)="toggleSearch()">
+          <img src="/assets/images/icons/search-icon-large.svg" alt="Search Icon" />
+          <dx-tooltip
+            target="#search-action"
+            showEvent="mouseenter"
+            hideEvent="mouseleave"
+            [position]="{ my: 'center', at: 'bottom', offset: '0 10' }"
+            [hideOnOutsideClick]="false"
+          >
+            <div *dxTemplate="let data = data of 'content'">{{ searchEnabled ? 'Hide Search' : 'Show Search' }}</div>
+          </dx-tooltip>
+        </div>
         <mep-upload-documents [areFilesUploading]="areFilesUploading"></mep-upload-documents>
       </div>
     </div>
