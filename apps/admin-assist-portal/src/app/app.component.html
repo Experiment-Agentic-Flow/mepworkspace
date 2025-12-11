@@ -1,6 +1,6 @@
 <ng-container *ngIf="showLayout; else onlyOutlet">
   <div class="layout-with-navbar" *transloco="let t">
-    <modus-wc-navbar [visibility]="navBarItems" (mainMenuOpenChange)="mainMenuOpenChange($event)">
+    <modus-wc-navbar #nav [visibility]="navBarItems" (mainMenuOpenChange)="mainMenuOpenChange($event)">
       <div slot="start">
         <img src="assets/images/navbar-logo.svg" alt="Admin Assist Logo" class="logo" />
       </div>
@@ -34,7 +34,7 @@
 
           <div class="custom-user-menu-header">
             <modus-wc-tooltip [content]="userCard.name" position="bottom">
-              <label id="username" class="user-name truncate-text">{{ userCard.name }}</label>
+              <label id="userName" class="user-name truncate-text">{{ userCard.name }}</label>
             </modus-wc-tooltip>
 
             <modus-wc-tooltip [content]="userCard.email" position="bottom">
