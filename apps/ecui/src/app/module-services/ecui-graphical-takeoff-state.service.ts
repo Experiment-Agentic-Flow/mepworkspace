@@ -20,7 +20,12 @@ export class EcuiGraphicalTakeoffStateService extends StateService {
   selectedAnnotationGroup$: Observable<AnnotationGroup>;
   currentAnnotation$: Observable<AnnotationGroup>;
   annotationGroups$: Observable<AnnotationGroup[]>;
-  annotationsSaved$: Observable<{ annotationGroupIds: string[]; drawingId: string; replacedAnnotationGroups: AnnotationGroup[]; correlationId: string; }>;
+  annotationsSaved$: Observable<{
+    annotationGroupIds: string[];
+    drawingId: string;
+    replacedAnnotationGroups: AnnotationGroup[];
+    correlationId: string;
+  }>;
 
   selectedEstimateItem$: Observable<EstimateItemModel>;
   selectedEstimate$: Observable<{ id: string; name: string }>;
@@ -36,10 +41,12 @@ export class EcuiGraphicalTakeoffStateService extends StateService {
     private estimateItemFacade: EstimateItemsFacade
   ) {
     super();
-    
-    this.estimatesFacade.selectedEstimateMeasurementSystem$.pipe(takeUntilDestroyed()).subscribe((measurementSystem) => {
-      this.isMetricAnnotations = measurementSystem === MeasurementSystem.MetricScale;
-    });   
+
+    this.estimatesFacade.selectedEstimateMeasurementSystem$
+      .pipe(takeUntilDestroyed())
+      .subscribe((measurementSystem) => {
+        this.isMetricAnnotations = measurementSystem === MeasurementSystem.MetricScale;
+      });
 
     this.selectedAnnotationGroup$ = this.annotationsFacade.selectedAnnotationGroup$;
 
@@ -77,22 +84,26 @@ export class EcuiGraphicalTakeoffStateService extends StateService {
   }
 
   getDrawingAreaUnit(): string {
-    return this.isMetricAnnotations ? "m2" : "sqft"; // this will do for now
+    return this.isMetricAnnotations ? 'm2' : 'sqft'; // this will do for now
   }
 
   getDrawingLengthUnit(): string {
-    return this.isMetricAnnotations ? "m" : "ft"; // this will do for now
+    return this.isMetricAnnotations ? 'm' : 'ft'; // this will do for now
   }
 
   getDrawingCountUnit(): string {
-    return "each";
-  }  
+    return 'each';
+  }
 
-  public getAnnotationGroupQuantities(annotationGroup: AnnotationGroup): { count: ValueAndUnit, length: ValueAndUnit, area: ValueAndUnit } {
-    let result = {} as { count: ValueAndUnit, length: ValueAndUnit, area: ValueAndUnit };
+  public getAnnotationGroupQuantities(annotationGroup: AnnotationGroup): {
+    count: ValueAndUnit;
+    length: ValueAndUnit;
+    area: ValueAndUnit;
+  } {
+    let result = {} as { count: ValueAndUnit; length: ValueAndUnit; area: ValueAndUnit };
 
     if (annotationGroup?.annotations?.length) {
-      const qtys = this.annotationQuantityProcessor.getGroupQuantities(annotationGroup);
+      const qtys = this.annotationQuantityProcessor.getMeasurementQuantities(annotationGroup);
 
       result.count = { value: qtys.countedCount, unit: this.getDrawingCountUnit() };
       result.length = { value: qtys.totalLength, unit: this.getDrawingLengthUnit() };

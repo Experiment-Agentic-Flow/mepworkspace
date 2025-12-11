@@ -1,10 +1,8 @@
-import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
-  MiscFabricGroupType,
   MODES,
   MultiPageRunInfo,
   PendingCalibration,
@@ -13,11 +11,10 @@ import {
   scaleCalibrationToolName,
   SelectionRectangleStatus,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { Action } from '@ngrx/store';
 import { SharedGraphicalTakeoffActions } from './shared-graphical-takeoff.actions';
 import { initialSharedGraphicalTakeoffState, sharedGraphicalTakeoffReducer } from './shared-graphical-takeoff.reducer';
-import { takeLast } from 'rxjs';
-import { id, te } from 'date-fns/locale';
 
 describe('SharedGraphicalTakeoff Reducer', () => {
   describe('setCanvasTool', () => {
@@ -94,59 +91,63 @@ describe('SharedGraphicalTakeoff Reducer', () => {
   });
 
   describe('saveSelectionRectangle', () => {
-    it('should remove the rectangle from the list if exists and replace with the changed rectangle', () => {   
+    it('should remove the rectangle from the list if exists and replace with the changed rectangle', () => {
       const updatedRectangle = <any>{
         rectCoords: { tl: { x: 10, y: 10 }, tr: { x: 20, y: 20 } },
         patternCoords: { tl: { x: 30, y: 30 }, tr: { x: 40, y: 40 } },
-        id: 'rect1'
-      }
+        id: 'rect1',
+      };
 
-      const state  = {
+      const state = {
         ...initialSharedGraphicalTakeoffState,
         selectionRectangles: <any>[
           {
             rectCoords: { tl: { x: 50, y: 50 }, tr: { x: 60, y: 60 } },
             patternCoords: { tl: { x: 70, y: 90 }, tr: { x: 80, y: 100 } },
-            id: 'rect1'
+            id: 'rect1',
           },
           {
             rectCoords: { tl: { x: 15, y: 15 }, tr: { x: 25, y: 25 } },
             patternCoords: { tl: { x: 35, y: 35 }, tr: { x: 45, y: 45 } },
-            id: 'rect2'
-          }
+            id: 'rect2',
+          },
         ],
       };
 
-      const action =  SharedGraphicalTakeoffActions.saveSelectionRectangle({rectangleToSave: updatedRectangle });
+      const action = SharedGraphicalTakeoffActions.saveSelectionRectangle({ rectangleToSave: updatedRectangle });
       const result = sharedGraphicalTakeoffReducer(state, action);
 
       expect(result.selectionRectangles).toEqual([
-        { rectCoords: { tl: { x: 15, y: 15 }, tr: { x: 25, y: 25 } },
+        {
+          rectCoords: { tl: { x: 15, y: 15 }, tr: { x: 25, y: 25 } },
           patternCoords: { tl: { x: 35, y: 35 }, tr: { x: 45, y: 45 } },
-          id: 'rect2' },
-        { rectCoords: { tl: { x: 10, y: 10 }, tr: { x: 20, y: 20 } },
+          id: 'rect2',
+        },
+        {
+          rectCoords: { tl: { x: 10, y: 10 }, tr: { x: 20, y: 20 } },
           patternCoords: { tl: { x: 30, y: 30 }, tr: { x: 40, y: 40 } },
-          id: 'rect1' }
+          id: 'rect1',
+        },
       ]);
     });
   });
 
-   describe('cancelAllSelectionRectangles', () => {
+  describe('cancelAllSelectionRectangles', () => {
     it('should clear the selection rectangles list', () => {
       const action = SharedGraphicalTakeoffActions.cancelAllSelectionRectangles();
-      const state  = {
+      const state = {
         ...initialSharedGraphicalTakeoffState,
         selectionRectangles: <any>[
           {
             rectCoords: { tl: { x: 50, y: 50 }, tr: { x: 60, y: 60 } },
             patternCoords: { tl: { x: 70, y: 90 }, tr: { x: 80, y: 100 } },
-            id: 'rect1'
+            id: 'rect1',
           },
           {
             rectCoords: { tl: { x: 15, y: 15 }, tr: { x: 25, y: 25 } },
             patternCoords: { tl: { x: 35, y: 35 }, tr: { x: 45, y: 45 } },
-            id: 'rect2'
-          }
+            id: 'rect2',
+          },
         ],
       };
 
@@ -159,19 +160,19 @@ describe('SharedGraphicalTakeoff Reducer', () => {
   describe('cancelSelectionRectangle', () => {
     it('should remove the selection rectangle from the list', () => {
       const action = SharedGraphicalTakeoffActions.cancelSelectionRectangle({ rectangleId: 'rect1' });
-      const state  = {
+      const state = {
         ...initialSharedGraphicalTakeoffState,
         selectionRectangles: <any>[
           {
             rectCoords: { tl: { x: 50, y: 50 }, tr: { x: 60, y: 60 } },
             patternCoords: { tl: { x: 70, y: 90 }, tr: { x: 80, y: 100 } },
-            id: 'rect1'
+            id: 'rect1',
           },
           {
             rectCoords: { tl: { x: 15, y: 15 }, tr: { x: 25, y: 25 } },
             patternCoords: { tl: { x: 35, y: 35 }, tr: { x: 45, y: 45 } },
-            id: 'rect2'
-          }
+            id: 'rect2',
+          },
         ],
       };
 
@@ -181,17 +182,21 @@ describe('SharedGraphicalTakeoff Reducer', () => {
         {
           rectCoords: { tl: { x: 15, y: 15 }, tr: { x: 25, y: 25 } },
           patternCoords: { tl: { x: 35, y: 35 }, tr: { x: 45, y: 45 } },
-          id: 'rect2'
-        }
+          id: 'rect2',
+        },
       ]);
     });
   });
 
   describe('updateSelectionRectangleStatus', () => {
     it('should update the status and text and item id of a selection rectangle', () => {
-      const action = SharedGraphicalTakeoffActions.updateSelectionRectangleStatus(
-        { rectangleId: 'rect1', status: SelectionRectangleStatus.Success, text: 'New Text', itemId: 'item1234' });
-      const state  = {
+      const action = SharedGraphicalTakeoffActions.updateSelectionRectangleStatus({
+        rectangleId: 'rect1',
+        status: SelectionRectangleStatus.Success,
+        text: 'New Text',
+        itemId: 'item1234',
+      });
+      const state = {
         ...initialSharedGraphicalTakeoffState,
         selectionRectangles: <any>[
           {
@@ -199,38 +204,37 @@ describe('SharedGraphicalTakeoff Reducer', () => {
             patternCoords: { tl: { x: 70, y: 90 }, tr: { x: 80, y: 100 } },
             id: 'rect1',
             status: SelectionRectangleStatus.InProgress,
-            text: 'Old Text'
+            text: 'Old Text',
           },
           {
             rectCoords: { tl: { x: 15, y: 15 }, tr: { x: 25, y: 25 } },
             patternCoords: { tl: { x: 35, y: 35 }, tr: { x: 45, y: 45 } },
             id: 'rect2',
             status: SelectionRectangleStatus.NoResultsFound,
-            text: 'Some Text'
-
-          }
+            text: 'Some Text',
+          },
         ],
       };
 
       const result = sharedGraphicalTakeoffReducer(state, action);
 
       expect(result.selectionRectangles).toEqual([
-          {
-            rectCoords: { tl: { x: 50, y: 50 }, tr: { x: 60, y: 60 } },
-            patternCoords: { tl: { x: 70, y: 90 }, tr: { x: 80, y: 100 } },
-            id: 'rect1',
-            status: SelectionRectangleStatus.Success,
-            text: 'New Text',
-            itemId: 'item1234'
-          },
-          {
-            rectCoords: { tl: { x: 15, y: 15 }, tr: { x: 25, y: 25 } },
-            patternCoords: { tl: { x: 35, y: 35 }, tr: { x: 45, y: 45 } },
-            id: 'rect2',
-            status: SelectionRectangleStatus.NoResultsFound,
-            text: 'Some Text'
-          }
-        ]);
+        {
+          rectCoords: { tl: { x: 50, y: 50 }, tr: { x: 60, y: 60 } },
+          patternCoords: { tl: { x: 70, y: 90 }, tr: { x: 80, y: 100 } },
+          id: 'rect1',
+          status: SelectionRectangleStatus.Success,
+          text: 'New Text',
+          itemId: 'item1234',
+        },
+        {
+          rectCoords: { tl: { x: 15, y: 15 }, tr: { x: 25, y: 25 } },
+          patternCoords: { tl: { x: 35, y: 35 }, tr: { x: 45, y: 45 } },
+          id: 'rect2',
+          status: SelectionRectangleStatus.NoResultsFound,
+          text: 'Some Text',
+        },
+      ]);
     });
   });
 
@@ -392,6 +396,22 @@ describe('SharedGraphicalTakeoff Reducer', () => {
       const result = sharedGraphicalTakeoffReducer(initialSharedGraphicalTakeoffState, action);
 
       expect(result.pointText).toBe(true);
+    });
+  });
+
+  describe('annotationGroupsLoaded', () => {
+    it('should set loadedAnnotationGroups', () => {
+      const annotationGroups = [
+        { id: 'group-1', annotations: [] },
+        { id: 'group-2', annotations: [] },
+      ] as any[];
+      const action = SharedGraphicalTakeoffActions.annotationGroupsLoaded({
+        annotationGroups,
+      });
+
+      const result = sharedGraphicalTakeoffReducer(initialSharedGraphicalTakeoffState, action);
+
+      expect(result.loadedAnnotationGroups).toEqual(annotationGroups);
     });
   });
 

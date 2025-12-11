@@ -210,7 +210,9 @@ export class ManualCountTakeoffAnnotationToolHandler extends CanvasToolHandler {
     const multiPageRunInfo = this.sharedGraphicalTakeoffFacade.multiPageRunInfo();
     const continuedRun = multiPageRunInfo?.groupType === AnnotationGroupType.manualCountTakeoff;
 
-    const groupCount = this.annotationQuantityProcessor.getQuantities(this.objectsToSave);
+    const annotationGroup = this.fabricAnnotationConverter.toAnnotationGroups(this.objectsToSave)[0];
+    const groupCount = this.annotationQuantityProcessor.getIndividualGroupQuantities(annotationGroup);
+
     const drawingCounts = (continuedRun && cloneDeep(multiPageRunInfo.drawingCounts)) || [];
 
     //if continued run from previous page add a drawingCount to the first point
