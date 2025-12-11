@@ -64,7 +64,7 @@ export class NetPriceCellTemplateComponent extends BaseCellTemplateComponent {
     return createMEPCellNotification({
       iconMode: 'image',
       iconImageUrl: './assets/images/truck.svg',
-      tooltip: this.translocoService.translateObject('newSummary.notifications.supplierPriceTooltip'),
+      tooltip: this.translocoService.translateObject('takeoffSharedUi.notifications.supplierPriceTooltip'),
       visible: true,
     });
   }
@@ -73,7 +73,7 @@ export class NetPriceCellTemplateComponent extends BaseCellTemplateComponent {
     return createMEPCellNotification({
       iconMode: 'image',
       iconImageUrl: './assets/images/user-icon.svg',
-      tooltip: this.translocoService.translateObject('newSummary.notifications.summaryNetPriceTooltip'),
+      tooltip: this.translocoService.translateObject('takeoffSharedUi.notifications.summaryNetPriceTooltip'),
       visible: true,
     });
   }
