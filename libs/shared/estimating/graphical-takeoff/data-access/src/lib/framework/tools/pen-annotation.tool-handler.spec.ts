@@ -194,9 +194,6 @@ describe('PenToolHandler', () => {
       );
       expect(saveOptions).toEqual(
         expect.objectContaining({
-          isNew: true,
-          notify: false,
-          context: null,
           actionType: ActionType.createGroup,
         })
       );

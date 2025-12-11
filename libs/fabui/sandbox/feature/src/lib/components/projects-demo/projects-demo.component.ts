@@ -26,6 +26,7 @@ import {
 } from '@trimble-oss/moduswebcomponents-angular';
 import { DxDataGridModule } from 'devextreme-angular';
 import { ModalComponent } from '../../../../../../shared/feature/src/lib/components/modal/modal.component';
+import { ModusWcDateFormatPipe } from '../../../../../../shared/util/src/lib/pipes/modus-wc-date.pipe';
 
 // Select options interfaces
 interface SelectOption {
@@ -55,7 +56,9 @@ interface SelectOption {
     ModusWcNumberInput,
     DxDataGridModule,
     LabelBadgeComponent,
+    ModusWcDateFormatPipe,
   ],
+  providers: [ ModusWcDateFormatPipe ],
   templateUrl: './projects-demo.component.html',
   styleUrls: ['./projects-demo.component.scss'],
 })
@@ -102,6 +105,7 @@ export class ProjectsDemoComponent implements OnInit {
   activeTab = signal<'quick' | 'advanced'>('quick');
   openAccordions = signal<Set<string>>(new Set(['project-identification'])); // First section open by default
 
+<<<<<<< HEAD
   // Tag autocomplete
   tagSearchInput = signal<string>('');
   showTagSuggestions = signal(false);
@@ -138,6 +142,11 @@ export class ProjectsDemoComponent implements OnInit {
     return this.availableTags().some(tag => tag.toLowerCase() === query) ||
            currentTags.some(tag => tag.toLowerCase() === query);
   });
+=======
+  //--- handle this in settings/preferences later...
+  datePickerFormat       = signal<'dd-mm-yyyy' | 'dd/mm/yyyy' | 'yyyy-mm-dd' | 'yyyy/mm/dd'>('dd/mm/yyyy');
+  datePickerWeekStartDay = signal<'sunday' | 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday'>('monday');
+>>>>>>> develop
 
   newProject = signal<Partial<Project>>({
     name: '',
@@ -224,20 +233,20 @@ export class ProjectsDemoComponent implements OnInit {
   // Project type options for select dropdown
   projectTypeSelectOptions = [
     { value: '', label: 'Please select' },
-    { value: 'Pipe', label: 'Pipe' },
-    { value: 'Mechanical', label: 'Mechanical' },
-    { value: 'Fire Protection', label: 'Fire Protection' },
-    { value: 'HVAC', label: 'HVAC' },
-    { value: 'Plumbing', label: 'Plumbing' },
-    { value: 'Electrical', label: 'Electrical' },
-    { value: 'Structural', label: 'Structural' },
-    { value: 'Sheet Metal', label: 'Sheet Metal' },
-    { value: 'Ductwork', label: 'Ductwork' },
-    { value: 'Sprinkler', label: 'Sprinkler' },
-    { value: 'Commercial', label: 'Commercial' },
-    { value: 'Industrial', label: 'Industrial' },
-    { value: 'Residential', label: 'Residential' },
-    { value: 'Infrastructure', label: 'Infrastructure' },
+    { value: 'pipe', label: 'Pipe' },
+    { value: 'mechanical', label: 'Mechanical' },
+    { value: 'fire-protection', label: 'Fire Protection' },
+    { value: 'hvac', label: 'HVAC' },
+    { value: 'plumbing', label: 'Plumbing' },
+    { value: 'electrical', label: 'Electrical' },
+    { value: 'structural', label: 'Structural' },
+    { value: 'sheet-metal', label: 'Sheet Metal' },
+    { value: 'ductwork', label: 'Ductwork' },
+    { value: 'sprinkler', label: 'Sprinkler' },
+    { value: 'commercial', label: 'Commercial' },
+    { value: 'industrial', label: 'Industrial' },
+    { value: 'residential', label: 'Residential' },
+    { value: 'infrastructure', label: 'Infrastructure' },
   ];
 
   materialOptions: SelectOption[] = [
@@ -291,7 +300,8 @@ export class ProjectsDemoComponent implements OnInit {
 
   constructor(
     public dataAccessFacade: DataAccessFacade,
-    private router: Router
+    private router: Router,
+	private modusWcDateFormatPipe: ModusWcDateFormatPipe
   ) {
     this.dataAccessFacade.setSandboxMode(true); // Enable sandbox (WIP/testing) mode
     this.dataAccessFacade.setMockDataMode(true); // Mock data (rather than real API endpoints)
@@ -682,6 +692,12 @@ export class ProjectsDemoComponent implements OnInit {
     }
   }
 
+  getProjectTypeLabel(projectType: string | undefined): string {
+    if (!projectType) return '';
+    const option = this.projectTypeSelectOptions.find(opt => opt.value === projectType);
+    return option ? option.label : projectType;
+  }
+
   getProjectThumbnail(project: Project): string {
     // Return a placeholder gradient if no photo is available
     return `linear-gradient(135deg, ${project.color || '#0e416c'} 0%, ${this.darkenColor(project.color || '#0e416c')} 100%)`;
@@ -701,7 +717,11 @@ export class ProjectsDemoComponent implements OnInit {
     }
 
     // Fallback to location field if no address fields
-    return project.location || 'No location specified';
+    if (project.location) {
+      const locationOption = this.locationOptions.find((opt) => opt.value === project.location);
+      if (locationOption) return locationOption.label;
+    }
+    return 'No location specified';
   }
 
   getTagColor(tag: string): string {
@@ -960,33 +980,16 @@ export class ProjectsDemoComponent implements OnInit {
   }
 
   onModusDateChange(field: string, event: any): void {
-    // inputChange event wraps native input event in detail property
-    // The actual value is on event.detail.target.value
-    const rawValue = event.detail?.target?.value ?? event.target?.value ?? event.detail;
 
-    // Convert to ISO 8601 string format for consistent API communication
-    let dateValue: string | Date | undefined;
+	//--- formatted according to datePickerFormat
+	let dateInputValue: string = event.detail.target.value;
 
-    if (rawValue) {
-      // If rawValue is already a Date object, convert to ISO string
-      if (rawValue instanceof Date) {
-        dateValue = rawValue.toISOString();
-      }
-      // If it's a string, parse it and convert to ISO string
-      else if (typeof rawValue === 'string') {
-        const parsedDate = new Date(rawValue);
-        // Validate the date is valid
-        if (!isNaN(parsedDate.getTime())) {
-          dateValue = parsedDate.toISOString();
-        } else {
-          console.warn(`Invalid date format received for ${field}:`, rawValue);
-          dateValue = undefined;
-        }
-      }
-    }
+	//--- convert from date picker format to ISO8601
+	let dateISO: string = this.modusWcDateFormatPipe.transform(dateInputValue, this.datePickerFormat(), 'iso8601');
+	this.updateProjectField(field, dateISO);
 
-    console.log('onModusDateChange:', field, 'raw:', rawValue, 'converted:', dateValue);
-    this.updateProjectField(field, dateValue);
+	console.log('onModusDateChange:', dateInputValue, '->', dateISO);
+  
   }
 
   onSelectChange(field: string, event: Event): void {

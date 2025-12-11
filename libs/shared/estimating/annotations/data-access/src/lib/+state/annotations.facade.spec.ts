@@ -44,7 +44,7 @@ describe('AnnotationsFacade', () => {
 
     annotationQuantityProcessor = MockService(AnnotationQuantityProcessor);
     spyOnAllFunctions(annotationQuantityProcessor);
-    (annotationQuantityProcessor.getGroupQuantities as jest.Mock).mockReturnValue({
+    (annotationQuantityProcessor.getMeasurementQuantities as jest.Mock).mockReturnValue({
       countedLength: 12.3456789,
       totalSegments: 2,
       countedSegments: 1,
@@ -562,13 +562,13 @@ describe('AnnotationsFacade', () => {
 
   describe('annotationGroupType$', () => {
     it('should return current annotation Type', async () => {
-      fakeSelector(annotationsSelectors.getAnnotationGroupType, of('test-type'));
+      fakeSelector(annotationsSelectors.getAnnotationGroupType, of(AnnotationGroupType.lengthTakeoff));
 
       const subject = TestBed.inject(AnnotationsFacade);
 
       const result = await firstValueFrom(subject.annotationGroupType$);
 
-      expect(result).toEqual('test-type');
+      expect(result).toEqual(AnnotationGroupType.lengthTakeoff);
     });
   });
 

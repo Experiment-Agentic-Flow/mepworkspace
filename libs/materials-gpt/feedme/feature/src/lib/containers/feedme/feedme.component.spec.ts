@@ -45,6 +45,9 @@ describe('FeedmeComponent', () => {
       clearFileUploads: jest.fn(),
       catalogSuppliers$: of([]),
       getGridDataSource: jest.fn(),
+      resetUploadsGridSearch: jest.fn(),
+      toggleUploadsGridSearch$: of(false),
+      toggleUploadsGridSearch: jest.fn(),
     };
 
     uploadsService = {
@@ -118,5 +121,15 @@ describe('FeedmeComponent', () => {
     component['subscribeToToggleSidebar']();
     toggleSidebarSubject.next(true);
     expect(component.isMiniSidebar).toBe(true);
+  });
+
+  it('should toggle searchEnabled and call uploadsFacade.toggleUploadsGridSearch', () => {
+    component.searchEnabled = false;
+    component.toggleSearch();
+    expect(component.searchEnabled).toBe(true);
+    expect(uploadsFacade.toggleUploadsGridSearch).toHaveBeenCalled();
+    component.toggleSearch();
+    expect(component.searchEnabled).toBe(false);
+    expect(uploadsFacade.toggleUploadsGridSearch).toHaveBeenCalledTimes(2);
   });
 });

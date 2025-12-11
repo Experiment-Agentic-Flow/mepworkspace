@@ -1,5 +1,5 @@
 export enum Catalog {
-  Custom = 'Custom',
+  Custom = 'Custom', // Items created by the user in the estimate(Estimate Items)
   Luckins = 'Luckins',
   LuckinsIGH = 'LuckinsIGH',
   BuildingData = 'BuildingData',
@@ -8,10 +8,10 @@ export enum Catalog {
   TopazNaElectrical = 'TopazNaElectrical',
   TopazUK = 'TopazUK',
   Assemblies = 'Assemblies',
-  ItemLibrary = 'ItemLibrary',
+  ItemLibrary = 'ItemLibrary', // Items created by the user in Custom Library
   CustomAssembly = 'CustomAssembly',
   AssemblyLibrary = 'AssemblyLibrary',
-  UpcCode = 'UPCCODE',
+  UpcCode = 'UPCCODE', // Alternate items
   EstimateAssembly = 'EstimateAssembly',
   Typical = 'Typical',
 }
