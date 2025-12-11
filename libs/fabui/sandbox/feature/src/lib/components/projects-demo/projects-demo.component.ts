@@ -191,20 +191,20 @@ export class ProjectsDemoComponent implements OnInit {
   // Project type options for select dropdown
   projectTypeSelectOptions = [
     { value: '', label: 'Please select' },
-    { value: 'Pipe', label: 'Pipe' },
-    { value: 'Mechanical', label: 'Mechanical' },
-    { value: 'Fire Protection', label: 'Fire Protection' },
-    { value: 'HVAC', label: 'HVAC' },
-    { value: 'Plumbing', label: 'Plumbing' },
-    { value: 'Electrical', label: 'Electrical' },
-    { value: 'Structural', label: 'Structural' },
-    { value: 'Sheet Metal', label: 'Sheet Metal' },
-    { value: 'Ductwork', label: 'Ductwork' },
-    { value: 'Sprinkler', label: 'Sprinkler' },
-    { value: 'Commercial', label: 'Commercial' },
-    { value: 'Industrial', label: 'Industrial' },
-    { value: 'Residential', label: 'Residential' },
-    { value: 'Infrastructure', label: 'Infrastructure' },
+    { value: 'pipe', label: 'Pipe' },
+    { value: 'mechanical', label: 'Mechanical' },
+    { value: 'fire-Protection', label: 'Fire Protection' },
+    { value: 'hvac', label: 'HVAC' },
+    { value: 'plumbing', label: 'Plumbing' },
+    { value: 'electrical', label: 'Electrical' },
+    { value: 'structural', label: 'Structural' },
+    { value: 'sheet-metal', label: 'Sheet Metal' },
+    { value: 'ductwork', label: 'Ductwork' },
+    { value: 'sprinkler', label: 'Sprinkler' },
+    { value: 'commercial', label: 'Commercial' },
+    { value: 'industrial', label: 'Industrial' },
+    { value: 'residential', label: 'Residential' },
+    { value: 'infrastructure', label: 'Infrastructure' },
   ];
 
   materialOptions: SelectOption[] = [
@@ -643,6 +643,12 @@ export class ProjectsDemoComponent implements OnInit {
       default:
         return '#6a6e79'; // Modus Gray
     }
+  }
+
+  getProjectTypeLabel(projectType: string | undefined): string {
+    if (!projectType) return '';
+    const option = this.projectTypeSelectOptions.find(opt => opt.value === projectType);
+    return option ? option.label : projectType;
   }
 
   getProjectThumbnail(project: Project): string {
