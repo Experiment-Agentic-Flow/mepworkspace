@@ -1,4 +1,4 @@
-import { Component, HostListener, OnInit } from '@angular/core';
+import { Component, HostListener, OnInit, AfterViewInit, ElementRef, ViewChild } from '@angular/core';
 import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
 import { combineLatest, filter, map, startWith } from 'rxjs';
 import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
@@ -16,6 +16,8 @@ validateDevExtremeLicense();
   standalone: false,
 })
 export class AppComponent implements OnInit {
+  @ViewChild('nav', { read: ElementRef }) navRef?: ElementRef;
+
   title = 'Admin Assist Portal';
   showLayout: boolean = false;
   selectedPath: string = undefined;
@@ -46,7 +48,25 @@ export class AppComponent implements OnInit {
       )
       .subscribe((result) => {
         this.showLayout = result;
+        if(this.showLayout) {
+          setTimeout(() => { this.addIdToNavbar(); }, 10000);
+        }
       });
+  }
+
+  addIdToNavbar(): void {
+    try {
+      const navEl: any = this.navRef?.nativeElement;
+      const startSlot = navEl?.querySelector('[slot="start"]');
+      const hamburgerButton = startSlot?.querySelector('modus-wc-button, button');
+
+      if (hamburgerButton) {
+        hamburgerButton.id = 'hamburgerMenu';
+        return;
+      }
+    } catch (e) {
+      console.warn('Could not set navbar button id', e);
+    }
   }
 
   ngOnInit(): void {
@@ -87,7 +107,7 @@ export class AppComponent implements OnInit {
   @HostListener('document:click', ['$event.target'])
   onClickOutside(targetElement: any) {
     const clickedInside = targetElement.closest('#custom-user-menu') || targetElement.closest('.custom-user-icon');
-    
+
     if (!clickedInside) {
       this.isProfileMenuOpen = false;
     }
