@@ -615,7 +615,8 @@
                     <modus-wc-date
                       label="Start Date"
 					  [format]="datePickerFormat()"
-					  [value]="formatDatePickerDate(newProject().startDate)"
+					  [weekStartDay]="datePickerWeekStartDay()"
+					  [value]="newProject().startDate|modusWcDateFormat:datePickerFormat():'datepicker'"
                       [required]="true"
                       [feedback]="validationErrors().startDate ? { level: 'error', message: validationErrors().startDate } : undefined"
                       (inputChange)="onModusDateChange('startDate', $event)"
@@ -625,7 +626,8 @@
                     <modus-wc-date
                       label="End Date"
 					  [format]="datePickerFormat()"
-					  [value]="formatDatePickerDate(newProject().estimatedCompletion)"
+					  [weekStartDay]="datePickerWeekStartDay()"
+					  [value]="newProject().estimatedCompletion|modusWcDateFormat:datePickerFormat():'datepicker'"
                       [required]="true"
                       [feedback]="validationErrors().estimatedCompletion ? { level: 'error', message: validationErrors().estimatedCompletion } : undefined"
                       (inputChange)="onModusDateChange('estimatedCompletion', $event)"
