@@ -1,5 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-styles/api';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { ActionType, AnnotationGroupType, DrawingCount } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
 import { CancelRunData } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
@@ -13,6 +14,7 @@ import Config from '../config/config';
 import Constants from '../config/constants';
 import AnnotationSaveProcessor from '../core/annotation-save-processor';
 import Decoration from '../core/decoration';
+import { FabricAnnotationConverter } from '../core/fabric-annotation-converter';
 import { ObjectFactory } from '../core/object-factory';
 import Selector from '../core/selector';
 import Utilities from '../core/utilities';
@@ -32,9 +34,11 @@ import { CanvasToolHandler } from './tool.handler';
 })
 export class ManualCountTakeoffAnnotationToolHandler extends CanvasToolHandler {
   private readonly annotationQuantityProcessor = inject(AnnotationQuantityProcessor);
+  private readonly annotationsApi = inject(AnnotationsApi);
   private readonly annotationSaveProcessor = inject(AnnotationSaveProcessor);
   private readonly annotationStylesApi = inject(AnnotationStylesApi);
   private readonly decoration: Decoration = inject(Decoration);
+  private readonly fabricAnnotationConverter = inject(FabricAnnotationConverter);
   private readonly fabricAnnotationUtils = inject(FabricAnnotationUtils);
   private readonly objectFactory = inject(ObjectFactory);
   private readonly utilities = inject(Utilities);
@@ -304,13 +308,24 @@ export class ManualCountTakeoffAnnotationToolHandler extends CanvasToolHandler {
 
     const objectsToSave = [...this.objectsToSave];
     this.utilities.moveObjectsToMainCanvas(objectsToSave);
-    this.annotationSaveProcessor.saveAnnotationObjects(objectsToSave, {
-      isNew: !Boolean(tool.addToGroupId),
-      notify: true,
-      context: null,
-      runEnded: !args.continueRun,
-      actionType: tool.addToGroupId ? ActionType.addToRun : ActionType.createGroup,
-    });
+
+    if (this.sharedGraphicalTakeoffFacade.multiPageRunInfo()) {
+      const groupsToSave = this.fabricAnnotationConverter.toAnnotationGroups(objectsToSave);
+
+      this.annotationsApi.setPendingAnnotationGroups(groupsToSave);
+
+      if (!args.continueRun) {
+        this.annotationsApi.commitPendingAnnotationGroupsByMultiPageId(
+          this.sharedGraphicalTakeoffFacade.multiPageRunInfo().multiPageId
+        );
+        this.sharedGraphicalTakeoffFacade.clearMultiPageRunInfo();
+      }
+    } else {
+      this.annotationSaveProcessor.saveAnnotationObjects(objectsToSave, {
+        actionType: tool.addToGroupId ? ActionType.addToRun : ActionType.createGroup,
+      });
+    }
+
     this.resetToolState();
   }
 

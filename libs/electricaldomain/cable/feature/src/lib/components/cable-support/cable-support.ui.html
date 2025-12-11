@@ -3,7 +3,7 @@
     <div *ngIf="support.noOfSupports != undefined && support.noInGrp !== undefined && support.opts !== undefined && support.opts.available"
         style="display: flex; flex-direction: row;">
         <ng-container *transloco="let t">
-            <div class="grp-arrangement-container">
+            <div class="grp-arrangement-container supports-dropdown-container">
                 <label class="cable-label-text arrangement-text-container">{{t('cable.grouping.supports')}}</label>
                 <div class="dropdown-container">
                     <div class="dropdown-input-container" style="flex-direction: column; width: 268px;"
@@ -19,7 +19,7 @@
                     </div>
                 </div>
             </div>
-            <div style="width: 284px; line-height: 33px;">
+            <div class="support-input-text-container">
                 <modus-text-input label="{{t('cable.grouping.supportsPerGroup')}}" read-only="true"
                     class="grp-arrangement-container"
                     value="{{getNumberOfCircuitsPerSupport(support.noOfSupports, support.noInGrp)}}">
