@@ -1,9 +1,12 @@
 import { inject, Injectable } from '@angular/core';
 import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-styles/api';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import {
   ActionType,
+  AnnotationGroup,
   AnnotationGroupType,
   DrawingCount,
+  LengthTakeoffAnnotation,
   LengthTakeoffLineAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
@@ -41,6 +44,7 @@ import { CanvasToolHandler } from './tool.handler';
   providedIn: 'root',
 })
 export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
+  private readonly annotationsApi = inject(AnnotationsApi);
   private readonly annotationQuantityProcessor = inject(AnnotationQuantityProcessor);
   private readonly annotationSaveProcessor = inject(AnnotationSaveProcessor);
   private readonly annotationStylesApi = inject(AnnotationStylesApi);
@@ -442,14 +446,28 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
     const objectsSnapshot = [...this.objectsToSave];
     this.utilities.moveObjectsToMainCanvas(objectsSnapshot);
 
-    this.annotationSaveProcessor.saveAnnotationObjects([...objectsSnapshot], {
-      isNew: !tool.addToGroupId,
-      isAddition: Boolean(tool.addToGroupId),
-      notify: args.notify,
-      context: null,
-      runEnded: !args.continueRun,
-      actionType: tool.addToGroupId ? ActionType.addToRun : ActionType.createGroup,
-    });
+    const isAddition = Boolean(tool.addToGroupId);
+    const isIsometric = this.sharedGraphicalTakeoffFacade.isIsometric();
+
+    if (isIsometric) {
+      const groups = this.fabricAnnotationConverter.toAnnotationGroups(objectsSnapshot);
+      this.sharedGraphicalTakeoffFacade.requestIsoInput(groups[0] as AnnotationGroup<LengthTakeoffAnnotation>);
+    } else if (this.sharedGraphicalTakeoffFacade.multiPageRunInfo()) {
+      const groupsToSave = this.fabricAnnotationConverter.toAnnotationGroups(objectsSnapshot);
+
+      this.annotationsApi.setPendingAnnotationGroups(groupsToSave);
+
+      if (!args.continueRun) {
+        this.annotationsApi.commitPendingAnnotationGroupsByMultiPageId(
+          this.sharedGraphicalTakeoffFacade.multiPageRunInfo().multiPageId
+        );
+        this.sharedGraphicalTakeoffFacade.clearMultiPageRunInfo();
+      }
+    } else {
+      this.annotationSaveProcessor.saveAnnotationObjects([...objectsSnapshot], {
+        actionType: isAddition ? ActionType.addToRun : ActionType.createGroup,
+      });
+    }
 
     this.resetToolState();
     this.canvas.requestRenderAll();

@@ -656,7 +656,11 @@ export class ProjectsComponent implements OnInit {
     }
 
     // Fallback to location field if no address fields
-    return project.location || 'No location specified';
+    if (project.location) {
+      const locationOption = this.locationOptions.find((opt) => opt.value === project.location);
+      if (locationOption) return locationOption.label;
+    }
+    return 'No location specified';
   }
 
   getTagColor(tag: string): string {
@@ -869,8 +873,9 @@ export class ProjectsComponent implements OnInit {
       }
     }
 
-    console.log('onModusDateChange:', field, 'raw:', rawValue, 'converted:', dateValue);
-    this.updateProjectField(field, dateValue);
+    const dateOnly = dateValue.toString().slice(0, 10); // Extract YYYY-MM-DD
+    console.log('\nonModusDateChange:', field, 'raw:', rawValue, 'converted:', dateOnly);
+    this.updateProjectField(field, dateOnly);
   }
 
   onSelectChange(field: string, event: Event): void {

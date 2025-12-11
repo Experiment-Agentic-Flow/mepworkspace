@@ -20,7 +20,7 @@
       [visible]="isMenuVisible && openedMenuThreadId === thread.id"
       (onItemClick)="onMenuItemClick($event)"
       (onHidden)="onMenuHidden()"
-      [closeOnOutsideClick]="true"
+      [hideOnOutsideClick]="true"
       [position]="{ my: 'center', at: 'bottom', offset: '-25 37' }"
       class="dx-tooltip-absolute"
     ></dx-context-menu>
