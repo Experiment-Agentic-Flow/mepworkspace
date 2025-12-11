@@ -694,7 +694,7 @@ describe('ProjectsComponent', () => {
     it('should return correct label for valid project type', () => {
       expect(component.getProjectTypeLabel('pipe')).toBe('Pipe');
       expect(component.getProjectTypeLabel('mechanical')).toBe('Mechanical');
-      expect(component.getProjectTypeLabel('fire-Protection')).toBe('Fire Protection');
+      expect(component.getProjectTypeLabel('fire-protection')).toBe('Fire Protection');
       expect(component.getProjectTypeLabel('hvac')).toBe('HVAC');
       expect(component.getProjectTypeLabel('plumbing')).toBe('Plumbing');
       expect(component.getProjectTypeLabel('electrical')).toBe('Electrical');
