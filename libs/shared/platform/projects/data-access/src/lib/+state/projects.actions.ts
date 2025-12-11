@@ -14,7 +14,7 @@ export const loadProjects = createAction('[Projects] Load Customer Projects');
 
 export const loadProjectsSuccess = createAction(
   '[Projects] Load Customer Projects Success',
-  props<{ projects: any }>()
+  props<{ projects: ProjectResponse[] }>()
 );
 
 export const loadProjectsFailure = createAction(
@@ -22,9 +22,19 @@ export const loadProjectsFailure = createAction(
   props<{ errorMessage: any }>()
 );
 
+export const loadFullyLoadedProjectsSuccess = createAction(
+  '[Projects] Load Fully Loaded Projects Success',
+  props<{ projects: ProjectResponse[] }>()
+);
+
+export const loadFullyLoadedProjectsFailure = createAction(
+  '[Projects] Load Fully Loaded Projects Failure',
+  props<{ error: any }>()
+);
+
 export const setCustomersConnectLicenseId = createAction(
   '[Projects] Set Customers Connect License Id',
-  props<{ accountId: string; }>()
+  props<{ accountId: string }>()
 );
 
 export const setCustomersConnectLicenseIdSuccess = createAction(

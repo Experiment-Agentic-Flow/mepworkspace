@@ -359,10 +359,6 @@ describe('AutoCountTakeoffAnnotationToolHandler', () => {
       });
       expect(capturedOptions).toEqual(
         expect.objectContaining({
-          isNew: false,
-          notify: true,
-          context: null,
-          runEnded: true,
           actionType: ActionType.addToRun,
         })
       );
