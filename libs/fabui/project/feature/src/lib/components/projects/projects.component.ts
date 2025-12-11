@@ -193,7 +193,7 @@ export class ProjectsComponent implements OnInit {
     { value: '', label: 'Please select' },
     { value: 'pipe', label: 'Pipe' },
     { value: 'mechanical', label: 'Mechanical' },
-    { value: 'fire-Protection', label: 'Fire Protection' },
+    { value: 'fire-protection', label: 'Fire Protection' },
     { value: 'hvac', label: 'HVAC' },
     { value: 'plumbing', label: 'Plumbing' },
     { value: 'electrical', label: 'Electrical' },
