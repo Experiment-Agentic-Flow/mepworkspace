@@ -14,10 +14,11 @@ import { DxContextMenuTypes } from 'devextreme-angular/ui/context-menu';
   imports: [CommonModule, DxContextMenuModule, DxTooltipModule],
 })
 export class ConversationsComponent implements OnInit {
-  threads: Array<{ id: string; name: string }> = [];
+  threads: Array<{ id: string; name: string }> = undefined;
   openedMenuThreadId: string | null = null;
   isMenuVisible: boolean = false;
   selectedThreadId: string | null = null;
+  loading: boolean = true;
 
   constructor(
     private sidebarFacade: SidebarFacade,
@@ -28,7 +29,10 @@ export class ConversationsComponent implements OnInit {
   ngOnInit(): void {
     this.sidebarFacade.loadThreads();
     this.sidebarFacade.threads$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((threads) => {
-      this.threads = threads;
+      if (threads) {
+        this.threads = threads;
+      }
+      this.loading = false;
     });
 
     this.sidebarFacade.openThread$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((id) => {
