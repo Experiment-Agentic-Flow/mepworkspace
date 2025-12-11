@@ -51,8 +51,10 @@ import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { AddDrawingsAutoRenameCheckboxComponent } from './components/add-drawings-auto-rename-checkbox/add-drawings-auto-rename-checkbox.component';
 import { AddDrawingsWithoutConnectComponent } from './components/add-drawings-without-connect/add-drawings-without-connect.component';
 import { AddDrawingsComponent } from './components/add-drawings/add-drawings.component';
+import { AiSchedulesListComponent } from './components/ai-schedules-list/ai-schedules-list.component';
 import { AutomateSearchCategoryComponent } from './components/automate-search-category/automate-search-category.component';
 import { ConnectDrawingsDropdownFoldersComponent } from './components/connect-drawings-folder-dropdown/connect-drawings-folders-dropdown.component';
+import { ConnectDrawingsSyncMenuComponent } from './components/connect-drawings-sync-menu/connect-drawings-sync-menu.component';
 import { DownloadDrawingsComponent } from './components/download-drawings/download-drawings.component';
 import { DrawingFileUploaderComponent } from './components/drawing-file-uploader/drawing-file-uploader.component';
 import { DrawingGridComponent } from './components/drawing-grid/drawing-grid.component';
@@ -83,7 +85,6 @@ import { VersionDrawingsSelectionGridComponent } from './components/version-draw
 import { VersionDrawingsComponent } from './components/version-drawings/version-drawings.component';
 import { DrawingComponent } from './containers/drawing/drawing.component';
 import { featureScopeFactory } from './transloco.scope';
-import { AiSchedulesListComponent } from './components/ai-schedules-list/ai-schedules-list.component';
 
 export const drawingRoutes: Route[] = [
   { path: '', component: DrawingComponent, canActivate: [canActivateWithValidAuthentication] },
@@ -139,6 +140,7 @@ export const drawingRoutes: Route[] = [
     SharedUserInterfaceMepSnackbarModule,
     AiSchedulesListComponent,
     AddDrawingsAutoRenameCheckboxComponent,
+    ConnectDrawingsSyncMenuComponent,
     DownloadDrawingsComponent,
     DrawingFullNameCellTemplateComponent,
     DrawingFullNamePipe,

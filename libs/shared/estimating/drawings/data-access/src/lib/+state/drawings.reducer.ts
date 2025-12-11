@@ -3,6 +3,7 @@ import {
   ConvertedDrawingStatus,
   Drawing,
   DrawingOverlay,
+  DrawingPatch,
   DrawingsSelection,
   DrawingsSelectionOptions,
   RenameDrawingContext,
@@ -45,6 +46,7 @@ import {
   getDrawingsWithAnnotationsSuccess,
   loadDrawings,
   nextDrawingSuccess,
+  patchDrawing,
   previousDrawingSuccess,
   realignDrawingOverlay,
   realignDrawingOverlayError,
@@ -452,6 +454,18 @@ const reducer = createReducer(
       selectedId,
       previousSelectedIds,
       nextSelectedIds,
+    };
+  }),
+  on(patchDrawing, (state, action) => {
+    const changes = [
+      {
+        drawingId: action.drawingId,
+        changes: Object.entries(action.patch).map(([key, value]) => ({ property: key as keyof DrawingPatch, value })),
+      },
+    ];
+    return {
+      ...state,
+      drawingsList: setProperties(state.drawingsList, changes),
     };
   }),
   on(editDrawingNameAndNumberSuccess, (state, action) => {

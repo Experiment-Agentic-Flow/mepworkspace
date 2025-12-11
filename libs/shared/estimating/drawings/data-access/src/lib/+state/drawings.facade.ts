@@ -6,6 +6,7 @@ import {
   DocumentToConvert,
   Drawing,
   DrawingOverlay,
+  DrawingPatch,
   DrawingsSelection,
   DrawingsSelectionOptions,
   Legend,
@@ -43,6 +44,7 @@ import {
   getDrawingsWithAnnotations,
   loadDrawings,
   nextDrawing,
+  patchDrawing,
   previousDrawing,
   realignDrawingOverlay,
   refreshDrawings,
@@ -285,6 +287,15 @@ export class DrawingsFacade {
 
   selectNextSelectedDrawing() {
     this.store.dispatch(selectNextSelectedDrawing());
+  }
+
+  patchDrawing(drawingId: string, patch: DrawingPatch) {
+    this.store.dispatch(
+      patchDrawing({
+        drawingId,
+        patch,
+      })
+    );
   }
 
   editDrawingMatrix(drawingId: string, matrix: TransformMatrix) {
