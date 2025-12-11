@@ -83,7 +83,7 @@ export class TakeoffAuditTrailGridContextMenuDefinition {
       text: this.translocoService.translate('estimateTakeoffFeature.typicalItemsGrid.contextMenuText'),
       action: 'delete',
       items: [this.addToTypical(selectedRows)],
-      disabled: selectedRows.length <= 0,
+      disabled: !this.toolbarHelper.canAddToTypical(selectedRows),
     };
   }
 
@@ -96,7 +96,7 @@ export class TakeoffAuditTrailGridContextMenuDefinition {
       text: '', // Not used when customComponent is present
       action: 'addToTypical',
       items: [],
-      disabled: !this.toolbarHelper.canAddToTypical(selectedRows),
+      disabled: false,
       customComponent: TypicalContextMenuComponent,
       customComponentInputs: {
         itemIdsToAdd: itemIds,

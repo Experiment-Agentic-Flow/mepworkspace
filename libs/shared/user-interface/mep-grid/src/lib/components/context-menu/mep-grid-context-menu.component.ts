@@ -42,6 +42,21 @@ export class MepGridContextMenuComponent<T> implements AfterViewInit, OnDestroy 
     this.menuItemClicked.emit({ action });
   }
 
+  onParentMenuItemClicked(event: Event, menuItem: MepGridContextMenu<T>): void {
+    // Prevent event propagation to stop the menu from closing
+    // when clicking on items with children
+    if (menuItem.items && menuItem.items.length > 0) {
+      event.stopPropagation();
+    }
+  }
+
+  onCustomComponentContainerClicked(event: Event): void {
+    // Prevent event propagation to stop the menu from closing
+    // when interacting with custom components
+    // The menu will only close if the custom component emits an output
+    event.stopPropagation();
+  }
+
   /**
    * Dynamically load custom components into their containers
    */
@@ -70,7 +85,11 @@ export class MepGridContextMenuComponent<T> implements AfterViewInit, OnDestroy 
               Object.entries(menuOption.customComponentOutputs).forEach(([key, handler]) => {
                 const output = componentRef.instance[key];
                 if (output?.subscribe) {
-                  output.pipe(takeUntilDestroyed()).subscribe(handler);
+                  output.pipe(takeUntilDestroyed()).subscribe((value: any) => {
+                    handler(value);
+                    // Emit menuItemClicked to trigger menu closure when custom component emits
+                    this.menuItemClicked.emit({ action: menuOption.action });
+                  });
                 }
               });
             }
@@ -109,7 +128,11 @@ export class MepGridContextMenuComponent<T> implements AfterViewInit, OnDestroy 
                   Object.entries(submenuOption.customComponentOutputs).forEach(([key, handler]) => {
                     const output = componentRef.instance[key];
                     if (output?.subscribe) {
-                      output.pipe(takeUntilDestroyed()).subscribe(handler);
+                      output.pipe(takeUntilDestroyed()).subscribe((value: any) => {
+                        handler(value);
+                        // Emit menuItemClicked to trigger menu closure when custom component emits
+                        this.menuItemClicked.emit({ action: submenuOption.action });
+                      });
                     }
                   });
                 }
