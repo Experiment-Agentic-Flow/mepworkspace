@@ -25,6 +25,7 @@ import {
 } from '@trimble-oss/moduswebcomponents-angular';
 import { DxDataGridModule } from 'devextreme-angular';
 import { ModalComponent } from '../../../../../../shared/feature/src/lib/components/modal/modal.component';
+import { ModusWcDateFormatPipe } from '../../../../../../shared/util/src/lib/pipes/modus-wc-date.pipe';
 
 // Select options interfaces
 interface SelectOption {
@@ -53,7 +54,9 @@ interface SelectOption {
     ModusWcDate,
     ModusWcNumberInput,
     DxDataGridModule,
+	ModusWcDateFormatPipe,
   ],
+  providers: [ ModusWcDateFormatPipe ],
   templateUrl: './projects-demo.component.html',
   styleUrls: ['./projects-demo.component.scss'],
 })
@@ -99,6 +102,10 @@ export class ProjectsDemoComponent implements OnInit {
   showCreateModal = signal(false);
   activeTab = signal<'quick' | 'advanced'>('quick');
   openAccordions = signal<Set<string>>(new Set(['project-identification'])); // First section open by default
+
+  //--- handle this in settings/preferences later...
+  datePickerFormat       = signal<'dd-mm-yyyy' | 'dd/mm/yyyy' | 'yyyy-mm-dd' | 'yyyy/mm/dd'>('dd/mm/yyyy');
+  datePickerWeekStartDay = signal<'sunday' | 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday'>('monday');
 
   newProject = signal<Partial<Project>>({
     name: '',
@@ -251,7 +258,8 @@ export class ProjectsDemoComponent implements OnInit {
 
   constructor(
     public dataAccessFacade: DataAccessFacade,
-    private router: Router
+    private router: Router,
+	private modusWcDateFormatPipe: ModusWcDateFormatPipe
   ) {
     this.dataAccessFacade.setSandboxMode(true); // Enable sandbox (WIP/testing) mode
     this.dataAccessFacade.setMockDataMode(true); // Mock data (rather than real API endpoints)
@@ -848,34 +856,16 @@ export class ProjectsDemoComponent implements OnInit {
   }
 
   onModusDateChange(field: string, event: any): void {
-    // inputChange event wraps native input event in detail property
-    // The actual value is on event.detail.target.value
-    const rawValue = event.detail?.target?.value ?? event.target?.value ?? event.detail;
 
-    // Convert to ISO 8601 string format for consistent API communication
-    let dateValue: string | Date | undefined;
+	//--- formatted according to datePickerFormat
+	let dateInputValue: string = event.detail.target.value;
 
-    if (rawValue) {
-      // If rawValue is already a Date object, convert to ISO string
-      if (rawValue instanceof Date) {
-        dateValue = rawValue.toISOString();
-      }
-      // If it's a string, parse it and convert to ISO string
-      else if (typeof rawValue === 'string') {
-        const parsedDate = new Date(rawValue);
-        // Validate the date is valid
-        if (!isNaN(parsedDate.getTime())) {
-          dateValue = parsedDate.toISOString();
-        } else {
-          console.warn(`Invalid date format received for ${field}:`, rawValue);
-          dateValue = undefined;
-        }
-      }
-    }
+	//--- convert from date picker format to ISO8601
+	let dateISO: string = this.modusWcDateFormatPipe.transform(dateInputValue, this.datePickerFormat(), 'iso8601');
+	this.updateProjectField(field, dateISO);
 
-    const dateOnly = dateValue.toString().slice(0, 10); // Extract YYYY-MM-DD
-    console.log('\nonModusDateChange:', field, 'raw:', rawValue, 'converted:', dateOnly);
-    this.updateProjectField(field, dateOnly);
+	console.log('onModusDateChange:', dateInputValue, '->', dateISO);
+  
   }
 
   onSelectChange(field: string, event: Event): void {
