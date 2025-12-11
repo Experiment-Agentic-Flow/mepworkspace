@@ -26,7 +26,7 @@ import { CommonHeaderCellTemplatesComponent } from './components/mep-grid/templa
 import { ContentHostDirective } from './components/mep-grid/templates/content-host.directive';
 import { MEPTemplateDirective } from './components/mep-grid/templates/mep-template.directive';
 import { featureScopeFactory } from './transloco.scope';
-import { SharedEstimatingUserInterfaceNotificationsModule } from './shared-user-interface-notifications.module';
+import { SharedUserInterfaceMepGridNotificationsModule } from './shared-user-interface-mep-grid-notifications.module';
 
 @NgModule({
   imports: [
@@ -45,7 +45,7 @@ import { SharedEstimatingUserInterfaceNotificationsModule } from './shared-user-
     DxTooltipModule,
     GridItemsCountComponent,
     GridFiltersCountComponent,
-    SharedEstimatingUserInterfaceNotificationsModule
+    SharedUserInterfaceMepGridNotificationsModule
   ],
   declarations: [
     MEPGridComponent,

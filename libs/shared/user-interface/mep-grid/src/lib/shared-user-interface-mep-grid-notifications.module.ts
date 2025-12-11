@@ -12,4 +12,4 @@ import { MEPCellNotificationDirective } from './components/mep-grid/templates/me
   ],
   providers: [ ],
 })
-export class SharedEstimatingUserInterfaceNotificationsModule { }
+export class SharedUserInterfaceMepGridNotificationsModule { }
