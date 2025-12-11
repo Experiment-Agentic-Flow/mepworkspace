@@ -43,9 +43,15 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
       return undefined;
     }
 
-    const group = takeoffInProgress.isLinkToEstimatingStep
+    let group = takeoffInProgress.isLinkToEstimatingStep
       ? this.annotationsApi.selectedAnnotationGroups()[0]
       : this.currentAnnotation();
+
+    if (group == null && this.isMultiPageRunInProgress()) {
+      const pendingGroups = Object.values(this.pendingGroups());
+      group = pendingGroups[pendingGroups.length - 1];
+    }
+
     if (!group?.annotations) {
       return undefined;
     }
@@ -91,6 +97,8 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
 
   multiPageRunInfo$ = this.sharedGraphicalTakeoffFacade.multiPageRunInfo$;
   multiPageRunInfo = this.sharedGraphicalTakeoffFacade.multiPageRunInfo;
+
+  pendingGroups = this.annotationsApi.pendingAnnotationGroups;
 
   isMultiPageRunInProgress$ = this.sharedGraphicalTakeoffFacade.isMultiPageRunInProgress$;
   isMultiPageRunInProgress = this.sharedGraphicalTakeoffFacade.isMultiPageRunInProgress;

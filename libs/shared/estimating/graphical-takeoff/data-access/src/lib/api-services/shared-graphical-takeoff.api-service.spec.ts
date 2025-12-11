@@ -38,6 +38,7 @@ describe('SharedGraphicalTakeoffApiService', () => {
         return of(undefined);
       },
       selectedAnnotationGroups: signal([]),
+      pendingAnnotationGroups: signal({}),
     });
 
     annotationQuantityProcessor = MockService(AnnotationQuantityProcessor);
@@ -114,6 +115,11 @@ describe('SharedGraphicalTakeoffApiService', () => {
     expect(api.takeoffInProgress).toBe(sharedGraphicalTakeoffFacade.takeoffInProgress);
   });
 
+  it('pendingGroups should be annotationsApi.pendingAnnotationGroups', () => {
+    const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+    expect(api.pendingGroups).toBe(annotationsApi.pendingAnnotationGroups);
+  });
+
   describe('takeoffInProgressQty', () => {
     it('if takeoff is NOT in progress, should return undefined', () => {
       jest.spyOn(sharedGraphicalTakeoffFacade, 'takeoffInProgress').mockImplementation(signal(undefined));
@@ -167,6 +173,34 @@ describe('SharedGraphicalTakeoffApiService', () => {
           const api = TestBed.inject(SharedGraphicalTakeoffApiService);
           expect(api.takeoffInProgressQty()).toBeUndefined();
         });
+
+        it('should return quantities from pending groups if group is null and multi-page run is in progress', () => {
+          jest
+            .spyOn(sharedGraphicalTakeoffFacade, 'takeoffInProgress')
+            .mockImplementation(signal({ isLinkToEstimatingStep: true } as TakeoffInProgress));
+          jest.spyOn(sharedGraphicalTakeoffFacade, 'isMultiPageRunInProgress').mockImplementation(signal(true));
+          jest.spyOn(annotationsApi, 'currentAnnotation$', 'get').mockReturnValue(of(undefined));
+          jest.spyOn(annotationsApi, 'selectedAnnotationGroups').mockImplementation(signal([]));
+
+          const pendingGroup1 = { id: 'pending-1', annotations: [{ id: 'p1' }] } as AnnotationGroup;
+          const pendingGroup2 = { id: 'pending-2', annotations: [{ id: 'p2' }] } as AnnotationGroup;
+          jest.spyOn(annotationsApi, 'pendingAnnotationGroups').mockImplementation(
+            signal({
+              'pending-1': pendingGroup1,
+              'pending-2': pendingGroup2,
+            })
+          );
+
+          jest.spyOn(annotationQuantityProcessor, 'getGroupQuantities').mockImplementation((group) => {
+            if (group === pendingGroup2) {
+              return { countedCount: 7 } as Quantities;
+            }
+            return undefined;
+          });
+
+          const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+          expect(api.takeoffInProgressQty()).toEqual({ countedCount: 7 } as Quantities);
+        });
       });
 
       describe('if NOT in link to estimating step (draw new)', () => {
@@ -207,6 +241,34 @@ describe('SharedGraphicalTakeoffApiService', () => {
 
           const api = TestBed.inject(SharedGraphicalTakeoffApiService);
           expect(api.takeoffInProgressQty()).toBeUndefined();
+        });
+
+        it('should return quantities from pending groups if current group is null and multi-page run is in progress', () => {
+          jest
+            .spyOn(sharedGraphicalTakeoffFacade, 'takeoffInProgress')
+            .mockImplementation(signal({ isLinkToEstimatingStep: false } as TakeoffInProgress));
+          jest.spyOn(sharedGraphicalTakeoffFacade, 'isMultiPageRunInProgress').mockImplementation(signal(true));
+          jest.spyOn(annotationsApi, 'currentAnnotation$', 'get').mockReturnValue(of(undefined));
+          jest.spyOn(annotationsApi, 'selectedAnnotationGroups').mockImplementation(signal([]));
+
+          const pendingGroup1 = { id: 'pending-1', annotations: [{ id: 'p1' }] } as AnnotationGroup;
+          const pendingGroup2 = { id: 'pending-2', annotations: [{ id: 'p2' }] } as AnnotationGroup;
+          jest.spyOn(annotationsApi, 'pendingAnnotationGroups').mockImplementation(
+            signal({
+              'pending-1': pendingGroup1,
+              'pending-2': pendingGroup2,
+            })
+          );
+
+          jest.spyOn(annotationQuantityProcessor, 'getGroupQuantities').mockImplementation((group) => {
+            if (group === pendingGroup2) {
+              return { countedCount: 10 } as Quantities;
+            }
+            return undefined;
+          });
+
+          const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+          expect(api.takeoffInProgressQty()).toEqual({ countedCount: 10 } as Quantities);
         });
       });
     });

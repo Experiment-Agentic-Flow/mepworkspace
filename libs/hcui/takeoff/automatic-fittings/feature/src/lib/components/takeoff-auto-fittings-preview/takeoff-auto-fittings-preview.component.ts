@@ -17,7 +17,7 @@ import { cloneDeep } from 'lodash';
   templateUrl: './takeoff-auto-fittings-preview.component.html',
   styleUrls: ['./takeoff-auto-fittings-preview.component.scss'],
   providers: [TakeoffAutoFittingsGridColumnDefinition],
-  standalone: false
+  standalone: false,
 })
 export class TakeoffAutoFittingsPreviewComponent implements OnInit, OnDestroy {
   gridOptions: MEPGridOptions;
@@ -53,8 +53,6 @@ export class TakeoffAutoFittingsPreviewComponent implements OnInit, OnDestroy {
           };
           const solutionsToDisplay: Partial<EstimateLineItem>[] = cloneDeep(solutions);
           this.gridOptions.dataSource = [...solutionsToDisplay.reverse(), itemDetail];
-        } else {
-          this.gridOptions.dataSource = [];
         }
       });
   }
