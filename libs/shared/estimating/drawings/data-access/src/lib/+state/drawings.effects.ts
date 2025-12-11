@@ -6,6 +6,7 @@ import { DocumentToConvert, DrawingsSelectionOptions } from '@hcworkspace/shared
 import { SHARED_ESTIMATING_DRAWINGS_CONFIG } from '@hcworkspace/shared/estimating/drawings/tokens';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { Logger } from '@hcworkspace/shared/utilities/logger';
 import { TranslocoService } from '@jsverse/transloco';
 import { Actions, OnInitEffects, createEffect, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
@@ -68,6 +69,9 @@ import {
   lowPriorityRefreshDrawings,
   nextDrawing,
   nextDrawingSuccess,
+  patchDrawing,
+  patchDrawingError,
+  patchDrawingSuccess,
   previousDrawing,
   previousDrawingSuccess,
   realignDrawingOverlay,
@@ -121,9 +125,10 @@ export class DrawingsEffects implements OnInitEffects {
     private drawingsFacade: DrawingsFacade,
     private drawingsService: DrawingsService,
     private estimatesApi: EstimatesApi,
+    private logger: Logger,
+    private mepToastService: MepToastService,
     private notificationsDotnetCoreService: NotificationsDotnetCoreService,
     private store: Store<any>,
-    private mepToastService: MepToastService,
     private translocoService: TranslocoService,
     private trimbleConversionPageReviewer: TrimbleConversionPageReviewer,
     private trimbleConversionService: TrimbleConversionService
@@ -447,6 +452,29 @@ export class DrawingsEffects implements OnInitEffects {
           })
         );
       })
+    )
+  );
+
+  patchDrawing$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(patchDrawing),
+      mergeMap(({ drawingId, patch }) => {
+        return this.drawingsService.patchDrawing(drawingId, patch).pipe(
+          map(() => patchDrawingSuccess()),
+          catchError(() => {
+            this.logger.error(`Failed to patch drawing ${drawingId}`);
+            return of(patchDrawingError());
+          })
+        );
+      })
+    )
+  );
+
+  patchDrawingError$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(patchDrawingError),
+      filter(() => Boolean(this.drawingsFacade.allActiveDrawings()[0]?.estimateId)),
+      map(() => refreshDrawings({ estimateId: this.drawingsFacade.allActiveDrawings()[0].estimateId }))
     )
   );
 

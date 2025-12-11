@@ -3,6 +3,7 @@ import {
   DocumentToConvert,
   Drawing,
   DrawingOverlay,
+  DrawingPatch,
   DrawingsSelection,
   Legend,
   RenameDrawingContext,
@@ -240,6 +241,13 @@ export const editMultipleDrawingsScale = createAction(
 export const editMultipleDrawingsScaleSuccess = createAction('[Drawings] Edit Multiple Drawings Scale Success');
 
 export const editMultipleDrawingsScaleError = createAction('[Drawings] Edit Multiple Drawings Scale Error');
+
+export const patchDrawing = createAction(
+  '[Drawings] Patch Drawing',
+  props<{ drawingId: string; patch: DrawingPatch }>()
+);
+export const patchDrawingSuccess = createAction('[Drawings] Patch Drawing Success');
+export const patchDrawingError = createAction('[Drawings] Patch Drawing Error');
 
 export const editDrawingMatrix = createAction(
   '[Drawings] Edit Drawing Matrix',

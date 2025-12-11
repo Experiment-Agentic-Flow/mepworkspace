@@ -171,6 +171,15 @@
       "cannotDeleteDrawing": "You cannot delete the selected drawing(s) because there are takeoffs or annotations already associated with one or more of the selected drawings. Please delete all annotations from the drawing in order to delete the drawing"
     },
     "setScale": "Set Scale",
+    "connectSync": {
+      "uploadIndividualDrawingsToConnect": "Upload individual drawings to Trimble Connect",
+      "importingMultiPagePdfsResultsInSeparateDrawings": "Importing multi-page PDFs results in separate drawings. By adding individual drawings back into Trimble Connect, you can organize them into different folders.",
+      "totalCountDrawingWillBeUploaded": "{{ totalCount }} drawings will be uploaded.",
+      "allDrawingsAreAlreadyIndividuallyInConnect": "All drawings are already individually uploaded to the Trimble Connect project.",
+      "doneCountOutOfTotalCountUploaded": "{{ doneCount }} out of {{ totalCount }} have been uploaded.",
+      "totalCountUploaded": "{{ totalCount }} have been uploaded.",
+      "failCountFailedToUpload": "{{ failCount }} have failed to upload."
+    },
     "versionDrawings": "Version Drawings",
     "cannotSetScaleMultipleDrawings": {
       "message": "You cannot set the scale for the selected drawing(s) because there are takeoffs or annotations already associated with one or more of the selected drawings. Please unselect the drawings that contain annotations in order to set the scale for multiple drawings",
@@ -256,9 +265,9 @@
     "title": "Scan schedules",
     "description": "Select an uploaded drawing and highlight the schedules to automatically count items. Scanned schedules can be utilized to create Auto Count items via Auto takeoff.",
     "processSchedulesButtonText": "Done"
-  }, 
+  },
   "scheduleCategories": {
-   "communications": "Communications",
+    "communications": "Communications",
     "conduitsAndRaceways": "Conduits and Raceways",
     "controlsAndSensors": "Controls and Sensors",
     "dampers": "Dampers",
