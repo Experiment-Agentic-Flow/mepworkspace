@@ -25,6 +25,7 @@ import {
 } from '@trimble-oss/moduswebcomponents-angular';
 import { DxDataGridModule } from 'devextreme-angular';
 import { ModalComponent } from '../../../../../../shared/feature/src/lib/components/modal/modal.component';
+import { ModusWcDateFormatPipe } from '../../../../../../shared/util/src/lib/pipes/modus-wc-date.pipe';
 
 // Select options interfaces
 interface SelectOption {
@@ -53,7 +54,9 @@ interface SelectOption {
     ModusWcDate,
     ModusWcNumberInput,
     DxDataGridModule,
+	ModusWcDateFormatPipe,
   ],
+  providers: [ ModusWcDateFormatPipe ],
   templateUrl: './projects.component.html',
   styleUrls: ['./projects.component.scss'],
 })
@@ -100,7 +103,8 @@ export class ProjectsComponent implements OnInit {
   activeTab = signal<'quick' | 'advanced'>('quick');
   openAccordions = signal<Set<string>>(new Set(['project-identification'])); // First section open by default
 
-  datePickerFormat = signal<'dd-mm-yyyy' | 'dd/mm/yyyy' | 'yyyy-mm-dd' | 'yyyy/mm/dd'>('dd/mm/yyyy');
+  datePickerFormat       = signal<'dd-mm-yyyy' | 'dd/mm/yyyy' | 'yyyy-mm-dd' | 'yyyy/mm/dd'>('dd/mm/yyyy');
+  datePickerWeekStartDay = signal<'sunday' | 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday'>('monday');
 
   newProject = signal<Partial<Project>>({
     name: '',
@@ -253,7 +257,8 @@ export class ProjectsComponent implements OnInit {
 
   constructor(
     public dataAccessFacade: DataAccessFacade,
-    private router: Router
+    private router: Router,
+	private modusWcDateFormatPipe: ModusWcDateFormatPipe
   ) {
     this.dataAccessFacade.resetSandboxMode(); // Disable sandbox (WIP/testing) mode
     this.dataAccessFacade.resetMockDataMode(); // Call real API endpoints (rather than mock data)
@@ -278,95 +283,6 @@ export class ProjectsComponent implements OnInit {
       this.closeCreateModal();
     });
   }
-
-
-  //--- date helper methods for modus date picker
-  //--- move to shared utils later
-
-  parseDatePickerDate(value: string): Date | null {
-	var _a: any;
-	if (!value) {
-		return null;
-	}
-	let yearStr: string = '', monthStr: string = '', dayStr: string = '';
-	const separator = ((_a = this.datePickerFormat()) === null || _a === void 0 ? void 0 : _a.includes('/')) ? '/' : '-';
-	const parts = value.split(separator);
-	if (parts.length !== 3) {
-		return null;
-	}
-	if (this.datePickerFormat() === 'dd-mm-yyyy' || this.datePickerFormat() === 'dd/mm/yyyy') {
-		[dayStr, monthStr, yearStr] = parts;
-	}
-	if (this.datePickerFormat() === 'yyyy-mm-dd' || this.datePickerFormat() === 'yyyy/mm/dd') {
-		[yearStr, monthStr, dayStr] = parts;
-	}
-	if (yearStr.length === 0 || monthStr.length === 0 || dayStr.length === 0) {
-		return null;
-	}
-	const year = Number(yearStr);
-	const month = typeof monthStr === 'number' ? monthStr : Number(monthStr) - 1;
-	const day = Number(dayStr);
-	if (Number.isNaN(year) || Number.isNaN(month) || Number.isNaN(day)) {
-		return null;
-	}
-	const currentDate = new Date();
-	const date = new Date(year, month, day, currentDate.getHours(), currentDate.getMinutes(), currentDate.getSeconds(), currentDate.getMilliseconds());
-	if (date.getFullYear() !== year ||
-		date.getMonth() !== month ||
-		date.getDate() !== day) {
-		return null;
-	}
-	return this.cloneDate(date);
-  }
-
-  isISOString(val: string): boolean {
-	const d = new Date(val);
-	return !Number.isNaN(d.valueOf()) && d.toISOString() === val;
-  }
-
-  formatDatePickerDate(pDate: Date | string): string {
-	let cdate: Date;
-	if (pDate instanceof Date && !isNaN(pDate.getTime())) {
-		cdate = this.cloneDate(pDate);
-	}
-	if ( this.isISOString(pDate as string) ) {
-		cdate = this.dateISO8601ToLocal(pDate as string);
-	}
-	if (!(cdate instanceof Date) || isNaN(cdate.getTime())) {
-		return ``;
-	}
-	const year  = cdate.getFullYear();
-	const month = (cdate.getMonth() + 1).toString().padStart(2, '0');
-	const day   = cdate.getDate().toString().padStart(2, '0');
-	switch ( this.datePickerFormat() ) {
-		case 'dd-mm-yyyy':
-			return `${day}-${month}-${year}`;
-		case 'dd/mm/yyyy':
-			return `${day}/${month}/${year}`;
-		case 'yyyy/mm/dd':
-			return `${year}/${month}/${day}`;
-		case 'yyyy-mm-dd':
-			return `${year}-${month}-${day}`;
-		default:
-			return ``;
-	}
-  }
-
-  cloneDate(date: Date): Date {
-	return new Date(date.getFullYear(), date.getMonth(), date.getDate(), date.getHours(), date.getMinutes(), date.getSeconds(), date.getMilliseconds());
-  }
-
-  dateLocalToISO8601(date: Date): string {
-	return this.cloneDate(date).toISOString();
-  }
-
-  dateISO8601ToLocal(dateString: string | Date): Date {
-	if (dateString instanceof Date) { return dateString; }
-	return new Date(dateString);
-  }
-
-  //--- end date helper methods
-
 
   ngOnInit(): void {
     // Load projects
@@ -939,15 +855,12 @@ export class ProjectsComponent implements OnInit {
 	//--- formatted according to datePickerFormat
 	let dateInputValue: string = event.detail.target.value;
 
-	//--- parse to Date object
-	let dateObject: Date | null = this.parseDatePickerDate(dateInputValue);
-	this.updateProjectField(field, (dateObject instanceof Date) ? this.dateLocalToISO8601(dateObject!) : '');
+	//--- convert from date picker format to ISO8601
+	let dateISO: string = this.modusWcDateFormatPipe.transform(dateInputValue, this.datePickerFormat(), 'iso8601');
+	this.updateProjectField(field, dateISO);
 
-	console.log('input value:', dateInputValue);
-	console.log('parsed date:', dateObject);
-	console.log('ISO formatted:', this.dateLocalToISO8601(dateObject!));
-	console.log('ISO to local date:', this.dateISO8601ToLocal(this.dateLocalToISO8601(dateObject!)));
-
+	console.log('onModusDateChange:', dateInputValue, '->', dateISO);
+  
   }
 
   onSelectChange(field: string, event: Event): void {
