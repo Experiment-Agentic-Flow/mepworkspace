@@ -49,7 +49,7 @@ export class HcuiWbsApiService implements HcuiWbsApi, OnDestroy {
     return this.wbsFacade.getCompanyCategoriesWithoutTier(region, availableIndustries);
   }
 
-  getRegionalWbsReferenceDataByTierAndIndustry(wbsTreeFilter: WbsTreeFilter): Observable<WbsReferenceData[]> {
+  getFilteredWbsReferenceData(wbsTreeFilter: WbsTreeFilter): Observable<WbsReferenceData[]> {
     return this.wbsFacade.getRegionalWbsReferenceDataByTierAndIndustry(wbsTreeFilter);
   }
 

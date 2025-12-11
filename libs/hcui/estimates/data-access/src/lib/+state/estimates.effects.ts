@@ -26,7 +26,7 @@ import {
   stopSignalRHub,
   switchMapHubToAction,
 } from 'ngrx-signalr-core';
-import { EMPTY, forkJoin, merge, of } from 'rxjs';
+import { EMPTY, merge, of } from 'rxjs';
 import { catchError, filter, first, map, mapTo, mergeMap, switchMap, withLatestFrom } from 'rxjs/operators';
 import * as HcuiEstimateActions from './estimates.actions';
 import { HcuiEstimatesFacade } from './estimates.facade';
@@ -46,6 +46,8 @@ export const ngrxSignalr = {
 
 @Injectable()
 export class HcuiEstimatesEffects extends EstimatesEffects {
+  private readonly REQUIRED_WBS_TREE_NAMES = ['WorkBreakdown5', 'WorkBreakdown6'];
+
   private readonly sagaHubUrl: Signal<string> = computed(() => {
     return this.estimateDataSagaHub.url;
   });
@@ -288,8 +290,8 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
             const estimateWithUpdatedName = { ...selectedEstimate, name: estimateName };
             const estimateToCreate = this.createEstimateToCopy(estimateWithUpdatedName, transactionId);
 
-            const hasWbs1AndWbs2Trees = estimateToCreate.estimateViewModel.workBreakdownTreeList.some(
-              (tree) => tree.name === 'WorkBreakdown5' || tree.name === 'WorkBreakdown6'
+            const hasWbs1AndWbs2Trees = estimateToCreate.estimateViewModel.workBreakdownTreeList.some((tree) =>
+              this.REQUIRED_WBS_TREE_NAMES.includes(tree.name as any)
             );
 
             if (hasWbs1AndWbs2Trees) {
@@ -303,16 +305,16 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
               tier: Tier.Pro,
             };
 
-            // Retrieve WBS1 and WBS2 reference data for estimates that do not have them
-            return this.wbsApi.getRegionalWbsReferenceDataByTierAndIndustry(wbsFilter).pipe(
+            // Retrieve WBS reference data for estimates that do not have them
+            return this.wbsApi.getFilteredWbsReferenceData(wbsFilter).pipe(
               map((wbsReferenceData) => {
-                const wbs1 = wbsReferenceData.find((wbs) => wbs.treeName === 'WorkBreakdown5');
-                const wbs2 = wbsReferenceData.find((wbs) => wbs.treeName === 'WorkBreakdown6');
+                const requiredWbsTrees = wbsReferenceData
+                  .filter((wbs) => this.REQUIRED_WBS_TREE_NAMES.includes(wbs.treeName))
+                  .map((wbs) => ({ id: wbs.treeId, name: wbs.treeName, color: wbs.color }));
 
                 estimateToCreate.estimateViewModel.workBreakdownTreeList = [
                   ...estimateToCreate.estimateViewModel.workBreakdownTreeList,
-                  { id: wbs1.treeId, name: wbs1.treeName, color: wbs1.color },
-                  { id: wbs2.treeId, name: wbs2.treeName, color: wbs2.color }
+                  ...requiredWbsTrees,
                 ];
 
                 this.estimatesFacade.setEstimateToCreateForCopy(estimateToCreate);
