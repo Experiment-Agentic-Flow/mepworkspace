@@ -32,7 +32,7 @@ export class ModusWcDateFormatPipe implements PipeTransform {
 	}
 
 	pickerToIso(value: string, format: string): string {
-		var _a: any;
+		let _a: any;
 		if (!value) {
 			return ``;
 		}
