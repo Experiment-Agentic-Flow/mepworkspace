@@ -456,13 +456,13 @@
     "LaborUnit": "1",
     "DiscountMultiplier": "1.000",
     "NetPrice": "9.99",
-    "TotalPrice": "150.65",
-    "TotalLabor": "33.930",
+    "TotalPrice": "89.31",
+    "TotalLabor": "20.115",
     "Origin": "Manual",
     "Source": "Estimate Items",
     "Measure": "L",
     "Drawing": "SinglePage",
-    "Length": "15.08",
+    "Length": "8.94",
     "Count": ""
   }
 ]

@@ -182,7 +182,7 @@ namespace hcui_e2e.Helpers.AssertHelper
     {
       var assertionFailures = new List<string>();
 
-      int[] xyCoords = { 0, 0, 400, 0 };
+      int[] xyCoords = { 0, 0, 500, 0 };
 
       void AddFailure(string propertyName, string expected, string actual)
       {
@@ -712,7 +712,7 @@ namespace hcui_e2e.Helpers.AssertHelper
       }
     }
 
-    public void VerifyCompanyValuesAreUpdatedWithUserValuesInSummmary(string regionIndustry, EstimateLineItemData userValueData)
+    public void VerifyCompanyValuesAreUpdatedWithUserValuesInSummmary(string regionIndustry, EstimateLineItemData userValueData, bool scrollRequired = false)
     {
       AssertHelper_SummaryGrid(userValueData, 0);
       Assert.Equal(userValueData.TotalPriceInFooter, _summaryPage.ReturnTotalPriceInFooter());
