@@ -204,4 +204,90 @@ export class TakeoffAuditTrailGridToolbarHelperService {
 
     return 'ValidSelectionForChangeWorkBreakdown';
   }
+
+  /**
+   * Determines if the link button should be disabled based on selection state
+   *
+   * The button is disabled if:
+   * - No row or multiple rows are selected
+   * - The selected row is already linked (has annotationGroupId)
+   * - The selected row is a typical
+   *
+   * @param rows - Currently selected rows
+   * @returns true if link button should be disabled, false otherwise
+   */
+  isLinkButtonDisabled(rows: EstimateLineItem[]): boolean {
+    if (!rows || rows.length === 0) return true;
+
+    return rows.length != 1 || !!rows[0].annotationGroupId || rows[0].catalog === Catalog.Typical;
+  }
+
+  /**
+   * Determines if the unlink button should be disabled based on selection state
+   *
+   * The button is disabled if:
+   * - No row or multiple rows are selected
+   * - The selected row is not linked (no annotationGroupId)
+   * - The selected row is an automatic fitting
+   * - The selected row is a typical
+   *
+   * @param rows - Currently selected rows
+   * @returns true if unlink button should be disabled, false otherwise
+   */
+  isUnlinkButtonDisabled(rows: EstimateLineItem[]): boolean {
+    if (!rows) return true;
+
+    return (
+      rows.length != 1 ||
+      !rows[0].annotationGroupId ||
+      !!rows[0].isAutomaticFitting ||
+      rows[0].catalog === Catalog.Typical
+    );
+  }
+
+  /**
+   * Determines if the link button should be visible based on selection state and graphical takeoff availability
+   *
+   * The button is hidden if:
+   * - Graphical takeoff is not available
+   * - All selected rows are linked and none are typicals
+   *
+   * @param rows - Currently selected rows
+   * @param hasGraphicalTakeoff - Whether graphical takeoff is available
+   * @returns true if link button should be visible, false otherwise
+   */
+  isLinkButtonVisible(rows: EstimateLineItem[], hasGraphicalTakeoff: boolean): boolean {
+    if (!hasGraphicalTakeoff) return false;
+
+    if (!rows || rows.length === 0) return true;
+
+    const hasTypicals = rows.some((row) => row.catalog === Catalog.Typical);
+    const hasLinked = rows.some((row) => row.annotationGroupId && row.catalog !== Catalog.Typical);
+    const hasUnlinked = rows.some((row) => !row.annotationGroupId && row.catalog !== Catalog.Typical);
+
+    return hasTypicals || (hasUnlinked && !hasLinked) || (hasLinked && hasUnlinked);
+  }
+
+  /**
+   * Determines if the unlink button should be visible based on selection state and graphical takeoff availability
+   *
+   * The button is hidden if:
+   * - Graphical takeoff is not available
+   * - No rows are selected
+   * - Any selected row is not linked or is a typical
+   *
+   * @param rows - Currently selected rows
+   * @param hasGraphicalTakeoff - Whether graphical takeoff is available
+   * @returns true if unlink button should be visible, false otherwise
+   */
+  isUnlinkButtonVisible(rows: EstimateLineItem[], hasGraphicalTakeoff: boolean): boolean {
+    if (!hasGraphicalTakeoff) return false;
+
+    if (!rows || rows.length === 0) return false;
+
+    return (
+      (rows.length === 1 || rows.length > 1) &&
+      rows.every((row) => row.annotationGroupId && row.catalog !== Catalog.Typical)
+    );
+  }
 }
