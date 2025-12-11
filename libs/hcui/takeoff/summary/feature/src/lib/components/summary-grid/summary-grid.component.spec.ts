@@ -13,7 +13,7 @@ import {
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { PricingStatusComponent } from '@hcworkspace/shared/content/distributor/pricing/feature';
-import { IdentifierSource, PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
+import { IdentifierSource } from '@hcworkspace/shared/content/distributor/pricing/model';
 import { Estimate, PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
 import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
@@ -22,6 +22,7 @@ import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { provideTranslocoLocale, TranslocoLocaleModule, TranslocoLocaleService } from '@jsverse/transloco-locale';
 import DataSource from 'devextreme/data/data_source';
@@ -164,11 +165,16 @@ describe('SummaryGridComponent', () => {
         { provide: NotificationService, useFactory: () => notificationServiceStub },
         { provide: ManufacturerPriceUpdateFacade, useFactory: () => manufacturerPriceUpdateFacadeStub },
         { provide: MepDialogService, useFactory: () => dialogServiceStub },
-        {
-          provide: UserSettingsApi,
+        { provide: UserSettingsApi,
           useValue: {
             updateUserSettings: jest.fn(),
             userSettings: () => ({}),
+          },
+        },
+        {
+          provide: FeatureFlagsApi,
+          useValue: {
+            getFlagStatus: jest.fn().mockReturnValue(() => false),
           },
         },
         provideTranslocoLocale(),
@@ -2376,7 +2382,27 @@ describe('SummaryGridComponent', () => {
         expect(emit).toEqual(false);
       });
 
-      it('should enable get prices button even if item library upc is undefined', () => {
+      it('should disable get prices button if item library upc is undefined when feature flag is disabled', () => {
+        let emit: boolean;
+        getPricesToolbarItem.disableItem$.subscribe((result) => (emit = result));
+        fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{
+          selectedRowsData: [{ id: 1, catalog: Catalog.ItemLibrary, componentProperties: {} }],
+        });
+
+        expect(emit).toEqual(true);
+      });
+
+      it('should enable get prices button for item library without upc when feature flag is enabled', () => {
+        const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+        featureFlagsApi.getFlagStatus = jest.fn().mockReturnValue(() => true);
+        
+        // Recreate fixture to apply the new mock
+        fixture = TestBed.createComponent(SummaryGridComponent);
+        fixture.detectChanges();
+        getPricesToolbarItem = fixture.componentInstance.gridOptions.toolbarOptions.items.find(
+          (item) => item.id === 'summary-get-supplier-prices'
+        );
+
         let emit: boolean;
         getPricesToolbarItem.disableItem$.subscribe((result) => (emit = result));
         fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{
@@ -2384,6 +2410,26 @@ describe('SummaryGridComponent', () => {
         });
 
         expect(emit).toEqual(false);
+      });
+
+      it('should disable get prices button for custom catalog when feature flag is enabled', () => {
+        const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+        featureFlagsApi.getFlagStatus = jest.fn().mockReturnValue(() => true);
+          
+        // Recreate fixture to apply the new mock
+        fixture = TestBed.createComponent(SummaryGridComponent);
+        fixture.detectChanges();
+        getPricesToolbarItem = fixture.componentInstance.gridOptions.toolbarOptions.items.find(
+          (item) => item.id === 'summary-get-supplier-prices'
+        );
+
+        let emit: boolean;
+        getPricesToolbarItem.disableItem$.subscribe((result) => (emit = result));
+        fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{
+          selectedRowsData: [{ id: 1, catalog: Catalog.Custom }],
+        });
+
+        expect(emit).toEqual(true);
       });
     });
   });

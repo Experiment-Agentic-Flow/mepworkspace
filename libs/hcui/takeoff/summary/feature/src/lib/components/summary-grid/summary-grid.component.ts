@@ -7,6 +7,7 @@ import {
   inject,
   OnInit,
   Output,
+  Signal,
   TemplateRef,
   ViewChild,
 } from '@angular/core';
@@ -65,6 +66,8 @@ import DataSource from 'devextreme/data/data_source';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { featureScopeName } from '../../transloco.scope';
 import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { FeatureFlags } from '../../../../../summary-flags';
 
 type fileSaverType = { saveAs: Function };
 type excelExporterType = { exportDataGrid };
@@ -95,6 +98,11 @@ export class SummaryGridComponent implements OnInit {
   @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
   @ViewChild('notificationsTemplate', { static: true }) notificationsTemplate: TemplateRef<any>;
   @ViewChild('notificationsFilterApplied', { static: true }) notificationsFilterApplied: TemplateRef<any>;
+
+  private readonly featureFlagsApi = inject(FeatureFlagsApi);
+  private readonly isSupplierPricingEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
+    FeatureFlags.TruEst_SupplierPricing_CustomItems
+  );
 
   gridOptions: MEPGridOptions;
   groupByColumns$;
@@ -145,12 +153,9 @@ export class SummaryGridComponent implements OnInit {
   private isColumnFilterActive = false;
   private allActiveDrawings: Drawing[] = [];
   private estimatePhysicalDrawings: PhysicalDrawing[] = [];
-  private unsupportedSupplierPricingCatalogs = [
-    Catalog.Custom,
-    Catalog.BuildingData,
-    Catalog.Luckins,
-    Catalog.LuckinsIGH,
-  ];
+  private readonly unsupportedSupplierPricingCatalogs = this.isSupplierPricingEnabled()
+    ? [Catalog.Custom, Catalog.BuildingData, Catalog.Luckins, Catalog.LuckinsIGH]
+    : [Catalog.Custom, Catalog.BuildingData, Catalog.ItemLibrary, Catalog.Luckins, Catalog.LuckinsIGH];
 
   constructor(
     private stateService: StateService,
@@ -169,9 +174,7 @@ export class SummaryGridComponent implements OnInit {
     private readonly dialogService: MepDialogService,
     private readonly userSettingsApi: UserSettingsApi
   ) {
-    this.stateService.selectedEstimate$
-      .pipe(takeUntilDestroyed())
-      .subscribe((estimate) => (this.estimate = estimate));
+    this.stateService.selectedEstimate$.pipe(takeUntilDestroyed()).subscribe((estimate) => (this.estimate = estimate));
   }
 
   ngOnInit() {
@@ -196,7 +199,7 @@ export class SummaryGridComponent implements OnInit {
         this.requestOptions.estimateId = selectedEstimateId;
         this.requestOptions.authorizationToken = sessionToken.accessToken;
         const dataSourceConfig = this.estimateLineItemSummaryService.getDataSourceConfiguration(this.requestOptions);
-        this.gridOptions.dataSource = dataSourceConfig.dataSource;       
+        this.gridOptions.dataSource = dataSourceConfig.dataSource;      
       });
 
     this.summaryFacade.priceUpdateEstimateLineItems$
@@ -229,9 +232,11 @@ export class SummaryGridComponent implements OnInit {
       this.allActiveDrawings = drawings;
     });
 
-    this.stateService.estimatePhysicalDrawings$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((physicalDrawings) => {
-      this.estimatePhysicalDrawings = physicalDrawings;
-    });
+    this.stateService.estimatePhysicalDrawings$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((physicalDrawings) => {
+        this.estimatePhysicalDrawings = physicalDrawings;
+      });
 
     this.stateService.estimateWbsTrees$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((wbsTreeList) => {
       this.workBreakdownTrees = wbsTreeList;
@@ -591,7 +596,7 @@ export class SummaryGridComponent implements OnInit {
     };
 
     // Add state storing configuration to persist column settings
-    
+
     this.gridOptions.stateStoring = {
       enabled: true,
       type: 'custom',
@@ -703,7 +708,7 @@ export class SummaryGridComponent implements OnInit {
   }
 
   private onGetPricesClicked() {
-    if (!this.selectedRows$.value.some((row) => this.unsupportedSupplierPricingCatalogs.includes(row.catalog))) {
+    if (!this.selectedRows$.value.some((row) => this.isItemUnsupportedForSupplierPricing(row))) {
       this.publishItemsForDistributorPricing();
       return;
     }
@@ -741,19 +746,15 @@ export class SummaryGridComponent implements OnInit {
       )
     );
 
-    this.stateService.isPublishItemsForDistributorPricingSuccess$
-      .pipe(take(1))
-      .subscribe(() => {
-        this.router.navigate(['/summary/pricing']);
-        this.toggleBusySpinner(false);
-      });
+    this.stateService.isPublishItemsForDistributorPricingSuccess$.pipe(take(1)).subscribe(() => {
+      this.router.navigate(['/summary/pricing']);
+      this.toggleBusySpinner(false);
+    });
 
-    this.stateService.isPublishItemsForDistributorPricingFailure$
-      .pipe(take(1))
-      .subscribe(() => {
-        this.toastService.error(this.translocoService.translate('newSummary.pricing.getPriceRequestFailedMessage'));
-        this.toggleBusySpinner(false);
-      });
+    this.stateService.isPublishItemsForDistributorPricingFailure$.pipe(take(1)).subscribe(() => {
+      this.toastService.error(this.translocoService.translate('newSummary.pricing.getPriceRequestFailedMessage'));
+      this.toggleBusySpinner(false);
+    });
   }
 
   private mapDistributorPricingItem(item): PricingItem {
@@ -973,6 +974,20 @@ export class SummaryGridComponent implements OnInit {
   }
 
   private filterSupplierPricingItems(items: EstimateLineItem[]): EstimateLineItem[] {
-    return items.filter((item) => !this.unsupportedSupplierPricingCatalogs.includes(item.catalog));
+    return items.filter((item) => !this.isItemUnsupportedForSupplierPricing(item));
+  }
+
+  private isItemUnsupportedForSupplierPricing(item: EstimateLineItem): boolean {
+    if (this.isSupplierPricingEnabled()) {
+      return this.unsupportedSupplierPricingCatalogs.includes(item.catalog);
+    } else {
+      const unsupportedSupplierPricingCatalogs: Catalog[] = this.unsupportedSupplierPricingCatalogs.filter(
+        (catalog) => catalog !== Catalog.ItemLibrary
+      );
+      return (
+        unsupportedSupplierPricingCatalogs.includes(item.catalog) ||
+        (item.catalog === Catalog.ItemLibrary && !item.componentProperties?.upc)
+      );
+    }
   }
 }
