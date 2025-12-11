@@ -1,6 +1,7 @@
 Feature: EditItemDetails
 	Edit item Details
 
+@p1
 Scenario: Edit net price - DB content source
 	Given the estimator for <regionIndustry> has logged in
 	And the estimator navigate to summary page after takeoff a count based Trade Service item in Fullscreen Takeoff
@@ -11,6 +12,7 @@ Scenario: Edit net price - DB content source
 		| regionIndustry |
     | USElec         |
 
+@p1
 Scenario: Edit Discount Multiplier - DB content source
 	Given the estimator for <regionIndustry> has logged in
 	And the estimator navigate to summary page after takeoff a count based Trade Service item in Fullscreen Takeoff
@@ -21,6 +23,7 @@ Scenario: Edit Discount Multiplier - DB content source
 		| regionIndustry |
     | USElec         |
 
+@p1
 Scenario: Edit Labor value - DB content source
 	Given the estimator for <regionIndustry> has logged in
 	And the estimator navigate to summary page after takeoff a count based Trade Service item in Fullscreen Takeoff
