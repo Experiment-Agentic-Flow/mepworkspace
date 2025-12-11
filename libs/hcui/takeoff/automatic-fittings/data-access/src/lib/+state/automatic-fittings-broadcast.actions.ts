@@ -13,6 +13,9 @@ export const broadcastAddConnector = createAction(
   }>()
 );
 
-export const broadcastRemoveLastConnector = createAction('[Automatic Fittings Broadcast] Remove Last Connector');
+export const broadcastRemoveLastConnector = createAction(
+  '[Automatic Fittings Broadcast] Remove Last Connector',
+  props<{ hasBend: boolean; connectorId?: string; lineId?: string }>()
+);
 
 export const broadcastClearSolutions = createAction('[Automatic Fittings Broadcast] Clear Solutions');
