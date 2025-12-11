@@ -61,10 +61,10 @@ Before generating the PRD, familiarize yourself with these established patterns:
 
 Note: This PRD Writer operates as the default generator for Story/Task PRDs. For `Epic` and `Spike` issue types the workflow routes to specialized writer agents:
 
-- `.github/agents/prd-writer-epic.agent.md` — Produces `PRD-{JIRA_KEY}-Epic.md` (Epic roadmap, milestones, suggested child tickets). Use when `issueType: Epic`.
-- `.github/agents/prd-writer-spike.agent.md` — Produces `PRD-{JIRA_KEY}-Spike.md` (Spike research doc with experiments and timebox). Use when `issueType: Spike`.
+- [prd-writer-epic.agent.md](prd-writer-epic.agent.md) — Produces `PRD-{JIRA_KEY}-Epic.md` (Epic roadmap, milestones, suggested child tickets). Use when `issueType: Epic`.
+- [prd-writer-spike.agent.md](prd-writer-spike.agent.md) — Produces `PRD-{JIRA_KEY}-Spike.md` (Spike research doc with experiments and timebox). Use when `issueType: Spike`.
 
-The top-level `/create-prd` orchestration will choose the appropriate writer based on the `issueType` field emitted by the Jira Analyst agent.
+The top-level [create-prd.instructions.md](../instructions/create-prd.instructions.md) workflow chooses the appropriate writer based on the `issueType` field emitted by the Jira Analyst agent.
 
 ## PRD Structure Template
 

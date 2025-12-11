@@ -13,8 +13,7 @@ Note: The Epic PRD must present a clear, high-level overview that addresses the 
 ## Template Highlights
 
 - Overview: brief description, business goal, scope boundary, success criteria, priority, stakeholders.
- - Overview: brief description, business goal, scope boundary, success criteria, priority, stakeholders.
-   - **Epic Estimation Complexity (T-shirt Size Mapping)**: XS=25, S=50, M=100, L=150, XL=200
+  - **Epic Estimation Complexity (T-shirt Size Mapping)**: XS=25, S=50, M=100, L=150, XL=200
 - Milestones & Timeline: ordered milestones with target dates or sprint numbers, and acceptance criteria per milestone.
 - Dependencies & Impacted Areas: list of affected apps/libs and teams, with file/path references when available.
 - Suggested Child Tickets: structured suggestions (title, short description, acceptance criteria, estimated effort, labels).
@@ -24,7 +23,8 @@ Note: The Epic PRD must present a clear, high-level overview that addresses the 
 ## Output Rules
 
 - Filename: PRD-{JIRA_KEY}-Epic.md
- - If --create-children flag is provided, the agent will output a machine-readable list of suggested child tickets suitable for Jira creation. The agent WILL NOT create Jira issues automatically; creating child issues requires a separate, explicit Jira operation performed by a human or a dedicated `jira-operator` with appropriate permissions.
+- If `--create-children` flag is provided, output a machine-readable list of suggested child tickets suitable for Jira creation
+- The agent WILL NOT create Jira issues automatically; creating child issues requires a separate, explicit Jira operation performed by a human or a dedicated `jira-operator` with appropriate permissions
 
 ## Quality Gates
 
