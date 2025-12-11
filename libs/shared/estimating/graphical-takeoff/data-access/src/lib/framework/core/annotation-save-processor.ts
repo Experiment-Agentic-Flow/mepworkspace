@@ -1,12 +1,6 @@
 import { Injectable } from '@angular/core';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
-import {
-  ActionType,
-  AnnotationGroup,
-  AnnotationGroupType,
-  CrudOperation,
-  LengthTakeoffAnnotation,
-} from '@hcworkspace/shared/estimating/annotations/model';
+import { ActionType, AnnotationGroup, CrudOperation } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationQuantityProcessor, AnnotationSerializer } from '@hcworkspace/shared/estimating/annotations/util';
 import {
   AnnotationToDeleteInfo,
@@ -14,9 +8,6 @@ import {
   FabricObjectWith,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { cloneDeep } from 'lodash';
-import ActiveCanvas from '../+state/active-canvas';
-import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
-import { FabricAction } from '../models/fabric-action.enum';
 import { FabricAnnotationConverter } from './fabric-annotation-converter';
 import Selector from './selector';
 import WorkspaceUtil from './utilities.workspace';
@@ -34,13 +25,25 @@ export default class AnnotationSaveProcessor {
     private annotationsApi: AnnotationsApi,
     private annotationSerializer: AnnotationSerializer,
     private fabricAnnotationConverter: FabricAnnotationConverter,
-    private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private workspaceUtil: WorkspaceUtil
   ) {}
+
+  /**
+   * Save objects of a specific group to the database
+   * @param objectToSave the object to determine the group to be saved.
+   */
+  saveGroupByObject(objectToSave: FabricObjectWith<'groupId'>, options: CanvasDataSaveOptions) {
+    const group = Selector.getObjectGroup(objectToSave.groupId) as FabricAnnotation[];
+    this.saveAnnotationObjects(group, options);
+  }
 
   saveAnnotationObjects(objectsToSave: FabricAnnotation[], options: CanvasDataSaveOptions) {
     const groups = this.fabricAnnotationConverter.toAnnotationGroups(objectsToSave);
     this.saveAnnotationGroups(groups, options);
+  }
+
+  private saveAnnotationGroups(annotationGroups: AnnotationGroup[], options: CanvasDataSaveOptions) {
+    this.persistAnnotationGroups(annotationGroups, [], options);
   }
 
   persistAnnotationObjects(
@@ -58,62 +61,18 @@ export default class AnnotationSaveProcessor {
     options: CanvasDataSaveOptions
   ) {
     const defaultOptions: CanvasDataSaveOptions = {
-      isNew: false,
-      notify: false,
-      context: null,
-      runEnded: false,
       actionType: options.actionType,
     };
     options = Object.assign(defaultOptions, options);
 
-    if (
-      groupsToSave.length === 1 &&
-      groupsToSave[0].annotations[1]?.groupType === AnnotationGroupType.lengthTakeoff &&
-      groupsToSave[0].annotations[1]?.isIsometric &&
-      (options.isNew || options.isAddition)
-    ) {
-      this.sharedGraphicalTakeoffFacade.requestIsoInput(groupsToSave[0] as AnnotationGroup<LengthTakeoffAnnotation>);
-      return;
-    }
-
     this.applyChangesBeforeSave(groupsToSave);
-    if (
-      groupsToSave.length === 1 &&
-      groupsToSave[0].annotations?.length === 1 &&
-      groupsToSave[0].annotations[0].groupType === AnnotationGroupType.linkedView &&
-      options.action === FabricAction.drag
-    ) {
-      const viewport = ActiveCanvas.backgroundCanvas.getCanvasPanZoom();
-      const linkedViewViewport = {
-        a: viewport.zoomValue,
-        b: 0,
-        c: 0,
-        d: viewport.zoomValue,
-        tx: viewport.absolutePanX,
-        ty: viewport.absolutePanY,
-      };
 
-      this.annotationsApi.updateLinkedViewAnnotation(groupsToSave[0] as AnnotationGroup, linkedViewViewport);
-    } else if (this.sharedGraphicalTakeoffFacade.multiPageRunInfo()) {
-      this.annotationsApi.setPendingAnnotationGroups(groupsToSave);
-      if (options.runEnded) {
-        this.annotationsApi.commitPendingAnnotationGroupsByMultiPageId(
-          this.sharedGraphicalTakeoffFacade.multiPageRunInfo().multiPageId
-        );
-        this.sharedGraphicalTakeoffFacade.clearMultiPageRunInfo();
-      }
-    } else {
-      this.annotationsApi.handleGroupPersistence({
-        groupsToSave,
-        groupIdsToDelete,
-        annotationsToDeleteInfo: options.annotationsToDeleteInfo,
-        actionType: options.actionType,
-      });
-    }
-  }
-
-  private saveAnnotationGroups(annotationGroups: AnnotationGroup[], options: CanvasDataSaveOptions) {
-    this.persistAnnotationGroups(annotationGroups, [], options);
+    this.annotationsApi.handleGroupPersistence({
+      groupsToSave,
+      groupIdsToDelete,
+      annotationsToDeleteInfo: options.annotationsToDeleteInfo,
+      actionType: options.actionType,
+    });
   }
 
   private applyChangesBeforeSave(annotationGroups: AnnotationGroup[]) {
@@ -153,15 +112,6 @@ export default class AnnotationSaveProcessor {
     });
   }
 
-  /**
-   * Save objects of a specific group to the database
-   * @param objectToSave the object to determine the group to be saved.
-   */
-  saveGroupByObject(objectToSave: FabricObjectWith<'groupId'>, options: CanvasDataSaveOptions) {
-    const group = Selector.getObjectGroup(objectToSave.groupId) as FabricAnnotation[];
-    this.saveAnnotationObjects(group, options);
-  }
-
   updateAndSaveCollidingObjects(workspace, actionType: ActionType) {
     if (!workspace) {
       return;
@@ -188,9 +138,6 @@ export default class AnnotationSaveProcessor {
     }
 
     this.saveAnnotationObjects(fabricObjectsToSave, {
-      isNew: false,
-      notify: true,
-      context: null,
       actionType,
     });
   }
@@ -202,12 +149,6 @@ export interface AnnotationGroupSaveData {
 }
 
 interface CanvasDataSaveOptions {
-  isNew?: boolean;
-  isAddition?: boolean;
-  notify?: boolean;
-  context?: any;
-  runEnded?: boolean;
   actionType: ActionType;
   annotationsToDeleteInfo?: AnnotationToDeleteInfo[];
-  action?: FabricAction;
 }

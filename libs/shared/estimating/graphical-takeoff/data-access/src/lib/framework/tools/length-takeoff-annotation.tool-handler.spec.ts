@@ -2,8 +2,10 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-styles/api';
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import {
   ActionType,
+  AnnotationGroup,
   AnnotationGroupType,
   CircleStyle,
   DrawingCount,
@@ -33,6 +35,7 @@ import AnnotationSaveProcessor from '../core/annotation-save-processor';
 import Calculate from '../core/calculate';
 import Connection from '../core/connection';
 import Decoration from '../core/decoration';
+import { FabricAnnotationConverter } from '../core/fabric-annotation-converter';
 import { ObjectFactory } from '../core/object-factory';
 import Selector from '../core/selector';
 import Utilities from '../core/utilities';
@@ -47,12 +50,14 @@ import { LengthTakeoffAnnotationToolHandler } from './length-takeoff-annotation.
 
 describe('LengthTakeoffAnnotationToolHandler', () => {
   let annotationQuantityProcessor: AnnotationQuantityProcessor;
+  let annotationsApi: AnnotationsApi;
   let annotationSaveProcessor: AnnotationSaveProcessor;
   let annotationStylesApi: AnnotationStylesApi;
   let calculate: Calculate;
   let connection: Connection;
   let cursorEventsProcessor: CursorEventsProcessor;
   let decoration: Decoration;
+  let fabricAnnotationConverter: FabricAnnotationConverter;
   let fabricAnnotationUtils: FabricAnnotationUtils;
   let objectFactory: ObjectFactory;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
@@ -64,6 +69,14 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
   let canvas: MepCanvas;
 
   beforeEach(() => {
+    annotationsApi = MockService(AnnotationsApi, {
+      setPendingAnnotationGroups: jest.fn().mockName('setPendingAnnotationGroups').mockImplementation(),
+      commitPendingAnnotationGroupsByMultiPageId: jest
+        .fn()
+        .mockName('commitPendingAnnotationGroupsByMultiPageId')
+        .mockImplementation(),
+    });
+
     annotationStylesApi = MockService(AnnotationStylesApi, {
       get activeStyle() {
         return signal({} as Style);
@@ -72,6 +85,7 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
 
     annotationQuantityProcessor = MockService(AnnotationQuantityProcessor);
     spyOnAllFunctions(annotationQuantityProcessor);
+    (annotationQuantityProcessor.getQuantities as jest.Mock).mockReturnValue({});
 
     calculate = MockService(Calculate);
     spyOnAllFunctions(calculate);
@@ -93,6 +107,10 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
 
     fabricAnnotationUtils = MockService(FabricAnnotationUtils, {
       setCurrentAnnotationGroup: jest.fn(),
+    });
+
+    fabricAnnotationConverter = MockService(FabricAnnotationConverter, {
+      toAnnotationGroups: jest.fn().mockName('toAnnotationGroups').mockReturnValue([]),
     });
 
     annotationSaveProcessor = MockService(AnnotationSaveProcessor);
@@ -156,12 +174,14 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
     tool = TestBed.configureTestingModule({
       providers: [
         { provide: AnnotationQuantityProcessor, useValue: annotationQuantityProcessor },
+        { provide: AnnotationsApi, useValue: annotationsApi },
         { provide: AnnotationSaveProcessor, useValue: annotationSaveProcessor },
         { provide: AnnotationStylesApi, useValue: annotationStylesApi },
         { provide: Calculate, useValue: calculate },
         { provide: Connection, useValue: connection },
         { provide: CursorEventsProcessor, useValue: cursorEventsProcessor },
         { provide: Decoration, useValue: decoration },
+        { provide: FabricAnnotationConverter, useValue: fabricAnnotationConverter },
         { provide: FabricAnnotationUtils, useValue: fabricAnnotationUtils },
         { provide: ObjectFactory, useValue: objectFactory },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
@@ -213,8 +233,6 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
     ActiveMode.isPanning = false;
 
     (canvas.getPointer as jest.Mock).mockImplementation(() => spyResults.canvas.getPointer);
-
-    (annotationQuantityProcessor.getQuantities as jest.Mock).mockReturnValue({});
 
     jest.spyOn(Calculate, 'calculatePolarAngle').mockReturnValue({ x2: 0, y2: 0 });
     (calculate.getScaledLineLengths as jest.Mock).mockReturnValue({ length: 1, rawLength: 1 });
@@ -1221,11 +1239,6 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
       expect(saveCall[0].length).toBeGreaterThanOrEqual(3);
       expect(saveCall[1]).toEqual(
         expect.objectContaining({
-          isNew: true,
-          isAddition: false,
-          notify: true,
-          context: null,
-          runEnded: true,
           actionType: ActionType.createGroup,
         })
       );
@@ -1249,18 +1262,51 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
       expect(additionSaveCall[0].length).toBeGreaterThanOrEqual(3);
       expect(additionSaveCall[1]).toEqual(
         expect.objectContaining({
-          isNew: false,
-          isAddition: true,
-          notify: true,
-          context: null,
-          runEnded: true,
           actionType: ActionType.addToRun,
         })
       );
     });
 
+    it('should commit pending annotations groups for multi-page', () => {
+      const mockRunInfo: MultiPageRunInfo = {
+        isNew: true,
+        revisionId: 'revisionId',
+        drawingName: 'drawingName',
+        linkPointId: 'linkPointId',
+        additionOptions: {
+          layerId: 'layerId',
+          styleId: 'styleId',
+          baseFill: 'baseFill',
+          baseStroke: 'baseStroke',
+          baseVertexStroke: 'baseVertexStroke',
+          strokeWidth: 3,
+          opacity: 1,
+          description: 'description',
+          takeoffId: 'test-takeoffId',
+        },
+        drawingCounts: [],
+        groupId: 'test-group-id',
+        groupType: AnnotationGroupType.lengthTakeoff,
+        multiPageId: 'test-multi-page-id',
+      };
+
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'multiPageRunInfo').mockImplementation(signal(mockRunInfo));
+      tool.onMouseUp({ e: new MouseEvent('upTest') });
+      tool.onMouseMove({ e: new MouseEvent('upTest') });
+      tool.onMouseUp({ e: new MouseEvent('upTest') });
+
+      tool.endRun({});
+
+      expect(annotationsApi.setPendingAnnotationGroups).toHaveBeenCalledExactlyOnceWith([]);
+      expect(annotationsApi.commitPendingAnnotationGroupsByMultiPageId).toHaveBeenCalledExactlyOnceWith(
+        mockRunInfo.multiPageId
+      );
+      expect(sharedGraphicalTakeoffFacade.clearMultiPageRunInfo).toHaveBeenCalledOnce();
+      expect(annotationSaveProcessor.saveAnnotationObjects).not.toHaveBeenCalled();
+    });
+
     describe('if continuing run', () => {
-      it('should save annotations with the multiDrawingLink property', () => {
+      it('should set pending annotations group with the multiDrawingLink property', () => {
         const mockRunInfo: MultiPageRunInfo = {
           isNew: true,
           revisionId: 'revisionId',
@@ -1411,9 +1457,7 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
           additionOptions: expect.objectContaining(expectedRunInfo.additionOptions),
         });
 
-        const firstSaveCall = (annotationSaveProcessor.saveAnnotationObjects as jest.Mock).mock.calls[0];
-        const savedObjects = firstSaveCall[0];
-        const saveOptions = firstSaveCall[1];
+        const savedObjects = (fabricAnnotationConverter.toAnnotationGroups as jest.Mock).mock.lastCall[0];
 
         expect(savedObjects.length).toBeGreaterThanOrEqual(3);
         const types = savedObjects.map((o) => o.type);
@@ -1423,15 +1467,8 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
           expect(o.groupId).toBe('newTestGuid');
           expect(o.groupType).toBe(AnnotationGroupType.lengthTakeoff);
         });
-        expect(saveOptions).toEqual(
-          expect.objectContaining({
-            actionType: ActionType.createGroup,
-            isNew: true,
-            isAddition: false,
-            notify: false,
-            runEnded: false,
-          })
-        );
+
+        expect(annotationSaveProcessor.saveAnnotationObjects).not.toHaveBeenCalled();
       });
 
       it('should add all counts to previous drawing counts', () => {
@@ -1499,12 +1536,12 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
         expect(runInfo.drawingCounts[2].count).toEqual(counted.countedCount);
         expect(runInfo.drawingCounts[2].segment).toEqual(counted.countedSegments);
 
-        expect(annotationSaveProcessor.saveAnnotationObjects).toHaveBeenCalled();
-        const saveAnnotationObjectsArgs = (annotationSaveProcessor.saveAnnotationObjects as jest.Mock).mock.lastCall;
-        const saveAnnotationObjects = saveAnnotationObjectsArgs[0];
+        expect(annotationSaveProcessor.saveAnnotationObjects).not.toHaveBeenCalled();
+        const annotationObjectsArgs = (fabricAnnotationConverter.toAnnotationGroups as jest.Mock).mock.lastCall;
+        const annotationObjects = annotationObjectsArgs[0];
 
-        const firstCircle = saveAnnotationObjects[0];
-        const lastCircle = saveAnnotationObjects[2];
+        const firstCircle = annotationObjects[0];
+        const lastCircle = annotationObjects[2];
 
         expect(firstCircle.multiDrawingLink.allCounts.length).toEqual(3);
 
@@ -1663,6 +1700,31 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
       tool.endRun({});
 
       expect(tool.cancelRun).toHaveBeenCalledWith({ isExternal: false });
+    });
+
+    it('should call request Iso Input if isometric', () => {
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'isIsometric').mockImplementation(signal(true));
+
+      jest
+        .spyOn(sharedGraphicalTakeoffFacade, 'canvasTool')
+        .mockImplementation(signal({ name: AnnotationGroupType.lengthTakeoff, addToGroupId: undefined }));
+
+      const expectedAnnotationGroups = [
+        {
+          annotations: [{ id: 'testAnnotationsId', groupType: AnnotationGroupType.lengthTakeoff }],
+        },
+      ] as AnnotationGroup[];
+
+      jest.spyOn(fabricAnnotationConverter, 'toAnnotationGroups').mockReturnValue(expectedAnnotationGroups);
+
+      tool.onMouseUp({ e: new MouseEvent('upTest') });
+      tool.onMouseMove({ e: new MouseEvent('upTest') });
+      tool.onMouseUp({ e: new MouseEvent('upTest') });
+
+      tool.endRun({});
+
+      expect(sharedGraphicalTakeoffFacade.requestIsoInput).toHaveBeenCalledExactlyOnceWith(expectedAnnotationGroups[0]);
+      expect(annotationSaveProcessor.saveAnnotationObjects).not.toHaveBeenCalled();
     });
   });
 

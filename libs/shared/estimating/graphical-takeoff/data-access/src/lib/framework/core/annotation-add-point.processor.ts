@@ -109,9 +109,6 @@ export class AnnotationAddPointProcessor {
     selectedObject.canvas?.requestRenderAll();
 
     this.annotationSaveProcessor.saveAnnotationObjects(updatedGroup, {
-      isNew: false,
-      notify: true,
-      context: null,
       actionType: ActionType.addPoint,
     });
   }

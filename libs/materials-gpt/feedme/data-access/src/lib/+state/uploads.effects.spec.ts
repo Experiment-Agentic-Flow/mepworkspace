@@ -206,9 +206,9 @@ describe('UploadsEffects', () => {
       let result: Action | null = null;
       effects.loadFileUploads$.subscribe((action) => (result = action));
       actions$.next(
-        UploadsActions.loadFileUploads({ pageSize: 15, pageNumber: 1, sortBy: 'dateUploaded', sortDirection: 'asc' })
+        UploadsActions.loadFileUploads({ pageSize: 15, pageNumber: 1, sortBy: 'dateUploaded', sortDirection: 'asc', searchText: 'test' })
       );
-      expect(uploadsService.getFileUploads).toHaveBeenCalledWith(15, 1, 'dateUploaded', 'asc');
+      expect(uploadsService.getFileUploads).toHaveBeenCalledWith(15, 1, 'dateUploaded', 'asc', 'test');
       expect(result).toEqual(UploadsActions.loadFileUploadsSuccess({ uploads: mockedUploadsData }));
     });
     it('should dispatch loadFileUploadsSuccess with mockUploadsResponse if response.status === 204', () => {
@@ -227,7 +227,7 @@ describe('UploadsEffects', () => {
       let result: Action | null = null;
       effects.loadFileUploads$.subscribe((action) => (result = action));
       actions$.next(
-        UploadsActions.loadFileUploads({ pageSize: 15, pageNumber: 1, sortBy: 'dateUploaded', sortDirection: 'asc' })
+        UploadsActions.loadFileUploads({ pageSize: 15, pageNumber: 1, sortBy: 'dateUploaded', sortDirection: 'asc', searchText: undefined })
       );
       expect(result).toEqual(UploadsActions.loadFileUploadsSuccess({ uploads: mockUploadsResponse }));
     });
@@ -237,7 +237,7 @@ describe('UploadsEffects', () => {
       let result: Action | null = null;
       effects.loadFileUploads$.subscribe((action) => (result = action));
       actions$.next(
-        UploadsActions.loadFileUploads({ pageSize: 15, pageNumber: 1, sortBy: 'dateUploaded', sortDirection: 'asc' })
+        UploadsActions.loadFileUploads({ pageSize: 15, pageNumber: 1, sortBy: 'dateUploaded', sortDirection: 'asc', searchText: undefined })
       );
       expect(result).toEqual(UploadsActions.loadFileUploadsFailure({ errorMessage: error }));
     });
