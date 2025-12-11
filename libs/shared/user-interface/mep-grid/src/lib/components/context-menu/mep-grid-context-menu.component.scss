@@ -18,7 +18,7 @@
     margin: 0;
     position: relative;
 
-    &:hover {
+    &:hover:not(:has(> .custom-component-container)) {
       background-color: $col_blue_pale;
       border-radius: $spacing-01;
     }
@@ -41,7 +41,7 @@
 
     &.disabled {
       opacity: 0.5;
-      a {
+      > a:not(.custom-component-container *) {
         cursor: default;
         pointer-events: none;
       }
@@ -52,7 +52,7 @@
 
     // Submenu support
     &.has-submenu {
-      > a {
+      > a:not(.custom-component-container *) {
         display: flex;
         justify-content: space-between;
         align-items: center;
@@ -74,7 +74,7 @@
     position: absolute;
     left: 100%;
     top: 0;
-    min-width: 150px;
+    min-width: 220px;
     background-color: $col_white;
     border: 1px solid;
     border-radius: $spacing-01;
@@ -85,13 +85,13 @@
     li {
       margin: 0;
 
-      &:hover {
+      &:hover:not(:has(> .custom-component-container)) {
         background-color: $col_blue_pale;
       }
     }
   }
 
-  a {
+  a:not(.custom-component-container *) {
     display: block;
     width: 100%;
     cursor: pointer;
@@ -102,8 +102,7 @@
 
 ::ng-deep {
   .dx-context-menu .dx-scrollable-container,
-  .dx-context-menu .dx-overlay-content,
-  .dx-context-menu .dx-popup-content,
+
   .dx-context-menu {
     overflow: visible !important;
   }
