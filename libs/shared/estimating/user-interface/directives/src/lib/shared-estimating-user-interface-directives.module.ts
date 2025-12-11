@@ -6,10 +6,10 @@ import { DxTemplateModule } from 'devextreme-angular';
 import { MEPTimeFormattedTooltipDirective } from './components/mep-time-formatted-tooltip.directive';
 import { TimeFormattedTooltipCellTemplateComponent } from './components/time-formatted-tooltip-cell-template/time-formatted-tooltip-cell-template.component';
 import { featureScopeFactory } from './transloco.scope';
-import { SharedEstimatingUserInterfaceNotificationsModule } from '@hcworkspace/shared/user-interface/mep-grid';
+import { SharedUserInterfaceMepGridNotificationsModule } from '@hcworkspace/shared/user-interface/mep-grid';
 
 @NgModule({
-  imports: [CommonModule, DxTemplateModule, TranslocoModule, TranslocoLocaleModule, SharedEstimatingUserInterfaceNotificationsModule],
+  imports: [CommonModule, DxTemplateModule, TranslocoModule, TranslocoLocaleModule, SharedUserInterfaceMepGridNotificationsModule],
   declarations: [
     TimeFormattedTooltipCellTemplateComponent,
     MEPTimeFormattedTooltipDirective
