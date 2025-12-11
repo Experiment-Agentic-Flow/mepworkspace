@@ -14,7 +14,7 @@ import { DxContextMenuTypes } from 'devextreme-angular/ui/context-menu';
   imports: [CommonModule, DxContextMenuModule, DxTooltipModule],
 })
 export class ConversationsComponent implements OnInit {
-  threads: Array<{ id: string; name: string }> = undefined;
+  threads: Array<{ id: string; name: string }> = [];
   openedMenuThreadId: string | null = null;
   isMenuVisible: boolean = false;
   selectedThreadId: string | null = null;
