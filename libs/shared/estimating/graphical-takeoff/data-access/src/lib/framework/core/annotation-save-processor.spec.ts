@@ -7,11 +7,7 @@ import {
   AnnotationGroupType,
   AnnotationType,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import {
-  AnnotationObjectInfo,
-  AnnotationQuantityProcessor,
-  AnnotationSerializer,
-} from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationObjectInfo, AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { FabricAnnotation, FabricObjectWith } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
@@ -29,7 +25,6 @@ describe('AnnotationSaveProcessor', () => {
   let annotationObjectInfo: AnnotationObjectInfo;
   let annotationObjectStyler: AnnotationObjectStyler;
   let annotationQuantityProcessor: AnnotationQuantityProcessor;
-  let annotationSerializer: AnnotationSerializer;
   let estimatesApi: EstimatesApi;
   let fabricAnnotationConverter: FabricAnnotationConverter;
   let annotationSaveProcessor: AnnotationSaveProcessor;
@@ -53,9 +48,6 @@ describe('AnnotationSaveProcessor', () => {
 
     annotationQuantityProcessor = MockService(AnnotationQuantityProcessor);
     spyOnAllFunctions(annotationQuantityProcessor);
-
-    annotationSerializer = MockService(AnnotationSerializer);
-    spyOnAllFunctions(annotationSerializer);
 
     fabricAnnotationConverter = MockService(FabricAnnotationConverter);
     spyOnAllFunctions(fabricAnnotationConverter);
@@ -82,7 +74,6 @@ describe('AnnotationSaveProcessor', () => {
         { provide: AnnotationObjectInfo, useValue: annotationObjectInfo },
         { provide: AnnotationObjectStyler, useValue: annotationObjectStyler },
         { provide: AnnotationQuantityProcessor, useValue: annotationQuantityProcessor },
-        { provide: AnnotationSerializer, useValue: annotationSerializer },
         { provide: EstimatesApi, useValue: estimatesApi },
         { provide: FabricAnnotationConverter, useValue: fabricAnnotationConverter },
         { provide: Utilities, useValue: utilities },
@@ -301,8 +292,7 @@ describe('AnnotationSaveProcessor', () => {
       };
 
       jest.spyOn(fabricAnnotationConverter, 'toAnnotationGroups').mockReturnValue([group]);
-      annotationSerializer.ungroup = jest.fn().mockImplementation((g) => g.annotations);
-      annotationQuantityProcessor.getQuantities = jest.fn().mockReturnValue({
+      annotationQuantityProcessor.getIndividualGroupQuantities = jest.fn().mockReturnValue({
         countedLength: 123,
         countedCount: 10,
         countedSegments: 5,
@@ -380,8 +370,7 @@ describe('AnnotationSaveProcessor', () => {
       };
 
       jest.spyOn(fabricAnnotationConverter, 'toAnnotationGroups').mockReturnValue([group1, group2]);
-      annotationSerializer.ungroup = jest.fn().mockImplementation((g) => g.annotations);
-      annotationQuantityProcessor.getQuantities = jest
+      annotationQuantityProcessor.getIndividualGroupQuantities = jest
         .fn()
         .mockReturnValueOnce({ countedLength: 10, countedCount: 2, countedSegments: 1 }) // group1
         .mockReturnValueOnce({ countedLength: 50, countedCount: 5, countedSegments: 3 }); // group2
