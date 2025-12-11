@@ -89,7 +89,6 @@ export type DrawingPatch = Partial<
     | 'legend'
     | 'name'
     | 'numberText'
-    | 'order'
     | 'rotation'
     | 'status'
     | 'transformMatrix'
