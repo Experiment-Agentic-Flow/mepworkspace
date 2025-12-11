@@ -66,32 +66,8 @@ export class DrawingsService {
     return this.httpClient.patch(`${this.drawingsBaseUri}/drawing/${drawingId}`, body);
   }
 
-  updateDrawingNameAndNumber(drawingId: string, name: string, numberText: string) {
-    return this.patchDrawing(drawingId, { name, numberText: numberText || null });
-  }
-
-  updateDrawingMatrix(drawingId: string, transformMatrix: TransformMatrix) {
-    return this.patchDrawing(drawingId, { transformMatrix });
-  }
-
-  updateDrawingVersionText(drawingId: string, versionText: string) {
-    return this.patchDrawing(drawingId, { versionText });
-  }
-
-  updateDrawingAIScaleDetectionStatus(drawingId: string, isScaleDetectionVerified: boolean) {
-    return this.patchDrawing(drawingId, { isScaleDetectionVerified });
-  }
-
   getDrawingsWithAnnotations(estimateId: string) {
     return this.httpClient.get(this.annotationsBaseUri + '/annotations/drawinghasannotations/' + estimateId);
-  }
-
-  updateDrawingOrder(drawingId: string, order: number) {
-    return this.patchDrawing(drawingId, { order });
-  }
-
-  updateDrawingStatus(drawingId: string, status: StatusType) {
-    return this.patchDrawing(drawingId, { status });
   }
 
   updateDrawingFullScale(drawingId: string, newScale: Scale) {
@@ -103,14 +79,6 @@ export class DrawingsService {
 
   updateMultipleDrawingsFullScale(drawingIds: string[], scale: Scale) {
     return this.httpClient.post(`${this.drawingsBaseUri}/drawing/scale`, { scale, drawingIds });
-  }
-
-  updateDrawingRotation(drawingId: string, rotation: number) {
-    return this.patchDrawing(drawingId, { rotation });
-  }
-
-  saveLegend(drawingId: string, legend: Legend) {
-    return this.patchDrawing(drawingId, { legend });
   }
 
   drawingNameAndNumberExists(

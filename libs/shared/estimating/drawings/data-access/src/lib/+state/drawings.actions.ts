@@ -187,18 +187,6 @@ export const editDrawingStatusError = createAction(
   props<{ drawingId: string; oldStatus: number }>()
 );
 
-export const editDrawingOrder = createAction(
-  '[Drawings] Edit Drawing Order',
-  props<{ id: string; newValue: number; oldValue: number }>()
-);
-
-export const editDrawingOrderSuccess = createAction('[Drawings] Edit Drawing Order Success');
-
-export const editDrawingOrderError = createAction(
-  '[Drawings] Edit Drawing Order Error',
-  props<{ id: string; oldValue: number }>()
-);
-
 export const editDrawingRotation = createAction(
   '[Drawings] Edit Drawing Rotation',
   props<{ drawingId: string; newRotation: any; oldRotation: any }>()

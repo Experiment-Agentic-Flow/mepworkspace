@@ -41,9 +41,6 @@ import {
   editDrawingNameAndNumber,
   editDrawingNameAndNumberError,
   editDrawingNameAndNumberSuccess,
-  editDrawingOrder,
-  editDrawingOrderError,
-  editDrawingOrderSuccess,
   editDrawingRotation,
   editDrawingRotationError,
   editDrawingRotationSuccess,
@@ -307,7 +304,7 @@ export class DrawingsEffects implements OnInitEffects {
     this.actions$.pipe(
       ofType(editDrawingNameAndNumber),
       concatMap(({ drawingId, newName, oldName, newNumberText, oldNumberText }) => {
-        return this.drawingsService.updateDrawingNameAndNumber(drawingId, newName, newNumberText).pipe(
+        return this.drawingsService.patchDrawing(drawingId, { name: newName, numberText: newNumberText || null }).pipe(
           map(() => editDrawingNameAndNumberSuccess({ drawingId, newName, newNumberText })),
           catchError((err) => {
             this.mepToastService.error(
@@ -324,7 +321,7 @@ export class DrawingsEffects implements OnInitEffects {
     this.actions$.pipe(
       ofType(editDrawingVersionText),
       concatMap(({ drawingId, newVersionText, oldVersionText }) => {
-        return this.drawingsService.updateDrawingVersionText(drawingId, newVersionText).pipe(
+        return this.drawingsService.patchDrawing(drawingId, { versionText: newVersionText }).pipe(
           map(() => editDrawingVersionTextSuccess()),
           catchError(() => {
             this.mepToastService.error(
@@ -343,7 +340,7 @@ export class DrawingsEffects implements OnInitEffects {
     this.actions$.pipe(
       ofType(setScaleDetectionVerified),
       concatMap(({ drawingId, status }) => {
-        return this.drawingsService.updateDrawingAIScaleDetectionStatus(drawingId, status).pipe(
+        return this.drawingsService.patchDrawing(drawingId, { isScaleDetectionVerified: status }).pipe(
           map(() => setScaleDetectionVerifiedSuccess()),
           catchError(() => {
             this.mepToastService.error(
@@ -385,28 +382,13 @@ export class DrawingsEffects implements OnInitEffects {
     this.actions$.pipe(
       ofType(editDrawingStatus),
       concatMap(({ drawingId, newStatus, oldStatus }) => {
-        return this.drawingsService.updateDrawingStatus(drawingId, newStatus).pipe(
+        return this.drawingsService.patchDrawing(drawingId, { status: newStatus }).pipe(
           map(() => editDrawingStatusSuccess()),
           catchError(() => {
             this.mepToastService.error(
               this.translocoService.translate('drawingsFeature.newDrawingList.editDrawingStatusError') + newStatus
             );
             return of(editDrawingStatusError({ drawingId, oldStatus }));
-          })
-        );
-      })
-    )
-  );
-
-  editDrawingOrder$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(editDrawingOrder),
-      concatMap(({ id, newValue, oldValue }) => {
-        return this.drawingsService.updateDrawingOrder(id, newValue).pipe(
-          map(() => editDrawingOrderSuccess()),
-          catchError(() => {
-            this.mepToastService.error(this.translocoService.translate('drawings.editDrawingOrder'));
-            return of(editDrawingOrderError({ id, oldValue }));
           })
         );
       })
@@ -444,7 +426,7 @@ export class DrawingsEffects implements OnInitEffects {
     this.actions$.pipe(
       ofType(editDrawingRotation),
       concatMap(({ drawingId, newRotation, oldRotation }) => {
-        return this.drawingsService.updateDrawingRotation(drawingId, newRotation).pipe(
+        return this.drawingsService.patchDrawing(drawingId, { rotation: newRotation }).pipe(
           map(() => editDrawingRotationSuccess()),
           catchError(() => {
             this.mepToastService.error(this.translocoService.translate('drawings.editDrawingRotation') + newRotation);
@@ -482,7 +464,7 @@ export class DrawingsEffects implements OnInitEffects {
     this.actions$.pipe(
       ofType(editDrawingMatrix),
       concatMap(({ drawingId, matrix }) => {
-        return this.drawingsService.updateDrawingMatrix(drawingId, matrix).pipe(
+        return this.drawingsService.patchDrawing(drawingId, { transformMatrix: matrix }).pipe(
           map(() => editDrawingMatrixSuccess({ drawingId, matrix })),
           catchError((error) => {
             this.mepToastService.error(this.translocoService.translate('drawings.saveDrawingOverlayError'));
@@ -509,7 +491,7 @@ export class DrawingsEffects implements OnInitEffects {
     this.actions$.pipe(
       ofType(saveLegend),
       switchMap(({ drawingId, legend }) => {
-        return this.drawingsService.saveLegend(drawingId, legend).pipe(
+        return this.drawingsService.patchDrawing(drawingId, { legend }).pipe(
           map(() => {
             return saveLegendSuccess({ drawingId, legend });
           }),

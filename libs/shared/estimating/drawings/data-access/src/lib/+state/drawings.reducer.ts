@@ -26,8 +26,6 @@ import {
   editDrawingMatrixSuccess,
   editDrawingNameAndNumberError,
   editDrawingNameAndNumberSuccess,
-  editDrawingOrder,
-  editDrawingOrderError,
   editDrawingRotation,
   editDrawingRotationError,
   editDrawingScale,
@@ -513,14 +511,6 @@ const reducer = createReducer(
   on(editDrawingStatusError, (state, action) => ({
     ...state,
     drawingsList: setProperty(state.drawingsList, action.drawingId, 'status', action.oldStatus),
-  })),
-  on(editDrawingOrder, (state, action) => ({
-    ...state,
-    drawingsList: setProperty(state.drawingsList, action.id, 'order', action.newValue),
-  })),
-  on(editDrawingOrderError, (state, action) => ({
-    ...state,
-    drawingsList: setProperty(state.drawingsList, action.id, 'order', action.oldValue),
   })),
   on(editDrawingRotation, (state, action) => ({
     ...state,

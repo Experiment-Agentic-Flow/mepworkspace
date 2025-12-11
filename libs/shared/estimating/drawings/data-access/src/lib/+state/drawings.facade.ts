@@ -34,7 +34,6 @@ import {
   dismissFailedConversionSummary,
   editDrawingMatrix,
   editDrawingNameAndNumber,
-  editDrawingOrder,
   editDrawingRotation,
   editDrawingScale,
   editDrawingStatus,
@@ -314,10 +313,6 @@ export class DrawingsFacade {
 
   editDrawingVersionText(drawingId: string, newVersionText: string, oldVersionText: string) {
     this.store.dispatch(editDrawingVersionText({ drawingId, newVersionText, oldVersionText }));
-  }
-
-  editDrawingOrder(drawingId: string, newOrder: number, oldOrder: number) {
-    this.store.dispatch(editDrawingOrder({ id: drawingId, newValue: newOrder, oldValue: oldOrder }));
   }
 
   editDrawingRotation(drawingId: string, newRotation: any, oldRotation: any) {
