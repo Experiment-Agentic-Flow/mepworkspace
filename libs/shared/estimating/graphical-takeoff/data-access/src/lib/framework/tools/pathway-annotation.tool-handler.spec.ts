@@ -305,8 +305,6 @@ describe('PathwayAnnotationToolHandler', () => {
       });
       expect(saveOptions).toEqual(
         expect.objectContaining({
-          isNew: true,
-          notify: false,
           actionType: ActionType.createGroup,
         })
       );

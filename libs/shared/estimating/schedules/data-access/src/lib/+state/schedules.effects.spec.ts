@@ -825,7 +825,7 @@ describe('SchedulesEffects', () => {
       subject.getAiDesignationsReturned$.subscribe((result) => emits.push(result));
 
       expect(emits).toEqual([
-        AiDesignationsOrchestratorActions.getAiDesignationsSuccess({ listName: 'Schedule 1'}),
+        AiDesignationsOrchestratorActions.getAiDesignationsSuccess({ listName: 'Schedule 1', scheduleId: '1' }),
       ]);
     });
   });
@@ -848,6 +848,7 @@ describe('SchedulesEffects', () => {
       estimatesApi.selectedEstimateId = signal('1098765');
       const schedulesFacade = TestBed.inject(SchedulesFacade);
       schedulesFacade.aiSchedules = signal([]);
+      schedulesFacade.currentSchedule = signal(<any>{id: '123'});
 
       const action = ContentListManagementEvents.checkListExistsComplete({
         categories: ['Estimating:Designations'],
@@ -865,6 +866,7 @@ describe('SchedulesEffects', () => {
 
       expect(emits[0].type).toEqual('[AI Designations] Get AI Designations Success');
       expect(emits[0].listName).toEqual(expectedListName);
+      expect(emits[0].scheduleId).toEqual('123');
     });
 
     it('should filter on only designation categories and then check if the list exists and if not return the current list name', () => {
@@ -872,6 +874,7 @@ describe('SchedulesEffects', () => {
       estimatesApi.selectedEstimateId = signal('1098765');
       const schedulesFacade = TestBed.inject(SchedulesFacade);
       schedulesFacade.aiSchedules = signal([]);
+      schedulesFacade.currentSchedule = signal(<any>{id: '123'});
 
       const action = ContentListManagementEvents.checkListExistsComplete({
         categories: ['Estimating:Designations'],
@@ -895,6 +898,7 @@ describe('SchedulesEffects', () => {
       const estimatesApi = TestBed.inject(EstimatesApi);
       estimatesApi.selectedEstimateId = signal('1098765');
       const schedulesFacade = TestBed.inject(SchedulesFacade);
+      schedulesFacade.currentSchedule = signal(<any>{id: '123'});
       schedulesFacade.aiSchedules = signal([
         { id: '1', name: 'Schedule 1', drawingId: 'draw-1', designations: [] },
         { id: '2', name: 'Schedule 2', drawingId: 'draw-2', designations: [] },
@@ -922,6 +926,7 @@ describe('SchedulesEffects', () => {
       const estimatesApi = TestBed.inject(EstimatesApi);
       estimatesApi.selectedEstimateId = signal('1098765');
       const schedulesFacade = TestBed.inject(SchedulesFacade);
+      schedulesFacade.currentSchedule = signal(<any>{id: '123'});
       schedulesFacade.aiSchedules = signal([
         { id: '1', name: 'Schedule 1', drawingId: 'draw-1', designations: [] },
       ]);
@@ -948,6 +953,7 @@ describe('SchedulesEffects', () => {
       const estimatesApi = TestBed.inject(EstimatesApi);
       estimatesApi.selectedEstimateId = signal('1098765');
       const schedulesFacade = TestBed.inject(SchedulesFacade);
+      schedulesFacade.currentSchedule = signal(<any>{id: '123'});
       schedulesFacade.aiSchedules = signal([
         { id: '1', name: 'Different Schedule', drawingId: 'draw-1', designations: [] },
       ]);

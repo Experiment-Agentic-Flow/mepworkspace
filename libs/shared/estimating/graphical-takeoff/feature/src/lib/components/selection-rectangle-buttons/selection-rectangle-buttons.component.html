@@ -9,7 +9,7 @@
           @if (isLoading) {
             <div class="spinner-container" [mepSpinner]="isLoading" [mepSpinnerSize]="'small'"></div>
           } @else {
-            <i class="ticons ticons-check_circle check-icon" (click)="onOkButtonClicked($event)" id="success-check-box"></i>
+            <div class="confirm-button" (click)="onOkButtonClicked($event)" id="confirm-selection">{{ t('confirm') }}</div>
           }
         }
       </div>

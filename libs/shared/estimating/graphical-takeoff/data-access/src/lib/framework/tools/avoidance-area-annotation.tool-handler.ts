@@ -134,9 +134,6 @@ export class AvoidanceAreaAnnotationToolHandler extends CanvasToolHandler {
     this.utilities.moveObjectsToMainCanvas([polygon]);
 
     this.annotationSaveProcessor.saveAnnotationObjects([polygon], {
-      isNew: true,
-      notify: false,
-      runEnded: true,
       actionType: ActionType.createGroup,
     });
 

@@ -15,15 +15,11 @@ import { HcuiWbsCommands, HcuiWbsEvents } from '@hcworkspace/hcui/wbs/api';
 import { WbsFacade } from './wbs.facade';
 import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { FeatureFlags } from '../../../../wbs-flags';
-import { MOCK_REFERENCE_WBS_TREES } from '../mock-reference-wbs-trees';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 
 @Injectable()
 export class WbsEffects {
   WBS_CUSTOMER_KEY = 'MepWbsCustomerForest';
-  WBS_TEST_FOREST_KEY = 'MepWbsTestForest';
   WORK_BREAKDOWN = 'Work Breakdown';
 
   constructor(
@@ -35,7 +31,6 @@ export class WbsEffects {
     private applicationSettingsApi: ApplicationSettingsApi,
     private translocoService: TranslocoService,
     private toastService: ToastService,
-    private featureFlagsApi: FeatureFlagsApi,
     @Inject(ENVIRONMENT_TYPE) private environmentType: string
   ) {}
 
@@ -44,7 +39,7 @@ export class WbsEffects {
       ofType(WbsActions.checkForCustomerWbsForest),
       withLatestFrom(this.applicationSettingsApi.applicationSettings$),
       switchMap(([action, companySettings]) => {
-        const customerForestId = this.getCustomerForestId(companySettings.tenant);
+        const customerForestId = `${this.WBS_CUSTOMER_KEY}_${companySettings.tenant}_${this.environmentType}`;
 
         return this.wbsService.listTrees(customerForestId).pipe(
           map((result) => {
@@ -69,7 +64,7 @@ export class WbsEffects {
     this.actions$.pipe(
       ofType(WbsActions.checkAndCreateCustomerWbsForest),
       switchMap((action) => {
-        const customerForestId = this.getCustomerForestId(action.customerId);
+        const customerForestId = `${this.WBS_CUSTOMER_KEY}_${action.customerId}_${this.environmentType}`;
 
         let categoriesToCreate: { treeId: string; treeName: string }[] = [];
         const loadCategoriesRequests: Observable<WbsTreeResponse>[] = [];
@@ -145,7 +140,7 @@ export class WbsEffects {
           additionalTreesForForest = referenceTrees.slice(1, referenceTrees.length);
         }
 
-        const customerForestId = this.getCustomerForestId(action.customerId);
+        const customerForestId = `${this.WBS_CUSTOMER_KEY}_${action.customerId}_${this.environmentType}`;
 
         const treeToCreate: WbsTreeToCreate = <any>{
           id: firstTreeInForest.treeId,
@@ -189,13 +184,6 @@ export class WbsEffects {
       switchMap(() => {
         return this.wbsService.loadReferenceData().pipe(
           map((data) => {
-            // Add mock WBS trees when the feature flag is enabled and reference data doesn't have already WorkBreakdown5 and WorkBreakdown6 trees
-            if (
-              this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_SupportMoreWBS)() &&
-              data.filter((d) => d.treeName === 'WorkBreakdown5' || d.treeName === 'WorkBreakdown6').length === 0
-            ) {
-              data.push(...MOCK_REFERENCE_WBS_TREES);
-            }
             return WbsActions.loadWbsReferenceDataSuccess(data);
           }),
           catchError((error) =>
@@ -583,16 +571,6 @@ export class WbsEffects {
       ),
     { dispatch: false }
   );
-
-  private getCustomerForestId(tenant: string): string {
-    let customerForestId = `${this.WBS_CUSTOMER_KEY}_${tenant}_${this.environmentType}`;
-
-    if (this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_SupportMoreWBS)()) {
-      customerForestId = this.WBS_TEST_FOREST_KEY;
-    }
-
-    return customerForestId;
-  }
 
   private showToasterMessage(actionNodes) {
     let nodes = actionNodes.filter((node) => node.deleted === true);

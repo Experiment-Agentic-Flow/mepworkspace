@@ -1,13 +1,12 @@
 import { TestBed } from '@angular/core/testing';
 import { UpdateTakeoffSagaRequest } from '@hcworkspace/hcui/takeoff/orchestrator/model';
 import { AnnotationGroupPersistenceData } from '@hcworkspace/shared/estimating/annotations/api';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
 import { AnnotationToDeleteInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { AnnotationPersistencePreparationService } from './annotation-persistence-preparation.service';
 
 class MockAnnotationQuantityProcessor {
-  getGroupQuantities(group: any) {
+  getMeasurementQuantities(group: any) {
     return {
       countedCount: group.mockCount ?? 1,
       countedLength: group.mockLength ?? 10,

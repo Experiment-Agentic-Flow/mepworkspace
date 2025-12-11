@@ -187,6 +187,10 @@
       }
     }
   },
+  "selectionRectangleButtons": {
+    "cancel": "Annuleren",
+    "confirm": "Bevestigen"
+  },
   "endPoint": {
     "endPointName": "Eindpuntnaam",
     "namePlaceholder": "Eindpuntnaam invoeren",
