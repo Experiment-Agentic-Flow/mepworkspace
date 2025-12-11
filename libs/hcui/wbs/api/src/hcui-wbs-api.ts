@@ -27,5 +27,5 @@ export abstract class HcuiWbsApi {
     region: Region,
     availableIndustries: Industry[]
   ): Observable<WbsTreeResponse[]>;
-  abstract getRegionalWbsReferenceDataByTierAndIndustry(wbsTreeFilter: WbsTreeFilter): Observable<WbsReferenceData[]>;
+  abstract getFilteredWbsReferenceData(wbsTreeFilter: WbsTreeFilter): Observable<WbsReferenceData[]>;
 }

@@ -236,7 +236,7 @@ describe('HcuiWbsApiService', () => {
     });
   });
 
-  describe('getRegionalWbsReferenceDataByTierAndIndustry', () => {
+  describe('getFilteredWbsReferenceData', () => {
     it('should call getRegionalWbsReferenceDataByTierAndIndustry on facade with provided filter', (done) => {
       const wbsTreeFilter: WbsTreeFilter = {
         industry: Industry.Mechanical,
@@ -254,7 +254,7 @@ describe('HcuiWbsApiService', () => {
 
       jest.spyOn(wbsFacade, 'getRegionalWbsReferenceDataByTierAndIndustry').mockReturnValue(of(mockReferenceData));
 
-      service.getRegionalWbsReferenceDataByTierAndIndustry(wbsTreeFilter).subscribe((data) => {
+      service.getFilteredWbsReferenceData(wbsTreeFilter).subscribe((data) => {
         expect(data).toEqual(mockReferenceData);
         expect(wbsFacade.getRegionalWbsReferenceDataByTierAndIndustry).toHaveBeenCalledWith(wbsTreeFilter);
         done();

@@ -103,7 +103,7 @@ describe('HcuiEstimatesEffects', () => {
     });
 
     wbsApi = MockService(HcuiWbsApi, {
-      getRegionalWbsReferenceDataByTierAndIndustry: jest.fn().mockReturnValue(of([])),
+      getFilteredWbsReferenceData: jest.fn().mockReturnValue(of([])),
     });
 
     TestBed.configureTestingModule({
@@ -744,7 +744,7 @@ describe('HcuiEstimatesEffects', () => {
   });
 
   describe('initializeCopyEstimateWithTakeoff$', () => {
-    it('should start signalRHub and create the estimate with a new name when WBS1 and WBS2 already exist', (done) => {
+    it('should start signalRHub and create the estimate with a new name when WBS reference data already exist', (done) => {
       jest.spyOn(ngrxSignalr, 'createSignalRHub').mockImplementation(((_hub: ISignalRHub) => {
         return {
           type: 'fake-createSignalRHub',
@@ -813,7 +813,7 @@ describe('HcuiEstimatesEffects', () => {
       });
     });
 
-    it('should fetch WBS1 and WBS2 from API when they do not exist in workBreakdownTreeList', (done) => {
+    it('should fetch WBS reference from API when they do not exist in workBreakdownTreeList', (done) => {
       jest.spyOn(ngrxSignalr, 'createSignalRHub').mockImplementation(((_hub: ISignalRHub) => {
         return {
           type: 'fake-createSignalRHub',
@@ -821,7 +821,7 @@ describe('HcuiEstimatesEffects', () => {
         };
       }) as any);
 
-      (wbsApi.getRegionalWbsReferenceDataByTierAndIndustry as jest.Mock).mockReturnValue(
+      (wbsApi.getFilteredWbsReferenceData as jest.Mock).mockReturnValue(
         of([
           { treeId: 'wbs1-id', treeName: 'WorkBreakdown5', color: '#FF0000' },
           { treeId: 'wbs2-id', treeName: 'WorkBreakdown6', color: '#00FF00' },
@@ -879,7 +879,7 @@ describe('HcuiEstimatesEffects', () => {
       } as EstimateToCreate;
 
       effects.initializeCopyEstimateWithTakeoff$.subscribe((result) => {
-        expect(wbsApi.getRegionalWbsReferenceDataByTierAndIndustry).toHaveBeenCalledWith({
+        expect(wbsApi.getFilteredWbsReferenceData).toHaveBeenCalledWith({
           region: estimate.region,
           industry: estimate.industry,
           tier: 'Pro',
