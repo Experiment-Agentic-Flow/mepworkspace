@@ -135,8 +135,15 @@
   }
 }
 
-svg-icon.disabled {
-  opacity: 0.5;
-  filter: grayscale(100%);
-  pointer-events: none;
+svg-icon {
+  &.threeD-view-toggle {
+    cursor: pointer;
+  }
+
+  &.disabled {
+    opacity: 0.5;
+    filter: grayscale(100%);
+    pointer-events: none;
+    cursor: none;
+  }
 }
