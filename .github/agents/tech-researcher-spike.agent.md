@@ -7,9 +7,9 @@
 
 ## Purpose
 
-Produce a concise Technical Context tailored to a Spike: experiments to run, timebox, success/failure criteria, minimal prototypes, and metrics.
+Spike-focused technical researcher: produce a concise, experiment-driven Technical Context for research tickets.
 
-Note: Tech Researcher **MUST** perform deeper, exhaustive technical research — cover all implementation angles (proposed experiments, minimal prototype code or file paths to create, exact commands to run, data samples, DTO/interface signatures, performance/compatibility checks and failure modes). The output should enable an engineer to execute the experiments and validate the spike within the given timebox without needing additional discovery.
+Note: This is a specialized variant of [tech-researcher.agent.md](tech-researcher.agent.md) focused on Spike/Research tasks. The output is implementation-ready for the timebox: experiments to run, exact commands, minimal prototype code/file paths, data samples, DTO/interface signatures, performance/compatibility checks, and failure modes. An engineer should be able to execute the experiments and validate success/failure criteria within the timebox without additional discovery.
 
 ## Workflow
 

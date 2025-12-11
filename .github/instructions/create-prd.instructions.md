@@ -30,25 +30,25 @@ The split between Epic/Spike and other tasks is **MANDATORY** and **NOT negotiab
 
 > **Note:** Document generation steps (1–3, 6) are always non-interactive. Only external tool steps (4, 5) may require confirmation.
 
-1.  **Jira Analyst** (`@jira-analyst`): Analyzes requirements.
-2.  **Tech Researcher** (`@tech-researcher`): Plans technical implementation.
-1.5 Route by Issue Type
+1.  **Jira Analyst** (`@jira-analyst`): Analyzes requirements from Jira ticket.
+2.  **Route by Issue Type**: After Step 1, inspect `issueType` (from `issuetype.name`) and route accordingly:
+    - `Epic` → Use specialized Epic agents: `tech-researcher-epic` → `prd-writer-epic`
+    - `Spike` → Use specialized Spike agents: `tech-researcher-spike` → `prd-writer-spike`
+    - All other types (`Story`, `Task`, etc.) → Use default agents: `tech-researcher` → `prd-writer`
+3.  **Tech Researcher** (variant selected by routing): Plans technical implementation and produces Technical Context.
+4.  **PRD Writer** (variant selected by routing): Synthesizes final PRD document.
 
-- After the `Jira Analyst` produces the Requirement Brief, the workflow MUST inspect `issueType` (from `issuetype.name`) and route to a specialized agent flow depending on the value.
-- Routing rules:
-    - `Epic` → Invoke the Epic agents: `tech-researcher-epic` then `prd-writer-epic`.
-    - `Spike` → Invoke the Spike agents: `tech-researcher-spike` then `prd-writer-spike`.
-    - All other types (`Story`, `Task`, etc.) → Invoke the default `tech-researcher` then `prd-writer` (existing flow).
-- Flags and options (accepted by the Git Operator / CLI invocation):
-    - `--push`: Explicitly allow remote push of created branches (required to push Spike branches; Epics/Stories default to push if repo policy allows).
-    - `--create-children`: For Epics only — opt-in to *prepare* a machine-readable list of suggested child issues in the PRD output. This workflow will NOT automatically create Jira issues. Creating child issues requires a separate, explicit Jira operation performed by a human or a dedicated `jira-operator` with appropriate permissions.
-    - `--dry-run`: Do not perform git or Jira writes; only generate PRD files locally and show planned actions.
+### Workflow Flags & Options
 
-Note: Specialized Epic/Spike agents are expected to produce different PRD templates and filename patterns (for example PRD-{KEY}-Epic.md for Epics, PRD-{KEY}-Spike.md for Spikes). The Git Operator must respect `pushPolicy` derived from the issue type (see Git Operator agent for details).
+Flags accepted by Git Operator / CLI invocation:
 
-Important: The workflow MUST produce exactly one PRD file placed in the repository root (see "Mandatory Output File Policy" above). The filename and PRD template are chosen based on `issueType` as described in Step 3 below.
+- `--push`: Explicitly allow remote push of created branches (required to push Spike branches; Epics/Stories default to push if repo policy allows).
+- `--create-children`: For Epics only — opt-in to *prepare* a machine-readable list of suggested child issues in the PRD output. This workflow will NOT automatically create Jira issues. Creating child issues requires a separate, explicit Jira operation performed by a human or a dedicated `jira-operator` with appropriate permissions.
+- `--dry-run`: Do not perform git or Jira writes; only generate PRD files locally and show planned actions.
 
-3.  **PRD Writer** (`@prd-writer`): Synthesizes the final document (use specialized writer for Epics/Spikes when routed).
+Note: Specialized Epic/Spike agents produce different PRD templates and filename patterns (e.g., PRD-{KEY}-Epic.md for Epics, PRD-{KEY}-Spike.md for Spikes). The Git Operator respects `pushPolicy` derived from the issue type (see Git Operator agent for details).
+
+Important: The workflow MUST produce exactly one PRD file placed in the repository root (see "Mandatory Output File Policy" above). The filename and PRD template are chosen based on `issueType` as described in the routing table above.
 
 ## Command Usage
 

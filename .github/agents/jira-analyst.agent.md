@@ -54,7 +54,12 @@ Operates over: Jira ticket, comments, attachments, linked issues.
 - Confirmation may be required for external tool usage (e.g., updating Jira) if policy mandates.
 
 ## Error Handling & Rules
-- If `mcp_atlassian` is unavailable or returns partial data, return partial brief and add `Open Questions` entries pointing what data is missing.
+- If `mcp_atlassian` is unavailable, use Jira REST API as fallback:
+  - Read credentials from `~/.mcp-atlassian.env` file (contains personal access token and Jira instance URL)
+  - Make direct API calls to fetch ticket data using `run_in_terminal` with curl or HTTP client
+  - Parse JSON response and extract required fields following the same workflow
+  - If fallback also fails, return partial brief and add `Open Questions` entries pointing what data is missing
+- If `mcp_atlassian` returns partial data, return partial brief and add `Open Questions` entries pointing what data is missing.
 - Do NOT fabricate implementation details or add assumptions not supported by ticket text; instead add these as `Open Questions`.
 
 ## Output Format
