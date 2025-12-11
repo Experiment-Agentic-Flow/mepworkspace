@@ -560,8 +560,8 @@ const reducer = createReducer(
 
       if (existPendingAIDetection) {
         const newCategories = existPendingAIDetection.categories.filter((cat) => !drawing.categories.includes(cat));
-        const newScheduleItems = existPendingAIDetection.scheduleItems ? existPendingAIDetection.scheduleItems.filter(
-          (item) => !drawing.scheduleItems.some(
+        const newScheduleItems = !!existPendingAIDetection.scheduleItems ? existPendingAIDetection.scheduleItems.filter(
+          (item) => !drawing.scheduleItems?.some(
             (doneItem) => doneItem.key === item.key && doneItem.category === item.category
           )
         ) : [];
