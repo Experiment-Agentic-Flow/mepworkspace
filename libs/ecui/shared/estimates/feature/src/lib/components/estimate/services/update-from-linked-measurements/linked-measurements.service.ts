@@ -2,7 +2,7 @@ import { first, Observable, of, map, withLatestFrom, switchMap, catchError, from
 import { inject, Injectable } from '@angular/core';
 import { EstimateItem } from '../../../../data/EstimateItem';
 import { MeasurementsApi } from '@hcworkspace/shared/estimating/measurements/api';
-import { FormulaEngineManager } from '../../view/formulaengine-manager';
+import { FormulaEngineManager } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { VariableValue, Formula, FormulaTools } from '@hcworkspace/ecui/shared/formulas/model';
 import { EvaluatedFormulaResult } from '@hcworkspace/ecui/shared/formula-engine/data-access';
 import { UnitRepository, UnitTypeTypeName, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';

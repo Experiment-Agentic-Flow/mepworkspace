@@ -27,7 +27,7 @@ import {
   FieldPath
 } from '@hcworkspace/ecui/utils-common';
 import { EstimateItem, EstimateItemParentHeader } from '@hcworkspace/ecui/shared/estimates/feature';
-import { FormulaEngineManager } from 'libs/ecui/shared/estimates/feature/src/lib/components/estimate/view/formulaengine-manager';
+import { FormulaEngineManager } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { TakeoffCalculatorState } from './takeoff-calculator-state';
 import { forkJoin, Observable, of, Subject, Subscription } from 'rxjs';
 import { AssemblyFormulaRepository, FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
