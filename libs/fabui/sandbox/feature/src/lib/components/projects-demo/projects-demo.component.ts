@@ -1059,7 +1059,7 @@ export class ProjectsDemoComponent implements OnInit {
           cardPhoto: project.projectPhoto,
           color: project.color,
           generalContractor: project.generalContractor,
-          type: project.projectType,
+          type: this.getProjectTypeLabel(project.projectType),
           tags: project.tags,
           cardThumbnail: this.getProjectThumbnail(project)
         };

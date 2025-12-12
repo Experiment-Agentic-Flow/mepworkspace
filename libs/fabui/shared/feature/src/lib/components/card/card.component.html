@@ -58,7 +58,8 @@
         [caption]="tableTitle() + ' Type'"
         [allowSorting]="true"
         width="12%"
-        minWidth="140">
+        minWidth="140"
+        cellTemplate="typeTemplate">
       </dxi-column>
 
       <!-- Status Column -->
@@ -93,7 +94,7 @@
       </dxi-column>
 
       <!-- Color Cell Template -->
-      <div *dxTemplate="let cell of 'colorTemplate'" class="color-cell-wrapper">
+      <div *dxTemplate="let cell of 'colorTemplate'" class="transparent-cell-wrapper">
         <div
           class="card-color-circle"
           [style.background-color]="cell.data.color">
@@ -101,7 +102,7 @@
       </div>
 
       <!-- Status Cell Template -->
-      <div *dxTemplate="let cell of 'statusTemplate'" class="status-cell-wrapper">
+      <div *dxTemplate="let cell of 'statusTemplate'" class="transparent-cell-wrapper">
         <span
           class="custom-badge status-badge"
           [style.border-color]="cell.data.statusColor"
@@ -111,7 +112,7 @@
       </div>
 
       <!-- Tags Cell Template -->
-      <div *dxTemplate="let cell of 'tagsTemplate'" class="tags-cell-wrapper">
+      <div *dxTemplate="let cell of 'tagsTemplate'" class="transparent-cell-wrapper">
         <div class="table-tags">
           @for (tag of cell.data.tags; track tag) {
             <span class="custom-tag-badge">
@@ -119,6 +120,11 @@
             </span>
           }
         </div>
+      </div>
+
+      <!-- Project Type Cell Template -->
+      <div *dxTemplate="let cell of 'typeTemplate'" class="transparent-cell-wrapper">
+        {{ cell.data.type }}
       </div>
 
       <!-- Paging -->
