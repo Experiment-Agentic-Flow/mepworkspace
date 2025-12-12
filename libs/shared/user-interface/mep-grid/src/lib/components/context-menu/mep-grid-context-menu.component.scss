@@ -90,9 +90,8 @@
     padding: $spacing-01 0;
   }
 
-  // Scope anchor elements to only those within menu or submenu
-  ul.menu > li > a,
-  ul.submenu > li > a {
+  // Scope anchor elements to only those within menu (submenu only contains custom components)
+  ul.menu > li > a {
     display: block;
     width: 100%;
     cursor: pointer;
@@ -101,8 +100,8 @@
   }
 }
 
-::ng-deep {
-  .dx-scrollable-container{
-    overflow: visible !important;
-  }
-}
+// ::ng-deep {
+//   .dx-scrollable-container {
+//     overflow: visible !important;
+//   }
+// }
