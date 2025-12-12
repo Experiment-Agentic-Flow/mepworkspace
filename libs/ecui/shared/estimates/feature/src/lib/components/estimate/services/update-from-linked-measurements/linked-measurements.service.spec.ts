@@ -2,7 +2,7 @@ import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
 import { LinkedMeasurementsService } from './linked-measurements.service';
 import { MeasurementsApi } from '@hcworkspace/shared/estimating/measurements/api';
-import { FormulaEngineManager } from '../../view/formulaengine-manager';
+import { FormulaEngineManager } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { UnitOfMeasureAndMetadata, UnitRepository, UnitService } from '@hcworkspace/ecui/shared/units/data-access';
 import { FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { EvaluatedFormulaResult } from '@hcworkspace/ecui/shared/formula-engine/data-access';
