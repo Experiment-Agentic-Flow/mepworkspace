@@ -271,7 +271,7 @@ export class SummaryGridColumnDefinition implements OnDestroy {
       calculateCellValue: (data) => {
         return data.isDesignation ? 1 : data.discountMultiplier;
       },
-      editorOptions: { format: '#0.000', step: 0, min: 0 },
+      editorOptions: { format: '#0.000', step: 0 },
       validationRules: [
         createRangeRule({
           min: 0.0,
@@ -297,7 +297,7 @@ export class SummaryGridColumnDefinition implements OnDestroy {
       calculateCellValue: (data) => {
         return data.isDesignation ? null : data.netPrice;
       },
-      editorOptions: { format: '#0.00', step: 0, min: 0 },
+      editorOptions: { format: '#0.00', step: 0 },
       validationRules: [
         createRangeRule({
           min: 0.0,
