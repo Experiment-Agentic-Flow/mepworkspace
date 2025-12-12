@@ -4,6 +4,7 @@ import {
   Component,
   ComponentRef,
   createComponent,
+  DestroyRef,
   EnvironmentInjector,
   EventEmitter,
   inject,
@@ -33,6 +34,7 @@ export class MepGridContextMenuComponent<T> implements AfterViewInit, OnDestroy 
 
   private componentRefs: ComponentRef<any>[] = [];
   private environmentInjector = inject(EnvironmentInjector);
+  private destroyRef = inject(DestroyRef);
 
   ngAfterViewInit(): void {
     this.loadCustomComponents();
@@ -58,53 +60,13 @@ export class MepGridContextMenuComponent<T> implements AfterViewInit, OnDestroy 
   }
 
   /**
-   * Dynamically load custom components into their containers
+   * Dynamically load custom components into their containers (submenu items only)
    */
   private loadCustomComponents(): void {
     let containerIndex = 0;
 
     this.menuOptions.forEach((menuOption) => {
-      if (menuOption.customComponent && !menuOption.isSeparator) {
-        const viewContainerRef = this.customComponentContainers.get(containerIndex);
-
-        if (viewContainerRef) {
-          try {
-            const componentRef = createComponent(menuOption.customComponent, {
-              environmentInjector: this.environmentInjector,
-            });
-
-            // Set inputs
-            if (menuOption.customComponentInputs) {
-              Object.entries(menuOption.customComponentInputs).forEach(([key, value]) => {
-                componentRef.setInput(key, value);
-              });
-            }
-
-            // Subscribe to outputs
-            if (menuOption.customComponentOutputs) {
-              Object.entries(menuOption.customComponentOutputs).forEach(([key, handler]) => {
-                const output = componentRef.instance[key];
-                if (output?.subscribe) {
-                  output.pipe(takeUntilDestroyed()).subscribe((value: any) => {
-                    handler(value);
-                    // Emit menuItemClicked to trigger menu closure when custom component emits
-                    this.menuItemClicked.emit({ action: menuOption.action });
-                  });
-                }
-              });
-            }
-
-            viewContainerRef.insert(componentRef.hostView);
-            this.componentRefs.push(componentRef);
-          } catch (error) {
-            console.error('Failed to load custom context menu component:', error);
-          }
-        }
-
-        containerIndex++;
-      }
-
-      // Load custom components in submenu items
+      // Load custom components in submenu items only
       if (menuOption.items && menuOption.items.length > 0) {
         menuOption.items.forEach((submenuOption) => {
           if (submenuOption.customComponent && !submenuOption.isSeparator) {
@@ -128,7 +90,7 @@ export class MepGridContextMenuComponent<T> implements AfterViewInit, OnDestroy 
                   Object.entries(submenuOption.customComponentOutputs).forEach(([key, handler]) => {
                     const output = componentRef.instance[key];
                     if (output?.subscribe) {
-                      output.pipe(takeUntilDestroyed()).subscribe((value: any) => {
+                      output.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((value: any) => {
                         handler(value);
                         // Emit menuItemClicked to trigger menu closure when custom component emits
                         this.menuItemClicked.emit({ action: submenuOption.action });

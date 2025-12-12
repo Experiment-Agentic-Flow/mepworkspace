@@ -4,14 +4,21 @@
   min-width: 150px;
   cursor: default;
 
-  ul {
+  // Scope ul elements to menu and submenu within this component
+  ul.menu,
+  ul.submenu {
     list-style-type: none;
-    width: 100%;
-    padding-left: 0px;
+    padding-left: 0;
     margin: 0;
   }
 
-  li {
+  ul.menu {
+    width: 100%;
+  }
+
+  // Scope li elements to only those within menu or submenu
+  ul.menu > li,
+  ul.submenu > li {
     font-size: $font-size-14;
     width: auto;
     display: block;
@@ -41,7 +48,7 @@
 
     &.disabled {
       opacity: 0.5;
-      > a:not(.custom-component-container *) {
+      > a {
         cursor: default;
         pointer-events: none;
       }
@@ -49,49 +56,43 @@
         background-color: transparent;
       }
     }
+  }
 
-    // Submenu support
-    &.has-submenu {
-      > a:not(.custom-component-container *) {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
+  // Submenu support - scope to menu items only
+  ul.menu > li.has-submenu {
+    > a {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
 
-        .submenu-arrow {
-          margin-left: $spacing-02;
-          font-size: $font-size-12;
-        }
+      .submenu-arrow {
+        margin-left: $spacing-02;
+        font-size: $font-size-12;
       }
+    }
 
-      &:hover > .submenu {
-        display: block;
-      }
+    &:hover > ul.submenu {
+      display: flex;
     }
   }
 
-  .submenu {
+  ul.submenu {
     display: none;
     position: absolute;
     left: 100%;
     top: 0;
-    min-width: 220px;
+    min-width: 222px;
     background-color: $col_white;
     border: 1px solid;
     border-radius: $spacing-01;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
     z-index: 1000;
     padding: $spacing-01 0;
-
-    li {
-      margin: 0;
-
-      &:hover:not(:has(> .custom-component-container)) {
-        background-color: $col_blue_pale;
-      }
-    }
   }
 
-  a:not(.custom-component-container *) {
+  // Scope anchor elements to only those within menu or submenu
+  ul.menu > li > a,
+  ul.submenu > li > a {
     display: block;
     width: 100%;
     cursor: pointer;
@@ -101,9 +102,7 @@
 }
 
 ::ng-deep {
-  .dx-context-menu .dx-scrollable-container,
-
-  .dx-context-menu {
+  .dx-scrollable-container{
     overflow: visible !important;
   }
 }

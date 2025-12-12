@@ -1,36 +1,42 @@
 @use 'trimbleThemes/theme.scss' as *;
 
+// Component-specific variables
+$typical-menu-width: 220px;
+$typical-list-max-height: 152px; // ~4 items visible before scrolling
+$typical-menu-header-padding: 15px 5px;
+$typical-menu-footer-height: 40px;
+
 :host {
   display: block;
-  width: 220px;
+  width: $typical-menu-width;
 }
 
 .typical-context-menu-content {
-  width: 220px;
+  width: $typical-menu-width;
 }
 
 .typical-context-menu-header {
-  width: 220px;
+  width: $typical-menu-width;
   height: auto;
-  padding: 15px 5px;
+  padding: $typical-menu-header-padding;
   font-size: 13px;
   font-weight: $tb_header_font_weight;
 }
 
 .typical-context-menu-body {
-  width: 220px;
+  width: $typical-menu-width;
 }
 
 #existingTypicalList {
-  width: 220px;
-  max-height: 152px;
+  width: $typical-menu-width;
+  max-height: $typical-list-max-height;
   overflow-y: hidden;
   &:hover {
     overflow-y: auto;
   }
 
   ::ng-deep .dx-scrollable-container {
-    max-height: 152px;
+    max-height: $typical-list-max-height;
 
     .dx-scrollbar-vertical.dx-scrollbar-hoverable {
       &.dx-scrollable-scrollbar-active,
@@ -73,7 +79,7 @@
 }
 
 .typical-context-menu-footer {
-  width: 220px;
+  width: $typical-menu-width;
   border-top: 1px solid #ccc;
 }
 
@@ -82,7 +88,7 @@
   padding: 0 5px;
   font-size: 13px;
   font-weight: $font-weight-regular;
-  height: 40px;
+  height: $typical-menu-footer-height;
   color: $col_trimble_gray;
   display: flex;
   align-items: center;
