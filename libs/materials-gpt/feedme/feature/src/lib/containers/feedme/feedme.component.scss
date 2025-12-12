@@ -3,7 +3,6 @@
 $sidebar-mini-width: 64px;
 $sidebar-full-width: 280px;
 
-
 .feedme-container {
   display: flex;
   overflow: hidden;
@@ -24,7 +23,7 @@ $sidebar-full-width: 280px;
   }
 
   .uploads-toolbar {
-    margin: 32px 32px 16px 32px;
+    margin: 32px 32px 16px 24px;
     display: flex;
     justify-content: space-between;
     ::ng-deep {
@@ -77,5 +76,15 @@ $sidebar-full-width: 280px;
     left: 50%;
     transform: translate(-50%, 0);
     position: absolute;
+  }
+}
+
+.search-action {
+  padding: 11px;
+  border-radius: 4px;
+  border: 1px solid $col_trimble_brand_neutral_gray;
+  cursor: pointer;
+  &.active {
+    background-color: $col_neutral_gray_1;
   }
 }

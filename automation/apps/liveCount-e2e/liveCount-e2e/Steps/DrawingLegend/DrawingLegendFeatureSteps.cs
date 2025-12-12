@@ -55,7 +55,8 @@ namespace liveCount_e2e.Steps.DrawingLegend
      GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
      GraphicalTakeoffAnnotationPage graphicalTakeoffAnnotationPage,
      ScenarioContext scenarioContext,
-     WebDriverManager webDriverManager
+     WebDriverManager webDriverManager,
+     ImageComparisonHelper imageComparisonHelper
      )
     {
       _canvasAnnotationHelper = canvasAnnotationHelper;
@@ -66,8 +67,7 @@ namespace liveCount_e2e.Steps.DrawingLegend
       _debugToolsSidePanelHelper = debugToolsSidePanelHelper;
       _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
       _graphicalTakeoffSideBarHelper = graphicalTakeoffSideBarHelper;
-      string executionType = SauceLabsExecutionTypeHelper.GetExecutionType();
-      _imageComparisonHelper = new ImageComparisonHelper(webDriverManager, executionType.Equals("remote"));
+      _imageComparisonHelper = imageComparisonHelper;
       _waitHelper = waitHelper;
       _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
       _lengthHelper = lengthHelper;

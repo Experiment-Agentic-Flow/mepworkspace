@@ -22,28 +22,20 @@ import {
   PolygonWorkspaceAnnotation,
   RectangleAnnotation,
   RectangularWorkspaceAnnotation,
-  UngroupedAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { MockService } from 'ng-mocks';
 import { AnnotationQuantityProcessor, Quantities } from './annotation-quantity.processor';
 import { AnnotationUpdateHelper } from './annotation-update.helper';
-import { AnnotationSerializer } from './annotation.serializer';
 
 describe('AnnotationUpdateHelper', () => {
-  let annotationSerializer: AnnotationSerializer;
   let annotationQuantityProcessor: AnnotationQuantityProcessor;
 
   beforeEach(() => {
-    annotationSerializer = MockService(AnnotationSerializer);
     annotationQuantityProcessor = MockService(AnnotationQuantityProcessor, {
-      getQuantities: jest.fn(),
+      getIndividualGroupQuantities: jest.fn(),
     });
-
     TestBed.configureTestingModule({
-      providers: [
-        { provide: AnnotationSerializer, useValue: annotationSerializer },
-        { provide: AnnotationQuantityProcessor, useValue: annotationQuantityProcessor },
-      ],
+      providers: [{ provide: AnnotationQuantityProcessor, useValue: annotationQuantityProcessor }],
     });
   });
 
@@ -1534,14 +1526,8 @@ describe('AnnotationUpdateHelper', () => {
           },
         ],
       } as AnnotationGroup<LengthTakeoffAnnotation>;
-      jest.spyOn(annotationSerializer, 'ungroup').mockImplementation((g) => {
+      jest.spyOn(annotationQuantityProcessor, 'getIndividualGroupQuantities').mockImplementation((g) => {
         if (g === group) {
-          return g.annotations as UngroupedAnnotation[];
-        }
-        return [];
-      });
-      jest.spyOn(annotationQuantityProcessor, 'getQuantities').mockImplementation((annotations) => {
-        if (annotations === group.annotations) {
           return {
             countedLength: 999,
             countedCount: 99,
@@ -1684,7 +1670,7 @@ describe('AnnotationUpdateHelper', () => {
 
       TestBed.inject(AnnotationUpdateHelper).afterUpdateGroup_updateMultiDrawingLink(group);
 
-      expect(annotationQuantityProcessor.getQuantities).not.toHaveBeenCalled();
+      expect(annotationQuantityProcessor.getIndividualGroupQuantities).not.toHaveBeenCalled();
     });
   });
 });

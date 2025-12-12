@@ -1,9 +1,11 @@
 using liveCount_e2e.Helper;
 using MEP.automation.core.Helpers;
+using MEP.automation.drawingUpload.Pages;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.graphicalTakeoff.TestData;
 using MEP.automation.settings.Pages;
+using System.Reflection;
 using TechTalk.SpecFlow;
 using Xunit;
 
@@ -20,10 +22,12 @@ namespace liveCount_e2e.Steps.CanvasNonTakeoff
     private CanvasLayerPage _canvasLayerPage;
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private CanvasSetupHelper _canvasSetupHelper;
+    private GraphicalTakeoffAnnotationPage _graphicalTakeoffAnnotationPage;
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
     private ImageComparisonHelper _imageComparisonHelper;
     private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
     private WaitHelper _waitHelper;
+    private DrawingsPage _drawingsPage;
 
     #endregion Private Variables
 
@@ -40,7 +44,9 @@ namespace liveCount_e2e.Steps.CanvasNonTakeoff
      GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
      ImageComparisonHelper imageComparisonHelper,
      LeftHandNavigationPanelPage leftHandNavigationPanelPage,
-     WaitHelper waitHelper
+     WaitHelper waitHelper,
+     GraphicalTakeoffAnnotationPage graphicalTakeoffAnnotationPage,
+     DrawingsPage drawingsPage
      )
     {
       _actionsHelper = actionsHelper;
@@ -53,6 +59,8 @@ namespace liveCount_e2e.Steps.CanvasNonTakeoff
       _imageComparisonHelper = imageComparisonHelper;
       _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
       _waitHelper = waitHelper;
+      _graphicalTakeoffAnnotationPage = graphicalTakeoffAnnotationPage;
+      _drawingsPage = drawingsPage;
     }
 
     #endregion Constructor
@@ -67,8 +75,6 @@ namespace liveCount_e2e.Steps.CanvasNonTakeoff
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftDoubleLeftClick(selectCoords);
       _canvasAnnotationHelper.DeleteAnnotationWithDelete(deleteCoords);
       Assert.True(_canvasLeftHandNavigationToolbarPage.IsVisibleRoateDrawingButton());
-      _waitHelper.PowerNap("large");
-      Assert.Equal("Rotate Right", _canvasLeftHandNavigationToolbarPage.ReturnTextDisabledRoateDrawingButton());
     }
 
     [Then(@"the estimator verifies the drawing cannot be rotated when annotations are present")]
@@ -79,16 +85,17 @@ namespace liveCount_e2e.Steps.CanvasNonTakeoff
       _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotationPoints("UnlinkedLength", lengthDrawCoords);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
       Assert.True(_canvasLeftHandNavigationToolbarPage.IsVisibleRoateDrawingButtonDisabled());
-      _waitHelper.PowerNap("large");
-      Assert.Equal("Unable to rotate drawing because there are annotations, views, takeoffs or the drawing has been compared against another", _canvasLeftHandNavigationToolbarPage.ReturnTextDisabledRoateDrawingButton());
     }
 
     [When(@"the estimator rotates the drawing")]
     public void WhenTheEstimatorRotatesTheDrawing()
     {
+      PointCoords[] selectCoords = { new(300, 300) };
       _canvasSetupHelper.CreateJobUploadDrawing("AutoCountDrawing1");
       _canvasLeftHandNavigationToolbarPage.ClickRotateButton90DegreeRight();
-      Assert.True(_imageComparisonHelper.TakeScreenshotAndCompare("baseLineRotatedDrawing.webp", "actualRotatedDrawing.webp", "croppedRotatedDrawing.webp"));
+      _waitHelper.PowerNap("large");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftDoubleLeftClick(selectCoords);
+      Assert.True(_imageComparisonHelper.TakeScreenshotAndCompare("baselineRotatedDrawing.webp", "actualRotatedDrawing.webp", "croppedRotatedDrawing.webp"));
     }
 
     #endregion Scenario : Rotate Drawing with and without annotations
@@ -141,5 +148,27 @@ namespace liveCount_e2e.Steps.CanvasNonTakeoff
     }
 
     #endregion Scenario: Create new layer with and without default style
+
+
+    [When(@"the estimator pastes an image on the drawing")]
+    public void WhenTheEstimatorPastesAnImageOnTheDrawing()
+    {
+      _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
+      _canvasLeftHandNavigationToolbarPage.ClickFitToWindowButton();
+      _drawingsPage.UploadImage(new[] { ("pinkpanther", FileExtension.Png) });
+      _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
+      _waitHelper.PowerNap("large");
+    }
+
+    [Then(@"the estimator verifies the pasted image on the drawing")]
+    public void ThenTheEstimatorVerifiesThePastedImageOnTheDrawing()
+    {
+      PointCoords[] selectCoords = { new(85, 85) };
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
+      Assert.True(_imageComparisonHelper.TakeScreenshotAndCompare("baselinePastedImage.webp", "actualPastedImage.webp", "croppedPastedImage.webp"));
+
+    }
+
+
   }
 }

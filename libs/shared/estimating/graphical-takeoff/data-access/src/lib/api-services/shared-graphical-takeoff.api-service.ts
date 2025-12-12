@@ -50,7 +50,7 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
       return undefined;
     }
 
-    return this.annotationQuantityProcessor.getGroupQuantities(group);
+    return this.annotationQuantityProcessor.getMeasurementQuantities(group);
   });
 
   takeoffQtyOrLinkChanged$ = this.sharedGraphicalTakeoffFacade.takeoffQtyOrLinkChanged$;
@@ -60,7 +60,7 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
 
   loadedDrawingId$ = this.sharedGraphicalTakeoffFacade.loadedDrawingId$;
 
-  annotationsLoaded$ = this.sharedGraphicalTakeoffFacade.annotationsLoaded$.pipe(map(() => undefined));
+  annotationGroupsLoaded$ = this.sharedGraphicalTakeoffFacade.annotationGroupsLoaded$.pipe(map(() => undefined));
 
   verticalLengthEnabled = this.sharedGraphicalTakeoffFacade.verticalLengthEnabled;
 
@@ -207,8 +207,8 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
     this.selectionRectangleService.cancelAllSelectionRectangles();
   }
 
-  updateSelectionRectangleStatus(status: SelectionRectangleStatus, rectangleId: string, text?: string): void {
-    this.sharedGraphicalTakeoffFacade.updateSelectionRectangleStatus(status, rectangleId, text);
+  updateSelectionRectangleStatus(status: SelectionRectangleStatus, rectangleId: string, text?: string, itemId?: string ): void {
+    this.sharedGraphicalTakeoffFacade.updateSelectionRectangleStatus(status, rectangleId, text, itemId);
   }
 
   setShowAddEndpointPopup(show: boolean): void {

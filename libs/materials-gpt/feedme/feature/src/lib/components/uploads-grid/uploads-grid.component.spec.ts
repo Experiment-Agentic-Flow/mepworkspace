@@ -37,6 +37,8 @@ describe('UploadsGridComponent', () => {
       clearFileUploads: jest.fn(),
       deleteFile: jest.fn(),
       getGridDataSource: jest.fn(),
+      resetUploadsGridSearch: jest.fn(),
+      toggleUploadsGridSearch$: of(false),
     };
 
     storeStub = {
@@ -160,5 +162,13 @@ describe('UploadsGridComponent', () => {
     jest.runAllTimers();
     expect(component.dataGrid.instance.updateDimensions).toHaveBeenCalled();
     jest.useRealTimers();
+  });
+
+  it('should call getGridDataSource with searchText and update dataSource', () => {
+    component.dataSource = undefined;
+    uploadsFacade.getGridDataSource.mockReturnValue('mockDataSource');
+    component.searchTextChange('testsearch');
+    expect(uploadsFacade.getGridDataSource).toHaveBeenCalledWith(undefined, 'testsearch');
+    expect(component.dataSource).toBe('mockDataSource');
   });
 });

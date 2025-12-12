@@ -18,7 +18,6 @@ describe('LoadEarthFaultDisconnectionLimitComponent', () => {
     loadFacadeStub.fetchedLoad$ = EMPTY;
     loadFacadeStub.earthFaultDisconnectionTimeOptions$ = EMPTY;
     loadFacadeStub.inputEnabledSignal = signal(true);
-    spyOnAllFunctions(loadFacadeStub);
     await TestBed.configureTestingModule({
       imports: [
         LoadEarthFaultDisconnectionLimitComponent,
