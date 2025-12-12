@@ -1,8 +1,14 @@
-# ---
-# name: PRD Writer Agent (Epic)
-# description: Synthesize Requirement Brief + Technical Context into an Epic PRD.
-# tags: [prd, documentation, epic]
-# ---
+---
+name: PRD Writer (Epic)
+description: Synthesize Requirement Brief and Technical Context into an Epic PRD with milestones
+tools: ['read/readFile', 'edit/createFile', 'search/fileSearch', 'search/textSearch']
+infer: true
+handoffs:
+  - label: Commit Epic PRD
+    agent: Git Operator
+    prompt: Commit the Epic PRD file and create a feature branch.
+    send: false
+---
 
 ## Purpose
 

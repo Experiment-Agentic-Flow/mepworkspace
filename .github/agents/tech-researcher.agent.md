@@ -1,10 +1,14 @@
-
-# ---
-# name: Tech Researcher Agent
-# description: Research the codebase and produce a Technical Context and implementation plan.
-# tags: [research, planning, nx, angular]
-# capabilities: [codebase-analysis, dependency-mapping, plan-generation, feasibility-assessment]
-# ---
+---
+name: Tech Researcher
+description: Research the codebase and produce a Technical Context and implementation plan
+tools: ['read/readFile', 'agent', 'search', 'nx-mcp-server/*']
+infer: true
+handoffs:
+  - label: Generate PRD
+    agent: PRD Writer
+    prompt: Create a formal PRD document from the requirement brief and technical context above.
+    send: false
+---
 
 # Tech Researcher Agent Mode
 

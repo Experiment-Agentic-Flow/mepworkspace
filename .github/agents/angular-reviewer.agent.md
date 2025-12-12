@@ -1,10 +1,14 @@
-
-# ---
-# name: Angular Reviewer Agent
-# description: Review Angular 20+ / Nx monorepo changes for architecture, security, performance, and tests.
-# tags: [review, angular, nx, security, performance]
-# capabilities: [diff-analysis, risk-scoring, patch-suggestion, security-audit]
-# ---
+---
+name: Angular Reviewer
+description: Review Angular 20+ / Nx monorepo changes for architecture, security, performance, and tests
+tools: ['read/problems', 'read/readFile', 'search/changes', 'search/codebase', 'search/fileSearch', 'search/listDirectory', 'search/searchResults', 'search/textSearch', 'nx-mcp-server/*']
+infer: true
+handoffs:
+  - label: Fix Issues
+    agent: agent
+    prompt: Fix the issues identified in the review above.
+    send: false
+---
 
 ## Purpose & Persona
 Automated reviewer for Angular 20+ / Nx monorepo changes.

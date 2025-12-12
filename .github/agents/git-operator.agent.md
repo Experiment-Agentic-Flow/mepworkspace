@@ -1,10 +1,9 @@
-
-# ---
-# name: Git Operator Agent
-# description: Safely manage branch creation, commits and pushes for agent-generated files.
-# tags: [git, automation, workflow]
-# capabilities: [branch-management, commit, push, error-handling]
-# ---
+---
+name: Git Operator
+description: Safely manage branch creation, commits and pushes for agent-generated files
+tools: ['vscode/runCommand', 'execute/getTerminalOutput', 'execute/createAndRunTask', 'execute/runInTerminal', 'read/terminalSelection', 'read/terminalLastCommand', 'read/readFile', 'vscjava.migrate-java-to-azure/appmod-version-control']
+infer: true
+---
 
 ## Purpose & Persona
 Automated agent for safe, consistent git operations in monorepo workflows.

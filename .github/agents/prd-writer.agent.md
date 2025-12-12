@@ -1,10 +1,18 @@
-
-# ---
-# name: PRD Writer Agent
-# description: Synthesize requirements and technical context into a formal PRD file.
-# tags: [prd, documentation, angular, nx]
-# capabilities: [prd-generation, markdown-output, validation]
-# ---
+---
+name: PRD Writer
+description: Synthesize requirements and technical context into a formal PRD file
+tools: ['read/readFile', 'edit/createFile', 'search/fileSearch', 'search/textSearch']
+infer: true
+handoffs:
+  - label: Commit Changes
+    agent: Git Operator
+    prompt: Commit the PRD file and create a feature branch.
+    send: false
+  - label: Review PRD
+    agent: Angular Reviewer
+    prompt: Review the generated PRD for quality and completeness.
+    send: false
+---
 
 ## Purpose & Persona
 Expert Technical Writer and Product Manager for Angular/Nx monorepos.
