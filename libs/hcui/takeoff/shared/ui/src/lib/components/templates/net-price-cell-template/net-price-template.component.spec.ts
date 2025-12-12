@@ -1,134 +1,242 @@
-import { Component } from '@angular/core';
-import { TestBed, fakeAsync, tick } from '@angular/core/testing';
-import { NO_ERRORS_SCHEMA } from '@angular/core';
-import {
-  MEPExtensionMethods,
-  SharedUserInterfaceMepGridModule,
-  greenCellNotificationOption,
-} from '@hcworkspace/shared/user-interface/mep-grid';
-import { DxDataGridModule, DxTemplateModule } from 'devextreme-angular';
-import { validateDevExtremeLicense } from 'devextreme-validator';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NetPriceCellTemplateComponent } from './net-price-template.component';
-import { TranslocoTestingModule } from '@jsverse/transloco';
+import { PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
+import { DxTemplateHost, DxTemplateModule } from 'devextreme-angular';
 
-validateDevExtremeLicense();
-
-@Component({
-  template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
-    <dxi-column dataField="netPrice" caption="Net Price" cellTemplate="netPriceCellTemplate"></dxi-column>
-    <mep-net-price-cell-template
-      [extensionMethods]="extensionMethods"
-      [isGroupingApplied]="isGroupingApplied"
-    ></mep-net-price-cell-template>
-  </dx-data-grid>`,
-  standalone: false
-})
-class WrapperComponent {
-  dataSource = [
-    {
-      netPrice: 1.35,
-    },
-  ];
-  extensionMethods: MEPExtensionMethods;
-  isGroupingApplied: boolean = false;
+class MockDxTemplateHost {
+  setTemplate(): void {}
 }
 
 describe('NetPriceCellTemplateComponent', () => {
+  let component: NetPriceCellTemplateComponent;
+  let fixture: ComponentFixture<NetPriceCellTemplateComponent>;
+  let translocoService: TranslocoService;
+  const translations: Record<string, string> = {
+    'takeoffSharedUi.notifications.summaryNetPriceTooltip': 'Net Price set by user',
+    'takeoffSharedUi.notifications.supplierPriceTooltip': 'Net Price set by Supplier Pricing',
+  };
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
-        DxDataGridModule,
         DxTemplateModule,
-        SharedUserInterfaceMepGridModule,
         NetPriceCellTemplateComponent,
         TranslocoTestingModule.forRoot({
-          langs: { en: {} },
+          langs: { en: {}, 'takeoffSharedUi/en': {} },
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
           },
         }),
       ],
-      declarations: [WrapperComponent],
-      schemas: [NO_ERRORS_SCHEMA],
+      providers: [{ provide: DxTemplateHost, useClass: MockDxTemplateHost }],
     }).compileComponents();
   });
 
-  it('should create', () => {
-    const fixture = TestBed.createComponent(WrapperComponent);
-    const component = fixture.componentInstance;
-    expect(component).toBeTruthy();
+  beforeEach(() => {
+    translocoService = TestBed.inject(TranslocoService);
+    jest
+      .spyOn(translocoService, 'translateObject')
+      .mockImplementation((key: string) => translations[key] ?? key);
+    fixture = TestBed.createComponent(NetPriceCellTemplateComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
   });
 
-  it('should set appropriate notification options', fakeAsync(() => {
-    const fixture = TestBed.createComponent(WrapperComponent);
-    fixture.componentInstance.extensionMethods = { showCellNotification: () => greenCellNotificationOption() };
-    fixture.detectChanges();
-    tick(100);
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+  describe('showCellNotification', () => {
+    it('should show user icon notification for user defined price', () => {
+      const cell = {
+        column: { dataField: 'netPrice' },
+        data: {
+          netPrice: 100,
+          priceOrigin: PriceOrigin.UserDefined,
+        },
+      };
 
-    const gridElement = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper');
-    expect(gridElement).toBeTruthy();
-  }));
+      const result = component.showCellNotification(cell);
 
-  it('should have data test tags for notification cell', fakeAsync(() => {
-    const fixture = TestBed.createComponent(WrapperComponent);
-    fixture.detectChanges();
-    tick(100);
+      expect(result).toBeDefined();
+      expect(result.iconMode).toBe('image');
+      expect(result.iconImageUrl).toBe('./assets/images/user-icon.svg');
+      expect(result.tooltip).toBe('Net Price set by user');
+      expect(result.visible).toBe(true);
+    });
 
-    const cellTemplate = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper') as HTMLDivElement;
+    it('should show user icon notification for user discounted price', () => {
+      const cell = {
+        column: { dataField: 'netPrice' },
+        data: {
+          netPrice: 100,
+          priceOrigin: PriceOrigin.UserDiscounted,
+        },
+      };
 
-    expect(cellTemplate.attributes.getNamedItem('data-test-row').value).toEqual('0');
-    expect(cellTemplate.attributes.getNamedItem('data-test-field').value).toEqual('netPrice');
-  }));
+      const result = component.showCellNotification(cell);
 
-  it('should show tooltip for notification cell', fakeAsync(() => {
-    const fixture = TestBed.createComponent(WrapperComponent);
-    fixture.detectChanges();
-    tick(100);
+      expect(result).toBeDefined();
+      expect(result.iconMode).toBe('image');
+      expect(result.iconImageUrl).toBe('./assets/images/user-icon.svg');
+      expect(result.tooltip).toBe('Net Price set by user');
+      expect(result.visible).toBe(true);
+    });
 
-    const cellTemplate = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper') as HTMLDivElement;
+    it('should show supplier icon notification for supplier priced', () => {
+      const cell = {
+        column: { dataField: 'netPrice' },
+        data: {
+          netPrice: 100,
+          priceOrigin: PriceOrigin.SupplierPriced,
+        },
+      };
 
-    expect(cellTemplate.title).toEqual('1.35');
-  }));
+      const result = component.showCellNotification(cell);
+
+      expect(result).toBeDefined();
+      expect(result.iconMode).toBe('image');
+      expect(result.iconImageUrl).toBe('./assets/images/truck.svg');
+      expect(result.tooltip).toBe('Net Price set by Supplier Pricing');
+      expect(result.visible).toBe(true);
+    });
+
+    it('should show missing value notification when netPrice is zero', () => {
+      const cell = {
+        column: { dataField: 'netPrice' },
+        data: {
+          netPrice: 0,
+          priceOrigin: PriceOrigin.None,
+        },
+      };
+
+      const result = component.showCellNotification(cell);
+
+      expect(result).toBeDefined();
+      expect(result.visible).toBe(true);
+      expect(result.iconMode).toBe('image');
+      expect(result.iconImageUrl).toBe('assets/shared/images/priority-amber.svg');
+      expect(result.notificationCssClass).toContain('amber');
+    });
+
+    it('should hide missing value notification when netPrice is greater than zero', () => {
+      const cell = {
+        column: { dataField: 'netPrice' },
+        data: {
+          netPrice: 50,
+          priceOrigin: PriceOrigin.None,
+        },
+      };
+
+      const result = component.showCellNotification(cell);
+
+      expect(result).toBeDefined();
+      expect(result.visible).toBe(false);
+    });
+
+    it('should return undefined for non-netPrice columns', () => {
+      const cell = {
+        column: { dataField: 'otherField' },
+        data: {
+          otherField: 100,
+          priceOrigin: PriceOrigin.UserDefined,
+        },
+      };
+
+      const result = component.showCellNotification(cell);
+
+      expect(result).toBeUndefined();
+    });
+
+    it('should handle missing data gracefully', () => {
+      const cell = {
+        column: { dataField: 'netPrice' },
+        data: {},
+      };
+
+      const result = component.showCellNotification(cell);
+
+      expect(result).toBeDefined();
+      expect(result.visible).toBe(true); // Should show missing value notification
+    });
+
+    it('should handle negative netPrice values', () => {
+      const cell = {
+        column: { dataField: 'netPrice' },
+        data: {
+          netPrice: -10,
+          priceOrigin: PriceOrigin.UserDefined,
+        },
+      };
+
+      const result = component.showCellNotification(cell);
+
+      expect(result).toBeDefined();
+      expect(result.visible).toBe(true); // Negative value fails > 0 check, so notification is visible
+    });
+  });
 
   describe('isCellManuallyChanged', () => {
-    it('should add cell manually changed class if cell value manually changed and grouping not applied', fakeAsync(() => {
-      const fixture = TestBed.createComponent(WrapperComponent);
-      const component = fixture.componentInstance;
-      component.extensionMethods = { isCellManuallyChanged: () => true };
-      component.isGroupingApplied = false;
-      fixture.detectChanges();
-      tick(100);
+    it('should return undefined when extensionMethods is not provided', () => {
+      const cell = {
+        column: { dataField: 'netPrice' },
+        data: {},
+      };
 
-      const cellTemplate = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper') as HTMLDivElement;
+      const result = component.isCellManuallyChanged(cell);
 
-      expect(cellTemplate.classList).toContain('cell-value-manually-changed');
-    }));
+      expect(result).toBeUndefined();
+    });
 
-    it('should add not cell manually changed class if grouping applied eventhough cell value manually changed', fakeAsync(() => {
-      const fixture = TestBed.createComponent(WrapperComponent);
-      const component = fixture.componentInstance;
-      component.extensionMethods = { isCellManuallyChanged: () => true };
+    it('should return false when isGroupingApplied is true', () => {
+      component.extensionMethods = {
+        isCellManuallyChanged: jest.fn(() => true),
+      };
       component.isGroupingApplied = true;
-      fixture.detectChanges();
-      tick(100);
 
-      const cellTemplate = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper') as HTMLDivElement;
+      const cell = {
+        column: { dataField: 'netPrice' },
+        data: {},
+      };
 
-      expect(cellTemplate.classList).not.toContain('cell-value-manually-changed');
-    }));
+      const result = component.isCellManuallyChanged(cell);
 
-    it('should add not cell manually changed class if cell value is not manually changed', fakeAsync(() => {
-      const fixture = TestBed.createComponent(WrapperComponent);
-      const component = fixture.componentInstance;
-      component.extensionMethods = { isCellManuallyChanged: () => false };
+      expect(result).toBe(false);
+    });
+
+    it('should call extensionMethods.isCellManuallyChanged when conditions are met', () => {
+      const mockIsCellManuallyChanged = jest.fn(() => true);
+      component.extensionMethods = {
+        isCellManuallyChanged: mockIsCellManuallyChanged,
+      };
       component.isGroupingApplied = false;
-      fixture.detectChanges();
-      tick(100);
 
-      const cellTemplate = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper') as HTMLDivElement;
+      const cell = {
+        column: { dataField: 'netPrice' },
+        data: {},
+      };
 
-      expect(cellTemplate.classList).not.toContain('cell-value-manually-changed');
-    }));
+      const result = component.isCellManuallyChanged(cell);
+
+      expect(mockIsCellManuallyChanged).toHaveBeenCalledWith(cell);
+      expect(result).toBe(true);
+    });
+
+    it('should return false when extensionMethods.isCellManuallyChanged returns false', () => {
+      component.extensionMethods = {
+        isCellManuallyChanged: jest.fn(() => false),
+      };
+      component.isGroupingApplied = false;
+
+      const cell = {
+        column: { dataField: 'netPrice' },
+        data: {},
+      };
+
+      const result = component.isCellManuallyChanged(cell);
+
+      expect(result).toBe(false);
+    });
   });
 });

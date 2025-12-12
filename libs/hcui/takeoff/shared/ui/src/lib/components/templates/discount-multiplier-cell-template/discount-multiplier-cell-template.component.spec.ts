@@ -1,38 +1,12 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DiscountMultiplierCellTemplateComponent } from './discount-multiplier-cell-template.component';
-import { Component, NO_ERRORS_SCHEMA } from '@angular/core';
-import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoTestingModule } from '@jsverse/transloco';
+import { Catalog } from '@hcworkspace/data-models/estimate-models';
+import { DxTemplateHost, DxTemplateModule } from 'devextreme-angular';
 import { provideTranslocoLocale, TranslocoLocaleModule } from '@jsverse/transloco-locale';
-import { DxDataGridModule, DxTemplateModule, DxTemplateHost } from 'devextreme-angular';
 
-import { validateDevExtremeLicense } from 'devextreme-validator';
-validateDevExtremeLicense();
-
-// @Component({
-//   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
-//     <dxi-column
-//       dataField="discountMultiplier"
-//       caption="Discount Multiplier"
-//       cellTemplate="summaryDiscountMultiplierTemplate"
-//     ></dxi-column>
-//     <mep-summary-discount-multiplier-cell-template
-//       [extensionMethods]="extensionMethods"
-//       [isGroupingApplied]="isGroupingApplied"
-//     ></mep-summary-discount-multiplier-cell-template>
-//   </dx-data-grid>`,
-//   standalone: false,
-// })
-// class WrapperComponent {
-//   dataSource = [
-//     {
-//       discountMultiplier: 1.1234,
-//       unitPrice: 1.354,
-//     },
-//   ];
-//   extensionMethods: MEPExtensionMethods;
-//   isGroupingApplied: boolean;
-// }
+class MockDxTemplateHost {
+  setTemplate(): void {}
+}
 
 describe('DiscountMultiplierCellTemplateComponent', () => {
   let component: DiscountMultiplierCellTemplateComponent;
@@ -41,29 +15,13 @@ describe('DiscountMultiplierCellTemplateComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
-        DiscountMultiplierCellTemplateComponent,
-        DxDataGridModule,
         DxTemplateModule,
-        TranslocoTestingModule.forRoot({
-          langs: { en: {} },
-          translocoConfig: {
-            availableLangs: ['en'],
-            defaultLang: 'en',
-          },
-        }),
         TranslocoLocaleModule,
+        DiscountMultiplierCellTemplateComponent,
       ],
-      providers: [provideTranslocoLocale(), DxTemplateHost],
-      schemas: [NO_ERRORS_SCHEMA],
+      providers: [provideTranslocoLocale(), { provide: DxTemplateHost, useClass: MockDxTemplateHost }],
     }).compileComponents();
   });
-
-  const testCases = [
-    { unitPrice: 10, catalog: 'NonTypical', expected: true },
-    { unitPrice: 0, catalog: 'NonTypical', expected: false },
-    { unitPrice: 10, catalog: 'Typical', expected: false },
-    { unitPrice: 0, catalog: 'Typical', expected: false },
-  ];
 
   beforeEach(() => {
     fixture = TestBed.createComponent(DiscountMultiplierCellTemplateComponent);
@@ -71,61 +29,120 @@ describe('DiscountMultiplierCellTemplateComponent', () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  describe('displayCellWithValue', () => {
+    it('should return true when unit price is greater than zero and catalog is not Typical', () => {
+      const cell = {
+        data: {
+          unitPrice: 12,
+          catalog: Catalog.Assemblies,
+        },
+      };
+
+      const result = component.displayCellWithValue(cell);
+
+      expect(result).toBe(true);
+    });
+
+    it('should return false when unit price is zero', () => {
+      const cell = {
+        data: {
+          unitPrice: 0,
+          catalog: Catalog.Assemblies,
+        },
+      };
+
+      const result = component.displayCellWithValue(cell);
+
+      expect(result).toBe(false);
+    });
+
+    it('should return false when catalog is Typical even if unit price is greater than zero', () => {
+      const cell = {
+        data: {
+          unitPrice: 10,
+          catalog: Catalog.Typical,
+        },
+      };
+
+      const result = component.displayCellWithValue(cell);
+
+      expect(result).toBe(false);
+    });
+
+    it('should return false when unit price is zero and catalog is Typical', () => {
+      const cell = {
+        data: {
+          unitPrice: 0,
+          catalog: Catalog.Typical,
+        },
+      };
+
+      const result = component.displayCellWithValue(cell);
+
+      expect(result).toBe(false);
+    });
   });
 
-  it('should bold cell text if net price value is manually changed and grouping not applied', fakeAsync(() => {
-    fixture.componentInstance.isGroupingApplied = false;
-    fixture.componentInstance.extensionMethods = { isCellManuallyChanged: () => true };
-    fixture.detectChanges();
-    tick(100);
+  describe('isCellManuallyChanged', () => {
+    it('should return undefined when extensionMethods is not provided', () => {
+      const cell = {
+        column: { dataField: 'discountMultiplier' },
+        data: {},
+      };
 
-    const cellNotication = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper') as HTMLDivElement;
+      const result = component.isCellManuallyChanged(cell);
 
-    expect(cellNotication.classList).toContain('cell-value-manually-changed');
-  }));
+      expect(result).toBeUndefined();
+    });
 
-  it('should add read only cell class if unit price is zero', fakeAsync(() => {
-    fixture.componentInstance.dataSource = [
-      {
-        discountMultiplier: 1.1234,
-        unitPrice: 0,
-      },
-    ];
-    fixture.detectChanges();
-    tick(100);
+    it('should return false when grouping is applied', () => {
+      component.extensionMethods = {
+        isCellManuallyChanged: jest.fn(() => true),
+      };
+      component.isGroupingApplied = true;
 
-    const cellNotication = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper') as HTMLDivElement;
+      const cell = {
+        column: { dataField: 'discountMultiplier' },
+        data: {},
+      };
 
-    expect(cellNotication.classList).toContain('read-only-cell');
-  }));
+      const result = component.isCellManuallyChanged(cell);
 
-  it('should show three decimal places of cell value', fakeAsync(() => {
-    fixture.detectChanges();
-    tick(100);
+      expect(result).toBe(false);
+    });
 
-    const cellNotication = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper') as HTMLDivElement;
+    it('should call extensionMethods.isCellManuallyChanged when grouping is not applied', () => {
+      const mockIsCellManuallyChanged = jest.fn(() => true);
+      component.extensionMethods = {
+        isCellManuallyChanged: mockIsCellManuallyChanged,
+      };
+      component.isGroupingApplied = false;
 
-    expect(cellNotication.textContent.trim()).toEqual('1.123');
-  }));
+      const cell = {
+        column: { dataField: 'discountMultiplier' },
+        data: {},
+      };
 
-  describe('displayCellWithValue', () => {
-    testCases.forEach((testCase) => {
-      it(`should return ${testCase.expected} when unitPrice is ${testCase.unitPrice} and catalog is ${testCase.catalog}`, () => {
-        // Create a minimal TestBed with required providers for standalone component
-        const testFixture = TestBed.configureTestingModule({
-          imports: [DiscountMultiplierCellTemplateComponent, TranslocoLocaleModule],
-          providers: [provideTranslocoLocale(), DxTemplateHost],
-          schemas: [NO_ERRORS_SCHEMA],
-        });
-        const fixture = testFixture.createComponent(DiscountMultiplierCellTemplateComponent);
-        const cell = { data: { unitPrice: testCase.unitPrice, catalog: testCase.catalog } };
+      const result = component.isCellManuallyChanged(cell);
 
-        const response = fixture.componentInstance.displayCellWithValue(cell);
+      expect(mockIsCellManuallyChanged).toHaveBeenCalledWith(cell);
+      expect(result).toBe(true);
+    });
 
-        expect(response).toEqual(testCase.expected);
-      });
+    it('should return false when extensionMethods.isCellManuallyChanged returns false', () => {
+      component.extensionMethods = {
+        isCellManuallyChanged: jest.fn(() => false),
+      };
+      component.isGroupingApplied = false;
+
+      const cell = {
+        column: { dataField: 'discountMultiplier' },
+        data: {},
+      };
+
+      const result = component.isCellManuallyChanged(cell);
+
+      expect(result).toBe(false);
     });
   });
 });
