@@ -207,9 +207,6 @@ describe('CircleAnnotationToolHandler', () => {
       expect(saved[0]).toBe(circle);
       expect(options).toEqual(
         expect.objectContaining({
-          isNew: true,
-          notify: true,
-          context: null,
           actionType: ActionType.createGroup,
         })
       );

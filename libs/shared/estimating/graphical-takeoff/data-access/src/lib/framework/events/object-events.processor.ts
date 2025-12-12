@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { ActionType, AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
@@ -9,6 +10,7 @@ import {
   FabricAreaTakeoffAnnotation,
   FabricAvoidanceAreaAnnotation,
   FabricLegend,
+  FabricLinkedViewAnnotation,
   FabricObject,
   FabricObjectWith,
   FabricPolygonAnnotation,
@@ -29,6 +31,7 @@ import { AnnotationDeleteProcessor } from '../core/annotation-delete.processor';
 import AnnotationOutlineManager from '../core/annotation-outline.manager';
 import AnnotationSaveProcessor from '../core/annotation-save-processor';
 import Calculate from '../core/calculate';
+import { FabricAnnotationConverter } from '../core/fabric-annotation-converter';
 import { PendingSelectionManager } from '../core/pending-selection.manager';
 import Selector from '../core/selector';
 import Utilities from '../core/utilities';
@@ -48,9 +51,11 @@ export class ObjectEventsProcessor {
     private annotationDeleteProcessor: AnnotationDeleteProcessor,
     private annotationObjectInfo: AnnotationObjectInfo,
     private annotationOutlineManager: AnnotationOutlineManager,
+    private annotationsApi: AnnotationsApi,
+    private annotationSaveProcessor: AnnotationSaveProcessor,
     private autocountApi: AutocountApi,
     private calculate: Calculate,
-    private annotationSaveProcessor: AnnotationSaveProcessor,
+    private fabricAnnotationConverter: FabricAnnotationConverter,
     private legendProcessor: LegendProcessor,
     private pendingSelectionManager: PendingSelectionManager,
     private selectionRectangleService: SelectionRectangleService,
@@ -80,20 +85,29 @@ export class ObjectEventsProcessor {
 
       const annotationObjectsToSave: FabricAnnotation[] = [];
       objectsToSave.forEach((objToSave) => {
-        if (objToSave.groupType === MiscFabricGroupType.legend) {
-          this.saveLegendPosition(objToSave);
-        } else {
-          if (objToSave.groupType === AnnotationGroupType.note) {
-            objToSave.resizeToTextWidth();
+        switch (objToSave.groupType) {
+          case MiscFabricGroupType.legend: {
+            this.saveLegendPosition(objToSave);
+            break;
           }
-          annotationObjectsToSave.push(objToSave as FabricAnnotation);
+          case AnnotationGroupType.linkedView: {
+            this.updateLinkedViewAnnotation(objToSave);
+            break;
+          }
+          case AnnotationGroupType.note: {
+            objToSave.resizeToTextWidth();
+            annotationObjectsToSave.push(objToSave as FabricAnnotation);
+            break;
+          }
+          default: {
+            annotationObjectsToSave.push(objToSave as FabricAnnotation);
+            break;
+          }
         }
       });
 
       this.annotationSaveProcessor.saveAnnotationObjects(annotationObjectsToSave, {
-        notify: this.notifyToEstimating,
         actionType: ActionType.modifyAnnotations,
-        action: args.action,
       });
     }
 
@@ -110,6 +124,22 @@ export class ObjectEventsProcessor {
       scaleY: legendObj.scaleY,
     };
     this.legendProcessor.saveLegendPosition(legendPosition, this.sharedGraphicalTakeoffFacade.loadedDrawing());
+  }
+
+  private updateLinkedViewAnnotation(linkedView: FabricLinkedViewAnnotation) {
+    const viewport = ActiveCanvas.backgroundCanvas.getCanvasPanZoom();
+    const linkedViewViewport = {
+      a: viewport.zoomValue,
+      b: 0,
+      c: 0,
+      d: viewport.zoomValue,
+      tx: viewport.absolutePanX,
+      ty: viewport.absolutePanY,
+    };
+
+    const groups = this.fabricAnnotationConverter.toAnnotationGroups([linkedView]);
+
+    this.annotationsApi.updateLinkedViewAnnotation(groups[0], linkedViewViewport);
   }
 
   private onObjectModified(object, objectsToSave: Set<any>) {

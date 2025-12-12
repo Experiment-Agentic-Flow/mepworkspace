@@ -237,7 +237,8 @@
           caption="Project Type"
           [allowSorting]="true"
           width="12%"
-          minWidth="140">
+          minWidth="140"
+          cellTemplate="projectTypeTemplate">
         </dxi-column>
         
         <!-- Status Column -->
@@ -299,7 +300,12 @@
             }
           </div>
         </div>
-        
+
+        <!-- Project Type Cell Template -->
+        <div *dxTemplate="let cell of 'projectTypeTemplate'" class="project-type-cell-wrapper">
+          {{ getProjectTypeLabel(cell.data.projectType) }}
+        </div>
+
         <!-- Paging -->
         <dxo-paging [pageSize]="20"></dxo-paging>
         <dxo-pager
@@ -418,7 +424,7 @@
               @if (project.projectType) {
               <div class="detail-row">
                 <span class="detail-label">Type:</span>
-                <span class="detail-value">{{ project.projectType }}</span>
+                <span class="detail-value">{{ getProjectTypeLabel(project.projectType) }}</span>
               </div>
               }
             </div>
@@ -614,7 +620,9 @@
                   <div class="form-field">
                     <modus-wc-date
                       label="Start Date"
-                      [value]="newProject().startDate"
+					  [format]="datePickerFormat()"
+					  [weekStartDay]="datePickerWeekStartDay()"
+                      [value]="newProject().startDate|modusWcDateFormat:datePickerFormat():'datepicker'"
                       [required]="true"
                       [feedback]="validationErrors().startDate ? { level: 'error', message: validationErrors().startDate } : undefined"
                       (inputChange)="onModusDateChange('startDate', $event)"
@@ -623,7 +631,9 @@
                   <div class="form-field">
                     <modus-wc-date
                       label="End Date"
-                      [value]="newProject().estimatedCompletion"
+					  [format]="datePickerFormat()"
+					  [weekStartDay]="datePickerWeekStartDay()"
+                      [value]="newProject().estimatedCompletion|modusWcDateFormat:datePickerFormat():'datepicker'"
                       [required]="true"
                       [feedback]="validationErrors().estimatedCompletion ? { level: 'error', message: validationErrors().estimatedCompletion } : undefined"
                       (inputChange)="onModusDateChange('estimatedCompletion', $event)"

@@ -5,7 +5,6 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationSerializer } from '@hcworkspace/shared/estimating/annotations/util';
 import { ViewsPanelComponent } from '@hcworkspace/shared/estimating/drawing-views/feature';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { DrawingTabComponent } from '@hcworkspace/shared/estimating/drawings/feature';
@@ -43,7 +42,6 @@ describe('DetachedGraphicalTakeoffComponent', () => {
   let component: DetachedGraphicalTakeoffComponent;
   let fixture: ComponentFixture<DetachedGraphicalTakeoffComponent>;
 
-  let annotationSerializer: AnnotationSerializer;
   let annotationsFacade: AnnotationsFacade;
   let stateService: StateService;
   let activatedRoute: ActivatedRoute;
@@ -62,10 +60,6 @@ describe('DetachedGraphicalTakeoffComponent', () => {
       userName$: of('userName'),
     });
     spyOnAllFunctions(authenticateApi);
-
-    annotationSerializer = MockService(AnnotationSerializer);
-    spyOnAllFunctions(annotationSerializer);
-    (annotationSerializer.ungroup as jest.Mock).mockReturnValue([]);
 
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       canvasTool: signal<CanvasTool>(undefined),
@@ -145,7 +139,6 @@ describe('DetachedGraphicalTakeoffComponent', () => {
       ],
       providers: [
         { provide: ActivatedRoute, useValue: activatedRoute },
-        { provide: AnnotationSerializer, useValue: annotationSerializer },
         { provide: AnnotationsFacade, useValue: annotationsFacade },
         { provide: AuthenticateApi, useValue: authenticateApi },
         { provide: DrawingsApi, useValue: drawingsApi },
