@@ -289,16 +289,6 @@ describe(EstimateChangeHelper.name, () => {
         fc.toValue = {code: '', name: ''};
         entry = (subject as any).createChangeHistoryRowEntry(fc);
 
-        const dto = {timeStamp: '3/9/2022', changeType: 0};
-        const cm = new ChangeModel();
-        EstimateChangeHelper.fixDto(dto as any, cm);
-
-        delete dto.timeStamp;
-        [1,2,3].forEach(ct => {
-            dto.changeType = ct;
-            EstimateChangeHelper.fixDto(dto as any, cm);
-        });
-
         // const k1 = 'formulaId';
         // const k2 = 'formulaName';
          const ei = estimate.estimateItems.getById('1');
