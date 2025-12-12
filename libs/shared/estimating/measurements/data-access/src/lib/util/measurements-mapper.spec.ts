@@ -184,7 +184,7 @@ describe('MeasurementsMapper', () => {
         },
       } as AnnotationGroup<ManualCountTakeoffAnnotation>;
 
-      jest.spyOn(annotationQuantityProcessor, 'getGroupQuantities').mockImplementation((group) => {
+      jest.spyOn(annotationQuantityProcessor, 'getMeasurementQuantities').mockImplementation((group) => {
         switch (group) {
           case manualCountGroup:
             return {

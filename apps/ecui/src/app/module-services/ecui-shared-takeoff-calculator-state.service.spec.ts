@@ -3,10 +3,10 @@ import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/da
 import { Annotation, AnnotationGroup, UnlinkTakeoffId } from '@hcworkspace/shared/estimating/annotations/model';
 import { of } from 'rxjs';
 
-import { EcuiSharedTakeoffCalculatorStateService } from './ecui-shared-takeoff-calculator-state.service';
-import { AnnotationQuantityProcessor, Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 import { EstimatesFacade } from '@hcworkspace/ecui/shared/estimates/data-access';
+import { AnnotationQuantityProcessor, Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
+import { EcuiSharedTakeoffCalculatorStateService } from './ecui-shared-takeoff-calculator-state.service';
 
 describe('EcuiSharedTakeoffCalculatorStateService', () => {
   let service: EcuiSharedTakeoffCalculatorStateService;
@@ -22,7 +22,7 @@ describe('EcuiSharedTakeoffCalculatorStateService', () => {
   };
 
   const annotationQuantityProcessor = {
-    getGroupQuantities(annotationGroup: AnnotationGroup) {
+    getMeasurementQuantities(annotationGroup: AnnotationGroup) {
       const qtys = {} as Quantities;
       qtys.countedCount = 0;
       qtys.totalLength = annotationGroup.annotations[0]['length'];
@@ -30,13 +30,13 @@ describe('EcuiSharedTakeoffCalculatorStateService', () => {
 
       return qtys;
     },
-  };    
+  };
 
-  const estimatesFacadeStub = <any> {
-      get selectedEstimateMeasurementSystem$() {
-        return of(MeasurementSystem.UsScale);
-      },      
-    };
+  const estimatesFacadeStub = <any>{
+    get selectedEstimateMeasurementSystem$() {
+      return of(MeasurementSystem.UsScale);
+    },
+  };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -45,7 +45,6 @@ describe('EcuiSharedTakeoffCalculatorStateService', () => {
         { provide: AnnotationsFacade, useFactory: () => annotationsFacadeStub },
         { provide: AnnotationQuantityProcessor, useFactory: () => annotationQuantityProcessor },
       ],
-
     });
     service = TestBed.inject(EcuiSharedTakeoffCalculatorStateService);
   });
@@ -80,30 +79,32 @@ describe('EcuiSharedTakeoffCalculatorStateService', () => {
     it('should set up isMetricAnnotations', () => {
       let measurementSystem = MeasurementSystem.UsScale;
       const estimatesFacadeStub = TestBed.inject(EstimatesFacade);
-      const facadeSpy = spyOnProperty(estimatesFacadeStub, 'selectedEstimateMeasurementSystem$', 'get').and.returnValue(of(measurementSystem));
+      const facadeSpy = spyOnProperty(estimatesFacadeStub, 'selectedEstimateMeasurementSystem$', 'get').and.returnValue(
+        of(measurementSystem)
+      );
       const subject = TestBed.inject(EcuiSharedTakeoffCalculatorStateService);
 
       expect(subject.isMetricAnnotations).toBe(false);
 
-      expect(subject.getDrawingAreaUnit()).toBe("sqft");
-      expect(subject.getDrawingLengthUnit()).toBe("ft");
-      expect(subject.getDrawingCountUnit()).toBe("each");
+      expect(subject.getDrawingAreaUnit()).toBe('sqft');
+      expect(subject.getDrawingLengthUnit()).toBe('ft');
+      expect(subject.getDrawingCountUnit()).toBe('each');
 
       subject.isMetricAnnotations = true;
 
-      expect(subject.getDrawingAreaUnit()).toBe("m2");
-      expect(subject.getDrawingLengthUnit()).toBe("m");
-      expect(subject.getDrawingCountUnit()).toBe("each");
+      expect(subject.getDrawingAreaUnit()).toBe('m2');
+      expect(subject.getDrawingLengthUnit()).toBe('m');
+      expect(subject.getDrawingCountUnit()).toBe('each');
     });
   });
 
   it('coverage', () => {
-    const service: EcuiSharedTakeoffCalculatorStateService  = TestBed.inject(EcuiSharedTakeoffCalculatorStateService );
-    const a = { id: "1", area: 3, length: 2} as Annotation;
-    const ag = { id: "1", annotations: [a]} as AnnotationGroup;
+    const service: EcuiSharedTakeoffCalculatorStateService = TestBed.inject(EcuiSharedTakeoffCalculatorStateService);
+    const a = { id: '1', area: 3, length: 2 } as Annotation;
+    const ag = { id: '1', annotations: [a] } as AnnotationGroup;
 
     service.unlinkTakeoffs([]);
-    service.linkAnnotationGroup("1", "2");    
+    service.linkAnnotationGroup('1', '2');
     let count = service.getAnnotationGroupCount(undefined);
     let length = service.getAnnotationGroupLength(undefined);
     let area = service.getAnnotationGroupArea(undefined);
@@ -117,5 +118,5 @@ describe('EcuiSharedTakeoffCalculatorStateService', () => {
     expect(count).toBe(0);
     expect(length).toBe(2);
     expect(area).toBe(3);
-  });    
+  });
 });

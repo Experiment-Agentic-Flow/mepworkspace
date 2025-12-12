@@ -34,7 +34,7 @@ export class MeasurementsMapper {
         )
         ?.multiDrawingLink.allCounts.map((count) => count.revisionId) || [group.drawingId];
 
-      const qty = this.annotationQuantityProcessor.getGroupQuantities(group);
+      const qty = this.annotationQuantityProcessor.getMeasurementQuantities(group);
 
       measurements.push({
         annotationDescription: group.customDescription,

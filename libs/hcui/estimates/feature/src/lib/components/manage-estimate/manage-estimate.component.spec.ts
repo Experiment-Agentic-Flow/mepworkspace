@@ -28,7 +28,6 @@ import { HcuiMcaaApi } from '@hcworkspace/hcui/mcaa/api';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 import { McaaAuthDetails } from '@hcworkspace/hcui/mcaa/models';
-import { support } from 'jquery';
 
 validateDevExtremeLicense();
 
@@ -2670,7 +2669,6 @@ describe('ManageEstimateComponent', () => {
           },
           templateEstimateId: testData.selectedEstimateForCopy?.id,
           customerForest: expectedCustomerForest,
-          supportMoreWBS: true
         });
       });
     });
@@ -2724,7 +2722,6 @@ describe('ManageEstimateComponent', () => {
           },
           templateEstimateId: testData.selectedEstimateForCopy?.id,
           customerForest: expectedCustomerForest,
-          supportMoreWBS: false
         });
       });
     });
@@ -2784,7 +2781,6 @@ describe('ManageEstimateComponent', () => {
           },
           templateEstimateId: testData.selectedEstimateForCopy?.id,
           customerForest: expectedCustomerForest,
-          supportMoreWBS: false
         });
       });
     });

@@ -21,7 +21,7 @@ export class HomeComponent implements OnInit {
   lastUpdate: string = undefined;
   distributorSummary: DistributorSummary = undefined;
   pieSections: Array<PieSection> = new Array<PieSection>();
-  
+
   //Counts
   priceFilesCount: number = 0;
   distributorHqsCount: number = 0;
@@ -43,7 +43,7 @@ export class HomeComponent implements OnInit {
       this.firstName = userName.split(' ')[0];
     });
 
-    this.stateService.getDistributorSummary();  
+    this.stateService.getDistributorSummary();
 
     this.stateService.isLoadDistributorSummaryFailure$.subscribe((_) => {
       this.showToast = true;
@@ -53,7 +53,7 @@ export class HomeComponent implements OnInit {
     this.stateService.distributorSummary$.pipe(filter((summary): summary is DistributorSummary => !!summary)).subscribe((summary) => {
       this.showSkeleton = false;
       this.distributorSummary = summary;
-        
+
       const dateTime = new Date(this.distributorSummary.lastRefreshedDateTimeUtc! + 'Z');
       const browserTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
       this.lastUpdate = dateTime.toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true, timeZone: browserTimeZone });
@@ -89,7 +89,7 @@ export class HomeComponent implements OnInit {
   }
 
   private populatePie() {
-    const expiredRelationships = this.getCounterValue(this.distributorSummary.summaryCounters, CounterTypeEnum.RelationshipExpiredCount);
+    const expiredRelationships = this.getCounterValue(this.distributorSummary.summaryCounters, CounterTypeEnum.RelationshipsExpiredCount);
     const authorizedForApprovalRelationships = this.getCounterValue(this.distributorSummary.summaryCounters, CounterTypeEnum.RelationshipsAuthorizedForApprovalCount);
     const contractorRequestedRelationships = this.getCounterValue(this.distributorSummary.summaryCounters, CounterTypeEnum.RelationshipsContractorRequestedCount);
     const rejectedRelationships = this.getCounterValue(this.distributorSummary.summaryCounters, CounterTypeEnum.RelationshipsRejectedCount);
@@ -97,12 +97,12 @@ export class HomeComponent implements OnInit {
     const approvedRelationships = this.getCounterValue(this.distributorSummary.summaryCounters, CounterTypeEnum.RelationshipsApprovedCount);
 
     this.pieSections = [
-      { label: 'Requested', value: contractorRequestedRelationships, color: PieColorEnum.Orange },
-      { label: 'Submitted to Distributor', value: submittedToDistributorRelationships, color: PieColorEnum.Blue },
-      { label: 'Authorized for Approval', value: authorizedForApprovalRelationships, color: PieColorEnum.GreenLight },
-      { label: 'Approved', value: approvedRelationships, color: PieColorEnum.GreenDark },
-      { label: 'Rejected', value: rejectedRelationships, color: PieColorEnum.Red },
-      { label: 'Expired', value: expiredRelationships, color: PieColorEnum.Grey },
+      { label: 'Requested', value: contractorRequestedRelationships, color: PieColorEnum.Orange, id: 'requestedRelationships' },
+      { label: 'Submitted to Distributor', value: submittedToDistributorRelationships, color: PieColorEnum.Blue, id: 'submittedToDistributorRelationships' },
+      { label: 'Authorized for Approval', value: authorizedForApprovalRelationships, color: PieColorEnum.GreenLight, id: 'authorizedForApprovalRelationships' },
+      { label: 'Approved', value: approvedRelationships, color: PieColorEnum.GreenDark, id: 'approvedRelationships' },
+      { label: 'Rejected', value: rejectedRelationships, color: PieColorEnum.Red, id: 'rejectedRelationships' },
+      { label: 'Expired', value: expiredRelationships, color: PieColorEnum.Grey, id: 'expiredRelationships' },
     ] as Array<PieSection>;
   }
 

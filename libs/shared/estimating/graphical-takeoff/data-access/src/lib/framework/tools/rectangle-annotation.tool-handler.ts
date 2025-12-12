@@ -74,9 +74,6 @@ export class RectangleAnnotationToolHandler extends CanvasToolHandler {
 
         this.utilities.moveToMainCanvas(this.rectangle);
         this.annotationSaveProcessor.saveAnnotationObjects([this.rectangle], {
-          isNew: true,
-          notify: true,
-          context: null,
           actionType: ActionType.createGroup,
         });
 

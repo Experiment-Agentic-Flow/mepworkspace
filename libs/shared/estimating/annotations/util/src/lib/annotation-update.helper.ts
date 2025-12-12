@@ -6,11 +6,9 @@ import {
   AnnotationType,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationQuantityProcessor } from './annotation-quantity.processor';
-import { AnnotationSerializer } from './annotation.serializer';
 
 @Injectable({ providedIn: 'root' })
 export class AnnotationUpdateHelper {
-  private annotationSerializer = inject(AnnotationSerializer);
   private annotationQuantityProcessor = inject(AnnotationQuantityProcessor);
 
   updateGroup_setProperties(group: AnnotationGroup, props: AnnotationPropertiesToUpdate) {
@@ -201,8 +199,7 @@ export class AnnotationUpdateHelper {
       return;
     }
 
-    const annotations = this.annotationSerializer.ungroup(group);
-    const qty = this.annotationQuantityProcessor.getQuantities(annotations);
+    const qty = this.annotationQuantityProcessor.getIndividualGroupQuantities(group);
 
     group.annotations.forEach((annotation) => {
       if ('multiDrawingLink' in annotation && annotation.multiDrawingLink) {
