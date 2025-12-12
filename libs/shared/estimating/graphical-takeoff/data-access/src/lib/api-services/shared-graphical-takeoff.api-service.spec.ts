@@ -38,7 +38,6 @@ describe('SharedGraphicalTakeoffApiService', () => {
         return of(undefined);
       },
       selectedAnnotationGroups: signal([]),
-      pendingAnnotationGroups: signal({}),
       annotationGroups: signal([]),
     });
 
