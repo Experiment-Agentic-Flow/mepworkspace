@@ -21,5 +21,5 @@
     "enableResourceInlining": true
   },
   "exclude": ["src/**/*.spec.ts", "jest.config.ts", "src/**/*.test.ts"],
-  "include": ["**\\*.ts", "../../estimate/ui/src/lib/components/templates/summary-discount-multiplier-cell-template.component.spec.ts", "../../estimate/ui/src/lib/components/templates/summary-discount-multiplier-cell-template.component.ts", "../../estimate/ui/src/lib/components/templates/summary-notification-cell-template.component.spec.ts", "../../estimate/ui/src/lib/components/templates/summary-notification-cell-template.component.ts"]
+  "include": ["**\\*.ts"]
 }

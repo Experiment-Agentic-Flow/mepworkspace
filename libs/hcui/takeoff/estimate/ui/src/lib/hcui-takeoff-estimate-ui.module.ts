@@ -20,6 +20,7 @@ import { ReplaceSizeHeaderCellTemplateComponent } from './components/templates/r
 import { SvgCustomLoader } from '@hcworkspace/shared/utilities/svg-loader';
 import { SummaryDiscountMultiplierCellTemplateComponent } from './components/templates/summary-discount-multiplier-cell-template.component';
 import { SummaryNotficationCellTemplateComponent } from './components/templates/summary-notification-cell-template.component';
+import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 
 @NgModule({
   imports: [
@@ -40,6 +41,7 @@ import { SummaryNotficationCellTemplateComponent } from './components/templates/
     FormsModule,
     HcuiSharedLegacyUiModule,
     SharedUserInterfaceMepSliderPanelModule,
+    SharedUserInterfaceMepGridModule
   ],
   declarations: [
     TakeoffToolbarComponent,

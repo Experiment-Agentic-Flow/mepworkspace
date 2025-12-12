@@ -14,6 +14,7 @@ import {
   CountLengthCellTemplateComponent,
   CountLengthEditCellTemplateComponent,
 } from '@hcworkspace/hcui/takeoff/shared/ui';
+import { TranslocoLocaleService } from '@jsverse/transloco-locale';
 
 @Injectable()
 export class TakeoffAuditTrailGridColumnDefinition {
@@ -25,7 +26,7 @@ export class TakeoffAuditTrailGridColumnDefinition {
   private readonly quantityColumnFactory = inject(QuantityColumnFactory);
   private readonly wbsColumnFactory = inject(WbsColumnFactory);
 
-  constructor(private translocoService: TranslocoService) {
+  constructor(private translocoService: TranslocoService, private translocoLocaleService: TranslocoLocaleService) {
     this.workBreakdownColumns = this.wbsColumnFactory.createColumns({ allowFiltering: true, allowEditing: true });
 
     this.drawing = computed(() => {
@@ -174,7 +175,7 @@ export class TakeoffAuditTrailGridColumnDefinition {
       createRangeRule({
         min: 0.0,
         max: 10.0,
-        message: this.translocoService.translate('summary.discountMultiplierGreater'),
+        message: this.translocoService.translate('estimateTakeoffFeature.discountMultiplierGreater'),
       }),
     ],
     width: 75,
@@ -196,7 +197,7 @@ export class TakeoffAuditTrailGridColumnDefinition {
     validationRules: [
       createRangeRule({
         min: 0.0,
-        message: this.translocoService.translate('summary.netPrice'),
+        message: this.translocoService.translate('estimateTakeoffFeature.netPrice'),
       }),
     ],
     width: 50,
@@ -214,12 +215,13 @@ export class TakeoffAuditTrailGridColumnDefinition {
       templateName: 'summaryNotificationTemplate',
       component: SummaryNotficationCellTemplateComponent,
     },
+    customizeText: (cellInfo: { value: number }) => this.localizeNumber(cellInfo.value, 3, 3),
     allowEditing: true,
     editorOptions: { format: '#0.000', step: 0, showClearButton: true },
     validationRules: [
       createRangeRule({
         min: 0.0,
-        message: this.translocoService.translate('summary.laborGreater'),
+        message: this.translocoService.translate('estimateTakeoffFeature.laborGreater'),
       }),
     ],
     width: 50,
@@ -287,6 +289,12 @@ export class TakeoffAuditTrailGridColumnDefinition {
     calculateFilterExpression: this.originFilterExpression,
   });
 
+  localizeNumber = (value: number, minimumFractionDigits: number, maximumFractionDigits: number) =>
+    this.translocoLocaleService.localizeNumber(value, 'decimal', undefined, {
+      minimumFractionDigits,
+      maximumFractionDigits,
+    });
+    
   validateAssemblyQuantity(eventArg) {
     if (eventArg.data.isAssembly && eventArg.value === 0 && !eventArg.data.assemblyType) {
       return false;
