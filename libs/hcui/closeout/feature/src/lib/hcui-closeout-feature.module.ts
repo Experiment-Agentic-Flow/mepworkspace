@@ -36,6 +36,7 @@ import { EstimateCloseoutGeneralExpensesComponent } from './components/estimate-
 import { EstimateCloseoutLaborComponent } from './components/estimate-closeout/estimate-closeout-labor/estimate-closeout-labor.component';
 import { EstimateCloseoutRentalEquipmentComponent } from './components/estimate-closeout/estimate-closeout-rental-equipment/estimate-closeout-rental-equipment.component';
 import { EstimateCloseoutSubContractorsComponent } from './components/estimate-closeout/estimate-closeout-sub-contractors/estimate-closeout-sub-contractors.component';
+import { EstimateCloseoutCostAllocationComponent } from './components/estimate-closeout/estimate-closeout-cost-allocation/estimate-closeout-cost-allocation.component';
 import { FinalgeneralexpenseComponent } from './components/finalgeneralexpense/finalgeneralexpense.component';
 import { FinallaborComponent } from './components/finallabor/finallabor.component';
 import { FinallaborcalculatorComponent } from './components/finallaborcalculator/finallaborcalculator.component';
@@ -233,6 +234,37 @@ export const estimateCloseoutRoutes = (menuType) => [
           LaborResolverService
         },
       },
+      {
+        path: 'cost-allocation',
+        canActivate: [
+          canActivateWithFeatureFlag,
+        ],
+        children: [
+          {
+            path: '',
+            component: EstimateCloseoutCostAllocationComponent,
+          },
+        ],
+        data: {
+          breadcrumb: {
+            label: (_breadcrumb, activatedRouteSnapshot) => {
+              return activatedRouteSnapshot.data.breadcrumbData;
+            },
+          },
+          routeTranslationKey: 'costAllocation',
+          estimatesGuard: { redirectTo: '' },
+          menuType: menuType.estimates,
+          menuItemIds: ['menuCostAllocation', 'menuCloseout'],
+           featureFlagGuard: {
+            name: 'TruEst_CostAllocation',
+            redirectTo: '',
+            useDefaultRedirect: false,
+          },
+        },
+        resolve: {
+          breadcrumbData: CloseoutBreadcrumbResolver
+        },
+      },
     ],
   },
 ];
@@ -306,6 +338,7 @@ export const estimateCloseoutRoutes = (menuType) => [
     EstimateCloseoutGeneralExpensesComponent,
     EstimateCloseoutQuotesComponent,
     EstimateCloseoutSubContractorsComponent,
+    EstimateCloseoutCostAllocationComponent,
     EstimateCloseoutFinalPricingComponent,
     WorkBreakdownCategoryColorDirective,
   ],
