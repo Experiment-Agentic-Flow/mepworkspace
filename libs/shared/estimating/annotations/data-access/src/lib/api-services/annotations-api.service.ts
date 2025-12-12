@@ -69,8 +69,6 @@ export class AnnotationsApiService implements AnnotationsApi {
 
   readonly updateHelper = this.annotationsFacade.updateHelper;
 
-  readonly pendingAnnotationGroups = toSignal(this.annotationsFacade.pendingAnnotationGroupsById$);
-
   loadAnnotationsForDrawing(drawingId: string) {
     this.annotationsFacade.loadAnnotationsForDrawing(drawingId);
   }
