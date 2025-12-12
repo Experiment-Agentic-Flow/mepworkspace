@@ -105,6 +105,7 @@ export class EstimateLineItemSummaryService {
       options.data.itemId = updateItem.itemId;
       options.data.sizeString = updateItem.sizeString;
       options.data.alternateReplacedId = updateItem.replacedId;
+      options.data.isDesignation = updateItem.isDesignation;
     }
   }
 
