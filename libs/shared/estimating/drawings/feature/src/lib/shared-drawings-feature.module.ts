@@ -60,7 +60,6 @@ import { ScaleSelectCellTemplateComponent } from './components/drawing-grid/temp
 import { ScaleSelectComponent } from './components/drawing-grid/templates/scale-select/scale-select.component';
 import { DrawingSelectionComponent } from './components/drawing-selection/drawing-selection.component';
 import { DrawingTabComponent } from './components/drawing-tab/drawing-tab.component';
-import { DropdownUtilitiesService } from './components/drawing-tab/dropdown-utilities.service';
 import { DrawingConversionSummaryComponent } from './components/drawings-conversion-summary/drawing-conversion-summary.component';
 import { DrawingsConvertedProgressComponent } from './components/drawings-converted-progress/drawings-converted-progress.component';
 import { DrawingFolderOptionsComponent } from './components/drawings-folder-options/drawings-folder-options.component';
@@ -201,7 +200,6 @@ export const drawingRoutes: Route[] = [
       useFactory: featureScopeFactory,
       multi: true,
     },
-    DropdownUtilitiesService,
   ],
 })
 export class SharedDrawingsFeatureModule {}
