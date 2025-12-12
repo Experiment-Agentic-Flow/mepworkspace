@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, Input, Output, ViewChild, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output, ViewChild, inject } from '@angular/core';
 import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoModule } from '@jsverse/transloco';
 import { DxListComponent, DxListModule, DxTooltipModule } from 'devextreme-angular';
 import { Observable } from 'rxjs';
@@ -17,6 +17,7 @@ import { featureScopeFactory } from '../transloco.scope';
   templateUrl: './typical-context-menu.component.html',
   styleUrls: ['./typical-context-menu.component.scss'],
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule, DxListModule, DxTooltipModule, TranslocoDirective, TranslocoModule],
   providers: [
     {
