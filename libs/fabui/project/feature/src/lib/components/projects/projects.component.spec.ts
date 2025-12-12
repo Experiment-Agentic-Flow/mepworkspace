@@ -3,7 +3,7 @@ import { Router } from '@angular/router';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { BehaviorSubject, of } from 'rxjs';
 import { ProjectsComponent } from './projects.component';
-import { DataAccessFacade, Project, ProjectStatus, ProjectPriority } from '@hcworkspace/fabui/shared/data-access';
+import { DataAccessFacade, Project, ProjectStatus, ProjectPriority, ICard } from '@hcworkspace/fabui/shared/data-access';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 
 describe('ProjectsComponent', () => {
@@ -494,7 +494,7 @@ describe('ProjectsComponent', () => {
     it('should map projects to cards with correct properties', () => {
       const projects = [mockProjects[0]]; // Use first mock project
       const cards = component['mapProjectsToCards'](projects);
-      
+
       expect(cards).toHaveLength(1);
       expect(cards[0]).toMatchObject({
         id: mockProjects[0].id,
@@ -503,6 +503,42 @@ describe('ProjectsComponent', () => {
         number: mockProjects[0].number,
         description: mockProjects[0].description,
       });
+    });
+  });
+
+  describe('Card Interactions', () => {
+    it('should handle card click and call onProjectClick', () => {
+      const card: ICard = mockProjects.map(p => ({
+        id: p.id,
+        name: p.name,
+        location: p.location || '',
+        number: p.number || '',
+        description: p.description || '',
+        statusText: p.status,
+        priorityText: p.priority,
+        materialType: p.materialType,
+        teamSize: p.teamSize || 0,
+        completion: p.completion || 0,
+        estimatedCompletion: p.estimatedCompletion || '',
+        color: p.color || '#0e416c'
+      }))[0];
+
+      const onProjectClickSpy = jest.spyOn(component, 'onProjectClick');
+      component.onCardClick(card);
+
+      expect(onProjectClickSpy).toHaveBeenCalledWith(mockProjects[0]);
+    });
+
+    it('should find correct project from cards signal', () => {
+      const cards = component.cards();
+      expect(cards).toHaveLength(3);
+
+      const firstCard = cards[0];
+      component.onCardClick(firstCard);
+
+      const foundProject = component.projects().find(p => p.id === firstCard.id);
+      expect(foundProject).toBeDefined();
+      expect(foundProject?.name).toBe('Project Alpha');
     });
   });
 
