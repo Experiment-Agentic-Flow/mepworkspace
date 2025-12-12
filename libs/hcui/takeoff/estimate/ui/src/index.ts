@@ -1,7 +1,6 @@
 export * from './lib/hcui-takeoff-estimate-ui.module';
 export * from './lib/components/models/toolbar-options';
 export * from './lib/components/takeoff-toolbar/takeoff-toolbar.component';
-export * from './lib/components/templates/discount-multiplier-cell-template.component';
 export * from './lib/components/templates/measure-type-cell-template.component';
 export * from './lib/components/templates/size-cell-template/size-cell-template.component';
 export * from './lib/components/templates/size-edit-cell-template/size-edit-cell-template.component';
@@ -9,5 +8,3 @@ export * from './lib/components/takeoff-item-basic-detail/takeoff-item-basic-det
 export * from './lib/components/takeoff-item-basic-detail/takeoff-item-basic-detail.model';
 export * from './lib/components/templates/replace-size-header-cell-template/replace-size-header-cell-template.component';
 export * from './lib/components/models/takeoff-containers-storage-model';
-export * from './lib/components/templates/summary-discount-multiplier-cell-template.component';
-export * from './lib/components/templates/summary-notification-cell-template.component';

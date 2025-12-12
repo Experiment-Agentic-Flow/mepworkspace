@@ -7,7 +7,7 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { DxDataGridModule, DxTemplateModule } from 'devextreme-angular';
 import { validateDevExtremeLicense } from 'devextreme-validator';
-import { NetPriceCellTemplateComponentComponent } from './net-price-template.component';
+import { NetPriceCellTemplateComponent } from './net-price-template.component';
 
 validateDevExtremeLicense();
 
@@ -49,7 +49,7 @@ describe('NetPriceCellTemplateComponent', () => {
     notificationOption = undefined;
     await TestBed.configureTestingModule({
       imports: [DxDataGridModule, DxTemplateModule],
-      declarations: [WrapperComponent, NetPriceCellTemplateComponentComponent, MEPCellNotificationDirective],
+      declarations: [WrapperComponent, NetPriceCellTemplateComponent, MEPCellNotificationDirective],
     }).compileComponents();
   });
 
