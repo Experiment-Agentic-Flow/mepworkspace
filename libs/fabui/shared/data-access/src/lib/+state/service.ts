@@ -152,10 +152,23 @@ export class DataAccessService {
       return of(newProject).pipe(delay(500)); // Simulate API call with delay
     } else {
       const validProject = this.validateProjectData({ ...projectData });
-      console.log('\nMockDataMode mode disabled - calling real endpoint');
+      console.log('\nMockDataMode mode disabled - calling real create endpoint');
       console.log('projectData =', projectData);
       console.log('project =', validProject);
       return this.httpClient.post<Project>(`${environment.corsaURI}/project`, validProject);
+    }
+  }
+
+  deleteProject(project: Project): Observable<Project> {
+    if (this.dataAccessFacade.mockDataMode()) {
+      // Simulate API call with validation and ID generation
+      console.log('\nMockDataMode mode enabled - project delete simulated');
+      console.log('project =', project);
+      return of(project).pipe(delay(500)); // Simulate API call with delay
+    } else {
+      console.log('\nMockDataMode mode disabled - calling real delete endpoint');
+      console.log('project =', project);
+      return this.httpClient.delete<Project>(`${environment.corsaURI}/project/${project.id}`);
     }
   }
 
