@@ -7,11 +7,13 @@ import { MockService } from 'ng-mocks';
 import { LengthTakeoffProcessor } from '../length-takeoff/length-takeoff.processor';
 import { AutoBranchingManager } from './auto-branching.manager';
 import { AutoBranchingProcessor } from './auto-branching.processor';
+import { SharedGraphicalTakeoffFacade } from '../../..';
 
 describe('AutoBranchingManager', () => {
   let annotationsApi: AnnotationsApi;
   let autoBranchingProcessor: AutoBranchingProcessor;
   let lengthTakeoffProcessor: LengthTakeoffProcessor;
+  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
 
   beforeEach(() => {
     annotationsApi = MockService(AnnotationsApi, {
@@ -28,12 +30,17 @@ describe('AutoBranchingManager', () => {
       createGroup: jest.fn(),
     });
 
+    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
+      setAutoBranchingRoutesInfo: jest.fn(),
+    });
+
     TestBed.configureTestingModule({
       providers: [
         AutoBranchingManager,
         { provide: AnnotationsApi, useValue: annotationsApi },
         { provide: AutoBranchingProcessor, useValue: autoBranchingProcessor },
         { provide: LengthTakeoffProcessor, useValue: lengthTakeoffProcessor },
+        { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
       ],
     });
   });
@@ -160,6 +167,7 @@ describe('AutoBranchingManager', () => {
         jest.spyOn(autoBranchingProcessor, 'generateRoutesPerStartPoints').mockReturnValue([
           [
             {
+              startPointCoords: { x: 0, y: 0 },
               length: 4305.103979122144,
               pathwayId: 'pathwayGroupId-1',
               points: [
@@ -177,6 +185,7 @@ describe('AutoBranchingManager', () => {
               ],
             },
             {
+              startPointCoords: { x: 0, y: 0 },
               length: 4769.704649205114,
               pathwayId: 'pathwayGroupId-2',
               points: [
@@ -192,6 +201,7 @@ describe('AutoBranchingManager', () => {
               ],
             },
             {
+              startPointCoords: { x: 0, y: 0 },
               length: 4354.246712849497,
               pathwayId: undefined,
               points: [
@@ -206,6 +216,7 @@ describe('AutoBranchingManager', () => {
           ],
           [
             {
+              startPointCoords: { x: 0, y: 0 },
               length: 3933.45099429526,
               pathwayId: 'pathwayGroupId-1',
               points: [
@@ -222,6 +233,7 @@ describe('AutoBranchingManager', () => {
               ],
             },
             {
+              startPointCoords: { x: 0, y: 0 },
               length: 4398.05166437823,
               pathwayId: 'pathwayGroupId-2',
               points: [
@@ -237,6 +249,7 @@ describe('AutoBranchingManager', () => {
               ],
             },
             {
+              startPointCoords: { x: 0, y: 0 },
               length: 3982.593728022613,
               pathwayId: undefined,
               points: [
@@ -253,7 +266,8 @@ describe('AutoBranchingManager', () => {
 
         TestBed.inject(AutoBranchingManager).connectPointsToEndpoint(
           ['startPointId-1', 'startPointId-2'],
-          'endpointId'
+          'endpointId',
+          { x: 0, y: 0 }
         );
 
         expect(autoBranchingProcessor.generateRoutesPerStartPoints).toHaveBeenCalledWith(
@@ -301,31 +315,39 @@ describe('AutoBranchingManager', () => {
           ]
         );
         expect(lengthTakeoffProcessor.createGroup).toHaveBeenCalledTimes(2);
-        expect(lengthTakeoffProcessor.createGroup).toHaveBeenNthCalledWith(1, [
-          { x: -1288.640549318752, y: -283.4860546743887 },
-          { x: -993.6617602153678, y: -283.4860546743887 },
-          { x: -993.6617602153678, y: 283.2638689255192 },
-          { x: -642.0390421626296, y: 283.2638689255192 },
-          { x: -642.0390421626296, y: 134.1610041491411 },
-          { x: -99.0313391007885, y: 134.1610041491411 },
-          { x: -99.03133910078847, y: 553.5133636084427 },
-          { x: 369.46375408586607, y: 553.5133636084427 },
-          { x: 369.46375408586607, y: 80.11250072766245 },
-          { x: 1761.585208108646, y: 80.11250072766245 },
-          { x: 1761.585208108646, y: 614.2321643519974 },
-        ]);
-        expect(lengthTakeoffProcessor.createGroup).toHaveBeenNthCalledWith(2, [
-          { x: -1008.1489691164006, y: -192.32465004985585 },
-          { x: -1008.1489691164006, y: 283.2638689255192 },
-          { x: -642.0390421626296, y: 283.2638689255192 },
-          { x: -642.0390421626296, y: 134.1610041491411 },
-          { x: -99.0313391007885, y: 134.1610041491411 },
-          { x: -99.03133910078847, y: 553.5133636084427 },
-          { x: 369.46375408586607, y: 553.5133636084427 },
-          { x: 369.46375408586607, y: 80.11250072766245 },
-          { x: 1761.585208108646, y: 80.11250072766245 },
-          { x: 1761.585208108646, y: 614.2321643519974 },
-        ]);
+        expect(lengthTakeoffProcessor.createGroup).toHaveBeenNthCalledWith(
+          1,
+          [
+            { x: -1288.640549318752, y: -283.4860546743887 },
+            { x: -993.6617602153678, y: -283.4860546743887 },
+            { x: -993.6617602153678, y: 283.2638689255192 },
+            { x: -642.0390421626296, y: 283.2638689255192 },
+            { x: -642.0390421626296, y: 134.1610041491411 },
+            { x: -99.0313391007885, y: 134.1610041491411 },
+            { x: -99.03133910078847, y: 553.5133636084427 },
+            { x: 369.46375408586607, y: 553.5133636084427 },
+            { x: 369.46375408586607, y: 80.11250072766245 },
+            { x: 1761.585208108646, y: 80.11250072766245 },
+            { x: 1761.585208108646, y: 614.2321643519974 },
+          ],
+          'pending'
+        );
+        expect(lengthTakeoffProcessor.createGroup).toHaveBeenNthCalledWith(
+          2,
+          [
+            { x: -1008.1489691164006, y: -192.32465004985585 },
+            { x: -1008.1489691164006, y: 283.2638689255192 },
+            { x: -642.0390421626296, y: 283.2638689255192 },
+            { x: -642.0390421626296, y: 134.1610041491411 },
+            { x: -99.0313391007885, y: 134.1610041491411 },
+            { x: -99.03133910078847, y: 553.5133636084427 },
+            { x: 369.46375408586607, y: 553.5133636084427 },
+            { x: 369.46375408586607, y: 80.11250072766245 },
+            { x: 1761.585208108646, y: 80.11250072766245 },
+            { x: 1761.585208108646, y: 614.2321643519974 },
+          ],
+          'pending'
+        );
       });
     });
   });

@@ -15,7 +15,7 @@ import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import { BehaviorSubject, of } from 'rxjs';
 import { DrawingFolderOptionsComponent } from '../drawings-folder-options/drawings-folder-options.component';
 import { DrawingTabComponent } from './drawing-tab.component';
-import { DropdownUtilitiesService } from './dropdown-utilities.service';
+import { OutsideClickService } from '@hcworkspace/shared/utilities/outside-click';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 import { DrawingFullNamePipe } from '@hcworkspace/shared/estimating/drawings/ui';
 
@@ -24,7 +24,7 @@ describe('DrawingTabComponent', () => {
   let fixture: ComponentFixture<DrawingTabComponent>;
   let drawingsFacade: DrawingsFacade;
   let toastService: ToastService;
-  let dropdownUtilitiesService: DropdownUtilitiesService;
+  let OutsideClickService: OutsideClickService;
   let router: Router;
   let projectsApi: ProjectsApi;
 
@@ -42,8 +42,8 @@ describe('DrawingTabComponent', () => {
     toastService = MockService(ToastService);
     spyOnAllFunctions(toastService);
 
-    dropdownUtilitiesService = MockService(DropdownUtilitiesService);
-    spyOnAllFunctions(dropdownUtilitiesService);
+    OutsideClickService = MockService(OutsideClickService);
+    spyOnAllFunctions(OutsideClickService);
 
     router = MockService(Router);
     spyOnAllFunctions(router);
@@ -70,7 +70,7 @@ describe('DrawingTabComponent', () => {
         { provide: ProjectsApi, useValue: projectsApi },
         { provide: DrawingsFacade, useValue: drawingsFacade },
         { provide: ToastService, useValue: toastService },
-        { provide: DropdownUtilitiesService, useValue: dropdownUtilitiesService },
+        { provide: OutsideClickService, useValue: OutsideClickService },
       ],
     }).compileComponents();
   });
@@ -85,14 +85,14 @@ describe('DrawingTabComponent', () => {
   });
 
   describe('currentFilteredDrawingsWithScale$', () => {
-  it('should return unfiltered list with drawings', (done) => {
+    it('should return unfiltered list with drawings', (done) => {
       drawingsFacade.currentActiveDrawings$ = of(<Drawing[]>[
         { name: 'Drawing1', id: 'drawing-id-1', scale: <Scale>{ name: 'Scale1' }, numberText: '' },
         { name: 'Drawing2', id: 'drawing-id-2', scale: <Scale>{ name: 'Scale2' }, numberText: '' },
         { name: 'Drawing3', id: 'drawing-id-3', scale: <Scale>{ name: 'Scale1' }, numberText: '' },
       ]);
       drawingsFacade.drawingsListFilterText$ = of('');
-      
+
       createComponent();
       component.selectedDrawing = {} as Drawing;
       fixture.detectChanges();
@@ -104,8 +104,8 @@ describe('DrawingTabComponent', () => {
         expect(drawings[2].name).toBe('Drawing3');
         done();
       });
-    });    
-    
+    });
+
     it('should return filtered list with drawings', (done) => {
       drawingsFacade.currentActiveDrawings$ = of(<Drawing[]>[
         { name: 'Drawing1', id: 'drawing-id-1', scale: <Scale>{ name: 'Scale1' }, numberText: '' },
@@ -114,7 +114,7 @@ describe('DrawingTabComponent', () => {
         { name: 'Drawing4', id: 'drawing-id-4', scale: <Scale>{ name: 'Scale1' }, numberText: '123' },
       ]);
       drawingsFacade.drawingsListFilterText$ = of('2');
-      
+
       createComponent();
       component.selectedDrawing = {} as Drawing;
       fixture.detectChanges();
@@ -135,7 +135,7 @@ describe('DrawingTabComponent', () => {
         { name: 'Drawing4', id: 'drawing-id-4', scale: <Scale>{ name: 'Scale1' }, numberText: '123' },
       ]);
       drawingsFacade.drawingsListFilterText$ = of('23');
-      
+
       createComponent();
       component.selectedDrawing = {} as Drawing;
       fixture.detectChanges();
@@ -248,13 +248,13 @@ describe('DrawingTabComponent', () => {
       const listener = { remove: () => {} };
       jest.spyOn(listener, 'remove');
       jest.spyOn(component, 'onCloseDrawingSelect').mockImplementation();
-      (dropdownUtilitiesService.listenToOutsideClick as jest.Mock).mockReturnValue(listener);
+      (OutsideClickService.listenToOutsideClick as jest.Mock).mockReturnValue(listener);
 
       component.toggleMenu();
 
       expect(component.isDropdownOpen).toBe(true);
-      expect(dropdownUtilitiesService.listenToOutsideClick).toHaveBeenCalled();
-      const [getElement, callback] = (dropdownUtilitiesService.listenToOutsideClick as jest.Mock).mock.calls[0];
+      expect(OutsideClickService.listenToOutsideClick).toHaveBeenCalled();
+      const [getElement, callback] = (OutsideClickService.listenToOutsideClick as jest.Mock).mock.calls[0];
       expect(getElement()).toBe(component.dropdownContent.nativeElement);
 
       jest.spyOn(component, 'toggleMenu');
@@ -274,13 +274,13 @@ describe('DrawingTabComponent', () => {
       const listener = { remove: () => {} };
       jest.spyOn(listener, 'remove');
       jest.spyOn(component, 'onCloseDrawingSelect');
-      (dropdownUtilitiesService.listenToOutsideClick as jest.Mock).mockReturnValue(listener);
+      (OutsideClickService.listenToOutsideClick as jest.Mock).mockReturnValue(listener);
 
       component.toggleMenu();
 
       expect(component.isDropdownOpen).toBe(true);
-      expect(dropdownUtilitiesService.listenToOutsideClick).toHaveBeenCalled();
-      const [getElement, callback] = (dropdownUtilitiesService.listenToOutsideClick as jest.Mock).mock.calls[0];
+      expect(OutsideClickService.listenToOutsideClick).toHaveBeenCalled();
+      const [getElement, callback] = (OutsideClickService.listenToOutsideClick as jest.Mock).mock.calls[0];
       expect(getElement()).toBe(component.dropdownContent.nativeElement);
 
       component.toggleMenu();
@@ -302,7 +302,7 @@ describe('DrawingTabComponent', () => {
         { id: 'another-drawing-id', numberText: '' },
         selectedDrawing,
       ] as Drawing[]);
-      
+
       createComponent();
       component.selectedDrawing = selectedDrawing;
 

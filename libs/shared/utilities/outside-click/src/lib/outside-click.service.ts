@@ -1,7 +1,9 @@
 import { Injectable } from '@angular/core';
 
-@Injectable()
-export class DropdownUtilitiesService {
+@Injectable({
+  providedIn: 'root',
+})
+export class OutsideClickService {
   listenToOutsideClick(getElement: () => HTMLElement, callback: () => void) {
     const listener = (ev) => {
       const element = getElement();
