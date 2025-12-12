@@ -271,7 +271,7 @@
     "heatExchangers": "Warmtewisselaars",
     "hvacSystems": "HVAC-systemen",
     "insulation": "Isolatie",
-    "lightingFixtures": "Verlichtingsarmaturen",
+    "scheduleLightingFixtures": "Verlichtingsarmaturen",
     "mechanicalEquipment": "Werktuigbouwkundige apparatuur",
     "meters": "Meters",
     "motorizedAndHVACEquipment": "Gemotoriseerd en HVAC-apparatuur",
