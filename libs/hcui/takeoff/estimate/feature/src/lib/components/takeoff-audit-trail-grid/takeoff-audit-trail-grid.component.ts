@@ -421,7 +421,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     private showNetPriceCellNotification() {
       return createMEPCellNotification({
         iconMode: 'image',
-        iconImageUrl: './assets/images/net-price-cell-notification.svg',
+        iconImageUrl: './assets/images/user-icon.svg',
         tooltip: this.translocoService.translateObject('newSummary.notifications.summaryNetPriceTooltip'),
         visible: true,
       });
@@ -430,7 +430,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     private showLaborCellNotification() {
       return createMEPCellNotification({
         iconMode: 'image',
-        iconImageUrl: './assets/images/net-price-cell-notification.svg',
+        iconImageUrl: './assets/images/user-icon.svg',
         tooltip: this.translocoService.translateObject('newSummary.notifications.summaryUserLaborTooltip'),
         visible: true,
       });

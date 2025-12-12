@@ -1,4 +1,7 @@
-import { Component, Input } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
+import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
+import { DxTemplateModule } from 'devextreme-angular';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 
@@ -19,7 +22,8 @@ import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/sha
     </div>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: false,
+  standalone: true,
+  imports: [CommonModule, DxTemplateModule, TranslocoLocaleModule],
 })
 export class DiscountMultiplierCellTemplateComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: MEPExtensionMethods;

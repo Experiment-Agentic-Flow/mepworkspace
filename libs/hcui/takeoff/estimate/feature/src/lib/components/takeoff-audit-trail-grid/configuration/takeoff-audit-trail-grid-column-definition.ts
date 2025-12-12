@@ -6,7 +6,7 @@ import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { createColumnOptions, createRangeRule, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { Origin } from '@hcworkspace/takeoff/estimate/model';
-import { SummaryDiscountMultiplierCellTemplateComponent, SummaryNotficationCellTemplateComponent } from '@hcworkspace/takeoff/estimate/ui';
+import { DiscountMultiplierCellTemplateComponent, LaborCellTemplateComponent, NetPriceCellTemplateComponent} from '@hcworkspace/takeoff/shared/ui';
 import { TranslocoService } from '@jsverse/transloco';
 import { QuantityColumnFactory } from '@hcworkspace/hcui/takeoff/shared/util';
 import { SourceCellTemplateComponent } from '../../templates/source-cell-template/source-cell-template.component';
@@ -166,8 +166,8 @@ export class TakeoffAuditTrailGridColumnDefinition {
     dataField: 'discountMultiplier',
     caption: this.translocoService.translate('estimateTakeoffFeature.grid.discountMultiplier'),
     customCellTemplate: {
-      templateName: 'summaryDiscountMultiplierTemplate',
-      component: SummaryDiscountMultiplierCellTemplateComponent,
+      templateName: 'discountMultiplierTemplate',
+      component: DiscountMultiplierCellTemplateComponent,
     },
     allowEditing: true,
     editorOptions: { format: '#0.000', step: 0, showClearButton: true },
@@ -189,8 +189,8 @@ export class TakeoffAuditTrailGridColumnDefinition {
     caption: this.translocoService.translate('estimateTakeoffFeature.grid.netPrice'),
     headerCellTemplate: 'currencyHeaderCell',
     customCellTemplate: {
-      templateName: 'summaryNotificationTemplate',
-      component: SummaryNotficationCellTemplateComponent,
+      templateName: 'netPriceCellTemplate',
+      component: NetPriceCellTemplateComponent,
     },
     allowEditing: true,
     editorOptions: { format: '#0.00', step: 0, showClearButton: true },
@@ -212,8 +212,8 @@ export class TakeoffAuditTrailGridColumnDefinition {
       'estimateTakeoffFeature.grid.hrs'
     )})`,
     customCellTemplate: {
-      templateName: 'summaryNotificationTemplate',
-      component: SummaryNotficationCellTemplateComponent,
+      templateName: 'laborCellTemplate',
+      component: LaborCellTemplateComponent,
     },
     customizeText: (cellInfo: { value: number }) => this.localizeNumber(cellInfo.value, 3, 3),
     allowEditing: true,

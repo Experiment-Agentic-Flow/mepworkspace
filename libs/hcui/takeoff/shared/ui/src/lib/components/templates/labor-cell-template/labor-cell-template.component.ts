@@ -1,5 +1,15 @@
+import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
-import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
+import {
+  amberCellNotificationOption,
+  BaseCellTemplateComponent,
+  createMEPCellNotification,
+  MEPExtensionMethods,
+} from '@hcworkspace/shared/user-interface/mep-grid';
+import { Column } from 'devextreme/ui/data_grid';
+import { TranslocoService } from '@jsverse/transloco';
+import { DxTemplateModule } from 'devextreme-angular';
+import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 
 @Component({
   selector: 'mep-labor-cell-template',
@@ -10,7 +20,7 @@ import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/sha
       [attr.data-test-field]="cell.column.dataField"
       [title]="cell.text"
       [ngClass]="{
-        'cell-value-manually-changed': isCellManuallyChanged(cell)
+        'cell-value-manually-changed': isCellManuallyChanged(cell),
       }"
       mepCellNotification
       [notificationOption]="showCellNotification(cell)"
@@ -19,9 +29,40 @@ import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/sha
     </div>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: false
+  standalone: true,
+  imports: [CommonModule, DxTemplateModule, SharedUserInterfaceMepGridModule],
 })
 export class LaborCellTemplateComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: MEPExtensionMethods;
   @Input() isGroupingApplied: boolean;
+
+  constructor(private translocoService: TranslocoService) {
+    super();
+  }
+
+  showCellNotification = (cell: { data?: any; column?: Column }) => {
+    if (cell.column.dataField === 'labor') {
+      // Skip notifications for designation items in specific fields
+      if (cell.data?.isDesignation) return;
+      if (cell.data.laborManuallyChanged) {
+        return this.showLaborCellNotification();
+      }
+      return this.showMissingValueCellNotification(cell);
+    }
+  };
+
+  private showMissingValueCellNotification(cell) {
+    const notification = amberCellNotificationOption();
+    notification.visible = !(cell.data[cell.column.dataField] > 0);
+    return notification;
+  }
+
+  private showLaborCellNotification() {
+    return createMEPCellNotification({
+      iconMode: 'image',
+      iconImageUrl: './assets/images/user-icon.svg',
+      tooltip: this.translocoService.translateObject('newSummary.notifications.summaryUserLaborTooltip'),
+      visible: true,
+    });
+  }
 }

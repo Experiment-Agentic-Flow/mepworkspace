@@ -7,7 +7,6 @@ import { HttpClient } from '@angular/common/http';
 import { TakeoffToolbarComponent } from './components/takeoff-toolbar/takeoff-toolbar.component';
 import { DxDataGridModule, DxNumberBoxModule, DxToolbarModule } from 'devextreme-angular';
 import { AngularSvgIconModule, SvgLoader } from 'angular-svg-icon';
-import { DiscountMultiplierCellTemplateComponent } from './components/templates/discount-multiplier-cell-template.component';
 import { windowProvider, WindowToken } from './window';
 import { FormsModule } from '@angular/forms';
 import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
@@ -18,8 +17,6 @@ import { TakeoffItemBasicDetailComponent } from './components/takeoff-item-basic
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { ReplaceSizeHeaderCellTemplateComponent } from './components/templates/replace-size-header-cell-template/replace-size-header-cell-template.component';
 import { SvgCustomLoader } from '@hcworkspace/shared/utilities/svg-loader';
-import { SummaryDiscountMultiplierCellTemplateComponent } from './components/templates/summary-discount-multiplier-cell-template.component';
-import { SummaryNotficationCellTemplateComponent } from './components/templates/summary-notification-cell-template.component';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 
 @NgModule({
@@ -45,22 +42,16 @@ import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-inter
   ],
   declarations: [
     TakeoffToolbarComponent,
-    DiscountMultiplierCellTemplateComponent,
     MeasureTypeCellTemplateComponent,
     SizeEditCellTemplateComponent,
     SizeCellTemplateComponent,
     TakeoffItemBasicDetailComponent,
     ReplaceSizeHeaderCellTemplateComponent,
-    SummaryDiscountMultiplierCellTemplateComponent,
-    SummaryNotficationCellTemplateComponent,
   ],
   exports: [
     TakeoffToolbarComponent,
-    DiscountMultiplierCellTemplateComponent,
     MeasureTypeCellTemplateComponent,
     TakeoffItemBasicDetailComponent,
-    SummaryDiscountMultiplierCellTemplateComponent,
-    SummaryNotficationCellTemplateComponent,
   ],
 })
 export class HcuiTakeoffEstimateUiModule {

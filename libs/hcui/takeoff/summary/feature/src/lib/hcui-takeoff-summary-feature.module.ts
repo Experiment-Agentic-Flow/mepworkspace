@@ -35,6 +35,7 @@ import { SummaryNotificationsComponent } from './components/summary-notification
 import { NotificationService } from './services/notification.service';
 import { canActivateWithValidAuthentication } from '@hcworkspace/shared-platform-mep-authenticate-feature';
 import { canDeactivate } from '@hcworkspace/shared/utilities/routing';
+import { SummaryNotficationCellTemplateComponent } from './components/summary-grid/templates/summary-notification-cell-template.component';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SummaryDrawingGroupingTemplateComponent } from './components/summary-grid/templates/summary-drawing-grouping-template.component';
 import { SharedContentDistributorPricingStatusModule } from '@hcworkspace/shared/content/distributor/pricing/feature';
@@ -147,6 +148,7 @@ export const summaryRoutes: Route[] = [
     SummaryGridComponent,
     SummaryNotificationsComponent,
     SummaryPricePerUnitCellTemplateComponent,
+    SummaryNotficationCellTemplateComponent,
     SummaryDrawingGroupingTemplateComponent,
     SummaryWbsGroupingTemplateComponent,
     SummarySupplierGroupingTemplateComponent,
@@ -157,6 +159,7 @@ export const summaryRoutes: Route[] = [
     SummaryComponent,
     SummaryPricePerUnitCellTemplateComponent,
     SummaryDrawingGroupingTemplateComponent,
+    SummaryNotficationCellTemplateComponent,
     SummaryWbsGroupingTemplateComponent,
     SummarySupplierGroupingTemplateComponent,
   ],
