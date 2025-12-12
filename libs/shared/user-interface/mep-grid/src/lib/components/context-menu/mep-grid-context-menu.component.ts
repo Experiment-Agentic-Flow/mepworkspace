@@ -60,7 +60,8 @@ export class MepGridContextMenuComponent<T> implements AfterViewInit, OnDestroy 
   }
 
   /**
-   * Dynamically load custom components into their containers (submenu items only)
+   * Dynamically load custom components into their containers.
+   * Note: Only custom components are supported as submenu items.
    */
   private loadCustomComponents(): void {
     let containerIndex = 0;
@@ -69,7 +70,7 @@ export class MepGridContextMenuComponent<T> implements AfterViewInit, OnDestroy 
       // Load custom components in submenu items only
       if (menuOption.items && menuOption.items.length > 0) {
         menuOption.items.forEach((submenuOption) => {
-          if (submenuOption.customComponent && !submenuOption.isSeparator) {
+          if (submenuOption.customComponent) {
             const viewContainerRef = this.customComponentContainers.get(containerIndex);
 
             if (viewContainerRef) {

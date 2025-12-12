@@ -20,27 +20,18 @@
               }
             </a>
             <!-- Submenu items (only shown when parent is not disabled) -->
+            <!-- Only custom components are supported as submenu items -->
             @if (!menu.disabled) {
               <ul class="submenu">
                 @for (submenu of menu.items; track submenu.id) {
-                  @if (submenu.isSeparator) {
-                    <li class="separator"><hr /></li>
-                  } @else {
-                    <li [class.disabled]="submenu.disabled">
-                      @if (submenu.customComponent) {
-                        <div #customComponentContainer
-                             class="custom-component-container"
-                             role="menuitem"
-                             [attr.aria-label]="submenu.text || 'Menu option'"
-                             tabindex="0"
-                             (click)="onCustomComponentContainerClicked($event)"></div>
-                      } @else {
-                        <a id="{{ submenu.id }}" (click)="!submenu.disabled && onMenuItemClicked(submenu.action)">
-                          <span>{{ submenu.text }}</span>
-                        </a>
-                      }
-                    </li>
-                  }
+                  <li [class.disabled]="submenu.disabled">
+                    <div #customComponentContainer
+                         class="custom-component-container"
+                         role="menuitem"
+                         [attr.aria-label]="submenu.text || 'Menu option'"
+                         tabindex="0"
+                         (click)="onCustomComponentContainerClicked($event)"></div>
+                  </li>
                 }
               </ul>
             }
