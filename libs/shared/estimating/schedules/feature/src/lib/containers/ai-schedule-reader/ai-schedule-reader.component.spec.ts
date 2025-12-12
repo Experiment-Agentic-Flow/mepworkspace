@@ -421,89 +421,118 @@ describe('AiScheduleReaderComponent ', () => {
       expect(schedulesFacade.createAiDesignationsHub).toHaveBeenCalledTimes(1);
       expect(schedulesFacade.createAiDesignationsHub).toHaveBeenCalledWith('456', 'test-user-id');
     });
+
+    describe('loadedDrawingId$ subscription', () => {
+      it('should activate the lasso tool when a drawing is loaded', fakeAsync(() => {
+        const loadedDrawingSubject = new BehaviorSubject<string>(null);
+
+        const mockApi = {
+          ...sharedGraphicalTakeoffApi,
+          loadedDrawingId$: loadedDrawingSubject.asObservable(),
+          setCanvasTool: jest.fn(),
+          cancelSelectionRectangle: jest.fn(),
+          cancelAllSelectionRectangles: jest.fn(),
+        };
+        
+        const estimate: Estimate = {
+          id: '123',
+          name: 'estimateName',
+          industry: Industry.Electrical,
+        } as Estimate;
+
+        // Create fresh BehaviorSubjects to ensure observables are defined
+        const estimateIdSubject = new BehaviorSubject('123');
+        const selectedEstimateSubject = new BehaviorSubject(estimate);
+        const testJobStylesSubject = new BehaviorSubject<any>([]);
+
+        TestBed.overrideProvider(EstimatesApi, {
+          useValue: {
+            selectedEstimateId: signal('123'),
+            selectedEstimateId$: estimateIdSubject.asObservable(),
+            selectedEstimate$: selectedEstimateSubject.asObservable(),
+          }
+        });
+
+        TestBed.overrideProvider(AnnotationStylesApi, {
+          useValue: {
+            jobStyles$: testJobStylesSubject.asObservable(),
+            loadJobStyles: jest.fn(),
+          }
+        });
+        
+        TestBed.overrideProvider(SharedGraphicalTakeoffApi, { useValue: mockApi });
+        
+        initComponent();
+        tick();
+
+        // Simulate drawing being loaded
+        loadedDrawingSubject.next('1');
+
+        tick(10);
+        
+        expect(mockApi.setCanvasTool).toHaveBeenCalledWith(
+          { name: MiscFabricGroupType.selectionRectangle },
+          false
+        );
+      }));
+
+      it('should not activate the lasso tool when drawing id is null', fakeAsync(() => {
+        const loadedDrawingSubject = new BehaviorSubject<string>(null);
+
+        const mockApi = {
+          ...sharedGraphicalTakeoffApi,
+          loadedDrawingId$: loadedDrawingSubject.asObservable(),
+          setCanvasTool: jest.fn(),
+          cancelSelectionRectangle: jest.fn(),
+          cancelAllSelectionRectangles: jest.fn(),
+        };
+
+        const estimate: Estimate = {
+          id: '123',
+          name: 'estimateName',
+          industry: Industry.Electrical,
+        } as Estimate;
+
+        // Create fresh BehaviorSubjects to ensure observables are defined
+        const estimateIdSubject = new BehaviorSubject('123');
+        const selectedEstimateSubject = new BehaviorSubject(estimate);
+        const testJobStylesSubject = new BehaviorSubject<any>([]);
+
+        TestBed.overrideProvider(EstimatesApi, {
+          useValue: {
+            selectedEstimateId: signal('123'),
+            selectedEstimateId$: estimateIdSubject.asObservable(),
+            selectedEstimate$: selectedEstimateSubject.asObservable(),
+          }
+        });
+
+        TestBed.overrideProvider(AnnotationStylesApi, {
+          useValue: {
+            jobStyles$: testJobStylesSubject.asObservable(),
+            loadJobStyles: jest.fn(),
+          }
+        });
+        
+        TestBed.overrideProvider(SharedGraphicalTakeoffApi, { useValue: mockApi });
+        
+        initComponent();
+        tick();
+
+        expect(mockApi.setCanvasTool).not.toHaveBeenCalled();
+      }));
+    });
   });
 
   describe('onSelectedDrawingChanged', () => {
-    it('should set the selected drawing and activate the lasso tool when a drawing is loaded', fakeAsync(() => {
-      const mockDrawing = { id: '1', scheduleName: 'Test Drawing', isDigitalDrawing: true };
-      const loadedDrawingSubject = new BehaviorSubject<string>(null);
-
-      const mockApi = {
-        ...sharedGraphicalTakeoffApi,
-        loadedDrawingId$: loadedDrawingSubject.asObservable(),
-        setCanvasTool: jest.fn(),
-        cancelSelectionRectangle: jest.fn(),
-        cancelAllSelectionRectangles: jest.fn(),
-      };
-      
-      const estimate: Estimate = {
-        id: '123',
-        name: 'estimateName',
-        industry: Industry.Electrical,
-      } as Estimate;
-
-      // Create fresh BehaviorSubjects to ensure observables are defined
-      const estimateIdSubject = new BehaviorSubject('123');
-      const selectedEstimateSubject = new BehaviorSubject(estimate);
-      const testJobStylesSubject = new BehaviorSubject<any>([]);
-
-      TestBed.overrideProvider(EstimatesApi, {
-        useValue: {
-          selectedEstimateId: signal('123'),
-          selectedEstimateId$: estimateIdSubject.asObservable(),
-          selectedEstimate$: selectedEstimateSubject.asObservable(),
-        }
-      });
-
-      TestBed.overrideProvider(AnnotationStylesApi, {
-        useValue: {
-          jobStyles$: testJobStylesSubject.asObservable(),
-          loadJobStyles: jest.fn(),
-        }
-      });
-      
-      TestBed.overrideProvider(SharedGraphicalTakeoffApi, { useValue: mockApi });
+    it('should call scheduleDrawingSelected with the provided drawing', () => {
+      const mockDrawing = { id: '1', name: 'Test Drawing', isDigitalDrawing: true } as Drawing;
       
       jest.spyOn(schedulesFacade, 'scheduleDrawingSelected');
       initComponent();
-      tick();
 
-      // Simulate selection change
-      component.onSelectedDrawingChanged(<any>mockDrawing);
+      component.onSelectedDrawingChanged(mockDrawing);
 
       expect(schedulesFacade.scheduleDrawingSelected).toHaveBeenCalledWith(mockDrawing);
-      
-      // Tool should not be activated yet
-      expect(mockApi.setCanvasTool).not.toHaveBeenCalled();
-
-      // Simulate drawing being loaded
-      loadedDrawingSubject.next('1');
-
-      tick(10);
-      
-      expect(mockApi.setCanvasTool).toHaveBeenCalledWith(
-        { name: MiscFabricGroupType.selectionRectangle },
-        false
-      );
-    }));
-
-    it('should not activate the lasso tool when drawing is null', () => {
-      const mockApi = {
-        ...sharedGraphicalTakeoffApi,
-        setCanvasTool: jest.fn(),
-        cancelSelectionRectangle: jest.fn(),
-        cancelAllSelectionRectangles: jest.fn(),
-      };
-      
-      TestBed.overrideProvider(SharedGraphicalTakeoffApi, { useValue: mockApi });
-      
-      jest.spyOn(schedulesFacade, 'scheduleDrawingSelected');
-      initComponent();
-
-      component.onSelectedDrawingChanged(null);
-
-      expect(schedulesFacade.scheduleDrawingSelected).toHaveBeenCalledWith(null);
-      expect(mockApi.setCanvasTool).not.toHaveBeenCalled();
     });
   });
 
