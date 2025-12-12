@@ -18,7 +18,7 @@ describe('formulaEngineManager', () => {
     let formula: Formula;
 
     beforeEach(() => {
-        formulaEngineManager = new FormulaEngineManager(undefined, undefined, undefined);
+        formulaEngineManager = new FormulaEngineManager(undefined, undefined);
 
         unitDto = new UnitDto();
         unitTypeDto = new UnitTypeDto("1", unitTypeName);
@@ -232,7 +232,7 @@ describe('formulaEngineManager', () => {
             validateFormula: () => of({}), validateFormulas: () => of({}),
             evaluateFormula: () => of({}), evaluateFormulas: () => of([])
         };
-        formulaEngineManager = new FormulaEngineManager(undefined, undefined, mockFeSvc);
+        formulaEngineManager = new FormulaEngineManager(undefined, mockFeSvc);
 
         expect(formulaEngineManager.validateFormulas([formula], [variable1, variable2])).toBeDefined();
         expect(formulaEngineManager.validateFormula(formula)).toBeDefined();
