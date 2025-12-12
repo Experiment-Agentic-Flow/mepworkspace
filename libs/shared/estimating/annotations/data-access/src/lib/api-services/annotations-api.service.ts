@@ -11,7 +11,6 @@ import { Store } from '@ngrx/store';
 import { map } from 'rxjs';
 import * as AnnotationActions from '../+state/annotations.actions';
 import { AnnotationsFacade } from '../+state/annotations.facade';
-import { toSignal } from '@angular/core/rxjs-interop';
 
 /**
  * `AnnotationsApiService`
