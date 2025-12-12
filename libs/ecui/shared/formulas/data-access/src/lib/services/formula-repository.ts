@@ -1,4 +1,4 @@
-import { Injectable, Inject } from '@angular/core';
+import { Injectable } from '@angular/core';
 import { FormulaDto, Formula, FormulaMetaData } from '@hcworkspace/ecui/shared/formulas/model';
 import { Observable, Subject, of } from 'rxjs';
 import { map, first} from 'rxjs/operators';

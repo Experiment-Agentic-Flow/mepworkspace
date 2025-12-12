@@ -13,7 +13,6 @@ import { TranslocoService } from '@jsverse/transloco';
 import { Subject } from 'rxjs';
 import { Guid } from 'guid-typescript';
 import { RepositoryByKey } from '@hcworkspace/ecui/utils-common';
-import { VariableUtilities } from '../../variables/variable-utilities';
 import {
   FieldPath,
   TranslationLanguageChanged,  
@@ -25,11 +24,11 @@ import { MoreKeys } from '@hcworkspace/ecui/ui-common';
 import { TableComponent } from '@hcworkspace/ecui/ui-common';
 import { FormulaDefinitionChanges } from '@hcworkspace/ecui/shared/formulas/model';
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
-import { AssemblyMemberType } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { AssemblyMemberType, AssemblyFormulaRepository } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { takeUntil } from 'rxjs/operators';
 import { Router } from '@angular/router';
-import { FormulaEngineManager } from '@hcworkspace/ecui/shared/formulas/data-access';
+import { FormulaEngineManager, VariableUtilities } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { WbsHierarchy } from '../../../item-row';
 
@@ -260,10 +259,10 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
 
   constructor(
     private translation: TranslocoService,
-    //private readonly unitsFacade: UnitsFacade,
     private readonly unitRepository: UnitRepository,
     private assembliesFacade: AssembliesFacade,
     private formulaEngineManager: FormulaEngineManager,
+    private assemblyFormulaRepository: AssemblyFormulaRepository,
     private readonly _snackbarService: SnackbarService,
     private readonly titleBarService: TitleBarService,
     private router: Router,
@@ -630,7 +629,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
   // }
 
   public saveAssembly() {
-    this.formulaEngineManager.assemblyFormulaRepository.deleteAssembly(this.assembly); // delete so that it will will reload if needed (e.g Takeoff Calc)
+    this.assemblyFormulaRepository.deleteAssembly(this.assembly); // delete so that it will will reload if needed (e.g Takeoff Calc)
     if (this.assembly) 
       this.assembliesFacade.addAssembly(this.assembly.toDto());
     if (this.assembly?.variables) 
@@ -764,7 +763,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
 
   assemblyMemberDelete(member: AssemblyMember) {
     if (member.id)
-        this.formulaEngineManager.assemblyFormulaRepository?.deleteAssemblyMemberById(member.id);
+        this.assemblyFormulaRepository.deleteAssemblyMemberById(member.id);
 
     const index = this.assemblyMembers.indexOf(this.deleteDefinedMember);
     this.assemblyMembers.splice(index, 1);
