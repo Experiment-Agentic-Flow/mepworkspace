@@ -161,6 +161,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   @ViewChild('noDataTextTemplate') noDataTextTemplate: TemplateRef<any>;
   @ViewChild('typicalDropDownTemplate', { static: true }) typicalDropDownComponent: TemplateRef<any>;
 
+  private toolbarHelper = inject(TakeoffAuditTrailGridToolbarHelperService);
   constructor(
     private gridConfigFactory: TakeoffAuditTrailGridConfigFactory,
     private translocoService: TranslocoService,
@@ -179,7 +180,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     private hcuiEstimatesApi: HcuiEstimatesApi,
     private takeoffOrchestratorApi: TakeoffOrchestratorApi,
     private contentViewTypeService: ContentViewTypeService,
-    private toolbarHelper: TakeoffAuditTrailGridToolbarHelperService,
+    // private toolbarHelper: TakeoffAuditTrailGridToolbarHelperService,
     private contextMenuDefinition: TakeoffAuditTrailGridContextMenuDefinition
   ) {
     this.estimateTakeoffFacade.clearAuditTrailExpandedRowDetails();

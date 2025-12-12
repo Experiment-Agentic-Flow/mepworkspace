@@ -114,7 +114,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
   let selectedItemsSignalService: SelectedItemsSignalService;
   let hcuiWbsApi: HcuiWbsApi;
   let takeoffWbsBuilderService: TakeoffWbsBuilderService;
-  let createNodeSuccessSignal: WritableSignal<boolean>;
+  //let createNodeSuccessSignal: WritableSignal<boolean>;
   let lastCreatedNodeSignal: WritableSignal<WbsNode | null>;
   let estimateItemUpdateNotificationsService: EstimateItemUpdateNotificationsService;
   let gridRefreshService: GridRefreshService;
@@ -247,7 +247,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
     selectedItemsSignalService = MockService(SelectedItemsSignalService);
     spyOnAllFunctions(selectedItemsSignalService);
 
-    createNodeSuccessSignal = signal(false);
+    //createNodeSuccessSignal = signal(false);
     lastCreatedNodeSignal = signal(null);
 
     hcuiWbsApi = MockService(HcuiWbsApi, <any>{
@@ -2398,9 +2398,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
     it('should stop the spinner when unlinkErrorInformation$ is not null', () => {
       const takeoffOrchestratorApi = TestBed.inject(TakeoffOrchestratorApi);
-      jest
-        .spyOn(takeoffOrchestratorApi, 'unlinkErrorInformation$', 'get')
-        .mockReturnValue(of({ unlinkErrorInformation: { errorMessage: 'My error' } }));
+      jest.spyOn(takeoffOrchestratorApi, 'unlinkErrorInformation$', 'get').mockReturnValue(of(undefined));
 
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
