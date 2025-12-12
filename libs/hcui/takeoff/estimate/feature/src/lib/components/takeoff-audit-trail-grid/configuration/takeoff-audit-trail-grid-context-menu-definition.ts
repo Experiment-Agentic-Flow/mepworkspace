@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { MepGridContextMenu, MepGridContextMenuBaseAction } from '@hcworkspace/shared/user-interface/mep-grid';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { TranslocoService } from '@jsverse/transloco';
@@ -14,10 +14,8 @@ export type TakeoffContextMenuAction =
 
 @Injectable()
 export class TakeoffAuditTrailGridContextMenuDefinition {
-  constructor(
-    private translocoService: TranslocoService,
-    private toolbarHelper: TakeoffAuditTrailGridToolbarHelperService
-  ) {}
+  private translocoService = inject(TranslocoService);
+  private toolbarHelper = inject(TakeoffAuditTrailGridToolbarHelperService);
 
   getContextMenuDefinition(
     selectedRows: EstimateLineItem[],

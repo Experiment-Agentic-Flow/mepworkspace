@@ -394,7 +394,7 @@ describe('TakeoffAuditTrailGridToolbarHelperService', () => {
   });
 
   describe('allowDuplicate', () => {
-    it('should return "DissableDuplicateButton" when no rows are selected', () => {
+    it('should return "DisableDuplicateButton" when no rows are selected', () => {
       // Arrange
       const rows: EstimateLineItem[] = [];
 
@@ -402,7 +402,7 @@ describe('TakeoffAuditTrailGridToolbarHelperService', () => {
       const result = service.allowDuplicate(rows);
 
       // Assert
-      expect(result).toEqual('DissableDuplicateButton');
+      expect(result).toEqual('DisableDuplicateButton');
     });
 
     it('should return "InvalidSelectionForDuplicate" when selection contains a typical', () => {
@@ -461,7 +461,7 @@ describe('TakeoffAuditTrailGridToolbarHelperService', () => {
   });
 
   describe('allowChangeWorkBreakdown', () => {
-    it('should return "DissableChangeWorkBreakdownButton" when no rows are selected', () => {
+    it('should return "DisableChangeWorkBreakdownButton" when no rows are selected', () => {
       // Arrange
       const rows: EstimateLineItem[] = [];
 
@@ -469,7 +469,7 @@ describe('TakeoffAuditTrailGridToolbarHelperService', () => {
       const result = service.allowChangeWorkBreakdown(rows);
 
       // Assert
-      expect(result).toEqual('DissableChangeWorkBreakdownButton');
+      expect(result).toEqual('DisableChangeWorkBreakdownButton');
     });
 
     it('should return "InvalidSelectionForChangeWorkBreakdown" when selection contains a typical', () => {
