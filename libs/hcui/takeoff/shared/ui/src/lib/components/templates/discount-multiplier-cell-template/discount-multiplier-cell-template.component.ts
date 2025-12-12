@@ -10,6 +10,7 @@ import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/sha
       [attr.data-test-field]="cell.column.dataField"
       [ngClass]="{
         'cell-value-manually-changed': isCellManuallyChanged(cell),
+        'read-only-cell': !(cell.data.unitPrice > 0),
       }"
     >
       <span *ngIf="displayCellWithValue(cell)">
@@ -17,7 +18,8 @@ import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/sha
       </span>
     </div>
   `,
-  standalone: false
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  standalone: false,
 })
 export class DiscountMultiplierCellTemplateComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: MEPExtensionMethods;

@@ -1,10 +1,11 @@
+import { TestBed } from '@angular/core/testing';
+import { DiscountMultiplierCellTemplateComponent } from './discount-multiplier-cell-template.component';
 import { Component } from '@angular/core';
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { provideTranslocoLocale, TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { DxDataGridModule, DxTemplateModule } from 'devextreme-angular';
-import { SummaryDiscountMultiplierCellTemplateComponent } from './summary-discount-multiplier-cell-template.component';
 
 import { validateDevExtremeLicense } from 'devextreme-validator';
 validateDevExtremeLicense();
@@ -21,7 +22,7 @@ validateDevExtremeLicense();
       [isGroupingApplied]="isGroupingApplied"
     ></mep-summary-discount-multiplier-cell-template>
   </dx-data-grid>`,
-  standalone: false
+  standalone: false,
 })
 class WrapperComponent {
   dataSource = [
@@ -34,7 +35,7 @@ class WrapperComponent {
   isGroupingApplied: boolean;
 }
 
-describe('SummaryDiscountMultiplierCellTemplateComponent', () => {
+describe('DiscountMultiplierCellTemplateComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
@@ -53,6 +54,13 @@ describe('SummaryDiscountMultiplierCellTemplateComponent', () => {
       providers: [provideTranslocoLocale()],
     }).compileComponents();
   });
+
+  const testCases = [
+    { unitPrice: 10, catalog: 'NonTypical', expected: true },
+    { unitPrice: 0, catalog: 'NonTypical', expected: false },
+    { unitPrice: 10, catalog: 'Typical', expected: false },
+    { unitPrice: 0, catalog: 'Typical', expected: false },
+  ];
 
   it('should create', () => {
     const fixture = TestBed.createComponent(WrapperComponent);
@@ -97,4 +105,17 @@ describe('SummaryDiscountMultiplierCellTemplateComponent', () => {
 
     expect(cellNotication.textContent.trim()).toEqual('1.123');
   }));
+
+  describe('displayCellWithValue', () => {
+    testCases.forEach((testCase) => {
+      it(`should return ${testCase.expected} when unitPrice is ${testCase.unitPrice} and catalog is ${testCase.catalog}`, () => {
+        const fixture = TestBed.createComponent(DiscountMultiplierCellTemplateComponent);
+        const cell = { data: { unitPrice: testCase.unitPrice, catalog: testCase.catalog } };
+
+        const response = fixture.componentInstance.displayCellWithValue(cell);
+
+        expect(response).toEqual(testCase.expected);
+      });
+    });
+  });
 });

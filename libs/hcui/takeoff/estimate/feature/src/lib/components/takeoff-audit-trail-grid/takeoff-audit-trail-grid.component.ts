@@ -54,6 +54,9 @@ import {
   createSelectionOptions,
   createCustomSave,
   createCustomLoad,
+  createMEPCellNotification,
+  greenCellNotificationOption,
+  amberCellNotificationOption,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
   MEPToolbarItem,
@@ -65,11 +68,11 @@ import {
   getToolbarSeparator,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { EstimateTakeoffFacade, SelectedItemsSignalService } from '@hcworkspace/takeoff/estimate/data-access';
-import { EstimateLineItem, OriginTranslated } from '@hcworkspace/takeoff/estimate/model';
+import { EstimateLineItem, OriginTranslated, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { TranslocoService } from '@jsverse/transloco';
 import DataSource from 'devextreme/data/data_source';
-import { ContextMenuPreparingEvent } from 'devextreme/ui/data_grid';
+import { Column, ContextMenuPreparingEvent } from 'devextreme/ui/data_grid';
 import { cloneDeep } from 'lodash';
 import { BehaviorSubject, Observable, Subject, combineLatest, of } from 'rxjs';
 import { catchError, filter, map, take, takeUntil, takeWhile, withLatestFrom } from 'rxjs/operators';
@@ -290,6 +293,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     };
     const combinedExtensionMethods = {
       ...wbsCellTemplateExtensions,
+      showCellNotification: this.showCellNotification,
     };
     this.gridOptions.extensionMethods = createExtensionMethods(combinedExtensionMethods);
 
@@ -370,6 +374,68 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     );
   });
 
+  private showCellNotification = (cell: { data?: any; column?: Column }) => {
+      // Skip notifications for designation items in specific fields
+      if (
+        cell.data?.isDesignation &&
+        (cell.column.dataField === this.columnDefinitions.labor.dataField ||
+          cell.column.dataField === this.columnDefinitions.netPrice.dataField)
+      ) {
+        return;
+      }
+  
+      switch (cell.column.dataField) {
+        case this.columnDefinitions.labor.dataField:
+          if (cell.data.laborManuallyChanged) {
+            return this.showLaborCellNotification();
+          }
+          return this.showMissingValueCellNotification(cell);
+  
+        case this.columnDefinitions.netPrice.dataField: {
+          if (cell.data.priceOrigin === PriceOrigin.UserDefined || cell.data.priceOrigin === PriceOrigin.UserDiscounted) {
+            return this.showNetPriceCellNotification();
+          }
+          if (cell.data.priceOrigin === PriceOrigin.SupplierPriced) {
+            return this.showSupplierPricedCellNotification();
+          }
+          return this.showMissingValueCellNotification(cell);
+        }
+      }
+    };
+   
+    private showMissingValueCellNotification(cell) {
+      const notification = amberCellNotificationOption();
+      notification.visible = !(cell.data[cell.column.dataField] > 0);
+      return notification;
+    }
+  
+    private showSupplierPricedCellNotification() {
+      return createMEPCellNotification({
+        iconMode: 'image',
+        iconImageUrl: './assets/images/truck.svg',
+        tooltip: this.translocoService.translateObject('newSummary.notifications.supplierPriceTooltip'),
+        visible: true,
+      });
+    }
+  
+    private showNetPriceCellNotification() {
+      return createMEPCellNotification({
+        iconMode: 'image',
+        iconImageUrl: './assets/images/net-price-cell-notification.svg',
+        tooltip: this.translocoService.translateObject('newSummary.notifications.summaryNetPriceTooltip'),
+        visible: true,
+      });
+    }
+  
+    private showLaborCellNotification() {
+      return createMEPCellNotification({
+        iconMode: 'image',
+        iconImageUrl: './assets/images/net-price-cell-notification.svg',
+        tooltip: this.translocoService.translateObject('newSummary.notifications.summaryUserLaborTooltip'),
+        visible: true,
+      });
+    }
+    
   private prepareGridToolBar() {
     this.gridOptions.toolbarOptions.items = [
       getLeftEditToolbarItem({

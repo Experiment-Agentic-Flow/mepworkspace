@@ -5,7 +5,11 @@ import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
 import { Origin } from '@hcworkspace/takeoff/estimate/model';
-import { DiscountMultiplierCellTemplateComponent } from '@hcworkspace/takeoff/estimate/ui';
+import {
+  DiscountMultiplierCellTemplateComponent,
+  SummaryDiscountMultiplierCellTemplateComponent,
+  SummaryNotficationCellTemplateComponent,
+} from '@hcworkspace/takeoff/estimate/ui';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { MockService } from 'ng-mocks';
 import { SourceCellTemplateComponent } from '../../templates/source-cell-template/source-cell-template.component';
@@ -46,7 +50,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
     const wbsColumnFactory = MockService(WbsColumnFactory, {
       createColumns: () => [],
     });
-    
+
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -225,13 +229,23 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
           dataField: 'discountMultiplier',
           alignment: 'right',
           customCellTemplate: {
-            templateName: 'discountMultiplierTemplate',
-            component: DiscountMultiplierCellTemplateComponent,
+            templateName: 'summaryDiscountMultiplierTemplate',
+            component: SummaryDiscountMultiplierCellTemplateComponent,
           },
           headerCellTemplate: 'defaultHeaderCell',
+          editorOptions: { format: '#0.000', step: 0, showClearButton: true },
+          validationRules: [
+            {
+              type: 'range',
+              min: 0.0,
+              max: 10.0,
+              message: 'caption',
+            },
+          ],
           width: 75,
           allowSorting: false,
           allowFiltering: true,
+          allowEditing: true,
         },
       },
       {
@@ -239,8 +253,20 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
         expected: {
           dataField: 'netPrice',
           alignment: 'right',
-          cellTemplate: 'precisionTwoCell',
+          customCellTemplate: {
+            templateName: 'summaryNotificationTemplate',
+            component: SummaryNotficationCellTemplateComponent,
+          },
           headerCellTemplate: 'currencyHeaderCell',
+          allowEditing: true,
+          editorOptions: { format: '#0.00', step: 0, showClearButton: true },
+          validationRules: [
+            {
+              type: 'range',
+              min: 0.0,
+              message: 'caption',
+            },
+          ],
           width: 50,
           allowSorting: false,
           allowFiltering: true,
@@ -251,8 +277,20 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
         expected: {
           dataField: 'labor',
           alignment: 'right',
+          customCellTemplate: {
+            templateName: 'summaryNotificationTemplate',
+            component: SummaryNotficationCellTemplateComponent,
+          },
           headerCellTemplate: 'defaultHeaderCell',
-          cellTemplate: 'precisionThreeCell',
+          allowEditing: true,
+          editorOptions: { format: '#0.000', step: 0, showClearButton: true },
+          validationRules: [
+            {
+              type: 'range',
+              min: 0.0,
+              message: 'caption',
+            },
+          ],
           width: 50,
           allowSorting: false,
           allowFiltering: true,
@@ -362,26 +400,26 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
   });
 
   describe('wbsColumns', () => {
-      let wbsColumnFactory;
-      const mockWbsColumns = [
-        { dataField: 'wbs1', caption: 'WBS 1' },
-        { dataField: 'wbs2', caption: 'WBS 2' },
-      ];
-      beforeEach(() => {
-        wbsColumnFactory = TestBed.inject(WbsColumnFactory);
-        jest.spyOn(wbsColumnFactory, 'createColumns').mockReturnValue(mockWbsColumns);
-      });
-  
-      it('should initialize wbsColumns with filtering and editing enabled', () => {
-        const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
-  
-        expect(wbsColumnFactory.createColumns).toHaveBeenCalledWith({
-          allowFiltering: true,
-          allowEditing: true,
-        });
-        expect(definitions.workBreakdownColumns).toEqual(mockWbsColumns);
-      });
+    let wbsColumnFactory;
+    const mockWbsColumns = [
+      { dataField: 'wbs1', caption: 'WBS 1' },
+      { dataField: 'wbs2', caption: 'WBS 2' },
+    ];
+    beforeEach(() => {
+      wbsColumnFactory = TestBed.inject(WbsColumnFactory);
+      jest.spyOn(wbsColumnFactory, 'createColumns').mockReturnValue(mockWbsColumns);
     });
+
+    it('should initialize wbsColumns with filtering and editing enabled', () => {
+      const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+
+      expect(wbsColumnFactory.createColumns).toHaveBeenCalledWith({
+        allowFiltering: true,
+        allowEditing: true,
+      });
+      expect(definitions.workBreakdownColumns).toEqual(mockWbsColumns);
+    });
+  });
 
   describe('custom validation', () => {
     it('should return false when lineitem is an assembly and quantity is zero', () => {
