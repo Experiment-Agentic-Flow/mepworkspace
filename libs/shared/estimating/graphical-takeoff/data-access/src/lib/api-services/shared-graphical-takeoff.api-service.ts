@@ -1,7 +1,7 @@
 import { computed, Injectable } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
-import { CountTakeoffAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroup, CountTakeoffAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import {
@@ -43,13 +43,14 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
       return undefined;
     }
 
-    let group = takeoffInProgress.isLinkToEstimatingStep
-      ? this.annotationsApi.selectedAnnotationGroups()[0]
-      : this.currentAnnotation();
-
-    if (group == null && this.isMultiPageRunInProgress()) {
-      const pendingGroups = Object.values(this.pendingGroups());
-      group = pendingGroups[pendingGroups.length - 1];
+    let group: AnnotationGroup;
+    if (takeoffInProgress.isLinkToEstimatingStep) {
+      group = this.annotationsApi.selectedAnnotationGroups()[0];
+    } else if (this.currentAnnotation()) {
+      group = this.currentAnnotation();
+    } else if (this.multiPageRunInfo()) {
+      const { multiPageId } = this.multiPageRunInfo();
+      group = this.annotationsApi.annotationGroups().find((g) => g.multiPageId === multiPageId);
     }
 
     if (!group?.annotations) {
@@ -97,8 +98,6 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
 
   multiPageRunInfo$ = this.sharedGraphicalTakeoffFacade.multiPageRunInfo$;
   multiPageRunInfo = this.sharedGraphicalTakeoffFacade.multiPageRunInfo;
-
-  pendingGroups = this.annotationsApi.pendingAnnotationGroups;
 
   isMultiPageRunInProgress$ = this.sharedGraphicalTakeoffFacade.isMultiPageRunInProgress$;
   isMultiPageRunInProgress = this.sharedGraphicalTakeoffFacade.isMultiPageRunInProgress;

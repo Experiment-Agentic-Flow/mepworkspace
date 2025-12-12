@@ -39,6 +39,7 @@ describe('SharedGraphicalTakeoffApiService', () => {
       },
       selectedAnnotationGroups: signal([]),
       pendingAnnotationGroups: signal({}),
+      annotationGroups: signal([]),
     });
 
     annotationQuantityProcessor = MockService(AnnotationQuantityProcessor);
@@ -67,6 +68,9 @@ describe('SharedGraphicalTakeoffApiService', () => {
       isMultiPageRunInProgress: signal(undefined),
       workspaceToCreate: signal(undefined),
       canvasTooltip: signal(undefined),
+      selectionRectangles: signal([]),
+      selectionRectangleInProgress$: EMPTY,
+      selectionRectangleInProgress: signal(undefined),
       get mergeMode() {
         return signal(undefined);
       },
@@ -75,6 +79,9 @@ describe('SharedGraphicalTakeoffApiService', () => {
       },
       get leftCanvasPanelContext() {
         return signal({ type: LeftCanvasPanelType.None });
+      },
+      get rightCanvasPanelData() {
+        return signal(undefined);
       },
       showAddEndpointPopup: signal(false),
     });
@@ -113,11 +120,6 @@ describe('SharedGraphicalTakeoffApiService', () => {
   it('takeoffInProgress should be sharedGraphicalTakeoffFacade.takeoffInProgress', () => {
     const api = TestBed.inject(SharedGraphicalTakeoffApiService);
     expect(api.takeoffInProgress).toBe(sharedGraphicalTakeoffFacade.takeoffInProgress);
-  });
-
-  it('pendingGroups should be annotationsApi.pendingAnnotationGroups', () => {
-    const api = TestBed.inject(SharedGraphicalTakeoffApiService);
-    expect(api.pendingGroups).toBe(annotationsApi.pendingAnnotationGroups);
   });
 
   describe('takeoffInProgressQty', () => {
@@ -174,32 +176,35 @@ describe('SharedGraphicalTakeoffApiService', () => {
           expect(api.takeoffInProgressQty()).toBeUndefined();
         });
 
-        it('should return quantities from pending groups if group is null and multi-page run is in progress', () => {
+        it('should return undefined if selected annotation group is not available during link to estimating step', () => {
           jest
             .spyOn(sharedGraphicalTakeoffFacade, 'takeoffInProgress')
             .mockImplementation(signal({ isLinkToEstimatingStep: true } as TakeoffInProgress));
-          jest.spyOn(sharedGraphicalTakeoffFacade, 'isMultiPageRunInProgress').mockImplementation(signal(true));
+          jest
+            .spyOn(sharedGraphicalTakeoffFacade, 'multiPageRunInfo')
+            .mockImplementation(signal({ multiPageId: 'multi-page-id' } as any));
           jest.spyOn(annotationsApi, 'currentAnnotation$', 'get').mockReturnValue(of(undefined));
           jest.spyOn(annotationsApi, 'selectedAnnotationGroups').mockImplementation(signal([]));
 
-          const pendingGroup1 = { id: 'pending-1', annotations: [{ id: 'p1' }] } as AnnotationGroup;
-          const pendingGroup2 = { id: 'pending-2', annotations: [{ id: 'p2' }] } as AnnotationGroup;
-          jest.spyOn(annotationsApi, 'pendingAnnotationGroups').mockImplementation(
-            signal({
-              'pending-1': pendingGroup1,
-              'pending-2': pendingGroup2,
-            })
-          );
+          const group1 = { id: 'group-1', multiPageId: 'other-id', annotations: [{ id: 'p1' }] } as AnnotationGroup;
+          const group2 = {
+            id: 'group-2',
+            multiPageId: 'multi-page-id',
+            annotations: [{ id: 'p2' }],
+          } as AnnotationGroup;
+          jest.spyOn(annotationsApi, 'annotationGroups').mockImplementation(signal([group1, group2]));
 
           jest.spyOn(annotationQuantityProcessor, 'getGroupQuantities').mockImplementation((group) => {
-            if (group === pendingGroup2) {
+            if (group === group2) {
               return { countedCount: 7 } as Quantities;
             }
             return undefined;
           });
 
           const api = TestBed.inject(SharedGraphicalTakeoffApiService);
-          expect(api.takeoffInProgressQty()).toEqual({ countedCount: 7 } as Quantities);
+          // When isLinkToEstimatingStep is true but no group is selected, it returns undefined
+          // because the if-else chain doesn't fall through to multiPageRunInfo check
+          expect(api.takeoffInProgressQty()).toBeUndefined();
         });
       });
 
@@ -243,25 +248,26 @@ describe('SharedGraphicalTakeoffApiService', () => {
           expect(api.takeoffInProgressQty()).toBeUndefined();
         });
 
-        it('should return quantities from pending groups if current group is null and multi-page run is in progress', () => {
+        it('should return quantities from annotation groups if current group is null and multi-page run is in progress', () => {
           jest
             .spyOn(sharedGraphicalTakeoffFacade, 'takeoffInProgress')
             .mockImplementation(signal({ isLinkToEstimatingStep: false } as TakeoffInProgress));
-          jest.spyOn(sharedGraphicalTakeoffFacade, 'isMultiPageRunInProgress').mockImplementation(signal(true));
+          jest
+            .spyOn(sharedGraphicalTakeoffFacade, 'multiPageRunInfo')
+            .mockImplementation(signal({ multiPageId: 'multi-page-id-2' } as any));
           jest.spyOn(annotationsApi, 'currentAnnotation$', 'get').mockReturnValue(of(undefined));
           jest.spyOn(annotationsApi, 'selectedAnnotationGroups').mockImplementation(signal([]));
 
-          const pendingGroup1 = { id: 'pending-1', annotations: [{ id: 'p1' }] } as AnnotationGroup;
-          const pendingGroup2 = { id: 'pending-2', annotations: [{ id: 'p2' }] } as AnnotationGroup;
-          jest.spyOn(annotationsApi, 'pendingAnnotationGroups').mockImplementation(
-            signal({
-              'pending-1': pendingGroup1,
-              'pending-2': pendingGroup2,
-            })
-          );
+          const group1 = { id: 'group-1', multiPageId: 'other-id', annotations: [{ id: 'p1' }] } as AnnotationGroup;
+          const group2 = {
+            id: 'group-2',
+            multiPageId: 'multi-page-id-2',
+            annotations: [{ id: 'p2' }],
+          } as AnnotationGroup;
+          jest.spyOn(annotationsApi, 'annotationGroups').mockImplementation(signal([group1, group2]));
 
           jest.spyOn(annotationQuantityProcessor, 'getGroupQuantities').mockImplementation((group) => {
-            if (group === pendingGroup2) {
+            if (group === group2) {
               return { countedCount: 10 } as Quantities;
             }
             return undefined;
@@ -383,6 +389,36 @@ describe('SharedGraphicalTakeoffApiService', () => {
   it('splitMode should get sharedGraphicalTakeoffFacade.splitMode', () => {
     const api = TestBed.inject(SharedGraphicalTakeoffApiService);
     expect(api.splitMode).toBe(sharedGraphicalTakeoffFacade.splitMode);
+  });
+
+  it('selectionRectangles should be sharedGraphicalTakeoffFacade.selectionRectangles', () => {
+    const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+    expect(api.selectionRectangles).toBe(sharedGraphicalTakeoffFacade.selectionRectangles);
+  });
+
+  it('selectionRectangleInProgress$ should be sharedGraphicalTakeoffFacade.selectionRectangleInProgress$', () => {
+    const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+    expect(api.selectionRectangleInProgress$).toBe(sharedGraphicalTakeoffFacade.selectionRectangleInProgress$);
+  });
+
+  it('selectionRectangleInProgress should be sharedGraphicalTakeoffFacade.selectionRectangleInProgress', () => {
+    const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+    expect(api.selectionRectangleInProgress).toBe(sharedGraphicalTakeoffFacade.selectionRectangleInProgress);
+  });
+
+  it('leftCanvasPanelContext should get sharedGraphicalTakeoffFacade.leftCanvasPanelContext', () => {
+    const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+    expect(api.leftCanvasPanelContext).toBe(sharedGraphicalTakeoffFacade.leftCanvasPanelContext);
+  });
+
+  it('rightCanvasPanelData should get sharedGraphicalTakeoffFacade.rightCanvasPanelData', () => {
+    const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+    expect(api.rightCanvasPanelData).toBe(sharedGraphicalTakeoffFacade.rightCanvasPanelData);
+  });
+
+  it('showAddEndpointPopup should get sharedGraphicalTakeoffFacade.showAddEndpointPopup', () => {
+    const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+    expect(api.showAddEndpointPopup).toBe(sharedGraphicalTakeoffFacade.showAddEndpointPopup);
   });
 
   it('takeoffInProgress should get sharedGraphicalTakeoffFacade.takeoffInProgress', () => {
