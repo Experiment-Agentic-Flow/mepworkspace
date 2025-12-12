@@ -2,7 +2,7 @@ import { of } from 'rxjs';
 import { TestBed } from "@angular/core/testing";
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { ChangeHelper, ChangeModel, HistoryFieldChange } from "./change-history";
-import { ChangeType, ChangeHistoryGroup, DataType, ValueToText } from "@hcworkspace/ecui/utils-common-model";
+import { ChangeType, ChangeHistoryGroup, ChangeHistoryRow, DataType, ValueToText } from "@hcworkspace/ecui/utils-common-model";
 
 export class MyChangeHelper extends ChangeHelper {
     constructor(translation: TranslocoService) {
@@ -65,6 +65,62 @@ describe(ChangeHelper.name, () => {
                     { provide: TranslocoService, useFactory: () => translocoServiceStub }
             ]
           }).compileComponents();
+    });
+
+    describe('receiveChanges', () => {
+      it('should receive multiple changes and update groups', () => {
+        const subject = new MyChangeHelper(TestBed.inject(TranslocoService));
+        expect(subject.groups.length).toBe(1);
+
+        const changes: ChangeModel[] = [];        
+        let cm1 = MyChangeHelper.createChangeModel(ChangeType.Add);
+        cm1.baseFieldName = 'code';
+        cm1.values.push(MyChangeHelper.createStringChange('code', 'Code', undefined, 'ABC'));
+        changes.push(cm1);
+
+        let cm2 = MyChangeHelper.createChangeModel(ChangeType.Update);
+        cm2.objectId = '2';
+        cm2.values.push(MyChangeHelper.createStringChange('code', 'Code', 'XYZ', '123'));
+        changes.push(cm2);
+
+        // Receive all changes at once
+        subject.receiveChanges(changes);
+
+        // Verify changes were added
+        expect(subject['changes'].length).toBe(2);
+        
+        // Select items and verify groups are updated
+        subject.selectItems([{id: '1', label: "test"}], MyChangeHelper.typeId);
+        expect(subject.groups[0].changeHistoryRows.length).toBeGreaterThan(0);
+      });
+    });
+
+    describe('load', () => {
+      it('should copy id from ChangeModel to ChangeHistoryRow', () => {
+        const subject = new MyChangeHelper(TestBed.inject(TranslocoService));
+        const cm = MyChangeHelper.createChangeModel(ChangeType.Add);
+        cm.id = 'test-id-123';
+        cm.baseFieldName = 'code';
+        cm.values.push(MyChangeHelper.createStringChange('code', 'Code', undefined, 'ABC'));
+
+        const changeHistoryRow = new ChangeHistoryRow();
+        subject['load'](changeHistoryRow, cm);
+
+        expect(changeHistoryRow.id).toBe('test-id-123');
+      });
+
+      it('should generate id when ChangeModel id is not provided', () => {
+        const subject = new MyChangeHelper(TestBed.inject(TranslocoService));
+        const cm = MyChangeHelper.createChangeModel(ChangeType.Add);
+        cm.baseFieldName = 'code';
+        cm.values.push(MyChangeHelper.createStringChange('code', 'Code', undefined, 'ABC'));
+
+        const changeHistoryRow = new ChangeHistoryRow();
+        subject['load'](changeHistoryRow, cm);
+
+        expect(changeHistoryRow.id).toBeDefined();
+        expect(changeHistoryRow.id.length).toBeGreaterThan(0);
+      });
     });
 
     it('should work', () => {
