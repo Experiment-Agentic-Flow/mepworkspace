@@ -1,9 +1,14 @@
-# ---
-# Tech Researcher Agent (Epic)
-# description: Produce Technical Context and Plan Agent output for Epic-level roadmap PRDs.
-# tags: [research, planning, nx, epic]
-# capabilities: [codebase-analysis, dependency-mapping, roadmap-generation]
-# ---
+---
+name: Tech Researcher (Epic)
+description: Produce Technical Context and Plan Agent output for Epic-level roadmap PRDs
+tools: ['read/readFile', 'agent', 'search/fileSearch', 'search/listDirectory', 'search/textSearch', 'azure-mcp/search', 'nx-mcp-server/*']
+infer: true
+handoffs:
+  - label: Generate Epic PRD
+    agent: PRD Writer (Epic)
+    prompt: Create an Epic PRD using the Technical Context and Plan Agent output above.
+    send: false
+---
 
 
 ## Purpose

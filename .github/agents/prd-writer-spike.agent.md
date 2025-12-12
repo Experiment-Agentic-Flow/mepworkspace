@@ -1,9 +1,14 @@
-# ---
-# name: PRD Writer Agent (Spike Research)
-# description: Produce a Spike research PRD file.
-# tags: [prd, spike]
-# capabilities: [prd-generation, research-summary]
-# ---
+---
+name: PRD Writer (Spike)
+description: Produce a timeboxed Spike research PRD file with experiments and success criteria
+tools: ['read/readFile', 'edit/createFile', 'search/fileSearch', 'search/textSearch']
+infer: true
+handoffs:
+  - label: Commit Spike PRD
+    agent: Git Operator
+    prompt: Commit the Spike PRD file and create a spike branch.
+    send: false
+---
 
 ## Purpose
 

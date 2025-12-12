@@ -1,9 +1,14 @@
-# ---
-# name: Tech Researcher Agent (Spike)
-# description: Produce focused Technical Context for a Spike/Research ticket.
-# tags: [research, spike, nx]
-# capabilities: [experiment-plan, feasibility-assessment]
-# ---
+---
+name: Tech Researcher (Spike)
+description: Produce focused Technical Context for a Spike/Research ticket
+tools: ['read/readFile', 'agent', 'search/fileSearch', 'search/listDirectory', 'search/textSearch', 'azure-mcp/search', 'nx-mcp-server/*']
+infer: true
+handoffs:
+  - label: Generate Spike PRD
+    agent: PRD Writer (Spike)
+    prompt: Create a Spike PRD using the experiments plan and Technical Context above.
+    send: false
+---
 
 ## Purpose
 
