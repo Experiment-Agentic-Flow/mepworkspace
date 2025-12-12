@@ -875,7 +875,7 @@ export class ProjectsComponent implements OnInit {
 	this.updateProjectField(field, dateISO);
 
 	console.log('onModusDateChange:', dateInputValue, '->', dateISO);
-  
+
   }
 
   onSelectChange(field: string, event: Event): void {
@@ -1048,7 +1048,7 @@ export class ProjectsComponent implements OnInit {
           cardPhoto: project.projectPhoto,
           color: project.color,
           generalContractor: project.generalContractor,
-          type: project.projectType,
+          type: this.getProjectTypeLabel(project.projectType),
           tags: project.tags,
           cardThumbnail: this.getProjectThumbnail(project)
         };
