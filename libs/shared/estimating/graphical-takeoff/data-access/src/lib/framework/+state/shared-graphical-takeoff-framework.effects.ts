@@ -1,8 +1,6 @@
 import { effect, Injectable } from '@angular/core';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import * as AnnotationsActions from '@hcworkspace/shared/estimating/annotations/data-access';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationSerializer } from '@hcworkspace/shared/estimating/annotations/util';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { SharedGraphicalTakeoffSettingsApi } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
 import { verticalLength } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
@@ -10,7 +8,6 @@ import { ExportService } from '@hcworkspace/shared/estimating/graphical-takeoff/
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@jsverse/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import _ from 'lodash';
 import { firstValueFrom, tap } from 'rxjs';
 import { filter, map, take, throttleTime, withLatestFrom } from 'rxjs/operators';
 import { SharedGraphicalTakeoffActions } from '../../+state/shared-graphical-takeoff.actions';
@@ -34,7 +31,6 @@ export class SharedGraphicalTakeoffFrameworkEffects {
     private readonly annotationOutlineManager: AnnotationOutlineManager,
     private readonly annotationsApi: AnnotationsApi,
     private readonly annotationSelectionManager: AnnotationSelectionManager,
-    private readonly annotationSerializer: AnnotationSerializer,
     private readonly canvasManager: CanvasManager,
     private readonly drawingsApi: DrawingsApi,
     private readonly exportService: ExportService,
@@ -46,8 +42,8 @@ export class SharedGraphicalTakeoffFrameworkEffects {
   ) {
     effect(() => {
       const drawing = this.sharedGraphicalTakeoffFacade.loadedDrawing();
-      const annotations = this.sharedGraphicalTakeoffFacade.loadedAnnotations();
-      this.legendProcessor.refreshLegend(drawing, annotations, ActiveCanvas.canvas);
+      const annotationGroups = this.sharedGraphicalTakeoffFacade.loadedAnnotationGroups();
+      this.legendProcessor.refreshLegend(drawing, annotationGroups, ActiveCanvas.canvas);
     });
   }
 
@@ -72,7 +68,7 @@ export class SharedGraphicalTakeoffFrameworkEffects {
               // wait for the drawing to be loaded
               // and then select the annotations by takeoffIds
               // when annotations are loaded on canvas
-              this.sharedGraphicalTakeoffFacade.annotationsLoaded$
+              this.sharedGraphicalTakeoffFacade.annotationGroupsLoaded$
                 .pipe(
                   take(2)
                   // first value is emitted when the drawing is changed and annotations are reset;
@@ -112,7 +108,7 @@ export class SharedGraphicalTakeoffFrameworkEffects {
             this.annotationSelectionManager.selectAnnotationsByMeasurementIds(measurementIds, isExternal);
           } else {
             this.drawingsApi.selectDrawing(drawingId);
-            this.sharedGraphicalTakeoffFacade.annotationsLoaded$.pipe(take(2)).subscribe(() => {
+            this.sharedGraphicalTakeoffFacade.annotationGroupsLoaded$.pipe(take(2)).subscribe(() => {
               this.annotationSelectionManager.selectAnnotationsByMeasurementIds(measurementIds, isExternal);
             });
           }
@@ -254,7 +250,7 @@ export class SharedGraphicalTakeoffFrameworkEffects {
           this.legendProcessor.toggleLegend(
             !isLegendActive,
             drawing,
-            this.sharedGraphicalTakeoffFacade.loadedAnnotations(),
+            this.sharedGraphicalTakeoffFacade.loadedAnnotationGroups(),
             ActiveCanvas.canvas,
             ActiveCanvas.getBackgroundCanvasTopLeft
           );
@@ -348,13 +344,8 @@ export class SharedGraphicalTakeoffFrameworkEffects {
         ofType(SharedGraphicalTakeoffActions.downloadActiveDrawing),
         withLatestFrom(this.drawingsApi.selectedDrawing$),
         map(([action, activeDrawing]) => {
-          const groupedAnnotationsByGroupId = _.groupBy(action.annotations, 'groupId');
-
-          const groupedAnnotations = Object.keys(groupedAnnotationsByGroupId).map(
-            (key) => this.annotationSerializer.group(groupedAnnotationsByGroupId[key]) as AnnotationGroup
-          );
           this.exportService
-            .exportDrawingWithAnnotations(activeDrawing.id, groupedAnnotations)
+            .exportDrawingWithAnnotations(activeDrawing.id, action.annotationGroups)
             .then(() => {
               this.toastService.success(this.translocoService.translate('drawings.drawingExportSuccess'));
             })

@@ -38,7 +38,7 @@ export class AnnotationFlyoutComponent implements OnDestroy {
       this.setCanDisplayFlyoutForCurrentRunGroupType();
 
       if (this.currentRunAnnotationGroup) {
-        const quantities = this.annotationQuantityProcessor.getGroupQuantities(this.currentRunAnnotationGroup);
+        const quantities = this.annotationQuantityProcessor.getMeasurementQuantities(this.currentRunAnnotationGroup);
         this.countedCount = quantities.countedCount;
         this.totalCount = quantities.totalCount;
         this.countedSegments = quantities.countedSegments;

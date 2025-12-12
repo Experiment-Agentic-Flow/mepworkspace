@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { AnnotationGroup, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationSerializer, ObjectValidator } from '@hcworkspace/shared/estimating/annotations/util';
+import { ObjectValidator } from '@hcworkspace/shared/estimating/annotations/util';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MockService } from 'ng-mocks';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
@@ -12,7 +12,6 @@ import { FabricAnnotationConverter } from './fabric-annotation-converter';
 describe('AnnotationReverter', () => {
   let annotationObjectLoader: AnnotationObjectLoader;
   let annotationObjectStyler: AnnotationObjectStyler;
-  let annotationSerializer: AnnotationSerializer;
   let symbolPointRenderer: SymbolPointRenderer;
   let fabricAnnotationConverter: FabricAnnotationConverter;
 
@@ -20,17 +19,8 @@ describe('AnnotationReverter', () => {
     annotationObjectStyler = MockService(AnnotationObjectStyler);
     spyOnAllFunctions(annotationObjectStyler);
 
-    annotationSerializer = MockService(AnnotationSerializer);
-    spyOnAllFunctions(annotationSerializer);
-
     fabricAnnotationConverter = MockService(FabricAnnotationConverter);
     spyOnAllFunctions(fabricAnnotationConverter);
-
-    annotationSerializer.ungroup = jest
-      .fn()
-      .mockImplementation((group: AnnotationGroup) =>
-        group.annotations.map((annotation) => ({ deserialized: true, ...annotation }))
-      );
 
     symbolPointRenderer = MockService(SymbolPointRenderer);
     spyOnAllFunctions(symbolPointRenderer);
@@ -44,10 +34,6 @@ describe('AnnotationReverter', () => {
         {
           provide: AnnotationObjectStyler,
           useValue: annotationObjectStyler,
-        },
-        {
-          provide: AnnotationSerializer,
-          useValue: annotationSerializer,
         },
         {
           provide: SymbolPointRenderer,
