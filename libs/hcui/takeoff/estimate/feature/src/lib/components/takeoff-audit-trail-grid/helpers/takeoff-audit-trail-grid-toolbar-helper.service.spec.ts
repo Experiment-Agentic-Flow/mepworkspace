@@ -526,4 +526,236 @@ describe('TakeoffAuditTrailGridToolbarHelperService', () => {
       expect(result).toEqual('ValidSelectionForChangeWorkBreakdown');
     });
   });
+
+  describe('isLinkButtonDisabled', () => {
+    it('should return true when no rows are selected', () => {
+      const rows: EstimateLineItem[] = [];
+      expect(service.isLinkButtonDisabled(rows)).toBe(true);
+    });
+
+    it('should return true when multiple rows are selected', () => {
+      const rows: EstimateLineItem[] = [
+        { id: '1', catalog: Catalog.Custom } as EstimateLineItem,
+        { id: '2', catalog: Catalog.Custom } as EstimateLineItem,
+      ];
+      expect(service.isLinkButtonDisabled(rows)).toBe(true);
+    });
+
+    it('should return true when a single row is already linked', () => {
+      const rows: EstimateLineItem[] = [
+        { id: '1', annotationGroupId: 'group-123', catalog: Catalog.Custom } as EstimateLineItem,
+      ];
+      expect(service.isLinkButtonDisabled(rows)).toBe(true);
+    });
+
+    it('should return true when a single typical is selected', () => {
+      const rows: EstimateLineItem[] = [{ id: '1', catalog: Catalog.Typical } as EstimateLineItem];
+      expect(service.isLinkButtonDisabled(rows)).toBe(true);
+    });
+
+    it('should return false when a single unlinked non-typical item is selected', () => {
+      const rows: EstimateLineItem[] = [
+        { id: '1', annotationGroupId: undefined, catalog: Catalog.Custom } as EstimateLineItem,
+      ];
+      expect(service.isLinkButtonDisabled(rows)).toBe(false);
+    });
+  });
+
+  describe('isUnlinkButtonDisabled', () => {
+    it('should return true when no rows are selected', () => {
+      const rows: EstimateLineItem[] = [];
+      expect(service.isUnlinkButtonDisabled(rows)).toBe(true);
+    });
+
+    it('should return true when rows is null', () => {
+      const rows = null as any;
+      expect(service.isUnlinkButtonDisabled(rows)).toBe(true);
+    });
+
+    it('should return true when multiple rows are selected', () => {
+      const rows: EstimateLineItem[] = [
+        { id: '1', annotationGroupId: 'group-123', catalog: Catalog.Custom } as EstimateLineItem,
+        { id: '2', annotationGroupId: 'group-456', catalog: Catalog.Custom } as EstimateLineItem,
+      ];
+      expect(service.isUnlinkButtonDisabled(rows)).toBe(true);
+    });
+
+    it('should return true when a single row is not linked', () => {
+      const rowsUndefined: EstimateLineItem[] = [
+        { id: '1', annotationGroupId: undefined, catalog: Catalog.Custom } as EstimateLineItem,
+      ];
+      expect(service.isUnlinkButtonDisabled(rowsUndefined)).toBe(true);
+
+      const rowsNull: EstimateLineItem[] = [
+        { id: '1', annotationGroupId: null, catalog: Catalog.Custom } as EstimateLineItem,
+      ];
+      expect(service.isUnlinkButtonDisabled(rowsNull)).toBe(true);
+
+      const rowsEmptyString: EstimateLineItem[] = [
+        { id: '1', annotationGroupId: '', catalog: Catalog.Custom } as EstimateLineItem,
+      ];
+      expect(service.isUnlinkButtonDisabled(rowsEmptyString)).toBe(true);
+    });
+
+    it('should return true when a single row is an automatic fitting', () => {
+      const rows: EstimateLineItem[] = [
+        {
+          id: '1',
+          annotationGroupId: 'group-123',
+          isAutomaticFitting: true,
+          catalog: Catalog.Custom,
+        } as EstimateLineItem,
+      ];
+      expect(service.isUnlinkButtonDisabled(rows)).toBe(true);
+    });
+
+    it('should return true when a single typical is selected', () => {
+      const rows: EstimateLineItem[] = [
+        { id: '1', annotationGroupId: 'group-123', catalog: Catalog.Typical } as EstimateLineItem,
+      ];
+      expect(service.isUnlinkButtonDisabled(rows)).toBe(true);
+    });
+
+    it('should return false when a single linked non-typical non-automatic-fitting item is selected', () => {
+      const rows: EstimateLineItem[] = [
+        {
+          id: '1',
+          annotationGroupId: 'group-123',
+          isAutomaticFitting: false,
+          catalog: Catalog.Custom,
+        } as EstimateLineItem,
+      ];
+      expect(service.isUnlinkButtonDisabled(rows)).toBe(false);
+    });
+  });
+
+  describe('isLinkButtonVisible', () => {
+    it('should return false when graphical takeoff is not available', () => {
+      const rows: EstimateLineItem[] = [
+        { id: '1', catalog: Catalog.Custom } as EstimateLineItem,
+      ];
+      expect(service.isLinkButtonVisible(rows, false)).toBe(false);
+    });
+
+    it('should return true when graphical takeoff is available and no rows are selected', () => {
+      const rows: EstimateLineItem[] = [];
+      expect(service.isLinkButtonVisible(rows, true)).toBe(true);
+    });
+
+    it('should return true when graphical takeoff is available and rows is null', () => {
+      const rows = null ;
+      expect(service.isLinkButtonVisible(rows, true)).toBe(true);
+    });
+
+    it('should return true when selection contains typicals', () => {
+      const rows: EstimateLineItem[] = [
+        { id: '1', catalog: Catalog.Typical } as EstimateLineItem,
+        { id: '2', catalog: Catalog.Custom, annotationGroupId: undefined } as EstimateLineItem,
+      ];
+      expect(service.isLinkButtonVisible(rows, true)).toBe(true);
+    });
+
+    it('should return true when selection has only unlinked non-typical items', () => {
+      const rowsUndefined: EstimateLineItem[] = [
+        { id: '1', catalog: Catalog.Custom, annotationGroupId: undefined } as EstimateLineItem,
+        { id: '2', catalog: Catalog.TopazComponent, annotationGroupId: undefined } as EstimateLineItem,
+      ];
+      expect(service.isLinkButtonVisible(rowsUndefined, true)).toBe(true);
+
+      const rowsNull: EstimateLineItem[] = [
+        { id: '1', catalog: Catalog.Custom, annotationGroupId: null  } as EstimateLineItem,
+        { id: '2', catalog: Catalog.TopazComponent, annotationGroupId: null  } as EstimateLineItem,
+      ];
+      expect(service.isLinkButtonVisible(rowsNull, true)).toBe(true);
+
+      const rowsEmptyString: EstimateLineItem[] = [
+        { id: '1', catalog: Catalog.Custom, annotationGroupId: '' } as EstimateLineItem,
+        { id: '2', catalog: Catalog.TopazComponent, annotationGroupId: '' } as EstimateLineItem,
+      ];
+      expect(service.isLinkButtonVisible(rowsEmptyString, true)).toBe(true);
+    });
+
+    it('should return false when selection has only linked non-typical items', () => {
+      const rows: EstimateLineItem[] = [
+        { id: '1', catalog: Catalog.Custom, annotationGroupId: 'group-123' } as EstimateLineItem,
+        { id: '2', catalog: Catalog.TopazComponent, annotationGroupId: 'group-456' } as EstimateLineItem,
+      ];
+      expect(service.isLinkButtonVisible(rows, true)).toBe(false);
+    });
+
+    it('should return true when selection has both linked and unlinked non-typical items', () => {
+      const rows: EstimateLineItem[] = [
+        { id: '1', catalog: Catalog.Custom, annotationGroupId: 'group-123' } as EstimateLineItem,
+        { id: '2', catalog: Catalog.TopazComponent, annotationGroupId: undefined } as EstimateLineItem,
+      ];
+      expect(service.isLinkButtonVisible(rows, true)).toBe(true);
+    });
+  });
+
+  describe('isUnlinkButtonVisible', () => {
+    it('should return false when graphical takeoff is not available', () => {
+      const rows: EstimateLineItem[] = [
+        { id: '1', annotationGroupId: 'group-123', catalog: Catalog.Custom } as EstimateLineItem,
+      ];
+      expect(service.isUnlinkButtonVisible(rows, false)).toBe(false);
+    });
+
+    it('should return false when no rows are selected', () => {
+      const rows: EstimateLineItem[] = [];
+      expect(service.isUnlinkButtonVisible(rows, true)).toBe(false);
+    });
+
+    it('should return false when rows is null', () => {
+      const rows = null ;
+      expect(service.isUnlinkButtonVisible(rows, true)).toBe(false);
+    });
+
+    it('should return false when a single row is not linked', () => {
+      const rowsUndefined: EstimateLineItem[] = [
+        { id: '1', annotationGroupId: undefined, catalog: Catalog.Custom } as EstimateLineItem,
+      ];
+      expect(service.isUnlinkButtonVisible(rowsUndefined, true)).toBe(false);
+
+      const rowsNull: EstimateLineItem[] = [
+        { id: '1', annotationGroupId: null as any, catalog: Catalog.Custom } as EstimateLineItem,
+      ];
+      expect(service.isUnlinkButtonVisible(rowsNull, true)).toBe(false);
+
+      const rowsEmptyString: EstimateLineItem[] = [
+        { id: '1', annotationGroupId: '', catalog: Catalog.Custom } as EstimateLineItem,
+      ];
+      expect(service.isUnlinkButtonVisible(rowsEmptyString, true)).toBe(false);
+    });
+    
+    it('should return false when selection has both linked and unlinked items', () => {
+      const rows: EstimateLineItem[] = [
+        { id: '1', annotationGroupId: 'group-123', catalog: Catalog.Custom } as EstimateLineItem,
+        { id: '2', annotationGroupId: undefined, catalog: Catalog.TopazComponent } as EstimateLineItem,
+      ];
+      expect(service.isUnlinkButtonVisible(rows, true)).toBe(false);
+    });
+
+    it('should return false when selection contains a mix of linked non-typicals and linked typicals', () => {
+      const rows: EstimateLineItem[] = [
+        { id: '1', annotationGroupId: 'group-123', catalog: Catalog.Custom } as EstimateLineItem,
+        { id: '2', annotationGroupId: '', catalog: Catalog.Typical } as EstimateLineItem,
+      ];
+      expect(service.isUnlinkButtonVisible(rows, true)).toBe(false);
+    });
+
+    it('should return true when a single linked non-typical item is selected', () => {
+      const rows: EstimateLineItem[] = [
+        { id: '1', annotationGroupId: 'group-123', catalog: Catalog.Custom } as EstimateLineItem,
+      ];
+      expect(service.isUnlinkButtonVisible(rows, true)).toBe(true);
+    });
+
+    it('should return true when multiple linked non-typical items are selected', () => {
+      const rows: EstimateLineItem[] = [
+        { id: '1', annotationGroupId: 'group-123', catalog: Catalog.Custom } as EstimateLineItem,
+        { id: '2', annotationGroupId: 'group-456', catalog: Catalog.TopazComponent } as EstimateLineItem,
+      ];
+      expect(service.isUnlinkButtonVisible(rows, true)).toBe(true);
+    });
+  });
 });
