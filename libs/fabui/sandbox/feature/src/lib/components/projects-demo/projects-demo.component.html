@@ -12,9 +12,9 @@
         <div class="header-actions">
           @if (showAdvancedModal) {
             <!-- FAB_6_ADVANCED_MODAL: Enhanced "New Project" button -->
-            <modus-wc-button 
+            <modus-wc-button
               class="new-project-btn"
-              color="primary" 
+              color="primary"
               size="md"
               variant="fill"
               (buttonClick)="openCreateModal()">
@@ -23,8 +23,8 @@
             </modus-wc-button>
           } @else {
             <!-- Simple "Create Project" button (fallback) -->
-            <modus-wc-button 
-              color="primary" 
+            <modus-wc-button
+              color="primary"
               size="md"
               (buttonClick)="openCreateModal()">
               Create Project
@@ -140,7 +140,7 @@
           @if (showSortDropdown()) {
             <div class="dropdown-menu">
               @for (option of sortOptions; track option.value) {
-                <div 
+                <div
                   class="dropdown-item"
                   [class.selected]="sortBy() === option.value"
                   (click)="selectSort(option.value)">
@@ -191,8 +191,8 @@
             <i class="modus-icons empty-state-icon">search</i>
             <h3>No projects found</h3>
             <p>Try reloading app or</p>
-            <modus-wc-button 
-              color="primary" 
+            <modus-wc-button
+              color="primary"
               size="sm"
               variant="outlined"
               (buttonClick)="openCreateModal()">
@@ -222,7 +222,7 @@
   subtitle="{{ 'projects.createNewProjectSubtitle' | transloco }}"
   width="900px"
   (closed)="closeCreateModal()">
-  
+
   <!-- Modal Body Content -->
   <div class="modal-body-content">
       <!-- Tabs -->
@@ -314,10 +314,10 @@
                         </svg>
                       }
                     </div>
-                    <input 
+                    <input
                       #photoFileInput
-                      type="file" 
-                      accept="image/*" 
+                      type="file"
+                      accept="image/*"
                       style="display: none"
                       (change)="onPhotoSelected($event)" />
                     <button type="button" class="upload-button" (click)="photoFileInput.click()">Upload</button>
@@ -331,7 +331,9 @@
                   <div class="form-field">
                     <modus-wc-date
                       label="Start Date"
-                      [value]="newProject().startDate"
+					  [format]="datePickerFormat()"
+					  [weekStartDay]="datePickerWeekStartDay()"
+                      [value]="newProject().startDate|modusWcDateFormat:datePickerFormat():'datepicker'"
                       [required]="true"
                       [feedback]="validationErrors().startDate ? { level: 'error', message: validationErrors().startDate } : undefined"
                       (inputChange)="onModusDateChange('startDate', $event)"
@@ -340,7 +342,9 @@
                   <div class="form-field">
                     <modus-wc-date
                       label="End Date"
-                      [value]="newProject().estimatedCompletion"
+					  [format]="datePickerFormat()"
+					  [weekStartDay]="datePickerWeekStartDay()"
+                      [value]="newProject().estimatedCompletion|modusWcDateFormat:datePickerFormat():'datepicker'"
                       [required]="true"
                       [feedback]="validationErrors().estimatedCompletion ? { level: 'error', message: validationErrors().estimatedCompletion } : undefined"
                       (inputChange)="onModusDateChange('estimatedCompletion', $event)"

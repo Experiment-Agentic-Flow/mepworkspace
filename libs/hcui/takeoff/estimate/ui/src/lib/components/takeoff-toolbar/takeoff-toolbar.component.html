@@ -20,8 +20,8 @@
       id="designationsTakeoffBtn"
       *ngIf="showDesignationsTakeoff"
     ></dxi-item>
-    <dxi-item [template]="'searchTemplate'" location="before"></dxi-item>
-    <dxi-item [template]="'customItemTemplate'" location="before"></dxi-item>
+    <dxi-item [template]="'searchTemplate'" location="before" *ngIf="showSearchTemplate"></dxi-item>
+    <dxi-item [template]="'customItemTemplate'" location="before" *ngIf="showCustomItemTemplate"></dxi-item>
     <dxi-item
       [template]="'estimateAssembliesTakeoffTemplate'"
       location="before"

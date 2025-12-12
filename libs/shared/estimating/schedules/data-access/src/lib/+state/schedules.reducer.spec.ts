@@ -243,6 +243,107 @@ describe('Assemblies Reducer', () => {
       expect(result.aiSchedules[0].designations[0].description).toBe('Old Description');
       expect(result.aiSchedules[1].designations[0].description).toBe('Old Description');
     });
+
+    it('should update currentSchedule with the modified schedule when scheduleId matches', () => {
+      const scheduleId = 'schedule-1';
+      const designationId = 'designation-1';
+      const newDescription = 'Updated Description';
+
+      initialState.aiSchedules = [
+        {
+          id: scheduleId,
+          drawingId: 'drawing-123',
+          name: 'Schedule 1',
+          designations: [{ id: designationId, description: 'Old Description' }],
+        },
+        {
+          id: 'schedule-2',
+          drawingId: 'drawing-456',
+          name: 'Schedule 2',
+          designations: [{ id: 'designation-2', description: 'Other Description' }],
+        },
+      ];
+      initialState.currentSchedule = <any>{ id: scheduleId, name: 'Schedule 1', drawingId: 'drawing-123' };
+
+      const action = SchedulesActions.aiDesignationDescriptionChanged({
+        scheduleId,
+        designationId,
+        newDescription,
+      });
+
+      const result: SchedulesState = reducer(initialState, action);
+
+      expect(result.currentSchedule).toEqual({
+        id: scheduleId,
+        drawingId: 'drawing-123',
+        name: 'Schedule 1',
+        designations: [{ id: designationId, description: newDescription }],
+      });
+    });
+
+    it('should keep existing currentSchedule when scheduleId does not match any schedule', () => {
+      const scheduleId = 'non-existent-schedule';
+      const designationId = 'designation-1';
+      const newDescription = 'Updated Description';
+
+      const existingCurrentSchedule = <any>{
+        id: 'schedule-1',
+        name: 'Schedule 1',
+        drawingId: 'drawing-123',
+        designations: [{ id: 'designation-1', description: 'Current Description' }],
+      };
+
+      initialState.aiSchedules = [
+        {
+          id: 'schedule-2',
+          drawingId: 'drawing-456',
+          name: 'Schedule 2',
+          designations: [{ id: 'designation-2', description: 'Other Description' }],
+        },
+      ];
+      initialState.currentSchedule = existingCurrentSchedule;
+
+      const action = SchedulesActions.aiDesignationDescriptionChanged({
+        scheduleId,
+        designationId,
+        newDescription,
+      });
+
+      const result: SchedulesState = reducer(initialState, action);
+
+      expect(result.currentSchedule).toEqual(existingCurrentSchedule);
+    });
+
+    it('should handle currentSchedule update when currentSchedule is null', () => {
+      const scheduleId = 'schedule-1';
+      const designationId = 'designation-1';
+      const newDescription = 'Updated Description';
+
+      initialState.aiSchedules = [
+        {
+          id: scheduleId,
+          drawingId: 'drawing-123',
+          name: 'Schedule 1',
+          designations: [{ id: designationId, description: 'Old Description' }],
+        },
+      ];
+      initialState.currentSchedule = null;
+
+      const action = SchedulesActions.aiDesignationDescriptionChanged({
+        scheduleId,
+        designationId,
+        newDescription,
+      });
+
+      const result: SchedulesState = reducer(initialState, action);
+
+      expect(result.currentSchedule).toEqual({
+        id: scheduleId,
+        drawingId: 'drawing-123',
+        name: 'Schedule 1',
+        designations: [{ id: designationId, description: newDescription }],
+      });
+    });
   });
 
   describe('createAiDesignationsCancelled', () => {

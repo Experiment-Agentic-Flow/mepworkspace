@@ -597,7 +597,7 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
     // the last annotations group has updated information on annotations for multi-drawing link
     // so we calculate correctly quantities (using allCounts from multiDrawingLink)
     const annotationGroup = annotationGroups[annotationGroups.length - 1];
-    const groupQuantities = this.annotationQuantityProcessor.getGroupQuantities(annotationGroup);
+    const groupQuantities = this.annotationQuantityProcessor.getMeasurementQuantities(annotationGroup);
 
     const drawingId = annotationGroup.multiPageId
       ? annotationGroup.annotations.find((annotation): annotation is AnnotationWith<'multiDrawingLink'> => {

@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { AnnotationGroupType, UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import {
   Drawing,
@@ -61,7 +61,7 @@ export class LegendProcessor {
    * Generates a legend on the given canvas if active for the given drawing.
    * @returns legend canvas object
    */
-  async generateActiveLegendOnCanvas(drawing: Drawing, annotations: UngroupedAnnotation[], canvas: fabric.Canvas) {
+  async generateActiveLegendOnCanvas(drawing: Drawing, annotationGroups: AnnotationGroup[], canvas: fabric.Canvas) {
     if (!drawing?.id) {
       return;
     }
@@ -72,19 +72,19 @@ export class LegendProcessor {
     }
 
     this.readLegendOptions(drawing);
-    return await this.generateLegend(drawing, annotations, canvas as fabric.MepCanvas);
+    return await this.generateLegend(drawing, annotationGroups, canvas as fabric.MepCanvas);
   }
 
   /**
-   * Generates canvas legend from provided annotations
+   * Generates canvas legend from provided annotation groups
    */
-  private async generateLegend(drawing: Drawing, annotations: UngroupedAnnotation[], canvas: fabric.MepCanvas) {
-    if (!annotations || annotations.length <= 0) {
+  private async generateLegend(drawing: Drawing, annotationGroups: AnnotationGroup[], canvas: fabric.MepCanvas) {
+    if (!annotationGroups || annotationGroups.length <= 0) {
       return;
     }
 
-    const groups = this.legendAnnotationProcessor.groupAnnotations(annotations);
-    let items = this.legendItemProcessor.generateLegendItems(groups);
+    const validGroups = this.legendAnnotationProcessor.filterValidAnnotationGroups(annotationGroups);
+    let items = this.legendItemProcessor.generateLegendItems(validGroups);
 
     items = this.sortItems(items, this.options.sortItem);
     const legendSvg = this.buildSvgLegend(items);
@@ -416,7 +416,7 @@ export class LegendProcessor {
   async toggleLegend(
     active: boolean,
     drawing: Drawing,
-    annotations: UngroupedAnnotation[],
+    annotationGroups: AnnotationGroup[],
     canvas: fabric.MepCanvas,
     getBackgroundTopLeft: () => { top: number; left: number }
   ) {
@@ -426,7 +426,7 @@ export class LegendProcessor {
 
     if (active) {
       this.readLegendOptions(drawing, () => this.getDefaultLegendPosition(getBackgroundTopLeft));
-      await this.generateLegend(drawing, annotations, canvas);
+      await this.generateLegend(drawing, annotationGroups, canvas);
     } else {
       this.removeCanvasLegend(canvas);
       this.updateDrawingLegendOptions({ active }, drawing);
@@ -436,13 +436,13 @@ export class LegendProcessor {
   /**
    * Refreshes legend drawn on canvas.
    */
-  refreshLegend(activeDrawing: Drawing, annotations: UngroupedAnnotation[], canvas: fabric.MepCanvas) {
+  refreshLegend(activeDrawing: Drawing, annotationGroups: AnnotationGroup[], canvas: fabric.MepCanvas) {
     if (!activeDrawing?.legend) {
       return;
     }
 
     const isActive = this.isLegendActive(activeDrawing);
-    return this.toggleLegend(isActive, activeDrawing, annotations, canvas, undefined);
+    return this.toggleLegend(isActive, activeDrawing, annotationGroups, canvas, undefined);
   }
 
   /**
