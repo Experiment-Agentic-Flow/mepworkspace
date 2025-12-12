@@ -158,8 +158,8 @@ export const summaryRoutes: Route[] = [
   exports: [
     SummaryComponent,
     SummaryPricePerUnitCellTemplateComponent,
-    SummaryDrawingGroupingTemplateComponent,
     SummaryNotficationCellTemplateComponent,
+    SummaryDrawingGroupingTemplateComponent,
     SummaryWbsGroupingTemplateComponent,
     SummarySupplierGroupingTemplateComponent,
   ],

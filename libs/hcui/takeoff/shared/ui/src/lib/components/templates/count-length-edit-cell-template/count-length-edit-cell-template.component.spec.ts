@@ -16,7 +16,7 @@ describe('CountLengthEditCellTemplateComponent', () => {
       imports: [
         CountLengthEditCellTemplateComponent,
         TranslocoTestingModule.forRoot({
-          langs: { en: {} },
+          langs: { en: {}, 'takeoffSharedUi/en': {} },
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',

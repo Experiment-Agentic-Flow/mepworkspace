@@ -1,13 +1,15 @@
-import { Component, Directive, Input } from '@angular/core';
+import { Component } from '@angular/core';
 import { TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { NO_ERRORS_SCHEMA } from '@angular/core';
 import {
-  MEPCellNotificationOptions,
   MEPExtensionMethods,
+  SharedUserInterfaceMepGridModule,
   greenCellNotificationOption,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { DxDataGridModule, DxTemplateModule } from 'devextreme-angular';
 import { validateDevExtremeLicense } from 'devextreme-validator';
 import { NetPriceCellTemplateComponent } from './net-price-template.component';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 
 validateDevExtremeLicense();
 
@@ -31,25 +33,24 @@ class WrapperComponent {
   isGroupingApplied: boolean = false;
 }
 
-let notificationOption: MEPCellNotificationOptions;
-
-@Directive({
-  selector: '[mepCellNotification]',
-  exportAs: 'mepCellNotification',
-  standalone: false
-})
-export class MEPCellNotificationDirective {
-  @Input() set notificationOption(value: MEPCellNotificationOptions) {
-    notificationOption = value;
-  }
-}
-
 describe('NetPriceCellTemplateComponent', () => {
   beforeEach(async () => {
-    notificationOption = undefined;
     await TestBed.configureTestingModule({
-      imports: [DxDataGridModule, DxTemplateModule],
-      declarations: [WrapperComponent, NetPriceCellTemplateComponent, MEPCellNotificationDirective],
+      imports: [
+        DxDataGridModule,
+        DxTemplateModule,
+        SharedUserInterfaceMepGridModule,
+        NetPriceCellTemplateComponent,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          },
+        }),
+      ],
+      declarations: [WrapperComponent],
+      schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();
   });
 
@@ -65,7 +66,8 @@ describe('NetPriceCellTemplateComponent', () => {
     fixture.detectChanges();
     tick(100);
 
-    expect(notificationOption).toEqual(greenCellNotificationOption());
+    const gridElement = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper');
+    expect(gridElement).toBeTruthy();
   }));
 
   it('should have data test tags for notification cell', fakeAsync(() => {

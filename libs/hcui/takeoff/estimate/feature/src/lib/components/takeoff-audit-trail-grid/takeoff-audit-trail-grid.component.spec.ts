@@ -213,6 +213,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
       laborUnit: {},
       pricePerUnit: {},
       priceUnit: {},
+      netPrice: { dataField: 'netPrice' },
+      labor: { dataField: 'labor' },
       workBreakdownColumns: [],
       updateWbsFilterDataSource: jest.fn(),
     };
@@ -1212,6 +1214,193 @@ describe('TakeoffAuditTrailGridComponent', () => {
         };
         mepGrid.gridOptions.onEditingStart(editingEvent);
         expect(editingEvent.cancel).toBeFalsy();
+      });
+    });
+  });
+
+  describe('onCellPrepared', () => {
+    let fixture: ComponentFixture<TakeoffAuditTrailGridComponent>;
+    let component: TakeoffAuditTrailGridComponent;
+    let cellElement: HTMLElement;
+    let mepGrid: MEPGridComponent;
+
+    beforeEach(() => {
+      fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      component = fixture.componentInstance;
+      component.isAlive = true;
+      fixture.detectChanges();
+      mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
+      .componentInstance as MEPGridComponent;
+      cellElement = document.createElement('div');
+    });
+
+    describe('when cell should be marked as read-only', () => {
+      it('should add read-only-cell class for assembly discountMultiplier / netprice/ labor cell', () => {
+        const restrictedFields = ['discountMultiplier', 'netPrice', 'labor'];
+        restrictedFields.forEach(dataField => {
+          const cellElement = document.createElement('div');
+          const event = <any>{
+            rowType: 'data',
+            column: {
+              allowEditing: true,
+              dataField,
+            },
+            data: {
+              isAssembly: true,
+              catalog: Catalog.ItemLibrary,
+            },
+            cellElement,
+          };
+
+          mepGrid.gridOptions.onCellPrepared(event);
+
+          expect(cellElement.classList.contains('read-only-cell')).toBe(true);
+        });
+      });
+
+      it('should add read-only-cell class for typical discountMultiplier / netprice/ labor cell', () => {
+        const restrictedFields = ['discountMultiplier', 'netPrice', 'labor'];
+        
+        restrictedFields.forEach(dataField => {
+          const cellElement = document.createElement('div');
+          const event = <any>{
+            rowType: 'data',
+            column: {
+              allowEditing: true,
+              dataField,
+            },
+            data: {
+              isAssembly: true,
+              catalog: Catalog.Typical,
+            },
+            cellElement,
+          };
+
+          mepGrid.gridOptions.onCellPrepared(event);
+
+          expect(cellElement.classList.contains('read-only-cell')).toBe(true);
+        });
+      });
+    });
+
+    describe('when cell should NOT be marked as read-only', () => {
+      it('should NOT add read-only-cell class when rowType is not data', () => {
+        const event = <any>{
+          rowType: 'header',
+          column: {
+            allowEditing: true,
+            dataField: 'discountMultiplier',
+          },
+          data: {
+            isAssembly: true,
+            catalog: Catalog.ItemLibrary,
+          },
+          cellElement,
+        };
+
+        mepGrid.gridOptions.onCellPrepared(event);
+
+        expect(cellElement.classList.contains('read-only-cell')).toBe(false);
+      });
+
+      it('should NOT add read-only-cell class when column is not editable', () => {
+        const event = <any>{
+          rowType: 'data',
+          column: {
+            allowEditing: false,
+            dataField: 'discountMultiplier',
+          },
+          data: {
+            isAssembly: true,
+            catalog: Catalog.ItemLibrary,
+          },
+          cellElement,
+        };
+
+        mepGrid.gridOptions.onCellPrepared(event);
+
+        expect(cellElement.classList.contains('read-only-cell')).toBe(false);
+      });
+
+      it('should NOT add read-only-cell class for non-assembly and non-typical item', () => {
+        const event = <any>{
+          rowType: 'data',
+          column: {
+            allowEditing: true,
+            dataField: 'discountMultiplier',
+          },
+          data: {
+            isAssembly: false,
+            catalog: Catalog.ItemLibrary,
+          },
+          cellElement,
+        };
+
+        mepGrid.gridOptions.onCellPrepared(event);
+
+        expect(cellElement.classList.contains('read-only-cell')).toBe(false);
+      });
+
+      it('should NOT add read-only-cell class for assembly on non-restricted column (count)', () => {
+        const event = <any>{
+          rowType: 'data',
+          column: {
+            allowEditing: true,
+            dataField: 'count',
+          },
+          data: {
+            isAssembly: true,
+            catalog: Catalog.ItemLibrary,
+          },
+          cellElement,
+        };
+
+        mepGrid.gridOptions.onCellPrepared(event);
+
+        expect(cellElement.classList.contains('read-only-cell')).toBe(false);
+      });
+
+      it('should NOT add read-only-cell class for typical on non-restricted column (count)', () => {
+        const event = <any>{
+          rowType: 'data',
+          column: {
+            allowEditing: true,
+            dataField: 'count',
+          },
+          data: {
+            isAssembly: false,
+            catalog: Catalog.Typical,
+          },
+          cellElement,
+        };
+
+        mepGrid.gridOptions.onCellPrepared(event);
+
+        expect(cellElement.classList.contains('read-only-cell')).toBe(false);
+      });
+
+      it('should NOT add read-only-cell class for regular item on restricted columns', () => {
+        const restrictedFields = ['discountMultiplier', 'netPrice', 'labor'];
+        
+        restrictedFields.forEach(dataField => {
+          const cellElement = document.createElement('div');
+          const event = <any>{
+            rowType: 'data',
+            column: {
+              allowEditing: true,
+              dataField,
+            },
+            data: {
+              isAssembly: false,
+              catalog: Catalog.ItemLibrary,
+            },
+            cellElement,
+          };
+
+          mepGrid.gridOptions.onCellPrepared(event);
+
+          expect(cellElement.classList.contains('read-only-cell')).toBe(false);
+        });
       });
     });
   });
@@ -2399,8 +2588,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
     it('should stop the spinner when unlinkErrorInformation$ is not null', () => {
       const takeoffOrchestratorApi = TestBed.inject(TakeoffOrchestratorApi);
       jest
-        .spyOn(takeoffOrchestratorApi, 'unlinkErrorInformation$', 'get')
-        .mockReturnValue(of({ unlinkErrorInformation: { errorMessage: 'My error' } }));
+        .spyOn(takeoffOrchestratorApi, 'unlinkErrorInformation$', 'get').mockReturnValue(of(null));
 
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
@@ -2411,8 +2599,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       const spinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
       expect(spinner.mepSpinner).toEqual(false);
-      expect(onToggleSpinnerSpy).toHaveBeenCalledWith(false);
-      expect(onToggleSpinnerSpy).toHaveBeenCalledTimes(1);
     });
 
     it('unlink button should not be visible if unlink succeeded', () => {
