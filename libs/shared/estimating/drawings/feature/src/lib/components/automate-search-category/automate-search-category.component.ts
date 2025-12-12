@@ -182,7 +182,12 @@ export class AutomateSearchCategoryComponent {
       return;
     }
 
-     this.autocountApi.runAIForSelectedDrawingsV2(selectedDrawings[0].estimateId, selectedDrawingsUrls, selectedCategories, this.selectedScheduleItems);
+    //set to uncategorized when schedule items are selected but no categories are checked.
+    const selectedScheduleItems = this.selectedScheduleItems.map(item => {
+      return {key: item.key, category: item.category || 'uncategorized'};
+    });
+
+    this.autocountApi.runAIForSelectedDrawingsV2(selectedDrawings[0].estimateId, selectedDrawingsUrls, selectedCategories, selectedScheduleItems);
 
     this.onClose.emit();
   }
@@ -206,7 +211,7 @@ export class AutomateSearchCategoryComponent {
   }
 
   private setCheckedCategories() {
-    this.areCheckedCategories = this.AICategories.some((x) => x.checked);
+    this.areCheckedCategories = this.AICategories.some((x) => x.checked) || this.selectedScheduleItems.length > 0;
   }
 
   onScheduleSelectionChanged(selectedSchedules: AISchedule[]) {
@@ -220,5 +225,7 @@ export class AutomateSearchCategoryComponent {
         });
       });
     });
+
+    this.setCheckedCategories();
   }
 }

@@ -14,7 +14,7 @@ export enum ScheduleCategory {
   heatExchangers =  'heatExchangers',
   hvacSystems = 'hvacSystems',
   insulation = 'insulation',
-  lightingFixtures = 'lightingFixtures',
+  scheduleLightingFixtures = 'scheduleLightingFixtures',
   mechanicalEquipment = 'mechanicalEquipment',
   meters =  'meters',
   motorizedAndHVACEquipment = 'motorizedAndHVACEquipment',
