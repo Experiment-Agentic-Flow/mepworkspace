@@ -14,7 +14,7 @@ import {
   UngroupedAnnotation,
   WorkspaceDetailScale,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationObjectInfo, AnnotationSerializer } from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import {
   Count,
   MatchExtended,
@@ -107,7 +107,6 @@ export class CanvasManager {
     private annotationObjectInfo: AnnotationObjectInfo,
     private annotationObjectLoader: AnnotationObjectLoader,
     private annotationsApi: AnnotationsApi,
-    private annotationSerializer: AnnotationSerializer,
     private calculate: Calculate,
     private canvasBackgroundManager: CanvasBackgroundManager,
     private canvasStyleMapper: CanvasStyleMapper,
@@ -615,11 +614,7 @@ export class CanvasManager {
       }
     });
 
-    const ungroupedAnnotations: UngroupedAnnotation[] = annotationGroups
-      .map((group) => this.annotationSerializer.ungroup(group))
-      .reduce((prev, current) => [...prev, ...current], []);
-
-    this.sharedGraphicalTakeoffFacade.annotationsLoaded(ungroupedAnnotations);
+    this.sharedGraphicalTakeoffFacade.annotationGroupsLoaded(annotationGroups);
   }
 
   private getActiveObjectIds(): string[] {

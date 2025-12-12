@@ -4,6 +4,7 @@ using MEP.automation.core;
 using OpenQA.Selenium;
 using ImageMagick;
 using System.Reflection;
+using MEP.automation.core.SauceLabs;
 
 namespace liveCount_e2e.Helper
 {
@@ -13,10 +14,10 @@ namespace liveCount_e2e.Helper
     private readonly WebDriverManager _webDriverManager;
     private readonly bool _isRemoteExecution;
 
-    public ImageComparisonHelper(WebDriverManager webDriverManager, bool isRemoteExecution = false)
+    public ImageComparisonHelper(WebDriverManager webDriverManager)
     {
       _webDriverManager = webDriverManager;
-      _isRemoteExecution = isRemoteExecution;
+      _isRemoteExecution = SauceLabsExecutionTypeHelper.GetExecutionType().Equals("remote");
       _baseDirectory = Path.GetFullPath(Path.Combine(
         AppDomain.CurrentDomain.BaseDirectory,
         "..", "..", "..", "TestData", "ComparisonImages"
