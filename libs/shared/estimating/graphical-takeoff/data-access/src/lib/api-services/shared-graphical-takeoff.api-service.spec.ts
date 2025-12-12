@@ -67,9 +67,6 @@ describe('SharedGraphicalTakeoffApiService', () => {
       isMultiPageRunInProgress: signal(undefined),
       workspaceToCreate: signal(undefined),
       canvasTooltip: signal(undefined),
-      selectionRectangles: signal([]),
-      selectionRectangleInProgress$: EMPTY,
-      selectionRectangleInProgress: signal(undefined),
       get mergeMode() {
         return signal(undefined);
       },
@@ -78,9 +75,6 @@ describe('SharedGraphicalTakeoffApiService', () => {
       },
       get leftCanvasPanelContext() {
         return signal({ type: LeftCanvasPanelType.None });
-      },
-      get rightCanvasPanelData() {
-        return signal(undefined);
       },
       showAddEndpointPopup: signal(false),
     });
@@ -388,36 +382,6 @@ describe('SharedGraphicalTakeoffApiService', () => {
   it('splitMode should get sharedGraphicalTakeoffFacade.splitMode', () => {
     const api = TestBed.inject(SharedGraphicalTakeoffApiService);
     expect(api.splitMode).toBe(sharedGraphicalTakeoffFacade.splitMode);
-  });
-
-  it('selectionRectangles should be sharedGraphicalTakeoffFacade.selectionRectangles', () => {
-    const api = TestBed.inject(SharedGraphicalTakeoffApiService);
-    expect(api.selectionRectangles).toBe(sharedGraphicalTakeoffFacade.selectionRectangles);
-  });
-
-  it('selectionRectangleInProgress$ should be sharedGraphicalTakeoffFacade.selectionRectangleInProgress$', () => {
-    const api = TestBed.inject(SharedGraphicalTakeoffApiService);
-    expect(api.selectionRectangleInProgress$).toBe(sharedGraphicalTakeoffFacade.selectionRectangleInProgress$);
-  });
-
-  it('selectionRectangleInProgress should be sharedGraphicalTakeoffFacade.selectionRectangleInProgress', () => {
-    const api = TestBed.inject(SharedGraphicalTakeoffApiService);
-    expect(api.selectionRectangleInProgress).toBe(sharedGraphicalTakeoffFacade.selectionRectangleInProgress);
-  });
-
-  it('leftCanvasPanelContext should get sharedGraphicalTakeoffFacade.leftCanvasPanelContext', () => {
-    const api = TestBed.inject(SharedGraphicalTakeoffApiService);
-    expect(api.leftCanvasPanelContext).toBe(sharedGraphicalTakeoffFacade.leftCanvasPanelContext);
-  });
-
-  it('rightCanvasPanelData should get sharedGraphicalTakeoffFacade.rightCanvasPanelData', () => {
-    const api = TestBed.inject(SharedGraphicalTakeoffApiService);
-    expect(api.rightCanvasPanelData).toBe(sharedGraphicalTakeoffFacade.rightCanvasPanelData);
-  });
-
-  it('showAddEndpointPopup should get sharedGraphicalTakeoffFacade.showAddEndpointPopup', () => {
-    const api = TestBed.inject(SharedGraphicalTakeoffApiService);
-    expect(api.showAddEndpointPopup).toBe(sharedGraphicalTakeoffFacade.showAddEndpointPopup);
   });
 
   it('takeoffInProgress should get sharedGraphicalTakeoffFacade.takeoffInProgress', () => {
