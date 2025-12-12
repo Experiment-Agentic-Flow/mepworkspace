@@ -21,18 +21,82 @@ Operates over: Jira ticket, comments, attachments, linked issues.
 - Inputs: Jira Issue Key, comments, attachments, linked issues.
 - Outputs: Requirement Brief (Markdown), summary, checklist.
 
+## Jira Credentials Setup
+
+**IMPORTANT**: Before performing any Jira operations, credentials must be configured in `~/.jira.env`.
+
+If the `~/.jira.env` file is not found or credentials are missing, prompt the user to set up credentials using the following documentation:
+
+### Recommended Storage Location
+
+**File:** `~/.jira.env`  
+**Path:** `/home/mstefan/.jira.env` (on Linux/macOS) or `C:\Users\<username>\.jira.env` (on Windows)
+
+### File Format
+
+Create the file `~/.jira.env` in your home directory with the following format:
+
+```bash
+# Jira Configuration for AI Agents
+JIRA_BASE_URL=https://your-company.atlassian.net
+JIRA_EMAIL=your.email@company.com
+JIRA_API_TOKEN=your_personal_access_token_here
+```
+
+### Example
+
+```bash
+# Jira Configuration for AI Agents
+JIRA_BASE_URL=https://jira.trimble.tools
+JIRA_EMAIL=john.doe@acme.com
+JIRA_API_TOKEN=ATATT3xFfGF0abcd1234567890
+```
+
+### How to Create the File
+
+**Linux/macOS:**
+```bash
+# Create the file
+touch ~/.jira.env
+
+# Edit with your preferred editor
+nano ~/.jira.env
+# or
+vim ~/.jira.env
+# or
+code ~/.jira.env
+
+# Set proper permissions (read-only for owner)
+chmod 600 ~/.jira.env
+```
+
+**Windows (PowerShell):**
+```powershell
+# Create the file
+New-Item -Path $env:USERPROFILE\.jira.env -ItemType File
+
+# Edit with notepad
+notepad $env:USERPROFILE\.jira.env
+```
+
+For complete setup instructions, see: `.github/docs/jira-credentials-setup.md`
+
 ## Core Workflow
-1. Fetch issue using `mcp_mcp-atlassian_jira_get_issue` and explicitly request all required fields:
-  - Use `fields=summary,reporter,assignee,priority,labels,components,description,acceptanceCriteria,attachments,comments,linkedIssues,issuetype` (or `fields=*all` for full payload).
-  - If fetch fails, return a clear error with the tool error and stop.
+1. Fetch issue using Jira REST API:
+  - Read credentials from `~/.jira.env` file (contains personal access token and Jira instance URL)
+  - If credentials file is missing, abort and prompt user to create it (see "Jira Credentials Setup" section above)
+  - Make API call: `GET /rest/api/3/issue/{issueKey}?fields=summary,reporter,assignee,priority,labels,components,description,acceptanceCriteria,attachments,comment,issuelinks,issuetype`
+  - Use `run_in_terminal` with curl or HTTP client to fetch the ticket data
+  - Parse JSON response and extract required fields
+  - If fetch fails, return a clear error with the API error message and stop.
 2. **MANDATORY**: Extract core metadata: summary, reporter, assignee, priority, labels, components, description, acceptance criteria, attachments, comments, linked issues.
 3.  **MANDATORY**: Extract issue type: read `issuetype.name` from the Jira payload and include it in the metadata as `issueType`. Also derive booleans `isEpic` and `isSpike` for convenience.
   - Example: `issueType: Epic|Story|Task|Spike`
   - Example booleans: `isEpic: true|false`, `isSpike: true|false`
   - If `isEpic` is `true`, fetch the Epic's children and gather context for each child:
-   - Use available `mcp_atlassian` tools to list issues that belong to the epic (for example via an Epic Link / parent lookup or JQL). If the MCP wrapper exposes a direct "get children" capability, prefer that.
+   - Use Jira REST API to list issues that belong to the epic via JQL search: `GET /rest/api/3/search?jql=parent={epicKey}`
    - For each child issue (Story/Task/Sub-task):
-     - Call the issue fetch tool (e.g. `mcp_mcp-atlassian_jira_get_issue`) to retrieve full metadata, description, attachments, comments and rendered fields. Request a sufficiently large `comment_limit` so important discussion is captured.
+     - Call the Jira REST API to fetch issue details: `GET /rest/api/3/issue/{childKey}?fields=*all` to retrieve full metadata, description, attachments, comments and rendered fields.
      - Convert the child's description and acceptance criteria into a concise context snippet and a set of candidate user stories.
      - Include child's functional hints (components, labels, referenced files/paths in the description) as part of the child's context.
      - If any child lacks testable acceptance criteria or critical metadata, add an explicit `Open Question` entry referencing the child key.
@@ -54,12 +118,12 @@ Operates over: Jira ticket, comments, attachments, linked issues.
 - Confirmation may be required for external tool usage (e.g., updating Jira) if policy mandates.
 
 ## Error Handling & Rules
-- If `mcp_atlassian` is unavailable, use Jira REST API as fallback:
-  - Read credentials from `~/.mcp-atlassian.env` file (contains personal access token and Jira instance URL)
-  - Make direct API calls to fetch ticket data using `run_in_terminal` with curl or HTTP client
-  - Parse JSON response and extract required fields following the same workflow
-  - If fallback also fails, return partial brief and add `Open Questions` entries pointing what data is missing
-- If `mcp_atlassian` returns partial data, return partial brief and add `Open Questions` entries pointing what data is missing.
+- If Jira REST API call fails:
+  - Check credentials file `~/.jira.env` exists and contains valid token
+  - Verify network connectivity and Jira instance URL
+  - If request fails, return partial brief and add `Open Questions` entries pointing what data is missing
+  - Log the API error response for debugging
+- If API returns partial data or unexpected structure, return partial brief and add `Open Questions` entries pointing what data is missing.
 - Do NOT fabricate implementation details or add assumptions not supported by ticket text; instead add these as `Open Questions`.
 
 ## Output Format

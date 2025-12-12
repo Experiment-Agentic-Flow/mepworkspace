@@ -71,7 +71,7 @@ Important: The workflow MUST produce exactly one PRD file placed in the reposito
 **Action**:
 
 1.  Adopt the persona and constraints defined in `jira-analyst.agent.md`.
-2.  Fetch the Jira ticket details for the provided `<JIRA_TICKET_KEY>` using `mcp_atlassian`.
+2.  Fetch the Jira ticket details for the provided `<JIRA_TICKET_KEY>` using Jira REST API (see jira-analyst.agent.md for implementation details).
 3.  Generate a **Requirement Brief**.
 
 **Output**: `Requirement Brief` (Markdown)
@@ -135,8 +135,11 @@ Important: The workflow MUST produce exactly one PRD file placed in the reposito
 
 **Action**:
 
-1.  Attach the generated PRD file (the single file created in the repo root; filename depends on `issueType`) to the Jira ticket using `mcp_atlassian`.
-2.  Add a comment to the Jira ticket with a link to the feature branch and a summary of the action.
+1.  Attach the generated PRD file (the single file created in the repo root; filename depends on `issueType`) to the Jira ticket using Jira REST API:
+    - Read credentials from `~/.jira.env` file
+    - Upload attachment: `POST /rest/api/3/issue/{issueKey}/attachments` with multipart/form-data
+2.  Add a comment to the Jira ticket with a link to the feature branch and a summary of the action:
+    - Add comment: `POST /rest/api/3/issue/{issueKey}/comment` with JSON body containing comment text
 3.  **User confirmation may be required** if Jira policy mandates it for updates or attachments.
 
 ---
