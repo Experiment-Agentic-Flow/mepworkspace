@@ -3,6 +3,7 @@ import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffAuditTrailGridContextMenuDefinition } from './takeoff-audit-trail-grid-context-menu-definition';
 import { TakeoffAuditTrailGridToolbarHelperService } from '../helpers/takeoff-audit-trail-grid-toolbar-helper.service';
+import { MockService } from 'ng-mocks';
 
 describe('TakeoffAuditTrailGridContextMenuDefinition', () => {
   let service: TakeoffAuditTrailGridContextMenuDefinition;
@@ -15,16 +16,17 @@ describe('TakeoffAuditTrailGridContextMenuDefinition', () => {
   ];
 
   beforeEach(() => {
-    const toolbarHelperMock = {
-      isEditButtonDisabled: jest.fn().mockReturnValue(false),
-      allowDuplicate: jest.fn().mockReturnValue('ValidSelectionForDuplicate'),
-      isReplaceButtonDisabled: jest.fn().mockReturnValue(false),
-      allowChangeWorkBreakdown: jest.fn().mockReturnValue('ValidSelectionForChangeWorkBreakdown'),
-      isLinkButtonDisabled: jest.fn().mockReturnValue(false),
-      isUnlinkButtonDisabled: jest.fn().mockReturnValue(false),
-      isLinkButtonVisible: jest.fn().mockReturnValue(true),
-      isUnlinkButtonVisible: jest.fn().mockReturnValue(true),
-    };
+    (toolbarHelper = MockService(TakeoffAuditTrailGridToolbarHelperService)),
+      {
+        isEditButtonDisabled: jest.fn(),
+        allowDuplicate: jest.fn(),
+        isReplaceButtonDisabled: jest.fn(),
+        allowChangeWorkBreakdown: jest.fn(),
+        isLinkButtonDisabled: jest.fn(),
+        isUnlinkButtonDisabled: jest.fn(),
+        isLinkButtonVisible: jest.fn(),
+        isUnlinkButtonVisible: jest.fn(),
+      };
 
     TestBed.configureTestingModule({
       imports: [
@@ -38,13 +40,12 @@ describe('TakeoffAuditTrailGridContextMenuDefinition', () => {
       ],
       providers: [
         TakeoffAuditTrailGridContextMenuDefinition,
-        { provide: TakeoffAuditTrailGridToolbarHelperService, useValue: toolbarHelperMock },
+        { provide: TakeoffAuditTrailGridToolbarHelperService, useValue: toolbarHelper },
       ],
     });
 
     service = TestBed.inject(TakeoffAuditTrailGridContextMenuDefinition);
     translocoService = TestBed.inject(TranslocoService);
-    toolbarHelper = TestBed.inject(TakeoffAuditTrailGridToolbarHelperService);
   });
 
   it('should be created', () => {
@@ -224,6 +225,7 @@ describe('TakeoffAuditTrailGridContextMenuDefinition', () => {
       it('should include the edit menu item with correct properties', () => {
         const translatedText = 'Edit';
         jest.spyOn(translocoService, 'translate').mockReturnValue(translatedText);
+        jest.spyOn(toolbarHelper, 'isEditButtonDisabled').mockReturnValue(false);
 
         const result = service.getContextMenuDefinition(mockSelectedRows, hasGraphicalTakeoff);
         const editMenuItem = result.find((item) => item.id === 'menuEdit');
@@ -241,6 +243,7 @@ describe('TakeoffAuditTrailGridContextMenuDefinition', () => {
       it('should include the duplicate menu item with correct properties', () => {
         const translatedText = 'Duplicate';
         jest.spyOn(translocoService, 'translate').mockReturnValue(translatedText);
+        jest.spyOn(toolbarHelper, 'allowDuplicate').mockReturnValue('ValidSelectionForDuplicate');
 
         const result = service.getContextMenuDefinition(mockSelectedRows, hasGraphicalTakeoff);
         const duplicateMenuItem = result.find((item) => item.id === 'menuDuplicate');
@@ -258,6 +261,7 @@ describe('TakeoffAuditTrailGridContextMenuDefinition', () => {
       it('should include the replace menu item with correct properties', () => {
         const translatedText = 'Replace';
         jest.spyOn(translocoService, 'translate').mockReturnValue(translatedText);
+        jest.spyOn(toolbarHelper, 'isReplaceButtonDisabled').mockReturnValue(false);
 
         const result = service.getContextMenuDefinition(mockSelectedRows, hasGraphicalTakeoff);
         const replaceMenuItem = result.find((item) => item.id === 'menuReplace');
@@ -275,6 +279,7 @@ describe('TakeoffAuditTrailGridContextMenuDefinition', () => {
       it('should include the change breakdowns menu item with correct properties', () => {
         const translatedText = 'Change Work Breakdowns';
         jest.spyOn(translocoService, 'translate').mockReturnValue(translatedText);
+        jest.spyOn(toolbarHelper, 'allowChangeWorkBreakdown').mockReturnValue('ValidSelectionForChangeWorkBreakdown');
 
         const result = service.getContextMenuDefinition(mockSelectedRows, hasGraphicalTakeoff);
         const changeBreakdownsMenuItem = result.find((item) => item.id === 'menuChangeBreakdowns');
@@ -378,14 +383,16 @@ describe('TakeoffAuditTrailGridContextMenuDefinition', () => {
       expect(toolbarHelper.isEditButtonDisabled).toHaveBeenCalledWith(mockSelectedRows);
     });
 
-    it('should disable duplicate when validation fails', () => {
-      jest.spyOn(toolbarHelper, 'allowDuplicate').mockReturnValue('InvalidSelectionForDuplicate');
+    ['InvalidSelectionForDuplicate' as const, 'DisableDuplicateButton' as const].forEach((returnValue) => {
+      it(`should disable duplicate when allowDuplicate returns ${returnValue}`, () => {
+        jest.spyOn(toolbarHelper, 'allowDuplicate').mockReturnValue(returnValue);
 
-      const result = service.getContextMenuDefinition(mockSelectedRows, false);
-      const duplicateMenuItem = result.find((item) => item.id === 'menuDuplicate');
+        const result = service.getContextMenuDefinition(mockSelectedRows, false);
+        const duplicateMenuItem = result.find((item) => item.id === 'menuDuplicate');
 
-      expect(duplicateMenuItem.disabled).toBe(true);
-      expect(toolbarHelper.allowDuplicate).toHaveBeenCalledWith(mockSelectedRows);
+        expect(duplicateMenuItem.disabled).toBe(true);
+        expect(toolbarHelper.allowDuplicate).toHaveBeenCalledWith(mockSelectedRows);
+      });
     });
 
     it('should disable replace when toolbar helper returns true', () => {
@@ -398,15 +405,19 @@ describe('TakeoffAuditTrailGridContextMenuDefinition', () => {
       expect(toolbarHelper.isReplaceButtonDisabled).toHaveBeenCalledWith(mockSelectedRows);
     });
 
-    it('should disable change breakdowns when validation fails', () => {
-      jest.spyOn(toolbarHelper, 'allowChangeWorkBreakdown').mockReturnValue('InvalidSelectionForChangeWorkBreakdown');
+    ['InvalidSelectionForChangeWorkBreakdown' as const, 'DisableChangeWorkBreakdownButton' as const].forEach(
+      (returnValue) => {
+        it(`should disable change breakdowns when allowChangeWorkBreakdown returns ${returnValue}`, () => {
+          jest.spyOn(toolbarHelper, 'allowChangeWorkBreakdown').mockReturnValue(returnValue);
 
-      const result = service.getContextMenuDefinition(mockSelectedRows, false);
-      const changeBreakdownsMenuItem = result.find((item) => item.id === 'menuChangeBreakdowns');
+          const result = service.getContextMenuDefinition(mockSelectedRows, false);
+          const changeBreakdownsMenuItem = result.find((item) => item.id === 'menuChangeBreakdowns');
 
-      expect(changeBreakdownsMenuItem.disabled).toBe(true);
-      expect(toolbarHelper.allowChangeWorkBreakdown).toHaveBeenCalledWith(mockSelectedRows);
-    });
+          expect(changeBreakdownsMenuItem.disabled).toBe(true);
+          expect(toolbarHelper.allowChangeWorkBreakdown).toHaveBeenCalledWith(mockSelectedRows);
+        });
+      }
+    );
   });
 
   describe('separator items', () => {

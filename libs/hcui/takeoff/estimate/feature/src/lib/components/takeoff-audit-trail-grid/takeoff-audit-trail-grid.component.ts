@@ -374,7 +374,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
           map((rows) => {
             const allowDuplicate = this.toolbarHelper.allowDuplicate(rows);
             switch (allowDuplicate) {
-              case 'DissableDuplicateButton':
+              case 'DisableDuplicateButton':
                 return this.translocoService.translate('estimateTakeoffFeature.disabledDuplicateButtonTooltip');
               case 'InvalidSelectionForDuplicate':
                 return this.translocoService.translate('estimateTakeoffFeature.duplicateButtonTooltipInvalidSelection');
@@ -415,7 +415,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
           map((rows) => {
             const allowChangeWorkBreakdown = this.toolbarHelper.allowChangeWorkBreakdown(rows);
             switch (allowChangeWorkBreakdown) {
-              case 'DissableChangeWorkBreakdownButton':
+              case 'DisableChangeWorkBreakdownButton':
                 return this.translocoService.translate('estimateTakeoffFeature.changeWorkBreakdowns.disabledTooltip');
               case 'InvalidSelectionForChangeWorkBreakdown':
                 return this.translocoService.translate(

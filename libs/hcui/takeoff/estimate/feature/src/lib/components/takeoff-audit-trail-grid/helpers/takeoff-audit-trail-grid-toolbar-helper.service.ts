@@ -176,9 +176,9 @@ export class TakeoffAuditTrailGridToolbarHelperService {
 
   allowDuplicate(
     rows: EstimateLineItem[]
-  ): 'DissableDuplicateButton' | 'ValidSelectionForDuplicate' | 'InvalidSelectionForDuplicate' {
+  ): 'DisableDuplicateButton' | 'ValidSelectionForDuplicate' | 'InvalidSelectionForDuplicate' {
     if (rows.length === 0) {
-      return 'DissableDuplicateButton';
+      return 'DisableDuplicateButton';
     }
 
     if (rows.some((row) => row.catalog === Catalog.Typical)) {
@@ -191,11 +191,11 @@ export class TakeoffAuditTrailGridToolbarHelperService {
   allowChangeWorkBreakdown(
     rows: EstimateLineItem[]
   ):
-    | 'DissableChangeWorkBreakdownButton'
+    | 'DisableChangeWorkBreakdownButton'
     | 'ValidSelectionForChangeWorkBreakdown'
     | 'InvalidSelectionForChangeWorkBreakdown' {
     if (rows.length === 0) {
-      return 'DissableChangeWorkBreakdownButton';
+      return 'DisableChangeWorkBreakdownButton';
     }
 
     if (rows.some((row) => row.catalog === Catalog.Typical)) {
