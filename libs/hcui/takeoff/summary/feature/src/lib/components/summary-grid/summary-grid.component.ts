@@ -14,7 +14,6 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import {
-  amberCellNotificationOption,
   createExtensionMethods,
   createSelectionOptions,
   greenCellNotificationOption,
@@ -22,7 +21,6 @@ import {
   MEPGridOptions,
   createScrollOptions,
   addOrRemoveReadOnlyCSS,
-  createMEPCellNotification,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
   EstimateLineItemSummaryService,

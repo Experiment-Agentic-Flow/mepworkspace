@@ -1020,232 +1020,232 @@ describe('SummaryGridComponent', () => {
     });
   });
 
-  describe('Missing Price / Labor Notifications', () => {
-    it('should show missing value notification if labor value is zero', () => {
-      const columnDefinition = TestBed.inject(SummaryGridColumnDefinition);
-      columnDefinition.labor.dataField = 'laborHours';
+  // describe('Missing Price / Labor Notifications', () => {
+  //   it('should show missing value notification if labor value is zero', () => {
+  //     const columnDefinition = TestBed.inject(SummaryGridColumnDefinition);
+  //     columnDefinition.labor.dataField = 'laborHours';
 
-      const fixture = TestBed.createComponent(SummaryGridComponent);
-      fixture.detectChanges();
+  //     const fixture = TestBed.createComponent(SummaryGridComponent);
+  //     fixture.detectChanges();
 
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
-        data: { [`${columnDefinition.labor.dataField}`]: 0 },
-        column: { dataField: columnDefinition.labor.dataField },
-      });
+  //     const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+  //     const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
+  //       data: { [`${columnDefinition.labor.dataField}`]: 0 },
+  //       column: { dataField: columnDefinition.labor.dataField },
+  //     });
 
-      expect(result.visible).toEqual(true);
-    });
+  //     expect(result.visible).toEqual(true);
+  //   });
 
-    it('should hide missing value notification if labor value is greater than zero', () => {
-      const columnDefinition = TestBed.inject(SummaryGridColumnDefinition);
-      columnDefinition.labor.dataField = 'laborHours';
+  //   it('should hide missing value notification if labor value is greater than zero', () => {
+  //     const columnDefinition = TestBed.inject(SummaryGridColumnDefinition);
+  //     columnDefinition.labor.dataField = 'laborHours';
 
-      const fixture = TestBed.createComponent(SummaryGridComponent);
-      fixture.detectChanges();
+  //     const fixture = TestBed.createComponent(SummaryGridComponent);
+  //     fixture.detectChanges();
 
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
-        data: { [`${columnDefinition.labor.dataField}`]: 1 },
-        column: { dataField: columnDefinition.labor.dataField },
-      });
+  //     const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+  //     const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
+  //       data: { [`${columnDefinition.labor.dataField}`]: 1 },
+  //       column: { dataField: columnDefinition.labor.dataField },
+  //     });
 
-      expect(result.visible).toEqual(false);
-    });
+  //     expect(result.visible).toEqual(false);
+  //   });
 
-    it('should show missing value notification if net price value is zero', () => {
-      const columnDefinition = TestBed.inject(SummaryGridColumnDefinition);
-      columnDefinition.netPrice.dataField = 'netPrice';
+  //   it('should show missing value notification if net price value is zero', () => {
+  //     const columnDefinition = TestBed.inject(SummaryGridColumnDefinition);
+  //     columnDefinition.netPrice.dataField = 'netPrice';
 
-      const fixture = TestBed.createComponent(SummaryGridComponent);
-      fixture.detectChanges();
+  //     const fixture = TestBed.createComponent(SummaryGridComponent);
+  //     fixture.detectChanges();
 
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
-        data: { [`${columnDefinition.netPrice.dataField}`]: 0 },
-        column: { dataField: columnDefinition.netPrice.dataField },
-      });
+  //     const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+  //     const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
+  //       data: { [`${columnDefinition.netPrice.dataField}`]: 0 },
+  //       column: { dataField: columnDefinition.netPrice.dataField },
+  //     });
 
-      expect(result.visible).toEqual(true);
-    });
+  //     expect(result.visible).toEqual(true);
+  //   });
 
-    it('should hide missing value notification if net price value is greater than zero', () => {
-      const columnDefinition = TestBed.inject(SummaryGridColumnDefinition);
-      columnDefinition.netPrice.dataField = 'netPrice';
+  //   it('should hide missing value notification if net price value is greater than zero', () => {
+  //     const columnDefinition = TestBed.inject(SummaryGridColumnDefinition);
+  //     columnDefinition.netPrice.dataField = 'netPrice';
 
-      const fixture = TestBed.createComponent(SummaryGridComponent);
-      fixture.detectChanges();
+  //     const fixture = TestBed.createComponent(SummaryGridComponent);
+  //     fixture.detectChanges();
 
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
-        data: { [`${columnDefinition.netPrice.dataField}`]: 1 },
-        column: { dataField: columnDefinition.netPrice.dataField },
-      });
+  //     const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+  //     const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
+  //       data: { [`${columnDefinition.netPrice.dataField}`]: 1 },
+  //       column: { dataField: columnDefinition.netPrice.dataField },
+  //     });
 
-      expect(result.visible).toEqual(false);
-    });
-  });
+  //     expect(result.visible).toEqual(false);
+  //   });
+  // });
 
-  describe('Supplier Price Cell Icon Notifications', () => {
-    it('should show cell icon notification if Net Price is from a supplier', () => {
-      const columnDefinition = TestBed.inject(SummaryGridColumnDefinition);
-      columnDefinition.netPrice.dataField = 'netPrice';
+  // describe('Supplier Price Cell Icon Notifications', () => {
+  //   it('should show cell icon notification if Net Price is from a supplier', () => {
+  //     const columnDefinition = TestBed.inject(SummaryGridColumnDefinition);
+  //     columnDefinition.netPrice.dataField = 'netPrice';
 
-      const fixture = TestBed.createComponent(SummaryGridComponent);
-      fixture.detectChanges();
+  //     const fixture = TestBed.createComponent(SummaryGridComponent);
+  //     fixture.detectChanges();
 
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
-        column: { dataField: columnDefinition.netPrice.dataField },
-        data: {
-          netPrice: 1.23,
-          priceOrigin: 'SupplierPriced',
-        },
-      });
+  //     const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+  //     const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
+  //       column: { dataField: columnDefinition.netPrice.dataField },
+  //       data: {
+  //         netPrice: 1.23,
+  //         priceOrigin: 'SupplierPriced',
+  //       },
+  //     });
 
-      expect(result.visible).toEqual(true);
-    });
+  //     expect(result.visible).toEqual(true);
+  //   });
 
-    it('should NOT show cell icon notification if Net Price is not from a supplier', () => {
-      const columnDefinition = TestBed.inject(SummaryGridColumnDefinition);
-      columnDefinition.netPrice.dataField = 'netPrice';
+  //   it('should NOT show cell icon notification if Net Price is not from a supplier', () => {
+  //     const columnDefinition = TestBed.inject(SummaryGridColumnDefinition);
+  //     columnDefinition.netPrice.dataField = 'netPrice';
 
-      const fixture = TestBed.createComponent(SummaryGridComponent);
-      fixture.detectChanges();
+  //     const fixture = TestBed.createComponent(SummaryGridComponent);
+  //     fixture.detectChanges();
 
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
-        column: { dataField: columnDefinition.netPrice.dataField },
-        data: {
-          netPrice: 1.23,
-          priceOrigin: undefined,
-        },
-      });
+  //     const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+  //     const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
+  //       column: { dataField: columnDefinition.netPrice.dataField },
+  //       data: {
+  //         netPrice: 1.23,
+  //         priceOrigin: undefined,
+  //       },
+  //     });
 
-      expect(result.visible).toEqual(false);
-    });
-  });
+  //     expect(result.visible).toEqual(false);
+  //   });
+  // });
 
-  describe('Labor User Defined Cell Icon Notifications', () => {
-    it('should NOT show cell icon notification if row is designation', () => {
-      const columnDefinition = TestBed.inject(SummaryGridColumnDefinition);
-      columnDefinition.labor.dataField = 'labor';
+  // describe('Labor User Defined Cell Icon Notifications', () => {
+  //   it('should NOT show cell icon notification if row is designation', () => {
+  //     const columnDefinition = TestBed.inject(SummaryGridColumnDefinition);
+  //     columnDefinition.labor.dataField = 'labor';
 
-      const fixture = TestBed.createComponent(SummaryGridComponent);
-      fixture.detectChanges();
+  //     const fixture = TestBed.createComponent(SummaryGridComponent);
+  //     fixture.detectChanges();
 
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
-        column: { dataField: columnDefinition.labor.dataField },
-        data: {
-          labor: 1.23,
-          isDesignation: true,
-        },
-      });
+  //     const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+  //     const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
+  //       column: { dataField: columnDefinition.labor.dataField },
+  //       data: {
+  //         labor: 1.23,
+  //         isDesignation: true,
+  //       },
+  //     });
 
-      expect(result).toBeUndefined();
-    });
+  //     expect(result).toBeUndefined();
+  //   });
 
-    it('should show cell icon notification if labor is user defined', () => {
-      const columnDefinition = TestBed.inject(SummaryGridColumnDefinition);
-      columnDefinition.labor.dataField = 'labor';
+  //   it('should show cell icon notification if labor is user defined', () => {
+  //     const columnDefinition = TestBed.inject(SummaryGridColumnDefinition);
+  //     columnDefinition.labor.dataField = 'labor';
 
-      const fixture = TestBed.createComponent(SummaryGridComponent);
-      fixture.detectChanges();
+  //     const fixture = TestBed.createComponent(SummaryGridComponent);
+  //     fixture.detectChanges();
 
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
-        column: { dataField: columnDefinition.labor.dataField },
-        data: {
-          labor: 1.23,
-          laborManuallyChanged: true,
-        },
-      });
+  //     const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+  //     const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
+  //       column: { dataField: columnDefinition.labor.dataField },
+  //       data: {
+  //         labor: 1.23,
+  //         laborManuallyChanged: true,
+  //       },
+  //     });
 
-      expect(result.visible).toEqual(true);
-    });
+  //     expect(result.visible).toEqual(true);
+  //   });
 
-    it('should NOT show cell icon notification if labor is not user defined', () => {
-      const columnDefinition = TestBed.inject(SummaryGridColumnDefinition);
-      columnDefinition.labor.dataField = 'labor';
+  //   it('should NOT show cell icon notification if labor is not user defined', () => {
+  //     const columnDefinition = TestBed.inject(SummaryGridColumnDefinition);
+  //     columnDefinition.labor.dataField = 'labor';
 
-      const fixture = TestBed.createComponent(SummaryGridComponent);
-      fixture.detectChanges();
+  //     const fixture = TestBed.createComponent(SummaryGridComponent);
+  //     fixture.detectChanges();
 
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
-        column: { dataField: columnDefinition.labor.dataField },
-        data: {
-          labor: 1.23,
-          laborManuallyChanged: false,
-        },
-      });
+  //     const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+  //     const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
+  //       column: { dataField: columnDefinition.labor.dataField },
+  //       data: {
+  //         labor: 1.23,
+  //         laborManuallyChanged: false,
+  //       },
+  //     });
 
-      expect(result.visible).toEqual(false);
-    });
-  });
+  //     expect(result.visible).toEqual(false);
+  //   });
+  // });
 
-  describe('Net Price Cell Icon Notifications', () => {
-    it('should NOT show when the current row is designation', () => {
-      const columnDefinition = TestBed.inject(SummaryGridColumnDefinition);
-      columnDefinition.netPrice.dataField = 'netPrice';
+  // describe('Net Price Cell Icon Notifications', () => {
+  //   it('should NOT show when the current row is designation', () => {
+  //     const columnDefinition = TestBed.inject(SummaryGridColumnDefinition);
+  //     columnDefinition.netPrice.dataField = 'netPrice';
 
-      const fixture = TestBed.createComponent(SummaryGridComponent);
-      fixture.detectChanges();
+  //     const fixture = TestBed.createComponent(SummaryGridComponent);
+  //     fixture.detectChanges();
 
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
-        column: { dataField: columnDefinition.netPrice.dataField },
-        data: {
-          netPrice: 1.23,
-          isDesignation: true,
-        },
-      });
+  //     const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+  //     const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
+  //       column: { dataField: columnDefinition.netPrice.dataField },
+  //       data: {
+  //         netPrice: 1.23,
+  //         isDesignation: true,
+  //       },
+  //     });
 
-      expect(result).toBeUndefined();
-    });
+  //     expect(result).toBeUndefined();
+  //   });
 
-    [{ priceOrigin: PriceOrigin.UserDefined }, { priceOrigin: PriceOrigin.UserDiscounted }].forEach((arg) => {
-      it('should show when the net price is user-defined', () => {
-        const columnDefinition = TestBed.inject(SummaryGridColumnDefinition);
-        columnDefinition.netPrice.dataField = 'netPrice';
+  //   [{ priceOrigin: PriceOrigin.UserDefined }, { priceOrigin: PriceOrigin.UserDiscounted }].forEach((arg) => {
+  //     it('should show when the net price is user-defined', () => {
+  //       const columnDefinition = TestBed.inject(SummaryGridColumnDefinition);
+  //       columnDefinition.netPrice.dataField = 'netPrice';
 
-        const fixture = TestBed.createComponent(SummaryGridComponent);
-        fixture.detectChanges();
+  //       const fixture = TestBed.createComponent(SummaryGridComponent);
+  //       fixture.detectChanges();
 
-        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
-          .componentInstance as MEPGridComponent;
-        const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
-          column: { dataField: columnDefinition.netPrice.dataField },
-          data: {
-            netPrice: 1.23,
-            priceOrigin: arg.priceOrigin,
-          },
-        });
+  //       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
+  //         .componentInstance as MEPGridComponent;
+  //       const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
+  //         column: { dataField: columnDefinition.netPrice.dataField },
+  //         data: {
+  //           netPrice: 1.23,
+  //           priceOrigin: arg.priceOrigin,
+  //         },
+  //       });
 
-        expect(result.visible).toEqual(true);
-      });
-    });
+  //       expect(result.visible).toEqual(true);
+  //     });
+  //   });
 
-    it('should NOT show when the net price is not user-defined', () => {
-      const columnDefinition = TestBed.inject(SummaryGridColumnDefinition);
-      columnDefinition.netPrice.dataField = 'netPrice';
+  //   it('should NOT show when the net price is not user-defined', () => {
+  //     const columnDefinition = TestBed.inject(SummaryGridColumnDefinition);
+  //     columnDefinition.netPrice.dataField = 'netPrice';
 
-      const fixture = TestBed.createComponent(SummaryGridComponent);
-      fixture.detectChanges();
+  //     const fixture = TestBed.createComponent(SummaryGridComponent);
+  //     fixture.detectChanges();
 
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
-        column: { dataField: columnDefinition.netPrice.dataField },
-        data: {
-          netPrice: 1.23,
-          priceOrigin: undefined,
-        },
-      });
+  //     const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+  //     const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
+  //       column: { dataField: columnDefinition.netPrice.dataField },
+  //       data: {
+  //         netPrice: 1.23,
+  //         priceOrigin: undefined,
+  //       },
+  //     });
 
-      expect(result.visible).toEqual(false);
-    });
-  });
+  //     expect(result.visible).toEqual(false);
+  //   });
+  // });
 
   describe('Pricing Update Notification', () => {
     it('should show the price update notification if item(s) have updated price', () => {

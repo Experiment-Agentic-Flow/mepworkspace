@@ -7,9 +7,9 @@ import { PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model'
 import { Origin } from '@hcworkspace/takeoff/estimate/model';
 import {
   DiscountMultiplierCellTemplateComponent,
-  SummaryDiscountMultiplierCellTemplateComponent,
-  SummaryNotficationCellTemplateComponent,
-} from '@hcworkspace/takeoff/estimate/ui';
+  LaborCellTemplateComponent,
+  NetPriceCellTemplateComponent,
+} from '@hcworkspace/takeoff/shared/ui';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { MockService } from 'ng-mocks';
 import { SourceCellTemplateComponent } from '../../templates/source-cell-template/source-cell-template.component';
@@ -20,12 +20,16 @@ import { WbsColumnFactory } from '@hcworkspace/hcui/wbs/feature';
 import { QuantityColumnFactory } from '@hcworkspace/hcui/takeoff/shared/util';
 import { CountLengthCellTemplateComponent } from '@hcworkspace/hcui/takeoff/shared/ui';
 import { MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { TranslocoLocaleService } from '@jsverse/transloco-locale';
 
 describe('TakeoffAuditTrailGridColumnDefinition', () => {
   let translocoService: TranslocoService;
   let hcuiWbsApi: HcuiWbsApi;
   let hcuiEstimatesApi: HcuiEstimatesApi;
   let drawingsApi: DrawingsApi;
+  const translocoLocaleServiceStub = <any>{
+    localizeNumber() {},
+  };
 
   beforeEach(() => {
     translocoService = MockService(TranslocoService, {
@@ -64,6 +68,10 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
       providers: [
         TakeoffAuditTrailGridColumnDefinition,
         QuantityColumnFactory,
+        {
+          provide: TranslocoLocaleService,
+          useFactory: () => translocoLocaleServiceStub,
+        },
         { provide: TranslocoService, useFactory: () => translocoService },
         { provide: HcuiWbsApi, useFactory: () => hcuiWbsApi },
         { provide: HcuiEstimatesApi, useFactory: () => hcuiEstimatesApi },
@@ -229,8 +237,8 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
           dataField: 'discountMultiplier',
           alignment: 'right',
           customCellTemplate: {
-            templateName: 'summaryDiscountMultiplierTemplate',
-            component: SummaryDiscountMultiplierCellTemplateComponent,
+            templateName: 'discountMultiplierTemplate',
+            component: DiscountMultiplierCellTemplateComponent,
           },
           headerCellTemplate: 'defaultHeaderCell',
           editorOptions: { format: '#0.000', step: 0, showClearButton: true },
@@ -254,8 +262,8 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
           dataField: 'netPrice',
           alignment: 'right',
           customCellTemplate: {
-            templateName: 'summaryNotificationTemplate',
-            component: SummaryNotficationCellTemplateComponent,
+            templateName: 'netPriceCellTemplate',
+            component: NetPriceCellTemplateComponent,
           },
           headerCellTemplate: 'currencyHeaderCell',
           allowEditing: true,
@@ -278,8 +286,8 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
           dataField: 'labor',
           alignment: 'right',
           customCellTemplate: {
-            templateName: 'summaryNotificationTemplate',
-            component: SummaryNotficationCellTemplateComponent,
+            templateName: 'laborCellTemplate',
+            component: LaborCellTemplateComponent,
           },
           headerCellTemplate: 'defaultHeaderCell',
           allowEditing: true,
