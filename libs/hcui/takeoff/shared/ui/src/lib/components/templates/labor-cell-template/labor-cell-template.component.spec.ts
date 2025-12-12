@@ -1,134 +1,217 @@
-import { Component } from '@angular/core';
-import { TestBed, fakeAsync, tick } from '@angular/core/testing';
-import { NO_ERRORS_SCHEMA } from '@angular/core';
-import {
-  MEPExtensionMethods,
-  SharedUserInterfaceMepGridModule,
-  greenCellNotificationOption,
-} from '@hcworkspace/shared/user-interface/mep-grid';
-import { DxDataGridModule, DxTemplateModule } from 'devextreme-angular';
-import { validateDevExtremeLicense } from 'devextreme-validator';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { LaborCellTemplateComponent } from './labor-cell-template.component';
-import { TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
+import { DxTemplateHost, DxTemplateModule } from 'devextreme-angular';
 
-validateDevExtremeLicense();
-
-@Component({
-  template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
-    <dxi-column dataField="labor" caption="Labor" cellTemplate="laborCellTemplate"></dxi-column>
-    <mep-labor-cell-template
-      [extensionMethods]="extensionMethods"
-      [isGroupingApplied]="isGroupingApplied"
-    ></mep-labor-cell-template>
-  </dx-data-grid>`,
-  standalone: false
-})
-class WrapperComponent {
-  dataSource = [
-    {
-      labor: 1.35,
-    },
-  ];
-  extensionMethods: MEPExtensionMethods;
-  isGroupingApplied: boolean = false;
+class MockDxTemplateHost {
+	setTemplate(): void {}
 }
 
 describe('LaborCellTemplateComponent', () => {
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [
-        DxDataGridModule,
-        DxTemplateModule,
-        SharedUserInterfaceMepGridModule,
-        LaborCellTemplateComponent,
-        TranslocoTestingModule.forRoot({
-          langs: { en: {} },
-          translocoConfig: {
-            availableLangs: ['en'],
-            defaultLang: 'en',
-          },
-        }),
-      ],
-      declarations: [WrapperComponent],
-      schemas: [NO_ERRORS_SCHEMA],
-    }).compileComponents();
-  });
+	let component: LaborCellTemplateComponent;
+	let fixture: ComponentFixture<LaborCellTemplateComponent>;
+	let translocoService: TranslocoService;
+	const translations: Record<string, string> = {
+		'takeoffSharedUi.notifications.summaryUserLaborTooltip': 'Labor set by user',
+	};
 
-  it('should create', () => {
-    const fixture = TestBed.createComponent(WrapperComponent);
-    const component = fixture.componentInstance;
-    expect(component).toBeTruthy();
-  });
+	beforeEach(async () => {
+		await TestBed.configureTestingModule({
+			imports: [
+				DxTemplateModule,
+				LaborCellTemplateComponent,
+				TranslocoTestingModule.forRoot({
+					langs: { en: {}, 'takeoffSharedUi/en': {} },
+					translocoConfig: {
+						availableLangs: ['en'],
+						defaultLang: 'en',
+					},
+				}),
+			],
+			providers: [{ provide: DxTemplateHost, useClass: MockDxTemplateHost }],
+		}).compileComponents();
+	});
 
-  it('should set appropriate notification options', fakeAsync(() => {
-    const fixture = TestBed.createComponent(WrapperComponent);
-    fixture.componentInstance.extensionMethods = { showCellNotification: () => greenCellNotificationOption() };
-    fixture.detectChanges();
-    tick(100);
+	beforeEach(() => {
+		translocoService = TestBed.inject(TranslocoService);
+		jest
+			.spyOn(translocoService, 'translateObject')
+			.mockImplementation((key: string) => translations[key] ?? key);
+		fixture = TestBed.createComponent(LaborCellTemplateComponent);
+		component = fixture.componentInstance;
+		fixture.detectChanges();
+	});
 
-    const gridElement = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper');
-    expect(gridElement).toBeTruthy();
-  }));
+	afterEach(() => {
+		jest.restoreAllMocks();
+	});
 
-  it('should have data test tags for notification cell', fakeAsync(() => {
-    const fixture = TestBed.createComponent(WrapperComponent);
-    fixture.detectChanges();
-    tick(100);
+	describe('showCellNotification', () => {
+		it('should show user icon notification when labor is manually changed', () => {
+			const cell = {
+				column: { dataField: 'labor' },
+				data: {
+					labor: 8,
+					laborManuallyChanged: true,
+				},
+			};
 
-    const cellTemplate = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper') as HTMLDivElement;
+			const result = component.showCellNotification(cell);
 
-    expect(cellTemplate.attributes.getNamedItem('data-test-row').value).toEqual('0');
-    expect(cellTemplate.attributes.getNamedItem('data-test-field').value).toEqual('labor');
-  }));
+			expect(result).toBeDefined();
+			expect(result.iconMode).toBe('image');
+			expect(result.iconImageUrl).toBe('./assets/images/user-icon.svg');
+			expect(result.tooltip).toBe('Labor set by user');
+			expect(result.visible).toBe(true);
+		});
 
-  it('should show tooltip for notification cell', fakeAsync(() => {
-    const fixture = TestBed.createComponent(WrapperComponent);
-    fixture.detectChanges();
-    tick(100);
+		it('should return undefined when row is a designation item', () => {
+			const cell = {
+				column: { dataField: 'labor' },
+				data: {
+					labor: 12,
+					isDesignation: true,
+				},
+			};
 
-    const cellTemplate = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper') as HTMLDivElement;
+			const result = component.showCellNotification(cell);
 
-    expect(cellTemplate.title).toEqual('1.35');
-  }));
+			expect(result).toBeUndefined();
+		});
 
-  describe('isCellManuallyChanged', () => {
-    it('should add cell manually changed class if cell value manually changed and grouping not applied', fakeAsync(() => {
-      const fixture = TestBed.createComponent(WrapperComponent);
-      const component = fixture.componentInstance;
-      component.extensionMethods = { isCellManuallyChanged: () => true };
-      component.isGroupingApplied = false;
-      fixture.detectChanges();
-      tick(100);
+		it('should show missing value notification when labor is zero', () => {
+			const cell = {
+				column: { dataField: 'labor' },
+				data: {
+					labor: 0,
+				},
+			};
 
-      const cellTemplate = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper') as HTMLDivElement;
+			const result = component.showCellNotification(cell);
 
-      expect(cellTemplate.classList).toContain('cell-value-manually-changed');
-    }));
+			expect(result).toBeDefined();
+			expect(result.visible).toBe(true);
+			expect(result.iconMode).toBe('image');
+			expect(result.iconImageUrl).toBe('assets/shared/images/priority-amber.svg');
+			expect(result.notificationCssClass).toContain('amber');
+		});
 
-    it('should add not cell manually changed class if grouping applied eventhough cell value manually changed', fakeAsync(() => {
-      const fixture = TestBed.createComponent(WrapperComponent);
-      const component = fixture.componentInstance;
-      component.extensionMethods = { isCellManuallyChanged: () => true };
-      component.isGroupingApplied = true;
-      fixture.detectChanges();
-      tick(100);
+		it('should hide missing value notification when labor is greater than zero and not manually changed', () => {
+			const cell = {
+				column: { dataField: 'labor' },
+				data: {
+					labor: 15,
+					laborManuallyChanged: false,
+				},
+			};
 
-      const cellTemplate = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper') as HTMLDivElement;
+			const result = component.showCellNotification(cell);
 
-      expect(cellTemplate.classList).not.toContain('cell-value-manually-changed');
-    }));
+			expect(result).toBeDefined();
+			expect(result.visible).toBe(false);
+		});
 
-    it('should add not cell manually changed class if cell value is not manually changed', fakeAsync(() => {
-      const fixture = TestBed.createComponent(WrapperComponent);
-      const component = fixture.componentInstance;
-      component.extensionMethods = { isCellManuallyChanged: () => false };
-      component.isGroupingApplied = false;
-      fixture.detectChanges();
-      tick(100);
+		it('should return undefined for non-labor columns', () => {
+			const cell = {
+				column: { dataField: 'otherField' },
+				data: {
+					otherField: 10,
+					laborManuallyChanged: true,
+				},
+			};
 
-      const cellTemplate = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper') as HTMLDivElement;
+			const result = component.showCellNotification(cell);
 
-      expect(cellTemplate.classList).not.toContain('cell-value-manually-changed');
-    }));
-  });
+			expect(result).toBeUndefined();
+		});
+
+		it('should handle missing data gracefully', () => {
+			const cell = {
+				column: { dataField: 'labor' },
+				data: {},
+			};
+
+			const result = component.showCellNotification(cell);
+
+			expect(result).toBeDefined();
+			expect(result.visible).toBe(true);
+		});
+
+		it('should treat negative labor values as missing value notifications', () => {
+			const cell = {
+				column: { dataField: 'labor' },
+				data: {
+					labor: -5,
+				},
+			};
+
+			const result = component.showCellNotification(cell);
+
+			expect(result).toBeDefined();
+			expect(result.visible).toBe(true);
+		});
+	});
+
+	describe('isCellManuallyChanged', () => {
+		it('should return undefined when extensionMethods is not provided', () => {
+			const cell = {
+				column: { dataField: 'labor' },
+				data: {},
+			};
+
+			const result = component.isCellManuallyChanged(cell);
+
+			expect(result).toBeUndefined();
+		});
+
+		it('should return false when isGroupingApplied is true', () => {
+			component.extensionMethods = {
+				isCellManuallyChanged: jest.fn(() => true),
+			};
+			component.isGroupingApplied = true;
+
+			const cell = {
+				column: { dataField: 'labor' },
+				data: {},
+			};
+
+			const result = component.isCellManuallyChanged(cell);
+
+			expect(result).toBe(false);
+		});
+
+		it('should call extensionMethods.isCellManuallyChanged when conditions are met', () => {
+			const mockIsCellManuallyChanged = jest.fn(() => true);
+			component.extensionMethods = {
+				isCellManuallyChanged: mockIsCellManuallyChanged,
+			};
+			component.isGroupingApplied = false;
+
+			const cell = {
+				column: { dataField: 'labor' },
+				data: {},
+			};
+
+			const result = component.isCellManuallyChanged(cell);
+
+			expect(mockIsCellManuallyChanged).toHaveBeenCalledWith(cell);
+			expect(result).toBe(true);
+		});
+
+		it('should return false when extensionMethods.isCellManuallyChanged returns false', () => {
+			component.extensionMethods = {
+				isCellManuallyChanged: jest.fn(() => false),
+			};
+			component.isGroupingApplied = false;
+
+			const cell = {
+				column: { dataField: 'labor' },
+				data: {},
+			};
+
+			const result = component.isCellManuallyChanged(cell);
+
+			expect(result).toBe(false);
+		});
+	});
 });
