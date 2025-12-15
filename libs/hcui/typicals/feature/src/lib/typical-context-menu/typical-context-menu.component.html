@@ -4,16 +4,22 @@
   </div>
   <div class="typical-context-menu-body">
     <dx-list
-      #list id="existingTypicalList"
+      #list
+      id="contextMenuExistingTypicalList"
       [dataSource]="existingTypicalItems"
       [noDataText]="t('noTypicalToDisplay')"
       pageLoadMode="scrollBottom"
       (onItemClick)="onItemClick($event)"
     >
-      <div *dxTemplate="let item of 'item'" class="cls{{ item.id }}">
+      <div *dxTemplate="let item of 'item'" class="context-menu-typical-{{ item.id }}">
         <div>
           <div class="typical-item">{{ item.itemDescription }}</div>
-          <dx-tooltip target=".cls{{ item.id }}" showEvent="mouseenter" hideEvent="mouseleave" position="top">
+          <dx-tooltip
+            [target]="'.context-menu-typical-' + item.id"
+            showEvent="mouseenter"
+            hideEvent="mouseleave"
+            position="top"
+          >
             <div *dxTemplate="let data = data of 'content'">
               {{ item.itemDescription }}
             </div>

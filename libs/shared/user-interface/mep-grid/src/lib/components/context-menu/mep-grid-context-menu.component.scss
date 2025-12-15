@@ -100,8 +100,8 @@
   }
 }
 
-// ::ng-deep {
-//   .dx-scrollable-container {
-//     overflow: visible !important;
-//   }
-// }
+::ng-deep {
+  .dx-scrollable-container {
+    overflow: visible !important;
+  }
+}
