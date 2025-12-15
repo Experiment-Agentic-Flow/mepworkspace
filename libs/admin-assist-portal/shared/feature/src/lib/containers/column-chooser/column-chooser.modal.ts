@@ -28,7 +28,7 @@ export class ColumnChooserComponent implements OnInit {
       this.showToolTip = visibleColumns.length <= 1 ? true : false;
       
       //default section
-      this.sections.push({ id: "0", title: "Selected Items to Display", columns: visibleColumns, hideSelectAllOption: true } as SectionModel); 
+      this.sections.push({ id: "0", title: "Selected Items to Display", columns: visibleColumns, dragAndDropEnabled: true, hideSelectAllOption: true } as SectionModel); 
   
       event.sections.forEach((section) => { 
         section = {
@@ -49,27 +49,55 @@ export class ColumnChooserComponent implements OnInit {
   }
 
   selectAll(event:any, sectionId: string) {
+    const selectedItemsSection = this.sections[0];
     const currentSection =  this.sections.find((section) => section.id === sectionId);
     const checked = event.target.checked;
 
     currentSection.columns.map((column) => column.visible = checked);
     currentSection.numberOfVisibleColumns = checked ? currentSection.columns.length : 0;
+
+    if(checked) {
+      selectedItemsSection.columns = Array.from(new Set([...selectedItemsSection.columns, ...currentSection.columns]));
+      selectedItemsSection.numberOfVisibleColumns = selectedItemsSection.columns.filter((column) => column.visible).length;
+    
+      this.showToolTip = selectedItemsSection.numberOfVisibleColumns <= 1;
+    } else {
+      selectedItemsSection.numberOfVisibleColumns = selectedItemsSection.columns.filter((column) => column.visible).length;
+      
+      if (selectedItemsSection.numberOfVisibleColumns === 0) {
+        event.target.checked = true;
+  
+        selectedItemsSection.columns.map((column) => column.visible = true);
+      } else {
+        selectedItemsSection.columns = selectedItemsSection.columns.filter((column) => !currentSection.columns.includes(column));
+        this.showToolTip = selectedItemsSection.numberOfVisibleColumns <= 1;
+      }
+    }
   }
 
   selectItem(event: any, sectionId: string, columnDataField: string) {
     const selectedItemsSection = this.sections[0];
     const currentSection = this.sections.find((section) => section.id === sectionId);
+    const currentColumn = currentSection.columns.find((column) => column.dataField === columnDataField) as any;
 
-    currentSection.columns.filter((column) => column.dataField === columnDataField).map((column) => column.visible = event.target.checked);
+    currentColumn.visible = event.target.checked;
     currentSection.numberOfVisibleColumns = currentSection.columns.filter((column) => column.visible).length;
-    selectedItemsSection.numberOfVisibleColumns = selectedItemsSection.columns.filter((column) => column.visible).length;
+
+    if(event.target.checked) {
+      selectedItemsSection.columns.push(currentColumn);
+      selectedItemsSection.numberOfVisibleColumns = selectedItemsSection.columns.filter((column) => column.visible).length;
+    } else {
+      selectedItemsSection.numberOfVisibleColumns = selectedItemsSection.columns.filter((column) => column.visible).length;
+
+      if (selectedItemsSection.numberOfVisibleColumns === 0) {
+        event.target.checked = true;
+        currentSection.columns.filter((column) => column.dataField === columnDataField).map((column) => column.visible = true);
+      } else {
+        selectedItemsSection.columns = selectedItemsSection.columns.filter((column) => column.visible === true);
+      }
+    }
 
     this.showToolTip = selectedItemsSection.numberOfVisibleColumns <= 1 ? true : false;
-
-    if (selectedItemsSection.numberOfVisibleColumns === 0) {
-      event.target.checked = true;
-      currentSection.columns.filter((column) => column.dataField === columnDataField).map((column) => column.visible = true);
-    }
   }
 
   isSelectAllIndeterminate(section: any): boolean {

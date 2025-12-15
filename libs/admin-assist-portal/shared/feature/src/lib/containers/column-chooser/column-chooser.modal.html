@@ -36,28 +36,35 @@
           
             <div cdkDropList [cdkDropListData]="section.columns" [cdkDropListDisabled]="!section.dragAndDropEnabled" (cdkDropListDropped)="drop($event)">
               <div *ngFor="let column of section.columns" cdkDrag>
-                <div class="section-item-container"
-                  [ngbTooltip]="showToolTip && section.id === '0' ? lastItem : null" placement="bottom" triggers="mouseenter:mouseleave">
-              
-                  <input type="checkbox" [checked]="column.visible" (change)="selectItem($event, section.id, column.dataField)">
+                <div class="section-item-container">
+                  <ng-container *ngIf="showToolTip && section.id === '0'; else plainCheckbox">
+                    <modus-wc-tooltip content="The final column cannot be deselected" position="bottom">
+                      <ng-container *ngTemplateOutlet="checkbox"></ng-container>
+                    </modus-wc-tooltip>
+                  </ng-container>
+
+                  <ng-template #plainCheckbox>
+                    <ng-container *ngTemplateOutlet="checkbox"></ng-container>
+                  </ng-template>
+                  
                   <span class="item-text">{{ column.caption }}</span>
               
-                  <i *ngIf="section.id === '0'" class="modus-icons" aria-hidden="true" cdkDragHandle>drag_indicator</i>
+                  <i *ngIf="section.dragAndDropEnabled" class="modus-icons margin-left-auto" aria-hidden="true" cdkDragHandle>drag_indicator</i>
+
+                  <ng-template #checkbox>
+                    <input type="checkbox" [checked]="column.visible" (change)="selectItem($event, section.id, column.dataField)">
+                  </ng-template>
                 </div>
               </div>
             </div>
-          
-            <ng-template #lastItem>
-              <span id="lastItem">The final column in the grid cannot be deselected</span>
-            </ng-template>
           </mat-expansion-panel>
         </div>
       </div>
     </ng-template>
   
     <ng-template #panelFooter>
-      <modus-wc-button color="primary" shape="rectangle" size="md" variant="borderless" (click)="onResetClick()">{{ t('resetBtn') }}</modus-wc-button>
-      <modus-wc-button color="primary" shape="rectangle" size="md" variant="filled" (click)="onSubmitClick()">{{ t('submitBtn') }}</modus-wc-button>
+      <modus-wc-button color="primary" shape="rectangle" size="sm" variant="borderless" (click)="onResetClick()">{{ t('resetBtn') }}</modus-wc-button>
+      <modus-wc-button color="primary" shape="rectangle" size="sm" variant="filled" (click)="onSubmitClick()">{{ t('submitBtn') }}</modus-wc-button>
     </ng-template>
   </mep-slider-panel>  
 </ng-container>
