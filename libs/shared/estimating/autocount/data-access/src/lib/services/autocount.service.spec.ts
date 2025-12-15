@@ -318,6 +318,36 @@ describe('AutocountService', () => {
     });
   });
 
+  describe('runAIForSelectedDrawingV2s', () => {
+    it('should run AI for selected drawings including schedule items', (done) => {
+      const estimateId = 'estimateId';
+      const drawings = [
+        {
+          pngDrawingUrl: 'drawingUrl1',
+          pdfDrawingUrl: 'pdfDrawingUrl1',
+          categories: ['category1', 'category2'],
+          scheduleItems: [{ key: 'schedule1', category: 'category1' }],
+        },
+      ];
+
+      autocountService.runAIForSelectedDrawingsV2(estimateId, drawings).subscribe((result: any) => {
+        expect(result).toBeTruthy();
+        expect(result.data).toBe(true);
+        done();
+      });
+
+      const req = httpTestingController.expectOne(`${patternBaseUri}/v2/pattern/ai/start`);
+
+      expect(req.request.method).toBe('POST');
+      expect(req.request.body).toEqual({
+        estimateId,
+        drawings,
+      });
+      req.flush({ data: true });
+    });
+  });
+
+
   describe('loadDoneAIDetectionsForEstimate', () => {
     it('should load done AI detections for an estimate', (done) => {
       const estimateId = 'estimateId';

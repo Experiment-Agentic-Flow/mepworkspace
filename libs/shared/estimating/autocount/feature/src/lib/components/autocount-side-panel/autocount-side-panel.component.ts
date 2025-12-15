@@ -44,7 +44,7 @@ export class AutoCountSidePanelComponent {
         if (!existingGroup) {
           existingGroup = {
             category: category,
-            categoryLabel: this.translateAutoDetectionCategory(category as AutocountAICategory) || this.translateScheduleAutoDetectionCategory(category as ScheduleCategory),
+            categoryLabel: this.translateCategory(category),
             searches: [],
           };
           groups.push(existingGroup);
@@ -190,7 +190,7 @@ export class AutoCountSidePanelComponent {
     this.currentlyEditingSearchId.set(isEditing ? searchId : undefined);
   }
 
-  private translateAutoDetectionCategory(category: AutocountAICategory): string {
+  private translateCategory(category: AutocountAICategory | ScheduleCategory): string {
     switch (category) {
       case AutocountAICategory.OutletsAndReceptacles:
         return this.translocoService.translate(`${featureScopeName}.aiSymbolRequest.OutletsAndReceptacles`);
@@ -210,16 +210,18 @@ export class AutoCountSidePanelComponent {
         return this.translocoService.translate(`${featureScopeName}.aiSymbolRequest.MotorsAndControls`);
       case AutocountAICategory.PowerDistributionEquipment:
         return this.translocoService.translate(`${featureScopeName}.aiSymbolRequest.PowerDistributionEquipment`);
-      default:
+      case AutocountAICategory.Undefined:
         return '';
     }
+
+    if(!category) {
+      return this.translocoService.translate(`${featureScopeName}.scheduleCategories.uncategorized`);
+    }
+
+    return this.translocoService.translate(`${featureScopeName}.scheduleCategories.${category}`);
   }
 
-   private translateScheduleAutoDetectionCategory(category: ScheduleCategory): string {
-    const translatedCategory = this.translocoService.translate(`${featureScopeName}.scheduleCategories.${category}`);
-
-    return !!translatedCategory ? translatedCategory : this.translocoService.translate(`${featureScopeName}.scheduleCategories.uncategorized`);
-  }
+   
 }
 
 class SearchGroup {

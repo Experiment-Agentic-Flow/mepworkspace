@@ -744,4 +744,216 @@ describe('AutocountSidePanelComponent', () => {
       });
     });
   });
+
+  describe('translateCategory', () => {
+    beforeEach(() => {
+      createComponent();
+    });
+
+    describe('AutocountAICategory translations', () => {
+      it('should translate OutletsAndReceptacles category', () => {
+        const result = component['translateCategory'](AutocountAICategory.OutletsAndReceptacles);
+        expect(result).toBe(`${featureScopeName}.aiSymbolRequest.OutletsAndReceptacles`);
+      });
+
+      it('should translate SwitchesAndSensors category', () => {
+        const result = component['translateCategory'](AutocountAICategory.SwitchesAndSensors);
+        expect(result).toBe(`${featureScopeName}.aiSymbolRequest.SwitchesAndSensors`);
+      });
+
+      it('should translate OldAutomatedSearch category', () => {
+        const result = component['translateCategory'](AutocountAICategory.OldAutomatedSearch);
+        expect(result).toBe(`${featureScopeName}.panel.AISymbolRecognition`);
+      });
+
+      it('should translate Communications category', () => {
+        const result = component['translateCategory'](AutocountAICategory.Communications);
+        expect(result).toBe(`${featureScopeName}.aiSymbolRequest.Communications`);
+      });
+
+      it('should translate FireAlarm category', () => {
+        const result = component['translateCategory'](AutocountAICategory.FireAlarm);
+        expect(result).toBe(`${featureScopeName}.aiSymbolRequest.FireAlarm`);
+      });
+
+      it('should translate LightingFixtures category', () => {
+        const result = component['translateCategory'](AutocountAICategory.LightingFixtures);
+        expect(result).toBe(`${featureScopeName}.aiSymbolRequest.LightingFixtures`);
+      });
+
+      it('should translate MotorizedAndHVACEquipment category', () => {
+        const result = component['translateCategory'](AutocountAICategory.MotorizedAndHVACEquipment);
+        expect(result).toBe(`${featureScopeName}.aiSymbolRequest.MotorizedAndHVACEquipment`);
+      });
+
+      it('should translate MotorsAndControls category', () => {
+        const result = component['translateCategory'](AutocountAICategory.MotorsAndControls);
+        expect(result).toBe(`${featureScopeName}.aiSymbolRequest.MotorsAndControls`);
+      });
+
+      it('should translate PowerDistributionEquipment category', () => {
+        const result = component['translateCategory'](AutocountAICategory.PowerDistributionEquipment);
+        expect(result).toBe(`${featureScopeName}.aiSymbolRequest.PowerDistributionEquipment`);
+      });
+
+      it('should return empty string for Undefined category', () => {
+        const result = component['translateCategory'](AutocountAICategory.Undefined);
+        expect(result).toBe('');
+      });
+    });
+
+    describe('ScheduleCategory translations', () => {
+      it('should translate a valid schedule category', () => {
+        const mockTranslation = 'Translated Communications';
+        jest.spyOn(component['translocoService'], 'translate').mockReturnValue(mockTranslation);
+
+        const result = component['translateCategory']('communications' as any);
+
+        expect(component['translocoService'].translate).toHaveBeenCalledWith(
+          `${featureScopeName}.scheduleCategories.communications`
+        );
+        expect(result).toBe(mockTranslation);
+      });
+
+      it('should return uncategorized translation when category is empty string', () => {
+        const uncategorizedTranslation = 'Uncategorized';
+        jest.spyOn(component['translocoService'], 'translate').mockReturnValue(uncategorizedTranslation);
+
+        const result = component['translateCategory']('' as any);
+
+        expect(component['translocoService'].translate).toHaveBeenCalledWith(
+          `${featureScopeName}.scheduleCategories.uncategorized`
+        );
+        expect(result).toBe(uncategorizedTranslation);
+      });
+
+      it('should return schedule category translation for valid schedule category', () => {
+        const pumpTranslation = 'Pumps Translation';
+        jest.spyOn(component['translocoService'], 'translate').mockReturnValue(pumpTranslation);
+
+        const result = component['translateCategory']('pumps' as any);
+
+        expect(component['translocoService'].translate).toHaveBeenCalledWith(
+          `${featureScopeName}.scheduleCategories.pumps`
+        );
+        expect(result).toBe(pumpTranslation);
+      });
+
+      it('should handle dampers schedule category', () => {
+        const dampersTranslation = 'Dampers Translation';
+        jest.spyOn(component['translocoService'], 'translate').mockReturnValue(dampersTranslation);
+
+        const result = component['translateCategory']('dampers' as any);
+
+        expect(component['translocoService'].translate).toHaveBeenCalledWith(
+          `${featureScopeName}.scheduleCategories.dampers`
+        );
+        expect(result).toBe(dampersTranslation);
+      });
+    });
+  });
+
+  describe('automatedSearchResults with Schedule Categories', () => {
+    it('should sort schedule categories alphabetically after autocount categories', () => {
+      const automatedSearch_Autocount = {
+        searchId: '_automated_searchId_A',
+        userId: '_userId_',
+        url: '_url_',
+        name: 'Autocount Search',
+        isAutomated: true,
+        isDone: true,
+        autoDetectionCategory: AutocountAICategory.OutletsAndReceptacles,
+      } as SearchResult;
+
+      const automatedSearch_Schedule_Pumps = {
+        searchId: '_automated_searchId_B',
+        userId: '_userId_',
+        url: '_url_',
+        name: 'Schedule Pumps',
+        isAutomated: true,
+        isDone: true,
+        autoDetectionCategory: 'pumps' as any,
+      } as SearchResult;
+
+      const automatedSearch_Schedule_Dampers = {
+        searchId: '_automated_searchId_C',
+        userId: '_userId_',
+        url: '_url_',
+        name: 'Schedule Dampers',
+        isAutomated: true,
+        isDone: true,
+        autoDetectionCategory: 'dampers' as any,
+      } as SearchResult;
+
+      autocountFacade.activeDrawingSearches = signal([
+        automatedSearch_Schedule_Pumps,
+        automatedSearch_Autocount,
+        automatedSearch_Schedule_Dampers,
+      ]);
+
+      createComponent();
+
+      const results = component.automatedSearchResults();
+
+      // Autocount category should come first
+      expect(results[0].category).toBe(AutocountAICategory.OutletsAndReceptacles);
+      
+      // Schedule categories should be sorted alphabetically
+      expect(results[1].category).toBe('dampers');
+      expect(results[2].category).toBe('pumps');
+    });
+
+    it('should handle mixed autocount and schedule categories correctly', () => {
+      const automatedSearch_Communications = {
+        searchId: '_automated_searchId_A',
+        name: 'Communications',
+        isAutomated: true,
+        isDone: true,
+        autoDetectionCategory: AutocountAICategory.Communications,
+      } as SearchResult;
+
+      const automatedSearch_Motors = {
+        searchId: '_automated_searchId_B',
+        name: 'Motors',
+        isAutomated: true,
+        isDone: true,
+        autoDetectionCategory: AutocountAICategory.MotorsAndControls,
+      } as SearchResult;
+
+      const automatedSearch_Schedule_Valves = {
+        searchId: '_automated_searchId_C',
+        name: 'Valves',
+        isAutomated: true,
+        isDone: true,
+        autoDetectionCategory: 'valves' as any,
+      } as SearchResult;
+
+      const automatedSearch_Schedule_Filters = {
+        searchId: '_automated_searchId_D',
+        name: 'Filters',
+        isAutomated: true,
+        isDone: true,
+        autoDetectionCategory: 'filters' as any,
+      } as SearchResult;
+
+      autocountFacade.activeDrawingSearches = signal([
+        automatedSearch_Schedule_Valves,
+        automatedSearch_Motors,
+        automatedSearch_Schedule_Filters,
+        automatedSearch_Communications,
+      ]);
+
+      createComponent();
+
+      const results = component.automatedSearchResults();
+
+      // Autocount categories should come first in enum order
+      expect(results[0].category).toBe(AutocountAICategory.Communications);
+      expect(results[1].category).toBe(AutocountAICategory.MotorsAndControls);
+      
+      // Schedule categories should come after, sorted alphabetically
+      expect(results[2].category).toBe('filters');
+      expect(results[3].category).toBe('valves');
+    });
+  });
 });
