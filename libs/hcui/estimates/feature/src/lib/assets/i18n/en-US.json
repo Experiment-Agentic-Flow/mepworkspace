@@ -11,8 +11,8 @@
        "duplicateAll": "All",
       "duplicateDrawings": "Drawings",
       "duplicateEstimateWorkBreakdowns": "Estimate Work Breakdowns",
-      "duplicatTakeoffs": "Takeoffs",
-      "duplicatCloseout": "Closeout"
+      "duplicateTakeoffs": "Takeoffs",
+      "duplicateCloseout": "Closeout"
     },
     "delete": "Delete",
     "edit": "Edit",

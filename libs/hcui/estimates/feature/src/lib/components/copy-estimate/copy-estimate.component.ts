@@ -46,8 +46,8 @@ export class CopyEstimateComponent {
       controlId: 'duplicateEstimateWorkBreakdowns',
       labelKey: 'mepEstimates.estimates.duplicateEstimateOptions.duplicateEstimateWorkBreakdowns',
     },
-    { controlId: 'duplicatTakeoffs', labelKey: 'mepEstimates.estimates.duplicateEstimateOptions.duplicatTakeoffs' },
-    { controlId: 'duplicatCloseout', labelKey: 'mepEstimates.estimates.duplicateEstimateOptions.duplicatCloseout' },
+    { controlId: 'duplicateTakeoffs', labelKey: 'mepEstimates.estimates.duplicateEstimateOptions.duplicateTakeoffs' },
+    { controlId: 'duplicateCloseout', labelKey: 'mepEstimates.estimates.duplicateEstimateOptions.duplicateCloseout' },
   ];
 
   constructor(
@@ -105,7 +105,7 @@ export class CopyEstimateComponent {
 
     const allChecked = checkedStates.every((checked) => checked);
     const anyChecked = checkedStates.some((checked) => checked);
-    
+
     this.isPartiallyChecked = anyChecked && !allChecked;
     this.duplicateEstimateForm.get('duplicateAll')?.setValue(allChecked);
   }
@@ -126,8 +126,8 @@ export class CopyEstimateComponent {
       duplicateAll: [true],
       duplicateDrawings: [true],
       duplicateEstimateWorkBreakdowns: [true],
-      duplicatTakeoffs: [true],
-      duplicatCloseout: [true],
+      duplicateTakeoffs: [true],
+      duplicateCloseout: [true],
     });
   }
 

@@ -264,8 +264,8 @@ describe('CopyEstimateComponent', () => {
       // Arrange
       component.duplicateEstimateForm.get('duplicateDrawings').setValue(true);
       component.duplicateEstimateForm.get('duplicateEstimateWorkBreakdowns').setValue(true);
-      component.duplicateEstimateForm.get('duplicatTakeoffs').setValue(false);
-      component.duplicateEstimateForm.get('duplicatCloseout').setValue(false);
+      component.duplicateEstimateForm.get('duplicateTakeoffs').setValue(false);
+      component.duplicateEstimateForm.get('duplicateCloseout').setValue(false);
       component.duplicateEstimateForm.get('duplicateAll').setValue(true);
       component.isPartiallyChecked = false;
 
@@ -281,8 +281,8 @@ describe('CopyEstimateComponent', () => {
       // Arrange
       component.duplicateEstimateForm.get('duplicateDrawings').setValue(true);
       component.duplicateEstimateForm.get('duplicateEstimateWorkBreakdowns').setValue(false);
-      component.duplicateEstimateForm.get('duplicatTakeoffs').setValue(false);
-      component.duplicateEstimateForm.get('duplicatCloseout').setValue(false);
+      component.duplicateEstimateForm.get('duplicateTakeoffs').setValue(false);
+      component.duplicateEstimateForm.get('duplicateCloseout').setValue(false);
       component.isPartiallyChecked = false;
 
       // Act
@@ -296,8 +296,8 @@ describe('CopyEstimateComponent', () => {
       // Arrange
       component.duplicateEstimateForm.get('duplicateDrawings').setValue(true);
       component.duplicateEstimateForm.get('duplicateEstimateWorkBreakdowns').setValue(true);
-      component.duplicateEstimateForm.get('duplicatTakeoffs').setValue(true);
-      component.duplicateEstimateForm.get('duplicatCloseout').setValue(false);
+      component.duplicateEstimateForm.get('duplicateTakeoffs').setValue(true);
+      component.duplicateEstimateForm.get('duplicateCloseout').setValue(false);
       component.isPartiallyChecked = false;
 
       // Act
