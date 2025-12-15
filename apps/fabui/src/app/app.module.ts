@@ -48,6 +48,12 @@ import {
   reducer as projectsReducer,
   initialState as projectsInitialState
 } from '@hcworkspace/shared/platform/projects/data-access';
+import {
+  ASSEMBLY_FEATURE_KEY,
+  assemblyReducer,
+  initialAssemblyState,
+  AssemblyEffects
+} from '@hcworkspace/fabui/shared/data-access';
 
 @NgModule({
   declarations: [AppComponent],
@@ -64,8 +70,9 @@ import {
     RouterModule.forRoot(appRoutes),
     StoreModule.forRoot(reducers, { metaReducers }),
     StoreModule.forFeature(PROJECTS_FEATURE_KEY, projectsReducer, { initialState: projectsInitialState }),
+    StoreModule.forFeature(ASSEMBLY_FEATURE_KEY, assemblyReducer, { initialState: initialAssemblyState }),
     FabuiDataAccessModule,
-    EffectsModule.forRoot([MepAuthenticateEffects, AuthRedirectEffects, ProjectsEffects]),
+    EffectsModule.forRoot([MepAuthenticateEffects, AuthRedirectEffects, ProjectsEffects, AssemblyEffects]),
     StoreRouterConnectingModule.forRoot(),
     StoreDevtoolsModule.instrument({ maxAge: 25, logOnly: false }),
     TranslocoModule,
