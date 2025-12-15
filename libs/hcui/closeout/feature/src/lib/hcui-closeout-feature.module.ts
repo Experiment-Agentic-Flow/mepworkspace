@@ -338,7 +338,6 @@ export const estimateCloseoutRoutes = (menuType) => [
     EstimateCloseoutGeneralExpensesComponent,
     EstimateCloseoutQuotesComponent,
     EstimateCloseoutSubContractorsComponent,
-    EstimateCloseoutCostAllocationComponent,
     EstimateCloseoutFinalPricingComponent,
     WorkBreakdownCategoryColorDirective,
   ],
