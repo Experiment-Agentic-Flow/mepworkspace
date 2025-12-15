@@ -9,11 +9,11 @@ import {
   AnnotationGroup,
   AnnotationGroupSaveObject,
 } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationQuantityProcessor, Quantities } from '@hcworkspace/shared/estimating/annotations/util';
+import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
-import { AnnotationQuantityProcessor, Quantities } from '@hcworkspace/shared/estimating/annotations/util';
-import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 
 describe('GraphicalTakeoffStateService', () => {
   let annotationsFacadeStub: AnnotationsFacade;
@@ -35,11 +35,11 @@ describe('GraphicalTakeoffStateService', () => {
       },
       get selectedEstimateMeasurementSystem$() {
         return of(MeasurementSystem.UsScale);
-      },          
+      },
     };
 
     const annotationQuantityProcessor = {
-      getGroupQuantities(annotationGroup: AnnotationGroup) {
+      getMeasurementQuantities(annotationGroup: AnnotationGroup) {
         const qtys = {} as Quantities;
         qtys.countedCount = 0;
         qtys.totalLength = annotationGroup.annotations[0]['length'];
@@ -47,7 +47,7 @@ describe('GraphicalTakeoffStateService', () => {
 
         return qtys;
       },
-    };    
+    };
 
     TestBed.configureTestingModule({
       imports: [

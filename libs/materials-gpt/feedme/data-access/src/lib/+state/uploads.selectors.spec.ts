@@ -32,6 +32,7 @@ describe('uploads selectors', () => {
     failedToLoadUploads: false,
     failedToUploadFiles: false,
     isDeleted: false,
+    toggleUploadsGridSearch: false,
   };
 
   it('should select areFilesUploading', () => {
@@ -84,5 +85,9 @@ describe('uploads selectors', () => {
 
   it('should select catalogSuppliers', () => {
     expect(selectors.getCatalogSuppliers.projector(baseState)).toBe(baseState.catalogSuppliers);
+  });
+
+  it('should select toggleUploadsGridSearch', () => {
+    expect(selectors.getToggleUploadsGridSearch.projector(baseState)).toBe(false);
   });
 });
