@@ -179,8 +179,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     private annotationsApi: AnnotationsApi,
     private hcuiEstimatesApi: HcuiEstimatesApi,
     private takeoffOrchestratorApi: TakeoffOrchestratorApi,
-    private contentViewTypeService: ContentViewTypeService,
-    // private toolbarHelper: TakeoffAuditTrailGridToolbarHelperService,
+    private contentViewTypeService: ContentViewTypeService,    
     private contextMenuDefinition: TakeoffAuditTrailGridContextMenuDefinition
   ) {
     this.estimateTakeoffFacade.clearAuditTrailExpandedRowDetails();
@@ -750,7 +749,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     });
   }
 
-  linkAnnotation() {
+  private linkAnnotation() {
     const lineItem = this.selectedRows.value[0];
     const lineItemType = this.getLineItemType(lineItem);
     this.estimateTakeoffFacade.linkAnnotation(lineItem.id, lineItem.itemDescription, lineItemType);
