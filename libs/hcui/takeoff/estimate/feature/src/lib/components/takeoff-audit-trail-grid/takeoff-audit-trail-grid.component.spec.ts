@@ -114,15 +114,16 @@ describe('TakeoffAuditTrailGridComponent', () => {
   let selectedItemsSignalService: SelectedItemsSignalService;
   let hcuiWbsApi: HcuiWbsApi;
   let takeoffWbsBuilderService: TakeoffWbsBuilderService;
-  //let createNodeSuccessSignal: WritableSignal<boolean>;
   let lastCreatedNodeSignal: WritableSignal<WbsNode | null>;
   let estimateItemUpdateNotificationsService: EstimateItemUpdateNotificationsService;
   let gridRefreshService: GridRefreshService;
   let gridRefreshSignal: WritableSignal<number | null>;
   let drawingsApi: DrawingsApi;
+  let takeoffAuditTrailGridToolbarHelperService: TakeoffAuditTrailGridToolbarHelperService;
 
   beforeEach(() => {
-    const takeoffAuditTrailGridToolbarHelperService = MockService(TakeoffAuditTrailGridToolbarHelperService);
+    takeoffAuditTrailGridToolbarHelperService = MockService(TakeoffAuditTrailGridToolbarHelperService);
+    spyOnAllFunctions(takeoffAuditTrailGridToolbarHelperService);
 
     takeoffOrchestratorFacade = MockService(TakeoffOrchestratorFacade, {
       deleteTakeoffInformation$: EMPTY,
@@ -1360,10 +1361,9 @@ describe('TakeoffAuditTrailGridComponent', () => {
       },
     ].forEach((testcase) => {
       it('should be enable or disable according to selection', () => {
-        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
-        const toolbarHelper = TestBed.inject(TakeoffAuditTrailGridToolbarHelperService);
+        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));        
         jest
-          .spyOn(toolbarHelper, 'allowDuplicate')
+          .spyOn(takeoffAuditTrailGridToolbarHelperService, 'allowDuplicate')
           .mockReturnValueOnce('InvalidSelectionForDuplicate') // empty selection (default)
           .mockReturnValueOnce('ValidSelectionForDuplicate') // multiple rows without typical
           .mockReturnValueOnce('InvalidSelectionForDuplicate') // multiple rows with typical
@@ -1394,20 +1394,21 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
     [
       {
-        selectedRowsData: [{ id: '1', catalog: Catalog.Assemblies }],
+        selectedRowsData: [{ id: '1', catalog: Catalog.Assemblies } as EstimateLineItem],
       },
       {
         selectedRowsData: [
-          { id: '1', catalog: Catalog.Assemblies },
-          { id: '2', catalog: Catalog.ItemLibrary },
+          { id: '1', catalog: Catalog.Assemblies } as EstimateLineItem,
+          { id: '2', catalog: Catalog.ItemLibrary } as EstimateLineItem,
         ],
       },
     ].forEach((testcase) => {
       it('should enable duplicate button and provide specific translated tooltip when selected rows are valid for duplicate', () => {
         const translateService = TestBed.inject(TranslocoService);
-        const translateSpy = jest.spyOn(translateService, 'translate');
-        const toolbarHelper = TestBed.inject(TakeoffAuditTrailGridToolbarHelperService);
-        jest.spyOn(toolbarHelper, 'allowDuplicate').mockReturnValue('ValidSelectionForDuplicate' as any);
+        const translateSpy = jest.spyOn(translateService, 'translate');        
+        jest
+          .spyOn(takeoffAuditTrailGridToolbarHelperService, 'allowDuplicate')
+          .mockReturnValue('ValidSelectionForDuplicate');
         initComponent();
 
         const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'duplicate');
@@ -1433,8 +1434,9 @@ describe('TakeoffAuditTrailGridComponent', () => {
       it('should disable duplicate button and provide specific translated tooltip when selected rows contain typicals', () => {
         const translateService = TestBed.inject(TranslocoService);
         const translateSpy = jest.spyOn(translateService, 'translate');
-        const toolbarHelper = TestBed.inject(TakeoffAuditTrailGridToolbarHelperService);
-        jest.spyOn(toolbarHelper, 'allowDuplicate').mockReturnValue('InvalidSelectionForDuplicate');
+        jest
+          .spyOn(takeoffAuditTrailGridToolbarHelperService, 'allowDuplicate')
+          .mockReturnValue('InvalidSelectionForDuplicate');
         initComponent();
 
         const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'duplicate');
@@ -1449,8 +1451,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
     it('should disable duplicate button and provide specific translated tooltip when no rows are selected', () => {
       const translateService = TestBed.inject(TranslocoService);
       const translateSpy = jest.spyOn(translateService, 'translate');
-      const toolbarHelper = TestBed.inject(TakeoffAuditTrailGridToolbarHelperService);
-      jest.spyOn(toolbarHelper, 'allowDuplicate').mockReturnValue('DisableDuplicateButton');
+      jest.spyOn(takeoffAuditTrailGridToolbarHelperService, 'allowDuplicate').mockReturnValue('DisableDuplicateButton');
       initComponent();
 
       const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'duplicate');
@@ -1770,9 +1771,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
       },
     ].forEach((testcase) => {
       it(`should provide a translated tooltip of replace button`, () => {
-        const takeoffAudtiTrailGridToolbarHelperService = TestBed.inject(TakeoffAuditTrailGridToolbarHelperService);
         jest
-          .spyOn(takeoffAudtiTrailGridToolbarHelperService, 'getReplaceButtonTooltip')
+          .spyOn(takeoffAuditTrailGridToolbarHelperService, 'getReplaceButtonTooltip')
           .mockImplementation((selectedRows) => {
             if (selectedRows === testcase.selectedRowsData) {
               return testcase.tooltip;
@@ -1823,9 +1823,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
       },
     ].forEach((testcase) => {
       it('should handle a disabled state of replace button', () => {
-        const takeoffAudtiTrailGridToolbarHelperService = TestBed.inject(TakeoffAuditTrailGridToolbarHelperService);
         jest
-          .spyOn(takeoffAudtiTrailGridToolbarHelperService, 'isReplaceButtonDisabled')
+          .spyOn(takeoffAuditTrailGridToolbarHelperService, 'isReplaceButtonDisabled')
           .mockImplementation((selectedRows) => {
             if (selectedRows === testcase.selectedRowsData) {
               return testcase.disabled;
@@ -2104,8 +2103,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       },
     ].forEach((testcase) => {
       it(`should be disabled if ${testcase.message}`, () => {
-        const toolbarHelper = TestBed.inject(TakeoffAuditTrailGridToolbarHelperService);
-        jest.spyOn(toolbarHelper, 'isUnlinkButtonDisabled').mockReturnValue(true);
+        jest.spyOn(takeoffAuditTrailGridToolbarHelperService, 'isUnlinkButtonDisabled').mockReturnValue(true);
         const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
         fixture.detectChanges();
 
@@ -2132,8 +2130,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       },
     ].forEach((testcase) => {
       it(`should be enabled if ${testcase.message}`, () => {
-        const toolbarHelper = TestBed.inject(TakeoffAuditTrailGridToolbarHelperService);
-        jest.spyOn(toolbarHelper, 'isUnlinkButtonDisabled').mockReturnValue(false);
+        jest.spyOn(takeoffAuditTrailGridToolbarHelperService, 'isUnlinkButtonDisabled').mockReturnValue(false);
         const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
         fixture.detectChanges();
 
@@ -2152,8 +2149,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
     });
 
     it('should be disabled if row has origin Automatic', () => {
-      const toolbarHelper = TestBed.inject(TakeoffAuditTrailGridToolbarHelperService);
-      jest.spyOn(toolbarHelper, 'isUnlinkButtonDisabled').mockReturnValue(true);
+      jest.spyOn(takeoffAuditTrailGridToolbarHelperService, 'isUnlinkButtonDisabled').mockReturnValue(true);
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       fixture.detectChanges();
 
@@ -2241,8 +2237,9 @@ describe('TakeoffAuditTrailGridComponent', () => {
       },
     ].forEach((testcase) => {
       it(`should be ${testcase.state}`, () => {
-        const toolbarHelper = TestBed.inject(TakeoffAuditTrailGridToolbarHelperService);
-        jest.spyOn(toolbarHelper, 'isUnlinkButtonVisible').mockReturnValue(testcase.visible);
+        jest
+          .spyOn(takeoffAuditTrailGridToolbarHelperService, 'isUnlinkButtonVisible')
+          .mockReturnValue(testcase.visible);
         const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
         const component = fixture.componentInstance;
         component.hasGraphicalTakeoff = testcase.hasGraphicalTakeoff;
@@ -2613,8 +2610,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       },
     ].forEach((testcase) => {
       it(`should be disabled if ${testcase.message}`, () => {
-        const toolbarHelper = TestBed.inject(TakeoffAuditTrailGridToolbarHelperService);
-        jest.spyOn(toolbarHelper, 'isLinkButtonDisabled').mockReturnValue(true);
+        jest.spyOn(takeoffAuditTrailGridToolbarHelperService, 'isLinkButtonDisabled').mockReturnValue(true);
         const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
         fixture.detectChanges();
 
@@ -2641,8 +2637,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       },
     ].forEach((testcase) => {
       it(`should be enabled if ${testcase.message}`, () => {
-        const toolbarHelper = TestBed.inject(TakeoffAuditTrailGridToolbarHelperService);
-        jest.spyOn(toolbarHelper, 'isLinkButtonDisabled').mockReturnValue(false);
+        jest.spyOn(takeoffAuditTrailGridToolbarHelperService, 'isLinkButtonDisabled').mockReturnValue(false);
         const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
         fixture.detectChanges();
 
@@ -2735,8 +2730,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       },
     ].forEach((testcase) => {
       it(`should be ${testcase.state}`, () => {
-        const toolbarHelper = TestBed.inject(TakeoffAuditTrailGridToolbarHelperService);
-        jest.spyOn(toolbarHelper, 'isLinkButtonVisible').mockReturnValue(testcase.visible);
+        jest.spyOn(takeoffAuditTrailGridToolbarHelperService, 'isLinkButtonVisible').mockReturnValue(testcase.visible);
         const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
         const component = fixture.componentInstance;
         component.hasGraphicalTakeoff = testcase.hasGraphicalTakeoff;
@@ -3296,9 +3290,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
       { selectedRows: [{ catalog: Catalog.TopazComponent }], disabled: true },
     ].forEach((testcase) => {
       it('should disable the editAssemblyDesignationOrTypical button based on selected rows', () => {
-        const takeoffAudtiTrailGridToolbarHelperService = TestBed.inject(TakeoffAuditTrailGridToolbarHelperService);
         jest
-          .spyOn(takeoffAudtiTrailGridToolbarHelperService, 'isEditButtonDisabled')
+          .spyOn(takeoffAuditTrailGridToolbarHelperService, 'isEditButtonDisabled')
           .mockImplementation((selectedRows) => {
             if (selectedRows === testcase.selectedRows) {
               return testcase.disabled;
@@ -3376,9 +3369,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
           }
           return signal(true);
         });
-        const takeoffAudtiTrailGridToolbarHelperService = TestBed.inject(TakeoffAuditTrailGridToolbarHelperService);
         jest
-          .spyOn(takeoffAudtiTrailGridToolbarHelperService, 'getEditButtonTooltip')
+          .spyOn(takeoffAuditTrailGridToolbarHelperService, 'getEditButtonTooltip')
           .mockImplementation((selectedRows, isTypicalsEnabled, isDesignationsEnabled) => {
             if (
               selectedRows === testcase.selectedRows &&
@@ -3645,8 +3637,9 @@ describe('TakeoffAuditTrailGridComponent', () => {
       },
     ].forEach((testcase) => {
       it(`should be ${testcase.expectedDisabled ? 'disabled' : 'enabled'} when ${testcase.state}`, () => {
-        const toolbarHelper = TestBed.inject(TakeoffAuditTrailGridToolbarHelperService);
-        jest.spyOn(toolbarHelper, 'allowChangeWorkBreakdown').mockReturnValue(testcase.toolbarHelperReturn as any);
+        jest
+          .spyOn(takeoffAuditTrailGridToolbarHelperService, 'allowChangeWorkBreakdown')
+          .mockReturnValue(testcase.toolbarHelperReturn as any);
         initComponent();
 
         const changeWorkBreakdownsButton = component.gridOptions.toolbarOptions.items.find(
@@ -3687,8 +3680,9 @@ describe('TakeoffAuditTrailGridComponent', () => {
       it(`should provide a translated tooltip text when ${testcase.state}`, () => {
         const translateService = TestBed.inject(TranslocoService);
         const translateSpy = jest.spyOn(translateService, 'translate');
-        const toolbarHelper = TestBed.inject(TakeoffAuditTrailGridToolbarHelperService);
-        jest.spyOn(toolbarHelper, 'allowChangeWorkBreakdown').mockReturnValue(testcase.toolbarHelperReturn as any);
+        jest
+          .spyOn(takeoffAuditTrailGridToolbarHelperService, 'allowChangeWorkBreakdown')
+          .mockReturnValue(testcase.toolbarHelperReturn as any);
         initComponent();
 
         const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'changeWorkBreakdowns');
