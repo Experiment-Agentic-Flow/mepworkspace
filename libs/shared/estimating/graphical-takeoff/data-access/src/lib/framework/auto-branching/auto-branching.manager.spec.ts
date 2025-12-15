@@ -350,5 +350,65 @@ describe('AutoBranchingManager', () => {
         );
       });
     });
+
+    it('should prefer pathway route when lengths are similar (within tolerance)', () => {
+      const counts = [
+        { annotations: [{ groupType: AnnotationGroupType.lengthTakeoff, id: 'endpoint', left: 100, top: 100 }] },
+        { annotations: [{ groupType: AnnotationGroupType.lengthTakeoff, id: 'start', left: 0, top: 0 }] },
+      ] as AnnotationGroup[];
+
+      const pathwayPoints = [
+        { x: 0, y: 0 },
+        { x: 50, y: 50 },
+        { x: 100, y: 100 },
+      ];
+      const orthogonalPoints = [
+        { x: 0, y: 0 },
+        { x: 100, y: 100 },
+      ];
+
+      jest.spyOn(annotationsApi, 'annotationGroups').mockImplementation(signal(counts));
+      jest.spyOn(autoBranchingProcessor, 'generateRoutesPerStartPoints').mockReturnValue([
+        [
+          { startPointCoords: { x: 0, y: 0 }, length: 100, pathwayId: 'pathway-1', points: pathwayPoints },
+          { startPointCoords: { x: 0, y: 0 }, length: 99.5, pathwayId: undefined, points: orthogonalPoints },
+        ],
+      ]);
+
+      TestBed.inject(AutoBranchingManager).connectPointsToEndpoint(['start'], 'endpoint', { x: 0, y: 0 });
+
+      expect(lengthTakeoffProcessor.createGroup).toHaveBeenCalledTimes(1);
+      expect(lengthTakeoffProcessor.createGroup).toHaveBeenCalledWith(pathwayPoints, 'pending');
+    });
+
+    it('should prefer orthogonal route when significantly shorter than pathway', () => {
+      const counts = [
+        { annotations: [{ groupType: AnnotationGroupType.lengthTakeoff, id: 'endpoint', left: 100, top: 100 }] },
+        { annotations: [{ groupType: AnnotationGroupType.lengthTakeoff, id: 'start', left: 0, top: 0 }] },
+      ] as AnnotationGroup[];
+
+      const pathwayPoints = [
+        { x: 0, y: 0 },
+        { x: 50, y: 50 },
+        { x: 100, y: 100 },
+      ];
+      const orthogonalPoints = [
+        { x: 0, y: 0 },
+        { x: 100, y: 100 },
+      ];
+
+      jest.spyOn(annotationsApi, 'annotationGroups').mockImplementation(signal(counts));
+      jest.spyOn(autoBranchingProcessor, 'generateRoutesPerStartPoints').mockReturnValue([
+        [
+          { startPointCoords: { x: 0, y: 0 }, length: 100, pathwayId: 'pathway-1', points: pathwayPoints },
+          { startPointCoords: { x: 0, y: 0 }, length: 95, pathwayId: undefined, points: orthogonalPoints },
+        ],
+      ]);
+
+      TestBed.inject(AutoBranchingManager).connectPointsToEndpoint(['start'], 'endpoint', { x: 0, y: 0 });
+
+      expect(lengthTakeoffProcessor.createGroup).toHaveBeenCalledTimes(1);
+      expect(lengthTakeoffProcessor.createGroup).toHaveBeenCalledWith(orthogonalPoints, 'pending');
+    });
   });
 });
