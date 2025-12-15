@@ -54,9 +54,6 @@ export class NoteAnnotationToolHandler extends CanvasToolHandler {
 
     this.utilities.moveToMainCanvas(this.note);
     this.annotationSaveProcessor.saveAnnotationObjects([this.note], {
-      isNew: true,
-      notify: true,
-      context: null,
       actionType: ActionType.createGroup,
     });
     this.resetToolState();

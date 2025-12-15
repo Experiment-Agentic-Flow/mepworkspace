@@ -1,13 +1,13 @@
 import { TestBed } from '@angular/core/testing';
-import { provideMockStore, MockStore } from '@ngrx/store/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { Observable, ReplaySubject } from 'rxjs';
-import { DataAccessFacade } from './facade';
-import * as DataAccessActions from './actions';
-import { fabQuery } from './selectors';
-import { Project, ProjectStatus, ProjectPriority } from '../models/project.model';
-import { User } from '../models/user.model';
+import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import { ReplaySubject } from 'rxjs';
+import { Project, ProjectPriority, ProjectStatus } from '../models/project.model';
 import { Task } from '../models/task.model';
+import { User } from '../models/user.model';
+import * as DataAccessActions from './actions';
+import { DataAccessFacade } from './facade';
+import { fabQuery } from './selectors';
 
 describe('DataAccessFacade', () => {
   let facade: DataAccessFacade;
@@ -92,11 +92,7 @@ describe('DataAccessFacade', () => {
     actions$ = new ReplaySubject<any>(1);
 
     TestBed.configureTestingModule({
-      providers: [
-        DataAccessFacade,
-        provideMockStore({ initialState }),
-        provideMockActions(() => actions$),
-      ],
+      providers: [DataAccessFacade, provideMockStore({ initialState }), provideMockActions(() => actions$)],
     });
 
     facade = TestBed.inject(DataAccessFacade);
@@ -204,33 +200,25 @@ describe('DataAccessFacade', () => {
     it('should dispatch getSampleStrings action', () => {
       facade.getSampleStrings();
 
-      expect(store.dispatch).toHaveBeenCalledWith(
-        DataAccessActions.getSampleStrings()
-      );
+      expect(store.dispatch).toHaveBeenCalledWith(DataAccessActions.getSampleStrings());
     });
 
     it('should dispatch getProjects action', () => {
       facade.getProjects();
 
-      expect(store.dispatch).toHaveBeenCalledWith(
-        DataAccessActions.getProjects()
-      );
+      expect(store.dispatch).toHaveBeenCalledWith(DataAccessActions.getProjects());
     });
 
     it('should dispatch getUsers action', () => {
       facade.getUsers();
 
-      expect(store.dispatch).toHaveBeenCalledWith(
-        DataAccessActions.getUsers()
-      );
+      expect(store.dispatch).toHaveBeenCalledWith(DataAccessActions.getUsers());
     });
 
     it('should dispatch getTasks action', () => {
       facade.getTasks();
 
-      expect(store.dispatch).toHaveBeenCalledWith(
-        DataAccessActions.getTasks()
-      );
+      expect(store.dispatch).toHaveBeenCalledWith(DataAccessActions.getTasks());
     });
 
     it('should dispatch createProject action with project data', () => {
@@ -244,9 +232,22 @@ describe('DataAccessFacade', () => {
 
       facade.createProject(newProject);
 
-      expect(store.dispatch).toHaveBeenCalledWith(
-        DataAccessActions.createProject({ project: newProject })
-      );
+      expect(store.dispatch).toHaveBeenCalledWith(DataAccessActions.createProject({ project: newProject }));
+    });
+
+    it('should dispatch deleteProject action with project data', () => {
+      const projectToDelete: Project = {
+        id: '1',
+        name: 'Project to Delete',
+        location: 'San Francisco',
+        startDate: new Date('2024-01-01'),
+        status: ProjectStatus.Active,
+        priority: ProjectPriority.Low,
+      } as Project;
+
+      facade.deleteProject(projectToDelete);
+
+      expect(store.dispatch).toHaveBeenCalledWith(DataAccessActions.deleteProject({ project: projectToDelete }));
     });
   });
 
@@ -265,9 +266,7 @@ describe('DataAccessFacade', () => {
         done();
       });
 
-      actions$.next(
-        DataAccessActions.createProjectSuccess({ project: createdProject })
-      );
+      actions$.next(DataAccessActions.createProjectSuccess({ project: createdProject }));
     });
 
     it('should emit when createProjectFailure action is dispatched', (done) => {
@@ -402,9 +401,7 @@ describe('DataAccessFacade', () => {
 
       facade.createProject(newProject);
 
-      expect(store.dispatch).toHaveBeenCalledWith(
-        DataAccessActions.createProject({ project: newProject })
-      );
+      expect(store.dispatch).toHaveBeenCalledWith(DataAccessActions.createProject({ project: newProject }));
 
       const createdProject: Project = {
         id: '10',
@@ -414,9 +411,7 @@ describe('DataAccessFacade', () => {
         priority: ProjectPriority.Medium,
       } as Project;
 
-      actions$.next(
-        DataAccessActions.createProjectSuccess({ project: createdProject })
-      );
+      actions$.next(DataAccessActions.createProjectSuccess({ project: createdProject }));
 
       setTimeout(() => {
         expect(successEmitted).toBe(true);
@@ -431,18 +426,25 @@ describe('DataAccessFacade', () => {
       facade.getTasks();
 
       expect(store.dispatch).toHaveBeenCalledTimes(4);
-      expect(store.dispatch).toHaveBeenCalledWith(
-        DataAccessActions.getSampleStrings()
-      );
-      expect(store.dispatch).toHaveBeenCalledWith(
-        DataAccessActions.getProjects()
-      );
-      expect(store.dispatch).toHaveBeenCalledWith(
-        DataAccessActions.getUsers()
-      );
-      expect(store.dispatch).toHaveBeenCalledWith(
-        DataAccessActions.getTasks()
-      );
+      expect(store.dispatch).toHaveBeenCalledWith(DataAccessActions.getSampleStrings());
+      expect(store.dispatch).toHaveBeenCalledWith(DataAccessActions.getProjects());
+      expect(store.dispatch).toHaveBeenCalledWith(DataAccessActions.getUsers());
+      expect(store.dispatch).toHaveBeenCalledWith(DataAccessActions.getTasks());
+    });
+
+    it('should handle complete project deletion workflow', () => {
+      const projectToDelete: Project = {
+        id: '99',
+        name: 'Project to Delete',
+        location: 'Miami',
+        startDate: new Date('2024-01-01'),
+        status: ProjectStatus.Active,
+        priority: ProjectPriority.Medium,
+      } as Project;
+
+      facade.deleteProject(projectToDelete);
+
+      expect(store.dispatch).toHaveBeenCalledWith(DataAccessActions.deleteProject({ project: projectToDelete }));
     });
   });
 });

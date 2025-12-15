@@ -36,7 +36,6 @@ import {
   deleteAnnotationGroupsByItemIdsFromTypicalSuccess,
   deleteAnnotationGroupsByItemIdsSuccess,
   deleteLinkedViewAnnotationsSuccess,
-  deleteTakeoffSuccess,
   discardPendingAnnotationGroup,
   discardPendingAnnotationGroupsByMultiPageId,
   loadDrawingAnnotations,
@@ -833,7 +832,6 @@ export function annotationsReducer(
       };
       break;
     }
-    case deleteTakeoffSuccess.type:
     case AnnotationCommands.syncDeletedAnnotationGroups.type: {
       const annotationGroups = state.annotationGroups.filter(
         (group) =>

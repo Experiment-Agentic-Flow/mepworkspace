@@ -2,6 +2,7 @@ Feature: GraphicalTakeOff_CustomItem
 
 Tests for Graphical TakeOff of Custom Item
 
+@p1
 Scenario: Graphical TakeOff a count based Custom item
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a project, estimate and uploads a multipage drawing
@@ -52,6 +53,7 @@ Examples:
   | regionIndustry |
   | USElec         |
 
+@p1
 Scenario: Undo Graphical TakeOff for a length based Custom item
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a project, estimate and uploads a multipage drawing

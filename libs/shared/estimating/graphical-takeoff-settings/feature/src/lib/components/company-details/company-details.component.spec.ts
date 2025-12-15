@@ -1330,4 +1330,74 @@ describe('CompanyDetailsComponent', () => {
       expect(component.isLoadingCompanyDetails()).toBe(false);
     });
   });
+
+  describe('companyDetailsError effect', () => {
+    it('should call patchForm and mark form as pristine when companyDetailsError signal has an error', () => {
+      applicationSettingsApi.companyDetails as ReturnType<typeof signal<CompanyDetails>>;
+      const errorSignal = applicationSettingsApi.companyDetailsError as ReturnType<typeof signal<Error | null>>;
+      const patchFormSpy = jest.spyOn(component, 'patchForm');
+      const markAsPristineSpy = jest.spyOn(component.companyDetailsForm, 'markAsPristine');
+
+      component.companyDetailsForm.markAsDirty();
+      expect(component.companyDetailsForm.dirty).toBe(true);
+
+      // Trigger the error signal
+      errorSignal.set(new Error('Failed to load company details'));
+      fixture.detectChanges();
+
+      expect(patchFormSpy).toHaveBeenCalled();
+      expect(markAsPristineSpy).toHaveBeenCalled();
+      expect(component.companyDetailsForm.pristine).toBe(true);
+    });
+
+    it('should not call patchForm when companyDetailsError signal is null', () => {
+      const errorSignal = applicationSettingsApi.companyDetailsError as ReturnType<typeof signal<Error | null>>;
+      const patchFormSpy = jest.spyOn(component, 'patchForm');
+
+      errorSignal.set(null);
+      fixture.detectChanges();
+
+      patchFormSpy.mockClear();
+
+      // Trigger again with null
+      errorSignal.set(null);
+      fixture.detectChanges();
+
+      expect(patchFormSpy).not.toHaveBeenCalled();
+    });
+
+    it('should restore form values from companyDetailsModel when error occurs', () => {
+      const companyDetailsSignal = applicationSettingsApi.companyDetails as ReturnType<typeof signal<CompanyDetails>>;
+      const errorSignal = applicationSettingsApi.companyDetailsError as ReturnType<typeof signal<Error | null>>;
+
+      companyDetailsSignal.set({
+        id: '999',
+        tenant: 'test-tenant',
+        companyName: 'Original Company',
+        addressLine1: '999 Original St',
+        addressLine2: 'Suite 999',
+        city: 'Original City',
+        stateProvince: 'Original State',
+        postalCode: '99999',
+        country: 'CA',
+      });
+
+      // User changes
+      component.companyDetailsForm.patchValue({
+        companyName: 'Modified Company',
+        addressLine1: 'Modified Address',
+      });
+      component.companyDetailsForm.markAsDirty();
+
+      // Trigger error
+      errorSignal.set(new Error('Save failed'));
+      fixture.detectChanges();
+
+      // Verify form was restored to original values
+      expect(component.companyDetailsForm.get('companyName')?.value).toBe('Original Company');
+      expect(component.companyDetailsForm.get('addressLine1')?.value).toBe('999 Original St');
+      expect(component.companyDetailsForm.get('addressLine2')?.value).toBe('Suite 999');
+      expect(component.companyDetailsForm.pristine).toBe(true);
+    });
+  });
 });
