@@ -63,11 +63,11 @@
                 </label>
               </div>
               <div class="checkbox-group">
-                @for (item of duplicateOptions; track item; let i = $index) {
+                @for (item of duplicateOptions; track item.controlId; let i = $index) {
                   <div class="form-group">
                     <input
                       type="checkbox"
-                      formControlName="{{ item.controlId }}"
+                      [formControlName]="item.controlId"
                       id="{{ item.controlId }}"
                       class="theme-checkbox"
                       (change)="onCheckboxChange()"
