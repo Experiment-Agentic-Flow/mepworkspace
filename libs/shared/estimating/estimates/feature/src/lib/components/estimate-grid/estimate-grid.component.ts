@@ -13,7 +13,7 @@ import {
 } from '@angular/core';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate, EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
-import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
   MEPToolbarItem,
@@ -33,7 +33,7 @@ import { map, takeUntil } from 'rxjs/operators';
   selector: 'mep-estimate-grid',
   templateUrl: './estimate-grid.component.html',
   styleUrls: ['./estimate-grid.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class EstimateGridComponent implements OnChanges, OnDestroy {
   @Input() gridOptions: MEPGridOptions;
@@ -204,7 +204,19 @@ export class EstimateGridComponent implements OnChanges, OnDestroy {
   }
 
   private deleteEstimate(estimate: Estimate) {
-    const deleteDialog = this.dialogService.deleteConfirmation();
+    const deleteTitleAndBtnTranslation = this.translocoService.translate(
+      `mepEstimates.estimates.grid.deleteConfirmation`
+    );
+    const dialogOptions = createDialogOptions({
+      title: deleteTitleAndBtnTranslation,
+      message: this.translocoService.translate(`mepEstimates.estimates.grid.deleteConfirmationMessage`),
+      primaryButtonText: deleteTitleAndBtnTranslation,
+      secondaryButtonText: this.translocoService.translate(`mepEstimates.cancel`),
+      dialogWidth: '380px',
+      useInnerHTML: true,
+      wrapperClass: 'delete-items-dialog',
+    });
+    const deleteDialog = this.dialogService.deleteConfirmation(dialogOptions);
 
     deleteDialog.afterClosed$.subscribe((dialogResult) => {
       if (dialogResult) {

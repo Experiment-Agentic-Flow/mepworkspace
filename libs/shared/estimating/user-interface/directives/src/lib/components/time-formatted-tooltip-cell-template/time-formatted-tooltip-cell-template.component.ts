@@ -12,9 +12,11 @@ import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/sha
       'cell-value-manually-changed': isCellManuallyChanged(cell)
     }"
     mepTimeFormattedTooltip
+    mepCellNotification
     [cellValue]="cell.value"
     [gridRowData]="cell.data"
     [unitPropertyPath]="getUnitPath(cell.column)"
+    [notificationOption]="showCellNotification(cell)"
   >
     {{ cell.text | translocoDecimal: { minimumFractionDigits: 3, maximumFractionDigits: 3 } }}
   </div>`,

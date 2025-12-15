@@ -26,6 +26,7 @@ Examples:
   | USElec         |
 
 
+@p1
   Scenario: Edit quantity of a LnC Assembly in Fullscreen
 	Given the estimator for <regionIndustry> has logged in
   And the estimator creates a project, estimate and clicks the takeoff without drawings button
@@ -38,6 +39,7 @@ Examples:
   | USElec         |
 
 
+@p1
   Scenario: Edit How Many Count Only Assembly in Fullscreen
 	Given the estimator for <regionIndustry> has logged in
   And the estimator creates a project, estimate and clicks the takeoff without drawings button

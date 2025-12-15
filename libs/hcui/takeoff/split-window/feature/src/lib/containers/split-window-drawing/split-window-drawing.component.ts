@@ -297,7 +297,7 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
         }).multiDrawingLink.allCounts[0].revisionId
       : annotationGroup.drawingId;
 
-    const groupQuantities = this.annotationQuantityProcessor.getGroupQuantities(annotationGroup);
+    const groupQuantities = this.annotationQuantityProcessor.getMeasurementQuantities(annotationGroup);
 
     this.splitWindowDrawingFacade.linkLineItemAnnotation({
       estimateLineItemId: this.selectedLineItemId,

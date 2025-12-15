@@ -350,7 +350,8 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
     const continuedRun = multiPageRunInfo?.groupType === AnnotationGroupType.lengthTakeoff;
 
     //count the final group of objects for saving
-    const groupCount = this.annotationQuantityProcessor.getQuantities(this.objectsToSave);
+    const annotationGroup = this.fabricAnnotationConverter.toAnnotationGroups(this.objectsToSave)[0];
+    const groupCount = this.annotationQuantityProcessor.getIndividualGroupQuantities(annotationGroup);
     const drawingCounts = (continuedRun && cloneDeep(multiPageRunInfo.drawingCounts)) || [];
 
     //if continued run from previous page add a drawingCount to the first point

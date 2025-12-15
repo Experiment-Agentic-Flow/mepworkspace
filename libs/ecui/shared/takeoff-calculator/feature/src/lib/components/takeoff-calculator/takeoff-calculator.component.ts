@@ -1092,7 +1092,8 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     if (this.editingExistingPass) {
       let formulaId = this.passTable.currentPass.formulaId;
       if (formulaId) {
-        result = this.formulaRepository.getById(formulaId);
+        // Recreate the autoformula if needed
+        result = this.getFormulaById(formulaId);
       } else {
         const formula = this.createAutoFormulaFromUnit(this.passTable.currentPass.result.unit);
         result = of(formula);        

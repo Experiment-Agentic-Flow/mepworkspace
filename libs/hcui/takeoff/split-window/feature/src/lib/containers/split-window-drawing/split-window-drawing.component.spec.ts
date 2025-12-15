@@ -929,7 +929,7 @@ describe('SplitWindowDrawingComponent', () => {
               };
             }>
           ).next(selectedLineItemToBeLinked);
-          jest.spyOn(annotationQuantityProcessor, 'getGroupQuantities').mockReturnValue(groupQuantities);
+          jest.spyOn(annotationQuantityProcessor, 'getMeasurementQuantities').mockReturnValue(groupQuantities);
 
           initComponent();
 
@@ -940,7 +940,7 @@ describe('SplitWindowDrawingComponent', () => {
           expect(component.isSpinnerVisible).toEqual(true);
         });
 
-        it('should call getGroupQuantities with selectedAnnotationGroup', () => {
+        it('should call getMeasurementQuantities with selectedAnnotationGroup', () => {
           const groupQuantities = {
             countedCount: 3,
             countedLength: 3.5,
@@ -975,7 +975,7 @@ describe('SplitWindowDrawingComponent', () => {
               };
             }>
           ).next(selectedLineItemToBeLinked);
-          jest.spyOn(annotationQuantityProcessor, 'getGroupQuantities').mockReturnValue(groupQuantities);
+          jest.spyOn(annotationQuantityProcessor, 'getMeasurementQuantities').mockReturnValue(groupQuantities);
 
           initComponent();
 
@@ -983,7 +983,7 @@ describe('SplitWindowDrawingComponent', () => {
             annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$ as Subject<AnnotationGroupPersistenceData>
           ).next({ groupsToSave: [annotationGroup] } as AnnotationGroupPersistenceData);
 
-          expect(annotationQuantityProcessor.getGroupQuantities).toHaveBeenCalledWith(annotationGroup);
+          expect(annotationQuantityProcessor.getMeasurementQuantities).toHaveBeenCalledWith(annotationGroup);
         });
 
         it('should call linkLineItemAnnotation from splitWindowDrawingFacade for a non-MPR item', () => {
@@ -1021,7 +1021,7 @@ describe('SplitWindowDrawingComponent', () => {
               };
             }>
           ).next(selectedLineItemToBeLinked);
-          jest.spyOn(annotationQuantityProcessor, 'getGroupQuantities').mockReturnValue(groupQuantities);
+          jest.spyOn(annotationQuantityProcessor, 'getMeasurementQuantities').mockReturnValue(groupQuantities);
 
           initComponent();
 
@@ -1076,7 +1076,7 @@ describe('SplitWindowDrawingComponent', () => {
               };
             }>
           ).next(selectedLineItemToBeLinked);
-          jest.spyOn(annotationQuantityProcessor, 'getGroupQuantities').mockReturnValue(groupQuantities);
+          jest.spyOn(annotationQuantityProcessor, 'getMeasurementQuantities').mockReturnValue(groupQuantities);
 
           initComponent();
 
@@ -1106,7 +1106,7 @@ describe('SplitWindowDrawingComponent', () => {
             countedCount: 3,
             countedLength: 5.5,
           } as Quantities;
-          jest.spyOn(annotationQuantityProcessor, 'getGroupQuantities').mockReturnValue(groupQuantities);
+          jest.spyOn(annotationQuantityProcessor, 'getMeasurementQuantities').mockReturnValue(groupQuantities);
 
           const selectedAnnotationGroup = {
             id: 'annotationGroupId',
@@ -1172,7 +1172,7 @@ describe('SplitWindowDrawingComponent', () => {
             countedCount: 2,
             countedLength: 3.5,
           } as Quantities;
-          jest.spyOn(annotationQuantityProcessor, 'getGroupQuantities').mockReturnValue(groupQuantities);
+          jest.spyOn(annotationQuantityProcessor, 'getMeasurementQuantities').mockReturnValue(groupQuantities);
 
           const selectedAnnotationGroup = {
             id: 'annotationGroupId',
@@ -1228,7 +1228,7 @@ describe('SplitWindowDrawingComponent', () => {
             countedCount: 1,
             countedLength: 1.0,
           } as Quantities;
-          jest.spyOn(annotationQuantityProcessor, 'getGroupQuantities').mockReturnValue(groupQuantities);
+          jest.spyOn(annotationQuantityProcessor, 'getMeasurementQuantities').mockReturnValue(groupQuantities);
 
           initComponent();
 
@@ -1281,7 +1281,7 @@ describe('SplitWindowDrawingComponent', () => {
             countedCount: 3,
             countedLength: 3.5,
           } as Quantities;
-          jest.spyOn(annotationQuantityProcessor, 'getGroupQuantities').mockReturnValue(groupQuantities);
+          jest.spyOn(annotationQuantityProcessor, 'getMeasurementQuantities').mockReturnValue(groupQuantities);
 
           const linkedAnnotationGroupsPersistenceRequiresHandling$ =
             annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$ as Subject<AnnotationGroupPersistenceData>;

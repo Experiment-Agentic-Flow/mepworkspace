@@ -47,9 +47,7 @@ describe('SharedGraphicalTakeoff Selectors', () => {
         areAnnotationsHidden: false,
         takeoffInProgress: {} as TakeoffInProgress,
         multiPageRunInfo: {} as MultiPageRunInfo,
-        selectionRectangles: [
-          { id: '123456' } as any
-        ]
+        selectionRectangles: [{ id: '123456' } as any],
       },
     };
   });
@@ -75,22 +73,22 @@ describe('SharedGraphicalTakeoff Selectors', () => {
     expect(result).toBe(true);
   });
 
-   it('getSelectionRectangles() should return the list of selection rectangles', () => {
+  it('getSelectionRectangles() should return the list of selection rectangles', () => {
     const result = SharedGraphicalTakeoffSelectors.getSelectionRectangles(state);
-    expect(result).toEqual([{id: '123456'}]);
+    expect(result).toEqual([{ id: '123456' }]);
   });
 
-   it('getSelectionRectangleInProgress() should return the selection rectangle that currently has a status of inProgress', () => {
+  it('getSelectionRectangleInProgress() should return the selection rectangle that currently has a status of inProgress', () => {
     const newState = {
-      [SHARED_GRAPHICAL_TAKEOFF_FEATURE_KEY]:{
+      [SHARED_GRAPHICAL_TAKEOFF_FEATURE_KEY]: {
         ...state,
         selectionRectangles: [
           { id: '123456', status: SelectionRectangleStatus.InProgress } as any,
           { id: '654321', status: SelectionRectangleStatus.Success } as any,
-        ]
-      }
+        ],
+      },
     };
-    
+
     const result = SharedGraphicalTakeoffSelectors.getSelectionRectangleInProgress(newState);
 
     expect(result).toEqual({ id: '123456', status: SelectionRectangleStatus.InProgress });
@@ -171,6 +169,11 @@ describe('SharedGraphicalTakeoff Selectors', () => {
   it('getPointText() should return pointText value', () => {
     const result = SharedGraphicalTakeoffSelectors.getPointText(state);
     expect(result).toEqual(false);
+  });
+
+  it('getLoadedAnnotationGroups() should return loadedAnnotationGroups', () => {
+    const result = SharedGraphicalTakeoffSelectors.getLoadedAnnotationGroups(state);
+    expect(result).toEqual([]);
   });
 
   it('getAreAnnotationsHidden() should return areAnnotationsHidden', () => {
