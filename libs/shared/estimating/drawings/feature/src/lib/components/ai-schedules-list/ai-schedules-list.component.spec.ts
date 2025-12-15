@@ -143,4 +143,237 @@ describe('AiSchedulesListComponent', () => {
     expect(transformed[2].items[0].text).toBe('Unassigned Schedule');
     expect(transformed[2].items.length).toBe(1);
   }));
+
+  // =========================================================================
+  // Test: onSelectionChanged()
+  // =========================================================================
+  describe('onSelectionChanged', () => {
+    it('should emit selected schedule items when tree view selection changes', fakeAsync(() => {
+      // Arrange: Set up the component with mock schedules
+      component.aiSchedules = mockSchedules;
+      tick();
+      fixture.detectChanges();
+
+      // Create mock tree view component with selected nodes
+      const mockChildNode1 = {
+        selected: true,
+        itemData: {
+          data: mockSchedules[1] // A-Schedule (Cat A)
+        }
+      };
+
+      const mockChildNode2 = {
+        selected: true,
+        itemData: {
+          data: mockSchedules[2] // B-Schedule (Cat A)
+        }
+      };
+
+      const mockChildNode3 = {
+        selected: false, // Not selected
+        itemData: {
+          data: mockSchedules[0]
+        }
+      };
+
+      const mockParentNode = {
+        items: [mockChildNode1, mockChildNode2, mockChildNode3]
+      };
+
+      const mockEvent = {
+        component: {
+          getSelectedNodes: jest.fn().mockReturnValue([mockParentNode])
+        }
+      };
+
+      // Spy on the output
+      const emitSpy = jest.spyOn(component.checkedItemsChange, 'emit');
+
+      // Act
+      component.onSelectionChanged(mockEvent);
+
+      // Assert
+      expect(mockEvent.component.getSelectedNodes).toHaveBeenCalled();
+      expect(emitSpy).toHaveBeenCalledWith([mockSchedules[1], mockSchedules[2]]);
+    }));
+
+    it('should emit empty array when no items are selected', () => {
+      const mockEvent = {
+        component: {
+          getSelectedNodes: jest.fn().mockReturnValue([])
+        }
+      };
+
+      const emitSpy = jest.spyOn(component.checkedItemsChange, 'emit');
+
+      component.onSelectionChanged(mockEvent);
+
+      expect(emitSpy).toHaveBeenCalledWith([]);
+    });
+
+    it('should handle nodes without items gracefully', () => {
+      const mockParentNodeWithoutItems = {
+        items: undefined
+      };
+
+      const mockEvent = {
+        component: {
+          getSelectedNodes: jest.fn().mockReturnValue([mockParentNodeWithoutItems])
+        }
+      };
+
+      const emitSpy = jest.spyOn(component.checkedItemsChange, 'emit');
+
+      component.onSelectionChanged(mockEvent);
+
+      expect(emitSpy).toHaveBeenCalledWith([]);
+    });
+
+    it('should only emit selected child nodes', fakeAsync(() => {
+      component.aiSchedules = mockSchedules;
+      tick();
+
+      const mockSelectedChild = {
+        selected: true,
+        itemData: { data: mockSchedules[0] }
+      };
+
+      const mockUnselectedChild = {
+        selected: false,
+        itemData: { data: mockSchedules[1] }
+      };
+
+      const mockParentNode = {
+        items: [mockSelectedChild, mockUnselectedChild]
+      };
+
+      const mockEvent = {
+        component: {
+          getSelectedNodes: jest.fn().mockReturnValue([mockParentNode])
+        }
+      };
+
+      const emitSpy = jest.spyOn(component.checkedItemsChange, 'emit');
+
+      component.onSelectionChanged(mockEvent);
+
+      expect(emitSpy).toHaveBeenCalledWith([mockSchedules[0]]);
+    }));
+
+    it('should handle multiple parent nodes with selected children', fakeAsync(() => {
+      component.aiSchedules = mockSchedules;
+      tick();
+
+      const mockParentNode1 = {
+        items: [
+          { selected: true, itemData: { data: mockSchedules[0] } },
+          { selected: false, itemData: { data: mockSchedules[1] } }
+        ]
+      };
+
+      const mockParentNode2 = {
+        items: [
+          { selected: true, itemData: { data: mockSchedules[2] } },
+          { selected: true, itemData: { data: mockSchedules[3] } }
+        ]
+      };
+
+      const mockEvent = {
+        component: {
+          getSelectedNodes: jest.fn().mockReturnValue([mockParentNode1, mockParentNode2])
+        }
+      };
+
+      const emitSpy = jest.spyOn(component.checkedItemsChange, 'emit');
+
+      component.onSelectionChanged(mockEvent);
+
+      expect(emitSpy).toHaveBeenCalledWith([mockSchedules[0], mockSchedules[2], mockSchedules[3]]);
+    }));
+  });
+
+  // =========================================================================
+  // Test: checkedItemsChange output emission in setter
+  // =========================================================================
+  describe('checkedItemsChange emission', () => {
+    it('should emit all schedules when aiSchedules is set', fakeAsync(() => {
+      const emitSpy = jest.spyOn(component.checkedItemsChange, 'emit');
+
+      component.aiSchedules = mockSchedules;
+      tick();
+
+      expect(emitSpy).toHaveBeenCalledWith(mockSchedules);
+    }));
+
+    it('should not emit when aiSchedules is set to null', () => {
+      const emitSpy = jest.spyOn(component.checkedItemsChange, 'emit');
+
+      component.aiSchedules = null as any;
+
+      expect(emitSpy).not.toHaveBeenCalled();
+    });
+
+    it('should not emit when aiSchedules is set to undefined', () => {
+      const emitSpy = jest.spyOn(component.checkedItemsChange, 'emit');
+
+      component.aiSchedules = undefined as any;
+
+      expect(emitSpy).not.toHaveBeenCalled();
+    });
+
+    it('should emit a copy of the schedules array, not the original', fakeAsync(() => {
+      const emitSpy = jest.spyOn(component.checkedItemsChange, 'emit');
+      const originalSchedules = [...mockSchedules];
+
+      component.aiSchedules = originalSchedules;
+      tick();
+
+      const emittedSchedules = emitSpy.mock.calls[0][0];
+      expect(emittedSchedules).not.toBe(originalSchedules);
+      expect(emittedSchedules).toEqual(originalSchedules);
+    }));
+  });
+
+  // =========================================================================
+  // Test: Edge cases
+  // =========================================================================
+  describe('Edge cases', () => {
+    it('should handle empty schedules array', fakeAsync(() => {
+      component.aiSchedules = [];
+      tick();
+
+      expect(component.treeDataSource()).toEqual([]);
+    }));
+
+    it('should handle schedules with empty category strings', fakeAsync(() => {
+      const schedulesWithEmptyCategory: AISchedule[] = [
+        { id: '5', name: 'Empty Category Schedule', category: '' as any } as AISchedule,
+      ];
+
+      component.aiSchedules = schedulesWithEmptyCategory;
+      tick();
+
+      const result = component.treeDataSource();
+      expect(result.length).toBe(1);
+      expect(result[0].id).toBe('category_uncategorized');
+    }));
+
+    it('should sort schedules alphabetically by name within each category', fakeAsync(() => {
+      const unsortedSchedules: AISchedule[] = [
+        { id: '1', name: 'Z-Schedule', category: ScheduleCategory.communications } as AISchedule,
+        { id: '2', name: 'A-Schedule', category: ScheduleCategory.communications } as AISchedule,
+        { id: '3', name: 'M-Schedule', category: ScheduleCategory.communications } as AISchedule,
+      ];
+
+      component.aiSchedules = unsortedSchedules;
+      tick();
+
+      const result = component.treeDataSource();
+      const commGroup = result.find((c) => c.id === 'category_communications');
+      
+      expect(commGroup?.items[0].text).toBe('A-Schedule');
+      expect(commGroup?.items[1].text).toBe('M-Schedule');
+      expect(commGroup?.items[2].text).toBe('Z-Schedule');
+    }));
+  });
 });

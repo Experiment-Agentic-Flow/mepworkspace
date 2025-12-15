@@ -177,7 +177,8 @@
     "terminalUnits": "Unités terminales",
     "trapsAndDrains": "Siphons et drains",
     "valves": "Vannes",
-    "ventsAndLouvers": "Aérations et persiennes"
+    "ventsAndLouvers": "Aérations et persiennes",
+    "uncategorized": "Non classé"
   },
   "editable": {
     "placeholderName": "Entrer une description",
