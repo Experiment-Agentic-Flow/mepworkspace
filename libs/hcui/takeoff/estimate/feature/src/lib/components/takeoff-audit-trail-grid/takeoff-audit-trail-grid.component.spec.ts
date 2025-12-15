@@ -1146,6 +1146,28 @@ describe('TakeoffAuditTrailGridComponent', () => {
     });
 
     [
+      { dataField: 'netPrice' },
+      { dataField: 'labor' },
+    ].forEach(({ dataField }) => {
+      it(`should prevent editing ${dataField} when the row is an assembly`, () => {
+        const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+        fixture.detectChanges();
+
+        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
+          .componentInstance as MEPGridComponent;
+        const editingEvent = <any>{
+          column: { dataField },
+          cancel: false,
+          data: { isAssembly: true, catalog: Catalog.ItemLibrary },
+        };
+
+        mepGrid.gridOptions.onEditingStart(editingEvent);
+
+        expect(editingEvent.cancel).toBeTruthy();
+      });
+    });
+
+    [
       {
         dataField: 'count',
       },

@@ -241,7 +241,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
             component: DiscountMultiplierCellTemplateComponent,
           },
           headerCellTemplate: 'defaultHeaderCell',
-          editorOptions: { format: '#0.000', step: 0, showClearButton: true },
+          editorOptions: { format: '#0.000', step: 0},
           validationRules: [
             {
               type: 'range',
@@ -267,7 +267,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
           },
           headerCellTemplate: 'currencyHeaderCell',
           allowEditing: true,
-          editorOptions: { format: '#0.00', step: 0, showClearButton: true },
+          editorOptions: { format: '#0.00', step: 0},
           validationRules: [
             {
               type: 'range',
@@ -291,7 +291,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
           },
           headerCellTemplate: 'defaultHeaderCell',
           allowEditing: true,
-          editorOptions: { format: '#0.000', step: 0, showClearButton: true },
+          editorOptions: { format: '#0.000', step: 0},
           validationRules: [
             {
               type: 'range',

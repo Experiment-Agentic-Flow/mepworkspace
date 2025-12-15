@@ -170,7 +170,7 @@ export class TakeoffAuditTrailGridColumnDefinition {
       component: DiscountMultiplierCellTemplateComponent,
     },
     allowEditing: true,
-    editorOptions: { format: '#0.000', step: 0, showClearButton: true },
+    editorOptions: { format: '#0.000', step: 0},
     validationRules: [
       createRangeRule({
         min: 0.0,
@@ -193,7 +193,7 @@ export class TakeoffAuditTrailGridColumnDefinition {
       component: NetPriceCellTemplateComponent,
     },
     allowEditing: true,
-    editorOptions: { format: '#0.00', step: 0, showClearButton: true },
+    editorOptions: { format: '#0.00', step: 0 },
     validationRules: [
       createRangeRule({
         min: 0.0,
@@ -217,7 +217,7 @@ export class TakeoffAuditTrailGridColumnDefinition {
     },
     customizeText: (cellInfo: { value: number }) => this.localizeNumber(cellInfo.value, 3, 3),
     allowEditing: true,
-    editorOptions: { format: '#0.000', step: 0, showClearButton: true },
+    editorOptions: { format: '#0.000', step: 0},
     validationRules: [
       createRangeRule({
         min: 0.0,
