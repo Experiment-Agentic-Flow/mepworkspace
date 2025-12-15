@@ -10,10 +10,12 @@
       (change)="viewSelectionChange($event)"
     >
       <ng-template ng-label-tmp let-item="item">
-        <span id="{{ item.id }}" class="view-name">{{ item.name }}</span>
+       <div class="view-label-container">
+        <span id="{{ item.id }}" class="view-name" [title]="item.name">{{ item.name }}</span>
         <span *ngIf="isGridEdited$ | async" id="editedTag" class="edited-tag">
           {{ t('edited') }}
         </span>
+       </div>
       </ng-template>
 
       <ng-template ng-optgroup-tmp let-item="item">
@@ -28,11 +30,10 @@
 
       <ng-template ng-option-tmp let-item="item" let-item$="item$">
         <div *ngIf="item$.parent.value.expanded" class="option-div">
-          <span id="{{ item.id }}" class="view-name"
-            >{{ item.name }}
-            <span *ngIf="(isGridEdited$ | async) && selectedView.id == item.id" id="editedTag" class="edited-tag">
-              {{ t('edited') }}
-            </span>
+          <span id="{{ item.id }}" class="view-name" [title]="item.name">{{ item.name }}
+          </span>
+          <span *ngIf="(isGridEdited$ | async) && selectedView.id == item.id" id="editedTag" class="edited-tag">
+            {{ t('edited') }}
           </span>
           <i *ngIf="selectedView.id == item.id" class="selected-check ticons ticons-check"></i>
         </div>
