@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
-import { Variable } from '@hcworkspace/ecui/shared/formulas/model';
+import { Variable, FormulaLanguage } from '@hcworkspace/ecui/shared/formulas/model';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
-import { FormulaLanguage, VariableUtilities } from './variable-utilities';
+import { VariableUtilities } from './variable-utilities';
 
 describe('VariableUtilities', () => {
   let subject: VariableUtilities;
@@ -40,7 +40,7 @@ describe('VariableUtilities', () => {
     expect(defaultName).toBe("costLibrary.variables.defaultNameFormat1");
 
     let translation = TestBed.inject(TranslocoService);
-    spyOn(translation, "translate").and.returnValue(undefined);
+    jest.spyOn(translation, "translate").mockReturnValue(undefined);
     defaultName = subject.createDefaultName([]);
     expect(defaultName).toBe("Variable 1");
 
