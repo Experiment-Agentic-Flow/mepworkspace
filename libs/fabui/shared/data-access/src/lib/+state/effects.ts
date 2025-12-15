@@ -22,11 +22,17 @@ export class DataAccessEffects {
   getProjects$ = createEffect(() =>
     this.actions$.pipe(
       ofType(DataAccessActions.getProjects),
-      mergeMap(() =>
-        this.dataAccessService.getProjects().pipe(
-          map((projects) => {
-            console.log('projects =', projects);
-            return DataAccessActions.getProjectsSuccess({ projects });
+      mergeMap((action) =>
+        this.dataAccessService.getProjects(action.page || 1, action.pageSize || 100).pipe(
+          map((response) => {
+            console.log('projects response =', response);
+            return DataAccessActions.getProjectsSuccess({ 
+              projects: response.projects, 
+              totalCount: response.totalCount,
+              totalActiveProjects: response.stats.totalActiveProjects,
+              totalAvgCompletion: response.stats.totalAvgCompletion,
+              append: (action.page || 1) > 1 // Append if not first page
+            });
           }),
           catchError((error) => {
             const userMsg = 'Error retrieving projects - ' + error.error?.title;

@@ -8,6 +8,12 @@ import { Task } from '../models/task.model';
 import { User } from '../models/user.model';
 import { DataAccessFacade } from './facade';
 
+// Aggregate stats interface
+export interface ProjectAggregateStats {
+  totalActiveProjects: number;
+  totalAvgCompletion: number;
+}
+
 @Injectable({ providedIn: 'root' })
 export class DataAccessService {
   constructor(
@@ -20,13 +26,30 @@ export class DataAccessService {
     return of(['Alpha', 'Bravo', 'Charlie']);
   }
 
-  getProjects(): Observable<Project[]> {
+  getProjects(page: number = 1, pageSize: number = 100): Observable<{ projects: Project[], totalCount: number, stats: ProjectAggregateStats }> {
     if (this.dataAccessFacade.mockDataMode()) {
       // Simulate API call with slight delay
-      console.log('\nMockDataMode mode enabled - returning mock projects');
-      return of(MOCK_PROJECTS).pipe(delay(300));
+      console.log(`\nMockDataMode mode enabled - returning mock projects (page ${page}, pageSize ${pageSize})`);
+      // Simulate pagination with mock data
+      const startIndex = (page - 1) * pageSize;
+      const endIndex = startIndex + pageSize;
+      const paginatedProjects = MOCK_PROJECTS.slice(startIndex, endIndex);
+      
+      // Calculate aggregate stats from ALL mock projects (not just this page)
+      const totalActiveProjects = MOCK_PROJECTS.filter(p => p.status === ProjectStatus.Active).length;
+      const totalCompletion = MOCK_PROJECTS.reduce((sum, p) => sum + p.completion, 0);
+      const totalAvgCompletion = MOCK_PROJECTS.length > 0 ? Math.round(totalCompletion / MOCK_PROJECTS.length) : 0;
+      
+      return of({
+        projects: paginatedProjects,
+        totalCount: MOCK_PROJECTS.length,
+        stats: {
+          totalActiveProjects,
+          totalAvgCompletion
+        }
+      }).pipe(delay(3000)); // 3 second delay to see skeleton screens
     } else {
-      console.log('\nMockDataMode mode disabled - calling real project/search endpoint');
+      console.log(`\nMockDataMode mode disabled - calling real project/search endpoint (page ${page}, pageSize ${pageSize})`);
       const searchParams = {
         // Optional params:
         // status: undefined,
@@ -36,16 +59,22 @@ export class DataAccessService {
         // location: undefined,
         // searchTerm: undefined,
         pagination: {
-          page: 1,
-          pageSize: 500,
+          page: page,
+          pageSize: pageSize,
           sortBy: 'name',
           sortOrder: 'asc',
         },
       };
-      return this.httpClient.post<Project[]>(`${environment.corsaURI}/project/search`, searchParams).pipe(
+      return this.httpClient.post<any>(`${environment.corsaURI}/project/search`, searchParams).pipe(
         map((result) => {
-          const apiProjects = (<any>result).projects as Project[];
-          return apiProjects;
+          return {
+            projects: result.projects as Project[],
+            totalCount: result.totalCount || result.total || result.projects?.length || 0,
+            stats: result.stats || {
+              totalActiveProjects: 0,
+              totalAvgCompletion: 0
+            }
+          };
         })
       );
     }
