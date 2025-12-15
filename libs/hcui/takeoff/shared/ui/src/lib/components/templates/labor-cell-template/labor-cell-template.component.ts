@@ -5,11 +5,12 @@ import {
   BaseCellTemplateComponent,
   createMEPCellNotification,
   MEPExtensionMethods,
+  SharedUserInterfaceMepGridNotificationsModule
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { Column } from 'devextreme/ui/data_grid';
 import { TranslocoService } from '@jsverse/transloco';
 import { DxTemplateModule } from 'devextreme-angular';
-import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
+import { featureScopeName } from '../../../transloco.scope';
 
 @Component({
   selector: 'mep-labor-cell-template',
@@ -30,7 +31,7 @@ import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-inter
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
-  imports: [CommonModule, DxTemplateModule, SharedUserInterfaceMepGridModule],
+  imports: [CommonModule, DxTemplateModule, SharedUserInterfaceMepGridNotificationsModule],
 })
 export class LaborCellTemplateComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: MEPExtensionMethods;
@@ -61,7 +62,7 @@ export class LaborCellTemplateComponent extends BaseCellTemplateComponent {
     return createMEPCellNotification({
       iconMode: 'image',
       iconImageUrl: './assets/images/user-icon.svg',
-      tooltip: this.translocoService.translateObject('takeoffSharedUi.notifications.summaryUserLaborTooltip'),
+      tooltip: this.translocoService.translateObject(`${featureScopeName}.notifications.laborUserIconTooltip`),
       visible: true,
     });
   }

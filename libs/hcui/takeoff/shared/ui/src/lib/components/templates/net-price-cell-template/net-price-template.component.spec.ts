@@ -119,7 +119,7 @@ describe('NetPriceCellTemplateComponent', () => {
       expect(result.notificationCssClass).toContain('amber');
     });
 
-    it('should hide missing value notification when netPrice is greater than zero', () => {
+    it('should not return a missing value notification when netPrice is greater than zero', () => {
       const cell = {
         column: { dataField: 'netPrice' },
         data: {
@@ -130,8 +130,7 @@ describe('NetPriceCellTemplateComponent', () => {
 
       const result = component.showCellNotification(cell);
 
-      expect(result).toBeDefined();
-      expect(result.visible).toBe(false);
+      expect(result).toBeUndefined();
     });
 
     it('should return undefined for non-netPrice columns', () => {
@@ -157,7 +156,7 @@ describe('NetPriceCellTemplateComponent', () => {
       const result = component.showCellNotification(cell);
 
       expect(result).toBeDefined();
-      expect(result.visible).toBe(true); // Should show missing value notification
+      expect(result.visible).toBe(true);
     });
 
     it('should handle negative netPrice values', () => {

@@ -848,7 +848,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       ((dataField === this.columnDefinitions.discountMultiplier.dataField ||
         dataField === this.columnDefinitions.netPrice.dataField ||
         dataField === this.columnDefinitions.labor.dataField) &&
-        data.catalog === Catalog.AssemblyLibrary) ||
+        data.isAssembly) ||
       // Cancel editing count/length for items with annotations
       (data.annotationGroupId &&
         (dataField === this.columnDefinitions.count.dataField ||
