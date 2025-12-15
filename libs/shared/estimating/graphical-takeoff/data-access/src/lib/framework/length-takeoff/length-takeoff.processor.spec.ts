@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
-import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   FabricLengthTakeoffCircleAnnotation,
   FabricLengthTakeoffLineAnnotation,
@@ -259,6 +259,39 @@ describe('LengthTakeoffProcessor', () => {
 
       expect(circles1[0].groupId).toBe('guid-1');
       expect(circles2[0].groupId).toBe('guid-2');
+    });
+  });
+
+  describe('saveAnyPendingGroups', () => {
+    let mockCircle: FabricLengthTakeoffCircleAnnotation;
+
+    beforeEach(() => {
+      mockCircle = {
+        groupId: '',
+        groupType: undefined,
+        ordinal: 0,
+        counted: false,
+      } as FabricLengthTakeoffCircleAnnotation;
+
+      jest.spyOn(objectFactory, 'buildCircle').mockReturnValue(mockCircle);
+
+      jest.spyOn(ObjectUtils, 'generateGuid').mockReturnValueOnce('group-1').mockReturnValueOnce('group-2');
+      jest
+        .spyOn(fabricAnnotationConverter, 'toAnnotationGroups')
+        .mockReturnValueOnce([{ id: 'group-1' }] as AnnotationGroup[])
+        .mockReturnValueOnce([{ id: 'group-2' }] as AnnotationGroup[]);
+    });
+
+    it('should commit all pending annotation groups', () => {
+      // Create two pending groups
+      processor.createGroup([{ x: 0, y: 0 }], 'pending');
+      processor.createGroup([{ x: 10, y: 10 }], 'pending');
+
+      processor.saveAnyPendingGroups();
+
+      expect(annotationsApi.commitPendingAnnotationGroupById).toHaveBeenCalledTimes(2);
+      expect(annotationsApi.commitPendingAnnotationGroupById).toHaveBeenCalledWith('group-1');
+      expect(annotationsApi.commitPendingAnnotationGroupById).toHaveBeenCalledWith('group-2');
     });
   });
 });

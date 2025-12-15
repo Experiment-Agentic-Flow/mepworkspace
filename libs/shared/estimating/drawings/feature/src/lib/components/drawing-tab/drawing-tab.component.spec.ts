@@ -24,7 +24,7 @@ describe('DrawingTabComponent', () => {
   let fixture: ComponentFixture<DrawingTabComponent>;
   let drawingsFacade: DrawingsFacade;
   let toastService: ToastService;
-  let OutsideClickService: OutsideClickService;
+  let outsideClickService: OutsideClickService;
   let router: Router;
   let projectsApi: ProjectsApi;
 
@@ -42,8 +42,8 @@ describe('DrawingTabComponent', () => {
     toastService = MockService(ToastService);
     spyOnAllFunctions(toastService);
 
-    OutsideClickService = MockService(OutsideClickService);
-    spyOnAllFunctions(OutsideClickService);
+    outsideClickService = MockService(OutsideClickService);
+    spyOnAllFunctions(outsideClickService);
 
     router = MockService(Router);
     spyOnAllFunctions(router);
@@ -70,7 +70,7 @@ describe('DrawingTabComponent', () => {
         { provide: ProjectsApi, useValue: projectsApi },
         { provide: DrawingsFacade, useValue: drawingsFacade },
         { provide: ToastService, useValue: toastService },
-        { provide: OutsideClickService, useValue: OutsideClickService },
+        { provide: OutsideClickService, useValue: outsideClickService },
       ],
     }).compileComponents();
   });
@@ -248,13 +248,13 @@ describe('DrawingTabComponent', () => {
       const listener = { remove: () => {} };
       jest.spyOn(listener, 'remove');
       jest.spyOn(component, 'onCloseDrawingSelect').mockImplementation();
-      (OutsideClickService.listenToOutsideClick as jest.Mock).mockReturnValue(listener);
+      (outsideClickService.listenToOutsideClick as jest.Mock).mockReturnValue(listener);
 
       component.toggleMenu();
 
       expect(component.isDropdownOpen).toBe(true);
-      expect(OutsideClickService.listenToOutsideClick).toHaveBeenCalled();
-      const [getElement, callback] = (OutsideClickService.listenToOutsideClick as jest.Mock).mock.calls[0];
+      expect(outsideClickService.listenToOutsideClick).toHaveBeenCalled();
+      const [getElement, callback] = (outsideClickService.listenToOutsideClick as jest.Mock).mock.calls[0];
       expect(getElement()).toBe(component.dropdownContent.nativeElement);
 
       jest.spyOn(component, 'toggleMenu');
@@ -274,13 +274,13 @@ describe('DrawingTabComponent', () => {
       const listener = { remove: () => {} };
       jest.spyOn(listener, 'remove');
       jest.spyOn(component, 'onCloseDrawingSelect');
-      (OutsideClickService.listenToOutsideClick as jest.Mock).mockReturnValue(listener);
+      (outsideClickService.listenToOutsideClick as jest.Mock).mockReturnValue(listener);
 
       component.toggleMenu();
 
       expect(component.isDropdownOpen).toBe(true);
-      expect(OutsideClickService.listenToOutsideClick).toHaveBeenCalled();
-      const [getElement, callback] = (OutsideClickService.listenToOutsideClick as jest.Mock).mock.calls[0];
+      expect(outsideClickService.listenToOutsideClick).toHaveBeenCalled();
+      const [getElement, callback] = (outsideClickService.listenToOutsideClick as jest.Mock).mock.calls[0];
       expect(getElement()).toBe(component.dropdownContent.nativeElement);
 
       component.toggleMenu();
