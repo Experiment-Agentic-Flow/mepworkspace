@@ -24,10 +24,14 @@ describe('UploadsGridSearchComponent', () => {
     expect(spy).toHaveBeenCalledWith('ab');
   });
 
-  it('should emit when searchText is cleared and previous value was 2+ characters', () => {
+  it('should emit when searchText is cleared after valid search', () => {
     const spy = jest.spyOn(component.searchTextChange, 'emit');
+
+    component.onSearchChange({ value: 'abc', previousValue: '' });
+    expect(spy).toHaveBeenLastCalledWith('abc');
+
     component.onSearchChange({ value: '', previousValue: 'abc' });
-    expect(spy).toHaveBeenCalledWith('');
+    expect(spy).toHaveBeenLastCalledWith('');
   });
 
   it('should not emit when searchText is 1 character', () => {
@@ -36,9 +40,24 @@ describe('UploadsGridSearchComponent', () => {
     expect(spy).not.toHaveBeenCalled();
   });
 
-  it('should not emit when searchText is cleared and previous value was less than 2 characters', () => {
+  it('should not emit when searchText is cleared and hadSearch is false', () => {
     const spy = jest.spyOn(component.searchTextChange, 'emit');
     component.onSearchChange({ value: '', previousValue: 'a' });
     expect(spy).not.toHaveBeenCalled();
+  });
+
+  it('should emit only once when typing and clearing below min length', () => {
+    const spy = jest.spyOn(component.searchTextChange, 'emit');
+    component.onSearchChange({ value: 'a', previousValue: '' });
+    component.onSearchChange({ value: '', previousValue: 'a' });
+    expect(spy).not.toHaveBeenCalled();
+  });
+
+  it('should emit only when min length reached and then cleared', () => {
+    const spy = jest.spyOn(component.searchTextChange, 'emit');
+    component.onSearchChange({ value: 'ab', previousValue: '' });
+    expect(spy).toHaveBeenLastCalledWith('ab');
+    component.onSearchChange({ value: '', previousValue: 'ab' });
+    expect(spy).toHaveBeenLastCalledWith('');
   });
 });
