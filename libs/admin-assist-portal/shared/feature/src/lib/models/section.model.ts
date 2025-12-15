@@ -4,7 +4,7 @@ export class SectionModel {
   id: string;
   title: string;
   columns: Array<dxDataGridColumn>;
+  dragAndDropEnabled: boolean = false;
   hideSelectAllOption: boolean = false;
   numberOfVisibleColumns: number;
-  numberOfTotalColumns: number;
 }
