@@ -17,7 +17,6 @@ import { TakeoffItemBasicDetailComponent } from './components/takeoff-item-basic
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { ReplaceSizeHeaderCellTemplateComponent } from './components/templates/replace-size-header-cell-template/replace-size-header-cell-template.component';
 import { SvgCustomLoader } from '@hcworkspace/shared/utilities/svg-loader';
-import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 
 @NgModule({
   imports: [
@@ -38,7 +37,6 @@ import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-inter
     FormsModule,
     HcuiSharedLegacyUiModule,
     SharedUserInterfaceMepSliderPanelModule,
-    SharedUserInterfaceMepGridModule
   ],
   declarations: [
     TakeoffToolbarComponent,
