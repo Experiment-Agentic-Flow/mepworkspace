@@ -36,6 +36,21 @@ export const loadAssemblyDataFailure = createAction(
   props<{ error: string }>()
 );
 
+export const loadWorkPackageData = createAction(
+  '[Assembly] Load Work Package Data',
+  props<{ modelId: string }>()
+);
+
+export const loadWorkPackageDataSuccess = createAction(
+  '[Assembly] Load Work Package Data Success',
+  props<{ modelId: string; items: IFabItem[] }>()
+);
+
+export const loadWorkPackageDataFailure = createAction(
+  '[Assembly] Load Work Package Data Failure',
+  props<{ error: string }>()
+);
+
 // ============================================
 // ASSEMBLY SELECTION
 // ============================================

@@ -117,6 +117,11 @@ export class ModelPanelComponent {
   assemblyLoading = signal(false);
   previewLoading = signal(false);
   
+  // Work package-related state
+  allWorkPackages = signal<IFabItem[]>([]);
+  workPackageLoading = signal(false);
+  workPackageError = signal<string | null>(null);
+  
   // Assembly creation form state
   assemblyName = signal('');
   selectedDomain = signal<DomainType>(DomainType.Pipe);

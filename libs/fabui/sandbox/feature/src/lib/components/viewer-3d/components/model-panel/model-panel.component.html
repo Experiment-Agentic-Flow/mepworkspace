@@ -449,12 +449,58 @@
             </div>
             
             <div class="work-package-list">
-              <!-- Placeholder content for work packages -->
-              <div class="empty-state">
-                <i class="modus-icons">work</i>
-                <p>No work packages created</p>
-                <span class="hint">Group assemblies into work packages</span>
-              </div>
+              @if (workPackageLoading()) {
+                <div class="loading-state">
+                  <modus-wc-progress [value]="50" [indeterminate]="true"></modus-wc-progress>
+                  <p>Loading work packages...</p>
+                </div>
+              } @else if (workPackageError()) {
+                <div class="empty-state">
+                  <i class="modus-icons">error_outline</i>
+                  <p>Error loading work packages</p>
+                  <span class="hint">{{ workPackageError() }}</span>
+                </div>
+              } @else if (allWorkPackages().length === 0) {
+                <div class="empty-state">
+                  <i class="modus-icons">work</i>
+                  <p>No work packages found</p>
+                  <span class="hint">Work packages will appear here when loaded from the model</span>
+                </div>
+              } @else {
+                <div class="work-package-items">
+                  @for (wp of allWorkPackages(); track wp.id) {
+                    <div class="work-package-item">
+                      <div class="item-header">
+                        <h5>{{ wp.name }}</h5>
+                        @if (wp.fabDataWorkPackage?.status) {
+                          <modus-wc-badge 
+                            [color]="wp.fabDataWorkPackage.status === 'Active' ? 'success' : 'tertiary'"
+                            size="sm">
+                            {{ wp.fabDataWorkPackage.status }}
+                          </modus-wc-badge>
+                        }
+                      </div>
+                      @if (wp.description) {
+                        <p class="item-description">{{ wp.description }}</p>
+                      }
+                      <div class="item-meta">
+                        @if (wp.createdBy) {
+                          <span class="meta-item">
+                            <i class="modus-icons">person</i>
+                            {{ wp.createdBy }}
+                          </span>
+                        }
+                        @if (wp.createdDate) {
+                          <span class="meta-item">
+                            <i class="modus-icons">calendar_today</i>
+                            {{ wp.createdDate | date:'short' }}
+                          </span>
+                        }
+                      </div>
+                    </div>
+                  }
+                </div>
+              }
             </div>
           </div>
         }

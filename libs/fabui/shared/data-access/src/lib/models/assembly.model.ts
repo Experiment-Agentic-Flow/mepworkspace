@@ -91,6 +91,13 @@ export interface FabDataAssembly {
 }
 
 /**
+ * Work package-specific data
+ */
+export interface FabDataWorkPackage {
+  status?: string; // Work package status (Active, Completed, etc.)
+}
+
+/**
  * Model information for viewer integration
  */
 export interface ModelInfo {
@@ -156,6 +163,9 @@ export interface IFabItem {
   isTagged?: true | false | 'some';
   tagHangers?: boolean;
   fabDataAssembly?: FabDataAssembly;
+  
+  // Work package-specific data
+  fabDataWorkPackage?: FabDataWorkPackage;
 
   // Organization/custom assembly reference
   orgId?: string;
@@ -167,6 +177,9 @@ export interface IFabItem {
   createdBy?: string;
   createdDate?: Date;
   sxExportDate?: Date; // SupplierXchange export date
+  
+  // Optional description (used for work packages and other items)
+  description?: string;
 
   // Computed/cached values
   totalWeight?: number; // kg

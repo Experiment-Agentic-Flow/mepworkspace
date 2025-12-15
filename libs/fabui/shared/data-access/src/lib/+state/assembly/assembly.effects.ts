@@ -56,10 +56,47 @@ export class AssemblyEffects {
   );
 
   /**
+   * Load work packages from the model (C2F-style)
+   */
+  loadWorkPackageData$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssemblyActions.loadWorkPackageData),
+      switchMap((action) => {
+        // Try to load work packages from the viewer/model
+        return from(this.loadWorkPackagesFromModel(action.modelId)).pipe(
+          map((items) =>
+            AssemblyActions.loadWorkPackageDataSuccess({
+              modelId: action.modelId,
+              items,
+            })
+          ),
+          catchError((error) => {
+            console.warn('⚠️ Failed to load work packages from model, returning empty list:', error);
+            // Return empty list on error (work packages might not exist yet)
+            return of(
+              AssemblyActions.loadWorkPackageDataSuccess({
+                modelId: action.modelId,
+                items: [],
+              })
+            );
+          })
+        );
+      })
+    )
+  );
+
+  /**
    * Load assemblies from the model (property sets or viewer API)
    */
   private async loadAssembliesFromModel(modelId: string): Promise<IFabItem[]> {
     return this.viewerIntegration.loadAssembliesFromModel(modelId);
+  }
+
+  /**
+   * Load work packages from the model (C2F-style property sets)
+   */
+  private async loadWorkPackagesFromModel(modelId: string): Promise<IFabItem[]> {
+    return this.viewerIntegration.loadWorkPackagesFromModel(modelId);
   }
 
   // ============================================
