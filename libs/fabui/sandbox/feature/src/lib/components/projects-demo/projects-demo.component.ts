@@ -25,8 +25,7 @@ import {
   ModusWcTextarea,
 } from '@trimble-oss/moduswebcomponents-angular';
 import { DxDataGridModule } from 'devextreme-angular';
-import { ModalComponent } from '../../../../../../shared/feature/src/lib/components/modal/modal.component';
-import { CardComponent } from '../../../../../../shared/feature/src/lib/components/card/card.component';
+import { ModalComponent, CardComponent } from '@hcworkspace/fabui/shared/feature';
 import { ModusWcDateFormatPipe } from '../../../../../../shared/util/src/lib/pipes/modus-wc-date.pipe';
 
 // Select options interfaces
