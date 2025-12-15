@@ -9,6 +9,9 @@ export const FABUI_FEATURE_KEY = 'fabuiDataAccess';
 export interface DataAccessState {
   sampleStrings: string[];
   projects: Project[];
+  totalProjectCount: number;
+  totalActiveProjects: number;
+  totalAvgCompletion: number;
   users: User[];
   tasks: Task[];
   loading: boolean;
@@ -18,6 +21,9 @@ export interface DataAccessState {
 export const initialState: DataAccessState = {
   sampleStrings: [],
   projects: [],
+  totalProjectCount: 0,
+  totalActiveProjects: 0,
+  totalAvgCompletion: 0,
   users: [],
   tasks: [],
   loading: false,
@@ -42,9 +48,12 @@ export const dataAccessReducer = createReducer(
     loading: true,
     error: null,
   })),
-  on(DataAccessActions.getProjectsSuccess, (state, { projects }) => ({
+  on(DataAccessActions.getProjectsSuccess, (state, { projects, totalCount, totalActiveProjects, totalAvgCompletion, append }) => ({
     ...state,
-    projects,
+    projects: append ? [...state.projects, ...projects] : projects, // Append if loading more pages
+    totalProjectCount: totalCount,
+    totalActiveProjects: totalActiveProjects,
+    totalAvgCompletion: totalAvgCompletion,
     loading: false,
     error: null,
   })),

@@ -1,7 +1,8 @@
 import { CommonModule } from '@angular/common';
-import { Component, ElementRef, HostListener, OnInit, ViewChild, computed, signal } from '@angular/core';
+import { Component, DestroyRef, ElementRef, HostListener, OnInit, AfterViewInit, ViewChild, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
+import { combineLatest } from 'rxjs';
 import {
   DataAccessFacade,
   Project,
@@ -63,7 +64,10 @@ interface SelectOption {
   templateUrl: './projects-demo.component.html',
   styleUrls: ['./projects-demo.component.scss'],
 })
-export class ProjectsDemoComponent implements OnInit {
+export class ProjectsDemoComponent implements OnInit, AfterViewInit {
+  private destroyRef = inject(DestroyRef);
+  private scrollContainer: HTMLElement | null = null;
+  private scrollHandler: (() => void) | null = null;
   /**
    * UI Flags: Granular control for each UI enhancement
    * Engineering can turn on as features are completed
@@ -85,6 +89,18 @@ export class ProjectsDemoComponent implements OnInit {
   showArchived = signal(false);
   hideCompleted = signal(false);
 
+  // Pagination state for lazy loading
+  currentPage = signal(1);
+  pageSize = signal(100); // Load 100 projects per page
+  totalProjects = signal(0); // Total count from API
+  hasMore = signal(true); // Are there more pages to load?
+  loadingMore = signal(false); // Loading next page indicator
+  initialLoad = signal(true); // First load with skeleton
+
+  // Aggregate stats (calculated from ALL projects, not just loaded)
+  totalActiveProjects = signal(0);
+  totalAvgCompletion = signal(0);
+
  // Computed signal for cards - prevents infinite loops from template method calls
   cards = computed(() => {
     return this.mapProjectsToCards(this.filteredProjects());
@@ -105,6 +121,7 @@ export class ProjectsDemoComponent implements OnInit {
   ];
 
   @ViewChild('filterToolbar', { read: ElementRef }) filterToolbar?: ElementRef;
+  @ViewChild('scrollableContent', { read: ElementRef }) scrollableContent?: ElementRef;
 
   // Create project modal state
   showCreateModal = signal(false);
@@ -244,24 +261,19 @@ export class ProjectsDemoComponent implements OnInit {
   ];
 
   // Computed properties for counts
-  get totalProjects(): number {
-    return this.projects().length;
-  }
-
   get filteredCount(): number {
     return this.filteredProjects().length;
   }
 
   // Stats computed properties
   get activeProjectsCount(): number {
-    return this.projects().filter((p) => p.status === ProjectStatus.Active).length;
+    // Use aggregate stats from ALL projects, not just loaded ones
+    return this.totalActiveProjects();
   }
 
   get averageCompletion(): number {
-    const projects = this.projects();
-    if (projects.length === 0) return 0;
-    const total = projects.reduce((sum, p) => sum + p.completion, 0);
-    return Math.round(total / projects.length);
+    // Use aggregate stats from ALL projects, not just loaded ones
+    return this.totalAvgCompletion();
   }
 
   constructor(
@@ -272,11 +284,47 @@ export class ProjectsDemoComponent implements OnInit {
     this.dataAccessFacade.setSandboxMode(true); // Enable sandbox (WIP/testing) mode
     this.dataAccessFacade.setMockDataMode(true); // Mock data (rather than real API endpoints)
 
-    // Subscribe to projects from the store
-    this.dataAccessFacade.projects$.pipe(takeUntilDestroyed()).subscribe((projects: Project[]) => {
-      this.projects.set(projects);
-      this.applyFilters();
-    });
+    // Use combineLatest to ensure all data is available together
+    combineLatest([
+      this.dataAccessFacade.projects$,
+      this.dataAccessFacade.totalProjectCount$,
+      this.dataAccessFacade.totalActiveProjects$,
+      this.dataAccessFacade.totalAvgCompletion$
+    ])
+      .pipe(takeUntilDestroyed())
+      .subscribe(([projects, totalCount, totalActive, totalAvg]) => {
+        console.log('📦 Projects + Stats updated:', {
+          projectCount: projects.length,
+          totalCount: totalCount,
+          totalActive: totalActive,
+          totalAvg: totalAvg,
+          currentPage: this.currentPage(),
+          initialLoad: this.initialLoad()
+        });
+
+        // Update signals
+        this.projects.set(projects);
+        this.totalProjects.set(totalCount);
+        this.totalActiveProjects.set(totalActive);
+        this.totalAvgCompletion.set(totalAvg);
+        this.applyFilters();
+        
+        // Update pagination state - only clear initialLoad when we have projects
+        if (this.initialLoad() && projects.length > 0) {
+          console.log('✅ Initial load complete');
+          this.initialLoad.set(false);
+        }
+        this.loadingMore.set(false);
+        
+        // Check if there are more pages to load
+        const hasMorePages = projects.length < totalCount;
+        console.log('🔍 Checking hasMore:', { 
+          loadedCount: projects.length, 
+          totalCount, 
+          hasMorePages
+        });
+        this.hasMore.set(hasMorePages);
+      });
 
     // Subscribe to loading state
     this.dataAccessFacade.loading$.pipe(takeUntilDestroyed()).subscribe((loading: boolean) => {
@@ -294,8 +342,70 @@ export class ProjectsDemoComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    // Load projects
-    this.dataAccessFacade.getProjects();
+    // Load first page of projects
+    this.loadingMore.set(true);
+    this.dataAccessFacade.getProjects(this.currentPage(), this.pageSize());
+  }
+
+  ngAfterViewInit(): void {
+    // IMPORTANT: The .page-container (inside THIS component) is the actual scroll container!
+    // It has overflow: auto and is where the user scrolls through projects.
+    // NOT .main-content (layout), NOT .scrollable-content (expands to fit)!
+    this.scrollContainer = document.querySelector('.page-container');
+    
+    console.log('🔍 ngAfterViewInit - Looking for .page-container...');
+    console.log('🔍 Found element:', this.scrollContainer);
+    
+    if (this.scrollContainer) {
+      console.log('✅ Found .page-container scroll container, attaching scroll listener');
+      console.log('📏 Container dimensions:', {
+        scrollHeight: this.scrollContainer.scrollHeight,
+        clientHeight: this.scrollContainer.clientHeight,
+        scrollTop: this.scrollContainer.scrollTop,
+        canScroll: this.scrollContainer.scrollHeight > this.scrollContainer.clientHeight
+      });
+      
+      // Use direct addEventListener
+      this.scrollHandler = () => {
+        this.onScroll();
+      };
+      this.scrollContainer.addEventListener('scroll', this.scrollHandler);
+      console.log('✅ Scroll listener attached to .page-container');
+      
+      // Cleanup on destroy
+      this.destroyRef.onDestroy(() => {
+        if (this.scrollContainer && this.scrollHandler) {
+          this.scrollContainer.removeEventListener('scroll', this.scrollHandler);
+          console.log('🧹 Scroll listener removed');
+        }
+      });
+    } else {
+      console.warn('⚠️ .page-container not found - lazy loading may not work');
+    }
+  }
+
+  /**
+   * Load the next page of projects
+   */
+  loadNextPage(): void {
+    console.log('📄 loadNextPage() called', {
+      hasMore: this.hasMore(),
+      loadingMore: this.loadingMore(),
+      currentPage: this.currentPage(),
+      totalProjects: this.totalProjects(),
+      loadedProjects: this.projects().length
+    });
+
+    if (!this.hasMore() || this.loadingMore()) {
+      console.log('⚠️ Skipping load - hasMore:', this.hasMore(), 'loadingMore:', this.loadingMore());
+      return; // Don't load if no more pages or already loading
+    }
+
+    console.log('✅ Loading next page...');
+    this.loadingMore.set(true);
+    this.currentPage.update(page => page + 1);
+    console.log('📡 Fetching page', this.currentPage(), 'with pageSize', this.pageSize());
+    this.dataAccessFacade.getProjects(this.currentPage(), this.pageSize());
   }
 
   // Dropdown toggle methods
@@ -369,6 +479,39 @@ export class ProjectsDemoComponent implements OnInit {
   onDocumentClick(event: MouseEvent): void {
     if (!this.filterToolbar?.nativeElement.contains(event.target as Node)) {
       this.closeAllDropdowns();
+    }
+  }
+
+  // Scroll detection for lazy loading (called from scroll listener on .main-content)
+  onScroll(): void {
+    if (!this.scrollContainer) return;
+
+    const scrollTop = this.scrollContainer.scrollTop;
+    const containerHeight = this.scrollContainer.clientHeight;
+    const scrollHeight = this.scrollContainer.scrollHeight;
+    const scrollPosition = scrollTop + containerHeight;
+    const threshold = 0.8; // Trigger at 80% scroll
+    const scrollPercentage = (scrollPosition / scrollHeight) * 100;
+
+    // Log scroll events for debugging
+    console.log('📜 Scroll Event (.page-container):', {
+      scrollTop,
+      containerHeight,
+      scrollHeight,
+      scrollPosition,
+      scrollPercentage: scrollPercentage.toFixed(1) + '%',
+      threshold: (scrollHeight * threshold).toFixed(0),
+      hasMore: this.hasMore(),
+      loadingMore: this.loadingMore(),
+      currentPage: this.currentPage(),
+      totalProjects: this.totalProjects(),
+      loadedProjects: this.projects().length
+    });
+
+    // Load more when user has scrolled 80% down and there are more projects to load
+    if (scrollPosition >= scrollHeight * threshold && this.hasMore() && !this.loadingMore()) {
+      console.log('🚀 Triggering loadNextPage() at', scrollPercentage.toFixed(1) + '%');
+      this.loadNextPage();
     }
   }
 
