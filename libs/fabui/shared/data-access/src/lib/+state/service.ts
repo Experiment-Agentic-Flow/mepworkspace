@@ -27,7 +27,22 @@ export class DataAccessService {
       return of(MOCK_PROJECTS).pipe(delay(300));
     } else {
       console.log('\nMockDataMode mode disabled - calling real project/search endpoint');
-      return this.httpClient.post<Project[]>(`${environment.corsaURI}/project/search`, {}).pipe(
+      const searchParams = {
+        // Optional params:
+        // status: undefined,
+        // priority: undefined,
+        // projectType: undefined,
+        // materialType: undefined,
+        // location: undefined,
+        // searchTerm: undefined,
+        pagination: {
+          page: 1,
+          pageSize: 500,
+          sortBy: 'name',
+          sortOrder: 'asc',
+        },
+      };
+      return this.httpClient.post<Project[]>(`${environment.corsaURI}/project/search`, searchParams).pipe(
         map((result) => {
           const apiProjects = (<any>result).projects as Project[];
           return apiProjects;
@@ -137,20 +152,36 @@ export class DataAccessService {
       return of(newProject).pipe(delay(500)); // Simulate API call with delay
     } else {
       const validProject = this.validateProjectData({ ...projectData });
-      console.log('\nMockDataMode mode disabled - calling real endpoint');
+      console.log('\nMockDataMode mode disabled - calling real create endpoint');
       console.log('projectData =', projectData);
       console.log('project =', validProject);
       return this.httpClient.post<Project>(`${environment.corsaURI}/project`, validProject);
     }
   }
 
+  deleteProject(project: Project): Observable<Project> {
+    if (this.dataAccessFacade.mockDataMode()) {
+      // Simulate API call with validation and ID generation
+      console.log('\nMockDataMode mode enabled - project delete simulated');
+      console.log('project =', project);
+      return of(project).pipe(delay(500)); // Simulate API call with delay
+    } else {
+      console.log('\nMockDataMode mode disabled - calling real delete endpoint');
+      console.log('project =', project);
+      return this.httpClient.delete<Project>(`${environment.corsaURI}/project/${project.id}`);
+    }
+  }
+
   private validateProjectData(projectData: Partial<Project>): Partial<Project> {
-    projectData.location = projectData.location || 'North America';
     projectData.description = projectData.description || 'No description';
     projectData.status = projectData.status || ProjectStatus.Planning;
     projectData.priority = projectData.priority || ProjectPriority.Medium;
     projectData.materialType = projectData.materialType || 'mixed';
-    
+
+    // Delete unneeded fields
+    projectData.location = projectData.locationRegion;
+    delete projectData.locationRegion;
+
     // Ensure all date fields are in ISO 8601 format for API consistency
     const dateFields: (keyof Project)[] = [
       'startDate',
@@ -169,7 +200,7 @@ export class DataAccessService {
       'createdAt',
       'lastModifiedAt',
     ];
-    
+
     dateFields.forEach((field) => {
       const value = projectData[field];
       if (value) {
@@ -189,7 +220,7 @@ export class DataAccessService {
         }
       }
     });
-    
+
     return projectData;
   }
 }

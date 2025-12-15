@@ -25,11 +25,10 @@ import { ProjectsEffects } from './projects.effects';
 import { ProjectsFacade } from './projects.facade';
 
 describe('ProjectsEffects', () => {
-  let service: ProjectsService;
+  let projectsService: ProjectsService;
   let actions$: ReplaySubject<Action>;
   let projectsFacade: ProjectsFacade;
   let effects: ProjectsEffects;
-  let projectsServiceStub = {};
   let profilesServiceStub = {};
 
   const projectsConfig = <ProjectsConfig>{
@@ -39,8 +38,15 @@ describe('ProjectsEffects', () => {
   beforeEach(() => {
     actions$ = new ReplaySubject(1);
 
+    projectsService = MockService(ProjectsService, {
+      getFullyLoadedProjects: jest.fn(),
+    });
+
     projectsFacade = MockService(ProjectsFacade, {
       selectedProjectId$: EMPTY,
+      get allUserProjects$() {
+        return of([]);
+      },
     });
 
     TestBed.configureTestingModule({
@@ -56,15 +62,14 @@ describe('ProjectsEffects', () => {
       ],
       providers: [
         ProjectsEffects,
-        { provide: ProjectsService, useFactory: () => projectsServiceStub },
-        { provide: ProfilesService, useFactory: () => profilesServiceStub },
-        { provide: ProjectsConfig, useFactory: () => projectsConfig },
+        { provide: ProjectsService, useValue: projectsService },
+        { provide: ProfilesService, useValue: profilesServiceStub },
+        { provide: ProjectsConfig, useValue: projectsConfig },
         { provide: ProjectsFacade, useValue: projectsFacade },
-        { provide: ToastService, useFactory: () => MockService(ToastService) },
+        { provide: ToastService, useValue: MockService(ToastService) },
         provideMockActions(() => actions$),
       ],
     });
-    service = TestBed.inject(ProjectsService);
     effects = TestBed.inject(ProjectsEffects);
   });
 
@@ -86,11 +91,11 @@ describe('ProjectsEffects', () => {
         { id: 'proj1', name: 'Project 1', license: { accounts: [{ accountId: 'abc42' }] }, currentUserRole: 'ADMIN' },
         { id: 'proj2', name: 'Project 2', license: { accounts: [{ accountId: 'abc43' }] }, currentUserRole: 'USER' },
         { id: 'proj3', name: 'Project 3', license: { accounts: [{ accountId: 'abc42' }] }, currentUserRole: 'USER' },
-      ];
-      service.getAllProjects = jest
+      ] as ProjectResponse[];
+      projectsService.getAllProjects = jest
         .fn()
         .mockReturnValue(of([mockProject1, mockProject2, mockProject3] as ProjectResponse[]));
-      service.getCurrentUserRoleForAllProjects = jest.fn().mockReturnValue(
+      projectsService.getCurrentUserRoleForAllProjects = jest.fn().mockReturnValue(
         of([
           { id: 'proj1', role: 'ADMIN' },
           { id: 'proj2', role: 'USER' },
@@ -105,8 +110,8 @@ describe('ProjectsEffects', () => {
       actions$.next(ProjectsActions.loadProjects());
 
       //Assert
-      expect(service.getAllProjects).toHaveBeenCalledTimes(1);
-      expect(service.getCurrentUserRoleForAllProjects).toHaveBeenCalledTimes(1);
+      expect(projectsService.getAllProjects).toHaveBeenCalledTimes(1);
+      expect(projectsService.getCurrentUserRoleForAllProjects).toHaveBeenCalledTimes(1);
       expect(result).toEqual(ProjectsActions.loadProjectsSuccess({ projects: expectedResult }));
     });
 
@@ -115,11 +120,11 @@ describe('ProjectsEffects', () => {
         { id: 'proj1', name: 'Project 1', license: { accounts: [{ accountId: 'abc42' }] }, currentUserRole: 'ADMIN' },
         { id: 'proj2', name: 'Project 2', license: { accounts: [{ accountId: 'abc43' }] }, currentUserRole: 'USER' },
         { id: 'proj3', name: 'Project 3', license: { accounts: [{ accountId: 'abc42' }] }, currentUserRole: undefined },
-      ];
-      service.getAllProjects = jest
+      ] as ProjectResponse[];
+      projectsService.getAllProjects = jest
         .fn()
         .mockReturnValue(of([mockProject1, mockProject2, mockProject3] as ProjectResponse[]));
-      service.getCurrentUserRoleForAllProjects = jest.fn().mockReturnValue(
+      projectsService.getCurrentUserRoleForAllProjects = jest.fn().mockReturnValue(
         of([
           { id: 'proj1', role: 'ADMIN' },
           { id: 'proj2', role: 'USER' },
@@ -132,14 +137,14 @@ describe('ProjectsEffects', () => {
       actions$.next(ProjectsActions.loadProjects());
 
       //Assert
-      expect(service.getAllProjects).toHaveBeenCalledTimes(1);
-      expect(service.getCurrentUserRoleForAllProjects).toHaveBeenCalledTimes(1);
+      expect(projectsService.getAllProjects).toHaveBeenCalledTimes(1);
+      expect(projectsService.getCurrentUserRoleForAllProjects).toHaveBeenCalledTimes(1);
       expect(result).toEqual(ProjectsActions.loadProjectsSuccess({ projects: expectedResult }));
     });
 
     it('should dispatch loadProjectsError action when error is thrown from getAllProjects on the service ', () => {
-      service.getAllProjects = jest.fn().mockReturnValue(throwError('error'));
-      service.getCurrentUserRoleForAllProjects = jest.fn().mockReturnValue(
+      projectsService.getAllProjects = jest.fn().mockReturnValue(throwError('error'));
+      projectsService.getCurrentUserRoleForAllProjects = jest.fn().mockReturnValue(
         of([
           { id: 'proj1', role: 'ADMIN' },
           { id: 'proj2', role: 'USER' },
@@ -154,16 +159,16 @@ describe('ProjectsEffects', () => {
       actions$.next(ProjectsActions.loadProjects());
 
       //Assert
-      expect(service.getAllProjects).toHaveBeenCalledTimes(1);
-      expect(service.getCurrentUserRoleForAllProjects).toHaveBeenCalledTimes(1);
+      expect(projectsService.getAllProjects).toHaveBeenCalledTimes(1);
+      expect(projectsService.getCurrentUserRoleForAllProjects).toHaveBeenCalledTimes(1);
       expect(result).toEqual(ProjectsActions.loadProjectsFailure({ errorMessage: 'error' }));
     });
 
     it('should dispatch loadProjectsError action when error is thrown from getCurrentUserRoleForAllProjects on the service ', () => {
-      service.getAllProjects = jest
+      projectsService.getAllProjects = jest
         .fn()
         .mockReturnValue(of([mockProject1, mockProject2, mockProject3] as ProjectResponse[]));
-      service.getCurrentUserRoleForAllProjects = jest.fn().mockReturnValue(throwError('error'));
+      projectsService.getCurrentUserRoleForAllProjects = jest.fn().mockReturnValue(throwError('error'));
 
       let result;
       effects.loadProjects$.subscribe((action) => (result = action));
@@ -172,14 +177,14 @@ describe('ProjectsEffects', () => {
       actions$.next(ProjectsActions.loadProjects());
 
       //Assert
-      expect(service.getAllProjects).toHaveBeenCalledTimes(1);
-      expect(service.getCurrentUserRoleForAllProjects).toHaveBeenCalledTimes(1);
+      expect(projectsService.getAllProjects).toHaveBeenCalledTimes(1);
+      expect(projectsService.getCurrentUserRoleForAllProjects).toHaveBeenCalledTimes(1);
       expect(result).toEqual(ProjectsActions.loadProjectsFailure({ errorMessage: 'error' }));
     });
 
     it('should dispatch loadProjectsError action when error is thrown from both service calls', () => {
-      service.getAllProjects = jest.fn().mockReturnValue(throwError('error'));
-      service.getCurrentUserRoleForAllProjects = jest.fn().mockReturnValue(throwError('error'));
+      projectsService.getAllProjects = jest.fn().mockReturnValue(throwError('error'));
+      projectsService.getCurrentUserRoleForAllProjects = jest.fn().mockReturnValue(throwError('error'));
 
       let result;
       effects.loadProjects$.subscribe((action) => (result = action));
@@ -188,9 +193,126 @@ describe('ProjectsEffects', () => {
       actions$.next(ProjectsActions.loadProjects());
 
       //Assert
-      expect(service.getAllProjects).toHaveBeenCalledTimes(1);
-      expect(service.getCurrentUserRoleForAllProjects).toHaveBeenCalledTimes(1);
+      expect(projectsService.getAllProjects).toHaveBeenCalledTimes(1);
+      expect(projectsService.getCurrentUserRoleForAllProjects).toHaveBeenCalledTimes(1);
       expect(result).toEqual(ProjectsActions.loadProjectsFailure({ errorMessage: 'error' }));
+    });
+
+    it('should retain licenses from existing projects in store if they are missing from loaded projects', (done) => {
+      const existingProjects = [
+        { id: 'test-project-id1', name: 'P1', license: { id: 'test-license-id1' }, currentUserRole: 'ADMIN' },
+        { id: 'test-project-id2', name: 'P2', license: { id: 'test-license-id2' }, currentUserRole: 'TEST' },
+      ] as ProjectResponse[];
+      jest.spyOn(projectsFacade, 'allUserProjects$', 'get').mockReturnValue(of(existingProjects));
+
+      const loadedProjects = [
+        { id: 'test-project-id1', name: 'P1' },
+        { id: 'test-project-id2', name: 'P2' },
+        { id: 'test-project-id3', name: 'P3' },
+      ] as ProjectResponse[];
+      jest.spyOn(projectsService, 'getAllProjects').mockReturnValue(of(loadedProjects));
+
+      projectsService.getCurrentUserRoleForAllProjects = jest.fn().mockReturnValue(
+        of([
+          { id: 'test-project-id1', role: 'ADMIN' },
+          { id: 'test-project-id2', role: 'USER' },
+          { id: 'test-project-id3', role: 'USER' },
+        ])
+      );
+
+      let result;
+      effects.loadProjects$.subscribe((action) => {
+        result = action;
+        const expectedProjects = [
+          { id: 'test-project-id1', name: 'P1', license: { id: 'test-license-id1' }, currentUserRole: 'ADMIN' },
+          { id: 'test-project-id2', name: 'P2', license: { id: 'test-license-id2' }, currentUserRole: 'USER' },
+          { id: 'test-project-id3', name: 'P3', currentUserRole: 'USER' },
+        ] as ProjectResponse[];
+        expect(result).toEqual(ProjectsActions.loadProjectsSuccess({ projects: expectedProjects }));
+        done();
+      });
+
+      actions$.next(ProjectsActions.loadProjects());
+    });
+  });
+
+  describe('loadFullyLoadedProjects$', () => {
+    it('happy', (done) => {
+      const existingProjects = [
+        { id: 'test-project-id1', name: 'P1', currentUserRole: 'ADMIN' },
+        { id: 'test-project-id2', name: 'P2', currentUserRole: 'TEST' },
+      ] as ProjectResponse[];
+      jest.spyOn(projectsFacade, 'allUserProjects$', 'get').mockReturnValue(of(existingProjects));
+
+      const fullyLoadedProjects = [
+        { id: 'test-project-id1', name: 'P1', license: { id: 'test-license-id1' } },
+        { id: 'test-project-id2', name: 'P2', license: { id: 'test-license-id2' } },
+      ] as ProjectResponse[];
+      jest.spyOn(projectsService, 'getFullyLoadedProjects').mockReturnValue(of(fullyLoadedProjects));
+
+      effects.loadFullyLoadedProjects$.subscribe((action) => {
+        const expectedProjects = [
+          { id: 'test-project-id1', name: 'P1', license: { id: 'test-license-id1' }, currentUserRole: 'ADMIN' },
+          { id: 'test-project-id2', name: 'P2', license: { id: 'test-license-id2' }, currentUserRole: 'TEST' },
+        ] as ProjectResponse[];
+        expect(action).toEqual(ProjectsActions.loadFullyLoadedProjectsSuccess({ projects: expectedProjects }));
+        done();
+      });
+
+      actions$.next(ProjectsActions.loadProjectsSuccess({ projects: existingProjects }));
+    });
+
+    it('should do nothing, if existing projects already have license', () => {
+      const existingProjects = [
+        { id: 'test-project-id1', name: 'P1', license: { id: 'test-license-id1' }, currentUserRole: 'ADMIN' },
+        { id: 'test-project-id2', name: 'P2', license: { id: 'test-license-id2' }, currentUserRole: 'TEST' },
+      ] as ProjectResponse[];
+      jest.spyOn(projectsFacade, 'allUserProjects$', 'get').mockReturnValue(of(existingProjects));
+
+      let actionDispatched = false;
+      effects.loadFullyLoadedProjects$.subscribe(() => {
+        actionDispatched = true;
+      });
+
+      actions$.next(ProjectsActions.loadProjectsSuccess({ projects: existingProjects }));
+
+      expect(projectsService.getFullyLoadedProjects).not.toHaveBeenCalled();
+      expect(actionDispatched).toBe(false);
+    });
+
+    it('should do nothing, if project service does not have the getFullyLoadedProjects method', () => {
+      const existingProjects = [
+        { id: 'test-project-id1', name: 'P1', currentUserRole: 'ADMIN' },
+        { id: 'test-project-id2', name: 'P2', currentUserRole: 'TEST' },
+      ] as ProjectResponse[];
+      jest.spyOn(projectsFacade, 'allUserProjects$', 'get').mockReturnValue(of(existingProjects));
+
+      delete projectsService.getFullyLoadedProjects;
+
+      let actionDispatched = false;
+      effects.loadFullyLoadedProjects$.subscribe(() => {
+        actionDispatched = true;
+      });
+      actions$.next(ProjectsActions.loadProjectsSuccess({ projects: existingProjects }));
+
+      expect(actionDispatched).toBe(false);
+    });
+
+    it('should dispatch loadFullyLoadedProjectsFailure, if getFullyLoadedProjects fails', (done) => {
+      const existingProjects = [
+        { id: 'test-project-id1', name: 'P1', currentUserRole: 'ADMIN' },
+        { id: 'test-project-id2', name: 'P2', currentUserRole: 'TEST' },
+      ] as ProjectResponse[];
+      jest.spyOn(projectsFacade, 'allUserProjects$', 'get').mockReturnValue(of(existingProjects));
+
+      jest.spyOn(projectsService, 'getFullyLoadedProjects').mockReturnValue(throwError(() => '😥'));
+
+      effects.loadFullyLoadedProjects$.subscribe((action) => {
+        expect(action).toEqual(ProjectsActions.loadFullyLoadedProjectsFailure({ error: '😥' }));
+        done();
+      });
+
+      actions$.next(ProjectsActions.loadProjectsSuccess({ projects: existingProjects }));
     });
   });
 
@@ -217,7 +339,7 @@ describe('ProjectsEffects', () => {
           sku: 'TEST_SKU',
         },
       ];
-      service.getConnectLicenses = jest.fn().mockReturnValue(of(licenses));
+      projectsService.getConnectLicenses = jest.fn().mockReturnValue(of(licenses));
       let result;
       effects.setCustomersConnectLicenseId$.subscribe((action) => (result = action));
 
@@ -225,7 +347,7 @@ describe('ProjectsEffects', () => {
       actions$.next(ProjectsActions.setCustomersConnectLicenseId({ accountId: 'ACC_123' }));
 
       //Assert
-      expect(service.getConnectLicenses).toHaveBeenCalledTimes(1);
+      expect(projectsService.getConnectLicenses).toHaveBeenCalledTimes(1);
       expect(result).toEqual(ProjectsActions.setCustomersConnectLicenseIdSuccess({ licenseId: '123456' }));
     });
 
@@ -256,7 +378,7 @@ describe('ProjectsEffects', () => {
           ],
         },
       ];
-      service.getConnectLicenses = jest.fn().mockReturnValue(of(licenses));
+      projectsService.getConnectLicenses = jest.fn().mockReturnValue(of(licenses));
       let result;
       effects.setCustomersConnectLicenseId$.subscribe((action) => (result = action));
 
@@ -264,14 +386,14 @@ describe('ProjectsEffects', () => {
       actions$.next(ProjectsActions.setCustomersConnectLicenseId({ accountId: 'ACC_123' }));
 
       //Assert
-      expect(service.getConnectLicenses).toHaveBeenCalledTimes(1);
+      expect(projectsService.getConnectLicenses).toHaveBeenCalledTimes(1);
       expect(result).toEqual(
         ProjectsActions.setCustomersConnectLicenseIdFailure({ errorMessage: 'Unable to find license Id' })
       );
     });
 
     it('should dispatch setCustomersConnectLicenseIdFailure action when error is thrown from service ', () => {
-      service.getConnectLicenses = jest.fn().mockReturnValue(throwError('failed'));
+      projectsService.getConnectLicenses = jest.fn().mockReturnValue(throwError('failed'));
       let result;
       effects.setCustomersConnectLicenseId$.subscribe((action) => (result = action));
 
@@ -279,7 +401,7 @@ describe('ProjectsEffects', () => {
       actions$.next(ProjectsActions.setCustomersConnectLicenseId({ accountId: 'ACC_123' }));
 
       //Assert
-      expect(service.getConnectLicenses).toHaveBeenCalledTimes(1);
+      expect(projectsService.getConnectLicenses).toHaveBeenCalledTimes(1);
       expect(result).toEqual(ProjectsActions.setCustomersConnectLicenseIdFailure({ errorMessage: 'failed' }));
     });
   });
@@ -287,7 +409,7 @@ describe('ProjectsEffects', () => {
   describe('createProject$', () => {
     it('should call createProject() method and dispatch createProjectSuccess action with the created project when service responds', () => {
       const projectCreated = { id: '123456', name: 'Project 1' };
-      service.createProject = jest.fn().mockReturnValue(of(projectCreated));
+      projectsService.createProject = jest.fn().mockReturnValue(of(projectCreated));
       let result;
       effects.createProject$.subscribe((action) => (result = action));
       const saveConfig: SaveProjectConfig = {
@@ -299,13 +421,13 @@ describe('ProjectsEffects', () => {
       actions$.next(ProjectsActions.createProject(saveConfig));
 
       //Assert
-      expect(service.createProject).toHaveBeenCalledTimes(1);
+      expect(projectsService.createProject).toHaveBeenCalledTimes(1);
       expect(result).toEqual(ProjectsActions.createProjectSuccess(<any>projectCreated));
     });
 
     it('should call createProject() method and set currentUserRole to ADMIN', () => {
       const projectCreated = { id: '123456', name: 'Project 1' };
-      service.createProject = jest.fn().mockReturnValue(of(projectCreated));
+      projectsService.createProject = jest.fn().mockReturnValue(of(projectCreated));
       let result;
       effects.createProject$.subscribe((action) => (result = action));
       const saveConfig: SaveProjectConfig = {
@@ -317,14 +439,14 @@ describe('ProjectsEffects', () => {
       actions$.next(ProjectsActions.createProject(saveConfig));
 
       //Assert
-      expect(service.createProject).toHaveBeenCalledTimes(1);
+      expect(projectsService.createProject).toHaveBeenCalledTimes(1);
       expect(result.payload.currentUserRole).toEqual('ADMIN');
     });
 
     it('should call addUsersToProject on the service if the project has users and dispatch createProjectSuccess action with the created project when service responds', () => {
       const projectCreated = { id: '123456', name: 'Project 1' };
-      service.createProject = jest.fn().mockReturnValue(of(projectCreated));
-      service.addUsersToProject = jest.fn().mockReturnValue(of('user created'));
+      projectsService.createProject = jest.fn().mockReturnValue(of(projectCreated));
+      projectsService.addUsersToProject = jest.fn().mockReturnValue(of('user created'));
       let result;
       effects.createProject$.subscribe((action) => (result = action));
       const saveConfig: SaveProjectConfig = {
@@ -339,15 +461,15 @@ describe('ProjectsEffects', () => {
       actions$.next(ProjectsActions.createProject(saveConfig));
 
       //Assert
-      expect(service.createProject).toHaveBeenCalledTimes(1);
-      expect(service.addUsersToProject).toHaveBeenCalledTimes(2);
+      expect(projectsService.createProject).toHaveBeenCalledTimes(1);
+      expect(projectsService.addUsersToProject).toHaveBeenCalledTimes(2);
       expect(result).toEqual(ProjectsActions.createProjectSuccess(<any>projectCreated));
     });
 
     it('should show a toast error for 5 seconds with the user if the user failed to be invited to the project and error to the console but still return project created success', () => {
       const projectCreated = { id: '123456', name: 'Project 1' };
-      service.createProject = jest.fn().mockReturnValue(of(projectCreated));
-      service.addUsersToProject = jest.fn().mockReturnValue(throwError('error'));
+      projectsService.createProject = jest.fn().mockReturnValue(of(projectCreated));
+      projectsService.addUsersToProject = jest.fn().mockReturnValue(throwError('error'));
 
       const toastService = TestBed.inject(ToastService);
       jest.spyOn(toastService, 'error');
@@ -368,8 +490,8 @@ describe('ProjectsEffects', () => {
       actions$.next(ProjectsActions.createProject(saveConfig));
 
       //Assert
-      expect(service.createProject).toHaveBeenCalledTimes(1);
-      expect(service.addUsersToProject).toHaveBeenCalledTimes(1);
+      expect(projectsService.createProject).toHaveBeenCalledTimes(1);
+      expect(projectsService.addUsersToProject).toHaveBeenCalledTimes(1);
       expect(result).toEqual(ProjectsActions.createProjectSuccess(<any>projectCreated));
       expect(toastService.error).toHaveBeenCalledWith(
         'Failed to invite people to project: lumbergh@innitech.com',
@@ -379,7 +501,7 @@ describe('ProjectsEffects', () => {
     });
 
     it('should dispatch createProjectError action when error is thrown from service ', () => {
-      service.createProject = jest.fn().mockReturnValue(throwError('error'));
+      projectsService.createProject = jest.fn().mockReturnValue(throwError('error'));
       let result;
       effects.createProject$.subscribe((action) => (result = action));
       const saveConfig: SaveProjectConfig = {
@@ -391,7 +513,7 @@ describe('ProjectsEffects', () => {
       actions$.next(ProjectsActions.createProject(saveConfig));
 
       //Assert
-      expect(service.createProject).toHaveBeenCalledTimes(1);
+      expect(projectsService.createProject).toHaveBeenCalledTimes(1);
       expect(result).toEqual(ProjectsActions.createProjectError());
     });
   });
@@ -399,7 +521,7 @@ describe('ProjectsEffects', () => {
   describe('editProject$', () => {
     it('should call editProject() method and dispatch editProjectSuccess action with the edited project when service responds', () => {
       const projectCreated = { id: '123456', name: 'Project 1' };
-      service.editProject = jest.fn().mockReturnValue(of(projectCreated));
+      projectsService.editProject = jest.fn().mockReturnValue(of(projectCreated));
       let result;
       effects.editProject$.subscribe((action) => (result = action));
       const saveConfig: SaveProjectConfig = {
@@ -412,13 +534,13 @@ describe('ProjectsEffects', () => {
       actions$.next(ProjectsActions.editProject(saveConfig));
 
       //Assert
-      expect(service.editProject).toHaveBeenCalledTimes(1);
+      expect(projectsService.editProject).toHaveBeenCalledTimes(1);
       expect(result).toEqual(ProjectsActions.editProjectSuccess(<any>projectCreated));
     });
 
     it('should set the currentUserRole after the service has returned the saved project ', () => {
       const projectCreated = { id: '123456', name: 'Project 1' };
-      service.editProject = jest.fn().mockReturnValue(of(projectCreated));
+      projectsService.editProject = jest.fn().mockReturnValue(of(projectCreated));
       let result;
       effects.editProject$.subscribe((action) => (result = action));
       const saveConfig: SaveProjectConfig = {
@@ -433,14 +555,14 @@ describe('ProjectsEffects', () => {
       actions$.next(ProjectsActions.editProject(saveConfig));
 
       //Assert
-      expect(service.editProject).toHaveBeenCalledTimes(1);
+      expect(projectsService.editProject).toHaveBeenCalledTimes(1);
       expect(result).toEqual(ProjectsActions.editProjectSuccess(<any>expectedResult));
     });
 
     it('should call addUsersToProject on the service if the project has users to add and dispatch editProjectSuccess action with the edited project when service responds', () => {
       const projectEdited = { id: '123456', name: 'Project 1' };
-      service.editProject = jest.fn().mockReturnValue(of(projectEdited));
-      service.addUsersToProject = jest.fn().mockReturnValue(of({ id: 'asdf' }));
+      projectsService.editProject = jest.fn().mockReturnValue(of(projectEdited));
+      projectsService.addUsersToProject = jest.fn().mockReturnValue(of({ id: 'asdf' }));
       let result;
       effects.editProject$.subscribe((action) => (result = action));
       const saveConfig: SaveProjectConfig = {
@@ -456,15 +578,15 @@ describe('ProjectsEffects', () => {
       actions$.next(ProjectsActions.editProject(saveConfig));
 
       //Assert
-      expect(service.editProject).toHaveBeenCalledTimes(1);
-      expect(service.addUsersToProject).toHaveBeenCalledTimes(2);
+      expect(projectsService.editProject).toHaveBeenCalledTimes(1);
+      expect(projectsService.addUsersToProject).toHaveBeenCalledTimes(2);
       expect(result).toEqual(ProjectsActions.editProjectSuccess(<any>projectEdited));
     });
 
     it('should show a toast error message with failed user info if adding users failed AND return project edited success', () => {
       const projectEdited = { id: '123456', name: 'Project 1' };
-      service.editProject = jest.fn().mockReturnValue(of(projectEdited));
-      service.addUsersToProject = jest.fn().mockReturnValue(throwError('error'));
+      projectsService.editProject = jest.fn().mockReturnValue(of(projectEdited));
+      projectsService.addUsersToProject = jest.fn().mockReturnValue(throwError('error'));
 
       const toastService = TestBed.inject(ToastService);
       jest.spyOn(toastService, 'error');
@@ -490,17 +612,17 @@ describe('ProjectsEffects', () => {
       actions$.next(ProjectsActions.editProject(saveConfig));
 
       //Assert
-      expect(service.editProject).toHaveBeenCalledTimes(1);
-      expect(service.addUsersToProject).toHaveBeenCalledTimes(2);
+      expect(projectsService.editProject).toHaveBeenCalledTimes(1);
+      expect(projectsService.addUsersToProject).toHaveBeenCalledTimes(2);
       expect(result).toEqual(ProjectsActions.editProjectSuccess(<any>projectEdited));
       expect(toastService.error).toHaveBeenCalledWith('', '', 5000, expectedErrors);
     });
 
     it('should show a toast error message with combined error messages with user info if adding users failed AND removing users failed AND return project edited success', () => {
       const projectEdited = { id: '123456', name: 'Project 1' };
-      service.editProject = jest.fn().mockReturnValue(of(projectEdited));
-      service.addUsersToProject = jest.fn().mockReturnValue(throwError('error'));
-      service.removeUserFromProject = jest.fn().mockReturnValue(throwError('error'));
+      projectsService.editProject = jest.fn().mockReturnValue(of(projectEdited));
+      projectsService.addUsersToProject = jest.fn().mockReturnValue(throwError('error'));
+      projectsService.removeUserFromProject = jest.fn().mockReturnValue(throwError('error'));
 
       const toastService = TestBed.inject(ToastService);
       jest.spyOn(toastService, 'error');
@@ -530,17 +652,17 @@ describe('ProjectsEffects', () => {
       actions$.next(ProjectsActions.editProject(saveConfig));
 
       //Assert
-      expect(service.editProject).toHaveBeenCalledTimes(1);
-      expect(service.addUsersToProject).toHaveBeenCalledTimes(2);
-      expect(service.removeUserFromProject).toHaveBeenCalledTimes(1);
+      expect(projectsService.editProject).toHaveBeenCalledTimes(1);
+      expect(projectsService.addUsersToProject).toHaveBeenCalledTimes(2);
+      expect(projectsService.removeUserFromProject).toHaveBeenCalledTimes(1);
       expect(result).toEqual(ProjectsActions.editProjectSuccess(<any>projectEdited));
       expect(toastService.error).toHaveBeenCalledWith('', '', 5000, expectedErrors);
     });
 
     it('should dispatch editProjectError action when error is thrown from service and not make calls to add or remove users', () => {
-      service.editProject = jest.fn().mockReturnValue(throwError('error'));
-      service.addUsersToProject = jest.fn().mockReturnValue(of({ id: 'asdf' }));
-      service.removeUserFromProject = jest.fn().mockReturnValue(of(null));
+      projectsService.editProject = jest.fn().mockReturnValue(throwError('error'));
+      projectsService.addUsersToProject = jest.fn().mockReturnValue(of({ id: 'asdf' }));
+      projectsService.removeUserFromProject = jest.fn().mockReturnValue(of(null));
 
       let result;
       effects.editProject$.subscribe((action) => (result = action));
@@ -554,16 +676,16 @@ describe('ProjectsEffects', () => {
       actions$.next(ProjectsActions.editProject(saveConfig));
 
       //Assert
-      expect(service.editProject).toHaveBeenCalledTimes(1);
-      expect(service.addUsersToProject).not.toHaveBeenCalled();
-      expect(service.removeUserFromProject).not.toHaveBeenCalled();
+      expect(projectsService.editProject).toHaveBeenCalledTimes(1);
+      expect(projectsService.addUsersToProject).not.toHaveBeenCalled();
+      expect(projectsService.removeUserFromProject).not.toHaveBeenCalled();
       expect(result).toEqual(ProjectsActions.editProjectError());
     });
   });
 
   describe('deleteProject$', () => {
     it('should call deleteProject() method and dispatch deleteProjectSuccess action with the deleted projects id when service responds', () => {
-      service.deleteProject = jest.fn().mockReturnValue(of(''));
+      projectsService.deleteProject = jest.fn().mockReturnValue(of(''));
       let result;
       effects.deleteProject$.subscribe((action) => (result = action));
 
@@ -571,12 +693,12 @@ describe('ProjectsEffects', () => {
       actions$.next(ProjectsActions.deleteProject('123456'));
 
       //Assert
-      expect(service.deleteProject).toHaveBeenCalledTimes(1);
+      expect(projectsService.deleteProject).toHaveBeenCalledTimes(1);
       expect(result).toEqual(ProjectsActions.deleteProjectSuccess('123456'));
     });
 
     it('should dispatch deleteProjectError action when error is thrown from service ', () => {
-      service.deleteProject = jest.fn().mockReturnValue(throwError('error'));
+      projectsService.deleteProject = jest.fn().mockReturnValue(throwError('error'));
       let result;
       effects.deleteProject$.subscribe((action) => (result = action));
 
@@ -584,14 +706,14 @@ describe('ProjectsEffects', () => {
       actions$.next(ProjectsActions.deleteProject('123456'));
 
       //Assert
-      expect(service.deleteProject).toHaveBeenCalledTimes(1);
+      expect(projectsService.deleteProject).toHaveBeenCalledTimes(1);
       expect(result).toEqual(ProjectsActions.deleteProjectError());
     });
   });
 
   describe('loadUsersForProject$', () => {
     it('should call getUsersForProject() method and dispatch loadUsersForProjectSuccess action with the object from service response', () => {
-      service.getUsersForProject = jest.fn().mockReturnValue(of(<any>[]));
+      projectsService.getUsersForProject = jest.fn().mockReturnValue(of(<any>[]));
       let result;
       effects.loadUsersForProject$.subscribe((action) => (result = action));
 
@@ -599,12 +721,12 @@ describe('ProjectsEffects', () => {
       actions$.next(ProjectsActions.loadUsersForProject({ projectId: '123456' }));
 
       //Assert
-      expect(service.getUsersForProject).toHaveBeenCalledTimes(1);
+      expect(projectsService.getUsersForProject).toHaveBeenCalledTimes(1);
       expect(result).toEqual(ProjectsActions.loadUsersForProjectSuccess({ users: <any>[] }));
     });
 
     it('should dispatch loadUsersForProjectFailure action when an error occurs on service side', () => {
-      service.getUsersForProject = jest.fn().mockReturnValue(throwError('error'));
+      projectsService.getUsersForProject = jest.fn().mockReturnValue(throwError('error'));
       let result;
       effects.loadUsersForProject$.subscribe((action) => (result = action));
 
@@ -612,7 +734,7 @@ describe('ProjectsEffects', () => {
       actions$.next(ProjectsActions.loadUsersForProject({ projectId: '123456' }));
 
       //Assert
-      expect(service.getUsersForProject).toHaveBeenCalledTimes(1);
+      expect(projectsService.getUsersForProject).toHaveBeenCalledTimes(1);
       expect(result).toEqual(ProjectsActions.loadUsersForProjectFailure({ errorMessage: 'error' }));
     });
   });
@@ -621,13 +743,13 @@ describe('ProjectsEffects', () => {
     it('should get the project and dispatch a getProjectSucess action', () => {
       const mockProject1 = { id: 'proj1', name: 'Project 1', license: { accounts: [{ accountId: 'abc42' }] } };
 
-      service.getProject = jest.fn().mockReturnValue(of(mockProject1));
+      projectsService.getProject = jest.fn().mockReturnValue(of(mockProject1));
 
       let result;
       effects.getProject$.subscribe((action) => (result = action));
       actions$.next(ProjectsActions.getProject('proj1'));
 
-      expect(service.getProject).toHaveBeenCalledTimes(1);
+      expect(projectsService.getProject).toHaveBeenCalledTimes(1);
       expect(result).toEqual(ProjectsActions.getProjectSuccess({ project: <any>mockProject1 }));
     });
 
@@ -684,7 +806,7 @@ describe('ProjectsEffects', () => {
         access: FULL_ACCESS,
       });
 
-      service.getFilesAndFolders = jest.fn().mockReturnValue(
+      projectsService.getFilesAndFolders = jest.fn().mockReturnValue(
         of({
           items: [
             { id: 'folder1-id', nm: 'folder1', tp: 'FOLDER' },
@@ -694,7 +816,7 @@ describe('ProjectsEffects', () => {
       );
 
       effects.getFilesAndFolders$.subscribe((result) => {
-        expect(service.getFilesAndFolders).toHaveBeenCalledTimes(1);
+        expect(projectsService.getFilesAndFolders).toHaveBeenCalledTimes(1);
         expect(result).toEqual(
           ProjectsActions.getFilesAndFoldersSuccess({
             filesAndFolders: [
@@ -751,7 +873,7 @@ describe('ProjectsEffects', () => {
 
       projectsFacade.selectedProject$ = selectedProjectSubject;
 
-      service.getFilesAndFolders = jest.fn().mockReturnValue(
+      projectsService.getFilesAndFolders = jest.fn().mockReturnValue(
         of({
           items: [
             { id: 'folder1-id', nm: 'folder1', tp: 'FOLDER' },
@@ -761,7 +883,7 @@ describe('ProjectsEffects', () => {
       );
 
       effects.getFilesAndFolders$.subscribe(() => {
-        expect(service.getFilesAndFolders).toHaveBeenCalledWith('selected-project-id');
+        expect(projectsService.getFilesAndFolders).toHaveBeenCalledWith('selected-project-id');
         done();
       });
 
@@ -779,10 +901,10 @@ describe('ProjectsEffects', () => {
         access: FULL_ACCESS,
       });
 
-      service.getFilesAndFolders = jest.fn().mockReturnValue(throwError('error'));
+      projectsService.getFilesAndFolders = jest.fn().mockReturnValue(throwError('error'));
 
       effects.getFilesAndFolders$.subscribe((result) => {
-        expect(service.getFilesAndFolders).toHaveBeenCalledTimes(1);
+        expect(projectsService.getFilesAndFolders).toHaveBeenCalledTimes(1);
         expect(result).toEqual(ProjectsActions.getFilesAndFoldersFailure({ error: 'error' }));
         done();
       });

@@ -98,7 +98,9 @@
       "search": "Search",
       "lastUpdatedDate": "Last Updated",
       "lastOpenedDate": "Last Opened By Me",
-      "projectName": "Project"
+      "projectName": "Project",
+      "deleteConfirmation": "Delete Estimate",
+      "deleteConfirmationMessage": "When deleting this estimate you will no longer be able to access the associated drawings and takeoffs.<br><br>This action cannot be undone. Are you sure you want to continue?"
     },
     "saveEstimateError": "Failed to save estimate",
     "deleteEstimateError": "Failed to delete estimate",

@@ -727,7 +727,7 @@ A [comprehensive introduction to NgRx](https://app.pluralsight.com/library/cours
 
 The Monorepo has weekly meetings to discuss what is happening between teams. This helps make sure everyone is aware of shared changes.
 
-To be invited to the weekly meetings (1 representative from each team), contact Matthew Dexter, <matthew_dexter@trimble.com>.
+To be invited to the weekly meetings (1 representative from each team), contact <mep-monorepo-governance-ug@trimble.com>.
 
 In addition, they have two Google Chat rooms.
 
