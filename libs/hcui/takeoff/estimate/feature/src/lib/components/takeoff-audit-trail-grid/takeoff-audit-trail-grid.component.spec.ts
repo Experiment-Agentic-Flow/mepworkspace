@@ -250,7 +250,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
     selectedItemsSignalService = MockService(SelectedItemsSignalService);
     spyOnAllFunctions(selectedItemsSignalService);
 
-    //createNodeSuccessSignal = signal(false);
     lastCreatedNodeSignal = signal(null);
 
     hcuiWbsApi = MockService(HcuiWbsApi, <any>{
@@ -4164,8 +4163,9 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(selectRowsSpy).not.toHaveBeenCalled();
     });
 
-    it('should create context menu component with correct inputs', () => {
+    it('should create context menu component with correct inputs', () => {      
       initComponent();
+      component.hasGraphicalTakeoff = true;
       const rowData = { id: 'row-123', catalog: 'test' };
       const mockMenuOptions = [
         { id: 'menuDelete', text: 'Delete', action: 'delete', items: [] },
@@ -4193,10 +4193,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       component.onContextMenuPreparing(event);
 
-      expect(contextMenuDefinition.getContextMenuDefinition).toHaveBeenCalledWith(
-        [rowData],
-        component.hasGraphicalTakeoff
-      );
+      expect(contextMenuDefinition.getContextMenuDefinition).toHaveBeenCalledWith([rowData], true);
       expect(event.items.length).toBe(1);
       expect(event.items[0].template).toBeDefined();
     });
