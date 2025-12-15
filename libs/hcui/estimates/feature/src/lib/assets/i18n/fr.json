@@ -98,7 +98,9 @@
       "search": "Rechercher",
       "lastUpdatedDate": "Last Updated",
       "lastOpenedDate": "Dernière ouverture par moi",
-      "projectName": "Projet"
+      "projectName": "Projet",
+      "deleteConfirmation": "Supprimer l'offre",
+      "deleteConfirmationMessage": "Lorsque vous supprimez cette estimation, vous ne pourrez plus accéder aux dessins et aux relevés associés.<br><br>Cette action ne peut pas être annulée. Êtes-vous sûr de vouloir continuer ?"
     },
     "saveEstimateError": "Erreur lors de l'enregistrement de l'offre",
     "deleteEstimateError": "Erreur lors de la suppression de l'offre",

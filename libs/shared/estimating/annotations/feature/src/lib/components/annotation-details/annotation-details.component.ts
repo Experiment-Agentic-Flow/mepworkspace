@@ -152,7 +152,7 @@ export class AnnotationDetailsComponent {
     );
 
     return followingGroups.map((group) => {
-      const quantities = this.annotationQuantityProcessor.getGroupQuantities(group);
+      const quantities = this.annotationQuantityProcessor.getMeasurementQuantities(group);
 
       return {
         id: group.id,

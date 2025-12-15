@@ -120,7 +120,19 @@
     "title": "Replace Assembly",
     "closeButtonTooltip": "Close",
     "cancel": "Cancel",
-    "replaceButton": "Replace assembly"
+    "replaceButton": "Replace assembly",
+    "searchForReplacementTitle": "Search for Replacement",
+    "assemblyToReplace": "Assembly To Replace",
+    "selectReplacement": "Select Replacement",
+    "grid": {
+      "takeoffType": "Takeoff Type",
+      "count":"Count",
+      "length":"Length",
+      "lengthAndCount":"Count & Length",
+      "assemblyDescription": "Assembly Description",
+      "totalPrice": "Total Price",
+      "totalLabor": "Total Labour (Hrs)"
+    }
   },
   "footer": {
     "nextSummary": "Next: Summary"

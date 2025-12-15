@@ -12,9 +12,9 @@ export class ApplicationSettingsFacade {
   applicationSettings = this.store.selectSignal(applicationSettingsQuery.getApplicationSettings);
   regionSettings$ = this.store.select(applicationSettingsQuery.getRegionSettings);
   isApplicationSettingsPending$ = this.store.select(applicationSettingsQuery.getApplicationSettingsPending);
-
   companyDetails = this.store.selectSignal(applicationSettingsQuery.getCompanyDetails);
   isCompanyDetailsLoaded = this.store.selectSignal(applicationSettingsQuery.getIsCompanyDetailsLoaded);
+  companyDetailsError = this.store.selectSignal(applicationSettingsQuery.getCompanyDetailsError);
 
   region$ = this.store.select(applicationSettingsQuery.getRegion);
   region = toSignal(this.region$);
@@ -32,8 +32,6 @@ export class ApplicationSettingsFacade {
   saveCompanyDetails(companyDetails: CompanyDetails) {
     this.store.dispatch(ApplicationSettingsActions.saveCompanyDetails({ companyDetails }));
   }
-
-  companyDetailsError = this.store.selectSignal(applicationSettingsQuery.getCompanyDetailsError);
 
   loadCompanyDetails(customerId: string) {
     this.store.dispatch(ApplicationSettingsActions.loadCompanyDetails({ customerId }));

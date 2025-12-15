@@ -41,7 +41,7 @@ export class TakeoffAutomaticFittingService {
     this.annotationsApi.currentAnnotation$
       .pipe(
         pairwise(),
-        filter(([_, currentAnnotation]) => this.automaticFittingsProcessEnabled && currentAnnotation != null),
+        filter(() => this.automaticFittingsProcessEnabled),
         takeUntilDestroyed()
       )
       .subscribe(([previousAnnotation, currentAnnotation]) => {
@@ -81,23 +81,37 @@ export class TakeoffAutomaticFittingService {
     }
   }
 
-  //drawing a line segment
+  /**
+   * Process connector addition when new annotations are drawn
+   */
   private updateConnectorsOnAnnotationDrawn(previousAnnotation: AnnotationGroup, currentAnnotation: AnnotationGroup) {
-    if (
-      currentAnnotation.annotations.length > 2 &&
-      (previousAnnotation?.annotations?.length || -1) < currentAnnotation.annotations.length
-    ) {
-      const length = currentAnnotation.annotations.length;
-      const connector = currentAnnotation.annotations[length - 1] as LengthTakeoffCircleAnnotation;
-      const line = currentAnnotation.annotations[length - 2] as LengthTakeoffLineAnnotation;
-
-      if (connector.counted && line.counted) {
-        this.automaticFittingsApi.addConnector(connector, line, {
-          id: currentAnnotation.id,
-          description: currentAnnotation.description,
-        });
-      }
+    if (!this.wasAnnotationAdded(previousAnnotation, currentAnnotation)) {
+      return;
     }
+
+    if (currentAnnotation.annotations.length <= 2) {
+      return;
+    }
+
+    const length = currentAnnotation.annotations.length;
+    const point = currentAnnotation.annotations[length - 1] as LengthTakeoffCircleAnnotation;
+    const line = currentAnnotation.annotations[length - 2] as LengthTakeoffLineAnnotation;
+
+    const groupMetadata = {
+      id: currentAnnotation.id,
+      description: currentAnnotation.description,
+    };
+
+    const connector = point.counted ? point : null;
+    const lineConnection = line.counted ? line : null;
+    this.automaticFittingsApi.addConnector(connector, lineConnection, groupMetadata);
+  }
+
+  /**
+   * Check if an annotation was added (annotation count increased)
+   */
+  private wasAnnotationAdded(previousGroup: AnnotationGroup, currentGroup: AnnotationGroup): boolean {
+    return (previousGroup?.annotations?.length || -1) < (currentGroup?.annotations?.length || -1);
   }
 
   /**
@@ -108,15 +122,51 @@ export class TakeoffAutomaticFittingService {
       return;
     }
 
-    const length = previousGroup.annotations.length;
-    const connector = previousGroup.annotations[length - 1] as LengthTakeoffCircleAnnotation;
-    const line = previousGroup.annotations[length - 2] as LengthTakeoffLineAnnotation;
+    const hasBend = this.shouldRemoveConnectorWithBend(previousGroup);
+    
+    const lastConnectorRemoved = previousGroup.annotations[previousGroup.annotations.length - 1] as LengthTakeoffCircleAnnotation;
+    const connectorId = lastConnectorRemoved.counted ? lastConnectorRemoved.id : null;
+    const lastLineRemoved = previousGroup.annotations[previousGroup.annotations.length - 2] as LengthTakeoffLineAnnotation;
+    const lineId = lastLineRemoved.counted ? lastLineRemoved.id : null;
+    this.automaticFittingsApi.removeLastConnector(hasBend, connectorId, lineId);
 
-    if (!connector?.counted || !line?.counted) {
-      return;
+    let nextConnector: LengthTakeoffCircleAnnotation = null;
+    if(currentGroup?.annotations.length > 1) {
+      const connectorToSolveAfterUndo = currentGroup.annotations[currentGroup.annotations.length - 1] as LengthTakeoffCircleAnnotation;
+      nextConnector = connectorToSolveAfterUndo?.counted ? connectorToSolveAfterUndo : null;
+    }
+    this.automaticFittingsApi.setNextConnector(nextConnector);
+  }
+
+  /**
+   * Determine if connector removal should include a bend based on annotation pattern
+   */
+  private shouldRemoveConnectorWithBend(
+    annotationGroup: AnnotationGroup
+  ): boolean {
+    const length = annotationGroup.annotations.length;
+
+    if (length < 5) {
+      return false;
     }
 
-    this.processConnectorRemoval(previousGroup, length, line);
+    const connector = annotationGroup.annotations[length - 3] as LengthTakeoffCircleAnnotation;
+    if (!connector?.counted) {
+      return false;
+    }
+
+    const line1 = annotationGroup.annotations[length - 4] as LengthTakeoffLineAnnotation;
+    if (!line1?.counted) {
+      return false;
+    }
+    
+    const line2 = annotationGroup.annotations[length - 2] as LengthTakeoffLineAnnotation;
+    if (!line2?.counted) {
+      return false;
+    }
+
+    const bendAngle = this.automaticFittingsApi.getBendAngle(line1, line2);
+    return bendAngle > 0;
   }
 
   /**
@@ -135,48 +185,5 @@ export class TakeoffAutomaticFittingService {
    */
   private wasAnnotationRemoved(previousGroup: AnnotationGroup, currentGroup: AnnotationGroup): boolean {
     return (previousGroup?.annotations?.length || -1) > (currentGroup?.annotations?.length || -1);
-  }
-
-  /**
-   * Process connector removal based on annotation pattern
-   */
-  private processConnectorRemoval(
-    annotationGroup: AnnotationGroup,
-    length: number,
-    line: LengthTakeoffLineAnnotation
-  ): void {
-    if (this.hasSufficientAnnotationsForBend(length)) {
-      this.processBendConnector(annotationGroup, length, line);
-    } else {
-      this.automaticFittingsApi.removeLastConnector();
-    }
-  }
-
-  /**
-   * Check if there are enough annotations to form a bend
-   */
-  private hasSufficientAnnotationsForBend(length: number): boolean {
-    return length >= 5;
-  }
-
-  /**
-   * Process a potential bend connector
-   */
-  private processBendConnector(
-    annotationGroup: AnnotationGroup,
-    length: number,
-    line: LengthTakeoffLineAnnotation
-  ): void {
-    const previousLine = annotationGroup.annotations[length - 4] as LengthTakeoffLineAnnotation;
-
-    if (!previousLine?.counted) {
-      return;
-    }
-
-    const bendAngle = this.automaticFittingsApi.getBendAngle(previousLine, line);
-
-    if (bendAngle > 0) {
-      this.automaticFittingsApi.removeLastConnector();
-    }
   }
 }
