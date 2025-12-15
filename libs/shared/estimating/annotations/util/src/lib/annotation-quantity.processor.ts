@@ -4,29 +4,23 @@ import {
   AnnotationGroupType,
   AnnotationType,
   DrawingCount,
-  UngroupedAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { groupBy, sortBy } from 'lodash';
-import { AnnotationSerializer } from './annotation.serializer';
 import { AnnotationObjectInfo } from './canvas/annotation.object.info';
 
 @Injectable({
   providedIn: 'root',
 })
 export class AnnotationQuantityProcessor {
-  constructor(
-    private annotationSerializer: AnnotationSerializer,
-    private annotationObjectInfo: AnnotationObjectInfo
-  ) {}
+  constructor(private annotationObjectInfo: AnnotationObjectInfo) {}
 
-  getGroupQuantities(annotationGroup: AnnotationGroup): Quantities {
+  getMeasurementQuantities(annotationGroup: AnnotationGroup): Quantities {
     const multiDrawingLink = this.annotationObjectInfo.getValidMultiDrawingLink(annotationGroup);
     if (multiDrawingLink) {
       const otherGroupCounts = multiDrawingLink.allCounts.filter((count) => count.groupId !== annotationGroup.id);
       const otherGroupsQty = this.getGroupQuantitiesFromAllCounts(otherGroupCounts);
 
-      const thisGroupAnnotations = this.annotationSerializer.ungroup(annotationGroup);
-      const thisGroupQty = this.getQuantities(thisGroupAnnotations);
+      const thisGroupQty = this.getIndividualGroupQuantities(annotationGroup);
 
       return {
         totalCount: otherGroupsQty.totalCount + thisGroupQty.totalCount,
@@ -38,8 +32,7 @@ export class AnnotationQuantityProcessor {
         totalArea: otherGroupsQty.totalArea + thisGroupQty.totalArea,
       };
     } else {
-      const annotations = this.annotationSerializer.ungroup(annotationGroup);
-      return this.getQuantities(annotations);
+      return this.getIndividualGroupQuantities(annotationGroup);
     }
   }
 
@@ -77,7 +70,7 @@ export class AnnotationQuantityProcessor {
     };
   }
 
-  getQuantities(annotations: UngroupedAnnotation[]): Quantities {
+  getIndividualGroupQuantities(annotationGroup: AnnotationGroup): Quantities {
     let totalCount = 0;
     let countedCount = 0;
     let totalLength = 0;
@@ -85,7 +78,7 @@ export class AnnotationQuantityProcessor {
     let totalSegments = 0;
     let totalArea = 0;
     let countedSegments = 0;
-    annotations = sortBy(annotations, 'ordinal'); //always count groups in an ordinal order
+    const annotations = sortBy(annotationGroup.annotations, 'ordinal'); //always count groups in an ordinal order
     annotations.forEach((annotation, i) => {
       const isCountGroup =
         annotation.groupType === AnnotationGroupType.manualCountTakeoff ||
@@ -166,9 +159,9 @@ export class AnnotationQuantityProcessor {
       }
     });
 
-    if (annotations[1]?.totalIsoLength && annotations[1]?.groupType === 'connectedLine') {
-      totalLength = annotations[1].totalIsoLength;
-      countedLength = annotations[1].totalIsoLength;
+    if (annotationGroup.totalIsoLength) {
+      totalLength = annotationGroup.totalIsoLength;
+      countedLength = annotationGroup.totalIsoLength;
     }
 
     return {

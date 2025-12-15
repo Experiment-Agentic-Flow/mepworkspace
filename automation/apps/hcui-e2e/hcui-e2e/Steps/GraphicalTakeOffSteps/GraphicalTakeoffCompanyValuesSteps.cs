@@ -333,24 +333,24 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
     [Then(@"the Summary and Audit Trail values are calculated using user discount multiplier values")]
     public void ThenTheSummaryAndAuditTrailValuesAreCalculatedUsingUserDiscountMultiplierValues()
     {
-      _assertHelper.VerifyCompanyValuesAreUpdatedWithUserValuesInSummmary(_scenarioRegionIndustry, _editCompanyDiscountMultiplierToUserDiscountMultiplierForTradeServiceItem);
-      _assertHelper.VerifyCompanyValuesAreUpdatedWithUserValuesInAuditTrail(_scenarioRegionIndustry, _editCompanyDiscountMultiplierToUserDiscountMultiplierForTradeServiceItem, true, false);
+      _assertHelper.VerifyCompanyValuesAreUpdatedWithUserValuesInSummmary(_scenarioRegionIndustry, _editCompanyDiscountMultiplierToUserDiscountMultiplierForTradeServiceItem, true);
+      _assertHelper.VerifyCompanyValuesAreUpdatedWithUserValuesInAuditTrail(_scenarioRegionIndustry, _editCompanyDiscountMultiplierToUserDiscountMultiplierForTradeServiceItem, true, false, scrollRequired:true);
     }
 
     [Then(@"the original discount multiplier values are used in Audit Trail and Summary")]
     public void ThenTheOriginalDiscountMultiplierValuesAreUsedInAuditTrailAndSummary()
     {
       _navigationMenuPage.ClickSummaryLink();
-      _assertHelper.VerifyCompanyValuesAreUpdatedWithUserValuesInSummmary(_scenarioRegionIndustry, _discountMultiplierCompanyValueForTradeServiceItemInSummary);
-      _assertHelper.VerifyCompanyValuesAreUpdatedWithUserValuesInAuditTrail(_scenarioRegionIndustry, _discountMultiplierCompanyValueForTradeServiceItemInAuditTrail, true, true);
+      _assertHelper.VerifyCompanyValuesAreUpdatedWithUserValuesInSummmary(_scenarioRegionIndustry, _discountMultiplierCompanyValueForTradeServiceItemInSummary, true);
+      _assertHelper.VerifyCompanyValuesAreUpdatedWithUserValuesInAuditTrail(_scenarioRegionIndustry, _discountMultiplierCompanyValueForTradeServiceItemInAuditTrail, true, true, scrollRequired: true);
     }
 
     [Then(@"the original NECA labor values are used in Audit Trail and Summary")]
     public void ThenTheOriginalNECALaborValuesAreUsedInAuditTrailAndSummary()
     {
       _navigationMenuPage.ClickSummaryLink();
-      _assertHelper.VerifyCompanyValuesAreUpdatedWithUserValuesInSummmary(_scenarioRegionIndustry, _laborCompanyValueForTradeServiceItemInSummaryForNECAEstimate);
-      _assertHelper.VerifyCompanyValuesAreUpdatedWithUserValuesInAuditTrail(_scenarioRegionIndustry, _laborCompanyValueForTradeServiceItemInAuditTrailForNECAEstimate, true, true);
+      _assertHelper.VerifyCompanyValuesAreUpdatedWithUserValuesInSummmary(_scenarioRegionIndustry, _laborCompanyValueForTradeServiceItemInSummaryForNECAEstimate, true);
+      _assertHelper.VerifyCompanyValuesAreUpdatedWithUserValuesInAuditTrail(_scenarioRegionIndustry, _laborCompanyValueForTradeServiceItemInAuditTrailForNECAEstimate, true, true, scrollRequired: true);
     }
 
     [Then(@"the edited discount multiplier value is used in Audit Trail for the retakeoff item")]

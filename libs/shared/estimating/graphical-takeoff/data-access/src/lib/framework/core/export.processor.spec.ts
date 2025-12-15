@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { AnnotationGroup, UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
@@ -423,18 +423,17 @@ describe('ExportProcessor', () => {
       const drawing = {
         imagePath: 'test-image-path',
       } as Drawing;
-      const result = await exportProcessor.createCanvasForExport(drawing, [], { includeVerticalLengths: true });
+      const annotationGroups = [] as AnnotationGroup[];
+      const result = await exportProcessor.createCanvasForExport(drawing, annotationGroups, {
+        includeVerticalLengths: true,
+      });
 
       // ASSERT
       expect(result).toBe(canvas);
       expect(loadedObjects[0].top).toBe(0);
       expect(loadedObjects[0].left).toBe(0);
 
-      expect(legendProcessor.generateActiveLegendOnCanvas).toHaveBeenCalledWith(
-        drawing,
-        loadedObjects as UngroupedAnnotation[],
-        canvas
-      );
+      expect(legendProcessor.generateActiveLegendOnCanvas).toHaveBeenCalledWith(drawing, annotationGroups, canvas);
       expect(legendObj.top).toBe(100);
       expect(legendObj.left).toBe(-100);
     });

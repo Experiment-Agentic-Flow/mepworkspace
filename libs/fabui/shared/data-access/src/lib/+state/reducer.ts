@@ -35,7 +35,7 @@ export const dataAccessReducer = createReducer(
     ...state,
     error,
   })),
-  
+
   // Projects
   on(DataAccessActions.getProjects, (state) => ({
     ...state,
@@ -53,7 +53,7 @@ export const dataAccessReducer = createReducer(
     loading: false,
     error,
   })),
-  
+
   // Users
   on(DataAccessActions.getUsers, (state) => ({
     ...state,
@@ -71,7 +71,7 @@ export const dataAccessReducer = createReducer(
     loading: false,
     error,
   })),
-  
+
   // Tasks
   on(DataAccessActions.getTasks, (state) => ({
     ...state,
@@ -89,7 +89,7 @@ export const dataAccessReducer = createReducer(
     loading: false,
     error,
   })),
-  
+
   // Create Project
   on(DataAccessActions.createProject, (state) => ({
     ...state,
@@ -103,6 +103,24 @@ export const dataAccessReducer = createReducer(
     error: null,
   })),
   on(DataAccessActions.createProjectFailure, (state, { error }) => ({
+    ...state,
+    loading: false,
+    error,
+  })),
+
+  // Delete Project
+  on(DataAccessActions.deleteProject, (state) => ({
+    ...state,
+    loading: true,
+    error: null,
+  })),
+  on(DataAccessActions.deleteProjectSuccess, (state, { project }) => ({
+    ...state,
+    projects: [...state.projects.filter((p) => p.id !== project.id)],
+    loading: false,
+    error: null,
+  })),
+  on(DataAccessActions.deleteProjectFailure, (state, { error }) => ({
     ...state,
     loading: false,
     error,

@@ -24,9 +24,7 @@ import {
   AnnotationGroupType,
   CountTakeoffAnnotation,
   DetachedMessage,
-  UngroupedAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationSerializer } from '@hcworkspace/shared/estimating/annotations/util';
 import { AutoRenameDrawingsContainerComponent } from '@hcworkspace/shared/estimating/auto-rename/feature';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
@@ -122,7 +120,6 @@ import { MainGraphicalTakeoffComponent } from './main-graphical-takeoff.componen
 describe('MainGraphicalTakeoffComponent', () => {
   let annotationLayersApi: AnnotationLayersApi;
   let annotationsApi: AnnotationsApi;
-  let annotationSerializer: AnnotationSerializer;
   let annotationsFacade: AnnotationsFacade;
   let authenticateApi: AuthenticateApi;
   let autocountApi: AutocountApi;
@@ -228,13 +225,6 @@ describe('MainGraphicalTakeoffComponent', () => {
       updateSelectedMatches: jest.fn(),
       drawPrimarySearch: jest.fn(),
     });
-
-    annotationSerializer = MockService(AnnotationSerializer);
-    spyOnAllFunctions(annotationSerializer);
-    jest
-      .spyOn(annotationSerializer, 'ungroup')
-      .mockImplementation((group) => (group.annotations || []) as UngroupedAnnotation[]);
-
     autocountFacade = MockService(AutocountFacade, {
       activeContext$: of({ type: AutocountContextType.None } as AutocountContext),
       drawResults$: EMPTY,
@@ -487,7 +477,6 @@ describe('MainGraphicalTakeoffComponent', () => {
       providers: [
         { provide: AnnotationLayersApi, useValue: annotationLayersApi },
         { provide: AnnotationsApi, useValue: annotationsApi },
-        { provide: AnnotationSerializer, useValue: annotationSerializer },
         { provide: AnnotationsFacade, useValue: annotationsFacade },
         { provide: AuthenticateApi, useValue: authenticateApi },
         { provide: AutocountApi, useValue: autocountApi },

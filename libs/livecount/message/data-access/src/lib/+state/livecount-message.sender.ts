@@ -94,7 +94,7 @@ export class LiveCountMessageSender implements OnDestroy {
           const allMeasurements = annotationGroups
             .filter((group) => group.estimateLineItemId === takeoffId)
             .map((group) => {
-              const qty = this.annotationQuantityProcessor.getGroupQuantities(group);
+              const qty = this.annotationQuantityProcessor.getMeasurementQuantities(group);
               return {
                 measurementId: group.multiPageId || group.id,
                 pointCount: qty.countedCount,

@@ -120,6 +120,7 @@
     "closeButtonTooltip": "Close",
     "cancel": "Cancel",
     "replaceButton": "Replace assembly",
+    "searchForReplacementTitle": "Search for Replacement",
     "assemblyToReplace": "Assembly To Replace",
     "selectReplacement": "Select Replacement",
     "grid": {
