@@ -3,10 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { EstimatesFacade } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { StateService } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import {
-  AnnotationGroup,
-  UnlinkTakeoffId,
-} from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroup, UnlinkTakeoffId } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { Observable } from 'rxjs';
@@ -16,7 +13,12 @@ import { Observable } from 'rxjs';
 })
 export class EcuiSharedTakeoffCalculatorStateService extends StateService {
   annotationGroups$: Observable<AnnotationGroup[]>;
-  annotationsSaved$: Observable<{ annotationGroupIds: string[]; drawingId: string; replacedAnnotationGroups: AnnotationGroup[]; correlationId: string }>;
+  annotationsSaved$: Observable<{
+    annotationGroupIds: string[];
+    drawingId: string;
+    replacedAnnotationGroups: AnnotationGroup[];
+    correlationId: string;
+  }>;
   currentAnnotation$: Observable<AnnotationGroup>;
   isMetricAnnotations = false;
 
@@ -26,14 +28,16 @@ export class EcuiSharedTakeoffCalculatorStateService extends StateService {
     private annotationQuantityProcessor: AnnotationQuantityProcessor
   ) {
     super();
-    
+
     this.annotationGroups$ = annotationsFacade.annotationGroups$;
     this.annotationsSaved$ = annotationsFacade.annotationsSaved$;
     this.currentAnnotation$ = annotationsFacade.currentAnnotation$;
 
-    this.estimatesFacade.selectedEstimateMeasurementSystem$.pipe(takeUntilDestroyed()).subscribe((measurementSystem) => {
-      this.isMetricAnnotations = measurementSystem === MeasurementSystem.MetricScale;
-    });    
+    this.estimatesFacade.selectedEstimateMeasurementSystem$
+      .pipe(takeUntilDestroyed())
+      .subscribe((measurementSystem) => {
+        this.isMetricAnnotations = measurementSystem === MeasurementSystem.MetricScale;
+      });
   }
 
   linkAnnotationGroup(groupId: string, takeoffId: string) {
@@ -48,7 +52,7 @@ export class EcuiSharedTakeoffCalculatorStateService extends StateService {
     let result: number;
 
     if (annotationGroup?.annotations?.length) {
-      const qtys = this.annotationQuantityProcessor.getGroupQuantities(annotationGroup);
+      const qtys = this.annotationQuantityProcessor.getMeasurementQuantities(annotationGroup);
       result = qtys.totalLength;
     }
 
@@ -58,7 +62,7 @@ export class EcuiSharedTakeoffCalculatorStateService extends StateService {
   public getAnnotationGroupCount(annotationGroup: AnnotationGroup): number {
     let result: number;
     if (annotationGroup?.annotations?.length) {
-      const qtys = this.annotationQuantityProcessor.getGroupQuantities(annotationGroup);
+      const qtys = this.annotationQuantityProcessor.getMeasurementQuantities(annotationGroup);
       result = qtys.countedCount;
     }
 
@@ -69,7 +73,7 @@ export class EcuiSharedTakeoffCalculatorStateService extends StateService {
     let result: number;
 
     if (annotationGroup?.annotations?.length) {
-      const qtys = this.annotationQuantityProcessor.getGroupQuantities(annotationGroup);
+      const qtys = this.annotationQuantityProcessor.getMeasurementQuantities(annotationGroup);
       result = qtys.totalArea;
     }
 
@@ -77,14 +81,14 @@ export class EcuiSharedTakeoffCalculatorStateService extends StateService {
   }
 
   public getDrawingAreaUnit(): string {
-    return this.isMetricAnnotations ? "m2" : "sqft"; // this will do for now
+    return this.isMetricAnnotations ? 'm2' : 'sqft'; // this will do for now
   }
 
   public getDrawingLengthUnit(): string {
-    return this.isMetricAnnotations ? "m" : "ft"; // this will do for now
+    return this.isMetricAnnotations ? 'm' : 'ft'; // this will do for now
   }
 
   public getDrawingCountUnit(): string {
-    return "each";
-  }  
+    return 'each';
+  }
 }

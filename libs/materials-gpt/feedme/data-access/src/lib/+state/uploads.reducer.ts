@@ -18,6 +18,7 @@ export interface UploadsState {
   failedToUploadFiles: boolean;
   isDeleted: boolean;
   catalogSuppliers?: Paginated<CatalogSupplier>;
+  toggleUploadsGridSearch: boolean;
 }
 
 export interface UploadsPartialState {
@@ -53,6 +54,7 @@ export const initialState: UploadsState = {
     pageNumber: null,
     pageSize: null,
   },
+  toggleUploadsGridSearch: false,
 };
 
 const emptyStateCopy: UploadsState = {
@@ -84,6 +86,7 @@ const emptyStateCopy: UploadsState = {
     pageNumber: null,
     pageSize: null,
   },
+  toggleUploadsGridSearch: false,
 };
 
 const emptyPaginatedState = {
@@ -228,6 +231,18 @@ export const uploadsReducer = createReducer(
     return {
       ...state,
       catalogSuppliers: emptyPaginatedState,
+    };
+  }),
+  on(UploadsActions.toggleUploadsGridSearch, (state) => {
+    return {
+      ...state,
+      toggleUploadsGridSearch: !state.toggleUploadsGridSearch,
+    };
+  }),
+  on(UploadsActions.resetUploadsGridSearch, (state) => {
+    return {
+      ...state,
+      toggleUploadsGridSearch: false,
     };
   }),
   on(UploadsActions.resetState, () => {
