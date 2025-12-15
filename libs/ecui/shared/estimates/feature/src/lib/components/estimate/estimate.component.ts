@@ -243,7 +243,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   estimate: Estimate;
   private unsubscribe = new Subject<void>();
   private changeSubject: Subscription;
-  private sidePanelHeight = signal(800);
+  protected sidePanelHeight = signal(800);
 
   public customAutoCompleteEditor: EstimateAutoCompleteCustomEditor;
 
