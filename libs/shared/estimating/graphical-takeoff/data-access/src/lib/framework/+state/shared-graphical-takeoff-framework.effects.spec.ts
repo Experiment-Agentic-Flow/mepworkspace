@@ -2,12 +2,7 @@ import { ApplicationRef, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import * as AnnotationsActions from '@hcworkspace/shared/estimating/annotations/data-access';
-import {
-  AnnotationGroup,
-  CountTakeoffAnnotation,
-  UngroupedAnnotation,
-} from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationSerializer } from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationGroup, CountTakeoffAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
@@ -47,7 +42,6 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
   let annotationOutlineManager: AnnotationOutlineManager;
   let annotationsApi: AnnotationsApi;
   let annotationSelectionManager: AnnotationSelectionManager;
-  let annotationSerializer: AnnotationSerializer;
   let canvasManager: CanvasManager;
   let drawingsApi: DrawingsApi;
   let effects: SharedGraphicalTakeoffFrameworkEffects;
@@ -104,13 +98,13 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
       get canvasTool() {
         return signal(undefined);
       },
-      get annotationsLoaded$() {
+      get annotationGroupsLoaded$() {
         return EMPTY;
       },
       get loadedDrawing() {
         return signal(undefined);
       },
-      get loadedAnnotations() {
+      get loadedAnnotationGroups() {
         return signal([]);
       },
       get loadedDrawingId() {
@@ -121,8 +115,6 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
       },
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
-
-    annotationSerializer = MockService(AnnotationSerializer);
 
     exportService = MockService(ExportService);
 
@@ -155,7 +147,6 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
         { provide: AnnotationOutlineManager, useValue: annotationOutlineManager },
         { provide: AnnotationsApi, useValue: annotationsApi },
         { provide: AnnotationSelectionManager, useValue: annotationSelectionManager },
-        { provide: AnnotationSerializer, useValue: annotationSerializer },
         { provide: CanvasManager, useValue: canvasManager },
         { provide: DrawingsApi, useValue: drawingsApi },
         { provide: ExportService, useValue: exportService },
@@ -180,8 +171,8 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
     it('should refresh legend when drawing or annotations loaded', async () => {
       const loadedDrawing = signal(undefined as Drawing);
       jest.spyOn(sharedGraphicalTakeoffFacade, 'loadedDrawing').mockImplementation(loadedDrawing);
-      const loadedAnnotations = signal([] as UngroupedAnnotation[]);
-      jest.spyOn(sharedGraphicalTakeoffFacade, 'loadedAnnotations').mockImplementation(loadedAnnotations);
+      const loadedAnnotationGroups = signal([] as AnnotationGroup[]);
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'loadedAnnotationGroups').mockImplementation(loadedAnnotationGroups);
       const canvas = { isDrawingMode: false } as fabric.MepCanvas;
       ActiveCanvas.canvas = canvas;
 
@@ -193,11 +184,11 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
       await TestBed.inject(ApplicationRef).whenStable();
       expect(legendProcessor.refreshLegend).toHaveBeenCalledWith({ id: 'test-drawing-id' } as Drawing, [], canvas);
 
-      loadedAnnotations.set([{ id: 'test-annotation-id' } as UngroupedAnnotation]);
+      loadedAnnotationGroups.set([{ id: 'test-annotation-group-id' } as AnnotationGroup]);
       await TestBed.inject(ApplicationRef).whenStable();
       expect(legendProcessor.refreshLegend).toHaveBeenCalledWith(
         { id: 'test-drawing-id' } as Drawing,
-        [{ id: 'test-annotation-id' }],
+        [{ id: 'test-annotation-group-id' }],
         canvas
       );
     });
@@ -251,7 +242,7 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
           }) as any
         );
 
-        jest.spyOn(sharedGraphicalTakeoffFacade, 'annotationsLoaded$', 'get').mockReturnValue(EMPTY);
+        jest.spyOn(sharedGraphicalTakeoffFacade, 'annotationGroupsLoaded$', 'get').mockReturnValue(EMPTY);
 
         effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
 
@@ -271,10 +262,12 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
           }) as any
         );
 
-        jest.spyOn(sharedGraphicalTakeoffFacade, 'annotationsLoaded$', 'get').mockReturnValue(
+        jest.spyOn(sharedGraphicalTakeoffFacade, 'annotationGroupsLoaded$', 'get').mockReturnValue(
           of({
-            type: '[SharedGraphicalTakeoff Page] Annotations Loaded',
-          } as Action<'[SharedGraphicalTakeoff Page] Annotations Loaded'> & { annotations: UngroupedAnnotation[] })
+            type: '[SharedGraphicalTakeoff Page] Annotation Groups Loaded',
+          } as Action<'[SharedGraphicalTakeoff Page] Annotation Groups Loaded'> & {
+            annotationGroups: AnnotationGroup[];
+          })
         );
 
         effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
@@ -337,10 +330,12 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
     describe('when loaded drawing is not current drawing', () => {
       it('should select annotations by measurement ids on drawing', async () => {
         jest.spyOn(sharedGraphicalTakeoffFacade, 'loadedDrawing').mockReturnValue({ id: 'drawingId' } as Drawing);
-        jest.spyOn(sharedGraphicalTakeoffFacade, 'annotationsLoaded$', 'get').mockReturnValue(
+        jest.spyOn(sharedGraphicalTakeoffFacade, 'annotationGroupsLoaded$', 'get').mockReturnValue(
           of({
-            type: '[SharedGraphicalTakeoff Page] Annotations Loaded',
-          } as Action<'[SharedGraphicalTakeoff Page] Annotations Loaded'> & { annotations: UngroupedAnnotation[] })
+            type: '[SharedGraphicalTakeoff Page] Annotation Groups Loaded',
+          } as Action<'[SharedGraphicalTakeoff Page] Annotation Groups Loaded'> & {
+            annotationGroups: AnnotationGroup[];
+          })
         );
 
         actions$ = hot('-a', {
@@ -642,31 +637,18 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
 
   describe('downloadActiveDrawing$', () => {
     it('should call exportService.exportDrawingWithAnnotations successfully', () => {
-      const ungroupedAnnotations = [
-        { id: '1', groupId: 'group-id-1' },
-        { id: '2', groupId: 'group-id-2' },
-      ] as UngroupedAnnotation[];
+      const annotationGroups = [{ id: 'group-id-1' }, { id: 'group-id-2' }] as AnnotationGroup[];
       actions$ = hot('-a', {
-        a: SharedGraphicalTakeoffActions.downloadActiveDrawing({ annotations: ungroupedAnnotations }),
+        a: SharedGraphicalTakeoffActions.downloadActiveDrawing({ annotationGroups }),
       });
 
       jest.spyOn(drawingsApi, 'selectedDrawing$', 'get').mockReturnValue(of({ id: 'testDrawing' } as Drawing));
-      jest.spyOn(annotationSerializer, 'group').mockImplementation((annotations) => {
-        return { id: annotations[0].groupId } as AnnotationGroup;
-      });
       jest.spyOn(exportService, 'exportDrawingWithAnnotations').mockResolvedValue(undefined);
 
       effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
 
       expect(effects.downloadActiveDrawing$).toSatisfyOnFlush(async () => {
-        expect(annotationSerializer.group).toHaveBeenCalledTimes(2);
-        expect(annotationSerializer.group).toHaveBeenCalledWith([ungroupedAnnotations[0]]);
-        expect(annotationSerializer.group).toHaveBeenCalledWith([ungroupedAnnotations[1]]);
-
-        expect(exportService.exportDrawingWithAnnotations).toHaveBeenCalledWith('testDrawing', [
-          { id: 'group-id-1' } as AnnotationGroup,
-          { id: 'group-id-2' } as AnnotationGroup,
-        ]);
+        expect(exportService.exportDrawingWithAnnotations).toHaveBeenCalledWith('testDrawing', annotationGroups);
         await TestBed.inject(ApplicationRef).whenStable();
         expect(translocoService.translate).toHaveBeenCalledWith('drawings.drawingExportSuccess');
         expect(toastService.success).toHaveBeenCalled();
@@ -674,21 +656,17 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
     });
 
     it('should call exportService.exportDrawingWithAnnotations with errors', async () => {
-      const ungroupedAnnotations = [{ id: '1' }] as UngroupedAnnotation[];
+      const annotationGroups = [{ id: 'testGroup' }] as AnnotationGroup[];
       actions$ = hot('-a', {
-        a: SharedGraphicalTakeoffActions.downloadActiveDrawing({ annotations: ungroupedAnnotations }),
+        a: SharedGraphicalTakeoffActions.downloadActiveDrawing({ annotationGroups }),
       });
 
       jest.spyOn(drawingsApi, 'selectedDrawing$', 'get').mockReturnValue(of({ id: 'testDrawing' } as Drawing));
-      jest.spyOn(annotationSerializer, 'group').mockReturnValue({ id: 'testGroup' } as AnnotationGroup);
       jest.spyOn(exportService, 'exportDrawingWithAnnotations').mockResolvedValue(Promise.reject('error'));
 
       effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
       expect(effects.downloadActiveDrawing$).toSatisfyOnFlush(async () => {
-        expect(annotationSerializer.group).toHaveBeenCalledWith(ungroupedAnnotations);
-        expect(exportService.exportDrawingWithAnnotations).toHaveBeenCalledWith('testDrawing', [
-          { id: 'testGroup' } as AnnotationGroup,
-        ]);
+        expect(exportService.exportDrawingWithAnnotations).toHaveBeenCalledWith('testDrawing', annotationGroups);
         await TestBed.inject(ApplicationRef).whenStable();
         expect(translocoService.translate).toHaveBeenCalledWith('drawings.drawingExportError');
         expect(toastService.error).toHaveBeenCalled();

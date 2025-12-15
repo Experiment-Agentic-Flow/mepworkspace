@@ -59,6 +59,10 @@ export class DataAccessFacade {
     this.store.dispatch(DataAccessActions.createProject({ project }));
   }
 
+  public deleteProject(project: Project): void {
+    this.store.dispatch(DataAccessActions.deleteProject({ project }));
+  }
+
   // Enable sandbox mode
   public setSandboxMode(enabled: boolean): void {
     this.sandboxMode.set(enabled);
