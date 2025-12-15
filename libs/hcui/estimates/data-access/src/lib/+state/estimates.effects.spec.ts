@@ -1,6 +1,7 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { EstimateToCreate, HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
+import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
@@ -39,6 +40,7 @@ describe('HcuiEstimatesEffects', () => {
   let toastService: ToastService;
   let projectApi: ProjectsApi;
   let applicationSettingsApi: ApplicationSettingsApi;
+  let wbsApi: HcuiWbsApi;
 
   const estimateDataConfigStub = {
     hubName: 'createEstimateHub',
@@ -100,6 +102,10 @@ describe('HcuiEstimatesEffects', () => {
       } as ApplicationSettings),
     });
 
+    wbsApi = MockService(HcuiWbsApi, {
+      getFilteredWbsReferenceData: jest.fn().mockReturnValue(of([])),
+    });
+
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -122,6 +128,7 @@ describe('HcuiEstimatesEffects', () => {
         { provide: HcuiEstimatesFacade, useFactory: () => estimatesFacade },
         { provide: AuthenticateApi, useFactory: () => authenticateApi },
         { provide: HcuiEstimateDataService, useValue: hcuiEstimateDataService },
+        { provide: HcuiWbsApi, useFactory: () => wbsApi },
         { provide: ESTIMATE_DATA_SAGA_HUB_HOST_URI_BASE, useFactory: () => estimateDataConfigStub },
         { provide: ApplicationSettingsApi, useFactory: () => appSettingsApiStub },
         { provide: ProjectsApi, useFactory: () => projectApi },
@@ -737,7 +744,7 @@ describe('HcuiEstimatesEffects', () => {
   });
 
   describe('initializeCopyEstimateWithTakeoff$', () => {
-    it('should start signalRHub and create the estimate with a new name that should be copied base on selected estimate', (done) => {
+    it('should start signalRHub and create the estimate with a new name when WBS reference data already exist', (done) => {
       jest.spyOn(ngrxSignalr, 'createSignalRHub').mockImplementation(((_hub: ISignalRHub) => {
         return {
           type: 'fake-createSignalRHub',
@@ -751,7 +758,11 @@ describe('HcuiEstimatesEffects', () => {
         name: 'Test Estimate',
         industry: Industry.Electrical,
         region: 'US',
-        workBreakdownTreeList: [{ id: '1', name: 'Phase' }],
+        workBreakdownTreeList: [
+          { id: '1', name: 'Phase' },
+          { id: '2', name: 'WorkBreakdown5' },
+          { id: '3', name: 'WorkBreakdown6' },
+        ],
         physicalDrawings: [
           { id: 'drawing-1', name: 'Drawing 1' },
           { id: 'drawing-2', name: 'Drawing 2' },
@@ -801,7 +812,85 @@ describe('HcuiEstimatesEffects', () => {
         done();
       });
     });
-    it('should start signalRHub and create the estimate with estinameName from selectedEstimate.name that should be copied base on selected estimate when not provide a new duplicationName', (done) => {
+
+    it('should fetch WBS reference from API when they do not exist in workBreakdownTreeList', (done) => {
+      jest.spyOn(ngrxSignalr, 'createSignalRHub').mockImplementation(((_hub: ISignalRHub) => {
+        return {
+          type: 'fake-createSignalRHub',
+          hub: _hub,
+        };
+      }) as any);
+
+      (wbsApi.getFilteredWbsReferenceData as jest.Mock).mockReturnValue(
+        of([
+          { treeId: 'wbs1-id', treeName: 'WorkBreakdown5', color: '#FF0000' },
+          { treeId: 'wbs2-id', treeName: 'WorkBreakdown6', color: '#00FF00' },
+        ])
+      );
+
+      const environmentType = TestBed.inject(ENVIRONMENT_TYPE);
+      const estimate = {
+        id: '1',
+        name: 'Test Estimate',
+        industry: Industry.Electrical,
+        region: 'US',
+        workBreakdownTreeList: [{ id: '1', name: 'Phase' }],
+      } as HcuiEstimate;
+
+      const userId = 'userId';
+      const transactionId = 'transactionId';
+      jest.spyOn(Guid, 'create').mockReturnValue(transactionId as any);
+      const newEstimateName = 'newName';
+      const action = HcuiEstimateActions.setIsOnCopyEstimateWithTakeoff({
+        isOnCopyEstimateWithTakeoff: true,
+        estimateName: newEstimateName,
+      });
+
+      authenticateApi.userId$ = of(userId);
+      estimatesFacade.selectedEstimate$ = of(null);
+      estimatesFacade.selectedEstimate$ = of(estimate);
+
+      const effects = TestBed.inject(HcuiEstimatesEffects);
+      actions$ = of(action);
+
+      const expectedHub = {
+        url: `${estimateDataConfigStub.url}?userId=${userId}&transactionId=${transactionId}`,
+        hubName: estimateDataConfigStub.hubName,
+        automaticReconnect: true,
+      };
+
+      const expectedEstimateToCreate = {
+        transactionId,
+        estimateViewModel: {
+          id: estimate.id,
+          name: newEstimateName,
+          industry: estimate.industry,
+          region: estimate.region,
+          workBreakdownTreeList: [
+            { id: '1', name: 'Phase' },
+            { id: 'wbs1-id', name: 'WorkBreakdown5', color: '#FF0000' },
+            { id: 'wbs2-id', name: 'WorkBreakdown6', color: '#00FF00' },
+          ],
+        } as HcuiEstimate,
+        projectInfo: { projectId: estimate.projectId, projectName: estimate.projectName },
+        generateNewProject: false,
+        customerForest: `MepWbsCustomerForest_tenant_${environmentType}`,
+        withTakeoff: true,
+      } as EstimateToCreate;
+
+      effects.initializeCopyEstimateWithTakeoff$.subscribe((result) => {
+        expect(wbsApi.getFilteredWbsReferenceData).toHaveBeenCalledWith({
+          region: estimate.region,
+          industry: estimate.industry,
+          tier: 'Pro',
+        });
+        expect(estimatesFacade.setEstimateToCreateForCopy).toHaveBeenCalledWith(expectedEstimateToCreate);
+        expect(result).toEqual({ type: 'fake-createSignalRHub', hub: expectedHub });
+        done();
+      });
+    });
+
+    it('should start signalRHub and create the estimate with estimateName from selectedEstimate.name when not providing a new duplicationName', (done) => {
       jest.spyOn(ngrxSignalr, 'createSignalRHub').mockImplementation(((_hub: ISignalRHub) => {
         return {
           type: 'fake-createSignalRHub',
@@ -815,7 +904,10 @@ describe('HcuiEstimatesEffects', () => {
         name: 'Test Estimate',
         industry: Industry.Electrical,
         region: 'US',
-        workBreakdownTreeList: [{ id: '1', name: 'Phase' }],
+        workBreakdownTreeList: [
+          { id: '1', name: 'Phase' },
+          { id: '2', name: 'WorkBreakdown5' },
+        ],
       } as HcuiEstimate;
       const userId = 'userId';
       const transactionId = 'transactionId';
