@@ -1,6 +1,6 @@
-import { inject, Injectable } from '@angular/core';
+import { inject, Injectable, signal } from '@angular/core';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
-import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   FabricAnnotation,
   FabricLengthTakeoffCircleAnnotation,
@@ -26,9 +26,27 @@ export class LengthTakeoffProcessor {
   private readonly objectFactory = inject(ObjectFactory);
   private readonly utilities = inject(Utilities);
 
-  createGroup(points: Point[]) {
+  private readonly pendingAnnotationGroups = signal<AnnotationGroup[]>([]);
+
+  /**
+   * Creates a length takeoff from a list of points.
+   *
+   * Two different modes are supported:
+   *
+   * - `pending` will store the length as pending and save it on canvas, without making the call to the server.
+   * - `commit` will discard the stored pending lengths and will save the current one, making the call to the server.
+   */
+  createGroup(points: Point[], mode: 'pending' | 'commit') {
     const circlesAndLines = this.createFromPoints(points);
-    this.save(circlesAndLines);
+    this.save(circlesAndLines, mode);
+  }
+
+  saveAnyPendingGroups() {
+    this.pendingAnnotationGroups().forEach((group) => {
+      this.annotationsApi.commitPendingAnnotationGroupById(group.id);
+    });
+
+    this.pendingAnnotationGroups().splice(0, this.pendingAnnotationGroups().length);
   }
 
   private createFromPoints(points: Point[]) {
@@ -95,9 +113,20 @@ export class LengthTakeoffProcessor {
     this.connection.connect(circle, connections);
   }
 
-  private save(circlesAndLines: FabricAnnotation[]) {
+  private save(circlesAndLines: FabricAnnotation[], mode: 'pending' | 'commit') {
     const annotationGroupsFromFabric = this.fabricAnnotationConverter.toAnnotationGroups(circlesAndLines);
-    this.annotationsApi.setPendingAnnotationGroups(annotationGroupsFromFabric);
-    this.annotationsApi.commitPendingAnnotationGroupById(annotationGroupsFromFabric[0].id);
+
+    if (mode === 'pending') {
+      this.annotationsApi.setPendingAnnotationGroups(annotationGroupsFromFabric);
+      this.pendingAnnotationGroups().push(annotationGroupsFromFabric[0]);
+    }
+    if (mode === 'commit') {
+      const pendingAnnotationGroupsIds = this.pendingAnnotationGroups().map((group) => group.id);
+      this.annotationsApi.discardPendingAnnotationGroups(pendingAnnotationGroupsIds);
+      this.pendingAnnotationGroups().splice(0, this.pendingAnnotationGroups().length);
+
+      this.annotationsApi.setPendingAnnotationGroups(annotationGroupsFromFabric);
+      this.annotationsApi.commitPendingAnnotationGroupById(annotationGroupsFromFabric[0].id);
+    }
   }
 }

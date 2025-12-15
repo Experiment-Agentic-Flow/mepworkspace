@@ -1,8 +1,8 @@
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { DropdownUtilitiesService } from './dropdown-utilities.service';
+import { OutsideClickService } from './outside-click.service';
 
-describe('DropdownUtilitiesService', () => {
-  let service: DropdownUtilitiesService;
+describe('OutsideClickService', () => {
+  let service: OutsideClickService;
 
   beforeEach(() => {
     jest.spyOn(window, 'addEventListener').mockImplementation();
@@ -10,9 +10,9 @@ describe('DropdownUtilitiesService', () => {
 
     TestBed.configureTestingModule({
       imports: [],
-      providers: [DropdownUtilitiesService],
+      providers: [OutsideClickService],
     });
-    service = TestBed.inject(DropdownUtilitiesService);
+    service = TestBed.inject(OutsideClickService);
   });
 
   afterEach(() => {
@@ -95,7 +95,8 @@ describe('DropdownUtilitiesService', () => {
 
       result.remove();
       tick();
-      expect(window.removeEventListener).toHaveBeenCalledExactlyOnceWith('click', listener);
+      expect(window.removeEventListener).toHaveBeenCalledTimes(1);
+      expect(window.removeEventListener).toHaveBeenCalledWith('click', listener);
     }));
 
     it('should remove the event listener even after being requested before it was added', fakeAsync(() => {
@@ -111,8 +112,11 @@ describe('DropdownUtilitiesService', () => {
       tick(); // add eventListener is called after tick
 
       const listener = (window.addEventListener as jest.Mock).mock.lastCall[1];
-      expect(window.removeEventListener).toHaveBeenCalledExactlyOnceWith('click', listener);
-      expect(window.addEventListener).toHaveBeenCalledBefore(window.removeEventListener as jest.Mock);
+      expect(window.removeEventListener).toHaveBeenCalledTimes(1);
+      expect(window.removeEventListener).toHaveBeenCalledWith('click', listener);
+      const addCallOrder = (window.addEventListener as jest.Mock).mock.invocationCallOrder[0];
+      const removeCallOrder = (window.removeEventListener as jest.Mock).mock.invocationCallOrder[0];
+      expect(addCallOrder).toBeLessThan(removeCallOrder);
     }));
 
     it('should call callback when html element is undefined', fakeAsync(() => {

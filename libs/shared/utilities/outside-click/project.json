@@ -1,0 +1,25 @@
+{
+  "name": "shared-utilities-outside-click",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/shared/utilities/outside-click/src",
+  "projectType": "library",
+  "tags": ["scope:shared", "type:util"],
+  "targets": {
+    "lint": {
+      "executor": "@nx/eslint:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/shared/utilities/outside-click//**/*.ts",
+          "libs/shared/utilities/outside-click//**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "outputs": ["{workspaceRoot}/testreports/shared-utilities-outside-click"],
+      "options": {
+        "jestConfig": "libs/shared/utilities/outside-click/jest.config.ts"
+      }
+    }
+  }
+}
