@@ -113,7 +113,10 @@ export class ProjectsDemoComponent implements OnInit {
   activeTab = signal<'quick' | 'advanced'>('quick');
   openAccordions = signal<Set<string>>(new Set(['project-identification'])); // First section open by default
 
-<<<<<<< HEAD
+  //--- handle this in settings/preferences later...
+  datePickerFormat       = signal<'dd-mm-yyyy' | 'dd/mm/yyyy' | 'yyyy-mm-dd' | 'yyyy/mm/dd'>('dd/mm/yyyy');
+  datePickerWeekStartDay = signal<'sunday' | 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday'>('monday');
+
   // Tag autocomplete
   tagSearchInput = signal<string>('');
   showTagSuggestions = signal(false);
@@ -150,11 +153,6 @@ export class ProjectsDemoComponent implements OnInit {
     return this.availableTags().some(tag => tag.toLowerCase() === query) ||
            currentTags.some(tag => tag.toLowerCase() === query);
   });
-=======
-  //--- handle this in settings/preferences later...
-  datePickerFormat       = signal<'dd-mm-yyyy' | 'dd/mm/yyyy' | 'yyyy-mm-dd' | 'yyyy/mm/dd'>('dd/mm/yyyy');
-  datePickerWeekStartDay = signal<'sunday' | 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday'>('monday');
->>>>>>> develop
 
   newProject = signal<Partial<Project>>({
     name: '',
