@@ -1361,7 +1361,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       },
     ].forEach((testcase) => {
       it('should be enable or disable according to selection', () => {
-        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));        
+        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
         jest
           .spyOn(takeoffAuditTrailGridToolbarHelperService, 'allowDuplicate')
           .mockReturnValueOnce('InvalidSelectionForDuplicate') // empty selection (default)
@@ -1405,7 +1405,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
     ].forEach((testcase) => {
       it('should enable duplicate button and provide specific translated tooltip when selected rows are valid for duplicate', () => {
         const translateService = TestBed.inject(TranslocoService);
-        const translateSpy = jest.spyOn(translateService, 'translate');        
+        const translateSpy = jest.spyOn(translateService, 'translate');
         jest
           .spyOn(takeoffAuditTrailGridToolbarHelperService, 'allowDuplicate')
           .mockReturnValue('ValidSelectionForDuplicate');
@@ -4177,7 +4177,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       component.mepGrid = <any>{
         dxGrid: {
           instance: {
-            getSelectedRowsData: jest.fn().mockReturnValue([]),
+            getSelectedRowsData: jest.fn().mockReturnValue([rowData]),
             selectRows: jest.fn(),
           },
         },
@@ -4193,7 +4193,10 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       component.onContextMenuPreparing(event);
 
-      expect(contextMenuDefinition.getContextMenuDefinition).toHaveBeenCalled();
+      expect(contextMenuDefinition.getContextMenuDefinition).toHaveBeenCalledWith(
+        [rowData],
+        component.hasGraphicalTakeoff
+      );
       expect(event.items.length).toBe(1);
       expect(event.items[0].template).toBeDefined();
     });
@@ -4450,6 +4453,140 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       expect(consoleErrorSpy).not.toHaveBeenCalled();
       consoleErrorSpy.mockRestore();
+    });
+  });
+
+  describe('context menu link', () => {
+    it('should call estimateTakeoffFacade.linkAnnotation when link action is triggered from context menu', () => {
+      initComponent();
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      const linkAnnotationSpy = jest.spyOn(estimateTakeoffFacade, 'linkAnnotation');
+
+      const selectedRows = [
+        {
+          id: '1',
+          catalog: Catalog.Custom,
+          annotationGroupId: null,
+          itemDescription: 'Test Item',
+          measureType: ItemMeasureType.Count,
+        },
+      ];
+      component.mepGrid = <any>{
+        dxGrid: {
+          instance: {
+            getSelectedRowsData: jest.fn().mockReturnValue(selectedRows),
+            selectRows: jest.fn(),
+          },
+        },
+      };
+
+      // Populate the selectedRows BehaviorSubject by calling onSelectionChanged
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: selectedRows });
+
+      const mockMenuOptions = [
+        { id: 'menuLink', text: 'Link', action: 'link', items: [] },
+      ] as MepGridContextMenu<TakeoffContextMenuAction>[];
+
+      const contextMenuDefinition = TestBed.inject(TakeoffAuditTrailGridContextMenuDefinition);
+      jest.spyOn(contextMenuDefinition, 'getContextMenuDefinition').mockReturnValue(mockMenuOptions);
+
+      const event = {
+        row: {
+          rowType: 'data',
+          data: selectedRows[0],
+        },
+        items: [],
+      } as any;
+
+      // Call onContextMenuPreparing which creates the context menu component via runInInjectionContext
+      component.onContextMenuPreparing(event);
+
+      // Verify the context menu was created
+      expect(event.items.length).toBe(1);
+      expect(event.items[0].template).toBeDefined();
+
+      // Get the rendered context menu element
+      const contextMenuElement = event.items[0].template();
+      expect(contextMenuElement).toBeDefined();
+
+      // Find the link menu item in the DOM and simulate a click
+      const linkMenuItem = contextMenuElement.querySelector('#menuLink');
+      expect(linkMenuItem).toBeTruthy();
+
+      // Trigger click event which will call onMenuItemClicked -> menuItemClicked.emit -> handleContextMenuAction -> linkAnnotation
+      linkMenuItem.click();
+
+      // Verify linkAnnotation was called with the correct parameters
+      expect(linkAnnotationSpy).toHaveBeenCalledWith('1', 'Test Item', AnnotationGroupType.manualCountTakeoff);
+    });
+  });
+
+  describe('context menu unlink', () => {
+    it('should call takeoffOrchestratorApi.unlinkLineItemAnnotation when unlink action is triggered from context menu', () => {
+      initComponent();
+      const takeoffOrchestratorApi = TestBed.inject(TakeoffOrchestratorApi);
+      const unlinkLineItemAnnotationSpy = jest.spyOn(takeoffOrchestratorApi, 'unlinkLineItemAnnotation');
+
+      const selectedRows = [
+        {
+          id: '1',
+          estimateId: 'est-123',
+          catalog: Catalog.Custom,
+          annotationGroupId: 'group-456',
+          itemDescription: 'Test Linked Item',
+        },
+      ];
+      component.mepGrid = <any>{
+        dxGrid: {
+          instance: {
+            getSelectedRowsData: jest.fn().mockReturnValue(selectedRows),
+            selectRows: jest.fn(),
+          },
+        },
+      };
+
+      // Populate the selectedRows BehaviorSubject by calling onSelectionChanged
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: selectedRows });
+
+      const mockMenuOptions = [
+        { id: 'menuUnlink', text: 'Unlink', action: 'unlink', items: [] },
+      ] as MepGridContextMenu<TakeoffContextMenuAction>[];
+
+      const contextMenuDefinition = TestBed.inject(TakeoffAuditTrailGridContextMenuDefinition);
+      jest.spyOn(contextMenuDefinition, 'getContextMenuDefinition').mockReturnValue(mockMenuOptions);
+
+      const event = {
+        row: {
+          rowType: 'data',
+          data: selectedRows[0],
+        },
+        items: [],
+      } as any;
+
+      // Call onContextMenuPreparing which creates the context menu component via runInInjectionContext
+      component.onContextMenuPreparing(event);
+
+      // Verify the context menu was created
+      expect(event.items.length).toBe(1);
+      expect(event.items[0].template).toBeDefined();
+
+      // Get the rendered context menu element
+      const contextMenuElement = event.items[0].template();
+      expect(contextMenuElement).toBeDefined();
+
+      // Find the unlink menu item in the DOM and simulate a click
+      const unlinkMenuItem = contextMenuElement.querySelector('#menuUnlink');
+      expect(unlinkMenuItem).toBeTruthy();
+
+      // Trigger click event which will call onMenuItemClicked -> menuItemClicked.emit -> handleContextMenuAction -> unlinkLineItemAnnotation
+      unlinkMenuItem.click();
+
+      // Verify unlinkLineItemAnnotation was called with the correct parameters
+      expect(unlinkLineItemAnnotationSpy).toHaveBeenCalledWith({
+        estimateLineItemId: '1',
+        estimateId: 'est-123',
+        annotationGroupId: 'group-456',
+      });
     });
   });
 
