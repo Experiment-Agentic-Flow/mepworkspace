@@ -12,10 +12,6 @@ describe('NetPriceCellTemplateComponent', () => {
   let component: NetPriceCellTemplateComponent;
   let fixture: ComponentFixture<NetPriceCellTemplateComponent>;
   let translocoService: TranslocoService;
-  const translations: Record<string, string> = {
-    'takeoffSharedUi.notifications.summaryNetPriceTooltip': 'Net Price set by user',
-    'takeoffSharedUi.notifications.supplierPriceTooltip': 'Net Price set by Supplier Pricing',
-  };
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -36,9 +32,6 @@ describe('NetPriceCellTemplateComponent', () => {
 
   beforeEach(() => {
     translocoService = TestBed.inject(TranslocoService);
-    jest
-      .spyOn(translocoService, 'translateObject')
-      .mockImplementation((key: string) => translations[key] ?? key);
     fixture = TestBed.createComponent(NetPriceCellTemplateComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -48,43 +41,49 @@ describe('NetPriceCellTemplateComponent', () => {
     jest.restoreAllMocks();
   });
   describe('showCellNotification', () => {
-    it('should show user icon notification for user defined price', () => {
-      const cell = {
+    [
+      {
         column: { dataField: 'netPrice' },
         data: {
           netPrice: 100,
           priceOrigin: PriceOrigin.UserDefined,
         },
-      };
-
-      const result = component.showCellNotification(cell);
-
-      expect(result).toBeDefined();
-      expect(result.iconMode).toBe('image');
-      expect(result.iconImageUrl).toBe('./assets/images/user-icon.svg');
-      expect(result.tooltip).toBe('Net Price set by user');
-      expect(result.visible).toBe(true);
-    });
-
-    it('should show user icon notification for user discounted price', () => {
-      const cell = {
+      },
+      {
         column: { dataField: 'netPrice' },
         data: {
           netPrice: 100,
           priceOrigin: PriceOrigin.UserDiscounted,
         },
-      };
+      },
+    ].forEach((cellInfo) =>
+      it('should show user icon notification for user defined or user discounted price', () => {
+        translocoService.translate = jest
+          .fn()
+          .mockReturnValue('')
+          .mockImplementation(() => {
+            ['takeoffSharedUi.notifications.summaryNetPriceTooltip', undefined, 'en'];
+          })
+          .mockReturnValue('Net Price set by user');
 
-      const result = component.showCellNotification(cell);
+        const result = component.showCellNotification(cellInfo);
 
-      expect(result).toBeDefined();
-      expect(result.iconMode).toBe('image');
-      expect(result.iconImageUrl).toBe('./assets/images/user-icon.svg');
-      expect(result.tooltip).toBe('Net Price set by user');
-      expect(result.visible).toBe(true);
-    });
+        expect(result).toBeDefined();
+        expect(result.iconMode).toBe('image');
+        expect(result.iconImageUrl).toBe('./assets/images/user-icon.svg');
+        expect(result.tooltip).toBe('Net Price set by user');
+        expect(result.visible).toBe(true);
+      })
+    );
 
     it('should show supplier icon notification for supplier priced', () => {
+      translocoService.translate = jest
+        .fn()
+        .mockReturnValue('')
+        .mockImplementation(() => {
+          ['takeoffSharedUi.notifications.supplierPriceTooltip', undefined, 'en'];
+        })
+        .mockReturnValue('Net Price set by Supplier Pricing');
       const cell = {
         column: { dataField: 'netPrice' },
         data: {

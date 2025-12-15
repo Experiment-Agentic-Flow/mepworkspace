@@ -1,22 +1,37 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { TranslocoTestingModule } from '@jsverse/transloco';
+import { TRANSLOCO_SCOPE, TranslocoTestingModule } from '@jsverse/transloco';
 import { CountLengthEditCellTemplateComponent } from './count-length-edit-cell-template.component';
 import { validateDevExtremeLicense } from 'devextreme-validator';
 import { provideNgReflectAttributes } from '@angular/core';
 import { AssemblyType, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { featureScopeFactory, featureTranslationImporter } from '../../../transloco.scope';
 
 validateDevExtremeLicense();
 
 describe('CountLengthEditCellTemplateComponent', () => {
   let component: CountLengthEditCellTemplateComponent;
   let fixture: ComponentFixture<CountLengthEditCellTemplateComponent>;
+  const scopeLoaderStub = {
+    scope: 'takeoffSharedUi',
+    loader: {
+      en: () =>
+        Promise.resolve({
+          linkedAnnotation: 'Linked annotation',
+          default: { linkedAnnotation: 'Linked annotation' },
+        }),
+    },
+  };
 
   beforeEach(async () => {
+    TestBed.overrideProvider(TRANSLOCO_SCOPE, {
+      useValue: scopeLoaderStub,
+      multi: true,
+    });
     await TestBed.configureTestingModule({
       imports: [
         CountLengthEditCellTemplateComponent,
         TranslocoTestingModule.forRoot({
-          langs: { en: {}, 'takeoffSharedUi/en': {} },
+          langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
@@ -255,12 +270,25 @@ describe('CountLengthEditCellTemplateComponent', () => {
       };
 
       component.onEditorInitialized({ component: componentMock });
-      
+
       requestAnimationFrame(() => {
         expect(componentMock.element).toHaveBeenCalled();
         expect(selectMock).toHaveBeenCalled();
         done();
       });
-    });  
+    });
+  });
+
+  describe('Transloco scope helpers', () => {
+    it('should expose feature scope factory with loader', () => {
+      const scopeProvider = featureScopeFactory();
+
+      expect(scopeProvider.scope).toBe('takeoffSharedUi');
+      expect(scopeProvider.loader['en-US']).toBeDefined();
+    });
+
+    it('should resolve feature translations via importer', async () => {
+      await expect(featureTranslationImporter('en-US', 'i18n')).resolves.toBeDefined();
+    });
   });
 });
