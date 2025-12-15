@@ -13,15 +13,21 @@ export class UploadsGridSearchComponent {
   @Input() searchText: string = '';
   @Output() searchTextChange = new EventEmitter<string>();
   private readonly MIN_SEARCH_LENGTH = 2;
+  private hadSearch: boolean = false;
 
   onSearchChange(event: { value: string; previousValue: string }): void {
     const searchText = event.value;
-    const previousSearchText = event.previousValue;
-    if (
-      (searchText === '' && previousSearchText.length >= this.MIN_SEARCH_LENGTH) ||
-      (!!searchText && searchText.length >= this.MIN_SEARCH_LENGTH)
-    ) {
+
+    if (searchText.length >= this.MIN_SEARCH_LENGTH) {
+      this.hadSearch = true;
       this.searchTextChange.emit(searchText);
+      return;
+    }
+
+    if (searchText.length === 0 && this.hadSearch) {
+      this.hadSearch = false;
+      this.searchTextChange.emit('');
+      return;
     }
   }
 }

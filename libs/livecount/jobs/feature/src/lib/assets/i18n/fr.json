@@ -87,7 +87,9 @@
       "electrical": "Électricité",
       "search": "Recherche",
       "projectName": "Projet",
-      "lastOpenedDate": "Dernière ouverture par moi"
+      "lastOpenedDate": "Dernière ouverture par moi",
+      "deleteConfirmation": "Supprimer le job",
+      "deleteConfirmationMessage": "Lorsque vous supprimez ce job, vous ne pourrez plus accéder aux dessins et aux métrés associés.<br><br>Cette action ne peut pas être annulée. Êtes-vous sûr de vouloir continuer ?"
     },
     "saveEstimateError": "Échec de l'économie d'emploi",
     "deleteEstimateError": "Échec de la suppression de l'emploi",
