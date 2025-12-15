@@ -98,6 +98,26 @@ export const selectSuggestionsLoading = createSelector(
   (state) => state.suggestionsLoading
 );
 
+export const selectWorkPackageLoading = createSelector(
+  selectAssemblyState,
+  (state) => state.workPackageLoading
+);
+
+export const selectWorkPackageError = createSelector(
+  selectAssemblyState,
+  (state) => state.workPackageError
+);
+
+export const selectWorkPackageMap = createSelector(
+  selectAssemblyState,
+  (state) => state.workPackageMap
+);
+
+export const selectAllWorkPackages = createSelector(
+  selectWorkPackageMap,
+  (workPackageMap) => Object.values(workPackageMap).filter((item) => item.fabItemType === 'wp')
+);
+
 export const selectError = createSelector(
   selectAssemblyState,
   (state) => state.error
@@ -247,6 +267,10 @@ export const assemblyQuery = {
   selectAssemblyCount,
   selectAssembliesByDomain,
   selectAssembliesByStatus,
+  selectWorkPackageLoading,
+  selectWorkPackageError,
+  selectWorkPackageMap,
+  selectAllWorkPackages,
   selectAssembliesByWorkPackage,
   selectUnassignedAssemblies,
   selectHasSelectedElements,

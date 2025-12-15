@@ -23,6 +23,7 @@ export interface AssemblyState {
   // Data
   modelItems: IFabItem[]; // Root-level model items
   assemblyMap: Record<string, IFabItem>; // Quick lookup by ID
+  workPackageMap: Record<string, IFabItem>; // Work packages lookup by ID
 
   // Selection
   selectedElementIds: string[];
@@ -46,11 +47,13 @@ export interface AssemblyState {
 
   // Loading states
   loading: boolean;
+  workPackageLoading: boolean;
   previewLoading: boolean;
   suggestionsLoading: boolean;
 
   // Errors
   error: string | null;
+  workPackageError: string | null;
 }
 
 // ============================================
@@ -60,6 +63,7 @@ export interface AssemblyState {
 export const initialAssemblyState: AssemblyState = {
   modelItems: [],
   assemblyMap: {},
+  workPackageMap: {},
 
   selectedElementIds: [],
   activeAssemblyId: null,
@@ -77,10 +81,12 @@ export const initialAssemblyState: AssemblyState = {
   isolatedAssemblyId: null,
 
   loading: false,
+  workPackageLoading: false,
   previewLoading: false,
   suggestionsLoading: false,
 
   error: null,
+  workPackageError: null,
 };
 
 // ============================================

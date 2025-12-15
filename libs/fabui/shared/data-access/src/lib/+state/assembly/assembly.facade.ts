@@ -32,6 +32,9 @@ export class AssemblyFacade {
   public readonly allAssemblies$: Observable<IFabItem[]>;
   public readonly activeAssembly$: Observable<IFabItem | null>;
   public readonly assemblyCount$: Observable<number>;
+  public readonly allWorkPackages$: Observable<IFabItem[]>;
+  public readonly workPackageLoading$: Observable<boolean>;
+  public readonly workPackageError$: Observable<string | null>;
 
   // Selection
   public readonly selectedElementIds$: Observable<string[]>;
@@ -89,6 +92,9 @@ export class AssemblyFacade {
     // Initialize observables from selectors
     this.modelItems$ = this.store.pipe(select(assemblyQuery.selectModelItems));
     this.allAssemblies$ = this.store.pipe(select(assemblyQuery.selectAllAssemblies));
+    this.allWorkPackages$ = this.store.pipe(select(assemblyQuery.selectAllWorkPackages));
+    this.workPackageLoading$ = this.store.pipe(select(assemblyQuery.selectWorkPackageLoading));
+    this.workPackageError$ = this.store.pipe(select(assemblyQuery.selectWorkPackageError));
     this.activeAssembly$ = this.store.pipe(select(assemblyQuery.selectActiveAssembly));
     this.assemblyCount$ = this.store.pipe(select(assemblyQuery.selectAssemblyCount));
 
@@ -153,6 +159,12 @@ export class AssemblyFacade {
 
   public loadAssemblyData(modelId: string): void {
     this.store.dispatch(AssemblyActions.loadAssemblyData({ modelId }));
+    // Also load work packages for the model
+    this.store.dispatch(AssemblyActions.loadWorkPackageData({ modelId }));
+  }
+
+  public loadWorkPackageData(modelId: string): void {
+    this.store.dispatch(AssemblyActions.loadWorkPackageData({ modelId }));
   }
 
   // ============================================
