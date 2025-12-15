@@ -31,7 +31,7 @@ describe('EstimateGridComponent', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
       ],
       declarations: [EstimateGridComponent, MockComponent(MEPGridComponent), MockComponent(MepToolbarComponent)],
@@ -188,7 +188,6 @@ describe('EstimateGridComponent', () => {
 
       expect(component.hideCopyEstimateWithTakeoffButton$.getValue()).toBeFalsy();
     });
-
   });
 
   describe('copyEstimate', () => {
@@ -229,7 +228,7 @@ describe('EstimateGridComponent', () => {
   });
 
   describe('deleteEstimate', () => {
-    it('should call dialogService.openConfirmationDialog estimatesFacade.deleteEstimate on confirmation ', fakeAsync(() => {
+    it('should call dialogService.deleteConfirmation with correct options and estimatesFacade.deleteEstimate on confirmation', fakeAsync(() => {
       createComponent();
 
       component.gridOptions = { scrolling: {}, editing: {}, toolbarOptions: {}, paging: {} } as any;
@@ -250,7 +249,17 @@ describe('EstimateGridComponent', () => {
       //click on delete button
       component.gridOptions.toolbarOptions.items[2].itemClicked({} as MEPToolbarItem);
 
-      expect(deleteConfirmationSpy).toHaveBeenCalled();
+      expect(deleteConfirmationSpy).toHaveBeenCalledWith(
+        expect.objectContaining({
+          title: 'mepEstimates.estimates.grid.deleteConfirmation',
+          message: 'mepEstimates.estimates.grid.deleteConfirmationMessage',
+          primaryButtonText: 'mepEstimates.estimates.grid.deleteConfirmation',
+          secondaryButtonText: 'mepEstimates.cancel',
+          dialogWidth: '380px',
+          useInnerHTML: true,
+          wrapperClass: 'delete-items-dialog',
+        })
+      );
       expect(estimatesFacade.deleteEstimate).toHaveBeenCalledWith(estimate.id);
     }));
 

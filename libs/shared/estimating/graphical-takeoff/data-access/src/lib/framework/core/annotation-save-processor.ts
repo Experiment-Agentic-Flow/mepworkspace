@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { ActionType, AnnotationGroup, CrudOperation } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationQuantityProcessor, AnnotationSerializer } from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
 import {
   AnnotationToDeleteInfo,
   FabricAnnotation,
@@ -23,7 +23,6 @@ export default class AnnotationSaveProcessor {
   constructor(
     private annotationQuantityProcessor: AnnotationQuantityProcessor,
     private annotationsApi: AnnotationsApi,
-    private annotationSerializer: AnnotationSerializer,
     private fabricAnnotationConverter: FabricAnnotationConverter,
     private workspaceUtil: WorkspaceUtil
   ) {}
@@ -77,8 +76,7 @@ export default class AnnotationSaveProcessor {
 
   private applyChangesBeforeSave(annotationGroups: AnnotationGroup[]) {
     annotationGroups.forEach((group) => {
-      const annotations = this.annotationSerializer.ungroup(group);
-      const groupCount = this.annotationQuantityProcessor.getQuantities(annotations);
+      const groupCount = this.annotationQuantityProcessor.getIndividualGroupQuantities(group);
 
       group.annotations.forEach((annotation) => {
         if ('multiDrawingLink' in annotation && annotation.multiDrawingLink) {

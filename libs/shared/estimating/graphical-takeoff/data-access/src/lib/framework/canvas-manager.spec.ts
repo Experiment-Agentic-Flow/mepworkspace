@@ -15,7 +15,7 @@ import {
   SCALE_TO_BE_CALIBRATED_ID,
   WorkspaceDetailScale,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationObjectInfo, AnnotationSerializer } from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import { ManualAlignStep } from '@hcworkspace/shared/estimating/drawing-compare/model';
@@ -330,8 +330,6 @@ describe('CanvasManager', () => {
         { provide: AnnotationMergeProcessor, useValue: annotationMergeProcessor },
         { provide: AnnotationObjectInfo, useValue: annotationObjectInfo },
         { provide: AnnotationObjectLoader, useValue: annotationObjectLoader },
-        // Added AnnotationSerializer mock for new loadAnnotations test expectations
-        { provide: AnnotationSerializer, useValue: { ungroup: jest.fn((g: any) => g.annotations) } },
         { provide: AnnotationsApi, useValue: annotationsApi },
         { provide: AnnotationSaveProcessor, useValue: annotationSaveProcessor },
         { provide: AnnotationSplitProcessor, useValue: annotationSplitProcessor },
@@ -3122,7 +3120,7 @@ describe('CanvasManager', () => {
       expect(ActiveCanvas.canvas.discardActiveObject).not.toHaveBeenCalled();
       expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
       expect(canvasManager.bindConnectedObjects).toHaveBeenCalled();
-      expect(sharedGraphicalTakeoffFacade.annotationsLoaded).toHaveBeenCalled();
+      expect(sharedGraphicalTakeoffFacade.annotationGroupsLoaded).toHaveBeenCalled();
     });
 
     it('should load annotations on the canvas and select previously selected objects by id', async function () {
@@ -3163,7 +3161,7 @@ describe('CanvasManager', () => {
 
       expect(ActiveCanvas.canvas.discardActiveObject).not.toHaveBeenCalled();
       expect(ActiveCanvas.canvas.setActiveObject).toHaveBeenCalledWith(expectedActiveSelection);
-      expect(sharedGraphicalTakeoffFacade.annotationsLoaded).toHaveBeenCalled();
+      expect(sharedGraphicalTakeoffFacade.annotationGroupsLoaded).toHaveBeenCalled();
     });
 
     it('should load annotations on the canvas and select only one previously selected object by id', async function () {
@@ -3200,7 +3198,7 @@ describe('CanvasManager', () => {
 
       expect(ActiveCanvas.canvas.discardActiveObject).not.toHaveBeenCalled();
       expect(ActiveCanvas.canvas.setActiveObject).toHaveBeenCalledWith(objects[0]);
-      expect(sharedGraphicalTakeoffFacade.annotationsLoaded).toHaveBeenCalled();
+      expect(sharedGraphicalTakeoffFacade.annotationGroupsLoaded).toHaveBeenCalled();
     });
 
     it('should load polygon annotation on the canvas and select the previously selected polygon', async function () {
@@ -3233,7 +3231,7 @@ describe('CanvasManager', () => {
 
       expect(ActiveCanvas.canvas.discardActiveObject).not.toHaveBeenCalled();
       expect(ActiveCanvas.canvas.setActiveObject).toHaveBeenCalledWith(objects[0]);
-      expect(sharedGraphicalTakeoffFacade.annotationsLoaded).toHaveBeenCalled();
+      expect(sharedGraphicalTakeoffFacade.annotationGroupsLoaded).toHaveBeenCalled();
     });
 
     it('should disable takeoffs when loading annotations if takeoffEditing is disabled', async function () {
@@ -3277,7 +3275,7 @@ describe('CanvasManager', () => {
 
       expect(utilities.clearSelection).toHaveBeenCalled();
       expect(canvasManager.disableAllTakeoffSelection).toHaveBeenCalled();
-      expect(sharedGraphicalTakeoffFacade.annotationsLoaded).toHaveBeenCalled();
+      expect(sharedGraphicalTakeoffFacade.annotationGroupsLoaded).toHaveBeenCalled();
     });
 
     it('should not call disableAllTakeoffSelection and disableSelectionByGroupType if takeoff editing is enabled and detached mode is not active', async function () {
@@ -3324,7 +3322,7 @@ describe('CanvasManager', () => {
 
       expect(canvasManager.disableAllTakeoffSelection).not.toHaveBeenCalled();
       expect(canvasManager.disableSelectionByGroupType).not.toHaveBeenCalled();
-      expect(sharedGraphicalTakeoffFacade.annotationsLoaded).toHaveBeenCalled();
+      expect(sharedGraphicalTakeoffFacade.annotationGroupsLoaded).toHaveBeenCalled();
     });
 
     it(`should set the workspaces position to 'Send To Back'`, async function () {
@@ -3634,7 +3632,7 @@ describe('CanvasManager', () => {
 
       await canvasManager.loadAnnotations(annotationGroups);
 
-      expect(sharedGraphicalTakeoffFacade.annotationsLoaded).toHaveBeenCalled();
+      expect(sharedGraphicalTakeoffFacade.annotationGroupsLoaded).toHaveBeenCalled();
     });
 
     it('should NOT load annotations if drawing was NOT loaded (see scenario of HON-22361)', async () => {
@@ -3681,7 +3679,7 @@ describe('CanvasManager', () => {
       expect(ActiveCanvas.canvas.discardActiveObject).not.toHaveBeenCalled();
       expect(canvasManager.bindObjectDecorations).not.toHaveBeenCalled();
       expect(canvasManager.bindConnectedObjects).not.toHaveBeenCalled();
-      expect(sharedGraphicalTakeoffFacade.annotationsLoaded).not.toHaveBeenCalled();
+      expect(sharedGraphicalTakeoffFacade.annotationGroupsLoaded).not.toHaveBeenCalled();
 
       jest.useRealTimers();
     });

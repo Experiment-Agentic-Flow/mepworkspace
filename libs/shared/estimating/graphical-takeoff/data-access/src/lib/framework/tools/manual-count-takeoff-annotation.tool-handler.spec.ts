@@ -67,7 +67,10 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
 
     annotationQuantityProcessor = MockService(AnnotationQuantityProcessor);
     spyOnAllFunctions(annotationQuantityProcessor);
-    (annotationQuantityProcessor.getQuantities as jest.Mock).mockReturnValue({});
+    (annotationQuantityProcessor.getIndividualGroupQuantities as jest.Mock).mockReturnValue({});
+
+    fabricAnnotationConverter = MockService(FabricAnnotationConverter);
+    spyOnAllFunctions(fabricAnnotationConverter);
 
     fabricAnnotationUtils = MockService(FabricAnnotationUtils, {
       setCurrentAnnotationGroup: jest.fn(),
@@ -834,7 +837,7 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
           countedCount: 2,
           countedSegments: 0,
         } as any;
-        annotationQuantityProcessor.getQuantities = jest.fn().mockReturnValue(expectedQuantities);
+        (annotationQuantityProcessor.getIndividualGroupQuantities as jest.Mock).mockReturnValue(expectedQuantities);
 
         tool.onMouseUp({ e: new MouseEvent('test') });
         tool.onMouseUp({ e: new MouseEvent('test') });
@@ -991,7 +994,7 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
           countedCount: 2,
           countedSegments: 0,
         } as any;
-        annotationQuantityProcessor.getQuantities = jest.fn().mockReturnValue(expectedQuantities);
+        (annotationQuantityProcessor.getIndividualGroupQuantities as jest.Mock).mockReturnValue(expectedQuantities);
 
         tool.onMouseUp({ e: new MouseEvent('test') });
 

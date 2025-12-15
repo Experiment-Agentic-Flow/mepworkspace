@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
-import { of, throwError } from 'rxjs';
 import { environment } from 'apps/fabui/src/environments/environment';
+import { of, throwError } from 'rxjs';
 import { MOCK_PROJECTS, MOCK_TASKS, MOCK_WORKERS } from '../mock-database.data';
 import { Project, ProjectPriority, ProjectStatus } from '../models/project.model';
 import { DataAccessFacade } from './facade';
@@ -271,7 +271,7 @@ describe('DataAccessService', () => {
               status: mockProjectData.status,
             })
           );
-          expect(consoleSpy).toHaveBeenCalledWith('\nMockDataMode mode disabled - calling real endpoint');
+          expect(consoleSpy).toHaveBeenCalledWith('\nMockDataMode mode disabled - calling real create endpoint');
           consoleSpy.mockRestore();
           done();
         });
@@ -442,6 +442,255 @@ describe('DataAccessService', () => {
         expect(typeof callArgs.targetShippingDate).toBe('string');
 
         done();
+      });
+    });
+  });
+
+  describe('deleteProject', () => {
+    const mockProject: Project = {
+      id: 'PROJ-123',
+      name: 'Project to Delete',
+      location: 'Test Location',
+      description: 'Test Description',
+      status: ProjectStatus.Active,
+      priority: ProjectPriority.High,
+      materialType: 'steel',
+      teamSize: 5,
+      budget: 100000,
+      spent: 25000,
+      completion: 25,
+      startDate: new Date('2024-01-01'),
+      estimatedCompletion: new Date('2024-12-31'),
+      color: '#0e416c',
+      createdAt: new Date('2024-01-01'),
+      createdBy: 'test-user',
+      lastModifiedAt: new Date('2024-06-01'),
+      lastModifiedBy: 'test-user',
+    };
+
+    describe('in mock mode', () => {
+      beforeEach(() => {
+        facade.mockDataMode.mockReturnValue(true);
+      });
+
+      it('should simulate project deletion and return the project', (done) => {
+        const consoleSpy = jest.spyOn(console, 'log').mockImplementation();
+
+        service.deleteProject(mockProject).subscribe((result) => {
+          expect(result).toEqual(mockProject);
+          expect(result.id).toBe('PROJ-123');
+          expect(result.name).toBe('Project to Delete');
+          expect(consoleSpy).toHaveBeenCalledWith('\nMockDataMode mode enabled - project delete simulated');
+          expect(consoleSpy).toHaveBeenCalledWith('project =', mockProject);
+          expect(httpClient.delete).not.toHaveBeenCalled();
+          consoleSpy.mockRestore();
+          done();
+        });
+      });
+
+      it('should handle deletion of project with all optional fields', (done) => {
+        const fullProject: Project = {
+          ...mockProject,
+          prefix: 'PRE',
+          suffix: 'SUF',
+          sequence: '1',
+          number: 'NUM-001',
+          company: 'Test Company',
+          projectPhoto: 'photo.jpg',
+          assignedShop: 'Shop A',
+          endDate: new Date('2024-12-31'),
+          projectSightMode: 'create',
+          projectSightPortfolio: 'Portfolio A',
+          trimbleConnectMode: 'link',
+          autoSyncAccess: true,
+          primaryMaterial: 'steel',
+          buildingType: 'commercial',
+          tags: ['tag1', 'tag2'],
+          foreman: 'John Doe',
+          projectManager: 'Jane Smith',
+          architect: 'Bob Architect',
+          constructionManager: 'Alice Manager',
+          superintendent: 'Tom Super',
+          fieldEngineer: 'Sarah Engineer',
+          customerContactPerson: 'Customer Name',
+          customerEmail: 'customer@test.com',
+          customerPhone: '555-0100',
+          shippingStreetAddress: '123 Main St',
+          shippingCity: 'Test City',
+          shippingProvinceState: 'Test State',
+          shippingPostalCode: '12345',
+          shippingCountry: 'USA',
+          shippingContactPerson: 'Shipping Contact',
+          shippingContactPhone: '555-0200',
+          shippingSpecialInstructions: 'Handle with care',
+          contractStartDate: new Date('2024-02-01'),
+          contractEndDate: new Date('2024-11-30'),
+          contractValue: 500000,
+          contractType: 'fixed',
+          contractDetails: 'Contract details here',
+          fabricationStart: new Date('2024-03-01'),
+          fabricationEnd: new Date('2024-05-01'),
+          assemblyStart: new Date('2024-05-15'),
+          assemblyEnd: new Date('2024-06-15'),
+          qaStart: new Date('2024-06-20'),
+          qaEnd: new Date('2024-06-28'),
+          targetShippingDate: new Date('2024-07-01'),
+          notaryName: 'Notary Name',
+          notaryState: 'Test State',
+          notaryCounty: 'Test County',
+          notaryCommissionExpires: '2025-12-31',
+          additionalProvinceState: 'Additional State',
+          additionalTerritory: 'Territory',
+          additionalRegion: 'Region',
+          additionalCountry: 'Country',
+          notes: 'Important notes',
+          settings: {},
+          permissions: {},
+        };
+
+        service.deleteProject(fullProject).subscribe((result) => {
+          expect(result).toEqual(fullProject);
+          expect(result.id).toBe(fullProject.id);
+          expect(result.prefix).toBe('PRE');
+          expect(result.suffix).toBe('SUF');
+          expect(result.company).toBe('Test Company');
+          expect(result.foreman).toBe('John Doe');
+          expect(result.projectManager).toBe('Jane Smith');
+          expect(result.notes).toBe('Important notes');
+          done();
+        });
+      });
+
+      it('should return project with minimal fields', (done) => {
+        const minimalProject: Project = {
+          id: 'MIN-001',
+          name: 'Minimal Project',
+          location: '',
+          description: '',
+          status: ProjectStatus.Planning,
+          priority: ProjectPriority.Low,
+          materialType: 'mixed',
+          teamSize: 1,
+          budget: 0,
+          spent: 0,
+          completion: 0,
+          startDate: new Date(),
+          estimatedCompletion: new Date(),
+          color: '#0e416c',
+          createdAt: new Date(),
+          createdBy: 'user',
+          lastModifiedAt: new Date(),
+          lastModifiedBy: 'user',
+        };
+
+        service.deleteProject(minimalProject).subscribe((result) => {
+          expect(result).toEqual(minimalProject);
+          expect(result.id).toBe('MIN-001');
+          expect(result.name).toBe('Minimal Project');
+          expect(result.budget).toBe(0);
+          done();
+        });
+      });
+    });
+
+    describe('in real API mode', () => {
+      beforeEach(() => {
+        facade.mockDataMode.mockReturnValue(false);
+      });
+
+      it('should call real API delete endpoint with project ID', (done) => {
+        const mockApiResponse: Project = mockProject;
+        httpClient.delete.mockReturnValue(of(mockApiResponse));
+        const consoleSpy = jest.spyOn(console, 'log').mockImplementation();
+
+        service.deleteProject(mockProject).subscribe((result) => {
+          expect(result).toEqual(mockApiResponse);
+          expect(httpClient.delete).toHaveBeenCalledWith(`${environment.corsaURI}/project/${mockProject.id}`);
+          expect(httpClient.delete).toHaveBeenCalledTimes(1);
+          expect(consoleSpy).toHaveBeenCalledWith('\nMockDataMode mode disabled - calling real delete endpoint');
+          expect(consoleSpy).toHaveBeenCalledWith('project =', mockProject);
+          consoleSpy.mockRestore();
+          done();
+        });
+      });
+
+      it('should handle deletion of different project IDs', (done) => {
+        const projects = [
+          { ...mockProject, id: 'PROJ-AAA' },
+          { ...mockProject, id: 'PROJ-BBB' },
+          { ...mockProject, id: 'PROJ-CCC' },
+        ];
+
+        projects.forEach((project, index) => {
+          httpClient.delete.mockReturnValue(of(project));
+
+          service.deleteProject(project).subscribe((result) => {
+            expect(result).toEqual(project);
+            expect(httpClient.delete).toHaveBeenCalledWith(`${environment.corsaURI}/project/${project.id}`);
+
+            if (index === projects.length - 1) {
+              done();
+            }
+          });
+
+          jest.clearAllMocks();
+        });
+      });
+
+      it('should handle API errors during deletion', (done) => {
+        const mockError = new Error('API Deletion Failed');
+        httpClient.delete.mockReturnValue(throwError(() => mockError));
+
+        service.deleteProject(mockProject).subscribe({
+          next: () => fail('should have errored'),
+          error: (error) => {
+            expect(error).toBe(mockError);
+            expect(httpClient.delete).toHaveBeenCalledWith(`${environment.corsaURI}/project/${mockProject.id}`);
+            done();
+          },
+        });
+      });
+
+      it('should handle 404 not found errors', (done) => {
+        const notFoundError = new Error('Project not found');
+        httpClient.delete.mockReturnValue(throwError(() => notFoundError));
+
+        service.deleteProject(mockProject).subscribe({
+          next: () => fail('should have errored'),
+          error: (error) => {
+            expect(error).toBe(notFoundError);
+            expect(error.message).toBe('Project not found');
+            done();
+          },
+        });
+      });
+
+      it('should handle network errors', (done) => {
+        const networkError = new Error('Network timeout');
+        httpClient.delete.mockReturnValue(throwError(() => networkError));
+
+        service.deleteProject(mockProject).subscribe({
+          next: () => fail('should have errored'),
+          error: (error) => {
+            expect(error).toBe(networkError);
+            expect(error.message).toBe('Network timeout');
+            done();
+          },
+        });
+      });
+
+      it('should correctly format the API endpoint URL', (done) => {
+        const projectWithSpecialId: Project = {
+          ...mockProject,
+          id: 'PROJ-XYZ-789',
+        };
+        httpClient.delete.mockReturnValue(of(projectWithSpecialId));
+
+        service.deleteProject(projectWithSpecialId).subscribe(() => {
+          const expectedUrl = `${environment.corsaURI}/project/PROJ-XYZ-789`;
+          expect(httpClient.delete).toHaveBeenCalledWith(expectedUrl);
+          done();
+        });
       });
     });
   });

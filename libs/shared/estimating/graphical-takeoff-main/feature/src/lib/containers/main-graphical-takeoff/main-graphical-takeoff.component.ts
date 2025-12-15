@@ -27,7 +27,6 @@ import {
   DetachedMessage,
   defaultKnownLength,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationSerializer } from '@hcworkspace/shared/estimating/annotations/util';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { AutocountContextType } from '@hcworkspace/shared/estimating/autocount/model';
 import { NOT_SET_SCALE_ID, Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
@@ -300,7 +299,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   constructor(
     private annotationLayersApi: AnnotationLayersApi,
     private annotationsApi: AnnotationsApi,
-    private annotationSerializer: AnnotationSerializer,
     private annotationsFacade: AnnotationsFacade,
     private authenticateApi: AuthenticateApi,
     private autocountFacade: AutocountFacade, // TODO: AutocountApi
