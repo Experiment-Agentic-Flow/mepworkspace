@@ -7,6 +7,13 @@
     "filterEstimates": "Filter estimates",
     "duplicate": "Duplicate",
     "duplicateEstimate": "Duplicate Estimate",
+    "duplicateEstimateOptions": {
+      "duplicateAll": "All",
+      "duplicateDrawings": "Drawings",
+      "duplicateEstimateWorkBreakdowns": "Estimate Work Breakdowns",
+      "duplicatTakeoffs": "Takeoffs",
+      "duplicatCloseout": "Tender"
+    },
     "delete": "Delete",
     "edit": "Edit",
     "nameUsed": "This is in use. Enter a unique Estimate name.",
@@ -102,7 +109,7 @@
     "createFromEstimate": "Create From Estimate",
     "invalidCharactersInEstimateName": "The name is invalid. Special characters /:*?\"<>| are not allowed when a project is created with the same name.",
     "copyEstimateSuccess": "Estimate successfully duplicated",
-    "newEstimateNameLabel":"New Estimate Name"
+    "newEstimateNameLabel": "New Estimate Name"
   },
   "status": {
     "draft": "Draft",

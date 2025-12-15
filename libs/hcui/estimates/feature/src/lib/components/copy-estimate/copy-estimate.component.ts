@@ -1,4 +1,4 @@
-import { Component, ElementRef, input, Input, output, ViewChild } from '@angular/core';
+import { Component, ElementRef, input, Input, output, Signal, ViewChild } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, FormsModule } from '@angular/forms';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { CommonModule } from '@angular/common';
@@ -9,6 +9,8 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { FeatureFlags } from '../../../../../estimates-flags';
 
 @Component({
   selector: 'mep-copy-estimate',
@@ -33,10 +35,25 @@ export class CopyEstimateComponent {
 
   @ViewChild('estimateName') estimateNameInput: ElementRef;
   duplicateEstimateForm: FormGroup;
+  isTruEst_DuplicateEstimateWithOptions: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
+    FeatureFlags.TruEst_DuplicateEstimateWithOptions
+  );
+
+  isPartiallyChecked = false;
+  duplicateOptions = [
+    { controlId: 'duplicateDrawings', labelKey: 'mepEstimates.estimates.duplicateEstimateOptions.duplicateDrawings' },
+    {
+      controlId: 'duplicateEstimateWorkBreakdowns',
+      labelKey: 'mepEstimates.estimates.duplicateEstimateOptions.duplicateEstimateWorkBreakdowns',
+    },
+    { controlId: 'duplicatTakeoffs', labelKey: 'mepEstimates.estimates.duplicateEstimateOptions.duplicatTakeoffs' },
+    { controlId: 'duplicatCloseout', labelKey: 'mepEstimates.estimates.duplicateEstimateOptions.duplicatCloseout' },
+  ];
 
   constructor(
     private formBuilder: FormBuilder,
-    private estimateFacade: HcuiEstimatesFacade
+    private estimateFacade: HcuiEstimatesFacade,
+    private featureFlagsApi: FeatureFlagsApi
   ) {
     this.estimateFacade.isCopyEstimateWithTakeoffSuccess$
       .pipe(takeUntilDestroyed())
@@ -57,6 +74,7 @@ export class CopyEstimateComponent {
 
   onShowing() {
     this.mapViewModelToFormFields();
+    this.isPartiallyChecked = false;
   }
 
   onShown() {
@@ -69,6 +87,27 @@ export class CopyEstimateComponent {
 
   public get showErrorForWhitespaceInvalidEstimateName() {
     return this.duplicateEstimateForm?.controls.estimateName.errors?.whitespace;
+  }
+
+  onDuplicateAll() {
+    if (this.duplicateEstimateForm.get('duplicateAll').value === true) {
+      this.setCheckboxesOptions(true);
+      this.isPartiallyChecked = false;
+    } else {
+      this.setCheckboxesOptions(false);
+    }
+  }
+
+  onCheckboxChange() {
+    const checkedStates = this.duplicateOptions.map(
+      (option) => this.duplicateEstimateForm.get(option.controlId)?.value === true
+    );
+
+    const allChecked = checkedStates.every((checked) => checked);
+    const anyChecked = checkedStates.some((checked) => checked);
+    
+    this.isPartiallyChecked = anyChecked && !allChecked;
+    this.duplicateEstimateForm.get('duplicateAll')?.setValue(allChecked);
   }
 
   onSubmit(): void {
@@ -84,6 +123,11 @@ export class CopyEstimateComponent {
     this.duplicateEstimateForm = this.formBuilder.group({
       id: [],
       estimateName: ['', [this.whitespaceValidator]],
+      duplicateAll: [true],
+      duplicateDrawings: [true],
+      duplicateEstimateWorkBreakdowns: [true],
+      duplicatTakeoffs: [true],
+      duplicatCloseout: [true],
     });
   }
 
@@ -95,6 +139,8 @@ export class CopyEstimateComponent {
   private mapViewModelToFormFields() {
     this.setControlValue('estimateName', this.duplicateEstimate().name);
     this.setControlValue('id', this.duplicateEstimate().id);
+    this.setControlValue('duplicateAll', true);
+    this.setCheckboxesOptions(true);
   }
 
   private trimString(input: string): string {
@@ -103,5 +149,9 @@ export class CopyEstimateComponent {
 
   private setControlValue(controlName: string, value: any) {
     this.duplicateEstimateForm.get(controlName).setValue(value);
+  }
+
+  private setCheckboxesOptions(value: boolean) {
+    this.duplicateOptions.map((option) => this.duplicateEstimateForm.get(option.controlId)?.setValue(value));
   }
 }

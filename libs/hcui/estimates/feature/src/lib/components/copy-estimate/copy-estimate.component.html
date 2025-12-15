@@ -21,10 +21,7 @@
       </button>
     </dxi-toolbar-item>
 
-    <div
-      id="duplicateEstimatePopupContent"
-      *dxTemplate="let data of 'content'"
-    >
+    <div id="duplicateEstimatePopupContent" *dxTemplate="let data of 'content'">
       <ng-container>
         <form [formGroup]="duplicateEstimateForm" id="formDuplicateEstimate" (ngSubmit)="onSubmit()">
           <input type="hidden" name="id" formControlName="id" />
@@ -47,6 +44,42 @@
               {{ t('mepEstimates.estimates.nameRequired') }}
             </label>
           </div>
+          @if (isTruEst_DuplicateEstimateWithOptions()) {
+            <div class="duplicate-options">
+              <div class="duplicate-options-title">
+                {{ t('mepEstimates.estimates.duplicate') }}
+              </div>
+              <div class="form-group">
+                <input
+                  type="checkbox"
+                  formControlName="duplicateAll"
+                  id="duplicateAll"
+                  class="theme-checkbox"
+                  (change)="onDuplicateAll()"
+                  [indeterminate]="isPartiallyChecked"
+                />
+                <label for="duplicateAll" class="theme-checkbox-label theme-input-label">
+                  {{ t('mepEstimates.estimates.duplicateEstimateOptions.duplicateAll') }}
+                </label>
+              </div>
+              <div class="checkbox-group">
+                @for (item of duplicateOptions; track item; let i = $index) {
+                  <div class="form-group">
+                    <input
+                      type="checkbox"
+                      formControlName="{{ item.controlId }}"
+                      id="{{ item.controlId }}"
+                      class="theme-checkbox"
+                      (change)="onCheckboxChange()"
+                    />
+                    <label for="{{ item.controlId }}" class="theme-checkbox-label theme-input-label">
+                      {{ t(item.labelKey) }}
+                    </label>
+                  </div>
+                }
+              </div>
+            </div>
+          }
         </form>
       </ng-container>
     </div>
@@ -66,7 +99,7 @@
         type="submit"
         [disabled]="duplicateEstimateForm.invalid"
       >
-      {{ t('mepEstimates.estimates.duplicate')  }}
+        {{ t('mepEstimates.estimates.duplicate') }}
       </button>
     </dxi-toolbar-item>
   </dx-popup>
