@@ -108,7 +108,10 @@
     "draft": "En traitement",
     "lost": "Perdu",
     "pending": "En attente",
-    "won": "Gagné"
+    "won": "Gagné",
+    "budget": "Budget",
+    "cancelled": "Annulé",
+    "onhold": "En attente"
   },
   "projectPlaceholder": "Sélectionner un projet",
   "requiredProject": "Le projet est requis",

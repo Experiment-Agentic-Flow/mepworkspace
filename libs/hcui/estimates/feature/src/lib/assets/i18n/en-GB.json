@@ -108,7 +108,10 @@
     "draft": "Draft",
     "lost": "Lost",
     "pending": "Submitted",
-    "won": "Won"
+    "won": "Won",
+    "budget": "Budget",
+    "cancelled": "Cancelled",
+    "onhold": "On Hold"
   },
   "projectPlaceholder": "Select Project",
   "requiredProject": "Project is required",
