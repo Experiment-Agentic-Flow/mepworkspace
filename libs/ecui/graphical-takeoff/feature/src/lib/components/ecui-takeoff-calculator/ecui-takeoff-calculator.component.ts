@@ -56,7 +56,7 @@ export class EcuiTakeoffCalculatorComponent implements OnInit, OnDestroy {
 
   private readonly unsubscribe$ = new Subject<void>();
 
-  showInputConsoleMessages = true;
+  showInputConsoleMessages = false;
 
   disableItemPicker = false;
 

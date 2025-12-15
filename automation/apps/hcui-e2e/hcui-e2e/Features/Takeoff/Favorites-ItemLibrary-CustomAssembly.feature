@@ -1,5 +1,6 @@
 Feature: Favorites-ItemLibrary-CustomAssembly
 
+@p1
 Scenario: Create a Custom Count only assembly by adding a Count based Favorites item and a count only Assembly
 	Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new count based item in an item list

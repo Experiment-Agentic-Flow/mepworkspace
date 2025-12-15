@@ -193,7 +193,8 @@
     }
   },
   "selectionRectangleButtons": {
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "confirm": "Confirm"
   },
   "endPoint": {
     "endPointName": "Endpoint name",
@@ -201,5 +202,13 @@
     "nameRequired": "Endpoint name is required",
     "cancelButton": "Cancel",
     "confirmButton": "Confirm"
+  },
+  "autoBranchingRoutes": {
+    "chooseRoute": "Choose route",
+    "ignorePathways": "Ignore pathways",
+    "orthogonalRoute": "Orthogonal route",
+    "directRoute": "Direct route",
+    "multipleRoutes": "Multiple Routes",
+    "orthogonalRoutes": "Orthogonal Routes"
   }
 }

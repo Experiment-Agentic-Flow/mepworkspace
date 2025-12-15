@@ -13,7 +13,7 @@ import {
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { PricingStatusComponent } from '@hcworkspace/shared/content/distributor/pricing/feature';
-import { IdentifierSource, PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
+import { IdentifierSource } from '@hcworkspace/shared/content/distributor/pricing/model';
 import { Estimate, PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
 import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
@@ -22,6 +22,7 @@ import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { provideTranslocoLocale, TranslocoLocaleModule, TranslocoLocaleService } from '@jsverse/transloco-locale';
 import DataSource from 'devextreme/data/data_source';
@@ -164,11 +165,16 @@ describe('SummaryGridComponent', () => {
         { provide: NotificationService, useFactory: () => notificationServiceStub },
         { provide: ManufacturerPriceUpdateFacade, useFactory: () => manufacturerPriceUpdateFacadeStub },
         { provide: MepDialogService, useFactory: () => dialogServiceStub },
-        {
-          provide: UserSettingsApi,
+        { provide: UserSettingsApi,
           useValue: {
             updateUserSettings: jest.fn(),
             userSettings: () => ({}),
+          },
+        },
+        {
+          provide: FeatureFlagsApi,
+          useValue: {
+            getFlagStatus: jest.fn().mockReturnValue(() => false),
           },
         },
         provideTranslocoLocale(),
@@ -521,15 +527,19 @@ describe('SummaryGridComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
       component.mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: 1 }, { id: 2 }] });
-      const exportDataGridSpy = jest.spyOn(component, 'exportDataGrid');
 
       component.mepGrid.dxGrid = <any>{};
       component.mepGrid.dxGrid.remoteOperations = {};
-      jest.spyOn(component.excelExporter, 'exportDataGrid').mockReturnValue(Promise.resolve(true));
+      const exportPromise = Promise.resolve(true);
+      component.excelExporter.exportDataGrid = jest.fn().mockReturnValue(exportPromise);
 
       component.mepGrid.gridOptions.toolbarOptions.items[0].itemClicked({});
 
-      expect(exportDataGridSpy).toHaveBeenCalledWith(true);
+      expect(component.excelExporter.exportDataGrid).toHaveBeenCalledWith(
+        expect.objectContaining({
+          selectedRowsOnly: true,
+        })
+      );
     });
 
     it('should call exportToExcel with false if there are NO selected items.', () => {
@@ -539,13 +549,16 @@ describe('SummaryGridComponent', () => {
 
       component.mepGrid.dxGrid = <any>{};
       component.mepGrid.dxGrid.remoteOperations = {};
-      jest.spyOn(component.excelExporter, 'exportDataGrid').mockReturnValue(Promise.resolve(true));
-
-      const exportDataGridSpy = jest.spyOn(component, 'exportDataGrid');
+      const exportPromise = Promise.resolve(true);
+      component.excelExporter.exportDataGrid = jest.fn().mockReturnValue(exportPromise);
 
       component.mepGrid.gridOptions.toolbarOptions.items[0].itemClicked({});
 
-      expect(exportDataGridSpy).toHaveBeenCalledWith(false);
+      expect(component.excelExporter.exportDataGrid).toHaveBeenCalledWith(
+        expect.objectContaining({
+          selectedRowsOnly: false,
+        })
+      );
     });
   });
 
@@ -876,16 +889,16 @@ describe('SummaryGridComponent', () => {
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const cancelEditDataMock = jest.fn();
       const editingEvent = <any>{
         dataField: 'discountMultiplier',
         row: { data: { unitPrice: 0 } },
-        component: { cancelEditData() {} },
+        component: { cancelEditData: cancelEditDataMock },
       };
-      jest.spyOn(editingEvent.component, 'cancelEditData');
 
       mepGrid.gridOptions.onEditorPreparing(editingEvent);
 
-      expect(editingEvent.component.cancelEditData).toHaveBeenCalled();
+      expect(cancelEditDataMock).toHaveBeenCalled();
     });
 
     it('should not cancel discount multiplier edit when unit price is greater than zero', () => {
@@ -893,16 +906,16 @@ describe('SummaryGridComponent', () => {
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const cancelEditDataMock = jest.fn();
       const editingEvent = <any>{
         dataField: 'discountMultiplier',
         row: { data: { unitPrice: 1 } },
-        component: { cancelEditData() {} },
+        component: { cancelEditData: cancelEditDataMock },
       };
-      jest.spyOn(editingEvent.component, 'cancelEditData');
 
       mepGrid.gridOptions.onEditorPreparing(editingEvent);
 
-      expect(editingEvent.component.cancelEditData).not.toHaveBeenCalled();
+      expect(cancelEditDataMock).not.toHaveBeenCalled();
     });
 
     it('should not cancel discount multiplier edit when row is not initialized', () => {
@@ -910,15 +923,15 @@ describe('SummaryGridComponent', () => {
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const cancelEditDataMock = jest.fn();
       const editingEvent = <any>{
         dataField: 'discountMultiplier',
-        component: { cancelEditData() {} },
+        component: { cancelEditData: cancelEditDataMock },
       };
-      jest.spyOn(editingEvent.component, 'cancelEditData');
 
       mepGrid.gridOptions.onEditorPreparing(editingEvent);
 
-      expect(editingEvent.component.cancelEditData).not.toHaveBeenCalled();
+      expect(cancelEditDataMock).not.toHaveBeenCalled();
     });
 
     it('should cancel discount multiplier edit for designation items', () => {
@@ -926,16 +939,16 @@ describe('SummaryGridComponent', () => {
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const cancelEditDataMock = jest.fn();
       const editingEvent = <any>{
         dataField: 'discountMultiplier',
         row: { data: { isDesignation: true } },
-        component: { cancelEditData() {} },
+        component: { cancelEditData: cancelEditDataMock },
       };
-      jest.spyOn(editingEvent.component, 'cancelEditData');
 
       mepGrid.gridOptions.onEditorPreparing(editingEvent);
 
-      expect(editingEvent.component.cancelEditData).toHaveBeenCalled();
+      expect(cancelEditDataMock).toHaveBeenCalled();
     });
 
     it('should cancel netPrice edit for designation items', () => {
@@ -943,16 +956,16 @@ describe('SummaryGridComponent', () => {
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const cancelEditDataMock = jest.fn();
       const editingEvent = <any>{
         dataField: 'netPrice',
         row: { data: { isDesignation: true } },
-        component: { cancelEditData() {} },
+        component: { cancelEditData: cancelEditDataMock },
       };
-      jest.spyOn(editingEvent.component, 'cancelEditData');
 
       mepGrid.gridOptions.onEditorPreparing(editingEvent);
 
-      expect(editingEvent.component.cancelEditData).toHaveBeenCalled();
+      expect(cancelEditDataMock).toHaveBeenCalled();
     });
 
     it('should cancel labor edit for designation items', () => {
@@ -960,16 +973,16 @@ describe('SummaryGridComponent', () => {
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const cancelEditDataMock = jest.fn();
       const editingEvent = <any>{
         dataField: 'labor',
         row: { data: { isDesignation: true } },
-        component: { cancelEditData() {} },
+        component: { cancelEditData: cancelEditDataMock },
       };
-      jest.spyOn(editingEvent.component, 'cancelEditData');
 
       mepGrid.gridOptions.onEditorPreparing(editingEvent);
 
-      expect(editingEvent.component.cancelEditData).toHaveBeenCalled();
+      expect(cancelEditDataMock).toHaveBeenCalled();
     });
 
     it('should not cancel netPrice edit for non-designation items', () => {
@@ -977,16 +990,16 @@ describe('SummaryGridComponent', () => {
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const cancelEditDataMock = jest.fn();
       const editingEvent = <any>{
         dataField: 'netPrice',
         row: { data: { isDesignation: false } },
-        component: { cancelEditData() {} },
+        component: { cancelEditData: cancelEditDataMock },
       };
-      jest.spyOn(editingEvent.component, 'cancelEditData');
 
       mepGrid.gridOptions.onEditorPreparing(editingEvent);
 
-      expect(editingEvent.component.cancelEditData).not.toHaveBeenCalled();
+      expect(cancelEditDataMock).not.toHaveBeenCalled();
     });
 
     it('should not cancel labor edit for non-designation items', () => {
@@ -994,12 +1007,12 @@ describe('SummaryGridComponent', () => {
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const cancelEditDataMock = jest.fn();
       const editingEvent = <any>{
         dataField: 'labor',
         row: { data: { isDesignation: false } },
-        component: { cancelEditData() {} },
+        component: { cancelEditData: cancelEditDataMock },
       };
-      jest.spyOn(editingEvent.component, 'cancelEditData');
 
       mepGrid.gridOptions.onEditorPreparing(editingEvent);
 
@@ -2039,7 +2052,7 @@ describe('SummaryGridComponent', () => {
         selectedRowsData: [
           { id: 1, catalog: 'Custom' },
           { id: 2, catalog: Catalog.BuildingData },
-          { id: 3, catalog: Catalog.ItemLibrary },
+          { id: 3, catalog: Catalog.Luckins },
         ],
       });
 
@@ -2073,7 +2086,7 @@ describe('SummaryGridComponent', () => {
         selectedRowsData: [
           { id: 1, catalog: 'Custom' },
           { id: 2, catalog: Catalog.BuildingData },
-          { id: 3, catalog: Catalog.ItemLibrary },
+          { id: 3, catalog: Catalog.Luckins },
         ],
       });
 
@@ -2236,7 +2249,7 @@ describe('SummaryGridComponent', () => {
           jest.spyOn(stateService, 'publishItemsForDistributorPricing');
           fixture.componentInstance.gridOptions.onSelectionChanged(<any>{
             selectedRowsData: [
-              { id: ['1'], itemId: 'item-id1', catalog: Catalog.ItemLibrary },
+              { id: ['1'], itemId: 'item-id1', catalog: Catalog.Luckins },
               { id: ['2'], itemId: 'item-id2', catalog: Catalog.Custom },
               { id: ['3'], itemId: 'item-id3', catalog: Catalog.BuildingData },
               { id: ['4'], itemId: 'item-id4', catalog: Catalog.TopazComponent },
@@ -2262,14 +2275,14 @@ describe('SummaryGridComponent', () => {
           );
         });
 
-        it(`custom items, building data items, item library items should be omitted from publishing for distributor pricing`, () => {
+        it(`custom items, building data items, luckins items should be omitted from publishing for distributor pricing`, () => {
           const dialogService = TestBed.inject(MepDialogService);
           jest.spyOn(dialogService, 'customDialog').mockReturnValue({ afterClosed$: of(true) });
           const stateService = TestBed.inject(StateService);
           jest.spyOn(stateService, 'publishItemsForDistributorPricing');
           fixture.componentInstance.gridOptions.onSelectionChanged(<any>{
             selectedRowsData: [
-              { id: ['1'], itemId: 'item-id1', catalog: Catalog.ItemLibrary },
+              { id: ['1'], itemId: 'item-id1', catalog: Catalog.ItemLibrary, componentProperties: { upc: 'upc-1' } },
               { id: ['2'], itemId: 'item-id2', catalog: Catalog.Custom },
               { id: ['3'], itemId: 'item-id3', catalog: Catalog.BuildingData },
               { id: ['4'], itemId: 'item-id4', catalog: Catalog.TopazComponent },
@@ -2284,6 +2297,9 @@ describe('SummaryGridComponent', () => {
             expect.anything(),
             [
               expect.objectContaining({
+                identifier: 'upc-1',
+              }),
+              expect.objectContaining({
                 identifier: 'item-id4',
               }),
             ]
@@ -2297,7 +2313,7 @@ describe('SummaryGridComponent', () => {
           jest.spyOn(stateService, 'publishItemsForDistributorPricing');
           fixture.componentInstance.gridOptions.onSelectionChanged(<any>{
             selectedRowsData: [
-              { id: ['1'], itemId: 'item-id1', catalog: Catalog.ItemLibrary },
+              { id: ['1'], itemId: 'item-id1', catalog: Catalog.Luckins },
               { id: ['2'], itemId: 'item-id2', catalog: Catalog.Custom },
               { id: ['3'], itemId: 'item-id3', catalog: Catalog.BuildingData },
               { id: ['4'], itemId: 'item-id4', catalog: Catalog.TopazComponent },
@@ -2356,7 +2372,7 @@ describe('SummaryGridComponent', () => {
     });
 
     describe('Item Library UPC Supplier', () => {
-      it('should enable get prices button if item library upc supplier pricing is enabled', () => {
+      it('should enable get prices button if item library has upc code', () => {
         let emit: boolean;
         getPricesToolbarItem.disableItem$.subscribe((result) => (emit = result));
         fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{
@@ -2366,11 +2382,51 @@ describe('SummaryGridComponent', () => {
         expect(emit).toEqual(false);
       });
 
-      it('should disable get prices button if item library upc is undefined', () => {
+      it('should disable get prices button if item library upc is undefined when feature flag is disabled', () => {
         let emit: boolean;
         getPricesToolbarItem.disableItem$.subscribe((result) => (emit = result));
         fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{
           selectedRowsData: [{ id: 1, catalog: Catalog.ItemLibrary, componentProperties: {} }],
+        });
+
+        expect(emit).toEqual(true);
+      });
+
+      it('should enable get prices button for item library without upc when feature flag is enabled', () => {
+        const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+        featureFlagsApi.getFlagStatus = jest.fn().mockReturnValue(() => true);
+        
+        // Recreate fixture to apply the new mock
+        fixture = TestBed.createComponent(SummaryGridComponent);
+        fixture.detectChanges();
+        getPricesToolbarItem = fixture.componentInstance.gridOptions.toolbarOptions.items.find(
+          (item) => item.id === 'summary-get-supplier-prices'
+        );
+
+        let emit: boolean;
+        getPricesToolbarItem.disableItem$.subscribe((result) => (emit = result));
+        fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{
+          selectedRowsData: [{ id: 1, catalog: Catalog.ItemLibrary, componentProperties: {} }],
+        });
+
+        expect(emit).toEqual(false);
+      });
+
+      it('should disable get prices button for custom catalog when feature flag is enabled', () => {
+        const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+        featureFlagsApi.getFlagStatus = jest.fn().mockReturnValue(() => true);
+          
+        // Recreate fixture to apply the new mock
+        fixture = TestBed.createComponent(SummaryGridComponent);
+        fixture.detectChanges();
+        getPricesToolbarItem = fixture.componentInstance.gridOptions.toolbarOptions.items.find(
+          (item) => item.id === 'summary-get-supplier-prices'
+        );
+
+        let emit: boolean;
+        getPricesToolbarItem.disableItem$.subscribe((result) => (emit = result));
+        fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{
+          selectedRowsData: [{ id: 1, catalog: Catalog.Custom }],
         });
 
         expect(emit).toEqual(true);

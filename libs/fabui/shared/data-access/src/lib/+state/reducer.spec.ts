@@ -1,8 +1,8 @@
-import { dataAccessReducer, initialState, DataAccessState } from './reducer';
-import * as DataAccessActions from './actions';
-import { Project, ProjectStatus, ProjectPriority } from '../models/project.model';
-import { User } from '../models/user.model';
+import { Project, ProjectPriority, ProjectStatus } from '../models/project.model';
 import { Task } from '../models/task.model';
+import { User } from '../models/user.model';
+import * as DataAccessActions from './actions';
+import { dataAccessReducer, DataAccessState, initialState } from './reducer';
 
 describe('DataAccessReducer', () => {
   const mockStrings = ['Alpha', 'Bravo', 'Charlie'];
@@ -28,9 +28,7 @@ describe('DataAccessReducer', () => {
       lastModifiedBy: 'user1',
     },
   ];
-  const mockUsers: User[] = [
-    { id: '1', name: 'John Doe', email: 'john@example.com', role: 'Admin' },
-  ];
+  const mockUsers: User[] = [{ id: '1', name: 'John Doe', email: 'john@example.com', role: 'Admin' }];
   const mockTasks: Task[] = [
     {
       id: '1',
@@ -220,6 +218,101 @@ describe('DataAccessReducer', () => {
 
       expect(result.loading).toBe(false);
       expect(result.error).toEqual(mockError);
+    });
+  });
+
+  describe('deleteProject actions', () => {
+    it('should set loading to true on deleteProject', () => {
+      const action = DataAccessActions.deleteProject({ project: mockProjects[0] });
+      const result = dataAccessReducer(initialState, action);
+
+      expect(result.loading).toBe(true);
+      expect(result.error).toBeNull();
+    });
+
+    it('should handle deleteProjectSuccess and remove project from state', () => {
+      const projectToDelete = mockProjects[0];
+      const secondProject: Project = {
+        ...mockProjects[0],
+        id: 'PROJ-002',
+        name: 'Second Project',
+      };
+      const existingState: DataAccessState = {
+        ...initialState,
+        loading: true,
+        projects: [projectToDelete, secondProject],
+      };
+      const action = DataAccessActions.deleteProjectSuccess({ project: projectToDelete });
+      const result = dataAccessReducer(existingState, action);
+
+      expect(result.projects).toHaveLength(1);
+      expect(result.projects).not.toContain(projectToDelete);
+      expect(result.projects).toContain(secondProject);
+      expect(result.loading).toBe(false);
+      expect(result.error).toBeNull();
+    });
+
+    it('should handle deleteProjectSuccess when deleting last project', () => {
+      const existingState: DataAccessState = {
+        ...initialState,
+        loading: true,
+        projects: mockProjects,
+      };
+      const action = DataAccessActions.deleteProjectSuccess({ project: mockProjects[0] });
+      const result = dataAccessReducer(existingState, action);
+
+      expect(result.projects).toHaveLength(0);
+      expect(result.projects).toEqual([]);
+      expect(result.loading).toBe(false);
+      expect(result.error).toBeNull();
+    });
+
+    it('should handle deleteProjectSuccess when project does not exist in state', () => {
+      const nonExistentProject: Project = {
+        ...mockProjects[0],
+        id: 'PROJ-999',
+        name: 'Non-existent Project',
+      };
+      const existingState: DataAccessState = {
+        ...initialState,
+        loading: true,
+        projects: mockProjects,
+      };
+      const action = DataAccessActions.deleteProjectSuccess({ project: nonExistentProject });
+      const result = dataAccessReducer(existingState, action);
+
+      expect(result.projects).toHaveLength(1);
+      expect(result.projects).toEqual(mockProjects);
+      expect(result.loading).toBe(false);
+      expect(result.error).toBeNull();
+    });
+
+    it('should handle deleteProjectFailure', () => {
+      const loadingState: DataAccessState = {
+        ...initialState,
+        loading: true,
+        projects: mockProjects,
+      };
+      const action = DataAccessActions.deleteProjectFailure({ error: mockError });
+      const result = dataAccessReducer(loadingState, action);
+
+      expect(result.projects).toEqual(mockProjects);
+      expect(result.loading).toBe(false);
+      expect(result.error).toEqual(mockError);
+    });
+
+    it('should not mutate existing projects array on deleteProjectSuccess', () => {
+      const existingState: DataAccessState = {
+        ...initialState,
+        loading: true,
+        projects: mockProjects,
+      };
+      const originalProjects = existingState.projects;
+      const action = DataAccessActions.deleteProjectSuccess({ project: mockProjects[0] });
+      const result = dataAccessReducer(existingState, action);
+
+      expect(result.projects).not.toBe(originalProjects);
+      expect(existingState.projects).toEqual(mockProjects);
     });
   });
 

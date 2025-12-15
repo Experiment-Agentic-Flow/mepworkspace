@@ -39,7 +39,7 @@
             </div>
           </div>
 
-          <span class="weekly-comparison">{{ distributorHqsPercentage !== 0 ? t('vsLastWeek') : t('noChangeVsLastWeek') }}</span>
+          <span id="activeDistributorsHQLastWeekChanges" class="weekly-comparison">{{ distributorHqsPercentage !== 0 ? t('vsLastWeek') : t('noChangeVsLastWeek') }}</span>
         </div>
       </modus-wc-card>
 
@@ -64,7 +64,7 @@
             </div>
           </div>
 
-          <span class="weekly-comparison">{{ distributorBranchesPercentage !== 0 ? t('vsLastWeek') : t('noChangeVsLastWeek') }}</span>
+          <span id="activeDistributorBranchesLastWeekChanges" class="weekly-comparison">{{ distributorBranchesPercentage !== 0 ? t('vsLastWeek') : t('noChangeVsLastWeek') }}</span>
         </div>
       </modus-wc-card>
     </div>
@@ -104,7 +104,7 @@
           <span id="distributorIntegrationInProgressMessage">{{ t('monitorStatus') }}</span>
 
           <div class="modus-wc-justify-end margin-top-10">
-            <modus-wc-badge id="distributorIntegrationInProgressCommingSoonBadge" color="secondary" size="md" variant="counter">{{ t('comingSoon') }}</modus-wc-badge>
+            <modus-wc-badge id="distributorIntegrationInProgressBadge" color="secondary" size="md" variant="counter">{{ t('comingSoon') }}</modus-wc-badge>
           </div>
         </ng-container>
       </modus-wc-card>
@@ -121,7 +121,7 @@
           <span id="viewIntegratedDistributorsMessage">{{ t('seeAllDistributors') }}</span>
 
           <div class="modus-wc-justify-end margin-top-10">
-            <modus-wc-badge id="viewIntegratedDistributorsCommingSoonBadge" color="secondary" size="md" variant="counter">{{ t('comingSoon') }}</modus-wc-badge>
+            <modus-wc-badge id="viewIntegratedDistributorsBadge" color="secondary" size="md" variant="counter">{{ t('comingSoon') }}</modus-wc-badge>
           </div>
         </ng-container>
       </modus-wc-card>
@@ -166,7 +166,7 @@
               </div>
             </div>
 
-            <span class="weekly-comparison">{{ relationshipsApprovedPercentage !== 0 ? t('vsLastWeek') : t('noChangeVsLastWeek') }}</span>
+            <span id="totalApprovedRelationshipsLastWeekChanges" class="weekly-comparison">{{ relationshipsApprovedPercentage !== 0 ? t('vsLastWeek') : t('noChangeVsLastWeek') }}</span>
           </div>
         </modus-wc-card>
 
@@ -191,7 +191,7 @@
               </div>
             </div>
 
-            <span class="weekly-comparison">{{ newlyApprovedRelationshipsPercentage !== 0 ? t('vsLastWeek') : t('noChangeVsLastWeek') }}</span>
+            <span id="newlyApprovedRelationshipsLastWeekChanges" class="weekly-comparison">{{ newlyApprovedRelationshipsPercentage !== 0 ? t('vsLastWeek') : t('noChangeVsLastWeek') }}</span>
           </div>
         </modus-wc-card>
 
@@ -224,7 +224,7 @@
               {{ t('noData') }}
             </span>
 
-            <span class="weekly-comparison">{{ t('today') }}</span>
+            <span id="todayLabel" class="weekly-comparison">{{ t('today') }}</span>
           </div>
         </modus-wc-card>
       </div>
