@@ -2,7 +2,13 @@ import { Component, CUSTOM_ELEMENTS_SCHEMA, signal, AfterViewInit, ElementRef, V
 import { CommonModule } from '@angular/common';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { ModelPanelComponent } from './components/model-panel/model-panel.component';
-import { FabUi3DViewerService } from '@hcworkspace/fabui/shared/data-access';
+import { 
+  FabUi3DViewerService, 
+  AssemblyFacade, 
+  AssemblyCreateRequest,
+  ViewerIntegrationService,
+  IFabItem
+} from '@hcworkspace/fabui/shared/data-access';
 
 @Component({
   selector: 'fabui-viewer-3d',
@@ -15,6 +21,8 @@ import { FabUi3DViewerService } from '@hcworkspace/fabui/shared/data-access';
 export class Viewer3dComponent implements OnInit, AfterViewInit {
   private featureFlagsApi = inject(FeatureFlagsApi);
   private fabUi3DViewerService = inject(FabUi3DViewerService);
+  private assemblyFacade = inject(AssemblyFacade);
+  private viewerIntegration = inject(ViewerIntegrationService);
   
   // Feature flag for 3D viewer
   show3DViewer!: Signal<boolean>;
@@ -151,6 +159,12 @@ export class Viewer3dComponent implements OnInit, AfterViewInit {
             
             clearInterval(pollInterval);
             
+            // Set up viewer integration for assembly management
+            this.setupViewerIntegration();
+            
+            // Add custom assembly button to toolbar
+            this.addAssemblyButtonToToolbar();
+            
             // Log models
             this.viewerInstance.getModels().then((models: any[]) => {
               console.log(`📦 ${models.length} model(s) available:`, models.map((m: any) => m.modelId));
@@ -178,8 +192,182 @@ export class Viewer3dComponent implements OnInit, AfterViewInit {
   }
 
   onLayersButtonClick(): void {
-    console.log('🎯 Project Data button clicked!');
     this.modelPanel?.toggle();
+  }
+
+  onAssembliesButtonClick(): void {
+    // Open model panel and switch to assemblies tab
+    this.modelPanel?.openAssembliesTab();
+  }
+
+  // ============================================
+  // VIEWER INTEGRATION SETUP
+  // ============================================
+
+  /**
+   * Set up the viewer integration for assembly management
+   */
+  private setupViewerIntegration(): void {
+    if (!this.viewerInstance) return;
+
+    try {
+      // Connect the viewer to the integration service
+      this.viewerIntegration.setViewerInstance(
+        this.viewerInstance,
+        'current-model' // TODO: Use actual model ID
+      );
+
+      console.log('✅ Viewer integration set up for assembly management');
+    } catch (error) {
+      console.warn('⚠️ Could not set up viewer integration:', error);
+    }
+  }
+
+  /**
+   * Add custom assembly button to the Connect toolbar
+   */
+  private addAssemblyButtonToToolbar(): void {
+    if (!this.viewerElement) return;
+
+    try {
+      const viewer = this.viewerElement.nativeElement;
+      
+      // Find the Connect toolbar
+      const toolbar = viewer.querySelector('.connect-toolbar');
+      
+      if (toolbar) {
+        console.log('🔧 Found Connect toolbar, adding assembly button...');
+        
+        // Create the assembly button using Connect icon font
+        const assemblyButton = document.createElement('button');
+        assemblyButton.className = 'connect-icon';
+        assemblyButton.setAttribute('data-icon', 'bolt');
+        assemblyButton.title = 'Assembly Manager';
+        assemblyButton.style.cssText = `
+          background: none;
+          border: none;
+          cursor: pointer;
+          padding: 0.5rem;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          border-radius: 0.25rem;
+          transition: background-color 0.2s;
+        `;
+        
+        // Use Material Icons font (already loaded via Connect)
+        const icon = document.createElement('i');
+        icon.className = 'modus-icons';
+        icon.textContent = 'bolt';
+        icon.style.fontSize = '1.25rem';
+        icon.style.color = '#474655';
+        
+        assemblyButton.appendChild(icon);
+        
+        // Add hover effect
+        assemblyButton.addEventListener('mouseenter', () => {
+          assemblyButton.style.backgroundColor = 'rgba(0, 0, 0, 0.05)';
+        });
+        assemblyButton.addEventListener('mouseleave', () => {
+          assemblyButton.style.backgroundColor = 'transparent';
+        });
+        
+        // Add click handler
+        assemblyButton.addEventListener('click', () => {
+          this.onAssembliesButtonClick();
+        });
+        
+        // Find a good insertion point - after the settings button or at the end
+        const settingsButton = toolbar.querySelector('[data-icon="settings"]');
+        if (settingsButton && settingsButton.parentElement) {
+          // Insert before settings button
+          settingsButton.parentElement.insertBefore(assemblyButton, settingsButton);
+          console.log('✅ Assembly button added before settings button');
+        } else {
+          // Append at the end
+          toolbar.appendChild(assemblyButton);
+          console.log('✅ Assembly button added to end of toolbar');
+        }
+        
+        // Store reference for updating active state
+        (this as any)._assemblyToolbarButton = assemblyButton;
+        
+      } else {
+        console.warn('⚠️ Connect toolbar not found, keeping separate button');
+      }
+    } catch (error) {
+      console.warn('⚠️ Could not add assembly button to toolbar:', error);
+    }
+  }
+
+  // ============================================
+  // ASSEMBLY PANEL EVENT HANDLERS
+  // ============================================
+
+  async onAssemblySelected(assemblyId: string): Promise<void> {
+    // Zoom to the assembly when selected
+    try {
+      // Get the assembly from facade
+      // For now, we'll just log
+      console.log(`📍 Assembly selected: ${assemblyId}`);
+      
+      // In production, get assembly from state and zoom to it
+      // const assembly = await this.getAssembly(assemblyId);
+      // if (assembly) {
+      //   await this.viewerIntegration.zoomToAssembly(assembly);
+      // }
+    } catch (error) {
+      console.warn('⚠️ Could not zoom to assembly:', error);
+    }
+  }
+
+  async onHighlightAssembly(event: { assemblyId: string; color?: string }): Promise<void> {
+    try {
+      // Highlight the assembly elements in the viewer
+      // For now, just log
+      console.log(`✨ Highlight assembly: ${event.assemblyId}`);
+      
+      // In production:
+      // const assembly = await this.getAssembly(event.assemblyId);
+      // if (assembly) {
+      //   await this.viewerIntegration.highlightAssembly(assembly);
+      // }
+    } catch (error) {
+      console.warn('⚠️ Could not highlight assembly:', error);
+    }
+  }
+
+  async onIsolateAssembly(assemblyId: string): Promise<void> {
+    try {
+      // Isolate the assembly elements (hide everything else)
+      console.log(`👁️ Isolate assembly: ${assemblyId}`);
+      
+      // In production:
+      // const assembly = await this.getAssembly(assemblyId);
+      // if (assembly) {
+      //   await this.viewerIntegration.isolateAssembly(assembly);
+      // }
+    } catch (error) {
+      console.warn('⚠️ Could not isolate assembly:', error);
+    }
+  }
+
+  async onCreateAssemblyFromSelection(request: AssemblyCreateRequest): Promise<void> {
+    try {
+      // When a assembly is created, we can provide visual feedback
+      console.log(`✅ Assembly created: ${request.name}`);
+      
+      // Clear selection in viewer
+      if (this.viewerInstance?.clearSelection) {
+        await this.viewerInstance.clearSelection();
+      }
+      
+      // Show success animation or highlight the new assembly
+      // In production, the assembly will have been created via NgRx
+      // and we can highlight it once we get the assemblyId back
+    } catch (error) {
+      console.warn('⚠️ Error handling assembly creation:', error);
+    }
   }
 
   /**
@@ -391,6 +579,10 @@ export class Viewer3dComponent implements OnInit, AfterViewInit {
         });
         
         console.log(`✅ Model loaded successfully:`, model);
+        
+        // Load assembly data for this model
+        console.log(`📦 Loading assembly data for model: ${modelId}`);
+        this.assemblyFacade.loadAssemblyData(modelId);
         
         // Explicitly call fitToView after model loads to ensure camera is positioned correctly
         if (this.viewerInstance.fitToView) {

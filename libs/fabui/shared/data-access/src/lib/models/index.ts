@@ -11,3 +11,7 @@ export * from './work-package.model';
 export * from './task.model';
 export * from './mock-database.model';
 
+// Assembly creation models
+export * from './assembly.model';
+export * from './assembly-helpers.model';
+
