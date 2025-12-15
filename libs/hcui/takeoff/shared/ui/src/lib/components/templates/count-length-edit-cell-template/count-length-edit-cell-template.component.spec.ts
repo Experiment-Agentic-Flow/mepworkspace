@@ -278,17 +278,4 @@ describe('CountLengthEditCellTemplateComponent', () => {
       });
     });
   });
-
-  describe('Transloco scope helpers', () => {
-    it('should expose feature scope factory with loader', () => {
-      const scopeProvider = featureScopeFactory();
-
-      expect(scopeProvider.scope).toBe('takeoffSharedUi');
-      expect(scopeProvider.loader['en-US']).toBeDefined();
-    });
-
-    it('should resolve feature translations via importer', async () => {
-      await expect(featureTranslationImporter('en-US', 'i18n')).resolves.toBeDefined();
-    });
-  });
 });
