@@ -198,22 +198,61 @@
   
   <!-- Initial Loading with Skeleton -->
   @if (initialLoad() && loading()) {
-    <div class="{{viewMode() === 'table' ? '' : 'projects-grid'}}" [class.list-view]="viewMode() === 'list'">
-      @for (skeleton of [1,2,3,4,5,6,7,8]; track skeleton) {
-        <div class="skeleton-card">
-          <div class="skeleton-thumbnail"></div>
-          <div class="skeleton-content">
-            <div class="skeleton-title"></div>
-            <div class="skeleton-text"></div>
-            <div class="skeleton-text short"></div>
-            <div class="skeleton-badges">
-              <div class="skeleton-badge"></div>
-              <div class="skeleton-badge"></div>
+    <!-- Grid View Skeleton -->
+    @if (viewMode() === 'grid') {
+      <div class="projects-grid">
+        @for (skeleton of [1,2,3,4,5,6,7,8]; track skeleton) {
+          <div class="skeleton-card">
+            <div class="skeleton-thumbnail"></div>
+            <div class="skeleton-content">
+              <div class="skeleton-title"></div>
+              <div class="skeleton-text"></div>
+              <div class="skeleton-text short"></div>
+              <div class="skeleton-badges">
+                <div class="skeleton-badge"></div>
+                <div class="skeleton-badge"></div>
+              </div>
             </div>
           </div>
-        </div>
-      }
-    </div>
+        }
+      </div>
+    }
+    
+    <!-- List View Skeleton -->
+    @if (viewMode() === 'list') {
+      <div class="projects-grid list-view">
+        @for (skeleton of [1,2,3,4,5,6,7,8]; track skeleton) {
+          <div class="skeleton-list-card">
+            <div class="skeleton-list-thumbnail"></div>
+            <div class="skeleton-list-content">
+              <div class="skeleton-list-title"></div>
+              <div class="skeleton-list-text"></div>
+              <div class="skeleton-list-badges">
+                <div class="skeleton-badge"></div>
+                <div class="skeleton-badge"></div>
+                <div class="skeleton-badge"></div>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    }
+    
+    <!-- Table View Skeleton -->
+    @if (viewMode() === 'table') {
+      <div class="skeleton-table">
+        @for (skeleton of [1,2,3,4,5,6,7,8,9,10]; track skeleton) {
+          <div class="skeleton-table-row">
+            <div class="skeleton-table-cell small"></div>
+            <div class="skeleton-table-cell medium"></div>
+            <div class="skeleton-table-cell large"></div>
+            <div class="skeleton-table-cell medium"></div>
+            <div class="skeleton-table-cell small"></div>
+            <div class="skeleton-table-cell small"></div>
+          </div>
+        }
+      </div>
+    }
   }
 
   <!-- Projects Grid/List/Table -->
@@ -244,22 +283,61 @@
 
     <!-- Loading More - Show skeleton cards for next page -->
     @if (loadingMore() && !initialLoad()) {
-      <div class="{{viewMode() === 'table' ? '' : 'projects-grid'}}" [class.list-view]="viewMode() === 'list'">
-        @for (skeleton of [1,2,3,4,5,6,7,8]; track skeleton) {
-          <div class="skeleton-card">
-            <div class="skeleton-thumbnail"></div>
-            <div class="skeleton-content">
-              <div class="skeleton-title"></div>
-              <div class="skeleton-text"></div>
-              <div class="skeleton-text short"></div>
-              <div class="skeleton-badges">
-                <div class="skeleton-badge"></div>
-                <div class="skeleton-badge"></div>
+      <!-- Grid View Skeleton -->
+      @if (viewMode() === 'grid') {
+        <div class="projects-grid">
+          @for (skeleton of [1,2,3,4,5,6,7,8]; track skeleton) {
+            <div class="skeleton-card">
+              <div class="skeleton-thumbnail"></div>
+              <div class="skeleton-content">
+                <div class="skeleton-title"></div>
+                <div class="skeleton-text"></div>
+                <div class="skeleton-text short"></div>
+                <div class="skeleton-badges">
+                  <div class="skeleton-badge"></div>
+                  <div class="skeleton-badge"></div>
+                </div>
               </div>
             </div>
-          </div>
-        }
-      </div>
+          }
+        </div>
+      }
+      
+      <!-- List View Skeleton -->
+      @if (viewMode() === 'list') {
+        <div class="projects-grid list-view">
+          @for (skeleton of [1,2,3,4,5,6,7,8]; track skeleton) {
+            <div class="skeleton-list-card">
+              <div class="skeleton-list-thumbnail"></div>
+              <div class="skeleton-list-content">
+                <div class="skeleton-list-title"></div>
+                <div class="skeleton-list-text"></div>
+                <div class="skeleton-list-badges">
+                  <div class="skeleton-badge"></div>
+                  <div class="skeleton-badge"></div>
+                  <div class="skeleton-badge"></div>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      }
+      
+      <!-- Table View Skeleton -->
+      @if (viewMode() === 'table') {
+        <div class="skeleton-table">
+          @for (skeleton of [1,2,3,4,5,6,7,8,9,10]; track skeleton) {
+            <div class="skeleton-table-row">
+              <div class="skeleton-table-cell small"></div>
+              <div class="skeleton-table-cell medium"></div>
+              <div class="skeleton-table-cell large"></div>
+              <div class="skeleton-table-cell medium"></div>
+              <div class="skeleton-table-cell small"></div>
+              <div class="skeleton-table-cell small"></div>
+            </div>
+          }
+        </div>
+      }
     }
 
     <!-- All Loaded Message -->
