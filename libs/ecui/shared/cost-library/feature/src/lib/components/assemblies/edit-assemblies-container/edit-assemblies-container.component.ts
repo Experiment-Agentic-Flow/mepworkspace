@@ -32,6 +32,7 @@ import { Router } from '@angular/router';
 import { FormulaEngineManager } from 'libs/ecui/shared/estimates/feature/src/lib/components/estimate/view/formulaengine-manager';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { WbsHierarchy } from '../../../item-row';
+import { ButtonTypes } from '@hcworkspace/ecui/ui-common';
 
 @Component({
   selector: 'edit-assemblies-container',
@@ -48,11 +49,11 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
   @Input() library: LibraryData;
   @Input() isDisableButton = false;
 
-  private sidePanelHeight = signal(800);
+  protected sidePanelHeight = signal(800);
   @ViewChild("sidePanelContainer", { static: false }) sidePanelContainer: ElementRef;
 
-  // Watch out there's another @Input("assembly")
   @Input() assembly: Assembly;
+  @Output() assemblyChange: EventEmitter<Assembly> = new EventEmitter<Assembly>();
   @Output() wbsLoaded = new EventEmitter<boolean>();
   assemblyMember: AssemblyMember;
   assemblyMembers: AssemblyMember[] = [];
@@ -101,6 +102,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
   formulaForCalculator: Formula;  
   private testCalculationLabel = "";
   public chooseItemDialogLabel = "";
+  protected ButtonTypes = ButtonTypes;
 
   getFormulaForCalculator() {
     if (this.assembly){
@@ -490,7 +492,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
     this.saveAssembly();    
   }
 
-  onChangeVariable(event: { fieldName: string; oldValue: string | number, newValue: string | number }) {
+  onChangedVariable(event: { fieldName: string; oldValue: string | number, newValue: string | number }) {
     let validate = false;
     let assemblyChanged = false;
     let assemblyMembersChanged = false;
@@ -662,7 +664,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
       this.saveAssembly();
   }
 
-  collapseWbsLists(dummy: any) {
+  collapseWbsLists() {
     this.collapseChildWbsLists.next(1);
   }
 

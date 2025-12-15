@@ -158,10 +158,8 @@ export class EditVariableComponent implements OnInit, OnDestroy, OnChanges, Afte
     this.unitRepository.getUnits().subscribe(units => this.unitSearchProvider.setItems(units) );
   }
 
-  onChange(fieldName: string, newValue: string | number) {
+  private onChange(fieldName: string, newValue: string | number) {
     const oldValue = this.variable[fieldName];
-    this.variable[fieldName] = newValue;
-
     if (oldValue !== newValue)
       this.fieldChanged.emit({ fieldName: fieldName, oldValue: oldValue, newValue: newValue });
   }
@@ -247,9 +245,6 @@ export class EditVariableComponent implements OnInit, OnDestroy, OnChanges, Afte
 
     const changed = oldValue !== newValue;
     if (changed) {
-        if (this.variable)
-          this.variable.unit = newValue;
-
         this.fieldChanged.emit({ fieldName: FieldPath.nameof<Variable>("unit"), newValue: newValue, oldValue: oldValue });
     }
   }
