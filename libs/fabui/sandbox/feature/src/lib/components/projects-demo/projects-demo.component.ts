@@ -8,6 +8,7 @@ import {
   ProjectPriority,
   ProjectStatus,
   projectNameToSlug,
+  ICard
 } from '@hcworkspace/fabui/shared/data-access';
 import { TranslocoModule } from '@jsverse/transloco';
 import {
@@ -25,6 +26,7 @@ import {
 } from '@trimble-oss/moduswebcomponents-angular';
 import { DxDataGridModule } from 'devextreme-angular';
 import { ModalComponent } from '../../../../../../shared/feature/src/lib/components/modal/modal.component';
+import { CardComponent } from '../../../../../../shared/feature/src/lib/components/card/card.component';
 import { ModusWcDateFormatPipe } from '../../../../../../shared/util/src/lib/pipes/modus-wc-date.pipe';
 
 // Select options interfaces
@@ -41,6 +43,7 @@ interface SelectOption {
     CommonModule,
     TranslocoModule,
     ModalComponent,
+    CardComponent,
     // TrimbleConnectBrowserComponent, // TODO: Re-enable when TrimbleConnectService is available
     ModusWcButton,
     ModusWcBadge,
@@ -81,6 +84,11 @@ export class ProjectsDemoComponent implements OnInit {
   viewMode = signal<'grid' | 'list' | 'table'>(this.loadViewMode());
   showArchived = signal(false);
   hideCompleted = signal(false);
+
+ // Computed signal for cards - prevents infinite loops from template method calls
+  cards = computed(() => {
+    return this.mapProjectsToCards(this.filteredProjects());
+  });
 
   // Dropdown visibility signals for custom dropdowns
   showStatusDropdown = signal(false);
@@ -871,7 +879,7 @@ export class ProjectsDemoComponent implements OnInit {
 	this.updateProjectField(field, dateISO);
 
 	console.log('onModusDateChange:', dateInputValue, '->', dateISO);
-  
+
   }
 
   onSelectChange(field: string, event: Event): void {
@@ -996,6 +1004,12 @@ export class ProjectsDemoComponent implements OnInit {
     return this.validateForm();
   }
 
+  // Card click handler
+  onCardClick(card: ICard): void {
+    const project = this.projects().find((p) => p.id === card.id);
+    this.onProjectClick(project);
+  }
+
   // Navigate to project details
   onProjectClick(project: Project): void {
     const slug = projectNameToSlug(project.name);
@@ -1022,5 +1036,42 @@ export class ProjectsDemoComponent implements OnInit {
 
   private saveViewMode(mode: 'grid' | 'list' | 'table'): void {
     localStorage.setItem('fabui-projects-view-mode', mode);
+  }
+
+  private mapProjectsToCards(projects: Project[]): ICard[] {
+    return projects.length > 0 ? projects.map(project => {
+      if(this.showEnhancedCards) {
+        return {
+          id: project.id,
+          name: project.name,
+          description: project.description,
+          number: project.number,
+          statusColor: this.getStatusColor(project.status),
+          statusText: this.getStatusLabel(project.status),
+          priorityColor: this.getPriorityColor(project.priority),
+          priorityText: this.getPriorityLabel(project.priority),
+          location: this.getProjectAddress(project),
+          teamSize: project.teamSize,
+          materialType: project.materialType,
+          estimatedCompletion: this.formatDate(project.estimatedCompletion instanceof Date ? project.estimatedCompletion : undefined),
+          actualCompletion: this.formatDate(project.actualCompletion instanceof Date ? project.actualCompletion : undefined),
+          completion: project.completion,
+          cardPhoto: project.projectPhoto,
+          color: project.color,
+          generalContractor: project.generalContractor,
+          type: this.getProjectTypeLabel(project.projectType),
+          tags: project.tags,
+          cardThumbnail: this.getProjectThumbnail(project)
+        };
+      } else {
+        return {
+          id: project.id,
+          name: project.name,
+          location: project.location,
+          statusText: project.status,
+          statusColor: this.getStatusColor(project.status),
+        };
+      }
+    }) : [];
   }
 }
