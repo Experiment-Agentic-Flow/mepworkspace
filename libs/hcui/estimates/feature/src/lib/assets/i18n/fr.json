@@ -7,6 +7,13 @@
     "filterEstimates": "Filtrer les offres",
     "duplicate": "Dupliquer",
     "duplicateEstimate": "Dupliquer l'offre",
+    "duplicateEstimateOptions": {
+      "duplicateAll": "Tout",
+      "duplicateDrawings": "Dessins",
+      "duplicateEstimateWorkBreakdowns": "Estimation des subdivisions",
+      "duplicatTakeoffs": "Saisie",
+      "duplicatCloseout": "Finalisation"
+    },
     "delete": "Supprimer",
     "edit": "Modifier",
     "nameUsed": "Le nom est déjà utilisé. Entrer un nom d'offre unique.",
@@ -102,7 +109,7 @@
     "createFromEstimate": "Copie d'une offre",
     "invalidCharactersInEstimateName": "Le nom n'est pas valide. Les caractères spéciaux /:* ?\"<>| ne sont pas autorisés lorsqu'un projet est créé avec le même nom.",
     "copyEstimateSuccess": "Offre dupliquée avec succès",
-    "newEstimateNameLabel":"Nom de la nouvelle offre"
+    "newEstimateNameLabel": "Nom de la nouvelle offre"
   },
   "status": {
     "draft": "En traitement",
