@@ -7,6 +7,13 @@
     "filterEstimates": "Filtrer les offres",
     "duplicate": "Dupliquer",
     "duplicateEstimate": "Dupliquer l'offre",
+    "duplicateEstimateOptions": {
+      "duplicateAll": "Tout",
+      "duplicateDrawings": "Dessins",
+      "duplicateEstimateWorkBreakdowns": "Estimation des subdivisions",
+      "duplicateTakeoffs": "Saisie",
+      "duplicateCloseout": "Finalisation"
+    },
     "delete": "Supprimer",
     "edit": "Modifier",
     "nameUsed": "Le nom est déjà utilisé. Entrer un nom d'offre unique.",
