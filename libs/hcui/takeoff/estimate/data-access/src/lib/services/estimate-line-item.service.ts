@@ -116,8 +116,6 @@ export class EstimateLineItemService {
             case 'netPrice':
             case 'labor':
             case 'discountMultiplier':
-            case 'count':
-            case 'length':
               this.updateRequestWithComponentIdentifiers(datasource, options);
               break;
           }

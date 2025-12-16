@@ -221,8 +221,6 @@ describe('EstimateLineItemService', () => {
     { propertyName: 'netPrice' },
     { propertyName: 'labor' },
     { propertyName: 'discountMultiplier' },
-    { propertyName: 'count' },
-    { propertyName: 'length' },
   ];
   testCases.forEach((testCase) => {
     describe(testCase.propertyName, () => {
