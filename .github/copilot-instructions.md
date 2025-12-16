@@ -79,7 +79,7 @@ All review commands utilize the dedicated Angular Reviewer agent mode (`agents/a
 
 | Command | Purpose | Mode Behavior |
 |---------|---------|---------------|
-| `/create-prd <JIRA-KEY>` | Generate implementation-ready PRD from Jira ticket | Fetches Jira ticket → analyzes codebase → generates PRD → validates quality → creates branch → commits → updates Jira |
+| `/create-prd <JIRA-KEY>` | Generate implementation-ready PRD from Jira ticket | Fetches Jira ticket → analyzes codebase → generates PRD → validates quality → creates branch → commits locally → prompts for push confirmation → updates Jira. Use `--push` flag to skip confirmation and auto-push. |
 
 #### AI-Powered PRD Generation
 
@@ -96,8 +96,9 @@ The `/create-prd` command provides end-to-end automation for converting Jira tic
 3. **Generates PRD**: Creates comprehensive technical plan following workspace patterns (Angular 20+, Nx layering, NgRx state)
 4. **Validates Quality**: Runs Angular Reviewer to ensure PRD meets quality standards (architecture, security, testing)
 5. **Creates Feature Branch**: Branches from `develop` with naming convention (`feature/HON-123`, `bugfix/HON-123`)
-6. **Commits PRD**: Saves PRD file (`PRD-HON-123-Plan.md`) with validation results
-7. **Updates Jira**: Attaches PRD and adds comment with quality metrics, branch link, complexity estimate
+6. **Commits PRD**: Saves PRD file (`PRD-HON-123-Plan.md`) with validation results and commits locally
+7. **Push Confirmation**: Prompts user to confirm before pushing branch to remote (use `--push` flag to skip confirmation)
+8. **Updates Jira**: Attaches PRD and adds comment with quality metrics, branch link, complexity estimate
 
 **Example Workflow**:
 ```
