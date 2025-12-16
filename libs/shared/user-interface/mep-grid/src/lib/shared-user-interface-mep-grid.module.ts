@@ -58,7 +58,7 @@ import { SharedUserInterfaceMepGridNotificationsModule } from './shared-user-int
     GroupingSelectionComponent,
     GroupItemSelectorComponent,
   ],
-  exports: [MEPGridComponent, MEPTemplateDirective, MEPColumnPickerComponent, SharedUserInterfaceMepGridNotificationsModule
+  exports: [MEPGridComponent, MEPTemplateDirective, MEPColumnPickerComponent
   ],
   providers: [
     {
