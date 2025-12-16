@@ -18,7 +18,8 @@ import {
 import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';
 import { WbsHierarchy, WbsType, WbsItem } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { RouterTestingModule } from '@angular/router/testing';
-import { FormulaEngineManager } from '@hcworkspace/ecui/shared/estimates/feature';
+import { FormulaEngineManager } from '@hcworkspace/ecui/shared/formulas/data-access';
+import { AssemblyFormulaRepository } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import {
   BsConfirmModalComponent,
   TableComponent,
@@ -61,18 +62,14 @@ describe(EditAssembliesContainerComponent.name, () => {
     validateFormula(formula: any) {
       return of([new CompiledFormulaResult()]);
     },
-    assemblyFormulaRepository: <any>{
-      deleteAssembly(assembly: any) {
-        return;
-      },
-      deleteAssemblyMemberById(id: any){
-        return;
-      }
+  };
+
+  const assemblyFormulaRepositoryStub = <any>{
+    deleteAssembly(assembly: any) {
+      return;
     },
-    deleteAssemblyMemberById: <any>{
-      deleteAssembly(assembly: any) {
-        return;
-      }
+    deleteAssemblyMemberById(id: any){
+      return;
     }
   };
 
@@ -111,6 +108,7 @@ describe(EditAssembliesContainerComponent.name, () => {
         //        { provide: UnitsFacade, useFactory: () => unitsFacadeStub },
         { provide: AssembliesFacade, useFactory: () => assembliesFacadeStub },
         { provide: FormulaEngineManager, useFactory: () => formulaEngineManagerStub },
+        { provide: AssemblyFormulaRepository, useFactory: () =>assemblyFormulaRepositoryStub },
         { provide: CostLibraryConfig, useValue: { costLibraryURI: 'http://localhost:49792/costlibraries' } },
         { provide: UnitRepository, useFactory: () => unitRepositoryStub },
         { provide: Router, useFactory: () => routerStub },

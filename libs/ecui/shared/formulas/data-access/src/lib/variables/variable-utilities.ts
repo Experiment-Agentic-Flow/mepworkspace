@@ -1,14 +1,6 @@
-import { Variable } from '@hcworkspace/ecui/shared/formulas/model';
+import { Variable, FormulaLanguage } from '@hcworkspace/ecui/shared/formulas/model';
 import { TranslocoService } from '@jsverse/transloco';
-import { FieldPath, FieldUtils, FormatParse } from "@hcworkspace/ecui/utils-common";
-
-// TODO: need to move this to Formula
-// these are bit flags,
-export enum FormulaLanguage {
-  None = 0,
-  CSharp = 1,
-  VisualBasic = 2
-}
+import { FieldUtils, FormatParse } from "@hcworkspace/ecui/utils-common";
 
 export class VariableUtilities {
     constructor(private translation: TranslocoService) {
