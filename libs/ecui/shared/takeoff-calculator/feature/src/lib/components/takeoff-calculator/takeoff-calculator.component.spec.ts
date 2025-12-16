@@ -5,7 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { FormulaEngineService } from '@hcworkspace/ecui/shared/formula-engine/data-access';
 import { FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
-import { Formula, FormulaResult, Variable, VariableValue } from '@hcworkspace/ecui/shared/formulas/model';
+import { Formula, FormulaResult, FormulaTools, Variable, VariableValue } from '@hcworkspace/ecui/shared/formulas/model';
 import { UnitDto, UnitRepository, UnitTypeDto, UnitTypeTypeName, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { SnackbarService, SuggestionSelection, TextInputComponent, TextInputLogic, UiCommonModule, ViewRecGroupType } from '@hcworkspace/ecui/ui-common';
 import { RepositoryById, RepositoryByKey } from '@hcworkspace/ecui/utils-common';
@@ -14,7 +14,6 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 import { StoreModule } from '@ngrx/store';
 import { EstimateItem, EstimateItemGroupRow } from '@hcworkspace/ecui/shared/estimates/feature';
 import { Pass, PassType, PassValue, PassTable } from '@hcworkspace/ecui/shared/estimates/feature';
-import { AssemblyFormulaRepositoryStub } from '@hcworkspace/ecui/shared/formulas/data-access-testing';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of, throwError } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
@@ -32,6 +31,7 @@ import { TakeoffVariable } from './takeoffVariable';
 import { FormulaSearchType } from '@hcworkspace/ecui/shared/components';
 import { Estimate } from '@hcworkspace/ecui/shared/estimates/feature';
 import { CanvasTool } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { AssemblyFormulaRepository } from '@hcworkspace/ecui/shared/cost-library/data-access';
 
 describe('TakeoffCalculatorComponent', () => {
   let component: TakeoffCalculatorComponent;
@@ -119,6 +119,13 @@ describe('TakeoffCalculatorComponent', () => {
       },
     };
 
+    const assemblyFormulaRepositoryStub = <any>{
+      getFormulas() { return of([]) },
+      getAssemblyFormulaById() { return of(undefined) },
+      getAssemblyMemberFormulaById() { return of(undefined) },
+      reset() {},
+    };
+
     const formulaEngineServiceStub = <any>{
       evaluateFormula() {
         return of([]);
@@ -160,6 +167,10 @@ describe('TakeoffCalculatorComponent', () => {
     stateService.linkAnnotationGroup = jasmine.createSpy('linkAnnotationGroup');
     stateService.unlinkTakeoffs = jasmine.createSpy('unlinkTakeoffs');
 
+    stateService.getDrawingAreaUnit = () => { return "sqft"; };
+    stateService.getDrawingLengthUnit = () => { return "ft"; };
+    stateService.getDrawingCountUnit = () => { return "each"; };
+
     takeoffCalculatorService = MockService(TakeoffCalculatorService);
     takeoffCalculatorService.changes$ = EMPTY;
 
@@ -189,7 +200,7 @@ describe('TakeoffCalculatorComponent', () => {
         { provide: SharedGraphicalTakeoffApi, useFactory: () => graphicalTakeoffApi },
         { provide: SnackbarService, useFactory: () => snackBarServiceStub },
         { provide: UnitRepository, useFactory: () => unitRepositoryStub },
-        AssemblyFormulaRepositoryStub.provide(),
+        { provide: AssemblyFormulaRepository, useFactory: () => assemblyFormulaRepositoryStub }
       ],
     }).compileComponents();
   });
@@ -257,6 +268,26 @@ describe('TakeoffCalculatorComponent', () => {
     const emit = spyOn(component.moveToNextPrevItem, 'emit');
     component.onPreviousItemClicked(new MouseEvent('click', {shiftKey: true}));
     expect(emit).toHaveBeenCalledWith({previous: true, moveToZero: true});
+  });
+
+  it('should clear the new pass when is called onAddOrSubtractOrUpdateClicked', () => {
+    const onUpdateSpy = spyOn(component.updateQuantity, 'emit');
+
+    component.passTable = new PassTable();
+    component.passTable.createNewPass(PassType.New, 'remark', [new PassValue('test', 'ft', 5)], new PassValue('', 'ft', 10));
+    
+    let existingPass = component.passTable.passes.last();
+    component.passTable.currentPassIndex = component.passTable.passes.indexOf(existingPass);
+
+    component.onUpdateClicked();
+
+    expect(existingPass.values[0].value).toBe(0);
+    expect(existingPass.values[0].unit).toBe('ft');
+    expect(existingPass.result.value).toBe(0);
+    expect(existingPass.result.unit).toBe('ft');
+    expect(existingPass.remark).toBe('');
+
+    expect(onUpdateSpy).toHaveBeenCalled();    
   });
 
   it('should emit onAddResult and onSubtractResult', () => {
@@ -375,12 +406,6 @@ describe('TakeoffCalculatorComponent', () => {
     expect(component.disabledAddSubtract).toBeTruthy();
   });
 
-  it('should createAutoFormulaFromFormulaId', () => {
-    const formulaId = Formula.autoformulaIdPrefix + "sqft";
-    const formula = component.createAutoFormulaFromFormulaId(formulaId);
-    expect(formula.unit).toEqual("sqft");
-  });
-
   it('should getFormulaForPass', () => {
     let formula1 = new Formula();
     let formula2 = new Formula();
@@ -390,12 +415,41 @@ describe('TakeoffCalculatorComponent', () => {
 
     spyOn(TestBed.inject(FormulaRepository), 'getById').and.returnValue(of(formula1) as any);
 
-    component.getFormulaForPass(formula1.id).subscribe(formula => {
+    component.getFormulaById(formula1.id).subscribe(formula => {
       expect(formula.id).toEqual("1");
     });
 
-    component.getFormulaForPass(formula2.id).subscribe(formula => {
+    component.getFormulaById(formula2.id).subscribe(formula => {
       expect(Formula.isAutoFormulaId(formula.id)).toBe(true);
+    });
+  });
+
+  it('should get formulas for existing pass via getFormulaById', (done: DoneFn) => {
+    const formulaId = Formula.composeAutoFormulaId('ft');
+    const expectedFormula = new Formula();
+    expectedFormula.id = formulaId;
+    expectedFormula.unit = 'ft';
+
+    const existingPass = new Pass(PassType.Add, 1);
+    existingPass.formulaId = formulaId;
+    existingPass.result.unit = 'ft';
+    const newPass = new Pass(PassType.New, 2);
+
+    const passTable = new PassTable();
+    passTable.passes = [existingPass, newPass];
+    passTable.currentPassIndex = 0;
+    component.passTable = passTable;
+
+    const getFormulaByIdSpy = spyOn(component, 'getFormulaById').and.returnValue(of(expectedFormula));
+
+    const estimateItem = new EstimateItem('estimate-id', 'item-id');
+    estimateItem.takeoffUnit = 'ft';
+
+    component.getFormulasFromRepository(estimateItem).subscribe((formulas) => {
+      expect(getFormulaByIdSpy).toHaveBeenCalledTimes(1);
+      expect(getFormulaByIdSpy).toHaveBeenCalledWith(formulaId);
+      expect(formulas).toEqual([expectedFormula]);
+      done();
     });
   });
 
@@ -1015,6 +1069,8 @@ describe('TakeoffCalculatorComponent', () => {
     const mockAnnotationsSaved = {
       annotationGroupIds: ['test-1-group-id', 'test-2-group-id'],
       correlationId: '1',
+      replacedAnnotationGroups: [],
+      drawingId: '2'      
     };
 
     const stateService = TestBed.inject(StateService);
@@ -1024,6 +1080,7 @@ describe('TakeoffCalculatorComponent', () => {
     component.selectedAnnotationGroup = undefined;
 
     createComponent();
+    component.canLinkVariables = true;
 
     fixture.detectChanges();
 
@@ -1233,12 +1290,16 @@ describe('TakeoffCalculatorComponent', () => {
       new Pass(PassType.Add, 1),
     ];
     
+    component.passTable = new PassTable();
+    component.passTable.createNewPass(PassType.New, "", [new PassValue("", "sqft", 5)], new PassValue("", "sqft", 5));
+
     spyOn(PassTable.prototype, 'getTotal').and.returnValue(mockTotal);
     
     // Act
     component.passesLoaded(passesArray);
     
     // Assert
+    expect(component.passTable.passes.last().values[0].value).toEqual(5);
     expect(component.takeoffQuantityLogic.value).toEqual(mockTotal.toString());
     expect(PassTable.prototype.getTotal).toHaveBeenCalledWith('sqft', jasmine.any(Function));
   });
@@ -1394,8 +1455,11 @@ describe('TakeoffCalculatorComponent', () => {
   it('should clear autolink settings on variables stuff when initializeTakeoffVariables called when autoLinkEnabled is true', () => {
     takeoffVariableLength.autoLinkInProgressAnnotationId = "id";
     takeoffVariableLength.isCurrentAutoLink = true;
+    
+    component.variablesList = [takeoffVariableLength];
+    component.initializeTakeoffVariables(component.variablesList);
+    component.clearAutoLinkFromAllVariables();    
 
-    component.initializeTakeoffVariables([takeoffVariableLength]);
     expect(takeoffVariableLength.autoLinkInProgressAnnotationId).toBeUndefined(); 
     expect(takeoffVariableLength.isCurrentAutoLink).toBeFalse(); 
   });
@@ -1406,6 +1470,11 @@ describe('TakeoffCalculatorComponent', () => {
     expect(component.autoLinkEnabled).toEqual(true);
   });
 
+  it('should process ngOnChanges for autoUpdateEnabled', () => {
+    component.autoUpdateEnabled = false;
+    component.ngOnChanges({ autoUpdateEnabled: new SimpleChange(undefined, true, true) });
+    expect(component.autoUpdateEnabled).toEqual(true);
+  });  
 
   it('should manage changes to variable state when onEnteringVariableValue when autoLinkEnabled is true', () => {
     const variable = new Variable();
@@ -1486,26 +1555,26 @@ describe('TakeoffCalculatorComponent', () => {
     expect(component.takeoffVariableIsAutoLinkable(takeoffVariableArea)).toBe(false);
   });
 
-  it('should update current variable when annotationWasCommitted', () => {
+  it('should update current variable when annotationWasCommitted or annotationWasUpdated', () => {
     const annotationValue = { value: 1, unit: "ft", annotationUnitTypeName: UnitTypeTypeName.Length  };
     spyOn(component, "getAnnotationValueByUnit").and.returnValue(annotationValue);
 
     component.variablesList = [takeoffVariableLength];
+    component.initializeTakeoffVariables(component.variablesList);
 
     let annotationGroup = { id: 'group-id-123' } as AnnotationGroup;
-    let annotation = { annotationGroupIds: ["group-id-123"], correlationId: "1" };
 
     component.canLinkVariables  = true;
     component.autoLinkEnabled = true;
     takeoffVariableLength.isCurrentAutoLink = true;
 
-    component.annotationGroups = [];
-    component.annotationWasCommitted(annotation);
-    expect(takeoffVariableLength.annotationId).toBeFalsy();
-
-    component.annotationGroups = [annotationGroup];
-    component.annotationWasCommitted(annotation);
+    component.annotationWasCommitted(annotationGroup);
     expect(takeoffVariableLength.annotationId).toBe('group-id-123');
+
+    annotationValue.value = 2;
+    component.annotationWasUpdated(annotationGroup);
+    let variableValue = component.takeoffCalculatorValues.find((v) => v.name == takeoffVariableLength.variable.name);
+    expect(variableValue.value).toBe(2);
   });
 
   it('should generate autoLinkPlaceholderKey from canvasTool', () => {
@@ -1598,7 +1667,15 @@ describe('TakeoffCalculatorComponent', () => {
     expect(takeoffVariableLength.autoLinkInProgressAnnotationId).toBeFalsy();
   });
 
+  it('should set boolean and emit when onAutoUpdateClicked', () => {
+    const spy = spyOn(component.autoUpdateEnabledChanged, "emit");
 
+    component.autoUpdateEnabled = false;
+    component.onAutoUpdateClicked();
+    expect(component.autoUpdateEnabled).toBeTrue();
+    expect(spy).toHaveBeenCalled();
+  });
+  
   it('should make the first autolinkable variable the current one when onAutoLinkClicked to turn on autolink', () => {
     const spy = spyOn(component.autoLinkEnabledChanged, "emit");
 
@@ -1678,9 +1755,9 @@ describe('TakeoffCalculatorComponent', () => {
     const ac = new AnnotationsChange('1', [], []);
     expect(ac.takeoffId).toBe('1');
 
-    expect(component.getDrawingAreaUnit()).toBe("sqft");
-    expect(component.getDrawingLengthUnit()).toBe("ft");
-    expect(component.getDrawingCountUnit()).toBe("each");
+    expect(component.stateService.getDrawingAreaUnit()).toBe("sqft");
+    expect(component.stateService.getDrawingLengthUnit()).toBe("ft");
+    expect(component.stateService.getDrawingCountUnit()).toBe("each");
     expect(component.trimAnnotationValue(1.12345)).toBe(1.123);
 
     component.getAnnotationValueByUnit(undefined, 'ft');

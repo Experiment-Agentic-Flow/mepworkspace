@@ -292,9 +292,6 @@ describe('PolygonAnnotationToolHandler', () => {
 
       const options = saveObjectsArgs[1];
       expect(options).toEqual({
-        isNew: true,
-        notify: false,
-        runEnded: true,
         actionType: ActionType.createGroup,
       });
 

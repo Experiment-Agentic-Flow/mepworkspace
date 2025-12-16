@@ -245,7 +245,7 @@ export class AppComponent implements OnInit, OnDestroy {
   private navigateAuxRoute(routePath: string) {
     const outlets = {};
     outlets[AUX_OUTLET_NAME] = routePath;
-    this.router.navigate([{ outlets: outlets }]);
+    this.router.navigate([{ outlets: outlets }], { replaceUrl: true });
   }
 
   private getApplicationName(featureFlagData: FeatureToggleData): string {

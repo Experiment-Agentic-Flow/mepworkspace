@@ -181,10 +181,10 @@ function applyFieldProjection(items: ConnectFileItem[], projectFields: (keyof Co
  * @returns Segregated connect file items (parent items and child items by parent ID)
  */
 function processConnectFileDataForModels(request: ConnectFileDataProcessingRequest): SegregatedConnectFileItems {
-  // Create a model processing configuration map
+  // Create model processing configuration map
   const modelProcessingConfigMap = createModelProcessingConfigMap(request.modelsList);
 
-  // Process and aggregate items from all models
+  // Process and aggregate items from all models (or just manual items if no models)
   const allItems = processAllModels(request, modelProcessingConfigMap);
 
   // Segregate items by parentId
@@ -400,7 +400,6 @@ async function loadRequiredFileData(
   changeSetDetails: ChangeSetDetails[];
   manualTakeoffData: ConnectFileItem[];
 }> {
-
   // Load all data in parallel for maximum efficiency
   const [
     connectFilesEntries,
@@ -491,8 +490,9 @@ async function saveProcessedData(
       }
     }
     
-    // Consider operation successful if all element saves were successful
-    const allElementsSaved = elementSaveResults.length > 0 && elementSaveResults.every(result => result === true);
+    // If there are no child items to save, consider it successful (nothing to fail)
+    // Otherwise, all saves must have succeeded
+    const allElementsSaved = elementSaveResults.length === 0 || elementSaveResults.every(result => result === true);
     
     if (!allElementsSaved) {
       console.error('Failed to save all element groups to OPFS');
