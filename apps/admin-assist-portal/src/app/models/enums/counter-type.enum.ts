@@ -6,7 +6,7 @@ export enum CounterTypeEnum {
     NewlyApprovedRelationshipsCount = 'NewlyApprovedRelationshipsCount',
     NewlyApprovedRelationshipsPreviousCount = 'NewlyApprovedRelationshipsPreviousCount',
     PriceFilesOldCount = 'PriceFilesOldCount',
-    RelationshipExpiredCount = 'RelationshipExpiredCount',
+    RelationshipsExpiredCount = 'RelationshipsExpiredCount',
     RelationshipsApprovedCount = 'RelationshipsApprovedCount',
     RelationshipsApprovedPreviousCount = 'RelationshipsApprovedPreviousCount',
     RelationshipsAuthorizedForApprovalCount = 'RelationshipsAuthorizedForApprovalCount',

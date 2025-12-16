@@ -3,6 +3,7 @@
     id="managePropertyButton"
     class="btn image-button"
     type="button"
+    [disabled]="disabled"
     (click)="showManagePropertyPopup()"
   >
     <img src="assets/shared/images/column-property.svg" alt="" />
@@ -11,12 +12,11 @@
   <div #managePropertyPopupSection>
     <dx-popup
       *ngIf="showManagePropertyModal"
-      id="managePropertyModalId"                          
+      id="managePropertyModalId"
       title="{{ t('quantityTakeoffUi.manageProperty.managePropertiesHeader') }}"
       [(visible)]="showManagePropertyModal"
-      [width]="'calc(100vw - 300px)'"
-      [height]="'calc(100vh - 120px)'"
-      [position]="{ offset: { x: 115, y: 30 } }"
+      [width]="'90%'"
+      [height]="'90%'"
       [dragEnabled]="false"
       [showCloseButton]="true"
       [hideOnOutsideClick]="false"
@@ -24,10 +24,10 @@
       [wrapperAttr]="{ class: 'manage-property-dialog' }"
       (onHiding)="hideManagePropertyPopup()"
     >
-      <mep-manage-property-container 
-        [activeColumnsList]="activeColumnsList" 
+      <mep-manage-property-container
+        [activeColumnsList]="activeColumnsList"
         [inactiveColumnsList]="inactiveColumnsList"
-        (managePropertyPopupClosed)="hideManagePropertyPopup()" 
+        (managePropertyPopupClosed)="hideManagePropertyPopup()"
         (columnConfigApplied)="applyAndClosePropertyPopup($event)"
       ></mep-manage-property-container>
     </dx-popup>

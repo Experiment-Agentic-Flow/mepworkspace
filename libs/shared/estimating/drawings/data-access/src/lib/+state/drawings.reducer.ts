@@ -3,6 +3,7 @@ import {
   ConvertedDrawingStatus,
   Drawing,
   DrawingOverlay,
+  DrawingPatch,
   DrawingsSelection,
   DrawingsSelectionOptions,
   RenameDrawingContext,
@@ -25,8 +26,6 @@ import {
   editDrawingMatrixSuccess,
   editDrawingNameAndNumberError,
   editDrawingNameAndNumberSuccess,
-  editDrawingOrder,
-  editDrawingOrderError,
   editDrawingRotation,
   editDrawingRotationError,
   editDrawingScale,
@@ -45,6 +44,7 @@ import {
   getDrawingsWithAnnotationsSuccess,
   loadDrawings,
   nextDrawingSuccess,
+  patchDrawing,
   previousDrawingSuccess,
   realignDrawingOverlay,
   realignDrawingOverlayError,
@@ -454,6 +454,18 @@ const reducer = createReducer(
       nextSelectedIds,
     };
   }),
+  on(patchDrawing, (state, action) => {
+    const changes = [
+      {
+        drawingId: action.drawingId,
+        changes: Object.entries(action.patch).map(([key, value]) => ({ property: key as keyof DrawingPatch, value })),
+      },
+    ];
+    return {
+      ...state,
+      drawingsList: setProperties(state.drawingsList, changes),
+    };
+  }),
   on(editDrawingNameAndNumberSuccess, (state, action) => {
     const changes = [
       {
@@ -499,14 +511,6 @@ const reducer = createReducer(
   on(editDrawingStatusError, (state, action) => ({
     ...state,
     drawingsList: setProperty(state.drawingsList, action.drawingId, 'status', action.oldStatus),
-  })),
-  on(editDrawingOrder, (state, action) => ({
-    ...state,
-    drawingsList: setProperty(state.drawingsList, action.id, 'order', action.newValue),
-  })),
-  on(editDrawingOrderError, (state, action) => ({
-    ...state,
-    drawingsList: setProperty(state.drawingsList, action.id, 'order', action.oldValue),
   })),
   on(editDrawingRotation, (state, action) => ({
     ...state,

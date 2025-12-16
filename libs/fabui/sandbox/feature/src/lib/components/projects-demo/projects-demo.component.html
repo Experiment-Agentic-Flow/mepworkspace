@@ -12,9 +12,9 @@
         <div class="header-actions">
           @if (showAdvancedModal) {
             <!-- FAB_6_ADVANCED_MODAL: Enhanced "New Project" button -->
-            <modus-wc-button 
+            <modus-wc-button
               class="new-project-btn"
-              color="primary" 
+              color="primary"
               size="md"
               variant="fill"
               (buttonClick)="openCreateModal()">
@@ -23,8 +23,8 @@
             </modus-wc-button>
           } @else {
             <!-- Simple "Create Project" button (fallback) -->
-            <modus-wc-button 
-              color="primary" 
+            <modus-wc-button
+              color="primary"
               size="md"
               (buttonClick)="openCreateModal()">
               Create Project
@@ -120,35 +120,37 @@
         </modus-wc-text-input>
       </div>
 
-      <!-- Sort By -->
-      <div class="custom-dropdown">
-        <button
-          type="button"
-          class="filter-dropdown-trigger"
-          (click)="toggleSortDropdown()">
-          <i class="modus-icons trigger-icon">sort</i>
-          <span class="trigger-label">Sort by: {{ getDropdownSortLabel() }}</span>
-          <i class="modus-icons expand-icon">
-            @if (showSortDropdown()) {
-              expand_less
-            } @else {
-              expand_more
-            }
-          </i>
-        </button>
-        @if (showSortDropdown()) {
-          <div class="dropdown-menu">
-            @for (option of sortOptions; track option.value) {
-              <div 
-                class="dropdown-item"
-                [class.selected]="sortBy() === option.value"
-                (click)="selectSort(option.value)">
-                {{ option.label }}
-              </div>
-            }
-          </div>
-        }
-      </div>
+      <!-- Sort By - Hidden in table view as table has its own sorting -->
+      @if (viewMode() !== 'table') {
+        <div class="custom-dropdown">
+          <button
+            type="button"
+            class="filter-dropdown-trigger"
+            (click)="toggleSortDropdown()">
+            <i class="modus-icons trigger-icon">sort</i>
+            <span class="trigger-label">Sort by: {{ getDropdownSortLabel() }}</span>
+            <i class="modus-icons expand-icon">
+              @if (showSortDropdown()) {
+                expand_less
+              } @else {
+                expand_more
+              }
+            </i>
+          </button>
+          @if (showSortDropdown()) {
+            <div class="dropdown-menu">
+              @for (option of sortOptions; track option.value) {
+                <div
+                  class="dropdown-item"
+                  [class.selected]="sortBy() === option.value"
+                  (click)="selectSort(option.value)">
+                  {{ option.label }}
+                </div>
+              }
+            </div>
+          }
+        </div>
+      }
 
       <!-- Hide Completed Toggle -->
       <div class="hide-completed-toggle">
@@ -177,297 +179,11 @@
     </div>
   }
 
-  <!-- Table View with DataGrid -->
-  @if (!loading() && viewMode() === 'table') {
-    THIS IS THE TABLE VIEW : {{filteredProjects().length}} projects
-    <div class="table-view-container">
-      <dx-data-grid
-        [dataSource]="filteredProjects()"
-        [showBorders]="true"
-        [hoverStateEnabled]="true"
-        [rowAlternationEnabled]="false"
-        [columnAutoWidth]="false"
-        [allowColumnResizing]="true"
-        width="100%"
-        (onRowClick)="onDataGridRowClick($event)">
-        
-        <!-- Enable sorting with visible indicators -->
-        <dxo-sorting mode="single" [showSortIndexes]="true"></dxo-sorting>
-        
-        <!-- Color Column -->
-        <dxi-column
-          dataField="color"
-          caption=""
-          [allowSorting]="false"
-          [allowResizing]="false"
-          width="50"
-          cellTemplate="colorTemplate">
-        </dxi-column>
-        
-        <!-- Project Number Column -->
-        <dxi-column
-          dataField="number"
-          caption="Project Number"
-          [allowSorting]="true"
-          width="10%"
-          minWidth="150"
-          sortOrder="asc">
-        </dxi-column>
-        
-        <!-- Project Name Column -->
-        <dxi-column
-          dataField="name"
-          caption="Project Name"
-          [allowSorting]="true"
-          width="15%"
-          minWidth="200">
-        </dxi-column>
-        
-        <!-- General Contractor Column -->
-        <dxi-column
-          dataField="generalContractor"
-          caption="General Contractor"
-          [allowSorting]="true"
-          width="200"
-          minWidth="200">
-        </dxi-column>
-        
-        <!-- Project Type Column -->
-        <dxi-column
-          dataField="projectType"
-          caption="Project Type"
-          [allowSorting]="true"
-          width="12%"
-          minWidth="140">
-        </dxi-column>
-        
-        <!-- Status Column -->
-        <dxi-column
-          dataField="status"
-          caption="Status"
-          [allowSorting]="true"
-          width="10%"
-          minWidth="120"
-          cellTemplate="statusTemplate">
-        </dxi-column>
-        
-        <!-- Due Date Column -->
-        <dxi-column
-          dataField="estimatedCompletion"
-          caption="Due Date"
-          dataType="date"
-          [allowSorting]="true"
-          width="10%"
-          minWidth="110"
-          format="shortDate">
-        </dxi-column>
-        
-        <!-- Tags Column -->
-        <dxi-column
-          dataField="tags"
-          caption="Tags"
-          [allowSorting]="false"
-          width="28%"
-          minWidth="250"
-          cellTemplate="tagsTemplate">
-        </dxi-column>
-        
-        <!-- Color Cell Template -->
-        <div *dxTemplate="let cell of 'colorTemplate'" class="color-cell-wrapper">
-          <div 
-            class="project-color-circle"
-            [style.background-color]="cell.data.color">
-          </div>
-        </div>
-        
-        <!-- Status Cell Template -->
-        <div *dxTemplate="let cell of 'statusTemplate'" class="status-cell-wrapper">
-          <span 
-            class="custom-badge status-badge"
-            [style.border-color]="getStatusColor(cell.data.status)"
-            [style.color]="getStatusColor(cell.data.status)">
-            {{ getStatusLabel(cell.data.status) }}
-          </span>
-        </div>
-        
-        <!-- Tags Cell Template -->
-        <div *dxTemplate="let cell of 'tagsTemplate'" class="tags-cell-wrapper">
-          <div class="table-tags">
-            @for (tag of cell.data.tags; track tag) {
-              <span class="custom-tag-badge">
-                {{ tag }}
-              </span>
-            }
-          </div>
-        </div>
-        
-        <!-- Paging -->
-        <dxo-paging [pageSize]="20"></dxo-paging>
-        <dxo-pager
-          [showPageSizeSelector]="true"
-          [allowedPageSizes]="[10, 20, 50, 100]"
-          [showInfo]="true">
-        </dxo-pager>
-        
-        <!-- Sorting -->
-        <dxo-sorting mode="single"></dxo-sorting>
-        
-      </dx-data-grid>
-    </div>
-  }
-
-  <!-- Projects Grid/List Views -->
-  @if (!loading() && (viewMode() === 'grid' || viewMode() === 'list')) {
-    <div class="projects-grid" [class.list-view]="viewMode() === 'list'">
-      @for (project of filteredProjects(); track project.id) {
-        <!-- FAB_6_ENHANCED_CARDS: Enhanced project cards with detailed info -->
-        @if (showEnhancedCards) {
-        <div class="project-card" (click)="onProjectClick(project)">
-          <!-- Color Accent Bar -->
-          @if (project.color) {
-            <div class="project-color-bar" [style.background-color]="project.color"></div>
-          }
-          <!-- Project Thumbnail -->
-          <div class="project-thumbnail" [style.background]="getProjectThumbnail(project)">
-            @if (project.projectPhoto) {
-              <img 
-                [src]="project.projectPhoto" 
-                [alt]="project.name + ' thumbnail'" 
-                class="thumbnail-image"
-                (error)="onImageError($event)"
-                (load)="onImageLoad($event)" />
-            } @else {
-              <!-- Diagonal line pattern placeholder when no image -->
-              <svg class="placeholder-pattern" viewBox="0 0 200 80" preserveAspectRatio="none">
-                <defs>
-                  <pattern id="diagonalLines-{{ project.id }}" x="0" y="0" width="8" height="8" patternUnits="userSpaceOnUse">
-                    <line x1="0" y1="0" x2="8" y2="8" stroke="black" stroke-width="0.3" opacity="0.12"/>
-                  </pattern>
-                </defs>
-                <rect width="200" height="80" [attr.fill]="'url(#diagonalLines-' + project.id + ')'"/>
-              </svg>
-            }
-            <!-- Project Number Badge -->
-            @if (project.number) {
-              <span 
-                class="project-number-badge"
-                [style.background-color]="project.color">
-                {{ project.number }}
-              </span>
-            }
-          </div>
-
-          <div class="project-card-content">
-            <!-- Card Header -->
-            <div class="card-header">
-              <h3 class="project-name">{{ project.name }}</h3>
-              @if (viewMode() === 'list') {
-                <!-- Badges in header for list view -->
-                <div class="list-view-badges">
-                  <span 
-                    class="custom-badge status-badge"
-                    [style.background-color]="getStatusColor(project.status)"
-                    style="color: white;">
-                    {{ getStatusLabel(project.status) }}
-                  </span>
-                  <span 
-                    class="custom-badge priority-badge"
-                    [style.border-color]="getPriorityColor(project.priority)"
-                    [style.color]="getPriorityColor(project.priority)">
-                    {{ getPriorityLabel(project.priority) }}
-                  </span>
-                </div>
-              } @else {
-                <!-- Badges in header for grid view -->
-                <div class="project-badges">
-                  <span 
-                    class="custom-badge status-badge"
-                    [style.background-color]="getStatusColor(project.status)"
-                    style="color: white;">
-                    {{ getStatusLabel(project.status) }}
-                  </span>
-                  <span 
-                    class="custom-badge priority-badge"
-                    [style.border-color]="getPriorityColor(project.priority)"
-                    [style.color]="getPriorityColor(project.priority)">
-                    {{ getPriorityLabel(project.priority) }}
-                  </span>
-                </div>
-              }
-            </div>
-
-            <!-- Card Description -->
-            <p class="project-description">{{ project.description }}</p>
-
-            <!-- Grid View: Details and tags only shown in grid view -->
-            @if (viewMode() !== 'list') {
-            <div class="project-details">
-              <div class="detail-row">
-                <i class="modus-icons detail-icon">map_marker</i>
-                <span class="detail-value">{{ getProjectAddress(project) }}</span>
-              </div>
-              <div class="detail-row">
-                <i class="modus-icons detail-icon">calendar_clock</i>
-                <span class="detail-value">{{ formatDate(project.estimatedCompletion) }}</span>
-              </div>
-              @if (project.generalContractor) {
-              <div class="detail-row">
-                <i class="modus-icons detail-icon">hard_hat</i>
-                <span class="detail-value">{{ project.generalContractor }}</span>
-              </div>
-              }
-              @if (project.projectType) {
-              <div class="detail-row">
-                <span class="detail-label">Type:</span>
-                <span class="detail-value">{{ project.projectType }}</span>
-              </div>
-              }
-            </div>
-
-            <!-- Project Tags -->
-            @if (project.tags && project.tags.length > 0) {
-            <div class="project-tags">
-              @for (tag of project.tags; track tag) {
-                <span class="custom-tag-badge">{{ tag }}</span>
-              }
-            </div>
-            }
-
-            <!-- Progress Section -->
-            @if (project.status === 'completed') {
-              <div class="delivery-badge">
-                <i class="modus-icons">check_circle</i>
-                <span>Project delivered on {{ formatDate(project.actualCompletion || project.estimatedCompletion) }}</span>
-              </div>
-            } @else {
-              <div class="progress-section">
-                <div class="progress-header">
-                  <span class="progress-label">Progress</span>
-                  <span class="progress-percentage">{{ project.completion }}%</span>
-                </div>
-                <modus-wc-progress
-                  [minValue]="0"
-                  [maxValue]="100"
-                  [value]="project.completion"
-                  size="default">
-                </modus-wc-progress>
-              </div>
-            }
-            }
-          </div>
-        </div>
-        } @else {
-          <!-- Simple project card (fallback when FAB_6_ENHANCED_CARDS is disabled) -->
-          <div class="project-card-simple">
-            <h3>{{ project.name }}</h3>
-            <p>{{ project.location }}</p>
-            <modus-wc-badge [color]="getStatusColor(project.status)">
-              {{ project.status }}
-            </modus-wc-badge>
-          </div>
-        }
-      }
-
+  @if (!loading() ) {
+    <div class="{{viewMode() === 'table' ? '' : 'projects-grid'}}" [class.list-view]="viewMode() === 'list'">
+      <fabui-card style="display: contents;" [cards]="cards()" [viewMode]="viewMode()" [showEnhancedCards]="showEnhancedCards"
+        tableTitle="Project" (cardClicked)="onCardClick($event)" (imageError)="onImageError($event)" (imageLoad)="onImageLoad($event)">
+      </fabui-card>
       <!-- Empty State -->
       @if (filteredProjects().length === 0) {
         <div class="empty-state">
@@ -475,8 +191,8 @@
             <i class="modus-icons empty-state-icon">search</i>
             <h3>No projects found</h3>
             <p>Try reloading app or</p>
-            <modus-wc-button 
-              color="primary" 
+            <modus-wc-button
+              color="primary"
               size="sm"
               variant="outlined"
               (buttonClick)="openCreateModal()">
@@ -506,7 +222,7 @@
   subtitle="{{ 'projects.createNewProjectSubtitle' | transloco }}"
   width="900px"
   (closed)="closeCreateModal()">
-  
+
   <!-- Modal Body Content -->
   <div class="modal-body-content">
       <!-- Tabs -->
@@ -598,10 +314,10 @@
                         </svg>
                       }
                     </div>
-                    <input 
+                    <input
                       #photoFileInput
-                      type="file" 
-                      accept="image/*" 
+                      type="file"
+                      accept="image/*"
                       style="display: none"
                       (change)="onPhotoSelected($event)" />
                     <button type="button" class="upload-button" (click)="photoFileInput.click()">Upload</button>
@@ -615,7 +331,9 @@
                   <div class="form-field">
                     <modus-wc-date
                       label="Start Date"
-                      [value]="newProject().startDate"
+					  [format]="datePickerFormat()"
+					  [weekStartDay]="datePickerWeekStartDay()"
+                      [value]="newProject().startDate|modusWcDateFormat:datePickerFormat():'datepicker'"
                       [required]="true"
                       [feedback]="validationErrors().startDate ? { level: 'error', message: validationErrors().startDate } : undefined"
                       (inputChange)="onModusDateChange('startDate', $event)"
@@ -624,7 +342,9 @@
                   <div class="form-field">
                     <modus-wc-date
                       label="End Date"
-                      [value]="newProject().estimatedCompletion"
+					  [format]="datePickerFormat()"
+					  [weekStartDay]="datePickerWeekStartDay()"
+                      [value]="newProject().estimatedCompletion|modusWcDateFormat:datePickerFormat():'datepicker'"
                       [required]="true"
                       [feedback]="validationErrors().estimatedCompletion ? { level: 'error', message: validationErrors().estimatedCompletion } : undefined"
                       (inputChange)="onModusDateChange('estimatedCompletion', $event)"
@@ -649,7 +369,7 @@
               <!-- Project Location -->
               <div class="form-section">
                 <h3 class="section-title">Project Location</h3>
-                
+
                 <!-- Region / Location -->
                 <div class="form-field">
                   <modus-wc-select
@@ -662,7 +382,7 @@
                     (inputChange)="onModusSelectChange('locationRegion', $event)"
                   ></modus-wc-select>
                 </div>
-                
+
                 <!-- Address Line 1 -->
                 <div class="form-field">
                   <modus-wc-text-input
@@ -717,7 +437,7 @@
               <!-- External System Integration -->
               <div class="form-section">
                 <h3 class="section-title">External System Integration</h3>
-                
+
                 <!-- ProjectSight Container -->
                 <div class="integration-container">
                   <div class="integration-group">
@@ -841,10 +561,10 @@
           @if (activeTab() === 'advanced') {
             <div class="tab-content advanced-content">
               <!-- Accordion Sections -->
-              
+
               <!-- 1. Project Identification -->
               <div class="accordion-section">
-                <button 
+                <button
                   class="accordion-header"
                   [class.open]="isAccordionOpen('project-identification')"
                   (click)="toggleAccordion('project-identification')">
@@ -917,7 +637,7 @@
 
               <!-- 2. Materials & Budget -->
               <div class="accordion-section">
-                <button 
+                <button
                   class="accordion-header"
                   [class.open]="isAccordionOpen('materials-budget')"
                   (click)="toggleAccordion('materials-budget')">
@@ -996,7 +716,7 @@
 
               <!-- 3. Key Contacts -->
               <div class="accordion-section">
-                <button 
+                <button
                   class="accordion-header"
                   [class.open]="isAccordionOpen('key-contacts')"
                   (click)="toggleAccordion('key-contacts')">
@@ -1065,7 +785,7 @@
 
               <!-- 4. Customer Information -->
               <div class="accordion-section">
-                <button 
+                <button
                   class="accordion-header"
                   [class.open]="isAccordionOpen('customer-information')"
                   (click)="toggleAccordion('customer-information')">
@@ -1108,7 +828,7 @@
 
               <!-- 5. Shipping Details -->
               <div class="accordion-section">
-                <button 
+                <button
                   class="accordion-header"
                   [class.open]="isAccordionOpen('shipping-details')"
                   (click)="toggleAccordion('shipping-details')">
@@ -1198,7 +918,7 @@
 
               <!-- 6. Contract Information -->
               <div class="accordion-section">
-                <button 
+                <button
                   class="accordion-header"
                   [class.open]="isAccordionOpen('contract-information')"
                   (click)="toggleAccordion('contract-information')">
@@ -1262,7 +982,7 @@
 
               <!-- 7. Schedule Breakdown -->
               <div class="accordion-section">
-                <button 
+                <button
                   class="accordion-header"
                   [class.open]="isAccordionOpen('schedule-breakdown')"
                   (click)="toggleAccordion('schedule-breakdown')">
@@ -1346,7 +1066,7 @@
 
               <!-- 8. Public Notary -->
               <div class="accordion-section">
-                <button 
+                <button
                   class="accordion-header"
                   [class.open]="isAccordionOpen('public-notary')"
                   (click)="toggleAccordion('public-notary')">
@@ -1402,7 +1122,7 @@
 
               <!-- 9. Additional Locations -->
               <div class="accordion-section">
-                <button 
+                <button
                   class="accordion-header"
                   [class.open]="isAccordionOpen('additional-locations')"
                   (click)="toggleAccordion('additional-locations')">
@@ -1462,7 +1182,7 @@
 
               <!-- 10. Additional Notes -->
               <div class="accordion-section">
-                <button 
+                <button
                   class="accordion-header"
                   [class.open]="isAccordionOpen('additional-notes')"
                   (click)="toggleAccordion('additional-notes')">
@@ -1491,15 +1211,15 @@
 
   <!-- Footer Actions -->
   <modus-wc-button
-    footer 
-    color="secondary" 
+    footer
+    color="secondary"
     size="sm"
     (buttonClick)="closeCreateModal()">
     Cancel
   </modus-wc-button>
   <modus-wc-button
-    footer 
-    color="primary" 
+    footer
+    color="primary"
     size="sm"
     (buttonClick)="createProject()">
     Create Project

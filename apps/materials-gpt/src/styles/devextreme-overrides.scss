@@ -309,3 +309,48 @@
   white-space: normal;
 }
 // DevExtreme Popup Override
+
+.dx-menu-base.dx-overlay-content .dx-scrollable {
+  border: none;
+}
+
+.dx-context-menu .dx-menu-no-icons > .dx-menu-item-wrapper > .dx-menu-item > .dx-menu-item-content .dx-menu-item-text {
+  padding-inline-start: 8px;
+  padding-inline-end: 8px;
+}
+
+.dx-texteditor.dx-editor-outlined {
+  border: 1px solid $col_neutral_gray_6;
+  &.dx-state-focused {
+    border: 2px solid $col_blue_light;
+  }
+}
+
+.dx-placeholder::before {
+  font-size: $font-size-12;
+  font-style: normal;
+  color: $col_trimble_brand_neutral_gray;
+}
+
+.dx-texteditor-input-container .dx-texteditor-input {
+  font-size: $font-size-12;
+  color: $col_trimble_brand_neutral_gray;
+  &::placeholder {
+    opacity: 0 !important; /* hides placeholder in the main box */
+  }
+}
+
+.dx-dropdowneditor-active {
+  border: 2px solid $col_blue_light;
+}
+
+.dx-show-clear-button .dx-icon-clear {
+  color: $col_trimble_brand_neutral_gray;
+}
+
+.dx-searchbox .dx-icon-search {
+  font: 20px / 21px DXIcons;
+  &::before {
+    color: $col_neutral_gray_8;
+  }
+}

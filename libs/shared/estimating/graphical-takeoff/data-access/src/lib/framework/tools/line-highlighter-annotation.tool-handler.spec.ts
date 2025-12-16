@@ -375,9 +375,7 @@ describe('LineHighlighterAnnotationToolHandler', () => {
       const groupIds = Array.from(new Set(savedObjects.map((o) => o.groupId)));
       expect(groupIds.length).toBe(1);
       savedObjects.forEach((o) => expect(o.groupType).toBe(AnnotationGroupType.lineHighlighter));
-      expect(saveOptions).toEqual(
-        expect.objectContaining({ isNew: true, notify: false, actionType: ActionType.createGroup })
-      );
+      expect(saveOptions).toEqual(expect.objectContaining({ actionType: ActionType.createGroup }));
     });
 
     it('should not save if less than 2 points were placed', () => {

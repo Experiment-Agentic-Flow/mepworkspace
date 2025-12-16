@@ -1,6 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { AnnotationGroupType, UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
-import AnnotationsHelper from '../../../../test/annotations/annotations-helper';
+import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { LegendAnnotationProcessor } from './legend.annotation.processor';
 
 describe('LegendAnnotationProcessor', () => {
@@ -10,74 +9,136 @@ describe('LegendAnnotationProcessor', () => {
     legendAnnotationProcessor = TestBed.inject(LegendAnnotationProcessor);
   });
 
-  describe('groupAnnotations', () => {
+  describe('filterValidAnnotationGroups', () => {
     [undefined, []].forEach((value) => {
-      it('should not group for no annotations', () => {
-        const groupedAnnotations = legendAnnotationProcessor.groupAnnotations(value);
-        expect(groupedAnnotations).toEqual([]);
+      it('should return empty array for no annotation groups', () => {
+        const filteredGroups = legendAnnotationProcessor.filterValidAnnotationGroups(value);
+        expect(filteredGroups).toEqual([]);
       });
     });
 
-    it('should retain annotations that are visible, counted/uncounted, linked/unlinked and have supported group type', () => {
-      const objWithoutGroupId = {} as UngroupedAnnotation;
-      const objWithoutGroupType = { groupId: 'group1' } as UngroupedAnnotation;
-      const unlinkedObj = { groupId: 'group1', groupType: AnnotationGroupType.lengthTakeoff } as UngroupedAnnotation;
-      const linkedUncountedObj = {
-        groupId: 'group1',
-        groupType: AnnotationGroupType.lengthTakeoff,
-        takeoffId: 'test',
-        counted: false,
-      } as UngroupedAnnotation;
-      const linkedCountedHiddenObj = {
-        groupId: 'group1',
-        groupType: AnnotationGroupType.lengthTakeoff,
-        takeoffId: 'test',
-        counted: true,
-        hidden: true,
-      } as UngroupedAnnotation;
-      const linkedCountedVisibleObj = {
-        groupId: 'group1',
-        groupType: AnnotationGroupType.lengthTakeoff,
-        takeoffId: 'test',
-        counted: true,
-        hidden: false,
-      } as UngroupedAnnotation;
-
-      const annotations = [
-        objWithoutGroupId,
-        objWithoutGroupType,
-        unlinkedObj,
-        linkedUncountedObj,
-        linkedCountedHiddenObj,
-        linkedCountedVisibleObj,
+    it('should filter out groups with empty annotations array', () => {
+      const annotationGroups: AnnotationGroup[] = [
+        {
+          id: 'group-1',
+          annotations: [],
+          drawingId: 'drawing-1',
+          estimateLineItemId: 'item-1',
+          estimateId: 'estimate-1',
+          order: 0,
+        } as AnnotationGroup,
       ];
-      const groupedAnnotations = legendAnnotationProcessor.groupAnnotations(annotations);
 
-      expect(groupedAnnotations).toEqual([[unlinkedObj, linkedUncountedObj, linkedCountedVisibleObj]]);
+      const filteredGroups = legendAnnotationProcessor.filterValidAnnotationGroups(annotationGroups);
+      expect(filteredGroups).toEqual([]);
     });
 
-    it('should group annotations by groupType and userName', () => {
-      const annotations = AnnotationsHelper.generateAnnotations(4, 'line', AnnotationGroupType.lengthTakeoff);
-      annotations[0].groupId = 'group2';
-      annotations[1].groupId = 'group2';
-
-      const groups = [
-        [annotations[0], annotations[1]],
-        [annotations[2], annotations[3]],
+    it('should filter out groups without supported group types', () => {
+      const annotationGroups: AnnotationGroup[] = [
+        {
+          id: 'group-1',
+          annotations: [{ groupType: 'unsupportedType', hidden: false } as any],
+          drawingId: 'drawing-1',
+          estimateLineItemId: 'item-1',
+          estimateId: 'estimate-1',
+          order: 0,
+        } as AnnotationGroup,
       ];
 
-      const groupedAnnotations = legendAnnotationProcessor.groupAnnotations(annotations);
+      const filteredGroups = legendAnnotationProcessor.filterValidAnnotationGroups(annotationGroups);
+      expect(filteredGroups).toEqual([]);
+    });
 
-      for (let i = 0; i < groups.length; i++) {
-        const group = groups[i];
-        const annGroup = groupedAnnotations[i];
+    it('should filter out groups where all annotations are hidden', () => {
+      const annotationGroups: AnnotationGroup[] = [
+        {
+          id: 'group-1',
+          annotations: [
+            { groupType: AnnotationGroupType.lengthTakeoff, hidden: true } as any,
+            { groupType: AnnotationGroupType.lengthTakeoff, hidden: true } as any,
+          ],
+          drawingId: 'drawing-1',
+          estimateLineItemId: 'item-1',
+          estimateId: 'estimate-1',
+          order: 0,
+        } as AnnotationGroup,
+      ];
 
-        expect(group.length).toEqual(annGroup.length);
+      const filteredGroups = legendAnnotationProcessor.filterValidAnnotationGroups(annotationGroups);
+      expect(filteredGroups).toEqual([]);
+    });
 
-        for (let j = 0; j < group.length; j++) {
-          expect(group[j]).toEqual(annGroup[j]);
-        }
-      }
+    it('should retain groups with supported group types and at least one visible annotation', () => {
+      const lengthTakeoffGroup: AnnotationGroup = {
+        id: 'group-1',
+        annotations: [
+          { groupType: AnnotationGroupType.lengthTakeoff, hidden: false } as any,
+          { groupType: AnnotationGroupType.lengthTakeoff, hidden: true } as any,
+        ],
+        drawingId: 'drawing-1',
+        estimateLineItemId: 'item-1',
+        estimateId: 'estimate-1',
+        order: 0,
+      } as AnnotationGroup;
+
+      const manualCountGroup: AnnotationGroup = {
+        id: 'group-2',
+        annotations: [{ groupType: AnnotationGroupType.manualCountTakeoff, hidden: false } as any],
+        drawingId: 'drawing-1',
+        estimateLineItemId: 'item-2',
+        estimateId: 'estimate-1',
+        order: 1,
+      } as AnnotationGroup;
+
+      const autoCountGroup: AnnotationGroup = {
+        id: 'group-3',
+        annotations: [{ groupType: AnnotationGroupType.autoCountTakeoff, hidden: false } as any],
+        drawingId: 'drawing-1',
+        estimateLineItemId: 'item-3',
+        estimateId: 'estimate-1',
+        order: 2,
+      } as AnnotationGroup;
+
+      const annotationGroups = [lengthTakeoffGroup, manualCountGroup, autoCountGroup];
+
+      const filteredGroups = legendAnnotationProcessor.filterValidAnnotationGroups(annotationGroups);
+
+      expect(filteredGroups).toEqual([lengthTakeoffGroup, manualCountGroup, autoCountGroup]);
+    });
+
+    it('should filter mixed valid and invalid groups', () => {
+      const validGroup: AnnotationGroup = {
+        id: 'group-1',
+        annotations: [{ groupType: AnnotationGroupType.lengthTakeoff, hidden: false } as any],
+        drawingId: 'drawing-1',
+        estimateLineItemId: 'item-1',
+        estimateId: 'estimate-1',
+        order: 0,
+      } as AnnotationGroup;
+
+      const invalidGroupType: AnnotationGroup = {
+        id: 'group-2',
+        annotations: [{ groupType: 'unsupportedType', hidden: false } as any],
+        drawingId: 'drawing-1',
+        estimateLineItemId: 'item-2',
+        estimateId: 'estimate-1',
+        order: 1,
+      } as AnnotationGroup;
+
+      const allHiddenGroup: AnnotationGroup = {
+        id: 'group-3',
+        annotations: [{ groupType: AnnotationGroupType.manualCountTakeoff, hidden: true } as any],
+        drawingId: 'drawing-1',
+        estimateLineItemId: 'item-3',
+        estimateId: 'estimate-1',
+        order: 2,
+      } as AnnotationGroup;
+
+      const annotationGroups = [validGroup, invalidGroupType, allHiddenGroup];
+
+      const filteredGroups = legendAnnotationProcessor.filterValidAnnotationGroups(annotationGroups);
+
+      expect(filteredGroups).toEqual([validGroup]);
     });
   });
 });

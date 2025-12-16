@@ -41,4 +41,24 @@ describe('SidebarFacade', () => {
     sidebarFacade.resetToggleSidebar();
     expect(store.dispatch).toHaveBeenCalledWith(SidebarActions.resetToggleSidebar());
   });
+
+  it('should dispatch openThread action', () => {
+    sidebarFacade.openThread('abc123');
+    expect(store.dispatch).toHaveBeenCalledWith(SidebarActions.openThread({ id: 'abc123' }));
+  });
+
+  it('should dispatch resetThread action', () => {
+    sidebarFacade.resetThread();
+    expect(store.dispatch).toHaveBeenCalledWith(SidebarActions.resetThread());
+  });
+
+  it('should dispatch loadThreads action', () => {
+    sidebarFacade.loadThreads();
+    expect(store.dispatch).toHaveBeenCalledWith(SidebarActions.loadThreads());
+  });
+
+  it('should dispatch deleteThread action', () => {
+    sidebarFacade.deleteThread('abc123');
+    expect(store.dispatch).toHaveBeenCalledWith(SidebarActions.deleteThread({ id: 'abc123' }));
+  });
 });

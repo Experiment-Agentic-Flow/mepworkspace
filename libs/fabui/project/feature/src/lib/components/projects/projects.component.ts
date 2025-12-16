@@ -8,23 +8,24 @@ import {
   ProjectPriority,
   ProjectStatus,
   projectNameToSlug,
+  ICard
 } from '@hcworkspace/fabui/shared/data-access';
 import { TranslocoModule } from '@jsverse/transloco';
 import {
-  ModusWcBadge,
   ModusWcButton,
   ModusWcCheckbox,
   ModusWcDate,
   ModusWcLoader,
   ModusWcNumberInput,
-  ModusWcProgress,
   ModusWcSelect,
   ModusWcSwitch,
   ModusWcTextInput,
   ModusWcTextarea,
 } from '@trimble-oss/moduswebcomponents-angular';
-import { ModalComponent } from '../../../../../../shared/feature/src/lib/components/modal/modal.component';
 import { DxDataGridModule } from 'devextreme-angular';
+import { CardComponent } from '../../../../../../shared/feature/src/lib/components/card/card.component';
+import { ModalComponent } from '../../../../../../shared/feature/src/lib/components/modal/modal.component';
+import { ModusWcDateFormatPipe } from '../../../../../../shared/util/src/lib/pipes/modus-wc-date.pipe';
 
 // Select options interfaces
 interface SelectOption {
@@ -40,10 +41,9 @@ interface SelectOption {
     CommonModule,
     TranslocoModule,
     ModalComponent,
+    CardComponent,
     // TrimbleConnectBrowserComponent, // TODO: Re-enable when TrimbleConnectService is available
     ModusWcButton,
-    ModusWcBadge,
-    ModusWcProgress,
     ModusWcLoader,
     ModusWcTextInput,
     ModusWcTextarea,
@@ -53,9 +53,11 @@ interface SelectOption {
     ModusWcDate,
     ModusWcNumberInput,
     DxDataGridModule,
+	ModusWcDateFormatPipe,
   ],
+  providers: [ ModusWcDateFormatPipe ],
   templateUrl: './projects.component.html',
-  styleUrls: ['./projects.component.scss'],
+  styleUrls: ['./projects.component.scss']
 })
 export class ProjectsComponent implements OnInit {
   /**
@@ -79,6 +81,11 @@ export class ProjectsComponent implements OnInit {
   showArchived = signal(false);
   hideCompleted = signal(false);
 
+  // Computed signal for cards - prevents infinite loops from template method calls
+  cards = computed(() => {
+    return this.mapProjectsToCards(this.filteredProjects());
+  });
+
   // Dropdown visibility signals for custom dropdowns
   showStatusDropdown = signal(false);
   showPriorityDropdown = signal(false);
@@ -100,6 +107,10 @@ export class ProjectsComponent implements OnInit {
   activeTab = signal<'quick' | 'advanced'>('quick');
   openAccordions = signal<Set<string>>(new Set(['project-identification'])); // First section open by default
 
+  //--- handle this in settings/preferences later...
+  datePickerFormat       = signal<'dd-mm-yyyy' | 'dd/mm/yyyy' | 'yyyy-mm-dd' | 'yyyy/mm/dd'>('dd/mm/yyyy');
+  datePickerWeekStartDay = signal<'sunday' | 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday'>('monday');
+
   newProject = signal<Partial<Project>>({
     name: '',
     location: '',
@@ -117,8 +128,8 @@ export class ProjectsComponent implements OnInit {
     budget: 0,
     spent: 0,
     completion: 0,
-    startDate: '',
-    estimatedCompletion: '',
+    startDate: undefined,
+    estimatedCompletion: undefined,
     company: '',
     shippingCountry: 'Canada',
     additionalCountry: 'Canada',
@@ -184,20 +195,20 @@ export class ProjectsComponent implements OnInit {
   // Project type options for select dropdown
   projectTypeSelectOptions = [
     { value: '', label: 'Please select' },
-    { value: 'Pipe', label: 'Pipe' },
-    { value: 'Mechanical', label: 'Mechanical' },
-    { value: 'Fire Protection', label: 'Fire Protection' },
-    { value: 'HVAC', label: 'HVAC' },
-    { value: 'Plumbing', label: 'Plumbing' },
-    { value: 'Electrical', label: 'Electrical' },
-    { value: 'Structural', label: 'Structural' },
-    { value: 'Sheet Metal', label: 'Sheet Metal' },
-    { value: 'Ductwork', label: 'Ductwork' },
-    { value: 'Sprinkler', label: 'Sprinkler' },
-    { value: 'Commercial', label: 'Commercial' },
-    { value: 'Industrial', label: 'Industrial' },
-    { value: 'Residential', label: 'Residential' },
-    { value: 'Infrastructure', label: 'Infrastructure' },
+    { value: 'pipe', label: 'Pipe' },
+    { value: 'mechanical', label: 'Mechanical' },
+    { value: 'fire-protection', label: 'Fire Protection' },
+    { value: 'hvac', label: 'HVAC' },
+    { value: 'plumbing', label: 'Plumbing' },
+    { value: 'electrical', label: 'Electrical' },
+    { value: 'structural', label: 'Structural' },
+    { value: 'sheet-metal', label: 'Sheet Metal' },
+    { value: 'ductwork', label: 'Ductwork' },
+    { value: 'sprinkler', label: 'Sprinkler' },
+    { value: 'commercial', label: 'Commercial' },
+    { value: 'industrial', label: 'Industrial' },
+    { value: 'residential', label: 'Residential' },
+    { value: 'infrastructure', label: 'Infrastructure' },
   ];
 
   materialOptions: SelectOption[] = [
@@ -251,7 +262,8 @@ export class ProjectsComponent implements OnInit {
 
   constructor(
     public dataAccessFacade: DataAccessFacade,
-    private router: Router
+    private router: Router,
+	private modusWcDateFormatPipe: ModusWcDateFormatPipe
   ) {
     this.dataAccessFacade.resetSandboxMode(); // Disable sandbox (WIP/testing) mode
     this.dataAccessFacade.resetMockDataMode(); // Call real API endpoints (rather than mock data)
@@ -397,7 +409,7 @@ export class ProjectsComponent implements OnInit {
 
   toggleHideCompleted(): void {
     console.log('toggleHideCompleted - before:', this.hideCompleted());
-    this.hideCompleted.update(value => !value);
+    this.hideCompleted.update((value) => !value);
     console.log('toggleHideCompleted - after:', this.hideCompleted());
     this.applyFilters();
   }
@@ -412,13 +424,13 @@ export class ProjectsComponent implements OnInit {
 
   private applyFilters(): void {
     let filtered = this.projects();
-    
+
     console.log('applyFilters - start, total projects:', filtered.length);
     console.log('applyFilters - hideCompleted:', this.hideCompleted());
     console.log('applyFilters - ProjectStatus.Completed:', ProjectStatus.Completed);
-    
+
     // Log all project statuses
-    filtered.forEach(p => {
+    filtered.forEach((p) => {
       console.log(`Project: ${p.name}, Status: "${p.status}", Type: ${typeof p.status}`);
     });
 
@@ -563,13 +575,14 @@ export class ProjectsComponent implements OnInit {
     }).format(amount);
   }
 
-  formatDate(dateStr: string | undefined): string {
-    if (!dateStr) return 'N/A';
-    return new Intl.DateTimeFormat('en-US', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-    }).format(new Date(dateStr));
+  formatDate(date: Date | undefined): string {
+    return date
+      ? new Intl.DateTimeFormat('en-US', {
+          year: 'numeric',
+          month: 'short',
+          day: 'numeric',
+        }).format(new Date(date))
+      : 'N/A';
   }
 
   getStatusLabel(status: string | ProjectStatus): string {
@@ -636,6 +649,12 @@ export class ProjectsComponent implements OnInit {
     }
   }
 
+  getProjectTypeLabel(projectType: string | undefined): string {
+    if (!projectType) return '';
+    const option = this.projectTypeSelectOptions.find(opt => opt.value === projectType);
+    return option ? option.label : projectType;
+  }
+
   getProjectThumbnail(project: Project): string {
     // Return a placeholder gradient if no photo is available
     return `linear-gradient(135deg, ${project.color || '#0e416c'} 0%, ${this.darkenColor(project.color || '#0e416c')} 100%)`;
@@ -655,7 +674,11 @@ export class ProjectsComponent implements OnInit {
     }
 
     // Fallback to location field if no address fields
-    return project.location || 'No location specified';
+    if (project.location) {
+      const locationOption = this.locationOptions.find((opt) => opt.value === project.location);
+      if (locationOption) return locationOption.label;
+    }
+    return 'No location specified';
   }
 
   getTagColor(tag: string): string {
@@ -670,7 +693,7 @@ export class ProjectsComponent implements OnInit {
       '#f97316', // Orange
       '#14b8a6', // Teal
     ];
-    
+
     // Create a consistent hash from the tag string
     let hash = 0;
     for (let i = 0; i < tag.length; i++) {
@@ -729,8 +752,8 @@ export class ProjectsComponent implements OnInit {
       budget: 0,
       spent: 0,
       completion: 0,
-      startDate: '',
-      estimatedCompletion: '',
+      startDate: undefined,
+      estimatedCompletion: undefined,
       projectType: '',
       company: '',
       shippingCountry: 'Canada',
@@ -763,7 +786,7 @@ export class ProjectsComponent implements OnInit {
   }
 
   // Form field handlers
-  updateProjectField(field: string, value: string | number | boolean): void {
+  updateProjectField(field: string, value: string | number | boolean | Date | undefined): void {
     const current = this.newProject();
     const updated = {
       ...current,
@@ -843,11 +866,16 @@ export class ProjectsComponent implements OnInit {
   }
 
   onModusDateChange(field: string, event: any): void {
-    // inputChange event wraps native input event in detail property
-    // The actual value is on event.detail.target.value
-    const value = event.detail?.target?.value ?? event.target?.value ?? event.detail;
-    console.log('onModusDateChange:', field, value);
-    this.updateProjectField(field, value);
+
+	//--- formatted according to datePickerFormat
+	let dateInputValue: string = event.detail.target.value;
+
+	//--- convert from date picker format to ISO8601
+	let dateISO: string = this.modusWcDateFormatPipe.transform(dateInputValue, this.datePickerFormat(), 'iso8601');
+	this.updateProjectField(field, dateISO);
+
+	console.log('onModusDateChange:', dateInputValue, '->', dateISO);
+
   }
 
   onSelectChange(field: string, event: Event): void {
@@ -972,6 +1000,12 @@ export class ProjectsComponent implements OnInit {
     return this.validateForm();
   }
 
+  // Card click handler
+  onCardClick(card: ICard): void {
+    const project = this.projects().find((p) => p.id === card.id);
+    this.onProjectClick(project);
+  }
+
   // Navigate to project details
   onProjectClick(project: Project): void {
     const slug = projectNameToSlug(project.name);
@@ -983,21 +1017,50 @@ export class ProjectsComponent implements OnInit {
     }
   }
 
-  // Handle DataGrid row click
-  onDataGridRowClick(e: any): void {
-    if (e.data) {
-      this.onProjectClick(e.data);
-    }
-  }
-
   // View mode persistence
   private loadViewMode(): 'grid' | 'list' | 'table' {
     const saved = localStorage.getItem('fabui-projects-view-mode');
-    return (saved === 'list' || saved === 'grid' || saved === 'table') ? saved as 'grid' | 'list' | 'table' : 'grid';
+    return saved === 'list' || saved === 'grid' || saved === 'table' ? (saved as 'grid' | 'list' | 'table') : 'grid';
   }
 
   private saveViewMode(mode: 'grid' | 'list' | 'table'): void {
     localStorage.setItem('fabui-projects-view-mode', mode);
   }
 
+  private mapProjectsToCards(projects: Project[]): ICard[] {
+    return projects.length > 0 ? projects.map(project => {
+      if(this.showEnhancedCards) {
+        return {
+          id: project.id,
+          name: project.name,
+          description: project.description,
+          number: project.number,
+          statusColor: this.getStatusColor(project.status),
+          statusText: this.getStatusLabel(project.status),
+          priorityColor: this.getPriorityColor(project.priority),
+          priorityText: this.getPriorityLabel(project.priority),
+          location: this.getProjectAddress(project),
+          teamSize: project.teamSize,
+          materialType: project.materialType,
+          estimatedCompletion: this.formatDate(project.estimatedCompletion instanceof Date ? project.estimatedCompletion : undefined),
+          actualCompletion: this.formatDate(project.actualCompletion instanceof Date ? project.actualCompletion : undefined),
+          completion: project.completion,
+          cardPhoto: project.projectPhoto,
+          color: project.color,
+          generalContractor: project.generalContractor,
+          type: this.getProjectTypeLabel(project.projectType),
+          tags: project.tags,
+          cardThumbnail: this.getProjectThumbnail(project)
+        };
+      } else {
+        return {
+          id: project.id,
+          name: project.name,
+          location: project.location,
+          statusText: project.status,
+          statusColor: this.getStatusColor(project.status),
+        };
+      }
+    }) : [];
+  }
 }
