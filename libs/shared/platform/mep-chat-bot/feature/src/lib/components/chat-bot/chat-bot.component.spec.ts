@@ -157,7 +157,7 @@ describe('ChatBotComponent', () => {
         name: 'startConversation',
         locale: 'en',
         localTimezone: expect.any(String),
-        value: { userName: 'Tester', email: 'a@b.com', applicationName: 'TestApp' }
+        value: { userName: 'Tester', email: 'a@b.com', product: 'TestApp' }
       });
     });
 
@@ -179,7 +179,7 @@ describe('ChatBotComponent', () => {
         name: 'startConversation',
         locale: 'en',
         localTimezone: expect.any(String),
-        value: { userName: 'Tester', email: 'test@test.com', applicationName: 'TestApp' }
+        value: { userName: 'Tester', email: 'test@test.com', product: 'TestApp' }
       });
     
       expect(consoleSpy).toHaveBeenCalledWith('Error posting startConversation event:', error);

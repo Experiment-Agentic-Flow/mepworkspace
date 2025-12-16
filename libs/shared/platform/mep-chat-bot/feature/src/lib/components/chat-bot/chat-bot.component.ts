@@ -112,7 +112,7 @@ export class ChatBotComponent implements OnInit, OnDestroy {
           name: 'startConversation',
           locale: 'en',
           localTimezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-          value: { userName: name, email: email, applicationName: this.applicationName() },
+          value: { userName: name, email: email, product: this.applicationName() },
         })
         .subscribe({
           next: () => this.chatBotApi.sessionStarted(),
