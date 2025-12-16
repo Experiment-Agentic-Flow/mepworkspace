@@ -192,34 +192,14 @@ The PRD generation workflow includes multiple validation checkpoints to ensure q
 3. **PRD Writer Quality Gates**: Enforces mandatory sections (Security Analysis, Testing Strategy, Acceptance Criteria) and checks for testable criteria.
 4. **Angular Reviewer Validation** (Step 6): Runs automated quality checks on generated PRD, scoring completeness, technical accuracy, architecture compliance, security, and testing coverage.
 
-### Testing Recommendations
+### Validation Checkpoints
 
-To ensure the agent workflow behaves as expected and prevents regressions:
-
-**Golden Test Cases**: Create a suite of reference Jira tickets with known characteristics:
-- `TEST-EPIC-001`: Sample Epic with child stories (tests Epic routing, suggested children generation)
-- `TEST-SPIKE-001`: Research spike (tests Spike routing, timebox validation, local-only pushPolicy)
-- `TEST-STORY-001`: Standard user story (tests default routing, NgRx state management planning)
-- `TEST-STORY-002`: UI-only component story (tests signals over NgRx, standalone component patterns)
-- `TEST-SECURITY-001`: Feature with sensitive data handling (tests Security Analysis section completeness)
-
-**Expected Outputs**: For each golden test case, maintain reference PRD files showing:
-- Correct filename pattern (`PRD-{KEY}-{Type}.md`)
-- Required sections present and properly populated
-- Appropriate technical recommendations (signals vs NgRx, library structure, security mitigations)
-- Quality score thresholds met (≥80 for production-ready)
-
-**Validation Checks**:
-- **Structure**: PRD contains all mandatory sections from the template
-- **Content**: Security threats identified and mitigations proposed for each test scenario
-- **Routing**: Correct agent variant selected based on issue type (Epic/Spike/Story)
-- **pushPolicy**: Spike branches created locally unless `--push` flag provided
-- **Quality Score**: Angular Reviewer scoring aligns with expected ranges for each test case
-
-**Regression Prevention**:
-- Document breaking changes to agent templates or instructions
-- Re-run golden tests when modifying agent files or PRD templates
-- Track quality score trends across test runs to detect degradation
+The workflow includes self-validation at key decision points:
+- **Epic routing**: Uses epic-specific agents and generates suggested children section when `--create-children` flag provided
+- **Spike routing**: Applies timebox validation and uses confirm push policy by default
+- **Story/Task routing**: Applies default agents with NgRx planning for state-heavy features, signals for local UI state
+- **Security Analysis**: Identifies threats and mitigations for features handling user input or sensitive data
+- **Quality Scoring**: Angular Reviewer validates completeness (≥80 for production-ready, 60-79 requires iteration, <60 requires human review)
 
 **Manual Review Triggers**:
 - Any PRD with quality score <60 requires human review before acceptance
