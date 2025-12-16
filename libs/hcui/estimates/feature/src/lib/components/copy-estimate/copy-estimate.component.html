@@ -52,8 +52,8 @@
               <div class="form-group">
                 <input
                   type="checkbox"
-                  formControlName="duplicateAll"
-                  id="duplicateAll"
+                  [formControlName]="duplicateAll"
+                  [id]="duplicateAll"
                   class="theme-checkbox"
                   (change)="onDuplicateAll()"
                   [indeterminate]="isPartiallyChecked"

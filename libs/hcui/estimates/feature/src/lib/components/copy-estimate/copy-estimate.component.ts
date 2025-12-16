@@ -49,6 +49,7 @@ export class CopyEstimateComponent {
     { controlId: 'duplicateTakeoffs', labelKey: 'mepEstimates.estimates.duplicateEstimateOptions.duplicateTakeoffs' },
     { controlId: 'duplicateCloseout', labelKey: 'mepEstimates.estimates.duplicateEstimateOptions.duplicateCloseout' },
   ];
+  readonly duplicateAll = 'duplicateAll';
 
   constructor(
     private formBuilder: FormBuilder,
@@ -90,7 +91,7 @@ export class CopyEstimateComponent {
   }
 
   onDuplicateAll() {
-    if (this.duplicateEstimateForm.get('duplicateAll').value === true) {
+    if (this.duplicateEstimateForm.get(this.duplicateAll).value === true) {
       this.setCheckboxesOptions(true);
       this.isPartiallyChecked = false;
     } else {
@@ -107,7 +108,7 @@ export class CopyEstimateComponent {
     const anyChecked = checkedStates.some((checked) => checked);
 
     this.isPartiallyChecked = anyChecked && !allChecked;
-    this.duplicateEstimateForm.get('duplicateAll')?.setValue(allChecked);
+    this.duplicateEstimateForm.get(this.duplicateAll)?.setValue(allChecked);
   }
 
   onSubmit(): void {
@@ -139,7 +140,7 @@ export class CopyEstimateComponent {
   private mapViewModelToFormFields() {
     this.setControlValue('estimateName', this.duplicateEstimate().name);
     this.setControlValue('id', this.duplicateEstimate().id);
-    this.setControlValue('duplicateAll', true);
+    this.setControlValue(this.duplicateAll, true);
     this.setCheckboxesOptions(true);
   }
 
