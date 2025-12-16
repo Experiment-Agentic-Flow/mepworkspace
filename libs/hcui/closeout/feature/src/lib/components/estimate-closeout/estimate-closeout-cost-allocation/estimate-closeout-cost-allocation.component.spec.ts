@@ -7,7 +7,7 @@ describe('EstimateCloseoutCostAllocationComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [EstimateCloseoutCostAllocationComponent]
+      imports: [EstimateCloseoutCostAllocationComponent]
     })
     .compileComponents();
     
