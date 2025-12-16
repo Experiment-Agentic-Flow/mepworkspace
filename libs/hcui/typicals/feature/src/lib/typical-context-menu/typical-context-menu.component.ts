@@ -1,10 +1,18 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output, ViewChild, inject } from '@angular/core';
+import {
+  ChangeDetectorRef,
+  Component,
+  EventEmitter,
+  Input,
+  Output,
+  ViewChild,
+  inject,
+} from '@angular/core';
 import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoModule } from '@jsverse/transloco';
 import { DxListComponent, DxListModule, DxTooltipModule } from 'devextreme-angular';
 import { Observable } from 'rxjs';
 import DataSource from 'devextreme/data/data_source';
-import { TypicalsFacade, TypicalsService } from '@hcworkspace/hcui/typicals/data-access';
+import { TypicalsService } from '@hcworkspace/hcui/typicals/data-access';
 import { featureScopeFactory } from '../transloco.scope';
 
 /**
@@ -17,7 +25,6 @@ import { featureScopeFactory } from '../transloco.scope';
   templateUrl: './typical-context-menu.component.html',
   styleUrls: ['./typical-context-menu.component.scss'],
   standalone: true,
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule, DxListModule, DxTooltipModule, TranslocoDirective, TranslocoModule],
   providers: [
     {
@@ -54,23 +61,28 @@ export class TypicalContextMenuComponent {
   @Output() createNewTypical = new EventEmitter<{ itemIds: string[] }>();
 
   existingTypicalItems?: DataSource;
+  private isDataLoaded = false;
 
   private typicalsService = inject(TypicalsService);
-  private typicalsFacade = inject(TypicalsFacade);
+  private cdr = inject(ChangeDetectorRef);
 
   /**
-   * Initialize the typical list data source.
-   * Called when component is rendered in context menu.
+   * Lazy load typicals data when parent menu item is hovered.
+   * This public method can be called from the parent context menu.
    */
-  ngOnInit(): void {
-    this.loadTypicals();
-  }
+  loadData(): void {
+    if (this.isDataLoaded) {
+        return;
+    }
 
-  /**
-   * Load existing typicals from the service
-   */
-  loadTypicals(): void {
     this.existingTypicalItems = this.typicalsService.getDataSourceConfiguration(this.existingTypicalItems);
+    if (this.existingTypicalItems) {
+      this.existingTypicalItems.load()
+        .then(() => {
+          this.isDataLoaded = true;
+          this.cdr.detectChanges();
+        })
+    }
   }
 
   /**

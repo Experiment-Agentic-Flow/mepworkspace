@@ -59,6 +59,22 @@ export class MepGridContextMenuComponent<T> implements AfterViewInit, OnDestroy 
     event.stopPropagation();
   }
 
+  onSubmenuParentHover(menuItem: MepGridContextMenu<T>): void {
+    // Trigger data loading in custom components when parent menu item 'menuTypicals' is hovered
+    if (menuItem.items && menuItem.items.length > 0 && menuItem.id === 'menuTypicals') {
+      const submenuItem =  menuItem.items[0];
+        if (submenuItem.customComponent) {
+          // Find the corresponding component instance and call loadData
+          const componentRef = this.componentRefs.find(ref => {
+            return ref.instance.constructor === submenuItem.customComponent;
+          });
+          if (componentRef?.instance?.loadData) {
+            componentRef.instance.loadData();
+          }
+        }
+    }
+  }
+
   /**
    * Dynamically load custom components into their containers.
    * Note: Only custom components are supported as submenu items.
