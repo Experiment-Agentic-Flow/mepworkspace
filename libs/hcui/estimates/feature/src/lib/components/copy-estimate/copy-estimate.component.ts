@@ -39,7 +39,7 @@ export class CopyEstimateComponent {
 
   @ViewChild('estimateName') estimateNameInput: ElementRef;
   duplicateEstimateForm: FormGroup;
-  isTruEst_DuplicateEstimateWithOptions: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
+  readonly isTruEst_DuplicateEstimateWithOptions: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
     FeatureFlags.TruEst_DuplicateEstimateWithOptions
   );
 
@@ -91,11 +91,10 @@ export class CopyEstimateComponent {
   }
 
   onDuplicateAll() {
-    if (this.duplicateEstimateForm.get(this.duplicateAll).value === true) {
-      this.setCheckboxesOptions(true);
+    const duplicateAll = this.duplicateEstimateForm.get('duplicateAll').value === true;
+    this.setCheckboxesOptions(duplicateAll);
+    if (duplicateAll === true) {
       this.isPartiallyChecked = false;
-    } else {
-      this.setCheckboxesOptions(false);
     }
   }
 
