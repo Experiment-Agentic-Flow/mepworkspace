@@ -146,6 +146,24 @@ Important: The workflow MUST produce exactly one PRD file placed in the reposito
 
 **Note**: All Jira operations use the `mcp-atlassian` MCP server. Ensure the MCP server is properly configured before running this workflow. User confirmation is **always required** for Jira updates (attachments and comments).
 
+Prerequisite: The Jira agent requires the `mcp-atlassian` server to be running. See https://github.com/sooperset/mcp-atlassian/.
+
+- Start locally via Docker:
+
+    ```bash
+    docker run --rm -i -p 9000:9000 --env-file ~/.mcp-atlassian.env \
+        ghcr.io/sooperset/mcp-atlassian:0.11.9 \
+        --transport streamable-http --port 9000 -v
+    ```
+
+- Configure VS Code MCP client (`.vscode/mcp.json`) with only this server entry:
+
+    ```jsonc
+    "mcp-atlassian": {
+        "url": "http://localhost:9000/mcp/"
+    }
+    ```
+
 ---
 
 ### Step 6: Validation
