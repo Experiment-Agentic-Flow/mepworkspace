@@ -61,27 +61,19 @@ export class TypicalContextMenuComponent {
   @Output() createNewTypical = new EventEmitter<{ itemIds: string[] }>();
 
   existingTypicalItems?: DataSource;
-  private isDataLoaded = false;
 
   private typicalsService = inject(TypicalsService);
   private cdr = inject(ChangeDetectorRef);
 
-  /**
-   * Lazy load typicals data when parent menu item is hovered.
-   * This public method can be called from the parent context menu.
-   */
-  loadData(): void {
-    if (this.isDataLoaded) {
-        return;
-    }
-
+  ngOnInit(): void {
     this.existingTypicalItems = this.typicalsService.getDataSourceConfiguration(this.existingTypicalItems);
+  }
+
+  ngAfterViewInit(): void {
     if (this.existingTypicalItems) {
-      this.existingTypicalItems.load()
-        .then(() => {
-          this.isDataLoaded = true;
-          this.cdr.detectChanges();
-        })
+      this.existingTypicalItems.load().then(() => {
+        this.cdr.detectChanges();
+      });
     }
   }
 
