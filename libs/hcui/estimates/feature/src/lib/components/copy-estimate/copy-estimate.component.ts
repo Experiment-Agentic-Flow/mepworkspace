@@ -1,4 +1,4 @@
-import { Component, ElementRef, input, Input, output, Signal, ViewChild } from '@angular/core';
+import { Component, ElementRef, inject, input, Input, output, Signal, ViewChild } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, FormsModule } from '@angular/forms';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { CommonModule } from '@angular/common';
@@ -29,6 +29,10 @@ import { FeatureFlags } from '../../../../../estimates-flags';
   ],
 })
 export class CopyEstimateComponent {
+  private readonly formBuilder = inject(FormBuilder);
+  private readonly estimateFacade = inject(HcuiEstimatesFacade);
+  private readonly featureFlagsApi = inject(FeatureFlagsApi);
+
   @Input() isPopUpVisible: boolean;
   duplicateEstimate = input<EstimateInfo>();
   close = output<boolean>();
@@ -51,11 +55,7 @@ export class CopyEstimateComponent {
   ];
   readonly duplicateAll = 'duplicateAll';
 
-  constructor(
-    private formBuilder: FormBuilder,
-    private estimateFacade: HcuiEstimatesFacade,
-    private featureFlagsApi: FeatureFlagsApi
-  ) {
+  constructor() {
     this.estimateFacade.isCopyEstimateWithTakeoffSuccess$
       .pipe(takeUntilDestroyed())
       .subscribe((isActionResultSuccessfull) => {
