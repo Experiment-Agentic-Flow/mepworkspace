@@ -1,5 +1,5 @@
 ﻿import { Injectable } from '@angular/core';
-import { AnnotationGroup, UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { Drawing, DrawingOverlay, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { ExportDrawingOptions } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { FabricObject } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
@@ -198,11 +198,7 @@ export class ExportProcessor {
     }
     this.decoration.bindObjectDecorations(annotationObjects, drawing.scale);
 
-    const legendObject = await this.legendProcessor.generateActiveLegendOnCanvas(
-      drawing,
-      annotationObjects as UngroupedAnnotation[],
-      canvas
-    );
+    const legendObject = await this.legendProcessor.generateActiveLegendOnCanvas(drawing, annotationGroups, canvas);
     const allObjects: FabricObject[] = annotationObjects;
     if (legendObject) {
       allObjects.push(legendObject);

@@ -19,7 +19,7 @@ export const getAiDesignationsNoResultsFound = createAction(
 
 export const getAiDesignationsSuccess = createAction(
   '[AI Designations] Get AI Designations Success',
-  props<{ listName: string }>()
+  props<{ listName: string, scheduleId?: string }>()
 );
 
 export const orchestrateGetAiDesignations = createAction(

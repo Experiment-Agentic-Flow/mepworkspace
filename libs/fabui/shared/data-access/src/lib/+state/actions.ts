@@ -22,3 +22,7 @@ export const getTasksFailure = createAction('[DataAccess] Get Tasks Failure', pr
 export const createProject = createAction('[DataAccess] Create Project', props<{ project: Partial<Project> }>());
 export const createProjectSuccess = createAction('[DataAccess] Create Project Success', props<{ project: Project }>());
 export const createProjectFailure = createAction('[DataAccess] Create Project Failure', props<{ error: any }>());
+
+export const deleteProject = createAction('[DataAccess] Delete Project', props<{ project: Project }>());
+export const deleteProjectSuccess = createAction('[DataAccess] Delete Project Success', props<{ project: Project }>());
+export const deleteProjectFailure = createAction('[DataAccess] Delete Project Failure', props<{ error: any }>());

@@ -187,11 +187,23 @@
       }
     }
   },
+  "selectionRectangleButtons": {
+    "cancel": "Annuleren",
+    "confirm": "Bevestigen"
+  },
   "endPoint": {
     "endPointName": "Eindpuntnaam",
     "namePlaceholder": "Eindpuntnaam invoeren",
     "nameRequired": "Eindpuntnaam is vereist",
     "cancelButton": "Annuleren",
     "confirmButton": "Bevestigen"
+  },
+  "autoBranchingRoutes": {
+    "chooseRoute": "Kies route",
+    "ignorePathways": "Negeer paden",
+    "orthogonalRoute": "Orthogonale route",
+    "directRoute": "Directe route",
+    "multipleRoutes": "Meerdere routes",
+    "orthogonalRoutes": "Orthogonale routes"
   }
 }

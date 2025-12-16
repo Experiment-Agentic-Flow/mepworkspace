@@ -38,6 +38,7 @@ Examples:
   | regionIndustry |
   | USElec         |
 
+@p1
 Scenario: Replace Multiple Instance Length based Item Library item with Length based Custom item
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a length based item

@@ -184,5 +184,13 @@
         "splitSelectADifferentPoint": "Um einen Aufteilungsvorgang abzuschliessen, wählen Sie bitte einen anderen Punkt als den, mit dem der Aufteilungsvorgang eingeleitet wurde"
       }
     }
+  },
+  "autoBranchingRoutes": {
+    "chooseRoute": "[Choose route]",
+    "ignorePathways": "[Ignore pathways]",
+    "orthogonalRoute": "[Orthogonal route]",
+    "directRoute": "[Direct route]",
+    "multipleRoutes": "[Multiple Routes]",
+    "orthogonalRoutes": "[Orthogonal Routes]"
   }
 }
