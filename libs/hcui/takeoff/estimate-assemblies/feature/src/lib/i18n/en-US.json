@@ -5,10 +5,15 @@
   "grid": {
     "source": "Source",
     "itemDescription": "Assembly Description",
+    "assemblyType": "Takeoff Type",
     "creationDate": "Created Date",
     "modificationDate": "Modified Date",
     "noData": "No data",
     "noDataText": "There are no items to display."
+  },
+  "assemblyType": {
+    "count": "Count",
+    "length": "Length"
   },
   "estimateAssembly": {
     "takeoff": "Takeoff",

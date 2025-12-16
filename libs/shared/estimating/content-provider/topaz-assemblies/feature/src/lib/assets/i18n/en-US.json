@@ -1,6 +1,12 @@
 {
   "columns": {
-    "name": "Assembly Description"
+    "name": "Assembly Description",
+    "assemblyType": "Takeoff Type"
+  },
+  "assemblyType": {
+    "count": "Count",
+    "length": "Length",
+    "lengthAndCount": "Length & Count"
   },
   "detailsColumns": {
     "productName": "Item Description",

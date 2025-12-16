@@ -1,18 +1,14 @@
 import { Inject, Injectable } from '@angular/core';
-import { ProviderScope, TranslocoService, TRANSLOCO_SCOPE } from '@jsverse/transloco';
+import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
+import { createColumnOptions, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { ProviderScope, TRANSLOCO_SCOPE, TranslocoService } from '@jsverse/transloco';
 import { forkJoin, Observable } from 'rxjs';
 import { map, take } from 'rxjs/operators';
 import { featureScopeName } from '../../transloco.scope';
-import { MEPColumnOptions, createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 
 @Injectable({ providedIn: 'root' })
 export class ColumnFactory {
   private translationScope: ProviderScope | undefined;
-  static columns = [
-    createColumnOptions({
-      dataField: 'name',
-    }),
-  ];
 
   constructor(
     private translocoService: TranslocoService,
@@ -22,17 +18,37 @@ export class ColumnFactory {
   }
 
   getColumns(): Observable<MEPColumnOptions[]> {
-    const translatedColumns = this.providerColumns.map((column) => {
+    const providerColumns = [
+      createColumnOptions({
+        dataField: 'name',
+      }),
+      createColumnOptions({
+        dataField: 'assemblyType',
+        width: '25%',
+        visible: true,
+        customizeText: (cellInfo) => {
+          const assemblyType = cellInfo.value;
+          switch (assemblyType) {
+            case AssemblyType.Count: // AssemblyType.Count
+              return this.translocoService.translate(`${this.translationScope.scope}.designation.assemblyType.count`);
+            case AssemblyType.Length: // AssemblyType.Length
+              return this.translocoService.translate(`${this.translationScope.scope}.designation.assemblyType.length`);
+            case AssemblyType.LengthAndCount: // AssemblyType.LengthAndCount
+              return this.translocoService.translate(`${this.translationScope.scope}.designation.assemblyType.countAndLength`);
+            default:
+              return assemblyType?.toString() || '';
+          }
+        },
+      }),
+    ];
+
+    const translatedColumns = providerColumns.map((column) => {
       return this.translocoService.selectTranslate(`columns.${column.dataField}`, {}, this.translationScope).pipe(
-        map((translatedCaption) => ({ ...column, caption: translatedCaption } as MEPColumnOptions)),
+        map((translatedCaption) => ({ ...column, caption: translatedCaption }) as MEPColumnOptions),
         take(1)
       );
     });
 
     return forkJoin(translatedColumns);
-  }
-  
-  get providerColumns(): MEPColumnOptions[] {
-    return [...ColumnFactory.columns];
   }
 }
