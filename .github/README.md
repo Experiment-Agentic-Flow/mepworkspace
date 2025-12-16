@@ -34,8 +34,6 @@ See referenced files for details.
 
 ---
 
-**Last Updated**: December 2025
-
 **Workspace Version**: Angular 20+, Nx 21.2.1
 
 **Maintainer**: MEP Workspace Team
