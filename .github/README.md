@@ -34,7 +34,7 @@ See referenced files for details.
 
 ---
 
-**Last Updated**: November 2025
+**Last Updated**: December 2025
 
 **Workspace Version**: Angular 20+, Nx 21.2.1
 

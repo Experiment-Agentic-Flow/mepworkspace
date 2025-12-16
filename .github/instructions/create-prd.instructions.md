@@ -42,11 +42,12 @@ The split between Epic/Spike and other tasks is **MANDATORY** and **NOT negotiab
 
 Flags accepted by Git Operator / CLI invocation:
 
-- `--push`: Explicitly allow remote push of created branches (required to push Spike branches; Epics/Stories default to push if repo policy allows).
+- `--push`: Skip confirmation and automatically push the created branch to remote. By default, user confirmation is required before pushing for all issue types.
 - `--create-children`: For Epics only — opt-in to *prepare* a machine-readable list of suggested child issues in the PRD output. This workflow will NOT automatically create Jira issues. Creating child issues requires a separate, explicit Jira operation performed by a human or a dedicated `jira-operator` with appropriate permissions.
 - `--dry-run`: Do not perform git or Jira writes; only generate PRD files locally and show planned actions.
 
-Note: Specialized Epic/Spike agents produce different PRD templates and filename patterns (e.g., PRD-{KEY}-Epic.md for Epics, PRD-{KEY}-Spike.md for Spikes). The Git Operator respects `pushPolicy` derived from the issue type (see Git Operator agent for details).
+Note: Specialized Epic/Spike agents produce different PRD templates and filename patterns (e.g., PRD-{KEY}-Epic.md for Epics, PRD-{KEY}-Spike.md for Spikes). The Git Operator uses `confirm` pushPolicy by default for all issue types:
+- **All Issue Types (Epic/Spike/Story/Task)**: Default `confirm` — branch and commit are created locally, then user is prompted to confirm before pushing to remote. Use `--push` flag to skip confirmation and push automatically.
 
 Important: The workflow MUST produce exactly one PRD file placed in the repository root (see "Mandatory Output File Policy" above). The filename and PRD template are chosen based on `issueType` as described in the routing table above.
 
@@ -135,15 +136,15 @@ Important: The workflow MUST produce exactly one PRD file placed in the reposito
 
 **Action**:
 
-1.  Attach the generated PRD file (the single file created in the repo root; filename depends on `issueType`) to the Jira ticket using `mcp-atlassian` tools:
-    - Use the appropriate MCP tool for adding attachments to Jira issues
-    - Provide the issue key and PRD file path
-2.  Add a comment to the Jira ticket with a link to the feature branch and a summary of the action:
-    - Use the `mcp-atlassian` comment creation tool
-    - Include branch URL, PRD summary, and quality metrics in the comment body
-3.  **User confirmation may be required** if Jira policy mandates it for updates or attachments.
+1.  **Request user confirmation** before performing any Jira operations. Present a summary of planned actions:
+    - Attachment: PRD file to be attached (filename and path)
+    - Comment: Summary of content to be added (branch URL, PRD summary, quality metrics)
+2.  If user confirms, proceed with Jira operations using `mcp-atlassian` tools:
+    - Attach the generated PRD file (the single file created in the repo root; filename depends on `issueType`)
+    - Add a comment to the Jira ticket with a link to the feature branch and a summary of the action
+3.  If user declines, skip Jira updates and provide manual instructions for attaching the PRD and adding comments.
 
-**Note**: All Jira operations use the `mcp-atlassian` MCP server. Ensure the MCP server is properly configured before running this workflow.
+**Note**: All Jira operations use the `mcp-atlassian` MCP server. Ensure the MCP server is properly configured before running this workflow. User confirmation is **always required** for Jira updates (attachments and comments).
 
 ---
 
@@ -162,11 +163,65 @@ Important: The workflow MUST produce exactly one PRD file placed in the reposito
 - If **Tech Researcher** cannot find referenced files, note this in the Technical Context.
 - If **Git/Jira** operations fail, provide manual instructions to the user.
 
+## Testing & Validation Strategy
+
+### Validation Approach
+
+The PRD generation workflow includes multiple validation checkpoints to ensure quality and correctness:
+
+1. **Jira Analyst Validation**: Verifies ticket exists, extracts required fields (summary, description, acceptance criteria), and ensures issue type is properly identified.
+2. **Tech Researcher Validation**: Confirms Nx project structure is correctly analyzed, affected components are identified, and Plan Agent output is successfully integrated.
+3. **PRD Writer Quality Gates**: Enforces mandatory sections (Security Analysis, Testing Strategy, Acceptance Criteria) and checks for testable criteria.
+4. **Angular Reviewer Validation** (Step 6): Runs automated quality checks on generated PRD, scoring completeness, technical accuracy, architecture compliance, security, and testing coverage.
+
+### Testing Recommendations
+
+To ensure the agent workflow behaves as expected and prevents regressions:
+
+**Golden Test Cases**: Create a suite of reference Jira tickets with known characteristics:
+- `TEST-EPIC-001`: Sample Epic with child stories (tests Epic routing, suggested children generation)
+- `TEST-SPIKE-001`: Research spike (tests Spike routing, timebox validation, local-only pushPolicy)
+- `TEST-STORY-001`: Standard user story (tests default routing, NgRx state management planning)
+- `TEST-STORY-002`: UI-only component story (tests signals over NgRx, standalone component patterns)
+- `TEST-SECURITY-001`: Feature with sensitive data handling (tests Security Analysis section completeness)
+
+**Expected Outputs**: For each golden test case, maintain reference PRD files showing:
+- Correct filename pattern (`PRD-{KEY}-{Type}.md`)
+- Required sections present and properly populated
+- Appropriate technical recommendations (signals vs NgRx, library structure, security mitigations)
+- Quality score thresholds met (≥80 for production-ready)
+
+**Validation Checks**:
+- **Structure**: PRD contains all mandatory sections from the template
+- **Content**: Security threats identified and mitigations proposed for each test scenario
+- **Routing**: Correct agent variant selected based on issue type (Epic/Spike/Story)
+- **pushPolicy**: Spike branches created locally unless `--push` flag provided
+- **Quality Score**: Angular Reviewer scoring aligns with expected ranges for each test case
+
+**Regression Prevention**:
+- Document breaking changes to agent templates or instructions
+- Re-run golden tests when modifying agent files or PRD templates
+- Track quality score trends across test runs to detect degradation
+
+**Manual Review Triggers**:
+- Any PRD with quality score <60 requires human review before acceptance
+- Security Analysis section with <3 identified threats for features handling user input
+- Missing Plan Agent output in Technical Context
+- Architectural violations flagged by Angular Reviewer
+
+### Continuous Improvement
+
+- Collect feedback on generated PRDs from developers during implementation
+- Track time-to-implementation metrics to measure PRD quality impact
+- Maintain a changelog of agent template modifications with rationale
+- Periodically audit PRD quality scores and adjust templates/prompts as needed
 
 ## User Interaction Policy
 
 - **No Confirmation for PRD Generation:** The PRD creation workflow is fully automated and MUST NOT prompt the user for confirmation during document generation steps (Steps 1–3).
-- **Confirmation for External Tools:** User confirmation MAY be required only when using external tools (e.g., git operations, Jira updates) in Steps 4 and 5. These steps should clearly indicate if confirmation is needed.
+- **Required Confirmation for External Operations:** User confirmation is **always required** for:
+  - **Git Push Operations (Step 4)**: After branch creation and local commit, user must confirm before pushing to remote (unless `--push` flag is provided to skip confirmation)
+  - **Jira Updates (Step 5)**: Before adding attachments or comments to Jira tickets, user must review and confirm the planned actions
 - **Error Reporting:** If an external tool operation cannot be completed non-interactively (e.g., merge conflict, missing credentials), the workflow MUST abort and report a clear error message describing the problem and manual steps to resolve it. Never prompt during document generation.
 - **Destructive Operations:** The workflow MUST NOT perform destructive git operations (force-push, reset --hard, etc.). If a destructive operation would be required, abort and surface the issue to the user with remediation guidance.
 
