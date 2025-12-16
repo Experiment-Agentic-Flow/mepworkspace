@@ -7,7 +7,7 @@ import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service
 import { UnitOfMeasureAndMetadata, UnitRepository, UnitType } from '@hcworkspace/ecui/shared/units/data-access';
 import { AutoCompleteComponent, InputLabelComponent, KeyboardEventKey, SuggestionSelection, TextInputComponent, TextInputErrorComponent, TextInputLogic, UnitSearchType } from '@hcworkspace/ecui/ui-common';
 import { UnitBase, UnitDto, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
-import { FormulaEngineManager } from '@hcworkspace/ecui/shared/estimates/feature';
+import { FormulaEngineManager } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { CompiledFormulaResult } from '@hcworkspace/ecui/shared/formula-engine/data-access';
 import { of } from 'rxjs';
 

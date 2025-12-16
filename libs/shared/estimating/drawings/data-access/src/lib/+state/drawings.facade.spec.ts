@@ -33,7 +33,6 @@ import {
   dismissFailedConversionSummary,
   editDrawingMatrix,
   editDrawingNameAndNumber,
-  editDrawingOrder,
   editDrawingRotation,
   editDrawingScale,
   editDrawingStatus,
@@ -646,18 +645,6 @@ describe('DrawingsFacade', () => {
           oldVersionText: 'old versionText',
         })
       );
-    });
-  });
-
-  describe('editDrawingOrder', () => {
-    it('should dispatch an editDrawingOrder action', () => {
-      const mockStore = TestBed.inject(Store);
-      mockStore.dispatch = jest.fn().mockName('dispatch');
-      const subject = TestBed.inject(DrawingsFacade);
-
-      subject.editDrawingOrder('drawing-id', 2, 1);
-
-      expect(mockStore.dispatch).toHaveBeenCalledWith(editDrawingOrder({ id: 'drawing-id', newValue: 2, oldValue: 1 }));
     });
   });
 

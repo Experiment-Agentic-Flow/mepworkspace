@@ -104,7 +104,6 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   scalesMenuData: { id: string; text: string; scale: Scale }[] = [];
   selectAll = false;
   selectedEstimateId: string;
-  private selectedEstimateName: string;
   expandedRows = [];
   selectedDrawingsForLinking: Drawing[] = [];
   isProgressDialogVisible = false;
@@ -255,7 +254,6 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
 
     this.estimatesApi.selectedEstimate$.pipe(take(1)).subscribe((selectedEstimate) => {
       this.selectedEstimateId = selectedEstimate.id;
-      this.selectedEstimateName = selectedEstimate.name;
     });
 
     this.versionDrawingsFacade.requestsInProgress$
@@ -440,12 +438,39 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
     this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.toolbarOptions.items = [
       {
+        ...defaultCustomHtmlToolbarItem,
+        id: 'drawing-conversion-summary',
+        htmlTemplateRef: this.drawingConversionSummary,
+      },
+      {
+        ...defaultCustomHtmlToolbarItem,
+        id: 'drawings-being-converted-status',
+        htmlTemplateRef: this.drawingsConvertedProgress,
+      },
+      {
+        ...defaultCustomButtonToolbarItem,
+        id: 'versionDrawingsMenuButton',
+        dataProductId: 'versionDrawingsGridToolbarButton',
+        tooltipText: this.translocoService.translate(`${featureScopeName}.newDrawingList.versionDrawings`),
+        imageSrc: 'assets/estimation/images/version-drawings.svg',
+        itemClicked: () => {
+          this.isVersionDrawingsModalVisible = true;
+        },
+      },
+      {
         ...defaultCustomButtonToolbarItem,
         id: 'setScaleOnDrawingsMenuButton',
         dataProductId: 'setScaleOnDrawingsGridToolbarButton',
         disableItem$: this.noDigitalDrawingsSelected$,
         tooltipText: this.translocoService.translate(`${featureScopeName}.newDrawingList.setScale`),
-        templateCssClass: 'ticons-scale',
+        imageSrc: 'assets/estimation/images/icon-scale.svg',
+      },
+      {
+        ...defaultCustomButtonToolbarItem,
+        id: 'connectDrawingsSyncMenuButton',
+        dataProductId: 'connectDrawingsSyncMenuButton',
+        disableItem$: this.addDrawingsMode$.pipe(map((mode) => mode !== AddDrawingsMode.AddDrawings)),
+        imageSrc: 'assets/estimation/images/connect-square-icon.svg',
       },
       {
         ...defaultCustomButtonToolbarItem,
@@ -465,44 +490,19 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
         itemClicked: (_) => this.deleteDrawings(),
       },
       this.getDrawingUploadToolbarItem(),
-    ];
-
-    this.gridOptions.toolbarOptions.items.push({
-      ...defaultCustomHtmlToolbarItem,
-      location: 'before',
-      id: this.connectDropdownToolbarItemId,
-      htmlTemplateRef: this.connectFoldersDropdown,
-    });
-
-    this.gridOptions.toolbarOptions.items.push({
-      ...defaultCustomHtmlToolbarItem,
-      location: 'before',
-      id: this.totalDrawingsItemId,
-      htmlTemplateRef: this.totalDrawings,
-    });
-
-    this.gridOptions.toolbarOptions.items.unshift({
-      ...defaultCustomButtonToolbarItem,
-      id: 'versionDrawingsMenuButton',
-      dataProductId: 'versionDrawingsGridToolbarButton',
-      tooltipText: this.translocoService.translate(`${featureScopeName}.newDrawingList.versionDrawings`),
-      imageSrc: 'assets/estimation/images/version-drawings.svg',
-      itemClicked: () => {
-        this.isVersionDrawingsModalVisible = true;
+      {
+        ...defaultCustomHtmlToolbarItem,
+        location: 'before',
+        id: this.connectDropdownToolbarItemId,
+        htmlTemplateRef: this.connectFoldersDropdown,
       },
-    });
-
-    this.gridOptions.toolbarOptions.items.unshift({
-      ...defaultCustomHtmlToolbarItem,
-      id: 'drawings-being-converted-status',
-      htmlTemplateRef: this.drawingsConvertedProgress,
-    });
-
-    this.gridOptions.toolbarOptions.items.unshift({
-      ...defaultCustomHtmlToolbarItem,
-      id: 'drawing-conversion-summary',
-      htmlTemplateRef: this.drawingConversionSummary,
-    });
+      {
+        ...defaultCustomHtmlToolbarItem,
+        location: 'before',
+        id: this.totalDrawingsItemId,
+        htmlTemplateRef: this.totalDrawings,
+      },
+    ];
 
     if (
       this.sharedGraphicalTakeoffFeatures.aiTakeoffReceptacles() ||
@@ -805,7 +805,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
     this.isDialogVisible = visible;
   }
 
-  onItemRendered(e) {
+  onScalesMenuItemRendered(e) {
     //Ref: https://supportcenter.devexpress.com/ticket/details/t964992/contextmenu-unable-to-add-scrollbar-for-a-long-context-menu
     const el = e.itemElement.closest('.dx-submenu');
 

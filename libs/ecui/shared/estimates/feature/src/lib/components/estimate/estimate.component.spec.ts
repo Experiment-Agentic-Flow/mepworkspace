@@ -7,7 +7,7 @@ import { StoreModule, Store } from '@ngrx/store';
 import { WjFlexGrid, WjFlexGridColumn, WjFlexGridCellTemplate } from '@mescius/wijmo.angular2.grid';
 import { WjMenu, WjContextMenu } from '@mescius/wijmo.angular2.input';
 import { TranslocoTestingModule, TranslocoService } from '@jsverse/transloco';
-import { EMPTY, Observable, of, Subject, throwError } from 'rxjs';
+import { EMPTY, of, Subject, throwError } from 'rxjs';
 import { MockComponent, MockService } from 'ng-mocks';
 import { PassModel, PassValueModel } from '@hcworkspace/ecui/shared/estimates/model';
 import { EstimateComponent, PtbItemNames } from './estimate.component';
@@ -51,8 +51,9 @@ import {
   WbsLoadSaveServiceStub,
   WbsLoadSaveService
 } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
-import { SnackbarEntryMessageType, TestHelper, ViewRecGroupType, ViewTableRowsChangedReason } from '@hcworkspace/ecui/ui-common';
-import { FormulaRepository, AssemblyFormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
+import { SnackbarEntryMessageType, TestHelper, ViewRecGroupType } from '@hcworkspace/ecui/ui-common';
+import { FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
+import { AssemblyFormulaRepository } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { UnitDto, UnitTypeDto } from '@hcworkspace/ecui/shared/units/data-access';
 import { CostType, EstimateChangeNotifier, EstimateInfo, EstimateItemGroupRow, ItemExplorerComponent, ModalAdapterIds, SharedEstimatesFeatureModule, TypeId } from '@hcworkspace/ecui/shared/estimates/feature';
 import {
@@ -93,7 +94,6 @@ import { WbsType } from '../../data/WbsType';
 import { WbsItem } from '../../data/WbsItem';
 
 import { estWbsAlterTests } from './est-wbs-alt.spec';
-import { AssemblyFormulaRepositoryStub } from '@hcworkspace/ecui/shared/formulas/data-access-testing';
 import { CostLibraryAssemblyServiceStub } from '@hcworkspace/ecui/shared/cost-library/data-access-testing';
 import { CostLibrariesFacadeStub } from '@hcworkspace/ecui/shared/cost-library/data-access-testing';
 import { CostTypeServiceStub } from '@hcworkspace/ecui/shared/cost-types/data-access-testing';
@@ -275,6 +275,13 @@ export async function estCompBeforeEachAsync() {
     clearAssemblyError() { }
   };
 
+  const assemblyFormulaRepositoryStub = <any>{
+    getFormulas() { return of([]) },
+    getAssemblyFormulaById() { return of(undefined) },
+    getAssemblyMemberFormulaById() { return of(undefined) },
+    reset() {},
+  };
+
   const linkedMeasurementsServiceStub = <LinkedMeasurementsService> {
     getUpdatedValuesFromOneChangedMeasurement(estimateItems: Map<string, EstimateItem>, measurement: Measurement) {
       return of({ itemsWithOutOfSyncMeasurements: []});
@@ -376,7 +383,7 @@ export async function estCompBeforeEachAsync() {
       { provide: LinkedMeasurementsService, useFactory: () => linkedMeasurementsServiceStub },
       //{ provide: LabEqDbsFacade, useFactory: () => labEqDbsFacadeStub },
       LabEqDbsFacadeStub.provide(),
-      AssemblyFormulaRepositoryStub.provide(),
+      { provide: AssemblyFormulaRepository, useFactory: () => assemblyFormulaRepositoryStub },
       CostLibrariesFacadeStub.provide(),
       CostLibraryAssemblyServiceStub.provide(),
       CostTypeServiceStub.provide(),
