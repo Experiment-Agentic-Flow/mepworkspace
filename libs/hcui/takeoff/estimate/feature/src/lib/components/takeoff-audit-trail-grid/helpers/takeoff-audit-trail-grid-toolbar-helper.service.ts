@@ -210,7 +210,9 @@ export class TakeoffAuditTrailGridToolbarHelperService {
    * @returns true if link button should be disabled, false otherwise
    */
   isLinkButtonDisabled(rows: EstimateLineItem[]): boolean {
-    if (!rows || rows.length === 0) return true;
+    if (!rows || rows.length === 0) {
+      return true;
+    }
 
     return rows.length != 1 || !!rows[0].annotationGroupId || rows[0].catalog === Catalog.Typical;
   }
@@ -228,7 +230,9 @@ export class TakeoffAuditTrailGridToolbarHelperService {
    * @returns true if unlink button should be disabled, false otherwise
    */
   isUnlinkButtonDisabled(rows: EstimateLineItem[]): boolean {
-    if (!rows) return true;
+    if (!rows) {
+      return true;
+    }
 
     return (
       rows.length != 1 ||
@@ -250,9 +254,13 @@ export class TakeoffAuditTrailGridToolbarHelperService {
    * @returns true if link button should be visible, false otherwise
    */
   isLinkButtonVisible(rows: EstimateLineItem[], hasGraphicalTakeoff: boolean): boolean {
-    if (!hasGraphicalTakeoff) return false;
+    if (!hasGraphicalTakeoff) {
+      return false;
+    }
 
-    if (!rows || rows.length === 0) return true;
+    if (!rows || rows.length === 0) {
+      return true;
+    }
 
     const hasTypicals = rows.some((row) => row.catalog === Catalog.Typical);
     const hasUnlinked = rows.some((row) => !row.annotationGroupId && row.catalog !== Catalog.Typical);
@@ -273,9 +281,13 @@ export class TakeoffAuditTrailGridToolbarHelperService {
    * @returns true if unlink button should be visible, false otherwise
    */
   isUnlinkButtonVisible(rows: EstimateLineItem[], hasGraphicalTakeoff: boolean): boolean {
-    if (!hasGraphicalTakeoff) return false;
+    if (!hasGraphicalTakeoff) {
+      return false;
+    }
 
-    if (!rows || rows.length === 0) return false;
+    if (!rows || rows.length === 0) {
+      return false;
+    }
 
     return (
       (rows.length === 1 || rows.length > 1) &&
