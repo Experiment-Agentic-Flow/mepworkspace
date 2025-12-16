@@ -9,8 +9,11 @@
     padding-right: 0px;
     padding-top: 7px;
   }
-}
 
+  &.view-selector-disabled {
+    opacity: 0.5;
+  }
+}
 .view-name {
   padding-right: 14px;
   max-width: 100% !important;

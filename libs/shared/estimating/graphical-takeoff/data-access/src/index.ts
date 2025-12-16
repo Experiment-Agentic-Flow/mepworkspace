@@ -16,6 +16,7 @@ export * from './lib/framework/core/utilities.pattern';
 export * from './lib/framework/events/context-events.processor';
 export * from './lib/framework/events/context.processor';
 export * from './lib/framework/events/keyboard-events.handler';
+export * from './lib/framework/length-takeoff/length-takeoff.processor';
 export * from './lib/framework/renderers/point-style-renderer';
 export * from './lib/framework/renderers/svg-renderer';
 export * from './lib/services/export.service';
