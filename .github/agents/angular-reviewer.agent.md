@@ -145,10 +145,10 @@ Risk scoring: prioritizes review attention and merge readiness.
 
 **Rating Legend:**
 
-- 🟢 Green: No issues found
-- 🟡 Yellow: Minor issues, suggestions only
-- 🟠 Orange: Issues that should be addressed
-- 🔴 Red: Critical issues that must be fixed
+  🟢 Green: No issues found
+  🟡 Yellow: Minor issues, suggestions only
+  🟠 Orange: Issues that should be addressed
+  🔴 Red: Critical issues that must be fixed
 
 ### Detailed Findings
 
