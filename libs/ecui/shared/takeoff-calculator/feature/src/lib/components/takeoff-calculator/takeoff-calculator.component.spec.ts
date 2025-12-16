@@ -14,7 +14,6 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 import { StoreModule } from '@ngrx/store';
 import { EstimateItem, EstimateItemGroupRow } from '@hcworkspace/ecui/shared/estimates/feature';
 import { Pass, PassType, PassValue, PassTable } from '@hcworkspace/ecui/shared/estimates/feature';
-import { AssemblyFormulaRepositoryStub } from '@hcworkspace/ecui/shared/formulas/data-access-testing';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of, throwError } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
@@ -32,6 +31,7 @@ import { TakeoffVariable } from './takeoffVariable';
 import { FormulaSearchType } from '@hcworkspace/ecui/shared/components';
 import { Estimate } from '@hcworkspace/ecui/shared/estimates/feature';
 import { CanvasTool } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { AssemblyFormulaRepository } from '@hcworkspace/ecui/shared/cost-library/data-access';
 
 describe('TakeoffCalculatorComponent', () => {
   let component: TakeoffCalculatorComponent;
@@ -119,6 +119,13 @@ describe('TakeoffCalculatorComponent', () => {
       },
     };
 
+    const assemblyFormulaRepositoryStub = <any>{
+      getFormulas() { return of([]) },
+      getAssemblyFormulaById() { return of(undefined) },
+      getAssemblyMemberFormulaById() { return of(undefined) },
+      reset() {},
+    };
+
     const formulaEngineServiceStub = <any>{
       evaluateFormula() {
         return of([]);
@@ -193,7 +200,7 @@ describe('TakeoffCalculatorComponent', () => {
         { provide: SharedGraphicalTakeoffApi, useFactory: () => graphicalTakeoffApi },
         { provide: SnackbarService, useFactory: () => snackBarServiceStub },
         { provide: UnitRepository, useFactory: () => unitRepositoryStub },
-        AssemblyFormulaRepositoryStub.provide(),
+        { provide: AssemblyFormulaRepository, useFactory: () => assemblyFormulaRepositoryStub }
       ],
     }).compileComponents();
   });
@@ -414,6 +421,35 @@ describe('TakeoffCalculatorComponent', () => {
 
     component.getFormulaById(formula2.id).subscribe(formula => {
       expect(Formula.isAutoFormulaId(formula.id)).toBe(true);
+    });
+  });
+
+  it('should get formulas for existing pass via getFormulaById', (done: DoneFn) => {
+    const formulaId = Formula.composeAutoFormulaId('ft');
+    const expectedFormula = new Formula();
+    expectedFormula.id = formulaId;
+    expectedFormula.unit = 'ft';
+
+    const existingPass = new Pass(PassType.Add, 1);
+    existingPass.formulaId = formulaId;
+    existingPass.result.unit = 'ft';
+    const newPass = new Pass(PassType.New, 2);
+
+    const passTable = new PassTable();
+    passTable.passes = [existingPass, newPass];
+    passTable.currentPassIndex = 0;
+    component.passTable = passTable;
+
+    const getFormulaByIdSpy = spyOn(component, 'getFormulaById').and.returnValue(of(expectedFormula));
+
+    const estimateItem = new EstimateItem('estimate-id', 'item-id');
+    estimateItem.takeoffUnit = 'ft';
+
+    component.getFormulasFromRepository(estimateItem).subscribe((formulas) => {
+      expect(getFormulaByIdSpy).toHaveBeenCalledTimes(1);
+      expect(getFormulaByIdSpy).toHaveBeenCalledWith(formulaId);
+      expect(formulas).toEqual([expectedFormula]);
+      done();
     });
   });
 

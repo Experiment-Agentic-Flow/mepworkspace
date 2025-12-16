@@ -2,7 +2,7 @@ import { TranslocoService } from "@jsverse/transloco";
 import { Formula, FormulaMetaData, FormulaResult, Variable, VariableValue} from "@hcworkspace/ecui/shared/formulas/model";
 import { UnitWithCode } from "@hcworkspace/ecui/shared/units/data-access";
 import { ErrorMessageUtils, TwineException } from "@hcworkspace/ecui/utils-common";
-import { FormulaEngineManager } from '@hcworkspace/ecui/shared/estimates/feature';
+import { FormulaEngineManager } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { TakeoffCalculatorStatus } from "./takeoff-calculator.component";
 import { Subject } from "rxjs";
 import { HttpErrorResponse } from "@angular/common/http";

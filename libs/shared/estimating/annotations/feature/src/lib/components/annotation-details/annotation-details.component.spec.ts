@@ -1336,12 +1336,14 @@ describe('AnnotationDetailsComponent', () => {
         .spyOn(pathwayIntersectionHelper, 'getMeasurementsFollowingPathway')
         .mockReturnValue([followingGroup1, followingGroup2, followingGroup3]);
 
-      jest.spyOn(annotationQuantityProcessor, 'getGroupQuantities').mockImplementation((group: AnnotationGroup) => {
-        if (group.id === 'following-1') return { countedLength: 100 } as any;
-        if (group.id === 'following-2') return { countedLength: 200 } as any;
-        if (group.id === 'following-3') return { countedLength: 300 } as any;
-        return {} as any;
-      });
+      jest
+        .spyOn(annotationQuantityProcessor, 'getMeasurementQuantities')
+        .mockImplementation((group: AnnotationGroup) => {
+          if (group.id === 'following-1') return { countedLength: 100 } as any;
+          if (group.id === 'following-2') return { countedLength: 200 } as any;
+          if (group.id === 'following-3') return { countedLength: 300 } as any;
+          return {} as any;
+        });
 
       createComponent();
 
@@ -1389,7 +1391,9 @@ describe('AnnotationDetailsComponent', () => {
 
       jest.spyOn(pathwayIntersectionHelper, 'getMeasurementsFollowingPathway').mockReturnValue([followingGroup]);
 
-      jest.spyOn(annotationQuantityProcessor, 'getGroupQuantities').mockReturnValue({ countedLength: 150 } as any);
+      jest
+        .spyOn(annotationQuantityProcessor, 'getMeasurementQuantities')
+        .mockReturnValue({ countedLength: 150 } as any);
 
       createComponent();
 

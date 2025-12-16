@@ -87,7 +87,9 @@
       "electrical": "Elektrotechniek",
       "search": "Zoeken",
       "projectName": "Project",
-      "lastOpenedDate": "Laatst door mij geopend"
+      "lastOpenedDate": "Laatst door mij geopend",
+      "deleteConfirmation": "Job verwijderen",
+      "deleteConfirmationMessage": "Wanneer u deze job verwijdert, hebt u geen toegang meer tot de bijbehorende tekeningen en hoeveelheden.<br><br>Deze actie kan niet ongedaan worden gemaakt. Weet u zeker dat u wilt doorgaan?"
     },
     "saveEstimateError": "Job kon niet worden opgeslagen",
     "deleteEstimateError": "Job kon niet worden verwijderd",
