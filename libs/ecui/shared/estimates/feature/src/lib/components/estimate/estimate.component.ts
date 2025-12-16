@@ -3191,7 +3191,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         const cit = item.getCostItemAndTypeFromFieldName(fieldName);
         const costCategory = cit?.costType?.costCategory;
 
-        if (costCategory == CostCategory.Labor || costCategory == CostCategory.Equipment) {
+        if (costCategory == CostCategory.Labor) {
           obj.isChoosableColumn = true;
           obj.canOpenChooser = true;
           obj.isReadOnly = false;
