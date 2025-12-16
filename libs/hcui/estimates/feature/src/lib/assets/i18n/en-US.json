@@ -7,6 +7,13 @@
     "filterEstimates": "Filter estimates",
     "duplicate": "Duplicate",
     "duplicateEstimate": "Duplicate Estimate",
+    "duplicateEstimateOptions": {
+       "duplicateAll": "All",
+      "duplicateDrawings": "Drawings",
+      "duplicateEstimateWorkBreakdowns": "Estimate Work Breakdowns",
+      "duplicateTakeoffs": "Takeoffs",
+      "duplicateCloseout": "Closeout"
+    },
     "delete": "Delete",
     "edit": "Edit",
     "nameUsed": "This is in use. Enter a unique Estimate name.",
