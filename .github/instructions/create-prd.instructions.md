@@ -135,12 +135,15 @@ Important: The workflow MUST produce exactly one PRD file placed in the reposito
 
 **Action**:
 
-1.  Attach the generated PRD file (the single file created in the repo root; filename depends on `issueType`) to the Jira ticket using Jira REST API:
-    - Read credentials from `~/.jira.env` file
-    - Upload attachment: `POST /rest/api/3/issue/{issueKey}/attachments` with multipart/form-data
+1.  Attach the generated PRD file (the single file created in the repo root; filename depends on `issueType`) to the Jira ticket using `mcp-atlassian` tools:
+    - Use the appropriate MCP tool for adding attachments to Jira issues
+    - Provide the issue key and PRD file path
 2.  Add a comment to the Jira ticket with a link to the feature branch and a summary of the action:
-    - Add comment: `POST /rest/api/3/issue/{issueKey}/comment` with JSON body containing comment text
+    - Use the `mcp-atlassian` comment creation tool
+    - Include branch URL, PRD summary, and quality metrics in the comment body
 3.  **User confirmation may be required** if Jira policy mandates it for updates or attachments.
+
+**Note**: All Jira operations use the `mcp-atlassian` MCP server. Ensure the MCP server is properly configured before running this workflow.
 
 ---
 

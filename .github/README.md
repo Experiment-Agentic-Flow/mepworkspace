@@ -10,8 +10,7 @@ Central hub for AI-assisted development workflows, code templates, and workspace
 ├── copilot-instructions.md
 ├── agents/
 ├── instructions/
-├── prompts/
-└── templates/
+└── prompts/
 ```
 
 ## Quick Links
