@@ -13,9 +13,8 @@
         } @else {
           <!-- Menu item with submenu -->
           <li [class.disabled]="menu.disabled" [class.has-submenu]="!menu.disabled">
-            <a id="{{ menu.id }}" 
-               (click)="onParentMenuItemClicked($event, menu)"
-               (mouseenter)="onSubmenuParentHover(menu)">
+            <a id="{{ menu.id }}"
+               (click)="onParentMenuItemClicked($event, menu)">
               <span>{{ menu.text }}</span>
               @if (!menu.disabled) {
                 <span class="submenu-arrow">▶</span>

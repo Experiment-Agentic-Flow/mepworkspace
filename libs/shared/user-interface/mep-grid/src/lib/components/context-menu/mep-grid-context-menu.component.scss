@@ -79,9 +79,11 @@
   ul.submenu {
     display: none;
     position: absolute;
-    left: 100%;
-    top: 0;
+    // Position (top/bottom/left/right) is set dynamically via TypeScript
+    // based on available viewport space
     min-width: 222px;
+    max-height: calc(100vh - 40px);
+    overflow-y: auto;
     background-color: $col_white;
     border: 1px solid;
     border-radius: $spacing-01;

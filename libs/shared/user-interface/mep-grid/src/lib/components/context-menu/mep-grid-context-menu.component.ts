@@ -7,11 +7,13 @@ import {
   DestroyRef,
   EnvironmentInjector,
   EventEmitter,
+  HostListener,
   inject,
   Input,
   OnDestroy,
   Output,
   QueryList,
+  Renderer2,
   ViewChildren,
   ViewContainerRef,
 } from '@angular/core';
@@ -35,6 +37,7 @@ export class MepGridContextMenuComponent<T> implements AfterViewInit, OnDestroy 
   private componentRefs: ComponentRef<any>[] = [];
   private environmentInjector = inject(EnvironmentInjector);
   private destroyRef = inject(DestroyRef);
+  private renderer = inject(Renderer2);
 
   ngAfterViewInit(): void {
     this.loadCustomComponents();
@@ -59,19 +62,60 @@ export class MepGridContextMenuComponent<T> implements AfterViewInit, OnDestroy 
     event.stopPropagation();
   }
 
-  onSubmenuParentHover(menuItem: MepGridContextMenu<T>): void {
-    // Trigger data loading in custom components when parent menu item 'menuTypicals' is hovered
-    if (menuItem.items && menuItem.items.length > 0 && menuItem.id === 'menuTypicals') {
-      const submenuItem =  menuItem.items[0];
-        if (submenuItem.customComponent) {
-          // Find the corresponding component instance and call loadData
-          const componentRef = this.componentRefs.find(ref => {
-            return ref.instance.constructor === submenuItem.customComponent;
-          });
-          if (componentRef?.instance?.loadData) {
-            componentRef.instance.loadData();
-          }
-        }
+  @HostListener('mouseover', ['$event'])
+  onMouseOver(event: MouseEvent): void {
+    const target = event.target as HTMLElement;
+    const submenuParent = target.closest('li.has-submenu');
+
+    if (submenuParent) {
+      const submenu = submenuParent.querySelector('.submenu') as HTMLElement;
+      if (submenu) {
+        this.positionSubmenu(submenuParent as HTMLElement, submenu);
+      }
+    }
+  }
+
+  private positionSubmenu(parentElement: HTMLElement, submenuElement: HTMLElement): void {
+    // Get measurements
+    const parentRect = parentElement.getBoundingClientRect();
+    const submenuRect = submenuElement.getBoundingClientRect();
+    const viewportHeight = window.innerHeight;
+    const viewportWidth = window.innerWidth;
+
+    // Calculate space available vertically
+    const spaceBelow = viewportHeight - parentRect.top;
+    const spaceAbove = parentRect.bottom;
+
+    // Calculate space available horizontally
+    const spaceToRight = viewportWidth - parentRect.right;
+    const spaceToLeft = parentRect.left;
+
+    // Reset positioning
+    this.renderer.removeStyle(submenuElement, 'top');
+    this.renderer.removeStyle(submenuElement, 'bottom');
+    this.renderer.removeStyle(submenuElement, 'left');
+    this.renderer.removeStyle(submenuElement, 'right');
+
+    // Vertical positioning: Check if submenu would overflow bottom of viewport
+    if (submenuRect.height > spaceBelow && spaceAbove > spaceBelow) {
+      // Position from bottom instead of top
+      this.renderer.setStyle(submenuElement, 'top', 'auto');
+      this.renderer.setStyle(submenuElement, 'bottom', '0');
+    } else {
+      // Default position from top
+      this.renderer.setStyle(submenuElement, 'top', '0');
+      this.renderer.setStyle(submenuElement, 'bottom', 'auto');
+    }
+
+    // Horizontal positioning: Check if submenu would overflow right edge of viewport
+    if (submenuRect.width > spaceToRight && spaceToLeft > spaceToRight) {
+      // Position to the left of parent instead of right
+      this.renderer.setStyle(submenuElement, 'left', 'auto');
+      this.renderer.setStyle(submenuElement, 'right', '100%');
+    } else {
+      // Default position to the right
+      this.renderer.setStyle(submenuElement, 'left', '100%');
+      this.renderer.setStyle(submenuElement, 'right', 'auto');
     }
   }
 
