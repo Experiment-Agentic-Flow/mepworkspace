@@ -2315,7 +2315,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [selectedRow] });
       const onToggleSpinnerSpy = jest.spyOn(component, 'onToggleSpinner');
 
-      component.unlinkLineItemAnnotation();
+      component.unlinkAnnotation();
       fixture.detectChanges();
 
       const spinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);

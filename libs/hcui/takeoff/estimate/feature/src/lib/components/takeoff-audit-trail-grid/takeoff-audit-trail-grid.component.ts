@@ -494,7 +494,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
           return defaultTranslation;
         }),
         itemClicked: (action: MEPToolbarItem) => {
-          this.unlinkLineItemAnnotation();
+          this.unlinkAnnotation();
         },
         isVisible: computed(() =>
           this.toolbarHelper.isUnlinkButtonVisible(this.selectedRowsSignal(), this.hasGraphicalTakeoff)
@@ -740,7 +740,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     }
   }
 
-  unlinkLineItemAnnotation() {
+  unlinkAnnotation() {
     this.onToggleSpinner(true);
     this.takeoffOrchestratorApi.unlinkLineItemAnnotation({
       estimateLineItemId: this.selectedRows.value[0].id,
@@ -970,7 +970,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         this.linkAnnotation();
         break;
       case 'unlink':
-        this.unlinkLineItemAnnotation();
+        this.unlinkAnnotation();
         break;
       case 'changeBreakdowns':
         this.changeWorkBreakdowns();
