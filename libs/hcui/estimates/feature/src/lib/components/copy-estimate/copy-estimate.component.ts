@@ -91,7 +91,7 @@ export class CopyEstimateComponent {
   }
 
   onDuplicateAll() {
-    const duplicateAll = this.duplicateEstimateForm.get('duplicateAll').value === true;
+    const duplicateAll = this.duplicateEstimateForm.get(this.duplicateAll).value === true;
     this.setCheckboxesOptions(duplicateAll);
     if (duplicateAll === true) {
       this.isPartiallyChecked = false;
