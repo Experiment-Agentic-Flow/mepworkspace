@@ -3618,19 +3618,19 @@ describe('TakeoffAuditTrailGridComponent', () => {
     [
       {
         selection: [],
-        toolbarHelperReturn: 'DisableChangeWorkBreakdownButton',
+        toolbarHelperReturn: 'DisableChangeWorkBreakdownButton' as const,
         expectedDisabled: true,
         state: 'it contains no selection',
       },
       {
         selection: [{ catalog: Catalog.Assemblies }],
-        toolbarHelperReturn: 'ValidSelectionForChangeWorkBreakdown',
+        toolbarHelperReturn: 'ValidSelectionForChangeWorkBreakdown' as const,
         expectedDisabled: false,
         state: 'selection contains assemblies',
       },
       {
         selection: [{ catalog: Catalog.Typical }, { catalog: Catalog.Assemblies }],
-        toolbarHelperReturn: 'InvalidSelectionForChangeWorkBreakdown',
+        toolbarHelperReturn: 'InvalidSelectionForChangeWorkBreakdown' as const,
         expectedDisabled: true,
         state: 'selection contains a typical',
       },
@@ -3638,7 +3638,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       it(`should be ${testcase.expectedDisabled ? 'disabled' : 'enabled'} when ${testcase.state}`, () => {
         jest
           .spyOn(takeoffAuditTrailGridToolbarHelperService, 'allowChangeWorkBreakdown')
-          .mockReturnValue(testcase.toolbarHelperReturn as any);
+          .mockReturnValue(testcase.toolbarHelperReturn);
         initComponent();
 
         const changeWorkBreakdownsButton = component.gridOptions.toolbarOptions.items.find(
@@ -3659,19 +3659,19 @@ describe('TakeoffAuditTrailGridComponent', () => {
     [
       {
         selectedRowsData: [{ catalog: Catalog.Assemblies }],
-        toolbarHelperReturn: 'ValidSelectionForChangeWorkBreakdown',
+        toolbarHelperReturn: 'ValidSelectionForChangeWorkBreakdown' as const,
         tooltip: 'estimateTakeoffFeature.changeWorkBreakdowns.enabledTooltip',
         state: 'selection contains assemblies',
       },
       {
         selectedRowsData: [{ catalog: Catalog.Typical }],
-        toolbarHelperReturn: 'InvalidSelectionForChangeWorkBreakdown',
+        toolbarHelperReturn: 'InvalidSelectionForChangeWorkBreakdown' as const,
         tooltip: 'estimateTakeoffFeature.changeWorkBreakdowns.invalidSelectionTooltip',
         state: 'selection contains a typical',
       },
       {
         selectedRowsData: [],
-        toolbarHelperReturn: 'DisableChangeWorkBreakdownButton',
+        toolbarHelperReturn: 'DisableChangeWorkBreakdownButton' as const,
         tooltip: 'estimateTakeoffFeature.changeWorkBreakdowns.disabledTooltip',
         state: 'it contains no selection',
       },
@@ -3681,7 +3681,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         const translateSpy = jest.spyOn(translateService, 'translate');
         jest
           .spyOn(takeoffAuditTrailGridToolbarHelperService, 'allowChangeWorkBreakdown')
-          .mockReturnValue(testcase.toolbarHelperReturn as any);
+          .mockReturnValue(testcase.toolbarHelperReturn);
         initComponent();
 
         const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'changeWorkBreakdowns');
@@ -4163,7 +4163,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(selectRowsSpy).not.toHaveBeenCalled();
     });
 
-    it('should create context menu component with correct inputs', () => {      
+    it('should create context menu component with correct inputs', () => {
       initComponent();
       component.hasGraphicalTakeoff = true;
       const rowData = { id: 'row-123', catalog: 'test' };
