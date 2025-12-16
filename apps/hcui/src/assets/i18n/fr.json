@@ -1235,7 +1235,8 @@
     "projects": "Projets",
     "allEstimates": "Toutes les offres",
     "companyWBS": "Subdivision",
-    "estimateWBS": "Subdivisions"
+    "estimateWBS": "Subdivisions",
+    "costAllocation": "Allocation des coûts"
   },
   "invalidLicense": {
     "title": "[Uh-oh. No license was found.]",
