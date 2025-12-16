@@ -45,12 +45,28 @@ import {
   TakeoffAuditTrailGridContextMenuDefinition,
   TakeoffContextMenuAction,
 } from './configuration/takeoff-audit-trail-grid-context-menu-definition';
-import { TakeoffAuditTrailGridToolbarHelperService } from './helpers/takeoff-audit-trail-grid-toolbar-helper.service';
+import {
+  ChangeWorkBreakdownStatus,
+  DuplicateStatus,
+  TakeoffAuditTrailGridToolbarHelperService,
+} from './helpers/takeoff-audit-trail-grid-toolbar-helper.service';
 import { TakeoffAuditTrailGridComponent } from './takeoff-audit-trail-grid.component';
 import { WbsCellTemplateComponent } from '@hcworkspace/hcui/wbs/feature';
 
 describe('TakeoffAuditTrailGridComponent', () => {
   let takeoffOrchestratorFacade: TakeoffOrchestratorFacade;
+
+  // Const values for DuplicateStatus to avoid string literal repetition
+  const INVALID_SELECTION_FOR_DUPLICATE: DuplicateStatus = 'InvalidSelectionForDuplicate';
+  const VALID_SELECTION_FOR_DUPLICATE: DuplicateStatus = 'ValidSelectionForDuplicate';
+  const DISABLE_DUPLICATE_BUTTON: DuplicateStatus = 'DisableDuplicateButton';
+
+  // Const values for ChangeWorkBreakdownStatus to avoid string literal repetition
+  const DISABLE_CHANGE_WORK_BREAKDOWN_BUTTON: ChangeWorkBreakdownStatus = 'DisableChangeWorkBreakdownButton';
+  const VALID_SELECTION_FOR_CHANGE_WORK_BREAKDOWN: ChangeWorkBreakdownStatus = 'ValidSelectionForChangeWorkBreakdown';
+  const INVALID_SELECTION_FOR_CHANGE_WORK_BREAKDOWN: ChangeWorkBreakdownStatus =
+    'InvalidSelectionForChangeWorkBreakdown';
+
   const getMockGridOptions = () => {
     return {
       editing: {
@@ -1363,11 +1379,11 @@ describe('TakeoffAuditTrailGridComponent', () => {
         jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
         jest
           .spyOn(takeoffAuditTrailGridToolbarHelperService, 'allowDuplicate')
-          .mockReturnValueOnce('InvalidSelectionForDuplicate') // empty selection (default)
-          .mockReturnValueOnce('ValidSelectionForDuplicate') // multiple rows without typical
-          .mockReturnValueOnce('InvalidSelectionForDuplicate') // multiple rows with typical
-          .mockReturnValueOnce('ValidSelectionForDuplicate') // single row
-          .mockReturnValueOnce('InvalidSelectionForDuplicate'); // single row, typical item
+          .mockReturnValueOnce(DISABLE_DUPLICATE_BUTTON) // empty selection (default)
+          .mockReturnValueOnce(VALID_SELECTION_FOR_DUPLICATE) // multiple rows without typical
+          .mockReturnValueOnce(INVALID_SELECTION_FOR_DUPLICATE) // multiple rows with typical
+          .mockReturnValueOnce(VALID_SELECTION_FOR_DUPLICATE) // single row
+          .mockReturnValueOnce(INVALID_SELECTION_FOR_DUPLICATE); // single row, typical item
         initComponent();
 
         const disabledStates = [];
@@ -1407,7 +1423,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         const translateSpy = jest.spyOn(translateService, 'translate');
         jest
           .spyOn(takeoffAuditTrailGridToolbarHelperService, 'allowDuplicate')
-          .mockReturnValue('ValidSelectionForDuplicate');
+          .mockReturnValue(VALID_SELECTION_FOR_DUPLICATE);
         initComponent();
 
         const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'duplicate');
@@ -1435,7 +1451,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         const translateSpy = jest.spyOn(translateService, 'translate');
         jest
           .spyOn(takeoffAuditTrailGridToolbarHelperService, 'allowDuplicate')
-          .mockReturnValue('InvalidSelectionForDuplicate');
+          .mockReturnValue(INVALID_SELECTION_FOR_DUPLICATE);
         initComponent();
 
         const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'duplicate');
@@ -1450,7 +1466,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
     it('should disable duplicate button and provide specific translated tooltip when no rows are selected', () => {
       const translateService = TestBed.inject(TranslocoService);
       const translateSpy = jest.spyOn(translateService, 'translate');
-      jest.spyOn(takeoffAuditTrailGridToolbarHelperService, 'allowDuplicate').mockReturnValue('DisableDuplicateButton');
+      jest.spyOn(takeoffAuditTrailGridToolbarHelperService, 'allowDuplicate').mockReturnValue(DISABLE_DUPLICATE_BUTTON);
       initComponent();
 
       const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'duplicate');
@@ -3618,19 +3634,19 @@ describe('TakeoffAuditTrailGridComponent', () => {
     [
       {
         selection: [],
-        toolbarHelperReturn: 'DisableChangeWorkBreakdownButton' as const,
+        toolbarHelperReturn: DISABLE_CHANGE_WORK_BREAKDOWN_BUTTON,
         expectedDisabled: true,
         state: 'it contains no selection',
       },
       {
         selection: [{ catalog: Catalog.Assemblies }],
-        toolbarHelperReturn: 'ValidSelectionForChangeWorkBreakdown' as const,
+        toolbarHelperReturn: VALID_SELECTION_FOR_CHANGE_WORK_BREAKDOWN,
         expectedDisabled: false,
         state: 'selection contains assemblies',
       },
       {
         selection: [{ catalog: Catalog.Typical }, { catalog: Catalog.Assemblies }],
-        toolbarHelperReturn: 'InvalidSelectionForChangeWorkBreakdown' as const,
+        toolbarHelperReturn: INVALID_SELECTION_FOR_CHANGE_WORK_BREAKDOWN,
         expectedDisabled: true,
         state: 'selection contains a typical',
       },
@@ -3659,19 +3675,19 @@ describe('TakeoffAuditTrailGridComponent', () => {
     [
       {
         selectedRowsData: [{ catalog: Catalog.Assemblies }],
-        toolbarHelperReturn: 'ValidSelectionForChangeWorkBreakdown' as const,
+        toolbarHelperReturn: VALID_SELECTION_FOR_CHANGE_WORK_BREAKDOWN,
         tooltip: 'estimateTakeoffFeature.changeWorkBreakdowns.enabledTooltip',
         state: 'selection contains assemblies',
       },
       {
         selectedRowsData: [{ catalog: Catalog.Typical }],
-        toolbarHelperReturn: 'InvalidSelectionForChangeWorkBreakdown' as const,
+        toolbarHelperReturn: INVALID_SELECTION_FOR_CHANGE_WORK_BREAKDOWN,
         tooltip: 'estimateTakeoffFeature.changeWorkBreakdowns.invalidSelectionTooltip',
         state: 'selection contains a typical',
       },
       {
         selectedRowsData: [],
-        toolbarHelperReturn: 'DisableChangeWorkBreakdownButton' as const,
+        toolbarHelperReturn: DISABLE_CHANGE_WORK_BREAKDOWN_BUTTON,
         tooltip: 'estimateTakeoffFeature.changeWorkBreakdowns.disabledTooltip',
         state: 'it contains no selection',
       },

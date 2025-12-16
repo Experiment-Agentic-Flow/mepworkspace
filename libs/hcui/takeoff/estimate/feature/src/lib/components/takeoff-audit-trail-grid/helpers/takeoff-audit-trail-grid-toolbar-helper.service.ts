@@ -174,9 +174,7 @@ export class TakeoffAuditTrailGridToolbarHelperService {
     }
   }
 
-  allowDuplicate(
-    rows: EstimateLineItem[]
-  ): 'DisableDuplicateButton' | 'ValidSelectionForDuplicate' | 'InvalidSelectionForDuplicate' {
+  allowDuplicate(rows: EstimateLineItem[]): DuplicateStatus {
     if (rows.length === 0) {
       return 'DisableDuplicateButton';
     }
@@ -188,12 +186,7 @@ export class TakeoffAuditTrailGridToolbarHelperService {
     return 'ValidSelectionForDuplicate';
   }
 
-  allowChangeWorkBreakdown(
-    rows: EstimateLineItem[]
-  ):
-    | 'DisableChangeWorkBreakdownButton'
-    | 'ValidSelectionForChangeWorkBreakdown'
-    | 'InvalidSelectionForChangeWorkBreakdown' {
+  allowChangeWorkBreakdown(rows: EstimateLineItem[]): ChangeWorkBreakdownStatus {
     if (rows.length === 0) {
       return 'DisableChangeWorkBreakdownButton';
     }
@@ -262,10 +255,9 @@ export class TakeoffAuditTrailGridToolbarHelperService {
     if (!rows || rows.length === 0) return true;
 
     const hasTypicals = rows.some((row) => row.catalog === Catalog.Typical);
-    const hasLinked = rows.some((row) => row.annotationGroupId && row.catalog !== Catalog.Typical);
     const hasUnlinked = rows.some((row) => !row.annotationGroupId && row.catalog !== Catalog.Typical);
 
-    return hasTypicals || (hasUnlinked && !hasLinked) || (hasLinked && hasUnlinked);
+    return hasTypicals || hasUnlinked;
   }
 
   /**
@@ -291,3 +283,10 @@ export class TakeoffAuditTrailGridToolbarHelperService {
     );
   }
 }
+
+export type ChangeWorkBreakdownStatus =
+  | 'DisableChangeWorkBreakdownButton'
+  | 'ValidSelectionForChangeWorkBreakdown'
+  | 'InvalidSelectionForChangeWorkBreakdown';
+
+export type DuplicateStatus = 'DisableDuplicateButton' | 'ValidSelectionForDuplicate' | 'InvalidSelectionForDuplicate';
