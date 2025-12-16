@@ -14,7 +14,7 @@
       <div *dxTemplate="let item of 'item'" class="context-menu-typical-{{ item.id }}">
         <div>
           <div class="typical-item">{{ item.itemDescription }}</div>
-          <dx-tooltip
+          <!-- <dx-tooltip
             [target]="'.context-menu-typical-' + item.id"
             showEvent="mouseenter"
             hideEvent="mouseleave"
@@ -23,7 +23,7 @@
             <div *dxTemplate="let data = data of 'content'">
               {{ item.itemDescription }}
             </div>
-          </dx-tooltip>
+          </dx-tooltip> -->
         </div>
       </div>
     </dx-list>
