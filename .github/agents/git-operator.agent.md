@@ -40,9 +40,9 @@ Operates over: Git repository, Ticket ID, Files to commit.
       - `Spike` → `spike/{TicketKey}`
       - `Story`/`Task` → `feature/{TicketKey}` (default)
     - A `pushPolicy` parameter controls push behavior:
-      - `auto-push` — stage, commit and push automatically (default for Stories/Tasks unless repo policy blocks it)
-      - `local-only` — create branch and commit locally; do not push (default for Spikes)
-      - `confirm` — prepare branch and commit but require explicit confirmation before pushing
+      - `confirm` — prepare branch and commit but require explicit user confirmation before pushing (default for all issue types)
+      - `auto-push` — stage, commit and push automatically (enabled via `--push` flag)
+      - `local-only` — create branch and commit locally; do not push (alternative mode, not default)
     - Use available git helpers (`git_create_branch`, `git_checkout`) or shell commands:
     ```bash
     git checkout origin/develop -b feature/HON-123
