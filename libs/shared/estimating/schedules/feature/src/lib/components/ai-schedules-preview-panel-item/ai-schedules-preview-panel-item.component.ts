@@ -1,12 +1,14 @@
 import { CommonModule } from '@angular/common';
-import { Component, effect, input, Input,  } from '@angular/core';
+import { Component, effect, input,  } from '@angular/core';
 import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { AiSchedulesPreviewGridComponent } from '../ai-schedules-preview-grid/ai-schedules-preview-grid.component';
-import { AISchedule, ScheduleCategory, TranslatedCategory } from '@hcworkspace/shared/estimating/schedules/model';
+import { AISchedule, TranslatedCategory } from '@hcworkspace/shared/estimating/schedules/model';
+import { getCategoriesForIndustry } from '@hcworkspace/shared/estimating/schedules/util';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { FormsModule } from '@angular/forms';
 import { featureScopeFactory } from '../../transloco.scope';
 import { SchedulesFacade } from '@hcworkspace/shared/estimating/schedules/data-access';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 @Component({
   selector: 'mep-ai-schedules-preview-panel-item',
@@ -31,6 +33,7 @@ import { SchedulesFacade } from '@hcworkspace/shared/estimating/schedules/data-a
 export class AiSchedulesPreviewPanelItemComponent {
   currentSchedule = input<AISchedule>(); 
   showScheduleCategories = input<boolean>(false);
+  industry = this.estimatesApi.selectedEstimateIndustry();
 
   currentScheduleCategory: TranslatedCategory;
   translatedScheduleCategories: TranslatedCategory[] = [];
@@ -38,6 +41,7 @@ export class AiSchedulesPreviewPanelItemComponent {
   constructor(
     private translocoService: TranslocoService,
     private schedulesFacade: SchedulesFacade,
+    private estimatesApi: EstimatesApi
   ) { 
     effect(() => {
       const category = this.currentSchedule()?.category;
@@ -53,7 +57,9 @@ export class AiSchedulesPreviewPanelItemComponent {
    
     this.translocoService.selectTranslateObject('schedules.scheduleCategories')
       .subscribe(translations => {
-        this.translatedScheduleCategories = Object.values(ScheduleCategory).map(categoryKey => {
+        const industryCategories = getCategoriesForIndustry(this.industry);
+
+        this.translatedScheduleCategories = industryCategories.map(categoryKey => {
           return {
           key: categoryKey,
           value: translations[categoryKey.toString()]

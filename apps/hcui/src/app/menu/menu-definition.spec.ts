@@ -345,6 +345,7 @@ describe('Service: MenuDefinition', () => {
         if (flag === 'DEV_TruEst_Quotes') {
           return signal(true);
         }
+        else return signal(false);
       });
 
       const definitions = TestBed.inject(MenuDefinition);
@@ -353,6 +354,28 @@ describe('Service: MenuDefinition', () => {
       expect(data.icon).toEqual('icon-closeout.svg');
       expect(data.items.length).toEqual(6);
       expect(data.items[4].link).toEqual('/estimate-closeout/quotes');
+      expect(data.id).toEqual('menuCloseout');
+    });
+
+    it(`should provide the closeout menu item with cost-allocation when the user has the TruEst_CostAllocation feature enabled`, () => {
+      const transloco = TestBed.inject(TranslocoService);
+      transloco.translate = <T>() => {
+        return <any>'caption';
+      };
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+        if (flag === 'TruEst_CostAllocation') {
+          return signal(true);
+        }
+        else return signal(false);
+      });
+
+      const definitions = TestBed.inject(MenuDefinition);
+      const data = definitions.closeout();
+      expect(data.link).toEqual('/estimate-closeout');
+      expect(data.icon).toEqual('icon-closeout.svg');
+      expect(data.items.length).toEqual(6);
+      expect(data.items[5].link).toEqual('/estimate-closeout/cost-allocation');
       expect(data.id).toEqual('menuCloseout');
     });
   });
@@ -436,5 +459,19 @@ describe('Service: MenuDefinition', () => {
     expect(data.icon).toEqual('icon-filter-list.svg');
     expect(data.items.length).toEqual(0);
     expect(data.id).toEqual('menuEstimateWBS');
+  });
+
+   it(`should provide the cost-allocation menu item`, () => {
+    const transloco = TestBed.inject(TranslocoService);
+    transloco.translate = <T>() => {
+      return <any>'caption';
+    };
+
+    const definitions = TestBed.inject(MenuDefinition);
+    const data = definitions.costAllocation();
+    expect(data.link).toEqual('/estimate-closeout/cost-allocation');
+    expect(data.icon).toEqual('icon-submenu.svg');
+    expect(data.items.length).toEqual(0);
+    expect(data.id).toEqual('menuCostAllocation');
   });
 });

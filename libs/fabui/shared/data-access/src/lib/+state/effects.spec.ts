@@ -117,23 +117,45 @@ describe('DataAccessEffects', () => {
 
   describe('getProjects$', () => {
     it('should return getProjectsSuccess action on success', (done) => {
-      dataAccessService.getProjects.mockReturnValue(of(mockProjects));
-      actions$ = of(DataAccessActions.getProjects());
+      const mockResponse = {
+        projects: mockProjects,
+        totalCount: 1,
+        stats: {
+          totalActiveProjects: 1,
+          totalAvgCompletion: 50,
+        },
+      };
+      dataAccessService.getProjects.mockReturnValue(of(mockResponse));
+      actions$ = of(DataAccessActions.getProjects({ page: 1, pageSize: 10 }));
 
       effects.getProjects$.subscribe((action) => {
-        expect(action).toEqual(DataAccessActions.getProjectsSuccess({ projects: mockProjects }));
-        expect(dataAccessService.getProjects).toHaveBeenCalled();
+        expect(action).toEqual(
+          DataAccessActions.getProjectsSuccess({
+            projects: mockProjects,
+            totalCount: 1,
+            totalActiveProjects: 1,
+            totalAvgCompletion: 50,
+            append: false,
+          })
+        );
+        expect(dataAccessService.getProjects).toHaveBeenCalledWith(1, 10);
         done();
       });
     });
 
     it('should return getProjectsFailure action on error', (done) => {
-      dataAccessService.getProjects.mockReturnValue(throwError(() => mockError));
-      actions$ = of(DataAccessActions.getProjects());
+      const errorWithTitle = { error: { title: 'Server error' } };
+      dataAccessService.getProjects.mockReturnValue(throwError(() => errorWithTitle));
+      actions$ = of(DataAccessActions.getProjects({ page: 1, pageSize: 10 }));
 
       effects.getProjects$.subscribe((action) => {
-        expect(action).toEqual(DataAccessActions.getProjectsFailure({ error: mockError }));
-        expect(dataAccessService.getProjects).toHaveBeenCalled();
+        expect(action).toEqual(DataAccessActions.getProjectsFailure({ error: errorWithTitle }));
+        expect(dataAccessService.getProjects).toHaveBeenCalledWith(1, 10);
+        expect(mepToastService.error).toHaveBeenCalledWith(
+          'Error retrieving projects - Server error',
+          'toastError-getProjects',
+          5000
+        );
         done();
       });
     });
