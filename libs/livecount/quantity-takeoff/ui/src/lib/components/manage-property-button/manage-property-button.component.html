@@ -1,5 +1,11 @@
 <div #managePropertyButton *transloco="let t" class="manage-property-wrapper">
-  <button id="managePropertyButton" class="btn image-button" type="button" (click)="showManagePropertyPopup()">
+  <button
+    id="managePropertyButton"
+    class="btn image-button"
+    type="button"
+    [disabled]="disabled"
+    (click)="showManagePropertyPopup()"
+  >
     <img src="assets/shared/images/column-property.svg" alt="" />
   </button>
 

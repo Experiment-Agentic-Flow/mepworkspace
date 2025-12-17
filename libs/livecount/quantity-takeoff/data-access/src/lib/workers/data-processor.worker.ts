@@ -66,7 +66,36 @@ function handleError(error: unknown, operation: DataProcessorMessageType, reques
 
 // Process messages from main thread
 self.addEventListener('message', async (event: MessageEvent<DataProcessorMessage>) => {
+  // Security: Verify the origin of the received message
+  // Note: In Web Workers, event.origin is typically an empty string ('') for messages
+  // from the parent thread. Only verify origin if it's explicitly set (cross-origin scenarios).
+  // For same-origin worker-parent communication, validate message structure instead.
+  if (event.origin !== '' && event.origin !== self.location.origin) {
+    console.error('Message received from untrusted origin:', event.origin);
+    return;
+  }
+
+  // Verify the message has the expected structure
+  if (!event.data || typeof event.data !== 'object' || !event.data.type) {
+    console.error('Invalid message received: missing required properties');
+    return;
+  }
+
   const { type, payload, requestId } = event.data;
+
+  // Validate that message type is from our expected enum
+  if (!Object.values(DataProcessorMessageType).includes(type)) {
+    console.error('Invalid message type received:', type);
+    sendResponse<ErrorResponse>(
+      DataProcessorMessageType.Error,
+      {
+        message: `Unknown message type: ${type}`,
+        operation: type,
+      },
+      requestId
+    );
+    return;
+  }
 
   try {
     // Initialize if not done yet (except for Init messages)
@@ -181,10 +210,10 @@ function applyFieldProjection(items: ConnectFileItem[], projectFields: (keyof Co
  * @returns Segregated connect file items (parent items and child items by parent ID)
  */
 function processConnectFileDataForModels(request: ConnectFileDataProcessingRequest): SegregatedConnectFileItems {
-  // Create a model processing configuration map
+  // Create model processing configuration map
   const modelProcessingConfigMap = createModelProcessingConfigMap(request.modelsList);
 
-  // Process and aggregate items from all models
+  // Process and aggregate items from all models (or just manual items if no models)
   const allItems = processAllModels(request, modelProcessingConfigMap);
 
   // Segregate items by parentId
@@ -400,7 +429,6 @@ async function loadRequiredFileData(
   changeSetDetails: ChangeSetDetails[];
   manualTakeoffData: ConnectFileItem[];
 }> {
-
   // Load all data in parallel for maximum efficiency
   const [
     connectFilesEntries,
@@ -491,8 +519,9 @@ async function saveProcessedData(
       }
     }
     
-    // Consider operation successful if all element saves were successful
-    const allElementsSaved = elementSaveResults.length > 0 && elementSaveResults.every(result => result === true);
+    // If there are no child items to save, consider it successful (nothing to fail)
+    // Otherwise, all saves must have succeeded
+    const allElementsSaved = elementSaveResults.length === 0 || elementSaveResults.every(result => result === true);
     
     if (!allElementsSaved) {
       console.error('Failed to save all element groups to OPFS');
