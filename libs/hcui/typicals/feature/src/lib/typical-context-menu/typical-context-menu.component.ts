@@ -8,11 +8,10 @@ import {
   ViewChild,
   inject,
 } from '@angular/core';
+import { TypicalsService } from '@hcworkspace/hcui/typicals/data-access';
 import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoModule } from '@jsverse/transloco';
 import { DxListComponent, DxListModule, DxTooltipModule } from 'devextreme-angular';
-import { Observable } from 'rxjs';
 import DataSource from 'devextreme/data/data_source';
-import { TypicalsService } from '@hcworkspace/hcui/typicals/data-access';
 import { featureScopeFactory } from '../transloco.scope';
 
 /**
@@ -41,11 +40,6 @@ export class TypicalContextMenuComponent {
    * IDs of grid items to add to the selected typical
    */
   @Input() itemIdsToAdd: string[] = [];
-
-  /**
-   * Optional observable to disable the component
-   */
-  @Input() disableButton$?: Observable<boolean>;
 
   /**
    * Emitted when user selects an existing typical

@@ -1,42 +1,28 @@
 @use 'trimbleThemes/theme.scss' as *;
 
 // Component-specific variables
-$typical-menu-width: 220px;
 $typical-list-max-height: 152px; // ~4 items visible before scrolling
-$typical-menu-header-padding: 15px 5px;
-$typical-menu-footer-height: 40px;
 
-:host {
-  display: block;
-  width: $typical-menu-width;
+#typicalContextMenuContent {
+  width: 220px;
 }
 
-.typical-context-menu-content {
-  width: $typical-menu-width;
-}
-
-.typical-context-menu-header {
-  width: $typical-menu-width;
+#typicalContextMenuHeader {
   height: auto;
-  padding: $typical-menu-header-padding;
+  padding: 15px 5px;
   font-size: 13px;
   font-weight: $tb_header_font_weight;
 }
 
-.typical-context-menu-body {
-  width: $typical-menu-width;
-}
-
 #contextMenuExistingTypicalList {
-  width: $typical-menu-width;
-  height: $typical-list-max-height;
   max-height: $typical-list-max-height;
-  box-sizing: border-box;
-  overflow: hidden;
+  overflow-y: hidden;
+  &:hover {
+    overflow-y: auto;
+  }
 
   ::ng-deep .dx-scrollable-container {
     max-height: $typical-list-max-height;
-    height: 100%;
     overflow: hidden !important;
 
     .dx-scrollbar-vertical.dx-scrollbar-hoverable {
@@ -48,15 +34,6 @@ $typical-menu-footer-height: 40px;
         }
       }
     }
-  }
-
-  ::ng-deep .dx-list {
-    height: 100%;
-  }
-
-  ::ng-deep .dx-scrollable-content {
-    height: 100%;
-    max-height: 100%;
   }
 
   &::-webkit-scrollbar {
@@ -80,34 +57,28 @@ $typical-menu-footer-height: 40px;
   text-overflow: ellipsis;
 }
 
-::ng-deep .dx-list-item-content {
-  padding: 7px 9px;
-}
-
 ::ng-deep .dx-list-item {
   border: none;
 }
-
-.typical-context-menu-footer {
-  width: $typical-menu-width;
+#typicalContextMenuFooter {
   border-top: 1px solid #ccc;
-}
 
-.create-typical-button {
-  width: 100%;
-  padding: 0 5px;
-  font-size: 13px;
-  font-weight: $font-weight-regular;
-  height: $typical-menu-footer-height;
-  color: $col_trimble_gray;
-  display: flex;
-  align-items: center;
+  #typicalContextMenuCreateButton {
+    width: 100%;
+    padding: 0 5px;
+    font-size: 13px;
+    font-weight: $font-weight-regular;
+    height: 40px;
+    color: $col_trimble_gray;
+    display: flex;
+    align-items: center;
 
-  &:hover {
-    font-weight: $font-weight-semi-bold;
-  }
+    &:hover {
+      font-weight: $font-weight-semi-bold;
+    }
 
-  &:active {
-    border: none;
+    &:active {
+      border: none;
+    }
   }
 }

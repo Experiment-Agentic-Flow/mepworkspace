@@ -1,8 +1,8 @@
-<div *transloco="let t; read: 'typicals'" class="typical-context-menu-content">
-  <div class="typical-context-menu-header">
+<div *transloco="let t; read: 'typicals'" id="typicalContextMenuContent">
+  <div id="typicalContextMenuHeader">
     <span>{{ t('addToExistingTypical') }}</span>
   </div>
-  <div class="typical-context-menu-body">
+  <div class="typicaContextMenuBody">
     <dx-list
       #list
       id="contextMenuExistingTypicalList"
@@ -14,7 +14,7 @@
       <div *dxTemplate="let item of 'item'" class="context-menu-typical-{{ item.id }}">
         <div>
           <div class="typical-item">{{ item.itemDescription }}</div>
-          <!-- <dx-tooltip
+           <dx-tooltip
             [target]="'.context-menu-typical-' + item.id"
             showEvent="mouseenter"
             hideEvent="mouseleave"
@@ -23,13 +23,13 @@
             <div *dxTemplate="let data = data of 'content'">
               {{ item.itemDescription }}
             </div>
-          </dx-tooltip> -->
+          </dx-tooltip>
         </div>
       </div>
     </dx-list>
   </div>
-  <div class="typical-context-menu-footer">
-    <button class="theme-button-ghost create-typical-button" type="button" (click)="onCreateTypicalClick()">
+  <div id="typicalContextMenuFooter">
+    <button class="theme-button-ghost" id="typicalContextMenuCreateButton" type="button" (click)="onCreateTypicalClick()">
       <span>{{ t('createTypical') }}</span>
     </button>
   </div>

@@ -20,8 +20,8 @@ export class TakeoffAuditTrailGridContextMenuDefinition {
       this.duplicate(selectedRows),
       this.replace(selectedRows),
       this.separator(),
-      this.addToExistingTypical(selectedRows),
       this.changeBreakdowns(selectedRows),
+      this.addToExistingTypical(selectedRows),
       this.separator(),
       this.delete(selectedRows),
     ];

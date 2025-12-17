@@ -961,7 +961,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
     runInInjectionContext(this.environmentInjector, () => {
       const selectedRows = this.mepGrid.dxGrid.instance.getSelectedRowsData();
-      
+
       // Use the modern Angular API to create the standalone component
       const componentRef = createComponent(MepGridContextMenuComponent<TakeoffContextMenuAction>, {
         environmentInjector: this.environmentInjector,
@@ -969,15 +969,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
       // Get menu definition and wire up custom component output handlers
       const menuDefinition = this.contextMenuDefinition.getContextMenuDefinition(selectedRows);
-      
-      // Wire up custom component outputs for top-level items
-      const typicalMenuItem = menuDefinition.find(m => m.action === 'addToTypical');
-      if (typicalMenuItem?.customComponentOutputs) {
-        typicalMenuItem.customComponentOutputs = {
-          typicalSelected: (event) => this.handleTypicalSelected(event),
-          createNewTypical: (event) => this.handleCreateNewTypical(event),
-        };
-      }
 
       // Wire up custom component outputs for nested/child items
       menuDefinition.forEach(menuItem => {
@@ -985,8 +976,8 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
           menuItem.items.forEach(subMenuItem => {
             if (subMenuItem.action === 'addToTypical' && subMenuItem.customComponentOutputs) {
               subMenuItem.customComponentOutputs = {
-                typicalSelected: (event) => this.handleTypicalSelected(event),
-                createNewTypical: (event) => this.handleCreateNewTypical(event),
+                typicalSelected: (event) => this.typicalsFacade.addItemsToTypical(event.typicalId, event.itemIds),
+                createNewTypical: () => this.openCreateTypicalsDialog(),
               };
             }
           });
@@ -1013,7 +1004,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
           template: () => htmlElement,
         },
       ];
-      
+
       this.contextMenuComponentRef = componentRef;
     });
   }
@@ -1040,34 +1031,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         break;
       default:
         console.error(`Unhandled context menu action: ${action}`);
-    }
-  }
-
-  /**
-   * Handle event when user selects an existing typical from context menu
-   */
-  private handleTypicalSelected(event: { typicalId: string; itemIds: string[] }): void {
-    this.typicalsFacade.addItemsToTypical(event.typicalId, event.itemIds);
-    this.closeContextMenu();
-  }
-
-  /**
-   * Handle event when user clicks "Create Typical" from context menu
-   */
-  private handleCreateNewTypical(event: { itemIds: string[] }): void {
-    // Open the typical creation dialog using the existing method
-    this.openCreateTypicalsDialog();
-    this.closeContextMenu();
-  }
-
-  /**
-   * Close the context menu
-   */
-  private closeContextMenu(): void {
-    // DevExtreme automatically closes context menu on item click
-    // But we can explicitly close it if needed
-    if (this.mepGrid?.dxGrid?.instance) {
-      this.mepGrid.dxGrid.instance.closeEditCell();
     }
   }
 
