@@ -294,4 +294,23 @@ describe('EstimateCloseoutComponent', () => {
       { wbsCategory: 'WorkBreakdown2', productId: 'finalPricingGenerateQuotationBySystemButton' },
     ]);
   });
+
+  it('should set hideFooter to true if route contains quotes or cost-allocation', () => {
+    initComponent();
+
+    const navEventOtherUrl = new NavigationEnd(1, '/other-url', '/other-url');
+    routerEvents.next(navEventOtherUrl);
+
+    expect(component.hideFooter).toBe(false);
+
+    const navEventQuotesUrl = new NavigationEnd(1, '/quotes', '/quotes');
+    routerEvents.next(navEventQuotesUrl);
+
+    expect(component.hideFooter).toBe(true);
+
+    const navEventCostAllocationUrl = new NavigationEnd(1, '/cost-allocation', '/cost-allocation');
+    routerEvents.next(navEventCostAllocationUrl);
+
+    expect(component.hideFooter).toBe(true);
+  });
 });
