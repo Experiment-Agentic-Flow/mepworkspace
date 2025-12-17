@@ -5,7 +5,6 @@
   "grid": {
     "source": "Source",
     "itemDescription": "Assembly Description",
-    "assemblyType": "Takeoff Type",
     "creationDate": "Created Date",
     "modificationDate": "Modified Date",
     "noData": "No data",

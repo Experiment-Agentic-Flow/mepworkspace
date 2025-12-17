@@ -5,7 +5,6 @@
   "grid": {
     "source": "Source",
     "itemDescription": "Description de l'assemblage",
-    "assemblyType": "Type de décollage",
     "creationDate": "Date de création",
     "modificationDate": "Date de modification",
     "noData": "Pas de données",
