@@ -104,7 +104,8 @@
     "pathwayContents": "Pathway contents",
     "yes": "Yes",
     "no": "No",
-    "noMeasurements": "No measurements"
+    "noMeasurements": "No measurements",
+    "selectOnDrawing": "Select on drawing"
   },
   "canvas": {
     "flyout": {
