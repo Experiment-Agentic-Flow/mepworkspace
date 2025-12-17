@@ -1418,6 +1418,56 @@ describe('EstimateComponent', () => {
       expect(result.canOpenChooser).toBeTrue();
       expect(result.isReadOnly).toBeFalse();
     });
+
+    it('should return false for item with equipment cost ', () => {
+      const estimate = new Estimate('equip-estimate');
+      const costType = new CostType(estimate, 'equip-type', 'Equipment Type', 'EQUIP');
+      costType.costCategory = CostCategory.Equipment;
+      estimate.costTypes.add(costType);
+
+      const estimateItem = new EstimateItem(estimate, 'equip-item');
+      const costItem = new CostItem(estimate, 'equipment-cost');
+      costItem.costType = costType;
+      costItem.costTypeId = costType.id;
+      costItem.costCategory = costType.costCategory;
+      costItem.code = 'EQUIPMENT-CODE';
+      costItem.estimateItem = estimateItem;
+      costItem.itemId = estimateItem.id;
+      costType.costItems.add(costItem);
+      estimateItem.costItemsByCode[costType.code] = costItem;
+
+      const fieldName = EstimateItem.composeCostItemFieldName(costType, CostItem.nameof('code'));
+      const result = component.isChoosable(estimateItem, fieldName);
+
+      expect(result.isChoosableColumn).toBeFalse();
+      expect(result.canOpenChooser).toBeFalse();
+      expect(result.isReadOnly).toBeFalse();
+    });
+
+    it('should return true for item with labor cost ', () => {
+      const estimate = new Estimate('labor-estimate');
+      const costType = new CostType(estimate, 'labor-type', 'Labor Type', 'LAB');
+      costType.costCategory = CostCategory.Labor;
+      estimate.costTypes.add(costType);
+
+      const estimateItem = new EstimateItem(estimate, 'labor-item');
+      const costItem = new CostItem(estimate, 'labor-cost');
+      costItem.costType = costType;
+      costItem.costTypeId = costType.id;
+      costItem.costCategory = costType.costCategory;
+      costItem.code = 'LABOR-CODE';
+      costItem.estimateItem = estimateItem;
+      costItem.itemId = estimateItem.id;
+      costType.costItems.add(costItem);
+      estimateItem.costItemsByCode[costType.code] = costItem;
+
+      const fieldName = EstimateItem.composeCostItemFieldName(costType, CostItem.nameof('code'));
+      const result = component.isChoosable(estimateItem, fieldName);
+
+      expect(result.isChoosableColumn).toBeTrue();
+      expect(result.canOpenChooser).toBeTrue();
+      expect(result.isReadOnly).toBeFalse();
+    });
   });
 
   it('should refresh combineLikeItems toolbar button on changeView', () => {
@@ -1906,14 +1956,12 @@ describe('EstimateComponent', () => {
     const labor = new CostItem("estId", "itemId");
     labor.costType = costType;
     item.costItemsByCode[costType.code] = labor;
-    //item.costs = {"Labor": labor};
 
     //add a Labor Crew column and set spread selection
     const fieldName = EstimateItem.composeCostItemFieldName(costType, "code"); //"costItemsByCode.Labor.code"
     const col = new ViewColumnInfo(fieldName, "Labor Crew", DataType.String);
     component.spreadsheet.viewState.columns.push(col);
     const laborColIndex = component.spreadsheet.viewState.columns.findIndex((col) => col.fieldDisplayName === "Labor Crew");
-    //expect(laborColIndex).toBe(6);
     component.viewState.setSelectionToCell(0, laborColIndex);
     
     const chooseCrewComponent = jasmine.createSpyObj('ChooseCrewComponent', ['state', 'showSelectedValues']);
