@@ -78,7 +78,7 @@ export class BranchSearchComponent implements OnInit {
       let request = {
         pagination: { 
           pageNumber: 1, 
-          pageSize: 10 
+          pageSize: 100 
         }, //set a default pagination because the grid doesn`t exist
         sortBy: { 
           property: SortByPropertyEnum.CompanyName, 

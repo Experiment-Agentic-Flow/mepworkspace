@@ -13,6 +13,11 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
 import { ActionsCellTemplateComponent } from './components/templates/actions-cell-template.component';
 import { StatusCellTemplateComponent } from './components/templates/status-cell-template.component';
 import { AdminAssistPortalSharedFeatureModule } from '@hcworkspace/admin-assist-portal/shared/feature';
+import { TooltipCellTemplateComponent } from './components/templates/tooltip-cell-template.component';
+import { AddressFormatPipe } from './pipes/address-format.pipe';
+import { AddressCellTemplateComponent } from './components/templates/address-cell-template.component';
+import { PhoneNumberFormatPipe } from './pipes/phone-number-format.pipe';
+import { PhoneCellTemplateComponent } from './components/templates/phone-cell-template.component';
 
 export const branchSearchFeatureRoutes: Routes = [
   {
@@ -34,10 +39,18 @@ export const branchSearchFeatureRoutes: Routes = [
     RouterModule.forChild(branchSearchFeatureRoutes)
   ],
   declarations: [
+    //Components
     BranchSearchComponent, 
     BranchSearchGridComponent,
+    //Grid Cell Templates
     StatusCellTemplateComponent,
-    ActionsCellTemplateComponent
+    ActionsCellTemplateComponent,
+    TooltipCellTemplateComponent,
+    AddressCellTemplateComponent,
+    PhoneCellTemplateComponent,
+    //Pipes
+    AddressFormatPipe,
+    PhoneNumberFormatPipe
   ],
   providers: [
     {

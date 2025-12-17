@@ -3,6 +3,9 @@ import { TranslocoService } from '@jsverse/transloco';
 import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { ActionsCellTemplateComponent } from "../templates/actions-cell-template.component";
 import { StatusCellTemplateComponent } from "../templates/status-cell-template.component";
+import { TooltipCellTemplateComponent } from "../templates/tooltip-cell-template.component";
+import { AddressCellTemplateComponent } from "../templates/address-cell-template.component";
+import { PhoneCellTemplateComponent } from "../templates/phone-cell-template.component";
 
 @Injectable()
 export class BranchSearchGridColumnDefinition {
@@ -25,6 +28,10 @@ export class BranchSearchGridColumnDefinition {
       allowGrouping: false,
       showInColumnChooser: true,
       allowHiding: true,
+      customCellTemplate: {
+        templateName: 'tooltipTemplate',
+        component: TooltipCellTemplateComponent
+      },
       trueText: '1'
     });
   }
@@ -82,6 +89,10 @@ export class BranchSearchGridColumnDefinition {
       allowGrouping: false,
       showInColumnChooser: true,
       allowHiding: true,
+      customCellTemplate: {
+        templateName: 'addressTemplate',
+        component: AddressCellTemplateComponent
+      },
       trueText: '1'
     });
   }
@@ -101,6 +112,10 @@ export class BranchSearchGridColumnDefinition {
       allowGrouping: false,
       showInColumnChooser: true,
       allowHiding: true,
+      customCellTemplate: {
+        templateName: 'phoneTemplate',
+        component: PhoneCellTemplateComponent
+      },
       trueText: '1'
     });
   }
