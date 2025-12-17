@@ -864,11 +864,9 @@ export class ProjectsDemoComponent implements OnInit, AfterViewInit, OnDestroy {
     return `#${r.toString(16).padStart(2, '0')}${g.toString(16).padStart(2, '0')}${b.toString(16).padStart(2, '0')}`;
   }
 
-  // Modal handlers
+  // Navigate to create project wizard (replaces modal)
   openCreateModal(): void {
-    this.showCreateModal.set(true);
-    this.activeTab.set('quick'); // Reset to quick tab
-    this.openAccordions.set(new Set(['project-identification'])); // Reset accordions
+    this.router.navigate(['/sandbox/projects/create']);
   }
 
   closeCreateModal(): void {

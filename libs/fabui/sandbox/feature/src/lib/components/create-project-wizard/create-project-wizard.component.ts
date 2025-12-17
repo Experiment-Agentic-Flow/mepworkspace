@@ -1,0 +1,396 @@
+import { CommonModule } from '@angular/common';
+import { Component, OnInit, computed, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Router } from '@angular/router';
+import {
+  DataAccessFacade,
+  Project,
+  ProjectPriority,
+  ProjectStatus,
+} from '@hcworkspace/fabui/shared/data-access';
+import { TranslocoModule } from '@jsverse/transloco';
+import {
+  ModusWcButton,
+  ModusWcCheckbox,
+  ModusWcDate,
+  ModusWcSelect,
+  ModusWcTextInput,
+} from '@trimble-oss/moduswebcomponents-angular';
+import { ModusWcDateFormatPipe } from '../../../../../../shared/util/src/lib/pipes/modus-wc-date.pipe';
+
+// Select options interfaces
+interface SelectOption {
+  value: string;
+  label: string;
+}
+
+@Component({
+  selector: 'fabui-create-project-wizard',
+  standalone: true,
+  imports: [
+    CommonModule,
+    TranslocoModule,
+    ModusWcButton,
+    ModusWcTextInput,
+    ModusWcSelect,
+    ModusWcCheckbox,
+    ModusWcDate,
+    ModusWcDateFormatPipe,
+  ],
+  providers: [ModusWcDateFormatPipe],
+  templateUrl: './create-project-wizard.component.html',
+  styleUrls: ['./create-project-wizard.component.scss'],
+})
+export class CreateProjectWizardComponent implements OnInit {
+  // Wizard step management
+  currentStep = signal<1 | 2 | 3>(1);
+  
+  // Form state - single object maintained across all steps
+  newProject = signal<Partial<Project>>({
+    name: '',
+    location: '',
+    locationRegion: '',
+    addressLine1: '',
+    addressLine2: '',
+    city: '',
+    state: '',
+    postalCode: '',
+    description: '',
+    status: ProjectStatus.Planning,
+    priority: ProjectPriority.Medium,
+    materialType: 'mixed' as const,
+    teamSize: 1,
+    budget: 0,
+    spent: 0,
+    completion: 0,
+    startDate: undefined,
+    estimatedCompletion: undefined,
+    company: '',
+    shippingCountry: 'Canada',
+    additionalCountry: 'Canada',
+    projectSightMode: 'create',
+    trimbleConnectMode: 'create',
+    autoSyncAccess: true,
+  });
+
+  // Integration card states
+  projectSightActive = signal(false);
+  trimbleConnectActive = signal(false);
+
+  // Date picker configuration
+  datePickerFormat = signal<'dd-mm-yyyy' | 'dd/mm/yyyy' | 'yyyy-mm-dd' | 'yyyy/mm/dd'>('dd/mm/yyyy');
+  datePickerWeekStartDay = signal<'sunday' | 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday'>(
+    'monday'
+  );
+
+  // Validation errors
+  validationErrors = signal<Record<string, string>>({});
+
+  // Expose enums to template
+  ProjectStatus = ProjectStatus;
+  ProjectPriority = ProjectPriority;
+
+  // Computed signal for project number
+  projectNumber = computed(() => {
+    const project = this.newProject();
+    const parts = [project.prefix || '', project.sequence || '', project.suffix || ''].filter(
+      (part) => part.trim() !== ''
+    );
+    const result = parts.length > 0 ? parts.join('-') : '';
+    project.number = result;
+    return result;
+  });
+
+  // Select options
+  projectTypeSelectOptions = [
+    { value: '', label: 'Please select' },
+    { value: 'pipe', label: 'Pipe' },
+    { value: 'mechanical', label: 'Mechanical' },
+    { value: 'fire-protection', label: 'Fire Protection' },
+    { value: 'hvac', label: 'HVAC' },
+    { value: 'plumbing', label: 'Plumbing' },
+    { value: 'electrical', label: 'Electrical' },
+    { value: 'structural', label: 'Structural' },
+    { value: 'sheet-metal', label: 'Sheet Metal' },
+    { value: 'ductwork', label: 'Ductwork' },
+    { value: 'sprinkler', label: 'Sprinkler' },
+    { value: 'commercial', label: 'Commercial' },
+    { value: 'industrial', label: 'Industrial' },
+    { value: 'residential', label: 'Residential' },
+    { value: 'infrastructure', label: 'Infrastructure' },
+  ];
+
+  locationOptions: SelectOption[] = [
+    { value: '', label: 'Please select' },
+    { value: 'north-america', label: 'North America' },
+    { value: 'europe', label: 'Europe' },
+    { value: 'asia-pacific', label: 'Asia Pacific' },
+    { value: 'latin-america', label: 'Latin America' },
+    { value: 'middle-east', label: 'Middle East' },
+    { value: 'africa', label: 'Africa' },
+  ];
+
+  constructor(
+    public dataAccessFacade: DataAccessFacade,
+    private router: Router,
+    private modusWcDateFormatPipe: ModusWcDateFormatPipe
+  ) {
+    this.dataAccessFacade.setSandboxMode(true); // Enable sandbox (WIP/testing) mode
+    this.dataAccessFacade.setMockDataMode(true); // Mock data (rather than real API endpoints)
+
+    // Subscribe to project creation success to navigate back
+    this.dataAccessFacade.createProjectSuccess$.pipe(takeUntilDestroyed()).subscribe(() => {
+      // Clear validation errors
+      this.validationErrors.set({});
+      // Navigate back to sandbox projects page
+      this.router.navigate(['/sandbox/projects']);
+    });
+  }
+
+  ngOnInit(): void {
+    // Component initialization
+  }
+
+  // Step navigation
+  nextStep(): void {
+    if (this.validateCurrentStep()) {
+      if (this.currentStep() < 3) {
+        this.currentStep.set((this.currentStep() + 1) as 1 | 2 | 3);
+      }
+    }
+  }
+
+  previousStep(): void {
+    if (this.currentStep() > 1) {
+      this.currentStep.set((this.currentStep() - 1) as 1 | 2 | 3);
+    }
+  }
+
+  canGoBack(): boolean {
+    return this.currentStep() > 1;
+  }
+
+  isLastStep(): boolean {
+    return this.currentStep() === 3;
+  }
+
+  /**
+   * Navigate to a specific step via stepper click
+   * - Going back: always allowed (no validation)
+   * - Going forward: requires validation of current step
+   */
+  goToStep(step: 1 | 2 | 3): void {
+    // No-op if clicking current step
+    if (this.currentStep() === step) {
+      return;
+    }
+
+    // Going back - always allowed
+    if (step < this.currentStep()) {
+      this.currentStep.set(step);
+      return;
+    }
+
+    // Going forward - need to validate all steps in between
+    let canProceed = true;
+    const originalStep = this.currentStep();
+    
+    // Validate each step from current to target-1
+    for (let s = this.currentStep(); s < step; s++) {
+      this.currentStep.set(s as 1 | 2 | 3);
+      if (!this.validateCurrentStep()) {
+        canProceed = false;
+        break;
+      }
+    }
+
+    if (canProceed) {
+      this.currentStep.set(step);
+    } else {
+      // Stay on the step that failed validation (already set by the loop)
+    }
+  }
+
+  /**
+   * Check if a step is clickable
+   * - Previous steps are always clickable
+   * - Current step is not clickable (already active)
+   * - Future steps are clickable (validation happens on click)
+   */
+  isStepClickable(step: 1 | 2 | 3): boolean {
+    return step !== this.currentStep();
+  }
+
+  // Step validation
+  validateCurrentStep(): boolean {
+    const project = this.newProject();
+    const errors: Record<string, string> = {};
+
+    if (this.currentStep() === 1) {
+      // Step 1: Basics validation
+      if (!project.name || project.name.trim().length === 0) {
+        errors['name'] = 'Project name is required';
+      }
+      if (!project.sequence || project.sequence.trim().length === 0) {
+        errors['sequence'] = 'Sequence is required';
+      }
+      if (!project.startDate) {
+        errors['startDate'] = 'Start date is required';
+      }
+      if (!project.estimatedCompletion) {
+        errors['estimatedCompletion'] = 'End date is required';
+      }
+      if (!project.projectType || project.projectType.trim().length === 0) {
+        errors['projectType'] = 'Project type is required';
+      }
+    } else if (this.currentStep() === 2) {
+      // Step 2: Location validation
+      if (!project.locationRegion || project.locationRegion.trim().length === 0) {
+        errors['locationRegion'] = 'Region / Location is required';
+      }
+    }
+    // Step 3: Systems - no required fields, all optional
+
+    this.validationErrors.set(errors);
+    return Object.keys(errors).length === 0;
+  }
+
+  // Form field handlers
+  updateProjectField(field: string, value: string | number | boolean | Date | undefined): void {
+    const current = this.newProject();
+    const updated = {
+      ...current,
+      [field]: value,
+    };
+    this.newProject.set(updated);
+
+    // Clear validation error for this field if it exists
+    if (this.validationErrors()[field]) {
+      const errors = { ...this.validationErrors() };
+      delete errors[field];
+      this.validationErrors.set(errors);
+    }
+  }
+
+  // Event handlers for form inputs
+  onModusInputChange(field: string, event: any): void {
+    const value = event.detail?.target?.value ?? event.target?.value ?? '';
+    this.updateProjectField(field, value);
+  }
+
+  onModusSelectChange(field: string, event: any): void {
+    const value = event.detail?.target?.value ?? event.target?.value ?? event.detail;
+    this.updateProjectField(field, value);
+  }
+
+  onModusCheckboxChange(field: string, event: CustomEvent): void {
+    const checked = event.detail;
+    this.updateProjectField(field, checked);
+  }
+
+  onModusDateChange(field: string, event: any): void {
+    let dateInputValue: string = event.detail.target.value;
+    let dateISO: string = this.modusWcDateFormatPipe.transform(dateInputValue, this.datePickerFormat(), 'iso8601');
+    this.updateProjectField(field, dateISO);
+  }
+
+  onModusTextInputChange(field: string, event: any): void {
+    const value = event.detail?.target?.value ?? event.target?.value ?? '';
+    this.updateProjectField(field, value);
+  }
+
+  onPhotoSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const photoUrl = e.target?.result as string;
+        this.updateProjectField('photoUrl', photoUrl);
+      };
+      reader.readAsDataURL(file);
+    }
+  }
+
+  // Integration card handlers
+  toggleProjectSight(): void {
+    this.projectSightActive.update(value => !value);
+    if (!this.projectSightActive()) {
+      // Clear project sight fields when deactivated
+      this.updateProjectField('projectSightMode', undefined);
+      this.updateProjectField('projectSightPortfolio', undefined);
+    } else {
+      // Set default mode when activated
+      this.updateProjectField('projectSightMode', 'create');
+    }
+  }
+
+  toggleTrimbleConnect(): void {
+    this.trimbleConnectActive.update(value => !value);
+    if (!this.trimbleConnectActive()) {
+      // Clear trimble connect fields when deactivated
+      this.updateProjectField('trimbleConnectMode', undefined);
+    } else {
+      // Set default mode when activated
+      this.updateProjectField('trimbleConnectMode', 'create');
+    }
+  }
+
+  onSelectChange(field: string, event: Event): void {
+    const value = (event.target as HTMLSelectElement).value;
+    this.updateProjectField(field, value);
+  }
+
+  // Create project
+  createProject(): void {
+    // Validate all steps before creating
+    if (!this.validateCurrentStep()) {
+      return;
+    }
+
+    const project = this.newProject();
+    this.dataAccessFacade.createProject(project);
+  }
+
+  // Cancel and navigate back
+  cancel(): void {
+    this.router.navigate(['/sandbox/projects']);
+  }
+
+  // Get step title
+  getStepTitle(step: number): string {
+    switch (step) {
+      case 1:
+        return 'Basics';
+      case 2:
+        return 'Location';
+      case 3:
+        return 'Integrations';
+      default:
+        return '';
+    }
+  }
+
+  // Check if step is complete (for stepper indicator)
+  isStepComplete(step: number): boolean {
+    const project = this.newProject();
+    switch (step) {
+      case 1:
+        return !!(
+          project.name?.trim() &&
+          project.sequence?.trim() &&
+          project.startDate &&
+          project.estimatedCompletion &&
+          project.projectType?.trim()
+        );
+      case 2:
+        return !!project.locationRegion?.trim();
+      case 3:
+        return true; // Step 3 is optional
+      default:
+        return false;
+    }
+  }
+}
+
