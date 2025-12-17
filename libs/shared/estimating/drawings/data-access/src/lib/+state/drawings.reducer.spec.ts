@@ -24,8 +24,6 @@ import {
   editDrawingMatrixSuccess,
   editDrawingNameAndNumberError,
   editDrawingNameAndNumberSuccess,
-  editDrawingOrder,
-  editDrawingOrderError,
   editDrawingRotation,
   editDrawingRotationError,
   editDrawingScale,
@@ -44,6 +42,7 @@ import {
   getDrawingsWithAnnotationsSuccess,
   loadDrawings,
   nextDrawingSuccess,
+  patchDrawing,
   previousDrawingSuccess,
   realignDrawingOverlay,
   realignDrawingOverlayError,
@@ -794,6 +793,27 @@ describe('Drawings Reducer', () => {
       });
     });
 
+    describe('patchDrawing', () => {
+      it('should update the drawing with the given changes', () => {
+        const drawings = [
+          { id: 'drawing-1', name: 'drawing one' },
+          { id: 'drawing-2', name: 'drawing two' },
+          { id: 'drawing-3', name: 'drawing three' },
+        ];
+
+        const result = drawingsReducer(
+          { drawingsList: drawings } as DrawingsState,
+          patchDrawing({ drawingId: 'drawing-2', patch: { name: 'new name' } })
+        );
+
+        expect(result.drawingsList).toEqual([
+          { id: 'drawing-1', name: 'drawing one' },
+          { id: 'drawing-2', name: 'new name' },
+          { id: 'drawing-3', name: 'drawing three' },
+        ] as Drawing[]);
+      });
+    });
+
     describe('editDrawingNameAndNumberSuccess', () => {
       it('should set correct drawing name and numberText', () => {
         const drawings = [
@@ -960,28 +980,6 @@ describe('Drawings Reducer', () => {
           { id: 'drawing-1', status: 0 },
           { id: 'drawing-2', status: 1 },
           { id: 'drawing-3', status: 2 },
-        ])
-      );
-    });
-
-    it('editDrawingOrder - should set drawing order to the specified order, for the correct drawing', () => {
-      const drawings = [
-        { id: 'drawing-1', order: 1 },
-        { id: 'drawing-2', order: 2 },
-        { id: 'drawing-3', order: 3 },
-      ];
-
-      const result = drawingsReducer(
-        <DrawingsState>{ drawingsList: drawings },
-        editDrawingOrder({ id: 'drawing-2', newValue: 0.5, oldValue: 2 })
-      );
-
-      expect(result.drawingsList.length).toBe(3);
-      expect(result.drawingsList).toEqual(
-        expect.arrayContaining(<Drawing[]>[
-          { id: 'drawing-1', order: 1 },
-          { id: 'drawing-2', order: 0.5 },
-          { id: 'drawing-3', order: 3 },
         ])
       );
     });
@@ -1291,27 +1289,6 @@ describe('Drawings Reducer', () => {
         editDrawingMatrixSuccess({ drawingId: 'drawing-1', matrix: { a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 } })
       );
       expect(result.drawingsList[0].transformMatrix).toEqual(matrix);
-    });
-
-    it('RevertDrawingOrder - should set the drawing order to the specified previous value, for the correct drawing', () => {
-      const drawings = [
-        { id: 'drawing-1', order: 1 },
-        { id: 'drawing-2', order: 0.5 },
-        { id: 'drawing-3', order: 3 },
-      ];
-
-      const result = drawingsReducer(
-        <DrawingsState>{ drawingsList: drawings },
-        editDrawingOrderError({ id: 'drawing-2', oldValue: 2 })
-      );
-
-      expect(result.drawingsList).toEqual(
-        expect.arrayContaining(<Drawing[]>[
-          { id: 'drawing-1', order: 1 },
-          { id: 'drawing-2', order: 2 },
-          { id: 'drawing-3', order: 3 },
-        ])
-      );
     });
 
     it('saveLegend - should set legend on drawing', () => {

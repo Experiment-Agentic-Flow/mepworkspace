@@ -1,13 +1,13 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ViewSelectorComponent } from './view-selector.component';
 import { MepGridViewsFacade } from '@hcworkspace/livecount/mep-grid-views/data-access';
-import { MockModule, MockService } from 'ng-mocks';
+import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { FormsModule } from '@angular/forms';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { By } from '@angular/platform-browser';
 
 describe('ViewSelectorComponent', () => {
   let component: ViewSelectorComponent;
@@ -38,7 +38,7 @@ describe('ViewSelectorComponent', () => {
              defaultLang: 'en',
           }
         }),
-        MockModule(FormsModule), MockModule(NgSelectModule)
+        NgSelectModule
       ],
       providers: [
         { provide: MepGridViewsFacade, useValue: mepGridViewsFacade },
@@ -151,5 +151,33 @@ describe('ViewSelectorComponent', () => {
     component.toggleViewGroup(viewGroup);
 
     expect(viewGroup.expanded).toBe(false);
+  });
+
+  describe('view selector behavior based on disabled state', () => {
+    it('should set disabled property on ng-select when disabled input is true', () => {
+      // Arrange
+      createComponent();
+      component.disabled = true;
+      fixture.detectChanges();
+
+      // Act
+      const ngSelect = fixture.debugElement.query(By.css('ng-select'));
+
+      // Assert - verify the disabled property is bound correctly
+      expect(ngSelect.componentInstance.disabled()).toBe(true);
+    });
+
+    it('should not set disabled property on ng-select when disabled input is false', () => {
+      // Arrange
+      createComponent();
+      component.disabled = false;
+      fixture.detectChanges();
+
+      // Act
+      const ngSelect = fixture.debugElement.query(By.css('ng-select'));
+
+      // Assert
+      expect(ngSelect.componentInstance.disabled()).toBe(false);
+    });
   });
 });

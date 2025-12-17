@@ -121,4 +121,13 @@ describe('MaterialsGptUploadsFacade', () => {
       UploadsActions.loadFileUploads({ pageSize: 10, pageNumber: 1, sortBy: null, sortDirection: null })
     );
   });
+  it('should dispatch toggleUploadsGridSearch action', () => {
+    facade.toggleUploadsGridSearch();
+    expect(store.dispatch).toHaveBeenCalledWith(UploadsActions.toggleUploadsGridSearch());
+  });
+
+  it('should dispatch resetUploadsGridSearch action', () => {
+    facade.resetUploadsGridSearch();
+    expect(store.dispatch).toHaveBeenCalledWith(UploadsActions.resetUploadsGridSearch());
+  });
 });

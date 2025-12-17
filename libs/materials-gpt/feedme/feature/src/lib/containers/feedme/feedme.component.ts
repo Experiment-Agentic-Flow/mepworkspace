@@ -25,6 +25,7 @@ import { EmptyPageComponent } from '../../components/empty-page/empty-page.compo
 import { RefreshUploadsComponent } from '../../components/refresh-uploads/refresh-uploads.component';
 import { ToastComponent } from '../../components/toast/toast.component';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { DxTooltipModule } from 'devextreme-angular';
 
 @Component({
   selector: 'mep-feedme',
@@ -40,6 +41,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
     RefreshUploadsComponent,
     ToastComponent,
     SidebarComponent,
+    DxTooltipModule
   ],
 })
 export class FeedmeComponent implements OnInit {
@@ -57,6 +59,7 @@ export class FeedmeComponent implements OnInit {
   totalResultCount: number;
   loading: boolean;
   isMiniSidebar: boolean = false;
+  searchEnabled: boolean = false;
 
   constructor(
     private store: Store,
@@ -68,6 +71,7 @@ export class FeedmeComponent implements OnInit {
 
   ngOnInit(): void {
     this.loading = true;
+    this.uploadsFacade.resetUploadsGridSearch();
     this.uploadsFacade.loadCatalogSuppliers(this.catalogSuppliersPageSize, this.catalogSuppliersPageIndex);
     this.subscribeToLastLoaded();
     this.subscribeToUploadingFileNames();
@@ -225,5 +229,10 @@ export class FeedmeComponent implements OnInit {
   setTotalResultCount(totalResultCount: number): void {
     this.totalResultCount = totalResultCount;
     this.loading = false;
+  }
+
+  toggleSearch(): void {
+    this.searchEnabled = !this.searchEnabled;
+    this.uploadsFacade.toggleUploadsGridSearch(); 
   }
 }
