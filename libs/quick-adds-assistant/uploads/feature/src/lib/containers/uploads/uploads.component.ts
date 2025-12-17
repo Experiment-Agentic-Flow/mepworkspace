@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, DestroyRef, OnInit } from '@angular/core';
 import {
   getFailedToLoadUploads,
   getIsCancelled,
@@ -8,12 +8,13 @@ import {
   getIsPaused,
   getIsResumed,
   getLastLoadedAt,
-  getUploadedFileName,
   QuickAddsAssistantUploadsFacade,
   getSelectedResultUploadIds,
   getAnalyticsDownloadUrl,
   UploadsService,
   getAnalyticsGeneratingInProgress,
+  getSelectedFileName,
+  getIsDeletedFromTrainingDataFailed,
 } from '@hcworkspace/quick-adds-assistant/uploads/data-access';
 import {
   ActionType,
@@ -23,7 +24,7 @@ import {
   UploadTypesTabLabels,
 } from '@hcworkspace/quick-adds-assistant/uploads/model';
 import { Store } from '@ngrx/store';
-import { Subject, takeUntil } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ToastControlService } from '../../services/toast-control/toast-control.service';
 
 @Component({
@@ -33,13 +34,12 @@ import { ToastControlService } from '../../services/toast-control/toast-control.
   standalone: false,
 })
 export class UploadsComponent implements OnInit {
-  private readonly unsubscribe$ = new Subject<void>();
   isFileUploading: boolean = false;
   uploads: UploadFile[];
   lastLoadedAt: Date;
   showToastNotification: boolean;
   toastConfig: ToastConfig;
-  uploadedFileName: string;
+  selectedFileName: string;
   totalResultCount: number;
   loading: boolean;
   resultUploadIds: string[] = [];
@@ -64,13 +64,14 @@ export class UploadsComponent implements OnInit {
     private store: Store,
     private uploadsFacade: QuickAddsAssistantUploadsFacade,
     private toastControlService: ToastControlService,
-    private uploadsService: UploadsService
+    private uploadsService: UploadsService,
+    private destroyRef: DestroyRef
   ) {}
 
   ngOnInit(): void {
     this.loading = true;
     this.subscribeToLastLoaded();
-    this.subscribeToUploadedFileName();
+    this.subscribeToSelectedFileName();
     this.subscribeToFileUploading();
     this.subscribeToFileUploaded();
     this.subscribeToFailedToLoadUploads();
@@ -81,12 +82,14 @@ export class UploadsComponent implements OnInit {
     this.subscribeToSelectedReports();
     this.subscribeToAnalyticsDownloadUrl();
     this.subscribeToGenerateAnalyticsInProgress();
+    this.subscribeToDeleteTrainingData();
+    this.subscribeToDeleteTrainingDataFailed();
   }
 
   private subscribeToLastLoaded(): void {
     this.store
       .select(getLastLoadedAt)
-      .pipe(takeUntil(this.unsubscribe$))
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((lastLoadedAt) => {
         if (lastLoadedAt) {
           this.lastLoadedAt = lastLoadedAt;
@@ -97,10 +100,10 @@ export class UploadsComponent implements OnInit {
   private subscribeToFileUploading(): void {
     this.store
       .select(getIsFileUploading)
-      .pipe(takeUntil(this.unsubscribe$))
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((isFileUploading) => {
         if (isFileUploading) {
-          this.toastConfig = this.toastControlService.getInfoToastConfig(ActionType.Uploading, this.uploadedFileName);
+          this.toastConfig = this.toastControlService.getInfoToastConfig(ActionType.Uploading, this.selectedFileName);
           this.showToastNotification = true;
         }
         this.isFileUploading = isFileUploading;
@@ -110,10 +113,10 @@ export class UploadsComponent implements OnInit {
   private subscribeToPause(): void {
     this.store
       .select(getIsPaused)
-      .pipe(takeUntil(this.unsubscribe$))
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((isPaused) => {
         if (isPaused) {
-          this.toastConfig = this.toastControlService.getSuccessToastConfig(ActionType.Paused, this.uploadedFileName);
+          this.toastConfig = this.toastControlService.getSuccessToastConfig(ActionType.Paused, this.selectedFileName);
           this.showToastNotification = true;
           this.reloadUploads();
         }
@@ -123,12 +126,12 @@ export class UploadsComponent implements OnInit {
   private subscribeToCancel(): void {
     this.store
       .select(getIsCancelled)
-      .pipe(takeUntil(this.unsubscribe$))
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((isCancelled) => {
         if (isCancelled) {
           this.toastConfig = this.toastControlService.getSuccessToastConfig(
             ActionType.Cancelled,
-            this.uploadedFileName
+            this.selectedFileName
           );
           this.showToastNotification = true;
           this.reloadUploads();
@@ -139,7 +142,7 @@ export class UploadsComponent implements OnInit {
   private subscribeToResume(): void {
     this.store
       .select(getIsResumed)
-      .pipe(takeUntil(this.unsubscribe$))
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((isResumed) => {
         if (isResumed) {
           this.reloadUploads();
@@ -147,13 +150,13 @@ export class UploadsComponent implements OnInit {
       });
   }
 
-  private subscribeToUploadedFileName(): void {
+  private subscribeToSelectedFileName(): void {
     this.store
-      .select(getUploadedFileName)
-      .pipe(takeUntil(this.unsubscribe$))
+      .select(getSelectedFileName)
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((fileName) => {
         if (fileName) {
-          this.uploadedFileName = fileName;
+          this.selectedFileName = fileName;
         }
       });
   }
@@ -161,10 +164,10 @@ export class UploadsComponent implements OnInit {
   private subscribeToFileUploaded(): void {
     this.store
       .select(getIsFileUploaded)
-      .pipe(takeUntil(this.unsubscribe$))
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((isFileUploaded) => {
         if (isFileUploaded) {
-          this.toastConfig = this.toastControlService.getSuccessToastConfig(ActionType.Uploaded, this.uploadedFileName);
+          this.toastConfig = this.toastControlService.getSuccessToastConfig(ActionType.Uploaded, this.selectedFileName);
           this.showToastNotification = true;
           this.uploadsFacade.clearFileUploaded();
         }
@@ -174,7 +177,7 @@ export class UploadsComponent implements OnInit {
   private subscribeToFailedToLoadUploads(): void {
     this.store
       .select(getFailedToLoadUploads)
-      .pipe(takeUntil(this.unsubscribe$))
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((isFailedToLoadUploads) => {
         if (isFailedToLoadUploads) {
           this.toastConfig = this.toastControlService.getFailedToastConfig(ActionType.Loading);
@@ -187,12 +190,12 @@ export class UploadsComponent implements OnInit {
   private subscribeToFailedToUploadFile(): void {
     this.store
       .select(getFailedToUploadFile)
-      .pipe(takeUntil(this.unsubscribe$))
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((isFailedToUploadFile) => {
         if (isFailedToUploadFile) {
           this.toastConfig = this.toastControlService.getFailedToastConfig(
             ActionType.UploadingFailed,
-            this.uploadedFileName
+            this.selectedFileName
           );
           this.showToastNotification = true;
         }
@@ -202,7 +205,7 @@ export class UploadsComponent implements OnInit {
   private subscribeToSelectedReports(): void {
     this.store
       .select(getSelectedResultUploadIds)
-      .pipe(takeUntil(this.unsubscribe$))
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((selectedResultUploadIds) => {
         this.resultUploadIds = selectedResultUploadIds;
       });
@@ -211,7 +214,7 @@ export class UploadsComponent implements OnInit {
   private subscribeToAnalyticsDownloadUrl(): void {
     this.store
       .select(getAnalyticsDownloadUrl)
-      .pipe(takeUntil(this.unsubscribe$))
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((analyticsDownloadUrl) => {
         if (analyticsDownloadUrl) {
           this.toastConfig = this.toastControlService.getSuccessToastConfig(ActionType.GenerateAnalyticsReportSuccess);
@@ -226,7 +229,7 @@ export class UploadsComponent implements OnInit {
   private subscribeToGenerateAnalyticsInProgress(): void {
     this.store
       .select(getAnalyticsGeneratingInProgress)
-      .pipe(takeUntil(this.unsubscribe$))
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((isGenerating) => {
         this.analyticsGeneratingInProgress = isGenerating;
         if (isGenerating) {
@@ -238,8 +241,34 @@ export class UploadsComponent implements OnInit {
       });
   }
 
-  ngOnDestroy(): void {
-    this.unsubscribe$.next();
+  private subscribeToDeleteTrainingData(): void {
+    this.store
+      .select(getIsCancelled)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((isDeleted) => {
+        if (isDeleted) {
+          this.toastConfig = this.toastControlService.getSuccessToastConfig(
+            ActionType.DeleteTrainingData,
+            this.selectedFileName
+          );
+          this.showToastNotification = true;
+        }
+      });
+  }
+
+  private subscribeToDeleteTrainingDataFailed(): void {
+    this.store
+      .select(getIsDeletedFromTrainingDataFailed)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((isFailedToDelete) => {
+        if (isFailedToDelete) {
+          this.toastConfig = this.toastControlService.getFailedToastConfig(
+            ActionType.DeleteTrainingDataFailed,
+            this.selectedFileName
+          );
+          this.showToastNotification = true;
+        }
+      });
   }
 
   showToastNotificationChange(showToastNotification: boolean): void {

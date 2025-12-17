@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Output, ViewChild } from '@angular/core';
+import { Component, DestroyRef, EventEmitter, OnInit, Output, ViewChild } from '@angular/core';
 import {
   getReloadFileUploadsGrid,
   QuickAddsAssistantUploadsFacade,
@@ -9,7 +9,8 @@ import { Store } from '@ngrx/store';
 import { DxDataGridComponent } from 'devextreme-angular';
 import CustomStore from 'devextreme/data/custom_store';
 import { RowClickEvent } from 'devextreme/ui/data_grid';
-import { filter, firstValueFrom, map, Subject, takeUntil } from 'rxjs';
+import { filter, firstValueFrom, map } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'mep-uploads-grid',
@@ -17,10 +18,9 @@ import { filter, firstValueFrom, map, Subject, takeUntil } from 'rxjs';
   styleUrl: './uploads-grid.component.scss',
   standalone: false,
 })
-export class UploadsGridComponent {
+export class UploadsGridComponent implements OnInit {
   @Output() totalResultCountChange = new EventEmitter<number>();
   @ViewChild('dataGrid', { static: true }) dataGrid: DxDataGridComponent;
-  private readonly unsubscribe$ = new Subject<void>();
 
   uploadStatus = UploadStatus;
   dataSource: CustomStore;
@@ -32,7 +32,8 @@ export class UploadsGridComponent {
   constructor(
     private uploadsService: UploadsService,
     private uploadsFacade: QuickAddsAssistantUploadsFacade,
-    private store: Store
+    private store: Store,
+    private destroyRef: DestroyRef
   ) {}
 
   ngOnInit(): void {
@@ -96,7 +97,7 @@ export class UploadsGridComponent {
   private subscribeToReloadUploads(): void {
     this.store
       .select(getReloadFileUploadsGrid)
-      .pipe(takeUntil(this.unsubscribe$))
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((reloadUploads) => {
         if (reloadUploads) {
           this.uploadsFacade.clearFileUploads();
