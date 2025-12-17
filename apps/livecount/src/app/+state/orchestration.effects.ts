@@ -96,7 +96,7 @@ export class OrchestrationEffects {
       mergeMap(([action, license]) => [
         LoginOrchestrationActions.sendGainsightInfo(),
         FeatureFlagsActions.loadFeatureFlagsByGroups({
-          groups: [action.applicationSettings.region, license?.accountId],
+          groups: [action.applicationSettings.region, license?.accountId, license?.productSku],
           applicationSpecificFeatureFlags: null,
         }),
         updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
