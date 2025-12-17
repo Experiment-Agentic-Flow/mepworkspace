@@ -38,6 +38,7 @@ export class MepGridContextMenuComponent<T> implements AfterViewInit, OnDestroy 
   private environmentInjector = inject(EnvironmentInjector);
   private destroyRef = inject(DestroyRef);
   private renderer = inject(Renderer2);
+  private openSubmenuId: string | null = null;
 
   ngAfterViewInit(): void {
     this.loadCustomComponents();
@@ -62,17 +63,35 @@ export class MepGridContextMenuComponent<T> implements AfterViewInit, OnDestroy 
     event.stopPropagation();
   }
 
-  @HostListener('mouseover', ['$event'])
-  onMouseOver(event: MouseEvent): void {
-    const target = event.target as HTMLElement;
-    const submenuParent = target.closest('li.has-submenu');
+  onParentMenuHover(event: MouseEvent): void {
+    const target = event.currentTarget as HTMLElement;
+    const submenuParent = target.closest('li.has-submenu') as HTMLElement | null;
+    if (!submenuParent) return;
 
-    if (submenuParent) {
-      const submenu = submenuParent.querySelector('.submenu') as HTMLElement;
-      if (submenu) {
-        this.positionSubmenu(submenuParent as HTMLElement, submenu);
-      }
-    }
+    const submenu = submenuParent.querySelector('.submenu') as HTMLElement | null;
+    if (!submenu) return;
+
+    this.setSubmenuOpen(submenuParent);
+    requestAnimationFrame(() => {
+      this.positionSubmenu(submenuParent, submenu);
+    });
+  }
+
+  isSubmenuOpen(menuId: string): boolean {
+    return this.openSubmenuId === menuId;
+  }
+
+  private setSubmenuOpen(parent: HTMLElement): void {
+    const container = parent.closest('.context-menu-container');
+    if (!container) return;
+
+    const openItems = container.querySelectorAll('li.has-submenu.submenu-open');
+    openItems.forEach((el) => this.renderer.removeClass(el, 'submenu-open'));
+
+    this.renderer.addClass(parent, 'submenu-open');
+
+    const anchor = parent.querySelector('a');
+    this.openSubmenuId = anchor?.id || null;
   }
 
   private positionSubmenu(parentElement: HTMLElement, submenuElement: HTMLElement): void {
