@@ -7,6 +7,8 @@ import { TypeId } from './TypeId'
 import { TranslocoService } from '@jsverse/transloco';
 import { WbsType } from './WbsType';
 import { EstimateItem } from './EstimateItem';
+import { CostType } from './CostType';
+import { CostCategory } from '@hcworkspace/ecui/shared/cost-types/model';
 import { MarkupCalcType, TotalsPageItem, TotalsPageItemType } from "./totalspageitem";
 
 export class EstimateFieldsLoader {
@@ -23,14 +25,14 @@ export class EstimateFieldsLoader {
         }
     }
 
-    static getAddField(ifield: TemplateFieldInfo, record: object): boolean {
+    static getAddField(fieldTemplate: TemplateFieldInfo, record: object): boolean {
         let addField = true;
-        if (ifield.templateTestProperty) {
+        if (fieldTemplate.templateTestProperty) {
             // templateTestProperty is either string or function
-            if (typeof ifield.templateTestProperty === "string")
-                addField = record[ifield.templateTestProperty];
+            if (typeof fieldTemplate.templateTestProperty === "string")
+                addField = record[fieldTemplate.templateTestProperty];
             else
-                addField = ifield.templateTestProperty(record);
+                addField = fieldTemplate.templateTestProperty(record);
         }
         return addField;
     }
@@ -54,40 +56,45 @@ export class EstimateFieldsLoader {
     // we will iterate through all the WbsTypes and all the CostTypes and expand out from the templates.  So there will be a
     // template for the WsbItem "name" field.  We will generate fields called Minor Section Name, Major Section Name, Division Name,
     // Location Name, etc. based on the fact that there is a Minor Section WBS and a Major Section WBS, etc. associated with this estimate.
-    static getEstimateItemFieldInfos(translocoService: TranslocoService, templates: TemplateFieldInfo[], costTypes?: object[], wbsTypes?: object[]): FieldInfo[] {
+    static getEstimateItemFieldInfos(translocoService: TranslocoService, templates: TemplateFieldInfo[], costTypes?: object[], wbsTypes?: object[], enableLaborRateTables: boolean = false): FieldInfo[] {
         const fieldInfos: FieldInfo[] = [];
-        const ifields = templates;
 
-        if (ifields === undefined)
+        if (templates === undefined)
             return fieldInfos;
 
-        for (const ifield of ifields) {
+        for (const fieldTemplate of templates) {
 
-            if (!ifield.templateTableTypeId) {
-                const fieldInfo = FieldInfo.clone(ifield.fieldInfo);
+            if (!fieldTemplate.templateTableTypeId) {
+                const fieldInfo = FieldInfo.clone(fieldTemplate.fieldInfo);
                 EstimateFieldsLoader.translateValueToTextMap(fieldInfo, translocoService);
 
-                const fieldDisplayName = EstimateFieldInfoTemplates.translateDisplayNames(TypeId.EstimateItem, translocoService, ifield.fieldInfo.fieldName, costTypes);
+                const fieldDisplayName = EstimateFieldInfoTemplates.translateDisplayNames(TypeId.EstimateItem, translocoService, fieldTemplate.fieldInfo.fieldName, costTypes);
                 if (fieldDisplayName)
                     fieldInfo.fieldDisplayName = fieldDisplayName;
                 fieldInfos.push(fieldInfo);
             } else if (costTypes || wbsTypes) {
                 let records: object[] | undefined;
-                if (ifield.templateTableTypeId === TypeId.CostType) {
+                if (fieldTemplate.templateTableTypeId === TypeId.CostType) {
                     records = costTypes;
-                } else if (ifield.templateTableTypeId === TypeId.WbsType) {
+                } else if (fieldTemplate.templateTableTypeId === TypeId.WbsType) {
                     records = wbsTypes; // do this filtering before sending wbsTypes => .filter(wt => wt.isOnline);
                 }
 
                 if (records) {
                     for (const record of records) {
-                        let addField = EstimateFieldsLoader.getAddField(ifield, record);
+                        if (fieldTemplate.templateTableTypeId === TypeId.CostType) {
+                            const costType = record as CostType;
+                            if (costType && costType.costCategory === CostCategory.Labor) {
+                                continue;
+                            }
+                        }
+                        let addField = EstimateFieldsLoader.getAddField(fieldTemplate, record);
 
                         if (addField) {
-                            const fieldInfo = FieldInfo.clone(ifield.fieldInfo);
+                            const fieldInfo = FieldInfo.clone(fieldTemplate.fieldInfo);
                             EstimateFieldsLoader.translateValueToTextMap(fieldInfo, translocoService);
 
-                            let fieldDisplayName = EstimateFieldInfoTemplates.translateDisplayNames(TypeId.EstimateItem, translocoService, ifield.fieldInfo.fieldName, record);
+                            let fieldDisplayName = EstimateFieldInfoTemplates.translateDisplayNames(TypeId.EstimateItem, translocoService, fieldTemplate.fieldInfo.fieldName, record);
                             if (fieldDisplayName)
                                 fieldInfo.fieldDisplayName = fieldDisplayName;
 
