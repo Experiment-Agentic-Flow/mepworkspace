@@ -115,6 +115,7 @@ describe('DownloadDrawingsComponent', () => {
       expect(sharedGraphicalTakeoffApi.exportDrawings).toHaveBeenCalledWith(['digital1', 'digital2'], {
         includeVerticalLengths: true,
         includeHorizontalLengths: true,
+        includeLegend: true,
       });
 
       expect(TestBed.inject(Logger).error).not.toHaveBeenCalled();
@@ -143,6 +144,7 @@ describe('DownloadDrawingsComponent', () => {
       expect(sharedGraphicalTakeoffApi.exportDrawings).toHaveBeenCalledWith(['digital1'], {
         includeHorizontalLengths: true,
         includeVerticalLengths: true,
+        includeLegend: true,
       });
       expect(component.inProgress()).toBeTrue();
       expect(component.done.emit).not.toHaveBeenCalled();
