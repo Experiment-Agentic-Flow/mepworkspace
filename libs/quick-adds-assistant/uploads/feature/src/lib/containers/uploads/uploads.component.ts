@@ -15,6 +15,7 @@ import {
   getAnalyticsGeneratingInProgress,
   getSelectedFileName,
   getIsDeletedFromTrainingDataFailed,
+  getIsDeletedFromTrainingData,
 } from '@hcworkspace/quick-adds-assistant/uploads/data-access';
 import {
   ActionType,
@@ -26,6 +27,7 @@ import {
 import { Store } from '@ngrx/store';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ToastControlService } from '../../services/toast-control/toast-control.service';
+import { get } from 'http';
 
 @Component({
   selector: 'mep-uploads',
@@ -243,7 +245,7 @@ export class UploadsComponent implements OnInit {
 
   private subscribeToDeleteTrainingData(): void {
     this.store
-      .select(getIsCancelled)
+      .select(getIsDeletedFromTrainingData)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((isDeleted) => {
         if (isDeleted) {
