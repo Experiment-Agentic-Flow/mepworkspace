@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { MepGridViewsFacade } from '@hcworkspace/livecount/mep-grid-views/data-access';
 import { View, ViewGroup } from '@hcworkspace/livecount/mep-grid-views/model';
 import { TranslocoService } from '@jsverse/transloco';
@@ -17,6 +17,7 @@ export class ViewSelectorComponent implements OnInit, OnDestroy {
   selectedView: View;
   isGridEdited$: Observable<boolean>;
   private unsubscribe$ = new Subject<void>();
+  @Input() disabled = false;
 
   constructor(
     private mepGridViewsFacade: MepGridViewsFacade,

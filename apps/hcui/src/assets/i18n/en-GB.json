@@ -297,7 +297,6 @@
     "loadDrawings": "Error loading drawings",
     "convertDrawing": "Failed to process drawing",
     "deleteDrawingError": "Failed to delete drawing:",
-    "editDrawingOrder": "Failed to update the drawing order",
     "editDrawingScale": "Failed to update the drawing scale to ",
     "editDrawingRotation": "Failed to update the drawing rotation to ",
     "drawingExportError": "The drawing could not be downloaded. Please try again.",
@@ -1239,7 +1238,8 @@
     "projects": "Projects",
     "allEstimates": "All Estimates",
     "companyWBS": "Work Breakdown",
-    "estimateWBS": "Work Breakdowns"
+    "estimateWBS": "Work Breakdowns",
+    "costAllocation": "Cost Allocation"
   },
   "invalidLicense": {
     "title": "Uh-oh. No license was found.",

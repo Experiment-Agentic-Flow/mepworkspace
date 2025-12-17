@@ -1,7 +1,7 @@
 import { Injectable, OnDestroy } from '@angular/core';
 import { SummaryDiscountMultiplierCellTemplateComponent } from '../templates/summary-discount-multiplier-cell-template.component';
 import { SummaryPricePerUnitCellTemplateComponent } from '../templates/summary-price-per-unit-cell-template.component';
-import { createColumnOptions, createRangeRule, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { createColumnOptions, createRangeRule, createRequiredRule, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@jsverse/transloco';
 import { SummaryNotficationCellTemplateComponent } from '../templates/summary-notification-cell-template.component';
 import { TranslocoLocaleService } from '@jsverse/transloco-locale';
@@ -271,7 +271,7 @@ export class SummaryGridColumnDefinition implements OnDestroy {
       calculateCellValue: (data) => {
         return data.isDesignation ? 1 : data.discountMultiplier;
       },
-      editorOptions: { format: '#0.000', step: 0, showClearButton: true },
+      editorOptions: { format: '#0.000', step: 0 },
       validationRules: [
         createRangeRule({
           min: 0.0,
@@ -297,7 +297,7 @@ export class SummaryGridColumnDefinition implements OnDestroy {
       calculateCellValue: (data) => {
         return data.isDesignation ? null : data.netPrice;
       },
-      editorOptions: { format: '#0.00', step: 0, showClearButton: true },
+      editorOptions: { format: '#0.00', step: 0 },
       validationRules: [
         createRangeRule({
           min: 0.0,
@@ -322,7 +322,7 @@ export class SummaryGridColumnDefinition implements OnDestroy {
       },
       customizeText: (cellInfo: { value: number }) => this.localizeNumber(cellInfo.value, 3, 3),
       allowEditing: true,
-      editorOptions: { format: '#0.000', step: 0, showClearButton: true },
+      editorOptions: { format: '#0.000', step: 0 },
       validationRules: [
         createRangeRule({
           min: 0.0,

@@ -1,9 +1,9 @@
 <ng-container *ngIf="{val: spacing$ | async, opts: spacingOpts$ | async} as spc">
     <ng-container *ngIf="spc.val !== undefined && spc.opts !== undefined && spc.opts.available">
         <div class="grp-arrangement-container" style="width: 568px;" *transloco="let t">
-            <div class="modus-text-input" *ngIf="spc.opts.rangeOptions !== null" style="width: 276px;" [class.disabled]="!isInputEnabledSignal()">
-                <div class="label-container">
-                    <label class="label-text-normal" style="line-height: 32px; width: 276px;">{{t('cable.grouping.spacing') }}</label>
+            <div class="modus-text-input input-text-box" *ngIf="spc.opts.rangeOptions !== null" [class.disabled]="!isInputEnabledSignal()">
+                <div class="label-container override-label-container">
+                    <label class="label-text-normal override-label-text">{{t('cable.grouping.spacing') }}</label>
                 </div>
                 <div class="input-container medium"
                     [ngClass]="{'error' : !checkIfSpacingValid(spacingModel.value, spc.opts.rangeOptions) }">

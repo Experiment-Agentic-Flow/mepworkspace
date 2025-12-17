@@ -191,13 +191,13 @@ describe('SelectionRectangleButtonsManagerComponent', () => {
         initComponent();
         component.selectionRectangleInProgress = selectionRectangle;
         fixture.componentRef.setInput('selectedDrawing', { id: 'drawing1', pngPath: 'path/to/png' } as any);
-        fixture.componentRef.setInput('currentSchedule', mockSchedule);
         fixture.detectChanges();
 
         component.updateItem = jest.fn();
 
         actions$.next(getAiDesignationsSuccess({ 
-          listName: 'Unique Schedule Name'
+          listName: 'Unique Schedule Name',
+          scheduleId: 'schedule123',
         }));
 
         expect(component.updateItem).toHaveBeenCalledWith({
@@ -216,7 +216,8 @@ describe('SelectionRectangleButtonsManagerComponent', () => {
         expect(selectionRectangleService.updateSelectionRectangleStatus).toHaveBeenCalledWith(
           SelectionRectangleStatus.Success,
           'rect1',
-          'Unique Schedule Name'
+          'Unique Schedule Name',
+          'schedule123'
         );
       });
 

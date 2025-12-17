@@ -87,7 +87,7 @@ export class AppComponent implements OnInit {
   @HostListener('document:click', ['$event.target'])
   onClickOutside(targetElement: any) {
     const clickedInside = targetElement.closest('#custom-user-menu') || targetElement.closest('.custom-user-icon');
-    
+
     if (!clickedInside) {
       this.isProfileMenuOpen = false;
     }
