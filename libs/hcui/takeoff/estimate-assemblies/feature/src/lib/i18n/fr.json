@@ -11,10 +11,6 @@
     "noData": "Pas de données",
     "noDataText": "Il n'y a pas d'articles à afficher."
   },
-  "assemblyType": {
-    "count": "Nombre",
-    "length": "Longueur"
-  },
   "estimateAssembly": {
     "takeoff": "Ajouter",
     "noEstimateAssembliesInfoTitle": "Pas d'offre Assemblages",
