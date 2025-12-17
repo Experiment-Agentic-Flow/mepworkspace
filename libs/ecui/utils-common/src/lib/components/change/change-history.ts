@@ -6,6 +6,7 @@ import { ChangeHistoryRow, ChangeHistoryRowEntry, ChangeHistoryRowSection } from
 import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { FieldInfoBase, ValueToText, ChangeHistoryGroup } from '@hcworkspace/ecui/utils-common-model';
 import { ChangeType, ChangeMethod } from '@hcworkspace/ecui/utils-common-model';
+import { Guid } from 'guid-typescript';
 
 export class WaitingTextLogic {
   public waiting: boolean;
@@ -86,9 +87,13 @@ export class ChangeModel {
 
 // Helper to handle change history for containers like Estimate or CostLibrary (but somewhat neutral to them)
 export class ChangeHelper {
-  waitingTextLogic: WaitingTextLogic;
-  viewChanged = new EventEmitter<boolean[]>();
-  groups: ChangeHistoryGroup[] = [];
+  public waitingTextLogic: WaitingTextLogic;
+  public viewChanged = new EventEmitter<boolean[]>();
+  public groups: ChangeHistoryGroup[] = [];
+
+  public selectedItems: {id: string, label: string}[];
+  private selectedTypeId: string;
+  protected changes: ChangeModel[] = [];
   
   constructor(public translation: TranslocoService) {
     this.waitingTextLogic = new WaitingTextLogic(translation ? translation.translate("loadingProgressText") : "Loading");
@@ -160,24 +165,25 @@ export class ChangeHelper {
     const changeHistoryRows = [];
     changes.forEach(cm => {
       cm.changeHistoryRow = new ChangeHistoryRow();
-      if ( ! multiSelection) {
-        this.load(cm.changeHistoryRow, cm);
-      } else {
+      let label = "";
+      if (multiSelection) {
         const selectedItem = this.selectedItems.find(item => cm.objectId === item.id);
-        this.load(cm.changeHistoryRow, cm, selectedItem?.label);
+        label = selectedItem?.label;
       }
+      this.load(cm.changeHistoryRow, cm, label);
       changeHistoryRows.push(cm.changeHistoryRow);
     });
 
     group.changeHistoryRows = changeHistoryRows;
   }
 
-  translate(key: string) {
+  protected translate(key: string) {
     return this.translation ? this.translation.translate("changeHistory." + key) : key;
   }
 
   // this is the basic version of this, note that EstimateChangeHelper overrides this
-  load(changeHistoryRow: ChangeHistoryRow, cm: ChangeModel, label = "") {
+  protected load(changeHistoryRow: ChangeHistoryRow, cm: ChangeModel, label = "") {
+    changeHistoryRow.id = cm.id ?? Guid.create().toString();
     changeHistoryRow.dateOfChange = cm.dateOfChange;
     changeHistoryRow.userName = cm.userName;
     changeHistoryRow.userId = cm.userId;
@@ -238,16 +244,17 @@ export class ChangeHelper {
     }
   }
 
-  private selectedItems: {id: string, label: string}[];
-  private selectedTypeId: string;
-  
-  // For CM UI RAD only
-  // TODO: Delete these two when change notification is ready
-  receiveChange(cm: ChangeModel) {
-    this.changes.push(cm);
+  public receiveChanges(changes: ChangeModel[]) {
+    this.changes.push(...changes);
     this.updateChangesForGroups();
   }
-  changes: ChangeModel[] = [];
+
+  // For CM UI RAD only
+  // TODO: Delete these two when change notification is ready
+  public receiveChange(cm: ChangeModel) {
+    this.changes.push(cm);
+    this.updateChangesForGroups();
+  }  
 }
 
 export class HistoryFieldChange implements FieldInfoBase {

@@ -127,13 +127,11 @@
         {{ cell.data.type }}
       </div>
 
-      <!-- Paging -->
-      <dxo-paging [pageSize]="20"></dxo-paging>
-      <dxo-pager
-        [showPageSizeSelector]="true"
-        [allowedPageSizes]="[10, 20, 50, 100]"
-        [showInfo]="true">
-      </dxo-pager>
+      <!-- Virtual Scrolling for Lazy Loading (no pagination) -->
+      <dxo-scrolling mode="virtual"></dxo-scrolling>
+      
+      <!-- Disable Paging (using lazy loading instead) -->
+      <dxo-paging [enabled]="false"></dxo-paging>
 
       <!-- Sorting -->
       <dxo-sorting mode="single"></dxo-sorting>
