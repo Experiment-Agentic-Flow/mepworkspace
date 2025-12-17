@@ -12,8 +12,7 @@ export type TakeoffContextMenuAction =
   | 'duplicate'
   | 'link'
   | 'unlink'
-  | 'addToTypical'
-  | 'addToExistingTypical';
+  | 'addToTypical';
 
 @Injectable()
 export class TakeoffAuditTrailGridContextMenuDefinition {
@@ -37,7 +36,7 @@ export class TakeoffAuditTrailGridContextMenuDefinition {
       menuItems.push(this.unlink(selectedRows));
     }
 
-    menuItems.push(this.separator(), this.changeBreakdowns(selectedRows),this.addToExistingTypical(selectedRows), this.separator(), this.delete(selectedRows));
+    menuItems.push(this.separator(), this.changeBreakdowns(selectedRows), this.addToTypical(selectedRows), this.separator(), this.delete(selectedRows));
 
     return menuItems;
   }
@@ -112,22 +111,22 @@ export class TakeoffAuditTrailGridContextMenuDefinition {
     };
   }
 
-  private addToExistingTypical(selectedRows: EstimateLineItem[]): MepGridContextMenu<TakeoffContextMenuAction> {
+  private addToTypical(selectedRows: EstimateLineItem[]): MepGridContextMenu<TakeoffContextMenuAction> {
     return {
-      id: 'menuTypicals',
+      id: 'menuAddToTypical',
       text: this.translocoService.translate('estimateTakeoffFeature.typicalItemsGrid.contextMenuText'),
-      action: 'delete',
-      items: [this.addToTypical(selectedRows)],
+      action: 'addToTypical',
+      items: [this.typicalCustomComponent(selectedRows)],
       disabled: !this.toolbarHelper.canAddToTypical(selectedRows),
     };
   }
 
 
-  private addToTypical(selectedRows: EstimateLineItem[]): MepGridContextMenu<TakeoffContextMenuAction> {
+  private typicalCustomComponent(selectedRows: EstimateLineItem[]): MepGridContextMenu<TakeoffContextMenuAction> {
     const itemIds = selectedRows.map(row => row.id);
 
     return {
-      id: 'menuAddToTypical',
+      id: 'typicalCustomComponent',
       text: '', // Not used when customComponent is present
       action: 'addToTypical',
       items: [],
