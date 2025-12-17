@@ -6,7 +6,7 @@
   "assemblyType": {
     "count": "Count",
     "length": "Length",
-    "lengthAndCount": "Length & Count"
+    "lengthAndCount": "Count & Length"
   },
   "detailsColumns": {
     "productName": "Item Description",

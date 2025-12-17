@@ -11,10 +11,6 @@
     "noData": "No data",
     "noDataText": "There are no items to display."
   },
-  "assemblyType": {
-    "count": "Count",
-    "length": "Length"
-  },
   "estimateAssembly": {
     "takeoff": "Takeoff",
     "noEstimateAssembliesInfoTitle": "No Estimate Assemblies",

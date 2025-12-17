@@ -1,5 +1,4 @@
 import { Injectable } from '@angular/core';
-import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { EstimateAssemblyValidationService } from '@hcworkspace/hcui/takeoff/estimate-assemblies/data-access';
 import {
   createAsyncRule,
@@ -29,7 +28,7 @@ export class EstimateAssembliesGridColumnDefinition {
       allowFiltering: false,
       allowEditing: true,
       allowReordering: false,
-      width: '35%',
+      width: '50%',
 
       validationRules: [
         createRequiredRule({
@@ -75,32 +74,6 @@ export class EstimateAssembliesGridColumnDefinition {
       cssClass: 'read-only-cell',
       dataType: 'date',
       format: getDateFormatter(true, this.translocoService.getActiveLang()),
-    });
-  }
-
-  get assemblyType(): MEPColumnOptions {
-    return createColumnOptions({
-      dataField: 'measureType',
-      caption: this.translocoService.translate('takeoffEstimateAssembliesFeature.grid.assemblyType'),
-      allowResizing: false,
-      allowSorting: false,
-      allowFiltering: false,
-      allowEditing: false,
-      allowReordering: false,
-      width: '20%',
-      cssClass: 'read-only-cell',
-      customizeText: (cellInfo) => {
-        const measureType = cellInfo.value;
-
-        switch (measureType.toLowerCase()) {
-          case ItemMeasureType.Count:
-            return this.translocoService.translate('takeoffEstimateAssembliesFeature.assemblyType.count');
-          case ItemMeasureType.Length:
-            return this.translocoService.translate('takeoffEstimateAssembliesFeature.assemblyType.length');
-          default:
-              return measureType?.toString() || '';
-        }
-      },
     });
   }
 

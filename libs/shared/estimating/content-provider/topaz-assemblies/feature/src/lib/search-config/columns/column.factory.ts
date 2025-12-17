@@ -30,11 +30,11 @@ export class ColumnFactory {
         customizeText: (cellInfo) => {
           const assemblyType = cellInfo.value;
           switch (assemblyType) {
-            case AssemblyType.Count: // AssemblyType.Count
+            case AssemblyType.Count:
               return this.translocoService.translate(`${this.translationScope.scope}.assemblyType.count`);
-            case AssemblyType.Length: // AssemblyType.Length
+            case AssemblyType.Length:
               return this.translocoService.translate(`${this.translationScope.scope}.assemblyType.length`);
-            case AssemblyType.LengthAndCount: // AssemblyType.LengthAndCount
+            case AssemblyType.LengthAndCount:
               return this.translocoService.translate(`${this.translationScope.scope}.assemblyType.lengthAndCount`);
             default:
               return assemblyType?.toString() || '';
