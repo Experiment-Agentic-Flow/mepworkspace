@@ -18,7 +18,7 @@ describe('formulaEngineManager', () => {
     let formula: Formula;
 
     beforeEach(() => {
-        formulaEngineManager = new FormulaEngineManager(undefined, undefined, undefined);
+        formulaEngineManager = new FormulaEngineManager(undefined, undefined);
 
         unitDto = new UnitDto();
         unitTypeDto = new UnitTypeDto("1", unitTypeName);
@@ -43,6 +43,10 @@ describe('formulaEngineManager', () => {
         formula.variables = [variable1, variable2];
 
         variableValues = [ new VariableValue(variable1.name, 5, variable1.unit), new VariableValue(variable2.name, 8, variable2.unit) ];
+    });
+
+    afterEach(() => {
+        jest.restoreAllMocks();
     });
 
     it('should be created', () => {
@@ -142,7 +146,7 @@ describe('formulaEngineManager', () => {
         FormulaEngineManager.transformForEval(formula, formula.variables, map);
         formula.formulaDefinition = backup;
 
-        spyOn(FormulaTools, 'replaceStrings').and.throwError('error');
+        jest.spyOn(FormulaTools, 'replaceStrings').mockImplementation(() => { throw new Error('error'); });
         FormulaEngineManager.transformForEval(formula, formula.variables, map);
     });
 
@@ -152,16 +156,20 @@ describe('formulaEngineManager', () => {
         units.push(new UnitWithCode("in", new UnitBase("inch", "Length", "Length", 1, 1)));
         units.push(new UnitWithCode("sqft", new UnitBase("square feet", "Area", "Area", 1, 1)));
 
+        // Test with error case first (when evaluateWithFunction returns error)
+        jest.spyOn(FormulaEngineManager, 'evaluateWithFunction').mockReturnValue({ result: 0, error: "error" } as any);
+        let result = FormulaEngineManager.evaluateFormulaLocally(formula, formula.variables, variableValues, (code: string) => units.find(unit => unit.code === code));
+        expect(result.errors.length).toBe(1);
+        jest.restoreAllMocks();
+
+        // Test with unitTesting mode
         FormulaEngineManager.unitTesting = true;
-        const result = FormulaEngineManager.evaluateFormulaLocally(formula, formula.variables, variableValues, (code: string) => units.find(unit => unit.code === code));
+        result = FormulaEngineManager.evaluateFormulaLocally(formula, formula.variables, variableValues, (code: string) => units.find(unit => unit.code === code));
         expect(result.errors.length).toBe(0);
         FormulaEngineManager.unitTesting = false;
 
         // else paths
         FormulaEngineManager.evaluateFormulaLocally(formula, undefined, variableValues, (code: string) => units.find(unit => unit.code === code));
-
-        spyOn(FormulaEngineManager, 'evaluateWithFunction').and.returnValue({ result: 0, error: "error" } as any);
-        FormulaEngineManager.evaluateFormulaLocally(formula, formula.variables, variableValues, (code: string) => units.find(unit => unit.code === code));
 
         formula.formulaDefinition = ' ';
         FormulaEngineManager.evaluateFormulaLocally(formula, formula.variables, variableValues, (code: string) => units.find(unit => unit.code === code));
@@ -186,7 +194,7 @@ describe('formulaEngineManager', () => {
         formula.unit = variable1.unit;
         variableValues = [ new VariableValue(variable1.name, 5, variable1.unit)];
         
-        const spy = spyOn(FormulaEngineManager, 'createVariableNameMap').and.callThrough();
+        const spy = jest.spyOn(FormulaEngineManager, 'createVariableNameMap');
       
         FormulaEngineManager.evaluateFormulaLocally(formula, formula.variables, variableValues, (code: string) => units.find(unit => unit.code === code));
         expect(spy).toHaveBeenCalledTimes(0);
@@ -215,7 +223,7 @@ describe('formulaEngineManager', () => {
       
       // else path
       formula.variables.push(variable2);
-      spyOn(FormulaEngineManager, 'evaluateWithFunction').and.throwError('error');
+      jest.spyOn(FormulaEngineManager, 'evaluateWithFunction').mockImplementation(() => { throw new Error('error'); });
       FormulaEngineManager.evaluateFormulaLocally(formula, formula.variables, variableValues, (code: string) => units.find(unit => unit.code === code));
     });
 
@@ -224,7 +232,7 @@ describe('formulaEngineManager', () => {
             validateFormula: () => of({}), validateFormulas: () => of({}),
             evaluateFormula: () => of({}), evaluateFormulas: () => of([])
         };
-        formulaEngineManager = new FormulaEngineManager(undefined, undefined, mockFeSvc);
+        formulaEngineManager = new FormulaEngineManager(undefined, mockFeSvc);
 
         expect(formulaEngineManager.validateFormulas([formula], [variable1, variable2])).toBeDefined();
         expect(formulaEngineManager.validateFormula(formula)).toBeDefined();

@@ -519,8 +519,7 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
   private processModelFileDownloads(jobModelsList: Model3D[]): Observable<boolean> {
     // Input validation - runs after directory deletion
     if (!jobModelsList?.length) {
-      console.warn('No models provided for download');
-      return of(false);
+      return of(true); // Success - nothing to download
     }
 
     // Process all models in parallel
@@ -607,29 +606,28 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
    * @returns Observable<boolean> that emits true if successful, false otherwise
    */
   processConnectFilesData(jobModelsList: Model3D[]): Observable<boolean> {
-    // Validate input and return early if no models provided
-    if (!jobModelsList?.length) {
-      console.info('No job models provided for processing, skipping');
-      return of(true);
-    }
-
-    const connectFileIds = jobModelsList.map((model) => model.connectFileId);
+    const hasModels = jobModelsList?.length > 0;
     const isMetricJob = this.estimatesApi.selectedEstimate().measurementSystem === MeasurementSystem.MetricScale;
+    const connectFileIds = hasModels ? jobModelsList.map((model) => model.connectFileId) : [];
 
-    // Step 1: Fetch all required data in parallel
+    // Step 1: Fetch required data in parallel (conditionally based on hasModels)
     return forkJoin({
-      psetDefinitions: this.quantityTakeoffService.getPsetDefinitions(connectFileIds).pipe(
-        catchError((error) => {
-          console.error('Error loading PSet definitions:', error);
-          return of([]);
-        })
-      ),
-      changeSetDetails: this.quantityTakeoffService.getChangeSetsForEstimate(this.estimateId).pipe(
-        catchError((error) => {
-          console.error('Error loading change sets:', error);
-          return of([]);
-        })
-      ),
+      psetDefinitions: hasModels
+        ? this.quantityTakeoffService.getPsetDefinitions(connectFileIds).pipe(
+            catchError((error) => {
+              console.error('Error loading PSet definitions:', error);
+              return of([]);
+            })
+          )
+        : of([]),
+      changeSetDetails: hasModels
+        ? this.quantityTakeoffService.getChangeSetsForEstimate(this.estimateId).pipe(
+            catchError((error) => {
+              console.error('Error loading change sets:', error);
+              return of([]);
+            })
+          )
+        : of([]),
       manualTakeoffData: this.quantityTakeoffService.getManualTakeoffEntries(this.estimateId).pipe(
         catchError((error) => {
           console.error('Error loading manual takeoff data:', error);
@@ -664,11 +662,11 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
     return from(
       (async () => {
         try {
-          // Execute saves in parallel for better performance
+          // Save all data in parallel for better performance
           await Promise.all([
+            this.opfsService.saveManualTakeoffData(this.estimateId, data.manualTakeoffData),
             this.opfsService.savePSetDefinitions(data.psetDefinitions),
             this.opfsService.saveChangesets(this.estimateId, data.changeSetDetails),
-            this.opfsService.saveManualTakeoffData(this.estimateId, data.manualTakeoffData),
           ]);
           return true;
         } catch (error) {

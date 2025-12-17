@@ -91,6 +91,9 @@ describe('ProjectsComponent', () => {
       projects$: projectsSubject.asObservable(),
       loading$: loadingSubject.asObservable(),
       createProjectSuccess$: createProjectSuccessSubject.asObservable(),
+      totalProjectCount$: of(3),
+      totalActiveProjects$: of(1),
+      totalAvgCompletion$: of(0),
       getProjects: jest.fn(),
       createProject: jest.fn(),
       resetSandboxMode: jest.fn(),
@@ -569,7 +572,7 @@ describe('ProjectsComponent', () => {
 
   describe('Computed Properties', () => {
     it('should calculate total projects', () => {
-      expect(component.totalProjects).toBe(3);
+      expect(component.totalProjects()).toBe(3);
     });
 
     it('should calculate filtered count', () => {

@@ -453,6 +453,7 @@
       "@hcworkspace/shared/estimating/schedules/model": [
         "libs/shared/estimating/schedules/model/src/index.ts"
       ],
+      "@hcworkspace/shared/estimating/schedules/util": ["libs/shared/estimating/schedules/util/src/index.ts"],
       "@hcworkspace/shared/estimating/schedules/tokens": ["libs/shared/estimating/schedules/tokens.ts"],
       "@hcworkspace/shared/estimating/autocount/tokens": ["libs/shared/estimating/autocount/tokens.ts"],
       "@hcworkspace/shared/estimating/content-provider/favorite-lists/api": [
@@ -754,6 +755,7 @@
       "@hcworkspace/shared/user-interface/toggle-button": ["libs/shared/user-interface/toggle-button/src/index.ts"],
       "@hcworkspace/shared/user-interface/xng-breadcrumb": ["libs/shared/user-interface/xng-breadcrumb/src/index.ts"],
       "@hcworkspace/shared/utilities/broadcast-channel": ["libs/shared/utilities/broadcast-channel/src/index.ts"],
+      "@hcworkspace/shared/utilities/outside-click": ["libs/shared/utilities/outside-click/src/index.ts"],
       "@hcworkspace/shared/utilities/download": ["libs/shared/utilities/download/src/index.ts"],
       "@hcworkspace/shared/utilities/file": ["libs/shared/utilities/file/src/index.ts"],
       "@hcworkspace/shared/utilities/image": ["libs/shared/utilities/image/src/index.ts"],

@@ -1,12 +1,12 @@
 <div class="h-100 closeout-wrapper hasBreadcrumbs">
   <div [mepSpinner]="isBusy$ | async" mepSpinnerSize="medium" mepSpinnerPosition="centre" class="container-fluid h-100">
-    <div class="row flex-x1-nowrap white-bg footer-margin-bottom closeout-container" id="estimateCloseout" [ngClass]="{ 'no-footer': isOnQuotes }">
+    <div class="row flex-x1-nowrap white-bg footer-margin-bottom closeout-container" id="estimateCloseout" [ngClass]="{ 'no-footer': hideFooter }">
       <div class="col p-3">
         <router-outlet></router-outlet>
       </div>
     </div>
   </div>
-@if(!isOnQuotes){
+@if(!hideFooter){
   <div class="footer" *transloco="let t; read: 'closeout'">
     <div class="footer-export" *ngIf="isOnFinalPricing">
       <button class="t-button outlined" type="button" id="exportButton" data-product-id="finalPricingDownloadEstimateButton" (click)="exportEstimate()">

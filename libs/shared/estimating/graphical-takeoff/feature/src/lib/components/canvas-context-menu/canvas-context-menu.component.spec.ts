@@ -245,7 +245,7 @@ describe('CanvasContextMenuComponent', () => {
       describe('if contextInfo is returned', () => {
         let contextInfo: ContextInfo;
         beforeEach(() => {
-          contextInfo = { objects: [{ id: 'test' }] } as ContextInfo;
+          contextInfo = { objects: [{ id: 'test', lastContextMenuPointer: { x: 10, y: 20 } }] } as ContextInfo;
           (contextEventsProcessor.onContextMenu as jest.Mock).mockReturnValue(contextInfo);
         });
 
@@ -894,7 +894,7 @@ describe('CanvasContextMenuComponent', () => {
               item.callback();
 
               expect(annotationSplitProcessor.splitAnnotationGroup).toHaveBeenCalledWith({
-                objects: [{ id: 'test' }],
+                objects: [{ id: 'test', lastContextMenuPointer: { x: 10, y: 20 } }],
                 selectedObject: selectedObject,
               } as ContextInfo);
             });
@@ -1177,7 +1177,7 @@ describe('CanvasContextMenuComponent', () => {
               jest.spyOn(sharedGraphicalTakeoffFacade, 'endPoints').mockImplementation(signal(endPoints));
 
               contextInfo.objects = [
-                { id: 'test-selected-object-id2' } as FabricObject,
+                { id: 'test-selected-object-id2', lastContextMenuPointer: { x: 10, y: 20 } } as FabricObject,
                 { id: 'test-selected-object-id4' } as FabricObject,
               ];
 
@@ -1232,7 +1232,11 @@ describe('CanvasContextMenuComponent', () => {
                   { annotationId: 'otherEndpointId', name: 'otherEndpointName' },
                 ])
               );
-              contextInfo.objects = [{ id: 'otherEndpointId' } as FabricObject, { id: 'countId' } as FabricObject];
+              const lastContextMenuPointer = { x: 10, y: 20 };
+              contextInfo.objects = [
+                { id: 'otherEndpointId', lastContextMenuPointer } as FabricObject,
+                { id: 'countId' } as FabricObject,
+              ];
 
               createComponent().onShowing(e);
               const item = component.items.find((x) => x.id === 'connectToEndpoint');
@@ -1243,7 +1247,8 @@ describe('CanvasContextMenuComponent', () => {
               endpointItem.callback();
               expect(autoBranchingManager.connectPointsToEndpoint).toHaveBeenCalledWith(
                 ['otherEndpointId', 'countId'],
-                'endpointId'
+                'endpointId',
+                lastContextMenuPointer
               );
             });
           });

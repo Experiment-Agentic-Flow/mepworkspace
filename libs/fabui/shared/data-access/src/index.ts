@@ -6,6 +6,7 @@ export * from './lib/+state/effects';
 export * from './lib/+state/facade';
 export * from './lib/+state/selectors';
 export * from './lib/+state/reducer';
+export * from './lib/+state/service';
 
 // Models
 export * from './lib/models';
