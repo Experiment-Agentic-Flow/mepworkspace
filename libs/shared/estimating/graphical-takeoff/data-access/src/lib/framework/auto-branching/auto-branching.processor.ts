@@ -11,10 +11,10 @@ export class AutoBranchingProcessor {
     pathways: { id: string; points: Point[] }[],
     avoidanceAreas: Point[][]
   ) {
-    const routesPerStartPoint: { pathwayId: string; points: Point[]; length: number }[][] = [];
+    const routesPerStartPoint: { pathwayId: string; points: Point[]; length: number; startPointCoords: Point }[][] = [];
 
     startPointsCoords.forEach((startPointCoords) => {
-      const pathwayRoutes: { pathwayId: string; points: Point[]; length: number }[] = [];
+      const pathwayRoutes: { pathwayId: string; points: Point[]; length: number; startPointCoords: Point }[] = [];
       pathways.forEach((pathway) => {
         const { path, distance } = this.getPathwayRoutesAndDistances(
           startPointCoords,
@@ -22,7 +22,12 @@ export class AutoBranchingProcessor {
           endpointCoords,
           avoidanceAreas
         );
-        pathwayRoutes.push({ pathwayId: pathway.id, points: path, length: distance });
+        pathwayRoutes.push({
+          pathwayId: pathway.id,
+          points: path,
+          length: distance,
+          startPointCoords,
+        });
       });
 
       const orthogonalFromStartToEnd = this.findOrthogonalPath(startPointCoords, endpointCoords, avoidanceAreas);
@@ -33,6 +38,7 @@ export class AutoBranchingProcessor {
           pathwayId: undefined,
           points: orthogonalFromStartToEnd,
           length: this.getPathDistance(orthogonalFromStartToEnd),
+          startPointCoords,
         },
       ]);
     });

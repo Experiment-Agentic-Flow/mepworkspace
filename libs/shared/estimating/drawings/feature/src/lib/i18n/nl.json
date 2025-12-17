@@ -171,6 +171,15 @@
       "cannotDeleteDrawing": "U kunt de geselecteerde tekening(en) niet verwijderen omdat er al hoeveelheden bepaald zijn of annotaties zijn die zijn geassocieerd met een of meer van de geselecteerde tekeningen. Verwijder alle annotaties van de tekening om de tekening te kunnen verwijderen"
     },
     "setScale": "Schaal instellen",
+    "connectSync": {
+      "uploadIndividualDrawingsToConnect": "Upload individuele tekeningen naar Trimble Connect",
+      "importingMultiPagePdfsResultsInSeparateDrawings": "Het importeren van PDF's met meerdere pagina's resulteert in afzonderlijke tekeningen. Door afzonderlijke tekeningen weer toe te voegen aan Trimble Connect, kunt u ze in verschillende mappen ordenen.",
+      "totalCountDrawingWillBeUploaded": "{{ totalCount }} tekeningen zullen worden geüpload.",
+      "allDrawingsAreAlreadyIndividuallyInConnect": "Alle tekeningen zijn al afzonderlijk geüpload naar het Trimble Connect-project.",
+      "doneCountOutOfTotalCountUploaded": "{{ doneCount }} van {{ totalCount }} zijn geüpload.",
+      "totalCountUploaded": "{{ totalCount }} zijn geüpload.",
+      "failCountFailedToUpload": "{{ failCount }} is het niet gelukt om te uploaden."
+    },
     "versionDrawings": "Versie tekeningen",
     "cannotSetScaleMultipleDrawings": {
       "message": "U kunt de schaal niet instellen voor de geselecteerde tekening(en) omdat er al hoeveelheden bepaald zijn of annotaties zijn die zijn geassocieerd met een of meer van de geselecteerde tekeningen. Deselecteer de tekeningen die annotaties bevatten om de schaal in te stellen voor meerdere tekeningen",

@@ -68,85 +68,6 @@ describe('DrawingService', () => {
       req.flush([{ name: 'drawing' }]);
     });
 
-    describe('updateDrawingNameAndNumber', () => {
-      it('should send a patch request to replace drawing name and number', () => {
-        const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-
-        const subject: DrawingsService = TestBed.inject(DrawingsService);
-        subject.updateDrawingNameAndNumber('drawing-1', 'new name', 'new number').subscribe((drawings) => {});
-
-        const req = httpTestingController.expectOne(`${drawingsBaseUri}/drawing/drawing-1`);
-        expect(req.request.method).toEqual('PATCH');
-        expect(req.request.body).toEqual([
-          { op: 'replace', path: '/name', value: 'new name' },
-          { op: 'replace', path: '/numberText', value: 'new number' },
-        ]);
-
-        req.flush([]);
-      });
-
-      it('should send a patch request to replace drawing name and set numberText to null if not provided', () => {
-        const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-
-        const subject: DrawingsService = TestBed.inject(DrawingsService);
-        subject.updateDrawingNameAndNumber('drawing-1', 'new name', '').subscribe((drawings) => {});
-
-        const req = httpTestingController.expectOne(`${drawingsBaseUri}/drawing/drawing-1`);
-        expect(req.request.method).toEqual('PATCH');
-        expect(req.request.body).toEqual([
-          { op: 'replace', path: '/name', value: 'new name' },
-          { op: 'replace', path: '/numberText', value: null },
-        ]);
-
-        req.flush([]);
-      });
-    });
-
-    describe('updateDrawingVersionText', () => {
-      it('should send a patch request to replace drawing versionText', () => {
-        const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-
-        const subject: DrawingsService = TestBed.inject(DrawingsService);
-        subject.updateDrawingVersionText('drawing-1', 'new versionText').subscribe((drawings) => {});
-
-        const req = httpTestingController.expectOne(`${drawingsBaseUri}/drawing/drawing-1`);
-        expect(req.request.method).toEqual('PATCH');
-        expect(req.request.body).toEqual([{ op: 'replace', path: '/versionText', value: 'new versionText' }]);
-
-        req.flush([]);
-      });
-    });
-
-    describe('updateDrawingAIScaleDetectionStatus', () => {
-      it('should send a patch request to update AI scale detection status', () => {
-        const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-
-        const subject: DrawingsService = TestBed.inject(DrawingsService);
-        subject.updateDrawingAIScaleDetectionStatus('drawing-1', true).subscribe((drawings) => {});
-
-        const req = httpTestingController.expectOne(`${drawingsBaseUri}/drawing/drawing-1`);
-        expect(req.request.method).toEqual('PATCH');
-        expect(req.request.body).toEqual([{ op: 'replace', path: '/isScaleDetectionVerified', value: true }]);
-
-        req.flush([]);
-      });
-    });
-
-    describe('updateDrawingOrder', () => {
-      it('should send a patch request to replace drawing order', () => {
-        const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-
-        const subject: DrawingsService = TestBed.inject(DrawingsService);
-        subject.updateDrawingOrder('drawing-1', 5).subscribe((drawings) => {});
-
-        const req = httpTestingController.expectOne(`${drawingsBaseUri}/drawing/drawing-1`);
-        expect(req.request.method).toEqual('PATCH');
-        expect(req.request.body).toEqual([{ op: 'replace', path: '/order', value: 5 }]);
-
-        req.flush([]);
-      });
-    });
-
     describe('updateDrawingFullScale', () => {
       it('should send a patch request to replace drawing full scale', () => {
         const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
@@ -167,22 +88,6 @@ describe('DrawingService', () => {
           { op: 'replace', path: '/scale', value: scale },
           { op: 'replace', path: '/scaleId', value: 'scale-id' },
         ]);
-
-        req.flush([]);
-      });
-    });
-
-    describe('updateDrawingMatrix', () => {
-      it('should send a patch request to replace drawing matrix', () => {
-        const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-        const transformMatrix = <TransformMatrix>{ a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 };
-
-        const subject: DrawingsService = TestBed.inject(DrawingsService);
-        subject.updateDrawingMatrix('drawing-1', transformMatrix).subscribe((drawings) => {});
-
-        const req = httpTestingController.expectOne(`${drawingsBaseUri}/drawing/drawing-1`);
-        expect(req.request.method).toEqual('PATCH');
-        expect(req.request.body).toEqual([{ op: 'replace', path: '/transformMatrix', value: transformMatrix }]);
 
         req.flush([]);
       });
@@ -232,52 +137,6 @@ describe('DrawingService', () => {
         const req = httpTestingController.expectOne(`${drawingsBaseUri}/drawing/scale`);
         expect(req.request.method).toEqual('POST');
         expect(req.request.body).toEqual({ scale, drawingIds: ['drawing-1', 'drawing-2'] });
-
-        req.flush([]);
-      });
-    });
-
-    describe('updateDrawingRotation', () => {
-      it('should send a patch request to replace drawing rotation', () => {
-        const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-
-        const subject: DrawingsService = TestBed.inject(DrawingsService);
-        subject.updateDrawingRotation('drawing-1', 5).subscribe((drawings) => {});
-
-        const req = httpTestingController.expectOne(`${drawingsBaseUri}/drawing/drawing-1`);
-        expect(req.request.method).toEqual('PATCH');
-        expect(req.request.body).toEqual([{ op: 'replace', path: '/rotation', value: 5 }]);
-
-        req.flush([]);
-      });
-    });
-
-    describe('saveLegend', () => {
-      it('should send a patch request to replace drawing rotation', () => {
-        const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-
-        const subject: DrawingsService = TestBed.inject(DrawingsService);
-        subject
-          .saveLegend('drawing-1', {
-            active: true,
-            position: { angle: 1, left: 2, scaleX: 3, scaleY: 4, top: 5 },
-            sortItem: { direction: SORT_DIRECTION.Descending, property: 'quantity' },
-          })
-          .subscribe(() => {});
-
-        const req = httpTestingController.expectOne(`${drawingsBaseUri}/drawing/drawing-1`);
-        expect(req.request.method).toEqual('PATCH');
-        expect(req.request.body).toEqual([
-          {
-            op: 'replace',
-            path: '/legend',
-            value: {
-              active: true,
-              position: { angle: 1, left: 2, scaleX: 3, scaleY: 4, top: 5 },
-              sortItem: { direction: SORT_DIRECTION.Descending, property: 'quantity' },
-            },
-          },
-        ]);
 
         req.flush([]);
       });
@@ -356,16 +215,21 @@ describe('DrawingService', () => {
     });
   });
 
-  describe('updateDrawingStatus', () => {
-    it('should send a patch request to replace drawing status', () => {
+  describe('patchDrawing', () => {
+    it('should send a patch request with the given drawing id and patch object', () => {
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
       const subject: DrawingsService = TestBed.inject(DrawingsService);
-      subject.updateDrawingStatus('drawing-1', 1).subscribe((drawings) => {});
+      subject
+        .patchDrawing('drawing-1', { name: 'New Drawing Name', isScaleDetectionVerified: true })
+        .subscribe(() => {});
 
       const req = httpTestingController.expectOne(`${drawingsBaseUri}/drawing/drawing-1`);
       expect(req.request.method).toEqual('PATCH');
-      expect(req.request.body).toEqual([{ op: 'replace', path: '/status', value: 1 }]);
+      expect(req.request.body).toEqual([
+        { op: 'replace', path: '/name', value: 'New Drawing Name' },
+        { op: 'replace', path: '/isScaleDetectionVerified', value: true },
+      ]);
 
       req.flush([]);
     });
