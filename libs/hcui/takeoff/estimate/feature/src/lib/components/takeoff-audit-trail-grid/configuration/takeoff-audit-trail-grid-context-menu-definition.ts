@@ -1,28 +1,42 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { MepGridContextMenu, MepGridContextMenuBaseAction } from '@hcworkspace/shared/user-interface/mep-grid';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { TranslocoService } from '@jsverse/transloco';
 import { TakeoffAuditTrailGridToolbarHelperService } from '../helpers/takeoff-audit-trail-grid-toolbar-helper.service';
 
-export type TakeoffContextMenuAction = MepGridContextMenuBaseAction | 'replace' | 'changeBreakdowns' | 'duplicate';
+export type TakeoffContextMenuAction =
+  | MepGridContextMenuBaseAction
+  | 'replace'
+  | 'changeBreakdowns'
+  | 'duplicate'
+  | 'link'
+  | 'unlink';
 
 @Injectable()
 export class TakeoffAuditTrailGridContextMenuDefinition {
-  constructor(
-    private translocoService: TranslocoService,
-    private toolbarHelper: TakeoffAuditTrailGridToolbarHelperService
-  ) {}
+  private translocoService = inject(TranslocoService);
+  private toolbarHelper = inject(TakeoffAuditTrailGridToolbarHelperService);
 
-  getContextMenuDefinition(selectedRows: EstimateLineItem[]): MepGridContextMenu<TakeoffContextMenuAction>[] {
-    return [
-      this.edit(selectedRows),
-      this.duplicate(selectedRows),
-      this.replace(selectedRows),
-      this.separator(),
-      this.changeBreakdowns(selectedRows),
-      this.separator(),
-      this.delete(selectedRows),
-    ];
+  getContextMenuDefinition(
+    selectedRows: EstimateLineItem[],
+    hasGraphicalTakeoff: boolean
+  ): MepGridContextMenu<TakeoffContextMenuAction>[] {
+    const menuItems = [this.edit(selectedRows), this.duplicate(selectedRows), this.replace(selectedRows)];
+
+    const linkVisible = this.toolbarHelper.isLinkButtonVisible(selectedRows, hasGraphicalTakeoff);
+    const unlinkVisible = this.toolbarHelper.isUnlinkButtonVisible(selectedRows, hasGraphicalTakeoff);
+
+    if (linkVisible) {
+      menuItems.push(this.link(selectedRows));
+    }
+
+    if (unlinkVisible) {
+      menuItems.push(this.unlink(selectedRows));
+    }
+
+    menuItems.push(this.separator(), this.changeBreakdowns(selectedRows), this.separator(), this.delete(selectedRows));
+
+    return menuItems;
   }
 
   private edit(selectedRows: EstimateLineItem[]): MepGridContextMenu<TakeoffContextMenuAction> {
@@ -52,6 +66,26 @@ export class TakeoffAuditTrailGridContextMenuDefinition {
       action: 'replace',
       items: [],
       disabled: this.toolbarHelper.isReplaceButtonDisabled(selectedRows),
+    };
+  }
+
+  private link(selectedRows: EstimateLineItem[]): MepGridContextMenu<TakeoffContextMenuAction> {
+    return {
+      id: 'menuLink',
+      text: this.translocoService.translate('estimateTakeoffFeature.link'),
+      action: 'link',
+      items: [],
+      disabled: this.toolbarHelper.isLinkButtonDisabled(selectedRows),
+    };
+  }
+
+  private unlink(selectedRows: EstimateLineItem[]): MepGridContextMenu<TakeoffContextMenuAction> {
+    return {
+      id: 'menuUnlink',
+      text: this.translocoService.translate('estimateTakeoffFeature.unlink'),
+      action: 'unlink',
+      items: [],
+      disabled: this.toolbarHelper.isUnlinkButtonDisabled(selectedRows),
     };
   }
 

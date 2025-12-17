@@ -17,8 +17,10 @@
   "disabledReplaceTypicalTooltip": "Les documents typiques ne peuvent pas être remplacés",
   "disabledReplaceDesignationTooltip": "Les désignations ne peuvent pas être remplacées",
   "unlinkButtonTooltip": "Dissocier un article d'une annotation",
+  "unlink": "Dissocier",
   "disabledUnlinkButtonTooltip": "Pour dissocier un article d'une annotation, sélectionnez un article associé",
   "linkButtonTooltip": "Associer un article à une annotation",
+  "link": "Associer",
   "automaticBendUnlinkButtonToolTip": "Pour dissocier cet article, sélectionnez l'article de longueur correspondant",
   "disabledLinkButtonTooltip": "Pour associer un article à une annotation, sélectionnez un article non associé",
   "typicalsDisabledLinkButtonTooltip": "Typiques ne peuvent pas être liés à des annotations",
@@ -125,9 +127,9 @@
     "selectReplacement": "Remplacement sélectionné",
     "grid": {
       "takeoffType": "Type de décollage",
-      "count":"Nombre",
-      "length":"Longueur",
-      "lengthAndCount":"Nombre et longueur",
+      "count": "Nombre",
+      "length": "Longueur",
+      "lengthAndCount": "Nombre et longueur",
       "assemblyDescription": "Description de l'assemblage",
       "totalPrice": "Prix total",
       "totalLabor": "Main d'œuvre totale (heures)"
