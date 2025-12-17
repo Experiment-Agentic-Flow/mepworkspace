@@ -206,7 +206,7 @@ describe('DataAccessFacade', () => {
     it('should dispatch getProjects action', () => {
       facade.getProjects();
 
-      expect(store.dispatch).toHaveBeenCalledWith(DataAccessActions.getProjects());
+      expect(store.dispatch).toHaveBeenCalledWith(DataAccessActions.getProjects({ page: 1, pageSize: 100 }));
     });
 
     it('should dispatch getUsers action', () => {
@@ -286,7 +286,7 @@ describe('DataAccessFacade', () => {
         emitted = true;
       });
 
-      actions$.next(DataAccessActions.getProjects());
+      actions$.next(DataAccessActions.getProjects({ page: 1, pageSize: 100 }));
 
       setTimeout(() => {
         expect(emitted).toBe(false);
@@ -427,7 +427,7 @@ describe('DataAccessFacade', () => {
 
       expect(store.dispatch).toHaveBeenCalledTimes(4);
       expect(store.dispatch).toHaveBeenCalledWith(DataAccessActions.getSampleStrings());
-      expect(store.dispatch).toHaveBeenCalledWith(DataAccessActions.getProjects());
+      expect(store.dispatch).toHaveBeenCalledWith(DataAccessActions.getProjects({ page: 1, pageSize: 100 }));
       expect(store.dispatch).toHaveBeenCalledWith(DataAccessActions.getUsers());
       expect(store.dispatch).toHaveBeenCalledWith(DataAccessActions.getTasks());
     });
