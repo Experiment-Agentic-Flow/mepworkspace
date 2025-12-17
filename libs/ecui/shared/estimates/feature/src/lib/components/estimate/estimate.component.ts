@@ -3187,8 +3187,9 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         obj.canOpenChooser = (item.isNormalItem || item.isCombinedTotalItem) && !(item instanceof EstimateItemParentFooter);
         obj.isReadOnly = !item.fieldChangeAllowed(fieldName, ChangeMethod.SelectFromList);
       } else if (
-        EstimateItem.isCostItemFieldName(fieldName, CostItem.nameof("code")) ||
+        (EstimateItem.isCostItemFieldName(fieldName, CostItem.nameof("code")) ||
         EstimateItem.isCostItemFieldName(fieldName, CostItem.nameof("labEqCrewName"))
+        && this.featureEnableRateTables)
       ) {
         const cit = item.getCostItemAndTypeFromFieldName(fieldName);
         const costCategory = cit?.costType?.costCategory;

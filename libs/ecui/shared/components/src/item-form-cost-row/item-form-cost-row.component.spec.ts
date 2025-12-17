@@ -1,4 +1,4 @@
-import { EventEmitter, SimpleChange } from '@angular/core';
+import { EventEmitter, SimpleChange, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 // Use this instead of HttpClientModule, or you may get Uncaught [object Object]
 // See https://stackoverflow.com/questions/48101519/karma-start-fails-headlesschrome-error-uncaught-object-object
@@ -33,6 +33,7 @@ import { ChooseCrewResult } from '@hcworkspace/ecui/shared/labor-equip-databases
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { WbsItem } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { Item as CLItem, Cost as CLCostItem } from "@hcworkspace/ecui/shared/cost-library/data-access";
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe(ItemFormCostRowComponent.name, () => {
   let component: ItemFormCostRowComponent;
@@ -43,6 +44,11 @@ describe(ItemFormCostRowComponent.name, () => {
   const costCenterName = 'Central';
   const mockService = new MockCostLibraryItemService();
   const crewUpdated$ = undefined;
+  const featureFlagsApiStub = {
+    flagsLoaded$: of(true),
+    featureFlagData$: of({ Twine_LaborRateTables: false }),
+    getFlagStatus: () => signal(false)
+  } as unknown as FeatureFlagsApi;
 
   beforeEach(async () => {
     const createComponentStub = <any>{};
@@ -81,6 +87,7 @@ describe(ItemFormCostRowComponent.name, () => {
         { provide: ItemFormCostRowComponent, useFactory: () => createComponentStub },
         { provide: CostLibraryConfig, useValue: { costLibraryURI: 'http://service/costlibraries' } },
         { provide: LaborEquipDatabasesConfig, useValue: { laborEquipDatabasesURI: "http://localhost:49792/laborequipdatabases" } },
+        { provide: FeatureFlagsApi, useValue: featureFlagsApiStub },
       ],
     }).compileComponents();
   });
@@ -492,7 +499,7 @@ describe(ItemFormCostRowComponent.name, () => {
     const itemRow = new ItemRow(new CLItem(), undefined, undefined);
 
     const transloco = TestBed.inject(TranslocoService);
-    const colInfos = ItemFormCostRowColumns.getColumnInfosForCostType(transloco, costType, itemRow);
+    const colInfos = ItemFormCostRowColumns.getColumnInfosForCostType(transloco, costType, itemRow, component.featureEnableRateTables);
 
     const colInfo = colInfos.find(col => col.fieldName === FieldPath.nameof<CLCostItem>('code'));
     expect(colInfo).toBeTruthy();
