@@ -88,6 +88,13 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
   // This prevents the discard changes modal from showing when navigating after successful creation
   isCreatingProject = signal(false);
   
+  // Track if the modal was triggered by Cancel button (vs navigation guard)
+  // This determines where to navigate when user confirms "Discard Changes"
+  private cancelFromButton = false;
+  
+  // Track if we're in the process of discarding changes (to prevent guard from re-triggering)
+  private isDiscardingChanges = false;
+  
   // Navigation guard subject - resolves when user confirms or cancels navigation
   private navigationDecision$ = new Subject<boolean>();
 
@@ -451,8 +458,14 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
   cancel(): void {
     // Check if form has data - if yes, show confirmation modal
     if (this.hasFormData()) {
-      // For direct cancel button click, we'll navigate manually after confirmation
-      // Create new subject for this cancel attempt (but don't use it for guard)
+      // Mark that this modal was triggered by Cancel button
+      this.cancelFromButton = true;
+      // Close any existing navigation guard subject (if guard was triggered first)
+      if (this.navigationDecision$ && !this.navigationDecision$.closed) {
+        this.navigationDecision$.complete();
+      }
+      // Create new subject for cancel button navigation
+      this.navigationDecision$ = new Subject<boolean>();
       this.showCancelModal.set(true);
     } else {
       // No data, navigate immediately
@@ -464,20 +477,44 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
   confirmCancel(): void {
     this.showCancelModal.set(false);
     
-    // If navigationDecision$ exists and is not closed, this was triggered by guard
-    // Resolve the observable to allow navigation
-    if (this.navigationDecision$ && !this.navigationDecision$.closed) {
-      this.navigationDecision$.next(true);
-      this.navigationDecision$.complete();
+    // If this was triggered by Cancel button, navigate to projects page
+    if (this.cancelFromButton) {
+      this.cancelFromButton = false;
+      // Set flag to prevent guard from re-triggering during navigation
+      this.isDiscardingChanges = true;
+      // Close the navigation decision subject
+      if (this.navigationDecision$ && !this.navigationDecision$.closed) {
+        this.navigationDecision$.complete();
+      }
+      // Navigate to projects page
+      this.router.navigate(['/sandbox/projects']).then(() => {
+        // Reset flag after navigation completes
+        this.isDiscardingChanges = false;
+      }).catch(() => {
+        // Reset flag even if navigation fails
+        this.isDiscardingChanges = false;
+      });
     } else {
-      // This was triggered by Cancel button, navigate manually
-      this.router.navigate(['/sandbox/projects']);
+      // This was triggered by navigation guard (user navigating to another page)
+      // Set flag to prevent guard from re-triggering
+      this.isDiscardingChanges = true;
+      // Resolve the observable to allow the original navigation to proceed
+      if (this.navigationDecision$ && !this.navigationDecision$.closed) {
+        this.navigationDecision$.next(true);
+        this.navigationDecision$.complete();
+      }
+      // Reset flag after a short delay to allow navigation to proceed
+      setTimeout(() => {
+        this.isDiscardingChanges = false;
+      }, 100);
     }
   }
 
   // Cancel the cancel - user wants to continue editing
   cancelCancel(): void {
     this.showCancelModal.set(false);
+    // Reset the cancel from button flag
+    this.cancelFromButton = false;
     if (this.navigationDecision$ && !this.navigationDecision$.closed) {
       this.navigationDecision$.next(false);
       this.navigationDecision$.complete();
@@ -492,6 +529,11 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
 
   // CanDeactivate guard implementation
   canDeactivate(): boolean | UrlTree | Observable<boolean | UrlTree> | Promise<boolean | UrlTree> {
+    // If we're in the process of discarding changes, allow navigation immediately
+    if (this.isDiscardingChanges) {
+      return true;
+    }
+
     // If project is being created or was successfully created, allow navigation without modal
     if (this.isCreatingProject()) {
       return true;
@@ -507,6 +549,9 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
       return this.navigationDecision$.asObservable();
     }
 
+    // Mark that this is from navigation guard (not Cancel button)
+    this.cancelFromButton = false;
+    
     // Create new subject for this navigation attempt
     this.navigationDecision$ = new Subject<boolean>();
     
