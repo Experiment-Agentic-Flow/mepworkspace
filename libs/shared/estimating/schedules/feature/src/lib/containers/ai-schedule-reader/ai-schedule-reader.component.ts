@@ -16,6 +16,7 @@ import { SchedulesDrawingThumbnailsListComponent } from '../../components/schedu
 import { AiSchedulesPreviewPanelComponent } from '../../components/ai-schedules-preview-panel/ai-schedules-preview-panel.component';
 import { CommonModule } from '@angular/common';
 import { AISchedule } from '@hcworkspace/shared/estimating/schedules/model';
+import { MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 
 
 @Component({
@@ -121,6 +122,19 @@ export class AiScheduleReaderComponent {
       )
       .subscribe(([estimateId, jobStyles, selectedEstimate]) => {
         this.annotationStylesApi.loadJobStyles(estimateId, selectedEstimate.industry);
+      });
+
+    this.sharedGraphicalTakeoffApi.loadedDrawingId$
+      .pipe(
+        takeUntilDestroyed()
+      )
+      .subscribe((loadedDrawingId) => {
+        if (loadedDrawingId) {
+          this.sharedGraphicalTakeoffApi.setCanvasTool(
+            { name: MiscFabricGroupType.selectionRectangle },
+            false
+          );
+        }
       });
   }
 
