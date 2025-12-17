@@ -26,11 +26,12 @@ import {
   FieldUtils,
   FieldPath
 } from '@hcworkspace/ecui/utils-common';
-import { EstimateItem, EstimateItemParentHeader } from '@hcworkspace/ecui/shared/estimates/feature';
-import { FormulaEngineManager } from 'libs/ecui/shared/estimates/feature/src/lib/components/estimate/view/formulaengine-manager';
+import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
+import { FormulaEngineManager } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { TakeoffCalculatorState } from './takeoff-calculator-state';
 import { forkJoin, Observable, of, Subject, Subscription } from 'rxjs';
-import { AssemblyFormulaRepository, FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
+import { FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
+import { AssemblyFormulaRepository } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { UnitRepository, UnitTypeTypeName, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { StateService } from '../../application-services/state.service';
 import { AnnotationGroup, AnnotationGroupType, UnlinkTakeoffId } from '@hcworkspace/shared/estimating/annotations/model';
@@ -486,7 +487,6 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
 
     this.formulaEngineManager = new FormulaEngineManager(
       formulaRepository,
-      assemblyFormulaRepository,
       formulaEngineService
     );
 

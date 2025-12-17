@@ -1,0 +1,151 @@
+@use 'trimbleThemes/theme.scss' as *;
+
+div {
+  position: absolute;
+
+  border-radius: 4px;
+  background-color: $col_neutral_white;
+  box-shadow: $box-shadow;
+
+  > h6 {
+    user-select: none;
+
+    margin: 6px 8px 2px 8px;
+
+    @include h6text;
+    color: $col_neutral_gray_8;
+  }
+
+  ng-select {
+    height: 32px;
+    width: 260px;
+
+    margin: 0px 8px 8px 8px;
+    border-radius: 4px;
+    background-color: $col_neutral_white;
+  }
+
+  :host ::ng-deep {
+    .ng-select.ng-select-opened.ng-select-bottom {
+      > .ng-select-container {
+        border: 2px solid $col_blue_light;
+      }
+    }
+
+    .ng-select-container {
+      border: 1px solid $col_neutral_gray_6;
+      border-radius: 4px;
+
+      .ng-value-container .ng-placeholder {
+        @include smallBody;
+        color: $col_neutral_gray_8;
+      }
+
+      .ng-arrow-wrapper {
+        height: 16px;
+        width: 16px;
+
+        margin-right: 8px;
+
+        background-image: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22none%22%3E%3Cpath%20fill%3D%22%23464B52%22%20d%3D%22M10.587%206.193%208%208.78%205.413%206.193a.664.664%200%201%200-.94.94l3.06%203.06c.26.26.68.26.94%200l3.06-3.06c.26-.26.26-.68%200-.94a.678.678%200%200%200-.946%200Z%22%2F%3E%3C%2Fsvg%3E');
+        background-repeat: no-repeat;
+
+        .ng-arrow {
+          border-style: none;
+        }
+      }
+    }
+
+    .ng-select.ng-select-single:not(.ignore-overrides) .ng-option.ng-option-marked:not(.ng-option-selected) {
+      background-color: transparent;
+    }
+
+    .ng-select .ng-dropdown-panel {
+      margin-top: 2px;
+      padding: 8px;
+
+      box-shadow: $box-shadow;
+
+      .ng-dropdown-panel-items.scroll-host {
+        border-radius: inherit;
+      }
+    }
+
+    .ng-dropdown-panel.ng-select-bottom {
+      border: 1px solid $col_neutral_gray_6;
+      border-radius: 4px;
+      border-top-color: $col_neutral_gray_6;
+    }
+
+    .ng-dropdown-panel .ng-dropdown-panel-items .ng-option {
+      padding: 0;
+    }
+
+    .ng-dropdown-footer {
+      border: none;
+    }
+
+    .ng-dropdown-panel .ng-dropdown-footer {
+      padding: 0;
+    }
+  }
+}
+
+hr {
+  border: none;
+  border-top: 1px solid #b7b9c3;
+  margin: 7.5px 8px;
+}
+
+.footerTitle {
+  user-select: none;
+
+  margin: 0;
+  padding: 0 7px;
+
+  @include h6text;
+  line-height: 24px;
+  color: $col_neutral_gray_8;
+}
+
+label {
+  display: flex;
+  justify-content: space-between;
+
+  margin: 0;
+  padding: 7px 8px;
+  border-radius: 4px;
+
+  @include smallBody;
+  color: $col_neutral_gray_9;
+
+  &:hover {
+    background-color: $col_neutral_gray_light;
+  }
+
+  &:active {
+    background-color: $col_blue_pale;
+  }
+
+  span {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+
+    font-weight: 400;
+    font-size: 10px;
+    letter-spacing: 0.5px;
+    color: $col_neutral_gray_6;
+
+    i {
+      opacity: 0;
+
+      font-size: $spacing-03;
+      color: #0063a3;
+
+      &.selected {
+        opacity: 1;
+      }
+    }
+  }
+}

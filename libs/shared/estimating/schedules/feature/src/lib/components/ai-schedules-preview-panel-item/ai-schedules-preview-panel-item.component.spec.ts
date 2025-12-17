@@ -3,10 +3,12 @@ import { AiSchedulesPreviewPanelItemComponent } from './ai-schedules-preview-pan
 import { TranslocoService } from '@jsverse/transloco';
 import { SchedulesFacade } from '@hcworkspace/shared/estimating/schedules/data-access';
 import { of } from 'rxjs';
-import { Component, Input } from '@angular/core';
+import { Component, Input, signal } from '@angular/core';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { FormsModule } from '@angular/forms';
 import { AISchedule, ScheduleCategory } from '@hcworkspace/shared/estimating/schedules/model';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 
 // --- Mocks ---
 
@@ -31,8 +33,9 @@ describe('AiSchedulesPreviewPanelItemComponent', () => {
   let component: AiSchedulesPreviewPanelItemComponent;
   let fixture: ComponentFixture<AiSchedulesPreviewPanelItemComponent>;
   let mockSchedulesFacade: jest.Mocked<SchedulesFacade>;
-   let mockTranslations: any;
+  let mockTranslations: any;
   let translocoServiceMock: TranslocoService;
+  let estimateApi: EstimatesApi;
 
   beforeEach(async () => {
    translocoServiceMock = <any>{
@@ -86,6 +89,10 @@ describe('AiSchedulesPreviewPanelItemComponent', () => {
       updateScheduleCategory: jest.fn(),
     } as unknown as jest.Mocked<SchedulesFacade>;
 
+    estimateApi = {
+      selectedEstimateIndustry: signal(Industry.Electrical),
+    } as unknown as EstimatesApi;
+
     await TestBed.configureTestingModule({
       imports: [
         AiSchedulesPreviewPanelItemComponent, // Import the standalone component
@@ -95,6 +102,7 @@ describe('AiSchedulesPreviewPanelItemComponent', () => {
       providers: [
         { provide: TranslocoService, useValue: translocoServiceMock },
         { provide: SchedulesFacade, useValue: mockSchedulesFacade },
+        { provide: EstimatesApi, useValue: estimateApi }
       ]
     })
     .overrideComponent(AiSchedulesPreviewPanelItemComponent, {
@@ -128,7 +136,8 @@ describe('AiSchedulesPreviewPanelItemComponent', () => {
     });
 
    describe('translate scheduled categories and sort', () => {
-    it('should create a list of translated schedule categories', () => {
+    it('should create a list of translated schedule categories based on industry', () => {
+      estimateApi.selectedEstimateIndustry = signal(Industry.Electrical);
      
       component.ngOnInit();
       
@@ -136,36 +145,14 @@ describe('AiSchedulesPreviewPanelItemComponent', () => {
       expect(component.translatedScheduleCategories).toEqual([
         { key: 'communications', value: 'Communications' },
         { key: 'conduitsAndRaceways', value: 'Conduits and Raceways' },
-        { key: 'controlsAndSensors', value: 'Controls and Sensors' },
-        { key: 'dampers', value: 'Dampers' },
-        { key: 'ductwork', value: 'Ductwork' },
-        { key: 'expansionTanks', value: 'Expansion Tanks' },
-        { key: 'fansAndBlowers', value: 'Fans and Blowers' },
-        { key: 'filters', value: 'Filters' },
         { key: 'fireAlarm', value: 'Fire Alarm' },
-        { key: 'fireProtectionSystems', value: 'Fire Protection Systems' },
-        { key: 'fittings', value: 'Fittings' },
-        { key: 'grillesAndDiffusers', value: 'Grilles and Diffusers' },
-        { key: 'heatExchangers', value: 'Heat Exchangers' },
-        { key: 'hvacSystems', value: 'HVAC Systems' },
-        { key: 'insulation', value: 'Insulation' },
         { key: 'lightingFixtures', value: 'Lighting Fixtures' },
-        { key: 'mechanicalEquipment', value: 'Mechanical Equipment' },  
-        { key: 'meters', value: 'Meters' },
         { key: 'motorizedAndHVACEquipment', value: 'Motorized and HVAC Equipment' },
         { key: 'motorsAndControls', value: 'Motors and Controls' },
         { key: 'outletsAndReceptacles', value: 'Outlets and Receptacles' },
-        { key: 'pipingSystems', value: 'Piping Systems' },
-        { key: 'plumbingFixtures', value: 'Plumbing Fixtures' },
         { key: 'powerDistributionEquipment', value: 'Power Distribution Equipment' },
-        { key: 'pumps', value: 'Pumps' },
         { key: 'security', value: 'Security' }, 
         { key: 'switchesAndSensors', value: 'Switches and Sensors' },
-        { key: 'tanksAndStorage', value: 'Tanks and Storage' }, 
-        { key: 'terminalUnits', value: 'Terminal Units' },
-        { key: 'trapsAndDrains', value: 'Traps and Drains' },
-        { key: 'valves', value: 'Valves' },
-        { key: 'ventsAndLouvers', value: 'Vents and Louvers' },
       ]);
     });
   });

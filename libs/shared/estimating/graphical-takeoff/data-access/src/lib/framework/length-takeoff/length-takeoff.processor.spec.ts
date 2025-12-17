@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
-import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   FabricLengthTakeoffCircleAnnotation,
   FabricLengthTakeoffLineAnnotation,
@@ -29,6 +29,7 @@ describe('LengthTakeoffProcessor', () => {
     annotationsApi = MockService(AnnotationsApi, {
       setPendingAnnotationGroups: jest.fn(),
       commitPendingAnnotationGroupById: jest.fn(),
+      discardPendingAnnotationGroups: jest.fn(),
     });
 
     calculate = MockService(Calculate, {
@@ -100,14 +101,14 @@ describe('LengthTakeoffProcessor', () => {
     });
 
     it('should create circles and lines from points', () => {
-      processor.createGroup(points);
+      processor.createGroup(points, 'commit');
 
       expect(objectFactory.buildCircle).toHaveBeenCalledTimes(3);
       expect(objectFactory.buildLine).toHaveBeenCalledTimes(2);
     });
 
     it('should build circles at correct coordinates', () => {
-      processor.createGroup(points);
+      processor.createGroup(points, 'commit');
 
       expect(objectFactory.buildCircle).toHaveBeenCalledWith({}, 0, 0);
       expect(objectFactory.buildCircle).toHaveBeenCalledWith({}, 100, 0);
@@ -115,14 +116,14 @@ describe('LengthTakeoffProcessor', () => {
     });
 
     it('should build lines with correct point coordinates', () => {
-      processor.createGroup(points);
+      processor.createGroup(points, 'commit');
 
       expect(objectFactory.buildLine).toHaveBeenCalledWith({}, [0, 0, 100, 0]);
       expect(objectFactory.buildLine).toHaveBeenCalledWith({}, [100, 0, 100, 100]);
     });
 
     it('should assign group properties to circles', () => {
-      processor.createGroup(points);
+      processor.createGroup(points, 'commit');
 
       expect(mockCircle.groupId).toBe('test-guid-123');
       expect(mockCircle.groupType).toBe(AnnotationGroupType.lengthTakeoff);
@@ -138,7 +139,7 @@ describe('LengthTakeoffProcessor', () => {
         return circle;
       });
 
-      processor.createGroup(points);
+      processor.createGroup(points, 'commit');
 
       expect(circles[0].ordinal).toBe(0);
       expect(circles[1].ordinal).toBe(2);
@@ -146,7 +147,7 @@ describe('LengthTakeoffProcessor', () => {
     });
 
     it('should assign group properties to lines', () => {
-      processor.createGroup(points);
+      processor.createGroup(points, 'commit');
 
       expect(mockLine.groupId).toBe('test-guid-123');
       expect(mockLine.groupType).toBe(AnnotationGroupType.lengthTakeoff);
@@ -160,14 +161,14 @@ describe('LengthTakeoffProcessor', () => {
         return line;
       });
 
-      processor.createGroup(points);
+      processor.createGroup(points, 'commit');
 
       expect(lines[0].ordinal).toBe(1);
       expect(lines[1].ordinal).toBe(3);
     });
 
     it('should calculate scaled line lengths', () => {
-      processor.createGroup(points);
+      processor.createGroup(points, 'commit');
 
       expect(calculate.getScaledLineLengths).toHaveBeenCalledTimes(2);
       expect(mockLine.length).toBe(100);
@@ -175,25 +176,25 @@ describe('LengthTakeoffProcessor', () => {
     });
 
     it('should set special style for all objects', () => {
-      processor.createGroup(points);
+      processor.createGroup(points, 'commit');
 
       expect(utilities.setObjectSpecialStyle).toHaveBeenCalledTimes(5); // 3 circles + 2 lines
     });
 
     it('should set selection behavior for all objects', () => {
-      processor.createGroup(points);
+      processor.createGroup(points, 'commit');
 
       expect(utilities.setObjectSelectionBehavior).toHaveBeenCalledTimes(5); // 3 circles + 2 lines
     });
 
     it('should connect circles to lines with correct attachment points', () => {
-      processor.createGroup(points);
+      processor.createGroup(points, 'commit');
 
       expect(connection.connect).toHaveBeenCalledTimes(4);
     });
 
     it('should convert fabric annotations to annotation groups', () => {
-      processor.createGroup(points);
+      processor.createGroup(points, 'commit');
 
       expect(fabricAnnotationConverter.toAnnotationGroups).toHaveBeenCalledTimes(1);
       const callArg = (fabricAnnotationConverter.toAnnotationGroups as jest.Mock).mock.calls[0][0];
@@ -201,13 +202,13 @@ describe('LengthTakeoffProcessor', () => {
     });
 
     it('should set pending annotation groups', () => {
-      processor.createGroup(points);
+      processor.createGroup(points, 'pending');
 
       expect(annotationsApi.setPendingAnnotationGroups).toHaveBeenCalledWith([{ id: 'test-group-id' }]);
     });
 
     it('should commit pending annotation group', () => {
-      processor.createGroup(points);
+      processor.createGroup(points, 'commit');
 
       expect(annotationsApi.commitPendingAnnotationGroupById).toHaveBeenCalledWith('test-group-id');
     });
@@ -215,7 +216,7 @@ describe('LengthTakeoffProcessor', () => {
     it('should handle single point', () => {
       const singlePoint = [{ x: 50, y: 50 }];
 
-      processor.createGroup(singlePoint);
+      processor.createGroup(singlePoint, 'commit');
 
       expect(objectFactory.buildCircle).toHaveBeenCalledTimes(1);
       expect(objectFactory.buildLine).not.toHaveBeenCalled();
@@ -228,7 +229,7 @@ describe('LengthTakeoffProcessor', () => {
         { x: 100, y: 100 },
       ];
 
-      processor.createGroup(twoPoints);
+      processor.createGroup(twoPoints, 'commit');
 
       expect(objectFactory.buildCircle).toHaveBeenCalledTimes(2);
       expect(objectFactory.buildLine).toHaveBeenCalledTimes(1);
@@ -253,11 +254,44 @@ describe('LengthTakeoffProcessor', () => {
           return circle;
         });
 
-      processor.createGroup([{ x: 0, y: 0 }]);
-      processor.createGroup([{ x: 10, y: 10 }]);
+      processor.createGroup([{ x: 0, y: 0 }], 'commit');
+      processor.createGroup([{ x: 10, y: 10 }], 'commit');
 
       expect(circles1[0].groupId).toBe('guid-1');
       expect(circles2[0].groupId).toBe('guid-2');
+    });
+  });
+
+  describe('saveAnyPendingGroups', () => {
+    let mockCircle: FabricLengthTakeoffCircleAnnotation;
+
+    beforeEach(() => {
+      mockCircle = {
+        groupId: '',
+        groupType: undefined,
+        ordinal: 0,
+        counted: false,
+      } as FabricLengthTakeoffCircleAnnotation;
+
+      jest.spyOn(objectFactory, 'buildCircle').mockReturnValue(mockCircle);
+
+      jest.spyOn(ObjectUtils, 'generateGuid').mockReturnValueOnce('group-1').mockReturnValueOnce('group-2');
+      jest
+        .spyOn(fabricAnnotationConverter, 'toAnnotationGroups')
+        .mockReturnValueOnce([{ id: 'group-1' }] as AnnotationGroup[])
+        .mockReturnValueOnce([{ id: 'group-2' }] as AnnotationGroup[]);
+    });
+
+    it('should commit all pending annotation groups', () => {
+      // Create two pending groups
+      processor.createGroup([{ x: 0, y: 0 }], 'pending');
+      processor.createGroup([{ x: 10, y: 10 }], 'pending');
+
+      processor.saveAnyPendingGroups();
+
+      expect(annotationsApi.commitPendingAnnotationGroupById).toHaveBeenCalledTimes(2);
+      expect(annotationsApi.commitPendingAnnotationGroupById).toHaveBeenCalledWith('group-1');
+      expect(annotationsApi.commitPendingAnnotationGroupById).toHaveBeenCalledWith('group-2');
     });
   });
 });

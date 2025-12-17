@@ -7,7 +7,7 @@ import { StoreModule, Store } from '@ngrx/store';
 import { WjFlexGrid, WjFlexGridColumn, WjFlexGridCellTemplate } from '@mescius/wijmo.angular2.grid';
 import { WjMenu, WjContextMenu } from '@mescius/wijmo.angular2.input';
 import { TranslocoTestingModule, TranslocoService } from '@jsverse/transloco';
-import { EMPTY, Observable, of, Subject, throwError } from 'rxjs';
+import { EMPTY, of, Subject, throwError } from 'rxjs';
 import { MockComponent, MockService } from 'ng-mocks';
 import { PassModel, PassValueModel } from '@hcworkspace/ecui/shared/estimates/model';
 import { EstimateComponent, PtbItemNames } from './estimate.component';
@@ -51,8 +51,9 @@ import {
   WbsLoadSaveServiceStub,
   WbsLoadSaveService
 } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
-import { SnackbarEntryMessageType, TestHelper, ViewRecGroupType, ViewTableRowsChangedReason } from '@hcworkspace/ecui/ui-common';
-import { FormulaRepository, AssemblyFormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
+import { SnackbarEntryMessageType, TestHelper, ViewRecGroupType } from '@hcworkspace/ecui/ui-common';
+import { FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
+import { AssemblyFormulaRepository } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { UnitDto, UnitTypeDto } from '@hcworkspace/ecui/shared/units/data-access';
 import { CostType, EstimateChangeNotifier, EstimateInfo, EstimateItemGroupRow, ItemExplorerComponent, ModalAdapterIds, SharedEstimatesFeatureModule, TypeId } from '@hcworkspace/ecui/shared/estimates/feature';
 import {
@@ -93,7 +94,6 @@ import { WbsType } from '../../data/WbsType';
 import { WbsItem } from '../../data/WbsItem';
 
 import { estWbsAlterTests } from './est-wbs-alt.spec';
-import { AssemblyFormulaRepositoryStub } from '@hcworkspace/ecui/shared/formulas/data-access-testing';
 import { CostLibraryAssemblyServiceStub } from '@hcworkspace/ecui/shared/cost-library/data-access-testing';
 import { CostLibrariesFacadeStub } from '@hcworkspace/ecui/shared/cost-library/data-access-testing';
 import { CostTypeServiceStub } from '@hcworkspace/ecui/shared/cost-types/data-access-testing';
@@ -275,6 +275,13 @@ export async function estCompBeforeEachAsync() {
     clearAssemblyError() { }
   };
 
+  const assemblyFormulaRepositoryStub = <any>{
+    getFormulas() { return of([]) },
+    getAssemblyFormulaById() { return of(undefined) },
+    getAssemblyMemberFormulaById() { return of(undefined) },
+    reset() {},
+  };
+
   const linkedMeasurementsServiceStub = <LinkedMeasurementsService> {
     getUpdatedValuesFromOneChangedMeasurement(estimateItems: Map<string, EstimateItem>, measurement: Measurement) {
       return of({ itemsWithOutOfSyncMeasurements: []});
@@ -376,7 +383,7 @@ export async function estCompBeforeEachAsync() {
       { provide: LinkedMeasurementsService, useFactory: () => linkedMeasurementsServiceStub },
       //{ provide: LabEqDbsFacade, useFactory: () => labEqDbsFacadeStub },
       LabEqDbsFacadeStub.provide(),
-      AssemblyFormulaRepositoryStub.provide(),
+      { provide: AssemblyFormulaRepository, useFactory: () => assemblyFormulaRepositoryStub },
       CostLibrariesFacadeStub.provide(),
       CostLibraryAssemblyServiceStub.provide(),
       CostTypeServiceStub.provide(),
@@ -1411,6 +1418,56 @@ describe('EstimateComponent', () => {
       expect(result.canOpenChooser).toBeTrue();
       expect(result.isReadOnly).toBeFalse();
     });
+
+    it('should return false for item with equipment cost ', () => {
+      const estimate = new Estimate('equip-estimate');
+      const costType = new CostType(estimate, 'equip-type', 'Equipment Type', 'EQUIP');
+      costType.costCategory = CostCategory.Equipment;
+      estimate.costTypes.add(costType);
+
+      const estimateItem = new EstimateItem(estimate, 'equip-item');
+      const costItem = new CostItem(estimate, 'equipment-cost');
+      costItem.costType = costType;
+      costItem.costTypeId = costType.id;
+      costItem.costCategory = costType.costCategory;
+      costItem.code = 'EQUIPMENT-CODE';
+      costItem.estimateItem = estimateItem;
+      costItem.itemId = estimateItem.id;
+      costType.costItems.add(costItem);
+      estimateItem.costItemsByCode[costType.code] = costItem;
+
+      const fieldName = EstimateItem.composeCostItemFieldName(costType, CostItem.nameof('code'));
+      const result = component.isChoosable(estimateItem, fieldName);
+
+      expect(result.isChoosableColumn).toBeFalse();
+      expect(result.canOpenChooser).toBeFalse();
+      expect(result.isReadOnly).toBeFalse();
+    });
+
+    it('should return true for item with labor cost ', () => {
+      const estimate = new Estimate('labor-estimate');
+      const costType = new CostType(estimate, 'labor-type', 'Labor Type', 'LAB');
+      costType.costCategory = CostCategory.Labor;
+      estimate.costTypes.add(costType);
+
+      const estimateItem = new EstimateItem(estimate, 'labor-item');
+      const costItem = new CostItem(estimate, 'labor-cost');
+      costItem.costType = costType;
+      costItem.costTypeId = costType.id;
+      costItem.costCategory = costType.costCategory;
+      costItem.code = 'LABOR-CODE';
+      costItem.estimateItem = estimateItem;
+      costItem.itemId = estimateItem.id;
+      costType.costItems.add(costItem);
+      estimateItem.costItemsByCode[costType.code] = costItem;
+
+      const fieldName = EstimateItem.composeCostItemFieldName(costType, CostItem.nameof('code'));
+      const result = component.isChoosable(estimateItem, fieldName);
+
+      expect(result.isChoosableColumn).toBeTrue();
+      expect(result.canOpenChooser).toBeTrue();
+      expect(result.isReadOnly).toBeFalse();
+    });
   });
 
   it('should refresh combineLikeItems toolbar button on changeView', () => {
@@ -1899,14 +1956,12 @@ describe('EstimateComponent', () => {
     const labor = new CostItem("estId", "itemId");
     labor.costType = costType;
     item.costItemsByCode[costType.code] = labor;
-    //item.costs = {"Labor": labor};
 
     //add a Labor Crew column and set spread selection
     const fieldName = EstimateItem.composeCostItemFieldName(costType, "code"); //"costItemsByCode.Labor.code"
     const col = new ViewColumnInfo(fieldName, "Labor Crew", DataType.String);
     component.spreadsheet.viewState.columns.push(col);
     const laborColIndex = component.spreadsheet.viewState.columns.findIndex((col) => col.fieldDisplayName === "Labor Crew");
-    //expect(laborColIndex).toBe(6);
     component.viewState.setSelectionToCell(0, laborColIndex);
     
     const chooseCrewComponent = jasmine.createSpyObj('ChooseCrewComponent', ['state', 'showSelectedValues']);
