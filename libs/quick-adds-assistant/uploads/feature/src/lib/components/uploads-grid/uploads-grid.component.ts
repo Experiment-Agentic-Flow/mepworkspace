@@ -26,8 +26,8 @@ export class UploadsGridComponent implements OnInit {
   dataSource: CustomStore;
   totalResultCount: number;
   showConfirmationPopup = false;
-  cancelFileName: string;
-  cancelFileId: number;
+  selectedUploadName: string;
+  selectedUploadId: number;
 
   constructor(
     private uploadsService: UploadsService,
@@ -73,8 +73,8 @@ export class UploadsGridComponent implements OnInit {
 
   cancel(event: RowClickEvent): void {
     this.showConfirmationPopup = true;
-    this.cancelFileId = event.data.id;
-    this.cancelFileName = event.data.fileName;
+    this.selectedUploadId = event.data.id;
+    this.selectedUploadName = event.data.fileName;
   }
 
   pause(event: RowClickEvent): void {
@@ -90,7 +90,7 @@ export class UploadsGridComponent implements OnInit {
   }
 
   cancelFileProcessing(): void {
-    this.uploadsFacade.cancelFileUpload(this.cancelFileId, this.cancelFileName);
+    this.uploadsFacade.cancelFileUpload(this.selectedUploadId, this.selectedUploadName);
     this.showConfirmationPopup = false;
   }
 
