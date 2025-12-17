@@ -258,6 +258,7 @@
     "selectDetailsToInclude": "Sélectionnez les détails que vous souhaitez inclure dans les dessins téléchargés.",
     "horizontalLengths": "Longueurs horizontales",
     "verticalLengths": "Longueurs verticales",
+    "drawingLegend": "Légende du dessin",
     "cancel": "Annuler",
     "download": "Télécharger"
   },

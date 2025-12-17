@@ -198,8 +198,15 @@ export class ExportProcessor {
     }
     this.decoration.bindObjectDecorations(annotationObjects, drawing.scale);
 
-    const legendObject = await this.legendProcessor.generateActiveLegendOnCanvas(drawing, annotationGroups, canvas);
     const allObjects: FabricObject[] = annotationObjects;
+
+    const legendObject: FabricObject = await this.legendProcessor.generateActiveLegendOnCanvas(
+      drawing,
+      annotationGroups,
+      canvas,
+      options.includeLegend === true
+    );
+
     if (legendObject) {
       allObjects.push(legendObject);
     }
