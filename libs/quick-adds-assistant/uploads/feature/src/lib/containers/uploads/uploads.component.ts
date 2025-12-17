@@ -27,7 +27,6 @@ import {
 import { Store } from '@ngrx/store';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ToastControlService } from '../../services/toast-control/toast-control.service';
-import { get } from 'http';
 
 @Component({
   selector: 'mep-uploads',
