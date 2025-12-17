@@ -26,30 +26,33 @@ export class DataAccessService {
     return of(['Alpha', 'Bravo', 'Charlie']);
   }
 
-  getProjects(page: number = 1, pageSize: number = 100): Observable<{ projects: Project[], totalCount: number, stats: ProjectAggregateStats }> {
+  getProjects(
+    page: number = 1,
+    pageSize: number = 100
+  ): Observable<{ projects: Project[]; totalCount: number; stats: ProjectAggregateStats }> {
     if (this.dataAccessFacade.mockDataMode()) {
-      // Simulate API call with slight delay
-      console.log(`\nMockDataMode mode enabled - returning mock projects (page ${page}, pageSize ${pageSize})`);
       // Simulate pagination with mock data
       const startIndex = (page - 1) * pageSize;
       const endIndex = startIndex + pageSize;
       const paginatedProjects = MOCK_PROJECTS.slice(startIndex, endIndex);
-      
+
       // Calculate aggregate stats from ALL mock projects (not just this page)
-      const totalActiveProjects = MOCK_PROJECTS.filter(p => p.status === ProjectStatus.Active).length;
+      const totalActiveProjects = MOCK_PROJECTS.filter((p) => p.status === ProjectStatus.Active).length;
       const totalCompletion = MOCK_PROJECTS.reduce((sum, p) => sum + p.completion, 0);
       const totalAvgCompletion = MOCK_PROJECTS.length > 0 ? Math.round(totalCompletion / MOCK_PROJECTS.length) : 0;
-      
+
+      // Simulate API call with slight delay
+      // console.log(`\nMockDataMode mode enabled - returning mock projects (page ${page}, pageSize ${pageSize})`);
       return of({
         projects: paginatedProjects,
         totalCount: MOCK_PROJECTS.length,
         stats: {
           totalActiveProjects,
-          totalAvgCompletion
-        }
+          totalAvgCompletion,
+        },
       }).pipe(delay(3000)); // 3 second delay to see skeleton screens
     } else {
-      console.log(`\nMockDataMode mode disabled - calling real project/search endpoint (page ${page}, pageSize ${pageSize})`);
+      // console.log(`\nMockDataMode mode disabled - calling real project/search endpoint (page ${page}, pageSize ${pageSize})`);
       const searchParams = {
         // Optional params:
         // status: undefined,
@@ -67,13 +70,14 @@ export class DataAccessService {
       };
       return this.httpClient.post<any>(`${environment.corsaURI}/project/search`, searchParams).pipe(
         map((result) => {
+          const pagination = result.pagination;
           return {
             projects: result.projects as Project[],
-            totalCount: result.totalCount || result.total || result.projects?.length || 0,
+            totalCount: pagination.totalCount,
             stats: result.stats || {
               totalActiveProjects: 0,
-              totalAvgCompletion: 0
-            }
+              totalAvgCompletion: 0,
+            },
           };
         })
       );
@@ -176,14 +180,14 @@ export class DataAccessService {
         lastModifiedAt: new Date(),
         lastModifiedBy: 'current-user', // TODO: Get from auth service
       };
-      console.log('\nMockDataMode mode enabled - project creation simulated');
-      console.log('project =', newProject);
+      // console.log('\nMockDataMode mode enabled - project creation simulated');
+      // console.log('project =', newProject);
       return of(newProject).pipe(delay(500)); // Simulate API call with delay
     } else {
       const validProject = this.validateProjectData({ ...projectData });
-      console.log('\nMockDataMode mode disabled - calling real create endpoint');
-      console.log('projectData =', projectData);
-      console.log('project =', validProject);
+      // console.log('\nMockDataMode mode disabled - calling real create endpoint');
+      // console.log('projectData =', projectData);
+      // console.log('project =', validProject);
       return this.httpClient.post<Project>(`${environment.corsaURI}/project`, validProject);
     }
   }
@@ -191,12 +195,12 @@ export class DataAccessService {
   deleteProject(project: Project): Observable<Project> {
     if (this.dataAccessFacade.mockDataMode()) {
       // Simulate API call with validation and ID generation
-      console.log('\nMockDataMode mode enabled - project delete simulated');
-      console.log('project =', project);
+      // console.log('\nMockDataMode mode enabled - project delete simulated');
+      // console.log('project =', project);
       return of(project).pipe(delay(500)); // Simulate API call with delay
     } else {
-      console.log('\nMockDataMode mode disabled - calling real delete endpoint');
-      console.log('project =', project);
+      // console.log('\nMockDataMode mode disabled - calling real delete endpoint');
+      // console.log('project =', project);
       return this.httpClient.delete<Project>(`${environment.corsaURI}/project/${project.id}`);
     }
   }

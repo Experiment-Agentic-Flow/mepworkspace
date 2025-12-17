@@ -23,15 +23,14 @@ export class DataAccessEffects {
     this.actions$.pipe(
       ofType(DataAccessActions.getProjects),
       mergeMap((action) =>
-        this.dataAccessService.getProjects(action.page || 1, action.pageSize || 100).pipe(
+        this.dataAccessService.getProjects(action.page, action.pageSize).pipe(
           map((response) => {
-            console.log('projects response =', response);
-            return DataAccessActions.getProjectsSuccess({ 
-              projects: response.projects, 
+            return DataAccessActions.getProjectsSuccess({
+              projects: response.projects,
               totalCount: response.totalCount,
               totalActiveProjects: response.stats.totalActiveProjects,
               totalAvgCompletion: response.stats.totalAvgCompletion,
-              append: (action.page || 1) > 1 // Append if not first page
+              append: (action.page || 1) > 1, // Append if not first page
             });
           }),
           catchError((error) => {
