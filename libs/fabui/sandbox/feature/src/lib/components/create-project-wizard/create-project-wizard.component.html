@@ -495,14 +495,15 @@
     
     <!-- Back and Next buttons grouped on the right -->
     <div class="action-buttons-group">
-      <modus-wc-button
-        color="secondary"
-        size="md"
-        variant="outlined"
-        [disabled]="!canGoBack()"
-        (buttonClick)="previousStep()">
-        Back
-      </modus-wc-button>
+      @if (canGoBack()) {
+        <modus-wc-button
+          color="secondary"
+          size="md"
+          variant="outlined"
+          (buttonClick)="previousStep()">
+          Back
+        </modus-wc-button>
+      }
       
       @if (isLastStep()) {
         <modus-wc-button
