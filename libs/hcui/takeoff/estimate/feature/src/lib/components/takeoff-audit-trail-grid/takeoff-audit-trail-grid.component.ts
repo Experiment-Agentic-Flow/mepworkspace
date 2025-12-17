@@ -931,7 +931,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       });
 
       // Get menu definition and wire up custom component output handlers
-      componentRef.instance.menuOptions = this.contextMenuDefinition.getContextMenuDefinition(
+      const menuDefinition = this.contextMenuDefinition.getContextMenuDefinition(
         this.mepGrid.dxGrid.instance.getSelectedRowsData(),
         this.hasGraphicalTakeoff
       );
@@ -948,9 +948,10 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
             }
           });
         }
+      });
+
+      // Set input properties
       componentRef.instance.menuOptions = menuDefinition;
-        this.mepGrid.dxGrid.instance.getSelectedRowsData()
-      );
 
       // Subscribe to output events
       componentRef.instance.menuItemClicked.pipe(takeUntilDestroyed()).subscribe(({ action }) => {
