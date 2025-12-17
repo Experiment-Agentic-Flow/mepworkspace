@@ -43,6 +43,7 @@ import { filter, firstValueFrom, map, race, Subject, take, withLatestFrom } from
 import { FeatureFlags } from '../../../../graphical-takeoff-flags';
 import { SharedGraphicalTakeoffActions } from './shared-graphical-takeoff.actions';
 import * as SharedGraphicalTakeoffSelectors from './shared-graphical-takeoff.selectors';
+import { AutoBranchingRoutesInfo } from '../..';
 
 @Injectable({
   providedIn: 'root',
@@ -217,6 +218,8 @@ export class SharedGraphicalTakeoffFacade {
   readonly rightCanvasPanelData = signal<RightCanvasPanelData>(undefined);
 
   readonly showAddEndpointPopup = signal(false);
+
+  readonly autoBranchingRoutesInfo = signal<AutoBranchingRoutesInfo>(undefined);
 
   toggleAddImageNoProjectPopup(showAddImageNoProjectPopup: boolean) {
     this.store.dispatch(SharedGraphicalTakeoffActions.toggleAddImageNoProjectPopup(showAddImageNoProjectPopup));
@@ -582,6 +585,10 @@ export class SharedGraphicalTakeoffFacade {
 
   resetWorkspaceToCreate() {
     this.workspaceToCreate.set(undefined);
+  }
+
+  setAutoBranchingRoutesInfo(info: AutoBranchingRoutesInfo) {
+    this.autoBranchingRoutesInfo.set(info);
   }
 
   private readonly _reloadAnnotationsOnCanvas$ = new Subject<void>();

@@ -249,22 +249,6 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
     }
   }
 
-  // For UI to store safe URL formatted from thumbnail's Blob
-
-  // downloadFile(imgSrc: string) {
-  //   this.itemService.getFile(imgSrc).subscribe(
-  //     (data: Blob) => {
-  //       const a = document.createElement('a');
-  //       a.setAttribute('style', 'display:none;');
-  //       document.body.appendChild(a);
-  //       a.href = URL.createObjectURL(data);
-  //       a.target = '_blank';
-  //       a.click();
-  //       document.body.removeChild(a);
-  //     },
-  //     error => console.log('Error downloading file', error)
-  //   );
-  // }
   onResize() {
     // TODO: Throttle resize events
     if (this.isExpanded) setTimeout(() => this.setTabsHeights(), 250);
@@ -493,53 +477,8 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
     }
   }
 
-  // looks like we will be gwtting rid of this and use the service at the source of the change instaed
-  //costItemAdded(itemRow: ItemRow, costType: CostType) {
-  // const costItem = new CostItem();
-  // costItem.costType = costType;
-  // itemRow.item.costs[costType.code] = costItem;
-
-  // this.applyCostItemsChange(itemRow);
-
-  // this.itemAdded.emit({itemRow: itemRow, item: costItem});
-  //}
-
-  // looks like we will be gwtting rid of this and use the service at the source of the change instaed
-  //costItemRemoved(itemRow: ItemRow, costType: CostType) {
-  // const costItemToRemove = itemRow.item.costs[costType.code];
-  // delete(itemRow.item.costs[costType.code]);
-
-  //  // TODO save the change to persist
-  //  alert(`pretend we saved-to-persist the removal of the CostType '${costType.name}' of the item '${itemRow.item.description}'`);
-  //  this.applyCostItemsChange(itemRow);
-
-  //  this.itemDeleted.emit({itemRow: itemRow, item: costItemToRemove});
-  //}
-
-  // Uncomment if needed
-  // private applyCostItemsChange(itemRow: ItemRow) {
-  //     // const costCenters = itemRow.collections.costCenters;
-  //     // //const costItems = [];
-  //     // //Object.keys(itemRow.item.costs).forEach(key => {
-  //     // //    costItems.push(itemRow.item.costs[key]);
-  //     // //});
-
-  //     // // TODO: this is a temp  solution
-  //     // if (costCenters && costCenters.length) {
-  //     //     itemRow.collections.costCenters.forEach( cc => {
-  //     //         itemRow.cloneCostsToCostCenter(itemRow.item.costs, cc);
-  //     //     });
-  //     // }
-
-  //     this.itemRow.loadItemRowCostItems();//costItems);
-  // }
-
   itemFieldChanged(change: { itemRow: ItemRow; item: Item ; trackableChangeUpdate: TrackableChangeUpdate }) {
-    //this.fieldChanged.emit({itemRow: itemRow, item: itemRow.item, fieldName: fieldName});
-    //this.saveChange2(itemRow.item, values);
-
-    //const values = change['values'];
-    const fieldName = change.trackableChangeUpdate.baseChangeFieldName;//values['fieldName'];
+    const fieldName = change.trackableChangeUpdate.baseChangeFieldName;
 
     if (fieldName === nameof<Item>('id')) {
       this.itemWasCreated();
@@ -556,18 +495,6 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
       this.fieldChanged.emit({ itemRow: change.itemRow, item: change.itemRow.item, trackableChangeUpdate: change.trackableChangeUpdate });
     }
   }
-
-  // Uncomment if needed
-  // wbsItemAssigned(itemRow: ItemRow, wbsItem: WbsItem) {
-  //     itemRow.item.wbses[wbsItem.wbsType.code] = wbsItem;
-  //     // just one idea of how to pass this info back
-  //     const wbsesFieldName = nameof<Item>("wbses");
-  //     const values = {};
-  //     const assign = {};
-  //     assign[wbsItem.wbsType.code] = wbsItem;
-  //     values[wbsesFieldName] = assign;
-  //     this.fieldChanged.emit({ itemRow: itemRow, item: itemRow.item, values: values });
-  // }
 
   setImageFile(event) {
     const files = event.target.files;
@@ -743,9 +670,6 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
           this.itemRow.itemUpdated(fieldName);
         },
         (error) => {
-          // TODO: show error state
-          // console.log('itemService patch failed: ', error);
-          // console.log('     Patch data: ' + JSON.stringify(patch));
           if (error) {
             this.showSnackbar(this.translation.translate('errorMessageForServiceFailures.updatingItem'), SnackbarEntryMessageType.Error, SnackbarEntryActionType.None);
           }

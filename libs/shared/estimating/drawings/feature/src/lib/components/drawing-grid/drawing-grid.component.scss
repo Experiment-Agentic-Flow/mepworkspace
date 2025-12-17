@@ -254,27 +254,6 @@
   max-height: 240px !important;
 }
 
-::ng-deep #okButton {
-  width: auto;
-}
-
-:host ::ng-deep {
-  .ticons-scale {
-    -webkit-mask-image: url('/assets/estimation/images/icon-scale.svg');
-    mask-image: url('/assets/estimation/images/icon-scale.svg');
-    -webkit-mask-repeat: no-repeat;
-    mask-repeat: no-repeat;
-    -webkit-mask-position: center;
-    mask-position: center;
-    min-height: 25px;
-    min-width: 25px;
-    background-color: $col_trimble_gray;
-    &.btn-disabled {
-      background-color: $col_gray_2;
-    }
-  }
-}
-
 ::ng-deep {
   .dialog-message {
     padding-bottom: 10px;
@@ -299,10 +278,6 @@
   & .dx-popup-content {
     padding-bottom: 6px;
   }
-}
-
-::ng-deep #versionDrawingsMenuButton {
-  margin-right: 10px;
 }
 
 ::ng-deep .drawing-versions-dialog {

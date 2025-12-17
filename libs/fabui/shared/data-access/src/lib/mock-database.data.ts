@@ -326,6 +326,65 @@ export const MOCK_PROJECTS: Project[] = [
   },
 ];
 
+// Generate additional test projects for pagination testing (194 more projects = 200 total)
+const generateTestProjects = (): Project[] => {
+  const testProjects: Project[] = [];
+  const statuses = [ProjectStatus.Active, ProjectStatus.Planning, ProjectStatus.OnHold, ProjectStatus.Completed];
+  const priorities = [ProjectPriority.Low, ProjectPriority.Medium, ProjectPriority.High, ProjectPriority.Critical];
+  const projectTypes = ['Mechanical', 'HVAC', 'Plumbing', 'Electrical', 'Fire Protection'];
+  const materialTypes = ['steel', 'piping', 'mechanical', 'mixed'];
+  const cities = ['New York', 'Chicago', 'Boston', 'Los Angeles', 'Seattle', 'Austin', 'Denver', 'Miami', 'Portland', 'Phoenix'];
+  const states = ['NY', 'IL', 'MA', 'CA', 'WA', 'TX', 'CO', 'FL', 'OR', 'AZ'];
+  
+  for (let i = 7; i <= 200; i++) {
+    const paddedNum = String(i).padStart(3, '0');
+    const statusIndex = i % statuses.length;
+    const priorityIndex = i % priorities.length;
+    const typeIndex = i % projectTypes.length;
+    const materialIndex = i % materialTypes.length;
+    const cityIndex = i % cities.length;
+    
+    testProjects.push({
+      id: `PROJ-${paddedNum}`,
+      name: `Test Project ${i}`,
+      number: `TEST-2024-${paddedNum}`,
+      prefix: 'TEST',
+      sequence: '2024',
+      suffix: paddedNum,
+      description: `This is a test project ${i} for pagination testing. Contains standard MEP work.`,
+      location: `${cities[cityIndex]}, District ${i % 10}`,
+      status: statuses[statusIndex],
+      priority: priorities[priorityIndex],
+      startDate: new Date(`2024-${String((i % 12) + 1).padStart(2, '0')}-01T00:00:00Z`),
+      estimatedCompletion: new Date(`2025-${String((i % 12) + 1).padStart(2, '0')}-15T00:00:00Z`),
+      materialType: materialTypes[materialIndex] as 'steel' | 'piping' | 'mechanical' | 'mixed',
+      budget: 500000 + (i * 10000),
+      spent: (500000 + (i * 10000)) * (0.2 + (i % 8) * 0.1),
+      completion: (i * 7) % 100,
+      teamSize: 5 + (i % 15),
+      projectManager: i % 2 === 0 ? 'Amanda Brown' : 'David Wilson',
+      foreman: i % 3 === 0 ? 'John Smith' : 'Michael Chen',
+      generalContractor: `Test Contractor ${i % 5}`,
+      color: `#${Math.floor(Math.random() * 16777215).toString(16).padStart(6, '0')}`,
+      tags: [`Project-${i}`, projectTypes[typeIndex], materialTypes[materialIndex]],
+      buildingType: i % 3 === 0 ? 'commercial' : i % 3 === 1 ? 'industrial' : 'residential',
+      projectType: projectTypes[typeIndex],
+      createdAt: new Date(`2024-${String((i % 12) + 1).padStart(2, '0')}-01T10:00:00Z`),
+      lastModifiedAt: new Date(`2024-11-${String((i % 28) + 1).padStart(2, '0')}T14:00:00Z`),
+      shippingStreetAddress: `${1000 + i} Test Street`,
+      shippingCity: cities[cityIndex],
+      shippingProvinceState: states[cityIndex],
+      shippingPostalCode: String(10000 + i),
+      shippingCountry: 'United States',
+    });
+  }
+  
+  return testProjects;
+};
+
+// Combine original projects with generated test projects
+MOCK_PROJECTS.push(...generateTestProjects());
+
 // ==================== WORK PACKAGES ====================
 // TODO: Fix WorkPackage mock data to match model
 

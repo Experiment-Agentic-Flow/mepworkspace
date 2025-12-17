@@ -59,6 +59,8 @@ export class EstimateLineItemSummaryService {
           switch (propertyName) {
             case 'netPrice':
             case 'labor':
+            case 'discountMultiplier':
+            case "supplier":
               this.updateRequestWithComponentIdentifiers(dataSource, options);
               break;
           }
@@ -103,6 +105,7 @@ export class EstimateLineItemSummaryService {
       options.data.itemId = updateItem.itemId;
       options.data.sizeString = updateItem.sizeString;
       options.data.alternateReplacedId = updateItem.replacedId;
+      options.data.isDesignation = updateItem.isDesignation;
     }
   }
 
