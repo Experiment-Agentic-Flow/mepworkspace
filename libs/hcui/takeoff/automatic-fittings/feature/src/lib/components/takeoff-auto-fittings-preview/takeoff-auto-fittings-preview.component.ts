@@ -12,6 +12,7 @@ import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items
 import { TranslocoService } from '@jsverse/transloco';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { cloneDeep } from 'lodash';
+import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 
 @Component({
   selector: 'mep-takeoff-auto-fittings-preview',
@@ -29,6 +30,7 @@ export class TakeoffAutoFittingsPreviewComponent {
     private coreTakeoffFacade: CoreTakeoffFacade,
     private libraryTakeoffFacade: LibraryTakeoffFacade,
     private customItemsTakeofFacade: CustomItemsTakeoffFacade,
+    private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
     private translocoService: TranslocoService
   ) {
     this.setupGridOptions();
@@ -52,6 +54,8 @@ export class TakeoffAutoFittingsPreviewComponent {
           };
           const solutionsToDisplay: Partial<EstimateLineItem>[] = cloneDeep(solutions);
           this.gridOptions.dataSource = [...solutionsToDisplay.reverse(), itemDetail];
+        } else if (!(solutions || solutions.length === 0) && !this.sharedGraphicalTakeoffApi.multiPageRunInfo()) {
+          this.gridOptions.dataSource = [];
         }
       });
   }

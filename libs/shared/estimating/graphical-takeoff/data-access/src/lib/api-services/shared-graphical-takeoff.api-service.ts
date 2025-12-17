@@ -48,9 +48,9 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
       group = this.annotationsApi.selectedAnnotationGroups()[0];
     } else if (this.currentAnnotation()) {
       group = this.currentAnnotation();
-    } else if (this.multiPageRunInfo()) {
-      const { multiPageId } = this.multiPageRunInfo();
-      group = this.annotationsApi.annotationGroups().find((g) => g.multiPageId === multiPageId);
+    } else if (this.isMultiPageRunInProgress()) {
+      const pendingGroups = Object.values(this.pendingGroups());
+      group = pendingGroups[pendingGroups.length - 1];
     }
 
     if (!group?.annotations) {
@@ -101,6 +101,8 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
 
   isMultiPageRunInProgress$ = this.sharedGraphicalTakeoffFacade.isMultiPageRunInProgress$;
   isMultiPageRunInProgress = this.sharedGraphicalTakeoffFacade.isMultiPageRunInProgress;
+
+  pendingGroups = this.annotationsApi.pendingAnnotationGroups;
 
   workspaceToCreate = this.sharedGraphicalTakeoffFacade.workspaceToCreate;
 
@@ -214,7 +216,12 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
     this.selectionRectangleService.cancelAllSelectionRectangles();
   }
 
-  updateSelectionRectangleStatus(status: SelectionRectangleStatus, rectangleId: string, text?: string, itemId?: string ): void {
+  updateSelectionRectangleStatus(
+    status: SelectionRectangleStatus,
+    rectangleId: string,
+    text?: string,
+    itemId?: string
+  ): void {
     this.sharedGraphicalTakeoffFacade.updateSelectionRectangleStatus(status, rectangleId, text, itemId);
   }
 
