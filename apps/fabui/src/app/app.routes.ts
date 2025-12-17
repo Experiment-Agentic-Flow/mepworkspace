@@ -207,6 +207,24 @@ export const appRoutes: Route[] = [
     },
   },
   {
+    path: 'sandbox/projects/create',
+    loadComponent: () =>
+      import('libs/fabui/sandbox/feature/src/lib/components/create-project-wizard/create-project-wizard-page.component').then(
+        (m) => m.CreateProjectWizardPageComponent
+      ),
+    canActivate: [canActivateWithValidAuthentication],
+    data: {
+      topBarElements: {
+        isToggleAndTitleHidden: false,
+        isApplicationIconInteractive: true,
+        isGainsightHidden: true,
+        isUserSettingsHidden: false,
+      },
+      isSidebarShown: true,
+      menuType: menuType.home,
+    },
+  },
+  {
     path: 'projects/:slug',
     loadComponent: () =>
       import('libs/fabui/sandbox/feature/src/lib/components/project-details/project-details.component').then(
