@@ -16,7 +16,7 @@ import { AdminAssistPortalRoutes } from '@hcworkspace/admin-assist-portal/settin
         </div>
 
         <div slot="menu">
-          <modus-wc-menu-item label="View Branch Configuration" (click)="navigateToBranchConfig(false)"></modus-wc-menu-item>
+          <modus-wc-menu-item label="View Branch Configuration" (click)="navigateToBranchConfig()"></modus-wc-menu-item>
           <modus-wc-menu-item label="View Developer Branch Configuration" (click)="navigateToBranchConfig(true)"></modus-wc-menu-item>
         </div>
       </modus-wc-dropdown-menu>
