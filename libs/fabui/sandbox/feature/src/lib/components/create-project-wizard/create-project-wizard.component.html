@@ -180,15 +180,18 @@
                   <div class="color-section">
                     <label class="field-label">Project Color</label>
                     <div class="color-picker-container">
-                      <div class="color-preview" [style.background-color]="newProject().color || '#0063a3'"></div>
-                      <input
-                        type="color"
-                        class="color-input"
-                        [value]="newProject().color || '#0063a3'"
-                        (input)="onColorInputChange($event)"
-                        [title]="'Select project color'"
-                        aria-label="Select project color"
-                      />
+                      <div class="color-input-wrapper">
+                        <input
+                          #colorInput
+                          type="color"
+                          class="color-input"
+                          [value]="newProject().color || '#0063a3'"
+                          (input)="onColorInputChange($event)"
+                          [title]="'Select project color'"
+                          aria-label="Select project color"
+                        />
+                        <i class="modus-icons color-edit-icon" (click)="colorInput.click()" title="Edit color" aria-hidden="true">pencil</i>
+                      </div>
                     </div>
                     <p class="field-helper-text">This color will be used in the project card</p>
                   </div>
