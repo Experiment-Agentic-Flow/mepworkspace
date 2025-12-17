@@ -247,6 +247,7 @@
     "selectDetailsToInclude": "Selecteer welke details u in de gedownloade tekeningen wilt opnemen.",
     "horizontalLengths": "Horizontale lengtes",
     "verticalLengths": "Verticale lengtes",
+    "drawingLegend": "Tekeninglegende",
     "cancel": "Annuleren",
     "download": "Download"
   },
@@ -256,7 +257,7 @@
     "processSchedulesButtonText": "Klaar"
   },
   "scheduleCategories": {
-   "communications": "Communicatie",
+    "communications": "Communicatie",
     "conduitsAndRaceways": "Buizen en goten",
     "controlsAndSensors": "Bedieningselementen en sensoren",
     "dampers": "Dempers",

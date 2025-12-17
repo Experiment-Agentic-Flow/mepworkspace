@@ -249,6 +249,7 @@
     "selectDetailsToInclude": "Select which details you would like to include in the downloaded drawings.",
     "horizontalLengths": "Horizontal lengths",
     "verticalLengths": "Vertical lengths",
+    "drawingLegend": "Drawing legend",
     "cancel": "Cancel",
     "download": "Download"
   },
@@ -256,9 +257,9 @@
     "title": "Scan schedules",
     "description": "Select an uploaded drawing and highlight the schedules to automatically count items. Scanned schedules can be utilized to create Auto Count items via Auto takeoff.",
     "processSchedulesButtonText": "Done"
-  }, 
+  },
   "scheduleCategories": {
-   "communications": "Communications",
+    "communications": "Communications",
     "conduitsAndRaceways": "Conduits and Raceways",
     "controlsAndSensors": "Controls and Sensors",
     "dampers": "Dampers",

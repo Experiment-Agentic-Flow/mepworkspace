@@ -249,6 +249,7 @@
     "selectDetailsToInclude": "Sélectionnez les détails que vous souhaitez inclure dans les dessins téléchargés.",
     "horizontalLengths": "Longueurs horizontales",
     "verticalLengths": "Longueurs verticales",
+    "drawingLegend": "Légende du dessin",
     "cancel": "Annuler",
     "download": "Télécharger"
   },
@@ -257,7 +258,7 @@
     "description": "Sélectionnez un dessin téléchargé et mettez en surbrillance les tableaux pour compter automatiquement les éléments. Les tableaux numérisés peuvent être utilisés pour créer des éléments de comptage automatique via la fonction de métré automatique.",
     "processSchedulesButtonText": "Fait"
   },
-   "scheduleCategories": {
+  "scheduleCategories": {
     "communications": "Communications",
     "conduitsAndRaceways": "Conduits et chemins de roulement",
     "controlsAndSensors": "Commandes et capteurs",
