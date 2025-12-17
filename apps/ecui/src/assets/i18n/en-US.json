@@ -885,7 +885,9 @@
     "rowNumberPrefix": "Row [[value]] - ",
     "to": "to",
     "missingWBS": "Missing WBS",
-    "totalsPage": "Totals"
+    "totalsPage": "Totals",
+    "selectedItemsExceedsMax": "More than the maximum of ({{itemCountLimit}}) items were selected. Please refine your selection to see the change history.",
+    "historyServiceLoadRequestFailed": "Failed to load change history."
   },
   "changeHistoryChangeType": {
     "add": "Added",
