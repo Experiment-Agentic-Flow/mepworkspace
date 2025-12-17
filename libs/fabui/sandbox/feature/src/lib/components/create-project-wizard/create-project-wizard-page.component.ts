@@ -1,5 +1,8 @@
-import { Component } from '@angular/core';
+import { Component, ViewChild } from '@angular/core';
 import { CreateProjectWizardComponent } from './create-project-wizard.component';
+import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
+import { Observable } from 'rxjs';
+import { UrlTree } from '@angular/router';
 
 /**
  * Create Project Wizard page wrapper component for routing
@@ -10,5 +13,15 @@ import { CreateProjectWizardComponent } from './create-project-wizard.component'
   imports: [CreateProjectWizardComponent],
   template: `<fabui-create-project-wizard></fabui-create-project-wizard>`,
 })
-export class CreateProjectWizardPageComponent {}
+export class CreateProjectWizardPageComponent implements CanComponentDeactivate {
+  @ViewChild(CreateProjectWizardComponent) wizardComponent!: CreateProjectWizardComponent;
+
+  canDeactivate(): boolean | UrlTree | Observable<boolean | UrlTree> | Promise<boolean | UrlTree> {
+    // Delegate to the wizard component's canDeactivate method
+    if (this.wizardComponent) {
+      return this.wizardComponent.canDeactivate();
+    }
+    return true;
+  }
+}
 

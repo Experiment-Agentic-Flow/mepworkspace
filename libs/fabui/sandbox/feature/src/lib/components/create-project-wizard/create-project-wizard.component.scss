@@ -181,6 +181,10 @@
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
   padding-bottom: 2rem; // Ensure content doesn't extend too far
   flex: 0 1 auto; // Don't force expansion, allow natural sizing
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow-x: hidden; // Prevent horizontal scrolling
   // No overflow or max-height - let parent handle scrolling naturally
 }
 
@@ -217,16 +221,22 @@
   display: flex;
   gap: 2rem;
   align-items: flex-start;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .form-column {
   flex: 1;
   min-width: 0; // Prevent flex blowout
+  width: 100%;
+  box-sizing: border-box;
 }
 
 // Form Sections
 .form-section {
   margin-bottom: 2rem;
+  width: 100%;
+  box-sizing: border-box;
 
   &:last-child {
     margin-bottom: 0;
@@ -235,9 +245,25 @@
 
 .form-field {
   margin-bottom: 1.25rem;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
 
   &:last-child {
     margin-bottom: 0;
+  }
+
+  // Ensure Modus Web Components are full-width and properly constrained
+  modus-wc-text-input,
+  modus-wc-select,
+  modus-wc-date,
+  modus-wc-number-input,
+  modus-wc-textarea {
+    width: 100%;
+    max-width: 100%;
+    display: block;
+    box-sizing: border-box;
+    margin: 0;
   }
 }
 
@@ -252,6 +278,13 @@
   label.modus-wc-input-label {
     margin-bottom: 4px !important;
     padding-bottom: 8px !important;
+    font-size: 14px;
+  }
+
+  // Checkbox host styling
+  modus-wc-checkbox.modus-wc-checkbox-host {
+    justify-content: flex-start;
+    align-items: flex-start;
   }
 }
 
@@ -265,10 +298,17 @@
   gap: 1rem;
   margin-bottom: 1.25rem;
   width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  margin-left: 0;
+  margin-right: 0;
 
   .form-field {
     margin-bottom: 0;
     min-width: 0;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
   }
 }
 
@@ -278,10 +318,17 @@
   gap: 1rem;
   margin-bottom: 1.25rem;
   width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  margin-left: 0;
+  margin-right: 0;
 
   .form-field {
     margin-bottom: 0;
     min-width: 0;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
   }
 }
 
@@ -291,10 +338,17 @@
   gap: 1rem;
   margin-bottom: 1.25rem;
   width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  margin-left: 0;
+  margin-right: 0;
 
   .form-field {
     margin-bottom: 0;
     min-width: 0;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
   }
 }
 
@@ -311,8 +365,8 @@
 }
 
 .photo-placeholder {
-  width: 80px;
-  height: 80px;
+  width: 64px;
+  height: 64px;
   border: 1px solid var(--modus-wc-color-gray-2, #b7b9c3);
   border-radius: 0.375rem;
   background-color: var(--modus-wc-color-gray-0, #e0e1e9);
@@ -510,6 +564,7 @@
   gap: 1rem;
   padding: 1rem 2rem;
   width: 100%;
+  max-width: 100%;
   position: absolute;
   bottom: 0;
   left: 0;
@@ -517,6 +572,7 @@
   z-index: 10;
   background-color: #f9fafb;
   box-sizing: border-box;
+  overflow-x: hidden; // Prevent horizontal overflow
   // Extend background to cover any content below
   &::before {
     content: '';
@@ -532,6 +588,7 @@
 
   modus-wc-button {
     flex-shrink: 0;
+    min-width: 0; // Allow buttons to shrink if needed
   }
 
   // Cancel button on the left
@@ -544,14 +601,16 @@
     display: flex;
     gap: 0.75rem;
     align-items: center;
+    flex-shrink: 0;
   }
 }
 
 // Responsive Design
-@media (max-width: 768px) {
+@media (max-width: 872px) {
   .wizard-container {
     padding: 0 1rem;
     padding-bottom: 8rem; // Extra padding to prevent content from going below buttons
+    overflow-x: hidden; // Prevent horizontal scrolling
   }
 
   .page-header {
@@ -592,28 +651,152 @@
   }
 
   .wizard-content {
-    padding: 1.5rem;
+    padding: 1rem;
+    overflow-x: hidden; // Prevent horizontal scrolling
   }
 
   .form-columns {
     flex-direction: column;
     gap: 1.5rem;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .form-column {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
   }
 
   .form-row,
   .form-row-two,
   .form-row-three {
     grid-template-columns: 1fr;
+    gap: 1rem;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .photo-color-row {
+    flex-direction: column;
+    gap: 1.5rem;
   }
 
   .wizard-actions {
-    flex-wrap: wrap;
-    gap: 0.75rem;
+    padding: 1rem;
+    flex-wrap: nowrap;
+    gap: 0.5rem;
+    justify-content: space-between;
+    align-items: center;
 
     modus-wc-button {
-      flex: 1;
-      min-width: 120px;
+      flex: 0 1 auto;
+      min-width: auto;
     }
+
+    .action-buttons-group {
+      display: flex;
+      gap: 0.5rem;
+      flex-shrink: 0;
+    }
+  }
+}
+
+// Extra small screens
+@media (max-width: 480px) {
+  .wizard-actions {
+    padding: 0.75rem;
+    gap: 0.375rem;
+
+    .action-buttons-group {
+      gap: 0.375rem;
+    }
+  }
+}
+
+// Modal Warning Content Styles
+.modal-warning-content {
+  padding: 1.5rem;
+  
+  p {
+    margin: 0;
+    color: var(--modus-wc-color-gray-8, #464b52);
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+}
+
+.modal-footer-actions {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+// Photo and Color Inline Row
+.photo-color-row {
+  display: flex;
+  gap: 2rem;
+  align-items: flex-start;
+  width: 100%;
+  box-sizing: border-box;
+
+  .photo-section,
+  .color-section {
+    flex: 1;
+    min-width: 0;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .photo-section .field-label {
+    margin-bottom: 0.75rem;
+  }
+}
+
+// Color Picker Styles
+.color-picker-container {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+.color-preview {
+  width: 64px;
+  height: 64px;
+  border-radius: 0.375rem;
+  border: 2px solid var(--modus-wc-color-gray-2, #b7b9c3);
+  flex-shrink: 0;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.color-input {
+  width: 4rem;
+  height: 2.5rem;
+  border: 1px solid var(--modus-wc-color-gray-2, #b7b9c3);
+  border-radius: 0.375rem;
+  cursor: pointer;
+  padding: 0.25rem;
+  background: white;
+  
+  &:hover {
+    border-color: var(--modus-wc-color-gray-4, #90939f);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--modus-wc-color-trimble-blue, #0063a3);
+    outline-offset: 2px;
+  }
+
+  // Hide the default color input styling and show custom preview
+  &::-webkit-color-swatch-wrapper {
+    padding: 0;
+  }
+
+  &::-webkit-color-swatch {
+    border: none;
+    border-radius: 0.25rem;
   }
 }
 

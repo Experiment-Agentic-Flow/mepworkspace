@@ -1,7 +1,9 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, computed, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Router } from '@angular/router';
+import { Router, UrlTree } from '@angular/router';
+import { Observable, Subject } from 'rxjs';
+import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
 import {
   DataAccessFacade,
   Project,
@@ -17,6 +19,7 @@ import {
   ModusWcTextInput,
 } from '@trimble-oss/moduswebcomponents-angular';
 import { ModusWcDateFormatPipe } from '../../../../../../shared/util/src/lib/pipes/modus-wc-date.pipe';
+import { ModalComponent } from '../../../../../../shared/feature/src/lib/components/modal/modal.component';
 
 // Select options interfaces
 interface SelectOption {
@@ -36,12 +39,13 @@ interface SelectOption {
     ModusWcCheckbox,
     ModusWcDate,
     ModusWcDateFormatPipe,
+    ModalComponent,
   ],
   providers: [ModusWcDateFormatPipe],
   templateUrl: './create-project-wizard.component.html',
   styleUrls: ['./create-project-wizard.component.scss'],
 })
-export class CreateProjectWizardComponent implements OnInit {
+export class CreateProjectWizardComponent implements OnInit, CanComponentDeactivate {
   // Wizard step management
   currentStep = signal<1 | 2 | 3>(1);
   
@@ -76,6 +80,16 @@ export class CreateProjectWizardComponent implements OnInit {
   // Integration card states
   projectSightActive = signal(false);
   trimbleConnectActive = signal(false);
+
+  // Cancel confirmation modal
+  showCancelModal = signal(false);
+  
+  // Track if project is being created or was successfully created
+  // This prevents the discard changes modal from showing when navigating after successful creation
+  isCreatingProject = signal(false);
+  
+  // Navigation guard subject - resolves when user confirms or cancels navigation
+  private navigationDecision$ = new Subject<boolean>();
 
   // Date picker configuration
   datePickerFormat = signal<'dd-mm-yyyy' | 'dd/mm/yyyy' | 'yyyy-mm-dd' | 'yyyy/mm/dd'>('dd/mm/yyyy');
@@ -130,6 +144,22 @@ export class CreateProjectWizardComponent implements OnInit {
     { value: 'africa', label: 'Africa' },
   ];
 
+  // Project color palette - colors that work well for project cards
+  projectColorPalette: string[] = [
+    '#0063a3', // Trimble Blue
+    '#1e8a44', // Success Green
+    '#fbad26', // Yellow/Amber
+    '#e87722', // Orange
+    '#8b5cf6', // Purple
+    '#ec4899', // Pink
+    '#06b6d4', // Cyan
+    '#14b8a6', // Teal
+    '#3b82f6', // Blue
+    '#10b981', // Green
+    '#f59e0b', // Amber
+    '#f97316', // Orange
+  ];
+
   constructor(
     public dataAccessFacade: DataAccessFacade,
     private router: Router,
@@ -138,8 +168,34 @@ export class CreateProjectWizardComponent implements OnInit {
     this.dataAccessFacade.setSandboxMode(true); // Enable sandbox (WIP/testing) mode
     this.dataAccessFacade.setMockDataMode(true); // Mock data (rather than real API endpoints)
 
+    // Load projects to check for used colors
+    this.dataAccessFacade.getProjects();
+
+    // Subscribe to projects to initialize color when projects are loaded
+    this.dataAccessFacade.projects$.pipe(takeUntilDestroyed()).subscribe(projects => {
+      // Initialize color after projects are loaded (only once)
+      const currentProject = this.newProject();
+      if (!currentProject.color) {
+        const usedColors = new Set<string>();
+        projects.forEach(project => {
+          if (project.color) {
+            usedColors.add(project.color.toLowerCase());
+          }
+        });
+        
+        const unusedColors = this.projectColorPalette.filter(
+          color => !usedColors.has(color.toLowerCase())
+        );
+        const availableColors = unusedColors.length > 0 ? unusedColors : this.projectColorPalette;
+        const randomIndex = Math.floor(Math.random() * availableColors.length);
+        this.updateProjectField('color', availableColors[randomIndex]);
+      }
+    });
+
     // Subscribe to project creation success to navigate back
     this.dataAccessFacade.createProjectSuccess$.pipe(takeUntilDestroyed()).subscribe(() => {
+      // Mark project as successfully created to allow navigation without discard modal
+      this.isCreatingProject.set(true);
       // Clear validation errors
       this.validationErrors.set({});
       // Navigate back to sandbox projects page
@@ -148,8 +204,9 @@ export class CreateProjectWizardComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    // Component initialization
+    // Component initialization - color is set in constructor subscription
   }
+
 
   // Step navigation
   nextStep(): void {
@@ -299,6 +356,12 @@ export class CreateProjectWizardComponent implements OnInit {
     this.updateProjectField(field, value);
   }
 
+  onColorInputChange(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const color = input.value;
+    this.updateProjectField('color', color);
+  }
+
   onPhotoSelected(event: Event): void {
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0];
@@ -306,8 +369,8 @@ export class CreateProjectWizardComponent implements OnInit {
     if (file) {
       const reader = new FileReader();
       reader.onload = (e) => {
-        const photoUrl = e.target?.result as string;
-        this.updateProjectField('photoUrl', photoUrl);
+      const photoUrl = e.target?.result as string;
+      this.updateProjectField('projectPhoto', photoUrl);
       };
       reader.readAsDataURL(file);
     }
@@ -349,13 +412,109 @@ export class CreateProjectWizardComponent implements OnInit {
       return;
     }
 
+    // Mark that we're creating a project to prevent discard modal on navigation
+    this.isCreatingProject.set(true);
+    
     const project = this.newProject();
     this.dataAccessFacade.createProject(project);
   }
 
-  // Cancel and navigate back
+  // Check if form has any data filled in
+  hasFormData(): boolean {
+    const project = this.newProject();
+    
+    // Check if any field has been filled in
+    return !!(
+      project.name?.trim() ||
+      project.prefix?.trim() ||
+      project.sequence?.trim() ||
+      project.suffix?.trim() ||
+      project.projectType?.trim() ||
+      project.startDate ||
+      project.estimatedCompletion ||
+      project.locationRegion?.trim() ||
+      project.addressLine1?.trim() ||
+      project.addressLine2?.trim() ||
+      project.city?.trim() ||
+      project.state?.trim() ||
+      project.postalCode?.trim() ||
+      project.projectPhoto ||
+      project.projectSightMode ||
+      project.projectSightPortfolio?.trim() ||
+      project.trimbleConnectMode ||
+      this.projectSightActive() ||
+      this.trimbleConnectActive()
+    );
+  }
+
+  // Cancel and navigate back (called from Cancel button)
   cancel(): void {
-    this.router.navigate(['/sandbox/projects']);
+    // Check if form has data - if yes, show confirmation modal
+    if (this.hasFormData()) {
+      // For direct cancel button click, we'll navigate manually after confirmation
+      // Create new subject for this cancel attempt (but don't use it for guard)
+      this.showCancelModal.set(true);
+    } else {
+      // No data, navigate immediately
+      this.router.navigate(['/sandbox/projects']);
+    }
+  }
+
+  // Confirm cancel - user wants to discard changes
+  confirmCancel(): void {
+    this.showCancelModal.set(false);
+    
+    // If navigationDecision$ exists and is not closed, this was triggered by guard
+    // Resolve the observable to allow navigation
+    if (this.navigationDecision$ && !this.navigationDecision$.closed) {
+      this.navigationDecision$.next(true);
+      this.navigationDecision$.complete();
+    } else {
+      // This was triggered by Cancel button, navigate manually
+      this.router.navigate(['/sandbox/projects']);
+    }
+  }
+
+  // Cancel the cancel - user wants to continue editing
+  cancelCancel(): void {
+    this.showCancelModal.set(false);
+    if (this.navigationDecision$ && !this.navigationDecision$.closed) {
+      this.navigationDecision$.next(false);
+      this.navigationDecision$.complete();
+    }
+  }
+
+  // Handle modal closed event (X button or backdrop click)
+  onModalClosed(): void {
+    // When modal is closed via X or backdrop, treat as cancel (stay on page)
+    this.cancelCancel();
+  }
+
+  // CanDeactivate guard implementation
+  canDeactivate(): boolean | UrlTree | Observable<boolean | UrlTree> | Promise<boolean | UrlTree> {
+    // If project is being created or was successfully created, allow navigation without modal
+    if (this.isCreatingProject()) {
+      return true;
+    }
+
+    // If no form data, allow navigation immediately
+    if (!this.hasFormData()) {
+      return true;
+    }
+
+    // If modal is already showing, return the existing observable
+    if (this.showCancelModal()) {
+      return this.navigationDecision$.asObservable();
+    }
+
+    // Create new subject for this navigation attempt
+    this.navigationDecision$ = new Subject<boolean>();
+    
+    // Show the modal
+    this.showCancelModal.set(true);
+    
+    // Return observable that resolves when user makes a decision
+    return this.navigationDecision$.asObservable();
   }
 
   // Get step title
