@@ -1,32 +1,39 @@
 import { CommonModule } from '@angular/common';
-import { Component, ElementRef, HostListener, OnInit, ViewChild, computed, signal } from '@angular/core';
+import {
+  AfterViewInit,
+  Component,
+  ElementRef,
+  HostListener,
+  OnDestroy,
+  OnInit,
+  ViewChild,
+  computed,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import {
   DataAccessFacade,
+  ICard,
   Project,
   ProjectPriority,
   ProjectStatus,
   projectNameToSlug,
-  ICard
 } from '@hcworkspace/fabui/shared/data-access';
 import { TranslocoModule } from '@jsverse/transloco';
 import {
-  ModusWcBadge,
   ModusWcButton,
   ModusWcCheckbox,
   ModusWcDate,
-  ModusWcLoader,
   ModusWcNumberInput,
-  ModusWcProgress,
   ModusWcSelect,
-  ModusWcSwitch,
   ModusWcTextInput,
   ModusWcTextarea,
 } from '@trimble-oss/moduswebcomponents-angular';
 import { DxDataGridModule } from 'devextreme-angular';
-import { ModalComponent } from '../../../../../../shared/feature/src/lib/components/modal/modal.component';
+import { combineLatest } from 'rxjs';
 import { CardComponent } from '../../../../../../shared/feature/src/lib/components/card/card.component';
+import { ModalComponent } from '../../../../../../shared/feature/src/lib/components/modal/modal.component';
 import { ModusWcDateFormatPipe } from '../../../../../../shared/util/src/lib/pipes/modus-wc-date.pipe';
 
 // Select options interfaces
@@ -46,24 +53,22 @@ interface SelectOption {
     CardComponent,
     // TrimbleConnectBrowserComponent, // TODO: Re-enable when TrimbleConnectService is available
     ModusWcButton,
-    ModusWcBadge,
-    ModusWcProgress,
-    ModusWcLoader,
     ModusWcTextInput,
     ModusWcTextarea,
     ModusWcSelect,
     ModusWcCheckbox,
-    ModusWcSwitch,
     ModusWcDate,
     ModusWcNumberInput,
     DxDataGridModule,
-	ModusWcDateFormatPipe,
+    ModusWcDateFormatPipe,
   ],
-  providers: [ ModusWcDateFormatPipe ],
+  providers: [ModusWcDateFormatPipe],
   templateUrl: './projects-demo.component.html',
   styleUrls: ['./projects-demo.component.scss'],
 })
-export class ProjectsDemoComponent implements OnInit {
+export class ProjectsDemoComponent implements OnInit, AfterViewInit, OnDestroy {
+  private scrollContainer: HTMLElement | null = null;
+  private scrollHandler: (() => void) | null = null;
   /**
    * UI Flags: Granular control for each UI enhancement
    * Engineering can turn on as features are completed
@@ -85,7 +90,19 @@ export class ProjectsDemoComponent implements OnInit {
   showArchived = signal(false);
   hideCompleted = signal(false);
 
- // Computed signal for cards - prevents infinite loops from template method calls
+  // Pagination state for lazy loading
+  currentPage = signal(1);
+  pageSize = signal(100); // Load 100 projects per page
+  totalProjects = signal(0); // Total count from API
+  hasMore = signal(true); // Are there more pages to load?
+  loadingMore = signal(false); // Loading next page indicator
+  initialLoad = signal(true); // First load with skeleton
+
+  // Aggregate stats (calculated from ALL projects, not just loaded)
+  totalActiveProjects = signal(0);
+  totalAvgCompletion = signal(0);
+
+  // Computed signal for cards - prevents infinite loops from template method calls
   cards = computed(() => {
     return this.mapProjectsToCards(this.filteredProjects());
   });
@@ -105,6 +122,7 @@ export class ProjectsDemoComponent implements OnInit {
   ];
 
   @ViewChild('filterToolbar', { read: ElementRef }) filterToolbar?: ElementRef;
+  @ViewChild('scrollableContent', { read: ElementRef }) scrollableContent?: ElementRef;
 
   // Create project modal state
   showCreateModal = signal(false);
@@ -112,8 +130,10 @@ export class ProjectsDemoComponent implements OnInit {
   openAccordions = signal<Set<string>>(new Set(['project-identification'])); // First section open by default
 
   //--- handle this in settings/preferences later...
-  datePickerFormat       = signal<'dd-mm-yyyy' | 'dd/mm/yyyy' | 'yyyy-mm-dd' | 'yyyy/mm/dd'>('dd/mm/yyyy');
-  datePickerWeekStartDay = signal<'sunday' | 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday'>('monday');
+  datePickerFormat = signal<'dd-mm-yyyy' | 'dd/mm/yyyy' | 'yyyy-mm-dd' | 'yyyy/mm/dd'>('dd/mm/yyyy');
+  datePickerWeekStartDay = signal<'sunday' | 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday'>(
+    'monday'
+  );
 
   newProject = signal<Partial<Project>>({
     name: '',
@@ -244,39 +264,70 @@ export class ProjectsDemoComponent implements OnInit {
   ];
 
   // Computed properties for counts
-  get totalProjects(): number {
-    return this.projects().length;
-  }
-
   get filteredCount(): number {
     return this.filteredProjects().length;
   }
 
   // Stats computed properties
   get activeProjectsCount(): number {
-    return this.projects().filter((p) => p.status === ProjectStatus.Active).length;
+    // Use aggregate stats from ALL projects, not just loaded ones
+    return this.totalActiveProjects();
   }
 
   get averageCompletion(): number {
-    const projects = this.projects();
-    if (projects.length === 0) return 0;
-    const total = projects.reduce((sum, p) => sum + p.completion, 0);
-    return Math.round(total / projects.length);
+    // Use aggregate stats from ALL projects, not just loaded ones
+    return this.totalAvgCompletion();
   }
 
   constructor(
     public dataAccessFacade: DataAccessFacade,
     private router: Router,
-	private modusWcDateFormatPipe: ModusWcDateFormatPipe
+    private modusWcDateFormatPipe: ModusWcDateFormatPipe
   ) {
     this.dataAccessFacade.setSandboxMode(true); // Enable sandbox (WIP/testing) mode
     this.dataAccessFacade.setMockDataMode(true); // Mock data (rather than real API endpoints)
 
-    // Subscribe to projects from the store
-    this.dataAccessFacade.projects$.pipe(takeUntilDestroyed()).subscribe((projects: Project[]) => {
-      this.projects.set(projects);
-      this.applyFilters();
-    });
+    // Use combineLatest to ensure all data is available together
+    combineLatest({
+      projects: this.dataAccessFacade.projects$,
+      totalCount: this.dataAccessFacade.totalProjectCount$,
+      totalActive: this.dataAccessFacade.totalActiveProjects$,
+      totalAvg: this.dataAccessFacade.totalAvgCompletion$,
+    })
+      .pipe(takeUntilDestroyed())
+      .subscribe(({ projects, totalCount, totalActive, totalAvg }) => {
+        // console.log('📦 Projects + Stats updated:', {
+        //   projectCount: projects.length,
+        //   totalCount: totalCount,
+        //   totalActive: totalActive,
+        //   totalAvg: totalAvg,
+        //   currentPage: this.currentPage(),
+        //   initialLoad: this.initialLoad(),
+        // });
+
+        // Update signals
+        this.projects.set(projects);
+        this.totalProjects.set(totalCount);
+        this.totalActiveProjects.set(totalActive);
+        this.totalAvgCompletion.set(totalAvg);
+        this.applyFilters();
+
+        // Update pagination state - only clear initialLoad when we have projects
+        if (this.initialLoad() && projects.length > 0) {
+          // console.log('✅ Initial load complete');
+          this.initialLoad.set(false);
+        }
+        this.loadingMore.set(false);
+
+        // Check if there are more pages to load
+        const hasMorePages = projects.length < totalCount;
+        // console.log('🔍 Checking hasMore:', {
+        //   loadedCount: projects.length,
+        //   totalCount,
+        //   hasMorePages,
+        // });
+        this.hasMore.set(hasMorePages);
+      });
 
     // Subscribe to loading state
     this.dataAccessFacade.loading$.pipe(takeUntilDestroyed()).subscribe((loading: boolean) => {
@@ -294,8 +345,64 @@ export class ProjectsDemoComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    // Load projects
-    this.dataAccessFacade.getProjects();
+    // Load first page of projects
+    this.loadingMore.set(true);
+    this.dataAccessFacade.getProjects(this.currentPage(), this.pageSize());
+  }
+
+  ngAfterViewInit(): void {
+    // IMPORTANT: The .page-container (inside THIS component) is the actual scroll container!
+    // It has overflow: auto and is where the user scrolls through projects.
+    // NOT .main-content (layout), NOT .scrollable-content (expands to fit)!
+    this.scrollContainer = document.querySelector('.page-container');
+    if (this.scrollContainer) {
+      // console.log('✅ Found .page-container scroll container, attaching scroll listener');
+      // console.log('📏 Container dimensions:', {
+      //   scrollHeight: this.scrollContainer.scrollHeight,
+      //   clientHeight: this.scrollContainer.clientHeight,
+      //   scrollTop: this.scrollContainer.scrollTop,
+      //   canScroll: this.scrollContainer.scrollHeight > this.scrollContainer.clientHeight,
+      // });
+
+      // Use direct addEventListener
+      this.scrollHandler = () => {
+        this.onScroll();
+      };
+      this.scrollContainer.addEventListener('scroll', this.scrollHandler);
+      // console.log('✅ Scroll listener attached to .page-container');
+    } else {
+      console.warn('⚠️ .page-container not found - lazy loading may not work');
+    }
+  }
+
+  ngOnDestroy(): void {
+    if (this.scrollContainer && this.scrollHandler) {
+      this.scrollContainer.removeEventListener('scroll', this.scrollHandler);
+    }
+  }
+
+  /**
+   * Load the next page of projects
+   */
+  loadNextPage(): void {
+    // console.log('📄 loadNextPage() called', {
+    //   hasMore: this.hasMore(),
+    //   loadingMore: this.loadingMore(),
+    //   currentPage: this.currentPage(),
+    //   totalProjects: this.totalProjects(),
+    //   loadedProjects: this.projects().length,
+    // });
+
+    if (!this.hasMore() || this.loadingMore()) {
+      // console.log('⚠️ Skipping load - hasMore:', this.hasMore(), 'loadingMore:', this.loadingMore());
+      return; // Don't load if no more pages or already loading
+    }
+
+    // console.log('✅ Loading next page...');
+    this.loadingMore.set(true);
+    this.currentPage.update((page) => page + 1);
+    // console.log('📡 Fetching page', this.currentPage(), 'with pageSize', this.pageSize());
+    this.dataAccessFacade.getProjects(this.currentPage(), this.pageSize());
   }
 
   // Dropdown toggle methods
@@ -372,6 +479,39 @@ export class ProjectsDemoComponent implements OnInit {
     }
   }
 
+  // Scroll detection for lazy loading (called from scroll listener on .main-content)
+  onScroll(): void {
+    if (!this.scrollContainer) return;
+
+    const scrollTop = this.scrollContainer.scrollTop;
+    const containerHeight = this.scrollContainer.clientHeight;
+    const scrollHeight = this.scrollContainer.scrollHeight;
+    const scrollPosition = scrollTop + containerHeight;
+    const threshold = 0.8; // Trigger at 80% scroll
+    const scrollPercentage = (scrollPosition / scrollHeight) * 100;
+
+    // Log scroll events for debugging
+    // console.log('📜 Scroll Event (.page-container):', {
+    //   scrollTop,
+    //   containerHeight,
+    //   scrollHeight,
+    //   scrollPosition,
+    //   scrollPercentage: scrollPercentage.toFixed(1) + '%',
+    //   threshold: (scrollHeight * threshold).toFixed(0),
+    //   hasMore: this.hasMore(),
+    //   loadingMore: this.loadingMore(),
+    //   currentPage: this.currentPage(),
+    //   totalProjects: this.totalProjects(),
+    //   loadedProjects: this.projects().length,
+    // });
+
+    // Load more when user has scrolled 80% down and there are more projects to load
+    if (scrollPosition >= scrollHeight * threshold && this.hasMore() && !this.loadingMore()) {
+      // console.log('🚀 Triggering loadNextPage() at', scrollPercentage.toFixed(1) + '%');
+      this.loadNextPage();
+    }
+  }
+
   // Legacy methods for compatibility (if needed)
   onStatusFilterChange(event: Event): void {
     const value = (event.target as HTMLSelectElement).value;
@@ -412,9 +552,7 @@ export class ProjectsDemoComponent implements OnInit {
   }
 
   toggleHideCompleted(): void {
-    console.log('toggleHideCompleted - before:', this.hideCompleted());
     this.hideCompleted.update((value) => !value);
-    console.log('toggleHideCompleted - after:', this.hideCompleted());
     this.applyFilters();
   }
 
@@ -429,32 +567,31 @@ export class ProjectsDemoComponent implements OnInit {
   private applyFilters(): void {
     let filtered = this.projects();
 
-    console.log('applyFilters - start, total projects:', filtered.length);
-    console.log('applyFilters - hideCompleted:', this.hideCompleted());
-    console.log('applyFilters - ProjectStatus.Completed:', ProjectStatus.Completed);
-
+    // console.log('applyFilters - start, total projects:', filtered.length);
+    // console.log('applyFilters - hideCompleted:', this.hideCompleted());
+    // console.log('applyFilters - ProjectStatus.Completed:', ProjectStatus.Completed);
     // Log all project statuses
-    filtered.forEach((p) => {
-      console.log(`Project: ${p.name}, Status: "${p.status}", Type: ${typeof p.status}`);
-    });
+    // filtered.forEach((p) => {
+    //   console.log(`Project: ${p.name}, Status: "${p.status}", Type: ${typeof p.status}`);
+    // });
 
     // Apply status filter first
     const status = this.selectedStatus();
     if (status !== 'all') {
       filtered = filtered.filter((p) => p.status === status);
-      console.log('applyFilters - after status filter:', filtered.length);
+      // console.log('applyFilters - after status filter:', filtered.length);
     }
 
     // Apply hide completed filter (this will override status filter if needed)
     if (this.hideCompleted()) {
-      console.log('applyFilters - applying hide completed filter');
+      // console.log('applyFilters - applying hide completed filter');
       const beforeCount = filtered.length;
       filtered = filtered.filter((p) => {
         const isCompleted = p.status === ProjectStatus.Completed;
-        console.log(`  Checking ${p.name}: status="${p.status}", isCompleted=${isCompleted}`);
+        // console.log(`  Checking ${p.name}: status="${p.status}", isCompleted=${isCompleted}`);
         return !isCompleted;
       });
-      console.log(`applyFilters - after hide completed: ${filtered.length} (removed ${beforeCount - filtered.length})`);
+      // console.log(`applyFilters - after hide completed: ${filtered.length} (removed ${beforeCount - filtered.length})`);
     }
 
     // Apply priority filter
@@ -655,7 +792,7 @@ export class ProjectsDemoComponent implements OnInit {
 
   getProjectTypeLabel(projectType: string | undefined): string {
     if (!projectType) return '';
-    const option = this.projectTypeSelectOptions.find(opt => opt.value === projectType);
+    const option = this.projectTypeSelectOptions.find((opt) => opt.value === projectType);
     return option ? option.label : projectType;
   }
 
@@ -799,7 +936,7 @@ export class ProjectsDemoComponent implements OnInit {
 
     this.newProject.set(updated);
 
-    console.log('updateProjectField:', field, value, 'errors before:', this.validationErrors());
+    // console.log('updateProjectField:', field, value, 'errors before:', this.validationErrors());
 
     // If there are any validation errors, re-validate to clear them dynamically
     if (Object.keys(this.validationErrors()).length > 0) {
@@ -834,7 +971,7 @@ export class ProjectsDemoComponent implements OnInit {
       }
 
       this.validationErrors.set(errors);
-      console.log('Re-validated, errors after:', this.validationErrors());
+      // console.log('Re-validated, errors after:', this.validationErrors());
     }
   }
 
@@ -855,7 +992,7 @@ export class ProjectsDemoComponent implements OnInit {
     // inputChange event wraps native input event in detail property
     // The actual value is on event.detail.target.value
     const value = event.detail?.target?.value ?? event.target?.value ?? event.detail;
-    console.log('onModusSelectChange:', field, value);
+    // console.log('onModusSelectChange:', field, value);
     this.updateProjectField(field, value);
   }
 
@@ -870,16 +1007,13 @@ export class ProjectsDemoComponent implements OnInit {
   }
 
   onModusDateChange(field: string, event: any): void {
+    // Formatted according to datePickerFormat
+    let dateInputValue: string = event.detail.target.value;
 
-	//--- formatted according to datePickerFormat
-	let dateInputValue: string = event.detail.target.value;
-
-	//--- convert from date picker format to ISO8601
-	let dateISO: string = this.modusWcDateFormatPipe.transform(dateInputValue, this.datePickerFormat(), 'iso8601');
-	this.updateProjectField(field, dateISO);
-
-	console.log('onModusDateChange:', dateInputValue, '->', dateISO);
-
+    // Convert from date picker format to ISO8601
+    let dateISO: string = this.modusWcDateFormatPipe.transform(dateInputValue, this.datePickerFormat(), 'iso8601');
+    // console.log('onModusDateChange:', dateInputValue, '->', dateISO);
+    this.updateProjectField(field, dateISO);
   }
 
   onSelectChange(field: string, event: Event): void {
@@ -1039,39 +1173,45 @@ export class ProjectsDemoComponent implements OnInit {
   }
 
   private mapProjectsToCards(projects: Project[]): ICard[] {
-    return projects.length > 0 ? projects.map(project => {
-      if(this.showEnhancedCards) {
-        return {
-          id: project.id,
-          name: project.name,
-          description: project.description,
-          number: project.number,
-          statusColor: this.getStatusColor(project.status),
-          statusText: this.getStatusLabel(project.status),
-          priorityColor: this.getPriorityColor(project.priority),
-          priorityText: this.getPriorityLabel(project.priority),
-          location: this.getProjectAddress(project),
-          teamSize: project.teamSize,
-          materialType: project.materialType,
-          estimatedCompletion: this.formatDate(project.estimatedCompletion instanceof Date ? project.estimatedCompletion : undefined),
-          actualCompletion: this.formatDate(project.actualCompletion instanceof Date ? project.actualCompletion : undefined),
-          completion: project.completion,
-          cardPhoto: project.projectPhoto,
-          color: project.color,
-          generalContractor: project.generalContractor,
-          type: this.getProjectTypeLabel(project.projectType),
-          tags: project.tags,
-          cardThumbnail: this.getProjectThumbnail(project)
-        };
-      } else {
-        return {
-          id: project.id,
-          name: project.name,
-          location: project.location,
-          statusText: project.status,
-          statusColor: this.getStatusColor(project.status),
-        };
-      }
-    }) : [];
+    return projects.length > 0
+      ? projects.map((project) => {
+          if (this.showEnhancedCards) {
+            return {
+              id: project.id,
+              name: project.name,
+              description: project.description,
+              number: project.number,
+              statusColor: this.getStatusColor(project.status),
+              statusText: this.getStatusLabel(project.status),
+              priorityColor: this.getPriorityColor(project.priority),
+              priorityText: this.getPriorityLabel(project.priority),
+              location: this.getProjectAddress(project),
+              teamSize: project.teamSize,
+              materialType: project.materialType,
+              estimatedCompletion: this.formatDate(
+                project.estimatedCompletion instanceof Date ? project.estimatedCompletion : undefined
+              ),
+              actualCompletion: this.formatDate(
+                project.actualCompletion instanceof Date ? project.actualCompletion : undefined
+              ),
+              completion: project.completion,
+              cardPhoto: project.projectPhoto,
+              color: project.color,
+              generalContractor: project.generalContractor,
+              type: this.getProjectTypeLabel(project.projectType),
+              tags: project.tags,
+              cardThumbnail: this.getProjectThumbnail(project),
+            };
+          } else {
+            return {
+              id: project.id,
+              name: project.name,
+              location: project.location,
+              statusText: project.status,
+              statusColor: this.getStatusColor(project.status),
+            };
+          }
+        })
+      : [];
   }
 }
