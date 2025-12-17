@@ -104,14 +104,14 @@
     "copyEstimateSuccess": "Estimate successfully duplicated",
     "newEstimateNameLabel":"New Estimate Name"
   },
-  "status": {
-    "draft": "Draft",
-    "lost": "Lost",
-    "pending": "Submitted",
-    "won": "Won",
+ "status": {
     "budget": "Budget",
     "cancelled": "Cancelled",
-    "onhold": "On Hold"
+    "draft": "Draft",
+    "lost": "Lost",
+    "onhold": "On Hold",
+    "pending": "Submitted",   
+    "won": "Won"    
   },
   "projectPlaceholder": "Select Project",
   "requiredProject": "Project is required",
