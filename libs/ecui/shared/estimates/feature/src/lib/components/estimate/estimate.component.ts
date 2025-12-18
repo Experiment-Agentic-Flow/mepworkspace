@@ -30,7 +30,7 @@ import {
   EstimateInfoSectionWbs,
   EstimateInfoSectionJobEstimate,
 } from '@hcworkspace/ecui/shared/estimates/data-access';
-import { distinctUntilChanged, filter, takeUntil } from 'rxjs/operators';
+import { distinctUntilChanged, filter, takeUntil, debounceTime } from 'rxjs/operators';
 import { Subject, forkJoin, Subscription, Observable, of } from 'rxjs';
 import { FindCommandExecuter, ModifyCellsComponent, SpreadsheetComponent } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import {
@@ -242,7 +242,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   estimate: Estimate;
   private unsubscribe = new Subject<void>();
   private changeSubject: Subscription;
-  private sidePanelHeight = signal(800);
+  protected sidePanelHeight = signal(800);
 
   public customAutoCompleteEditor: EstimateAutoCompleteCustomEditor;
 
@@ -434,7 +434,9 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
   // Alias so can be refereneces by angular HTML
   public createGroupOrSortHeadingTotals = EstimateViewSortOrGroup.createGroupOrSortHeadingTotals;
-  private changesLoaded = false;
+  // Debounce subject for loading history from service, to prevent multiple quick successive calls when the selection changes
+  // At this moment, every time the selection changes, changeHistorySelectionChanged is called at least 4 times. 
+  private loadHistorySubject = new Subject<string[]>();
   private readonly isCanvasTabOpening = signal(false);
   takeoffQuantityChange: TakeoffQuantityChange;
   estimateCommands: EstimateCommands;
@@ -740,6 +742,14 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.statusbarEntryTextGetter = this.estimateStatusBar.statusbarEntryTextGetter;
     this.statusbarEntries = this.estimateStatusBar.statusbarEntries;
     this.languageChanged();
+
+    // Setup debounced history loading (300ms delay)
+    this.loadHistorySubject.pipe(
+      debounceTime(300),
+      takeUntilDestroyed()
+    ).subscribe((estimateItemIds: string[]) => {
+      this.executeLoadHistoryFromService(estimateItemIds);
+    });
   }
 
   wbsTypeOrHierarchyNameChanged(wbsTypeOrHierarchyId: string, newWbsName: string) {
@@ -906,11 +916,9 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     };
   }
 
-  changeHistorySelectionChanged(newSelection?: ViewSelection) {
+  private changeHistorySelectionChanged() {
     let fieldName = "";
     let typeId = "";
-
-    if (!newSelection) newSelection = this.viewState.getSelection();
 
     if (this.viewTypeIsTotalsPageItem) {
       fieldName = TotalsPageItem.nameof("name");
@@ -936,6 +944,12 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
           : rows.map((row) => {
               return { id: row.dataItem?.id, label: undefined };
             });
+
+      // Load history for the newly selected item if the change history panel is open
+      if (this.selectedPanelToolbarName === PtbItemNames.changeHistory) {
+        const itemIds = selectedItems.map((item) => item.id);
+        this.scheduleLoadHistoryFromService(itemIds);
+      }
       this.changeHelper.selectItems(selectedItems, typeId);
     } else {
       this.changeHelper.selectItems([], "");
@@ -1100,7 +1114,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.spreadsheet.updateMenuForSelection(selection);
     const row = this.viewState.getActiveRow();
     this.spreadSheetSelectedItemChanged(row);
-    this.changeHistorySelectionChanged(selection);
+    this.changeHistorySelectionChanged();
     this.estimateCommands.spreadSheetSelectionChanged();
   }
 
@@ -1399,35 +1413,29 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       });
   }
 
-  private loadHistoryFromService(estimate: Estimate) {
-    // TODO: Since EihSvc below is just a service, we need a way to get notifications of change history from the server,
-    // possibly using SignalR/etc (since Kafka doesn't allow connection from UI). Until then, just use a timer to do it
-
-    // DVR: for now I have changed this to get the data once on estimate Open. Once we have Signal R working,  and the history service is 100% stable,
-    // then we can let signal R returns get added to the panel correctly
-    //this.changeTimerId = window.setInterval(() => {
-    this.changeHelper.resetChanges();
+  private scheduleLoadHistoryFromService(estimateItemIds: string[]) {    
     this.changeHelper.isLoading = true;
-
-    window.setTimeout(() => this.doLoadHistoryFromService(estimate), 5000);
+    this.loadHistorySubject.next(estimateItemIds);
   }
 
-  doLoadHistoryFromService(estimate: Estimate) {
-    this.estimateItemHistoryService.getForEstimate(estimate.id).subscribe(
-      (dtos: TrackableChangeDto[]) => {
+  private executeLoadHistoryFromService(estimateItemIds: string[]) {
+    const missingIds = estimateItemIds.filter(id => !this.changeHelper.containsChangesForEstimateItem(id));
+    if (missingIds.length === 0) {
+      this.changeHelper.isLoading = false;
+      return;
+    }
+
+    this.estimateItemHistoryService.getItemsHistory(missingIds).pipe(takeUntil(this.unsubscribe)).subscribe({
+      next: (dtos: TrackableChangeDto[]) => {
         this.changeHelper.isLoading = false;
-        dtos.forEach((dto) => {
-          if (!this.changeHelper.changes.some((ch) => ch.id === dto.id)) {
-              const cm = this.changeHelper.toChangeModelFromDto(this.estimate, dto);
-              this.changeHelper.receiveChange(cm);
-          }
-        });
+        this.changeHelper.receiveTrackableChanges(this.estimate, dtos);
       },
-      (error) => {
+      error: (_) => {
         this.changeHelper.isLoading = false;
-        console.log("Error getting estimate items histories", error);
+        const message = this.translation.translate('changeHistory.historyServiceLoadRequestFailed');
+        this.showSnackbar(message, SnackbarEntryMessageType.Error);
       }
-    );
+    });
   }
 
   private showTrackableChangeUpdateErrorMessage(trackableChanges: TrackableChangeUpdate[], error?: HttpErrorResponse) {
@@ -1583,7 +1591,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       this.onOpenSidePanel();
       this.selectedEstimateLoading = false;
     }
-    this.changeHelper.estimate = this.estimate;
+    this.changeHelper.setEstimate(this.estimate);
     this.wbsHierarchiesChanged();
 
     this.setEstimateItemFieldInfoDisplayCategories();
@@ -1636,9 +1644,9 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
   onOpenSidePanel() {
     if (this.sidePanel) {
-      if (this.selectedPanelToolbarName === PtbItemNames.changeHistory && !this.changesLoaded) {
-        this.changesLoaded = true;
-        this.loadHistoryFromService(this.estimate);
+      if (this.selectedPanelToolbarName === PtbItemNames.changeHistory) {
+        // This can be further optimized, but keep it clean since the performance bottlenecks are elsewhere
+        this.changeHistorySelectionChanged();
       }
 
       this.isCreateWbsSidePanelViewMode = false;
@@ -2460,16 +2468,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
           );
           this.changeHelper.changeView(view.viewRecTypeId);
 
-          // For MEPTW-1824, uncomment to see the difference
-          /*if (view.name != "empty") {
-            console.log("EC.Footers for view: " + view.name);
-            view.columns.forEach(column => {
-              let row = this.flexGrid.columnFooters.rows[0];
-              let displayText = this.viewStatePreMep.getFormattedGridFooterText(row, column, (fieldName: string) => this.includeFieldOnTotalsBar(fieldName));
-              if (displayText && displayText.length) console.log(column.fieldDisplayName + ": " + displayText)
-            });
-          }*/
-
           // MEPTW-2135: Refresh if applicable
           const hasGroupBy = view.sorts && view.sorts.some((sort) => sort.groupHeadDescripOrName !== undefined);
           if (hasGroupBy) {
@@ -2478,9 +2476,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
                 this.viewState.refreshGrid(ViewTableRowsChangedReason.refresh);
             }, 250);
           }
-          //   if (this.spreadsheet.flexGrid.columnFooters.rows.length > 0) {
-          //     this.updateStatusbar(view, this.spreadsheet.flexGrid.columnFooters.rows[0].dataItem);
-          //   }
+
           if (view.viewRecTypeId === TypeId.EstimateItem)
             this.statusbarEntries = this.estimateStatusBar.statusbarEntries;
           else
@@ -3232,8 +3228,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       trackableChangeUpdate.fromValues[event.fieldName] = event.oldValue;
       trackableChangeUpdate.toValues[event.fieldName] = event.newValue;
       trackableChangeUpdate.baseItemId = this.estimate.id;
-
-      this.changeHelper.handleTotalsPageChange(event.fieldName, trackableChangeUpdate, totalsPageItem);
 
       this.estimateViewRecManager.fieldWasChangedTrackableChange(totalsPageItem, trackableChangeUpdate, {
         components: [

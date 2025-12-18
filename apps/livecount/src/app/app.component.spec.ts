@@ -29,6 +29,7 @@ import { environment } from '../environments/environment';
 import { AppComponent, SIGNALR_DISCONNECT_MESSAGE_DEBOUNCE_MS } from './app.component';
 import { menuType } from './menu/menu-type';
 import { LivecountConnectLicenseService } from './module-services/livecount-connect-license.service';
+import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 
 describe('AppComponent', () => {
   let component: AppComponent;
@@ -94,6 +95,8 @@ describe('AppComponent', () => {
     featureFlagsApi = MockService(FeatureFlagsApi, {
       getFlagStatus: () => signal(false),
     });
+    featureFlagsApi.flagsByGroupLoaded$ = of(true);
+    featureFlagsApi.featureFlagData$ = of({} as FeatureToggleData);
 
     router = MockService(Router);
     spyOnAllFunctions(router);
@@ -455,6 +458,104 @@ describe('AppComponent', () => {
       fixture.detectChanges();
 
       expect(navigationFacade.setTrimbleAssistantVisible).not.toHaveBeenCalled();
+    });
+
+    it('should set application name to "AccubidAnywhere" when LC_SupportAssistant_AccubidAnywhere flag is true', () => {
+      const featureFlagData: Partial<FeatureToggleData> = {
+        LC_SupportAssistant_AccubidAnywhere: true,
+      };
+
+      featureFlagsApi.flagsByGroupLoaded$ = of(true);
+      featureFlagsApi.featureFlagData$ = of(featureFlagData as FeatureToggleData);
+
+      createComponent();
+
+      expect(navigationFacade.setApplicationName).toHaveBeenCalledWith('AccubidAnywhere');
+    });
+
+    it('should set application name to "AccubidClassic" when LC_SupportAssistant_AccubidClassic flag is true', () => {
+      const featureFlagData: Partial<FeatureToggleData> = {
+        LC_SupportAssistant_AccubidClassic: true,
+      };
+
+      featureFlagsApi.flagsByGroupLoaded$ = of(true);
+      featureFlagsApi.featureFlagData$ = of(featureFlagData as FeatureToggleData);
+
+      createComponent();
+
+      expect(navigationFacade.setApplicationName).toHaveBeenCalledWith('AccubidClassic');
+    });
+
+    it('should set application name to "ContractMaster" when LC_SupportAssistant_ContractMaster flag is true', () => {
+      const featureFlagData: Partial<FeatureToggleData> = {
+        LC_SupportAssistant_ContractMaster: true,
+      };
+
+      featureFlagsApi.flagsByGroupLoaded$ = of(true);
+      featureFlagsApi.featureFlagData$ = of(featureFlagData as FeatureToggleData);
+
+      createComponent();
+
+      expect(navigationFacade.setApplicationName).toHaveBeenCalledWith('ContractMaster');
+    });
+
+    it('should set application name to "LiveCount" when LC_SupportAssistant_StandAlone flag is true', () => {
+      const featureFlagData: Partial<FeatureToggleData> = {
+        LC_SupportAssistant_StandAlone: true,
+      };
+
+      featureFlagsApi.flagsByGroupLoaded$ = of(true);
+      featureFlagsApi.featureFlagData$ = of(featureFlagData as FeatureToggleData);
+
+      createComponent();
+
+      expect(navigationFacade.setApplicationName).toHaveBeenCalledWith('LiveCount');
+    });
+
+    it('should set application name to empty string when no matching feature flag is true', () => {
+      const featureFlagData: Partial<FeatureToggleData> = {
+        LC_SomeOtherFlag: true,
+      };
+
+      featureFlagsApi.flagsByGroupLoaded$ = of(true);
+      featureFlagsApi.featureFlagData$ = of(featureFlagData as FeatureToggleData);
+
+      createComponent();
+
+      expect(navigationFacade.setApplicationName).toHaveBeenCalledWith('');
+    });
+
+    it('should set application name to empty string when all feature flags are false', () => {
+      const featureFlagData: Partial<FeatureToggleData> = {
+        LC_SupportAssistant_AccubidAnywhere: false,
+        LC_SupportAssistant_AccubidClassic: false,
+        LC_SupportAssistant_AccubidContractMaster: false,
+        LC_SupportAssistant_StandAlone: false,
+      };
+
+      featureFlagsApi.flagsByGroupLoaded$ = of(true);
+      featureFlagsApi.featureFlagData$ = of(featureFlagData as FeatureToggleData);
+
+      createComponent();
+
+      expect(navigationFacade.setApplicationName).toHaveBeenCalledWith('');
+    });
+
+    it('should not set application name when feature flags are not loaded', () => {
+      featureFlagsApi.flagsByGroupLoaded$ = of(false);
+      featureFlagsApi.featureFlagData$ = of({} as FeatureToggleData);
+
+      createComponent();
+
+      expect(navigationFacade.setApplicationName).not.toHaveBeenCalled();
+    });
+    it('should not set application name when feature flag data is null', () => {
+      featureFlagsApi.flagsByGroupLoaded$ = of(true);
+      featureFlagsApi.featureFlagData$ = of(null);
+
+      createComponent();
+
+      expect(navigationFacade.setApplicationName).not.toHaveBeenCalled();
     });
   });
 

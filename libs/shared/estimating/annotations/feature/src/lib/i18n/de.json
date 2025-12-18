@@ -92,7 +92,8 @@
     "selectAnyAnnotation": "Wählen Sie eine beliebige Anmerkung in der Zeichnung aus, um deren Stil, Ebene und Eigenschaften anzuzeigen.",
     "selectSingleAnnotationGroup": "[Multiple annotation groups have been selected. Select a single annotation group to see its style, layer and properties.]",
     "description": "[Description]",
-    "requiredDescription": "[Description is required]"
+    "requiredDescription": "[Description is required]",
+    "selectOnDrawing": "[Select on drawing]"
   },
   "canvas": {
     "flyout": {

@@ -13,3 +13,6 @@ export * from './lib/models';
 
 // Mock Data
 export * from './lib/mock-database.data';
+
+// Services
+export * from './lib/services/tag-standards.service';
