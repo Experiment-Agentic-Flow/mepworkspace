@@ -9,14 +9,14 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@jsverse/transloco';
 import { combineLatest } from 'rxjs';
 import { map, take } from 'rxjs/operators';
-import { DropdownUtilitiesService } from './dropdown-utilities.service';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
+import { OutsideClickService } from '@hcworkspace/shared/utilities/outside-click';
 
 @Component({
   selector: 'mep-drawing-tab',
   templateUrl: './drawing-tab.component.html',
   styleUrls: ['./drawing-tab.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class DrawingTabComponent implements OnDestroy {
   @ViewChild('toggleButton') toggleButton: ElementRef;
@@ -43,21 +43,25 @@ export class DrawingTabComponent implements OnDestroy {
       const searchText = drawingsListFilterText.toLowerCase().trim();
       return currentActiveDrawings.filter((drawing) => {
         // Search in individual properties
-        if (drawing.name.toLowerCase().includes(searchText) ||
-            (drawing.numberText && drawing.numberText.toLowerCase().includes(searchText))) {
+        if (
+          drawing.name.toLowerCase().includes(searchText) ||
+          (drawing.numberText && drawing.numberText.toLowerCase().includes(searchText))
+        ) {
           return true;
         }
 
         // Searching with the pattern "{numberText} - {name}"
-        if (searchText.includes("-")) {
-          const parts = searchText.split("-").map(part => part.trim());
+        if (searchText.includes('-')) {
+          const parts = searchText.split('-').map((part) => part.trim());
 
           if (parts.length >= 2 && drawing.numberText) {
             const numberPart = parts[0];
-            const namePart = parts.slice(1).join("-");
+            const namePart = parts.slice(1).join('-');
 
-            if (drawing.numberText.toLowerCase().includes(numberPart) &&
-                drawing.name.toLowerCase().includes(namePart)) {
+            if (
+              drawing.numberText.toLowerCase().includes(numberPart) &&
+              drawing.name.toLowerCase().includes(namePart)
+            ) {
               return true;
             }
           }
@@ -75,7 +79,7 @@ export class DrawingTabComponent implements OnDestroy {
     private drawingsFacade: DrawingsFacade,
     private translocoService: TranslocoService,
     private toastService: ToastService,
-    private dropdownUtilitiesService: DropdownUtilitiesService,
+    private outsideClickService: OutsideClickService,
     private router: Router,
     private projectsApi: ProjectsApi
   ) {
@@ -99,7 +103,7 @@ export class DrawingTabComponent implements OnDestroy {
 
   private openMenu() {
     this.isDropdownOpen = true;
-    this.hideOnOutsideClickListener = this.dropdownUtilitiesService.listenToOutsideClick(
+    this.hideOnOutsideClickListener = this.outsideClickService.listenToOutsideClick(
       //dropdownContent is not available and needs to be fetched later
       () => <HTMLElement>this.dropdownContent?.nativeElement,
       () => {

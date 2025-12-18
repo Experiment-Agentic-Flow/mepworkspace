@@ -7,7 +7,7 @@ import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service
 import { ItemsPatchChunk } from './items-patch-chunk.model';
 import { provideHttpClient } from '@angular/common/http';
 import { ItemDto } from '../models/dto/costlibraries/item';
-import { PageResponse } from '../models/page-response/page-response.model';
+import { PageResponse } from '@hcworkspace/ecui/utils-common-model';
 
 const config: CostLibraryConfig = <any>{ costLibraryURI: 'https://dev-costlibraryTest' };
 
@@ -537,7 +537,7 @@ describe(CostLibraryItemService.name, () => {
     });
     
     it('should fetch all items in a single page when total items <= pageSize', () => {
-      const mockItems = generateMockItems(5);
+      const mockItems = generateMockItems(15);
       const totalItems = mockItems.length;
       let results: ItemDto[] = null;
       
