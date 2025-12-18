@@ -26,123 +26,123 @@ $sidebar-expanded-width: 229px;
     box-sizing: border-box;
     max-width: $sidebar-collapsed-width;
     min-width: $sidebar-collapsed-width;
+    ::ng-deep {
+      .menu-text {
+        display: none;
+      }
+      .sub-menu-text {
+        margin-left: $spacing-03;
+      }
+      .menu-text.menu-text-children {
+        display: inline-block;
+      }
+      .menu-icon {
+        padding-right: 0;
+      }
+      .menu-icon-children {
+        padding-left: $spacing-03;
+      }
+      .menu-item-content {
+        padding-left: 0px;
+      }
+      .center {
+        text-align: center;
+      }
+      .menu-toggle-arrow {
+        font-size: 18px;
+      }
+      .ticons-chevron_down {
+        &:before {
+          content: '\f17a'; /* ticons-chevron_right */
+        }
+      }
+      .ticons-chevron_up {
+        &:before {
+          content: '\f179'; /* ticons-chevron_left */
+        }
+      }
+      .menu-icon.menu-expanded {
+        margin-left: 14px;
+      }
+      .menu-children {
+        display: none;
+        position: fixed;
+        z-index: 2000;
+        margin-left: $sidebar-collapsed-width;
+        width: 200px;
+        margin-top: -$spacing-06;
+        height: $spacing-06;
+        a {
+          width: 100%;
+          background: $col_blue_dark;
+        }
+      }
+      .menu-children.menu-children-expanded {
+        display: block;
+      }
+      .sub-menu {
+        display: flex;
+      }
+      #left-sidebar ::ng-deep .menu-toggle-arrow {
+        margin: -28px 0 0 0;
+      }
+      .menu-active .menu-icon-children {
+        padding-left: $spacing-03;
+      }
+      .menu-expanded .menu-children {
+        width: 230px;
+      }
+      .menu-bottom .menu-children.menu-children-expanded {
+        top: 90%;
+      }
+    }
   }
   .sidebar-expanded {
     flex: 1 1 $sidebar-expanded-width;
     box-sizing: border-box;
     max-width: $sidebar-expanded-width;
     min-width: $sidebar-expanded-width;
-  }
 
-  .sidebar-collapsed ::ng-deep .menu-text {
-    display: none;
-  }
-  .sidebar-collapsed ::ng-deep .sub-menu-text {
-    margin-left: $spacing-03;
-  }
-  .sidebar-collapsed ::ng-deep .menu-text.menu-text-children {
-    display: inline-block;
-  }
-  .sidebar-collapsed ::ng-deep .menu-icon {
-    padding-right: 0;
-  }
-  .sidebar-collapsed ::ng-deep .menu-icon-children {
-    padding-left: $spacing-03;
-  }
-  .sidebar-collapsed ::ng-deep .menu-item-content {
-    padding-left: 0px;
-  }
-  .sidebar-collapsed ::ng-deep.center {
-    text-align: center;
-  }
-  .sidebar-collapsed ::ng-deep.menu-toggle-arrow {
-    font-size: 18px;
-  }
-
-  .sidebar-collapsed ::ng-deep.ticons-chevron_down,
-  .sidebar-expanded ::ng-deep .ticons-chevron_down {
-    &:before {
-      content: '\f17a'; /* ticons-chevron_right */
+    ::ng-deep {
+      .ticons-chevron_down {
+        &:before {
+          content: '\f17a'; /* ticons-chevron_right */
+        }
+      }
+      .ticons-chevron_up {
+        &:before {
+          content: '\f179'; /* ticons-chevron_left */
+        }
+      }
+      .menu-expanded .menu-children {
+        width: 230px;
+      }
+      .menu-bottom .menu-children.menu-children-expanded {
+        top: 90%;
+      }
+      .menu-children {
+        display: none;
+        position: fixed;
+        z-index: 2000;
+        margin-left: $sidebar-expanded-width;
+        width: 200px;
+        margin-top: -$spacing-06;
+        height: $spacing-06;
+        a {
+          width: 100%;
+          background: $col_blue_dark;
+        }
+      }
+      .menu-children .menu-item-content {
+        padding-left: 0px;
+      }
+      .menu-children.menu-children-expanded {
+        display: block;
+      }
+      .menu-children.menu-children-expanded .sub-menu-text {
+        margin-left: $spacing-03;
+      }
     }
-  }
-
-  .sidebar-collapsed ::ng-deep.ticons-chevron_up,
-  .sidebar-expanded ::ng-deep .ticons-chevron_up {
-    &:before {
-      content: '\f179'; /* ticons-chevron_left */
-    }
-  }
-
-  .sidebar-collapsed ::ng-deep.menu-icon.menu-expanded {
-    margin-left: 14px;
-  }
-
-  .sidebar-collapsed ::ng-deep .menu-children {
-    display: none;
-    position: fixed;
-    z-index: 2000;
-    margin-left: $sidebar-collapsed-width;
-    width: 200px;
-    margin-top: -$spacing-06;
-    height: $spacing-06;
-    a {
-      width: 100%;
-      background: $col_blue_dark;
-    }
-  }
-
-  .sidebar-collapsed ::ng-deep .menu-children.menu-children-expanded {
-    display: block;
-  }
-
-  .sidebar-collapsed ::ng-deep .menu-expanded .menu-children,
-  .sidebar-expanded ::ng-deep .menu-expanded .menu-children {
-    width: 230px;
-  }
-
-  .sidebar-collapsed ::ng-deep .sub-menu {
-    display: flex;
-  }
-
-  .sidebar-collapsed ::ng-deep #left-sidebar {
-    ::ng-deep .menu-toggle-arrow {
-      margin: -28px 0 0 0;
-    }
-  }
-
-  .sidebar-collapsed ::ng-deep .menu-active .menu-icon-children {
-    padding-left: $spacing-03;
-  }
-
-  .sidebar-collapsed ::ng-deep .menu-bottom .menu-children.menu-children-expanded,
-  .sidebar-expanded ::ng-deep .menu-bottom .menu-children.menu-children-expanded {
-    top: 90%;
-  }
-
-  .sidebar-expanded ::ng-deep .menu-children {
-    display: none;
-    position: fixed;
-    z-index: 2000;
-    margin-left: $sidebar-expanded-width;
-    width: 200px;
-    margin-top: -$spacing-06;
-    height: $spacing-06;
-    a {
-      width: 100%;
-      background: $col_blue_dark;
-    }
-  }
-
-  .sidebar-expanded ::ng-deep .menu-children .menu-item-content {
-    padding-left: 0px;
-  }
-
-  .sidebar-expanded ::ng-deep .menu-children.menu-children-expanded {
-    display: block;
-  }
-
-  .sidebar-expanded ::ng-deep .menu-children.menu-children-expanded .sub-menu-text {
-    margin-left: $spacing-03;
   }
 }
 
