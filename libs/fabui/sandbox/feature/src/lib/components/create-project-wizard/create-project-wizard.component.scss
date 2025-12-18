@@ -1,15 +1,13 @@
 // Wizard Container
 .wizard-container {
   background-color: #f9fafb;
-  padding: 0 2rem;
-  padding-bottom: 0; // Buttons are absolutely positioned, no padding needed
+  padding: 0 2rem 0 2rem;
   box-sizing: border-box;
   width: 100%;
-  min-height: 100%; // Use min-height instead of height to allow expansion
-  position: relative;
+  min-height: calc(100vh - 56px); // Fill viewport minus header
   display: flex;
   flex-direction: column;
-  overflow: visible; // Allow dropdowns to show outside container
+  overflow: visible;
 }
 
 // Fixed Header Container
@@ -53,7 +51,7 @@
 
 // Wizard Stepper
 .wizard-stepper {
-  margin-bottom: 2.5rem;
+  margin-bottom: 1rem;
   padding: 0.75rem 0;
 }
 
@@ -176,15 +174,13 @@
   background: white;
   border-radius: 0.5rem;
   padding: 2rem;
-  padding-bottom: 12rem; // Extra space for buttons, validation messages, and expanded accordions
-  margin-bottom: 0; // Remove margin, use padding instead
+  margin-bottom: 1rem;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-  flex: 0 1 auto; // Don't force expansion, allow natural sizing
+  flex: 0 0 auto; // Don't grow, wrap to content
   width: 100%;
   max-width: 100%;
   box-sizing: border-box;
-  overflow: visible; // Allow dropdowns to show outside in all directions
-  // No overflow or max-height - let parent handle scrolling naturally
+  overflow: visible;
 }
 
 // Selection Step (Step 0) Styles
@@ -336,7 +332,305 @@
   margin: 0 0 2rem 0;
 }
 
-// Form Columns (2-column layout for Step 1 and Step 2)
+// Three-Column Layout for Basics Step
+.form-columns-new {
+  display: grid;
+  grid-template-columns: 280px 1fr 1fr; // Fixed visual column, 2 flexible field columns
+  gap: 2rem;
+  align-items: start;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+// Visual Column (Left - Photo & Color)
+.visual-column {
+  flex: 0 0 280px;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+// Fields Columns (Right - Split into 2 columns)
+.fields-column {
+  grid-column: 2 / 4; // Span both right columns
+  display: grid;
+  grid-template-columns: 1fr 1fr; // 2 equal columns for form fields
+  column-gap: 1.5rem; // Horizontal gap between columns
+  row-gap: 1.25rem; // Vertical gap between rows
+  min-width: 0;
+  
+  .form-field {
+    margin-bottom: 0; // Remove margin since gap handles spacing
+  }
+  
+  // Full-width fields that span both columns
+  .form-field-full {
+    grid-column: 1 / 3;
+    
+    // Three-field row within full-width container
+    .form-row-three-compact {
+      display: grid;
+      grid-template-columns: 1fr 1.5fr 1fr; // Prefix, Sequence (wider), Suffix
+      gap: 0.75rem;
+      margin-bottom: 0;
+      
+      .form-field {
+        margin-bottom: 0;
+      }
+    }
+  }
+}
+
+// Large Photo Dropzone
+.photo-section-large {
+  .field-label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--modus-wc-color-gray-9, #353a40);
+    margin-bottom: 0.75rem;
+    display: block;
+  }
+}
+
+.photo-dropzone {
+  width: 100%;
+  height: 200px;
+  border: 2px dashed var(--modus-wc-color-gray-2, #d1d5db);
+  border-radius: 0.5rem;
+  background-color: #fafbfc; // Even lighter gray (almost white)
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  position: relative;
+  overflow: hidden;
+
+  &:hover {
+    border-color: var(--modus-wc-color-trimble-blue, #0063a3);
+    background-color: var(--modus-wc-color-blue-pale, #dcedf9);
+  }
+}
+
+.dropzone-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  text-align: center;
+  padding: 1rem;
+}
+
+.upload-icon {
+  color: var(--modus-wc-color-gray-6, #6a6e79);
+  width: 48px;
+  height: 48px;
+}
+
+.dropzone-text {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--modus-wc-color-gray-8, #464b52);
+  margin: 0;
+}
+
+.dropzone-subtext {
+  font-size: 0.75rem;
+  color: var(--modus-wc-color-gray-6, #6a6e79);
+  margin: 0;
+}
+
+.photo-preview-large {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+// Color Circles Section
+.color-section-circles {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  
+  .field-label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--modus-wc-color-gray-9, #353a40);
+    margin-bottom: 0;
+    display: block;
+  }
+}
+
+.color-circles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(32px, 32px)); // Auto-fill with fixed 32px circles
+  gap: 0.625rem;
+  justify-content: space-between; // Distribute circles evenly across width
+}
+
+.color-circle {
+  width: 32px;  // Reduced from 40px
+  height: 32px; // Reduced from 40px
+  border-radius: 50%;
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  position: relative;
+  box-sizing: border-box;
+
+  &:hover {
+    transform: scale(1.15);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--modus-wc-color-trimble-blue, #0063a3);
+    outline-offset: 2px;
+  }
+
+  &.selected {
+    border-color: var(--modus-wc-color-gray-9, #353a40);
+    border-width: 3px;
+    box-shadow: 0 0 0 2px white, 0 0 0 4px var(--modus-wc-color-gray-9, #353a40);
+  }
+}
+
+.check-icon-circle {
+  font-size: 1rem; // Reduced from 1.25rem to match smaller circles
+  color: white;
+  text-shadow: 0 0 2px rgba(0, 0, 0, 0.5);
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.3));
+  line-height: 1;
+}
+
+// Compact Three-Column Row for Prefix/Sequence/Suffix (More specific selector)
+.fields-column .form-row-three-compact {
+  display: grid;
+  grid-template-columns: 1fr 1.5fr 1fr;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+  width: 100%;
+  box-sizing: border-box;
+
+  .form-field {
+    margin-bottom: 0;
+    min-width: 0;
+  }
+}
+
+// Responsive for new 3-column layout
+@media (max-width: 1200px) and (min-width: 1025px) {
+  // Slightly reduce gap on smaller desktops
+  .form-columns-new {
+    gap: 1.5rem;
+  }
+  
+  .fields-column {
+    column-gap: 1.25rem;
+  }
+}
+
+@media (max-width: 1024px) and (min-width: 769px) {
+  // Medium screens: Keep 2-column grid for fields but with better spacing
+  .form-columns-new {
+    grid-template-columns: 200px 1fr; // Smaller visual column
+    gap: 1.5rem;
+  }
+  
+  .visual-column {
+    flex: 0 0 200px;
+  }
+  
+  .fields-column {
+    grid-column: 2 / 3;
+    grid-template-columns: 1fr 1fr; // Keep 2 columns with proper gap
+    column-gap: 1.25rem; // Balanced gap between columns
+    row-gap: 1.25rem;
+  }
+  
+  .photo-section-large .photo-dropzone {
+    height: 160px; // Smaller photo
+  }
+}
+
+@media (max-width: 768px) {
+  // Switch to single column (stacked) layout
+  .form-columns-new {
+    grid-template-columns: 1fr; // Single column
+    gap: 2rem;
+  }
+
+  .visual-column {
+    flex: 1;
+    width: 100%;
+    max-width: 400px;
+    margin: 0 auto;
+    
+    // Make photo and color side-by-side on tablets
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+  }
+  
+  .photo-section-large {
+    .photo-dropzone {
+      height: 160px;
+    }
+  }
+
+  .fields-column {
+    width: 100%;
+    grid-column: 1;
+    grid-template-columns: 1fr; // Ensure single column on mobile
+  }
+
+  .form-row-three-compact {
+    grid-template-columns: 1fr 2fr 1fr !important; // Keep 3 columns but adjust proportions
+    gap: 0.5rem !important;
+  }
+
+  .wizard-actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 10;
+    background-color: #f9fafb;
+  }
+}
+
+@media (max-width: 576px) {
+  // Extra small screens - stack everything
+  .visual-column {
+    grid-template-columns: 1fr; // Stack photo and color vertically
+    max-width: 100%;
+    gap: 1.5rem;
+  }
+  
+  .photo-section-large .photo-dropzone {
+    height: 200px; // Restore height for full width
+  }
+  
+  .color-circles {
+    justify-content: start; // Align to start on very small screens
+  }
+
+  .form-row-three-compact {
+    grid-template-columns: 1fr !important; // Stack prefix/sequence/suffix vertically on tiny screens
+    gap: 0.75rem !important;
+  }
+
+  .wizard-actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 10;
+    background-color: #f9fafb;
+  }
+}
+
+// Form Columns (Old layout - kept for other steps)
 .form-columns {
   display: flex;
   gap: 2rem;
@@ -392,13 +686,13 @@
 ::ng-deep {
   // Host element padding
   modus-wc-input-label.modus-wc-input-label-host {
-    padding-bottom: 8px;
+    padding-bottom: 4px; // Reduced from 8px
   }
 
   // Label element styling
   label.modus-wc-input-label {
-    margin-bottom: 4px !important;
-    padding-bottom: 8px !important;
+    margin-bottom: 2px !important; // Reduced from 4px
+    padding-bottom: 4px !important; // Reduced from 8px
     font-size: 14px;
   }
 
@@ -475,6 +769,11 @@
 
 .project-number-field {
   margin-top: 0.5rem;
+  
+  ::ng-deep .modus-wc-input-disabled {
+    background-color: #fafbfc !important; // Match dropzone light gray
+    border-color: var(--modus-wc-color-gray-2, #d1d5db) !important;
+  }
 }
 
 // Photo Upload
@@ -792,33 +1091,20 @@
   justify-content: space-between;
   align-items: center;
   gap: 1rem;
-  padding: 1rem 2rem;
-  width: 100%;
-  max-width: 100%;
-  position: absolute; // Absolute within wizard-container
+  padding: 1rem 2rem; // Match container padding
+  margin: auto -2rem 0 -2rem; // margin-top: auto pushes to bottom, negative sides extend to edges
+  width: calc(100% + 4rem); // Full width plus margins
+  max-width: none;
+  flex-shrink: 0;
+  position: sticky;
   bottom: 0;
-  left: 0;
-  right: 0;
-  z-index: 100; // Higher z-index to stay on top
   background-color: #f9fafb;
   box-sizing: border-box;
-  overflow-x: hidden; // Prevent horizontal overflow
-  // Extend background to cover any content below
-  &::before {
-    content: '';
-    position: absolute;
-    top: 100%;
-    left: 0;
-    right: 0;
-    height: 100vh;
-    background-color: #f9fafb;
-    z-index: -1;
-    pointer-events: none;
-  }
+  z-index: 10;
 
   modus-wc-button {
     flex-shrink: 0;
-    min-width: 0; // Allow buttons to shrink if needed
+    min-width: 0;
   }
 
   // Cancel button on the left
@@ -838,9 +1124,9 @@
 // Responsive Design
 @media (max-width: 872px) {
   .wizard-container {
-    padding: 0 0.25rem; // Minimal padding for better screen usage
-    padding-bottom: 8rem; // Extra padding to prevent content from going below buttons
-    overflow-x: hidden; // Prevent horizontal scrolling
+    padding: 0 0.5rem;
+    min-height: calc(100vh - 56px);
+    overflow-x: hidden;
   }
 
   .page-header {
@@ -860,7 +1146,7 @@
   }
 
   .wizard-stepper {
-    margin-bottom: 1.5rem;
+    margin-bottom: 1rem;
     padding: 0.5rem 0;
   }
 
@@ -883,12 +1169,14 @@
   }
 
   .wizard-content {
-    padding: 1.25rem; // Comfortable padding with some space from edges
-    padding-bottom: 10rem; // Extra space for dropdowns and buttons
-    overflow: visible; // Allow dropdowns to show
-    margin: 0 0.5rem; // Add horizontal margin for spacing from screen edges
-    width: calc(100% - 1rem); // Account for margins
+    padding: 1.25rem;
+    margin-bottom: 1rem;
+    overflow: visible;
+    margin-left: 0.5rem;
+    margin-right: 0.5rem;
+    width: calc(100% - 1rem);
     box-sizing: border-box;
+    flex: 0 0 auto; // Don't grow, wrap to content
   }
 
   .form-columns {
@@ -978,17 +1266,17 @@
   }
 
   .wizard-actions {
-    padding: 1rem;
+    padding: 1rem 0.5rem;
+    margin: auto -0.5rem 0 -0.5rem; // margin-top: auto pushes to bottom
+    width: calc(100% + 1rem);
     flex-wrap: nowrap;
     gap: 0.5rem;
     justify-content: space-between;
     align-items: center;
-    position: absolute; // Absolute within container on mobile
-    bottom: 0;
-    left: 0;
-    right: 0;
     background-color: #f9fafb;
-    z-index: 100;
+    position: sticky;
+    bottom: 0;
+    z-index: 10;
 
     modus-wc-button {
       flex: 0 1 auto;
@@ -1036,9 +1324,20 @@
 
 // Extra small screens
 @media (max-width: 480px) {
+  .wizard-container {
+    padding: 0 0.5rem;
+    min-height: calc(100vh - 56px);
+  }
+
   .wizard-actions {
-    padding: 0.75rem;
+    padding: 0.75rem 0.5rem;
+    margin: auto -0.5rem 0 -0.5rem;
+    width: calc(100% + 1rem);
     gap: 0.375rem;
+    position: sticky;
+    bottom: 0;
+    background-color: #f9fafb;
+    z-index: 10;
 
     .action-buttons-group {
       gap: 0.375rem;
@@ -1070,7 +1369,89 @@
   align-items: center;
 }
 
-// Photo and Color Inline Row
+// Photo and Color Container (Grouped with subtle background)
+.photo-color-container {
+  background-color: var(--modus-wc-color-gray-0, #f1f1f6);
+  border: 1px solid var(--modus-wc-color-gray-1, #e0e1e9);
+  border-radius: 0.5rem;
+  padding: 1rem;
+  margin-bottom: 1.5rem;
+  margin-top: 0.5rem; // Add space from top to create visual break
+}
+
+// Photo and Color Inline Row (Compact Version)
+.photo-color-inline {
+  display: flex;
+  flex-direction: row;
+  gap: 1rem; // Reduced from 1.5rem for tighter grouping
+  width: 100%;
+  box-sizing: border-box;
+  align-items: flex-start;
+
+  .photo-section-compact,
+  .color-section-compact {
+    flex: 1;
+    min-width: 0;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .photo-section-compact .field-label,
+  .color-section-compact .field-label {
+    margin-bottom: 0.75rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--modus-wc-color-gray-9, #353a40);
+  }
+}
+
+// Compact Photo Upload
+.photo-upload-container-compact {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.625rem; // Reduced gap
+}
+
+.photo-placeholder-compact {
+  width: 100px;
+  height: 100px;
+  border: 1px solid var(--modus-wc-color-gray-2, #b7b9c3);
+  border-radius: 0.5rem;
+  background-color: white; // Changed to white for contrast
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.upload-button-compact {
+  padding: 0.375rem 1rem;
+  border: 1px solid var(--modus-wc-color-gray-3, #a3a6b1);
+  border-radius: 0.375rem;
+  background: white;
+  color: var(--modus-wc-color-gray-9, #353a40);
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  height: 32px; // Fixed height to align with color dropdown
+  width: 100%;
+  max-width: 100px;
+
+  &:hover {
+    background-color: var(--modus-wc-color-gray-0, #e0e1e9);
+    border-color: var(--modus-wc-color-gray-6, #6a6e79);
+  }
+
+  &:focus {
+    outline: 2px solid var(--modus-wc-color-trimble-blue, #0063a3);
+    outline-offset: 2px;
+  }
+}
+
+// Photo and Color Inline Row (Old version for full-size)
 .photo-color-row {
   display: flex;
   flex-direction: column; // Stack vertically
@@ -1315,5 +1696,216 @@
   font-size: 1.25rem;
   color: var(--modus-wc-color-gray-6, #6a6e79);
   flex-shrink: 0;
+}
+
+// Tags Step Styles
+.tags-input-container {
+  margin-bottom: 1.5rem;
+  
+  .tag-input-wrapper {
+    position: relative;
+    
+    .field-label {
+      display: block;
+      font-size: 14px; // Match Modus input labels (0.875rem)
+      font-weight: 700; // Match Modus input labels
+      color: var(--modus-wc-color-gray-10, #171c1e);
+      margin-bottom: 6px; // Match Modus label spacing (2px margin + 4px padding)
+    }
+  }
+  
+  .tag-input-row {
+    display: flex;
+    gap: 0;
+    align-items: flex-start;
+    position: relative; // For icon positioning
+    
+    modus-wc-text-input {
+      flex: 1 1 auto;
+      min-width: 150px; // Prevent collapsing too small
+      position: relative;
+      
+      // Remove space under input
+      ::ng-deep .modus-wc-text-input {
+        margin-bottom: 0 !important;
+        padding-right: 48px !important; // Make room for icon
+      }
+      
+      ::ng-deep .modus-wc-input-label {
+        margin-bottom: 0 !important;
+      }
+      
+      ::ng-deep input {
+        padding-right: 48px !important; // Make room for icon
+      }
+    }
+    
+    // Icon button styled to appear inside input
+    .input-action-icon {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--modus-wc-color-trimble-blue, #0063a3);
+      border-radius: 4px;
+      transition: all 0.2s ease;
+      z-index: 1;
+      
+      &:hover {
+        background-color: var(--modus-wc-color-blue-pale, #dcedf9);
+      }
+      
+      &:active {
+        background-color: var(--modus-wc-color-blue-light, #b3d9f2);
+      }
+      
+      .modus-icons {
+        font-size: 20px;
+      }
+    }
+  }
+}
+
+.tag-dropdown {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  background: white;
+  border: 1px solid var(--modus-wc-color-gray-2, #b7b9c3);
+  border-radius: 0.375rem;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  z-index: 1000;
+  max-height: 200px;
+  overflow-y: auto;
+  display: block !important; // Override any global .dropdown rules
+}
+
+.tag-dropdown-item {
+  padding: 0.625rem 0.875rem;
+  font-size: 0.875rem;
+  color: var(--modus-wc-color-gray-10, #171c1e);
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+  
+  &:hover {
+    background-color: var(--modus-wc-color-gray-0, #f1f1f6);
+  }
+  
+  &:first-child {
+    border-radius: 0.375rem 0.375rem 0 0;
+  }
+  
+  &:last-child {
+    border-radius: 0 0 0.375rem 0.375rem;
+  }
+}
+
+.tags-display {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 1rem;
+  background-color: #f9fafb;
+  border-radius: 0.375rem;
+  min-height: 60px;
+}
+
+.tag-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.25rem 0.625rem;
+  background-color: var(--modus-wc-color-gray-0, #e0e1e9);
+  color: var(--modus-wc-color-gray-8, #464b52);
+  border: 1px solid var(--modus-wc-color-gray-2, #b7b9c3);
+  border-radius: 1rem; // Pill shape (fully rounded)
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1;
+  transition: all 0.2s ease;
+  
+  &:hover {
+    background-color: var(--modus-wc-color-gray-1, #cbcdd6);
+  }
+}
+
+.tag-text {
+  line-height: 1.3;
+}
+
+.tag-remove {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  background: transparent;
+  border: none;
+  color: var(--modus-wc-color-gray-7, #6a6e79);
+  cursor: pointer;
+  font-size: 0.875rem;
+  line-height: 1;
+  transition: opacity 0.2s ease;
+  
+  &:hover {
+    color: var(--modus-wc-color-gray-9, #353a40);
+  }
+  
+  i {
+    font-size: 0.875rem;
+  }
+}
+
+.tags-empty-state {
+  padding: 1rem;
+  text-align: center;
+  color: var(--modus-wc-color-gray-6, #6a6e79);
+  font-size: 0.875rem;
+  font-style: italic;
+  background-color: var(--modus-wc-color-gray-0, #f1f1f6);
+  border-radius: 0.375rem;
+}
+
+.section-title {
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--modus-wc-color-gray-10, #171c1e);
+  margin: 0 0 0.5rem 0;
+}
+
+.section-description {
+  font-size: 0.875rem;
+  color: var(--modus-wc-color-gray-7, #6a6e79);
+  margin: 0 0 1.5rem 0;
+}
+
+// Responsive adjustments for tags
+@media (max-width: 768px) {
+  .tag-input-row {
+    modus-wc-text-input {
+      width: 100%;
+      min-width: 100%; // Ensure full width on mobile
+      
+      ::ng-deep input {
+        padding-right: 48px !important; // Keep room for icon
+      }
+    }
+    
+    .input-action-icon {
+      right: 8px; // Keep icon in place
+    }
+  }
+  
+  .tag-chip {
+    font-size: 0.8125rem;
+    padding: 0.3125rem 0.625rem;
+  }
 }
 
