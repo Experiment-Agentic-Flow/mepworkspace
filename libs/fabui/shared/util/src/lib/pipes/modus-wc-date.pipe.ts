@@ -57,8 +57,7 @@ export class ModusWcDateFormatPipe implements PipeTransform {
 		if (Number.isNaN(year) || Number.isNaN(month) || Number.isNaN(day)) {
 			return ``;
 		}
-		const currentDate = new Date();
-		const date = new Date(year, month, day, currentDate.getHours(), currentDate.getMinutes(), currentDate.getSeconds(), currentDate.getMilliseconds());
+		const date = new Date(year, month, day, 0, 0, 0, 0); //local time midnight
 		if (date.getFullYear() !== year ||
 			date.getMonth() !== month ||
 			date.getDate() !== day) {

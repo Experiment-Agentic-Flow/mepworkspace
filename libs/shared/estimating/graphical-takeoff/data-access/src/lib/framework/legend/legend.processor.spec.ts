@@ -9,6 +9,7 @@ import {
   MiscFabricGroupType,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { ImageService } from '@hcworkspace/shared/utilities/image';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
@@ -21,6 +22,7 @@ describe('LegendProcessor', () => {
   let legendAnnotationProcessor: LegendAnnotationProcessor;
   let legendItemProcessor: LegendItemProcessor;
   let legendProcessor: LegendProcessor;
+  let imageService: ImageService;
 
   beforeEach(() => {
     drawingsFacade = MockService(DrawingsFacade);
@@ -31,6 +33,10 @@ describe('LegendProcessor', () => {
 
     legendItemProcessor = MockService(LegendItemProcessor);
     spyOnAllFunctions(legendItemProcessor);
+
+    imageService = MockService(ImageService);
+    spyOnAllFunctions(imageService);
+    jest.spyOn(imageService, 'loadImage').mockResolvedValue({ width: 100, height: 200 } as any);
 
     jest.spyOn(console, 'error');
 
@@ -52,6 +58,7 @@ describe('LegendProcessor', () => {
         { provide: DrawingsFacade, useValue: drawingsFacade },
         { provide: LegendAnnotationProcessor, useValue: legendAnnotationProcessor },
         { provide: LegendItemProcessor, useValue: legendItemProcessor },
+        { provide: ImageService, useValue: imageService },
       ],
     });
 
@@ -479,11 +486,41 @@ describe('LegendProcessor', () => {
         jest.spyOn(legendProcessor, 'isLegendActive').mockReturnValue(false);
       });
 
-      it('should not generate', async () => {
+      it('should not generate when forceGenerate is false', async () => {
+        const result = await legendProcessor.generateActiveLegendOnCanvas(activeDrawing, annotationGroups, null, false);
+
+        expect(result).toBeFalsy();
+        expect(legendAnnotationProcessor.filterValidAnnotationGroups).not.toHaveBeenCalled();
+      });
+
+      it('should not generate when forceGenerate is not provided (defaults to false)', async () => {
         const result = await legendProcessor.generateActiveLegendOnCanvas(activeDrawing, annotationGroups, null);
 
         expect(result).toBeFalsy();
         expect(legendAnnotationProcessor.filterValidAnnotationGroups).not.toHaveBeenCalled();
+      });
+
+      it('should generate when forceGenerate is true even though legend is not active', async () => {
+        const groups: AnnotationGroup[] = [];
+        (legendAnnotationProcessor.filterValidAnnotationGroups as jest.Mock).mockImplementation(() => groups);
+        const items: LegendItem[] = [];
+        (legendItemProcessor.generateLegendItems as jest.Mock).mockImplementation(() => items);
+
+        const result = await legendProcessor.generateActiveLegendOnCanvas(
+          activeDrawing,
+          annotationGroups,
+          mepCanvas,
+          true
+        );
+
+        expect(result).toBeTruthy();
+        expect(legendAnnotationProcessor.filterValidAnnotationGroups).toHaveBeenCalledWith(annotationGroups);
+        expect(legendItemProcessor.generateLegendItems).toHaveBeenCalledWith(groups);
+        expect(drawingsFacade.saveLegend).toHaveBeenCalledWith('drawingId', {
+          active: true,
+          position: { top: -25, left: 100, angle: 0, scaleX: 1, scaleY: 1 },
+          sortItem: { property: 'quantity', direction: SORT_DIRECTION.Ascending },
+        } as Legend);
       });
     });
   });
@@ -791,8 +828,8 @@ describe('LegendProcessor', () => {
           expect(legend.hidden).toEqual(false);
           expect(legend.counted).toEqual(true);
           expect(legend.subTargetCheck).toEqual(true);
-          expect(legend.left).toEqual(45);
-          expect(legend.top).toEqual(43);
+          expect(legend.left).toEqual(100);
+          expect(legend.top).toEqual(-25);
           expect(legend.originX).toEqual('left');
           expect(legend.originY).toEqual('top');
           expect(legend.angle).toEqual(0);
@@ -803,7 +840,7 @@ describe('LegendProcessor', () => {
 
           expect(drawingsFacade.saveLegend).toHaveBeenCalledWith('drawingId', {
             active: true,
-            position: { top: 43, left: 45, angle: 0, scaleX: 1, scaleY: 1 },
+            position: { top: -25, left: 100, angle: 0, scaleX: 1, scaleY: 1 },
             sortItem: { property: 'quantity', direction: SORT_DIRECTION.Ascending },
           } as Legend);
         });
@@ -931,7 +968,7 @@ describe('LegendProcessor', () => {
           );
           expect(drawingsFacade.saveLegend).toHaveBeenCalledWith('drawingId', {
             active: true,
-            position: { top: 43, left: 45, angle: 0, scaleX: 1, scaleY: 1 },
+            position: { top: -25, left: 100, angle: 0, scaleX: 1, scaleY: 1 },
             sortItem: { property: 'quantity', direction: SORT_DIRECTION.Ascending },
           } as Legend);
         });
@@ -1190,7 +1227,7 @@ describe('LegendProcessor', () => {
       await legendProcessor.toggleLegend(true, activeDrawing, annotationGroups, mepCanvas, getBackgroundCanvasTopLeft);
       expect(drawingsFacade.saveLegend).toHaveBeenCalledWith('drawingId', {
         active: true,
-        position: { top: 43, left: 45, angle: 0, scaleX: 1, scaleY: 1 },
+        position: { top: -25, left: 100, angle: 0, scaleX: 1, scaleY: 1 },
         sortItem: {
           direction: SORT_DIRECTION.Ascending,
           property: LEGEND_CONSTANTS.QUANTITY_PROPERTY,
@@ -1201,7 +1238,7 @@ describe('LegendProcessor', () => {
       await legendProcessor.sortLegend('sortLegendQuantity_2', activeDrawing);
       expect(drawingsFacade.saveLegend).toHaveBeenCalledWith('drawingId', {
         active: true,
-        position: { top: 43, left: 45, angle: 0, scaleX: 1, scaleY: 1 },
+        position: { top: -25, left: 100, angle: 0, scaleX: 1, scaleY: 1 },
         sortItem: {
           direction: SORT_DIRECTION.Descending,
           property: LEGEND_CONSTANTS.QUANTITY_PROPERTY,
@@ -1212,7 +1249,7 @@ describe('LegendProcessor', () => {
       await legendProcessor.sortLegend('sortLegendQuantity_2', activeDrawing);
       expect(drawingsFacade.saveLegend).toHaveBeenCalledWith('drawingId', {
         active: true,
-        position: { top: 43, left: 45, angle: 0, scaleX: 1, scaleY: 1 },
+        position: { top: -25, left: 100, angle: 0, scaleX: 1, scaleY: 1 },
         sortItem: {
           direction: SORT_DIRECTION.Ascending,
           property: LEGEND_CONSTANTS.QUANTITY_PROPERTY,
@@ -1230,7 +1267,7 @@ describe('LegendProcessor', () => {
       await legendProcessor.toggleLegend(true, activeDrawing, annotationGroups, mepCanvas, getBackgroundCanvasTopLeft);
       expect(drawingsFacade.saveLegend).toHaveBeenCalledWith('drawingId', {
         active: true,
-        position: { top: 43, left: 45, angle: 0, scaleX: 1, scaleY: 1 },
+        position: { top: -25, left: 100, angle: 0, scaleX: 1, scaleY: 1 },
         sortItem: {
           direction: SORT_DIRECTION.Ascending,
           property: LEGEND_CONSTANTS.QUANTITY_PROPERTY,
@@ -1241,7 +1278,7 @@ describe('LegendProcessor', () => {
       await legendProcessor.sortLegend('sortLegendEstimator_5', activeDrawing);
       expect(drawingsFacade.saveLegend).toHaveBeenCalledWith('drawingId', {
         active: true,
-        position: { top: 43, left: 45, angle: 0, scaleX: 1, scaleY: 1 },
+        position: { top: -25, left: 100, angle: 0, scaleX: 1, scaleY: 1 },
         sortItem: {
           direction: SORT_DIRECTION.Ascending,
           property: LEGEND_CONSTANTS.ESTIMATOR_PROPERTY,
