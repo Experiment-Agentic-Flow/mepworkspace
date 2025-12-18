@@ -25,6 +25,21 @@ $transition-easing: ease;
   position: relative;
 }
 
+// Highlight effect for newly created project
+::ng-deep .highlight-project {
+  animation: highlightPulse 2s ease-in-out;
+  box-shadow: 0 0 0 4px rgba(0, 99, 163, 0.3) !important;
+}
+
+@keyframes highlightPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(0, 99, 163, 0);
+  }
+  50% {
+    box-shadow: 0 0 0 8px rgba(0, 99, 163, 0.4);
+  }
+}
+
 // Fixed Header Container - Contains page header, stats, and filter toolbar
 .fixed-header-container {
   position: sticky; // Use sticky, NOT fixed

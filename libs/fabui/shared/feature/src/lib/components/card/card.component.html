@@ -144,7 +144,7 @@
   @for (card of cards(); track card.id) {
     <div class="cards-grid" [class.list-view]="viewMode() === 'list'">
       @if (showEnhancedCards()) {
-        <div class="enhanced-card" (click)="onCardClick(card)">
+        <div class="enhanced-card" [attr.data-project-id]="card.id" (click)="onCardClick(card)">
         <!-- Color Accent Bar -->
         @if (card.color) {
           <div class="card-color-bar" [style.background-color]="card.color"></div>

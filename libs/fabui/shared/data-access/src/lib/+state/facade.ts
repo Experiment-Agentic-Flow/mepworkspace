@@ -20,7 +20,7 @@ export class DataAccessFacade {
   public readonly loading$: Observable<boolean>;
   public readonly error$: Observable<any>;
 
-  public readonly createProjectSuccess$: Observable<void>;
+  public readonly createProjectSuccess$: Observable<{ project: Project }>;
   public readonly createProjectFailure$: Observable<void>;
 
   // Sandbox & Mock Data mode flags
