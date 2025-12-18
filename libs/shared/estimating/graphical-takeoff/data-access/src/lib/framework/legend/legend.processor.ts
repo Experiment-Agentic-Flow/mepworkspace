@@ -14,9 +14,11 @@ import {
   FabricLegend,
   MiscFabricGroupType,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { ImageService } from '@hcworkspace/shared/utilities/image';
 import { TranslocoService } from '@jsverse/transloco';
 import { fabric } from 'fabric';
 import { cloneDeep, isArray, orderBy } from 'lodash';
+import Config from '../config/config';
 import { LegendAnnotationProcessor } from './legend.annotation.processor';
 import { LegendItem, LegendItemProcessor } from './legend.item.processor';
 
@@ -54,24 +56,31 @@ export class LegendProcessor {
     private drawingsFacade: DrawingsFacade,
     private legendAnnotationProcessor: LegendAnnotationProcessor,
     private legendItemProcessor: LegendItemProcessor,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    private imageService: ImageService
   ) {}
 
   /**
    * Generates a legend on the given canvas if active for the given drawing.
+   * @param forceGenerate If true, generates the legend regardless of whether it's active on the drawing.
    * @returns legend canvas object
    */
-  async generateActiveLegendOnCanvas(drawing: Drawing, annotationGroups: AnnotationGroup[], canvas: fabric.Canvas) {
+  async generateActiveLegendOnCanvas(
+    drawing: Drawing,
+    annotationGroups: AnnotationGroup[],
+    canvas: fabric.Canvas,
+    forceGenerate = false
+  ) {
     if (!drawing?.id) {
       return;
     }
 
     const isActive = this.isLegendActive(drawing);
-    if (!isActive) {
+    if (!isActive && !forceGenerate) {
       return;
     }
 
-    this.readLegendOptions(drawing);
+    await this.readLegendOptions(drawing);
     return await this.generateLegend(drawing, annotationGroups, canvas as fabric.MepCanvas);
   }
 
@@ -425,7 +434,7 @@ export class LegendProcessor {
     }
 
     if (active) {
-      this.readLegendOptions(drawing, () => this.getDefaultLegendPosition(getBackgroundTopLeft));
+      await this.readLegendOptions(drawing);
       await this.generateLegend(drawing, annotationGroups, canvas);
     } else {
       this.removeCanvasLegend(canvas);
@@ -638,8 +647,9 @@ export class LegendProcessor {
   /**
    * Updates the options variable with annotationManager or annotationManager properties.
    */
-  private readLegendOptions(drawing: Drawing, getDefaultLegendPositionCallback?: () => LegendPosition) {
-    this.options.legendPosition = cloneDeep(drawing.legend?.position) || getDefaultLegendPositionCallback?.();
+  private async readLegendOptions(drawing: Drawing) {
+    this.options.legendPosition =
+      cloneDeep(drawing.legend?.position) || (await this.getDefaultLegendPosition(drawing.pngPath));
     this.options.sortItem = cloneDeep(drawing.legend?.sortItem) || this.getDefaultSortingItem();
 
     if (drawing.scale && drawing.scale.drawingUoM) {
@@ -651,13 +661,10 @@ export class LegendProcessor {
     }
   }
 
-  private getDefaultLegendPosition(getBackgroundTopLeft: () => { top: number; left: number }): LegendPosition {
-    const defaultLegendPositionCopy = { ...this.options.defaultLegendPosition };
-
-    const backgroundCanvasTopAndLeft = getBackgroundTopLeft();
-    defaultLegendPositionCopy.left -= backgroundCanvasTopAndLeft.left;
-    defaultLegendPositionCopy.top -= backgroundCanvasTopAndLeft.top;
-
-    return defaultLegendPositionCopy;
+  private async getDefaultLegendPosition(pngUrl: string) {
+    const { width, height } = await this.imageService.loadImage(pngUrl);
+    const top = -(height / 2) + Config.DEFAULT_CENTER_TOP;
+    const left = -(width / 2) + Config.DEFAULT_CENTER_LEFT;
+    return { ...this.options.defaultLegendPosition, top, left };
   }
 }

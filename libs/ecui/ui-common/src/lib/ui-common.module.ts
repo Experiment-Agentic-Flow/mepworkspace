@@ -74,7 +74,6 @@ import { ComboBoxComponent } from './components/combobox/combobox.component';
 import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
 import { StatusBarComponent } from './components/statusbar/statusbar.component';
 import { ChangeHistoryComponent } from './components/change-history/change-history.component';
-import { ChangeHistoryRowComponent } from './components/change-history/change-history-row/change-history-row.component';
 import { ChangeFilterComponent } from './components/change-history/change-filter/change-filter.component';
 import { BannerComponent } from './components/banner/banner.component';
 import { EmptyStateComponent } from './components/empty-state/empty-state.component';
@@ -166,7 +165,6 @@ import { ChipLiteComponent } from './components/chips/chip-lite.component/chip-l
     ViewManagerComponent,
     StatusBarComponent,
     ChangeHistoryComponent,
-    ChangeHistoryRowComponent,
     ChangeFilterComponent,
     BannerComponent,
     EmptyStateComponent,
@@ -245,7 +243,6 @@ import { ChipLiteComponent } from './components/chips/chip-lite.component/chip-l
     ViewManagerComponent,
     StatusBarComponent,
     ChangeHistoryComponent,
-    ChangeHistoryRowComponent,
     ChangeFilterComponent,
     BannerComponent,
     EmptyStateComponent,
