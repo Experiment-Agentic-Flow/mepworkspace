@@ -27,6 +27,10 @@ export class ToastControlService {
         return ToastMessage.GenerateAnalyticsReportSuccess;
       case ActionType.GeneratingAnalyticsReportInProgress:
         return ToastMessage.GeneratingAnalyticsReportInProgress;
+      case ActionType.DeleteTrainingData:
+        return ToastMessage.DeleteTrainingData;
+      case ActionType.DeleteTrainingDataFailed:
+        return ToastMessage.DeleteTrainingDataFailed;
     }
   }
 

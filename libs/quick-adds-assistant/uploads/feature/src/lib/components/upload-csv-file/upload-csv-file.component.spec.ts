@@ -60,7 +60,7 @@ describe('UploadCsvFileComponent', () => {
       expect(uploadsFacade.uploadFile).toHaveBeenCalledWith(mockFile);
     });
 
-    it('should call uploadResult with all files if allowMultiple is true', () => {
+    it('should set showModelDataSetPopup true if allowMultiple is true', () => {
       const file1 = new File(['a'], 'a.csv');
       const file2 = new File(['b'], 'b.csv');
       const event = {
@@ -70,8 +70,7 @@ describe('UploadCsvFileComponent', () => {
       } as unknown as Event;
       component.allowMultiple = true;
       component.onFileSelected(event);
-      expect(uploadsFacade.uploadResult).toHaveBeenCalledWith([file1, file2]);
-      expect(uploadsFacade.uploadFile).not.toHaveBeenCalled();
+      expect(component.showModelDataSetPopup).toBe(true);
     });
 
     it('should not call uploadFile if no file is selected', () => {
@@ -102,6 +101,25 @@ describe('UploadCsvFileComponent', () => {
       } as unknown as Event;
       expect(() => component.onFileSelected(event)).not.toThrow();
       expect(uploadsFacade.uploadFile).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('setModelDataSetChoice', () => {
+    it('should set isTrainingData, hide popup, and call uploadResult with files and choice', () => {
+      const files = [new File(['a'], 'a.csv'), new File(['b'], 'b.csv')];
+      component.files = files;
+      component.showModelDataSetPopup = true;
+      const uploadResultSpy = jest.spyOn(uploadsFacade, 'uploadResult');
+
+      component.setModelDataSetChoice(true);
+      expect(component.isTrainingData).toBe(true);
+      expect(component.showModelDataSetPopup).toBe(false);
+      expect(uploadResultSpy).toHaveBeenCalledWith(files, true);
+
+      component.setModelDataSetChoice(false);
+      expect(component.isTrainingData).toBe(false);
+      expect(component.showModelDataSetPopup).toBe(false);
+      expect(uploadResultSpy).toHaveBeenCalledWith(files, false);
     });
   });
 });
