@@ -14,4 +14,5 @@ export abstract class TypicalsApi {
   abstract getTypicalDefinition(estimateId: string, id: string): void;
   abstract getTypicalRowDetails(estimateId: string, id: string): Observable<TypicalDefinition>;
   abstract resetTypical(): void;
+  abstract addItemsToTypical(typicalHeaderId: string, typicalDefinitionIds: string[]): void;
 }

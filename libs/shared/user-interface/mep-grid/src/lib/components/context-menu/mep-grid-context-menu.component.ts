@@ -95,44 +95,58 @@ export class MepGridContextMenuComponent<T> implements AfterViewInit, OnDestroy 
   }
 
   private positionSubmenu(parentElement: HTMLElement, submenuElement: HTMLElement): void {
-    // Get measurements
+    const measurements = this.getSubmenuMeasurements(parentElement, submenuElement);
+    this.resetSubmenuPosition(submenuElement);
+    this.setVerticalPosition(submenuElement, measurements);
+    this.setHorizontalPosition(submenuElement, measurements);
+  }
+
+  private getSubmenuMeasurements(parentElement: HTMLElement, submenuElement: HTMLElement) {
     const parentRect = parentElement.getBoundingClientRect();
     const submenuRect = submenuElement.getBoundingClientRect();
-    const viewportHeight = window.innerHeight;
-    const viewportWidth = window.innerWidth;
 
-    // Calculate space available vertically
-    const spaceBelow = viewportHeight - parentRect.top;
-    const spaceAbove = parentRect.bottom;
+    return {
+      submenuHeight: submenuRect.height,
+      submenuWidth: submenuRect.width,
+      spaceBelow: window.innerHeight - parentRect.top,
+      spaceAbove: parentRect.bottom,
+      spaceToRight: window.innerWidth - parentRect.right,
+      spaceToLeft: parentRect.left,
+    };
+  }
 
-    // Calculate space available horizontally
-    const spaceToRight = viewportWidth - parentRect.right;
-    const spaceToLeft = parentRect.left;
+  private resetSubmenuPosition(submenuElement: HTMLElement): void {
+    const positions = ['top', 'bottom', 'left', 'right'];
+    positions.forEach((pos) => this.renderer.removeStyle(submenuElement, pos));
+  }
 
-    // Reset positioning
-    this.renderer.removeStyle(submenuElement, 'top');
-    this.renderer.removeStyle(submenuElement, 'bottom');
-    this.renderer.removeStyle(submenuElement, 'left');
-    this.renderer.removeStyle(submenuElement, 'right');
+  private setVerticalPosition(
+    submenuElement: HTMLElement,
+    measurements: ReturnType<typeof this.getSubmenuMeasurements>
+  ): void {
+    const shouldPositionFromBottom =
+      measurements.submenuHeight > measurements.spaceBelow && measurements.spaceAbove > measurements.spaceBelow;
 
-    // Vertical positioning: Check if submenu would overflow bottom of viewport
-    if (submenuRect.height > spaceBelow && spaceAbove > spaceBelow) {
-      // Position from bottom instead of top
+    if (shouldPositionFromBottom) {
       this.renderer.setStyle(submenuElement, 'top', 'auto');
       this.renderer.setStyle(submenuElement, 'bottom', '0');
     } else {
-      // Default position from top
       this.renderer.setStyle(submenuElement, 'top', '0');
       this.renderer.setStyle(submenuElement, 'bottom', 'auto');
     }
+  }
 
-    // Horizontal positioning: Check if submenu would overflow right edge of viewport
-    if (submenuRect.width > spaceToRight && spaceToLeft > spaceToRight) {
-      // Position to the left of parent instead of right
+  private setHorizontalPosition(
+    submenuElement: HTMLElement,
+    measurements: ReturnType<typeof this.getSubmenuMeasurements>
+  ): void {
+    const shouldPositionToLeft =
+      measurements.submenuWidth > measurements.spaceToRight && measurements.spaceToLeft > measurements.spaceToRight;
+
+    if (shouldPositionToLeft) {
       this.renderer.setStyle(submenuElement, 'left', 'auto');
       this.renderer.setStyle(submenuElement, 'right', '100%');
     } else {
-      // Default position to the right
       this.renderer.setStyle(submenuElement, 'left', '100%');
       this.renderer.setStyle(submenuElement, 'right', 'auto');
     }
@@ -143,6 +157,10 @@ export class MepGridContextMenuComponent<T> implements AfterViewInit, OnDestroy 
    * Note: Only custom components are supported as submenu items.
    */
   private loadCustomComponents(): void {
+    if (!this.menuOptions) {
+      return;
+    }
+
     let containerIndex = 0;
 
     this.menuOptions.forEach((menuOption) => {

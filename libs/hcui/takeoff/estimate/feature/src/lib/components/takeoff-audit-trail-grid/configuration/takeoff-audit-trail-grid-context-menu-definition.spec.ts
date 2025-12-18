@@ -1,9 +1,10 @@
 import { TestBed } from '@angular/core/testing';
-import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
+import { TypicalContextMenuComponent } from '@hcworkspace/hcui/typicals/feature';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import { TakeoffAuditTrailGridContextMenuDefinition } from './takeoff-audit-trail-grid-context-menu-definition';
-import { TakeoffAuditTrailGridToolbarHelperService } from '../helpers/takeoff-audit-trail-grid-toolbar-helper.service';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { MockService } from 'ng-mocks';
+import { TakeoffAuditTrailGridToolbarHelperService } from '../helpers/takeoff-audit-trail-grid-toolbar-helper.service';
+import { TakeoffAuditTrailGridContextMenuDefinition } from './takeoff-audit-trail-grid-context-menu-definition';
 
 describe('TakeoffAuditTrailGridContextMenuDefinition', () => {
   let service: TakeoffAuditTrailGridContextMenuDefinition;
@@ -26,6 +27,7 @@ describe('TakeoffAuditTrailGridContextMenuDefinition', () => {
         isUnlinkButtonDisabled: jest.fn(),
         isLinkButtonVisible: jest.fn(),
         isUnlinkButtonVisible: jest.fn(),
+        canAddToTypical: jest.fn(),
       };
 
     TestBed.configureTestingModule({
@@ -60,7 +62,7 @@ describe('TakeoffAuditTrailGridContextMenuDefinition', () => {
         const result = service.getContextMenuDefinition(mockSelectedRows, hasGraphicalTakeoff);
 
         expect(Array.isArray(result)).toBe(true);
-        expect(result.length).toBe(7); // Edit, Duplicate, Replace, Separator, ChangeBreakdowns, Separator, Delete
+        expect(result.length).toBe(8); // Edit, Duplicate, Replace, Separator, ChangeBreakdowns, AddToTypical, Separator, Delete
       });
     });
 
@@ -85,11 +87,14 @@ describe('TakeoffAuditTrailGridContextMenuDefinition', () => {
         expect(result[4].id).toBe('menuChangeBreakdowns');
         expect(result[4].action).toBe('changeBreakdowns');
 
-        expect(result[5].id).toBe('separator');
-        expect(result[5].isSeparator).toBe(true);
+        expect(result[5].id).toBe('menuAddToTypical');
+        expect(result[5].action).toBe('addToTypical');
 
-        expect(result[6].id).toBe('menuDelete');
-        expect(result[6].action).toBe('delete');
+        expect(result[6].id).toBe('separator');
+        expect(result[6].isSeparator).toBe(true);
+
+        expect(result[7].id).toBe('menuDelete');
+        expect(result[7].action).toBe('delete');
       });
     });
 
@@ -101,7 +106,7 @@ describe('TakeoffAuditTrailGridContextMenuDefinition', () => {
         const result = service.getContextMenuDefinition(mockSelectedRows, hasGraphicalTakeoff);
 
         expect(Array.isArray(result)).toBe(true);
-        expect(result.length).toBe(9); // Edit, Duplicate, Replace, Link, Unlink, Separator, ChangeBreakdowns, Separator, Delete
+        expect(result.length).toBe(10); // Edit, Duplicate, Replace, Link, Unlink, Separator, ChangeBreakdowns, AddToTypical, Separator, Delete
       });
 
       it('should include all menu items in correct order with link and unlink', () => {
@@ -131,11 +136,14 @@ describe('TakeoffAuditTrailGridContextMenuDefinition', () => {
         expect(result[6].id).toBe('menuChangeBreakdowns');
         expect(result[6].action).toBe('changeBreakdowns');
 
-        expect(result[7].id).toBe('separator');
-        expect(result[7].isSeparator).toBe(true);
+        expect(result[7].id).toBe('menuAddToTypical');
+        expect(result[7].action).toBe('addToTypical');
 
-        expect(result[8].id).toBe('menuDelete');
-        expect(result[8].action).toBe('delete');
+        expect(result[8].id).toBe('separator');
+        expect(result[8].isSeparator).toBe(true);
+
+        expect(result[9].id).toBe('menuDelete');
+        expect(result[9].action).toBe('delete');
       });
 
       it('should return an array of context menu items with only link when link is visible', () => {
@@ -145,7 +153,7 @@ describe('TakeoffAuditTrailGridContextMenuDefinition', () => {
         const result = service.getContextMenuDefinition(mockSelectedRows, hasGraphicalTakeoff);
 
         expect(Array.isArray(result)).toBe(true);
-        expect(result.length).toBe(8); // Edit, Duplicate, Replace, Link, Separator, ChangeBreakdowns, Separator, Delete
+        expect(result.length).toBe(9); // Edit, Duplicate, Replace, Link, Separator, ChangeBreakdowns, AddToTypical, Separator, Delete
       });
 
       it('should include all menu items in correct order with only link', () => {
@@ -172,11 +180,14 @@ describe('TakeoffAuditTrailGridContextMenuDefinition', () => {
         expect(result[5].id).toBe('menuChangeBreakdowns');
         expect(result[5].action).toBe('changeBreakdowns');
 
-        expect(result[6].id).toBe('separator');
-        expect(result[6].isSeparator).toBe(true);
+        expect(result[6].id).toBe('menuAddToTypical');
+        expect(result[6].action).toBe('addToTypical');
 
-        expect(result[7].id).toBe('menuDelete');
-        expect(result[7].action).toBe('delete');
+        expect(result[7].id).toBe('separator');
+        expect(result[7].isSeparator).toBe(true);
+
+        expect(result[8].id).toBe('menuDelete');
+        expect(result[8].action).toBe('delete');
       });
 
       it('should return an array of context menu items with only unlink when unlink is visible', () => {
@@ -186,7 +197,7 @@ describe('TakeoffAuditTrailGridContextMenuDefinition', () => {
         const result = service.getContextMenuDefinition(mockSelectedRows, hasGraphicalTakeoff);
 
         expect(Array.isArray(result)).toBe(true);
-        expect(result.length).toBe(8); // Edit, Duplicate, Replace, Unlink, Separator, ChangeBreakdowns, Separator, Delete
+        expect(result.length).toBe(9); // Edit, Duplicate, Replace, Unlink, Separator, ChangeBreakdowns, AddToTypical, Separator, Delete
       });
 
       it('should include all menu items in correct order with only unlink', () => {
@@ -213,11 +224,14 @@ describe('TakeoffAuditTrailGridContextMenuDefinition', () => {
         expect(result[5].id).toBe('menuChangeBreakdowns');
         expect(result[5].action).toBe('changeBreakdowns');
 
-        expect(result[6].id).toBe('separator');
-        expect(result[6].isSeparator).toBe(true);
+        expect(result[6].id).toBe('menuAddToTypical');
+        expect(result[6].action).toBe('addToTypical');
 
-        expect(result[7].id).toBe('menuDelete');
-        expect(result[7].action).toBe('delete');
+        expect(result[7].id).toBe('separator');
+        expect(result[7].isSeparator).toBe(true);
+
+        expect(result[8].id).toBe('menuDelete');
+        expect(result[8].action).toBe('delete');
       });
     });
 
@@ -349,6 +363,69 @@ describe('TakeoffAuditTrailGridContextMenuDefinition', () => {
         expect(unlinkMenuItem.disabled).toBe(isUnlinkButtonDisabled);
       });
     });
+
+    [true, false].forEach((hasGraphicalTakeoff) => {
+      it('should include the add to typical menu item with correct properties', () => {
+        const translatedText = 'Add to Typical';
+        jest.spyOn(translocoService, 'translate').mockReturnValue(translatedText);
+        jest.spyOn(toolbarHelper, 'canAddToTypical').mockReturnValue(true);
+
+        const result = service.getContextMenuDefinition(mockSelectedRows, hasGraphicalTakeoff);
+        const addToTypicalMenuItem = result.find((item) => item.id === 'menuAddToTypical');
+
+        expect(addToTypicalMenuItem).toBeDefined();
+        expect(addToTypicalMenuItem.text).toBe(translatedText);
+        expect(addToTypicalMenuItem.action).toBe('addToTypical');
+        expect(Array.isArray(addToTypicalMenuItem.items)).toBe(true);
+        expect(addToTypicalMenuItem.items.length).toBe(1);
+        expect(addToTypicalMenuItem.disabled).toBe(false);
+      });
+    });
+
+    [true, false].forEach((hasGraphicalTakeoff) => {
+      it('should include custom component in add to typical submenu', () => {
+        jest.spyOn(toolbarHelper, 'canAddToTypical').mockReturnValue(true);
+
+        const result = service.getContextMenuDefinition(mockSelectedRows, hasGraphicalTakeoff);
+        const addToTypicalMenuItem = result.find((item) => item.id === 'menuAddToTypical');
+        const customComponentItem = addToTypicalMenuItem.items[0];
+
+        expect(customComponentItem).toBeDefined();
+        expect(customComponentItem.id).toBe('typicalCustomComponent');
+        expect(customComponentItem.action).toBe('addToTypical');
+        expect(customComponentItem.customComponent).toBe(TypicalContextMenuComponent);
+        expect(customComponentItem.disabled).toBe(false);
+      });
+    });
+
+    [true, false].forEach((hasGraphicalTakeoff) => {
+      it('should pass correct item ids to custom component inputs', () => {
+        jest.spyOn(toolbarHelper, 'canAddToTypical').mockReturnValue(true);
+
+        const result = service.getContextMenuDefinition(mockSelectedRows, hasGraphicalTakeoff);
+        const addToTypicalMenuItem = result.find((item) => item.id === 'menuAddToTypical');
+        const customComponentItem = addToTypicalMenuItem.items[0];
+
+        expect(customComponentItem.customComponentInputs).toBeDefined();
+        expect(customComponentItem.customComponentInputs.itemIdsToAdd).toEqual(['1', '2']);
+      });
+    });
+
+    [true, false].forEach((hasGraphicalTakeoff) => {
+      it('should include placeholder handlers for custom component outputs', () => {
+        jest.spyOn(toolbarHelper, 'canAddToTypical').mockReturnValue(true);
+
+        const result = service.getContextMenuDefinition(mockSelectedRows, hasGraphicalTakeoff);
+        const addToTypicalMenuItem = result.find((item) => item.id === 'menuAddToTypical');
+        const customComponentItem = addToTypicalMenuItem.items[0];
+
+        expect(customComponentItem.customComponentOutputs).toBeDefined();
+        expect(customComponentItem.customComponentOutputs.typicalSelected).toBeDefined();
+        expect(customComponentItem.customComponentOutputs.createNewTypical).toBeDefined();
+        expect(typeof customComponentItem.customComponentOutputs.typicalSelected).toBe('function');
+        expect(typeof customComponentItem.customComponentOutputs.createNewTypical).toBe('function');
+      });
+    });
   });
 
   it('should translate all menu item texts', () => {
@@ -361,6 +438,7 @@ describe('TakeoffAuditTrailGridContextMenuDefinition', () => {
     expect(translateSpy).toHaveBeenCalledWith('estimateTakeoffFeature.duplicateButtonTooltip');
     expect(translateSpy).toHaveBeenCalledWith('estimateTakeoffFeature.replace');
     expect(translateSpy).toHaveBeenCalledWith('estimateTakeoffFeature.changeWorkBreakdowns.contextMenuText');
+    expect(translateSpy).toHaveBeenCalledWith('estimateTakeoffFeature.typicalItemsGrid.contextMenuText');
     expect(translateSpy).toHaveBeenCalledWith('deleteButton');
     expect(translateSpy).toHaveBeenCalledWith('estimateTakeoffFeature.link');
     expect(translateSpy).toHaveBeenCalledWith('estimateTakeoffFeature.unlink');
@@ -418,6 +496,16 @@ describe('TakeoffAuditTrailGridContextMenuDefinition', () => {
         });
       }
     );
+
+    it('should disable add to typical when toolbar helper returns false', () => {
+      jest.spyOn(toolbarHelper, 'canAddToTypical').mockReturnValue(false);
+
+      const result = service.getContextMenuDefinition(mockSelectedRows, false);
+      const addToTypicalMenuItem = result.find((item) => item.id === 'menuAddToTypical');
+
+      expect(addToTypicalMenuItem.disabled).toBe(true);
+      expect(toolbarHelper.canAddToTypical).toHaveBeenCalledWith(mockSelectedRows);
+    });
   });
 
   describe('separator items', () => {
