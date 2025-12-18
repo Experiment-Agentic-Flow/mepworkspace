@@ -11,69 +11,321 @@
       </div>
     </div>
 
-    <!-- Stepper / Progress Indicator -->
-    <div class="wizard-stepper">
-    <div class="stepper-steps">
-      <!-- Step 1: Basics -->
-      <div 
-        class="stepper-step" 
-        [class.active]="currentStep() === 1" 
-        [class.complete]="currentStep() > 1 && isStepComplete(1)"
-        [class.clickable]="isStepClickable(1)"
-        (click)="goToStep(1)">
-        <div class="step-circle">
-          @if (currentStep() > 1 && isStepComplete(1)) {
-            <i class="modus-icons">check</i>
-          } @else {
-            <span class="step-number">1</span>
-          }
+    <!-- Stepper / Progress Indicator (hidden on step 0) -->
+    @if (currentStep() > 0) {
+      <div class="wizard-stepper">
+      <div class="stepper-steps">
+      <!-- For "Create New" mode: Show Integrations → Basics → Location → Contacts -->
+      @if (projectCreationMode() === 'new') {
+        <!-- Step 1: Integrations -->
+        <div 
+          class="stepper-step" 
+          [class.active]="currentStep() === 1" 
+          [class.complete]="currentStep() > 1"
+          [class.clickable]="isStepClickable(1)"
+          (click)="goToStep(1)">
+          <div class="step-circle">
+            @if (currentStep() > 1) {
+              <i class="modus-icons">check</i>
+            } @else {
+              <span class="step-number">1</span>
+            }
+          </div>
+          <div class="step-label">Integrations</div>
         </div>
-        <div class="step-label">Basics</div>
-      </div>
-      
-      <!-- Step Connector -->
-      <div class="step-connector" [class.complete]="currentStep() > 1 && isStepComplete(1)"></div>
-      
-      <!-- Step 2: Location -->
-      <div 
-        class="stepper-step" 
-        [class.active]="currentStep() === 2" 
-        [class.complete]="currentStep() > 2 && isStepComplete(2)"
-        [class.clickable]="isStepClickable(2)"
-        (click)="goToStep(2)">
-        <div class="step-circle">
-          @if (currentStep() > 2 && isStepComplete(2)) {
-            <i class="modus-icons">check</i>
-          } @else {
-            <span class="step-number">2</span>
-          }
+        
+        <!-- Step Connector -->
+        <div class="step-connector" [class.complete]="currentStep() > 1"></div>
+        
+        <!-- Step 2: Basics -->
+        <div 
+          class="stepper-step" 
+          [class.active]="currentStep() === 2" 
+          [class.complete]="currentStep() > 2"
+          [class.clickable]="isStepClickable(2)"
+          (click)="goToStep(2)">
+          <div class="step-circle">
+            @if (currentStep() > 2) {
+              <i class="modus-icons">check</i>
+            } @else {
+              <span class="step-number">2</span>
+            }
+          </div>
+          <div class="step-label">Basics</div>
         </div>
-        <div class="step-label">Location</div>
-      </div>
-      
-      <!-- Step Connector -->
-      <div class="step-connector" [class.complete]="currentStep() > 2 && isStepComplete(2)"></div>
-      
-      <!-- Step 3: Integrations -->
-      <div 
-        class="stepper-step" 
-        [class.active]="currentStep() === 3" 
-        [class.complete]="false"
-        [class.clickable]="isStepClickable(3)"
-        (click)="goToStep(3)">
-        <div class="step-circle">
-          <span class="step-number">3</span>
+        
+        <!-- Step Connector -->
+        <div class="step-connector" [class.complete]="currentStep() > 2"></div>
+        
+        <!-- Step 3: Location -->
+        <div 
+          class="stepper-step" 
+          [class.active]="currentStep() === 3" 
+          [class.complete]="currentStep() > 3"
+          [class.clickable]="isStepClickable(3)"
+          (click)="goToStep(3)">
+          <div class="step-circle">
+            @if (currentStep() > 3) {
+              <i class="modus-icons">check</i>
+            } @else {
+              <span class="step-number">3</span>
+            }
+          </div>
+          <div class="step-label">Location</div>
         </div>
-        <div class="step-label">Integrations</div>
+        
+        <!-- Step Connector -->
+        <div class="step-connector" [class.complete]="currentStep() > 3"></div>
+        
+        <!-- Step 4: Contacts -->
+        <div 
+          class="stepper-step" 
+          [class.active]="currentStep() === 4" 
+          [class.complete]="false"
+          [class.clickable]="isStepClickable(4)"
+          (click)="goToStep(4)">
+          <div class="step-circle">
+            <span class="step-number">4</span>
+          </div>
+          <div class="step-label">Contacts</div>
+        </div>
+      }
+      
+      <!-- For "Connect Existing" mode: Show Integrations → Basics → Location → Contacts (same as Create New) -->
+      @if (projectCreationMode() === 'existing') {
+        <!-- Step 1: Integrations -->
+        <div 
+          class="stepper-step" 
+          [class.active]="currentStep() === 1" 
+          [class.complete]="currentStep() > 1"
+          [class.clickable]="isStepClickable(1)"
+          (click)="goToStep(1)">
+          <div class="step-circle">
+            @if (currentStep() > 1) {
+              <i class="modus-icons">check</i>
+            } @else {
+              <span class="step-number">1</span>
+            }
+          </div>
+          <div class="step-label">Integrations</div>
+        </div>
+        
+        <!-- Step Connector -->
+        <div class="step-connector" [class.complete]="currentStep() > 1"></div>
+        
+        <!-- Step 2: Basics -->
+        <div 
+          class="stepper-step" 
+          [class.active]="currentStep() === 2" 
+          [class.complete]="currentStep() > 2"
+          [class.clickable]="isStepClickable(2)"
+          (click)="goToStep(2)">
+          <div class="step-circle">
+            @if (currentStep() > 2) {
+              <i class="modus-icons">check</i>
+            } @else {
+              <span class="step-number">2</span>
+            }
+          </div>
+          <div class="step-label">Basics</div>
+        </div>
+        
+        <!-- Step Connector -->
+        <div class="step-connector" [class.complete]="currentStep() > 2"></div>
+        
+        <!-- Step 3: Location -->
+        <div 
+          class="stepper-step" 
+          [class.active]="currentStep() === 3" 
+          [class.complete]="currentStep() > 3"
+          [class.clickable]="isStepClickable(3)"
+          (click)="goToStep(3)">
+          <div class="step-circle">
+            @if (currentStep() > 3) {
+              <i class="modus-icons">check</i>
+            } @else {
+              <span class="step-number">3</span>
+            }
+          </div>
+          <div class="step-label">Location</div>
+        </div>
+        
+        <!-- Step Connector -->
+        <div class="step-connector" [class.complete]="currentStep() > 3"></div>
+        
+        <!-- Step 4: Contacts -->
+        <div 
+          class="stepper-step" 
+          [class.active]="currentStep() === 4" 
+          [class.complete]="false"
+          [class.clickable]="isStepClickable(4)"
+          (click)="goToStep(4)">
+          <div class="step-circle">
+            <span class="step-number">4</span>
+          </div>
+          <div class="step-label">Contacts</div>
+        </div>
+      }
       </div>
-    </div>
-    </div>
+      </div>
+    }
   </div>
 
   <!-- Wizard Content -->
   <div class="wizard-content">
-    <!-- Step 1: Basics -->
-    @if (currentStep() === 1) {
+    <!-- Step 0: Project Type Selection -->
+    @if (currentStep() === 0) {
+      <div class="wizard-step-content">
+        <div class="selection-container">
+          <h2 class="selection-title">How would you like to create your project?</h2>
+          <p class="selection-subtitle">Choose whether to create a new project from scratch or connect to an existing project from an integration.</p>
+          
+          <div class="selection-cards">
+            <!-- Create New Project Card -->
+            <div 
+              class="selection-card"
+              [class.selected]="projectCreationMode() === 'new'"
+              (click)="selectCreationMode('new')">
+              <div class="card-icon-large">
+                <i class="modus-icons">add_circle</i>
+              </div>
+              <h3 class="card-title">Create New Project</h3>
+              <p class="card-description">Start from scratch and set up a new project with all the details you need.</p>
+              <div class="card-features">
+                <div class="feature-item">
+                  <i class="modus-icons feature-icon">check_circle</i>
+                  <span>Optional integrations</span>
+                </div>
+                <div class="feature-item">
+                  <i class="modus-icons feature-icon">check_circle</i>
+                  <span>Define project basics</span>
+                </div>
+                <div class="feature-item">
+                  <i class="modus-icons feature-icon">check_circle</i>
+                  <span>Set location details</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Connect to Existing Project Card -->
+            <div 
+              class="selection-card"
+              [class.selected]="projectCreationMode() === 'existing'"
+              (click)="selectCreationMode('existing')">
+              <div class="card-icon-large">
+                <i class="modus-icons">link</i>
+              </div>
+              <h3 class="card-title">Connect to Existing Project</h3>
+              <p class="card-description">Link to a project that already exists in Project Sight or Trimble Connect.</p>
+              <div class="card-features">
+                <div class="feature-item">
+                  <i class="modus-icons feature-icon">check_circle</i>
+                  <span>Link to Project Sight</span>
+                </div>
+                <div class="feature-item">
+                  <i class="modus-icons feature-icon">check_circle</i>
+                  <span>Link to Trimble Connect</span>
+                </div>
+                <div class="feature-item">
+                  <i class="modus-icons feature-icon">check_circle</i>
+                  <span>Sync existing data</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- Step 4: Key Contacts -->
+    @if (currentStep() === 4) {
+      <div class="wizard-step-content">
+        <div class="form-section">
+          <h3 class="section-title">Key Contacts</h3>
+          <p class="section-description">Add key team members for this project (optional)</p>
+          
+          <div class="contacts-grid">
+            <!-- Project Manager -->
+            <div class="form-field">
+              <label class="field-label">Project Manager</label>
+              <div class="contact-input-wrapper">
+                <modus-wc-text-input
+                  placeholder="Enter or select project manager"
+                  [value]="projectManager()"
+                  (inputChange)="onContactInputChange('pm', $event)"
+                  (blur)="onContactInputBlur('pm')"
+                  (focus)="toggleContactDropdown('pm')"
+                ></modus-wc-text-input>
+                
+                @if (showPMDropdown() && getFilteredContacts('pm').length > 0) {
+                  <div class="contact-dropdown">
+                    @for (contact of getFilteredContacts('pm'); track contact) {
+                      <div class="contact-option" (click)="selectContact('pm', contact)">
+                        <i class="modus-icons contact-icon">person</i>
+                        <span>{{ contact }}</span>
+                      </div>
+                    }
+                  </div>
+                }
+              </div>
+            </div>
+
+            <!-- Shop Foreman -->
+            <div class="form-field">
+              <label class="field-label">Shop Foreman</label>
+              <div class="contact-input-wrapper">
+                <modus-wc-text-input
+                  placeholder="Enter or select shop foreman"
+                  [value]="shopForeman()"
+                  (inputChange)="onContactInputChange('foreman', $event)"
+                  (blur)="onContactInputBlur('foreman')"
+                  (focus)="toggleContactDropdown('foreman')"
+                ></modus-wc-text-input>
+                
+                @if (showForemanDropdown() && getFilteredContacts('foreman').length > 0) {
+                  <div class="contact-dropdown">
+                    @for (contact of getFilteredContacts('foreman'); track contact) {
+                      <div class="contact-option" (click)="selectContact('foreman', contact)">
+                        <i class="modus-icons contact-icon">person</i>
+                        <span>{{ contact }}</span>
+                      </div>
+                    }
+                  </div>
+                }
+              </div>
+            </div>
+
+            <!-- Site Superintendent -->
+            <div class="form-field">
+              <label class="field-label">Site Superintendent</label>
+              <div class="contact-input-wrapper">
+                <modus-wc-text-input
+                  placeholder="Enter or select site superintendent"
+                  [value]="siteSuperintendent()"
+                  (inputChange)="onContactInputChange('superintendent', $event)"
+                  (blur)="onContactInputBlur('superintendent')"
+                  (focus)="toggleContactDropdown('superintendent')"
+                ></modus-wc-text-input>
+                
+                @if (showSuperintendentDropdown() && getFilteredContacts('superintendent').length > 0) {
+                  <div class="contact-dropdown">
+                    @for (contact of getFilteredContacts('superintendent'); track contact) {
+                      <div class="contact-option" (click)="selectContact('superintendent', contact)">
+                        <i class="modus-icons contact-icon">person</i>
+                        <span>{{ contact }}</span>
+                      </div>
+                    }
+                  </div>
+                }
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- Step 2: Basics -->
+    @if (currentStep() === 2) {
       <div class="wizard-step-content">
         <div class="form-columns">
           <!-- Left Column -->
@@ -179,19 +431,40 @@
 
                   <div class="color-section">
                     <label class="field-label">Project Color</label>
-                    <div class="color-picker-container">
-                      <div class="color-input-wrapper">
-                        <input
-                          #colorInput
-                          type="color"
-                          class="color-input"
-                          [value]="newProject().color || '#0063a3'"
-                          (input)="onColorInputChange($event)"
-                          [title]="'Select project color'"
-                          aria-label="Select project color"
-                        />
-                        <i class="modus-icons color-edit-icon" (click)="colorInput.click()" title="Edit color" aria-hidden="true">pencil</i>
-                      </div>
+                    <div class="color-dropdown-container">
+                      <!-- Color Dropdown Button -->
+                      <button 
+                        type="button"
+                        class="color-dropdown-button"
+                        (click)="toggleColorDropdown()"
+                        [attr.aria-expanded]="showColorDropdown()"
+                        aria-label="Select project color">
+                        <div class="selected-color-preview" [style.background-color]="newProject().color"></div>
+                        <span class="selected-color-name">{{ getColorName(newProject().color || '#9acd32') }}</span>
+                        <i class="modus-icons dropdown-icon">{{ showColorDropdown() ? 'expand_less' : 'expand_more' }}</i>
+                      </button>
+                      
+                      <!-- Color Dropdown Menu -->
+                      @if (showColorDropdown()) {
+                        <div class="color-dropdown-menu">
+                          <div class="color-grid">
+                            @for (color of projectColorPalette; track color) {
+                              <button
+                                type="button"
+                                class="color-option"
+                                [class.selected]="newProject().color === color"
+                                [style.background-color]="color"
+                                [attr.aria-label]="getColorName(color)"
+                                [title]="getColorName(color)"
+                                (click)="selectColor(color)">
+                                @if (newProject().color === color) {
+                                  <i class="modus-icons check-icon">check</i>
+                                }
+                              </button>
+                            }
+                          </div>
+                        </div>
+                      }
                     </div>
                     <p class="field-helper-text">This color will be used in the project card</p>
                   </div>
@@ -239,8 +512,8 @@
       </div>
     }
 
-    <!-- Step 2: Location -->
-    @if (currentStep() === 2) {
+    <!-- Step 3: Location -->
+    @if (currentStep() === 3) {
       <div class="wizard-step-content">
         <div class="form-columns">
           <!-- Left Column -->
@@ -319,17 +592,88 @@
       </div>
     }
 
-    <!-- Step 3: Integrations -->
-    @if (currentStep() === 3) {
+    <!-- Step 1: Integrations -->
+    @if (currentStep() === 1) {
       <div class="wizard-step-content">
 
         <div class="form-section">
           <!-- Integration Cards -->
           <div class="integration-cards">
-            <!-- Project Sight Card -->
+            <!-- Trimble Connect Card (First) -->
+            <div 
+              class="integration-card" 
+              [class.active]="trimbleConnectActive()"
+              [class.disabled]="isTrimbleConnectCheckboxDisabled()"
+              (click)="toggleTrimbleConnect()">
+              <div class="card-header">
+                <div class="card-icon">
+                  <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M19.35 10.04C18.67 6.59 15.64 4 12 4c-1.48 0-2.85.43-4.01 1.17l1.46 1.46C10.21 6.23 11.08 6 12 6c3.04 0 5.5 2.46 5.5 5.5v.5H19c1.66 0 3 1.34 3 3s-1.34 3-3 3H6c-2.21 0-4-1.79-4-4s1.79-4 4-4h.71C7.37 7.69 9.48 6 12 6v2c-1.94 0-3.5 1.56-3.5 3.5h11c0-2.21-1.79-4-4-4h-.65zM19 20H6c-2.21 0-4-1.79-4-4h2c0 1.1.9 2 2 2h13c1.1 0 2-.9 2-2h2c0 2.21-1.79 4-4 4z"/>
+                  </svg>
+                </div>
+                <div class="card-title">Trimble Connect</div>
+                <div class="card-toggle" (click)="$event.stopPropagation()">
+                  <label class="custom-toggle" [class.disabled]="isTrimbleConnectCheckboxDisabled()">
+                    <input 
+                      type="checkbox" 
+                      [checked]="trimbleConnectActive()"
+                      [disabled]="isTrimbleConnectCheckboxDisabled()"
+                      (change)="toggleTrimbleConnect()"
+                    />
+                    <span class="toggle-slider">
+                      <span class="toggle-label">On</span>
+                    </span>
+                  </label>
+                </div>
+              </div>
+              
+              @if (trimbleConnectActive()) {
+                <div class="card-content">
+                  <div class="radio-group">
+                    <label class="radio-label" [class.disabled]="isIntegrationModeDisabled('trimbleConnect')">
+                      <input
+                        type="radio"
+                        name="trimbleConnectMode"
+                        value="create"
+                        [disabled]="isIntegrationModeDisabled('trimbleConnect')"
+                        [checked]="newProject().trimbleConnectMode === 'create'"
+                        (change)="onSelectChange('trimbleConnectMode', $event)"
+                        (click)="$event.stopPropagation()"
+                      />
+                      Create new Trimble Connect project
+                    </label>
+                    <label class="radio-label" [class.disabled]="isIntegrationModeDisabled('trimbleConnect')">
+                      <input
+                        type="radio"
+                        name="trimbleConnectMode"
+                        value="link"
+                        [disabled]="isIntegrationModeDisabled('trimbleConnect')"
+                        [checked]="newProject().trimbleConnectMode === 'link'"
+                        (change)="onSelectChange('trimbleConnectMode', $event)"
+                        (click)="$event.stopPropagation()"
+                      />
+                      Link to existing Trimble Connect project
+                    </label>
+                  </div>
+
+                  <!-- Project selector when Link is selected -->
+                  @if (newProject().trimbleConnectMode === 'link') {
+                    <div class="conditional-field">
+                      <label class="field-label">Select Project</label>
+                      <div class="empty-state-box">
+                        <p class="empty-state-text">No Trimble Connect projects available</p>
+                      </div>
+                    </div>
+                  }
+                </div>
+              }
+            </div>
+
+            <!-- Project Sight Card (Second) -->
             <div 
               class="integration-card" 
               [class.active]="projectSightActive()"
+              [class.disabled]="isProjectSightCheckboxDisabled()"
               (click)="toggleProjectSight()">
               <div class="card-header">
                 <div class="card-icon">
@@ -338,36 +682,42 @@
                   </svg>
                 </div>
                 <div class="card-title">Project Sight</div>
-                <div class="card-checkbox">
-                  <modus-wc-checkbox
-                    [checked]="projectSightActive()"
-                    (checkboxClick)="toggleProjectSight()"
-                    size="sm">
-                  </modus-wc-checkbox>
+                <div class="card-toggle" (click)="$event.stopPropagation()">
+                  <label class="custom-toggle" [class.disabled]="isProjectSightCheckboxDisabled()">
+                    <input 
+                      type="checkbox" 
+                      [checked]="projectSightActive()"
+                      [disabled]="isProjectSightCheckboxDisabled()"
+                      (change)="toggleProjectSight()"
+                    />
+                    <span class="toggle-slider">
+                      <span class="toggle-label">On</span>
+                    </span>
+                  </label>
                 </div>
               </div>
               
               @if (projectSightActive()) {
                 <div class="card-content">
                   <div class="radio-group">
-                    <label class="radio-label">
+                    <label class="radio-label" [class.disabled]="isIntegrationModeDisabled('projectSight')">
                       <input
                         type="radio"
                         name="projectSightMode"
                         value="create"
-                        [disabled]="!this.dataAccessFacade.sandboxMode()"
+                        [disabled]="isIntegrationModeDisabled('projectSight')"
                         [checked]="newProject().projectSightMode === 'create'"
                         (change)="onSelectChange('projectSightMode', $event)"
                         (click)="$event.stopPropagation()"
                       />
                       Create new Project Sight project
                     </label>
-                    <label class="radio-label">
+                    <label class="radio-label" [class.disabled]="isIntegrationModeDisabled('projectSight')">
                       <input
                         type="radio"
                         name="projectSightMode"
                         value="link"
-                        [disabled]="!this.dataAccessFacade.sandboxMode()"
+                        [disabled]="isIntegrationModeDisabled('projectSight')"
                         [checked]="newProject().projectSightMode === 'link'"
                         (change)="onSelectChange('projectSightMode', $event)"
                         (click)="$event.stopPropagation()"
@@ -403,69 +753,6 @@
                 </div>
               }
             </div>
-
-            <!-- Trimble Connect Card -->
-            <div 
-              class="integration-card" 
-              [class.active]="trimbleConnectActive()"
-              (click)="toggleTrimbleConnect()">
-              <div class="card-header">
-                <div class="card-icon">
-                  <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M19.35 10.04C18.67 6.59 15.64 4 12 4c-1.48 0-2.85.43-4.01 1.17l1.46 1.46C10.21 6.23 11.08 6 12 6c3.04 0 5.5 2.46 5.5 5.5v.5H19c1.66 0 3 1.34 3 3s-1.34 3-3 3H6c-2.21 0-4-1.79-4-4s1.79-4 4-4h.71C7.37 7.69 9.48 6 12 6v2c-1.94 0-3.5 1.56-3.5 3.5h11c0-2.21-1.79-4-4-4h-.65zM19 20H6c-2.21 0-4-1.79-4-4h2c0 1.1.9 2 2 2h13c1.1 0 2-.9 2-2h2c0 2.21-1.79 4-4 4z"/>
-                  </svg>
-                </div>
-                <div class="card-title">Trimble Connect</div>
-                <div class="card-checkbox">
-                  <modus-wc-checkbox
-                    [checked]="trimbleConnectActive()"
-                    (checkboxClick)="toggleTrimbleConnect()"
-                    size="sm">
-                  </modus-wc-checkbox>
-                </div>
-              </div>
-              
-              @if (trimbleConnectActive()) {
-                <div class="card-content">
-                  <div class="radio-group">
-                    <label class="radio-label">
-                      <input
-                        type="radio"
-                        name="trimbleConnectMode"
-                        value="create"
-                        [disabled]="!this.dataAccessFacade.sandboxMode()"
-                        [checked]="newProject().trimbleConnectMode === 'create'"
-                        (change)="onSelectChange('trimbleConnectMode', $event)"
-                        (click)="$event.stopPropagation()"
-                      />
-                      Create new Trimble Connect project
-                    </label>
-                    <label class="radio-label">
-                      <input
-                        type="radio"
-                        name="trimbleConnectMode"
-                        value="link"
-                        [disabled]="!this.dataAccessFacade.sandboxMode()"
-                        [checked]="newProject().trimbleConnectMode === 'link'"
-                        (change)="onSelectChange('trimbleConnectMode', $event)"
-                        (click)="$event.stopPropagation()"
-                      />
-                      Link to existing Trimble Connect project
-                    </label>
-                  </div>
-
-                  <!-- Project selector when Link is selected -->
-                  @if (newProject().trimbleConnectMode === 'link') {
-                    <div class="conditional-field">
-                      <label class="field-label">Select Project</label>
-                      <div class="empty-state-box">
-                        <p class="empty-state-text">No Trimble Connect projects available</p>
-                      </div>
-                    </div>
-                  }
-                </div>
-              }
-            </div>
           </div>
 
           <!-- Automatically sync user access -->
@@ -482,48 +769,50 @@
     }
   </div>
 
-  <!-- Navigation Buttons -->
-  <div class="wizard-actions">
-    <!-- Cancel button on the left -->
-    <modus-wc-button
-      color="tertiary"
-      size="md"
-      variant="outlined"
-      (buttonClick)="cancel()">
-      Cancel
-    </modus-wc-button>
-    
-    <!-- Back and Next buttons grouped on the right -->
-    <div class="action-buttons-group">
-      @if (canGoBack()) {
-        <modus-wc-button
-          color="secondary"
-          size="md"
-          variant="outlined"
-          (buttonClick)="previousStep()">
-          Back
-        </modus-wc-button>
-      }
+  <!-- Navigation Buttons (hidden on step 0) -->
+  @if (currentStep() > 0) {
+    <div class="wizard-actions">
+      <!-- Cancel button on the left -->
+      <modus-wc-button
+        color="tertiary"
+        size="md"
+        variant="outlined"
+        (buttonClick)="cancel()">
+        Cancel
+      </modus-wc-button>
       
-      @if (isLastStep()) {
-        <modus-wc-button
-          color="primary"
-          size="md"
-          variant="fill"
-          (buttonClick)="createProject()">
-          Create Project
-        </modus-wc-button>
-      } @else {
-        <modus-wc-button
-          color="primary"
-          size="md"
-          variant="fill"
-          (buttonClick)="nextStep()">
-          Next
-        </modus-wc-button>
-      }
+      <!-- Back and Next buttons grouped on the right -->
+      <div class="action-buttons-group">
+        @if (canGoBack()) {
+          <modus-wc-button
+            color="secondary"
+            size="md"
+            variant="outlined"
+            (buttonClick)="previousStep()">
+            Back
+          </modus-wc-button>
+        }
+        
+        @if (isLastStep()) {
+          <modus-wc-button
+            color="primary"
+            size="md"
+            variant="fill"
+            (buttonClick)="createProject()">
+            Create Project
+          </modus-wc-button>
+        } @else {
+          <modus-wc-button
+            color="primary"
+            size="md"
+            variant="fill"
+            (buttonClick)="nextStep()">
+            Next
+          </modus-wc-button>
+        }
+      </div>
     </div>
-  </div>
+  }
 </div>
 
 <!-- Cancel Confirmation Modal -->

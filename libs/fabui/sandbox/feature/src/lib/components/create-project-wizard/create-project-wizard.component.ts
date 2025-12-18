@@ -46,8 +46,23 @@ interface SelectOption {
   styleUrls: ['./create-project-wizard.component.scss'],
 })
 export class CreateProjectWizardComponent implements OnInit, CanComponentDeactivate {
-  // Wizard step management
-  currentStep = signal<1 | 2 | 3>(1);
+  // Wizard step management - Step 0 is the new initial selection step
+  // Step 1: Integrations, Step 2: Basics, Step 3: Location, Step 4: Key Contacts
+  currentStep = signal<0 | 1 | 2 | 3 | 4>(0);
+  
+  // Project creation mode - tracks if user wants to create new or connect to existing
+  projectCreationMode = signal<'new' | 'existing' | null>(null);
+  
+  // Key Contacts management
+  savedContacts = signal<string[]>([]);
+  projectManager = signal<string>('');
+  shopForeman = signal<string>('');
+  siteSuperintendent = signal<string>('');
+  
+  // Contact dropdown states
+  showPMDropdown = signal(false);
+  showForemanDropdown = signal(false);
+  showSuperintendentDropdown = signal(false);
   
   // Form state - single object maintained across all steps
   newProject = signal<Partial<Project>>({
@@ -79,7 +94,7 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
 
   // Integration card states
   projectSightActive = signal(false);
-  trimbleConnectActive = signal(false);
+  trimbleConnectActive = signal(true); // Always ON by default
 
   // Cancel confirmation modal
   showCancelModal = signal(false);
@@ -151,21 +166,32 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
     { value: 'africa', label: 'Africa' },
   ];
 
-  // Project color palette - colors that work well for project cards
+  // Project color palette - predefined colors for project cards
   projectColorPalette: string[] = [
-    '#0063a3', // Trimble Blue
-    '#1e8a44', // Success Green
-    '#fbad26', // Yellow/Amber
-    '#e87722', // Orange
-    '#8b5cf6', // Purple
-    '#ec4899', // Pink
-    '#06b6d4', // Cyan
-    '#14b8a6', // Teal
-    '#3b82f6', // Blue
-    '#10b981', // Green
-    '#f59e0b', // Amber
-    '#f97316', // Orange
+    '#9acd32',
+    '#ffd8b1',
+    '#87cefa',
+    '#ffff54',
+    '#fb8072',
+    '#dcbeff',
+    '#7fffd4',
+    '#b3de69',
+    '#ffe4e1',
+    '#a6cee3',
+    '#FFC000',
+    '#42d4f4',
+    '#aaffc3',
+    '#fb9a99',
+    '#ffed6f',
+    '#e0ffff',
+    '#8dd3c7',
+    '#bfef45',
+    '#dda0dd',
+    '#ccebc5',
   ];
+
+  // Color dropdown state
+  showColorDropdown = signal(false);
 
   constructor(
     public dataAccessFacade: DataAccessFacade,
@@ -177,6 +203,9 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
 
     // Load projects to check for used colors
     this.dataAccessFacade.getProjects();
+    
+    // Load saved contacts from localStorage
+    this.loadSavedContacts();
 
     // Subscribe to projects to initialize color when projects are loaded
     this.dataAccessFacade.projects$.pipe(takeUntilDestroyed()).subscribe(projects => {
@@ -215,37 +244,121 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
   }
 
 
-  // Step navigation
+  // Step navigation with custom flow based on creation mode
   nextStep(): void {
-    if (this.validateCurrentStep()) {
-      if (this.currentStep() < 3) {
-        this.currentStep.set((this.currentStep() + 1) as 1 | 2 | 3);
-      }
+    if (!this.validateCurrentStep()) {
+      return;
     }
+
+    const current = this.currentStep();
+
+    // Flow: 0 → 1 (Integrations) → 2 (Basics) → 3 (Location) → 4 (Key Contacts) → Create
+    if (current === 1) {
+      this.currentStep.set(2); // From Integrations to Basics
+    } else if (current === 2) {
+      this.currentStep.set(3); // From Basics to Location
+    } else if (current === 3) {
+      this.currentStep.set(4); // From Location to Key Contacts
+    }
+    // Step 4 (Key Contacts) is the last step for both modes
   }
 
   previousStep(): void {
-    if (this.currentStep() > 1) {
-      this.currentStep.set((this.currentStep() - 1) as 1 | 2 | 3);
+    const current = this.currentStep();
+    const mode = this.projectCreationMode();
+
+    // Reverse flow depends on creation mode
+    if (current === 4) {
+      this.currentStep.set(3); // From Key Contacts to Location
+    } else if (current === 3) {
+      this.currentStep.set(2); // From Location to Basics
+    } else if (current === 2) {
+      // From Basics:
+      if (mode === 'new') {
+        // For "new" mode, skip Integrations and go back to Selection
+        this.currentStep.set(0);
+      } else {
+        // For "existing" mode, go back to Integrations
+        this.currentStep.set(1);
+      }
+    } else if (current === 1) {
+      this.currentStep.set(0); // From Integrations to Selection
     }
   }
 
   canGoBack(): boolean {
-    return this.currentStep() > 1;
+    return this.currentStep() > 0;
   }
 
   isLastStep(): boolean {
-    return this.currentStep() === 3;
+    const current = this.currentStep();
+    // For both modes, step 4 (Key Contacts) is the last step
+    return current === 4;
   }
+
+  // Check if integration mode selection should be disabled for a specific integration
+  isIntegrationModeDisabled(integration: 'projectSight' | 'trimbleConnect'): boolean {
+    // Both integrations have editable radio buttons
+    return false;
+  }
+
+  // Check if Trimble Connect checkbox should be disabled
+  isTrimbleConnectCheckboxDisabled(): boolean {
+    // Trimble Connect is always required and cannot be unchecked (for both modes)
+    return true;
+  }
+
+  // Check if Project Sight checkbox should be disabled
+  isProjectSightCheckboxDisabled(): boolean {
+    // Project Sight is always optional and editable
+    return false;
+  }
+
+  // Select project creation mode and advance to next step
+  selectCreationMode(mode: 'new' | 'existing'): void {
+    this.projectCreationMode.set(mode);
+    
+    // Trimble Connect is always required for both modes
+    this.trimbleConnectActive.set(true);
+    
+    // Pre-set the integration modes and navigation based on project creation mode
+    if (mode === 'new') {
+      // For new projects:
+      // - Skip directly to Basics (step 2)
+      // - Integrations step is still accessible via stepper
+      this.currentStep.set(2);
+      
+      // Default to "create" mode for integrations
+      this.updateProjectField('projectSightMode', 'create');
+      this.updateProjectField('trimbleConnectMode', 'create');
+    } else {
+      // For existing projects:
+      // - Go to Integrations (step 1) - required step
+      this.currentStep.set(1);
+      
+      // Default to create, but editable
+      this.updateProjectField('trimbleConnectMode', 'create');
+      
+      // Project Sight remains optional and editable
+      this.updateProjectField('projectSightMode', 'link');
+    }
+  }
+
 
   /**
    * Navigate to a specific step via stepper click
    * - Going back: always allowed (no validation)
    * - Going forward: requires validation of current step
+   * - Step 0 (selection) cannot be navigated to once mode is selected
    */
-  goToStep(step: 1 | 2 | 3): void {
+  goToStep(step: 1 | 2 | 3 | 4): void {
     // No-op if clicking current step
     if (this.currentStep() === step) {
+      return;
+    }
+
+    // Don't allow navigation if no mode is selected yet
+    if (this.projectCreationMode() === null) {
       return;
     }
 
@@ -261,7 +374,7 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
     
     // Validate each step from current to target-1
     for (let s = this.currentStep(); s < step; s++) {
-      this.currentStep.set(s as 1 | 2 | 3);
+      this.currentStep.set(s as 0 | 1 | 2 | 3 | 4);
       if (!this.validateCurrentStep()) {
         canProceed = false;
         break;
@@ -281,8 +394,8 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
    * - Current step is not clickable (already active)
    * - Future steps are clickable (validation happens on click)
    */
-  isStepClickable(step: 1 | 2 | 3): boolean {
-    return step !== this.currentStep();
+  isStepClickable(step: 1 | 2 | 3 | 4): boolean {
+    return step !== this.currentStep() && this.projectCreationMode() !== null;
   }
 
   // Step validation
@@ -290,8 +403,14 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
     const project = this.newProject();
     const errors: Record<string, string> = {};
 
-    if (this.currentStep() === 1) {
-      // Step 1: Basics validation
+    if (this.currentStep() === 0) {
+      // Step 0: Selection - no validation needed, handled by selectCreationMode
+      return true;
+    } else if (this.currentStep() === 1) {
+      // Step 1: Integrations - no required fields, all optional
+      return true;
+    } else if (this.currentStep() === 2) {
+      // Step 2: Basics validation
       if (!project.name || project.name.trim().length === 0) {
         errors['name'] = 'Project name is required';
       }
@@ -307,13 +426,15 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
       if (!project.projectType || project.projectType.trim().length === 0) {
         errors['projectType'] = 'Project type is required';
       }
-    } else if (this.currentStep() === 2) {
-      // Step 2: Location validation
+    } else if (this.currentStep() === 3) {
+      // Step 3: Location validation
       if (!project.locationRegion || project.locationRegion.trim().length === 0) {
         errors['locationRegion'] = 'Region / Location is required';
       }
+    } else if (this.currentStep() === 4) {
+      // Step 4: Key Contacts - no required fields, all optional
+      return true;
     }
-    // Step 3: Systems - no required fields, all optional
 
     this.validationErrors.set(errors);
     return Object.keys(errors).length === 0;
@@ -363,10 +484,42 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
     this.updateProjectField(field, value);
   }
 
-  onColorInputChange(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    const color = input.value;
+  // Toggle color dropdown
+  toggleColorDropdown(): void {
+    this.showColorDropdown.update(value => !value);
+  }
+
+  // Select a color from the dropdown
+  selectColor(color: string): void {
     this.updateProjectField('color', color);
+    this.showColorDropdown.set(false);
+  }
+
+  // Get color name for accessibility
+  getColorName(color: string): string {
+    const colorNames: Record<string, string> = {
+      '#9acd32': 'Yellow Green',
+      '#ffd8b1': 'Peach',
+      '#87cefa': 'Light Sky Blue',
+      '#ffff54': 'Lemon Yellow',
+      '#fb8072': 'Salmon',
+      '#dcbeff': 'Lavender',
+      '#7fffd4': 'Aquamarine',
+      '#b3de69': 'Light Green',
+      '#ffe4e1': 'Misty Rose',
+      '#a6cee3': 'Light Blue',
+      '#FFC000': 'Orange',
+      '#42d4f4': 'Turquoise',
+      '#aaffc3': 'Mint Green',
+      '#fb9a99': 'Light Coral',
+      '#ffed6f': 'Light Yellow',
+      '#e0ffff': 'Light Cyan',
+      '#8dd3c7': 'Pale Turquoise',
+      '#bfef45': 'Lime',
+      '#dda0dd': 'Plum',
+      '#ccebc5': 'Pale Green',
+    };
+    return colorNames[color.toLowerCase()] || color;
   }
 
   onPhotoSelected(event: Event): void {
@@ -385,18 +538,25 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
 
   // Integration card handlers
   toggleProjectSight(): void {
+    // Project Sight is always editable
     this.projectSightActive.update(value => !value);
     if (!this.projectSightActive()) {
       // Clear project sight fields when deactivated
       this.updateProjectField('projectSightMode', undefined);
       this.updateProjectField('projectSightPortfolio', undefined);
     } else {
-      // Set default mode when activated
-      this.updateProjectField('projectSightMode', 'create');
+      // Set default mode based on project creation mode
+      const mode = this.projectCreationMode();
+      this.updateProjectField('projectSightMode', mode === 'existing' ? 'link' : 'create');
     }
   }
 
   toggleTrimbleConnect(): void {
+    // Don't allow toggling if in "existing" mode (Trimble Connect is required)
+    if (this.isTrimbleConnectCheckboxDisabled()) {
+      return;
+    }
+    
     this.trimbleConnectActive.update(value => !value);
     if (!this.trimbleConnectActive()) {
       // Clear trimble connect fields when deactivated
@@ -565,12 +725,16 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
   // Get step title
   getStepTitle(step: number): string {
     switch (step) {
+      case 0:
+        return 'Selection';
       case 1:
-        return 'Basics';
-      case 2:
-        return 'Location';
-      case 3:
         return 'Integrations';
+      case 2:
+        return 'Basics';
+      case 3:
+        return 'Location';
+      case 4:
+        return 'Key Contacts';
       default:
         return '';
     }
@@ -580,7 +744,11 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
   isStepComplete(step: number): boolean {
     const project = this.newProject();
     switch (step) {
+      case 0:
+        return this.projectCreationMode() !== null;
       case 1:
+        return true; // Integrations is optional
+      case 2:
         return !!(
           project.name?.trim() &&
           project.sequence?.trim() &&
@@ -588,13 +756,128 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
           project.estimatedCompletion &&
           project.projectType?.trim()
         );
-      case 2:
-        return !!project.locationRegion?.trim();
       case 3:
-        return true; // Step 3 is optional
+        return !!project.locationRegion?.trim();
+      case 4:
+        return true; // Key Contacts is optional
       default:
         return false;
     }
+  }
+
+  // Get visible step number for display (since we're hiding step 0 from stepper)
+  getVisibleStepNumber(step: number): number {
+    // Step 0 is hidden, so step 1 shows as "1", step 2 as "2", step 3 as "3", step 4 as "4"
+    return step;
+  }
+
+  // Contact Management Methods
+  loadSavedContacts(): void {
+    const saved = localStorage.getItem('fabui_saved_contacts');
+    if (saved) {
+      try {
+        const contacts = JSON.parse(saved);
+        this.savedContacts.set(contacts);
+      } catch (e) {
+        this.savedContacts.set([]);
+      }
+    }
+  }
+
+  saveContact(contact: string): void {
+    if (!contact || contact.trim().length === 0) {
+      return;
+    }
+    
+    const trimmed = contact.trim();
+    const current = this.savedContacts();
+    
+    // Add to saved contacts if not already present
+    if (!current.includes(trimmed)) {
+      const updated = [...current, trimmed];
+      this.savedContacts.set(updated);
+      localStorage.setItem('fabui_saved_contacts', JSON.stringify(updated));
+    }
+  }
+
+  selectContact(role: 'pm' | 'foreman' | 'superintendent', contact: string): void {
+    if (role === 'pm') {
+      this.projectManager.set(contact);
+      this.showPMDropdown.set(false);
+    } else if (role === 'foreman') {
+      this.shopForeman.set(contact);
+      this.showForemanDropdown.set(false);
+    } else if (role === 'superintendent') {
+      this.siteSuperintendent.set(contact);
+      this.showSuperintendentDropdown.set(false);
+    }
+    
+    // Save the contact for future use
+    this.saveContact(contact);
+  }
+
+  onContactInputChange(role: 'pm' | 'foreman' | 'superintendent', event: any): void {
+    const value = event.detail?.target?.value ?? event.target?.value ?? '';
+    
+    if (role === 'pm') {
+      this.projectManager.set(value);
+    } else if (role === 'foreman') {
+      this.shopForeman.set(value);
+    } else if (role === 'superintendent') {
+      this.siteSuperintendent.set(value);
+    }
+  }
+
+  onContactInputBlur(role: 'pm' | 'foreman' | 'superintendent'): void {
+    // Save the contact when user finishes typing
+    let contact = '';
+    if (role === 'pm') {
+      contact = this.projectManager();
+    } else if (role === 'foreman') {
+      contact = this.shopForeman();
+    } else if (role === 'superintendent') {
+      contact = this.siteSuperintendent();
+    }
+    
+    if (contact && contact.trim().length > 0) {
+      this.saveContact(contact);
+    }
+  }
+
+  toggleContactDropdown(role: 'pm' | 'foreman' | 'superintendent'): void {
+    if (role === 'pm') {
+      this.showPMDropdown.update(v => !v);
+      this.showForemanDropdown.set(false);
+      this.showSuperintendentDropdown.set(false);
+    } else if (role === 'foreman') {
+      this.showForemanDropdown.update(v => !v);
+      this.showPMDropdown.set(false);
+      this.showSuperintendentDropdown.set(false);
+    } else if (role === 'superintendent') {
+      this.showSuperintendentDropdown.update(v => !v);
+      this.showPMDropdown.set(false);
+      this.showForemanDropdown.set(false);
+    }
+  }
+
+  getFilteredContacts(role: 'pm' | 'foreman' | 'superintendent'): string[] {
+    let searchTerm = '';
+    if (role === 'pm') {
+      searchTerm = this.projectManager();
+    } else if (role === 'foreman') {
+      searchTerm = this.shopForeman();
+    } else if (role === 'superintendent') {
+      searchTerm = this.siteSuperintendent();
+    }
+    
+    if (!searchTerm || searchTerm.trim().length === 0) {
+      return this.savedContacts();
+    }
+    
+    const term = searchTerm.toLowerCase();
+    return this.savedContacts().filter(contact => 
+      contact.toLowerCase().includes(term)
+    );
   }
 }
 
