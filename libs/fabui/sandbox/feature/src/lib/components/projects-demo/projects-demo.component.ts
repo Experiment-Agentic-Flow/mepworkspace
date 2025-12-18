@@ -373,12 +373,35 @@ export class ProjectsDemoComponent implements OnInit, AfterViewInit, OnDestroy {
     } else {
       console.warn('⚠️ .page-container not found - lazy loading may not work');
     }
+
+    // Check if we need to scroll to a newly created project
+    const navigation = this.router.getCurrentNavigation();
+    const state = navigation?.extras?.state || (window.history.state as any);
+    if (state?.scrollToProjectId) {
+      this.scrollToProject(state.scrollToProjectId);
+    }
   }
 
   ngOnDestroy(): void {
     if (this.scrollContainer && this.scrollHandler) {
       this.scrollContainer.removeEventListener('scroll', this.scrollHandler);
     }
+  }
+
+  // Scroll to a specific project by ID
+  private scrollToProject(projectId: string): void {
+    // Wait for the DOM to update with the new project
+    setTimeout(() => {
+      const projectCard = document.querySelector(`[data-project-id="${projectId}"]`);
+      if (projectCard) {
+        projectCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        // Add a highlight effect
+        projectCard.classList.add('highlight-project');
+        setTimeout(() => {
+          projectCard.classList.remove('highlight-project');
+        }, 2000);
+      }
+    }, 500);
   }
 
   /**

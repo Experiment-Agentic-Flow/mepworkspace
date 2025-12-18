@@ -229,13 +229,15 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
     });
 
     // Subscribe to project creation success to navigate back
-    this.dataAccessFacade.createProjectSuccess$.pipe(takeUntilDestroyed()).subscribe(() => {
+    this.dataAccessFacade.createProjectSuccess$.pipe(takeUntilDestroyed()).subscribe(({ project }) => {
       // Mark project as successfully created to allow navigation without discard modal
       this.isCreatingProject.set(true);
       // Clear validation errors
       this.validationErrors.set({});
-      // Navigate back to sandbox projects page
-      this.router.navigate(['/sandbox/projects']);
+      // Navigate back to sandbox projects page with the new project ID
+      this.router.navigate(['/sandbox/projects'], {
+        state: { scrollToProjectId: project.id }
+      });
     });
   }
 
