@@ -9,7 +9,7 @@ import { filter, takeUntil } from 'rxjs/operators';
   selector: 'mep-app-menu',
   templateUrl: './app-menu.component.html',
   styleUrls: ['./app-menu.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class AppMenuComponent implements OnInit, AfterContentChecked, OnDestroy {
   private readonly unsubscribe$ = new Subject<void>();
@@ -41,7 +41,10 @@ export class AppMenuComponent implements OnInit, AfterContentChecked, OnDestroy 
     }
     this.clickedInside = false;
   }
-  constructor(private router: Router, private navigationFacade: NavigationFacade) {}
+  constructor(
+    private router: Router,
+    private navigationFacade: NavigationFacade
+  ) {}
 
   ngOnInit(): void {
     combineLatest([this.navigationFacade.activeMenu$, this.navigationFacade.isMenuTypeLoaded$])
@@ -86,9 +89,7 @@ export class AppMenuComponent implements OnInit, AfterContentChecked, OnDestroy 
   }
 
   subMenuNavigateTo(url: string) {
-    if (this.isSidebarExpanded === false) {
-      this.expandedMenu = undefined;
-    }
+    this.expandedMenu = undefined;
     this.router.navigate([url]);
   }
 

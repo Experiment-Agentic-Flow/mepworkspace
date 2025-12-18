@@ -6,27 +6,28 @@
   *transloco="let t; read: 'menu'"
 >
   <div class="fx-layout-align-start-center fx-flex-56">
-    <mep-top-navigation
-      class="top-navigation"
-      [navSettingsIconsVisible]="navSettingsIconsVisible"
-      (hamburgerButtonIsClicked)="hamburgerClickEventHandler()"
-      (homeButtonClicked)="onHomeButtonClicked()"
-    ></mep-top-navigation>
+    <mep-top-navigation class="top-navigation" [navSettingsIconsVisible]="navSettingsIconsVisible"></mep-top-navigation>
   </div>
 
   <div class="fx-flex-fill fx-layout-row fx-flex" id="centralContainer">
-    <div *ngIf="isSidebarShown" [ngClass]="!isSidebarExpanded ? 'sidebar-collapsed' : 'sidebar-expanded'">
-      <ng-container *ngIf="navSettingsIconsVisible"></ng-container>
-      <ng-container *ngIf="!navSettingsIconsVisible">
-        <mep-left-navigation [isSideBarUpWards]="isSideBarUpWards"></mep-left-navigation>
-      </ng-container>
-    </div>
+    @if (isSidebarShown) {
+      <div [ngClass]="!isSidebarExpanded ? 'sidebar-collapsed' : 'sidebar-expanded'">
+        @if (navSettingsIconsVisible) {
+          <ng-container></ng-container>
+        }
+        @if (!navSettingsIconsVisible) {
+          <mep-left-navigation [isSideBarUpWards]="isSideBarUpWards"></mep-left-navigation>
+        }
+      </div>
+    }
     <div class="fx-flex" id="mainContent">
-      <xng-breadcrumb separator=">" class="xng-breadcrumb" *ngIf="isActiveDevBreadcrumbs">
-        <ng-container *xngBreadcrumbItem="let breadcrumb">
-          <mep-xng-breadcrumb-template [breadCrumbs]="breadcrumb"></mep-xng-breadcrumb-template>
-        </ng-container>
-      </xng-breadcrumb>
+      @if (isActiveDevBreadcrumbs) {
+        <xng-breadcrumb separator=">" class="xng-breadcrumb">
+          <ng-container *xngBreadcrumbItem="let breadcrumb">
+            <mep-xng-breadcrumb-template [breadCrumbs]="breadcrumb"></mep-xng-breadcrumb-template>
+          </ng-container>
+        </xng-breadcrumb>
+      }
       <router-outlet></router-outlet>
       <router-outlet name="aux"></router-outlet>
     </div>
