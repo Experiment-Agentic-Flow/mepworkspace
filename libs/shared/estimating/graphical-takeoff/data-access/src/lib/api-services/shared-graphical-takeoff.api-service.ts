@@ -1,7 +1,7 @@
 import { computed, Injectable } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
-import { CountTakeoffAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroup, CountTakeoffAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import {
@@ -43,11 +43,12 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
       return undefined;
     }
 
-    let group = takeoffInProgress.isLinkToEstimatingStep
-      ? this.annotationsApi.selectedAnnotationGroups()[0]
-      : this.currentAnnotation();
-
-    if (group == null && this.isMultiPageRunInProgress()) {
+    let group: AnnotationGroup;
+    if (takeoffInProgress.isLinkToEstimatingStep) {
+      group = this.annotationsApi.selectedAnnotationGroups()[0];
+    } else if (this.currentAnnotation()) {
+      group = this.currentAnnotation();
+    } else if (this.isMultiPageRunInProgress()) {
       const pendingGroups = Object.values(this.pendingGroups());
       group = pendingGroups[pendingGroups.length - 1];
     }
@@ -56,7 +57,7 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
       return undefined;
     }
 
-    return this.annotationQuantityProcessor.getGroupQuantities(group);
+    return this.annotationQuantityProcessor.getMeasurementQuantities(group);
   });
 
   takeoffQtyOrLinkChanged$ = this.sharedGraphicalTakeoffFacade.takeoffQtyOrLinkChanged$;
@@ -66,7 +67,7 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
 
   loadedDrawingId$ = this.sharedGraphicalTakeoffFacade.loadedDrawingId$;
 
-  annotationsLoaded$ = this.sharedGraphicalTakeoffFacade.annotationsLoaded$.pipe(map(() => undefined));
+  annotationGroupsLoaded$ = this.sharedGraphicalTakeoffFacade.annotationGroupsLoaded$.pipe(map(() => undefined));
 
   verticalLengthEnabled = this.sharedGraphicalTakeoffFacade.verticalLengthEnabled;
 
@@ -98,10 +99,10 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
   multiPageRunInfo$ = this.sharedGraphicalTakeoffFacade.multiPageRunInfo$;
   multiPageRunInfo = this.sharedGraphicalTakeoffFacade.multiPageRunInfo;
 
-  pendingGroups = this.annotationsApi.pendingAnnotationGroups;
-
   isMultiPageRunInProgress$ = this.sharedGraphicalTakeoffFacade.isMultiPageRunInProgress$;
   isMultiPageRunInProgress = this.sharedGraphicalTakeoffFacade.isMultiPageRunInProgress;
+
+  pendingGroups = this.annotationsApi.pendingAnnotationGroups;
 
   workspaceToCreate = this.sharedGraphicalTakeoffFacade.workspaceToCreate;
 
@@ -215,8 +216,13 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
     this.selectionRectangleService.cancelAllSelectionRectangles();
   }
 
-  updateSelectionRectangleStatus(status: SelectionRectangleStatus, rectangleId: string, text?: string): void {
-    this.sharedGraphicalTakeoffFacade.updateSelectionRectangleStatus(status, rectangleId, text);
+  updateSelectionRectangleStatus(
+    status: SelectionRectangleStatus,
+    rectangleId: string,
+    text?: string,
+    itemId?: string
+  ): void {
+    this.sharedGraphicalTakeoffFacade.updateSelectionRectangleStatus(status, rectangleId, text, itemId);
   }
 
   setShowAddEndpointPopup(show: boolean): void {

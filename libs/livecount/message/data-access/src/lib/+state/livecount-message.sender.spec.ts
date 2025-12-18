@@ -157,7 +157,7 @@ describe('LiveCountMessageSender', () => {
         notificationsSender.initialize(sendMessage);
         expect(sendMessage).not.toHaveBeenCalled();
 
-        (annotationQuantityProcessor.getGroupQuantities as jest.Mock).mockReturnValue({
+        (annotationQuantityProcessor.getMeasurementQuantities as jest.Mock).mockReturnValue({
           countedSegments: 1,
           countedCount: 2,
           countedLength: 12.34,
@@ -211,7 +211,7 @@ describe('LiveCountMessageSender', () => {
         notificationsSender.initialize(sendMessage);
         expect(sendMessage).not.toHaveBeenCalled();
 
-        jest.spyOn(annotationQuantityProcessor, 'getGroupQuantities').mockReturnValue({
+        jest.spyOn(annotationQuantityProcessor, 'getMeasurementQuantities').mockReturnValue({
           countedSegments: 1,
           countedCount: 2,
           countedLength: 12.34,

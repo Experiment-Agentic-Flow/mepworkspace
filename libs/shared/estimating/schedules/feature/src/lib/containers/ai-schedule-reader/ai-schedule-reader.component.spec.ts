@@ -276,7 +276,6 @@ describe('AiScheduleReaderComponent ', () => {
 
       expect(component.getAiSchedulesSuccess).toBe(true);
       expect(component.processSchedulesButtonDisabled).toBe(false);
-      expect(component.scheduleLoaded).toBe(true);
       expect(component.noResultsFound).toBe(false);
       expect(component.aiSchedules).toEqual(aiSchedules);
     });
@@ -286,7 +285,6 @@ describe('AiScheduleReaderComponent ', () => {
       const fixture = TestBed.createComponent(AiScheduleReaderComponent);
       const component = fixture.componentInstance;
       component.noResultsFound = false;
-      component.scheduleLoaded = true;
 
       const aiSchedules: AISchedule[] = [{ id: 'test', drawingId: 'drawing1', designations: [], name: 'Schedule 1' }];
 
@@ -296,7 +294,6 @@ describe('AiScheduleReaderComponent ', () => {
       fixture.detectChanges();
 
       expect(component.noResultsFound).toBe(true);
-      expect(component.scheduleLoaded).toBe(false);
       expect(component.getAiSchedulesSuccess).toBe(false);
       expect(component.processSchedulesButtonDisabled).toBe(true);
       expect(component.aiSchedules).toBeNull();
@@ -320,7 +317,6 @@ describe('AiScheduleReaderComponent ', () => {
       expect(component.aiSchedules).toBeNull();
       expect(component.getAiSchedulesSuccess).toBe(false);
       expect(component.processSchedulesButtonDisabled).toBe(true);
-      expect(component.scheduleLoaded).toBe(false);
     });
 
     it('should set aiSchedules to null when aiSchedules is empty', () => {
@@ -341,7 +337,6 @@ describe('AiScheduleReaderComponent ', () => {
       expect(component.aiSchedules).toBeNull();
       expect(component.getAiSchedulesSuccess).toBe(false);
       expect(component.processSchedulesButtonDisabled).toBe(true);
-      expect(component.scheduleLoaded).toBe(false);
     });
 
     it('should set aiSchedules to null when selected Drawing is null', () => {
@@ -362,7 +357,6 @@ describe('AiScheduleReaderComponent ', () => {
       expect(component.aiSchedules).toBeNull();
       expect(component.getAiSchedulesSuccess).toBe(false);
       expect(component.processSchedulesButtonDisabled).toBe(true);
-      expect(component.scheduleLoaded).toBe(false);
     });
 
     it('should filter out schedules without designations and only include those with valid designations', () => {
@@ -387,7 +381,6 @@ describe('AiScheduleReaderComponent ', () => {
       expect(component.aiSchedules[1].id).toBe('schedule4');
       expect(component.getAiSchedulesSuccess).toBe(true);
       expect(component.processSchedulesButtonDisabled).toBe(false);
-      expect(component.scheduleLoaded).toBe(true);
       expect(component.noResultsFound).toBe(false);
     });
 

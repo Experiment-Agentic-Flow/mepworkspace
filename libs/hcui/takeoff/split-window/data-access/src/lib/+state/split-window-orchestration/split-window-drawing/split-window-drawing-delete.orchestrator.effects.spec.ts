@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { AnnotationCommands, AnnotationEvents } from '@hcworkspace/shared/estimating/annotations/api';
+import { AnnotationCommands } from '@hcworkspace/shared/estimating/annotations/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@jsverse/transloco';
@@ -34,24 +34,8 @@ describe('SplitWindowDrawingDeleteOrchestratorEffects', () => {
     effects = TestBed.inject(SplitWindowDrawingDeleteOrchestratorEffects);
   });
 
-  describe('annotationGroupDeleted$', () => {
-    it('should call deleteTakeoffCompleted from SplitWindowActions', () => {
-      actions$ = hot('a', {
-        a: AnnotationEvents.annotationGroupDeleted(),
-      });
-
-      const expected = hot('a', {
-        a: SplitWindowActions.deleteTakeoffCompleted(),
-      });
-
-      expect(effects.annotationGroupDeleted$).toSatisfyOnFlush(() => {
-        expect(effects.annotationGroupDeleted$).toBeObservable(expected);
-      });
-    });
-  });
-
   describe('broadcastDeleteTakeoffSuccess$', () => {
-    it('should call syncDeletedAnnotationGroups from AnnotationCommands and show success toast', () => {
+    it('should dispatch syncDeletedAnnotationGroups and deleteTakeoffCompleted actions and show success toast', () => {
       const successMessage = 'delete success message';
       const translationKey = 'takeoffSplitWindowDataAccess.deleteTakeoff.successDelete';
       const translateSpy = jest.spyOn(translocoServiceStub, 'translate').mockReturnValue(successMessage);
@@ -62,8 +46,9 @@ describe('SplitWindowDrawingDeleteOrchestratorEffects', () => {
         }),
       });
 
-      const expected = hot('a', {
+      const expected = hot('(ab)', {
         a: AnnotationCommands.syncDeletedAnnotationGroups(['annotationGroupId1']),
+        b: SplitWindowActions.deleteTakeoffCompleted(),
       });
 
       expect(effects.broadcastDeleteTakeoffSuccess$).toSatisfyOnFlush(() => {
@@ -92,7 +77,7 @@ describe('SplitWindowDrawingDeleteOrchestratorEffects', () => {
   });
 
   describe('broadcastEditTypicalSuccess$', () => {
-    it('should call syncDeletedAnnotationGroups from AnnotationCommands with annotation group IDs and show success toast', () => {
+    it('should dispatch syncDeletedAnnotationGroups from AnnotationCommands with annotation group IDs', () => {
       const annotationGroupIds = ['group1', 'group2', 'group3'];
 
       actions$ = hot('a', {

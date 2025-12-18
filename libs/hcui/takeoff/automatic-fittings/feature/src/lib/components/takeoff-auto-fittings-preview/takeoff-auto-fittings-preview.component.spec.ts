@@ -262,12 +262,4 @@ describe('TakeoffAutoFittingsPreviewComponent', () => {
       expect(component.gridOptions.dataSource).toEqual([...expectedFittingSolutionsInDataSource, expectedLengthItem]);
     });
   });
-
-  describe('ngOnDestroy', () => {
-    it('should unsubscribe', () => {
-      const unsubscribeSpy = jest.spyOn(component.unsubscribe$, 'next');
-      component.ngOnDestroy();
-      expect(unsubscribeSpy).toHaveBeenCalled();
-    });
-  });
 });

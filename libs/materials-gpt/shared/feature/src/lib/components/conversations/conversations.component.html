@@ -1,44 +1,47 @@
-<div class="threads" (scroll)="onThreadsScroll()">
-  <div
-    class="thread"
-    *ngFor="let thread of threads"
-    [class.selected]="selectedThreadId === thread.id"
-    (click)="openThread(thread.id)"
-  >
-    <span id="thread-{{ thread.id }}" class="thread-title">{{ thread.name }}</span>
-    <span
-      class="more-icon-container"
-      [class.selected]="isMenuVisible && openedMenuThreadId === thread.id"
-      (click)="showMenu($event, thread.id)"
-    >
-      <img id="more-{{ thread.id }}" src="/assets/images/icons/more-icon.svg" alt="More Icon" />
-    </span>
+@if (!loading) {
+  <div class="threads" (scroll)="onThreadsScroll()">
+    @if (threads?.length === 0) {
+      <div class="empty-message">No conversations found.</div>
+    } @else {
+      @for (thread of threads; track thread.id) {
+        <div class="thread" [class.selected]="selectedThreadId === thread.id" (click)="openThread(thread.id)">
+          <span id="thread-{{ thread.id }}" class="thread-title">{{ thread.name }}</span>
+          <span
+            class="more-icon-container"
+            [class.selected]="isMenuVisible && openedMenuThreadId === thread.id"
+            (click)="showMenu($event, thread.id)"
+          >
+            <img id="more-{{ thread.id }}" src="/assets/images/icons/more-icon.svg" alt="More Icon" />
+          </span>
 
-    <dx-context-menu
-      [dataSource]="[{ text: 'Delete', threadId: thread.id }]"
-      target="#more-{{ thread.id }}"
-      [visible]="isMenuVisible && openedMenuThreadId === thread.id"
-      (onItemClick)="onMenuItemClick($event)"
-      (onHidden)="onMenuHidden()"
-      [closeOnOutsideClick]="true"
-      [position]="{ my: 'center', at: 'bottom', offset: '-25 37' }"
-      class="dx-tooltip-absolute"
-    ></dx-context-menu>
-    <dx-tooltip
-      target="#thread-{{ thread.id }}"
-      showEvent="mouseenter"
-      hideEvent="mouseleave"
-      [position]="{
-        my: 'center',
-        at: 'bottom',
-        offset: '0 10',
-      }"
-      [hideOnOutsideClick]="false"
-      class="dx-tooltip-absolute"
-    >
-      <div *dxTemplate="let data = data of 'content'">
-        {{ thread.name }}
-      </div>
-    </dx-tooltip>
+          <dx-context-menu
+            [dataSource]="[{ text: 'Delete', threadId: thread.id }]"
+            target="#more-{{ thread.id }}"
+            [visible]="isMenuVisible && openedMenuThreadId === thread.id"
+            (onItemClick)="onMenuItemClick($event)"
+            (onHidden)="onMenuHidden()"
+            [hideOnOutsideClick]="true"
+            [position]="{ my: 'center', at: 'bottom', offset: '-25 37' }"
+            class="dx-tooltip-absolute"
+          ></dx-context-menu>
+          <dx-tooltip
+            target="#thread-{{ thread.id }}"
+            showEvent="mouseenter"
+            hideEvent="mouseleave"
+            [position]="{
+              my: 'center',
+              at: 'bottom',
+              offset: '0 10',
+            }"
+            [hideOnOutsideClick]="false"
+            class="dx-tooltip-absolute"
+          >
+            <div *dxTemplate="let data = data of 'content'">
+              {{ thread.name }}
+            </div>
+          </dx-tooltip>
+        </div>
+      }
+    }
   </div>
-</div>
+}

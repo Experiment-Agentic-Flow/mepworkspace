@@ -193,7 +193,8 @@
     }
   },
   "selectionRectangleButtons": {
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "confirm": "Confirm"
   },
   "endPoint": {
     "endPointName": "Endpoint name",

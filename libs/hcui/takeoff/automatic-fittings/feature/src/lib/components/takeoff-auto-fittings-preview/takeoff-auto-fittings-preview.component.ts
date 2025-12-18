@@ -1,9 +1,10 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MEPGridOptions, createEditingOptions, createGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TakeoffAutoFittingsGridColumnDefinition } from './configuration/takeoff-auto-fittings-preview-grid-column-definition';
 import { AutomaticFittingsFacade } from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
-import { filter, takeUntil } from 'rxjs/operators';
-import { Subject, combineLatest } from 'rxjs';
+import { filter } from 'rxjs/operators';
+import { combineLatest } from 'rxjs';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { LibraryTakeoffFacade } from '@hcworkspace/hcui/takeoff/library/data-access';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
@@ -11,6 +12,7 @@ import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items
 import { TranslocoService } from '@jsverse/transloco';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { cloneDeep } from 'lodash';
+import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 
 @Component({
   selector: 'mep-takeoff-auto-fittings-preview',
@@ -19,9 +21,8 @@ import { cloneDeep } from 'lodash';
   providers: [TakeoffAutoFittingsGridColumnDefinition],
   standalone: false,
 })
-export class TakeoffAutoFittingsPreviewComponent implements OnInit, OnDestroy {
+export class TakeoffAutoFittingsPreviewComponent {
   gridOptions: MEPGridOptions;
-  unsubscribe$ = new Subject<void>();
 
   constructor(
     private columnDefinitions: TakeoffAutoFittingsGridColumnDefinition,
@@ -29,9 +30,9 @@ export class TakeoffAutoFittingsPreviewComponent implements OnInit, OnDestroy {
     private coreTakeoffFacade: CoreTakeoffFacade,
     private libraryTakeoffFacade: LibraryTakeoffFacade,
     private customItemsTakeofFacade: CustomItemsTakeoffFacade,
+    private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
     private translocoService: TranslocoService
-  ) {}
-  ngOnInit(): void {
+  ) {
     this.setupGridOptions();
 
     combineLatest([
@@ -42,7 +43,7 @@ export class TakeoffAutoFittingsPreviewComponent implements OnInit, OnDestroy {
     ])
       .pipe(
         filter(([activeTakeoff]) => activeTakeoff != null),
-        takeUntil(this.unsubscribe$)
+        takeUntilDestroyed()
       )
       .subscribe(([activeTakeoff, selectedSize, contentSize, solutions]) => {
         if (activeTakeoff.length) {
@@ -53,6 +54,8 @@ export class TakeoffAutoFittingsPreviewComponent implements OnInit, OnDestroy {
           };
           const solutionsToDisplay: Partial<EstimateLineItem>[] = cloneDeep(solutions);
           this.gridOptions.dataSource = [...solutionsToDisplay.reverse(), itemDetail];
+        } else if (!(solutions || solutions.length === 0) && !this.sharedGraphicalTakeoffApi.multiPageRunInfo()) {
+          this.gridOptions.dataSource = [];
         }
       });
   }
@@ -71,9 +74,5 @@ export class TakeoffAutoFittingsPreviewComponent implements OnInit, OnDestroy {
     this.gridOptions.noDataText = this.translocoService.translate(
       'takeoffAutomaticFittings.automaticFittingsGrid.noItems'
     );
-  }
-
-  ngOnDestroy(): void {
-    this.unsubscribe$.next();
   }
 }
