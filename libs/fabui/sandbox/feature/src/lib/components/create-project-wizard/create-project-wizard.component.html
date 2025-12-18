@@ -178,7 +178,6 @@
       <div class="wizard-step-content">
         <div class="selection-container">
           <h2 class="selection-title">How would you like to create your project?</h2>
-          <p class="selection-subtitle">Choose whether to create a new project from scratch or connect to an existing project from an integration.</p>
           
           <div class="selection-cards">
             <!-- Create New Project Card -->
@@ -245,6 +244,36 @@
           <p class="section-description">Add key team members for this project (optional)</p>
           
           <div class="contacts-grid">
+            <!-- General Contractor -->
+            <div class="form-field">
+              <label class="field-label">General Contractor</label>
+              <div class="contact-input-wrapper">
+                <modus-wc-text-input
+                  placeholder="Enter or select general contractor"
+                  [value]="generalContractor()"
+                  (inputChange)="onContactInputChange('gc', $event)"
+                  (blur)="onContactInputBlur('gc')"
+                  (focus)="toggleContactDropdown('gc')"
+                ></modus-wc-text-input>
+                
+                @if (showGCDropdown() && getFilteredContacts('gc').length > 0) {
+                  <div class="contact-dropdown">
+                    @for (contact of getFilteredContacts('gc'); track contact.name) {
+                      <div class="contact-option" (click)="selectContact('gc', contact.name)">
+                        <div class="contact-avatar">{{ contact.initials }}</div>
+                        <div class="contact-info">
+                          <span class="contact-name">{{ contact.name }}</span>
+                          @if (contact.roles.includes('gc')) {
+                            <span class="contact-role-badge">Previously used as GC</span>
+                          }
+                        </div>
+                      </div>
+                    }
+                  </div>
+                }
+              </div>
+            </div>
+
             <!-- Project Manager -->
             <div class="form-field">
               <label class="field-label">Project Manager</label>
@@ -259,10 +288,15 @@
                 
                 @if (showPMDropdown() && getFilteredContacts('pm').length > 0) {
                   <div class="contact-dropdown">
-                    @for (contact of getFilteredContacts('pm'); track contact) {
-                      <div class="contact-option" (click)="selectContact('pm', contact)">
-                        <i class="modus-icons contact-icon">person</i>
-                        <span>{{ contact }}</span>
+                    @for (contact of getFilteredContacts('pm'); track contact.name) {
+                      <div class="contact-option" (click)="selectContact('pm', contact.name)">
+                        <div class="contact-avatar">{{ contact.initials }}</div>
+                        <div class="contact-info">
+                          <span class="contact-name">{{ contact.name }}</span>
+                          @if (contact.roles.includes('pm')) {
+                            <span class="contact-role-badge">Previously used as PM</span>
+                          }
+                        </div>
                       </div>
                     }
                   </div>
@@ -284,10 +318,15 @@
                 
                 @if (showForemanDropdown() && getFilteredContacts('foreman').length > 0) {
                   <div class="contact-dropdown">
-                    @for (contact of getFilteredContacts('foreman'); track contact) {
-                      <div class="contact-option" (click)="selectContact('foreman', contact)">
-                        <i class="modus-icons contact-icon">person</i>
-                        <span>{{ contact }}</span>
+                    @for (contact of getFilteredContacts('foreman'); track contact.name) {
+                      <div class="contact-option" (click)="selectContact('foreman', contact.name)">
+                        <div class="contact-avatar">{{ contact.initials }}</div>
+                        <div class="contact-info">
+                          <span class="contact-name">{{ contact.name }}</span>
+                          @if (contact.roles.includes('foreman')) {
+                            <span class="contact-role-badge">Previously used as Foreman</span>
+                          }
+                        </div>
                       </div>
                     }
                   </div>
@@ -309,10 +348,15 @@
                 
                 @if (showSuperintendentDropdown() && getFilteredContacts('superintendent').length > 0) {
                   <div class="contact-dropdown">
-                    @for (contact of getFilteredContacts('superintendent'); track contact) {
-                      <div class="contact-option" (click)="selectContact('superintendent', contact)">
-                        <i class="modus-icons contact-icon">person</i>
-                        <span>{{ contact }}</span>
+                    @for (contact of getFilteredContacts('superintendent'); track contact.name) {
+                      <div class="contact-option" (click)="selectContact('superintendent', contact.name)">
+                        <div class="contact-avatar">{{ contact.initials }}</div>
+                        <div class="contact-info">
+                          <span class="contact-name">{{ contact.name }}</span>
+                          @if (contact.roles.includes('superintendent')) {
+                            <span class="contact-role-badge">Previously used as Superintendent</span>
+                          }
+                        </div>
                       </div>
                     }
                   </div>
@@ -497,15 +541,6 @@
                 </div>
               </div>
 
-              <!-- Contractor -->
-              <div class="form-field">
-                <modus-wc-text-input
-                  label="Contractor"
-                  placeholder="Enter contractor name"
-                  [value]="newProject().generalContractor || ''"
-                  (inputChange)="onModusInputChange('generalContractor', $event)"
-                ></modus-wc-text-input>
-              </div>
             </div>
           </div>
         </div>
@@ -607,8 +642,8 @@
               (click)="toggleTrimbleConnect()">
               <div class="card-header">
                 <div class="card-icon">
-                  <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M19.35 10.04C18.67 6.59 15.64 4 12 4c-1.48 0-2.85.43-4.01 1.17l1.46 1.46C10.21 6.23 11.08 6 12 6c3.04 0 5.5 2.46 5.5 5.5v.5H19c1.66 0 3 1.34 3 3s-1.34 3-3 3H6c-2.21 0-4-1.79-4-4s1.79-4 4-4h.71C7.37 7.69 9.48 6 12 6v2c-1.94 0-3.5 1.56-3.5 3.5h11c0-2.21-1.79-4-4-4h-.65zM19 20H6c-2.21 0-4-1.79-4-4h2c0 1.1.9 2 2 2h13c1.1 0 2-.9 2-2h2c0 2.21-1.79 4-4 4z"/>
+                  <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M10.61 16H7.55a5.25 5.25 0 1 1 0-10.5c.31 0 .62.03.95.1a5.71 5.71 0 0 1 4.9-2.8c3.11 0 5.64 2.5 5.7 5.59 1.22.39 2.18 1.37 2.55 2.62.29 1 .17 2.05-.33 2.97-.07.12-.15.22-.23.33a4 4 0 0 0-.84-1.33c-.03-.03-.06-.05-.09-.08.17-.47.19-.98.05-1.47a2.4 2.4 0 0 0-1.98-1.71l-.71-.1.07-.72c.01-.14.02-.27.02-.41a4.2 4.2 0 0 0-8.03-1.72l-.27.61-.63-.2c-.42-.13-.77-.19-1.11-.19-2.07 0-3.75 1.68-3.75 3.75s1.68 3.75 3.75 3.75h3.81c-.35.43-.62.94-.75 1.5Zm10.56 1.26c.23.86-.28 1.75-1.14 1.98-.15.04-.3.05-.45.05l-5.31-.11a2.32 2.32 0 0 1-2.26-2.36 2.31 2.31 0 0 1 2.36-2.26c.24 0 .47.06.68.13a2.56 2.56 0 0 1 2.35-1.45c1.4.03 2.51 1.19 2.48 2.59 0 .08 0 .17-.02.25.61.1 1.14.54 1.31 1.18"/>
                   </svg>
                 </div>
                 <div class="card-title">Trimble Connect</div>

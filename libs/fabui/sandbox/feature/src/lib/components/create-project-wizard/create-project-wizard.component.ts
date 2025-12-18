@@ -27,6 +27,15 @@ interface SelectOption {
   label: string;
 }
 
+// Enhanced contact structure
+interface SavedContact {
+  name: string;
+  email?: string;
+  roles: ('gc' | 'pm' | 'foreman' | 'superintendent')[]; // Roles this person has been used for
+  lastUsed: number; // Timestamp
+  initials?: string; // For avatar display
+}
+
 @Component({
   selector: 'fabui-create-project-wizard',
   standalone: true,
@@ -54,12 +63,18 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
   projectCreationMode = signal<'new' | 'existing' | null>(null);
   
   // Key Contacts management
-  savedContacts = signal<string[]>([]);
+  // Enhanced contact structure with roles and metadata
+  savedContacts = signal<SavedContact[]>([]);
+  generalContractor = signal<string>('');
   projectManager = signal<string>('');
   shopForeman = signal<string>('');
   siteSuperintendent = signal<string>('');
   
+  // Show "Copy from project" dropdown
+  showCopyFromProject = signal(false);
+  
   // Contact dropdown states
+  showGCDropdown = signal(false);
   showPMDropdown = signal(false);
   showForemanDropdown = signal(false);
   showSuperintendentDropdown = signal(false);
@@ -168,26 +183,26 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
 
   // Project color palette - predefined colors for project cards
   projectColorPalette: string[] = [
-    '#9acd32',
-    '#ffd8b1',
-    '#87cefa',
-    '#ffff54',
-    '#fb8072',
-    '#dcbeff',
-    '#7fffd4',
-    '#b3de69',
-    '#ffe4e1',
-    '#a6cee3',
-    '#FFC000',
-    '#42d4f4',
-    '#aaffc3',
-    '#fb9a99',
-    '#ffed6f',
-    '#e0ffff',
-    '#8dd3c7',
-    '#bfef45',
-    '#dda0dd',
-    '#ccebc5',
+    '#E6194B',
+    '#3CB44B',
+    '#FFE119',
+    '#4363D8',
+    '#F58231',
+    '#911EB4',
+    '#42D4F4',
+    '#F032E6',
+    '#BFEF45',
+    '#FABED4',
+    '#469990',
+    '#DCBEFF',
+    '#9A6324',
+    '#FFFAC8',
+    '#800000',
+    '#AAFFC3',
+    '#808000',
+    '#FFD8B1',
+    '#000075',
+    '#A9A9A9',
   ];
 
   // Color dropdown state
@@ -500,26 +515,26 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
   // Get color name for accessibility
   getColorName(color: string): string {
     const colorNames: Record<string, string> = {
-      '#9acd32': 'Yellow Green',
-      '#ffd8b1': 'Peach',
-      '#87cefa': 'Light Sky Blue',
-      '#ffff54': 'Lemon Yellow',
-      '#fb8072': 'Salmon',
-      '#dcbeff': 'Lavender',
-      '#7fffd4': 'Aquamarine',
-      '#b3de69': 'Light Green',
-      '#ffe4e1': 'Misty Rose',
-      '#a6cee3': 'Light Blue',
-      '#FFC000': 'Orange',
-      '#42d4f4': 'Turquoise',
-      '#aaffc3': 'Mint Green',
-      '#fb9a99': 'Light Coral',
-      '#ffed6f': 'Light Yellow',
-      '#e0ffff': 'Light Cyan',
-      '#8dd3c7': 'Pale Turquoise',
+      '#e6194b': 'Crimson',
+      '#3cb44b': 'Green',
+      '#ffe119': 'Yellow',
+      '#4363d8': 'Blue',
+      '#f58231': 'Orange',
+      '#911eb4': 'Purple',
+      '#42d4f4': 'Cyan',
+      '#f032e6': 'Magenta',
       '#bfef45': 'Lime',
-      '#dda0dd': 'Plum',
-      '#ccebc5': 'Pale Green',
+      '#fabed4': 'Pink',
+      '#469990': 'Teal',
+      '#dcbeff': 'Lavender',
+      '#9a6324': 'Brown',
+      '#fffac8': 'Beige',
+      '#800000': 'Maroon',
+      '#aaffc3': 'Mint',
+      '#808000': 'Olive',
+      '#ffd8b1': 'Apricot',
+      '#000075': 'Navy',
+      '#a9a9a9': 'Grey',
     };
     return colorNames[color.toLowerCase()] || color;
   }
@@ -779,61 +794,133 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
     if (saved) {
       try {
         const contacts = JSON.parse(saved);
-        this.savedContacts.set(contacts);
+        // Check if it's the old format (array of strings) and migrate
+        if (Array.isArray(contacts) && contacts.length > 0 && typeof contacts[0] === 'string') {
+          // Migrate old format to new format
+          const migrated: SavedContact[] = contacts.map((name: string) => ({
+            name,
+            roles: [],
+            lastUsed: Date.now(),
+            initials: this.generateInitials(name)
+          }));
+          this.savedContacts.set(migrated);
+          localStorage.setItem('fabui_saved_contacts', JSON.stringify(migrated));
+        } else {
+          this.savedContacts.set(contacts);
+        }
       } catch (e) {
         this.savedContacts.set([]);
       }
+    } else {
+      // Add sample contacts for demo/testing purposes
+      const sampleContacts: SavedContact[] = [
+        { name: 'ABC Construction', roles: ['gc'], lastUsed: Date.now() - 43200000, initials: 'AC' },
+        { name: 'BuildRight Inc', roles: ['gc'], lastUsed: Date.now() - 129600000, initials: 'BI' },
+        { name: 'John Smith', roles: ['pm'], lastUsed: Date.now() - 86400000, initials: 'JS' },
+        { name: 'Sarah Johnson', roles: ['pm', 'foreman'], lastUsed: Date.now() - 172800000, initials: 'SJ' },
+        { name: 'Mike Davis', roles: ['foreman'], lastUsed: Date.now() - 259200000, initials: 'MD' },
+        { name: 'Emily Brown', roles: ['superintendent'], lastUsed: Date.now() - 345600000, initials: 'EB' },
+        { name: 'Robert Wilson', roles: ['pm', 'superintendent'], lastUsed: Date.now() - 432000000, initials: 'RW' },
+        { name: 'Lisa Anderson', roles: ['foreman'], lastUsed: Date.now() - 518400000, initials: 'LA' },
+      ];
+      this.savedContacts.set(sampleContacts);
     }
   }
 
-  saveContact(contact: string): void {
+  saveContact(contact: string, role: 'gc' | 'pm' | 'foreman' | 'superintendent'): void {
     if (!contact || contact.trim().length === 0) {
       return;
     }
     
     const trimmed = contact.trim();
     const current = this.savedContacts();
+    const existing = current.find(c => c.name.toLowerCase() === trimmed.toLowerCase());
     
-    // Add to saved contacts if not already present
-    if (!current.includes(trimmed)) {
-      const updated = [...current, trimmed];
+    if (existing) {
+      // Update existing contact - add role if not present, update lastUsed
+      if (!existing.roles.includes(role)) {
+        existing.roles.push(role);
+      }
+      existing.lastUsed = Date.now();
+      this.savedContacts.set([...current]);
+    } else {
+      // Add new contact
+      const newContact: SavedContact = {
+        name: trimmed,
+        roles: [role],
+        lastUsed: Date.now(),
+        initials: this.generateInitials(trimmed)
+      };
+      const updated = [...current, newContact];
       this.savedContacts.set(updated);
-      localStorage.setItem('fabui_saved_contacts', JSON.stringify(updated));
     }
+    
+    localStorage.setItem('fabui_saved_contacts', JSON.stringify(this.savedContacts()));
+  }
+  
+  generateInitials(name: string): string {
+    const parts = name.trim().split(' ');
+    if (parts.length >= 2) {
+      return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+    }
+    return name.substring(0, 2).toUpperCase();
   }
 
-  selectContact(role: 'pm' | 'foreman' | 'superintendent', contact: string): void {
-    if (role === 'pm') {
-      this.projectManager.set(contact);
+  selectContact(role: 'gc' | 'pm' | 'foreman' | 'superintendent', contactName: string): void {
+    if (role === 'gc') {
+      this.generalContractor.set(contactName);
+      this.showGCDropdown.set(false);
+    } else if (role === 'pm') {
+      this.projectManager.set(contactName);
       this.showPMDropdown.set(false);
     } else if (role === 'foreman') {
-      this.shopForeman.set(contact);
+      this.shopForeman.set(contactName);
       this.showForemanDropdown.set(false);
     } else if (role === 'superintendent') {
-      this.siteSuperintendent.set(contact);
+      this.siteSuperintendent.set(contactName);
       this.showSuperintendentDropdown.set(false);
     }
     
-    // Save the contact for future use
-    this.saveContact(contact);
+    // Save the contact for future use with role
+    this.saveContact(contactName, role);
   }
 
-  onContactInputChange(role: 'pm' | 'foreman' | 'superintendent', event: any): void {
+  onContactInputChange(role: 'gc' | 'pm' | 'foreman' | 'superintendent', event: any): void {
     const value = event.detail?.target?.value ?? event.target?.value ?? '';
     
-    if (role === 'pm') {
+    if (role === 'gc') {
+      this.generalContractor.set(value);
+      this.showGCDropdown.set(true);
+      this.showPMDropdown.set(false);
+      this.showForemanDropdown.set(false);
+      this.showSuperintendentDropdown.set(false);
+    } else if (role === 'pm') {
       this.projectManager.set(value);
+      this.showPMDropdown.set(true); // Show dropdown when typing
+      this.showGCDropdown.set(false);
+      this.showForemanDropdown.set(false);
+      this.showSuperintendentDropdown.set(false);
     } else if (role === 'foreman') {
       this.shopForeman.set(value);
+      this.showForemanDropdown.set(true); // Show dropdown when typing
+      this.showGCDropdown.set(false);
+      this.showPMDropdown.set(false);
+      this.showSuperintendentDropdown.set(false);
     } else if (role === 'superintendent') {
       this.siteSuperintendent.set(value);
+      this.showSuperintendentDropdown.set(true); // Show dropdown when typing
+      this.showGCDropdown.set(false);
+      this.showPMDropdown.set(false);
+      this.showForemanDropdown.set(false);
     }
   }
 
-  onContactInputBlur(role: 'pm' | 'foreman' | 'superintendent'): void {
+  onContactInputBlur(role: 'gc' | 'pm' | 'foreman' | 'superintendent'): void {
     // Save the contact when user finishes typing
     let contact = '';
-    if (role === 'pm') {
+    if (role === 'gc') {
+      contact = this.generalContractor();
+    } else if (role === 'pm') {
       contact = this.projectManager();
     } else if (role === 'foreman') {
       contact = this.shopForeman();
@@ -842,29 +929,40 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
     }
     
     if (contact && contact.trim().length > 0) {
-      this.saveContact(contact);
+      this.saveContact(contact, role);
     }
   }
 
-  toggleContactDropdown(role: 'pm' | 'foreman' | 'superintendent'): void {
-    if (role === 'pm') {
-      this.showPMDropdown.update(v => !v);
+  toggleContactDropdown(role: 'gc' | 'pm' | 'foreman' | 'superintendent'): void {
+    // Show dropdown on focus (don't toggle, always show)
+    if (role === 'gc') {
+      this.showGCDropdown.set(true);
+      this.showPMDropdown.set(false);
+      this.showForemanDropdown.set(false);
+      this.showSuperintendentDropdown.set(false);
+    } else if (role === 'pm') {
+      this.showPMDropdown.set(true);
+      this.showGCDropdown.set(false);
       this.showForemanDropdown.set(false);
       this.showSuperintendentDropdown.set(false);
     } else if (role === 'foreman') {
-      this.showForemanDropdown.update(v => !v);
+      this.showForemanDropdown.set(true);
+      this.showGCDropdown.set(false);
       this.showPMDropdown.set(false);
       this.showSuperintendentDropdown.set(false);
     } else if (role === 'superintendent') {
-      this.showSuperintendentDropdown.update(v => !v);
+      this.showSuperintendentDropdown.set(true);
+      this.showGCDropdown.set(false);
       this.showPMDropdown.set(false);
       this.showForemanDropdown.set(false);
     }
   }
 
-  getFilteredContacts(role: 'pm' | 'foreman' | 'superintendent'): string[] {
+  getFilteredContacts(role: 'gc' | 'pm' | 'foreman' | 'superintendent'): SavedContact[] {
     let searchTerm = '';
-    if (role === 'pm') {
+    if (role === 'gc') {
+      searchTerm = this.generalContractor();
+    } else if (role === 'pm') {
       searchTerm = this.projectManager();
     } else if (role === 'foreman') {
       searchTerm = this.shopForeman();
@@ -872,14 +970,30 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
       searchTerm = this.siteSuperintendent();
     }
     
-    if (!searchTerm || searchTerm.trim().length === 0) {
-      return this.savedContacts();
+    let filtered = this.savedContacts();
+    
+    // Role-based filtering: prioritize contacts who have been used in this role before
+    filtered = [...filtered].sort((a, b) => {
+      const aHasRole = a.roles.includes(role);
+      const bHasRole = b.roles.includes(role);
+      
+      if (aHasRole && !bHasRole) return -1;
+      if (!aHasRole && bHasRole) return 1;
+      
+      // If both have or don't have the role, sort by most recently used
+      return b.lastUsed - a.lastUsed;
+    });
+    
+    // Apply search filter if there's a search term
+    if (searchTerm && searchTerm.trim().length > 0) {
+      const term = searchTerm.toLowerCase();
+      filtered = filtered.filter(contact => 
+        contact.name.toLowerCase().includes(term) ||
+        (contact.email && contact.email.toLowerCase().includes(term))
+      );
     }
     
-    const term = searchTerm.toLowerCase();
-    return this.savedContacts().filter(contact => 
-      contact.toLowerCase().includes(term)
-    );
+    return filtered;
   }
 }
 
