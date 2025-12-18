@@ -114,10 +114,13 @@
     "newEstimateNameLabel": "Nom de la nouvelle offre"
   },
   "status": {
+    "cancelled": "Annulé",
+    "budget": "Budget",
+    "onhold": "En attente",
     "draft": "En traitement",
+    "won": "Gagné",
     "lost": "Perdu",
-    "pending": "En attente",
-    "won": "Gagné"
+    "pending": "Soumis"    
   },
   "projectPlaceholder": "Sélectionner un projet",
   "requiredProject": "Le projet est requis",

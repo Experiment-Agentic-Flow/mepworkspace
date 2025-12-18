@@ -16,7 +16,7 @@
           }
         </div>
         @if (change.baseEntry) {
-          @if (!change.isExpanded) {
+          @if (!isExpanded) {
             <div class="row change-line">
               @if (change.baseEntry.isLabelEntry) {
                 <span class="change-600 change-part pr-2" style="max-width: 160px;" title="{{change.baseEntry.labelText}}">{{change.baseEntry.labelText + ":"}}</span>
@@ -30,32 +30,51 @@
                 <span class="change-part" [style.max-width]="changePartMaxLength" title="{{change.baseEntry.toValueText}}">{{change.baseEntry.toValueText}}</span>
               }
             </div>
-          }
-          <!-- But when expanded, these texts will be wrapped in lines w/o tooltips -->
-          @if (change.isExpanded) {
+          } @else {
+            <!-- But when expanded, these texts will be wrapped in lines w/o tooltips -->
             <div class="row change-line">
-              <span [innerHtml]="valuesHtml"></span>
+              @if (change.baseEntry.isLabelEntry) {
+                <span class="change-italic">{{change.baseEntry.labelText}}:</span>
+                <span>&nbsp;&nbsp;</span>
+              }
+              <span>{{change.baseEntry.fromValueText}}</span>
+              @if (change.baseEntry.isFromToEntry) {
+                <span>&nbsp;&nbsp;</span>
+                <span class="change-italic">{{change.toText}}</span>
+                <span>&nbsp;&nbsp;</span>
+                <span>{{change.baseEntry.toValueText}}</span>
+              }
             </div>
           }
         }
       </div>
       <div class="col-auto" style="font-size: 20px;" [style.padding-top]="expandPaddingTop">
-        <i tabindex="0" class="cursor-pointer" [ngClass]="change?.isExpanded ? 'ticons ticons-chevron_down' : 'ticons ticons-chevron_right'"
-          click-on-enter-or-space (click)="change.isExpanded = !change.isExpanded">
+        <i tabindex="0" class="cursor-pointer" [ngClass]="isExpanded ? 'ticons ticons-chevron_down' : 'ticons ticons-chevron_right'"
+          click-on-enter-or-space (click)="isExpanded = !isExpanded">
         </i>
       </div>
     </div>
 
-    @if (change.isExpanded) {
+    @if (isExpanded) {
       <div class="row change-line">
         <span class="pl-1">{{change.changeMethodText}}</span>
       </div>
-      @for (expandedSection of change.expandedSections; track expandedSection) {
+      @for (expandedSection of change.expandedSections; track $index) {
         <div class="row change-line change-600">{{expandedSection.headerText}}</div>
-        @for (entry of expandedSection.entries; track entry) {
+        @for (entry of expandedSection.entries; track $index) {
           <div class="row pl-1" style="font-size: 10px;">
             <!-- For others, long texts will just be wrapped -->
-            <span [innerHtml]="entry.valuesHtml"></span>
+            @if (entry.isLabelEntry) {
+              <span class="change-italic">{{entry.labelText}}:</span>
+              <span>&nbsp;&nbsp;</span>
+            }
+            <span>{{entry.fromValueText}}</span>
+            @if (entry.isFromToEntry) {
+              <span>&nbsp;&nbsp;</span>
+              <span class="change-italic">{{entry.toText}}</span>
+              <span>&nbsp;&nbsp;</span>
+              <span>{{entry.toValueText}}</span>
+            }
           </div>
         }
       }
