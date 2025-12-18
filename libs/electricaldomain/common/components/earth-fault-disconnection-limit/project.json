@@ -2,20 +2,16 @@
   "name": "electricaldomain-common-components-earth-fault-disconnection-limit",
   "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/electricaldomain/common/components/earth-fault-disconnection-limit/src",
-  "prefix": "hcworkspace",
+  "prefix": "lib",
   "tags": [],
   "projectType": "library",
   "targets": {
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
+      "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
       "options": {
-        "main": "libs/electricaldomain/common/components/earth-fault-disconnection-limit/src/test.ts",
-        "tsConfig": "libs/electricaldomain/common/components/earth-fault-disconnection-limit/tsconfig.spec.json",
-        "karmaConfig": "libs/electricaldomain/common/components/earth-fault-disconnection-limit/karma.conf.js"
-      },
-      "outputs": [
-        "{workspaceRoot}/testreports/electricaldomain-common-components-earth-fault-disconnection-limit"
-      ]
+        "jestConfig": "libs/electricaldomain/common/components/earth-fault-disconnection-limit/jest.config.ts"
+      }
     }
   }
 }

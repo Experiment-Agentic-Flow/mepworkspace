@@ -203,9 +203,6 @@ export class AnnotationMergeProcessor {
     });
 
     this.annotationSaveProcessor.persistAnnotationObjects(mergedObjectGroup, [groupToDeleteId], {
-      isNew: false,
-      notify: true,
-      context: null,
       actionType: ActionType.merge,
     });
   }

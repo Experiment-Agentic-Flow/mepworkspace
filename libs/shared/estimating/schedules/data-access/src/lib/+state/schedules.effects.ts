@@ -225,7 +225,7 @@ export class SchedulesEffects {
           });
         }
         else {
-          return SchedulesActions.getAiDesignationsSuccess({ listName: action.aiSchedule.name });
+          return SchedulesActions.getAiDesignationsSuccess({ listName: action.aiSchedule.name, scheduleId: action.aiSchedule.id });
         }
       })
     )
@@ -246,7 +246,7 @@ export class SchedulesEffects {
         );
         const isDuplicate = existsInContentLists || existsInAiSchedules;
         const listName = isDuplicate ? `${action.description}_${this.getDateTimeString()}` : action.description;
-        return SchedulesActions.getAiDesignationsSuccess({ listName });
+        return SchedulesActions.getAiDesignationsSuccess({ listName, scheduleId: this.schedulesFacade.currentSchedule().id});
       })
     )
   );

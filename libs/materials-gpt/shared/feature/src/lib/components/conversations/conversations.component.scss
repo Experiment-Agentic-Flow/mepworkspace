@@ -48,3 +48,12 @@
     border-radius: 4px;
   }
 }
+
+.empty-message {
+  font-size: $font-size-14;
+  font-weight: $font-weight-regular;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}

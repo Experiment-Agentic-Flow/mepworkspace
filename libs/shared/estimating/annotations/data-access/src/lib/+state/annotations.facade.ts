@@ -69,8 +69,8 @@ export class AnnotationsFacade {
           return true;
         }
 
-        const replacedQty = this.annotationQuantityProcessor.getGroupQuantities(replacedGroup);
-        const savedQty = this.annotationQuantityProcessor.getGroupQuantities(savedGroup);
+        const replacedQty = this.annotationQuantityProcessor.getMeasurementQuantities(replacedGroup);
+        const savedQty = this.annotationQuantityProcessor.getMeasurementQuantities(savedGroup);
         const changed = !this.annotationQuantityProcessor.areQuantitiesEqual(replacedQty, savedQty);
         return changed;
       });
@@ -104,7 +104,7 @@ export class AnnotationsFacade {
         groupType === AnnotationGroupType.lengthTakeoff ||
         groupType === AnnotationGroupType.pathway
       ) {
-        const { countedLength } = this.annotationQuantityProcessor.getGroupQuantities(annotationGroup);
+        const { countedLength } = this.annotationQuantityProcessor.getMeasurementQuantities(annotationGroup);
         return parseFloat(countedLength.toFixed(2));
       }
     })
@@ -118,7 +118,7 @@ export class AnnotationsFacade {
         this.annotationObjectInfo.isCountable(annotationGroup?.annotations[0]) ||
         groupType === AnnotationGroupType.pathway
       ) {
-        const { countedCount, totalCount } = this.annotationQuantityProcessor.getGroupQuantities(annotationGroup);
+        const { countedCount, totalCount } = this.annotationQuantityProcessor.getMeasurementQuantities(annotationGroup);
         return {
           counted: countedCount,
           totalCount,
@@ -165,7 +165,7 @@ export class AnnotationsFacade {
 
         if ([AnnotationGroupType.lengthTakeoff, AnnotationGroupType.pathway].includes(groupType)) {
           const { countedSegments, totalSegments } =
-            this.annotationQuantityProcessor.getGroupQuantities(annotationGroup);
+            this.annotationQuantityProcessor.getMeasurementQuantities(annotationGroup);
           return { countedSegments, totalCount: totalSegments };
         }
         return { countedSegments: 0, totalCount: 0 };

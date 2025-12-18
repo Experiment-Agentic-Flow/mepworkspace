@@ -33,6 +33,7 @@ export interface IFeatureToggle {
   C2F_Repair: boolean;
   TruEst_ReplaceAssembly: boolean;
   Corsa_Sandbox: boolean;
+  TruEst_SupplierPricing_CustomItems: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -77,6 +78,7 @@ export class FeatureToggleData implements IFeatureToggle {
   C2F_Repair: boolean;
   TruEst_ReplaceAssembly: boolean;
   Corsa_Sandbox: boolean;
+  TruEst_SupplierPricing_CustomItems: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -120,4 +122,5 @@ export const initialFeatureData: FeatureToggleData = {
   C2F_Repair: false,
   TruEst_ReplaceAssembly: false,
   Corsa_Sandbox: false,
+  TruEst_SupplierPricing_CustomItems: false,
 };
