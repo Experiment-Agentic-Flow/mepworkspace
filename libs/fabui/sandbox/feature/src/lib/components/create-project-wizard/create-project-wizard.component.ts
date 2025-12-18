@@ -890,25 +890,25 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
     
     if (role === 'gc') {
       this.generalContractor.set(value);
-      this.showGCDropdown.set(true);
+      this.showGCDropdown.set(value.trim().length > 0); // Only show if there's text
       this.showPMDropdown.set(false);
       this.showForemanDropdown.set(false);
       this.showSuperintendentDropdown.set(false);
     } else if (role === 'pm') {
       this.projectManager.set(value);
-      this.showPMDropdown.set(true); // Show dropdown when typing
+      this.showPMDropdown.set(value.trim().length > 0); // Only show if there's text
       this.showGCDropdown.set(false);
       this.showForemanDropdown.set(false);
       this.showSuperintendentDropdown.set(false);
     } else if (role === 'foreman') {
       this.shopForeman.set(value);
-      this.showForemanDropdown.set(true); // Show dropdown when typing
+      this.showForemanDropdown.set(value.trim().length > 0); // Only show if there's text
       this.showGCDropdown.set(false);
       this.showPMDropdown.set(false);
       this.showSuperintendentDropdown.set(false);
     } else if (role === 'superintendent') {
       this.siteSuperintendent.set(value);
-      this.showSuperintendentDropdown.set(true); // Show dropdown when typing
+      this.showSuperintendentDropdown.set(value.trim().length > 0); // Only show if there's text
       this.showGCDropdown.set(false);
       this.showPMDropdown.set(false);
       this.showForemanDropdown.set(false);

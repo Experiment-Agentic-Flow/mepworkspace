@@ -5,12 +5,11 @@
   padding-bottom: 0; // Buttons are absolutely positioned, no padding needed
   box-sizing: border-box;
   width: 100%;
-  height: 100%; // Fill parent container height
+  min-height: 100%; // Use min-height instead of height to allow expansion
   position: relative;
   display: flex;
   flex-direction: column;
-  min-height: 0; // Allow flex children to shrink
-  overflow: hidden; // Prevent container from scrolling, only content scrolls
+  overflow: visible; // Allow dropdowns to show outside container
 }
 
 // Fixed Header Container
@@ -177,14 +176,14 @@
   background: white;
   border-radius: 0.5rem;
   padding: 2rem;
-  margin-bottom: 5rem; // Add space for fixed buttons at bottom (72px height + padding)
+  padding-bottom: 12rem; // Extra space for buttons, validation messages, and expanded accordions
+  margin-bottom: 0; // Remove margin, use padding instead
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-  padding-bottom: 2rem; // Ensure content doesn't extend too far
   flex: 0 1 auto; // Don't force expansion, allow natural sizing
   width: 100%;
   max-width: 100%;
   box-sizing: border-box;
-  overflow-x: hidden; // Prevent horizontal scrolling
+  overflow: visible; // Allow dropdowns to show outside in all directions
   // No overflow or max-height - let parent handle scrolling naturally
 }
 
@@ -358,6 +357,7 @@
   margin-bottom: 2rem;
   width: 100%;
   box-sizing: border-box;
+  overflow: visible; // Allow dropdowns to show outside
 
   &:last-child {
     margin-bottom: 0;
@@ -486,10 +486,10 @@
 }
 
 .photo-placeholder {
-  width: 64px;
-  height: 64px;
+  width: 144px;
+  height: 144px;
   border: 1px solid var(--modus-wc-color-gray-2, #b7b9c3);
-  border-radius: 0.375rem;
+  border-radius: 0.5rem;
   background-color: var(--modus-wc-color-gray-0, #e0e1e9);
   display: flex;
   align-items: center;
@@ -506,8 +506,8 @@
 
 .photo-icon {
   color: var(--modus-wc-color-gray-4, #90939f);
-  width: 32px;
-  height: 32px;
+  width: 56px;
+  height: 56px;
 }
 
 .upload-button {
@@ -795,11 +795,11 @@
   padding: 1rem 2rem;
   width: 100%;
   max-width: 100%;
-  position: absolute;
+  position: absolute; // Absolute within wizard-container
   bottom: 0;
   left: 0;
   right: 0;
-  z-index: 10;
+  z-index: 100; // Higher z-index to stay on top
   background-color: #f9fafb;
   box-sizing: border-box;
   overflow-x: hidden; // Prevent horizontal overflow
@@ -884,9 +884,11 @@
 
   .wizard-content {
     padding: 1.25rem; // Comfortable padding with some space from edges
-    padding-bottom: 5rem; // Space for the buttons at bottom
-    overflow-x: hidden; // Prevent horizontal scrolling
+    padding-bottom: 10rem; // Extra space for dropdowns and buttons
+    overflow: visible; // Allow dropdowns to show
     margin: 0 0.5rem; // Add horizontal margin for spacing from screen edges
+    width: calc(100% - 1rem); // Account for margins
+    box-sizing: border-box;
   }
 
   .form-columns {
@@ -981,12 +983,12 @@
     gap: 0.5rem;
     justify-content: space-between;
     align-items: center;
-    position: absolute; // Keep absolute positioning like desktop
+    position: absolute; // Absolute within container on mobile
     bottom: 0;
     left: 0;
     right: 0;
     background-color: #f9fafb;
-    z-index: 10;
+    z-index: 100;
 
     modus-wc-button {
       flex: 0 1 auto;
@@ -1003,8 +1005,10 @@
   
   // Contacts grid - single column on mobile
   .contacts-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: 1fr; // Single column on mobile
     gap: 1.5rem;
+    width: 100%;
+    max-width: 100%;
   }
   
   // Integration cards - ensure they stack properly and fill width
@@ -1069,14 +1073,14 @@
 // Photo and Color Inline Row
 .photo-color-row {
   display: flex;
-  gap: 2rem;
-  align-items: flex-start;
+  flex-direction: column; // Stack vertically
+  gap: 1.5rem;
   width: 100%;
   box-sizing: border-box;
 
   .photo-section,
   .color-section {
-    flex: 1;
+    width: 100%;
     min-width: 0;
     width: 100%;
     box-sizing: border-box;
@@ -1090,7 +1094,7 @@
 // Color Dropdown Styles
 .color-dropdown-container {
   position: relative;
-  margin-top: 0.5rem;
+  margin-top: 1rem; // 16px gap between label and dropdown
 }
 
 .color-dropdown-button {
@@ -1098,18 +1102,19 @@
   align-items: center;
   gap: 0.75rem;
   width: 100%;
-  padding: 0.625rem 0.75rem;
+  height: 40px; // Match modus-wc-select height
+  padding: 0 0.75rem;
   border: 1px solid var(--modus-wc-color-gray-2, #b7b9c3);
-  border-radius: 0.375rem;
+  border-radius: 0.25rem; // Match modus select radius
   background: white;
   cursor: pointer;
   transition: all 0.2s ease;
   font-size: 0.875rem;
   color: var(--modus-wc-color-gray-9, #353a40);
+  box-sizing: border-box;
   
   &:hover {
     border-color: var(--modus-wc-color-gray-4, #90939f);
-    background-color: var(--modus-wc-color-gray-0, #e0e1e9);
   }
   
   &:focus-visible {
@@ -1137,6 +1142,7 @@
   font-size: 1.25rem;
   color: var(--modus-wc-color-gray-6, #6a6e79);
   flex-shrink: 0;
+  margin-left: auto; // Push to right edge like modus select
 }
 
 .color-dropdown-menu {
@@ -1221,9 +1227,15 @@
 
 .contacts-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr); // 2 columns
+  grid-template-columns: 1fr; // Single column by default for better mobile support
   gap: 1.5rem;
-  max-width: 100%; // Remove max-width constraint
+  max-width: 100%;
+  overflow: visible; // Allow dropdowns to show outside
+  
+  // 2 columns only on larger screens
+  @media (min-width: 768px) {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }
 
 .contact-input-wrapper {
