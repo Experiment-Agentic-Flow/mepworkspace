@@ -38,7 +38,6 @@ import { EstimateItemUpdateNotificationsService } from '@hcworkspace/hcui/takeof
 import { GridRefreshService } from '@hcworkspace/hcui/takeoff/core/feature';
 import { TakeoffOrchestratorApi } from '@hcworkspace/hcui/takeoff/orchestrator/api';
 import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
-import { TypicalsFacade } from '@hcworkspace/hcui/typicals/data-access';
 import { WbsCellTemplateComponent, WbsCellTemplateExtensions } from '@hcworkspace/hcui/wbs/feature';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
@@ -146,7 +145,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   private environmentInjector = inject(EnvironmentInjector);
   private contextMenuComponentRef?: ComponentRef<MepGridContextMenuComponent<TakeoffContextMenuAction>>;
   private readonly userSettingsApi = inject(UserSettingsApi);
-  private typicalsFacade = inject(TypicalsFacade);
 
   selectedItemIds: string[] = [];
   injector = inject(Injector);
@@ -923,8 +921,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     }
 
     runInInjectionContext(this.environmentInjector, () => {
-      const selectedRows = this.mepGrid.dxGrid.instance.getSelectedRowsData();
-
       // Use the modern Angular API to create the standalone component
       const componentRef = createComponent(MepGridContextMenuComponent<TakeoffContextMenuAction>, {
         environmentInjector: this.environmentInjector,
@@ -942,7 +938,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
           menuItem.items.forEach(subMenuItem => {
             if (subMenuItem.action === 'addToTypical' && subMenuItem.customComponentOutputs) {
               subMenuItem.customComponentOutputs = {
-                typicalSelected: (event) => this.typicalsFacade.addItemsToTypical(event.typicalId, event.itemIds),
+                typicalSelected: (event) => this.typicalsApi.addItemsToTypical(event.typicalId, event.itemIds),
                 createNewTypical: () => this.openCreateTypicalsDialog(),
               };
             }

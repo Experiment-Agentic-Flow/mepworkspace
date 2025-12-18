@@ -1,9 +1,9 @@
 import { inject, Injectable } from '@angular/core';
+import { TypicalContextMenuComponent } from '@hcworkspace/hcui/typicals/feature';
 import { MepGridContextMenu, MepGridContextMenuBaseAction } from '@hcworkspace/shared/user-interface/mep-grid';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { TranslocoService } from '@jsverse/transloco';
 import { TakeoffAuditTrailGridToolbarHelperService } from '../helpers/takeoff-audit-trail-grid-toolbar-helper.service';
-import { TypicalContextMenuComponent } from '@hcworkspace/hcui/typicals/feature';
 
 export type TakeoffContextMenuAction =
   | MepGridContextMenuBaseAction
