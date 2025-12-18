@@ -188,6 +188,7 @@ export class TakeoffAuditTrailGridColumnDefinition {
     dataField: 'netPrice',
     caption: this.translocoService.translate('estimateTakeoffFeature.grid.netPrice'),
     headerCellTemplate: 'currencyHeaderCell',
+    customizeText: (cellInfo: { value: number }) => this.localizeNumber(cellInfo.value, 2, 2),
     customCellTemplate: {
       templateName: 'netPriceCellTemplate',
       component: NetPriceCellTemplateComponent,

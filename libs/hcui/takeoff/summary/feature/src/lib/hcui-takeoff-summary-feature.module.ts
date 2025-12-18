@@ -36,7 +36,7 @@ import { NotificationService } from './services/notification.service';
 import { canActivateWithValidAuthentication } from '@hcworkspace/shared-platform-mep-authenticate-feature';
 import { canDeactivate } from '@hcworkspace/shared/utilities/routing';
 import { SummaryNotficationCellTemplateComponent } from './components/summary-grid/templates/summary-notification-cell-template.component';
-import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
+import { SharedUserInterfaceMepGridModule, SharedUserInterfaceMepGridNotificationsModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SummaryDrawingGroupingTemplateComponent } from './components/summary-grid/templates/summary-drawing-grouping-template.component';
 import { SharedContentDistributorPricingStatusModule } from '@hcworkspace/shared/content/distributor/pricing/feature';
 import { SummaryWbsGroupingTemplateComponent } from './components/summary-grid/templates/summary-wbs-grouping-template/summary-wbs-grouping-template.component';
@@ -106,6 +106,7 @@ export const summaryRoutes: Route[] = [
     HcuiTakeoffSummaryDataAccessModule,
     HcuiSharedLegacyUiModule,
     SharedUserInterfaceMepGridModule,
+    SharedUserInterfaceMepGridNotificationsModule,
     FormsModule,
     ReactiveFormsModule,
     SharedLegacyUtilsCommonModule,
